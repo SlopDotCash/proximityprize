@@ -1275,6 +1275,7 @@ import Research.ProximityPrize.Frontier._F1PolytopeMiddleCountermodel
 import Research.ProximityPrize.Frontier._F1RegionMiddleCounterexample
 import Research.ProximityPrize.Frontier._F1RegionSyzygyInterface
 import Research.ProximityPrize.Frontier._FAKatzPerCosetFloorVerdict
+import Research.ProximityPrize.Frontier._FBGaloisTransversalitySharpCeiling
 import Research.ProximityPrize.Frontier._FCPhaseAwareChainingMetric
 import Research.ProximityPrize.Frontier._FErightedgeLDPRateFloor
 import Research.ProximityPrize.Frontier._FFCompositeDiscrepancyChaining
