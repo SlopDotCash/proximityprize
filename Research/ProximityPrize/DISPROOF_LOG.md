@@ -53895,3 +53895,34 @@ exponent 4d+6 = 54) and δ = 0.34321 (d=24, m=128; list exponent 102); rate 1/8:
 The window-fraction law and the death of the `m = d³` hypothesis at prize rates are recorded
 in the KB note §3.6; TR26-164's capacity regime is confined by its own constraint (26) to
 rates ≲ 10⁻⁴³.
+
+---
+
+## 2026-09-06 — Grand-LD box (ABF26 Challenge 2): Kopparty-scale lists cannot meet the `2^{-128}|F|` budget; T5.1 runs the wrong way (lane grand-ld-box)
+
+Object: `|Λ(C^{≡m}, δ)| = max_f #{(g_1..g_m) ∈ C^m : column distance ≤ δ}` (ABF26 Def. 2.8/2.9),
+budget `≤ 2^{-128}·|F|`.  Two route-level no-gos, recorded so no lane re-attempts them:
+
+1. **Hidden-derivative interpolation + [Kop15] root finding gives lists `≤ q^{4d+6}` (TR26-164
+   Thm 2.1), and `q^{4d+6} ≥ q^6 > 2^{-128}·q` for every `q ≥ 2`, `d ≥ 0`.**  As a black box the
+   route certifies NOTHING for Challenge 2 at any radius; the counting-face thresholds
+   (`δ = 0.338` at rate 1/2, `d = 12`) are interpolant-*existence* thresholds, not list bounds.
+   The only way through is a root-count lemma `#{P : deg P < k, Q(X,P,P^{[1]},…,P^{[d]}) = 0}
+   ≤ poly(n)` — not in TR26-164, not in [Kop15], open.  PR #122 / the `d = 1` ledger bound
+   bad *seeds* (`ε_mca ≤ B/q`), which is a different quantity (Challenge 1).
+2. **ABF26 T5.1 ([GCXK25]) is LD ⇒ MCA with a √-loss; it cannot be used for Challenge 2.**  The
+   live direction is T5.3 ([CS25] Thm 2): `ε_ca(RS_k, δ) ≤ η(1/k − n/(k|F|))` ⇒
+   `|Λ(RS_{k+1}, δ)| ≤ ⌈|F|·ε_ca/(1−η)⌉`, no radius loss; composed with [GGR11] Lemma 2.10
+   (`|Λ(C^{≡m},δ)| ≤ C(b+r,r)·|Λ(C,δ)|^r`, `r = ⌈log₂(δ/(δ_min−δ))⌉`, so `r = 1` and factor
+   `≤ 4` for `δ ≤ 2δ_min/3`), a Challenge-1 result at `(ρ − 1/n, δ, ε*/4)` implies Challenge 2 at
+   `(ρ, δ)` for `δ ≤ 2(1−ρ)/3`.  Challenge 2 is therefore *downstream* of Challenge 1 in that
+   band; nothing flows the other way.
+
+What IS proved (axiom-clean, `Research/ProximityPrize/Frontier/_FBGrandLDBox.lean`): the Johnson
+bound for `C^{≡m}` holds with the base-code constants and no `m`-loss
+(`Lambda_interleave_le`), the ABF26 sandwich `|Λ(C)| ≤ |Λ(C^{≡m})| ≤ |Λ(C)|^m`, and the four
+prize rates at `n = 2^30`: `|Λ(C^{≡m}, δ_J)| ≤ 2^31` at the exact finite Johnson radii, hence
+`≤ 2^{-128}|F|` for `|F| ≥ 2^159`.  Ceilings (paper-rigorous via Elias + sandwich, numbers
+computational): `δ*_LD ≤ 1 − ρ − H₂(δ)/log₂|F|` ≈ 0.496 (rate 1/2, `|F| = 2^256`).  The whole
+window `(1 − √ρ, ≈1 − ρ)` is open for the list quantity.  Details:
+`docs/kb/deltastar-fable-grand-ld-box-2026-09-06.md`.
