@@ -53980,3 +53980,49 @@ abstract countermodel in the `W_r` gauge (`H = 6^{n/4} ≥ p` at prize shape). D
 of source #1 is confirmed and sharpened; retire the "0.22 vs 0.25 within constants" phrasing. The
 open residual is unchanged: the non-Fourier anti-concentration atom. CORE OPEN / ON-BGK.
 Classification: unconditional component + exact pin + refutation/no-go + computational evidence.
+### [164-FB-depth-four-sector-discharged] Depth four of the maximal-cancellation decoder ladder is DISCHARGED at production: G98 canonical slots + G87P convolution split + G103F Stepanov, welded through the one missing identity `equalSumQuadPairs = addREnergy 4`; depths 0–4 use < 1/10 of the Wick budget, the ladder now starts at depth five (2026-09-06, lane depth4-decoder)
+
+Lane: Fable `depth4-decoder` (`Frontier/_FBDepthFourSectorDischarge.lean`, 12 audited
+declarations, all `[propext, Classical.choice, Quot.sound]`; probe
+`scripts/probes/fb_depth_four_sector.py`, exact integers; KB
+`docs/kb/deltastar-fable-depth4-decoder-2026-09-06.md`).
+
+**Superseded frontier statement.** AGENTS.md (2026-08-16): "depth four is the first open
+decoder-side sector".  It is not open any more.  The `[466-G87P-G87W-g86-deferral]` entry held the
+depth-four weld out of the build waiting for a "sharp envelope" identity; G98's canonical-slot
+decoder (`card_collisionSector_le_canonical`, on the ACTUAL sector) is that envelope, and the
+weld was never re-done.  The only genuinely missing brick was the identity
+`equalSumQuadPairs S = Finset.addREnergy 4 S` (G87P's `Σ_a quadCount(a)^2` versus the G88/G97
+core type), proved here by the word-cube ↔ nested-pair bijection.
+
+**Chain (all in-tree, no analytic hypothesis).**
+`depthFiber G 110 4 ≤ |Sector₄| ≤ E₄(G)·C(110,4)²·106!·n^106 ≤ (M+1)·n^6·(…)` with
+`M = max_{c≠0} pairCount G c ≤ 4·(2^11)² = 2^24` (G103F two-relation Stepanov bound at production
+shape: `|G| = 2^30`, `x^(2^30) = 1`, `−G = G`, `2^41 ≤ p`).  Kernel:
+`10·(shallowCaps₀₋₃ + productionDepthFourCap) ≤ 219‼·(2^30)^110`.  Exact: depth-4 cap
+`= 2^-3.906·Wick` (with `M = 2^24`; `2^-0.228` with the G87P value `n/5`), depths 0–3
+`= 2^-25.478·Wick`, residual for depths 5–110 `= 0.933·Wick`.  The old cutoff (`n^7` fiber bound)
+is `2^+2.094·Wick`.
+
+**Headlines.** `production_depth_four_collision_sector_absorbed` (the depth-four analogue of G89's
+depth-three theorem: the genuine depth-four collision sector fits one full Wick budget);
+`production_centered_bound_four` / `production_actualDepthAnomaly_four_le` (G96 centered and G101
+signed forms, `≤ q·cap₄`); `production_dcEnergyBound_of_deep_centered_bounds` (production
+`DCEnergyBound G 110` ⟸ centered bounds at `5 ≤ s ≤ 110` with caps inside the explicit residual);
+`depthFourCenteredBound_of_concentration` (parameter-free: at every `(F, G, r ≥ 4)` the depth-four
+centered bound follows from pair-sum concentration `M` with cap `(M+1)|G|^6 C(r,4)²(r−4)!|G|^(r−4)`).
+
+**Why G95 does not bite here.** G95's no-go is about ALL depths at once (`n^{2r}/q ≫ Wick`, mass at
+deep `s`); at depth four the population allowance is `≤ 2^-122·q·cap₄` (arithmetic, probe), so the
+raw and signed obligations coincide and a fixed `2^-3.9` share of Wick suffices.
+
+**Scaling / honest scope.** Production-point specific: at `n = 2^30` the Stepanov cap fits Wick
+for `r ≥ 106` only (`r = 100`: `2^+5.47`), the prize depth `r ≈ ln q ≈ 110` sits inside with a thin
+margin; a lower moment order would need the true concentration (`ρ ≤ 10` measured; `4n^{2/3}`
+classical), not the formal `2^24`.  Toy census (12 cells, two norm-guarded primes each): every
+identity exact and field-independent; unguarded `p = 17` differs (G330's exceptional prime) —
+no toy verdict is transferred.  Depth five remains the wall: G102 excludes the whole
+`(cardinality, pair-sum concentration)` class there and G95 forces signed masses.  Subgroup facts
+(`−G = G`, `x^(2^30) = 1`, `|G| = 2^30`) are hypotheses as in G87W/G89 (`rootSet_symm`/`rootSet_pow`
+discharge two of them for the concrete root set).  Production `DCEnergyBound` and CORE remain
+**OPEN / ON-BGK**.
