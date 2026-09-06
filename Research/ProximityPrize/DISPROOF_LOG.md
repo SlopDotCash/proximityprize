@@ -53895,3 +53895,60 @@ exponent 4d+6 = 54) and δ = 0.34321 (d=24, m=128; list exponent 102); rate 1/8:
 The window-fraction law and the death of the `m = d³` hypothesis at prize rates are recorded
 in the KB note §3.6; TR26-164's capacity regime is confined by its own constraint (26) to
 rates ≲ 10⁻⁴³.
+
+---
+
+### [1-FB-galois-transversality-zero-width] The doctrine-v2 "height ceiling ≈ 0.22·n/log n vs requirement ≈ 0.25·n/log n" seam has ZERO width: the Parseval-sharp single-relation coverage ceiling `(n/4)·log 6/log p` IS the G82 CRT contradiction threshold (`rfl`); the recorded factor-2 gap was the ℓ¹ triangle-inequality loss and the 0.25 has no derivation — genuine obstruction, not slack (axiom-clean, Mathlib-only core; exact probe to n = 64) (2026-09-06)
+
+Lane: Fable `galois-transversality` (#164), branch `claude/fable-galois-transversality-2026-09-06`.
+Files: `Frontier/_FBGaloisTransversalitySharpCeiling.lean` (9 decls, all
+`[propext, Classical.choice, Quot.sound]`, welded to `_OCPieceBHeightNormCeiling` and
+`_G82TransversalityCRTThreshold`), probe `scripts/probes/fb_galois_transversality.py`, note
+`docs/kb/deltastar-fable-galois-transversality-2026-09-06.md`.
+
+**The two numbers, reconstructed.** Gauge `ℤ[ζ_n]`, `n = 2m`, `p ≡ 1 (mod n)` totally split,
+`cov(β) = #{a : β ∈ 𝔭_a}` ⟹ `p^{cov} ∣ N(β)`.
+* `0.22·n/ln n` = OC-PIECEB `valuation_log_ceiling` at `H = 6`, `φ = n/2`: `|σ_a β| ≤ 6` (ℓ¹)
+  ⟹ `cov·ln p ≤ (n/2)·ln 6`; at `p = n⁴` this is `(ln 6/8)·n/ln n = 0.2240·n/ln n`
+  (= G82 `heightCoverageCap`).
+* `0.25·n/ln n`: NO derivation survives (commit `9a3051a9d` adds only prose; numerically it is
+  `n/ln p` at `p = n⁴`). The only exact "requirement" in this gauge is G82's contradiction
+  threshold `crtThreshold = (n/4)·ln 6/ln p = 0.1120·n/ln n` (Hadamard on a full-rank support-6
+  family), which is BELOW the ℓ¹ ceiling — G82's own verdict "coverage-blocked, not height-blocked".
+  The seam in one inequality: a full-rank support-6 family with common coverage `s` obeys
+  `s·ln p ≤ (n/4)·ln 6`; forcing needs `>`, the fence says never.
+
+**The one real slack, and what removing it does.** Parseval over the `m` primitive `2m`-th roots
+(`sum_zpow_mul_conj_zpow`, `parseval_evalOdd`: `Σ_a |σ_a β|² = m·Σ_j c_j²`) plus AM–GM gives
+`|N(β)|² ≤ (Σ_j c_j²)^m` (`normSq_normProd_le_pow`), i.e. `|N(β)| ≤ 6^{n/4}` for a no-fold
+support-6 relation — HALF the ℓ¹ exponent. Consumer (`sharp_coverage_log_ceiling`,
+`support_six_coverage_le_crtThreshold`): `cov ≤ (n/4)·ln 6/ln p = crtThreshold n p`, and
+`sharpSingleRelationCap_eq_crtThreshold` is `rfl`; `sharpSingleRelationCap_eq_half_heightCoverageCap`.
+So ceiling = threshold EXACTLY: no single relation and (G86H/G87V) no full-rank family can have
+common coverage strictly above `s*`; the CRT amplification can never fire; the route cannot supply
+r369 piece (b) in principle. The other named slack candidates are checked and empty: antipodal
+pairs are char-0 identities (excluded), the folded class (`±2` entries, `Σc² ≤ 12`) only lowers
+the cap to `(n/4)·ln 12/ln p` (`folded_support_six_coverage_log_ceiling`), `p` is totally split
+and unramified (only `2` ramifies), and multi-embedding coverage is Galois-equidistributed
+(OC-EQUI) but COMMON coverage is what CRT needs (priced by the G88V rank fence). The envelope is
+attained (`parseval_envelope_attained`, `c = 2δ₀`), so no archimedean refinement can lower it.
+
+**Probe (exact arithmetic, `--quick` 1 s / full 52 s).** (A) Over ALL no-fold support-6 vectors
+the maximal `ln|N| / ((m/2) ln 6)` is `0.9838` at `n = 16, 32, 64` (exact argmax norms `1154`,
+`1331716`, `1773467504656`; float/exact `ln` agree to `10⁻¹²`) and `0.4919` against the ℓ¹
+envelope; the folded class attains the envelope exactly (`|N| = 12^{m/2}` as integers at
+`m = 8, 16, 32`). Mean ratio `0.70–0.71` = FS7's `0.35·(m ln 6)`. (B) Coverage census (every
+vector, every odd embedding): `cov ≥ 2` occurs only where the sharp ceiling permits it
+(`p ≤ 6^{m/4}`; e.g. `n = 32`: `p = 97/193/257/353/577` with `448/112/64/96/16` events, none from
+`641` on; `n = 64`: `cov` up to `4 ≤ ⌊5.45⌋` at `p = 193`, `max cov = 1` at the r369 canonical cell
+`264961`, none from `≈ 3·10⁵` on), NEVER in the window `6^{m/4} < p ≤ 6^{m/2}` where only the ℓ¹
+number would allow it (23 primes at `n = 16`, 41 at `n = 32`, 2 at `n = 64`: 0 events), and no cell violates the
+sharp bound. Census sizes are quantized in rotation-orbit units of `m`, and the large-`p` counts
+match `(pool/p)/m` orbits (Poisson) — bare accident statistics.
+
+**Consequence for CORE.** None dischargeable: this is the fence direction proved sharp (an exact
+pin of zero seam width + no-go for the CRT/height/multiplicity route), consistent with SW1/TRANSV's
+abstract countermodel in the `W_r` gauge (`H = 6^{n/4} ≥ p` at prize shape). Doctrine v3's closure
+of source #1 is confirmed and sharpened; retire the "0.22 vs 0.25 within constants" phrasing. The
+open residual is unchanged: the non-Fourier anti-concentration atom. CORE OPEN / ON-BGK.
+Classification: unconditional component + exact pin + refutation/no-go + computational evidence.
