@@ -1,0 +1,96 @@
+==============================================================================
+PART A: production arithmetic at (n, r) = (2^30, 110), all assertions exact
+==============================================================================
+log2 Wick = 219!! * n^110 ~= 3997.753
+log2 q     = 158.000
+Stepanov: B=2^11, t=2^30: 2B<=t, 2t<=B^3, tB=2^41<=q all hold; M <= 4B^2 = 2^24 <= floor(n/5) = 214748364 (margin 2^3.68)
+  depth-4 canonical cap [M = n/5 (G87P kernel)]: log2(cap/Wick) = -0.228
+  depth-4 canonical cap [M = 2^24 (G87W Stepanov, this file)]: log2(cap/Wick) = -3.906
+  depth-4 canonical cap [M = 4 n^(2/3) (classical heuristic, NOT a theorem here)]: log2(cap/Wick) = -5.906
+  trivial fiber n^7 canonical cap: log2(cap/Wick) = +2.094  (> 0: the cutoff)
+  shallow caps depths 0-3 (G97): log2(sum/Wick) = -25.478
+  depths 0-4 total: log2(total/Wick) = -3.906;  10 * total <= Wick holds  =>  residual for depths 5..110 >= 9/10 Wick
+  exact residual fraction (Wick - total)/Wick = 0.933290
+  DC allowance: log2(allPairs_4 upper / (q*cap4)) <= -122.0  (the relation weighting is load-bearing only at deep s)
+PART A OK
+
+==============================================================================
+PART B: exact toy census of the identities (norm-guarded primes; no transfer claimed)
+==============================================================================
+(n= 4, r=4) guard (2r)^phi(n)=       64  primes [73, 89]  [  0.0s]
+    M=max_{c!=0} pairCount=  2  E_4=      4900 <= (M+1)n^6=       12288  (field-independent at both primes)
+    depthFiber_4=            72  allPairs_4=            1812  anomaly q*fiber-allPairs=             +3444
+    caps: actual-core             4900  concentration              12288;  toy Wick=         26880  (log2 cap_actual/Wick = -2.46: toy r~n regime, NOT production)
+(n= 4, r=6) guard (2r)^phi(n)=      144  primes [149, 157]  [  0.0s]
+    M=max_{c!=0} pairCount=  2  E_4=      4900 <= (M+1)n^6=       12288  (field-independent at both primes)
+    depthFiber_4=         54000  allPairs_4=         1768752  anomaly q*fiber-allPairs=          +6277248
+    caps: actual-core         35280000  concentration           88473600;  toy Wick=      42577920  (log2 cap_actual/Wick = -0.27: toy r~n regime, NOT production)
+(n= 6, r=4) guard (2r)^phi(n)=       64  primes [67, 73]  [  0.0s]
+    M=max_{c!=0} pairCount=  2  E_4=     54810 <= (M+1)n^6=      139968  (field-independent at both primes)
+    depthFiber_4=          1368  allPairs_4=          121590  anomaly q*fiber-allPairs=            -29934
+    caps: actual-core            54810  concentration             139968;  toy Wick=        136080  (log2 cap_actual/Wick = -1.31: toy r~n regime, NOT production)
+(n= 6, r=6) guard (2r)^phi(n)=      144  primes [151, 157]  [  0.0s]
+    M=max_{c!=0} pairCount=  2  E_4=     54810 <= (M+1)n^6=      139968  (field-independent at both primes)
+    depthFiber_4=       4949280  allPairs_4=       464554980  anomaly q*fiber-allPairs=        +282786300
+    caps: actual-core        887922000  concentration         2267481600;  toy Wick=     484989120  (log2 cap_actual/Wick = +0.87: toy r~n regime, NOT production)
+(n= 8, r=4) guard (2r)^phi(n)=     4096  primes [4129, 4153]  [  0.0s]
+    M=max_{c!=0} pairCount=  2  E_4=    190120 <= (M+1)n^6=      786432  (field-independent at both primes)
+    depthFiber_4=          7344  allPairs_4=         2217320  anomaly q*fiber-allPairs=         +28106056
+    caps: actual-core           190120  concentration             786432;  toy Wick=        430080  (log2 cap_actual/Wick = -1.18: toy r~n regime, NOT production)
+(n= 8, r=5) guard (2r)^phi(n)=    10000  primes [10009, 10169]  [  0.1s]
+    M=max_{c!=0} pairCount=  2  E_4=    190120 <= (M+1)n^6=      786432  (field-independent at both primes)
+    depthFiber_4=        806400  allPairs_4=       262028480  anomaly q*fiber-allPairs=       +7809229120
+    caps: actual-core         38024000  concentration          157286400;  toy Wick=      30965760  (log2 cap_actual/Wick = +0.30: toy r~n regime, NOT production)
+(n= 8, r=6) guard (2r)^phi(n)=    20736  primes [20753, 20809]  [  0.3s]
+    M=max_{c!=0} pairCount=  2  E_4=    190120 <= (M+1)n^6=      786432  (field-independent at both primes)
+    depthFiber_4=      60674400  allPairs_4=     20958919296  anomaly q*fiber-allPairs=    +1238216903904
+    caps: actual-core       5475456000  concentration        22649241600;  toy Wick=    2724986880  (log2 cap_actual/Wick = +1.01: toy r~n regime, NOT production)
+(n=10, r=4) guard (2r)^phi(n)=     4096  primes [4111, 4201]  [  0.1s]
+    M=max_{c!=0} pairCount=  2  E_4=    551950 <= (M+1)n^6=     3000000  (field-independent at both primes)
+    depthFiber_4=         26640  allPairs_4=        19550250  anomaly q*fiber-allPairs=         +89966790
+    caps: actual-core           551950  concentration            3000000;  toy Wick=       1050000  (log2 cap_actual/Wick = -0.93: toy r~n regime, NOT production)
+(n=10, r=5) guard (2r)^phi(n)=    10000  primes [10061, 10091]  [  0.3s]
+    M=max_{c!=0} pairCount=  2  E_4=    551950 <= (M+1)n^6=     3000000  (field-independent at both primes)
+    depthFiber_4=       4164000  allPairs_4=      3201506100  anomaly q*fiber-allPairs=      +38692497900
+    caps: actual-core        137987500  concentration          750000000;  toy Wick=      94500000  (log2 cap_actual/Wick = +0.55: toy r~n regime, NOT production)
+(n=12, r=4) guard (2r)^phi(n)=     4096  primes [4129, 4153]  [  0.2s]
+    M=max_{c!=0} pairCount=  2  E_4=   1845900 <= (M+1)n^6=     8957952  (field-independent at both primes)
+    depthFiber_4=        165816  allPairs_4=       110039292  anomaly q*fiber-allPairs=        +574614972
+    caps: actual-core          1845900  concentration            8957952;  toy Wick=       2177280  (log2 cap_actual/Wick = -0.24: toy r~n regime, NOT production)
+(n=12, r=5) guard (2r)^phi(n)=    10000  primes [10009, 10069]  [  1.0s]
+    M=max_{c!=0} pairCount=  2  E_4=   1845900 <= (M+1)n^6=     8957952  (field-independent at both primes)
+    depthFiber_4=      34386000  allPairs_4=     23214451920  anomaly q*fiber-allPairs=     +320955022080
+    caps: actual-core        553770000  concentration         2687385600;  toy Wick=     235146240  (log2 cap_actual/Wick = +1.24: toy r~n regime, NOT production)
+(n=16, r=4) guard (2r)^phi(n)= 16777216  primes [16777441, 16777601]  [  0.9s]
+    M=max_{c!=0} pairCount=  2  E_4=   4649680 <= (M+1)n^6=    50331648  (field-independent at both primes)
+    depthFiber_4=        292320  allPairs_4=      1546887120  anomaly q*fiber-allPairs=    +4902834666000
+    caps: actual-core          4649680  concentration           50331648;  toy Wick=       6881280  (log2 cap_actual/Wick = -0.57: toy r~n regime, NOT production)
+unguarded control: E_4(mu_8 in F_17) = 987784 versus guarded E_4(mu_8 in F_4129) = 190120  -> DIFFERENT (extra modular relations at p=17, cf. G330)
+PART B OK
+
+==============================================================================
+PART C: depth-four cap versus Wick as the moment order r varies (n = 2^30)
+==============================================================================
+  [M = 2^24 (Stepanov)] smallest r with depth-4 cap <= Wick: r = 106
+      r= 60: log2(cap/Wick) =   +42.09
+      r= 80: log2(cap/Wick) =   +24.00
+      r=100: log2(cap/Wick) =    +5.47
+      r=110: log2(cap/Wick) =    -3.91
+      r=120: log2(cap/Wick) =   -13.33
+      r=158: log2(cap/Wick) =   -49.53
+      r=200: log2(cap/Wick) =   -89.99
+  [M = n/5] smallest r with depth-4 cap <= Wick: r = 110
+      r= 60: log2(cap/Wick) =   +45.77
+      r= 80: log2(cap/Wick) =   +27.68
+      r=100: log2(cap/Wick) =    +9.15
+      r=110: log2(cap/Wick) =    -0.23
+      r=120: log2(cap/Wick) =    -9.66
+      r=158: log2(cap/Wick) =   -45.85
+      r=200: log2(cap/Wick) =   -86.31
+PART C OK
+
+VERDICT: the depth-four raw-cardinality sector fits < 2^-3.9 of one production Wick budget
+         (M = 2^24 from G87W/G103F); depths 0-4 together use < 1/10 of the budget; the
+         signed/centered depth-four obligation is therefore discharged with >= 9/10 Wick
+         residual for depths 5..110.  Toy census: identities exact and field-independent
+         at guarded primes.  Production DCEnergyBound / CORE remain OPEN (depths >= 5).
