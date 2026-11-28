@@ -1983,12 +1983,12 @@ theorem locator_first_moment_of_error_budget {I X : Type*}
       exact Finset.card_sdiff_add_card_eq_card (Finset.subset_univ _)
     have hi := hE i
     omega
-  simpa [nsmul_eq_mul] using (Finset.sum_le_sum
+  simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] using (Finset.sum_le_sum
     (s := (Finset.univ : Finset I)) (fun i _ => hpoint i))
 
 /-- The cubic agreement moment is exactly the total intersection mass of
 all ordered triples, including those with repeated heads. -/
-theorem locator_third_moment_eq_triple_mass {I X : Type*}
+theorem locator_third_moment_eq_triple_mass {I X : Type}
     [Fintype I] [Fintype X] [DecidableEq X] (T : I → Finset X) :
     (∑ x, (ProximityGap.PairUnionMoment.degree T x)^3) =
       ∑ i, ∑ j, ∑ k, ((T i ∩ T j ∩ T k).card : ℤ) := by
@@ -1999,7 +1999,9 @@ theorem locator_third_moment_eq_triple_mass {I X : Type*}
     simp only [ProximityGap.PairUnionMoment.degree, Finset.card_filter, Int.natCast_sum]
     apply Finset.sum_congr rfl
     intro i _
-    by_cases hi : x ∈ T i <;> simp [hi]
+    by_cases hi : x ∈ T i
+    · simp [hi]
+    · simp [hi]
   simpa only [Int.natCast_sum, Int.natCast_pow, hdegree] using
     congrArg (fun n : ℕ => (n : ℤ)) h.symm
 
@@ -2023,7 +2025,9 @@ theorem locator_third_moment_le_distinct_add_repeat_budget {I X : Type*}
         _ ≤ ∑ _i : I, (1 : ℤ) := by
           apply Finset.sum_le_sum
           intro i _
-          by_cases hi : x ∈ T i <;> simp [hi]
+          by_cases hi : x ∈ T i
+          · simp [hi]
+          · simp [hi]
         _ = _ := by simp
     have hnonneg : 0 ≤ d x := ProximityGap.PairUnionMoment.degree_nonneg T x
     have hsq : (d x)^2 ≤ b^2 := by
@@ -2118,7 +2122,7 @@ theorem locator_agreement_surplus_ledger {T : Type*} (triples : Finset T)
     _ ≤ ((n : ℤ) - D) * triples.card + (D : ℤ) * bound := by
       have hb : ((triples.filter bad).card : ℤ) ≤ (bound : ℤ) := by exact_mod_cast hbad
       have hD0 : (0 : ℤ) ≤ (D : ℤ) := by exact_mod_cast (Nat.zero_le D)
-      exact add_le_add_left (mul_le_mul_of_nonneg_left hb hD0) _
+      exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hb hD0)
 
 /-- Combine the pair-completion surplus ledger with the ordered triple
 agreement budget. The pair index enumerates ordered distinct pairs. -/
