@@ -367,6 +367,41 @@ theorem locator_line_card_mul_le {I X : Type*} [Fintype X] [DecidableEq X]
     _ = (S.biUnion privateRoots).card := (Finset.card_biUnion hdisj).symm
     _ ≤ Fintype.card X := Finset.card_le_univ _
 
+/-- Fifteen heads is the maximum on a locator line in the sponsor band,
+when all cross triples used in support separation reach the code distance. -/
+theorem first_sponsor_locator_line_cap {I X : Type*} [Fintype X] [DecidableEq X]
+    (line : Finset I) (A B : Finset X) (E : I → Finset X) (J : ℕ)
+    (hn : Fintype.card X ≤ 1073741824) (hJ : J ≤ 20233794)
+    (hA : A.card ≤ 223512374) (hB : B.card ≤ 223512374)
+    (hE : ∀ i ∈ line, (E i).card ≤ 223512374)
+    (hband : ∀ i ∈ line,
+      536870913 ≤ ((A ∪ B) ∪ E i).card ∧ ((A ∪ B) ∪ E i).card ≤ 536870913 + J)
+    (hcross : ∀ i ∈ line, ∀ j ∈ line, i ≠ j →
+      536870913 ≤ ((A ∪ E i) ∪ E j).card ∧
+      536870913 ≤ ((B ∪ E i) ∪ E j).card)
+    (hshare : let roots := fun i => Finset.univ \ ((A ∪ B) ∪ E i)
+      ∀ i ∈ line, ∀ j ∈ line, i ≠ j → ∀ x ∈ roots i, x ∈ roots j →
+        ∀ k ∈ line, x ∈ roots k) :
+    line.card ≤ 15 := by
+  classical
+  by_contra hcap
+  let roots := fun i => Finset.univ \ ((A ∪ B) ∪ E i)
+  have hsep : ∀ i ∈ line, ∀ j ∈ line, i ≠ j →
+      79729268 ≤ (roots i \ roots j).card := by
+    intro i hi j hj hij
+    obtain ⟨hAji, hBji⟩ := hcross j hj i hi hij.symm
+    have h := near_minimal_support_separation A B (E j) (E i)
+      536870913 223512374 J hA hB (hE j hj) (hE i hi)
+      hAji hBji (hband j hj).1 (hband i hi).2
+    have heq : roots i \ roots j = ((A ∪ B) ∪ E j) \ ((A ∪ B) ∪ E i) := by
+      ext x
+      simp only [roots, Finset.mem_sdiff, Finset.mem_univ, true_and]
+      tauto
+    rw [heq]
+    omega
+  have hcount := locator_line_card_mul_le line roots 79729268 (by omega) hsep hshare
+  omega
+
 /-- A residual with a full set of prescribed roots has a complementary locator. -/
 theorem residual_mul_nodal_complement {F X : Type*} [Field F] [DecidableEq X]
     (z : X ↪ F) (G B : Finset X) (hB : B ⊆ G) (v : F[X]) (hv : v ≠ 0)
@@ -982,3 +1017,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_completion_surplus_ge
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_band_floor
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_pair_surplus_of_band
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_line_cap
