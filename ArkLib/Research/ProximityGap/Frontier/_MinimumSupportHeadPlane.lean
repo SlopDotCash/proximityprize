@@ -3,6 +3,7 @@ Copyright (c) 2026 Mikhail Izhutkin. All rights reserved.
 Released under both MIT and Apache-2.0 licenses as described in LICENSE-MIT and LICENSE.
 Authors: Mikhail Izhutkin (mashingaan)
 -/
+import ArkLib.Research.ProximityGap.Frontier._IncidenceTripleMass
 import CompPoly.ToMathlib.Polynomial.Roots
 import Mathlib.Tactic
 import Mathlib.LinearAlgebra.Lagrange
@@ -541,6 +542,28 @@ theorem first_sponsor_near_minimal_locator_margins :
       g * (g - n) * (g - 2 * n) := by
   norm_num
 
+/-- A lower bound on the agreement count of each head gives a cubic lower
+bound on the total triple agreement mass on the chosen coordinate type. -/
+theorem locator_cubic_lower_of_head_agreement {I X : Type} [Fintype I]
+    [Fintype X] [Nonempty X] [DecidableEq X] (A : I → Finset X) (g : ℕ)
+    (hag : ∀ i, g ≤ (A i).card) :
+    (Fintype.card I * g)^3 ≤ (Fintype.card X)^2 *
+      ∑ i, ∑ j, ∑ k, (A i ∩ A j ∩ A k).card := by
+  classical
+  let d : X → ℕ := fun x => (Finset.univ.filter (fun i => x ∈ A i)).card
+  have hsum : (∑ x, d x) = ∑ i, (A i).card := by
+    calc
+      (∑ x, d x) = ∑ x : X, ∑ i : I, if x ∈ A i then 1 else 0 := by
+        simp only [d, Finset.card_filter]
+      _ = ∑ i : I, ∑ x : X, if x ∈ A i then 1 else 0 := Finset.sum_comm
+      _ = ∑ i, (A i).card := by simp
+  have hmass : Fintype.card I * g ≤ ∑ x, d x := by
+    rw [hsum]
+    simpa using (Finset.sum_le_sum (s := (Finset.univ : Finset I)) (fun i _ => hag i))
+  rw [ProximityGap.IncidenceTripleMass.sum_card_triple_inter_eq_sum_degree_cube A]
+  exact (Nat.pow_le_pow_left hmass 3).trans
+    (ProximityGap.IncidenceTripleMass.nat_cube_sum_le_card_sq_mul_sum_cube d)
+
 /-- Count the contribution of exceptional triples separately from the regular
 root bound. The exceptional set can include both repeats and collinear triples. -/
 theorem locator_cubic_upper_of_exception_budget {P : Type*} (S : Finset P)
@@ -651,3 +674,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_line_card_mul_le
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_completion_bound_of_cubic
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_cubic_upper_of_exception_budget
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_cubic_lower_of_head_agreement
