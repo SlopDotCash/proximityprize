@@ -4,6 +4,7 @@ Released under both MIT and Apache-2.0 licenses as described in LICENSE-MIT and 
 Authors: Mikhail Izhutkin (mashingaan)
 -/
 import ArkLib.Research.ProximityGap.Frontier._IncidenceTripleMass
+import ArkLib.Research.ProximityGap.Frontier._PairUnionMomentMean
 import CompPoly.ToMathlib.Polynomial.Roots
 import Mathlib.Tactic
 import Mathlib.LinearAlgebra.Lagrange
@@ -1966,6 +1967,51 @@ theorem locator_triple_agreement_partition {X : Type*} [Fintype X] [DecidableEq 
   rw [h, Nat.add_comm, ← Finset.card_univ]
   exact Finset.card_sdiff_add_card_eq_card (Finset.subset_univ _)
 
+/-- Convert the agreement moments into the exact mean-union hypothesis of
+the sponsor ledger on the finite set of distinct ordered pairs. -/
+theorem first_sponsor_mean_union_of_agreement_moments {I X : Type*}
+    [Fintype I] [DecidableEq I] [Fintype X] [DecidableEq X]
+    (T : I → Finset X) (hb : Fintype.card I = 1073741825)
+    (hn : Fintype.card X = 1073741824)
+    (h3 : ∑ x, (ProximityGap.PairUnionMoment.degree T x)^3 ≤
+      (1073741824 - 536870913 : ℤ) * (1073741825 * 1073741824 * 1073741823) +
+        2 * 536870913 * 1073741825 + 3 * 1073741824 * 1073741825^2)
+    (h1 : (1073741825 : ℤ) * (1073741824 - 223512374) ≤
+      ∑ x, ProximityGap.PairUnionMoment.degree T x) :
+    let pairs := (Finset.univ : Finset (I × I)).filter (fun p => p.1 ≠ p.2)
+    (pairs.card : ℚ) * 397323129 ≤ ∑ p ∈ pairs,
+      (((Finset.univ : Finset X) \ (T p.1 ∩ T p.2)).card : ℚ) := by
+  let pairs := (Finset.univ : Finset (I × I)).filter (fun p => p.1 ≠ p.2)
+  let mass : I × I → ℤ := fun p => ((Finset.univ : Finset X) \ (T p.1 ∩ T p.2)).card
+  have hsum : (∑ p ∈ pairs, mass p) =
+      ∑ i, ∑ j ∈ (Finset.univ : Finset I).erase i, mass (i, j) := by
+    rw [show pairs = ((Finset.univ : Finset I) ×ˢ Finset.univ).filter
+      (fun p => p.1 ≠ p.2) by simp [pairs]]
+    rw [Finset.sum_filter, Finset.sum_product]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [← Finset.sum_filter]
+    congr 1
+    ext j
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase]
+    exact not_congr eq_comm
+  have hmean := ProximityGap.PairUnionMoment.mean_pair_union_ge T
+    850229450 _ _ (by norm_num) h3 h1
+  change _ ≤ 3 * (850229450 : ℤ) *
+    (∑ i, ∑ j ∈ (Finset.univ : Finset I).erase i, mass (i, j)) at hmean
+  rw [← hsum] at hmean
+  have hc : pairs.card = 1073741825 * 1073741824 := by
+    have hc' := locator_ordered_pair_card (I := I)
+    norm_num [pairs, hb] at hc' ⊢
+    exact hc'
+  have h : (pairs.card : ℤ) * 397323129 ≤ ∑ p ∈ pairs, mass p := by
+    norm_num [hb, hn] at hmean
+    norm_num [hc]
+    omega
+  have hQ : ((pairs.card : ℚ) * 397323129) ≤
+      ∑ p ∈ pairs, (mass p : ℚ) := by exact_mod_cast h
+  simpa only [mass, Int.cast_natCast] using hQ
+
 /-- The common-agreement and surplus contributions of a triple sum to at
 most `n-D`, except when its error union is smaller than the distance. -/
 theorem locator_agreement_surplus_ledger {T : Type*} (triples : Finset T)
@@ -2159,3 +2205,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_code_pencil_of_anchors
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_error_union_distance_of_residual
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_distance_of_exact_errors
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_agreement_moments
