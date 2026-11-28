@@ -1911,9 +1911,11 @@ theorem locator_agreement_surplus_ledger {T : Type*} (triples : Finset T)
       Finset.sum_le_sum hpoint
     _ = ((n : ℤ) - D) * triples.card + (D : ℤ) * (triples.filter bad).card := by
       rw [Finset.sum_add_distrib, hfilter]
-      simp [nsmul_eq_mul, mul_comm]
-    _ ≤ _ := add_le_add_left
-      (mul_le_mul_of_nonneg_left (by exact_mod_cast hbad) (by positivity)) _
+      simp only [Finset.sum_const, nsmul_eq_mul]
+      ring
+    _ ≤ ((n : ℤ) - D) * triples.card + (D : ℤ) * bound := by
+      have hb : ((triples.filter bad).card : ℤ) ≤ (bound : ℤ) := by exact_mod_cast hbad
+      exact add_le_add_left (mul_le_mul_of_nonneg_left hb (by positivity)) _
 
 /-- Combine the pair-completion surplus ledger with the ordered triple
 agreement budget. The pair index enumerates ordered distinct pairs. -/
