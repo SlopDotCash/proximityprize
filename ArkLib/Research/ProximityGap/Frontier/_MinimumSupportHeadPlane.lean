@@ -1951,6 +1951,52 @@ theorem locator_ordered_pair_card {I : Type*} [Fintype I] [DecidableEq I] :
       simp only [Finset.card_filter, ← Finset.univ_product_univ, Finset.sum_product]
     _ = _ := by simp [hrow, nsmul_eq_mul]
 
+/-- Restricting distinct triples to heads in a finite set gives the falling
+factorial of the size of that set. -/
+theorem locator_distinct_triples_on_finset {I : Type*} [Fintype I] [DecidableEq I]
+    (S : Finset I) :
+    let pairs := (Finset.univ : Finset (I × I)).filter (fun q => q.1 ≠ q.2)
+    let triples := (pairs ×ˢ Finset.univ).filter (fun p => p.2 ≠ p.1.1 ∧ p.2 ≠ p.1.2)
+    (triples.filter (fun p => p.1.1 ∈ S ∧ p.1.2 ∈ S ∧ p.2 ∈ S)).card =
+      S.card * (S.card - 1) * (S.card - 2) := by
+  classical
+  let J := {i // i ∈ S}
+  let e : J ↪ I := ⟨Subtype.val, Subtype.val_injective⟩
+  let f : (J × J) × J ↪ (I × I) × I := (e.prodMap e).prodMap e
+  let pairs := (Finset.univ : Finset (J × J)).filter (fun q => q.1 ≠ q.2)
+  let triples := (pairs ×ˢ Finset.univ).filter (fun p => p.2 ≠ p.1.1 ∧ p.2 ≠ p.1.2)
+  have hmap : triples.map f =
+      (((((Finset.univ : Finset (I × I)).filter (fun q => q.1 ≠ q.2)) ×ˢ
+        Finset.univ).filter (fun p => p.2 ≠ p.1.1 ∧ p.2 ≠ p.1.2)).filter
+          (fun p => p.1.1 ∈ S ∧ p.1.2 ∈ S ∧ p.2 ∈ S)) := by
+    ext p
+    rcases p with ⟨⟨a, b⟩, c⟩
+    simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_product, Finset.mem_univ,
+      true_and, and_true]
+    constructor
+    · rintro ⟨⟨⟨i, j⟩, k⟩, hp, he⟩
+      change ((i.val, j.val), k.val) = ((a, b), c) at he
+      have he' : i.val = a ∧ j.val = b ∧ k.val = c := by
+        simpa only [Prod.mk.injEq, and_assoc] using he
+      obtain ⟨rfl, rfl, rfl⟩ := he'
+      have h : i ≠ j ∧ k ≠ i ∧ k ≠ j := by
+        simpa [triples, pairs] using hp
+      exact ⟨⟨fun hij => h.1 (Subtype.ext hij), fun hki => h.2.1 (Subtype.ext hki),
+        fun hkj => h.2.2 (Subtype.ext hkj)⟩, i.property, j.property, k.property⟩
+    · rintro ⟨⟨hab, hca, hcb⟩, ha, hb, hc⟩
+      refine ⟨((⟨a, ha⟩, ⟨b, hb⟩), ⟨c, hc⟩), ?_, rfl⟩
+      simp only [triples, pairs, Finset.mem_filter, Finset.mem_product, Finset.mem_univ,
+        true_and, and_true]
+      exact ⟨fun h => hab (congrArg Subtype.val h), fun h => hca (congrArg Subtype.val h),
+        fun h => hcb (congrArg Subtype.val h)⟩
+  dsimp only
+  rw [← hmap, Finset.card_map]
+  have hc := locator_card_of_pair_completions pairs
+    (fun q hq => (Finset.mem_filter.mp hq).2)
+  change triples.card = _ at hc
+  rw [hc, show pairs.card = _ from locator_ordered_pair_card (I := J)]
+  simp [J]
+
 /-- Common agreements are the complement of the union of the three exact
 error sets, so the cardinal partition is independent of collinearity. -/
 theorem locator_triple_agreement_partition {X : Type*} [Fintype X] [DecidableEq X]
@@ -2314,3 +2360,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_third_moment_eq_triple_mass
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_third_moment_le_distinct_add_repeat_budget
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_distinct_agreement
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_distinct_triples_on_finset
