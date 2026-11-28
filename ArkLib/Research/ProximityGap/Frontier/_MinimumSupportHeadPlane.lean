@@ -1554,6 +1554,104 @@ theorem first_sponsor_locator_cubic_parameters (e J : ℕ)
   · norm_num [first_sponsor_locator_width] at hwidth ⊢
     linarith only [hwidth]
 
+/-- Bound the surviving band completions of one anchor pair, starting from
+the actual polynomial heads and their exact error sets. -/
+theorem first_sponsor_exact_band_completion_cap {I X F K : Type}
+    [Fintype I] [Fintype X] [DecidableEq X] [Field F] [Field K] [DecidableEq F]
+    (f : F[X] →+* K) (hf : Function.Injective f) (z : X ↪ F)
+    (A B : Finset X) (E : I → Finset X) (U V : F[X]) (w : I → F[X])
+    (u v : X → F) (alpha beta : F) (gamma : I ↪ F) (J : ℕ)
+    (hab : alpha ≠ beta) (hga : ∀ i, gamma i ≠ alpha) (hgb : ∀ i, gamma i ≠ beta)
+    (hn : Fintype.card X = 1073741824) (hJ : J ≤ 20233794)
+    (hU : U.natDegree ≤ 536870911) (hV : V.natDegree ≤ 536870911)
+    (hw : ∀ i, (w i).natDegree ≤ 536870911)
+    (hoff : ∀ i, w i ≠ U + Polynomial.C (gamma i) * V)
+    (ha : ∀ x, x ∈ A ↔ U.eval (z x) + alpha * V.eval (z x) ≠ u x + alpha * v x)
+    (hb : ∀ x, x ∈ B ↔ U.eval (z x) + beta * V.eval (z x) ≠ u x + beta * v x)
+    (hexact : ∀ i x, x ∈ E i ↔ (w i).eval (z x) ≠ u x + gamma i * v x)
+    (hA : A.card ≤ 223512374) (hB : B.card ≤ 223512374)
+    (hE : ∀ i, (E i).card ≤ 223512374)
+    (hband : ∀ i, 536870913 ≤ ((A ∪ B) ∪ E i).card ∧
+      ((A ∪ B) ∪ E i).card ≤ 536870913 + J)
+    (hcross : ∀ i j, i ≠ j → 536870913 ≤ ((A ∪ E i) ∪ E j).card ∧
+      536870913 ≤ ((B ∪ E i) ∪ E j).card)
+    (ht : 223512374 < (A ∪ B).card)
+    (hwidth : 100000 + 3 * (J : ℚ) ≤ first_sponsor_locator_width (A ∪ B).card) :
+    Fintype.card I < 80000 := by
+  classical
+  let P := A ∪ B
+  let e := P.card
+  let k := 536870913 - e
+  let g := e + 536870913 - 2 * 223512374
+  have he : e ≤ 447024748 := by
+    have hu := Finset.card_union_le A B
+    change e ≤ A.card + B.card at hu
+    omega
+  have hD : 536870913 ≤ Fintype.card X := by omega
+  have haP (x : X) (hx : x ∉ P) :
+      U.eval (z x) + alpha * V.eval (z x) = u x + alpha * v x := by
+    by_contra h
+    exact hx (Finset.mem_union.mpr (Or.inl ((ha x).mpr h)))
+  have hbP (x : X) (hx : x ∉ P) :
+      U.eval (z x) + beta * V.eval (z x) = u x + beta * v x := by
+    by_contra h
+    exact hx (Finset.mem_union.mpr (Or.inr ((hb x).mpr h)))
+  have outer (i : I) : (Finset.univ \ P) ∩ E i = E i \ P := by
+    ext x
+    simp only [Finset.mem_inter, Finset.mem_sdiff, Finset.mem_univ, true_and]
+    tauto
+  have hconstruct (i : I) := reciprocal_locator_of_error_union z P (E i)
+    U V (w i) u v alpha beta (gamma i) hab (hgb i) haP hbP (hexact i) 536870913 J hD
+    (by simpa [hn] using hU) (by simpa [hn] using hV) (by simpa [hn] using hw i)
+    (hoff i) (hband i)
+  simp only [outer] at hconstruct
+  choose num den hden hnumDeg hdenDeg hfactor hroot hregular using fun i => (hconstruct i).2
+  obtain ⟨R, hR, hRcard⟩ := locator_restriction_of_anchor_errors A B 223512374 hA hB
+  obtain ⟨hs, hLpos, hLcap, hL, hg, hK, hmargin⟩ :=
+    first_sponsor_locator_cubic_parameters e J ht he hwidth
+  have hcardR : Fintype.card (↥R) = 2 * (e - 223512374) := by simpa using hRcard
+  letI : Nonempty (↥R) := Fintype.card_pos_iff.mp (by rwa [hcardR])
+  let restrict : (↥R) ↪ F := ⟨fun x => z x.val, fun _ _ h => Subtype.ext (z.injective h)⟩
+  let labels : I ↪ F :=
+    ⟨fun i => (gamma i - beta) / (gamma i - alpha), fun i j h =>
+      gamma.injective (reciprocal_locator_parameter_inj hab (hga i) (hga j) h)⟩
+  let agree (i : I) := (Finset.univ : Finset (↥R)).filter (fun x => x.val ∉ E i)
+  let y (x : ↥R) :=
+    (Lagrange.nodal (Finset.univ \ P) z).eval (z x.val) / (v x.val - V.eval (z x.val))
+  let recv (x : ↥R) := if x.val ∈ A then y x else 0
+  let slope (x : ↥R) := if x.val ∈ A then 0 else y x
+  have hag i x (hx : x ∈ agree i) :
+      (den i).eval (restrict x) ≠ 0 ∧
+      (num i).eval (restrict x) / (den i).eval (restrict x) = recv x + labels i * slope x :=
+    locator_fraction_agreement_of_exact_errors z A B (E i) (num i) (den i) U V (w i)
+      u v alpha beta (gamma i) (hga i) (hgb i) ha hb (hexact i)
+      (hroot i) (hfactor i) x.val (hR x.property) (Finset.mem_filter.mp hx).2
+  have hpair : R ⊆ P := by
+    intro x hx
+    rcases Finset.mem_union.mp (hR hx) with hx | hx
+    · exact Finset.mem_union.mpr (Or.inl (Finset.mem_sdiff.mp hx).1)
+    · exact Finset.mem_union.mpr (Or.inr (Finset.mem_sdiff.mp hx).1)
+  have hgcard (i : I) : g ≤ (agree i).card := by
+    have hcnt : (agree i).card = (R \ E i).card := by
+      apply Finset.card_bij (fun x _ => x.val)
+      · intro x hx
+        exact Finset.mem_sdiff.mpr ⟨x.property, (Finset.mem_filter.mp hx).2⟩
+      · intro x _ y _ heq
+        exact Subtype.ext heq
+      · intro x hx
+        obtain ⟨hxR, hxE⟩ := Finset.mem_sdiff.mp hx
+        exact ⟨⟨x, hxR⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxE⟩, rfl⟩
+    have hbudget := locator_agreement_card_on_restriction P (E i) R k 223512374
+      hpair (hE i) (hconstruct i).1
+    change R.card = 2 * (e - 223512374) at hRcard
+    dsimp only [g, k] at hbudget ⊢
+    omega
+  exact first_sponsor_fraction_family_cap f hf z restrict A B E num den labels
+    agree recv slope k J g hn.le hJ hA hB hE hband hcross hnumDeg hdenDeg hden
+    hroot hregular hag hgcard (by rwa [hcardR])
+    ((e : ℚ) - 223512374) 173487626 89846165 313358539
+    hs (by norm_num) (by norm_num) (by rwa [hcardR]) hg hK hmargin
+
 /-- A bound on exceptional completions yields a weighted surplus bound
 even for pairs where the affine lower bound is negative. -/
 theorem locator_completion_surplus_ge {I : Type*} [DecidableEq I]
@@ -1731,3 +1829,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_band_of_pair_union
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_cubic_parameters
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_fraction_agreement_of_exact_errors
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_exact_band_completion_cap
