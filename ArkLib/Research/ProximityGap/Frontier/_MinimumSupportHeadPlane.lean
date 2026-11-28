@@ -2455,7 +2455,10 @@ theorem first_sponsor_distinct_agreement_lower_of_error_budget {I X : Type*}
   let m := fun x : X => (Finset.univ.filter (fun i : I => x ∈ T i)).card
   let g : ℤ := (1073741824 + 1) * (1073741824 - 223512374)
   have hmass : g ≤ ∑ x, (m x : ℤ) := by
-    simpa [g, m, T, locator_degree_eq_count, hb, hn] using
+    have hm (x : X) : (m x : ℤ) = ProximityGap.PairUnionMoment.degree T x :=
+      locator_degree_eq_count T x
+    simp only [hm]
+    simpa [g, T, hb, hn] using
       locator_first_moment_of_error_budget E 223512374 hE
   have hc (a : ℕ) : 6 * (a.choose 3 : ℤ) = (a : ℤ) * (a - 1) * (a - 2) := by
     by_cases ha : 2 ≤ a
