@@ -642,6 +642,20 @@ theorem locator_completion_bound_of_agreement {I X : Type} [Fintype I]
     (Fintype.card X) ((Fintype.card X : ℚ) - g) K C total
     (by positivity) (by positivity) (by positivity) hlower' hupperQ
 
+/-- The local margin and exception budgets in the weighted first-sponsor
+argument leave fewer than 80000 surviving completions. -/
+theorem first_sponsor_locator_completion_cap (m L g K : ℚ)
+    (hm : 0 ≤ m) (hL : 0 < L) (hLength : L ≤ 447024748)
+    (hmargin : 100000 * L^2 ≤ g^3 - L^2 * K)
+    (hcount : m * (g^3 - L^2 * K) ≤ 17 * L^3) : m < 80000 := by
+  have hscaled := (mul_le_mul_of_nonneg_left hmargin hm).trans hcount
+  have hmul : L^2 * (100000 * m) ≤ L^2 * (17 * L) := by
+    nlinarith only [hscaled]
+  have hcap : 100000 * m ≤ 17 * L := by
+    by_contra! h
+    exact (not_lt_of_ge hmul) (mul_lt_mul_of_pos_left h (pow_pos hL 2))
+  linarith
+
 /-- The affine minorant used to sum the local margins over all pairs. -/
 theorem locator_margin_tangent (s a l : ℚ) (hs : 0 < s) (ha : 0 < a) (hl : 0 ≤ l) :
     (a + l)^3 / (4 * a^2) + a +
@@ -714,3 +728,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_cubic_upper_of_exception_budget
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_cubic_lower_of_head_agreement
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_completion_bound_of_agreement
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_completion_cap
