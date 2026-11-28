@@ -1609,6 +1609,40 @@ theorem locator_code_pencil_of_anchors {F : Type*} [Field F]
   · change p - Polynomial.C alpha * V + Polynomial.C beta * V = q
     linear_combination hdiff
 
+/-- A polynomial completion off the code pencil through the anchors has
+an error union of at least the code distance. -/
+theorem locator_triple_distance_of_exact_errors {F X : Type*}
+    [Field F] [Fintype X] [DecidableEq X]
+    (z : X ↪ F) (A B E : Finset X) (U V w : F[X]) (u v : X → F)
+    (alpha beta gamma : F) (hab : alpha ≠ beta)
+    (D : ℕ) (hD : D ≤ Fintype.card X)
+    (hU : U.natDegree ≤ Fintype.card X - D)
+    (hV : V.natDegree ≤ Fintype.card X - D)
+    (hw : w.natDegree ≤ Fintype.card X - D)
+    (hoff : w ≠ U + Polynomial.C gamma * V)
+    (ha : ∀ x ∉ A, U.eval (z x) + alpha * V.eval (z x) = u x + alpha * v x)
+    (hb : ∀ x ∉ B, U.eval (z x) + beta * V.eval (z x) = u x + beta * v x)
+    (he : ∀ x ∉ E, w.eval (z x) = u x + gamma * v x) :
+    D ≤ ((A ∪ B) ∪ E).card := by
+  let W := w - (U + Polynomial.C gamma * V)
+  have hmul : (Polynomial.C gamma * V).natDegree ≤ Fintype.card X - D := by
+    refine Polynomial.natDegree_mul_le.trans ?_
+    simpa using hV
+  have hdeg : W.natDegree ≤ Fintype.card X - D :=
+    (Polynomial.natDegree_sub_le _ _).trans
+      (max_le hw ((Polynomial.natDegree_add_le _ _).trans (max_le hU hmul)))
+  refine locator_error_union_distance_of_residual z ((A ∪ B) ∪ E) W D hD
+    (sub_ne_zero.mpr hoff) hdeg ?_
+  intro x hx
+  have hxA : x ∉ A := fun h => hx (Finset.mem_union.mpr
+    (Or.inl (Finset.mem_union.mpr (Or.inl h))))
+  have hxB : x ∉ B := fun h => hx (Finset.mem_union.mpr
+    (Or.inl (Finset.mem_union.mpr (Or.inr h))))
+  have hxE : x ∉ E := fun h => hx (Finset.mem_union.mpr (Or.inr h))
+  simp only [W, Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C]
+  exact (locator_residual_zero_off_anchor_errors _ _ _ _ _ _ _ _ hab
+    (ha x hxA) (hb x hxB)).mpr (he x hxE)
+
 /-- Bound the surviving band completions of one anchor pair, starting from
 the actual polynomial heads and their exact error sets. -/
 theorem first_sponsor_exact_band_completion_cap {I X F K : Type}
@@ -2124,3 +2158,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_agreement_partition
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_code_pencil_of_anchors
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_error_union_distance_of_residual
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_distance_of_exact_errors
