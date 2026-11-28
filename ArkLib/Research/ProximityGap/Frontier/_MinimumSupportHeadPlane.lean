@@ -295,6 +295,37 @@ theorem locator_collinear_numerator_root {F : Type*} [Field F]
   have h := congrArg (fun f : F[X] => f.eval x) hzero
   simpa [hp, hq, ha, hb, mul_eq_zero] using h
 
+open Polynomial in
+/-- Noncollinear locator fractions can have at most `k + 3J` simultaneous
+regular agreements with an affine received word. -/
+theorem locator_fraction_common_agreement_bound {F K X : Type*}
+    [Field F] [Field K] [DecidableEq X]
+    (f : F[X] →+* K) (hf : Function.Injective f)
+    (z : X ↪ F) (S : Finset X) (p q r a b c : F[X]) (u v : F) (k J : ℕ)
+    (hp : p.natDegree ≤ k + J) (hq : q.natDegree ≤ k + J) (hr : r.natDegree ≤ k + J)
+    (ha : a.natDegree ≤ J) (hb : b.natDegree ≤ J) (hc : c.natDegree ≤ J)
+    (ha0 : a ≠ 0) (hb0 : b ≠ 0) (hc0 : c ≠ 0)
+    (hnoncol : f (C u) * (f p / f a) + f (C v) * (f q / f b) ≠ f r / f c)
+    (hag : ∀ x ∈ S, a.eval (z x) ≠ 0 ∧ b.eval (z x) ≠ 0 ∧ c.eval (z x) ≠ 0 ∧
+      u * (p.eval (z x) / a.eval (z x)) + v * (q.eval (z x) / b.eval (z x)) =
+        r.eval (z x) / c.eval (z x)) : S.card ≤ k + 3 * J := by
+  apply locator_common_agreement_bound z S p q r a b c u v k J hp hq hr ha hb hc _ hag
+  exact fun h => hnoncol ((locator_cross_numerator_eq_zero_iff f hf
+    p q r a b c u v ha0 hb0 hc0).mp h)
+
+open Polynomial in
+/-- On an affine line of locator fractions, two regular numerator zeros
+at a point force the same numerator zero for each remaining fraction. -/
+theorem locator_fraction_collinear_numerator_root {F K : Type*} [Field F] [Field K]
+    (f : F[X] →+* K) (hf : Function.Injective f)
+    (p q r a b c : F[X]) (u v x : F) (ha0 : a ≠ 0) (hb0 : b ≠ 0) (hc0 : c ≠ 0)
+    (hcol : f (C u) * (f p / f a) + f (C v) * (f q / f b) = f r / f c)
+    (hp : p.eval x = 0) (hq : q.eval x = 0)
+    (ha : a.eval x ≠ 0) (hb : b.eval x ≠ 0) : r.eval x = 0 := by
+  exact locator_collinear_numerator_root p q r a b c u v x
+    ((locator_cross_numerator_eq_zero_iff f hf p q r a b c u v ha0 hb0 hc0).mpr hcol)
+    hp hq ha hb
+
 /-- A residual with a full set of prescribed roots has a complementary locator. -/
 theorem residual_mul_nodal_complement {F X : Type*} [Field F] [DecidableEq X]
     (z : X ↪ F) (G B : Finset X) (hB : B ⊆ G) (v : F[X]) (hv : v ≠ 0)
@@ -535,3 +566,5 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.residual_nodal_quotient_of_degree_band
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_from_band_residual
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_cross_numerator_eq_zero_iff
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_fraction_common_agreement_bound
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_fraction_collinear_numerator_root
