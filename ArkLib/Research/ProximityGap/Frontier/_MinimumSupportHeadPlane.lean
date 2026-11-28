@@ -1536,7 +1536,7 @@ theorem first_sponsor_locator_cubic_parameters (e J : ℕ)
     let l : ℚ := 89846165
     let d : ℚ := 313358539
     let L := 2 * (e - 223512374)
-    let g := e + 536870913 - 3 * 223512374
+    let g := e - 133666209
     let k := 536870913 - e
     0 < s ∧ 0 < L ∧ L ≤ 447024748 ∧ (L : ℚ) = 2 * s ∧
       (g : ℚ) = s + l ∧ ((k + 3 * J : ℕ) : ℚ) = d - s + 3 * (J : ℚ) ∧
@@ -1545,11 +1545,11 @@ theorem first_sponsor_locator_cubic_parameters (e J : ℕ)
   dsimp only
   have htQ : (223512374 : ℚ) < e := by exact_mod_cast ht
   have heD : e ≤ 536870913 := by omega
-  have hg : 3 * 223512374 ≤ e + 536870913 := by omega
+  have hg : 133666209 ≤ e := by omega
   refine ⟨sub_pos.mpr htQ, by omega, by omega, ?_, ?_, ?_, ?_⟩
   · push_cast [Nat.cast_sub ht.le]
     ring
-  · push_cast [Nat.cast_sub hg]
+  · rw [Nat.cast_sub hg]
     ring
   · push_cast [Nat.cast_sub heD]
     ring
@@ -1584,7 +1584,7 @@ theorem first_sponsor_exact_band_completion_cap {I X F K : Type}
   let P := A ∪ B
   let e := P.card
   let k := 536870913 - e
-  let g := e + 536870913 - 3 * 223512374
+  let g := e - 133666209
   have he : e ≤ 447024748 := by
     have hu := Finset.card_union_le A B
     change e ≤ A.card + B.card at hu
@@ -1648,7 +1648,7 @@ theorem first_sponsor_exact_band_completion_cap {I X F K : Type}
       hpair (hE i) (hconstruct i).1
     change R.card = 2 * (e - 223512374) at hRcard
     change R.card + (536870913 - e) ≤ (R \ E i).card + 223512374 at hbudget
-    change e + 536870913 - 3 * 223512374 ≤ (agree i).card
+    change e - 133666209 ≤ (agree i).card
     have hte : 223512374 < e := ht
     omega
   have hRcap : Fintype.card (↥R) ≤ 447024748 := hcardR.symm ▸ hLcap
@@ -1806,7 +1806,7 @@ theorem first_sponsor_exact_pair_surplus {I X F K : Type}
       (fun i j hij => hcross i.val (hkept i) j.val (hkept j) (fun h => hij (Subtype.ext h)))
       ht hwidth
     have hsmall : kept.card < 80000 := by simpa using hcap
-    simpa [surplus] using first_sponsor_pair_surplus_of_band completions deleted surplus
+    simpa only [surplus, Int.cast_natCast] using first_sponsor_pair_surplus_of_band completions deleted surplus
       affine (J : ℤ) hcard hdeleted hnneg (fun _ => hsmall)
       (fun _ => by exact_mod_cast hround)
   · have hz : (1073741825 - 2 - 80003 : ℚ) * affine ≤ 0 :=
