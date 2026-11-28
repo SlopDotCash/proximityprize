@@ -1943,7 +1943,7 @@ theorem locator_ordered_pair_card {I : Type*} [Fintype I] [DecidableEq I] :
       ((Finset.univ : Finset I).filter (fun j => i ≠ j)).card = Fintype.card I - 1 := by
     have h : (Finset.univ : Finset I).filter (fun j => i ≠ j) = Finset.univ.erase i := by
       ext j
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase]
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase, and_true]
       exact not_congr eq_comm
     rw [h, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ]
   calc
@@ -1966,6 +1966,25 @@ theorem locator_triple_agreement_partition {X : Type*} [Fintype X] [DecidableEq 
     tauto
   rw [h, Nat.add_comm, ← Finset.card_univ]
   exact Finset.card_sdiff_add_card_eq_card (Finset.subset_univ _)
+
+/-- The first agreement moment is bounded below by the pointwise error
+budget, using the exact complement as the agreement set of each head. -/
+theorem locator_first_moment_of_error_budget {I X : Type*}
+    [Fintype I] [Fintype X] [DecidableEq X] (E : I → Finset X) (t : ℕ)
+    (hE : ∀ i, (E i).card ≤ t) :
+    (Fintype.card I : ℤ) * ((Fintype.card X : ℤ) - t) ≤
+      ∑ x, ProximityGap.PairUnionMoment.degree (fun i => Finset.univ \ E i) x := by
+  classical
+  rw [← ProximityGap.PairUnionMoment.sum_card_eq_sum_degree]
+  have hpoint (i : I) :
+      (Fintype.card X : ℤ) - t ≤ (((Finset.univ : Finset X) \ E i).card : ℤ) := by
+    have hsum : ((Finset.univ : Finset X) \ E i).card + (E i).card = Fintype.card X := by
+      rw [← Finset.card_univ]
+      exact Finset.card_sdiff_add_card_eq_card (Finset.subset_univ _)
+    have hi := hE i
+    omega
+  simpa [nsmul_eq_mul] using (Finset.sum_le_sum
+    (s := (Finset.univ : Finset I)) (fun i _ => hpoint i))
 
 /-- Convert the agreement moments into the exact mean-union hypothesis of
 the sponsor ledger on the finite set of distinct ordered pairs. -/
@@ -1993,7 +2012,7 @@ theorem first_sponsor_mean_union_of_agreement_moments {I X : Type*}
     rw [← Finset.sum_filter]
     congr 1
     ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase]
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase, and_true]
     exact not_congr eq_comm
   have hmean := ProximityGap.PairUnionMoment.mean_pair_union_ge T
     850229450 _ _ (by norm_num) h3 h1
@@ -2047,7 +2066,8 @@ theorem locator_agreement_surplus_ledger {T : Type*} (triples : Finset T)
       ring
     _ ≤ ((n : ℤ) - D) * triples.card + (D : ℤ) * bound := by
       have hb : ((triples.filter bad).card : ℤ) ≤ (bound : ℤ) := by exact_mod_cast hbad
-      exact add_le_add_left (mul_le_mul_of_nonneg_left hb (by positivity)) _
+      have hD0 : (0 : ℤ) ≤ (D : ℤ) := by exact_mod_cast (Nat.zero_le D)
+      exact add_le_add_left (mul_le_mul_of_nonneg_left hb hD0) _
 
 /-- Combine the pair-completion surplus ledger with the ordered triple
 agreement budget. The pair index enumerates ordered distinct pairs. -/
@@ -2206,3 +2226,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_error_union_distance_of_residual
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_distance_of_exact_errors
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_agreement_moments
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_first_moment_of_error_budget
