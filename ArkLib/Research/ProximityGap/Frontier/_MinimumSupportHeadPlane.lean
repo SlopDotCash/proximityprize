@@ -1997,6 +1997,39 @@ theorem locator_third_moment_eq_triple_mass {I X : Type*}
   simpa only [ProximityGap.PairUnionMoment.degree, Int.natCast_sum, Int.natCast_pow] using
     congrArg (fun n : ℕ => (n : ℤ)) h.symm
 
+/-- The falling factorial counts ordered triples of distinct heads at a
+coordinate. Repeated heads contribute at most three times the square of the
+number of heads per coordinate. -/
+theorem locator_third_moment_le_distinct_add_repeat_budget {I X : Type*}
+    [Fintype I] [Fintype X] [DecidableEq X] (T : I → Finset X) :
+    let d := ProximityGap.PairUnionMoment.degree T
+    (∑ x, (d x)^3) ≤ (∑ x, d x * (d x - 1) * (d x - 2)) +
+      3 * (Fintype.card X : ℤ) * (Fintype.card I : ℤ)^2 := by
+  classical
+  let d := ProximityGap.PairUnionMoment.degree T
+  let b : ℤ := Fintype.card I
+  change (∑ x, (d x)^3) ≤ _ + 3 * (Fintype.card X : ℤ) * b^2
+  have hpoint (x : X) : (d x)^3 ≤ d x * (d x - 1) * (d x - 2) + 3 * b^2 := by
+    have hcard : (Finset.univ.filter (fun i : I => x ∈ T i)).card ≤ Fintype.card I := by
+      simpa using Finset.card_le_card
+        (Finset.filter_subset (fun i : I => x ∈ T i) Finset.univ)
+    have hle : d x ≤ b := by
+      change ((Finset.univ.filter (fun i : I => x ∈ T i)).card : ℤ) ≤ _
+      exact_mod_cast hcard
+    have hnonneg : 0 ≤ d x := by
+      change 0 ≤ ((Finset.univ.filter (fun i : I => x ∈ T i)).card : ℤ)
+      positivity
+    have hsq : (d x)^2 ≤ b^2 := by
+      have hprod := mul_nonneg (sub_nonneg.mpr hle) (show 0 ≤ b + d x by linarith)
+      nlinarith only [hprod]
+    calc
+      (d x)^3 = d x * (d x - 1) * (d x - 2) + 3 * (d x)^2 - 2 * d x := by ring
+      _ ≤ d x * (d x - 1) * (d x - 2) + 3 * b^2 := by linarith only [hnonneg, hsq]
+  calc
+    (∑ x, (d x)^3) ≤ ∑ x, (d x * (d x - 1) * (d x - 2) + 3 * b^2) :=
+      Finset.sum_le_sum (fun x _ => hpoint x)
+    _ = _ := by simp [Finset.sum_add_distrib, nsmul_eq_mul, mul_assoc, mul_left_comm]
+
 /-- Convert the agreement moments into the exact mean-union hypothesis of
 the sponsor ledger on the finite set of distinct ordered pairs. -/
 theorem first_sponsor_mean_union_of_agreement_moments {I X : Type*}
@@ -2242,3 +2275,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_agreement_moments
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_first_moment_of_error_budget
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_third_moment_eq_triple_mass
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_third_moment_le_distinct_add_repeat_budget

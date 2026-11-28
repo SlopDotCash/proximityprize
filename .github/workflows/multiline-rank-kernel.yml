@@ -139,6 +139,7 @@ jobs:
               'first_sponsor_mean_union_of_agreement_moments',
               'locator_first_moment_of_error_budget',
               'locator_third_moment_eq_triple_mass',
+              'locator_third_moment_le_distinct_add_repeat_budget',
               'locator_exception_budget_of_pair_lines',
           }
           assert len(results) == len(expected) and {name for name, _ in results} == expected
