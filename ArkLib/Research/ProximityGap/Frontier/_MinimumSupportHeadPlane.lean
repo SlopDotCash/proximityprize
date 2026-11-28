@@ -364,6 +364,36 @@ theorem reciprocal_locator_symmetric_agreement {F : Type*} [Field F] [DecidableE
     rw [if_neg hwrong, ← he]
     field_simp [hR, sub_ne_zero.mpr ha] <;> ring
 
+open Polynomial in
+/-- One choice of denominator works on the entire symmetric difference and
+remains nonzero at every nonzero coordinate of the original residual. -/
+theorem reciprocal_locator_from_band_residual {F X : Type*}
+    [Field F] [DecidableEq F] [DecidableEq X]
+    (z : X ↪ F) (G B : Finset X) (hBG : B ⊆ G) (W : F[X]) (hW : W ≠ 0) (J : ℕ)
+    (hdeg : W.natDegree ≤ (G \ B).card + J)
+    (hroot : ∀ x ∈ G \ B, W.eval (z x) = 0)
+    (alpha beta gamma : F) (ha : gamma ≠ alpha) (hb : gamma ≠ beta) :
+    ∃ R : F[X], R ≠ 0 ∧ R.natDegree ≤ J ∧
+      (∀ x : X, W.eval (z x) ≠ 0 → R.eval (z x) ≠ 0) ∧
+      ∀ (x : X), x ∉ G → ∀ (u v : F), W.eval (z x) = u + gamma * v →
+        ((u + beta * v = 0 ∧ u + alpha * v ≠ 0) ∨
+          (u + alpha * v = 0 ∧ u + beta * v ≠ 0)) →
+        R.eval (z x) ≠ 0 ∧ v ≠ 0 ∧
+          (gamma - beta) / R.eval (z x) * (Lagrange.nodal B z).eval (z x) =
+            (if u + beta * v = 0 then 1 else (gamma - beta) / (gamma - alpha)) *
+              ((Lagrange.nodal G z).eval (z x) / v) := by
+  obtain ⟨R, hR, hRdeg, hfactor, hregular⟩ :=
+    residual_mul_nodal_complement_regular z G B hBG W hW J hdeg hroot
+  refine ⟨R, hR, hRdeg, hregular, ?_⟩
+  intro x hx u v hag hside
+  have hL : (Lagrange.nodal B z).eval (z x) ≠ 0 := by
+    simp only [Lagrange.nodal, eval_prod, eval_sub, eval_X, eval_C]
+    refine Finset.prod_ne_zero_iff.mpr ?_
+    intro y hy
+    exact sub_ne_zero.mpr (fun h => hx (hBG ((z.injective h).symm ▸ hy)))
+  exact reciprocal_locator_symmetric_agreement R (Lagrange.nodal B z) (Lagrange.nodal G z)
+    W (z x) alpha beta gamma u v hfactor hL ha hb hag hside
+
 /-- The new scalar labels distinguish all completions of a fixed pair. -/
 theorem reciprocal_locator_parameter_inj {F : Type*} [Field F]
     {a b x y : F} (hab : a ≠ b) (hx : x ≠ a) (hy : y ≠ a)
@@ -479,3 +509,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_symmetric_agreement
 #print axioms ProximityGap.MinimumSupportHeadPlane.residual_mul_nodal_complement_regular
 #print axioms ProximityGap.MinimumSupportHeadPlane.residual_nodal_quotient_of_degree_band
+#print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_from_band_residual
