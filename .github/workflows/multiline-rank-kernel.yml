@@ -142,6 +142,7 @@ jobs:
               'locator_third_moment_le_distinct_add_repeat_budget',
               'first_sponsor_mean_union_of_distinct_agreement',
               'locator_distinct_triples_on_finset',
+              'locator_distinct_moment_eq_triple_mass',
               'locator_exception_budget_of_pair_lines',
           }
           assert len(results) == len(expected) and {name for name, _ in results} == expected

@@ -2032,6 +2032,17 @@ theorem locator_first_moment_of_error_budget {I X : Type*}
   simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] using (Finset.sum_le_sum
     (s := (Finset.univ : Finset I)) (fun i _ => hpoint i))
 
+private theorem locator_degree_eq_count {I X : Type*} [Fintype I] [DecidableEq X]
+    (T : I → Finset X) (x : X) :
+    ((Finset.univ.filter (fun i : I => x ∈ T i)).card : ℤ) =
+      ProximityGap.PairUnionMoment.degree T x := by
+  simp only [ProximityGap.PairUnionMoment.degree, Finset.card_filter, Nat.cast_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  by_cases hi : x ∈ T i
+  · simp [hi]
+  · simp [hi]
+
 /-- The cubic agreement moment is exactly the total intersection mass of
 all ordered triples, including those with repeated heads. -/
 theorem locator_third_moment_eq_triple_mass {I X : Type}
@@ -2040,16 +2051,48 @@ theorem locator_third_moment_eq_triple_mass {I X : Type}
       ∑ i, ∑ j, ∑ k, ((T i ∩ T j ∩ T k).card : ℤ) := by
   classical
   have h := ProximityGap.IncidenceTripleMass.sum_card_triple_inter_eq_sum_degree_cube T
-  have hdegree (x : X) : (((Finset.univ.filter (fun i : I => x ∈ T i)).card : ℕ) : ℤ) =
-      ProximityGap.PairUnionMoment.degree T x := by
-    simp only [ProximityGap.PairUnionMoment.degree, Finset.card_filter, Nat.cast_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    by_cases hi : x ∈ T i
-    · simp [hi]
-    · simp [hi]
-  simpa only [Nat.cast_sum, Nat.cast_pow, hdegree] using
+  simpa only [Nat.cast_sum, Nat.cast_pow, locator_degree_eq_count] using
     congrArg (fun n : ℕ => (n : ℤ)) h.symm
+
+/-- Double count coordinate incidences of ordered triples of distinct heads. -/
+theorem locator_distinct_moment_eq_triple_mass {I X : Type*}
+    [Fintype I] [DecidableEq I] [Fintype X] [DecidableEq X] (T : I → Finset X) :
+    let pairs := (Finset.univ : Finset (I × I)).filter (fun q => q.1 ≠ q.2)
+    let triples := (pairs ×ˢ Finset.univ).filter (fun p => p.2 ≠ p.1.1 ∧ p.2 ≠ p.1.2)
+    let d := ProximityGap.PairUnionMoment.degree T
+    (∑ x, d x * (d x - 1) * (d x - 2)) =
+      ∑ p ∈ triples, (((T p.1.1 ∩ T p.1.2) ∩ T p.2).card : ℤ) := by
+  classical
+  let pairs := (Finset.univ : Finset (I × I)).filter (fun q => q.1 ≠ q.2)
+  let triples := (pairs ×ˢ Finset.univ).filter (fun p => p.2 ≠ p.1.1 ∧ p.2 ≠ p.1.2)
+  let A := fun x : X => Finset.univ.filter (fun i : I => x ∈ T i)
+  let agrees := fun (x : X) (p : (I × I) × I) => x ∈ (T p.1.1 ∩ T p.1.2) ∩ T p.2
+  let d := ProximityGap.PairUnionMoment.degree T
+  change (∑ x, d x * (d x - 1) * (d x - 2)) = ∑ p ∈ triples, _
+  have hcount (x : X) : ((triples.filter (agrees x)).card : ℤ) =
+      d x * (d x - 1) * (d x - 2) := by
+    have hfilter : triples.filter (agrees x) =
+        triples.filter (fun p => p.1.1 ∈ A x ∧ p.1.2 ∈ A x ∧ p.2 ∈ A x) := by
+      ext p
+      simp only [agrees, A, Finset.mem_filter, Finset.mem_inter, Finset.mem_univ, true_and]
+      tauto
+    rw [hfilter]
+    have h := locator_distinct_triples_on_finset (A x)
+    change (triples.filter _).card = _ at h
+    rw [h, ← locator_degree_eq_count T x]
+    by_cases hx : 2 ≤ (A x).card
+    · push_cast [Nat.cast_sub hx, Nat.cast_sub (show 1 ≤ (A x).card by omega)]
+    · have hm : (A x).card = 0 ∨ (A x).card = 1 := by omega
+      rcases hm with hm | hm
+      · simp [hm]
+      · simp [hm]
+  calc
+    _ = ∑ x, ((triples.filter (agrees x)).card : ℤ) :=
+      Finset.sum_congr rfl (fun x _ => (hcount x).symm)
+    _ = ∑ x, ∑ p ∈ triples, if agrees x p then (1 : ℤ) else 0 := by
+      simp only [Finset.card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
+    _ = ∑ p ∈ triples, ∑ x, if agrees x p then (1 : ℤ) else 0 := Finset.sum_comm
+    _ = _ := by simp [agrees]
 
 /-- The falling factorial counts ordered triples of distinct heads at a
 coordinate. Repeated heads contribute at most three times the square of the
@@ -2361,3 +2404,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_third_moment_le_distinct_add_repeat_budget
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_distinct_agreement
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_distinct_triples_on_finset
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_distinct_moment_eq_triple_mass
