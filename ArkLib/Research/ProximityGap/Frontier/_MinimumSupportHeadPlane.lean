@@ -2239,6 +2239,49 @@ theorem locator_agreement_surplus_ledger {T : Type*} (triples : Finset T)
       have hD0 : (0 : ℤ) ≤ (D : ℤ) := by exact_mod_cast (Nat.zero_le D)
       exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hb hD0)
 
+set_option maxHeartbeats 800000 in
+/-- The per-head radius, the exceptional triple count, and the distance
+bound for all other triples give the sponsor mean pair-union threshold. -/
+theorem first_sponsor_mean_union_of_error_unions {I X : Type*}
+    [Fintype I] [DecidableEq I] [Fintype X] [DecidableEq X]
+    (E : I → Finset X) (hb : Fintype.card I = 1073741825)
+    (hn : Fintype.card X = 1073741824) (hE : ∀ i, (E i).card ≤ 223512374)
+    (bad : (I × I) × I → Prop) [DecidablePred bad] :
+    let pairs := (Finset.univ : Finset (I × I)).filter (fun p => p.1 ≠ p.2)
+    let triples := (pairs ×ˢ Finset.univ).filter (fun p => p.2 ≠ p.1.1 ∧ p.2 ≠ p.1.2)
+    (triples.filter bad).card ≤ 2 * 1073741825 →
+    (∀ p ∈ triples, ¬ bad p → 536870913 ≤ ((E p.1.1 ∪ E p.1.2) ∪ E p.2).card) →
+    (pairs.card : ℚ) * 397323129 ≤ ∑ p ∈ pairs, (((E p.1 ∪ E p.2).card : ℕ) : ℚ) := by
+  classical
+  let pairs := (Finset.univ : Finset (I × I)).filter (fun p => p.1 ≠ p.2)
+  let triples := (pairs ×ˢ Finset.univ).filter (fun p => p.2 ≠ p.1.1 ∧ p.2 ≠ p.1.2)
+  let T := fun i => (Finset.univ : Finset X) \ E i
+  let errors := fun p : (I × I) × I => ((E p.1.1 ∪ E p.1.2) ∪ E p.2).card
+  let agreements := fun p : (I × I) × I => ((T p.1.1 ∩ T p.1.2) ∩ T p.2).card
+  intro hbad hdist
+  have hcard : triples.card = 1073741825 * 1073741824 * 1073741823 := by
+    have hcount := locator_card_of_pair_completions pairs
+      (fun p hp => (Finset.mem_filter.mp hp).2)
+    change triples.card = _ at hcount
+    rw [hcount, show pairs.card = _ from locator_ordered_pair_card (I := I), hb]
+  have h := locator_agreement_surplus_ledger triples errors agreements
+    1073741824 536870913 (by decide)
+    (fun p _ => (locator_triple_agreement_partition (E p.1.1) (E p.1.2) (E p.2)).trans hn)
+    bad (2 * 1073741825) hbad hdist
+  rw [hcard] at h
+  have hnonneg : 0 ≤ ∑ p ∈ triples, ((errors p - 536870913 : ℕ) : ℤ) :=
+    Finset.sum_nonneg (fun _ _ => Int.natCast_nonneg _)
+  have hmass := (le_add_of_nonneg_right hnonneg).trans h
+  have hmean := first_sponsor_mean_union_of_distinct_agreement E hb hn hE (by
+    dsimp only
+    rw [locator_distinct_moment_eq_triple_mass T]
+    exact hmass)
+  have hpair (i j : I) : (Finset.univ : Finset X) \ (T i ∩ T j) = E i ∪ E j := by
+    ext x
+    simp only [T, Finset.mem_sdiff, Finset.mem_univ, Finset.mem_inter, Finset.mem_union, true_and]
+    tauto
+  simpa only [T, hpair] using hmean
+
 /-- Combine the pair-completion surplus ledger with the ordered triple
 agreement budget. The pair index enumerates ordered distinct pairs. -/
 theorem first_sponsor_weighted_surplus_of_pairs {I : Type*} (pairs : Finset I)
@@ -2405,3 +2448,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_distinct_agreement
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_distinct_triples_on_finset
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_distinct_moment_eq_triple_mass
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_error_unions
