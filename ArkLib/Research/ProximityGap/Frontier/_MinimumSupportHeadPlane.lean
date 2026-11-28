@@ -1425,6 +1425,54 @@ theorem locator_band_floor (W : ℚ) (cap : ℤ)
   have hcInt : J < cap + 1 := by exact_mod_cast hc
   exact ⟨by omega, by omega, by linarith only [hle], by linarith only [hlt]⟩
 
+/-- The affine width at the sponsor parameters, before the cubic margin
+and integer rounding are charged. -/
+def first_sponsor_locator_width (e : ℚ) : ℚ :=
+  let a : ℚ := 397000000
+  let t : ℚ := 223512374
+  let D : ℚ := 536870913
+  let s := a - t
+  let l := D - 2 * t
+  (s + l)^3 / (4 * s^2) - (D - a) +
+    (5 / 4 - 3 * l^2 / (4 * s^2) - l^3 / (2 * s^3)) * (e - a)
+
+/-- A positive contribution to the weighted pair bound permits an integral
+band of valid width, and forces a nonempty symmetric-difference restriction. -/
+theorem first_sponsor_locator_band_of_pair_union (e : ℚ)
+    (he : e ≤ 447024748)
+    (hpositive : 0 < (first_sponsor_locator_width e - 100003) / 3) :
+    223512374 < e ∧
+      ∃ J : ℕ, J ≤ 20233794 ∧
+        100000 + 3 * (J : ℚ) ≤ first_sponsor_locator_width e ∧
+        (first_sponsor_locator_width e - 100003) / 3 ≤ (J : ℚ) + 1 := by
+  have hmono : Monotone first_sponsor_locator_width := by
+    intro x y hxy
+    have hdiff : x - (397000000 : ℚ) ≤ y - 397000000 := sub_le_sub_right hxy _
+    have hcoef : 0 ≤
+        (5 / 4 - 3 * (89846165 : ℚ)^2 / (4 * 173487626^2) -
+          89846165^3 / (2 * 173487626^3)) := by norm_num
+    have hm := mul_le_mul_of_nonneg_left hdiff hcoef
+    have hw : first_sponsor_locator_width x ≤ first_sponsor_locator_width y := by
+      norm_num [first_sponsor_locator_width] at hm ⊢
+      linarith only [hm]
+    exact hw
+  have hlo : 100000 ≤ first_sponsor_locator_width e := by linarith only [hpositive]
+  have het : 223512374 < e := by
+    by_contra h
+    have hbound := hmono (le_of_not_gt h)
+    have hend : first_sponsor_locator_width 223512374 < 100000 := by
+      norm_num [first_sponsor_locator_width]
+    exact (not_lt_of_ge hlo) (hbound.trans_lt hend)
+  have hend : first_sponsor_locator_width 447024748 < 100000 + 3 * ((20233794 : ℚ) + 1) := by
+    norm_num [first_sponsor_locator_width]
+  obtain ⟨hJ0, hJcap, hwidth, hround⟩ :=
+    locator_band_floor (first_sponsor_locator_width e) 20233794 hlo ((hmono he).trans_lt hend)
+  let J : ℤ := ⌊(first_sponsor_locator_width e - 100000) / 3⌋
+  have hcast : (J.toNat : ℤ) = J := Int.toNat_of_nonneg hJ0
+  have hcastQ : (J.toNat : ℚ) = (J : ℚ) := by exact_mod_cast hcast
+  have hcap : J.toNat ≤ 20233794 := by omega
+  exact ⟨het, J.toNat, hcap, by rwa [hcastQ], by rwa [hcastQ]⟩
+
 /-- A bound on exceptional completions yields a weighted surplus bound
 even for pairs where the affine lower bound is negative. -/
 theorem locator_completion_surplus_ge {I : Type*} [DecidableEq I]
@@ -1599,3 +1647,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_fraction_exception_budget
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_family_regular_triple_bound
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_fraction_family_cap
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_band_of_pair_union
