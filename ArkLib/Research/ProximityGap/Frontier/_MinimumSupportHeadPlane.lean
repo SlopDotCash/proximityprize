@@ -650,6 +650,50 @@ theorem reciprocal_locator_of_exact_errors {F X : Type*}
     obtain ⟨hxG, hxE⟩ := Finset.mem_inter.mp hx
     exact fun h => (hz x hxG).mp h hxE
 
+/-- The support band supplies both degree bounds for the locator
+construction. The residual is nonzero when the completion is off the
+interpolating code pencil. -/
+theorem locator_residual_degree_of_error_union {F X : Type*}
+    [Field F] [Fintype X] [DecidableEq X]
+    (P E : Finset X) (U V w : F[X]) (gamma : F) (D J : ℕ)
+    (hD : D ≤ Fintype.card X)
+    (hU : U.natDegree ≤ Fintype.card X - D)
+    (hV : V.natDegree ≤ Fintype.card X - D)
+    (hw : w.natDegree ≤ Fintype.card X - D)
+    (hoff : w ≠ U + Polynomial.C gamma * V)
+    (hband : (P ∪ E).card ≤ D + J) :
+    let G := Finset.univ \ P
+    let B := G ∩ E
+    let W := w - (U + Polynomial.C gamma * V)
+    W ≠ 0 ∧ W.natDegree ≤ (G \ B).card + J ∧ B.card ≤ D - P.card + J := by
+  classical
+  let G : Finset X := Finset.univ \ P
+  let B := G ∩ E
+  let W := w - (U + Polynomial.C gamma * V)
+  have hmul : (Polynomial.C gamma * V).natDegree ≤ Fintype.card X - D := by
+    refine (Polynomial.natDegree_mul_le).trans ?_
+    simpa using hV
+  have hW : W.natDegree ≤ Fintype.card X - D :=
+    (Polynomial.natDegree_sub_le _ _).trans
+      (max_le hw ((Polynomial.natDegree_add_le _ _).trans (max_le hU hmul)))
+  have hB : (P ∪ E) \ P = B := by
+    ext x
+    simp only [B, G, Finset.mem_sdiff, Finset.mem_inter, Finset.mem_union,
+      Finset.mem_univ, true_and]
+    tauto
+  have hG : G \ B = Finset.univ \ (P ∪ E) := by
+    ext x
+    simp only [B, G, Finset.mem_sdiff, Finset.mem_inter, Finset.mem_union,
+      Finset.mem_univ, true_and]
+    tauto
+  have hsumB : B.card + P.card = (P ∪ E).card := by
+    rw [← hB]
+    exact Finset.card_sdiff_add_card_eq_card Finset.subset_union_left
+  have hsumG : (G \ B).card + (P ∪ E).card = Fintype.card X := by
+    rw [hG, ← Finset.card_univ]
+    exact Finset.card_sdiff_add_card_eq_card (Finset.subset_univ _)
+  exact ⟨sub_ne_zero.mpr hoff, by omega, by omega⟩
+
 /-- The new scalar labels distinguish all completions of a fixed pair. -/
 theorem reciprocal_locator_parameter_inj {F : Type*} [Field F]
     {a b x y : F} (hab : a ≠ b) (hx : x ≠ a) (hy : y ≠ a)
@@ -1180,3 +1224,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_of_support_band
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_residual_zero_off_anchor_errors
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_of_exact_errors
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_residual_degree_of_error_union
