@@ -7,6 +7,7 @@ import ArkLib.Research.ProximityGap.Frontier._IncidenceTripleMass
 import ArkLib.Research.ProximityGap.Frontier._PairUnionMomentMean
 import ArkLib.Research.ProximityGap.Frontier._RichPencilDisjoint
 import ArkLib.Research.ProximityGap.Frontier._IncidenceConstantLineCap
+import ArkLib.Research.ProximityGap.Frontier._IncidenceDistinctTripleMoment
 import CompPoly.ToMathlib.Polynomial.Roots
 import Mathlib.Tactic
 import Mathlib.LinearAlgebra.Lagrange
@@ -2435,6 +2436,50 @@ theorem first_sponsor_mean_union_of_bad_witness {F I X : Type}
     obtain ⟨f, hf, g, hg, hfg⟩ := h
     exact hno i ⟨f, hf, g, hg, fun x hx => hfg x (Finset.mem_compl.mpr hx)⟩
 
+set_option maxHeartbeats 800000 in
+/-- The per-head error budget gives the exact falling-cubic lower bound
+required by the weighted triple ledger. -/
+theorem first_sponsor_distinct_agreement_lower_of_error_budget {I X : Type*}
+    [Fintype I] [DecidableEq I] [Fintype X] [DecidableEq X] (E : I → Finset X)
+    (hb : Fintype.card I = 1073741825) (hn : Fintype.card X = 1073741824)
+    (hE : ∀ i, (E i).card ≤ 223512374) :
+    let T := fun i => (Finset.univ : Finset X) \ E i
+    let pairs := (Finset.univ : Finset (I × I)).filter (fun p => p.1 ≠ p.2)
+    let triples := (pairs ×ˢ Finset.univ).filter (fun p => p.2 ≠ p.1.1 ∧ p.2 ≠ p.1.2)
+    let n : ℤ := 1073741824
+    let g := (n + 1) * (n - 223512374)
+    g * (g - n) * (g - 2 * n) ≤ n^2 *
+      ∑ p ∈ triples, ((((T p.1.1 ∩ T p.1.2) ∩ T p.2).card : ℕ) : ℤ) := by
+  classical
+  let T := fun i => (Finset.univ : Finset X) \ E i
+  let m := fun x : X => (Finset.univ.filter (fun i : I => x ∈ T i)).card
+  let g : ℤ := (1073741824 + 1) * (1073741824 - 223512374)
+  have hmass : g ≤ ∑ x, (m x : ℤ) := by
+    simpa only [g, m, T, locator_degree_eq_count, hb, hn] using
+      locator_first_moment_of_error_budget E 223512374 hE
+  have hc (a : ℕ) : 6 * (a.choose 3 : ℤ) = (a : ℤ) * (a - 1) * (a - 2) := by
+    by_cases ha : 2 ≤ a
+    · have h := Nat.descFactorial_eq_factorial_mul_choose a 3
+      have hn' : 6 * a.choose 3 = a * (a - 1) * (a - 2) := by
+        rw [← show Nat.factorial 3 * a.choose 3 = 6 * a.choose 3 by rfl, ← h]
+        change (a - 2) * ((a - 1) * (a * 1)) = _
+        ring
+      have hz := congrArg (fun k : ℕ => (k : ℤ)) hn'
+      simpa only [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one,
+        Nat.cast_sub (show 1 ≤ a by omega), Nat.cast_sub ha] using hz
+    · have ha' : a = 0 ∨ a = 1 := by omega
+      rcases ha' with rfl | rfl
+      all_goals decide
+  have hlower := ProximityGap.IncidenceDistinctTripleMoment.falling_cubic_lower m g
+    (by
+      rw [hn]
+      decide) (by
+      rw [hn]
+      decide) hmass
+  simp only [hn, Nat.cast_sum, Finset.mul_sum, hc, m, locator_degree_eq_count] at hlower
+  rw [locator_distinct_moment_eq_triple_mass T] at hlower
+  exact hlower
+
 /-- Combine the pair-completion surplus ledger with the ordered triple
 agreement budget. The pair index enumerates ordered distinct pairs. -/
 theorem first_sponsor_weighted_surplus_of_pairs {I : Type*} (pairs : Finset I)
@@ -2605,3 +2650,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_card_le_twice_of_unique_other_heads
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_three_head_cap
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_bad_witness
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_distinct_agreement_lower_of_error_budget
