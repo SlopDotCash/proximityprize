@@ -614,6 +614,42 @@ theorem locator_residual_zero_off_anchor_errors {F : Type*} [Field F]
     exact add_right_cancel ha
   rw [sub_eq_zero, hU, hV]
 
+/-- For exact completion errors, the anchor agreement implies both the
+prescribed residual roots and nonvanishing on the outer errors. -/
+theorem reciprocal_locator_of_exact_errors {F X : Type*}
+    [Field F] [DecidableEq X]
+    (z : X ↪ F) (G E : Finset X)
+    (U V w : F[X]) (u v : X → F) (alpha beta gamma : F)
+    (hab : alpha ≠ beta)
+    (ha : ∀ x ∈ G, U.eval (z x) + alpha * V.eval (z x) = u x + alpha * v x)
+    (hb : ∀ x ∈ G, U.eval (z x) + beta * V.eval (z x) = u x + beta * v x)
+    (he : ∀ x : X, x ∈ E ↔ w.eval (z x) ≠ u x + gamma * v x)
+    (k J : ℕ) (c : F) (hc : c ≠ 0) :
+    let W := w - (U + Polynomial.C gamma * V)
+    let B := G ∩ E
+    W ≠ 0 → W.natDegree ≤ (G \ B).card + J → B.card ≤ k + J →
+    ∃ num den : F[X], den ≠ 0 ∧ num.natDegree ≤ k + J ∧ den.natDegree ≤ J ∧
+      W * num = den * (Polynomial.C c * Lagrange.nodal G z) ∧
+      (∀ x : X, x ∈ B ↔ num.eval (z x) = 0) ∧
+      ∀ x ∈ B, den.eval (z x) ≠ 0 := by
+  dsimp only
+  intro hW hdeg hB
+  let W := w - (U + Polynomial.C gamma * V)
+  let B := G ∩ E
+  have hz (x : X) (hx : x ∈ G) : W.eval (z x) = 0 ↔ x ∉ E := by
+    simp only [W, Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_mul,
+      Polynomial.eval_C]
+    rw [locator_residual_zero_off_anchor_errors _ _ _ _ _ _ _ _ hab (ha x hx) (hb x hx)]
+    simp only [he x, not_not]
+  apply reciprocal_locator_of_support_band z G B Finset.inter_subset_left W hW k J hdeg hB
+    _ _ c hc
+  · intro x hx
+    obtain ⟨hxG, hxB⟩ := Finset.mem_sdiff.mp hx
+    exact (hz x hxG).mpr (fun hxE => hxB (Finset.mem_inter.mpr ⟨hxG, hxE⟩))
+  · intro x hx
+    obtain ⟨hxG, hxE⟩ := Finset.mem_inter.mp hx
+    exact fun h => (hz x hxG).mp h hxE
+
 /-- The new scalar labels distinguish all completions of a fixed pair. -/
 theorem reciprocal_locator_parameter_inj {F : Type*} [Field F]
     {a b x y : F} (hab : a ≠ b) (hx : x ≠ a) (hy : y ≠ a)
@@ -1143,3 +1179,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_numerator_roots
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_of_support_band
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_residual_zero_off_anchor_errors
+#print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_of_exact_errors
