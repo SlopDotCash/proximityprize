@@ -550,6 +550,28 @@ theorem reciprocal_locator_from_band_residual {F X : Type*}
   exact reciprocal_locator_symmetric_agreement R (Lagrange.nodal B z) (Lagrange.nodal G z)
     W (z x) alpha beta gamma u v hfactor hL ha hb hag hside
 
+/-- The scaled nodal numerator has exactly the prescribed roots among the
+evaluation coordinates. Its degree is the number of those roots. -/
+theorem reciprocal_locator_numerator_roots {F X : Type*}
+    [Field F] [DecidableEq X] (z : X ↪ F) (B : Finset X) (c : F) (hc : c ≠ 0) :
+    (Polynomial.C c * Lagrange.nodal B z).natDegree = B.card ∧
+    ∀ x : X, x ∈ B ↔ (Polynomial.C c * Lagrange.nodal B z).eval (z x) = 0 := by
+  classical
+  constructor
+  · rw [Polynomial.natDegree_mul (Polynomial.C_ne_zero.mpr hc) Lagrange.nodal_ne_zero,
+      Polynomial.natDegree_C, Lagrange.natDegree_nodal, zero_add]
+  · intro x
+    simp only [Polynomial.eval_mul, Polynomial.eval_C, mul_eq_zero, hc, false_or,
+      Lagrange.nodal, Polynomial.eval_prod, Polynomial.eval_sub, Polynomial.eval_X]
+    constructor
+    · intro hx
+      exact Finset.prod_eq_zero hx (sub_self (z x))
+    · intro h
+      by_contra hx
+      apply (Finset.prod_ne_zero_iff.mpr ?_) h
+      intro y hy
+      exact sub_ne_zero.mpr fun heq => hx ((z.injective heq).symm ▸ hy)
+
 /-- The new scalar labels distinguish all completions of a fixed pair. -/
 theorem reciprocal_locator_parameter_inj {F : Type*} [Field F]
     {a b x y : F} (hab : a ≠ b) (hx : x ≠ a) (hy : y ≠ a)
@@ -1076,3 +1098,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_line_cap
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_exception_budget_of_pair_lines
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_roots_share_on_fraction_line
+#print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_numerator_roots
