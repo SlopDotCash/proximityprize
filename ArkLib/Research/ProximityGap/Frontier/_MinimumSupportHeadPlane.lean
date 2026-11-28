@@ -2086,6 +2086,7 @@ theorem first_sponsor_mean_union_of_agreement_moments {I X : Type*}
       ∑ p ∈ pairs, (mass p : ℚ) := by exact_mod_cast h
   simpa only [mass, Int.cast_natCast] using hQ
 
+set_option maxHeartbeats 800000 in
 /-- The distinct-triple agreement budget and the per-head error budget
 supply the two moment hypotheses for the sponsor pair-union bound. -/
 theorem first_sponsor_mean_union_of_distinct_agreement {I X : Type*}
@@ -2101,8 +2102,8 @@ theorem first_sponsor_mean_union_of_distinct_agreement {I X : Type*}
     let pairs := (Finset.univ : Finset (I × I)).filter (fun p => p.1 ≠ p.2)
     (pairs.card : ℚ) * 397323129 ≤ ∑ p ∈ pairs,
       (((Finset.univ : Finset X) \ (T p.1 ∩ T p.2)).card : ℚ) := by
-  dsimp only
-  refine first_sponsor_mean_union_of_agreement_moments _ hb hn ?_ ?_
+  refine first_sponsor_mean_union_of_agreement_moments (fun i => Finset.univ \ E i)
+    hb hn ?_ ?_
   · have h := locator_third_moment_le_distinct_add_repeat_budget (fun i => Finset.univ \ E i)
     dsimp only at h hdistinct
     rw [hb, hn] at h
