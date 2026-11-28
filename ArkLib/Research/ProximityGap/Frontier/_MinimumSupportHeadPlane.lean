@@ -1736,6 +1736,74 @@ theorem first_sponsor_pair_surplus_of_band {I : Type*} [DecidableEq I]
       mul_nonpos_of_nonneg_of_nonpos (by norm_num) (le_of_not_gt ha)
     exact hz.trans (Finset.sum_nonneg fun i hi => by exact_mod_cast hnonneg i hi)
 
+/-- For one anchor pair, the polynomial completion cap pays for the
+affine surplus lower bound after at most three deletions. -/
+theorem first_sponsor_exact_pair_surplus {I X F K : Type}
+    [DecidableEq I] [Fintype X] [DecidableEq X] [Field F] [Field K] [DecidableEq F]
+    (f : F[X] →+* K) (hf : Function.Injective f) (z : X ↪ F)
+    (A B : Finset X) (E : I → Finset X) (U V : F[X]) (w : I → F[X])
+    (u v : X → F) (alpha beta : F) (gamma : I ↪ F)
+    (completions deleted : Finset I)
+    (hcard : completions.card = 1073741825 - 2) (hdeleted : deleted.card ≤ 3)
+    (hab : alpha ≠ beta) (hn : Fintype.card X = 1073741824)
+    (hU : U.natDegree ≤ 536870911) (hV : V.natDegree ≤ 536870911)
+    (hw : ∀ i ∈ completions \ deleted, (w i).natDegree ≤ 536870911)
+    (hga : ∀ i ∈ completions \ deleted, gamma i ≠ alpha)
+    (hgb : ∀ i ∈ completions \ deleted, gamma i ≠ beta)
+    (hoff : ∀ i ∈ completions \ deleted, w i ≠ U + Polynomial.C (gamma i) * V)
+    (ha : ∀ x, x ∈ A ↔ U.eval (z x) + alpha * V.eval (z x) ≠ u x + alpha * v x)
+    (hb : ∀ x, x ∈ B ↔ U.eval (z x) + beta * V.eval (z x) ≠ u x + beta * v x)
+    (hexact : ∀ i ∈ completions \ deleted, ∀ x,
+      x ∈ E i ↔ (w i).eval (z x) ≠ u x + gamma i * v x)
+    (hA : A.card ≤ 223512374) (hB : B.card ≤ 223512374)
+    (hE : ∀ i ∈ completions \ deleted, (E i).card ≤ 223512374)
+    (hdist : ∀ i ∈ completions \ deleted, 536870913 ≤ ((A ∪ B) ∪ E i).card)
+    (hcross : ∀ i ∈ completions \ deleted, ∀ j ∈ completions \ deleted, i ≠ j →
+      536870913 ≤ ((A ∪ E i) ∪ E j).card ∧ 536870913 ≤ ((B ∪ E i) ∪ E j).card) :
+    let affine := (first_sponsor_locator_width (A ∪ B).card - 100003) / 3
+    (1073741825 - 2 - 80003 : ℚ) * affine ≤
+      ∑ i ∈ completions, ((((A ∪ B) ∪ E i).card - 536870913 : ℕ) : ℚ) := by
+  classical
+  let affine := (first_sponsor_locator_width (A ∪ B).card - 100003) / 3
+  let surplus : I → ℤ := fun i => (((A ∪ B) ∪ E i).card - 536870913 : ℕ)
+  change (1073741825 - 2 - 80003 : ℚ) * affine ≤
+    ∑ i ∈ completions, ((((A ∪ B) ∪ E i).card - 536870913 : ℕ) : ℚ)
+  have hnneg (i : I) (_ : i ∈ completions) : 0 ≤ surplus i := by
+    dsimp only [surplus]
+    positivity
+  by_cases hpos : 0 < affine
+  · have he : (A ∪ B).card ≤ 447024748 := by
+      have hu := Finset.card_union_le A B
+      omega
+    obtain ⟨htQ, J, hJ, hwidth, hround⟩ := first_sponsor_locator_band_of_pair_union
+      (A ∪ B).card (by exact_mod_cast he) hpos
+    have ht : 223512374 < (A ∪ B).card := by exact_mod_cast htQ
+    let kept := (completions \ deleted).filter (fun i => surplus i ≤ (J : ℤ))
+    have hkept (i : ↥kept) : i.val ∈ completions \ deleted :=
+      (Finset.mem_filter.mp i.property).1
+    have hband (i : ↥kept) : 536870913 ≤ ((A ∪ B) ∪ E i.val).card ∧
+        ((A ∪ B) ∪ E i.val).card ≤ 536870913 + J := by
+      have hlo := hdist i.val (hkept i)
+      have hhi := (Finset.mem_filter.mp i.property).2
+      change ((((A ∪ B) ∪ E i.val).card - 536870913 : ℕ) : ℤ) ≤ J at hhi
+      exact ⟨hlo, by omega⟩
+    let labels : (↥kept) ↪ F := ⟨fun i => gamma i.val,
+      fun _ _ h => Subtype.ext (gamma.injective h)⟩
+    have hcap := first_sponsor_exact_band_completion_cap f hf z A B (fun i : ↥kept => E i.val)
+      U V (fun i => w i.val) u v alpha beta labels J hab
+      (fun i => hga i.val (hkept i)) (fun i => hgb i.val (hkept i)) hn hJ hU hV
+      (fun i => hw i.val (hkept i)) (fun i => hoff i.val (hkept i)) ha hb
+      (fun i => hexact i.val (hkept i)) hA hB (fun i => hE i.val (hkept i)) hband
+      (fun i j hij => hcross i.val (hkept i) j.val (hkept j) (fun h => hij (Subtype.ext h)))
+      ht hwidth
+    have hsmall : kept.card < 80000 := by simpa using hcap
+    simpa [surplus] using first_sponsor_pair_surplus_of_band completions deleted surplus
+      affine (J : ℤ) hcard hdeleted hnneg (fun _ => hsmall)
+      (fun _ => by exact_mod_cast hround)
+  · have hz : (1073741825 - 2 - 80003 : ℚ) * affine ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (by norm_num) (le_of_not_gt hpos)
+    exact hz.trans (Finset.sum_nonneg fun _ _ => by positivity)
+
 /-- Combine the pair-completion surplus ledger with the ordered triple
 agreement budget. The pair index enumerates ordered distinct pairs. -/
 theorem first_sponsor_weighted_surplus_of_pairs {I : Type*} (pairs : Finset I)
@@ -1830,3 +1898,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_cubic_parameters
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_fraction_agreement_of_exact_errors
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_exact_band_completion_cap
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_exact_pair_surplus
