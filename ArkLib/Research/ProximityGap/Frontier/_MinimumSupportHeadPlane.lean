@@ -730,6 +730,35 @@ theorem reciprocal_locator_of_error_union {F X : Type*}
     (fun x hx => hb x (Finset.mem_sdiff.mp hx).2)
     he (D - P.card) J (gamma - beta) (sub_ne_zero.mpr hgb) hW hdeg hhi⟩
 
+/-- Errors of a completion outside the anchor union consume at least
+`k` of its budget. Every restriction inside the union therefore retains
+at least its length minus `t - k` agreements. -/
+theorem locator_agreement_card_on_restriction {X : Type*} [DecidableEq X]
+    (P E R : Finset X) (k t : ℕ)
+    (hR : R ⊆ P) (hE : E.card ≤ t) (hk : k ≤ (E \ P).card) :
+    R.card + k ≤ (R \ E).card + t := by
+  classical
+  have hpart : (E \ P).card + (E ∩ P).card = E.card := by
+    have h : E \ (E ∩ P) = E \ P := by
+      ext x
+      simp only [Finset.mem_sdiff, Finset.mem_inter]
+      tauto
+    rw [← h]
+    exact Finset.card_sdiff_add_card_eq_card Finset.inter_subset_left
+  have hRpart : (R \ E).card + (R ∩ E).card = R.card := by
+    have h : R \ (R ∩ E) = R \ E := by
+      ext x
+      simp only [Finset.mem_sdiff, Finset.mem_inter]
+      tauto
+    rw [← h]
+    exact Finset.card_sdiff_add_card_eq_card Finset.inter_subset_left
+  have hle : (R ∩ E).card ≤ (E ∩ P).card := by
+    apply Finset.card_le_card
+    intro x hx
+    obtain ⟨hxR, hxE⟩ := Finset.mem_inter.mp hx
+    exact Finset.mem_inter.mpr ⟨hxE, hR hxR⟩
+  omega
+
 /-- The new scalar labels distinguish all completions of a fixed pair. -/
 theorem reciprocal_locator_parameter_inj {F : Type*} [Field F]
     {a b x y : F} (hab : a ≠ b) (hx : x ≠ a) (hy : y ≠ a)
@@ -1262,3 +1291,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_of_exact_errors
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_residual_degree_of_error_union
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_of_error_union
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_agreement_card_on_restriction
