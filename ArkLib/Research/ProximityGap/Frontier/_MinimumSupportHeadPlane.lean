@@ -287,6 +287,43 @@ theorem reciprocal_locator_evaluation {F : Type*} [Field F]
       rw [hfactor]
       field_simp
 
+open Polynomial in
+/-- On an agreement of two different affine parameters the residual has a
+nonzero coefficient. The support factorization then gives a regular locator
+value at a coordinate outside the complementary locator's root set. -/
+theorem reciprocal_locator_regular_agreement {F : Type*} [Field F]
+    (R L P W : F[X]) (x alpha beta u v : F)
+    (hfactor : W * L = R * P) (hL : L.eval x ≠ 0)
+    (hcorrect : u + beta * v = 0) (hwrong : u + alpha * v ≠ 0)
+    (gamma : F) (hgamma : gamma ≠ beta)
+    (hag : W.eval x = u + gamma * v) :
+    R.eval x ≠ 0 ∧ v ≠ 0 ∧ (gamma - beta) / R.eval x * L.eval x = P.eval x / v := by
+  have hv : v ≠ 0 := by
+    intro h
+    apply hwrong
+    simpa [h] using hcorrect
+  have hval : W.eval x = (gamma - beta) * v := by
+    rw [hag]
+    linear_combination hcorrect
+  have hf : W.eval x * L.eval x = R.eval x * P.eval x := by
+    simpa only [eval_mul] using congrArg (fun f : F[X] => f.eval x) hfactor
+  have hR : R.eval x ≠ 0 := by
+    intro h
+    have hw : W.eval x ≠ 0 := by
+      rw [hval]
+      exact mul_ne_zero (sub_ne_zero.mpr hgamma) hv
+    exact (mul_ne_zero hw hL) (by simpa [h] using hf)
+  exact ⟨hR, hv, reciprocal_locator_evaluation _ _ _ _ _ _ hR hv hf hval⟩
+
+/-- The new scalar labels distinguish all completions of a fixed pair. -/
+theorem reciprocal_locator_parameter_inj {F : Type*} [Field F]
+    {a b x y : F} (hab : a ≠ b) (hx : x ≠ a) (hy : y ≠ a)
+    (h : (x - b) / (x - a) = (y - b) / (y - a)) : x = y := by
+  have he := (div_eq_div_iff (sub_ne_zero.mpr hx) (sub_ne_zero.mpr hy)).mp h
+  have hz : (x - y) * (b - a) = 0 := by
+    linear_combination he
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_right (sub_ne_zero.mpr hab.symm))
+
 /-- Exact integer margins for the reciprocal-locator incidence argument.
 The first inequality caps the surviving tight completions below 6830. The
 second guarantees more than 30 percent long triples after counting high-union
@@ -388,3 +425,5 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_common_agreement_bound
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_collinear_numerator_root
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_margin_tangent
+#print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_regular_agreement
+#print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_parameter_inj
