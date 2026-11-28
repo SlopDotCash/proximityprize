@@ -758,6 +758,23 @@ theorem first_sponsor_weighted_locator_margins :
       3800000 * n^2 * ordered := by
   norm_num
 
+/-- A mean surplus of four million coordinates contradicts the exact ordered
+triple ledger at the proposed first-sponsor radius. -/
+theorem first_sponsor_weighted_surplus_contradiction (agreements surplus : ℤ) :
+    let n : ℤ := 1073741824
+    let D : ℤ := 536870913
+    let t : ℤ := 223512374
+    let b := n + 1
+    let ordered := b * (b - 1) * (b - 2)
+    let g := b * (n - t)
+    (g * (g - n) * (g - 2 * n) ≤ n^2 * agreements) →
+    (agreements + surplus ≤ (n - D) * ordered + 2 * D * b) →
+    (4000000 * ordered ≤ surplus) → False := by
+  dsimp only
+  intro hLower hUpper hSurplus
+  norm_num at hLower hUpper hSurplus
+  omega
+
 end ProximityGap.MinimumSupportHeadPlane
 
 #print axioms ProximityGap.MinimumSupportHeadPlane.residual_on_minimum_support
@@ -794,3 +811,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_scaled_margin_of_tangent
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_family_cap
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_sum_surplus_of_pair_union_mean
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_weighted_surplus_contradiction
