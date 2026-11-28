@@ -1612,7 +1612,8 @@ theorem first_sponsor_exact_band_completion_cap {I X F K : Type}
   obtain ⟨hs, hLpos, hLcap, hL, hg, hK, hmargin⟩ :=
     first_sponsor_locator_cubic_parameters e J ht he hwidth
   have hcardR : Fintype.card (↥R) = 2 * (e - 223512374) := by simpa using hRcard
-  letI : Nonempty (↥R) := Fintype.card_pos_iff.mp (by rwa [hcardR])
+  have hRpos : 0 < Fintype.card (↥R) := hcardR.symm ▸ hLpos
+  letI : Nonempty (↥R) := Fintype.card_pos_iff.mp hRpos
   let restrict : (↥R) ↪ F := ⟨fun x => z x.val, fun _ _ h => Subtype.ext (z.injective h)⟩
   let labels : I ↪ F :=
     ⟨fun i => (gamma i - beta) / (gamma i - alpha), fun i j h =>
@@ -1646,13 +1647,19 @@ theorem first_sponsor_exact_band_completion_cap {I X F K : Type}
     have hbudget := locator_agreement_card_on_restriction P (E i) R k 223512374
       hpair (hE i) (hconstruct i).1
     change R.card = 2 * (e - 223512374) at hRcard
-    dsimp only [g, k] at hbudget ⊢
+    change R.card + (536870913 - e) ≤ (R \ E i).card + 223512374 at hbudget
+    change e + 536870913 - 3 * 223512374 ≤ (agree i).card
+    have hte : 223512374 < e := ht
     omega
+  have hRcap : Fintype.card (↥R) ≤ 447024748 := hcardR.symm ▸ hLcap
+  have hRL : (Fintype.card (↥R) : ℚ) = 2 * ((e : ℚ) - 223512374) := by
+    rw [hcardR]
+    exact hL
   exact first_sponsor_fraction_family_cap f hf z restrict A B E num den labels
     agree recv slope k J g hn.le hJ hA hB hE hband hcross hnumDeg hdenDeg hden
-    hroot hregular hag hgcard (by rwa [hcardR])
+    hroot hregular hag hgcard hRcap
     ((e : ℚ) - 223512374) 173487626 89846165 313358539
-    hs (by norm_num) (by norm_num) (by rwa [hcardR]) hg hK hmargin
+    hs (by norm_num) (by norm_num) hRL hg hK hmargin
 
 /-- A bound on exceptional completions yields a weighted surplus bound
 even for pairs where the affine lower bound is negative. -/
