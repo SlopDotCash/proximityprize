@@ -838,6 +838,44 @@ theorem locator_fraction_agreement_on_anchor_difference {F : Type*}
           rw [hag]
           linear_combination hcorrect))
 
+/-- Three agreements with the same affine pencil give an interpolation
+identity in the transformed scalar labels. -/
+theorem locator_interpolation_at_common_agreement {F : Type*} [Field F]
+    (a b c u v p q r : F) (hab : b ≠ a)
+    (hp : p = u + a * v) (hq : q = u + b * v) (hr : r = u + c * v) :
+    let weight := (c - a) / (b - a)
+    (1 - weight) * p + weight * q = r := by
+  dsimp only
+  rw [hp, hq, hr]
+  field_simp [sub_ne_zero.mpr hab] <;> ring
+
+/-- A regular common agreement set for three fraction heads has at most
+`k + 3J` coordinates whenever interpolation fails as a fraction identity. -/
+theorem locator_triple_bound_of_affine_agreement {F K X : Type*}
+    [Field F] [Field K] [DecidableEq X]
+    (f : F[X] →+* K) (hf : Function.Injective f) (z : X ↪ F)
+    (S : Finset X) (num den : Fin 3 → F[X]) (labels : Fin 3 → F)
+    (recv slope : X → F) (k J : ℕ)
+    (hp : ∀ i, (num i).natDegree ≤ k + J)
+    (hd : ∀ i, (den i).natDegree ≤ J)
+    (hd0 : ∀ i, den i ≠ 0) (hlabel : labels 1 ≠ labels 0)
+    (hag : ∀ x ∈ S, ∀ i, (den i).eval (z x) ≠ 0 ∧
+      (num i).eval (z x) / (den i).eval (z x) = recv x + labels i * slope x)
+    (hnoncol : let weight := (labels 2 - labels 0) / (labels 1 - labels 0)
+      f (Polynomial.C (1 - weight)) * (f (num 0) / f (den 0)) +
+        f (Polynomial.C weight) * (f (num 1) / f (den 1)) ≠ f (num 2) / f (den 2)) :
+    S.card ≤ k + 3 * J := by
+  let weight := (labels 2 - labels 0) / (labels 1 - labels 0)
+  refine locator_fraction_common_agreement_bound f hf z S
+    (num 0) (num 1) (num 2) (den 0) (den 1) (den 2) (1 - weight) weight k J
+    (hp 0) (hp 1) (hp 2) (hd 0) (hd 1) (hd 2) (hd0 0) (hd0 1) (hd0 2) hnoncol ?_
+  intro x hx
+  obtain ⟨hdx0, hx0⟩ := hag x hx 0
+  obtain ⟨hdx1, hx1⟩ := hag x hx 1
+  obtain ⟨hdx2, hx2⟩ := hag x hx 2
+  exact ⟨hdx0, hdx1, hdx2, locator_interpolation_at_common_agreement
+    (labels 0) (labels 1) (labels 2) (recv x) (slope x) _ _ _ hlabel hx0 hx1 hx2⟩
+
 /-- The new scalar labels distinguish all completions of a fixed pair. -/
 theorem reciprocal_locator_parameter_inj {F : Type*} [Field F]
     {a b x y : F} (hab : a ≠ b) (hx : x ≠ a) (hy : y ≠ a)
@@ -1373,3 +1411,5 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_agreement_card_on_restriction
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_restriction_of_anchor_errors
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_fraction_agreement_on_anchor_difference
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_interpolation_at_common_agreement
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_bound_of_affine_agreement
