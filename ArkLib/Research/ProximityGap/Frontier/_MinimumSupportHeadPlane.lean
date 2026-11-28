@@ -1994,7 +1994,13 @@ theorem locator_third_moment_eq_triple_mass {I X : Type*}
       ∑ i, ∑ j, ∑ k, ((T i ∩ T j ∩ T k).card : ℤ) := by
   classical
   have h := ProximityGap.IncidenceTripleMass.sum_card_triple_inter_eq_sum_degree_cube T
-  simpa only [ProximityGap.PairUnionMoment.degree, Int.natCast_sum, Int.natCast_pow] using
+  have hdegree (x : X) : (((Finset.univ.filter (fun i : I => x ∈ T i)).card : ℕ) : ℤ) =
+      ProximityGap.PairUnionMoment.degree T x := by
+    simp only [ProximityGap.PairUnionMoment.degree, Finset.card_filter, Int.natCast_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    by_cases hi : x ∈ T i <;> simp [hi]
+  simpa only [Int.natCast_sum, Int.natCast_pow, hdegree] using
     congrArg (fun n : ℕ => (n : ℤ)) h.symm
 
 /-- The falling factorial counts ordered triples of distinct heads at a
@@ -2010,15 +2016,16 @@ theorem locator_third_moment_le_distinct_add_repeat_budget {I X : Type*}
   let b : ℤ := Fintype.card I
   change (∑ x, (d x)^3) ≤ _ + 3 * (Fintype.card X : ℤ) * b^2
   have hpoint (x : X) : (d x)^3 ≤ d x * (d x - 1) * (d x - 2) + 3 * b^2 := by
-    have hcard : (Finset.univ.filter (fun i : I => x ∈ T i)).card ≤ Fintype.card I := by
-      simpa using Finset.card_le_card
-        (Finset.filter_subset (fun i : I => x ∈ T i) Finset.univ)
     have hle : d x ≤ b := by
-      change ((Finset.univ.filter (fun i : I => x ∈ T i)).card : ℤ) ≤ _
-      exact_mod_cast hcard
-    have hnonneg : 0 ≤ d x := by
-      change 0 ≤ ((Finset.univ.filter (fun i : I => x ∈ T i)).card : ℤ)
-      positivity
+      change ProximityGap.PairUnionMoment.degree T x ≤ (Fintype.card I : ℤ)
+      rw [ProximityGap.PairUnionMoment.degree]
+      calc
+        _ ≤ ∑ _i : I, (1 : ℤ) := by
+          apply Finset.sum_le_sum
+          intro i _
+          by_cases hi : x ∈ T i <;> simp [hi]
+        _ = _ := by simp
+    have hnonneg : 0 ≤ d x := ProximityGap.PairUnionMoment.degree_nonneg T x
     have hsq : (d x)^2 ≤ b^2 := by
       have hprod := mul_nonneg (sub_nonneg.mpr hle) (show 0 ≤ b + d x by linarith)
       nlinarith only [hprod]
