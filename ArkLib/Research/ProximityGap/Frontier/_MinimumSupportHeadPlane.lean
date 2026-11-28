@@ -2079,7 +2079,8 @@ theorem locator_distinct_moment_eq_triple_mass {I X : Type*}
     rw [hfilter]
     have h := locator_distinct_triples_on_finset (A x)
     change (triples.filter _).card = _ at h
-    rw [h, ← locator_degree_eq_count T x]
+    have hd : ((A x).card : ℤ) = d x := locator_degree_eq_count T x
+    rw [h, ← hd]
     by_cases hx : 2 ≤ (A x).card
     · push_cast [Nat.cast_sub hx, Nat.cast_sub (show 1 ≤ (A x).card by omega)]
     · have hm : (A x).card = 0 ∨ (A x).card = 1 := by omega
@@ -2092,7 +2093,15 @@ theorem locator_distinct_moment_eq_triple_mass {I X : Type*}
     _ = ∑ x, ∑ p ∈ triples, if agrees x p then (1 : ℤ) else 0 := by
       simp only [Finset.card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
     _ = ∑ p ∈ triples, ∑ x, if agrees x p then (1 : ℤ) else 0 := Finset.sum_comm
-    _ = _ := by simp [agrees]
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro p _
+      rw [← Finset.sum_filter]
+      have hp : Finset.univ.filter (agrees · p) = (T p.1.1 ∩ T p.1.2) ∩ T p.2 := by
+        ext x
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, agrees]
+      rw [hp]
+      simp
 
 /-- The falling factorial counts ordered triples of distinct heads at a
 coordinate. Repeated heads contribute at most three times the square of the
@@ -2258,6 +2267,7 @@ theorem first_sponsor_mean_union_of_error_unions {I X : Type*}
   let T := fun i => (Finset.univ : Finset X) \ E i
   let errors := fun p : (I × I) × I => ((E p.1.1 ∪ E p.1.2) ∪ E p.2).card
   let agreements := fun p : (I × I) × I => ((T p.1.1 ∩ T p.1.2) ∩ T p.2).card
+  dsimp only
   intro hbad hdist
   have hcard : triples.card = 1073741825 * 1073741824 * 1073741823 := by
     have hcount := locator_card_of_pair_completions pairs
