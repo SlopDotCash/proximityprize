@@ -1806,6 +1806,41 @@ theorem first_sponsor_exact_pair_surplus {I X F K : Type}
       mul_nonpos_of_nonneg_of_nonpos (by norm_num) (le_of_not_gt hpos)
     exact hz.trans (Finset.sum_nonneg fun _ _ => by positivity)
 
+/-- The common-agreement and surplus contributions of a triple sum to at
+most `n-D`, except when its error union is smaller than the distance. -/
+theorem locator_agreement_surplus_ledger {T : Type*} (triples : Finset T)
+    (errors agreements : T → ℕ) (n D : ℕ) (hD : D ≤ n)
+    (hpartition : ∀ p ∈ triples, errors p + agreements p = n)
+    (bad : T → Prop) [DecidablePred bad] (bound : ℕ)
+    (hbad : (triples.filter bad).card ≤ bound)
+    (hdist : ∀ p ∈ triples, ¬ bad p → D ≤ errors p) :
+    (∑ p ∈ triples, (agreements p : ℤ)) +
+      (∑ p ∈ triples, ((errors p - D : ℕ) : ℤ)) ≤
+        ((n : ℤ) - D) * triples.card + (D : ℤ) * bound := by
+  have hpoint (p : T) (hp : p ∈ triples) :
+      (agreements p : ℤ) + ((errors p - D : ℕ) : ℤ) ≤
+        (n : ℤ) - D + if bad p then (D : ℤ) else 0 := by
+    have hpart := hpartition p hp
+    by_cases h : bad p
+    · simp only [if_pos h]
+      omega
+    · have hreg := hdist p hp h
+      simp only [if_neg h]
+      omega
+  have hfilter : (∑ p ∈ triples, if bad p then (D : ℤ) else 0) =
+      (D : ℤ) * (triples.filter bad).card := by
+    rw [← Finset.sum_filter]
+    simp [nsmul_eq_mul, mul_comm]
+  rw [← Finset.sum_add_distrib]
+  calc
+    _ ≤ ∑ p ∈ triples, ((n : ℤ) - D + if bad p then (D : ℤ) else 0) :=
+      Finset.sum_le_sum hpoint
+    _ = ((n : ℤ) - D) * triples.card + (D : ℤ) * (triples.filter bad).card := by
+      rw [Finset.sum_add_distrib, hfilter]
+      simp [nsmul_eq_mul, mul_comm]
+    _ ≤ _ := add_le_add_left
+      (mul_le_mul_of_nonneg_left (by exact_mod_cast hbad) (by positivity)) _
+
 /-- Combine the pair-completion surplus ledger with the ordered triple
 agreement budget. The pair index enumerates ordered distinct pairs. -/
 theorem first_sponsor_weighted_surplus_of_pairs {I : Type*} (pairs : Finset I)
@@ -1901,3 +1936,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_fraction_agreement_of_exact_errors
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_exact_band_completion_cap
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_exact_pair_surplus
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_agreement_surplus_ledger
