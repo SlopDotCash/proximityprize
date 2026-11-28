@@ -128,6 +128,8 @@ jobs:
               'first_sponsor_exact_band_completion_cap',
               'first_sponsor_exact_pair_surplus',
               'locator_agreement_surplus_ledger',
+              'locator_sum_over_pair_completions',
+              'locator_card_of_pair_completions',
               'locator_exception_budget_of_pair_lines',
           }
           assert len(results) == len(expected) and {name for name, _ in results} == expected

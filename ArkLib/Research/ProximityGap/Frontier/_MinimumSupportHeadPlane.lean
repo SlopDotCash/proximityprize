@@ -1813,6 +1813,41 @@ theorem first_sponsor_exact_pair_surplus {I X F K : Type}
       mul_nonpos_of_nonneg_of_nonpos (by norm_num) (le_of_not_gt hpos)
     exact hz.trans (Finset.sum_nonneg fun _ _ => by positivity)
 
+/-- Ordered triples group by their first two indices, each distinct pair
+being completed by precisely the heads outside that pair. -/
+theorem locator_sum_over_pair_completions {I M : Type*}
+    [Fintype I] [DecidableEq I] [AddCommMonoid M]
+    (pairs : Finset (I × I)) (mass : (I × I) × I → M) :
+    (∑ p ∈ (pairs ×ˢ Finset.univ).filter (fun p => p.2 ≠ p.1.1 ∧ p.2 ≠ p.1.2), mass p) =
+      ∑ q ∈ pairs, ∑ k ∈ (Finset.univ.erase q.1).erase q.2, mass (q, k) := by
+  rw [Finset.sum_filter, Finset.sum_product]
+  apply Finset.sum_congr rfl
+  intro q _
+  rw [← Finset.sum_filter]
+  congr 1
+  ext k
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase]
+  tauto
+
+/-- The number of ordered distinct triples is the number of ordered
+distinct anchor pairs times the size of each completion set. -/
+theorem locator_card_of_pair_completions {I : Type*} [Fintype I] [DecidableEq I]
+    (pairs : Finset (I × I)) (hdistinct : ∀ q ∈ pairs, q.1 ≠ q.2) :
+    ((pairs ×ˢ Finset.univ).filter (fun p => p.2 ≠ p.1.1 ∧ p.2 ≠ p.1.2)).card =
+      pairs.card * (Fintype.card I - 2) := by
+  calc
+    _ = ∑ q ∈ pairs, ∑ _k ∈ (Finset.univ.erase q.1).erase q.2, (1 : ℕ) := by
+      simpa using locator_sum_over_pair_completions pairs (fun _ => (1 : ℕ))
+    _ = ∑ _q ∈ pairs, (Fintype.card I - 2) := by
+      apply Finset.sum_congr rfl
+      intro q hq
+      have hq2 : q.2 ∈ (Finset.univ : Finset I).erase q.1 :=
+        Finset.mem_erase.mpr ⟨(hdistinct q hq).symm, Finset.mem_univ _⟩
+      simp only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_erase_of_mem hq2,
+        Finset.card_erase_of_mem (Finset.mem_univ q.1), Finset.card_univ]
+      omega
+    _ = _ := by simp [nsmul_eq_mul]
+
 /-- The common-agreement and surplus contributions of a triple sum to at
 most `n-D`, except when its error union is smaller than the distance. -/
 theorem locator_agreement_surplus_ledger {T : Type*} (triples : Finset T)
@@ -1944,3 +1979,5 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_exact_band_completion_cap
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_exact_pair_surplus
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_agreement_surplus_ledger
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_sum_over_pair_completions
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_card_of_pair_completions
