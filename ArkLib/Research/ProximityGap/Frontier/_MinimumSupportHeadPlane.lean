@@ -327,6 +327,31 @@ theorem locator_fraction_collinear_numerator_root {F K : Type*} [Field F] [Field
     ((locator_cross_numerator_eq_zero_iff f hf p q r a b c u v ha0 hb0 hc0).mpr hcol)
     hp hq ha hb
 
+open Polynomial in
+/-- The common-root condition in the sponsor line cap follows from the
+affine relation among the fractions and regularity at numerator zeros. -/
+theorem locator_roots_share_on_fraction_line {I X F K : Type*}
+    [Field F] [Field K] [DecidableEq X]
+    (line : Finset I) (roots : I → Finset X) (z : X → F)
+    (f : F[X] →+* K) (hf : Function.Injective f) (num den : I → F[X])
+    (hden : ∀ i ∈ line, den i ≠ 0)
+    (hroot : ∀ i ∈ line, ∀ x,
+      x ∈ roots i ↔ (num i).eval (z x) = 0)
+    (hregular : ∀ i ∈ line, ∀ x ∈ roots i, (den i).eval (z x) ≠ 0)
+    (hline : ∀ i ∈ line, ∀ j ∈ line, i ≠ j → ∀ k ∈ line, ∃ u v : F,
+      f (C u) * (f (num i) / f (den i)) + f (C v) * (f (num j) / f (den j)) =
+        f (num k) / f (den k)) :
+    ∀ i ∈ line, ∀ j ∈ line, i ≠ j → ∀ x ∈ roots i, x ∈ roots j →
+      ∀ k ∈ line, x ∈ roots k := by
+  intro i hi j hj hij x hxi hxj k hk
+  obtain ⟨u, v, huv⟩ := hline i hi j hj hij k hk
+  apply (hroot k hk x).mpr
+  exact locator_fraction_collinear_numerator_root f hf
+    (num i) (num j) (num k) (den i) (den j) (den k) u v (z x)
+    (hden i hi) (hden j hj) (hden k hk) huv
+    ((hroot i hi x).mp hxi) ((hroot j hj x).mp hxj)
+    (hregular i hi x hxi) (hregular j hj x hxj)
+
 /-- Root separation on one locator line charges disjoint private roots to
 its heads. The shared-root hypothesis is supplied by rational collinearity. -/
 theorem locator_line_card_mul_le {I X : Type*} [Fintype X] [DecidableEq X]
@@ -1050,3 +1075,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_pair_surplus_of_band
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_line_cap
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_exception_budget_of_pair_lines
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_roots_share_on_fraction_line
