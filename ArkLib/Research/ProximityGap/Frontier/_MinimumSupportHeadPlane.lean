@@ -541,6 +541,30 @@ theorem first_sponsor_near_minimal_locator_margins :
       g * (g - n) * (g - 2 * n) := by
   norm_num
 
+/-- Count the contribution of exceptional triples separately from the regular
+root bound. The exceptional set can include both repeats and collinear triples. -/
+theorem locator_cubic_upper_of_exception_budget {P : Type*} (S : Finset P)
+    (bad : P → Prop) [DecidablePred bad] (mass : P → ℕ) (K L m C : ℕ)
+    (hsize : S.card ≤ m^3) (hbad : (S.filter bad).card ≤ C * m^2)
+    (hregular : ∀ i ∈ S, ¬ bad i → mass i ≤ K)
+    (hexception : ∀ i ∈ S, bad i → mass i ≤ L) :
+    (∑ i ∈ S, mass i) ≤ K * m^3 + C * L * m^2 := by
+  have hpoint (i : P) (hi : i ∈ S) : mass i ≤ K + if bad i then L else 0 := by
+    by_cases h : bad i
+    · simpa [h] using (hexception i hi h).trans (Nat.le_add_left L K)
+    · simpa [h] using hregular i hi h
+  have hfilter : (∑ i ∈ S, if bad i then L else 0) = (S.filter bad).card * L := by
+    rw [← Finset.sum_filter]
+    simp
+  calc
+    (∑ i ∈ S, mass i) ≤ ∑ i ∈ S, (K + if bad i then L else 0) := Finset.sum_le_sum hpoint
+    _ = K * S.card + (S.filter bad).card * L := by
+      simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, hfilter]
+      rw [Nat.mul_comm S.card K]
+    _ ≤ K * m^3 + C * L * m^2 := by
+      rw [Nat.mul_right_comm C L (m^2)]
+      exact Nat.add_le_add (Nat.mul_le_mul_left K hsize) (Nat.mul_le_mul_right L hbad)
+
 /-- The cubic incidence inequalities cap the number of completions once the
 common-agreement margin is positive. All terms remain in scaled form. -/
 theorem locator_completion_bound_of_cubic (m L u K C total : ℚ) (hm : 0 ≤ m)
@@ -626,3 +650,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_fraction_collinear_numerator_root
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_line_card_mul_le
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_completion_bound_of_cubic
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_cubic_upper_of_exception_budget
