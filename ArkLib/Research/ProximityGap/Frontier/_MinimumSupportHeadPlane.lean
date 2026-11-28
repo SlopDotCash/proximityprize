@@ -315,6 +315,30 @@ theorem reciprocal_locator_regular_agreement {F : Type*} [Field F]
     exact (mul_ne_zero hw hL) (by simpa [h] using hf)
   exact ⟨hR, hv, reciprocal_locator_evaluation _ _ _ _ _ _ hR hv hf hval⟩
 
+open Polynomial in
+/-- On the symmetric difference of two error sets the transformed agreement
+is affine in the new scalar label, with regular denominator on either side. -/
+theorem reciprocal_locator_symmetric_agreement {F : Type*} [Field F] [DecidableEq F]
+    (R L P W : F[X]) (x alpha beta gamma u v : F)
+    (hfactor : W * L = R * P) (hL : L.eval x ≠ 0)
+    (ha : gamma ≠ alpha) (hb : gamma ≠ beta)
+    (hag : W.eval x = u + gamma * v)
+    (hside : (u + beta * v = 0 ∧ u + alpha * v ≠ 0) ∨
+      (u + alpha * v = 0 ∧ u + beta * v ≠ 0)) :
+    R.eval x ≠ 0 ∧ v ≠ 0 ∧
+      (gamma - beta) / R.eval x * L.eval x =
+        (if u + beta * v = 0 then 1 else (gamma - beta) / (gamma - alpha)) *
+          (P.eval x / v) := by
+  rcases hside with ⟨hcorrect, hwrong⟩ | ⟨hcorrect, hwrong⟩
+  · obtain ⟨hR, hv, he⟩ := reciprocal_locator_regular_agreement R L P W x alpha beta u v
+      hfactor hL hcorrect hwrong gamma hb hag
+    exact ⟨hR, hv, by simpa [hcorrect] using he⟩
+  · obtain ⟨hR, hv, he⟩ := reciprocal_locator_regular_agreement R L P W x beta alpha u v
+      hfactor hL hcorrect hwrong gamma ha hag
+    refine ⟨hR, hv, ?_⟩
+    rw [if_neg hwrong, ← he]
+    field_simp [hR, sub_ne_zero.mpr ha] <;> ring
+
 /-- The new scalar labels distinguish all completions of a fixed pair. -/
 theorem reciprocal_locator_parameter_inj {F : Type*} [Field F]
     {a b x y : F} (hab : a ≠ b) (hx : x ≠ a) (hy : y ≠ a)
@@ -427,3 +451,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_margin_tangent
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_regular_agreement
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_parameter_inj
+#print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_symmetric_agreement
