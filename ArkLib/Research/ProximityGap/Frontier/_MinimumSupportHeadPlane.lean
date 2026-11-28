@@ -726,7 +726,7 @@ theorem locator_sum_surplus_of_pair_union_mean {I : Type*} (pairs : Finset I)
   calc
     _ ≤ count * ((pairs.card : ℚ) * value +
           slope * ((∑ i ∈ pairs, e i) - (pairs.card : ℚ) * a)) := by
-      linarith only [hweighted]
+      nlinarith only [hweighted]
     _ = ∑ i ∈ pairs, count * (value + slope * (e i - a)) := by
       simp only [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_sub_distrib,
         Finset.sum_const, nsmul_eq_mul]
