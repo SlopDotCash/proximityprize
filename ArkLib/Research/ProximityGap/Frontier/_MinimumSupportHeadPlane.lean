@@ -661,11 +661,12 @@ theorem locator_residual_degree_of_error_union {F X : Type*}
     (hV : V.natDegree ≤ Fintype.card X - D)
     (hw : w.natDegree ≤ Fintype.card X - D)
     (hoff : w ≠ U + Polynomial.C gamma * V)
-    (hband : (P ∪ E).card ≤ D + J) :
+    (hband : D ≤ (P ∪ E).card ∧ (P ∪ E).card ≤ D + J) :
     let G := Finset.univ \ P
     let B := G ∩ E
     let W := w - (U + Polynomial.C gamma * V)
-    W ≠ 0 ∧ W.natDegree ≤ (G \ B).card + J ∧ B.card ≤ D - P.card + J := by
+    W ≠ 0 ∧ W.natDegree ≤ (G \ B).card + J ∧
+      D - P.card ≤ B.card ∧ B.card ≤ D - P.card + J := by
   classical
   let G : Finset X := Finset.univ \ P
   let B := G ∩ E
@@ -692,7 +693,42 @@ theorem locator_residual_degree_of_error_union {F X : Type*}
   have hsumG : (G \ B).card + (P ∪ E).card = Fintype.card X := by
     rw [hG, ← Finset.card_univ]
     exact Finset.card_sdiff_add_card_eq_card (Finset.subset_univ _)
-  exact ⟨sub_ne_zero.mpr hoff, by omega, by omega⟩
+  obtain ⟨hlo, hhi⟩ := hband
+  change W ≠ 0 ∧ W.natDegree ≤ (G \ B).card + J ∧
+    D - P.card ≤ B.card ∧ B.card ≤ D - P.card + J
+  exact ⟨sub_ne_zero.mpr hoff, by omega, by omega, by omega⟩
+
+/-- Construct the regular locator directly from a noncollinear completion
+whose total error union lies in the distance band. -/
+theorem reciprocal_locator_of_error_union {F X : Type*}
+    [Field F] [Fintype X] [DecidableEq X]
+    (z : X ↪ F) (P E : Finset X)
+    (U V w : F[X]) (u v : X → F) (alpha beta gamma : F)
+    (hab : alpha ≠ beta) (hgb : gamma ≠ beta)
+    (ha : ∀ x ∉ P, U.eval (z x) + alpha * V.eval (z x) = u x + alpha * v x)
+    (hb : ∀ x ∉ P, U.eval (z x) + beta * V.eval (z x) = u x + beta * v x)
+    (he : ∀ x : X, x ∈ E ↔ w.eval (z x) ≠ u x + gamma * v x)
+    (D J : ℕ) (hD : D ≤ Fintype.card X)
+    (hU : U.natDegree ≤ Fintype.card X - D)
+    (hV : V.natDegree ≤ Fintype.card X - D)
+    (hw : w.natDegree ≤ Fintype.card X - D)
+    (hoff : w ≠ U + Polynomial.C gamma * V)
+    (hband : D ≤ (P ∪ E).card ∧ (P ∪ E).card ≤ D + J) :
+    let G := Finset.univ \ P
+    let B := G ∩ E
+    let W := w - (U + Polynomial.C gamma * V)
+    D - P.card ≤ B.card ∧
+    ∃ num den : F[X], den ≠ 0 ∧ num.natDegree ≤ D - P.card + J ∧ den.natDegree ≤ J ∧
+      W * num = den * (Polynomial.C (gamma - beta) * Lagrange.nodal G z) ∧
+      (∀ x : X, x ∈ B ↔ num.eval (z x) = 0) ∧
+      ∀ x ∈ B, den.eval (z x) ≠ 0 := by
+  obtain ⟨hW, hdeg, hlo, hhi⟩ :=
+    locator_residual_degree_of_error_union P E U V w gamma D J hD hU hV hw hoff hband
+  exact ⟨hlo, reciprocal_locator_of_exact_errors z (Finset.univ \ P) E U V w u v
+    alpha beta gamma hab
+    (fun x hx => ha x (Finset.mem_sdiff.mp hx).2)
+    (fun x hx => hb x (Finset.mem_sdiff.mp hx).2)
+    he (D - P.card) J (gamma - beta) (sub_ne_zero.mpr hgb) hW hdeg hhi⟩
 
 /-- The new scalar labels distinguish all completions of a fixed pair. -/
 theorem reciprocal_locator_parameter_inj {F : Type*} [Field F]
@@ -1225,3 +1261,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_residual_zero_off_anchor_errors
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_of_exact_errors
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_residual_degree_of_error_union
+#print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_of_error_union
