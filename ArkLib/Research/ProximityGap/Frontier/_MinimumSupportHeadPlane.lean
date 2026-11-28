@@ -154,12 +154,12 @@ theorem tight_support_separation {X : Type*} [Fintype X] [DecidableEq X]
   omega
 
 /-- Removing prescribed roots leaves a factor of degree at most the support excess. -/
-theorem residual_mul_nodal_complement_of_degree_band {F X : Type*} [Field F] [DecidableEq X]
-    (z : X ↪ F) (G B : Finset X) (hB : B ⊆ G) (v : F[X]) (hv : v ≠ 0) (J : ℕ)
+theorem residual_nodal_quotient_of_degree_band {F X : Type*} [Field F] [DecidableEq X]
+    (z : X ↪ F) (G B : Finset X) (v : F[X]) (hv : v ≠ 0) (J : ℕ)
     (hdeg : v.natDegree ≤ (G \ B).card + J)
     (hroot : ∀ x ∈ G \ B, v.eval (z x) = 0) :
     ∃ R : F[X], R ≠ 0 ∧ R.natDegree ≤ J ∧
-      v * Lagrange.nodal B z = R * Lagrange.nodal G z := by
+      v = Lagrange.nodal (G \ B) z * R := by
   classical
   obtain ⟨R, hR⟩ : Lagrange.nodal (G \ B) z ∣ v :=
     Polynomial.prod_X_sub_C_dvd (G \ B) z z.injective.injOn v hroot
@@ -171,9 +171,34 @@ theorem residual_mul_nodal_complement_of_degree_band {F X : Type*} [Field F] [De
     rw [hR, Polynomial.natDegree_mul Lagrange.nodal_ne_zero hR0,
       Lagrange.natDegree_nodal] at hdeg
     omega
+  exact ⟨R, hR0, hRdeg, hR⟩
+
+/-- Factor the residual so the quotient stays regular wherever the residual is nonzero. -/
+theorem residual_mul_nodal_complement_regular {F X : Type*} [Field F] [DecidableEq X]
+    (z : X ↪ F) (G B : Finset X) (hB : B ⊆ G) (v : F[X]) (hv : v ≠ 0) (J : ℕ)
+    (hdeg : v.natDegree ≤ (G \ B).card + J)
+    (hroot : ∀ x ∈ G \ B, v.eval (z x) = 0) :
+    ∃ R : F[X], R ≠ 0 ∧ R.natDegree ≤ J ∧
+      v * Lagrange.nodal B z = R * Lagrange.nodal G z ∧
+      (∀ x : X, v.eval (z x) ≠ 0 → R.eval (z x) ≠ 0) := by
+  obtain ⟨R, hR0, hRdeg, hR⟩ := residual_nodal_quotient_of_degree_band z G B v hv J hdeg hroot
   have hpartition : Lagrange.nodal (G \ B) z * Lagrange.nodal B z =
       Lagrange.nodal G z := Finset.prod_sdiff hB
-  exact ⟨R, hR0, hRdeg, by rw [hR, mul_right_comm, hpartition, mul_comm]⟩
+  refine ⟨R, hR0, hRdeg, by rw [hR, mul_right_comm, hpartition, mul_comm], ?_⟩
+  intro x hvx hx
+  apply hvx
+  rw [hR, Polynomial.eval_mul, hx, mul_zero]
+
+/-- Removing prescribed roots leaves a factor of degree at most the support excess. -/
+theorem residual_mul_nodal_complement_of_degree_band {F X : Type*} [Field F] [DecidableEq X]
+    (z : X ↪ F) (G B : Finset X) (hB : B ⊆ G) (v : F[X]) (hv : v ≠ 0) (J : ℕ)
+    (hdeg : v.natDegree ≤ (G \ B).card + J)
+    (hroot : ∀ x ∈ G \ B, v.eval (z x) = 0) :
+    ∃ R : F[X], R ≠ 0 ∧ R.natDegree ≤ J ∧
+      v * Lagrange.nodal B z = R * Lagrange.nodal G z := by
+  obtain ⟨R, hR0, hRdeg, he, _⟩ :=
+    residual_mul_nodal_complement_regular z G B hB v hv J hdeg hroot
+  exact ⟨R, hR0, hRdeg, he⟩
 
 open Polynomial in
 /-- Clearing denominators in an affine relation of three band locators costs at most `3J`. -/
@@ -452,3 +477,5 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_regular_agreement
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_parameter_inj
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_symmetric_agreement
+#print axioms ProximityGap.MinimumSupportHeadPlane.residual_mul_nodal_complement_regular
+#print axioms ProximityGap.MinimumSupportHeadPlane.residual_nodal_quotient_of_degree_band
