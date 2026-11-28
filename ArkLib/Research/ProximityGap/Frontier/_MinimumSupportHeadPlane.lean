@@ -1073,8 +1073,8 @@ theorem first_sponsor_fraction_exception_budget {I X F K : Type}
     let weight := (labels p.2.2 - labels p.1) / (labels p.2.1 - labels p.1)
     p.1 = p.2.1 ∨
       embed (1 - weight) * value p.1 + embed weight * value p.2.1 = value p.2.2
-  change (Finset.univ.filter bad).card ≤ _
-  refine locator_exception_budget_of_pair_lines bad lines 15 ?_ ?_
+  change (@Finset.filter _ bad (Classical.decPred bad) Finset.univ).card ≤ _
+  refine @locator_exception_budget_of_pair_lines I _ bad (Classical.decPred bad) lines 15 ?_ ?_
   · intro i j _
     apply first_sponsor_locator_line_cap (lines i j) A B E J hn hJ hA hB
       (fun a _ => hE a) (fun a _ => hband a) (fun a _ b _ => hcross a b)
@@ -1473,6 +1473,37 @@ theorem first_sponsor_locator_band_of_pair_union (e : ℚ)
   have hcap : J.toNat ≤ 20233794 := by omega
   exact ⟨het, J.toNat, hcap, by rwa [hcastQ], by rwa [hcastQ]⟩
 
+/-- Supply the cubic parameters from the cardinality of the anchor union.
+The chosen restriction has length `2s` and each head contributes at least
+`s+l` agreements. -/
+theorem first_sponsor_locator_cubic_parameters (e J : ℕ)
+    (ht : 223512374 < e) (he : e ≤ 447024748)
+    (hwidth : 100000 + 3 * (J : ℚ) ≤ first_sponsor_locator_width e) :
+    let s := (e : ℚ) - 223512374
+    let a : ℚ := 173487626
+    let l : ℚ := 89846165
+    let d : ℚ := 313358539
+    let L := 2 * (e - 223512374)
+    let g := e + 536870913 - 2 * 223512374
+    let k := 536870913 - e
+    0 < s ∧ 0 < L ∧ L ≤ 447024748 ∧ (L : ℚ) = 2 * s ∧
+      (g : ℚ) = s + l ∧ ((k + 3 * J : ℕ) : ℚ) = d - s + 3 * (J : ℚ) ∧
+      d + 3 * (J : ℚ) + 100000 ≤ (a + l)^3 / (4 * a^2) + a +
+        (5 / 4 - 3 * l^2 / (4 * a^2) - l^3 / (2 * a^3)) * (s - a) := by
+  dsimp only
+  have htQ : (223512374 : ℚ) < e := by exact_mod_cast ht
+  have heD : e ≤ 536870913 := by omega
+  have hg : 2 * 223512374 ≤ e + 536870913 := by omega
+  refine ⟨sub_pos.mpr htQ, by omega, by omega, ?_, ?_, ?_, ?_⟩
+  · push_cast [Nat.cast_sub ht.le]
+    ring
+  · push_cast [Nat.cast_sub hg]
+    ring
+  · push_cast [Nat.cast_sub heD]
+    ring
+  · norm_num [first_sponsor_locator_width] at hwidth ⊢
+    linarith only [hwidth]
+
 /-- A bound on exceptional completions yields a weighted surplus bound
 even for pairs where the affine lower bound is negative. -/
 theorem locator_completion_surplus_ge {I : Type*} [DecidableEq I]
@@ -1648,3 +1679,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_family_regular_triple_bound
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_fraction_family_cap
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_band_of_pair_union
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_cubic_parameters
