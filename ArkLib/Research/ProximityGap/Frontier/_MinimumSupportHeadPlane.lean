@@ -572,6 +572,31 @@ theorem reciprocal_locator_numerator_roots {F X : Type*}
       intro y hy
       exact sub_ne_zero.mpr fun heq => hx ((z.injective heq).symm ▸ hy)
 
+/-- The residual construction produces a regular locator on its prescribed
+numerator roots, with both degree bounds needed by the triple root count. -/
+theorem reciprocal_locator_of_support_band {F X : Type*}
+    [Field F] [DecidableEq X]
+    (z : X ↪ F) (G B : Finset X) (hBG : B ⊆ G)
+    (W : F[X]) (hW : W ≠ 0) (k J : ℕ)
+    (hdeg : W.natDegree ≤ (G \ B).card + J) (hB : B.card ≤ k + J)
+    (hzero : ∀ x ∈ G \ B, W.eval (z x) = 0)
+    (hnonzero : ∀ x ∈ B, W.eval (z x) ≠ 0)
+    (c : F) (hc : c ≠ 0) :
+    ∃ num den : F[X], den ≠ 0 ∧ num.natDegree ≤ k + J ∧ den.natDegree ≤ J ∧
+      W * num = den * (Polynomial.C c * Lagrange.nodal G z) ∧
+      (∀ x : X, x ∈ B ↔ num.eval (z x) = 0) ∧
+      ∀ x ∈ B, den.eval (z x) ≠ 0 := by
+  obtain ⟨den, hden, hdenDeg, hfactor, hregular⟩ :=
+    residual_mul_nodal_complement_regular z G B hBG W hW J hdeg hzero
+  obtain ⟨hnumDeg, hnumRoots⟩ := reciprocal_locator_numerator_roots z B c hc
+  refine ⟨Polynomial.C c * Lagrange.nodal B z, den, hden, hnumDeg.le.trans hB,
+    hdenDeg, ?_, hnumRoots, fun x hx => hregular x (hnonzero x hx)⟩
+  calc
+    W * (Polynomial.C c * Lagrange.nodal B z) =
+        Polynomial.C c * (W * Lagrange.nodal B z) := by ac_rfl
+    _ = Polynomial.C c * (den * Lagrange.nodal G z) := by rw [hfactor]
+    _ = den * (Polynomial.C c * Lagrange.nodal G z) := by ac_rfl
+
 /-- The new scalar labels distinguish all completions of a fixed pair. -/
 theorem reciprocal_locator_parameter_inj {F : Type*} [Field F]
     {a b x y : F} (hab : a ≠ b) (hx : x ≠ a) (hy : y ≠ a)
@@ -1099,3 +1124,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_exception_budget_of_pair_lines
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_roots_share_on_fraction_line
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_numerator_roots
+#print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_of_support_band
