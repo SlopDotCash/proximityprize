@@ -326,6 +326,46 @@ theorem locator_fraction_collinear_numerator_root {F K : Type*} [Field F] [Field
     ((locator_cross_numerator_eq_zero_iff f hf p q r a b c u v ha0 hb0 hc0).mpr hcol)
     hp hq ha hb
 
+/-- Root separation on one locator line charges disjoint private roots to
+its heads. The shared-root hypothesis is supplied by rational collinearity. -/
+theorem locator_line_card_mul_le {I X : Type*} [Fintype X] [DecidableEq X]
+    (S : Finset I) (roots : I → Finset X) (l : ℕ) (hS : 1 < S.card)
+    (hsep : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → l ≤ (roots i \ roots j).card)
+    (hshare : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → ∀ x ∈ roots i, x ∈ roots j →
+      ∀ k ∈ S, x ∈ roots k) : S.card * l ≤ Fintype.card X := by
+  classical
+  obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp hS
+  let common := roots a ∩ roots b
+  let privateRoots := fun i => roots i \ common
+  have hcommon (j : I) (hj : j ∈ S) : common ⊆ roots j := by
+    intro x hx
+    obtain ⟨hxa, hxb⟩ := Finset.mem_inter.mp hx
+    exact hshare a ha b hb hab x hxa hxb j hj
+  have hprivate (i : I) (hi : i ∈ S) : l ≤ (privateRoots i).card := by
+    have hother : ∃ j ∈ S, i ≠ j := by
+      by_cases hia : i = a
+      · exact ⟨b, hb, fun h => hab (hia.symm.trans h)⟩
+      · exact ⟨a, ha, hia⟩
+    obtain ⟨j, hj, hij⟩ := hother
+    refine (hsep i hi j hj hij).trans (Finset.card_le_card ?_)
+    intro x hx
+    obtain ⟨hxi, hxj⟩ := Finset.mem_sdiff.mp hx
+    exact Finset.mem_sdiff.mpr ⟨hxi, fun hc => hxj (hcommon j hj hc)⟩
+  have hdisj : (S : Set I).PairwiseDisjoint privateRoots := by
+    intro i hi j hj hij
+    apply Finset.disjoint_left.mpr
+    intro x hx hy
+    obtain ⟨hxi, hxc⟩ := Finset.mem_sdiff.mp hx
+    have hxj := (Finset.mem_sdiff.mp hy).1
+    apply hxc
+    exact Finset.mem_inter.mpr ⟨hshare i hi j hj hij x hxi hxj a ha,
+      hshare i hi j hj hij x hxi hxj b hb⟩
+  calc
+    S.card * l = ∑ _i ∈ S, l := by simp [nsmul_eq_mul]
+    _ ≤ ∑ i ∈ S, (privateRoots i).card := Finset.sum_le_sum hprivate
+    _ = (S.biUnion privateRoots).card := (Finset.card_biUnion hdisj).symm
+    _ ≤ Fintype.card X := Finset.card_le_univ _
+
 /-- A residual with a full set of prescribed roots has a complementary locator. -/
 theorem residual_mul_nodal_complement {F X : Type*} [Field F] [DecidableEq X]
     (z : X ↪ F) (G B : Finset X) (hB : B ⊆ G) (v : F[X]) (hv : v ≠ 0)
@@ -568,3 +608,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_cross_numerator_eq_zero_iff
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_fraction_common_agreement_bound
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_fraction_collinear_numerator_root
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_line_card_mul_le
