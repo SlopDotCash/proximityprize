@@ -1556,6 +1556,34 @@ theorem first_sponsor_locator_cubic_parameters (e J : ℕ)
   · norm_num [first_sponsor_locator_width] at hwidth ⊢
     linarith only [hwidth]
 
+/-- Interpolating the two anchor polynomials at distinct scalar labels
+keeps the intercept and slope within the original code degree bound. -/
+theorem locator_code_pencil_of_anchors {F : Type*} [Field F]
+    (p q : F[X]) (alpha beta : F) (m : ℕ)
+    (hab : alpha ≠ beta) (hp : p.natDegree ≤ m) (hq : q.natDegree ≤ m) :
+    ∃ U V : F[X], U.natDegree ≤ m ∧ V.natDegree ≤ m ∧
+      U + Polynomial.C alpha * V = p ∧ U + Polynomial.C beta * V = q := by
+  let V := Polynomial.C ((beta - alpha)⁻¹) * (q - p)
+  let U := p - Polynomial.C alpha * V
+  have hV : V.natDegree ≤ m := by
+    refine Polynomial.natDegree_mul_le.trans ?_
+    rw [Polynomial.natDegree_C, zero_add]
+    exact (Polynomial.natDegree_sub_le _ _).trans (max_le hq hp)
+  have hterm : (Polynomial.C alpha * V).natDegree ≤ m := by
+    refine Polynomial.natDegree_mul_le.trans ?_
+    rwa [Polynomial.natDegree_C, zero_add]
+  have hU := (Polynomial.natDegree_sub_le p (Polynomial.C alpha * V)).trans (max_le hp hterm)
+  have hdiff : (Polynomial.C beta - Polynomial.C alpha) * V = q - p := by
+    calc
+      _ = (Polynomial.C (beta - alpha) * Polynomial.C ((beta - alpha)⁻¹)) * (q - p) := by
+        rw [map_sub, mul_assoc]
+      _ = q - p := by
+        rw [← map_mul, mul_inv_cancel₀ (sub_ne_zero.mpr hab.symm), map_one, one_mul]
+  refine ⟨U, V, hU, hV, ?_, ?_⟩
+  · exact sub_add_cancel _ _
+  · change p - Polynomial.C alpha * V + Polynomial.C beta * V = q
+    linear_combination hdiff
+
 /-- Bound the surviving band completions of one anchor pair, starting from
 the actual polynomial heads and their exact error sets. -/
 theorem first_sponsor_exact_band_completion_cap {I X F K : Type}
@@ -2069,3 +2097,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_contradiction_of_triple_ledger
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_ordered_pair_card
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_agreement_partition
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_code_pencil_of_anchors
