@@ -838,6 +838,56 @@ theorem locator_fraction_agreement_on_anchor_difference {F : Type*}
           rw [hag]
           linear_combination hcorrect))
 
+/-- Exact errors give the two possible anchor cases on the symmetric
+difference. Both cases use a received pencil independent of the completion. -/
+theorem locator_fraction_agreement_of_exact_errors {F X : Type*}
+    [Field F] [DecidableEq F] [Fintype X] [DecidableEq X]
+    (z : X ↪ F) (A B E : Finset X) (num den U V w : F[X])
+    (u v : X → F) (alpha beta gamma : F) (hga : gamma ≠ alpha) (hgb : gamma ≠ beta)
+    (ha : ∀ x : X, x ∈ A ↔ U.eval (z x) + alpha * V.eval (z x) ≠ u x + alpha * v x)
+    (hb : ∀ x : X, x ∈ B ↔ U.eval (z x) + beta * V.eval (z x) ≠ u x + beta * v x)
+    (he : ∀ x : X, x ∈ E ↔ w.eval (z x) ≠ u x + gamma * v x)
+    (hroot : ∀ x : X, x ∈ E \ (A ∪ B) ↔ num.eval (z x) = 0)
+    (hfactor : (w - (U + Polynomial.C gamma * V)) * num =
+      den * (Polynomial.C (gamma - beta) * Lagrange.nodal (Finset.univ \ (A ∪ B)) z))
+    (x : X) (hx : x ∈ (A \ B) ∪ (B \ A)) (hxE : x ∉ E) :
+    let y := (Lagrange.nodal (Finset.univ \ (A ∪ B)) z).eval (z x) / (v x - V.eval (z x))
+    den.eval (z x) ≠ 0 ∧
+      num.eval (z x) / den.eval (z x) =
+        (if x ∈ A then y else 0) + (gamma - beta) / (gamma - alpha) * (if x ∈ A then 0 else y) := by
+  classical
+  let u' := u x - U.eval (z x)
+  let v' := v x - V.eval (z x)
+  have herror (c : F) :
+      u' + c * v' = 0 ↔ U.eval (z x) + c * V.eval (z x) = u x + c * v x := by
+    constructor
+    · intro h
+      dsimp only [u', v'] at h
+      linear_combination -h
+    · intro h
+      dsimp only [u', v']
+      linear_combination -h
+  have hW : (w - (U + Polynomial.C gamma * V)).eval (z x) = u' + gamma * v' := by
+    simp only [Polynomial.eval_sub, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C]
+    rw [not_not.mp (fun h => hxE ((he x).mpr h))]
+    dsimp only [u', v']
+    ring
+  have hnum : num.eval (z x) ≠ 0 :=
+    fun hn => hxE (Finset.mem_sdiff.mp ((hroot x).mpr hn)).1
+  have transfer := locator_fraction_agreement_on_anchor_difference num den
+    (Lagrange.nodal (Finset.univ \ (A ∪ B)) z)
+    (w - (U + Polynomial.C gamma * V)) (z x) alpha beta gamma u' v'
+    hga hgb hfactor hnum hW
+  rcases Finset.mem_union.mp hx with hx | hx
+  · obtain ⟨hxA, hxB⟩ := Finset.mem_sdiff.mp hx
+    have hzero := (herror beta).mpr (not_not.mp (fun h => hxB ((hb x).mpr h)))
+    have hne := fun h => (ha x).mp hxA ((herror alpha).mp h)
+    simpa [hzero, hxA, v'] using transfer (Or.inl ⟨hzero, hne⟩)
+  · obtain ⟨hxB, hxA⟩ := Finset.mem_sdiff.mp hx
+    have hzero := (herror alpha).mpr (not_not.mp (fun h => hxA ((ha x).mpr h)))
+    have hne := fun h => (hb x).mp hxB ((herror beta).mp h)
+    simpa [hne, hxA, v'] using transfer (Or.inr ⟨hzero, hne⟩)
+
 /-- Three agreements with the same affine pencil give an interpolation
 identity in the transformed scalar labels. -/
 theorem locator_interpolation_at_common_agreement {F : Type*} [Field F]
@@ -1680,3 +1730,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_fraction_family_cap
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_band_of_pair_union
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_cubic_parameters
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_fraction_agreement_of_exact_errors
