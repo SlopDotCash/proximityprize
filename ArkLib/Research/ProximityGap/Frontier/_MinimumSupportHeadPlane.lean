@@ -1996,13 +1996,13 @@ theorem locator_third_moment_eq_triple_mass {I X : Type}
   have h := ProximityGap.IncidenceTripleMass.sum_card_triple_inter_eq_sum_degree_cube T
   have hdegree (x : X) : (((Finset.univ.filter (fun i : I => x ∈ T i)).card : ℕ) : ℤ) =
       ProximityGap.PairUnionMoment.degree T x := by
-    simp only [ProximityGap.PairUnionMoment.degree, Finset.card_filter, Int.natCast_sum]
+    simp only [ProximityGap.PairUnionMoment.degree, Finset.card_filter, Nat.cast_sum]
     apply Finset.sum_congr rfl
     intro i _
     by_cases hi : x ∈ T i
     · simp [hi]
     · simp [hi]
-  simpa only [Int.natCast_sum, Int.natCast_pow, hdegree] using
+  simpa only [Nat.cast_sum, Nat.cast_pow, hdegree] using
     congrArg (fun n : ℕ => (n : ℤ)) h.symm
 
 /-- The falling factorial counts ordered triples of distinct heads at a
