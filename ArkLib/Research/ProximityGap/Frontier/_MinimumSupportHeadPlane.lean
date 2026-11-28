@@ -670,6 +670,21 @@ theorem locator_margin_tangent (s a l : ℚ) (hs : 0 < s) (ha : 0 < a) (hl : 0 �
   rw [identity]
   positivity
 
+/-- A width chosen from the affine minorant supplies the scaled cubic margin
+used by the first-sponsor completion cap. Here `s` is the pair union minus
+its error budget and `d` is the distance minus that budget. -/
+theorem locator_scaled_margin_of_tangent (s a l d J : ℚ)
+    (hs : 0 < s) (ha : 0 < a) (hl : 0 ≤ l)
+    (hwidth : d + 3 * J + 100000 ≤ (a + l)^3 / (4 * a^2) + a +
+      (5 / 4 - 3 * l^2 / (4 * a^2) - l^3 / (2 * a^3)) * (s - a)) :
+    100000 * (2 * s)^2 ≤ (s + l)^3 - (2 * s)^2 * (d - s + 3 * J) := by
+  have hminor := hwidth.trans (locator_margin_tangent s a l hs ha hl)
+  have hratio : d - s + 3 * J + 100000 ≤ (s + l)^3 / (4 * s^2) := by
+    linarith only [hminor]
+  have hden : 0 < 4 * s^2 := by positivity
+  have hscaled := (le_div_iff₀ hden).mp hratio
+  nlinarith only [hscaled]
+
 /-- Exact arithmetic for the pair-weighted locator surplus at the improved radius. -/
 theorem first_sponsor_weighted_locator_margins :
     let n : ℤ := 1073741824
@@ -729,3 +744,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_cubic_lower_of_head_agreement
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_completion_bound_of_agreement
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_completion_cap
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_scaled_margin_of_tangent
