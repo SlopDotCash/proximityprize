@@ -6,6 +6,7 @@ Authors: Mikhail Izhutkin (mashingaan)
 import ArkLib.Research.ProximityGap.Frontier._IncidenceTripleMass
 import ArkLib.Research.ProximityGap.Frontier._PairUnionMomentMean
 import ArkLib.Research.ProximityGap.Frontier._RichPencilDisjoint
+import ArkLib.Research.ProximityGap.Frontier._IncidenceConstantLineCap
 import CompPoly.ToMathlib.Polynomial.Roots
 import Mathlib.Tactic
 import Mathlib.LinearAlgebra.Lagrange
@@ -2398,6 +2399,42 @@ theorem first_sponsor_mean_union_of_three_head_cap {F I X : Type}
     simp only [T, compl_compl] at hdist
     exact hdist
 
+set_option maxHeartbeats 800000 in
+/-- For a canonical bad witness, the no-joint-explanation condition supplies
+the three-head line cap needed for the mean pair-union threshold. -/
+theorem first_sponsor_mean_union_of_bad_witness {F I X : Type}
+    [Field F] [Fintype I] [DecidableEq I] [Fintype X] [DecidableEq X]
+    (C : Submodule F (X → F)) (u v : X → F) (γ : I → F)
+    (w : I → X → F) (E : I → Finset X)
+    (hb : Fintype.card I = 1073741825) (hn : Fintype.card X = 1073741824)
+    (hinj : Function.Injective γ) (hw : ∀ i, w i ∈ C)
+    (hE : ∀ i, (E i).card ≤ 223512374)
+    (hagree : ∀ i x, x ∉ E i → w i x = u x + γ i * v x)
+    (hno : ∀ i, ¬ ∃ f ∈ C, ∃ g ∈ C,
+      ∀ x ∉ E i, f x = u x ∧ g x = v x)
+    (hdistance : ∀ z ∈ C, ∀ B : Finset X, B.card < 536870913 →
+      (∀ x ∉ B, z x = 0) → z = 0) :
+    let pairs := (Finset.univ : Finset (I × I)).filter (fun p => p.1 ≠ p.2)
+    (pairs.card : ℚ) * 397323129 ≤ ∑ p ∈ pairs, ((E p.1 ∪ E p.2).card : ℚ) := by
+  classical
+  refine first_sponsor_mean_union_of_three_head_cap C u v γ w E hb hn hinj hw hE hagree
+    (fun U V => ?_) hdistance
+  let T := fun i => (E i)ᶜ
+  refine ProximityGap.IncidenceConstantLineCap.bad_witness_line_cap_three γ w hinj
+    Finset.univ C 536870912 223512374 ?_ (by decide) ?_ T u v
+    (fun i _ => hw i) ?_ ?_ ?_ U V
+  · simpa only [Finset.card_univ, hb] using
+      (show 223512374 + 1 < 1073741825 by decide)
+  · rintro z hz ⟨B, hB, hzero⟩
+    exact hdistance z hz B (by omega) hzero
+  · intro i _
+    simpa only [T, compl_compl] using hE i
+  · intro i _ x hx
+    exact hagree i x (Finset.mem_compl.mp hx)
+  · intro i _ h
+    obtain ⟨f, hf, g, hg, hfg⟩ := h
+    exact hno i ⟨f, hf, g, hg, fun x hx => hfg x (Finset.mem_compl.mpr hx)⟩
+
 /-- Combine the pair-completion surplus ledger with the ordered triple
 agreement budget. The pair index enumerates ordered distinct pairs. -/
 theorem first_sponsor_weighted_surplus_of_pairs {I : Type*} (pairs : Finset I)
@@ -2567,3 +2604,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_error_unions
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_card_le_twice_of_unique_other_heads
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_three_head_cap
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_bad_witness
