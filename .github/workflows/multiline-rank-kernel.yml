@@ -56,7 +56,7 @@ jobs:
       - name: Check minimum support and audit axioms
         run: |
           set -o pipefail
-          ./scripts/lake-locked.sh build CompPoly.ToMathlib.Polynomial.Roots ArkLib.Research.ProximityGap.Frontier._IncidenceTripleMass ArkLib.Research.ProximityGap.Frontier._PairUnionMomentMean
+          ./scripts/lake-locked.sh build CompPoly.ToMathlib.Polynomial.Roots ArkLib.Research.ProximityGap.Frontier._IncidenceTripleMass ArkLib.Research.ProximityGap.Frontier._PairUnionMomentMean ArkLib.Research.ProximityGap.Frontier._RichPencilDisjoint
           lake env lean ArkLib/Research/ProximityGap/Frontier/_MinimumSupportHeadPlane.lean | tee minimum-support-axioms.log
           python3 - <<'PY'
           import re
@@ -145,6 +145,7 @@ jobs:
               'locator_distinct_moment_eq_triple_mass',
               'first_sponsor_mean_union_of_error_unions',
               'locator_triple_card_le_twice_of_unique_other_heads',
+              'first_sponsor_mean_union_of_three_head_cap',
               'locator_exception_budget_of_pair_lines',
           }
           assert len(results) == len(expected) and {name for name, _ in results} == expected

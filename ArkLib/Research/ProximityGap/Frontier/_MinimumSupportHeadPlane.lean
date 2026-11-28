@@ -5,6 +5,7 @@ Authors: Mikhail Izhutkin (mashingaan)
 -/
 import ArkLib.Research.ProximityGap.Frontier._IncidenceTripleMass
 import ArkLib.Research.ProximityGap.Frontier._PairUnionMomentMean
+import ArkLib.Research.ProximityGap.Frontier._RichPencilDisjoint
 import CompPoly.ToMathlib.Polynomial.Roots
 import Mathlib.Tactic
 import Mathlib.LinearAlgebra.Lagrange
@@ -2340,6 +2341,63 @@ theorem first_sponsor_mean_union_of_error_unions {I X : Type*}
     tauto
   simpa only [T, hpair] using hmean
 
+open ProximityGap.IncidenceAffineLines in
+set_option maxHeartbeats 800000 in
+/-- The three-head line cap and code distance give the mean pair-union
+threshold for the sponsor parameters. -/
+theorem first_sponsor_mean_union_of_three_head_cap {F I X : Type}
+    [Field F] [Fintype I] [DecidableEq I] [Fintype X] [DecidableEq X]
+    (C : Submodule F (X → F)) (u v : X → F) (γ : I → F)
+    (w : I → X → F) (E : I → Finset X)
+    (hb : Fintype.card I = 1073741825) (hn : Fintype.card X = 1073741824)
+    (hinj : Function.Injective γ) (hw : ∀ i, w i ∈ C)
+    (hE : ∀ i, (E i).card ≤ 223512374)
+    (hagree : ∀ i x, x ∉ E i → w i x = u x + γ i * v x)
+    (hcap : ∀ U V, (@Finset.filter I (OnLine γ w U V)
+      (Classical.decPred _) Finset.univ).card ≤ 3)
+    (hdistance : ∀ z ∈ C, ∀ B : Finset X, B.card < 536870913 →
+      (∀ x ∉ B, z x = 0) → z = 0) :
+    let pairs := (Finset.univ : Finset (I × I)).filter (fun p => p.1 ≠ p.2)
+    (pairs.card : ℚ) * 397323129 ≤ ∑ p ∈ pairs, ((E p.1 ∪ E p.2).card : ℚ) := by
+  classical
+  let pairs := (Finset.univ : Finset (I × I)).filter (fun p => p.1 ≠ p.2)
+  let triples := (pairs ×ˢ Finset.univ).filter (fun p => p.2 ≠ p.1.1 ∧ p.2 ≠ p.1.2)
+  let bad := fun p : (I × I) × I => CollinearTriple γ w p.1.1 p.1.2 p.2
+  have hdistinct {p : (I × I) × I} (hp : p ∈ triples) :
+      p.1.1 ≠ p.1.2 ∧ p.1.1 ≠ p.2 ∧ p.1.2 ≠ p.2 := by
+    have h := Finset.mem_filter.mp hp
+    exact ⟨(Finset.mem_filter.mp (Finset.mem_product.mp h.1).1).2,
+      h.2.1.symm, h.2.2.symm⟩
+  refine first_sponsor_mean_union_of_error_unions E hb hn hE bad ?_ ?_
+  · change (triples.filter bad).card ≤ _
+    rw [← hb]
+    refine locator_triple_card_le_twice_of_unique_other_heads _ ?_ ?_
+    · intro p hp
+      exact (hdistinct (Finset.mem_filter.mp hp).1).2.2
+    · rintro ⟨⟨a, b⟩, c⟩ hp ⟨⟨d, e⟩, f⟩ hq had
+      change a = d at had
+      subst d
+      have hp' := Finset.mem_filter.mp hp
+      have hq' := Finset.mem_filter.mp hq
+      obtain ⟨hab, hac, hbc⟩ := hdistinct hp'.1
+      obtain ⟨hae, haf, hef⟩ := hdistinct hq'.1
+      exact ProximityGap.RichPencilDisjoint.other_heads_eq_of_collinear_triples
+        C u v γ w Finset.univ E 536870913 223512374 a b c e f hinj (by decide)
+        (Finset.mem_univ _) (Finset.mem_univ _) (Finset.mem_univ _)
+        (Finset.mem_univ _) (Finset.mem_univ _) hab hac hbc hae haf hef
+        hp'.2 hq'.2 (fun i _ => hw i) (fun i _ => hagree i)
+        (fun i _ => hE i) hcap hdistance
+  · intro p hp hbad
+    let T := fun i => (E i)ᶜ
+    have hT (i : I) (x : X) (hx : x ∈ T i) : w i x = u x + γ i • v x :=
+      hagree i x (Finset.mem_compl.mp hx)
+    have hdist := error_union_gt_of_noncollinear γ w hinj C 536870912
+      (fun z hz ⟨B, hB, hzB⟩ => hdistance z hz B (by omega) hzB)
+      T u v (hdistinct hp).1 (hw _) (hw _) (hw _)
+      (hT _) (hT _) (hT _) hbad
+    simp only [T, compl_compl] at hdist
+    exact hdist
+
 /-- Combine the pair-completion surplus ledger with the ordered triple
 agreement budget. The pair index enumerates ordered distinct pairs. -/
 theorem first_sponsor_weighted_surplus_of_pairs {I : Type*} (pairs : Finset I)
@@ -2508,3 +2566,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_distinct_moment_eq_triple_mass
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_error_unions
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_card_le_twice_of_unique_other_heads
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_three_head_cap
