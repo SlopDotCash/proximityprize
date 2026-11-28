@@ -1556,6 +1556,31 @@ theorem first_sponsor_locator_cubic_parameters (e J : ℕ)
   · norm_num [first_sponsor_locator_width] at hwidth ⊢
     linarith only [hwidth]
 
+/-- A nonzero code residual whose roots include every common agreement
+forces the error union to reach the Reed–Solomon distance. -/
+theorem locator_error_union_distance_of_residual {F X : Type*}
+    [Field F] [Fintype X] [DecidableEq X]
+    (z : X ↪ F) (errors : Finset X) (W : F[X]) (D : ℕ)
+    (hD : D ≤ Fintype.card X) (hW : W ≠ 0)
+    (hdeg : W.natDegree ≤ Fintype.card X - D)
+    (hroot : ∀ x ∉ errors, W.eval (z x) = 0) :
+    D ≤ errors.card := by
+  classical
+  let G := Finset.univ \ errors
+  obtain ⟨Q, hQ⟩ : Lagrange.nodal G z ∣ W :=
+    Polynomial.prod_X_sub_C_dvd G z z.injective.injOn W
+      (fun x hx => hroot x (Finset.mem_sdiff.mp hx).2)
+  have hQ0 : Q ≠ 0 := by
+    intro hz
+    apply hW
+    simp [hQ, hz]
+  have hsum : G.card + errors.card = Fintype.card X := by
+    rw [← Finset.card_univ]
+    exact Finset.card_sdiff_add_card_eq_card (Finset.subset_univ _)
+  rw [hQ, Polynomial.natDegree_mul Lagrange.nodal_ne_zero hQ0,
+    Lagrange.natDegree_nodal] at hdeg
+  omega
+
 /-- Interpolating the two anchor polynomials at distinct scalar labels
 keeps the intercept and slope within the original code degree bound. -/
 theorem locator_code_pencil_of_anchors {F : Type*} [Field F]
@@ -1872,8 +1897,7 @@ theorem locator_card_of_pair_completions {I : Type*} [Fintype I] [DecidableEq I]
       have hq2 : q.2 ∈ (Finset.univ : Finset I).erase q.1 :=
         Finset.mem_erase.mpr ⟨(hdistinct q hq).symm, Finset.mem_univ _⟩
       simp only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_erase_of_mem hq2,
-        Finset.card_erase_of_mem (Finset.mem_univ q.1), Finset.card_univ]
-      omega
+        Finset.card_erase_of_mem (Finset.mem_univ q.1), Finset.card_univ, Nat.sub_sub]
     _ = _ := by simp [nsmul_eq_mul]
 
 /-- Counting the distinct ordered anchor pairs by their first head. -/
@@ -2022,7 +2046,8 @@ theorem first_sponsor_contradiction_of_triple_ledger {I : Type*}
       ring
     rw [hscale] at hq'
     dsimp only
-    simpa only [surplus, mass, Int.cast_sum, Int.cast_natCast] using hq'
+    norm_num [surplus, mass, Int.cast_sum, Int.cast_natCast] at hq' ⊢
+    exact hq'
   · simpa [hcount, hcard, hn] using hu
 
 end ProximityGap.MinimumSupportHeadPlane
@@ -2098,3 +2123,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_ordered_pair_card
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_agreement_partition
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_code_pencil_of_anchors
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_error_union_distance_of_residual
