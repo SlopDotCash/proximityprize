@@ -1263,6 +1263,54 @@ theorem first_sponsor_locator_family_cap {I X : Type} [Fintype I]
     g K (by positivity) hpos hLengthQ hmargin hcount
   exact_mod_cast hcap
 
+/-- The local sponsor cap for a family of locator fractions, using the
+same interpolation identity for the exception count and the root bound. -/
+theorem first_sponsor_fraction_family_cap {I X Y F K : Type}
+    [Fintype I] [Fintype X] [Fintype Y] [Nonempty Y]
+    [DecidableEq X] [DecidableEq Y] [Field F] [Field K]
+    (f : F[X] →+* K) (hf : Function.Injective f) (z : X → F) (restrict : Y ↪ F)
+    (A B : Finset X) (E : I → Finset X) (num den : I → F[X]) (labels : I ↪ F)
+    (agree : I → Finset Y) (recv slope : Y → F) (k J g : ℕ)
+    (hn : Fintype.card X ≤ 1073741824) (hJ : J ≤ 20233794)
+    (hA : A.card ≤ 223512374) (hB : B.card ≤ 223512374)
+    (hE : ∀ i, (E i).card ≤ 223512374)
+    (hband : ∀ i, 536870913 ≤ ((A ∪ B) ∪ E i).card ∧
+      ((A ∪ B) ∪ E i).card ≤ 536870913 + J)
+    (hcross : ∀ i j, i ≠ j → 536870913 ≤ ((A ∪ E i) ∪ E j).card ∧
+      536870913 ≤ ((B ∪ E i) ∪ E j).card)
+    (hp : ∀ i, (num i).natDegree ≤ k + J)
+    (hd : ∀ i, (den i).natDegree ≤ J) (hden : ∀ i, den i ≠ 0)
+    (hroot : ∀ i x, x ∈ E i \ (A ∪ B) ↔ (num i).eval (z x) = 0)
+    (hreg : ∀ i, ∀ x ∈ E i \ (A ∪ B), (den i).eval (z x) ≠ 0)
+    (hag : ∀ i x, x ∈ agree i → (den i).eval (restrict x) ≠ 0 ∧
+      (num i).eval (restrict x) / (den i).eval (restrict x) = recv x + labels i * slope x)
+    (hgcard : ∀ i, g ≤ (agree i).card)
+    (hLength : Fintype.card Y ≤ 447024748) (s a l d : ℚ)
+    (hs : 0 < s) (ha : 0 < a) (hl : 0 ≤ l)
+    (hL : (Fintype.card Y : ℚ) = 2 * s) (hg : (g : ℚ) = s + l)
+    (hK : ((k + 3 * J : ℕ) : ℚ) = d - s + 3 * (J : ℚ))
+    (hwidth : d + 3 * (J : ℚ) + 100000 ≤ (a + l)^3 / (4 * a^2) + a +
+      (5 / 4 - 3 * l^2 / (4 * a^2) - l^3 / (2 * a^3)) * (s - a)) :
+    Fintype.card I < 80000 := by
+  classical
+  let bad := fun p : I × I × I =>
+    let weight := (labels p.2.2 - labels p.1) / (labels p.2.1 - labels p.1)
+    p.1 = p.2.1 ∨
+      f (Polynomial.C (1 - weight)) * (f (num p.1) / f (den p.1)) +
+        f (Polynomial.C weight) * (f (num p.2.1) / f (den p.2.1)) =
+          f (num p.2.2) / f (den p.2.2)
+  have hb : (@Finset.filter _ bad (Classical.decPred bad) Finset.univ).card ≤
+      16 * (Fintype.card I)^2 :=
+    first_sponsor_fraction_exception_budget f hf z A B E num den labels J hn hJ
+      hA hB hE hband hcross hden hroot hreg
+  refine @first_sponsor_locator_family_cap I Y _ _ _ _ agree bad (Classical.decPred bad)
+    g (k + 3 * J) hgcard (hb.trans (Nat.mul_le_mul_right _ (by decide))) ?_
+    hLength s a l d J hs ha hl hL hg hK hwidth
+  intro p hpbad
+  exact locator_family_regular_triple_bound f hf restrict agree num den labels recv slope
+    k J hp hd hden hag p.1 p.2.1 p.2.2
+    (fun h => hpbad (Or.inl h)) (fun h => hpbad (Or.inr h))
+
 /-- Summing a pair-dependent affine lower bound on the surplus only needs
 a lower bound on the mean pair union. -/
 theorem locator_sum_surplus_of_pair_union_mean {I : Type*} (pairs : Finset I)
@@ -1550,3 +1598,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_on_pair_graph_iff
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_fraction_exception_budget
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_family_regular_triple_bound
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_fraction_family_cap
