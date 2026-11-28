@@ -1932,7 +1932,7 @@ theorem locator_card_of_pair_completions {I : Type*} [Fintype I] [DecidableEq I]
       have hq2 : q.2 ∈ (Finset.univ : Finset I).erase q.1 :=
         Finset.mem_erase.mpr ⟨(hdistinct q hq).symm, Finset.mem_univ _⟩
       simp only [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_erase_of_mem hq2,
-        Finset.card_erase_of_mem (Finset.mem_univ q.1), Finset.card_univ, Nat.sub_sub]
+        Finset.card_erase_of_mem (Finset.mem_univ q.1), Finset.card_univ, Nat.sub_sub, Nat.cast_id] <;> rfl
     _ = _ := by simp [nsmul_eq_mul]
 
 /-- Counting the distinct ordered anchor pairs by their first head. -/
@@ -1985,6 +1985,17 @@ theorem locator_first_moment_of_error_budget {I X : Type*}
     omega
   simpa [nsmul_eq_mul] using (Finset.sum_le_sum
     (s := (Finset.univ : Finset I)) (fun i _ => hpoint i))
+
+/-- The cubic agreement moment is exactly the total intersection mass of
+all ordered triples, including those with repeated heads. -/
+theorem locator_third_moment_eq_triple_mass {I X : Type*}
+    [Fintype I] [Fintype X] [DecidableEq X] (T : I → Finset X) :
+    (∑ x, (ProximityGap.PairUnionMoment.degree T x)^3) =
+      ∑ i, ∑ j, ∑ k, ((T i ∩ T j ∩ T k).card : ℤ) := by
+  classical
+  have h := ProximityGap.IncidenceTripleMass.sum_card_triple_inter_eq_sum_degree_cube T
+  simpa only [ProximityGap.PairUnionMoment.degree, Int.natCast_sum, Int.natCast_pow] using
+    congrArg (fun n : ℕ => (n : ℤ)) h.symm
 
 /-- Convert the agreement moments into the exact mean-union hypothesis of
 the sponsor ledger on the finite set of distinct ordered pairs. -/
@@ -2137,16 +2148,19 @@ theorem first_sponsor_contradiction_of_triple_ledger {I : Type*}
   · intro q hq
     have hq' := hlocal q hq
     have hscale :
+        let a : ℚ := 397000000
+        let t : ℚ := 223512374
+        let D : ℚ := 536870913
+        let s := a - t
+        let l := D - 2 * t
         (first_sponsor_locator_width (unionSize q) - 100003) / 3 =
-          ((((173487626 + 89846165 : ℚ)^3 / (4 * 173487626^2) -
-            (536870913 - 397000000) - 100003) / 3) +
-            ((5 / 4 - 3 * (89846165 : ℚ)^2 / (4 * 173487626^2) -
-              89846165^3 / (2 * 173487626^3)) / 3) * (unionSize q - 397000000)) := by
-      unfold first_sponsor_locator_width
+          ((s + l)^3 / (4 * s^2) - (D - a) - 100003) / 3 +
+            ((5 / 4 - 3 * l^2 / (4 * s^2) - l^3 / (2 * s^3)) / 3) * (unionSize q - a) := by
+      dsimp only [first_sponsor_locator_width]
       ring
+    dsimp only at hscale ⊢
     rw [hscale] at hq'
-    dsimp only
-    norm_num [surplus, mass, Int.cast_sum, Int.cast_natCast] at hq' ⊢
+    simp only [surplus, mass, Int.cast_sum, Int.cast_natCast]
     exact hq'
   · simpa [hcount, hcard, hn] using hu
 
@@ -2227,3 +2241,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_distance_of_exact_errors
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_agreement_moments
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_first_moment_of_error_budget
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_third_moment_eq_triple_mass
