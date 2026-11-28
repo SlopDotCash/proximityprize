@@ -114,6 +114,7 @@ jobs:
               'reciprocal_locator_of_error_union',
               'locator_agreement_card_on_restriction',
               'locator_restriction_of_anchor_errors',
+              'locator_fraction_agreement_on_anchor_difference',
               'locator_exception_budget_of_pair_lines',
           }
           assert len(results) == len(expected) and {name for name, _ in results} == expected

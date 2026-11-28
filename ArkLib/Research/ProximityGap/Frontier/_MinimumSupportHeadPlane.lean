@@ -791,6 +791,53 @@ theorem locator_restriction_of_anchor_errors {X : Type*} [DecidableEq X]
   have hlen : 2 * (P.card - t) ≤ S.card := by omega
   exact Finset.exists_subset_card_eq hlen
 
+/-- On an agreement coordinate with exactly one agreeing anchor, the
+constructed numerator and denominator evaluate to the new affine pencil. -/
+theorem locator_fraction_agreement_on_anchor_difference {F : Type*}
+    [Field F] [DecidableEq F]
+    (num den P W : F[X]) (x alpha beta gamma u v : F)
+    (ha : gamma ≠ alpha) (hb : gamma ≠ beta)
+    (hfactor : W * num = den * (Polynomial.C (gamma - beta) * P))
+    (hnum : num.eval x ≠ 0) (hag : W.eval x = u + gamma * v)
+    (hside : (u + beta * v = 0 ∧ u + alpha * v ≠ 0) ∨
+      (u + alpha * v = 0 ∧ u + beta * v ≠ 0)) :
+    den.eval x ≠ 0 ∧
+      num.eval x / den.eval x =
+        (if u + beta * v = 0 then 1 else (gamma - beta) / (gamma - alpha)) *
+          (P.eval x / v) := by
+  have hf := congrArg (Polynomial.eval x) hfactor
+  simp only [Polynomial.eval_mul, Polynomial.eval_C] at hf
+  have solve (delta : F) (hd : delta ≠ 0) (hv : v ≠ 0)
+      (hw : W.eval x = delta * v) :
+      den.eval x ≠ 0 ∧
+        num.eval x / den.eval x = ((gamma - beta) / delta) * (P.eval x / v) := by
+    have hden : den.eval x ≠ 0 := by
+      intro hzero
+      have hprod : W.eval x * num.eval x ≠ 0 := by
+        rw [hw]
+        exact mul_ne_zero (mul_ne_zero hd hv) hnum
+      exact hprod (by simpa [hzero] using hf)
+    refine ⟨hden, ?_⟩
+    rw [hw] at hf
+    field_simp [hden, hd, hv]
+    linear_combination hf
+  rcases hside with ⟨hcorrect, hwrong⟩ | ⟨hcorrect, hwrong⟩
+  · have hv : v ≠ 0 := by
+      intro h
+      exact hwrong (by simpa [h] using hcorrect)
+    obtain ⟨hd, he⟩ := solve (gamma - beta) (sub_ne_zero.mpr hb) hv (by
+      rw [hag]
+      linear_combination hcorrect)
+    exact ⟨hd, by simpa [hcorrect, sub_ne_zero.mpr hb] using he⟩
+  · have hv : v ≠ 0 := by
+      intro h
+      exact hwrong (by simpa [h] using hcorrect)
+    exact (by
+      simpa only [if_neg hwrong] using
+        solve (gamma - alpha) (sub_ne_zero.mpr ha) hv (by
+          rw [hag]
+          linear_combination hcorrect))
+
 /-- The new scalar labels distinguish all completions of a fixed pair. -/
 theorem reciprocal_locator_parameter_inj {F : Type*} [Field F]
     {a b x y : F} (hab : a ≠ b) (hx : x ≠ a) (hy : y ≠ a)
@@ -1325,3 +1372,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_of_error_union
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_agreement_card_on_restriction
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_restriction_of_anchor_errors
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_fraction_agreement_on_anchor_difference
