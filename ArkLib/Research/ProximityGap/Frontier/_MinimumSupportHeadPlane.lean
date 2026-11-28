@@ -2039,7 +2039,7 @@ theorem locator_third_moment_le_distinct_add_repeat_budget {I X : Type*}
   calc
     (∑ x, (d x)^3) ≤ ∑ x, (d x * (d x - 1) * (d x - 2) + 3 * b^2) :=
       Finset.sum_le_sum (fun x _ => hpoint x)
-    _ = _ := by simp [Finset.sum_add_distrib, nsmul_eq_mul, mul_assoc, mul_left_comm]
+    _ = _ := by simp [d, Finset.sum_add_distrib, mul_assoc, mul_left_comm]
 
 /-- Convert the agreement moments into the exact mean-union hypothesis of
 the sponsor ledger on the finite set of distinct ordered pairs. -/
