@@ -849,6 +849,54 @@ theorem locator_interpolation_at_common_agreement {F : Type*} [Field F]
   rw [hp, hq, hr]
   field_simp [sub_ne_zero.mpr hab] <;> ring
 
+/-- Any two members of a graph of an affine map determine the interpolation
+identity for every other member, with coefficients in the label field. -/
+theorem locator_interpolation_on_graph {F K : Type*} [Field F] [Field K]
+    (embed : F →+* K) (slope intercept p q r : K) (a b c : F) (hab : b ≠ a)
+    (hp : p = intercept + embed a * slope) (hq : q = intercept + embed b * slope)
+    (hr : r = intercept + embed c * slope) :
+    let weight := (c - a) / (b - a)
+    embed (1 - weight) * p + embed weight * q = r := by
+  let weight := (c - a) / (b - a)
+  have hsum : embed (1 - weight) + embed weight = 1 := by
+    rw [← map_add, sub_add_cancel, map_one]
+  have hlabel : embed (1 - weight) * embed a + embed weight * embed b = embed c := by
+    rw [← map_mul, ← map_mul, ← map_add]
+    congr 1
+    exact locator_interpolation_at_common_agreement a b c 0 1 a b c hab
+      (by simp) (by simp) (by simp)
+  change embed (1 - weight) * p + embed weight * q = r
+  rw [hp, hq, hr]
+  linear_combination intercept * hsum + slope * hlabel
+
+/-- The graph line through two distinct labels contains a third head
+exactly when the corresponding fraction values satisfy interpolation. -/
+theorem locator_on_pair_graph_iff {F K : Type*} [Field F] [Field K]
+    (embed : F →+* K) (a b c : F) (p q r : K) (hab : b ≠ a) :
+    let slope := (q - p) / embed (b - a)
+    let intercept := p - embed a * slope
+    let weight := (c - a) / (b - a)
+    r = intercept + embed c * slope ↔
+      embed (1 - weight) * p + embed weight * q = r := by
+  let slope := (q - p) / embed (b - a)
+  let intercept := p - embed a * slope
+  have hden : embed (b - a) ≠ 0 := fun h =>
+    (sub_ne_zero.mpr hab) (embed.injective (h.trans (map_zero embed).symm))
+  have hs : slope * embed (b - a) = q - p := div_mul_cancel₀ _ hden
+  have hp : p = intercept + embed a * slope := by
+    dsimp only [intercept]
+    ring
+  have hq : q = intercept + embed b * slope := by
+    rw [map_sub] at hs
+    dsimp only [intercept]
+    linear_combination -hs
+  change r = intercept + embed c * slope ↔ _
+  refine ⟨locator_interpolation_on_graph embed slope intercept p q r a b c hab hp hq, ?_⟩
+  intro h
+  have hline := locator_interpolation_on_graph embed slope intercept p q
+    (intercept + embed c * slope) a b c hab hp hq rfl
+  exact h.symm.trans hline
+
 /-- A regular common agreement set for three fraction heads has at most
 `k + 3J` coordinates whenever interpolation fails as a fraction identity. -/
 theorem locator_triple_bound_of_affine_agreement {F K X : Type*}
@@ -1413,3 +1461,5 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_fraction_agreement_on_anchor_difference
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_interpolation_at_common_agreement
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_bound_of_affine_agreement
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_interpolation_on_graph
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_on_pair_graph_iff
