@@ -809,6 +809,35 @@ theorem first_sponsor_weighted_surplus_contradiction (agreements surplus : ℤ) 
   norm_num at hLower hUpper hSurplus
   omega
 
+/-- Combine the pair-completion surplus ledger with the ordered triple
+agreement budget. The pair index enumerates ordered distinct pairs. -/
+theorem first_sponsor_weighted_surplus_of_pairs {I : Type*} (pairs : Finset I)
+    (e : I → ℚ) (surplus : I → ℤ) (agreements : ℤ)
+    (hcard : pairs.card = 1073741825 * 1073741824)
+    (hmean : (pairs.card : ℚ) * 397323129 ≤ ∑ i ∈ pairs, e i)
+    (hlocal : ∀ i ∈ pairs, let b : ℚ := 1073741825
+      let t : ℚ := 223512374
+      let D : ℚ := 536870913
+      let a : ℚ := 397000000
+      let s := a - t
+      let l := D - 2 * t
+      let slope := (5 / 4 - 3 * l^2 / (4 * s^2) - l^3 / (2 * s^3)) / 3
+      let value := ((s + l)^3 / (4 * s^2) - (D - a) - 100003) / 3
+      (b - 2 - 80003) * (value + slope * (e i - a)) ≤ (surplus i : ℚ))
+    (hlower : let n : ℤ := 1073741824
+      let g := (n + 1) * (n - 223512374)
+      g * (g - n) * (g - 2 * n) ≤ n^2 * agreements)
+    (hupper : let n : ℤ := 1073741824
+      let D : ℤ := 536870913
+      let b := n + 1
+      agreements + ∑ i ∈ pairs, surplus i ≤
+        (n - D) * (b * (b - 1) * (b - 2)) + 2 * D * b) : False := by
+  refine first_sponsor_weighted_surplus_contradiction agreements
+    (∑ i ∈ pairs, surplus i) hlower hupper ?_
+  have h := first_sponsor_pair_surplus_total pairs e (fun i => (surplus i : ℚ)) hmean hlocal
+  norm_num [hcard] at h ⊢
+  exact_mod_cast h
+
 end ProximityGap.MinimumSupportHeadPlane
 
 #print axioms ProximityGap.MinimumSupportHeadPlane.residual_on_minimum_support
@@ -847,3 +876,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_sum_surplus_of_pair_union_mean
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_weighted_surplus_contradiction
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_pair_surplus_total
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_weighted_surplus_of_pairs
