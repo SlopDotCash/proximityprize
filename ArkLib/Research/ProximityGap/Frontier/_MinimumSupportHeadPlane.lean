@@ -583,7 +583,7 @@ theorem locator_cubic_upper_of_exception_budget {P : Type*} (S : Finset P)
     (∑ i ∈ S, mass i) ≤ ∑ i ∈ S, (K + if bad i then L else 0) := Finset.sum_le_sum hpoint
     _ = K * S.card + (S.filter bad).card * L := by
       simp only [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, hfilter]
-      rw [Nat.mul_comm S.card K]
+      exact congrArg (fun n : ℕ => n + (S.filter bad).card * L) (Nat.mul_comm S.card K)
     _ ≤ K * m^3 + C * L * m^2 := by
       rw [Nat.mul_right_comm C L (m^2)]
       exact Nat.add_le_add (Nat.mul_le_mul_left K hsize) (Nat.mul_le_mul_right L hbad)
