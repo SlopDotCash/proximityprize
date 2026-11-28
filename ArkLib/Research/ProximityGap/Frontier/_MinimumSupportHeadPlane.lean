@@ -604,6 +604,44 @@ theorem locator_completion_bound_of_cubic (m L u K C total : ℚ) (hm : 0 ≤ m)
   by_contra! h
   exact (not_lt_of_ge hmul) (mul_lt_mul_of_pos_left h (pow_pos hpos 2))
 
+/-- Local completion estimate for a finite agreement family. The regular
+triple bound and the exceptional-triple budget are the geometric inputs. -/
+theorem locator_completion_bound_of_agreement {I X : Type} [Fintype I]
+    [Fintype X] [Nonempty X] [DecidableEq X]
+    (A : I → Finset X) (bad : I × I × I → Prop) [DecidablePred bad] (g K C : ℕ)
+    (hag : ∀ i, g ≤ (A i).card)
+    (hbad : (Finset.univ.filter bad).card ≤ C * (Fintype.card I)^2)
+    (hregular : ∀ p, ¬ bad p → (A p.1 ∩ A p.2.1 ∩ A p.2.2).card ≤ K) :
+    (Fintype.card I : ℚ) * ((g : ℚ)^3 - (Fintype.card X : ℚ)^2 * K) ≤
+      (C : ℚ) * (Fintype.card X : ℚ)^3 := by
+  classical
+  let mass := fun p : I × I × I => (A p.1 ∩ A p.2.1 ∩ A p.2.2).card
+  let total := ∑ p : I × I × I, mass p
+  have htotal : total = ∑ i, ∑ j, ∑ k, (A i ∩ A j ∩ A k).card := by
+    simp only [total, Fintype.sum_prod_type, mass]
+  have hupper : total ≤ K * (Fintype.card I)^3 + C * Fintype.card X * (Fintype.card I)^2 := by
+    exact locator_cubic_upper_of_exception_budget Finset.univ bad mass K
+      (Fintype.card X) (Fintype.card I) C (by simp [pow_succ, mul_assoc]) hbad
+      (fun p _ => hregular p) (fun p _ _ => Finset.card_le_univ _)
+  have hlower : (Fintype.card I * g)^3 ≤ (Fintype.card X)^2 * total := by
+    rw [htotal]
+    exact locator_cubic_lower_of_head_agreement A g hag
+  have hupperQ : (total : ℚ) ≤ (K : ℚ) * (Fintype.card I : ℚ)^3 +
+      (C : ℚ) * (Fintype.card X : ℚ) * (Fintype.card I : ℚ)^2 := by
+    exact_mod_cast hupper
+  have hlowerQ : ((Fintype.card I : ℚ) * (g : ℚ))^3 ≤
+      (Fintype.card X : ℚ)^2 * (total : ℚ) := by
+    exact_mod_cast hlower
+  have hg : (Fintype.card X : ℚ) - ((Fintype.card X : ℚ) - (g : ℚ)) = g := by ring
+  have hlower' : ((Fintype.card I : ℚ) *
+      ((Fintype.card X : ℚ) - ((Fintype.card X : ℚ) - (g : ℚ))))^3 ≤
+      (Fintype.card X : ℚ)^2 * (total : ℚ) := by
+    rw [hg]
+    exact hlowerQ
+  simpa only [hg] using locator_completion_bound_of_cubic (Fintype.card I)
+    (Fintype.card X) ((Fintype.card X : ℚ) - g) K C total
+    (by positivity) (by positivity) (by positivity) hlower' hupperQ
+
 /-- The affine minorant used to sum the local margins over all pairs. -/
 theorem locator_margin_tangent (s a l : ℚ) (hs : 0 < s) (ha : 0 < a) (hl : 0 ≤ l) :
     (a + l)^3 / (4 * a^2) + a +
@@ -675,3 +713,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_completion_bound_of_cubic
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_cubic_upper_of_exception_budget
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_cubic_lower_of_head_agreement
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_completion_bound_of_agreement
