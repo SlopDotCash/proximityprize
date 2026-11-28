@@ -924,6 +924,38 @@ theorem locator_triple_bound_of_affine_agreement {F K X : Type*}
   exact ⟨hdx0, hdx1, hdx2, locator_interpolation_at_common_agreement
     (labels 0) (labels 1) (labels 2) (recv x) (slope x) _ _ _ hlabel hx0 hx1 hx2⟩
 
+/-- Apply the polynomial root bound to the actual intersection used in
+the cubic count, regardless of the type indexing the locator heads. -/
+theorem locator_family_regular_triple_bound {I X F K : Type}
+    [DecidableEq X] [Field F] [Field K]
+    (f : F[X] →+* K) (hf : Function.Injective f) (z : X ↪ F)
+    (agree : I → Finset X) (num den : I → F[X]) (labels : I ↪ F)
+    (recv slope : X → F) (k J : ℕ)
+    (hp : ∀ i, (num i).natDegree ≤ k + J)
+    (hd : ∀ i, (den i).natDegree ≤ J) (hd0 : ∀ i, den i ≠ 0)
+    (hag : ∀ i x, x ∈ agree i → (den i).eval (z x) ≠ 0 ∧
+      (num i).eval (z x) / (den i).eval (z x) = recv x + labels i * slope x)
+    (i j r : I) (hij : i ≠ j)
+    (hnoncol : let weight := (labels r - labels i) / (labels j - labels i)
+      f (Polynomial.C (1 - weight)) * (f (num i) / f (den i)) +
+        f (Polynomial.C weight) * (f (num j) / f (den j)) ≠ f (num r) / f (den r)) :
+    (agree i ∩ agree j ∩ agree r).card ≤ k + 3 * J := by
+  let heads : Fin 3 → I := ![i, j, r]
+  refine locator_triple_bound_of_affine_agreement f hf z (agree i ∩ agree j ∩ agree r)
+    (num ∘ heads) (den ∘ heads) (labels ∘ heads) recv slope k J
+    (fun a => hp (heads a)) (fun a => hd (heads a)) (fun a => hd0 (heads a))
+    ?_ ?_ ?_
+  · have h : labels j ≠ labels i := fun he => hij (labels.injective he).symm
+    simpa [heads] using h
+  · intro x hx a
+    obtain ⟨hijx, hr⟩ := Finset.mem_inter.mp hx
+    obtain ⟨hi, hj⟩ := Finset.mem_inter.mp hijx
+    fin_cases a
+    · simpa [heads] using hag i x hi
+    · simpa [heads] using hag j x hj
+    · simpa [heads] using hag r x hr
+  · simpa [heads] using hnoncol
+
 /-- The new scalar labels distinguish all completions of a fixed pair. -/
 theorem reciprocal_locator_parameter_inj {F : Type*} [Field F]
     {a b x y : F} (hab : a ≠ b) (hx : x ≠ a) (hy : y ≠ a)
@@ -1517,3 +1549,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_interpolation_on_graph
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_on_pair_graph_iff
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_fraction_exception_budget
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_family_regular_triple_bound
