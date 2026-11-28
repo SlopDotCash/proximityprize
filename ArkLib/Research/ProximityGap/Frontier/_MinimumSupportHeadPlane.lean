@@ -577,6 +577,37 @@ theorem first_sponsor_near_minimal_locator_margins :
       g * (g - n) * (g - 2 * n) := by
   norm_num
 
+/-- For a distinct ordered pair, the full locator line contains every
+exceptional last index, including repetitions of the first two indices.
+Charging diagonal pairs separately gives a quadratic triple budget. -/
+theorem locator_exception_budget_of_pair_lines {I : Type} [Fintype I]
+    (bad : I × I × I → Prop) [DecidablePred bad]
+    (lines : I → I → Finset I) (cap : ℕ)
+    (hcap : ∀ i j, i ≠ j → (lines i j).card ≤ cap)
+    (hcover : ∀ i j k, i ≠ j → bad (i, j, k) → k ∈ lines i j) :
+    (Finset.univ.filter bad).card ≤ (cap + 1) * (Fintype.card I)^2 := by
+  classical
+  let m := Fintype.card I
+  let fiber := fun i j => Finset.univ.filter (fun k => bad (i, j, k))
+  have hcount : (Finset.univ.filter bad).card = ∑ i : I, ∑ j : I, (fiber i j).card := by
+    simp only [fiber, Finset.card_filter, ← Finset.univ_product_univ, Finset.sum_product]
+  have hpoint (i j : I) : (fiber i j).card ≤ cap + if j = i then m else 0 := by
+    by_cases h : j = i
+    · simpa only [if_pos h] using
+        (Finset.card_le_univ (fiber i j)).trans (Nat.le_add_left m cap)
+    · have hf : fiber i j ⊆ lines i j := by
+        intro k hk
+        exact hcover i j k (Ne.symm h) (Finset.mem_filter.mp hk).2
+      simpa only [if_neg h, Nat.add_zero] using
+        (Finset.card_le_card hf).trans (hcap i j (Ne.symm h))
+  rw [hcount]
+  calc
+    _ ≤ ∑ i : I, ∑ j : I, (cap + if j = i then m else 0) :=
+      Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => hpoint i j
+    _ = (cap + 1) * (Fintype.card I)^2 := by
+      simp [Finset.sum_add_distrib, nsmul_eq_mul, m]
+      ring
+
 /-- A lower bound on the agreement count of each head gives a cubic lower
 bound on the total triple agreement mass on the chosen coordinate type. -/
 theorem locator_cubic_lower_of_head_agreement {I X : Type} [Fintype I]
@@ -1018,3 +1049,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_band_floor
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_pair_surplus_of_band
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_line_cap
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_exception_budget_of_pair_lines
