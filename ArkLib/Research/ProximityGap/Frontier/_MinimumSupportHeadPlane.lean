@@ -685,6 +685,34 @@ theorem locator_scaled_margin_of_tangent (s a l d J : ℚ)
   have hscaled := (le_div_iff₀ hden).mp hratio
   nlinarith only [hscaled]
 
+/-- The local sponsor cap follows from agreement counts and the width chosen
+by the tangent. The hypotheses identify the natural incidence parameters
+with the rational parameters used in the margin inequality. -/
+theorem first_sponsor_locator_family_cap {I X : Type} [Fintype I]
+    [Fintype X] [Nonempty X] [DecidableEq X]
+    (A : I → Finset X) (bad : I × I × I → Prop) [DecidablePred bad] (g K : ℕ)
+    (hag : ∀ i, g ≤ (A i).card)
+    (hbad : (Finset.univ.filter bad).card ≤ 17 * (Fintype.card I)^2)
+    (hregular : ∀ p, ¬ bad p → (A p.1 ∩ A p.2.1 ∩ A p.2.2).card ≤ K)
+    (hLength : Fintype.card X ≤ 447024748) (s a l d J : ℚ)
+    (hs : 0 < s) (ha : 0 < a) (hl : 0 ≤ l)
+    (hL : (Fintype.card X : ℚ) = 2 * s) (hg : (g : ℚ) = s + l)
+    (hK : (K : ℚ) = d - s + 3 * J)
+    (hwidth : d + 3 * J + 100000 ≤ (a + l)^3 / (4 * a^2) + a +
+      (5 / 4 - 3 * l^2 / (4 * a^2) - l^3 / (2 * a^3)) * (s - a)) :
+    Fintype.card I < 80000 := by
+  have hmargin : 100000 * (Fintype.card X : ℚ)^2 ≤
+      (g : ℚ)^3 - (Fintype.card X : ℚ)^2 * (K : ℚ) := by
+    rw [hL, hg, hK]
+    exact locator_scaled_margin_of_tangent s a l d J hs ha hl hwidth
+  have hcount := locator_completion_bound_of_agreement A bad g K 17 hag hbad hregular
+  have hLengthQ : (Fintype.card X : ℚ) ≤ 447024748 := by exact_mod_cast hLength
+  have hpos : (0 : ℚ) < Fintype.card X := by
+    exact_mod_cast (Fintype.card_pos : 0 < Fintype.card X)
+  have hcap := first_sponsor_locator_completion_cap (Fintype.card I) (Fintype.card X)
+    g K (by positivity) hpos hLengthQ hmargin hcount
+  exact_mod_cast hcap
+
 /-- Exact arithmetic for the pair-weighted locator surplus at the improved radius. -/
 theorem first_sponsor_weighted_locator_margins :
     let n : ℤ := 1073741824
@@ -745,3 +773,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_completion_bound_of_agreement
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_completion_cap
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_scaled_margin_of_tangent
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_family_cap
