@@ -541,6 +541,22 @@ theorem first_sponsor_near_minimal_locator_margins :
       g * (g - n) * (g - 2 * n) := by
   norm_num
 
+/-- The cubic incidence inequalities cap the number of completions once the
+common-agreement margin is positive. All terms remain in scaled form. -/
+theorem locator_completion_bound_of_cubic (m L u K C total : ℚ) (hm : 0 ≤ m)
+    (hC : 0 ≤ C) (hL : 0 ≤ L)
+    (hlower : (m * (L - u))^3 ≤ L^2 * total)
+    (hupper : total ≤ K * m^3 + C * L * m^2) :
+    m * ((L - u)^3 - L^2 * K) ≤ C * L^3 := by
+  rcases eq_or_lt_of_le hm with hzero | hpos
+  · rw [← hzero, zero_mul]
+    positivity
+  have hscaled := mul_le_mul_of_nonneg_left hupper (sq_nonneg L)
+  have hmul : m^2 * (m * ((L - u)^3 - L^2 * K)) ≤ m^2 * (C * L^3) := by
+    nlinarith only [hlower, hscaled]
+  by_contra! h
+  exact (not_lt_of_ge hmul) (mul_lt_mul_of_pos_left h (pow_pos hpos 2))
+
 /-- The affine minorant used to sum the local margins over all pairs. -/
 theorem locator_margin_tangent (s a l : ℚ) (hs : 0 < s) (ha : 0 < a) (hl : 0 ≤ l) :
     (a + l)^3 / (4 * a^2) + a +
@@ -609,3 +625,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_fraction_common_agreement_bound
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_fraction_collinear_numerator_root
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_line_card_mul_le
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_completion_bound_of_cubic
