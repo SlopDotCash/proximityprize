@@ -886,7 +886,9 @@ theorem locator_fraction_agreement_of_exact_errors {F X : Type*}
   · obtain ⟨hxB, hxA⟩ := Finset.mem_sdiff.mp hx
     have hzero := (herror alpha).mpr (not_not.mp (fun h => hxA ((ha x).mpr h)))
     have hne := fun h => (hb x).mp hxB ((herror beta).mp h)
-    simpa [hne, hxA, v'] using transfer (Or.inr ⟨hzero, hne⟩)
+    have htransfer := transfer (Or.inr ⟨hzero, hne⟩)
+    simp only [if_neg hne] at htransfer
+    simpa [hxA, v'] using htransfer
 
 /-- Three agreements with the same affine pencil give an interpolation
 identity in the transformed scalar labels. -/
@@ -1534,7 +1536,7 @@ theorem first_sponsor_locator_cubic_parameters (e J : ℕ)
     let l : ℚ := 89846165
     let d : ℚ := 313358539
     let L := 2 * (e - 223512374)
-    let g := e + 536870913 - 2 * 223512374
+    let g := e + 536870913 - 3 * 223512374
     let k := 536870913 - e
     0 < s ∧ 0 < L ∧ L ≤ 447024748 ∧ (L : ℚ) = 2 * s ∧
       (g : ℚ) = s + l ∧ ((k + 3 * J : ℕ) : ℚ) = d - s + 3 * (J : ℚ) ∧
@@ -1543,7 +1545,7 @@ theorem first_sponsor_locator_cubic_parameters (e J : ℕ)
   dsimp only
   have htQ : (223512374 : ℚ) < e := by exact_mod_cast ht
   have heD : e ≤ 536870913 := by omega
-  have hg : 2 * 223512374 ≤ e + 536870913 := by omega
+  have hg : 3 * 223512374 ≤ e + 536870913 := by omega
   refine ⟨sub_pos.mpr htQ, by omega, by omega, ?_, ?_, ?_, ?_⟩
   · push_cast [Nat.cast_sub ht.le]
     ring
@@ -1582,7 +1584,7 @@ theorem first_sponsor_exact_band_completion_cap {I X F K : Type}
   let P := A ∪ B
   let e := P.card
   let k := 536870913 - e
-  let g := e + 536870913 - 2 * 223512374
+  let g := e + 536870913 - 3 * 223512374
   have he : e ≤ 447024748 := by
     have hu := Finset.card_union_le A B
     change e ≤ A.card + B.card at hu
