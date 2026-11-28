@@ -758,6 +758,40 @@ theorem first_sponsor_weighted_locator_margins :
       3800000 * n^2 * ordered := by
   norm_num
 
+/-- At the sponsor parameters the affine pair estimate pays for four million
+coordinates per possible completion, after the 80003 exceptions per pair. -/
+theorem first_sponsor_pair_surplus_total {I : Type*} (pairs : Finset I)
+    (e surplus : I → ℚ) :
+    let b : ℚ := 1073741825
+    let t : ℚ := 223512374
+    let D : ℚ := 536870913
+    let a : ℚ := 397000000
+    let s := a - t
+    let l := D - 2 * t
+    let slope := (5 / 4 - 3 * l^2 / (4 * s^2) - l^3 / (2 * s^3)) / 3
+    let value := ((s + l)^3 / (4 * s^2) - (D - a) - 100003) / 3
+    ((pairs.card : ℚ) * 397323129 ≤ ∑ i ∈ pairs, e i) →
+    (∀ i ∈ pairs, (b - 2 - 80003) * (value + slope * (e i - a)) ≤ surplus i) →
+    (pairs.card : ℚ) * (4000000 * (b - 2)) ≤ ∑ i ∈ pairs, surplus i := by
+  let b : ℚ := 1073741825
+  let t : ℚ := 223512374
+  let D : ℚ := 536870913
+  let a : ℚ := 397000000
+  let s := a - t
+  let l := D - 2 * t
+  let slope := (5 / 4 - 3 * l^2 / (4 * s^2) - l^3 / (2 * s^3)) / 3
+  let value := ((s + l)^3 / (4 * s^2) - (D - a) - 100003) / 3
+  intro hmean hlocal
+  have hslope : 0 ≤ slope := by norm_num [slope, s, l, a, D, t]
+  have hcount : 0 ≤ b - 2 - 80003 := by norm_num [b]
+  have hsum := locator_sum_surplus_of_pair_union_mean pairs e surplus a value slope
+    (b - 2 - 80003) 397323129 hslope hcount hmean hlocal
+  have hnumeric : 4000000 * (b - 2) ≤
+      (b - 2 - 80003) * (value + slope * (397323129 - a)) := by
+    norm_num [b, value, slope, s, l, a, D, t]
+  exact (mul_le_mul_of_nonneg_left hnumeric (by positivity : (0 : ℚ) ≤ pairs.card)).trans
+    (by simpa only [mul_assoc] using hsum)
+
 /-- A mean surplus of four million coordinates contradicts the exact ordered
 triple ledger at the proposed first-sponsor radius. -/
 theorem first_sponsor_weighted_surplus_contradiction (agreements surplus : ℤ) :
@@ -812,3 +846,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_family_cap
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_sum_surplus_of_pair_union_mean
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_weighted_surplus_contradiction
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_pair_surplus_total
