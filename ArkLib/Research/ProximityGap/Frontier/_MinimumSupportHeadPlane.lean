@@ -809,6 +809,56 @@ theorem first_sponsor_weighted_surplus_contradiction (agreements surplus : ℤ) 
   norm_num at hLower hUpper hSurplus
   omega
 
+/-- A bound on exceptional completions yields a weighted surplus bound
+even for pairs where the affine lower bound is negative. -/
+theorem locator_completion_surplus_ge {I : Type*} [DecidableEq I]
+    (completions exceptional : Finset I) (surplus : I → ℤ)
+    (budget : ℕ) (affine : ℚ) (J : ℤ)
+    (hcount : budget ≤ completions.card)
+    (hbudget : exceptional.card ≤ budget)
+    (hnonneg : ∀ i ∈ completions, 0 ≤ surplus i)
+    (hgood : 0 < affine → ∀ i ∈ completions \ exceptional, J + 1 ≤ surplus i)
+    (hround : 0 < affine → affine ≤ (J : ℚ) + 1) :
+    ((completions.card : ℚ) - budget) * affine ≤
+      ∑ i ∈ completions, (surplus i : ℚ) := by
+  classical
+  by_cases haffine : 0 < affine
+  · have hcard : (completions \ exceptional).card +
+        (completions ∩ exceptional).card = completions.card := by
+      have h : completions \ (completions ∩ exceptional) = completions \ exceptional := by
+        ext i
+        simp only [Finset.mem_sdiff, Finset.mem_inter]
+        tauto
+      rw [← h]
+      exact Finset.card_sdiff_add_card_eq_card Finset.inter_subset_left
+    have hinter : (completions ∩ exceptional).card ≤ exceptional.card :=
+      Finset.card_le_card Finset.inter_subset_right
+    have hsize : (completions.card : ℚ) - budget ≤
+        ((completions \ exceptional).card : ℚ) := by
+      have hnat : completions.card ≤ (completions \ exceptional).card + budget := by
+        omega
+      have hcast : (completions.card : ℚ) ≤
+          ((completions \ exceptional).card : ℚ) + budget := by exact_mod_cast hnat
+      linarith only [hcast]
+    calc
+      _ ≤ ((completions \ exceptional).card : ℚ) * affine :=
+        mul_le_mul_of_nonneg_right hsize haffine.le
+      _ = ∑ _i ∈ completions \ exceptional, affine := by
+        simp [nsmul_eq_mul]
+      _ ≤ ∑ i ∈ completions \ exceptional, (surplus i : ℚ) := by
+        apply Finset.sum_le_sum
+        intro i hi
+        have hcast : (J : ℚ) + 1 ≤ (surplus i : ℚ) := by
+          exact_mod_cast hgood haffine i hi
+        exact (hround haffine).trans hcast
+      _ ≤ ∑ i ∈ completions, (surplus i : ℚ) := by
+        apply Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset
+        intro i hi _
+        exact_mod_cast hnonneg i hi
+  · have hcast : (budget : ℚ) ≤ completions.card := by exact_mod_cast hcount
+    exact (mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hcast) (le_of_not_gt haffine)).trans
+      (Finset.sum_nonneg fun i hi => by exact_mod_cast hnonneg i hi)
+
 /-- Combine the pair-completion surplus ledger with the ordered triple
 agreement budget. The pair index enumerates ordered distinct pairs. -/
 theorem first_sponsor_weighted_surplus_of_pairs {I : Type*} (pairs : Finset I)
@@ -877,3 +927,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_weighted_surplus_contradiction
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_pair_surplus_total
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_weighted_surplus_of_pairs
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_completion_surplus_ge
