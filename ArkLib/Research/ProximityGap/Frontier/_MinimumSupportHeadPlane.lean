@@ -2086,6 +2086,31 @@ theorem first_sponsor_mean_union_of_agreement_moments {I X : Type*}
       ∑ p ∈ pairs, (mass p : ℚ) := by exact_mod_cast h
   simpa only [mass, Int.cast_natCast] using hQ
 
+/-- The distinct-triple agreement budget and the per-head error budget
+supply the two moment hypotheses for the sponsor pair-union bound. -/
+theorem first_sponsor_mean_union_of_distinct_agreement {I X : Type*}
+    [Fintype I] [DecidableEq I] [Fintype X] [DecidableEq X]
+    (E : I → Finset X) (hb : Fintype.card I = 1073741825)
+    (hn : Fintype.card X = 1073741824) (hE : ∀ i, (E i).card ≤ 223512374)
+    (hdistinct :
+      let d := ProximityGap.PairUnionMoment.degree (fun i => Finset.univ \ E i)
+      (∑ x, d x * (d x - 1) * (d x - 2)) ≤
+        (1073741824 - 536870913 : ℤ) * (1073741825 * 1073741824 * 1073741823) +
+          2 * 536870913 * 1073741825) :
+    let T := fun i => Finset.univ \ E i
+    let pairs := (Finset.univ : Finset (I × I)).filter (fun p => p.1 ≠ p.2)
+    (pairs.card : ℚ) * 397323129 ≤ ∑ p ∈ pairs,
+      (((Finset.univ : Finset X) \ (T p.1 ∩ T p.2)).card : ℚ) := by
+  dsimp only
+  refine first_sponsor_mean_union_of_agreement_moments _ hb hn ?_ ?_
+  · have h := locator_third_moment_le_distinct_add_repeat_budget (fun i => Finset.univ \ E i)
+    dsimp only at h hdistinct
+    rw [hb, hn] at h
+    exact h.trans (add_le_add hdistinct le_rfl)
+  · have h := locator_first_moment_of_error_budget E 223512374 hE
+    rw [hb, hn] at h
+    exact h
+
 /-- The common-agreement and surplus contributions of a triple sum to at
 most `n-D`, except when its error union is smaller than the distance. -/
 theorem locator_agreement_surplus_ledger {T : Type*} (triples : Finset T)
@@ -2287,3 +2312,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_first_moment_of_error_budget
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_third_moment_eq_triple_mass
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_third_moment_le_distinct_add_repeat_budget
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_distinct_agreement
