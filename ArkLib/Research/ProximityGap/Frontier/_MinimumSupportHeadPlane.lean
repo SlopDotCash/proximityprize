@@ -809,6 +809,23 @@ theorem first_sponsor_weighted_surplus_contradiction (agreements surplus : ℤ) 
   norm_num at hLower hUpper hSurplus
   omega
 
+/-- Round the affine width down to an integer without losing the margin in
+the cubic bound. The upper width bound is strict before rounding. -/
+theorem locator_band_floor (W : ℚ) (cap : ℤ)
+    (hW : 100000 ≤ W) (hcap : W < 100000 + 3 * ((cap : ℚ) + 1)) :
+    let J := ⌊(W - 100000) / 3⌋
+    0 ≤ J ∧ J ≤ cap ∧
+      100000 + 3 * (J : ℚ) ≤ W ∧
+      (W - 100003) / 3 ≤ (J : ℚ) + 1 := by
+  let J := ⌊(W - 100000) / 3⌋
+  have hle : (J : ℚ) ≤ (W - 100000) / 3 := Int.floor_le _
+  have hlt : (W - 100000) / 3 < (J : ℚ) + 1 := Int.lt_floor_add_one _
+  have hj : (-1 : ℚ) < (J : ℚ) := by linarith only [hW, hlt]
+  have hjInt : (-1 : ℤ) < J := by exact_mod_cast hj
+  have hc : (J : ℚ) < (cap : ℚ) + 1 := by linarith only [hcap, hle]
+  have hcInt : J < cap + 1 := by exact_mod_cast hc
+  exact ⟨by omega, by omega, by linarith only [hle], by linarith only [hlt]⟩
+
 /-- A bound on exceptional completions yields a weighted surplus bound
 even for pairs where the affine lower bound is negative. -/
 theorem locator_completion_surplus_ge {I : Type*} [DecidableEq I]
@@ -928,3 +945,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_pair_surplus_total
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_weighted_surplus_of_pairs
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_completion_surplus_ge
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_band_floor
