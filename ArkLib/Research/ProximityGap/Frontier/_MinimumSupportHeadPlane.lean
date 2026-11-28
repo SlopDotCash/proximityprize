@@ -1997,6 +1997,53 @@ theorem locator_distinct_triples_on_finset {I : Type*} [Fintype I] [DecidableEq 
   rw [hc, show pairs.card = _ from locator_ordered_pair_card (I := J)]
   simp [J]
 
+/-- If the first head determines the other two up to permutation, the
+number of ordered exceptional triples is at most twice the head count. -/
+theorem locator_triple_card_le_twice_of_unique_other_heads {I : Type*}
+    [Fintype I] [DecidableEq I] (S : Finset ((I × I) × I))
+    (hdistinct : ∀ p ∈ S, p.1.2 ≠ p.2)
+    (hunique : ∀ p ∈ S, ∀ q ∈ S, p.1.1 = q.1.1 →
+      ({p.1.2, p.2} : Finset I) = {q.1.2, q.2}) :
+    S.card ≤ 2 * Fintype.card I := by
+  classical
+  let idx := Fintype.equivFin I
+  let key : (I × I) × I → I × Bool :=
+    fun p => (p.1.1, decide (idx p.1.2 < idx p.2))
+  have hk : Set.InjOn key S := by
+    rintro ⟨⟨a, b⟩, c⟩ hp ⟨⟨d, e⟩, f⟩ hq heq
+    have ha : a = d := congrArg Prod.fst heq
+    have hbc : b ≠ c := hdistinct _ hp
+    have hpair : ({b, c} : Finset I) = {e, f} := hunique _ hp _ hq ha
+    have hb : b = e ∨ b = f := by
+      have hm : b ∈ ({e, f} : Finset I) := by
+        rw [← hpair]
+        simp
+      simpa using hm
+    have hc : c = e ∨ c = f := by
+      have hm : c ∈ ({e, f} : Finset I) := by
+        rw [← hpair]
+        simp
+      simpa using hm
+    rcases hb with hb | hb
+    · rcases hc with hc | hc
+      · exact (hbc (hb.trans hc.symm)).elim
+      · exact Prod.ext (Prod.ext ha hb) hc
+    · rcases hc with hc | hc
+      · have hbit : decide (idx b < idx c) = decide (idx c < idx b) := by
+          have h := congrArg Prod.snd heq
+          change decide (idx b < idx c) = decide (idx e < idx f) at h
+          simpa only [← hb, ← hc] using h
+        have hidx : idx b ≠ idx c := fun h => hbc (idx.injective h)
+        rcases lt_or_gt_of_ne hidx with hlt | hgt
+        · simp [hlt, not_lt_of_ge hlt.le] at hbit
+        · simp [hgt, not_lt_of_ge hgt.le] at hbit
+      · exact (hbc (hb.trans hc.symm)).elim
+  calc
+    S.card = (S.image key).card := (Finset.card_image_of_injOn hk).symm
+    _ ≤ (Finset.univ : Finset (I × Bool)).card :=
+      Finset.card_le_card (Finset.subset_univ _)
+    _ = 2 * Fintype.card I := by simp [Fintype.card_prod, Nat.mul_comm]
+
 /-- Common agreements are the complement of the union of the three exact
 error sets, so the cardinal partition is independent of collinearity. -/
 theorem locator_triple_agreement_partition {X : Type*} [Fintype X] [DecidableEq X]
@@ -2460,3 +2507,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_distinct_triples_on_finset
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_distinct_moment_eq_triple_mass
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_error_unions
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_card_le_twice_of_unique_other_heads
