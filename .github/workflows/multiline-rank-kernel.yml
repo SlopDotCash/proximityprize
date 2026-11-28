@@ -131,6 +131,8 @@ jobs:
               'locator_sum_over_pair_completions',
               'locator_card_of_pair_completions',
               'first_sponsor_contradiction_of_triple_ledger',
+              'locator_ordered_pair_card',
+              'locator_triple_agreement_partition',
               'locator_exception_budget_of_pair_lines',
           }
           assert len(results) == len(expected) and {name for name, _ in results} == expected

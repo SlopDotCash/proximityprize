@@ -1848,6 +1848,38 @@ theorem locator_card_of_pair_completions {I : Type*} [Fintype I] [DecidableEq I]
       omega
     _ = _ := by simp [nsmul_eq_mul]
 
+/-- Counting the distinct ordered anchor pairs by their first head. -/
+theorem locator_ordered_pair_card {I : Type*} [Fintype I] [DecidableEq I] :
+    ((Finset.univ : Finset (I × I)).filter (fun q => q.1 ≠ q.2)).card =
+      Fintype.card I * (Fintype.card I - 1) := by
+  have hrow (i : I) :
+      ((Finset.univ : Finset I).filter (fun j => i ≠ j)).card = Fintype.card I - 1 := by
+    have h : (Finset.univ : Finset I).filter (fun j => i ≠ j) = Finset.univ.erase i := by
+      ext j
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase]
+      exact not_congr eq_comm
+    rw [h, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ]
+  calc
+    _ = ∑ i : I, ((Finset.univ : Finset I).filter (fun j => i ≠ j)).card := by
+      simp only [Finset.card_filter, ← Finset.univ_product_univ, Finset.sum_product]
+    _ = _ := by simp [hrow, nsmul_eq_mul]
+
+/-- Common agreements are the complement of the union of the three exact
+error sets, so the cardinal partition is independent of collinearity. -/
+theorem locator_triple_agreement_partition {X : Type*} [Fintype X] [DecidableEq X]
+    (A B C : Finset X) :
+    ((A ∪ B) ∪ C).card +
+      (((Finset.univ \ A) ∩ (Finset.univ \ B)) ∩ (Finset.univ \ C)).card =
+        Fintype.card X := by
+  classical
+  have h : ((Finset.univ \ A) ∩ (Finset.univ \ B)) ∩ (Finset.univ \ C) =
+      Finset.univ \ ((A ∪ B) ∪ C) := by
+    ext x
+    simp only [Finset.mem_inter, Finset.mem_sdiff, Finset.mem_union, Finset.mem_univ, true_and]
+    tauto
+  rw [h, Nat.add_comm, ← Finset.card_univ]
+  exact Finset.card_sdiff_add_card_eq_card (Finset.subset_univ _)
+
 /-- The common-agreement and surplus contributions of a triple sum to at
 most `n-D`, except when its error union is smaller than the distance. -/
 theorem locator_agreement_surplus_ledger {T : Type*} (triples : Finset T)
@@ -2033,3 +2065,5 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_sum_over_pair_completions
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_card_of_pair_completions
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_contradiction_of_triple_ledger
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_ordered_pair_card
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_agreement_partition
