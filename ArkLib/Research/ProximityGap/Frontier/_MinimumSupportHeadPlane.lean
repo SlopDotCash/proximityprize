@@ -877,6 +877,40 @@ theorem locator_completion_surplus_ge {I : Type*} [DecidableEq I]
     exact (mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr hcast) (le_of_not_gt haffine)).trans
       (Finset.sum_nonneg fun i hi => by exact_mod_cast hnonneg i hi)
 
+/-- Account separately for the at most three deleted or collinear
+completions and the small-surplus completions surviving those deletions. -/
+theorem first_sponsor_pair_surplus_of_band {I : Type*} [DecidableEq I]
+    (completions deleted : Finset I) (surplus : I → ℤ) (affine : ℚ) (J : ℤ)
+    (hcard : completions.card = 1073741825 - 2)
+    (hdeleted : deleted.card ≤ 3)
+    (hnonneg : ∀ i ∈ completions, 0 ≤ surplus i)
+    (hband : 0 < affine →
+      ((completions \ deleted).filter (fun i => surplus i ≤ J)).card < 80000)
+    (hround : 0 < affine → affine ≤ (J : ℚ) + 1) :
+    (1073741825 - 2 - 80003 : ℚ) * affine ≤
+      ∑ i ∈ completions, (surplus i : ℚ) := by
+  by_cases ha : 0 < affine
+  · let band := (completions \ deleted).filter (fun i => surplus i ≤ J)
+    have hc : (deleted ∪ band).card ≤ 80003 := by
+      have hu := Finset.card_union_le deleted band
+      have hb : band.card < 80000 := hband ha
+      omega
+    have hgood : ∀ i ∈ completions \ (deleted ∪ band), J + 1 ≤ surplus i := by
+      intro i hi
+      obtain ⟨hi, hout⟩ := Finset.mem_sdiff.mp hi
+      by_contra h
+      have hnd : i ∉ deleted := fun hd => hout (Finset.mem_union.mpr (Or.inl hd))
+      have hb : i ∈ band :=
+        Finset.mem_filter.mpr ⟨Finset.mem_sdiff.mpr ⟨hi, hnd⟩, by omega⟩
+      exact hout (Finset.mem_union.mpr (Or.inr hb))
+    have hbudget : 80003 ≤ completions.card := by omega
+    have hs := locator_completion_surplus_ge completions (deleted ∪ band) surplus
+      80003 affine J hbudget hc hnonneg (fun _ => hgood) hround
+    simpa only [hcard, Nat.cast_sub (by decide : 2 ≤ (1073741825 : ℕ)), Nat.cast_ofNat] using hs
+  · have hz : (1073741825 - 2 - 80003 : ℚ) * affine ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (by norm_num) (le_of_not_gt ha)
+    exact hz.trans (Finset.sum_nonneg fun i hi => by exact_mod_cast hnonneg i hi)
+
 /-- Combine the pair-completion surplus ledger with the ordered triple
 agreement budget. The pair index enumerates ordered distinct pairs. -/
 theorem first_sponsor_weighted_surplus_of_pairs {I : Type*} (pairs : Finset I)
@@ -947,3 +981,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_weighted_surplus_of_pairs
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_completion_surplus_ge
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_band_floor
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_pair_surplus_of_band
