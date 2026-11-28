@@ -1007,6 +1007,59 @@ theorem locator_exception_budget_of_pair_lines {I : Type} [Fintype I]
       simp [Finset.sum_add_distrib, nsmul_eq_mul, m]
       ring
 
+/-- All graph lines of a bounded-band locator family satisfy the sponsor
+cap, so diagonal and interpolating triples have a quadratic budget. -/
+theorem first_sponsor_fraction_exception_budget {I X F K : Type}
+    [Fintype I] [Fintype X] [DecidableEq X] [Field F] [Field K]
+    (f : F[X] →+* K) (hf : Function.Injective f) (z : X → F)
+    (A B : Finset X) (E : I → Finset X) (num den : I → F[X]) (labels : I ↪ F)
+    (J : ℕ) (hn : Fintype.card X ≤ 1073741824) (hJ : J ≤ 20233794)
+    (hA : A.card ≤ 223512374) (hB : B.card ≤ 223512374)
+    (hE : ∀ i, (E i).card ≤ 223512374)
+    (hband : ∀ i, 536870913 ≤ ((A ∪ B) ∪ E i).card ∧
+      ((A ∪ B) ∪ E i).card ≤ 536870913 + J)
+    (hcross : ∀ i j, i ≠ j → 536870913 ≤ ((A ∪ E i) ∪ E j).card ∧
+      536870913 ≤ ((B ∪ E i) ∪ E j).card)
+    (hden : ∀ i, den i ≠ 0)
+    (hroot : ∀ i x, x ∈ E i \ (A ∪ B) ↔ (num i).eval (z x) = 0)
+    (hreg : ∀ i, ∀ x ∈ E i \ (A ∪ B), (den i).eval (z x) ≠ 0) :
+    let embed := f.comp (Polynomial.C : F →+* F[X])
+    let value := fun i => f (num i) / f (den i)
+    let bad := fun p : I × I × I =>
+      let weight := (labels p.2.2 - labels p.1) / (labels p.2.1 - labels p.1)
+      p.1 = p.2.1 ∨
+        embed (1 - weight) * value p.1 + embed weight * value p.2.1 = value p.2.2
+    (@Finset.filter _ bad (Classical.decPred bad) Finset.univ).card ≤ 16 * (Fintype.card I)^2 := by
+  classical
+  let embed := f.comp (Polynomial.C : F →+* F[X])
+  let value := fun i => f (num i) / f (den i)
+  let graph (i j : I) (x : F) : K :=
+    value i - embed (labels i) * ((value j - value i) / embed (labels j - labels i)) +
+      embed x * ((value j - value i) / embed (labels j - labels i))
+  let lines := fun i j => Finset.univ.filter (fun k => value k = graph i j (labels k))
+  let bad := fun p : I × I × I =>
+    let weight := (labels p.2.2 - labels p.1) / (labels p.2.1 - labels p.1)
+    p.1 = p.2.1 ∨
+      embed (1 - weight) * value p.1 + embed weight * value p.2.1 = value p.2.2
+  change (Finset.univ.filter bad).card ≤ _
+  refine locator_exception_budget_of_pair_lines bad lines 15 ?_ ?_
+  · intro i j _
+    apply first_sponsor_locator_line_cap (lines i j) A B E J hn hJ hA hB
+      (fun a _ => hE a) (fun a _ => hband a) (fun a _ b _ => hcross a b)
+    refine locator_roots_share_on_fraction_line (lines i j) (fun a => E a \ (A ∪ B))
+      z f hf num den (fun a _ => hden a) (fun a _ => hroot a) (fun a _ => hreg a) ?_
+    intro a ha b hb hab c hc
+    let weight := (labels c - labels a) / (labels b - labels a)
+    exact ⟨1 - weight, weight, locator_interpolation_on_graph embed _ _
+      (value a) (value b) (value c) (labels a) (labels b) (labels c)
+      (fun h => hab (labels.injective h).symm)
+      (Finset.mem_filter.mp ha).2 (Finset.mem_filter.mp hb).2 (Finset.mem_filter.mp hc).2⟩
+  · intro i j k hij hbad
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+    exact (locator_on_pair_graph_iff embed (labels i) (labels j) (labels k)
+      (value i) (value j) (value k) (fun h => hij (labels.injective h).symm)).mpr
+      (hbad.resolve_left hij)
+
 /-- A lower bound on the agreement count of each head gives a cubic lower
 bound on the total triple agreement mass on the chosen coordinate type. -/
 theorem locator_cubic_lower_of_head_agreement {I X : Type} [Fintype I]
@@ -1463,3 +1516,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_triple_bound_of_affine_agreement
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_interpolation_on_graph
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_on_pair_graph_iff
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_fraction_exception_budget
