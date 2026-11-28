@@ -759,6 +759,38 @@ theorem locator_agreement_card_on_restriction {X : Type*} [DecidableEq X]
     exact Finset.mem_inter.mpr ⟨hxE, hR hxR⟩
   omega
 
+/-- The two anchor error budgets leave a symmetric-difference restriction
+of the exact length needed by the local cubic bound. -/
+theorem locator_restriction_of_anchor_errors {X : Type*} [DecidableEq X]
+    (A B : Finset X) (t : ℕ) (hA : A.card ≤ t) (hB : B.card ≤ t) :
+    ∃ R : Finset X, R ⊆ (A \ B) ∪ (B \ A) ∧
+      R.card = 2 * ((A ∪ B).card - t) := by
+  classical
+  let P := A ∪ B
+  let S := (A \ B) ∪ (B \ A)
+  have hAP : P \ A = B \ A := by
+    ext x
+    simp only [P, Finset.mem_sdiff, Finset.mem_union]
+    tauto
+  have hBP : P \ B = A \ B := by
+    ext x
+    simp only [P, Finset.mem_sdiff, Finset.mem_union]
+    tauto
+  have hPA : (B \ A).card + A.card = P.card := by
+    rw [← hAP]
+    exact Finset.card_sdiff_add_card_eq_card Finset.subset_union_left
+  have hPB : (A \ B).card + B.card = P.card := by
+    rw [← hBP]
+    exact Finset.card_sdiff_add_card_eq_card Finset.subset_union_right
+  have hdisj : Disjoint (A \ B) (B \ A) := by
+    apply Finset.disjoint_left.mpr
+    intro x hx hy
+    exact (Finset.mem_sdiff.mp hx).2 (Finset.mem_sdiff.mp hy).1
+  have hS : S.card = (A \ B).card + (B \ A).card :=
+    Finset.card_union_of_disjoint hdisj
+  have hlen : 2 * (P.card - t) ≤ S.card := by omega
+  exact Finset.exists_subset_card_eq hlen
+
 /-- The new scalar labels distinguish all completions of a fixed pair. -/
 theorem reciprocal_locator_parameter_inj {F : Type*} [Field F]
     {a b x y : F} (hab : a ≠ b) (hx : x ≠ a) (hy : y ≠ a)
@@ -1292,3 +1324,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_residual_degree_of_error_union
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_of_error_union
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_agreement_card_on_restriction
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_restriction_of_anchor_errors
