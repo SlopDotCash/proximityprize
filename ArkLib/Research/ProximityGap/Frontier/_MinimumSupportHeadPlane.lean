@@ -225,6 +225,30 @@ theorem locator_cross_numerator_degree {F : Type*} [Field F]
     hright)
 
 open Polynomial in
+/-- Clearing the denominators detects an affine relation in any field that
+contains the polynomials, in particular their field of fractions. -/
+theorem locator_cross_numerator_eq_zero_iff {F K : Type*} [Field F] [Field K]
+    (f : F[X] →+* K) (hf : Function.Injective f)
+    (p q r a b c : F[X]) (u v : F) (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) :
+    C u * p * b * c + C v * q * a * c - r * a * b = 0 ↔
+      f (C u) * (f p / f a) + f (C v) * (f q / f b) = f r / f c := by
+  have hmap (w : F[X]) (hw : w ≠ 0) : f w ≠ 0 := by
+    intro h
+    exact hw (hf (h.trans f.map_zero.symm))
+  have hfa := hmap a ha
+  have hfb := hmap b hb
+  have hfc := hmap c hc
+  let N := C u * p * b * c + C v * q * a * c - r * a * b
+  have hmul : f N =
+      (f (C u) * (f p / f a) + f (C v) * (f q / f b) - f r / f c) *
+        (f a * f b * f c) := by
+    simp only [N, map_add, map_mul, map_sub]
+    field_simp [hfa, hfb, hfc] <;> ring
+  change N = 0 ↔ _
+  rw [← hf.eq_iff, f.map_zero, hmul, mul_eq_zero]
+  simp [hfa, hfb, hfc, sub_eq_zero]
+
+open Polynomial in
 /-- Common agreements at regular evaluation points are roots of the cleared numerator. -/
 theorem locator_common_agreement_bound {F X : Type*} [Field F] [DecidableEq X]
     (z : X ↪ F) (S : Finset X) (p q r a b c : F[X]) (u v : F) (k J : ℕ)
@@ -510,3 +534,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.residual_mul_nodal_complement_regular
 #print axioms ProximityGap.MinimumSupportHeadPlane.residual_nodal_quotient_of_degree_band
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_from_band_residual
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_cross_numerator_eq_zero_iff
