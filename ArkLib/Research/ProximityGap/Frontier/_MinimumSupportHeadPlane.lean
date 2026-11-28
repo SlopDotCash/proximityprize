@@ -713,6 +713,25 @@ theorem first_sponsor_locator_family_cap {I X : Type} [Fintype I]
     g K (by positivity) hpos hLengthQ hmargin hcount
   exact_mod_cast hcap
 
+/-- Summing a pair-dependent affine lower bound on the surplus only needs
+a lower bound on the mean pair union. -/
+theorem locator_sum_surplus_of_pair_union_mean {I : Type*} (pairs : Finset I)
+    (e surplus : I → ℚ) (a value slope count mean : ℚ)
+    (hslope : 0 ≤ slope) (hcount : 0 ≤ count)
+    (hmean : (pairs.card : ℚ) * mean ≤ ∑ i ∈ pairs, e i)
+    (hlocal : ∀ i ∈ pairs, count * (value + slope * (e i - a)) ≤ surplus i) :
+    (pairs.card : ℚ) * count * (value + slope * (mean - a)) ≤
+      ∑ i ∈ pairs, surplus i := by
+  have hweighted := mul_le_mul_of_nonneg_left hmean (mul_nonneg hcount hslope)
+  calc
+    _ ≤ count * ((pairs.card : ℚ) * value +
+          slope * ((∑ i ∈ pairs, e i) - (pairs.card : ℚ) * a)) := by
+      linarith only [hweighted]
+    _ = ∑ i ∈ pairs, count * (value + slope * (e i - a)) := by
+      simp only [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+        Finset.sum_const, nsmul_eq_mul]
+    _ ≤ _ := Finset.sum_le_sum hlocal
+
 /-- Exact arithmetic for the pair-weighted locator surplus at the improved radius. -/
 theorem first_sponsor_weighted_locator_margins :
     let n : ℤ := 1073741824
@@ -774,3 +793,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_completion_cap
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_scaled_margin_of_tangent
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_locator_family_cap
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_sum_surplus_of_pair_union_mean
