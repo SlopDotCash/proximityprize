@@ -404,23 +404,23 @@ theorem first_sponsor_locator_line_cap {I X : Type*} [Fintype X] [DecidableEq X]
     (hcross : ∀ i ∈ line, ∀ j ∈ line, i ≠ j →
       536870913 ≤ ((A ∪ E i) ∪ E j).card ∧
       536870913 ≤ ((B ∪ E i) ∪ E j).card)
-    (hshare : let roots := fun i => Finset.univ \ ((A ∪ B) ∪ E i)
+    (hshare : let roots := fun i => E i \ (A ∪ B)
       ∀ i ∈ line, ∀ j ∈ line, i ≠ j → ∀ x ∈ roots i, x ∈ roots j →
         ∀ k ∈ line, x ∈ roots k) :
     line.card ≤ 15 := by
   classical
   by_contra hcap
-  let roots := fun i => Finset.univ \ ((A ∪ B) ∪ E i)
+  let roots := fun i => E i \ (A ∪ B)
   have hsep : ∀ i ∈ line, ∀ j ∈ line, i ≠ j →
       79729268 ≤ (roots i \ roots j).card := by
     intro i hi j hj hij
-    obtain ⟨hAji, hBji⟩ := hcross j hj i hi hij.symm
-    have h := near_minimal_support_separation A B (E j) (E i)
-      536870913 223512374 J hA hB (hE j hj) (hE i hi)
-      hAji hBji (hband j hj).1 (hband i hi).2
-    have heq : roots i \ roots j = ((A ∪ B) ∪ E j) \ ((A ∪ B) ∪ E i) := by
+    obtain ⟨hAij, hBij⟩ := hcross i hi j hj hij
+    have h := near_minimal_support_separation A B (E i) (E j)
+      536870913 223512374 J hA hB (hE i hi) (hE j hj)
+      hAij hBij (hband i hi).1 (hband j hj).2
+    have heq : roots i \ roots j = ((A ∪ B) ∪ E i) \ ((A ∪ B) ∪ E j) := by
       ext x
-      simp only [roots, Finset.mem_sdiff, Finset.mem_univ, true_and]
+      simp only [roots, Finset.mem_sdiff, Finset.mem_union]
       tauto
     rw [heq]
     omega
@@ -596,6 +596,23 @@ theorem reciprocal_locator_of_support_band {F X : Type*}
         Polynomial.C c * (W * Lagrange.nodal B z) := by ac_rfl
     _ = Polynomial.C c * (den * Lagrange.nodal G z) := by rw [hfactor]
     _ = den * (Polynomial.C c * Lagrange.nodal G z) := by ac_rfl
+
+/-- Outside the union of the anchor error sets, the code pencil and the
+received pencil agree. Therefore the residual zeros there are precisely
+the completion's agreement coordinates. -/
+theorem locator_residual_zero_off_anchor_errors {F : Type*} [Field F]
+    (U V u v alpha beta gamma w : F) (hab : alpha ≠ beta)
+    (ha : U + alpha * V = u + alpha * v)
+    (hb : U + beta * V = u + beta * v) :
+    w - (U + gamma * V) = 0 ↔ w = u + gamma * v := by
+  have hz : (beta - alpha) * (V - v) = 0 := by
+    linear_combination hb - ha
+  have hV : V = v :=
+    sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr hab.symm))
+  have hU : U = u := by
+    rw [hV] at ha
+    exact add_right_cancel ha
+  rw [sub_eq_zero, hU, hV]
 
 /-- The new scalar labels distinguish all completions of a fixed pair. -/
 theorem reciprocal_locator_parameter_inj {F : Type*} [Field F]
@@ -1125,3 +1142,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_roots_share_on_fraction_line
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_numerator_roots
 #print axioms ProximityGap.MinimumSupportHeadPlane.reciprocal_locator_of_support_band
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_residual_zero_off_anchor_errors
