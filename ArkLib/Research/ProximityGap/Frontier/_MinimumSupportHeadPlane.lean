@@ -781,6 +781,7 @@ theorem first_sponsor_pair_surplus_total {I : Type*} (pairs : Finset I)
   let l := D - 2 * t
   let slope := (5 / 4 - 3 * l^2 / (4 * s^2) - l^3 / (2 * s^3)) / 3
   let value := ((s + l)^3 / (4 * s^2) - (D - a) - 100003) / 3
+  dsimp only
   intro hmean hlocal
   have hslope : 0 ≤ slope := by norm_num [slope, s, l, a, D, t]
   have hcount : 0 ≤ b - 2 - 80003 := by norm_num [b]
