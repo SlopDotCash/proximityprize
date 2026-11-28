@@ -2083,6 +2083,7 @@ theorem locator_distinct_moment_eq_triple_mass {I X : Type*}
     rw [h, ← hd]
     by_cases hx : 2 ≤ (A x).card
     · push_cast [Nat.cast_sub hx, Nat.cast_sub (show 1 ≤ (A x).card by omega)]
+      rfl
     · have hm : (A x).card = 0 ∨ (A x).card = 1 := by omega
       rcases hm with hm | hm
       · simp [hm]
