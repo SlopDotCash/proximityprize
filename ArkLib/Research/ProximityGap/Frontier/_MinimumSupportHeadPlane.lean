@@ -1912,6 +1912,57 @@ theorem first_sponsor_weighted_surplus_of_pairs {I : Type*} (pairs : Finset I)
   norm_num [hcard] at h ⊢
   exact_mod_cast h
 
+/-- Close the sponsor ledger on ordered triples using their common
+agreement mass and the affine surplus bound for each anchor pair. -/
+theorem first_sponsor_contradiction_of_triple_ledger {I : Type*}
+    [Fintype I] [DecidableEq I] (pairs : Finset (I × I))
+    (unionSize : I × I → ℚ) (errors agreements : (I × I) × I → ℕ)
+    (bad : (I × I) × I → Prop) [DecidablePred bad]
+    (hn : Fintype.card I = 1073741825)
+    (hcard : pairs.card = 1073741825 * 1073741824)
+    (hpair : ∀ q ∈ pairs, q.1 ≠ q.2)
+    (hmean : (pairs.card : ℚ) * 397323129 ≤ ∑ q ∈ pairs, unionSize q)
+    (hlocal : ∀ q ∈ pairs,
+      (1073741825 - 2 - 80003 : ℚ) * ((first_sponsor_locator_width (unionSize q) - 100003) / 3) ≤
+        ∑ k ∈ (Finset.univ.erase q.1).erase q.2, ((errors (q, k) - 536870913 : ℕ) : ℚ)) :
+    let triples := (pairs ×ˢ Finset.univ).filter (fun p => p.2 ≠ p.1.1 ∧ p.2 ≠ p.1.2)
+    (∀ p ∈ triples, errors p + agreements p = 1073741824) →
+    (triples.filter bad).card ≤ 2 * 1073741825 →
+    (∀ p ∈ triples, ¬ bad p → 536870913 ≤ errors p) →
+    (let n : ℤ := 1073741824
+     let g := (n + 1) * (n - 223512374)
+     g * (g - n) * (g - 2 * n) ≤ n^2 * ∑ p ∈ triples, (agreements p : ℤ)) →
+    False := by
+  dsimp only
+  intro hpartition hbad hdist hlower
+  let triples := (pairs ×ˢ Finset.univ).filter (fun p => p.2 ≠ p.1.1 ∧ p.2 ≠ p.1.2)
+  let mass := fun p : (I × I) × I => ((errors p - 536870913 : ℕ) : ℤ)
+  let surplus := fun q : I × I => ∑ k ∈ (Finset.univ.erase q.1).erase q.2, mass (q, k)
+  have hsum : (∑ p ∈ triples, mass p) = ∑ q ∈ pairs, surplus q :=
+    locator_sum_over_pair_completions pairs mass
+  have hcount : triples.card = pairs.card * (Fintype.card I - 2) :=
+    locator_card_of_pair_completions pairs hpair
+  have hu := locator_agreement_surplus_ledger triples errors agreements 1073741824 536870913
+    (by decide) hpartition bad (2 * 1073741825) hbad hdist
+  change (∑ p ∈ triples, (agreements p : ℤ)) + (∑ p ∈ triples, mass p) ≤ _ at hu
+  rw [hsum] at hu
+  refine first_sponsor_weighted_surplus_of_pairs pairs unionSize surplus
+    (∑ p ∈ triples, (agreements p : ℤ)) hcard hmean ?_ hlower ?_
+  · intro q hq
+    have hq' := hlocal q hq
+    have hscale :
+        (first_sponsor_locator_width (unionSize q) - 100003) / 3 =
+          ((((173487626 + 89846165 : ℚ)^3 / (4 * 173487626^2) -
+            (536870913 - 397000000) - 100003) / 3) +
+            ((5 / 4 - 3 * (89846165 : ℚ)^2 / (4 * 173487626^2) -
+              89846165^3 / (2 * 173487626^3)) / 3) * (unionSize q - 397000000)) := by
+      unfold first_sponsor_locator_width
+      ring
+    rw [hscale] at hq'
+    dsimp only
+    simpa only [surplus, mass, Int.cast_sum, Int.cast_natCast] using hq'
+  · simpa [hcount, hcard, hn] using hu
+
 end ProximityGap.MinimumSupportHeadPlane
 
 #print axioms ProximityGap.MinimumSupportHeadPlane.residual_on_minimum_support
@@ -1981,3 +2032,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_agreement_surplus_ledger
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_sum_over_pair_completions
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_card_of_pair_completions
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_contradiction_of_triple_ledger
