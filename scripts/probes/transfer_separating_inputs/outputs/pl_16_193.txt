@@ -1,0 +1,9 @@
+# n=16 p=193 g=64
+m=1 canonA=1 PLmax=1 PL*max=0 | hist PL: 168 | hist PL*:
+m=2 canonA=8 PLmax=2 PL*max=1 | hist PL: 7908 150 | hist PL*: 316
+m=3 canonA=21 PLmax=3 PL*max=1 | hist PL: 57968 527 2 | hist PL*: 747
+m=4 canonA=72 PLmax=3 PL*max=2 | hist PL: 275465 2531 11 | hist PL*: 3492 8
+m=5 canonA=147 PLmax=3 PL*max=1 | hist PL: 399818 2166 6 | hist PL*: 2791
+m=6 canonA=280 PLmax=2 PL*max=1 | hist PL: 230282 875 | hist PL*: 1479
+m=7 canonA=375 PLmax=2 PL*max=1 | hist PL: 26256 48 | hist PL*: 86
+m=8 canonA=440 PLmax=0 PL*max=0 | hist PL: | hist PL*:
