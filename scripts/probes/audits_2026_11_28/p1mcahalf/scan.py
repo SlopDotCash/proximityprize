@@ -1,0 +1,34 @@
+import sys, re
+TOK = re.compile(r'\b(sorry|admit|axiom|native_decide|implemented_by|extern|skipKernelTC|ofReduceBool|reduceBool|trustCompiler|addDecl|addDeclCore|sorryAx|debug\.skipKernelTC|Lean\.ofReduceBool|unsafe)\b')
+def strip(src):
+    out = []; i = 0; n = len(src); depth = 0
+    while i < n:
+        if depth == 0 and src.startswith('--', i):
+            j = src.find('\n', i); i = n if j < 0 else j; continue
+        if src.startswith('/-', i):
+            depth += 1; i += 2; continue
+        if depth > 0 and src.startswith('-/', i):
+            depth -= 1; i += 2; continue
+        if depth > 0:
+            if src[i] == '\n': out.append('\n')
+            i += 1; continue
+        if src[i] == '"':
+            j = i + 1
+            while j < n and src[j] != '"':
+                if src[j] == '\\': j += 1
+                j += 1
+            out.append('""'); i = j + 1; continue
+        out.append(src[i]); i += 1
+    return ''.join(out)
+files = [l.strip() for l in open(sys.argv[1]) if l.strip()]
+hits = {}
+for f in files:
+    s = strip(open(f, encoding='utf-8').read())
+    for ln, line in enumerate(s.split('\n'), 1):
+        for m in TOK.finditer(line):
+            hits.setdefault(m.group(1), []).append((f, ln, line.strip()[:160]))
+print("files scanned:", len(files))
+for k, v in sorted(hits.items()):
+    print(f"== {k}: {len(v)}")
+    for f, ln, line in v[:40]:
+        print(f"   {f}:{ln}: {line}")

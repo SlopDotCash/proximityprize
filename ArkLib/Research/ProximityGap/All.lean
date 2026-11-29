@@ -69,6 +69,7 @@ import ArkLib.Research.ProximityGap.Frontier.AgreementSupportBarrier
 import ArkLib.Research.ProximityGap.Frontier.AlgebraicSectionSpecialization
 import ArkLib.Research.ProximityGap.Frontier.AlignableLePinnedMaxMult
 import ArkLib.Research.ProximityGap.Frontier.AlignedAmalgamation
+import ArkLib.Research.ProximityGap.Frontier.AnchoredHalfRateSponsorList
 import ArkLib.Research.ProximityGap.Frontier.AnchoredVeronese
 import ArkLib.Research.ProximityGap.Frontier.AntipodalSigmaUnique
 import ArkLib.Research.ProximityGap.Frontier.AntipodalVanishingCountLower
@@ -1279,6 +1280,8 @@ import ArkLib.Research.ProximityGap.Frontier.SplitPencilRootProducts
 import ArkLib.Research.ProximityGap.Frontier.SplitPencilSquareCompletions
 import ArkLib.Research.ProximityGap.Frontier.SplitPrimeJointMoments
 import ArkLib.Research.ProximityGap.Frontier.SplitPrimeSixthDensity
+import ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracket
+import ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracketV2
 import ArkLib.Research.ProximityGap.Frontier.SpurBadPrimeCeiling
 import ArkLib.Research.ProximityGap.Frontier.SpurBadPrimeChebotarev
 import ArkLib.Research.ProximityGap.Frontier.SpurSuccessiveMinimaCount
@@ -1356,6 +1359,8 @@ import ArkLib.Research.ProximityGap.Frontier.TerminalQuarticLocalization
 import ArkLib.Research.ProximityGap.Frontier.TernaryLocatorCollision
 import ArkLib.Research.ProximityGap.Frontier.TernaryProjectionCount
 import ArkLib.Research.ProximityGap.Frontier.ThirdHeadComplement
+import ArkLib.Research.ProximityGap.Frontier.ThirdOrderAllWidthLists
+import ArkLib.Research.ProximityGap.Frontier.ThirdOrderOriginBlocks
 import ArkLib.Research.ProximityGap.Frontier.ThornerZamanInstance
 import ArkLib.Research.ProximityGap.Frontier.ThornerZamanS128
 import ArkLib.Research.ProximityGap.Frontier.ThreeGapPositionalRigidity

@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Rename identifiers containing a combining tilde (U+0303), which Lean's lexer rejects:
+'X̃' -> 'Xtl' in code only (comments and docstrings untouched)."""
+import sys
+p = sys.argv[1]
+s = open(p).read()
+out = []
+i, n = 0, len(s)
+depth = 0
+while i < n:
+    if s.startswith('/-', i):
+        depth += 1; out.append(s[i:i+2]); i += 2; continue
+    if depth > 0:
+        if s.startswith('-/', i):
+            depth -= 1; out.append('-/'); i += 2; continue
+        out.append(s[i]); i += 1; continue
+    if s.startswith('--', i):
+        j = s.find('\n', i)
+        j = n if j < 0 else j
+        out.append(s[i:j]); i = j; continue
+    if s[i] == '"':
+        j = i + 1
+        while j < n and s[j] != '"':
+            j += 2 if s[j] == '\\' else 1
+        out.append(s[i:j+1]); i = j + 1; continue
+    if i + 1 < n and s[i+1] == '̃':
+        out.append(s[i] + 'tl'); i += 2; continue
+    if s[i] == '̃':
+        out.append('tl'); i += 1; continue
+    out.append(s[i]); i += 1
+r = ''.join(out)
+open(p, 'w').write(r)
+code_left = 0
+print('done', p)
