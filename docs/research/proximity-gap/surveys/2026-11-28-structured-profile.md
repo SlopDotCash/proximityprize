@@ -1,6 +1,6 @@
 # Structured list profile near capacity: attack staircase, budget sweep, small-quotient maxima, MCA analogue, conjectured thresholds
 
-Status: complete. Every number below is either quoted from the tree with its source, or computed by a script saved next to this report; estimates are marked [H].
+Status: complete. **Update 2026-11-29:** the rate-1/8 integers of Conjecture E (920,811,049 and 921,826,181) are refuted by the kernel-checked ceilings 920,649,729 and 921,814,814 of `ListCongruenceEighthR16`; see [the theory note, Section 8](../grand-challenge-theory.md#8-conjectured-answers-and-the-precise-missing-theorems). The rest of this report is unchanged. Every number below is either quoted from the tree with its source, or computed by a script saved next to this report; estimates are marked [H].
 
 Evidence labels: [L] kernel-checked Lean in the reference tree (statement read, not re-run), [P] written proof (in-tree note or this report), [C] computation reproduced by a script saved next to this report, [H] heuristic/conjecture.
 

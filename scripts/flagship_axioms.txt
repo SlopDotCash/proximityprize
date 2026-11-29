@@ -734,3 +734,12 @@ ArkLib.Research.ProximityGap.Frontier.ThirdOrderAllWidthLists ProximityGap.Third
 
 # Half-rate list failure at 524,288,001 errors for every field below 2^256
 ArkLib.Research.ProximityGap.Frontier.AnchoredHalfRateSponsorList ProximityGap.AnchoredHalfRateSponsorList.sponsor_list_failure
+
+# Kernel-checked rate-1/8 list ceilings on every smooth order-2^30 domain (sixteen-anchor congruence allocation)
+ArkLib.Research.ProximityGap.Frontier.ListCongruenceEighthR16 ProximityGap.ListCongruenceEighthR16.smooth_eighth_p1
+ArkLib.Research.ProximityGap.Frontier.ListCongruenceEighthR16 ProximityGap.ListCongruenceEighthR16.smooth_eighth_p2
+ArkLib.Research.ProximityGap.Frontier.ListCongruenceEighthR16 ProximityGap.ListCongruenceEighthR16.First.over_budget
+ArkLib.Research.ProximityGap.Frontier.ListCongruenceEighthR16 ProximityGap.ListCongruenceEighthR16.Second.over_budget
+
+# Discharge of the BCHKS25 epsCA item-2 residual
+ArkLib.Research.ProximityGap.Frontier.CarbonMCAGenCurveIntervals ArkLib.ProximityGap.Frontier.CarbonMCAGenCurveIntervals.bchks25_rs_epsCA_item2_holds

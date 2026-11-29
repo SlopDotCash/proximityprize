@@ -45,3 +45,28 @@ facts while the kernel keeps the large finite sum behind the choice boundary. Th
 the standard choice principle and preserves a proved equality to the original polynomial;
 see the difference-polynomial construction in
 [`ScaleBracketFull.lean`](../../ArkLib/Data/CodingTheory/ProximityGap/ScaleBracketFull.lean).
+
+The kernel can re-run a closed computation that the proof only meant to cite. During definitional
+unfolding (`lazy_delta_reduction`) it calls its built-in natural-number evaluation whenever
+neither side of a comparison has a free variable, and `HAdd`/`HMul` unfold to `Nat.add`/`Nat.mul`
+through their reducibility hints. A closed term such as a dynamic-programming total, compared
+against a numeral or against another closed sum over large finite sets, is then evaluated in full:
+in `ListCongruenceEighthR16` this re-ran a 129-second, 7 GB dynamic program and then began
+enumerating set intersections past 18 GB. The fix keeps the kernel's comparisons open: state the
+assembly lemma generically in the data (a variable family `F` instead of the concrete sets), use
+the certified values of the dynamic program only by rewriting, and where a definitional equality
+must stay symbolic add an instance argument such as `[NeZero 16]` so the right-hand side is not
+closed. The repaired file compiles in under a minute at a 5.4 GB peak, with no statement changed.
+
+Concrete `Finset`s over large finite function types, for example `Fin 42 → Fin 10`, should be kept
+irreducible (mark their definitions `@[irreducible]` and work through characterising lemmas). Otherwise the elaborator and
+the `constructorNameAsVariable` linter unfold `Finset.univ` of the Pi type and hit `maxRecDepth`;
+see `AnchoredHalfRateSponsorList`.
+
+A related trap: unfolding a definition whose body mentions `Fintype.card (Fin N)` at a numeral
+argument can make the kernel's literal arithmetic evaluate the cardinality by running
+`List.finRange` for all `N` steps. At `N = 2^30` this exceeded 9 GB in
+`CarbonMCAGenCurveIntervals` (kernel time grows from 33 ms at `2^8` to 43 s and 4 GB at `2^18`).
+Rewrite with `Fintype.card_fin` before the numeral is exposed, for example
+`rw [prizeDimension, Fintype.card_fin] <;> rfl` in a small helper lemma; the same check then
+takes under 10 ms.
