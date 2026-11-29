@@ -182,16 +182,41 @@ auditors reconstructed without finding a gap. The table in
 The written list upper ends depend on exact censuses run by in-tree C++ or Python programs;
 the auditors reproduced their small controls but not every production run. The written list
 lower ends use the differential-equation method of Section 5.1 with first integrals of small
-degree. The main formalisation gaps they list are a multi-point resultant intersection bound,
-the specialisation of tame covers, and the interleaved-to-scalar reduction.
+degree. The auditors list three formalisation gaps: a multi-point resultant intersection bound,
+the specialisation of tame covers, and the interleaved-to-scalar reduction. The last is already
+in the library (`ReedSolomon.Lambda_interleaved_le_ratFunc`), and the resultant bound is
+checked in multiplicity form. At rate 1/2, `HalfListKernelFloors` kernel-checks the
+beyond-Johnson primary equations of both written chains. It reduces the written first-prime
+floor 319,373,769 to one hypothesis, `HeavyGroupBound`: each heavy irreducible factor carries
+at most 355,816,774 list words on `P1` (713,730,715 on `P2`). That is about 200 times weaker
+than the written per-factor bound of 1,800,000. Four named inputs remain
+([note](half-list-kernel-floors.md)).
 
 Two of the open MCA cells now reduce to single algebraic quantities. On `P1` at rate 1/4,
 `CarbonMCAP1QuarterCubicInterval` proves that on the window `[447,392,428; 459,815,893]` the
 first failure is `447,392,428 + ceil((805,306,361 - S)/6)` whenever the maximal three-head root
 score `S = max 2[r(P)+r(Q)+r(P-Q)] - 3 max(deg P, deg Q)` over coprime `P, Q` of degree at most
 268,435,454 is at least 730,765,571 (`r` counts roots in the subgroup); a full split pencil
-gives `S = 805,306,362`, and the best known pair, pulled back from 16 sites, gives `9n/16`. On
-`P1` at rate 1/2 the first unresolved count is equivalent to a punctured four-word list.
+gives `S = 805,306,362`, and the best known pair, pulled back from 16 sites, gives `9n/16`.
+
+On `P1` at rate 1/2, `P1HalfFourHeadAllocationIff` proves that on the first 17,605,043 counts
+of the window failure is equivalent to a four-head allocation test. `P1HalfAllocationDefect`
+turns every overrun into four polynomials of degree at most `2^29 - 2` whose values split
+exactly `3+1` at nearly every site. Hence 268,435,457 is safe if `M_31 <= n - 11`, where `M_31`
+is the largest number of sites with such a split; a written classification lowers the condition
+to `M_31 <= n - 9`. The condition is sufficient, not necessary. At the next count the four-hole
+case is exactly a pencil with four full fibres of degree `2^28 - 1`, in both directions
+([note](p1-mca-half-four-word.md)).
+
+On `P2` at rate 1/8, an overrun near the lower end must come from a planar quartet, three
+collinear heads plus a transverse head, or four collinear heads plus a transverse head; the last
+is excluded at the lower end. `SaturatedQuartetSixPencils` turns every quartet with no
+collinear triple into six interlocking twisted two-full pencils on `mu_{2^30}`, with twists of
+total degree at most 40 at 671,088,640 errors. `TransversePencilBenefit` bounds the
+transverse family and excludes it at the lower end. An exact computation over `C` finds no
+saturated planar quartet of degree 7 on `mu_64`; such a quartet would have given an attack at
+most 675,282,945. The cell closes under five named statements on quartets and pencils
+([note](p2-mca-eighth-window.md)).
 
 ## 4. The attack side is universal, dyadic, and binding
 
@@ -433,9 +458,15 @@ small-characteristic octagon outside the transfer regime. The statement that wou
 three of the five cells (P1 1/4, P2 1/4, P2 1/8, modulo head-extraction windows) is the
 **cubic benefit bound**: for at most four heads of row degree below `k` on `mu_n`, the
 coincidence benefit is at most `3k/4`, attained only by the pulled-back `mu_16` cubic. In
-characteristic 0 it holds on every quotient of at most 32 sites, while its uniform "score"
-form is false there (degree-5 maps on `mu_32` with two full fibres beat it), so a proof must use
-the specific gap above `3n/16` ([report](surveys/2026-11-29-cubic-benefit-char0.md)).
+characteristic 0 it holds on every quotient of at most 32 sites at rate 1/4 and at most 64 at
+rate 1/8, where at the production degree the score bound reduces to a single open profile
+`(14,13,13)`. Its uniform "score" form is false: maps with fibre profile `(5,5,4)` on `mu_32`
+beat it, and their pullbacks do so on every larger grid. No abc, Mason–Stothers or Wronskian
+argument can prove the bound, because those identities also hold over `F_p`, where the bound
+fails. The one characteristic-zero input that works is the multiplicative independence of the
+cyclotomic units `1 - zeta^t`, and it applies only when two fibres are full; there the problem
+descends by parity lemmas proved in the report
+([report](surveys/2026-11-29-cubic-benefit-char0.md)).
 
 **Lists** ([structured profile](surveys/2026-11-28-structured-profile.md)). Conjecture E: the
 first failing list count equals the optimum over anchored product centres at the crossing

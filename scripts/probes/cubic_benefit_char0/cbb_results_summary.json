@@ -1,26 +1,194 @@
 {
-  "report": "cubic-benefit-char0.md",
-  "R_exact": {
-    "8": {"1": 3, "2": 6, "3": 7, "4": 8},
-    "16": {"1": 3, "2": 6, "3": 9, "4": 12, "5": 12, "6": 15, "7": 16, "8": 16},
-    "32": {"1": 3, "2": 6, "3": 9, "4": 12, "5": 14, "6": 18, "7": 18, "8": 24}
+ "report": "cubic-benefit-char0.md",
+ "R_exact": {
+  "8": {
+   "1": 3,
+   "2": 6,
+   "3": 7,
+   "4": 8
   },
-  "R_bounds_n32": {"9": [22, 25], "10": [24, 28], "11": [26, 31], "12": [30, 32]},
-  "refutation_pointwise_score": {
-    "n": 32, "m": 5, "profile": [5, 5, 4], "r": 14, "score": 13, "3F": 12, "classes": 6,
-    "example": [[0, 1, 3, 16, 19], [5, 10, 11, 23, 26], [6, 13, 22, 27]],
-    "integer_certificate": {"e": [-2, 1, 0, -1, -1, 0, 1, -2], "u": [1, 3, 5, 7, 9, 11, 13, 15], "w": 30, "test_points": [6, 13, 22, 27]}
+  "16": {
+   "1": 3,
+   "2": 6,
+   "3": 9,
+   "4": 12,
+   "5": 12,
+   "6": 15,
+   "7": 16,
+   "8": 16
   },
-  "mca_instance_quotient": {
-    "rate_1_4": {"n0<=32": "holds (computed)", "n0=64": "two-full profiles excluded; open profiles (14,13,13) m=14; (15,14,12),(15,13,13),(15,14,13),(15,14,14),(14,14,13),(14,14,14) m=15"},
-    "rate_1_8": {"n0<=64": "holds (computed)"}
+  "32": {
+   "1": 3,
+   "2": 6,
+   "3": 9,
+   "4": 12,
+   "5": 14,
+   "6": 18,
+   "7": 18,
+   "8": 24
+  }
+ },
+ "R_bounds_n32": {
+  "9": [
+   22,
+   24
+  ],
+  "10": [
+   24,
+   27
+  ],
+  "11": [
+   26,
+   30
+  ],
+  "12": [
+   30,
+   32
+  ]
+ },
+ "refutation_pointwise_score": {
+  "n": 32,
+  "m": 5,
+  "profile": [
+   5,
+   5,
+   4
+  ],
+  "r": 14,
+  "score": 13,
+  "3F": 12,
+  "classes": 6,
+  "example": [
+   [
+    0,
+    1,
+    3,
+    16,
+    19
+   ],
+   [
+    5,
+    10,
+    11,
+    23,
+    26
+   ],
+   [
+    6,
+    13,
+    22,
+    27
+   ]
+  ],
+  "integer_certificate": {
+   "e": [
+    -2,
+    1,
+    0,
+    -1,
+    -1,
+    0,
+    1,
+    -2
+   ],
+   "u": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15
+   ],
+   "w": 30,
+   "test_points": [
+    6,
+    13,
+    22,
+    27
+   ]
+  }
+ },
+ "mca_instance_quotient": {
+  "rate_1_4": {
+   "n0<=32": "holds (computed)",
+   "n0=64": "two-full profiles excluded; open profiles (14,13,13) m=14; (15,14,12),(15,13,13),(15,14,13),(15,14,14),(14,14,13),(14,14,14) m=15"
   },
-  "twofull_census": {
-    "n32_A3ge4_classes": 997,
-    "n64_A3ge6_classes": 2318,
-    "n64_odd_degree_max_A3": "<= 5 (no class with |A3| >= 6)",
-    "n64_max_A3_by_even_m": {"6": 6, "8": 8, "10": 8, "12": 12, "14": 8, "16": 16, "18": 8, "20": 8, "22": 8, "24": 12, "26": 6, "28": 6}
+  "rate_1_8": {
+   "n0<=64": "holds (computed)"
+  }
+ },
+ "twofull_census": {
+  "n32_A3ge4_classes": 997,
+  "n64_A3ge6_classes": 2318,
+  "n64_odd_degree_max_A3": "<= 5 (no class with |A3| >= 6)",
+  "n64_max_A3_by_even_m": {
+   "6": 6,
+   "8": 8,
+   "10": 8,
+   "12": 12,
+   "14": 8,
+   "16": 16,
+   "18": 8,
+   "20": 8,
+   "22": 8,
+   "24": 12,
+   "26": 6,
+   "28": 6
+  }
+ },
+ "extra_root_denominators_n32_544": {
+  "beta": [
+   193,
+   1889,
+   113
+  ],
+  "gamma": [
+   257,
+   4481,
+   257
+  ]
+ },
+ "pending_at_writing": [],
+ "second_pass": {
+  "n32_profile_10_9_9": "does not exist (complete, 63,781,679,500 leaves)",
+  "n64_production_form_T64_14": {
+   "max_benefit_m_le_14": 12,
+   "score_open_profiles": [
+    [
+     14,
+     13,
+     13
+    ]
+   ],
+   "extremal_benefit_12": "two cubic-pullback classes (m=12), plus (14,13,13) if it exists"
   },
-  "extra_root_denominators_n32_544": {"beta": [193, 1889, 113], "gamma": [257, 4481, 257]},
-  "pending_at_writing": ["n=32 m=10 profile (10,9,9)", "n=32 m=11 profile (11,10,10)"]
+  "level1_parity_lemma": {
+   "status": "PROVED",
+   "instances_checked": {
+    "level0": 99648,
+    "level1": 7952
+   },
+   "violations": 0,
+   "sharp_threshold": 5
+  },
+  "defect1_reduction_lemma": {
+   "status": "PROVED",
+   "checked_classes": 48,
+   "statement": "lam+mu=1; (lam)_odd=d_b, (mu)_odd=d_g coprime; mod q|d_b two-full with infinity"
+  },
+  "extra_root_form": "b = zeta^k conj(pi)/pi when d_b=(pi) principal; verified exactly on 16 roots with degree-1 prime denominators (pi has 3,5,7 terms)",
+  "antipodal_failure_bound": {
+   "status": "PROVED",
+   "statement": "beta <= phi_O unless sigma-stable; beta <= phi_E unless tau-stable",
+   "classes_checked": 1825,
+   "violations": 0,
+   "tight_cases": 426
+  },
+  "primitive_twofull_mu64": "all 11 are Galois descents to Q(zeta_16) (stabiliser contains i->17i+b, b in {0,32}); A3 in its fixed set",
+  "corrected_pointwise_score_conjecture": "2r-3m <= 3F(n,m) + 2^j if 5*2^j <= m < 6*2^j and n >= 2^(j+5), else 3F(n,m) (first-pass range was too narrow: embedded copies)",
+  "n32_m9_onefull_9_8_c": "no exact-degree-9 map with profile (9,8,c), c>=6 (complete: 27,462,977,454 leaves; 371 raw hits all reduce to degree 8)",
+  "mu128_twofull_census": "not completed (s=0 part ~24 CPU-hours; started and stopped)"
+ }
 }

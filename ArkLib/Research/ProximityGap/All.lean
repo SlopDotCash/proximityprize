@@ -577,6 +577,8 @@ import ArkLib.Research.ProximityGap.Frontier.GradedAntipodalVanishingLower
 import ArkLib.Research.ProximityGap.Frontier.HalfBlowupGaussWindow
 import ArkLib.Research.ProximityGap.Frontier.HalfCoreWeightedJets
 import ArkLib.Research.ProximityGap.Frontier.HalfFourFiberParity
+import ArkLib.Research.ProximityGap.Frontier.HalfListContactBudget
+import ArkLib.Research.ProximityGap.Frontier.HalfListKernelFloors
 import ArkLib.Research.ProximityGap.Frontier.HalfListSplitDifferences
 import ArkLib.Research.ProximityGap.Frontier.HalfRadiusListMcaSeparation
 import ArkLib.Research.ProximityGap.Frontier.HalfRateIntrinsicPopulation
@@ -771,6 +773,9 @@ import ArkLib.Research.ProximityGap.Frontier.OrdinaryPolarRankLoss
 import ArkLib.Research.ProximityGap.Frontier.OriginalCubicResultants
 import ArkLib.Research.ProximityGap.Frontier.OverdetIncidenceUnionCount
 import ArkLib.Research.ProximityGap.Frontier.OverdetVanishingCosetCount
+import ArkLib.Research.ProximityGap.Frontier.P1HalfAllocationDefect
+import ArkLib.Research.ProximityGap.Frontier.P1HalfFourFiberStratum
+import ArkLib.Research.ProximityGap.Frontier.P1HalfFourHeadAllocationIff
 import ArkLib.Research.ProximityGap.Frontier.P5SymbolZeroSetEmpty
 import ArkLib.Research.ProximityGap.Frontier.P8ListDecodingFaceNoLever
 import ArkLib.Research.ProximityGap.Frontier.PackingCoverSharpReach
@@ -1095,6 +1100,7 @@ import ArkLib.Research.ProximityGap.Frontier.SameDomainListMca
 import ArkLib.Research.ProximityGap.Frontier.SaturatedFaceLabelDistance
 import ArkLib.Research.ProximityGap.Frontier.SaturatedListCliques
 import ArkLib.Research.ProximityGap.Frontier.SaturatedQuartetFullEdge
+import ArkLib.Research.ProximityGap.Frontier.SaturatedQuartetSixPencils
 import ArkLib.Research.ProximityGap.Frontier.SaturatedSplitTriangle
 import ArkLib.Research.ProximityGap.Frontier.SaturatedTripleRotation
 import ArkLib.Research.ProximityGap.Frontier.SaturatedTripleRows
@@ -1384,6 +1390,7 @@ import ArkLib.Research.ProximityGap.Frontier.ThreeWordAgreement
 import ArkLib.Research.ProximityGap.Frontier.ToricGraphMinorTransfer
 import ArkLib.Research.ProximityGap.Frontier.ToricInterpolationKernel
 import ArkLib.Research.ProximityGap.Frontier.TranslatedSiteSeparation
+import ArkLib.Research.ProximityGap.Frontier.TransversePencilBenefit
 import ArkLib.Research.ProximityGap.Frontier.TransverseSectionBudget
 import ArkLib.Research.ProximityGap.Frontier.TruncatedJetMultipliers
 import ArkLib.Research.ProximityGap.Frontier.TwistedLineCollisionParseval
