@@ -2047,6 +2047,59 @@ theorem locator_triple_card_le_twice_of_unique_other_heads {I : Type*}
       Finset.card_le_card (Finset.subset_univ _)
     _ = 2 * Fintype.card I := by simp [Fintype.card_prod, Nat.mul_comm]
 
+/-- For one anchor pair, remove the exceptional completion and one endpoint
+from each of the two possible exceptional pairs through a single anchor. -/
+theorem locator_delete_three_exceptional_completions {I : Type*} [DecidableEq I]
+    (S : Finset I) (P : I → Prop) (R₁ R₂ : I → I → Prop)
+    (hP : ∀ i ∈ S, ∀ j ∈ S, P i → P j → i = j)
+    (hR₁ : ∀ i ∈ S, ∀ j ∈ S, ∀ k ∈ S, ∀ l ∈ S,
+      R₁ i j → R₁ k l → ({i, j} : Finset I) = {k, l})
+    (hR₂ : ∀ i ∈ S, ∀ j ∈ S, ∀ k ∈ S, ∀ l ∈ S,
+      R₂ i j → R₂ k l → ({i, j} : Finset I) = {k, l}) :
+    ∃ D : Finset I, D.card ≤ 3 ∧
+      (∀ i ∈ S \ D, ¬ P i) ∧
+      (∀ i ∈ S \ D, ∀ j ∈ S \ D, ¬ R₁ i j ∧ ¬ R₂ i j) := by
+  classical
+  have hp : ∃ D : Finset I, D.card ≤ 1 ∧ ∀ i ∈ S, P i → i ∈ D := by
+    by_cases h : ∃ i ∈ S, P i
+    · obtain ⟨i, hi, hpi⟩ := h
+      exact ⟨{i}, by simp, fun j hj hpj => Finset.mem_singleton.mpr (hP j hj i hi hpj hpi)⟩
+    · exact ⟨∅, by simp, fun i hi hpi => (h ⟨i, hi, hpi⟩).elim⟩
+  have hr (R : I → I → Prop)
+      (hu : ∀ i ∈ S, ∀ j ∈ S, ∀ k ∈ S, ∀ l ∈ S,
+        R i j → R k l → ({i, j} : Finset I) = {k, l}) :
+      ∃ D : Finset I, D.card ≤ 1 ∧ ∀ i ∈ S, ∀ j ∈ S, R i j → i ∈ D ∨ j ∈ D := by
+    by_cases h : ∃ i ∈ S, ∃ j ∈ S, R i j
+    · obtain ⟨i, hi, j, hj, hij⟩ := h
+      refine ⟨{i}, by simp, fun k hk l hl hkl => ?_⟩
+      have hm : i ∈ ({k, l} : Finset I) := by
+        rw [← hu i hi j hj k hk l hl hij hkl]
+        simp
+      simpa [eq_comm] using hm
+    · exact ⟨∅, by simp, fun i hi j hj hij => (h ⟨i, hi, j, hj, hij⟩).elim⟩
+  obtain ⟨A, hA, hp⟩ := hp
+  obtain ⟨B, hB, hBhit⟩ := hr R₁ hR₁
+  obtain ⟨C, hC, hChit⟩ := hr R₂ hR₂
+  refine ⟨(A ∪ B) ∪ C, ?_, ?_, ?_⟩
+  · have hAB := Finset.card_union_le A B
+    have hABC := Finset.card_union_le (A ∪ B) C
+    omega
+  · intro i hi hpi
+    have h := Finset.mem_sdiff.mp hi
+    exact h.2 (Finset.mem_union.mpr (.inl (Finset.mem_union.mpr (.inl (hp i h.1 hpi)))))
+  · intro i hi j hj
+    have hi' := Finset.mem_sdiff.mp hi
+    have hj' := Finset.mem_sdiff.mp hj
+    constructor
+    · intro hij
+      rcases hBhit i hi'.1 j hj'.1 hij with hit | hit
+      · exact hi'.2 (Finset.mem_union.mpr (.inl (Finset.mem_union.mpr (.inr hit))))
+      · exact hj'.2 (Finset.mem_union.mpr (.inl (Finset.mem_union.mpr (.inr hit))))
+    · intro hij
+      rcases hChit i hi'.1 j hj'.1 hij with hit | hit
+      · exact hi'.2 (Finset.mem_union.mpr (.inr hit))
+      · exact hj'.2 (Finset.mem_union.mpr (.inr hit))
+
 /-- Common agreements are the complement of the union of the three exact
 error sets, so the cardinal partition is independent of collinearity. -/
 theorem locator_triple_agreement_partition {X : Type*} [Fintype X] [DecidableEq X]
@@ -2655,3 +2708,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_three_head_cap
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_bad_witness
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_distinct_agreement_lower_of_error_budget
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_delete_three_exceptional_completions
