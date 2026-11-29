@@ -39,6 +39,21 @@ sweep on the result, which is the direct check of the honesty contract below. De
 - Put refuted approaches and their reusable obstruction lemmas in `docs/research/proximity-gap/DISPROOF_LOG.md`.
 - Distinguish an exact production pin from toy-instance pins, brackets, reductions, and no-go maps.
 
+## Current status (2026-11-29): read this before the historical sections below
+
+Start from [`grand-challenge-theory.md`](grand-challenge-theory.md): the operational problems,
+the two budget regimes, what is proved in each, the structured-optimality conjecture, why each
+method stops, and the open proof programme. The benchmark table lives in
+[`full-prize-review.md`](full-prize-review.md). Before proposing a method, check it against the
+filter in section 8 of [`surveys/2026-11-27-no-go-map.md`](surveys/2026-11-27-no-go-map.md).
+
+The "OPEN / ON-BGK" framing in the next sections is historical. On the first named prime the
+MCA thresholds lie below Johnson at all four rates, the strip hypotheses F1-F3 are refuted, and
+no proved implication runs from a Gauss-period or BGK bound to any open benchmark integer. The
+open integers are now decided by explicit few-head algebraic configurations (MCA) and by
+beyond-Johnson list bounds; the central unproved step on the MCA side is the transfer of the
+characteristic-zero split-pencil classification to the named prime fields.
+
 ## Current verified frontier (2026-08-16)
 
 The production δ* conjecture is **open**. Exact finite-instance and deep-rung pins, the threshold
