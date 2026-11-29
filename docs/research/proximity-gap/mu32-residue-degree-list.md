@@ -67,6 +67,6 @@ reduces the four integral degree-seven words in this representation and
 evaluates a single center against all four. Each has exactly 16 agreements.
 
 Run `python3 scripts/probes/probe_mu32_residue_list.py` for the norm bound,
-high-degree field census, negative control and specialized quarter-rate
-witness. This numerical instance uses 32 sites. The two designated
+high-degree field census, the $1783^{12}$ comparison and the specialized quarter-rate
+witness. The transfer itself is the written argument above; the upper bounds reuse the merged characteristic-zero censuses. This numerical instance uses 32 sites. The two designated
 length-$2^{30}$ list thresholds remain open.

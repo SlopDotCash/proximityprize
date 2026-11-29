@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the residue-degree transfer, its high-extension census, and a quarter-rate witness."""
+"""Check the numerical inputs of the residue-degree transfer, its high-extension census, and a quarter-rate witness at characteristic 277."""
 from math import isqrt
 
 from probe_mu32_four_cubics import ZERO, multiply, root, subtract, value

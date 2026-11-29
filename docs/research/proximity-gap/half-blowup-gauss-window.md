@@ -65,8 +65,9 @@ Since $\{T = Z = Y = 0\} = \emptyset$, we have $H^2(H + dF) = 0$, hence $H^3 = -
 and $H F^2 = F^3 = 0$. Blow up the smooth section $\Sigma = \{T = Z = 0\} \subset X_0$ (which has
 $H \cdot \Sigma = -d$) to obtain the smooth projective toric threefold
 $\pi_\infty : \tilde{X}_0 = \operatorname{Bl}_\Sigma X_0 \to X_0$ with exceptional divisor
-$E_\infty$ (satisfying $H \cdot E_\infty^2 = d$ and $E_\infty^3 = 2d$). As computed in
-`half-sparse-gauss-window.md`,
+$E_\infty$ (satisfying $H \cdot E_\infty^2 = d$ and $E_\infty^3 = 2d$). Since the facet normals of
+$P$ below are exactly the rays of the toric threefold $\tilde X_0$ (a standard toric check,
+not carried out in `half-sparse-gauss-window.md`, which this note previously cited for it),
 $$
 \mathcal{L} := m H + W F - (m - b) E_\infty
 = (m - b)(H - E_\infty) + b(H + dF) + (W - bd) F
