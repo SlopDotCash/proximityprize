@@ -719,3 +719,18 @@ ArkLib.Research.ProximityGap.Frontier.CarbonMCAGenConjectureResolution ArkLib.Pr
 
 # Heath-Brown--Konyagin energy bound for subgroups with |H|^3 <= p^2
 ArkLib.Research.ProximityGap.Frontier.HeathBrownKonyaginStepanov ProximityGap.HeathBrownKonyaginStepanov.hbk_additive_energy_bound
+
+# Consolidated sponsor-regime bracket for both grand challenges at all four rates (q < 2^256, n = 2^30)
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracketV2 ProximityGap.SponsorRegimeBracketV2.bls_bracket_v2
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracketV2 ProximityGap.SponsorRegimeBracketV2.prime246_bracket_v2
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracketV2 ProximityGap.SponsorRegimeBracketV2.domain30_bracket_v2
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracketV2 ProximityGap.SponsorRegimeBracketV2.half_mca_fail
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracket ProximityGap.SponsorRegimeBracket.bls_bracket
+
+# Order-three hidden-derivative list bounds
+ArkLib.Research.ProximityGap.Frontier.ThirdOrderOriginBlocks ProximityGap.ThirdOrderOriginBlocks.origin_rank
+ArkLib.Research.ProximityGap.Frontier.ThirdOrderAllWidthLists ProximityGap.ThirdOrderAllWidthLists.production_budget
+ArkLib.Research.ProximityGap.Frontier.ThirdOrderAllWidthLists ProximityGap.ThirdOrderAllWidthLists.bls_production
+
+# Half-rate list failure at 524,288,001 errors for every field below 2^256
+ArkLib.Research.ProximityGap.Frontier.AnchoredHalfRateSponsorList ProximityGap.AnchoredHalfRateSponsorList.sponsor_list_failure

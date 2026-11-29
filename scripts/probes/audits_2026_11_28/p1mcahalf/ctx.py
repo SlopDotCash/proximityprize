@@ -1,0 +1,13 @@
+import sys, re, os
+# usage: ctx.py PATTERN WIDTH FILE...
+pat = re.compile(sys.argv[1])
+w = int(sys.argv[2])
+for f in sys.argv[3:]:
+    try:
+        with open(f, encoding='utf-8', errors='replace') as fh:
+            for i, line in enumerate(fh, 1):
+                for m in pat.finditer(line):
+                    s = max(0, m.start()-w); e = min(len(line), m.end()+w)
+                    print(f"{f}:{i}:[{m.start()}] ...{line[s:e].strip()}...")
+    except IsADirectoryError:
+        pass

@@ -1,0 +1,28 @@
+"""Referee: (32,6,p) census files at p = 257, 353, 449 read as data, every class re-verified as an
+F_p pencil; counts of accidental classes with no antipodal fibre (and none in one parity class)."""
+from rt_lib import Cyc, is_pencil_exps, char0_dependent, order_mod
+N = 32
+cy = Cyc(N)
+for p in (257, 353, 449):
+    path = f'../raw_32_6_{p}.txt'
+    rows, g = [], None
+    for line in open(path):
+        if line.startswith('#'):
+            g = int(line.split('g=')[1].split()[0])
+            continue
+        if line.strip():
+            rows.append([[i for i in range(N) if int(h, 16) >> i & 1] for h in line.split()[:3]])
+    assert order_mod(g, N, p) == N
+    acc = noanti = strict = 0
+    for A, B, C in rows:
+        assert is_pencil_exps(A, B, C, g, p) is not None
+        if char0_dependent(cy, A, B, C):
+            continue
+        acc += 1
+        anti = [set((x + 16) % 32 for x in S) == set(S) for S in (A, B, C)]
+        par = [len({x % 2 for x in S}) == 1 for S in (A, B, C)]
+        if not any(anti):
+            noanti += 1
+            if not any(par):
+                strict += 1
+    print(f'p={p}: classes {len(rows)}, accidental {acc}, no antipodal fibre {noanti}, strict {strict}')

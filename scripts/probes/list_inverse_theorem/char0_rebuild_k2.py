@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Characteristic-0 rebuild of every feasible k = 2 configuration (FEAS lines): read the pairwise agreement points
+(exponents of zeta_16) mod p, solve the linear system (a_i - a_j) + zeta^m (b_i - b_j) = 0 over C for all served pairs
+with c_1 = 0, c_2 = x - 1 (least squares), and check: residual ~ 0, codewords distinct, and every pairwise agreement
+point of the complex solution equals the mod-p one (exact 16th root of unity or none)."""
+import sys, cmath
+import numpy as np
+from itertools import combinations
+from pgtools import Fld, P62
+F = Fld(P62, 16); p = F.p
+z = np.exp(2j * np.pi * np.arange(16) / 16)
+def agr_p(cw, i, j):
+    (ai, bi), (aj, bj) = cw[i], cw[j]
+    if (bi - bj) % p == 0: return None
+    x = (aj - ai) * F.inv(bi - bj) % p
+    return F.idx.get(x)
+ok = bad = 0
+for line in open(sys.argv[1]):
+    if not line.startswith("FEAS"): continue
+    cw = [tuple(int(t) for t in tok.split(':')) for tok in line.split('|')[1].split()]
+    L = len(cw)
+    pat = {(i, j): agr_p(cw, i, j) for i, j in combinations(range(L), 2)}
+    # unknowns: a_j, b_j for j = 2..L-1 (0-based), c_0 = (0,0), c_1 = (-1, 1)
+    nun = 2 * (L - 2)
+    rows, rhs = [], []
+    fixed = {0: (0, 0), 1: (-1, 1)}
+    for (i, j), m in pat.items():
+        if m is None: continue
+        row = np.zeros(nun, dtype=complex); c = 0j
+        for idx, sgn in ((i, 1), (j, -1)):
+            if idx in fixed:
+                a, b = fixed[idx]; c -= sgn * (a + z[m] * b)
+            else:
+                q = idx - 2; row[2 * q] += sgn; row[2 * q + 1] += sgn * z[m]
+        rows.append(row); rhs.append(c)
+    A = np.array(rows); y = np.array(rhs)
+    sol, *_ = np.linalg.lstsq(A, y, rcond=None)
+    res = np.linalg.norm(A @ sol - y)
+    C = [(0, 0), (-1, 1)] + [(sol[2 * q], sol[2 * q + 1]) for q in range(L - 2)]
+    good = res < 1e-8 and np.linalg.matrix_rank(A, tol=1e-9) == nun
+    for (i, j), m in pat.items():
+        (ai, bi), (aj, bj) = C[i], C[j]
+        if abs(bi - bj) < 1e-10:
+            m0 = None
+        else:
+            x = -(ai - aj) / (bi - bj)
+            mm = int(round(cmath.phase(x) * 16 / (2 * cmath.pi))) % 16
+            m0 = mm if abs(x - z[mm]) < 1e-8 else None
+        if m0 != m: good = False
+    ok += good; bad += (not good)
+print(f"{sys.argv[1]}: configurations rebuilt exactly in characteristic 0: {ok}; failed: {bad}")
