@@ -2100,6 +2100,64 @@ theorem locator_delete_three_exceptional_completions {I : Type*} [DecidableEq I]
       · exact hi'.2 (Finset.mem_union.mpr (.inr hit))
       · exact hj'.2 (Finset.mem_union.mpr (.inr hit))
 
+open ProximityGap.IncidenceAffineLines in
+/-- At a fixed anchor pair, disjointness of three-head lines lets us
+retain completions whose anchor and cross triples are all noncollinear. -/
+theorem locator_delete_three_collinear_completions {F I X : Type}
+    [Field F] [Fintype I] [DecidableEq I] [Fintype X] [DecidableEq X]
+    (C : Submodule F (X → F)) (u v : X → F) (γ : I → F)
+    (w : I → X → F) (E : I → Finset X)
+    (hinj : Function.Injective γ) (hw : ∀ i, w i ∈ C)
+    (hE : ∀ i, (E i).card ≤ 223512374)
+    (hagree : ∀ i x, x ∉ E i → w i x = u x + γ i * v x)
+    (hcap : ∀ U V, (@Finset.filter I (OnLine γ w U V)
+      (Classical.decPred _) Finset.univ).card ≤ 3)
+    (hdistance : ∀ z ∈ C, ∀ B : Finset X, B.card < 536870913 →
+      (∀ x ∉ B, z x = 0) → z = 0)
+    (a b : I) (hab : a ≠ b) :
+    let S := (Finset.univ.erase a).erase b
+    ∃ D : Finset I, D.card ≤ 3 ∧
+      (∀ i ∈ S \ D, ¬ CollinearTriple γ w a b i) ∧
+      (∀ i ∈ S \ D, ∀ j ∈ S \ D, i ≠ j →
+        ¬ CollinearTriple γ w a i j ∧ ¬ CollinearTriple γ w b i j) := by
+  classical
+  let S := (Finset.univ.erase a).erase b
+  have hout (i : I) (hi : i ∈ S) : i ≠ a ∧ i ≠ b :=
+    ⟨(Finset.mem_erase.mp (Finset.mem_erase.mp hi).2).1, (Finset.mem_erase.mp hi).1⟩
+  have hu (c i j k l : I) (hci : c ≠ i) (hcj : c ≠ j) (hij : i ≠ j)
+      (hck : c ≠ k) (hcl : c ≠ l) (hkl : k ≠ l)
+      (h₁ : CollinearTriple γ w c i j) (h₂ : CollinearTriple γ w c k l) :
+      ({i, j} : Finset I) = {k, l} :=
+    ProximityGap.RichPencilDisjoint.other_heads_eq_of_collinear_triples
+      C u v γ w Finset.univ E 536870913 223512374 c i j k l hinj (by decide)
+      (Finset.mem_univ _) (Finset.mem_univ _) (Finset.mem_univ _)
+      (Finset.mem_univ _) (Finset.mem_univ _) hci hcj hij hck hcl hkl h₁ h₂
+      (fun i _ => hw i) (fun i _ => hagree i) (fun i _ => hE i) hcap hdistance
+  have hP : ∀ i ∈ S, ∀ j ∈ S, CollinearTriple γ w a b i →
+      CollinearTriple γ w a b j → i = j := by
+    intro i hi j hj h₁ h₂
+    have he := hu a b i b j hab (hout i hi).1.symm (hout i hi).2.symm
+      hab (hout j hj).1.symm (hout j hj).2.symm h₁ h₂
+    have hm : i ∈ ({b, j} : Finset I) := by
+      rw [← he]
+      simp
+    simpa [(hout i hi).2] using hm
+  have hR (c : I) (hc : ∀ i ∈ S, i ≠ c) :
+      ∀ i ∈ S, ∀ j ∈ S, ∀ k ∈ S, ∀ l ∈ S,
+        (i ≠ j ∧ CollinearTriple γ w c i j) →
+        (k ≠ l ∧ CollinearTriple γ w c k l) →
+        ({i, j} : Finset I) = {k, l} := by
+    intro i hi j hj k hk l hl h₁ h₂
+    exact hu c i j k l (hc i hi).symm (hc j hj).symm h₁.1
+      (hc k hk).symm (hc l hl).symm h₂.1 h₁.2 h₂.2
+  obtain ⟨D, hD, hkeep, hcross⟩ := locator_delete_three_exceptional_completions S
+    (CollinearTriple γ w a b) (fun i j => i ≠ j ∧ CollinearTriple γ w a i j)
+    (fun i j => i ≠ j ∧ CollinearTriple γ w b i j) hP
+    (hR a (fun i hi => (hout i hi).1)) (hR b (fun i hi => (hout i hi).2))
+  refine ⟨D, hD, hkeep, fun i hi j hj hne => ⟨?_, ?_⟩⟩
+  · exact fun h => (hcross i hi j hj).1 ⟨hne, h⟩
+  · exact fun h => (hcross i hi j hj).2 ⟨hne, h⟩
+
 /-- Common agreements are the complement of the union of the three exact
 error sets, so the cardinal partition is independent of collinearity. -/
 theorem locator_triple_agreement_partition {X : Type*} [Fintype X] [DecidableEq X]
@@ -2709,3 +2767,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_mean_union_of_bad_witness
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_distinct_agreement_lower_of_error_budget
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_delete_three_exceptional_completions
+#print axioms ProximityGap.MinimumSupportHeadPlane.locator_delete_three_collinear_completions
