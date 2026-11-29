@@ -698,3 +698,24 @@ ArkLib.Research.ProximityGap.Frontier.PolarNonlinearComponentCap ArkLib.Proximit
 
 # Order-32 quarter-rate MCA strictly below Johnson on every field with a 32nd root of unity
 ArkLib.Research.ProximityGap.Frontier.SmoothMu32QuarterPivotFailure ArkLib.ProximityGap.Frontier.SmoothMu32QuarterPivotFailure.smooth_mu32_universal_quarter_pivot_failure
+
+# Length-uniform two-head MCA threshold on every smooth dyadic domain of length >= 2^30
+ArkLib.Research.ProximityGap.Frontier.UniformTwoHeadThreshold ArkLib.ProximityGap.Frontier.UniformTwoHeadThreshold.smooth_rate_uniform_window_of_length
+ArkLib.Research.ProximityGap.Frontier.UniformTwoHeadThreshold ArkLib.ProximityGap.Frontier.UniformTwoHeadThreshold.dyadic_characteristic
+ArkLib.Research.ProximityGap.Frontier.UniformQuarterSaturatedStep ArkLib.ProximityGap.Frontier.UniformQuarterSaturatedStep.smooth_quarter_extended_window
+
+# Second-prime half- and quarter-rate MCA floors from the guarded polar price
+ArkLib.Research.ProximityGap.Frontier.SecondPrimePolarSafety ArkLib.ProximityGap.Frontier.SecondPrimePolarSafety.guarded_polar_component_cap
+ArkLib.Research.ProximityGap.Frontier.SecondPrimePolarSafety ArkLib.ProximityGap.Frontier.SecondPrimePolarSafety.half_polar_safety_extended
+ArkLib.Research.ProximityGap.Frontier.SecondPrimePolarSafety ArkLib.ProximityGap.Frontier.SecondPrimePolarSafety.quarter_polar_safety_extended
+ArkLib.Research.ProximityGap.Frontier.SecondPrimePolarSafety ArkLib.ProximityGap.Frontier.SecondPrimePolarSafety.second_prime_polar_rates
+
+# First-prime quarter-rate MCA reduced to a three-head root score
+ArkLib.Research.ProximityGap.Frontier.CarbonMCAP1QuarterCubicInterval ArkLib.ProximityGap.Frontier.CarbonMCAP1QuarterCubicInterval.over_budget_iff_hasRootScore
+ArkLib.Research.ProximityGap.Frontier.CarbonMCAP1QuarterCubicInterval ArkLib.ProximityGap.Frontier.CarbonMCAP1QuarterCubicInterval.firstPrime_mcaDeltaStar_ge_iff
+
+# Refutation of the draft polynomial MCA conjecture
+ArkLib.Research.ProximityGap.Frontier.CarbonMCAGenConjectureResolution ArkLib.ProximityGap.Frontier.CarbonMCAGenConjectureResolution.not_mcaConjecture
+
+# Heath-Brown--Konyagin energy bound for subgroups with |H|^3 <= p^2
+ArkLib.Research.ProximityGap.Frontier.HeathBrownKonyaginStepanov ProximityGap.HeathBrownKonyaginStepanov.hbk_additive_energy_bound

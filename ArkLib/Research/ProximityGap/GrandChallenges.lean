@@ -641,10 +641,15 @@ conjecture lives inside an `\ignore{…}` block (around line 2030), i.e. it is a
 statement not rendered in the compiled paper. The term-by-term content here is faithful to
 that draft; treat it as tracking a draft conjecture, not a stable rendered theorem.
 
-**Open prize — keep as a named hypothesis.** This is the genuinely open ABF26 Grand Challenge 1
-prize (the beyond-UDR Guruswami–Sudan list-decoder mass bound), the uniform form with constants
-quantified *before* the `∀` over codes. Downstream developments must consume it as an explicit
-hypothesis; do not launder it into a theorem by assuming an equivalent packaged form. Its
+**Refuted (2026-11-29).** `Frontier.CarbonMCAGenConjectureResolution.not_mcaConjecture` proves
+`¬ mcaConjecture` unconditionally, with standard axioms only: it discharges
+`CS25BreakdownBelowConjectureBound` with rate-1/2 codes over binary fields `GF(2^b)` at
+`δ = 1 - (k+1)/n`, where every scalar of one line is bad. Every theorem that takes
+`mcaConjecture` as a hypothesis is therefore vacuous. The counterexample uses slack `1/n` and
+fields that grow with the constants, so it says nothing about polynomial bounds at a constant
+slack, about prime fields at a fixed slack, or about the sponsor's grand challenges, which ask
+for the largest safe radius. This was the uniform form, with constants quantified *before* the
+`∀` over codes, of the beyond-UDR mass bound. Its
 GS-exposed counterpart is `MCAGS.epsMCAgs_prizeBound_conjecture` /
 `GrandChallenge141PrizeMath.epsMCAgsPrizeUniformConjecture`. Tracking: Issue #141. -/
 def mcaConjecture : Prop :=

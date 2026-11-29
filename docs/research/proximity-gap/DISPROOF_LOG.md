@@ -1,5 +1,24 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## [mca-conjecture-draft-refuted] 2026-11-29
+
+The Lean Prop `ProximityGap.GrandChallenges.mcaConjecture`, the ABF26 §4.5 draft conjecture from an
+`\ignore` block, is false: there are no constants `c₁, c₂, c₃` with
+`epsMCA ≤ n^{c₁} / (q ρ^{c₂} η^{c₃})` for every Reed–Solomon code over every finite field, every
+`k > 0` and every `δ < 1 - ρ`. `CarbonMCAGenConjectureResolution.cs25BreakdownBelowConjectureBound_holds`
+proves the named Prop `CS25BreakdownBelowConjectureBound` with rate-1/2 codes over `GF(2^b)` at
+`δ = 1 - (k+1)/n`, where one line is entirely bad, and `not_mcaConjecture` concludes. The same file
+refutes a smooth prime-field restriction at every prize rate (`not_smoothPrimeMcaConjectureAtRate`).
+All printed declarations use only `propext`, `Classical.choice` and `Quot.sound`.
+
+Consequences: every `..._of_mcaConjecture` theorem in `GrandChallenges.lean`, `MCAConjectureProgress.lean`,
+`LegacyWorkbench.lean` and `Lattice2/Witnesses.lean` is vacuous. Scope: the slack is `1/n` and the
+field grows with the constants, so this says nothing about polynomial bounds at constant slack, about
+prime fields at fixed slack, or about `δ*` at the benchmark fields; it is not a resolution of either
+grand challenge.
+[Lean refutation](../../../ArkLib/Research/ProximityGap/Frontier/CarbonMCAGenConjectureResolution.lean) ·
+[Note](carbon-mcagen-conjecture-resolution.md)
+
 ## [164-hensel-succ-term-weight-residuals-false] 2026-11-27
 
 Both `(A.1)` per-term weight residuals of the BCIKS20 Hensel numerator are false as stated:

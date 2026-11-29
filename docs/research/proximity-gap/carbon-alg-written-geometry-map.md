@@ -33,8 +33,10 @@ the surfaces, the factor accounting (`TwoSurfaceFactorAccounting.two_surface_acc
 rich-head and core-union bounds, the counting half of the tangent bound
 (`TangentHeadCount.tangent_head_population_nat`), and every finite allocation. The pipeline is
 kernel-checked **except** for one per-component price, the `NonlinearComponentCap` interface in
-`TwoSurfaceFactorAccounting`. Nothing in the tree discharges that interface for any price yet.
-Packet L1d (`LogarithmicComponentCap`) does not exist.
+`TwoSurfaceFactorAccounting`. *Correction (2026-11-29):* this sentence is out of date.
+`Frontier/LogarithmicComponentCap.lean` proves the interface for `logDerivPrice`, and
+`SecondPrimeUnconditionalSafety` and `SecondPrimePolarSafety` apply it. The ordinary logarithmic
+price already suffices for the eighth-rate floor 671,088,640 (`SecondPrimeEighthAssembly.eighth_badCount_le`).
 
 The price needs three inputs for each irreducible nonlinear common factor `F`:
 

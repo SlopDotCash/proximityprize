@@ -112,25 +112,74 @@ at the four rates, against Johnson `0.7071, 0.5, 0.3536, 0.25`.
 
 ### The sponsor's regime, `n = 2^30`, `q` about `2^256`, `B = 2^128`
 
-| Rate | proved safe radius | proved unsafe radius | window width |
+Kernel-checked brackets for every prime `P_BLS <= p < 2^256` with a smooth domain of order
+`2^30`, at every width: [largest error count proved safe, smallest error count proved to
+fail]. From the [sponsor-regime scoping](surveys/2026-11-29-sponsor-regime-scoping.md), which
+names the theorem behind every entry.
+
+| Rate | List | MCA | List radii |
 |---|---|---|---|
-| 1/2 | `0.3101 - o(1)` | `0.49219` | `0.18` |
-| 1/4 | `0.5312 - o(1)` | `0.74219` | `0.21` |
-| 1/8 | `0.6809 - o(1)` | `0.86719` | `0.19` |
-| 1/16 | `0.7819 - o(1)` | `0.93359` | `0.15` |
+| 1/2 | [338,952,192; 528,482,305] | [332,922,880; 528,482,305] | [0.3157; 0.4922] |
+| 1/4 | [581,959,680; 796,917,761] | [570,425,344; 796,917,761] | [0.5420; 0.7422] |
+| 1/8 | [743,964,672; 931,135,489] | [734,003,200; 931,135,489] | [0.6929; 0.8672] |
+| 1/16 | [850,657,280; 1,002,438,657] | [843,055,104; 1,002,438,657] | [0.7922; 0.9336] |
+
+Safety comes from first- and second-order hidden-derivative interpolation
+(`SecondOrderAllWidthLists.production_budget`, `ScaledSquarefreeSafety.uniform_security`,
+`StratifiedSecondOrderProduction`); the three lower-rate MCA floors shown are proved for the
+BLS12-381 scalar field and drop to 570,163,200 / 731,119,616 / 839,385,088 for every prime above
+`2^246`. Failure comes from the reserved-fibre construction (`SmoothReservedListBoundary`,
+`SmoothReservedMcaBoundary`). No single Lean theorem states the whole bracket yet; the
+scoping note gives the assembly. Order-three interpolation would raise the list floors to
+343,791,976 / 589,897,482 / 752,565,291 / 859,049,193 with one missing theorem (an order-three
+origin rank bound); order-three MCA cannot fit the budget at this length, because each stage
+costs a factor `(2k)^4`.
 
 So the sponsor's first question ("is `delta*` greater than Johnson") has the proved answer
-**yes** in large characteristic once `eps* q` exceeds a constant times `n^2`, and the
-kernel-checked answer **no** for MCA at the benchmark prime `P1`. The second question ("how
-close to capacity") is open by the widths in the last column.
+**yes** for both challenges at all four rates in this field range, and the kernel-checked answer
+**no** for MCA at the benchmark prime `P1`. The second question ("how close to capacity") is
+open: the windows have width 0.14 to 0.21.
 
 ### The benchmark cells, `n = 2^30`
 
-The current table is maintained in [full-prize-review.md](full-prize-review.md). Three of
-eight MCA integers are exact. The five open MCA cells and eight list cells are intervals.
-List lower endpoints now move by first-order differential methods at budgets of a few
-`n`; MCA lower endpoints at rates 1/2 and 1/4 on `P1` are blocked by the existence question
-of Section 5.3.
+Status after the independent audits of 2026-11-28 (eight referee reports, one per group of
+cells; no mathematical error was found in any endpoint chain). "Lean" is the interval certified
+by kernel-checked theorems end to end on the named code; "written" endpoints are proofs that the
+auditors reconstructed without finding a gap. The table in
+[full-prize-review.md](full-prize-review.md) shows the written intervals.
+
+| Cell | Table interval | Lean end to end | Written-only part |
+|---|---|---|---|
+| P1 MCA 1/2 | [268,435,457; 313,174,699] | same | none |
+| P1 MCA 1/4 | [447,392,428; 480,946,859] | same | none |
+| P1 MCA 1/8 | 536,870,912 exact | same | none |
+| P1 MCA 1/16 | 536,870,912 exact | same | none |
+| P2 MCA 1/2 | [313,250,001; 380,283,564] | [309,812,501; 380,283,564] | lower end |
+| P2 MCA 1/4 | [534,425,001; 553,648,129] | [529,407,001; 553,648,129] | lower end |
+| P2 MCA 1/8 | [671,088,640; 679,477,248] | same | none |
+| P2 MCA 1/16 | 715,827,882 exact | same | none |
+| P1 list 1/2 | [319,373,769; 500,520,279] | [314,491,700; 500,520,279] | lower end |
+| P2 list 1/2 | [321,048,806; 502,025,926] | [314,491,713; 502,025,926] | lower end |
+| P1 list 1/4 | [540,186,852; 771,728,657] | [536,870,914; 771,751,937] | both ends |
+| P2 list 1/4 | [549,755,814; 771,741,384] | [536,870,914; 771,751,937] | both ends |
+| P1 list 1/8 | [707,327,427; 920,811,049] | [694,116,763; 922,746,881] | both ends |
+| P2 list 1/8 | [709,206,475; 921,826,181] | [694,116,790; 922,746,881] | both ends |
+| P1 list 1/16 | [819,801,883; 989,855,734] | [805,306,371; 989,855,745] | both ends |
+| P2 list 1/16 | [820,050,001; 989,855,741] | [805,306,403; 989,855,745] | both ends |
+
+The written list upper ends depend on exact censuses run by in-tree C++ or Python programs;
+the auditors reproduced their small controls but not every production run. The written list
+lower ends use the differential-equation method of Section 5.1 with first integrals of small
+degree. The main formalisation gaps they list are a multi-point resultant intersection bound,
+the specialisation of tame covers, and the interleaved-to-scalar reduction.
+
+Two of the open MCA cells now reduce to single algebraic quantities. On `P1` at rate 1/4,
+`CarbonMCAP1QuarterCubicInterval` proves that on the window `[447,392,428; 459,815,893]` the
+first failure is `447,392,428 + ceil((805,306,361 - S)/6)` whenever the maximal three-head root
+score `S = max 2[r(P)+r(Q)+r(P-Q)] - 3 max(deg P, deg Q)` over coprime `P, Q` of degree at most
+268,435,454 is at least 730,765,571 (`r` counts roots in the subgroup); a full split pencil
+gives `S = 805,306,362`, and the best known pair, pulled back from 16 sites, gives `9n/16`. On
+`P1` at rate 1/2 the first unresolved count is equivalent to a punctured four-word list.
 
 ## 4. The attack side is universal, dyadic, and binding
 
@@ -185,10 +234,12 @@ What is actually proved toward it, in increasing strength of hypothesis on the c
 Hidden-derivative interpolation of order `d` forces every list member to satisfy one
 differential equation `Q(X, f, f', ..., f^{(d)}) = 0`, and Bezout-type counting bounds the
 solutions of degree below `k` by `n^{O(d)}`. The reach of order `d` at rate 1/2 is the
-radius `0.3101, 0.3182, 0.3230, 0.3258, ..., 0.3283` for `d = 1, 2, 3, 4, ..., 6` and
+radius `0.3101, 0.3182, 0.3239, 0.3282` for `d = 1, 2, 3, 4` (corrected 2026-11-29 from exact finite-`m` optima) and
 `0.3379` at `d = 12` [C, in-tree]; asymptotically the gap decays like `1.5/ln d`. With
-`B = n^{4.27}` at most `d = 3` or `4` is affordable, so this method cannot pass radius about
-`0.33` at rate 1/2 in the sponsor's regime, whatever the constants.
+`B = 2^128` at `n = 2^30` the exact budget accounting allows order 3 for lists (reach
+0.3202 at rate 1/2) and order 1 for MCA at rate 1/2 (0.3101; order 2 MCA is budget-limited
+at 0.3062 there, and order 3 MCA does not fit at any rate), so this method cannot pass
+radius about 0.33 at rate 1/2 in the sponsor's regime.
 
 ### 5.2 Rational centres with `r >= n/8`: exact, by norm descent [L + P]
 
