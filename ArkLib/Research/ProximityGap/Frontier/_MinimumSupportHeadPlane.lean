@@ -2158,6 +2158,83 @@ theorem locator_delete_three_collinear_completions {F I X : Type}
   · exact fun h => (hcross i hi j hj).1 ⟨hne, h⟩
   · exact fun h => (hcross i hi j hj).2 ⟨hne, h⟩
 
+open ProximityGap.IncidenceAffineLines in
+set_option maxHeartbeats 1000000 in
+/-- The local surplus bound follows from polynomial evaluations with
+exact errors once the three-head line cap is available. -/
+theorem first_sponsor_pair_surplus_of_polynomial_heads {I X F K : Type}
+    [Fintype I] [DecidableEq I] [Fintype X] [DecidableEq X]
+    [Field F] [Field K] [DecidableEq F]
+    (f : F[X] →+* K) (hf : Function.Injective f) (z : X ↪ F)
+    (C : Submodule F (X → F)) (u v : X → F) (γ : I ↪ F)
+    (w : I → F[X]) (E : I → Finset X)
+    (hb : Fintype.card I = 1073741825) (hn : Fintype.card X = 1073741824)
+    (hw : ∀ i, (w i).natDegree ≤ 536870911)
+    (hwC : ∀ i, (fun x => (w i).eval (z x)) ∈ C)
+    (hE : ∀ i, (E i).card ≤ 223512374)
+    (hexact : ∀ i x, x ∈ E i ↔ (w i).eval (z x) ≠ u x + γ i * v x)
+    (hcap : ∀ U V, (@Finset.filter I
+      (OnLine γ (fun i x => (w i).eval (z x)) U V)
+      (Classical.decPred _) Finset.univ).card ≤ 3)
+    (hdistance : ∀ y ∈ C, ∀ B : Finset X, B.card < 536870913 →
+      (∀ x ∉ B, y x = 0) → y = 0)
+    (a b : I) (hab : a ≠ b) :
+    (1073741825 - 2 - 80003 : ℚ) *
+      ((first_sponsor_locator_width (E a ∪ E b).card - 100003) / 3) ≤
+      ∑ i ∈ (Finset.univ.erase a).erase b,
+        (((((E a ∪ E b) ∪ E i).card - 536870913 : ℕ)) : ℚ) := by
+  classical
+  let W : I → X → F := fun i x => (w i).eval (z x)
+  have hag (i : I) (x : X) (hx : x ∉ E i) : W i x = u x + γ i * v x := by
+    by_contra h
+    exact hx ((hexact i x).mpr h)
+  let T := fun i => (E i)ᶜ
+  have hT (i : I) (x : X) (hx : x ∈ T i) : W i x = u x + γ i • v x :=
+    hag i x (Finset.mem_compl.mp hx)
+  have hdist {i j k : I} (hij : i ≠ j) (hbad : ¬ CollinearTriple γ W i j k) :
+      536870913 ≤ ((E i ∪ E j) ∪ E k).card := by
+    have h := error_union_gt_of_noncollinear γ W γ.injective C 536870912
+      (fun y hy ⟨B, hB, hyB⟩ => hdistance y hy B (by omega) hyB)
+      T u v hij (hwC i) (hwC j) (hwC k) (hT i) (hT j) (hT k) hbad
+    simpa only [T, compl_compl] using h
+  obtain ⟨D, hD, hkeep, hcross⟩ := locator_delete_three_collinear_completions
+    C u v γ W E γ.injective hwC hE hag hcap hdistance a b hab
+  let S := (Finset.univ.erase a).erase b
+  have hba : b ∈ (Finset.univ : Finset I).erase a :=
+    Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ _⟩
+  have hS : S.card = 1073741825 - 2 := by
+    simp only [S, Finset.card_erase_of_mem hba, Finset.card_erase_of_mem (Finset.mem_univ a),
+      Finset.card_univ, hb]
+  have hout (i : I) (hi : i ∈ S \ D) : i ≠ a ∧ i ≠ b := by
+    have h := Finset.mem_erase.mp (Finset.mem_sdiff.mp hi).1
+    exact ⟨(Finset.mem_erase.mp h.2).1, h.1⟩
+  have hlabel : γ a ≠ γ b := fun h => hab (γ.injective h)
+  obtain ⟨U, V, hU, hV, hUa, hUb⟩ := locator_code_pencil_of_anchors
+    (w a) (w b) (γ a) (γ b) 536870911 hlabel (hw a) (hw b)
+  have onPencil (i : I) (h : U + Polynomial.C (γ i) * V = w i) :
+      OnLine γ W (fun x => U.eval (z x)) (fun x => V.eval (z x)) i := by
+    funext x
+    have h' := congrArg (fun p : F[X] => p.eval (z x)) h
+    simpa [W, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Polynomial.eval_add,
+      Polynomial.eval_mul, Polynomial.eval_C] using h'.symm
+  have errorsOf (i : I) (h : U + Polynomial.C (γ i) * V = w i) (x : X) :
+      x ∈ E i ↔ U.eval (z x) + γ i * V.eval (z x) ≠ u x + γ i * v x := by
+    rw [hexact]
+    have h' := congrArg (fun p : F[X] => p.eval (z x)) h
+    rw [← h']
+    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C]
+  refine first_sponsor_exact_pair_surplus f hf z (E a) (E b) E U V w u v
+    (γ a) (γ b) γ S D hS hD hlabel hn hU hV (fun i _ => hw i)
+    (fun i hi h => (hout i hi).1 (γ.injective h))
+    (fun i hi h => (hout i hi).2 (γ.injective h)) ?_
+    (errorsOf a hUa) (errorsOf b hUb) (fun i _ => hexact i) (hE a) (hE b)
+    (fun i _ => hE i) (fun i hi => hdist hab (hkeep i hi)) ?_
+  · intro i hi heq
+    exact hkeep i hi ⟨_, _, onPencil a hUa, onPencil b hUb, onPencil i heq.symm⟩
+  · intro i hi j hj hij
+    have h := hcross i hi j hj hij
+    exact ⟨hdist (hout i hi).1.symm h.1, hdist (hout i hi).2.symm h.2⟩
+
 /-- Common agreements are the complement of the union of the three exact
 error sets, so the cardinal partition is independent of collinearity. -/
 theorem locator_triple_agreement_partition {X : Type*} [Fintype X] [DecidableEq X]
@@ -2768,3 +2845,4 @@ end ProximityGap.MinimumSupportHeadPlane
 #print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_distinct_agreement_lower_of_error_budget
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_delete_three_exceptional_completions
 #print axioms ProximityGap.MinimumSupportHeadPlane.locator_delete_three_collinear_completions
+#print axioms ProximityGap.MinimumSupportHeadPlane.first_sponsor_pair_surplus_of_polynomial_heads
