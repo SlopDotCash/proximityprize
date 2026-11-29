@@ -195,6 +195,7 @@ import ArkLib.Research.ProximityGap.Frontier.CarbonListSmoothFoldedRigidity
 import ArkLib.Research.ProximityGap.Frontier.CarbonListTightFirstOrder
 import ArkLib.Research.ProximityGap.Frontier.CarbonListWeightedCubicDeficit
 import ArkLib.Research.ProximityGap.Frontier.CarbonMCAGenConjectureResolution
+import ArkLib.Research.ProximityGap.Frontier.CarbonMCAGenCurveIntervals
 import ArkLib.Research.ProximityGap.Frontier.CarbonMCAGenSmoothThresholdCurves
 import ArkLib.Research.ProximityGap.Frontier.CarbonMCAP1HalfQuarticInterval
 import ArkLib.Research.ProximityGap.Frontier.CarbonMCAP1QuarterCubicInterval
@@ -685,6 +686,8 @@ import ArkLib.Research.ProximityGap.Frontier.LinearPencilFreshLabels
 import ArkLib.Research.ProximityGap.Frontier.ListAtBinomialExtremalTwo
 import ArkLib.Research.ProximityGap.Frontier.ListBudgetOne
 import ArkLib.Research.ProximityGap.Frontier.ListCenterEntropyCeiling
+import ArkLib.Research.ProximityGap.Frontier.ListCongruenceEighthDP
+import ArkLib.Research.ProximityGap.Frontier.ListCongruenceEighthR16
 import ArkLib.Research.ProximityGap.Frontier.ListInterpolationBoundary
 import ArkLib.Research.ProximityGap.Frontier.ListQuasirandomConcentration
 import ArkLib.Research.ProximityGap.Frontier.ListScalarExtension

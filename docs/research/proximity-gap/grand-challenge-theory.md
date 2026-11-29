@@ -174,8 +174,8 @@ auditors reconstructed without finding a gap. The table in
 | P2 list 1/2 | [321,048,806; 502,025,926] | [314,491,713; 502,025,926] | lower end |
 | P1 list 1/4 | [540,186,852; 771,728,657] | [536,870,914; 771,751,937] | both ends |
 | P2 list 1/4 | [549,755,814; 771,741,384] | [536,870,914; 771,751,937] | both ends |
-| P1 list 1/8 | [707,327,427; 920,811,049] | [694,116,763; 922,746,881] | both ends |
-| P2 list 1/8 | [709,206,475; 921,826,181] | [694,116,790; 922,746,881] | both ends |
+| P1 list 1/8 | [707,327,427; 920,649,729] | [694,116,763; 920,649,729] | lower end |
+| P2 list 1/8 | [709,206,475; 921,814,814] | [694,116,790; 921,814,814] | lower end |
 | P1 list 1/16 | [819,801,883; 989,855,734] | [805,306,371; 989,855,745] | both ends |
 | P2 list 1/16 | [820,050,001; 989,855,741] | [805,306,403; 989,855,745] | both ends |
 
@@ -409,8 +409,9 @@ an error in tree.
 ## 8. Conjectured answers and the precise missing theorems
 
 The attack side wins at every open benchmark cell. Two independent studies (2026-11-28)
-predict that the true first failing counts are the current **upper** endpoints of the table,
-and name the single statements that would prove it.
+predict that the true first failing counts are the **upper** endpoints of the table, and name
+the single statements that would prove it. The list prediction has since failed at rate 1/8
+(below).
 
 **MCA** ([threshold law](surveys/2026-11-28-mca-threshold-law.md)). One exact linear program
 over head configurations (quotient coincidence partitions, foreign directions, locator
@@ -438,9 +439,14 @@ the specific gap above `3n/16` ([report](surveys/2026-11-29-cubic-benefit-char0.
 
 **Lists** ([structured profile](surveys/2026-11-28-structured-profile.md)). Conjecture E: the
 first failing list count equals the optimum over anchored product centres at the crossing
-quotient level `s* = 64, 64, 128, 128`, i.e. the table's upper endpoints 500,520,279 /
-502,025,926 / 771,728,657 / 771,741,384 / 920,811,049 / 921,826,181 / 989,855,734 / 989,855,741
-(confidence highest at rate 1/16 on P2). Exact small-quotient censuses support it: on
+quotient level `s* = 64, 64, 128, 128`, which the study evaluated as the then upper endpoints
+500,520,279 / 502,025,926 / 771,728,657 / 771,741,384 / 920,811,049 / 921,826,181 / 989,855,734 /
+989,855,741. **Its rate-1/8 integers are refuted.** The sixteen-anchor congruence allocation of
+`ListCongruenceEighthR16` (kernel-checked 2026-11-29: 17 full fibres of `mu_128`, sixteen reserved
+anchor fibres, three weight families, a kernel-evaluated overlap bound) fails at 920,649,729
+and 921,814,814 errors, below the predicted values. The structural part survives only with the
+family enlarged to multi-anchor allocations at level `s*`, and the integers at the other rates
+are best-known allocations of the smaller family, not certified optima. Exact small-quotient censuses support it: on
 `mu_16` at rate 1/2 and agreement 9 the maximum list is 715, attained only by product-class
 centres. The missing theorem is an **inverse theorem at gap `2/s*`**: an over-budget list is a
 pullback of a quotient list with one reserved fibre and anchor sites (Step A of Section 7).

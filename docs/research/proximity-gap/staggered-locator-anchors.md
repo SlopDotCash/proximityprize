@@ -1,5 +1,8 @@
 # Additional serving fibers for eighth-rate lists
 
+> **Superseded (2026-11-29).** The kernel-checked ceilings 920,649,729 and 921,814,814 of
+> [`ListCongruenceEighthR16`](list-congruence-upper-bounds.md) are lower than both values below.
+
 At length $2^{30}$ and rate $1/8$, explicit scalar centers exceed both designated list budgets at the following error counts. These first-failure ceilings extend to every positive interleaving width by repeating a scalar row. The exact first failures remain open. [Earlier regular-fiber construction](rotated-locator-union.md) · [Antipodal backup construction](antipodal-locator-backup.md) · [Verifier](../../../scripts/probes/probe_staggered_locator_anchors.py)
 
 | Field | First failure at or before | Distinct words at least | Budget |
