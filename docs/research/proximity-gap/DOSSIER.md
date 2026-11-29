@@ -11,13 +11,14 @@ the precise missing theorems is [grand-challenge-theory.md](grand-challenge-theo
 supersedes the narrative status below where they differ; the numerical ledger remains
 [PROGRESS.md](PROGRESS.md) and the reviewer's table [full-prize-review.md](full-prize-review.md).
 
-- **Sponsor regime.** One kernel-checked theorem brackets both challenges at all four rates for
+- **Sponsor regime.** Kernel-checked theorems bracket both challenges at all four rates for
   every prime $P_{\mathrm{BLS}}\le p<2^{256}$ and every smooth domain of order $2^{30}$, at every
-  width: first failing list counts in [343,717,678; 524,288,001], [589,792,335; 796,917,761],
-  [752,465,496; 931,135,489], [858,958,761; 1,002,438,657], and MCA counts in
+  width: first failing list counts in [344,324,637; 524,288,001], [590,526,858; 796,917,761],
+  [753,349,118; 931,135,489], [859,955,370; 1,002,438,657], and MCA counts in
   [332,922,881; 524,288,001], [570,425,345; 796,917,761], [734,003,201; 931,135,489],
-  [843,055,105; 1,002,438,657], in descending rate order.
-  [Theorem](../../../ArkLib/Research/ProximityGap/Frontier/SponsorRegimeBracketV2.lean)
+  [843,055,105; 1,002,438,657], in descending rate order. For $p<2^{255}$ both rate-1/2
+  ceilings drop to 524,287,992.
+  [Theorem](../../../ArkLib/Research/ProximityGap/Frontier/SponsorRegimeBracketV4.lean)
 - **Benchmark cells.** Three MCA cells are exact. The other thirteen are bracketed, and eight
   referee audits found no mathematical error in any endpoint chain
   ([audits](audits/README.md)). The rate-$1/8$ list ceilings 920,649,729 and 921,814,814 are
