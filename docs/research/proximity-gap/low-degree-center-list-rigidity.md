@@ -8,12 +8,12 @@ Write $n=2^{30}$, $q=n/4$, $H=\mu_n\subset\mathbb F_p$, and let $k$ be the messa
 |---:|:---|---:|---:|---:|---:|
 | $1/2$ | first | 319,373,769 | 754,368,055 | 83,279,415 | 3 |
 | $1/2$ | second | 321,048,806 | 752,693,018 | 81,604,378 | 3 |
-| $1/4$ | first | 540,145,825 | 533,595,999 | 130,942,815 | 3 |
+| $1/4$ | first | 540,186,852 | 533,554,972 | 130,901,788 | 3 |
 | $1/4$ | second | 549,755,814 | 523,986,010 | 121,332,826 | 3 |
 | $1/8$ | first | 707,327,427 | 366,414,397 | 97,978,941 | 3 |
 | $1/8$ | second | 709,206,475 | 364,535,349 | 96,099,893 | 3 |
 | $1/16$ | first | 819,801,883 | 253,939,941 | 52,613,349 | 1 |
-| $1/16$ | second | 819,801,883 | 253,939,941 | 52,613,349 | 1 |
+| $1/16$ | second | 820,050,001 | 253,691,823 | 52,365,231 | 1 |
 
 The first unresolved errors and the unrestricted failure brackets come from the [prize review](full-prize-review.md). The determinant method below specializes the [integer norm bound](../../../ArkLib/Research/ProximityGap/Frontier/DyadicFoldedNorm.lean) already used for [small quotient locator families](dyadic-locator-degree-caps.md). The additional point at full length is to descend after each lift. The shorter vector still has entries in $\{-1,0,1\}$. Its energy bound decreases at each step.
 
