@@ -22,7 +22,7 @@ jobs:
           fetch-depth: 0
       - name: Check exact triple budget arithmetic
         run: python3 scripts/probes/probe_incidence_triple_budget.py
-      - uses: leanprover/lean-action@v1.7.0
+      - uses: leanprover/lean-action@v1.7.1
         with:
           auto-config: false
           build: false
