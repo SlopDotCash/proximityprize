@@ -95,7 +95,7 @@ jobs:
         run: uv run --no-project --python 3.12 python scripts/repair-lake-cache.py
 
       - name: Set up Lean environment
-        uses: leanprover/lean-action@v1.7.0
+        uses: leanprover/lean-action@v1.7.1
         with:
           auto-config: false
           build: false
