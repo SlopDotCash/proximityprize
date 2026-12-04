@@ -66,12 +66,13 @@ def build_dependency_graph(lean_files: List[str], root_dir: str) -> Dict[str, Li
     for file_path in lean_files:
         module_name = file_to_module[file_path]
         imports = parse_imports(file_path)
+        graph.setdefault(module_name, [])
 
         for imp in imports:
             # Handle both external (Mathlib) and internal (ArkLib) imports
             if imp.startswith('ArkLib.'):
-                # Internal import - add to graph
-                graph[imp].append(module_name)
+                # Internal import: edge from the importing module to its dependency
+                graph[module_name].append(imp)
             # Note: External imports like Mathlib are not added to internal graph
 
     return dict(graph)
