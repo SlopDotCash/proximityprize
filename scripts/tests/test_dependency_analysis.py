@@ -29,7 +29,7 @@ class DependencyAnalysisTests(unittest.TestCase):
             self.assertEqual(gdg.normalize_module_name(alias, root), "ArkLib.Alias")
             self.assertEqual(
                 gdg.build_dependency_graph([str(alias)], str(root)),
-                {"ArkLib.Core": ["ArkLib.Alias"]},
+                {"ArkLib.Alias": ["ArkLib.Core"]},
             )
 
     def test_normalize_module_name_cross_platform(self):
