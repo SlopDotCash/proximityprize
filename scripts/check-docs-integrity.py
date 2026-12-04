@@ -21,6 +21,8 @@ CLAUDE_PATH = REPO_ROOT / "CLAUDE.md"
 AGENTS_PATH = REPO_ROOT / "AGENTS.md"
 
 MARKDOWN_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
+# Reference-style link definitions: `[label]: target` (footnotes `[^label]:` are not links).
+REFERENCE_LINK_RE = re.compile(r"(?m)^ {0,3}\[(?!\^)[^\]]+\]:[ \t]*(<[^>\n]+>|\S+)")
 FENCE_START_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 INLINE_CODE_RE = re.compile(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)")
 
@@ -144,7 +146,7 @@ def check_claude_symlink() -> list[str]:
 
 
 def resolve_link(source_file: Path, raw_target: str) -> Path | None:
-    target = raw_target.strip().strip("`")
+    target = raw_target.strip().strip("`").strip("<>")
     if not target or "://" in target or target.startswith("mailto:"):
         return None
 
@@ -166,8 +168,11 @@ def check_markdown_links() -> list[str]:
         text = doc_file.read_text(encoding="utf-8")
         # Links in comments and fenced examples are not active Markdown links.
         text = visible_markdown(text)
+        # Reference definitions are line-anchored, so read them before inline-code
+        # removal can pull a mid-line `[label]:` to the start of a line.
+        targets = REFERENCE_LINK_RE.findall(text)
         text = INLINE_CODE_RE.sub("", text)
-        for raw_target in MARKDOWN_LINK_RE.findall(text):
+        for raw_target in MARKDOWN_LINK_RE.findall(text) + targets:
             resolved = resolve_link(doc_file, raw_target)
             if resolved is None:
                 continue
