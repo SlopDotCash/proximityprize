@@ -46,7 +46,7 @@ def _parse_optional_bool(value: str | None) -> bool | None:
 def _positive_int(value: str | int | None, field: str, *, optional: bool = False) -> int | None:
     if value is None and optional:
         return None
-    if isinstance(value, bool):
+    if isinstance(value, bool) or isinstance(value, float):
         raise MetadataError(f"{field} must be a positive integer")
     try:
         parsed = int(value)  # type: ignore[arg-type]
@@ -132,7 +132,7 @@ def build_metadata() -> dict[str, Any]:
 
 def validate_metadata(value: Any) -> dict[str, Any]:
     root = _mapping(value, "metadata")
-    if root.get("schema_version") != SCHEMA_VERSION:
+    if type(root.get("schema_version")) is not int or root.get("schema_version") != SCHEMA_VERSION:
         raise MetadataError(
             f"unsupported timing metadata schema {root.get('schema_version')!r}; "
             f"expected {SCHEMA_VERSION}"
@@ -144,8 +144,8 @@ def validate_metadata(value: Any) -> dict[str, Any]:
     cache = _mapping(root.get("cache"), "cache")
     runner = _mapping(root.get("runner"), "runner")
 
-    _positive_int(run.get("id"), "run.id")
-    _positive_int(run.get("attempt"), "run.attempt")
+    run["id"] = _positive_int(run.get("id"), "run.id")
+    run["attempt"] = _positive_int(run.get("attempt"), "run.attempt")
     _string(run.get("event"), "run.event")
     _optional_sha(git.get("head_sha"), "git.head_sha")
     _optional_sha(git.get("checkout_sha"), "git.checkout_sha")
@@ -169,7 +169,8 @@ def validate_metadata(value: Any) -> dict[str, Any]:
     for field in ("image_os", "image_version"):
         if runner.get(field) is not None:
             _string(runner.get(field), f"runner.{field}")
-    _positive_int(runner.get("cores"), "runner.cores", optional=True)
+    if "cores" in runner:
+            runner["cores"] = _positive_int(runner.get("cores"), "runner.cores", optional=True)
     return root
 
 
