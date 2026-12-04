@@ -52,19 +52,25 @@ def research_imports(text: str) -> list[tuple[int, str]]:
 
 
 def _import_continuation(lines: list[str], start: int) -> list[tuple[int, str]]:
-    """Module tokens of an `import` whose identifier was not on that line."""
+    """Module tokens of an `import` whose identifier was not on that line.
+
+    Blank lines and comment-only lines are trivia in Lean, so the module name
+    may follow them (as may the `all` keyword); keep skipping them until a
+    line with a token or the next command.
+    """
     cursor = start
-    if cursor < len(lines) and lines[cursor].strip() == 'all':
-        cursor += 1
-    if cursor >= len(lines):
-        return []
-    stripped = lines[cursor].strip()
-    if not stripped or _NEXT_COMMAND.match(stripped):
-        return []
-    tokens = stripped.split()
-    if tokens and tokens[0] == 'all':
-        tokens = tokens[1:]
-    return [(cursor + 1, module) for module in tokens]
+    while cursor < len(lines):
+        stripped = lines[cursor].strip()
+        if not stripped or stripped == 'all':
+            cursor += 1
+            continue
+        if _NEXT_COMMAND.match(stripped):
+            return []
+        tokens = stripped.split()
+        if tokens[0] == 'all':
+            tokens = tokens[1:]
+        return [(cursor + 1, module) for module in tokens]
+    return []
 
 
 def production_sources(root: Path) -> list[Path]:

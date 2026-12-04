@@ -102,6 +102,17 @@ class ResearchCoverage(unittest.TestCase):
                                     [(3, 'ArkLib.Research.Secret')]),
             'legacy root': ('import\n  «Research».Secret\n',
                             [(2, '«Research».Secret')]),
+            'blank line between': ('import\n\n  ArkLib.Research.Secret\n',
+                                   [(3, 'ArkLib.Research.Secret')]),
+            'line comment between': ('import\n-- why the gap\n  ArkLib.Research.Secret\n',
+                                     [(3, 'ArkLib.Research.Secret')]),
+            'block comment between': ('import\n/- a note -/\n  ArkLib.Research.Secret\n',
+                                      [(3, 'ArkLib.Research.Secret')]),
+            'multi-line block comment between': (
+                'import\n/- a note\nspanning lines -/\n  ArkLib.Research.Secret\n',
+                [(4, 'ArkLib.Research.Secret')]),
+            'blank lines then all': ('import\n\nall\nArkLib.Research.Secret\n',
+                                     [(4, 'ArkLib.Research.Secret')]),
         }
         for name, (source, expected) in cases.items():
             with self.subTest(name=name):
@@ -112,6 +123,10 @@ class ResearchCoverage(unittest.TestCase):
             'import ArkLib.Basic\ntheorem t : True := trivial\n'), [])
         self.assertEqual(boundary.research_imports(
             'import\ntheorem usesResearch : True := trivial\n'), [])
+        self.assertEqual(boundary.research_imports(
+            'import\n\ntheorem usesResearch : True := trivial\n'), [])
+        self.assertEqual(boundary.research_imports(
+            'import\n-- a note\ntheorem usesResearch : True := trivial\n'), [])
         self.assertEqual(boundary.research_imports(
             'def s := "import\n  ArkLib.Research.Secret"\nimport ArkLib.Basic\n'), [])
 
