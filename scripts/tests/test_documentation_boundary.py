@@ -55,6 +55,25 @@ class DocumentationBoundaryTests(unittest.TestCase):
         self.assertEqual(self.checker.check_markdown_links(),
                          ["Broken link in docs/example.md: missing-real.md"])
 
+    def test_reference_style_link_definitions_are_checked(self):
+        docs = self.root / "docs"
+        docs.mkdir()
+        (self.root / "AGENTS.md").write_text("")
+        (self.root / "README.md").write_text("")
+        (self.root / "CONTRIBUTING.md").write_text("")
+        scripts = self.root / "scripts"
+        scripts.mkdir()
+        (scripts / "README.md").write_text("")
+        (docs / "target.md").write_text("Target.\n")
+        (docs / "example.md").write_text(
+            "See [the suffix][rsg], [the target][ok] and a footnote.[^1]\n\n"
+            "[rsg]: ../ArkLib/NoSuchFile.lean\n"
+            "[ok]: <target.md> \"Target\"\n"
+            "[^1]: Not a link definition.\n"
+        )
+        self.assertEqual(self.checker.check_markdown_links(),
+                         ["Broken link in docs/example.md: ../ArkLib/NoSuchFile.lean"])
+
     def test_research_documents_are_checked(self):
         folder = self.root / "docs" / "research" / "proximity-gap"
         folder.mkdir(parents=True)
