@@ -34,12 +34,39 @@ def parse_imports(file_path: str) -> List[str]:
 
         # Find import statements. Under the module system an import may carry
         # `public` and/or `meta` modifiers and an `all` qualifier, so match the
-        # full grammar rather than a bare `import` prefix.
+        # full grammar rather than a bare `import` prefix. The module name may
+        # also sit on the following line, as in a `public import` header that
+        # wraps before a long module name; take it from the next non-blank
+        # line instead of dropping the import.
         import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([^\s]+)'
-        for line in content.split('\n'):
-            match = re.match(import_pattern, line.strip())
+        bare_pattern = r'^(?:public\s+)?(?:meta\s+)?import(?:\s+all)?\s*$'
+        import_start = r'^(?:public\s+)?(?:meta\s+)?import\b'
+        lines = content.split('\n')
+        index = 0
+        while index < len(lines):
+            line = lines[index].strip()
+            match = re.match(import_pattern, line)
             if match:
                 imports.append(match.group(1))
+                index += 1
+                continue
+            if re.match(bare_pattern, line):
+                following = index + 1
+                while following < len(lines) and not lines[following].strip():
+                    following += 1
+                if following < len(lines):
+                    following_line = lines[following].strip()
+                    if not re.match(import_start, following_line):
+                        token = following_line.split()[0]
+                        if not token.startswith(("--", "/-")):
+                            imports.append(token)
+                        index = following + 1
+                    else:
+                        index = following
+                else:
+                    index = following
+                continue
+            index += 1
     except Exception as e:
         print(f"Warning: Could not read {file_path}: {e}")
 

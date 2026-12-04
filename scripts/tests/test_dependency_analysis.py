@@ -67,6 +67,27 @@ class DependencyAnalysisTests(unittest.TestCase):
                 ["ArkLib.Data.Basic", "Mathlib.Data.Real.Basic"],
             )
 
+    def test_parse_imports_multiline(self):
+        # Long module headers wrap the name onto the next line, as in
+        # ArkLib/Data/CodingTheory/HiddenDerivative/Interpolation/
+        # PartitionSupport/FiniteSurplus.lean; the import must not be dropped.
+        with tempfile.TemporaryDirectory() as td:
+            lean_file = Path(td) / "Test.lean"
+            lean_file.write_text(
+                "module\n"
+                "\n"
+                "public import\n"
+                "  ArkLib.Data.Basic\n"
+                "public import ArkLib.Data.Other\n"
+                "public import\n",
+                encoding="utf-8",
+            )
+            imports = gdg.parse_imports(str(lean_file))
+            self.assertEqual(
+                imports,
+                ["ArkLib.Data.Basic", "ArkLib.Data.Other"],
+            )
+
     def test_json_and_top_level_graph_generation(self):
         with tempfile.TemporaryDirectory() as td:
             graph = {
