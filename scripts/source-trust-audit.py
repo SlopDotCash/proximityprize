@@ -61,6 +61,10 @@ NATIVE_PATTERN = re.compile(
 _CHAR_RE = re.compile(
     r"'(?:\\(?:[\\\"'nrt]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4})|[^\\])'", re.DOTALL
 )
+# Characters that may end a Lean identifier, so a `'` directly after one is a
+# prime suffix, not a char literal opener (mirrors the ID_REST notion in
+# scripts/lean_lexer.py, ASCII-only here as the audit's keyword patterns are).
+_IDENTIFIER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_'"
 
 
 def mask_noncode(text: str) -> str:
@@ -73,7 +77,9 @@ def mask_noncode(text: str) -> str:
     `throwError`, so a plain `"{sorry}"` is a (rare, harmless) false positive
     rather than a missed hole. Raw strings never interpolate, and character
     literals follow scripts/lean_lexer.py, so a `'"'` literal cannot open a
-    phantom string that swallows the code after it.
+    phantom string that swallows the code after it. A `'` directly after an
+    identifier character is a prime suffix of that identifier, not a char
+    literal opener, so `f' '"'` cannot mask the code after it either.
     """
     out = list(text)
     n = len(text)
@@ -189,7 +195,15 @@ def mask_noncode(text: str) -> str:
             stack.append(["quoted", None])
             i += 1
         elif char == "'":
-            if text.startswith("''", i):  # not a character literal (`''` token)
+            if i > 0 and text[i - 1] in _IDENTIFIER_CHARS:
+                # A quote directly after an identifier character is a prime
+                # suffix of that identifier (`f'`), not a char literal
+                # opener: in Lean `'` is part of identifiers. Matching it
+                # as a char literal could leave a `"` behind to open a
+                # phantom string that swallows the code after it
+                # (`f' '"'` matched `' '`, hiding a later `sorry`).
+                i += 1
+            elif text.startswith("''", i):  # not a character literal (`''` token)
                 i += 1
             else:
                 match = _CHAR_RE.match(text, i)

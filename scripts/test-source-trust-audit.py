@@ -119,6 +119,24 @@ def fromNative : String := s!"{native_decide}"
         tokens = self.tokens(source)
         self.assertEqual(tokens.count(("admission", "sorry")), 1)
 
+    def test_identifier_prime_does_not_open_a_phantom_char_literal(self) -> None:
+        # Reviewer case (nalaa-tralalaa, PR #879): in `f' '"'`, the first
+        # `'` is the prime suffix of identifier `f'`, not a char literal
+        # opener. Matching `' '` as a char literal left the `"` to open a
+        # phantom string that swallowed the `sorry` below.
+        source = "def x := f' '\"'\nexample : True := by sorry\n"
+        tokens = self.tokens(source)
+        self.assertEqual(tokens.count(("admission", "sorry")), 1)
+        self.assertEqual(tokens.count(("example", "example")), 1)
+
+    def test_primed_identifier_before_real_char_literal(self) -> None:
+        # A primed identifier before a genuine char literal, and an
+        # escaped-quote char literal: neither may hide the `sorry`.
+        source = "def y := g' 'a'\ndef q := '\\''\nexample : True := by sorry\n"
+        tokens = self.tokens(source)
+        self.assertEqual(tokens.count(("admission", "sorry")), 1)
+        self.assertEqual(tokens.count(("example", "example")), 1)
+
     def test_nonallowlistable_native_trust_spellings_are_visible(self) -> None:
         source = """
 example : True := by native_decide
