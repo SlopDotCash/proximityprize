@@ -51,6 +51,15 @@ DECL_KINDS = (
 )
 
 # Match a declaration opener, optionally preceded by attributes / modifiers.
+# A declaration name: a plain identifier (possibly qualified), an
+# identifier starting with a non-ASCII letter (`βHensel_…`, `ι`, `𝒟_𝔖` —
+# Lean identifiers may start with any Unicode letter, cf.
+# `scripts/lean_lexer.py` mirroring `isIdFirst`), or a guillemet-quoted
+# identifier such as `«public»` / `«𝒟_Σ»` — used when the name would
+# otherwise be a keyword. The quotes are source spelling, not part of the
+# name (cf. `canonical_name` in `scripts/forbidden_tokens.py`, which drops
+# them); `parse_file` records the unquoted form.
+DECL_NAME_RE = r"(?:[A-Za-z_][\w.'']*|[^\W\d_][\w.'']*|«[^»]+»)"
 DECL_RE = re.compile(
     r"""^
         (?P<indent>\s*)
@@ -60,12 +69,26 @@ DECL_RE = re.compile(
         (?P<kind>theorem|lemma|def|abbrev|alias|structure|inductive
                  |instance|class|opaque|axiom)
         (?![A-Za-z0-9_'])
-        (?:\s+(?P<name>[A-Za-z_][\w.'']*))?
+        (?:\s+(?P<name>"""
+    + DECL_NAME_RE
+    + r"""))?
         (?P<tail>.*)$
     """,
     re.VERBOSE,
 )
-WRAPPED_NAME_RE = re.compile(r"^\s*(?P<name>[A-Za-z_][\w.'']*)(?P<tail>.*)$")
+WRAPPED_NAME_RE = re.compile(r"^\s*(?P<name>" + DECL_NAME_RE + r")(?P<tail>.*)$")
+
+
+def _unquote_name(name: str) -> str:
+    """Drop redundant guillemets around a quoted name (`«public»` → `public`).
+
+    Mirrors `canonical_name` in `scripts/forbidden_tokens.py`: the quotes
+    are source spelling for a name that would otherwise be a keyword, not
+    part of the name itself.
+    """
+    if name.startswith("«") and name.endswith("»") and len(name) > 2:
+        return name[1:-1]
+    return name
 WRAPPED_NAME_KINDS = {
     "theorem", "lemma", "def", "abbrev", "alias", "structure", "inductive",
     "opaque", "axiom",
@@ -213,8 +236,10 @@ def parse_file(path: Path) -> list[dict]:
                     tail_for_sig = raw.strip()
                 else:
                     name, wrapped_tail = wrapped
+                    name = _unquote_name(name)
                     tail_for_sig = (name + " " + wrapped_tail).strip()
             else:
+                name = _unquote_name(name)
                 tail_for_sig = (name + " " + tail).strip()
             namespace = current_namespace()
             full_name = f"{namespace}.{name}" if namespace else name
