@@ -141,7 +141,7 @@ def annotate_strings(enumerate_lines):
         if not in_comment:
             # crude heuristic: if the number of non-escaped quote signs is odd,
             # we're starting / ending a string literal
-            if line.count("\"") - line.count("\\\"") % 2 == 1:
+            if (line.count("\"") - line.count("\\\"")) % 2 == 1:
                 in_string = not in_string
             # if there are quote signs in this line,
             # a string literal probably begins and / or ends here,
