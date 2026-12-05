@@ -26,8 +26,9 @@ def repair(root: Path) -> list[str]:
     for entry in manifest['packages']:
         if entry['type'] != 'git':
             continue
-        name = entry['name'].removeprefix('«').removesuffix('»')
-        if Path(name).name != name or name in ('.', '..'):
+        raw_name = entry['name']
+        name = raw_name.removeprefix('«').removesuffix('»') if isinstance(raw_name, str) else ''
+        if not name or Path(name).name != name or name in ('.', '..'):
             raise ValueError(f'Invalid package name: {name}')
         package = packages / name
         if not package.exists():
