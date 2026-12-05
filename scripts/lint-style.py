@@ -120,6 +120,26 @@ def annotate_comments(enumerate_lines):
             (nesting_depth > 0 or line.rstrip().endswith("-/"))
         yield line_nr, line, *rem, in_comment
 
+def _unescaped_quote_count(line):
+    """Count `"` characters not escaped by an odd run of backslashes.
+
+    A quote is escaped only when the run of backslashes immediately before it
+    has odd length: in `"a\\" ++ "b` the middle quote follows two backslashes,
+    so it is unescaped and the line has three unescaped quotes; in `"a\"b"`
+    the middle quote follows one backslash, so it is escaped.
+    """
+    count = 0
+    backslashes = 0
+    for ch in line:
+        if ch == "\\":
+            backslashes += 1
+        else:
+            if ch == '"' and backslashes % 2 == 0:
+                count += 1
+            backslashes = 0
+    return count
+
+
 def annotate_strings(enumerate_lines):
     """
     Take a list of tuples of enumerated lines of the form
@@ -141,7 +161,7 @@ def annotate_strings(enumerate_lines):
         if not in_comment:
             # crude heuristic: if the number of non-escaped quote signs is odd,
             # we're starting / ending a string literal
-            if line.count("\"") - line.count("\\\"") % 2 == 1:
+            if _unescaped_quote_count(line) % 2 == 1:
                 in_string = not in_string
             # if there are quote signs in this line,
             # a string literal probably begins and / or ends here,
