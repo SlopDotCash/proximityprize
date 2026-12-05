@@ -20,7 +20,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CLAUDE_PATH = REPO_ROOT / "CLAUDE.md"
 AGENTS_PATH = REPO_ROOT / "AGENTS.md"
 
-MARKDOWN_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
+MARKDOWN_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(((?:[^()]|\([^()]*\))+)\)")
 FENCE_START_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 INLINE_CODE_RE = re.compile(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)")
 
@@ -145,6 +145,12 @@ def check_claude_symlink() -> list[str]:
 
 def resolve_link(source_file: Path, raw_target: str) -> Path | None:
     target = raw_target.strip().strip("`")
+    match = re.fullmatch(
+        r"""(?:<([^<>]*)>|(\S+))(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?""",
+        target,
+    )
+    if match:
+        target = match[1] if match[1] is not None else match[2]
     if not target or "://" in target or target.startswith("mailto:"):
         return None
 
