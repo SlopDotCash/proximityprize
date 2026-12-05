@@ -129,21 +129,38 @@ def parse_bib_fields(body: str) -> dict[str, str]:
 
 
 def parse_bib_value(text: str, start: int) -> tuple[str, int]:
-    """Parse one BibTeX field value starting at ``start``."""
+    """Parse one BibTeX field value starting at ``start``.
 
-    if start >= len(text):
-        return "", start
-
-    char = text[start]
-    if char == "{":
-        return parse_braced_value(text, start)
-    if char == '"':
-        return parse_quoted_value(text, start)
-
+    A value may concatenate braced, quoted, or bare parts with ``#``
+    (e.g. ``{Foo } # {Bar}`` or ``"Proc. " # suffix``); parts are joined.
+    Parsing stops at the comma/newline ending the field, so following
+    fields are preserved.
+    """
+    parts: list[str] = []
     i = start
-    while i < len(text) and text[i] not in ",\n":
-        i += 1
-    return text[start:i].strip(), i
+    while True:
+        while i < len(text) and text[i].isspace():
+            i += 1
+        if i >= len(text):
+            break
+        char = text[i]
+        if char == "{":
+            part, i = parse_braced_value(text, i)
+        elif char == '"':
+            part, i = parse_quoted_value(text, i)
+        else:
+            part_start = i
+            while i < len(text) and text[i] not in ",\n#":
+                i += 1
+            part = text[part_start:i].strip()
+        parts.append(part)
+        while i < len(text) and text[i].isspace():
+            i += 1
+        if i < len(text) and text[i] == "#":
+            i += 1
+            continue
+        break
+    return "".join(parts), i
 
 
 def parse_braced_value(text: str, start: int) -> tuple[str, int]:
