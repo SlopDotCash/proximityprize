@@ -107,6 +107,44 @@ class ResearchCoverage(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(boundary.research_imports(source), expected)
 
+    def test_boundary_rejects_modules_after_a_named_module(self):
+        # One import command takes a list of modules, and the symbol
+        # consumes newlines, so a research module may sit on a later line
+        # even when the `import` line already named a module.
+        cases = {
+            'second module on next line': (
+                'import ArkLib.Basic\nArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'public import then next line': (
+                'public import ArkLib.Basic\n  ArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'third module on third line': (
+                'import ArkLib.Basic\nArkLib.Data.Foo\n'
+                'ArkLib.Research.Secret\n',
+                [(3, 'ArkLib.Research.Secret')]),
+            'import all then next line': (
+                'import all ArkLib.Basic\nArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'blank line between list lines': (
+                'import ArkLib.Basic\n\nArkLib.Research.Secret\n',
+                [(3, 'ArkLib.Research.Secret')]),
+            'bare import, two list lines': (
+                'import\nArkLib.Basic\nArkLib.Research.Secret\n',
+                [(3, 'ArkLib.Research.Secret')]),
+            'meta import then next line': (
+                'meta import ArkLib.Basic\nArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'next command still ends the list': (
+                'import ArkLib.Basic\ntheorem t : True := trivial\n', []),
+            'def ends the list': (
+                'import ArkLib.Basic\ndef x := 1\n', []),
+            'non-research continuation is not a finding': (
+                'import ArkLib.Basic\nArkLib.Data.Foo\n', []),
+        }
+        for name, (source, expected) in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(boundary.research_imports(source), expected)
+
     def test_boundary_does_not_read_the_next_command_as_a_module(self):
         self.assertEqual(boundary.research_imports(
             'import ArkLib.Basic\ntheorem t : True := trivial\n'), [])
