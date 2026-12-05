@@ -13,6 +13,14 @@ def build_payload(bib_path: Path) -> dict[str, object]:
     """Build the JSON payload written to ``references.json``."""
 
     entries = sorted(load_bib_entries(bib_path), key=lambda entry: entry.key)
+    seen: set[str] = set()
+    duplicates: list[str] = []
+    for entry in entries:
+        if entry.key in seen and entry.key not in duplicates:
+            duplicates.append(entry.key)
+        seen.add(entry.key)
+    if duplicates:
+        raise ValueError(f"Duplicate BibTeX key(s): {', '.join(duplicates)}")
     entries_json = {entry.key: entry.to_json() for entry in entries}
     return {
         "count": len(entries),
