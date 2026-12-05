@@ -70,7 +70,10 @@ def require_web_tree(project, relative):
     if not source.is_dir():
         raise ValueError(f"Missing generated output: {relative}")
     for path in source.rglob("*"):
-        if path.is_symlink() or {".git", ".lake"}.intersection(path.relative_to(project).parts):
+        # A FIFO or device is not generated output either: copytree would
+        # block opening it instead of staging the artifact.
+        if (path.is_symlink() or not (path.is_dir() or path.is_file())
+                or {".git", ".lake"}.intersection(path.relative_to(project).parts)):
             raise ValueError(f"Unexpected generated output: {path.relative_to(project)}")
 
 
@@ -212,7 +215,7 @@ class BlueprintCITests(unittest.TestCase):
     def test_staging_rejects_missing_linked_and_cache_outputs(self):
         for malformed in (
             "missing", "linked_file", "linked_directory", "linked_website", "linked_blueprint",
-            "linked_build", "linked_site", "cache", "git",
+            "linked_build", "linked_site", "cache", "git", "fifo",
         ):
             with self.subTest(malformed=malformed):
                 with tempfile.TemporaryDirectory(prefix="arklib-blueprint-ci-") as directory:
@@ -230,6 +233,8 @@ class BlueprintCITests(unittest.TestCase):
                         destination = Path(directory) / "outside"
                         shutil.move(str(project / name), destination)
                         (project / name).symlink_to(destination, target_is_directory=True)
+                    elif malformed == "fifo":
+                        os.mkfifo(project / "build/site/blueprint/pipe")
                     else:
                         name = ".git" if malformed == "git" else ".lake"
                         (project / "build/site/blueprint" / name).mkdir()
