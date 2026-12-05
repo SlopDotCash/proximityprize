@@ -42,6 +42,20 @@ class CacheRepair(unittest.TestCase):
             self.assertEqual((root / 'quarantine/bad/artifact.olean').read_text(encoding="utf-8"), 'cached artifact')
             self.assertEqual(repair.repair(root), [])
 
+    def test_empty_package_name_does_not_quarantine_packages_dir(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            packages = root / '.lake/packages'
+            packages.mkdir(parents=True)
+            (packages / 'cached-artifact').write_text('keep', encoding="utf-8")
+            (root / 'lake-manifest.json').write_text(json.dumps(
+                {'packages': [{'type': 'git', 'name': name}
+                              for name in ('', '«»')]}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                repair.repair(root)
+            self.assertEqual(
+                (packages / 'cached-artifact').read_text(encoding="utf-8"), 'keep')
+
     def test_missing_manifest_or_packages_dir_returns_empty(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
