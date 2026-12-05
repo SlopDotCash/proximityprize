@@ -78,12 +78,16 @@ DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+)*"
     r"(theorem|lemma|def|instance|example|abbrev|opaque)\s+([^\s({\[:]+)"
 )
-TOKEN_RE = re.compile(r"\b(sorry|admit|sorryAx)\b")
+# Lean identifiers may continue with `'`/`!`/`?` and friends (ID_REST), so
+# `sorry'` is a different name, not a hole; a trailing `\b` would match inside
+# it. The leading `\b` stays, so qualified or quoted `sorryAx` still counts.
+TOKEN_RE = re.compile(r"\b(sorry|admit|sorryAx)" + lean_lexer.ID_END)
 # A metaprogram can close a goal with `sorryAx` through the core API without a
 # `sorry` token, e.g. `elab "t" : tactic => do (← getMainGoal).assign (← mkSorry ..)`.
 # (`sorryAx` itself is already in TOKEN_RE.)
 SORRY_API_RE = re.compile(
-    r"\b(mkSorry|mkLabeledSorry|mkSyntheticSorry\w*|admitGoal|elabSorry|evalSorry)\b"
+    r"\b(mkSorry|mkLabeledSorry|mkSyntheticSorry\w*|admitGoal|elabSorry|evalSorry)"
+    + lean_lexer.ID_END
 )
 # `exact?` / `apply?` are tactics, not identifiers, but `?` is an identifier
 # character, so the match is bounded the same way Lean lexes a name.
