@@ -32,6 +32,9 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
 def build_pattern(keys: list[str]) -> re.Pattern[str]:
     """Build the citation-matching regex for the known key set."""
 
+    if not keys:
+        # An empty alternation would match "[]", inventing an empty citation key.
+        return re.compile(r"(?!)")
     escaped_keys = sorted((re.escape(key) for key in keys), key=len, reverse=True)
     return re.compile(r"\[(" + "|".join(escaped_keys) + r")\]")
 
