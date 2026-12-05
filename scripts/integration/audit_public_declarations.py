@@ -45,6 +45,10 @@ def public_declarations(source: str) -> list[dict]:
             })
         if command.kind in ("namespace", "section"):
             visibility.append(False if command.private else visibility[-1] or explicit_public)
+        elif command.kind == "mutual":
+            # A `mutual ... end` block is a scope of its own; its bare `end`
+            # must pop this frame, not the enclosing namespace/section.
+            visibility.append(visibility[-1])
         elif command.kind == "end" and len(visibility) > 1:
             visibility.pop()
     return records

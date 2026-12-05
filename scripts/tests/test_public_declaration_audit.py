@@ -32,6 +32,32 @@ class PublicDeclarationAuditTests(unittest.TestCase):
                                     "def δ := 1\nend Inner\nend Named\ndef hidden := 2\n"),
                          ["Outer.Inner.δ"])
 
+    def test_mutual_blocks_do_not_pop_the_enclosing_namespace(self):
+        # GGR11EraseDecodeTree.lean: five `mutual ... end` blocks sit inside
+        # `namespace InterleavedCode.GGR11.EraseDecodeTree`; each bare `end`
+        # used to pop one namespace level, so the 89 declarations after them
+        # were catalogued without their namespace prefix.
+        self.assertEqual(self.names(
+            "namespace InterleavedCode.GGR11\nnamespace EraseDecodeTree\n"
+            "mutual\n  def leafCount : Nat := 0\nend\n"
+            "mutual\n  def blueDepth : Nat := 0\nend\n"
+            "theorem leafCount_leaf : True := True.intro\n"
+            "end EraseDecodeTree\n"
+            "theorem topLevel : True := True.intro\n"
+            "end InterleavedCode.GGR11\n"),
+            ["InterleavedCode.GGR11.EraseDecodeTree.leafCount_leaf",
+             "InterleavedCode.GGR11.topLevel"])
+
+    def test_mutual_blocks_do_not_pop_public_namespace_visibility(self):
+        # In a module file a `mutual ... end` inside a public namespace used
+        # to pop that namespace's visibility, dropping later declarations
+        # from the audit entirely.
+        self.assertEqual(self.names(
+            "module\npublic namespace N\n"
+            "mutual\n  def a := 1\nend\n"
+            "def b := 2\nend N\n"),
+                         ["N.b"])
+
     def test_comments_strings_and_same_short_name_do_not_make_collisions(self):
         self.assertEqual(self.names('/- public def fake := 1 -/\nnamespace A\n'
                                     'def x := "theorem fake : True := True.intro"\nend A\n'
