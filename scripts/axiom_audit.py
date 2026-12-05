@@ -77,13 +77,17 @@ def module_of(path: str) -> str:
 
 def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
     """Failures and warnings from the inventory lines in Lean's `output`."""
-    found: dict[str, str] = {}
+    # Key by (name, module), not name alone: private names are printed
+    # without their `_private` prefix, so two modules can report the same
+    # name, and a name-keyed dict would let the later line erase the other
+    # module's axiom from the audit.
+    found: set[tuple[str, str]] = set()
     for line in output.splitlines():
         parts = line.split("\t")
         if len(parts) == 3 and parts[0] == INVENTORY_TAG:
-            found[forbidden_tokens.canonical_name(parts[1])] = parts[2]
+            found.add((forbidden_tokens.canonical_name(parts[1]), parts[2]))
     failures: list[str] = []
-    for fqn, module in sorted(found.items()):
+    for fqn, module in sorted(found):
         pin = pins.get(fqn)
         if pin is None:
             failures.append(f"{fqn}: axiom declared in {module} is not a residual pinned in "
@@ -92,7 +96,8 @@ def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
             failures.append(f"{fqn}: axiom declared in {module}, but its pin names {pin.file}")
     warnings = [f"{fqn}: pinned residual is not an axiom of {module_of(pin.file)} in the "
                 f"built environment (discharged? remove its entry)"
-                for fqn, pin in sorted(pins.items()) if fqn not in found]
+                for fqn, pin in sorted(pins.items())
+                if fqn not in {name for name, _module in found}]
     return failures, warnings
 
 
