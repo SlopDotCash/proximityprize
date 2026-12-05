@@ -50,6 +50,66 @@ class DeclarationNameTests(unittest.TestCase):
         self.assertEqual(decls[0]["short_name"], "oracle")
         self.assertEqual(decls[0]["name"], "Interaction.Oracle.TypeTree.oracle")
 
+    def test_quoted_first_component_of_qualified_name(self):
+        # Review on PR #889 (nalaa-tralalaa): `«foo».bar` must record the
+        # full qualified name, not just `«foo»`.
+        decls = parse_source(
+            "namespace Ns\n\n" "def «foo».bar : Nat := 0\n"
+        )
+        self.assertEqual(len(decls), 1)
+        self.assertEqual(decls[0]["short_name"], "foo.bar")
+        self.assertEqual(decls[0]["name"], "Ns.foo.bar")
+        self.assertEqual(decls[0]["signature"], "def foo.bar : Nat := 0")
+
+    def test_quoted_second_component_of_qualified_name(self):
+        # Review on PR #889 (nalaa-tralalaa): `Foo.«public»` must not
+        # capture `Foo.` with a literal trailing dot.
+        decls = parse_source(
+            "namespace Ns\n\n" "def Foo.«public» : Nat := 0\n"
+        )
+        self.assertEqual(len(decls), 1)
+        self.assertEqual(decls[0]["short_name"], "Foo.public")
+        self.assertEqual(decls[0]["name"], "Ns.Foo.public")
+        self.assertEqual(decls[0]["signature"], "def Foo.public : Nat := 0")
+
+    def test_all_components_quoted(self):
+        decls = parse_source(
+            "namespace Ns\n\n" "theorem «foo».«bar» : True := trivial\n"
+        )
+        self.assertEqual(len(decls), 1)
+        self.assertEqual(decls[0]["short_name"], "foo.bar")
+        self.assertEqual(decls[0]["name"], "Ns.foo.bar")
+
+    def test_quoted_component_containing_a_dot(self):
+        # A dot inside the guillemets belongs to that one component, so the
+        # component stays quoted (mirrors `canonical_name`): it must not be
+        # confused with three separate components.
+        decls = parse_source(
+            "namespace Ns\n\n" "def «a.b».c : Nat := 0\n"
+        )
+        self.assertEqual(len(decls), 1)
+        self.assertEqual(decls[0]["short_name"], "«a.b».c")
+        self.assertEqual(decls[0]["name"], "Ns.«a.b».c")
+
+    def test_plain_qualified_name_unchanged(self):
+        decls = parse_source(
+            "namespace Ns\n\n" "def Foo.bar (x : Nat) : Nat := x\n"
+        )
+        self.assertEqual(len(decls), 1)
+        self.assertEqual(decls[0]["short_name"], "Foo.bar")
+        self.assertEqual(decls[0]["name"], "Ns.Foo.bar")
+
+    def test_quoted_qualified_name_wrapped_onto_next_line(self):
+        decls = parse_source(
+            "namespace Ns\n\n"
+            "def\n"
+            "  «foo».bar (x : Nat) : Nat :=\n"
+            "  x\n"
+        )
+        self.assertEqual(len(decls), 1)
+        self.assertEqual(decls[0]["short_name"], "foo.bar")
+        self.assertEqual(decls[0]["name"], "Ns.foo.bar")
+
     def test_quoted_name_wrapped_onto_next_line(self):
         decls = parse_source(
             "namespace Ns\n\n"

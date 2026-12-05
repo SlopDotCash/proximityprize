@@ -51,15 +51,21 @@ DECL_KINDS = (
 )
 
 # Match a declaration opener, optionally preceded by attributes / modifiers.
-# A declaration name: a plain identifier (possibly qualified), an
-# identifier starting with a non-ASCII letter (`βHensel_…`, `ι`, `𝒟_𝔖` —
-# Lean identifiers may start with any Unicode letter, cf.
-# `scripts/lean_lexer.py` mirroring `isIdFirst`), or a guillemet-quoted
-# identifier such as `«public»` / `«𝒟_Σ»` — used when the name would
-# otherwise be a keyword. The quotes are source spelling, not part of the
-# name (cf. `canonical_name` in `scripts/forbidden_tokens.py`, which drops
-# them); `parse_file` records the unquoted form.
-DECL_NAME_RE = r"(?:[A-Za-z_][\w.'']*|[^\W\d_][\w.'']*|«[^»]+»)"
+# A declaration name is one or more components joined by dots. One component
+# is a plain identifier (possibly starting with a non-ASCII letter —
+# `βHensel_…`, `ι`, `𝒟_𝔖`; Lean identifiers may start with any Unicode
+# letter, cf. `scripts/lean_lexer.py` mirroring `isIdFirst`) or a
+# guillemet-quoted identifier such as `«public»` / `«𝒟_Σ»` — used when the
+# name would otherwise be a keyword. The quotes are source spelling, not
+# part of the name (cf. `canonical_name` in `scripts/forbidden_tokens.py`,
+# which drops them); `parse_file` records the unquoted form.
+# Components are matched individually (cf. `COMP`/`NAME` in
+# `scripts/lean_lexer.py` and `_COMP`/`_NAME` in
+# `scripts/forbidden_tokens.py`) rather than letting a plain identifier
+# swallow dots: otherwise `«foo».bar` would capture only `«foo»` and
+# `Foo.«public»` would capture `Foo.` with a literal trailing dot.
+_DECL_COMP_RE = r"(?:[A-Za-z_][\w']*|[^\W\d_][\w']*|«[^»]+»)"
+DECL_NAME_RE = _DECL_COMP_RE + r"(?:\." + _DECL_COMP_RE + r")*"
 DECL_RE = re.compile(
     r"""^
         (?P<indent>\s*)
@@ -79,16 +85,38 @@ DECL_RE = re.compile(
 WRAPPED_NAME_RE = re.compile(r"^\s*(?P<name>" + DECL_NAME_RE + r")(?P<tail>.*)$")
 
 
+# A plain identifier, as one `_DECL_COMP_RE` alternative matches it: used by
+# `_unquote_name` to decide whether a quoted component's inner text is
+# itself a plain identifier. Same guard shape as `canonical_name` in
+# `scripts/forbidden_tokens.py`, but in this module's broader identifier
+# model (any Unicode letter, as in #889 — e.g. `𝒟_Σ`, whose `Σ` Lean's
+# `isIdRest` excludes), so `«𝒟_Σ»` still records as `𝒟_Σ`.
+_PLAIN_IDENT_RE = re.compile(r"(?:[A-Za-z_][\w']*|[^\W\d_][\w']*)")
+
+
 def _unquote_name(name: str) -> str:
-    """Drop redundant guillemets around a quoted name (`«public»` → `public`).
+    """Drop redundant guillemets around quoted name components.
 
     Mirrors `canonical_name` in `scripts/forbidden_tokens.py`: the quotes
     are source spelling for a name that would otherwise be a keyword, not
-    part of the name itself.
+    part of the name itself. Quoting is per component, so each component is
+    unquoted on its own (`«foo».bar` → `foo.bar`, `Foo.«public»` →
+    `Foo.public`). A quoted component is only unquoted when its inner text
+    is itself a plain identifier in this module's model — `«a.b»` stays
+    quoted, so the recorded name cannot be confused with three separate
+    components.
     """
-    if name.startswith("«") and name.endswith("»") and len(name) > 2:
-        return name[1:-1]
-    return name
+    def unquote(comp: str) -> str:
+        if (
+            comp.startswith("«")
+            and comp.endswith("»")
+            and len(comp) > 2
+            and _PLAIN_IDENT_RE.fullmatch(comp[1:-1])
+        ):
+            return comp[1:-1]
+        return comp
+
+    return ".".join(unquote(comp) for comp in re.findall(_DECL_COMP_RE, name))
 WRAPPED_NAME_KINDS = {
     "theorem", "lemma", "def", "abbrev", "alias", "structure", "inductive",
     "opaque", "axiom",
