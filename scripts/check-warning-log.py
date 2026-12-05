@@ -47,7 +47,16 @@ def main() -> int:
     prefixes = tuple(f"warning: {prefix}" for prefix in args.path_prefix)
     source_files = None
     if args.source_inventory:
-        source_files = set(json.loads(args.source_inventory.read_text())["files"])
+        inventory = json.loads(args.source_inventory.read_text())
+        files = inventory.get("files") if isinstance(inventory, dict) else None
+        # A string "files" value would be split into characters by set(),
+        # matching no warning path and silently passing the budget.
+        if not isinstance(files, list) or not files or not all(
+            isinstance(name, str) and name for name in files
+        ):
+            print('ERROR: source inventory must contain a non-empty "files" list of paths.', file=sys.stderr)
+            return 2
+        source_files = set(files)
         source_files.add("ArkLib.lean")
     offenders: list[str] = []
 
