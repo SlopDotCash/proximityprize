@@ -72,6 +72,53 @@ def quotedNative := `native_decide
 '''
         self.assertEqual(self.tokens(source), [])
 
+    def test_interpolated_splices_are_code_not_literal_text(self) -> None:
+        # A `sorry` spliced into a string is a live term, not prose: `s!"{sorry}"`
+        # and `throwError "{sorry}"` both elaborate the spliced `sorry`.
+        source = """
+def fromBang : Nat := s!"{sorry}"
+def fromThrow : True := by throwError "{admit}"
+def fromNative : String := s!"{native_decide}"
+"""
+        tokens = self.tokens(source)
+        self.assertEqual(tokens.count(("admission", "sorry")), 1)
+        self.assertEqual(tokens.count(("admission", "admit")), 1)
+        self.assertEqual(
+            [token for kind, token in tokens if kind == "native_trust"],
+            ["native_decide"],
+        )
+
+    def test_plain_string_splice_is_a_conservative_false_positive(self) -> None:
+        # A bare string may be read as interpolated by Lean built-ins such as
+        # `throwError`, so the audit fails closed here, mirroring
+        # scripts/sorry_census.py. A string with no splice stays silent.
+        self.assertEqual(
+            self.tokens('def m := "{sorry}"\n'), [("admission", "sorry")]
+        )
+        self.assertEqual(self.tokens('def m := "sorry"\n'), [])
+
+    def test_nested_strings_and_braces_inside_a_splice(self) -> None:
+        # A `}` inside a nested string must not close the splice early, and a
+        # token inside a nested string literal stays literal text.
+        self.assertEqual(
+            self.tokens('def m : String := s!"{sorry ++ "}"}"\n').count(
+                ("admission", "sorry")
+            ),
+            1,
+        )
+        self.assertEqual(self.tokens('def m : String := s!"{f "sorry"}"\n'), [])
+
+    def test_raw_strings_never_interpolate(self) -> None:
+        self.assertEqual(self.tokens('def m := r"{sorry}"\n'), [])
+        self.assertEqual(self.tokens('def m := r#"{sorry}"#\n'), [])
+
+    def test_quote_character_literal_does_not_open_a_phantom_string(self) -> None:
+        # `'"'` is a character literal; the `"` inside it must not start a
+        # string that swallows the code after it.
+        source = "def c := '\"'\nexample : True := by sorry\n"
+        tokens = self.tokens(source)
+        self.assertEqual(tokens.count(("admission", "sorry")), 1)
+
     def test_nonallowlistable_native_trust_spellings_are_visible(self) -> None:
         source = """
 example : True := by native_decide
