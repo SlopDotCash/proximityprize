@@ -32,6 +32,28 @@ class UpdateLibrarySurfacesTests(unittest.TestCase):
             self.assertEqual((root / "ArkLib.lean").read_text(), "sentinel\n")
             self.assertEqual((root / "lakefile.toml").read_text(), "no markers\n")
 
+    def test_valid_lakefile_markers_generate_surfaces(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "ArkLib").mkdir()
+            (root / "ArkLib/Base.lean").write_text("module\n")
+            (root / "lakefile.toml").write_text(
+                surfaces.BEGIN + "\nold\n" + surfaces.END + "\n")
+            (root / "scripts").mkdir()
+            (root / "scripts/arklib-upstream.json").write_text(
+                json.dumps({"files": ["ArkLib/Base.lean"]}))
+            outputs = [b"ArkLib/Base.lean\0", "", "", ""]
+            with patch.object(surfaces, "ROOT", root), patch.object(
+                    surfaces.subprocess, "check_output", side_effect=outputs):
+                self.assertEqual(surfaces.main(), 0)
+            self.assertIn("public import ArkLib.Base",
+                          (root / "ArkLib.lean").read_text())
+            lakefile = (root / "lakefile.toml").read_text()
+            self.assertIn(surfaces.BEGIN, lakefile)
+            self.assertIn(surfaces.END, lakefile)
+            self.assertIn("ArkLibExtensions", lakefile)
+            self.assertTrue((root / "ArkLib/Downstream.lean").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
