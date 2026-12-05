@@ -44,17 +44,25 @@ def inject_nav(directory, root_dir):
                     with open(file_path, "r", encoding="utf-8") as f:
                         content = f.read()
 
-                    if "id=\"arklib-global-nav\"" in content:
+                    css_link = f'<link rel="stylesheet" href="{rel_css}">'
+                    has_nav = 'id="arklib-global-nav"' in content
+                    has_css = css_link in content
+                    if has_nav and has_css:
                         continue # Already injected
+                    if re.search(r"<body\b", content, flags=re.IGNORECASE) is None:
+                            continue # Body-less fragment; nothing to inject into
 
                     # Inject CSS link before </head>
-                    css_link = f'<link rel="stylesheet" href="{rel_css}">'
-                    if "</head>" in content:
-                        content = content.replace("</head>", f'{css_link}</head>')
+                    if not has_css:
+                                content, css_inserted = re.subn(r"</head\s*>", lambda match: f"{css_link}{match[0]}", content, count=1, flags=re.IGNORECASE)
+                                has_css = bool(css_inserted)
                     
                     # Inject Nav HTML after <body>
-                    nav_html = GLOBAL_NAV_HTML.format(root=rel_root)
-                    content = re.sub(r"(<body\b[^>]*>)", lambda match: match[1] + nav_html,
+                    if not has_nav:
+                                nav_html = GLOBAL_NAV_HTML.format(root=rel_root)
+                                if not has_css:
+                                    nav_html = css_link + nav_html
+                            content = re.sub(r"(<body\b[^>]*>)", lambda match: match[1] + nav_html,
                                      content, count=1, flags=re.IGNORECASE)
                     
                     with open(file_path, "w", encoding="utf-8") as f:
