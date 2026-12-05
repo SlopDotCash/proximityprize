@@ -102,10 +102,10 @@ def main() -> int:
     before, sep, rest = config.partition(BEGIN)
     if not sep or END not in rest:
         raise SystemExit("Missing downstream-library markers in lakefile.toml")
-        extension_paths = subprocess.check_output(
+    extension_paths = subprocess.check_output(
         ["git", "ls-files", "--", "ArkLib/Extensions/*.lean"],
         cwd=ROOT, text=True).splitlines()
-        downstream_paths = subprocess.check_output(
+    downstream_paths = subprocess.check_output(
         ["git", "ls-files", "--", "ArkLib/Compatibility/*.lean"],
         cwd=ROOT, text=True).splitlines()
     other_modules = sorted({module_name(path) for path in downstream_paths})
