@@ -8,6 +8,12 @@ never toggled the string state, and every later line was classified the wrong
 way round until the next odd-quote line. A forbidden `set_option` after such a
 line escaped the gate, and `set_option` text inside a multi-line string was
 flagged instead.
+
+Counting `\"` substrings was still wrong: a quote after an even run of
+backslashes (`"a\\"`) is unescaped, not escaped, so the substring count
+undercounted by one and the same bypass survived for lines like
+`"a\\" ++ "b`. Quotes are now scanned character by character — a quote is
+escaped only after an odd-length backslash run.
 """
 import importlib.util
 import io
@@ -72,6 +78,18 @@ class AnnotateStringsTests(unittest.TestCase):
         # `"a\"b"` has three quote characters but only two unescaped ones.
         self.assertEqual(string_flags(['"a\\"b"\n', "code\n"]), [True, False])
 
+    def test_quote_after_even_backslash_run_is_unescaped(self):
+        # `"a\\" ++ "b` — the middle quote follows TWO backslashes, so it is
+        # NOT escaped: three unescaped quotes toggle the string state.
+        self.assertEqual(
+            string_flags(['"a\\\\" ++ "b\n', "still string\n", '" end\n']),
+            [True, True, True])
+
+    def test_quote_after_odd_backslash_run_is_escaped(self):
+        # `"a\\\"b"` — the middle quote follows THREE backslashes, so it IS
+        # escaped: only two unescaped quotes, no toggle.
+        self.assertEqual(string_flags(['"a\\\\\\"b"\n', "code\n"]), [True, False])
+
     def test_even_unescaped_quotes_do_not_toggle(self):
         self.assertEqual(string_flags(['"a" ++ "b"\n', "code\n"]), [True, False])
 
@@ -81,6 +99,21 @@ class SetOptionCheckTests(unittest.TestCase):
         source = HEADER + (
             'def s : String :=\n'
             '  "a" ++ "b" ++ "c\n'
+            '  more"\n'
+            '\n'
+            'set_option pp.all true in\n'
+            'def t : Nat := 0\n'
+        )
+        self.assertIn("ERR_OPT", lint_errors(source))
+
+    def test_forbidden_set_option_after_escaped_backslash_line_is_flagged(self):
+        # The reviewer's case (PR #892): `"a\\" ++ "b` leaves a string open,
+        # the next line's quote closes it, so the `set_option` after it is
+        # real code and must be flagged — the old substring count let it
+        # slip through by treating the quote after `\\` as escaped.
+        source = HEADER + (
+            'def s : String :=\n'
+            '  "a\\\\" ++ "b\n'
             '  more"\n'
             '\n'
             'set_option pp.all true in\n'
