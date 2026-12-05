@@ -366,6 +366,16 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
         elif kind == "section":
             stack.append((kind, name or ""))
             frames.append([])
+        elif kind == "mutual":
+            # A `mutual ... end` block is a scope of its own. Its bare `end`
+            # must pop this frame, not the enclosing namespace: without it,
+            # every `end` after a mutual block pops one namespace level, so
+            # later declarations are recorded under the wrong name (or, in a
+            # module file, under the wrong visibility). Only reachable in
+            # non-strict parsing; strict parsing still rejects `mutual`
+            # commands as ambiguous above.
+            stack.append((kind, ""))
+            frames.append([])
         elif kind == "end" and stack:
             if name:
                 matching = [i for i, (scope, label) in enumerate(stack)
