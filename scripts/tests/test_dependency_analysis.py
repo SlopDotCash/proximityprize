@@ -67,6 +67,70 @@ class DependencyAnalysisTests(unittest.TestCase):
                 ["ArkLib.Data.Basic", "Mathlib.Data.Real.Basic"],
             )
 
+    def test_parse_imports_multiline(self):
+        # Long module headers wrap the name onto the next line, as in
+        # ArkLib/Data/CodingTheory/HiddenDerivative/Interpolation/
+        # PartitionSupport/FiniteSurplus.lean; the import must not be dropped.
+        with tempfile.TemporaryDirectory() as td:
+            lean_file = Path(td) / "Test.lean"
+            lean_file.write_text(
+                "module\n"
+                "\n"
+                "public import\n"
+                "  ArkLib.Data.Basic\n"
+                "public import ArkLib.Data.Other\n"
+                "public import\n",
+                encoding="utf-8",
+            )
+            imports = gdg.parse_imports(str(lean_file))
+            self.assertEqual(
+                imports,
+                ["ArkLib.Data.Basic", "ArkLib.Data.Other"],
+            )
+
+    def test_parse_imports_multiline_comment_lines(self):
+        # A comment line between a wrapped `public import` header and its
+        # module name must not drop the import: the name sits below the
+        # comment, not on it.
+        with tempfile.TemporaryDirectory() as td:
+            lean_file = Path(td) / "Test.lean"
+            lean_file.write_text(
+                "module\n"
+                "\n"
+                "public import\n"
+                "-- basic definitions\n"
+                "ArkLib.Data.Basic\n"
+                "public import\n"
+                "\n"
+                "-- note\n"
+                "  ArkLib.Data.Other\n"
+                "public import\n"
+                "/- basic definitions -/\n"
+                "ArkLib.Data.Third\n"
+                "public import\n"
+                "/-\n"
+                "  basic definitions\n"
+                "-/\n"
+                "ArkLib.Data.Fourth\n"
+                "public import\n"
+                "ArkLib.Data.Fifth\n"
+                "-- trailing note\n"
+                "public import ArkLib.Data.Sixth\n",
+                encoding="utf-8",
+            )
+            imports = gdg.parse_imports(str(lean_file))
+            self.assertEqual(
+                imports,
+                [
+                    "ArkLib.Data.Basic",
+                    "ArkLib.Data.Other",
+                    "ArkLib.Data.Third",
+                    "ArkLib.Data.Fourth",
+                    "ArkLib.Data.Fifth",
+                    "ArkLib.Data.Sixth",
+                ],
+            )
+
     def test_json_and_top_level_graph_generation(self):
         with tempfile.TemporaryDirectory() as td:
             graph = {
