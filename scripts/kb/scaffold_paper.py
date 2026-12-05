@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, load_bib_entries
@@ -12,6 +13,9 @@ from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, load_bi
 
 PAPERS_DIR = REPO_ROOT / "docs" / "kb" / "papers"
 SOURCES_DIR = REPO_ROOT / "docs" / "kb" / "sources"
+# Keys become path components below; anything else (separators, "..",
+# absolute paths, controls) would scaffold files outside the KB tree.
+_SAFE_KEY = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]*\Z")
 
 
 def yaml_quote(value: str) -> str:
@@ -91,6 +95,8 @@ def build_metadata_template(key: str, entry: dict[str, object]) -> str:
 def scaffold_paths(key: str) -> tuple[Path, Path]:
     """Return the paper page and metadata paths for ``key``."""
 
+    if not _SAFE_KEY.match(key):
+        raise ValueError(f"Unsafe BibTeX key: {key!r}")
     return PAPERS_DIR / f"{key}.md", SOURCES_DIR / key / "metadata.yml"
 
 
