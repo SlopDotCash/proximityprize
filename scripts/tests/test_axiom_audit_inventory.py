@@ -49,6 +49,21 @@ class Inventory(unittest.TestCase):
         self.assertEqual(failures, ["Ns.residual: axiom declared in ArkLib.Other, but its pin "
                                     "names ArkLib/A/B.lean"])
 
+    def test_same_name_in_two_modules_is_not_collapsed(self):
+        # Private axiom names lose their `_private` prefix in the inventory,
+        # so a pinned residual and a same-named private axiom in another
+        # module arrive under one name. Both lines must be audited, in
+        # either order; keying by name alone let the pinned line erase the
+        # other module's axiom when it came last.
+        pin = pins(("Ns.residual", "ArkLib/A/B.lean"))
+        for rows in ((("Ns.residual", "ArkLib.Other"), ("Ns.residual", "ArkLib.A.B")),
+                     (("Ns.residual", "ArkLib.A.B"), ("Ns.residual", "ArkLib.Other"))):
+            with self.subTest(rows=rows):
+                failures, warnings = axiom_audit.check_inventory(lean_output(*rows), pin)
+                self.assertEqual(failures, ["Ns.residual: axiom declared in ArkLib.Other, "
+                                            "but its pin names ArkLib/A/B.lean"])
+                self.assertEqual(warnings, [])
+
     def test_names_are_compared_canonically(self):
         out = lean_output(("«Ns».«a b»", "ArkLib.A"))
         self.assertEqual(axiom_audit.check_inventory(out, pins(("Ns.«a b»", "ArkLib/A.lean"))),
