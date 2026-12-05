@@ -1,8 +1,8 @@
 {
   "counts": {
-    "files_with_citations": 1398,
+    "files_with_citations": 1418,
     "keys_cited": 83,
-    "total_citation_edges": 1818
+    "total_citation_edges": 1866
   },
   "files": {
     "ArkLib/AGM/Basic.lean": [
@@ -113,6 +113,7 @@
       "NS24"
     ],
     "ArkLib/Commitments/Functional/Hachi/QuadEval/Completeness.lean": [
+      "Mic07",
       "NOZ26"
     ],
     "ArkLib/Commitments/Functional/Hachi/QuadEval/Gadgets.lean": [
@@ -436,6 +437,12 @@
     "ArkLib/Data/CodingTheory/GuruswamiSudan/Basic.lean": [
       "BCIKS20"
     ],
+    "ArkLib/Data/CodingTheory/GuruswamiSudan/GSDiscriminantOverRatFunc.lean": [
+      "BCIKS20"
+    ],
+    "ArkLib/Data/CodingTheory/GuruswamiSudan/GSFactorDegreeOverRatFunc.lean": [
+      "BCIKS20"
+    ],
     "ArkLib/Data/CodingTheory/GuruswamiSudan/GSInterpolantSloped.lean": [
       "BCIKS20"
     ],
@@ -453,6 +460,12 @@
       "Hab25"
     ],
     "ArkLib/Data/CodingTheory/GuruswamiSudan/GSListSizeOverRatFunc.lean": [
+      "BCIKS20"
+    ],
+    "ArkLib/Data/CodingTheory/GuruswamiSudan/GSOverRatFunc.lean": [
+      "BCIKS20"
+    ],
+    "ArkLib/Data/CodingTheory/GuruswamiSudan/GSSeparabilityCharZero.lean": [
       "BCIKS20"
     ],
     "ArkLib/Data/CodingTheory/GuruswamiSudan/GuruswamiSudan.lean": [
@@ -885,14 +898,20 @@
       "CZ25"
     ],
     "ArkLib/Data/CodingTheory/ListDecoding/AGL23Barrier.lean": [
+      "ABF26",
       "AGL23"
+    ],
+    "ArkLib/Data/CodingTheory/ListDecoding/BKR06SubspacePoly.lean": [
+      "BKR06"
     ],
     "ArkLib/Data/CodingTheory/ListDecoding/Bounds.lean": [
       "ABF26",
       "AGL23",
+      "AGL24",
       "BDG24",
       "BKR06",
       "CW07",
+      "CZ25",
       "Eli57",
       "GHSZ02",
       "GLMRSW22",
@@ -901,12 +920,24 @@
     ],
     "ArkLib/Data/CodingTheory/ListDecoding/Bounds/General.lean": [
       "AGL24",
-      "Eli57"
+      "Eli57",
+      "MS77",
+      "ST20"
+    ],
+    "ArkLib/Data/CodingTheory/ListDecoding/Bounds/RandomAndReedSolomon.lean": [
+      "AGL23",
+      "BDG24",
+      "BKR06",
+      "GHSZ02",
+      "GLMRSW22",
+      "JH01"
     ],
     "ArkLib/Data/CodingTheory/ListDecoding/Bounds/SubspaceDesign.lean": [
+      "CZ25",
       "GK16"
     ],
     "ArkLib/Data/CodingTheory/ListDecoding/CZ25CapacityReduction.lean": [
+      "CZ25",
       "GK16"
     ],
     "ArkLib/Data/CodingTheory/ListDecoding/CZ25DesignToLambda.lean": [
@@ -925,6 +956,9 @@
     "ArkLib/Data/CodingTheory/ListDecoding/FPRUNEGoodCoord.lean": [
       "ABF26",
       "CZ25"
+    ],
+    "ArkLib/Data/CodingTheory/ListDecoding/GHSZ02Foundations.lean": [
+      "GHSZ02"
     ],
     "ArkLib/Data/CodingTheory/PolishchukSpielman/Degrees.lean": [
       "BCIKS20"
@@ -1162,6 +1196,12 @@
     "ArkLib/Data/CodingTheory/ProximityGap/BoundaryThresholdFloorCell.lean": [
       "BCIKS20"
     ],
+    "ArkLib/Data/CodingTheory/ProximityGap/CZ25FRSAdmissibilityRegime.lean": [
+      "CZ25"
+    ],
+    "ArkLib/Data/CodingTheory/ProximityGap/CZ25T34TauZeroRegime.lean": [
+      "CZ25"
+    ],
     "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds.lean": [
       "ABF26",
       "BCHKS25",
@@ -1169,8 +1209,12 @@
       "CS25",
       "DG25dist",
       "DKT26",
+      "GG25",
       "GaoKL24",
       "KKH26"
+    ],
+    "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds/Entropy.lean": [
+      "CS25"
     ],
     "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds/Entropy/Counting.lean": [
       "ABF26",
@@ -1211,6 +1255,9 @@
     ],
     "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds/Subfield/Moments.lean": [
       "CS25"
+    ],
+    "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds/SubspaceDesign.lean": [
+      "GG25"
     ],
     "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds/UniqueDecoding.lean": [
       "BCHKS25"
@@ -1827,6 +1874,7 @@
       "ABF26"
     ],
     "ArkLib/Data/CodingTheory/ProximityGap/QuotientDeepCore.lean": [
+      "BCHKS25",
       "CS25"
     ],
     "ArkLib/Data/CodingTheory/ProximityGap/R4FiveSetSingleCoset.lean": [
@@ -2022,6 +2070,7 @@
       "ABF26"
     ],
     "ArkLib/Data/CodingTheory/ProximityGap/TheoremQAssembly.lean": [
+      "BCHKS25",
       "BCIKS20",
       "CS25"
     ],
@@ -2051,6 +2100,7 @@
       "CS25"
     ],
     "ArkLib/Data/CodingTheory/ProximityGap/ValueSpreadSecondMoment.lean": [
+      "BCHKS25",
       "BCIKS20",
       "CS25"
     ],
@@ -2097,6 +2147,9 @@
     ],
     "ArkLib/Data/CodingTheory/QEntropySelfBound.lean": [
       "ABF26"
+    ],
+    "ArkLib/Data/CodingTheory/RandomLinearCodeCodewordCount.lean": [
+      "GLMRSW22"
     ],
     "ArkLib/Data/CodingTheory/ReedSolomon.lean": [
       "ACFY24"
@@ -2425,6 +2478,7 @@
     ],
     "ArkLib/Data/CodingTheory/SubspaceDesign.lean": [
       "ABF26",
+      "CZ25",
       "GG25",
       "GK16",
       "GR08",
@@ -2478,6 +2532,7 @@
       "NS24"
     ],
     "ArkLib/Data/Lattices/CyclotomicRing/NormBounds/Basic.lean": [
+      "Mic07",
       "NOZ26",
       "NS24"
     ],
@@ -2822,10 +2877,13 @@
       "ACFY24",
       "ACFY25",
       "BCIKS20",
+      "BKS18",
+      "GG25",
       "Hab25"
     ],
     "ArkLib/Extensions/Data/CodingTheory/ProximityGap/LineDecoding.lean": [
       "ABF26",
+      "BCIKS20",
       "GG25"
     ],
     "ArkLib/Extensions/Data/CodingTheory/ProximityGenerator/LossyMca.lean": [
@@ -3298,6 +3356,12 @@
       "DG25",
       "GG25",
       "Hab25"
+    ],
+    "ArkLib/Research/ProximityGap/CapacityBoundsItem2Regime.lean": [
+      "BCHKS25"
+    ],
+    "ArkLib/Research/ProximityGap/CapacityBoundsJohnsonJumpRegime.lean": [
+      "BCHKS25"
     ],
     "ArkLib/Research/ProximityGap/CapacityBoundsProofs.lean": [
       "BCHKS25",
@@ -3820,6 +3884,8 @@
     "ArkLib/Research/ProximityGap/GrandChallenges.lean": [
       "ABF26",
       "BCHKS25",
+      "CS25",
+      "DG25",
       "Hab25"
     ],
     "ArkLib/Research/ProximityGap/Hab25CellDichotomyWiring.lean": [
@@ -3832,6 +3898,7 @@
     "ArkLib/Research/ProximityGap/Hab25Core.lean": [
       "BCHKS25",
       "BCIKS20",
+      "BKS18",
       "Hab25"
     ],
     "ArkLib/Research/ProximityGap/Hab25FactorBudgetSupply.lean": [
@@ -3878,6 +3945,9 @@
       "ABF26"
     ],
     "ArkLib/Research/ProximityGap/LegacyWorkbench.lean": [
+      "BCHKS25",
+      "CS25",
+      "GCXK25",
       "KKH26"
     ],
     "ArkLib/Research/ProximityGap/LineDecodingT421Faithful.lean": [
@@ -4040,6 +4110,9 @@
     "ArkLib/Research/ProximityGap/Support/BCGM25MCAPreservation.lean": [
       "BCGM25"
     ],
+    "ArkLib/Research/ProximityGap/Support/KK25NearCapacityProof.lean": [
+      "BCHKS25"
+    ],
     "ArkLib/Research/ProximityGap/Support/UnifiedProducerWindowGlue.lean": [
       "BCIKS20"
     ],
@@ -4063,6 +4136,9 @@
     ],
     "ArkLib/ToCompPoly/Multilinear/NestedEvaluationTree.lean": [
       "NOZ26"
+    ],
+    "ArkLib/ToMathlib/AGL24RandomRSProof.lean": [
+      "AGL24"
     ],
     "ArkLib/ToMathlib/Analysis/SpecificLimits/GeometricBounds.lean": [
       "DKT26"
@@ -4096,6 +4172,15 @@
     ],
     "ArkLib/ToMathlib/BGKS20AllButOne.lean": [
       "ABF26"
+    ],
+    "ArkLib/ToMathlib/BKR06BareT312.lean": [
+      "BKR06"
+    ],
+    "ArkLib/ToMathlib/BKR06EndToEnd.lean": [
+      "BKR06"
+    ],
+    "ArkLib/ToMathlib/BKR06FamilyDischarge.lean": [
+      "BKR06"
     ],
     "ArkLib/ToMathlib/BadLineWitnessProof.lean": [
       "ABF26",
@@ -4272,6 +4357,9 @@
     "ArkLib/ToMathlib/GGR11Reconnect.lean": [
       "ABF26",
       "GGR11"
+    ],
+    "ArkLib/ToMathlib/GHSZ02LargeNProof.lean": [
+      "GHSZ02"
     ],
     "ArkLib/ToMathlib/GSFactorData.lean": [
       "BCIKS20"
@@ -4646,6 +4734,7 @@
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds/SubspaceDesign.lean",
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds.lean",
       "ArkLib/Data/CodingTheory/ListDecodability.lean",
+      "ArkLib/Data/CodingTheory/ListDecoding/AGL23Barrier.lean",
       "ArkLib/Data/CodingTheory/ListDecoding/Bounds.lean",
       "ArkLib/Data/CodingTheory/ListDecoding/CZ25DesignToLambda.lean",
       "ArkLib/Data/CodingTheory/ListDecoding/FPRUNEGoodCoord.lean",
@@ -5126,6 +5215,7 @@
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds/Linear.lean",
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds.lean",
       "ArkLib/Data/CodingTheory/ListDecoding/AGL23Barrier.lean",
+      "ArkLib/Data/CodingTheory/ListDecoding/Bounds/RandomAndReedSolomon.lean",
       "ArkLib/Data/CodingTheory/ListDecoding/Bounds.lean"
     ],
     "AGL24": [
@@ -5177,7 +5267,9 @@
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds/ReedSolomon.lean",
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds.lean",
       "ArkLib/Data/CodingTheory/ListDecoding/Bounds/General.lean",
-      "ArkLib/Data/Probability/DistinctTuples.lean"
+      "ArkLib/Data/CodingTheory/ListDecoding/Bounds.lean",
+      "ArkLib/Data/Probability/DistinctTuples.lean",
+      "ArkLib/ToMathlib/AGL24RandomRSProof.lean"
     ],
     "AHIV22": [
       "ArkLib/Data/CodingTheory/InterleavedCode.lean",
@@ -5242,7 +5334,10 @@
       "ArkLib/Data/CodingTheory/ProximityGap/MCAWitnessSpread.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/MaximalEnergyUniformBound.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/MonomialSubgroupCorrelated.lean",
+      "ArkLib/Data/CodingTheory/ProximityGap/QuotientDeepCore.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/R4LaneDCosetPoint.lean",
+      "ArkLib/Data/CodingTheory/ProximityGap/TheoremQAssembly.lean",
+      "ArkLib/Data/CodingTheory/ProximityGap/ValueSpreadSecondMoment.lean",
       "ArkLib/Data/CodingTheory/ProximityGenerator/Basic.lean",
       "ArkLib/Data/CodingTheory/ProximityGenerator/ExceptionalSet.lean",
       "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/Johnson/Agreement.lean",
@@ -5266,6 +5361,8 @@
       "ArkLib/ProofSystem/ToyProblem/Spec/General.lean",
       "ArkLib/Research/ProximityGap/BCIKS20/Arith.lean",
       "ArkLib/Research/ProximityGap/CapacityBounds.lean",
+      "ArkLib/Research/ProximityGap/CapacityBoundsItem2Regime.lean",
+      "ArkLib/Research/ProximityGap/CapacityBoundsJohnsonJumpRegime.lean",
       "ArkLib/Research/ProximityGap/CapacityBoundsProofs.lean",
       "ArkLib/Research/ProximityGap/Frontier/CrossCellCircleMethodSplit.lean",
       "ArkLib/Research/ProximityGap/Frontier/SliceRankDiagonalVacuous.lean",
@@ -5274,18 +5371,24 @@
       "ArkLib/Research/ProximityGap/Frontier/_wf5R1_crosscell_wick_descent.lean",
       "ArkLib/Research/ProximityGap/GrandChallenges.lean",
       "ArkLib/Research/ProximityGap/Hab25Core.lean",
+      "ArkLib/Research/ProximityGap/LegacyWorkbench.lean",
       "ArkLib/Research/ProximityGap/MCAPlateauWindow.lean",
+      "ArkLib/Research/ProximityGap/Support/KK25NearCapacityProof.lean",
       "ArkLib/ToMathlib/BadLineWitnessProof.lean",
       "ArkLib/ToMathlib/Bridge2BCHKS25.lean"
     ],
     "BCIKS20": [
       "ArkLib/Data/CodingTheory/DivergenceOfSets.lean",
       "ArkLib/Data/CodingTheory/GuruswamiSudan/Basic.lean",
+      "ArkLib/Data/CodingTheory/GuruswamiSudan/GSDiscriminantOverRatFunc.lean",
+      "ArkLib/Data/CodingTheory/GuruswamiSudan/GSFactorDegreeOverRatFunc.lean",
       "ArkLib/Data/CodingTheory/GuruswamiSudan/GSInterpolantSloped.lean",
       "ArkLib/Data/CodingTheory/GuruswamiSudan/GSInterpolantZDegreeCurve.lean",
       "ArkLib/Data/CodingTheory/GuruswamiSudan/GSInterpolantZDegreeGraded.lean",
       "ArkLib/Data/CodingTheory/GuruswamiSudan/GSLargeCharSeparable.lean",
       "ArkLib/Data/CodingTheory/GuruswamiSudan/GSListSizeOverRatFunc.lean",
+      "ArkLib/Data/CodingTheory/GuruswamiSudan/GSOverRatFunc.lean",
+      "ArkLib/Data/CodingTheory/GuruswamiSudan/GSSeparabilityCharZero.lean",
       "ArkLib/Data/CodingTheory/GuruswamiSudan/GuruswamiSudan.lean",
       "ArkLib/Data/CodingTheory/GuruswamiSudan/MCAEventDecodedBridge.lean",
       "ArkLib/Data/CodingTheory/GuruswamiSudan/PerPairCoverData.lean",
@@ -5395,6 +5498,7 @@
       "ArkLib/Extensions/Data/CodingTheory/ProximityGap/BCIKS20/WeightedAgreement.lean",
       "ArkLib/Extensions/Data/CodingTheory/ProximityGap/Basic.lean",
       "ArkLib/Extensions/Data/CodingTheory/ProximityGap/Errors.lean",
+      "ArkLib/Extensions/Data/CodingTheory/ProximityGap/LineDecoding.lean",
       "ArkLib/Extensions/Data/Polynomial/RationalFunctions.lean",
       "ArkLib/Extensions/Data/Polynomial/Trivariate.lean",
       "ArkLib/Extensions/ProofSystem/BatchedFri/Security.lean",
@@ -5620,6 +5724,7 @@
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds/LargeAlphabet.lean",
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds/Linear.lean",
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds.lean",
+      "ArkLib/Data/CodingTheory/ListDecoding/Bounds/RandomAndReedSolomon.lean",
       "ArkLib/Data/CodingTheory/ListDecoding/Bounds.lean"
     ],
     "BGKLSW26": [
@@ -5638,10 +5743,17 @@
     "BKR06": [
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds/ReedSolomon.lean",
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds.lean",
-      "ArkLib/Data/CodingTheory/ListDecoding/Bounds.lean"
+      "ArkLib/Data/CodingTheory/ListDecoding/BKR06SubspacePoly.lean",
+      "ArkLib/Data/CodingTheory/ListDecoding/Bounds/RandomAndReedSolomon.lean",
+      "ArkLib/Data/CodingTheory/ListDecoding/Bounds.lean",
+      "ArkLib/ToMathlib/BKR06BareT312.lean",
+      "ArkLib/ToMathlib/BKR06EndToEnd.lean",
+      "ArkLib/ToMathlib/BKR06FamilyDischarge.lean"
     ],
     "BKS18": [
-      "ArkLib/Data/CodingTheory/ProximityGap/LineDecoding.lean"
+      "ArkLib/Data/CodingTheory/ProximityGap/LineDecoding.lean",
+      "ArkLib/Extensions/Data/CodingTheory/ProximityGap/Errors.lean",
+      "ArkLib/Research/ProximityGap/Hab25Core.lean"
     ],
     "BRW26": [
       "ArkLib/ProofSystem/RingSwitching/Packing/ClaimLayout/Quirky.lean",
@@ -5688,6 +5800,7 @@
       "ArkLib/Data/CodingTheory/Connections/ListDecodingAndCA/CS25.lean",
       "ArkLib/Data/CodingTheory/Connections/ListDecodingAndCA.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds/Entropy/Counting.lean",
+      "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds/Entropy.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds/Subfield/Algebra.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds/Subfield/Moments.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds/Subfield.lean",
@@ -5702,6 +5815,8 @@
       "ArkLib/Extensions/Data/CodingTheory/Connections/ListDecodingAndCA.lean",
       "ArkLib/Research/ProximityGap/CapacityBounds.lean",
       "ArkLib/Research/ProximityGap/CapacityBoundsProofs.lean",
+      "ArkLib/Research/ProximityGap/GrandChallenges.lean",
+      "ArkLib/Research/ProximityGap/LegacyWorkbench.lean",
       "ArkLib/Research/ProximityGap/ListDecodingConjectureRefutation.lean",
       "ArkLib/Research/ProximityGap/MCAPlateauWindow.lean",
       "ArkLib/Research/ProximityGap/PROXIMITY_PRIZE_WORKBENCH.lean",
@@ -5721,14 +5836,20 @@
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds/AgreementHypergraph.lean",
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds/SubspaceDesign.lean",
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds.lean",
+      "ArkLib/Data/CodingTheory/ListDecoding/Bounds/SubspaceDesign.lean",
+      "ArkLib/Data/CodingTheory/ListDecoding/Bounds.lean",
+      "ArkLib/Data/CodingTheory/ListDecoding/CZ25CapacityReduction.lean",
       "ArkLib/Data/CodingTheory/ListDecoding/CZ25DesignToLambda.lean",
       "ArkLib/Data/CodingTheory/ListDecoding/CZ25SpanBoundBridge.lean",
       "ArkLib/Data/CodingTheory/ListDecoding/CZ25SpanDimension.lean",
       "ArkLib/Data/CodingTheory/ListDecoding/FPRUNEGoodCoord.lean",
+      "ArkLib/Data/CodingTheory/ProximityGap/CZ25FRSAdmissibilityRegime.lean",
+      "ArkLib/Data/CodingTheory/ProximityGap/CZ25T34TauZeroRegime.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/GWDirectionScopedWiring.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/GWFiberChargeRepair.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/GWInterpolation.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/GWKernelReduction.lean",
+      "ArkLib/Data/CodingTheory/SubspaceDesign.lean",
       "ArkLib/Research/ProximityGap/Frontier/_ZJLR26CapacityPinAssembly.lean",
       "ArkLib/ToMathlib/CZ25DimensionCountProof.lean"
     ],
@@ -5743,6 +5864,7 @@
       "ArkLib/Extensions/Data/CodingTheory/ProximityGap/Basic.lean",
       "ArkLib/ProofSystem/Binius/BinaryBasefold/Soundness/Incremental.lean",
       "ArkLib/Research/ProximityGap/CapacityBounds.lean",
+      "ArkLib/Research/ProximityGap/GrandChallenges.lean",
       "ArkLib/Research/ProximityGap/MCAPlateauWindow.lean"
     ],
     "DG25dist": [
@@ -6065,12 +6187,15 @@
       "ArkLib/Extensions/Data/CodingTheory/Connections/ListDecodingAndCA.lean",
       "ArkLib/Research/ProximityGap/Connections/SmoothDomainMCAWitness.lean",
       "ArkLib/Research/ProximityGap/Frontier/_R1SecondMomentSqrtBarrier.lean",
+      "ArkLib/Research/ProximityGap/LegacyWorkbench.lean",
       "ArkLib/ToMathlib/Bridge2GCXK25.lean",
       "ArkLib/ToMathlib/BridgeListDecodingCA.lean"
     ],
     "GG25": [
       "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds/Frs/LineDecoding.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds/Frs.lean",
+      "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds/SubspaceDesign.lean",
+      "ArkLib/Data/CodingTheory/ProximityGap/CapacityBounds.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/CurveDecodability.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/GG25CurveDecodFromListSize.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/GG25CurveDecodability.lean",
@@ -6083,6 +6208,7 @@
       "ArkLib/Data/CodingTheory/ProximityGap/LineDecoding.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/LineDecodingCoverage.lean",
       "ArkLib/Data/CodingTheory/SubspaceDesign.lean",
+      "ArkLib/Extensions/Data/CodingTheory/ProximityGap/Errors.lean",
       "ArkLib/Extensions/Data/CodingTheory/ProximityGap/LineDecoding.lean",
       "ArkLib/Extensions/Data/CodingTheory/SubspaceDesign.lean",
       "ArkLib/Research/ProximityGap/CapacityBounds.lean",
@@ -6117,7 +6243,10 @@
     "GHSZ02": [
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds/ReedSolomon.lean",
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds.lean",
-      "ArkLib/Data/CodingTheory/ListDecoding/Bounds.lean"
+      "ArkLib/Data/CodingTheory/ListDecoding/Bounds/RandomAndReedSolomon.lean",
+      "ArkLib/Data/CodingTheory/ListDecoding/Bounds.lean",
+      "ArkLib/Data/CodingTheory/ListDecoding/GHSZ02Foundations.lean",
+      "ArkLib/ToMathlib/GHSZ02LargeNProof.lean"
     ],
     "GK16": [
       "ArkLib/Data/CodingTheory/ListDecoding/Bounds/SubspaceDesign.lean",
@@ -6140,7 +6269,9 @@
     "GLMRSW22": [
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds/Linear.lean",
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds.lean",
-      "ArkLib/Data/CodingTheory/ListDecoding/Bounds.lean"
+      "ArkLib/Data/CodingTheory/ListDecoding/Bounds/RandomAndReedSolomon.lean",
+      "ArkLib/Data/CodingTheory/ListDecoding/Bounds.lean",
+      "ArkLib/Data/CodingTheory/RandomLinearCodeCodewordCount.lean"
     ],
     "GMW25": [
       "ArkLib/ProofSystem/Fri/ErrorBounds.lean",
@@ -6240,6 +6371,7 @@
     "JH01": [
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds/ReedSolomon.lean",
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds.lean",
+      "ArkLib/Data/CodingTheory/ListDecoding/Bounds/RandomAndReedSolomon.lean",
       "ArkLib/Data/CodingTheory/ListDecoding/Bounds.lean"
     ],
     "JM24": [
@@ -6427,10 +6559,13 @@
     ],
     "MS77": [
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds/Linear.lean",
-      "ArkLib/Data/CodingTheory/ListDecodability/Bounds.lean"
+      "ArkLib/Data/CodingTheory/ListDecodability/Bounds.lean",
+      "ArkLib/Data/CodingTheory/ListDecoding/Bounds/General.lean"
     ],
     "Mic07": [
       "ArkLib/Commitments/Functional/Hachi/Params.lean",
+      "ArkLib/Commitments/Functional/Hachi/QuadEval/Completeness.lean",
+      "ArkLib/Data/Lattices/CyclotomicRing/NormBounds/Basic.lean",
       "ArkLib/Data/Lattices/CyclotomicRing/NormBounds/MicciancioYoung.lean",
       "ArkLib/Data/Lattices/CyclotomicRing/NormBounds.lean",
       "ArkLib/Extensions/Data/Lattices/CyclotomicRing/NormBounds/MicciancioYoung.lean"
@@ -6588,6 +6723,7 @@
     "ST20": [
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds/Linear.lean",
       "ArkLib/Data/CodingTheory/ListDecodability/Bounds.lean",
+      "ArkLib/Data/CodingTheory/ListDecoding/Bounds/General.lean",
       "ArkLib/Data/CodingTheory/ListDecoding/Bounds.lean"
     ],
     "Spi95": [
