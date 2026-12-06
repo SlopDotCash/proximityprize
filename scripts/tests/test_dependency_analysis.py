@@ -29,8 +29,24 @@ class DependencyAnalysisTests(unittest.TestCase):
             self.assertEqual(gdg.normalize_module_name(alias, root), "ArkLib.Alias")
             self.assertEqual(
                 gdg.build_dependency_graph([str(alias)], str(root)),
-                {"ArkLib.Core": ["ArkLib.Alias"]},
+                {"ArkLib.Alias": [], "ArkLib.Core": ["ArkLib.Alias"]},
             )
+
+    def test_isolated_and_external_only_modules_are_graph_nodes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            package = root / "ArkLib"
+            package.mkdir()
+            (package / "Isolated.lean").write_text("", encoding="utf-8")
+            (package / "ExternalOnly.lean").write_text(
+                "import Mathlib.Data.Nat\n", encoding="utf-8")
+            graph = gdg.build_dependency_graph(
+                [str(package / "Isolated.lean"),
+                 str(package / "ExternalOnly.lean")],
+                str(root),
+            )
+            self.assertEqual(
+                graph, {"ArkLib.Isolated": [], "ArkLib.ExternalOnly": []})
 
     def test_normalize_module_name_cross_platform(self):
         root = SCRIPTS_DIR.parent
