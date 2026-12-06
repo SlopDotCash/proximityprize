@@ -41,7 +41,11 @@ def extension_globs(extensions: set[str], canonical: set[str]) -> list[str]:
     def walk(prefix: str, extras: set[str], upstream: set[str]) -> None:
         children = {name for name in extras if name.startswith(prefix + ".")}
         if not upstream and children:
-            result.append(prefix + (".*" if prefix in extras else ".+"))
+            # `.+` (Lake `.andSubmodules`) covers the prefix module itself as
+            # well as its submodules. `.*` (`.submodules`) covers only strict
+            # submodules, so a prefix that is itself an extension module would
+            # match no glob and fall back to the canonical ArkLib library.
+            result.append(prefix + ".+")
             return
         if prefix in extras:
             result.append(prefix)
