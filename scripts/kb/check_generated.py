@@ -31,7 +31,10 @@ def load_json(path: Path) -> dict[str, object]:
 def compare_text(name: str, expected: str, actual_path: Path) -> list[str]:
     """Return a human-readable error if a generated text file is stale."""
 
-    actual = actual_path.read_text(encoding="utf-8")
+    try:
+        actual = actual_path.read_text(encoding="utf-8")
+    except (FileNotFoundError, UnicodeDecodeError):
+        actual = None
     if actual == expected:
         return []
     return [
@@ -51,7 +54,11 @@ def expected_citations(keys: list[str]) -> dict[str, object]:
 def compare_payload(name: str, expected: dict[str, object], actual_path: Path) -> list[str]:
     """Return a human-readable error if a generated file is stale."""
 
-    actual = load_json(actual_path)
+    try:
+        actual = load_json(actual_path)
+    except (FileNotFoundError, ValueError):
+        # Missing or malformed generated JSON is stale output to regenerate, not a traceback.
+        actual = None
     if actual == expected:
         return []
     return [
