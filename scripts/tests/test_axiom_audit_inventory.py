@@ -49,6 +49,20 @@ class Inventory(unittest.TestCase):
         self.assertEqual(failures, ["Ns.residual: axiom declared in ArkLib.Other, but its pin "
                                     "names ArkLib/A/B.lean"])
 
+    def test_same_name_in_two_modules_is_not_hidden_by_the_pinned_one(self):
+        # Private names are printed without their _private prefix, so one
+        # printed name can come from axioms in two different modules; the
+        # pinned module must not hide the other declaration.
+        failures, warnings = axiom_audit.check_inventory(
+            lean_output(("Ns.residual", "ArkLib.Evil"), ("Ns.residual", "ArkLib.A.B")),
+            pins(("Ns.residual", "ArkLib/A/B.lean")))
+        self.assertEqual(warnings, [])
+        self.assertEqual(failures, ["Ns.residual: axiom declared in ArkLib.Evil, but its pin "
+                                    "names ArkLib/A/B.lean"])
+        failures, _ = axiom_audit.check_inventory(
+            lean_output(("Sneaky.x", "ArkLib.A"), ("Sneaky.x", "ArkLib.B")), {})
+        self.assertEqual(len(failures), 2)
+
     def test_names_are_compared_canonically(self):
         out = lean_output(("«Ns».«a b»", "ArkLib.A"))
         self.assertEqual(axiom_audit.check_inventory(out, pins(("Ns.«a b»", "ArkLib/A.lean"))),
