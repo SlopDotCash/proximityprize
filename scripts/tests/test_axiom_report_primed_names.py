@@ -63,6 +63,12 @@ class PrimedAxiomReports(unittest.TestCase):
             dep(PRIMED, "propext, Classical.choice, Quot.sound") + nodep(DOUBLE))
         self.assertEqual(code, 0, err)
 
+    def test_flagship_gate_sees_axioms_after_a_quoted_bracket(self):
+        code, err = run_flagship_gate(
+            [PRIMED], dep(PRIMED, "propext, «custom]axiom», sorryAx"))
+        self.assertEqual(code, 1)
+        self.assertIn("sorryAx", err)
+
     def test_flagship_gate_names_forbidden_axiom_of_primed_declaration(self):
         code, err = run_flagship_gate([PRIMED], dep(PRIMED, "propext, sorryAx"))
         self.assertEqual(code, 1)
