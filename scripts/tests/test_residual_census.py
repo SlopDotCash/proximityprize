@@ -248,6 +248,34 @@ class ResidualCensusTests(unittest.TestCase):
         self.assertEqual(result.strip(), "FooResidual")
         self.assertEqual(body.strip(), "trivial")
 
+    def test_match_arm_split_single_line_arms(self):
+        # The single-line form from the `_signature_bounds` docstring: the
+        # arms sit on the same line as the signature colon, so the arm `|`
+        # is not at a line start.  It still ends the signature.
+        binders, result, body = self.census.split_declaration(
+            " (b : Bool) : FooResidual | true => trivial | false => trivial")
+        self.assertEqual(binders, " (b : Bool) ")
+        self.assertEqual(result.strip(), "FooResidual")
+        self.assertTrue(body.lstrip().startswith("| true => trivial"))
+        # The same-line exclusions still hold: `|>` and `||` are not arms.
+        _binders, result, body = self.census.split_declaration(
+            " (n : Nat) : Nat |> id := by trivial\n")
+        self.assertEqual(result.strip(), "Nat |> id")
+        self.assertEqual(body.strip(), "by trivial")
+        _binders, result, body = self.census.split_declaration(
+            " (a b : Bool) : a || b = true := by trivial\n")
+        self.assertEqual(result.strip(), "a || b = true")
+        self.assertEqual(body.strip(), "by trivial")
+
+    def test_match_arm_provider_single_line_is_uniform(self):
+        # Single-line match-arm provider: same misclassification as the
+        # multi-line form (arms read as residual arguments, `instance`),
+        # now `discharged` like its multi-line twin.
+        got = self.statuses(
+            "def FooResidual : Prop := True\n\n"
+            "def foo_provider (b : Bool) : FooResidual | true => trivial | false => trivial\n")
+        self.assertEqual(got["FooResidual"], "discharged")
+
     def test_match_in_result_type_is_not_an_arm(self):
         # A `match … with |` inside the result type must not end the
         # signature: the `:=` still decides where the result ends.

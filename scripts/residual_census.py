@@ -221,12 +221,16 @@ def _signature_bounds(window: str) -> tuple[int | None, int, bool]:
 
     A definition may end its signature with match arms instead of `:=`
     (`def f : T | pat => ...`): the arms are the body, not part of the result
-    type.  An arm is a depth-0 `|` starting a line, excluding `|>` and `||`.
-    A `|` after a depth-0 standalone `with` belongs to a `match … with |`
-    inside the signature itself, so it does not end the signature.
+    type.  An arm is a depth-0 `|` starting a line, or a depth-0 `|` on the
+    same line as the signature colon (the single-line form), excluding `|>`
+    and `||`.  A `|` after a depth-0 standalone `with` belongs to a
+    `match … with |` inside the signature itself, so it does not end the
+    signature.
     """
     depth = 0
     sig_colon = None
+    sig_colon_line = None
+    line = 0
     end = len(window)
     is_arm = False
     seen_with = False
@@ -235,6 +239,7 @@ def _signature_bounds(window: str) -> tuple[int | None, int, bool]:
     while i < len(window):
         c = window[i]
         if c == "\n":
+            line += 1
             at_line_start = True
         elif c in OPEN_BRACKETS:
             depth += 1
@@ -249,11 +254,13 @@ def _signature_bounds(window: str) -> tuple[int | None, int, bool]:
                 break
             if sig_colon is None:
                 sig_colon = i
+                sig_colon_line = line
         elif depth == 0 and c == "|":
             if (
-                at_line_start
+                (at_line_start or (sig_colon is not None and line == sig_colon_line))
                 and not seen_with
                 and not (i + 1 < len(window) and window[i + 1] in "|>")
+                and not (i > 0 and window[i - 1] == "|")
             ):
                 end = i
                 is_arm = True
