@@ -106,6 +106,17 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
     return errors
 
 
+def source_metadata_ok(path: Path) -> bool:
+    """True only for a regular file inside the KB sources tree.
+
+    An absolute path, or a directory, that merely exists is not source
+    metadata for the paper, however real the target is.
+    """
+
+    resolved = path.resolve()
+    return resolved.is_file() and resolved.is_relative_to(SOURCES_DIR.resolve())
+
+
 def lint_source_metadata() -> list[str]:
     """Lint source metadata YAML files for basic scalar safety."""
 
@@ -150,7 +161,7 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
         source_metadata = frontmatter.get("source_metadata")
         if source_metadata:
             resolved = (paper_path.parent / source_metadata).resolve()
-            if not resolved.exists():
+            if not source_metadata_ok(resolved):
                 errors.append(
                     f"Missing source_metadata target in {paper_path.relative_to(REPO_ROOT)}: {source_metadata}"
                 )
