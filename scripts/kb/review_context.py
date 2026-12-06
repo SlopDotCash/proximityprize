@@ -26,12 +26,31 @@ def parse_csv_items(raw_items: list[str]) -> list[str]:
 
 
 def normalize_repo_path(raw_path: str) -> str:
-    """Normalize a repository-relative path string."""
+    """Normalize a repository-relative path string.
+
+    Collapses ``.`` and ``..`` segments so equivalent spellings of the
+    same file match the same citation-map entry, and never raises for a
+    path outside the repository (it simply matches nothing downstream).
+    """
 
     path = Path(raw_path)
     if path.is_absolute():
-        return path.resolve().relative_to(REPO_ROOT).as_posix()
-    return PurePosixPath(raw_path.replace("\\", "/")).as_posix()
+        try:
+            return path.resolve().relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            return path.as_posix()
+    parts: list[str] = []
+    for part in PurePosixPath(raw_path.replace("\\", "/")).parts:
+        if part in ("", "."):
+            continue
+        if part == "..":
+            # A leading `..` would escape the repo; nothing in the
+            # citation map lives there, so clamp instead of leaking it.
+            if parts:
+                parts.pop()
+            continue
+        parts.append(part)
+    return PurePosixPath(*parts).as_posix()
 
 
 def infer_keys_from_files(file_paths: list[str], citations_payload: dict[str, object]) -> set[str]:

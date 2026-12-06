@@ -53,6 +53,32 @@ class ReviewContextTests(unittest.TestCase):
             ["b", "a", "c"],
         )
 
+    def test_normalize_repo_path_collapses_dot_segments(self):
+        # Equivalent spellings of the same file must normalize identically,
+        # or --files lookups silently infer no keys for the dotted spelling.
+        self.assertEqual(
+            review_context.normalize_repo_path("ArkLib/../ArkLib/AGM/Basic.lean"),
+            "ArkLib/AGM/Basic.lean",
+        )
+        self.assertEqual(
+            review_context.normalize_repo_path("./ArkLib/./AGM/Basic.lean"),
+            "ArkLib/AGM/Basic.lean",
+        )
+        citations_payload = {"files": {"ArkLib/AGM/Basic.lean": ["JM24", "LPS24"]}}
+        self.assertEqual(
+            review_context.infer_keys_from_files(
+                ["ArkLib/../ArkLib/AGM/Basic.lean"], citations_payload
+            ),
+            {"JM24", "LPS24"},
+        )
+
+    def test_absolute_path_outside_repo_matches_nothing(self):
+        citations_payload = {"files": {"ArkLib/AGM/Basic.lean": ["JM24"]}}
+        self.assertEqual(
+            review_context.infer_keys_from_files(["/etc/passwd"], citations_payload),
+            set(),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
