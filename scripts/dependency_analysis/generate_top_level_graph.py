@@ -31,11 +31,14 @@ def generate_top_level_graph(json_file: str, output_file: str):
         target = edge['target']
 
         if source.startswith('ArkLib.') and target.startswith('ArkLib.'):
+            # Generator edges run imported -> importer, so the importer
+            # (target) depends on the imported module (source): the edge
+            # between categories runs importer category -> imported category.
             source_cat = source.split('.')[1]
             target_cat = target.split('.')[1]
 
             if source_cat != target_cat:
-                top_level_graph[source_cat].add(target_cat)
+                top_level_graph[target_cat].add(source_cat)
 
     # Generate DOT file
     with open(output_file, 'w', encoding='utf-8') as f:
