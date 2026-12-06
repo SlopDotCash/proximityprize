@@ -77,16 +77,24 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         body_start = i
         depth = 1
         in_quote = False
+        quote_depth = 0
         while i < len(text) and depth > 0:
             char = text[i]
             prev = text[i - 1] if i > 0 else ""
-            if char == '"' and prev != "\\":
-                in_quote = not in_quote
-            elif not in_quote:
+            if in_quote:
                 if char == "{":
-                    depth += 1
-                elif char == "}":
-                    depth -= 1
+                    quote_depth += 1
+                elif char == "}" and quote_depth:
+                    quote_depth -= 1
+                elif char == '"' and prev != "\\" and not quote_depth:
+                    in_quote = False
+            elif char == '"' and prev != "\\" and depth == 1:
+                in_quote = True
+                quote_depth = 0
+            elif char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
             i += 1
         body = text[body_start : i - 1]
         fields = parse_bib_fields(body)
@@ -169,8 +177,14 @@ def parse_quoted_value(text: str, start: int) -> tuple[str, int]:
 
     i = start + 1
     chunk_start = i
+    depth = 0
     while i < len(text):
-        if text[i] == '"' and text[i - 1] != "\\":
+        char = text[i]
+        if char == "{":
+            depth += 1
+        elif char == "}" and depth:
+            depth -= 1
+        elif char == '"' and text[i - 1] != "\\" and not depth:
             return text[chunk_start:i], i + 1
         i += 1
     return text[start + 1 :].strip(), len(text)
