@@ -266,7 +266,13 @@ def main() -> int:
     report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(report + "\n", encoding="utf-8")
-    print(f"Wrote {out.relative_to(REPO_ROOT)}")
+    try:
+        display = out.relative_to(REPO_ROOT)
+    except ValueError:
+        # --out may point outside the repo (the usage text itself shows
+        # /tmp/dedup.md); print the path as given instead of crashing.
+        display = out
+    print(f"Wrote {display}")
     return 0
 
 
