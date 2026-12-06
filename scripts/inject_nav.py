@@ -49,8 +49,11 @@ def inject_nav(directory, root_dir):
 
                     # Inject CSS link before </head>
                     css_link = f'<link rel="stylesheet" href="{rel_css}">'
-                    if "</head>" in content:
-                        content = content.replace("</head>", f'{css_link}</head>')
+                    # Only the first closing head tag is the document head;
+                    # later occurrences may be script strings or samples,
+                    # and HTML tag names are case-insensitive like <body>.
+                    content = re.sub(r"</head\s*>", lambda match: f'{css_link}{match[0]}',
+                                     content, count=1, flags=re.IGNORECASE)
                     
                     # Inject Nav HTML after <body>
                     nav_html = GLOBAL_NAV_HTML.format(root=rel_root)
