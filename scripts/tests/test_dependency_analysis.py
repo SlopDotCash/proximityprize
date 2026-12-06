@@ -1,4 +1,6 @@
 """Tests for ArkLib dependency analysis scripts."""
+import contextlib
+import io
 import json
 import os
 import sys
@@ -10,6 +12,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 DEP_DIR = SCRIPTS_DIR / "dependency_analysis"
 sys.path.insert(0, str(DEP_DIR))
 
+import explore_dependencies as explore
 import generate_dependency_graph as gdg
 import generate_top_level_graph as gtlg
 
@@ -89,6 +92,24 @@ class DependencyAnalysisTests(unittest.TestCase):
             self.assertTrue(dot_file.exists())
             dot_content = dot_file.read_text(encoding="utf-8")
             self.assertIn('"Data" -> "Algebra";', dot_content)
+
+
+    def test_category_summary_matches_whole_module_components(self):
+        data = {
+            "nodes": [
+                {"id": "ArkLib.Data.Basic", "type": "internal"},
+                {"id": "ArkLib.DataExtra.Foo", "type": "internal"},
+                {"id": "ArkLib.Database.Bar", "type": "internal"},
+            ],
+            "edges": [],
+        }
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            explore.show_category_summary(data, "Data")
+        text = output.getvalue()
+        self.assertIn("ArkLib.Data.Basic", text)
+        self.assertNotIn("DataExtra", text)
+        self.assertNotIn("Database", text)
 
 
 if __name__ == "__main__":
