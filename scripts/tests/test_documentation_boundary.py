@@ -116,6 +116,13 @@ class DocumentationBoundaryTests(unittest.TestCase):
             self.assertEqual(self.checker.check_markdown_links(),
                              ["Broken link in example.md: missing.md"])
 
+    def test_url_encoded_link_target_resolves_to_decoded_path(self):
+        doc = self.root / "example.md"
+        (self.root / "my file.md").write_text("", encoding="utf-8")
+        doc.write_text("[valid](my%20file.md)\n", encoding="utf-8")
+        with patch.object(self.checker, "tracked_markdown_files", return_value=[doc]):
+            self.assertEqual(self.checker.check_markdown_links(), [])
+
     def test_claude_symlink_checks(self):
         self.assertEqual(self.checker.check_claude_symlink(), ["Missing AGENTS.md"])
         self.checker.AGENTS_PATH.write_text("# Agents\n", encoding="utf-8")
