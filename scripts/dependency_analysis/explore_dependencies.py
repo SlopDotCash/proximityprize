@@ -57,7 +57,7 @@ def show_category_summary(data, category: str):
 
     modules = []
     for node in data['nodes']:
-        if node['id'].startswith(category):
+        if node['id'] == category or node['id'].startswith(category + '.'):
             modules.append(node['id'])
 
     if not modules:
