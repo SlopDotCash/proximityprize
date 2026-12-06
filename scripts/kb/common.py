@@ -64,31 +64,47 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         entry_type = text[type_start:i].strip().lower()
         while i < len(text) and text[i].isspace():
             i += 1
-        if i >= len(text) or text[i] != "{":
+        # BibTeX entries may be delimited by parentheses instead of braces:
+        # @article(key, ...). Requiring "{" silently dropped such entries.
+        if i >= len(text) or text[i] not in "{(":
             continue
+        closer = "}" if text[i] == "{" else ")"
         i += 1
         key_start = i
-        while i < len(text) and text[i] != ",":
+        while i < len(text) and text[i] not in (",", closer):
             i += 1
         key = text[key_start:i].strip()
         if i >= len(text):
             break
+        if text[i] == closer:
+            # A fieldless entry (@misc{key}) ends here; scanning on for a
+            # comma would swallow the following entry into a bogus key.
+            i += 1
+            if key:
+                entries.append(BibEntry(key=key, entry_type=entry_type, fields={}))
+            continue
         i += 1
         body_start = i
-        depth = 1
+        brace_depth = 0
         in_quote = False
-        while i < len(text) and depth > 0:
+        while i < len(text):
             char = text[i]
             prev = text[i - 1] if i > 0 else ""
             if char == '"' and prev != "\\":
                 in_quote = not in_quote
             elif not in_quote:
                 if char == "{":
-                    depth += 1
+                    brace_depth += 1
                 elif char == "}":
-                    depth -= 1
+                    if closer == "}" and brace_depth == 0:
+                        break
+                    brace_depth = max(0, brace_depth - 1)
+                elif char == closer and brace_depth == 0:
+                    break
             i += 1
-        body = text[body_start : i - 1]
+        body = text[body_start:i]
+        if i < len(text):
+            i += 1
         fields = parse_bib_fields(body)
         if key:
             entries.append(BibEntry(key=key, entry_type=entry_type, fields=fields))
