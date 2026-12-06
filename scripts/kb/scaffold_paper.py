@@ -91,6 +91,12 @@ def build_metadata_template(key: str, entry: dict[str, object]) -> str:
 def scaffold_paths(key: str) -> tuple[Path, Path]:
     """Return the paper page and metadata paths for ``key``."""
 
+    # A BibTeX key is read up to the first comma, so it can carry path
+    # separators or an absolute path; never let it escape the KB trees.
+    if (not key or key in {".", ".."} or "/" in key or "\\" in key
+            or any(ord(char) < 32 or ord(char) == 127 for char in key)):
+        raise ValueError(f"Unsafe BibTeX key for scaffolding: {key!r}")
+
     return PAPERS_DIR / f"{key}.md", SOURCES_DIR / key / "metadata.yml"
 
 
