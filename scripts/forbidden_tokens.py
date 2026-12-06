@@ -1095,12 +1095,37 @@ def opaque_has_body(
     return False
 
 
-def declaration_header_end(live_text: str, start: int, next_decl_start: int | None) -> int:
-    """Best-effort end offset for a Lean declaration header."""
+def declaration_header_end(
+    live_text: str, start: int, next_decl_start: int | None, quoted: list[tuple[int, int]]
+) -> int:
+    """End of a declaration header: first top-level `:=` or ` where` before the next declaration.
+
+    A `:=` inside a bracketed binder is a default value, not the body assignment
+    (`def foo_residual (x : Nat := 0) : True := trivial`); stopping at it cut the
+    header before the result type, so the vacuous-`True` check never saw the
+    obligation-like declaration. Quoted identifiers are skipped, so a `:=`
+    inside `«…»` does not end the header either.
+    """
     limit = next_decl_start if next_decl_start is not None else len(live_text)
-    candidates = [pos for token in (":=", " where") if (pos := live_text.find(token, start, limit)) != -1]
-    if candidates:
-        return min(candidates)
+    depth = 0
+    i = start
+    while i < limit:
+        if not outside_quoted(i, quoted):
+            span = next((s for s in quoted if s[0] <= i < s[1]), None)
+            i = span[1] if span is not None else i + 1
+            continue
+        ch = live_text[i]
+        if ch in _OPAQUE_BRACKETS:
+            depth += 1
+        elif ch in _OPAQUE_CLOSERS:
+            if depth:
+                depth -= 1
+        elif depth == 0:
+            if live_text.startswith(":=", i):
+                return i
+            if live_text.startswith(" where", i):
+                return i
+        i += 1
     return limit
 
 
@@ -1513,7 +1538,7 @@ def main() -> int:
                 continue
             if not is_residual_like(name, residual_names):
                 continue
-            end = declaration_header_end(live_text, dm.end(), next_decl_start)
+            end = declaration_header_end(live_text, dm.end(), next_decl_start, base.quoted)
             header = live_text[dm.end():end]
             result_type = top_level_result_type(header)
             if (result_type is not None and is_vacuous_true(result_type)

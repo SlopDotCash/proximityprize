@@ -93,6 +93,22 @@ class ForbiddenTokenBypasses(unittest.TestCase):
                              "abbrev bar_residual : (True ∧ True) := ⟨trivial, trivial⟩\n",
                              "obligation-like name bar_residual")
 
+    def test_binder_default_obligation_def_is_rejected(self):
+        # A `:=` inside a bracketed binder is a default value, not the body
+        # assignment; the header must run past it to the result type.
+        self.assert_rejected("def foo_residual (x : Nat := 0) : True := trivial\n",
+                             "obligation-like name foo_residual")
+        self.assert_rejected("abbrev bar_residual {n : Nat := 1} : True ∧ True := "
+                             "⟨trivial, trivial⟩\n",
+                             "obligation-like name bar_residual")
+        self.assert_rejected("def baz_keystone (x : List Nat := [1, 2]) : True := trivial\n",
+                             "obligation-like name baz_keystone")
+
+    def test_binder_default_non_true_obligation_def_is_not_flagged(self):
+        result = run_precheck("def foo_residual (x : Nat := 0) : Nat := x\n"
+                              "def bar_residual (x : Nat := 0) : Prop := True\n")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_axiom_named_in_comment_is_not_flagged(self):
         result = run_precheck("-- noncomputable axiom fooD : 1 = 2\n"
                               "/- unsafe axiom fooE : 1 = 2 -/\n"
