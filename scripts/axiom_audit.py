@@ -98,7 +98,9 @@ def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
 
 # Lean prints `#print axioms foo'` as `'foo'' depends on ...`: a name may end in
 # primes, so take the shortest same-line name before the closing quote.
-DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[([^\]]*)\]")
+# A quoted axiom component may itself contain "]" (e.g. «custom]axiom»);
+# stopping at that bracket would hide every axiom listed after it.
+DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[((?:«[^»]*»|[^\]])*)\]")
 NODEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' does not depend on any axioms")
 
 
