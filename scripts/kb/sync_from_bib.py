@@ -9,6 +9,16 @@ from pathlib import Path
 from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, load_bib_entries, write_json
 
 
+def source_bib_label(bib_path: Path) -> str:
+    """Repo-relative label when possible; a --bib copy outside the repo
+    (or a relative path) keeps its own spelling instead of crashing."""
+
+    try:
+        return bib_path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return bib_path.as_posix()
+
+
 def build_payload(bib_path: Path) -> dict[str, object]:
     """Build the JSON payload written to ``references.json``."""
 
@@ -17,7 +27,7 @@ def build_payload(bib_path: Path) -> dict[str, object]:
     return {
         "count": len(entries),
         "entries": entries_json,
-        "source_bib": bib_path.relative_to(REPO_ROOT).as_posix(),
+        "source_bib": source_bib_label(bib_path),
     }
 
 
