@@ -78,6 +78,10 @@ SECTION_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
     r"section(?:\s+([A-Za-z_][\w.]*))?\s*$"
 )
+# A `mutual` block is closed by a bare `end`, like a section. It carries no
+# name, so it is tracked on the scope stack only so its closing `end` pops
+# the block instead of the enclosing namespace.
+MUTUAL_RE = re.compile(r"^\s*mutual(?:\s+--.*)?\s*$")
 END_RE = re.compile(r"^\s*end(?:\s+([A-Za-z_][\w.]*))?\s*$")
 DOCSTRING_OPEN_RE = re.compile(r"^\s*/--")
 DOCSTRING_CLOSE_RE = re.compile(r"-/\s*$")
@@ -108,8 +112,10 @@ def parse_file(path: Path) -> list[dict]:
     """Return a list of declaration records for one Lean file.
 
     Maintains a single stack of (kind, name) entries where `kind` is
-    ``"ns"`` (`namespace Foo`) or ``"section"`` (`section` or
-    `section Foo`). The *current namespace* is the dot-concatenation
+    ``"ns"`` (`namespace Foo`), ``"section"`` (`section` or
+    `section Foo`), or ``"mutual"`` (a `mutual` block, tracked only so
+    its closing `end` pops the block rather than the enclosing
+    namespace). The *current namespace* is the dot-concatenation
     of the `"ns"` entries. A bare `end` pops the top of the stack
     (whichever kind it is); `end Foo` pops back through the matching
     `"ns"` entry. Lean tolerates `end Foo` closing a section labelled
@@ -198,6 +204,14 @@ def parse_file(path: Path) -> list[dict]:
                     stack.pop()
             elif stack:
                 stack.pop()
+            pending_doc = ""
+            continue
+        m_mutual = MUTUAL_RE.match(raw)
+        if m_mutual:
+            # Push a nameless entry so the bare `end` closing the block pops
+            # the block, not the enclosing namespace. `current_namespace`
+            # only joins `"ns"` entries, so this entry is invisible there.
+            stack.append(("mutual", ""))
             pending_doc = ""
             continue
 
