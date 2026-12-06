@@ -327,6 +327,27 @@ class SorryCensusEscapedIdentifiers(unittest.TestCase):
         source = "def «x : Nat := 1\ntheorem t : False := sorry\n"
         self.assertEqual(kinds(source), [("sorry", "hole", "theorem t")])
 
+    def test_quoted_hole_names_are_not_holes(self):
+        # A `«...»` quoted identifier is a name, not a proof hole: these
+        # declare or reference ordinary declarations that merely share a
+        # token's spelling with a hole.
+        source = (
+            "def «sorry» : Nat := 1\n"
+            "def Foo.«admit» : Nat := 2\n"
+            "def «sorryAx» : Nat := 3\n"
+            "def «mkSorry» : Nat := 4\n"
+            "def «admitGoal» : Nat := 5\n"
+            "def x : Nat := «sorry»\n"
+        )
+        self.assertEqual(kinds(source), [])
+
+    def test_real_sorry_beside_a_quoted_name_is_still_a_hole(self):
+        source = (
+            "def «sorry» : Nat := 1\n"
+            "theorem t : False := sorry\n"
+        )
+        self.assertEqual(kinds(source), [("sorry", "hole", "theorem t")])
+
 
 class SorryCensusRawSorryAx(unittest.TestCase):
     """`sorry`/`admit` elaborate to the kernel axiom `sorryAx`; naming it
