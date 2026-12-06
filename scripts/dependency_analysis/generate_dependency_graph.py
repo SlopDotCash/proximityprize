@@ -12,6 +12,10 @@ from pathlib import Path
 from collections import defaultdict, deque
 from typing import Dict, List, Set, Tuple
 import argparse
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from lean_lexer import NAME, live_text
 
 def find_lean_files(root_dir: str) -> List[str]:
     """Find all .lean files in the given directory."""
@@ -32,14 +36,18 @@ def parse_imports(file_path: str) -> List[str]:
         with open(file_path, 'r', encoding='utf-8') as f:
             content = f.read()
 
-        # Find import statements. Under the module system an import may carry
-        # `public` and/or `meta` modifiers and an `all` qualifier, so match the
-        # full grammar rather than a bare `import` prefix.
-        import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([^\s]+)'
-        for line in content.split('\n'):
-            match = re.match(import_pattern, line.strip())
-            if match:
-                imports.append(match.group(1))
+                # Find import statements in live code only: the shared lexer blanks
+                # comments and literals, so an import spelled inside a block comment
+                # or string is not an edge. Under the module system an import may
+                # carry `public` and/or `meta` modifiers and an `all` qualifier, and
+                # the module name may sit on the following line, so match the full
+                # grammar over the masked text rather than a bare line prefix.
+                live, _exhausted = live_text(content)
+                import_pattern = re.compile(
+                    r'^[ \t]*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?(' + NAME + r')',
+                    re.MULTILINE,
+                )
+                imports.extend(match.group(1) for match in import_pattern.finditer(live))
     except Exception as e:
         print(f"Warning: Could not read {file_path}: {e}")
 
