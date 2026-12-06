@@ -12,6 +12,7 @@ sys.path.insert(0, str(DEP_DIR))
 
 import generate_dependency_graph as gdg
 import generate_top_level_graph as gtlg
+import explore_dependencies as explore
 
 
 class DependencyAnalysisTests(unittest.TestCase):
@@ -89,6 +90,32 @@ class DependencyAnalysisTests(unittest.TestCase):
             self.assertTrue(dot_file.exists())
             dot_content = dot_file.read_text(encoding="utf-8")
             self.assertIn('"Data" -> "Algebra";', dot_content)
+
+    def test_explore_reads_generator_edges_as_imported_to_importer(self):
+        # build_dependency_graph keys by the imported module, so the JSON
+        # edge for "Alias imports Core" is Core -> Alias. The explorer must
+        # report Core as Alias's dependency, not the other way round.
+        import contextlib
+        import io
+
+        data = {
+            "nodes": [
+                {"id": "ArkLib.Core", "type": "internal"},
+                {"id": "ArkLib.Alias", "type": "internal"},
+            ],
+            "edges": [{"source": "ArkLib.Core", "target": "ArkLib.Alias"}],
+        }
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            explore.show_module_info(data, "ArkLib.Alias")
+            explore.show_module_info(data, "ArkLib.Core")
+            explore.show_top_dependencies(data, 1)
+            explore.show_dependency_path(data, "ArkLib.Alias", "ArkLib.Core")
+        text = out.getvalue()
+        self.assertIn("Dependencies (1):\n  -> ArkLib.Core", text)
+        self.assertIn("Dependents (1):\n  -> ArkLib.Alias", text)
+        self.assertIn("ArkLib.Alias: 1 dependencies", text)
+        self.assertIn("ArkLib.Alias -> ArkLib.Core", text)
 
 
 if __name__ == "__main__":
