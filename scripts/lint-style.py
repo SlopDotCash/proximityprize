@@ -257,6 +257,8 @@ def import_only_check(lines, path):
         if is_comment:
             continue
         imports = line.split()
+        if not imports:
+            continue
         if imports[0] == "#align_import":
             continue
         if imports[0] != "import":
@@ -300,6 +302,8 @@ def regular_check(lines, path):
         if copy_done and line == "\n":
             continue
         words = line.split()
+        if not words:
+            continue
         if words[0] != "import" and words[0] != "--" and words[0] != "/-!" and words[0] != "#align_import":
             errors += [(ERR_MOD, line_nr, path)]
             break
@@ -313,6 +317,8 @@ def banned_import_check(lines, path):
         if is_comment:
             continue
         imports = line.split()
+        if not imports:
+            continue
         if imports[0] != "import":
             break
         if imports[1] in ["Mathlib.Tactic"]:
