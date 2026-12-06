@@ -1,9 +1,12 @@
 """Tests for ArkLib dependency analysis scripts."""
+import contextlib
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
@@ -12,6 +15,7 @@ sys.path.insert(0, str(DEP_DIR))
 
 import generate_dependency_graph as gdg
 import generate_top_level_graph as gtlg
+import explore_dependencies as ed
 
 
 class DependencyAnalysisTests(unittest.TestCase):
@@ -89,6 +93,26 @@ class DependencyAnalysisTests(unittest.TestCase):
             self.assertTrue(dot_file.exists())
             dot_content = dot_file.read_text(encoding="utf-8")
             self.assertIn('"Data" -> "Algebra";', dot_content)
+
+    def test_top_zero_is_honoured_and_negative_limits_are_rejected(self):
+        data = {"nodes": [{"id": "ArkLib.A", "type": "internal"}],
+                "edges": [{"source": "ArkLib.A", "target": "ArkLib.B"}]}
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            ed.show_top_dependencies(data, 0)
+        self.assertIn("Top 0 modules", output.getvalue())
+        self.assertNotIn("ArkLib.A:", output.getvalue())
+        with self.assertRaises(ValueError):
+            ed.show_top_dependencies(data, -1)
+        with tempfile.TemporaryDirectory() as td:
+            json_file = Path(td) / "deps.json"
+            json_file.write_text(json.dumps(data), encoding="utf-8")
+            output = io.StringIO()
+            argv = ["explore_dependencies.py", str(json_file), "--top", "0"]
+            with mock.patch.object(sys, "argv", argv), \
+                    contextlib.redirect_stdout(output):
+                ed.main()
+            self.assertIn("Top 0 modules", output.getvalue())
 
 
 if __name__ == "__main__":
