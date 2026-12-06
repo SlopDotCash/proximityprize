@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CLAUDE_PATH = REPO_ROOT / "CLAUDE.md"
@@ -148,7 +149,9 @@ def resolve_link(source_file: Path, raw_target: str) -> Path | None:
     if not target or "://" in target or target.startswith("mailto:"):
         return None
 
-    path_part = target.split("#", 1)[0].strip()
+    # Markdown destinations are URL-encoded (e.g. my%20file.md names
+    # "my file.md"); decode before checking the path on disk.
+    path_part = unquote(target.split("#", 1)[0].strip())
     if not path_part:
         return None
 
