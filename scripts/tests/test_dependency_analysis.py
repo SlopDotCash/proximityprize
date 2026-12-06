@@ -67,6 +67,50 @@ class DependencyAnalysisTests(unittest.TestCase):
                 ["ArkLib.Data.Basic", "Mathlib.Data.Real.Basic"],
             )
 
+    def test_parse_imports_ignores_imports_inside_comments(self):
+        with tempfile.TemporaryDirectory() as td:
+            lean_file = Path(td) / "Test.lean"
+            lean_file.write_text(
+                "import ArkLib.Real\n"
+                "/-\n"
+                "import ArkLib.BlockCommented\n"
+                "-/\n"
+                "/-- import ArkLib.DocCommented -/\n"
+                "-- import ArkLib.LineCommented\n"
+                "import ArkLib.Second\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                gdg.parse_imports(str(lean_file)),
+                ["ArkLib.Real", "ArkLib.Second"],
+            )
+
+    def test_parse_imports_ignores_parked_whole_file_comment(self):
+        # ArkLib/Interaction/Oracle/Spec.lean is parked by wrapping the
+        # whole file in a block comment; its import lines must not become
+        # graph edges.
+        with tempfile.TemporaryDirectory() as td:
+            lean_file = Path(td) / "Spec.lean"
+            lean_file.write_text(
+                "/-\n"
+                "import ArkLib.OracleReduction.OracleInterface\n"
+                "def spec := 1\n"
+                "-/\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(gdg.parse_imports(str(lean_file)), [])
+
+    def test_parse_imports_keeps_markers_inside_string_literals(self):
+        with tempfile.TemporaryDirectory() as td:
+            lean_file = Path(td) / "Test.lean"
+            lean_file.write_text(
+                'def s := "a -- b /- not a comment"\n'
+                "import ArkLib.Real\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                gdg.parse_imports(str(lean_file)), ["ArkLib.Real"])
+
     def test_json_and_top_level_graph_generation(self):
         with tempfile.TemporaryDirectory() as td:
             graph = {
