@@ -9,7 +9,10 @@ Two defects, both silent (the imported file's content just never reached the
 * the import regex only understood a plain single-module `import X`, so it
   dropped `public import` (the form canonical ArkLib files use), read `all`
   as the module of `import all X`, read only the first module of
-  `import A B`, and ignored module names on the lines after a bare `import`.
+  `import A B`, and ignored module names on the lines after a bare `import`;
+* a guillemet-quoted component was never unquoted before the path lookup, so
+  `import «my-module».Foo` looked for `«my-module»/Foo.lean` instead of
+  `my-module/Foo.lean` (nalaa-tralalaa's review on #909).
 """
 import importlib.util
 from pathlib import Path
@@ -57,6 +60,14 @@ class SorryTrackerImportTests(unittest.TestCase):
         ark.mkdir(parents=True, exist_ok=True)
         (ark / "Lib.lean").write_text("-- ArkLib.Data.Lib\n", encoding="utf-8")
         (ark / "Nat.lean").write_text("-- ArkLib.Data.Nat\n", encoding="utf-8")
+        # Quoted components: a hyphenated package root and a component that
+        # itself holds a dot (one component, not two path segments).
+        dashed = self.root / "my-module"
+        dashed.mkdir(parents=True, exist_ok=True)
+        (dashed / "Foo.lean").write_text("-- my-module Foo\n", encoding="utf-8")
+        dotted = self.root / "a.b"
+        dotted.mkdir(parents=True, exist_ok=True)
+        (dotted / "Foo.lean").write_text("-- a.b Foo\n", encoding="utf-8")
 
     def tearDown(self):
         self._tmp.cleanup()
@@ -124,6 +135,18 @@ class SorryTrackerImportTests(unittest.TestCase):
         self.assertIn("Content from: ArkLib.Data.Lib", found)
         self.assertNotIn("Content from: trailing", found)
         self.assertNotIn("Content from: comment", found)
+
+    def test_quoted_component_is_unquoted_before_lookup(self):
+        found = self.read(
+            "import «my-module».Foo ArkLib.«Data».Lib\n"
+            "theorem t : True := trivial\n")
+        self.assertIn("Content from: «my-module».Foo", found)
+        self.assertIn("Content from: ArkLib.«Data».Lib", found)
+
+    def test_quoted_component_holding_a_dot_is_one_component(self):
+        found = self.read(
+            "import «a.b».Foo\ntheorem t : True := trivial\n")
+        self.assertIn("Content from: «a.b».Foo", found)
 
 
 if __name__ == "__main__":

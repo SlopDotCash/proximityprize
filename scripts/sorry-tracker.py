@@ -133,7 +133,14 @@ def find_and_read_imports(file_content: str, repo_root: str, web_search: bool) -
             modules.extend(_import_tokens(stripped))
             index += 1
         for import_path_str in modules:
-            import_parts = import_path_str.split('.')
+            # A quoted component is one component even if it holds a `.`
+            # (`«a.b».Foo`), and its quotes are not part of the file name:
+            # `«my-module».Foo` lives at `my-module/Foo.lean`, so split the
+            # name into its components and unquote each before the lookup.
+            import_parts = [
+                part[1:-1] if part.startswith("«") and part.endswith("»") else part
+                for part in re.findall(_COMPONENT, import_path_str)
+            ]
 
             relative_path = os.path.join(*import_parts) + '.lean'
 
