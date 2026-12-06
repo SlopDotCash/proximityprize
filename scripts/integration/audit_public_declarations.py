@@ -17,13 +17,40 @@ import re
 import subprocess
 
 from extract_downstream_extensions import (
-    DECL_KINDS, lexical_mask, normalize_command, parse_commands,
+    DECL_KINDS, MODIFIERS, lexical_mask, normalize_command, parse_commands,
 )
 
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_ROOTS = ("ArkLib",)
-PUBLIC = re.compile(r"(?:@\[[^\]]*\]\s*)*public\s")
+
+def explicit_public(text: str) -> bool:
+    """Whether leading attributes and modifiers include ``public``.
+
+    Attribute groups are scanned with bracket depth so a nested ``]``
+    does not hide a following ``public``.
+    """
+    text = text.lstrip()
+    while text.startswith("@["):
+        depth = 0
+        for index in range(1, len(text)):
+            if text[index] == "[":
+                depth += 1
+            elif text[index] == "]":
+                depth -= 1
+                if depth == 0:
+                    text = text[index + 1 :].lstrip()
+                    break
+        else:
+            return False
+    modifiers = []
+    while match := re.match(r"[A-Za-z_][A-Za-z0-9_']*", text):
+        word = match.group()
+        if word not in MODIFIERS:
+            break
+        modifiers.append(word)
+        text = text[match.end() :].lstrip()
+    return "public" in modifiers
 
 
 def public_declarations(source: str) -> list[dict]:
@@ -33,8 +60,8 @@ def public_declarations(source: str) -> list[dict]:
     visibility = [not any(command.kind == "module" for command in commands)]
     records = []
     for command in commands:
-        explicit_public = bool(PUBLIC.match(masked[command.token_start:command.end]))
-        visible = (visibility[-1] or explicit_public) and not command.private
+        is_public = explicit_public(masked[command.token_start:command.end])
+        visible = (visibility[-1] or is_public) and not command.private
         if command.kind in DECL_KINDS and command.full_name and visible:
             normalized = normalize_command(source[command.start:command.end])
             records.append({
@@ -44,7 +71,7 @@ def public_declarations(source: str) -> list[dict]:
                 "command_sha256": hashlib.sha256(normalized.encode()).hexdigest(),
             })
         if command.kind in ("namespace", "section"):
-            visibility.append(False if command.private else visibility[-1] or explicit_public)
+            visibility.append(False if command.private else visibility[-1] or is_public)
         elif command.kind == "end" and len(visibility) > 1:
             visibility.pop()
     return records
