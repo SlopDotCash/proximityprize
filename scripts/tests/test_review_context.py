@@ -41,6 +41,21 @@ class ReviewContextTests(unittest.TestCase):
         )
         self.assertEqual(keys, {"PaperA", "PaperB", "PaperC"})
 
+    def test_normalize_repo_path_dotdot_and_outside_repo(self):
+        self.assertEqual(
+            review_context.normalize_repo_path("ArkLib/Data/../Data/Basic.lean"),
+            "ArkLib/Data/Basic.lean",
+        )
+        self.assertIsNone(review_context.normalize_repo_path("../outside.lean"))
+        self.assertIsNone(
+            review_context.normalize_repo_path(str(review_context.REPO_ROOT.parent / "outside.lean"))
+        )
+        keys = review_context.infer_keys_from_files(
+            ["../outside.lean", "ArkLib/Data/../Data/Basic.lean"],
+            {"files": {"ArkLib/Data/Basic.lean": ["PaperA"]}},
+        )
+        self.assertEqual(keys, {"PaperA"})
+
     def test_parse_csv_items(self):
         self.assertEqual(
             review_context.parse_csv_items(["key1, key2", "key3"]),
