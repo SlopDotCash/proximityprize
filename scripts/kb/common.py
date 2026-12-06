@@ -29,7 +29,7 @@ class BibEntry:
 
     def to_json(self) -> dict[str, object]:
         authors_text = self.fields.get("author", "")
-        authors = [part.strip() for part in authors_text.split(" and ") if part.strip()]
+        authors = split_authors(authors_text)
         result: dict[str, object] = {
             "key": self.key,
             "entry_type": self.entry_type,
@@ -43,6 +43,37 @@ class BibEntry:
             "fields": self.fields,
         }
         return result
+
+
+def split_authors(authors_text: str) -> list[str]:
+    """Split a BibTeX author list on top-level ``and`` separators only.
+
+    A braced corporate author such as ``{Smith and Wesson}`` is one author:
+    BibTeX protects the ``and`` inside braces, so splitting on every
+    ``" and "`` would invent two authors with unbalanced braces.
+    """
+
+    authors: list[str] = []
+    depth = 0
+    start = 0
+    i = 0
+    while i < len(authors_text):
+        char = authors_text[i]
+        if char == "\\":
+            i += 2
+            continue
+        if char == "{":
+            depth += 1
+        elif char == "}" and depth:
+            depth -= 1
+        elif depth == 0 and authors_text.startswith(" and ", i):
+            authors.append(authors_text[start:i].strip())
+            i += len(" and ")
+            start = i
+            continue
+        i += 1
+    authors.append(authors_text[start:].strip())
+    return [author for author in authors if author]
 
 
 def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
