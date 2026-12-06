@@ -57,8 +57,11 @@ def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
             if not match:
                 continue
             target = match.group(1).strip()
-            if not is_module(target) or target in built:
+            if not is_module(target):
                 continue
+            # Later logs are later rebuilds (CI passes the library log
+            # before the test log), so the newest sample for a module
+            # overlays the older one instead of being dropped.
             seconds, decimals = parse_duration(match.group(2), match.group(3))
             built[target] = {"seconds": seconds, "decimals": decimals}
     return built
