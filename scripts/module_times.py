@@ -74,7 +74,13 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
         table = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
-    if not isinstance(table, dict) or table.get("schema_version") != SCHEMA_VERSION:
+    if not isinstance(table, dict):
+        return None
+    version = table.get("schema_version")
+    # `bool` is a subclass of `int` (`True == 1`) and `1.0 == 1`, so a plain
+    # `==` comparison would accept a malformed schema version as schema 1.
+    # Require an actual non-bool int.
+    if not isinstance(version, int) or isinstance(version, bool) or version != SCHEMA_VERSION:
         return None
     if not isinstance(table.get("modules"), dict):
         return None
