@@ -264,6 +264,18 @@ def lean_files_under(root: Path) -> list[Path]:
     ]
 
 
+def _display_path(path: Path) -> str:
+    """Repo-relative display path, or the path itself outside the repo.
+
+    ``lean_files_under`` already supports roots outside ``REPO_ROOT`` (it
+    falls back to ``rglob``); labelling their files must not crash there.
+    """
+    try:
+        return path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def extract_declarations(roots: list[Path]) -> dict[str, object]:
     """Scan ``roots`` and build the file → declarations catalog with stats."""
 
@@ -273,12 +285,12 @@ def extract_declarations(roots: list[Path]) -> dict[str, object]:
         root_count = 0
         root_decls = 0
         for path in lean_files_under(root):
-            rel = path.relative_to(REPO_ROOT).as_posix()
+            rel = _display_path(path)
             decls = parse_file(path)
             files[rel] = {"declarations": decls}
             root_count += 1
             root_decls += len(decls)
-        stats[root.relative_to(REPO_ROOT).as_posix()] = {
+        stats[_display_path(root)] = {
             "files": root_count,
             "declarations": root_decls,
         }
