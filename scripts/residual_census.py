@@ -215,46 +215,91 @@ def strip_comments(text: str, *, mask_literals: bool = False) -> str:
     return "".join(code)
 
 
-def _signature_bounds(window: str) -> tuple[int | None, int]:
-    """(signature colon index or None, index of the first depth-0 `:=`)."""
+def _signature_bounds(window: str) -> tuple[int | None, int, bool]:
+    """(signature colon index or None, index of the first depth-0 `:=` or match
+    arm, whether the end is a match arm).
+
+    A definition may end its signature with match arms instead of `:=`
+    (`def f : T | pat => ...`): the arms are the body, not part of the result
+    type.  An arm is a depth-0 `|` starting a line, or a depth-0 `|` on the
+    same line as the signature colon (the single-line form), excluding `|>`
+    and `||`.  A `|` after a depth-0 standalone `with` belongs to a
+    `match … with |` inside the signature itself, so it does not end the
+    signature.
+    """
     depth = 0
     sig_colon = None
+    sig_colon_line = None
+    line = 0
     end = len(window)
+    is_arm = False
+    seen_with = False
+    at_line_start = False
     i = 0
     while i < len(window):
         c = window[i]
-        if c in OPEN_BRACKETS:
+        if c == "\n":
+            line += 1
+            at_line_start = True
+        elif c in OPEN_BRACKETS:
             depth += 1
+            at_line_start = False
         elif c in CLOSE_BRACKETS:
             depth = max(0, depth - 1)
+            at_line_start = False
         elif depth == 0 and c == ":":
+            at_line_start = False
             if i + 1 < len(window) and window[i + 1] == "=":
                 end = i
                 break
             if sig_colon is None:
                 sig_colon = i
+                sig_colon_line = line
+        elif depth == 0 and c == "|":
+            if (
+                (at_line_start or (sig_colon is not None and line == sig_colon_line))
+                and not seen_with
+                and not (i + 1 < len(window) and window[i + 1] in "|>")
+                and not (i > 0 and window[i - 1] == "|")
+            ):
+                end = i
+                is_arm = True
+                break
+            at_line_start = False
+        elif depth == 0 and c == "w" and window.startswith("with", i):
+            before = window[i - 1] if i > 0 else " "
+            after = window[i + 4] if i + 4 < len(window) else " "
+            if not is_ident_char(before) and not is_ident_char(after):
+                seen_with = True
+            at_line_start = False
+        elif not c.isspace():
+            at_line_start = False
         i += 1
-    return sig_colon, end
+    return sig_colon, end, is_arm
 
 
 def split_signature(window: str) -> tuple[str, str]:
     """Split a declaration tail (after the name) into (binders, result type).
 
     The signature colon is the first `:` at bracket depth 0 that is not part
-    of `:=`; the signature ends at the first depth-0 `:=`.  Bracket depth
-    tracks (), [], {}, ⟨⟩, ⦃⦄ so binder-internal colons and named arguments
-    `(k := k)` are skipped.
+    of `:=`; the signature ends at the first depth-0 `:=` or match arm.
+    Bracket depth tracks (), [], {}, ⟨⟩, ⦃⦄ so binder-internal colons and named
+    arguments `(k := k)` are skipped.
     """
-    sig_colon, end = _signature_bounds(window)
+    sig_colon, end, _is_arm = _signature_bounds(window)
     if sig_colon is None:
         return window[:end], ""
     return window[:sig_colon], window[sig_colon + 1 : end]
 
 
 def split_declaration(window: str) -> tuple[str, str, str]:
-    """(binders, result type, body after `:=`) of a declaration tail."""
-    sig_colon, end = _signature_bounds(window)
-    body = window[end + 2 :] if end < len(window) else ""
+    """(binders, result type, body after `:=`) of a declaration tail.
+
+    A definition written with match arms has no `:=`: the arms are the body,
+    starting at the first arm's `|`.
+    """
+    sig_colon, end, is_arm = _signature_bounds(window)
+    body = window[end:] if is_arm else (window[end + 2 :] if end < len(window) else "")
     if sig_colon is None:
         return window[:end], "", body
     return window[:sig_colon], window[sig_colon + 1 : end], body
@@ -269,7 +314,7 @@ def type_declaration_result(window: str) -> str:
     flat = flatten_top_level(window)
     m = re.search(r"(?<![\w'])(?:where|extends|deriving)(?![\w'])|:=|\|", flat)
     head = window[: m.start()] if m else window
-    sig_colon, _end = _signature_bounds(head)
+    sig_colon, _end, _is_arm = _signature_bounds(head)
     if sig_colon is None:
         return ""
     return head[sig_colon + 1 :]
