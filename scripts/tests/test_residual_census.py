@@ -210,6 +210,52 @@ class ResidualCensusTests(unittest.TestCase):
             "theorem not_fooResidual : ¬ FooResidual (k := 1) := sorry\n")
         self.assertEqual(got["FooResidual"], "refuted")
 
+    def test_match_arm_provider_is_uniform(self):
+        # A definition written with match arms has no `:=`: the arms are the
+        # body, not part of the result type.  Previously the arm text was
+        # read as arguments of the residual (`#1 := |`, ...), so a uniform
+        # provider was misclassified as `instance`.
+        got = self.statuses(
+            "def FooResidual : Prop := True\n\n"
+            "def foo_provider (b : Bool) : FooResidual\n"
+            "  | true => trivial\n"
+            "  | false => trivial\n")
+        self.assertEqual(got["FooResidual"], "discharged")
+
+    def test_match_arm_provider_hypothesis_in_arms_is_conditional(self):
+        # A section hypothesis mentioned only in the match arms must still
+        # count: the arms are the body, and a definition's body decides which
+        # section variables Lean includes.
+        got = self.statuses(
+            "variable (h : False)\n\n"
+            "def FooResidual : Prop := True\n\n"
+            "def foo_provider (b : Bool) : FooResidual\n"
+            "  | true => absurd h trivial\n"
+            "  | false => trivial\n")
+        self.assertEqual(got["FooResidual"], "open")
+
+    def test_match_arm_split_keeps_arms_out_of_result(self):
+        binders, result, body = self.census.split_declaration(
+            " (b : Bool) : FooResidual\n"
+            "  | true => trivial\n"
+            "  | false => trivial\n")
+        self.assertEqual(binders, " (b : Bool) ")
+        self.assertEqual(result.strip(), "FooResidual")
+        self.assertTrue(body.lstrip().startswith("| true => trivial"))
+        # A plain `:=` definition is unchanged.
+        binders, result, body = self.census.split_declaration(
+            " (b : Bool) : FooResidual := trivial\n")
+        self.assertEqual(result.strip(), "FooResidual")
+        self.assertEqual(body.strip(), "trivial")
+
+    def test_match_in_result_type_is_not_an_arm(self):
+        # A `match … with |` inside the result type must not end the
+        # signature: the `:=` still decides where the result ends.
+        _binders, result, body = self.census.split_declaration(
+            " (n : Nat) : match n with | 0 => FooResidual | _ => True := by trivial\n")
+        self.assertIn("match n with | 0 => FooResidual | _ => True", result)
+        self.assertEqual(body.strip(), "by trivial")
+
 
 if __name__ == "__main__":
     unittest.main()
