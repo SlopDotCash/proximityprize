@@ -84,15 +84,6 @@ for m in token_re.finditer(text):
 echo "🔍 Running sorry/admit census on ArkLib/ ..."
 
 HOLES=()
-while IFS= read -r line; do
-  [[ -n "$line" ]] && HOLES+=("$line")
-done < <(find ArkLib -name '*.lean' -print0 | sort -z | xargs -0 -I{} bash -c 'scan_file "$@"' _ {} 2>/dev/null || true)
-
-# Also export the scan_file function for xargs
-export -f scan_file
-
-# Re-run properly (export doesn't work across subshells in all envs)
-HOLES=()
 for f in $(find ArkLib -name '*.lean' | sort); do
   while IFS= read -r line; do
     [[ -n "$line" ]] && HOLES+=("$line")
