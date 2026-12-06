@@ -28,17 +28,19 @@ def show_module_info(data, module_name: str):
         print(f"Module '{module_name}' not found.")
         return
 
-    # Find dependencies (what this module imports)
+    # Generator edges run imported module -> importer
+    # (build_dependency_graph keys the graph by the imported module), so
+    # this module's dependencies are the sources of edges targeting it.
     dependencies = []
     for edge in data['edges']:
-        if edge['source'] == module_name:
-            dependencies.append(edge['target'])
+        if edge['target'] == module_name:
+            dependencies.append(edge['source'])
 
     # Find dependents (what imports this module)
     dependents = []
     for edge in data['edges']:
-        if edge['target'] == module_name:
-            dependents.append(edge['source'])
+        if edge['source'] == module_name:
+            dependents.append(edge['target'])
 
     print(f"\nModule: {module_name}")
     print(f"Type: {module_node['type']}")
@@ -68,15 +70,15 @@ def show_category_summary(data, category: str):
     print(f"Modules ({len(modules)}):")
     for module in sorted(modules):
         # Count dependencies
-        deps = sum(1 for edge in data['edges'] if edge['source'] == module)
+        deps = sum(1 for edge in data['edges'] if edge['target'] == module)
         print(f"  {module} ({deps} dependencies)")
 
 def show_top_dependencies(data, limit: int = 10):
     """Show modules with most dependencies."""
     dep_counts = defaultdict(int)
     for edge in data['edges']:
-        if edge['source'].startswith('ArkLib.'):
-            dep_counts[edge['source']] += 1
+        if edge['target'].startswith('ArkLib.'):
+            dep_counts[edge['target']] += 1
 
     sorted_modules = sorted(dep_counts.items(), key=lambda x: x[1], reverse=True)
 
@@ -109,8 +111,8 @@ def show_dependency_path(data, source: str, target: str):
         visited.add(current)
 
         for edge in data['edges']:
-            if edge['source'] == current:
-                next_module = edge['target']
+            if edge['target'] == current:
+                next_module = edge['source']
                 if next_module not in visited:
                     queue.append((next_module, path + [next_module]))
 
