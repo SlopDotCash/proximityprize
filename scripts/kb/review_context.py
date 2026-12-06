@@ -31,8 +31,9 @@ def normalize_repo_path(raw_path: str) -> str:
     Collapses ``.`` and ``..`` segments so equivalent spellings of the
     same file match the same citation-map entry, and never raises for a
     path outside the repository (it simply matches nothing downstream).
+    A ``..`` that would pop past the repository root is kept verbatim,
+    so an escaping path can never normalize into an in-repo path.
     """
-
     path = Path(raw_path)
     if path.is_absolute():
         try:
@@ -44,10 +45,13 @@ def normalize_repo_path(raw_path: str) -> str:
         if part in ("", "."):
             continue
         if part == "..":
-            # A leading `..` would escape the repo; nothing in the
-            # citation map lives there, so clamp instead of leaking it.
-            if parts:
+            # Pop a real segment when there is one; otherwise the path
+            # escapes the repo, so keep the `..` (it can never match a
+            # citation-map entry, which is always repo-relative).
+            if parts and parts[-1] != "..":
                 parts.pop()
+            else:
+                parts.append(part)
             continue
         parts.append(part)
     return PurePosixPath(*parts).as_posix()
