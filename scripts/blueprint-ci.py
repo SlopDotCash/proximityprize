@@ -22,15 +22,26 @@ def require_success(result):
 def fetch_run_jobs():
     """The jobs of this workflow run attempt, from the GitHub REST API."""
     api = os.environ.get("GITHUB_API_URL", "https://api.github.com")
-    url = (f"{api}/repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/"
-           f"{os.environ['GITHUB_RUN_ID']}/attempts/{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}"
-           "/jobs?per_page=100")
-    request = urllib.request.Request(url, headers={
-        "Accept": "application/vnd.github+json",
-        "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
-    })
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)["jobs"]
+    jobs = []
+    page = 1
+    while True:
+        url = (f"{api}/repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/"
+               f"{os.environ['GITHUB_RUN_ID']}/attempts/{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}"
+               f"/jobs?per_page=100&page={page}")
+        request = urllib.request.Request(url, headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+        })
+        with urllib.request.urlopen(request, timeout=30) as response:
+            payload = json.load(response)
+        batch = payload["jobs"]
+        jobs.extend(batch)
+        # per_page=100 is the API maximum; a run with more jobs (e.g. a
+        # matrix) puts the blueprint job on a later page, and reading only
+        # page one would wait out the whole timeout despite its success.
+        if not batch or len(jobs) >= payload.get("total_count", len(jobs)):
+            return jobs
+        page += 1
 
 
 def wait_for_job(name, fetch=fetch_run_jobs, timeout=2700, interval=15, sleep=time.sleep):
@@ -156,6 +167,46 @@ class BlueprintCITests(unittest.TestCase):
         self.assertEqual(
             wait_for_job("blueprint", fetch=lambda: next(polls), sleep=sleeps.append), "failure")
         self.assertEqual(len(sleeps), 2)
+
+    def test_fetch_run_jobs_reads_every_page(self):
+        pages = {
+            1: {"total_count": 101, "jobs": [{"name": f"job-{i}"} for i in range(100)]},
+            2: {"total_count": 101, "jobs": [{"name": "blueprint", "status": "completed",
+                                              "conclusion": "success"}]},
+        }
+
+        class Response:
+            def __init__(self, payload):
+                self.payload = payload
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return json.dumps(self.payload).encode()
+
+        def fake_urlopen(request, timeout):
+            return Response(pages[int(request.full_url.rsplit("page=", 1)[1])])
+
+        env = {"GITHUB_REPOSITORY": "o/r", "GITHUB_RUN_ID": "1", "GITHUB_TOKEN": "t"}
+        old_env = {key: os.environ.get(key) for key in env}
+        old_urlopen = urllib.request.urlopen
+        os.environ.update(env)
+        urllib.request.urlopen = fake_urlopen
+        try:
+            jobs = fetch_run_jobs()
+        finally:
+            urllib.request.urlopen = old_urlopen
+            for key, value in old_env.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+        self.assertEqual(len(jobs), 101)
+        self.assertEqual(jobs[-1]["name"], "blueprint")
 
     def test_waiting_times_out_without_a_conclusion(self):
         sleeps = []
