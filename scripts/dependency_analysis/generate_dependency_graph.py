@@ -65,6 +65,9 @@ def build_dependency_graph(lean_files: List[str], root_dir: str) -> Dict[str, Li
     # Second pass: parse imports and build graph
     for file_path in lean_files:
         module_name = file_to_module[file_path]
+        # Every scanned module is a node, even if it imports nothing
+        # internal and nothing imports it yet.
+        graph.setdefault(module_name, [])
         imports = parse_imports(file_path)
 
         for imp in imports:
