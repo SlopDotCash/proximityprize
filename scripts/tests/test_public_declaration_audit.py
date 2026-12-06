@@ -27,6 +27,17 @@ class PublicDeclarationAuditTests(unittest.TestCase):
                                     "namespace N\ntheorem fact : True := True.intro\nend N\n"),
                          ["visible", "exposed", "N.fact"])
 
+    def test_nested_attribute_brackets_do_not_hide_public(self):
+        self.assertEqual(
+            self.names(
+                "module\n"
+                "@[foo [1]] public def visible := 2\n"
+                "@[bar [2]] public section\n"
+                "def exposed := 3\n"
+            ),
+            ["visible", "exposed"],
+        )
+
     def test_public_section_ends_without_leaking_visibility(self):
         self.assertEqual(self.names("module\npublic section Named\nnamespace Outer.Inner\n"
                                     "def δ := 1\nend Inner\nend Named\ndef hidden := 2\n"),
