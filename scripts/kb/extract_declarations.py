@@ -177,7 +177,9 @@ def parse_file(path: Path) -> list[dict]:
         # Track namespace / section / end.
         m_ns = NAMESPACE_RE.match(raw)
         if m_ns:
-            stack.append(("ns", m_ns.group(1)))
+            # A compound namespace opens nested scopes: `namespace Foo.Bar`
+            # can be closed by `end Bar` (leaving Foo) or by `end Foo.Bar`.
+            stack.extend(("ns", part) for part in m_ns.group(1).split("."))
             pending_doc = ""
             continue
         m_sec = SECTION_RE.match(raw)
@@ -189,12 +191,16 @@ def parse_file(path: Path) -> list[dict]:
         if m_end:
             label = m_end.group(1)
             if label:
-                # Pop entries until we drop one whose name matches `label`,
+                # Pop entries until we drop the scope(s) named by `label`,
                 # regardless of kind. (Lean is permissive: `end Foo` will
-                # close a section labelled `Foo` or a namespace `Foo`.)
-                while stack and stack[-1][1] != label:
-                    stack.pop()
-                if stack:
+                # close a section labelled `Foo` or a namespace `Foo`, and
+                # `end Foo.Bar` closes both nested namespace scopes.)
+                parts = label.split(".")
+                while stack:
+                    top = [name for _kind, name in stack[-len(parts):]]
+                    if top == parts:
+                        del stack[-len(parts):]
+                        break
                     stack.pop()
             elif stack:
                 stack.pop()
