@@ -104,6 +104,21 @@ class ForbiddenTokenBypasses(unittest.TestCase):
         self.assert_rejected("def baz_keystone (x : List Nat := [1, 2]) : True := trivial\n",
                              "obligation-like name baz_keystone")
 
+    def test_where_prefix_binder_does_not_end_header(self):
+        # A bare binder whose name merely starts with `where` is not a
+        # `where` clause; the header must run past it to the result type.
+        # (nalaa-tralalaa review on #914: `whereabouts` ended the header
+        # at the binder, so `top_level_result_type` returned `None`.)
+        self.assert_rejected("def foo_residual whereabouts : True := trivial\n",
+                             "obligation-like name foo_residual")
+        self.assert_rejected("def foo_residual where' : True := trivial\n",
+                             "obligation-like name foo_residual")
+        # A real `where` clause still ends the header, so its result type
+        # is still seen.
+        self.assert_rejected("def foo_residual : True where\n"
+                             "  foo_residual := trivial\n",
+                             "obligation-like name foo_residual")
+
     def test_binder_default_non_true_obligation_def_is_not_flagged(self):
         result = run_precheck("def foo_residual (x : Nat := 0) : Nat := x\n"
                               "def bar_residual (x : Nat := 0) : Prop := True\n")

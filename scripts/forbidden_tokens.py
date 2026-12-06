@@ -1095,6 +1095,11 @@ def opaque_has_body(
     return False
 
 
+# ` where` ends a declaration header only as a whole word (the char after
+# `where` must not be an identifier character): `whereabouts` is a binder.
+_HEADER_WHERE_RE = re.compile(r" where" + _ID_END)
+
+
 def declaration_header_end(
     live_text: str, start: int, next_decl_start: int | None, quoted: list[tuple[int, int]]
 ) -> int:
@@ -1104,7 +1109,9 @@ def declaration_header_end(
     (`def foo_residual (x : Nat := 0) : True := trivial`); stopping at it cut the
     header before the result type, so the vacuous-`True` check never saw the
     obligation-like declaration. Quoted identifiers are skipped, so a `:=`
-    inside `«…»` does not end the header either.
+    inside `«…»` does not end the header either. `where` only ends the header
+    as a whole word: a bare binder merely starting with `where` (`whereabouts`,
+    `where'`) is not a `where` clause.
     """
     limit = next_decl_start if next_decl_start is not None else len(live_text)
     depth = 0
@@ -1123,7 +1130,7 @@ def declaration_header_end(
         elif depth == 0:
             if live_text.startswith(":=", i):
                 return i
-            if live_text.startswith(" where", i):
+            if _HEADER_WHERE_RE.match(live_text, i):
                 return i
         i += 1
     return limit
