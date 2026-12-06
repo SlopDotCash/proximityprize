@@ -102,6 +102,19 @@ class ResearchCoverage(unittest.TestCase):
                                     [(3, 'ArkLib.Research.Secret')]),
             'legacy root': ('import\n  «Research».Secret\n',
                             [(2, '«Research».Secret')]),
+            # Blank lines and comment lines are trivia to Lean's parser, so
+            # they cannot end the import either.
+            'blank line before name': ('import\n\n  ArkLib.Research.Secret\n',
+                                       [(3, 'ArkLib.Research.Secret')]),
+            'line comment before name': ('import\n-- separating note\n'
+                                         '  ArkLib.Research.Secret\n',
+                                         [(3, 'ArkLib.Research.Secret')]),
+            'block comment before name': ('import\n/- note -/\n'
+                                          '  ArkLib.Research.Secret\n',
+                                          [(3, 'ArkLib.Research.Secret')]),
+            'blank lines around all': ('module\nimport\n\nall\n\n'
+                                       'ArkLib.Research.Secret\n',
+                                       [(6, 'ArkLib.Research.Secret')]),
         }
         for name, (source, expected) in cases.items():
             with self.subTest(name=name):
@@ -112,6 +125,10 @@ class ResearchCoverage(unittest.TestCase):
             'import ArkLib.Basic\ntheorem t : True := trivial\n'), [])
         self.assertEqual(boundary.research_imports(
             'import\ntheorem usesResearch : True := trivial\n'), [])
+        self.assertEqual(boundary.research_imports(
+            'import\n\ntheorem usesResearch : True := trivial\n'), [])
+        self.assertEqual(boundary.research_imports(
+            'import\n-- note\ntheorem usesResearch : True := trivial\n'), [])
         self.assertEqual(boundary.research_imports(
             'def s := "import\n  ArkLib.Research.Secret"\nimport ArkLib.Basic\n'), [])
 
