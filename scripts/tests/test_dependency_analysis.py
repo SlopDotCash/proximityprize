@@ -67,6 +67,21 @@ class DependencyAnalysisTests(unittest.TestCase):
                 ["ArkLib.Data.Basic", "Mathlib.Data.Real.Basic"],
             )
 
+        def test_parse_imports_ignores_comments_and_reads_split_imports(self):
+        with tempfile.TemporaryDirectory() as td:
+            lean_file = Path(td) / "Test.lean"
+            lean_file.write_text(
+                "/-\nimport ArkLib.Commented.Out\n-/\n"
+                'def text := "import ArkLib.InString.Out"\n'
+                "public import\n  ArkLib.Data.Basic\n"
+                "import all\n  Mathlib.Data.Real.Basic\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                gdg.parse_imports(str(lean_file)),
+                ["ArkLib.Data.Basic", "Mathlib.Data.Real.Basic"],
+            )
+
     def test_json_and_top_level_graph_generation(self):
         with tempfile.TemporaryDirectory() as td:
             graph = {
