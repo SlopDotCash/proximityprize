@@ -74,7 +74,7 @@ def parse_frontmatter(text: str) -> dict[str, str]:
         if not line or line.startswith(" ") or ":" not in line:
             continue
         key, value = line.split(":", 1)
-        fields[key.strip()] = value.strip()
+        fields[key.strip()] = _unquote_yaml_scalar(value.strip())
     return fields
 
 
@@ -84,6 +84,31 @@ def is_quoted_yaml_scalar(value: str) -> bool:
     return len(value) >= 2 and (
         (value.startswith('"') and value.endswith('"')) or (value.startswith("'") and value.endswith("'"))
     )
+
+
+def _unquote_yaml_scalar(value: str) -> str:
+    """Strip YAML quoting so quoted and plain spellings compare equal.
+
+    Frontmatter already quotes some fields (``title: "..."``), so a quoted
+    ``bibkey`` or ``canonical_url`` is the same value as the plain spelling,
+    not a mismatch or a distinct URL.
+    """
+
+    if not is_quoted_yaml_scalar(value):
+        return value
+    inner = value[1:-1]
+    if value.startswith("'"):
+        return inner.replace("''", "'")
+    out: list[str] = []
+    index = 0
+    while index < len(inner):
+        if inner[index] == "\\" and index + 1 < len(inner) and inner[index + 1] in '"\\':
+            out.append(inner[index + 1])
+            index += 2
+        else:
+            out.append(inner[index])
+            index += 1
+    return "".join(out)
 
 
 def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
