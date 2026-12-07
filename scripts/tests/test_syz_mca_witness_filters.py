@@ -84,6 +84,22 @@ class MCAWitnessFilters(unittest.TestCase):
         self.assertIn(1, counts['mca_bad'])
         self.assertNotIn('inf', counts['mca_bad'])
 
+    def test_syz32_merged_pool_prediction_refuted(self):
+        # SYZ32 docstring prediction (REFUTED): the merged D=2 family {C0, cluster}
+        # should cap MCA-bad at the merged pencil pool (n-s0)+(n-|Uc|) = 5+4 = 9.
+        # Trial 65 of the 4000-trial section-(3) lift test (seed 3) already measures
+        # 11 MCA-bad scalars -- independently brute-force-verified -- and the full
+        # run measures 15, exactly at the SYZ22 budget n-1 = 15.  Bad scalars are
+        # hosted by witness sets straddling the merged pencils' cores, so the merge
+        # argument caps nothing at 9.
+        u0 = [8, 12, 8, 9, 1, 14, 1, 16, 15, 0, 1, 11, 9, 9, 15, 15]
+        u1 = [12, 0, 9, 7, 9, 9, 4, 9, 2, 12, 1, 3, 6, 7, 2, 5]
+        counts = syz32.lift_counts(u0, u1)
+        self.assertEqual(counts['close'], list(range(17)))
+        self.assertEqual(counts['mca_bad'],
+                         [2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 16])
+        self.assertGreater(len(counts['mca_bad']), 9)
+
     def test_incomplete_window_is_rejected(self):
         with self.assertRaises(ValueError):
             syz28.build_interp_mats(32, 16, 22, 97)
