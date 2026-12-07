@@ -51,6 +51,13 @@ def fetch_urls_content(urls: list[str]) -> str:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT_SEC) as resp:
+                # Re-check the final URL before reading anything into the prompt.
+                final = urllib.parse.urlparse(resp.geturl())
+                if final.scheme not in {"http", "https"} or not final.netloc:
+                    failures.append(
+                        f"{url}: redirect to non-http(s) URL is not allowed"
+                    )
+                    continue
                 raw = resp.read(MAX_REFERENCE_BYTES + 1)
             if len(raw) > MAX_REFERENCE_BYTES:
                 failures.append(
