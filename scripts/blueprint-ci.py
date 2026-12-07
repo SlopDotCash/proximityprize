@@ -43,7 +43,9 @@ def wait_for_job(name, fetch=fetch_run_jobs, timeout=2700, interval=15, sleep=ti
     while True:
         try:
             jobs = fetch()
-        except OSError as error:  # a transient API failure; the timeout still bounds the wait
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            # A transient API failure (including a malformed payload); the
+            # timeout still bounds the wait.
             print(f"Could not read the run's jobs yet: {error}", file=sys.stderr)
             jobs = []
         for job in jobs:
@@ -155,6 +157,24 @@ class BlueprintCITests(unittest.TestCase):
         sleeps = []
         self.assertEqual(
             wait_for_job("blueprint", fetch=lambda: next(polls), sleep=sleeps.append), "failure")
+        self.assertEqual(len(sleeps), 2)
+
+    def test_waiting_retries_after_a_malformed_jobs_payload(self):
+        polls = iter([
+            ValueError("invalid JSON"),
+            KeyError("jobs"),
+            [{"name": "blueprint", "status": "completed", "conclusion": "success"}],
+        ])
+
+        def fetch():
+            item = next(polls)
+            if isinstance(item, Exception):
+                raise item
+            return item
+
+        sleeps = []
+        self.assertEqual(
+            wait_for_job("blueprint", fetch=fetch, sleep=sleeps.append), "success")
         self.assertEqual(len(sleeps), 2)
 
     def test_waiting_times_out_without_a_conclusion(self):
