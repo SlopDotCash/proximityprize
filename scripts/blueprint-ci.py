@@ -56,12 +56,19 @@ def wait_for_job(name, fetch=fetch_run_jobs, timeout=2700, interval=15, sleep=ti
 
 
 def require_plain_path(project, relative):
-    """Reject symlinked files and ancestors before reading or writing build paths."""
+    """Reject symlinked or hard-linked build paths before reading or writing them.
+
+    A hard link has no target to inspect, but a generated file with more
+    than one link is also reachable from outside the output tree, so
+    staging it would copy that outside file into the artifact.
+    """
     path = project
     for part in relative.parts:
         path = path / part
         if path.is_symlink():
             raise ValueError(f"Generated output path is a symlink: {path.relative_to(project)}")
+        if path.is_file() and path.stat().st_nlink > 1:
+            raise ValueError(f"Generated output path is a hard link: {path.relative_to(project)}")
 
 
 def require_web_tree(project, relative):
@@ -70,7 +77,11 @@ def require_web_tree(project, relative):
     if not source.is_dir():
         raise ValueError(f"Missing generated output: {relative}")
     for path in source.rglob("*"):
-        if path.is_symlink() or {".git", ".lake"}.intersection(path.relative_to(project).parts):
+        if (
+            path.is_symlink()
+            or (path.is_file() and path.stat().st_nlink > 1)
+            or {".git", ".lake"}.intersection(path.relative_to(project).parts)
+        ):
             raise ValueError(f"Unexpected generated output: {path.relative_to(project)}")
 
 
@@ -211,7 +222,7 @@ class BlueprintCITests(unittest.TestCase):
 
     def test_staging_rejects_missing_linked_and_cache_outputs(self):
         for malformed in (
-            "missing", "linked_file", "linked_directory", "linked_website", "linked_blueprint",
+            "missing", "linked_file", "hardlinked_file", "linked_directory", "linked_website", "linked_blueprint",
             "linked_build", "linked_site", "cache", "git",
         ):
             with self.subTest(malformed=malformed):
@@ -222,6 +233,8 @@ class BlueprintCITests(unittest.TestCase):
                     elif malformed == "linked_file":
                         (project / "build/site/blueprint.pdf").unlink()
                         (project / "build/site/blueprint.pdf").symlink_to(project / ".git/config")
+                    elif malformed == "hardlinked_file":
+                        os.link(project / ".git/config", project / "build/site/blueprint/leak")
                     elif malformed == "linked_directory":
                         (project / "build/site/blueprint/leak").symlink_to(project / ".lake")
                     elif malformed.startswith("linked_"):
