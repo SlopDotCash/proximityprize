@@ -148,6 +148,18 @@ class DocumentationBoundaryTests(unittest.TestCase):
         self.checker.CLAUDE_PATH.write_bytes(b"AGENTS.md\n")
         self.assertEqual(self.checker.check_claude_symlink(), error)
 
+    def test_angle_bracket_and_titled_link_destinations_resolve(self):
+        docs = self.root / "docs"
+        docs.mkdir()
+        (docs / "my file.md").write_text("# Target\n")
+        source = docs / "example.md"
+        self.assertEqual(
+            self.checker.resolve_link(source, "<my file.md>"),
+            (docs / "my file.md").resolve())
+        self.assertEqual(
+            self.checker.resolve_link(source, 'my-file.md "A title"'),
+            (docs / "my-file.md").resolve())
+
 
 class WebsiteDocumentationTargets(unittest.TestCase):
     def test_local_site_build_selects_all_default_library_docs_and_blueprint(self):
@@ -212,18 +224,6 @@ class WebsiteDocumentationTargets(unittest.TestCase):
             self.assertFalse((root / "website/library/docs").exists())
             self.assertFalse((root / "website/library/blueprint").exists())
             self.assertFalse((root / "blueprint").exists())
-
-    def test_angle_bracket_and_titled_link_destinations_resolve(self):
-        docs = self.root / "docs"
-        docs.mkdir()
-        (docs / "my file.md").write_text("# Target\n")
-        source = docs / "example.md"
-        self.assertEqual(
-            self.checker.resolve_link(source, "<my file.md>"),
-            (docs / "my file.md").resolve())
-        self.assertEqual(
-            self.checker.resolve_link(source, 'my-file.md "A title"'),
-            (docs / "my-file.md").resolve())
 
 
 if __name__ == "__main__":
