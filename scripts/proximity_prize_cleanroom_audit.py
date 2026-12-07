@@ -312,6 +312,39 @@ def in_conclusion_position(live: str, position: int) -> bool:
         group, anchor = parent[group], group
 
 
+FALSE_BINDER_RE = re.compile(
+    r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*False\s*[\)\}\]]⦄]"
+)
+FALSE_FORALL_RE = re.compile(
+    r"∀\s*(?:\([^)]*:\s*False\s*\)|[^\s:,()]+(?:\s+[^\s:,()]+)*\s*:\s*False)\s*,"
+)
+
+
+def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) -> bool:
+    """A False binder, arrow premise, or forall binder makes the result vacuous.
+
+    ``(h : False) : P``, ``False → P``, and ``∀ (h : False), P`` are all
+    provable without establishing ``P``, so they must not certify a prize
+    declaration. A binder whose type merely mentions False, such as
+    ``(h : False → True)``, is not a False hypothesis and stays allowed.
+    """
+    if FALSE_BINDER_RE.search(live_signature[:boundary]):
+        return True
+    if FALSE_FORALL_RE.search(live_signature[boundary:conclusion_start]):
+        return True
+    colons = top_level_positions(live_signature, ":")
+    if not colons:
+        return False
+    premises = live_signature[colons[0] + 1:boundary]
+    arrows = top_level_positions(premises, "→")
+    starts = [0] + [arrow + 1 for arrow in arrows]
+    ends = arrows + [len(premises)]
+    return any(
+        premises[start:end].strip().strip("()").strip() == "False"
+        for start, end in zip(starts, ends[:-1] if arrows else [])
+    )
+
+
 def token_pattern(token: str) -> re.Pattern[str]:
     """Match a whole Lean name, including its namespace components.
 
@@ -353,6 +386,10 @@ def check_signature(entry: Entry, output: str) -> list[str]:
     prefix = live_signature[:boundary]
     before_predicate = live_signature[:conclusion_match.start()]
     failures: list[str] = []
+    if false_hypothesis(live_signature, boundary, conclusion_match.start()):
+        failures.append(
+            f"{entry.decl}: conclusion follows from a False hypothesis"
+        )
     if token_pattern(entry.conclusion).search(prefix):
         failures.append(
             f"{entry.decl}: conclusion token {entry.conclusion!r} appears in hypotheses"
