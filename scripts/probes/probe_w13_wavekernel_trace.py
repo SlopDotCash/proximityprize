@@ -12,6 +12,13 @@ F2 checks exact rational polynomial coefficients at fixed degree across primes.
 F3 compares normalized moments numerically; it does not establish equality,
 indistinguishability, a required depth, or an impossibility theorem.
 These checks neither implement nor exclude all uses of the paper's trace formula.
+
+COMPLETED RUN (runs #108/#109, 2026-12-06/07): the two n=16 F1/F2 cells the
+probe's own main() never reached in run #106 (it timed out after the n=8
+cells) are now verified -- (16, 257): all rel errs 4.3e-14 (4199.9 s);
+(16, 337): powsum FFT-vs-walk 1.8e-12, tr(B^m) 3.1e-12, tr(N_m) 2.7e-12,
+tr(K_t) 2.7e-12 (1615.1 s); F2 triangles identical across p at fixed n
+(exact rationals, blind PASS). All four F1/F2 cells are now covered.
 """
 
 import sys
