@@ -145,6 +145,15 @@ def check_claude_symlink() -> list[str]:
 
 def resolve_link(source_file: Path, raw_target: str) -> Path | None:
     target = raw_target.strip().strip("`")
+    # Markdown destinations may be angle-bracketed (``<my file.md>``, the
+    # form that allows spaces) or carry a title (``file.md "Title"``);
+    # neither is part of the path.
+    if target.startswith("<") and ">" in target:
+        target = target[1:target.index(">")]
+    else:
+        head, sep, rest = target.partition(" ")
+        if sep and rest.lstrip()[:1] in {'"', "'", "("}:
+            target = head
     if not target or "://" in target or target.startswith("mailto:"):
         return None
 
