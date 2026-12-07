@@ -43,7 +43,7 @@ class LiteralDeclarations(unittest.TestCase):
             census.find_providers(declarations, residuals)
             self.assertEqual(residuals[0]["status"], "discharged")
 
-def test_stacked_attributes_do_not_hide_a_declaration(self):
+    def test_stacked_attributes_do_not_hide_a_declaration(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             source = root / "ArkLib/Probe.lean"
