@@ -26,7 +26,7 @@ cases, cross-checked against an independent numpy-FFT computation to 4 decimals)
   in `_BGKDepthNineThreshold.lean` (`depthNine_wick_closes`, the file's "single
   concrete open inequality") is FALSE, and the violation is ENTIRELY the b=0
   term: E_9 >= n^18/p (eta_0 = n), and n^18/p alone exceeds 17!!*n^9 at every
-  probed (p, n) with n >= 16 -- worst 3972.9x at (257, 32). At the literal
+  probed (p, n) with n >= 16 -- worst 5290.4x at (193, 32). At the literal
   prize numbers it is impossible by exact integer arithmetic: n^18 = 2^540
   while q * (17!! * n^9) <= 2^159 * 34459425 * 2^270 = 34459425 * 2^429, and
   2^540 / (34459425 * 2^429) = 2^111/34459425 ~ 7.53e25. So the hypothesis of
@@ -87,7 +87,7 @@ def main():
     cases = []
     # smooth n | p-1, tiny scales (p up to ~4000 keeps runtime sane)
     for (p, n) in [(97, 8), (193, 16), (257, 16), (641, 16), (769, 16),
-                   (257, 32)] :
+                   (257, 32), (193, 32), (769, 32)] :
         if (p - 1) % n != 0:
             continue
         Er, wick, ratio = depth_energy_ratio(p, n)

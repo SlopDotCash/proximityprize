@@ -1,9 +1,9 @@
-"""Regression tests for the depth-9 Wick refutation (run #109, PR #971).
+"""Regression tests for the depth-9 Wick refutation (run #109, PR #973).
 
 `probe_bgk_depth9_wick_ratio.py` reports the depth-9 Wick law
 `E_9 <= 17!! * n^9` (the "single concrete open inequality" of
 `_BGKDepthNineThreshold.lean`, issue #466) VIOLATED at small scale, worst
-total ratio 3972.9 at (p, n) = (257, 32). These tests pin WHY, in exact
+total ratio 5290.4 at (p, n) = (193, 32). These tests pin WHY, in exact
 integer arithmetic plus a deterministic replay of the probe:
 
 * the violation is ENTIRELY the b=0 term: E_9 >= n^18/p (eta_0 = n), and
@@ -36,6 +36,8 @@ CASES = [
     (641, 16, 3.1152, 0.004135),
     (769, 16, 2.5963, 0.003033),
     (257, 32, 3972.9116, 0.002215),
+    (193, 32, 5290.3508, 0.000002),
+    (769, 32, 1327.7474, 0.000027),
 ]
 
 
@@ -67,7 +69,7 @@ class Depth9WickRefutation(unittest.TestCase):
         self.assertEqual(n ** 18, 2 ** 540)
 
     def test_total_and_offzero_ratios_match_recorded_small_scale(self):
-        # Deterministic replay of the probe's own computation at all six
+        # Deterministic replay of the probe's own computation at all eight
         # recorded cases: totals match the verdict table to 0.1%, and the
         # off-zero ratios stay below 0.01 (recorded worst 0.006213) -- the
         # corrected off-zero form survives small scale with wide margin.
