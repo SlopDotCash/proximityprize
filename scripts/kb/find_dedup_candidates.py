@@ -159,7 +159,7 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
         for a in anchors:
             buckets[a].append(d)
 
-    seen_pairs: set[tuple[str, str]] = set()
+    seen_pairs: set[tuple[tuple[str, str], tuple[str, str]]] = set()
     hits: list[tuple[float, dict, dict]] = []
     for bucket in buckets.values():
         if len(bucket) < 2 or len(bucket) > 40:
@@ -173,7 +173,9 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
                 # overloads, and cross-file dups are the point of the report.
                 if a["file"] == b["file"]:
                     continue
-                key = tuple(sorted([a["name"], b["name"]]))
+                # The same two names in different files are different pairs:
+                # keying on names alone suppresses every later file pairing.
+                key = tuple(sorted([(a["name"], a["file"]), (b["name"], b["file"])]))
                 if key in seen_pairs:
                     continue
                 seen_pairs.add(key)
