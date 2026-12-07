@@ -27,7 +27,7 @@ def repair(root: Path) -> list[str]:
         if entry['type'] != 'git':
             continue
         name = entry['name'].removeprefix('«').removesuffix('»')
-        if Path(name).name != name or name in ('.', '..'):
+        if not name or Path(name).name != name or name in ('.', '..'):
             raise ValueError(f'Invalid package name: {name}')
         package = packages / name
         if not package.exists():
