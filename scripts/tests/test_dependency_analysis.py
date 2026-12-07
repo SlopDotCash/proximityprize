@@ -32,6 +32,20 @@ class DependencyAnalysisTests(unittest.TestCase):
                 {"ArkLib.Core": ["ArkLib.Alias"]},
             )
 
+    def test_find_lean_files_prunes_only_exact_tool_directories(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for relative in ("ArkLib/Keep.lean", "ArkLib/x.git/Also.lean",
+                             ".github/workflows/Note.lean", ".git/Skip.lean",
+                             ".lake/Skip.lean"):
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("", encoding="utf-8")
+            found = {Path(p).relative_to(root).as_posix()
+                     for p in gdg.find_lean_files(str(root))}
+            self.assertEqual(found, {"ArkLib/Keep.lean", "ArkLib/x.git/Also.lean",
+                                     ".github/workflows/Note.lean"})
+
     def test_normalize_module_name_cross_platform(self):
         root = SCRIPTS_DIR.parent
         # Native and forward slash
