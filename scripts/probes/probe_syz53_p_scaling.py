@@ -23,6 +23,29 @@ The witnesses are cyclotomic: the SAME mu_n index subsets are constant-syzygy at
 
 Outputs per p:  #surviving iota=2 witnesses; GLOBAL max mca-bad; the EXCESS = maxbad - ceiling;
 pencil-attributable part; distribution; verdict collapse-vs-persist.
+
+VERDICT (MU14 sweep COMPLETE, Dec 2026, runs #105/#106): COLLAPSE -- the SYZ52 excess is a
+small-field artifact.  MU14 (n=14, (4,4,4), t=2, pencil ceiling 12, budget n-1=13), 12 sampled
+witnesses x 1000 trials per prime:
+
+  p            iota2_wit  max_mca_bad  EXCESS
+  29           357        15           +3
+  43           189        20           +8
+  113          21         21           +9
+  197          21         21           +9
+  1009         21         4            -8
+  10039        21         3            -9
+  1000133      21         3            -9
+  1000000009   21         3            -9
+  2147483857   21         3            -9
+
+At p >= 1009 the max MCA-bad (3-4) sits far BELOW the pencil ceiling 12, and the distribution
+is degenerate: at p >= 10039 every sampled stack has exactly 3 MCA-bad scalars (12000/12000).
+The strip / delta*=1/3 conjecture therefore SURVIVES this test: the SYZ52 anomaly does not
+defeat the pencil/merge accounting at large p.  Scope note: this verdict is MU14 only -- the
+MU16 config and the n-scaling section of this probe were not run.  The surviving iota=2 witness
+population itself collapses 357 -> 21 between p=29 and p=113 and stays at 21 through 2^31-1;
+the large-p max is measured over those 21 survivors.
 """
 import itertools, random, sys, os
 import numpy as np
