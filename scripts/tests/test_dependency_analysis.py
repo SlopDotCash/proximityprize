@@ -90,8 +90,7 @@ class DependencyAnalysisTests(unittest.TestCase):
             dot_content = dot_file.read_text(encoding="utf-8")
             self.assertIn('"Data" -> "Algebra";', dot_content)
 
-
-def test_top_level_graph_escapes_quotes_in_category_names(self):
+    def test_top_level_graph_escapes_quotes_in_category_names(self):
         with tempfile.TemporaryDirectory() as td:
             data = {
                 "nodes": [
