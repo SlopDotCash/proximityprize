@@ -42,6 +42,20 @@ class CacheRepair(unittest.TestCase):
             self.assertEqual((root / 'quarantine/bad/artifact.olean').read_text(encoding="utf-8"), 'cached artifact')
             self.assertEqual(repair.repair(root), [])
 
+    def test_packages_dir_outside_root_is_rejected_without_moving_anything(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'repo'
+            outside = Path(directory) / 'outside'
+            (outside / 'bad').mkdir(parents=True)
+            root.mkdir()
+            for packages_dir in ('../outside', str(outside), '', '.'):
+                (root / 'lake-manifest.json').write_text(json.dumps({
+                    'packagesDir': packages_dir,
+                    'packages': [{'type': 'git', 'name': 'bad'}]}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    repair.repair(root)
+                self.assertTrue((outside / 'bad').is_dir())
+
     def test_missing_manifest_or_packages_dir_returns_empty(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
