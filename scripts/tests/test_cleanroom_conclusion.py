@@ -46,6 +46,22 @@ class ConclusionBoundaryTests(unittest.TestCase):
             with self.subTest(signature=signature):
                 self.assertEqual(audit.check_signature(entry(), output(signature)), [])
 
+    def test_false_hypotheses_do_not_certify_the_conclusion(self):
+        for signature in ("(h : False) : mcaPrize 0",
+                          "{h : False} : mcaPrize 0",
+                          ": False → mcaPrize 0",
+                          ": (False) → Nat → mcaPrize 0",
+                          ": ∀ (h : False), mcaPrize 0",
+                          ": ∀ h : False, mcaPrize 0"):
+            with self.subTest(signature=signature):
+                errors = audit.check_signature(entry(), output(signature))
+                self.assertTrue(any("False hypothesis" in e for e in errors), errors)
+        # A binder type that merely mentions False is a real hypothesis.
+        self.assertEqual(
+            audit.check_signature(entry(), output("(h : False → True) : mcaPrize 0")),
+            [],
+        )
+
     def test_arrows_in_binders_and_result_arguments_are_not_premises(self):
         for signature in ("(f : Nat → Nat) : mcaPrize (f 0)",
                           ": mcaPrize (fun (f : Nat → Nat) => f 0)"):
