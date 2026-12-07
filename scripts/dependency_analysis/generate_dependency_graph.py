@@ -77,33 +77,39 @@ def build_dependency_graph(lean_files: List[str], root_dir: str) -> Dict[str, Li
     return dict(graph)
 
 def find_cycles(graph: Dict[str, List[str]]) -> List[List[str]]:
-    """Find cycles in the dependency graph using DFS."""
+    """Find cycles in the dependency graph using DFS.
+
+    Iterative, so a dependency chain longer than the interpreter recursion
+    limit is reported on rather than crashing the graph generation.
+    """
     visited = set()
-    rec_stack = set()
     cycles = []
 
-    def dfs(node: str, path: List[str]):
-        if node in rec_stack:
-            # Found a cycle
-            cycle_start = path.index(node)
-            cycles.append(path[cycle_start:] + [node])
-            return
-
-        if node in visited:
-            return
-
-        visited.add(node)
-        rec_stack.add(node)
-        path.append(node)
-
-        for neighbor in graph.get(node, []):
-            dfs(neighbor, path.copy())
-
-        rec_stack.remove(node)
-
-    for node in graph:
-        if node not in visited:
-            dfs(node, [])
+    for root in graph:
+        if root in visited:
+            continue
+        visited.add(root)
+        path = [root]
+        rec_stack = {root}
+        iterators = [iter(graph.get(root, []))]
+        while iterators:
+            advanced = False
+            for neighbor in iterators[-1]:
+                if neighbor in rec_stack:
+                    cycle_start = path.index(neighbor)
+                    cycles.append(path[cycle_start:] + [neighbor])
+                    continue
+                if neighbor in visited:
+                    continue
+                visited.add(neighbor)
+                rec_stack.add(neighbor)
+                path.append(neighbor)
+                iterators.append(iter(graph.get(neighbor, [])))
+                advanced = True
+                break
+            if not advanced:
+                iterators.pop()
+                rec_stack.remove(path.pop())
 
     return cycles
 
