@@ -19,8 +19,12 @@ SPEC.loader.exec_module(tracker)
 
 
 class FakeResponse:
-    def __init__(self, raw):
+    def __init__(self, raw, final_url="https://example.com/paper.pdf"):
         self.raw = raw
+        self.final_url = final_url
+
+    def geturl(self):
+        return self.final_url
 
     def __enter__(self):
         return self
@@ -46,6 +50,13 @@ class FetchUrlsContentTests(unittest.TestCase):
             tracker.urllib.request, "urlopen", return_value=FakeResponse(raw)
         ), self.assertRaises(SystemExit):
             tracker.fetch_urls_content(["https://example.com/paper.pdf"])
+
+    def test_redirect_to_file_url_is_rejected_without_reading(self):
+        response = FakeResponse(b"secret", final_url="file:///etc/passwd")
+        with patch.object(
+            tracker.urllib.request, "urlopen", return_value=response
+        ), self.assertRaises(SystemExit):
+            tracker.fetch_urls_content(["https://example.com/redirect"])
 
     def test_small_https_reference_is_returned(self):
         with patch.object(
