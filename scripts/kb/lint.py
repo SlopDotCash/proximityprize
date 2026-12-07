@@ -60,8 +60,15 @@ def extract_cited_keys(lean_root: Path, reference_keys: set[str]) -> set[str]:
     return set(payload.get("keys", {}))
 
 
-def parse_frontmatter(text: str) -> dict[str, str]:
-    """Parse the top-level YAML frontmatter block with a minimal line-based parser."""
+def parse_frontmatter(
+    text: str, errors: list[str] | None = None, where: str = "frontmatter"
+) -> dict[str, str]:
+    """Parse the top-level YAML frontmatter block with a minimal line-based parser.
+
+    A repeated key is invalid frontmatter: the last value wins in the
+    returned mapping, but each repeat is appended to ``errors`` (when given)
+    so lint can report it instead of silently keeping only one value.
+    """
 
     if not text.startswith("---\n"):
         return {}
@@ -74,7 +81,10 @@ def parse_frontmatter(text: str) -> dict[str, str]:
         if not line or line.startswith(" ") or ":" not in line:
             continue
         key, value = line.split(":", 1)
-        fields[key.strip()] = value.strip()
+        key = key.strip()
+        if key in fields and errors is not None:
+            errors.append(f"Duplicate frontmatter key {key!r} in {where}")
+        fields[key] = value.strip()
     return fields
 
 
@@ -139,7 +149,9 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
             else:
                 frontmatter_lines = text[:frontmatter_end].splitlines()
                 errors.extend(lint_plain_yaml_scalars(paper_path, frontmatter_lines))
-        frontmatter = parse_frontmatter(text)
+        frontmatter = parse_frontmatter(
+                text, errors, paper_path.relative_to(REPO_ROOT).as_posix()
+            )
         bibkey = frontmatter.get("bibkey")
         if bibkey != key:
             errors.append(
