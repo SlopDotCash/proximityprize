@@ -154,6 +154,12 @@ def parse_args() -> argparse.Namespace:
 def write_if_allowed(path: Path, content: str, force: bool) -> None:
     """Write ``content`` to ``path`` unless the file exists and ``force`` is false."""
 
+    # A dangling symlink reports exists() == False, yet write_text would
+    # follow it and create the target outside the KB tree. The parent (the
+    # per-key source directory) and grandparent (papers/ or sources/) are
+    # checked for the same reason.
+    if any(p.is_symlink() for p in (path, path.parent, path.parent.parent)):
+        raise FileExistsError(f"Refusing to write through symlink: {path}")
     if path.exists() and not force:
         raise FileExistsError(f"Refusing to overwrite existing file: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
