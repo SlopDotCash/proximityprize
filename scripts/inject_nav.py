@@ -20,6 +20,7 @@ GLOBAL_NAV_HTML = """
 """
 
 def inject_nav(directory, root_dir):
+    errors = []
     print(f"Injecting nav in {directory}...")
     css_path = os.path.join(root_dir, "global_nav.css")
     
@@ -61,7 +62,9 @@ def inject_nav(directory, root_dir):
                         f.write(content)
                         
                 except Exception as e:
-                    print(f"Error processing {file_path}: {e}")
+                    errors.append(f"Error processing {file_path}: {e}")
+    if errors:
+        raise RuntimeError("\n".join(errors))
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
@@ -72,10 +75,13 @@ if __name__ == "__main__":
     
     # Inject in docs
     docs_dir = os.path.join(base_dir, "docs")
+    blueprint_dir = os.path.join(base_dir, "blueprint")
+    if not os.path.exists(docs_dir) and not os.path.exists(blueprint_dir):
+        print(f"No docs or blueprint directory under {base_dir}")
+        sys.exit(1)
     if os.path.exists(docs_dir):
         inject_nav(docs_dir, base_dir)
         
     # Inject in blueprint
-    blueprint_dir = os.path.join(base_dir, "blueprint")
     if os.path.exists(blueprint_dir):
         inject_nav(blueprint_dir, base_dir)
