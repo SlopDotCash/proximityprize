@@ -6,6 +6,7 @@ import argparse
 import concurrent.futures
 import google.generativeai as genai
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import shutil
@@ -14,6 +15,7 @@ import shutil
 ISSUE_LABEL = 'proof wanted'
 MAX_IMPORT_FILE_SIZE = 25000  # Max size in bytes for an imported file to be included in the context.
 FETCH_TIMEOUT_SEC = 30
+MAX_REFERENCE_BYTES = 1_000_000  # Reference text goes into the model prompt.
 USER_AGENT = "ArkLib-sorry-tracker/1.0"
 
 
@@ -40,10 +42,21 @@ def fetch_urls_content(urls: list[str]) -> str:
     chunks: list[str] = []
     failures: list[str] = []
     for url in urls:
+        # A reference is a webpage or PDF: urllib would also open file:// and
+        # ftp:// URLs, reading local files into the model prompt.
+        parsed = urllib.parse.urlparse(url)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            failures.append(f"{url}: only http(s) reference URLs are allowed")
+            continue
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT_SEC) as resp:
-                raw = resp.read()
+                raw = resp.read(MAX_REFERENCE_BYTES + 1)
+            if len(raw) > MAX_REFERENCE_BYTES:
+                failures.append(
+                    f"{url}: reference exceeds {MAX_REFERENCE_BYTES} bytes"
+                )
+                continue
             text = raw.decode("utf-8", errors="replace")
             chunks.append(f"--- Content from {url} ---\n{text}")
         except (urllib.error.URLError, TimeoutError, ValueError) as e:
