@@ -9,6 +9,17 @@ import json
 import argparse
 from collections import defaultdict
 
+
+def _dot_escape(value: str) -> str:
+    """Escape a category name for a quoted DOT string."""
+    return (
+        value.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+    )
+
+
 def generate_top_level_graph(json_file: str, output_file: str):
     """Generate a simplified top-level dependency graph."""
     with open(json_file, 'r', encoding='utf-8') as f:
