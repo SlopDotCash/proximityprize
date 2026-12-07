@@ -17,8 +17,25 @@ from __future__ import annotations
 import importlib.util, math
 import numpy as np
 
-spec=importlib.util.spec_from_file_location('g216','scripts/probes/g216_mellin_alignment_probe.py')
-g216=importlib.util.module_from_spec(spec); spec.loader.exec_module(g216)
+# g216_mellin_alignment_probe.py was never committed, so this probe crashed
+# at import with FileNotFoundError. g258 provides the identical helpers
+# (same smallest-primitive-root rule, same subgroup generator, same
+# subset-sum histograms); circ_corr_exact is the exact-arithmetic form of
+# the FFT circular correlation g216 used for the same
+# c[t] = sum_s a[s] * b[(s-t) mod p].
+spec = importlib.util.spec_from_file_location(
+    'g258', 'scripts/probes/g258_quotient_automorphism_positivity_nogo.py')
+g258 = importlib.util.module_from_spec(spec); spec.loader.exec_module(g258)
+
+
+class _G216Shim:
+    primitive_root = staticmethod(g258.primitive_root)
+    subgroup = staticmethod(g258.subgroup)
+    subset_hists = staticmethod(g258.subset_hists)
+    circ_corr = staticmethod(g258.circ_corr_exact)
+
+
+g216 = _G216Shim()
 
 
 def analyze(n:int,p:int,r:int):
