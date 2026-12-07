@@ -5,11 +5,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 DEP_DIR = SCRIPTS_DIR / "dependency_analysis"
 sys.path.insert(0, str(DEP_DIR))
 
+import explore_dependencies
 import generate_dependency_graph as gdg
 import generate_top_level_graph as gtlg
 
@@ -89,6 +91,16 @@ class DependencyAnalysisTests(unittest.TestCase):
             self.assertTrue(dot_file.exists())
             dot_content = dot_file.read_text(encoding="utf-8")
             self.assertIn('"Data" -> "Algebra";', dot_content)
+
+    def test_explorer_reports_missing_or_invalid_input_as_failure(self):
+        with tempfile.TemporaryDirectory() as td:
+            invalid = Path(td) / "deps.json"
+            invalid.write_text("{not json", encoding="utf-8")
+            for target in (Path(td) / "missing.json", invalid):
+                with mock.patch.object(
+                    sys, "argv", ["explore_dependencies.py", str(target)]
+                ):
+                    self.assertEqual(explore_dependencies.main(), 1)
 
 
 if __name__ == "__main__":
