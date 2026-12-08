@@ -98,6 +98,37 @@ class ConsolidationTests(unittest.TestCase):
         errors, _ = self.run_check()
         self.assertTrue(any("imports downstream/test source" in error for error in errors))
 
+    def test_canonical_import_of_downstream_source_on_continuation_line_is_rejected(self):
+        # A downstream module listed after a same-line module escaped the old
+        # single-line import regex, so the canonical/downstream boundary check
+        # never saw it. Same Lean import grammar as open PR #873 / #905 cover
+        # in the other import-list tools.
+        self.write("ArkLib/Base.lean",
+                   "module\npublic import ArkLib.Base\n"
+                   "  ArkLib.Research.ProximityGap.Client\n")
+        errors, _ = self.run_check()
+        self.assertIn("Canonical module imports downstream/test source: "
+                      "ArkLib/Base.lean -> ArkLib.Research.ProximityGap.Client", errors)
+
+    def test_imports_follow_continuation_lines(self):
+        source = (
+            "import ArkLib.Base\n"
+            "  ArkLib.Other\n"
+            "import\n"
+            "  ArkLib.Research.ProximityGap.Client\n"
+            "import ArkLib.Data.Bool\n"
+            "\n"
+            "  ArkLib.Data.Char\n"
+            "import all\n"
+            "  ArkLib.Data.String\n"
+            "open ArkLib.Data.Nat\n"
+            "theorem t : True := trivial\n"
+        )
+        self.assertEqual(consolidation.imports(source), [
+            "ArkLib.Base", "ArkLib.Other",
+            "ArkLib.Research.ProximityGap.Client",
+            "ArkLib.Data.Bool", "ArkLib.Data.Char", "ArkLib.Data.String"])
+
     def test_missing_renamed_module_is_reported(self):
         self.write("ArkLib/Research/ProximityGap/Client.lean", "import ArkLib.Retired\n")
         errors, _ = self.run_check()

@@ -25,9 +25,19 @@ SOURCE_ROOTS = ("ArkLib",)
 # Keep recognizing obsolete local roots so a stale import fails rather than being
 # mistaken for an external dependency after the source directories disappear.
 LOCAL_IMPORT_ROOTS = SOURCE_ROOTS + ("ArkLibTest", "Research", "ProximityPrize")
+# An `import` line: optional `public`/`meta` modifiers, the `import` keyword,
+# an optional `all`, then the module names on that line (possibly none: the
+# list may continue on the following lines). Mirrors the `IMPORT` in
+# scripts/audit-changed-modules.py (open PR #873).
 IMPORT = re.compile(
-    r"(?m)^[ \t]*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([^\n]+)"
+    r"[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$"
 )
+# A continuation line that starts with one of these is the next command, not
+# another module name. Same list as scripts/check-research-boundary.py.
+NEXT_COMMAND = re.compile(
+    r"(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
+    r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
+    r"structure|class|mutual|variable|universe|prelude|module|set_option|#)\b")
 
 
 def module_name(path: str) -> str:
@@ -35,8 +45,39 @@ def module_name(path: str) -> str:
 
 
 def imports(text: str) -> list[str]:
+    """Module names a file imports, including names on continuation lines.
+
+    Lean's import grammar is `public? meta? "import " all? ident`: the symbol
+    consumes the newline, so module names may sit on the lines after `import`,
+    past blank or comment-only lines (comments and string text are blanked by
+    the lexical mask, so those lines arrive empty). Collect those continuation
+    lines until a line starting with a command keyword.
+    """
     masked, _ = lexical_mask(text)
-    return [name for match in IMPORT.finditer(masked) for name in match[1].split()]
+    lines = masked.splitlines()
+    found: list[str] = []
+    for index, line in enumerate(lines):
+        match = IMPORT.match(line)
+        if not match:
+            continue
+        tokens = match.group(1).split()
+        if tokens and tokens[0] == "all":
+            tokens = tokens[1:]
+        found.extend(tokens)
+        cursor = index + 1
+        while cursor < len(lines):
+            stripped = lines[cursor].strip()
+            if not stripped:
+                cursor += 1
+                continue
+            if NEXT_COMMAND.match(stripped):
+                break
+            tokens = stripped.split()
+            if tokens and tokens[0] == "all":
+                tokens = tokens[1:]
+            found.extend(tokens)
+            cursor += 1
+    return found
 
 
 def local_import_target(token: str) -> str | None:
