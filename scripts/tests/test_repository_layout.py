@@ -15,6 +15,11 @@ spec.loader.exec_module(layout)
 
 
 class RepositoryLayoutTests(unittest.TestCase):
+    def test_non_utf8_tracked_names_are_reported_not_a_crash(self):
+        paths = layout.tracked_paths(b"README.md\0scratch/\xff.py\0\xff/x.py\0")
+        self.assertEqual(["README.md", r"scratch/\xff.py", r"\xff/x.py"], paths)
+        self.assertEqual([r"\xff/x.py", r"scratch/\xff.py"], layout.violations(paths))
+
     def test_configured_library_roots_exist_after_relocation(self):
         config = tomllib.loads((layout.ROOT / "lakefile.toml").read_text())
         for library in config["lean_lib"]:
