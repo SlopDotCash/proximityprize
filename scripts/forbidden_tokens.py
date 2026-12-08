@@ -610,8 +610,8 @@ PLACEBO_DECL_RE = re.compile(
 
 # Brackets that may carry binder/type colons we must skip when locating the
 # top-level statement colon.
-_BRACKET_OPEN = {"(": ")", "[": "]", "{": "}", "⟨": "⟩"}
-_BRACKET_CLOSE = {")", "]", "}", "⟩"}
+_BRACKET_OPEN = {"(": ")", "[": "]", "{": "}", "⟨": "⟩", "⦃": "⦄"}
+_BRACKET_CLOSE = {")", "]", "}", "⟩", "⦄"}
 
 
 class Pin(NamedTuple):
@@ -1096,11 +1096,29 @@ def opaque_has_body(
 
 
 def declaration_header_end(live_text: str, start: int, next_decl_start: int | None) -> int:
-    """Best-effort end offset for a Lean declaration header."""
+    """Best-effort end offset for a Lean declaration header.
+
+    The header ends at the first top-level `:=` or ` where`. A `:=` inside a
+    binder is a default value (e.g. `(a : Nat := 3)`), not the end of the
+    header, so brackets — including strict-implicit `⦃…⦄` — are tracked the
+    same way `find_true_placebos` tracks them; otherwise the header is cut
+    short at the binder default and a vacuous `def`/`abbrev` placebo past it
+    is never seen.
+    """
     limit = next_decl_start if next_decl_start is not None else len(live_text)
-    candidates = [pos for token in (":=", " where") if (pos := live_text.find(token, start, limit)) != -1]
-    if candidates:
-        return min(candidates)
+    depth = 0
+    i = start
+    while i < limit:
+        ch = live_text[i]
+        if ch in _BRACKET_OPEN:
+            depth += 1
+        elif ch in _BRACKET_CLOSE:
+            if depth:
+                depth -= 1
+        elif depth == 0:
+            if live_text.startswith(":=", i) or live_text.startswith(" where", i):
+                return i
+        i += 1
     return limit
 
 
