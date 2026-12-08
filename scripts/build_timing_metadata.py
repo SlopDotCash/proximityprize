@@ -46,7 +46,9 @@ def _parse_optional_bool(value: str | None) -> bool | None:
 def _positive_int(value: str | int | None, field: str, *, optional: bool = False) -> int | None:
     if value is None and optional:
         return None
-    if isinstance(value, bool):
+    # `int()` silently truncates a float (`int(1.5) == 1`), so a float must be
+    # rejected, not parsed: the recorded value would not be the written one.
+    if isinstance(value, bool) or isinstance(value, float):
         raise MetadataError(f"{field} must be a positive integer")
     try:
         parsed = int(value)  # type: ignore[arg-type]
@@ -69,6 +71,18 @@ def _mapping(value: Any, field: str) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise MetadataError(f"{field} must be an object")
     return value
+
+
+def _require_keys(mapping: dict[str, Any], section: str, keys: tuple[str, ...]) -> None:
+    """Require every key the builder writes to be present (a null value is fine).
+
+    The report reads these keys directly, so a missing key passes validation
+    here and then crashes the report with `KeyError` instead of the designed
+    attribution note for a bad artifact.
+    """
+    for key in keys:
+        if key not in mapping:
+            raise MetadataError(f"{section}.{key} must be present")
 
 
 def _checkout_sha() -> str:
@@ -143,6 +157,10 @@ def validate_metadata(value: Any) -> dict[str, Any]:
     dependencies = _mapping(root.get("dependencies"), "dependencies")
     cache = _mapping(root.get("cache"), "cache")
     runner = _mapping(root.get("runner"), "runner")
+
+    _require_keys(git, "git", ("head_sha", "checkout_sha", "base_sha"))
+    _require_keys(cache, "cache", ("primary_key", "matched_key", "exact_hit"))
+    _require_keys(runner, "runner", ("image_os", "image_version", "cores"))
 
     _positive_int(run.get("id"), "run.id")
     _positive_int(run.get("attempt"), "run.attempt")
