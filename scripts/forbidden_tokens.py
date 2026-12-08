@@ -1113,7 +1113,7 @@ def is_vacuous_true(stmt: str) -> bool:
     proved by introducing the binders and closing with `trivial`, so it is just
     as vacuous as a bare `True`. The binders are stripped (outermost first, with
     parentheses) before the True-only check; a binder variable used in the body
-                (`∀ (p : Prop), p → p`) still fails the check, so real statements are kept.
+    (`∀ (p : Prop), p → p`) still fails the check, so real statements are kept.
     """
 
 s = stmt.strip()
