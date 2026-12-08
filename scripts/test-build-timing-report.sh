@@ -170,6 +170,21 @@ if grep -Fq -- 'ArkLibLintPlugin' "$report" || grep -Fq -- 'c.o' "$report"; then
   exit 1
 fi
 
+# A run killed mid-append leaves a torn last line in results.jsonl, and a
+# hand-edited row may carry a string where a number belongs: the report must
+# still render the good rows instead of dying on the bad one.
+torn_dir="$fixture_tmp/torn-results"
+cp -R "$current_dir" "$torn_dir"
+printf '%s\n' '{"label": "test_path", "real": 8.0, "user": 6.0, "sys": 1.0, "exit_c' >> "$torn_dir/results.jsonl"
+printf '%s\n' '{"label": "native_build", "real": "fast", "user": 35.0, "sys": 5.0, "exit_code": 0, "measured": true}' >> "$torn_dir/results.jsonl"
+BUILD_TIMING_LOG_DIR="$torn_dir" \
+  bash scripts/build_timing_report.sh render "$torn_dir/results.jsonl" > "$fixture_tmp/torn-results.md" 2> "$fixture_tmp/torn-results.err"
+grep -Fq -- '| Library build | 90.00 | 80.00 | ok |' "$fixture_tmp/torn-results.md"
+grep -Fq -- '| Native build | 20.00 | 40.00 | ok |' "$fixture_tmp/torn-results.md"
+grep -Fq -- '| Validation wrapper | 8.00 | 7.00 | ok |' "$fixture_tmp/torn-results.md"
+grep -Fq -- 'skipping an unreadable timing row' "$fixture_tmp/torn-results.err"
+grep -Fq -- 'skipping a malformed timing row' "$fixture_tmp/torn-results.err"
+
 # A clean build restores no build cache and therefore records no baseline.
 full_dir="$fixture_tmp/full"
 cp -R "$current_dir" "$full_dir"
