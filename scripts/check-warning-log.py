@@ -42,7 +42,10 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     log_path = Path(args.log_file)
-    lines = log_path.read_text(encoding="utf-8").splitlines()
+    # Build logs can carry non-UTF-8 bytes (e.g. a warning message with a stray
+    # byte from compiler output); decode leniently so the gate reports the
+    # warnings instead of crashing on the first bad byte.
+    lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
 
     prefixes = tuple(f"warning: {prefix}" for prefix in args.path_prefix)
     source_files = None
