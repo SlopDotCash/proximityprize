@@ -1088,7 +1088,7 @@ def _quantifier_body_start(s: str, start: int) -> int | None:
             depth += 1
         elif ch in _BRACKET_CLOSE:
             if depth:
-                    depth -= 1
+                depth -= 1
         elif ch == "," and depth == 0:
             return None if _binder_binds_true(s[m.end():i]) else i + 1
 
