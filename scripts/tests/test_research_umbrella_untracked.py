@@ -77,5 +77,22 @@ class ResearchUmbrellaUntracked(unittest.TestCase):
         self.assertNotIn('Scratch', (self.root / updater.TARGET).read_text())
 
 
+    def test_deleted_tracked_module_is_rejected_without_rewriting(self):
+        self.assertEqual(updater.update(self.root), 0)
+        before = (self.root / updater.TARGET).read_text()
+        (self.root / 'ArkLib/Research/ProximityGap/Frontier/Tracked.lean').unlink()
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            status = updater.update(self.root)
+        self.assertEqual(status, 1)
+        self.assertEqual((self.root / updater.TARGET).read_text(), before)
+        self.assertIn('git rm ArkLib/Research/ProximityGap/Frontier/Tracked.lean', stderr.getvalue())
+
+    def test_deleted_excluded_file_does_not_block(self):
+        (self.root / 'ArkLib/Research/ProximityGap/Frontier/_FSMA_SecondMomentPairPartition.lean').unlink()
+        self.assertEqual(updater.update(self.root), 0)
+        self.assertIn('import ArkLib.Research.ProximityGap.Frontier.Tracked', (self.root / updater.TARGET).read_text())
+
+
 if __name__ == '__main__':
     unittest.main()
