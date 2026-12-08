@@ -1162,19 +1162,22 @@ def top_level_colon(header: str) -> int | None:
             if i + 1 >= len(header) or header[i + 1] != "=":
                 last_colon = i
             elif (
-                depth_paren == 0
-                and depth_brace == 0
-                and depth_bracket == 0
-                and (ch == "∀" or ch == "∃" or header.startswith(("forall", "exists"), i))
+                          depth_paren == 0
+                          and depth_brace == 0
+                          and depth_bracket == 0
+                          and (ch == "∀" or ch == "∃" or header.startswith(("forall", "exists"), i))
             ):
-                # A `∀`/`∃` binder list at the top level carries its own colons
-                # (`∀ _ : Nat, ...`); they are not the statement colon, so the
-                # whole binder prefix is skipped before looking further.
-                body = _quantifier_body_start(header, i)
+            # A `∀`/`∃` binder list at the top level carries its own colons
+            # (`∀ _ : Nat, ...`); they are not the statement colon, so the
+            # whole binder prefix is skipped before looking further.
+            # (Was nested inside the `ch == ":"` branch above, where `ch`
+            # can never be `∀`/`∃`, so it never ran and the binder colon
+            # was returned as the statement colon instead.)
+            body = _quantifier_body_start(header, i)
 
-                if body is not None:
-                    i = body
-                    continue
+            if body is not None:
+                i = body
+                continue
         i += 1
     return last_colon
 
