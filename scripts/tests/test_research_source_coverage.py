@@ -107,6 +107,30 @@ class ResearchCoverage(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(boundary.research_imports(source), expected)
 
+    def test_boundary_follows_an_import_list_across_lines(self):
+        # Lean's import list is whitespace-separated, so modules may sit on
+        # lines after the `import` line itself, not just the first one.
+        cases = {
+            'same-line module then research on the next line': (
+                'import ArkLib.Basic\n  ArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'research on the second continuation line': (
+                'import\n  ArkLib.Basic\n  ArkLib.Research.Secret\n',
+                [(3, 'ArkLib.Research.Secret')]),
+            'two research modules on two continuation lines': (
+                'import\n  ArkLib.Research.A\n  ArkLib.Research.B\n',
+                [(2, 'ArkLib.Research.A'), (3, 'ArkLib.Research.B')]),
+            'stops at the next command': (
+                'import ArkLib.Basic\n  ArkLib.Other\ntheorem t : True := trivial\n',
+                []),
+            'stops at a line that is not a module list': (
+                'import ArkLib.Basic\n  ArkLib.Other\n  x := 1\n  ArkLib.Research.Secret\n',
+                []),
+        }
+        for name, (source, expected) in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(boundary.research_imports(source), expected)
+
     def test_boundary_does_not_read_the_next_command_as_a_module(self):
         self.assertEqual(boundary.research_imports(
             'import ArkLib.Basic\ntheorem t : True := trivial\n'), [])

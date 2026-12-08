@@ -23,6 +23,10 @@ _NEXT_COMMAND = re.compile(
     r'(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|'
     r'opaque|abbrev|noncomputable|private|protected|instance|example|inductive|'
     r'structure|class|mutual|variable|universe|prelude|module|set_option|#)\b')
+# A line is still part of an import list only when every token on it is a
+# Lean name (a possibly qualified module name, e.g. `ArkLib.Foo` or
+# `«Research».Secret`); anything else ends the list.
+_MODULE_TOKEN = re.compile(lean_lexer.NAME)
 _IMPORT_LINE = re.compile(
     r'[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$')
 
@@ -44,27 +48,41 @@ def research_imports(text: str) -> list[tuple[int, str]]:
         if not match:
             continue
         tokens = [(index + 1, module) for module in match.group(1).split()]
-        if not tokens:
-            tokens.extend(_import_continuation(lines, index + 1))
+        # The module list may continue on the lines below the `import` line
+        # as well as on it: Lean reads `import` idents separated by
+        # whitespace, so a list can span several lines.
+        tokens.extend(_import_continuation(lines, index + 1))
         found.extend((number, module) for number, module in tokens
                      if RESEARCH_MODULE.match(module))
     return found
 
 
 def _import_continuation(lines: list[str], start: int) -> list[tuple[int, str]]:
-    """Module tokens of an `import` whose identifier was not on that line."""
+    """Module tokens of an `import` list on the lines below its own line.
+
+    Walks line by line until a blank line, the next command, or a line that
+    is not a list of module names: only lines whose every token is a Lean
+    name can still be part of the import list, so e.g. an `attribute [simp]`
+    line (or a `theorem`) ends the walk instead of being swallowed.
+    """
     cursor = start
     if cursor < len(lines) and lines[cursor].strip() == 'all':
         cursor += 1
-    if cursor >= len(lines):
-        return []
-    stripped = lines[cursor].strip()
-    if not stripped or _NEXT_COMMAND.match(stripped):
-        return []
-    tokens = stripped.split()
-    if tokens and tokens[0] == 'all':
-        tokens = tokens[1:]
-    return [(cursor + 1, module) for module in tokens]
+    found: list[tuple[int, str]] = []
+    while cursor < len(lines):
+        stripped = lines[cursor].strip()
+        if not stripped or _NEXT_COMMAND.match(stripped):
+            break
+        tokens = stripped.split()
+        if tokens and tokens[0] == 'all':
+            tokens = tokens[1:]
+        if not tokens or not all(
+            _MODULE_TOKEN.fullmatch(token) for token in tokens
+        ):
+            break
+        found.extend((cursor + 1, module) for module in tokens)
+        cursor += 1
+    return found
 
 
 def production_sources(root: Path) -> list[Path]:
