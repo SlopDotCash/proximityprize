@@ -20,9 +20,15 @@ def violations(paths: list[str]) -> list[str]:
         if len(PurePosixPath(path).parts) > 1 else path not in FILES))
 
 
+def tracked_paths(output: bytes) -> list[str]:
+    # backslashreplace keeps non-UTF-8 names reportable instead of crashing;
+    # ASCII roots stay classifiable.
+    return [p for p in output.decode(errors="backslashreplace").split("\0") if p]
+
+
 def main() -> int:
-    paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
-    errors = violations([p for p in paths if p])
+    paths = tracked_paths(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT))
+    errors = violations(paths)
     if errors:
         print("Tracked files outside the repository layout:", file=sys.stderr)
         print("\n".join(errors), file=sys.stderr)
