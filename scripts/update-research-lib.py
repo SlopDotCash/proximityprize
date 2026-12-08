@@ -30,6 +30,13 @@ def untracked_research_lean(root: Path) -> list[str]:
     return sorted(path.decode() for path in raw.split(b'\0') if path)
 
 
+def missing_tracked_research_lean(root: Path) -> list[str]:
+    """Tracked non-excluded Lean files deleted from the worktree."""
+    paths = git_bytes(root, 'ls-files', '-z', '--', RESEARCH_LEAN).split(b'\0')
+    tracked = sorted({path.decode() for path in paths if path} - EXCLUDED)
+    return [path for path in tracked if not (root / path).is_file()]
+
+
 def module_name(path: str) -> str:
     parts = Path(path).with_suffix('').parts
     return '.'.join(f'«{part}»' if part[0].isdigit() else part for part in parts)
@@ -43,6 +50,13 @@ def render_umbrella(root: Path) -> str:
 
 
 def update(root: Path = ROOT) -> int:
+    missing = missing_tracked_research_lean(root)
+    if missing:
+        print('ERROR: Tracked Lean files under ArkLib/Research/ProximityGap/ are missing from the worktree, so All.lean would import deleted modules.', file=sys.stderr)
+        print('Remove them from git first, then rerun this script:', file=sys.stderr)
+        for path in missing:
+            print(f'  git rm {shlex.quote(path)}', file=sys.stderr)
+        return 1
     untracked = untracked_research_lean(root)
     if untracked:
         print(
