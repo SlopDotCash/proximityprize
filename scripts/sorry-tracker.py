@@ -4,6 +4,7 @@ import subprocess
 import re
 import argparse
 import concurrent.futures
+import json
 import google.generativeai as genai
 import urllib.error
 import urllib.request
@@ -210,33 +211,36 @@ def create_github_issue(title: str, body: str, repo_name: str, label: str, stabl
     # 1. Check if an issue with our stable ID already exists.
     id_comment = f"<!-- sorry-tracker-id: {stable_id} -->"
     search_query = f'"{id_comment}" in:body repo:{repo_name} is:open'
-    
+
+    # Do NOT use run_command() here: it exits the whole process on failure,
+    # so a transient `gh` error (network, auth, rate limit) during the
+    # duplicate check would abort the tracker run instead of skipping this
+    # one issue. `gh issue list` exits 0 with `[]` when nothing matches.
     try:
-        # We run the command and check its output. If it finds an issue, it will return text.
-        # If it finds no issues, it will return an empty string and a non-zero exit code.
-        existing_issues = run_command([
-            "gh", "issue", "list",
-            "--search", search_query,
-            "--json", "number" # We only need to know if it exists, so we fetch a minimal field.
-        ])
-        
+        result = subprocess.run(
+            ["gh", "issue", "list",
+             "--search", search_query,
+             "--json", "number"],  # We only need to know if it exists.
+            check=True, capture_output=True, text=True, encoding="utf-8",
+        )
+        existing_issues = result.stdout.strip()
+
         # If the command returned anything, it means an issue was found.
-        if existing_issues and existing_issues.strip() != "[]":
+        if existing_issues and existing_issues != "[]":
             # We can even parse the JSON to get the issue number for a more informative message.
-            import json
-            issue_number = json.loads(existing_issues)[0]['number']
+            issue_number = json.loads(existing_issues)[0]["number"]
             print(f"⚠️  Issue #{issue_number} already exists for '{stable_id}'. Skipping.")
             return
-            
+
     except subprocess.CalledProcessError as e:
-        # This is the expected case for "no duplicates found". 
-        # `gh` exits with 1 if the search query returns no results.
-        if "no issues found" in e.stderr.lower():
-            pass # This is fine, it means we can proceed to create the issue.
-        else:
-            # For any other error, we should report it.
-            print(f"❌ Error checking for existing issues: {e.stderr}", file=sys.stderr)
-            return # Do not proceed if the check failed.
+        print(f"❌ Error checking for existing issues: {e.stderr}", file=sys.stderr)
+        return  # Do not proceed if the check failed.
+    except (ValueError, KeyError, IndexError, TypeError) as e:
+        # Unparseable `gh` output: fail closed rather than creating a
+        # possible duplicate.
+        print(f"❌ Error checking for existing issues: unexpected output: {e}",
+              file=sys.stderr)
+        return
 
     # 2. If no duplicates were found, create the new issue.
     full_body = f"{body}\n\n{id_comment}"
