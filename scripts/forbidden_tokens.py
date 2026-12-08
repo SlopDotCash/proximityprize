@@ -1079,18 +1079,18 @@ def _quantifier_body_start(s: str, start: int) -> int | None:
             j = s.find("»", i + 1)
 
             if j < 0:
-                    return None
+                return None
 
             i = j + 1
             continue
 
-            if ch in _BRACKET_OPEN:
-                depth += 1
-            elif ch in _BRACKET_CLOSE:
-                if depth:
+        if ch in _BRACKET_OPEN:
+            depth += 1
+        elif ch in _BRACKET_CLOSE:
+            if depth:
                     depth -= 1
-            elif ch == "," and depth == 0:
-                return None if _binder_binds_true(s[m.end():i]) else i + 1
+        elif ch == "," and depth == 0:
+            return None if _binder_binds_true(s[m.end():i]) else i + 1
 
         i += 1
 
