@@ -20,7 +20,35 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CLAUDE_PATH = REPO_ROOT / "CLAUDE.md"
 AGENTS_PATH = REPO_ROOT / "AGENTS.md"
 
-MARKDOWN_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
+LINK_OPEN_RE = re.compile(r"(?<!!)\[[^\]]+\]\(")
+
+
+def link_targets(text: str) -> list[str]:
+    """Destinations of inline Markdown links in `text`.
+
+    CommonMark lets a destination hold balanced parentheses
+    (``[x](file_(1).md)``) and backslash-escaped ones (``[x](file_\\(1\\).md)``);
+    a ``[^)]+`` capture stops at the first ``)`` and reports the existing file
+    as broken. Scan for the matching close paren instead; an unterminated
+    destination is not a link and is skipped.
+    """
+    targets: list[str] = []
+    for m in LINK_OPEN_RE.finditer(text):
+        depth = 1
+        i = m.end()
+        while i < len(text) and depth:
+            c = text[i]
+            if c == "\\":
+                i += 2
+                continue
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+            i += 1
+        if depth == 0:
+            targets.append(text[m.end():i - 1])
+    return targets
 FENCE_START_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 INLINE_CODE_RE = re.compile(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)")
 
@@ -145,6 +173,8 @@ def check_claude_symlink() -> list[str]:
 
 def resolve_link(source_file: Path, raw_target: str) -> Path | None:
     target = raw_target.strip().strip("`")
+    # A backslash-escaped paren in a destination names the paren itself.
+    target = target.replace("\\(", "(").replace("\\)", ")")
     if not target or "://" in target or target.startswith("mailto:"):
         return None
 
@@ -167,7 +197,7 @@ def check_markdown_links() -> list[str]:
         # Links in comments and fenced examples are not active Markdown links.
         text = visible_markdown(text)
         text = INLINE_CODE_RE.sub("", text)
-        for raw_target in MARKDOWN_LINK_RE.findall(text):
+        for raw_target in link_targets(text):
             resolved = resolve_link(doc_file, raw_target)
             if resolved is None:
                 continue
