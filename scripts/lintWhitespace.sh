@@ -2,6 +2,14 @@
 
 set -u
 
+# ArkLib/ is relative to the repository root, not the caller's cwd: run
+# from anywhere else, find matched nothing and the check passed vacuously.
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
+if [ ! -d ArkLib ]; then
+    echo "ArkLib directory not found; cannot check whitespace." >&2
+    exit 1
+fi
+
 validate_spaces () {
     local issues_found=0
     while IFS= read -r -d '' file; do
