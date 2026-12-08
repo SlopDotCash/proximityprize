@@ -163,7 +163,14 @@ def check_markdown_links() -> list[str]:
         if not doc_file.is_file():
             errors.append(f"Missing documentation file: {doc_file.relative_to(REPO_ROOT)}")
             continue
-        text = doc_file.read_text(encoding="utf-8")
+        try:
+            text = doc_file.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            errors.append(
+                f"Unreadable documentation file (not UTF-8): "
+                f"{doc_file.relative_to(REPO_ROOT).as_posix()}"
+            )
+            continue
         # Links in comments and fenced examples are not active Markdown links.
         text = visible_markdown(text)
         text = INLINE_CODE_RE.sub("", text)
