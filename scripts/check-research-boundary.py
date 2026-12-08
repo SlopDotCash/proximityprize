@@ -60,10 +60,13 @@ def research_imports(text: str) -> list[tuple[int, str]]:
 def _import_continuation(lines: list[str], start: int) -> list[tuple[int, str]]:
     """Module tokens of an `import` list on the lines below its own line.
 
-    Walks line by line until a blank line, the next command, or a line that
-    is not a list of module names: only lines whose every token is a Lean
-    name can still be part of the import list, so e.g. an `attribute [simp]`
-    line (or a `theorem`) ends the walk instead of being swallowed.
+    Walks line by line until the next command or a line that is not a
+    list of module names: only lines whose every token is a Lean name can
+    still be part of the import list, so e.g. an `attribute [simp]` line
+    (or a `theorem`) ends the walk instead of being swallowed. Blank lines
+    do not end the walk — Lean reads import idents whitespace-separated,
+    so a blank line (or a comment-only line, blanked by the lexer) between
+    entries is still inside the list.
     """
     cursor = start
     if cursor < len(lines) and lines[cursor].strip() == 'all':
@@ -71,7 +74,10 @@ def _import_continuation(lines: list[str], start: int) -> list[tuple[int, str]]:
     found: list[tuple[int, str]] = []
     while cursor < len(lines):
         stripped = lines[cursor].strip()
-        if not stripped or _NEXT_COMMAND.match(stripped):
+        if not stripped:
+            cursor += 1
+            continue
+        if _NEXT_COMMAND.match(stripped):
             break
         tokens = stripped.split()
         if tokens and tokens[0] == 'all':
