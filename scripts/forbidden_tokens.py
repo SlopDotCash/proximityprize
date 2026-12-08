@@ -1161,12 +1161,12 @@ def top_level_colon(header: str) -> int | None:
             # Skip ':=' if the terminator survived in a malformed header slice.
             if i + 1 >= len(header) or header[i + 1] != "=":
                 last_colon = i
-            elif (
-                          depth_paren == 0
-                          and depth_brace == 0
-                          and depth_bracket == 0
-                          and (ch == "∀" or ch == "∃" or header.startswith(("forall", "exists"), i))
-            ):
+        elif (
+            depth_paren == 0
+            and depth_brace == 0
+            and depth_bracket == 0
+            and (ch == "∀" or ch == "∃" or header.startswith(("forall", "exists"), i))
+        ):
             # A `∀`/`∃` binder list at the top level carries its own colons
             # (`∀ _ : Nat, ...`); they are not the statement colon, so the
             # whole binder prefix is skipped before looking further.
