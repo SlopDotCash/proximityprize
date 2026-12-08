@@ -50,6 +50,29 @@ DECL_KINDS = (
     "inductive", "instance", "class", "opaque", "axiom",
 )
 
+def _strip_guillemets(name: str) -> str:
+    """Drop redundant guillemets from a Lean name (`«foo».bar` is `foo.bar`).
+
+    A guillemet-quoted identifier denotes the same name as the bare one, so
+    the catalog records the unquoted form — the same convention as
+    `forbidden_tokens._strip_guillemets`.
+    """
+    return ".".join(
+        part[1:-1] if part.startswith("«") and part.endswith("»") else part
+        for part in name.split(".")
+    )
+
+
+# One name component: a plain identifier or a guillemet-quoted `«…»` one,
+# optionally dot-joined (`«public»`, `Foo.«bar».baz`). Lean identifiers may
+# start with a non-ASCII letter (`βHenselAssembledC`, `δ_ε_proximityGap`,
+# `𝕫`), so the first character is any Unicode letter (or `_`), not just
+# `[A-Za-z_]`.
+_NAME_RE = (
+    r"(?:«[^»]+»|(?:_|[^\W\d_])[\w']*)"
+    r"(?:\.(?:«[^»]+»|(?:_|[^\W\d_])[\w']*))*"
+)
+
 # Match a declaration opener, optionally preceded by attributes / modifiers.
 DECL_RE = re.compile(
     r"""^
@@ -60,12 +83,14 @@ DECL_RE = re.compile(
         (?P<kind>theorem|lemma|def|abbrev|alias|structure|inductive
                  |instance|class|opaque|axiom)
         (?![A-Za-z0-9_'])
-        (?:\s+(?P<name>[A-Za-z_][\w.'']*))?
+        (?:\s+(?P<name>"""
+    + _NAME_RE
+    + r"""))?
         (?P<tail>.*)$
     """,
     re.VERBOSE,
 )
-WRAPPED_NAME_RE = re.compile(r"^\s*(?P<name>[A-Za-z_][\w.'']*)(?P<tail>.*)$")
+WRAPPED_NAME_RE = re.compile(r"^\s*(?P<name>" + _NAME_RE + r")(?P<tail>.*)$")
 WRAPPED_NAME_KINDS = {
     "theorem", "lemma", "def", "abbrev", "alias", "structure", "inductive",
     "opaque", "axiom",
@@ -140,7 +165,7 @@ def parse_file(path: Path) -> list[dict]:
         m_name = WRAPPED_NAME_RE.match(raw_next)
         if not m_name:
             return None
-        name = m_name.group("name")
+        name = _strip_guillemets(m_name.group("name"))
         tail = m_name.group("tail").strip()
         header_starters = ("(", "{", "[", ":", ":=", "where")
         if tail:
@@ -205,6 +230,8 @@ def parse_file(path: Path) -> list[dict]:
         if m_decl:
             kind = m_decl.group("kind")
             name = m_decl.group("name")
+            if name is not None:
+                name = _strip_guillemets(name)
             tail = m_decl.group("tail").strip()
             if name is None:
                 wrapped = wrapped_decl_name(idx, kind) if not tail else None
