@@ -10,14 +10,12 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-import re
 import subprocess
 
 from extract_downstream_extensions import current_extension_module, remap_imports
 
 
 ROOT = Path(__file__).resolve().parents[2]
-RAW_IMPORT = re.compile(r"(?m)^[ \t]*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([^\n]+)")
 
 
 def main() -> int:
@@ -41,10 +39,11 @@ def main() -> int:
         if not path.is_file():
             raise SystemExit(f"Missing tracked downstream source: {relative}")
         original = path.read_text()
-        # This is only a fast rejection filter. A candidate is still lexed below,
-        # so import-like text in comments or literals cannot change source.
-        if not any(token in mapping for match in RAW_IMPORT.finditer(original)
-                   for token in match[1].split()):
+        # This is only a fast rejection filter: a mapped module must appear
+        # verbatim somewhere (it may sit on a continuation line of the import
+        # list). A candidate is still lexed below, so import-like text in
+        # comments or literals cannot change source.
+        if not any(token in original for token in mapping):
             continue
         rewritten = remap_imports(original, mapping)
         if rewritten != original:
