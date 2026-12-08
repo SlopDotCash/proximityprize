@@ -114,6 +114,20 @@ class ResearchCoverage(unittest.TestCase):
             'import\ntheorem usesResearch : True := trivial\n'), [])
         self.assertEqual(boundary.research_imports(
             'def s := "import\n  ArkLib.Research.Secret"\nimport ArkLib.Basic\n'), [])
+        # Same stop list as the consolidation check: command starts whose
+        # arguments may name a Research module must end the walk, not be
+        # read as imported modules.
+        for command in (
+                'attribute [simp] ArkLib.Research.Foo',
+                'export ArkLib.Research.Foo (bar)',
+                'deriving instance Repr for ArkLib.Research.Foo',
+                'syntax "foo" : term',
+                'macro_rules | `(term|foo) => `(1)',
+                '@[simp] ArkLib.Research.Foo',
+                '@[simp]'):
+            with self.subTest(command=command):
+                self.assertEqual(boundary.research_imports(
+                    'import\n' + command + '\n'), [])
 
     def test_boundary_rejects_meta_and_public_meta_imports(self):
         # Lean 4.30 module files accept `meta import` and `public meta import`;

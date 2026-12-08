@@ -18,11 +18,16 @@ RESEARCH_MODULE = re.compile(
 
 # A continuation line that starts with one of these is the next command, not
 # another module name. `all` is handled separately: it is the optional keyword
-# in `import all`, not a module.
+# in `import all`, not a module. `attribute`, `export`, `deriving`, `syntax`
+# and `macro_rules` head commands whose arguments may name a local module
+# (e.g. `attribute [simp] ArkLib.Research.Foo`), and a leading `@[...]` line
+# is an attribute, never a module name; without them the walk swallows those
+# tokens as imports. Same list as scripts/integration/check_consolidation.py.
 _NEXT_COMMAND = re.compile(
-    r'(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|'
+    r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|'
     r'opaque|abbrev|noncomputable|private|protected|instance|example|inductive|'
-    r'structure|class|mutual|variable|universe|prelude|module|set_option|#)\b')
+    r'structure|class|mutual|variable|universe|prelude|module|set_option|#|'
+    r'attribute|export|deriving|syntax|macro_rules)\b)')
 _IMPORT_LINE = re.compile(
     r'[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$')
 

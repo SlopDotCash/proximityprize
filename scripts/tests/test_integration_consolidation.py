@@ -129,6 +129,31 @@ class ConsolidationTests(unittest.TestCase):
             "ArkLib.Research.ProximityGap.Client",
             "ArkLib.Data.Bool", "ArkLib.Data.Char", "ArkLib.Data.String"])
 
+    def test_imports_stop_at_command_starts_after_imports(self):
+        # Review follow-up on this PR: `attribute`, `export`, `deriving`,
+        # `syntax`, `macro_rules` and `@[...]` lines after an import were
+        # swallowed as module names, so a file naming a Research module in
+        # one of those commands was reported as importing it.
+        source = (
+            "import ArkLib.Base\n"
+            "attribute [simp] ArkLib.Research.ProximityGap.Client\n"
+            "export ArkLib.Research.ProximityGap.Client (x)\n"
+            "deriving instance Repr for ArkLib.Research.ProximityGap.Client\n"
+            "syntax \"foo\" : term\n"
+            "macro_rules | `(term|foo) => `(1)\n"
+            "@[simp] ArkLib.Research.ProximityGap.Client\n"
+            "@[simp]\n"
+            "def foo := 1\n"
+        )
+        self.assertEqual(consolidation.imports(source), ["ArkLib.Base"])
+
+    def test_attribute_line_naming_research_module_is_not_an_import(self):
+        self.write("ArkLib/Research/ProximityGap/Client.lean",
+                   "import ArkLib.Base\n"
+                   "attribute [simp] ArkLib.Research.ProximityGap.Client\n")
+        errors, _ = self.run_check()
+        self.assertEqual(errors, [])
+
     def test_missing_renamed_module_is_reported(self):
         self.write("ArkLib/Research/ProximityGap/Client.lean", "import ArkLib.Retired\n")
         errors, _ = self.run_check()
