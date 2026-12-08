@@ -40,6 +40,11 @@ class ParseImports(unittest.TestCase):
             A, LIB, "ArkLib/Research/ProximityGap/Frontier/_Under.lean",
             "ArkLib/Research/ProximityGap/3Fold.lean", C, D])
 
+    def test_dot_inside_quoted_component_is_not_a_separator(self):
+        self.assertEqual(
+            audit.parse_imports("import ArkLib.«Foo.Bar»\nimport ArkLib.Foo.Bar\n"),
+            ["ArkLib/Foo.Bar.lean", "ArkLib/Foo/Bar.lean"])
+
 
 class CacheIsolation(unittest.TestCase):
     def test_target_sidecars_stay_private(self):
