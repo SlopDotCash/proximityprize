@@ -476,9 +476,14 @@ def census(root: Path) -> list[dict]:
             m = DECL_RE.match(ln)
             if m:
                 decls.append((idx, m.group(1), m.group(2)))
-        matches = [(m.start(1), m.group(1)) for m in TOKEN_RE.finditer(text)]
+                # A guillemet-quoted name is an identifier, not a tactic or term:
+        # `«sorry»` names something; it does not admit a goal. The
+        # `exact?`/`apply?` path below already skips quoted spans.
+        quoted = _quoted_spans(text, mask)
+        matches = [(m.start(1), m.group(1)) for m in TOKEN_RE.finditer(text)
+                   if not _in_span(m.start(1), quoted)]
         matches += [(m.start(1), m.group(1)) for m in SORRY_API_RE.finditer(text)
-                    if not mask[m.start(1)]]
+                    if not mask[m.start(1)] and not _in_span(m.start(1), quoted)]
         matches += library_search_admit_tokens(text, mask)
         for start, token in sorted(matches):
             line_no = text.count("\n", 0, start)
