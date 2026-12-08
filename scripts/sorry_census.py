@@ -350,7 +350,10 @@ _TACTIC_LEAD_RE = re.compile(
 )
 _TACTIC_ALT_RE = re.compile(r"(?:first|solve)\b")
 _TACTIC_CASE_RE = re.compile(r"(?:case'?|next)\b[^\n]*=>\s*")
-_TACTIC_MATCH_RE = re.compile(r"match\b[^\n]*\bwith\b")
+# `match`, `induction`, `cases` and `fun_induction` all open `| alt => tactic`
+# branches with `with`; a bare `apply?` in one of those branches is in tactic
+# position and can admit, so the branch opener must be recognized here.
+_TACTIC_MATCH_RE = re.compile(r"(?:match|induction|cases|fun_induction)\b[^\n]*\bwith\b")
 _TACTIC_SCOPE_RE = re.compile(r"set_option\s+\S+\s+.+?\s+in\b\s*")
 _TACTIC_BODY_RE = re.compile(rf"(?:{_TACTIC_WRAPPER}|first|solve|[{{(·.]|\|)")
 
