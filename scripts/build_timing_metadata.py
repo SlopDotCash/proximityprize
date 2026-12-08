@@ -48,6 +48,11 @@ def _positive_int(value: str | int | None, field: str, *, optional: bool = False
         return None
     if isinstance(value, bool):
         raise MetadataError(f"{field} must be a positive integer")
+    if isinstance(value, float):
+        # A float is never a positive integer, even an integral one (1.0):
+        # JSON `1.5` would otherwise be silently truncated to 1 by `int()`,
+        # and JSON `1.0` is a malformed type, as with schema versions.
+        raise MetadataError(f"{field} must be a positive integer")
     try:
         parsed = int(value)  # type: ignore[arg-type]
     except (TypeError, ValueError) as error:
