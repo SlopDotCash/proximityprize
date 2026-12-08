@@ -1116,21 +1116,20 @@ def is_vacuous_true(stmt: str) -> bool:
     (`∀ (p : Prop), p → p`) still fails the check, so real statements are kept.
     """
 
-s = stmt.strip()
+    s = stmt.strip()
 
-while True:
-    s = strip_outer_parens(s)
-    stripped = _strip_one_quantifier(s)
+    while True:
+        s = strip_outer_parens(s)
+        stripped = _strip_one_quantifier(s)
 
-if stripped == s:
-    break
+        if stripped == s:
+            break
 
-s = stripped
+        s = stripped
 
-return "True" in s and _TRUE_ONLY_RE.fullmatch(s) is not None
-    
+    return "True" in s and _TRUE_ONLY_RE.fullmatch(s) is not None
 
-
+  
 def top_level_result_type(header: str) -> str | None:
     """Return the text after the last top-level ':' in a declaration header."""
     colon = top_level_colon(header)
@@ -1173,9 +1172,9 @@ def top_level_colon(header: str) -> int | None:
                 # whole binder prefix is skipped before looking further.
                 body = _quantifier_body_start(header, i)
 
-                    if body is not None:
-                        i = body
-                        continue
+                if body is not None:
+                    i = body
+                    continue
         i += 1
     return last_colon
 
