@@ -114,6 +114,7 @@ render_report() {
 
   uv run --no-project --python 3.12 python - "$results_file" <<'PY'
 import json
+import math
 import html
 import os
 import pathlib
@@ -156,9 +157,11 @@ def _is_record(record: Any) -> bool:
     """A usable timing row: the label and numbers `render` reads, with sane types.
 
     Anything else (a missing key, a string where a number belongs, a negative
-    time) is not a measurement the report can consume: `seconds` dies on it
-    with `KeyError`/`TypeError` and `fmt` with `TypeError` — while the good
-    rows in the same file would still render.
+    or non-finite time) is not a measurement the report can consume: `seconds`
+    dies on it with `KeyError`/`TypeError` and `fmt` with `TypeError` — while
+    the good rows in the same file would still render. `json.loads` accepts
+    the literals `NaN`/`Infinity`/`-Infinity`, so finiteness must be checked
+    explicitly: `isinstance` and `< 0` both pass them.
     """
     if not isinstance(record, dict):
         return False
@@ -168,7 +171,7 @@ def _is_record(record: Any) -> bool:
         value = record.get(key)
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             return False
-        if value < 0:
+        if value < 0 or not math.isfinite(value):
             return False
     if isinstance(record.get("exit_code"), bool) or not isinstance(record.get("exit_code"), int):
         return False
