@@ -269,6 +269,8 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
     )
 
     current_file = ""
+    new_line = None  # Next line number in the new file, inside the current hunk.
+    hunk_header = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
     with open(diff_file_path, 'r', encoding='utf-8') as f:
         lines = f.readlines()
 
@@ -276,12 +278,34 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
         if line.startswith("diff --git"):
             # a/path/to/file.lean b/path/to/file.lean
             current_file = line.split(" b/")[-1].strip()
+            new_line = None
             continue
 
         if not current_file.endswith(".lean"):
             continue
 
-        if line.startswith('+') and re.search(r'\bsorry\b', line):
+        hunk = hunk_header.match(line)
+        if hunk:
+            new_line = int(hunk.group(1))
+            continue
+
+        if new_line is None:
+            continue  # file headers (---/+++/index) before the first hunk
+
+        if line.startswith('+'):
+            # An added line lives at the current new-file line number.
+            # (Do not re-find it by content: the same line text can occur
+            # several times in the file, and the first match is usually the
+            # wrong declaration.)
+            added_line_num = new_line
+            new_line += 1
+        elif line.startswith('-') or line.startswith('\\'):
+            continue  # removed line / "\ No newline" marker: new-file numbering unchanged
+        else:
+            new_line += 1  # context line
+            continue
+
+        if re.search(r'\bsorry\b', line):
             # Ignore if it's in a comment
             comment_pos = line.find("--")
             sorry_pos = line.find("sorry")
@@ -289,8 +313,6 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
                 continue
 
             # We found a new sorry. Now we need its context from the full file.
-            added_line_content = line[1:].strip() # Get content of the added line, removing '+'
-
             full_file_path = os.path.join(repo_root, current_file)
             if not os.path.exists(full_file_path):
                 print(f"⚠️ Could not find file from diff: {full_file_path}", file=sys.stderr)
@@ -299,16 +321,12 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             with open(full_file_path, 'r', encoding='utf-8') as f_full:
                 full_file_lines = f_full.readlines()
 
-            # Find the line number of our added 'sorry' in the full file
-            sorry_line_num = -1
-            # Use a different variable for the inner loop to avoid shadowing
-            for line_index, file_line in enumerate(full_file_lines):
-                if added_line_content == file_line.strip():
-                    sorry_line_num = line_index + 1
-                    break
-            
-            if sorry_line_num == -1:
-                print(f"⚠️ Could not find the added sorry line in the full file: {current_file}", file=sys.stderr)
+            # The hunk header gives the added line's number in the new file
+            # directly; the file may have moved on since the diff was made.
+            sorry_line_num = added_line_num
+            if sorry_line_num < 1 or sorry_line_num > len(full_file_lines):
+                print(f"⚠️ Added sorry line {sorry_line_num} is outside the current "
+                      f"file: {current_file}", file=sys.stderr)
                 continue
 
             # Now find the declaration header for this sorry in the full file
