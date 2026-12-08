@@ -426,16 +426,46 @@ def canonical_owner_modules(path: str, removed: list[dict]) -> set[str]:
     return {module_name(path)} | {module_name(record["upstream_owner"]) for record in removed}
 
 
+_NEXT_COMMAND = DECL_KINDS | SEMANTIC_KINDS | MODIFIERS | {
+    "namespace", "section", "end", "open", "export", "attribute",
+    "set_option", "variable", "variables", "universe", "universes",
+    "include", "omit", "module", "prelude", "import", "example", "mutual",
+}
+
+
 def remap_imports(text: str, mapping: dict[str, str]) -> str:
     masked, _ = lexical_mask(text)
     replacements = []
     pattern = re.compile(r"(?m)^(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([^\n]+)")
     for match in pattern.finditer(masked):
-        for token in re.finditer(NAME, match.group(1)):
-            old = token.group(0)
-            if old in mapping:
-                start = match.start(1) + token.start()
-                replacements.append((start, start + len(old), mapping[old]))
+        spans = [(match.start(1), match.group(1))]
+        # One import command takes a module list, and its tokens may be
+        # separated by any whitespace, so a listed module may sit on a
+        # following name-only line (blank or comment-only lines included;
+        # comments are masked). Stop at the next command.
+        end = match.end()
+        while True:
+            line_end = masked.find("\n", end)
+            if line_end == -1:
+                break
+            start = line_end + 1
+            next_end = masked.find("\n", start)
+            if next_end == -1:
+                next_end = len(masked)
+            line = masked[start:next_end]
+            if line.strip():
+                tokens = list(re.finditer(NAME, line))
+                if (not tokens or tokens[0].group(0) in _NEXT_COMMAND
+                        or re.sub(NAME, "", line).strip()):
+                    break
+                spans.append((start, line))
+            end = next_end
+        for span_start, span in spans:
+            for token in re.finditer(NAME, span):
+                old = token.group(0)
+                if old in mapping:
+                    start = span_start + token.start()
+                    replacements.append((start, start + len(old), mapping[old]))
     for start, end, replacement in reversed(replacements):
         text = text[:start] + replacement + text[end:]
     return text
