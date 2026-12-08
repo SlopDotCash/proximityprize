@@ -256,9 +256,12 @@ def in_conclusion_position(live: str, position: int) -> bool:
     `live` is the quote-masked result text. Walking outward from `position`
     through each enclosing bracket group, the occurrence is a premise if an arrow
     follows it at that level, and a binder type if a `:` precedes it at that
-    level with no `,`, `=>` or `↦` in between. For example `True ∧ (P → True)`
-    and `∀ (h : P), True` do not certify `P`. Nor do a disjunction or a
-    relation mentioning `P`, such as `True ∨ P` or the tautology `P ↔ P`.
+    level with no `,`, `;`, `=>` or `↦` in between. A `:=` value (a `let`
+    value, a binder default, a named argument, or a structure-instance field)
+    is likewise not a conclusion: the token is used there, not proved. For
+    example `True ∧ (P → True)` and `∀ (h : P), True` do not certify `P`. Nor
+    do a disjunction or a relation mentioning `P`, such as `True ∨ P` or the
+    tautology `P ↔ P`.
     """
     brackets = {"(": ")", "{": "}", "[": "]", "⦃": "⦄", "⟨": "⟩"}
     owner: list[int] = []
@@ -303,9 +306,13 @@ def in_conclusion_position(live: str, position: int) -> bool:
                for index in scope if left < index < right):
             return False
         for index in reversed([index for index in direct if index < anchor]):
-            if live[index] == "," or live.startswith("=>", index) or live[index] == "↦":
+            if live[index] in ",;" or live.startswith("=>", index) or live[index] == "↦":
                 break
-            if live[index] == ":" and not live.startswith(":=", index):
+            if live.startswith(":=", index):
+                # A `:=` value is used, not proved: a `let` value, a binder
+                # default, a named argument, or a structure-instance field.
+                return False
+            if live[index] == ":":
                 return False
         if group == -1:
             return True
