@@ -22,10 +22,19 @@ from find_dedup_candidates import build_report
 from sync_from_bib import build_payload
 
 
-def load_json(path: Path) -> dict[str, object]:
-    """Load a committed generated JSON file."""
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Build a JSON object, rejecting duplicate keys instead of keeping the last."""
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
 
-    return json.loads(path.read_text(encoding="utf-8"))
+
+def load_json(path: Path) -> dict[str, object]:
+    """Load a committed generated JSON file, rejecting duplicate keys."""
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_no_duplicate_keys)
 
 
 def compare_text(name: str, expected: str, actual_path: Path) -> list[str]:
@@ -51,7 +60,10 @@ def expected_citations(keys: list[str]) -> dict[str, object]:
 def compare_payload(name: str, expected: dict[str, object], actual_path: Path) -> list[str]:
     """Return a human-readable error if a generated file is stale."""
 
-    actual = load_json(actual_path)
+    try:
+        actual = load_json(actual_path)
+    except ValueError as error:
+        return [f"{actual_path.relative_to(REPO_ROOT)} is not valid generated JSON: {error}."]
     if actual == expected:
         return []
     return [
