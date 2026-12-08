@@ -96,8 +96,24 @@ def audited(imports: dict[str, list[str]], excluded: set[str]) -> set[str]:
 
 
 def module_path(name: str) -> str:
-    """Source path of a module name, with guillemets removed."""
-    return name.replace("«", "").replace("»", "").replace(".", "/") + ".lean"
+    """Source path of a module name, with guillemets removed.
+
+    A dot inside a guillemet-quoted component is part of that component,
+    not a separator: `ArkLib.«Foo.Bar»` is `ArkLib/Foo.Bar.lean`.
+    """
+    parts, current, quoted = [], [], False
+    for char in name:
+        if char == "«":
+            quoted = True
+        elif char == "»":
+            quoted = False
+        elif char == "." and not quoted:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append("".join(current))
+    return "/".join(parts) + ".lean"
 
 
 def parse_imports(text: str) -> list[str]:
