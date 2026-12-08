@@ -1023,31 +1023,31 @@ def _binder_binds_true(binder_text: str) -> bool:
     a real proposition about that variable, not the builtin `True`.
     """
 
-if "True" in binder_names(binder_text):
-    return True
-
-depth = 0
-i = 0
-while i < len(binder_text):
-    ch = binder_text[i]
-
-if ch == "«":
-    j = binder_text.find("»", i + 1)
-
-if depth == 0 and j >= 0 and binder_text[i:j + 1] == "«True»":
-    return True
-
-i = j + 1 if j >= 0 else len(binder_text)
-continue
-if ch in _BRACKET_OPEN:
-    depth += 1
-elif ch in _BRACKET_CLOSE:
-    if depth:
-        depth -= 1
-    elif ch == ":" and depth == 0:
-        break
-    elif depth == 0 and _TRUE_TOKEN_RE.match(binder_text, i):
+    if "True" in binder_names(binder_text):
         return True
+
+    depth = 0
+    i = 0
+    while i < len(binder_text):
+        ch = binder_text[i]
+
+        if ch == "«":
+            j = binder_text.find("»", i + 1)
+
+            if depth == 0 and j >= 0 and binder_text[i:j + 1] == "«True»":
+                return True
+
+            i = j + 1 if j >= 0 else len(binder_text)
+            continue
+        if ch in _BRACKET_OPEN:
+            depth += 1
+        elif ch in _BRACKET_CLOSE:
+            if depth:
+                depth -= 1
+        elif ch == ":" and depth == 0:
+            break
+        elif depth == 0 and _TRUE_TOKEN_RE.match(binder_text, i):
+            return True
 
         i += 1
     return False
@@ -1129,7 +1129,7 @@ def is_vacuous_true(stmt: str) -> bool:
 
     return "True" in s and _TRUE_ONLY_RE.fullmatch(s) is not None
 
-  
+
 def top_level_result_type(header: str) -> str | None:
     """Return the text after the last top-level ':' in a declaration header."""
     colon = top_level_colon(header)
