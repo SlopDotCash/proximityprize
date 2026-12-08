@@ -68,6 +68,27 @@ def empty_table() -> dict[str, Any]:
     return {"schema_version": SCHEMA_VERSION, "commit": None, "modules": {}}
 
 
+def _is_entry(entry: Any) -> bool:
+    """A usable per-module timing: a non-negative number of seconds and a
+    non-negative integer number of decimals.
+
+    Anything else (a missing key, a string, a bool, a negative value) is not
+    a measurement the report can consume: `total_seconds` dies on it with
+    `KeyError`/`TypeError` and `fmt_entry` with `ValueError`.
+    """
+    if not isinstance(entry, dict):
+        return False
+    seconds = entry.get("seconds")
+    decimals = entry.get("decimals")
+    if isinstance(seconds, bool) or not isinstance(seconds, (int, float)):
+        return False
+    if seconds < 0:
+        return False
+    if isinstance(decimals, bool) or not isinstance(decimals, int):
+        return False
+    return decimals >= 0
+
+
 def load_table(path: pathlib.Path) -> dict[str, Any] | None:
     """Load a table, or return None when it is absent or unreadable (treated as no baseline)."""
     try:
@@ -77,6 +98,8 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
     if not isinstance(table, dict) or table.get("schema_version") != SCHEMA_VERSION:
         return None
     if not isinstance(table.get("modules"), dict):
+        return None
+    if not all(_is_entry(entry) for entry in table["modules"].values()):
         return None
     return table
 
