@@ -175,6 +175,10 @@ def resolve_link(source_file: Path, raw_target: str) -> Path | None:
     target = raw_target.strip().strip("`")
     # A backslash-escaped paren in a destination names the paren itself.
     target = target.replace("\\(", "(").replace("\\)", ")")
+    # An angle-bracketed destination names the path inside the brackets:
+    # CommonMark's other way to write a destination holding parentheses.
+    if target.startswith("<") and target.endswith(">"):
+        target = target[1:-1]
     if not target or "://" in target or target.startswith("mailto:"):
         return None
 
