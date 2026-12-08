@@ -170,6 +170,26 @@ if grep -Fq -- 'ArkLibLintPlugin' "$report" || grep -Fq -- 'c.o' "$report"; then
   exit 1
 fi
 
+# A hand-edited baseline may carry a `decimals` Lake never reports (nalaa's
+# review on PR #1000: e.g. 100000000); the report must render it at Lake
+# precision instead of building a `decimals`-long string.
+huge_dir="$fixture_tmp/huge-decimals"
+cp -R "$current_dir" "$huge_dir"
+uv run --no-project --python 3.12 python - "$huge_dir/module-times-base.json" <<'PY'
+import json
+import pathlib
+import sys
+
+path = pathlib.Path(sys.argv[1])
+table = json.loads(path.read_text(encoding="utf-8"))
+table["modules"]["ArkLib.Slow"]["decimals"] = 100_000_000
+path.write_text(json.dumps(table), encoding="utf-8")
+PY
+BUILD_TIMING_LOG_DIR="$huge_dir" \
+  bash scripts/build_timing_report.sh render "$huge_dir/results.jsonl" > "$fixture_tmp/huge-decimals.md"
+grep -Fq -- '| 12 | 18.000 | -6 | <code>ArkLib/Slow.lean</code> |' "$fixture_tmp/huge-decimals.md"
+[ "$(wc -c < "$fixture_tmp/huge-decimals.md")" -lt 100000 ]
+
 # A clean build restores no build cache and therefore records no baseline.
 full_dir="$fixture_tmp/full"
 cp -R "$current_dir" "$full_dir"

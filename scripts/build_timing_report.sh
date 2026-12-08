@@ -258,12 +258,20 @@ def runner_summary(metadata: dict | None) -> str:
     return f"{image}{version}, {runner['arch']}{cores}"
 
 
+def _decimals(entry: dict) -> int:
+    # Lake reports at most 3 decimals (`NNNms` below 1s, one decimal between
+    # 1s and 10s, whole seconds above); a hand-edited table may carry any
+    # integer, and `f"{seconds:.{decimals}f}"` builds a string `decimals`
+    # characters long, so clamp to Lake's range before formatting.
+    return max(0, min(entry["decimals"], 3))
+
+
 def fmt_entry(entry: dict) -> str:
-    return f"{entry['seconds']:.{entry['decimals']}f}"
+    return f"{entry['seconds']:.{_decimals(entry)}f}"
 
 
 def fmt_entry_delta(current: dict, baseline: dict) -> str:
-    decimals = min(current["decimals"], baseline["decimals"])
+    decimals = min(_decimals(current), _decimals(baseline))
     return f"{current['seconds'] - baseline['seconds']:+.{decimals}f}"
 
 
