@@ -35,11 +35,27 @@ def parse_imports(file_path: str) -> List[str]:
         # Find import statements. Under the module system an import may carry
         # `public` and/or `meta` modifiers and an `all` qualifier, so match the
         # full grammar rather than a bare `import` prefix.
-        import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([^\s]+)'
+        import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(.+)$'
         for line in content.split('\n'):
             match = re.match(import_pattern, line.strip())
             if match:
-                imports.append(match.group(1))
+                # One import command takes a module list, so every name on
+                # the line is an edge, not only the first. A line comment
+                # ends the list; `--` inside a guillemet-quoted component
+                # is part of the name.
+                rest = match.group(1)
+                in_quoted = False
+                for index, char in enumerate(rest):
+                    if char == '«':
+                        in_quoted = True
+                    elif char == '»':
+                        in_quoted = False
+                    elif not in_quoted and rest.startswith('--', index):
+                        rest = rest[:index]
+                        break
+                imports.extend(
+                    token for token in rest.split() if token != 'all'
+                )
     except Exception as e:
         print(f"Warning: Could not read {file_path}: {e}")
 
