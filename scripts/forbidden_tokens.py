@@ -1021,7 +1021,7 @@ def _binder_binds_true(binder_text: str) -> bool:
 
     A binder named `True` rebinds the constant inside the body, so the body is
     a real proposition about that variable, not the builtin `True`.
-"""
+    """
 
 if "True" in binder_names(binder_text):
     return True
@@ -1056,43 +1056,44 @@ elif ch in _BRACKET_CLOSE:
 def _quantifier_body_start(s: str, start: int) -> int | None:
     """Index just past the comma ending the binder list of the `∀`/`∃` at `start`.
 
-        Returns None when there is no quantifier at `start`, when no top-level comma
-        ends its binder list, or when the binder list binds the name `True` (then
+    Returns None when there is no quantifier at `start`, when no top-level comma
+    ends its binder list, or when the binder list binds the name `True` (then
     the body is a real proposition, not the builtin `True`). Brackets and quoted
-        identifiers are skipped, so a comma inside a binder's type never ends the
+    identifiers are skipped, so a comma inside a binder's type never ends the
     prefix early.
-                """
+    """
 
-m = _QUANTIFIER_HEADS_RE.match(s, start)
+    m = _QUANTIFIER_HEADS_RE.match(s, start)
 
-if not m:
-    return None
-
-depth = 0
-i = m.end()
-
-
-while i < len(s):
-    ch = s[i]
-
-    if ch == "«":
-        j = s.find("»", i + 1)
-
-    if j < 0:
+    if not m:
         return None
 
-i = j + 1
-continue
+    depth = 0
+    i = m.end()
 
-if ch in _BRACKET_OPEN:
-    depth += 1
-elif ch in _BRACKET_CLOSE:
-    if depth:
-        depth -= 1
-    elif ch == "," and depth == 0:
-        return None if _binder_binds_true(s[m.end():i]) else i + 1
+
+    while i < len(s):
+        ch = s[i]
+
+        if ch == "«":
+            j = s.find("»", i + 1)
+
+            if j < 0:
+                    return None
+
+            i = j + 1
+            continue
+
+            if ch in _BRACKET_OPEN:
+                depth += 1
+            elif ch in _BRACKET_CLOSE:
+                if depth:
+                    depth -= 1
+            elif ch == "," and depth == 0:
+                return None if _binder_binds_true(s[m.end():i]) else i + 1
 
         i += 1
+
     return None
 
 
@@ -1107,11 +1108,12 @@ def _strip_one_quantifier(stmt: str) -> str:
 
 def is_vacuous_true(stmt: str) -> bool:
     """True if `stmt` is built only from `True`, parentheses and logical connectives.
+
     Leading `∀/∃` binders do not save a statement: `∀ _ : Nat, True` is
     proved by introducing the binders and closing with `trivial`, so it is just
-    as vacuous as a bare `True`. The binders are  stripped (outermost first, with
+    as vacuous as a bare `True`. The binders are stripped (outermost first, with
     parentheses) before the True-only check; a binder variable used in the body
-                    (`∀ (p : Prop), p → p`) still fails the check, so real statements are kept.
+                (`∀ (p : Prop), p → p`) still fails the check, so real statements are kept.
     """
 
 s = stmt.strip()
