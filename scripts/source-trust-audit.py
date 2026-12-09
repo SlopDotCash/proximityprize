@@ -52,6 +52,13 @@ KEYWORD_PATTERNS = {
 NATIVE_PATTERN = re.compile(
     r"(?<![`\w'])(?:Lean\.ofReduceBool|Lean\.trustCompiler|native_decide)(?![\w'])"
 )
+# `charLitFnAux`: any one character (a newline too) or a valid escape.
+_CHAR_LITERAL_RE = re.compile(
+    r"'(?:\\(?:[\\\"'nrt]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4})|[^\\])'", re.DOTALL
+)
+# A `'` directly after one of these continues the preceding name (`x'`, `«x»'`)
+# instead of opening a character literal.
+_NAME_CONTINUATION = frozenset("'!?»")
 
 
 def mask_noncode(text: str) -> str:
@@ -143,6 +150,20 @@ def mask_noncode(text: str) -> str:
             blank(i)
             string = True
             i += 1
+        elif char == "'":
+            # A character literal is one lexeme. Without this, the `"` of
+            # `'"'` opens a string that swallows the rest of the file, so
+            # admissions after it are invisible to the audit.
+            match = _CHAR_LITERAL_RE.match(text, i)
+            if match and (i == 0 or not (
+                text[i - 1].isalnum() or text[i - 1] in _NAME_CONTINUATION
+            )):
+                end = match.end()
+                while i < end:
+                    blank(i)
+                    i += 1
+            else:
+                i += 1
         elif char == "«":
             blank(i)
             quoted_identifier = True
