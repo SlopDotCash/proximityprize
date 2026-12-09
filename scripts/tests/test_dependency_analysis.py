@@ -1,6 +1,7 @@
 """Tests for ArkLib dependency analysis scripts."""
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -89,6 +90,20 @@ class DependencyAnalysisTests(unittest.TestCase):
             self.assertTrue(dot_file.exists())
             dot_content = dot_file.read_text(encoding="utf-8")
             self.assertIn('"Data" -> "Algebra";', dot_content)
+
+    def test_explorer_rejects_unreadable_input_with_nonzero_exit(self):
+        script = DEP_DIR / "explore_dependencies.py"
+        with tempfile.TemporaryDirectory() as td:
+            invalid = Path(td) / "invalid.json"
+            invalid.write_text("not json", encoding="utf-8")
+            for target in (Path(td) / "missing.json", invalid):
+                with self.subTest(target=target.name):
+                    result = subprocess.run(
+                        [sys.executable, str(script), str(target), "--top", "5"],
+                        capture_output=True, text=True, timeout=30,
+                    )
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn("Error:", result.stderr)
 
 
 if __name__ == "__main__":
