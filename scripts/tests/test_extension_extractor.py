@@ -106,6 +106,23 @@ class ExtensionExtractorTests(unittest.TestCase):
              "upstream_owner": "ArkLib/ReedSolomon/Constrained.lean"}])
         self.assertEqual(modules, {"ArkLib.ReedSolomon", "ArkLib.ReedSolomon.Constrained"})
 
+    def test_remap_imports_migrates_escaped_and_indented_imports(self):
+        mapping = {"ArkLib.Old": "ArkLib.New"}
+        for source in ("import ArkLib.Old\n",
+                       "import «ArkLib».Old\n",
+                       "import ArkLib.«Old»\n",
+                       "  import ArkLib.Old\n",
+                       "public import «ArkLib».Old\n"):
+            with self.subTest(source=source):
+                self.assertEqual(extractor.remap_imports(source, mapping),
+                                 source.replace("«ArkLib».Old", "ArkLib.New")
+                                       .replace("ArkLib.«Old»", "ArkLib.New")
+                                       .replace("ArkLib.Old", "ArkLib.New"))
+        # A quoted component containing a dot is one atomic name, not the
+        # plain module, so it must not be rewritten.
+        self.assertEqual(extractor.remap_imports("import «ArkLib.Old»\n", mapping),
+                         "import «ArkLib.Old»\n")
+
 
 if __name__ == "__main__":
     unittest.main()
