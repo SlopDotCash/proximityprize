@@ -12,10 +12,15 @@ def load_dependencies(json_file: str):
     with open(json_file, 'r', encoding='utf-8') as f:
         return json.load(f)
 
+def normalize_module_name(name: str) -> str:
+    """Prefix short names with ArkLib., keeping the root module as-is."""
+    if name == 'ArkLib' or name.startswith('ArkLib.'):
+        return name
+    return f"ArkLib.{name}"
+
 def show_module_info(data, module_name: str):
     """Show detailed information about a specific module."""
-    if not module_name.startswith('ArkLib.'):
-        module_name = f"ArkLib.{module_name}"
+    module_name = normalize_module_name(module_name)
 
     # Find the module
     module_node = None
@@ -52,12 +57,11 @@ def show_module_info(data, module_name: str):
 
 def show_category_summary(data, category: str):
     """Show summary for a specific category."""
-    if not category.startswith('ArkLib.'):
-        category = f"ArkLib.{category}"
+    category = normalize_module_name(category)
 
     modules = []
     for node in data['nodes']:
-        if node['id'].startswith(category):
+        if node['id'] == category or node['id'].startswith(category + '.'):
             modules.append(node['id'])
 
     if not modules:
@@ -75,7 +79,7 @@ def show_top_dependencies(data, limit: int = 10):
     """Show modules with most dependencies."""
     dep_counts = defaultdict(int)
     for edge in data['edges']:
-        if edge['source'].startswith('ArkLib.'):
+        if edge['source'] == 'ArkLib' or edge['source'].startswith('ArkLib.'):
             dep_counts[edge['source']] += 1
 
     sorted_modules = sorted(dep_counts.items(), key=lambda x: x[1], reverse=True)
@@ -87,10 +91,8 @@ def show_top_dependencies(data, limit: int = 10):
 
 def show_dependency_path(data, source: str, target: str):
     """Show dependency path between two modules."""
-    if not source.startswith('ArkLib.'):
-        source = f"ArkLib.{source}"
-    if not target.startswith('ArkLib.'):
-        target = f"ArkLib.{target}"
+    source = normalize_module_name(source)
+    target = normalize_module_name(target)
 
     # Simple BFS to find path
     visited = set()
