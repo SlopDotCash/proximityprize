@@ -307,18 +307,59 @@ def regular_check(lines, path):
             break
     return errors, lines
 
+def module_components(module):
+    # Split on dots outside «…»: `«Mathlib».Tactic` has the components of
+    # Mathlib.Tactic, while the single quoted component `«Mathlib.Tactic»`
+    # is a different name.
+    parts = []
+    current = ""
+    quoted = False
+    for char in module:
+        if char == "«":
+            quoted = True
+        elif char == "»":
+            quoted = False
+        elif char == "." and not quoted:
+            parts.append(current)
+            current = ""
+        else:
+            current += char
+    parts.append(current)
+    return () if quoted else tuple(parts)
+
+
 def banned_import_check(lines, path):
     errors = []
     for line_nr, line, is_comment in annotate_comments(lines):
         if is_comment:
             continue
         imports = line.split()
-        if imports[0] != "import":
+        if not imports or imports == ["module"]:
+            continue
+        if imports[0] in ("public", "meta"):
+            imports = imports[1:]
+        if not imports or imports[0] != "import":
             break
-        if imports[1] in ["Mathlib.Tactic"]:
-            errors += [(ERR_TAC, line_nr, path)]
-        elif imports[1] == "Lake" or imports[1].startswith("Lake."):
-            errors += [(ERR_TAC2, line_nr, path)]
+        modules = imports[1:]
+        if modules[:1] == ["all"]:
+            modules = modules[1:]
+        # A trailing comment names no imports.
+        for index, module in enumerate(modules):
+            if module.startswith("--") or module.startswith("/-"):
+                modules = modules[:index]
+                break
+        reported = set()
+        for module in modules:
+            components = module_components(module)
+            if components == ("Mathlib", "Tactic"):
+                code = ERR_TAC
+            elif components[:1] == ("Lake",):
+                code = ERR_TAC2
+            else:
+                continue
+            if code not in reported:
+                reported.add(code)
+                errors += [(code, line_nr, path)]
     return errors, lines
 
 def isolated_by_dot_semicolon_check(lines, path):
