@@ -10,6 +10,13 @@ import urllib.request
 
 import shutil
 
+# lean_lexer lives next to this script; it classifies comments, strings and
+# interpolation holes so a `sorry` in non-code text is never mistaken for one.
+script_dir = os.path.dirname(os.path.abspath(__file__))
+if script_dir not in sys.path:
+    sys.path.insert(0, script_dir)
+import lean_lexer
+
 # --- ⚙️ Configuration ---
 ISSUE_LABEL = 'proof wanted'
 MAX_IMPORT_FILE_SIZE = 25000  # Max size in bytes for an imported file to be included in the context.
@@ -123,6 +130,22 @@ def find_and_read_imports(file_content: str, repo_root: str, web_search: bool) -
             print(f"⚠️  Could not find imported file for: {import_path_str}")
 
     return "".join(imported_content)
+
+
+def _live_lines(full_file_content: str) -> list[str] | None:
+    """Live-code lines of a Lean file, or None when lexing is ambiguous.
+
+    `lean_lexer.live_text` blanks every character that is code in no reading
+    (comments, docstrings, string/char/raw-string text, quoted names) while
+    keeping interpolation-hole contents live, so a `sorry` in a comment or a
+    string literal never counts and a `sorry` in a hole still does. When the
+    lexer cannot decide (exhausted ambiguity budget) we return None and the
+    caller fails open, reporting the candidate as before.
+    """
+    live, exhausted = lean_lexer.live_text(full_file_content)
+    if exhausted:
+        return None
+    return live.splitlines()
 
 
 def run_command(command):
@@ -269,6 +292,8 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
     )
 
     current_file = ""
+    # Live-code lines per file, computed lazily; see the check below.
+    live_lines_by_file: dict[str, list[str] | None] = {}
     with open(diff_file_path, 'r', encoding='utf-8') as f:
         lines = f.readlines()
 
@@ -282,12 +307,6 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             continue
 
         if line.startswith('+') and re.search(r'\bsorry\b', line):
-            # Ignore if it's in a comment
-            comment_pos = line.find("--")
-            sorry_pos = line.find("sorry")
-            if comment_pos != -1 and sorry_pos > comment_pos:
-                continue
-
             # We found a new sorry. Now we need its context from the full file.
             added_line_content = line[1:].strip() # Get content of the added line, removing '+'
 
@@ -309,6 +328,23 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             
             if sorry_line_num == -1:
                 print(f"⚠️ Could not find the added sorry line in the full file: {current_file}", file=sys.stderr)
+                continue
+
+            # Only a `sorry` in live code is a proof obligation. The old
+            # check looked for `--` on the added line, which got this wrong
+            # in both directions: a `sorry` in a string literal or a block
+            # comment has no `--` before it (bogus issue), while a real
+            # `sorry` after a string containing `--` was dropped (missing
+            # issue). Lex the full file instead: comments, docstrings and
+            # string text are blanked, interpolation holes stay live.
+            if full_file_path not in live_lines_by_file:
+                live_lines_by_file[full_file_path] = _live_lines("".join(full_file_lines))
+            live_lines = live_lines_by_file[full_file_path]
+            if (
+                live_lines is not None
+                and 1 <= sorry_line_num <= len(live_lines)
+                and not re.search(r"\bsorry\b", live_lines[sorry_line_num - 1])
+            ):
                 continue
 
             # Now find the declaration header for this sorry in the full file
