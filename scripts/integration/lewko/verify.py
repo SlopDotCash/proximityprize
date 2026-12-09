@@ -13,9 +13,13 @@ SOURCE = "https://github.com/mrklwk/szemeredi-trotter-lean"
 REVISION = "844228bc6c042e59373888d1b69f4e215d1c00e4"
 FRONTIER = "ArkLib.Research.ProximityGap.Frontier"
 # Lean's import grammar is `public? meta? "import" all? ident`; every form
-# names a dependency that must be compiled before its importer.
+# names a dependency that must be compiled before its importer. The import
+# symbol consumes the newline, so `all` or the module name may sit on the
+# following line (the continuation scripts/check-research-boundary.py
+# handles); exactly one newline, so a blank line still ends the import.
+_WS = r"(?:[ \t]+|[ \t]*\r?\n[ \t]*)"
 IMPORT_RE = re.compile(
-    r"^(?:(?:public|meta)[ \t]+)*import[ \t]+(?:all[ \t]+)?(MathCollab\.[\w.]+)",
+    rf"^(?:(?:public|meta)[ \t]+)*import{_WS}(?:all{_WS})?(MathCollab\.[\w.]+)",
     re.M,
 )
 

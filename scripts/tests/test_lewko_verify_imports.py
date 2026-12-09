@@ -45,6 +45,39 @@ class LewkoImportFormsTests(unittest.TestCase):
             ],
         )
 
+    def test_module_name_on_following_line_is_followed(self):
+        # Lean's import symbol consumes the newline, so the module name may
+        # sit on the following line (scripts/check-research-boundary.py
+        # handles the same continuation, including `all` on its own line).
+        source = (
+            "module\n"
+            "import\n"
+            "MathCollab.BareNextLine\n"
+            "public import\n"
+            "MathCollab.PublicNextLine\n"
+            "import all\n"
+            "MathCollab.AllNextLine\n"
+            "import\n"
+            "all\n"
+            "MathCollab.AllOwnLine\n"
+            # A blank line ends the continuation, as in the boundary script:
+            # the bare name after it is not an import.
+            "import\n"
+            "\n"
+            "MathCollab.AfterBlank\n"
+            "import\n"
+            "theorem MathCollab.NotImport\n"
+        )
+        self.assertEqual(
+            verify.mathcollab_imports(source),
+            [
+                "MathCollab.BareNextLine",
+                "MathCollab.PublicNextLine",
+                "MathCollab.AllNextLine",
+                "MathCollab.AllOwnLine",
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
