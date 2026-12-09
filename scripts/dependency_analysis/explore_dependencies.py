@@ -5,6 +5,7 @@ Interactive script to explore ArkLib dependencies.
 
 import json
 import argparse
+import sys
 from collections import defaultdict
 
 def load_dependencies(json_file: str):
@@ -181,9 +182,12 @@ def main():
             print("Use --help for usage information or --interactive for interactive mode")
 
     except FileNotFoundError:
-        print(f"Error: File '{args.json_file}' not found.")
+        print(f"Error: File '{args.json_file}' not found.", file=sys.stderr)
+        return 1
     except json.JSONDecodeError:
-        print(f"Error: Invalid JSON file '{args.json_file}'.")
+        print(f"Error: Invalid JSON file '{args.json_file}'.", file=sys.stderr)
+        return 1
+        return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
