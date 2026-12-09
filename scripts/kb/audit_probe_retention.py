@@ -21,9 +21,11 @@ EVIDENCE_ROOTS = ('scripts/probes/', 'docs/research/sources/',
 
 
 def inventory() -> dict:
+    # Git path names are arbitrary bytes; surrogateescape keeps a non-UTF-8
+    # tracked name inventoried under its real name instead of aborting.
     tracked = subprocess.check_output(
         ['git', 'ls-files', '-z'], cwd=REPO_ROOT
-    ).decode().split('\0')
+    ).decode(errors='surrogateescape').split('\0')
     tracked = sorted(path for path in tracked if path)
     evidence = [path for path in tracked if path.startswith(EVIDENCE_ROOTS)]
     by_name = defaultdict(list)
