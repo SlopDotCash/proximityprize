@@ -4,9 +4,6 @@
 
 set -euo pipefail
 
-REPO_ROOT="$(git rev-parse --show-toplevel)"
-cd "$REPO_ROOT"
-
 run_docs=0
 run_site=0
 run_axioms=0
@@ -68,6 +65,11 @@ for arg in "$@"; do
       ;;
   esac
 done
+
+# Resolve the checkout only after parsing: --help and unknown flags must
+# answer even outside a git repository instead of dying in `git rev-parse`.
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
 
 build_log="$(mktemp "${TMPDIR:-/tmp}/arklib-validate-build.XXXXXX")"
 cleanup() {
