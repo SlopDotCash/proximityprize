@@ -13,11 +13,48 @@ from pathlib import Path
 import re
 import subprocess
 
-from extract_downstream_extensions import current_extension_module, remap_imports
+from extract_downstream_extensions import NAME, current_extension_module, lexical_mask
 
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW_IMPORT = re.compile(r"(?m)^[ \t]*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([^\n]+)")
+_COMPONENT = re.compile(r"«([^»\n]+)»|([^.«»]+)")
+
+
+def plain_module_name(token: str) -> str:
+    """The module a name token denotes, with dot-free «…» components unquoted.
+
+    Lean treats a dot-free quoted component as that component's plain name, so
+    `«ArkLib».Old` and `ArkLib.«Old»` are both the module `ArkLib.Old`. A quoted
+    component containing a dot or whitespace is one atomic name instead, so
+    `«ArkLib.Old»` is returned unchanged and never matches a plain mapping key.
+    """
+    parts = []
+    for match in _COMPONENT.finditer(token):
+        quoted, plain = match.groups()
+        if quoted is not None and ("." in quoted or any(ch.isspace() for ch in quoted)):
+            return token
+        parts.append(quoted if quoted is not None else plain)
+    return ".".join(parts)
+
+
+def remap_imports(text: str, mapping: dict[str, str]) -> str:
+    """Rewrite mapped import modules, however their components are spelled.
+
+    Comments and literals are masked before locating imports, so import-like
+    text inside them is preserved; indented import commands are rewritten too.
+    """
+    masked, _ = lexical_mask(text)
+    replacements = []
+    for match in RAW_IMPORT.finditer(masked):
+        for token in re.finditer(NAME, match.group(1)):
+            old = plain_module_name(token.group(0))
+            if old in mapping:
+                start = match.start(1) + token.start()
+                replacements.append((start, start + len(token.group(0)), mapping[old]))
+    for start, end, replacement in reversed(replacements):
+        text = text[:start] + replacement + text[end:]
+    return text
 
 
 def main() -> int:
@@ -43,7 +80,8 @@ def main() -> int:
         original = path.read_text()
         # This is only a fast rejection filter. A candidate is still lexed below,
         # so import-like text in comments or literals cannot change source.
-        if not any(token in mapping for match in RAW_IMPORT.finditer(original)
+        if not any(plain_module_name(token) in mapping
+                   for match in RAW_IMPORT.finditer(original)
                    for token in match[1].split()):
             continue
         rewritten = remap_imports(original, mapping)
