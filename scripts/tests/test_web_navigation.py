@@ -7,6 +7,8 @@ import importlib.util
 from html.parser import HTMLParser
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from urllib.parse import urlsplit
@@ -16,6 +18,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("inject_nav", ROOT / "scripts/inject_nav.py")
 NAV = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(NAV)
+REVERT_SPEC = importlib.util.spec_from_file_location(
+    "revert_nav", ROOT / "scripts/revert_nav.py")
+REVERT = importlib.util.module_from_spec(REVERT_SPEC)
+REVERT_SPEC.loader.exec_module(REVERT)
 
 
 class Links(HTMLParser):
@@ -76,6 +82,27 @@ class WebNavigationTests(unittest.TestCase):
             (site / "docs/linked.html").symlink_to(outside)
             NAV.inject_nav(str(site), str(site))
             self.assertEqual(outside.read_text(), original)
+
+    def test_revert_fails_when_a_page_cannot_be_processed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            good = site / "good.html"
+            good.write_text(
+                '<link rel="stylesheet" href="global_nav.css">'
+                '<div id="arklib-global-nav"><div>x</div></div>keep')
+            (site / "bad.html").write_bytes(b"\xff\xfe<html>")
+            with self.assertRaises(RuntimeError):
+                REVERT.revert_nav(str(site))
+            # The remaining pages are still reverted before failing.
+            self.assertEqual(good.read_text(), "keep")
+
+    def test_revert_fails_for_a_missing_target_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/revert_nav.py"),
+                 str(Path(directory) / "missing")],
+                capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
 
 
 if __name__ == "__main__":
