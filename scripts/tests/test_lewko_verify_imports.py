@@ -1,0 +1,50 @@
+"""The Lewko verifier must compile every MathCollab dependency a module imports.
+
+Lean's import grammar is ``public? meta? "import" all? ident`` (the same
+grammar scripts/check-research-boundary.py documents). Matching only a bare
+or ``public`` import silently drops ``meta import`` / ``import all``
+dependencies from the compile order, so the verifier then fails on a
+missing olean for a module the upstream source legitimately imports.
+"""
+
+import importlib.util
+from pathlib import Path
+import sys
+import unittest
+
+
+VERIFY = Path(__file__).resolve().parents[1] / "integration" / "lewko" / "verify.py"
+spec = importlib.util.spec_from_file_location("lewko_verify", VERIFY)
+verify = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = verify
+spec.loader.exec_module(verify)
+
+
+class LewkoImportFormsTests(unittest.TestCase):
+    def test_every_import_form_is_followed(self):
+        source = (
+            "module\n"
+            "import MathCollab.Base\n"
+            "public import MathCollab.Public\n"
+            "meta import MathCollab.Meta\n"
+            "public meta import MathCollab.PublicMeta\n"
+            "import all MathCollab.All\n"
+            "public import all MathCollab.PublicAll\n"
+            "import Mathlib.Tactic\n"
+            "-- import MathCollab.Commented\n"
+        )
+        self.assertEqual(
+            verify.mathcollab_imports(source),
+            [
+                "MathCollab.Base",
+                "MathCollab.Public",
+                "MathCollab.Meta",
+                "MathCollab.PublicMeta",
+                "MathCollab.All",
+                "MathCollab.PublicAll",
+            ],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

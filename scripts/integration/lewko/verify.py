@@ -12,6 +12,16 @@ ROOT = Path(__file__).resolve().parents[3]
 SOURCE = "https://github.com/mrklwk/szemeredi-trotter-lean"
 REVISION = "844228bc6c042e59373888d1b69f4e215d1c00e4"
 FRONTIER = "ArkLib.Research.ProximityGap.Frontier"
+# Lean's import grammar is `public? meta? "import" all? ident`; every form
+# names a dependency that must be compiled before its importer.
+IMPORT_RE = re.compile(
+    r"^(?:(?:public|meta)[ \t]+)*import[ \t]+(?:all[ \t]+)?(MathCollab\.[\w.]+)",
+    re.M,
+)
+
+
+def mathcollab_imports(text):
+    return IMPORT_RE.findall(text)
 
 
 def run(*args, **kwargs):
@@ -41,7 +51,7 @@ def main():
                 return
             relative = Path(*name.split("."))
             src = source / relative.with_suffix(".lean")
-            for dep in re.findall(r"^(?:public )?import (MathCollab\.[\w.]+)", src.read_text(), re.M):
+            for dep in mathcollab_imports(src.read_text()):
                 compile_module(dep)
             artifact = output / relative.with_suffix(".olean")
             artifact.parent.mkdir(exist_ok=True)
