@@ -124,15 +124,23 @@ def without_fenced_blocks(text: str) -> str:
     rendered.
     """
     visible: list[str] = []
-    fence: str | None = None
+    fence: tuple[str, int] | None = None
     for line in text.splitlines():
         stripped = line.lstrip()
-        marker = stripped[:3]
-        if fence is None and marker in ("```", "~~~"):
-            fence = marker
-            continue
-        if fence is not None:
-            if marker == fence:
+        run = 0
+        if stripped[:1] in ("`", "~"):
+            while run < len(stripped) and stripped[run] == stripped[0]:
+                run += 1
+        if fence is None:
+            if run >= 3:
+                fence = (stripped[0], run)
+                continue
+        else:
+            # Per CommonMark a fence closes only on a run of the same
+            # character at least as long as the opening run, so a
+            # four-backtick fence quoting a ``` example is not closed
+            # by the inner three-backtick lines.
+            if run >= fence[1] and stripped[0] == fence[0]:
                 fence = None
             continue
         visible.append(line)

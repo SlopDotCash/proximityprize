@@ -20,6 +20,18 @@ class FencedHeadings(unittest.TestCase):
         for heading in REQUIRED_PAPER_HEADINGS:
             self.assertIn(heading, visible)
 
+    def test_longer_fence_not_closed_by_shorter_run(self):
+        # A four-backtick fence quoting a three-backtick example: the inner
+        # ``` lines are content, so the heading between them stays hidden
+        # and only the heading after the real close is visible.
+        text = "````markdown\n```\n## At A Glance\n```\n````\n## Real Heading\n"
+        visible = without_fenced_blocks(text)
+        self.assertNotIn("## At A Glance", visible)
+        self.assertIn("## Real Heading", visible)
+        # A longer closing run still closes a shorter opening fence.
+        self.assertIn("## After", without_fenced_blocks("```\ncode\n````\n## After\n"))
+        self.assertNotIn("## Hidden", without_fenced_blocks("~~~~\n~~~\n## Hidden\n~~~\n~~~~\n"))
+
     def test_tilde_fence_and_unterminated_fence(self):
         self.assertNotIn("## At A Glance", without_fenced_blocks("~~~\n## At A Glance\n~~~\n"))
         self.assertNotIn("## At A Glance", without_fenced_blocks("```\n## At A Glance\n"))
