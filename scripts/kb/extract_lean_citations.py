@@ -109,6 +109,11 @@ def main() -> int:
 
     args = parse_args()
     lean_roots = [root.resolve() for root in args.lean_root]
+    missing = [root for root in lean_roots if not root.is_dir()]
+    if missing:
+        raise SystemExit(
+            "Missing lean roots: " + ", ".join(str(root) for root in missing)
+        )
     references_json = args.references_json.resolve()
     bib_path = args.bib.resolve()
     keys = load_reference_keys(references_json, bib_path)
