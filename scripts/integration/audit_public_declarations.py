@@ -23,7 +23,34 @@ from extract_downstream_extensions import (
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_ROOTS = ("ArkLib",)
-PUBLIC = re.compile(r"(?:@\[[^\]]*\]\s*)*public\s")
+PUBLIC = re.compile(r"public\s")
+
+
+def has_explicit_public(text: str) -> bool:
+    """Whether a masked command starts with attributes then `public`.
+
+    Attribute arguments can contain nested brackets (``@[foo [bar]]``,
+    ``@[foo (x := [1, 2])]``), so scan each ``@[...]`` by bracket depth
+    instead of stopping at the first ``]``. The text is lexically masked,
+    so brackets inside strings/comments are already blanked.
+    """
+    index = 0
+    while text.startswith("@[", index):
+        depth = 0
+        while index < len(text):
+            if text[index] == "[":
+                depth += 1
+            elif text[index] == "]":
+                depth -= 1
+                if depth == 0:
+                    index += 1
+                    break
+            index += 1
+        else:
+            return False
+        while index < len(text) and text[index].isspace():
+            index += 1
+    return bool(PUBLIC.match(text, index))
 
 
 def public_declarations(source: str) -> list[dict]:
@@ -33,7 +60,7 @@ def public_declarations(source: str) -> list[dict]:
     visibility = [not any(command.kind == "module" for command in commands)]
     records = []
     for command in commands:
-        explicit_public = bool(PUBLIC.match(masked[command.token_start:command.end]))
+        explicit_public = has_explicit_public(masked[command.token_start:command.end])
         visible = (visibility[-1] or explicit_public) and not command.private
         if command.kind in DECL_KINDS and command.full_name and visible:
             normalized = normalize_command(source[command.start:command.end])
