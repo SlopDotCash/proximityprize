@@ -32,6 +32,7 @@ def revert_nav(directory):
     
     # Let's just read the file lines and filter out the range.
     
+    errors = []
     for root, dirs, files in os.walk(directory):
         for file in files:
             if file.endswith(".html"):
@@ -81,7 +82,11 @@ def revert_nav(directory):
                         f.write(content)
                         
                 except Exception as e:
-                    print(f"Error processing {file_path}: {e}")
+                    # Keep reverting the remaining pages, but do not let
+                    # the run report success while this page still has nav.
+                    errors.append(f"Error processing {file_path}: {e}")
+    if errors:
+        raise RuntimeError("\n".join(errors))
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
@@ -89,5 +94,7 @@ if __name__ == "__main__":
         sys.exit(1)
         
     target_dir = sys.argv[1]
-    if os.path.exists(target_dir):
-        revert_nav(target_dir)
+    if not os.path.isdir(target_dir):
+        print(f"Error: {target_dir} is not a directory", file=sys.stderr)
+        sys.exit(1)
+    revert_nav(target_dir)
