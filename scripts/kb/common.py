@@ -50,6 +50,7 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
 
     text = path.read_text(encoding="utf-8")
     entries: list[BibEntry] = []
+    seen_keys: set[str] = set()
     i = 0
     while True:
         start = text.find("@", i)
@@ -91,6 +92,10 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         body = text[body_start : i - 1]
         fields = parse_bib_fields(body)
         if key:
+            # Callers key entries by BibTeX key, so a duplicate would silently keep only the last.
+            if key in seen_keys:
+                raise ValueError(f"duplicate BibTeX entry key: {key}")
+            seen_keys.add(key)
             entries.append(BibEntry(key=key, entry_type=entry_type, fields=fields))
     return entries
 
