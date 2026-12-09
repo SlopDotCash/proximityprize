@@ -72,6 +72,18 @@ def quotedNative := `native_decide
 '''
         self.assertEqual(self.tokens(source), [])
 
+    def test_doc_comment_opener_does_not_close_itself(self) -> None:
+        # Lean lexes `/--` (and `/-!`) as a doc-comment token and only then
+        # scans the body, so the `-/` overlapping the opener in `/--/` does
+        # not close it: the `sorry` is doc prose, not an admission.
+        source = "/--/ sorry -/\ntheorem ok : True := trivial\n"
+        self.assertEqual(self.tokens(source), [])
+        # An empty doc comment still ends at its real closing `-/`, and a
+        # `sorry` after it stays visible.
+        source = "/---/\nexample : True := by sorry\n"
+        self.assertEqual(self.tokens(source), [("example", "example"),
+                                                ("admission", "sorry")])
+
     def test_nonallowlistable_native_trust_spellings_are_visible(self) -> None:
         source = """
 example : True := by native_decide

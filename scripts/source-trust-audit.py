@@ -124,6 +124,12 @@ def mask_noncode(text: str) -> str:
             blank(i + 1)
             block_depth = 1
             i += 2
+            # Lean lexes `/--` and `/-!` as doc-comment tokens before scanning
+            # the body, so a `-/` overlapping the opener (`/--/`) cannot close
+            # the comment; consume the marker as part of the opener.
+            if i < len(text) and text[i] in "-!":
+                blank(i)
+                i += 1
         elif char == "r":
             # Lean raw strings are delimited by r"...", r#"..."#, and so on.
             cursor = i + 1
