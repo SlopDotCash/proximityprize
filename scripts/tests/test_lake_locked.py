@@ -163,6 +163,8 @@ class InvalidKnobs(unittest.TestCase):
             ("LAKE_LOCKED_STALE_SECS", "abc"),
             ("LAKE_LOCKED_HEARTBEAT_SECS", "0"),
             ("LAKE_LOCKED_TIMEOUT_SECS", "-1"),
+            # Leading zeros are rejected, not read as octal (010 would be 8).
+            ("LAKE_LOCKED_SLOTS", "010"),
         ]
         with tempfile.TemporaryDirectory(prefix="lake-lock-knobs-") as tmp:
             root = Path(tmp)
@@ -203,6 +205,45 @@ class InvalidKnobs(unittest.TestCase):
                     self.assertIn(knob, (root / "wrapper.log").read_text(encoding="utf-8"))
                     self.assertFalse(ran.exists(), "lake ran despite the invalid knob")
                     self.assertFalse((checkout / ".lake" / "agent-build.lock").exists())
+
+    def test_huge_slots_value_does_not_stall_when_slot_free(self):
+        # A huge but valid SLOTS must not stall slot acquisition when slot-1
+        # is free: expanding `seq 1 "$SLOTS"` materialises the whole list
+        # before the first iteration, while holding the checkout lock.
+        with tempfile.TemporaryDirectory(prefix="lake-lock-huge-slots-") as tmp:
+            root = Path(tmp)
+            checkout = root / "checkout"
+            checkout.mkdir()
+            subprocess.run(["git", "init", "-q", str(checkout)], check=True)
+            binaries = root / "bin"
+            binaries.mkdir()
+            fake_lake = binaries / "lake"
+            fake_lake.write_text("#!/bin/sh\ntouch \"$FAKE_LAKE_RAN\"\n", encoding="utf-8")
+            fake_lake.chmod(0o755)
+            ran = root / "lake-ran"
+            env = {
+                **os.environ,
+                "PATH": str(binaries) + os.pathsep + os.environ["PATH"],
+                "FAKE_LAKE_RAN": str(ran),
+                "LAKE_LOCKED_DISABLE": "0",
+                "LAKE_LOCKED_SLOT_DIR": str(root / "slots"),
+                "LAKE_LOCKED_SLOTS": "100000000",
+            }
+            log = (root / "wrapper.log").open("w")
+            process = subprocess.Popen(
+                ["bash", str(WRAPPER), "--version"], cwd=checkout, env=env,
+                stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
+            )
+            try:
+                status = process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+                self.fail("SLOTS=100000000 stalled instead of taking free slot-1")
+            finally:
+                log.close()
+            self.assertEqual(status, 0, (root / "wrapper.log").read_text(encoding="utf-8"))
+            self.assertTrue(ran.exists(), "lake did not run")
 
 
 if __name__ == "__main__":

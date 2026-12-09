@@ -160,7 +160,10 @@ heartbeat_lock "$CHECKOUT_LOCK"
 # 2. Machine-wide slot: caps concurrent builds across all checkouts.
 SLOT_LOCK=""
 while [[ -z "$SLOT_LOCK" ]]; do
-  for i in $(seq 1 "$SLOTS"); do
+  # Arithmetic loop, not `seq`: command substitution would materialise the
+  # whole 1..SLOTS list before the first iteration, so a huge SLOTS stalls
+  # here (holding the checkout lock) even when slot-1 is free.
+  for ((i = 1; i <= SLOTS; i++)); do
     slot="$SLOT_ROOT/slot-$i"
     if mkdir "$slot" 2>/dev/null; then
       now_s > "$slot/heartbeat"
