@@ -79,10 +79,15 @@ def _valid_entry(entry: Any) -> bool:
         return False
     seconds = entry.get("seconds")
     decimals = entry.get("decimals")
+    if not isinstance(seconds, (int, float)) or isinstance(seconds, bool):
+        return False
+    try:
+        # A huge-integer `seconds` parses as an int too large for float.
+        finite = math.isfinite(seconds)
+    except OverflowError:
+        return False
     return (
-        isinstance(seconds, (int, float))
-        and not isinstance(seconds, bool)
-        and math.isfinite(seconds)
+        finite
         and seconds >= 0
         and isinstance(decimals, int)
         and not isinstance(decimals, bool)
@@ -99,7 +104,9 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
     """
     try:
         table = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, ValueError, RecursionError):
+        # ValueError covers JSONDecodeError and UnicodeDecodeError (invalid
+        # UTF-8 in the cache); deeply nested JSON raises RecursionError.
         return None
     if not isinstance(table, dict) or type(table.get("schema_version")) is not int \
             or table.get("schema_version") != SCHEMA_VERSION:

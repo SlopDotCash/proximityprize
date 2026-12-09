@@ -48,6 +48,21 @@ class LoadTableTests(unittest.TestCase):
             with self.subTest(modules=modules):
                 self.assertIsNone(load(table(modules)))
 
+    def test_corrupt_cache_bytes_are_no_baseline(self):
+        # Invalid UTF-8 and deeply nested JSON fail before entry validation;
+        # a huge-integer `seconds` (1 followed by 400 zeros) parses as an int
+        # that overflows float conversion in the finiteness check. All three
+        # are a corrupt cache, not a build failure.
+        huge = table({"ArkLib.Foo": {"seconds": 10 ** 400, "decimals": 1}})
+        for raw in (b"\xff\xfe{}",
+                    ("[" * 10000 + "]" * 10000).encode(),
+                    json.dumps(huge).encode()):
+            with self.subTest(raw=raw[:20]):
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / "module-times.json"
+                    path.write_bytes(raw)
+                    self.assertIsNone(module_times.load_table(path))
+
     def test_malformed_envelope_is_no_baseline(self):
         self.assertIsNone(load(table({}, schema_version=True)))
         self.assertIsNone(load(table({}, commit=123)))
