@@ -62,6 +62,21 @@ class ConclusionBoundaryTests(unittest.TestCase):
         self.assertTrue(audit.check_signature(entry(), output(": mcaPrizePlaceholder")))
         self.assertTrue(audit.check_signature(entry(), output(": Namespace.mcaPrize 0")))
 
+    def test_longer_declaration_name_is_not_the_target(self):
+        target = entry("Foo.Bar")
+        for namesake in ("Foo.BarExtra", "Foo.Bar'", "Foo.Bar.Baz"):
+            with self.subTest(namesake=namesake):
+                printed = (f"{namesake} : mcaPrize 0\n"
+                           f"'{namesake}' does not depend on any axioms\n"
+                           "Foo.Bar : (h : mcaPrize 0) -> True\n"
+                           "'Foo.Bar' does not depend on any axioms\n")
+                self.assertTrue(audit.check_signature(target, printed))
+                printed = (f"{namesake} : (h : mcaPrize 0) -> True\n"
+                           f"'{namesake}' does not depend on any axioms\n"
+                           "Foo.Bar : mcaPrize 0\n"
+                           "'Foo.Bar' does not depend on any axioms\n")
+                self.assertEqual(audit.check_signature(target, printed), [])
+
     def test_multiline_printed_signature(self):
         self.assertTrue(audit.check_signature(entry(), output("(n : Nat)\n  (h : mcaPrize n) :\n  True")))
 
