@@ -4,8 +4,9 @@ The script regenerates five umbrella files, compares them with a backup,
 and restores the originals from an EXIT trap. Restoring must preserve the
 original mtimes (an unconditional plain ``cp`` bumps all five on every run,
 even a clean one, retriggering downstream rebuilds), and it must not
-silently clobber an edit that lands after generation but before the trap
-runs.
+silently clobber an edit that lands while a generator is running (on a
+file that generator does not rewrite) or after generation but before the
+trap runs.
 """
 
 import os
@@ -34,7 +35,15 @@ class CheckImportsRestore(unittest.TestCase):
         shutil.copy2(SCRIPT, scripts / "check-imports.sh")
         (scripts / "integration" / "check_consolidation.py").write_text("")
         (scripts / "check-research-boundary.py").write_text("")
-        (scripts / "update-research-lib.py").write_text("")
+        (scripts / "update-research-lib.py").write_text(
+            "import os\n"
+            "if os.environ.get('RESEARCH_MODE') == 'concurrent':\n"
+            "    # An edit landing while this generator runs, on a file it\n"
+            "    # does not rewrite (the research generator writes only\n"
+            "    # ArkLib/Research/ProximityGap/All.lean).\n"
+            "    with open('lakefile.toml', 'a', encoding='utf-8') as fh:\n"
+            "        fh.write('concurrent edit\\n')\n"
+        )
         update = scripts / "update-lib.sh"
         update.write_text(
             "#!/usr/bin/env bash\n"
@@ -44,6 +53,9 @@ class CheckImportsRestore(unittest.TestCase):
             " && mv ArkLib.lean.tmp ArkLib.lean ;;\n"
             "  changed) echo 'import ArkLib.Generated' > ArkLib.lean ;;\n"
             "  failing) echo 'partial generation' > ArkLib.lean; exit 3 ;;\n"
+            "  failing-concurrent) printf 'concurrent edit\\n'"
+            " >> ArkLib/Research/ProximityGap/All.lean;"
+            " echo 'partial generation' > ArkLib.lean; exit 3 ;;\n"
             "esac\n"
         )
         update.chmod(0o755)
@@ -92,6 +104,43 @@ class CheckImportsRestore(unittest.TestCase):
             result = self.run_check(root, mode="failing")
             self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
             self.assert_restored(root)
+
+    def test_concurrent_edit_during_generation_is_not_clobbered(self):
+        # The edit lands while the research generator runs, on
+        # lakefile.toml, which that generator does not rewrite. It must
+        # not be captured into the generated snapshot and then restored
+        # over.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_repo(root)
+            result = self.run_check(root, extra_env={
+                "RESEARCH_MODE": "concurrent",
+            })
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("concurrent edit",
+                          (root / "lakefile.toml").read_text(encoding="utf-8"))
+            self.assertIn("lakefile.toml changed during check-imports",
+                          result.stderr)
+            ark = root / "ArkLib.lean"
+            self.assertEqual(ark.read_text(encoding="utf-8"), FILES["ArkLib.lean"])
+            self.assertEqual(int(ark.stat().st_mtime), OLD_MTIME)
+
+    def test_concurrent_edit_during_failing_generation_is_not_clobbered(self):
+        # update-lib.sh fails after an edit lands on the research
+        # umbrella, which update-lib.sh does not rewrite: the trap must
+        # restore its own partial output but leave the edit.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_repo(root)
+            result = self.run_check(root, mode="failing-concurrent")
+            self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+            research = root / "ArkLib/Research/ProximityGap/All.lean"
+            self.assertIn("concurrent edit",
+                          research.read_text(encoding="utf-8"))
+            self.assertIn("changed during check-imports", result.stderr)
+            ark = root / "ArkLib.lean"
+            self.assertEqual(ark.read_text(encoding="utf-8"), FILES["ArkLib.lean"])
+            self.assertEqual(int(ark.stat().st_mtime), OLD_MTIME)
 
     def test_concurrent_edit_after_generation_is_not_clobbered(self):
         # A cmp shim lands an edit on the first comparison -- after the
