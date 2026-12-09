@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import pathlib
 import re
 from typing import Any
@@ -68,15 +69,48 @@ def empty_table() -> dict[str, Any]:
     return {"schema_version": SCHEMA_VERSION, "commit": None, "modules": {}}
 
 
+def _valid_entry(entry: Any) -> bool:
+    """Whether one cached entry has the shape `parse_logs` writes.
+
+    Lake reports whole milliseconds at finest, so `decimals` is 0..3; anything
+    else is a corrupt cache, not a measurement the report can format.
+    """
+    if not isinstance(entry, dict):
+        return False
+    seconds = entry.get("seconds")
+    decimals = entry.get("decimals")
+    return (
+        isinstance(seconds, (int, float))
+        and not isinstance(seconds, bool)
+        and math.isfinite(seconds)
+        and seconds >= 0
+        and isinstance(decimals, int)
+        and not isinstance(decimals, bool)
+        and 0 <= decimals <= 3
+    )
+
+
 def load_table(path: pathlib.Path) -> dict[str, Any] | None:
-    """Load a table, or return None when it is absent or unreadable (treated as no baseline)."""
+    """Load a table, or return None when it is absent or unreadable (treated as no baseline).
+
+    The table travels with the CI build cache, so a truncated or corrupt copy
+    must start afresh rather than fail the build: every entry is validated,
+    not just the envelope, before callers sum or format the seconds.
+    """
     try:
         table = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
-    if not isinstance(table, dict) or table.get("schema_version") != SCHEMA_VERSION:
+    if not isinstance(table, dict) or type(table.get("schema_version")) is not int \
+            or table.get("schema_version") != SCHEMA_VERSION:
         return None
-    if not isinstance(table.get("modules"), dict):
+    if table.get("commit") is not None and not isinstance(table.get("commit"), str):
+        return None
+    modules = table.get("modules")
+    if not isinstance(modules, dict) or not all(
+        isinstance(module, str) and module and _valid_entry(entry)
+        for module, entry in modules.items()
+    ):
         return None
     return table
 
