@@ -51,6 +51,24 @@ TIMEOUT="${LAKE_LOCKED_TIMEOUT_SECS:-7200}"
 SLOT_ROOT="${LAKE_LOCKED_SLOT_DIR:-$HOME/.cache/lake-build-slots}"
 CHECKOUT_LOCK="$REPO_ROOT/.lake/agent-build.lock"
 
+# Fail fast on a malformed knob: SLOTS=0 (or non-numeric) makes the slot loop
+# below spin forever while holding the checkout lock, deadlocking the whole
+# checkout, and HEARTBEAT_SECS=0/non-numeric makes `sleep` return at once so
+# the heartbeat loop busy-spins. Leading zeros are rejected too: bash
+# arithmetic would read them as octal.
+check_knob() {
+  case "$2" in
+    ''|*[!0-9]*|0*)
+      echo "lake-locked: $1 must be a positive integer, got '$2'" >&2
+      exit 2
+      ;;
+  esac
+}
+check_knob LAKE_LOCKED_SLOTS "$SLOTS"
+check_knob LAKE_LOCKED_STALE_SECS "$STALE"
+check_knob LAKE_LOCKED_HEARTBEAT_SECS "$HEARTBEAT_SECS"
+check_knob LAKE_LOCKED_TIMEOUT_SECS "$TIMEOUT"
+
 mkdir -p "$REPO_ROOT/.lake" "$SLOT_ROOT"
 
 now_s() { date +%s; }
