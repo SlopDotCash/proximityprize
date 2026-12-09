@@ -30,11 +30,17 @@ def public_declarations(source: str) -> list[dict]:
     """Track visibility through namespace/section scopes, including public sections."""
     commands = parse_commands(source, strict=False)
     masked, _ = lexical_mask(source)
-    visibility = [not any(command.kind == "module" for command in commands)]
+    # Visibility frames mirror parse_commands' scope stack: a compound
+    # namespace opens one scope per component and a named `end` closes
+    # every scope up to its match. One frame per command desyncs from the
+    # namespace parse_commands reports, missing public declarations after
+    # a partial close and leaking private ones after a compound close.
+    visibility = [("root", "", not any(command.kind == "module"
+                                       for command in commands))]
     records = []
     for command in commands:
         explicit_public = bool(PUBLIC.match(masked[command.token_start:command.end]))
-        visible = (visibility[-1] or explicit_public) and not command.private
+        visible = (visibility[-1][2] or explicit_public) and not command.private
         if command.kind in DECL_KINDS and command.full_name and visible:
             normalized = normalize_command(source[command.start:command.end])
             records.append({
@@ -43,10 +49,26 @@ def public_declarations(source: str) -> list[dict]:
                 "kind": command.kind,
                 "command_sha256": hashlib.sha256(normalized.encode()).hexdigest(),
             })
-        if command.kind in ("namespace", "section"):
-            visibility.append(False if command.private else visibility[-1] or explicit_public)
+        if command.kind == "namespace":
+            parts = (command.name or "").split(".")
+            if parts and parts[0] == "_root_":
+                parts = ["_root_." + parts[1], *parts[2:]]
+            frame = False if command.private else visibility[-1][2] or explicit_public
+            visibility.extend(("namespace", part, frame) for part in parts)
+        elif command.kind == "section":
+            frame = False if command.private else visibility[-1][2] or explicit_public
+            visibility.append(("section", command.name or "", frame))
         elif command.kind == "end" and len(visibility) > 1:
-            visibility.pop()
+            if command.name:
+                matching = [i for i, (scope, label, _) in enumerate(visibility)
+                            if i and (label == command.name or (
+                                scope == "namespace" and ".".join(
+                                    part for kind, part, _ in visibility[i:]
+                                    if kind == "namespace") == command.name))]
+                if matching:
+                    del visibility[matching[-1]:]
+            else:
+                visibility.pop()
     return records
 
 
