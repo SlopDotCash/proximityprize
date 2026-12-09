@@ -80,7 +80,6 @@ SECTION_RE = re.compile(
 )
 END_RE = re.compile(r"^\s*end(?:\s+([A-Za-z_][\w.]*))?\s*$")
 DOCSTRING_OPEN_RE = re.compile(r"^\s*/--")
-DOCSTRING_CLOSE_RE = re.compile(r"-/\s*$")
 
 
 def _docstring_head(text: str) -> str:
@@ -158,21 +157,32 @@ def parse_file(path: Path) -> list[dict]:
         return name, tail
 
     for idx, raw in enumerate(lines, start=1):
-        # Track docstring buffer.
+        # Track docstring buffer. A declaration may share the line the
+        # docstring closes on (`/-- doc -/ def foo := 1` is valid Lean), so
+        # whatever follows the closing `-/` falls through as code below
+        # instead of being discarded with the comment.
         if in_doc:
-            doc_buf.append(raw)
-            if DOCSTRING_CLOSE_RE.search(raw):
-                pending_doc = "\n".join(doc_buf)
-                doc_buf = []
-                in_doc = False
-            continue
-        if DOCSTRING_OPEN_RE.match(raw) and "-/" not in raw:
-            doc_buf = [raw]
-            in_doc = True
-            continue
-        if DOCSTRING_OPEN_RE.match(raw):
-            pending_doc = raw
-            continue
+            close = raw.find("-/")
+            if close == -1:
+                doc_buf.append(raw)
+                continue
+            doc_buf.append(raw[: close + 2])
+            pending_doc = "\n".join(doc_buf)
+            doc_buf = []
+            in_doc = False
+            raw = raw[close + 2 :]
+            if not raw.strip():
+                continue
+        elif DOCSTRING_OPEN_RE.match(raw):
+            close = raw.find("-/", raw.index("/--") + 3)
+            if close == -1:
+                doc_buf = [raw]
+                in_doc = True
+                continue
+            pending_doc = raw[: close + 2]
+            raw = raw[close + 2 :]
+            if not raw.strip():
+                continue
 
         # Track namespace / section / end.
         m_ns = NAMESPACE_RE.match(raw)
