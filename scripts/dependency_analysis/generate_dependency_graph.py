@@ -208,6 +208,8 @@ def main():
     args = parser.parse_args()
 
     root_dir = os.path.abspath(args.root)
+    if not os.path.isdir(root_dir):
+        parser.error(f"--root is not an existing directory: {args.root}")
     output_dir = args.output_dir
 
     # Create output directory
