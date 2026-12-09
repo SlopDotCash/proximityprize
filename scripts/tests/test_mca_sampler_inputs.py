@@ -1,4 +1,5 @@
 """Invalid field/embedding inputs must not produce prize lower-bound reports."""
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -37,3 +38,28 @@ class SamplerInputs(unittest.TestCase):
         # rows are constant on it. Directly enumerating equal-value groups
         # gives the bad scalar set {0,1,3,4} at agreement threshold two.
         self.assertEqual(sampler.bad_gammas_for_pair(first, second, code, 5, 4, 1, 2), 4)
+
+    def test_regime_radii_are_exact_at_integer_boundaries(self):
+        # floor(delta * n) must not undershoot when delta * n is an exact
+        # integer: in binary floating point (1 - 5/17) / 2 * 17 is
+        # 5.999999999999999, and (1 - 1/60 - 0.05) * 60 is
+        # 55.99999999999999, so a float floor shaves one off the radius
+        # (and drops the udr regime entirely when the exact radius is 1).
+        self.assertEqual(sampler.regime_radii(17, 5)["udr"], 6)
+        self.assertEqual(sampler.regime_radii(10, 8)["udr"], 1)
+        self.assertEqual(sampler.regime_radii(60, 1)["capacity_minus"], 56)
+        self.assertEqual(sampler.regime_radii(16, 4)["johnson"], 8)
+        self.assertEqual(sampler.regime_radii(12, 2)["johnson"], 7)
+
+    def test_cli_reports_exact_radius_at_integer_boundary(self):
+        source = Path(sampler.__file__)
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "report.json"
+            result = subprocess.run(
+                [sys.executable, str(source), "--q", "61", "--n", "60", "--k", "1",
+                 "--pairs-per-family", "1", "--out", str(output)],
+                capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            rows = {row["regime"]: row["radius"]
+                    for row in json.loads(output.read_text())["rows"]}
+            self.assertEqual(rows, {"udr": 29, "johnson": 52, "capacity_minus": 56})
