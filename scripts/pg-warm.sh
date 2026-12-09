@@ -14,11 +14,11 @@ set -euo pipefail
 # the wrong checkout and still report success.
 script_path="${BASH_SOURCE[0]}"
 while [[ -L "$script_path" ]]; do
-  script_dir="$(cd "$(dirname "$script_path")" && pwd)"
+  script_dir="$(cd "$(dirname "$script_path")" && pwd -P)"
   script_path="$(readlink "$script_path")"
   [[ "$script_path" != /* ]] && script_path="$script_dir/$script_path"
 done
-SCRIPT_DIR="$(cd "$(dirname "$script_path")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$script_path")" && pwd -P)"
 cd "$SCRIPT_DIR/.."
 MODS=(
   ArkLib.Data.CodingTheory.ProximityGap.MCAThresholdLedger
