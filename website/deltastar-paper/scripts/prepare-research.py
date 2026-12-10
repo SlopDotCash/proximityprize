@@ -25,7 +25,13 @@ for stmt in ast.parse(registry.read_text()).body:
         if isinstance(target, ast.Name) and target.id in {"NEXP", "RECORDS", "RECORDS_LOOSE"}:
             literal = ast.literal_eval(value)
             if append:
-                values[target.id] = values.get(target.id, type(literal)()) + literal
+                existing = values.get(target.id)
+                if isinstance(existing, (list, tuple)) and isinstance(literal, (list, tuple)):
+                    values[target.id] = type(existing)([*existing, *literal])
+                elif existing is None:
+                    values[target.id] = literal
+                else:
+                    values[target.id] = existing + literal
             else:
                 values[target.id] = literal
 missing = {"NEXP", "RECORDS", "RECORDS_LOOSE"} - values.keys()

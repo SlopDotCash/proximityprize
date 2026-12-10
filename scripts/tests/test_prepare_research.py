@@ -51,6 +51,16 @@ class PrepareResearchTests(unittest.TestCase):
         rate_two = next(row for row in result.research["records"] if row["rate"] == 2)
         self.assertEqual(rate_two["agreement"], 100000)
 
+    def test_tuple_appended_records_are_read(self):
+        result = self.run_prepare(
+            f"NEXP = 18\nRECORDS = {BASE_RECORDS}\n"
+            "RECORDS += ((2, 24, 128, 160, 282, 100000),)\n"
+            "RECORDS_LOOSE = []\n"
+            "RECORDS_LOOSE += ((2, 24, 128, 160, 282, 100000),)\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rate_two = next(row for row in result.research["records"] if row["rate"] == 2)
+        self.assertEqual(rate_two["agreement"], 100000)
+
     def test_annotated_assignments_are_read(self):
         result = self.run_prepare(
             f"NEXP: int = 18\nRECORDS: list = {BASE_RECORDS}\n"
