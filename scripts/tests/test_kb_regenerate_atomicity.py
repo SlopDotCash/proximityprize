@@ -95,6 +95,80 @@ class RegenerateAtomicityTest(unittest.TestCase):
                 regenerate.main()
         self.assert_nothing_written()
 
+    def _mock_extractors(self) -> list:
+        patchers = [
+            mock.patch.object(
+                regenerate, "extract_citations", return_value={"keys": []}
+            ),
+            mock.patch.object(regenerate, "extract_declarations", return_value={}),
+            mock.patch.object(regenerate, "build_report", return_value="report"),
+        ]
+        for patcher in patchers:
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        return patchers
+
+    def _fail_second_write_json(self):
+        real_write_json = regenerate.write_json
+        calls = {"count": 0}
+
+        def flaky_write_json(path, payload):
+            calls["count"] += 1
+            if calls["count"] == 2:
+                raise OSError("disk full")
+            return real_write_json(path, payload)
+
+        patcher = mock.patch.object(
+            regenerate, "write_json", side_effect=flaky_write_json
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        return calls
+
+    def test_second_write_failure_leaves_previous_set_untouched(self) -> None:
+        previous = {}
+        for name in (
+            "DEFAULT_REFERENCES_JSON",
+            "DEFAULT_CITATIONS_JSON",
+            "DEFAULT_DECLARATIONS_JSON",
+            "DEFAULT_DEDUP_REPORT",
+        ):
+            content = f"previous {name}\n"
+            self.paths[name].write_text(content, encoding="utf-8")
+            previous[name] = content
+        self._mock_extractors()
+        self._fail_second_write_json()
+        with self.assertRaises(OSError):
+            regenerate.main()
+        for name, content in previous.items():
+            self.assertEqual(
+                self.paths[name].read_text(encoding="utf-8"),
+                content,
+                f"{name} was replaced despite the failed write",
+            )
+        leftovers = [
+            path.name
+            for path in Path(self.tmp.name).iterdir()
+            if path.name.endswith(".tmp")
+        ]
+        self.assertEqual(leftovers, [], "temp files were left behind")
+
+    def test_report_dir_created_before_any_write(self) -> None:
+        report = Path(self.tmp.name) / "reports" / "dedup-report.md"
+        patcher = mock.patch.object(regenerate, "DEFAULT_DEDUP_REPORT", report)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self._mock_extractors()
+        self._fail_second_write_json()
+        with self.assertRaises(OSError):
+            regenerate.main()
+        self.assertTrue(report.parent.is_dir(), "report dir not created up front")
+        self.assertFalse(report.exists(), "report was written despite the failure")
+        self.assertFalse(
+            self.paths["DEFAULT_REFERENCES_JSON"].exists(),
+            "references were published despite the failed write",
+        )
+
     def test_success_writes_every_generated_file(self) -> None:
         with (
             mock.patch.object(
