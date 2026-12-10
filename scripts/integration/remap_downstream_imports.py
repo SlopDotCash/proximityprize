@@ -20,6 +20,22 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW_IMPORT = re.compile(r"(?m)^[ \t]*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([^\n]+)")
 
 
+def strip_comment_suffix(token: str) -> str:
+    """Module token with a comment glued to it removed.
+
+    Lean allows a comment to start immediately after a module name
+    (`import ArkLib.Old--note`), but the quick filter in `main` splits on
+    whitespace only, so the glued comment keeps the token out of the
+    mapping and `--check` false-passes. `remap_imports` already handles
+    the spelling (comments are masked first); the filter must agree.
+    """
+    for marker in ("--", "/-"):
+        cut = token.find(marker)
+        if cut >= 0:
+            token = token[:cut]
+    return token
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Report stale callers without writing")
@@ -43,7 +59,8 @@ def main() -> int:
         original = path.read_text()
         # This is only a fast rejection filter. A candidate is still lexed below,
         # so import-like text in comments or literals cannot change source.
-        if not any(token in mapping for match in RAW_IMPORT.finditer(original)
+        if not any(strip_comment_suffix(token) in mapping
+                   for match in RAW_IMPORT.finditer(original)
                    for token in match[1].split()):
             continue
         rewritten = remap_imports(original, mapping)
