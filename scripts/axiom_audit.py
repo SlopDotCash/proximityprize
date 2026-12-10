@@ -103,6 +103,9 @@ NODEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' does not depend on any axioms")
 
 
 def main() -> int:
+    if sys.argv[1:] not in ([], ["--print-modules"]):
+        print("usage: axiom_audit.py [--print-modules]", file=sys.stderr)
+        return 2
     entries: list[tuple[str, str]] = []
     for raw in MANIFEST.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
