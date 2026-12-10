@@ -1,9 +1,19 @@
 """Exact two-region cube certificate for a triple-line anchor.
 
 The structural proof is handwritten and the output is not a new threshold.
+
+All certificate guards go through `_require`, not bare `assert`: `assert`
+statements are compiled out by `python -O` / `-OO`, so a broken guard would
+otherwise print a wrong bound with exit 0.
 """
 from fractions import Fraction
 import json
+
+
+def _require(condition, detail):
+    """Fail closed in every optimization mode: bare `assert` is stripped by `python -O` / `-OO`."""
+    if not condition:
+        raise AssertionError(detail)
 
 
 def main():
@@ -13,14 +23,14 @@ def main():
     qmax = 3*t//2
     A = D-t
     B = n-D
-    assert 0 < A <= qmax < n
-    assert 7*t < 3*D
+    _require(0 < A <= qmax < n, '0 < A <= qmax < n')
+    _require(7*t < 3*D, '7*t < 3*D')
     # The region error cap is below its unconstrained uniform value.
-    assert n*(qmax+t-D) <= t*qmax
+    _require(n*(qmax+t-D) <= t*qmax, 'n*(qmax+t-D) <= t*qmax')
     # The lower cube bound decreases over every allowed anchor size.
-    assert qmax*(n-t) <= n*A
+    _require(qmax*(n-t) <= n*A, 'qmax*(n-t) <= n*A')
     gain = Fraction(A**3,qmax**2)+Fraction(B**3,(n-qmax)**2)-B
-    assert gain > 0
+    _require(gain > 0, 'gain > 0')
 
     def feasible(s):
         return gain*s*s <= 3*t*s+(D-t)
@@ -32,8 +42,8 @@ def main():
             lo = mid
         else:
             hi = mid-1
-    assert feasible(lo) and not feasible(lo+1)
-    assert lo < n-2
+    _require(feasible(lo) and not feasible(lo+1), 'feasible(lo) and not feasible(lo+1)')
+    _require(lo < n-2, 'lo < n-2')
     m = n+1
 
     def cube_slack(radius):
@@ -47,7 +57,7 @@ def main():
             left = mid
         else:
             right = mid-1
-    assert cube_slack(left) > 0 and cube_slack(left+1) <= 0
+    _require(cube_slack(left) > 0 and cube_slack(left+1) <= 0, 'cube_slack(left) > 0 and cube_slack(left+1) <= 0')
     print(json.dumps({
         'scope': 'exact weighted cube arithmetic, universal proof handwritten',
         'length': n, 'distance': D, 'error_budget': t,
