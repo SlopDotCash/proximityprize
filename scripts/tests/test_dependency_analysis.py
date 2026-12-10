@@ -59,12 +59,22 @@ class DependencyAnalysisTests(unittest.TestCase):
                 "import ArkLib.Data.Basic ArkLib.Algebra.Group\n"
                 "import Mathlib.Data.Real.Basic -- ArkLib.Commented.Out\n"
                 "-- import Commented.Out\n",
+                "import ArkLib.G /- ArkLib.H /- nested -/ still comment -/ ArkLib.I\n"
+                "import ArkLib.«a b» ArkLib.J\n",
                 encoding="utf-8",
             )
             imports = gdg.parse_imports(str(lean_file))
             self.assertEqual(
                 imports,
-                ["ArkLib.Data.Basic", "ArkLib.Algebra.Group", "Mathlib.Data.Real.Basic"],
+                [
+                    "ArkLib.Data.Basic",
+                    "ArkLib.Algebra.Group",
+                    "Mathlib.Data.Real.Basic",
+                    "ArkLib.G",
+                    "ArkLib.I",
+                    "ArkLib.«a b»",
+                    "ArkLib.J",
+                ],
             )
 
     def test_json_and_top_level_graph_generation(self):
