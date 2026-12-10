@@ -5,13 +5,34 @@
 //   proximityprize.pages.dev/codex.md     (Codex bootstrap)
 // Runs automatically before `dev` and `build` (npm pre* hooks). Generated files
 // are committed; /docs/contributing/agent-workflows/* stays the only edited copy.
-import { copyFileSync, mkdirSync } from "node:fs";
+//
+// A symlinked source would publish whatever it points at, and a symlinked or
+// hard-linked destination (or a symlinked public/) would overwrite a file
+// outside the generated set, so all of those are refused instead of followed.
+import {
+  closeSync, constants, fstatSync, ftruncateSync, lstatSync, mkdirSync,
+  openSync, readFileSync, writeFileSync,
+} from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../../.."); // website/deltastar-paper/scripts -> repo root
 const pub = resolve(here, "..", "public");
+
+function lstatOrNull(path) {
+  try {
+    return lstatSync(path);
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+const pubStat = lstatOrNull(pub);
+if (pubStat && (pubStat.isSymbolicLink() || !pubStat.isDirectory())) {
+  throw new Error(`copy-mine: refusing to publish through ${pub}: not a real directory`);
+}
 mkdirSync(pub, { recursive: true });
 
 const files = [
@@ -21,6 +42,38 @@ const files = [
 ];
 
 for (const [src, dst] of files) {
-  copyFileSync(resolve(repoRoot, src), resolve(pub, dst));
+  const srcPath = resolve(repoRoot, src);
+  const dstPath = resolve(pub, dst);
+  const srcStat = lstatOrNull(srcPath);
+  if (!srcStat || srcStat.isSymbolicLink() || !srcStat.isFile()) {
+    throw new Error(`copy-mine: refusing to publish ${src}: not a regular file`);
+  }
+  const dstStat = lstatOrNull(dstPath);
+  if (dstStat && (dstStat.isSymbolicLink() || !dstStat.isFile() || dstStat.nlink > 1)) {
+    throw new Error(`copy-mine: refusing to overwrite public/${dst}: linked file`);
+  }
+  // O_NOFOLLOW closes the check-to-open race for both ends; the destination
+  // is truncated only after its link count is re-checked on the open file.
+  const srcFd = openSync(srcPath, constants.O_RDONLY | constants.O_NOFOLLOW);
+  try {
+    const contents = readFileSync(srcFd);
+    const dstFd = openSync(
+      dstPath,
+      constants.O_WRONLY | constants.O_CREAT | constants.O_NOFOLLOW,
+      0o644,
+    );
+    try {
+      const opened = fstatSync(dstFd);
+      if (!opened.isFile() || opened.nlink > 1) {
+        throw new Error(`copy-mine: refusing to overwrite public/${dst}: linked file`);
+      }
+      ftruncateSync(dstFd, 0);
+      writeFileSync(dstFd, contents);
+    } finally {
+      closeSync(dstFd);
+    }
+  } finally {
+    closeSync(srcFd);
+  }
   console.log(`copy-mine: ${src} -> public/${dst}`);
 }
