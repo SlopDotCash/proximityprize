@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import pathlib
 import re
 from typing import Any
@@ -78,6 +79,25 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
         return None
     if not isinstance(table.get("modules"), dict):
         return None
+    # A table restored from the build cache can be well-formed JSON with
+    # malformed entries; that is "unreadable" too, not a reason to crash
+    # the update/report paths or poison the compile-time sum.  Entries
+    # must look like what parse_logs writes: finite non-negative seconds
+    # and the small decimal count Lake actually reported (the report
+    # renderer interpolates it into a float format spec).
+    for entry in table["modules"].values():
+        if not isinstance(entry, dict):
+            return None
+        seconds = entry.get("seconds")
+        decimals = entry.get("decimals")
+        if isinstance(seconds, bool) or not isinstance(seconds, (int, float)):
+            return None
+        if not math.isfinite(seconds) or seconds < 0:
+            return None
+        if isinstance(decimals, bool) or not isinstance(decimals, int):
+            return None
+        if not 0 <= decimals <= 6:
+            return None
     return table
 
 
