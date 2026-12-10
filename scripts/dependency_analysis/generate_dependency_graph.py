@@ -44,18 +44,59 @@ def parse_imports(file_path: str) -> List[str]:
                 # ends the list; `--` inside a guillemet-quoted component
                 # is part of the name.
                 rest = match.group(1)
-                in_quoted = False
-                for index, char in enumerate(rest):
-                    if char == '«':
-                        in_quoted = True
-                    elif char == '»':
+                # Block comments (nested, including /-- doc comments) are
+            # dropped in the same pass; «...» content is kept verbatim.
+            cleaned_chars = []
+            in_quoted = False
+            block_depth = 0
+            index = 0
+            while index < len(rest):
+                if block_depth:
+                    if rest.startswith('/-', index):
+                        block_depth += 1
+                        index += 2
+                    elif rest.startswith('-/', index):
+                        block_depth -= 1
+                        index += 2
+                        if block_depth == 0:
+                            cleaned_chars.append(' ')
+                    else:
+                        index += 1
+                    continue
+                if in_quoted:
+                    cleaned_chars.append(rest[index])
+                    if rest[index] == '»':
                         in_quoted = False
-                    elif not in_quoted and rest.startswith('--', index):
-                        rest = rest[:index]
-                        break
-                imports.extend(
-                    token for token in rest.split() if token != 'all'
-                )
+                    index += 1
+                    continue
+                if rest.startswith('/-', index):
+                    block_depth = 1
+                    index += 2
+                    continue
+                if rest.startswith('--', index):
+                    break
+                if rest[index] == '«':
+                    in_quoted = True
+                cleaned_chars.append(rest[index])
+                index += 1
+            cleaned = ''.join(cleaned_chars)
+            tokens = []
+            current = []
+            in_quoted = False
+            for char in cleaned:
+                if char == '«':
+                    in_quoted = True
+                elif char == '»':
+                    in_quoted = False
+                if char.isspace() and not in_quoted:
+                    if current:
+                        tokens.append(''.join(current))
+                        current = []
+                else:
+                    current.append(char)
+            if current:
+                tokens.append(''.join(current))
+            imports.extend(token for token in tokens if token != 'all')
     except Exception as e:
         print(f"Warning: Could not read {file_path}: {e}")
 
