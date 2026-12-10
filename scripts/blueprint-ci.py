@@ -107,7 +107,11 @@ def render_blueprint(project, run=subprocess.run):
         require_plain_path(project, bibliography)
         require_plain_path(project, blueprint / "src/web.bbl")
         shutil.copyfile(project / bibliography, source / "web.bbl")
-    (project / blueprint / "web").mkdir(exist_ok=True)
+    if (project / blueprint / "web").exists():
+        # Drop the previous render so a stale index.html (or asset) cannot
+        # satisfy the post-render check for output this render never wrote.
+        shutil.rmtree(project / blueprint / "web")
+    (project / blueprint / "web").mkdir(parents=True)
     run(["plastex", "-c", "plastex.cfg", "web.tex"], cwd=source, check=True)
     pdf = blueprint / "print/print.pdf"
     require_plain_path(project, pdf)
@@ -294,6 +298,30 @@ class BlueprintCITests(unittest.TestCase):
                     ValueError, "Missing generated output: website/blueprint/web/index.html"):
                 render_blueprint(project, run=run)
             self.assertFalse((project / "build/site/blueprint.pdf").exists())
+
+    def test_render_rejects_a_stale_index_a_rerun_did_not_regenerate(self):
+        with tempfile.TemporaryDirectory(prefix="arklib-blueprint-render-") as directory:
+            project = Path(directory) / "project"
+            source = project / "website/blueprint/src"
+            source.mkdir(parents=True)
+            web = project / "website/blueprint/web"
+            web.mkdir(parents=True)
+            (web / "index.html").write_text("<html>stale</html>")
+
+            def run(command, cwd, check):
+                if command[0] == "latexmk":
+                    (source.parent / "print/print.pdf").write_text("%PDF")
+                else:
+                    # plastex exits 0 writing assets but no index.html; the
+                    # stale index from the earlier render must not pass.
+                    (source.parent / "web/assets").mkdir(parents=True, exist_ok=True)
+                    (source.parent / "web/assets/style.css").write_text("body {}")
+                    (source.parent / "lean_decls").write_text("Nat.add")
+
+            with self.assertRaisesRegex(
+                    ValueError, "Missing generated output: website/blueprint/web/index.html"):
+                render_blueprint(project, run=run)
+            self.assertFalse((project / "build/site/blueprint/index.html").exists())
 
     def test_render_failure_does_not_publish_stale_outputs(self):
         with tempfile.TemporaryDirectory(prefix="arklib-blueprint-render-") as directory:
