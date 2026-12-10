@@ -42,7 +42,7 @@ NEXT_COMMAND = re.compile(
     r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
     r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
     r"structure|class|mutual|variable|universe|prelude|module|set_option|#|"
-    r"attribute|export|deriving|syntax|macro_rules)\b)")
+    r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|infixl|infixr|infix|prefix|postfix|initialize)\b)")
 
 
 def module_name(path: str) -> str:

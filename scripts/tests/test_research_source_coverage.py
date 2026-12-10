@@ -124,7 +124,15 @@ class ResearchCoverage(unittest.TestCase):
                 'syntax "foo" : term',
                 'macro_rules | `(term|foo) => `(1)',
                 '@[simp] ArkLib.Research.Foo',
-                '@[simp]'):
+                '@[simp]',
+                'scoped notation "x" => ArkLib.Research.Foo',
+                'local notation "x" => ArkLib.Research.Foo',
+                'notation "x" => ArkLib.Research.Foo',
+                'scoped instance : Inhabited Nat := ⟨0⟩',
+                'macro "x" : term => `(ArkLib.Research.Foo)',
+                'elab "x" : term => pure default',
+                'infixl:65 " + " => ArkLib.Research.Foo',
+                'initialize ArkLib.Research.Foo'):
             with self.subTest(command=command):
                 self.assertEqual(boundary.research_imports(
                     'import\n' + command + '\n'), [])

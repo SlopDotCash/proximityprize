@@ -147,6 +147,29 @@ class ConsolidationTests(unittest.TestCase):
         )
         self.assertEqual(consolidation.imports(source), ["ArkLib.Base"])
 
+    def test_imports_stop_at_notation_and_macro_command_starts(self):
+        # Review follow-up: scoped/local/notation/macro/elab/infix-family/
+        # initialize command starts after an import were likewise swallowed
+        # as module names.
+        for command in (
+                "scoped notation \"x\" => ArkLib.Research.ProximityGap.Client",
+                "local notation \"x\" => ArkLib.Research.ProximityGap.Client",
+                "notation \"x\" => ArkLib.Research.ProximityGap.Client",
+                "scoped instance : Inhabited Nat := ⟨0⟩",
+                "local instance : Inhabited Nat := ⟨0⟩",
+                "macro \"x\" : term => `(ArkLib.Research.ProximityGap.Client)",
+                "elab \"x\" : term => pure default",
+                "infixl:65 \" + \" => ArkLib.Research.ProximityGap.Client",
+                "infixr:65 \" + \" => ArkLib.Research.ProximityGap.Client",
+                "infix:65 \" + \" => ArkLib.Research.ProximityGap.Client",
+                "prefix:65 \"-\" => ArkLib.Research.ProximityGap.Client",
+                "postfix:65 \"!\" => ArkLib.Research.ProximityGap.Client",
+                "initialize ArkLib.Research.ProximityGap.Client"):
+            with self.subTest(command=command):
+                self.assertEqual(
+                    consolidation.imports("import ArkLib.Base\n" + command + "\n"),
+                    ["ArkLib.Base"])
+
     def test_attribute_line_naming_research_module_is_not_an_import(self):
         self.write("ArkLib/Research/ProximityGap/Client.lean",
                    "import ArkLib.Base\n"
