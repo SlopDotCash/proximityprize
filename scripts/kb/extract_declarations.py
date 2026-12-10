@@ -33,6 +33,10 @@ Caveats:
   synthetic name ``_anon_instance_<lineno>``.
 * `where`-clauses, `theorem ... :=`, `by`-blocks etc. are not parsed beyond
   what is needed to attribute the declaration to a namespace.
+* Lines inside a multi-line string literal are skipped, using the shared
+  Lean lexer (`scripts/lean_lexer.py`): declaration-shaped text in a string
+  is data, not a declaration, and must not enter the catalog or move the
+  namespace stack.
 """
 
 from __future__ import annotations
@@ -40,8 +44,14 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import subprocess
+import sys
 
 from common import DEFAULT_DECLARATIONS_JSON, DEFAULT_LEAN_ROOTS, REPO_ROOT, write_json
+
+# The shared Lean lexer lives in scripts/, one level above this module.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import lean_lexer  # noqa: E402
 
 import re
 
@@ -118,6 +128,14 @@ def parse_file(path: Path) -> list[dict]:
     """
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
+    # Top-level literal spans from the shared Lean lexer; a line that starts
+    # inside one is string data (a declaration cannot start there).
+    literal_spans = lean_lexer.lex(text).strings
+    line_starts: list[int] = []
+    offset = 0
+    for chunk in text.splitlines(keepends=True):
+        line_starts.append(offset)
+        offset += len(chunk)
     stack: list[tuple[str, str]] = []
     decls: list[dict] = []
     pending_doc: str = ""
@@ -157,7 +175,15 @@ def parse_file(path: Path) -> list[dict]:
                 return None
         return name, tail
 
+    span_index = 0
     for idx, raw in enumerate(lines, start=1):
+        line_start = line_starts[idx - 1] if idx - 1 < len(line_starts) else len(text)
+        while span_index < len(literal_spans) and literal_spans[span_index][1] <= line_start:
+            span_index += 1
+        if span_index < len(literal_spans):
+            start, end = literal_spans[span_index]
+            if start < line_start < end:
+                continue
         # Track docstring buffer.
         if in_doc:
             doc_buf.append(raw)
