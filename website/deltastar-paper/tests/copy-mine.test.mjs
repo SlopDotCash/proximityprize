@@ -86,3 +86,30 @@ test('refuses a symlinked source instead of publishing its target', (t) => {
   assert.notEqual(result.status, 0, result.stdout);
   assert.equal(existsSync(join(pub, 'mission.md')), false);
 });
+
+test('refuses a symlinked source ancestor directory', (t) => {
+  const { root, pub, run } = layout(t);
+  const outside = join(root, 'outside-workflows');
+  mkdirSync(join(outside, 'claude', 'proximity-prize'), { recursive: true });
+  mkdirSync(join(outside, 'codex'), { recursive: true });
+  writeFileSync(join(outside, 'MISSION.md'), 'outside mission\n');
+  writeFileSync(join(outside, 'claude', 'proximity-prize', 'SKILL.md'), 'outside skill\n');
+  writeFileSync(join(outside, 'codex', 'AGENTS.md'), 'outside codex\n');
+  const workflows = join(root, 'docs', 'contributing', 'agent-workflows');
+  rmSync(workflows, { recursive: true });
+  symlinkSync(outside, workflows);
+  const result = run();
+  assert.notEqual(result.status, 0, result.stdout);
+  assert.equal(existsSync(join(pub, 'mission.md')), false);
+});
+
+test('validates every destination before publishing any file', (t) => {
+  const { root, pub, run } = layout(t);
+  const victim = join(root, 'victim.txt');
+  writeFileSync(victim, 'original\n');
+  symlinkSync(victim, join(pub, 'skill.md'));
+  const result = run();
+  assert.notEqual(result.status, 0, result.stdout);
+  assert.equal(existsSync(join(pub, 'mission.md')), false);
+  assert.equal(readFileSync(victim, 'utf8'), 'original\n');
+});
