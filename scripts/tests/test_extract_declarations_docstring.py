@@ -34,6 +34,18 @@ class DocstringSameLine(unittest.TestCase):
             [("foo", "def", "doc")],
         )
 
+    def test_nested_block_comment_inside_docstring(self):
+        # Lean block comments nest: the first -/ closes only the inner
+        # comment, so the declaration after the real close is catalogued.
+        self.assertEqual(
+            decls("/-- a /- b -/ c -/ def foo := 1\ndef bar := 2\n"),
+            [("foo", "def", "a /- b -/ c"), ("bar", "def", "")],
+        )
+        self.assertEqual(
+            decls("/-- a /- b\n-/ c -/ def foo := 1\ndef bar := 2\n"),
+            [("foo", "def", "a /- b -/ c"), ("bar", "def", "")],
+        )
+
     def test_docstring_on_own_line_still_attaches(self):
         self.assertEqual(
             decls("/-- doc -/\ndef foo := 1\n"),

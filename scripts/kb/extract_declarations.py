@@ -103,6 +103,29 @@ def _docstring_head(text: str) -> str:
     return joined[:600]
 
 
+def _docstring_close(text: str, depth: int) -> tuple[int, int]:
+    """Scan `text` for the `-/` closing a docstring at nesting `depth`.
+
+    Lean block comments nest, so a docstring may contain a nested
+    `/- ... -/` whose close does not end the docstring. Returns
+    (index of the closing `-/`, 0), or (-1, depth at end of text).
+    """
+    i = 0
+    while i < len(text) - 1:
+        pair = text[i : i + 2]
+        if pair == "/-":
+            depth += 1
+            i += 2
+        elif pair == "-/":
+            depth -= 1
+            if depth == 0:
+                return i, 0
+            i += 2
+        else:
+            i += 1
+    return -1, depth
+
+
 def parse_file(path: Path) -> list[dict]:
     """Return a list of declaration records for one Lean file.
 
@@ -121,6 +144,7 @@ def parse_file(path: Path) -> list[dict]:
     decls: list[dict] = []
     pending_doc: str = ""
     in_doc = False
+    doc_depth = 0
     doc_buf: list[str] = []
 
     def current_namespace() -> str:
@@ -162,7 +186,7 @@ def parse_file(path: Path) -> list[dict]:
         # whatever follows the closing `-/` falls through as code below
         # instead of being discarded with the comment.
         if in_doc:
-            close = raw.find("-/")
+            close, doc_depth = _docstring_close(raw, doc_depth)
             if close == -1:
                 doc_buf.append(raw)
                 continue
@@ -174,7 +198,7 @@ def parse_file(path: Path) -> list[dict]:
             if not raw.strip():
                 continue
         elif DOCSTRING_OPEN_RE.match(raw):
-            close = raw.find("-/", raw.index("/--") + 3)
+            close, doc_depth = _docstring_close(raw, 0)
             if close == -1:
                 doc_buf = [raw]
                 in_doc = True
