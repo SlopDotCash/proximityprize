@@ -1,5 +1,5 @@
 // Validate the actual static artifact, not just the Next compilation.
-import { readFileSync, existsSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,14 @@ const contained = (base, urlPath) => {
   try { decoded = decodeURIComponent(urlPath.split(/[?#]/)[0]); } catch { return false; }
   const target = resolve(base, decoded);
   const rel = relative(base, target);
-  return rel !== "" && rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel) && existsSync(target);
+  if (rel === "" || rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return false;
+  // The lexical check alone lets a symlink inside the base point outside it; compare real
+  // paths (realpath of the base too, so a symlinked base such as macOS /tmp still works).
+  // A missing target or base throws here and counts as not contained.
+  let realBase, realTarget;
+  try { realBase = realpathSync(base); realTarget = realpathSync(target); } catch { return false; }
+  const realRel = relative(realBase, realTarget);
+  return realRel !== "" && realRel !== ".." && !realRel.startsWith(`..${sep}`) && !isAbsolute(realRel);
 };
 if (!html.includes("https://proximityprize.pages.dev") || !html.includes("prize conjecture remains open")) fail("Missing canonical URL or open status");
 if (/deltastar\.computer|deltastar-paper\.pages\.dev|lalalune\/ArkLib|degen mode/i.test(html)) fail("Obsolete site copy");

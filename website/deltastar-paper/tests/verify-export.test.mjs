@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("../scripts/verify-export.mjs", import.meta.url));
 
-function fixture(t, { blobPath, asset = "/_next/static/chunk.js" }) {
+function fixture(t, { blobPath, asset = "/_next/static/chunk.js", linkSource, linkAsset }) {
   const parent = mkdtempSync(join(tmpdir(), "verify-export-"));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
   const root = join(parent, "repo");
@@ -34,6 +34,8 @@ function fixture(t, { blobPath, asset = "/_next/static/chunk.js" }) {
     write(join(root, source), value);
     write(join(site, "out", name), value);
   }
+  if (linkSource) symlinkSync(linkSource === "outside" ? join(parent, "outside-secret.txt") : join(root, "docs/plain.md"), join(root, "docs/link.md"));
+  if (linkAsset) symlinkSync(linkAsset === "outside" ? join(parent, "outside-secret.txt") : join(site, "out/_next/static/chunk.js"), join(site, "out/_next/static/link.js"));
   write(
     join(site, "out/index.html"),
     `<html><head><link rel="canonical" href="https://proximityprize.pages.dev"></head><body>` +
@@ -68,5 +70,22 @@ test("verify-export accepts a percent-encoded exported asset path", (t) => {
 
 test("verify-export ignores URL fragments and queries when checking paths", (t) => {
   const result = fixture(t, { blobPath: "docs/plain.md#L1", asset: "/_next/static/chunk.js?v=1" });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("verify-export rejects a research source symlink that escapes the repository", (t) => {
+  const result = fixture(t, { blobPath: "docs/link.md", linkSource: "outside" });
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /Missing research source/);
+});
+
+test("verify-export rejects an exported asset symlink that escapes _next", (t) => {
+  const result = fixture(t, { blobPath: "docs/plain.md", asset: "/_next/static/link.js", linkAsset: "outside" });
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /Missing exported asset/);
+});
+
+test("verify-export accepts symlinks that stay inside the repository and _next", (t) => {
+  const result = fixture(t, { blobPath: "docs/link.md", asset: "/_next/static/link.js", linkSource: "inside", linkAsset: "inside" });
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
