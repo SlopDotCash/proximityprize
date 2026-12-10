@@ -14,10 +14,16 @@ def build_payload(bib_path: Path) -> dict[str, object]:
 
     entries = sorted(load_bib_entries(bib_path), key=lambda entry: entry.key)
     entries_json = {entry.key: entry.to_json() for entry in entries}
+    try:
+        source_bib = bib_path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        # A --bib file outside the repository keeps its own path; only the
+        # in-repo default is recorded relative to the repository root.
+        source_bib = bib_path.as_posix()
     return {
         "count": len(entries),
         "entries": entries_json,
-        "source_bib": bib_path.relative_to(REPO_ROOT).as_posix(),
+        "source_bib": source_bib,
     }
 
 
