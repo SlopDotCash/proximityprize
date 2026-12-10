@@ -8,6 +8,24 @@ from pathlib import Path
 site = Path(__file__).resolve().parents[1]
 root = site.parents[1]
 registry = root / "scripts/probes/hdd_certificates.py"
+# The rows below are stamped with HEAD as their source commit, so the
+# registry they are read from must be exactly the committed one; an
+# uncommitted edit would publish numbers HEAD does not contain.
+registry_rel = registry.relative_to(root).as_posix()
+tracked = subprocess.run(
+    ["git", "ls-files", "--error-unmatch", "--", registry_rel],
+    cwd=root, capture_output=True,
+)
+dirty = subprocess.check_output(
+    ["git", "status", "--porcelain", "--", registry_rel],
+    cwd=root, text=True,
+).strip()
+if tracked.returncode != 0 or dirty:
+    raise SystemExit(
+        "Commit scripts/probes/hdd_certificates.py before preparing "
+        "research data: sourceCommit must describe the registry the "
+        "rows are read from."
+    )
 values = {}
 for stmt in ast.parse(registry.read_text()).body:
     if isinstance(stmt, ast.Assign):
