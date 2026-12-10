@@ -56,14 +56,45 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          s=Path('incidence-axioms.log').read_text()
-          assert 'depends on axioms:' in s
-          assert 'sorryAx' not in s
           import re
-          matches=re.findall(r'depends on axioms:\s*\[([^\]]*)\]',s)
-          assert len(matches)==29
-          for names in matches:
-              assert set(x.strip() for x in names.split(','))<= {'propext','Classical.choice','Quot.sound'}
+          s=Path('incidence-axioms.log').read_text()
+          assert 'sorryAx' not in s
+          matches=re.findall(r"'([^']+)'\s+(?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",s)
+          expected={
+              'ProximityGap.IncidenceAffineLines.affine_family_has_joint_witness',
+              'ProximityGap.IncidenceAffineLines.bad_witness_line_cap',
+              'ProximityGap.IncidenceAffineLines.bad_witness_triple_mass_lower',
+              'ProximityGap.IncidenceAffineLines.block_step_arithmetic',
+              'ProximityGap.IncidenceAffineLines.collinearTriples_block_step',
+              'ProximityGap.IncidenceAffineLines.collinearTriples_card_budget',
+              'ProximityGap.IncidenceAffineLines.collinearTriples_card_le_cube',
+              'ProximityGap.IncidenceAffineLines.collinearTriples_card_le_of_line_cap',
+              'ProximityGap.IncidenceAffineLines.collinear_of_error_union_le',
+              'ProximityGap.IncidenceAffineLines.collinear_triple_forces_onLine',
+              'ProximityGap.IncidenceAffineLines.distinct_lines_intersect_at_most_one',
+              'ProximityGap.IncidenceAffineLines.error_union_gt_of_noncollinear',
+              'ProximityGap.IncidenceAffineLines.exists_covered_witness',
+              'ProximityGap.IncidenceAffineLines.exists_line_through_two',
+              'ProximityGap.IncidenceAffineLines.mixed_completion_unique',
+              'ProximityGap.IncidenceAffineLines.mixed_triples_card_le_sq',
+              'ProximityGap.IncidenceAffineLines.params_eq_of_two',
+              'ProximityGap.IncidenceAffineLines.params_mem_code_of_two',
+              'ProximityGap.IncidenceAffineLines.repeated_triples_card_le',
+              'ProximityGap.IncidenceAffineLines.triple_line_partition',
+              'ProximityGap.IncidenceAffineLines.triple_union_mass_lower',
+              'ProximityGap.IncidenceCanonicalTriples.badScalars_card_le_of_triple_budget',
+              'ProximityGap.IncidenceCanonicalTriples.firstPrime_triple_floor',
+              'ProximityGap.IncidenceCanonicalTriples.firstPrime_triple_incidence',
+              'ProximityGap.IncidenceCanonicalTriples.no_bad_witness_family_of_triple_budget',
+              'ProximityGap.IncidenceTripleMass.cube_sum_le_card_sq_mul_sum_cube',
+              'ProximityGap.IncidenceTripleMass.nat_cube_sum_le_card_sq_mul_sum_cube',
+              'ProximityGap.IncidenceTripleMass.sum_card_triple_inter_eq_sum_degree_cube',
+              'ProximityGap.IncidenceTripleMass.triple_union_mass_bound',
+          }
+          assert {name for name, _ in matches} == expected, sorted({name for name, _ in matches} ^ expected)
+          assert len(matches)==len(expected)
+          for name, axioms in matches:
+              assert {x.strip() for x in axioms.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'}, name
           print('Research cube lemma axiom audit clean')
           PY
       - name: Set up uv
