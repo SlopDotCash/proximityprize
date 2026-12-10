@@ -87,6 +87,26 @@ class BannedImportListTests(unittest.TestCase):
         # not the Mathlib.Tactic namespace.
         self.assertEqual(self.banned("import «Mathlib.Tactic»\n"), [])
 
+    def test_comment_adjacent_to_module_name(self):
+        # A comment glued to the module name is valid Lean and must not
+        # hide the banned module from the exact-component comparison.
+        self.assertEqual(
+            self.banned("import Mathlib.Tactic--note\n"),
+            [(self.linter.ERR_TAC, 1)],
+        )
+        self.assertEqual(
+            self.banned("import Mathlib.Tactic/-c-/\n"),
+            [(self.linter.ERR_TAC, 1)],
+        )
+        self.assertEqual(
+            self.banned("import Lake/-c-/\n"),
+            [(self.linter.ERR_TAC2, 1)],
+        )
+        # Everything after an adjacent -- is comment, not imports.
+        self.assertEqual(self.banned("import Foo--note Mathlib.Tactic\n"), [])
+        # Comment markers inside a quoted component are part of the name.
+        self.assertEqual(self.banned("import «Foo--bar»\n"), [])
+
     def test_banned_names_in_a_trailing_comment_are_not_imports(self):
         self.assertEqual(
             self.banned("import Foo -- Mathlib.Tactic and Lake.Foo\n"), [])

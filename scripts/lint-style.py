@@ -343,11 +343,36 @@ def banned_import_check(lines, path):
         modules = imports[1:]
         if modules[:1] == ["all"]:
             modules = modules[1:]
-        # A trailing comment names no imports.
-        for index, module in enumerate(modules):
-            if module.startswith("--") or module.startswith("/-"):
-                modules = modules[:index]
+        # A trailing comment names no imports, including one glued to a
+        # module name (`import Mathlib.Tactic--note` is valid Lean).
+        # Comment markers inside a quoted component are part of the name.
+        cleaned = []
+        queue = list(modules)
+        while queue:
+            module = queue.pop(0)
+            quoted = False
+            cut = None
+            for index in range(len(module) - 1):
+                if module[index] == "«":
+                    quoted = True
+                elif module[index] == "»":
+                    quoted = False
+                elif not quoted and module[index : index + 2] in ("--", "/-"):
+                    cut = index
+                    break
+            if cut is None:
+                cleaned.append(module)
+                continue
+            if cut:
+                cleaned.append(module[:cut])
+            if module[cut : cut + 2] == "--":
                 break
+            close = module.find("-/", cut + 2)
+            if close == -1:
+                break
+            if module[close + 2 :]:
+                queue.insert(0, module[close + 2 :])
+        modules = cleaned
         reported = set()
         for module in modules:
             components = module_components(module)
