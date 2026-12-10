@@ -71,6 +71,9 @@ class BannedImportListTests(unittest.TestCase):
             "import all Mathlib.Tactic\n",
             "public import all Foo Mathlib.Tactic\n",
             "module\npublic import Foo Mathlib.Tactic\n",
+            "public meta import Mathlib.Tactic\n",
+            "public meta import Lake.Foo\n",
+            "meta public import Foo Mathlib.Tactic\n",
         ):
             with self.subTest(source=source):
                 self.assertEqual(len(self.banned(source)), 1)

@@ -336,7 +336,7 @@ def banned_import_check(lines, path):
         imports = line.split()
         if not imports or imports == ["module"]:
             continue
-        if imports[0] in ("public", "meta"):
+        while imports and imports[0] in ("public", "meta"):
             imports = imports[1:]
         if not imports or imports[0] != "import":
             break
