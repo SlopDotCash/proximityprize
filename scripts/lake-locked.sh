@@ -122,10 +122,14 @@ trap release_all EXIT INT TERM
 # Each acquired lock needs a heartbeat immediately, including while this process
 # waits for its next lock. A subshell snapshots the array of held locks, so use
 # one worker per lock rather than starting an array-based worker before the slot.
+# The worker also watches its owner: if this process is killed outright (SIGKILL,
+# OOM) the EXIT trap never runs, and an orphaned worker that kept refreshing the
+# heartbeat would keep the lock fresh forever, so it could never go stale and be
+# reclaimed. Stop refreshing once the owner is gone and let the lock age out.
 heartbeat_lock() {
-  local lock="$1"
+  local lock="$1" owner="$$"
   (
-    while :; do
+    while kill -0 "$owner" 2>/dev/null; do
       { now_s > "$lock/heartbeat.tmp" && mv -f "$lock/heartbeat.tmp" "$lock/heartbeat"; } \
         2>/dev/null || exit 0
       sleep "$HEARTBEAT_SECS"
