@@ -68,11 +68,19 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             continue
         i += 1
         key_start = i
-        while i < len(text) and text[i] != ",":
+        while i < len(text) and text[i] not in ",}":
             i += 1
         key = text[key_start:i].strip()
         if i >= len(text):
             break
+        if text[i] == "}":
+            # An entry with no fields, e.g. `@misc{key}`: the closing brace
+            # ends this entry instead of the key scan running on into the
+            # next entry's first comma.
+            if key:
+                entries.append(BibEntry(key=key, entry_type=entry_type, fields={}))
+            i += 1
+            continue
         i += 1
         body_start = i
         depth = 1
