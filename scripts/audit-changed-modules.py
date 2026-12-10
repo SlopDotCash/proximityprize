@@ -103,8 +103,12 @@ def module_path(name: str) -> str:
 def parse_imports(text: str) -> list[str]:
     """Source paths of the `ArkLib` modules a file imports."""
     live, _ = lean_lexer.live_text(text)
+    # A dot-free quoted component is that component's plain name, so an
+    # escaped root (`«ArkLib».Foo`) imports the same module as `ArkLib.Foo`;
+    # `«ArkLib.Foo».Bar` is one atomic component and is not a local import.
     return [module_path(name) for group in IMPORT.findall(live) for name in group.split()
-            if name == "ArkLib" or name.startswith("ArkLib.")]
+            if name in ("ArkLib", "«ArkLib»")
+            or name.startswith(("ArkLib.", "«ArkLib»."))]
 
 
 def lake_text_hash(data: bytes) -> str:
