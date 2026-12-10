@@ -42,19 +42,24 @@ def main() -> int:
 
     args = parse_args()
 
+    # Compute every generated payload before writing any of them: if an
+    # extractor or the report builder fails, the previously generated set
+    # stays intact instead of being left half-refreshed (new references
+    # beside stale citations/declarations).
     references = build_payload(DEFAULT_BIB_PATH)
-    write_json(DEFAULT_REFERENCES_JSON, references)
 
     keys = sorted(references["entries"])
     citations = extract_citations(DEFAULT_LEAN_ROOTS, keys)
     citations["reference_source"] = DEFAULT_REFERENCES_JSON.relative_to(REPO_ROOT).as_posix()
-    write_json(DEFAULT_CITATIONS_JSON, citations)
 
     declarations = extract_declarations(DEFAULT_LEAN_ROOTS)
-    write_json(DEFAULT_DECLARATIONS_JSON, declarations)
+    dedup_report = build_report(declarations) + "\n"
 
+    write_json(DEFAULT_REFERENCES_JSON, references)
+    write_json(DEFAULT_CITATIONS_JSON, citations)
+    write_json(DEFAULT_DECLARATIONS_JSON, declarations)
     DEFAULT_DEDUP_REPORT.parent.mkdir(parents=True, exist_ok=True)
-    DEFAULT_DEDUP_REPORT.write_text(build_report(declarations) + "\n", encoding="utf-8")
+    DEFAULT_DEDUP_REPORT.write_text(dedup_report, encoding="utf-8")
 
     print(f"Regenerated {DEFAULT_REFERENCES_JSON.relative_to(REPO_ROOT)}")
     print(f"Regenerated {DEFAULT_CITATIONS_JSON.relative_to(REPO_ROOT)}")
