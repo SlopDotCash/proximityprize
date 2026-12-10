@@ -139,8 +139,13 @@ def without_fenced_blocks(text: str) -> str:
             # Per CommonMark a fence closes only on a run of the same
             # character at least as long as the opening run, so a
             # four-backtick fence quoting a ``` example is not closed
-            # by the inner three-backtick lines.
-            if run >= fence[1] and stripped[0] == fence[0]:
+            # by the inner three-backtick lines. A closing fence also
+            # may not carry an info string: ``` notaclose is content.
+            if (
+                run >= fence[1]
+                and stripped[0] == fence[0]
+                and not stripped[run:].strip()
+            ):
                 fence = None
             continue
         visible.append(line)
