@@ -55,11 +55,13 @@ CHECKOUT_LOCK="$REPO_ROOT/.lake/agent-build.lock"
 # below spin forever while holding the checkout lock, deadlocking the whole
 # checkout, and HEARTBEAT_SECS=0/non-numeric makes `sleep` return at once so
 # the heartbeat loop busy-spins. Leading zeros are rejected too: bash
-# arithmetic would read them as octal.
+# arithmetic would read them as octal. Magnitude is capped at 9 digits:
+# bash arithmetic is signed 64-bit, so a knob at or past 2^63 wraps to a
+# non-positive loop bound and spins the same way.
 check_knob() {
   case "$2" in
-    ''|*[!0-9]*|0*)
-      echo "lake-locked: $1 must be a positive integer, got '$2'" >&2
+    ''|*[!0-9]*|0*|??????????*)
+      echo "lake-locked: $1 must be a positive integer of at most 9 digits, got '$2'" >&2
       exit 2
       ;;
   esac

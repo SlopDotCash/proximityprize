@@ -165,6 +165,11 @@ class InvalidKnobs(unittest.TestCase):
             ("LAKE_LOCKED_TIMEOUT_SECS", "-1"),
             # Leading zeros are rejected, not read as octal (010 would be 8).
             ("LAKE_LOCKED_SLOTS", "010"),
+            # Beyond signed-64-bit bash arithmetic the slot loop bound
+            # wraps non-positive and spins holding the checkout lock.
+            ("LAKE_LOCKED_SLOTS", "9223372036854775808"),
+            ("LAKE_LOCKED_SLOTS", "18446744073709551616"),
+            ("LAKE_LOCKED_TIMEOUT_SECS", "1000000000"),
         ]
         with tempfile.TemporaryDirectory(prefix="lake-lock-knobs-") as tmp:
             root = Path(tmp)
