@@ -64,11 +64,15 @@ def require_plain_path(project, relative):
             raise ValueError(f"Generated output path is a symlink: {path.relative_to(project)}")
 
 
-def require_web_tree(project, relative):
+def require_web_tree(project, relative, require_index=True):
     require_plain_path(project, relative)
     source = project / relative
     if not source.is_dir():
         raise ValueError(f"Missing generated output: {relative}")
+    if require_index:
+        require_plain_path(project, relative / "index.html")
+        if not (source / "index.html").is_file():
+            raise ValueError(f"Missing generated output: {relative}/index.html")
     for path in source.rglob("*"):
         if path.is_symlink() or {".git", ".lake"}.intersection(path.relative_to(project).parts):
             raise ValueError(f"Unexpected generated output: {path.relative_to(project)}")
@@ -89,7 +93,10 @@ def render_blueprint(project, run=subprocess.run):
                      site, site / "blueprint", site / "blueprint.pdf"):
         require_plain_path(project, relative)
     if (project / blueprint / "web").exists():
-        require_web_tree(project, blueprint / "web")
+        # Pre-render this only rejects symlinked/cache paths before the tools
+        # write into the tree; a stale or empty tree is regenerated below, so
+        # its index.html is required only from the post-render check.
+        require_web_tree(project, blueprint / "web", require_index=False)
     source = project / blueprint / "src"
     if not source.is_dir():
         raise ValueError(f"Missing blueprint source: {source}")
@@ -211,7 +218,8 @@ class BlueprintCITests(unittest.TestCase):
 
     def test_staging_rejects_missing_linked_and_cache_outputs(self):
         for malformed in (
-            "missing", "linked_file", "linked_directory", "linked_website", "linked_blueprint",
+            "missing", "missing_index", "linked_file", "linked_directory", "linked_website",
+            "linked_blueprint",
             "linked_build", "linked_site", "cache", "git",
         ):
             with self.subTest(malformed=malformed):
@@ -219,6 +227,8 @@ class BlueprintCITests(unittest.TestCase):
                     project, output = self.fixture(directory)
                     if malformed == "missing":
                         (project / "website/blueprint/lean_decls").unlink()
+                    elif malformed == "missing_index":
+                        (project / "build/site/blueprint/index.html").unlink()
                     elif malformed == "linked_file":
                         (project / "build/site/blueprint.pdf").unlink()
                         (project / "build/site/blueprint.pdf").symlink_to(project / ".git/config")
@@ -242,6 +252,8 @@ class BlueprintCITests(unittest.TestCase):
             project = Path(directory) / "project"
             source = project / "website/blueprint/src"
             source.mkdir(parents=True)
+            # A stale empty web tree from an earlier run is regenerated, not fatal.
+            (project / "website/blueprint/web").mkdir(parents=True)
             calls = []
 
             def run(command, cwd, check):
@@ -262,6 +274,26 @@ class BlueprintCITests(unittest.TestCase):
             self.assertEqual((project / "build/site/blueprint.pdf").read_text(), "%PDF")
             self.assertTrue((project / "build/site/blueprint/index.html").is_file())
             self.assertFalse((project / "blueprint").exists())
+
+    def test_render_rejects_a_web_tree_without_an_index(self):
+        with tempfile.TemporaryDirectory(prefix="arklib-blueprint-render-") as directory:
+            project = Path(directory) / "project"
+            source = project / "website/blueprint/src"
+            source.mkdir(parents=True)
+
+            def run(command, cwd, check):
+                if command[0] == "latexmk":
+                    (source.parent / "print/print.pdf").write_text("%PDF")
+                else:
+                    # plastex exits 0 but writes no index.html.
+                    (source.parent / "web/assets").mkdir(parents=True, exist_ok=True)
+                    (source.parent / "web/assets/style.css").write_text("body {}")
+                    (source.parent / "lean_decls").write_text("Nat.add")
+
+            with self.assertRaisesRegex(
+                    ValueError, "Missing generated output: website/blueprint/web/index.html"):
+                render_blueprint(project, run=run)
+            self.assertFalse((project / "build/site/blueprint.pdf").exists())
 
     def test_render_failure_does_not_publish_stale_outputs(self):
         with tempfile.TemporaryDirectory(prefix="arklib-blueprint-render-") as directory:
