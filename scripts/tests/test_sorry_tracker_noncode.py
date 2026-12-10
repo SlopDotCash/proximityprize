@@ -138,6 +138,31 @@ class FindSorriesInDiffNonCode(unittest.TestCase):
         self.assertEqual(len(found), 1)
         self.assertEqual(found[0]["line_num"], 1)
 
+    def test_real_sorry_after_identical_comment_line_is_reported(self) -> None:
+        # Review follow-up: attribution by first exact-content match picked
+        # the identical `sorry` line inside the block comment, the live-code
+        # check then dropped the genuine added sorry. The hunk header says
+        # which occurrence was added.
+        file_text = (
+            "/-\n"
+            "  sorry\n"
+            "-/\n"
+            "theorem realOne : True := by\n"
+            "  sorry\n"
+        )
+        diff = self.header() + (
+            "@@ -1,3 +1,5 @@\n"
+            " /-\n"
+            "   sorry\n"
+            " -/\n"
+            "+theorem realOne : True := by\n"
+            "+  sorry\n"
+        )
+        found = self.run_diff(file_text, diff)
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["line_num"], 5)
+        self.assertEqual(found[0]["decl_name"], "realOne")
+
 
 if __name__ == "__main__":
     unittest.main()
