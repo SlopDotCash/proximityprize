@@ -82,7 +82,7 @@ jobs:
           gh pr view "$PR_NUMBER" --repo "$REPO" \
             --json number,title,body,author,baseRefName,headRefName,isDraft,additions,deletions,mergeable,labels \
             > "$WORKDIR/metadata.json"
-          gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename' \
+          gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)' \
             > "$WORKDIR/changed_files.txt"
           # Cap the diff so a giant PR can't blow out the context; truncation
           # alone disqualifies a PR from auto-merge (the prompt says so).
@@ -145,7 +145,7 @@ jobs:
         if: steps.verdict.outputs.verdict == 'auto_merge'
         run: |
           BLOCKED=false
-          if grep -Eq '^(\.github/|DISPROOF_LOG\.md$|CLAUDE\.md$|AGENTS\.md$|lean-toolchain$|lakefile|\.gitmodules$|scripts/arklib-upstream\.json$)' "$WORKDIR/changed_files.txt"; then
+          if grep -Eq '^(\.github/|(docs/research/proximity-gap/)?DISPROOF_LOG\.md$|(.*/)?CLAUDE\.md$|(.*/)?AGENTS\.md$|lean-toolchain$|lakefile|\.gitmodules$|scripts/arklib-upstream\.json$)' "$WORKDIR/changed_files.txt"; then
             BLOCKED=true
             echo "::warning::PR touches protected paths; downgrading auto_merge to needs-human-review"
           fi
@@ -210,7 +210,7 @@ jobs:
           fi
 
           if [ "$FINAL" = "merge" ]; then
-            if grep -Eq '^(\.github/|DISPROOF_LOG\.md$|CLAUDE\.md$|AGENTS\.md$|lean-toolchain$|lakefile|\.gitmodules$|scripts/arklib-upstream\.json$)' "$WORKDIR/changed_files.txt"; then
+            if grep -Eq '^(\.github/|(docs/research/proximity-gap/)?DISPROOF_LOG\.md$|(.*/)?CLAUDE\.md$|(.*/)?AGENTS\.md$|lean-toolchain$|lakefile|\.gitmodules$|scripts/arklib-upstream\.json$)' "$WORKDIR/changed_files.txt"; then
               gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label needs-human-review
               echo "::warning::Research said merge, but protected paths are touched; left for a human."
             else
