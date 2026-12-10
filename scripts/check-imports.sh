@@ -35,14 +35,25 @@ snapshot() {
   local dir="$1" i
   mkdir "$backup_dir/$dir"
   for i in "${!generated_files[@]}"; do
-    cp "${generated_files[$i]}" "$backup_dir/$dir/${backup_names[$i]}"
+    # A file deleted while a generator ran is recorded with a marker
+    # instead of dying on cp: the remaining generators and comparisons
+    # still run, and the deletion is handled like a concurrent edit.
+    if [[ -f "${generated_files[$i]}" ]]; then
+      cp "${generated_files[$i]}" "$backup_dir/$dir/${backup_names[$i]}"
+    else
+      : > "$backup_dir/$dir/${backup_names[$i]}.missing"
+    fi
   done
 }
 # Record the current content of $2 (index $1) as a concurrent edit to
-# preserve, if it differs from the baseline snapshot file $3.
+# preserve, if it differs from the baseline snapshot file $3. A missing
+# $2 is a concurrent deletion, preserved via a marker file.
 flag_concurrent() {
   local i="$1" dest="$2" baseline="$3"
-  if ! cmp -s "$baseline" "$dest"; then
+  if [[ ! -f "$dest" ]]; then
+    mkdir -p "$backup_dir/preserve"
+    : > "$backup_dir/preserve/${backup_names[$i]}.missing"
+  elif ! cmp -s "$baseline" "$dest"; then
     mkdir -p "$backup_dir/preserve"
     cp "$dest" "$backup_dir/preserve/${backup_names[$i]}"
   fi
@@ -54,6 +65,14 @@ restore_original() {
     backup="$backup_dir/${backup_names[$i]}"
     generated="$backup_dir/generated/${backup_names[$i]}"
     preserve="$backup_dir/preserve/${backup_names[$i]}"
+    # A concurrent deletion spotted between the generators, still in
+    # effect (a later generator recreating the file supersedes it):
+    # keep the file deleted and say so, like a concurrent edit.
+    if [[ -f "$preserve.missing" && ! -f "$dest" ]]; then
+      echo "warning: $dest changed during check-imports;" \
+        "leaving the newer edit in place." >&2
+      continue
+    fi
     # A concurrent edit spotted between the generators, still in place
     # (a later generator rewriting the file supersedes it): keep it.
     if [[ -f "$preserve" ]] && cmp -s "$preserve" "$dest"; then
@@ -66,6 +85,14 @@ restore_original() {
     # was edited concurrently after generation; restoring over it would
     # silently discard that edit, so leave it and say so.
     if [[ -f "$generated" ]] && ! cmp -s "$generated" "$dest" \
+        && ! cmp -s "$backup" "$dest"; then
+      echo "warning: $dest changed during check-imports;" \
+        "leaving the newer edit in place." >&2
+      continue
+    fi
+    # Generation left the file missing but it exists now with content
+    # that is not the backup: it was recreated after generation.
+    if [[ -f "$generated.missing" && -f "$dest" ]] \
         && ! cmp -s "$backup" "$dest"; then
       echo "warning: $dest changed during check-imports;" \
         "leaving the newer edit in place." >&2

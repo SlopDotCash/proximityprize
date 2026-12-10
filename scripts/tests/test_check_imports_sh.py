@@ -37,7 +37,9 @@ class CheckImportsRestore(unittest.TestCase):
         (scripts / "check-research-boundary.py").write_text("")
         (scripts / "update-research-lib.py").write_text(
             "import os\n"
-            "if os.environ.get('RESEARCH_MODE') == 'concurrent':\n"
+            "if os.environ.get('RESEARCH_MODE') == 'delete-concurrent':\n"
+            "    os.remove('lakefile.toml')\n"
+            "elif os.environ.get('RESEARCH_MODE') == 'concurrent':\n"
             "    # An edit landing while this generator runs, on a file it\n"
             "    # does not rewrite (the research generator writes only\n"
             "    # ArkLib/Research/ProximityGap/All.lean).\n"
@@ -53,6 +55,7 @@ class CheckImportsRestore(unittest.TestCase):
             " && mv ArkLib.lean.tmp ArkLib.lean ;;\n"
             "  changed) echo 'import ArkLib.Generated' > ArkLib.lean ;;\n"
             "  failing) echo 'partial generation' > ArkLib.lean; exit 3 ;;\n"
+            "  concurrent-delete) rm ArkLib/Research/ProximityGap/All.lean ;;\n"
             "  failing-concurrent) printf 'concurrent edit\\n'"
             " >> ArkLib/Research/ProximityGap/All.lean;"
             " echo 'partial generation' > ArkLib.lean; exit 3 ;;\n"
@@ -141,6 +144,39 @@ class CheckImportsRestore(unittest.TestCase):
             ark = root / "ArkLib.lean"
             self.assertEqual(ark.read_text(encoding="utf-8"), FILES["ArkLib.lean"])
             self.assertEqual(int(ark.stat().st_mtime), OLD_MTIME)
+
+    def test_concurrent_deletion_during_generation_is_preserved(self):
+        # update-lib.sh does not rewrite the research umbrella; deleting
+        # it while update-lib.sh runs is a concurrent change. The check
+        # must not die in snapshot() on the missing file: the remaining
+        # generator and comparisons run, the deletion is preserved like
+        # a concurrent edit, and it is reported via the warning path.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_repo(root)
+            result = self.run_check(root, mode="concurrent-delete")
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertNotIn("cannot stat", result.stderr)
+            self.assertIn("Research All.lean is out of date", result.stdout)
+            self.assertFalse(
+                (root / "ArkLib/Research/ProximityGap/All.lean").exists())
+            self.assertIn("changed during check-imports", result.stderr)
+            ark = root / "ArkLib.lean"
+            self.assertEqual(ark.read_text(encoding="utf-8"), FILES["ArkLib.lean"])
+            self.assertEqual(int(ark.stat().st_mtime), OLD_MTIME)
+
+    def test_concurrent_deletion_during_research_is_preserved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_repo(root)
+            result = self.run_check(root, extra_env={
+                "RESEARCH_MODE": "delete-concurrent",
+            })
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertNotIn("cannot stat", result.stderr)
+            self.assertFalse((root / "lakefile.toml").exists())
+            self.assertIn("lakefile.toml changed during check-imports",
+                          result.stderr)
 
     def test_concurrent_edit_after_generation_is_not_clobbered(self):
         # A cmp shim lands an edit on the first comparison -- after the
