@@ -15,11 +15,13 @@ family generation in mixed_tower_probe.py):
    so the naive "multiset of packet sizes summing to w" count over-predicts
    (no weight-13 = 4+9 member at window t=3).
 """
-import sys, time
+import os, sys, time
 import numpy as np
 from collections import defaultdict
 
-sys.path.insert(0, "/tmp")
+# Import the sibling probe this check verifies, never a same-named file
+# from a world-writable directory such as /tmp.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mixed_tower_probe import (find_prime_1mod, primitive_root_of_unity,
                                e1_fiber_exhaustive, e1_fiber_mitm,
                                power_matrix, predicted_family, min_allowed)
