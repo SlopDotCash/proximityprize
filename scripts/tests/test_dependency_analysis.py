@@ -281,6 +281,27 @@ class DependencyAnalysisTests(unittest.TestCase):
             self.assertIn('\\"', dot_content)
             self.assertNotIn('"«Data"X', dot_content)
 
+    def test_top_level_graph_edges_are_order_independent(self):
+        # The same graph with its edges listed in the opposite order must
+        # render byte-identical DOT, so regenerated graphs do not churn.
+        nodes = [{"id": f"ArkLib.{cat}.Module"} for cat in ("Algebra", "Data", "Proof")]
+        edges = [
+            {"source": "ArkLib.Data.Module", "target": "ArkLib.Algebra.Module"},
+            {"source": "ArkLib.Proof.Module", "target": "ArkLib.Data.Module"},
+            {"source": "ArkLib.Algebra.Module", "target": "ArkLib.Data.Module"},
+        ]
+        outputs = []
+        with tempfile.TemporaryDirectory() as td:
+            for index, ordered in enumerate((edges, list(reversed(edges)))):
+                json_file = Path(td) / f"deps{index}.json"
+                json_file.write_text(
+                    json.dumps({"nodes": nodes, "edges": ordered}), encoding="utf-8"
+                )
+                dot_file = Path(td) / f"top{index}.dot"
+                gtlg.generate_top_level_graph(str(json_file), str(dot_file))
+                outputs.append(dot_file.read_text(encoding="utf-8"))
+        self.assertEqual(outputs[0], outputs[1])
+
 
 if __name__ == "__main__":
     unittest.main()

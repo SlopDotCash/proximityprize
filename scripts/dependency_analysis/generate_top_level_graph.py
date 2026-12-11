@@ -67,7 +67,7 @@ def generate_top_level_graph(json_file: str, output_file: str):
         f.write("\n")
 
         # Add edges between categories
-        for source_cat, target_cats in top_level_graph.items():
+        for source_cat, target_cats in sorted(top_level_graph.items()):
             for target_cat in sorted(target_cats):
                 f.write(f'  "{_dot_escape(source_cat)}" -> "{_dot_escape(target_cat)}";\n')
 
