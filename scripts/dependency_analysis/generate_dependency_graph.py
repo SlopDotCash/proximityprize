@@ -17,6 +17,10 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lean_lexer import live_text
 
+def is_internal_module(name: str) -> bool:
+    """Whether `name` is the root ArkLib module or one of its submodules."""
+    return name == 'ArkLib' or name.startswith('ArkLib.')
+
 def find_lean_files(root_dir: str) -> List[str]:
     """Find all .lean files in the given directory."""
     lean_files = []
@@ -232,9 +236,11 @@ def build_dependency_graph(lean_files: List[str], root_dir: str) -> Dict[str, Li
 
         for imp in imports:
             # Handle both external (Mathlib) and internal (ArkLib) imports
-            if imp.startswith('ArkLib.'):
-                # Internal import: edge from the importing module to its dependency
-                graph[module_name].append(imp)
+            if is_internal_module(imp):
+                # Internal import: graph[imported] lists its importers. The
+                # text summary, top-level graph and explorer all read edges
+                # as imported -> importer, so keep that single convention.
+                graph[imp].append(module_name)
             # Note: External imports like Mathlib are not added to internal graph
 
     return dict(graph)
@@ -291,7 +297,7 @@ def generate_dot_graph(graph: Dict[str, List[str]], output_file: str):
             all_nodes.update(deps)
 
         for node in sorted(all_nodes):
-            if node.startswith('ArkLib.'):
+            if is_internal_module(node):
                 f.write(f'  "{node}" [fillcolor=lightgreen];\n')
             else:
                 f.write(f'  "{node}";\n')
@@ -320,7 +326,7 @@ def generate_json_graph(graph: Dict[str, List[str]], output_file: str):
     for node in sorted(all_nodes):
         node_data = {
             "id": node,
-            "type": "internal" if node.startswith('ArkLib.') else "external"
+            "type": "internal" if is_internal_module(node) else "external"
         }
         graph_data["nodes"].append(node_data)
 
@@ -380,7 +386,7 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
             ((module, deps_of.get(module, [])) for module in all_modules),
             key=lambda x: len(x[1]), reverse=True)
         for module, deps in sorted_modules[:20]:
-            if module.startswith('ArkLib.'):
+            if is_internal_module(module):
                 f.write(f"{module}: {len(deps)} dependencies\n")
 
 def main():
