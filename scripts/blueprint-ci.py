@@ -94,6 +94,13 @@ def render_blueprint(project, run=subprocess.run):
     if not source.is_dir():
         raise ValueError(f"Missing blueprint source: {source}")
     (project / blueprint / "print").mkdir(exist_ok=True)
+    # A bibliography left by an earlier render is not evidence this render
+    # produces one. Drop the stale copies first, so that when latexmk no
+    # longer emits print.bbl (for example the bibliography was removed)
+    # plastex cannot silently reuse the previous render's references.
+    for stale in (blueprint / "print/print.bbl", blueprint / "src/web.bbl"):
+        require_plain_path(project, stale)
+        (project / stale).unlink(missing_ok=True)
     run(["latexmk", "-output-directory=../print"], cwd=source, check=True)
     bibliography = blueprint / "print/print.bbl"
     if (project / bibliography).exists():
@@ -262,6 +269,27 @@ class BlueprintCITests(unittest.TestCase):
             self.assertEqual((project / "build/site/blueprint.pdf").read_text(), "%PDF")
             self.assertTrue((project / "build/site/blueprint/index.html").is_file())
             self.assertFalse((project / "blueprint").exists())
+
+    def test_render_does_not_reuse_a_stale_bibliography(self):
+        with tempfile.TemporaryDirectory(prefix="arklib-blueprint-render-") as directory:
+            project = Path(directory) / "project"
+            source = project / "website/blueprint/src"
+            source.mkdir(parents=True)
+            (source.parent / "print").mkdir()
+            (source.parent / "print/print.bbl").write_text("stale bibliography")
+            (source / "web.bbl").write_text("stale bibliography")
+
+            def run(command, cwd, check):
+                if command[0] == "latexmk":
+                    # This render produces no print.bbl: the bibliography is gone.
+                    (source.parent / "print/print.pdf").write_text("%PDF")
+                else:
+                    self.assertFalse((source / "web.bbl").exists())
+                    (source.parent / "web/index.html").write_text("<html></html>")
+                    (source.parent / "lean_decls").write_text("Nat.add")
+
+            render_blueprint(project, run=run)
+            self.assertFalse((source / "web.bbl").exists())
 
     def test_render_failure_does_not_publish_stale_outputs(self):
         with tempfile.TemporaryDirectory(prefix="arklib-blueprint-render-") as directory:
