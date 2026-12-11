@@ -515,7 +515,7 @@ the default build.
   audit uses Lean's environment metadata to list every axiom declared in an `ArkLib`,
   `ProximityPrize`, or `Research` module in that import closure. Each must be a residual
   declared in its pinned module. This covers axioms added without the `axiom` keyword
-  within the audited import closure.
+  within the audited import closure. Usage: `scripts/axiom_audit.py` accepts no arguments (full audit) or `--print-modules` only; any other argument prints `usage: axiom_audit.py [--print-modules]` to stderr and exits 2 without running the audit.
 - The declaration scanner restricts leading indentation to the current line, so
   large masked block comments do not cause repeated scans of all following blank lines.
 - The forbidden-token precheck rejects every custom `axiom` *except* the

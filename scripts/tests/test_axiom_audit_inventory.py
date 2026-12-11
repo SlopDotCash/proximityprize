@@ -84,6 +84,17 @@ class Inventory(unittest.TestCase):
         for pin in live.values():
             self.assertIn(axiom_audit.module_of(pin.file), listed)
 
+    def test_unknown_argument_prints_usage_and_exits_2(self):
+        result = subprocess.run(
+            [sys.executable, str(SCRIPTS / "axiom_audit.py"), "--print-module"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("usage: axiom_audit.py [--print-modules]", result.stderr)
+        self.assertNotIn("lake", result.stdout + result.stderr)
+
     def test_command_filters_the_audited_roots(self):
         command = axiom_audit.inventory_command()
         for root in ("ArkLib",):
