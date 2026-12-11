@@ -5,12 +5,18 @@ and exit 0, so the axiom gate never ran. The same held for `--baseline` and
 `--root`. A missing value is an infrastructure error (exit 2), never a pass.
 """
 from pathlib import Path
+import os
 import shutil
 import subprocess
 import tempfile
 import unittest
 
 SCRIPTS = Path(__file__).resolve().parents[1]
+REPO = SCRIPTS.parent
+# The probe runs from a scratch cwd so that a swallowed flag cannot write into
+# the checkout; elan then cannot see the repo's `lean-toolchain`, so pin it.
+LEAN_ENV = {**os.environ, "ELAN_TOOLCHAIN":
+            (REPO / "lean-toolchain").read_text(encoding="utf-8").strip()}
 SOURCE = (SCRIPTS / "AxiomSweep.lean").read_text(encoding="utf-8")
 
 
@@ -29,7 +35,7 @@ class AxiomSweepFlagValues(unittest.TestCase):
                          ("--out", "")):
                 result = subprocess.run(
                     ["lean", "--run", str(SCRIPTS / "AxiomSweep.lean"), *args],
-                    cwd=tmp, capture_output=True, text=True, timeout=180)
+                    cwd=tmp, env=LEAN_ENV, capture_output=True, text=True, timeout=180)
                 self.assertEqual(result.returncode, 2, (args, result.stdout,
                                                         result.stderr))
                 self.assertIn("requires a", result.stderr, args)
