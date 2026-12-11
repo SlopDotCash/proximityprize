@@ -251,5 +251,96 @@ class InvalidKnobs(unittest.TestCase):
             self.assertTrue(ran.exists(), "lake did not run")
 
 
+@unittest.skipUnless(
+    hasattr(os, "killpg") and hasattr(signal, "SIGKILL"),
+    "lake-locked test requires POSIX process groups (os.killpg) and signal.SIGKILL",
+)
+class KilledOwnerHeartbeat(unittest.TestCase):
+    def test_heartbeat_stops_when_the_owner_is_killed(self):
+        # SIGKILL to the wrapper alone (an OOM kill, a crashed agent shell)
+        # cannot run the EXIT trap. The heartbeat worker must notice that its
+        # owner is gone and stop refreshing the lock; otherwise the orphaned
+        # worker keeps the heartbeat fresh forever, the lock never goes stale,
+        # and every later invocation waits out the full timeout instead of
+        # reclaiming the dead owner's lock.
+        with tempfile.TemporaryDirectory(prefix="lake-lock-test-") as tmp:
+            root = Path(tmp)
+            checkout = root / "checkout"
+            checkout.mkdir()
+            subprocess.run(["git", "init", "-q", str(checkout)], check=True)
+            binaries = root / "bin"
+            binaries.mkdir()
+            fake_lake = binaries / "lake"
+            fake_lake.write_text('''#!/usr/bin/env python3
+import os
+from pathlib import Path
+import sys
+import time
+root = Path(os.environ["FAKE_LAKE_STATE"])
+role = sys.argv[-1]
+if role.endswith(":shared"):
+    sys.exit(0)
+(root / (role + ".started")).touch()
+while not (root / (role + ".release")).exists():
+    time.sleep(0.1)
+''', encoding="utf-8")
+            fake_lake.chmod(0o755)
+            env = {
+                **os.environ,
+                "PATH": str(binaries) + os.pathsep + os.environ["PATH"],
+                "FAKE_LAKE_STATE": str(root),
+                "LAKE_LOCKED_DISABLE": "0",
+                "LAKE_LOCKED_SLOTS": "1",
+                "LAKE_LOCKED_SLOT_DIR": str(root / "slots"),
+                "LAKE_LOCKED_STALE_SECS": "2",
+                "LAKE_LOCKED_HEARTBEAT_SECS": "1",
+                "LAKE_LOCKED_TIMEOUT_SECS": "30",
+            }
+            processes = []
+
+            def launch(role):
+                process = subprocess.Popen(
+                    ["bash", str(WRAPPER), "build", role], cwd=checkout, env=env,
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    start_new_session=True,
+                )
+                processes.append(process)
+                return process
+
+            lock = checkout / ".lake" / "agent-build.lock"
+            try:
+                first = launch("first")
+                eventually(lambda: (root / "first.started").exists())
+                self.assertEqual(
+                    int((lock / "owner").read_text(encoding="utf-8").split()[0]), first.pid)
+                # Kill only the wrapper, not its process group: the heartbeat
+                # worker and the lake child survive as orphans.
+                os.kill(first.pid, signal.SIGKILL)
+                first.wait(timeout=10)
+                (root / "first.release").touch()
+                # Give the worker a full heartbeat cycle to notice, then the
+                # heartbeat must stop advancing so the lock can go stale.
+                time.sleep(2.5)
+                heartbeat = int((lock / "heartbeat").read_text(encoding="utf-8"))
+                time.sleep(2.2)
+                self.assertEqual(
+                    int((lock / "heartbeat").read_text(encoding="utf-8")), heartbeat,
+                    "heartbeat kept advancing after the lock owner was killed")
+                # A later invocation reclaims the dead owner's lock and runs.
+                second = launch("second")
+                eventually(lambda: (root / "second.started").exists())
+                (root / "second.release").touch()
+                self.assertEqual(second.wait(timeout=15), 0)
+                self.assertFalse(lock.exists())
+            finally:
+                for process in processes:
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except (ProcessLookupError, PermissionError):
+                        pass
+                    if process.poll() is None:
+                        process.wait(timeout=10)
+
+
 if __name__ == "__main__":
     unittest.main()
