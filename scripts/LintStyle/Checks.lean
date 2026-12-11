@@ -449,7 +449,8 @@ private def noLintAttributeLine? (tokens : List SourceToken) : Option Nat := Id.
       expectAttributeHead := true
     else if attributeDepth? == some squareDepth && expectAttributeHead then
       if token.text == "nolint" then return some token.line
-      expectAttributeHead := false
+      -- `local`/`scoped` are attribute modifiers, not heads: the head follows them.
+      expectAttributeHead := token.text == "local" || token.text == "scoped"
     previous := token.text
   return none
 
@@ -684,6 +685,12 @@ private def rawNoLintAttributeLine? (lines : Array String) : Option Nat :=
     | tick :: openParen :: attr :: bar :: head :: rest =>
         if tick.text == "`" && openParen.text == "(" && attr.text == "attr" &&
             bar.text == "|" && head.text == "nolint" then some head.line
+        else if tick.text == "`" && openParen.text == "(" && attr.text == "attr" &&
+            bar.text == "|" && (head.text == "local" || head.text == "scoped") then
+          match rest with
+          | next :: _ => if next.text == "nolint" then some next.line else
+              quotationLine? (openParen :: attr :: bar :: head :: rest)
+          | [] => none
         else quotationLine? (openParen :: attr :: bar :: head :: rest)
     | _ => none
   noLintAttributeLine? tokens <|> quotationLine? tokens
@@ -842,6 +849,23 @@ def runSelfTests : IO Unit := do
   assertSelfTest (hasCode "ERR_NOLINT" #["@[simp, nolint unusedArguments]",
     "def f (x : Nat) := 1"])
     "nolint must be rejected at every attribute-list head"
+  assertSelfTest (hasCode "ERR_NOLINT" #["@[local nolint unusedArguments]",
+    "def f (x : Nat) := 1"])
+    "a local nolint attribute must be rejected"
+  assertSelfTest (hasCode "ERR_NOLINT" #["namespace N",
+    "@[scoped nolint unusedArguments] def f (x : Nat) := 1", "end N"])
+    "a scoped nolint attribute must be rejected"
+  assertSelfTest (hasCode "ERR_NOLINT" #["attribute [local nolint unusedArguments] f"])
+    "a local nolint attribute command must be rejected"
+  assertSelfTest (hasCode "ERR_NOLINT" #["@[simp, local nolint unusedArguments]",
+    "def f (x : Nat) := 1"])
+    "a later local nolint attribute must be rejected"
+  assertSelfTest (hasCode "ERR_NOLINT" #[
+    "macro_rules | `(attr| local nolint unusedArguments) => `(attr| simp)"])
+    "a local nolint attribute quotation must be rejected"
+  assertSelfTest (!hasCode "ERR_NOLINT" #["@[local simp] def f := 1",
+    "@[inherit_doc local] def g := 1"])
+    "local as an ordinary attribute or argument must remain valid"
   assertSelfTest (hasCode "ERR_NOLINT" #["attribute /- outer /- nested -/ comment -/ [",
     "  nolint unusedArguments] f"])
     "attribute-command nolint with nested trivia must be rejected"
