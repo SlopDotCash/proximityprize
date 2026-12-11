@@ -16,10 +16,14 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
 
 JSON_OUT=""
-for arg in "$@"; do
-  case "$arg" in
-    --json)  shift; JSON_OUT="$1"; shift ;;
-    *)       echo "Unknown arg: $arg" >&2; exit 1 ;;
+while (( $# )); do
+  case "$1" in
+    --json)
+      shift
+      JSON_OUT="${1:-}"
+      (( $# )) && shift
+      ;;
+    *) echo "Unknown arg: $1" >&2; exit 1 ;;
   esac
 done
 
