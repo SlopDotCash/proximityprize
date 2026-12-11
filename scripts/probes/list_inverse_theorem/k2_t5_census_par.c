@@ -21,6 +21,65 @@ static inline u64 addm(u64 a,u64 b){ u64 c=a+b; return c>=P?c-P:c; }
 static inline u64 subm(u64 a,u64 b){ return a>=b?a-b:a+P-b; }
 static u64 powm(u64 a,u64 e){ u64 r=1; while(e){ if(e&1) r=mulm(r,a); a=mulm(a,a); e>>=1;} return r; }
 static u64 invm(u64 a){ return powm(a,P-2); }
+
+/* Argument validation: the census below is exact arithmetic in F_p over
+   mu_16, so p must be prime, 1 mod 16 (else mu_16 does not exist in F_p
+   and (p-1)/16 truncates to a smaller-order point set), and < 2^63
+   (addm/subm form a+b / a+P-b in u64).  Primality is deterministic
+   Miller-Rabin for 64-bit inputs, so the documented 61/62-bit primes
+   are checked exactly, not by trial division. */
+static int parse_u64(const char *s, u64 *out){
+  if(!*s) return 0;
+  u64 v = 0;
+  for(const char *q = s; *q; q++){
+    if(*q < '0' || *q > '9') return 0;
+    unsigned d = (unsigned)(*q - '0');
+    if(v > (~0ULL - d) / 10) return 0;
+    v = v * 10 + d;
+  }
+  *out = v; return 1;
+}
+static int parse_int(const char *s, int *out){
+  int neg = 0;
+  if(*s == '-'){ neg = 1; s++; }
+  u64 v;
+  if(!parse_u64(s, &v) || v > 2147483648ULL) return 0;
+  if(!neg && v > 2147483647ULL) return 0;
+  *out = neg ? (int)(-(long long)v) : (int)v;
+  return 1;
+}
+static u64 powmod_u64(u64 a, u64 e, u64 mod){
+  u64 r = 1 % mod; a %= mod;
+  while(e){ if(e & 1) r = (u64)((u128)r * a % mod); a = (u64)((u128)a * a % mod); e >>= 1; }
+  return r;
+}
+static int is_prime_u64(u64 n){
+  if(n < 2) return 0;
+  static const u64 small[] = {2,3,5,7,11,13,17,19,23,29,31,37};
+  for(unsigned i = 0; i < sizeof(small)/sizeof(small[0]); i++){
+    if(n % small[i] == 0) return n == small[i];
+  }
+  u64 d = n - 1; int s = 0;
+  while(!(d & 1)){ d >>= 1; s++; }
+  /* deterministic base set for n < 2^64 */
+  static const u64 bases[] = {2ULL,325ULL,9375ULL,28178ULL,450775ULL,9780504ULL,1795265022ULL};
+  for(unsigned i = 0; i < sizeof(bases)/sizeof(bases[0]); i++){
+    u64 a = bases[i] % n;
+    if(a == 0) continue;
+    u64 x = powmod_u64(a, d, n);
+    if(x == 1 || x == n - 1) continue;
+    int composite = 1;
+    for(int r = 1; r < s; r++){
+      x = (u64)((u128)x * x % n);
+      if(x == n - 1){ composite = 0; break; }
+    }
+    if(composite) return 0;
+  }
+  return 1;
+}
+static int valid_field_prime(u64 p){
+  return p < (1ULL << 63) && p % 16 == 1 && is_prime_u64(p);
+}
 #define S 16
 static u64 pts[S];
 static int T=5, L;
@@ -56,7 +115,24 @@ static int addcand(u64 a,u64 b,int ty){
   CA[NCAND]=a; CB[NCAND]=b; ctype[NCAND]=ty; return NCAND++;
 }
 int main(int argc,char**argv){
-  P=strtoull(argv[1],NULL,10); L=atoi(argv[2]); if(argc>3) T=atoi(argv[3]); int WID=argc>4?atoi(argv[4]):0, NW=argc>5?atoi(argv[5]):1;
+  /* Same domain as k2_t5_census (see there), plus a shard
+     0 <= WID < NW over first-candidate residues mod NW: NW <= 0
+     divides by zero / never advances, and WID >= NW examines zero
+     configurations while still printing the census summary. */
+  int WID=0, NW=1;
+  if(argc<3 || argc>6 || !parse_u64(argv[1],&P) || !valid_field_prime(P)
+     || !parse_int(argv[2],&L) || (argc>3 && !parse_int(argv[3],&T))
+     || (argc>4 && !parse_int(argv[4],&WID))
+     || (argc>5 && !parse_int(argv[5],&NW))
+     || (L!=6 && L!=7) || T<1 || T>16 || NW<1 || WID<0 || WID>=NW){
+    fprintf(stderr,"usage: k2_t5_census_par p L [t [WID NW]]   (p prime, p = 1 mod 16, p < 2^63; L in {6,7}; 1 <= t <= 16; 0 <= WID < NW)\n");
+    return 1;
+  }
+  { int U = L*(L-1)/2 - (T*L-16); if(U<0) U=0;
+    if(L-2*U<2){
+      fprintf(stderr,"k2_t5_census_par: L=%d t=%d leaves U=%d unserved pairs; the two-member normalisation needs L-2U>=2, so this census would not be complete\n",L,T,U);
+      return 1;
+    } }
   u64 g=2,z; while(1){ z=powm(g,(P-1)/S); if(powm(z,S/2)!=1) break; g++; }
   for(int j=0;j<S;j++) pts[j]=powm(z,j);
   /* (a) candidates */
@@ -65,6 +141,7 @@ int main(int argc,char**argv){
   /* (b) pencil candidates s(x-1) fixed by agreement with an (a)-candidate at x != 1 */
   for(int l=0;l<na;l++) for(int x=1;x<S;x++){ u64 X=pts[x]; u64 s=mulm(addm(CA[l],mulm(CB[l],X)),invm(subm(X,1))); if(s==0||s==1) continue; addcand(subm(0,s),s,1); }
   fprintf(stderr,"candidates: %d (a) + %d (b)\n", na, NCAND-na);
+  if(WID>=NCAND){ fprintf(stderr,"k2_t5_census_par: shard WID=%d has no first candidate among %d; refusing an empty census\n",WID,NCAND); return 1; }
   /* agreement matrix */
   for(int i=0;i<NCAND;i++){ agr[i][i]=-1; for(int j=i+1;j<NCAND;j++){ u64 db=subm(CB[i],CB[j]); signed char v=-1; if(db){ u64 x=mulm(subm(CA[j],CA[i]),invm(db)); int id=idx_of(x); v=(signed char)id; } agr[i][j]=agr[j][i]=v; } }
   int U = L*(L-1)/2 - (T*L-16); if(U<0) U=0; int needpairs = (L-2)*(L-3)/2 - U; /* among candidates */
