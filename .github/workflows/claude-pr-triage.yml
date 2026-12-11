@@ -86,7 +86,12 @@ jobs:
             > "$WORKDIR/changed_files.txt"
           # Cap the diff so a giant PR can't blow out the context; truncation
           # alone disqualifies a PR from auto-merge (the prompt says so).
-          gh pr diff "$PR_NUMBER" --repo "$REPO" | head -c 400000 > "$WORKDIR/diff.patch"
+          # Fetch whole, then truncate: piping into `head -c` under the
+          # runner's `bash -eo pipefail` kills this step with SIGPIPE as
+          # soon as a diff exceeds the cap.
+          gh pr diff "$PR_NUMBER" --repo "$REPO" > "$WORKDIR/diff.full.patch"
+          head -c 400000 "$WORKDIR/diff.full.patch" > "$WORKDIR/diff.patch"
+          rm -f "$WORKDIR/diff.full.patch"
           echo "AUTHOR=$(jq -r '.author.login' "$WORKDIR/metadata.json")" >> "$GITHUB_ENV"
 
       - name: Claude triage classification
