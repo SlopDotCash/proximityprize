@@ -78,6 +78,16 @@ def refresh_untracked_catalog(path: Path, content: str) -> None:
         return
     if tracked.returncode != 1:
         raise RuntimeError(tracked.stderr.decode())
+    # An untracked catalog is local materialization only: never write
+    # through a symlink, which would overwrite its target (possibly
+    # outside the repository) instead of creating the catalog file.
+    cursor = REPO_ROOT
+    for part in path.relative_to(REPO_ROOT).parts:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            raise RuntimeError(
+                f"Refusing to refresh untracked catalog through symlink: {cursor}"
+            )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
 
