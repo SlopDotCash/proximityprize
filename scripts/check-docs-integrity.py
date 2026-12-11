@@ -171,7 +171,10 @@ def check_markdown_links() -> list[str]:
             resolved = resolve_link(doc_file, raw_target)
             if resolved is None:
                 continue
-            if not resolved.exists():
+            # A link resolving outside the repository is broken for every
+            # reader of the repository, even when the escaping path exists
+            # on the machine running this check.
+            if not resolved.is_relative_to(REPO_ROOT.resolve()) or not resolved.exists():
                 rel_doc = doc_file.relative_to(REPO_ROOT).as_posix()
                 errors.append(f"Broken link in {rel_doc}: {raw_target}")
     return errors
