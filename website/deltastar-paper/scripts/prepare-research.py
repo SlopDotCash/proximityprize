@@ -28,10 +28,34 @@ if tracked.returncode != 0 or dirty:
     )
 values = {}
 for stmt in ast.parse(registry.read_text()).body:
+    # Annotated assignments and `RECORDS += [...]` appends define the same
+    # registry values as plain assignments; ignoring either would publish
+    # stale rows (or crash on a name that is present).
     if isinstance(stmt, ast.Assign):
-        for target in stmt.targets:
-            if isinstance(target, ast.Name) and target.id in {"NEXP", "RECORDS", "RECORDS_LOOSE"}:
-                values[target.id] = ast.literal_eval(stmt.value)
+        targets, value, append = stmt.targets, stmt.value, False
+    elif isinstance(stmt, ast.AnnAssign) and stmt.value is not None:
+        targets, value, append = [stmt.target], stmt.value, False
+    elif isinstance(stmt, ast.AugAssign) and isinstance(stmt.op, ast.Add):
+        targets, value, append = [stmt.target], stmt.value, True
+    else:
+        continue
+    for target in targets:
+        if isinstance(target, ast.Name) and target.id in {"NEXP", "RECORDS", "RECORDS_LOOSE"}:
+            literal = ast.literal_eval(value)
+            if append:
+                existing = values.get(target.id)
+                if isinstance(existing, (list, tuple)) and isinstance(literal, (list, tuple)):
+                    values[target.id] = type(existing)([*existing, *literal])
+                elif existing is None:
+                    values[target.id] = literal
+                else:
+                    values[target.id] = existing + literal
+            else:
+                values[target.id] = literal
+missing = {"NEXP", "RECORDS", "RECORDS_LOOSE"} - values.keys()
+if missing:
+    raise SystemExit(
+        f"Certificate registry {registry} does not define: {', '.join(sorted(missing))}")
 n = 1 << values["NEXP"]
 if n != 262144:
     raise SystemExit("Update the page's code-length description before publishing this registry.")
