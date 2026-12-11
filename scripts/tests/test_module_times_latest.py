@@ -22,15 +22,15 @@ class LatestModuleTimeTest(unittest.TestCase):
 
     def test_later_log_replaces_earlier_sample(self):
         built = self.parse(
-            "Built Fast in 1.0s\nBuilt Slow in 12s\n",
-            "Built Fast in 4.2s\n",
+            "Built ArkLib.Fast (1.0s)\nBuilt ArkLib.Slow (12s)\n",
+            "Built ArkLib.Fast (4.2s)\n",
         )
-        self.assertEqual(built["Fast"], {"seconds": 4.2, "decimals": 1})
-        self.assertEqual(built["Slow"], {"seconds": 12.0, "decimals": 0})
+        self.assertEqual(built["ArkLib.Fast"], {"seconds": 4.2, "decimals": 1})
+        self.assertEqual(built["ArkLib.Slow"], {"seconds": 12.0, "decimals": 0})
 
     def test_rebuild_within_one_log_keeps_last(self):
-        built = self.parse("Built Fast in 1.0s\nBuilt Fast in 850ms\n")
-        self.assertEqual(built["Fast"], {"seconds": 0.85, "decimals": 3})
+        built = self.parse("Built ArkLib.Fast (1.0s)\nBuilt ArkLib.Fast (850ms)\n")
+        self.assertEqual(built["ArkLib.Fast"], {"seconds": 0.85, "decimals": 3})
 
 
 if __name__ == "__main__":
