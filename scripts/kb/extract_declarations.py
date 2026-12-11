@@ -148,7 +148,6 @@ END_RE = re.compile(r"^\s*end(?:\s+([A-Za-z_][\w.]*))?(?:\s+--.*)?\s*$")
 # the block instead of the enclosing namespace.
 MUTUAL_RE = re.compile(r"^\s*mutual\s*(--.*)?$")
 DOCSTRING_OPEN_RE = re.compile(r"^\s*/--")
-DOCSTRING_CLOSE_RE = re.compile(r"-/\s*$")
 
 
 def _docstring_head(text: str) -> str:
@@ -170,6 +169,29 @@ def _docstring_head(text: str) -> str:
     # Join lines, collapse whitespace, take up to a soft cap.
     joined = " ".join(line.strip() for line in body.splitlines() if line.strip())
     return joined[:600]
+
+
+def _docstring_close(text: str, depth: int) -> tuple[int, int]:
+    """Scan `text` for the `-/` closing a docstring at nesting `depth`.
+
+    Lean block comments nest, so a docstring may contain a nested
+    `/- ... -/` whose close does not end the docstring. Returns
+    (index of the closing `-/`, 0), or (-1, depth at end of text).
+    """
+    i = 0
+    while i < len(text) - 1:
+        pair = text[i : i + 2]
+        if pair == "/-":
+            depth += 1
+            i += 2
+        elif pair == "-/":
+            depth -= 1
+            if depth == 0:
+                return i, 0
+            i += 2
+        else:
+            i += 1
+    return -1, depth
 
 
 def parse_file(path: Path) -> list[dict]:
@@ -198,6 +220,7 @@ def parse_file(path: Path) -> list[dict]:
     decls: list[dict] = []
     pending_doc: str = ""
     in_doc = False
+    doc_depth = 0
     doc_buf: list[str] = []
     # Comment mask from the shared Lean lexer (the same lexing the CI source
     # gates use): 1 where a character sits inside a comment or docstring.
@@ -253,26 +276,41 @@ def parse_file(path: Path) -> list[dict]:
         started_in_comment = line_start > 0 and comment[line_start - 1] == 1
         first_non_ws = line_start + (len(raw) - len(raw.lstrip()))
         in_comment = bool(raw.strip()) and comment[first_non_ws] == 1
-        # Track docstring buffer.
+        # Track docstring buffer. A declaration may share the line the
+        # docstring closes on (`/-- doc -/ def foo := 1` is valid Lean), so
+        # whatever follows the closing `-/` falls through as code below
+        # instead of being discarded with the comment.
+        consumed = 0
         if in_doc:
-            doc_buf.append(raw)
-            if DOCSTRING_CLOSE_RE.search(raw):
-                pending_doc = "\n".join(doc_buf)
-                doc_buf = []
-                in_doc = False
-            continue
-        if started_in_comment:
+            close, doc_depth = _docstring_close(raw, doc_depth)
+            if close == -1:
+                doc_buf.append(raw)
+                continue
+            doc_buf.append(raw[: close + 2])
+            pending_doc = "\n".join(doc_buf)
+            doc_buf = []
+            in_doc = False
+            consumed = close + 2
+        elif started_in_comment:
             # Prose inside a block comment (including a /-- opener nested
             # in one): not a docstring, namespace, section, end, or
             # declaration.
             continue
-        if DOCSTRING_OPEN_RE.match(raw) and "-/" not in raw:
-            doc_buf = [raw]
-            in_doc = True
-            continue
-        if DOCSTRING_OPEN_RE.match(raw):
-            pending_doc = raw
-            continue
+        elif DOCSTRING_OPEN_RE.match(raw):
+            close, doc_depth = _docstring_close(raw, 0)
+            if close == -1:
+                doc_buf = [raw]
+                in_doc = True
+                continue
+            pending_doc = raw[: close + 2]
+            consumed = close + 2
+        if consumed:
+            # Re-examine only the code after the docstring's closing `-/`.
+            raw = raw[consumed:]
+            if not raw.strip():
+                continue
+            first_non_ws = line_start + consumed + (len(raw) - len(raw.lstrip()))
+            in_comment = comment[first_non_ws] == 1
         if in_comment:
             # A comment opens on this line before any code: a pure comment
             # line, or code after a `-/` that the anchored command regexes
