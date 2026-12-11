@@ -3,7 +3,7 @@
 
 Checks:
 1. `CLAUDE.md` is a symlink to `AGENTS.md`, including Git text checkouts
-2. Local markdown links in maintained documentation resolve
+2. Local markdown links and images in maintained documentation resolve
 3. No Markdown files remain under ArkLib
 
 Exit code 0 if all checks pass, 1 otherwise.
@@ -21,7 +21,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CLAUDE_PATH = REPO_ROOT / "CLAUDE.md"
 AGENTS_PATH = REPO_ROOT / "AGENTS.md"
 
-LINK_OPEN_RE = re.compile(r"(?<!!)\[[^\]]+\]\(")
+# Images are links with a `!` prefix; their local targets must resolve too.
+LINK_OPEN_RE = re.compile(r"(?:!\[[^\]]*\]|\[[^\]]+\])\(")
 # Reference-style definitions (`[label]: destination "optional title"`), whose
 # destination may sit on the next line. Footnote definitions (`[^label]: ...`)
 # are not links, so their first word is not a destination.
@@ -30,7 +31,7 @@ REFERENCE_LINK_RE = re.compile(
 
 
 def link_targets(text: str) -> list[str]:
-    """Destinations of inline Markdown links in `text`.
+    """Destinations of inline Markdown links and images in `text`.
 
     CommonMark lets a destination hold balanced parentheses
     (``[x](file_(1).md)``) and backslash-escaped ones (``[x](file_\\(1\\).md)``);
@@ -195,7 +196,7 @@ def resolve_link(source_file: Path, raw_target: str) -> Path | None:
         target = target.strip("<>").strip()
     # A backslash-escaped paren in a destination names the paren itself.
     target = target.replace("\\(", "(").replace("\\)", ")")
-    if not target or "://" in target or target.startswith("mailto:"):
+    if not target or "://" in target or target.startswith(("mailto:", "data:")):
         return None
 
     # Markdown destinations are URL-encoded (e.g. my%20file.md names

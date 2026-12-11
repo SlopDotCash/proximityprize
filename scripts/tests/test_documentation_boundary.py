@@ -206,6 +206,21 @@ class DocumentationBoundaryTests(unittest.TestCase):
             self.assertEqual(self.checker.check_markdown_links(),
                              ["Broken link in example.md: <missing_(2).md>"])
 
+    def test_local_image_targets_are_checked_like_links(self):
+        doc = self.root / "example.md"
+        (self.root / "exists.png").write_bytes(b"")
+        doc.write_text(
+            "![present](exists.png)\n"
+            "![missing](missing.png)\n"
+            "![](missing-empty-alt.png)\n"
+            "![badge](https://example.com/badge.svg)\n"
+            "![inline](data:image/png;base64,iVBORw0KGgo=)\n",
+            encoding="utf-8")
+        with patch.object(self.checker, "tracked_markdown_files", return_value=[doc]):
+            self.assertEqual(self.checker.check_markdown_links(),
+                             ["Broken link in example.md: missing.png",
+                              "Broken link in example.md: missing-empty-alt.png"])
+
     def test_claude_symlink_checks(self):
         self.assertEqual(self.checker.check_claude_symlink(), ["Missing AGENTS.md"])
         self.checker.AGENTS_PATH.write_text("# Agents\n", encoding="utf-8")
