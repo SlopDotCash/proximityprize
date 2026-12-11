@@ -34,12 +34,61 @@ def parse_imports(file_path: str) -> List[str]:
 
         # Find import statements. Under the module system an import may carry
         # `public` and/or `meta` modifiers and an `all` qualifier, so match the
-        # full grammar rather than a bare `import` prefix.
+        # full grammar rather than a bare `import` prefix. The module name may
+        # also sit on the following line, as in a `public import` header that
+        # wraps before a long module name; take it from the next non-blank,
+        # non-comment line instead of dropping the import. A comment line
+        # between the header and the name (a `--` line comment or a
+        # `/- ... -/` block comment, possibly spanning lines) is skipped the
+        # same way; otherwise the name below it is never reached and the
+        # import is silently dropped.
         import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([^\s]+)'
-        for line in content.split('\n'):
-            match = re.match(import_pattern, line.strip())
+        bare_pattern = r'^(?:public\s+)?(?:meta\s+)?import(?:\s+all)?\s*$'
+        import_start = r'^(?:public\s+)?(?:meta\s+)?import\b'
+        lines = content.split('\n')
+        index = 0
+        while index < len(lines):
+            line = lines[index].strip()
+            match = re.match(import_pattern, line)
             if match:
                 imports.append(match.group(1))
+                index += 1
+                continue
+            if re.match(bare_pattern, line):
+                following = index + 1
+                while following < len(lines):
+                    stripped = lines[following].strip()
+                    if not stripped or stripped.startswith("--"):
+                        following += 1
+                        continue
+                    if stripped.startswith("/-"):
+                        # Block comment: single-line `/- ... -/` ends here;
+                        # otherwise skip through the line holding the closing
+                        # `-/` (an unterminated comment runs to end of file,
+                        # so the import is dropped exactly as before).
+                        if stripped[2:].rstrip().endswith("-/"):
+                            following += 1
+                            continue
+                        following += 1
+                        while following < len(lines) and "-/" not in lines[following]:
+                            following += 1
+                        if following < len(lines):
+                            following += 1
+                        continue
+                    break
+                if following < len(lines):
+                    following_line = lines[following].strip()
+                    if not re.match(import_start, following_line):
+                        token = following_line.split()[0]
+                        if not token.startswith(("--", "/-")):
+                            imports.append(token)
+                        index = following + 1
+                    else:
+                        index = following
+                else:
+                    index = following
+                continue
+            index += 1
     except Exception as e:
         print(f"Warning: Could not read {file_path}: {e}")
 
