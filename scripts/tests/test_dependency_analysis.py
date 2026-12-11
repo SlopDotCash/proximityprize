@@ -67,6 +67,20 @@ class DependencyAnalysisTests(unittest.TestCase):
                 ["ArkLib.Data.Basic", "Mathlib.Data.Real.Basic"],
             )
 
+    def test_root_module_import_is_recorded_as_internal(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            user = root / "ArkLib" / "User.lean"
+            user.parent.mkdir()
+            user.write_text("import ArkLib\nimport Mathlib.Data.Nat\n", encoding="utf-8")
+            graph = gdg.build_dependency_graph([str(user)], str(root))
+            self.assertEqual(graph, {"ArkLib": ["ArkLib.User"]})
+            json_file = root / "deps.json"
+            gdg.generate_json_graph(graph, str(json_file))
+            data = json.loads(json_file.read_text(encoding="utf-8"))
+            node_map = {n["id"]: n["type"] for n in data["nodes"]}
+            self.assertEqual(node_map, {"ArkLib": "internal", "ArkLib.User": "internal"})
+
     def test_json_and_top_level_graph_generation(self):
         with tempfile.TemporaryDirectory() as td:
             graph = {
