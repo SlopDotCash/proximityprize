@@ -275,6 +275,9 @@ def git_paths(*args: str) -> list[str]:
 
 
 def tracked_sources(ref: str | None = None) -> list[tuple[str, str]]:
+    # -z: without it git C-quotes non-ASCII (and quote/backslash/newline)
+    # paths under the default core.quotePath, and the quoted form does not
+    # end in .lean, so such a file would be silently left out of the audit.
     if ref is None:
         paths = [
             path
