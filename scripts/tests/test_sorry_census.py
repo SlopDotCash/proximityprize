@@ -340,18 +340,49 @@ class SorryCensusEscapedIdentifiers(unittest.TestCase):
         self.assertEqual(kinds(source), [("sorry", "hole", "theorem t")])
 
     def test_quoted_hole_names_are_not_holes(self):
-        # A `«...»` quoted identifier is a name, not a proof hole: these
-        # declare or reference ordinary declarations that merely share a
-        # token's spelling with a hole.
+        # A `«...»` quoted keyword is a name, not a proof hole: these
+        # declare or reference ordinary declarations that merely share the
+        # `sorry`/`admit` keyword's spelling.
         source = (
             "def «sorry» : Nat := 1\n"
             "def Foo.«admit» : Nat := 2\n"
-            "def «sorryAx» : Nat := 3\n"
-            "def «mkSorry» : Nat := 4\n"
-            "def «admitGoal» : Nat := 5\n"
             "def x : Nat := «sorry»\n"
         )
         self.assertEqual(kinds(source), [])
+
+    def test_quoted_sorry_api_names_are_still_holes(self):
+        # Quoting only turns a keyword into an identifier. `«sorryAx»` is the
+        # same identifier as `sorryAx` (likewise `«mkSorry»`, `«admitGoal»`),
+        # so these stay holes even inside guillemets.
+        source = (
+            "def «sorryAx» : Nat := 3\n"
+            "def «mkSorry» : Nat := 4\n"
+            "def «admitGoal» : Nat := 5\n"
+        )
+        self.assertEqual(
+            kinds(source),
+            [("sorryAx", "hole", "def «sorryAx»"),
+             ("mkSorry", "hole", "def «mkSorry»"),
+             ("admitGoal", "hole", "def «admitGoal»")])
+
+    def test_quoted_sorryAx_reference_is_a_hole(self):
+        # Regression: `«sorryAx»` elaborates to the kernel axiom itself.
+        source = "def x : False := «sorryAx» False false\n"
+        self.assertEqual(kinds(source), [("sorryAx", "hole", "def x")])
+        self.assertEqual(cli_holes(source), (1, True))
+
+    def test_quoted_qualified_sorry_api_reference_is_a_hole(self):
+        source = (
+            "elab \"t\" : tactic => do\n"
+            "  (← Lean.Elab.Tactic.getMainGoal).assign\n"
+            "    (← «Lean.Elab.Term.mkSorry» (← Lean.Elab.Tactic.getMainTarget) false)\n"
+            "def y : False := Lean.«sorryAx» False false\n"
+            "def z : Nat := «Lean.Meta.admitGoal»\n"
+        )
+        self.assertEqual(
+            [(token, kind) for token, kind, _ in kinds(source)],
+            [("mkSorry", "hole"), ("sorryAx", "hole"), ("admitGoal", "hole")])
+        self.assertEqual(cli_holes(source)[1], True)
 
     def test_real_sorry_beside_a_quoted_name_is_still_a_hole(self):
         source = (
