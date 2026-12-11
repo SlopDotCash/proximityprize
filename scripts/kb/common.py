@@ -77,10 +77,16 @@ def split_authors(authors_text: str) -> list[str]:
 
 
 def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
-    """Parse a BibTeX file using a small brace-aware parser."""
+    """Parse a BibTeX file using a small brace-aware parser.
+
+    ``@string`` definitions are macros, not entries: a bare field value
+    naming one expands to its definition. ``@comment`` and ``@preamble``
+    blocks are skipped rather than catalogued as entries.
+    """
 
     text = path.read_text(encoding="utf-8")
     entries: list[BibEntry] = []
+    macros: dict[str, str] = {}
     i = 0
     while True:
         start = text.find("@", i)
@@ -106,6 +112,8 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             # no citation key: scanning for the first comma would swallow
             # the following entry into a bogus key. Skip the balanced body
             # (BibTeX requires braces to balance, even inside quotes).
+            # ``@string`` bodies define macros that bare field values expand.
+            body_start = i
             depth = 1
             while i < len(text) and depth > 0:
                 if text[i] == "{":
@@ -113,6 +121,8 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
                 elif text[i] == "}":
                     depth -= 1
                 i += 1
+            if entry_type == "string":
+                macros.update(parse_bib_fields(text[body_start : i - 1], macros))
             continue
         key_start = i
         while i < len(text) and text[i] not in (",", closer):
@@ -166,7 +176,7 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         body = text[body_start:i]
         if i < len(text):
             i += 1
-        fields = parse_bib_fields(body)
+        fields = parse_bib_fields(body, macros)
         if key:
             entries.append(BibEntry(key=key, entry_type=entry_type, fields=fields))
     # Callers key entries by BibTeX key, so a duplicate would silently keep
@@ -182,7 +192,7 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
     return entries
 
 
-def parse_bib_fields(body: str) -> dict[str, str]:
+def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[str, str]:
     """Parse the comma-separated field list inside one BibTeX entry."""
 
     fields: dict[str, str] = {}
@@ -210,20 +220,23 @@ def parse_bib_fields(body: str) -> dict[str, str]:
         while i < len(body) and body[i].isspace():
             i += 1
 
-        value, i = parse_bib_value(body, i)
+        value, i = parse_bib_value(body, i, macros)
         if name in fields:
             raise ValueError(f"Duplicate BibTeX field: {name}")
         fields[name] = normalize_space(value)
     return fields
 
 
-def parse_bib_value(text: str, start: int) -> tuple[str, int]:
+def parse_bib_value(
+    text: str, start: int, macros: dict[str, str] | None = None
+) -> tuple[str, int]:
     """Parse one BibTeX field value starting at ``start``.
 
     A value may concatenate braced, quoted, or bare parts with ``#``
     (e.g. ``{Foo } # {Bar}`` or ``"Proc. " # suffix``); parts are joined.
     Parsing stops at the comma/newline ending the field, so following
-    fields are preserved.
+    fields are preserved. A bare part naming a ``@string`` macro expands to
+    its definition; braced or quoted text is literal.
     """
     parts: list[str] = []
     i = start
@@ -242,6 +255,8 @@ def parse_bib_value(text: str, start: int) -> tuple[str, int]:
             while i < len(text) and text[i] not in ",\n#":
                 i += 1
             part = text[part_start:i].strip()
+            if macros:
+                part = macros.get(part.lower(), part)
         parts.append(part)
         while i < len(text) and text[i].isspace():
             i += 1
