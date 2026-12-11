@@ -23,7 +23,9 @@ AGENTS_PATH = REPO_ROOT / "AGENTS.md"
 
 # Images are links with a `!` prefix; their local targets must resolve too.
 # Link text may be empty (`[](target)`); the target is still checked.
-LINK_OPEN_RE = re.compile(r"!?\[[^\]]*\]\(")
+# Link text may hold one level of balanced brackets (`[see [1]](target)`);
+# a plain `[^\]]+` stops at the inner `]` and the link escapes the check.
+LINK_OPEN_RE = re.compile(r"!?\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(")
 # Reference-style definitions (`[label]: destination "optional title"`), whose
 # destination may sit on the next line. Footnote definitions (`[^label]: ...`)
 # are not links, so their first word is not a destination.
