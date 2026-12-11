@@ -74,6 +74,29 @@ class DocumentationBoundaryTests(unittest.TestCase):
         self.assertEqual(self.checker.check_markdown_links(),
                          ["Broken link in docs/example.md: ../ArkLib/NoSuchFile.lean"])
 
+    def test_reference_style_and_code_text_links_are_checked(self):
+        docs = self.root / "docs"
+        docs.mkdir()
+        (self.root / "AGENTS.md").write_text("")
+        (self.root / "README.md").write_text("")
+        (self.root / "CONTRIBUTING.md").write_text("")
+        scripts = self.root / "scripts"
+        scripts.mkdir()
+        (scripts / "README.md").write_text("")
+        (docs / "present.md").write_text("")
+        (docs / "example.md").write_text(
+            "[consumer][gone] and [other][here]\n"
+            "[`code text`](missing-code-text.md)\n"
+            "\n"
+            "[gone]: missing-reference.md\n"
+            "[here]: present.md \"a title\"\n"
+            "[^note]: a footnote, not a link definition\n"
+        )
+        self.assertCountEqual(self.checker.check_markdown_links(), [
+            "Broken link in docs/example.md: missing-reference.md",
+            "Broken link in docs/example.md: missing-code-text.md",
+        ])
+
     def test_research_documents_are_checked(self):
         folder = self.root / "docs" / "research" / "proximity-gap"
         folder.mkdir(parents=True)
@@ -141,6 +164,114 @@ class DocumentationBoundaryTests(unittest.TestCase):
         doc.write_text("[valid](my%20file.md)\n", encoding="utf-8")
         with patch.object(self.checker, "tracked_markdown_files", return_value=[doc]):
             self.assertEqual(self.checker.check_markdown_links(), [])
+
+    def test_titled_and_angle_bracket_links_resolve_to_destination(self):
+        doc = self.root / "example.md"
+        (self.root / "exists.md").write_text("", encoding="utf-8")
+        (self.root / "my file.md").write_text("", encoding="utf-8")
+        doc.write_text(
+            '[double](exists.md "Title")\n'
+            "[single](exists.md 'Title')\n"
+            "[paren](exists.md (Title))\n"
+            "[angle](<exists.md>)\n"
+            '[angle titled](<my file.md> "Title")\n'
+            '[broken](missing.md "Title")\n',
+            encoding="utf-8")
+        with patch.object(self.checker, "tracked_markdown_files", return_value=[doc]):
+            self.assertEqual(self.checker.check_markdown_links(),
+                             ['Broken link in example.md: missing.md "Title"'])
+
+    def test_link_destination_with_balanced_parentheses_resolves(self):
+        doc = self.root / "example.md"
+        (self.root / "file_(1).md").write_text("", encoding="utf-8")
+        (self.root / "deep_(a_(b)).md").write_text("", encoding="utf-8")
+        doc.write_text("[valid](file_(1).md)\n[deep](deep_(a_(b)).md)\n"
+                       "[broken](missing_(2).md)\n", encoding="utf-8")
+        with patch.object(self.checker, "tracked_markdown_files", return_value=[doc]):
+            self.assertEqual(self.checker.check_markdown_links(),
+                             ["Broken link in example.md: missing_(2).md"])
+
+    def test_link_destination_with_escaped_parentheses_resolves(self):
+        doc = self.root / "example.md"
+        (self.root / "file_(1).md").write_text("", encoding="utf-8")
+        doc.write_text("[escaped](file_\\(1\\).md)\n", encoding="utf-8")
+        with patch.object(self.checker, "tracked_markdown_files", return_value=[doc]):
+            self.assertEqual(self.checker.check_markdown_links(), [])
+
+    def test_link_destination_with_angle_bracket_parentheses_resolves(self):
+        doc = self.root / "example.md"
+        (self.root / "file_(1).md").write_text("", encoding="utf-8")
+        doc.write_text("[angled](<file_(1).md>)\n[angled-broken](<missing_(2).md>)\n", encoding="utf-8")
+        with patch.object(self.checker, "tracked_markdown_files", return_value=[doc]):
+            self.assertEqual(self.checker.check_markdown_links(),
+                             ["Broken link in example.md: <missing_(2).md>"])
+
+    def test_local_image_targets_are_checked_like_links(self):
+        doc = self.root / "example.md"
+        (self.root / "exists.png").write_bytes(b"")
+        doc.write_text(
+            "![present](exists.png)\n"
+            "![missing](missing.png)\n"
+            "![](missing-empty-alt.png)\n"
+            "![badge](https://example.com/badge.svg)\n"
+            "![inline](data:image/png;base64,iVBORw0KGgo=)\n",
+            encoding="utf-8")
+        with patch.object(self.checker, "tracked_markdown_files", return_value=[doc]):
+            self.assertEqual(self.checker.check_markdown_links(),
+                             ["Broken link in example.md: missing.png",
+                              "Broken link in example.md: missing-empty-alt.png"])
+
+    def test_link_escaping_repository_is_broken_even_when_target_exists(self):
+        # A link that resolves outside the repository is broken for every
+        # reader of the repository, even when the escaping path happens to
+        # exist on the machine running the check (e.g. ../../etc/passwd
+        # from docs/ on a Linux CI runner).
+        outside = Path(self.temp.name).parent / "outside-target-1900.md"
+        outside.write_text("", encoding="utf-8")
+        self.addCleanup(outside.unlink, missing_ok=True)
+        docs = self.root / "docs"
+        docs.mkdir()
+        (self.root / "exists.md").write_text("", encoding="utf-8")
+        doc = docs / "example.md"
+        doc.write_text(
+            "[escape](../../outside-target-1900.md)\n"
+            "[inside](../exists.md)\n",
+            encoding="utf-8",
+        )
+        with patch.object(self.checker, "tracked_markdown_files", return_value=[doc]):
+            self.assertEqual(
+                self.checker.check_markdown_links(),
+                ["Broken link in docs/example.md: ../../outside-target-1900.md"],
+            )
+
+    def test_query_string_is_not_part_of_the_linked_path(self):
+        doc = self.root / "example.md"
+        (self.root / "exists.md").write_text("", encoding="utf-8")
+        doc.write_text("[plain](exists.md?plain=1#L1)\n"
+                       "[missing](missing.md?plain=1)\n", encoding="utf-8")
+        with patch.object(self.checker, "tracked_markdown_files", return_value=[doc]):
+            self.assertEqual(self.checker.check_markdown_links(),
+                             ["Broken link in example.md: missing.md?plain=1"])
+
+    def test_empty_link_text_is_still_checked(self):
+        # Markdown allows a link with empty text; its target can still break.
+        doc = self.root / "example.md"
+        (self.root / "exists.md").write_text("", encoding="utf-8")
+        doc.write_text("[](exists.md)\n[](missing.md)\n", encoding="utf-8")
+        with patch.object(self.checker, "tracked_markdown_files", return_value=[doc]):
+            self.assertEqual(self.checker.check_markdown_links(),
+                             ["Broken link in example.md: missing.md"])
+
+    def test_links_with_nested_brackets_in_text_are_checked(self):
+        doc = self.root / "example.md"
+        (self.root / "exists.md").write_text("", encoding="utf-8")
+        doc.write_text("[see [1]](missing.md)\n[the [sic] note](exists.md)\n"
+                       "[plain](also-missing.md)\n", encoding="utf-8")
+        with patch.object(self.checker, "tracked_markdown_files", return_value=[doc]):
+            self.assertEqual(self.checker.check_markdown_links(), [
+                "Broken link in example.md: missing.md",
+                "Broken link in example.md: also-missing.md",
+            ])
 
     def test_claude_symlink_checks(self):
         self.assertEqual(self.checker.check_claude_symlink(), ["Missing AGENTS.md"])

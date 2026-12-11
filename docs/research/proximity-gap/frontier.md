@@ -313,9 +313,9 @@ trace, norm, and linear coefficient nevertheless has an arbitrarily large real r
 period theorem must therefore couple all ramified conjugates quantitatively, not merely add
 integrality, one determinant, or one moment residue to the scalar cone.
 The updated research control plane is the
-[`10 x 10 centered attack matrix`](../../../../../docs/kb/deltastar-466-ten-by-ten-centered-attack-matrix-2026-07-11.md),
+[`10 x 10 centered attack matrix`](../../kb/deltastar-466-ten-by-ten-centered-attack-matrix-2026-07-11.md),
 with the focused 2026 theorem screen in
-[`depth-seven per-prime literature audit`](../../../../../docs/kb/deltastar-466-depth7-per-prime-literature-audit-2026-07-11.md).
+[`depth-seven per-prime literature audit`](../../kb/deltastar-466-depth7-per-prime-literature-audit-2026-07-11.md).
 
 **Weighted collision and Jacobi audit (2026-07-11).**
 `_BGKWeightedCollisionMoment.lean` generalizes the Fourier/collision identity to arbitrary
