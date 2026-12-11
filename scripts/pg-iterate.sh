@@ -29,7 +29,17 @@ if [[ $# -ne 1 ]]; then
   exit 2
 fi
 F="$1"
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Resolve this script's own directory, following symlinks: invoked via a
+# symlink, `dirname "${BASH_SOURCE[0]}"` points at the link's directory, so
+# the gate scripts below would be "missing" and misreported as gate 1
+# rejecting the checked file. (No cd: $F is relative to the caller's cwd.)
+script_path="${BASH_SOURCE[0]}"
+while [[ -L "$script_path" ]]; do
+  script_dir="$(cd "$(dirname "$script_path")" && pwd)"
+  script_path="$(readlink "$script_path")"
+  [[ "$script_path" != /* ]] && script_path="$script_dir/$script_path"
+done
+SCRIPT_DIR="$(cd "$(dirname "$script_path")" && pwd)"
 START=$(date +%s)
 OUT="$(lake env lean -DautoImplicit=false -Dpp.fullNames=true "$F" 2>&1)" && RC=0 || RC=$?
 ELAPSED=$(( $(date +%s) - START ))
