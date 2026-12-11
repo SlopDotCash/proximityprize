@@ -274,7 +274,19 @@ def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
 
     Nothing is linked for a module that is about to be rebuilt or that the mirror already
     holds a private compiled module for, so no file of such a module comes from the cache.
+    A link a kept mirror already holds is repointed when it names another cache file, so
+    reusing the mirror with a different `--lake` (or after the shared cache moved or was
+    pruned and restored) cannot compile against the previous cache's oleans.
     """
+
+    def mirror_link(link: Path, target: Path) -> None:
+        if link.is_symlink():
+            if os.readlink(link) != str(target):
+                link.unlink()
+                link.symlink_to(target)
+        elif not link.exists():
+            link.symlink_to(target)
+
     for directory, _, files in os.walk(library / "ArkLib"):
         relative = Path(directory).relative_to(library)
         (mirror / relative).mkdir(parents=True, exist_ok=True)
@@ -282,15 +294,12 @@ def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
             source = (relative / (name.split(".", 1)[0] + ".lean")).as_posix()
             if source in rebuilding or compiled_here(mirror, source):
                 continue
-            link = mirror / relative / name
-            if not link.is_symlink() and not link.exists():
-                link.symlink_to(Path(directory) / name)
+            mirror_link(mirror / relative / name, Path(directory) / name)
     for entry in library.iterdir():
-        link = mirror / entry.name
         if entry.name.split(".", 1)[0] + ".lean" in rebuilding:
             continue
-        if entry.is_file() and not link.is_symlink() and not link.exists():
-            link.symlink_to(entry)
+        if entry.is_file():
+            mirror_link(mirror / entry.name, entry)
 
 
 def compile_module(root: Path, source: str, mirror: Path, logs: Path, env: dict[str, str],

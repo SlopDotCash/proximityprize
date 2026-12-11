@@ -70,6 +70,41 @@ class CacheIsolation(unittest.TestCase):
             self.assertEqual([path.name for path in private.parent.glob("A.*")], ["A.olean"])
             self.assertEqual(private.read_bytes(), b"private")
 
+    def test_kept_mirror_relinks_when_the_cache_moves(self):
+        # A kept mirror reused with another --lake (or after the shared cache
+        # moved) must not keep compiling against the previous cache's oleans:
+        # that is the other-checkout version this audit exists to exclude.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            mirror = root / "mirror"
+            libraries = []
+            for name, content in (("lake1", b"old-checkout"), ("lake2", b"new-checkout")):
+                library = root / name
+                path = library / (A[:-5] + ".olean")
+                path.parent.mkdir(parents=True)
+                path.write_bytes(content)
+                (library / "ArkLib.olean").write_bytes(content)
+                libraries.append(library)
+            audit.mirror_cache(libraries[0], mirror, set())
+            audit.mirror_cache(libraries[1], mirror, set())
+            self.assertEqual((mirror / (A[:-5] + ".olean")).read_bytes(), b"new-checkout")
+            self.assertEqual((mirror / "ArkLib.olean").read_bytes(), b"new-checkout")
+
+    def test_kept_mirror_relinks_a_broken_cache_link(self):
+        # The cache was pruned and restored while the kept mirror held a link
+        # into it: the broken link must not shadow the restored olean.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            library, mirror = root / "lib", root / "mirror"
+            path = library / (A[:-5] + ".olean")
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"restored")
+            link = mirror / (A[:-5] + ".olean")
+            link.parent.mkdir(parents=True)
+            link.symlink_to(root / "pruned.olean")
+            audit.mirror_cache(library, mirror, set())
+            self.assertEqual(link.read_bytes(), b"restored")
+
     def test_timeout_records_partial_output(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
