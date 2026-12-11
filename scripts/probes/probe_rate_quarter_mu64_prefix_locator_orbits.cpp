@@ -33,6 +33,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cerrno>
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
@@ -258,12 +259,31 @@ void print_set(uint64_t mask) {
   std::cout << "}";
 }
 
+bool parse_int(const char* arg, long* value) {
+  if (!arg || !*arg) return false;
+  char* end = nullptr;
+  errno = 0;
+  const long v = std::strtol(arg, &end, 10);
+  if (errno || end == arg || *end != '\0') return false;
+  *value = v;
+  return true;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
-  const int workers = argc > 1 ? std::atoi(argv[1]) : 4;
+  long workers_in = 4;
+  if (argc > 3 || (argc > 1 && !parse_int(argv[1], &workers_in))) {
+    std::cerr << "usage: mu64_prefix [workers] [8421|44421] "
+                 "(workers an integer)\n";
+    return 2;
+  }
+  if (workers_in < 1 || workers_in > 1024) {
+    std::cerr << "need 1<=workers<=1024\n";
+    return 2;
+  }
+  const int workers = static_cast<int>(workers_in);
   const std::string shape = argc > 2 ? argv[2] : "8421";
-  if (workers < 1) return 2;
 
   const auto masks = shape == "8421" ? structured_masks_8421() :
     shape == "44421" ? structured_masks_44421() : std::vector<uint64_t>{};
