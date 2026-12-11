@@ -54,6 +54,34 @@ class Inventory(unittest.TestCase):
         self.assertEqual(axiom_audit.check_inventory(out, pins(("Ns.«a b»", "ArkLib/A.lean"))),
                          ([], []))
 
+    def test_axiom_name_containing_a_newline_is_not_dropped(self):
+        # The inventory command escapes a newline inside a quoted name
+        # component as the two characters `\n`; printed verbatim it would
+        # split the row and the axiom would vanish from the audit.
+        out = lean_output((r"Ns.«a\nb»", "ArkLib.A"))
+        self.assertEqual(
+            axiom_audit.check_inventory(
+                out, pins(("Ns.«a\nb»", "ArkLib/A.lean"))),
+            ([], []))
+        failures, warnings = axiom_audit.check_inventory(out, {})
+        self.assertEqual(warnings, [])
+        self.assertEqual(len(failures), 1)
+        self.assertIn("Ns.«a\nb»: axiom declared in ArkLib.A", failures[0])
+
+    def test_malformed_inventory_line_fails_closed(self):
+        # A verbatim newline (or any other corruption) leaves a tagged row
+        # with too few fields; dropping it would drop the reported axiom.
+        failures, warnings = axiom_audit.check_inventory(
+            "AXIOM-INVENTORY\tNs.«a\nb»\tArkLib.A\n", {})
+        self.assertEqual(warnings, [])
+        self.assertEqual(len(failures), 1)
+        self.assertIn("malformed axiom inventory line", failures[0])
+
+    def test_command_escapes_inventory_fields(self):
+        command = axiom_audit.inventory_command()
+        self.assertIn("esc (toString n)", command)
+        self.assertIn("esc (toString mod)", command)
+
     def test_missing_pinned_axiom_is_a_warning(self):
         failures, warnings = axiom_audit.check_inventory(
             lean_output(), pins(("Ns.gone", "ArkLib/A.lean")))
