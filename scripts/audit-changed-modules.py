@@ -61,7 +61,18 @@ import lean_lexer
 
 SCRIPTS = Path(__file__).resolve().parent
 DEFAULT_TREES = ("ArkLib/Research/", "ArkLib/Tests/ProximityPrize/")
-IMPORT = re.compile(r"^[ \t]*(?:(?:public|meta)[ \t]+)*import[ \t]+(?:all[ \t]+)?([^\n]+)", re.M)
+# An `import` line: optional `public`/`meta` modifiers, the `import` keyword,
+# an optional `all`, then the module names on that line (possibly none: the
+# list may continue on the following lines). Mirrors the `_IMPORT_LINE` in
+# scripts/check-research-boundary.py.
+IMPORT = re.compile(
+    r"[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$")
+# A continuation line that starts with one of these is the next command, not
+# another module name. Same list as scripts/check-research-boundary.py.
+NEXT_COMMAND = re.compile(
+    r"(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
+    r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
+    r"structure|class|mutual|variable|universe|prelude|module|set_option|#)\b")
 MASK = (1 << 64) - 1
 MURMUR = 0xC6A4A7935BD1E995
 SIDECAR = ".source-hash"
@@ -101,9 +112,39 @@ def module_path(name: str) -> str:
 
 
 def parse_imports(text: str) -> list[str]:
-    """Source paths of the `ArkLib` modules a file imports."""
+    """Source paths of the `ArkLib` modules a file imports.
+
+    Lean's import grammar is `public? meta? "import " all? ident`: the symbol
+    consumes the newline, so module names may sit on the lines after `import`,
+    past blank or comment-only lines (comments and string text are blanked by
+    the lexer, so those lines arrive empty). Collect those continuation lines
+    until a line starting with a command keyword.
+    """
     live, _ = lean_lexer.live_text(text)
-    return [module_path(name) for group in IMPORT.findall(live) for name in group.split()
+    lines = live.splitlines()
+    found: list[str] = []
+    for index, line in enumerate(lines):
+        match = IMPORT.match(line)
+        if not match:
+            continue
+        tokens = match.group(1).split()
+        if tokens and tokens[0] == "all":
+            tokens = tokens[1:]
+        found.extend(tokens)
+        cursor = index + 1
+        while cursor < len(lines):
+            stripped = lines[cursor].strip()
+            if not stripped:
+                cursor += 1
+                continue
+            if NEXT_COMMAND.match(stripped):
+                break
+            tokens = stripped.split()
+            if tokens and tokens[0] == "all":
+                tokens = tokens[1:]
+            found.extend(tokens)
+            cursor += 1
+    return [module_path(name) for name in found
             if name == "ArkLib" or name.startswith("ArkLib.")]
 
 

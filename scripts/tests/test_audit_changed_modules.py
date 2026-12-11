@@ -40,6 +40,42 @@ class ParseImports(unittest.TestCase):
             A, LIB, "ArkLib/Research/ProximityGap/Frontier/_Under.lean",
             "ArkLib/Research/ProximityGap/3Fold.lean", C, D])
 
+    def test_multiline_imports_are_not_dropped(self):
+        # Lean's import grammar consumes the newline, so module names may sit
+        # on the lines after `import`, past blank or comment-only lines, and
+        # `all` may sit on its own line too. Real files in this repo use the
+        # bare-`import` form, e.g. ArkLib/Tests/.../FirstOrder/Squarefree.lean.
+        text = (
+            "import ArkLib.Data.Lib\n"
+            "  ArkLib.Data.Nat\n"
+            "import\n"
+            "  ArkLib.Data.Int\n"
+            "import ArkLib.Data.Bool\n"
+            "\n"
+            "  ArkLib.Data.Char\n"
+            "import all\n"
+            "  ArkLib.Data.String\n"
+            "import ArkLib.Data.List -- trailing comment\n"
+            "  ArkLib.Data.Option\n"
+            "theorem t : True := trivial\n")
+        self.assertEqual(audit.parse_imports(text), [
+            "ArkLib/Data/Lib.lean", "ArkLib/Data/Nat.lean",
+            "ArkLib/Data/Int.lean", "ArkLib/Data/Bool.lean",
+            "ArkLib/Data/Char.lean", "ArkLib/Data/String.lean",
+            "ArkLib/Data/List.lean", "ArkLib/Data/Option.lean"])
+
+    def test_continuation_stops_at_the_next_command(self):
+        # A line starting with a command keyword is not another module name,
+        # even when it mentions an ArkLib module.
+        text = (
+            "import ArkLib.Data.Lib\n"
+            "open ArkLib.Data.Nat\n"
+            "import ArkLib.Data.Int\n"
+            "theorem t : True := trivial\n"
+            "def f := ArkLib.Data.Bool.foo\n")
+        self.assertEqual(audit.parse_imports(text), [
+            "ArkLib/Data/Lib.lean", "ArkLib/Data/Int.lean"])
+
 
 class CacheIsolation(unittest.TestCase):
     def test_target_sidecars_stay_private(self):
