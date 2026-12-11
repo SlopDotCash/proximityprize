@@ -22,19 +22,21 @@ export function CopyCommand({ command }: { command: string }) {
   }
 
   function fallback() {
+    const ta = document.createElement("textarea");
     try {
-      const ta = document.createElement("textarea");
       ta.value = command;
       ta.style.position = "fixed";
       ta.style.top = "-9999px";
       ta.setAttribute("readonly", "");
       document.body.appendChild(ta);
       ta.select();
-      const success = document.execCommand("copy");
-      document.body.removeChild(ta);
-      if (success) flash();
+      if (document.execCommand("copy")) flash();
     } catch {
       /* clipboard unavailable — the command stays selectable for manual copy */
+    } finally {
+      // Remove the temporary textarea even when select/copy throws, or
+      // every failed attempt leaves one behind in the document.
+      ta.remove();
     }
   }
 
