@@ -39,6 +39,9 @@ Caveats:
   prose that starts with a declaration keyword and whole parked files
   wrapped in a block comment never enter the catalog. A string literal that
   merely contains `/-` does not open a comment.
+* Lines inside a multi-line string literal are skipped, using the same
+  lexer: declaration-shaped text in a string is data, not a declaration,
+  and must not enter the catalog or move the namespace stack.
 """
 
 from __future__ import annotations
@@ -54,7 +57,7 @@ from common import DEFAULT_DECLARATIONS_JSON, DEFAULT_LEAN_ROOTS, REPO_ROOT, wri
 # test files use the same path convention.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import lean_lexer
+import lean_lexer  # noqa: E402
 
 import re
 
@@ -222,11 +225,15 @@ def parse_file(path: Path) -> list[dict]:
     in_doc = False
     doc_depth = 0
     doc_buf: list[str] = []
-    # Comment mask from the shared Lean lexer (the same lexing the CI source
-    # gates use): 1 where a character sits inside a comment or docstring.
+    # One reading from the shared Lean lexer (the same lexing the CI source
+    # gates use). The comment mask is 1 where a character sits inside a
+    # comment or docstring; the top-level literal spans mark string data, so
+    # a line that starts inside one cannot start a declaration.
     # Line start offsets come from `splitlines(keepends=True)` so they stay
     # aligned with `lines` whatever line terminators the file uses.
-    comment = lean_lexer.lex(text).comment_mask()
+    reading = lean_lexer.lex(text)
+    comment = reading.comment_mask()
+    literal_spans = reading.strings
     line_starts: list[int] = []
     offset = 0
     for chunk in text.splitlines(keepends=True):
@@ -266,13 +273,22 @@ def parse_file(path: Path) -> list[dict]:
                 return None
         return name, tail
 
+    span_index = 0
     for idx, raw in enumerate(lines, start=1):
+        line_start = line_starts[idx - 1]
+        # A line that starts inside a multi-line string literal is string
+        # data: not a command, declaration, or docstring.
+        while span_index < len(literal_spans) and literal_spans[span_index][1] <= line_start:
+            span_index += 1
+        if span_index < len(literal_spans):
+            start, end = literal_spans[span_index]
+            if start < line_start < end:
+                continue
         # Whether this line starts inside a block comment opened on an
         # earlier line (the line terminator ending the previous line is
         # masked as comment exactly then), and whether its first
         # non-whitespace character sits inside a comment. The lexer's mask
         # handles nesting and ignores `/-` inside string literals.
-        line_start = line_starts[idx - 1]
         started_in_comment = line_start > 0 and comment[line_start - 1] == 1
         first_non_ws = line_start + (len(raw) - len(raw.lstrip()))
         in_comment = bool(raw.strip()) and comment[first_non_ws] == 1
