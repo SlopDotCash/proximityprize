@@ -26,4 +26,20 @@ if ./scripts/lake-locked.sh exe retiredsweep --root RetiredProbabilityTestFixtur
   echo "ERROR: baseline bypassed native probability retirement" >&2
   exit 1
 fi
+# A malformed baseline must not be silently replaced: that would let
+# --update-baseline grow the ledger past the refuse-to-grow check above.
+printf '{"retired": "oops-not-an-array"}\n' > "$fixture_tmp/malformed.json"
+cp "$fixture_tmp/malformed.json" "$fixture_tmp/malformed.before"
+set +e
+./scripts/lake-locked.sh exe retiredsweep --root RetiredProbabilityTestFixtures.Retired \
+    --update-baseline --baseline "$fixture_tmp/malformed.json" \
+    >"$fixture_tmp/malformed.log" 2>&1
+malformed_status=$?
+set -e
+if [ "$malformed_status" -ne 2 ]; then
+  echo "ERROR: malformed baseline update exited $malformed_status, expected 2" >&2
+  cat "$fixture_tmp/malformed.log" >&2
+  exit 1
+fi
+cmp "$fixture_tmp/malformed.before" "$fixture_tmp/malformed.json"
 echo "Native probability retirement fixtures passed"
