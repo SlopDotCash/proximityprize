@@ -72,6 +72,19 @@ def main() -> int:
     missing = sorted(path for path in canonical_paths if path not in tracked or not (ROOT / path).is_file())
     if missing:
         raise SystemExit("Canonical upstream files are missing:\n" + "\n".join(missing))
+    # `git ls-files` still lists tracked modules deleted from the worktree
+    # with the deletion unstaged; generating from it would import (or glob)
+    # modules that no longer exist. The generated umbrellas themselves are
+    # exempt: recreating them is this script's job, as is the retained
+    # source in EXCLUDED, which no surface imports.
+    generated = {"ArkLib/Extensions.lean", "ArkLib/Downstream.lean"}
+    deleted = sorted(path for path in tracked - EXCLUDED - generated
+                     if not (ROOT / path).is_file())
+    if deleted:
+        raise SystemExit(
+            "Tracked ArkLib modules are missing from the worktree; stage the "
+            "deletion (git rm) or restore them before generating imports:\n"
+            + "\n".join(deleted))
     canonical = {module_name(path) for path in canonical_paths}
     specialized = {path for path in tracked if specialized_path(path)}
     extensions = {module_name(path)
