@@ -57,7 +57,10 @@ def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
             if not match:
                 continue
             target = match.group(1).strip()
-            if not is_module(target) or target in built:
+            # Logs are read oldest first, so a later sample of the same
+            # module is its latest compile time and replaces the
+            # earlier one instead of being skipped as already seen.
+            if not is_module(target):
                 continue
             seconds, decimals = parse_duration(match.group(2), match.group(3))
             built[target] = {"seconds": seconds, "decimals": decimals}
