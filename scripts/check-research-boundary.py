@@ -28,6 +28,10 @@ _NEXT_COMMAND = re.compile(
     r'opaque|abbrev|noncomputable|private|protected|instance|example|inductive|'
     r'structure|class|mutual|variable|universe|prelude|module|set_option|#|'
     r'attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|infixl|infixr|infix|prefix|postfix|initialize)\b)')
+# A line is still part of an import list only when every token on it is a
+# Lean name (a possibly qualified module name, e.g. `ArkLib.Foo` or
+# `«Research».Secret`); anything else ends the list.
+_MODULE_TOKEN = re.compile(lean_lexer.NAME)
 _IMPORT_LINE = re.compile(
     r'[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$')
 
@@ -65,7 +69,9 @@ def _import_continuation(lines: list[str], start: int) -> list[tuple[int, str]]:
     may follow them (as may the `all` keyword); keep skipping them until a
     line with a token or the next command. The import command takes a list
     of modules, so a research module may also sit on a later line even when
-    the `import` line already named one.
+    the `import` line already named one. Only lines whose every token is a
+    Lean name can still be part of the list, so a line that is not a list of
+    module names (e.g. `x := 1`) ends the walk instead of being swallowed.
     """
     modules: list[tuple[int, str]] = []
     cursor = start
@@ -79,6 +85,8 @@ def _import_continuation(lines: list[str], start: int) -> list[tuple[int, str]]:
         tokens = stripped.split()
         if tokens and tokens[0] == 'all':
             tokens = tokens[1:]
+        if not all(_MODULE_TOKEN.fullmatch(token) for token in tokens):
+            break
         modules.extend((cursor + 1, module) for module in tokens)
         cursor += 1
     return modules
