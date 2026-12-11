@@ -30,6 +30,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cerrno>
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
@@ -248,12 +249,32 @@ void print_set(uint32_t mask) {
   std::cout << "}";
 }
 
+bool parse_int(const char* arg, long* value) {
+  if (!arg || !*arg) return false;
+  char* end = nullptr;
+  errno = 0;
+  const long v = std::strtol(arg, &end, 10);
+  if (errno || end == arg || *end != '\0') return false;
+  *value = v;
+  return true;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
-  const int degree = argc > 1 ? std::atoi(argv[1]) : 7;
-  const int workers = argc > 2 ? std::atoi(argv[2]) : 4;
-  if (degree < 1 || 3 * degree > ORDER || workers < 1) return 2;
+  long degree_in = 7, workers_in = 4;
+  if (argc > 3 || (argc > 1 && !parse_int(argv[1], &degree_in)) ||
+      (argc > 2 && !parse_int(argv[2], &workers_in))) {
+    std::cerr << "usage: mu32_orbits [degree] [workers] (integers only)\n";
+    return 2;
+  }
+  if (degree_in < 1 || 3 * degree_in > ORDER || workers_in < 1 ||
+      workers_in > 1024) {
+    std::cerr << "need 1<=degree with 3*degree<=32 and 1<=workers<=1024\n";
+    return 2;
+  }
+  const int degree = static_cast<int>(degree_in);
+  const int workers = static_cast<int>(workers_in);
 
   const auto representatives = affine_orbit_representatives(degree);
   std::cout << "degree=" << degree
