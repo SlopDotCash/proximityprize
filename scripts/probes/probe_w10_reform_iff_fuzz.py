@@ -33,7 +33,7 @@ import itertools
 import random
 import sys
 
-from sympy import GF, ZZ, Poly, symbols, prod, gcd
+from sympy import GF, ZZ, Poly, symbols, gcd
 
 x = symbols("x")
 random.seed(466)
@@ -143,6 +143,22 @@ def part2():
     return len(ce) > 0
 
 
+def poly_product(factors, dom):
+    """Multiply Poly factors without losing the domain.
+
+    sympy's prod() starts from int 1, and ``1 * Poly`` over GF(p) silently
+    coerces the product to ZZ, so part 3's complement polynomials were the
+    wrong polynomials: the "complete n=16 check" reported 4 spurious
+    mismatches at p=17 (and a realizable count of 56 instead of 584) and
+    exited 1, looking like a refutation of the candidate iff. Start from the
+    domain's unit instead, as factor_pairs() already does.
+    """
+    acc = Poly(1, x, domain=dom)
+    for factor in factors:
+        acc = acc * factor
+    return acc
+
+
 def part3():
     print("== PART 3: FS instantiation, complete at n = 16 (all C(16,10) complements) ==")
     ok = True
@@ -169,8 +185,8 @@ def part3():
         realizable, checks, mism = 0, 0, 0
         for A in itertools.combinations(range(n), 10):
             B = [j for j in range(n) if j not in A]
-            P = prod(Poly(x - roots[j], x, domain=dom) for j in A)
-            Q = prod(Poly(x - roots[j], x, domain=dom) for j in B)
+            P = poly_product((Poly(x - roots[j], x, domain=dom) for j in A), dom)
+            Q = poly_product((Poly(x - roots[j], x, domain=dom) for j in B), dom)
             # scanner residual test: deg(x^12 rem P_A) <= 8
             lhs = Poly(x**12, x, domain=dom).rem(P).degree() <= 8
             # window test: Q_i = 0 for i in [u+1, 2u-1] = [3,3]
