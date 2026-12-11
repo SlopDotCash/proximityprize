@@ -102,6 +102,13 @@ class ResearchCoverage(unittest.TestCase):
                                     [(3, 'ArkLib.Research.Secret')]),
             'legacy root': ('import\n  «Research».Secret\n',
                             [(2, '«Research».Secret')]),
+            # From PR #1162.
+            'pr1162 blank line': ('import\n\n  ArkLib.Research.Secret\n',
+                                  [(3, 'ArkLib.Research.Secret')]),
+            'pr1162 comment line': ('import\n-- note\n  ArkLib.Research.Secret\n',
+                                    [(3, 'ArkLib.Research.Secret')]),
+            'pr1162 all then blank line': ('module\nimport all\n\nArkLib.Research.Secret\n',
+                                           [(4, 'ArkLib.Research.Secret')]),
             'blank line between': ('import\n\n  ArkLib.Research.Secret\n',
                                    [(3, 'ArkLib.Research.Secret')]),
             'line comment between': ('import\n-- why the gap\n  ArkLib.Research.Secret\n',
