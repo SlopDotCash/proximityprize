@@ -107,6 +107,19 @@ class ConsolidationTests(unittest.TestCase):
         errors, _ = self.run_check()
         self.assertTrue(any("Missing local import" in error for error in errors))
 
+    def test_duplicate_module_name_from_dotted_file_is_reported(self):
+        self.write(
+            "ArkLib/Research/ProximityGap.Client.lean", "import ArkLib.Retired\n"
+        )
+        errors, _ = self.run_check()
+        self.assertTrue(
+            any(
+                "Duplicate local module source: "
+                "ArkLib.Research.ProximityGap.Client" in error
+                for error in errors
+            )
+        )
+
     def test_obsolete_local_roots_are_missing_imports_not_external_dependencies(self):
         for module in ("Research.Client", "ProximityPrize.Extensions.Proof", "ArkLibTest.Client"):
             with self.subTest(module=module):

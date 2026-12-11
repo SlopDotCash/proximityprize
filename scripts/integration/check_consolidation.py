@@ -149,10 +149,24 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
         if directory.is_dir():
             for path in directory.rglob("*.lean"):
                 relative = path.relative_to(ROOT).as_posix()
-                sources[module_name(relative)] = relative
+                module = module_name(relative)
+                if module in sources:
+                    errors.append(
+                        f"Duplicate local module source: {module}: "
+                        f"{sources[module]} and {relative}"
+                    )
+                else:
+                    sources[module] = relative
     for name in SOURCE_ROOTS:
         if (ROOT / f"{name}.lean").is_file():
-            sources[name] = f"{name}.lean"
+            relative = f"{name}.lean"
+            if name in sources:
+                errors.append(
+                    f"Duplicate local module source: {name}: "
+                    f"{sources[name]} and {relative}"
+                )
+            else:
+                sources[name] = relative
     graph = {}
     canonical_modules = {module_name(p) for p in canonical} | {"ArkLib"}
     for name, relative in sorted(sources.items()):
