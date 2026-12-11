@@ -6,6 +6,15 @@ cd "$repo_dir"
 
 # Authored assets and generated output have separate homes.
 DEST="build/site"
+# Refuse a symlinked output path (as blueprint-ci.py does) instead of copying
+# the library and docs through the link, outside the repository.
+if [ -L build ] || [ -L "$DEST" ]; then
+    echo "Error: $DEST must not be a symlink." >&2
+    exit 1
+fi
+# Clear the previous build so deleted or renamed pages do not survive into
+# the assembled site (and get the global nav injected and deployed).
+rm -rf -- "$DEST"
 mkdir -p "$DEST"
 cp -a website/library/. "$DEST/"
 
