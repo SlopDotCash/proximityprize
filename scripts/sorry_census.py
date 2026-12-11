@@ -18,7 +18,10 @@ A token is classified as:
          or a live use of the core API that builds `sorryAx` (`mkSorry`, ...).
          `sorryAx` is the kernel axiom both `sorry` and `admit` elaborate to
          (Lean `Init/Prelude.lean`); writing it directly is a hole and must not
-         slip past the `sorry` word-boundary match.
+         slip past the `sorry` word-boundary match. A token inside a `«...»`
+         quoted identifier is a name, not a hole: `def «sorry» : Nat := 1`
+         and `def x : Nat := «sorry»` introduce or reference a declaration
+         named `sorry` and elaborate no axiom.
          `exact?` / `apply?` with the library-search `all` option left on
          (`+all`, `(all := true)`, `(config := { all := true })`, and the
          same after a later override) are holes too: on Lean v4.30.0-rc2
@@ -480,9 +483,14 @@ def census(root: Path) -> list[dict]:
             m = DECL_RE.match(ln)
             if m:
                 decls.append((idx, m.group(1), m.group(2)))
-        matches = [(m.start(1), m.group(1)) for m in TOKEN_RE.finditer(text)]
+        # A token inside a `«...»` quoted identifier is a name, not a hole
+        # (the library-search tokens already exclude quoted spans the same
+        # way); an unterminated `«` yields no span, so nothing is hidden.
+        quoted = _quoted_spans(text, mask)
+        matches = [(m.start(1), m.group(1)) for m in TOKEN_RE.finditer(text)
+                   if not _in_span(m.start(1), quoted)]
         matches += [(m.start(1), m.group(1)) for m in SORRY_API_RE.finditer(text)
-                    if not mask[m.start(1)]]
+                    if not mask[m.start(1)] and not _in_span(m.start(1), quoted)]
         matches += library_search_admit_tokens(text, mask)
         for start, token in sorted(matches):
             line_no = text.count("\n", 0, start)
