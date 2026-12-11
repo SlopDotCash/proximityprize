@@ -67,6 +67,28 @@ class WebNavigationTests(unittest.TestCase):
             NAV.inject_nav(str(site), str(site))
             self.assertEqual(document.read_text(), html)
 
+    def test_uppercase_head_and_body_get_styled_nav_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = self.fixture(directory)
+            document = site / "docs/Upper.html"
+            document.write_text("<HTML><HEAD></HEAD><BODY>API</BODY></HTML>")
+            NAV.inject_nav(str(site), str(site))
+            html = document.read_text()
+            self.assertEqual(html.count('id="arklib-global-nav"'), 1)
+            self.assertEqual(html.count("global_nav.css"), 1)
+            NAV.inject_nav(str(site), str(site))
+            self.assertEqual(document.read_text(), html)
+
+    def test_bodyless_fragment_is_left_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = self.fixture(directory)
+            document = site / "docs/fragment.html"
+            original = "<html><head></head><p>fragment</p></html>"
+            document.write_text(original)
+            NAV.inject_nav(str(site), str(site))
+            NAV.inject_nav(str(site), str(site))
+            self.assertEqual(document.read_text(), original)
+
     def test_navigation_does_not_rewrite_symlinked_html(self):
         with tempfile.TemporaryDirectory() as directory:
             site = self.fixture(directory)
