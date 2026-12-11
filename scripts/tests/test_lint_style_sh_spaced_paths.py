@@ -6,10 +6,13 @@ tracked `ArkLib/Has Space.lean` arrived as the two arguments
 `ArkLib/Has` and `Space.lean`, and a non-ASCII name arrived in git's
 quoted form (`"ArkLib/Caf\\303\\251.lean"`). Either way the real file
 was never linted. The selection is now NUL-delimited end to end, as in
-`update-style-exceptions.sh`.
+`update-style-exceptions.sh`, and paths stay as bytes so that a
+non-UTF-8 filename (e.g. a raw 0xff byte) cannot crash the selector
+with a `UnicodeDecodeError`.
 """
 
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -45,6 +48,13 @@ class LintStyleShSpacedPaths(unittest.TestCase):
             for name in ("Foo.lean", "Has Space.lean", "Café.lean"):
                 (root / "ArkLib" / name).write_text(
                     "theorem fixture : True := trivial\n", encoding="utf-8")
+            # A filename that is not valid UTF-8 at all (raw 0xff byte).
+            fd = os.open(os.path.join(os.fsencode(root), b"ArkLib/\xff.lean"),
+                         os.O_CREAT | os.O_WRONLY, 0o644)
+            try:
+                os.write(fd, b"theorem fixture : True := trivial\n")
+            finally:
+                os.close(fd)
             git("add", "-A")
 
             result = subprocess.run(
@@ -53,9 +63,12 @@ class LintStyleShSpacedPaths(unittest.TestCase):
 
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             argv = json.loads((root / "lint-argv.json").read_text(encoding="utf-8"))
+            # The stub records argv as decoded by Python (surrogateescape),
+            # so the raw 0xff byte shows up as the lone surrogate \\udcff.
             self.assertEqual(
                 sorted(argv),
-                ["ArkLib/Café.lean", "ArkLib/Foo.lean", "ArkLib/Has Space.lean"],
+                ["ArkLib/Café.lean", "ArkLib/Foo.lean", "ArkLib/Has Space.lean",
+                 "ArkLib/\udcff.lean"],
             )
 
 
