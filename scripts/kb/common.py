@@ -67,6 +67,19 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         if i >= len(text) or text[i] != "{":
             continue
         i += 1
+        if entry_type in {"comment", "preamble", "string"}:
+            # These BibTeX directives are not bibliography entries and have
+            # no citation key: scanning for the first comma would swallow
+            # the following entry into a bogus key. Skip the balanced body
+            # (BibTeX requires braces to balance, even inside quotes).
+            depth = 1
+            while i < len(text) and depth > 0:
+                if text[i] == "{":
+                    depth += 1
+                elif text[i] == "}":
+                    depth -= 1
+                i += 1
+            continue
         key_start = i
         while i < len(text) and text[i] != ",":
             i += 1
