@@ -11,7 +11,13 @@
 #include <thread>
 #include <mutex>
 #include <atomic>
+#include <climits>
+#include <fstream>
+#include <string>
 typedef uint64_t u64; typedef unsigned __int128 u128; static u128 MASK;
+static bool parseIntArg(const char*s,int&out){ if(!*s)return false; char*e; long v=strtol(s,&e,10); if(*e||v<INT_MIN||v>INT_MAX)return false; out=(int)v; return true; }
+static bool parseU128Tok(const std::string&tok,u128&out){ if(tok.empty())return false; u128 x=0; for(char c:tok){ if(c<'0'||c>'9')return false; int d=c-'0'; if(x>((~(u128)0)-(u128)d)/10)return false; x=x*10+(u128)d; } out=x; return true; }
+static int fail(const char*msg){ fprintf(stderr,"error: %s\n",msg); return 1; }
 static int N,TS,SS; static u128 ell[64][64];
 static u64 rotl(u64 m,int r){u64 Mk=(N==64)?~0ull:((1ull<<N)-1); r%=N; if(!r)return m; return ((m<<r)|(m>>(N-r)))&Mk;}
 static u64 rev(u64 m){u64 r=0;for(int i=0;i<N;i++) if(m>>i&1) r|=1ull<<((N-i)%N);return r;}
@@ -35,8 +41,25 @@ struct W{ std::vector<E> v; int R[64],t[64],nr,nt; u128 d[16][64]; u64 T;
   }
 };
 int main(int argc,char**argv){
-  FILE*f=fopen(argv[1],"r"); int eb; if(fscanf(f,"%d %d",&N,&eb)!=2)return 1; MASK=(eb>=128)?~(u128)0:(((u128)1<<eb)-1); for(int a=0;a<N;a++)for(int b=0;b<N;b++){char buf[64]; if(fscanf(f,"%63s",buf)!=1)return 1; u128 x=0; for(char*q=buf;*q;q++)x=x*10+(*q-'0'); ell[a][b]=x;}
-  TS=atoi(argv[2]); SS=atoi(argv[3]); int nth=atoi(argv[4]);
+  if(argc!=5)return fail("usage: probe_mu32_modp_ratio_search TABLE |T| SIZE THREADS");
+  int nth; if(!parseIntArg(argv[2],TS)||!parseIntArg(argv[3],SS)||!parseIntArg(argv[4],nth))return fail("arguments must be integers");
+  // dfs sorts on fingerprint coordinates 1 and 2 and d has 16 rows, so |T| outside 3..16
+  // reads uninitialized d[1]/d[2] or writes past d; the subset mask is 32 bits wide.
+  if(TS<3||TS>16)return fail("|T| must be between 3 and 16");
+  if(SS<1||SS>16)return fail("subset size must be between 1 and 16");
+  if(nth<1||nth>1024)return fail("thread count must be between 1 and 1024");
+  std::ifstream in(argv[1]); if(!in)return fail("cannot open table file");
+  std::string tok; int eb;
+  if(!(in>>tok)||!parseIntArg(tok.c_str(),N)||!(in>>tok)||!parseIntArg(tok.c_str(),eb))return fail("malformed table header");
+  if(N<1||N>64)return fail("table N must be between 1 and 64");
+  // eb is the 2-adic valuation of p-1: eb<=0 makes MASK 0 (every pair a hit),
+  // and a negative eb is an undefined shift.
+  if(eb<1||eb>128)return fail("table fingerprint width must be between 1 and 128");
+  MASK=(eb>=128)?~(u128)0:(((u128)1<<eb)-1);
+  if(N-TS>32)return fail("complement N-|T| exceeds the 32-bit subset mask");
+  if(N-TS<2*SS)return fail("complement too small for two disjoint subsets of the requested size");
+  for(int a=0;a<N;a++)for(int b=0;b<N;b++){ if(!(in>>tok)||!parseU128Tok(tok,ell[a][b]))return fail("malformed or missing table entry"); }
+  if(in>>tok)return fail("trailing data after table entries");
   std::vector<u64> Ts; { std::vector<int> idx(TS); for(int i=0;i<TS;i++)idx[i]=i;
     while(true){ u64 m=0; for(int i:idx)m|=1ull<<i; if(canon(m))Ts.push_back(m);
       int i=TS-1; while(i>=1&&idx[i]==N-TS+i)i--; if(i<1)break; idx[i]++; for(int j=i+1;j<TS;j++)idx[j]=idx[j-1]+1; } }
