@@ -4,10 +4,10 @@
 #
 # Usage:  ./scripts/ci-sorry-census.sh [--json census.json]
 #
-# The scanner strips Lean line-comments (-- ...) and nested block comments
-# (/- ... -/) before looking for `sorry` or `admit` tokens.  Matches inside
-# string literals are ignored by the simple heuristic of requiring the token
-# to appear as a standalone word boundary match.
+# The scanner decides what is live code with the shared Lean lexer
+# (scripts/lean_lexer.py), like scripts/sorry_census.py, so a comment marker
+# inside a string literal or a quote inside a character literal cannot mask
+# the live `sorry`/`admit` tokens that follow it.
 #
 # Implements requirement (2) of issue #47.
 set -euo pipefail
@@ -36,50 +36,28 @@ scan_file() {
   python3 -c "
 import re, sys
 
+sys.path.insert(0, sys.argv[2])
+import lean_lexer
+
 path = sys.argv[1]
 with open(path, encoding='utf-8', errors='replace') as fh:
     text = fh.read()
 
-# Build per-char comment mask
-mask = [False] * len(text)
-i, n, depth = 0, len(text), 0
-while i < n:
-    if depth == 0 and text[i:i+2] == '--':
-        j = text.find('\n', i)
-        if j == -1: j = n
-        for k in range(i, j): mask[k] = True
-        i = j
-    elif text[i:i+2] == '/-':
-        depth += 1
-        mask[i] = True
-        if i+1 < n: mask[i+1] = True
-        i += 2
-    elif depth > 0 and text[i:i+2] == '-/':
-        depth -= 1
-        mask[i] = True
-        if i+1 < n: mask[i+1] = True
-        i += 2
-    else:
-        if depth > 0:
-            mask[i] = True
-        i += 1
+# A character counts as live when it is code in at least one reading of the
+# file (see lean_lexer.explore); past the exploration budget nothing is
+# masked, so the census fails closed instead of hiding holes.
+readings, exhausted = lean_lexer.explore(text)
+live = bytes([1]) * len(text) if exhausted else lean_lexer.live_mask(readings)
 
-# Also mask string literals (simple: single-line \" ... \")
-in_string = False
-for i, ch in enumerate(text):
-    if ch == '\"' and not mask[i]:
-        in_string = not in_string
-    if in_string:
-        mask[i] = True
-
-# Search for sorry/admit as whole-word tokens outside masked regions
-token_re = re.compile(r'\b(sorry|admit)\b')
+# Search for sorry/admit as whole Lean identifiers in live code, so quoted
+# or primed names such as «sorry» and sorry' are not holes.
+token_re = re.compile(lean_lexer.ID_START + r'(sorry|admit)' + lean_lexer.ID_END)
 for m in token_re.finditer(text):
-    if mask[m.start()]:
+    if not live[m.start(1)]:
         continue
-    line_no = text.count('\n', 0, m.start()) + 1
+    line_no = text.count('\n', 0, m.start(1)) + 1
     print(f'{path}:{line_no}:{m.group(1)}')
-" "$f"
+" "$f" "$REPO_ROOT/scripts"
 }
 
 # ---------------------------------------------------------------------------
