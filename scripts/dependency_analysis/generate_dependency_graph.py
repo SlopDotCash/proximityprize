@@ -16,10 +16,12 @@ import argparse
 def find_lean_files(root_dir: str) -> List[str]:
     """Find all .lean files in the given directory."""
     lean_files = []
+    skip_dirs = {'.lake', '.git', '.cursor', '.claude', '.vscode'}
     for root, dirs, files in os.walk(root_dir):
-        # Skip .lake and other build directories
-        if any(skip in root for skip in ['.lake', '.git', '.cursor', '.claude', '.vscode']):
-            continue
+        # Prune build/tool directories by exact name, so a directory such
+        # as .github or x.git, or a checkout under a .lake-* ancestor, is
+        # still scanned.
+        dirs[:] = [name for name in dirs if name not in skip_dirs]
         for file in files:
             if file.endswith('.lean'):
                 lean_files.append(os.path.join(root, file))
