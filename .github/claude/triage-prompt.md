@@ -50,7 +50,8 @@ Pick exactly one:
     comments, dead-link fixes, comment corrections that match actual
     behavior. Never Lean proof, definition, statement, or build changes.
   - Touches none of: `.github/`, `docs/research/proximity-gap/DISPROOF_LOG.md`, `CLAUDE.md`,
-    `AGENTS.md`, `lean-toolchain`, `lakefile*`, `.gitmodules`.
+    `AGENTS.md`, `lean-toolchain`, `lakefile*`, `lake-manifest.json`,
+    `.gitmodules`.
     (A deterministic gate also enforces this; do not rely on it.)
   When in any doubt at all, do not choose `auto_merge`.
 
