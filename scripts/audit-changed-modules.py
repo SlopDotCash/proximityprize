@@ -160,8 +160,12 @@ def parse_imports(text: str) -> list[str]:
                 tokens = tokens[1:]
             found.extend(tokens)
             cursor += 1
+    # A dot-free quoted component is that component's plain name, so an
+    # escaped root (`«ArkLib».Foo`) imports the same module as `ArkLib.Foo`;
+    # `«ArkLib.Foo».Bar` is one atomic component and is not a local import.
     return [module_path(name) for name in found
-            if name == "ArkLib" or name.startswith("ArkLib.")]
+            if name in ("ArkLib", "«ArkLib»")
+            or name.startswith(("ArkLib.", "«ArkLib»."))]
 
 
 def lake_text_hash(data: bytes) -> str:

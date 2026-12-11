@@ -81,6 +81,20 @@ class ParseImports(unittest.TestCase):
             audit.parse_imports("import ArkLib.«Foo.Bar»\nimport ArkLib.Foo.Bar\n"),
             ["ArkLib/Foo.Bar.lean", "ArkLib/Foo/Bar.lean"])
 
+    def test_keeps_imports_with_an_escaped_root_component(self):
+        # Lean treats a dot-free quoted component as that component's plain
+        # name, so `«ArkLib».Foo` imports the same module as `ArkLib.Foo`
+        # (the consolidation check canonicalizes it the same way). Dropping
+        # it would leave the importer out of the rebuild selection when the
+        # imported module changes.
+        text = (
+            "import «ArkLib».Research.ProximityGap.A\n"
+            "public import «ArkLib»\n"
+            "import «ArkLib».Research.ProximityGap.«3Fold»\n"
+            "import «ArkLib.Foo».Bar\n")
+        self.assertEqual(audit.parse_imports(text), [
+            A, "ArkLib.lean", "ArkLib/Research/ProximityGap/3Fold.lean"])
+
 
 class CacheIsolation(unittest.TestCase):
     def test_target_sidecars_stay_private(self):
