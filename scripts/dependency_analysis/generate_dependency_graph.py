@@ -46,6 +46,8 @@ def parse_imports(file_path: str) -> List[str]:
                 rest = match.group(1)
                 # Block comments (nested, including /-- doc comments) are
             # dropped in the same pass; «...» content is kept verbatim.
+            if not match:
+                continue
             cleaned_chars = []
             in_quoted = False
             block_depth = 0
