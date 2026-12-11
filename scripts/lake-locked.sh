@@ -51,6 +51,26 @@ TIMEOUT="${LAKE_LOCKED_TIMEOUT_SECS:-7200}"
 SLOT_ROOT="${LAKE_LOCKED_SLOT_DIR:-$HOME/.cache/lake-build-slots}"
 CHECKOUT_LOCK="$REPO_ROOT/.lake/agent-build.lock"
 
+# Fail fast on a malformed knob: SLOTS=0 (or non-numeric) makes the slot loop
+# below spin forever while holding the checkout lock, deadlocking the whole
+# checkout, and HEARTBEAT_SECS=0/non-numeric makes `sleep` return at once so
+# the heartbeat loop busy-spins. Leading zeros are rejected too: bash
+# arithmetic would read them as octal. Magnitude is capped at 9 digits:
+# bash arithmetic is signed 64-bit, so a knob at or past 2^63 wraps to a
+# non-positive loop bound and spins the same way.
+check_knob() {
+  case "$2" in
+    ''|*[!0-9]*|0*|??????????*)
+      echo "lake-locked: $1 must be a positive integer of at most 9 digits, got '$2'" >&2
+      exit 2
+      ;;
+  esac
+}
+check_knob LAKE_LOCKED_SLOTS "$SLOTS"
+check_knob LAKE_LOCKED_STALE_SECS "$STALE"
+check_knob LAKE_LOCKED_HEARTBEAT_SECS "$HEARTBEAT_SECS"
+check_knob LAKE_LOCKED_TIMEOUT_SECS "$TIMEOUT"
+
 mkdir -p "$REPO_ROOT/.lake" "$SLOT_ROOT"
 
 now_s() { date +%s; }
@@ -142,7 +162,10 @@ heartbeat_lock "$CHECKOUT_LOCK"
 # 2. Machine-wide slot: caps concurrent builds across all checkouts.
 SLOT_LOCK=""
 while [[ -z "$SLOT_LOCK" ]]; do
-  for i in $(seq 1 "$SLOTS"); do
+  # Arithmetic loop, not `seq`: command substitution would materialise the
+  # whole 1..SLOTS list before the first iteration, so a huge SLOTS stalls
+  # here (holding the checkout lock) even when slot-1 is free.
+  for ((i = 1; i <= SLOTS; i++)); do
     slot="$SLOT_ROOT/slot-$i"
     if mkdir "$slot" 2>/dev/null; then
       now_s > "$slot/heartbeat"
