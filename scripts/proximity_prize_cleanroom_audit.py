@@ -294,24 +294,39 @@ def in_conclusion_position(live: str, position: int) -> bool:
             return False
         # An odd number of negations applying to this occurrence proves the
         # opposite of the prize predicate (`¬ P`, `True ∧ ¬ P`,
-        # `¬ (P ∧ True)`, `¬ ∀ n, P n`), not the predicate. Count only
-        # negations in this conjunct/arrow segment at this bracket level:
-        # `¬ Q ∧ P` and `P ∧ ¬ Q` keep their real conclusion, and a negation
-        # inside a binder type (`∀ h : ¬ Q, P`) ends at the binder comma,
-        # while one before the quantifier (`¬ ∀ n, P n`) scopes over the body.
-        segment = max((index for index in direct if index < anchor
-                       and live[index] in "∧→"), default=-1)
-        before = [index for index in direct if segment < index < anchor]
-        separator = max((index for index in before if live[index] in ",;"),
-                        default=segment)
-        negations = sum(live[index] == "¬" for index in before
-                        if index > separator)
-        quantifier = next((index for index in before
-                           if live[index] in "∀∃" and index < separator), None)
-        if quantifier is not None:
-            negations += sum(live[index] == "¬" for index in before
-                             if index < quantifier)
-        if negations % 2:
+        # `¬ (P ∧ True)`, `¬ ∀ n, P n`), not the predicate. Scan the prefix
+        # at this bracket level tracking polarity: a negation in prefix
+        # position flips it, a quantifier comma carries it into the body
+        # (so `∀ n, ¬ ∀ m, P m` and `¬ ∀ n, True ∧ P n` stay negated),
+        # while `∧`/`→` restart from the polarity at the start of the
+        # current body (so `¬ Q ∧ P` and `¬ Q → P` keep their conclusion)
+        # and negations inside a binder type (`∀ h : ¬ Q, P`) never apply.
+        polarity = body_polarity = 0
+        in_binder = False
+        prefix = True
+        for index in direct:
+            if index >= anchor:
+                break
+            char = live[index]
+            if char in ",;":
+                body_polarity = polarity
+                in_binder = False
+                prefix = True
+            elif in_binder:
+                continue
+            elif char == "¬" and prefix:
+                polarity ^= 1
+            elif char in "∀∃" and prefix:
+                in_binder = True
+            elif char in "∧→":
+                polarity = body_polarity
+                prefix = True
+            elif live.startswith("=>", index) or char == "↦":
+                body_polarity = polarity
+                prefix = True
+            elif not char.isspace():
+                prefix = False
+        if polarity:
             return False
         # Equality binds more tightly than conjunction. An equality in another
         # conjunct, e.g. `0 = 0 ∧ P`, must not hide a real prize conclusion.

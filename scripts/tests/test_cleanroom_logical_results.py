@@ -38,6 +38,8 @@ class LogicalResults(unittest.TestCase):
         for result in ("¬ mcaPrize 0", "True ∧ ¬ mcaPrize 0",
                        "(¬ mcaPrize 0) ∧ True", "¬ (mcaPrize 0 ∧ True)",
                        "∀ n, ¬ mcaPrize n", "¬ ∀ n, mcaPrize n",
+                       "∀ n, ¬ ∀ m, mcaPrize m", "∀ n, ¬ ∃ m, mcaPrize m",
+                       "¬ ∀ n, True ∧ mcaPrize n",
                        "¬¬¬ mcaPrize 0"):
             with self.subTest(result=result):
                 self.assertTrue(check(result))
@@ -47,6 +49,8 @@ class LogicalResults(unittest.TestCase):
                        "0 = 0 ∧ mcaPrize 0", "mcaPrize 0 ∧ 0 = 0",
                        "(True ∨ False) ∧ mcaPrize 0", "¬¬ mcaPrize 0",
                        "¬ True ∧ mcaPrize 0", "mcaPrize 0 ∧ ¬ True",
+                       "∀ n, ¬¬ ∀ m, mcaPrize m", "∀ h : ¬ True, mcaPrize 0",
+                       "¬ True → mcaPrize 0",
                        "mcaPrize (if 0 = 0 then 0 else 1)",
                        "(mcaPrize 0 ∨ True) ∧ mcaPrize 1"):
             with self.subTest(result=result):
