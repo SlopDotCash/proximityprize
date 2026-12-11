@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 from pathlib import Path, PurePosixPath
 
 from common import DEFAULT_CITATIONS_JSON, DEFAULT_REFERENCES_JSON, REPO_ROOT
@@ -30,8 +31,15 @@ def normalize_repo_path(raw_path: str) -> str:
 
     path = Path(raw_path)
     if path.is_absolute():
-        return path.resolve().relative_to(REPO_ROOT).as_posix()
-    return PurePosixPath(raw_path.replace("\\", "/")).as_posix()
+        resolved = path.resolve()
+        # A file outside the repository cites nothing here; keep its absolute
+        # form (which matches no citation entry) instead of raising.
+        if resolved.is_relative_to(REPO_ROOT):
+            return resolved.relative_to(REPO_ROOT).as_posix()
+        return resolved.as_posix()
+    # Collapse `.`/`..` segments lexically so a path that denotes a tracked
+    # file (`ArkLib/Data/../Basic.lean`) matches its citation entry.
+    return posixpath.normpath(PurePosixPath(raw_path.replace("\\", "/")).as_posix())
 
 
 def infer_keys_from_files(file_paths: list[str], citations_payload: dict[str, object]) -> set[str]:
