@@ -154,7 +154,17 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Scaffold missing paper/source files for every known BibTeX key",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.all_missing and args.key is not None:
+        parser.error("KEY and --all-missing are mutually exclusive")
+    if args.all_missing and args.force:
+        # Honouring --force here would overwrite every existing paper page
+        # with a stub; refusing is safer than silently ignoring the flag.
+        parser.error(
+            "--force cannot be combined with --all-missing; "
+            "use KEY --force to overwrite a single key"
+        )
+    return args
 
 
 def write_if_allowed(path: Path, content: str, force: bool) -> None:
