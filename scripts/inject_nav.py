@@ -50,21 +50,25 @@ def inject_nav(directory, root_dir):
                     if has_nav and has_css:
                         continue # Already injected
                     if re.search(r"<body\b", content, flags=re.IGNORECASE) is None:
-                            continue # Body-less fragment; nothing to inject into
+                        continue # Body-less fragment; nothing to inject into
 
-                    # Inject CSS link before </head>
+                    # Inject CSS link before the first </head>; later
+                    # occurrences may be script strings or samples, and HTML
+                    # tag names are case-insensitive like <body>.
                     if not has_css:
-                                content, css_inserted = re.subn(r"</head\s*>", lambda match: f"{css_link}{match[0]}", content, count=1, flags=re.IGNORECASE)
-                                has_css = bool(css_inserted)
-                    
+                        content, css_inserted = re.subn(
+                            r"</head\s*>", lambda match: f"{css_link}{match[0]}",
+                            content, count=1, flags=re.IGNORECASE)
+                        has_css = bool(css_inserted)
+
                     # Inject Nav HTML after <body>
                     if not has_nav:
-                                nav_html = GLOBAL_NAV_HTML.format(root=rel_root)
-                                if not has_css:
-                                    nav_html = css_link + nav_html
-                            content = re.sub(r"(<body\b[^>]*>)", lambda match: match[1] + nav_html,
-                                     content, count=1, flags=re.IGNORECASE)
-                    
+                        nav_html = GLOBAL_NAV_HTML.format(root=rel_root)
+                        if not has_css:
+                            nav_html = css_link + nav_html
+                        content = re.sub(r"(<body\b[^>]*>)", lambda match: match[1] + nav_html,
+                                         content, count=1, flags=re.IGNORECASE)
+
                     with open(file_path, "w", encoding="utf-8") as f:
                         f.write(content)
                         

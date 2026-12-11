@@ -92,6 +92,21 @@ class WebNavigationTests(unittest.TestCase):
             NAV.inject_nav(str(site), str(site))
             self.assertEqual(document.read_text(), original)
 
+    def test_navigation_injects_one_css_link_for_uppercase_head_and_script_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = self.fixture(directory)
+            document = site / "docs/ArkLib/Basic.html"
+            document.parent.mkdir(parents=True)
+            document.write_text(
+                '<HTML><HEAD></HEAD><BODY>'
+                '<script>var sample = "</head>";</script>'
+                '</BODY></HTML>')
+            NAV.inject_nav(str(site), str(site))
+            html = document.read_text()
+            self.assertEqual(html.count("global_nav.css"), 1)
+            self.assertEqual(html.count('id="arklib-global-nav"'), 1)
+            self.assertIn('var sample = "</head>";', html)
+
     def test_navigation_does_not_rewrite_symlinked_html(self):
         with tempfile.TemporaryDirectory() as directory:
             site = self.fixture(directory)
