@@ -102,6 +102,85 @@ class ConsolidationTests(unittest.TestCase):
         errors, _ = self.run_check()
         self.assertTrue(any("imports downstream/test source" in error for error in errors))
 
+    def test_canonical_import_of_downstream_source_on_continuation_line_is_rejected(self):
+        # A downstream module listed after a same-line module escaped the old
+        # single-line import regex, so the canonical/downstream boundary check
+        # never saw it. Same Lean import grammar as open PR #873 / #905 cover
+        # in the other import-list tools.
+        self.write("ArkLib/Base.lean",
+                   "module\npublic import ArkLib.Base\n"
+                   "  ArkLib.Research.ProximityGap.Client\n")
+        errors, _ = self.run_check()
+        self.assertIn("Canonical module imports downstream/test source: "
+                      "ArkLib/Base.lean -> ArkLib.Research.ProximityGap.Client", errors)
+
+    def test_imports_follow_continuation_lines(self):
+        source = (
+            "import ArkLib.Base\n"
+            "  ArkLib.Other\n"
+            "import\n"
+            "  ArkLib.Research.ProximityGap.Client\n"
+            "import ArkLib.Data.Bool\n"
+            "\n"
+            "  ArkLib.Data.Char\n"
+            "import all\n"
+            "  ArkLib.Data.String\n"
+            "open ArkLib.Data.Nat\n"
+            "theorem t : True := trivial\n"
+        )
+        self.assertEqual(consolidation.imports(source), [
+            "ArkLib.Base", "ArkLib.Other",
+            "ArkLib.Research.ProximityGap.Client",
+            "ArkLib.Data.Bool", "ArkLib.Data.Char", "ArkLib.Data.String"])
+
+    def test_imports_stop_at_command_starts_after_imports(self):
+        # Review follow-up on this PR: `attribute`, `export`, `deriving`,
+        # `syntax`, `macro_rules` and `@[...]` lines after an import were
+        # swallowed as module names, so a file naming a Research module in
+        # one of those commands was reported as importing it.
+        source = (
+            "import ArkLib.Base\n"
+            "attribute [simp] ArkLib.Research.ProximityGap.Client\n"
+            "export ArkLib.Research.ProximityGap.Client (x)\n"
+            "deriving instance Repr for ArkLib.Research.ProximityGap.Client\n"
+            "syntax \"foo\" : term\n"
+            "macro_rules | `(term|foo) => `(1)\n"
+            "@[simp] ArkLib.Research.ProximityGap.Client\n"
+            "@[simp]\n"
+            "def foo := 1\n"
+        )
+        self.assertEqual(consolidation.imports(source), ["ArkLib.Base"])
+
+    def test_imports_stop_at_notation_and_macro_command_starts(self):
+        # Review follow-up: scoped/local/notation/macro/elab/infix-family/
+        # initialize command starts after an import were likewise swallowed
+        # as module names.
+        for command in (
+                "scoped notation \"x\" => ArkLib.Research.ProximityGap.Client",
+                "local notation \"x\" => ArkLib.Research.ProximityGap.Client",
+                "notation \"x\" => ArkLib.Research.ProximityGap.Client",
+                "scoped instance : Inhabited Nat := ⟨0⟩",
+                "local instance : Inhabited Nat := ⟨0⟩",
+                "macro \"x\" : term => `(ArkLib.Research.ProximityGap.Client)",
+                "elab \"x\" : term => pure default",
+                "infixl:65 \" + \" => ArkLib.Research.ProximityGap.Client",
+                "infixr:65 \" + \" => ArkLib.Research.ProximityGap.Client",
+                "infix:65 \" + \" => ArkLib.Research.ProximityGap.Client",
+                "prefix:65 \"-\" => ArkLib.Research.ProximityGap.Client",
+                "postfix:65 \"!\" => ArkLib.Research.ProximityGap.Client",
+                "initialize ArkLib.Research.ProximityGap.Client"):
+            with self.subTest(command=command):
+                self.assertEqual(
+                    consolidation.imports("import ArkLib.Base\n" + command + "\n"),
+                    ["ArkLib.Base"])
+
+    def test_attribute_line_naming_research_module_is_not_an_import(self):
+        self.write("ArkLib/Research/ProximityGap/Client.lean",
+                   "import ArkLib.Base\n"
+                   "attribute [simp] ArkLib.Research.ProximityGap.Client\n")
+        errors, _ = self.run_check()
+        self.assertEqual(errors, [])
+
     def test_missing_renamed_module_is_reported(self):
         self.write("ArkLib/Research/ProximityGap/Client.lean", "import ArkLib.Retired\n")
         errors, _ = self.run_check()
