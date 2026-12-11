@@ -363,7 +363,8 @@ def token_pattern(token: str) -> re.Pattern[str]:
 
 def check_signature(entry: Entry, output: str) -> list[str]:
     pattern = re.compile(
-        rf"(?m)^{re.escape(entry.decl)}\s*(.*?)(?=\n'[^']+' (?:depends|does not)|\Z)",
+        rf"(?m)^{re.escape(entry.decl)}(?![.{ID_REST}])\s*(.*?)"
+        rf"(?=\n'[^']+' (?:depends|does not)|\Z)",
         re.S,
     )
     match = pattern.search(output)
