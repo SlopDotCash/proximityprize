@@ -84,8 +84,11 @@ def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
     found: set[tuple[str, str]] = set()
     for line in output.splitlines():
         parts = line.split("\t")
-        if len(parts) == 3 and parts[0] == INVENTORY_TAG:
-            found.add((forbidden_tokens.canonical_name(parts[1]), parts[2]))
+        if len(parts) >= 3 and parts[0] == INVENTORY_TAG:
+            # A quoted name component may itself contain a tab; the defining
+            # module is the final field, so rejoin the name instead of
+            # dropping the row (and the axiom) from the inventory.
+            found.add((forbidden_tokens.canonical_name("\t".join(parts[1:-1])), parts[-1]))
     failures: list[str] = []
     for fqn, module in sorted(found):
         pin = pins.get(fqn)

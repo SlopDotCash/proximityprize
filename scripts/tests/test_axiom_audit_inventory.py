@@ -83,6 +83,13 @@ class Inventory(unittest.TestCase):
         self.assertEqual(axiom_audit.check_inventory(out, pins(("Ns.«a b»", "ArkLib/A.lean"))),
                          ([], []))
 
+    def test_axiom_name_containing_a_tab_is_not_dropped(self):
+        failures, warnings = axiom_audit.check_inventory(
+            lean_output(("Ns.«a\tb»", "ArkLib.A")), {})
+        self.assertEqual(warnings, [])
+        self.assertEqual(len(failures), 1)
+        self.assertIn("Ns.«a\tb»: axiom declared in ArkLib.A", failures[0])
+
     def test_missing_pinned_axiom_is_a_warning(self):
         failures, warnings = axiom_audit.check_inventory(
             lean_output(), pins(("Ns.gone", "ArkLib/A.lean")))
