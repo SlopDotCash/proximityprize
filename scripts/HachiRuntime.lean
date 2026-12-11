@@ -558,7 +558,16 @@ def runTiming : IO Unit := do
 
 end HachiRuntime
 
+/-- Entry point. Only the documented flag combinations are accepted: a mistyped
+flag (say `--ful`) must not silently run the fast checks and exit successfully
+as if the composed run had been requested and passed. `--timing` already includes
+the composed run, so combining it with `--full` keeps the previous precedence. -/
 def main (args : List String) : IO Unit :=
-  if args.contains "--timing" then HachiRuntime.runTiming
-  else if args.contains "--full" then do HachiRuntime.runFast; HachiRuntime.runFull
-  else HachiRuntime.runFast
+  match args with
+  | [] => HachiRuntime.runFast
+  | ["--full"] => do HachiRuntime.runFast; HachiRuntime.runFull
+  | ["--timing"] => HachiRuntime.runTiming
+  | ["--full", "--timing"] => HachiRuntime.runTiming
+  | ["--timing", "--full"] => HachiRuntime.runTiming
+  | _ => throw <| IO.userError
+      s!"usage: hachi-runtime [--full] [--timing]\nunknown or extra argument(s): {args}"
