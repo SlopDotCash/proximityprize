@@ -142,7 +142,9 @@ def runUpdate (cur : Baseline) (basePath : String) : IO UInt32 := do
         IO.eprintln s!"retiredsweep: refusing to grow {basePath} by {newUses.size} entr(y/ies):"
         for n in newUses do IO.eprintln s!"  {n}"
         return 1
-    | .error _ => pure ()
+    | .error e =>
+      IO.eprintln s!"retiredsweep: cannot parse baseline {basePath}: {e}"
+      return 2
   if cur.retired.isEmpty then
     if ← System.FilePath.pathExists basePath then
       IO.FS.removeFile basePath
