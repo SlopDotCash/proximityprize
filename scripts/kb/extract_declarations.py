@@ -33,6 +33,12 @@ Caveats:
   synthetic name ``_anon_instance_<lineno>``.
 * `where`-clauses, `theorem ... :=`, `by`-blocks etc. are not parsed beyond
   what is needed to attribute the declaration to a namespace.
+* Lines inside a block comment (`/- ... -/`, including `/-!` module
+  docstrings) are skipped, using the shared Lean lexer
+  (`scripts/lean_lexer.py`) — the same lexing the CI source gates use — so
+  prose that starts with a declaration keyword and whole parked files
+  wrapped in a block comment never enter the catalog. A string literal that
+  merely contains `/-` does not open a comment.
 """
 
 from __future__ import annotations
@@ -40,8 +46,15 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import subprocess
+import sys
 
 from common import DEFAULT_DECLARATIONS_JSON, DEFAULT_LEAN_ROOTS, REPO_ROOT, write_json
+
+# The shared Lean lexer lives in scripts/, one level above this module; the
+# test files use the same path convention.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import lean_lexer
 
 import re
 
@@ -169,6 +182,12 @@ def parse_file(path: Path) -> list[dict]:
     matching label. A bare `mutual` block is tracked as a `"mutual"`
     entry so the `end` that closes it pops the block, not the
     enclosing namespace.
+
+    Lines inside a block comment (`/- ... -/`, including `/-!` module
+    docstrings) are skipped via the shared Lean lexer's comment mask, so
+    comment prose and whole parked files wrapped in a block comment never
+    contribute declarations or stack entries. Docstring (`/--`) spans are
+    tracked separately, as before, so a declaration keeps its docstring head.
     """
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
@@ -177,7 +196,16 @@ def parse_file(path: Path) -> list[dict]:
     pending_doc: str = ""
     in_doc = False
     doc_buf: list[str] = []
-    block_depth = 0
+    # Comment mask from the shared Lean lexer (the same lexing the CI source
+    # gates use): 1 where a character sits inside a comment or docstring.
+    # Line start offsets come from `splitlines(keepends=True)` so they stay
+    # aligned with `lines` whatever line terminators the file uses.
+    comment = lean_lexer.lex(text).comment_mask()
+    line_starts: list[int] = []
+    offset = 0
+    for chunk in text.splitlines(keepends=True):
+        line_starts.append(offset)
+        offset += len(chunk)
 
     def current_namespace() -> str:
         return ".".join(name for kind, name in stack if kind == "ns")
@@ -213,20 +241,15 @@ def parse_file(path: Path) -> list[dict]:
         return name, tail
 
     for idx, raw in enumerate(lines, start=1):
-        # A plain block comment opening a line hides everything until its
-        # matching close, nesting included; docstrings are tracked below.
-        stripped = raw.lstrip()
-        if block_depth:
-            block_depth += raw.count("/-") - raw.count("-/")
-            if block_depth <= 0:
-                block_depth = 0
-            continue
-        if stripped.startswith("/-") and not stripped.startswith("/--"):
-            block_depth = raw.count("/-") - raw.count("-/")
-            if block_depth > 0:
-                pending_doc = ""
-                continue
-            block_depth = 0
+        # Whether this line starts inside a block comment opened on an
+        # earlier line (the line terminator ending the previous line is
+        # masked as comment exactly then), and whether its first
+        # non-whitespace character sits inside a comment. The lexer's mask
+        # handles nesting and ignores `/-` inside string literals.
+        line_start = line_starts[idx - 1]
+        started_in_comment = line_start > 0 and comment[line_start - 1] == 1
+        first_non_ws = line_start + (len(raw) - len(raw.lstrip()))
+        in_comment = bool(raw.strip()) and comment[first_non_ws] == 1
         # Track docstring buffer.
         if in_doc:
             doc_buf.append(raw)
@@ -235,12 +258,23 @@ def parse_file(path: Path) -> list[dict]:
                 doc_buf = []
                 in_doc = False
             continue
+        if started_in_comment:
+            # Prose inside a block comment (including a /-- opener nested
+            # in one): not a docstring, namespace, section, end, or
+            # declaration.
+            continue
         if DOCSTRING_OPEN_RE.match(raw) and "-/" not in raw:
             doc_buf = [raw]
             in_doc = True
             continue
         if DOCSTRING_OPEN_RE.match(raw):
             pending_doc = raw
+            continue
+        if in_comment:
+            # A comment opens on this line before any code: a pure comment
+            # line, or code after a `-/` that the anchored command regexes
+            # below cannot match anyway. Either way nothing here is a live
+            # command, and the line must not drop a pending docstring.
             continue
 
         # Track namespace / section / end.
