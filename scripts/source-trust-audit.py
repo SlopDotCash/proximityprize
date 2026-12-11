@@ -254,18 +254,25 @@ def git(*args: str) -> str:
     return result.stdout
 
 
+def git_paths(*args: str) -> list[str]:
+    # -z: without it git C-quotes non-ASCII paths ("ArkLib/Caf\303\251.lean"),
+    # which then fail the .lean suffix filter and silently drop out of the audit.
+    return [path for path in git(*args).split("\0") if path]
+
+
 def tracked_sources(ref: str | None = None) -> list[tuple[str, str]]:
     if ref is None:
         paths = [
             path
-            for path in git("ls-files", "--", "ArkLib").splitlines()
+            for path in git_paths("ls-files", "-z", "--", "ArkLib")
             if path.endswith(".lean")
         ]
         return [(path, Path(path).read_text(encoding="utf-8")) for path in sorted(paths)]
 
     paths = [
         path
-        for path in git("ls-tree", "-r", "--name-only", ref, "--", "ArkLib", "ArkLibTest").splitlines()
+        for path in git_paths(
+            "ls-tree", "-r", "-z", "--name-only", ref, "--", "ArkLib", "ArkLibTest")
         if path.endswith(".lean")
     ]
     return [(path, git("show", f"{ref}:{path}")) for path in sorted(paths)]
