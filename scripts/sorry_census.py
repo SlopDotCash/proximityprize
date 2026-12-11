@@ -18,10 +18,14 @@ A token is classified as:
          or a live use of the core API that builds `sorryAx` (`mkSorry`, ...).
          `sorryAx` is the kernel axiom both `sorry` and `admit` elaborate to
          (Lean `Init/Prelude.lean`); writing it directly is a hole and must not
-         slip past the `sorry` word-boundary match. A token inside a `«...»`
-         quoted identifier is a name, not a hole: `def «sorry» : Nat := 1`
-         and `def x : Nat := «sorry»` introduce or reference a declaration
-         named `sorry` and elaborate no axiom.
+         slip past the `sorry` word-boundary match. A plain `sorry`/`admit`
+         keyword inside a `«...»` quoted identifier is a name, not a hole:
+         `def «sorry» : Nat := 1` and `def x : Nat := «sorry»` introduce or
+         reference a declaration named `sorry` and elaborate no axiom. Quoting
+         does not exempt the kernel axiom or the sorry-building API: in Lean 4
+         `«sorryAx»` is the same identifier as `sorryAx` (and likewise
+         `«mkSorry»`, `«admitGoal»`, qualified forms such as
+         `«Lean.Elab.Term.mkSorry»`), so those still count as holes.
          `exact?` / `apply?` with the library-search `all` option left on
          (`+all`, `(all := true)`, `(config := { all := true })`, and the
          same after a later override) are holes too: on Lean v4.30.0-rc2
@@ -85,6 +89,10 @@ DECL_RE = re.compile(
 # `sorry'` is a different name, not a hole; a trailing `\b` would match inside
 # it. The leading `\b` stays, so qualified or quoted `sorryAx` still counts.
 TOKEN_RE = re.compile(r"\b(sorry|admit|sorryAx)" + lean_lexer.ID_END)
+# Keywords that a `«...»` quote turns into an ordinary identifier. Every other
+# hole target (`sorryAx`, the SORRY_API_RE names) is already an identifier, so
+# quoting it changes nothing and it stays a hole.
+QUOTABLE_KEYWORDS = frozenset({"sorry", "admit"})
 # A metaprogram can close a goal with `sorryAx` through the core API without a
 # `sorry` token, e.g. `elab "t" : tactic => do (← getMainGoal).assign (← mkSorry ..)`.
 # (`sorryAx` itself is already in TOKEN_RE.)
@@ -486,14 +494,18 @@ def census(root: Path) -> list[dict]:
             m = DECL_RE.match(ln)
             if m:
                 decls.append((idx, m.group(1), m.group(2)))
-        # A token inside a `«...»` quoted identifier is a name, not a hole
-        # (the library-search tokens already exclude quoted spans the same
-        # way); an unterminated `«` yields no span, so nothing is hidden.
+        # A plain `sorry`/`admit` keyword inside a `«...»` quoted identifier
+        # is a name, not a hole (the library-search tokens already exclude
+        # quoted spans the same way); an unterminated `«` yields no span, so
+        # nothing is hidden. Quoting only turns a keyword into an identifier:
+        # `«sorryAx»` IS `sorryAx` and `«mkSorry»` IS `mkSorry`, so the axiom
+        # and the sorry-building API stay holes inside guillemets.
         quoted = _quoted_spans(text, mask)
         matches = [(m.start(1), m.group(1)) for m in TOKEN_RE.finditer(text)
-                   if not _in_span(m.start(1), quoted)]
+                   if m.group(1) not in QUOTABLE_KEYWORDS
+                   or not _in_span(m.start(1), quoted)]
         matches += [(m.start(1), m.group(1)) for m in SORRY_API_RE.finditer(text)
-                    if not mask[m.start(1)] and not _in_span(m.start(1), quoted)]
+                    if not mask[m.start(1)]]
         matches += library_search_admit_tokens(text, mask)
         for start, token in sorted(matches):
             line_no = text.count("\n", 0, start)
