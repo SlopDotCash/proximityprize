@@ -93,11 +93,19 @@ export -f scan_file
 
 # Re-run properly (export doesn't work across subshells in all envs)
 HOLES=()
-for f in $(find ArkLib -name '*.lean' | sort); do
+# NUL-delimited so a tracked path containing spaces (or glob characters)
+# reaches scan_file whole instead of as fragments that fail to open and
+# are silently skipped, which would report 0 holes for an unscanned file.
+# A scan failure is fatal for the same reason: this gate must fail closed.
+while IFS= read -r -d '' f; do
+  if ! scan_output="$(scan_file "$f")"; then
+    echo "ERROR: failed to scan $f" >&2
+    exit 1
+  fi
   while IFS= read -r line; do
     [[ -n "$line" ]] && HOLES+=("$line")
-  done < <(scan_file "$f")
-done
+  done <<< "$scan_output"
+done < <(find ArkLib -name '*.lean' -print0 | sort -z)
 
 if [[ -n "$JSON_OUT" ]]; then
   python3 -c "
