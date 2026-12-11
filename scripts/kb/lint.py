@@ -106,13 +106,48 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
     return errors
 
 
-def lint_source_metadata() -> list[str]:
-    """Lint source metadata YAML files for basic scalar safety."""
+def parse_metadata_fields(lines: list[str]) -> dict[str, str]:
+    """Parse top-level ``key: value`` fields from a source metadata file."""
+
+    fields: dict[str, str] = {}
+    for line in lines:
+        if not line or line[0] in " \t-#" or ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        value = value.strip()
+        if len(value) >= 2 and value[0] in "\"'":
+            closing = value.find(value[0], 1)
+            if closing != -1:
+                value = value[1:closing]
+        else:
+            value = value.split(" #", 1)[0].strip()
+        fields[key.strip()] = value
+    return fields
+
+
+def lint_source_metadata(reference_keys: set[str]) -> list[str]:
+    """Lint source metadata YAML files for scalar safety and key identity.
+
+    Paper pages are rejected when their key has no BibTeX entry or their
+    ``bibkey`` disagrees with the file name; source metadata carries the
+    same key in its directory name and ``bibkey`` field, so it gets the
+    same checks instead of passing on scalar safety alone.
+    """
 
     errors: list[str] = []
     for metadata_path in sorted(SOURCES_DIR.glob("*/metadata.yml")):
         lines = metadata_path.read_text(encoding="utf-8").splitlines()
         errors.extend(lint_plain_yaml_scalars(metadata_path, lines))
+        key = metadata_path.parent.name
+        rel_path = metadata_path.relative_to(REPO_ROOT)
+        if key not in reference_keys:
+            errors.append(f"Source metadata without matching BibTeX key: {rel_path}")
+        bibkey = parse_metadata_fields(lines).get("bibkey")
+        if bibkey != key:
+            errors.append(
+                f"Source metadata bibkey mismatch in {rel_path}: "
+                f"expected {key}, found {bibkey or '<missing>'}"
+            )
     return errors
 
 
@@ -237,7 +272,7 @@ def main() -> int:
 
     errors, warnings, page_keys = lint_paper_pages(reference_keys)
     errors.extend(lint_duplicate_canonical_urls())
-    errors.extend(lint_source_metadata())
+    errors.extend(lint_source_metadata(reference_keys))
 
     missing_cited_pages = sorted(cited_keys - page_keys)
     if args.strict_cited_pages and missing_cited_pages:
