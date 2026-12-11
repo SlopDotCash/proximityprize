@@ -163,6 +163,12 @@ expect_status 2 conflicting-flags \
     --check --update-baseline --baseline "$EMPTY_BASELINE"
 expect_status 2 unknown-flag \
   ./scripts/lake-locked.sh exe axiomsweep --bogus
+expect_status 2 duplicate-out \
+  ./scripts/lake-locked.sh exe axiomsweep --root AxiomSweepTestFixtures.Clean \
+    --out "$FIXTURE_TMP/first.json" --out "$FIXTURE_TMP/second.json"
+expect_status 2 duplicate-baseline \
+  ./scripts/lake-locked.sh exe axiomsweep --root AxiomSweepTestFixtures.Clean \
+    --check --baseline "$EMPTY_BASELINE" --baseline "$MISSING_BASELINE"
 expect_status 2 bad-root \
   ./scripts/lake-locked.sh exe axiomsweep --root NoSuchModule --check --baseline "$EMPTY_BASELINE"
 expect_status 2 unwritable-out \

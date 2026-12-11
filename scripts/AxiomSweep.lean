@@ -391,13 +391,22 @@ structure Config where
   check : Bool := false
   update : Bool := false
   baseline : String := "scripts/axiom_baseline.json"
+  /-- Whether `--baseline` was given explicitly, so a second one is refused
+  instead of silently replacing the first. -/
+  baselineSet : Bool := false
 
 def parseArgs : List String → Config → Except String Config
   | [], cfg => .ok cfg
   | "--check" :: rest, cfg => parseArgs rest { cfg with check := true }
   | "--update-baseline" :: rest, cfg => parseArgs rest { cfg with update := true }
-  | "--out" :: path :: rest, cfg => parseArgs rest { cfg with out? := some path }
-  | "--baseline" :: path :: rest, cfg => parseArgs rest { cfg with baseline := path }
+  | "--out" :: path :: rest, cfg =>
+    if cfg.out?.isSome then
+      .error "axiomsweep: duplicate --out argument; give it at most once"
+    else parseArgs rest { cfg with out? := some path }
+  | "--baseline" :: path :: rest, cfg =>
+    if cfg.baselineSet then
+      .error "axiomsweep: duplicate --baseline argument; give it at most once"
+    else parseArgs rest { cfg with baseline := path, baselineSet := true }
   | "--root" :: mod :: rest, cfg =>
     parseArgs rest { cfg with roots := cfg.roots.push mod.toName }
   | arg :: _, _ => .error s!"axiomsweep: unknown or incomplete argument: {arg}\n\
