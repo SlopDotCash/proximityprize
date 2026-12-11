@@ -75,6 +75,8 @@ def show_category_summary(data, category: str):
 
 def show_top_dependencies(data, limit: int = 10):
     """Show modules with most dependencies."""
+    if limit < 0:
+        raise ValueError("limit must be non-negative")
     dep_counts = defaultdict(int)
     for edge in data['edges']:
         if edge['target'].startswith('ArkLib.'):
@@ -154,12 +156,18 @@ def interactive_mode(data):
         except Exception as e:
             print(f"Error: {e}")
 
+def nonnegative_int(value: str) -> int:
+    limit = int(value)
+    if limit < 0:
+        raise argparse.ArgumentTypeError("limit must be non-negative")
+    return limit
+
 def main():
     parser = argparse.ArgumentParser(description='Explore ArkLib dependencies')
     parser.add_argument('json_file', help='JSON dependency file')
     parser.add_argument('--info', help='Show info for specific module')
     parser.add_argument('--category', help='Show summary for specific category')
-    parser.add_argument('--top', type=int, help='Show top N modules by dependencies')
+    parser.add_argument('--top', type=nonnegative_int, help='Show top N modules by dependencies')
     parser.add_argument('--path', nargs=2, help='Show dependency path between two modules')
     parser.add_argument('--interactive', '-i', action='store_true', help='Run interactive mode')
 
@@ -173,7 +181,7 @@ def main():
             show_module_info(data, args.info)
         elif args.category:
             show_category_summary(data, args.category)
-        elif args.top:
+        elif args.top is not None:
             show_top_dependencies(data, args.top)
         elif args.path:
             show_dependency_path(data, args.path[0], args.path[1])
