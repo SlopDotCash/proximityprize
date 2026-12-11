@@ -65,6 +65,14 @@ _CHAR_RE = re.compile(
 # prime suffix, not a char literal opener (mirrors the ID_REST notion in
 # scripts/lean_lexer.py, ASCII-only here as the audit's keyword patterns are).
 _IDENTIFIER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_'"
+# Lean's `isIdRest` also admits `!` and `?` (`get!'`), a quoted name part may be
+# primed (`«x»'`), and Unicode letter-like names are common (`α'`).
+_NAME_CONTINUATION = frozenset(_IDENTIFIER_CHARS + "!?»")
+
+
+def _continues_name(char: str) -> bool:
+    """Whether a `'` right after `char` is a prime suffix, not a char literal."""
+    return char in _NAME_CONTINUATION or (not char.isascii() and char.isalnum())
 
 
 def mask_noncode(text: str) -> str:
@@ -171,6 +179,12 @@ def mask_noncode(text: str) -> str:
             blank(i + 1)
             stack.append(["block", 1])
             i += 2
+            # Lean lexes `/--` and `/-!` as doc-comment tokens before scanning
+            # the body, so a `-/` overlapping the opener (`/--/`) cannot close
+            # the comment; consume the marker as part of the opener.
+            if i < len(text) and text[i] in "-!":
+                blank(i)
+                i += 1
         elif char == "r":
             # Lean raw strings are delimited by r"...", r#"..."#, and so on.
             cursor = i + 1
@@ -195,7 +209,7 @@ def mask_noncode(text: str) -> str:
             stack.append(["quoted", None])
             i += 1
         elif char == "'":
-            if i > 0 and text[i - 1] in _IDENTIFIER_CHARS:
+            if i > 0 and _continues_name(text[i - 1]):
                 # A quote directly after an identifier character is a prime
                 # suffix of that identifier (`f'`), not a char literal
                 # opener: in Lean `'` is part of identifiers. Matching it
@@ -261,6 +275,9 @@ def git_paths(*args: str) -> list[str]:
 
 
 def tracked_sources(ref: str | None = None) -> list[tuple[str, str]]:
+    # -z: without it git C-quotes non-ASCII (and quote/backslash/newline)
+    # paths under the default core.quotePath, and the quoted form does not
+    # end in .lean, so such a file would be silently left out of the audit.
     if ref is None:
         paths = [
             path
