@@ -137,6 +137,33 @@ def fromNative : String := s!"{native_decide}"
         self.assertEqual(tokens.count(("admission", "sorry")), 1)
         self.assertEqual(tokens.count(("example", "example")), 1)
 
+    def test_char_literal_holding_a_quote_does_not_swallow_later_code(self) -> None:
+        source = """
+def quote : Char := '"'
+example : True := by sorry
+axiom hidden : True
+"""
+        tokens = self.tokens(source)
+        self.assertEqual(tokens.count(("admission", "sorry")), 1)
+        self.assertEqual(tokens.count(("explicit_axiom", "axiom")), 1)
+
+    def test_prime_suffixed_name_before_a_char_literal(self) -> None:
+        source = """
+def f (x' : Char) : Char := 'a'
+example : True := by sorry
+"""
+        tokens = self.tokens(source)
+        self.assertEqual(tokens.count(("admission", "sorry")), 1)
+
+    def test_unicode_and_bang_primed_names_do_not_open_char_literals(self) -> None:
+        # `α'`, `get!'` and `«x»'` are primed names (Lean `isIdRest`), so the
+        # `'` after them must not pair with a later `'` into a char literal.
+        for name in ["α'", "get!'", "«x»'"]:
+            with self.subTest(name=name):
+                source = f"def x := {name} '\"'\nexample : True := by sorry\n"
+                tokens = self.tokens(source)
+                self.assertEqual(tokens.count(("admission", "sorry")), 1)
+
     def test_nonallowlistable_native_trust_spellings_are_visible(self) -> None:
         source = """
 example : True := by native_decide

@@ -65,6 +65,14 @@ _CHAR_RE = re.compile(
 # prime suffix, not a char literal opener (mirrors the ID_REST notion in
 # scripts/lean_lexer.py, ASCII-only here as the audit's keyword patterns are).
 _IDENTIFIER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_'"
+# Lean's `isIdRest` also admits `!` and `?` (`get!'`), a quoted name part may be
+# primed (`«x»'`), and Unicode letter-like names are common (`α'`).
+_NAME_CONTINUATION = frozenset(_IDENTIFIER_CHARS + "!?»")
+
+
+def _continues_name(char: str) -> bool:
+    """Whether a `'` right after `char` is a prime suffix, not a char literal."""
+    return char in _NAME_CONTINUATION or (not char.isascii() and char.isalnum())
 
 
 def mask_noncode(text: str) -> str:
@@ -195,7 +203,7 @@ def mask_noncode(text: str) -> str:
             stack.append(["quoted", None])
             i += 1
         elif char == "'":
-            if i > 0 and text[i - 1] in _IDENTIFIER_CHARS:
+            if i > 0 and _continues_name(text[i - 1]):
                 # A quote directly after an identifier character is a prime
                 # suffix of that identifier (`f'`), not a char literal
                 # opener: in Lean `'` is part of identifiers. Matching it
