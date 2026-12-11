@@ -26,6 +26,10 @@ def _optional_string(value: str | None) -> str | None:
 
 
 def _optional_sha(value: str | None, field: str) -> str | None:
+    # validate_metadata feeds this untrusted JSON values; a non-string SHA
+    # must raise MetadataError, not TypeError from the regex match.
+    if value is not None and not isinstance(value, str):
+        raise MetadataError(f"{field} must be a 40-character lowercase Git SHA")
     value = _optional_string(value)
     if value is not None and not SHA_PATTERN.fullmatch(value):
         raise MetadataError(f"{field} must be a 40-character lowercase Git SHA")
