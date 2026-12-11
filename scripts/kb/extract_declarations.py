@@ -135,14 +135,14 @@ WRAPPED_NAME_KINDS = {
     "opaque", "axiom",
 }
 
-NAMESPACE_RE = re.compile(r"^\s*namespace\s+([A-Za-z_][\w.]*)\s*$")
+NAMESPACE_RE = re.compile(r"^\s*namespace\s+([A-Za-z_][\w.]*)(?:\s+--.*)?\s*$")
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`.
 SECTION_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
-    r"section(?:\s+([A-Za-z_][\w.]*))?\s*$"
+    r"section(?:\s+([A-Za-z_][\w.]*))?(?:\s+--.*)?\s*$"
 )
-END_RE = re.compile(r"^\s*end(?:\s+([A-Za-z_][\w.]*))?\s*$")
+END_RE = re.compile(r"^\s*end(?:\s+([A-Za-z_][\w.]*))?(?:\s+--.*)?\s*$")
 MUTUAL_RE = re.compile(r"^\s*mutual\s*(--.*)?$")
 DOCSTRING_OPEN_RE = re.compile(r"^\s*/--")
 DOCSTRING_CLOSE_RE = re.compile(r"-/\s*$")
