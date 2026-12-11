@@ -39,6 +39,35 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _load_source_inventory(path: Path) -> set[str] | None:
+    """Read the reviewed upstream inventory, or None after a clean gate error.
+
+    A malformed inventory must fail the gate, never pass it: the file used to
+    be parsed inline, so a ``"files"`` value that is not a list of strings
+    was passed straight to ``set()`` — a string silently became its
+    characters, no warning path could match, and the gate reported "No
+    matching warnings found" with real warnings in the log. A missing file,
+    malformed JSON, or missing ``"files"`` key crashed with a bare traceback
+    instead of an actionable error.
+    """
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        print(f"ERROR: cannot read source inventory {path}: {error}", file=sys.stderr)
+        return None
+    files = data.get("files") if isinstance(data, dict) else None
+    if not isinstance(files, list) or not all(isinstance(f, str) for f in files):
+        print(
+            f"ERROR: source inventory {path} must be an object with a "
+            f'"files" list of strings',
+            file=sys.stderr,
+        )
+        return None
+    inventory = set(files)
+    inventory.add("ArkLib.lean")
+    return inventory
+
+
 def main() -> int:
     args = parse_args()
     if any(not prefix for prefix in args.path_prefix) or any(
@@ -55,8 +84,9 @@ def main() -> int:
     prefixes = tuple(f"warning: {prefix}" for prefix in args.path_prefix)
     source_files = None
     if args.source_inventory:
-        source_files = set(json.loads(args.source_inventory.read_text())["files"])
-        source_files.add("ArkLib.lean")
+        source_files = _load_source_inventory(args.source_inventory)
+        if source_files is None:
+            return 1
     offenders: list[str] = []
 
     for line in lines:
