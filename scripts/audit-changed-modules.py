@@ -61,7 +61,11 @@ import lean_lexer
 
 SCRIPTS = Path(__file__).resolve().parent
 DEFAULT_TREES = ("ArkLib/Research/", "ArkLib/Tests/ProximityPrize/")
-IMPORT = re.compile(r"^[ \t]*(?:(?:public|meta)[ \t]+)*import[ \t]+(?:all[ \t]+)?([^\n]+)", re.M)
+# Lean's import grammar is `public? meta? "import " all? ident`: the symbol
+# consumes the newline, so the module name (or `all`) may sit on the
+# following line. `\s+` between the keywords keeps that edge; `[ \t]+`
+# dropped it, leaving the importer out of the rebuild selection.
+IMPORT = re.compile(r"^[ \t]*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([^\n]+)", re.M)
 MASK = (1 << 64) - 1
 MURMUR = 0xC6A4A7935BD1E995
 SIDECAR = ".source-hash"
