@@ -12,6 +12,14 @@ from pathlib import Path
 from collections import defaultdict, deque
 from typing import Dict, List, Set, Tuple
 import argparse
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from lean_lexer import live_text
+
+def is_internal_module(name: str) -> bool:
+    """Whether `name` is the root ArkLib module or one of its submodules."""
+    return name == 'ArkLib' or name.startswith('ArkLib.')
 
 def find_lean_files(root_dir: str) -> List[str]:
     """Find all .lean files in the given directory."""
@@ -27,12 +35,113 @@ def find_lean_files(root_dir: str) -> List[str]:
                 lean_files.append(os.path.join(root, file))
     return sorted(lean_files)
 
+def strip_lean_comments(text: str) -> str:
+    """Replace Lean comments with spaces, keeping offsets and newlines stable.
+
+    Block comments nest; `/--` and `/-!` open a comment like `/-` does
+    (mirroring `scripts/integration/extract_downstream_extensions.py`).
+    String and raw-string literals are skipped so a comment marker inside
+    one does not start or end a comment. An unclosed block comment runs to
+    the end of the file instead of raising, so callers keep their own
+    error handling for unreadable input.
+    """
+    chars = list(text)
+    n = len(text)
+
+    def hide(start: int, end: int) -> None:
+        for j in range(start, end):
+            if chars[j] != "\n":
+                chars[j] = " "
+
+    i = 0
+    while i < n:
+        if text.startswith("--", i):
+            end = text.find("\n", i)
+            end = n if end < 0 else end
+            hide(i, end)
+            i = end
+        elif text.startswith("/-", i):
+            start = i
+            # `/--` and `/-!` are tokens; the body starts after them, so
+            # `/--/` does not close the comment (Lean's finishCommentBlock).
+            i += 3 if i + 2 < n and text[i + 2] in "-!" else 2
+            depth = 1
+            while i < n and depth:
+                if text.startswith("/-", i):
+                    i += 3 if i + 2 < n and text[i + 2] in "-!" else 2
+                    depth += 1
+                elif text.startswith("-/", i):
+                    depth -= 1
+                    i += 2
+                else:
+                    i += 1
+            hide(start, i)
+        elif text[i] == '"':
+            i += 1
+            while i < n:
+                if text[i] == "\\":
+                    i += 2
+                elif text[i] == '"':
+                    i += 1
+                    break
+                else:
+                    i += 1
+        elif text[i] == "r" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'")):
+            raw = re.match(r'r(#+)?"', text[i:])
+            if raw:
+                hashes = raw.group(1) or ""
+                end = text.find('"' + hashes, i + len(raw.group(0)))
+                if end < 0:
+                    break
+                i = end + len(hashes) + 1
+            else:
+                i += 1
+        else:
+            i += 1
+    return "".join(chars)
+
+
+def split_module_list(text: str) -> List[str]:
+    """Split the module list of one import command into module names.
+
+    Comments are already blanked by the caller. Names are separated by
+    whitespace, except inside a guillemet-quoted component (`«a b»`), and
+    a stray `all` qualifier is not a module.
+    """
+    tokens = []
+    current = []
+    in_quoted = False
+    for char in text:
+        if char == '«':
+            in_quoted = True
+        elif char == '»':
+            in_quoted = False
+        if char.isspace() and not in_quoted:
+            if current:
+                tokens.append(''.join(current))
+                current = []
+        else:
+            current.append(char)
+    if current:
+        tokens.append(''.join(current))
+    return [token for token in tokens if token != 'all']
+
+
 def parse_imports(file_path: str) -> List[str]:
     """Parse import statements from a Lean file."""
     imports = []
     try:
         with open(file_path, 'r', encoding='utf-8') as f:
             content = f.read()
+
+        # Import-looking lines inside comments or literals are not imports.
+        # The parked Oracle modules are wrapped in a whole-file block comment,
+        # and their import lines must not become graph edges. Read live code
+        # only through the shared lexer (the same notion of live code as the
+        # source gates); if its reading budget runs out, fall back to the
+        # local comment stripper rather than reading raw text.
+        live, exhausted = live_text(content)
+        content = strip_lean_comments(content) if exhausted else live
 
         # Find import statements. Under the module system an import may carry
         # `public` and/or `meta` modifiers and an `all` qualifier, so match the
@@ -43,8 +152,13 @@ def parse_imports(file_path: str) -> List[str]:
         # between the header and the name (a `--` line comment or a
         # `/- ... -/` block comment, possibly spanning lines) is skipped the
         # same way; otherwise the name below it is never reached and the
-        # import is silently dropped.
-        import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([^\s]+)'
+        # import is silently dropped. One import command takes a module
+        # list, so every name on the line (or on the wrapped line) is an
+        # edge, not only the first; a guillemet-quoted component such as
+        # `«a b»` is one name even if it contains spaces.
+        # A bare `import all` line is a wrapped header, not an import of a
+        # module named `all`.
+        import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(?!all$)([^\s]+)'
         bare_pattern = r'^(?:public\s+)?(?:meta\s+)?import(?:\s+all)?\s*$'
         import_start = r'^(?:public\s+)?(?:meta\s+)?import\b'
         lines = content.split('\n')
@@ -53,7 +167,7 @@ def parse_imports(file_path: str) -> List[str]:
             line = lines[index].strip()
             match = re.match(import_pattern, line)
             if match:
-                imports.append(match.group(1))
+                imports.extend(split_module_list(line[match.start(1):]))
                 index += 1
                 continue
             if re.match(bare_pattern, line):
@@ -81,9 +195,8 @@ def parse_imports(file_path: str) -> List[str]:
                 if following < len(lines):
                     following_line = lines[following].strip()
                     if not re.match(import_start, following_line):
-                        token = following_line.split()[0]
-                        if not token.startswith(("--", "/-")):
-                            imports.append(token)
+                        if not following_line.startswith(("--", "/-")):
+                            imports.extend(split_module_list(following_line))
                         index = following + 1
                     else:
                         index = following
@@ -116,14 +229,18 @@ def build_dependency_graph(lean_files: List[str], root_dir: str) -> Dict[str, Li
     # Second pass: parse imports and build graph
     for file_path in lean_files:
         module_name = file_to_module[file_path]
-        imports = parse_imports(file_path)
+        # Every scanned module is a node, even if it imports nothing
+        # internal and nothing imports it yet.
         graph.setdefault(module_name, [])
+        imports = parse_imports(file_path)
 
         for imp in imports:
             # Handle both external (Mathlib) and internal (ArkLib) imports
-            if imp.startswith('ArkLib.'):
-                # Internal import: edge from the importing module to its dependency
-                graph[module_name].append(imp)
+            if is_internal_module(imp):
+                # Internal import: graph[imported] lists its importers. The
+                # text summary, top-level graph and explorer all read edges
+                # as imported -> importer, so keep that single convention.
+                graph[imp].append(module_name)
             # Note: External imports like Mathlib are not added to internal graph
 
     return dict(graph)
@@ -180,7 +297,7 @@ def generate_dot_graph(graph: Dict[str, List[str]], output_file: str):
             all_nodes.update(deps)
 
         for node in sorted(all_nodes):
-            if node.startswith('ArkLib.'):
+            if is_internal_module(node):
                 f.write(f'  "{node}" [fillcolor=lightgreen];\n')
             else:
                 f.write(f'  "{node}";\n')
@@ -209,7 +326,7 @@ def generate_json_graph(graph: Dict[str, List[str]], output_file: str):
     for node in sorted(all_nodes):
         node_data = {
             "id": node,
-            "type": "internal" if node.startswith('ArkLib.') else "external"
+            "type": "internal" if is_internal_module(node) else "external"
         }
         graph_data["nodes"].append(node_data)
 
@@ -269,7 +386,7 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
             ((module, deps_of.get(module, [])) for module in all_modules),
             key=lambda x: len(x[1]), reverse=True)
         for module, deps in sorted_modules[:20]:
-            if module.startswith('ArkLib.'):
+            if is_internal_module(module):
                 f.write(f"{module}: {len(deps)} dependencies\n")
 
 def main():

@@ -6,6 +6,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
@@ -15,10 +16,31 @@ sys.path.insert(0, str(DEP_DIR))
 import explore_dependencies as explore
 import generate_dependency_graph as gdg
 import generate_top_level_graph as gtlg
-import explore_dependencies as explore
 
 
 class DependencyAnalysisTests(unittest.TestCase):
+
+    def test_category_summary_matches_whole_name_components(self):
+        data = {
+            "nodes": [
+                {"id": "ArkLib.Data", "type": "internal"},
+                {"id": "ArkLib.Data.Basic", "type": "internal"},
+                {"id": "ArkLib.Database.Foo", "type": "internal"},
+                {"id": "ArkLib.ToMathlib.X", "type": "internal"},
+            ],
+            "edges": [],
+        }
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            explore.show_category_summary(data, "Data")
+        self.assertIn("ArkLib.Data.Basic (0 dependencies)", out.getvalue())
+        self.assertNotIn("ArkLib.Database.Foo", out.getvalue())
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            explore.show_category_summary(data, "To")
+        self.assertIn("Category 'ArkLib.To' not found.", out.getvalue())
+
     def test_module_name_preserves_a_symlink_alias(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -33,7 +55,7 @@ class DependencyAnalysisTests(unittest.TestCase):
             self.assertEqual(gdg.normalize_module_name(alias, root), "ArkLib.Alias")
             self.assertEqual(
                 gdg.build_dependency_graph([str(alias)], str(root)),
-                {"ArkLib.Alias": ["ArkLib.Core"]},
+                {"ArkLib.Alias": [], "ArkLib.Core": ["ArkLib.Alias"]},
             )
 
     def test_find_lean_files_prunes_only_exact_tool_directories(self):
@@ -49,6 +71,22 @@ class DependencyAnalysisTests(unittest.TestCase):
                      for p in gdg.find_lean_files(str(root))}
             self.assertEqual(found, {"ArkLib/Keep.lean", "ArkLib/x.git/Also.lean",
                                      ".github/workflows/Note.lean"})
+
+    def test_isolated_and_external_only_modules_are_graph_nodes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            package = root / "ArkLib"
+            package.mkdir()
+            (package / "Isolated.lean").write_text("", encoding="utf-8")
+            (package / "ExternalOnly.lean").write_text(
+                "import Mathlib.Data.Nat\n", encoding="utf-8")
+            graph = gdg.build_dependency_graph(
+                [str(package / "Isolated.lean"),
+                 str(package / "ExternalOnly.lean")],
+                str(root),
+            )
+            self.assertEqual(
+                graph, {"ArkLib.Isolated": [], "ArkLib.ExternalOnly": []})
 
     def test_normalize_module_name_cross_platform(self):
         root = SCRIPTS_DIR.parent
@@ -74,15 +112,25 @@ class DependencyAnalysisTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             lean_file = Path(td) / "Test.lean"
             lean_file.write_text(
-                "import ArkLib.Data.Basic\n"
-                "import Mathlib.Data.Real.Basic\n"
-                "-- import Commented.Out\n",
+                "import ArkLib.Data.Basic ArkLib.Algebra.Group\n"
+                "import Mathlib.Data.Real.Basic -- ArkLib.Commented.Out\n"
+                "-- import Commented.Out\n"
+                "import ArkLib.G /- ArkLib.H /- nested -/ still comment -/ ArkLib.I\n"
+                "import ArkLib.«a b» ArkLib.J\n",
                 encoding="utf-8",
             )
             imports = gdg.parse_imports(str(lean_file))
             self.assertEqual(
                 imports,
-                ["ArkLib.Data.Basic", "Mathlib.Data.Real.Basic"],
+                [
+                    "ArkLib.Data.Basic",
+                    "ArkLib.Algebra.Group",
+                    "Mathlib.Data.Real.Basic",
+                    "ArkLib.G",
+                    "ArkLib.I",
+                    "ArkLib.«a b»",
+                    "ArkLib.J",
+                ],
             )
 
     def test_parse_imports_multiline(self):
@@ -148,6 +196,95 @@ class DependencyAnalysisTests(unittest.TestCase):
                     "ArkLib.Data.Sixth",
                 ],
             )
+
+    def test_parse_imports_ignores_imports_inside_comments(self):
+        with tempfile.TemporaryDirectory() as td:
+            lean_file = Path(td) / "Test.lean"
+            lean_file.write_text(
+                "import ArkLib.Real\n"
+                "/-\n"
+                "import ArkLib.BlockCommented\n"
+                "-/\n"
+                "/-- import ArkLib.DocCommented -/\n"
+                "-- import ArkLib.LineCommented\n"
+                "import ArkLib.Second\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                gdg.parse_imports(str(lean_file)),
+                ["ArkLib.Real", "ArkLib.Second"],
+            )
+
+    def test_parse_imports_ignores_parked_whole_file_comment(self):
+        # ArkLib/Interaction/Oracle/Spec.lean is parked by wrapping the
+        # whole file in a block comment; its import lines must not become
+        # graph edges.
+        with tempfile.TemporaryDirectory() as td:
+            lean_file = Path(td) / "Spec.lean"
+            lean_file.write_text(
+                "/-\n"
+                "import ArkLib.OracleReduction.OracleInterface\n"
+                "def spec := 1\n"
+                "-/\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(gdg.parse_imports(str(lean_file)), [])
+
+    def test_parse_imports_keeps_markers_inside_string_literals(self):
+        with tempfile.TemporaryDirectory() as td:
+            lean_file = Path(td) / "Test.lean"
+            lean_file.write_text(
+                'def s := "a -- b /- not a comment"\n'
+                "import ArkLib.Real\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                gdg.parse_imports(str(lean_file)), ["ArkLib.Real"])
+
+    def test_parse_imports_ignores_comments_and_reads_split_imports(self):
+        with tempfile.TemporaryDirectory() as td:
+            lean_file = Path(td) / "Test.lean"
+            lean_file.write_text(
+                "/-\nimport ArkLib.Commented.Out\n-/\n"
+                'def text := "import ArkLib.InString.Out"\n'
+                "public import\n  ArkLib.Data.Basic\n"
+                "import all\n  Mathlib.Data.Real.Basic\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                gdg.parse_imports(str(lean_file)),
+                ["ArkLib.Data.Basic", "Mathlib.Data.Real.Basic"],
+            )
+
+    def test_parse_imports_ignores_import_lines_inside_multiline_strings(self):
+        # A line of a multi-line string literal that reads like an import
+        # is not live code and must not become a graph edge.
+        with tempfile.TemporaryDirectory() as td:
+            lean_file = Path(td) / "Test.lean"
+            lean_file.write_text(
+                "import ArkLib.Real\n"
+                'def text := "header\n'
+                "import ArkLib.InString.Out\n"
+                '"\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                gdg.parse_imports(str(lean_file)), ["ArkLib.Real"])
+
+    def test_root_module_import_is_recorded_as_internal(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            user = root / "ArkLib" / "User.lean"
+            user.parent.mkdir()
+            user.write_text("import ArkLib\nimport Mathlib.Data.Nat\n", encoding="utf-8")
+            graph = gdg.build_dependency_graph([str(user)], str(root))
+            # Every scanned module is a node, so ArkLib.User appears too.
+            self.assertEqual(graph, {"ArkLib": ["ArkLib.User"], "ArkLib.User": []})
+            json_file = root / "deps.json"
+            gdg.generate_json_graph(graph, str(json_file))
+            data = json.loads(json_file.read_text(encoding="utf-8"))
+            node_map = {n["id"]: n["type"] for n in data["nodes"]}
+            self.assertEqual(node_map, {"ArkLib": "internal", "ArkLib.User": "internal"})
 
     def test_json_and_top_level_graph_generation(self):
         with tempfile.TemporaryDirectory() as td:
@@ -301,6 +438,50 @@ class DependencyAnalysisTests(unittest.TestCase):
                 gtlg.generate_top_level_graph(str(json_file), str(dot_file))
                 outputs.append(dot_file.read_text(encoding="utf-8"))
         self.assertEqual(outputs[0], outputs[1])
+
+    def test_top_zero_is_honoured_and_negative_limits_are_rejected(self):
+        data = {"nodes": [{"id": "ArkLib.A", "type": "internal"}],
+                "edges": [{"source": "ArkLib.A", "target": "ArkLib.B"}]}
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            explore.show_top_dependencies(data, 0)
+        self.assertIn("Top 0 modules", output.getvalue())
+        self.assertNotIn("ArkLib.A:", output.getvalue())
+        with self.assertRaises(ValueError):
+            explore.show_top_dependencies(data, -1)
+        with tempfile.TemporaryDirectory() as td:
+            json_file = Path(td) / "deps.json"
+            json_file.write_text(json.dumps(data), encoding="utf-8")
+            output = io.StringIO()
+            argv = ["explore_dependencies.py", str(json_file), "--top", "0"]
+            with mock.patch.object(sys, "argv", argv), \
+                    contextlib.redirect_stdout(output):
+                explore.main()
+            self.assertIn("Top 0 modules", output.getvalue())
+
+    def test_explorer_reports_missing_or_invalid_input_as_failure(self):
+        with tempfile.TemporaryDirectory() as td:
+            invalid = Path(td) / "deps.json"
+            invalid.write_text("{not json", encoding="utf-8")
+            for target in (Path(td) / "missing.json", invalid):
+                with mock.patch.object(
+                    sys, "argv", ["explore_dependencies.py", str(target)]
+                ):
+                    self.assertEqual(explore.main(), 1)
+
+    def test_interactive_mode_exits_on_eof(self):
+        # Ctrl-D / a piped stdin that ends without `quit` must end the
+        # session, not spin printing the EOF error forever.
+        import builtins
+        import contextlib
+        import io
+        from unittest import mock
+
+        output = io.StringIO()
+        with mock.patch.object(builtins, "input", side_effect=EOFError):
+            with contextlib.redirect_stdout(output):
+                explore.interactive_mode({"nodes": [], "edges": []})
+        self.assertNotIn("Error:", output.getvalue())
 
 
 if __name__ == "__main__":
