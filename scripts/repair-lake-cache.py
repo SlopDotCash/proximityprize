@@ -35,7 +35,9 @@ def repair(root: Path) -> list[str]:
         if not name or Path(name).name != name or name in ('.', '..'):
             raise ValueError(f'Invalid package name: {name}')
         package = packages / name
-        if not package.exists():
+        # exists() is False for a dangling symlink, but the path is still
+        # taken: left in place it blocks Lake's fetch of the package.
+        if not package.exists() and not package.is_symlink():
             continue
         # Without its own .git, Git can accidentally resolve the parent checkout.
         own_git = (package / '.git').exists()

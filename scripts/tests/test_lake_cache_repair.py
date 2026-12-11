@@ -83,6 +83,25 @@ class CacheRepair(unittest.TestCase):
                     repair.repair(root)
                 self.assertEqual((packages / 'keep.txt').read_text(encoding="utf-8"), 'cached')
 
+    def test_quarantines_a_dangling_symlink_package(self):
+        # A restored cache can hold a package path that is a symlink whose
+        # target is gone. Path.exists() is False for it, so it read as
+        # "not cached yet" and stayed in place, where Lake's fetch then
+        # fails because the path is already taken.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            packages = root / '.lake/packages'
+            packages.mkdir(parents=True)
+            (root / 'lake-manifest.json').write_text(json.dumps({
+                'packages': [{'type': 'git', 'name': 'dangling'}]}), encoding="utf-8")
+            (packages / 'dangling').symlink_to(root / 'gone')
+            with mock.patch.object(repair.tempfile, 'mkdtemp',
+                                            return_value=str(root / 'quarantine')):
+                (root / 'quarantine').mkdir()
+                self.assertEqual(repair.repair(root), ['dangling'])
+            self.assertFalse((packages / 'dangling').is_symlink())
+            self.assertTrue((root / 'quarantine/dangling').is_symlink())
+
     def test_missing_manifest_or_packages_dir_returns_empty(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
