@@ -266,7 +266,11 @@ def main() -> int:
     report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(report + "\n", encoding="utf-8")
-    print(f"Wrote {out.relative_to(REPO_ROOT)}")
+    try:
+        shown = out.relative_to(REPO_ROOT)
+    except ValueError:  # --out may point outside the repository (e.g. /tmp)
+        shown = out
+    print(f"Wrote {shown}")
     return 0
 
 
