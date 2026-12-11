@@ -46,11 +46,14 @@ def _parse_optional_bool(value: str | None) -> bool | None:
 def _positive_int(value: str | int | None, field: str, *, optional: bool = False) -> int | None:
     if value is None and optional:
         return None
-    if isinstance(value, bool):
+    if isinstance(value, bool) or isinstance(value, float):
+        # JSON numbers such as 123.9 (or 1e999, which loads as inf) are not
+        # integers: truncating them would silently misattribute the run,
+        # and int(inf) escapes as OverflowError past MetadataError handlers.
         raise MetadataError(f"{field} must be a positive integer")
     try:
         parsed = int(value)  # type: ignore[arg-type]
-    except (TypeError, ValueError) as error:
+    except (TypeError, ValueError, OverflowError) as error:
         raise MetadataError(f"{field} must be a positive integer") from error
     if parsed <= 0:
         raise MetadataError(f"{field} must be a positive integer")
@@ -132,7 +135,8 @@ def build_metadata() -> dict[str, Any]:
 
 def validate_metadata(value: Any) -> dict[str, Any]:
     root = _mapping(value, "metadata")
-    if root.get("schema_version") != SCHEMA_VERSION:
+    schema_version = root.get("schema_version")
+    if type(schema_version) is not int or schema_version != SCHEMA_VERSION:
         raise MetadataError(
             f"unsupported timing metadata schema {root.get('schema_version')!r}; "
             f"expected {SCHEMA_VERSION}"
