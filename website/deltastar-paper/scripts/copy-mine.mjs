@@ -5,14 +5,13 @@
 //   proximityprize.pages.dev/codex.md     (Codex bootstrap)
 // Runs automatically before `dev` and `build` (npm pre* hooks). Generated files
 // are committed; /docs/contributing/agent-workflows/* stays the only edited copy.
-import { copyFileSync, mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../../.."); // website/deltastar-paper/scripts -> repo root
 const pub = resolve(here, "..", "public");
-mkdirSync(pub, { recursive: true });
 
 const files = [
   ["docs/contributing/agent-workflows/MISSION.md", "mission.md"],
@@ -20,7 +19,11 @@ const files = [
   ["docs/contributing/agent-workflows/codex/AGENTS.md", "codex.md"],
 ];
 
-for (const [src, dst] of files) {
-  copyFileSync(resolve(repoRoot, src), resolve(pub, dst));
+// Read every source before publishing any of them: a missing or unreadable
+// onboarding file must not leave public/ holding a mix of old and new copies.
+const contents = files.map(([src]) => readFileSync(resolve(repoRoot, src)));
+mkdirSync(pub, { recursive: true });
+files.forEach(([src, dst], index) => {
+  writeFileSync(resolve(pub, dst), contents[index]);
   console.log(`copy-mine: ${src} -> public/${dst}`);
-}
+});
