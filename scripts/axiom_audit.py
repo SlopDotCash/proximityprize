@@ -118,7 +118,14 @@ def main() -> int:
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        module, decl = line.split()
+        # Split once: a quoted declaration component may contain spaces
+        # (e.g. `ProximityGap.«flagship bound»`), which the report
+        # parser already accepts; splitting on every space crashed here.
+        parts = line.split(None, 1)
+        if len(parts) != 2:
+            print(f"axiom audit: malformed manifest line: {line!r}", file=sys.stderr)
+            return 1
+        module, decl = parts
         entries.append((module, decl))
     if not entries:
         print("axiom audit: empty manifest", file=sys.stderr)
