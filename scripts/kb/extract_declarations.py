@@ -130,6 +130,7 @@ SECTION_RE = re.compile(
     r"section(?:\s+([A-Za-z_][\w.]*))?\s*$"
 )
 END_RE = re.compile(r"^\s*end(?:\s+([A-Za-z_][\w.]*))?\s*$")
+MUTUAL_RE = re.compile(r"^\s*mutual\s*(--.*)?$")
 DOCSTRING_OPEN_RE = re.compile(r"^\s*/--")
 DOCSTRING_CLOSE_RE = re.compile(r"-/\s*$")
 
@@ -165,7 +166,9 @@ def parse_file(path: Path) -> list[dict]:
     (whichever kind it is); `end Foo` pops back through the matching
     `"ns"` entry. Lean tolerates `end Foo` closing a section labelled
     `Foo` too — we treat that identically to popping the most recent
-    matching label.
+    matching label. A bare `mutual` block is tracked as a `"mutual"`
+    entry so the `end` that closes it pops the block, not the
+    enclosing namespace.
     """
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
@@ -234,6 +237,11 @@ def parse_file(path: Path) -> list[dict]:
         m_sec = SECTION_RE.match(raw)
         if m_sec:
             stack.append(("section", m_sec.group(1) or ""))
+            pending_doc = ""
+            continue
+        m_mut = MUTUAL_RE.match(raw)
+        if m_mut:
+            stack.append(("mutual", ""))
             pending_doc = ""
             continue
         m_end = END_RE.match(raw)
