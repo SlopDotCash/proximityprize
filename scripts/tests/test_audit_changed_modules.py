@@ -76,6 +76,11 @@ class ParseImports(unittest.TestCase):
         self.assertEqual(audit.parse_imports(text), [
             "ArkLib/Data/Lib.lean", "ArkLib/Data/Int.lean"])
 
+    def test_dot_inside_quoted_component_is_not_a_separator(self):
+        self.assertEqual(
+            audit.parse_imports("import ArkLib.«Foo.Bar»\nimport ArkLib.Foo.Bar\n"),
+            ["ArkLib/Foo.Bar.lean", "ArkLib/Foo/Bar.lean"])
+
 
 class CacheIsolation(unittest.TestCase):
     def test_target_sidecars_stay_private(self):
