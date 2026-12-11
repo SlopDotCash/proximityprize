@@ -154,6 +154,42 @@ def lint_source_metadata() -> list[str]:
         errors.extend(lint_plain_yaml_scalars(metadata_path, lines))
     return errors
 
+def without_fenced_blocks(text: str) -> str:
+    """Return the text with fenced code blocks removed.
+
+    A required heading quoted inside a ``` fence is example text, not a
+    heading the rendered page has, so it must not satisfy the check below.
+    An unterminated fence hides the rest of the file, as it does when
+    rendered.
+    """
+    visible: list[str] = []
+    fence: tuple[str, int] | None = None
+    for line in text.splitlines():
+        stripped = line.lstrip()
+        run = 0
+        if stripped[:1] in ("`", "~"):
+            while run < len(stripped) and stripped[run] == stripped[0]:
+                run += 1
+        if fence is None:
+            if run >= 3:
+                fence = (stripped[0], run)
+                continue
+        else:
+            # Per CommonMark a fence closes only on a run of the same
+            # character at least as long as the opening run, so a
+            # four-backtick fence quoting a ``` example is not closed
+            # by the inner three-backtick lines. A closing fence also
+            # may not carry an info string: ``` notaclose is content.
+            if (
+                run >= fence[1]
+                and stripped[0] == fence[0]
+                and not stripped[run:].strip()
+            ):
+                fence = None
+            continue
+        visible.append(line)
+    return "\n".join(visible)
+
 
 def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], set[str]]:
     """Lint paper pages and collect structural errors and warnings."""
@@ -197,8 +233,9 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
         else:
             warnings.append(f"Paper page missing source_metadata: {paper_path.relative_to(REPO_ROOT)}")
 
+        visible_text = without_fenced_blocks(text)
         for heading in REQUIRED_PAPER_HEADINGS:
-            if heading not in text:
+            if heading not in visible_text:
                 errors.append(
                     f"Paper page missing required heading in {paper_path.relative_to(REPO_ROOT)}: {heading}"
                 )
