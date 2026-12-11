@@ -193,6 +193,36 @@ class DependencyAnalysisTests(unittest.TestCase):
             self.assertEqual(
                 gdg.parse_imports(str(lean_file)), ["ArkLib.Real"])
 
+    def test_parse_imports_ignores_comments_and_reads_split_imports(self):
+        with tempfile.TemporaryDirectory() as td:
+            lean_file = Path(td) / "Test.lean"
+            lean_file.write_text(
+                "/-\nimport ArkLib.Commented.Out\n-/\n"
+                'def text := "import ArkLib.InString.Out"\n'
+                "public import\n  ArkLib.Data.Basic\n"
+                "import all\n  Mathlib.Data.Real.Basic\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                gdg.parse_imports(str(lean_file)),
+                ["ArkLib.Data.Basic", "Mathlib.Data.Real.Basic"],
+            )
+
+    def test_parse_imports_ignores_import_lines_inside_multiline_strings(self):
+        # A line of a multi-line string literal that reads like an import
+        # is not live code and must not become a graph edge.
+        with tempfile.TemporaryDirectory() as td:
+            lean_file = Path(td) / "Test.lean"
+            lean_file.write_text(
+                "import ArkLib.Real\n"
+                'def text := "header\n'
+                "import ArkLib.InString.Out\n"
+                '"\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                gdg.parse_imports(str(lean_file)), ["ArkLib.Real"])
+
     def test_json_and_top_level_graph_generation(self):
         with tempfile.TemporaryDirectory() as td:
             # Under the generator's convention graph[imported] lists its

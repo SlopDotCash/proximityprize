@@ -12,6 +12,10 @@ from pathlib import Path
 from collections import defaultdict, deque
 from typing import Dict, List, Set, Tuple
 import argparse
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from lean_lexer import live_text
 
 def find_lean_files(root_dir: str) -> List[str]:
     """Find all .lean files in the given directory."""
@@ -100,10 +104,14 @@ def parse_imports(file_path: str) -> List[str]:
         with open(file_path, 'r', encoding='utf-8') as f:
             content = f.read()
 
-        # Import-looking lines inside comments are not imports. The parked
-        # Oracle modules are wrapped in a whole-file block comment, and
-        # their import lines must not become graph edges.
-        content = strip_lean_comments(content)
+        # Import-looking lines inside comments or literals are not imports.
+        # The parked Oracle modules are wrapped in a whole-file block comment,
+        # and their import lines must not become graph edges. Read live code
+        # only through the shared lexer (the same notion of live code as the
+        # source gates); if its reading budget runs out, fall back to the
+        # local comment stripper rather than reading raw text.
+        live, exhausted = live_text(content)
+        content = strip_lean_comments(content) if exhausted else live
 
         # Find import statements. Under the module system an import may carry
         # `public` and/or `meta` modifiers and an `all` qualifier, so match the
@@ -115,7 +123,9 @@ def parse_imports(file_path: str) -> List[str]:
         # `/- ... -/` block comment, possibly spanning lines) is skipped the
         # same way; otherwise the name below it is never reached and the
         # import is silently dropped.
-        import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([^\s]+)'
+        # A bare `import all` line is a wrapped header, not an import of a
+        # module named `all`.
+        import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(?!all$)([^\s]+)'
         bare_pattern = r'^(?:public\s+)?(?:meta\s+)?import(?:\s+all)?\s*$'
         import_start = r'^(?:public\s+)?(?:meta\s+)?import\b'
         lines = content.split('\n')
