@@ -107,6 +107,18 @@ class WebNavigationTests(unittest.TestCase):
             self.assertEqual(html.count('id="arklib-global-nav"'), 1)
             self.assertIn('var sample = "</head>";', html)
 
+    def test_unreadable_page_fails_injection_after_processing_others(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory) / "site"
+            docs = site / "docs"
+            docs.mkdir(parents=True)
+            (docs / "bad.html").write_bytes(b"\xff<html><head></head><body>bad</body></html>")
+            good = docs / "good.html"
+            good.write_text("<html><head></head><body>good</body></html>")
+            with self.assertRaises(RuntimeError):
+                NAV.inject_nav(str(docs), str(site))
+            self.assertIn('id="arklib-global-nav"', good.read_text())
+
     def test_navigation_does_not_rewrite_symlinked_html(self):
         with tempfile.TemporaryDirectory() as directory:
             site = self.fixture(directory)
