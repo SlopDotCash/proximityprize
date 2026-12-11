@@ -54,8 +54,14 @@ def research_imports(text: str) -> list[tuple[int, str]]:
 def _import_continuation(lines: list[str], start: int) -> list[tuple[int, str]]:
     """Module tokens of an `import` whose identifier was not on that line."""
     cursor = start
+    # Blank lines and comment-only lines (blanked by the lexer) are whitespace
+    # to Lean's parser, so they cannot separate `import` from its module name.
+    while cursor < len(lines) and not lines[cursor].strip():
+        cursor += 1
     if cursor < len(lines) and lines[cursor].strip() == 'all':
         cursor += 1
+        while cursor < len(lines) and not lines[cursor].strip():
+            cursor += 1
     if cursor >= len(lines):
         return []
     stripped = lines[cursor].strip()
