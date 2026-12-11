@@ -92,9 +92,9 @@ def main() -> int:
     tracked = set(subprocess.check_output(
         ["git", "ls-files", "-z", "--", "ArkLib/*.lean"],
         cwd=ROOT).decode().split("\0")) - {""}
-    untracked = subprocess.check_output(
-        ["git", "ls-files", "--others", "--exclude-standard", "--", "ArkLib/*.lean"],
-        cwd=ROOT, text=True).splitlines()
+    untracked = [path for path in subprocess.check_output(
+        ["git", "ls-files", "-z", "--others", "--exclude-standard", "--", "ArkLib/*.lean"],
+        cwd=ROOT, text=True).split("\0") if path]
     if untracked:
         raise SystemExit("Stage new Lean files before generating imports:\n" + "\n".join(untracked))
     inventory = json.loads((ROOT / "scripts/arklib-upstream.json").read_text())
@@ -145,12 +145,12 @@ def main() -> int:
     before, sep, rest = config.partition(BEGIN)
     if not sep or END not in rest:
         raise SystemExit("Missing downstream-library markers in lakefile.toml")
-    extension_paths = subprocess.check_output(
-        ["git", "ls-files", "--", "ArkLib/Extensions/*.lean"],
-        cwd=ROOT, text=True).splitlines()
-    downstream_paths = subprocess.check_output(
-        ["git", "ls-files", "--", "ArkLib/Compatibility/*.lean"],
-        cwd=ROOT, text=True).splitlines()
+    extension_paths = [path for path in subprocess.check_output(
+        ["git", "ls-files", "-z", "--", "ArkLib/Extensions/*.lean"],
+        cwd=ROOT, text=True).split("\0") if path]
+    downstream_paths = [path for path in subprocess.check_output(
+        ["git", "ls-files", "-z", "--", "ArkLib/Compatibility/*.lean"],
+        cwd=ROOT, text=True).split("\0") if path]
     other_modules = sorted({module_name(path) for path in downstream_paths})
     # Validate and gather every input before writing any generated file, so a
     # missing lakefile marker cannot leave ArkLib.lean updated on its own.
