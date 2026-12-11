@@ -117,14 +117,14 @@ def configure_stdio() -> None:
 DECL_NAME = r"([^\s({\[:⦃]+?)(?:\.\{[^{}]*\})?(?=[\s({\[:⦃]|$)"
 DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*"
-    r"(?:private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+)*"
+    r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
     r"(theorem|lemma|def|instance|abbrev|opaque)\s+" + DECL_NAME
 )
 # Type-forming declarations are scanned only to learn which names denote
 # propositions (`structure Foo : Prop`, `class Bar : Prop`, ...).
 TYPE_DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*"
-    r"(?:private\s+|protected\s+|noncomputable\s+|unsafe\s+)*"
+    r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|unsafe\s+|local\s+)*"
     r"(class\s+inductive|class|structure|inductive)\s+" + DECL_NAME
 )
 NAMESPACE_RE = re.compile(r"^\s*namespace\s+(\S+)")

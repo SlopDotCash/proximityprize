@@ -311,6 +311,48 @@ class ResidualCensusTests(unittest.TestCase):
         self.assertIn("match n with | 0 => FooResidual | _ => True", result)
         self.assertEqual(body.strip(), "by trivial")
 
+    def test_public_and_meta_modifier_residuals_are_counted(self):
+        # `public` (module-system visibility) and `meta` (metaprogramming) are
+        # valid declaration modifiers, so a residual carrying either must be
+        # inventoried exactly like a bare `def ...Residual : Prop`.
+        got = self.statuses(
+            "public def PubResidual : Prop := True\n\n"
+            "meta def MetaResidual : Prop := True\n\n"
+            "theorem pubResidual_holds : PubResidual := trivial\n\n"
+            "theorem metaResidual_holds : MetaResidual := trivial\n")
+        self.assertEqual(got, {"PubResidual": "discharged",
+                               "MetaResidual": "discharged"})
+
+    def test_named_local_instance_is_parsed(self):
+        # `local instance` is used hundreds of times across ArkLib (e.g. the
+        # `local instance ... : OracleInterface ...` clients); a named one must
+        # join the declaration inventory instead of being silently dropped.
+        folder = self.root / "ArkLib" / "Data"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "A.lean").write_text(
+            HEADER
+            + "local instance fooInst : NeZero 2 := ⟨by decide⟩\n"
+            + FOOTER,
+            encoding="utf-8")
+        decls, _, _ = self.census.collect(self.root)
+        self.assertIn("fooInst", [d["name"] for d in decls])
+
+    def test_public_structure_joins_prop_vocabulary(self):
+        # A `public structure ... : Prop` is a proposition-valued type, so the
+        # census must see it when it builds its Prop vocabulary.
+        folder = self.root / "ArkLib" / "Data"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "A.lean").write_text(
+            HEADER
+            + "public structure PubProp : Prop where\n"
+            + "  val : True\n"
+            + FOOTER,
+            encoding="utf-8")
+        decls, _, _ = self.census.collect(self.root)
+        self.assertIn("PubProp", [d["name"] for d in decls])
+        heads, _ = self.census.prop_vocabulary(decls)
+        self.assertIn("PubProp", heads)
+
 
 if __name__ == "__main__":
     unittest.main()
