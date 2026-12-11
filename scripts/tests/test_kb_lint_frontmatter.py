@@ -1,4 +1,4 @@
-"""Tests for quoted YAML scalars in KB paper frontmatter."""
+"""Tests for quoted YAML scalars and duplicate keys in KB paper frontmatter."""
 import sys
 import unittest
 from pathlib import Path
@@ -28,6 +28,30 @@ class FrontmatterQuotingTests(unittest.TestCase):
         )
         self.assertEqual(fields["title"], "It's quoted")
         self.assertEqual(fields["status"], "seeded")
+
+
+class ParseFrontmatterTest(unittest.TestCase):
+    def test_duplicate_key_is_reported(self) -> None:
+        errors: list[str] = []
+        fields = lint.parse_frontmatter(
+            "---\nbibkey: wrong\nbibkey: right\n---\n",
+            errors,
+            "papers/right.md",
+        )
+        self.assertEqual(fields["bibkey"], "right")
+        self.assertEqual(
+            errors, ["Duplicate frontmatter key 'bibkey' in papers/right.md"]
+        )
+
+    def test_unique_keys_report_nothing(self) -> None:
+        errors: list[str] = []
+        fields = lint.parse_frontmatter(
+            "---\nbibkey: right\ntitle: Right\n---\n",
+            errors,
+            "papers/right.md",
+        )
+        self.assertEqual(fields, {"bibkey": "right", "title": "Right"})
+        self.assertEqual(errors, [])
 
 
 if __name__ == "__main__":
