@@ -42,10 +42,33 @@ witnesses x 1000 trials per prime:
 At p >= 1009 the max MCA-bad (3-4) sits far BELOW the pencil ceiling 12, and the distribution
 is degenerate: at p >= 10039 every sampled stack has exactly 3 MCA-bad scalars (12000/12000).
 The strip / delta*=1/3 conjecture therefore SURVIVES this test: the SYZ52 anomaly does not
-defeat the pencil/merge accounting at large p.  Scope note: this verdict is MU14 only -- the
-MU16 config and the n-scaling section of this probe were not run.  The surviving iota=2 witness
-population itself collapses 357 -> 21 between p=29 and p=113 and stays at 21 through 2^31-1;
-the large-p max is measured over those 21 survivors.
+defeat the pencil/merge accounting at large p.  The surviving iota=2 witness population
+itself collapses 357 -> 21 between p=29 and p=113 and stays at 21 through 2^31-1; the large-p
+max is measured over those 21 survivors.  The MU16 config and the n-scaling section were run
+separately (run #107, below).
+
+VERDICT -- MU16 (run #107, COMPLETE, 5 primes == 1 (mod 16), 8 sampled
+witnesses x 600 trials, ceiling 15, budget 15):
+  p       iota2_wit  max_mca_bad  EXCESS  d   wf
+  17      12240      17           +2      0   168
+  97      312        16           +1      0   1
+  193     216        16           +1      0   0
+  1009    216        5            -10     0   0
+  10177   216        4            -11     0   0
+  COLLAPSE, same pattern as MU14: the +2/+1 small-p excess is far below the
+  ceiling at p >= 1009 (maxbad 5/4 vs ceiling 15); the witness population
+  collapses 12240 -> 312 -> 216 and stays 216.  The strip / delta*=1/3
+  conjecture SURVIVES at n=16 too.  Note d=0 throughout (vs MU14 d=1), and
+  the 168 wholefield stacks at p=17 are a small-field joint-subset effect
+  (1 at p=97, 0 afterwards).
+
+N-SCALING (run #107, PARTIAL -- interrupted during the n=20 witness search;
+n=20/22/26 not run; per-trial cost grows as C(n, s)):
+  n=14 @ p=100003: maxbad 3,  EXCESS -9  (ceiling 12)
+  n=16 @ p=100049: maxbad 4,  EXCESS -11 (ceiling 15)
+  n=18 @ p=100153: NO on-domain iota=2 witness (syzygy-empty)
+  At a fixed large prime the excess stays deeply negative at n=14/16; n=18
+  contributes no iota=2 witness at all in this config.
 """
 import itertools, random, sys, os
 import numpy as np

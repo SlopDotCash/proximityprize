@@ -102,6 +102,27 @@ class MCAWitnessFilters(unittest.TestCase):
                          [2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 16])
         self.assertGreater(len(counts['mca_bad']), 9)
 
+    def test_syz53_mu16_large_p_excess_collapses(self):
+        # SYZ53 MU16 sweep (run #107, COMPLETE through p = 10177): the MU16
+        # (n=16, (4,4,4), t=3) excess (+2 at p=17, +1 at p=97/193, max MCA-bad
+        # 17/16 vs pencil ceiling 15) collapses at large p, the same pattern as
+        # the MU14 sweep (PR #962).  Replays the deterministic slice -- witness
+        # 0, seed 1, 100 trials -- at the two large primes: every sampled stack
+        # has exactly 3 MCA-bad scalars, excess 3 - 15 = -12, far below the
+        # pencil ceiling.  The strip / delta*=1/3 conjecture survives at n=16
+        # too; the MU16 excess is a small-field artifact.  Note d=0 throughout
+        # (vs MU14 d=1).
+        for p in (1009, 10177):
+            mu, wit = find_witnesses(p, 16, 4)
+            self.assertEqual(len(wit), 216)
+            cores = cores_of(*wit[0][:3], wit[0][3])
+            res = syz53.lift_test_exact(mu, 8, 11, p, cores, seed=1,
+                                        trials=100, verify=False)
+            self.assertEqual(res['d'], 0)
+            self.assertEqual(res['maxbad'], 3)
+            self.assertEqual(res['dist'], {3: 100})
+            self.assertEqual(res['wholefield'], 0)
+
     def test_incomplete_window_is_rejected(self):
         with self.assertRaises(ValueError):
             syz28.build_interp_mats(32, 16, 22, 97)
