@@ -251,6 +251,10 @@ def extractorChecks : IO Unit := do
 
 end FriExtractorRuntime
 
-def main : IO Unit := do
-  FriExtractorRuntime.arithmeticChecks
-  FriExtractorRuntime.extractorChecks
+def main (args : List String) : IO Unit :=
+  match args with
+  | [] => do
+    FriExtractorRuntime.arithmeticChecks
+    FriExtractorRuntime.extractorChecks
+  | _ => throw <| IO.userError
+      "usage: lake exe fri-extractor-runtime (takes no arguments)"

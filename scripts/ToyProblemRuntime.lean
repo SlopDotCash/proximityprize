@@ -534,4 +534,8 @@ def run : IO Unit := do
 
 end ToyProblemRuntime
 
-def main : IO Unit := ToyProblemRuntime.run
+def main (args : List String) : IO Unit :=
+  match args with
+  | [] => ToyProblemRuntime.run
+  | _ => throw <| IO.userError
+      "usage: lake exe toyproblem-runtime (takes no arguments)"
