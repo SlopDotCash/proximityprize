@@ -17,24 +17,28 @@ import re
 import subprocess
 
 from extract_downstream_extensions import (
-    DECL_KINDS, lexical_mask, normalize_command, parse_commands,
+    DECL_KINDS, MODIFIERS, lexical_mask, normalize_command, parse_commands,
 )
 
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_ROOTS = ("ArkLib",)
-PUBLIC = re.compile(r"public\s")
+IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*")
 
 
 def has_explicit_public(text: str) -> bool:
-    """Whether a masked command starts with attributes then `public`.
+    """Whether a masked command's leading attributes/modifiers include `public`.
 
     Attribute arguments can contain nested brackets (``@[foo [bar]]``,
     ``@[foo (x := [1, 2])]``), so scan each ``@[...]`` by bracket depth
     instead of stopping at the first ``]``. The text is lexically masked,
-    so brackets inside strings/comments are already blanked.
+    so brackets inside strings/comments are already blanked. After the
+    attributes, any run of declaration modifiers is scanned, so ``public``
+    need not be the first modifier.
     """
     index = 0
+    while index < len(text) and text[index].isspace():
+        index += 1
     while text.startswith("@[", index):
         depth = 0
         while index < len(text):
@@ -50,7 +54,16 @@ def has_explicit_public(text: str) -> bool:
             return False
         while index < len(text) and text[index].isspace():
             index += 1
-    return bool(PUBLIC.match(text, index))
+    modifiers = []
+    while match := IDENT.match(text, index):
+        word = match.group()
+        if word not in MODIFIERS:
+            break
+        modifiers.append(word)
+        index = match.end()
+        while index < len(text) and text[index].isspace():
+            index += 1
+    return "public" in modifiers
 
 
 def public_declarations(source: str) -> list[dict]:
@@ -60,8 +73,8 @@ def public_declarations(source: str) -> list[dict]:
     visibility = [not any(command.kind == "module" for command in commands)]
     records = []
     for command in commands:
-        explicit_public = has_explicit_public(masked[command.token_start:command.end])
-        visible = (visibility[-1] or explicit_public) and not command.private
+        is_public = has_explicit_public(masked[command.token_start:command.end])
+        visible = (visibility[-1] or is_public) and not command.private
         if command.kind in DECL_KINDS and command.full_name and visible:
             normalized = normalize_command(source[command.start:command.end])
             records.append({
@@ -71,7 +84,7 @@ def public_declarations(source: str) -> list[dict]:
                 "command_sha256": hashlib.sha256(normalized.encode()).hexdigest(),
             })
         if command.kind in ("namespace", "section"):
-            visibility.append(False if command.private else visibility[-1] or explicit_public)
+            visibility.append(False if command.private else visibility[-1] or is_public)
         elif command.kind == "mutual":
             # A `mutual ... end` block is a scope of its own; its bare `end`
             # must pop this frame, not the enclosing namespace/section.
