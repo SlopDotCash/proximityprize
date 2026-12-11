@@ -90,15 +90,25 @@ class DependencyAnalysisTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             lean_file = Path(td) / "Test.lean"
             lean_file.write_text(
-                "import ArkLib.Data.Basic\n"
-                "import Mathlib.Data.Real.Basic\n"
-                "-- import Commented.Out\n",
+                "import ArkLib.Data.Basic ArkLib.Algebra.Group\n"
+                "import Mathlib.Data.Real.Basic -- ArkLib.Commented.Out\n"
+                "-- import Commented.Out\n"
+                "import ArkLib.G /- ArkLib.H /- nested -/ still comment -/ ArkLib.I\n"
+                "import ArkLib.«a b» ArkLib.J\n",
                 encoding="utf-8",
             )
             imports = gdg.parse_imports(str(lean_file))
             self.assertEqual(
                 imports,
-                ["ArkLib.Data.Basic", "Mathlib.Data.Real.Basic"],
+                [
+                    "ArkLib.Data.Basic",
+                    "ArkLib.Algebra.Group",
+                    "Mathlib.Data.Real.Basic",
+                    "ArkLib.G",
+                    "ArkLib.I",
+                    "ArkLib.«a b»",
+                    "ArkLib.J",
+                ],
             )
 
     def test_parse_imports_multiline(self):

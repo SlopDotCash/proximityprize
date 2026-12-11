@@ -97,6 +97,32 @@ def strip_lean_comments(text: str) -> str:
     return "".join(chars)
 
 
+def split_module_list(text: str) -> List[str]:
+    """Split the module list of one import command into module names.
+
+    Comments are already blanked by the caller. Names are separated by
+    whitespace, except inside a guillemet-quoted component (`«a b»`), and
+    a stray `all` qualifier is not a module.
+    """
+    tokens = []
+    current = []
+    in_quoted = False
+    for char in text:
+        if char == '«':
+            in_quoted = True
+        elif char == '»':
+            in_quoted = False
+        if char.isspace() and not in_quoted:
+            if current:
+                tokens.append(''.join(current))
+                current = []
+        else:
+            current.append(char)
+    if current:
+        tokens.append(''.join(current))
+    return [token for token in tokens if token != 'all']
+
+
 def parse_imports(file_path: str) -> List[str]:
     """Parse import statements from a Lean file."""
     imports = []
@@ -122,7 +148,10 @@ def parse_imports(file_path: str) -> List[str]:
         # between the header and the name (a `--` line comment or a
         # `/- ... -/` block comment, possibly spanning lines) is skipped the
         # same way; otherwise the name below it is never reached and the
-        # import is silently dropped.
+        # import is silently dropped. One import command takes a module
+        # list, so every name on the line (or on the wrapped line) is an
+        # edge, not only the first; a guillemet-quoted component such as
+        # `«a b»` is one name even if it contains spaces.
         # A bare `import all` line is a wrapped header, not an import of a
         # module named `all`.
         import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(?!all$)([^\s]+)'
@@ -134,7 +163,7 @@ def parse_imports(file_path: str) -> List[str]:
             line = lines[index].strip()
             match = re.match(import_pattern, line)
             if match:
-                imports.append(match.group(1))
+                imports.extend(split_module_list(line[match.start(1):]))
                 index += 1
                 continue
             if re.match(bare_pattern, line):
@@ -162,9 +191,8 @@ def parse_imports(file_path: str) -> List[str]:
                 if following < len(lines):
                     following_line = lines[following].strip()
                     if not re.match(import_start, following_line):
-                        token = following_line.split()[0]
-                        if not token.startswith(("--", "/-")):
-                            imports.append(token)
+                        if not following_line.startswith(("--", "/-")):
+                            imports.extend(split_module_list(following_line))
                         index = following + 1
                     else:
                         index = following
