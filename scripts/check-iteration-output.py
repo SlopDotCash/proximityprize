@@ -13,7 +13,7 @@ SORRY_WARNING = re.compile(
 )
 AXIOM_REPORT_START = re.compile(
     r"(?m)^(?:[^\n]*:\d+:\d+:[ \t]*(?:info:[ \t]*)?)?"
-    r"'[^\n]+' depends on axioms:[ \t]*\["
+    r"'(?:«[^»]*»|[^\n']|'(?![ \t]+depends on axioms:))+' depends on axioms:[ \t]*\["
 )
 # A quoted name component can contain a comma or a closing bracket.
 AXIOM_REPORT_SEPARATOR = re.compile(r"«[^»]*»|[,\]]")
