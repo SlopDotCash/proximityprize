@@ -27,12 +27,83 @@ def find_lean_files(root_dir: str) -> List[str]:
                 lean_files.append(os.path.join(root, file))
     return sorted(lean_files)
 
+def strip_lean_comments(text: str) -> str:
+    """Replace Lean comments with spaces, keeping offsets and newlines stable.
+
+    Block comments nest; `/--` and `/-!` open a comment like `/-` does
+    (mirroring `scripts/integration/extract_downstream_extensions.py`).
+    String and raw-string literals are skipped so a comment marker inside
+    one does not start or end a comment. An unclosed block comment runs to
+    the end of the file instead of raising, so callers keep their own
+    error handling for unreadable input.
+    """
+    chars = list(text)
+    n = len(text)
+
+    def hide(start: int, end: int) -> None:
+        for j in range(start, end):
+            if chars[j] != "\n":
+                chars[j] = " "
+
+    i = 0
+    while i < n:
+        if text.startswith("--", i):
+            end = text.find("\n", i)
+            end = n if end < 0 else end
+            hide(i, end)
+            i = end
+        elif text.startswith("/-", i):
+            start = i
+            # `/--` and `/-!` are tokens; the body starts after them, so
+            # `/--/` does not close the comment (Lean's finishCommentBlock).
+            i += 3 if i + 2 < n and text[i + 2] in "-!" else 2
+            depth = 1
+            while i < n and depth:
+                if text.startswith("/-", i):
+                    i += 3 if i + 2 < n and text[i + 2] in "-!" else 2
+                    depth += 1
+                elif text.startswith("-/", i):
+                    depth -= 1
+                    i += 2
+                else:
+                    i += 1
+            hide(start, i)
+        elif text[i] == '"':
+            i += 1
+            while i < n:
+                if text[i] == "\\":
+                    i += 2
+                elif text[i] == '"':
+                    i += 1
+                    break
+                else:
+                    i += 1
+        elif text[i] == "r" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'")):
+            raw = re.match(r'r(#+)?"', text[i:])
+            if raw:
+                hashes = raw.group(1) or ""
+                end = text.find('"' + hashes, i + len(raw.group(0)))
+                if end < 0:
+                    break
+                i = end + len(hashes) + 1
+            else:
+                i += 1
+        else:
+            i += 1
+    return "".join(chars)
+
+
 def parse_imports(file_path: str) -> List[str]:
     """Parse import statements from a Lean file."""
     imports = []
     try:
         with open(file_path, 'r', encoding='utf-8') as f:
             content = f.read()
+
+        # Import-looking lines inside comments are not imports. The parked
+        # Oracle modules are wrapped in a whole-file block comment, and
+        # their import lines must not become graph edges.
+        content = strip_lean_comments(content)
 
         # Find import statements. Under the module system an import may carry
         # `public` and/or `meta` modifiers and an `all` qualifier, so match the
