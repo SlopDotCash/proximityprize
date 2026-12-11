@@ -60,6 +60,42 @@ def extract_cited_keys(lean_root: Path, reference_keys: set[str]) -> set[str]:
     return set(payload.get("keys", {}))
 
 
+def strip_yaml_comment(value: str) -> str:
+    """Drop a trailing YAML comment from a scalar value.
+
+    A comment starts at a ``#`` preceded by whitespace (or at the start of
+    the value); a ``#`` glued to a plain scalar, as in a URL fragment, is
+    part of the value. Inside a quoted scalar, ``#`` is literal text and
+    only a comment after the closing quote is dropped.
+    """
+
+    value = value.strip()
+    if value.startswith("#"):
+        return ""
+    if value[:1] in ("'", '"'):
+        quote = value[0]
+        index = 1
+        while index < len(value):
+            char = value[index]
+            if quote == '"' and char == "\\":
+                index += 2
+                continue
+            if char == quote:
+                if quote == "'" and value[index + 1 : index + 2] == "'":
+                    index += 2
+                    continue
+                rest = value[index + 1 :].strip()
+                if not rest or rest.startswith("#"):
+                    return value[: index + 1]
+                return value
+            index += 1
+        return value
+    for index in range(1, len(value)):
+        if value[index] == "#" and value[index - 1] in " \t":
+            return value[:index].rstrip()
+    return value
+
+
 def parse_frontmatter(
     text: str, errors: list[str] | None = None, where: str = "frontmatter"
 ) -> dict[str, str]:
@@ -87,7 +123,7 @@ def parse_frontmatter(
         key = key.strip()
         if key in fields and errors is not None:
             errors.append(f"Duplicate frontmatter key {key!r} in {where}")
-        fields[key] = _unquote_yaml_scalar(value.strip())
+        fields[key] = _unquote_yaml_scalar(strip_yaml_comment(value))
     return fields
 
 
@@ -154,7 +190,7 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
         if ":" not in line:
             continue
         key, value = line.split(":", 1)
-        value = value.strip()
+        value = strip_yaml_comment(value)
         if not key.strip() or not value or is_quoted_yaml_scalar(value):
             continue
         if ": " in value:
