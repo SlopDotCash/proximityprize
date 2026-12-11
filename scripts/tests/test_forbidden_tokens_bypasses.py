@@ -124,6 +124,14 @@ class ForbiddenTokenBypasses(unittest.TestCase):
                               "def bar_residual (x : Nat := 0) : Prop := True\n")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_quantified_true_only_obligation_def_is_rejected(self):
+        # A `∀` binder prefix must not hide the vacuous `True` from the
+        # obligation-`def` guard: `top_level_colon` has to return the
+        # statement colon, not the binder's own colon (`∀ _ : Nat, True`
+        # is proved by `fun _ => trivial`, exactly like a bare `True`).
+        self.assert_rejected("def baz_residual : ∀ _ : Nat, True := fun _ => trivial\n",
+                             "obligation-like name baz_residual is declared as a vacuous def of type True")
+
     def test_axiom_named_in_comment_is_not_flagged(self):
         result = run_precheck("-- noncomputable axiom fooD : 1 = 2\n"
                               "/- unsafe axiom fooE : 1 = 2 -/\n"
