@@ -60,7 +60,7 @@ import re
 
 DECL_KINDS = (
     "theorem", "lemma", "def", "abbrev", "alias", "structure",
-    "inductive", "instance", "class", "opaque", "axiom",
+    "inductive", "instance", "class", "class inductive", "opaque", "axiom",
 )
 
 # Match a declaration opener, optionally preceded by attributes / modifiers.
@@ -84,8 +84,8 @@ DECL_RE = re.compile(
         (?P<indent>\s*)
         (?:@\[[^\]]*\]\s*)*
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
-         |partial\s+|mutual\s+|local\s+|scoped\s+)*
-        (?P<kind>theorem|lemma|def|abbrev|alias|structure|inductive
+         |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
+        (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
                  |instance|class|opaque|axiom)
         (?![A-Za-z0-9_'])
         (?:\s+(?P<name>"""
@@ -132,7 +132,7 @@ def _unquote_name(name: str) -> str:
     return ".".join(unquote(comp) for comp in re.findall(_DECL_COMP_RE, name))
 WRAPPED_NAME_KINDS = {
     "theorem", "lemma", "def", "abbrev", "alias", "structure", "inductive",
-    "opaque", "axiom",
+    "class inductive", "opaque", "axiom",
 }
 
 NAMESPACE_RE = re.compile(r"^\s*namespace\s+([A-Za-z_][\w.]*)(?:\s+--.*)?\s*$")
@@ -358,7 +358,7 @@ def parse_file(path: Path) -> list[dict]:
 
         m_decl = DECL_RE.match(raw)
         if m_decl:
-            kind = m_decl.group("kind")
+            kind = " ".join(m_decl.group("kind").split())
             name = m_decl.group("name")
             tail = m_decl.group("tail").strip()
             if name is None:
