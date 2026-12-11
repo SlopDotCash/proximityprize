@@ -205,6 +205,8 @@ def line_endings_check(lines, path):
 def four_spaces_in_second_line(lines, path):
     # the first line break
     errors = []
+    if not lines:
+        return errors, []
     # We never alter the first line, as it does not occur as next_line in the iteration over the
     # zipped lines below, hence we add it here
     newlines = [lines[0]]
@@ -240,6 +242,8 @@ flexible_tactics = ["rfl", "ring", "aesop", "norm_num", "positivity", "abel", "o
 def nonterminal_simp_check(lines, path):
     errors = []
     newlines = []
+    if not lines:
+        return errors, newlines
     annotated_lines = list(annotate_comments(lines))
     for (line_nr, line, is_comment), (_, next_line, _) in zip(annotated_lines,
                                                               annotated_lines[1:]):
