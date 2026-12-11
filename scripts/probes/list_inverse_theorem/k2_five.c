@@ -20,6 +20,65 @@ static inline u64 addm(u64 a,u64 b){ u64 c=a+b; return c>=P?c-P:c; }
 static inline u64 subm(u64 a,u64 b){ return a>=b?a-b:a+P-b; }
 static u64 powm(u64 a,u64 e){ u64 r=1; while(e){ if(e&1) r=mulm(r,a); a=mulm(a,a); e>>=1;} return r; }
 static u64 invm(u64 a){ return powm(a,P-2); }
+
+/* Argument validation: the census below is exact arithmetic in F_p over
+   mu_16, so p must be prime, 1 mod 16 (else mu_16 does not exist in F_p
+   and (p-1)/16 truncates to a smaller-order point set), and < 2^63
+   (addm/subm form a+b / a+P-b in u64).  Primality is deterministic
+   Miller-Rabin for 64-bit inputs, so the documented 61/62-bit primes
+   are checked exactly, not by trial division. */
+static int parse_u64(const char *s, u64 *out){
+  if(!*s) return 0;
+  u64 v = 0;
+  for(const char *q = s; *q; q++){
+    if(*q < '0' || *q > '9') return 0;
+    unsigned d = (unsigned)(*q - '0');
+    if(v > (~0ULL - d) / 10) return 0;
+    v = v * 10 + d;
+  }
+  *out = v; return 1;
+}
+static int parse_int(const char *s, int *out){
+  int neg = 0;
+  if(*s == '-'){ neg = 1; s++; }
+  u64 v;
+  if(!parse_u64(s, &v) || v > 2147483648ULL) return 0;
+  if(!neg && v > 2147483647ULL) return 0;
+  *out = neg ? (int)(-(long long)v) : (int)v;
+  return 1;
+}
+static u64 powmod_u64(u64 a, u64 e, u64 mod){
+  u64 r = 1 % mod; a %= mod;
+  while(e){ if(e & 1) r = (u64)((u128)r * a % mod); a = (u64)((u128)a * a % mod); e >>= 1; }
+  return r;
+}
+static int is_prime_u64(u64 n){
+  if(n < 2) return 0;
+  static const u64 small[] = {2,3,5,7,11,13,17,19,23,29,31,37};
+  for(unsigned i = 0; i < sizeof(small)/sizeof(small[0]); i++){
+    if(n % small[i] == 0) return n == small[i];
+  }
+  u64 d = n - 1; int s = 0;
+  while(!(d & 1)){ d >>= 1; s++; }
+  /* deterministic base set for n < 2^64 */
+  static const u64 bases[] = {2ULL,325ULL,9375ULL,28178ULL,450775ULL,9780504ULL,1795265022ULL};
+  for(unsigned i = 0; i < sizeof(bases)/sizeof(bases[0]); i++){
+    u64 a = bases[i] % n;
+    if(a == 0) continue;
+    u64 x = powmod_u64(a, d, n);
+    if(x == 1 || x == n - 1) continue;
+    int composite = 1;
+    for(int r = 1; r < s; r++){
+      x = (u64)((u128)x * x % n);
+      if(x == n - 1){ composite = 0; break; }
+    }
+    if(composite) return 0;
+  }
+  return 1;
+}
+static int valid_field_prime(u64 p){
+  return p < (1ULL << 63) && p % 16 == 1 && is_prime_u64(p);
+}
 #define S 16
 static u64 pts[S];
 static int idx_of(u64 v){ for(int j=0;j<S;j++) if(pts[j]==v) return j; return -1; }
@@ -58,7 +117,10 @@ static int distinct(void){ for(int i=0;i<L;i++) for(int j=i+1;j<L;j++) if(A[i]==
 static void report(void){ hits++; if(hits<=5){ printf("FOUND 5-list configuration:"); for(int i=0;i<L;i++) printf(" (%llu,%llu)",(unsigned long long)A[i],(unsigned long long)B[i]); printf("\n"); } }
 
 int main(int argc,char**argv){
-  P=strtoull(argv[1],NULL,10);
+  if(argc!=2 || !parse_u64(argv[1],&P) || !valid_field_prime(P)){
+    fprintf(stderr,"usage: k2_five p   (p prime, p = 1 mod 16, p < 2^63)\n");
+    return 1;
+  }
   u64 g=2,z; while(1){ z=powm(g,(P-1)/S); if(powm(z,S/2)!=1) break; g++; }
   for(int j=0;j<S;j++) pts[j]=powm(z,j);
   L=5; A[0]=0; B[0]=0; A[1]=subm(0,pts[0]); B[1]=1; /* c_2 = x - 1 */
@@ -86,7 +148,7 @@ int main(int argc,char**argv){
     int tot=1; for(int q=0;q<npq;q++) tot*=nopt;
     for(int o=0;o<tot;o++){ int oo=o; int bad=0;
       for(int q=0;q<npq;q++){ int op=oo%nopt; oo/=nopt; int j=2+pq[q];
-        if(op==nd*S){ /* generic s: choose a pseudo-random s (generic) */ u64 s=1234567+q*7919; A[j]=subm(0,s); B[j]=s; continue; }
+        if(op==nd*S){ /* generic s: choose a pseudo-random s (generic) */ u64 s=(1234567+q*7919)%P; A[j]=subm(0,s); B[j]=s; continue; }
         int l=2+det[op/S]; int xx=op%S; u64 X=pts[xx];
         /* s(X-1) = A[l]+B[l] X  -> s = (A[l]+B[l]X)/(X-1), need X != 1 */
         if(xx==0){ bad=1; break; }
