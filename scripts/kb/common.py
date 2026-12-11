@@ -113,13 +113,22 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             # the following entry into a bogus key. Skip the balanced body
             # (BibTeX requires braces to balance, even inside quotes).
             # ``@string`` bodies define macros that bare field values expand.
+            # A parenthesis-delimited directive (@string(...)) ends at the
+            # first ")" outside braces; counting only braces would swallow
+            # every following entry.
             body_start = i
-            depth = 1
-            while i < len(text) and depth > 0:
+            depth = 0
+            while i < len(text):
                 if text[i] == "{":
                     depth += 1
                 elif text[i] == "}":
-                    depth -= 1
+                    if closer == "}" and depth == 0:
+                        i += 1
+                        break
+                    depth = max(0, depth - 1)
+                elif text[i] == closer and depth == 0:
+                    i += 1
+                    break
                 i += 1
             if entry_type == "string":
                 macros.update(parse_bib_fields(text[body_start : i - 1], macros))
