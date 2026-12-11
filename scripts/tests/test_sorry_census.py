@@ -26,6 +26,18 @@ class SorryCensusStrings(unittest.TestCase):
             kinds("theorem t : True := sorry\nlemma u : False := admit\n"),
             [("sorry", "hole", "theorem t"), ("admit", "hole", "lemma u")])
 
+    def test_primed_identifiers_are_not_holes(self):
+        # `'` continues a Lean identifier, so these are ordinary names that
+        # merely start with a hole token, not `sorry`/`admit` themselves.
+        source = (
+            "theorem sorry' : True := trivial\n"
+            "def admit' : Nat := 1\n"
+            "def sorryAx' : Nat := 2\n"
+            "def mkSorry' : Nat := 3\n"
+            "theorem t : True := sorry'\n"
+        )
+        self.assertEqual(kinds(source), [])
+
     def test_comments_and_docstrings_are_not_holes(self):
         source = (
             "/-- uses sorry in prose -/\n"
