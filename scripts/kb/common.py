@@ -136,7 +136,8 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             prev = text[i - 1] if i > 0 else ""
             if char == '"' and prev != "\\":
                 in_quote = not in_quote
-            elif not in_quote:
+            elif not in_quote and prev != "\\":
+                # An escaped brace (\{ or \}) is literal text, not structure.
                 if char == "{":
                     brace_depth += 1
                 elif char == "}":
@@ -231,6 +232,9 @@ def parse_braced_value(text: str, start: int) -> tuple[str, int]:
     chunk_start = start + 1
     while i < len(text):
         char = text[i]
+        if i > start and text[i - 1] == "\\":
+            i += 1
+            continue
         if char == "{":
             depth += 1
         elif char == "}":
