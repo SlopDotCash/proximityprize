@@ -47,7 +47,7 @@ export function MiningRig() {
 
       {/* scanning line */}
       <div
-        className="pointer-events-none absolute left-0 right-0"
+        className="rig-scan pointer-events-none absolute left-0 right-0"
         style={{
           top: 0,
           height: "42%",
@@ -76,7 +76,7 @@ export function MiningRig() {
           >
             {/* hash noise that fades out as the proof resolves */}
             <span
-              className="absolute inset-0 flex items-center justify-center"
+              className="rig-hash absolute inset-0 flex items-center justify-center"
               style={{
                 color: "var(--noise)",
                 letterSpacing: "0.05em",
@@ -94,7 +94,7 @@ export function MiningRig() {
 
             {/* the verified line */}
             <span
-              className="absolute inset-0 flex items-center px-3"
+              className="rig-proof absolute inset-0 flex items-center px-3"
               style={{
                 color: c.refuted ? "var(--no)" : "var(--ok)",
                 animation: `flip-true 6s ease-in-out ${c.delay}s infinite`,
