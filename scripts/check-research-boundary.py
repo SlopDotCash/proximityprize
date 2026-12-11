@@ -87,9 +87,40 @@ def production_sources(root: Path) -> list[Path]:
     return sorted(sources + ([umbrella] if umbrella.is_file() else []))
 
 
+def research_aliases(root: Path) -> list[str]:
+    """Production paths that alias research sources through a symlink.
+
+    A production module symlinked to a research file contains no research
+    import for the scan above to reject, and a production directory
+    symlinked into ``ArkLib/Research`` is not enumerated by
+    ``production_sources`` at all (``rglob`` does not descend into it), yet
+    Lean resolves both as ordinary production modules.
+    """
+    research = (root / 'ArkLib' / 'Research').resolve()
+    aliases = []
+    candidates = list(production_sources(root))
+    library = root / 'ArkLib'
+    if library.is_dir():
+        for path in sorted(library.rglob('*')):
+            if path.is_symlink() and path.is_dir():
+                candidates.append(path)
+    for path in candidates:
+        if not path.is_symlink():
+            continue
+        relative = path.relative_to(root).as_posix()
+        if relative.startswith(('ArkLib/Research/', 'ArkLib/Tests/')):
+            continue
+        resolved = path.resolve()
+        if resolved == research or research in resolved.parents:
+            aliases.append(
+                f'{relative}: production path aliases research source '
+                f'{resolved.relative_to(root.resolve()).as_posix()}')
+    return sorted(set(aliases))
+
+
 def main() -> int:
     root = Path(__file__).resolve().parents[1]
-    failures = []
+    failures = research_aliases(root)
     for path in production_sources(root):
         failures.extend(f'{path.relative_to(root).as_posix()}:{line}: forbidden import {module}'
                         for line, module in research_imports(path.read_text(encoding="utf-8")))

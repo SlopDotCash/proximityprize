@@ -202,6 +202,32 @@ class ResearchCoverage(unittest.TestCase):
             self.assertEqual(set(findings),
                              {(name, 1, 'ArkLib.Research.ProximityGap.All') for name in production})
 
+    def test_boundary_rejects_production_symlinks_into_research(self):
+        # A production module that is a symlink to a research file (or a
+        # production directory symlinked into Research) brings research code
+        # into production without any `import ...Research...` line for the
+        # import scan to see; the directory form is not even enumerated by
+        # production_sources, since rglob does not descend into it.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            secret = root / 'ArkLib/Research/Secret.lean'
+            secret.parent.mkdir(parents=True)
+            secret.write_text('theorem secret : True := trivial\n')
+            data = root / 'ArkLib/Data'
+            data.mkdir(parents=True)
+            (data / 'Real.lean').write_text('theorem real : True := trivial\n')
+            try:
+                (data / 'Alias.lean').symlink_to(secret)
+                (root / 'ArkLib/AliasDir').symlink_to(
+                    secret.parent, target_is_directory=True)
+                (data / 'Copy.lean').symlink_to(data / 'Real.lean')
+            except (OSError, NotImplementedError):
+                self.skipTest('symlinks are not available')
+            aliases = boundary.research_aliases(root)
+            self.assertEqual(
+                {alias.split(':', 1)[0] for alias in aliases},
+                {'ArkLib/Data/Alias.lean', 'ArkLib/AliasDir'})
+
     def test_boundary_rejects_escaped_research_root(self):
         # Lean 4.30 resolves `«Research».A` to the module `Research.A`; a single
         # escaped component `«Research.A»` names a different module.
