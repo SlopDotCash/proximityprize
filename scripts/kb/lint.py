@@ -114,6 +114,25 @@ def _unquote_yaml_scalar(value: str) -> str:
     return "".join(out)
 
 
+def has_required_heading(text: str, heading: str) -> bool:
+    """True only for a line that is the heading itself.
+
+    A substring search also accepts "## At A GlanceXYZ" and a prose mention
+    of the heading, neither of which is the required section. A Markdown
+    ATX closing sequence ("## At A Glance ##") still counts.
+    """
+
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped == heading:
+            return True
+        if stripped.startswith(heading + " "):
+            closing = stripped[len(heading):].strip()
+            if closing and set(closing) == {"#"}:
+                return True
+    return False
+
+
 def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
     """Catch plain scalar values that are likely invalid YAML."""
 
@@ -235,7 +254,7 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
 
         visible_text = without_fenced_blocks(text)
         for heading in REQUIRED_PAPER_HEADINGS:
-            if heading not in visible_text:
+            if not has_required_heading(visible_text, heading):
                 errors.append(
                     f"Paper page missing required heading in {paper_path.relative_to(REPO_ROOT)}: {heading}"
                 )
