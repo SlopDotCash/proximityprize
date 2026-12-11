@@ -443,16 +443,36 @@ def canonical_owner_modules(path: str, removed: list[dict]) -> set[str]:
     return {module_name(path)} | {module_name(record["upstream_owner"]) for record in removed}
 
 
+_COMPONENT = re.compile(r"«([^»\n]+)»|([^.«»]+)")
+
+
+def plain_module_name(token: str) -> str:
+    """The module a name token denotes, with dot-free «…» components unquoted.
+
+    Lean treats a dot-free quoted component as that component's plain name, so
+    `«ArkLib».Old` and `ArkLib.«Old»` are both the module `ArkLib.Old`. A quoted
+    component containing a dot or whitespace is one atomic name instead, so
+    `«ArkLib.Old»` is returned unchanged and never matches a plain mapping key.
+    """
+    parts = []
+    for match in _COMPONENT.finditer(token):
+        quoted, plain = match.groups()
+        if quoted is not None and ("." in quoted or any(ch.isspace() for ch in quoted)):
+            return token
+        parts.append(quoted if quoted is not None else plain)
+    return ".".join(parts)
+
+
 def remap_imports(text: str, mapping: dict[str, str]) -> str:
     masked, _ = lexical_mask(text)
     replacements = []
-    pattern = re.compile(r"(?m)^(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([^\n]+)")
+    pattern = re.compile(r"(?m)^[ \t]*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([^\n]+)")
     for match in pattern.finditer(masked):
         for token in re.finditer(NAME, match.group(1)):
-            old = token.group(0)
+            old = plain_module_name(token.group(0))
             if old in mapping:
                 start = match.start(1) + token.start()
-                replacements.append((start, start + len(old), mapping[old]))
+                replacements.append((start, start + len(token.group(0)), mapping[old]))
     for start, end, replacement in reversed(replacements):
         text = text[:start] + replacement + text[end:]
     return text
