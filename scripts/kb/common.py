@@ -131,12 +131,28 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         body_start = i
         brace_depth = 0
         in_quote = False
+        quote_depth = 0
         while i < len(text):
             char = text[i]
             prev = text[i - 1] if i > 0 else ""
-            if char == '"' and prev != "\\":
-                in_quote = not in_quote
-            elif not in_quote and prev != "\\":
+            if in_quote:
+                # Braces protect quote characters inside a quoted value
+                # ("The {"}quoted{"} word"); only an unbraced, unescaped
+                # quote ends it. Escaped braces are literal text.
+                if prev == "\\":
+                    pass
+                elif char == "{":
+                    quote_depth += 1
+                elif char == "}" and quote_depth:
+                    quote_depth -= 1
+                elif char == '"' and not quote_depth:
+                    in_quote = False
+            elif char == '"' and prev != "\\" and brace_depth == 0:
+                # Only a top-level quote opens a quoted value; quotes inside
+                # a braced value are literal text.
+                in_quote = True
+                quote_depth = 0
+            elif prev != "\\":
                 # An escaped brace (\{ or \}) is literal text, not structure.
                 if char == "{":
                     brace_depth += 1
@@ -252,8 +268,16 @@ def parse_quoted_value(text: str, start: int) -> tuple[str, int]:
 
     i = start + 1
     chunk_start = i
+    depth = 0
     while i < len(text):
-        if text[i] == '"' and text[i - 1] != "\\":
+        char = text[i]
+        if text[i - 1] == "\\":
+            pass
+        elif char == "{":
+            depth += 1
+        elif char == "}" and depth:
+            depth -= 1
+        elif char == '"' and not depth:
             return text[chunk_start:i], i + 1
         i += 1
     return text[start + 1 :].strip(), len(text)
