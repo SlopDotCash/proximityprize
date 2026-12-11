@@ -116,6 +116,15 @@ class DocumentationBoundaryTests(unittest.TestCase):
             self.assertEqual(self.checker.check_markdown_links(),
                              ["Broken link in example.md: missing.md"])
 
+    def test_empty_link_text_is_still_checked(self):
+        # Markdown allows a link with empty text; its target can still break.
+        doc = self.root / "example.md"
+        (self.root / "exists.md").write_text("", encoding="utf-8")
+        doc.write_text("[](exists.md)\n[](missing.md)\n", encoding="utf-8")
+        with patch.object(self.checker, "tracked_markdown_files", return_value=[doc]):
+            self.assertEqual(self.checker.check_markdown_links(),
+                             ["Broken link in example.md: missing.md"])
+
     def test_claude_symlink_checks(self):
         self.assertEqual(self.checker.check_claude_symlink(), ["Missing AGENTS.md"])
         self.checker.AGENTS_PATH.write_text("# Agents\n", encoding="utf-8")
