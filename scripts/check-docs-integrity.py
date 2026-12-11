@@ -3,7 +3,8 @@
 
 Checks:
 1. `CLAUDE.md` is a symlink to `AGENTS.md`, including Git text checkouts
-2. Local markdown links in maintained documentation resolve
+2. Local markdown links in maintained documentation resolve, including
+   `#anchor` fragments naming a heading in the target document
 3. No Markdown files remain under ArkLib
 
 Exit code 0 if all checks pass, 1 otherwise.
@@ -15,6 +16,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CLAUDE_PATH = REPO_ROOT / "CLAUDE.md"
@@ -157,8 +159,56 @@ def resolve_link(source_file: Path, raw_target: str) -> Path | None:
     return (source_file.parent / path_part).resolve()
 
 
+HEADING_RE = re.compile(r"^ {0,3}#{1,6}[ \t]+(.*)$")
+SETEXT_RE = re.compile(r"^ {0,3}(=+|-+)[ \t]*$")
+HTML_ANCHOR_RE = re.compile(r"""<a[^>]+(?:id|name)=["']([^"']+)["']""")
+
+
+def heading_slug(text: str) -> str:
+    """GitHub's heading-anchor slug: lowercase, punctuation dropped
+    (except ``-``/``_``), spaces become hyphens."""
+    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = text.strip().rstrip("#").strip().lower()
+    return "".join(
+        "-" if ch == " " else ch
+        for ch in text
+        if ch in " -_" or ch.isalnum()
+    )
+
+
+def markdown_anchors(path: Path) -> set[str]:
+    """Anchors a markdown document exposes: heading slugs (repeated
+    headings gain ``-1``, ``-2``, ... suffixes) and explicit HTML anchors.
+    Headings inside fences or comments do not count."""
+    try:
+        text = visible_markdown(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError):
+        return set()
+    anchors = set(HTML_ANCHOR_RE.findall(text))
+    seen: dict[str, int] = {}
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        match = HEADING_RE.match(line)
+        if match:
+            heading = match[1]
+        elif (line.strip() and i + 1 < len(lines)
+              and SETEXT_RE.match(lines[i + 1])):
+            heading = line
+        else:
+            continue
+        slug = heading_slug(heading)
+        if not slug:
+            continue
+        count = seen.get(slug, 0)
+        seen[slug] = count + 1
+        anchors.add(slug if count == 0 else f"{slug}-{count}")
+    return anchors
+
+
 def check_markdown_links() -> list[str]:
     errors: list[str] = []
+    anchors_cache: dict[Path, set[str]] = {}
     for doc_file in tracked_markdown_files():
         if not doc_file.is_file():
             errors.append(f"Missing documentation file: {doc_file.relative_to(REPO_ROOT)}")
@@ -168,12 +218,35 @@ def check_markdown_links() -> list[str]:
         text = visible_markdown(text)
         text = INLINE_CODE_RE.sub("", text)
         for raw_target in MARKDOWN_LINK_RE.findall(text):
-            resolved = resolve_link(doc_file, raw_target)
-            if resolved is None:
+            target = raw_target.strip().strip("`")
+            if "://" in target or target.startswith("mailto:"):
                 continue
+            path_part, _, fragment = target.partition("#")
+            fragment = unquote(fragment.strip())
+            if path_part.strip():
+                resolved = resolve_link(doc_file, raw_target)
+                if resolved is None:
+                    continue
+            else:
+                # A bare `#anchor` link targets this document itself.
+                resolved = doc_file.resolve()
             if not resolved.exists():
                 rel_doc = doc_file.relative_to(REPO_ROOT).as_posix()
                 errors.append(f"Broken link in {rel_doc}: {raw_target}")
+                continue
+            if fragment and resolved.is_file() \
+                    and resolved.suffix.lower() == ".md":
+                if resolved not in anchors_cache:
+                    anchors_cache[resolved] = markdown_anchors(resolved)
+                if fragment not in anchors_cache[resolved]:
+                    rel_doc = doc_file.relative_to(REPO_ROOT).as_posix()
+                    try:
+                        rel_target = resolved.relative_to(REPO_ROOT).as_posix()
+                    except ValueError:
+                        rel_target = str(resolved)
+                    errors.append(
+                        f"Broken anchor in {rel_doc}: {raw_target} "
+                        f"(no heading `#{fragment}` in {rel_target})")
     return errors
 
 
