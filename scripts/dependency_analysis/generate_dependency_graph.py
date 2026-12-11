@@ -218,13 +218,27 @@ def generate_json_graph(graph: Dict[str, List[str]], output_file: str):
 
 def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
     """Generate human-readable text summary of dependencies."""
+    # build_dependency_graph keys the graph by the imported module, so
+    # graph[imported] lists its importers. Invert once here: deps_of
+    # maps each module to the modules it actually imports, which is what
+    # the "N dependencies" labels below claim to report.
+    deps_of: Dict[str, List[str]] = defaultdict(list)
+    all_modules: Set[str] = set()
+    for imported, importers in graph.items():
+        all_modules.add(imported)
+        for importer in importers:
+            all_modules.add(importer)
+            deps_of[importer].append(imported)
+    for module in deps_of:
+        deps_of[module] = sorted(set(deps_of[module]))
+
     with open(output_file, 'w', encoding='utf-8') as f:
         f.write("ArkLib Dependency Summary\n")
         f.write("=" * 50 + "\n\n")
 
         # Group by top-level modules
         top_level = defaultdict(list)
-        for module in graph:
+        for module in all_modules:
             if module.startswith('ArkLib.'):
                 parts = module.split('.')
                 if len(parts) >= 3:
@@ -234,7 +248,7 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
             f.write(f"{category.upper()} MODULES:\n")
             f.write("-" * 30 + "\n")
             for module in sorted(modules):
-                deps = graph.get(module, [])
+                deps = deps_of.get(module, [])
                 f.write(f"{module} ({len(deps)} dependencies)\n")
                 for dep in sorted(deps):
                     f.write(f"  -> {dep}\n")
@@ -243,7 +257,9 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
         # Find modules with most dependencies
         f.write("MODULES WITH MOST DEPENDENCIES:\n")
         f.write("-" * 40 + "\n")
-        sorted_modules = sorted(graph.items(), key=lambda x: len(x[1]), reverse=True)
+        sorted_modules = sorted(
+            ((module, deps_of.get(module, [])) for module in all_modules),
+            key=lambda x: len(x[1]), reverse=True)
         for module, deps in sorted_modules[:20]:
             if module.startswith('ArkLib.'):
                 f.write(f"{module}: {len(deps)} dependencies\n")

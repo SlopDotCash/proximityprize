@@ -134,6 +134,9 @@ class DependencyAnalysisTests(unittest.TestCase):
 
     def test_json_and_top_level_graph_generation(self):
         with tempfile.TemporaryDirectory() as td:
+            # Under the generator's convention graph[imported] lists its
+            # importers, so this fixture means Algebra.Group imports
+            # Data.Basic: the top-level edge runs importer -> imported.
             graph = {
                 "ArkLib.Data.Basic": ["ArkLib.Algebra.Group", "Mathlib.Data.Nat"],
                 "ArkLib.Algebra.Group": [],
@@ -153,7 +156,47 @@ class DependencyAnalysisTests(unittest.TestCase):
             gtlg.generate_top_level_graph(str(json_file), str(dot_file))
             self.assertTrue(dot_file.exists())
             dot_content = dot_file.read_text(encoding="utf-8")
-            self.assertIn('"Data" -> "Algebra";', dot_content)
+            self.assertIn('"Algebra" -> "Data";', dot_content)
+
+    def test_text_summary_reports_dependencies_in_generator_direction(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "ArkLib" / "Foo").mkdir(parents=True)
+            (root / "ArkLib" / "Bar").mkdir(parents=True)
+            (root / "ArkLib" / "Foo" / "A.lean").write_text(
+                "import ArkLib.Bar.B\n", encoding="utf-8")
+            (root / "ArkLib" / "Bar" / "B.lean").write_text(
+                "def b := 2\n", encoding="utf-8")
+            files = gdg.find_lean_files(str(root))
+            graph = gdg.build_dependency_graph(files, str(root))
+            summary_file = root / "summary.txt"
+            gdg.generate_text_summary(graph, str(summary_file))
+            summary = summary_file.read_text(encoding="utf-8")
+            # Foo.A imports Bar.B, so Foo.A has the dependency and Bar.B has
+            # none — not the other way round, as the old summary reported.
+            self.assertIn(
+                "ArkLib.Foo.A (1 dependencies)\n  -> ArkLib.Bar.B", summary)
+            self.assertIn("ArkLib.Bar.B (0 dependencies)", summary)
+            self.assertIn("ArkLib.Foo.A: 1 dependencies", summary)
+
+    def test_top_level_graph_follows_generator_edge_direction(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "ArkLib" / "Foo").mkdir(parents=True)
+            (root / "ArkLib" / "Bar").mkdir(parents=True)
+            (root / "ArkLib" / "Foo" / "A.lean").write_text(
+                "import ArkLib.Bar.B\n", encoding="utf-8")
+            (root / "ArkLib" / "Bar" / "B.lean").write_text(
+                "def b := 2\n", encoding="utf-8")
+            files = gdg.find_lean_files(str(root))
+            graph = gdg.build_dependency_graph(files, str(root))
+            json_file = root / "deps.json"
+            gdg.generate_json_graph(graph, str(json_file))
+            dot_file = root / "top_level.dot"
+            gtlg.generate_top_level_graph(str(json_file), str(dot_file))
+            dot_content = dot_file.read_text(encoding="utf-8")
+            self.assertIn('"Foo" -> "Bar";', dot_content)
+            self.assertNotIn('"Bar" -> "Foo";', dot_content)
 
     def test_explore_reads_generator_edges_as_imported_to_importer(self):
         # build_dependency_graph keys by the imported module, so the JSON
