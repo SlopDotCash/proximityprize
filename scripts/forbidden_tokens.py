@@ -1012,13 +1012,38 @@ def strip_outer_parens(text: str) -> str:
 
 # Connectives allowed in a vacuous `True`-only statement. A formula whose only
 # atoms are `True` is a tautology under all of these, so it proves nothing.
-_TRUE_ONLY_RE = re.compile(r"(?:\s|[()]|True\b|∧|∨|→|↔|/\\|\\/|->|<->)+")
+# Every spelling of the builtin counts as an atom: `«True»` is the same name
+# component as `True`, and `_root_.True` / `_root_.«True»` name it explicitly.
+# The guards keep lookalikes (`Trueish`, `F.True`, `True.intro`) out.
+_TRUE_ATOM = (r"(?<!["
+              + ID_REST
+              + r".])(?:(_root_)\.)?(?:True|«True»)(?!["
+              + ID_REST
+              + r".])")
+_TRUE_ONLY_RE = re.compile(
+    r"(?:\s|[()]|" + _TRUE_ATOM + r"|∧|∨|→|↔|/\\|\\/|->|<->)+")
+_TRUE_ATOM_RE = re.compile(_TRUE_ATOM)
 
 
 def is_vacuous_true(stmt: str) -> bool:
     """True if `stmt` is built only from `True`, parentheses and logical connectives."""
     stmt = stmt.strip()
     return "True" in stmt and _TRUE_ONLY_RE.fullmatch(stmt) is not None
+
+
+def is_vacuous_true_placebo(stmt: str, shadowed: bool) -> bool:
+    """`is_vacuous_true`, honouring a rebound bare `True`.
+
+    Shadowing (a binder, `variable` or namespace declaration named `True`)
+    only rebinds the bare/quoted spelling: a statement whose atoms are all
+    `_root_`-qualified still names the builtin and stays vacuous.
+    """
+    if not is_vacuous_true(stmt):
+        return False
+    if not shadowed:
+        return True
+    atoms = _TRUE_ATOM_RE.findall(stmt)
+    return bool(atoms) and all(root for root in atoms)
 
 
 def top_level_result_type(header: str) -> str | None:
@@ -1353,9 +1378,11 @@ def find_true_placebos(reading: Reading, live: str | None = None) -> list[tuple[
             elif depth == 0 and ch == ":":
                 if i + 1 < scan_end and live[i + 1] == "=":
                     # Top-level `:=` — end of the signature, start of the proof.
-                    if (stmt_colon != -1 and is_vacuous_true(live[stmt_colon + 1:i])
-                            and not true_is_shadowed(live[m.end():stmt_colon], m.start(),
-                                                     scopes)):
+                    if (stmt_colon != -1
+                            and is_vacuous_true_placebo(
+                                live[stmt_colon + 1:i],
+                                true_is_shadowed(live[m.end():stmt_colon], m.start(),
+                                                 scopes))):
                         hits.append((live.count("\n", 0, m.start()) + 1, name))
                     break
                 if stmt_colon == -1:
@@ -1548,9 +1575,11 @@ def main() -> int:
             end = declaration_header_end(live_text, dm.end(), next_decl_start, base.quoted)
             header = live_text[dm.end():end]
             result_type = top_level_result_type(header)
-            if (result_type is not None and is_vacuous_true(result_type)
-                    and not true_is_shadowed(header[:top_level_colon(header) or 0], dm.start(),
-                                             scopes)):
+            if (result_type is not None
+                    and is_vacuous_true_placebo(
+                        result_type,
+                        true_is_shadowed(header[:top_level_colon(header) or 0], dm.start(),
+                                         scopes))):
                 line = text.count("\n", 0, dm.start()) + 1
                 failures.append(
                     f"{path}:{line}: obligation-like name {name} is declared as "
