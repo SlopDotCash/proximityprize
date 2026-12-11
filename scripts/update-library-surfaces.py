@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,9 +30,33 @@ def specialized_path(path: str) -> bool:
     return path in SPECIALIZED_ROOTS or path.startswith(SPECIALIZED_PREFIXES)
 
 
+_PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*")
+_KEYWORD_COMPONENTS = {
+    "abbrev", "all", "axiom", "by", "class", "def", "do", "else", "end",
+    "example", "fun", "if", "import", "inductive", "instance", "lemma",
+    "let", "match", "meta", "module", "mutual", "namespace", "noncomputable",
+    "opaque", "open", "prelude", "private", "protected", "public",
+    "section", "set_option", "structure", "theorem", "then", "universe",
+    "variable", "where",
+}
+
+
 def module_name(path: str) -> str:
-    return ".".join("«" + part + "»" if part[0].isdigit() else part
-                    for part in Path(path).with_suffix("").parts)
+    # A dot in a file stem separates module components too
+    # (ArkLib/Foo.Bar.lean is ArkLib.Foo.Bar). Quote every component that
+    # is not a plain identifier or that spells a keyword, so a hyphenated
+    # or keyword-named module still generates a parseable import/glob.
+    components = [
+        component
+        for part in Path(path).with_suffix("").parts
+        for component in part.split(".")
+    ]
+    return ".".join(
+        part
+        if _PLAIN_COMPONENT.fullmatch(part) and part not in _KEYWORD_COMPONENTS
+        else "«" + part + "»"
+        for part in components
+    )
 
 
 def extension_globs(extensions: set[str], canonical: set[str]) -> list[str]:

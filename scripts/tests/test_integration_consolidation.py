@@ -282,6 +282,18 @@ class LibrarySurfaceGenerationTests(unittest.TestCase):
                              "import ArkLib.Compatibility.Deep.Nested\n"
                              "import ArkLib.Compatibility.Proof\n")
 
+    def test_module_name_quotes_non_identifier_components(self):
+        self.assertEqual(surfaces.module_name("ArkLib/Data/Proof.lean"),
+                         "ArkLib.Data.Proof")
+        self.assertEqual(surfaces.module_name("ArkLib/Foo-Bar/Baz.lean"),
+                         "ArkLib.«Foo-Bar».Baz")
+        self.assertEqual(surfaces.module_name("ArkLib/theorem.lean"),
+                         "ArkLib.«theorem»")
+        self.assertEqual(surfaces.module_name("ArkLib/123abc.lean"),
+                         "ArkLib.«123abc»")
+        self.assertEqual(surfaces.module_name("ArkLib/Foo.Bar-Baz.lean"),
+                         "ArkLib.Foo.«Bar-Baz»")
+
 
 class RemapFilterTests(unittest.TestCase):
     def test_comment_between_import_and_module_still_reaches_the_lexer(self):
