@@ -10,12 +10,22 @@ cd "$repo_root"
 raw="$(mktemp "${TMPDIR:-/tmp}/proximity-style-raw.XXXXXX")"
 generated="$(mktemp "${TMPDIR:-/tmp}/proximity-style-generated.XXXXXX")"
 backup="$(mktemp "${TMPDIR:-/tmp}/proximity-style-backup.XXXXXX")"
+baseline_saved=0
+completed=0
 cleanup() {
+  # The baseline is truncated in place while lint-style.py runs, so any
+  # exit before the regenerated file lands -- Ctrl-C, SIGTERM, or a
+  # failing awk/sort/mv under `set -e` -- must put the backup back
+  # instead of deleting the only copy of the original baseline.
+  if (( baseline_saved == 1 && completed == 0 )); then
+    cp "$backup" scripts/style-exceptions.txt || true
+  fi
   rm -f "$raw" "$generated" "$backup"
 }
 trap cleanup EXIT
 
 cp scripts/style-exceptions.txt "$backup"
+baseline_saved=1
 : > scripts/style-exceptions.txt
 
 set +e
@@ -39,5 +49,6 @@ fi
 # retain one representative line for each file/rule pair.
 awk -F ' : ' '!seen[$1 FS $3]++' "$raw" | LC_ALL=C sort > "$generated"
 mv "$generated" scripts/style-exceptions.txt
+completed=1
 
 echo "Updated scripts/style-exceptions.txt with $(wc -l < scripts/style-exceptions.txt) entries."
