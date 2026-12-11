@@ -186,6 +186,10 @@ def quadraticChecks : IO Unit := do
 
 end SumcheckRuntime
 
-def main : IO Unit := do
-  SumcheckRuntime.runChecks
-  SumcheckRuntime.quadraticChecks
+def main (args : List String) : IO Unit :=
+  match args with
+  | [] => do
+    SumcheckRuntime.runChecks
+    SumcheckRuntime.quadraticChecks
+  | _ => throw <| IO.userError
+      "usage: lake exe sumcheck-runtime (takes no arguments)"
