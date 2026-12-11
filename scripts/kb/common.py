@@ -77,10 +77,16 @@ def split_authors(authors_text: str) -> list[str]:
 
 
 def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
-    """Parse a BibTeX file using a small brace-aware parser."""
+    """Parse a BibTeX file using a small brace-aware parser.
+
+    ``@string`` definitions are macros, not entries: a bare field value
+    naming one expands to its definition. ``@comment`` and ``@preamble``
+    blocks are skipped rather than catalogued as entries.
+    """
 
     text = path.read_text(encoding="utf-8")
     entries: list[BibEntry] = []
+    macros: dict[str, str] = {}
     i = 0
     while True:
         start = text.find("@", i)
@@ -106,13 +112,26 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             # no citation key: scanning for the first comma would swallow
             # the following entry into a bogus key. Skip the balanced body
             # (BibTeX requires braces to balance, even inside quotes).
-            depth = 1
-            while i < len(text) and depth > 0:
+            # ``@string`` bodies define macros that bare field values expand.
+            # A parenthesis-delimited directive (@string(...)) ends at the
+            # first ")" outside braces; counting only braces would swallow
+            # every following entry.
+            body_start = i
+            depth = 0
+            while i < len(text):
                 if text[i] == "{":
                     depth += 1
                 elif text[i] == "}":
-                    depth -= 1
+                    if closer == "}" and depth == 0:
+                        i += 1
+                        break
+                    depth = max(0, depth - 1)
+                elif text[i] == closer and depth == 0:
+                    i += 1
+                    break
                 i += 1
+            if entry_type == "string":
+                macros.update(parse_bib_fields(text[body_start : i - 1], macros))
             continue
         key_start = i
         while i < len(text) and text[i] not in (",", closer):
@@ -131,12 +150,28 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         body_start = i
         brace_depth = 0
         in_quote = False
+        quote_depth = 0
         while i < len(text):
             char = text[i]
             prev = text[i - 1] if i > 0 else ""
-            if char == '"' and prev != "\\":
-                in_quote = not in_quote
-            elif not in_quote and prev != "\\":
+            if in_quote:
+                # Braces protect quote characters inside a quoted value
+                # ("The {"}quoted{"} word"); only an unbraced, unescaped
+                # quote ends it. Escaped braces are literal text.
+                if prev == "\\":
+                    pass
+                elif char == "{":
+                    quote_depth += 1
+                elif char == "}" and quote_depth:
+                    quote_depth -= 1
+                elif char == '"' and not quote_depth:
+                    in_quote = False
+            elif char == '"' and prev != "\\" and brace_depth == 0:
+                # Only a top-level quote opens a quoted value; quotes inside
+                # a braced value are literal text.
+                in_quote = True
+                quote_depth = 0
+            elif prev != "\\":
                 # An escaped brace (\{ or \}) is literal text, not structure.
                 if char == "{":
                     brace_depth += 1
@@ -150,13 +185,23 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         body = text[body_start:i]
         if i < len(text):
             i += 1
-        fields = parse_bib_fields(body)
+        fields = parse_bib_fields(body, macros)
         if key:
             entries.append(BibEntry(key=key, entry_type=entry_type, fields=fields))
+    # Callers key entries by BibTeX key, so a duplicate would silently keep
+    # only the last. Report every duplicated key at once.
+    seen_keys: set[str] = set()
+    duplicates: list[str] = []
+    for entry in entries:
+        if entry.key in seen_keys and entry.key not in duplicates:
+            duplicates.append(entry.key)
+        seen_keys.add(entry.key)
+    if duplicates:
+        raise ValueError(f"Duplicate BibTeX key(s): {', '.join(duplicates)}")
     return entries
 
 
-def parse_bib_fields(body: str) -> dict[str, str]:
+def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[str, str]:
     """Parse the comma-separated field list inside one BibTeX entry."""
 
     fields: dict[str, str] = {}
@@ -184,20 +229,23 @@ def parse_bib_fields(body: str) -> dict[str, str]:
         while i < len(body) and body[i].isspace():
             i += 1
 
-        value, i = parse_bib_value(body, i)
+        value, i = parse_bib_value(body, i, macros)
         if name in fields:
             raise ValueError(f"Duplicate BibTeX field: {name}")
         fields[name] = normalize_space(value)
     return fields
 
 
-def parse_bib_value(text: str, start: int) -> tuple[str, int]:
+def parse_bib_value(
+    text: str, start: int, macros: dict[str, str] | None = None
+) -> tuple[str, int]:
     """Parse one BibTeX field value starting at ``start``.
 
     A value may concatenate braced, quoted, or bare parts with ``#``
     (e.g. ``{Foo } # {Bar}`` or ``"Proc. " # suffix``); parts are joined.
     Parsing stops at the comma/newline ending the field, so following
-    fields are preserved.
+    fields are preserved. A bare part naming a ``@string`` macro expands to
+    its definition; braced or quoted text is literal.
     """
     parts: list[str] = []
     i = start
@@ -216,6 +264,8 @@ def parse_bib_value(text: str, start: int) -> tuple[str, int]:
             while i < len(text) and text[i] not in ",\n#":
                 i += 1
             part = text[part_start:i].strip()
+            if macros:
+                part = macros.get(part.lower(), part)
         parts.append(part)
         while i < len(text) and text[i].isspace():
             i += 1
@@ -252,8 +302,16 @@ def parse_quoted_value(text: str, start: int) -> tuple[str, int]:
 
     i = start + 1
     chunk_start = i
+    depth = 0
     while i < len(text):
-        if text[i] == '"' and text[i - 1] != "\\":
+        char = text[i]
+        if text[i - 1] == "\\":
+            pass
+        elif char == "{":
+            depth += 1
+        elif char == "}" and depth:
+            depth -= 1
+        elif char == '"' and not depth:
             return text[chunk_start:i], i + 1
         i += 1
     return text[start + 1 :].strip(), len(text)

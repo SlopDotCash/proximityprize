@@ -36,7 +36,9 @@ validate_spaces () {
 fix_spaces_inplace() {
     while IFS= read -r -d '' file; do
         # Perl's in-place mode has the same syntax on GNU/Linux and macOS.
-        perl -0777 -pi -e 's/[ \t]+(?=\r?\n)//g; s/[ \t]+(?=\r?\z)//; s/\z/\n/ unless /\n\z/' "$file"
+        # An empty file is clean (the check guards on [ -s ]), so the
+        # final-newline append must not turn it into a one-newline file.
+        perl -0777 -pi -e 's/[ \t]+(?=\r?\n)//g; s/[ \t]+(?=\r?\z)//; s/\z/\n/ if length && !/\n\z/' "$file"
     done < <(find ArkLib -type f -name '*.lean' -print0)
 }
 
