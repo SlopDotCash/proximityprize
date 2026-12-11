@@ -10,6 +10,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 DEP_DIR = SCRIPTS_DIR / "dependency_analysis"
 sys.path.insert(0, str(DEP_DIR))
 
+import explore_dependencies as explorer
 import generate_dependency_graph as gdg
 import generate_top_level_graph as gtlg
 
@@ -89,6 +90,20 @@ class DependencyAnalysisTests(unittest.TestCase):
             self.assertTrue(dot_file.exists())
             dot_content = dot_file.read_text(encoding="utf-8")
             self.assertIn('"Data" -> "Algebra";', dot_content)
+
+    def test_interactive_mode_exits_on_eof(self):
+        # Ctrl-D / a piped stdin that ends without `quit` must end the
+        # session, not spin printing the EOF error forever.
+        import builtins
+        import contextlib
+        import io
+        from unittest import mock
+
+        output = io.StringIO()
+        with mock.patch.object(builtins, "input", side_effect=EOFError):
+            with contextlib.redirect_stdout(output):
+                explorer.interactive_mode({"nodes": [], "edges": []})
+        self.assertNotIn("Error:", output.getvalue())
 
 
 if __name__ == "__main__":

@@ -147,7 +147,10 @@ def interactive_mode(data):
                 show_dependency_path(data, cmd[1], cmd[2])
             else:
                 print("Invalid command. Type 'quit' to exit.")
-        except KeyboardInterrupt:
+        except (KeyboardInterrupt, EOFError):
+            # Ctrl-C, Ctrl-D, or a piped stdin that ends without `quit`:
+            # input will never arrive again, so end the session instead of
+            # spinning on the EOF error.
             break
         except Exception as e:
             print(f"Error: {e}")
