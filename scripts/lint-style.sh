@@ -38,13 +38,19 @@ touch scripts/style-exceptions.txt
 
 # Canonical module style is enforced by the Lean-native upstream linter.
 # This compatibility check keeps the existing baseline for classic extensions.
-python3 - <<'PYTHON' | xargs ./scripts/lint-style.py "$@"
+# NUL-delimited throughout: a tracked path containing a space (or a
+# non-ASCII byte, which git would otherwise quote) must reach
+# lint-style.py as one argument, or that file is never linted.
+python3 - <<'PYTHON' | xargs -0 ./scripts/lint-style.py "$@"
 import json
 import subprocess
+import sys
 canonical = set(json.load(open("scripts/arklib-upstream.json"))["files"])
-paths = subprocess.check_output(["git", "ls-files", "--", "ArkLib/*.lean"], text=True).splitlines()
-print("\n".join(sorted(path for path in set(paths) - canonical
-                       if not path.startswith("ArkLib/Tests/"))))
+raw = subprocess.check_output(["git", "ls-files", "-z", "--", "ArkLib/*.lean"])
+paths = [path.decode() for path in raw.split(b"\0") if path]
+selected = sorted(path for path in set(paths) - canonical
+                  if not path.startswith("ArkLib/Tests/"))
+sys.stdout.write("".join(path + "\0" for path in selected))
 PYTHON
 
 # 2.1 Check for executable bit on Lean files
