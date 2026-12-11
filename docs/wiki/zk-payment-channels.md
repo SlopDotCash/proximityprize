@@ -12,8 +12,8 @@ idealized ledger and an RLN-style double-spend/slashing mechanism.  It is not
 yet a proof of a deployed protocol or a multi-hop payment-channel network.
 
 The following status is based on the checked source, principally
-[`Spec.md`](../../external/zk-payments-confetti/Spec.md),
-[`OPEN-PROOFS.md`](../../external/zk-payments-confetti/OPEN-PROOFS.md), and the
+[`Spec.md`](https://github.com/dmarzzz/zk-payments-confetti/blob/0d13b4211cd6aa76111b8d7b5c9aeb9097cb6e7b/Spec.md),
+[`OPEN-PROOFS.md`](https://github.com/dmarzzz/zk-payments-confetti/blob/0d13b4211cd6aa76111b8d7b5c9aeb9097cb6e7b/OPEN-PROOFS.md), and the
 Lean modules named below.  The submodule has its own Lean/VCV-io dependency
 graph and pins Lean `v4.30.0`; ArkLib is currently pinned to `v4.30.0-rc2`.
 Do not merge their Lake configurations without a deliberate version-alignment

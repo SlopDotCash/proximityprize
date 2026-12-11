@@ -74,6 +74,29 @@ class DocumentationBoundaryTests(unittest.TestCase):
         self.assertEqual(self.checker.check_markdown_links(),
                          ["Broken link in docs/example.md: ../ArkLib/NoSuchFile.lean"])
 
+    def test_reference_style_and_code_text_links_are_checked(self):
+        docs = self.root / "docs"
+        docs.mkdir()
+        (self.root / "AGENTS.md").write_text("")
+        (self.root / "README.md").write_text("")
+        (self.root / "CONTRIBUTING.md").write_text("")
+        scripts = self.root / "scripts"
+        scripts.mkdir()
+        (scripts / "README.md").write_text("")
+        (docs / "present.md").write_text("")
+        (docs / "example.md").write_text(
+            "[consumer][gone] and [other][here]\n"
+            "[`code text`](missing-code-text.md)\n"
+            "\n"
+            "[gone]: missing-reference.md\n"
+            "[here]: present.md \"a title\"\n"
+            "[^note]: a footnote, not a link definition\n"
+        )
+        self.assertCountEqual(self.checker.check_markdown_links(), [
+            "Broken link in docs/example.md: missing-reference.md",
+            "Broken link in docs/example.md: missing-code-text.md",
+        ])
+
     def test_research_documents_are_checked(self):
         folder = self.root / "docs" / "research" / "proximity-gap"
         folder.mkdir(parents=True)

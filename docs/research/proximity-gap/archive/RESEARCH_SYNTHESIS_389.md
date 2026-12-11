@@ -7,7 +7,7 @@ deep digests), the ground-truth prize statement, the four routes the sweep **kil
 regime, the two decisive positive connections, and the resulting maximally-sharpened reduction. The
 formal content lands in [`ArkLib/Research/ProximityGap/PROXIMITY_PRIZE_WORKBENCH.lean`](../../../../ArkLib/Research/ProximityGap/PROXIMITY_PRIZE_WORKBENCH.lean).
 **The complete closed-form conjecture (both challenges) is in
-[`PROXIMITY_PRIZE_CONJECTURE.lean`](../../../../PROXIMITY_PRIZE_CONJECTURE.lean)** — verified
+`PROXIMITY_PRIZE_CONJECTURE.lean`** — verified
 axiom-clean: the closed-form crossover `listValue_at_deltaStar` and the budget reduction
 `deltaStar_le_of_listBound` are *proven*; the single open input is the empirically-confirmed
 `ShawGapLaw: B(μ_n) ≤ C·√(n·log(q/n))` (= the recognized open character-sum wall). The conjecture's

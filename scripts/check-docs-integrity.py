@@ -22,8 +22,11 @@ CLAUDE_PATH = REPO_ROOT / "CLAUDE.md"
 AGENTS_PATH = REPO_ROOT / "AGENTS.md"
 
 LINK_OPEN_RE = re.compile(r"(?<!!)\[[^\]]+\]\(")
-# Reference-style link definitions: `[label]: target` (footnotes `[^label]:` are not links).
-REFERENCE_LINK_RE = re.compile(r"(?m)^ {0,3}\[(?!\^)[^\]]+\]:[ \t]*(<[^>\n]+>|\S+)")
+# Reference-style definitions (`[label]: destination "optional title"`), whose
+# destination may sit on the next line. Footnote definitions (`[^label]: ...`)
+# are not links, so their first word is not a destination.
+REFERENCE_LINK_RE = re.compile(
+    r"(?m)^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(?:\r?\n[ \t]*)?(<[^>\n]*>|\S+)")
 
 
 def link_targets(text: str) -> list[str]:
@@ -187,9 +190,9 @@ def resolve_link(source_file: Path, raw_target: str) -> Path | None:
         target,
     )
     if match:
-        target = match[1] if match[1] is not None else match[2]
+        target = match[1].strip() if match[1] is not None else match[2]
     else:
-        target = target.strip("<>")
+        target = target.strip("<>").strip()
     # A backslash-escaped paren in a destination names the paren itself.
     target = target.replace("\\(", "(").replace("\\)", ")")
     if not target or "://" in target or target.startswith("mailto:"):
@@ -222,11 +225,13 @@ def check_markdown_links() -> list[str]:
             continue
         # Links in comments and fenced examples are not active Markdown links.
         text = visible_markdown(text)
-        # Reference definitions are line-anchored, so read them before inline-code
-        # removal can pull a mid-line `[label]:` to the start of a line.
-        targets = REFERENCE_LINK_RE.findall(text)
-        text = INLINE_CODE_RE.sub("", text)
-        for raw_target in link_targets(text) + targets:
+        # Blank inline code in place: deleting it would pull later text to the
+        # start of its line, where a bracketed aside could look like a
+        # reference-style link definition, and would empty link text such as
+        # [`code`](target.md) so the link went unchecked.
+        text = INLINE_CODE_RE.sub(lambda match: " " * len(match.group()), text)
+        targets = link_targets(text) + REFERENCE_LINK_RE.findall(text)
+        for raw_target in targets:
             resolved = resolve_link(doc_file, raw_target)
             if resolved is None:
                 continue
