@@ -87,6 +87,18 @@ class ResearchUmbrellaUntracked(unittest.TestCase):
         self.assertIn('import ArkLib.Research.ProximityGap.Frontier.Staged\n', text)
         self.assertIn('import ArkLib.Research.ProximityGap.Frontier.Tracked\n', text)
 
+    def test_untracked_target_and_scratch_do_not_block_regeneration(self):
+        # The generated umbrella and the excluded scratch file are never
+        # imported, so untracked copies must not demand staging first.
+        (self.root / updater.TARGET).write_text('stale\n')
+        scratch = self.root / 'ArkLib/Research/ProximityGap/Scratch/TmpCheck.lean'
+        scratch.parent.mkdir(parents=True, exist_ok=True)
+        scratch.write_text('theorem scratch : True := trivial\n')
+        self.assertEqual(updater.update(self.root), 0)
+        text = (self.root / updater.TARGET).read_text()
+        self.assertIn('import ArkLib.Research.ProximityGap.Frontier.Tracked\n', text)
+        self.assertNotIn('TmpCheck', text)
+
     def test_gitignored_lean_file_is_not_a_missing_import(self):
         (self.root / '.gitignore').write_text('*.skip.lean\n')
         skipped = self.root / 'ArkLib/Research/ProximityGap/Scratch.skip.lean'
