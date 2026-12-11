@@ -10,7 +10,9 @@
 // whatever it points at, and a symlinked or hard-linked destination (or a
 // symlinked public/) would overwrite a file outside the generated set, so all
 // of those are refused instead of followed. Every source and destination is
-// validated before any file is written, so a refusal publishes nothing.
+// validated, and every source read, before any file is written, so a refusal
+// or a missing/unreadable source publishes nothing (public/ never holds a mix
+// of old and new copies).
 import {
   closeSync, constants, fstatSync, ftruncateSync, lstatSync, mkdirSync,
   openSync, readFileSync, writeFileSync,
@@ -75,29 +77,35 @@ const plan = files.map(([src, dst]) => {
   return [src, dst, srcPath, dstPath];
 });
 
-for (const [src, dst, srcPath, dstPath] of plan) {
-  // O_NOFOLLOW closes the check-to-open race for both ends; the destination
-  // is truncated only after its link count is re-checked on the open file.
+// Read every source before publishing any of them: a missing or unreadable
+// onboarding file must not leave public/ holding a mix of old and new copies.
+// O_NOFOLLOW closes the check-to-open race on the source end.
+const contents = plan.map(([, , srcPath]) => {
   const srcFd = openSync(srcPath, constants.O_RDONLY | constants.O_NOFOLLOW);
   try {
-    const contents = readFileSync(srcFd);
-    const dstFd = openSync(
-      dstPath,
-      constants.O_WRONLY | constants.O_CREAT | constants.O_NOFOLLOW,
-      0o644,
-    );
-    try {
-      const opened = fstatSync(dstFd);
-      if (!opened.isFile() || opened.nlink > 1) {
-        throw new Error(`copy-mine: refusing to overwrite public/${dst}: linked file`);
-      }
-      ftruncateSync(dstFd, 0);
-      writeFileSync(dstFd, contents);
-    } finally {
-      closeSync(dstFd);
-    }
+    return readFileSync(srcFd);
   } finally {
     closeSync(srcFd);
   }
+});
+
+plan.forEach(([src, dst, , dstPath], index) => {
+  // O_NOFOLLOW closes the check-to-open race on the destination too; it is
+  // truncated only after its link count is re-checked on the open file.
+  const dstFd = openSync(
+    dstPath,
+    constants.O_WRONLY | constants.O_CREAT | constants.O_NOFOLLOW,
+    0o644,
+  );
+  try {
+    const opened = fstatSync(dstFd);
+    if (!opened.isFile() || opened.nlink > 1) {
+      throw new Error(`copy-mine: refusing to overwrite public/${dst}: linked file`);
+    }
+    ftruncateSync(dstFd, 0);
+    writeFileSync(dstFd, contents[index]);
+  } finally {
+    closeSync(dstFd);
+  }
   console.log(`copy-mine: ${src} -> public/${dst}`);
-}
+});

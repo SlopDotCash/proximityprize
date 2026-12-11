@@ -113,3 +113,44 @@ test('validates every destination before publishing any file', (t) => {
   assert.equal(existsSync(join(pub, 'mission.md')), false);
   assert.equal(readFileSync(victim, 'utf8'), 'original\n');
 });
+
+// A missing onboarding source must not half-publish: every published copy is
+// left untouched unless all sources can be read.
+const onboardingSources = sources.map(([rel]) => rel);
+const destinations = ['mission.md', 'skill.md', 'codex.md'];
+
+function fixture(t, present) {
+  const root = mkdtempSync(join(tmpdir(), 'copy-mine-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const staged = join(root, 'website/deltastar-paper/scripts/copy-mine.mjs');
+  mkdirSync(dirname(staged), { recursive: true });
+  copyFileSync(script, staged);
+  const pub = join(root, 'website/deltastar-paper/public');
+  mkdirSync(pub, { recursive: true });
+  destinations.forEach((name) => writeFileSync(join(pub, name), `old ${name}\n`));
+  onboardingSources.forEach((source, index) => {
+    if (!present[index]) return;
+    const path = join(root, source);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, `new ${destinations[index]}\n`);
+  });
+  return { root, staged, pub };
+}
+
+test('a missing onboarding source leaves every published copy untouched', (t) => {
+  const { staged, pub } = fixture(t, [true, false, true]);
+  const result = spawnSync(process.execPath, [staged], { encoding: 'utf8' });
+  assert.notEqual(result.status, 0);
+  for (const name of destinations) {
+    assert.equal(readFileSync(join(pub, name), 'utf8'), `old ${name}\n`);
+  }
+});
+
+test('all onboarding sources are published together', (t) => {
+  const { staged, pub } = fixture(t, [true, true, true]);
+  const result = spawnSync(process.execPath, [staged], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  for (const name of destinations) {
+    assert.equal(readFileSync(join(pub, name), 'utf8'), `new ${name}\n`);
+  }
+});

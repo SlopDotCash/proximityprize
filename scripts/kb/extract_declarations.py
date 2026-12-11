@@ -33,6 +33,15 @@ Caveats:
   synthetic name ``_anon_instance_<lineno>``.
 * `where`-clauses, `theorem ... :=`, `by`-blocks etc. are not parsed beyond
   what is needed to attribute the declaration to a namespace.
+* Lines inside a block comment (`/- ... -/`, including `/-!` module
+  docstrings) are skipped, using the shared Lean lexer
+  (`scripts/lean_lexer.py`) — the same lexing the CI source gates use — so
+  prose that starts with a declaration keyword and whole parked files
+  wrapped in a block comment never enter the catalog. A string literal that
+  merely contains `/-` does not open a comment.
+* Lines inside a multi-line string literal are skipped, using the same
+  lexer: declaration-shaped text in a string is data, not a declaration,
+  and must not enter the catalog or move the namespace stack.
 """
 
 from __future__ import annotations
@@ -40,14 +49,21 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import subprocess
+import sys
 
 from common import DEFAULT_DECLARATIONS_JSON, DEFAULT_LEAN_ROOTS, REPO_ROOT, write_json
+
+# The shared Lean lexer lives in scripts/, one level above this module; the
+# test files use the same path convention.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import lean_lexer  # noqa: E402
 
 import re
 
 DECL_KINDS = (
     "theorem", "lemma", "def", "abbrev", "alias", "structure",
-    "inductive", "instance", "class", "opaque", "axiom",
+    "inductive", "instance", "class", "class inductive", "opaque", "axiom",
 )
 
 # Match a declaration opener, optionally preceded by attributes / modifiers.
@@ -71,8 +87,8 @@ DECL_RE = re.compile(
         (?P<indent>\s*)
         (?:@\[[^\]]*\]\s*)*
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
-         |partial\s+|mutual\s+|local\s+|scoped\s+)*
-        (?P<kind>theorem|lemma|def|abbrev|alias|structure|inductive
+         |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
+        (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
                  |instance|class|opaque|axiom)
         (?![A-Za-z0-9_'])
         (?:\s+(?P<name>"""
@@ -119,20 +135,22 @@ def _unquote_name(name: str) -> str:
     return ".".join(unquote(comp) for comp in re.findall(_DECL_COMP_RE, name))
 WRAPPED_NAME_KINDS = {
     "theorem", "lemma", "def", "abbrev", "alias", "structure", "inductive",
-    "opaque", "axiom",
+    "class inductive", "opaque", "axiom",
 }
 
-NAMESPACE_RE = re.compile(r"^\s*namespace\s+([A-Za-z_][\w.]*)\s*$")
+NAMESPACE_RE = re.compile(r"^\s*namespace\s+([A-Za-z_][\w.]*)(?:\s+--.*)?\s*$")
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`.
 SECTION_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
-    r"section(?:\s+([A-Za-z_][\w.]*))?\s*$"
+    r"section(?:\s+([A-Za-z_][\w.]*))?(?:\s+--.*)?\s*$"
 )
-END_RE = re.compile(r"^\s*end(?:\s+([A-Za-z_][\w.]*))?\s*$")
+END_RE = re.compile(r"^\s*end(?:\s+([A-Za-z_][\w.]*))?(?:\s+--.*)?\s*$")
+# A `mutual` block is closed by a bare `end`, like a section. It carries no
+# name, so it is tracked on the scope stack only so its closing `end` pops
+# the block instead of the enclosing namespace.
 MUTUAL_RE = re.compile(r"^\s*mutual\s*(--.*)?$")
 DOCSTRING_OPEN_RE = re.compile(r"^\s*/--")
-DOCSTRING_CLOSE_RE = re.compile(r"-/\s*$")
 
 
 def _docstring_head(text: str) -> str:
@@ -156,19 +174,48 @@ def _docstring_head(text: str) -> str:
     return joined[:600]
 
 
+def _docstring_close(text: str, depth: int) -> tuple[int, int]:
+    """Scan `text` for the `-/` closing a docstring at nesting `depth`.
+
+    Lean block comments nest, so a docstring may contain a nested
+    `/- ... -/` whose close does not end the docstring. Returns
+    (index of the closing `-/`, 0), or (-1, depth at end of text).
+    """
+    i = 0
+    while i < len(text) - 1:
+        pair = text[i : i + 2]
+        if pair == "/-":
+            depth += 1
+            i += 2
+        elif pair == "-/":
+            depth -= 1
+            if depth == 0:
+                return i, 0
+            i += 2
+        else:
+            i += 1
+    return -1, depth
+
+
 def parse_file(path: Path) -> list[dict]:
     """Return a list of declaration records for one Lean file.
 
     Maintains a single stack of (kind, name) entries where `kind` is
-    ``"ns"`` (`namespace Foo`) or ``"section"`` (`section` or
-    `section Foo`). The *current namespace* is the dot-concatenation
+    ``"ns"`` (`namespace Foo`), ``"section"`` (`section` or
+    `section Foo`), or ``"mutual"`` (a `mutual` block, tracked only so
+    its closing `end` pops the block rather than the enclosing
+    namespace). The *current namespace* is the dot-concatenation
     of the `"ns"` entries. A bare `end` pops the top of the stack
     (whichever kind it is); `end Foo` pops back through the matching
     `"ns"` entry. Lean tolerates `end Foo` closing a section labelled
     `Foo` too — we treat that identically to popping the most recent
-    matching label. A bare `mutual` block is tracked as a `"mutual"`
-    entry so the `end` that closes it pops the block, not the
-    enclosing namespace.
+    matching label.
+
+    Lines inside a block comment (`/- ... -/`, including `/-!` module
+    docstrings) are skipped via the shared Lean lexer's comment mask, so
+    comment prose and whole parked files wrapped in a block comment never
+    contribute declarations or stack entries. Docstring (`/--`) spans are
+    tracked separately, as before, so a declaration keeps its docstring head.
     """
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
@@ -176,8 +223,22 @@ def parse_file(path: Path) -> list[dict]:
     decls: list[dict] = []
     pending_doc: str = ""
     in_doc = False
+    doc_depth = 0
     doc_buf: list[str] = []
-    block_depth = 0
+    # One reading from the shared Lean lexer (the same lexing the CI source
+    # gates use). The comment mask is 1 where a character sits inside a
+    # comment or docstring; the top-level literal spans mark string data, so
+    # a line that starts inside one cannot start a declaration.
+    # Line start offsets come from `splitlines(keepends=True)` so they stay
+    # aligned with `lines` whatever line terminators the file uses.
+    reading = lean_lexer.lex(text)
+    comment = reading.comment_mask()
+    literal_spans = reading.strings
+    line_starts: list[int] = []
+    offset = 0
+    for chunk in text.splitlines(keepends=True):
+        line_starts.append(offset)
+        offset += len(chunk)
 
     def current_namespace() -> str:
         return ".".join(name for kind, name in stack if kind == "ns")
@@ -212,35 +273,65 @@ def parse_file(path: Path) -> list[dict]:
                 return None
         return name, tail
 
+    span_index = 0
     for idx, raw in enumerate(lines, start=1):
-        # A plain block comment opening a line hides everything until its
-        # matching close, nesting included; docstrings are tracked below.
-        stripped = raw.lstrip()
-        if block_depth:
-            block_depth += raw.count("/-") - raw.count("-/")
-            if block_depth <= 0:
-                block_depth = 0
-            continue
-        if stripped.startswith("/-") and not stripped.startswith("/--"):
-            block_depth = raw.count("/-") - raw.count("-/")
-            if block_depth > 0:
-                pending_doc = ""
+        line_start = line_starts[idx - 1]
+        # A line that starts inside a multi-line string literal is string
+        # data: not a command, declaration, or docstring.
+        while span_index < len(literal_spans) and literal_spans[span_index][1] <= line_start:
+            span_index += 1
+        if span_index < len(literal_spans):
+            start, end = literal_spans[span_index]
+            if start < line_start < end:
                 continue
-            block_depth = 0
-        # Track docstring buffer.
+        # Whether this line starts inside a block comment opened on an
+        # earlier line (the line terminator ending the previous line is
+        # masked as comment exactly then), and whether its first
+        # non-whitespace character sits inside a comment. The lexer's mask
+        # handles nesting and ignores `/-` inside string literals.
+        started_in_comment = line_start > 0 and comment[line_start - 1] == 1
+        first_non_ws = line_start + (len(raw) - len(raw.lstrip()))
+        in_comment = bool(raw.strip()) and comment[first_non_ws] == 1
+        # Track docstring buffer. A declaration may share the line the
+        # docstring closes on (`/-- doc -/ def foo := 1` is valid Lean), so
+        # whatever follows the closing `-/` falls through as code below
+        # instead of being discarded with the comment.
+        consumed = 0
         if in_doc:
-            doc_buf.append(raw)
-            if DOCSTRING_CLOSE_RE.search(raw):
-                pending_doc = "\n".join(doc_buf)
-                doc_buf = []
-                in_doc = False
+            close, doc_depth = _docstring_close(raw, doc_depth)
+            if close == -1:
+                doc_buf.append(raw)
+                continue
+            doc_buf.append(raw[: close + 2])
+            pending_doc = "\n".join(doc_buf)
+            doc_buf = []
+            in_doc = False
+            consumed = close + 2
+        elif started_in_comment:
+            # Prose inside a block comment (including a /-- opener nested
+            # in one): not a docstring, namespace, section, end, or
+            # declaration.
             continue
-        if DOCSTRING_OPEN_RE.match(raw) and "-/" not in raw:
-            doc_buf = [raw]
-            in_doc = True
-            continue
-        if DOCSTRING_OPEN_RE.match(raw):
-            pending_doc = raw
+        elif DOCSTRING_OPEN_RE.match(raw):
+            close, doc_depth = _docstring_close(raw, 0)
+            if close == -1:
+                doc_buf = [raw]
+                in_doc = True
+                continue
+            pending_doc = raw[: close + 2]
+            consumed = close + 2
+        if consumed:
+            # Re-examine only the code after the docstring's closing `-/`.
+            raw = raw[consumed:]
+            if not raw.strip():
+                continue
+            first_non_ws = line_start + consumed + (len(raw) - len(raw.lstrip()))
+            in_comment = comment[first_non_ws] == 1
+        if in_comment:
+            # A comment opens on this line before any code: a pure comment
+            # line, or code after a `-/` that the anchored command regexes
+            # below cannot match anyway. Either way nothing here is a live
+            # command, and the line must not drop a pending docstring.
             continue
 
         # Track namespace / section / end.
@@ -283,7 +374,7 @@ def parse_file(path: Path) -> list[dict]:
 
         m_decl = DECL_RE.match(raw)
         if m_decl:
-            kind = m_decl.group("kind")
+            kind = " ".join(m_decl.group("kind").split())
             name = m_decl.group("name")
             tail = m_decl.group("tail").strip()
             if name is None:
