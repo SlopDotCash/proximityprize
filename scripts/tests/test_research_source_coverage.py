@@ -102,6 +102,12 @@ class ResearchCoverage(unittest.TestCase):
                                     [(3, 'ArkLib.Research.Secret')]),
             'legacy root': ('import\n  «Research».Secret\n',
                             [(2, '«Research».Secret')]),
+            'blank line': ('import\n\n  ArkLib.Research.Secret\n',
+                           [(3, 'ArkLib.Research.Secret')]),
+                'comment line': ('import\n-- note\n  ArkLib.Research.Secret\n',
+                                 [(3, 'ArkLib.Research.Secret')]),
+                'all then blank line': ('module\nimport all\n\nArkLib.Research.Secret\n',
+                                        [(4, 'ArkLib.Research.Secret')]),
         }
         for name, (source, expected) in cases.items():
             with self.subTest(name=name):
