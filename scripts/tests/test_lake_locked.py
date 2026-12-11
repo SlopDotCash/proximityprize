@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -340,6 +341,80 @@ while not (root / (role + ".release")).exists():
                         pass
                     if process.poll() is None:
                         process.wait(timeout=10)
+
+
+class StaleLockStealRace(unittest.TestCase):
+    def test_two_waiters_stealing_one_stale_lock_stay_serialized(self):
+        # Both waiters pass the stale check on the same dead lock. The steal
+        # must be claimed so the second waiter's removal cannot delete the
+        # first waiter's fresh lock and let both run lake at once.
+        with tempfile.TemporaryDirectory(prefix="lake-lock-test-") as tmp:
+            root = Path(tmp)
+            checkout = root / "checkout"
+            checkout.mkdir()
+            subprocess.run(["git", "init", "-q", str(checkout)], check=True)
+            binaries = root / "bin"
+            binaries.mkdir()
+            fake_lake = binaries / "lake"
+            fake_lake.write_text('''#!/usr/bin/env python3
+import os
+from pathlib import Path
+import sys
+import time
+root = Path(os.environ["FAKE_LAKE_STATE"])
+role = sys.argv[-1]
+if role.endswith(":shared"):
+    sys.exit(0)
+active = root / "active"
+try:
+    active.mkdir()
+except FileExistsError:
+    (root / "overlap").touch()
+    sys.exit(2)
+(root / (role + ".started")).touch()
+time.sleep(1)
+active.rmdir()
+''', encoding="utf-8")
+            fake_lake.chmod(0o755)
+            # A stale checkout lock: heartbeat long past the stale threshold
+            # and an owner pid that has already exited.
+            dead = subprocess.Popen([sys.executable, "-c", "pass"])
+            dead.wait()
+            lock = checkout / ".lake" / "agent-build.lock"
+            lock.mkdir(parents=True)
+            (lock / "owner").write_text(f"{dead.pid} dead holder\n", encoding="utf-8")
+            (lock / "heartbeat").write_text(str(int(time.time()) - 1000), encoding="utf-8")
+            env = {
+                **os.environ,
+                "PATH": str(binaries) + os.pathsep + os.environ["PATH"],
+                "FAKE_LAKE_STATE": str(root),
+                "LAKE_LOCKED_DISABLE": "0",
+                "LAKE_LOCKED_SLOTS": "2",
+                "LAKE_LOCKED_SLOT_DIR": str(root / "slots"),
+                "LAKE_LOCKED_STALE_SECS": "2",
+                "LAKE_LOCKED_HEARTBEAT_SECS": "1",
+                "LAKE_LOCKED_TIMEOUT_SECS": "30",
+            }
+            processes = [
+                subprocess.Popen(
+                    ["bash", str(WRAPPER), "build", role], cwd=checkout, env=env,
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    start_new_session=True,
+                )
+                for role in ("first", "second")
+            ]
+            try:
+                for process in processes:
+                    self.assertEqual(process.wait(timeout=30), 0)
+            finally:
+                for process in processes:
+                    if process.poll() is None:
+                        process.kill()
+                        process.wait(timeout=10)
+            self.assertTrue((root / "first.started").exists())
+            self.assertTrue((root / "second.started").exists())
+            self.assertFalse((root / "overlap").exists())
+            self.assertFalse(lock.exists())
 
 
 if __name__ == "__main__":
