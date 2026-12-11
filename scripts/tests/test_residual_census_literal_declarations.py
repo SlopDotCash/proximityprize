@@ -43,6 +43,20 @@ class LiteralDeclarations(unittest.TestCase):
             census.find_providers(declarations, residuals)
             self.assertEqual(residuals[0]["status"], "discharged")
 
+    def test_stacked_attributes_do_not_hide_a_declaration(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "ArkLib/Probe.lean"
+            source.parent.mkdir()
+            source.write_text(
+                "@[simp] @[inline] def FooResidual : Prop := True\n"
+                "@[simp] @[inline] theorem foo_provider : FooResidual := trivial\n",
+                encoding="utf-8",
+            )
+            declarations, residuals, _ = census.collect(root)
+            census.find_providers(declarations, residuals)
+            self.assertEqual([r["name"] for r in residuals], ["FooResidual"])
+            self.assertEqual(residuals[0]["status"], "discharged")
 
     def test_internal_apostrophes_remain_part_of_a_declaration_name(self):
         with tempfile.TemporaryDirectory() as folder:

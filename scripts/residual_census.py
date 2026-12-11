@@ -112,14 +112,14 @@ def configure_stdio() -> None:
 
 
 DECL_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)?"
+    r"^\s*(?:@\[[^\]]*\]\s*)*"
     r"(?:private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+)*"
     r"(theorem|lemma|def|instance|abbrev|opaque)\s+([^\s({\[:⦃]+)"
 )
 # Type-forming declarations are scanned only to learn which names denote
 # propositions (`structure Foo : Prop`, `class Bar : Prop`, ...).
 TYPE_DECL_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)?"
+    r"^\s*(?:@\[[^\]]*\]\s*)*"
     r"(?:private\s+|protected\s+|noncomputable\s+|unsafe\s+)*"
     r"(class\s+inductive|class|structure|inductive)\s+([^\s({\[:⦃]+)"
 )
