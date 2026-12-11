@@ -756,3 +756,21 @@ ArkLib.Research.ProximityGap.Frontier.TransversePencilBenefit ArkLib.ProximityGa
 # Rate-1/2 benchmark list floors: beyond-Johnson primaries and the reduction to HeavyGroupBound
 ArkLib.Research.ProximityGap.Frontier.HalfListKernelFloors ArkLib.ProximityGap.Frontier.HalfListKernelFloors.first_prime_floor_of_heavyGroupBound
 ArkLib.Research.ProximityGap.Frontier.HalfListKernelFloors ArkLib.ProximityGap.Frontier.HalfListKernelFloors.second_prime_floor_of_heavyGroupBound
+
+# Sponsor regime, version 3/4: capped order-three list floors, order-four obstruction, rate-1/2 two-anchor ceiling
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracketV3 ProximityGap.SponsorRegimeBracketV3.bls_bracket_v3
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracketV3 ProximityGap.SponsorRegimeBracketV3.prime246_bracket_v3
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracketV4 ProximityGap.SponsorRegimeBracketV4.bls255_bracket_v4
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracketV4 ProximityGap.SponsorRegimeBracketV4.domain30_bracket_v4
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeCeilings ProximityGap.SponsorRegimeCeilings.bls255_half_ceilings
+
+# Second-prime MCA kernel floors at half and quarter rate
+ArkLib.Research.ProximityGap.Frontier.SecondPrimeWrittenFloors ArkLib.ProximityGap.Frontier.SecondPrimeWrittenFloors.second_prime_written_floor_rates
+
+# Capped order-three sponsor list floors and the order-four budget obstruction
+ArkLib.Research.ProximityGap.Frontier.ThirdOrderCappedLists ProximityGap.ThirdOrderCappedLists.bls_production
+ArkLib.Research.ProximityGap.Frontier.FourthOrderListObstruction ProximityGap.FourthOrderListObstruction.order_four_exceeds
+
+# Transfer wall: reduction of the production pencil exclusions to one-ratio parity statements
+ArkLib.Research.ProximityGap.Frontier.TransferParityReduction ArkLib.ProximityGap.Frontier.TransferParityReduction.quarter_successor_excluded
+ArkLib.Research.ProximityGap.Frontier.TransferParityReduction ArkLib.ProximityGap.Frontier.TransferParityReduction.half_degree_excluded

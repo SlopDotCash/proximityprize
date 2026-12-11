@@ -1,0 +1,2 @@
+{"n": 32, "d": 4, "p": 10177, "g": 7318, "T": [[0, 3, 7, 10], [2, 8, 12, 30], [13, 18, 24, 29]], "pullback": false, "caseII": true, "e0": 1, "einf": 1, "pl_one": 4, "pl_two": 2, "two_adic": false}
+{"n": 32, "d": 4, "p": 10177, "g": 7318, "T": [[0, 5, 12, 17], [2, 15, 21, 28], [4, 13, 22, 27]], "pullback": false, "caseII": true, "e0": 1, "einf": 1, "pl_one": 2, "pl_two": 2, "two_adic": false}

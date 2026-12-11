@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Bisect the largest error count at which `frontier_search.search` certifies every level
+p = 0..pmax (exact mirror).  Levels are tried hardest first and the first failure stops a probe.
+
+usage: frontier_bisect.py RATE LO HI [--anchor] [--order 4,5,6,3,2,1,0] [--r1 19,20]
+                          [--r2 24:50] [--u2 0,1,2,3,4] [--dv2 8] [--dv1 2]
+LO must be feasible; HI must be infeasible.  Prints every probe and the final frontier.
+"""
+import argparse
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frontier_search import search, parse_range  # noqa: E402
+from mirror import BUDGET  # noqa: E402
+
+
+def feasible(rate, e, a, order, verbose=True):
+    rows = {}
+    for p in order:
+        best, cap, J = search(rate, e, p, parse_range(a.r1), parse_range(a.u1), a.dv1,
+                              parse_range(a.r2), parse_range(a.u2), a.dv2, a.anchor, a.hdiv,
+                              a.pmax)
+        if best is None:
+            if verbose:
+                print(f'  e={e:,} p={p}: NONE', flush=True)
+            return False, rows
+        rows[p] = best
+        if verbose:
+            print(f'  e={e:,} p={p}: max {best[0]:,} slack {BUDGET - best[0]:,} prim {best[1]} '
+                  f'comp {best[2]} L {best[5]} at {best[6]} ladder {best[4]}', flush=True)
+    return True, rows
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('rate', type=int)
+    ap.add_argument('lo', type=int)
+    ap.add_argument('hi', type=int)
+    ap.add_argument('--anchor', action='store_true')
+    ap.add_argument('--order', default='4,5,6,3,2,1,0')
+    ap.add_argument('--r1', default='19,20')
+    ap.add_argument('--u1', default='1')
+    ap.add_argument('--dv1', type=int, default=2)
+    ap.add_argument('--r2', default='24:50')
+    ap.add_argument('--u2', default='0,1,2,3,4')
+    ap.add_argument('--dv2', type=int, default=8)
+    ap.add_argument('--hdiv', type=int, default=256)
+    ap.add_argument('--pmax', type=int, default=6)
+    a = ap.parse_args()
+    order = [int(x) for x in a.order.split(',')]
+    lo, hi = a.lo, a.hi
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        ok, _ = feasible(a.rate, mid, a, order)
+        print(f'e={mid:,}: {"feasible" if ok else "infeasible"}', flush=True)
+        if ok:
+            lo = mid
+        else:
+            hi = mid
+    print(f'frontier: largest feasible {lo:,}, smallest infeasible {hi:,}', flush=True)
+    ok, rows = feasible(a.rate, lo, a, list(range(a.pmax + 1)))
+    print('final check at', lo, 'all levels:', ok, flush=True)
