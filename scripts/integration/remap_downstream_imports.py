@@ -36,6 +36,23 @@ def may_contain_mapped_import(text: str, mapping: dict[str, str]) -> bool:
     return any(token in unquoted for token in mapping)
 
 
+def strip_comment_suffix(token: str) -> str:
+    """Module token with a comment glued to it removed.
+
+    Lean allows a comment to start immediately after a module name
+    (`import ArkLib.Old--note`), so a whitespace-split import token can carry
+    a glued comment that keeps it out of the mapping. `remap_imports` handles
+    the spelling (comments are masked first), and the substring filter in
+    `may_contain_mapped_import` still sees the module, so `--check` agrees;
+    this helper is kept for callers that tokenize import lines themselves.
+    """
+    for marker in ("--", "/-"):
+        cut = token.find(marker)
+        if cut >= 0:
+            token = token[:cut]
+    return token
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Report stale callers without writing")

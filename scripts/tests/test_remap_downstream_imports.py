@@ -1,4 +1,7 @@
-"""Downstream import migration must see every spelling of a mapped module."""
+"""Downstream import migration must see every spelling of a mapped module.
+
+`--check` must also see a mapped import with a comment glued to its name.
+"""
 import contextlib
 import io
 import json
@@ -65,6 +68,58 @@ class RemapDownstreamImportsTests(unittest.TestCase):
                     contextlib.redirect_stdout(out):
                 self.assertEqual(remap.main(), 1)
             self.assertIn("ArkLib/Client.lean", out.getvalue())
+
+
+
+class RemapCheckGluedCommentTests(unittest.TestCase):
+    def _run_main(self, source, check=True):
+        """Run main() on one downstream file; return (exit code, stdout, path)."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "scripts/integration").mkdir(parents=True)
+            (root / "scripts/integration/downstream-extensions.json").write_text(
+                json.dumps({"ArkLib.Old": "ProximityPrize.Extensions.Old"}))
+            (root / "scripts/arklib-upstream.json").write_text(
+                json.dumps({"files": []}))
+            (root / "ArkLib").mkdir()
+            client = root / "ArkLib/Client.lean"
+            client.write_text(source)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "add", "ArkLib/Client.lean"], cwd=root, check=True)
+            out = io.StringIO()
+            argv = ["remap", "--check"] if check else ["remap"]
+            with patch.object(remap, "ROOT", root), \
+                    patch.object(sys, "argv", argv), \
+                    contextlib.redirect_stdout(out):
+                code = remap.main()
+            return code, out.getvalue(), client.read_text()
+
+    def test_check_reports_glued_line_comment(self):
+        code, out, _ = self._run_main("import ArkLib.Old--comment\n")
+        self.assertEqual(code, 1)
+        self.assertIn("ArkLib/Client.lean", out)
+
+    def test_check_reports_glued_block_comment(self):
+        code, out, _ = self._run_main("import ArkLib.Old/-c-/\n")
+        self.assertEqual(code, 1)
+        self.assertIn("ArkLib/Client.lean", out)
+
+    def test_check_ignores_unmapped_module_with_glued_comment(self):
+        # `ArkLib.Old.Extra` and atomic `«ArkLib.Old»` are different modules.
+        source = "import ArkLib.Old.Extra--note\nimport «ArkLib.Old»--note\n"
+        code, out, _ = self._run_main(source)
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "")
+
+    def test_migration_rewrites_glued_comment_spelling(self):
+        code, _, after = self._run_main("import ArkLib.Old--comment\n", check=False)
+        self.assertEqual(code, 0)
+        self.assertEqual(after, "import ArkLib.Extensions.Old--comment\n")
+
+    def test_strip_comment_suffix(self):
+        self.assertEqual(remap.strip_comment_suffix("ArkLib.Old--note"), "ArkLib.Old")
+        self.assertEqual(remap.strip_comment_suffix("ArkLib.Old/-c-/"), "ArkLib.Old")
+        self.assertEqual(remap.strip_comment_suffix("ArkLib.Old"), "ArkLib.Old")
 
 
 if __name__ == "__main__":
