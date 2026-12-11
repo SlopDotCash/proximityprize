@@ -57,7 +57,10 @@ def show_category_summary(data, category: str):
 
     modules = []
     for node in data['nodes']:
-        if node['id'].startswith(category):
+        # A category is a whole name component: `Data` must not also list
+        # sibling categories such as `Database`, and `To` is not a category
+        # merely because `ToMathlib` and `ToVCVio` start with it.
+        if node['id'] == category or node['id'].startswith(category + '.'):
             modules.append(node['id'])
 
     if not modules:

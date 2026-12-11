@@ -1,4 +1,6 @@
 """Tests for ArkLib dependency analysis scripts."""
+import contextlib
+import io
 import json
 import os
 import sys
@@ -10,11 +12,34 @@ SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 DEP_DIR = SCRIPTS_DIR / "dependency_analysis"
 sys.path.insert(0, str(DEP_DIR))
 
+import explore_dependencies as explore
 import generate_dependency_graph as gdg
 import generate_top_level_graph as gtlg
 
 
 class DependencyAnalysisTests(unittest.TestCase):
+
+    def test_category_summary_matches_whole_name_components(self):
+        data = {
+            "nodes": [
+                {"id": "ArkLib.Data", "type": "internal"},
+                {"id": "ArkLib.Data.Basic", "type": "internal"},
+                {"id": "ArkLib.Database.Foo", "type": "internal"},
+                {"id": "ArkLib.ToMathlib.X", "type": "internal"},
+            ],
+            "edges": [],
+        }
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            explore.show_category_summary(data, "Data")
+        self.assertIn("ArkLib.Data.Basic (0 dependencies)", out.getvalue())
+        self.assertNotIn("ArkLib.Database.Foo", out.getvalue())
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            explore.show_category_summary(data, "To")
+        self.assertIn("Category 'ArkLib.To' not found.", out.getvalue())
+
     def test_module_name_preserves_a_symlink_alias(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
