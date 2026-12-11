@@ -64,10 +64,59 @@ class Inventory(unittest.TestCase):
                                             "but its pin names ArkLib/A/B.lean"])
                 self.assertEqual(warnings, [])
 
+    def test_same_name_in_two_modules_is_not_hidden_by_the_pinned_one(self):
+        # Private names are printed without their _private prefix, so one
+        # printed name can come from axioms in two different modules; the
+        # pinned module must not hide the other declaration.
+        failures, warnings = axiom_audit.check_inventory(
+            lean_output(("Ns.residual", "ArkLib.Evil"), ("Ns.residual", "ArkLib.A.B")),
+            pins(("Ns.residual", "ArkLib/A/B.lean")))
+        self.assertEqual(warnings, [])
+        self.assertEqual(failures, ["Ns.residual: axiom declared in ArkLib.Evil, but its pin "
+                                    "names ArkLib/A/B.lean"])
+        failures, _ = axiom_audit.check_inventory(
+            lean_output(("Sneaky.x", "ArkLib.A"), ("Sneaky.x", "ArkLib.B")), {})
+        self.assertEqual(len(failures), 2)
+
     def test_names_are_compared_canonically(self):
         out = lean_output(("«Ns».«a b»", "ArkLib.A"))
         self.assertEqual(axiom_audit.check_inventory(out, pins(("Ns.«a b»", "ArkLib/A.lean"))),
                          ([], []))
+
+    def test_axiom_name_containing_a_tab_is_not_dropped(self):
+        failures, warnings = axiom_audit.check_inventory(
+            lean_output(("Ns.«a\tb»", "ArkLib.A")), {})
+        self.assertEqual(warnings, [])
+        self.assertEqual(len(failures), 1)
+        self.assertIn("Ns.«a\tb»: axiom declared in ArkLib.A", failures[0])
+
+    def test_axiom_name_containing_a_newline_is_not_dropped(self):
+        # The inventory command escapes a newline inside a quoted name
+        # component as the two characters `\n`; printed verbatim it would
+        # split the row and the axiom would vanish from the audit.
+        out = lean_output((r"Ns.«a\nb»", "ArkLib.A"))
+        self.assertEqual(
+            axiom_audit.check_inventory(
+                out, pins(("Ns.«a\nb»", "ArkLib/A.lean"))),
+            ([], []))
+        failures, warnings = axiom_audit.check_inventory(out, {})
+        self.assertEqual(warnings, [])
+        self.assertEqual(len(failures), 1)
+        self.assertIn("Ns.«a\nb»: axiom declared in ArkLib.A", failures[0])
+
+    def test_malformed_inventory_line_fails_closed(self):
+        # A verbatim newline (or any other corruption) leaves a tagged row
+        # with too few fields; dropping it would drop the reported axiom.
+        failures, warnings = axiom_audit.check_inventory(
+            "AXIOM-INVENTORY\tNs.«a\nb»\tArkLib.A\n", {})
+        self.assertEqual(warnings, [])
+        self.assertEqual(len(failures), 1)
+        self.assertIn("malformed axiom inventory line", failures[0])
+
+    def test_command_escapes_inventory_fields(self):
+        command = axiom_audit.inventory_command()
+        self.assertIn("esc (toString n)", command)
+        self.assertIn("esc (toString mod)", command)
 
     def test_missing_pinned_axiom_is_a_warning(self):
         failures, warnings = axiom_audit.check_inventory(

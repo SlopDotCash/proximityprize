@@ -51,12 +51,19 @@ def inventory_command(roots: tuple[str, ...] = AUDITED_ROOTS) -> str:
     """Lean command printing each axiom declared in an imported module under `roots`.
 
     Output lines are `AXIOM-INVENTORY<TAB><name><TAB><module>`; private names
-    are printed without their `_private` prefix.
+    are printed without their `_private` prefix. Backslash, tab, newline and
+    carriage return inside a name or module are escaped (`\\\\`, `\\t`, `\\n`,
+    `\\r`): a quoted name component may contain any of them, and printing one
+    verbatim would split or shift the fields so the row -- and the axiom --
+    silently vanished from the inventory.
     """
     test = " || ".join(f"mod.getRoot == `{root}" for root in roots)
     return (
         "open Lean in\n"
         "#eval show CoreM Unit from do\n"
+        "  let esc (s : String) : String :=\n"
+        "    (((s.replace \"\\\\\" \"\\\\\\\\\").replace \"\\t\" \"\\\\t\")"
+        ".replace \"\\n\" \"\\\\n\").replace \"\\r\" \"\\\\r\"\n"
         "  let env ← getEnv\n"
         "  let names := env.header.moduleNames\n"
         "  let data := env.header.moduleData\n"
@@ -66,13 +73,29 @@ def inventory_command(roots: tuple[str, ...] = AUDITED_ROOTS) -> str:
         "      for c in data[i]!.constants do\n"
         "        if c matches .axiomInfo _ then\n"
         "          let n := (Lean.privateToUserName? c.name).getD c.name\n"
-        f'          IO.println s!"{INVENTORY_TAG}\\t{{n}}\\t{{mod}}"\n'
+        f'          IO.println s!"{INVENTORY_TAG}\\t{{esc (toString n)}}'
+        f'\\t{{esc (toString mod)}}"\n'
     )
 
 
 def module_of(path: str) -> str:
     """`ArkLib/A/B.lean` -> `ArkLib.A.B` (the module a pinned file defines)."""
     return path[: -len(".lean")].replace("/", ".") if path.endswith(".lean") else path
+
+
+def _unescape_field(field: str) -> str:
+    """Inverse of the `esc` escaping in `inventory_command`."""
+    out: list[str] = []
+    index = 0
+    while index < len(field):
+        if field[index] == "\\" and index + 1 < len(field) \
+                and field[index + 1] in "tnr\\":
+            out.append({"t": "\t", "n": "\n", "r": "\r", "\\": "\\"}[field[index + 1]])
+            index += 2
+        else:
+            out.append(field[index])
+            index += 1
+    return "".join(out)
 
 
 def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
@@ -82,11 +105,20 @@ def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
     # name, and a name-keyed dict would let the later line erase the other
     # module's axiom from the audit.
     found: set[tuple[str, str]] = set()
+    failures: list[str] = []
     for line in output.splitlines():
         parts = line.split("\t")
-        if len(parts) == 3 and parts[0] == INVENTORY_TAG:
-            found.add((forbidden_tokens.canonical_name(parts[1]), parts[2]))
-    failures: list[str] = []
+        if parts[0] != INVENTORY_TAG:
+            continue
+        if len(parts) < 3:
+            # A tagged row that does not parse must fail closed: dropping it
+            # would drop the axiom it was reporting from the audit.
+            failures.append(f"malformed axiom inventory line: {line!r}")
+            continue
+        # The module is the final field; rejoining the rest also keeps a
+        # verbatim tab inside a quoted name component from dropping the row.
+        name = _unescape_field("\t".join(parts[1:-1]))
+        found.add((forbidden_tokens.canonical_name(name), _unescape_field(parts[-1])))
     for fqn, module in sorted(found):
         pin = pins.get(fqn)
         if pin is None:

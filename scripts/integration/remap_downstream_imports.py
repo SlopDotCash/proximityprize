@@ -12,7 +12,11 @@ import json
 from pathlib import Path
 import subprocess
 
-from extract_downstream_extensions import current_extension_module, remap_imports
+from extract_downstream_extensions import (  # noqa: F401  (re-exported for callers)
+    current_extension_module,
+    plain_module_name,
+    remap_imports,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,9 +27,30 @@ def may_contain_mapped_import(text: str, mapping: dict[str, str]) -> bool:
 
     A raw import-line regex cannot be the filter: a comment line between
     ``import`` and the module name makes it capture the comment instead, so
-    the file would be skipped even though the lexer sees the import.
+    the file would be skipped even though the lexer sees the import. Quoted
+    components (`«ArkLib».Old`) name the same module as the plain spelling,
+    so guillemets are dropped before the substring test; that only widens the
+    candidate set, and `remap_imports` decides what actually denotes a module.
     """
-    return any(token in text for token in mapping)
+    unquoted = text.replace("«", "").replace("»", "")
+    return any(token in unquoted for token in mapping)
+
+
+def strip_comment_suffix(token: str) -> str:
+    """Module token with a comment glued to it removed.
+
+    Lean allows a comment to start immediately after a module name
+    (`import ArkLib.Old--note`), so a whitespace-split import token can carry
+    a glued comment that keeps it out of the mapping. `remap_imports` handles
+    the spelling (comments are masked first), and the substring filter in
+    `may_contain_mapped_import` still sees the module, so `--check` agrees;
+    this helper is kept for callers that tokenize import lines themselves.
+    """
+    for marker in ("--", "/-"):
+        cut = token.find(marker)
+        if cut >= 0:
+            token = token[:cut]
+    return token
 
 
 def main() -> int:
@@ -49,10 +74,12 @@ def main() -> int:
         if not path.is_file():
             raise SystemExit(f"Missing tracked downstream source: {relative}")
         original = path.read_text()
-        # This is only a fast rejection filter. A candidate is still lexed below,
-        # so import-like text in comments or literals cannot change source.
+        # This is only a fast rejection filter: a mapped module must appear
+        # somewhere, possibly with quoted components or on a continuation line
+        # of the import list. A candidate is still lexed below, so import-like
+        # text in comments or literals cannot change source.
         if not may_contain_mapped_import(original, mapping):
-                   continue
+            continue
         rewritten = remap_imports(original, mapping)
         if rewritten != original:
             changed.append(relative)
