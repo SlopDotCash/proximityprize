@@ -192,8 +192,11 @@ def main():
 
     except FileNotFoundError:
         print(f"Error: File '{args.json_file}' not found.")
+        return 1
     except json.JSONDecodeError:
         print(f"Error: Invalid JSON file '{args.json_file}'.")
+        return 1
+    return 0
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

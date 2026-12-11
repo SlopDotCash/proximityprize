@@ -412,6 +412,16 @@ class DependencyAnalysisTests(unittest.TestCase):
                 explore.main()
             self.assertIn("Top 0 modules", output.getvalue())
 
+    def test_explorer_reports_missing_or_invalid_input_as_failure(self):
+        with tempfile.TemporaryDirectory() as td:
+            invalid = Path(td) / "deps.json"
+            invalid.write_text("{not json", encoding="utf-8")
+            for target in (Path(td) / "missing.json", invalid):
+                with mock.patch.object(
+                    sys, "argv", ["explore_dependencies.py", str(target)]
+                ):
+                    self.assertEqual(explore.main(), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
