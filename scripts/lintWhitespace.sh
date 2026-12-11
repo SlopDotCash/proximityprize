@@ -9,7 +9,7 @@ validate_spaces () {
         while IFS=: read -r line_num line; do
             echo "Trailing whitespace found in $file at line $line_num: $line"
             issues_found=1
-        done < <(grep -n "[[:blank:]]$" "$file")
+        done < <(grep -nE $'[[:blank:]](\r)?$' "$file")
 
         # Check if the last line ends with a new line
         if [ -s "$file" ] && [ "$(tail -c 1 "$file" | od -An -t x1 | tr -d '[:space:]')" != "0a" ]; then
@@ -28,7 +28,7 @@ validate_spaces () {
 fix_spaces_inplace() {
     while IFS= read -r -d '' file; do
         # Perl's in-place mode has the same syntax on GNU/Linux and macOS.
-        perl -0777 -pi -e 's/[ \t]+(?=\n)//g; s/[ \t]+\z//; s/\z/\n/ unless /\n\z/' "$file"
+        perl -0777 -pi -e 's/[ \t]+(?=\r?\n)//g; s/[ \t]+(?=\r?\z)//; s/\z/\n/ unless /\n\z/' "$file"
     done < <(find ArkLib -type f -name '*.lean' -print0)
 }
 
