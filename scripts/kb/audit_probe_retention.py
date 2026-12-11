@@ -25,6 +25,25 @@ def is_evidence_path(path: str) -> bool:
     # hbk-stepanov-extraction.md.bak is not retained evidence.
     return path == EVIDENCE_ROOTS[2] or path.startswith(EVIDENCE_ROOTS[:2])
 
+
+def reference_targets(text: str, by_name: dict[str, list[str]]) -> set[str]:
+    """Evidence paths whose filename is mentioned in text.
+
+    A filename mention is a review pointer. Sentence punctuation glued
+    to a mention is not part of the filename, so trailing dots and
+    hyphens are stripped before lookup.
+    """
+    pattern = re.compile(r'[A-Za-z0-9_.-]+')
+    targets = set()
+    for match in pattern.finditer(text):
+        token = match.group()
+        # Look up the exact token too, so an evidence file whose own name
+        # ends in punctuation is still found.
+        for name in {token, token.rstrip('.-')}:
+            targets.update(by_name.get(name, []))
+    return targets
+
+
 def inventory() -> dict:
     # Git path names are arbitrary bytes; surrogateescape keeps a non-UTF-8
     # tracked name inventoried under its real name instead of aborting.
@@ -37,18 +56,15 @@ def inventory() -> dict:
     for path in evidence:
         by_name[Path(path).name].append(path)
     references = defaultdict(set)
-    # A filename mention is a review pointer, not proof that a claim was reproduced.
-    pattern = re.compile(r'[A-Za-z0-9_.-]+')
     for source in tracked:
         if Path(source).suffix not in {'.md', '.lean', '.py', '.json', '.txt', '.yml', '.yaml', '.sh'}:
             continue
         if source.startswith('docs/kb/_generated/'):
             continue
         text = (REPO_ROOT / source).read_text(encoding='utf-8', errors='replace')
-        for match in pattern.finditer(text):
-            for target in by_name.get(match.group(), []):
-                if source != target:
-                    references[target].add(source)
+        for target in reference_targets(text, by_name):
+            if source != target:
+                references[target].add(source)
     records = []
     for path in evidence:
         content = (REPO_ROOT / path).read_bytes()
