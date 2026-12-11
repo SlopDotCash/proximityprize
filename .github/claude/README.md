@@ -34,7 +34,8 @@ reopened, updated, or ready-for-review pull request (and on demand via
   from strict JSON, and a missing/invalid verdict fails safe to
   `needs-human-review`.
 - Changes under `.github/`, `docs/research/proximity-gap/DISPROOF_LOG.md`, `CLAUDE.md`, `AGENTS.md`,
-  `lean-toolchain`, `lakefile*`, or `.gitmodules` are never auto-merged,
+  `lean-toolchain`, `lakefile*`, `lake-manifest.json`, or
+  `.gitmodules` are never auto-merged,
   enforced by a bash gate independent of the model.
 - Merges go through GitHub's auto-merge / branch-protection machinery, so
   required checks still gate every merge this workflow performs.
