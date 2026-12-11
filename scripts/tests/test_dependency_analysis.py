@@ -447,6 +447,20 @@ class DependencyAnalysisTests(unittest.TestCase):
                 ):
                     self.assertEqual(explore.main(), 1)
 
+    def test_interactive_mode_exits_on_eof(self):
+        # Ctrl-D / a piped stdin that ends without `quit` must end the
+        # session, not spin printing the EOF error forever.
+        import builtins
+        import contextlib
+        import io
+        from unittest import mock
+
+        output = io.StringIO()
+        with mock.patch.object(builtins, "input", side_effect=EOFError):
+            with contextlib.redirect_stdout(output):
+                explore.interactive_mode({"nodes": [], "edges": []})
+        self.assertNotIn("Error:", output.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
