@@ -160,18 +160,35 @@ structure Config where
   update : Bool := false
   baseline : String := "scripts/retired_probability_baseline.json"
 
+def usage : String :=
+  "usage: lake exe retiredsweep [--out FILE] [--require-empty] [--check] \
+  [--update-baseline] [--baseline FILE] [--root MOD]*"
+
+/-- A value-taking flag whose next token is another flag (or empty) is missing its
+value: `--out --require-empty` must not swallow the mandatory gate flag as a
+filename and exit 0 without ever enforcing it. A path that really starts with
+`--` can be given a leading `./` prefix instead. -/
+def missingValue (value : String) : Bool :=
+  value.isEmpty || value.startsWith "--"
+
 def parseArgs : List String → Config → Except String Config
   | [], cfg => .ok cfg
   | "--require-empty" :: rest, cfg => parseArgs rest { cfg with requireEmpty := true }
   | "--check" :: rest, cfg => parseArgs rest { cfg with check := true }
   | "--update-baseline" :: rest, cfg => parseArgs rest { cfg with update := true }
-  | "--out" :: path :: rest, cfg => parseArgs rest { cfg with out? := some path }
-  | "--baseline" :: path :: rest, cfg => parseArgs rest { cfg with baseline := path }
+  | "--out" :: path :: rest, cfg =>
+    if missingValue path then
+      .error s!"retiredsweep: --out requires a file argument, got: {path}\n{usage}"
+    else parseArgs rest { cfg with out? := some path }
+  | "--baseline" :: path :: rest, cfg =>
+    if missingValue path then
+      .error s!"retiredsweep: --baseline requires a file argument, got: {path}\n{usage}"
+    else parseArgs rest { cfg with baseline := path }
   | "--root" :: mod :: rest, cfg =>
-    parseArgs rest { cfg with roots := cfg.roots.push mod.toName }
-  | arg :: _, _ => .error s!"retiredsweep: unknown or incomplete argument: {arg}\n\
-      usage: lake exe retiredsweep [--out FILE] [--require-empty] [--check] [--update-baseline] \
-      [--baseline FILE] [--root MOD]*"
+    if missingValue mod then
+      .error s!"retiredsweep: --root requires a module argument, got: {mod}\n{usage}"
+    else parseArgs rest { cfg with roots := cfg.roots.push mod.toName }
+  | arg :: _, _ => .error s!"retiredsweep: unknown or incomplete argument: {arg}\n{usage}"
 
 /-- Per-namespace counts (first component of the declaration name). -/
 def namespaceCounts (entries : Array Entry) : Array (String × Nat) :=

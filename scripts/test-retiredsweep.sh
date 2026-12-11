@@ -26,4 +26,19 @@ if ./scripts/lake-locked.sh exe retiredsweep --root RetiredProbabilityTestFixtur
   echo "ERROR: baseline bypassed native probability retirement" >&2
   exit 1
 fi
+# A value-taking flag must not swallow the next flag: `--out --require-empty`
+# used to write the report to a file named `--require-empty` and exit 0
+# without enforcing the mandatory gate. Missing values are exit 2.
+for args in "--root RetiredProbabilityTestFixtures.Retired --out --require-empty" \
+    "--baseline --check" "--root --require-empty"; do
+  status=0
+  # shellcheck disable=SC2086
+  ./scripts/lake-locked.sh exe retiredsweep $args \
+      >"$fixture_tmp/flag-value.log" 2>&1 || status=$?
+  if [[ "$status" -ne 2 ]]; then
+    echo "ERROR: retiredsweep $args returned $status; expected 2" >&2
+    sed -n '1,40p' "$fixture_tmp/flag-value.log" >&2
+    exit 1
+  fi
+done
 echo "Native probability retirement fixtures passed"
