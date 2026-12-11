@@ -10,14 +10,22 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-import re
 import subprocess
 
 from extract_downstream_extensions import current_extension_module, remap_imports
 
 
 ROOT = Path(__file__).resolve().parents[2]
-RAW_IMPORT = re.compile(r"(?m)^[ \t]*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([^\n]+)")
+
+
+def may_contain_mapped_import(text: str, mapping: dict[str, str]) -> bool:
+    """Fast rejection filter only; remap_imports lexes candidates below.
+
+    A raw import-line regex cannot be the filter: a comment line between
+    ``import`` and the module name makes it capture the comment instead, so
+    the file would be skipped even though the lexer sees the import.
+    """
+    return any(token in text for token in mapping)
 
 
 def main() -> int:
@@ -43,9 +51,8 @@ def main() -> int:
         original = path.read_text()
         # This is only a fast rejection filter. A candidate is still lexed below,
         # so import-like text in comments or literals cannot change source.
-        if not any(token in mapping for match in RAW_IMPORT.finditer(original)
-                   for token in match[1].split()):
-            continue
+        if not may_contain_mapped_import(original, mapping):
+                   continue
         rewritten = remap_imports(original, mapping)
         if rewritten != original:
             changed.append(relative)

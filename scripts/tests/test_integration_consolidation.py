@@ -24,6 +24,10 @@ surface_spec = importlib.util.spec_from_file_location(
     "library_surfaces", SCRIPT_DIR.parent / "update-library-surfaces.py")
 surfaces = importlib.util.module_from_spec(surface_spec)
 surface_spec.loader.exec_module(surfaces)
+remap_spec = importlib.util.spec_from_file_location(
+    "remap_downstream_imports", SCRIPT_DIR / "remap_downstream_imports.py")
+remap = importlib.util.module_from_spec(remap_spec)
+remap_spec.loader.exec_module(remap)
 
 
 class ConsolidationTests(unittest.TestCase):
@@ -265,6 +269,14 @@ class LibrarySurfaceGenerationTests(unittest.TestCase):
                              "import ArkLib.Compatibility.Deep.Nested\n"
                              "import ArkLib.Compatibility.Proof\n")
 
+
+class RemapFilterTests(unittest.TestCase):
+    def test_comment_between_import_and_module_still_reaches_the_lexer(self):
+        mapping = {"Old.Module": "ArkLib.Extensions.Old.Module"}
+        text = "import\n-- migrated module\nOld.Module\n"
+        self.assertTrue(remap.may_contain_mapped_import(text, mapping))
+        self.assertFalse(
+            remap.may_contain_mapped_import("import ArkLib.Base\n", mapping))
 
 if __name__ == "__main__":
     unittest.main()
