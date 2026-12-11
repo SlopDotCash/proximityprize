@@ -63,6 +63,9 @@ def extract_cited_keys(lean_root: Path, reference_keys: set[str]) -> set[str]:
 def parse_frontmatter(text: str) -> dict[str, str]:
     """Parse the top-level YAML frontmatter block with a minimal line-based parser."""
 
+    # A paper page saved with CRLF (or CR) endings has the same frontmatter;
+    # without this the delimiters never match and every field reads missing.
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     if not text.startswith("---\n"):
         return {}
     end = text.find("\n---\n", 4)
@@ -157,12 +160,13 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
             errors.append(f"Paper page without matching BibTeX key: {paper_path.relative_to(REPO_ROOT)}")
 
         text = paper_path.read_text(encoding="utf-8")
-        if text.startswith("---\n"):
-            frontmatter_end = text.find("\n---\n", 4)
+        normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+        if normalized.startswith("---\n"):
+            frontmatter_end = normalized.find("\n---\n", 4)
             if frontmatter_end == -1:
                 errors.append(f"Paper page has unterminated frontmatter: {paper_path.relative_to(REPO_ROOT)}")
             else:
-                frontmatter_lines = text[:frontmatter_end].splitlines()
+                frontmatter_lines = normalized[:frontmatter_end].splitlines()
                 errors.extend(lint_plain_yaml_scalars(paper_path, frontmatter_lines))
         frontmatter = parse_frontmatter(text)
         bibkey = frontmatter.get("bibkey")
