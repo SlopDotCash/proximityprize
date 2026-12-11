@@ -57,6 +57,25 @@ def validate_parameters(q: int, n: int, k: int, pairs_per_family: int | None = N
         raise ValueError("pairs-per-family must be positive to report a sampled lower bound")
 
 
+def regime_radii(n: int, k: int) -> dict[str, int]:
+    """Exact ``floor(delta * n)`` radius for each regime, in integer arithmetic.
+
+    The float deltas undershoot at exact integer boundaries (for example
+    ``(1 - 5/17) / 2 * 17 == 5.999999999999999`` and
+    ``(1 - 1/60 - 0.05) * 60 == 55.99999999999999``), so flooring the float
+    product shaves one off the radius -- and drops a regime whose exact
+    radius is 1.  Each delta is a rational (or, for Johnson,
+    ``n * (1 - sqrt(k/n)) == n - sqrt(k*n)``), so the floor is exact here.
+    """
+    johnson_root = math.isqrt(k * n)
+    johnson = n - johnson_root if johnson_root * johnson_root == k * n else n - johnson_root - 1
+    return {
+        "udr": (n - k) // 2,
+        "johnson": johnson,
+        "capacity_minus": (20 * (n - k) - n) // 20,
+    }
+
+
 def vandermonde_codewords(q: int, n: int, k: int) -> np.ndarray:
     """All q^k RS codewords as a (q^k, n) int array, domain = 0..n-1."""
     validate_parameters(q, n, k)
@@ -182,9 +201,10 @@ def main() -> int:
         "capacity_minus": 1 - rate - 0.05,
     }
     families = ["uniform", "near_code", "both_near", "aligned_error", "rank_one"]
+    radii = regime_radii(n, k)
     rows = []
     for regime, delta in regimes.items():
-        radius = math.floor(delta * n)
+        radius = radii[regime]
         if radius < 1:
             continue
         worst = {"bad": -1}
