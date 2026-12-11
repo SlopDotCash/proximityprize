@@ -407,8 +407,11 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             with open(full_file_path, 'r', encoding='utf-8') as f_full:
                 full_file_lines = f_full.readlines()
 
-            if sorry_line_num > len(full_file_lines):
-                print(f"⚠️ Could not find the added sorry line in the full file: {current_file}", file=sys.stderr)
+            # The hunk header gives the added line's number in the new file
+            # directly; the file may have moved on since the diff was made.
+            if sorry_line_num < 1 or sorry_line_num > len(full_file_lines):
+                print(f"⚠️ Added sorry line {sorry_line_num} is outside the current "
+                      f"file: {current_file}", file=sys.stderr)
                 continue
 
             # Now find the declaration header for this sorry in the full file
