@@ -44,13 +44,17 @@ def fetch_run_jobs():
         page += 1
 
 
-def wait_for_job(name, fetch=fetch_run_jobs, timeout=2700, interval=15, sleep=time.sleep):
+def wait_for_job(name, fetch=fetch_run_jobs, timeout=2700, interval=15, sleep=time.sleep,
+                 clock=time.monotonic):
     """Wait until the job `name` of this run completes, and return its conclusion.
 
     The build job starts alongside the renderer instead of after it and waits here only when it
     reaches the steps that read the rendered outputs. A job that never appears or never finishes
     within `timeout` seconds yields no conclusion, which `require_success` rejects."""
-    waited = 0
+    # The deadline is wall-clock, not a sum of sleeps: each fetch may itself
+    # block for up to its 30-second request timeout, so counting only the
+    # sleeps would let the wait run far past `timeout` when the API hangs.
+    deadline = clock() + timeout
     while True:
         try:
             jobs = fetch()
@@ -60,10 +64,10 @@ def wait_for_job(name, fetch=fetch_run_jobs, timeout=2700, interval=15, sleep=ti
         for job in jobs:
             if job.get("name") == name and job.get("status") == "completed":
                 return job.get("conclusion") or ""
-        if waited >= timeout:
+        remaining = deadline - clock()
+        if remaining <= 0:
             return ""
-        sleep(interval)
-        waited += interval
+        sleep(min(interval, remaining))
 
 
 def require_plain_path(project, relative):
@@ -219,14 +223,44 @@ class BlueprintCITests(unittest.TestCase):
         self.assertEqual(jobs[-1]["name"], "blueprint")
 
     def test_waiting_times_out_without_a_conclusion(self):
+        now = [0.0]
         sleeps = []
+
+        def sleep(seconds):
+            sleeps.append(seconds)
+            now[0] += seconds
+
         result = wait_for_job(
             "blueprint", fetch=lambda: [{"name": "blueprint", "status": "queued"}],
-            timeout=30, interval=15, sleep=sleeps.append)
+            timeout=30, interval=15, sleep=sleep, clock=lambda: now[0])
         self.assertEqual(result, "")
-        self.assertEqual(len(sleeps), 2)
+        self.assertEqual(sleeps, [15, 15])
         with self.assertRaises(ValueError):
             require_success(result)
+
+    def test_slow_fetches_count_against_the_timeout(self):
+        # Each fetch may block for its 30-second request timeout; that time
+        # must count against the wait budget, not just the sleeps between
+        # polls, or a hanging API stretches the wait far past `timeout`.
+        now = [0.0]
+        sleeps = []
+        fetches = []
+
+        def fetch():
+            fetches.append(now[0])
+            now[0] += 20  # a slow API response
+            return [{"name": "blueprint", "status": "queued"}]
+
+        def sleep(seconds):
+            sleeps.append(seconds)
+            now[0] += seconds
+
+        result = wait_for_job(
+            "blueprint", fetch=fetch, timeout=30, interval=15,
+            sleep=sleep, clock=lambda: now[0])
+        self.assertEqual(result, "")
+        self.assertEqual(sleeps, [10])
+        self.assertEqual(len(fetches), 2)
 
     def fixture(self, directory):
         project = Path(directory) / "project"
