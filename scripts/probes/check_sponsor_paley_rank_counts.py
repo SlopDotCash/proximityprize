@@ -11,14 +11,51 @@ import tempfile
 
 from check_sponsor_paley_full_spectrum import CASES, require
 
+# Exact production receipts (docs/research/proximity-gap/
+# paley-production-rank-counts.md): every head field the C++ program prints,
+# plus its independent popcount correlation line. The identity checks below
+# alone would accept a receipt whose gamma, row_sum, sum_correlations,
+# max_offdiag or popcount values are wrong, since none of them enter the
+# rank identity.
+RECEIPTS = (
+    ({"field": "first", "n": 1073741824, "gamma": 1, "row_sum": -30929,
+      "sum_correlations": 956603041, "sum_squares": 3458971314238109437,
+      "max_offdiag": 284174, "energy": 3714042168113704797195993088,
+      "singular": 13846124917414186831211638091153408,
+      "four_subsets": 55384499514886485411402581463269376},
+     {1: -66650, 2: 29798, 63: 113066, 64: 27550, 65: -11378,
+      153391689: 4882, 536870911: 62030, 536870912: -65858}),
+    ({"field": "second", "n": 1073741824, "gamma": -1, "row_sum": -1441,
+      "sum_correlations": 2076481, "sum_squares": 2305707917040268541,
+      "max_offdiag": 267550, "energy": 2475735024454058624663158784,
+      "singular": 13846124878717088591847695199502336,
+      "four_subsets": 55384499514886485411402581463269376},
+     {1: 0, 2: 55318, 63: 0, 64: -52042, 65: 0,
+      153391689: 0, 536870911: -2882, 536870912: 0}),
+)
+
 
 def check_receipts(paths):
-    for (field, p, _, n, _), path, chebyshev, lower_z, side in zip(
+    for (field, p, _, n, _), path, chebyshev, lower_z, side, receipt in zip(
         CASES[-2:], paths, (Fraction(7, 10**18), Fraction(51, 10**11)),
-        (379693158, 44480), (1, -1),
+        (379693158, 44480), (1, -1), RECEIPTS,
     ):
-        head = path.read_text().splitlines()[0]
-        data = dict(word.split("=", 1) for word in head.split())
+        expected, expected_popcount = receipt
+        lines = path.read_text().splitlines()
+        require(len(lines) == 2, (path, "receipt lines"))
+        head, popcount_line = lines
+        words = head.split()
+        data = dict(word.split("=", 1) for word in words)
+        require(len(data) == len(words) and
+                data == {key: str(value) for key, value in expected.items()},
+                (path, "receipt head"))
+        popcount_words = popcount_line.split()
+        require(popcount_words[:1] == ["popcount"], (path, "popcount"))
+        popcount = dict(word.split("=", 1) for word in popcount_words[1:])
+        require(len(popcount) == len(popcount_words) - 1 and
+                popcount == {str(key): str(value)
+                             for key, value in expected_popcount.items()},
+                (path, "popcount values"))
         require(data["field"] == field and int(data["n"]) == n, (path, "input"))
         count, energy = int(data["singular"]), int(data["energy"])
         blocks = comb(n, 4)
