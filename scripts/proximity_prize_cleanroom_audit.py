@@ -13,7 +13,8 @@ listed in scripts/proximity_prize_cleanroom_targets.txt, runs `#check` and
   * the result mentions only a namesake of the configured predicate in another
     namespace, or
   * the expected conclusion token occurs only in a binder or arrow premise
-    (including one nested inside the result type), or
+    (including one nested inside the result type), or only under an odd
+    number of negations (`¬ P` proves the opposite of the prize predicate), or
   * the final conclusion token appears earlier in the signature, which catches
     goal-equivalent assumptions such as `(h : mcaPrize domain) -> mcaPrize domain`.
 
@@ -293,6 +294,42 @@ def in_conclusion_position(live: str, position: int) -> bool:
                    and live[index] == ","), default=len(live))
         scope = [index for index in direct if start < index < end]
         if any(live[index] in "∨↔" for index in scope):
+            return False
+        # An odd number of negations applying to this occurrence proves the
+        # opposite of the prize predicate (`¬ P`, `True ∧ ¬ P`,
+        # `¬ (P ∧ True)`, `¬ ∀ n, P n`), not the predicate. Scan the prefix
+        # at this bracket level tracking polarity: a negation in prefix
+        # position flips it, a quantifier comma carries it into the body
+        # (so `∀ n, ¬ ∀ m, P m` and `¬ ∀ n, True ∧ P n` stay negated),
+        # while `∧`/`→` restart from the polarity at the start of the
+        # current body (so `¬ Q ∧ P` and `¬ Q → P` keep their conclusion)
+        # and negations inside a binder type (`∀ h : ¬ Q, P`) never apply.
+        polarity = body_polarity = 0
+        in_binder = False
+        prefix = True
+        for index in direct:
+            if index >= anchor:
+                break
+            char = live[index]
+            if char in ",;":
+                body_polarity = polarity
+                in_binder = False
+                prefix = True
+            elif in_binder:
+                continue
+            elif char == "¬" and prefix:
+                polarity ^= 1
+            elif char in "∀∃" and prefix:
+                in_binder = True
+            elif char in "∧→":
+                polarity = body_polarity
+                prefix = True
+            elif live.startswith("=>", index) or char == "↦":
+                body_polarity = polarity
+                prefix = True
+            elif not char.isspace():
+                prefix = False
+        if polarity:
             return False
         # Equality binds more tightly than conjunction. An equality in another
         # conjunct, e.g. `0 = 0 ∧ P`, must not hide a real prize conclusion.
