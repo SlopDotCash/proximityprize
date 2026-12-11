@@ -26,8 +26,14 @@ def parse_csv_items(raw_items: list[str]) -> list[str]:
 
 
 def normalize_repo_path(raw_path: str) -> str | None:
-    """Normalize a repository-relative path string, or None if outside the repo."""
+    """Normalize a repository-relative path string, or None if outside the repo.
 
+    Collapses ``.`` and ``..`` segments so equivalent spellings of the
+    same file match the same citation-map entry, and never raises for a
+    path outside the repository. A ``..`` that would pop past the
+    repository root returns None, so an escaping path can never
+    normalize into an in-repo path.
+    """
     path = Path(raw_path)
     if path.is_absolute():
         try:
