@@ -257,6 +257,14 @@ def parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
+def display_path(path: Path) -> Path:
+    """Path relative to the repository when possible, else as given."""
+    try:
+        return path.relative_to(REPO_ROOT)
+    except ValueError:
+        return path
+
+
 def main() -> int:
     """Entry point."""
     args = parse_args()
@@ -266,7 +274,7 @@ def main() -> int:
     report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(report + "\n", encoding="utf-8")
-    print(f"Wrote {out.relative_to(REPO_ROOT)}")
+    print(f"Wrote {display_path(out)}")
     return 0
 
 
