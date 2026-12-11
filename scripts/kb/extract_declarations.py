@@ -177,6 +177,7 @@ def parse_file(path: Path) -> list[dict]:
     pending_doc: str = ""
     in_doc = False
     doc_buf: list[str] = []
+    block_depth = 0
 
     def current_namespace() -> str:
         return ".".join(name for kind, name in stack if kind == "ns")
@@ -212,6 +213,20 @@ def parse_file(path: Path) -> list[dict]:
         return name, tail
 
     for idx, raw in enumerate(lines, start=1):
+        # A plain block comment opening a line hides everything until its
+        # matching close, nesting included; docstrings are tracked below.
+        stripped = raw.lstrip()
+        if block_depth:
+            block_depth += raw.count("/-") - raw.count("-/")
+            if block_depth <= 0:
+                block_depth = 0
+            continue
+        if stripped.startswith("/-") and not stripped.startswith("/--"):
+            block_depth = raw.count("/-") - raw.count("-/")
+            if block_depth > 0:
+                pending_doc = ""
+                continue
+            block_depth = 0
         # Track docstring buffer.
         if in_doc:
             doc_buf.append(raw)
