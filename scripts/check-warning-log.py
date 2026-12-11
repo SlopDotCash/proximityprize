@@ -56,10 +56,15 @@ def _load_source_inventory(path: Path) -> set[str] | None:
         print(f"ERROR: cannot read source inventory {path}: {error}", file=sys.stderr)
         return None
     files = data.get("files") if isinstance(data, dict) else None
-    if not isinstance(files, list) or not all(isinstance(f, str) for f in files):
+    # An empty list or empty path would likewise match no warning and pass.
+    if (
+        not isinstance(files, list)
+        or not files
+        or not all(isinstance(f, str) and f for f in files)
+    ):
         print(
             f"ERROR: source inventory {path} must be an object with a "
-            f'"files" list of strings',
+            f'non-empty "files" list of strings',
             file=sys.stderr,
         )
         return None
