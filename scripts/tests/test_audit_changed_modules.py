@@ -24,6 +24,19 @@ LIB = "ArkLib/Data/Lib.lean"
 
 
 class ParseImports(unittest.TestCase):
+    def test_keeps_imports_whose_module_name_is_on_the_next_line(self):
+        # Lean's import symbol consumes the newline, so the module name (or
+        # `all`) may sit on the following line -- the research-boundary and
+        # consolidation checks already read it that way. Dropping the edge
+        # would leave the importer out of the rebuild selection when the
+        # imported module changes.
+        text = (
+            "import\n  ArkLib.Research.ProximityGap.A\n"
+            "public import\n  ArkLib.Data.Lib\n"
+            "import all\n  ArkLib.Research.ProximityGap.C\n"
+            "import\n  all ArkLib.Research.ProximityGap.D\n")
+        self.assertEqual(audit.parse_imports(text), [A, LIB, C, D])
+
     def test_keeps_arklib_imports_in_every_form(self):
         text = (
             "/- header -/\n"
@@ -75,6 +88,25 @@ class ParseImports(unittest.TestCase):
             "def f := ArkLib.Data.Bool.foo\n")
         self.assertEqual(audit.parse_imports(text), [
             "ArkLib/Data/Lib.lean", "ArkLib/Data/Int.lean"])
+
+    def test_dot_inside_quoted_component_is_not_a_separator(self):
+        self.assertEqual(
+            audit.parse_imports("import ArkLib.«Foo.Bar»\nimport ArkLib.Foo.Bar\n"),
+            ["ArkLib/Foo.Bar.lean", "ArkLib/Foo/Bar.lean"])
+
+    def test_keeps_imports_with_an_escaped_root_component(self):
+        # Lean treats a dot-free quoted component as that component's plain
+        # name, so `«ArkLib».Foo` imports the same module as `ArkLib.Foo`
+        # (the consolidation check canonicalizes it the same way). Dropping
+        # it would leave the importer out of the rebuild selection when the
+        # imported module changes.
+        text = (
+            "import «ArkLib».Research.ProximityGap.A\n"
+            "public import «ArkLib»\n"
+            "import «ArkLib».Research.ProximityGap.«3Fold»\n"
+            "import «ArkLib.Foo».Bar\n")
+        self.assertEqual(audit.parse_imports(text), [
+            A, "ArkLib.lean", "ArkLib/Research/ProximityGap/3Fold.lean"])
 
 
 class CacheIsolation(unittest.TestCase):

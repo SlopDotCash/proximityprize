@@ -20,6 +20,25 @@ def _dot_escape(value: str) -> str:
     )
 
 
+def category_of(module_id: str) -> str | None:
+    """Top-level category of an ArkLib module id.
+
+    A quoted component may itself contain dots (``ArkLib.«Data.Science».Foo``
+    is a module in category ``«Data.Science»``), so split on dots that are
+    outside guillemets only.
+    """
+    if not module_id.startswith('ArkLib.'):
+        return None
+    rest = module_id[len('ArkLib.'):]
+    if rest.startswith('«'):
+        end = rest.find('»')
+        if end == -1:
+            return None
+        return rest[:end + 1]
+    category = rest.split('.', 1)[0]
+    return category or None
+
+
 def generate_top_level_graph(json_file: str, output_file: str):
     """Generate a simplified top-level dependency graph."""
     with open(json_file, 'r', encoding='utf-8') as f:
@@ -28,11 +47,9 @@ def generate_top_level_graph(json_file: str, output_file: str):
     # Group modules by top-level category
     categories = defaultdict(set)
     for node in data['nodes']:
-        if node['id'].startswith('ArkLib.'):
-            parts = node['id'].split('.')
-            if len(parts) >= 2:
-                category = parts[1]
-                categories[category].add(node['id'])
+        category = category_of(node['id'])
+        if category is not None:
+            categories[category].add(node['id'])
 
     # Create simplified graph
     top_level_graph = defaultdict(set)
@@ -41,12 +58,12 @@ def generate_top_level_graph(json_file: str, output_file: str):
         source = edge['source']
         target = edge['target']
 
-        if source.startswith('ArkLib.') and target.startswith('ArkLib.'):
+        source_cat = category_of(source)
+        target_cat = category_of(target)
+        if source_cat is not None and target_cat is not None:
             # Generator edges run imported -> importer, so the importer
             # (target) depends on the imported module (source): the edge
             # between categories runs importer category -> imported category.
-            source_cat = source.split('.')[1]
-            target_cat = target.split('.')[1]
 
             if source_cat != target_cat:
                 top_level_graph[target_cat].add(source_cat)

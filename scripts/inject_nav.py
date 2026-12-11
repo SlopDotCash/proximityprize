@@ -20,6 +20,7 @@ GLOBAL_NAV_HTML = """
 """
 
 def inject_nav(directory, root_dir):
+    errors = []
     print(f"Injecting nav in {directory}...")
     css_path = os.path.join(root_dir, "global_nav.css")
     
@@ -50,26 +51,32 @@ def inject_nav(directory, root_dir):
                     if has_nav and has_css:
                         continue # Already injected
                     if re.search(r"<body\b", content, flags=re.IGNORECASE) is None:
-                            continue # Body-less fragment; nothing to inject into
+                        continue # Body-less fragment; nothing to inject into
 
-                    # Inject CSS link before </head>
+                    # Inject CSS link before the first </head>; later
+                    # occurrences may be script strings or samples, and HTML
+                    # tag names are case-insensitive like <body>.
                     if not has_css:
-                                content, css_inserted = re.subn(r"</head\s*>", lambda match: f"{css_link}{match[0]}", content, count=1, flags=re.IGNORECASE)
-                                has_css = bool(css_inserted)
-                    
+                        content, css_inserted = re.subn(
+                            r"</head\s*>", lambda match: f"{css_link}{match[0]}",
+                            content, count=1, flags=re.IGNORECASE)
+                        has_css = bool(css_inserted)
+
                     # Inject Nav HTML after <body>
                     if not has_nav:
-                                nav_html = GLOBAL_NAV_HTML.format(root=rel_root)
-                                if not has_css:
-                                    nav_html = css_link + nav_html
-                            content = re.sub(r"(<body\b[^>]*>)", lambda match: match[1] + nav_html,
-                                     content, count=1, flags=re.IGNORECASE)
-                    
+                        nav_html = GLOBAL_NAV_HTML.format(root=rel_root)
+                        if not has_css:
+                            nav_html = css_link + nav_html
+                        content = re.sub(r"(<body\b[^>]*>)", lambda match: match[1] + nav_html,
+                                         content, count=1, flags=re.IGNORECASE)
+
                     with open(file_path, "w", encoding="utf-8") as f:
                         f.write(content)
                         
                 except Exception as e:
-                    print(f"Error processing {file_path}: {e}")
+                    errors.append(f"Error processing {file_path}: {e}")
+    if errors:
+        raise RuntimeError("\n".join(errors))
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
@@ -80,10 +87,13 @@ if __name__ == "__main__":
     
     # Inject in docs
     docs_dir = os.path.join(base_dir, "docs")
+    blueprint_dir = os.path.join(base_dir, "blueprint")
+    if not os.path.exists(docs_dir) and not os.path.exists(blueprint_dir):
+        print(f"No docs or blueprint directory under {base_dir}")
+        sys.exit(1)
     if os.path.exists(docs_dir):
         inject_nav(docs_dir, base_dir)
         
     # Inject in blueprint
-    blueprint_dir = os.path.join(base_dir, "blueprint")
     if os.path.exists(blueprint_dir):
         inject_nav(blueprint_dir, base_dir)

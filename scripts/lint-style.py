@@ -336,20 +336,84 @@ def regular_check(lines, path):
             break
     return errors, lines
 
+def module_components(module):
+    # Split on dots outside «…»: `«Mathlib».Tactic` has the components of
+    # Mathlib.Tactic, while the single quoted component `«Mathlib.Tactic»`
+    # is a different name.
+    parts = []
+    current = ""
+    quoted = False
+    for char in module:
+        if char == "«":
+            quoted = True
+        elif char == "»":
+            quoted = False
+        elif char == "." and not quoted:
+            parts.append(current)
+            current = ""
+        else:
+            current += char
+    parts.append(current)
+    return () if quoted else tuple(parts)
+
+
 def banned_import_check(lines, path):
     errors = []
     for line_nr, line, is_comment in annotate_comments(lines):
         if is_comment:
             continue
         imports = line.split()
-        if not imports:
+        if not imports or imports == ["module"]:
             continue
-        if imports[0] != "import":
+        while imports and imports[0] in ("public", "meta"):
+            imports = imports[1:]
+        if not imports or imports[0] != "import":
             break
-        if imports[1] in ["Mathlib.Tactic"]:
-            errors += [(ERR_TAC, line_nr, path)]
-        elif imports[1] == "Lake" or imports[1].startswith("Lake."):
-            errors += [(ERR_TAC2, line_nr, path)]
+        modules = imports[1:]
+        if modules[:1] == ["all"]:
+            modules = modules[1:]
+        # A trailing comment names no imports, including one glued to a
+        # module name (`import Mathlib.Tactic--note` is valid Lean).
+        # Comment markers inside a quoted component are part of the name.
+        cleaned = []
+        queue = list(modules)
+        while queue:
+            module = queue.pop(0)
+            quoted = False
+            cut = None
+            for index in range(len(module) - 1):
+                if module[index] == "«":
+                    quoted = True
+                elif module[index] == "»":
+                    quoted = False
+                elif not quoted and module[index : index + 2] in ("--", "/-"):
+                    cut = index
+                    break
+            if cut is None:
+                cleaned.append(module)
+                continue
+            if cut:
+                cleaned.append(module[:cut])
+            if module[cut : cut + 2] == "--":
+                break
+            close = module.find("-/", cut + 2)
+            if close == -1:
+                break
+            if module[close + 2 :]:
+                queue.insert(0, module[close + 2 :])
+        modules = cleaned
+        reported = set()
+        for module in modules:
+            components = module_components(module)
+            if components == ("Mathlib", "Tactic"):
+                code = ERR_TAC
+            elif components[:1] == ("Lake",):
+                code = ERR_TAC2
+            else:
+                continue
+            if code not in reported:
+                reported.add(code)
+                errors += [(code, line_nr, path)]
     return errors, lines
 
 def isolated_by_dot_semicolon_check(lines, path):
