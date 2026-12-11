@@ -16,3 +16,19 @@ test('exact finite-field example and exhaustive list counts', () => {
   }
   for (const invalid of [-1, 1.5, 5, NaN]) assert.throws(() => example(invalid), RangeError);
 });
+
+test('encode reduces every coefficient into F_17', () => {
+  // -1 and 16 are the same field element, so they must encode identically,
+  // and every emitted symbol must be a canonical representative 0..16.
+  assert.deepEqual(encode([-1, 0, 0, 0]), encode([16, 0, 0, 0]));
+  assert.deepEqual(encode([0, -1, 0, 0]), encode([0, 16, 0, 0]));
+  assert.deepEqual(encode([18, -34, 51, -1]), encode([1, 0, 0, 16]));
+  for (const coefficients of [[-1, -2, -3, -4], [100, -100, 1000, -1000]]) {
+    for (const symbol of encode(coefficients)) {
+      assert.ok(Number.isInteger(symbol) && symbol >= 0 && symbol < 17, symbol);
+    }
+  }
+  for (const invalid of [[1.5, 0, 0, 0], [NaN, 0, 0, 0], [Infinity, 0, 0, 0]]) {
+    assert.throws(() => encode(invalid), RangeError);
+  }
+});
