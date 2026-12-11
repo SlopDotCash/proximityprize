@@ -16,6 +16,35 @@ MAX_IMPORT_FILE_SIZE = 25000  # Max size in bytes for an imported file to be inc
 FETCH_TIMEOUT_SEC = 30
 USER_AGENT = "ArkLib-sorry-tracker/1.0"
 
+# An `import` command: optional `public`/`meta` modifiers, the `import`
+# keyword, an optional `all`, then the module names on that line (possibly
+# none: the list may continue on the following lines). Same grammar as
+# `parse_imports` in `scripts/audit-changed-modules.py`.
+IMPORT = re.compile(
+    r"^[ \t]*(?:(?:public|meta)[ \t]+)*import\b(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$")
+# A continuation line that starts with one of these is the next command, not
+# another module name. Same list as `scripts/audit-changed-modules.py`.
+NEXT_COMMAND = re.compile(
+    r"(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
+    r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
+    r"structure|class|mutual|variable|universe|prelude|module|set_option|#)\b")
+# One module-name component: a plain identifier or a `«…»` quoted one.
+_COMPONENT = r"(?:[A-Za-z_][A-Za-z0-9_'!?]*|«[^»]*»)"
+MODULE_NAME = re.compile(_COMPONENT + r"(?:\." + _COMPONENT + r")*")
+
+
+def _import_tokens(line: str) -> list[str]:
+    """Module names on one import (continuation) line, skipping a leading `all`.
+
+    A trailing `--` comment is stripped first, and only module-shaped tokens
+    are kept, so comment prose never becomes a phantom module lookup.
+    """
+    text = line.split("--", 1)[0]
+    tokens = text.split()
+    if tokens and tokens[0] == "all":
+        tokens = tokens[1:]
+    return [token for token in tokens if MODULE_NAME.fullmatch(token)]
+
 
 # --- Helper Functions ---
 
@@ -60,67 +89,103 @@ def fetch_urls_content(urls: list[str]) -> str:
 
 
 def find_and_read_imports(file_content: str, repo_root: str, web_search: bool) -> str:
-    """Finds all Lean imports, resolves them to files, and returns their concatenated content."""
-    import_regex = re.compile(r"^import\s+([^\s]+)")
+    """Finds all Lean imports, resolves them to files, and returns their concatenated content.
+
+    Lean's import grammar is `public? meta? "import " all? ident`: the
+    modifiers, the `all` keyword, several module names on one line, and module
+    names on the lines after a bare `import` are all part of one command, so
+    they are all collected here (continuation lines run until a line starting
+    with a command keyword).
+    """
     imported_content = []
-    
+
     # A pre-computed map of the first part of an import to its package directory.
+    # Lake package directories keep their require name (`CompPoly`, `mathlib`),
+    # while the import root may differ in case (`CompPoly`, `Mathlib`), so look
+    # the name up exactly first and fall back to a case-insensitive match:
+    # `str.capitalize()` lowercases the tail and never matches `CompPoly`,
+    # `VCVio`, `PolyFun` or `ProofWidgets`.
     package_map = {}
+    package_map_folded = {}
     lake_packages_path = os.path.join(repo_root, '.lake', 'packages')
     if os.path.isdir(lake_packages_path):
         for package_name in os.listdir(lake_packages_path):
-            capitalized_name = package_name.capitalize()
-            package_map[capitalized_name] = os.path.join(lake_packages_path, package_name)
+            path = os.path.join(lake_packages_path, package_name)
+            package_map[package_name] = path
+            package_map_folded.setdefault(package_name.casefold(), path)
 
-    for line in file_content.splitlines():
-        match = import_regex.match(line)
+    lines = file_content.splitlines()
+    index = 0
+    while index < len(lines):
+        match = IMPORT.match(lines[index])
         if not match:
+            index += 1
             continue
-            
-        import_path_str = match.group(1)
-        import_parts = import_path_str.split('.')
-        
-        relative_path = os.path.join(*import_parts) + '.lean'
-        
-        full_path = None
-        
-        # 1. Check dependencies
-        if import_parts and import_parts[0] in package_map:
-            package_root = package_map[import_parts[0]]
-            potential_path = os.path.join(package_root, relative_path)
-            if os.path.exists(potential_path):
-                full_path = potential_path
+        modules = _import_tokens(match.group(1))
+        index += 1
+        while index < len(lines):
+            stripped = lines[index].strip()
+            if not stripped:
+                index += 1
+                continue
+            if NEXT_COMMAND.match(stripped):
+                break
+            modules.extend(_import_tokens(stripped))
+            index += 1
+        for import_path_str in modules:
+            # A quoted component is one component even if it holds a `.`
+            # (`«a.b».Foo`), and its quotes are not part of the file name:
+            # `«my-module».Foo` lives at `my-module/Foo.lean`, so split the
+            # name into its components and unquote each before the lookup.
+            import_parts = [
+                part[1:-1] if part.startswith("«") and part.endswith("»") else part
+                for part in re.findall(_COMPONENT, import_path_str)
+            ]
 
-        # 2. Check project root and src/
-        if not full_path:
-            # Check from project root
-            potential_path_root = os.path.join(repo_root, relative_path)
-            if os.path.exists(potential_path_root):
-                full_path = potential_path_root
+            relative_path = os.path.join(*import_parts) + '.lean'
+
+            full_path = None
+
+            # 1. Check dependencies
+            if import_parts:
+                package_root = package_map.get(import_parts[0])
+                if package_root is None:
+                    package_root = package_map_folded.get(import_parts[0].casefold())
+                if package_root is not None:
+                    potential_path = os.path.join(package_root, relative_path)
+                    if os.path.exists(potential_path):
+                        full_path = potential_path
+
+            # 2. Check project root and src/
+            if not full_path:
+                # Check from project root
+                potential_path_root = os.path.join(repo_root, relative_path)
+                if os.path.exists(potential_path_root):
+                    full_path = potential_path_root
+                else:
+                    # Check from a 'src' directory if it exists
+                    potential_path_src = os.path.join(repo_root, 'src', relative_path)
+                    if os.path.exists(potential_path_src):
+                        full_path = potential_path_src
+
+            if full_path:
+                try:
+                    with open(full_path, 'r', encoding='utf-8') as f:
+                        content = f.read()
+                        if len(content) < MAX_IMPORT_FILE_SIZE:
+                            imported_content.append(f"\n---\n-- Content from: {import_path_str}\n---\n{content}")
+                        else:
+                            print(f"⚠️  Skipping large import: {import_path_str}")
+                except OSError as e:
+                    print(f"⚠️  Could not read import file {full_path}: {e}", file=sys.stderr)
+            elif web_search:
+                print(
+                    f"⚠️  Could not resolve import '{import_path_str}'; "
+                    "web-search fallback is not implemented.",
+                    file=sys.stderr,
+                )
             else:
-                # Check from a 'src' directory if it exists
-                potential_path_src = os.path.join(repo_root, 'src', relative_path)
-                if os.path.exists(potential_path_src):
-                    full_path = potential_path_src
-
-        if full_path:
-            try:
-                with open(full_path, 'r', encoding='utf-8') as f:
-                    content = f.read()
-                    if len(content) < MAX_IMPORT_FILE_SIZE:
-                        imported_content.append(f"\n---\n-- Content from: {import_path_str}\n---\n{content}")
-                    else:
-                        print(f"⚠️  Skipping large import: {import_path_str}")
-            except OSError as e:
-                print(f"⚠️  Could not read import file {full_path}: {e}", file=sys.stderr)
-        elif web_search:
-            print(
-                f"⚠️  Could not resolve import '{import_path_str}'; "
-                "web-search fallback is not implemented.",
-                file=sys.stderr,
-            )
-        else:
-            print(f"⚠️  Could not find imported file for: {import_path_str}")
+                print(f"⚠️  Could not find imported file for: {import_path_str}")
 
     return "".join(imported_content)
 
