@@ -1,5 +1,6 @@
 """Quoted BibTeX values may contain braced quote characters."""
 import importlib.util
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -8,6 +9,8 @@ spec = importlib.util.spec_from_file_location(
     "kb_common", Path(__file__).resolve().parents[1] / "kb" / "common.py"
 )
 common = importlib.util.module_from_spec(spec)
+# dataclasses resolve string annotations through sys.modules.
+sys.modules[spec.name] = common
 spec.loader.exec_module(common)
 
 
