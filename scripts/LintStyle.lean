@@ -97,9 +97,23 @@ private def runCommentDeclarationFixtureTests : IO Unit := do
     throw <| IO.userError
       s!"lint-style self-test failed: rejected comment fixtures: {reprStr rejectedViolations}"
 
+/-- Escape a workflow-command data value: `%`, CR, and LF would otherwise let a
+tracked path or message break out of the annotation line (or forge a second
+workflow command on the next line). -/
+private def escapeGithubData (value : String) : String :=
+  value.replace "%" "%25" |>.replace "\r" "%0D" |>.replace "\n" "%0A"
+
+/-- Escape a workflow-command property value, which additionally cannot contain
+a raw `:` or `,` (they delimit the property list). -/
+private def escapeGithubProperty (value : String) : String :=
+  escapeGithubData value |>.replace ":" "%3A" |>.replace "," "%2C"
+
 private def formatViolation (github : Bool) (path : FilePath) (v : Violation) : String :=
   if github then
-    s!"::error file={path},line={v.line},title={v.code}::{path}:{v.line} {v.code}: {v.message}"
+    let file := escapeGithubProperty path.toString
+    let title := escapeGithubProperty v.code
+    let data := escapeGithubData s!"{path}:{v.line} {v.code}: {v.message}"
+    s!"::error file={file},line={v.line},title={title}::{data}"
   else
     s!"error: {path}:{v.line}: {v.code}: {v.message}"
 
