@@ -113,6 +113,104 @@ class ResearchCoverage(unittest.TestCase):
                 [(4, 'ArkLib.Research.Secret')]),
             'blank lines then all': ('import\n\nall\nArkLib.Research.Secret\n',
                                      [(4, 'ArkLib.Research.Secret')]),
+            # Blank lines and comment lines are trivia to Lean's parser, so
+            # they cannot end the import either.
+            'blank line before name': ('import\n\n  ArkLib.Research.Secret\n',
+                                       [(3, 'ArkLib.Research.Secret')]),
+            'line comment before name': ('import\n-- separating note\n'
+                                         '  ArkLib.Research.Secret\n',
+                                         [(3, 'ArkLib.Research.Secret')]),
+            'block comment before name': ('import\n/- note -/\n'
+                                          '  ArkLib.Research.Secret\n',
+                                          [(3, 'ArkLib.Research.Secret')]),
+            'blank lines around all': ('module\nimport\n\nall\n\n'
+                                       'ArkLib.Research.Secret\n',
+                                       [(6, 'ArkLib.Research.Secret')]),
+        }
+        for name, (source, expected) in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(boundary.research_imports(source), expected)
+
+    def test_boundary_rejects_modules_after_a_named_module(self):
+        # One import command takes a list of modules, and the symbol
+        # consumes newlines, so a research module may sit on a later line
+        # even when the `import` line already named a module.
+        cases = {
+            'second module on next line': (
+                'import ArkLib.Basic\nArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'public import then next line': (
+                'public import ArkLib.Basic\n  ArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'third module on third line': (
+                'import ArkLib.Basic\nArkLib.Data.Foo\n'
+                'ArkLib.Research.Secret\n',
+                [(3, 'ArkLib.Research.Secret')]),
+            'import all then next line': (
+                'import all ArkLib.Basic\nArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'blank line between list lines': (
+                'import ArkLib.Basic\n\nArkLib.Research.Secret\n',
+                [(3, 'ArkLib.Research.Secret')]),
+            'bare import, two list lines': (
+                'import\nArkLib.Basic\nArkLib.Research.Secret\n',
+                [(3, 'ArkLib.Research.Secret')]),
+            'meta import then next line': (
+                'meta import ArkLib.Basic\nArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'next command still ends the list': (
+                'import ArkLib.Basic\ntheorem t : True := trivial\n', []),
+            'def ends the list': (
+                'import ArkLib.Basic\ndef x := 1\n', []),
+            'non-research continuation is not a finding': (
+                'import ArkLib.Basic\nArkLib.Data.Foo\n', []),
+        }
+        for name, (source, expected) in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(boundary.research_imports(source), expected)
+
+    def test_boundary_follows_an_import_list_across_lines(self):
+        # Lean's import list is whitespace-separated, so modules may sit on
+        # lines after the `import` line itself, not just the first one.
+        cases = {
+            'same-line module then research on the next line': (
+                'import ArkLib.Basic\n  ArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'research on the second continuation line': (
+                'import\n  ArkLib.Basic\n  ArkLib.Research.Secret\n',
+                [(3, 'ArkLib.Research.Secret')]),
+            'two research modules on two continuation lines': (
+                'import\n  ArkLib.Research.A\n  ArkLib.Research.B\n',
+                [(2, 'ArkLib.Research.A'), (3, 'ArkLib.Research.B')]),
+            'stops at the next command': (
+                'import ArkLib.Basic\n  ArkLib.Other\ntheorem t : True := trivial\n',
+                []),
+            'stops at a line that is not a module list': (
+                'import ArkLib.Basic\n  ArkLib.Other\n  x := 1\n  ArkLib.Research.Secret\n',
+                []),
+        }
+        for name, (source, expected) in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(boundary.research_imports(source), expected)
+
+    def test_boundary_skips_blank_and_comment_only_lines_in_an_import_list(self):
+        # Lean reads import idents whitespace-separated, so a blank line or
+        # a `--` comment-only line (blanked by the lexer) between entries
+        # does not end the list; the walk must still stop at the next
+        # command after such a line.
+        cases = {
+            'comment-only line between entries': (
+                'import\n  ArkLib.Research.A\n  -- note\n  ArkLib.Research.B\n',
+                [(2, 'ArkLib.Research.A'), (4, 'ArkLib.Research.B')]),
+            'blank line between entries': (
+                'import ArkLib.Basic\n  ArkLib.Other\n\n  ArkLib.Research.Secret\n',
+                [(4, 'ArkLib.Research.Secret')]),
+            'blank line then the next command still stops the walk': (
+                'import ArkLib.Basic\n\ntheorem t : True := trivial\n',
+                []),
+            'comment-only line then the next command still stops the walk': (
+                'import ArkLib.Basic\n  -- note\ntheorem t : True := trivial\n',
+                []),
         }
         for name, (source, expected) in cases.items():
             with self.subTest(name=name):
@@ -127,6 +225,8 @@ class ResearchCoverage(unittest.TestCase):
             'import\n\ntheorem usesResearch : True := trivial\n'), [])
         self.assertEqual(boundary.research_imports(
             'import\n-- a note\ntheorem usesResearch : True := trivial\n'), [])
+        self.assertEqual(boundary.research_imports(
+            'import\n-- note\ntheorem usesResearch : True := trivial\n'), [])
         self.assertEqual(boundary.research_imports(
             'def s := "import\n  ArkLib.Research.Secret"\nimport ArkLib.Basic\n'), [])
         # Same stop list as the consolidation check: command starts whose

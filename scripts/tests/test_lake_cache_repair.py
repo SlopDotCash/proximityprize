@@ -56,6 +56,52 @@ class CacheRepair(unittest.TestCase):
             self.assertEqual(
                 (packages / 'cached-artifact').read_text(encoding="utf-8"), 'keep')
 
+    def test_packages_dir_outside_root_is_rejected_without_moving_anything(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'repo'
+            outside = Path(directory) / 'outside'
+            (outside / 'bad').mkdir(parents=True)
+            root.mkdir()
+            for packages_dir in ('../outside', str(outside), '', '.'):
+                (root / 'lake-manifest.json').write_text(json.dumps({
+                    'packagesDir': packages_dir,
+                    'packages': [{'type': 'git', 'name': 'bad'}]}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    repair.repair(root)
+                self.assertTrue((outside / 'bad').is_dir())
+
+    def test_empty_package_name_is_rejected_without_moving_packages_dir(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            packages = root / '.lake/packages'
+            packages.mkdir(parents=True)
+            (packages / 'keep.txt').write_text('cached', encoding="utf-8")
+            for name in ('', '«»'):
+                (root / 'lake-manifest.json').write_text(json.dumps({
+                    'packages': [{'type': 'git', 'name': name}]}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    repair.repair(root)
+                self.assertEqual((packages / 'keep.txt').read_text(encoding="utf-8"), 'cached')
+
+    def test_quarantines_a_dangling_symlink_package(self):
+        # A restored cache can hold a package path that is a symlink whose
+        # target is gone. Path.exists() is False for it, so it read as
+        # "not cached yet" and stayed in place, where Lake's fetch then
+        # fails because the path is already taken.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            packages = root / '.lake/packages'
+            packages.mkdir(parents=True)
+            (root / 'lake-manifest.json').write_text(json.dumps({
+                'packages': [{'type': 'git', 'name': 'dangling'}]}), encoding="utf-8")
+            (packages / 'dangling').symlink_to(root / 'gone')
+            with mock.patch.object(repair.tempfile, 'mkdtemp',
+                                            return_value=str(root / 'quarantine')):
+                (root / 'quarantine').mkdir()
+                self.assertEqual(repair.repair(root), ['dangling'])
+            self.assertFalse((packages / 'dangling').is_symlink())
+            self.assertTrue((root / 'quarantine/dangling').is_symlink())
+
     def test_missing_manifest_or_packages_dir_returns_empty(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

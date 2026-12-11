@@ -18,7 +18,11 @@ def repair(root: Path) -> list[str]:
     if not manifest_path.is_file():
         return []
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    packages = root / manifest.get('packagesDir', '.lake/packages')
+    packages_dir = manifest.get('packagesDir', '.lake/packages')
+    parts = Path(packages_dir).parts if isinstance(packages_dir, str) else ()
+    if not parts or Path(packages_dir).is_absolute() or '..' in parts or set(parts) == {'.'}:
+        raise ValueError(f'Invalid packagesDir: {packages_dir!r}')
+    packages = root / packages_dir
     if not packages.is_dir():
         return []
     repaired = []
@@ -31,7 +35,9 @@ def repair(root: Path) -> list[str]:
         if not name or Path(name).name != name or name in ('.', '..'):
             raise ValueError(f'Invalid package name: {name}')
         package = packages / name
-        if not package.exists():
+        # exists() is False for a dangling symlink, but the path is still
+        # taken: left in place it blocks Lake's fetch of the package.
+        if not package.exists() and not package.is_symlink():
             continue
         # Without its own .git, Git can accidentally resolve the parent checkout.
         own_git = (package / '.git').exists()

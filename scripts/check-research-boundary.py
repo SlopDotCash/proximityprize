@@ -28,6 +28,10 @@ _NEXT_COMMAND = re.compile(
     r'opaque|abbrev|noncomputable|private|protected|instance|example|inductive|'
     r'structure|class|mutual|variable|universe|prelude|module|set_option|#|'
     r'attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|infixl|infixr|infix|prefix|postfix|initialize)\b)')
+# A line is still part of an import list only when every token on it is a
+# Lean name (a possibly qualified module name, e.g. `ArkLib.Foo` or
+# `«Research».Secret`); anything else ends the list.
+_MODULE_TOKEN = re.compile(lean_lexer.NAME)
 _IMPORT_LINE = re.compile(
     r'[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$')
 
@@ -38,7 +42,7 @@ def research_imports(text: str) -> list[tuple[int, str]]:
     # Code in at least one reading of the file's string literals (all of the
     # text if the lexer gives up, which can only add findings).
     # Lean's import grammar is `public? meta? "import " all? ident`: the symbol
-    # consumes the newline, so the module name may sit on the following line.
+    # consumes the newline, so module names may sit on the following lines.
     # A same-line extra token is still reported; that is outside the grammar
     # and must not hide a research module.
     live, _exhausted = lean_lexer.live_text(text)
@@ -49,33 +53,43 @@ def research_imports(text: str) -> list[tuple[int, str]]:
         if not match:
             continue
         tokens = [(index + 1, module) for module in match.group(1).split()]
-        if not tokens:
-            tokens.extend(_import_continuation(lines, index + 1))
+        # The import command takes a list of modules, and the symbol
+        # consumes the newline, so module names may sit on the lines after
+        # the `import` line too -- not only when the first line named none.
+        tokens.extend(_import_continuation(lines, index + 1))
         found.extend((number, module) for number, module in tokens
                      if RESEARCH_MODULE.match(module))
     return found
 
 
 def _import_continuation(lines: list[str], start: int) -> list[tuple[int, str]]:
-    """Module tokens of an `import` whose identifier was not on that line.
+    """Module tokens on the lines after an `import` line.
 
-    Blank lines and comment-only lines are trivia in Lean, so the module name
+    Blank lines and comment-only lines are trivia in Lean, so module names
     may follow them (as may the `all` keyword); keep skipping them until a
-    line with a token or the next command.
+    line with a token or the next command. The import command takes a list
+    of modules, so a research module may also sit on a later line even when
+    the `import` line already named one. Only lines whose every token is a
+    Lean name can still be part of the list, so a line that is not a list of
+    module names (e.g. `x := 1`) ends the walk instead of being swallowed.
     """
+    modules: list[tuple[int, str]] = []
     cursor = start
     while cursor < len(lines):
         stripped = lines[cursor].strip()
-        if not stripped or stripped == 'all':
+        if not stripped:
             cursor += 1
             continue
         if _NEXT_COMMAND.match(stripped):
-            return []
+            break
         tokens = stripped.split()
-        if tokens[0] == 'all':
+        if tokens and tokens[0] == 'all':
             tokens = tokens[1:]
-        return [(cursor + 1, module) for module in tokens]
-    return []
+        if not all(_MODULE_TOKEN.fullmatch(token) for token in tokens):
+            break
+        modules.extend((cursor + 1, module) for module in tokens)
+        cursor += 1
+    return modules
 
 
 def production_sources(root: Path) -> list[Path]:
