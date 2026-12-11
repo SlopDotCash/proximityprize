@@ -136,9 +136,12 @@ def build_metadata() -> dict[str, Any]:
 
 def validate_metadata(value: Any) -> dict[str, Any]:
     root = _mapping(value, "metadata")
-    if type(root.get("schema_version")) is not int or root.get("schema_version") != SCHEMA_VERSION:
+    version = root.get("schema_version")
+    # A plain equality check would accept a malformed schema version: bool is a
+    # subclass of int and float compares equal to int, so True == 1 and 1.0 == 1.
+    if isinstance(version, bool) or not isinstance(version, int) or version != SCHEMA_VERSION:
         raise MetadataError(
-            f"unsupported timing metadata schema {root.get('schema_version')!r}; "
+            f"unsupported timing metadata schema {version!r}; "
             f"expected {SCHEMA_VERSION}"
         )
 
