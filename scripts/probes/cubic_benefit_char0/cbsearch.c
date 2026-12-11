@@ -19,6 +19,8 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
+#include <errno.h>
+#include <ctype.h>
 
 typedef uint64_t u64;
 typedef int64_t i64;
@@ -154,16 +156,75 @@ static void dfs(int start, int depth, uint64_t A2mask) {
     }
 }
 
+static int parse_ll(const char *arg, long long *value) {
+    if (!arg || !*arg) return 0;
+    char *end = NULL;
+    errno = 0;
+    long long v = strtoll(arg, &end, 10);
+    if (errno || end == arg || *end != '\0') return 0;
+    *value = v;
+    return 1;
+}
+static long long skipped_d = 0;
+
+/* Strict repfile line: blank lines are skipped, anything else must be one
+   hex mask with no bits at or above n.  Returns 1 on a mask, 0 on a blank
+   line, -1 on a malformed line (which used to be silently dropped,
+   shifting every later chunk index). */
+static int parse_mask_line(char *line, unsigned long long *mask) {
+    char *q = line;
+    while (*q && isspace((unsigned char)*q)) q++;
+    if (!*q) return 0;
+    char *endp = NULL;
+    errno = 0;
+    unsigned long long v = strtoull(q, &endp, 16);
+    while (endp && *endp && isspace((unsigned char)*endp)) endp++;
+    if (errno || endp == q || (endp && *endp)) return -1;
+    if (N < 64 && (v >> N)) return -1;
+    *mask = v;
+    return 1;
+}
+
 int main(int argc, char **argv) {
-    if (argc < 9) { fprintf(stderr, "usage: cbsearch n m rmin p g repfile start end [a1only]\n"); return 1; }
-    N = atoi(argv[1]); M = atoi(argv[2]); RMIN = atoi(argv[3]);
-    P = strtoull(argv[4], 0, 10);
-    u64 g = strtoull(argv[5], 0, 10);
+    if (argc < 9 || argc > 10) { fprintf(stderr, "usage: cbsearch n m rmin p g repfile start end [a1only]\n"); return 1; }
+    long long n_in, m_in, rmin_in, p_in, g_in, start_in, end_in, a1only_in = -1;
+    if (!parse_ll(argv[1], &n_in) || !parse_ll(argv[2], &m_in) ||
+        !parse_ll(argv[3], &rmin_in) || !parse_ll(argv[4], &p_in) ||
+        !parse_ll(argv[5], &g_in) || !parse_ll(argv[7], &start_in) ||
+        !parse_ll(argv[8], &end_in) ||
+        (argc > 9 && !parse_ll(argv[9], &a1only_in))) {
+        fprintf(stderr, "usage: cbsearch n m rmin p g repfile start end [a1only] (integers only)\n");
+        return 1;
+    }
+    if (n_in < 2 || n_in > 64 || m_in < 0 || m_in > 64 ||
+        rmin_in < 1 || rmin_in > 192 || p_in < 2 || p_in >= (1LL << 31) ||
+        g_in < 2 || g_in >= p_in || start_in < 0 || end_in < start_in ||
+        a1only_in < -1 || a1only_in > m_in) {
+        fprintf(stderr, "need 2<=n<=64, 0<=m<=64, 1<=rmin<=192, 2<=p<2^31, "
+                        "2<=g<p, 0<=start<=end, 0<=a1only<=m\n");
+        return 1;
+    }
+    /* Header contract: p prime, p = 1 mod n, g of exact order n.  Without
+       it the points are not mu_n (g=1 collapses them all to 1) yet the
+       search still printed DONE. */
+    int prime = (p_in % 2 != 0);
+    for (long long q = 3; prime && q * q <= p_in; q += 2)
+        if (p_in % q == 0) prime = 0;
+    if (p_in == 2) prime = 1;
+    if (!prime || (p_in - 1) % n_in != 0) {
+        fprintf(stderr, "need p prime with p = 1 mod n\n"); return 1;
+    }
+    N = (int)n_in; M = (int)m_in; RMIN = (int)rmin_in;
+    P = (u64)p_in;
+    u64 g = (u64)g_in;
     const char *repfile = argv[6];
-    long start = atol(argv[7]), end = atol(argv[8]);
-    int a1only = argc > 9 ? atoi(argv[9]) : -1;
+    long start = (long)start_in, end = (long)end_in;
+    int a1only = (int)a1only_in;
     int i, j;
     for (i = 0; i < N; i++) pts[i] = powm(g, i);
+    if (powm(g, N) != 1) { fprintf(stderr, "bad g\n"); return 1; }
+    for (i = 0; i < N; i++) for (j = i + 1; j < N; j++)
+        if (pts[i] == pts[j]) { fprintf(stderr, "bad g: order is not n\n"); return 1; }
     for (i = 0; i < N; i++) { pw[i][0] = 1; for (j = 1; j < 40; j++) pw[i][j] = mulm(pw[i][j - 1], pts[i]); }
     FILE *f = fopen(repfile, "r");
     if (!f) { perror("repfile"); return 1; }
@@ -171,7 +232,16 @@ int main(int argc, char **argv) {
     long idx = 0;
     while (fgets(line, sizeof line, f)) {
         unsigned long long mask;
-        if (sscanf(line, "%llx", &mask) != 1) continue;
+        size_t len = strlen(line);
+        if (len == sizeof line - 1 && line[len - 1] != '\n' && !feof(f)) {
+            fprintf(stderr, "repfile line too long\n"); fclose(f); return 1;
+        }
+        int parsed = parse_mask_line(line, &mask);
+        if (parsed == 0) continue;
+        if (parsed < 0) {
+            fprintf(stderr, "repfile: malformed mask line %ld\n", idx);
+            fclose(f); return 1;
+        }
         if (idx < start || idx >= end) { idx++; continue; }
         idx++;
         A1mask = mask;
@@ -191,12 +261,16 @@ int main(int argc, char **argv) {
             u = M - a1; v = M - a2; D = u + v + 2;
             a3min = RMIN - a1 - a2;
             if (a3min < D) a3min = D;
-            if (D > 8) continue;
+            if (D > 8) { skipped_d++; continue; }
             for (i = 0; i < N; i++) { g2[i] = 1; inA2[i] = 0; }
             dfs(0, 0, 0);
         }
     }
     fclose(f);
+    if (skipped_d) {
+        fprintf(stderr, "incomplete: %lld (a1,a2) shapes skipped with D > 8\n", skipped_d);
+        return 1;
+    }
     fprintf(stderr, "done leaves=%lld hits=%lld\n", nleaf, nhit);
     printf("DONE leaves=%lld hits=%lld\n", nleaf, nhit);
     return 0;

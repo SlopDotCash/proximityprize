@@ -20,6 +20,8 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
+#include <errno.h>
+#include <ctype.h>
 
 #define P 2013265921ULL
 typedef uint64_t u64;
@@ -194,15 +196,60 @@ static void dfs(int start, int depth, u64 A2mask) {
     }
 }
 
+static int parse_ll(const char *arg, long long *value) {
+    if (!arg || !*arg) return 0;
+    char *end = NULL;
+    errno = 0;
+    long long v = strtoll(arg, &end, 10);
+    if (errno || end == arg || *end != '\0') return 0;
+    *value = v;
+    return 1;
+}
+static long long skipped_d = 0;
+
+/* Strict repfile line: blank lines are skipped, anything else must be one
+   hex mask with no bits at or above n.  Returns 1 on a mask, 0 on a blank
+   line, -1 on a malformed line (which used to be silently dropped,
+   shifting every later chunk index). */
+static int parse_mask_line(char *line, unsigned long long *mask) {
+    char *q = line;
+    while (*q && isspace((unsigned char)*q)) q++;
+    if (!*q) return 0;
+    char *endp = NULL;
+    errno = 0;
+    unsigned long long v = strtoull(q, &endp, 16);
+    while (endp && *endp && isspace((unsigned char)*endp)) endp++;
+    if (errno || endp == q || (endp && *endp)) return -1;
+    if (N < 64 && (v >> N)) return -1;
+    *mask = v;
+    return 1;
+}
+
 int main(int argc, char **argv) {
-    if (argc < 8) { fprintf(stderr, "usage: cbsearch2 n m rmin g repfile start end\n"); return 1; }
-    N = atoi(argv[1]); M = atoi(argv[2]); RMIN = atoi(argv[3]);
-    u64 g = strtoull(argv[4], 0, 10);
+    if (argc != 8) { fprintf(stderr, "usage: cbsearch2 n m rmin g repfile start end\n"); return 1; }
+    long long n_in, m_in, rmin_in, g_in, start_in, end_in;
+    if (!parse_ll(argv[1], &n_in) || !parse_ll(argv[2], &m_in) ||
+        !parse_ll(argv[3], &rmin_in) || !parse_ll(argv[4], &g_in) ||
+        !parse_ll(argv[6], &start_in) || !parse_ll(argv[7], &end_in)) {
+        fprintf(stderr, "usage: cbsearch2 n m rmin g repfile start end (integers only)\n");
+        return 1;
+    }
+    if (n_in < 2 || n_in > 64 || m_in < 0 || m_in > 64 ||
+        rmin_in < 1 || rmin_in > 192 || g_in < 2 || (u64)g_in >= P ||
+        start_in < 0 || end_in < start_in) {
+        fprintf(stderr, "need 2<=n<=64, 0<=m<=64, 1<=rmin<=192, 2<=g<P, "
+                        "0<=start<=end\n");
+        return 1;
+    }
+    N = (int)n_in; M = (int)m_in; RMIN = (int)rmin_in;
+    u64 g = (u64)g_in;
     const char *repfile = argv[5];
-    long start = atol(argv[6]), end = atol(argv[7]);
+    long start = (long)start_in, end = (long)end_in;
     int i, j;
     for (i = 0; i < N; i++) pts[i] = powm(g, i);
-    if (powm(g, N) != 1 || powm(g, N / 2) == 1) { fprintf(stderr, "bad g\n"); return 1; }
+    if (powm(g, N) != 1) { fprintf(stderr, "bad g\n"); return 1; }
+    for (i = 0; i < N; i++) for (j = i + 1; j < N; j++)
+        if (pts[i] == pts[j]) { fprintf(stderr, "bad g: order is not n\n"); return 1; }
     for (i = 0; i < N; i++) { pw[i][0] = 1; for (j = 1; j < 40; j++) pw[i][j] = mulm(pw[i][j - 1], pts[i]); }
     for (i = 0; i < N; i++) for (j = 0; j < N; j++) invd[i][j] = (i == j) ? 0 : invm(subm(pts[j], pts[i]));
     FILE *f = fopen(repfile, "r");
@@ -210,7 +257,16 @@ int main(int argc, char **argv) {
     char line[256]; long idx = 0;
     while (fgets(line, sizeof line, f)) {
         unsigned long long mask;
-        if (sscanf(line, "%llx", &mask) != 1) continue;
+        size_t len = strlen(line);
+        if (len == sizeof line - 1 && line[len - 1] != '\n' && !feof(f)) {
+            fprintf(stderr, "repfile line too long\n"); fclose(f); return 1;
+        }
+        int parsed = parse_mask_line(line, &mask);
+        if (parsed == 0) continue;
+        if (parsed < 0) {
+            fprintf(stderr, "repfile: malformed mask line %ld\n", idx);
+            fclose(f); return 1;
+        }
         if (idx < start || idx >= end) { idx++; continue; }
         idx++;
         A1mask = mask;
@@ -223,12 +279,16 @@ int main(int argc, char **argv) {
         for (a2 = a2min; a2 <= a1; a2++) {
             u = M - a1; v = M - a2; D = u + v + 2;
             a3min = RMIN - a1 - a2; if (a3min < D) a3min = D;
-            if (D > 8) continue;
+            if (D > 8) { skipped_d++; continue; }
             for (i = 0; i < N; i++) { g2[i] = 1; inA2[i] = 0; }
             dfs(0, 0, 0);
         }
     }
     fclose(f);
+    if (skipped_d) {
+        fprintf(stderr, "incomplete: %lld (a1,a2) shapes skipped with D > 8\n", skipped_d);
+        return 1;
+    }
     printf("DONE leaves=%lld hits=%lld\n", nleaf, nhit);
     fprintf(stderr, "DONE leaves=%lld hits=%lld\n", nleaf, nhit);
     return 0;
