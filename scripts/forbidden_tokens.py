@@ -610,8 +610,8 @@ PLACEBO_DECL_RE = re.compile(
 
 # Brackets that may carry binder/type colons we must skip when locating the
 # top-level statement colon.
-_BRACKET_OPEN = {"(": ")", "[": "]", "{": "}", "⟨": "⟩"}
-_BRACKET_CLOSE = {")", "]", "}", "⟩"}
+_BRACKET_OPEN = {"(": ")", "[": "]", "{": "}", "⟨": "⟩", "⦃": "⦄"}
+_BRACKET_CLOSE = {")", "]", "}", "⟩", "⦄"}
 
 
 class Pin(NamedTuple):
@@ -1023,12 +1023,120 @@ _TRUE_ATOM = (r"(?<!["
 _TRUE_ONLY_RE = re.compile(
     r"(?:\s|[()]|" + _TRUE_ATOM + r"|∧|∨|→|↔|/\\|\\/|->|<->)+")
 _TRUE_ATOM_RE = re.compile(_TRUE_ATOM)
+_QUANTIFIER_HEADS_RE = re.compile(r"(?:∀|∃|forall\b|exists\b)")
+
+
+def _binder_binds_true(binder_text: str) -> bool:
+    """True if the binder list binds the name `True` (bracketed or not).
+
+    A binder named `True` rebinds the constant inside the body, so the body is
+    a real proposition about that variable, not the builtin `True`.
+    """
+
+    if "True" in binder_names(binder_text):
+        return True
+
+    depth = 0
+    i = 0
+    while i < len(binder_text):
+        ch = binder_text[i]
+
+        if ch == "«":
+            j = binder_text.find("»", i + 1)
+
+            if depth == 0 and j >= 0 and binder_text[i:j + 1] == "«True»":
+                return True
+
+            i = j + 1 if j >= 0 else len(binder_text)
+            continue
+        if ch in _BRACKET_OPEN:
+            depth += 1
+        elif ch in _BRACKET_CLOSE:
+            if depth:
+                depth -= 1
+        elif ch == ":" and depth == 0:
+            break
+        elif depth == 0 and _TRUE_TOKEN_RE.match(binder_text, i):
+            return True
+
+        i += 1
+    return False
+
+
+def _quantifier_body_start(s: str, start: int) -> int | None:
+    """Index just past the comma ending the binder list of the `∀`/`∃` at `start`.
+
+    Returns None when there is no quantifier at `start`, when no top-level comma
+    ends its binder list, or when the binder list binds the name `True` (then
+    the body is a real proposition, not the builtin `True`). Brackets and quoted
+    identifiers are skipped, so a comma inside a binder's type never ends the
+    prefix early.
+    """
+
+    m = _QUANTIFIER_HEADS_RE.match(s, start)
+
+    if not m:
+        return None
+
+    depth = 0
+    i = m.end()
+
+    while i < len(s):
+        ch = s[i]
+
+        if ch == "«":
+            j = s.find("»", i + 1)
+
+            if j < 0:
+                return None
+
+            i = j + 1
+            continue
+
+        if ch in _BRACKET_OPEN:
+            depth += 1
+        elif ch in _BRACKET_CLOSE:
+            if depth:
+                depth -= 1
+        elif ch == "," and depth == 0:
+            return None if _binder_binds_true(s[m.end():i]) else i + 1
+
+        i += 1
+
+    return None
+
+
+def _strip_one_quantifier(stmt: str) -> str:
+    """Drop one leading `∀/∃` (or `forall`/`exists`) binder prefix, or return `stmt`."""
+
+    s = stmt.strip()
+    body = _quantifier_body_start(s, 0)
+
+    return s[body:].strip() if body is not None else s
 
 
 def is_vacuous_true(stmt: str) -> bool:
-    """True if `stmt` is built only from `True`, parentheses and logical connectives."""
-    stmt = stmt.strip()
-    return "True" in stmt and _TRUE_ONLY_RE.fullmatch(stmt) is not None
+    """True if `stmt` is built only from `True`, parentheses and logical connectives.
+
+    Leading `∀/∃` binders do not save a statement: `∀ _ : Nat, True` is
+    proved by introducing the binders and closing with `trivial`, so it is just
+    as vacuous as a bare `True`. The binders are stripped (outermost first, with
+    parentheses) before the True-only check; a binder variable used in the body
+    (`∀ (p : Prop), p → p`) still fails the check, so real statements are kept.
+    """
+
+    s = stmt.strip()
+
+    while True:
+        s = strip_outer_parens(s)
+        stripped = _strip_one_quantifier(s)
+
+        if stripped == s:
+            break
+
+        s = stripped
+
+    return "True" in s and _TRUE_ONLY_RE.fullmatch(s) is not None
 
 
 def is_vacuous_true_placebo(stmt: str, shadowed: bool) -> bool:
@@ -1077,6 +1185,23 @@ def top_level_colon(header: str) -> int | None:
             # Skip ':=' if the terminator survived in a malformed header slice.
             if i + 1 >= len(header) or header[i + 1] != "=":
                 last_colon = i
+        elif (
+            depth_paren == 0
+            and depth_brace == 0
+            and depth_bracket == 0
+            and (ch == "∀" or ch == "∃" or header.startswith(("forall", "exists"), i))
+        ):
+            # A `∀`/`∃` binder list at the top level carries its own colons
+            # (`∀ _ : Nat, ...`); they are not the statement colon, so the
+            # whole binder prefix is skipped before looking further.
+            # (Was nested inside the `ch == ":"` branch above, where `ch`
+            # can never be `∀`/`∃`, so it never ran and the binder colon
+            # was returned as the statement colon instead.)
+            body = _quantifier_body_start(header, i)
+
+            if body is not None:
+                i = body
+                continue
         i += 1
     return last_colon
 

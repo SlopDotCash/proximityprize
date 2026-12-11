@@ -295,8 +295,10 @@ class LibrarySurfaceGenerationTests(unittest.TestCase):
                 "ArkLib/Extensions.lean": "-- generated extension umbrella\n",
                 "ArkLib/Extensions/Data/Proof.lean": "theorem extensionProof : True := trivial\n",
                 "ArkLib/Extensions/Deep/Nested.lean": "theorem nestedProof : True := trivial\n",
+                "ArkLib/Extensions/Café.lean": "theorem cafeProof : True := trivial\n",
                 "ArkLib/Compatibility/Proof.lean": "theorem compatibilityProof : True := trivial\n",
                 "ArkLib/Compatibility/Deep/Nested.lean": "theorem nestedCompat : True := trivial\n",
+                "ArkLib/Compatibility/Café.lean": "theorem cafeCompat : True := trivial\n",
                 "ArkLib/Downstream.lean": "-- generated downstream umbrella\n",
                 "ArkLib/Research/ProximityGap.lean": "import ArkLib.Base\n",
                 "ArkLib/Research/ProximityGap/Client.lean": "import ArkLib.Base\n",
@@ -332,8 +334,8 @@ class LibrarySurfaceGenerationTests(unittest.TestCase):
                     self.assertTrue(any(self.glob_matches(glob, module) for glob in generic))
             excluded = {
                 "ArkLib.Base", "ArkLib.ToMathlib.GHSZ02LargeNProof", "ArkLib.Extensions",
-                "ArkLib.Extensions.Data.Proof", "ArkLib.Extensions.Deep.Nested",
-                "ArkLib.Compatibility.Proof", "ArkLib.Compatibility.Deep.Nested",
+                "ArkLib.Extensions.Café", "ArkLib.Extensions.Data.Proof", "ArkLib.Extensions.Deep.Nested",
+                "ArkLib.Compatibility.Café", "ArkLib.Compatibility.Proof", "ArkLib.Compatibility.Deep.Nested",
                 "ArkLib.Downstream", "ArkLib.Research.ProximityGap",
                 "ArkLib.Research.ProximityGap.Client", "ArkLib.Tests.Client",
             }
@@ -354,12 +356,18 @@ class LibrarySurfaceGenerationTests(unittest.TestCase):
             self.assertEqual((root / "ArkLib.lean").read_text(),
                              "module\n\npublic import ArkLib.Base\n")
             self.assertEqual((root / "ArkLib/Extensions.lean").read_text(),
+                             # `é` is not a Lean identifier character, so
+                             # module_name guillemet-quotes the whole component;
+                             # the point is that it stays whole, not
+                             # git's octal-escaped `"Caf\303\251"` form.
+                             "import ArkLib.Extensions.«Café»\n"
                              "import ArkLib.Extensions.Data.Proof\n"
                              "import ArkLib.Extensions.Deep.Nested\n")
             self.assertEqual((root / "ArkLib/Downstream.lean").read_text(),
                              "import ArkLib.Extensions\n"
                              "import ArkLib.Compatibility.Deep.Nested\n"
-                             "import ArkLib.Compatibility.Proof\n")
+                             "import ArkLib.Compatibility.Proof\n"
+                             "import ArkLib.Compatibility.«Café»\n")
 
     def test_module_name_quotes_non_identifier_components(self):
         self.assertEqual(surfaces.module_name("ArkLib/Data/Proof.lean"),

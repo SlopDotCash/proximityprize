@@ -1,5 +1,6 @@
 """A corrupt cached module table is no baseline, not a build failure."""
 import json
+import math
 import sys
 import tempfile
 import unittest
@@ -8,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import module_times
+from module_times import load_table, total_seconds  # noqa: E402
 
 
 def load(payload):
@@ -85,6 +87,53 @@ class LoadTableTests(unittest.TestCase):
             updated = json.loads(table_path.read_text())
             self.assertEqual(updated["modules"],
                              {"ArkLib.Foo": {"seconds": 2.0, "decimals": 1}})
+
+
+def write_table(tmp: str, modules: object) -> Path:
+    path = Path(tmp) / "arklib-module-times.json"
+    path.write_text(
+        json.dumps({"schema_version": 1, "commit": None, "modules": modules}),
+        encoding="utf-8",
+    )
+    return path
+
+
+class LoadTableMalformedEntryTest(unittest.TestCase):
+    def test_valid_table_loads(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_table(
+                tmp,
+                {
+                    "ArkLib.Fast": {"seconds": 1.0, "decimals": 1},
+                    "ArkLib.New": {"seconds": 0.85, "decimals": 3},
+                    "ArkLib.Slow": {"seconds": 12, "decimals": 0},
+                },
+            )
+            table = load_table(path)
+            self.assertIsNotNone(table)
+            self.assertEqual(total_seconds(table), 13.85)
+
+    def test_malformed_entries_are_no_baseline(self) -> None:
+        malformed = {
+            "missing seconds": {"ArkLib.Fast": {"decimals": 1}},
+            "missing decimals": {"ArkLib.Fast": {"seconds": 1.0}},
+            "string seconds": {"ArkLib.Fast": {"seconds": "12", "decimals": 0}},
+            "entry not object": {"ArkLib.Fast": 12},
+            "bool seconds": {"ArkLib.Fast": {"seconds": True, "decimals": 0}},
+            "negative seconds": {"ArkLib.Fast": {"seconds": -5, "decimals": 0}},
+            "nan seconds": {"ArkLib.Fast": {"seconds": math.nan, "decimals": 0}},
+            "infinite seconds": {"ArkLib.Fast": {"seconds": math.inf, "decimals": 0}},
+            "negative decimals": {"ArkLib.Fast": {"seconds": 1.0, "decimals": -1}},
+            "huge decimals": {"ArkLib.Fast": {"seconds": 1.0, "decimals": 10**9}},
+            "bool decimals": {"ArkLib.Fast": {"seconds": 1.0, "decimals": True}},
+            "one bad among good": {
+                "ArkLib.Fast": {"seconds": 1.0, "decimals": 1},
+                "ArkLib.Slow": {"seconds": "12", "decimals": 0},
+            },
+        }
+        for label, modules in malformed.items():
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
+                self.assertIsNone(load_table(write_table(tmp, modules)))
 
 
 if __name__ == "__main__":

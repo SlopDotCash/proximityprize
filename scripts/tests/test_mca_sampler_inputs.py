@@ -68,3 +68,19 @@ class SamplerInputs(unittest.TestCase):
             rows = {row["regime"]: row["radius"]
                     for row in json.loads(output.read_text())["rows"]}
             self.assertEqual(rows, {"udr": 29, "johnson": 52, "capacity_minus": 56})
+
+    def test_cli_rejects_parameters_with_no_sampling_regime(self):
+        # At rate 1 every regime delta is <= 0, and at n=2, k=1 every
+        # regime radius floors to 0; both used to exit 0 having written a
+        # lower-bound report with no rows at all.
+        source = Path(sampler.__file__)
+        for n, k in ((4, 4), (2, 1)):
+            with self.subTest(n=n, k=k), tempfile.TemporaryDirectory() as folder:
+                output = Path(folder) / "report.json"
+                result = subprocess.run([sys.executable, str(source), "--q", "5",
+                                         "--n", str(n), "--k", str(k),
+                                         "--pairs-per-family", "1",
+                                         "--out", str(output)],
+                                        capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertFalse(output.exists())

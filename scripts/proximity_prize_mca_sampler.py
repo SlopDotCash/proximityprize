@@ -192,16 +192,23 @@ def main() -> int:
         validate_parameters(q, n, k, args.pairs_per_family)
     except ValueError as error:
         ap.error(str(error))
-    rng = random.Random(args.seed)
-    C = vandermonde_codewords(q, n, k)
     rate = k / n
     regimes = {
         "udr": (1 - rate) / 2,
         "johnson": 1 - math.sqrt(rate),
         "capacity_minus": 1 - rate - 0.05,
     }
-    families = ["uniform", "near_code", "both_near", "aligned_error", "rank_one"]
+    # Exact integer radii (see `regime_radii`): a float floor would undershoot
+    # at integer boundaries and could refuse parameters that do sample.
     radii = regime_radii(n, k)
+    if max(radii.values()) < 1:
+        ap.error(
+            "no sampling regime reaches radius 1 for these parameters; "
+            "refusing to write an empty lower-bound report"
+        )
+    rng = random.Random(args.seed)
+    C = vandermonde_codewords(q, n, k)
+    families = ["uniform", "near_code", "both_near", "aligned_error", "rank_one"]
     rows = []
     for regime, delta in regimes.items():
         radius = radii[regime]

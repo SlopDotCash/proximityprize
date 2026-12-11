@@ -88,6 +88,28 @@ class ForbiddenTokenBypasses(unittest.TestCase):
         self.assert_rejected("theorem u : True ∨ True := Or.inl trivial\n",
                              "forbidden vacuous placebo")
 
+    def test_strict_implicit_binder_does_not_hide_placebo(self):
+        # A `⦃…⦄` binder carries a colon of its own; the scan must not mistake
+        # it for the statement colon and then miss the `: True` behind it.
+        self.assert_rejected("theorem foo_residual ⦃a : True⦄ : True := by trivial\n",
+                             "forbidden vacuous placebo")
+        self.assert_rejected("theorem foo_residual ⦃a : Nat⦄ : True := by trivial\n",
+                             "forbidden vacuous placebo")
+        self.assert_rejected("lemma foo_residual ⦃a : Nat⦄ : True := by trivial\n",
+                             "forbidden vacuous placebo")
+
+    def test_defaulted_binder_does_not_hide_obligation_def_placebo(self):
+        # A `:=` inside a binder is a default value, not the end of the header:
+        # the header scan must look past it to the `: True` statement type.
+        self.assert_rejected("def foo_residual (a : Nat := 3) : True := trivial\n",
+                             "obligation-like name foo_residual")
+        self.assert_rejected("abbrev bar_residual (a : Nat := 3) : True := trivial\n",
+                             "obligation-like name bar_residual")
+
+    def test_defaulted_binder_with_real_type_is_not_flagged(self):
+        result = run_precheck("def foo_residual (a : Nat := 3) : Nat := a\n")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_true_only_obligation_def_is_rejected(self):
         self.assert_rejected("def foo_residual : Prop := True\n"
                              "abbrev bar_residual : (True ∧ True) := ⟨trivial, trivial⟩\n",
@@ -123,6 +145,14 @@ class ForbiddenTokenBypasses(unittest.TestCase):
         result = run_precheck("def foo_residual (x : Nat := 0) : Nat := x\n"
                               "def bar_residual (x : Nat := 0) : Prop := True\n")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_quantified_true_only_obligation_def_is_rejected(self):
+        # A `∀` binder prefix must not hide the vacuous `True` from the
+        # obligation-`def` guard: `top_level_colon` has to return the
+        # statement colon, not the binder's own colon (`∀ _ : Nat, True`
+        # is proved by `fun _ => trivial`, exactly like a bare `True`).
+        self.assert_rejected("def baz_residual : ∀ _ : Nat, True := fun _ => trivial\n",
+                             "obligation-like name baz_residual is declared as a vacuous def of type True")
 
     def test_axiom_named_in_comment_is_not_flagged(self):
         result = run_precheck("-- noncomputable axiom fooD : 1 = 2\n"
