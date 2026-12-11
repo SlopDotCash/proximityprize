@@ -357,7 +357,7 @@ def in_conclusion_position(live: str, position: int) -> bool:
 
 
 FALSE_BINDER_RE = re.compile(
-    r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*False\s*[\)\}\]]⦄]"
+    r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*False\s*[\)\}\]⦄]"
 )
 FALSE_FORALL_RE = re.compile(
     r"∀\s*(?:\([^)]*:\s*False\s*\)|[^\s:,()]+(?:\s+[^\s:,()]+)*\s*:\s*False)\s*,"
