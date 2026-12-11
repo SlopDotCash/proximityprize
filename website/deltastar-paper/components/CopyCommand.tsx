@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * A shell command rendered as a click-to-copy block. Keeps the site static
@@ -8,10 +8,17 @@ import { useState } from "react";
  */
 export function CopyCommand({ command }: { command: string }) {
   const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   function flash() {
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
+    // The latest copy owns the feedback window: without cancelling the
+    // previous timer, a second copy inside 1.5s is cut short when the
+    // first copy's timer fires.
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), 1500);
   }
 
   function fallback() {
