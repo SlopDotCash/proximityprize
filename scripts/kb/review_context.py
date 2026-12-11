@@ -25,13 +25,26 @@ def parse_csv_items(raw_items: list[str]) -> list[str]:
     return items
 
 
-def normalize_repo_path(raw_path: str) -> str:
-    """Normalize a repository-relative path string."""
+def normalize_repo_path(raw_path: str) -> str | None:
+    """Normalize a repository-relative path string, or None if outside the repo."""
 
     path = Path(raw_path)
     if path.is_absolute():
-        return path.resolve().relative_to(REPO_ROOT).as_posix()
-    return PurePosixPath(raw_path.replace("\\", "/")).as_posix()
+        try:
+            return path.resolve().relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            return None
+    parts: list[str] = []
+    for part in PurePosixPath(raw_path.replace("\\", "/")).parts:
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if not parts:
+                return None
+            parts.pop()
+        else:
+            parts.append(part)
+    return "/".join(parts)
 
 
 def infer_keys_from_files(file_paths: list[str], citations_payload: dict[str, object]) -> set[str]:
@@ -43,6 +56,8 @@ def infer_keys_from_files(file_paths: list[str], citations_payload: dict[str, ob
     keys: set[str] = set()
     for raw_path in file_paths:
         normalized = normalize_repo_path(raw_path)
+        if normalized is None:
+            continue
         cited = file_map.get(normalized, [])
         if isinstance(cited, list):
             keys.update(str(item) for item in cited)
