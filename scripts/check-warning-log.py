@@ -41,6 +41,11 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    if any(not prefix for prefix in args.path_prefix) or any(
+        not substr for substr in args.exclude_substring
+    ):
+        print("ERROR: --path-prefix and --exclude-substring must not be empty.", file=sys.stderr)
+        return 2
     log_path = Path(args.log_file)
     lines = log_path.read_text(encoding="utf-8").splitlines()
 
