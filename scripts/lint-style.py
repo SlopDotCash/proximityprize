@@ -564,11 +564,12 @@ def lint(path, fix=False):
         path.with_name(path.name + '.bak').write_text("".join(l for _,l in newlines), encoding = "utf8")
         shutil.move(path.with_name(path.name + '.bak'), path)
 
-fix = "--fix" in sys.argv
-argv = (arg for arg in sys.argv[1:] if arg != "--fix")
+if __name__ == "__main__":
+    fix = "--fix" in sys.argv
+    argv = (arg for arg in sys.argv[1:] if arg != "--fix")
 
-for filename in argv:
-    lint(Path(filename), fix=fix)
+    for filename in argv:
+        lint(Path(filename), fix=fix)
 
-if new_exceptions:
-    exit(1)
+    if new_exceptions:
+        exit(1)

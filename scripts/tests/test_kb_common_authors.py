@@ -1,11 +1,14 @@
 """Braced corporate authors are one author, not two unbalanced halves."""
 import importlib.util
 from pathlib import Path
+import sys
 import unittest
 
 spec = importlib.util.spec_from_file_location(
     "kb_common", Path(__file__).resolve().parents[1] / "kb" / "common.py")
 common = importlib.util.module_from_spec(spec)
+# dataclasses resolve string annotations through sys.modules.
+sys.modules[spec.name] = common
 spec.loader.exec_module(common)
 
 
