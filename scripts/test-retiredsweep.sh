@@ -26,4 +26,20 @@ if ./scripts/lake-locked.sh exe retiredsweep --root RetiredProbabilityTestFixtur
   echo "ERROR: baseline bypassed native probability retirement" >&2
   exit 1
 fi
+# Duplicate single-value flags are infrastructure errors, never a silent
+# last-one-wins: the first report/baseline must not be quietly dropped.
+if ./scripts/lake-locked.sh exe retiredsweep --root RetiredProbabilityTestFixtures.Clean \
+    --out "$fixture_tmp/first.json" --out "$fixture_tmp/second.json" \
+    >"$fixture_tmp/duplicate-out.log" 2>&1; then
+  echo "ERROR: retired probability gate accepted duplicate --out" >&2
+  exit 1
+fi
+grep -q "duplicate --out" "$fixture_tmp/duplicate-out.log"
+if ./scripts/lake-locked.sh exe retiredsweep --root RetiredProbabilityTestFixtures.Clean \
+    --check --baseline "$fixture_tmp/first.json" --baseline "$fixture_tmp/second.json" \
+    >"$fixture_tmp/duplicate-baseline.log" 2>&1; then
+  echo "ERROR: retired probability gate accepted duplicate --baseline" >&2
+  exit 1
+fi
+grep -q "duplicate --baseline" "$fixture_tmp/duplicate-baseline.log"
 echo "Native probability retirement fixtures passed"
