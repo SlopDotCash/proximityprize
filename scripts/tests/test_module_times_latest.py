@@ -25,12 +25,12 @@ class LatestModuleTimeTest(unittest.TestCase):
             "Built Fast in 1.0s\nBuilt Slow in 12s\n",
             "Built Fast in 4.2s\n",
         )
-        self.assertEqual(built["Fast"], (4.2, 1))
-        self.assertEqual(built["Slow"], (12.0, 0))
+        self.assertEqual(built["Fast"], {"seconds": 4.2, "decimals": 1})
+        self.assertEqual(built["Slow"], {"seconds": 12.0, "decimals": 0})
 
     def test_rebuild_within_one_log_keeps_last(self):
         built = self.parse("Built Fast in 1.0s\nBuilt Fast in 850ms\n")
-        self.assertEqual(built["Fast"], (0.85, 3))
+        self.assertEqual(built["Fast"], {"seconds": 0.85, "decimals": 3})
 
 
 if __name__ == "__main__":
