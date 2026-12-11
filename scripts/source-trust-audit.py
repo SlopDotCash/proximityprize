@@ -181,17 +181,22 @@ def git(*args: str) -> str:
 
 
 def tracked_sources(ref: str | None = None) -> list[tuple[str, str]]:
+    # -z: without it git C-quotes non-ASCII (and quote/backslash/newline)
+    # paths under the default core.quotePath, and the quoted form does not
+    # end in .lean, so such a file would be silently left out of the audit.
     if ref is None:
         paths = [
             path
-            for path in git("ls-files", "--", "ArkLib").splitlines()
+            for path in git("ls-files", "-z", "--", "ArkLib").split("\0")
             if path.endswith(".lean")
         ]
         return [(path, Path(path).read_text(encoding="utf-8")) for path in sorted(paths)]
 
     paths = [
         path
-        for path in git("ls-tree", "-r", "--name-only", ref, "--", "ArkLib", "ArkLibTest").splitlines()
+        for path in git(
+            "ls-tree", "-rz", "--name-only", ref, "--", "ArkLib", "ArkLibTest"
+        ).split("\0")
         if path.endswith(".lean")
     ]
     return [(path, git("show", f"{ref}:{path}")) for path in sorted(paths)]

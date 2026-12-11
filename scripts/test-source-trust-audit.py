@@ -45,6 +45,29 @@ class SourceTrustAuditTests(unittest.TestCase):
             finally:
                 os.chdir(previous)
 
+    def test_non_ascii_tracked_paths_are_inventoried(self) -> None:
+        # With git's default core.quotePath, `ls-files`/`ls-tree` print a
+        # non-ASCII path C-quoted ("ArkLib/\316\261.lean"), which does not end
+        # in .lean; the file must still be inventoried, not silently skipped.
+        previous = Path.cwd()
+        with tempfile.TemporaryDirectory() as directory:
+            try:
+                os.chdir(directory)
+                subprocess.run(["git", "init", "-q"], check=True)
+                subprocess.run(["git", "config", "core.quotePath", "true"], check=True)
+                for path in ["ArkLib/Plain.lean", "ArkLib/α.lean"]:
+                    source = Path(path)
+                    source.parent.mkdir(parents=True, exist_ok=True)
+                    source.write_text("example : True := by sorry\n", encoding="utf-8")
+                subprocess.run(["git", "add", "."], check=True)
+                tree = subprocess.check_output(["git", "write-tree"], text=True).strip()
+                expected = {"ArkLib/Plain.lean", "ArkLib/α.lean"}
+                for ref in [None, tree]:
+                    self.assertEqual({path for path, _ in AUDIT.tracked_sources(ref)}, expected)
+                    self.assertEqual(AUDIT.counts(AUDIT.scan_tree(ref))["admission"], 2)
+            finally:
+                os.chdir(previous)
+
     def tokens(self, source: str) -> list[tuple[str, str]]:
         return [(item.kind, item.token) for item in AUDIT.scan_source("Fixture.lean", source)]
 
