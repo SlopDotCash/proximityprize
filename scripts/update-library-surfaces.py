@@ -80,7 +80,6 @@ def main() -> int:
     for module in sorted(canonical):
         lines.extend(["public import", "  " + module] if len(module) + 14 > 100
                      else ["public import " + module])
-    (ROOT / "ArkLib.lean").write_text("\n".join(lines) + "\n")
 
     # Never compress across another library's ownership or the performance exclusion.
     blockers = canonical | {module_name(path) for path in EXCLUDED | specialized}
@@ -103,18 +102,21 @@ def main() -> int:
     before, sep, rest = config.partition(BEGIN)
     if not sep or END not in rest:
         raise SystemExit("Missing downstream-library markers in lakefile.toml")
-    config_path.write_text(before + block + rest.split(END, 1)[1])
     extension_paths = subprocess.check_output(
         ["git", "ls-files", "--", "ArkLib/Extensions/*.lean"],
         cwd=ROOT, text=True).splitlines()
-    target = ROOT / "ArkLib/Extensions.lean"
-    target.parent.mkdir(exist_ok=True)
-    target.write_text("".join("import " + module_name(path) + "\n"
-                              for path in sorted(set(extension_paths))))
     downstream_paths = subprocess.check_output(
         ["git", "ls-files", "--", "ArkLib/Compatibility/*.lean"],
         cwd=ROOT, text=True).splitlines()
     other_modules = sorted({module_name(path) for path in downstream_paths})
+    # Validate and gather every input before writing any generated file, so a
+    # missing lakefile marker cannot leave ArkLib.lean updated on its own.
+    (ROOT / "ArkLib.lean").write_text("\n".join(lines) + "\n")
+    config_path.write_text(before + block + rest.split(END, 1)[1])
+    target = ROOT / "ArkLib/Extensions.lean"
+    target.parent.mkdir(exist_ok=True)
+    target.write_text("".join("import " + module_name(path) + "\n"
+                              for path in sorted(set(extension_paths))))
     (ROOT / "ArkLib/Downstream.lean").write_text("import ArkLib.Extensions\n" +
         "".join("import " + module + "\n" for module in other_modules))
     print(f"Generated ArkLib: {len(canonical)} canonical imports; "
