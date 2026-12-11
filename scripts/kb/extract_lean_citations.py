@@ -29,6 +29,14 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
     return sorted(entry.key for entry in load_bib_entries(bib_path))
 
 
+def reference_source(path: Path) -> str:
+    """Repo-relative source path, or the absolute path if outside the repo."""
+    try:
+        return path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 BRACKET_SPAN_RE = re.compile(r"\[([^\[\]]*)\]")
 
 
@@ -142,10 +150,8 @@ def main() -> int:
     bib_path = args.bib.resolve()
     keys = load_reference_keys(references_json, bib_path)
     payload = extract_citations(lean_roots, keys)
-    payload["reference_source"] = (
-        references_json.relative_to(REPO_ROOT).as_posix()
-        if references_json.exists()
-        else bib_path.relative_to(REPO_ROOT).as_posix()
+    payload["reference_source"] = reference_source(
+        references_json if references_json.exists() else bib_path
     )
     write_json(args.output.resolve(), payload)
     print(
