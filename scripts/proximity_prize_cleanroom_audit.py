@@ -13,7 +13,8 @@ listed in scripts/proximity_prize_cleanroom_targets.txt, runs `#check` and
   * the result mentions only a namesake of the configured predicate in another
     namespace, or
   * the expected conclusion token occurs only in a binder or arrow premise
-    (including one nested inside the result type), or
+    (including one nested inside the result type), or only under an odd
+    number of negations (`¬ P` proves the opposite of the prize predicate), or
   * the final conclusion token appears earlier in the signature, which catches
     goal-equivalent assumptions such as `(h : mcaPrize domain) -> mcaPrize domain`.
 
@@ -290,6 +291,27 @@ def in_conclusion_position(live: str, position: int) -> bool:
                    and live[index] == ","), default=len(live))
         scope = [index for index in direct if start < index < end]
         if any(live[index] in "∨↔" for index in scope):
+            return False
+        # An odd number of negations applying to this occurrence proves the
+        # opposite of the prize predicate (`¬ P`, `True ∧ ¬ P`,
+        # `¬ (P ∧ True)`, `¬ ∀ n, P n`), not the predicate. Count only
+        # negations in this conjunct/arrow segment at this bracket level:
+        # `¬ Q ∧ P` and `P ∧ ¬ Q` keep their real conclusion, and a negation
+        # inside a binder type (`∀ h : ¬ Q, P`) ends at the binder comma,
+        # while one before the quantifier (`¬ ∀ n, P n`) scopes over the body.
+        segment = max((index for index in direct if index < anchor
+                       and live[index] in "∧→"), default=-1)
+        before = [index for index in direct if segment < index < anchor]
+        separator = max((index for index in before if live[index] in ",;"),
+                        default=segment)
+        negations = sum(live[index] == "¬" for index in before
+                        if index > separator)
+        quantifier = next((index for index in before
+                           if live[index] in "∀∃" and index < separator), None)
+        if quantifier is not None:
+            negations += sum(live[index] == "¬" for index in before
+                             if index < quantifier)
+        if negations % 2:
             return False
         # Equality binds more tightly than conjunction. An equality in another
         # conjunct, e.g. `0 = 0 ∧ P`, must not hide a real prize conclusion.

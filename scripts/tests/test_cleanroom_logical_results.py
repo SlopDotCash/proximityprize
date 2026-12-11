@@ -32,10 +32,21 @@ class LogicalResults(unittest.TestCase):
             with self.subTest(result=result):
                 self.assertTrue(check(result))
 
+    def test_negated_prize_conclusion_is_rejected(self):
+        # Proving the negation of the prize predicate is the opposite of a
+        # completion certificate, however it is nested.
+        for result in ("¬ mcaPrize 0", "True ∧ ¬ mcaPrize 0",
+                       "(¬ mcaPrize 0) ∧ True", "¬ (mcaPrize 0 ∧ True)",
+                       "∀ n, ¬ mcaPrize n", "¬ ∀ n, mcaPrize n",
+                       "¬¬¬ mcaPrize 0"):
+            with self.subTest(result=result):
+                self.assertTrue(check(result))
+
     def test_relations_in_other_conjuncts_or_arguments_are_allowed(self):
         for result in ("mcaPrize 0 ∧ (True ↔ True)",
                        "0 = 0 ∧ mcaPrize 0", "mcaPrize 0 ∧ 0 = 0",
-                       "(True ∨ False) ∧ mcaPrize 0", "¬ mcaPrize 0",
+                       "(True ∨ False) ∧ mcaPrize 0", "¬¬ mcaPrize 0",
+                       "¬ True ∧ mcaPrize 0", "mcaPrize 0 ∧ ¬ True",
                        "mcaPrize (if 0 = 0 then 0 else 1)",
                        "(mcaPrize 0 ∨ True) ∧ mcaPrize 1"):
             with self.subTest(result=result):

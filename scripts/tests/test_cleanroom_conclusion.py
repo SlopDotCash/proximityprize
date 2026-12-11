@@ -41,7 +41,7 @@ class ConclusionBoundaryTests(unittest.TestCase):
 
     def test_real_result_and_conjunction_are_accepted(self):
         for signature in (": mcaPrize 0", "(n : Nat) : mcaPrize n ∧ True",
-                          ": ¬ mcaPrize n", ": ∀ n, mcaPrize n",
+                          ": ¬¬ mcaPrize n", ": ∀ n, mcaPrize n",
                           ": Nat → ((mcaPrize 0))"):
             with self.subTest(signature=signature):
                 self.assertEqual(audit.check_signature(entry(), output(signature)), [])
@@ -95,7 +95,7 @@ class ConclusionBoundaryTests(unittest.TestCase):
     def test_nested_conclusion_positions_are_accepted(self):
         for result in ("True ∧ (Nat → mcaPrize 0)", "True ∧ ∀ (n : Nat), mcaPrize n",
                        "(mcaPrize 1 → True) ∧ mcaPrize 0", "∃ n : Nat, mcaPrize n",
-                       "¬ mcaPrize d m ∧ (∀ k ≤ n, (A k ↔ B k)) ∧ IsEmpty X",
+                       "mcaPrize d m ∧ (∀ k ≤ n, (A k ↔ B k)) ∧ IsEmpty X",
                        "mcaPrize (fun x : Nat => x) ∧ ∀ (j : Fin 4), Nonempty (R j)"):
             with self.subTest(result=result):
                 self.assertEqual(audit.check_signature(entry(), output(": " + result)), [])
