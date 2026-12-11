@@ -58,9 +58,9 @@ class DependencyAnalysisTests(unittest.TestCase):
             lean_file.write_text(
                 "import ArkLib.Data.Basic ArkLib.Algebra.Group\n"
                 "import Mathlib.Data.Real.Basic -- ArkLib.Commented.Out\n"
-                "-- import Commented.Out\n",
+                "-- import Commented.Out\n"
                 "import ArkLib.G /- ArkLib.H /- nested -/ still comment -/ ArkLib.I\n"
-                "import ArkLib.«a b» ArkLib.J\n",
+                "import ArkLib.«a b» ArkLib.J\n"
                 encoding="utf-8",
             )
             imports = gdg.parse_imports(str(lean_file))
