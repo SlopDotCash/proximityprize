@@ -19,10 +19,13 @@ cp scripts/style-exceptions.txt "$backup"
 : > scripts/style-exceptions.txt
 
 set +e
+# NUL-delimited throughout: a tracked path containing a space (or a
+# newline, which git would otherwise quote) must reach lint-style.py as
+# one argument, or its exceptions are silently dropped from the baseline.
 {
-  printf '%s\n' ArkLib/Data/CodingTheory/ProximityGap.lean
-  git ls-files 'ArkLib/Data/CodingTheory/ProximityGap/*.lean' 'ArkLib/Research/ProximityGap/*.lean'
-} | sort -u | xargs ./scripts/lint-style.py > "$raw"
+  printf '%s\0' ArkLib/Data/CodingTheory/ProximityGap.lean
+  git ls-files -z 'ArkLib/Data/CodingTheory/ProximityGap/*.lean' 'ArkLib/Research/ProximityGap/*.lean'
+} | sort -z -u | xargs -0 ./scripts/lint-style.py > "$raw"
 lint_status=$?
 set -e
 
