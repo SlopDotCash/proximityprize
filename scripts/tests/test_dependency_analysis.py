@@ -50,6 +50,22 @@ class DependencyAnalysisTests(unittest.TestCase):
             self.assertEqual(found, {"ArkLib/Keep.lean", "ArkLib/x.git/Also.lean",
                                      ".github/workflows/Note.lean"})
 
+    def test_isolated_and_external_only_modules_are_graph_nodes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            package = root / "ArkLib"
+            package.mkdir()
+            (package / "Isolated.lean").write_text("", encoding="utf-8")
+            (package / "ExternalOnly.lean").write_text(
+                "import Mathlib.Data.Nat\n", encoding="utf-8")
+            graph = gdg.build_dependency_graph(
+                [str(package / "Isolated.lean"),
+                 str(package / "ExternalOnly.lean")],
+                str(root),
+            )
+            self.assertEqual(
+                graph, {"ArkLib.Isolated": [], "ArkLib.ExternalOnly": []})
+
     def test_normalize_module_name_cross_platform(self):
         root = SCRIPTS_DIR.parent
         # Native and forward slash
