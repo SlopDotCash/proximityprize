@@ -148,7 +148,9 @@ def resolve_link(source_file: Path, raw_target: str) -> Path | None:
     if not target or "://" in target or target.startswith("mailto:"):
         return None
 
-    path_part = target.split("#", 1)[0].strip()
+    # A query (e.g. GitHub's ?plain=1) and fragment address a view of the
+    # linked file; neither is part of its path.
+    path_part = target.split("#", 1)[0].split("?", 1)[0].strip()
     if not path_part:
         return None
 
