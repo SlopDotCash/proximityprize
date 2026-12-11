@@ -185,6 +185,8 @@ def parse_bib_fields(body: str) -> dict[str, str]:
             i += 1
 
         value, i = parse_bib_value(body, i)
+        if name in fields:
+            raise ValueError(f"Duplicate BibTeX field: {name}")
         fields[name] = normalize_space(value)
     return fields
 
