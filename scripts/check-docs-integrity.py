@@ -22,7 +22,8 @@ CLAUDE_PATH = REPO_ROOT / "CLAUDE.md"
 AGENTS_PATH = REPO_ROOT / "AGENTS.md"
 
 # Images are links with a `!` prefix; their local targets must resolve too.
-LINK_OPEN_RE = re.compile(r"(?:!\[[^\]]*\]|\[[^\]]+\])\(")
+# Link text may be empty (`[](target)`); the target is still checked.
+LINK_OPEN_RE = re.compile(r"!?\[[^\]]*\]\(")
 # Reference-style definitions (`[label]: destination "optional title"`), whose
 # destination may sit on the next line. Footnote definitions (`[^label]: ...`)
 # are not links, so their first word is not a destination.
