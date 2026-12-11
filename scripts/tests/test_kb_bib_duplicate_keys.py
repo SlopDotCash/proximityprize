@@ -8,6 +8,7 @@ from unittest import mock
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS_DIR / "kb"))
 import sync_from_bib
+from common import load_bib_entries
 
 
 class DuplicateBibKeyTests(unittest.TestCase):
@@ -35,6 +36,25 @@ class DuplicateBibKeyTests(unittest.TestCase):
         payload = self.build(text)
         self.assertEqual(payload["count"], 2)
         self.assertEqual(len(payload["entries"]), 2)
+
+
+def load(text):
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "references.bib"
+        path.write_text(text, encoding="utf-8")
+        return load_bib_entries(path)
+
+
+class DuplicateBibKeys(unittest.TestCase):
+    """The shared loader itself rejects duplicate keys (all callers benefit)."""
+
+    def test_duplicate_entry_key_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Duplicate BibTeX key.*same"):
+            load("@article{same, title={First}, year={2020}}\n@book{same, title={Second}, year={2021}}\n")
+
+    def test_distinct_keys_still_load(self):
+        entries = load("@article{one, title={First}, year={2020}}\n@book{two, title={Second}, year={2021}}\n")
+        self.assertEqual([e.key for e in entries], ["one", "two"])
 
 
 if __name__ == "__main__":
