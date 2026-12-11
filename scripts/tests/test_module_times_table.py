@@ -135,5 +135,6 @@ class LoadTableMalformedEntryTest(unittest.TestCase):
             with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
                 self.assertIsNone(load_table(write_table(tmp, modules)))
 
+
 if __name__ == "__main__":
     unittest.main()

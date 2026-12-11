@@ -64,10 +64,6 @@ class UpdateLibrarySurfacesTests(unittest.TestCase):
             self.assertTrue((root / "ArkLib/Downstream.lean").is_file())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 def covers(module: str, globs: list[str]) -> bool:
     """Mirror Lake glob matching: bare name is exact, `X.+` is strict
     submodules only, `X.*` is the module itself plus its submodules."""
@@ -140,6 +136,7 @@ class ExtensionGlobsTests(unittest.TestCase):
         globs = surfaces.extension_globs(extensions, canonical)
         for module in extensions:
             self.assertTrue(covers(module, globs), module)
+
 
 if __name__ == "__main__":
     unittest.main()
