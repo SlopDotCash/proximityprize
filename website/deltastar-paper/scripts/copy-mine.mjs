@@ -5,13 +5,36 @@
 //   proximityprize.pages.dev/codex.md     (Codex bootstrap)
 // Runs automatically before `dev` and `build` (npm pre* hooks). Generated files
 // are committed; /docs/contributing/agent-workflows/* stays the only edited copy.
-import { copyFileSync, mkdirSync } from "node:fs";
+//
+// A symlinked source (or symlinked ancestor directory above it) would publish
+// whatever it points at, and a symlinked or hard-linked destination (or a
+// symlinked public/) would overwrite a file outside the generated set, so all
+// of those are refused instead of followed. Every source and destination is
+// validated before any file is written, so a refusal publishes nothing.
+import {
+  closeSync, constants, fstatSync, ftruncateSync, lstatSync, mkdirSync,
+  openSync, readFileSync, writeFileSync,
+} from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "../../.."); // website/deltastar-paper/scripts -> repo root
 const pub = resolve(here, "..", "public");
+
+function lstatOrNull(path) {
+  try {
+    return lstatSync(path);
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+const pubStat = lstatOrNull(pub);
+if (pubStat && (pubStat.isSymbolicLink() || !pubStat.isDirectory())) {
+  throw new Error(`copy-mine: refusing to publish through ${pub}: not a real directory`);
+}
 mkdirSync(pub, { recursive: true });
 
 const files = [
@@ -20,7 +43,61 @@ const files = [
   ["docs/contributing/agent-workflows/codex/AGENTS.md", "codex.md"],
 ];
 
-for (const [src, dst] of files) {
-  copyFileSync(resolve(repoRoot, src), resolve(pub, dst));
+// lstat only inspects the final component, so each ancestor directory
+// between the repo root and the source must be checked on its own: a
+// symlinked agent-workflows/ (committable in git, like a symlinked file)
+// would otherwise redirect the read outside the canonical tree.
+function requireCanonicalSource(src) {
+  const parts = src.split("/");
+  let current = repoRoot;
+  for (const part of parts.slice(0, -1)) {
+    current = resolve(current, part);
+    const stat = lstatOrNull(current);
+    if (!stat || stat.isSymbolicLink() || !stat.isDirectory()) {
+      throw new Error(`copy-mine: refusing to publish ${src}: not a real directory path`);
+    }
+  }
+  const srcPath = resolve(repoRoot, src);
+  const srcStat = lstatOrNull(srcPath);
+  if (!srcStat || srcStat.isSymbolicLink() || !srcStat.isFile()) {
+    throw new Error(`copy-mine: refusing to publish ${src}: not a regular file`);
+  }
+  return srcPath;
+}
+
+const plan = files.map(([src, dst]) => {
+  const srcPath = requireCanonicalSource(src);
+  const dstPath = resolve(pub, dst);
+  const dstStat = lstatOrNull(dstPath);
+  if (dstStat && (dstStat.isSymbolicLink() || !dstStat.isFile() || dstStat.nlink > 1)) {
+    throw new Error(`copy-mine: refusing to overwrite public/${dst}: linked file`);
+  }
+  return [src, dst, srcPath, dstPath];
+});
+
+for (const [src, dst, srcPath, dstPath] of plan) {
+  // O_NOFOLLOW closes the check-to-open race for both ends; the destination
+  // is truncated only after its link count is re-checked on the open file.
+  const srcFd = openSync(srcPath, constants.O_RDONLY | constants.O_NOFOLLOW);
+  try {
+    const contents = readFileSync(srcFd);
+    const dstFd = openSync(
+      dstPath,
+      constants.O_WRONLY | constants.O_CREAT | constants.O_NOFOLLOW,
+      0o644,
+    );
+    try {
+      const opened = fstatSync(dstFd);
+      if (!opened.isFile() || opened.nlink > 1) {
+        throw new Error(`copy-mine: refusing to overwrite public/${dst}: linked file`);
+      }
+      ftruncateSync(dstFd, 0);
+      writeFileSync(dstFd, contents);
+    } finally {
+      closeSync(dstFd);
+    }
+  } finally {
+    closeSync(srcFd);
+  }
   console.log(`copy-mine: ${src} -> public/${dst}`);
 }
