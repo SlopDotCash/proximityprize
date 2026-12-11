@@ -29,18 +29,35 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
     return sorted(entry.key for entry in load_bib_entries(bib_path))
 
 
-def build_pattern(keys: list[str]) -> re.Pattern[str]:
-    """Build the citation-matching regex for the known key set."""
+BRACKET_SPAN_RE = re.compile(r"\[([^\[\]]*)\]")
 
-    escaped_keys = sorted((re.escape(key) for key in keys), key=len, reverse=True)
-    return re.compile(r"\[(" + "|".join(escaped_keys) + r")\]")
+
+def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
+    """Keys cited in a bracket group of ``text``.
+
+    A key counts when it is the leading token of a comma- or semicolon-separated
+    segment inside a ``[...]`` group. Besides the bare ``[KEY]`` form this
+    catches locator citations (``[KEY Thm 1.1]``, ``[KEY, Claim 5.4]``) and
+    multi-key lists (``[KEY1, KEY2]``), which a bare-``[KEY]`` match misses.
+    Groups are matched without nested brackets, so an unbalanced ``[`` in prose
+    cannot swallow a later citation; unbracketed prose mentions of a key are
+    out of scope.
+    """
+
+    cited: set[str] = set()
+    for match in BRACKET_SPAN_RE.finditer(text):
+        for segment in re.split(r"[,;]", match.group(1)):
+            token = segment.strip().split(None, 1)[0] if segment.strip() else ""
+            if token in keys:
+                cited.add(token)
+    return cited
 
 
 def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[str, object]:
     """Scan Lean files and build file-to-key and key-to-file maps."""
 
     roots = [lean_roots] if isinstance(lean_roots, Path) else lean_roots
-    pattern = build_pattern(keys)
+    key_set = set(keys)
     file_map: dict[str, list[str]] = {}
     key_map: dict[str, list[str]] = {key: [] for key in keys}
 
@@ -50,7 +67,7 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
     )
     for lean_file, base in files:
         text = lean_file.read_text(encoding="utf-8")
-        citations = sorted(set(match.group(1) for match in pattern.finditer(text)))
+        citations = sorted(extract_bracket_keys(text, key_set))
         if not citations:
             continue
         rel_path = lean_file.relative_to(base).as_posix()
