@@ -49,10 +49,12 @@ def main() -> int:
         if not path.is_file():
             raise SystemExit(f"Missing tracked downstream source: {relative}")
         original = path.read_text()
-        # This is only a fast rejection filter. A candidate is still lexed below,
-        # so import-like text in comments or literals cannot change source.
+        # This is only a fast rejection filter: a mapped module must appear
+        # verbatim somewhere (it may sit on a continuation line of the import
+        # list). A candidate is still lexed below, so import-like text in
+        # comments or literals cannot change source.
         if not may_contain_mapped_import(original, mapping):
-                   continue
+            continue
         rewritten = remap_imports(original, mapping)
         if rewritten != original:
             changed.append(relative)
