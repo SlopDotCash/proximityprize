@@ -22,7 +22,13 @@
 # must not certify a file that `./scripts/validate.sh` rejects.
 set -euo pipefail
 QUIET=0; [[ "${1:-}" == "-q" ]] && { QUIET=1; shift; }
-F="${1:?usage: pg-iterate.sh [-q] <file.lean>}"
+# Exactly one file: silently ignoring extra paths would print ✅ for a
+# check that never looked at them.
+if [[ $# -ne 1 ]]; then
+  echo "usage: pg-iterate.sh [-q] <file.lean>" >&2
+  exit 2
+fi
+F="$1"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 START=$(date +%s)
 OUT="$(lake env lean -DautoImplicit=false -Dpp.fullNames=true "$F" 2>&1)" && RC=0 || RC=$?
