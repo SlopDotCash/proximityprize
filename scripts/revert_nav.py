@@ -36,6 +36,8 @@ def revert_nav(directory):
         for file in files:
             if file.endswith(".html"):
                 file_path = os.path.join(root, file)
+                if os.path.islink(file_path):
+                    continue
                 try:
                     with open(file_path, "r", encoding="utf-8") as f:
                         content = f.read()

@@ -16,6 +16,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("inject_nav", ROOT / "scripts/inject_nav.py")
 NAV = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(NAV)
+REVERT_SPEC = importlib.util.spec_from_file_location("revert_nav", ROOT / "scripts/revert_nav.py")
+REVERT = importlib.util.module_from_spec(REVERT_SPEC)
+REVERT_SPEC.loader.exec_module(REVERT)
 
 
 class Links(HTMLParser):
@@ -97,6 +100,16 @@ class WebNavigationTests(unittest.TestCase):
             outside.write_text(original)
             (site / "docs/linked.html").symlink_to(outside)
             NAV.inject_nav(str(site), str(site))
+            self.assertEqual(outside.read_text(), original)
+
+    def test_revert_navigation_does_not_rewrite_symlinked_html(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = self.fixture(directory)
+            outside = Path(directory) / "outside.html"
+            original = '<div id="arklib-global-nav"><div>nav</div></div>outside'
+            outside.write_text(original)
+            (site / "docs/linked.html").symlink_to(outside)
+            REVERT.revert_nav(str(site))
             self.assertEqual(outside.read_text(), original)
 
 
