@@ -43,6 +43,17 @@ class ResearchUmbrellaUntracked(unittest.TestCase):
             text,
             'import ArkLib.Research.ProximityGap.Frontier.Tracked\n')
 
+    def test_module_name_quotes_non_identifier_components(self):
+        prefix = 'ArkLib/Research/ProximityGap/'
+        self.assertEqual(updater.module_name(prefix + 'Tracked.lean'),
+                         'ArkLib.Research.ProximityGap.Tracked')
+        self.assertEqual(updater.module_name(prefix + 'Foo-Bar.lean'),
+                         'ArkLib.Research.ProximityGap.«Foo-Bar»')
+        self.assertEqual(updater.module_name(prefix + 'import.lean'),
+                         'ArkLib.Research.ProximityGap.«import»')
+        self.assertEqual(updater.module_name(prefix + '2Foo.lean'),
+                         'ArkLib.Research.ProximityGap.«2Foo»')
+
     def test_untracked_nested_module_is_rejected_without_rewriting_the_umbrella(self):
         self.assertEqual(updater.update(self.root), 0)
         git(self.root, 'add', '--', updater.TARGET)

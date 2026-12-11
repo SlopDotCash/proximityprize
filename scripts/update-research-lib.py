@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate the research umbrella from tracked modules; preserve explicit CI exclusions."""
 from pathlib import Path
+import re
 import shlex
 import subprocess
 import sys
@@ -30,9 +31,25 @@ def untracked_research_lean(root: Path) -> list[str]:
     return sorted(path.decode() for path in raw.split(b'\0') if path)
 
 
+# A path component that is not a plain Lean identifier (a hyphen, a dot, a
+# leading digit) or that spells a keyword must be quoted, or the generated
+# umbrella does not parse as an import of that module.
+_LEAN_KEYWORDS = {
+    'abbrev', 'all', 'axiom', 'class', 'def', 'end', 'example', 'import',
+    'inductive', 'instance', 'lemma', 'meta', 'module', 'mutual',
+    'namespace', 'noncomputable', 'opaque', 'open', 'prelude', 'private',
+    'protected', 'public', 'section', 'set_option', 'structure', 'theorem',
+    'universe', 'variable',
+}
+_PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
+
+
 def module_name(path: str) -> str:
     parts = Path(path).with_suffix('').parts
-    return '.'.join(f'«{part}»' if part[0].isdigit() else part for part in parts)
+    return '.'.join(
+        part if _PLAIN_COMPONENT.match(part) and part not in _LEAN_KEYWORDS
+        else f'«{part}»'
+        for part in parts)
 
 
 def render_umbrella(root: Path) -> str:
