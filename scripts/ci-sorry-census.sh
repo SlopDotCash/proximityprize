@@ -97,6 +97,17 @@ HOLES=()
 # reaches scan_file whole instead of as fragments that fail to open and
 # are silently skipped, which would report 0 holes for an unscanned file.
 # A scan failure is fatal for the same reason: this gate must fail closed.
+# Materialize the file list first and check the pipeline's status (pipefail
+# propagates a find failure): a process substitution's exit status is never
+# checked, so a find that fails partway -- e.g. an unreadable ArkLib
+# subdirectory -- would scan a partial list and could report 0 holes for
+# files it never reached.
+FILE_LIST="$(mktemp)"
+trap 'rm -f "$FILE_LIST"' EXIT
+if ! find ArkLib -name '*.lean' -print0 | sort -z > "$FILE_LIST"; then
+  echo "ERROR: failed to enumerate ArkLib/*.lean files" >&2
+  exit 1
+fi
 while IFS= read -r -d '' f; do
   if ! scan_output="$(scan_file "$f")"; then
     echo "ERROR: failed to scan $f" >&2
@@ -105,7 +116,7 @@ while IFS= read -r -d '' f; do
   while IFS= read -r line; do
     [[ -n "$line" ]] && HOLES+=("$line")
   done <<< "$scan_output"
-done < <(find ArkLib -name '*.lean' -print0 | sort -z)
+done < "$FILE_LIST"
 
 if [[ -n "$JSON_OUT" ]]; then
   python3 -c "
