@@ -7,9 +7,19 @@ For each high-union pair the per-pair completion cap leaves at least
 This probe checks the two comparisons the draft needs, with `K = 4806 + 3`
 (4806 proven completions plus the two deleted heads and at most one collinear
 completion).
+
+All certificate guards go through `_require`, not bare `assert`: `assert`
+statements are compiled out by `python -O` / `-OO`, so a broken guard would
+otherwise print a negative slack with exit 0.
 """
 
 from fractions import Fraction as Q
+
+
+def _require(condition, detail):
+    """Fail closed in every optimization mode: bare `assert` is stripped by `python -O` / `-OO`."""
+    if not condition:
+        raise AssertionError(detail)
 
 B = 1073741825          # b = n + 1
 K = 4809                # 4806 + 2 deletions + 1 collinear
@@ -37,12 +47,12 @@ def main() -> int:
     print(f"\n3 * 30%-of-triples = {lhs}")
     print(f"highPairs * (b-2-K) = {rhs}")
     print(f"slack = {rhs - lhs}  (ratio {float(Q(rhs, lhs)):.6f})")
-    assert rhs > lhs, "the aggregation does not clear 30 percent"
+    _require(rhs > lhs, "the aggregation does not clear 30 percent")
 
     # with the tighter K = 4806 (no deletions) the margin only grows
     rhs_tight = high_pairs * (B - 2 - 4806)
     print(f"tight K=4806 slack = {rhs_tight - lhs}")
-    assert rhs_tight > rhs
+    _require(rhs_tight > rhs, "tight K=4806 margin should exceed the K=4809 margin")
     return 0
 
 
