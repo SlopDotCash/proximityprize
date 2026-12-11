@@ -268,7 +268,12 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
         r"([^\s\(\{:]+)"
     )
 
+    hunk_regex = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
     current_file = ""
+    # Line number in the post-image file, from the current hunk header.
+    # Searching the file for the added text instead would match the first
+    # identical line (e.g. an earlier bare `sorry`) and misattribute it.
+    new_line_num = None
     with open(diff_file_path, 'r', encoding='utf-8') as f:
         lines = f.readlines()
 
@@ -276,7 +281,21 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
         if line.startswith("diff --git"):
             # a/path/to/file.lean b/path/to/file.lean
             current_file = line.split(" b/")[-1].strip()
+            new_line_num = None
             continue
+
+        hunk = hunk_regex.match(line)
+        if hunk:
+            new_line_num = int(hunk.group(1))
+            continue
+
+        if new_line_num is None:
+            continue  # diff headers before the first hunk
+
+        added_line_num = new_line_num
+        if line.startswith('-') or line.startswith('\\'):
+            continue  # removed lines and "\ No newline" markers take no post-image line
+        new_line_num += 1
 
         if not current_file.endswith(".lean"):
             continue
@@ -289,7 +308,7 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
                 continue
 
             # We found a new sorry. Now we need its context from the full file.
-            added_line_content = line[1:].strip() # Get content of the added line, removing '+'
+            sorry_line_num = added_line_num
 
             full_file_path = os.path.join(repo_root, current_file)
             if not os.path.exists(full_file_path):
@@ -299,15 +318,7 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             with open(full_file_path, 'r', encoding='utf-8') as f_full:
                 full_file_lines = f_full.readlines()
 
-            # Find the line number of our added 'sorry' in the full file
-            sorry_line_num = -1
-            # Use a different variable for the inner loop to avoid shadowing
-            for line_index, file_line in enumerate(full_file_lines):
-                if added_line_content == file_line.strip():
-                    sorry_line_num = line_index + 1
-                    break
-            
-            if sorry_line_num == -1:
+            if sorry_line_num > len(full_file_lines):
                 print(f"⚠️ Could not find the added sorry line in the full file: {current_file}", file=sys.stderr)
                 continue
 
