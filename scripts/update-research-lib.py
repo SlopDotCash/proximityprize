@@ -28,7 +28,9 @@ def untracked_research_lean(root: Path) -> list[str]:
     """Lean files `git ls-files` will not import until they are staged."""
     raw = git_bytes(
         root, 'ls-files', '--others', '--exclude-standard', '-z', '--', RESEARCH_LEAN)
-    return sorted(path.decode() for path in raw.split(b'\0') if path)
+    # Excluded paths (including the generated target itself) are never
+    # imported, so an untracked copy must not block regeneration.
+    return sorted({path.decode() for path in raw.split(b'\0') if path} - EXCLUDED)
 
 
 # A path component that is not a plain Lean identifier (a hyphen, a dot, a

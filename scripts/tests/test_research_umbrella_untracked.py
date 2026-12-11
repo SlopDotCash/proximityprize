@@ -70,6 +70,14 @@ class ResearchUmbrellaUntracked(unittest.TestCase):
         self.assertIn('git add ArkLib/Research/ProximityGap/Frontier/Untracked.lean\n', message)
         self.assertNotIn('git add ArkLib/Research/ProximityGap/All.lean', message)
 
+    def test_untracked_excluded_files_do_not_block_regeneration(self):
+        scratch = self.root / 'ArkLib/Research/ProximityGap/Scratch/TmpCheck.lean'
+        scratch.parent.mkdir(parents=True)
+        scratch.write_text('theorem scratch : True := trivial\n')
+        self.assertEqual(updater.update(self.root), 0)
+        text = (self.root / updater.TARGET).read_text()
+        self.assertNotIn('TmpCheck', text)
+
     def test_staged_module_is_imported(self):
         hidden = self.root / 'ArkLib/Research/ProximityGap/Frontier/Staged.lean'
         hidden.write_text('theorem staged : True := trivial\n')
