@@ -49,7 +49,18 @@ PYTHON
 
 # 2.1 Check for executable bit on Lean files
 
-executable_files="$(find . -name '*.lean' -type f \( -perm -u=x -o -perm -g=x -o -perm -o=x \))"
+# Tracked files only, like the case-clash check below: a bare `find .`
+# also scans `.lake/` dependency checkouts and untracked scratch files,
+# whose executable bits say nothing about this repository.
+executable_files="$(git ls-files -z -- '*.lean' | python3 -c '
+import os
+import sys
+
+for path in sys.stdin.buffer.read().split(b"\0"):
+    if path and os.path.isfile(path) and not os.path.islink(path) \
+            and os.stat(path).st_mode & 0o111:
+        print(os.fsdecode(path))
+')"
 
 if [[ -n "$executable_files" ]]
 then
