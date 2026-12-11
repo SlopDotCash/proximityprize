@@ -221,6 +221,29 @@ class DocumentationBoundaryTests(unittest.TestCase):
                              ["Broken link in example.md: missing.png",
                               "Broken link in example.md: missing-empty-alt.png"])
 
+    def test_link_escaping_repository_is_broken_even_when_target_exists(self):
+        # A link that resolves outside the repository is broken for every
+        # reader of the repository, even when the escaping path happens to
+        # exist on the machine running the check (e.g. ../../etc/passwd
+        # from docs/ on a Linux CI runner).
+        outside = Path(self.temp.name).parent / "outside-target-1900.md"
+        outside.write_text("", encoding="utf-8")
+        self.addCleanup(outside.unlink, missing_ok=True)
+        docs = self.root / "docs"
+        docs.mkdir()
+        (self.root / "exists.md").write_text("", encoding="utf-8")
+        doc = docs / "example.md"
+        doc.write_text(
+            "[escape](../../outside-target-1900.md)\n"
+            "[inside](../exists.md)\n",
+            encoding="utf-8",
+        )
+        with patch.object(self.checker, "tracked_markdown_files", return_value=[doc]):
+            self.assertEqual(
+                self.checker.check_markdown_links(),
+                ["Broken link in docs/example.md: ../../outside-target-1900.md"],
+            )
+
     def test_claude_symlink_checks(self):
         self.assertEqual(self.checker.check_claude_symlink(), ["Missing AGENTS.md"])
         self.checker.AGENTS_PATH.write_text("# Agents\n", encoding="utf-8")
