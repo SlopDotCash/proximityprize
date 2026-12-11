@@ -230,5 +230,28 @@ class PositiveIntValidation(unittest.TestCase):
             self.assertEqual(metadata_module.load_metadata(path), VALID)
 
 
+class FractionalMetadataTests(unittest.TestCase):
+    def test_valid_metadata_passes(self):
+        self.assertEqual(metadata.validate_metadata(valid_metadata())["run"]["id"], 123)
+
+    def test_fractional_run_id_is_rejected_not_truncated(self):
+        payload = valid_metadata()
+        payload["run"]["id"] = 123.9
+        with self.assertRaises(metadata.MetadataError):
+            metadata.validate_metadata(payload)
+
+    def test_infinite_cores_is_a_metadata_error_not_a_crash(self):
+        payload = valid_metadata()
+        payload["runner"]["cores"] = float("inf")
+        with self.assertRaises(metadata.MetadataError):
+            metadata.validate_metadata(payload)
+
+    def test_boolean_schema_version_is_rejected(self):
+        payload = copy.deepcopy(valid_metadata())
+        payload["schema_version"] = True
+        with self.assertRaises(metadata.MetadataError):
+            metadata.validate_metadata(payload)
+
+
 if __name__ == "__main__":
     unittest.main()
