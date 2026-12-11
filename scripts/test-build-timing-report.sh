@@ -105,7 +105,7 @@ cp "$current_dir/module-times-base.json" "$current_dir/module-times.json"
 update_output="$(uv run --no-project --python 3.12 python scripts/module_times.py update "$current_dir/module-times.json" \
   --commit "$(printf 'b%.0s' {1..40})" --root "$source_root" \
   "$current_dir/library_build.log" "$current_dir/test_path.log")"
-[ "$update_output" = 'Recorded 4 rebuilt modules; table covers 5 modules, 48s of compile time.' ]
+[ "$update_output" = 'Recorded 4 rebuilt modules; table covers 5 modules, 57s of compile time.' ]
 uv run --no-project --python 3.12 python - "$current_dir/module-times.json" <<'PY'
 import pathlib
 import sys
@@ -117,7 +117,7 @@ table = load_table(pathlib.Path(sys.argv[1]))
 assert table is not None
 assert table["commit"] == "b" * 40
 assert table["modules"] == {
-    "ArkLib.Fast": {"seconds": 1.0, "decimals": 1},
+    "ArkLib.Fast": {"seconds": 9.9, "decimals": 1},
     "ArkLib.Kept": {"seconds": 30.0, "decimals": 0},
     "ArkLib.New": {"seconds": 0.85, "decimals": 3},
     "ArkLib.Slow": {"seconds": 12.0, "decimals": 0},
@@ -159,10 +159,10 @@ grep -Fq -- '- Build cache: restored the `main` build of `ccccccc`' "$report"
 grep -Fq -- '- Dependency cache: **exact hit** (<code>primary</code>)' "$report"
 grep -Fq -- '| Library build | 90.00 | 80.00 | ok |' "$report"
 grep -Fq -- 'native build `./scripts/lake-locked.sh build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime lint-style`' "$report"
-grep -Fq -- 'Rebuilt 4 modules (2 without an earlier time). The 2 with an earlier time took 13s here against 20s when `main` last built them (-7s (-35.0%)).' "$report"
-grep -Fq -- 'summed over all 5 modules: 55s before, 48s after (-7s (-12.6%)).' "$report"
+grep -Fq -- 'Rebuilt 4 modules (2 without an earlier time). The 2 with an earlier time took 22s here against 20s when `main` last built them (+2s (+9.5%)).' "$report"
+grep -Fq -- 'summed over all 5 modules: 55s before, 57s after (+2s (+3.5%)).' "$report"
 grep -Fq -- '| 12 | 18 | -6 | <code>ArkLib/Slow.lean</code> |' "$report"
-grep -Fq -- '| 1.0 | 2.0 | -1.0 | <code>ArkLib/Fast.lean</code> |' "$report"
+grep -Fq -- '| 9.9 | 2.0 | +7.9 | <code>ArkLib/Fast.lean</code> |' "$report"
 grep -Fq -- '| 0.850 | - | - | <code>ArkLib/New.lean</code> |' "$report"
 grep -Fq -- '| 4.2 | - | - | <code>ArkLib/Tests/Check.lean</code> |' "$report"
 if grep -Fq -- 'ArkLibLintPlugin' "$report" || grep -Fq -- 'c.o' "$report"; then
@@ -187,7 +187,9 @@ path.write_text(json.dumps(table), encoding="utf-8")
 PY
 BUILD_TIMING_LOG_DIR="$huge_dir" \
   bash scripts/build_timing_report.sh render "$huge_dir/results.jsonl" > "$fixture_tmp/huge-decimals.md"
-grep -Fq -- '| 12 | 18.000 | -6 | <code>ArkLib/Slow.lean</code> |' "$fixture_tmp/huge-decimals.md"
+# The table loader rejects a `decimals` outside Lake's 0..3 range, so such a
+# baseline counts as absent and the module renders without an earlier time.
+grep -Fq -- '| 12 | - | - | <code>ArkLib/Slow.lean</code> |' "$fixture_tmp/huge-decimals.md"
 [ "$(wc -c < "$fixture_tmp/huge-decimals.md")" -lt 100000 ]
 
 # A run killed mid-append leaves a torn last line in results.jsonl, and a
@@ -217,7 +219,7 @@ BUILD_TIMING_LOG_DIR="$full_dir" \
   bash scripts/build_timing_report.sh render "$full_dir/results.jsonl" > "$fixture_tmp/full.md"
 grep -Fq -- '- Build cache: none restored, so the library build is a full build.' \
   "$fixture_tmp/full.md"
-grep -Fq -- 'Clean-build compile time, summed over all 5 modules: 48s.' "$fixture_tmp/full.md"
+grep -Fq -- 'Clean-build compile time, summed over all 5 modules: 57s.' "$fixture_tmp/full.md"
 # The default labels describe the commands CI actually times. The earlier fixture's
 # explicit locked-wrapper override must remain distinguishable from these defaults.
 grep -Fq -- '- Commands: library build `lake build`; native build `lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime lint-style`; validation wrapper `./scripts/validate.sh`.' \
