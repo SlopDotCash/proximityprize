@@ -109,7 +109,7 @@ jobs:
         id: verdict
         run: |
           VERDICT="needs_research"
-          if jq -e . "$WORKDIR/verdict.json" >/dev/null 2>&1; then
+          if jq -e 'type == "object"' "$WORKDIR/verdict.json" >/dev/null 2>&1; then
             V=$(jq -r '.verdict // empty' "$WORKDIR/verdict.json")
             case "$V" in
               malicious|auto_merge|needs_research) VERDICT="$V" ;;
@@ -195,7 +195,7 @@ jobs:
         if: steps.verdict.outputs.verdict == 'needs_research'
         run: |
           FINAL="manual_review"
-          if jq -e . "$WORKDIR/research_verdict.json" >/dev/null 2>&1; then
+          if jq -e 'type == "object"' "$WORKDIR/research_verdict.json" >/dev/null 2>&1; then
             V=$(jq -r '.verdict // empty' "$WORKDIR/research_verdict.json")
             case "$V" in merge|manual_review) FINAL="$V" ;; esac
           else
