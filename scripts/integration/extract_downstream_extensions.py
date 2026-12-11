@@ -48,14 +48,14 @@ SEMANTIC_KINDS = DECL_KINDS | {
     "initialize", "builtin_initialize", "declare_syntax_cat", "simproc",
 }
 MODIFIERS = {
-    "private", "protected", "public", "noncomputable", "partial", "unsafe",
-    "meta", "scoped", "local",
+    "private", "protected", "public", "noncomputable", "nonrec", "partial",
+    "unsafe", "meta", "scoped", "local",
 }
 NAME = r"(?:«[^»\n]+»|[\w][\w'!?]*)(?:\.(?:«[^»\n]+»|[\w][\w'!?]*))*"
 NAME_RE = re.compile(NAME, re.UNICODE)
 START_RE = re.compile(
     r"^(?:@\[|#\w+\b|(?:theorem|lemma|def|abbrev|structure|inductive|class|"
-    r"instance|opaque|axiom|alias|private|protected|public|noncomputable|partial|"
+    r"instance|opaque|axiom|alias|private|protected|public|noncomputable|nonrec|partial|"
     r"unsafe|meta|scoped|local|namespace|section|end|universe|universes|variable|"
     r"variables|include|omit|open|export|attribute|set_option|macro|macro_rules|"
     r"syntax|notation|notation3|infix|infixl|infixr|prefix|postfix|elab|elab_rules|"
@@ -192,6 +192,13 @@ def head_info(masked: str) -> tuple[str, str | None, bool, str]:
     tail = remaining[match.end():].lstrip()
     name_match = NAME_RE.match(tail) if kind in DECL_KINDS | {"namespace", "section", "end"} else None
     name = name_match.group(0) if name_match else None
+    # `class inductive Foo` declares Foo, not a class named `inductive`:
+    # every class-inductive in a namespace would otherwise share one name.
+    if kind == "class" and name == "inductive":
+        inductive_tail = tail[len("inductive"):].lstrip()
+        inductive_match = NAME_RE.match(inductive_tail)
+        if inductive_match:
+            name = inductive_match.group(0)
     # `instance (x : X) : ...` and `instance : ...` are anonymous.
     if kind == "instance" and name in {"where", "priority"}:
         name = None
