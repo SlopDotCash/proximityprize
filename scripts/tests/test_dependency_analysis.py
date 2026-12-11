@@ -245,6 +245,28 @@ class DependencyAnalysisTests(unittest.TestCase):
         self.assertNotIn("DataExtra", text)
         self.assertNotIn("Database", text)
 
+    def test_top_level_graph_escapes_quotes_in_category_names(self):
+        with tempfile.TemporaryDirectory() as td:
+            data = {
+                "nodes": [
+                    {"id": 'ArkLib.«Data"X\\Y».Basic', "type": "internal"},
+                    {"id": "ArkLib.Algebra.Group", "type": "internal"},
+                ],
+                "edges": [
+                    {
+                        "source": 'ArkLib.«Data"X\\Y».Basic',
+                        "target": "ArkLib.Algebra.Group",
+                    }
+                ],
+            }
+            json_file = Path(td) / "deps.json"
+            json_file.write_text(json.dumps(data), encoding="utf-8")
+            dot_file = Path(td) / "top_level.dot"
+            gtlg.generate_top_level_graph(str(json_file), str(dot_file))
+            dot_content = dot_file.read_text(encoding="utf-8")
+            self.assertIn('\\"', dot_content)
+            self.assertNotIn('"«Data"X', dot_content)
+
 
 if __name__ == "__main__":
     unittest.main()

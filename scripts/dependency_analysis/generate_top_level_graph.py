@@ -9,6 +9,17 @@ import json
 import argparse
 from collections import defaultdict
 
+
+def _dot_escape(value: str) -> str:
+    """Escape a category name for a quoted DOT string."""
+    return (
+        value.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+    )
+
+
 def generate_top_level_graph(json_file: str, output_file: str):
     """Generate a simplified top-level dependency graph."""
     with open(json_file, 'r', encoding='utf-8') as f:
@@ -50,14 +61,15 @@ def generate_top_level_graph(json_file: str, output_file: str):
         # Add category nodes
         for category in sorted(categories.keys()):
             count = len(categories[category])
-            f.write(f'  "{category}" [label="{category}\\n({count} modules)", fillcolor=lightgreen];\n')
+            escaped = _dot_escape(category)
+            f.write(f'  "{escaped}" [label="{escaped}\\n({count} modules)", fillcolor=lightgreen];\n')
 
         f.write("\n")
 
         # Add edges between categories
         for source_cat, target_cats in top_level_graph.items():
             for target_cat in sorted(target_cats):
-                f.write(f'  "{source_cat}" -> "{target_cat}";\n')
+                f.write(f'  "{_dot_escape(source_cat)}" -> "{_dot_escape(target_cat)}";\n')
 
         f.write("}\n")
 
