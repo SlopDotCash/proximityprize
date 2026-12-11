@@ -53,6 +53,19 @@ class ReviewContextTests(unittest.TestCase):
             ["b", "a", "c"],
         )
 
+    def test_external_refs_fall_back_to_doi(self):
+        # Several committed entries (e.g. AGGLZ25) carry a DOI but no URL;
+        # dropping them leaves the review with no external reference at all.
+        payload = {"entries": {
+            "DoiOnly": {"url": "", "doi": "10.19086/aic.2025.8"},
+            "Both": {"url": "https://example.org/paper", "doi": "10.1000/xyz"},
+            "Neither": {"url": "", "doi": ""},
+        }}
+        self.assertEqual(
+            review_context.build_external_refs(["DoiOnly", "Both", "Neither"], payload),
+            ["https://doi.org/10.19086/aic.2025.8", "https://example.org/paper"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

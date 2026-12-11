@@ -75,6 +75,11 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
         if not isinstance(entry, dict):
             continue
         url = str(entry.get("url", "")).strip()
+        if not url:
+            # Several committed entries carry a DOI but no URL; the DOI
+            # resolver is their external reference, not no reference.
+            doi = str(entry.get("doi", "")).strip()
+            url = f"https://doi.org/{doi}" if doi else ""
         if url:
             refs.append(url)
     return refs
