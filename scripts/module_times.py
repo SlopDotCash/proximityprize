@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import pathlib
 import re
 from typing import Any
@@ -78,6 +79,20 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
         return None
     if not isinstance(table.get("modules"), dict):
         return None
+    for entry in table["modules"].values():
+        if not isinstance(entry, dict):
+            return None
+        seconds = entry.get("seconds")
+        decimals = entry.get("decimals")
+        if (
+            isinstance(seconds, bool)
+            or not isinstance(seconds, (int, float))
+            or not math.isfinite(seconds)
+            or seconds < 0
+        ):
+            return None
+        if isinstance(decimals, bool) or not isinstance(decimals, int) or decimals < 0:
+            return None
     return table
 
 
