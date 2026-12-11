@@ -3,7 +3,7 @@
 
 Checks:
 1. `CLAUDE.md` is a symlink to `AGENTS.md`, including Git text checkouts
-2. Local markdown links in maintained documentation resolve
+2. Local markdown links and images in maintained documentation resolve
 3. No Markdown files remain under ArkLib
 
 Exit code 0 if all checks pass, 1 otherwise.
@@ -20,7 +20,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CLAUDE_PATH = REPO_ROOT / "CLAUDE.md"
 AGENTS_PATH = REPO_ROOT / "AGENTS.md"
 
-MARKDOWN_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
+# Images are links with a `!` prefix; their local targets must resolve too.
+MARKDOWN_LINK_RE = re.compile(r"(?:!\[[^\]]*\]|\[[^\]]+\])\(([^)]+)\)")
 FENCE_START_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 INLINE_CODE_RE = re.compile(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)")
 
@@ -145,7 +146,7 @@ def check_claude_symlink() -> list[str]:
 
 def resolve_link(source_file: Path, raw_target: str) -> Path | None:
     target = raw_target.strip().strip("`")
-    if not target or "://" in target or target.startswith("mailto:"):
+    if not target or "://" in target or target.startswith(("mailto:", "data:")):
         return None
 
     path_part = target.split("#", 1)[0].strip()
