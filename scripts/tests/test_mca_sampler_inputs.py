@@ -17,6 +17,11 @@ class SamplerInputs(unittest.TestCase):
             with self.subTest(q=q, n=n, k=k), self.assertRaises(ValueError):
                 sampler.vandermonde_codewords(q, n, k)
 
+    def test_codebook_size_is_capped_before_allocation(self):
+        for q, n, k in ((101, 12, 3), (1000003, 2, 2)):
+            with self.subTest(q=q, n=n, k=k), self.assertRaises(ValueError):
+                sampler.vandermonde_codewords(q, n, k)
+
     def test_cli_rejects_invalid_reports_before_creating_artifact(self):
         source = Path(sampler.__file__)
         for q, pairs in ((9, 1), (5, 0)):

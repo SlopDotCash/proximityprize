@@ -40,12 +40,19 @@ from pathlib import Path
 import numpy as np
 
 
+# The sampler materializes all q^k codewords; cap the codebook so a valid
+# prime field cannot request an unbounded allocation.
+MAX_CODEWORDS = 1 << 18
+
+
 def validate_parameters(q: int, n: int, k: int, pairs_per_family: int | None = None) -> None:
     """Require the prime-field RS model before allocating or reporting samples."""
-    if q < 2 or any(q % divisor == 0 for divisor in range(2, math.isqrt(q) + 1)):
-        raise ValueError("q must be prime; integer arithmetic modulo q is not an extension field")
     if not 1 <= k <= n <= q:
         raise ValueError("require 1 <= k <= n <= q for an injective RS evaluation domain")
+    if k > 18 or q > MAX_CODEWORDS or q**k > MAX_CODEWORDS:
+        raise ValueError(f"q^k codebook exceeds the sampler limit of {MAX_CODEWORDS} codewords")
+    if q < 2 or any(q % divisor == 0 for divisor in range(2, math.isqrt(q) + 1)):
+        raise ValueError("q must be prime; integer arithmetic modulo q is not an extension field")
     if pairs_per_family is not None and pairs_per_family <= 0:
         raise ValueError("pairs-per-family must be positive to report a sampled lower bound")
 
