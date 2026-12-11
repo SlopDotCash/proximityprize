@@ -199,9 +199,11 @@ def resolve_link(source_file: Path, raw_target: str) -> Path | None:
     if not target or "://" in target or target.startswith(("mailto:", "data:")):
         return None
 
-    # Markdown destinations are URL-encoded (e.g. my%20file.md names
-    # "my file.md"); decode before checking the path on disk.
-    path_part = unquote(target.split("#", 1)[0].strip())
+    # A query (e.g. GitHub's ?plain=1) and fragment address a view of the
+    # linked file; neither is part of its path. Markdown destinations are
+    # URL-encoded (e.g. my%20file.md names "my file.md"); decode after
+    # splitting so an encoded %3F or %23 stays part of the file name.
+    path_part = unquote(target.split("#", 1)[0].split("?", 1)[0].strip())
     if not path_part:
         return None
 
