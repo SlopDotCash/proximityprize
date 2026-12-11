@@ -610,8 +610,8 @@ PLACEBO_DECL_RE = re.compile(
 
 # Brackets that may carry binder/type colons we must skip when locating the
 # top-level statement colon.
-_BRACKET_OPEN = {"(": ")", "[": "]", "{": "}", "⟨": "⟩"}
-_BRACKET_CLOSE = {")", "]", "}", "⟩"}
+_BRACKET_OPEN = {"(": ")", "[": "]", "{": "}", "⟨": "⟩", "⦃": "⦄"}
+_BRACKET_CLOSE = {")", "]", "}", "⟩", "⦄"}
 
 
 class Pin(NamedTuple):
