@@ -71,7 +71,7 @@ DECL_RE = re.compile(
         (?P<indent>\s*)
         (?:@\[[^\]]*\]\s*)*
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
-         |partial\s+|mutual\s+)*
+         |partial\s+|mutual\s+|local\s+|scoped\s+)*
         (?P<kind>theorem|lemma|def|abbrev|alias|structure|inductive
                  |instance|class|opaque|axiom)
         (?![A-Za-z0-9_'])
