@@ -24,6 +24,19 @@ LIB = "ArkLib/Data/Lib.lean"
 
 
 class ParseImports(unittest.TestCase):
+    def test_keeps_imports_whose_module_name_is_on_the_next_line(self):
+        # Lean's import symbol consumes the newline, so the module name (or
+        # `all`) may sit on the following line -- the research-boundary and
+        # consolidation checks already read it that way. Dropping the edge
+        # would leave the importer out of the rebuild selection when the
+        # imported module changes.
+        text = (
+            "import\n  ArkLib.Research.ProximityGap.A\n"
+            "public import\n  ArkLib.Data.Lib\n"
+            "import all\n  ArkLib.Research.ProximityGap.C\n"
+            "import\n  all ArkLib.Research.ProximityGap.D\n")
+        self.assertEqual(audit.parse_imports(text), [A, LIB, C, D])
+
     def test_keeps_arklib_imports_in_every_form(self):
         text = (
             "/- header -/\n"
