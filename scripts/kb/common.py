@@ -45,11 +45,37 @@ class BibEntry:
         return result
 
 
+def _read_braced_body(text: str, start: int) -> tuple[str, int]:
+    """Return the body after an opening brace and the index past its close."""
+
+    depth = 1
+    in_quote = False
+    i = start
+    while i < len(text) and depth > 0:
+        char = text[i]
+        prev = text[i - 1] if i > 0 else ""
+        if char == '"' and prev != "\\":
+            in_quote = not in_quote
+        elif not in_quote:
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+        i += 1
+    return text[start : i - 1], i
+
+
 def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
-    """Parse a BibTeX file using a small brace-aware parser."""
+    """Parse a BibTeX file using a small brace-aware parser.
+
+    ``@string`` definitions are macros, not entries: a bare field value
+    naming one expands to its definition. ``@comment`` and ``@preamble``
+    blocks are skipped rather than catalogued as entries.
+    """
 
     text = path.read_text(encoding="utf-8")
     entries: list[BibEntry] = []
+    macros: dict[str, str] = {}
     i = 0
     while True:
         start = text.find("@", i)
@@ -67,6 +93,11 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         if i >= len(text) or text[i] != "{":
             continue
         i += 1
+        if entry_type in ("string", "comment", "preamble"):
+            body, i = _read_braced_body(text, i)
+            if entry_type == "string":
+                macros.update(parse_bib_fields(body, macros))
+            continue
         key_start = i
         while i < len(text) and text[i] != ",":
             i += 1
@@ -74,28 +105,14 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         if i >= len(text):
             break
         i += 1
-        body_start = i
-        depth = 1
-        in_quote = False
-        while i < len(text) and depth > 0:
-            char = text[i]
-            prev = text[i - 1] if i > 0 else ""
-            if char == '"' and prev != "\\":
-                in_quote = not in_quote
-            elif not in_quote:
-                if char == "{":
-                    depth += 1
-                elif char == "}":
-                    depth -= 1
-            i += 1
-        body = text[body_start : i - 1]
-        fields = parse_bib_fields(body)
+        body, i = _read_braced_body(text, i)
+        fields = parse_bib_fields(body, macros)
         if key:
             entries.append(BibEntry(key=key, entry_type=entry_type, fields=fields))
     return entries
 
 
-def parse_bib_fields(body: str) -> dict[str, str]:
+def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[str, str]:
     """Parse the comma-separated field list inside one BibTeX entry."""
 
     fields: dict[str, str] = {}
@@ -123,13 +140,31 @@ def parse_bib_fields(body: str) -> dict[str, str]:
         while i < len(body) and body[i].isspace():
             i += 1
 
-        value, i = parse_bib_value(body, i)
+        value, i = parse_bib_value(body, i, macros)
+        # BibTeX concatenates value parts with `#`.
+        while True:
+            j = i
+            while j < len(body) and body[j].isspace():
+                j += 1
+            if j >= len(body) or body[j] != "#":
+                break
+            j += 1
+            while j < len(body) and body[j].isspace():
+                j += 1
+            part, i = parse_bib_value(body, j, macros)
+            value += part
         fields[name] = normalize_space(value)
     return fields
 
 
-def parse_bib_value(text: str, start: int) -> tuple[str, int]:
-    """Parse one BibTeX field value starting at ``start``."""
+def parse_bib_value(
+    text: str, start: int, macros: dict[str, str] | None = None
+) -> tuple[str, int]:
+    """Parse one BibTeX field value starting at ``start``.
+
+    A bare value naming a ``@string`` macro expands to its definition;
+    braced or quoted text is literal.
+    """
 
     if start >= len(text):
         return "", start
@@ -141,9 +176,12 @@ def parse_bib_value(text: str, start: int) -> tuple[str, int]:
         return parse_quoted_value(text, start)
 
     i = start
-    while i < len(text) and text[i] not in ",\n":
+    while i < len(text) and text[i] not in ",\n#":
         i += 1
-    return text[start:i].strip(), i
+    value = text[start:i].strip()
+    if macros:
+        value = macros.get(value.lower(), value)
+    return value, i
 
 
 def parse_braced_value(text: str, start: int) -> tuple[str, int]:
