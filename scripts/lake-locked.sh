@@ -74,6 +74,39 @@ owner_alive() {
   [[ "$owner_pid" =~ ^[0-9]+$ ]] && (( owner_pid > 0 )) && kill -0 "$owner_pid" 2>/dev/null
 }
 
+# Steal claims held by this process, removed by release_all if it is
+# interrupted mid-steal.
+STEAL_CLAIMS=()
+
+# steal_stale_lock <lockdir> <label> — remove a lock whose heartbeat is stale
+# and whose owner is dead, under a per-incarnation claim. Without the claim
+# two waiters can both pass the stale check on the same dead lock: the first
+# removes and retakes it, then the second's already-decided `rm -rf` deletes
+# the first's fresh lock and both run lake holding the "exclusive" lock. The
+# claim name carries the stale owner's pid and heartbeat, so a claim left by
+# a waiter killed mid-steal can only block stealing that same dead
+# incarnation, never a later holder's lock. The lock is re-checked under the
+# claim, so a lock released and retaken by a live holder is never removed.
+steal_stale_lock() {
+  local lock="$1" label="$2" owner_pid heartbeat claim age
+  owner_pid="$(awk 'NR == 1 { print $1 }' "$lock/owner" 2>/dev/null || true)"
+  heartbeat="$(cat "$lock/heartbeat" 2>/dev/null || true)"
+  [[ "$owner_pid" =~ ^[0-9]+$ ]] || owner_pid=0
+  [[ "$heartbeat" =~ ^[0-9]+$ ]] || heartbeat=0
+  claim="$lock.steal-$owner_pid-$heartbeat"
+  mkdir "$claim" 2>/dev/null || return 1
+  STEAL_CLAIMS+=("$claim")
+  if [[ -d "$lock" ]]; then
+    age="$(lock_age "$lock")"
+    if (( age > STALE )) && ! owner_alive "$lock"; then
+      echo "lake-locked: stealing stale $label lock (heartbeat ${age}s old)" >&2
+      rm -rf "$lock" 2>/dev/null || true
+    fi
+  fi
+  rm -rf "$claim" 2>/dev/null || true
+  return 0
+}
+
 # acquire <lockdir> <label> — blocks until the lock is held.
 acquire() {
   local lock="$1" label="$2" started waited age
@@ -88,9 +121,11 @@ acquire() {
     [[ -d "$lock" ]] || continue
     age="$(lock_age "$lock")"
     if (( age > STALE )) && ! owner_alive "$lock"; then
-      echo "lake-locked: stealing stale $label lock (heartbeat ${age}s old)" >&2
-      rm -rf "$lock" 2>/dev/null || true
-      continue
+      # Another waiter may hold the steal claim; then fall through to the
+      # wait below instead of spinning on the claim.
+      if steal_stale_lock "$lock" "$label"; then
+        continue
+      fi
     fi
     waited=$(( $(now_s) - started ))
     if (( waited > TIMEOUT )); then
@@ -114,6 +149,9 @@ release_all() {
   done
   local l
   for l in "${HELD_LOCKS[@]:-}"; do
+    [[ -n "$l" ]] && rm -rf "$l" 2>/dev/null || true
+  done
+  for l in "${STEAL_CLAIMS[@]:-}"; do
     [[ -n "$l" ]] && rm -rf "$l" 2>/dev/null || true
   done
 }
@@ -151,8 +189,7 @@ while [[ -z "$SLOT_LOCK" ]]; do
       break
     fi
     if [[ -d "$slot" ]] && (( $(lock_age "$slot") > STALE )) && ! owner_alive "$slot"; then
-      echo "lake-locked: stealing stale build slot $slot" >&2
-      rm -rf "$slot" 2>/dev/null || true
+      steal_stale_lock "$slot" "build slot" || true
     fi
   done
   [[ -z "$SLOT_LOCK" ]] && sleep 5
