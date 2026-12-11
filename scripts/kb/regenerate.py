@@ -4,6 +4,10 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
+import os
+from pathlib import Path
+import tempfile
 
 from common import (
     DEFAULT_BIB_PATH,
@@ -37,27 +41,67 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _publish_generated(outputs: list[tuple[Path, Callable[[Path], None]]]) -> None:
+    """Publish a generated set without leaving it half-refreshed.
+
+    Every target directory is created first, then each payload is written
+    to a temp file in its target directory; the temps are renamed into
+    place only once all of them have been written successfully. If any
+    temp write fails, the temps are removed and the previous set stays
+    untouched.
+    """
+
+    for target, _write in outputs:
+        target.parent.mkdir(parents=True, exist_ok=True)
+    temps: list[tuple[Path, Path]] = []
+    try:
+        for target, write in outputs:
+            fd, name = tempfile.mkstemp(
+                dir=target.parent, prefix=f".{target.name}.", suffix=".tmp"
+            )
+            os.close(fd)
+            temp = Path(name)
+            temps.append((temp, target))
+            write(temp)
+            mode = target.stat().st_mode & 0o777 if target.exists() else 0o644
+            temp.chmod(mode)
+    except BaseException:
+        for temp, _target in temps:
+            temp.unlink(missing_ok=True)
+        raise
+    for temp, target in temps:
+        os.replace(temp, target)
+
+
 def main() -> int:
     """Entry point."""
 
     args = parse_args()
 
-    # Build every derived payload before writing any of them: a failure
-    # part-way (for example in declaration extraction) must not leave the
-    # generated tree half-updated, with fresh references beside stale
-    # declarations.
+    # Compute every generated payload before writing any of them: if an
+    # extractor or the report builder fails, the previously generated set
+    # stays intact instead of being left half-refreshed (new references
+    # beside stale citations/declarations).
     references = build_payload(DEFAULT_BIB_PATH)
+
     keys = sorted(references["entries"])
     citations = extract_citations(DEFAULT_LEAN_ROOTS, keys)
     citations["reference_source"] = DEFAULT_REFERENCES_JSON.relative_to(REPO_ROOT).as_posix()
+
     declarations = extract_declarations(DEFAULT_LEAN_ROOTS)
     dedup_report = build_report(declarations) + "\n"
 
-    write_json(DEFAULT_REFERENCES_JSON, references)
-    write_json(DEFAULT_CITATIONS_JSON, citations)
-    write_json(DEFAULT_DECLARATIONS_JSON, declarations)
-    DEFAULT_DEDUP_REPORT.parent.mkdir(parents=True, exist_ok=True)
-    DEFAULT_DEDUP_REPORT.write_text(dedup_report, encoding="utf-8")
+    _publish_generated(
+        [
+            (DEFAULT_REFERENCES_JSON, lambda path: write_json(path, references)),
+            (DEFAULT_CITATIONS_JSON, lambda path: write_json(path, citations)),
+            (DEFAULT_DECLARATIONS_JSON, lambda path: write_json(path, declarations)),
+            (
+                DEFAULT_DEDUP_REPORT,
+                lambda path: path.write_text(dedup_report, encoding="utf-8"),
+            ),
+        ]
+    )
 
     print(f"Regenerated {DEFAULT_REFERENCES_JSON.relative_to(REPO_ROOT)}")
     print(f"Regenerated {DEFAULT_CITATIONS_JSON.relative_to(REPO_ROOT)}")
