@@ -126,10 +126,12 @@ render_report() {
 
   uv run --no-project --python 3.12 python - "$results_file" <<'PY'
 import json
+import math
 import html
 import os
 import pathlib
 import sys
+from typing import Any
 
 sys.path.insert(0, str(pathlib.Path("scripts").resolve()))
 from build_timing_metadata import MetadataError, load_metadata
@@ -163,14 +165,51 @@ display = {
 ordered_labels = ["library_build", "native_build", "test_path"]
 
 
+def _is_record(record: Any) -> bool:
+    """A usable timing row: the label and numbers `render` reads, with sane types.
+
+    Anything else (a missing key, a string where a number belongs, a negative
+    or non-finite time) is not a measurement the report can consume: `seconds`
+    dies on it with `KeyError`/`TypeError` and `fmt` with `TypeError` — while
+    the good rows in the same file would still render. `json.loads` accepts
+    the literals `NaN`/`Infinity`/`-Infinity`, so finiteness must be checked
+    explicitly: `isinstance` and `< 0` both pass them.
+    """
+    if not isinstance(record, dict):
+        return False
+    if not isinstance(record.get("label"), str) or not record["label"]:
+        return False
+    for key in ("real", "user", "sys"):
+        value = record.get(key)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return False
+        if value < 0 or not math.isfinite(value):
+            return False
+    if isinstance(record.get("exit_code"), bool) or not isinstance(record.get("exit_code"), int):
+        return False
+    if "measured" in record and not isinstance(record["measured"], bool):
+        return False
+    return True
+
+
 def load_records(path: pathlib.Path) -> dict[str, dict]:
     records = {}
     if not path.exists():
         return records
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         if not line.strip():
             continue
-        record = json.loads(line)
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            # A run killed mid-append leaves a torn last line; the rows before
+            # it are still measurements, so skip the line with a warning
+            # instead of aborting the whole report.
+            print(f"warning: skipping an unreadable timing row in {path}", file=sys.stderr)
+            continue
+        if not _is_record(record):
+            print(f"warning: skipping a malformed timing row in {path}", file=sys.stderr)
+            continue
         records[record["label"]] = record
     return records
 

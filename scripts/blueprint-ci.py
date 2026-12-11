@@ -58,7 +58,9 @@ def wait_for_job(name, fetch=fetch_run_jobs, timeout=2700, interval=15, sleep=ti
     while True:
         try:
             jobs = fetch()
-        except OSError as error:  # a transient API failure; the timeout still bounds the wait
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            # A transient API failure (including a malformed payload); the
+            # timeout still bounds the wait.
             print(f"Could not read the run's jobs yet: {error}", file=sys.stderr)
             jobs = []
         for job in jobs:
@@ -71,24 +73,39 @@ def wait_for_job(name, fetch=fetch_run_jobs, timeout=2700, interval=15, sleep=ti
 
 
 def require_plain_path(project, relative):
-    """Reject symlinked files and ancestors before reading or writing build paths."""
+    """Reject symlinked or hard-linked build paths before reading or writing them.
+
+    A hard link has no target to inspect, but a generated file with more
+    than one link is also reachable from outside the output tree, so
+    staging it would copy that outside file into the artifact.
+    """
     path = project
     for part in relative.parts:
         path = path / part
         if path.is_symlink():
             raise ValueError(f"Generated output path is a symlink: {path.relative_to(project)}")
+        if path.is_file() and path.stat().st_nlink > 1:
+            raise ValueError(f"Generated output path is a hard link: {path.relative_to(project)}")
 
 
-def require_web_tree(project, relative):
+def require_web_tree(project, relative, require_index=True):
     require_plain_path(project, relative)
     source = project / relative
     if not source.is_dir():
         raise ValueError(f"Missing generated output: {relative}")
+    if require_index:
+        require_plain_path(project, relative / "index.html")
+        if not (source / "index.html").is_file():
+            raise ValueError(f"Missing generated output: {relative}/index.html")
     for path in source.rglob("*"):
         # A FIFO or device is not generated output either: copytree would
         # block opening it instead of staging the artifact.
-        if (path.is_symlink() or not (path.is_dir() or path.is_file())
-                or {".git", ".lake"}.intersection(path.relative_to(project).parts)):
+        if (
+            path.is_symlink()
+            or not (path.is_dir() or path.is_file())
+            or (path.is_file() and path.stat().st_nlink > 1)
+            or {".git", ".lake"}.intersection(path.relative_to(project).parts)
+        ):
             raise ValueError(f"Unexpected generated output: {path.relative_to(project)}")
 
 
@@ -107,7 +124,10 @@ def render_blueprint(project, run=subprocess.run):
                      site, site / "blueprint", site / "blueprint.pdf"):
         require_plain_path(project, relative)
     if (project / blueprint / "web").exists():
-        require_web_tree(project, blueprint / "web")
+        # Pre-render this only rejects symlinked/cache paths before the tools
+        # write into the tree; a stale or empty tree is regenerated below, so
+        # its index.html is required only from the post-render check.
+        require_web_tree(project, blueprint / "web", require_index=False)
     source = project / blueprint / "src"
     if not source.is_dir():
         raise ValueError(f"Missing blueprint source: {source}")
@@ -125,7 +145,11 @@ def render_blueprint(project, run=subprocess.run):
         require_plain_path(project, bibliography)
         require_plain_path(project, blueprint / "src/web.bbl")
         shutil.copyfile(project / bibliography, source / "web.bbl")
-    (project / blueprint / "web").mkdir(exist_ok=True)
+    if (project / blueprint / "web").exists():
+        # Drop the previous render so a stale index.html (or asset) cannot
+        # satisfy the post-render check for output this render never wrote.
+        shutil.rmtree(project / blueprint / "web")
+    (project / blueprint / "web").mkdir(parents=True)
     run(["plastex", "-c", "plastex.cfg", "web.tex"], cwd=source, check=True)
     pdf = blueprint / "print/print.pdf"
     require_plain_path(project, pdf)
@@ -222,6 +246,24 @@ class BlueprintCITests(unittest.TestCase):
         self.assertEqual(len(jobs), 101)
         self.assertEqual(jobs[-1]["name"], "blueprint")
 
+    def test_waiting_retries_after_a_malformed_jobs_payload(self):
+        polls = iter([
+            ValueError("invalid JSON"),
+            KeyError("jobs"),
+            [{"name": "blueprint", "status": "completed", "conclusion": "success"}],
+        ])
+
+        def fetch():
+            item = next(polls)
+            if isinstance(item, Exception):
+                raise item
+            return item
+
+        sleeps = []
+        self.assertEqual(
+            wait_for_job("blueprint", fetch=fetch, sleep=sleeps.append), "success")
+        self.assertEqual(len(sleeps), 2)
+
     def test_waiting_times_out_without_a_conclusion(self):
         now = [0.0]
         sleeps = []
@@ -306,17 +348,22 @@ class BlueprintCITests(unittest.TestCase):
 
     def test_staging_rejects_missing_linked_and_cache_outputs(self):
         for malformed in (
-            "missing", "linked_file", "linked_directory", "linked_website", "linked_blueprint",
-            "linked_build", "linked_site", "cache", "git", "fifo",
+            "missing", "missing_index", "linked_file", "hardlinked_file", "linked_directory",
+            "linked_website", "linked_blueprint", "linked_build", "linked_site", "cache", "git",
+            "fifo",
         ):
             with self.subTest(malformed=malformed):
                 with tempfile.TemporaryDirectory(prefix="arklib-blueprint-ci-") as directory:
                     project, output = self.fixture(directory)
                     if malformed == "missing":
                         (project / "website/blueprint/lean_decls").unlink()
+                    elif malformed == "missing_index":
+                        (project / "build/site/blueprint/index.html").unlink()
                     elif malformed == "linked_file":
                         (project / "build/site/blueprint.pdf").unlink()
                         (project / "build/site/blueprint.pdf").symlink_to(project / ".git/config")
+                    elif malformed == "hardlinked_file":
+                        os.link(project / ".git/config", project / "build/site/blueprint/leak")
                     elif malformed == "linked_directory":
                         (project / "build/site/blueprint/leak").symlink_to(project / ".lake")
                     elif malformed.startswith("linked_"):
@@ -339,6 +386,8 @@ class BlueprintCITests(unittest.TestCase):
             project = Path(directory) / "project"
             source = project / "website/blueprint/src"
             source.mkdir(parents=True)
+            # A stale empty web tree from an earlier run is regenerated, not fatal.
+            (project / "website/blueprint/web").mkdir(parents=True)
             calls = []
 
             def run(command, cwd, check):
@@ -380,6 +429,50 @@ class BlueprintCITests(unittest.TestCase):
 
             render_blueprint(project, run=run)
             self.assertFalse((source / "web.bbl").exists())
+
+    def test_render_rejects_a_web_tree_without_an_index(self):
+        with tempfile.TemporaryDirectory(prefix="arklib-blueprint-render-") as directory:
+            project = Path(directory) / "project"
+            source = project / "website/blueprint/src"
+            source.mkdir(parents=True)
+
+            def run(command, cwd, check):
+                if command[0] == "latexmk":
+                    (source.parent / "print/print.pdf").write_text("%PDF")
+                else:
+                    # plastex exits 0 but writes no index.html.
+                    (source.parent / "web/assets").mkdir(parents=True, exist_ok=True)
+                    (source.parent / "web/assets/style.css").write_text("body {}")
+                    (source.parent / "lean_decls").write_text("Nat.add")
+
+            with self.assertRaisesRegex(
+                    ValueError, "Missing generated output: website/blueprint/web/index.html"):
+                render_blueprint(project, run=run)
+            self.assertFalse((project / "build/site/blueprint.pdf").exists())
+
+    def test_render_rejects_a_stale_index_a_rerun_did_not_regenerate(self):
+        with tempfile.TemporaryDirectory(prefix="arklib-blueprint-render-") as directory:
+            project = Path(directory) / "project"
+            source = project / "website/blueprint/src"
+            source.mkdir(parents=True)
+            web = project / "website/blueprint/web"
+            web.mkdir(parents=True)
+            (web / "index.html").write_text("<html>stale</html>")
+
+            def run(command, cwd, check):
+                if command[0] == "latexmk":
+                    (source.parent / "print/print.pdf").write_text("%PDF")
+                else:
+                    # plastex exits 0 writing assets but no index.html; the
+                    # stale index from the earlier render must not pass.
+                    (source.parent / "web/assets").mkdir(parents=True, exist_ok=True)
+                    (source.parent / "web/assets/style.css").write_text("body {}")
+                    (source.parent / "lean_decls").write_text("Nat.add")
+
+            with self.assertRaisesRegex(
+                    ValueError, "Missing generated output: website/blueprint/web/index.html"):
+                render_blueprint(project, run=run)
+            self.assertFalse((project / "build/site/blueprint/index.html").exists())
 
     def test_render_failure_does_not_publish_stale_outputs(self):
         with tempfile.TemporaryDirectory(prefix="arklib-blueprint-render-") as directory:

@@ -190,6 +190,25 @@ BUILD_TIMING_LOG_DIR="$huge_dir" \
 grep -Fq -- '| 12 | 18.000 | -6 | <code>ArkLib/Slow.lean</code> |' "$fixture_tmp/huge-decimals.md"
 [ "$(wc -c < "$fixture_tmp/huge-decimals.md")" -lt 100000 ]
 
+# A run killed mid-append leaves a torn last line in results.jsonl, and a
+# hand-edited row may carry a string where a number belongs — or a non-finite
+# literal (`NaN`, which `json.loads` accepts): the report must still render
+# the good rows instead of dying on the bad one.
+torn_dir="$fixture_tmp/torn-results"
+cp -R "$current_dir" "$torn_dir"
+printf '%s\n' '{"label": "test_path", "real": 8.0, "user": 6.0, "sys": 1.0, "exit_c' >> "$torn_dir/results.jsonl"
+printf '%s\n' '{"label": "native_build", "real": "fast", "user": 35.0, "sys": 5.0, "exit_code": 0, "measured": true}' >> "$torn_dir/results.jsonl"
+printf '%s\n' '{"label": "library_build", "real": NaN, "user": 80.0, "sys": 2.0, "exit_code": 0}' >> "$torn_dir/results.jsonl"
+BUILD_TIMING_LOG_DIR="$torn_dir" \
+  bash scripts/build_timing_report.sh render "$torn_dir/results.jsonl" > "$fixture_tmp/torn-results.md" 2> "$fixture_tmp/torn-results.err"
+grep -Fq -- '| Library build | 90.00 | 80.00 | ok |' "$fixture_tmp/torn-results.md"
+grep -Fq -- '| Native build | 20.00 | 40.00 | ok |' "$fixture_tmp/torn-results.md"
+grep -Fq -- '| Validation wrapper | 8.00 | 7.00 | ok |' "$fixture_tmp/torn-results.md"
+grep -Fq -- 'skipping an unreadable timing row' "$fixture_tmp/torn-results.err"
+grep -Fq -- 'skipping a malformed timing row' "$fixture_tmp/torn-results.err"
+# Both malformed rows (the string-valued row and the NaN row) must warn.
+[ "$(grep -c -- 'skipping a malformed timing row' "$fixture_tmp/torn-results.err")" -eq 2 ]
+
 # A clean build restores no build cache and therefore records no baseline.
 full_dir="$fixture_tmp/full"
 cp -R "$current_dir" "$full_dir"
