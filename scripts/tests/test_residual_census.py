@@ -101,6 +101,33 @@ class ResidualCensusTests(unittest.TestCase):
             "theorem fooResidual_holds {k : Nat} : FooResidual (k := k) := trivial\n")
         self.assertEqual(got["FooResidual"], "discharged")
 
+    def test_universe_annotated_residual_is_counted(self):
+        # `def FooResidual.{u}` is the same strict residual as the bare
+        # spelling; the universe suffix is not part of the name.  It used to
+        # be captured as `FooResidual.`, whose last component is empty, so
+        # the residual vanished from both the census and the near misses.
+        got = self.statuses(
+            "def FooResidual.{u} (α : Type u) : Prop := True\n\n"
+            "theorem fooResidual_holds.{u} (α : Type u) : FooResidual α := trivial\n")
+        self.assertEqual(got["FooResidual"], "discharged")
+
+    def test_quoted_residual_name_is_counted(self):
+        # `«BarResidual»` denotes the same name as `BarResidual`, in the
+        # declaration and in a provider's result head alike.
+        got = self.statuses(
+            "def «BarResidual» : Prop := True\n\n"
+            "theorem barResidual_holds : «BarResidual» := trivial\n")
+        self.assertEqual(got["BarResidual"], "discharged")
+
+    def test_universe_annotated_prop_class_joins_vocabulary(self):
+        # A `class Gate.{u} : Prop` binder is a proof assumption whatever
+        # the binder is called, so the provider stays conditional.
+        got = self.statuses(
+            "class Gate.{u} (α : Type u) : Prop\n"
+            "def FooResidual : Prop := True\n\n"
+            "theorem fooResidual_of_gate (gate : Gate Nat) : FooResidual := trivial\n")
+        self.assertEqual(got["FooResidual"], "open")
+
     def test_equivalence_is_not_a_provider(self):
         got = self.statuses(
             "def FooResidual {k : Nat} : Prop := True\n"

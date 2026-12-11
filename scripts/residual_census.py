@@ -111,17 +111,21 @@ def configure_stdio() -> None:
             reconfigure(encoding="utf-8")
 
 
+# A declaration name may carry an explicit universe suffix (`def Foo.{u}`),
+# which is not part of the name; quoted components (`def «Foo»`) are
+# normalised by `unquote_name` below.
+DECL_NAME = r"([^\s({\[:⦃]+?)(?:\.\{[^{}]*\})?(?=[\s({\[:⦃]|$)"
 DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)?"
     r"(?:private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+)*"
-    r"(theorem|lemma|def|instance|abbrev|opaque)\s+([^\s({\[:⦃]+)"
+    r"(theorem|lemma|def|instance|abbrev|opaque)\s+" + DECL_NAME
 )
 # Type-forming declarations are scanned only to learn which names denote
 # propositions (`structure Foo : Prop`, `class Bar : Prop`, ...).
 TYPE_DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)?"
     r"(?:private\s+|protected\s+|noncomputable\s+|unsafe\s+)*"
-    r"(class\s+inductive|class|structure|inductive)\s+([^\s({\[:⦃]+)"
+    r"(class\s+inductive|class|structure|inductive)\s+" + DECL_NAME
 )
 NAMESPACE_RE = re.compile(r"^\s*namespace\s+(\S+)")
 SECTION_RE = re.compile(r"^\s*(?:noncomputable\s+)?section(?:\s+(\S+))?\s*$")
@@ -401,13 +405,18 @@ def strip_forall_prefix(result: str) -> str:
     return s
 
 
+def unquote_name(name: str) -> str:
+    """`Foo.«Bar»` and `«Foo»` denote the same names as `Foo.Bar` and `Foo`."""
+    return re.sub(r"«([^»]*)»", r"\1", name)
+
+
 def atom_head(text: str) -> str:
     """Head identifier of an application, ignoring a leading `@`."""
     s = strip_outer_parens(text)
     if s.startswith("@"):
         s = s[1:]
     m = HEAD_IDENT_RE.match(s)
-    return m.group(0) if m else ""
+    return unquote_name(m.group(0)) if m else ""
 
 
 def result_head(result: str) -> str:
@@ -569,6 +578,7 @@ def type_head_last(typ: str) -> str:
         return "Not"
     if s.startswith("@"):
         s = s[1:]
+    s = unquote_name(s)
     if s.startswith("("):
         close = matching_close(s, 0)
         if close is not None:
@@ -1068,11 +1078,12 @@ def parse_file(path: Path, root: Path) -> list[dict]:
         m = DECL_RE.match(ln)
         kind = name = None
         if m:
-            kind, name, end_name = m.group(1), m.group(2), m.end(2)
+            kind, name, end_name = m.group(1), unquote_name(m.group(2)), m.end()
         else:
             m = TYPE_DECL_RE.match(ln)
             if m:
-                kind, name, end_name = " ".join(m.group(1).split()), m.group(2), m.end(2)
+                kind = " ".join(m.group(1).split())
+                name, end_name = unquote_name(m.group(2)), m.end()
         if kind is None:
             continue
         frames = [file_frame] + ns_stack
