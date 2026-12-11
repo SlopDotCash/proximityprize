@@ -1,7 +1,8 @@
 """Timing metadata validation must not let non-integer numbers pass as integers.
 
 Also covers validation of build-timing attribution metadata (SHA fields and
-schema version).
+schema version), and positive-integer fields (run.id, run.attempt,
+runner.cores) which must reject floats and bools but accept numeric strings.
 """
 import copy
 import importlib.util
@@ -155,6 +156,70 @@ class SchemaVersion(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "metadata.json"
             path.write_text(json.dumps(with_schema_version(True)), encoding="utf-8")
+            with self.assertRaises(metadata_module.MetadataError):
+                metadata_module.load_metadata(path)
+
+    def test_load_metadata_accepts_valid_json(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "metadata.json"
+            path.write_text(json.dumps(VALID), encoding="utf-8")
+            self.assertEqual(metadata_module.load_metadata(path), VALID)
+
+
+def with_field(section, field, value):
+    metadata = copy.deepcopy(VALID)
+    metadata[section][field] = value
+    return metadata
+
+
+class PositiveIntValidation(unittest.TestCase):
+    def test_valid_metadata_passes(self):
+        self.assertEqual(
+            metadata_module.validate_metadata(copy.deepcopy(VALID)), VALID)
+
+    def test_float_run_id_is_rejected(self):
+        # int(1.5) == 1, so without the check the run would be misattributed.
+        for value in (1.5, 1.0):
+            with self.subTest(value=value), self.assertRaises(
+                    metadata_module.MetadataError):
+                metadata_module.validate_metadata(
+                    with_field("run", "id", value))
+
+    def test_float_run_attempt_is_rejected(self):
+        with self.assertRaises(metadata_module.MetadataError):
+            metadata_module.validate_metadata(
+                with_field("run", "attempt", 2.9))
+
+    def test_float_runner_cores_is_rejected(self):
+        with self.assertRaises(metadata_module.MetadataError):
+            metadata_module.validate_metadata(
+                with_field("runner", "cores", 3.7))
+
+    def test_bool_is_rejected(self):
+        for value in (True, False):
+            with self.subTest(value=value), self.assertRaises(
+                    metadata_module.MetadataError):
+                metadata_module.validate_metadata(
+                    with_field("run", "id", value))
+
+    def test_numeric_string_still_accepted(self):
+        # Environment variables arrive as strings; "12" is a valid run id.
+        self.assertEqual(
+            metadata_module._positive_int("12", "run.id"), 12)
+
+    def test_non_positive_is_rejected(self):
+        for value in (0, -3, "0", "-1"):
+            with self.subTest(value=value), self.assertRaises(
+                    metadata_module.MetadataError):
+                metadata_module.validate_metadata(
+                    with_field("run", "id", value))
+
+    def test_load_metadata_rejects_json_float(self):
+        # The path CI actually reads: `1.5` parses to a Python float.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "metadata.json"
+            path.write_text(
+                json.dumps(with_field("run", "id", 1.5)), encoding="utf-8")
             with self.assertRaises(metadata_module.MetadataError):
                 metadata_module.load_metadata(path)
 

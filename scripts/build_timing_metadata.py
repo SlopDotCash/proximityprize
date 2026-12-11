@@ -52,6 +52,8 @@ def _positive_int(value: str | int | None, field: str, *, optional: bool = False
         return None
     # `int()` silently truncates a float (`int(1.5) == 1`), so a float must be
     # rejected, not parsed: the recorded value would not be the written one.
+    # A float is never a positive integer, even an integral one (1.0): JSON
+    # `1.0` is a malformed type, as with schema versions.
     if isinstance(value, bool) or isinstance(value, float):
         raise MetadataError(f"{field} must be a positive integer")
     try:
