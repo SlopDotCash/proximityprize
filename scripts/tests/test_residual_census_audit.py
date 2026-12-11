@@ -255,6 +255,41 @@ class InstanceScope(CensusCase):
             row["providers"][0]["specialised_parameter_types"], ["v : Fin (0 + 1)"]
         )
 
+    def test_compound_literal_parameter_type(self):
+        # A compound literal (`Fin (0 + 1)`) in a parameter type is still a
+        # fixed instance, even when the residual states the parameter as a
+        # bare bound name (`Fin n`): the old token-count comparison missed
+        # it and the provider was recorded as a uniform discharge.
+        src = (
+            "def FooResidual {n : Nat} (v : Fin n) : Prop := True\n"
+            "theorem fooResidual_holds (v : Fin (0 + 1)) : FooResidual v := trivial\n"
+        )
+        row = self.row(src, "FooResidual")
+        self.assertEqual(row["status"], "instance_only")
+        self.assertEqual(
+            row["providers"][0]["specialised_parameter_types"], ["v : Fin (0 + 1)"]
+        )
+
+    def test_compound_literal_parameter_type_controls(self):
+        # A bound name inside the compound term is still a family member,
+        # not a fixed instance; a single-token literal stays an instance.
+        cases = (
+            ("(x : Nat) (v : Fin (x + 1))", "discharged", []),
+            ("(v : Fin 1)", "instance_only", ["v : Fin 1"]),
+            ("(v : Fin (2 ^ 8))", "instance_only", ["v : Fin (2 ^ 8)"]),
+        )
+        for binders, status, param_types in cases:
+            with self.subTest(binders=binders):
+                src = (
+                    "def FooResidual {n : Nat} (v : Fin n) : Prop := True\n"
+                    f"theorem fooResidual_holds {binders} : FooResidual v := trivial\n"
+                )
+                row = self.row(src, "FooResidual")
+                self.assertEqual(row["status"], status)
+                self.assertEqual(
+                    row["providers"][0]["specialised_parameter_types"], param_types
+                )
+
     def test_numeral_named_argument(self):
         src = (
             "def ZeroResidual {k : Nat} : Prop := 0 < k → False\n"

@@ -964,21 +964,79 @@ def alpha_normalize(text: str, bound: set[str]) -> str:
     return " ".join("_" if tok in bound else tok for tok in tokens)
 
 
+# Operators that may join literals inside a parenthesised literal term
+# (`Fin (0 + 1)`, `Fin (2 ^ 8)`).
+LITERAL_OPERATORS = frozenset({"+", "-", "*", "/", "^", "%", "·"})
+
+
+def _literal_term_len(tokens: list[str], i: int) -> int:
+    """Token length of the literal term starting at `tokens[i]`, or 0.
+
+    A literal term is one LITERAL_RE token, or a balanced parenthesised group
+    built only from literals, literal operators and nested groups. A group
+    mentioning an identifier (or an erased bound name `_`) is not a literal:
+    `Fin (x + 1)` for a bound `x` is a different family member, not a fixed
+    instance.
+    """
+    if i >= len(tokens):
+        return 0
+    tok = tokens[i]
+    if LITERAL_RE.match(tok):
+        return 1
+    if tok != "(":
+        return 0
+    depth = 0
+    j = i
+    while j < len(tokens):
+        if tokens[j] == "(":
+            depth += 1
+        elif tokens[j] == ")":
+            depth -= 1
+            if depth == 0:
+                break
+        j += 1
+    if j >= len(tokens) or depth != 0:
+        return 0
+    inner = tokens[i + 1 : j]
+    if not inner:
+        return 0
+    for t in inner:
+        if t in ("(", ")"):
+            continue
+        if LITERAL_RE.match(t) or t in LITERAL_OPERATORS:
+            continue
+        return 0
+    return j - i + 1
+
+
 def literal_instance(provider_type: str, residual_type: str) -> bool:
     """True when `provider_type` is `residual_type` with some `_` replaced by literals."""
     p = provider_type.split()
     r = residual_type.split()
-    if len(p) != len(r) or p == r:
+    if p == r:
         return False
     changed = False
-    for a, b in zip(p, r):
-        if a == b:
-            continue
-        if b == "_" and LITERAL_RE.match(a):
+    i = j = 0
+    while j < len(r):
+        if i >= len(p):
+            return False
+        if r[j] == "_":
+            if p[i] == "_":
+                i += 1
+                j += 1
+                continue
+            n = _literal_term_len(p, i)
+            if n == 0:
+                return False
             changed = True
+            i += n
+            j += 1
             continue
-        return False
-    return changed
+        if p[i] != r[j]:
+            return False
+        i += 1
+        j += 1
+    return changed and i == len(p)
 
 
 def command_text(lines: list[str], idx: int, first_rest: str) -> tuple[str, int]:
