@@ -56,6 +56,18 @@ run_command() {
   local results_file="$2"
   shift 2
 
+  # The renderer only displays these labels; recording any other label would
+  # run the command and then silently drop its row from the report.
+  case "$label" in
+    library_build|native_build|test_path)
+      ;;
+    *)
+      echo "Unknown timing label: $label" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+
   if [ "$1" != "--" ]; then
     usage
     exit 2
