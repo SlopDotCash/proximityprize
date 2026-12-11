@@ -65,7 +65,14 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
         ((lean_file, root.parent) for root in roots for lean_file in root.rglob("*.lean")),
         key=lambda pair: PurePosixPath(pair[0].as_posix()),
     )
+    seen_files: set[Path] = set()
     for lean_file, base in files:
+        # Overlapping roots (e.g. ArkLib and ArkLib/Research) reach the same
+        # file twice under different relative paths; count it once.
+        resolved = lean_file.resolve()
+        if resolved in seen_files:
+            continue
+        seen_files.add(resolved)
         text = lean_file.read_text(encoding="utf-8")
         citations = sorted(extract_bracket_keys(text, key_set))
         if not citations:
