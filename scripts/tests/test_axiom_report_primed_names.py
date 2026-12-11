@@ -39,6 +39,7 @@ def run_flagship_gate(decls, output):
         err = io.StringIO()
         with patch.object(axiom_audit, "MANIFEST", manifest), \
                 patch.object(axiom_audit.subprocess, "run", return_value=result), \
+                patch.object(axiom_audit.sys, "argv", ["axiom_audit.py"]), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
             return axiom_audit.main(), err.getvalue()
 
