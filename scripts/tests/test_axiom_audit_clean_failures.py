@@ -33,6 +33,14 @@ class CleanFailureTests(unittest.TestCase):
                     mock.patch.object(sys, "argv", ["axiom_audit.py"]):
                 self.assertEqual(axiom_audit.main(), 1)
 
+    def test_unreadable_residual_manifest_stops_before_lean(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(axiom_audit, "RESIDUALS", Path(directory)), \
+                mock.patch.object(axiom_audit.subprocess, "run") as run, \
+                mock.patch.object(sys, "argv", ["axiom_audit.py"]):
+            self.assertEqual(axiom_audit.main(), 1)
+            run.assert_not_called()
+
     def test_missing_lake_is_a_clean_failure(self):
         with mock.patch.object(sys, "argv", ["axiom_audit.py"]), \
                 mock.patch.object(

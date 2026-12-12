@@ -232,7 +232,12 @@ def main() -> int:
     if not entries:
         print("axiom audit: empty manifest", file=sys.stderr)
         return 1
-    pins, manifest_errors = forbidden_tokens.load_manifest(RESIDUALS)
+    try:
+        pins, manifest_errors = forbidden_tokens.load_manifest(RESIDUALS)
+    except (OSError, ValueError) as error:
+        print(f"axiom audit: cannot read residual manifest {RESIDUALS}: {error}",
+              file=sys.stderr)
+        return 1
     if manifest_errors:
         print("\n".join(manifest_errors), file=sys.stderr)
         return 1
@@ -260,8 +265,7 @@ def main() -> int:
         )
     except (OSError, ValueError, subprocess.TimeoutExpired) as error:
         # A missing lake executable, non-UTF-8 output, or a compile timeout
-        # is a clean audit
-        # failure naming the cause, not a traceback.
+        # should identify the failed audit step.
         print(f"axiom audit: cannot run lake env lean: {error}",
               file=sys.stderr)
         return 1

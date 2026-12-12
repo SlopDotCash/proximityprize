@@ -116,6 +116,6 @@ if __name__ == "__main__":
     for name, path in (("signs", args.signs), ("full", args.full)):
         if not path.is_file() or not os.access(path, os.X_OK):
             parser.error(f"{name} is not an executable file: {path}")
-    if args.signs.resolve() == args.full.resolve():
+    if args.signs.samefile(args.full):
         parser.error("signs and full must be different executables")
     run(args.signs.resolve(), args.full.resolve())

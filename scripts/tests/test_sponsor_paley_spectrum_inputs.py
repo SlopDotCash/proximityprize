@@ -29,10 +29,12 @@ class SponsorPaleySpectrumInputs(unittest.TestCase):
             plain = Path(directory) / "plain"; plain.write_text("x")
             exe = Path(directory) / "exe"; exe.write_text("#!/bin/sh\n")
             exe.chmod(0o755)
+            alias = Path(directory) / "alias"
+            alias.hardlink_to(exe)
             absent = str(Path(directory) / "absent")
             for args in [(absent, str(exe)), (str(exe), absent),
                          (str(plain), str(exe)), (str(exe), str(plain)),
-                         (str(exe), str(exe)), (directory, str(exe))]:
+                         (str(exe), str(alias)), (str(exe), str(exe)), (directory, str(exe))]:
                 with self.subTest(args=args):
                     self.assert_refused(*args)
 

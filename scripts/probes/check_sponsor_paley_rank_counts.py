@@ -128,11 +128,11 @@ if __name__ == "__main__":
     if not args.rank_bin.is_file() or not os.access(args.rank_bin, os.X_OK):
         parser.error(f"rank_bin is not an executable file: {args.rank_bin}")
     if args.receipts:
-        if len({path.resolve() for path in args.receipts}) != len(args.receipts):
-            parser.error("--receipts must name two different files")
         for path in args.receipts:
-            if not path.is_file():
-                parser.error(f"--receipts file does not exist: {path}")
+            if not path.is_file() or not os.access(path, os.R_OK):
+                parser.error(f"--receipts file is not readable: {path}")
+        if args.receipts[0].samefile(args.receipts[1]):
+            parser.error("--receipts must name two different files")
     check(args.rank_bin.resolve())
     if args.receipts:
         check_receipts(args.receipts)
