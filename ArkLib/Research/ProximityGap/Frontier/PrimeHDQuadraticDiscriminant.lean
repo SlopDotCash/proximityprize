@@ -1022,6 +1022,8 @@ theorem resultant_shiftBi_eq {K : Type*} [CommRing K] [IsDomain K]
   let kB := dB - B.natDegree
   have hkA : A.natDegree + kA = dA := Nat.add_sub_of_le hA
   have hkB : B.natDegree + kB = dB := Nat.add_sub_of_le hB
+  have hres := Polynomial.resultant_taylor (A.map φ) (B.map φ) (Polynomial.C y0)
+  simp only [Polynomial.natDegree_taylor, hmapA, hmapB] at hres
   by_cases hkAB : 0 < kA ∧ 0 < kB
   · have hzero : ∀ (p q : BiPoly K), p.natDegree < dA → q.natDegree < dB →
         Polynomial.resultant p q dA dB = 0 := by
@@ -1064,10 +1066,7 @@ theorem resultant_shiftBi_eq {K : Type*} [CommRing K] [IsDomain K]
                 rw [Polynomial.leadingCoeff, Polynomial.natDegree_taylor, hmapA]
           _ = (A.map φ).leadingCoeff := leadingCoeff_taylor _ _
           _ = (A.map φ).coeff A.natDegree := by rw [Polynomial.leadingCoeff, hmapA]
-      rw [hc1]
-      congr 1
-      have := Polynomial.resultant_taylor (A.map φ) (B.map φ) (Polynomial.C y0)
-      simpa only [Polynomial.natDegree_taylor, hmapA, hmapB] using this
+      rw [hc1, hres]
     · have hdB_eq : dB = B.natDegree := by omega
       rw [hdB_eq, ← hkA]
       have h1 := Polynomial.resultant_add_left_deg
@@ -1084,10 +1083,7 @@ theorem resultant_shiftBi_eq {K : Type*} [CommRing K] [IsDomain K]
                 rw [Polynomial.leadingCoeff, Polynomial.natDegree_taylor, hmapB]
           _ = (B.map φ).leadingCoeff := leadingCoeff_taylor _ _
           _ = (B.map φ).coeff B.natDegree := by rw [Polynomial.leadingCoeff, hmapB]
-      rw [hc1]
-      congr 1
-      have := Polynomial.resultant_taylor (A.map φ) (B.map φ) (Polynomial.C y0)
-      simpa only [Polynomial.natDegree_taylor, hmapA, hmapB] using this
+      rw [hc1, hres]
 
 theorem X_sub_C_pow_dvd_resultant_univ_of_biMultGE {K : Type*} [CommRing K] [IsDomain K]
     (x0 y0 : K) (A B : BiPoly K) (dA dB m : ℕ)
