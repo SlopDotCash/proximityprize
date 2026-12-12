@@ -87,7 +87,7 @@ def eighth(A):
     mid, term = (1170, 57, 18), (560, 32, 12)
     boxes = [(300, 14), (325, 13), (358, 12), (393, 11), (450, 10), (500, 9), (560, 8)]
     standard = {
-        "primary": ((67, 64, 3100), []),
+        "primary": ((67, 64, 3200), []),
         "early": ((121, 118, 5000), []),
         "mid": ((1200, 1200, 45000), []),
         "peel": ((2200, 2112, 220000), [(3, 3, 8, 4)]),
@@ -114,15 +114,18 @@ def eighth(A):
     rows = [
         (2, 560, 10, 6, 4 * D, pivot, 120000, 101350, 200000000, 4920, 4),
         (2, 560, 10, 6, pivot, 10 * D, 120000, 101350, 200000000, 4920, 4),
-        (2, 560, 12, 6, 10 * D, 12 * D, 120000, 106650, 200000000, 4900, 5),
+        (2, 100, 12, 6, 10 * D, 12 * D, 120000, 106650, 200000000, 4910, 5),
+        (100, 560, 12, 6, 10 * D, 12 * D, 120000, 106650, 200000000, 4900, 5),
         (2, 300, 17, 5, 15 * D, 17 * D, 120000, 127200, 200000000, 5570, 7),
     ]
     for j, row in enumerate(rows):
         bills["isolated" + str(j)] = isolated(k, A, term, row, j == 0)
     assert rows[0][4] == 4 * D and rows[2][5] == 12 * D
     assert rows[0][5] == rows[1][4] and rows[1][5] == rows[2][4]
-    assert all(row[:2] == (2, 560) and row[3] == 6 for row in rows[:3])
-    assert rows[3][:6] == (2, 300, 17, 5, 15 * D, 17 * D)
+    assert all(row[:2] == (2, 560) and row[3] == 6 for row in rows[:2])
+    assert rows[2][:2] == (2, 100) and rows[3][:2] == (100, 560)
+    assert rows[2][2:6] == rows[3][2:6] == (12, 6, 10 * D, 12 * D)
+    assert rows[4][:6] == (2, 300, 17, 5, 15 * D, 17 * D)
     # Verify the disjoint alternatives, including two factors at w<=7.
     direct = []
     for w in (3, 4):
@@ -159,5 +162,5 @@ def eighth(A):
 
 if __name__ == "__main__":
     core.controls()
-    eighth(322510000)
+    eighth(322483511)
     core.check(16, 214600000, choose=sixteenth, direct_price=graph)

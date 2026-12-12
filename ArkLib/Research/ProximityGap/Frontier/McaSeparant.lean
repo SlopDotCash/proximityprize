@@ -22,13 +22,13 @@ open Module Finset
 derivation. The hypotheses give the product rule and the three derivatives
 for a quadratic last variable. The coefficient C can vanish. -/
 theorem scaled {K : Type*} [Field K] (S t C R PS PC PR Rz At : K)
-    (hs : S ≠ 0) (ht : S*t = -(C*R))
-    (hd : S*(PS+t)*t + S*At + S*PC*R + C*(S*PR-R*Rz) = 0) :
-    At = -(PC*R) - C*PR - t*Rz - t*(PS+t) := by
+    (hs : S ≠ 0) (ht : S * t = -(C * R))
+    (hd : S * (PS + t) * t + S * At + S * PC * R + C * (S * PR - R * Rz) = 0) :
+    At = -(PC * R) - C * PR - t * Rz - t * (PS + t) := by
   apply mul_left_cancel₀ hs
   calc
-    S*At = S*At - (S*(PS+t)*t + S*At + S*PC*R + C*(S*PR-R*Rz)) := by rw [hd, sub_zero]
-    _ = S*(-(PC*R) - C*PR - t*Rz - t*(PS+t)) + (S*t + C*R)*Rz := by ring
+    S * At = S * At - (S * (PS + t) * t + S * At + S * PC * R + C * (S * PR - R * Rz)) := by rw [hd, sub_zero]
+    _ = S * (-(PC * R) - C * PR - t * Rz - t * (PS + t)) + (S * t + C * R) * Rz := by ring
     _ = _ := by rw [ht, neg_add_cancel, zero_mul, add_zero]
 
 /-- Relations in successively higher layers are independent when each
@@ -78,17 +78,17 @@ theorem triangular {K : Type*} [Field K] {n : ℕ}
   exact h
 
 /-- The commutator comparison permits a smaller global debit on one factor. -/
-theorem singleContact {D σ δ A : ℕ} (h : 3*σ ≤ 4*(δ-D)) (hd : D ≤ δ)
-    (hlow : δ ≤ 3*A+D) : 3*σ ≤ 4*(δ-D) ∧ σ ≤ δ+(A-D) := by
+theorem singleContact {D σ δ A : ℕ} (h : 3*σ ≤ 4 * (δ-D)) (hd : D ≤ δ)
+    (hlow : δ ≤ 3 * A + D) : 3*σ ≤ 4 * (δ-D) ∧ σ ≤ δ+(A - D) := by
   omega
 
 /-- The fixed and final charges are added only once per rate. -/
 theorem bills :
-    (11951230132401463497520152692175368488 : ℕ) + 138860321007403583304788923587037263750 ≤
+    (12315209018934305017914168428743102495 : ℕ) + 138860321007403583304788923587037263750 ≤
       154095187621958656428822154526901524485 ∧
     (10585656407878920430449506528157198584 : ℕ) + 143176916919286038307176181290199572874 ≤
       154095187621958656428822154526901524485 ∧
-    2^30 + 1 - 322510000 = (751231825 : ℕ) ∧
+    2^30 + 1 - 322483511 = (751258314 : ℕ) ∧
     2^30 + 1 - 214600000 = (859141825 : ℕ) := by decide
 
 #print axioms scaled

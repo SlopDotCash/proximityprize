@@ -6,7 +6,7 @@ interleaving width, the following are computer-assisted written bounds.
 
 | Rate | Agreements $A$ | First failure at least | Gain over [Hilbert cuts](mca-hilbert-cuts.md) |
 |---|---:|---:|---:|
-| $1/8$ | 322,510,000 | **751,231,825** | 420,100 |
+| $1/8$ | 322,483,511 | **751,258,314** | 446,589 |
 | $1/16$ | 214,600,000 | **859,141,825** | 209,511 |
 
 The two improvements use different properties of the last remaining
@@ -118,7 +118,7 @@ $V=\lfloor(mA-1)/D\rfloor$.
 
 | Round | Eighth | Sixteenth |
 |---|---|---|
-| Primary | $(67,64,3100)$ | $(72,82,5780)$ |
+| Primary | $(67,64,3200)$ | $(72,82,5780)$ |
 | Early | $(121,118,5000)$ | $(141,164,9000)$ |
 | Middle | $(1200,1200,45000)$ | $(3000,3480,250000)$ |
 | Index reduction | $(2200,2112,220000)$ | $(9000,10260,6000000)$ |
@@ -173,7 +173,7 @@ commutator improvement on a product.
 
 For one factor, indices three and four use the same direct estimate.
 At seven use Tall at $(3,3,7,4)$. At six use Tall at $(2,2,6,12)$
-or the first three rows below. At five use Tall at $(2,2,5,17)$
+or the first four rows below. At five use Tall at $(2,2,5,17)$
 when applicable. Use the [linear direct charge](mca-hilbert-cuts.md#eighth-rate-at-index-five)
 on any of the upper boxes
 $$
@@ -185,10 +185,11 @@ $h\le300,d\ge15$ and is covered by the last row. Put $q=3A+D$.
 
 | $w$ | $h$ | $d_0$ | $\delta$ | $m,W,H$ | $i,b$ | $V$ |
 |---:|---|---:|---|---|---|---:|
-| 6 | 2–560 | 10 | $[4D,q]$ | 120000,101350,200000000 | 4920,4 | 315955 |
-| 6 | 2–560 | 10 | $[q,10D]$ | 120000,101350,200000000 | 4920,4 | 288346 |
-| 6 | 2–560 | 12 | $[10D,12D]$ | 120000,106650,200000000 | 4900,5 | 291342 |
-| 5 | 2–300 | 17 | $[15D,17D]$ | 120000,127200,200000000 | 5570,7 | 290670 |
+| 6 | 2–560 | 10 | $[4D,q]$ | 120000,101350,200000000 | 4920,4 | 315927 |
+| 6 | 2–560 | 10 | $[q,10D]$ | 120000,101350,200000000 | 4920,4 | 288322 |
+| 6 | 2–100 | 12 | $[10D,12D]$ | 120000,106650,200000000 | 4910,5 | 291321 |
+| 6 | 100–560 | 12 | $[10D,12D]$ | 120000,106650,200000000 | 4900,5 | 291315 |
+| 5 | 2–300 | 17 | $[15D,17D]$ | 120000,127200,200000000 | 5570,7 | 290640 |
 
 Here is the saving that makes these comparisons affordable. The
 ordinary dilation for each row would exceed the entire budget. For
@@ -250,7 +251,7 @@ Then add only the largest remaining alternative.
 
 | Rate | Fixed sum | Largest alternative | Budget left at the BLS prime |
 |---|---:|---:|---:|
-| Eighth | 11951230132401463497520152692175368488 | 138860321007403583304788923587037263750 | 3283636482153609626513078247688892247 |
+| Eighth | 12315209018934305017914168428743102495 | 138860321007403583304788923587037263750 | 2919657595620768106119062511121158240 |
 | Sixteenth | 10585656407878920430449506528157198584 | 143176916919286038307176181290199572874 | 332614294793697691196466708544753027 |
 
 Run the [verifier](../../../scripts/probes/probe_mca_separant.py)
