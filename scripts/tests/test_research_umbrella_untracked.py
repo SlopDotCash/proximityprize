@@ -53,6 +53,10 @@ class ResearchUmbrellaUntracked(unittest.TestCase):
                          'ArkLib.Research.ProximityGap.«import»')
         self.assertEqual(updater.module_name(prefix + '2Foo.lean'),
                          'ArkLib.Research.ProximityGap.«2Foo»')
+        self.assertEqual(updater.module_name(prefix + 'Foo.Bar.lean'),
+                         'ArkLib.Research.ProximityGap.Foo.Bar')
+        self.assertEqual(updater.module_name(prefix + 'where.lean'),
+                         'ArkLib.Research.ProximityGap.«where»')
 
     def test_untracked_nested_module_is_rejected_without_rewriting_the_umbrella(self):
         self.assertEqual(updater.update(self.root), 0)
