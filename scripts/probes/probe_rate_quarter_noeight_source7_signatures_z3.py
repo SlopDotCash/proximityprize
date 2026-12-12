@@ -27,8 +27,23 @@ from itertools import combinations
 import math
 import random
 
-from z3 import (And, Bool, If, Implies, Not, Or, PbEq, PbLe, Solver,
-                SolverFor, is_true, sat)
+# z3 is imported lazily by _load_z3() so that argument validation and
+# the pure heuristic path work where z3 is absent.
+
+
+def _load_z3():
+    global And, Bool, If, Implies, Not, Or, PbEq, PbLe, Solver
+    global SolverFor, is_true, sat
+    if 'Solver' in globals():
+        return
+    from z3 import (And as _And, Bool as _Bool, If as _If,
+                    Implies as _Implies, Not as _Not, Or as _Or,
+                    PbEq as _PbEq, PbLe as _PbLe, Solver as _Solver,
+                    SolverFor as _SolverFor, is_true as _is_true,
+                    sat as _sat)
+    And, Bool, If, Implies, Not, Or = _And, _Bool, _If, _Implies, _Not, _Or
+    PbEq, PbLe, Solver, SolverFor = _PbEq, _PbLe, _Solver, _SolverFor
+    is_true, sat = _is_true, _sat
 
 
 SOURCE_SIZE = 7
@@ -36,11 +51,13 @@ COMPLEMENT_SIZE = 9
 
 
 def bool_sum(bits):
+    _load_z3()
     return sum(If(bit, 1, 0) for bit in bits)
 
 
 def lex_less(left, right):
     """Unsigned binary-code order, expressed without integer arithmetic."""
+    _load_z3()
     clauses = []
     for i in reversed(range(len(left))):
         higher_equal = [left[j] == right[j]
@@ -54,6 +71,7 @@ def build_solver(signatures=13, max_balanced_witnesses=2, timeout_ms=0,
                  engine="qffd", regular_balance_only=False,
                  pb_solver="solver", threads=1, regular_count=None,
                  first_regular=False):
+    _load_z3()
     solver = SolverFor("QF_FD") if engine == "qffd" else Solver()
     if timeout_ms:
         solver.set(timeout=timeout_ms)
@@ -170,6 +188,7 @@ def build_solver(signatures=13, max_balanced_witnesses=2, timeout_ms=0,
 
 
 def selected(model, row):
+    _load_z3()
     return tuple(i for i, bit in enumerate(row)
                  if is_true(model.eval(bit, model_completion=True)))
 
@@ -336,6 +355,7 @@ def run(signatures=13, max_balanced_witnesses=2, timeout_ms=0,
         regular_only=False, second_intersections=None, engine="qffd",
         regular_balance_only=False, pb_solver="solver", threads=1,
         regular_count=None, first_regular=False):
+    _load_z3()
     solver, root, missed, _balance = build_solver(
         signatures, max_balanced_witnesses, timeout_ms, regular_only,
         second_intersections, engine, regular_balance_only,
@@ -387,6 +407,23 @@ if __name__ == "__main__":
     parser.add_argument("--regular-count", type=int)
     parser.add_argument("--first-regular", action="store_true")
     args = parser.parse_args()
+    if args.signatures < 1:
+        parser.error("--signatures must be positive")
+    if args.max_balanced_witnesses < 0:
+        parser.error("--max-balanced-witnesses must be non-negative")
+    if args.timeout_ms < 0:
+        parser.error("--timeout-ms must be non-negative")
+    if args.threads < 1:
+        parser.error("--threads must be positive")
+    if args.regular_count is not None and not (
+            0 <= args.regular_count <= args.signatures):
+        parser.error("--regular-count must lie between 0 and --signatures")
+    if args.heuristic_restarts < 0:
+        parser.error("--heuristic-restarts must be non-negative")
+    if args.heuristic_restarts and args.heuristic_steps < 1:
+        parser.error("--heuristic-steps must be positive")
+    if args.seed < 0:
+        parser.error("--seed must be non-negative")
     second = None
     if (args.second_root_intersection is None) != \
             (args.second_missed_intersection is None):
@@ -394,6 +431,11 @@ if __name__ == "__main__":
     if args.second_root_intersection is not None:
         second = (args.second_root_intersection,
                   args.second_missed_intersection)
+        if args.signatures < 2:
+            parser.error("a second-member slice needs --signatures at least 2")
+        if not (0 <= second[0] <= 3 and 0 <= second[1] <= 3
+                and second[0] + second[1] <= 4):
+            parser.error("invalid pair intersection sizes")
     if args.heuristic_restarts:
         # This heuristic searches all-regular rows and does not implement the
         # exact backend's pair-intersection slice.  Never report SAT for a
