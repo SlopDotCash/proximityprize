@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Site-dependent interpolation for Grand MCA.**
+[Local orders adapted to factor contact](mca-adaptive-contact.md)
+raise the written first-failure floors to **587,310,557 / 750,578,046 /
+858,930,610** at rates 1/4, 1/8 and 1/16 on every injective grid of
+length $2^{30}$ over primes at least the BLS scalar prime. The
+[Lean proof](../../../ArkLib/Research/ProximityGap/Frontier/McaAdaptiveContact.lean)
+covers the truncation sum, the quotient argument with varying image spaces
+and final integer budgets. The degree counts and transfer to MCA remain
+written results with external arithmetic checks.
+
 **2026-12-12 · Taylor ranks and the last factor in a list.**
 [Clipping the support](clipped-terminal.md), [sharing exceptional
 weight](conditional-eighth.md) and [keeping the last degree](last-degree-caps.md)

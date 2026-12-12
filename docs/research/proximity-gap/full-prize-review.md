@@ -14,14 +14,14 @@ The [length-16 rate-sixteenth cutoff](sixteen-mca-constants.md) is determined fo
 
 ### MCA progress at length $2^{30}$
 
-For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length and positive width, the following **written** bounds apply at tolerance $2^{-128}$. Endpoints are inclusive bounds on the first failure. They use [two independent Taylor equations](mca-fixed-scalar-tangents.md), the [extra derivative on the graph](mca-prolonged-jets.md) with [componentwise cuts](mca-component-descent.md), [interpolation modulo the remaining factors](mca-quotient.md), [third-order interpolation](mca-third-quotient.md) with [exact local ranks](mca-third-flags.md), [two auxiliary sizes](mca-two-stage.md) with [adjusted scalar heights](mca-multiplicity-transfer.md), [higher variations and a Hilbert function estimate](mca-higher-variation.md), the [padded quotient construction](padded-deep-mca.md), and the [extra quarter-rate agreement](quarter-padded-anchor.md). The accompanying programs check the arithmetic. The new endpoints as a collection have no end-to-end Lean verification.
+For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length and positive width, the following **written** bounds apply at tolerance $2^{-128}$. Endpoints are inclusive bounds on the first failure. They use [two independent Taylor equations](mca-fixed-scalar-tangents.md), the [extra derivative on the graph](mca-prolonged-jets.md) with [componentwise cuts](mca-component-descent.md), [interpolation modulo the remaining factors](mca-quotient.md), [third-order interpolation](mca-third-quotient.md) with [exact local ranks](mca-third-flags.md), [two auxiliary sizes](mca-two-stage.md) with [adjusted scalar heights](mca-multiplicity-transfer.md), [higher variations and a Hilbert function estimate](mca-higher-variation.md), [site-dependent interpolation orders](mca-adaptive-contact.md), the [padded quotient construction](padded-deep-mca.md), and the [extra quarter-rate agreement](quarter-padded-anchor.md). The accompanying programs check the arithmetic. The new endpoints as a collection have no end-to-end Lean verification.
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 341,875,303 | 520,093,690 | 520,093,658 |
-| 1/4 | 587,141,825 | 792,723,457 | 792,723,456 |
-| 1/8 | 750,371,825 | 926,941,185 | 926,941,185 |
-| 1/16 | 858,791,825 | 1,000,341,505 | 1,000,341,505 |
+| 1/4 | 587,310,557 | 792,723,457 | 792,723,456 |
+| 1/8 | 750,578,046 | 926,941,185 | 926,941,185 |
+| 1/16 | 858,930,610 | 1,000,341,505 | 1,000,341,505 |
 
 For the BLS12-381 scalar field, [using its exact budget](padded-deep-mca.md) gives the stronger half-rate ceiling **520,093,646**.
 

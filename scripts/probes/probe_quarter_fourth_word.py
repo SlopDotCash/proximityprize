@@ -92,7 +92,7 @@ def endpoints():
         m = 2 * d - 1 - r - sum(v)
         assert d <= m <= 307582289
         assert 2 * (x - sum(v) + z) - 3 * m >= 715827893
-        print("counts only", dict(t=t, r=r, singles=singles, doubles=v, degree_cap=m))
+        print("counts only", {"t": t, "r": r, "singles": singles, "doubles": v, "degree_cap": m})
 
     # Tight numerical example in the two-label branch, without field data.
     ell = 5592407
