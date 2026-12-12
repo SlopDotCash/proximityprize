@@ -81,6 +81,9 @@ def reference_targets(text: str, by_name: dict[str, list[str]], *,
         # both still point at that evidence file, and missing them
         # reports it as unreferenced.
         variants |= {v.split('?', 1)[0] for v in list(variants)}
+        # A Markdown section anchor (`notes.md#section`) likewise
+        # points at the file, not at a file named with the anchor.
+        variants |= {v.split('#', 1)[0] for v in list(variants)}
         variants |= {re.sub(r'^(?:\.\./|\./)+', '', v) for v in list(variants)}
         variants |= {re.sub(r'(?::\d+(?:[-:]\d+)?|#L\d+(?:-L?\d+)?)$', '', v)
                      for v in list(variants)}
