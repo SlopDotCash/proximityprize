@@ -81,6 +81,10 @@ def compare_payload(name: str, expected: dict[str, object], actual_path: Path) -
     ]
 
 
+class RefreshRefused(RuntimeError):
+    """A local catalog cannot be refreshed without touching another path."""
+
+
 def refresh_untracked_catalog(path: Path, content: str) -> None:
     """Materialize a local catalog only when it is intentionally untracked."""
 
@@ -99,18 +103,25 @@ def refresh_untracked_catalog(path: Path, content: str) -> None:
     for part in path.relative_to(REPO_ROOT).parts:
         cursor = cursor / part
         if cursor.is_symlink():
-            raise RuntimeError(
+            raise RefreshRefused(
                 f"Refusing to refresh untracked catalog through symlink: {cursor}"
             )
     if path.is_file() and path.stat().st_nlink > 1:
         # A hard-linked catalog is the same inode as another file:
         # write_text would truncate that file, the same overwrite the
         # symlink refusal above exists to prevent.
-        raise RuntimeError(
+        raise RefreshRefused(
             f"Refusing to refresh hard-linked untracked catalog: {path}"
         )
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8")
+    if path.exists() and not path.is_file():
+        raise RefreshRefused(f"Refusing to refresh non-regular catalog: {path}")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    except (FileExistsError, NotADirectoryError, IsADirectoryError) as error:
+        raise RefreshRefused(
+            f"Refusing to refresh untracked catalog {path}: {error}"
+        ) from error
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -123,6 +134,14 @@ def main(argv: list[str] | None = None) -> int:
         print("Usage: python3 scripts/kb/check_generated.py", file=sys.stderr)
         return 2
 
+    try:
+        return _check()
+    except (OSError, ValueError, RuntimeError) as error:
+        print(f"Cannot check generated kb files: {error}", file=sys.stderr)
+        return 2
+
+
+def _check() -> int:
     expected_references = build_payload(DEFAULT_BIB_PATH)
     keys = sorted(expected_references["entries"])
     errors: list[str] = []
@@ -138,26 +157,29 @@ def main(argv: list[str] | None = None) -> int:
     # sort_keys like common.write_json, which regenerate.py writes this
     # same payload through; insertion order here made the two commands
     # rewrite each other's catalog with pure key-order churn.
-    refresh_untracked_catalog(
-        DEFAULT_DECLARATIONS_JSON,
-        json.dumps(expected_declarations, indent=2, sort_keys=True) + "\n",
-    )
-    expected_report = build_report(expected_declarations) + "\n"
-    refresh_untracked_catalog(DEFAULT_DEDUP_REPORT, expected_report)
-    errors.extend(
-        compare_payload(
-            "extract_declarations.py",
-            expected_declarations,
+    # A refused refresh (symlink/hard-link/directory squat) is stale
+    # output to report alongside the comparisons below, not a
+    # traceback that hides every other result.
+    try:
+        refresh_untracked_catalog(
             DEFAULT_DECLARATIONS_JSON,
+            json.dumps(expected_declarations, indent=2, sort_keys=True) + "\n",
         )
-    )
-    errors.extend(
-        compare_text(
-            "find_dedup_candidates.py",
-            expected_report,
-            DEFAULT_DEDUP_REPORT,
-        )
-    )
+    except RefreshRefused as error:
+        errors.append(str(error))
+    else:
+        errors.extend(compare_payload(
+            "extract_declarations.py", expected_declarations, DEFAULT_DECLARATIONS_JSON
+        ))
+    expected_report = build_report(expected_declarations) + "\n"
+    try:
+        refresh_untracked_catalog(DEFAULT_DEDUP_REPORT, expected_report)
+    except RefreshRefused as error:
+        errors.append(str(error))
+    else:
+        errors.extend(compare_text(
+            "find_dedup_candidates.py", expected_report, DEFAULT_DEDUP_REPORT
+        ))
 
     if errors:
         print("Knowledge base generated files are stale:")
