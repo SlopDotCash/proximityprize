@@ -1,0 +1,55 @@
+# Testing proof strategies for the prime-field Paley conjecture
+
+The goal is one bound uniform in the choice of prime and both subsets. Write $\chi$ for the quadratic character, including $\chi(0)=0$. For each $\epsilon>0$ we seek $\delta>0$ such that
+$$
+ \left|\sum_{a\in A,b\in B}\chi(a-b)\right|\le p^{-\delta}|A||B|
+ \qquad(|A|,|B|\ge p^\epsilon,\ p\text{ sufficiently large}).
+$$
+This is the quadratic case of [Kim, Yip and Yoo, Conjecture 2.12](https://arxiv.org/html/2309.09124v3#S2.SS4). **This goal remains open in the repository.** A bound on cliques gives a useful test in the most biased case. The conjecture also has to rule out biases tending to zero more slowly than every negative power.
+
+## What the prize work supplies
+
+The list problem points to a statistic that retains the actual signs. Puncture the binary words $x\mapsto\chi(x+b)$ to an arbitrary set $U$, completing a zero by one. A signed row sum records agreement with a binary center. A uniform bound on the number of distinct near-half agreements at **every** center, even after merging identical punctured words, would suffice. The [list equivalence](paley-labeled-row-decoding.md) proves this including the collisions. The operational Reed–Solomon formulas concern a different code. The [support comparison](paley-support-ranks.md) exhibits identical coding ranks with different quadratic discrepancy.
+
+The most useful reduction from our point of view is the [four-site criterion](paley-four-site-rank.md). For a single set $X$, each failed four-column swap in $[I\mid P_X]$ over the ternary field contributes to a count $N$. If $n=|X|$, the exact signed fourth trace is
+$$
+ \operatorname{tr}((P_X P_X^*)^2)=n(n-1)(2n-3)
+              +32\chi(-1)\left(N-\binom n4/4\right).
+$$
+A large rectangle forces a large trace. To prove the conjecture it suffices to save any fixed power of $p$ over $n^4$ for this trace at arbitrarily small polynomial sizes. It is especially useful that signs from projective changes of coordinates cancel in a trace. This makes it possible to use different coordinate systems without averaging away the desired quantity.
+
+## Experiments in proving the missing estimate
+
+### 1. Simultaneous signed interpolation
+
+**Proposal.** The signed interpolation determinants work for every width, puncturing and vertex signing. Perhaps a large eigenvector spends more degree across its level sets than the separate inequalities suggest.
+
+**Outcome.** Sorting the response, then integrating the optimal prefix costs, gives a squared operator cap $(1/2+\log(3)/4+o(1))n^2$ for $n\sim\sqrt p$. It cuts the upper singular proportion for $p\equiv1\bmod4$ to $0.738152+o(1)$, still far above $1/4$. For $|A||B|\le(p-1)/2$ every entrywise sign matrix passes these local inequalities even when all widths and restrictions are tested. That refutes the proposed implication from the inequalities alone. [Derivation, Lean endpoint and obstruction](paley-prefix-operator.md)
+
+### 2. Keep the coefficients left after interpolation
+
+**Proposal.** Two interpolants built from overlapping sites cannot spend their degrees independently. For a clique, expand the quotient after all forced roots are removed. The first Taylor coefficients at each site give differential equations. If the quotient degree is small, the pointwise equations become global. Testing them at the *other* roots should force the quotient to have impossible multiplicities. For a transitive tournament one can move the cut, retaining the logarithmic derivatives at every shared exterior site.
+
+**Outcome.** For $p\equiv1\bmod4$ and clique size $n\ge6$ the [residual argument](paley-clique-residual-jets.md), [odd coefficients and infinity](paley-clique-odd-jets.md) and [short quotient calculation](paley-clique-short-quotient.md) give $2n^2-n+9\le p$. The comparison is to [Cochrane, Yip and Yoo, Corollary 4.6](https://arxiv.org/pdf/2608.02568#page=23), which forces residual degree at least four. The use of interpolation and differential identities is shared with that work. The distinguishing steps here are testing a variable-degree residual at every geometric pole and recentering its odd coefficients. This comparison does not establish bibliographic priority.
+
+For $p\equiv3\bmod4$, [coupling shifted windows](paley-tournament-cuts.md) gives $n(n+1)\le2p+10$ for a projective set with zero singular four-sets, and an improvement from more windows. A separate stability argument forces a positive singular fraction already for $n/\sqrt p\to c>\sqrt2$. A single inconsistent sign can remove the high multiplicity of a root of the clique interpolant. Thus the exact polynomial argument has no immediate implication for a small signed bias.
+
+### 3. Impose simultaneous compatibility of the puncturings
+
+**Proposal.** After fixing two sites, all Mellin coefficients of the distribution of cross-ratios are constrained by positive semidefiniteness. Fixing more sites should detect an extreme fourth trace if these local tests determine how to assemble a single domain.
+
+**Outcome.** Even conditioning on logarithmically many sites leaves a system of fractional moments with extreme fourth trace. The two-site spectral reduction is checked in Lean. At $p=83$ a finite test admits ten sites with zero singular mass through three anchors, while actual sets have at most nine. [Spectral reduction, proof and exact witnesses](paley-anchored-mellin-tests.md)
+
+A stronger version asks whether every obstruction is caused by accidental algebraic coincidences. A [greedy selection theorem](paley-generic-restriction.md) allows a true biased rectangle to be restricted at very low cost until all sufficiently short algebraic relations are absent. In particular its four-site orbits are unique, and in every projective chart one can delete boundedly many sites to make sums and products of a fixed length unique up to permutation. Crucially, the same restrictions on which small sets may have nonzero mass are also consistent with the fractional countermodel. This refutes another proposed route through local compatibility. The selection theorem is useful independently because it reduces the general problem to domains with these properties.
+
+### 4. Use the geometry of the actual lifts
+
+**Proposal.** After squaring twice, the determinant of a pair of primitive row lifts specifies an integer lattice for the two character arguments. Its multiplier gives a family of correlations. Count how often each lattice can arise before applying multiplicative Parseval. This retains the dependence on the placement that is lost when all shifts are completed in the finite field.
+
+**Outcome.** On dense subsets of the rational height-$H$ grid with $p^\epsilon\le H\le\lceil\sqrt p\rceil$ the fourth trace is $O_\xi(p^\xi H^6)$ at every odd prime. Relative to the trivial scale $H^8$ this suffices. The argument uses the external [Dirichlet zero-free theorem and verification record](https://math.mit.edu/~drew/grh/). The [Mellin estimates](paley-short-twisted-intervals.md), [lattice count and operator proof](paley-rational-height-operator.md) and [arbitrary-row variants](paley-height-arbitrary-rows.md) are written deductions. The external formalization is separate from the local Lean dependency graph.
+
+**Why a covering proof fails.** The rational grid bound deteriorates when one keeps only a few sites from a large grid. For example, on the good sets above a grid of height $c m^{1/4}$ contains at most three sites in every chart. For a more general obstruction to summing over projective covers see the [counting argument for orbits](paley-orbit-covering-barrier.md). No argument here forces a biased set into a chart with sufficiently dense lifts.
+
+## The remaining mathematical question
+
+Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
