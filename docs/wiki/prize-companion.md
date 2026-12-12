@@ -1,6 +1,6 @@
 # Companion challenge review, 12 December 2026
 
-The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code 59161995](https://github.com/proximity-prize/proximity-prize/tree/5916199501c111a64d94e8485c46ec5424b69632), the ten PRs still open through #776 plus the historical comparisons below, and SlopDotCash main through `18b5045e8b88835a4f9db2fb008dc8211e9bb20c`.
+The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code 59161995](https://github.com/proximity-prize/proximity-prize/tree/5916199501c111a64d94e8485c46ec5424b69632), the eleven PRs still open through #777 plus the historical comparisons below, and SlopDotCash main through `9db2186ecfbcd4d6fe1792e2d9aa73f8463f46a5`.
 
 | Profile | Lower, maximize | Upper, minimize | Next centibit requires |
 |---|---|---|---|
@@ -44,7 +44,7 @@ The [formula for the seed weight](https://github.com/proximity-prize/proximity-p
 
 Both results concern local linear algebra. Applying them to an IRS protocol still requires the concrete filtration, minor witnesses and global counting argument.
 
-### Proposals #769 through #776
+### Proposals #769 through #777
 
 | Proposal | Commit | Claimed lower score | Agreements | Reusable work or reason to omit |
 |---|---|---:|---:|---|
@@ -56,6 +56,7 @@ Both results concern local linear algebra. Applying them to an IRS protocol stil
 | [#774](https://github.com/proximity-prize/proximity-prize/pull/774) | `c41bb693` | 64.19 | 1,481,386 | Count simple roots outside a forbidden set |
 | [#775](https://github.com/proximity-prize/proximity-prize/pull/775) | `c1092984` | 69.77 | 179,662 | Codimension interpolation and tail estimates |
 | [#776](https://github.com/proximity-prize/proximity-prize/pull/776) | `6436eca2` | 69.77 | 179,662 | Combines files from #768 and #770 |
+| [#777](https://github.com/proximity-prize/proximity-prize/pull/777) | `2507c0a1` | 69.79 | 179,643 | Revised overhead intervals and an updated anchor reserve |
 
 At #768, all 17 nonpersistent tile layer tests fail. For example the
 first needs 723,849,042,392,259,924 to be strictly below
@@ -64,7 +65,7 @@ At #769 and #773 the layer bound increases to 724,709,925,348,046,239.
 The minimum slack is 135,816,922,209,429. At #771 the first cap falls
 from 57 to 44 and the cost multiplier rises. The minimum layer slack
 is 144,922,143,522,549. At #770 two different tiles replace the old family.
-The [integer replay](../../scripts/integration/check_prize_tiles.py) checks all 74 tiles.
+The [integer replay](../../scripts/integration/check_prize_tiles.py) checks all 76 tiles.
 The four revisions #769, #770, #771 and #773 cover the required 232 shapes on this branch, and
 their 36 seed bills each pass 11,844 integer checks. These checks only
 concern those specific inequalities. The full submissions still require
@@ -78,6 +79,14 @@ In #776 that file is reachable, and replaying the 36 bills at
 179,662 gives minimum slack 1,821,534,447,878,672. All 140 changed
 or added lower-track Lean files at #776 match earlier revisions at
 the same paths, 134 in #768 and the remaining six in #770.
+
+Proposal #777 uses radius $1843/5856$. Both replacement tiles pass.
+The six intermediate [overhead intervals](https://github.com/proximity-prize/proximity-prize/blob/2507c0a1a58bb4991860ab61d94fd3c1ff9f880e/ProximityPrize/SubmissionLower/Solution.lean)
+start at 2,343, 2,347, 2,350, 2,369, 2,447 and 2,600. They cover all
+integers through 2,753 without gaps. At each lower endpoint $w$, the
+claimed cap equals
+$274906505968848007-72292738613828-2130706433\lfloor(33929-w)/2\rfloor-33929-262144-1$.
+These checks leave the internal counting arguments to the Lean verifier.
 
 The downstream research modules retain the general arguments with their
 original attribution, separately from the numerical profiles.
@@ -152,7 +161,7 @@ uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /t
 uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /tmp/prize \
   59161995 a2a6e743 caa0db7f 68a9cdeb
 uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /tmp/prize \
-  59161995 a2a6e743 caa0db7f 5076f4f4 92c55a61 b4830903 6ae079ef 283b2722 c41bb693 c1092984 6436eca2
+  59161995 a2a6e743 caa0db7f 5076f4f4 92c55a61 b4830903 6ae079ef 283b2722 c41bb693 c1092984 6436eca2 2507c0a1
 python3 scripts/integration/check_prize_tiles.py /tmp/prize
 uv run --no-project --python 3.12 python scripts/tests/test_compare_prize.py
 ./scripts/pg-iterate.sh ArkLib/Extensions/Data/Polynomial/Multivariate/HasseVanishing.lean
