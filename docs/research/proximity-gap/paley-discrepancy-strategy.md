@@ -184,6 +184,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [surface estimate](paley-projective-surfaces.md) gives a bound of $p^{1+\xi}/\max(m,n)$ on bad maps for sets of polynomial sizes $m,n$. This handles genuine differences at every nonzero shift after most common inversions. It gives a fixed-position estimate for $\chi(xy-c)$ on two sets of small additive doubling with $mn\max(m,n)\ge p^{1+2\xi}$ and $c\ne0$. At zero shift the conjugates of the identity yield only one map, so the same argument cannot bound the original discrepancy.
 
+### 27. Combine the two averages with all the folded lists
+
+**Proposal.** A large family of exceptional scalar lists specifies many signs of the very same function that occurs throughout the pencil and projective tests. Check whether those estimates already exclude the maximal lists, including when one can choose the scales after seeing the projective map.
+
+**Outcome.** The [sparse modification construction](paley-sparse-scales.md) preserves the estimates while making every folded list maximal for a polynomial-size set of markers. Three scaled rows give a projective line, and two different labels on that line determine it. This bounds the cost of all possible scales. Exact multiplicativity fails in the modified example. The true character still has that additional constraint.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
