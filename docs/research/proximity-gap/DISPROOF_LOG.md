@@ -1,5 +1,17 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Two fixed interpolation profiles stop
+
+At 723249324 agreements the [half-rate primary inequality](height-half.md)
+has margin $-69464674028014342$. At 474344125 agreements the
+[quarter-rate comparison](graph-quarter.md) using graded reduction
+41 has margin $-352932790709547956036585389675514109988710$.
+These disprove sufficiency of these particular tests at the adjacent
+agreement counts. Neither gives a received word witnessing failure.
+The [sixteenth-rate separation result](sixteenth-coset-moments.md)
+controls the size of one class and leaves the number of classes
+unbounded by that argument.
+
 ## 2026-12-12 · The weight-eleven comparison at quarter rate
 
 For 474344555 agreements, [the comparison with graded reduction

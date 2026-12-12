@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Leading coefficients and four Taylor graph caps.**
+At length $2^{30}$ over primes at least the BLS scalar prime, the
+[half-rate](height-half.md) and [quarter-rate](graph-quarter.md) written
+first-failure floors reach **350,492,500** and **599,397,699** on
+injective grids at every positive width. The former uses two slopes
+for extra interpolation orders. The latter keeps a quadratic of low
+graded degree. [A cubic coefficient](cubic-hit-moment.md) separately
+bounds solutions of high contact. [Coset moments](sixteenth-coset-moments.md)
+bound a single class at sixteenth rate under centre restrictions.
+The exact thresholds remain open.
+
 **2026-12-12 · Two interval caps at quarter rate.**
 The [joint Taylor calculation](mca-quarter-intervals.md) raises the
 written first-failure floor to **588,076,825** on injective grids of
