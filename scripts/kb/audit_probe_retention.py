@@ -71,7 +71,10 @@ def inventory() -> dict:
         by_name[Path(path).name].append(path)
     references = defaultdict(set)
     for source in tracked:
-        if Path(source).suffix not in {'.md', '.lean', '.py', '.json', '.txt', '.yml', '.yaml', '.sh'}:
+        # A reference in NOTES.MD or check.PY is the same reference as in
+        # the lowercase spelling; matching the suffix case-sensitively
+        # left such sources unscanned and their evidence unreferenced.
+        if Path(source).suffix.lower() not in {'.md', '.lean', '.py', '.json', '.txt', '.yml', '.yaml', '.sh'}:
             continue
         if source.startswith('docs/kb/_generated/'):
             continue
