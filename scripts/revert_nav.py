@@ -1,93 +1,123 @@
 import os
 import sys
-import re
+from html.parser import HTMLParser
+
+
+class _NavSpans(HTMLParser):
+    """Locate the real injected nav blocks and global_nav.css links.
+
+    Regex or substring search cannot tell a tag from the same text
+    inside an HTML comment or a script string: a page quoting a sample
+    nav block made the old revert fail (or delete real markup up to a
+    later ``</div>``), while a real nav or CSS link written with single
+    quotes or reordered attributes was left behind on a success exit.
+    The parser reports only actual tags, with attribute names already
+    lower-cased -- the same approach inject_nav uses to detect them.
+    """
+
+    def __init__(self, content):
+        super().__init__(convert_charrefs=False)
+        self._content = content
+        self._line_starts = [0]
+        for line in content.splitlines(keepends=True):
+            self._line_starts.append(self._line_starts[-1] + len(line))
+        self.spans = []
+        self._nav_start = None
+        self._nav_depth = 0
+        self.feed(content)
+        self.close()
+        if self._nav_start is not None:
+            # An unclosed nav block is not a successful revert: leaving
+            # it in place while reporting success ships the nav this
+            # script exists to remove. Fail like an unreadable page.
+            raise ValueError("unclosed arklib-global-nav block")
+
+    def _offset(self):
+        line, column = self.getpos()
+        return self._line_starts[line - 1] + column
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "link" and self._nav_start is None:
+            href = attributes.get("href") or ""
+            if (href.endswith("global_nav.css")
+                    and "stylesheet" in
+                    (attributes.get("rel") or "").lower().split()):
+                start = self._offset()
+                self.spans.append((start, start + len(self.get_starttag_text())))
+        if tag == "div":
+            if self._nav_start is None:
+                if attributes.get("id") == "arklib-global-nav":
+                    self._nav_start = self._offset()
+                    self._nav_depth = 1
+            else:
+                self._nav_depth += 1
+
+    def handle_startendtag(self, tag, attrs):
+        # A self-closing nav div is a complete (empty) block; other
+        # self-closing tags inside a block do not change its depth.
+        if (tag == "div" and self._nav_start is None
+                and dict(attrs).get("id") == "arklib-global-nav"):
+            start = self._offset()
+            self.spans.append((start, start + len(self.get_starttag_text())))
+        elif tag == "link":
+            self.handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        if tag == "div" and self._nav_start is not None:
+            self._nav_depth -= 1
+            if self._nav_depth == 0:
+                start = self._offset()
+                end = self._content.index(">", start) + 1
+                self.spans.append((self._nav_start, end))
+                self._nav_start = None
+
+
+def _without_nav(content):
+    spans = _NavSpans(content).spans
+    for start, end in sorted(spans, reverse=True):
+        content = content[:start] + content[end:]
+    return content
+
 
 def revert_nav(directory):
     print(f"Reverting nav in {directory}...")
-    
-    # Regex to capture the injected div (approximate, should match what inject_nav.py did)
-    # It starts with <div id="arklib-global-nav"> and ends with </div> but has nested divs.
-    # Since we know the exact structure we injected, we can look for the specific block.
-    # However, simple string replacement of the specific block is safer?
-    # Or just Regex with dotall?
-    
-    # The block structure from inject_nav.py:
-    # <div id="arklib-global-nav"> ... </div>
-    # It accounts for about 12 lines.
-    
-    # Let's use a robust strategy:
-    # Find <div id="arklib-global-nav"> and find the matching closing </div> (it's the first one that closes the outer div).
-    # Actually, simpler: we know we injected it immediately after <body>.
-    # So we can look for <body><div id="arklib-global-nav">...</div>
-    
-    # Or even simpler: Use the same HTML string template but with regex for the relative paths.
-    
-    link_regex = re.compile(r'<link rel="stylesheet" href="[^"]*global_nav.css">')
-    
-    # This regex attempts to match the div block. 
-    # Non-greedy match until the closing </div> of the outer div is risky if nested divs are present.
-    # But our injected HTML has nested divs. 
-    # The structure is: <div id="arklib-global-nav">...<div class="container">...</div>...</div>
-    # So there are 2 closing divs.
-    
-    # Let's just read the file lines and filter out the range.
-    
+
+    errors = []
     for root, dirs, files in os.walk(directory):
         for file in files:
             if file.endswith(".html"):
                 file_path = os.path.join(root, file)
+                if os.path.islink(file_path):
+                    continue
                 try:
                     with open(file_path, "r", encoding="utf-8") as f:
                         content = f.read()
 
-                    # Remove CSS link
-                    content = link_regex.sub('', content)
-                    
-                    # Remove Nav Div
-                    # We look for the start marker
-                    start_marker = '<div id="arklib-global-nav">'
-                    if start_marker in content:
-                        start_idx = content.find(start_marker)
-                        # We need to find the end. 
-                        # Since we know the structure, let's just cheat and look for the specific closing context or just count braces if we were parsing.
-                        # But since we generated it, we know it ends with:
-                        # </div>\n    </div>\n</div> (formatting might vary)
-                        # Actually inject_nav.py creates a multi-line string.
-                        
-                        # Alternative: Just remove everything between start_marker and the known end of our block?
-                        # Or better: Assume the block is well defined.
-                        
-                        # Let's try to match the exact string known from inject_nav.py if possible, but relative paths vary.
-                        
-                        # Helper: find </div> matching the start.
-                        # Basic counter approach.
-                        end_idx = start_idx + len(start_marker)
-                        open_divs = 1
-                        while open_divs > 0 and end_idx < len(content):
-                            if content[end_idx:].startswith('<div'):
-                                open_divs += 1
-                                end_idx += 4
-                            elif content[end_idx:].startswith('</div>'):
-                                open_divs -= 1
-                                end_idx += 6
-                            else:
-                                end_idx += 1
-                        
-                        if open_divs == 0:
-                            # Found the end
-                            content = content[:start_idx] + content[end_idx:]
+                    try:
+                        content = _without_nav(content)
+                    except ValueError:
+                        raise ValueError(
+                            "unclosed arklib-global-nav block "
+                            f"in {file_path}") from None
 
                     with open(file_path, "w", encoding="utf-8") as f:
                         f.write(content)
-                        
+
                 except Exception as e:
-                    print(f"Error processing {file_path}: {e}")
+                    # Keep reverting the remaining pages, but do not let
+                    # the run report success while this page still has nav.
+                    errors.append(f"Error processing {file_path}: {e}")
+    if errors:
+        raise RuntimeError("\n".join(errors))
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Usage: uv run --no-project --python 3.12 python revert_nav.py <target_directory>")
         sys.exit(1)
-        
+
     target_dir = sys.argv[1]
-    if os.path.exists(target_dir):
-        revert_nav(target_dir)
+    if not os.path.isdir(target_dir):
+        print(f"Error: {target_dir} is not a directory", file=sys.stderr)
+        sys.exit(1)
+    revert_nav(target_dir)
