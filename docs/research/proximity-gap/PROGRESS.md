@@ -1,5 +1,37 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Vertical factors and minimum-norm orders.**
+The [half-rate certificate](vertical-half.md) raises the written
+first-failure floor to **350,471,933** at length $2^{30}$ over
+primes at least the BLS scalar prime. At quarter rate,
+[third-order interpolation](third-moment-orders.md) bounds a
+population with concentrated hits. Its squarefree application uses
+a Lean bound given two contact inequalities and a discriminant
+budget. A [Laurent obstruction](common-laurent-lists.md) bounds
+patterns shared by 31 primes in all four rows.
+
+**2026-12-12 · Triangular contact at order three in Lean.**
+At length $2^{30}$ on every injective grid over a prime field with
+$p\ge P_{\rm BLS}$, [all-width list bounds](triangular-three.md)
+raise the four first-failure floors to **344,852,781**, **591,253,866**,
+**753,963,567** and **860,726,178**. At $p\ge2^{255}$ they reach
+**344,919,094**, **591,345,957**, **754,031,694** and **860,784,865**.
+For $p<2^{256}$ the [operational interval](../../../ArkLib/Research/ProximityGap/Frontier/TriangularListBracket.lean)
+combines the applicable bounds with existing failures on the same smooth grid.
+The [order-four local and stacked rank bounds](triangular-rank.md)
+are also in Lean. Applying the sharper order-four geometry globally
+remains separate work.
+
+**2026-12-12 · Plane curves and quarter-rate degree splits.**
+A [plane curve through bad labels and message values](mca-plane-population.md)
+either admits a derivative cut or comes from a family of polynomials.
+For equations quadratic in the value, the discriminant also bounds
+how many labels make a polynomial square. Separately, the [quarter-rate
+comparison](mca-quarter-slopes.md) gains 145,000 errors at length
+$2^{30}$, through **587,941,824** on injective grids over primes at
+least the BLS scalar prime at every positive width and tolerance
+$2^{-128}$. Both proofs are written, with exact computational checks.
+
 **2026-12-12 · Grand list bounds using two multiplicities.**
 The [half-rate written proof](mixed-half.md) raises the first
 failure floor to **350,468,087** for injective grids of length
@@ -128,6 +160,14 @@ whenever the budget is smaller than the field. At tolerance $2^{-128}$,
 also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
+
+**2026-12-12 · Concentration in Paley projection averages.**
+For source dimension $D-1$, $2r>D$ and $r\ge D-2$, the
+[written estimate](paley-projection-closure.md) reduces the
+hyperplane term to $p^{t-1}\rho^r$. Lean checks the two-pass
+implication and exponent arithmetic. The rank computation tests
+the closure condition on 242 arrangements. The result averages
+over the projection coefficient.
 
 **2026-12-12 · Paley rectangles at distinct multiplicative centers.**
 The [shifted energy estimate](paley-shifted-energy.md) gives a power

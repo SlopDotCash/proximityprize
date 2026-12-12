@@ -16,6 +16,10 @@ $$
  \ll_{d,r,t} p^{t-D/2}+p^{t-1}\rho^{r-1}+p^t m^{-r}
  \ll_{d,r,t} p^{t-D/2}+p^t\rho^r.                                  \tag{1}
 $$
+The [two-pass refinement](paley-projection-closure.md) improves
+the middle term of the first estimate to $p^{t-1}\rho^r$ for
+$r\ge D-2$.
+
 The last comparison uses $\rho\ge\max(1/p,1/m)$. For example in
 dimension three, $\rho\le p^{-\tau}$ and $m\ge p^\epsilon$ suffice
 for a bounded average with two columns as soon as

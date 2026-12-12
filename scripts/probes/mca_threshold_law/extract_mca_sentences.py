@@ -1,5 +1,10 @@
-import re, sys
+import os, re, sys
 paths = sys.argv[1:]
+if not paths:
+    sys.exit("usage: extract_mca_sentences.py FILE [FILE ...]")
+for p in paths:
+    if not os.path.isfile(p):
+        sys.exit(f"not a file: {p}")
 pat_mca = re.compile(r'MCA|bad scalar|bad label|bad-scalar', re.I)
 pat_exact = re.compile(r'first (bad|fail|failing|failure)|exact|last safe|first MCA', re.I)
 seen = set()

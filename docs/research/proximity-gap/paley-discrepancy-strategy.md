@@ -412,6 +412,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [shifted energy calculation](paley-shifted-energy.md) gives a power saving when $mn\max(m,n)\ge p^{1+\epsilon}$ for two sets with sufficiently small multiplicative doubling about distinct centers. The same argument covers an additive side of size $m$ and a multiplicative side of size $n$ under $m^2n\ge p^{1+\epsilon}$, without separating the centers. A common multiplicative center can have maximal energy. Arbitrary sets need not admit enough copies.
 
+### 60. Use all available erasures twice and count the parallel pairs
+
+**Proposal.** Erase a letter outside a closed set of sites. The surviving terms there must have its color. Use a different color to remove the survivors, then count degree-two configurations using the actual parallel lines on the source.
+
+**Outcome.** The [two-pass estimate](paley-projection-closure.md) changes $p^{t-1}\rho^{r-1}$ to $p^{t-1}\rho^r$ in the projection moment when $r\ge D-2$ and $2r>D$. For two columns the example with a long line factor has this order. An exceptional coefficient can still include the identity.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

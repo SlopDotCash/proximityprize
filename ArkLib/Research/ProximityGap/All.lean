@@ -648,6 +648,7 @@ import ArkLib.Research.ProximityGap.Frontier.HigherJetBigrading
 import ArkLib.Research.ProximityGap.Frontier.HigherOrderFieldBudget
 import ArkLib.Research.ProximityGap.Frontier.HintBoundaryShell
 import ArkLib.Research.ProximityGap.Frontier.HitFrequency
+import ArkLib.Research.ProximityGap.Frontier.HitMomentDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.HodgeSectionIncidence
 import ArkLib.Research.ProximityGap.Frontier.HodgeSectionLattice
 import ArkLib.Research.ProximityGap.Frontier.HodgeSectionVariance
@@ -959,6 +960,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyPrefixOperator
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrescribedRectangle
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductRemoval
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductStratumNorm
+import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionClosure
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionContraction
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionCount
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectiveMoment
@@ -1629,7 +1631,18 @@ import ArkLib.Research.ProximityGap.Frontier.TransferParityReduction
 import ArkLib.Research.ProximityGap.Frontier.TranslatedSiteSeparation
 import ArkLib.Research.ProximityGap.Frontier.TransversePencilBenefit
 import ArkLib.Research.ProximityGap.Frontier.TransverseSectionBudget
+import ArkLib.Research.ProximityGap.Frontier.TriangularAllocation
+import ArkLib.Research.ProximityGap.Frontier.TriangularContact
+import ArkLib.Research.ProximityGap.Frontier.TriangularListBracket
+import ArkLib.Research.ProximityGap.Frontier.TriangularLocalRank
 import ArkLib.Research.ProximityGap.Frontier.TriangularPromotion
+import ArkLib.Research.ProximityGap.Frontier.TriangularStack
+import ArkLib.Research.ProximityGap.Frontier.TriangularThree
+import ArkLib.Research.ProximityGap.Frontier.TriangularThreeBls
+import ArkLib.Research.ProximityGap.Frontier.TriangularThreeLarge
+import ArkLib.Research.ProximityGap.Frontier.TriangularThreeList
+import ArkLib.Research.ProximityGap.Frontier.TriangularThreeRank
+import ArkLib.Research.ProximityGap.Frontier.TriangularThreeUpper
 import ArkLib.Research.ProximityGap.Frontier.TruncatedJetMultipliers
 import ArkLib.Research.ProximityGap.Frontier.TwelveSeptics
 import ArkLib.Research.ProximityGap.Frontier.TwistedLineCollisionParseval

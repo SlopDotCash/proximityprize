@@ -107,10 +107,10 @@ def vol(a, b, c):
     return 3 * c * c * (2 * a * b - b * b - a * c) + F(7 * c**4, 8)
 
 
-def mix(body, g, u):
+def mix(body, g, u, agreements=A):
     a, b, w = body
     c = w + 2
-    assert a > b > c >= 5 and 7 * a < k and k * a >= n - A + 1
+    assert a > b > c >= 5 and 7 * a < k and k * a >= n - agreements + 1
     # P5 Hessian times 216
     aa, ab, ac = 0, 720 * c**3, 2160 * b * c * c - 1320 * c**3
     bb, bc, cc = (

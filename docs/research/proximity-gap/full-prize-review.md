@@ -14,12 +14,12 @@ The [length-16 rate-sixteenth cutoff](sixteen-mca-constants.md) is determined fo
 
 ### MCA progress at length $2^{30}$
 
-For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length and positive width, the following **written** bounds apply at tolerance $2^{-128}$. Endpoints are inclusive bounds on the first failure. They use [two independent Taylor equations](mca-fixed-scalar-tangents.md), the [extra derivative on the graph](mca-prolonged-jets.md) with [componentwise cuts](mca-component-descent.md), [interpolation modulo the remaining factors](mca-quotient.md), [third-order interpolation](mca-third-quotient.md) with [exact local ranks](mca-third-flags.md), [two auxiliary sizes](mca-two-stage.md) with [adjusted scalar heights](mca-multiplicity-transfer.md), [higher variations and a Hilbert function estimate](mca-higher-variation.md), [site-dependent interpolation orders](mca-adaptive-contact.md), [degrees of auxiliary intersections](mca-hilbert-cuts.md), [three rounds of division at half rate](mca-clipped-volume.md) with [the same degree on both sides](mca-shared-clip.md), [the quadratic separant and smaller cuts](mca-separant.md), [capped third derivatives](mca-capped-rank.md), [two orders on the same graph](mca-mixed-orders.md) and [a common component count](mca-graph-components.md) with [smaller equations for exceptional surfaces](mca-small-surfaces.md), [one determinant for a quotient and its tangent conditions](mca-signed-minor.md) with [a degree split](mca-quarter-minor.md) and [a filtration of the cleared jet equations](mca-fourth-filtration.md) at quarter rate, different height bounds at [one eighth](mca-eighth-minor.md) and [one sixteenth](mca-sixteenth-minor.md), [an extra bound on the two highest jet exponents at eighth rate](mca-interval-minor.md) and [the same bound from the first interpolation at rate 1/16](mca-sixteenth-interval.md), the [padded quotient construction](padded-deep-mca.md), and the [extra quarter-rate agreement](quarter-padded-anchor.md). The accompanying programs check the arithmetic. The new endpoints as a collection have no end-to-end Lean verification.
+For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length and positive width, the following **written** bounds apply at tolerance $2^{-128}$. Endpoints are inclusive bounds on the first failure. They use [two independent Taylor equations](mca-fixed-scalar-tangents.md), the [extra derivative on the graph](mca-prolonged-jets.md) with [componentwise cuts](mca-component-descent.md), [interpolation modulo the remaining factors](mca-quotient.md), [third-order interpolation](mca-third-quotient.md) with [exact local ranks](mca-third-flags.md), [two auxiliary sizes](mca-two-stage.md) with [adjusted scalar heights](mca-multiplicity-transfer.md), [higher variations and a Hilbert function estimate](mca-higher-variation.md), [site-dependent interpolation orders](mca-adaptive-contact.md), [degrees of auxiliary intersections](mca-hilbert-cuts.md), [three rounds of division at half rate](mca-clipped-volume.md) with [the same degree on both sides](mca-shared-clip.md), [the quadratic separant and smaller cuts](mca-separant.md), [capped third derivatives](mca-capped-rank.md), [two orders on the same graph](mca-mixed-orders.md) and [a common component count](mca-graph-components.md) with [smaller equations for exceptional surfaces](mca-small-surfaces.md), [one determinant for a quotient and its tangent conditions](mca-signed-minor.md) with [a degree split](mca-quarter-minor.md) and [a filtration of the cleared jet equations](mca-fourth-filtration.md) with [separate slopes at quarter rate](mca-quarter-slopes.md), different height bounds at [one eighth](mca-eighth-minor.md) and [one sixteenth](mca-sixteenth-minor.md), [an extra bound on the two highest jet exponents at eighth rate](mca-interval-minor.md) and [the same bound from the first interpolation at rate 1/16](mca-sixteenth-interval.md), the [padded quotient construction](padded-deep-mca.md), and the [extra quarter-rate agreement](quarter-padded-anchor.md). The accompanying programs check the arithmetic. The new endpoints as a collection have no end-to-end Lean verification.
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 342,271,825 | 520,093,677 | 520,093,638 |
-| 1/4 | 587,796,825 | 792,723,457 | 792,723,456 |
+| 1/4 | 587,941,825 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,506,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 859,957,825 | 1,000,341,505 | 1,000,341,505 |
 
@@ -30,9 +30,16 @@ At the BLS scalar prime, moving the zeros to an ordinary fibre lets
 the same note gives **520,092,661** outside a set of fewer than $2^{123}$
 exceptional primes. These are written bounds with integer verifiers.
 
+The [plane curve bound](mca-plane-population.md) gives a separate
+restriction on any failure. At the BLS half-rate test of 553,650,580
+agreements, every equation through a choice of one scalar witness per
+label for a budget violation has total degree at least 378,830,208,676,123
+in the scalar and the message value over the function field. Obtaining a
+low-degree equation at that agreement count remains open.
+
 ### Specific domain bounds
 
-The [list estimates](../../../ArkLib/Research/ProximityGap/Frontier/LastJetBls.lean)
+The [operational list bounds for `RankReview.listAnswer`](../../../ArkLib/Research/ProximityGap/Frontier/TriangularListBracket.lean)
 and the [MCA proof](../../../ArkLib/Research/ProximityGap/Frontier/ColumnBudgetMca.lean),
 with the sharper failure witnesses below, bound both answers on **each** smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
@@ -42,13 +49,13 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 332,964,310 | 520,093,693 | 344,492,571 | 524,288,000 |
-| 1/4 | 574,553,031 | 792,723,457 | 590,665,414 | 794,820,609 |
-| 1/8 | 737,616,471 | 926,941,185 | 753,441,492 | 931,135,489 |
-| 1/16 | 846,304,255 | 1,000,341,505 | 860,008,361 | 1,002,438,657 |
+| 1/2 | 332,964,310 | 520,093,693 | 344,852,781 | 524,288,000 |
+| 1/4 | 574,553,031 | 792,723,457 | 591,253,866 | 794,820,609 |
+| 1/8 | 737,616,471 | 926,941,185 | 753,963,567 | 931,135,489 |
+| 1/16 | 846,304,255 | 1,000,341,505 | 860,726,178 | 1,002,438,657 |
 
-For $p\ge2^{255}$ the [stronger list lower bounds](../../../ArkLib/Research/ProximityGap/Frontier/LastJetUpper.lean) are
-**344,543,853**, **590,754,198**, **753,506,129** and **860,062,510**.
+For $p\ge2^{255}$ the [stronger list lower bounds](../../../ArkLib/Research/ProximityGap/Frontier/TriangularThreeUpper.lean) are
+**344,919,094**, **591,345,957**, **754,031,694** and **860,784,865**.
 For $p<2^{255}$ the half-rate list ceiling becomes **524,287,991** and
 the MCA ceiling becomes **520,093,673**. At the BLS scalar prime the
 half-rate MCA ceiling drops further to **520,093,652**.
@@ -60,7 +67,7 @@ rates. The increases in the four lower bounds relative to
 are **838**, **2,398,864**, **2,077,375**, **1,607,817** errors in rate order.
 The [padded transfer](padded-deep-mca.md) supplies the MCA failures, with
 [extra sites at half rate](mca-anchor-lift-four.md).
-The list proof combines [caps on both sides of order-three interpolation](last-jet-output.md)
+The list proof combines [triangular contact in order-three interpolation](triangular-three.md)
 with [odd blocks](sponsor-list-lift.md), the [cubic construction](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 and the earlier lower-rate witnesses.
 

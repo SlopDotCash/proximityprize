@@ -1,5 +1,15 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Limits of the vertical and common-pattern tests
+
+At 723269891 agreements the [enlarged Linear comparison](vertical-half.md)
+at $(11,9,1)$ has margin $-25333861516551375172079842341$.
+The negative margin leaves the true list size undecided.
+For witnesses at the other end, the [cyclotomic norm argument](common-laurent-lists.md)
+rules out using a single over-budget family of marked sets at
+31 primes with Laurent windows of the specified length. It leaves
+prime-dependent supports and other denominators available.
+
 ## 2026-12-12 · Collinear deformations and conditional Paley partners
 
 The [smooth-grid family](mca-smooth-line.md) has exactly one
@@ -125,6 +135,14 @@ columns are independent modulo that span, which suffices.
   $L=\lfloor p^\gamma\rfloor$, $0<\gamma<(d-1)/(2r)$, the resulting
   two-column moment exceeds $p^{2-(d+1)/2}+p^2 |X|^{-r}$ by a power
   of $p$. Hyperplane concentration in this example still tends to zero.
+
+## 2026-12-12 · A generating pair need not give a projection obstruction
+
+* Three collinear sites and one off their line have a generating
+  pair under [the circuit closure rule](paley-projection-closure.md#counting).
+  At regular levels the tensor factors have zero total cohomology
+  in degree two. In the finite rank test 84 of the 242 configurations
+  had a generating pair and vanishing degree-two cohomology.
 
 ## 2026-12-12 · Amplification at the multiplicative center
 
