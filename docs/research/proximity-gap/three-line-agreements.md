@@ -18,7 +18,9 @@ at most $\binom{16}2=120$ messages, and the received word $x^2$ attains
 this because no three of its points are collinear. At four agreements
 each listed message uses at least six distinct pairs of sites, so
 $L(4)\le20$. A [geometric estimate](#four-agreements-and-the-budget-boundary)
-improves this to 16, giving **first failure at 13 errors for $16\le B\le34$**.
+improves this to 16. The [six-crossing calculation](disjoint-lines.md)
+subsequently gives $L(4)=10$, hence **first failure at 13 errors for
+$10\le B\le34$**.
 
 ## Why count ordinary lines?
 
@@ -317,7 +319,8 @@ $$
      \ge 3+7\sum_{j\ge4}t_j .
 $$
 This proves $L(4)\le16$. Together with $L(3)=35$ and $L(2)=120$
-it gives both budget windows stated above.
+it gives the window at fourteen errors and the subinterval
+$16\le B\le34$ at thirteen errors.
 
 ## Reproduction
 

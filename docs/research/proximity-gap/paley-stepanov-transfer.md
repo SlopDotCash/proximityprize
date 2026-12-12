@@ -273,3 +273,38 @@ root counts. It does not cover mixed exponents in one determinant, additional
 forced factors outside the target, or information in residual coefficients.
 No large Paley rectangle is asserted to exist. These are written arguments
 and finite checks, without Lean verification or a priority claim.
+
+## Adjacent exponents can spend the entire degree
+
+Consider the variant allowing a linear combination of Wronskians with
+independently chosen exponents. Let $p=2d+1$ be prime and $L_a=X+a$.
+If the same site can occur twice, the product rule gives
+$$
+  \operatorname{Wr}(L_a^{d+1}, L_a^{d+2}) = L_a^{p+1}
+       = (X^p+a)(X+a).
+$$
+The right hand side is quadratic in $a$. Interpolation in that parameter
+at any three distinct sites produces a nonzero scalar multiple of
+$(X-z)^{p+1}$ for any prescribed $z$. The entire degree is consumed at
+one point regardless of the signs. [Lean verifies the identity and the
+nonzero scalar](../../../ArkLib/Research/ProximityGap/Frontier/PaleyMixedWronskian.lean).
+
+Requiring two distinct sites in each determinant leaves another obstruction.
+Take $p=43$, $A=\{9,10,13,14,15,16,23,24\}$ and $B=\{0,1\}$.
+Every $a+t$ for $a\in A,t\in B$ is a nonzero square, and $|A||B|=16<21$.
+For $u\ne v$ in $A$ take
+$$
+ W_{uv}=\operatorname{Wr}(L_u^{22},L_v^{23})
+       = L_u^{21}L_v^{22}(X+23u-22v).
+$$
+Form the coefficient matrix with columns indexed by the first 45
+ordered pairs in lexicographic order and rows indexed by increasing
+degree from 0 through 44. Its determinant is 10 modulo 43. In particular
+a linear combination equals $X^{22}(X-1)^{22}$, with zero slack and
+positive order at both sites. The [finite check](../../../scripts/probes/probe_paley_mixed_wronskian.py)
+differentiates the original polynomials, computes the determinant and
+verifies the combination coefficient by coefficient.
+
+These examples rule out a universal strictly positive slack bound for
+this class of sums. They leave open arguments using additional structure
+of the coefficients or an asymptotic restriction on the sizes.

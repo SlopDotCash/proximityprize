@@ -9,14 +9,14 @@ $B$ codewords in the closed ball at the error count below.
 | Rate | Field | Budget | List size at least | Errors at most | Improvement |
 |---|---|---:|---:|---:|---:|
 | $1/2$ | First | 1,073,741,824 | 1,073,822,274 | **494,925,580** | 2,293 |
-| $1/2$ | Second | 2,147,483,648 | 2,147,545,852 | **494,927,056** | 817 |
+| $1/2$ | Second | 2,147,483,648 | 2,147,620,522 | **494,927,055** | 818 |
 | $1/8$ | First | 1,073,741,824 | 1,073,742,155 | **918,552,552** | 25 |
 | $1/8$ | Second | 2,147,483,648 | 2,147,485,429 | **918,552,569** | 8 |
 
 The comparison is with the [cubic construction](new-quotient.md#the-two-named-prime-fields)
 at 494,927,873 and 918,552,577 errors. We combine its negative-doubling
 tree with the [partial opposite fibre](pole-palette.md). Tracking the phase
-modulo 16 or 4, together with the sign of the opposite value, lets
+modulo 16, 64 or 4, together with the sign of the opposite value, lets
 us assign extra sites only to populous classes.
 The result is a written upper bound on first failure with an
 [exact integer verifier](../../../scripts/probes/probe_named_cubic_opposite.py).
@@ -106,9 +106,10 @@ zero.
 
 ## Keeping a small part of the phase
 
-All expanded exponents are even. Write $e=S/2\bmod m$, where $m=8$
-at half rate and $m=2$ at eighth rate. Restricting $e$ to one residue
-leaves at most $J=N/(2m)$ possible phases. At eighth rate this
+All expanded exponents are even. Write $e=S/2\bmod m$. At half rate
+use $m=8$ for the first field and $m=32$ for the second. At eighth
+rate use $m=2$. Restricting $e$ to one residue leaves at most
+$J=N/(2m)$ possible phases. At eighth rate this
 restriction has a simple description. Number heights from 1 at the
 leaves. Only exponents of valuation one contribute to $S$ modulo four,
 and any such exponents produced by expansion occur in pairs.
@@ -121,7 +122,7 @@ $j$ plus the weights of the two children. At height $i>1$ this gives
 $W_j=j$ for even $i$ and $W_j=N/2$ for odd $i$, modulo $N$.
 Indeed two children coming from height 2 have weight zero, and the
 exponents of two children always sum to $N/2-j$ modulo $N$.
-The odd-height weight is zero modulo $2m$ since $N\ge32$.
+The odd-height weight is zero modulo $2m$ since $4m$ divides $N$.
 
 Represent an oriented subtree at height $i$ by first exponent
 $c2^{i-1}$ with $c$ odd. Start with $c=1$ at the top and propagate
@@ -139,8 +140,9 @@ $$
  \qquad
  w_i=\begin{cases}2^{i-2}&i\text{ even},\\0&i\text{ odd}.\end{cases}
 $$
-The right multiplier reduces to $-1$ below the top, and is $3$ at
-the top.
+The right multiplier is $3$ at the top. Below the top it reduces to
+$-1$ for $m=2,8$. For $m=32$ use the full multiplier as detailed in
+[the refined count](#one-more-site-at-half-rate-in-the-second-field).
 
 ## Counting whole signed labels
 
@@ -171,7 +173,7 @@ The cutoff just describes a sufficient family.
 | Rate | Field | $S\bmod 2m$ | Labels $K$ | Total $M$ | Phases at most $J$ | Extra sites $g=\lfloor h/K\rfloor$ |
 |---|---|---:|---:|---:|---:|---:|
 | $1/2$ | First | 8 | 3,658 | 8,590,578,192 | 8 | 2,293 |
-| $1/2$ | Second | 0 | 10,259 | 17,180,366,814 | 8 | 817 |
+| $1/2$ | Second | 0 | 10,246 | 4,295,241,044 | 2 | 818 |
 | $1/8$ | First | 0 | 167,182 | 68,719,497,910 | 64 | 25 |
 | $1/8$ | Second | 0 | 523,468 | 137,439,067,406 | 64 | 8 |
 
@@ -211,12 +213,14 @@ the count for all positive widths.
 Run the following from the project root.
 
 ~~~sh
-python3 scripts/probes/probe_named_cubic_opposite.py
+python3 -B scripts/probes/probe_named_cubic_opposite.py
+python3 -B scripts/probes/probe_named_cubic_opposite.py --phase32
 ~~~
 
-In addition to recomputing the production counts, at $N=32$ the
-program generates all 3,853 nonempty uniform-path supports omitting
-the two reserved sites, compares the grouped counts for each occupied
+The second command runs only the refined count. The first reproduces
+the original four counts, including the $m=8$ control for the second
+field at half rate. At $N=32$ it also generates all 3,853 nonempty
+uniform-path supports omitting the two reserved sites, compares the grouped counts for each occupied
 size, target and phase residue with direct enumeration, and verifies
 the cubic remainder and signed opposite-value formulas over both
 named fields.
@@ -287,3 +291,33 @@ above with $z^r$ replaced by $A^rB^{2-r}$. At depth 8 there are
 and round down to obtain $C$. The verifier checks this integer and
 the pooling threshold. It also compares the weighted maximum with
 all $2^{14}$ subsets at depth 3, including nonconstant path targets.
+
+## One more site at half rate in the second field
+
+At $N=128$ the original choice $m=8$, $e=0$ yields 10,259 signed
+labels of total mass 17,180,366,814. The eight possible full phases
+give at least 2,147,545,852 words and 817 extra sites per label.
+Using $m=32$ instead leaves just the phases $S=0,64\pmod{128}$.
+This changes which labels are most populous, so we sort again after
+imposing the finer residue.
+
+Here $d=6$. The right child multiplier $2^{8-i}-1$ modulo 32 is
+$3,7,15,31,31$ at heights $i=6,5,4,3,2$ respectively. The left
+multiplier stays $-1$. Odd internal heights contribute $N/4=32$
+to $S/2$, hence zero modulo 32. A subtree of height $i$ has only
+$6-i$ ancestors remaining in the paired tree. Thus the verifier
+can also discard a row if either path target plus $6-i$ falls
+short of three.
+
+At size 68 and cost at most four, the first 10,246 labels of
+residue zero have mass 4,295,241,044. One of the two phases has at
+least 2,147,620,522 supports, exceeding the second budget by 136,874.
+The new allocation fits since
+$$
+  10246\cdot818=8381228\le8388608=h.
+$$
+The same single centre therefore gives at least
+$68h+(h-1)+818=578814769$ agreements, leaving 494,927,055 errors.
+The Lean theorem `halfSecondPhase32` checks this budget implication
+given the census. The earlier theorem `half` retains the coarser
+calculation.

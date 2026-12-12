@@ -8,6 +8,48 @@ length $2^{30}$ over the second named prime. Lean checks the greedy
 selection and rank inequalities. The geometry and the application to
 MCA remain written, with 563,856 endpoint checks in the integer verifier.
 
+**2026-12-12 · Exact four-agreement lists at length sixteen.**
+[TenSmoothLines](../../../ArkLib/Research/ProximityGap/Frontier/TenSmoothLines.lean)
+proves first failure at twelve errors for dimension two and budgets
+six through nine over all admissible finite fields at positive width.
+[Six crossings](six-crossings.md) and the [two anchor searches](disjoint-lines.md)
+prove $L(4)=10$ in characteristic zero or above $2^{77}$, completing the
+first-failure table at this length and dimension. The upper census
+remains external to Lean.
+
+**2026-12-12 · Tangential multiplicity and regular factors.**
+At length $2^{30}$ on arbitrary injective grids over primes
+$p\ge P_{\rm BLS}$ and positive width, [graded degree](graded-tilt.md)
+and the [separant graph](separant-caps.md) give written first-failure
+lower bounds **349,847,039 / 598,215,732 / 761,381,775 / 867,746,855**
+in rate order. Lean verifies the [tangent descent and refunds](tangent-caps.md)
+from their explicit hypotheses, plus the earlier two low-rate
+profiles on supplied counts. The [finer opposite-fibre phase](named-cubic-opposite.md)
+also lowers the half-rate ceiling for the second named prime to
+494,927,055 errors. The full production thresholds remain open.
+
+**2026-12-12 · Finite bounds in both prize problems.**
+[Column-dependent scalar degrees](column-budget-mca.md) and the
+[exact half-rate budget](../../../ArkLib/Research/ProximityGap/Frontier/ExactHalfSlots.lean)
+improve all four Lean safety bounds for line MCA at $n=2^{30}$ for every
+prime at least the BLS scalar prime. The [physical anchor construction](mca-anchor-lift.md)
+and the [odd block list construction](sponsor-list-lift.md) lower the
+half-rate failure ceilings. See the [intervals](full-prize-review.md#specific-domain-bounds)
+for both problems. A [rank inequality for lists](quotient-rank-lists.md)
+allows arbitrary centres, shared hits and masked sites. It still requires
+sufficiently many complete agreement fibres.
+
+**2026-12-12 · Signed Paley tests.**
+The [spectral inverse theorem](paley-spectral-core.md) gives diffuse
+signed weights with exact marginals and a relative bound on centered
+correlations for every biased rectangle.
+A [test on distinct quadruples](paley-distinct-positive.md) gives two
+implications with polynomial losses. [Complete cubic sums modulo eight](paley-distinct-tournament.md)
+recover every entry and every rectangle sum at every odd prime. Neither
+the reconstruction nor the complete second moment bounds the required
+bias on arbitrary sparse sets. A [mixed Wronskian example](paley-stepanov-transfer.md#adjacent-exponents-can-spend-the-entire-degree)
+rules out a universal positive slack estimate even with distinct sites.
+
 **2026-12-12 · Site-dependent interpolation for Grand MCA.**
 [Local orders adapted to factor contact](mca-adaptive-contact.md)
 raise the written first-failure floors to **587,310,557 / 750,578,046 /
