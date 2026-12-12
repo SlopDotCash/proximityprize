@@ -3,9 +3,22 @@ from common import *
 from invariants import invariants
 n = 16
 cyc = Cyc(n)
+if len(sys.argv) < 2:
+    sys.exit("usage: analyze16.py ROWS_JSON [ROWS_JSON ...]")
+import os
 rows = []
 for fn in sys.argv[1:]:
-    rows += json.load(open(fn))
+    if not os.path.isfile(fn):
+        sys.exit(f"not a file: {fn}")
+    loaded = json.load(open(fn))
+    if not isinstance(loaded, list):
+        sys.exit(f"{fn}: expected a JSON list of rows")
+    rows += loaded
+for r in rows:
+    if not isinstance(r, dict) or not isinstance(r.get('acc_classes'), list):
+        sys.exit(f"each row must be an object with an acc_classes list: {r!r}")
+    if r['acc_classes'] and not {'p', 'd', 'g'} <= set(r):
+        sys.exit(f"row with acc_classes must carry p, d and g: {r!r}")
 for r in rows:
     if not r['acc_classes']:
         continue
