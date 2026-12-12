@@ -84,6 +84,21 @@ _NUMBER_TAIL_RE = re.compile(
 )
 
 
+def _ends_number_token(text: str, i: int) -> bool:
+    """Whether the character before `i` ends a numeric literal token.
+
+    `1`, `1e5` and `0x1` do; the digit of an identifier (`x1`) does not,
+    because the name token started earlier.
+    """
+    if i == 0 or not text[i - 1].isdigit():
+        return False
+    start = max(0, i - 64)
+    match = _NUMBER_TAIL_RE.search(text[start:i])
+    return bool(match and (start + match.start() == 0
+                           or not (_continues_name(text[start + match.start() - 1])
+                                   or text[start + match.start() - 1] in ".`")))
+
+
 def _raw_string_opener(text: str, i: int) -> bool:
     """Whether the `r` at `i` starts a raw string rather than ending a name.
 
@@ -97,14 +112,7 @@ def _raw_string_opener(text: str, i: int) -> bool:
     prev = text[i - 1]
     if not (_continues_name(prev) or prev in ".`"):
         return True
-    if prev.isdigit():
-        start = max(0, i - 64)
-        match = _NUMBER_TAIL_RE.search(text[start:i])
-        if match and (start + match.start() == 0
-                      or not (_continues_name(text[start + match.start() - 1])
-                              or text[start + match.start() - 1] in ".`")):
-            return True
-    return False
+    return _ends_number_token(text, i)
 
 
 def mask_noncode(text: str) -> str:
@@ -241,13 +249,17 @@ def mask_noncode(text: str) -> str:
             stack.append(["quoted", None])
             i += 1
         elif char == "'":
-            if i > 0 and _continues_name(text[i - 1]):
+            if i > 0 and _continues_name(text[i - 1]) \
+                    and not _ends_number_token(text, i):
                 # A quote directly after an identifier character is a prime
                 # suffix of that identifier (`f'`), not a char literal
                 # opener: in Lean `'` is part of identifiers. Matching it
                 # as a char literal could leave a `"` behind to open a
                 # phantom string that swallows the code after it
-                # (`f' '"'` matched `' '`, hiding a later `sorry`).
+                # (`f' '"'` matched `' '`, hiding a later `sorry`). After a
+                # numeric token the quote is a char literal instead
+                # (`1'"'`), and treating it as a prime left its `"` to open
+                # the phantom string.
                 i += 1
             elif text.startswith("''", i):  # not a character literal (`''` token)
                 i += 1
