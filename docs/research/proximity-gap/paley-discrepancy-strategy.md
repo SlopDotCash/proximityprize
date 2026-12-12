@@ -208,6 +208,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [Fourier packing argument](paley-dilation-packing.md) reaches $mn\ge p^{1/2+\epsilon}$ for one arithmetic progression against an arbitrary set, including arbitrary vertex weights. In one direction each nonzero frequency has few representations by integer factorization. For a bounded-rank box, the argument gives an explicit condition on the maximum multiplicity of products of a step and a dual frequency. An arbitrary source may supply neither a suitable box nor a useful multiplicity bound.
 
+### 31. Measure repetitions of relative maps
+
+**Proposal.** If many maps carry a large part of the partner back into itself, pairs of such maps share outputs. A third moment then forces their relative maps to repeat. Compare this energy with an upper bound obtained by varying the slopes. For clustered columns count the collisions of two ordered pairs from different cells using the unique affine map taking one pair to the other.
+
+**Outcome.** The [energy estimate](paley-affine-energy.md) lowers the balanced exponent from $5/16$ to $43/144$ for a source of bounded doubling. The second count is necessary for this approach. For a partner consisting of many separated intervals, maps of slope one alone contradict the stronger collision bound one would like to use for every partner. The structured-source hypothesis remains in the replication and the translated incidence estimates.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
