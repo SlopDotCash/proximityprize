@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path, PurePosixPath
 
 from common import DEFAULT_CITATIONS_JSON, DEFAULT_REFERENCES_JSON, REPO_ROOT
@@ -106,6 +107,15 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
             # Several committed entries carry a DOI but no URL; the DOI
             # resolver is their external reference, not no reference.
             doi = str(entry.get("doi", "")).strip()
+            # BibTeX exports also spell the field "doi:10.x/y" or as a full
+            # resolver URL; prefixing those again yields an unresolvable
+            # https://doi.org/https://doi.org/10.x/y reference.
+            doi = re.sub(
+                r"^(?:https?://)?(?:dx\.)?doi\.org/|^doi:\s*",
+                "",
+                doi,
+                flags=re.IGNORECASE,
+            )
             url = f"https://doi.org/{doi}" if doi else ""
         if url:
             refs.append(url)
