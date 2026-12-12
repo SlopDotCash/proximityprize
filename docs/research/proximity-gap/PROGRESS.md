@@ -1,5 +1,40 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Improved production list bounds.** Using
+[degree constraints on surviving planes](plane-cap.md), the
+first failure is at least **349,248,331 / 597,595,818 /
+760,074,126 / 866,091,032** at the four rates for $n=2^{30}$ and
+prime $p\ge P_{\rm BLS}$. These bounds apply on arbitrary injective
+grids at every positive width. Lean checks terminal inequalities for
+the supplied inputs. The geometric and rank arguments remain external.
+
+**2026-12-12 · Exact three-hit line list.** At length 16 and rate
+$1/8$ the [three-hit maximum](three-line-agreements.md) is **35**
+at every positive width in characteristic zero or $p>2^{77}$. The
+computer-assisted proof includes an [exclusion of four ordinary-line
+stars](line-stars.md). The first failure is thirteen errors at budgets
+16 through 34 and fourteen errors at budgets 35 through 119.
+
+**2026-12-12 · Eight cubics and an adjacent prize boundary.** At
+$n=16,k=4$ the [seven-hit maximum](seven-cubic-agreements.md) is
+**eight** in characteristic zero or $p>2^{124}$ by a finite census.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/CubicFourToSeven.lean)
+proves first failure at nine errors for budgets four through seven
+in every admissible finite field and at every positive width.
+[Two quotient families](lifted-cubics.md) also give failure bounds on
+all grids of length $16s$ that are multiplicative cosets.
+At six agreements the [quadratic reduction](quadratic-neighbors.md)
+gives **21 to 56** in the large-characteristic range, leaving the
+exact first failure open for budgets 21 through 55.
+
+**2026-12-12 · Production list safety.** The
+[refinement by groups of planes](plane-margin.md) raises the first
+failing error counts to at least **349,248,287 / 597,595,805 /
+760,074,097 / 866,089,164** for $n=2^{30}$ on any injective grid
+over a prime field with $p\ge P_{\rm BLS}$. The geometric and rank
+arguments are written. Lean checks the four final budget computations
+at the supplied inputs.
+
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
 the [five-agreement maximum](five-cubic-agreements.md) is 273 in
 characteristic zero or $p>2^{124}$. All other centres outside the
