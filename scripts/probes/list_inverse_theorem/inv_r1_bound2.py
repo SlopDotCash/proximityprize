@@ -29,7 +29,15 @@ def maxB(n, k, c, P, P1, P2):
     return best, argj
 
 if __name__ == "__main__":
-    nmax = int(sys.argv[1]) if len(sys.argv) > 1 else 1024
+    if len(sys.argv) > 2:
+        sys.exit("usage: inv_r1_bound2.py [NMAX]")
+    try:
+        nmax = int(sys.argv[1]) if len(sys.argv) > 1 else 1024
+    except ValueError:
+        sys.exit("NMAX must be an integer")
+    if nmax < 8:
+        sys.exit("NMAX must be at least 8: the table starts at n=8 and a "
+                 "smaller value tabulates nothing")
     print(f"{'n':>6} {'rate':>5} {'c=3: maxB/P':>12} {'(j*)':>5} {'c=5: maxB/P':>12} {'(j*)':>5}")
     nu = 3
     while (1 << nu) <= nmax:
