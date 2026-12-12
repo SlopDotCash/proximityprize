@@ -58,7 +58,9 @@ TRIVIAL_NAMES = frozenset({
     "isUnit", "isEmpty", "isSubsingleton", "isFinite",
 })
 
-DOC_WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]+")
+# Unicode letters, not just ASCII: a Greek/accented docstring yielded no
+# words at all, so near-duplicate detection was blind to it.
+DOC_WORD_RE = re.compile(r"[^\W\d_][\w-]+")
 
 
 def _doc_words(doc: str) -> set[str]:
