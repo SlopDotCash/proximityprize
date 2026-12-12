@@ -20,6 +20,10 @@ extremal riders at mu_256 (expect 1 foreign vote, 0 junk — quadratic
 constraint non-binding in practice, matching the calibration).
 """
 
+import argparse
+
+argparse.ArgumentParser(description=__doc__).parse_args()
+
 import numpy as np
 
 q, Nn, T, k = 1031, 256, 142, 64
