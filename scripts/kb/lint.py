@@ -182,15 +182,38 @@ def _unquote_yaml_scalar(value: str) -> str:
     inner = value[1:-1]
     if value.startswith("'"):
         return inner.replace("''", "'")
+    # YAML double-quoted scalars carry backslash escapes (\n, \/, \uXXXX,
+    # ...); scaffold_paper.yaml_quote is json.dumps, so a non-ASCII title
+    # is written with \uXXXX and must read back as the character, not the
+    # six literal characters. An unknown escape is invalid YAML; keep it
+    # literal rather than inventing a value.
+    simple = {
+        "0": "\0", "a": "\a", "b": "\b", "t": "\t", "\t": "\t",
+        "n": "\n", "v": "\v", "f": "\f", "r": "\r", "e": "\x1b",
+        " ": " ", '"': '"', "/": "/", "\\": "\\",
+        "N": "\u0085", "_": "\u00a0", "L": "\u2028", "P": "\u2029",
+    }
+    hex_widths = {"x": 2, "u": 4, "U": 8}
     out: list[str] = []
     index = 0
     while index < len(inner):
-        if inner[index] == "\\" and index + 1 < len(inner) and inner[index + 1] in '"\\':
-            out.append(inner[index + 1])
-            index += 2
-        else:
-            out.append(inner[index])
-            index += 1
+        if inner[index] == "\\" and index + 1 < len(inner):
+            esc = inner[index + 1]
+            if esc in simple:
+                out.append(simple[esc])
+                index += 2
+                continue
+            width = hex_widths.get(esc, 0)
+            digits = inner[index + 2 : index + 2 + width]
+            if width and len(digits) == width:
+                try:
+                    out.append(chr(int(digits, 16)))
+                    index += 2 + width
+                    continue
+                except (ValueError, OverflowError):
+                    pass
+        out.append(inner[index])
+        index += 1
     return "".join(out)
 
 
