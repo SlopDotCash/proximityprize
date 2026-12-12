@@ -5,6 +5,8 @@
 packages / rewriting generated files -- because none of them looked at argv.
 """
 import importlib.util
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -40,6 +42,22 @@ class WriterScriptArgumentsTests(unittest.TestCase):
             self.assertEqual(2, module.main(["--dry-run"]))
             self.assertEqual(2, module.main(["--help"]))
         update.assert_not_called()
+
+    def test_command_line_entry_points_refuse_stray_arguments(self):
+        for filename in (
+            "repair-lake-cache.py",
+            "update-library-surfaces.py",
+            "update-research-lib.py",
+        ):
+            with self.subTest(script=filename):
+                result = subprocess.run(
+                    [sys.executable, str(SCRIPTS_DIR / filename), "--help"],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+                self.assertEqual(2, result.returncode, result.stderr)
+                self.assertIn("Usage:", result.stderr)
 
 
 if __name__ == "__main__":
