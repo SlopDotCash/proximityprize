@@ -1269,7 +1269,7 @@ def is_prop_valued(result: str) -> bool:
     """True when a declaration's result type is `Prop` or a `Prop`-valued family."""
     s = strip_forall_prefix(norm_space(result))
     parts = split_top_level(s, "→")
-    return re.match(r"Prop(?![\w'])", parts[-1].strip()) is not None
+    return re.match(r"Prop(?![\w'])", strip_outer_parens(parts[-1])) is not None
 
 
 def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
@@ -1311,7 +1311,8 @@ def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
         if "Residual" not in last and "residual" not in last:
             continue
         result_norm = " ".join(d["result"].split())
-        strict = d["kind"] == "def" and last.endswith("Residual") and result_norm == "Prop"
+        strict = (d["kind"] == "def" and last.endswith("Residual")
+                  and strip_outer_parens(result_norm) == "Prop")
         if strict:
             residuals.append(
                 {
