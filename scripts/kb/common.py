@@ -124,6 +124,10 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         # @article(key, ...). Requiring "{" silently dropped such entries.
         if i >= len(text) or text[i] not in "{(":
             continue
+        if entry_type and not entry_type[0].isalpha():
+            # An entry type is a name (@article, @misc, ...); cataloguing
+            # @123{...} invents a reference no BibTeX tool would read.
+            raise ValueError(f"Invalid BibTeX entry type: {entry_type!r}")
         closer = "}" if text[i] == "{" else ")"
         i += 1
         if entry_type in {"comment", "preamble", "string"}:
@@ -277,6 +281,11 @@ def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[st
         name = body[name_start:i].strip().lower()
         if not name:
             break
+        if not name[0].isalpha():
+            # A field name is a name (title, year, ...); `123 = {x}` is
+            # not a field BibTeX would read, so cataloguing it as one
+            # exports a field no consumer can use.
+            raise ValueError(f"Invalid BibTeX field name: {name!r}")
 
         while i < len(body) and body[i].isspace():
             i += 1
