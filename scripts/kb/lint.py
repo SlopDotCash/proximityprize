@@ -169,6 +169,11 @@ def has_required_heading(text: str, heading: str) -> bool:
     """
 
     for line in text.splitlines():
+        # Four or more leading spaces (or a tab) make an indented code
+        # block in CommonMark, not a heading, however the stripped text
+        # reads.
+        if line.startswith("    ") or line.startswith("\t"):
+            continue
         stripped = line.strip()
         if stripped == heading:
             return True
