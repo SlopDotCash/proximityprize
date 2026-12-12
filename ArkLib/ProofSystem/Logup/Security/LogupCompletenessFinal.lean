@@ -118,7 +118,7 @@ noncomputable def witnessParams : ProtocolParams 1 := ⟨1, Nat.one_pos, by omeg
 
 /-- The (unique) query implementation over the empty ambient oracle spec: there are no queries. -/
 noncomputable def emptyOracleImpl : QueryImpl []ₒ (StateT Unit ProbComp) :=
-  fun t => t.elim
+  .mk fun t => t.elim
 
 /-- **The headline is instantiable** (issue #13 audit acceptance gate): a concrete LogUp instance —
 `F = ZMod 5`, table rows `n = 1`, columns `M = 1`, partial-sum size `ℓ = 1`, empty ambient oracle,

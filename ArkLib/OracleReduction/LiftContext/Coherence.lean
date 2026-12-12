@@ -86,7 +86,7 @@ noncomputable def combinedRouter
       (ReaderT OuterStmtIn (OracleComp (oSpec + [OuterOStmtIn]ₒ))))
     (outerOStmt : ∀ i, OuterOStmtIn i) (msgs : ∀ i, pSpec.Message i) (s : OuterStmtIn) :
     QueryImpl (oSpec + ([InnerOStmtIn]ₒ + [pSpec.Message]ₒ)) (OracleComp oSpec) :=
-  fun t => simulateQ (simOracle2 oSpec outerOStmt msgs)
+  .mk fun t => simulateQ (simOracle2 oSpec outerOStmt msgs)
     ((fullRouter (OuterOStmtIn := OuterOStmtIn) simOStmt t).run s)
 
 /-- The composite `simulateQ simOracle2-outer ∘ (·.run s) ∘ simulateQ (fullRouter simOStmt)` is a

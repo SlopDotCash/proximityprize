@@ -169,7 +169,7 @@ theorem completeness [Nonempty σ] :
         some <$> (liftM mx : OracleComp (oSpec + [(pSpec OStatement).Challenge]ₒ'ProtocolSpec.challengeOracleInterface) α) := by
     let handler : QueryImpl oSpec (OracleComp
         (oSpec + [(pSpec OStatement).Challenge]ₒ'ProtocolSpec.challengeOracleInterface)) :=
-      fun t => liftM (OracleSpec.query t)
+      .mk fun t => liftM (OracleSpec.query t)
     change simulateQ handler (mx >>= fun x => pure (some x)) =
       some <$> simulateQ handler mx
     rw [simulateQ_bind, map_eq_bind_pure_comp]

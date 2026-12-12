@@ -49,7 +49,7 @@ variable {ι : Type} {spec : OracleSpec ι} {σ : Type}
 `impl` this is distribution-faithful (`evalDist_simulateQ_run'_collapseState`). -/
 def collapseState (impl : QueryImpl spec (StateT σ ProbComp)) (s₀ : σ) :
     QueryImpl spec (StateT Unit ProbComp) :=
-  fun t => StateT.lift ((impl t).run' s₀)
+  .mk fun t => StateT.lift ((impl t).run' s₀)
 
 /-- The collapsed implementation is unconditionally state-preserving (the state is `Unit`). -/
 theorem collapseState_state_preserving

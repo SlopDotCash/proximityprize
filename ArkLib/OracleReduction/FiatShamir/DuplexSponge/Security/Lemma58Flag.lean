@@ -75,7 +75,7 @@ def collisionStep (t : (duplexSpongeChallengeOracle StmtIn U).Domain)
 noncomputable def lazyDSImplFlagged :
     QueryImpl (duplexSpongeChallengeOracle StmtIn U)
       (StateT (DSCache StmtIn U × Prop) ProbComp) :=
-  fun t s =>
+  .mk fun t s =>
     (fun (p : _ × DSCache StmtIn U) =>
       (p.1, (p.2, s.2 ∨ collisionStep t s.1 p.1))) <$> (lazyDSImpl t).run s.1
 
