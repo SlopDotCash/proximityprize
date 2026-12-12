@@ -426,7 +426,10 @@ print(
 )
 print()
 
-if not current_records:
+if not any(label in current_records for label in ordered_labels):
+    # Records with only unknown labels (a hand-edited or legacy results
+    # file) would otherwise render a measurement table with zero rows,
+    # followed by a "no module was rebuilt" claim the data cannot support.
     print("No timing data was captured.")
     sys.exit(0)
 
