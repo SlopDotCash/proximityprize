@@ -70,6 +70,24 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** This gives a [growing residual improvement for cliques](paley-clique-riccati.md). The local equations exclude multiple roots and bound the residues at the remaining quotient roots. Their sum is too small for the coefficient fixed at infinity. An additional integer congruence handles the largest exceptional factor. The preliminary gain of $c p^{1/6}$ leads to a stronger inequality $5p\ge10n^2-4n+35$ for all sufficiently large eligible primes. The key steps are counting the vanishing orders at repeated roots, handling a quartic with two possible multiplicities, using the seventh centered coefficient on the quintic and comparing two quadratic equations when the determinant vanishes. The argument requires exact pair signs to start the interpolation, so a uniform estimate for signed rectangles remains separate.
 
+### 8. Test the full row against a family of symmetric polynomials
+
+**Proposal.** The central signed interpolation determinant splits at field shifts. Express the other widths as functions of the same row. Use the additional vanishing at balanced rows to consume the degree that could otherwise pay for rare, highly biased rows.
+
+**Outcome.** A [staircase Schur identity](paley-staircase.md) couples every width to the central determinant and gives exact orders in terms of Euclidean remainders. The extra vanishing depends on the site labels. A [fractional model](paley-symmetric-multiplicity.md) can put polynomial mass on the all-positive row while matching all marginals on any fixed number of sites, all separate signed budgets and all bounded-degree symmetric multiplicity tests. These tests omit how the individual shifts fit together.
+
+### 9. Keep the integer lift of an entire codeword
+
+**Proposal.** Every signed response, including its value at infinity, reduces modulo $p$ to the half-rate projective Reed–Solomon code. If short integral lifts have a rigid enough form, the positions of the large entries might be controlled intrinsically.
+
+**Outcome.** The [orthogonal basis and parity criterion](paley-integral-rs.md) retain all the information. The conjecture is equivalent to a bound on the sum of squares at coordinates whose parity differs from the normalized squared norm. This equivalence is sensitive to using the prime field. The [Lee weight argument](paley-lee.md) classifies a range of very short words, while [rounding and the fourth moment](paley-integral-concentration.md) reduce bounded absolute sums to a bounded part and a possible obstruction at the square-root scale. General signed sets of polynomial size need not have bounded absolute sum divided by $p$, so the argument does not give the required concentration bound.
+
+### 10. Combine all thresholds after reducing a doubled word
+
+**Proposal.** A determinant with repeated columns vanishes for trivial reasons. First divide the alternant by its Vandermonde with all variables independent. The resulting Schur polynomial still has a degree budget after identifying repeated variables, and its elementary symmetric functions of index below $p$ ignore a batch of $p$ identical constant signs. This gives access to the centered residues of the row sums. Doubling before centering makes the parity cost small enough to sum the estimates.
+
+**Outcome.** The [periodic staircase bound](paley-periodic-staircase.md) eliminates the unbounded branch of the rounding argument for every fixed $K$. It gives a [classification above twice the prime](paley-lee-gaps.md), including all exact offsets near $2p$. The obstacle for discrepancy is quantitative. When $n$ columns are signed, the lower bound can be of order $p\log n$, whereas the absolute sum can be of order $p\sqrt n$. Even near this latter size the total squared norm budget $pn$ can accommodate $n$ entries of magnitude comparable to $n$ when $n^2=o(p)$. The new argument concerns all rows together.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
