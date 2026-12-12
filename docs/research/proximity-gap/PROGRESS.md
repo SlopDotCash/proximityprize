@@ -24,6 +24,28 @@ inequality is proved in Lean. At near square-root size,
 a short list of [quadratic rules](paley-ratio-rules.md).
 These written reductions leave arbitrary-set cancellation open.
 
+**2026-12-12 · A mixed bound on second and third jets at quarter rate.**
+The [new Taylor calculation](mca-quarter-mixed.md) raises the written
+Grand MCA first-failure lower bound from **588,088,325** to **588,098,623**
+at length $2^{30}$ over prime fields of order at least the BLS scalar
+prime. The comparison uses the maximum of $2j+3\ell$ on the factor
+itself. Two integer calculations agree on the limiting numerator and its
+sign change at one fewer agreement. This does not decide the next error.
+
+**2026-12-12 · Half-rate Grand MCA failures and scalar curves.**
+At length $2^{30}$ and every positive width [Lean verifies the weighted
+pole construction](mca-pole.md) on smooth domains. The half-rate first
+failure is at most **520,093,680** for $q<2^{256}$, **520,093,656** for
+$q\le2^{255}$ and **520,093,649** for $q\le P_{\rm BLS}$. The finer
+sorted bounds remain written. A [weighted hit count](mca-signed-hits.md)
+gives a sharp bound on strict assignments in the stated coefficient class.
+[Constant covers](mca-constant-cover.md) and [Euler characteristics of
+fibres](mca-surface-rows.md) give a written bound linear in value degree
+per unit total degree. At BLS the latter excludes equations through
+degree **5,551,489,667,142,660,843** covering $B+1$ bad labels. Lean
+checks the counting inequalities. The geometric proof and the problem of
+forcing an equation are separate from the half-rate failure theorem.
+
 **2026-12-12 · Three more list bounds at length $2^{30}$.**
 For every positive width on injective grids over $p\ge P_{\rm BLS}$,
 the written first-failure floors are
@@ -356,6 +378,23 @@ whenever the budget is smaller than the field. At tolerance $2^{-128}$,
 also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
+
+**2026-12-12 · Padded MCA and deleted evaluation points.**
+The [Paley estimate on overlapping grids](paley-deleted-center.md)
+allows a pole on a reserved fiber. It applies to the entire
+bad-scalar sets of the specified padded family at distinct centers
+over the two named primes. The normalized operator gaps exceed
+$2^{-40}$ and $2^{-41}$ respectively. Six finite inequalities are
+in Lean, with the incidence and character arguments written.
+
+**2026-12-12 · Consecutive Paley moments for arbitrary sets.**
+[Testing two orders together](paley-consecutive-moments.md) gives
+normalized discrepancy at most $(\sqrt{\sqrt3-1}+o(1))p^{-1/12}$
+for sizes asymptotic to $p^{1/3}$ and $p^{5/6}$, including arbitrary
+real weights bounded by one on the first side. At $0.1\sqrt p$ and
+$50\sqrt p$ the limiting upper bound is below $0.3973$. These are
+written constant improvements with seven finite Lean lemmas. The
+power-saving problem below the square root remains open.
 
 **2026-12-12 · Moving columns with an auxiliary label.**
 For arbitrary disjoint sets of size $n$ with $n^{20}\le p$,

@@ -1,5 +1,26 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Clipping the jet support can change the surviving Taylor orders
+
+For the [mixed cap](mca-quarter-mixed.md#small-failures-of-uncorrected-clipping)
+$2j+3\ell\le3$, total degree two and order three, simply restricting the
+previous gain to the smaller set gives ranks 10 and 9 at index limits 4
+and 5. Direct substitution gives 11 in both cases. Four extra inequalities
+in the compression and a different choice of pivots recover the exact
+rank. At the production parameters, omitting the cap gives negative
+normalized floors of −2,317 at Primary and −3,034 at Early.
+
+## 2026-12-12 · A plane bound independent of the value degree fails
+
+On [a smooth half-rate grid](mca-surface-rows.md#7-the-value-degree-cannot-be-removed)
+with $A=k+1$, choosing subsets of a short run of powers gives distinct
+bad labels over suitable large primes. Interpolating these rows and
+factoring over the function field forces a geometrically integral component
+of total degree $j$ and value degree $d\ge2$ carrying too many rows for
+any uniform estimate $M/j\le Cn/(A-D)+o(d)$. The full value degree term
+cannot be deleted from the surface estimate. The prime selection uses
+only finitely many explicit exclusions per length. A separate finite
+test in the same note uses the known failures at the BLS scalar prime.
 ## 2026-12-12 · Limits of shorter primary and weighted comparisons
 
 The [multiplicity-thirty calculation](thirty-quarter.md) at quarter
