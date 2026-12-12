@@ -1,6 +1,6 @@
 # Companion challenge review, 12 December 2026
 
-The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code a100198d](https://github.com/proximity-prize/proximity-prize/tree/a100198d3765c2352d62cac9550004d28d0556b4), the five public PR heads listed below, and SlopDotCash main at `22c1fd8125d1672365bd14333bcb318ec5ffab04`.
+The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code a100198d](https://github.com/proximity-prize/proximity-prize/tree/a100198d3765c2352d62cac9550004d28d0556b4), the five public PR heads listed below, and SlopDotCash main at `577e1db75abc3b6b82956598b7fcbb09664d91e3`.
 
 | Profile | Lower, maximize | Upper, minimize | Next centibit requires |
 |---|---|---|---|
@@ -17,7 +17,7 @@ The arithmetic uses `(Q-P)^12800 · 2^B ≤ Q^12800` for lower, with the reverse
 * [#763](https://github.com/proximity-prize/proximity-prize/pull/763) at `fe4eb9d0` replaces the first discriminant estimate using a characteristic-two square identity and refined Hasse loss terms (`AlphaDiscBreaker6416.lean`).
 * [#764](https://github.com/proximity-prize/proximity-prize/pull/764) at `d69907e3` separates full and partial Frobenius powers, bounding the logarithmic derivative from the parity of local orders (`TerminalPowerLog6416.lean`).
 
-The last three all claim 64.16 at 78,787,314/2²⁸ with identical `Solution.lean` blob `bc5b55c12c67c63e920effbf033d280599e11935`. Their proof trees differ. They have respectively 304, 206 and 230 modified Lean blobs absent from the baseline and other PR changes. All three independent jobs were in progress at review. Each changes only the binary lower track. Parity, the explicit 21-dimensional binary subspace, and characteristic-two power descent do not transfer directly to odd prime fields.
+The last three all claim 64.16 at 78,787,314/2²⁸ with identical `Solution.lean` blob `bc5b55c12c67c63e920effbf033d280599e11935`. Their proof trees differ. They have respectively 304, 206 and 230 modified Lean blobs absent from the baseline and other PR changes. At the 12:03 UTC refresh, [the benchmark reported 64.16 for #763](https://github.com/proximity-prize/proximity-prize/pull/763#issuecomment-7651039697). The promoted tree still recorded 64.15. The jobs for [#762](https://github.com/proximity-prize/proximity-prize/actions/runs/48945705373) and [#764](https://github.com/proximity-prize/proximity-prize/actions/runs/48957797389) were running. Each changes only the binary lower track. Parity, the explicit 21-dimensional binary subspace, and characteristic-two power descent do not transfer directly to odd prime fields.
 
 ## Hasse derivatives and local multiplicity
 
@@ -27,7 +27,7 @@ The promoted [KoalaBear upper proof](https://github.com/proximity-prize/proximit
 
 ## Submission decision
 
-No eligible improvement was found on the audited downstream main. Its [progress ledger](https://github.com/SlopDotCash/proximityprize/blob/22c1fd8125d1672365bd14333bcb318ec5ffab04/docs/research/proximity-gap/PROGRESS.md) records the latest half-rate list floor 349,837,400 at length 2³⁰ over large prime fields with external rank and incidence arguments. This does not certify the combined extractor bound or the prescribed winning-set suffix on either extension-field profile. No matching protected `ProtocolClaim` or `ProtocolClaimUpper` candidate was found. The [older Toy leaderboard](proximity-prize-leaderboard.md) uses a different scalar. The [official verifier contract](https://github.com/proximity-prize/proximity-prize/blob/a100198d3765c2352d62cac9550004d28d0556b4/README.md) requires track-local proofs on pinned dependencies with only the permitted axioms and independent verification of the exact revision.
+No eligible improvement was found on the audited downstream main. Its [progress ledger](https://github.com/SlopDotCash/proximityprize/blob/577e1db75abc3b6b82956598b7fcbb09664d91e3/docs/research/proximity-gap/PROGRESS.md) records written half-rate first-failure lower bounds of 350,393,141 for list decoding and 341,936,475 for MCA at length 2³⁰ over primes at least the BLS scalar prime. Lean checks local identities and arithmetic. The global arguments remain written. This does not certify the combined extractor bound or the prescribed winning-set suffix on either extension-field profile. No matching protected `ProtocolClaim` or `ProtocolClaimUpper` candidate was found. The [older Toy leaderboard](proximity-prize-leaderboard.md) uses a different scalar. The [official verifier contract](https://github.com/proximity-prize/proximity-prize/blob/a100198d3765c2352d62cac9550004d28d0556b4/README.md) requires track-local proofs on pinned dependencies with only the permitted axioms and independent verification of the exact revision.
 
 ## Reproduction
 
