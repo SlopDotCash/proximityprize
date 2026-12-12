@@ -132,7 +132,7 @@ def render_blueprint(project, run=subprocess.run):
                      blueprint / "src/web.bbl", blueprint / "lean_decls",
                      site, site / "blueprint", site / "blueprint.pdf"):
         require_plain_path(project, relative)
-    if (project / blueprint / "web").exists():
+    if (project / blueprint / "web").is_dir():
         # Pre-render this only rejects symlinked/cache paths before the tools
         # write into the tree; a stale or empty tree is regenerated below, so
         # its index.html is required only from the post-render check.
@@ -162,7 +162,12 @@ def render_blueprint(project, run=subprocess.run):
     if (project / blueprint / "web").exists():
         # Drop the previous render so a stale index.html (or asset) cannot
         # satisfy the post-render check for output this render never wrote.
-        shutil.rmtree(project / blueprint / "web")
+        # A partial earlier run may have left a file, not a tree, here.
+        stale_web = project / blueprint / "web"
+        if stale_web.is_dir():
+            shutil.rmtree(stale_web)
+        else:
+            stale_web.unlink()
     (project / blueprint / "web").mkdir(parents=True)
     run(["plastex", "-c", "plastex.cfg", "web.tex"], cwd=source, check=True)
     pdf = blueprint / "print/print.pdf"
@@ -177,7 +182,10 @@ def render_blueprint(project, run=subprocess.run):
     shutil.copyfile(project / pdf, project / site / "blueprint.pdf")
     destination = project / site / "blueprint"
     if destination.exists():
-        shutil.rmtree(destination)
+        if destination.is_dir():
+            shutil.rmtree(destination)
+        else:
+            destination.unlink()
     shutil.copytree(project / blueprint / "web", destination, symlinks=True)
 
 
