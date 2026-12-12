@@ -39,9 +39,30 @@ DEFAULT_MANIFEST = Path(__file__).resolve().parent / "proximity_prize_cleanroom_
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Lean prints `#print axioms foo'` as `'foo'' depends on ...`: a name may end in
-# primes, so take the shortest same-line name before the closing quote.
-DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[([^\]]*)\]")
+# primes, so take the shortest same-line name before the closing quote. A quoted
+# axiom component may itself contain "]" or "," (e.g. «custom]axiom»,
+# «custom,axiom»); stopping or splitting there would hide or invent axioms.
+DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[((?:«[^»]*»|[^\]])*)\]")
 NODEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' does not depend on any axioms")
+
+
+def split_axiom_list(text: str) -> set[str]:
+    """Split a printed axiom list on commas outside «…» quoted components."""
+    parts: list[str] = []
+    current: list[str] = []
+    quoted = False
+    for char in text:
+        if char == "«":
+            quoted = True
+        elif char == "»":
+            quoted = False
+        if char == "," and not quoted:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append("".join(current))
+    return {part.strip() for part in parts if part.strip()}
 
 RESIDUAL_PATTERNS = [
     re.compile(r"\b[A-Za-z0-9_.']*[Rr]esidual[A-Za-z0-9_.']*\b"),
@@ -134,7 +155,7 @@ def run_lean(src: str, timeout: int) -> tuple[int, str]:
 def parse_axioms(output: str) -> dict[str, set[str]]:
     reported: dict[str, set[str]] = {}
     for match in DEP_RE.finditer(output):
-        axioms = {item.strip() for item in match.group(2).split(",") if item.strip()}
+        axioms = split_axiom_list(match.group(2))
         # Retain every observed dependency when imported diagnostics repeat a
         # report; a clean line must not overwrite a forbidden dependency.
         reported.setdefault(match.group(1), set()).update(axioms)
