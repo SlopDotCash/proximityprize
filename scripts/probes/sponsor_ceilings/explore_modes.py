@@ -144,10 +144,30 @@ def report(name, val, classes):
 
 
 if __name__ == "__main__":
+    # An unknown mode used to print the header and exit 0 having counted
+    # nothing; extra arguments were dropped; t outside [0, M-2] crashed
+    # in comb() after the header. Refuse all of those up front.
+    if len(sys.argv) not in (4, 5) or sys.argv[1] not in ("one", "two") or (
+            sys.argv[1] == "one" and len(sys.argv) != 4):
+        sys.exit("usage: explore_modes.py {one|two} S T [WEIGHTS]")
     mode = sys.argv[1]
-    s = int(sys.argv[2])
-    t = int(sys.argv[3])
+    try:
+        s = int(sys.argv[2])
+        t = int(sys.argv[3])
+    except ValueError:
+        sys.exit(f"S and T must be integers, got {sys.argv[2]!r} {sys.argv[3]!r}")
+    if s < 2:
+        sys.exit("S must be at least 2: mu_M needs the reserved fibres 0 and M/2")
     M = 2 ** s
+    if not 0 <= t <= M - 2:
+        sys.exit(f"T must be between 0 and M-2={M - 2}, got {t}")
+    if mode == "two" and len(sys.argv) == 5:
+        try:
+            _tw = tuple(int(x) for x in sys.argv[4].split(','))
+        except ValueError:
+            sys.exit(f"WEIGHTS must be three integers, got {sys.argv[4]!r}")
+        if len(_tw) != 3 or any(w < 0 for w in _tw) or not any(_tw):
+            sys.exit("WEIGHTS must be three non-negative integers, not all zero")
     print(f"M={M} t={t}: all subsets avoiding 0, M/2: 2^{log2(comb(M - 2, t)):.3f}")
     if mode == "one":
         best = (0, None)
@@ -156,9 +176,12 @@ if __name__ == "__main__":
             if v:
                 report(f"c={c}", v, 2 * M)
                 best = max(best, (v, c))
-        print("best", best[1], f"2^{log2(best[0]):.3f}")
+        if best[0]:
+            print("best", best[1], f"2^{log2(best[0]):.3f}")
+        else:
+            print("best none 0")
     elif mode == "two":
-        tw = W2 if len(sys.argv) <= 4 else tuple(int(x) for x in sys.argv[4].split(','))
+        tw = W2 if len(sys.argv) <= 4 else _tw
         best = (0, None)
         for c0 in range(0, 2 * s):
             for c1 in range(0, 2 * s):
