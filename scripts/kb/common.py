@@ -124,6 +124,12 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         # @article(key, ...). Requiring "{" silently dropped such entries.
         if i >= len(text) or text[i] not in "{(":
             continue
+        if not entry_type or not entry_type[0].isalpha():
+            # `@{k, ...}` / `@123{k, ...}` is not a BibTeX entry; it was
+            # catalogued with entry_type "" / "123" and exported as such.
+            raise ValueError(
+                f"BibTeX entry with missing or invalid type: @{entry_type}{{...}}"
+            )
         closer = "}" if text[i] == "{" else ")"
         i += 1
         if entry_type in {"comment", "preamble", "string"}:
