@@ -6,8 +6,8 @@ written first-failure bounds at the second prime, in every positive width.
 
 | Rate | Safe through | First failure at least | Scalar cap | Margin below $2^{31}$ |
 |---|---:|---:|---:|---:|
-| $1/2$ | 313,965,900 | **313,965,901** | 2,147,474,537 | 9,111 |
-| $1/4$ | 535,815,531 | **535,815,532** | 2,147,482,414 | 1,234 |
+| $1/2$ | 313,969,029 | **313,969,030** | 2,147,483,022 | 626 |
+| $1/4$ | 535,829,460 | **535,829,461** | 2,147,483,512 | 136 |
 
 These are lower bounds. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaUncovered.lean)
 proves the arithmetic of the weighted cutoff, the sum over arbitrary
@@ -285,8 +285,8 @@ auxiliary board, (3) with $D_2=0$ applies throughout.
 
 | Rate | $K$ | $r$ | $R$ | $(l,a,y)$ | Slope rows per site | Surplus |
 |---|---:|---:|---:|---|---:|---:|
-| Half | 146,000 | 233 | 401 | $(11,15,316)$ | 53,196 | 216,567,829 |
-| Quarter | 50,000 | 142 | 240 | $(7,14,191)$ | 12,866 | 1,419,909,013 |
+| Half | 146,000 | 233 | 401 | $(11,15,317)$ | 53,366 | 552,703,654 |
+| Quarter | 50,000 | 142 | 240 | $(7,14,191)$ | 12,866 | 664,260,763 |
 
 Start at $O_{\max}=n-U$. For each listed auxiliary use $L\le O\le O_{\max}$
 then set $O_{\max}=L-1$. Finish with the unweighted price.
@@ -312,6 +312,20 @@ $z$ and the order maximizing $o M_z t-n\binom{o+2}3$ over $1\le o\le z$.
 Truncate each band at the applicable plane cap.
 
 For each interval use the [same affine allocation](mca-tangent-rank.md#6-finite-allocation).
+For the plane cap, an affine surplus $c+ds$ with $d>0$ first
+becomes strictly positive at $1+\lfloor-c/d\rfloor$, subject to the
+specified minimum. To fit the two prices together let
+$R_0=2n-J-(s-S)(B-v)$ be the remaining allocation. At each endpoint
+an inequality $pm+q\le g(\alpha m+\beta b)$ and the budget imply
+$$
+ g(mv-bS)\alpha\ge (pm+q)v-bgR_0 .
+$$
+Depending on the sign this restricts the lower or upper end of the
+candidate interval. Test integers from the lower end and compute the
+least allowed integer $\beta$ for each. We need only a feasible pair.
+The search need not find an optimum. Rechecking both prices directly
+also covers the separate resultant bound.
+
 The [script](../../../scripts/probes/probe_mca_uncovered.py)
 checks the prices at both plane endpoints for every allowed value
 degree and derivative degree and every residual equation degree. It
@@ -321,8 +335,8 @@ is proved in Lean by `charge`. Run
 
 | Rate | Head counts | Intervals | Endpoint tests | Worst $j$ | $O_{\max}$ | $\alpha$ | $\beta$ |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Half | 300 | 304 | 388,088 | 4 | 91,065,189 | 9,741 | 153,604 |
-| Quarter | 257 | 278 | 391,330 | 15 | 63,191,370 | 4,155 | 58,079 |
+| Half | 302 | 306 | 390,336 | 4 | 56,999,999 | 8,208 | 540,575 |
+| Quarter | 261 | 282 | 395,114 | 15 | 63,243,604 | 3,776 | 85,217 |
 
 Both maxima are below the budget. Safety extends to smaller error
 counts by monotonicity. A failure of these inequalities at larger

@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate Grand MCA.**
+[Clipping the residual monomials](mca-clipped-volume.md) gives a written
+first-failure lower bound of **341,935,319** on every injective grid of
+length $2^{30}$ over primes at least the BLS scalar prime. The verifier
+covers 1,375,550 triples and integrates the 330 remaining cases. Lean
+checks the local replacement counts and several arithmetic steps.
+
 **2026-12-12 · Threshold bounds and tests on subsets.**
 At length $2^{30}$, [capping the output rows](last-jet-output.md) raises
 the Lean lower bounds for the first list failure by **167,934 / 138,556 /
@@ -52,8 +59,8 @@ The new upper bound is a computer-assisted written proof.
 **2026-12-12 · Uncovered sites in Grand MCA.**
 [Interpolation outside the rich cores](mca-uncovered.md) raises
 the written second-prime first-failure floors at half and quarter
-rate to **313,965,901** and **535,815,532**. The integer verifier
-checks 582 intervals including 779,418 endpoints. Lean checks the
+rate to **313,969,030** and **535,829,461**. The integer verifier
+checks 588 intervals including 785,450 endpoints. Lean checks the
 weighted miss count and the final algebraic allocation. The graph
 geometry and its application to the event remain written.
 
