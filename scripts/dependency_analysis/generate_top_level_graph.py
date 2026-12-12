@@ -106,7 +106,9 @@ def generate_top_level_graph(json_file: str, output_file: str):
     # The output must not be the input under another name (same path, a
     # symlink, or a hard link): writing the DOT graph there truncates the
     # dependency graph JSON this generator and the explorer both read.
-    if os.path.exists(output_file) and os.path.samefile(json_file, output_file):
+        if os.path.exists(output_file) and not os.path.isfile(output_file):
+            raise ValueError(f"output {output_file!r} is not a regular file")
+        if os.path.exists(output_file) and os.path.samefile(json_file, output_file):
         raise ValueError(
             f"output {output_file!r} is the input graph {json_file!r}")
 
