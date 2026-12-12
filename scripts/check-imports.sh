@@ -21,8 +21,16 @@ backup_names=(
 )
 # cp -p: the backup carries the original mtime/mode, so restoring it does
 # not bump every umbrella's mtime on every run (clean runs included).
+# A generated file that is missing before the run is recorded with a
+# marker, like snapshot() below: it is exactly the out-of-date state this
+# check exists to report, but an unguarded cp died on it before any
+# generator ran, with only a raw `cp: cannot stat` and no verdict.
 for i in "${!generated_files[@]}"; do
-  cp -p "${generated_files[$i]}" "$backup_dir/${backup_names[$i]}"
+  if [[ -f "${generated_files[$i]}" ]]; then
+    cp -p "${generated_files[$i]}" "$backup_dir/${backup_names[$i]}"
+  else
+    : > "$backup_dir/${backup_names[$i]}.missing"
+  fi
 done
 # Which generator rewrites which umbrella: update-lib.sh writes the
 # first four, update-research-lib.py only the research umbrella. An edit
@@ -50,7 +58,15 @@ snapshot() {
 # $2 is a concurrent deletion, preserved via a marker file.
 flag_concurrent() {
   local i="$1" dest="$2" baseline="$3"
-  if [[ ! -f "$dest" ]]; then
+  if [[ ! -f "$baseline" ]]; then
+    # The baseline itself was missing (marker recorded): still missing is
+    # no change, but a file appearing while a generator that does not
+    # rewrite it ran is a concurrent creation to preserve.
+    if [[ -f "$dest" ]]; then
+      mkdir -p "$backup_dir/preserve"
+      cp "$dest" "$backup_dir/preserve/${backup_names[$i]}"
+    fi
+  elif [[ ! -f "$dest" ]]; then
     mkdir -p "$backup_dir/preserve"
     : > "$backup_dir/preserve/${backup_names[$i]}.missing"
   elif ! cmp -s "$baseline" "$dest"; then
@@ -114,7 +130,21 @@ restore_original() {
         "leaving the newer edit in place." >&2
       continue
     fi
-    cp -p "$backup" "$dest"
+    # The baseline was missing and the file appeared while a generator
+    # that does not rewrite it ran: a concurrent creation, kept like a
+    # concurrent edit. (The generator's own output has no baseline and
+    # falls through to the restore below.)
+    if [[ -n "$baseline" && ! -f "$baseline" && -f "$dest" ]]; then
+      echo "warning: $dest changed during check-imports;" \
+        "leaving the newer edit in place." >&2
+      continue
+    fi
+    if [[ -f "$backup.missing" ]]; then
+      # Originally absent: restoring means removing the generated file.
+      rm -f "$dest"
+    else
+      cp -p "$backup" "$dest"
+    fi
   done
   rm -rf "$backup_dir"
 }
