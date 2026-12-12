@@ -1,5 +1,37 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Weighted quadratic ranks and restricted Paley cancellation.**
+At half rate the [new sibling scores](oriented-stronger.md) give
+Lean first-failure ceilings **524,287,996**, **524,287,975** and
+**524,287,964** on smooth grids at the three field cutoffs.
+[Discrete curvature](graded-curvature.md) and the
+[quadratic contact proof](quadratic-adaptive.md) supply integer
+orders simultaneously for tight hit sets and the actual local rank
+sum at 723,145,000 agreements. The [hit-family theorem](quadratic-adaptive.md#factoring-the-leading-coefficient)
+constructs the factorization and excludes at most fourteen words.
+It requires the original nonzero coefficient with its degree bound,
+primitive site witnesses, contact and tight hits. The general list safety
+threshold remains open. A [quotient dimension argument](quadratic-adaptive.md#from-local-ranks-to-a-quotient-equation)
+charges each enlargement once. At the second named prime a [negative
+curve test](mca-nef-alternative.md) raises the written half-rate
+MCA first-failure floor to **314,030,001**.
+The [block obstruction](mca-block-obstruction.md) rules out a
+particular way of lowering the local charge by selecting sparse slices.
+
+For two polynomial-size sets with one side of bounded additive
+doubling, the [rich-line argument](paley-rich-partner.md) gives
+written Paley cancellation for size product at least
+$p^{5/8-1/7500}$. Lean verifies the extraction of a partner subset
+with few differences. [Comparing square-root charts](paley-root-charts.md)
+explains why matched triangles return the original character.
+[Different charts](paley-oblique-roots.md) give simultaneous
+estimates on restricted products. [Pair mixing](paley-pair-mixing.md)
+treats unions of images of a common template, including examples
+with near-minimal additive energy. [Map collisions](paley-map-collisions.md)
+give a deterministic example and limits of the averaged pair argument.
+General sparse Paley discrepancy
+remains open.
+
 **2026-12-12 · Second named quarter-rate list ceiling down by 361.**
 A [six-anchor witness](quarter-six-anchors.md) gives 2,147,487,650
 distinct words at **771,741,023** errors. All 15 pair counts and
