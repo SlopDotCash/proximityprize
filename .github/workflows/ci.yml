@@ -173,11 +173,10 @@ jobs:
           echo "BUILD_TIMING_TEST_COMMAND=./scripts/validate.sh" >> "$GITHUB_ENV"
           echo "BUILD_TIMING_NATIVE_NAME=Native build" >> "$GITHUB_ENV"
           echo "BUILD_TIMING_NATIVE_COMMAND=lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime lint-style" >> "$GITHUB_ENV"
-          {
-            echo "BUILD_TIMING_SOURCE_SUBJECT<<EOF"
-            git log -1 --format=%s
-            echo "EOF"
-          } >> "$GITHUB_ENV"
+          # A subject is a single line, so name=value carries it verbatim; a
+          # fixed heredoc delimiter breaks when the subject is exactly that
+          # delimiter (e.g. a commit whose subject is "EOF").
+          echo "BUILD_TIMING_SOURCE_SUBJECT=$(git log -1 --format=%s)" >> "$GITHUB_ENV"
 
       - name: Restore this run's extensions prebuild
         uses: ./.github/actions/lean-prebuild-bundle
