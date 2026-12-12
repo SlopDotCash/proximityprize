@@ -109,8 +109,16 @@ def refresh_untracked_catalog(path: Path, content: str) -> None:
         raise RuntimeError(
             f"Refusing to refresh hard-linked untracked catalog: {path}"
         )
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    except OSError as error:
+        # A directory squatting on the catalog path (or a regular file
+        # on a parent component) is the same kind of refusal as the
+        # symlink/hard-link cases above, not a traceback.
+        raise RuntimeError(
+            f"Refusing to refresh untracked catalog {path}: {error}"
+        ) from error
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -138,12 +146,21 @@ def main(argv: list[str] | None = None) -> int:
     # sort_keys like common.write_json, which regenerate.py writes this
     # same payload through; insertion order here made the two commands
     # rewrite each other's catalog with pure key-order churn.
-    refresh_untracked_catalog(
-        DEFAULT_DECLARATIONS_JSON,
-        json.dumps(expected_declarations, indent=2, sort_keys=True) + "\n",
-    )
+    # A refused refresh (symlink/hard-link/directory squat) is stale
+    # output to report alongside the comparisons below, not a
+    # traceback that hides every other result.
+    try:
+        refresh_untracked_catalog(
+            DEFAULT_DECLARATIONS_JSON,
+            json.dumps(expected_declarations, indent=2, sort_keys=True) + "\n",
+        )
+    except RuntimeError as error:
+        errors.append(str(error))
     expected_report = build_report(expected_declarations) + "\n"
-    refresh_untracked_catalog(DEFAULT_DEDUP_REPORT, expected_report)
+    try:
+        refresh_untracked_catalog(DEFAULT_DEDUP_REPORT, expected_report)
+    except RuntimeError as error:
+        errors.append(str(error))
     errors.extend(
         compare_payload(
             "extract_declarations.py",
