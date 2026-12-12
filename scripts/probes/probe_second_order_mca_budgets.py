@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Recompute the order-two symbolic interpolation and recovery budgets in integers."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction
 from math import prod
 
