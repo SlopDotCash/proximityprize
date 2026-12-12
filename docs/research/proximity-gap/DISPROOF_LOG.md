@@ -1,5 +1,12 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Mixed exponents in the Paley Wronskian
+
+* **Even distinct sites can give zero slack.** On eight sites at $p=43$,
+  45 ordered pairs span all polynomials of degree at most 44.
+  The [mixed-exponent calculation](paley-stepanov-transfer.md#adjacent-exponents-can-spend-the-entire-degree)
+  also gives a general Lean proof for repeated sites at every odd prime.
+
 ## 2026-12-12 · Paley interpolation
 
 * **Erasure can destroy uniqueness in small fields.** For $p=5$, $A=\{0,1\}$ and $B=\{2,4\}$, removing the ordered target pairs leaves a two-dimensional space of biforms of bidegree $(1,1)$. The [recovery estimate](paley-jet-companion.md#small-fields-and-verification) has a size hypothesis.
