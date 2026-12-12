@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate Taylor base points and cubic discriminants.**
+At length $2^{30}$ for primes at least the BLS scalar prime the
+written first-failure lower bound increases to **350,423,826**.
+[Two perturbations](two-perturbations.md) give 3,035 simple base
+points at degree fifteen. A [discriminant bound](cubic-discriminant.md)
+on the cubic variation handles all thirty multiplicity partitions
+of nine. The arithmetic is checked separately from the geometric proof.
+
 **2026-12-12 · A finite Taylor graph for Grand list decoding.**
 At length $2^{30}$ over primes at least the BLS scalar prime, the
 written first-failure lower bounds increase to **763,010,403** at
