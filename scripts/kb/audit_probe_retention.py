@@ -12,6 +12,7 @@ import hashlib
 import json
 import posixpath
 import re
+import stat
 import subprocess
 from collections import defaultdict
 from pathlib import Path
@@ -169,10 +170,17 @@ def main() -> None:
         # file inside that tree would destroy the evidence it lists.
         # A write through an unrelated hard link would also overwrite
         # the evidence even though resolving symlinks gives another path.
-        if args.output.exists() and not args.output.is_file():
-                              raise SystemExit(
-                                                f'Refusing non-regular inventory output: {args.output}')
-                  if args.output.is_file() and args.output.stat().st_nlink > 1:
+        try:
+            output_stat = args.output.stat()
+        except FileNotFoundError:
+            pass  # A new path will be created below.
+        except OSError as error:
+            raise SystemExit(
+                f'Cannot inspect inventory output {args.output}: {error}') from error
+        else:
+            if not stat.S_ISREG(output_stat.st_mode):
+                raise SystemExit(f'Refusing non-regular inventory output: {args.output}')
+            if output_stat.st_nlink > 1:
                 raise SystemExit(f'Refusing to overwrite a hard-linked file: {args.output}')
         try:
             rel = args.output.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
