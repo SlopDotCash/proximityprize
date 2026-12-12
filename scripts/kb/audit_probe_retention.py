@@ -144,6 +144,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, help='Write the full JSON inventory to this local path')
     args = parser.parse_args()
+    if args.output:
+        # The inventory retains the evidence tree; writing it over a
+        # file inside that tree would destroy the evidence it lists.
+        try:
+            rel = args.output.resolve().relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            rel = None
+        if rel is not None and (
+            is_evidence_path(rel)
+            or rel in {root.rstrip('/') for root in EVIDENCE_ROOTS}
+        ):
+            raise SystemExit(
+                f'Refusing to write inventory over retained evidence: {rel}')
     result = inventory()
     if args.output:
         args.output.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
