@@ -1,5 +1,21 @@
 # Proximity Prize research progress
 
+**2026-12-12 · A cubic variation in Grand list decoding.**
+At length $2^{30}$ for primes at least the BLS scalar prime, the
+written [half-rate first-failure bound](cubic-variation.md#half-rate-application)
+increases to **350,400,442**. The new contact proof covers every
+multiplicity pattern of the degree-ten leading coefficient.
+The remaining limiting comparison for the chosen supports is now
+linear in the last jet, of total degree fifteen and weight eight.
+
+**2026-12-12 · Single-size Paley tests.**
+[One upper bound on the cubic score at a single size](paley-fixed-size.md)
+controls all larger rectangles in both prime classes. Lean also proves
+[deterministic compression of a biased cut](paley-threshold-compression.md).
+The [random-sign results](paley-fixed-support.md) and their
+[biased-sign extension](paley-heat-threshold.md) are written arguments.
+Uniform cancellation on the fixed-size sets remains open.
+
 **2026-12-12 · Differential cuts in Grand list decoding.**
 At length $2^{30}$ for primes at least the BLS scalar prime,
 [differentiating the trajectory equations](differential-cuts.md)
@@ -651,7 +667,7 @@ At the second production prime and length $2^{30}$, the written lower bounds on 
 | Square bases on a Paley level | In a written reduction, a biased rectangle can retain simultaneous square bases for sign products and negative-entry indicators, together with the low moment prescriptions. Extra balanced rows can carry the bases. Lean checks the common pivots and the intervals of powers. | [Reduction](paley-mask-basis.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyMaskBasis.lean) |
 | Quadratic rank-one degree defect | A written argument gives $(a-1)(b-1)\le(p-3)/2-\delta\sqrt p$ for an unspecified absolute $\delta>0$ at large primes, assuming $a,b\ge4$ and exact rank one. The [moving-center step](paley-moving-center.md) uses [auxiliary primes](paley-multiplier-primes.md). Only scalar identities are formalized. | [Argument and certificates](paley-rank-one-defect.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyRankOneDefect.lean) |
 | Unequal sides in rank-one rectangles | With $m=a-1$, $n=b-1$, $3\le m\le n$ and $s=(p-1)/r-1-mn>0$, the written bound $n\le 2m+2s-4$ holds in every character order $r\ge2$ except one orbit at $(p,r,m,n,s)=(79,2,4,9,2)$. Lean checks three arithmetic steps. | [Differential argument](paley-rank-one-unequal.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyRankOneUnequal.lean) |
-| Rank-one Paley rectangles | For disjoint projective sets of sizes $4\le a\le b$, if vertex signs make the quadratic rectangle constant, then $(a-1)(b-1)\le(p-7)/2$ except at $(p,a,b)=(23,4,4),(29,4,5),(37,5,5),(73,6,8)$. The written proofs classify equality for all character orders and [one degree of slack](paley-rank-one-slack.md) for quadratics. Lean checks the bracket argument, quadratic equality elimination and [two local identities](../../../ArkLib/Research/ProximityGap/Frontier/PaleyRankOneSlack.lean). | [Two-sided interpolation](paley-rank-one-equality.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyRankOneEquality.lean) |
+| Rank-one Paley rectangles | For disjoint projective sets of sizes $4\le a\le b$, if vertex signs make the quadratic rectangle constant, then $(a-1)(b-1)\le(p-7)/2$ except at $(p,a,b)=(23,4,4),(29,4,5),(37,5,5),(73,6,8)$. The [moment calculation](paley-rank-one-moments.md) extends the [quadratic classification](paley-rank-one-slack.md) to every order $r\ge2$. There are six exceptional tuples for $(a-1)(b-1)>(p-1)/r-3$ in total. Lean checks the bracket argument, quadratic equality elimination and [two local identities](../../../ArkLib/Research/ProximityGap/Frontier/PaleyRankOneSlack.lean). | [Two-sided interpolation](paley-rank-one-equality.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyRankOneEquality.lean) |
 | Lists of weights on Paley columns | The restricted test permits positive weights on every column, simultaneous vanishing for polynomially many powers of the weights and a direct sum of weighted row spaces. Lean checks the local power-sum cutoff over commutative rings. | [List argument](paley-power-lists.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyPowerLists.lean) |
 | Divisibility on a Paley rectangle | The full discrepancy conjecture reduces to rectangles with constant column sum and almost uniform integer weights annihilating prescribed mixed moments modulo $p$. Lean proves the selection bounds. At logarithmic row counts even all sign products can pass. | [Reduction and obstruction](paley-divisible-contacts.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyDivisibleContacts.lean) |
 | Signed Paley correlations from global factors | A written identity splits the ordered determinant into two factors. Their two vanishing orders on an exterior fiber are triangular numbers whose difference determines the signed Gram entry up to an explicit character twist. Lean verifies the interpolation and common-sign implication from the parity checks. | [Signed fibers](paley-signed-fiber.md) |

@@ -340,6 +340,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [degree-defect argument](paley-rank-one-defect.md) gives a written $\delta\sqrt p$ subtraction from the quadratic product bound. The fourth coefficient handles the exceptional cubic constraints. A [formal series calculation](paley-multiplier-primes.md) uses Frobenius at auxiliary primes to limit the residue possibilities to eight. The global sum of residues then contradicts near equality. This uses exact cancellation at all initial interpolation orders, a condition still missing for general bias.
 
+### 48. Sum the target coefficients before eliminating them
+
+**Proposal.** When the residual is linear, the two roots give a chart in which relations between the Taylor coefficients can be summed using residues. A few moments should suffice even when a coefficient in a single-site recurrence vanishes.
+
+**Outcome.** The [moment determinants](paley-rank-one-moments.md) exclude one degree of slack in every character order above two. For equal sizes the first resultant has large prime divisors, including $67215979209739$. A fourth Taylor comparison removes all common prime divisors above $41$. For unequal sizes reversing the two sets suffices. This still requires rank one.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

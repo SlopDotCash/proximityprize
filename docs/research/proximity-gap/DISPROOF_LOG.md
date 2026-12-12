@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Cubic variation in Grand list decoding
+
+* **The extra order fails at contact eleven.** At the origin both
+  $Y_0L_4^2$ and $L_4L_3L_1$ give cubic coefficient $X^8$ and
+  forward order eleven, where $L_i$ is the backward Taylor sum.
+  See [the counterexamples](cubic-variation.md#sharpness-of-the-cutoff).
+  The degree-twelve quadratic case can afford these sites since
+  their number is bounded by the excess degree.
+
 ## 2026-12-12 · Limits of the invariant slice for lists
 
 * **A strict degree condition is needed.** Over $F(X)$ of

@@ -58,6 +58,18 @@ def extensions(p, L, bits, Q, D, delta, rho):
         C = max(F(abs(Q[u]), len(B) ** 2 + L**2) for u, B in enumerate(bits))
         assert rho <= 5 * C
         assert C <= falling(L) * delta / (alpha[2] * (L**3 - 6 * L**2 - L))
+
+        # The sharper envelope uses a linear term below L, quadratic above.
+        def weight(n):
+            return max(n * L, n * n) + F(2 * L * L, 3)
+
+        bound = max(F(abs(Q[u])) / weight(len(B)) for u, B in enumerate(bits))
+        assert rho <= F(13, 3) * bound
+        assert bound * alpha[0] * (1 - F(20, 3 * L)) <= delta
+        for n in range(1, p + 1):
+            correction = b * max(L - n, 0)
+            gain = (2 * (n - 2) + correction) * weight(n) - n * (weight(n) + weight(0))
+            assert gain >= max(n, L) ** 3 * (1 - F(20, 3 * L))
     # Sum the extension totals over all s-subsets directly.
     # Check the affine A_s formula for every n and representatives W.
     for n in range(3, p + 1):
@@ -91,6 +103,11 @@ def regression(p):
     best = [0] * (p + 1)
     max_d = [0] * (p + 1)
     overlap_checks = 0
+    if graph:
+        a = next(i for i in range(1, p) if S[i][0] == -1)
+        for u in masks:
+            v = sum(1 << (a * i % p) for i in bits[u])
+            assert D[v] == -D[u]
     for u in masks:
         n = len(bits[u])
         if graph:
@@ -151,7 +168,7 @@ def regression(p):
                     rho[k] ** 2 + F(2 * (k - 1), L)
                 )
             transfers += 1
-        if graph and L + 3 <= p and (4 * L <= p or (p, L) == (13, 7)):
+        if graph and L + 3 <= p and (4 * L <= p or (p, L) in {(13, 7), (17, 8)}):
             extensions(p, L, bits, Q, D, a, rho[L])
         if graph and 4 * L <= p:
             assert rho[L] <= 60 * a
