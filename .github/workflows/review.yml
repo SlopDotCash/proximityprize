@@ -69,14 +69,22 @@ jobs:
           EOF=$(openssl rand -hex 8)
           awk -v eof="$EOF" -v gh_out="$GITHUB_OUTPUT" '
             BEGIN { spec=""; com=""; section="" }
-            /^External:/ { section="com"; next }
-            /^Internal:/ { section="spec"; next }
-            /^Comments:/ { section="com"; next }
+            function trim(s) { gsub(/^[ \t]+|[ \t]+$/, "", s); return s }
+            function add_spec(s) { s = trim(s); sub(/^- +/, "", s);
+              if (s != "") spec = (spec=="" ? s : spec "," s) }
+            function add_com(s) { s = trim(s);
+              if (s != "") com = (com=="" ? s : com "\n" s) }
             {
-              gsub(/\r/, "", $0); gsub(/^[ \t]+|[ \t]+$/, "", $0);
-              if ($0 == "" || $0 == "/review") { next }
-              if (section == "spec") { sub(/^- +/, ""); spec = (spec=="" ? $0 : spec "," $0) }
-              else if (section == "com") { com = (com=="" ? $0 : com "\n" $0) }
+              gsub(/\r/, "", $0); $0 = trim($0)
+              # Text on the header line itself is content, not a label to
+              # drop: `Internal: docs/...`, `Comments: ...`, `/review ...`.
+              if ($0 ~ /^Internal:/) { section="spec"; add_spec(substr($0, 10)); next }
+              if ($0 ~ /^External:/) { section="com"; add_com(substr($0, 10)); next }
+              if ($0 ~ /^Comments:/) { section="com"; add_com(substr($0, 10)); next }
+              if ($0 ~ /^\/review([ \t]|$)/) { add_com(substr($0, 8)); next }
+              if ($0 == "") { next }
+              if (section == "spec") { add_spec($0) }
+              else if (section == "com") { add_com($0) }
             }
             END {
               printf "manual_spec_refs=%s\n", spec >> gh_out
