@@ -40,7 +40,13 @@ def verify(n, p):
 
 if __name__ == "__main__":
     if len(sys.argv) == 3:
-        verify(*(int(value, 0) for value in sys.argv[1:]))
+        try:
+            n, p = (int(value, 0) for value in sys.argv[1:])
+        except ValueError:
+            raise SystemExit("usage: probe_five_coset_moments.py [n p]")
+        if n < 1 or p < 2 or (p - 1) % n:
+            raise SystemExit("need n >= 1 and p = 1 mod n")
+        verify(n, p)
     elif len(sys.argv) != 1:
         raise SystemExit("usage: probe_five_coset_moments.py [n p]")
     else:
