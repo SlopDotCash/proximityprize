@@ -27,7 +27,30 @@ def is_evidence_path(path: str) -> bool:
     return path == EVIDENCE_ROOTS[2] or path.startswith(EVIDENCE_ROOTS[:2])
 
 
-def reference_targets(text: str, by_name: dict[str, list[str]]) -> set[str]:
+_TOKEN_CHAR = r"[^\s\\'\"()\[\]{}<>|`]"
+_TOKEN = re.compile(_TOKEN_CHAR + "+")
+
+
+def _reference_pattern(by_name: dict[str, list[str]]) -> re.Pattern[str]:
+    """Keep known path components containing delimiters together during tokenization."""
+    unusual = {
+        part
+        for paths in by_name.values()
+        for path in paths
+        for part in path.split("/")
+        if not _TOKEN.fullmatch(part)
+    }
+    if not unusual:
+        return _TOKEN
+    # Prefer a complete component over a token within it (wrap(foo.py)
+    # is not a separate mention of foo.py). Preserve the surrounding
+    # path so relative links, URL suffixes and ambiguity use one lookup.
+    literals = "|".join(re.escape(part) for part in sorted(unusual, key=len, reverse=True))
+    return re.compile(rf"(?:{literals}|{_TOKEN_CHAR})+")
+
+
+def reference_targets(text: str, by_name: dict[str, list[str]], *,
+                      pattern: re.Pattern[str] | None = None) -> set[str]:
     """Evidence paths whose filename is mentioned in text.
 
     A filename mention is a review pointer. Sentence punctuation glued
@@ -43,7 +66,8 @@ def reference_targets(text: str, by_name: dict[str, list[str]]) -> set[str]:
     # the mention never reaches the by-name lookup. Delimiters are
     # whitespace and the punctuation that wraps a mention in prose,
     # Markdown links, or code spans.
-    pattern = re.compile(r"[^\s\\'\"()\[\]{}<>|`]+")
+    if pattern is None:
+        pattern = _reference_pattern(by_name)
     targets = set()
     for match in pattern.finditer(text):
         token = match.group().removeprefix('./')
@@ -69,34 +93,6 @@ def reference_targets(text: str, by_name: dict[str, list[str]]) -> set[str]:
                 if (path == mention or path.endswith('/' + mention)
                         or mention.endswith('/' + path)):
                     targets.add(path)
-    # A path whose components carry a tokenizer delimiter (`foo(1).py`,
-    # `foo[1]/bar.py`) is split before it can reach the lookup above, so
-    # search for its spellings directly. A spelling counts only at a
-    # mention boundary: not preceded by a path/name character (that
-    # would make it the tail of a longer, different path -- which is
-    # also what keeps a path-qualified mention from counting as a bare
-    # one for a same-named file elsewhere) and not followed by a name
-    # character (a longer filename such as `foo(1).py.bak`).
-    decoded = unquote(text)
-    for paths in by_name.values():
-        for path in paths:
-            if not any(char in path for char in "()[]{}<>'\"`|\\"):
-                continue
-            parts = path.split('/')
-            spellings = {'/'.join(parts[i:]) for i in range(len(parts))}
-            spellings |= {prefix + s for s in list(spellings)
-                          for prefix in ('../', './')}
-            for spelling in spellings:
-                for match in re.finditer(re.escape(spelling), decoded):
-                    before = decoded[match.start() - 1] if match.start() else ''
-                    after = decoded[match.end():match.end() + 1]
-                    if before and (before.isalnum() or before in '_./-'):
-                        continue
-                    if after and (after.isalnum() or after in '_-'):
-                        continue
-                    if after == '.' and decoded[match.end() + 1:match.end() + 2].isalnum():
-                        continue
-                    targets.add(path)
     return targets
 
 
@@ -111,6 +107,7 @@ def inventory() -> dict:
     by_name = defaultdict(list)
     for path in evidence:
         by_name[Path(path).name].append(path)
+    pattern = _reference_pattern(by_name)
     references = defaultdict(set)
     for source in tracked:
         # A reference in NOTES.MD or check.PY is the same reference as in
@@ -121,7 +118,7 @@ def inventory() -> dict:
         if source.startswith('docs/kb/_generated/'):
             continue
         text = (REPO_ROOT / source).read_text(encoding='utf-8', errors='replace')
-        for target in reference_targets(text, by_name):
+        for target in reference_targets(text, by_name, pattern=pattern):
             if source != target:
                 references[target].add(source)
     records = []
