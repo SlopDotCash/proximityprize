@@ -151,6 +151,14 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Concentration in Paley projection averages.**
+For source dimension $D-1$, $2r>D$ and $r\ge D-2$, the
+[written estimate](paley-projection-closure.md) reduces the
+hyperplane term to $p^{t-1}\rho^r$. Lean checks the two-pass
+implication and exponent arithmetic. The rank computation tests
+the closure condition on 242 arrangements. The result averages
+over the projection coefficient.
+
 **2026-12-12 · Paley rectangles at distinct multiplicative centers.**
 The [shifted energy estimate](paley-shifted-energy.md) gives a power
 saving in normalized operator norm above $p^{1/3+\epsilon}$ on both

@@ -126,6 +126,14 @@ columns are independent modulo that span, which suffices.
   two-column moment exceeds $p^{2-(d+1)/2}+p^2 |X|^{-r}$ by a power
   of $p$. Hyperplane concentration in this example still tends to zero.
 
+## 2026-12-12 · A generating pair need not give a projection obstruction
+
+* Three collinear sites and one off their line have a generating
+  pair under [the circuit closure rule](paley-projection-closure.md#counting).
+  At regular levels the tensor factors have zero total cohomology
+  in degree two. In the finite rank test 84 of the 242 configurations
+  had a generating pair and vanishing degree-two cohomology.
+
 ## 2026-12-12 · Amplification at the multiplicative center
 
 * A multiplicative subgroup of size $m$ gives $m^3$ for the
