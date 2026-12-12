@@ -53,6 +53,22 @@ class DuplicateMetadataKeyTests(unittest.TestCase):
         )
         self.assertEqual(errors, [])
 
+    def test_duplicate_bibkey_is_reported(self):
+        errors = []
+        fields = lint.parse_metadata_fields(
+            ["bibkey: Wrong2020", "bibkey: Right2020"],
+            errors, "docs/kb/sources/Right2020/metadata.yml")
+        self.assertEqual(fields["bibkey"], "Right2020")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("Duplicate metadata key 'bibkey'", errors[0])
+
+    def test_distinct_keys_report_nothing(self):
+        errors = []
+        fields = lint.parse_metadata_fields(
+            ["bibkey: Right2020", "title: A Paper"], errors, "metadata.yml")
+        self.assertEqual(fields, {"bibkey": "Right2020", "title": "A Paper"})
+        self.assertEqual(errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()
