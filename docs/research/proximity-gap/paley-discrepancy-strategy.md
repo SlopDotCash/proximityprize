@@ -56,6 +56,20 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** This gives a [two-way criterion](paley-ratio-support.md). Quotients that are themselves ratios reveal exactly which pairs have a common ordered base triple. Maximal cliques in that graph are the normalized charts. Conversely three local tests on an abstract support make the average of its quadratic character the true average of signed four-site counts over a family of actual domains. A disjoint union construction shows that even the exact number of ratios, all the symmetries and logarithmically large components do not suffice. A power saving when the components have polynomial size is the missing assertion.
 
+### 6. Amplify using rational combinations of independent sites
+
+**Proposal.** Replace a site by a rational function of two or more sites. A formula carrying the old sign products to the new sign up to vertex weights could enlarge the sets before using a complete moment.
+
+**Outcome.** The [rational amplification argument](paley-rational-amplification.md) rules out that universal rational identity except for a common fractional-linear change of single sites. It also gives cancellation for most charts whenever a mixed odd factor of the new sign moves under projectivities. This includes every rational output genuinely involving two sites against any nonconstant bounded-degree rational output on independent inputs. Three-site equivariant maps escape the chart argument. A square-field example has full signed bias and satisfies the typical-chart estimates. Independent changes of chart on the original edges leave only matched pair diagonals invariant, excluding even approximate uniform transfer by genuinely multi-input rational rules. Prime-field information is needed beyond those tests.
+
+**Further result.** For a single shared parameter, the [rational family classification](paley-rational-families.md) identifies common projective postcomposition as the exact obstruction to cancellation for every fixed mask. Higher traces give power savings for every bounded-degree nonlinear rational function following a typical additive shift. The argument gives no improvement for an unmodified difference.
+
+### 7. Replace interpolation by an equation for a logarithmic derivative
+
+**Proposal.** Once the quotient has degree at least four, keep the remainders after interpolation at the residual roots. They should give a differential equation of small coefficient degree for the logarithmic derivative. Its many poles should then force polynomial identities in an independent variable.
+
+**Outcome.** This gives a [growing residual improvement for cliques](paley-clique-riccati.md). The local equations exclude multiple roots and bound the residues at the remaining quotient roots. Their sum is too small for the coefficient fixed at infinity. An additional integer congruence handles the largest exceptional factor. The preliminary gain of $c p^{1/6}$ leads to a stronger inequality $5p\ge10n^2-4n+35$ for all sufficiently large eligible primes. The key steps are counting the vanishing orders at repeated roots, handling a quartic with two possible multiplicities, using the seventh centered coefficient on the quintic and comparing two quadratic equations when the determinant vanishes. The argument requires exact pair signs to start the interpolation, so a uniform estimate for signed rectangles remains separate.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
