@@ -122,7 +122,13 @@ def main() -> int:
     # Build logs can carry non-UTF-8 bytes (e.g. a warning message with a stray
     # byte from compiler output); decode leniently so the gate reports the
     # warnings instead of crashing on the first bad byte.
-    lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    try:
+        lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError as error:
+        # A missing log or a directory is a gate failure with a clean
+        # error, like a malformed inventory, not a traceback.
+        print(f"ERROR: cannot read build log {log_path}: {error}", file=sys.stderr)
+        return 2
 
     # A ``--path-prefix ./ArkLib/`` spelling must match the same warnings
     # as ``ArkLib/``: the log path is stripped of ``./`` below, so an
