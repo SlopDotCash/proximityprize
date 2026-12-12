@@ -8,6 +8,7 @@ import ArkLib.Data.CodingTheory.ProximityGap.KKH26PolyFieldCeiling
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.NumberTheory.Chebyshev
 
 /-!
 # From prime-weight estimates to coding-theory witnesses
@@ -84,6 +85,56 @@ modulus with an unspecified starting point would not give this statement. -/
 def UniformTheta : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ᶠ q : ℕ in atTop, ∀ x : ℝ, (q : ℝ) ≤ x →
     |theta q x - x / q.totient| ≤ C * √x * (log x) ^ 2
+
+/-- Chebyshev's psi function counts all powers in the class. In particular,
+a power may be congruent to one when its base is not. -/
+def psi (q : ℕ) (x : ℝ) : ℝ :=
+  ∑ n ∈ Ioc 0 ⌊x⌋₊ with n ≡ 1 [MOD q], ArithmeticFunction.vonMangoldt n
+
+/-- Removing the extra prime powers is uniform in the modulus. -/
+theorem remove_powers (q : ℕ) {x : ℝ} (hx : 1 ≤ x) :
+    |psi q x - theta q x| ≤ 2 * √x * log x := by
+  have hs : primesTo q x =
+      (Ioc 0 ⌊x⌋₊).filter (fun p : ℕ => p.Prime ∧ p ≡ 1 [MOD q]) := by
+    ext p
+    simp only [primesTo, mem_filter, mem_range, Nat.lt_succ_iff, mem_Ioc]
+    exact ⟨fun h => ⟨⟨h.2.1.pos, h.1⟩, h.2⟩, fun h => ⟨h.1.2, h.2⟩⟩
+  apply le_trans _ (Chebyshev.psi_sub_theta_le hx)
+  rw [psi, theta, hs, ← Real.norm_eq_abs, Chebyshev.psi_sub_theta_eq_sum_not_prime]
+  simp_rw [sum_filter, ← sum_sub_distrib, ite_and]
+  refine (norm_sum_le _ _).trans (sum_le_sum fun n _ => ?_)
+  split_ifs <;> simp [*, ArithmeticFunction.vonMangoldt_apply_prime, abs_of_nonneg]
+
+/-- A relaxed envelope for the explicit formula. This single analytic
+assumption works both at the stated endpoints and for growing q. -/
+def PsiEstimate : Prop :=
+  ∀ q : ℕ, 2^30 ≤ q → ∀ x : ℝ, (q : ℝ) ≤ x →
+    |psi q x - x / q.totient| ≤ 512 * √x * (log x)^2
+
+theorem theta_of_psi (h : PsiEstimate) {q : ℕ} (hq : 2^30 ≤ q)
+    {x : ℝ} (hx : (q:ℝ) ≤ x) :
+    |theta q x - x / q.totient| ≤ 514 * √x * (log x)^2 := by
+  have hx4 : 4 ≤ x :=
+    le_trans (by exact_mod_cast (le_trans (by decide : 4 ≤ 2^30) hq)) hx
+  have hl : 1 ≤ log x := by
+    apply le_trans _ (log_le_log (by norm_num : (0:ℝ) < 4) hx4)
+    rw [show (4:ℝ) = 2^2 by norm_num, log_pow]
+    push_cast
+    linarith [Real.log_two_gt_d9]
+  have h1 := remove_powers q (by linarith : 1 ≤ x)
+  have h2 := h q hq x hx
+  rw [abs_sub_comm] at h1
+  apply (abs_sub_le _ (psi q x) _).trans
+  apply (add_le_add h1 h2).trans
+  have he := mul_le_mul_of_nonneg_left
+    (show log x ≤ (log x)^2 by nlinarith) (by positivity : 0 ≤ 2 * √x)
+  linarith
+
+theorem uniform_of_psi (h : PsiEstimate) : UniformTheta :=
+  ⟨514, by norm_num, (eventually_ge_atTop (2^30)).mono fun _ hq _ hx => theta_of_psi h hq hx⟩
+
+#print axioms remove_powers
+#print axioms uniform_of_psi
 
 private lemma double_error {C x : ℝ} (hc : 0 < C) (hx : 2 ≤ x) :
     C * √(2 * x) * (log (2 * x)) ^ 2 ≤ 8 * (C * √x * (log x) ^ 2) := by
@@ -230,18 +281,18 @@ private lemma sixth_power : ((↑(2^30 : ℕ) : ℝ) ^ (6 : ℝ)) = 2^180 := by
   rw [show (6 : ℝ) = ((6 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
   norm_num
 
-/-- At length 2^30 the two endpoint estimates supply at least 2^144 distinct
-primes in the sixth-power window. -/
-theorem production_supply (lo : BandEstimate (2^180)) (hi : BandEstimate (2^181)) :
+private lemma supply_of_errors
+    (lo : |theta (2^30) (2^180) - 2^180 / 2^29| ≤ 2^116)
+    (hi : |theta (2^30) (2^181) - 2^181 / 2^29| ≤ 2^116) :
     TZPrimeSupply (2^30) 6 (2^144) := by
-  have ha := (abs_le.mp (band_error (by norm_num) (by norm_num) lo)).2
-  have hb := (abs_le.mp (band_error (by norm_num) le_rfl hi)).1
+  have ha := (abs_le.mp lo).2
+  have hb := (abs_le.mp hi).1
   have hx : (2 : ℝ) ≤ (↑(2^30 : ℕ) : ℝ) ^ (6 : ℝ) := by rw [sixth_power]; norm_num
   have hφ : ((Nat.totient (2^30) : ℕ) : ℝ) = 2^29 := by
     rw [Nat.totient_prime_pow Nat.prime_two (by decide : 0 < 30)]
     norm_num
   have h2 : (2 : ℝ) * 2^180 = 2^181 := by norm_num
-  have hweight := count_of_endpoints (E₁ := 2^102) (E₂ := 2^102) hx
+  have hweight := count_of_endpoints (E₁ := 2^116) (E₂ := 2^116) hx
     (by rw [sixth_power, hφ]; exact ha)
     (by rw [sixth_power, hφ, h2]; linarith)
   rw [sixth_power, hφ, h2] at hweight
@@ -256,6 +307,38 @@ theorem production_supply (lo : BandEstimate (2^180)) (hi : BandEstimate (2^181)
     exact le_trans (by norm_num) hcount
   exact_mod_cast h
 
+/-- At length 2^30 the two endpoint estimates supply at least 2^144 distinct
+primes in the sixth-power window. -/
+theorem production_supply (lo : BandEstimate (2^180)) (hi : BandEstimate (2^181)) :
+    TZPrimeSupply (2^30) 6 (2^144) := by
+  apply supply_of_errors
+  · exact (band_error (by norm_num) (by norm_num) lo).trans (by norm_num)
+  · exact (band_error (by norm_num) le_rfl hi).trans (by norm_num)
+
+/-- The explicit prime-power estimate also supplies the required band.
+The sharper constants of Lee are optional. -/
+theorem supply_of_psi (h : PsiEstimate) : TZPrimeSupply (2^30) 6 (2^144) := by
+  have aux (x : ℝ) (hx : 2^30 ≤ x) (hu : x ≤ 2^181) :
+      |theta (2^30) x - x / 2^29| ≤ 2^116 := by
+    have h0 : 1 ≤ x := by linarith
+    have ht := theta_of_psi h (q := 2^30) le_rfl (show ((2^30:ℕ):ℝ) ≤ x by exact_mod_cast hx)
+    rw [Nat.totient_prime_pow Nat.prime_two (by decide : 0 < 30)] at ht
+    have hφ : (((2^(30-1) * (2-1):ℕ)):ℝ) = 2^29 := by norm_num
+    rw [hφ] at ht
+    have hs : √x ≤ 2^91 := by rw [sqrt_le_iff]; constructor <;> linarith
+    have hl : log x ≤ 126 := by
+      have hh := log_le_log (by linarith : 0 < x) hu
+      rw [log_pow] at hh
+      push_cast at hh
+      linarith [Real.log_two_lt_d9]
+    have hl0 := log_nonneg h0
+    apply ht.trans
+    calc
+      _ ≤ (514:ℝ) * 2^91 * 126^2 := by gcongr
+      _ ≤ _ := by norm_num
+  exact supply_of_errors (aux _ (by norm_num) (by norm_num)) (aux _ (by norm_num) le_rfl)
+
+#print axioms supply_of_psi
 #print axioms production_supply
 
 private lemma signed_count : 2^18 * Nat.choose (2^(7-1)) 18 = 944161106432643563520 := by
@@ -343,7 +426,7 @@ theorem exception_budget :
 
 /-- More than nine tenths of the splitting primes in the band have the
 degree-cap n/8 bound at error tolerance 2⁻¹²⁸. -/
-theorem degree_eighth_window (lo : BandEstimate (2^180)) (hi : BandEstimate (2^181)) :
+theorem degree_eighth_window (supply : TZPrimeSupply (2^30) 6 (2^144)) :
     ∃ G : Finset ℕ, G ⊆ tzWindow (2^30) 6 ∧
       9 * (tzWindow (2^30) 6).card < 10 * G.card ∧
       ∀ p ∈ G, ∀ (_ : Fact p.Prime) (g : ZMod p), orderOf g = 2^30 →
@@ -352,7 +435,7 @@ theorem degree_eighth_window (lo : BandEstimate (2^180)) (hi : BandEstimate (2^1
   obtain ⟨B, hB, h⟩ := exception_budget
   refine ⟨tzWindow (2^30) 6 \ B, sdiff_subset, ?_, fun p hp =>
     h p (mem_sdiff.mp hp).1 (mem_sdiff.mp hp).2⟩
-  have hc := (production_supply lo hi).le_card
+  have hc := supply.le_card
   have hd := card_le_card_sdiff_add_card (s := tzWindow (2^30) 6) (t := B)
   omega
 
