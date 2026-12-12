@@ -1279,6 +1279,7 @@ import ArkLib.Research.ProximityGap.Frontier.SeparateDegrees
 import ArkLib.Research.ProximityGap.Frontier.SepticPrizeFailure
 import ArkLib.Research.ProximityGap.Frontier.SevenSiteTransfer
 import ArkLib.Research.ProximityGap.Frontier.ShallowDiagonalRouteNonReach
+import ArkLib.Research.ProximityGap.Frontier.SharedContact
 import ArkLib.Research.ProximityGap.Frontier.SharedFactorDegrees
 import ArkLib.Research.ProximityGap.Frontier.SharedLocatorListIncidences
 import ArkLib.Research.ProximityGap.Frontier.SharedSiteListBound
