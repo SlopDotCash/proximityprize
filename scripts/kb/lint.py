@@ -445,6 +445,29 @@ def has_required_heading(text: str, heading: str) -> bool:
     return False
 
 
+def _is_flow_prefix_token(token: str) -> bool:
+    """Whether *token* is a well-formed anchor/tag before a flow value.
+
+    A bare ``&`` (anchor without a name) and an unclosed verbatim tag
+    (``!<x``) start with the right character but are not valid YAML
+    prefixes, so checking only the first character let ``[& [1]]`` and
+    ``[!<x [1]]`` lint clean.  ``!`` alone (the non-specific tag), a
+    closed ``!<...>``, local/handle tags with a suffix, and ``&name``
+    anchors stay valid.
+    """
+    if token.startswith("&"):
+        return len(token) > 1 and not any(c in ",[]{}" for c in token[1:])
+    if token == "!":
+        return True
+    if token.startswith("!<"):
+        return token.endswith(">") and len(token) > 3
+    if token.startswith("!"):
+        # Local tag (!foo) or handle tag (!!str, !h!suffix); a handle
+        # with no suffix (!!, !h!) is not a complete tag property.
+        return re.fullmatch(r"!(?:!|[A-Za-z0-9_-]+!)?[^\s,\[\]{}!][^\s,\[\]{}!]*", token) is not None
+    return False
+
+
 class _FlowCollection:
     """Track delimiters, quotes and mapping colons across YAML flow lines.
 
@@ -497,7 +520,7 @@ class _FlowCollection:
             if self.after_value and char not in " \t,]}:":
                 return malformed
             if char in "'\"" and all(
-                token == "?" or token[:1] in "&!" for token in self.segment.split()
+                token == "?" or _is_flow_prefix_token(token) for token in self.segment.split()
             ):
                 # Allow tags/anchors before quoted values and apostrophes
                 # inside plain values such as `It's`.
@@ -506,7 +529,7 @@ class _FlowCollection:
                 self.item_start = False
             elif char in "[{,]}":
                 if char in "[{" and any(
-                    token != "?" and token[:1] not in "&!"
+                    token != "?" and not _is_flow_prefix_token(token)
                     for token in self.segment.split()
                 ):
                     # A plain scalar cannot run into a collection
