@@ -523,14 +523,13 @@ def parse_file(path: Path) -> list[dict]:
                 # namespace in Lean (`def _root_.Baz.qux` inside
                 # `namespace Foo` declares Baz.qux, not Foo._root_.Baz.qux).
                 full_name = name[len("_root_."):]
-                namespace, _, name = full_name.rpartition(".")
+                components = _name_components(full_name)
+                namespace = ".".join(components[:-1])
             else:
                 full_name = f"{namespace}.{name}" if namespace else name
-            # short_name is the last component (`def Foo.bar` -> `bar`,
-            # as the _root_ branch above already records); keeping the
-            # dotted spelling kept it out of the dedup report's `bar`
-            # bucket. A quoted component containing a dot stays whole.
-            components = _name_components(name)
+                components = _name_components(name) if "." in name else [name]
+            # Dedup uses the last component. A quoted identifier such as
+            # «a.b» stays whole in both ordinary and root-qualified names.
             decls.append({
                 "short_name": components[-1] if components else name,
                 "name": full_name,

@@ -28,12 +28,14 @@ class DottedShortNameTests(unittest.TestCase):
             "def Foo.bar : Nat := 1\n"
             "def plain : Nat := 2\n"
             "def Foo.«a.b» : Nat := 3\n"
+            "def _root_.Baz.«a.b» : Nat := 4\n"
             "end Ns\n")
         self.assertEqual(
             [(d["name"], d["namespace"], d["short_name"]) for d in decls],
             [("Ns.Foo.bar", "Ns", "bar"),
              ("Ns.plain", "Ns", "plain"),
-             ("Ns.Foo.«a.b»", "Ns", "«a.b»")])
+             ("Ns.Foo.«a.b»", "Ns", "«a.b»"),
+             ("Baz.«a.b»", "Baz", "«a.b»")])
 
 
 if __name__ == "__main__":
