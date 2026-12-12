@@ -15,7 +15,10 @@ from common import DEFAULT_CITATIONS_JSON, DEFAULT_REFERENCES_JSON, REPO_ROOT, c
 def load_json(path: Path) -> dict[str, object]:
     """Load a JSON file, which must hold a top-level object."""
 
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise ValueError(f"{path}: {error}") from error
     if not isinstance(payload, dict):
         # Every consumer calls .get on the payload; a top-level list
         # otherwise crashes with an AttributeError traceback instead of
@@ -250,8 +253,12 @@ def main() -> int:
     """Entry point."""
 
     args = parse_args()
-    citations_payload = load_json(args.citations_json.resolve())
-    references_payload = load_json(args.references_json.resolve())
+    try:
+        citations_payload = load_json(args.citations_json.resolve())
+        references_payload = load_json(args.references_json.resolve())
+    except (OSError, ValueError) as error:
+        raise SystemExit(
+            f"Cannot load generated KB JSON: {error}") from error
 
     explicit_keys = validate_explicit_keys(
         parse_csv_items(args.keys), references_payload)
