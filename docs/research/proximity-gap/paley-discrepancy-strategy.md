@@ -292,6 +292,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [The reduction](paley-divisible-contacts.md) works for any prescribed system of zero-constant polynomials within a degree budget. At logarithmic row count actual prime-field labels can still have bias tending to one with all sign products and many label moments annihilated. The restriction to polynomially many rows remains essential.
 
+### 41. Compare both orientations at maximal correlation
+
+**Proposal.** At equality in the rank-one degree bound, the two interpolation polynomials are pure powers of opposite locators. Their next coefficients should constrain one another.
+
+**Outcome.** [The centered coefficients](paley-rank-one-equality.md) force simultaneous congruences. In the quadratic case, when both projective sets have size at least four, the sole exceptional sizes are six and eight at $p=73$. In every fixed character order equality fails at all sufficiently large primes. The argument needs exact cancellation at the initial coefficients.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
