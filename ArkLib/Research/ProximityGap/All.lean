@@ -836,6 +836,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyFourTraces
 import ArkLib.Research.ProximityGap.Frontier.PaleyGenericRestriction
 import ArkLib.Research.ProximityGap.Frontier.PaleyGramFourthMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyGramHigherMoment
+import ArkLib.Research.ProximityGap.Frontier.PaleyGramTangent
 import ArkLib.Research.ProximityGap.Frontier.PaleyHankelDegree
 import ArkLib.Research.ProximityGap.Frontier.PaleyHigherMoments
 import ArkLib.Research.ProximityGap.Frontier.PaleyIntegralRS

@@ -47,6 +47,15 @@ def check(p, A, r):
     gram = list(field_columns(p, 1, A)) + [(1,)*m]
     gross = sum(sum(x*y for x, y in zip(u, v))**(2*r) for u, v in product(gram, repeat=2))
     M = m**(2*r)
+    # The last column is the projective constant. Compare its row with
+    # the off-diagonal Gram moment without taking any floating-point roots.
+    diagonal = sum(sum(x*x for x in col)**(2*r) for col in gram)
+    rows = [sum(col)**(2*r) for col in gram[:-1]]
+    require(sum(rows)**2 + sum(v*v for v in rows) <= (gross-diagonal)*M,
+            ("tangent transfer", p, r))
+    b = Fraction(D*(D-1), 3*D-4)
+    cost = 2*(1+b)**2 + D*((D+1)*(1+b*b)+4*b)
+    X4 = Y2 = T = 0
     X2 = Y = XZ = X2Y = X2T = X2Y2 = even = count = 0
     for picks in combinations_with_replacement(range(m), 2*r):
         powers = [picks.count(i) for i in range(m)]
@@ -54,14 +63,22 @@ def check(p, A, r):
         s, t, u, v = [1+sum(n*prod(x**a for x, a in zip(col, powers))
                             for col, n in tab.items()) for tab in cols]
         count += 1
+        # Weight the first harmonic by X. All terms now clear with p^2.
+        gap = (2*(s*s+b*t)**2 -
+               D*(s*s*(D*p-t)-2*b*s*(p*s+u)+b*b*(D*p*p-v)))
         if any(a % 2 for a in powers):
+            require(gap <= 0, ("dual variance", p, picks, gap))
             # Clear the denominators of (3) by multiplying by p^3.
             lhs = ((2*d*d+2*D*d-D*D)*s*s*p*p + 4*d*s*s*t*p +
                    2*D*d*s*u*p + D*s*s*v + 2*s*s*t*t)
             rhs = D*d*d*(D*p-t)*p*p
             require(lhs <= rhs, ("variance", p, picks, lhs, rhs))
         else:
+            require(gap <= cost*p**4, ("exceptional cost", p, picks))
             even += weight
+        X4 += weight*s**4
+        Y2 += weight*t*t
+        T += weight*v
         X2 += weight*s*s
         Y += weight*t
         XZ += weight*s*u
@@ -73,6 +90,13 @@ def check(p, A, r):
     require(Y >= k*M and XZ >= 0 and X2Y >= k*X2, ("mixed", p))
     require(X2T >= (p*p+1-2*r)*X2, ("quartic", p))
     require(X2Y2 >= (k*k+2*p*(p-1))*X2, ("quadratic diagonal", p))
+    c = k*k+2*p*(p-1)
+    require(Y2 >= c*M and T >= (p*p+1-2*r)*M, ("dual mixed", p))
+    lower = max(Fraction(X2**2, M), (6*k-8)*X2-3*p*p*M)
+    require(X4 >= lower, ("fourth", p))
+    require(2*lower + ((4*b+D)*k+(2*D*b-D*D)*p)*X2 <=
+            M*(D*D*p*p-2*c-D*(p*p+1-2*r))*b*b + cost*p**4*even,
+            ("dual aggregate", p))
     B = (2*d*d+2*D*d-D*D + 4*d*Fraction(k, p) + D*Fraction(p*p+1-2*r, p*p)
          + 2*Fraction(k*k+2*p*(p-1), p*p))
     require(B*gross <= D*d*d*(D*p-k)*M+12*D*D*p**4*even, ("bound", p))
