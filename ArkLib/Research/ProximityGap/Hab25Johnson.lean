@@ -426,7 +426,7 @@ Given the Hab25 §3 residual bundle, the Johnson-range side condition, `δ ≤ 1
 numeric check `johnsonBoundReal ≤ ε*`, the smooth-domain RS code admits an `MCALowerWitness` at
 radius `δ` — pinning the Grand-MCA threshold from below, `δ*_C ≥ δ`. Routes through the proven
 `MCALowerWitness.ofLe`, fed the `ε_mca` bound from `mca_johnson_of_residuals`. -/
-def mcaLowerWitness_of_residuals
+noncomputable def mcaLowerWitness_of_residuals
     (domain : ι₀ ↪ F₀) (k : ℕ) (η δ ε_star : ℝ≥0)
     (hη : 0 < η) (hδ : InJohnsonRange domain k η δ) (hδ_le_one : δ ≤ 1)
     (R : Hab25JohnsonResiduals domain k η δ hη hδ)

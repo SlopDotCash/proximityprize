@@ -166,7 +166,7 @@ theorem smooth_four_le_list [DecidableEq F] (D : Fin 16 ↪ F) [ReedSolomon.Smoo
     · apply SmoothDomainMcaEquivalence.mem_code_scale (E := E) e a he
       exact ReedSolomon.mem_code_iff_eval_of_ne_zero.mpr ⟨f i,degree i,fun _ => rfl⟩
     · change (relHammingDist (y ∘ e) ((fun j => (f i).eval (site z j)) ∘ e) : ℝ) ≤ _
-      rw [ProximityGap.relHammingDist_comp_equiv e y (fun j => (f i).eval (site z j))]
+      rw [Code.relHammingDist_comp_equiv e y (fun j => (f i).eval (site z j))]
       have h := relHammingDist_le_one_sub_div_of_le_agree (hits i)
       norm_num at h ⊢
       exact h

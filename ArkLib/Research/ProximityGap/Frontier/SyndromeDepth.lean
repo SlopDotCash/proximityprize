@@ -33,7 +33,7 @@ theorem compress [FiniteDimensional K V] (U : I → Submodule K V) (t : Fin L �
       s.length + finrank K ↥(⨅ i, U (t i)) ≤ finrank K R := by
   generalize hn : finrank K R = n
   induction n using Nat.strong_induction_on generalizing R with
-  | h n ih =>
+  | ind n ih =>
     by_cases h : ∀ i, R ≤ U (t i)
     · exact ⟨[], le_antisymm (le_iInf h) hR, by
         simpa using (Submodule.finrank_mono hR).trans_eq hn⟩
