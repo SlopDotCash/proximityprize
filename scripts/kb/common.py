@@ -253,6 +253,8 @@ def parse_bib_value(
         while i < len(text) and text[i].isspace():
             i += 1
         if i >= len(text):
+            if not parts:
+                raise ValueError("BibTeX field with no value")
             break
         char = text[i]
         if char == "{":
@@ -264,6 +266,10 @@ def parse_bib_value(
             while i < len(text) and text[i] not in ",\n#":
                 i += 1
             part = text[part_start:i].strip()
+            if not part:
+                # `title = ,` is not an empty title (that is `title = {}`);
+                # it is a syntax error BibTeX rejects.
+                raise ValueError("BibTeX field with no value")
             if macros:
                 part = macros.get(part.lower(), part)
         parts.append(part)
