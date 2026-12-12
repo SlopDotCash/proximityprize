@@ -41,6 +41,10 @@ cases, cross-checked against an independent numpy-FFT computation to 4 decimals)
   <= 0.0062 at every probed scale -- the corrected open content is
   `(q*E_9 - n^18)/q <= 17!!*n^9`, which small scale does NOT refute.
 """
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import cmath
 import math
 import sys
