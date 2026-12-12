@@ -264,6 +264,8 @@ at most the list threshold, and heuristically the list threshold at budget about
 
 ## 5. The sharp conjecture and the evidence for it
 
+**Update 2026-12-11.** The uniform list inequality below is false for shrinking gaps. The [volume construction](list-volume-obstruction.md) supplies smooth prime-field examples above every polynomial size cutoff. The historical programme below needs an additional restriction on the gap or a volume term. See the [current list bounds](grand-list-experiments.md).
+
 **Conjecture S (structured optimality) [H].** For a prime field `F_p`, a smooth domain of
 order `n = 2^nu` with `p > n^C`, and rate `rho` in the prize set, there are absolute
 constants `c, c_2` with
