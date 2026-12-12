@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Counting components and splitting the weighted degree in Grand MCA.**
+For injective grids of length $2^{30}$, primes at least the BLS scalar
+prime, all positive widths and tolerance $2^{-128}$, two written
+first-failure lower bounds improve. At half rate, [counting entire
+graphs in a common intersection](mca-graph-components.md) gives
+**342,220,825**. At quarter rate, [selecting the scalar height by the
+degree of the remaining equation](mca-quarter-minor.md) gives
+**587,386,125**. Both have integer verifiers. The geometric arguments
+and exact thresholds remain outside these checks.
+
 **2026-12-12 · Varying local orders and degrees in Grand lists.**
 On length-$2^{30}$ injective grids at primes at least the BLS
 scalar prime the written lower bounds on first failure increase
