@@ -4,6 +4,25 @@
 # All names verified against source namespaces — a rename or deletion here is a
 # hard CI failure, not a skip (update this list in the same PR as the rename).
 
+# Finite-field rank criterion and robust jet recovery
+ArkLib.Research.ProximityGap.Frontier.SyndromeJetPackets ProximityGap.SyndromeDepth.lambda_exceeds_iff_short_of_width
+ArkLib.Research.ProximityGap.Frontier.SyndromeJetPackets ProximityGap.SyndromeDepth.lambda_exceeds_iff_jet_decoder
+
+# Padded MCA failure on smooth domains and the inclusive-degree power-domain bound
+ArkLib.Research.ProximityGap.Frontier.PaddedDeepMca ProximityGap.PaddedDeepMca.transfer_band
+ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca ProximityGap.WindowPaddedMca.production_band
+ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca ProximityGap.WindowPaddedMca.production
+ArkLib.Research.ProximityGap.Frontier.WindowEvalCode ProximityGap.WindowPaddedMca.evalCode_band
+ArkLib.Research.ProximityGap.Frontier.WindowEvalCode ProximityGap.WindowPaddedMca.evalCode_eighth_le
+
+# Unconditional exceptional-set bound for the signed construction
+ArkLib.Research.ProximityGap.Frontier.PrimeWindowTransfer ArkLib.ProximityGap.Frontier.PrimeWindowTransfer.exception_budget
+
+# Conditional prime-count and coding results, retaining their analytic or supply hypotheses
+ArkLib.Research.ProximityGap.Frontier.PrimeWindowTransfer ArkLib.ProximityGap.Frontier.PrimeWindowTransfer.nearCapacity
+ArkLib.Research.ProximityGap.Frontier.PrimeWindowTransfer ArkLib.ProximityGap.Frontier.PrimeWindowTransfer.supply_of_psi
+ArkLib.Research.ProximityGap.Frontier.PrimeWindowTransfer ArkLib.ProximityGap.Frontier.PrimeWindowTransfer.degree_eighth_window
+
 # Ordered-triple restrictions on the first-prime quarter-rate pencil
 ArkLib.Research.ProximityGap.Frontier.QuarterTripleSheetRamification ArkLib.ProximityGap.Frontier.QuarterTripleSheetRamification.stage_cut
 ArkLib.Research.ProximityGap.Frontier.QuarterTripleSheetRamification ArkLib.ProximityGap.Frontier.QuarterTripleSheetRamification.outer_one_floor
