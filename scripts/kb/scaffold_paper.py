@@ -110,10 +110,28 @@ def scaffold_key(key: str, entry: dict[str, object], *, force: bool = False) -> 
     paper_path, metadata_path = scaffold_paths(key)
     written: list[Path] = []
 
-    if force or not paper_path.exists():
+    # Lint and review context already recognise a page saved as Key.MD
+    # (and metadata.yaml); scaffolding Key.md beside it would create a
+    # duplicate page for the same key (and collide on case-insensitive
+    # filesystems).
+    paper_exists = paper_path.exists() or (
+        PAPERS_DIR.is_dir()
+        and any(
+            sibling.stem == key and sibling.suffix.lower() == ".md"
+            for sibling in PAPERS_DIR.iterdir()
+        )
+    )
+    metadata_exists = metadata_path.exists() or (
+        metadata_path.parent.is_dir()
+        and any(
+            sibling.name.lower() in {"metadata.yml", "metadata.yaml"}
+            for sibling in metadata_path.parent.iterdir()
+        )
+    )
+    if force or not paper_exists:
         write_if_allowed(paper_path, build_paper_template(key, entry), force)
         written.append(paper_path)
-    if force or not metadata_path.exists():
+    if force or not metadata_exists:
         write_if_allowed(metadata_path, build_metadata_template(key, entry), force)
         written.append(metadata_path)
 
