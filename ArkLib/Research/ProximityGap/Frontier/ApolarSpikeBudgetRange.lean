@@ -34,7 +34,7 @@ theorem count_upper {p k e : ℕ} [Fact p.Prime] {g : ZMod p} (hg : orderOf g = 
   let δ : ℝ≥0 := (e:ℝ≥0)/n
   let d := n-k-1
   have hcode : code g k = (ReedSolomon.code dom k : Set (Fin n → ZMod p)) := by
-    simpa only [code,dom,show k-1+1 = k by omega] using
+    simpa only [FourRatePairBudget.code, dom, show k - 1 + 1 = k by omega] using
       KKH26RegimeSplit.evalCode_eq_reedSolomon g hg (KKH26RegimeSplit.ne_zero_of_orderOf_eq hg) (k-1)
   rw [hcode]
   apply (epsMCA_le_of_badCount_le _ _ (e+1) ?_).trans (by rw [ZMod.card])
@@ -60,7 +60,7 @@ private theorem spike {p k e : ℕ} [Fact p.Prime] {g : ZMod p} (hg : orderOf g 
     ((e+1 : ℕ):ℝ≥0∞)/(p:ℝ≥0∞) ≤ epsMCA (F := ZMod p) (code g k) ((e:ℝ≥0)/n) := by
   let dom := Ownership.smoothDom g n hg
   let pos : Fin (e+1) ↪ Fin n := Fin.castLEEmb (by omega)
-  rw [code,Ownership.evalCode_pred_eq_rsCode hg hk]
+  rw [FourRatePairBudget.code, Ownership.evalCode_pred_eq_rsCode hg hk]
   conv_lhs => rw [← ZMod.card p]
   exact SpikeFloor.epsMCA_ge_j_div_card (SpikeFloor.rsCode dom k)
     (SpikeFloor.rsCode_noWeightLE dom hroom) (by simp [Fintype.card_fin,n]) (by omega)
