@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate MCA with more local multiples.**
+[Enlarging the multiplier space](mca-packet-projection.md) before
+projection gives $M<2^{35}n$ at 70.2444% agreement on every injective
+prime-field grid at every positive width. At length $2^{30}$ the
+written first-failure floors are **319,498,323**, **319,509,919** and
+**319,510,080** for primes at least $2^{178},2^{195},2^{201}$ respectively.
+Two probes check the arithmetic. Lean checks the projection inequality
+and the changes to the row counts given the layer dimensions.
+
 **2026-12-12 · Joint hit orders and a smaller Hankel charge.**
 The [half-rate written proof](simultaneous-half.md) gives first failure
 at least 350,535,227 and the [quarter-rate proof](base-point-quarter.md)
