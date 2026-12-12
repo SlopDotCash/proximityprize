@@ -212,12 +212,19 @@ def has_required_heading(text: str, heading: str) -> bool:
         if line.startswith("    ") or line.startswith("\t"):
             continue
         stripped = line.strip()
-        if stripped == heading:
+        # CommonMark allows any run of spaces/tabs between the opening
+        # hashes and the heading text (and before an ATX closing
+        # sequence); `##  At A Glance` and `##\tAt A Glance` render as
+        # the required heading but exact-string matching missed them.
+        hashes, _, text = heading.partition(" ")
+        pattern = (
+            re.escape(hashes)
+            + r"[ \t]+"
+            + r"[ \t]+".join(re.escape(word) for word in text.split())
+            + r"(?:[ \t]+#+)?"
+        )
+        if re.fullmatch(pattern, stripped):
             return True
-        if stripped.startswith(heading + " "):
-            closing = stripped[len(heading):].strip()
-            if closing and set(closing) == {"#"}:
-                return True
     return False
 
 
