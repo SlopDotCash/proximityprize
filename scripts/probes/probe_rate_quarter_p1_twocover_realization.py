@@ -20,6 +20,10 @@ brute-force in F_P at mu_32 and mu_64; (c) does the exact integer bookkeeping
 to n = 2^30 and checks the window inequalities.
 """
 
+import argparse
+
+argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 
 P = 365375409332725729550921208179070755120141565953
