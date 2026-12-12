@@ -13,6 +13,12 @@ links all 143 repositories to their recent work. These ledgers distinguish the p
 from other branches, including drafts with unsupported assumptions or mismatched dependency pins.
 A source branch check only covers the listed source revision.
 
+At upstream `3470fb837`, three of the 25 heads had changed. The review's
+`follow_up` section records each new head and base alongside the initial review.
+PR #1609 now supplies computable KZG adversaries and the current one-message API.
+PRs #1611 and #1612 build on that revision for Merkle and joint binding. The nine
+extension modules and all three clients compiled together under Lean 4.36.
+
 The 25 open ArkLib PRs contributed code from 18 heads. The linked inventory names
 the acceptance clients and the assumptions on each port. These include the
 one-block finder, the NARG replay construction, KZG and Merkle binding, Henselian

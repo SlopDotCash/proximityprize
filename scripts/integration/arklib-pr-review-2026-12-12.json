@@ -780,5 +780,68 @@
         }
       ]
     }
-  ]
+  ],
+  "follow_up": {
+    "upstream": "3470fb8379b9e195829cf3c5fb5d632792a68811",
+    "scope": "All 25 open PRs checked again against the new upstream pin. Three heads moved. Nine downstream extension modules and all three affected clients passed direct Lean 4.36 compilation in dependency order at 82334cf17.",
+    "updated_heads": [
+      {
+        "number": 1609,
+        "previous": "b6d2df5642a657ec09fb8128e792fab08a63ea5c",
+        "head": "78f73ec4002ddf0f69a89508d18eb917a432d516",
+        "base": "3470fb8379b9e195829cf3c5fb5d632792a68811",
+        "common_ancestor": "3470fb8379b9e195829cf3c5fb5d632792a68811",
+        "summary": "11 files changed, 1344 insertions(+), 19 deletions(-)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 6
+        },
+        "assessment": "Use ProtocolSpec.narg and StatefulOracle.support_experiment_subset. Make KZG.toKZGAdversary and ofAGM computable, retaining the downstream projected claims bridge.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Commitments.FunctionalCommitment",
+            "result": "passed"
+          }
+        ]
+      },
+      {
+        "number": 1611,
+        "previous": "ddce50ecfc6360997130863634d4a87e696b08e3",
+        "head": "4dd0c5255ce61133ac139924afd78b44cf4f6770",
+        "base": "78f73ec4002ddf0f69a89508d18eb917a432d516",
+        "common_ancestor": "78f73ec4002ddf0f69a89508d18eb917a432d516",
+        "summary": "3 files changed, 251 insertions(+)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 6
+        },
+        "assessment": "Rebase the fixed-claim Merkle client on the revised interaction layer. The binding argument is unchanged.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Commitments.MerkleFixedClaim",
+            "result": "passed"
+          }
+        ]
+      },
+      {
+        "number": 1612,
+        "previous": "07f807b21e963dbb74b9a9b9e12d9d50cc9c765d",
+        "head": "57c486344ea22d0adbb7fa41cc0aaaec20bba7e2",
+        "base": "78f73ec4002ddf0f69a89508d18eb917a432d516",
+        "common_ancestor": "78f73ec4002ddf0f69a89508d18eb917a432d516",
+        "summary": "4 files changed, 430 insertions(+), 5 deletions(-)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 6
+        },
+        "assessment": "Adopt chainProtocolSpec and the inferred challenge-free instance, including the new joint binding examples.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Commitments.FunctionalCommitmentJoint",
+            "result": "passed"
+          }
+        ]
+      }
+    ]
+  }
 }
