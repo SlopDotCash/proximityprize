@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Simultaneous contacts and a third graph degree.**
+On injective grids of length $2^{30}$ at primes at least the BLS
+scalar prime, the written first-failure lower bounds rise to
+**350,424,895** at [half rate](volume-half.md) and **763,031,249**
+at [eighth rate](strict-graph.md). Lean verifies the centered
+hit-frequency inequality. The repeated-root argument, the graph
+degrees and the arithmetic profiles are separate written work.
+
 **2026-12-12 · A decreasing degree cap at eighth rate.**
 At length $2^{30}$ and primes at least the BLS scalar prime,
 [tracking the positive-slot degree](decreasing-cap.md) raises the

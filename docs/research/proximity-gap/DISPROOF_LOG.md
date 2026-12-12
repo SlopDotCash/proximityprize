@@ -1,5 +1,17 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Adjacent comparisons in two list profiles
+
+* The last [half-rate quadratic comparison](volume-half.md#the-complete-comparison)
+  fails at $723316929$ agreements. The contact sets at orders eleven
+  and twelve improve its excess input but the estimate still leaves
+  the true list size undetermined.
+* For [the eighth-rate third cap](strict-graph.md#numerical-application),
+  the final test at degree 28 fails at $310710575$ agreements.
+  The sufficient slope check also fails at the selected cap drop
+  of eleven. Direct endpoint checks prove the affine inequalities
+  on the actual quotient range.
+
 ## 2026-12-12 · Eighth-rate quotient with a fixed cap
 
 * At $310710852$ agreements, keeping the same positive-slot cap
