@@ -39,6 +39,49 @@ class TabIndentationTests(unittest.TestCase):
                 self.assertEqual(len(found), 1)
                 self.assertTrue(found[0].startswith("Tab indentation in YAML"))
 
+    def test_tab_before_the_block_content_column_is_indentation(self):
+        cases = [
+            ["notes: |", "    first", "  \tsecond"],
+            ["notes: >2", " \tfirst"],
+            ["outer:", "  notes: |3- # comment", "    \tfirst"],
+            ["- notes: |+2", "   \tfirst"],
+            ["- - |2", "   \tfirst"],
+            ["- >2", " \tfirst"],
+        ]
+        for lines in cases:
+            with self.subTest(lines=lines):
+                self.assertEqual(
+                    errors(lines), [f"Tab indentation in YAML in paper.md:{len(lines)}"])
+
+    def test_tab_at_the_block_content_column_is_text(self):
+        cases = [
+            ["notes: |", "    first", "    \tsecond"],
+            ["notes: >2", "  \tfirst"],
+            ["outer:", "  notes: |3- # comment", "     \tfirst"],
+            ["- notes: |+2", "    \tfirst"],
+            ["- - |2", "    \tfirst"],
+            ["- >2", "  \tfirst"],
+            ["notes: !!str |", "  \ttext"],
+            ["notes: &description |", "  \ttext"],
+            ["- !!str |", "  \ttext"],
+        ]
+        for lines in cases:
+            with self.subTest(lines=lines):
+                self.assertEqual(errors(lines), [])
+
+    def test_standalone_header_uses_the_containing_key_or_dash(self):
+        for lines in (
+            ["notes:", "  |", "  \ttext"],
+            ["notes:", "  # comment", "  >2", "  \ttext"],
+            ["items:", "  -", "    |2", "    \ttext"],
+            ["- notes:", "    |2", "    \ttext"],
+        ):
+            with self.subTest(lines=lines):
+                self.assertEqual(errors(lines), [])
+        self.assertEqual(
+            errors(["notes:", "  >2", " \ttext"]),
+            ["Tab indentation in YAML in paper.md:3"])
+
     def test_valid_tabs_not_flagged(self):
         cases = [
             ["title: Foo", "author: Bar"],

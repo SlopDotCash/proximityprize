@@ -661,12 +661,33 @@ class _FlowCollection:
         return None
 
 
+def _block_content_indent(
+    lines: list[str], index: int, parent: int, indicators: str
+) -> int:
+    """Find the first column where a tab is literal block-scalar content."""
+    for char in indicators:
+        if char.isdigit():
+            return parent + int(char)
+    # Without an explicit width, the first nonempty line fixes the indent.
+    # Only spaces count here, since a tab can itself start the content.
+    minimum = parent + 1
+    while index < len(lines):
+        line = lines[index]
+        text = line.lstrip(" ")
+        minimum = max(minimum, len(line) - len(text))
+        if text:
+            break
+        index += 1
+    return minimum
+
+
 def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
     """Catch plain scalar values that are likely invalid YAML."""
 
     errors: list[str] = []
     quote: str | None = None
     block_indent: int | None = None
+    pending_indent: int | None = None
     plain_indent: int | None = None
     flow: _FlowCollection | None = None
 
@@ -701,32 +722,18 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
             if _quote_close_index(line, quote, 0) != -1:
                 quote = None
             continue
-        leading = line[: len(line) - len(line.lstrip(" \t"))]
-        if "\t" in leading and not (
-            # A tab past a block scalar's indent is literal content
-            # (``notes: |`` then ``  \ttext``), as is one inside a
-            # multi-line quoted flow item; anywhere else a tab in the
-            # indentation is a YAML scanner error, however the line
-            # reads (field, sequence item, comment, or blank).
-            (block_indent is not None
-             and len(leading) - len(leading.lstrip(" ")) > block_indent)
-            or (flow is not None and flow.quote is not None)
-        ):
+        text = line.lstrip(" ")
+        indent = len(line) - len(text)
+        if block_indent is not None:
+            if not text or indent >= block_indent:
+                continue
+            block_indent = None
+        if text.startswith("\t") and not (flow is not None and flow.quote is not None):
             rel_path = path.relative_to(REPO_ROOT)
-            errors.append(
-                f"Tab indentation in YAML in {rel_path}:{line_number}"
-            )
+            errors.append(f"Tab indentation in YAML in {rel_path}:{line_number}")
         if flow is not None:
             scan_flow(line, line_number)
             continue
-        indent = len(line) - len(line.lstrip(" \t"))
-        if block_indent is not None:
-            # Block-scalar content is literal text, however field-shaped
-            # it reads ("nested: text: literal"); it ends at the first
-            # non-blank line dedented to the header's level or above.
-            if not line.strip() or indent > block_indent:
-                continue
-            block_indent = None
         stripped = line.strip()
         if not stripped or stripped.startswith("#"):
             # A YAML comment line is not a field, however many colons its
@@ -734,6 +741,8 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
             # not end a plain scalar either: an indented continuation may
             # still follow them.
             continue
+        # A block header on its own line is relative to its key or dash.
+        parent_indent, pending_indent = pending_indent, None
         if stripped == "---":
             plain_indent = None
             continue
@@ -765,22 +774,27 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
         # spelling, so strip sequence markers instead of skipping every
         # indented or dash-led line (which also hid block-scalar state).
         content = stripped
+        item_indent = indent
         while content == "-" or content.startswith(("- ", "-\t")):
+            item_indent = indent + len(stripped) - len(content)
             content = content[1:].lstrip(" \t")
         if not content or content.startswith("#"):
+            pending_indent = item_indent
             continue
         # A sequence item may itself be an anchored or tagged collection.
         flow_text = re.sub(r"^(?:[&!]\S+(?:\s+|$))+", "", content)
         if flow_text.startswith(("[", "{")):
             scan_flow(flow_text, line_number)
             continue
-        quote = _open_quote(content)
+        quote = _open_quote(flow_text)
         if quote is not None:
             # A quoted list item may wrap across several lines, just
             # like a quoted field value.
             continue
-        if _BLOCK_HEADER.fullmatch(content):
-            block_indent = indent
+        if block := _BLOCK_HEADER.fullmatch(flow_text):
+            if content == stripped and parent_indent is not None:
+                item_indent = parent_indent
+            block_indent = _block_content_indent(lines, line_number, item_indent, block[2])
             continue
         # Split like the frontmatter parser: a quoted key may itself
         # contain ': ' (`"a: b": "c: d"`), and splitting on the first
@@ -806,26 +820,29 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
             plain_key = re.sub(r"^\?\s+", "", key.strip())
             plain_key = re.sub(r"^(?:[&!]\S+\s+)+", "", plain_key)
             reserved_error(plain_key, line_number)
-        if _BLOCK_HEADER.fullmatch(value):
+        # Anchors and tags may precede either a scalar or a nested
+        # mapping. On their own they do not start a plain scalar.
+        value = re.sub(r"^(?:[&!]\S+(?:\s+|$))+", "", value.strip())
+        key_indent = indent + len(stripped) - len(content)
+        if block := _BLOCK_HEADER.fullmatch(value):
             # Content must out-indent the key itself, which for a
             # sequence item (`- notes: |`) sits past the dash, so a
             # sibling key aligned under it ends the block.
-            block_indent = indent + (len(stripped) - len(content))
+            block_indent = _block_content_indent(lines, line_number, key_indent, block[2])
             continue
         quote = _open_quote(value)
         if quote is not None:
             continue
-        # Anchors and tags may precede either a scalar or a nested
-        # mapping. On their own they do not start a plain scalar.
-        value = re.sub(r"^(?:[&!]\S+(?:\s+|$))+", "", value.strip())
         if value.startswith(("[", "{")):
             scan_flow(value, line_number)
             continue
         value = strip_yaml_comment(value)
-        if not key.strip() or not value or is_quoted_yaml_scalar(value):
+        if not value:
+            pending_indent = key_indent
             continue
-        # Track the position of the key after any sequence dashes.
-        plain_indent = indent + (len(stripped) - len(content))
+        if not key.strip() or is_quoted_yaml_scalar(value):
+            continue
+        plain_indent = key_indent
         if reserved_error(value, line_number):
             continue
         # A plain scalar cannot end in ':' or contain a colon followed
