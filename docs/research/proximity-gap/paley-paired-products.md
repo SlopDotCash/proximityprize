@@ -104,3 +104,11 @@ The obstruction in (1) tests exactly the two labels already fixed by conditionin
 ## Finite checks
 
 Run `python3 -B scripts/probes/probe_paley_paired_products.py` with assertions enabled. The [probe](../../../scripts/probes/probe_paley_paired_products.py) checks the exact box sum, the projective point at infinity, the equivalence of products and lines, the conditional collision count computed two ways, the tail inequalities, and the largest possible deletion mass for each total budget. The deterministic sample covers 2,274 rectangles and 361,272 ordered draws, including 4,670 points at infinity. It does not certify the general incidence theorem or the asymptotic character estimate.
+
+## After revealing the output
+
+[Adaptive partner estimates](paley-dictionary.md) allow the generated
+label to select among finitely many partner laws. The quantitative
+condition depends on approximation in total variation.
+[Typical common sets](paley-common-posteriors.md) show why such
+approximation needs additional structure.

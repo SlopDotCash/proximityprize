@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Smooth MCA deformations and conditional Paley partners.**
+A [smooth-grid construction](mca-smooth-line.md) realizes one line
+of compatible degree-at-most-$k$ deformations on $B+1$ rows at all
+four rates through $k+64$ hits for the specified dyadic lifts. It
+does not supply an MCA safety theorem.
+The [adaptive Paley estimate](paley-dictionary.md) uses a finite
+set of candidates for the conditional law of the second anchor.
+For a [uniformly random common partner set](paley-common-posteriors.md)
+of size $p^{α+o(1)}$, $1/3<α<1/2$, with high probability every
+$o(p)$ such candidates give mean error tending to one for every
+disjoint anchor set of the same size. Lean checks finite moment
+and collision inequalities. The asymptotic arguments are written.
 **2026-12-12 · Four generators at quarter rate.**
 At $n=2^{30}$ a [weighted filtration of the terminal equations](mca-fourth-filtration.md)
 improves written Grand MCA safety to **587,796,824** errors on all
