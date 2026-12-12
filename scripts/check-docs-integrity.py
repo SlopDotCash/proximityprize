@@ -549,6 +549,17 @@ def check_markdown_links() -> list[str]:
                 f"{doc_file.relative_to(REPO_ROOT).as_posix()}"
             )
             continue
+        except OSError as exc:
+            # is_file() above does not guarantee readability: a chmod-000
+            # file (or one removed mid-run) raised PermissionError /
+            # FileNotFoundError here and crashed the whole check with a
+            # traceback, so later files were never checked. Report it
+            # like the non-UTF-8 case and keep going.
+            errors.append(
+                f"Unreadable documentation file ({exc.strerror or exc}): "
+                f"{doc_file.relative_to(REPO_ROOT).as_posix()}"
+            )
+            continue
         # Links in comments and fenced examples are not active Markdown links.
         text = visible_markdown(text)
         # Blank inline code in place: deleting it would pull later text to the

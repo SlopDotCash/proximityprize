@@ -116,12 +116,12 @@ an entire power of $k$ from the regular count.
 For every smooth length-$2^{30}$ domain over a prime field
 $P_{\rm BLS}\le p<2^{256}$, the resulting **written** first-failure
 intervals are below. The upper endpoints at the last two rates and
-the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/Research/ProximityGap/Frontier/SponsorRegimeBracketV4.lean).
+the current formal intervals are in [the bracket theorem](../../../ArkLib/Research/ProximityGap/Frontier/TriangularListBracket.lean).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,471,933 | 524,287,967 |
-| 1/4 | 599,396,684 | 794,820,609 |
+| 1/2 | 350,492,500 | 524,287,967 |
+| 1/4 | 599,398,454 | 794,820,609 |
 | 1/8 | 763,031,255 | 931,135,489 |
 | 1/16 | 869,432,576 | 1,002,438,657 |
 
@@ -135,15 +135,19 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-At [half rate](vertical-half.md) the [joint discriminant bound](mixed-half.md)
-controls two multiplicities and a fixed set forces a common factor
-in the site variable.
+At [half rate](height-half.md), the leading coefficient controls high
+contact for linear equations. For quadratics the [joint discriminant bound](mixed-half.md)
+controls two multiplicities and a [fixed set](vertical-half.md) forces a
+common factor in the site variable.
 The [population estimate](tight-quadratics.md) for solutions nearly
-exhausting their contact allowance is separate. At [quarter rate](shifted-quarter.md)
-the [weighted discriminant](weighted-quarter.md) controls the part
-of a [top coefficient's](top-jet-contact.md) contact left after
-a fixed amount is charged on hits. This covers five final quadratic
-cases. [Reciprocal series](reciprocal-top.md) describe the local
+exhausting their contact allowance and [the linear-factor estimate](linear-hit-moment.md)
+are separate. At [quarter rate](long-quarter.md) [Newton polygons](newton-quarter.md)
+and [common graded orders](graded-hit-orders.md) handle high contact
+together with [a cubic coefficient](cubic-hit-moment.md).
+The [four-cap calculation](four-cap-graph.md) gives a separate
+direct count at low graded degree. The [shifted](shifted-quarter.md) and
+[weighted discriminant](weighted-quarter.md) estimates handle
+weights twelve and thirteen. [Reciprocal series](reciprocal-top.md) describe the local
 column relations in every order.
 At [eighth rate](final-eighth.md) a separate bound on reducible
 cubics leaves room for a larger support in the [last quotient](decreasing-cap.md).
@@ -161,6 +165,8 @@ one proposed higher-order interpolation space even for two words.
 quarter-rate count when every distribution has concentrated hits.
 A [common set of Laurent patterns](common-laurent-lists.md) across
 31 primes cannot improve any of these four upper endpoints.
+At sixteenth rate, [four coset moments](sixteenth-coset-moments.md)
+constrain witnesses under additional centre and separation assumptions.
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a
@@ -169,7 +175,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350471933,524287870]$. A candidate first failure $e$ still requires
+$[350492500,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not

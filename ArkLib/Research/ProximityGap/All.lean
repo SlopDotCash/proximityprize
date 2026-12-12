@@ -833,6 +833,7 @@ import ArkLib.Research.ProximityGap.Frontier.NamedProductionLists
 import ArkLib.Research.ProximityGap.Frontier.NearRamanujanFromDCSaddle
 import ArkLib.Research.ProximityGap.Frontier.NearRamanujanFromSaddle
 import ArkLib.Research.ProximityGap.Frontier.NegSymCountDiagonalFloor
+import ArkLib.Research.ProximityGap.Frontier.NewtonHitMoment
 import ArkLib.Research.ProximityGap.Frontier.NonprincipalWickIsDCWick
 import ArkLib.Research.ProximityGap.Frontier.NormalSurfaceIntersection
 import ArkLib.Research.ProximityGap.Frontier.NormalizedSectionSpecialization
@@ -938,6 +939,8 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyJetCompanion
 import ArkLib.Research.ProximityGap.Frontier.PaleyJointTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyListInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PaleyLittlewood
+import ArkLib.Research.ProximityGap.Frontier.PaleyLocatorExchange
+import ArkLib.Research.ProximityGap.Frontier.PaleyLocatorShifts
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskBasis
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskedStrata
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskedSurface
@@ -977,8 +980,10 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneSlack
 import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneUnequal
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioAffine
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioBalance
+import ArkLib.Research.ProximityGap.Frontier.PaleyRatioCompression
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioDispersion
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioReanchor
+import ArkLib.Research.ProximityGap.Frontier.PaleyRectangularTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyRegularCut
 import ArkLib.Research.ProximityGap.Frontier.PaleyRelativeWeights
 import ArkLib.Research.ProximityGap.Frontier.PaleyResidualCertificates
@@ -1696,6 +1701,7 @@ import ArkLib.Research.ProximityGap.Frontier.UniversalTwoHeadBudget
 import ArkLib.Research.ProximityGap.Frontier.UnramifiedDerivationDVR
 import ArkLib.Research.ProximityGap.Frontier.UnrestrictedSectionPopulation
 import ArkLib.Research.ProximityGap.Frontier.VeroneseCheapRowPolarCap
+import ArkLib.Research.ProximityGap.Frontier.VerticalHitMoment
 import ArkLib.Research.ProximityGap.Frontier.WF407W2_D2gspec
 import ArkLib.Research.ProximityGap.Frontier.WF407W2_D4_PerPeriodMGFWall
 import ArkLib.Research.ProximityGap.Frontier.WF407W2_L2nover4
