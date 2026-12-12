@@ -52,8 +52,10 @@ def fetch_run_jobs():
         # per_page=100 is the API maximum; a run with more jobs (e.g. a
         # matrix) puts the blueprint job on a later page, and reading only
         # page one would wait out the whole timeout despite its success.
-        if not batch or len(jobs) >= payload["total_count"]:
+        if len(jobs) == payload["total_count"]:
             return jobs
+        if not batch:
+            raise ValueError("empty jobs page before total_count was reached")
         page += 1
 
 

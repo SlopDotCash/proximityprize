@@ -41,6 +41,12 @@ class DirectoryMdTests(unittest.TestCase):
         (self.root / "ArkLib" / "foo.md").mkdir()
         self.assertEqual(self.checker.check_lean_tree_markdown(), [])
 
+    def test_missing_document_symlink_is_still_reported(self):
+        link = self.root / "docs" / "missing.md"
+        link.symlink_to("absent")
+        errors = self.checker.check_markdown_links()
+        self.assertTrue(any("docs/missing.md" in e for e in errors), errors)
+
     def test_anchor_into_directory_named_md_is_broken(self):
         (self.root / "docs" / "foo.md").mkdir()
         (self.root / "README.md").write_text(

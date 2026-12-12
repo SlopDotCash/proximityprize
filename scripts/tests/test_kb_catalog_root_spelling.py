@@ -31,6 +31,20 @@ class CatalogRootSpellingTests(unittest.TestCase):
             self.assertEqual(only, {"files": 1, "declarations": 1})
             self.assertEqual(len(payload["files"]), 1)
 
+    def test_root_alias_but_distinct_module_filenames(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base / "src"
+            root.mkdir()
+            (root / "Foo.lean").write_text("def foo := 1\n", encoding="utf-8")
+            (root / "Bar.lean").symlink_to("Foo.lean")
+            (root / "Directory.lean").mkdir()
+            alias = base / "alias"
+            alias.symlink_to(root, target_is_directory=True)
+            payload = ed.extract_declarations([alias, root])
+            self.assertEqual(len(payload["stats"]), 1, payload["stats"])
+            self.assertEqual({Path(f).name for f in payload["files"]}, {"Foo.lean", "Bar.lean"})
+
     def test_dot_spelling_shares_one_stats_entry(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

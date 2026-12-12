@@ -629,7 +629,7 @@ def lean_files_under(root: Path) -> list[Path]:
         # file yields nothing, silently producing an empty catalog.
         if root.is_file():
             return [root] if root.suffix == ".lean" else []
-        return sorted(root.rglob("*.lean"))
+        return sorted(path for path in root.rglob("*.lean") if path.is_file())
 
     result = subprocess.run(
         ["git", "ls-files", "-z", "--", root_rel.as_posix()],
@@ -650,15 +650,13 @@ def _display_path(path: Path) -> str:
 
     ``lean_files_under`` already supports roots outside ``REPO_ROOT`` (it
     falls back to ``rglob``); labelling their files must not crash there.
-    Resolve first: the same root spelled ``ArkLib/../ArkLib`` and
-    ``ArkLib`` otherwise keyed two stats rows for one tree (counts on
-    one, zero on the other).
+    Callers resolve the root once. Resolving each source would collapse
+    different module filenames that point at the same file.
     """
-    resolved = path.resolve()
     try:
-        return resolved.relative_to(REPO_ROOT.resolve()).as_posix()
+        return path.relative_to(REPO_ROOT).as_posix()
     except ValueError:
-        return resolved.as_posix()
+        return path.as_posix()
 
 
 def extract_declarations(roots: list[Path]) -> dict[str, object]:
@@ -666,7 +664,7 @@ def extract_declarations(roots: list[Path]) -> dict[str, object]:
 
     files: dict[str, dict] = {}
     stats: dict[str, dict] = {}
-    for root in roots:
+    for root in dict.fromkeys(path.resolve() for path in roots):
         # Overlapping roots (e.g. ArkLib and ArkLib/Research, or the same
         # root twice) reach the same file again: the catalog holds it
         # once, so stats must count it once too -- otherwise the summed

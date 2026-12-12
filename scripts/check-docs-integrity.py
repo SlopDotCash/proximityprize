@@ -167,7 +167,8 @@ def markdown_files(root: Path) -> list[Path]:
     # reported as a missing doc under docs/ and as Markdown under ArkLib/.
     return sorted(
         p for p in root.rglob("*")
-        if p.is_file() and p.name.lower().endswith((".md", ".markdown"))
+        if p.name.lower().endswith((".md", ".markdown"))
+        and (p.is_file() or (p.is_symlink() and not p.exists()))
     )
 
 

@@ -19,6 +19,7 @@ usage:
 import argparse
 import os
 import sys
+from fractions import Fraction
 from math import comb
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -69,6 +70,8 @@ def ladders_for(m, n, d, t, smax=60):
     if not tops:
         return {}
     s1 = max(tops)
+    if s1 == 1:
+        return {"dense1": [(1, 1)]}
     out = {}
     for k in (1, 2, 3):
         for rho in (0.5, 0.6, 0.7, 0.8):
@@ -108,13 +111,24 @@ def table_max(n, d, t, c, prim, comp, p, L, levels, base, anchored, early=None):
     return worst, arg
 
 
-def window_params(rate, e, hdiv=256, pmax=6):
+def window_geometry(rate, e, hdiv):
     n = N
+    if not 1 <= rate <= n // 2 or hdiv < 1 or not 0 <= e < n:
+        raise ValueError(f'invalid degree, divisor, or error count for 1/{rate}, e={e}')
     d = n // rate - 1
     t = n - e
     H = e // hdiv + 1
     c = t - e // H
+    if not (n + 2 * d < 3 * c and d < t and n * d < t * t):
+        raise ValueError(f'window hypotheses fail for 1/{rate}, e={e}')
     J = j_bound(n, d, c)
+    if J is None:
+        raise ValueError(f'no head bound below 1000 for 1/{rate}, e={e}')
+    return n, d, t, H, c, J
+
+
+def window_params(rate, e, hdiv=256, pmax=6):
+    n, d, t, H, c, J = window_geometry(rate, e, hdiv)
     caps = []
     for p in range(pmax + 1):
         js = [j for j in range(J) if min(j, pmax) == p]
@@ -167,13 +181,18 @@ def check_level(rate, e, p, prim, comp, L, levels, anchored, hdiv=256, pmax=6):
     """Every hypothesis of the Lean pipeline at level p (as mirror.check_window); returns the
     table maximum or raises AssertionError."""
     n, d, t, H, c, J, caps = window_params(rate, e, hdiv, pmax)
-    assert 0 < H and n + 2 * d < 3 * c and d < t and n * d < t * t
-    assert shape_ok(prim, n, d, t, c, p), ('prim', p)
-    assert shape_ok(comp, n, d, t, c, p), ('comp', p)
-    assert H <= L and prim[1] * comp[2] + comp[1] * prim[2] <= L, ('L', p)
-    assert 1 <= comp[2] < L + 1 and lin_gap(n, d, t, comp[2], L), ('lingap', p)
+    # Keep certificate validation active even under python -O.
+    if not shape_ok(prim, n, d, t, c, p):
+        raise AssertionError(('prim', p))
+    if not shape_ok(comp, n, d, t, c, p):
+        raise AssertionError(('comp', p))
+    if L < H or prim[1] * comp[2] + comp[1] * prim[2] > L:
+        raise AssertionError(('L', p))
+    if not (1 <= comp[2] < L + 1 and lin_gap(n, d, t, comp[2], L)):
+        raise AssertionError(('lingap', p))
     worst, arg = table_max(n, d, t, c, prim, comp, p, L, levels, caps[p] + prim[2], anchored)
-    assert worst is not None, ('table', p, arg)
+    if worst is None:
+        raise AssertionError(('table', p, arg))
     return worst, arg
 
 
@@ -209,7 +228,8 @@ def search(rate, e, p, r1s, u1s, dv1max, r2s, u2s, dv2max, anchored=False, hdiv=
                         print('   ', best, flush=True)
     if best is not None:
         w, arg = check_level(rate, e, p, best[1], best[2], best[5], best[4], anchored, hdiv, pmax)
-        assert w == best[0]
+        if w != best[0]:
+            raise AssertionError(('table maximum', p, w, best[0]))
     return best, caps[p], J
 
 
@@ -217,7 +237,7 @@ def parse_range(sp):
     try:
         if ':' in sp:
             a, b = sp.split(':')
-            values = list(range(int(a), int(b)))
+            values = range(int(a), int(b))
         else:
             values = [int(x) for x in sp.split(',')]
     except ValueError:
@@ -225,9 +245,9 @@ def parse_range(sp):
                          'integers or a lo:hi range') from None
     if not values:
         raise ValueError(f'empty range {sp!r}: a reversed range searches nothing')
-    if any(v < 0 for v in values):
+    if values[0] < 0 or (not isinstance(values, range) and any(v < 0 for v in values)):
         raise ValueError(f'range {sp!r} has a negative entry')
-    if len(set(values)) != len(values):
+    if not isinstance(values, range) and len(set(values)) != len(values):
         raise ValueError(f'range {sp!r} repeats an entry')
     return values
 
@@ -257,9 +277,10 @@ if __name__ == '__main__':
     if a.hdiv < 1:
         ap.error('--hdiv must be positive: hdiv 0 divides by zero')
     try:
-        parse_range(a.u1); parse_range(a.u2)
-        for spec in (a.r1, a.r2):
-            if spec and min(parse_range(spec)) < 1:
+        u1s, u2s = parse_range(a.u1), parse_range(a.u2)
+        explicit = [parse_range(spec) if spec is not None else None for spec in (a.r1, a.r2)]
+        for values in explicit:
+            if values is not None and (values[0] == 0 or (not isinstance(values, range) and 0 in values)):
                 ap.error('orders --r1/--r2 must be positive')
         errors = [int(x) for x in a.e.split(',')]
         levels = None if a.p == 'all' else [int(x) for x in a.p.split(',')]
@@ -274,22 +295,23 @@ if __name__ == '__main__':
             ap.error('levels must be in 0..--pmax')
         if len(set(levels)) != len(levels):
             ap.error('levels must not repeat an earlier level')
-    for e in errors:
-        n = N
-        d = n // a.rate - 1
-        t = n - e
-        rstar = e / (t * t / d - n)
-        r1s = parse_range(a.r1) if a.r1 else range(max(2, int(rstar) - 1), int(rstar) + 3)
-        r2s = parse_range(a.r2) if a.r2 else range(int(1.2 * rstar), int(3.0 * rstar) + 2)
+    try:
+        windows = [window_geometry(a.rate, e, a.hdiv) for e in errors]
+    except ValueError as error:
+        ap.error(str(error))
+    for e, (n, d, t, _, _, _) in zip(errors, windows):
+        rstar = Fraction(e * d, t * t - n * d)
+        r1s = explicit[0] or range(max(2, int(rstar) - 1), int(rstar) + 3)
+        r2s = explicit[1] or range(max(1, int(6 * rstar / 5)), int(3 * rstar) + 2)
         ps = range(a.pmax + 1) if levels is None else levels
         for p in ps:
-            best, cap, J = search(a.rate, e, p, r1s, parse_range(a.u1), a.dv1, r2s,
-                                  parse_range(a.u2), a.dv2, a.anchor, a.hdiv, a.pmax, a.v)
+            best, cap, J = search(a.rate, e, p, r1s, u1s, a.dv1, r2s,
+                                  u2s, a.dv2, a.anchor, a.hdiv, a.pmax, a.v)
             if best is None:
-                print(f'1/{a.rate} e={e:,} r*={rstar:.4f} J={J} p={p} cap={cap:,}: NONE',
+                print(f'1/{a.rate} e={e:,} r*={float(rstar):.4f} J={J} p={p} cap={cap:,}: NONE',
                       flush=True)
             else:
                 w, prim, comp, name, lv, L, arg = best
-                print(f'1/{a.rate} e={e:,} r*={rstar:.4f} J={J} p={p} cap={cap:,}: max {w:,} '
+                print(f'1/{a.rate} e={e:,} r*={float(rstar):.4f} J={J} p={p} cap={cap:,}: max {w:,} '
                       f'slack {BUDGET - w:,} prim {prim} comp {comp} L {L} at {arg} '
                       f'ladder {name} {lv}', flush=True)

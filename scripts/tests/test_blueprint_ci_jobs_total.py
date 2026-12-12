@@ -9,7 +9,6 @@ payload the waiter retries.
 import importlib.util
 import json
 import os
-import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -43,6 +42,11 @@ class JobsTotalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.fetch({"total_count": True,
                         "jobs": [{"name": f"job-{i}"} for i in range(100)]})
+
+    def test_empty_page_before_total_is_malformed(self):
+        with self.assertRaises(ValueError):
+            self.fetch({"total_count": 2, "jobs": []})
+        self.assertEqual(self.fetch({"total_count": 0, "jobs": []}), [])
 
     def test_negative_total_count_is_malformed(self):
         with self.assertRaises(ValueError):

@@ -23,6 +23,17 @@ class FrontierSearchArguments(unittest.TestCase):
         self.assertEqual(result.stdout, "", f"args={args}")
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
 
+    def test_invalid_window_and_level_inputs(self):
+        for args in [("2", "310000000", "all", "--pmax", "-1"),
+                     ("2", "310000000", "0", "--r1", "20:19"),
+                     ("2", "310000000", "-1"), ("2", "310000000", "7"),
+                     ("2", "100", "0", "--r1", ""),
+                     ("2", "100", "0", "--r1", "0:5"),
+                     ("2", "100,500000000", "0"),
+                     ("2", "1073741824", "0"), ("1073741824", "100", "0")]:
+            with self.subTest(args=args):
+                self.assert_refused(*args)
+
     def test_bad_arguments_refused_before_searching(self):
         for args in [("0", "100", "0"), ("-2", "100", "0"),
                      ("2", "-1", "0"), ("2", "100,100", "0"),
