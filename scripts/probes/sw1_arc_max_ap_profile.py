@@ -33,9 +33,25 @@ Deterministic (fixed seed).  Exit code 1 on FAIL.
 
 Usage:  python3 sw1_arc_max_ap_profile.py [--fast]
 """
+import sys
+
+
+def _validate_arguments(argv):
+    if not set(argv) <= {"--fast"}:
+        print("usage: sw1_arc_max_ap_profile.py [--fast]", file=sys.stderr)
+        sys.exit(2)
+
+
+# Validate before the numpy/sympy imports below: those packages are not
+# installed in every environment that runs this script (the validation
+# environment provides numpy only), and an unknown argument must be
+# refused with the usage exit code rather than an import traceback.
+# Guarded on __main__ so importing the module stays side-effect-free.
+if __name__ == "__main__":
+    _validate_arguments(sys.argv[1:])
+
 import math
 import os
-import sys
 import time
 
 import numpy as np
@@ -179,6 +195,7 @@ def run_cell(n, p, budget_cosets, rng):
 
 
 def main():
+    _validate_arguments(sys.argv[1:])
     t0 = time.time()
     rng = np.random.default_rng(SEED)
     plan = [

@@ -75,9 +75,13 @@ def search_p(rate, e, H, p, pmax, jmax, r1s, r2s, u1s, u2s, dv1s, dv2s, chains, 
 
 
 if __name__ == '__main__':
+    if not 3 <= len(sys.argv) <= 5 or (len(sys.argv) == 5 and sys.argv[4] != 'noanchor'):
+        sys.exit('usage: anchored_search.py RATE E [PMAX [noanchor]]')
     rate = int(sys.argv[1])
     e = int(sys.argv[2])
     pmax = int(sys.argv[3]) if len(sys.argv) > 3 else 6
+    if pmax < 0:
+        sys.exit('PMAX must be non-negative: a negative value searches no levels')
     if len(sys.argv) > 4 and sys.argv[4] == 'noanchor':
         ANCHORS = False
     d = N // rate - 1

@@ -84,6 +84,22 @@ def split_authors(authors_text: str) -> list[str]:
     return [author for author in authors if author and author != "others"]
 
 
+def _is_escaped(text: str, index: int) -> bool:
+    """True when the character at ``index`` is backslash-escaped.
+
+    Parity matters: in ``title={a \\}`` the doubled backslash is itself
+    escaped, so the ``}`` closes the value; checking only the previous
+    character treated that brace as escaped and swallowed the entry.
+    """
+
+    backslashes = 0
+    i = index - 1
+    while i >= 0 and text[i] == "\\":
+        backslashes += 1
+        i -= 1
+    return backslashes % 2 == 1
+
+
 def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
     """Parse a BibTeX file using a small brace-aware parser.
 
@@ -124,6 +140,12 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         # @article(key, ...). Requiring "{" silently dropped such entries.
         if i >= len(text) or text[i] not in "{(":
             continue
+        if not entry_type or not entry_type[0].isalpha():
+            # `@{k, ...}` / `@123{k, ...}` is not a BibTeX entry; it was
+            # catalogued with entry_type "" / "123" and exported as such.
+            raise ValueError(
+                f"BibTeX entry type missing or invalid: @{entry_type}{{...}}"
+            )
         closer = "}" if text[i] == "{" else ")"
         i += 1
         if entry_type in {"comment", "preamble", "string"}:
@@ -171,6 +193,12 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         key = text[key_start:i].strip()
         if i >= len(text):
             raise ValueError(f"Unterminated BibTeX entry: {key or '<missing key>'}")
+        if any(char in '{}()#%~\"' + "'" + '=' for char in key):
+            # BibTeX keys cannot contain braces/parens or the other
+            # structural characters. `ke{y}` otherwise ends the entry
+            # at the inner `}`, cataloguing a fieldless entry under a
+            # bogus key and silently dropping every real field.
+            raise ValueError(f"BibTeX key contains a structural character: {key!r}")
         if any(char.isspace() for char in key):
             # BibTeX keys cannot contain whitespace; cataloguing one
             # creates an entry no citation can ever name (the citation
@@ -197,7 +225,7 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
                 # Braces protect quote characters inside a quoted value
                 # ("The {"}quoted{"} word"); only an unbraced, unescaped
                 # quote ends it. Escaped braces are literal text.
-                if prev == "\\":
+                if _is_escaped(text, i):
                     pass
                 elif char == "{":
                     quote_depth += 1
@@ -211,12 +239,12 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
                 # scanning on would swallow it into this entry's body.
                 raise ValueError(
                     f"Unterminated BibTeX entry: {key or '<missing key>'}")
-            elif char == '"' and prev != "\\" and brace_depth == 0:
+            elif char == '"' and not _is_escaped(text, i) and brace_depth == 0:
                 # Only a top-level quote opens a quoted value; quotes inside
                 # a braced value are literal text.
                 in_quote = True
                 quote_depth = 0
-            elif prev != "\\":
+            elif not _is_escaped(text, i):
                 # An escaped brace (\{ or \}) is literal text, not structure.
                 if char == "{":
                     brace_depth += 1
@@ -276,7 +304,17 @@ def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[st
             i += 1
         name = body[name_start:i].strip().lower()
         if not name:
-            break
+            # A character that cannot start a field name (`;`, `!`, ...)
+            # is junk in the field list. Stopping here returned the
+            # fields parsed so far and silently dropped every following
+            # one, cataloguing the entry incomplete.
+            raise ValueError(
+                f"BibTeX field list contains junk: {body[i:i + 20]!r}")
+        if not name[0].isalpha():
+            # A field name is a name (title, year, ...); `123 = {x}` is
+            # not a field BibTeX would read, so cataloguing it as one
+            # exports a field no consumer can use.
+            raise ValueError(f"Invalid BibTeX field name: {name!r}")
 
         while i < len(body) and body[i].isspace():
             i += 1
@@ -336,6 +374,13 @@ def parse_bib_value(
             while i < len(text) and text[i] not in ",\n#":
                 i += 1
             part = text[part_start:i].strip()
+            if part and (any(char.isspace() for char in part) or part[0] in '={}"'):
+                # A bare BibTeX value is one token (a number or a @string
+                # macro name). `title = hello world` or `title == {A}`
+                # is a syntax error there; cataloguing the whole run as
+                # a literal title silently exports a value no BibTeX
+                # reader would produce.
+                raise ValueError(f"BibTeX bare value is not a single token: {part!r}")
             if not part:
                 # `title = ,` is not an empty title (that is `title = {}`);
                 # it is a syntax error BibTeX rejects.
@@ -373,7 +418,7 @@ def parse_braced_value(text: str, start: int) -> tuple[str, int]:
     chunk_start = start + 1
     while i < len(text):
         char = text[i]
-        if i > start and text[i - 1] == "\\":
+        if i > start and _is_escaped(text, i):
             i += 1
             continue
         if char == "{":
@@ -394,7 +439,7 @@ def parse_quoted_value(text: str, start: int) -> tuple[str, int]:
     depth = 0
     while i < len(text):
         char = text[i]
-        if text[i - 1] == "\\":
+        if _is_escaped(text, i):
             pass
         elif char == "{":
             depth += 1

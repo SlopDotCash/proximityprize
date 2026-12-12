@@ -12,9 +12,15 @@ from common import DEFAULT_CITATIONS_JSON, DEFAULT_REFERENCES_JSON, REPO_ROOT
 
 
 def load_json(path: Path) -> dict[str, object]:
-    """Load a JSON file."""
+    """Load a JSON file, which must hold a top-level object."""
 
-    return json.loads(path.read_text(encoding="utf-8"))
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        # Every consumer calls .get on the payload; a top-level list
+        # otherwise crashes with an AttributeError traceback instead of
+        # naming the malformed generated file.
+        raise ValueError(f"{path} does not contain a JSON object")
+    return payload
 
 
 def parse_csv_items(raw_items: list[str]) -> list[str]:
@@ -35,6 +41,14 @@ def normalize_repo_path(raw_path: str) -> str | None:
     repository root returns None, so an escaping path can never
     normalize into an in-repo path.
     """
+    # A path copied from a GitHub permalink or an editor carries a line
+    # anchor (``Foo.lean#L7``, ``Foo.lean?plain=1#L7``) or a
+    # ``:line:col`` suffix; the citation map keys the bare path, so the
+    # suffixed spelling inferred no keys at all.
+    raw_path = re.sub(r"#L\d+(?:-L?\d+)?$", "", raw_path.strip())
+    if "?plain=" in raw_path:
+        raw_path = re.sub(r"\?[^#]*$", "", raw_path)
+    raw_path = re.sub(r":\d+(?::\d+)?$", "", raw_path)
     path = Path(raw_path)
     if path.is_absolute():
         try:
@@ -82,12 +96,28 @@ def build_repo_refs(keys: list[str]) -> list[str]:
             # "../../../README" would otherwise resolve to a page
             # outside docs/kb/papers and be emitted as repo context.
             continue
-        paper_page = Path("docs/kb/papers") / f"{key}.md"
-        if (REPO_ROOT / paper_page).exists():
-            refs.append(paper_page.as_posix())
-        metadata = Path("docs/kb/sources") / key / "metadata.yml"
-        if (REPO_ROOT / metadata).exists():
-            refs.append(metadata.as_posix())
+        # Lint accepts a paper page whatever case the .md extension uses
+        # (`Key.MD`) and source metadata as metadata.yaml; checking only
+        # the canonical spellings here dropped both from review context.
+        papers_dir = REPO_ROOT / "docs" / "kb" / "papers"
+        if papers_dir.is_dir():
+            pages = sorted(
+                path.name
+                for path in papers_dir.iterdir()
+                if path.is_file()
+                and path.stem == key
+                and path.suffix.lower() == ".md"
+            )
+            refs.extend(f"docs/kb/papers/{name}" for name in pages)
+        sources_dir = REPO_ROOT / "docs" / "kb" / "sources" / key
+        if sources_dir.is_dir():
+            metadata = sorted(
+                path.name
+                for path in sources_dir.iterdir()
+                if path.is_file()
+                and path.name.lower() in {"metadata.yml", "metadata.yaml"}
+            )
+            refs.extend(f"docs/kb/sources/{key}/{name}" for name in metadata)
     return refs
 
 

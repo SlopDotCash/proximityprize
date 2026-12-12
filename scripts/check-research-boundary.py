@@ -9,6 +9,7 @@ not hide a later import line.
 """
 from pathlib import Path
 import re
+import sys
 import lean_lexer
 
 # Escaped components have the same meaning. Also reject obsolete research roots.
@@ -25,13 +26,17 @@ RESEARCH_MODULE = re.compile(
 # tokens as imports. `seal`/`unseal` and `include`/`omit` take bare-name
 # argument lists, so their lines pass the all-name-token check below and a
 # research-qualified name there was reported as a forbidden import. Same
-# list as scripts/integration/check_consolidation.py.
+# list as scripts/integration/check_consolidation.py, plus `coinductive`
+# and `add_decl_doc` (both already command keywords in
+# scripts/forbidden_tokens.py): `coinductive ArkLib.Research.Client where`
+# and `add_decl_doc ArkLib.Research.Client "..."` are likewise all-name
+# lines once the doc string is blanked, and were reported as imports.
 _NEXT_COMMAND = re.compile(
     r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|'
     r'opaque|abbrev|noncomputable|private|protected|instance|example|inductive|'
-    r'structure|class|mutual|variable|variables|universe|universes|prelude|module|set_option|#|'
+    r'structure|class|coinductive|mutual|variable|variables|universe|universes|prelude|module|set_option|#|'
     r'attribute|export|deriving|syntax|macro_rules|scoped|local|notation|notation3|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|initialize|builtin_initialize|'
-    r'unsafe|partial|nonrec|alias|declare_syntax_cat|simproc|seal|unseal|include|omit)\b)')
+    r'unsafe|partial|nonrec|alias|declare_syntax_cat|simproc|seal|unseal|include|omit|add_decl_doc)\b)')
 # A line is still part of an import list only when every token on it is a
 # Lean name (a possibly qualified module name, e.g. `ArkLib.Foo` or
 # `«Research».Secret`); anything else ends the list.
@@ -143,7 +148,14 @@ def research_aliases(root: Path) -> list[str]:
     return sorted(set(aliases))
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if args:
+        # No arguments are defined; refuse them instead of silently dropping
+        # a mistyped flag (including --help) and running the check anyway,
+        # which would report a pass for a command that never asked for one.
+        print("Usage: python3 scripts/check-research-boundary.py", file=sys.stderr)
+        return 2
     root = Path(__file__).resolve().parents[1]
     failures = research_aliases(root)
     for path in production_sources(root):

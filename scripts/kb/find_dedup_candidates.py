@@ -26,8 +26,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
+from urllib.parse import quote
 from pathlib import Path
 
 from common import (
@@ -57,11 +59,24 @@ TRIVIAL_NAMES = frozenset({
     "isUnit", "isEmpty", "isSubsingleton", "isFinite",
 })
 
-DOC_WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]+")
+# Unicode letters, not just ASCII: a Greek/accented docstring yielded no
+# words at all, so near-duplicate detection was blind to it.
+DOC_WORD_RE = re.compile(r"[^\W\d_][\w-]+")
 
 
 def _doc_words(doc: str) -> set[str]:
     return {w.lower() for w in DOC_WORD_RE.findall(doc) if len(w) >= 4}
+
+
+def _file_link(fpath: str, line: object) -> str:
+    """Markdown link to a declaration site, URL-quoting the path.
+
+    A path containing a space or `)` otherwise breaks the link
+    destination, so the report bullet points nowhere (or at the
+    wrong target) for exactly the files a reviewer needs to open.
+    """
+
+    return f"[{fpath}:{line}](../../../{quote(fpath, safe='/')}#L{line})"
 
 
 def _doc_excerpt(doc: str) -> str:
@@ -139,15 +154,37 @@ def render_short_name_report(groups: dict[str, list[dict]], min_group: int) -> l
             doc = _doc_excerpt(d["doc"]).replace("|", "\\|")
             lines.append(
                 f"- `{d['kind']} {d['name']}` "
-                f"[{d['file']}:{d['line']}](../../../{d['file']}#L{d['line']}) "
+                f"{_file_link(d['file'], d['line'])} "
                 f"— {doc or '(no docstring)'}"
             )
         lines.append("")
     return lines
 
 
+def check_doc_threshold(threshold: float) -> float:
+    """Return ``threshold`` if it is a finite Jaccard threshold in (0, 1].
+
+    The prefix-filter bucketing is exact only in that range; a threshold
+    of 0 or below would require comparing every pair (including disjoint
+    docstrings), and ``nan``/``inf`` cannot size a prefix.
+    """
+    if not (math.isfinite(threshold) and 0 < threshold <= 1):
+        raise ValueError(
+            f"doc threshold must be a finite number in (0, 1], got `{threshold}`")
+    return threshold
+
+
+def _doc_threshold_arg(text: str) -> float:
+    """Argparse type for ``--doc-threshold``."""
+    try:
+        return check_doc_threshold(float(text))
+    except ValueError as err:
+        raise argparse.ArgumentTypeError(str(err)) from err
+
+
 def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
     """Pairs of cross-file declarations with high docstring Jaccard similarity."""
+    check_doc_threshold(threshold)
     decls: list[dict] = []
     for fpath, entry in data["files"].items():
         for d in entry["declarations"]:
@@ -162,12 +199,22 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
             d2["_words"] = words
             decls.append(d2)
 
-    # Bucket by sorted word-prefix to avoid the n^2 explosion across the
-    # whole library.
+    # Bucket by word-prefix to avoid the n^2 explosion across the whole
+    # library. Anchoring only on the three longest words silently missed
+    # pairs whose longest words differ: two 95-word docstrings sharing
+    # 92 words (Jaccard 0.94) were never compared. Prefix filtering is
+    # exact instead: order words globally (rarest first, so buckets stay
+    # small) and anchor each decl on its first
+    # ``n - ceil(threshold * n) + 1`` words -- Jaccard >= threshold
+    # implies an overlap of at least ``threshold * n`` words, which
+    # forces those prefixes to intersect.
+    frequencies = Counter(word for d in decls for word in d["_words"])
     buckets: dict[str, list[dict]] = defaultdict(list)
     for d in decls:
-        # Anchor each decl in 3 buckets keyed by the longest words present.
-        anchors = sorted(d["_words"], key=lambda w: (-len(w), w))[:3]
+        ordered = sorted(d["_words"], key=lambda w: (frequencies[w], w))
+        prefix = len(ordered) - math.ceil(
+            threshold * len(ordered) - 1e-9) + 1
+        anchors = ordered[:max(1, prefix)]
         for a in anchors:
             buckets[a].append(d)
 
@@ -225,9 +272,9 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
     for s, a, b in hits[:DOC_SIMILARITY_CAP]:
         lines.append(
             f"- **{s:.2f}** `{a['name']}` "
-            f"[{a['file']}:{a['line']}](../../../{a['file']}#L{a['line']}) "
+            f"{_file_link(a['file'], a['line'])} "
             f"vs `{b['name']}` "
-            f"[{b['file']}:{b['line']}](../../../{b['file']}#L{b['line']})"
+            f"{_file_link(b['file'], b['line'])}"
         )
         lines.append(f"    - a: {_doc_excerpt(a['doc'])}")
         lines.append(f"    - b: {_doc_excerpt(b['doc'])}")
@@ -254,6 +301,9 @@ def build_report(
     Deterministic given ``data`` (which is itself deterministic), so it is
     safe to freshness-check the committed report against a fresh extraction.
     """
+    check_doc_threshold(doc_threshold)
+    if min_group < 1:
+        raise ValueError(f"min_group must be at least 1, got {min_group!r}")
     groups = collect_groups(data)
     lines: list[str] = []
     lines.append("# ArkLib dedup-candidate report")
@@ -271,6 +321,14 @@ def build_report(
     return "\n".join(lines)
 
 
+def _min_group_arg(value: str) -> int:
+    min_group = int(value)
+    if min_group < 1:
+        raise argparse.ArgumentTypeError(
+            f"min group must be at least 1, got {value!r}")
+    return min_group
+
+
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -280,10 +338,11 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--out", type=Path, default=DEFAULT_DEDUP_REPORT,
                    help="Markdown report path "
                         "(default: docs/kb/_generated/dedup-report.md)")
-    p.add_argument("--min-group", type=int, default=DEFAULT_MIN_GROUP,
+    p.add_argument("--min-group", type=_min_group_arg, default=DEFAULT_MIN_GROUP,
                    help=f"Minimum group size to report (default {DEFAULT_MIN_GROUP})")
-    p.add_argument("--doc-threshold", type=float, default=DEFAULT_DOC_THRESHOLD,
-                   help=f"Jaccard similarity threshold (default {DEFAULT_DOC_THRESHOLD})")
+    p.add_argument("--doc-threshold", type=_doc_threshold_arg, default=DEFAULT_DOC_THRESHOLD,
+                   help="Jaccard similarity threshold in (0, 1] "
+                        f"(default {DEFAULT_DOC_THRESHOLD})")
     return p.parse_args()
 
 

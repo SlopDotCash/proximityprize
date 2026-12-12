@@ -21,7 +21,9 @@ A token is classified as:
          slip past the `sorry` word-boundary match. A plain `sorry`/`admit`
          keyword inside a `«...»` quoted identifier is a name, not a hole:
          `def «sorry» : Nat := 1` and `def x : Nat := «sorry»` introduce or
-         reference a declaration named `sorry` and elaborate no axiom. Quoting
+         reference a declaration named `sorry` and elaborate no axiom; the
+         same holds for a qualified or field reference (`Foo.sorry`,
+         `s.sorry`) and a name literal (`` `sorry ``). Quoting
          does not exempt the kernel axiom or the sorry-building API: in Lean 4
          `«sorryAx»` is the same identifier as `sorryAx` (and likewise
          `«mkSorry»`, `«admitGoal»`, qualified forms such as
@@ -81,9 +83,14 @@ import re
 
 import lean_lexer
 
+# `example`/`instance` may be anonymous (`example : True := sorry`), and a
+# declaration name may wrap to the line after its keyword; requiring a
+# same-line name attributed those holes to the previous declaration.
 DECL_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)?(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
-    r"(theorem|lemma|def|instance|example|abbrev|opaque)\s+([^\s({\[:]+)"
+    r"^[ \t]*(?:@\[[^\]]*\]\s*)?(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
+    r"(?:(theorem|lemma|def|abbrev|opaque)\s+([^\s({\[:]+)"
+    r"|(example|instance)(?:\s+([^\s({\[:]+))?)",
+    re.MULTILINE,
 )
 # Lean identifiers may continue with `'`/`!`/`?` and friends (ID_REST), so
 # `sorry'` is a different name, not a hole; a trailing `\b` would match inside
@@ -495,12 +502,13 @@ def census(root: Path) -> list[dict]:
                     if not path.is_relative_to(root / "ArkLib/Tests")):
         text = f.read_text(encoding="utf-8", errors="replace")
         mask = strip_comments_map(text)
-        lines = text.splitlines()
-        decls: list[tuple[int, str, str]] = []  # (line_no, kind, name)
-        for idx, ln in enumerate(lines):
-            m = DECL_RE.match(ln)
-            if m:
-                decls.append((idx, m.group(1), m.group(2)))
+        decls: list[tuple[int, str, str | None]] = []  # (line_no, kind, name)
+        for m in DECL_RE.finditer(text):
+            kind = m.group(1) or m.group(3)
+            if mask[m.start(1) if m.group(1) else m.start(3)]:
+                continue  # a header inside a comment or literal declares nothing
+            decls.append((text.count("\n", 0, m.start()), kind,
+                          m.group(2) or m.group(4)))
         # A plain `sorry`/`admit` keyword inside a `«...»` quoted identifier
         # is a name, not a hole (the library-search tokens already exclude
         # quoted spans the same way); an unterminated `«` yields no span, so
@@ -508,9 +516,15 @@ def census(root: Path) -> list[dict]:
         # `«sorryAx»` IS `sorryAx` and `«mkSorry»` IS `mkSorry`, so the axiom
         # and the sorry-building API stay holes inside guillemets.
         quoted = _quoted_spans(text, mask)
+        # A quotable keyword directly after a dot is a qualified or field
+        # reference (`Foo.sorry`, `s.sorry`), and after a backtick it is a
+        # name literal (`` `sorry ``): neither elaborates an axiom. The
+        # dot must be adjacent — `Foo . sorry` is not a qualified name.
         matches = [(m.start(1), m.group(1)) for m in TOKEN_RE.finditer(text)
                    if m.group(1) not in QUOTABLE_KEYWORDS
-                   or not _in_span(m.start(1), quoted)]
+                   or (not _in_span(m.start(1), quoted)
+                       and (m.start(1) == 0
+                            or text[m.start(1) - 1] not in ".`"))]
         matches += [(m.start(1), m.group(1)) for m in SORRY_API_RE.finditer(text)
                     if not mask[m.start(1)]]
         matches += library_search_admit_tokens(text, mask)
@@ -520,7 +534,7 @@ def census(root: Path) -> list[dict]:
             decl = None
             for dline, kind, name in reversed(decls):
                 if dline <= line_no:
-                    decl = f"{kind} {name}"
+                    decl = f"{kind} {name}" if name else kind
                     break
             rows.append(
                 {

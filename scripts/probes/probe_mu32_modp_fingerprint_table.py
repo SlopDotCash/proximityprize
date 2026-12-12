@@ -1,7 +1,14 @@
 # Additive 64-bit fingerprints of zeta^a - zeta^b in F_p^*: discrete log in the 2-Sylow subgroup, reduced mod 2^64.
 # ell(xy) = ell(x) + ell(y) mod 2^64, so equal products have equal fingerprint sums (necessary condition in F_p).
 import sys
-p=int(sys.argv[1]); N=int(sys.argv[2])
+if len(sys.argv) != 4:
+    sys.exit("usage: probe_mu32_modp_fingerprint_table.py P N OUTPUT")
+try:
+    p=int(sys.argv[1]); N=int(sys.argv[2])
+except ValueError:
+    sys.exit("usage: probe_mu32_modp_fingerprint_table.py P N OUTPUT")
+if p < 3 or N < 2 or N % 2 != 0:
+    sys.exit(f"P must be an odd prime and N an even integer >= 2, got P={p} N={N}")
 def isprime(n):
     d=n-1; r=0
     while d%2==0: d//=2; r+=1
@@ -14,10 +21,12 @@ def isprime(n):
             if x==n-1: break
         else: return False
     return True
-assert isprime(p) and (p-1)%N==0
+if not isprime(p) or (p-1)%N!=0:
+    sys.exit(f"P must be prime with N dividing P-1, got P={p} N={N}")
 odd=p-1; e=0
 while odd%2==0: odd//=2; e+=1
-assert e>=24  # named production primes have 2-adic valuation 36 and 30
+if e<24:  # named production primes have 2-adic valuation 36 and 30
+    sys.exit(f"P-1 must have 2-adic valuation at least 24, got {e}")
 c=2
 while pow(c,(p-1)//2,p)!=p-1: c+=1
 h=pow(c,odd,p)                      # order 2^e

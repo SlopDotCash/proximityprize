@@ -49,6 +49,16 @@ class QuotedManifestNames(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn(f"{QUOTED}: forbidden axioms ['sorryAx']", err)
 
+    def test_quoted_module_with_space_is_audited(self):
+        # The module side can carry a spaced quoted component too
+        # (`ArkLib.«Foo Bar»` is the module of `ArkLib/Foo Bar.lean`);
+        # splitting on the first space truncated it to `ArkLib.«Foo` and
+        # the generated audit file imported a module that does not exist.
+        code, err = run_gate(
+            f"ArkLib.«Foo Bar» {QUOTED}\n",
+            f"'{QUOTED}' depends on axioms: [propext]\n")
+        self.assertEqual(code, 0, err)
+
     def test_malformed_manifest_line_fails_cleanly(self):
         code, err = run_gate("ArkLib.Foo\n", "")
         self.assertEqual(code, 1)

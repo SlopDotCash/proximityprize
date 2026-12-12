@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("../scripts/verify-export.mjs", import.meta.url));
 
-function fixture(t, { blobPath, asset = "/_next/static/chunk.js", linkSource, linkAsset, records, omitAsset }) {
+function fixture(t, { blobPath, blobRef = "abc123", asset = "/_next/static/chunk.js", linkSource, linkAsset, records, omitAsset, extraHtml = "" }) {
   const parent = mkdtempSync(join(tmpdir(), "verify-export-"));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
   const root = join(parent, "repo");
@@ -40,8 +40,8 @@ function fixture(t, { blobPath, asset = "/_next/static/chunk.js", linkSource, li
     join(site, "out/index.html"),
     `<html><head><link rel="canonical" href="https://proximityprize.pages.dev"></head><body>` +
       `<p>prize conjecture remains open 0.12345</p>` +
-      `<a href="https://github.com/SlopDotCash/proximityprize/blob/abc123/${blobPath}">source</a>` +
-      `${omitAsset ? "" : `<script src="${asset}"></script>`}</body></html>`,
+      `<a href="https://github.com/SlopDotCash/proximityprize/blob/${blobRef}/${blobPath}">source</a>` +
+      `${omitAsset ? "" : `<script src="${asset}"></script>`}${extraHtml}</body></html>`,
   );
   return spawnSync(process.execPath, [join(site, "scripts/verify-export.mjs")], { encoding: "utf8" });
 }
@@ -100,4 +100,47 @@ test("verify-export rejects an export with no _next assets", (t) => {
   const result = fixture(t, { blobPath: "docs/plain.md", omitAsset: true });
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stderr, /no _next assets/);
+});
+
+test("verify-export checks single-quoted, unquoted, and uppercase attributes", (t) => {
+  // All three spellings are valid HTML a browser honours; matching only
+  // lowercase double-quoted attributes let a broken anchor, a duplicate
+  // id, and a missing asset verify as a good export.
+  for (const [extraHtml, message] of [
+    ["<a href='#nowhere'>x</a>", /Broken anchor nowhere/],
+    ["<a HREF=#nowhere>x</a>", /Broken anchor nowhere/],
+    ["<section id='dup'></section><section ID=dup></section>", /Duplicate section IDs/],
+    ["<script src='/_next/static/missing.js'></script>", /Missing exported asset/],
+    ["<link href=/_next/static/missing.css>", /Missing exported asset/],
+  ]) {
+    const result = fixture(t, { blobPath: "docs/plain.md", extraHtml });
+    assert.notEqual(result.status, 0, extraHtml + result.stdout + result.stderr);
+    assert.match(result.stderr, message);
+  }
+});
+
+test("verify-export does not count data-id as an anchor target", (t) => {
+  const result = fixture(t, {
+    blobPath: "docs/plain.md",
+    extraHtml: '<div data-id="target"></div><a href="#target">x</a>',
+  });
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /Broken anchor target/);
+});
+
+test("verify-export checks blob links whose ref is not a hex commit", (t) => {
+  // A branch or tag name (or an uppercase-hex commit) is not [a-f0-9]+, so
+  // a missing research source linked that way verified as a good export.
+  for (const blobRef of ["main", "v1.2.3", "ABC123"]) {
+    const result = fixture(t, { blobRef, blobPath: "docs/missing.md" });
+    assert.notEqual(result.status, 0, blobRef + result.stdout + result.stderr);
+    assert.match(result.stderr, /Missing research source/);
+  }
+});
+
+test("verify-export accepts branch blob links to an existing source", (t) => {
+  for (const blobRef of ["main", "feature/foo"]) {
+    const result = fixture(t, { blobRef, blobPath: "docs/plain.md" });
+    assert.equal(result.status, 0, blobRef + result.stdout + result.stderr);
+  }
 });
