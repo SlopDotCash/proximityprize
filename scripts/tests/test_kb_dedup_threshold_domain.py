@@ -1,6 +1,6 @@
 """Regression tests: dedup --doc-threshold / --min-group domain validation.
 
-A Jaccard threshold outside [0, 1] (or NaN, which ``float`` happily
+A Jaccard threshold outside (0, 1] (or NaN, which ``float`` happily
 parses) silently produced an empty near-duplicate section under a
 true-looking heading, and a negative threshold reported pairs with no
 similarity at all. A mistyped flag must fail loudly instead of writing a
@@ -38,7 +38,7 @@ DATA = {
 
 class DedupThresholdDomainTests(unittest.TestCase):
     def test_out_of_domain_thresholds_raise(self):
-        for threshold in (1.5, -0.5, math.nan, math.inf):
+        for threshold in (0.0, 1.5, -0.5, math.nan, math.inf):
             with self.assertRaises(ValueError, msg=str(threshold)):
                 dedup.build_report(DATA, doc_threshold=threshold)
 
@@ -50,8 +50,6 @@ class DedupThresholdDomainTests(unittest.TestCase):
     def test_boundary_thresholds_still_work(self):
         self.assertIn("1 cross-file pairs",
                       dedup.build_report(DATA, doc_threshold=1.0))
-        self.assertIn("1 cross-file pairs",
-                      dedup.build_report(DATA, doc_threshold=0.0))
 
     def test_cli_rejects_bad_threshold_without_writing(self):
         with tempfile.TemporaryDirectory() as tmp:

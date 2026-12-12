@@ -28,7 +28,7 @@ import argparse
 import json
 import math
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from urllib.parse import quote
 from pathlib import Path
 
@@ -161,8 +161,30 @@ def render_short_name_report(groups: dict[str, list[dict]], min_group: int) -> l
     return lines
 
 
+def check_doc_threshold(threshold: float) -> float:
+    """Return ``threshold`` if it is a finite Jaccard threshold in (0, 1].
+
+    The prefix-filter bucketing is exact only in that range; a threshold
+    of 0 or below would require comparing every pair (including disjoint
+    docstrings), and ``nan``/``inf`` cannot size a prefix.
+    """
+    if not (math.isfinite(threshold) and 0 < threshold <= 1):
+        raise ValueError(
+            f"doc threshold must be a finite number in (0, 1], got `{threshold}`")
+    return threshold
+
+
+def _doc_threshold_arg(text: str) -> float:
+    """Argparse type for ``--doc-threshold``."""
+    try:
+        return check_doc_threshold(float(text))
+    except ValueError as err:
+        raise argparse.ArgumentTypeError(str(err)) from err
+
+
 def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
     """Pairs of cross-file declarations with high docstring Jaccard similarity."""
+    check_doc_threshold(threshold)
     decls: list[dict] = []
     for fpath, entry in data["files"].items():
         for d in entry["declarations"]:
@@ -177,12 +199,22 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
             d2["_words"] = words
             decls.append(d2)
 
-    # Bucket by sorted word-prefix to avoid the n^2 explosion across the
-    # whole library.
+    # Bucket by word-prefix to avoid the n^2 explosion across the whole
+    # library. Anchoring only on the three longest words silently missed
+    # pairs whose longest words differ: two 95-word docstrings sharing
+    # 92 words (Jaccard 0.94) were never compared. Prefix filtering is
+    # exact instead: order words globally (rarest first, so buckets stay
+    # small) and anchor each decl on its first
+    # ``n - ceil(threshold * n) + 1`` words -- Jaccard >= threshold
+    # implies an overlap of at least ``threshold * n`` words, which
+    # forces those prefixes to intersect.
+    frequencies = Counter(word for d in decls for word in d["_words"])
     buckets: dict[str, list[dict]] = defaultdict(list)
     for d in decls:
-        # Anchor each decl in 3 buckets keyed by the longest words present.
-        anchors = sorted(d["_words"], key=lambda w: (-len(w), w))[:3]
+        ordered = sorted(d["_words"], key=lambda w: (frequencies[w], w))
+        prefix = len(ordered) - math.ceil(
+            threshold * len(ordered) - 1e-9) + 1
+        anchors = ordered[:max(1, prefix)]
         for a in anchors:
             buckets[a].append(d)
 
@@ -269,14 +301,7 @@ def build_report(
     Deterministic given ``data`` (which is itself deterministic), so it is
     safe to freshness-check the committed report against a fresh extraction.
     """
-    # A Jaccard threshold outside [0, 1] -- or NaN, which float() parses
-    # happily -- silently yields an empty near-duplicate section under a
-    # true-looking heading (a negative one reports pairs with no
-    # similarity at all), so a mistyped flag reads as "no duplicates".
-    if not math.isfinite(doc_threshold) or not 0.0 <= doc_threshold <= 1.0:
-        raise ValueError(
-            f"doc_threshold must be a Jaccard similarity in [0, 1], "
-            f"got {doc_threshold!r}")
+    check_doc_threshold(doc_threshold)
     if min_group < 1:
         raise ValueError(f"min_group must be at least 1, got {min_group!r}")
     groups = collect_groups(data)
@@ -294,14 +319,6 @@ def build_report(
     lines.extend(render_short_name_report(groups, min_group))
     lines.extend(render_doc_similarity_report(data, doc_threshold))
     return "\n".join(lines)
-
-
-def _doc_threshold_arg(value: str) -> float:
-    threshold = float(value)
-    if not math.isfinite(threshold) or not 0.0 <= threshold <= 1.0:
-        raise argparse.ArgumentTypeError(
-            f"doc threshold must be a Jaccard similarity in [0, 1], got {value!r}")
-    return threshold
 
 
 def _min_group_arg(value: str) -> int:
@@ -324,7 +341,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--min-group", type=_min_group_arg, default=DEFAULT_MIN_GROUP,
                    help=f"Minimum group size to report (default {DEFAULT_MIN_GROUP})")
     p.add_argument("--doc-threshold", type=_doc_threshold_arg, default=DEFAULT_DOC_THRESHOLD,
-                   help=f"Jaccard similarity threshold (default {DEFAULT_DOC_THRESHOLD})")
+                   help="Jaccard similarity threshold in (0, 1] "
+                        f"(default {DEFAULT_DOC_THRESHOLD})")
     return p.parse_args()
 
 
