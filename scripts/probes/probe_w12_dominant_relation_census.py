@@ -20,12 +20,11 @@ with Res/p a power of two (t<=3 and any t).  Also runs the n=64 endpoint p=16778
 
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 from itertools import combinations
 from pathlib import Path
-
-import sympy as sp
 
 HERE = Path(__file__).resolve().parent
 
@@ -40,11 +39,25 @@ def element_of_order(p: int, n: int) -> int:
 
 def census_primes() -> list[int]:
     row = re.compile(r"^(\d+)\s+\d+\s+[0-9.]+\s+\S+\s+\d+\s+\d+\s+(\d+)\s+")
-    primes = []
-    for line in (HERE / "_out_466_d4_structure.txt").read_text().splitlines():
-        match = row.match(line)
-        if match:
-            primes.append(int(match.group(1)))
+    path = HERE / "_out_466_d4_structure.txt"
+    if not path.is_file():
+        sys.exit(f"not a census primes file: {path}")
+    try:
+        primes = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            match = row.match(line)
+            if match:
+                primes.append(int(match.group(1)))
+    except (OSError, ValueError) as error:
+        sys.exit(f"cannot read census primes file {path}: {error}")
+    if len(primes) != 92 or len(set(primes)) != 92:
+        sys.exit(f"expected 92 distinct census K-bad primes in {path}, "
+                 f"found {len(primes)} entries and {len(set(primes))} distinct values")
+    from sympy import isprime
+
+    for p in primes:
+        if not (32**4 <= p <= 4 * 32**4 and p % 32 == 1 and isprime(p)):
+            sys.exit(f"invalid census prime in {path}: {p}")
     return primes
 
 
@@ -55,6 +68,8 @@ def dominant(triple: tuple[int, int, int]) -> bool:
 
 def survey_prime(p: int, n: int, m: int, height: int, x) -> list[tuple]:
     """Return realized dominant trinomials (i, j, c0, c1, c2, res, quotient_or_None)."""
+    import sympy as sp
+
     g = element_of_order(p, n)
     assert pow(g, m, p) == p - 1
     roots = sorted({pow(g, j, p) for j in range(1, 2 * m, 2)})
@@ -86,9 +101,11 @@ def survey_prime(p: int, n: int, m: int, height: int, x) -> list[tuple]:
 
 
 def main() -> int:
+    primes = census_primes()
+    import sympy as sp
+
     x = sp.symbols("x")
     print("## dominant trinomial census, n=32, height<=8, all 92 K-bad primes")
-    primes = census_primes()
     n, m, height = 32, 16, 8
     ok_small, ok_any, dead = [], [], []
     for p in primes:
@@ -124,4 +141,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     sys.exit(main())
