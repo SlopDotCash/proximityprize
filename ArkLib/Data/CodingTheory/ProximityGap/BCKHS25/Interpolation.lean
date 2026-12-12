@@ -48,7 +48,7 @@ theorem eq_zero_of_degreeX_lt_card_of_evalX_eq_zero {f : F[X][Y]}
     {s : Finset F} (hdeg : degreeX f < s.card)
     (h : ∀ a ∈ s, evalX a f = 0) : f = 0 := by
   classical
-  ext j : 1
+  ext j : 2
   show f.coeff j = (0 : F[X][Y]).coeff j
   rw [Polynomial.coeff_zero]
   -- the j-th Y-coefficient vanishes at every point of s
@@ -244,7 +244,7 @@ lemma identity_of_mulVec_eq_zero {da za db zb : ℕ} (hzb : zb = za + 1)
       = (Polynomial.C (u₀ x) + Polynomial.C (u₁ x) * Polynomial.X)
           * evalX (domain x) (toPolyA v) := by
   classical
-  ext j : 1
+  ext j : 2
   -- RHS coefficient: u₀·a_j + u₁·a_{j−1}
   have hrhs : ((Polynomial.C (u₀ x) + Polynomial.C (u₁ x) * Polynomial.X)
       * evalX (domain x) (toPolyA v)).coeff j
