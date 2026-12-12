@@ -1,5 +1,18 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Keeping free contact in Hermite interpolation.**
+The [determinant estimate](hermite-trajectory-rank.md) gives small
+independent equations with multiplicity on the actual list while
+retaining the local contact used after division. At length $2^{30}$
+on injective prime-field grids with $p\ge P_{\rm BLS}$ and positive
+width, the written first-failure lower bounds rise to
+[350,571,825 at half](hermite-half.md) and
+[599,645,325 at quarter](priced-quarter.md). The latter uses an extra
+order bound on a cubic coefficient. Exact replays passed. Lean checks
+the complementary minor identity, derivative count and numerical
+implications with supplied inputs. The full proof and the exact
+crossings remain open.
+
 **2026-12-12 · Critical points and Fourier minors at the first prime.**
 [Counting the private grid sites](half-successor-critical-points.md)
 raises the required total off zero and infinity to 268,435,441 distinct

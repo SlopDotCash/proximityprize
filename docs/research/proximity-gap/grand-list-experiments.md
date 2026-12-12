@@ -27,6 +27,12 @@ lowers both minimum budgets.
 
 ## New tests from simultaneous interpolation
 
+[Hermite trajectory rank](hermite-trajectory-rank.md) controls the degrees
+of independent equations that retain contact at every site. The
+[kernel obstruction](kernel-slicing.md) limits the reach of this method
+at low derivative order. [Higher anchor moments](higher-anchor-moments.md)
+give a separate necessary condition for a list exceeding the budget.
+
 The [December 12 review](december-list-transfer.md) separates the
 ingredients usable in the given finite field. The [shared-label
 bound](shared-locator-rank.md) relates message and complementary
@@ -150,8 +156,8 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,543,836 | 524,287,967 |
-| 1/4 | 599,597,625 | 794,820,609 |
+| 1/2 | 350,571,825 | 524,287,967 |
+| 1/4 | 599,645,325 | 794,820,609 |
 | 1/8 | 763,069,245 | 931,135,489 |
 | 1/16 | 869,444,254 | 1,002,438,657 |
 
@@ -170,7 +176,9 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-At half rate [direct contact prices](priced-half.md) remove every
+At half rate [Hermite interpolation and separate population charges](hermite-half.md)
+combine with [degree-specific prices](degree-prices-half.md).
+[Direct contact prices](priced-half.md) remove every
 degree-ten case at weight nine. [Simultaneous site orders](simultaneous-half.md)
 use the first two derivatives on the same hits. [Grade intervals](banded-half.md)
 reduce the loss from using different terminal support bounds.
@@ -183,7 +191,8 @@ controls two multiplicities and a [fixed set](vertical-half.md) forces a
 common factor in the site variable.
 The [population estimate](tight-quadratics.md) for solutions nearly
 exhausting their contact allowance and [the linear-factor estimate](linear-hit-moment.md)
-are separate. At quarter rate the [base-point correction](base-point-quarter.md) reduces
+are separate. At quarter rate [third-derivative orders](priced-quarter.md) handle 46
+terminal triples. The [base-point correction](base-point-quarter.md) reduces
 the Hankel charge. A [cubic denominator](twenty-nine-quarter.md) in a
 fourth differential invariant allows primary multiplicity 29. The
 [previous schedule](thirty-quarter.md) used multiplicity thirty. The [missed-site argument](leading-cubic-hit.md),
@@ -249,7 +258,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350543836,524287870]$. A candidate first failure $e$ still requires
+$[350571825,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not

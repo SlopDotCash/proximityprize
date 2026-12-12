@@ -652,6 +652,9 @@ import ArkLib.Research.ProximityGap.Frontier.HankelMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.HeathBrownKonyaginStepanov
 import ArkLib.Research.ProximityGap.Frontier.HeightGateNormBound
 import ArkLib.Research.ProximityGap.Frontier.HeightOneNormalization
+import ArkLib.Research.ProximityGap.Frontier.HermiteBudget
+import ArkLib.Research.ProximityGap.Frontier.HermiteComplement
+import ArkLib.Research.ProximityGap.Frontier.HermiteDownset
 import ArkLib.Research.ProximityGap.Frontier.HiddenDerivativeSurfaceSeparation
 import ArkLib.Research.ProximityGap.Frontier.HigherJetBigrading
 import ArkLib.Research.ProximityGap.Frontier.HigherOrderFieldBudget

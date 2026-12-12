@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Removing the third-derivative contribution
+
+At 474,096,500 quarter-rate agreements the uncredited cubic comparison
+at contact 11 has normalized floor $-89693$. The
+[same-hit order bound](priced-quarter.md) raises it to $2660$.
+Separately, even on a dyadic sponsor grid a common equation of
+order at most 32 need not exist at the half-rate construction boundary.
+The [kernel obstruction](kernel-slicing.md) applies to every multiplicity.
+
 ## 2026-12-12 · Imposing distinct labels before grid amplification
 
 **Proposal.** Apply the complete bipartite graph inequality to successful rectangle tests while requiring every label of the sampled grid to be distinct.
