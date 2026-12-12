@@ -304,6 +304,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [An additive basis argument](paley-power-lists.md) realizes every choice of targets in the column space, even with independent weighted row spaces. These conditions are available inside any large enough level, so the missing estimate must make additional use of the arithmetic of the labels.
 
+### 43. Let each interpolation polynomial keep one extra factor
+
+**Proposal.** Use the two residual roots as coordinates and compare expansions at a target where the logarithmic derivative of the source locator is nonzero. A third-order equation from both sets should impose an independent condition on the same expansion.
+
+**Outcome.** [The fifth coefficient comparison](paley-rank-one-slack.md) and two integer resultants leave just three quadratic configurations up to projectivity. This also handles a residual root lying in its own source set. The first multiplicity step still requires all signs to factor.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

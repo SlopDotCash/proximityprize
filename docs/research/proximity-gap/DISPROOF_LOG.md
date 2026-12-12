@@ -8,6 +8,13 @@
   the rank identity. Conversely, a polynomial variation can survive
   at contact exactly $\Delta+4$. Both obstructions and the sharp
   family appear in [the contact proof](saturated-contact.md#3-two-limits-of-the-argument).
+## 2026-12-12 · Removing another degree from the Paley product bound
+
+* **Three further exceptions are necessary.** Excluding only $p=73$ does not give
+  $(a-1)(b-1)\le(p-7)/2$ for quadratic rank-one rectangles with $a,b\ge4$.
+  Taking $p=23$, $U=\{1,2,11\}$ and $V=\{6,11,22\}$ makes every $1-uv$
+  a nonzero square and gives $|U||V|=9>8$. The [classification](paley-rank-one-slack.md)
+  also supplies representatives at $29$ and $37$.
 
 ## 2026-12-12 · Mixed exponents in the Paley Wronskian
 
