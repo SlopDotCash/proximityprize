@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib PR #1609 (b6d2df5642a657ec09fb8128e792fab08a63ea5c).
+Adapted from Verified-zkEVM/ArkLib PR #1609 (78f73ec4002ddf0f69a89508d18eb917a432d516).
 -/
 
 import Lean.Util.CollectAxioms
@@ -36,8 +36,10 @@ example : (KZG.functionalCommitment e g₁ g₂ n).PP = ((Fin (n + 1) → G₁) 
 /-- A KZG commitment is one group element. -/
 example : (KZG.functionalCommitment e g₁ g₂ n).Cm = G₁ := rfl
 
-/-- The KZG opening protocol at `q` is one message carrying a group element. -/
-example (q : F) : (KZG.functionalCommitment e g₁ g₂ n).openSpec q = oneMessageSpec G₁ := rfl
+/-- The KZG opening protocol spec at `q` is one message carrying a group element. -/
+example (q : F) :
+    (KZG.functionalCommitment e g₁ g₂ n).openProtocolSpec q = oneMessageProtocolSpec G₁ :=
+  rfl
 
 /-- The KZG answer to a query is the evaluation of the polynomial. -/
 example (c : Fin (n + 1) → F) (q : F) :
@@ -66,9 +68,10 @@ variable (α : Type) [DecidableEq α] (s : Skeleton)
 /-- A Merkle commitment is a root hash. -/
 example : (Merkle.functionalCommitment α s).Cm = α := rfl
 
-/-- The Merkle opening protocol at a leaf index carries an authentication path. -/
+/-- The Merkle opening protocol spec at a leaf index carries an authentication path. -/
 example (idx : SkeletonLeafIndex s) :
-    (Merkle.functionalCommitment α s).openSpec idx = oneMessageSpec (List.Vector α idx.depth) :=
+    (Merkle.functionalCommitment α s).openProtocolSpec idx =
+      oneMessageProtocolSpec (List.Vector α idx.depth) :=
   rfl
 
 end Merkle

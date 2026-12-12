@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib PR #1609 (b6d2df5642a657ec09fb8128e792fab08a63ea5c).
+Adapted from Verified-zkEVM/ArkLib PR #1609 (78f73ec4002ddf0f69a89508d18eb917a432d516).
 -/
 module
 
@@ -23,7 +23,7 @@ commitments. Both games give the public parameters to the chooser or adversary.
 A game is a program `OracleComp (unifSpec + ambient) Bool`. `runGame init impl` interprets it in
 `StateT σ ProbComp`: `unifSpec` queries pass through to `ProbComp` and `ambient` queries go to the
 stateful implementation `impl`, whose initial state `init` samples. The same state serves every
-phase of the game, so a random oracle answers the commit phase and the opening phase
+phase of the game. A random oracle therefore answers the commit phase and the opening phase
 consistently. Without a shared oracle (`ambient = emptySpec0`), `runGame_emptySpec0` reduces a
 game to `init` followed by the program run on coins alone (`coinsImpl`).
 
@@ -46,7 +46,8 @@ fixed-claim binding game runs all opening interactions before it runs the decisi
   `FixedClaimBinding L Adv ε` bounds the advantage of each adversary in `Adv` by `ε`.
 
 For one-message openings, which have no challenges, fixed-claim binding is [CGKY25] Definition
-3.17. For interactive openings it is weaker than the joint game planned for a later PR.
+3.17. In `ArkLib.Extensions.Commitments.FunctionalCommitment.JointBinding`, the joint adversary can also
+choose later claims after seeing earlier challenges.
 
 The planned extraction game uses the query interface. The extractor outputs data `d` at
 commitment time, and the adversary wins if the verifier accepts an opening of `(q, r)` with
@@ -86,11 +87,9 @@ def runGame {σ α : Type} (init : ProbComp σ) (impl : QueryImpl ambient (State
 /-- Every possible result of a run of a game is a possible result of the game program. -/
 theorem support_runGame_subset {σ α : Type} (init : ProbComp σ)
     (impl : QueryImpl ambient (StateT σ ProbComp)) (program : OracleComp (unifSpec + ambient) α) :
-    support (runGame init impl program) ⊆ support program := by
-  intro x hx
-  simp only [runGame, mem_support_bind_iff] at hx
-  obtain ⟨s, -, hx⟩ := hx
-  exact support_simulateQ_run'_subset _ program s hx
+    support (runGame init impl program) ⊆ support program :=
+  StatefulOracle.support_experiment_subset
+    (⟨σ, init, impl⟩ : StatefulOracle unifSpec ambient) program
 
 /-! ### Games without a shared oracle -/
 
@@ -130,24 +129,24 @@ variable (FC : FunctionalCommitment ambient Data I)
 
 /-- A challenge sampler draws the challenges of each opening protocol. -/
 abbrev ChallengeSampler :=
-  (q : I.Query) → QueryImpl (challengeSpec plainRoles (FC.openSpec q)) ProbComp
+  (q : I.Query) → QueryImpl (challengeSpec plainRoles (FC.openProtocolSpec q)) ProbComp
 
 /-- Sample fresh challenges with the uniform sampler from `Interactive.challengeQueryImpl`
 for each opening protocol. -/
-def ChallengeSampler.uniform [∀ q c, SampleableType (challengeSpec plainRoles (FC.openSpec q) c)] :
+def ChallengeSampler.uniform
+    [∀ q c, SampleableType (challengeSpec plainRoles (FC.openProtocolSpec q) c)] :
     FC.ChallengeSampler :=
-  fun q => Interactive.challengeQueryImpl plainRoles (FC.openSpec q)
+  fun q => Interactive.challengeQueryImpl plainRoles (FC.openProtocolSpec q)
 
 /-- Run the opening interaction for the query `q` and return the verifier's decision on
-`stmt` as a computation that has not run yet. The prover interacts with the sampler, whose
-challenges `chal q` draws with private coins. -/
+`stmt` and the transcript as a computation that has not run yet. The prover interacts with the
+sampler, whose challenges `chal q` draws with private coins. -/
 def interact (chal : FC.ChallengeSampler) (q : I.Query) (stmt : FC.PP × FC.Cm × I.spec q)
-    (P : ProverStrategy (unifSpec + ambient) (FC.openSpec q) (fun _ => PUnit)) :
+    (P : ProverStrategy (unifSpec + ambient) (FC.openProtocolSpec q) (fun _ => PUnit)) :
     OracleComp (unifSpec + ambient) (OracleComp (unifSpec + ambient) Bool) :=
-  (fun r => Option.isSome <$>
-      ((FC.verifier q).liftAmbient.verify stmt r.1).run) <$>
-    TwoParty.Lens.run (FC.openSpec q) P
-      (sampler plainRoles (FC.openSpec q) fun c => liftComp (chal q c) (unifSpec + ambient))
+  (fun r => Option.isSome <$> ((FC.verifier q).liftAmbient.verify stmt r.1).run) <$>
+    TwoParty.Lens.run (FC.openProtocolSpec q) P
+      (sampler plainRoles (FC.openProtocolSpec q) fun c => liftComp (chal q c) (unifSpec + ambient))
 
 /-! ### Correctness -/
 
@@ -175,7 +174,7 @@ def correctnessExperiment {σ : Type} (init : ProbComp σ)
   runGame init impl (FC.correctnessGame chal chooser)
 
 /-- For each chooser in `Adv`, the verifier accepts the honest evaluation opening with
-probability at least `1 - ε` ([KZG10] Definition 5, evaluation clause). -/
+probability at least `1 - ε`. -/
 def Correctness {σ : Type} (init : ProbComp σ) (impl : QueryImpl ambient (StateT σ ProbComp))
     (chal : FC.ChallengeSampler) (Adv : Set FC.DataChooser) (ε : ℝ≥0∞) : Prop :=
   ∀ chooser ∈ Adv, 1 - ε ≤ Pr{let b ← FC.correctnessExperiment init impl chal chooser}[b = true]
@@ -241,7 +240,8 @@ theorem noConsistentData_eq_true_iff {L : ℕ} (claims : Fin L → (q : I.Query)
 /-- A claim for fixed-claim binding consists of a query `q`, a claimed answer `r` and an opening
 prover for `q`. -/
 abbrev Claim :=
-  (q : I.Query) × I.spec q × ProverStrategy (unifSpec + ambient) (FC.openSpec q) (fun _ => PUnit)
+  (q : I.Query) × I.spec q ×
+    ProverStrategy (unifSpec + ambient) (FC.openProtocolSpec q) (fun _ => PUnit)
 
 /-- The adversary sees the public parameters and fixes its commitment, all `L` claims and all
 opening provers before any opening runs. -/
@@ -250,8 +250,10 @@ abbrev FixedClaimAdversary (L : ℕ) :=
 
 /-- The adversary fixes all claims and provers before any opening runs. The game returns
 `true` if the verifier accepts every opening and no data agrees with all claims.
-For one-message openings, which have no challenges, this is [CGKY25] Definition 3.17.
-For interactive openings it is weaker than the joint game planned for a later PR. -/
+For one-message openings, which have no challenges, this is the non-interactive fixed-claim
+binding game cited in the module documentation. The joint adversary in
+`ArkLib.Extensions.Commitments.FunctionalCommitment.JointBinding` can also choose later claims after seeing
+earlier challenges. -/
 noncomputable def fixedClaimBindingGame (chal : FC.ChallengeSampler) (L : ℕ)
     (A : FC.FixedClaimAdversary L) : OracleComp (unifSpec + ambient) Bool := do
   let pp ← FC.setup
@@ -277,8 +279,9 @@ noncomputable def fixedClaimBindingAdvantage {σ : Type} (init : ProbComp σ)
 
 /-- Every adversary in `Adv` has fixed-claim binding advantage at most `ε`.
 The adversary fixes all claims and provers before any opening runs. For one-message openings,
-which have no challenges, the game is [CGKY25] Definition 3.17. For interactive openings it is
-weaker than the joint game planned for a later PR. -/
+which have no challenges, the game is the non-interactive fixed-claim binding game cited in the
+module documentation. `ArkLib.Extensions.Commitments.FunctionalCommitment.JointBinding` defines function
+binding for joint adversaries that can use earlier challenges when choosing later claims. -/
 def FixedClaimBinding {σ : Type} (init : ProbComp σ) (impl : QueryImpl ambient (StateT σ ProbComp))
     (chal : FC.ChallengeSampler) (L : ℕ) (Adv : Set (FC.FixedClaimAdversary L))
     (ε : ℝ≥0∞) : Prop :=

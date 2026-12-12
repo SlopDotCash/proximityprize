@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib PR #1609 (b6d2df5642a657ec09fb8128e792fab08a63ea5c).
+Adapted from Verified-zkEVM/ArkLib PR #1609 (78f73ec4002ddf0f69a89508d18eb917a432d516).
 -/
 module
 
@@ -18,7 +18,7 @@ This file presents the KZG polynomial commitment [KZG10] as a functional commitm
 interaction layer. The data is a coefficient vector `c : Fin (n + 1) → F`, a query is a point
 `q : F`, and the answer is the evaluation `evaluate c q` (`KZG.oracleInterface`). Setup runs
 `keygen`, commit and the opening proof are deterministic, and the verifier runs `verifyOpening`.
-KZG uses no shared oracle, so the ambient oracle is the empty specification `emptySpec0`.
+Since KZG uses no shared oracle, the ambient oracle is the empty specification `emptySpec0`.
 
 `KZG.functionalCommitment` builds the scheme with `FunctionalCommitment.oneMessage`.
 
@@ -34,8 +34,8 @@ KZG uses no shared oracle, so the ambient oracle is the empty specification `emp
 
 KZG openings have one message and no challenges. The adversary fixes all claims and provers
 before any opening runs, as in [CGKY25] Definition 3.17. The
-`ArkLib.Extensions.Commitments.Functional.KZG.FunctionalCommitmentBounds` module transfers
-the algebraic and generic group model bounds to this interface.
+`ArkLib.Extensions.Commitments.Functional.KZG.FunctionalCommitmentBounds` module transfers the algebraic
+and generic group model bounds to this interface.
 
 ## References
 
@@ -81,8 +81,7 @@ noncomputable abbrev functionalCommitment (e : G₁ →ₗ[F] G₂ →ₗ[F] G�
 variable (e : G₁ →ₗ[F] G₂ →ₗ[F] Gₜ) (g₁ : G₁) (g₂ : G₂)
 
 /-- KZG satisfies adaptive correctness with error `0` for every initial state computation,
-ambient implementation, challenge sampler and set of data choosers ([KZG10] Definition 5,
-evaluation clause). -/
+ambient implementation, challenge sampler and set of data choosers. -/
 theorem correctness_functionalCommitment {σ : Type} (init : ProbComp σ)
     (impl : QueryImpl emptySpec0 (StateT σ ProbComp))
     (chal : (functionalCommitment e g₁ g₂ n).ChallengeSampler)
@@ -98,7 +97,7 @@ theorem correctness_functionalCommitment {σ : Type} (init : ProbComp σ)
 
 /-- The projected KZG adversary runs `toPlainAdversary A` on the keys and returns the commitment
 and the claims as a list of openings. -/
-noncomputable def toKZGAdversary {L : ℕ}
+def toKZGAdversary {L : ℕ}
     (A : OneMessageAdversary emptySpec0 ((Fin (n + 1) → G₁) × (Fin 2 → G₂)) G₁
       (I := oracleInterface F n) (fun _ => G₁) L) :
     (Fin (n + 1) → G₁) → (Fin 2 → G₂) → ProbComp (G₁ × List (FunctionBinding.Opening F G₁)) :=

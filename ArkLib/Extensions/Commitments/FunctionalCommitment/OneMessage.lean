@@ -3,11 +3,12 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib PR #1609 (b6d2df5642a657ec09fb8128e792fab08a63ea5c).
+Adapted from Verified-zkEVM/ArkLib PR #1609 (78f73ec4002ddf0f69a89508d18eb917a432d516).
 -/
 module
 
 public import ArkLib.Extensions.Commitments.FunctionalCommitment.Security
+public import ArkLib.Interactive.NonInteractive.Basic
 
 /-!
 # Functional commitments with one-message openings
@@ -20,11 +21,11 @@ commitment from
 * an honest proof algorithm `prove pp cm d aux q`, with private coins;
 * a check `check pp cm q r π : OracleComp ambient Bool`, which may query the shared oracle.
 
-The opening protocol for `q` is `oneMessageSpec (Proof q)`: the prover sends one proof, and the
-verifier accepts when `check` returns `true`.
+The opening protocol spec for `q` is `oneMessageProtocolSpec (Proof q)`: the prover sends one
+proof, and the verifier accepts when `check` returns `true`.
 
-One-message openings have no challenges, so fixed-claim binding is the plain game of [CGKY25]
-Definition 3.17. The adversary fixes its commitment `cm` and all claims and proofs
+Since one-message openings have no challenges, fixed-claim binding is the plain game of
+[CGKY25] Definition 3.17. The adversary fixes its commitment `cm` and all claims and proofs
 `(qᵢ, rᵢ, πᵢ)` before any opening runs. The adversary wins when `check` accepts every claim
 and no data agrees with all claimed answers (`plainFixedClaimBindingGame`).
 `ofPlainAdversary` and `toPlainAdversary` convert the adversaries and preserve the game.
@@ -39,7 +40,7 @@ and no data agrees with all claimed answers (`plainFixedClaimBindingGame`).
   setup, data choice, commitment, query choice, proof and check.
 * `FunctionalCommitment.correctness_oneMessage` shows that if every possible result of `check`
   on an honest proof is `true`, then `oneMessage` is correct with error `0` for every ambient
-  implementation and every chooser.
+  implementation and every chooser ([KZG10] Definition 5, evaluation clause).
 
 ## References
 
@@ -107,20 +108,22 @@ end Sequencing
 
 /-! ### One-message protocols -/
 
-/-- The protocol with one prover message of type `X`. -/
-abbrev oneMessageSpec (X : Type) : ProtocolSpec := .liftBind (.message X) (fun _ => .pure ⟨⟩)
+/-- The protocol spec with one prover message of type `X`: the non-interactive protocol spec
+`ProtocolSpec.narg X`, which has no challenge nodes. -/
+abbrev oneMessageProtocolSpec (X : Type) : ProtocolSpec :=
+  ProtocolSpec.narg X
 
-section ProtocolSpec
+section Protocol
 
 variable {κ : Type} {spec : OracleSpec.{0, 0} κ} {X : Type}
 
 /-- The prover that computes its message with `prove`, sends it and does nothing at the leaf. -/
 def oneMessageProver (prove : OracleComp spec X) :
-    ProverStrategy spec (oneMessageSpec X) (fun _ => PUnit) :=
+    ProverStrategy spec (oneMessageProtocolSpec X) (fun _ => PUnit) :=
   (fun x => (⟨x, pure ⟨⟩⟩ : (_ : X) × OracleComp spec PUnit)) <$> prove
 
 /-- Run a one-message prover through its message slot and its leaf, and return its message. -/
-def oneMessageProof (P : ProverStrategy spec (oneMessageSpec X) (fun _ => PUnit)) :
+def oneMessageProof (P : ProverStrategy spec (oneMessageProtocolSpec X) (fun _ => PUnit)) :
     OracleComp spec X :=
   (P : OracleComp spec ((_ : X) × OracleComp spec PUnit)) >>= fun v =>
     v.2 >>= fun _ => pure v.1
@@ -135,22 +138,24 @@ theorem oneMessageProof_oneMessageProver (prove : OracleComp spec X) :
 
 /-- Running a one-message protocol against the sampler runs the prover's message slot, then its
 leaf, and draws no challenge. -/
-theorem run_oneMessageSpec_bind {β : Type}
-    (P : ProverStrategy spec (oneMessageSpec X) (fun _ => PUnit))
-    (draw : (c : ChallengeNode plainRoles (oneMessageSpec X)) →
-      OracleComp spec (challengeSpec plainRoles (oneMessageSpec X) c))
-    (g : ((_ : Transcript (oneMessageSpec X)) × PUnit × Unit) → OracleComp spec β) :
-    (TwoParty.Lens.run (oneMessageSpec X) P (sampler plainRoles (oneMessageSpec X) draw) >>= g) =
+theorem run_oneMessageProtocolSpec_bind {β : Type}
+    (P : ProverStrategy spec (oneMessageProtocolSpec X) (fun _ => PUnit))
+    (draw : (c : ChallengeNode plainRoles (oneMessageProtocolSpec X)) →
+      OracleComp spec (challengeSpec plainRoles (oneMessageProtocolSpec X) c))
+    (g : ((_ : Transcript (oneMessageProtocolSpec X)) × PUnit × Unit) →
+      OracleComp spec β) :
+    (TwoParty.Lens.run (oneMessageProtocolSpec X) P
+        (sampler plainRoles (oneMessageProtocolSpec X) draw) >>= g) =
       ((P : OracleComp spec ((_ : X) × OracleComp spec PUnit)) >>= fun v =>
         v.2 >>= fun o => g ⟨⟨v.1, ⟨⟩⟩, o, ⟨⟩⟩) := by
-  refine (run_sampler_sender (roles := plainRoles) (a := .message X) (next := fun _ => .pure ⟨⟩) rfl
-    P draw g).trans ?_
+  refine (run_sampler_sender (roles := plainRoles) (a := PlainPos.message X)
+    (next := fun _ => ProtocolSpec.done) rfl P draw g).trans ?_
   refine bind_congr fun v => ?_
-  erw [TwoParty.Lens.run_done]
+  erw [Interaction.TwoParty.Lens.run_pure]
   simp only [bind_assoc, LawfulMonad.pure_bind]
   rfl
 
-end ProtocolSpec
+end Protocol
 
 variable {ι : Type} {ambient : OracleSpec.{0, 0} ι} {Data : Type} {I : OracleInterface Data}
 variable {PP Cm Aux : Type} {Proof : I.Query → Type}
@@ -160,9 +165,9 @@ variable {PP Cm Aux : Type} {Proof : I.Query → Type}
 def oneMessageVerifier
     (check : PP → Cm → (q : I.Query) → I.spec q → Proof q → OracleComp ambient Bool)
     (q : I.Query) :
-    Verifier ambient (oneMessageSpec (Proof q)) (PP × Cm × I.spec q) PUnit where
-  verify stmt p := OptionT.mk
-    ((fun b => if b then some PUnit.unit else none) <$> check stmt.1 stmt.2.1 q stmt.2.2 p.1)
+    Verifier ambient (oneMessageProtocolSpec (Proof q)) (PP × Cm × I.spec q) PUnit where
+  verify stmt tr := OptionT.mk
+    ((fun b => if b then some PUnit.unit else none) <$> check stmt.1 stmt.2.1 q stmt.2.2 tr.1)
 
 /-- The functional commitment whose opening for `q` is one proof of type `Proof q`, computed by
 `prove` and checked by `check`. It is reducible so that `(oneMessage ...).PP` unfolds to `PP`
@@ -177,7 +182,7 @@ abbrev oneMessage (setup : OracleComp (unifSpec + ambient) PP)
   Aux := Aux
   setup := setup
   commit := commit
-  openSpec q := oneMessageSpec (Proof q)
+  openProtocolSpec q := oneMessageProtocolSpec (Proof q)
   prover q pp cm _ d aux := oneMessageProver (prove pp cm d aux q)
   verifier q := oneMessageVerifier check q
 
@@ -190,13 +195,14 @@ variable (setup : OracleComp (unifSpec + ambient) PP)
 runs `check` on `π`. -/
 theorem interact_oneMessage (chal : (oneMessage setup commit prove check).ChallengeSampler)
     (q : I.Query) (stmt : PP × Cm × I.spec q)
-    (P : ProverStrategy (unifSpec + ambient) (oneMessageSpec (Proof q)) (fun _ => PUnit)) :
+    (P : ProverStrategy (unifSpec + ambient) (oneMessageProtocolSpec (Proof q))
+      (fun _ => PUnit)) :
     (oneMessage setup commit prove check).interact chal q stmt P =
       (fun π => liftComp (check stmt.1 stmt.2.1 q stmt.2.2 π) (unifSpec + ambient)) <$>
         oneMessageProof P := by
   unfold interact
   rw [map_eq_bind_pure_comp]
-  refine (run_oneMessageSpec_bind _ _ _).trans ?_
+  refine (run_oneMessageProtocolSpec_bind _ _ _).trans ?_
   simp only [oneMessageProof, _root_.map_bind, LawfulApplicative.map_pure, Function.comp]
   refine bind_congr fun v => bind_congr fun o => ?_
   congr 1
@@ -220,11 +226,11 @@ variable (ambient PP Cm Proof) in
 before any opening runs. -/
 abbrev OneMessageAdversary (L : ℕ) :=
   PP → OracleComp (unifSpec + ambient) (Cm × (Fin L → (q : I.Query) × I.spec q ×
-    ProverStrategy (unifSpec + ambient) (oneMessageSpec (Proof q)) (fun _ => PUnit)))
+    ProverStrategy (unifSpec + ambient) (oneMessageProtocolSpec (Proof q)) (fun _ => PUnit)))
 
-/-- The plain game implements [CGKY25] Definition 3.17 for one-message openings without
-challenges. The adversary fixes the commitment and all claims and proofs before the game runs
-`check`. It wins if `check` accepts every claim and no data agrees with all claims. -/
+/-- The plain fixed-claim binding game for one-message openings, which have no challenges.
+The adversary fixes the commitment and all claims and proofs before the game runs `check`.
+It wins if `check` accepts every claim and no data agrees with all claims. -/
 noncomputable def plainFixedClaimBindingGame (L : ℕ) (B : PlainAdversary ambient PP Cm Proof L) :
     OracleComp (unifSpec + ambient) Bool := do
   let pp ← setup
@@ -343,9 +349,8 @@ theorem correctnessGame_oneMessage
   exact (congrArg (· >>= id) h).trans (bind_map_left _ _ _)
 
 /-- If `check` always accepts an honest proof of an honest commitment, then `oneMessage`
-satisfies adaptive correctness with error `0` ([KZG10] Definition 5, evaluation clause). The
-result holds for every initial state computation, ambient implementation, challenge sampler
-and set of data choosers. -/
+satisfies adaptive correctness with error `0`. The result holds for every initial state
+computation, ambient implementation, challenge sampler and set of data choosers. -/
 theorem correctness_oneMessage
     (h : ∀ pp ∈ support setup, ∀ d : Data, ∀ ca ∈ support (commit pp d), ∀ q : I.Query,
       ∀ π ∈ support (prove pp ca.1 d ca.2 q),

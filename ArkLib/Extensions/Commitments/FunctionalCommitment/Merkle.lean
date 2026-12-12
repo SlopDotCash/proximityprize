@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib PR #1609 (b6d2df5642a657ec09fb8128e792fab08a63ea5c).
+Adapted from Verified-zkEVM/ArkLib PR #1609 (78f73ec4002ddf0f69a89508d18eb917a432d516).
 -/
 module
 
@@ -27,10 +27,14 @@ committer keeps that whole tree, and the opening proof at `idx` is the authentic
 ## Main statements
 
 * `FunctionalCommitment.Merkle.correctness` gives adaptive correctness with error `0` from
-  every starting cache of the lazy random oracle.
+  every starting cache of the lazy random oracle ([KZG10] Definition 5, evaluation clause).
 * `FunctionalCommitment.Merkle.exists_leafData_of_agree` builds leaf data that agrees with
   every claim when claims at the same leaf index never disagree. A binding proof uses it to
   turn a winning output into two claims that disagree at one leaf.
+
+The module `ArkLib.Extensions.Commitments.FunctionalCommitment.MerkleBinding` proves
+`FunctionalCommitment.Merkle.fixedClaimBindingAdvantage_le_birthday` by bounding the
+probability that two distinct hash inputs queried during the game receive the same answer.
 
 ## References
 
@@ -89,9 +93,9 @@ abbrev functionalCommitment :
     (fun _ _ _ tree idx => pure (generateProof tree idx))
     (check α s)
 
-/-- The Merkle functional commitment satisfies adaptive evaluation correctness ([KZG10]
-Definition 5, evaluation clause) with error `0` under the lazy random oracle. The result holds
-for every starting cache, challenge sampler and set of data choosers. -/
+/-- The Merkle functional commitment satisfies adaptive evaluation correctness with error `0`
+under the lazy random oracle. The result holds for every starting cache, challenge sampler and
+set of data choosers. -/
 theorem correctness [SampleableType α] (cache : (InductiveMerkleTree.spec α).QueryCache)
     (chal : (functionalCommitment α s).ChallengeSampler)
     (Adv : Set (functionalCommitment α s).DataChooser) :

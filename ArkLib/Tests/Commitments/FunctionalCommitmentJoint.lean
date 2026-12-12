@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib PR #1612 (07f807b21e963dbb74b9a9b9e12d9d50cc9c765d).
+Adapted from Verified-zkEVM/ArkLib PR #1612 (57c486344ea22d0adbb7fa41cc0aaaec20bba7e2).
 -/
 
 import Lean.Util.CollectAxioms
@@ -32,10 +32,10 @@ private theorem game_zero (A : FC.JointAdversary 0) :
       let _ ← terminal
       return noConsistentData (I := I) (L := 0) Fin.elim0) := by
   simp only [functionBindingGame, JointBinding.collect, JointBinding.checkOpenings,
-    chain, sampler, samplerEnd, TwoParty.Lens.PureEnd.toStrategy,
+    chainProtocolSpec, sampler, samplerEnd, TwoParty.Lens.PureEnd.toStrategy,
     bind_map_left, LawfulMonad.pure_bind, Fin.mOfFn_zero]
   refine bind_congr fun pp => bind_congr fun ⟨cm, terminal⟩ => ?_
-  erw [TwoParty.Lens.run_done]
+  erw [TwoParty.Lens.run_pure]
   have emptyClaims : (fun i : Fin 0 => (i.elim0 : JointBinding.Opening FC).1) =
       (Fin.elim0 : Fin 0 → (q : I.Query) × I.spec q) :=
     funext fun i => i.elim0
@@ -75,7 +75,7 @@ end EmptyChain
   spec _ := Bool
   answer d _ := d
 
-private def challengeOpening : ProtocolSpec :=
+private def challengeOpeningProtocolSpec : ProtocolSpec :=
   .liftBind (.challenge Bool) (fun _ => .pure ())
 
 private def scheme : FunctionalCommitment (OracleSpec.emptySpec.{0, 0}) Bool boolInterface where
@@ -84,7 +84,7 @@ private def scheme : FunctionalCommitment (OracleSpec.emptySpec.{0, 0}) Bool boo
   Aux := Unit
   setup := pure ()
   commit _ _ := pure ((), ())
-  openSpec _ := challengeOpening
+  openProtocolSpec _ := challengeOpeningProtocolSpec
   prover _ _ _ _ _ _ := pure fun _ => pure ⟨⟩
   verifier _ := ⟨fun _ _ => pure ⟨⟩⟩
 

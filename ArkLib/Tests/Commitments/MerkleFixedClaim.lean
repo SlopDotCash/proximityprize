@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib PR #1611 (ddce50ecfc6360997130863634d4a87e696b08e3).
+Adapted from Verified-zkEVM/ArkLib PR #1611 (4dd0c5255ce61133ac139924afd78b44cf4f6770).
 -/
 import Lean.Util.CollectAxioms
 import ArkLib.Extensions.Commitments.FunctionalCommitment.MerkleBinding
