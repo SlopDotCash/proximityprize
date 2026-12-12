@@ -71,7 +71,10 @@ def _load_source_inventory(path: Path) -> set[str] | None:
     """
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        # UnicodeDecodeError too: a stray non-UTF-8 byte raised it before
+        # JSON parsing, crashing the gate with a traceback instead of
+        # this clean error.
         print(f"ERROR: cannot read source inventory {path}: {error}", file=sys.stderr)
         return None
     files = data.get("files") if isinstance(data, dict) else None
