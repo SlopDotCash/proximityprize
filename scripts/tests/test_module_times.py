@@ -96,5 +96,36 @@ class LoadTableSchemaVersionTests(unittest.TestCase):
         self.assertIsNone(load_table(path))
 
 
+class UpdateMissingLogTests(unittest.TestCase):
+    def test_update_fails_when_a_named_log_is_missing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            table = root / "arklib-module-times.json"
+            before = json.dumps(
+                {"schema_version": 1, "commit": "old", "modules": {}}
+            )
+            table.write_text(before, encoding="utf-8")
+            present = root / "present.log"
+            present.write_text("Built ArkLib.Foo (1.5s)", encoding="utf-8")
+            missing = root / "missing.log"
+            argv = sys.argv
+            sys.argv = [
+                "module_times.py",
+                "update",
+                str(table),
+                "--commit",
+                "abc",
+                str(present),
+                str(missing),
+            ]
+            try:
+                with self.assertRaises(SystemExit) as raised:
+                    module_times.main()
+            finally:
+                sys.argv = argv
+            self.assertNotEqual(raised.exception.code, 0)
+            self.assertEqual(table.read_text(encoding="utf-8"), before)
+
+
 if __name__ == "__main__":
     unittest.main()
