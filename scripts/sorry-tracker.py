@@ -41,6 +41,12 @@ NEXT_COMMAND = re.compile(
 # One module-name component: a plain identifier or a `«…»` quoted one.
 _COMPONENT = r"(?:[A-Za-z_][A-Za-z0-9_'!?]*|«[^»]*»)"
 MODULE_NAME = re.compile(_COMPONENT + r"(?:\." + _COMPONENT + r")*")
+# The `sorry` tactic/term itself, not a longer identifier that merely starts
+# with it: `'`/`!`/`?`/subscripts continue a Lean identifier (`sorry'` is an
+# ordinary name), and a preceding `.` makes it a qualified name (`Foo.sorry`
+# references a declaration). A plain `\bsorry\b` matches both, filing a bogus
+# proof-obligation issue for a complete proof.
+SORRY_RE = re.compile(r"(?<![\w'.«])sorry(?![\w'!?\u2080-\u209c\u1d62-\u1d6a\u2c7c])")
 
 
 def _import_tokens(line: str) -> list[str]:
@@ -414,7 +420,7 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
         if not current_file.endswith(".lean"):
             continue
 
-        if line.startswith('+') and re.search(r'\bsorry\b', line):
+        if line.startswith('+') and SORRY_RE.search(line):
             # We found a new sorry. Now we need its context from the full file.
             sorry_line_num = added_line_num
 
@@ -446,7 +452,7 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             if (
                 live_lines is not None
                 and 1 <= sorry_line_num <= len(live_lines)
-                and not re.search(r"\bsorry\b", live_lines[sorry_line_num - 1])
+                and not SORRY_RE.search(live_lines[sorry_line_num - 1])
             ):
                 continue
 
