@@ -6,6 +6,7 @@ Authors: Quang Dao
 
 import ArkLib.Extensions.Interaction.Oracle.Restoration.Replay
 import VCVio.OracleComp.QueryTracking.RandomOracle.ExpectedFreshQueryInfinite
+import VCVio.OracleComp.SimSemantics.StateT.Basic
 
 /-!
 # Randomized native state restoration
@@ -1117,7 +1118,7 @@ theorem randomizedVerificationGame_eq (initial : PFunctor)
       intro path supported
       rw [execute_pathReplay _ _ _ _ messages path
         (complete_support_matches rounds z messages path
-          (simulateQ_support_subset _ _ supported))]
+          (OracleComp.support_simulateQ_subset _ _ supported))]
       rfl
 
 /-- Close the actual native verifier output under the completed path's own source handler. -/

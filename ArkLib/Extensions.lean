@@ -153,6 +153,7 @@ import ArkLib.Extensions.OracleReduction.ProtocolSpec.SeqCompose
 import ArkLib.Extensions.OracleReduction.Salt
 import ArkLib.Extensions.OracleReduction.Security.Basic
 import ArkLib.Extensions.OracleReduction.Security.CoordinateWiseSpecialSoundness.Composition
+import ArkLib.Extensions.OracleReduction.Security.CoordinateWiseSpecialSoundness.LayoutBlockFinderContract
 import ArkLib.Extensions.OracleReduction.Security.Rewinding
 import ArkLib.Extensions.OracleReduction.Security.RoundByRound
 import ArkLib.Extensions.OracleReduction.Security.StateRestoration
