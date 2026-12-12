@@ -20,9 +20,6 @@ cardinal and syndrome constraints close the residual by themselves.
 from argparse import ArgumentParser
 from itertools import combinations
 
-from z3 import And, Bool, If, Not, Or, PbEq, PbGe, Solver, sat
-
-
 SOURCE_SIZE = 8
 COMPLEMENT_SIZE = 8
 SIGNATURES = 8
@@ -30,10 +27,14 @@ PETAL = frozenset(range(5))
 
 
 def exactly(bits, count):
+    from z3 import PbEq
     return PbEq([(bit, 1) for bit in bits], count)
 
 
 def build_solver(overlap_size=2, timeout_ms=0):
+    if not 0 <= timeout_ms < 2**32:
+        raise ValueError("timeout must fit an unsigned 32-bit millisecond count")
+    from z3 import And, Bool, If, Not, Or, PbGe, Solver
     solver = Solver()
     if timeout_ms:
         solver.set(timeout=timeout_ms)
@@ -118,6 +119,7 @@ def verify(rows, overlap_size):
 
 
 def run(overlap_size=2, timeout_ms=0):
+    from z3 import sat
     solver, root, edge, off = build_solver(overlap_size, timeout_ms)
     status = solver.check()
     print({"status": str(status), "overlap_size": overlap_size})
@@ -141,4 +143,10 @@ if __name__ == "__main__":
     parser.add_argument("--overlap-size", type=int, choices=(0, 1, 2), default=2)
     parser.add_argument("--timeout-ms", type=int, default=0)
     args = parser.parse_args()
+    if not 0 <= args.timeout_ms < 2**32:
+        parser.error("--timeout-ms must be in 0..2^32-1 (0 means no timeout)")
+    try:
+        from z3 import sat
+    except ImportError as error:
+        parser.error(str(error))
     raise SystemExit(0 if run(args.overlap_size, args.timeout_ms) == sat else 1)

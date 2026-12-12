@@ -683,13 +683,16 @@ def main():
             continue
         if not path:
             ap.error(f"{flag} path must not be empty")
-        if os.path.isdir(path):
+        if os.path.isdir(path) or path.endswith(os.sep):
             ap.error(f"{flag} path is a directory: {path}")
-        parent = os.path.dirname(os.path.realpath(path))
+        if os.path.realpath(path) == os.path.realpath(__file__):
+            ap.error(f"{flag} path would overwrite the probe source: {path}")
+        parent = os.path.dirname(path) or "."
         if not os.path.isdir(parent):
             ap.error(f"{flag} parent directory does not exist: {parent}")
         if os.path.lexists(path):
-            if not os.path.isfile(path) or not os.access(path, os.W_OK):
+            if (os.path.islink(path) or not os.path.isfile(path)
+                    or os.stat(path).st_nlink > 1 or not os.access(path, os.W_OK)):
                 ap.error(f"{flag} must be a writable regular file: {path}")
         elif not os.access(parent, os.W_OK | os.X_OK):
             ap.error(f"{flag} parent directory is not writable: {parent}")

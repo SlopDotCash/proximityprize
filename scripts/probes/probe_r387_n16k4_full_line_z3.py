@@ -20,9 +20,6 @@ from itertools import combinations
 import importlib.util
 from pathlib import Path
 
-from z3 import And, Bool, If, Int, Or, PbGe, Solver, sat, unsat
-
-
 P = 17
 N = 16
 K = 4
@@ -49,6 +46,9 @@ def residue(x):
 
 
 def build_solver(pivot=None, timeout_ms=0):
+    if not 0 <= timeout_ms < 2**32:
+        raise ValueError("timeout must fit an unsigned 32-bit millisecond count")
+    from z3 import Bool, Int, Or, PbGe, Solver
     domain, vand = domain_and_vandermonde()
     solver = Solver()
     if timeout_ms:
@@ -153,6 +153,7 @@ def check_model(model, u0vars, u1vars, agreevars, domain, pivot):
 
 
 def run(free_pivot=False, timeout_ms=0):
+    from z3 import sat, unsat
     pivots = [None] if free_pivot else list(range(K, N))
     outcomes = []
     for pivot in pivots:
@@ -178,6 +179,11 @@ if __name__ == "__main__":
     parser.add_argument("--free-pivot", action="store_true")
     parser.add_argument("--timeout-ms", type=int, default=0)
     args = parser.parse_args()
-    outcome = run(args.free_pivot, args.timeout_ms)
+    if not 0 <= args.timeout_ms < 2**32:
+        parser.error("--timeout-ms must be in 0..2^32-1 (0 means no timeout)")
+    try:
+        outcome = run(args.free_pivot, args.timeout_ms)
+    except ImportError as error:
+        parser.error(str(error))
     # 0: all branches unsat; 1: checked counterexample; 2: unresolved.
     raise SystemExit(0 if outcome is True else 1 if outcome is False else 2)

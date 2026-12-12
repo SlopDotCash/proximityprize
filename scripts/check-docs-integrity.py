@@ -73,7 +73,6 @@ def link_targets(text: str) -> list[str]:
 
 
 FENCE_START_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
-INLINE_CODE_RE = re.compile(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)")
 
 
 QUOTE_MARKER_RE = re.compile(r" {0,3}>[ \t]?")
@@ -89,6 +88,124 @@ def quote_body(line: str, limit: int | None = None) -> tuple[int, str]:
         depth += 1
         offset = marker.end()
     return depth, line[offset:]
+
+
+THEMATIC_BREAK_RE = re.compile(
+    r"^ {0,3}(?:(?:\*[ \t]*){3,}|(?:_[ \t]*){3,}|(?:-[ \t]*){3,})$")
+LIST_ITEM_RE = re.compile(r"^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]")
+
+
+def _next_code_opener(line: str, cursor: int) -> int:
+    """Skip backslash-escaped ticks outside code spans."""
+    while (tick := line.find("`", cursor)) != -1:
+        before = tick
+        while before > 0 and line[before - 1] == "\\":
+            before -= 1
+        if (tick - before) % 2 == 0:
+            return tick
+        cursor = tick + 1
+    return -1
+
+
+def _code_span_close(text: str, width: int, start: int = 0) -> int:
+    """A code span closes on a run of exactly the opening width."""
+    for run in re.finditer(r"`+", text[start:]):
+        if run.end() - run.start() == width:
+            return start + run.start()
+    return -1
+
+
+def _is_block_boundary(line: str, depth: int) -> bool:
+    """Whether `line` ends the paragraph a code span opened in.
+
+    A code span is inline content: it may wrap onto following lines of
+    its paragraph, but a blank line, heading, setext underline, thematic
+    break, list item, fence, or a change of blockquote depth starts a
+    new block whose backticks cannot close it.
+    """
+    line_depth, body = quote_body(line)
+    if line_depth != depth:
+        return True
+    stripped = body.rstrip("\r\n")
+    if not stripped.strip():
+        return True
+    if HEADING_RE.match(stripped) or SETEXT_RE.match(stripped) \
+            or THEMATIC_BREAK_RE.match(stripped) or LIST_ITEM_RE.match(stripped):
+        return True
+    start = FENCE_START_RE.match(stripped)
+    return bool(start and (start[1][0] == "~" or "`" not in start[2]))
+
+
+def _find_span_close(lines: list[str], index: int,
+                     width: int) -> tuple[int, int] | None:
+    """Where the span opened on `lines[index]` closes on a later line."""
+    depth, body = quote_body(lines[index])
+    # An ATX heading is a one-line block. A literal unmatched backtick
+    # in its title must not hide a real link in the next paragraph.
+    if HEADING_RE.match(body.rstrip("\r\n")):
+        return None
+    for j in range(index + 1, len(lines)):
+        if _is_block_boundary(lines[j], depth):
+            return None
+        close = _code_span_close(lines[j], width)
+        if close != -1:
+            return j, close
+    return None
+
+
+def _span_wraps(lines: list[str], index: int, width: int) -> bool:
+    """Whether the span opened on `lines[index]` closes on a later line."""
+    return _find_span_close(lines, index, width) is not None
+
+
+def blank_inline_code(text: str) -> str:
+    """`text` with inline code spans blanked in place (newlines kept).
+
+    A code span may wrap across lines of its paragraph, so blanking
+    only same-line spans left a link quoted inside a wrapped span to be
+    checked as a real link. An unmatched backtick run is literal text:
+    it blanks nothing, and a span never crosses a block boundary.
+    """
+    lines = text.splitlines(keepends=True)
+    offsets = []
+    pos = 0
+    for line in lines:
+        offsets.append(pos)
+        pos += len(line)
+    spans: list[tuple[int, int]] = []
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        cursor = 0
+        while cursor < len(line):
+            tick = _next_code_opener(line, cursor)
+            if tick == -1:
+                break
+            width = 0
+            while tick + width < len(line) and line[tick + width] == "`":
+                width += 1
+            close = _code_span_close(line, width, tick + width)
+            if close != -1:
+                spans.append((offsets[index] + tick,
+                              offsets[index] + close + width))
+                cursor = close + width
+                continue
+            found = _find_span_close(lines, index, width)
+            if found is None:
+                cursor = tick + width
+                continue
+            j, close = found
+            spans.append((offsets[index] + tick, offsets[j] + close + width))
+            index = j
+            line = lines[index]
+            cursor = close + width
+        index += 1
+    chars = list(text)
+    for a, b in spans:
+        for i in range(a, b):
+            if chars[i] not in "\r\n":
+                chars[i] = " "
+    return "".join(chars)
 
 
 def visible_markdown(text: str) -> str:
@@ -114,7 +231,8 @@ def visible_markdown(text: str) -> str:
     fence = ""
     fence_depth = 0
     in_comment = False
-    for line in lines:
+    code_span_run = 0
+    for index, line in enumerate(lines):
         if fence:
             depth, body = quote_body(line, fence_depth)
             if depth == fence_depth:
@@ -127,7 +245,8 @@ def visible_markdown(text: str) -> str:
             fence = ""
 
         depth, body = quote_body(line)
-        start = FENCE_START_RE.match(body.rstrip("\r\n")) if not in_comment else None
+        start = FENCE_START_RE.match(body.rstrip("\r\n")) \
+            if not in_comment and not code_span_run else None
         if start and (start[1][0] == "~" or "`" not in start[2]):
             fence = start[1]
             fence_depth = depth
@@ -135,6 +254,21 @@ def visible_markdown(text: str) -> str:
             continue
 
         cursor = 0
+        if code_span_run:
+            # Inside a code span opened on an earlier line: a `<!--`
+            # here is literal text. A blank line ends the paragraph
+            # (and the span); otherwise only the matching backtick run
+            # closes it, and comment stripping resumes after that run.
+            if not body.strip():
+                code_span_run = 0
+            else:
+                close = _code_span_close(line, code_span_run)
+                if close == -1:
+                    visible.append(line)
+                    continue
+                visible.append(line[:close + code_span_run])
+                cursor = close + code_span_run
+                code_span_run = 0
         while cursor < len(line):
             if in_comment:
                 end = line.find("-->", cursor)
@@ -142,20 +276,39 @@ def visible_markdown(text: str) -> str:
                     break
                 cursor = end + 3
                 in_comment = False
-            else:
-                begin = line.find("<!--", cursor)
-                if begin == -1:
-                    visible.append(line[cursor:])
-                    break
-                code = INLINE_CODE_RE.search(line, cursor)
-                if code and code.start() < begin:
-                    visible.append(line[cursor:code.end()])
-                    cursor = code.end()
+                continue
+            begin = line.find("<!--", cursor)
+            tick = _next_code_opener(line, cursor)
+            if tick != -1 and (begin == -1 or tick < begin):
+                # A `<!--` inside an inline code span is literal text,
+                # including a span that wraps onto a following line:
+                # treating it as a comment opener swallowed every
+                # heading and link after it. With no closing run ahead
+                # in the paragraph, the backtick is literal text and a
+                # comment after it is still a comment.
+                width = 0
+                while tick + width < len(line) and line[tick + width] == "`":
+                    width += 1
+                close = _code_span_close(line, width, tick + width)
+                if close != -1:
+                    visible.append(line[cursor:close + width])
+                    cursor = close + width
                     continue
-                visible.append(line[cursor:begin])
-                visible.append(" ")
-                cursor = begin + 4
-                in_comment = True
+                if _span_wraps(lines, index, width):
+                    visible.append(line[cursor:])
+                    code_span_run = width
+                    cursor = len(line)
+                    break
+                visible.append(line[cursor:tick + width])
+                cursor = tick + width
+                continue
+            if begin == -1:
+                visible.append(line[cursor:])
+                break
+            visible.append(line[cursor:begin])
+            visible.append(" ")
+            cursor = begin + 4
+            in_comment = True
         if in_comment:
             visible.append("\n")
     return "".join(visible)
@@ -404,7 +557,7 @@ def check_markdown_links() -> list[str]:
         # start of its line, where a bracketed aside could look like a
         # reference-style link definition, and would empty link text such as
         # [`code`](target.md) so the link went unchecked.
-        text = INLINE_CODE_RE.sub(lambda match: " " * len(match.group()), text)
+        text = blank_inline_code(text)
         # CommonMark: the first definition of a label wins (labels match
         # case-insensitively with whitespace collapsed); later duplicates
         # are inert text, so checking them reports destinations no reader
