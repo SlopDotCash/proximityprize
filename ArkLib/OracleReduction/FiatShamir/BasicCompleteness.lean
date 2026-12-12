@@ -5,24 +5,14 @@ Authors: ArkLib Contributors
 -/
 
 import ArkLib.Extensions.OracleReduction.FiatShamir.Basic
-import ArkLib.Extensions.OracleReduction.LiftContext.Reduction
+import ArkLib.OracleReduction.FiatShamir.RunEqHonestExecution
 
 /-!
-  # Discharging Basic Fiat-Shamir Completeness (#116)
+# Basic Fiat–Shamir completeness
 
-  This file discharges the basic (non-duplex-sponge) Fiat-Shamir completeness residual
-  `Reduction.fiatShamir_runCollapseResidual` left open in `FiatShamir/Basic.lean`, and uses the
-  existing bridge `Reduction.fiatShamir_completeness_unroll_of_runCollapse` to prove
-  `Reduction.fiatShamir_completeness_unroll` **unconditionally**.
-
-  The core obstacle was a lift-coherence/oracle-spec-associativity wall: relating the transformed
-  reduction's run `R.fiatShamir.run` (over `(oSpec + fsChallengeOracle) + [Challenge]ₒ`) to the
-  explicit honest execution `R.fiatShamirHonestExecution` (over `oSpec + fsChallengeOracle`). We
-  resolve it by proving the residual *directly at the `simulateQ` level*: unfold the prover-first run
-  via `Reduction.run_of_prover_first`, reconcile the `OptionT`-level structure (pair projection and
-  the verifier `getM`/`run` collapse), then push `simulateQ` through the binds and `Option.elim`,
-  collapsing the empty (prover-only) `[FiatShamirProtocolSpec.Challenge]ₒ` oracle per piece via
-  `simulateQ_addLift_liftM`.
+Use the equality between the transformed run and the explicit honest execution to discharge
+the run-collapse premise. The completeness and perfect-completeness bridges then apply to
+the original oracle implementation, including its initial state and the prover's witness.
 -/
 
 open ProtocolSpec OracleComp OracleSpec
@@ -136,9 +126,6 @@ local instance (priority := 10) fiatShamirSampleable :
     subst k
     simp at hi)
 
-set_option maxHeartbeats 1000000 in
--- The two-stage `simp` normalization over the unrolled `OptionT`/`simulateQ` execution is large
--- (many lift/`getM`/`Option.elim` rewrites), so the default heartbeat budget is raised.
 /-- **The basic Fiat-Shamir run-collapse residual holds.** Interpreting the transformed reduction's
 run against the appended (prover-only, hence empty) Fiat-Shamir challenge oracle equals interpreting
 the explicit honest execution. This discharges `Reduction.fiatShamir_runCollapseResidual`. -/
@@ -147,34 +134,8 @@ theorem fiatShamir_runCollapse
     (impl : QueryImpl (oSpec + fsChallengeOracle StmtIn pSpec) (StateT σ ProbComp))
     (R : Reduction oSpec StmtIn WitIn StmtOut WitOut pSpec)
     (stmtIn : StmtIn) (witIn : WitIn) :
-    Reduction.fiatShamir_runCollapseResidual impl R stmtIn witIn := by
-  unfold Reduction.fiatShamir_runCollapseResidual
-  rw [Reduction.run_of_prover_first]
-  unfold Reduction.fiatShamirHonestExecution
-  -- Stage 1: reconcile OptionT-level structure (pair projection, verifier collapse).
-  simp only [Reduction.fiatShamir_eq_components, Prover.fiatShamir,
-    Prover.fiatShamirWithContext, Prover.compileFiatShamirWith, CanonicalFS.compileProof,
-    ProtocolSpec.MessagesUpTo.toMessages, id_eq, Verifier.fiatShamir, Verifier.verifyFiatShamir, Verifier.run,
-    liftComp_eq_liftM, bind_assoc, pure_bind, monadLift_bind, monadLift_pure, map_bind,
-    bind_pure_comp, liftM_map, liftM_optionT_combined, bind_map_left,
-    monadLift_optionT_lift_run_map_getM]
-  -- Stage 2: push `.run`, distribute `simulateQ` through binds and `Option.elim`, collapse the
-  -- empty appended challenge oracle per piece.
-  simp only [QueryImpl.addLift_def, QueryImpl.liftTarget_self, liftM_eq_monadLift,
-    OptionT.run_bind, OptionT.run_monadLift, OptionT.run_mk, optionT_monadLift_run,
-    simulateQ_bind, simulateQ_map, simulateQ_pure, simulateQ_addLift_liftM,
-    OptionT.simulateQ_addLift_liftM, Option.getM_map_run, Option.elimM,
-    simulateQ_option_elim, bind_assoc, pure_bind, map_bind,
-    simulateQ_getM_run_some, OptionT.simulateQ_getM_some, StateT.run_simulateQ_optiont_map,
-    StateT.run_pure_some_bind_map, Option.map_comp_lambda, simulateQ_map_monadLift_getM_run,
-    optionT_run_simulateQ_liftquery, OptionT.run_monadLift]
-  simp [simulateQ_bind, simulateQ_map, simulateQ_pure, simulateQ_addLift_liftM,
-    OptionT.simulateQ_addLift_liftM, simulateQ_option_elim, simulateQ_getM_run_some,
-    OptionT.simulateQ_getM_some, StateT.run_simulateQ_optiont_map, StateT.run_pure_some_bind_map,
-    Option.getM_map_run, Option.map_comp_lambda, optionT_monadLift_run, liftM_eq_monadLift,
-    OptionT.run_bind, OptionT.run_monadLift, OptionT.run_mk, monadLift_bind, monadLift_pure,
-    Option.elimM, bind_assoc, pure_bind, map_bind]
-  rfl
+    Reduction.fiatShamir_runCollapseResidual impl R stmtIn witIn :=
+  fiatShamir_runCollapseResidual_holds impl R stmtIn witIn
 
 /-- **Completeness of the basic Fiat-Shamir transform is unconditionally equivalent to its explicit
 honest execution.** This discharges `Reduction.fiatShamir_completeness_unroll` (issue #116,

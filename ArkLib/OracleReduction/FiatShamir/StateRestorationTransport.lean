@@ -6,6 +6,7 @@ Authors: ArkLib Contributors
 
 import ArkLib.Extensions.OracleReduction.FiatShamir.Basic
 import ArkLib.OracleReduction.FiatShamir.BasicCompleteness
+import ArkLib.Extensions.OracleReduction.LiftContext.Reduction
 import ArkLib.Extensions.OracleReduction.Security.RoundByRound
 import ArkLib.ToVCVio.OracleComp.Coercions.SubSpec
 

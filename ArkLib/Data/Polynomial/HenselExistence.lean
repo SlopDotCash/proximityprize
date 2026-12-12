@@ -86,7 +86,7 @@ theorem aeval_root_unique
     γ₁ = γ₂ := by
   ext n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       rcases n with _ | t
       · rw [coeff_zero_eq_constantCoeff_apply, coeff_zero_eq_constantCoeff_apply, hc₁, hc₂]
       · have hagree : ∀ j < t + 1, coeff j γ₁ = coeff j γ₂ := fun j hj =>

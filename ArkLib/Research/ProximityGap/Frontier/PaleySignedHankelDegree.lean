@@ -378,7 +378,7 @@ private theorem exists_echelon_transform {K : Type*} [Field K] {n : ℕ}
     hmain _ g rfl hli hb hsuf_inj
   intro S
   induction S using Nat.strong_induction_on with
-  | h S ih =>
+  | ind S ih =>
     intro g hS hli hb hsuf_inj
     have hg_ne : ∀ j, g j ≠ 0 := fun j hj => by
       have h0 := hli (Pi.single j 1) (by

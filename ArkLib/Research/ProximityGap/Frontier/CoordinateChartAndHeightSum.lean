@@ -728,7 +728,7 @@ theorem exists_max_linear_factor (P : K[X][X]) (hP : P ≠ 0) (L : K[X]) :
     ∃ (j : ℕ) (B : K[X][X]),
       j ≤ P.natDegree ∧ B ≠ 0 ∧ B.eval L ≠ 0 ∧ P = (Polynomial.X - C L) ^ j * B := by
   induction hdeg : P.natDegree using Nat.strong_induction_on generalizing P with
-  | h n ih =>
+  | ind n ih =>
     by_cases hroot : P.eval L = 0
     · obtain ⟨Q, hQ⟩ := dvd_iff_isRoot.mpr hroot
       have hQ0 : Q ≠ 0 := fun hz => hP (by rw [hQ, hz, mul_zero])

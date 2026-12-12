@@ -83,7 +83,7 @@ theorem first_minor_ne_zero [IsDomain R] {r a : ℕ} (v : ℕ → Fin (r+1) → 
   apply hinj
   intro k
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     intro hk
     by_cases hsmall : k < r+1
     · have he := congrFun hzero (⟨k,hsmall⟩ : Fin (r+1))

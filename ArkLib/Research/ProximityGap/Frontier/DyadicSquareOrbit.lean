@@ -120,7 +120,7 @@ theorem no_signed_integer_relation (k : ℕ) (U : ZMod (2^k) → G)
       (fun j _ ↦ Nat.zero_le (e j).natAbs) (Finset.mem_univ i)) he
   intro B
   induction B using Nat.strong_induction_on with
-  | h B ih =>
+  | ind B ih =>
     intro d hb hd
     by_cases hzero : B = 0
     · exact funext fun i ↦ Int.natAbs_eq_zero.mp (by have := hb i; omega)

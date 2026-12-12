@@ -126,8 +126,9 @@ The 29 folding-related tips include the following distinct lines of work.
   coefficient vanishing above the natural degree. The finite probability and
   bounded-polynomial ports from `a97aa3bf58` are described above.
 - `1422398ecd` and `71ca290016` derive a path-depth cap by monotonicity of repeated
-  addition. The current `Interactive.Security.RoundByRound.MeasuredExtraction`
-  has separate root, step and leaf budgets and the sharper actual transcript length.
+  addition. The `DepthBudget` extension retains separate root, step and leaf
+  budgets and transfers the length cap to every execution through
+  `programAlong_costAtMost_of_length_le`. The step bound must be nonnegative.
 - `d3cae1c72d` contributes the optional proof reuse checker described in the
   [quickstart](quickstart.md). Its proof traversal is separate from the authoritative
   axiom sweep and the admitted upstream negative fixtures were excluded.

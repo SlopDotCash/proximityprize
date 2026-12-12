@@ -100,12 +100,12 @@ open SymbolicReceivedCurve in
 `TieredSeparantLists.exists_supported_certificate`. -/
 theorem supported_of_slots {F : Type} {ι κ K : Type} [Field F] [Fintype ι]
     [Fintype κ] [Field K] {d D m A k ℓ ν r H : ℕ}
-    (hkD : k ≤ D + 1) (centers : ι ↪ F) (w : ι → F[X])
+    (hkD : k ≤ D + 1) (centers : ι ↪ F) (w : ι → Polynomial F)
     (hw : ∀ i, (w i).natDegree ≤ ℓ) (columns : κ → SourceColumn d)
     (hcolumns : Function.Injective columns)
     (hdegree : ∀ j, totalJetDegree (columns j).exponent ≤ ν)
     (hweight : ∀ j, Finsupp.weight (differentialWeight D) (columns j).exponent < m * A)
-    (φ : F[X] →+* K) (hφ : Function.Injective φ)
+    (φ : Polynomial F →+* K) (hφ : Function.Injective φ)
     (hrank :
       ((supportedLocalConstraintMatrix m (fun i ↦ Polynomial.C (centers i)) w columns).map
         φ).rank ≤ r)
@@ -129,7 +129,7 @@ theorem supported_of_slots {F : Type} {ι κ K : Type} [Field F] [Fintype ι]
     · have hlt := (Polynomial.natDegree_lt_iff_degree_lt hz).mpr
         (Polynomial.mem_degreeLT.mp (hvdegree j))
       omega
-  let Q : DifferentialPolynomial F[X] d := SourceColumn.interpolant columns v
+  let Q : DifferentialPolynomial (Polynomial F) d := SourceColumn.interpolant columns v
   have hcoeffdegree := SourceColumn.coeff_interpolant_natDegree_le columns v hvheight
   refine ⟨⟨Q, ?_, SourceColumn.interpolant_totalJetDegree_le columns hdegree v, ?_⟩, ?_⟩
   · intro u
@@ -181,7 +181,7 @@ theorem supported_of_slots {F : Type} {ι κ K : Type} [Field F] [Fintype ι]
 with its support and coefficient heights. -/
 theorem certificate {F : Type} [Field F] {D d W m : ℕ} {L : ℝ}
     {n A k ℓ ν r H : ℕ} (hD : 0 < D) (hL : L ≤ (m*A : ℕ))
-    (hkD : k ≤ D+1) (dom : Fin n ↪ F) (received : Fin n → F[X])
+    (hkD : k ≤ D+1) (dom : Fin n ↪ F) (received : Fin n → Polynomial F)
     (hw : ∀ i, (received i).natDegree ≤ ℓ)
     (hν : ∀ u, PartitionSupportEligible D d W L u → totalJetDegree u ≤ ν)
     (hr : (pointMatrix (d := d) (W := W) (L := L) m hD (0 : F) 0).rank ≤ r)
@@ -193,7 +193,7 @@ theorem certificate {F : Type} [Field F] {D d W m : ℕ} {L : ℝ}
   classical
   let S := partitionSupportExponents D d W L hD
   let cols (j : S) := SourceColumn.ofExponent j.val
-  let φ := algebraMap F[X] (RatFunc F)
+  let φ := algebraMap (Polynomial F) (RatFunc F)
   have hi : Function.Injective cols := fun a b eq => Subtype.ext (by
     simpa [cols] using congrArg SourceColumn.exponent eq)
   have hdeg (j : S) : totalJetDegree (cols j).exponent ≤ ν := by
@@ -317,7 +317,7 @@ The evaluation points need only be distinct. -/
 theorem recover {F : Type} [Field F] (i : Fin 3) (dom : Fin length30 ↪ F) (u w : Fin length30 → F)
     (hchar : ringChar F = 0 ∨ max ((profile i).k - 1) (profile i).v < ringChar F) :
     let c := profile i
-    ∃ E : Finset F, E.card ≤ BlsScalarSubgroup.P/2^128 ∧ ∀ z ∉ E, ∀ P : F[X], P.degree < c.k →
+    ∃ E : Finset F, E.card ≤ BlsScalarSubgroup.P/2^128 ∧ ∀ z ∉ E, ∀ P : Polynomial F, P.degree < c.k →
       c.A ≤ (polynomialAgreementSet dom (fun x => u x+z*w x) P).card →
       HasExactCorrelatedPair dom u w (RingHom.id F) c.k z P := by
   let c := profile i

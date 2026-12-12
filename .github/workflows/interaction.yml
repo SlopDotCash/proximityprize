@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'ArkLib/Interactive/**'
+      - 'ArkLib/Extensions/Interactive/**'
+      - 'ArkLib/Extensions/Interaction/**'
       - 'ArkLib/Tests/Interactive/**'
       - 'ArkLib/ProofSystem/Sumcheck/**'
       - 'ArkLib/Tests/ProofSystem/Sumcheck/**'
@@ -88,6 +90,8 @@ jobs:
           # first so a listing/transform failure cannot pass a partial set.
           modules_file="$(mktemp "$RUNNER_TEMP/interaction-modules.XXXXXX")"
           git ls-files -z -- 'ArkLib/Interactive/*.lean' 'ArkLib/Tests/Interactive/*.lean' \
+              'ArkLib/Extensions/Interactive/*.lean' \
+              'ArkLib/Extensions/Interaction/*.lean' \
               'ArkLib/ProofSystem/Sumcheck/*.lean' \
               'ArkLib/Tests/ProofSystem/Sumcheck/*.lean' |
             python3 -c '

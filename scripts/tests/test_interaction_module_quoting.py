@@ -2,8 +2,8 @@
 """Interaction acceptance must quote non-identifier module components.
 
 The workflow turned paths into module names with `sed 's,/,.,g'`, so a file
-like `ArkLib/Interaction/my-module.lean` became the invalid target
-`ArkLib.Interaction.my-module` (likewise digit-leading, keyword, spaced, or
+like `ArkLib/Interactive/my-module.lean` became the invalid target
+`ArkLib.Interactive.my-module` (likewise digit-leading, keyword, spaced, or
 dotted stems) and `lake build` failed on a module that exists. Non-ASCII
 names were also mangled by git's default path quoting (no `-z`).
 """
@@ -43,9 +43,16 @@ class InteractionModuleQuotingTests(unittest.TestCase):
                      "theorem.lean", "with space.lean", "Foo.Bar.lean",
                      "Café.lean"]
             for name in names:
-                path = root / "ArkLib" / "Interaction" / name
+                path = root / "ArkLib" / "Interactive" / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+            scopes = ["Extensions/Interaction", "Extensions/Interactive",
+                      "Tests/Interactive", "ProofSystem/Sumcheck",
+                      "Tests/ProofSystem/Sumcheck"]
+            for scope in scopes:
+                path = root / "ArkLib" / scope / "Nested" / "Test.lean"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("example : True := trivial\n", encoding="utf-8")
             subprocess.run(["git", "init", "-q", "."], cwd=root, check=True)
             subprocess.run(["git", "add", "-A"], cwd=root, check=True)
             bin_dir = root / "bin"
@@ -64,13 +71,14 @@ class InteractionModuleQuotingTests(unittest.TestCase):
             built = args_file.read_text(encoding="utf-8").splitlines()
             self.assertEqual(built[0], "build")
             self.assertEqual(set(built[1:]), {
-                "ArkLib.Interaction.Plain",
-                "ArkLib.Interaction.«my-module»",
-                "ArkLib.Interaction.«123Foo»",
-                "ArkLib.Interaction.«theorem»",
-                "ArkLib.Interaction.«with space»",
-                "ArkLib.Interaction.«Foo.Bar»",
-                "ArkLib.Interaction.«Café»",
+                *("ArkLib." + s.replace("/", ".") + ".Nested.Test" for s in scopes),
+                "ArkLib.Interactive.Plain",
+                "ArkLib.Interactive.«my-module»",
+                "ArkLib.Interactive.«123Foo»",
+                "ArkLib.Interactive.«theorem»",
+                "ArkLib.Interactive.«with space»",
+                "ArkLib.Interactive.«Foo.Bar»",
+                "ArkLib.Interactive.«Café»",
             })
 
 

@@ -41,7 +41,7 @@ theorem kernel_eq_zero (dom : I ↪ F) (u w : I → F) (s v d t r : ℕ)
   classical
   have all (l : ℕ) : ∀ m : Monomials s v d (r*t), m.2.1.val=l → c m=0 := by
     induction l using Nat.strong_induction_on with
-    | h l ih =>
+    | ind l ih =>
       intro m hm
       let a (m : Monomials s v d (r*t)) := if m.2.1.val=l then c m else 0
       have hz : (jetMatrix dom u (fun _ => 0) s v d t r).mulVec a = 0 := by

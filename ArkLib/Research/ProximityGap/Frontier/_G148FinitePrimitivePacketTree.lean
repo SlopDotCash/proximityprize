@@ -88,7 +88,7 @@ theorem PrimitivePacketTree.leafCount_le_rootDepth {c : Finset F × Finset F}
 theorem exists_primitivePacketTree (c : Finset F × Finset F) (hc : IsBalancedCore c) :
     Nonempty (PrimitivePacketTree c) := by
   induction hn : c.1.card using Nat.strong_induction_on generalizing c with
-  | h n ih =>
+  | ind n ih =>
       rcases primitive_or_split c hc with hprim |
         ⟨d, e, hd, he, hdlt, helt, hdisjL, hdisjR, hreconL, hreconR⟩
       · exact ⟨PrimitivePacketTree.leaf hprim⟩

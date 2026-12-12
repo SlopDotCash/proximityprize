@@ -6,6 +6,7 @@ Authors: ArkLib Contributors
 
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Completeness
 import ArkLib.OracleReduction.FiatShamir.BasicCompleteness
+import ArkLib.Extensions.OracleReduction.LiftContext.Reduction
 
 /-!
   # Discharging the Duplex-Sponge Fiat-Shamir Run-Collapse Residuals

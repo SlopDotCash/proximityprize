@@ -254,7 +254,7 @@ theorem degreeAnchoredKernelRigid_of_coordinateBootstrap
   have hzero : ∀ n j, rank j = n -> q j = 0 := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro j hj
         by_cases hn : n = 0
         · rcases hrankZero j (hj.trans hn) with rfl | rfl
@@ -294,7 +294,7 @@ theorem degreeAnchoredKernelRigid_of_bootstrap
   have hzero : ∀ n j, rank j = n -> q j = 0 := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro j hj
         by_cases hn : n = 0
         · rcases hrankZero j (hj.trans hn) with rfl | rfl
