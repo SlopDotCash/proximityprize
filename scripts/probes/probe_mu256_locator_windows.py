@@ -66,8 +66,8 @@ def observations(logs, order, half_window, sector, modulus):
 
 
 def congruence_basis(observed, modulus):
-    _load()
     """Lift through an invertible minor, or intersect the column kernels one by one."""
+    _load()
     n, k = len(observed), len(observed[0])
     for indices in combinations(range(min(n, 15)), k):
         pivot = fmpz_mat([observed[i] for i in indices])
