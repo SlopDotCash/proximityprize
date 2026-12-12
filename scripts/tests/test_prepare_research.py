@@ -61,6 +61,31 @@ class PrepareResearchTests(unittest.TestCase):
         rate_two = next(row for row in result.research["records"] if row["rate"] == 2)
         self.assertEqual(rate_two["agreement"], 100000)
 
+    def test_append_and_extend_records_are_read(self):
+        result = self.run_prepare(
+            f"NEXP = 18\nRECORDS = {BASE_RECORDS}\n"
+            "RECORDS.append((2, 24, 128, 160, 282, 100000))\n"
+            "RECORDS_LOOSE = []\n"
+            "RECORDS_LOOSE.extend([(4, 8, 96, 120, 154, 90000)])\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = {row["rate"]: row for row in result.research["records"]}
+        self.assertEqual(rows[2]["agreement"], 100000)
+        self.assertEqual(rows[4]["agreement"], 90000)
+
+    def test_other_registry_mutations_are_refused(self):
+        for mutation in ("RECORDS.pop()\n",
+                         "RECORDS[0] = (2, 24, 128, 160, 282, 100000)\n",
+                         "del RECORDS[0]\n"):
+            with self.subTest(mutation=mutation.strip()):
+                result = self.run_prepare(
+                    f"NEXP = 18\nRECORDS = {BASE_RECORDS}\n"
+                    f"{mutation}"
+                    "RECORDS_LOOSE = []\n")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Unsupported certificate registry mutation",
+                              result.stderr)
+                self.assertIsNone(result.research)
+
     def test_annotated_assignments_are_read(self):
         result = self.run_prepare(
             f"NEXP: int = 18\nRECORDS: list = {BASE_RECORDS}\n"
