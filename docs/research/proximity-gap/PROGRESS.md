@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Exact local Taylor ranks for list decoding.**
+[Integer pivots](taylor-compression.md) and
+[cone sums](brion-bands.md) give the rank of the enlarged fourth-order
+local interpolation space. The [production calculation](compressed-contact.md)
+raises the first failure to at least **349,560,881 / 597,989,851 /
+760,748,736 / 866,819,656** for $n=2^{30}$ on arbitrary injective
+grids at all positive widths over primes $p\ge P_{\rm BLS}$. Lean
+verifies the fiber endpoint and cutoff equivalences and final
+inequalities. The pivot and cone arguments, geometric deductions and
+maximizations are written proofs with executable checks. The exact
+first failures remain open.
+
 **2026-12-12 · Grand list decoding.** At $n=2^{30}$ on arbitrary
 injective grids over primes $p\ge P_{\rm BLS}$ and every positive
 width, [counting every Taylor band](monge-planes.md) and using
