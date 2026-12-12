@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """First-prime eighth-rate list safety using local intersections and section contact orders."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction as F
 
 from probe_eighth_coupled_cofactor import D, STOCK, finish, large_products, order_floor
