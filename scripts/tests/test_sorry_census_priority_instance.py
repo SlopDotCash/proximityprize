@@ -30,6 +30,21 @@ class PriorityInstance(unittest.TestCase):
         source = "instance (priority := low) : Inhabited Nat := ⟨sorry⟩\n"
         self.assertEqual(decls(source), ["instance"])
 
+    def test_priority_comments_and_quoted_names(self) -> None:
+        source = (
+            "public instance (priority := /- ) -/ low)\n"
+            "  /- note -/ N.«some name» : Inhabited Nat := ⟨sorry⟩\n"
+            "instance (priority : Nat) : Inhabited Nat := ⟨sorry⟩\n"
+        )
+        self.assertEqual(decls(source), ["instance N.«some name»", "instance"])
+
+    def test_keyword_prefix_does_not_replace_owner(self) -> None:
+        source = (
+            "def owner : Nat :=\n"
+            "  instanceValue sorry\n"
+        )
+        self.assertEqual(decls(source), ["def owner"])
+
     def test_plain_instance_and_example_unchanged(self) -> None:
         source = (
             "instance bazInst : Inhabited Nat := ⟨sorry⟩\n"
