@@ -31,15 +31,40 @@ def reference_targets(text: str, by_name: dict[str, list[str]]) -> set[str]:
 
     A filename mention is a review pointer. Sentence punctuation glued
     to a mention is not part of the filename, so trailing dots and
-    hyphens are stripped before lookup.
+    hyphens are stripped before lookup. A path-qualified mention
+    (`scripts/probes/a/foo.py`) points at that path only: when another
+    evidence file shares the basename, counting it as referenced too
+    would mask that nothing points at it. A bare filename mention stays
+    ambiguous and counts for every file with that name.
     """
     pattern = re.compile(r'[A-Za-z0-9_.-]+')
     targets = set()
+    # Path-qualified mentions first; remember their spans so the basename
+    # inside one is not re-counted as a bare (ambiguous) mention.
+    path_spans = []
+    all_paths = [path for paths in by_name.values() for path in paths]
+    for match in re.finditer(r'[A-Za-z0-9_./-]+', text):
+        mention = match.group(0).rstrip('.-')
+        if '/' not in mention:
+            continue
+        mention = mention.removeprefix('./')
+        if mention.rsplit('/', 1)[-1] in by_name:
+            # Path-qualified mention of a known basename: it points at
+            # one specific path (or nowhere in the evidence set), never
+            # at every file sharing the basename.
+            path_spans.append(match.span())
+        for path in all_paths:
+            if path == mention or path.endswith('/' + mention) \
+                    or mention.endswith('/' + path):
+                targets.add(path)
+                path_spans.append(match.span())
     for match in pattern.finditer(text):
-        token = match.group()
-        # Look up the exact token too, so an evidence file whose own name
+        if any(start <= match.start() < end for start, end in path_spans):
+            continue
+        word = match.group(0)
+        # Look up the exact word too, so an evidence file whose own name
         # ends in punctuation is still found.
-        for name in {token, token.rstrip('.-')}:
+        for name in {word, word.rstrip('.-')}:
             targets.update(by_name.get(name, []))
     return targets
 
