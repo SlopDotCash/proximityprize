@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · One degree allowance for the half-rate MCA factors.**
+At $n=2^{30}$ on any injective grid, $p\ge P_{\rm BLS}$ and every
+positive width, [the rescaled second jet and shared degree bound](mca-pooled-degrees.md)
+give a written first-failure floor of **342,275,866**, up by 4,041.
+The mixed primary and all twelve signed comparisons pass at
+731,465,959 agreements. Lean checks the algebra and final price
+implications. The matching failure is open.
+
 **2026-12-12 · Second named quarter-rate list ceiling down by 361.**
 A [six-anchor witness](quarter-six-anchors.md) gives 2,147,487,650
 distinct words at **771,741,023** errors. All 15 pair counts and

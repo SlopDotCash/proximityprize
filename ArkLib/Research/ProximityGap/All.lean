@@ -824,6 +824,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaPoleFailure
 import ArkLib.Research.ProximityGap.Frontier.McaPoleMass
 import ArkLib.Research.ProximityGap.Frontier.McaPolePatterns
 import ArkLib.Research.ProximityGap.Frontier.McaPoleProduction
+import ArkLib.Research.ProximityGap.Frontier.McaPooledDegrees
 import ArkLib.Research.ProximityGap.Frontier.McaQuarticFibers
 import ArkLib.Research.ProximityGap.Frontier.McaQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaQuotientBudget
