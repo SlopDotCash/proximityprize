@@ -7,7 +7,8 @@ Adapted from chung-thai-nguyen/ArkLib at b8131317c9d30d4fabd218c57c1d8a4a3dc1fdc
 -/
 
 import ArkLib.Extensions.ProofSystem.Binius.Binius64.RingSwitchInteraction.EndToEnd
-import ArkLib.Extensions.ProofSystem.Binius.Binius64.RingSwitchInteraction.OrdinaryKnowledgeSoundness
+import
+  ArkLib.Extensions.ProofSystem.Binius.Binius64.RingSwitchInteraction.OrdinaryKnowledgeSoundness
 import ArkLib.Extensions.ProofSystem.Binius.Binius64.Sampling
 
 /-!

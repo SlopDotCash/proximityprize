@@ -7,7 +7,8 @@ Adapted from Verified-zkEVM/ArkLib PR #1628 (38480091dcc93aafdbc6e42b2d81f1e406d
 -/
 
 import Lean.Util.CollectAxioms
-import ArkLib.Extensions.OracleReduction.Security.CoordinateWiseSpecialSoundness.LayoutBlockFinderContract
+import
+ ArkLib.Extensions.OracleReduction.Security.CoordinateWiseSpecialSoundness.LayoutBlockFinderContract
 
 /-! # A computably sampled block with error 11/15 and cost 4 -/
 
