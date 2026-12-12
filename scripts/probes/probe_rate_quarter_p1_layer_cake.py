@@ -29,6 +29,7 @@ Deterministic, dependency-free, runtime under a second.
 
 from __future__ import annotations
 
+import argparse
 import math
 
 N = 2**30
@@ -141,4 +142,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     main()
