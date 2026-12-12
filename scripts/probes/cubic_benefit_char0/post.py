@@ -22,7 +22,10 @@ def process(n, m, p, g, files, verbose=True):
             if not line.startswith("HIT"):
                 continue
             rawhits += 1
-            _, a1, a2, h, m1, m2, m3 = line.split()
+            parts = line.split()
+            if len(parts) != 7:
+                raise ValueError(f"{fn}: malformed HIT line: {line.strip()!r}")
+            _, a1, a2, h, m1, m2, m3 = parts
             S1, S2, S3 = mask_to_list(m1, n), mask_to_list(m2, n), mask_to_list(m3, n)
             key0 = (tuple(S1), tuple(S2), tuple(S3))
             if key0 in seen:
@@ -69,5 +72,56 @@ def process(n, m, p, g, files, verbose=True):
 
 
 if __name__ == "__main__":
-    n, m, p, g = map(int, sys.argv[1:5])
-    process(n, m, p, g, sys.argv[5:])
+    # Refuse parameters under which no class can be certified: no
+    # input file printed "classes 0" for a search that never ran, a
+    # composite p has no F_p arithmetic, and a g whose order is not
+    # exactly n makes the grid points repeat.
+    if len(sys.argv) < 6:
+        sys.exit("usage: post.py n m p g file1 [file2 ...]")
+    try:
+        n, m, p, g = map(int, sys.argv[1:5])
+    except ValueError:
+        sys.exit(f"n, m, p and g must be integers, got {sys.argv[1:5]!r}")
+    if n < 2 or m < 0:
+        sys.exit(f"need n >= 2 and m >= 0, got n={n} m={m}")
+    def is_prime(v):
+        if v < 2:
+            return False
+        for q in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+            if v % q == 0:
+                return v == q
+        d, r = v - 1, 0
+        while d % 2 == 0:
+            d //= 2; r += 1
+        for a in (2, 325, 9375, 28178, 450775, 9780504, 1795265022):
+            x = pow(a, d, v)
+            if x in (1, v - 1):
+                continue
+            for _ in range(r - 1):
+                x = x * x % v
+                if x == v - 1:
+                    break
+            else:
+                return False
+        return True
+    if not is_prime(p):
+        sys.exit(f"p must be prime for the F_p arithmetic, got {p}")
+    factors, rest, q = [], n, 2
+    while q * q <= rest:
+        if rest % q == 0:
+            factors.append(q)
+            while rest % q == 0:
+                rest //= q
+        q += 1
+    if rest > 1:
+        factors.append(rest)
+    if pow(g, n, p) != 1 or any(pow(g, n // f, p) == 1 for f in factors):
+        sys.exit(f"g must have exact order n in F_p, got g={g} n={n} p={p}")
+    import os
+    for fn in sys.argv[5:]:
+        if not os.path.isfile(fn):
+            sys.exit(f"cannot read input file: {fn}")
+    try:
+        process(n, m, p, g, sys.argv[5:])
+    except (OSError, ValueError) as error:
+        sys.exit(str(error))
