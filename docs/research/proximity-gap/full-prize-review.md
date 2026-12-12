@@ -14,14 +14,14 @@ The [length-16 rate-sixteenth cutoff](sixteen-mca-constants.md) is determined fo
 
 ### MCA progress at length $2^{30}$
 
-For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length and positive width, the following **written** bounds apply at tolerance $2^{-128}$. Endpoints are inclusive bounds on the first failure. They use [two independent Taylor equations](mca-fixed-scalar-tangents.md), the [extra derivative on the graph](mca-prolonged-jets.md) with a [joint degree count](mca-toric-graph.md) and [componentwise cuts](mca-component-descent.md), the [shortened Taylor and common factor proof](sponsor-mca-interpolation-progress.md), the [padded quotient construction](padded-deep-mca.md), and the [extra quarter-rate agreement](quarter-padded-anchor.md). The accompanying programs check the arithmetic. The new endpoints as a collection have no end-to-end Lean verification.
+For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length and positive width, the following **written** bounds apply at tolerance $2^{-128}$. Endpoints are inclusive bounds on the first failure. They use [two independent Taylor equations](mca-fixed-scalar-tangents.md), the [extra derivative on the graph](mca-prolonged-jets.md) with [componentwise cuts](mca-component-descent.md), [interpolation modulo the remaining factors](mca-quotient.md), the [padded quotient construction](padded-deep-mca.md), and the [extra quarter-rate agreement](quarter-padded-anchor.md). The accompanying programs check the arithmetic. The new endpoints as a collection have no end-to-end Lean verification.
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 340,909,940 | 520,093,690 | 520,093,658 |
-| 1/4 | 584,601,950 | 792,723,457 | 792,723,456 |
-| 1/8 | 746,729,625 | 926,941,185 | 926,941,185 |
-| 1/16 | 854,099,213 | 1,000,341,505 | 1,000,341,505 |
+| 1/2 | 341,875,303 | 520,093,690 | 520,093,658 |
+| 1/4 | 585,549,578 | 792,723,457 | 792,723,456 |
+| 1/8 | 747,404,977 | 926,941,185 | 926,941,185 |
+| 1/16 | 854,533,174 | 1,000,341,505 | 1,000,341,505 |
 
 For the BLS12-381 scalar field, [using its exact budget](padded-deep-mca.md) gives the stronger half-rate ceiling **520,093,646**.
 

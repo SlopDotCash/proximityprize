@@ -2,6 +2,8 @@
 
 ## 2026-12-12 · Grand MCA
 
+* **The polynomial volume formula fails on arbitrary remaining factors.** Even after clipping the last cap at half the derivative index, its value for $Q(2,1,4,3)$ is $-16$. The true normalized volume is $12\int_0^1(2-t)t^2\,dt=5$. The [two fixed polytopes](mca-quotient.md#3-two-fixed-volumes-bound-all-the-quotient-spaces) avoid evaluating outside the proved inequalities.
+
 * **Degree-dependent restrictions can fail on divisors.** Restrict the exponent of $y$ to four through total degree four and to zero thereafter. The product $(x^2-y)(x^6+x^4y+x^2y^2+y^3)=x^8-y^4$ obeys this restriction. The second factor contains $x^4y$. In the [component proof](mca-component-descent.md) a varying index cap is used in interpolation. Only additive weight bounds are passed to common factors.
 
 * **A joint explanation off a small union can miss the actual witness.** On the sixteen-site half-rate code use the four-site spike with distinct cancellation labels. Every pair of three-site error supports has union four, and both rows are zero off that union. At each label the extra cancellation site prevents a joint explanation on the thirteen agreements. The [eleven-label argument](mca-eleven.md) counts at most four zeros of the active coordinates instead.
