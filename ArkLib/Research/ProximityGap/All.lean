@@ -844,6 +844,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaThirdTangent
 import ArkLib.Research.ProximityGap.Frontier.McaUncovered
 import ArkLib.Research.ProximityGap.Frontier.McaVariationBudget
 import ArkLib.Research.ProximityGap.Frontier.MinimumNormHits
+import ArkLib.Research.ProximityGap.Frontier.MixedContactDefect
 import ArkLib.Research.ProximityGap.Frontier.MixedInclusionOmissionJohnson
 import ArkLib.Research.ProximityGap.Frontier.MixedJetDescent
 import ArkLib.Research.ProximityGap.Frontier.MixedSlopeBudget
@@ -1101,6 +1102,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyTranslationEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyTwistEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyTwistGrid
 import ArkLib.Research.ProximityGap.Frontier.PaleyVirtualSign
+import ArkLib.Research.ProximityGap.Frontier.PaleyWalkWitness
 import ArkLib.Research.ProximityGap.Frontier.PaleyWeightedTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyWorstShiftFloor
 import ArkLib.Research.ProximityGap.Frontier.PartitionOriginCertificate

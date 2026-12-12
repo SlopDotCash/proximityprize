@@ -8,6 +8,43 @@ positive widths. The two sets of jet columns share the local chart.
 Lean checks the degree drop and numerical implications. The geometry
 remains written and a matching failure is open.
 
+**2026-12-12 · Half-rate list floor up by 33,067.**
+At $n=2^{30}$ on every injective grid in a prime field with
+$p\ge P_{\rm BLS}$ and every positive width, the [larger primary
+family](paired-prices-half.md) and [weight-nine moment](nine-moment-half.md)
+give a written first-failure floor of **350,666,825**. The latter
+covers 189 multiplicity patterns. The two signed schedules check
+441 grades and 9,311 integer contacts. The count leaves a margin of
+$2822567780243103054388787965577383227$ below the minimum list
+budget. The exact crossing and formalization remain open.
+
+**2026-12-12 · Paley cycles through a reversible walk.**
+The [walk construction](paley-walk-witness.md) gives a conditional
+$O(m^{-2+\eta})$ bound on four-distinct-label square tests on
+a bias-preserving restriction, for any fixed $\eta>0$. It permits
+arbitrary slot factors over a common polynomial-degree field. For
+larger balanced even grids the leading term is explained by paired
+samples. Lean checks eight finite estimates. The arithmetic argument
+uses rational truncated Vojta. Cancellation on the complement of
+these tests remains open.
+
+**2026-12-12 · Repriced half-rate supports and contact losses.**
+The [combined arithmetic](repriced-half.md) raises the written
+half-rate first-failure floor by 36,933 to **350,633,758** at
+$n=2^{30}$ on all injective prime-field grids with $p\ge P_{\rm BLS}$
+and positive width. The other three intervals are unchanged.
+
+At 722 million agreements the [active factors](active-products.md)
+have last degree at most three in aggregate. Two separate refinements
+are [deletions by weight](residual-deletions.md) and
+[charging misses at high contact](mixed-contact-defect.md).
+Lean checks the integer losses and the numerical implications given
+the local and layer estimates. [Pairing Taylor generators](sixteen-base.md)
+also lowers several isolated charges. At the opposite end of the gap,
+[paired half-fibres](coupled-half-fibres.md) require at least 47
+high-rank fibres for an overflow at 549,453,955 BLS agreements.
+The unrestricted first failure remains open.
+
 **2026-12-12 · One degree allowance for the half-rate MCA factors.**
 At $n=2^{30}$ on any injective grid, $p\ge P_{\rm BLS}$ and every
 positive width, [the rescaled second jet and shared degree bound](mca-pooled-degrees.md)

@@ -10,6 +10,14 @@ agreements with the same caps even this corrected comparison is
 negative. The [exact replay](../../../scripts/probes/probe_mca_infinity_determinant.py)
 tests both signs. This rules out this choice of caps in that dimension
 test. It gives no failing received pair.
+## 2026-12-12 · The weight-ten comparison has little slack
+
+For the [Middle variant](nine-moment-half.md#ordinary-comparisons)
+at degrees $(9,10,2,27)$ with slope $9/26$, the raw surplus after loss
+is $30396211859690088380030962622$ at 723,074,696 agreements and
+$-57625713727122304229152484396$ at 723,074,695. The same comparison
+therefore cannot extend unchanged to 723,060,000. This is a limitation
+of one choice of parameters. It gives no list violating the bound.
 
 ## 2026-12-12 · Two regular factors at the same witness
 
@@ -37,6 +45,14 @@ moves one column through unbounded heights in one rational square
 class. Generic fixed coordinates avoid any proposed proper exception
 apart from finitely many iterates. The actual proof takes six rows
 and six columns, where the positive height coefficient applies.
+## 2026-12-12 · Three boundary checks at half rate
+
+The [new primary](repriced-half.md) fails strict comparison at
+723,108,066 agreements. The [deletion tests](residual-deletions.md)
+require all integer contacts. At degree 13 and weight 14 the apparent
+grade-64 failure cannot occur since grade $5d-1$ is impossible.
+Finally [pairing generators](sixteen-base.md) at unrestricted degree
+17 still costs more than the minimum sponsor budget.
 
 ## 2026-12-12 · The ordinary multiplier count at degree six
 
