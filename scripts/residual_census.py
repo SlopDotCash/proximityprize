@@ -1246,7 +1246,7 @@ def parse_file(path: Path, root: Path) -> list[dict]:
         if m:
             parts = re.findall(_NAME_COMPONENT, m.group(1)) if m.group(1) else []
             count = len(parts) if parts and len(parts) <= len(ns_stack) and all(
-                frame["kind"] == "namespace" and frame["name"] == part
+                frame["kind"] == "namespace" and unquote_name(frame["name"]) == unquote_name(part)
                 for frame, part in zip(ns_stack[-len(parts):], parts)) else 1
             for _ in range(count):
                 if ns_stack:

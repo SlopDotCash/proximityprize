@@ -62,6 +62,17 @@ class NestedPlainScalarTests(unittest.TestCase):
         self.assertEqual(
             [e.rsplit(":", 1)[1] for e in found], ["6", "10", "13"])
 
+    def test_sequence_items_can_be_flows_or_wrapped_strings(self):
+        found = errors([
+            "items:",
+            '  - {name: "Lab: North"}',
+            '  - ["Lab: North", "Lab: South"]',
+            '  - "quoted',
+            '    field: not: a field"',
+            '  - field: bad: value',
+        ])
+        self.assertEqual([e.rsplit(":", 1)[1] for e in found], ["6"])
+
     def test_multiline_quoted_nested_value_skipped(self):
         self.assertEqual(errors([
             "outer:",

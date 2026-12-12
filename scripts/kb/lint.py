@@ -481,6 +481,14 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
             content = content[1:].lstrip(" \t")
         if not content or content.startswith("#"):
             continue
+        if content.startswith(("[", "{")):
+            # A sequence item can itself be a flow collection.
+            continue
+        quote = _open_quote(content)
+        if quote is not None:
+            # A quoted list item may wrap across several lines, just
+            # like a quoted field value.
+            continue
         if _BLOCK_HEADER.fullmatch(content):
             block_indent = indent
             continue

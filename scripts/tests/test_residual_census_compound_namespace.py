@@ -57,6 +57,15 @@ class CompoundNamespaceTest(unittest.TestCase):
             [r["fq_name"] for r in residuals], ["Foo.a.b.BazResidual", "Foo.MidResidual"]
         )
 
+    def test_equivalent_quoted_names_close_the_same_frames(self):
+        _, residuals, _ = collect(
+            "namespace Outer.Usual.«Nested»\n"
+            "end «Usual».Nested\n"
+            "def MidResidual : Prop := True\n"
+            "end Outer\n"
+        )
+        self.assertEqual([r["fq_name"] for r in residuals], ["Outer.MidResidual"])
+
     def test_public_section_inside_compound_namespace(self):
         decls, residuals, _near = collect(
             "namespace Foo.Bar\n"
