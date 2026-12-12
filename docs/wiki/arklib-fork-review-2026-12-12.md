@@ -57,6 +57,15 @@ including peeled tags. Each row contains the repository, full ref and object
 ID separated by tabs. Sort the rows as UTF-8 bytes, ending each with LF.
 This check preserves the original comparison base and classifications.
 
+At 21:17 UTC the fifth check found one new branch and no other ref changes.
+The 143 forks now advertised **6,868 heads, 647 tags and 467 recent commits**.
+The new `emberian/ArkLib:cwyz26-floored-johnson` branch matches
+[ArkLib #1800](https://github.com/Verified-zkEVM/ArkLib/pull/1800) at `370f108738`.
+[Downstream commit 029ff8800](https://github.com/SlopDotCash/proximityprize/commit/029ff8800aa7511c5bfadd28351dc1410ceec84c)
+imports the stronger integer Johnson bound alongside the existing estimates.
+The ledger records this addition in `fork_inventory_delta`. The original
+comparison below still covers the first 466 commits.
+
 ## Findings
 
 - **Already accounted for.** 27 tips were upstream ancestors, 101 matched merged PR heads,

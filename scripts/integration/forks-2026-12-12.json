@@ -899,5 +899,30 @@
     "changed_heads": 0,
     "changed_tags": 0,
     "changed_push_times": 0
+  },
+  "fork_inventory_delta": {
+    "started_at": "2026-12-12T21:17:08Z",
+    "completed_at": "2026-12-12T21:17:27Z",
+    "upstream": "9863da872b31eb41affe0d0c65287e9b34d12b42",
+    "repositories": 143,
+    "heads": 6868,
+    "tags": 647,
+    "rows_including_peeled_tags": 7846,
+    "rows_sha256": "d4b36a5a61f8d018f5bec05a46ce8eb97a95468a85fcefcb8fac3c0b837bd549",
+    "distinct_tip_commits": 1547,
+    "recent_tip_commits": 467,
+    "changed_tags": 0,
+    "added_heads": [
+      {
+        "repo": "emberian/ArkLib",
+        "pushed_at": "2026-12-12T20:43:21Z",
+        "ref": "refs/heads/cwyz26-floored-johnson",
+        "head": "370f108738ec0cbf06ec4c561ce8e840f16d52dc",
+        "committed_at": "2026-12-12T20:30:04Z",
+        "arklib_pr": 1800,
+        "disposition": "ported",
+        "downstream_commit": "029ff8800aa7511c5bfadd28351dc1410ceec84c"
+      }
+    ]
   }
 }
