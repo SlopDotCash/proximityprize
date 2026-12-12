@@ -225,6 +225,26 @@ class CacheIsolation(unittest.TestCase):
                              ["A" + audit.FAILED])
 
 
+class GitPaths(unittest.TestCase):
+    def test_non_ascii_and_newline_paths_survive_unquoted(self):
+        # Without -z, git C-quotes these paths; the quoted line does not
+        # end in .lean, so the audit silently dropped the module.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            names = ["ArkLib/Research/Café.lean",
+                     "ArkLib/Research/Line\nBreak.lean"]
+            for name in names:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("def a : Nat := 1\n", encoding="utf-8")
+            subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+            self.assertEqual(
+                sorted(audit.git_paths(root, "ls-files", "-z", "--",
+                                       "ArkLib/Research/")),
+                sorted(names))
+
+
 class Select(unittest.TestCase):
     def setUp(self):
         # D imports C imports B imports A; everything imports the library module
