@@ -101,9 +101,13 @@ def _doc_excerpt(doc: str) -> str:
     Docstrings are normally multi-line; embedding the raw first 100
     chars breaks the bullet across lines, so the continuation reads as
     stray report text (and can inject headings/list items of its own).
-    Collapse whitespace first, then truncate.
+    Collapse whitespace first, then truncate. Markdown-significant
+    characters are escaped: the excerpt is quoted text, so a
+    docstring containing `[click](url)` or `**bold**` must not
+    render as a live link or emphasis in the generated report.
     """
-    return " ".join(doc.split())[:100].rstrip()
+    excerpt = " ".join(doc.split())[:100].rstrip()
+    return re.sub(r"([\\`*_\[\]<>|~])", r"\\\1", excerpt)
 
 
 def _jaccard(a: set[str], b: set[str]) -> float:
@@ -167,7 +171,7 @@ def render_short_name_report(groups: dict[str, list[dict]], min_group: int) -> l
                      f"{len({d['file'] for d in ds})} files)")
         lines.append("")
         for d in sorted(ds, key=lambda x: (x["file"], x["line"])):
-            doc = _doc_excerpt(d["doc"]).replace("|", "\\|")
+            doc = _doc_excerpt(d["doc"])
             lines.append(
                 f"- {_code_span(d['kind'] + ' ' + d['name'])} "
                 f"{_file_link(d['file'], d['line'])} "
