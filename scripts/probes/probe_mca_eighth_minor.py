@@ -161,7 +161,7 @@ pr = [
 ]
 
 
-def test(name, row):
+def test(name, row, A=A):
     w, a, x, y, u, v, lo, hi, m, W, L, V, H, i, b = row
     assert b != 4 or i % 3 == 0
     assert H - y >= max(V, m + i * b + W) and max(H, (m + i * b) * A) < ac.P and w >= 3 * a
@@ -221,16 +221,22 @@ def ledger():
     boundary()
     assert ac.P // 2**128 == c.B and A - D > D
     sig = [test(t, r) for t, r in rows.items()]
+    finish(A, rows, pr, sig, (3400, 160, 64), 234)
+
+
+def finish(A, rows, pr, sig, primary, reserve_from):
+    """Combine the signed results with the strip, direct and paired cases."""
+    assert 1 <= reserve_from <= 234 and ac.P // 2**128 == c.B and A - D > D
     caps = [c.uniform(D, A, *p) for p in pr]
     h, d, w = caps[0]
-    assert (h, d, w) == (3400, 160, 64)
+    assert (h, d, w) == primary
     fixed = (
         ac.exceptional(k, A, (h, d, w + 2))
         + c.mixed(k, A, (1170, 57, 16), caps[2])
         + c.mixed(k, A, (560, 32, 10), caps[3])
     )
     full = fixed + c.mixed(k, A, caps[0], caps[1])
-    reserve = fixed + c.mixed(k, A, (h - 234, d - 10, w - 6), caps[1])
+    reserve = fixed + c.mixed(k, A, (h - reserve_from, d - 10, w - 6), caps[1])
     last = [v for _, v in sig] + [c.mixed(k, A, (560, 32, w), u) for w, u in zip([7, 5], caps[4:])]
     directboxes = boxes + [(282, 15)]
     last.extend(c.hc.direct5(k, A, *r) for r in directboxes)
@@ -260,7 +266,7 @@ def ledger():
                         aa, eta = extra + [1, A - D][len(extra) :]
                         if d >= y and w >= z and a >= aa:
                             ints.append(
-                                (b * D, ac.P if eta == A - D else 4 * D + 3 * eta + 2, x, 560)
+                                (int(b * D), ac.P if eta == A - D else 4 * D + 3 * eta + 2, x, 560)
                             )
                 for z, aa, x, y, u, v, l, r, *_ in rows.values():
                     if (w, a) == (z, aa) and u <= d <= v:
@@ -278,7 +284,7 @@ def ledger():
                         assert any(h <= i and d <= j for i, j in directboxes), (h, d, q)
                         continue
                     assert w <= 4 or (w, a, d) == (6, 1, 10) and h <= 234, (w, a, h, d, q)
-                    j = int(w == 6 and h == 234)
+                    j = int(w == 6 and h >= reserve_from)
                     peak[j] = max(peak[j], (c.single(k, A, h, d, w, a), h, d, w, a))
             print("coverage", w, a, stats)
     print("pair", pair, "peak", peak)

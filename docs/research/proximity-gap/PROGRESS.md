@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · An extra exponent bound at eighth rate.**
+The [interval rank calculation](taylor-intervals.md) supplies an
+integral pivot for a third-order Taylor image with six simultaneous
+bounds. At length $2^{30}$ the [signed comparison](mca-interval-minor.md)
+uses separate auxiliary bounds for the two possible maxima of $j+2l$.
+It proves safety through **751,506,824** errors, up 30,000, for any
+injective grid over a prime at least the BLS scalar prime, positive
+width and tolerance $2^{-128}$. This is a written proof with exact
+arithmetic checks. The first failed formula and a counterexample
+appear in the rank calculation.
+
 **2026-12-12 · Counting singular witnesses and using both pole fibres at half rate.**
 For $n=2^{30}$ and tolerance $2^{-128}$, a [small third-order equation
 on exceptional surfaces](mca-small-surfaces.md) proves safety through
