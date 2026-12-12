@@ -43,7 +43,9 @@ def compare_text(name: str, expected: str, actual_path: Path) -> list[str]:
 
     try:
         actual = actual_path.read_text(encoding="utf-8")
-    except (FileNotFoundError, UnicodeDecodeError):
+    except (OSError, UnicodeDecodeError):
+        # Missing, or a directory squatting on the path: stale output
+        # to regenerate, not a traceback.
         actual = None
     if actual == expected:
         return []
@@ -66,9 +68,10 @@ def compare_payload(name: str, expected: dict[str, object], actual_path: Path) -
 
     try:
         actual = load_json(actual_path)
-    except (FileNotFoundError, ValueError):
-        # Missing or malformed (including duplicate-key) generated JSON is
-        # stale output to regenerate, not a traceback.
+    except (OSError, ValueError):
+        # Missing, a directory squatting on the path, or malformed
+        # (including duplicate-key) generated JSON is stale output to
+        # regenerate, not a traceback.
         actual = None
     if actual == expected:
         return []
