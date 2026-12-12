@@ -19,7 +19,10 @@ from itertools import combinations
 import sys
 
 
-P = int(sys.argv[1]) if len(sys.argv) > 1 else 97
+try:
+    P = int(sys.argv[1]) if len(sys.argv) > 1 else 97
+except ValueError:
+    sys.exit("usage: probe_rate_quarter_mu16_cubic_four_clique.py [P]")
 ORDER = 16
 DEGREE = 3
 
