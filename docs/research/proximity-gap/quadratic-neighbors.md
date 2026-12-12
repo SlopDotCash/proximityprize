@@ -4,13 +4,14 @@ On an order-sixteen multiplicative coset in characteristic zero or
 $p>2^{124}$, at every positive interleaving width, the maximum list of
 cubics at six joint agreements satisfies
 $$
-                         21\le L(6)\le53.
+                         21\le L(6)\le50.
 $$
 The [construction and real incidence argument](six-cubic-agreements.md)
 give the lower bound and an upper bound of 80 for $p>2^{66}$. The
 stronger upper bound here uses a computer-assisted argument with the
 [five-set rank lemma](five-cubic-agreements.md#transferring-the-entire-pattern-of-agreements).
-We can work over the reference prime $P=2^{128}-159$. As in the
+The rank lemma lets us work in characteristic zero or over the
+reference prime $P=2^{128}-159$. As in the
 [seven-agreement proof](seven-cubic-agreements.md), pack the symbols
 into an extension and transfer the whole pattern before shortening.
 
@@ -23,23 +24,30 @@ received values. Each quadratic agrees at least five times. A change
 of variable identifies these sites with $z^i$, $1\le i\le15$, for a
 primitive sixteenth root $z$.
 
-**Local claim.** Choose five hits for each quadratic. If one of these
-five-sets meets at least eleven others in two sites, the entire
-quadratic list has size at most thirteen.
+Choose five hits for each quadratic and call these five-sets blocks.
+A pair of sites in a block is **private** if no other block contains
+it. We prove two local claims. The entire quadratic list has size
+at most thirteen if either condition holds.
 
-Suppose there are 21 quadratics, passing to a sublist if necessary.
-Their chosen sets (blocks) use each site pair twice on average, since
-$21\binom52=210=2\binom{15}2$. If $d_A$ counts uses of a pair $A$,
-the number of block pairs meeting twice is
+1. A block meets at least eleven other blocks in two sites.
+2. A block has no private pair.
+
+Suppose there are $m\ge14$ quadratics. Write $d_A$ for the number
+of blocks containing the site pair $A$. Since distinct quadratics
+cannot agree three times, the number of block pairs meeting twice is
+$N_2=\sum_A\binom{d_A}2$. The first claim gives $N_2\le5m$, by
+summing the bound of ten neighbors per block. The second gives at
+least $m$ private pairs. For every nonnegative integer $d$,
 $$
-              N_2=\sum_A\binom{d_A}2\ge105.
+ \mathbf1_{d=1}\le (d-2)(d-3)/2=3-2d+\binom d2.
 $$
-Indeed two distinct quadratics cannot agree three times. The local
-claim gives the reverse bound $N_2\le21\cdot10/2=105$. Equality
-forces $d_A=2$ for every pair by strict convexity. Below we prove the
-local claim, then exclude this $2$-$(15,5,2)$ design separately.
-This gives at most twenty cubic hits per original site, whence
-$6L(6)\le16\cdot20=320$.
+Summing over the 105 pairs and using $\sum_A d_A=10m$ gives
+$$
+ m\le\#\{A:d_A=1\}\le315-20m+N_2\le315-15m.
+$$
+Thus $16m\le315$ and $m\le19$. Each site of the original list
+therefore contributes at most nineteen incidences. Summing gives
+$6L(6)\le16\cdot19=304$, proving the upper bound of 50.
 
 ## Why ratios and triangles?
 
@@ -215,9 +223,180 @@ at least five. These count the words exactly by interpolation.
 For $n=11$ the mask $\sum_{z^i\in T}2^i$ is 5204 for five vectors,
 5396 for three and 9316 for one. Eight lists have size twelve.
 The remaining vector, on mask 5396, gives thirteen words and also
-survives the twelve-neighbor control. This proves the local claim.
+survives the twelve-neighbor control. This proves the first local claim.
 
-## Excluding the design
+## An anchor without a private pair
+
+For the second local claim, choose one other block for each pair
+$A\subset T$. These ten neighbors are distinct by interpolation.
+Repeat the triangle construction with $n=10$, now using **one**
+triangle per root pair. Four vertices contain at most two whole
+triangles. Indeed, triangles are distinct by interpolation, and any
+three triples on four vertices would share edges pairwise, forcing
+three pairwise disjoint root pairs in $T$.
+
+Let $m_A$ be the largest multiplicity among the ratios $y(x)/L_A(x)$
+on the assigned sites. For this search use
+$$
+ H=\sum_A\left(\mathbf1_{m_A\ge2}+2\mathbf1_{m_A\ge3}\right),
+ \qquad Q=\#\{A:m_A\ge3\}.
+$$
+Only the largest group per pair is needed to bound the edges and
+whole triangles in (2). In fact $H\le10+2Q$, so the single test
+$H\ge b_s$ suffices for pruning.
+
+### Deleting a site with ten triangles
+
+| $s$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| $b_s$ | 1 | 3 | 5 | 8 | 11 | 15 | 19 | 24 | 30 |
+
+Without cut vertices the usual minimum-degree bound works at every
+size since $e-\lfloor2e/s\rfloor\ge b_{s-1}$ for $e\ge b_s$.
+Otherwise suppose every deletable vertex has degree at least
+$D=e-b_{s-1}+1$. Choose $U,v,t$ as before. In another component
+after removing $v$, choose a smallest set $U'$ within that component
+which itself occurs as a component after removing some cut vertex.
+Such a choice exists using $v$ itself. Its vertices are also deletable
+by the same minimality argument. The two sets have no edges between
+them. For either set of size $r$, at least
+$$
+ \max\{rD-e_{\rm internal},\lceil(rD+1)/2\rceil\}
+$$
+edges touch it, by summing degrees and using at least one edge to its
+boundary. The two lower bounds for $U$ and $U'$ add.
+
+* At sizes three and four, $D>2t$ is impossible. The census through
+  four now gives at most ten edges on any four vertices, hence at
+  most sixteen on five as before.
+* At sizes five and six, $D\ge4$ forces $t=2$ and $D=4$.
+  A pair costs at least $8-2=6$ edges and a larger set costs at
+  least seven. Thus $e\ge12$, forcing $D>4$.
+* At sizes seven and eight, $D\ge5$ forces $t=3$. Degree six
+  throughout $U$ would force twelve edges on four vertices. Thus
+  $D=5$ and $e=15$ or $19$. Each end set costs at least nine edges,
+  and a set of four or more costs at least eleven. Only $s=8$,
+  $e=19$, $|U|=|U'|=3$ remains. The two boundary vertices must be
+  distinct since deleting a common boundary would isolate the eighth
+  vertex. Thus the graph consists of two four-sets joined only
+  between their boundaries. At most four whole triangles fit, so
+  (1) gives $e\le10+2\cdot4=18$.
+* At sizes nine and ten, $D\ge6$ forces $t=4$ by the four-site
+  bound. The other set has size four or five, and each set costs
+  at least $4D-10$ since $5D-16\ge4D-10$. But $e\ge8D-20$ is
+  impossible for $D=e-18$ at size nine or $D=e-23$ at size ten.
+
+### Affine representatives and reduction
+
+Allow the puncture to vary. Under $i\mapsto ai+b\pmod{16}$ for odd
+$a$, the five-sets $T$ have 47 representatives. As before, relabel
+the whole cubic pattern using the rank lemma before shortening.
+For each representative, search among the eleven sites outside $T$.
+A full assignment uses ten of them and leaves the puncture unused.
+
+Transfer first to characteristic zero. In each connected set,
+normalize the first symbol to one. Along every selected edge $ij$
+the quotient $y(j)/y(i)$ equals $L_A(j)/L_A(i)$. Thus all normalized
+symbols are products of differences of sixteenth roots and their
+inverses. They reduce to nonzero elements modulo $q=998244353$
+under $z\mapsto3^{(q-1)/16}$, since the image has order sixteen
+and satisfies $z^8+1=0$. The verifier checks primality and order.
+Equal ratios remain equal, so both scores still bound the required
+counts. This step needs no rank comparison at $q$.
+
+As before, try every adjacent prediction and deduplicate after
+rescaling. A prediction raises $H$ only by extending a largest
+group of size one or two, respectively gaining one or two. Distinct
+groups for one pair predict distinct symbols at the same site.
+When the current score is below the next threshold, the verifier
+can therefore skip predictions with zero gain for their own pair.
+Any qualifying value is generated by a positive gain elsewhere.
+
+| Sites | Assignments | Largest $H$ | Largest $Q$ |
+|---:|---:|---:|---:|
+| 2 | 25371 | 2 | 0 |
+| 3 | 167809 | 6 | 1 |
+| 4 | 2918117 | 10 | 2 |
+| 5 | 6772276 | 14 | 4 |
+| 6 | 21647042 | 18 | 5 |
+| 7 | 8097444 | 22 | 6 |
+| 8 | 1966255 | 26 | 8 |
+| 9 | 33507 | 28 | 9 |
+| 10 | 19 | 30 | 10 |
+
+A component of size $s\le7$ carrying at least $s$ triangles would
+have $3s\ge b_s$ edges or more and $Q\ge s$, excluded by the table
+(and trivial for isolated vertices). A component of size eight or
+nine must carry all ten triangles, also excluded. Thus all ten
+external sites belong to one component and share a normalization.
+
+After restoring zeros on $T$, interpolate on every triple outside
+the puncture. The nineteen assignments give five lists of size
+eleven, five of size twelve and nine of size thirteen. No agreement
+mask has more than six sites. Every original selected five-set still
+lies in a reduced agreement mask, since interpolation on three of
+its sites involves only invertible grid differences. Two original
+five-sets would require at least eight sites in their union. Thus
+none can merge in a reduced mask, proving the second local claim.
+
+## What would nineteen quadratics require?
+
+The two local claims also force a particular block in any hypothetical
+nineteen-word list. It must have ten neighbors meeting it twice, with
+one pair used twice by those neighbors, one omitted and the other
+eight used once. Excluding this pattern remains open here.
+
+Indeed, put
+$$
+ E=\sum_A(d_A-1)(d_A-2)/2=N_2-85,\qquad 0\le E\le10.
+$$
+For a block $B$ let $h_B$ be ten minus its number of double-intersection
+neighbors, and $p_B$ its number of private pairs. The counts above give
+$$
+ h_B\ge0,\quad\sum_B h_B=20-2E,\qquad
+ p_B\ge1,\quad\sum_B p_B\le20+E.
+$$
+We seek $h_B=0$, $p_B=1$. For $E\ge3$, at least $2E-1$ blocks
+have $h_B=0$, whereas at most $1+E<2E-1$ have $p_B>1$.
+
+For $E=1,2$ the only occupancies outside $\{1,2\}$ are zero and
+three. If $Z$ pairs are unused, the private-pair count is exactly
+$20+E-3Z$ and $E-Z$ pairs occur three times. For $E=1$, this
+forces $Z=0$. At most two of the three blocks using the triply
+covered pair have more than one private pair. For $E=2$ either
+$Z=1$ and every block has one private pair, or two pairs occur
+three times. Their union involves at least five blocks, since two
+blocks containing both pairs would intersect three times or more.
+At most three blocks have $p_B>1$. In all cases a block with one
+private pair contains a triply covered pair, forcing $h_B=0$.
+
+Finally suppose $E=0$. All pairs occur once or twice, so $h_B=p_B$.
+If $r_x$ counts blocks through site $x$, then $4r_x\le28$ by counting
+pairs incident with $x$. The deficits $a_x=7-r_x$ sum to ten. The
+number of disjoint block pairs is
+$$
+ \binom{19}2+85-\sum_x\binom{r_x}2=1-\sum_x\binom{a_x}2\ge0.
+$$
+The positive deficits are ten ones or one two and eight ones.
+For each $B$ the number of other blocks disjoint from it is
+$$
+ 18+(10-h_B)-\sum_{x\in B}(r_x-1)=\sum_{x\in B}a_x-2-h_B\ge0.
+$$
+Thus each block has deficit sum at least three. Every pair incident
+with a zero-deficit site occurs twice. With five zero-deficit sites,
+each block can contain at most two of them, allowing only nineteen
+uses of pairs among them instead of $2\binom52=20$. With six, only
+the five blocks through the unique site of deficit two can contain
+three, and none can contain four. This allows at most $14+5\cdot3=29$
+uses, fewer than $2\binom62=30$. This rules out $E=0$.
+
+## Independent control excluding the design
+
+The earlier upper bound of 53 uses just the first claim and the
+following separate test. If there were 21 quadratics, their blocks
+would use each pair twice on average. Convexity gives
+$N_2\ge105$, while the first claim gives $N_2\le21\cdot10/2=105$.
+Equality forces $d_A=2$ throughout, a $2$-$(15,5,2)$ design.
 
 Every site occurs in $2\cdot14/4=7$ blocks. If $N_j$ counts pairs
 of blocks meeting in $j$ sites, then
@@ -310,10 +489,12 @@ cd scripts/probes/sixteen_cubics
 python3 -B heights.py
 c++ -std=c++17 -O3 -Wall -Wextra -Werror quadratic.cpp -o /tmp/quadratic
 /tmp/quadratic
+/tmp/quadratic --covered
+# Independent controls
 /tmp/quadratic --design
 /tmp/quadratic --twelve
 ```
 
-The verifier checks all field equalities using the same arithmetic
-as the five- and seven-agreement proofs. The upper bound is computer
-assisted and has not been formalized in Lean.
+The default and control searches use the reference prime $P$. Only
+`--covered` uses $q$. The upper bound is computer assisted and has
+not been formalized in Lean.

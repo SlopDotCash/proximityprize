@@ -45,7 +45,7 @@ def cases(index, D, profiles=PROFILES):
         if not steps:
             yield d, w, q, "ordinary", gamma, 0
             continue
-        assert w in (8, 9)
+        assert w in (8, 9, 10)
         previous = 0
         for u in steps:
             assert previous < u < gamma
@@ -62,9 +62,18 @@ def direct_chart(A, d, w):
     return ci.linear(A, d, w)
 
 
-def certify(c, profiles=PROFILES):
+def deletion_padding(steps):
+    # Multiply by the second derivative at weight 10 for deletion only.
+    return (150, 2) if 10 in steps else (0, 0)
+
+
+def certify(c, profiles=PROFILES, *, group=None):
     i = c.index
-    A, l, one, two, _ = profiles[i]
+    A, l, one, two, steps = profiles[i]
+    # When the product degree is known, distinct auxiliary caps can
+    # certify the two groups. Both results are needed in that case.
+    assert group in (None, 1, 2)
+    dv, dw = deletion_padding(steps)
     m4, W4, v4, _, b = c.primary
     primary = (m4, W4, v4, l, b)
     m, W, v, cap = c.aux
@@ -72,7 +81,8 @@ def certify(c, profiles=PROFILES):
     assert 6 <= k < A < N and 4 <= l <= m4 and l**3 <= 108 * (l - 3) ** 2
     assert b >= 10 and 2 * v4 // l >= 2 and 10 * (v4 // l) + b * (W4 // l) >= 10 + 4 * b
     assert (
-        max(l * (10 * v4 + b * W4), 2 * W + v + 1, 2 * W4 + v4 + 1, N) < mp.tq.base.BLS
+        max(l * (10 * v4 + b * W4), 2 * (W + dw) + v + dv + 1, 2 * W4 + v4 + 1, N)
+        < mp.tq.base.BLS
     )
     assert v4 // l <= 150 and 150 * A + 300 * k * N < N**2 * A
     assert N**2 - 9 >= N * (A - D)
@@ -85,6 +95,8 @@ def certify(c, profiles=PROFILES):
     surplus = m * A * z - D * p + u - N * c.board.r
     tests = []
     for d, w, q, name, gap, excess in cases(i, D, profiles):
+        if group is not None and q != group:
+            continue
         assert gap >= 0
         loss = ci.fi.hm.loss(c.board, A, D, d, w, q, gap, shift=W, degree_excess=excess)
         tests.append(
@@ -102,7 +114,7 @@ def certify(c, profiles=PROFILES):
         c.den,
         A,
         primary,
-        (m, W, T, cap),
+        (m, W + dw, T + dv, cap),
         one,
         two,
         linear_bound=direct_chart if i == 0 else ci.linear,
