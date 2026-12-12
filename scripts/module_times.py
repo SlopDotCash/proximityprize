@@ -23,6 +23,14 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 MODULE_PREFIXES = ("ArkLib", "ArkLibTest")
+# CI records `$GITHUB_SHA` as the table's commit, and the timing report
+# interpolates it into a Markdown link in the bot's PR comment
+# (`commit_ref` in build_timing_report.sh). Anything that is not a
+# 40-character lowercase Git SHA is therefore not a commit this table
+# can carry: a hand-edited or corrupt cache value such as
+# `aaaaaaa](https://tracker.example) @someone` would otherwise render
+# as a live link and a mention instead of a commit reference.
+COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
 
 # Lake's own formatter (`Lake/Build/Run.lean`) prints `NNNms` below 1s, one decimal between 1s
 # and 10s, and whole seconds above 10s. Keep the precision Lake reported.
@@ -179,7 +187,9 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
     if not isinstance(table, dict) or type(table.get("schema_version")) is not int \
             or table.get("schema_version") != SCHEMA_VERSION:
         return None
-    if table.get("commit") is not None and not isinstance(table.get("commit"), str):
+    commit = table.get("commit")
+    if commit is not None and not (
+            isinstance(commit, str) and COMMIT_PATTERN.fullmatch(commit)):
         return None
     modules = table.get("modules")
     if not isinstance(modules, dict) or not all(
@@ -216,6 +226,11 @@ def main() -> None:
     update.add_argument("--commit", help="commit whose build the updated table describes")
     update.add_argument("--root", type=pathlib.Path, default=pathlib.Path("."))
     args = parser.parse_args()
+    if args.commit is not None and not COMMIT_PATTERN.fullmatch(args.commit):
+        # Writing a non-SHA commit would poison the table: load_table
+        # rejects it as corrupt, so the next run would silently drop the
+        # whole baseline this update just recorded.
+        parser.error("--commit must be a 40-character lowercase Git SHA")
     # is_file, not exists: a directory passed as a log otherwise crashes
     # parse_logs with an IsADirectoryError traceback.
     missing = [str(path) for path in getattr(args, "logs", []) if not path.is_file()]
