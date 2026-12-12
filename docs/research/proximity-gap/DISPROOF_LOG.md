@@ -11,6 +11,18 @@ charge the degree of a nonzero coefficient in the normal directions.
 further. At quarter rate a separate polynomial rank estimate has
 floor $-332$ in the critical linear interval. The [exact local
 ranks](grade-refund-quarter.md) give $11$.
+## 2026-12-12 · Concentrating a product of inverse probabilities
+
+An attempted separation of a divisor coefficient sampled an exponent
+vector with probability proportional to $\prod_i(1+j_i)^{-2}$ and
+charged the reciprocal to one coordinate. For a two-coordinate vector
+$(J,J)$ this charges order $(1+J)^4$ against an individual budget of
+order $(1+J)^2$. A bounded local coefficient need not decay. For
+example the second difference of $(-1)^{\lfloor n/2\rfloor}$ at
+$n=2J$ has absolute value two. The
+[global divisor list proof](paley-divisor-lists.md) eliminates the
+random separation by enumerating only full prime powers from a
+short common list outside the twist support.
 
 ## 2026-12-12 · Extending the four-value test by one more fiber
 

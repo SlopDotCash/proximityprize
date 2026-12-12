@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Signed cancellation past the correction threshold.**
+The [global divisor list argument](paley-divisor-lists.md) uses
+truncated Vojta and Dirichlet nonvanishing at the specified prime.
+For arbitrary fixed lifts, a polynomial-degree field and a fixed
+twist, it bounds the signed four-cycle contribution for every
+fixed squarefree correction exponent below $24/5$. The counting
+threshold is $4$. Longer cycles give restricted equidistribution.
+The [finite Lean file](../../../ArkLib/Research/ProximityGap/Frontier/PaleyDivisorLists.lean)
+checks the inversion and exponent arithmetic. The geometric and
+analytic argument is written and conditional. Large corrections
+still leave the unrestricted Paley problem open.
+
 **2026-12-12 · One quotient for three local degrees.**
 The [shared tangent quotient](half-slope-quotient.md) raises the
 half-successor requirement outside four values to **29,826,145**
