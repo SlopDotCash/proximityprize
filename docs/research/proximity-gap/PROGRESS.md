@@ -1,5 +1,26 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Varying local orders and degrees in Grand lists.**
+On length-$2^{30}$ injective grids at primes at least the BLS
+scalar prime the written lower bounds on first failure increase
+to **350,431,266** at [half rate](adaptive-order.md),
+**599,359,430** at [quarter rate](tilted-quarter.md) and
+**763,031,254** at [eighth rate](strict-graph.md). Lean checks
+how to combine two contact estimates and cancel ranks with
+signed width differences. The geometric population bounds
+and numerical profiles remain outside Lean.
+
+**2026-12-12 · Three Grand MCA lower bounds.**
+At length $2^{30}$ and tolerance $2^{-128}$, on every injective grid
+over a prime field at least as large as the BLS scalar field, the
+written first-failure bounds reach **342,041,825** at half rate,
+**751,431,426** at eighth rate and **859,410,625** at sixteenth rate.
+[The half-rate proof](mca-mixed-orders.md) uses order two to prove
+independence and order three to compute derivatives on the same graph.
+[The two lower rates](mca-signed-minor.md) use a common determinant
+for the surviving factors and their tangent tests. The exact arithmetic
+has been checked separately from the written geometric arguments.
+
 **2026-12-12 · Simultaneous contacts and a third graph degree.**
 On injective grids of length $2^{30}$ at primes at least the BLS
 scalar prime, the written first-failure lower bounds rise to

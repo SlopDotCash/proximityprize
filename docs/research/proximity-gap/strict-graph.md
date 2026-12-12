@@ -3,8 +3,8 @@
 For $n=2^{30}, k=2^{27}$, every injective evaluation grid over a
 prime field $p\ge P_{\rm BLS}$ and every positive interleaving width,
 at most $\lfloor p/2^{128}\rfloor$ words agree with a fixed centre on
-**310,710,576 sites** or more. Thus **763,031,248 errors** are safe
-and the first failure is at least **763,031,249**. This gains 276
+**310,710,571 sites** or more. Thus **763,031,253 errors** are safe
+and the first failure is at least **763,031,254**. This gains 281
 errors over [the decreasing-cap bound](decreasing-cap.md).
 This is a computer-assisted written result. The exact crossing remains open.
 
@@ -149,11 +149,11 @@ of $39527945914409417115869471168088275083$, also covered.
 ## Numerical application
 
 Use [the same supports and tests](decreasing-cap.md#three-stages-of-deletion)
-through Middle at $A=310710576$. The primary margin is $50007904$.
-The minimum Early and Middle margins are $200720581026603243778$
-and $9884946378012645880893188524170$. Replace Final by
+through Middle at $A=310710571$. The primary margin is $49996029$.
+The minimum Early and Middle margins are $200624998806079823583$
+and $9790851688308974593010767726960$. Replace Final by
 $$
- (m,W,v,c,x)=(57800000,69679206,134096000,10888032,60099362).
+ (m,W,v,c,x)=(200000000,241104600,464000000,37674800,207956200).
 $$
 For the surviving triple $(29,18,3)$ use $d=29,\mu=0$ regardless
 of positive-slot degree. At $(28,18,3)$ use $d=28,\mu=11$ when
@@ -173,30 +173,36 @@ Thus only the sign change at $h_j-x_j-1=0$ requires a split.
 Sum $Z_j,jZ_j,X_j$ by residue before forming the integral bounds.
 The lower margins at $d=28,29$ respectively are
 $$
- \frac{23215172437806197405390196073745860417030387549861520}{134217727},
+ \frac{1017071331080567956454004763473785596175925977453488879}{19173961},
  \qquad
- \frac{913280193703761824738257033606460635574100660282663327211}{268435454}.
+ \frac{111962101411682454666164207439845031295627768001078892574815}{19173961}.
 $$
 At $A-1$ the first test has upper margin
-$-7890772021115674015712081151239794961544907332942282/134217727$.
+$-94330436221770066287319065572304431247105553071864102265/268435454$.
 This obstruction is specific to that test.
 
 Use [the previous population formula](decreasing-cap.md#population-and-characteristic)
 at the new $A$ and Final support. The separate case including all
-outside costs rounds up to $152060078985963237230001094250530032200$.
-The bounds $6A\ge n$, $7(A-k)\ge n$, largest starting cap
-$134096000<k-2600$ and selected charges below $10^{44}<p$
-continue to hold. The verifier rechecks the characteristic inequalities.
+outside costs rounds up to $152060078987678874315401251806689323548$.
+The bounds $6A\ge n$, $7(A-k)\ge n$, and selected charges below
+$10^{44}<p$ continue to hold. For the larger Final support check
+[the actual starting levels](differential-cuts.md#which-charts-have-these-level-bounds)
+on the three-dimensional deletion chart. A deleted factor has
+weight at least four, so the aggregate chart caps
+$(\max(s,t+1),t+1)$ are both at least five. The actual Final
+equation therefore fits level $464000000/5=92800000<k-2600$.
+For the earlier supports even the raw caps are below $k-2600$.
+The verifier rechecks the characteristic inequalities.
 
 | Maximizer by last degree | Rounded ceiling |
 |---|---:|
-| $(0,0,0)$ | 23595525575495460986019932633394594329 |
-| $(72,16,1)$ | 150830177942030885600396101351097483791 |
-| $(49,16,2)$ | 152068056168947265238301271664680015336 |
-| $(23,19,3)$ | 152486489621112118960266289188943599772 |
-| $(32,17,4)$ | 150957150943474096146940896944821651924 |
+| $(0,0,0)$ | 75034396622072626904208781011858671299 |
+| $(72,16,1)$ | 150830177943746522185127854531235803924 |
+| $(49,16,2)$ | 152068056170662902171914045619931977029 |
+| $(23,19,3)$ | 152486489622827756032479485358342940539 |
+| $(32,17,4)$ | 150957150945189733256386702172968736021 |
 
-The worst ceiling leaves $1608698000846537468555865337957924713$
+The worst ceiling leaves $1608697999130900396342669168558583946$
 below the minimum sponsor budget. The [verifier](../../../scripts/probes/fourth_order_lists/strict_graph.py)
 checks all four polarizations against covered finite differences,
 159,548 cofactor inequalities, 2,557 ordinary terminals and the

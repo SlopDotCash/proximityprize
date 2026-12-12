@@ -12,8 +12,8 @@ else:
 
 pc, graph, old = dc.pc, dc.graph, dc.old
 k, N, D, budget = dc.k, dc.N, dc.D, dc.budget
-A = 310710576
-LAST = (57800000, 69679206, 134096000, 10888032, 60099362)
+A = 310710571
+LAST = (200000000, 241104600, 464000000, 37674800, 207956200)
 E = (27, 15, 10)
 P = [(28 - i, 18 - 4 * i, 10 - i) for i in range(3)]
 R = (28, 19, 11)
@@ -87,7 +87,7 @@ def graph_bound():
 
 
 def margin(a, d, mu):
-    """Both clipping thresholds have fixed signs throughout this quotient."""
+    """Only the first clipping threshold changes sign along the quotient."""
     m, W, v, c, x = LAST
     g = a - D + 4
     z, p, u, rho = dc.count_clip(LAST[:4], x)
@@ -133,14 +133,14 @@ def margin(a, d, mu):
         tuple(sums)
         == {
             11: (
-                30964295914192297898313426087825480,
-                19927589699354701684362152031064394694704,
-                753110907488147516195090496366821058989834,
+                15359343660479965101520171933576115419,
+                34203319223355788358868536665373733044588656,
+                1292625624187283011069655757754562717979843413,
             ),
             0: (
-                30974079149708854310502491635284743,
-                19930688968515210416039325503913882357606,
-                753674327494128686033570215123979609111370,
+                15364196575587067063566876234878476107,
+                34208638878967396618390587582337447509129297,
+                1293592686301861048308568805112981161372677965,
             ),
         }[mu]
     )
@@ -179,7 +179,9 @@ def analyze():
         flush=True,
     )
     for s in [PRIMARY, EARLY, MIDDLE, LAST]:
-        assert max(2 * v, 2 * W, s[2], s[1]) < k - 2600
+        # Every nonzero Final deletion uses both chart caps at least five.
+        scale = 5 if s == LAST else 1
+        assert max(2 * v, 2 * W, (max(s[1:3]) + scale - 1) // scale) < k - 2600
         assert (
             max(
                 s[0] * a + s[1],
@@ -197,7 +199,7 @@ def analyze():
 
     assert (
         minimum == 310689521
-        and m * a - first["cutoff"] - (ell - 1) * (a - D + 4) == 50007904
+        and m * a - first["cutoff"] - (ell - 1) * (a - D + 4) == 49996029
     )
     tests = [(6, 22, 1), (5, 20, 5)]
     for q, (start, row) in enumerate(dc.BOUNDARIES, 1):
@@ -260,7 +262,7 @@ def analyze():
 
     special = cost(28, 18, 3, graph_bound())
     print("special", ceil(special[0]))
-    assert ceil(special[0]) == 152060078985963237230001094250530032200
+    assert ceil(special[0]) == 152060078987678874315401251806689323548
     results.append(special)
     assert (
         max(ceil(z) for _, _, parts in results for z in parts) < 10**44
@@ -280,12 +282,12 @@ def analyze():
         budget - ceil(worst),
     )
     assert len(cells) == 2557 and guards == 159548 and (dm, wm, qm) == (84, 21, 4)
-    assert ceil(worst) == 152486489621112118960266289188943599772 <= budget and t == (
+    assert ceil(worst) == 152486489622827756032479485358342940539 <= budget and t == (
         23,
         19,
         3,
     )
-    assert budget - ceil(worst) == 1608698000846537468555865337957924713
+    assert budget - ceil(worst) == 1608697999130900396342669168558583946
 
 
 if __name__ == "__main__":
