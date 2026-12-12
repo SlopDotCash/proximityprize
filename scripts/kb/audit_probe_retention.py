@@ -33,13 +33,18 @@ def reference_targets(text: str, by_name: dict[str, list[str]]) -> set[str]:
     to a mention is not part of the filename, so trailing dots and
     hyphens are stripped before lookup.
     """
-    pattern = re.compile(r'[A-Za-z0-9_.-]+')
+    # Evidence filenames may carry Unicode letters or '+' (café.py,
+    # probe_a+b.py); an ASCII-only token pattern splits those names and
+    # the mention never reaches the by-name lookup. Delimiters are
+    # whitespace and the punctuation that wraps a mention in prose,
+    # Markdown links, or code spans.
+    pattern = re.compile(r"[^\s/\\'\"()\[\]{}<>|`]+")
     targets = set()
     for match in pattern.finditer(text):
         token = match.group()
         # Look up the exact token too, so an evidence file whose own name
         # ends in punctuation is still found.
-        for name in {token, token.rstrip('.-')}:
+        for name in {token, token.rstrip('.-,;:!?')}:
             targets.update(by_name.get(name, []))
     return targets
 
