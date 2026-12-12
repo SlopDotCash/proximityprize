@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Quarantine broken Git packages from a restored CI Lake cache before Lake runs."""
+from collections.abc import Sequence
 import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -59,5 +61,17 @@ def repair(root: Path) -> list[str]:
     return repaired
 
 
-if __name__ == '__main__':
+def main(argv: Sequence[str] = ()) -> int:
+    args = list(argv)
+    if args:
+        # No arguments are defined; refuse them instead of silently dropping
+        # a mistyped flag (including --dry-run/--help) and quarantining
+        # cached packages anyway.
+        print('Usage: python3 scripts/repair-lake-cache.py', file=sys.stderr)
+        return 2
     repair(Path(__file__).resolve().parents[1])
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main(sys.argv[1:]))
