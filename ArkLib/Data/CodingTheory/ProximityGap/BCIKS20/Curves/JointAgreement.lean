@@ -79,7 +79,7 @@ theorem RS_exists_bivariate_AB_of_goodCoeffsCurve_card_gt
   have hcoeffA0 : ∀ n : ℕ, ∀ hn : n < e + 1, A0.coeff n = a ⟨n, hn⟩ := by
     intro n hn
     classical
-    simp [A0, Polynomial.coeff_monomial]
+    simp only [A0, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial_apply]
     have hsum :
         (∑ t : Fin (e + 1), (if t = ⟨n, hn⟩ then a t else (0 : F[X]))) = a ⟨n, hn⟩ := by
       simp
@@ -87,7 +87,7 @@ theorem RS_exists_bivariate_AB_of_goodCoeffsCurve_card_gt
   have hcoeffB0 : ∀ n : ℕ, ∀ hn : n < e + deg, B0.coeff n = b ⟨n, hn⟩ := by
     intro n hn
     classical
-    simp [B0, Polynomial.coeff_monomial]
+    simp only [B0, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial_apply]
     have hsum :
         (∑ t : Fin (e + deg), (if t = ⟨n, hn⟩ then b t else (0 : F[X]))) = b ⟨n, hn⟩ := by
       simp
