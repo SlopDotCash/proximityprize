@@ -41,6 +41,30 @@ class UpdateLibrarySurfacesTests(unittest.TestCase):
             self.assertEqual((root / "ArkLib.lean").read_text(), "sentinel\n")
             self.assertEqual((root / "lakefile.toml").read_text(), "no markers\n")
 
+    def test_module_name_collision_blocks_generation_without_writing(self):
+        # ArkLib/Foo.Bar.lean (extension) and ArkLib/Foo/Bar.lean
+        # (canonical) both claim module ArkLib.Foo.Bar; generating would
+        # let the extension glob shadow the canonical module silently.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "ArkLib/Foo").mkdir(parents=True)
+            (root / "ArkLib/Foo/Bar.lean").write_text("module\n")
+            (root / "ArkLib/Foo.Bar.lean").write_text("-- extension\n")
+            (root / "ArkLib.lean").write_text("sentinel\n")
+            (root / "lakefile.toml").write_text(
+                surfaces.BEGIN + "\nold\n" + surfaces.END + "\n")
+            (root / "scripts").mkdir()
+            (root / "scripts/arklib-upstream.json").write_text(
+                json.dumps({"files": ["ArkLib/Foo/Bar.lean"]}))
+            outputs = [b"ArkLib/Foo/Bar.lean\0ArkLib/Foo.Bar.lean\0", ""]
+            with patch.object(surfaces, "ROOT", root), patch.object(
+                    surfaces.subprocess, "check_output", side_effect=outputs):
+                with self.assertRaises(SystemExit) as raised:
+                    surfaces.main()
+            self.assertIn("ArkLib.Foo.Bar", str(raised.exception))
+            self.assertEqual((root / "ArkLib.lean").read_text(), "sentinel\n")
+            self.assertIn("old", (root / "lakefile.toml").read_text())
+
     def test_valid_lakefile_markers_generate_surfaces(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

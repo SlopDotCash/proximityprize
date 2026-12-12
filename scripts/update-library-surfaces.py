@@ -115,6 +115,21 @@ def main() -> int:
             "Tracked ArkLib modules are missing from the worktree; stage the "
             "deletion (git rm) or restore them before generating imports:\n"
             + "\n".join(deleted))
+    # A dot in a file stem separates module components, so two distinct
+    # tracked paths (ArkLib/Foo.Bar.lean and ArkLib/Foo/Bar.lean) can claim
+    # the same module. Generating anyway would let the later extension
+    # library silently shadow the canonical module of that name (or emit a
+    # duplicate import), so refuse before writing anything.
+    by_module: dict[str, list[str]] = {}
+    for path in sorted(tracked):
+        by_module.setdefault(module_name(path), []).append(path)
+    collisions = {module: paths for module, paths in by_module.items()
+                  if len(paths) > 1}
+    if collisions:
+        raise SystemExit(
+            "Tracked ArkLib files claim the same module name:\n" + "\n".join(
+                f"{module}: {', '.join(paths)}"
+                for module, paths in sorted(collisions.items())))
     canonical = {module_name(path) for path in canonical_paths}
     specialized = {path for path in tracked if specialized_path(path)}
     extensions = {module_name(path)
