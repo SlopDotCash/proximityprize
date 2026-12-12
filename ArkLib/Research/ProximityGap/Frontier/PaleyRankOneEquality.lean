@@ -8,11 +8,13 @@ import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Polynomial.Derivative
+import ArkLib.ToMathlib.Polynomial.RootMultiplicity
 
 /-!
 # Arithmetic of equality in the rank-one Paley rectangle bound
 
-The two centered Taylor expansions force a common root of a cubic and
+In the quadratic case the two centered expansions force a common root of a cubic and
 one of three dual obstructions. Integral Bézout identities and bounded
 divisor checks leave exactly one possible prime and pair of sizes.
 -/
@@ -136,6 +138,37 @@ theorem equality_sizes {p m n : ℕ} [Fact p.Prime]
     simpa only [ZMod.val_natCast] using congrArg ZMod.val hz
   obtain ⟨hp, hm'⟩ := ht hm hb hv heq
   exact ⟨hp, hm', by rw [hm'] at he; omega⟩
+
+open Polynomial
+
+/-- Double contacts of the bracket force the second weight to vanish
+when the quotient is nonzero and shorter than the source locator. -/
+theorem bracket_weight {F : Type*} [Field F] (A B : Finset F) (P W : F[X]) (a w : F)
+    (hp : ∀ x ∈ A, P.eval x = 0 ∧ (derivative P).eval x ≠ 0)
+    (hw : W ≠ 0) (hs : W.natDegree < A.card)
+    (hd : P.natDegree + W.natDegree < 2 * B.card)
+    (hc : ∀ y ∈ B, (X - C y)^2 ∣
+      C a * (P * derivative W) - C w * (derivative P * W)) :
+    w = 0 := by
+  let J := C a * (P * derivative W) - C w * (derivative P * W)
+  have hj : J.natDegree ≤ P.natDegree + W.natDegree := by
+    refine (natDegree_sub_le _ _).trans (max_le ?_ ?_)
+    · refine (natDegree_C_mul_le _ _).trans ((natDegree_mul_le).trans ?_)
+      exact Nat.add_le_add_left ((natDegree_derivative_le W).trans (Nat.sub_le _ _)) _
+    · refine (natDegree_C_mul_le _ _).trans ((natDegree_mul_le).trans ?_)
+      exact Nat.add_le_add_right ((natDegree_derivative_le P).trans (Nat.sub_le _ _)) _
+  have hz : J = 0 :=
+    eq_zero_of_natDegree_lt_mul_of_pow_X_sub_C_dvd_at_injOn id B 2 B.card
+      (fun _ _ _ _ h => h) le_rfl hc (hj.trans_lt hd)
+  by_contra hn
+  apply hw
+  refine eq_zero_of_natDegree_lt_card_of_eval_eq_zero' W A ?_ hs
+  intro x hx
+  obtain ⟨he, hd'⟩ := hp x hx
+  have h := congrArg (eval x) hz
+  simpa [J, he, hn, hd'] using h
+
+#print axioms bracket_weight
 
 #print axioms equality_sizes
 

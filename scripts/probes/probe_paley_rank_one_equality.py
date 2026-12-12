@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exact resultant certificates for the two centered Paley expansions."""
 
-from math import comb, isqrt, prod
+from math import comb, gcd, isqrt, prod
 
 from probe_paley_shift_multiplicities import require
 
@@ -113,8 +113,104 @@ def small_cases():
     print(f"Quadratic candidate primes {primes}, surviving sizes {survivors}.")
 
 
+def interpolate(f, degree):
+    """Ascending integer coefficients by Newton differences, padded to degree."""
+    differences = forward([f(t) for t in range(degree+1)])
+    out = [0]*(degree+1)
+    basis, fact = [1], 1
+    for k, a in enumerate(differences):
+        c, rem = divmod(a, fact)
+        require(not rem, ("integer interpolation", k))
+        for i, b in enumerate(basis):
+            out[i] += c*b
+        basis = [x-k*y for x, y in zip([0]+basis, basis+[0])]
+        fact *= k+1
+    require(sum(x*(degree+1)**i for i, x in enumerate(out)) == f(degree+1), "degree")
+    return out
+
+
+def trim(f):
+    a = list(f)
+    while a and not a[-1]:
+        a.pop()
+    require(a, "zero elimination polynomial")
+    return a
+
+
+def strip(f):
+    """Remove X-c only at roots excluded by the size hypotheses."""
+    f = trim(f)
+    for c in (1, 0, -1, -2, -3):
+        while len(f) > 1:
+            z = f[::-1]
+            for i in range(1, len(z)):
+                z[i] += c*z[i-1]
+            if z[-1]:
+                break
+            f = z[-2::-1]
+    return f
+
+
+def K(j, m, n):
+    return (((j-1)*(n+1)-2*m)*prod(m+i for i in range(2, j+1)) +
+            (j+1)*m*prod(i-m*n for i in range(1, j)))
+
+
+def forward_cubic(m, n):
+    x, rem = divmod(K(3, m, n), 2)
+    require(not rem, "primitive cubic")
+    return x
+
+
+def eliminate(i, j):
+    if i == 0:
+        L = trim(interpolate(lambda m: forward_cubic(m, 2*m-3), 5))
+        T = trim(interpolate(lambda m: K(j, 2*m-3, m), 2*j-1))
+        return L, T, abs(resultant(L, T))
+
+    def row(m):
+        return interpolate(lambda n: forward_cubic(m, n), 2)
+
+    def same(m):
+        return interpolate(lambda n: K(i, m, n), i-1)
+
+    def other(m):
+        return interpolate(lambda n: K(j, n, m), j)
+
+    L = strip(interpolate(lambda m: resultant(row(m), same(m)), 5*i-1))
+    T = trim(interpolate(lambda m: resultant(row(m), other(m)), 5*j+1))
+    V = trim(interpolate(lambda m: resultant(same(m), other(m)), 2*i*j+2))
+    return L, T, gcd(resultant(L, T), resultant(L, V))
+
+
+def uniform():
+    primes = {(0, 3): [47, 61], (0, 4): [73, 80749], (0, 5): [3613, 719801],
+              (4, 3): [23, 359, 11813], (4, 4): [23, 359, 33361553],
+              (4, 5): [443, 6596467, 466986071], (5, 3): [47, 2437, 652699],
+              (5, 4): [29, 2053, 323549, 481021, 88186247],
+              (5, 5): [47, 2437, 93083, 3820109, 42627281]}
+    survivors = []
+    for (i, j), candidates in primes.items():
+        L, T, C = eliminate(i, j)
+        require(C > 0, ("no certificate", i, j))
+        for p in [2, 3, 5, 7, 11, 13, 17, 19] + candidates:
+            require(all(p % d for d in range(2, isqrt(p)+1)), ("composite", p))
+            if p >= 23:
+                require(C % p == 0, ("spurious factor", i, j, p))
+                for m in range(3, isqrt((p-3)//2)+1):
+                    if all(sum(a*pow(m, k, p) for k, a in enumerate(f)) % p == 0
+                           for f in (L, T)):
+                        survivors.append((i, j, p, m))
+            while C % p == 0:
+                C //= p
+        require(C == 1, ("missing factor", i, j, C))
+    require(survivors == [(0, 3, 61, 3), (0, 4, 73, 5)], survivors)
+    print(f"Nine eliminations passed, surviving (i, j, p, m) {survivors}.")
+
+
 def examples():
     for p, r, U, V in [(41, 4, (1, 12, 13), (2, 5, 38)),
+                       (61, 6, (1, 48, 57), (2, 10, 28)),
                        (73, 2, (1, 31, 40, 45, 53), (2, 3, 20, 28, 47, 55, 72))]:
         d = (p-1)//r
         require(len(U)*len(V) == d-1, ("equality", p))
@@ -129,4 +225,5 @@ def examples():
 if __name__ == "__main__":
     verify_all_orders()
     small_cases()
+    uniform()
     examples()

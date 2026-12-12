@@ -296,7 +296,13 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Proposal.** At equality in the rank-one degree bound, the two interpolation polynomials are pure powers of opposite locators. Their next coefficients should constrain one another.
 
-**Outcome.** [The centered coefficients](paley-rank-one-equality.md) force simultaneous congruences. In the quadratic case, when both projective sets have size at least four, the sole exceptional sizes are six and eight at $p=73$. In every fixed character order equality fails at all sufficiently large primes. The argument needs exact cancellation at the initial coefficients.
+**Outcome.** [The centered coefficients](paley-rank-one-equality.md) force simultaneous congruences. In the quadratic case, when both projective sets have size at least four, the sole exceptional sizes are six and eight at $p=73$. The Hessian quotient gives another constraint. Across all character orders there are only three exceptional parameter tuples, at $p=41,61,73$. The argument needs exact cancellation at the initial coefficients.
+
+### 42. Keep every column and control many powers of its weight
+
+**Proposal.** Solve the moment equations with weights from narrow prescribed lists, using one shared choice for every power. A large level set might then conflict with the rank of the weighted equations.
+
+**Outcome.** [An additive basis argument](paley-power-lists.md) realizes every choice of targets in the column space, even with independent weighted row spaces. These conditions are available inside any large enough level, so the missing estimate must make additional use of the arithmetic of the labels.
 
 ## The remaining mathematical question
 

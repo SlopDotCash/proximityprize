@@ -104,8 +104,12 @@ class QuotedDeclarationNames(unittest.TestCase):
             "  True\n"
         )
         self.assertEqual(
-            [d["short_name"] for d in decls],
+            [d["name"] for d in decls],
             ["MCAUpperWitness.δStar_le", "Vector.cast_take_append_cast_drop"],
+        )
+        self.assertEqual(
+            [d["short_name"] for d in decls],
+            ["δStar_le", "cast_take_append_cast_drop"],
         )
         self.assertTrue(
             decls[0]["signature"].startswith(
