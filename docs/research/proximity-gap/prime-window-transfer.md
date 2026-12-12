@@ -44,7 +44,11 @@ therefore gives the eighth-rate bound for dimension $2^{27}+1$.
 It improves the threshold upper bound from $55/64$ to
 $914358273/1073741824$ throughout the splitting-prime window below,
 including primes exceptional for the signed construction. The two named
-prize primes exceed this field range. The signed calculation below still
+primes $2^{30}(2^{128}+192)+1$ and $2^{30}(2^{129}+13)+1$ are both
+below $2^{160}$. They fall within the direct theorem's range, outside the
+signed window. Their [specialized MCA bounds](full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields)
+at the exact sponsor dimensions are already stronger. The BLS scalar field
+and the larger sponsor fields exceed this range. The signed calculation below still
 controls its specific resultants, and the analytic transfer also works
 with growing moduli.
 

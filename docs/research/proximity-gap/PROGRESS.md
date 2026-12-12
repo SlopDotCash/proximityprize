@@ -301,7 +301,9 @@ finite field of size at most $2^{181}$. In rate order from half through
 sixteenth they are 486,539,265, 780,140,545, 914,358,273 and 994,050,049.
 The dimension interval also covers the inclusive degree cap $2^{27}$
 in the signed construction below, without any exceptions or analytic
-input. The two named prime fields are larger.
+input. The two named benchmarks are below the cutoff but already have
+[stronger individual bounds](full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields).
+The BLS scalar field and larger sponsor fields exceed the cutoff.
 
 **2026-12-12 · Counting exceptional primes and correcting jet packets.**
 [Prime windows](prime-window-transfer.md) gives an unconditional Lean
