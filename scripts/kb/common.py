@@ -354,11 +354,28 @@ def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[st
 
     fields: dict[str, str] = {}
     i = 0
+    expect_field = True
     while i < len(body):
-        while i < len(body) and (body[i].isspace() or body[i] == ","):
+        while i < len(body) and body[i].isspace():
             i += 1
         if i >= len(body):
             break
+        if body[i] == ",":
+            # A leading or doubled comma is a syntax error in BibTeX;
+            # skipping commas wherever they appeared catalogued it
+            # silently. A trailing comma (expect_field at the end of
+            # the body) stays valid.
+            if expect_field:
+                raise ValueError(
+                    "BibTeX field list contains a stray comma")
+            expect_field = True
+            i += 1
+            continue
+        if not expect_field:
+            raise ValueError(
+                "BibTeX fields must be comma-separated: "
+                f"{body[i:i + 20]!r}")
+        expect_field = False
 
         name_start = i
         while i < len(body) and (body[i].isalnum() or body[i] in "_-"):
