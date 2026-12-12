@@ -453,8 +453,11 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             # Now find the declaration header for this sorry in the full file
             current_decl_header = ""
             current_decl_linenum = 0
-            # Search backwards from the line *before* the sorry
-            for k in range(sorry_line_num - 2, -1, -1):
+            # Search backwards from the sorry's own line: a one-line
+            # declaration (`theorem t : True := by sorry`) carries its header
+            # on that line, and starting one line earlier attributed it to
+            # the previous declaration (or none).
+            for k in range(sorry_line_num - 1, -1, -1):
                 if decl_regex.search(full_file_lines[k]):
                     current_decl_header = full_file_lines[k].strip()
                     current_decl_linenum = k + 1
