@@ -514,6 +514,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [The square-product bound](paley-square-fibers.md) uses weak Bombieri–Lang and a fibered power to get uniformity in the form and twist. For $s$ coordinates from $b$ rational points and squarefree even degree $h>2s+2$ there are $O_{s,h}(b^{\lfloor s/2\rfloor})$ nonzero square products, with any fixed twist. With the external Dirichlet input this extends the Paley library argument to exponential heights. The remaining gap is the transition from rational squares to square residues at a single specified prime.
 
+### 77. Count the odd boundary components of a whole rectangle
+
+**Proposal.** Use the truncated Vojta inequality on the space of labeled configurations. At a collision involving both colors, only an odd number of labels of each color can change the square class. After a generic restriction, every fixed exceptional locus can be excluded even for lifts of unrestricted height.
+
+**Outcome.** [The odd valuation bound](paley-odd-boundary.md) gives conditional concentration $O(m^{-t})$ for the product over $2t$ sampled rows and $2t$ sampled columns, $t\ge2$. It covers every rational twist and a prescribed polynomial range of squarefree parts after shrinking the restriction. The estimate is sharp by pairing. At the original prime the labels never collide, so this does not detect splitting there.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
