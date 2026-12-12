@@ -1,6 +1,5 @@
 """The research umbrella must not silently skip untracked Lean modules."""
 import contextlib
-import os
 import importlib.util
 import io
 import subprocess
@@ -55,6 +54,8 @@ class ResearchUmbrellaUntracked(unittest.TestCase):
         self.assertEqual(updater.module_name(prefix + '2Foo.lean'),
                          'ArkLib.Research.ProximityGap.«2Foo»')
         self.assertEqual(updater.module_name(prefix + 'Foo.Bar.lean'),
+                         'ArkLib.Research.ProximityGap.«Foo.Bar»')
+        self.assertEqual(updater.module_name(prefix + 'Foo/Bar.lean'),
                          'ArkLib.Research.ProximityGap.Foo.Bar')
         self.assertEqual(updater.module_name(prefix + 'where.lean'),
                          'ArkLib.Research.ProximityGap.«where»')
@@ -129,16 +130,20 @@ class ResearchUmbrellaUntracked(unittest.TestCase):
         self.assertEqual(updater.update(self.root), 0)
         self.assertIn('import ArkLib.Research.ProximityGap.Frontier.Tracked', (self.root / updater.TARGET).read_text())
 
-
     def test_non_utf8_filename_is_reported_not_a_traceback(self):
-        frontier = self.root / 'ArkLib/Research/ProximityGap/Frontier'
-        bad = os.fsencode(frontier) + b'/Bad\xffName.lean'
-        with open(bad, 'wb') as handle:
-            handle.write(b'theorem bad : True := trivial\n')
-        git(self.root, 'add', '-A')
+        # APFS rejects non-UTF-8 names on disk. Add the raw path directly
+        # to the temporary Git index so ls-files returns the original bytes.
+        frontier = 'ArkLib/Research/ProximityGap/Frontier'
+        bad = frontier.encode() + b'/Bad\xffName.lean'
+        blob = subprocess.check_output(
+            ['git', 'rev-parse', f'HEAD:{frontier}/Tracked.lean'], cwd=self.root).strip()
+        subprocess.run(
+            ['git', 'update-index', '-z', '--index-info'], cwd=self.root, check=True,
+            input=b'100644 ' + blob + b'\t' + bad + b'\0')
         with contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(updater.update(self.root), 1)
         self.assertIn('not valid UTF-8', err.getvalue())
+        self.assertIn(repr(bad), err.getvalue())
         self.assertFalse((self.root / updater.TARGET).exists())
 
 
