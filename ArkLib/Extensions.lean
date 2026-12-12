@@ -104,6 +104,7 @@ import ArkLib.Extensions.Data.MvPolynomial.SchwartzZippelCounting
 import ArkLib.Extensions.Data.OracleComp.Vector
 import ArkLib.Extensions.Data.Polynomial.Avoidance
 import ArkLib.Extensions.Data.Polynomial.Bivariate
+import ArkLib.Extensions.Data.Polynomial.FrobeniusOrder
 import ArkLib.Extensions.Data.Polynomial.Indicator
 import ArkLib.Extensions.Data.Polynomial.Multivariate.HasseVanishing
 import ArkLib.Extensions.Data.Polynomial.Multivariate.TransverseDirections
