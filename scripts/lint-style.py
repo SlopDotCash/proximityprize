@@ -370,12 +370,51 @@ def long_lines_check(lines, path):
             errors += [(ERR_LIN, line_nr, path)]
     return errors, lines
 
+def is_module_line(line):
+    # The module-system header is the bare `module` command; a trailing
+    # comment (`module -- umbrella`, `module /- umbrella -/`, glued
+    # `module--umbrella`) is still that header, not code. Anything else
+    # after the keyword (`module Foo`, `module /- c -/ def`) is not.
+    stripped = line.strip()
+    if not stripped.startswith("module"):
+        return False
+    rest = stripped[len("module"):]
+    while True:
+        rest = rest.lstrip()
+        if not rest:
+            return True
+        if rest.startswith("--"):
+            return True
+        if not rest.startswith("/-"):
+            return False
+        depth = 0
+        index = 0
+        while index < len(rest):
+            pair = rest[index:index + 2]
+            if pair == "/-":
+                depth += 1
+                index += 2
+                # A doc comment's body starts after `/--` / `/-!`, so an
+                # overlapping `-/` does not close it.
+                if index < len(rest) and rest[index] in "-!":
+                    index += 1
+            elif pair == "-/":
+                depth -= 1
+                index += 2
+                if depth == 0:
+                    break
+            else:
+                index += 1
+        if depth:
+            return False
+        rest = rest[index:]
+
 def import_only_check(lines, path):
     for _, line, is_comment in annotate_comments(lines):
         if is_comment:
             continue
         imports = line.split()
-        if not imports or imports == ["module"]:
+        if not imports or is_module_line(line):
             continue
         while imports and imports[0] in ("public", "meta"):
             imports = imports[1:]
@@ -422,7 +461,7 @@ def regular_check(lines, path):
         if copy_done and line == "\n":
             continue
         words = line.split()
-        if not words or words == ["module"]:
+        if not words or is_module_line(line):
             continue
         # Module-system headers spell imports `public import` /
         # `meta import` (as banned_import_check already knows); only a
@@ -474,7 +513,7 @@ def banned_import_check(lines, path):
         if is_comment:
             continue
         imports = line.split()
-        if not imports or imports == ["module"]:
+        if not imports or is_module_line(line):
             continue
         stripped = imports
         while stripped and stripped[0] in ("public", "meta"):
