@@ -29,6 +29,7 @@ Exit 0 = refutation confirmed (law unsatisfiable in-window at n=32 and n=64).
 
 from __future__ import annotations
 
+import argparse
 import random
 import re
 import sys
@@ -85,15 +86,24 @@ def element_of_order(p: int, n: int) -> int:
 
 def census_primes() -> list[int]:
     row = re.compile(r"^(\d+)\s+\d+\s+[0-9.]+\s+\S+\s+\d+\s+\d+\s+(\d+)\s+")
+    path = HERE / "_out_466_d4_structure.txt"
+    try:
+        lines = path.read_text().splitlines()
+    except OSError as error:
+        sys.exit(f"cannot read census primes file {path}: {error}")
     primes = []
-    for line in (HERE / "_out_466_d4_structure.txt").read_text().splitlines():
+    for line in lines:
         match = row.match(line)
         if match:
             primes.append(int(match.group(1)))
+    if len(primes) != 92:
+        sys.exit(f"expected 92 census K-bad primes in {path}, "
+                 f"found {len(primes)}")
     return primes
 
 
 def main() -> int:
+    primes = census_primes()
     rng = random.Random(466)
     x = sp.symbols("x")
     failures = 0
@@ -119,8 +129,6 @@ def main() -> int:
     print("## 2. n=32 (m=16) window [2^20, 2^22]: unsatisfiability certificate")
     n, m = 32, 16
     lo, hi = n**4, 4 * n**4
-    primes = census_primes()
-    assert len(primes) == 92, f"expected 92 census primes, got {len(primes)}"
     for p in primes:
         assert sp.isprime(p) and p % 32 == 1 and lo <= p <= hi, p
     # odd s: |Res| = a^16+b^16 with |a|>|b|>=1.
@@ -208,4 +216,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     sys.exit(main())
