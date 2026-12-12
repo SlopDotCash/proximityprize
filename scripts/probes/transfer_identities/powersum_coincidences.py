@@ -8,10 +8,24 @@ from pencil_lib import gen_mu, locator_p, mask_to_set
 from verify_sol import prim_root, dependent
 
 args = sys.argv[1:]
-sol = args[0] == "--sol"
+sol = bool(args) and args[0] == "--sol"
 if sol:
     args = args[1:]
-N, d, p = map(int, args[:3])
+if len(args) != 4:
+    sys.exit("usage: powersum_coincidences.py [--sol] N d p file")
+try:
+    N, d, p = map(int, args[:3])
+except ValueError:
+    sys.exit("N, d and p must be integers")
+if N < 2 or N & (N - 1):
+    sys.exit("N must be a power of two >= 2")
+if d < 1:
+    sys.exit("d must be positive")
+if p < 3 or (p - 1) % N:
+    sys.exit("p must be an odd prime with N dividing p - 1")
+import os
+if not os.path.isfile(args[3]):
+    sys.exit(f"not a file: {args[3]}")
 g = pow(prim_root(p), (p - 1) // N, p) if sol else gen_mu(N, p)
 pts = [pow(g, i, p) for i in range(N)]
 seen = set()
@@ -21,7 +35,16 @@ for ln in open(args[3]):
     parts = ln.split()
     if parts[0] == "SOL":
         parts = parts[1:4]
-    masks = tuple(int(x, 16) for x in parts[:3])
+    if len(parts) != 3:
+        sys.exit(f"expected exactly three masks per line, got: {ln.strip()!r}")
+    try:
+        masks = tuple(int(x, 16) for x in parts)
+    except ValueError:
+        sys.exit(f"masks must be hexadecimal: {ln.strip()!r}")
+    if any(m >> N for m in masks):
+        sys.exit(f"mask has exponents outside [0, {N}): {ln.strip()!r}")
+    if any(bin(m).count("1") != d for m in masks):
+        sys.exit(f"each mask must have exactly d={d} exponents: {ln.strip()!r}")
     if tuple(sorted(masks)) in seen:
         continue
     seen.add(tuple(sorted(masks)))
