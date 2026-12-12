@@ -3,10 +3,29 @@
 outside [lo, hi] into an `axiom` with the same statement (no proof, no warning), so that a
 Lean run only reports errors for declarations inside [lo, hi].  DEBUG ONLY: output goes to a
 scratch file outside the worktree and is never landed."""
-import re, sys
+import os, re, sys
 
-src, dst, lo, hi = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
-lines = open(src).read().split('\n')
+# Refuse a destination that is the source itself (the scratch copy
+# would overwrite the tracked file it was copied from), an empty or
+# reversed line window (lo > hi axiomises every declaration), and
+# extra arguments, which were silently dropped.
+if len(sys.argv) != 5:
+    sys.exit("usage: axiomize.py SRC DST LO HI")
+src, dst = sys.argv[1], sys.argv[2]
+try:
+    lo, hi = int(sys.argv[3]), int(sys.argv[4])
+except ValueError:
+    sys.exit(f"LO and HI must be integers, got {sys.argv[3:]!r}")
+if lo < 1 or lo > hi:
+    sys.exit(f"need 1 <= LO <= HI, got LO={lo} HI={hi}")
+if os.path.realpath(src) == os.path.realpath(dst):
+    sys.exit(f"DST must differ from SRC, refusing to overwrite {src}")
+if os.path.isdir(dst):
+    sys.exit(f"DST is a directory: {dst}")
+try:
+    lines = open(src).read().split('\n')
+except OSError as error:
+    sys.exit(f"cannot read SRC {src}: {error}")
 TOP = re.compile(r'^(theorem|lemma|private theorem|private lemma|protected theorem|protected lemma|'
                  r'def|private def|noncomputable def|private noncomputable def|noncomputable|abbrev|'
                  r'instance|structure|class|end|section|namespace|open|variable|set_option|#print|'
@@ -48,5 +67,8 @@ while i < n:
         continue
     out.append(ln)
     i += 1
-open(dst, 'w').write('\n'.join(out))
+try:
+    open(dst, 'w').write('\n'.join(out))
+except OSError as error:
+    sys.exit(f"cannot write DST {dst}: {error}")
 print('wrote', dst)
