@@ -8,6 +8,14 @@
   See [the counterexamples](cubic-variation.md#sharpness-of-the-cutoff).
   The degree-twelve quadratic case can afford these sites since
   their number is bounded by the excess degree.
+## 2026-12-12 · Signed width estimates below area $p$
+
+* **Arbitrary punctures and vertex signs still allow large fourth trace.**
+  At area $0.952p$, a [four-block construction](paley-weighted-trace.md#a-limit-of-the-signed-determinant-estimates)
+  gives sign tables passing the separate interpolation inequalities with
+  limiting fourth trace above $0.63905$. The probe checks all 338 active
+  block tests. This rules out deriving a $0.639$ cap at this area from
+  the separate estimates alone. The construction does not supply field labels.
 
 ## 2026-12-12 · Limits of the invariant slice for lists
 
