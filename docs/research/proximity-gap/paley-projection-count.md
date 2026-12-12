@@ -221,3 +221,55 @@ $\sum_v q_v^{2r}\le d(p-1)+1+o(p)$. Amplification by such copies
 alone cannot force a contradiction with the projection estimate for
 small equal-size restrictions. This leaves open how to exploit the
 actual character values at the exceptional coefficients.
+
+## Exact full coverage with several maps per coefficient
+
+For the same restrictions there is a sharper result than (4).
+Let $L\ge1$ be an integer, and choose up to $L$ projective images of
+$U$ separately for each coefficient vector. For **arbitrary offsets**,
+if $\rho L^{d+2}=o(1)$, at most $d(p-1)+1$ vectors can map all of $X$
+into the respective unions, for sufficiently large $p$. Thus the
+reciprocal construction above is optimal even with this extra freedom.
+
+Suppose more vectors give full coverage. At each row select one
+witnessing map and its label per vector. Fix $d+2$ distinct vectors
+from the family. A witness group is specified by the label and the
+pole on the projective line. We will cover the rows by
+$O(L^{d+2})$ affine hyperplanes in the original space.
+
+First consider rows where all $d+2$ groups are different. Fix the
+chosen maps, at most $L^{d+2}$ possibilities, and choose a minimal
+affine dependence on the vectors. It eliminates $g(x)$ as well as
+$x$, leaving an equation $\sum_i\lambda_i h_i(u_i)=0$. Partition
+the participating indices by equality of their labels. Within each
+part all poles are different, so its rational sum is nonconstant
+by its poles. The restriction property puts one label in a bounded
+set. If there is another part, apply the same property again after
+substituting this label. A constant term can be absorbed by translating
+one remaining projectivity. Since each remaining part is nonconstant
+the new equation is still nonzero. Now at least two outputs are fixed
+up to boundedly many choices, including when all labels were equal.
+Subtracting their equations gives a hyperplane since the vectors differ.
+
+Otherwise choose two vectors $v,w$ from the fixed list with witnesses
+in the same group, at cost $O(L^2)$ choices including the maps.
+Write $h_v=a h_w+b$. We have
+$$
+            (1-a)g(x)+(v-aw)\cdot x=b.
+$$
+If $a=1$ this gives a hyperplane directly. Otherwise on these rows
+$g(x)=b/(1-a)-c\cdot x$, where $c=(v-aw)/(1-a)$.
+The directions of $v-c,w-c$ coincide and both are nonzero.
+Choose $d$ further vectors in the full-coverage family, one at a time,
+avoiding the lines through $c$ already used. At every step at most
+$d(p-1)+1$ vectors are excluded. The choices depend on $c$ and the
+family, independently of the row. For each choice of their witnessing
+maps, at most $L^d$ possibilities, absorb the common translation and
+direction scales into the maps. The [common support argument](#common-support)
+on the resulting $d+1$ distinct homogeneous directions puts all such
+rows on boundedly many hyperplanes.
+
+This proves the stated cover and forces $1\ll\rho L^{d+2}$,
+a contradiction. The argument uses full coverage when choosing
+the additional directions. It does not imply the same statement
+for arbitrary partial copies.

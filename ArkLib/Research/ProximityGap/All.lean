@@ -760,6 +760,7 @@ import ArkLib.Research.ProximityGap.Frontier.MGFGeneralToConvergenceHub
 import ArkLib.Research.ProximityGap.Frontier.MGFToConvergenceHub
 import ArkLib.Research.ProximityGap.Frontier.ManyHeadLocatorMass
 import ArkLib.Research.ProximityGap.Frontier.ManyLineGridPhase
+import ArkLib.Research.ProximityGap.Frontier.ManyTrajectories
 import ArkLib.Research.ProximityGap.Frontier.MaximalSecantCore
 import ArkLib.Research.ProximityGap.Frontier.McaAdaptiveContact
 import ArkLib.Research.ProximityGap.Frontier.McaAdjacentTriangles
@@ -957,7 +958,9 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneEquality
 import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneMoments
 import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneSlack
 import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneUnequal
+import ArkLib.Research.ProximityGap.Frontier.PaleyRatioAffine
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioBalance
+import ArkLib.Research.ProximityGap.Frontier.PaleyRatioDispersion
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioReanchor
 import ArkLib.Research.ProximityGap.Frontier.PaleyRegularCut
 import ArkLib.Research.ProximityGap.Frontier.PaleyRelativeWeights
@@ -1602,6 +1605,7 @@ import ArkLib.Research.ProximityGap.Frontier.ThreeRegimePrimeThreshold
 import ArkLib.Research.ProximityGap.Frontier.ThreeWordAgreement
 import ArkLib.Research.ProximityGap.Frontier.TieredMca
 import ArkLib.Research.ProximityGap.Frontier.TieredSeparantLists
+import ArkLib.Research.ProximityGap.Frontier.TopJetContact
 import ArkLib.Research.ProximityGap.Frontier.ToricGraphMinorTransfer
 import ArkLib.Research.ProximityGap.Frontier.ToricInterpolationKernel
 import ArkLib.Research.ProximityGap.Frontier.TransferParityReduction

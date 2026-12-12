@@ -1,5 +1,26 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Three limits of proposed Grand list improvements
+
+* One unit per zero fails for the [top coefficient](top-jet-contact.md)
+  already at a degree-ten equation of weight nine. Two units are sharp.
+* Polynomiality and regularity alone allow
+  [$\binom{k}{s}$ solutions](trajectory-obstruction.md) in jet order $s$,
+  even with independent Taylor tails. A saving needs more input.
+* At quotient size 128, no single [path and phase class](cubic-path-maximum.md)
+  with 36 chosen nodes exceeds the second named prime's budget.
+  Combining classes over the finite field is a separate issue.
+
+## 2026-12-12 · Limits of the new Grand list tests
+
+* At 723291060 agreements the [half-rate Linear 2 test](stronger-half.md)
+  has negative margin. Its verified slope bound also excludes every
+  smaller agreement count down to $k$ within that fixed test.
+* At 204309248 agreements the [sixteenth-rate Final comparison](graph-sixteenth.md)
+  for $(52,28,4)$ is negative even with the full floor correction.
+  The test also fails at 204309249 if the positive cap drops by only 18.
+  Neither calculation supplies an over-budget list.
+
 ## 2026-12-12 · Limits on the shifted interpolation comparisons
 
 * The [half-rate Linear test](adaptive-order.md#limit-of-these-fixed-tests)

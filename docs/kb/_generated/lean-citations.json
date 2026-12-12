@@ -1,8 +1,8 @@
 {
   "counts": {
-    "files_with_citations": 1646,
+    "files_with_citations": 1648,
     "keys_cited": 98,
-    "total_citation_edges": 2146
+    "total_citation_edges": 2149
   },
   "files": {
     "ArkLib/Commitments/Functional/Basic.lean": [
@@ -1779,6 +1779,9 @@
     "ArkLib/Data/CodingTheory/ProximityGap/LineDichotomy.lean": [
       "ABF26",
       "BCIKS20"
+    ],
+    "ArkLib/Data/CodingTheory/ProximityGap/LinePairCooccurrenceBound.lean": [
+      "BKS18"
     ],
     "ArkLib/Data/CodingTheory/ProximityGap/LinearizedPolynomialHasse.lean": [
       "ABF26"
@@ -5422,6 +5425,10 @@
     "ArkLib/ToMathlib/ToyStep4.lean": [
       "ABF26"
     ],
+    "ArkLib/ToMathlib/UMSubspaceDesignProof.lean": [
+      "GW13",
+      "KSY14"
+    ],
     "ArkLib/ToMathlib/UnifiedExtractionTarget.lean": [
       "BCIKS20"
     ],
@@ -6535,6 +6542,7 @@
     ],
     "BKS18": [
       "ArkLib/Data/CodingTheory/ProximityGap/LineDecoding.lean",
+      "ArkLib/Data/CodingTheory/ProximityGap/LinePairCooccurrenceBound.lean",
       "ArkLib/Extensions/Data/CodingTheory/ProximityGap/Errors.lean",
       "ArkLib/Research/ProximityGap/Hab25Core.lean"
     ],
@@ -7265,7 +7273,8 @@
       "ArkLib/Data/CodingTheory/ProximityGap/GWInterpolation.lean",
       "ArkLib/Data/CodingTheory/ProximityGap/GWKernelReduction.lean",
       "ArkLib/Data/CodingTheory/ReedSolomon/Multiplicity.lean",
-      "ArkLib/ToMathlib/CZ25DimensionCountProof.lean"
+      "ArkLib/ToMathlib/CZ25DimensionCountProof.lean",
+      "ArkLib/ToMathlib/UMSubspaceDesignProof.lean"
     ],
     "GWZC19": [
       "ArkLib/Data/CodingTheory/ProximityGenerator/ZeroEvading.lean",
@@ -7505,7 +7514,8 @@
       "ArkLib/Research/ProximityGap/LegacyWorkbench.lean"
     ],
     "KSY14": [
-      "ArkLib/Data/CodingTheory/ReedSolomon/Multiplicity.lean"
+      "ArkLib/Data/CodingTheory/ReedSolomon/Multiplicity.lean",
+      "ArkLib/ToMathlib/UMSubspaceDesignProof.lean"
     ],
     "KZG10": [
       "ArkLib/Commitments/Functional/KZG/Basic.lean",

@@ -95,6 +95,17 @@ verification steps.
    [rank test](saturated-contact.md) exact. The same argument supplies
    a counterexample to specializing the centre before taking the rank.
 
+## Sharp results in restricted families
+
+[Dyadic punctures](dyadic-punctures.md) keep a growing number of
+errors in a coset. This gives an exact first failure at $n-k-1$
+in a range of very large fields. At quotient size 128 the
+[cubic path maximum](cubic-path-maximum.md) determines the limit
+of a single path class. Neither determines the worst list on the
+production grids. A [trajectory obstruction](trajectory-obstruction.md)
+explains why polynomiality without hit information cannot remove
+an entire power of $k$ from the regular count.
+
 ## What still needs a proof
 
 For every smooth length-$2^{30}$ domain over a prime field
@@ -104,10 +115,10 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,431,266 | 524,287,967 |
+| 1/2 | 350,450,764 | 524,287,967 |
 | 1/4 | 599,359,430 | 794,820,609 |
 | 1/8 | 763,031,254 | 931,135,489 |
-| 1/16 | 869,430,823 | 1,002,438,657 |
+| 1/16 | 869,432,576 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
@@ -119,19 +130,20 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-At [half rate](adaptive-order.md) we increase the interpolation
-order on a fixed set of sites where a miss costs a root. This
-extends the [two variation orders](volume-half.md) through degree
-thirteen. A [volume estimate](graded-volume.md) accounts for
-common base points in the degree-fifteen case.
+At [half rate](stronger-half.md) a weighted bound on a
+[top coefficient](top-jet-contact.md) controls degree ten.
+We vary the interpolation order both on and off a fixed set
+of sites and use [two further volume estimates](graded-cells.md)
+for isolated regular trajectories.
 At [quarter rate](tilted-quarter.md) a change of grading makes
 one of the two branches of the final quadratic affordable.
 At [eighth rate](strict-graph.md) a third cap on the
 [finite Taylor graph](finite-taylor-graph.md) controls the number
 of positive-order factors removed at each step of the
 [last quotient](decreasing-cap.md).
-At [sixteenth rate](finite-sixteenth.md) the same subtraction works
-through last degree seven using a [fixed offset](separant-ladder.md#arbitrary-base-varieties). The [earlier multiplicity](primary-multiplicity.md)
+At [sixteenth rate](graph-sixteenth.md) two quartic equations
+use a third cap for small positive degree and a proper intersection
+on the [separant ladder](separant-ladder.md) for larger degree. The [earlier multiplicity](primary-multiplicity.md)
 and [indicial bounds](indicial-list.md) give additional estimates
 under different hypotheses.
 The [multiaffine obstruction](multiaffine-contact.md) rules out
@@ -144,7 +156,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350431266,524287870]$. A candidate first failure $e$ still requires
+$[350450764,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not

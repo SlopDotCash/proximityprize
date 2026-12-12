@@ -82,6 +82,47 @@ theorem one_color {C : Type*} (two : ∀ z : F, z + z = 0) (f : Finset ι → F)
   rw [hs j (mem_of_mem_erase hj)]
   exact hx
 
+/-- For each unused index with two distinct available colors, a nonzero
+coefficient forces a nonzero mixed replacement involving that index.
+A bad choice of color would leave a constant word after one erasure.
+Two bad choices cannot coexist when the original word has length ≥ 3. -/
+theorem mixed_replacement {C : Type*} (two : ∀ z : F, z + z = 0)
+    (f : Finset ι → F) (color : ι → C) (S : Finset ι) (hS : 3 ≤ S.card)
+    (x y : ι) (hx : x ∉ S) (hy : y ∉ S) (hd : color x ≠ color y)
+    (hn : step f S ≠ 0) :
+    ∃ z, (z = x ∨ z = y) ∧ ∃ i ∈ S, (∃ j ∈ S.erase i, color z ≠ color j) ∧
+      step f (insert z (S.erase i)) ≠ 0 := by
+  classical
+  have choose : ∃ z, (z = x ∨ z = y) ∧
+      ∀ i ∈ S, ∃ j ∈ S.erase i, color z ≠ color j := by
+    by_cases good : ∀ i ∈ S, ∃ j ∈ S.erase i, color x ≠ color j
+    · exact ⟨x, Or.inl rfl, good⟩
+    push Not at good
+    obtain ⟨i, hi, he⟩ := good
+    refine ⟨y, Or.inr rfl, ?_⟩
+    intro j hj
+    have hp : ((S.erase i).erase j).Nonempty := by
+      rw [← card_pos]
+      by_cases h : j ∈ S.erase i
+      · rw [card_erase_of_mem h, card_erase_of_mem hi]
+        omega
+      · rw [erase_eq_of_notMem h, card_erase_of_mem hi]
+        omega
+    obtain ⟨k, hk⟩ := hp
+    obtain ⟨hkj, hki⟩ := mem_erase.mp hk
+    refine ⟨k, mem_erase.mpr ⟨hkj, mem_of_mem_erase hki⟩, ?_⟩
+    exact fun h => hd ((he k hki).trans h.symm)
+  obtain ⟨z, hz, hm⟩ := choose
+  have hfree : z ∉ S := by
+    rcases hz with rfl | rfl
+    · exact hx
+    · exact hy
+  refine ⟨z, hz, ?_⟩
+  by_contra! h
+  exact hn (recover two f S z hfree fun i hi => h i hi (hm i hi))
+
+#print axioms mixed_replacement
+
 #print axioms one_color
 #print axioms step_insert
 #print axioms step_step

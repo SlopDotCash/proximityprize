@@ -557,10 +557,11 @@ def lint_source_metadata(reference_keys: set[str]) -> list[str]:
     # metadata -- a paper's source_metadata may point straight at it and
     # source_metadata_ok accepts it -- so globbing only */metadata.yml
     # left it entirely unlinted, like the .MD paper pages before.
+    key_dirs = sorted(path for path in SOURCES_DIR.iterdir() if path.is_dir()) \
+        if SOURCES_DIR.is_dir() else []
     metadata_paths = sorted(
         path
-        for key_dir in (SOURCES_DIR.iterdir() if SOURCES_DIR.is_dir() else [])
-        if key_dir.is_dir()
+        for key_dir in key_dirs
         for path in key_dir.iterdir()
         if path.is_file() and path.name.lower() in ("metadata.yml", "metadata.yaml")
     )
@@ -578,6 +579,22 @@ def lint_source_metadata(reference_keys: set[str]) -> list[str]:
                 "Duplicate source metadata files in "
                 f"{directory.relative_to(REPO_ROOT)}: {names}; keep one spelling"
             )
+    # Two key directories differing only by case (Smith2020 beside
+    # smith2020) collide on case-insensitive filesystems and scaffold
+    # refuses to scaffold beside either spelling, yet each linted clean
+    # when references.json carried both spellings as entries. The
+    # duplicate paper-page check already rejects the analogous pair.
+    seen_dirs: dict[str, Path] = {}
+    for key_dir in key_dirs:
+        folded = key_dir.name.casefold()
+        if folded in seen_dirs:
+            errors.append(
+                f"Duplicate source directory for {key_dir.name}: "
+                f"{seen_dirs[folded].relative_to(REPO_ROOT)} and "
+                f"{key_dir.relative_to(REPO_ROOT)}"
+            )
+        else:
+            seen_dirs[folded] = key_dir
     for metadata_path in metadata_paths:
         text = _read_utf8(metadata_path, errors)
         if text is None:
@@ -1045,13 +1062,16 @@ def main() -> int:
     """Entry point."""
 
     args = parse_args()
-    bib_path = args.bib.resolve()
-    if args.use_generated_indexes:
-        reference_keys = load_reference_keys(args.references_json.resolve(), bib_path)
-        cited_keys = load_cited_keys(args.citations_json.resolve())
-    else:
-        reference_keys = load_reference_keys_from_bib(bib_path)
-        cited_keys = extract_cited_keys(DEFAULT_LEAN_ROOT, reference_keys)
+    try:
+        bib_path = args.bib.resolve()
+        if args.use_generated_indexes:
+            reference_keys = load_reference_keys(args.references_json.resolve(), bib_path)
+            cited_keys = load_cited_keys(args.citations_json.resolve())
+        else:
+            reference_keys = load_reference_keys_from_bib(bib_path)
+            cited_keys = extract_cited_keys(DEFAULT_LEAN_ROOT, reference_keys)
+    except (OSError, ValueError, RuntimeError) as error:
+        raise SystemExit(f"Cannot load kb lint inputs: {error}") from error
 
     errors, warnings, page_keys = lint_paper_pages(reference_keys)
     errors.extend(lint_duplicate_canonical_urls())

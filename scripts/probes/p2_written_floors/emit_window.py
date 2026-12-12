@@ -7,6 +7,7 @@ usage: emit_window.py RATE E HDIV PREFIX [--anchor] [--r1 19,20] [--r2 24:50] [-
 """
 import argparse
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -41,13 +42,29 @@ def main():
         ap.error('HDIV must be positive: hdiv 0 divides by zero')
     if a.pmax < 0:
         ap.error('--pmax must be non-negative: a negative value searches no levels')
+    if a.dv1 < 0 or a.dv2 < 0:
+        ap.error('--dv1/--dv2 must be non-negative: a negative drop searches nothing')
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_']*", a.prefix):
+        ap.error('PREFIX must be a Lean identifier: it is emitted verbatim '
+                 'into definition names')
+    for name, spec in (('--r1', a.r1), ('--u1', a.u1), ('--r2', a.r2), ('--u2', a.u2)):
+        try:
+            values = parse_range(spec)
+        except ValueError as error:
+            ap.error(str(error))
+        if name in ("--r1", "--r2") and 0 in values:
+            ap.error(f'{name} orders must be positive')
     rate, e, pmax = a.rate, a.e, a.pmax
-    n, d, t, H, c, J, caps = window_params(rate, e, a.hdiv, pmax)
+    try:
+        n, d, t, H, c, J, caps = window_params(rate, e, a.hdiv, pmax)
+    except ValueError as error:
+        ap.error(str(error))
     rows = []
     for p in range(pmax + 1):
         best, cap, _ = search(rate, e, p, parse_range(a.r1), parse_range(a.u1), a.dv1,
                               parse_range(a.r2), parse_range(a.u2), a.dv2, a.anchor, a.hdiv, pmax)
-        assert best is not None, ('level fails', p)
+        if best is None:
+            ap.error(f'no certificate found at level {p} in this search')
         rows.append(best)
         print(f'-- p={p}: max {best[0]:,} slack {BUDGET - best[0]:,} at {best[6]}', file=sys.stderr)
     prims = [r[1] for r in rows]
@@ -56,7 +73,8 @@ def main():
     lvs = [r[4] for r in rows]
     chk = check_window_anchored if a.anchor else check_window
     overall, caps2, J2, c2, char = chk(rate, e, H, pmax, prims, comps, Ls, lvs, verbose=False)
-    assert caps2 == caps and J2 == J and c2 == c
+    if (caps2, J2, c2) != (caps, J, c) or overall != max(row[0] for row in rows):
+        ap.error("the independent window check disagrees with the search")
     print('# Python (final_windows.py)')
     print(f'dict(rate={rate}, e={e:_}, H={e:_} // {a.hdiv} + 1, pmax={pmax},')
     print(f'     prims={prims},')
