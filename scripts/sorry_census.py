@@ -580,6 +580,41 @@ def main() -> int:
     )
     args = ap.parse_args()
 
+    baseline: set[tuple[str, str]] = set()
+    entries: list[dict] = []
+    provenance = None
+    if (args.baseline.exists() or args.baseline.is_symlink()) and not args.baseline.is_file():
+        ap.error(f"sorry baseline must be a regular file: {args.baseline}")
+    if args.baseline.is_file():
+        try:
+            data = json.loads(args.baseline.read_text())
+        except (OSError, ValueError, RecursionError) as error:
+            ap.error(f"cannot read sorry baseline {args.baseline}: {error}")
+        entries = data.get("holes") if isinstance(data, dict) else None
+        if not isinstance(entries, list) or not all(
+                isinstance(entry, dict)
+                and isinstance(entry.get("file"), str) and entry["file"].strip()
+                and isinstance(entry.get("decl"), str) and entry["decl"].strip()
+                for entry in entries):
+            ap.error(
+                f"sorry baseline {args.baseline} must be an object with a "
+                '"holes" list of {"file", "decl"} entries')
+        # Inherited debt applies only to the exact upstream blob. Adding a hole
+        # to an already listed declaration changes its file digest and fails.
+        from forbidden_tokens import InheritedSourcePolicy
+        provenance = InheritedSourcePolicy(args.root.expanduser())
+        baseline = {(e["file"], e["decl"]) for e in entries}
+
+    if args.out:
+        try:
+            if args.out.resolve() == args.baseline.resolve():
+                ap.error("--out would overwrite the sorry baseline")
+            if (args.out.is_symlink() or args.out.suffix.casefold() == ".lean"
+                    or (args.out.exists() and (
+                        not args.out.is_file() or args.out.stat().st_nlink > 1))):
+                ap.error(f"--out must be an unlinked report file: {args.out}")
+        except (OSError, RuntimeError) as error:
+            ap.error(f"cannot check --out: {error}")
     try:
         rows = census(args.root.expanduser())
     except FileNotFoundError as error:
@@ -590,18 +625,6 @@ def main() -> int:
         args.out.write_text(json.dumps(out, indent=1))
         print(f"wrote {args.out}")
     print(json.dumps(out["summary"], indent=2))
-
-    baseline: set[tuple[str, str]] = set()
-    entries: list[dict] = []
-    provenance = None
-    if args.baseline.is_file():
-        data = json.loads(args.baseline.read_text())
-        # Inherited debt applies only to the exact upstream blob. Adding a hole
-        # to an already listed declaration changes its file digest and fails.
-        from forbidden_tokens import InheritedSourcePolicy
-        provenance = InheritedSourcePolicy(args.root.expanduser())
-        entries = data["holes"]
-        baseline = {(e["file"], e["decl"]) for e in entries}
 
     holes = [r for r in rows if r["kind"] == "hole"]
     def inherited(row: dict) -> bool:

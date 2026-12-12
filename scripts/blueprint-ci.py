@@ -548,6 +548,10 @@ def main():
         "command", choices=("render", "wait-for-success", "stage-artifact", "self-test"))
     parser.add_argument("output", nargs="?", type=Path)
     arguments = parser.parse_args()
+    if arguments.output is not None and arguments.command != "stage-artifact":
+        # Only stage-artifact takes an output directory; dropping a stray
+        # one let a mistyped render/wait invocation run anyway.
+        parser.error(f"{arguments.command} does not take an output argument")
     if arguments.command == "self-test":
         suite = unittest.defaultTestLoader.loadTestsFromTestCase(BlueprintCITests)
         return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1

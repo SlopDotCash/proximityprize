@@ -190,7 +190,13 @@ def main():
         if len(sys.argv) == 2:
             raise SystemExit(
                 "usage: probe_johnson_budget_ladder.py [--search BETA...]")
-        betas = [int(beta) for beta in sys.argv[2:]]
+        try:
+            betas = [int(beta) for beta in sys.argv[2:]]
+        except ValueError:
+            raise SystemExit(
+                "usage: probe_johnson_budget_ladder.py [--search BETA...]")
+        if len(set(betas)) != len(betas):
+            raise SystemExit("beta values must not repeat")
         if any(beta < 0 for beta in betas):
             raise SystemExit("beta must be non-negative")
         for beta in betas:

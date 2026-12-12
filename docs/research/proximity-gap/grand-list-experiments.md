@@ -106,7 +106,7 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 |---|---:|---:|
 | 1/2 | 350,423,826 | 524,287,967 |
 | 1/4 | 599,233,688 | 794,820,609 |
-| 1/8 | 763,010,403 | 931,135,489 |
+| 1/8 | 763,030,973 | 931,135,489 |
 | 1/16 | 869,430,823 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
@@ -125,9 +125,9 @@ uses two perturbations of the Taylor base locus and a
 [cubic variation](cubic-variation.md), including repeated factors.
 At [quarter rate](quarter-cuts.md) three successive
 auxiliaries reduce the remaining quadratic degree.
-At [eighth rate](finite-taylor-graph.md) a single graph retains enough
-Taylor functions for all the derivative cuts. Subtracting jets at
-common base points reduces the degree charged for each cubic.
+At [eighth rate](decreasing-cap.md) we bound the degree on a
+[finite Taylor graph](finite-taylor-graph.md) and track the number of
+positive-order factors removed at each step of the last quotient.
 At [sixteenth rate](finite-sixteenth.md) the same subtraction works
 through last degree seven using a [fixed offset](separant-ladder.md#arbitrary-base-varieties). The [earlier multiplicity](primary-multiplicity.md)
 and [indicial bounds](indicial-list.md) give additional estimates
