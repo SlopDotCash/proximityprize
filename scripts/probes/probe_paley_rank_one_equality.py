@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact resultant certificates for the two centered Paley expansions."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb, gcd, isqrt, prod
 
 from probe_paley_shift_multiplicities import require
