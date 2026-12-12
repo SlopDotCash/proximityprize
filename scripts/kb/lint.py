@@ -531,9 +531,13 @@ def without_fenced_blocks(text: str) -> str:
     fence: tuple[str, int] | None = None
     in_html_comment = False
     code_span_run = 0
+    in_indented_code = False
+    previous_blank = True
     lines = text.splitlines()
     for line_index, line in enumerate(lines):
         kept_seed = ""
+        was_blank = previous_blank
+        previous_blank = not line.strip()
         if fence is None and code_span_run:
             # Inside a code span opened on an earlier line: a `<!--`
             # here is literal text. A blank line ends the paragraph (and
@@ -555,6 +559,21 @@ def without_fenced_blocks(text: str) -> str:
                 # Fall through with the remainder; prefix is kept below
                 # by seeding the comment-stripping loop with it.
                 kept_seed = prefix
+        if fence is None and not in_html_comment and not code_span_run:
+            # An indented code block (four or more columns after a blank
+            # line; it cannot interrupt a paragraph) is literal text: a
+            # `<!--` documenting the comment syntax there opens no
+            # comment, and treating it as one swallowed every heading
+            # after the block.
+            indent_columns = len(
+                line[: len(line) - len(line.lstrip(" \t"))].expandtabs(4)
+            )
+            if in_indented_code or (indent_columns >= 4 and was_blank):
+                if not line.strip() or indent_columns >= 4:
+                    in_indented_code = True
+                    visible.append(line)
+                    continue
+                in_indented_code = False
         if fence is None:
             # Strip HTML comment spans (possibly several per line, possibly
             # spanning lines) before fence/heading detection, so a fence
@@ -736,6 +755,42 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
     return errors, warnings, page_keys
 
 
+
+_UNRESERVED = frozenset(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
+)
+
+
+def _normalize_percent(text: str) -> str:
+    """Decode percent-encoded unreserved chars; uppercase the rest.
+
+    ``%7E`` is ``~`` (RFC 3986 normalization), while a reserved
+    encoding such as ``%2F`` stays encoded -- it is not a separator --
+    with its hex case folded (``%2f`` is ``%2F``).
+    """
+    def replace(match: re.Match[str]) -> str:
+        char = chr(int(match.group(1), 16))
+        return char if char in _UNRESERVED else "%" + match.group(1).upper()
+
+    return re.sub(r"%([0-9A-Fa-f]{2})", replace, text)
+
+
+def _remove_dot_segments(path: str) -> str:
+    """RFC 3986 dot-segment removal: ``/a/./b`` and ``/a/c/../b`` are ``/a/b``."""
+    output: list[str] = []
+    for segment in path.split("/"):
+        if segment == ".":
+            continue
+        if segment == "..":
+            if output and output != [""]:
+                output.pop()
+            continue
+        output.append(segment)
+    result = "/".join(output)
+    if path.startswith("/") and not result.startswith("/"):
+        result = "/" + result
+    return result
+
 def _canonical_url_key(url: str) -> str:
     """Comparison key for duplicate detection.
 
@@ -755,19 +810,21 @@ def _canonical_url_key(url: str) -> str:
     if not parts.netloc:
         return url.rstrip("/")
     # A trailing dot is the fully-qualified spelling of the same host.
-    host = (parts.hostname or "").lower().removesuffix(".")
+    host = _normalize_percent(parts.hostname or "").lower().removesuffix(".")
     if ":" in host:
         host = f"[{host}]"
     default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())
     netloc = host if port in (None, default_port) else f"{host}:{port}"
     if parts.username:
-        auth = parts.username
+        auth = _normalize_percent(parts.username)
         if parts.password:
-            auth += f":{parts.password}"
+            auth += f":{_normalize_percent(parts.password)}"
         netloc = f"{auth}@{netloc}"
+    path = _remove_dot_segments(_normalize_percent(parts.path))
     return urlunsplit((
-        parts.scheme.lower(), netloc, parts.path.rstrip("/"),
-        parts.query, parts.fragment,
+        parts.scheme.lower(), netloc, path.rstrip("/"),
+        _normalize_percent(parts.query),
+        _normalize_percent(parts.fragment),
     ))
 
 
