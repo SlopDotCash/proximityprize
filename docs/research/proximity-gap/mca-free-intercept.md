@@ -11,7 +11,7 @@ received pair** with the following properties.
 
 * More than $\lfloor p/2^{128}\rfloor$ distinct labels are bad at
   $132m$ hits, even after deleting any $2^{44}$ of the designated labels.
-* Among the eligible messages below, the maximum number of hits at
+* Among the eligible messages below, the maximum number of hits
   across all labels and messages is **exactly $132m$**. This includes every polynomial
   of degree below $k$ whose product by a fixed cubic has exponents
   in residues $0$ through $162569$ modulo $m$.
@@ -22,8 +22,8 @@ received pair** with the following properties.
   $K(V'/V')=K(X)$, over the algebraic closure $K$. The homogeneous
   gcd of $V$ is one, so there is no common agreement site.
 * Without any restriction on the message, a score of $132m+1$
-  would require **at least 130,053 hits outside every choice of
-  133 fibers**.
+  would require **at least 8,388,599 hits outside every choice of
+  133 fibers** by the [power graph argument](mca-diagonal.md#consequences-for-the-mca-problem).
 
 The first assertion is an unrestricted construction. The exact
 maximum and the reselection result refer to this pair and a class
@@ -819,6 +819,10 @@ over subsets of any 133 fibers gives at least
 $\lceil133(m-3)/129\rceil=4324357$ discrepancies there.
 The repair at $c$ can restore just one hit. To reach $132m+1$
 requires at least $4324357-m=130053$ hits outside that set.
+Keeping all five extra fibers in the interpolation at once gives
+the stronger [bound of 8,388,599](mca-diagonal.md#consequences-for-the-mca-problem)
+in the statement. The smaller estimate has the separate Lean
+check below.
 
 ## Verification boundary
 

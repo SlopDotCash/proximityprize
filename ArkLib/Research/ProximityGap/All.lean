@@ -743,6 +743,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaAllPencils
 import ArkLib.Research.ProximityGap.Frontier.McaCommonDenominator
 import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
 import ArkLib.Research.ProximityGap.Frontier.McaConditioning
+import ArkLib.Research.ProximityGap.Frontier.McaDiagonal
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaFiberCompression
 import ArkLib.Research.ProximityGap.Frontier.McaFiberValues

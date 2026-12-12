@@ -70,6 +70,13 @@ With the specified denominator and repetition bound the first
 failure is exactly **520,091,245** errors. Lean checks the
 [shared site count and group-pair bound](../../../ArkLib/Research/ProximityGap/Frontier/McaAllPencils.lean).
 The phase and path estimates use external certificates.
+[Interpolation on a power graph](mca-diagonal.md) bounds agreement
+with arbitrary low-degree templates on each fiber. A counterexample
+at equality explains why the degree condition is strict. For the
+free-intercept pair, any unrestricted message improving the score
+must achieve at least 8,388,599 hits outside every 133 fibers.
+Lean checks the [resultant obstruction](../../../ArkLib/Research/ProximityGap/Frontier/McaDiagonal.lean)
+given the reduced interpolant bounds.
 The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
