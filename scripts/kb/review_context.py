@@ -17,7 +17,7 @@ def load_json(path: Path) -> dict[str, object]:
 
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         raise ValueError(f"{path}: {error}") from error
     if not isinstance(payload, dict):
         # Every consumer calls .get on the payload; a top-level list
@@ -254,8 +254,16 @@ def main() -> int:
 
     args = parse_args()
     try:
-        citations_payload = load_json(args.citations_json.resolve())
-        references_payload = load_json(args.references_json.resolve())
+        citations_payload = load_json(args.citations_json)
+        references_payload = load_json(args.references_json)
+        files = citations_payload.get("files")
+        if not isinstance(files, dict) or not all(
+                isinstance(keys, list) and all(isinstance(key, str) for key in keys)
+                for keys in files.values()):
+            raise ValueError(f"{args.citations_json}: expected a files object listing citation keys")
+        entries = references_payload.get("entries")
+        if not isinstance(entries, dict) or not all(isinstance(v, dict) for v in entries.values()):
+            raise ValueError(f"{args.references_json}: expected an entries object of references")
     except (OSError, ValueError) as error:
         raise SystemExit(
             f"Cannot load generated KB JSON: {error}") from error

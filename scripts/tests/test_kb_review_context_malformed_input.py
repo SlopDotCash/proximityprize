@@ -30,6 +30,22 @@ class MalformedInputTests(unittest.TestCase):
             self.assertNotIn("Traceback", result.stderr)
             self.assertIn("nope.json", result.stderr)
 
+    def test_malformed_nested_records_refused_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            citations = Path(tmp) / "citations.json"
+            references = Path(tmp) / "references.json"
+            for files, entries, marker in [
+                    ('{"files": {"A.lean": [true]}}', '{"entries": {}}', citations),
+                    ('{"files": {}}', '{"entries": {"K": 1}}', references),
+                    ("[" * 2000 + "]" * 2000, '{"entries": {}}', citations)]:
+                with self.subTest(filename=marker):
+                    citations.write_text(files, encoding="utf-8")
+                    references.write_text(entries, encoding="utf-8")
+                    result = self.run_context(citations, references)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertIn(marker.name, result.stderr)
+
     def test_invalid_json_refused_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:
             citations = Path(tmp) / "citations.json"
