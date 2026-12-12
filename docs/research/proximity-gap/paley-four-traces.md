@@ -50,22 +50,18 @@ where $k-2$ entries have modulus one, $e$ have modulus $p^{-1/2}$ and the rest a
 
 Indeed take the smooth projective curve given by the square root of the monic product of the $k$ odd factors. Its genus is $(k-2)/2$ and it has two points at infinity. Its zeta numerator has $k-2$ reciprocal roots of modulus $\sqrt p$, giving the same normalized eigenvalues in all four traces by the [curve zeta formula and Weil theorem](https://www.math.tau.ac.il/~rudnick/papers/acta2010.pdf#page=1). Each deleted even site removes a sign raised to the $j$th power, adding that sign divided by $\sqrt p$ to the eigenvalue list. There is room to pad since $k+2e\le2r$.
 
-Write $x_i=\Re z_i$, $y_i=\Re(z_i^2)$, $e_i=1-|z_i|^2$, and use a bar for the average over $i$. Put $u=\bar x=-X/D$, $v=\bar y=-Y/D$, $\lambda=D/d$. Assume $p\ge4\lambda^2$. We use
-$$
- 2x_i^2=1-e_i+y_i,\qquad 2x_i y_i=\Re(z_i^3)+x_i(1-e_i),\qquad
- 2y_i^2=|z_i|^4+\Re(z_i^4).
-$$
-Because $|u|\le1$ and $|x_i|\le p^{-1/2}$ whenever $e_i\ne0$, we have
-$\lambda u\,\overline{xe}\le\bar e/2$. Expanding a nonnegative square now gives
+Write $z=x+iw$, $y=\Re(z^2)$. For **every** $|z|\le1$ there is a nonnegative defect
 $$
 \begin{aligned}
- 0&\le \overline{((x-u)-\lambda u(y-v))^2}\\
-  &\le (1+v)/2-(1+\lambda)u^2
-       +\lambda u Z/D+2\lambda u^2 v
-       +\lambda^2 u^2((1-T/D)/2-v^2).
+ &d^2(1+y)+2dX(x+\Re(z^3))+X^2(1+\Re(z^4))-2(dx+Xy)^2\\
+ &\hspace{2em}=(1-|z|^2)\left((d+Xx)^2+X^2(1+w^2)\right)\ge0 .
 \end{aligned}
 $$
-Substituting $u,v$ and multiplying by $2D^2 d^2$ gives, with $a=2d^2+2Dd-D^2$,
+Expanding the real parts proves the identity. Thus the deleted sites and zero padding need no separate size restriction. Summing this identity over the spectrum and applying Cauchy–Schwarz to $dx_i+Xy_i$ gives
+$$
+ 2(dX+XY)^2\le D\left(d^2(D-Y)-2dX(X+Z)+X^2(D-T)\right).
+$$
+Expanding and putting $a=2d^2+2Dd-D^2$ gives
 $$
  a X^2+4d X^2Y+2Dd XZ+D X^2T+2 X^2Y^2
                      \le Dd^2(D-Y).                                  \tag{3}
@@ -89,6 +85,8 @@ $$
 $$
 The last three terms after $p$ together have size $O_r(1)$. Substitution proves (1).
 
-The [verifier](../../../scripts/probes/probe_paley_four_traces.py) constructs the extensions independently, using two quadratic norms for degree four. It checks (2), (3), the Gram expansion, the other mixed inequalities and the bound with exact $\pi$ at $(p,r,m)=(17,4,6),(19,5,5)$. Grouping ordered tuples by multiplicities covers 1,679,616 and 9,765,625 tuples respectively. The verifier checks identities even when the error in (1) is too large for a numerical improvement.
+Lean checks the [disk inequality, variance bound (3) and summation step](../../../ArkLib/Research/ProximityGap/Frontier/PaleyFourTraces.lean). The last step takes the mixed inequalities and a pointwise error allowance as hypotheses. The curve representation, counting of tuples, mixed estimates and asymptotic statement (1) are written arguments.
+
+The [verifier](../../../scripts/probes/probe_paley_four_traces.py) constructs the extensions independently, using two quadratic norms for degree four. It checks (2), (3), the Gram expansion, the other mixed inequalities and the bound with exact $\pi$ at $(p,r,m)=(7,3,4),(17,4,6),(19,5,5)$. Grouping ordered tuples by multiplicities covers 4,096, 1,679,616 and 9,765,625 tuples respectively. The verifier checks identities even when the error in (1) is too large for a numerical improvement.
 
 The coefficient of $p$ is still positive. The [operator criterion](paley-pencil-moments.md) requires $V_r=o(b^2)$ by a power of $p$ for partner size $b$. In particular (1) does not reach arbitrary $b=p^\epsilon$ at $\epsilon<1/2$.

@@ -37,7 +37,7 @@ def quartic(p, A):
 def check(p, A, r):
     m, D = len(A), 2*r-2
     d = D-3
-    require(d > 0 and p*d*d >= 4*D*D, ("threshold", p, r))
+    require(d > 0 and p >= 2*r, ("threshold", p, r))
     cols = [Counter(field_columns(p, j, A)) for j in range(1, 4)] + [quartic(p, A)]
     for j, tab in enumerate(cols, 1):
         require(sum(tab.values()) == p**j, ("field", p, j))
@@ -80,5 +80,6 @@ def check(p, A, r):
 
 
 if __name__ == "__main__":
+    check(7, [0, 1, 3, 5], 3)
     check(17, [0, 1, 2, 5, 8, 11], 4)
     check(19, [0, 1, 3, 7, 10], 5)
