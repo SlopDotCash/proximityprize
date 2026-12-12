@@ -1,5 +1,27 @@
 # Proximity Prize research progress
 
+**2026-12-12 · A mixed bound on second and third jets at quarter rate.**
+The [new Taylor calculation](mca-quarter-mixed.md) raises the written
+Grand MCA first-failure lower bound from **588,088,325** to **588,098,623**
+at length $2^{30}$ over prime fields of order at least the BLS scalar
+prime. The comparison uses the maximum of $2j+3\ell$ on the factor
+itself. Two integer calculations agree on the limiting numerator and its
+sign change at one fewer agreement. This does not decide the next error.
+
+**2026-12-12 · Half-rate Grand MCA failures and scalar curves.**
+At length $2^{30}$ and every positive width [Lean verifies the weighted
+pole construction](mca-pole.md) on smooth domains. The half-rate first
+failure is at most **520,093,680** for $q<2^{256}$, **520,093,656** for
+$q\le2^{255}$ and **520,093,649** for $q\le P_{\rm BLS}$. The finer
+sorted bounds remain written. A [weighted hit count](mca-signed-hits.md)
+gives a sharp bound on strict assignments in the stated coefficient class.
+[Constant covers](mca-constant-cover.md) and [Euler characteristics of
+fibres](mca-surface-rows.md) give a written bound linear in value degree
+per unit total degree. At BLS the latter excludes equations through
+degree **5,551,489,667,142,660,843** covering $B+1$ bad labels. Lean
+checks the counting inequalities. The geometric proof and the problem of
+forcing an equation are separate from the half-rate failure theorem.
+
 **2026-12-12 · List decoding at all widths and the second-prime MCA count.**
 [Staircase interpolation](staircase-lists.md) raises the four
 length-$2^{30}$ list floors for $P_{\rm BLS}\le p<2^{255}$ to

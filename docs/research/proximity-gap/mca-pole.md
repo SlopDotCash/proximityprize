@@ -5,11 +5,19 @@ bounds on the first failing integer error count** for every smooth
 half-rate grid and every positive interleaving width. Write $q$ for
 the field size and $P_{\rm BLS}$ for the BLS12-381 scalar prime.
 
-| Field size | Weighted bands | Sorted patterns, written |
+| Field size | Weighted bands, Lean | Sorted patterns, written |
 |---|---:|---:|
 | $q<2^{256}$ | 520,093,680 | **520,093,677** |
 | $q\le 2^{255}$ | 520,093,656 | **520,093,638** |
 | $q\le P_{\rm BLS}$ | 520,093,649 | **520,093,628** |
+
+The [Lean production proof](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean)
+uses the [cancelled-pole construction](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleFailure.lean),
+the [two mask counts](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleMass.lean)
+and the [weighted selection](../../../ArkLib/Research/ProximityGap/Frontier/McaPolePatterns.lean).
+The theorems `production_all`, `production_255` and `production_bls` give
+strict violations of the MCA tolerance at the three counts in the middle
+column. The right column uses finer ordering of individual patterns.
 
 At the BLS scalar prime, [distinguishing pole derivatives](mca-pole-derivative.md)
 improves this further to **520,091,245** by placing the common zeros over an
