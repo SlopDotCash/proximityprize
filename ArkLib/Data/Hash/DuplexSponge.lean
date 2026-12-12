@@ -7,7 +7,7 @@ Authors: Quang Dao
 import ArkLib.Data.Classes.HasSize
 import ArkLib.Data.Classes.Initialize
 import ArkLib.Data.Classes.Serde
-import VCVio
+import VCVio.OracleComp.SimSemantics.Append
 
 /-!
   # Duplex Sponge API (Overwrite Mode)
@@ -86,13 +86,13 @@ end OracleSpec
 /-- Canonical implementation of the forward permutation oracle spec with an actual permutation. -/
 def forwardPermutationOracleImpl (α : Type*) [Permute α] :
     QueryImpl (forwardPermutationOracle α) Id :=
-  Permute.permute (α := α)
+  ⟨Permute.permute (α := α)⟩
 
 /-- Canonical implementation of the backward permutation oracle spec with an actual (lawful)
   permutation. -/
 def backwardPermutationOracleImpl (α : Type*) [Permute α] [LawfulPermute α] :
     QueryImpl (backwardPermutationOracle α) Id :=
-  LawfulPermute.permuteInv (α := α)
+  ⟨LawfulPermute.permuteInv (α := α)⟩
 
 /-- Canonical implementation of the permutation oracle spec with an actual permutation.
 (of course, during proofs, we would idealize the permutation as being random) -/

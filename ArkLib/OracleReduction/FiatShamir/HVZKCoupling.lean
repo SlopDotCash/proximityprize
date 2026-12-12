@@ -59,11 +59,11 @@ private theorem step_FS_indep_run (impl : QueryImpl oSpec (StateT σ ProbComp)) 
   all_goals rename_i heq
   all_goals
     simp only [heq, simulateQ_bind, simulateQ_map, StateT.run_bind, StateT.run_map, map_bind,
-      _root_.map_pure, bind_pure_comp, Function.comp,
+      LawfulApplicative.map_pure, bind_pure_comp, Function.comp,
       simulateQ_addLift_fsChallengeUniform_query_run]
     simp only [QueryImpl.addLift_def, QueryImpl.liftTarget_self,
       QueryImpl.simulateQ_add_liftComp_left, ← OracleComp.liftComp_eq_liftM,
-      fsChallengeUniformImpl, StateT.run, StateT.run_map, map_bind, _root_.map_pure,
+      fsChallengeUniformImpl, StateT.run, StateT.run_map, map_bind, LawfulApplicative.map_pure,
       bind_pure_comp, Function.comp, Functor.map_map]
   all_goals rfl
 
@@ -94,7 +94,7 @@ theorem coupling_run (impl : QueryImpl oSpec (StateT σ ProbComp))
   induction j using Fin.induction with
   | zero =>
     simp only [Prover.runToRoundFS, Prover.runToRound, Fin.induction_zero]
-    simp only [simulateQ_pure, StateT.run_pure, _root_.map_pure, evalDist_pure]
+    simp only [simulateQ_pure, StateT.run_pure, LawfulApplicative.map_pure, evalDist_pure]
     rfl
   | succ j ih =>
     let G : pSpec.MessagesUpTo j.castSucc × P.PrvState j.castSucc × σ →
