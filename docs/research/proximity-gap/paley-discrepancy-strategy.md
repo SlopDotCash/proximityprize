@@ -18,6 +18,12 @@ weighted configurations for the quadratic character on large sparse sets.
 
 ## What complete cubic traces tell us
 
+The [single-size statistic](paley-one-set.md) reduces the discrepancy
+question to a uniform frequency bound for one residue modulo eight on
+triples from a single set. The [mixed version](paley-regular-residues.md)
+forces a common bias on many individual rows. Both leave an arithmetic
+estimate on arbitrary sets open.
+
 [Modulo eight](paley-distinct-tournament.md), complete cubic sums and the
 field labels recover the signed matrix exactly for every odd prime. The
 [local version](paley-distinct-cubic.md) for graph primes needs only the
