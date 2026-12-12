@@ -322,6 +322,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [The differential vanishes at every target](paley-rank-one-unequal.md), so an excess of targets forces many distinct residual roots. Equality in the degree count gives a second equation with one fewer degree available. The orbit at $p=79$ attains the first bound and defeats any unconditional improvement by one. The derivation still needs exact rank one.
 
+### 45. Make the polynomial evaluations square
+
+**Proposal.** If every column has the same large sum, products of its entries satisfy linear relations. Perhaps even a carefully selected subfamily cannot interpolate arbitrary values of the actual field labels while retaining enough bases for the low moments.
+
+**Outcome.** [A square basis](paley-mask-basis.md) is available simultaneously for sign products and negative-entry indicators. Its supports use initial intervals of almost equal length on most of the chosen size-$k$ masks. An added block of vanishing relative size can carry the basis and contribute exactly zero to the bias.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
