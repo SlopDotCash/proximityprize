@@ -54,6 +54,17 @@ def _unwrap_latex_url(value: str) -> str:
         return value
 
 
+def resolve_bib_key(key: str, entries: dict) -> str | None:
+    """Prefer an exact key, then a single match under BibTeX ASCII case folding."""
+    if key in entries:
+        return key
+    folded = key.translate(_ASCII_LOWER)
+    matches = [name for name in entries if name.translate(_ASCII_LOWER) == folded]
+    if len(matches) > 1:
+        raise SystemExit(f"Ambiguous BibTeX key {key!r}: {', '.join(sorted(matches))}")
+    return matches[0] if matches else None
+
+
 def canonical_url(entry: dict[str, object]) -> str:
     """Use the unwrapped URL or, when absent, the DOI resolver for the entry."""
     url = _unwrap_latex_url(str(entry.get("url", "")))

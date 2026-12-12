@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, canonical_url, load_bib_entries
+from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, canonical_url, load_bib_entries, resolve_bib_key
 
 
 PAPERS_DIR = REPO_ROOT / "docs" / "kb" / "papers"
@@ -296,8 +296,13 @@ def main() -> int:
 
     key = args.key.strip()
     if key not in entries:
-        available = ", ".join(sorted(entries)[:10])
-        raise SystemExit(f"Unknown BibTeX key {key!r}. Example known keys: {available}")
+        # BibTeX keys match case-insensitively; resolve a case variant
+        # to the canonical spelling instead of rejecting it.
+        resolved = resolve_bib_key(key, entries)
+        if resolved is None:
+            available = ", ".join(sorted(entries)[:10])
+            raise SystemExit(f"Unknown BibTeX key {key!r}. Example known keys: {available}")
+        key = resolved
 
     written = scaffold_key(key, entries[key], force=args.force)
 
