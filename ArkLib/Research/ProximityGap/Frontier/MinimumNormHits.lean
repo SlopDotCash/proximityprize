@@ -65,6 +65,7 @@ def marginals (R : Type*) [Field R] [LinearOrder R] [IsStrictOrderedRing R]
     (F : Finset (Finset ι)) : Set (ι → R) :=
   convexHull R (hit R '' (F : Set (Finset ι)))
 
+omit [Fintype ι] in
 /-- Every point of the hull really comes from a probability distribution
 on the chosen family, so a bound valid for every distribution applies. -/
 theorem distribution {F : Finset (Finset ι)} {p : ι → R} (hp : p ∈ marginals R F) :
@@ -83,7 +84,8 @@ theorem distribution {F : Finset (Finset ι)} {p : ι → R} (hp : p ∈ margina
   rw [sum_image hinj.injOn] at hsum hvec
   refine ⟨fun I => w (hit R I), fun I hi => hw _ (mem_image_of_mem _ hi), hsum, ?_⟩
   intro a
-  simpa only [sum_apply, Pi.smul_apply, smul_eq_mul] using congrFun hvec.symm a
+  rw [← hvec, Finset.sum_apply]
+  simp only [Pi.smul_apply, smul_eq_mul]
 
 /-- Every marginal lies in the unit cube and has the common hit mass. -/
 theorem mass {F : Finset (Finset ι)} {A : ℕ} {p : ι → R}

@@ -178,7 +178,7 @@ noncomputable def resolution (j : Fin 4) (m : ℕ) (hm : 0 < m) :
 
 /-- The full four-rate grand list prize on this fixed smooth domain at every positive width. -/
 theorem listDecodingPrize_all_rates (m : ℕ) (hm : 0 < m) : listDecodingPrize domain m :=
-  ⟨hm, PrizeDomainAdmissible.of_smooth domain (by rw [card_H]; decide),
+  ⟨hm, ⟨inferInstance⟩, PrizeDomainAdmissible.of_smooth domain (by rw [card_H]; decide),
     fun j ↦ (resolution j m hm).to_challenge⟩
 
 #print axioms card_H

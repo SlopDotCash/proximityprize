@@ -79,7 +79,7 @@ theorem normalize (P : K[X][X]) (hP : P ≠ 0)
       hd.ne_zero hc'
     have hdiv : d.map (algebraMap K[X] (FractionRing K[X])) ∣
         (radical d).map (algebraMap K[X] (FractionRing K[X])) :=
-      map_dvd (mapRingHom (algebraMap K[X] (FractionRing K[X])))
+      Polynomial.map_dvd (algebraMap K[X] (FractionRing K[X]))
         (hd.isRadical.dvd_radical hd.ne_zero)
     refine ⟨1, Bivariate.swap v, Bivariate.swap d, one_ne_zero, hsv, hsd, ?_, ?_, hvu, hdu, ?_, ?_⟩
     · simpa using hh.symm

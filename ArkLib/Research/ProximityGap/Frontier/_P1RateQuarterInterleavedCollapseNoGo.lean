@@ -81,38 +81,36 @@ section ReedSolomon
 
 variable {F : Type} [Field F] [Fintype F] [DecidableEq F]
 
-/-- At the P1 doubled floor the zero received pair has at least two
-rate-quarter RS interleaved-list members, for every injective evaluation
-domain. -/
-theorem two_le_interleavedList_zero (dom : Fin N ↪ F) :
-    2 <= (interleavedList (rsCodeFinset dom K)
-      (0 : Fin N -> F) (0 : Fin N -> F) A).card := by
+private theorem two_le_of_lt {n k a : Nat} (hak : a < k) (hkn : k < n)
+    (dom : Fin n ↪ F) :
+    2 <= (interleavedList (rsCodeFinset dom k)
+      (0 : Fin n -> F) (0 : Fin n -> F) a).card := by
   classical
-  let emb : Fin A ↪ Fin N :=
+  let emb : Fin a ↪ Fin n :=
     { toFun := fun i =>
-        ⟨i, lt_trans i.isLt (by exact A_lt_K.trans (by norm_num [K, N]))⟩
+        ⟨i, lt_trans i.isLt (by exact hak.trans hkn)⟩
       inj' := by
         intro i j h
         apply Fin.ext
         simpa using congrArg Fin.val h }
-  let S : Finset (Fin N) := (Finset.univ : Finset (Fin A)).map emb
-  let Q : F[X] := ∏ i : Fin A, (X - C (dom (emb i)))
-  let g : Fin N -> F := fun i => Q.eval (dom i)
-  have hScard : S.card = A := by
+  let S : Finset (Fin n) := (Finset.univ : Finset (Fin a)).map emb
+  let Q : F[X] := ∏ i : Fin a, (X - C (dom (emb i)))
+  let g : Fin n -> F := fun i => Q.eval (dom i)
+  have hScard : S.card = a := by
     simp [S]
   have hQmonic : Q.Monic := by
     dsimp [Q]
     exact monic_prod_of_monic _ _ (fun i _ => monic_X_sub_C (dom (emb i)))
-  have hQdegree : Q.natDegree = A := by
+  have hQdegree : Q.natDegree = a := by
     dsimp [Q]
     rw [natDegree_prod_of_monic _ _ (fun i _ => monic_X_sub_C (dom (emb i)))]
     simp
-  have hgC : g ∈ rsCodeFinset dom K := by
+  have hgC : g ∈ rsCodeFinset dom k := by
     rw [mem_rsCodeFinset]
     refine ⟨Q, Polynomial.mem_degreeLT.mpr ?_, rfl⟩
     rw [Polynomial.degree_eq_natDegree hQmonic.ne_zero, hQdegree]
-    exact_mod_cast A_lt_K
-  have hzeroC : (0 : Fin N -> F) ∈ rsCodeFinset dom K := by
+    exact_mod_cast hak
+  have hzeroC : (0 : Fin n -> F) ∈ rsCodeFinset dom k := by
     rw [mem_rsCodeFinset]
     exact Submodule.zero_mem _
   have hgS : ∀ i ∈ S, g i = 0 := by
@@ -122,7 +120,7 @@ theorem two_le_interleavedList_zero (dom : Fin N ↪ F) :
     rw [Polynomial.eval_prod]
     apply Finset.prod_eq_zero (Finset.mem_univ j)
     simp
-  let outside : Fin N := ⟨A, A_lt_K.trans (by norm_num [K, N])⟩
+  let outside : Fin n := ⟨a, hak.trans hkn⟩
   have hgOutside : g outside ≠ 0 := by
     dsimp [g, Q]
     rw [Polynomial.eval_prod]
@@ -135,16 +133,16 @@ theorem two_le_interleavedList_zero (dom : Fin N ↪ F) :
     have hv := congrArg Fin.val h
     simp [emb, outside] at hv
     exact (Nat.ne_of_lt i.isLt) hv.symm
-  have hg_ne : g ≠ (0 : Fin N -> F) := by
+  have hg_ne : g ≠ (0 : Fin n -> F) := by
     intro h
     exact hgOutside (congrFun h outside)
-  let p0 : (Fin N -> F) × (Fin N -> F) := (0, 0)
-  let p1 : (Fin N -> F) × (Fin N -> F) := (g, 0)
-  have hp0 : p0 ∈ interleavedList (rsCodeFinset dom K)
-      (0 : Fin N -> F) (0 : Fin N -> F) A := by
-    simp [p0, interleavedList, jointAgreeSet, hzeroC, A, T, N]
-  have hp1 : p1 ∈ interleavedList (rsCodeFinset dom K)
-      (0 : Fin N -> F) (0 : Fin N -> F) A := by
+  let p0 : (Fin n -> F) × (Fin n -> F) := (0, 0)
+  let p1 : (Fin n -> F) × (Fin n -> F) := (g, 0)
+  have hp0 : p0 ∈ interleavedList (rsCodeFinset dom k)
+      (0 : Fin n -> F) (0 : Fin n -> F) a := by
+    simp [p0, interleavedList, jointAgreeSet, hzeroC, (hak.trans hkn).le]
+  have hp1 : p1 ∈ interleavedList (rsCodeFinset dom k)
+      (0 : Fin n -> F) (0 : Fin n -> F) a := by
     rw [interleavedList, Finset.mem_filter, Finset.mem_product]
     refine ⟨⟨hgC, hzeroC⟩, ?_⟩
     rw [← hScard]
@@ -156,10 +154,18 @@ theorem two_le_interleavedList_zero (dom : Fin N ↪ F) :
   have hp_ne : p0 ≠ p1 := by
     intro h
     exact hg_ne (by simpa [p0, p1] using (congrArg Prod.fst h).symm)
-  have hcard : 1 < (interleavedList (rsCodeFinset dom K)
-      (0 : Fin N -> F) (0 : Fin N -> F) A).card :=
+  have hcard : 1 < (interleavedList (rsCodeFinset dom k)
+      (0 : Fin n -> F) (0 : Fin n -> F) a).card :=
     Finset.one_lt_card.mpr ⟨p0, hp0, p1, hp1, hp_ne⟩
   omega
+
+/-- At the P1 doubled floor the zero received pair has at least two
+rate-quarter RS interleaved-list members, for every injective evaluation
+domain. -/
+theorem two_le_interleavedList_zero (dom : Fin N ↪ F) :
+    2 <= (interleavedList (rsCodeFinset dom K)
+      (0 : Fin N -> F) (0 : Fin N -> F) A).card :=
+  two_le_of_lt A_lt_K (by norm_num [K, N]) dom
 
 /-- Consequently the raw uniform `L = 1` hypothesis consumed by
 `epsMCA_le_of_interleavedList_card_le` is false at the P1 doubled floor. -/

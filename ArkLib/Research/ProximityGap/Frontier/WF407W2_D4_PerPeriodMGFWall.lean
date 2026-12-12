@@ -114,7 +114,6 @@ theorem aligned_direction_attains_energy (η : ℂ) (hη : η ≠ 0) (r : ℕ) :
   have hconjζ : starRingEnd ℂ ζ = (‖η‖ : ℂ)⁻¹ * (starRingEnd ℂ η) := by
     simp only [ζ, map_mul, map_inv₀]
     congr 1
-    rw [Complex.conj_ofReal]
   have hval : starRingEnd ℂ ζ * η = (‖η‖ : ℂ) := by
     rw [hconjζ]
     have hmul : starRingEnd ℂ η * η = (‖η‖ : ℂ) ^ 2 := by

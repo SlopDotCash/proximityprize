@@ -68,7 +68,7 @@ theorem orbit_length_le (F : K⟦X⟧[X]) (hF : F.Monic) {n : ℕ} (hn : n ≠ 0
       apply rescale_expand_fixed
       rw [← pow_mul, Nat.mul_comm, pow_mul, hζ, one_pow]
     rw [← hfix]
-    exact hy.map
+    exact hy.map (rescale (ζ^j))
   let e := minimalPeriod (rescale ζ) y
   have hcount : (Finset.range e).card ≤ f.roots.toFinset.card := by
     apply Finset.card_le_card_of_injOn (fun j => (rescale ζ)^[j] y)

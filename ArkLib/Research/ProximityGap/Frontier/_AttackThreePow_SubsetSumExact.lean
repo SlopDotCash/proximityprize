@@ -191,7 +191,7 @@ theorem code_subsetOfCode {N : ℕ} (c : Fin N → Fin 3) :
       · have : j' = j := Fin.natAdd_injective N N hj'.symm
         rwa [this] at hcj'
     · intro h; exact Or.inr ⟨j, rfl, h⟩
-  unfold code
+  unfold Round3SubgroupSumsetDirect.code
   by_cases h1 : (Fin.castAdd N j) ∈ subsetOfCode c <;>
     by_cases h2 : (Fin.natAdd N j) ∈ subsetOfCode c <;>
     simp only [h1, h2, if_true, if_false]
