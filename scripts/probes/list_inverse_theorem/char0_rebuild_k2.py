@@ -3,7 +3,25 @@
 (exponents of zeta_16) mod p, solve the linear system (a_i - a_j) + zeta^m (b_i - b_j) = 0 over C for all served pairs
 with c_1 = 0, c_2 = x - 1 (least squares), and check: residual ~ 0, codewords distinct, and every pairwise agreement
 point of the complex solution equals the mod-p one (exact 16th root of unity or none)."""
-import sys, cmath
+import sys
+if len(sys.argv) != 2:
+    sys.exit("usage: char0_rebuild_k2.py FEASFILE")
+try:
+    _lines = open(sys.argv[1]).read().splitlines()
+except OSError as error:
+    sys.exit(f"cannot read {sys.argv[1]}: {error.strerror or error}")
+feas_lines = [line for line in _lines if line.startswith("FEAS")]
+if not feas_lines:
+    sys.exit(f"{sys.argv[1]}: no FEAS configurations to rebuild")
+for _line in feas_lines:
+    try:
+        _cw = [tuple(int(tok) for tok in token.split(':'))
+               for token in _line.split('|')[1].split()]
+    except (IndexError, ValueError):
+        sys.exit(f"malformed FEAS line: {_line!r}")
+    if len(_cw) < 2 or any(len(pair) != 2 for pair in _cw):
+        sys.exit(f"malformed FEAS line: {_line!r}")
+import cmath
 import numpy as np
 from itertools import combinations
 from pgtools import Fld, P62
@@ -15,8 +33,7 @@ def agr_p(cw, i, j):
     x = (aj - ai) * F.inv(bi - bj) % p
     return F.idx.get(x)
 ok = bad = 0
-for line in open(sys.argv[1]):
-    if not line.startswith("FEAS"): continue
+for line in feas_lines:
     cw = [tuple(int(t) for t in tok.split(':')) for tok in line.split('|')[1].split()]
     L = len(cw)
     pat = {(i, j): agr_p(cw, i, j) for i, j in combinations(range(L), 2)}
