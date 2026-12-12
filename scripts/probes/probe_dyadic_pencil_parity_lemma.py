@@ -13,6 +13,7 @@
     python3 -O scripts/probes/probe_dyadic_pencil_parity_lemma.py regulator
         Prints det(log|1 - zeta^(a r)|) over odd classes for n = 8..256 (all nonzero).
 """
+import ast
 import cmath
 import itertools
 import math
@@ -97,11 +98,29 @@ def lemma(n, path):
     # instances, all hold" (or check exponents that are not sites).
     if n < 4 or n & (n - 1):
         sys.exit("n must be a power of two at least 4")
-    rows = [eval(line) for line in open(path) if line.startswith("  (")]
+    # Rows are data, not code: literal_eval only, so a crafted census
+    # cannot execute anything, and a missing/malformed file is a clean
+    # refusal naming the file instead of a traceback.
+    try:
+        lines = open(path).read().splitlines()
+    except OSError as error:
+        sys.exit(f"cannot read pencil file {path}: {error}")
+    rows = []
+    for line in lines:
+        if not line.startswith("  ("):
+            continue
+        try:
+            rows.append(ast.literal_eval(line))
+        except (SyntaxError, ValueError):
+            sys.exit(f"{path}: malformed pencil row: {line.strip()}")
     if not rows:
         sys.exit(f"{path}: no pencil rows found")
     for row in rows:
-        if len(row) != 3 or not all(0 <= x < n for s in row for x in s):
+        if (not isinstance(row, (list, tuple)) or len(row) != 3
+                or not all(isinstance(s, (list, tuple, set, frozenset))
+                           and all(isinstance(x, int) and not isinstance(x, bool)
+                                   and 0 <= x < n for x in s)
+                           for s in row)):
             sys.exit(f"pencil row is not three exponent sets in 0..{n - 1}: {row}")
     tested = 0
     for row in rows:
@@ -158,7 +177,11 @@ if __name__ == "__main__":
     elif mode == "lemma":
         if len(sys.argv) != 4:
             sys.exit("usage: probe_dyadic_pencil_parity_lemma.py lemma N FILE")
-        lemma(int(sys.argv[2]), sys.argv[3])
+        try:
+            n = int(sys.argv[2])
+        except ValueError:
+            sys.exit("usage: probe_dyadic_pencil_parity_lemma.py lemma N FILE")
+        lemma(n, sys.argv[3])
     else:
         if len(sys.argv) != 2:
             sys.exit("usage: probe_dyadic_pencil_parity_lemma.py regulator")
