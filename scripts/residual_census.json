@@ -3281,7 +3281,7 @@
    "name": "reductionAppendCompletenessResidual",
    "fq_name": "Reduction.reductionAppendCompletenessResidual",
    "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-   "line": 363,
+   "line": 364,
    "providers": [
     {
      "name": "Reduction.reductionAppendCompletenessResidual_holds",
@@ -3369,7 +3369,7 @@
    "name": "reductionAppendPerfectCompletenessResidual",
    "fq_name": "Reduction.reductionAppendPerfectCompletenessResidual",
    "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-   "line": 382,
+   "line": 383,
    "providers": [
     {
      "name": "Reduction.reductionAppendPerfectCompletenessResidual_of_message",
@@ -3532,7 +3532,7 @@
    "name": "appendSoundnessResidual",
    "fq_name": "Verifier.appendSoundnessResidual",
    "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-   "line": 419,
+   "line": 420,
    "providers": [
     {
      "name": "Verifier.append_soundness_challenge_residual",
@@ -3621,7 +3621,7 @@
    "name": "appendKnowledgeSoundnessResidual",
    "fq_name": "Verifier.appendKnowledgeSoundnessResidual",
    "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-   "line": 437,
+   "line": 438,
    "providers": [],
    "status": "open"
   },
@@ -3629,7 +3629,7 @@
    "name": "appendRbrSoundnessResidual",
    "fq_name": "Verifier.appendRbrSoundnessResidual",
    "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-   "line": 450,
+   "line": 451,
    "providers": [
     {
      "name": "Verifier.appendRbrSoundnessResidual_of_message_collapse",
@@ -3691,7 +3691,7 @@
    "name": "appendRbrKnowledgeSoundnessResidual",
    "fq_name": "Verifier.appendRbrKnowledgeSoundnessResidual",
    "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-   "line": 477,
+   "line": 478,
    "providers": [
     {
      "name": "Verifier.appendRbrKnowledgeSoundnessResidual_of_message_collapse",
@@ -3836,7 +3836,7 @@
    "name": "appendCompletenessResidual",
    "fq_name": "OracleReduction.appendCompletenessResidual",
    "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-   "line": 513,
+   "line": 514,
    "providers": [
     {
      "name": "OracleReduction.appendCompletenessResidual_holds",
@@ -3897,7 +3897,7 @@
    "name": "appendPerfectCompletenessResidual",
    "fq_name": "OracleReduction.appendPerfectCompletenessResidual",
    "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-   "line": 534,
+   "line": 535,
    "providers": [
     {
      "name": "OracleReduction.appendPerfectCompletenessResidual_holds",
@@ -3969,7 +3969,7 @@
    "name": "appendSoundnessResidual",
    "fq_name": "OracleVerifier.appendSoundnessResidual",
    "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-   "line": 560,
+   "line": 561,
    "providers": [
     {
      "name": "OracleVerifier.appendSoundnessResidual_msg",
@@ -4104,7 +4104,7 @@
    "name": "appendKnowledgeSoundnessResidual",
    "fq_name": "OracleVerifier.appendKnowledgeSoundnessResidual",
    "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-   "line": 569,
+   "line": 570,
    "providers": [
     {
      "name": "OracleVerifier.appendKnowledgeSoundnessResidual_of_plain",
@@ -4134,7 +4134,7 @@
    "name": "appendRbrSoundnessResidual",
    "fq_name": "OracleVerifier.appendRbrSoundnessResidual",
    "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-   "line": 578,
+   "line": 579,
    "providers": [
     {
      "name": "OracleVerifier.appendRbrSoundnessResidual_msg_subsingleton",
@@ -4170,7 +4170,7 @@
    "name": "appendRbrKnowledgeSoundnessResidual",
    "fq_name": "OracleVerifier.appendRbrKnowledgeSoundnessResidual",
    "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-   "line": 588,
+   "line": 589,
    "providers": [
     {
      "name": "OracleVerifier.appendRbrKnowledgeSoundnessResidual_msg_subsingleton",
@@ -4207,13 +4207,13 @@
    "name": "appendRunRightResidual",
    "fq_name": "Prover.appendRunRightResidual",
    "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-   "line": 2922,
+   "line": 2923,
    "providers": [
     {
      "name": "Prover.appendRunRightResidual_of_append_run",
      "kind": "theorem",
      "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-     "line": 2945,
+     "line": 2946,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [
       "hRun"
@@ -4232,7 +4232,7 @@
      "name": "Prover.appendRunRightResidual_holds_msg",
      "kind": "theorem",
      "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-     "line": 2980,
+     "line": 2981,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [
       "hDir",
@@ -4253,7 +4253,7 @@
      "name": "Prover.appendRunRightResidual_iff_append_run",
      "kind": "theorem",
      "file": "ArkLib/Extensions/OracleReduction/Composition/Sequential/Append.lean",
-     "line": 3005,
+     "line": 3006,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -4292,13 +4292,13 @@
    "name": "fiatShamir_runCollapseResidual",
    "fq_name": "Reduction.fiatShamir_runCollapseResidual",
    "file": "ArkLib/Extensions/OracleReduction/FiatShamir/Basic.lean",
-   "line": 222,
+   "line": 243,
    "providers": [
     {
      "name": "Reduction.fiatShamir_runCollapseResidual_of_run_eq_honestExecution",
      "kind": "theorem",
      "file": "ArkLib/Extensions/OracleReduction/FiatShamir/Basic.lean",
-     "line": 237,
+     "line": 258,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [
       "hRun"
@@ -4317,7 +4317,7 @@
      "name": "Reduction.fiatShamir_runCollapse",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/BasicCompleteness.lean",
-     "line": 145,
+     "line": 132,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -4353,7 +4353,7 @@
      "name": "Reduction.fiatShamir_runCollapseResidual_holds",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/RunEqHonestExecution.lean",
-     "line": 155,
+     "line": 61,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -4370,7 +4370,7 @@
      "name": "FiatShamirCollapse.fiat_shamir_collapse_breakthrough",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamirRunCollapseProof.lean",
-     "line": 34,
+     "line": 24,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -4393,13 +4393,13 @@
    "name": "fiatShamir_soundnessTransferResidual",
    "fq_name": "Reduction.fiatShamir_soundnessTransferResidual",
    "file": "ArkLib/Extensions/OracleReduction/FiatShamir/Basic.lean",
-   "line": 812,
+   "line": 821,
    "providers": [
     {
      "name": "Reduction.fiatShamir_soundnessTransferResidual_canonical",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/StateRestorationTransport.lean",
-     "line": 911,
+     "line": 912,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -4422,13 +4422,13 @@
    "name": "fiatShamir_knowledgeSoundnessTransferResidual",
    "fq_name": "Reduction.fiatShamir_knowledgeSoundnessTransferResidual",
    "file": "ArkLib/Extensions/OracleReduction/FiatShamir/Basic.lean",
-   "line": 921,
+   "line": 930,
    "providers": [
     {
      "name": "Reduction.fiatShamir_knowledgeSoundnessTransferResidual_canonical",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/StateRestorationTransport.lean",
-     "line": 3781,
+     "line": 3612,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -4451,13 +4451,13 @@
    "name": "fiatShamir_statisticalHVZKTransferResidual",
    "fq_name": "Reduction.fiatShamir_statisticalHVZKTransferResidual",
    "file": "ArkLib/Extensions/OracleReduction/FiatShamir/Basic.lean",
-   "line": 1078,
+   "line": 1087,
    "providers": [
     {
      "name": "Reduction.fiatShamir_statisticalHVZKTransferResidual.mono_error",
      "kind": "theorem",
      "file": "ArkLib/Extensions/OracleReduction/FiatShamir/Basic.lean",
-     "line": 1093,
+     "line": 1102,
      "conditional_on_residuals": [
       "fiatShamir_statisticalHVZKTransferResidual"
      ],
@@ -4479,7 +4479,7 @@
      "name": "Reduction.fiatShamir_statisticalHVZKTransferResidual.of_zero",
      "kind": "theorem",
      "file": "ArkLib/Extensions/OracleReduction/FiatShamir/Basic.lean",
-     "line": 1111,
+     "line": 1120,
      "conditional_on_residuals": [
       "fiatShamir_statisticalHVZKTransferResidual"
      ],
@@ -4500,7 +4500,7 @@
      "name": "Reduction.fiatShamir_statisticalHVZKTransferResidual.of_perfectTransfer",
      "kind": "theorem",
      "file": "ArkLib/Extensions/OracleReduction/FiatShamir/Basic.lean",
-     "line": 1218,
+     "line": 1227,
      "conditional_on_residuals": [
       "fiatShamir_hvzkTransferResidual"
      ],
@@ -4569,13 +4569,13 @@
    "name": "fiatShamir_hvzkTransferResidual",
    "fq_name": "Reduction.fiatShamir_hvzkTransferResidual",
    "file": "ArkLib/Extensions/OracleReduction/FiatShamir/Basic.lean",
-   "line": 1205,
+   "line": 1214,
    "providers": [
     {
      "name": "Reduction.fiatShamir_hvzkTransferResidual.of_statistical_zero",
      "kind": "theorem",
      "file": "ArkLib/Extensions/OracleReduction/FiatShamir/Basic.lean",
-     "line": 1234,
+     "line": 1243,
      "conditional_on_residuals": [
       "fiatShamir_statisticalHVZKTransferResidual"
      ],
@@ -4596,7 +4596,7 @@
      "name": "Reduction.fiatShamir_hvzkTransferResidual_iff_statistical_zero",
      "kind": "theorem",
      "file": "ArkLib/Extensions/OracleReduction/FiatShamir/Basic.lean",
-     "line": 1251,
+     "line": 1260,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -4613,7 +4613,7 @@
      "name": "Reduction.fiatShamir_hvzkTransferResidual_canonical_proved",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/HVZKKernelClose.lean",
-     "line": 1081,
+     "line": 1080,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -5014,13 +5014,13 @@
    "name": "Lemma5_8EagerPaperResidual",
    "fq_name": "DuplexSpongeFS.BirthdayBoundPaper.Lemma5_8EagerPaperResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/BirthdayBoundPaper.lean",
-   "line": 92,
+   "line": 94,
    "providers": [
     {
      "name": "DuplexSpongeFS.BirthdayBoundPaper.lemma5_8EagerPaperResidual_of_lazy",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/BirthdayBoundPaper.lean",
-     "line": 147,
+     "line": 149,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [
       "h"
@@ -5049,7 +5049,7 @@
      "name": "DuplexSpongeFS.BirthdayBoundPaper.lemma5_8EagerPaperResidual_holds",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/Lemma58Reduction.lean",
-     "line": 46,
+     "line": 48,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -5073,13 +5073,13 @@
    "name": "duplexSpongeFiatShamir_runCollapseResidual",
    "fq_name": "Reduction.duplexSpongeFiatShamir_runCollapseResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/Completeness.lean",
-   "line": 212,
+   "line": 214,
    "providers": [
     {
      "name": "Reduction.duplexSpongeFiatShamir_runCollapse",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/RunCollapse.lean",
-     "line": 55,
+     "line": 58,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -5096,7 +5096,7 @@
      "name": "Reduction.duplexSpongeFiatShamir_runCollapseResidual_holds",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/RunEqHonest.lean",
-     "line": 160,
+     "line": 162,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -5116,13 +5116,13 @@
    "name": "duplexSpongeFiatShamirSalted_runCollapseResidual",
    "fq_name": "Reduction.duplexSpongeFiatShamirSalted_runCollapseResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/Completeness.lean",
-   "line": 224,
+   "line": 226,
    "providers": [
     {
      "name": "Reduction.duplexSpongeFiatShamirSalted_runCollapse",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/RunCollapse.lean",
-     "line": 90,
+     "line": 93,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -5142,13 +5142,13 @@
    "name": "Hyb4ChallengeEntryResidual",
    "fq_name": "DuplexSpongeFS.Hyb34LogShapeFalse.Hyb4ChallengeEntryResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/Hyb34LogShapeFalse.lean",
-   "line": 649,
+   "line": 651,
    "providers": [
     {
      "name": "DuplexSpongeFS.Hyb34LogShapeFalse.hyb4ChallengeEntryResidual_holds",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/Hyb4ChallengeEntry.lean",
-     "line": 245,
+     "line": 247,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -5168,7 +5168,7 @@
    "name": "KeyLemmaResidual",
    "fq_name": "DuplexSpongeFS.KeyLemmaResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemma.lean",
-   "line": 290,
+   "line": 292,
    "providers": [],
    "status": "open"
   },
@@ -5176,13 +5176,13 @@
    "name": "Lemma5_12HonestResidual",
    "fq_name": "DuplexSpongeFS.KeyLemmaFoundations.Lemma5_12HonestResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaFoundations.lean",
-   "line": 673,
+   "line": 675,
    "providers": [
     {
      "name": "DuplexSpongeFS.Sponge316.lemma5_12_honest",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/HonestConsistency.lean",
-     "line": 1870,
+     "line": 1872,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -5202,13 +5202,13 @@
    "name": "SimulatedProverChallengeBudgetResidual",
    "fq_name": "DuplexSpongeFS.KeyLemmaFoundations.SimulatedProverChallengeBudgetResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaFoundations.lean",
-   "line": 977,
+   "line": 979,
    "providers": [
     {
      "name": "DuplexSpongeFS.SimulatorBudgets.simulatedProverChallengeBudget",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/SimulatorBudgets.lean",
-     "line": 671,
+     "line": 679,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -5228,13 +5228,13 @@
    "name": "SimulatedProverSharedBudgetResidual",
    "fq_name": "DuplexSpongeFS.KeyLemmaFoundations.SimulatedProverSharedBudgetResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaFoundations.lean",
-   "line": 994,
+   "line": 996,
    "providers": [
     {
      "name": "DuplexSpongeFS.SimulatorBudgets.simulatedProverSharedBudget",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/SimulatorBudgets.lean",
-     "line": 742,
+     "line": 750,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -5254,13 +5254,13 @@
    "name": "KeyLemmaEagerResidual",
    "fq_name": "DuplexSpongeFS.KeyLemmaFoundations.KeyLemmaEagerResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaFoundations.lean",
-   "line": 1014,
+   "line": 1016,
    "providers": [
     {
      "name": "DuplexSpongeFS.KeyLemmaAssembly.keyLemmaEager_of_hybSteps",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaAssembly.lean",
-     "line": 112,
+     "line": 114,
      "conditional_on_residuals": [
       "Hyb01StepResidual",
       "Hyb12StepResidual",
@@ -5294,7 +5294,7 @@
      "name": "DuplexSpongeFS.KeyLemmaAssembly.keyLemmaEager_of_steps_strictSplit",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaAssembly.lean",
-     "line": 152,
+     "line": 154,
      "conditional_on_residuals": [
       "Hyb01StepResidual",
       "Hyb12StepResidual",
@@ -5329,7 +5329,7 @@
      "name": "DuplexSpongeFS.KeyLemmaHybrids.keyLemmaEager_of_steps",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaHybrids.lean",
-     "line": 826,
+     "line": 828,
      "conditional_on_residuals": [
       "Hyb01StepResidual",
       "Hyb12StepResidual",
@@ -5370,13 +5370,13 @@
    "name": "D2sQueryStepGSpecBudgetResidual",
    "fq_name": "DuplexSpongeFS.KeyLemmaFoundations.D2sQueryStepGSpecBudgetResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaFoundations.lean",
-   "line": 1054,
+   "line": 1056,
    "providers": [
     {
      "name": "DuplexSpongeFS.SimulatorBudgets.d2sQueryStepGSpecBudget",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/SimulatorBudgets.lean",
-     "line": 395,
+     "line": 397,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -5396,13 +5396,13 @@
    "name": "D2fOuterImplSharedBudgetResidual",
    "fq_name": "DuplexSpongeFS.KeyLemmaFoundations.D2fOuterImplSharedBudgetResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaFoundations.lean",
-   "line": 1070,
+   "line": 1072,
    "providers": [
     {
      "name": "DuplexSpongeFS.SimulatorBudgets.d2fOuterImplSharedBudget",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/SimulatorBudgets.lean",
-     "line": 514,
+     "line": 522,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -5422,7 +5422,7 @@
    "name": "Hyb01StepResidual",
    "fq_name": "DuplexSpongeFS.KeyLemmaHybrids.Hyb01StepResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaHybrids.lean",
-   "line": 719,
+   "line": 721,
    "providers": [],
    "status": "open"
   },
@@ -5430,7 +5430,7 @@
    "name": "Hyb12StepResidual",
    "fq_name": "DuplexSpongeFS.KeyLemmaHybrids.Hyb12StepResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaHybrids.lean",
-   "line": 741,
+   "line": 743,
    "providers": [],
    "status": "open"
   },
@@ -5438,7 +5438,7 @@
    "name": "Hyb23StepResidual",
    "fq_name": "DuplexSpongeFS.KeyLemmaHybrids.Hyb23StepResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaHybrids.lean",
-   "line": 764,
+   "line": 766,
    "providers": [],
    "status": "open"
   },
@@ -5446,13 +5446,13 @@
    "name": "Hyb34StepResidual",
    "fq_name": "DuplexSpongeFS.KeyLemmaHybrids.Hyb34StepResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaHybrids.lean",
-   "line": 789,
+   "line": 791,
    "providers": [
     {
      "name": "DuplexSpongeFS.VerifierReplay.hyb34Step_of_strictSplit",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/VerifierReplay.lean",
-     "line": 939,
+     "line": 941,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [
       "hA",
@@ -5475,7 +5475,7 @@
      "name": "DuplexSpongeFS.Hyb34LogShapeFalse.hyb34StepResidual_logShape_false",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/Hyb34LogShapeFalse.lean",
-     "line": 685,
+     "line": 687,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [
       "hA",
@@ -5499,13 +5499,13 @@
    "name": "KeyLemmaEagerSaltedResidual",
    "fq_name": "DuplexSpongeFS.KeyLemmaSalted.KeyLemmaEagerSaltedResidual",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaSalted.lean",
-   "line": 767,
+   "line": 769,
    "providers": [
     {
      "name": "DuplexSpongeFS.KeyLemmaSalted.keyLemmaEagerSalted_of_steps",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaSalted.lean",
-     "line": 797,
+     "line": 799,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [
       "h01",
@@ -6957,7 +6957,7 @@
      "result_premises": [],
      "section_hypotheses": [],
      "extra_instance_assumptions": [
-      "∀ i, OracleInterface.{0, 0} (pSpecC.Message i)",
+      "∀ i, OracleInterface (pSpecC.Message i)",
       "∀ i, SampleableType (pSpecC.Challenge i)"
      ],
      "specialised_parameter_types": [],
@@ -7003,7 +7003,7 @@
      "result_premises": [],
      "section_hypotheses": [],
      "extra_instance_assumptions": [
-      "∀ i, OracleInterface.{0, 0} (pSpecC.Message i)",
+      "∀ i, OracleInterface (pSpecC.Message i)",
       "∀ i, SampleableType (pSpecC.Challenge i)"
      ],
      "specialised_parameter_types": [],
@@ -7095,6 +7095,46 @@
    "reason": "result type is `F[X]`, not `Prop`"
   },
   {
+   "name": "linearClaimResidual",
+   "fq_name": "ReedSolomon.linearClaimResidual",
+   "kind": "def",
+   "file": "ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/LinearClaims.lean",
+   "line": 195,
+   "reason": "result type is `F`, not `Prop`"
+  },
+  {
+   "name": "boundaryResidual",
+   "fq_name": "CyclicAccumulator.boundaryResidual",
+   "kind": "def",
+   "file": "ArkLib/Data/Polynomial/CyclicAccumulator.lean",
+   "line": 151,
+   "reason": "result type is `F[X]`, not `Prop`"
+  },
+  {
+   "name": "recurrenceResidual",
+   "fq_name": "CyclicAccumulator.recurrenceResidual",
+   "kind": "def",
+   "file": "ArkLib/Data/Polynomial/CyclicAccumulator.lean",
+   "line": 156,
+   "reason": "result type is `F[X]`, not `Prop`"
+  },
+  {
+   "name": "boundaryResidual",
+   "fq_name": "CyclicAccumulator.Computable.boundaryResidual",
+   "kind": "def",
+   "file": "ArkLib/Data/Polynomial/CyclicAccumulator.lean",
+   "line": 305,
+   "reason": "result type is `CPolynomial F`, not `Prop`"
+  },
+  {
+   "name": "recurrenceResidual",
+   "fq_name": "CyclicAccumulator.Computable.recurrenceResidual",
+   "kind": "def",
+   "file": "ArkLib/Data/Polynomial/CyclicAccumulator.lean",
+   "line": 318,
+   "reason": "result type is `CPolynomial F`, not `Prop`"
+  },
+  {
    "name": "universalTaylorResidual",
    "fq_name": "PolynomialDifferential.universalTaylorResidual",
    "kind": "def",
@@ -7107,7 +7147,7 @@
    "fq_name": "RationalFunctions.HenselNumerators.henselCoeffResidual",
    "kind": "def",
    "file": "ArkLib/Data/Polynomial/RationalFunctions/HenselNumerators/Hensel.lean",
-   "line": 633,
+   "line": 632,
    "reason": "result type is `𝕃 H`, not `Prop`"
   },
   {
@@ -7143,11 +7183,43 @@
    "reason": "name does not end in `Residual`"
   },
   {
+   "name": "residualLaneWord",
+   "fq_name": "Binius.Binius64.Encoding.residualLaneWord",
+   "kind": "def",
+   "file": "ArkLib/Extensions/ProofSystem/Binius/Binius64/Encoding/LaneSoundness.lean",
+   "line": 328,
+   "reason": "name does not end in `Residual`"
+  },
+  {
+   "name": "residualMatches",
+   "fq_name": "Binius.Binius64.PublicEvaluation.residualMatches",
+   "kind": "def",
+   "file": "ArkLib/Extensions/ProofSystem/Binius/Binius64/PublicEvaluation/OrdinarySoundness.lean",
+   "line": 70,
+   "reason": "name does not end in `Residual`"
+  },
+  {
+   "name": "groupResidual",
+   "fq_name": "Logup.groupResidual",
+   "kind": "def",
+   "file": "ArkLib/Extensions/ProofSystem/Logup/Algebra/Grouped.lean",
+   "line": 56,
+   "reason": "result type is `R`, not `Prop`"
+  },
+  {
+   "name": "residualPolynomial",
+   "fq_name": "Logup.residualPolynomial",
+   "kind": "def",
+   "file": "ArkLib/Extensions/ProofSystem/Logup/Algebra/Grouped.lean",
+   "line": 121,
+   "reason": "name does not end in `Residual`"
+  },
+  {
    "name": "r1csResidualAt",
    "fq_name": "Spartan.Spec.r1csResidualAt",
    "kind": "def",
    "file": "ArkLib/Extensions/ProofSystem/Spartan/Basic.lean",
-   "line": 503,
+   "line": 502,
    "reason": "name does not end in `Residual`"
   },
   {
@@ -7155,7 +7227,7 @@
    "fq_name": "DuplexSpongeFS.KeyLemmaSalted.Hyb01StepResidualS",
    "kind": "def",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaSalted.lean",
-   "line": 633,
+   "line": 635,
    "reason": "name does not end in `Residual`"
   },
   {
@@ -7163,7 +7235,7 @@
    "fq_name": "DuplexSpongeFS.KeyLemmaSalted.Hyb12StepResidualS",
    "kind": "def",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaSalted.lean",
-   "line": 655,
+   "line": 657,
    "reason": "name does not end in `Residual`"
   },
   {
@@ -7171,7 +7243,7 @@
    "fq_name": "DuplexSpongeFS.KeyLemmaSalted.Hyb23StepResidualS",
    "kind": "def",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaSalted.lean",
-   "line": 678,
+   "line": 680,
    "reason": "name does not end in `Residual`"
   },
   {
@@ -7179,7 +7251,7 @@
    "fq_name": "DuplexSpongeFS.KeyLemmaSalted.Hyb34StepResidualS",
    "kind": "def",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaSalted.lean",
-   "line": 706,
+   "line": 708,
    "reason": "name does not end in `Residual`"
   },
   {
@@ -7187,7 +7259,7 @@
    "fq_name": "DuplexSpongeFS.Sponge316.Lemma5_12HonestResidualPaper",
    "kind": "def",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/Lemma512HonestPaper.lean",
-   "line": 661,
+   "line": 663,
    "reason": "name does not end in `Residual`"
   },
   {
@@ -7195,7 +7267,7 @@
    "fq_name": "DuplexSpongeFS.Sponge316.Lemma5_14HonestResidualPaper",
    "kind": "def",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/Lemma512HonestPaper.lean",
-   "line": 669,
+   "line": 671,
    "reason": "name does not end in `Residual`"
   },
   {
@@ -7203,47 +7275,7 @@
    "fq_name": "DuplexSpongeFS.Sponge316.Lemma5_16HonestResidualPaper",
    "kind": "def",
    "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/Lemma512HonestPaper.lean",
-   "line": 679,
-   "reason": "name does not end in `Residual`"
-  },
-  {
-   "name": "boundaryResidual",
-   "fq_name": "Plonk.Computable.boundaryResidual",
-   "kind": "def",
-   "file": "ArkLib/ProofSystem/Plonk/Accumulator/Computable.lean",
-   "line": 73,
-   "reason": "result type is `CPolynomial F`, not `Prop`"
-  },
-  {
-   "name": "recurrenceResidual",
-   "fq_name": "Plonk.Computable.recurrenceResidual",
-   "kind": "def",
-   "file": "ArkLib/ProofSystem/Plonk/Accumulator/Computable.lean",
-   "line": 85,
-   "reason": "result type is `CPolynomial F`, not `Prop`"
-  },
-  {
-   "name": "boundaryResidual",
-   "fq_name": "Plonk.boundaryResidual",
-   "kind": "def",
-   "file": "ArkLib/ProofSystem/Plonk/Accumulator/Residual.lean",
-   "line": 30,
-   "reason": "result type is `F[X]`, not `Prop`"
-  },
-  {
-   "name": "recurrenceResidual",
-   "fq_name": "Plonk.recurrenceResidual",
-   "kind": "def",
-   "file": "ArkLib/ProofSystem/Plonk/Accumulator/Residual.lean",
-   "line": 34,
-   "reason": "result type is `F[X]`, not `Prop`"
-  },
-  {
-   "name": "residualFamily",
-   "fq_name": "Plonk.Batch.residualFamily",
-   "kind": "def",
-   "file": "ArkLib/ProofSystem/Plonk/Batch/Reduction.lean",
-   "line": 64,
+   "line": 681,
    "reason": "name does not end in `Residual`"
   },
   {
@@ -7259,16 +7291,8 @@
    "fq_name": "Plonk.GrandProduct.residuals",
    "kind": "def",
    "file": "ArkLib/ProofSystem/Plonk/GrandProduct/Data.lean",
-   "line": 190,
+   "line": 192,
    "reason": "name does not end in `Residual`"
-  },
-  {
-   "name": "queryResidual",
-   "fq_name": "Plonk.GrandProduct.queryResidual",
-   "kind": "def",
-   "file": "ArkLib/ProofSystem/Plonk/GrandProduct/Reduction.lean",
-   "line": 113,
-   "reason": "result type is `OracleComp (oSpec + ([OStmtIn F n]ₒ + [(pSpec F n).Message]ₒ)) F`, not `Prop`"
   },
   {
    "name": "rowResidual",
@@ -7277,6 +7301,30 @@
    "file": "ArkLib/ProofSystem/Plonk/Relation/Basic.lean",
    "line": 82,
    "reason": "result type is `R`, not `Prop`"
+  },
+  {
+   "name": "gateResidual",
+   "fq_name": "Plonk.gateResidual",
+   "kind": "def",
+   "file": "ArkLib/ProofSystem/Plonk/Residuals.lean",
+   "line": 87,
+   "reason": "result type is `CPolynomial.DegreeLT F (4 * (ix.N - 1) + 1)`, not `Prop`"
+  },
+  {
+   "name": "permResidual",
+   "fq_name": "Plonk.permResidual",
+   "kind": "def",
+   "file": "ArkLib/ProofSystem/Plonk/Residuals.lean",
+   "line": 94,
+   "reason": "result type is `CPolynomial.DegreeLT F (4 * (ix.N - 1) + 1)`, not `Prop`"
+  },
+  {
+   "name": "plonkResiduals",
+   "fq_name": "Plonk.plonkResiduals",
+   "kind": "def",
+   "file": "ArkLib/ProofSystem/Plonk/Residuals.lean",
+   "line": 103,
+   "reason": "name does not end in `Residual`"
   },
   {
    "name": "batchingReduction_perfectCompleteness_residual",
@@ -7316,6 +7364,22 @@
    "kind": "def",
    "file": "ArkLib/ProofSystem/Spartan/Algebra/Identities.lean",
    "line": 51,
+   "reason": "name does not end in `Residual`"
+  },
+  {
+   "name": "residualPoly",
+   "fq_name": "Spartan.residualPoly",
+   "kind": "def",
+   "file": "ArkLib/ProofSystem/Spartan/FirstSumcheck.lean",
+   "line": 295,
+   "reason": "name does not end in `Residual`"
+  },
+  {
+   "name": "residualSummand",
+   "fq_name": "Spartan.residualSummand",
+   "kind": "def",
+   "file": "ArkLib/ProofSystem/Spartan/FirstSumcheck.lean",
+   "line": 341,
    "reason": "name does not end in `Residual`"
   },
   {
