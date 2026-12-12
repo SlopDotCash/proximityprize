@@ -822,6 +822,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaddedPowerSpecialization
 import ArkLib.Research.ProximityGap.Frontier.PairedSignatureBalance
 import ArkLib.Research.ProximityGap.Frontier.PaleyAbsoluteSlice
 import ArkLib.Research.ProximityGap.Frontier.PaleyAdaptiveTrace
+import ArkLib.Research.ProximityGap.Frontier.PaleyAffineCollisions
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffinePoles
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineSecondMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyAllGenusMellinJacobi
