@@ -707,15 +707,23 @@ def main() -> int:
         raise SystemExit(f"Missing roots: {missing}")
 
     output_path = args.out.resolve()
-    if output_path.is_file() and (
-        output_path.suffix.casefold() == ".lean" or output_path.stat().st_nlink > 1
+    if output_path.suffix.casefold() == ".lean" or (
+        output_path.is_file() and output_path.stat().st_nlink > 1
     ):
         # The catalog is built from the Lean tree; writing it over a
-        # source file destroys that input.
+        # source file destroys that input, and a not-yet-existing
+        # `*.lean` output would be scanned as a source on the next run.
         raise SystemExit(
             f"Refusing to overwrite Lean source or linked file with catalog: {output_path}")
+    if output_path.exists() and not output_path.is_file():
+        raise SystemExit(
+            f"Refusing non-regular catalog output: {output_path}")
     payload = extract_declarations(roots)
-    write_json(output_path, payload)
+    try:
+        write_json(output_path, payload)
+    except OSError as error:
+        raise SystemExit(
+            f"Cannot write catalog to {output_path}: {error}") from error
     total = sum(s["declarations"] for s in payload["stats"].values())
     file_count = sum(s["files"] for s in payload["stats"].values())
     print(
