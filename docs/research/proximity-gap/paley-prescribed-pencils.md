@@ -5,7 +5,7 @@ $$
  f_t(a)=\frac{P_0(a)+tP_1(a)}{D(a)},\qquad f_\infty(a)=P_1(a)/D(a),
  \qquad X_t=f_t(A).
 $$
-The parameters enumerate the $p+1$ pencils through $[D]$. Changing the basis reindexes the pencils and applies invertible affine changes to their output coordinates. In particular $D=Y^2$ gives the shifted squares $\{(a-t)^2:a\in A\}$ up to translation and reindexing, together with one linear map.
+The parameters enumerate the $p+1$ pencils through $[D]$. Changing the basis reindexes the pencils and applies invertible affine changes to their output coordinates. In particular $D=Y^2$ gives the shifted squares $\{(a-t)^2:a\in A\}$ up to invertible affine changes of output and reindexing, together with one linear map.
 
 ## Two estimates with different quantifiers
 
@@ -131,6 +131,31 @@ Expand the Gram power on a uniformly sampled ordered $2r$-tuple of sites. The gr
 * Otherwise the original tuple has a positive even number $N$ of odd sites. Off the collision set of all its distinct sites, deleting the even sites changes the complete trace by at most $2r$. For $N\ge4$ this costs $O_r(\sqrt p)$ after squaring by the curve bound. Equation (5) bounds the average squared trace over those parameters, with normalization by $p+1$, by $p+O_r(\sqrt p)$. For $N=2$ the cleaned trace vanishes by the two-point identity. At the $O_r(1)$ remaining parameters with some odd image multiplicity the [ordinary complete tuple bound](../../../ArkLib/Research/ProximityGap/Frontier/HyperellipticStepanov.lean) gives squared trace $O_r(p)$, contributing $O_r(1)$ to the average.
 
 Subtract the diagonal, at least $p+1-2r$, and apply the bounded partition estimate. This proves (2).
+
+## Parameter-dependent source weights
+
+There is an intermediate case between (1) and arbitrary signs. Prescribe a list of $L$ rules. Each rule assigns to every $a\in A$ a real constant $|u_a|\le1$ and a polynomial $Q_a(T)$ of degree at most $d$. Output the row weights $u_a\chi(Q_a(t))$, retaining repeated rows. For a single rule and fixed $k\ge2$ one has
+$$
+ \frac1p\sum_{t,y\in\mathbb F_p}
+ \left|\frac1m\sum_{a\in A}u_a\chi(Q_a(t))\chi(f_t(a)-y)\right|^{2k}
+       \ll_k 1+d+p m^{-k}.                                         \tag{6}
+$$
+First split the source as in the proof of (2) and apply convexity. In each part expand the power and fix a tuple. Its extra factor is a bounded constant times $\chi(Q(t))$ with $Q=\prod_i Q_{a_i}$ of degree at most $2kd$. A zero polynomial gives no contribution. Tuples with every source multiplicity even contribute $O_k(pm^{-k})$ in total after recombination. For the other tuples the boundedly many collision parameters cost $O_k(1)$ after averaging. Away from collisions, deleting even sites and adding the infinity term costs $O_k(1)$, and for two odd sites the cleaned trace is zero.
+
+For at least four odd sites tensor the weight-one sheaf above with the quadratic Kummer sheaf of $Q$ off the zeros and poles. Geometric irreducibility persists on the smaller open set and under a rank-one twist. The rank is at least two, so the top compactly supported cohomology vanishes. The tame Euler characteristic gives first cohomology dimension $O_k(1+d)$, and the weight bound on this group is $p$. Thus the twisted trace sum is $O_k((1+d)p)$, giving (6).
+
+For $m\ge p^\epsilon$, $k=\lceil1/\epsilon\rceil$ and $L(1+d)\le p^{\epsilon-\eta}$ with $0<\eta\le\epsilon$, the exceptional fraction is $O_\epsilon(p^{-\eta/2})$ at relative threshold $p^{-\eta/(4k)}$ for partners of size at least $p^\epsilon$. This follows by Hölder, Markov and a union bound. Both the rule and the partner can be selected after seeing the parameter. One can also choose any linear combination of these rules with sum of absolute coefficients at most one. This includes taking $Q_a(t)$ to be the numerator of $f_t(a)-y_0$ for a prescribed $y_0$.
+
+## Why the two parts matter
+
+For either distinct-root denominator and $p\ge17$, take three sites in the cyclic group with coordinates $1,\gamma,\gamma^3$ for a generator $\gamma$, and include their negatives. Opposite sites have exponents differing by half the group order. For the split case the images are opposite pairs under $z+T/z$. In the nonsplit case choose $\nu\ne0$ with $\nu^p=-\nu$ and use the rational output coordinates $z+1/z$ and $\nu(z-1/z)$. These likewise change sign on negating $z$.
+
+Write the six moving images as $\pm r_0,\pm r_1,\pm r_2$ and $F(u)=\prod_i(u-r_i^2)$. At smooth parameters $y^2=F(x^2)$ has two genus-one quotients, given by $u=x^2$ with second coordinate $y$ or $xy$. The corresponding equations are $y^2=F(u)$ and $v^2=uF(u)$. Pullback from each gives a rank-two subspace of the four-dimensional first cohomology, since trace after pullback is multiplication by two. The involution $x\mapsto-x$ acts by opposite signs on these subspaces. In particular the unpartitioned family can be reducible. On traces the same splitting reads
+$$
+ 1+\sum_x\chi(F(x^2))=\sum_u\chi(F(u))+
+                       \left(1+\sum_u\chi(uF(u))\right),
+$$
+by counting the square roots of $u$. The two intervals separate the members of every opposite pair.
 
 ## Checks and remaining problem
 

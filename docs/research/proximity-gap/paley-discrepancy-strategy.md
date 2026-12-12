@@ -178,6 +178,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [prescribed denominator argument](paley-prescribed-pencils.md) solves the collision problem by splitting one cyclic group into two intervals. The resulting ordered collision operators act irreducibly in characteristic two. The written geometric argument gives a Gram remainder of order $\sqrt p$ for sufficiently high moments. This controls every signing for partners above $p^{1/4+\epsilon}$ after most shifts of a square, and also for the two other denominator types. A fixed source signing allows polynomial-size partners. Either estimate can miss the original linear map.
 
+### 26. Count the exceptional maps on an entire surface
+
+**Proposal.** For each bad map, the image of the second set has high correlation in a Gram matrix. Follow a walk from an image label to a bad map containing it, then to another image label. A high correlation persists through squaring the walk. On a bounded-degree surface, two image constraints usually leave only boundedly many maps. Remove pairs that leave a line of possibilities, and use point-curve incidence bounds to show that a walk using too many maps spreads too quickly.
+
+**Outcome.** The [surface estimate](paley-projective-surfaces.md) gives a bound of $p^{1+\xi}/\max(m,n)$ on bad maps for sets of polynomial sizes $m,n$. This handles genuine differences at every nonzero shift after most common inversions. It gives a fixed-position estimate for $\chi(xy-c)$ on two sets of small additive doubling with $mn\max(m,n)\ge p^{1+2\xi}$ and $c\ne0$. At zero shift the conjugates of the identity yield only one map, so the same argument cannot bound the original discrepancy.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
