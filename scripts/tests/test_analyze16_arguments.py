@@ -36,6 +36,14 @@ class Analyze16Arguments(unittest.TestCase):
             self.assert_refused(str(bad), cwd=d)
             self.assert_refused(str(nokey), cwd=d)
 
+    def test_bad_rows_do_not_traceback(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "bad.json"
+            for text in ("{", "[]", "[{}]", '[{"case":"I","cls":[[0]]}]',
+                         '[{"acc_classes":[[]],"p":17,"g":3,"d":2}]'):
+                path.write_text(text, encoding="utf-8")
+                self.assert_refused(str(path), cwd=d)
+
     def test_valid_rows_still_work(self):
         with tempfile.TemporaryDirectory() as d:
             good = Path(d) / "rows.json"

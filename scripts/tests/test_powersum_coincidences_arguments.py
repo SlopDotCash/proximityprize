@@ -26,7 +26,8 @@ class PowersumCoincidencesArguments(unittest.TestCase):
 
     def test_invalid_arguments_refused(self):
         with tempfile.TemporaryDirectory() as d:
-            cases = {"two.txt": "1 2\n", "size.txt": "ff 1 2\n",
+            cases = {"empty.txt": "# nothing\n", "duplicate.txt": "3 3 6\n",
+                     "extra.txt": "SOL 3 5 6 8\n", "two.txt": "1 2\n", "size.txt": "ff 1 2\n",
                      "range.txt": "103 5 6\n", "nonhex.txt": "zz 5 6\n"}
             self.assert_refused(cwd=d)
             for name, text in cases.items():
@@ -35,6 +36,7 @@ class PowersumCoincidencesArguments(unittest.TestCase):
                     self.assert_refused("8", "2", "97", str(path), cwd=d)
             good = Path(d) / "good.txt"; good.write_text("3 5 6\n", encoding="utf-8")
             self.assert_refused("8", "2", "100", str(good), cwd=d)
+            self.assert_refused("8", "2", "65", str(good), cwd=d)
 
     def test_valid_masks_still_work(self):
         with tempfile.TemporaryDirectory() as d:

@@ -34,6 +34,14 @@ class LevelsArguments(unittest.TestCase):
                 with self.subTest(args=args):
                     self.assert_refused(*args, cwd=d)
 
+    def test_bad_rows_do_not_traceback(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "bad.json"
+            for text in ("{", "[]", "[{}]", '[{"case":"I","cls":[[0]]}]',
+                         '[{"acc_classes":[[]],"p":17,"g":3,"d":2}]'):
+                path.write_text(text, encoding="utf-8")
+                self.assert_refused("16", "4", "97", str(path), cwd=d)
+
     def test_valid_rows_still_work(self):
         with tempfile.TemporaryDirectory() as d:
             rows = Path(d) / "rows.json"; rows.write_text('[{"case": "II"}]', encoding="utf-8")
