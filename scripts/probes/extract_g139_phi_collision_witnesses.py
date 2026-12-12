@@ -164,6 +164,17 @@ def custom_row(args: argparse.Namespace) -> tuple[phi.PhiRow, tuple[tuple[int, i
     if missing:
         missing_flags = ", ".join("--" + name for name in missing)
         raise SystemExit(f"custom extraction requires: {missing_flags}")
+    if args.label is not None and not args.label:
+        raise SystemExit("--label must not be empty")
+    if args.n < 4 or args.n % 2:
+        raise SystemExit("custom extraction requires an even subgroup order n >= 4")
+    if args.p <= 2 or (args.p - 1) % args.n:
+        raise SystemExit("custom extraction requires a prime modulus p with n | p - 1")
+    if not (1 <= args.r <= args.n // 2 and 1 <= args.s <= args.n // 2):
+        raise SystemExit("r and s must lie in the half-window 1..n/2")
+    if args.r == args.s:
+        raise SystemExit("r and s must be distinct: r == s is a trivial "
+                         "self-collision, not a Phi collision")
     label = args.label or "custom"
     row = phi.phi_certificate(args.n, args.p, label)
     return row, ((args.r, args.s),)
