@@ -1544,6 +1544,7 @@ import ArkLib.Research.ProximityGap.Frontier.SplitCoefficientSecants
 import ArkLib.Research.ProximityGap.Frontier.SplitFiberNewton
 import ArkLib.Research.ProximityGap.Frontier.SplitPencilBlockVariance
 import ArkLib.Research.ProximityGap.Frontier.SplitPencilFiberData
+import ArkLib.Research.ProximityGap.Frontier.SplitPencilGram
 import ArkLib.Research.ProximityGap.Frontier.SplitPencilOddFiberObstructions
 import ArkLib.Research.ProximityGap.Frontier.SplitPencilRootProducts
 import ArkLib.Research.ProximityGap.Frontier.SplitPencilSquareCompletions

@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Critical points and Fourier minors at the first prime.**
+[Counting the private grid sites](half-successor-critical-points.md)
+raises the required total off zero and infinity to 268,435,441 distinct
+critical points per half-rate triangle. [Four Fourier columns](split-pencil-gram.md)
+give an index sum at most 93,359,999 at half and quarter rate, and a
+plane Wronskian requires 89,478,478 distinct off-grid critical points
+away from the boundary at quarter rate. The arguments are written.
+Lean checks component inequalities. Both existence tests remain open.
+
 **2026-12-12 · Both half-rate pencils must be indecomposable.**
 At the first prime and 268,435,457 errors, the [moving fourth set of
 contacts](half-successor-log-tangent.md) rules out outer degrees three
