@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, load_bib_entries
+from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, canonical_url, load_bib_entries
 
 
 PAPERS_DIR = REPO_ROOT / "docs" / "kb" / "papers"
@@ -17,31 +17,6 @@ SOURCES_DIR = REPO_ROOT / "docs" / "kb" / "sources"
 # Keys become path components below; anything else (separators, "..",
 # absolute paths, controls) would scaffold files outside the KB tree.
 _SAFE_KEY = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]*\Z")
-
-
-def canonical_url(entry: dict[str, object]) -> str:
-    """The entry URL, or its DOI resolver when it carries only a DOI.
-
-    Several bibliography entries have a DOI but no URL; scaffolding
-    them without a canonical_url loses the one external reference the
-    entry does have (review_context already synthesizes it the same
-    way).
-    """
-
-    url = str(entry.get("url", "")).strip()
-    # BibTeX exports wrap the field as \url{https://...}; the wrapper
-    # is LaTeX markup, not part of the canonical URL.
-    url = re.sub(r"^\\url\{(.+)\}$", r"\1", url)
-    if url:
-        return url
-    doi = str(entry.get("doi", "")).strip()
-    doi = re.sub(
-        r"^(?:https?://)?(?:dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
-        "",
-        doi,
-        flags=re.IGNORECASE,
-    )
-    return f"https://doi.org/{doi}" if doi else ""
 
 
 def yaml_quote(value: str) -> str:
