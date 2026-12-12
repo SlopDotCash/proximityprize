@@ -831,6 +831,14 @@ def _canonical_url_key(url: str) -> str:
         return url.rstrip("/")
     # A trailing dot is the fully-qualified spelling of the same host.
     host = _normalize_percent(parts.hostname or "").lower().removesuffix(".")
+    if not host.isascii():
+        # The Unicode and punycode spellings name the same host
+        # (münchen.de is xn--mnchen-3ya.de); fold to IDNA so pages
+        # citing one paper under each spelling read as duplicates.
+        try:
+            host = host.encode("idna").decode("ascii")
+        except UnicodeError:
+            pass
     if ":" in host:
         host = f"[{host}]"
     default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())
