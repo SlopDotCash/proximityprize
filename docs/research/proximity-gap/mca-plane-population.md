@@ -201,7 +201,7 @@ For example use the tests of [the locator calculation](mca-locator-dimension.md)
 
 Full column rank means independence over \(K\) of the columns \((z_i^a f_i(X)^b)_i\) with \(a+b\le s,b\le2\), for any choice of one witness per label. This follows since every relation gives a covering polynomial. The table also applies after simultaneous scalar projection of interleaved witnesses. On each original support the row combinations admitting a joint explanation form a proper subspace. Over \(\mathbb F_q\) at most \(q\) proper subspaces cannot cover the ambient space of width \(w\), since their union has size at most \(1+q(q^{w-1}-1)<q^w\).
 
-The rank obstruction alone does not produce a vanishing polynomial at the required agreement. It gives no unrestricted threshold. In particular it bypasses none of the interpolation limits in [the no-go survey](surveys/2026-11-27-no-go-map.md) §8 by itself. The quadratic argument uses the fact that one root makes a quadratic discriminant square. Already a cubic with a linear factor can have a nonsquare discriminant. An analogous uniform linear-in-\(j\) charge at higher value degree remains open here.
+The rank obstruction alone does not produce a vanishing polynomial at the required agreement. It gives no unrestricted threshold. In particular it bypasses none of the interpolation limits in [the no-go survey](surveys/2026-11-27-no-go-map.md) §8 by itself. The quadratic argument uses the fact that one root makes a quadratic discriminant square. Already a cubic with a linear factor can have a nonsquare discriminant. A [second scalar derivative](mca-scalar-curvature.md) gives a uniform linear bound in \(j\) for every fixed value degree and fixed positive agreement gap.
 
 ## 7. Verification
 

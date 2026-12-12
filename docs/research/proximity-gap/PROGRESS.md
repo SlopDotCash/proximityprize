@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-12 · The second scalar derivative.**
+For any degree-$j$ integral plane curve of value degree $d\ge2$,
+[the curvature argument](mca-scalar-curvature.md) bounds the number
+of polynomial witnesses at $k+\gamma n$ agreements by $O(d^2j/\gamma)$
+in the stated characteristic range. A quarter-rate example gives $2j$
+nonjoint witnesses already at $d=3$. The written proof and exact tests
+give necessary ranks at all four BLS test points. Forcing a small
+covering equation there remains open.
+
 **2026-12-12 · Concentrated hits at quarter rate.**
 The [written first-failure floor](vertical-quarter.md) reaches
 **599,397,269** at length $2^{30}$ on injective grids at every
