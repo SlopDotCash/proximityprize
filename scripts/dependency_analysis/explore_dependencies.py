@@ -36,7 +36,34 @@ def load_dependencies(json_file: str):
     return data
 
 def normalize_module_name(name: str) -> str:
-    """Prefix short names with ArkLib., keeping the root module as-is."""
+    """Prefix short names with ArkLib., keeping the root module as-is.
+
+    Canonicalise quoted components the way the generator does: a quoted
+    component with no dot or space is its plain name (`«ArkLib».Foo` and
+    `ArkLib.«Foo»` both name the `ArkLib.Foo` node), while a dotted
+    component keeps its quotes (`ArkLib.«Foo.Bar»` is a different module).
+    """
+    parts, current, in_quoted = [], [], False
+    for char in name:
+        if char == '«':
+            in_quoted = True
+        elif char == '»':
+            in_quoted = False
+        if char == '.' and not in_quoted:
+            parts.append(''.join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append(''.join(current))
+    canonical = []
+    for part in parts:
+        if part.startswith('«') and part.endswith('»'):
+            inner = part[1:-1]
+            if inner and '.' not in inner \
+                    and not any(c.isspace() for c in inner):
+                part = inner
+        canonical.append(part)
+    name = '.'.join(canonical)
     if name == 'ArkLib' or name.startswith('ArkLib.'):
         return name
     return f"ArkLib.{name}"
