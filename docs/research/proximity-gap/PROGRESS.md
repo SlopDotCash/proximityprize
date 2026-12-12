@@ -8,6 +8,47 @@ their fibers contain at least 156,587,343 unramified sites. The proof
 is written with Lean checks of coefficient and counting steps.
 The case of many distinct branch values remains open.
 
+**2026-12-12 · A degree-24 comparison at quarter rate.**
+Counting the [omitted ordinate powers](grade-refund-quarter.md)
+raises the written first-failure lower bound to 599,660,336
+at $n=2^{30}$ over any injective prime-field grid with
+$p\ge P_{\rm BLS}$ and positive width. The exact verifier covers
+49 grades, 37 contact values, 87,828 cofactor checks and 670
+population cases. The crossing and complete Lean proof remain open.
+
+**2026-12-12 · Two more Hermite list bounds.**
+At length $2^{30}$ and prime $p\ge P_{\rm BLS}$, arbitrary injective
+grids and positive widths, the written first-failure floors rise to
+[763,069,666 at eighth](hermite-eighth.md) and
+[869,444,365 at sixteenth](hermite-sixteenth.md).
+The direct verifiers check 2,573 and 9,516 terminal cases respectively.
+The multiplicities on trajectories away from the removed factors
+survive without dividing the local order estimate by those factors.
+Neither exact crossing has been established.
+
+**2026-12-12 · Short progressions at more offsets.**
+A [character on principal units](paley-principal-units.md) removes
+the denominator loss from the conditional Paley operator estimate.
+For $p^\epsilon\le H\le p^{1/4}$ this treats order $H^{3-2\kappa}$
+offsets at slope one, for fixed $0<\kappa<1/2$. It also gives a
+family of center pairs that work simultaneously for every slope
+above length $p^{1/6+\epsilon}$. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyPrincipalUnits.lean)
+checks the finite character identities and the balance inequality.
+The analytic step uses external Dirichlet nonvanishing.
+
+**2026-12-12 · Keeping free contact in Hermite interpolation.**
+The [determinant estimate](hermite-trajectory-rank.md) gives small
+independent equations with multiplicity on the actual list while
+retaining the local contact used after division. At length $2^{30}$
+on injective prime-field grids with $p\ge P_{\rm BLS}$ and positive
+width, the written first-failure lower bounds rise to
+[350,571,825 at half](hermite-half.md) and
+[599,645,325 at quarter](priced-quarter.md). The latter uses an extra
+order bound on a cubic coefficient. Exact replays passed. Lean checks
+the complementary minor identity, derivative count and numerical
+implications with supplied inputs. The full proof and the exact
+crossings remain open.
+
 **2026-12-12 · Critical points and Fourier minors at the first prime.**
 [Counting the private grid sites](half-successor-critical-points.md)
 raises the required total off zero and infinity to 268,435,441 distinct

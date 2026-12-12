@@ -10,6 +10,31 @@ fiber profiles that spend the full ramification budget and pass all
 the prescribed-index tests on subsets of three to five values.
 This refutes the deduction from the counts alone. It does not
 construct a cover with those profiles.
+## 2026-12-12 · Pricing excluded monomials
+
+For the degree-24 quadratic at 474,081,489 quarter-rate agreements,
+the width bound without a grade adjustment fails at grade 65 and
+contact 14 with normalized floor $-1831$. Counting the powers
+excluded by the [actual grade](grade-refund-quarter.md)
+raises the floor to $911$. One agreement lower, the primary
+comparison already fails for the chosen support.
+
+## 2026-12-12 · Reusing the lower-rate schedules one agreement lower
+
+The [eighth-rate comparison](hermite-eighth.md) fails at contacts
+15 and 16 when the agreement count is reduced to 310,672,158.
+At 204,297,459 the [sixteenth-rate comparison](hermite-sixteenth.md)
+has a negative margin at grade 21. Both failures concern fixed choices
+of support and prices. Neither gives an overflowing list.
+
+## 2026-12-12 · Removing the third-derivative contribution
+
+At 474,096,500 quarter-rate agreements the uncredited cubic comparison
+at contact 11 has normalized floor $-89693$. The
+[same-hit order bound](priced-quarter.md) raises it to $2660$.
+Separately, even on a dyadic sponsor grid a common equation of
+order at most 32 need not exist at the half-rate construction boundary.
+The [kernel obstruction](kernel-slicing.md) applies to every multiplicity.
 
 ## 2026-12-12 · Imposing distinct labels before grid amplification
 

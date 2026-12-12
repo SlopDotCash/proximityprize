@@ -27,6 +27,12 @@ lowers both minimum budgets.
 
 ## New tests from simultaneous interpolation
 
+[Hermite trajectory rank](hermite-trajectory-rank.md) controls the degrees
+of independent equations that retain contact at every site. The
+[kernel obstruction](kernel-slicing.md) limits the reach of this method
+at low derivative order. [Higher anchor moments](higher-anchor-moments.md)
+give a separate necessary condition for a list exceeding the budget.
+
 The [December 12 review](december-list-transfer.md) separates the
 ingredients usable in the given finite field. The [shared-label
 bound](shared-locator-rank.md) relates message and complementary
@@ -150,10 +156,10 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,543,836 | 524,287,967 |
-| 1/4 | 599,597,625 | 794,820,609 |
-| 1/8 | 763,069,245 | 931,135,489 |
-| 1/16 | 869,444,254 | 1,002,438,657 |
+| 1/2 | 350,571,825 | 524,287,967 |
+| 1/4 | 599,660,336 | 794,820,609 |
+| 1/8 | 763,069,666 | 931,135,489 |
+| 1/16 | 869,444,365 | 1,002,438,657 |
 
 The [length bands](trace-bands.md) have Lean proofs for the local
 polynomial blocks. [Trace reconstruction](trace-half.md) gives an
@@ -170,7 +176,9 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-At half rate [direct contact prices](priced-half.md) remove every
+At half rate [Hermite interpolation and separate population charges](hermite-half.md)
+combine with [degree-specific prices](degree-prices-half.md).
+[Direct contact prices](priced-half.md) remove every
 degree-ten case at weight nine. [Simultaneous site orders](simultaneous-half.md)
 use the first two derivatives on the same hits. [Grade intervals](banded-half.md)
 reduce the loss from using different terminal support bounds.
@@ -183,7 +191,10 @@ controls two multiplicities and a [fixed set](vertical-half.md) forces a
 common factor in the site variable.
 The [population estimate](tight-quadratics.md) for solutions nearly
 exhausting their contact allowance and [the linear-factor estimate](linear-hit-moment.md)
-are separate. At quarter rate the [base-point correction](base-point-quarter.md) reduces
+are separate. At quarter rate a [grade-specific count](grade-refund-quarter.md)
+recovers width in the degree-24 quadratic. The earlier
+[third-derivative orders](priced-quarter.md) handle 46
+terminal triples. The [base-point correction](base-point-quarter.md) reduces
 the Hankel charge. A [cubic denominator](twenty-nine-quarter.md) in a
 fourth differential invariant allows primary multiplicity 29. The
 [previous schedule](thirty-quarter.md) used multiplicity thirty. The [missed-site argument](leading-cubic-hit.md),
@@ -199,7 +210,9 @@ direct count at low graded degree. The [shifted](shifted-quarter.md) and
 [weighted discriminant](weighted-quarter.md) estimates handle
 weights twelve and thirteen. [Reciprocal series](reciprocal-top.md) describe the local
 column relations in every order.
-At [eighth rate](refined-eighth.md) the initial site order depends
+The [eighth-rate Hermite proof](hermite-eighth.md) uses multiplicity
+31 on the trajectories outside the common factors.
+In the [previous calculation](refined-eighth.md) the initial site order depends
 on contact. The [earlier stopped comparisons](stopped-eighth.md)
 preserve the cap on positive factors. In the [prior calculation](final-eighth.md)
 a separate bound on reducible
@@ -207,7 +220,9 @@ cubics leaves room for a larger support in the [last quotient](decreasing-cap.md
 The [strict graph calculation](strict-graph.md) supplies the small-degree case.
 The [occupied-site inequality](occupied-sites.md) bounds the population
 of a single equation under additional hypotheses on its separant.
-At [sixteenth rate](dual-sixteenth.md), four remaining equations use
+The [sixteenth-rate Hermite proof](hermite-sixteenth.md) chooses the
+shift separately for each retained factor. In the [prior bound](dual-sixteenth.md),
+four remaining equations use
 contact-dependent orders and the derivative discount. A [last-slot
 degree cap](retained-sixteenth.md) controls two earlier quartics. In the [earlier proof](graph-sixteenth.md)
 two quartic equations
@@ -249,7 +264,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350543836,524287870]$. A candidate first failure $e$ still requires
+$[350571825,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
