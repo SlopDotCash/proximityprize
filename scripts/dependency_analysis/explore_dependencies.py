@@ -55,25 +55,23 @@ def show_module_info(data, module_name: str) -> bool:
     # Generator edges run imported module -> importer
     # (build_dependency_graph keys the graph by the imported module), so
     # this module's dependencies are the sources of edges targeting it.
-    dependencies = []
-    for edge in data['edges']:
-        if edge['target'] == module_name:
-            dependencies.append(edge['source'])
+    # A duplicated edge is still one dependency (as the top list already
+    # counts it); listing it twice inflated both counts in this view.
+    dependencies = sorted({edge['source'] for edge in data['edges']
+                           if edge['target'] == module_name})
 
     # Find dependents (what imports this module)
-    dependents = []
-    for edge in data['edges']:
-        if edge['source'] == module_name:
-            dependents.append(edge['target'])
+    dependents = sorted({edge['target'] for edge in data['edges']
+                         if edge['source'] == module_name})
 
     print(f"\nModule: {module_name}")
     print(f"Type: {module_node['type']}")
     print(f"Dependencies ({len(dependencies)}):")
-    for dep in sorted(dependencies):
+    for dep in dependencies:
         print(f"  -> {dep}")
 
     print(f"\nDependents ({len(dependents)}):")
-    for dep in sorted(dependents):
+    for dep in dependents:
         print(f"  -> {dep}")
     return True
 
@@ -97,7 +95,8 @@ def show_category_summary(data, category: str) -> bool:
     print(f"Modules ({len(modules)}):")
     for module in sorted(modules):
         # Count dependencies
-        deps = sum(1 for edge in data['edges'] if edge['target'] == module)
+        deps = len({edge['source'] for edge in data['edges']
+                    if edge['target'] == module})
         print(f"  {module} ({deps} dependencies)")
     return True
 
