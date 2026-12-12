@@ -42,7 +42,8 @@ private theorem low_step (C B v e : ℕ) :
 open Classical in
 /-- A stage of order two decreases the degree in the last jet.
 All stages strictly decrease the total degree. -/
-theorem chain_bound {R : Type*} [CommRing R] {Q term : DifferentialPolynomial R 2}
+theorem chain_bound {R : Type*} [CommRing R] [DecidableEq (SeparantStage R 2)]
+    {Q term : DifferentialPolynomial R 2}
     {stages : List (SeparantStage R 2)} (hc : SeparantChain Q stages term)
     {n k L A H h C B : ℕ} (hk : 0 < k) (hh : h ≤ H)
     (hC : stageUnit 2 n k L A H ≤ C)
@@ -149,6 +150,7 @@ private theorem payment (i : Fin 3) : let c := row i
     balanced_cost _ _ (by fin_cases i <;> decide)]
   fin_cases i <;> decide
 
+set_option maxHeartbeats 2000000 in
 open Classical in
 /-- Exact correlated agreement outside the BLS budget of scalars.
 The evaluation points need only be distinct. -/
@@ -167,7 +169,8 @@ theorem recover {F : Type} [Field F] (i : Fin 3) (dom : Fin length30 ↪ F) (u w
   rw [(counts i).1] at hr
   rw [(counts i).2] at lo
   have surplus : length30*c.r < c.N := by fin_cases i <;> decide
-  obtain ⟨cert, hsupp⟩ := TieredSeparantLists.supported_certificate_with_height hd le_rfl
+  obtain ⟨cert, hsupp⟩ := TieredSeparantLists.supported_certificate_with_height
+    (m := c.m) (A := c.A) (ℓ := 1) (d := 2) (W := c.W) (ν := c.v) hd le_rfl
     (show c.k ≤ c.k-1+1 by omega) dom
     (fun x => powerBatchedCoordinate (ℓ := 1) fun j => (![u,w] : Fin 2 → Fin length30 → F) j x)
     (fun _ => powerBatchedCoordinate_natDegree_le _) hv hr (surplus.trans_le lo)
@@ -176,10 +179,11 @@ theorem recover {F : Type} [Field F] (i : Fin 3) (dom : Fin length30 ↪ F) (u w
       ((partitionSupportExponents (c.k-1) 2 c.W (c.m*c.A : ℕ) hd).card - length30*c.r) ≤ c.H := by
     apply (Nat.div_le_div_left (Nat.sub_le_sub_right lo _) (Nat.sub_pos_of_lt surplus)).trans
     fin_cases i <;> decide
-  apply SecondOrderSharpProduction.sharp_line_of_stage_budget (L := c.L) dom u w cert
+  apply SecondOrderSharpProduction.sharp_line_of_stage_budget (L := c.L)
+    (k := c.k) (A := c.A) (cap := BlsScalarSubgroup.P / 2^128) dom u w cert
     (by fin_cases i <;> decide) (by fin_cases i <;> decide) (by fin_cases i <;> decide) hchar
   intro stages term chain
-  have hsum := chain_bound chain (by omega : 0 < c.k) hh (units i).1 (units i).2
+  have hsum := chain_bound chain (by fin_cases i <;> decide : 0 < c.k) hh (units i).1 (units i).2
     c.v (c.W/2) cert.jetTotalDegree_le he
   apply (add_le_add (Nat.cast_le.mpr hh) hsum).trans
   exact_mod_cast payment i
