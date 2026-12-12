@@ -35,6 +35,13 @@ if (!Array.isArray(research.records) || research.records.length === 0
   fail("research.json must list at least one certificate record with a radius");
 }
 for (const row of research.records) if (!html.includes(row.radius)) fail(`Missing certificate radius ${row.radius}`);
+// The manifest below stamps research.sourceCommit as its commit; a missing
+// or non-string value was silently dropped by JSON.stringify, so the
+// export verified and wrote a manifest with no commit key -- which the
+// live readback then rejects, after the deploy this check gates.
+if (typeof research.sourceCommit !== "string" || !research.sourceCommit) {
+  fail("research.json must name its sourceCommit");
+}
 // Attribute names are case-insensitive and values may be double-quoted,
 // single-quoted, or unquoted; matching only lowercase double-quoted
 // attributes let a broken anchor, duplicate id, or missing asset in any
