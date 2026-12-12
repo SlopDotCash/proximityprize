@@ -925,6 +925,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyCollisionOperators
 import ArkLib.Research.ProximityGap.Frontier.PaleyCommonFrequency
 import ArkLib.Research.ProximityGap.Frontier.PaleyCommonPowers
 import ArkLib.Research.ProximityGap.Frontier.PaleyConsecutiveMoments
+import ArkLib.Research.ProximityGap.Frontier.PaleyCorrectionBudget
 import ArkLib.Research.ProximityGap.Frontier.PaleyCosetCancellation
 import ArkLib.Research.ProximityGap.Frontier.PaleyCovarianceRounding
 import ArkLib.Research.ProximityGap.Frontier.PaleyCrossRatioBarrier

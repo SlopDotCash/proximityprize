@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Correction threshold for arbitrary rational lifts.**
+Under external truncated Vojta, [all rational grids](paley-correction-budget.md)
+of minimum side $m$ satisfy a field-degree obstruction. For even sample
+lengths $h,k\ge2$, explaining a fixed proportion by one twist and
+one number field needs degree larger than any fixed power of $m$,
+even with sample-dependent corrections of squarefree part $\le m^C$
+for fixed $C<hk$. At $C=hk$ degree one can suffice. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyCorrectionBudget.lean)
+checks amplification and five related finite steps. The geometric
+deduction is written. The original modular sign still needs cancellation.
+
 **2026-12-12 · Sharp four-site concentration for rational Paley lifts.**
 On a bias-preserving restriction of size $m$ per side, at most $46/m$
 of ordered four-cycles can have squarefree part at most $m^C$ after
