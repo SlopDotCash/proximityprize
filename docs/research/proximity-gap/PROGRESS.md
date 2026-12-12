@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Two interval caps at quarter rate.**
+The [joint Taylor calculation](mca-quarter-intervals.md) raises the
+written first-failure floor to **588,076,825** on injective grids of
+length $2^{30}$ over primes at least the BLS scalar prime, at every
+positive width and tolerance $2^{-128}$. It separates two possible
+degrees in the last pair of jet variables. The checks cover 64,360
+triples, 578 signed orders and two fixed choices of caps where all
+nonnegative integer slopes fail.
+
 **2026-12-12 · The second scalar derivative.**
 For any degree-$j$ integral plane curve of value degree $d\ge2$,
 [the curvature argument](mca-scalar-curvature.md) bounds the number
