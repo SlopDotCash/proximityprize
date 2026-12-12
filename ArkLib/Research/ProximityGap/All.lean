@@ -698,9 +698,11 @@ import ArkLib.Research.ProximityGap.Frontier.IsSidonSetProperties
 import ArkLib.Research.ProximityGap.Frontier.Issue407FiniteObstructionBridge
 import ArkLib.Research.ProximityGap.Frontier.Issue407SaturatedIncidence
 import ArkLib.Research.ProximityGap.Frontier.JacobianPowerFiniteAlgebra
+import ArkLib.Research.ProximityGap.Frontier.JetDensity
 import ArkLib.Research.ProximityGap.Frontier.JetDimensionObstruction
 import ArkLib.Research.ProximityGap.Frontier.JetMultiplierGraph
 import ArkLib.Research.ProximityGap.Frontier.JetSurfaceSafety
+import ArkLib.Research.ProximityGap.Frontier.JetThin
 import ArkLib.Research.ProximityGap.Frontier.JohnsonBudgetLadder
 import ArkLib.Research.ProximityGap.Frontier.JohnsonCountFromNonprincipalWick
 import ArkLib.Research.ProximityGap.Frontier.JohnsonGridWitness

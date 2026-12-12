@@ -84,9 +84,8 @@ def joint(sp, cell, dmax, high, J, price, bonus, center, lo, hi, slope):
     return min(margins)
 
 
-def middle():
+def middle(*, gap=18000000, hi=4650000000, slope=Q(9)):
     sp = h.specs["middle"]
-    gap = 18000000
     extra = D - 4 + 4 * (h.A - gap) - 3 * D
     assert 0 < gap < h.gamma and 0 < 2 * (3 * h.A - 4 * D + 8) <= h.eta < h.gamma < D
     h.compare(sp, (2, 8, 2, 6), allowance=h.eta)
@@ -95,22 +94,24 @@ def middle():
     h.compare(sp, (3, 10, 2, 15), extra + 10)
     cell = (3, 9, 2, 15)
     h.compare(sp, cell, allowance=h.gamma - gap)
-    lo, hi = 4340000000, 4650000000
+    lo = 4340000000
     assert lo <= extra + 5 * (D - 4 - gap) + 9 and hi < 9 * D
-    h.compare(sp, cell, hi, Q(9))
+    h.compare(sp, cell, hi, slope)
     assert 3 * 11 + 2 * 9 == 51
     joint(sp, cell, 11, 51, 1450, 417, 120, 9, lo, hi, Q(42, 5))
 
 
-def linear():
+def linear(*, upper=None, bands=None, grade_ten=None):
     sp = h.specs["linear"]
     assert p.h.caps == (28, 26, 23, 20, 16, 10, 3)
     assert h.A <= 2 * D
+    if upper is None:
+        upper = sp
     for d in (4, 5):
         cut = (6 - d) * D - 11
         assert (d - 3) * 2 * D + 2 * cut == d * D - 11 + cut
-        h.compare(sp, (d, 10, 1, 15), cut)
-    h.compare(sp, (6, 10, 1, 18))
+        h.compare(upper, (d, 10, 1, 15), cut)
+    h.compare(upper, (6, 10, 1, 18))
     for d, w in [(29, 4), (27, 5)]:
         h.compare(sp, (d, w, 1, 3 * d))
     for d, w in [(24, 6), (21, 7)]:
@@ -129,11 +130,11 @@ def linear():
     h.compare(sp, (17, 8, 1, 51), 600000000, Q(4, 3))
     for mu in range(51, 63):
         joint(sp, (17, 8, 1, mu), 17, mu, 128000, 28400, 0, 13, 0, 600000000, Q(1, 3))
-    height.weight_nine()
-    ten.degree_ten(h.A)
+    (bands or height.weight_nine)()
+    (grade_ten or ten.degree_ten)(h.A)
 
 
-def replay(t):
+def replay(t, *, middle_check=None, linear_check=None):
     if not __debug__:
         raise RuntimeError("Enable assertions")
     g = t - D + 4
@@ -147,10 +148,10 @@ def replay(t):
         h.compare(b.LIGHT, (3, 12, 2, 15))
         h.compare(b.LIGHT, (4, 12, 1, 12))
         h.compare(h.specs["light"], (1, 4, 1, 3), allowance=4)
-        middle()
+        (middle_check or middle)()
         charge = p.population(cubic.retained(t))
         cov.adaptive()
-        linear()
+        (linear_check or linear)()
     assert charge < h.B
     print(
         "safe errors, failure floor, maximum charge, reserve",

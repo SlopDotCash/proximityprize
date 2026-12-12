@@ -1,5 +1,19 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Simultaneous list interpolation and two-fibre constructions.**
+The [release review](december-list-transfer.md) led to counting
+conditions on the same hit set. [All nineteen grades](priced-half.md)
+give a written first failure of at least **350,543,836** at half
+rate, up 8,609. [Splitting the common roots](named-two-fibres.md)
+gives written half-rate ceilings **494,925,579** and **494,927,053**
+on the two named primes. The [entropy calculation](entropy-jets.md)
+determines the leading constant for the local test. With
+[discounted derivative weights](discounted-jets.md) a common
+equation exists even at 549,453,955 agreements. Lean checks the
+moment averaging and thin-column inequalities. The asymptotics,
+rank calculations and numerical improvements are written proofs.
+The unrestricted crossing remains open.
+
 **2026-12-12 · Both half-rate pencils must be indecomposable.**
 At the first prime and 268,435,457 errors, the [moving fourth set of
 contacts](half-successor-log-tangent.md) rules out outer degrees three
