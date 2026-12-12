@@ -476,6 +476,7 @@ def git_sources(root: Path, revision: str) -> tuple[str, dict[str, str]]:
             sources[path] = content.decode("utf-8")
     finally:
         process.stdin.close()
+        process.stdout.close()
         process.wait()
     return sha, sources
 
