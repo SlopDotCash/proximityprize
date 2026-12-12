@@ -10,7 +10,9 @@ from itertools import combinations
 from math import factorial, gcd, isqrt, prod
 from pathlib import Path
 
-from flint import fmpz_mat
+def _load_flint():
+    global fmpz_mat
+    from flint import fmpz_mat
 
 from probe_mu64_unit_lattice import PRIMES, lattice_coordinates, orthogonal_lengths, require
 
@@ -59,6 +61,7 @@ def bezout(a, b):
 
 def kernel_basis(logs, modulus):
     """Complete integral kernel of a single row modulo the group order."""
+    _load_flint()
     dim = len(logs)
     basis = [[int(i == j) for j in range(dim)] for i in range(dim)]
     row = [v % modulus for v in logs]
@@ -180,6 +183,7 @@ def check_signed_values(rows, prime, root):
 
 def order256_limit():
     """Minkowski volume lower bound at the two named primes for displacement two."""
+    _load_flint()
     n = 256
     rows = exponent_rows(n)
     matrix = fmpz_mat([[r[j]-r[(j-2) % n] for j in range(n) if j not in (0,2)] for r in rows])
@@ -196,6 +200,7 @@ def order256_limit():
 
 
 def run_field(cert, shifts, bound, reverse=False, one_anchor=False):
+    _load_flint()
     p, g, z, logs = cert['prime'], cert['generator'], cert['root'], cert['logs']
     require(p in PRIMES, "wrong prime")
     certify_prime(p)
@@ -222,11 +227,23 @@ if __name__ == '__main__':
                             help='check all single-site subset-locator values at order 128')
     parser.add_argument('--bound', type=int, help='squared source radius (default 127 for one anchor, 126 for two)')
     args = parser.parse_args()
-    order256_limit()
-    certs = json.loads(args.data.read_text())
-    shifts = args.shifts or range(1,65)
+    if args.shifts and len(set(args.shifts)) != len(args.shifts):
+        parser.error("--shifts must not repeat an earlier displacement")
     bound = args.bound if args.bound is not None else (127 if args.single_anchor else 126)
+    if bound < 1:
+        parser.error("--bound must be positive (squared source radius)")
+    try:
+        certs = json.loads(args.data.read_text())
+    except (OSError, ValueError) as error:
+        parser.error(f"cannot read --data {args.data}: {error}")
     expected = PRIMES if args.field is None else (PRIMES[args.field-1],)
+    if not isinstance(certs, list) or any(
+            not isinstance(c, dict) or c.get('prime') not in PRIMES
+            for c in certs) or any(
+            p not in [c['prime'] for c in certs] for p in expected):
+        parser.error("--data must list a certificate for each expected prime")
+    order256_limit()
+    shifts = args.shifts or range(1,65)
     for p in expected:
         cert = next(c for c in certs if c['prime'] == p)
         counts = run_field(cert, shifts, bound, args.reverse_basis, args.single_anchor)
