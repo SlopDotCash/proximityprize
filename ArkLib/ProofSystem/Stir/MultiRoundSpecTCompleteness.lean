@@ -275,7 +275,7 @@ open scoped Classical in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Perfect completeness of the t-repetition checking STIR IOPP** (symbolic `M`, `t`). -/
 theorem stirCheckingIOPT_perfectCompleteness :
-    OracleReduction.perfectCompleteness (Oₛₒ := fun i : Empty => nomatch i) (pure ()) isEmptyElim
+    OracleReduction.perfectCompleteness (Oₛₒ := fun i : Empty => nomatch i) (pure ()) ⟨isEmptyElim⟩
       (stirRelation deg φ 0) acceptRejectOracleRel (stirCheckingIOPT M φ deg t) := by
   letI : Inhabited F := ⟨0⟩
   letI : ∀ q, Fintype (([((stirMultiVSpecT M ι t).toProtocolSpec F).Challenge]ₒ' ProtocolSpec.challengeOracleInterface).Range q) :=
@@ -292,7 +292,7 @@ theorem stirCheckingIOPT_perfectCompleteness :
   rw [@OracleReduction.unroll_n_message_reduction_perfectCompleteness
     _ _ _ _ _ _ _ _ _ Empty _ (fun _ : Empty => Unit) _ (fun i => nomatch i)
     _ _ _ _ _ (stirCheckingIOPT M φ deg t) (stirRelation deg φ 0) acceptRejectOracleRel
-    (pure ()) isEmptyElim (OracleComp.prFail_eq_zero _)
+    (pure ()) ⟨isEmptyElim⟩ (OracleComp.prFail_eq_zero _)
     (by simp only [Set.fmap_eq_image, IsEmpty.forall_iff, implies_true])]
   intro stmtIn oStmtIn witIn h_relIn
   -- the δ = 0 input relation is genuine code membership
