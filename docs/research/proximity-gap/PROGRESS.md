@@ -333,6 +333,32 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Padded MCA and deleted evaluation points.**
+The [Paley estimate on overlapping grids](paley-deleted-center.md)
+allows a pole on a reserved fiber. It applies to the entire
+bad-scalar sets of the specified padded family at distinct centers
+over the two named primes. The normalized operator gaps exceed
+$2^{-40}$ and $2^{-41}$ respectively. Six finite inequalities are
+in Lean, with the incidence and character arguments written.
+
+**2026-12-12 · Consecutive Paley moments for arbitrary sets.**
+[Testing two orders together](paley-consecutive-moments.md) gives
+normalized discrepancy at most $(\sqrt{\sqrt3-1}+o(1))p^{-1/12}$
+for sizes asymptotic to $p^{1/3}$ and $p^{5/6}$, including arbitrary
+real weights bounded by one on the first side. At $0.1\sqrt p$ and
+$50\sqrt p$ the limiting upper bound is below $0.3973$. These are
+written constant improvements with seven finite Lean lemmas. The
+power-saving problem below the square root remains open.
+
+**2026-12-12 · Moving columns with an auxiliary label.**
+For arbitrary disjoint sets of size $n$ with $n^{20}\le p$,
+[each moved Paley matrix](paley-affine-helper.md) has a power-saving
+normalized norm at typical centers, yet a sampling rule keeping every
+pair independent can reproduce any prescribed sign table exactly.
+The asymptotic result is written. Lean checks the field and cube
+identities. Two explicit sampling rules over $\mathbb F_{100003}$
+give means $1/8$ and $1$ with the same pair marginals.
+
 **2026-12-12 · Deletions and distinct labels at both named primes.**
 For different affine centers, [the refined estimate](paley-distinct-transfer.md)
 gives normalized operator norm **below $0.68$** under uniform support
