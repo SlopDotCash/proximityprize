@@ -23,6 +23,8 @@ Default checks:
   - ./scripts/lake-locked.sh exe hachi-runtime
   - ./scripts/lake-locked.sh exe sumcheck-runtime
   - ./scripts/lake-locked.sh exe fri-extractor-runtime
+  - PLONK, universe rule and interpreter acceptance checks
+  - python3 scripts/check-kernel-bypass.py
   - fail on non-`sorry` warnings in the canonical ArkLib inventory
   - ./scripts/test-retiredsweep.sh and ./scripts/lake-locked.sh exe retiredsweep --require-empty
   - ./scripts/check-imports.sh
@@ -33,7 +35,7 @@ Default checks:
 
 Optional checks:
   --lint    Also check the maintained style baseline for classic downstream modules
-  --docs    Run DISABLE_EQUATIONS=1 ./scripts/lake-locked.sh build ArkLib:docs
+  --docs    Prepare docbuild and run DISABLE_EQUATIONS=1 ./scripts/lake-locked.sh -d docbuild build ArkLib:docs
   --site    Run ./scripts/build-web.sh (implies --docs)
   --axioms  Test the axiomsweep tool, then run the axiom/sorry regression gate
 EOF
@@ -100,6 +102,9 @@ if [ -e .lake/packages/VCVio/.git ]; then
 fi
 
 echo ""
+echo "# Checking kernel bypasses"
+python3 scripts/check-kernel-bypass.py
+
 echo "# Building compile-time acceptance clients"
 ./scripts/lake-locked.sh test 2>&1 | tee -a "$build_log"
 
@@ -149,13 +154,13 @@ echo "# Running computable Sumcheck runtime checks"
 
 echo ""
 echo "# Running measured FRI extractor runtime checks"
-# Native PLONK and interpreter tests use the new protocol blocks.
 ./scripts/lake-locked.sh exe fri-extractor-runtime
+echo "# Checking PLONK, universe rules and interpreter clients"
 ./scripts/lake-locked.sh exe plonk-runtime
 ./scripts/test-universe-rule.sh
 ./scripts/lake-locked.sh exe universe-rule
 while IFS= read -r -d '' client; do
-  if grep -q '^def main\b' "$client"; then
+  if grep -q '^def main([[:space:]]|:|$)' "$client"; then
     lake env lean --run "$client"
   fi
 done < <(git ls-files -z 'ArkLib/Tests/*.lean')

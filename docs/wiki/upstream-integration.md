@@ -42,7 +42,15 @@ downstream provenance, and reviewed content hash in the inventory's `downstream_
 The source checker accepts only those exact reviewed contents. Remove discharged debt from
 the admission baselines only after the kernel audit confirms the improvement.
 
-The November kernel baseline listed five solicited declarations with four source holes. The December upstream tree removes those admissions. The local kernel sweep checks the merged package separately. Upstream also proved the tuple
+The November kernel baseline listed five solicited declarations with four source holes. The December
+[upstream kernel audit](https://github.com/Verified-zkEVM/ArkLib/actions/runs/48953118990/job/150564772377)
+passed on the pinned commit. The random linear, extension field and random domain results now
+have proofs. The near-capacity existence result changed its statement. The new `_of_prime` and
+`_of_primes` theorems require a supply of suitable primes. They leave the original unconditional
+existence question open. All three affected modules and their transitive imports match the audited
+upstream sources. The local kernel sweep checks the merged package separately.
+
+Upstream also proved the tuple
 identities that previously had byte-pinned `True` stubs.
 
 The [higher-universe polynomial client](../../ArkLib/Tests/Compatibility/PolynomialUniverses.lean)

@@ -276,7 +276,7 @@ private theorem roots_card_eq_of_orderOf {F : Type*} [Field F] [Fintype F] [Deci
   have hle : G.card ≤ n := by
     set P : Polynomial F := Polynomial.X ^ n - 1
     have hP0 : P ≠ 0 := Polynomial.X_pow_sub_C_ne_zero hn 1
-    have hPdeg : P.natDegree = n := Polynomial.natDegree_X_pow_sub_C
+    have hPdeg : P.natDegree = n := Polynomial.natDegree_X_pow_sub_C _
     by_contra hgt
     push Not at hgt
     refine hP0 (Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero' P G ?_ (hPdeg ▸ hgt))

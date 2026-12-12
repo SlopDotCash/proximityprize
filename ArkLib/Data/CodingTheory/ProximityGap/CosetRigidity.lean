@@ -116,7 +116,7 @@ theorem esymm_roots_X_pow_sub_C_eq_zero {h : ℕ} (hh : 0 < h) (c : F)
     ∀ j, 1 ≤ j → j ≤ h - 1 → (X ^ h - C c).roots.esymm j = 0 := by
   intro j hj1 hjh
   have hne : (h : ℕ) ≠ 0 := by omega
-  have hdeg : (X ^ h - C c : F[X]).natDegree = h := natDegree_X_pow_sub_C
+  have hdeg : (X ^ h - C c : F[X]).natDegree = h := natDegree_X_pow_sub_C _
   have hlc : (X ^ h - C c : F[X]).leadingCoeff = 1 := (monic_X_pow_sub_C c hne).leadingCoeff
   have hcard' : Multiset.card (X ^ h - C c).roots = (X ^ h - C c).natDegree := by
     rw [hdeg]; exact hcard

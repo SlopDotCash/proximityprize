@@ -54,6 +54,12 @@ import ArkLib.Extensions.Data.CodingTheory.ProximityGap.LineDecoding
 import ArkLib.Extensions.Data.CodingTheory.ProximityGenerator.ListPreimages
 import ArkLib.Extensions.Data.CodingTheory.ProximityGenerator.LossyMca
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.HiddenDerivative.RootFinding.FastTaylor.FiniteRecurrence
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.HiddenDerivative.RootFinding.FiniteField.Counting
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.HiddenDerivative.RootFinding.SquareSystems.CoordinateSelection
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.HiddenDerivative.RootFinding.SquareSystems.EvaluationTail
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.ListDecoding.AgreementRecovery.ComponentScan
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.ListDecoding.HigherOrderProducer.BalancedClasses
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.Curve
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.CurveProbability
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.CurveSlots
@@ -89,6 +95,7 @@ import ArkLib.Extensions.Data.MvPolynomial.LineRestriction
 import ArkLib.Extensions.Data.MvPolynomial.LinearMvExtension
 import ArkLib.Extensions.Data.MvPolynomial.Multilinear
 import ArkLib.Extensions.Data.MvPolynomial.SchwartzZippelCounting
+import ArkLib.Extensions.Data.OracleComp.Vector
 import ArkLib.Extensions.Data.Polynomial.Bivariate
 import ArkLib.Extensions.Data.Polynomial.Indicator
 import ArkLib.Extensions.Data.Polynomial.Multivariate.HasseVanishing
@@ -111,6 +118,7 @@ import ArkLib.Extensions.Interaction.Oracle.Restoration.Path
 import ArkLib.Extensions.Interaction.Oracle.Restoration.Replay
 import ArkLib.Extensions.Interaction.Oracle.Security.StateRestorationRandomized
 import ArkLib.Extensions.Interaction.Oracle.Security.StateRestorationRandomizedKnowledge
+import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.ZeroKnowledge.CapacityMonitor
 import ArkLib.Extensions.Interactive.NonInteractive.Composition.KnowledgeHelpers
 import ArkLib.Extensions.Interactive.NonInteractive.Composition.KnowledgeSoundness
 import ArkLib.Extensions.Interactive.Oracle.PublicLoggedExecution
@@ -175,6 +183,10 @@ import ArkLib.Extensions.ProofSystem.Fri.Spec.General
 import ArkLib.Extensions.ProofSystem.Fri.Spec.SingleRound
 import ArkLib.Extensions.ProofSystem.Fri.Spec.Soundness
 import ArkLib.Extensions.ProofSystem.GKR.Circuit
+import ArkLib.Extensions.ProofSystem.Logup.Algebra.Grouped
+import ArkLib.Extensions.ProofSystem.Logup.Algebra.Reconstruction
+import ArkLib.Extensions.ProofSystem.Logup.Interaction.Config
+import ArkLib.Extensions.ProofSystem.Logup.Lookup.Config
 import ArkLib.Extensions.ProofSystem.Plonk.Basic
 import ArkLib.Extensions.ProofSystem.Spartan.Basic
 import ArkLib.Extensions.ProofSystem.Stir.Combine
@@ -182,6 +194,7 @@ import ArkLib.Extensions.ProofSystem.Stir.MainThm
 import ArkLib.Extensions.ProofSystem.Stir.ProximityGap
 import ArkLib.Extensions.ProofSystem.Stir.Quotienting
 import ArkLib.Extensions.ProofSystem.Sumcheck.Domain
+import ArkLib.Extensions.ProofSystem.Sumcheck.Impl.VerifierChecks
 import ArkLib.Extensions.ProofSystem.Sumcheck.Interaction.RestorationReplay
 import ArkLib.Extensions.ProofSystem.Sumcheck.Interaction.StateRestorationCertificate
 import ArkLib.Extensions.ProofSystem.Sumcheck.Interaction.StateRestorationEvaluation
@@ -194,6 +207,7 @@ import ArkLib.Extensions.ProofSystem.ToyProblem.Impl.IRS
 import ArkLib.Extensions.ProofSystem.ToyProblem.SoundnessBounds
 import ArkLib.Extensions.ProofSystem.ToyProblem.Spec.General
 import ArkLib.Extensions.ProofSystem.ToyProblem.Spec.SimplifiedIOR
+import ArkLib.Extensions.Security.PermutationProgramming.PermutationTrace
 import ArkLib.Extensions.ToCompPoly.Univariate.Basic
 import ArkLib.Extensions.ToCompPoly.Univariate.Finite
 import ArkLib.Extensions.ToMathlib.KernelEval

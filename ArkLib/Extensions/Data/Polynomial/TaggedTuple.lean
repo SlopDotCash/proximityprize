@@ -29,9 +29,10 @@ pinned implementation references. They do not assert equivalence of Lean and Rus
 
 ## References
 
-The [LogUp implementation comparison](../../../docs/kb/concepts/logup.md) records the pinned
-Plonky3 descending-power and Stwo ascending-power conventions. General translation lemmas below
-make the bus-tag sign and payload order explicit; the acceptance fixtures record exact revisions.
+The translation lemmas cover descending powers in Plonky3's `lookup/src/challenges.rs`
+at `9734387626cf5a859885de6a6b30dc49532ed96c` and ascending powers in Stwo's
+`crates/constraint-framework/src/logup.rs` at `826591c6c371376810ca8213b5812d5daf6d5092`.
+They make the bus-tag sign and payload order explicit.
 -/
 
 @[expose] public section
@@ -250,8 +251,8 @@ theorem polynomial_eq_sum [DecidableEq E] (schema : Schema B b W) (f : B →+* E
     · subst j
       simp [coefficient, Nat.not_lt.mpr (schema.width_le key.1)]
     · by_cases hw : j < schema.widths[key.1.val]
-      · simp [coefficient, heq, Ne.symm heq, hw]
-      · simp [coefficient, heq, Ne.symm heq, hw]
+      · simp [coefficient, heq, hw]
+      · simp [coefficient, heq, hw]
   · rw [polynomial, Polynomial.ofFn_coeff_eq_zero_of_ge _ (by omega)]
     have hw : ¬ j < schema.widths[key.1.val] := by
       have := schema.width_le key.1

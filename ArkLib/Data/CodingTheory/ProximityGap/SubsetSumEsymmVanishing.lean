@@ -89,7 +89,7 @@ theorem esymm_nthRoots_eq_zero {ζ : R} {n : ℕ} (hpos : 0 < n) (h : IsPrimitiv
   -- Work with `p = Y^n − 1`; its roots are exactly `G`, leadingCoeff `1`, `natDegree n`.
   set p : R[X] := X ^ n - C 1 with hp
   have hroots_eq : p.roots = nthRoots n (1 : R) := rfl
-  have hnatdeg : p.natDegree = n := natDegree_X_pow_sub_C
+  have hnatdeg : p.natDegree = n := natDegree_X_pow_sub_C _
   have hcard : Multiset.card p.roots = p.natDegree := by
     rw [hroots_eq, h.card_nthRoots_one, hnatdeg]
   -- Vieta at the coefficient `k = n − j`.

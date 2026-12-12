@@ -32,7 +32,7 @@ theorem fiber_card_le (H : Finset F) (y : F) {m : ℕ} (hm : 1 ≤ m) :
   classical
   have hne : ((X : F[X]) ^ m - C y) ≠ 0 := by
     intro hz
-    have hdeg := natDegree_X_pow_sub_C (n := m) (r := y)
+    have hdeg := natDegree_X_pow_sub_C (n := m) (a := y)
     rw [hz] at hdeg
     simp only [natDegree_zero] at hdeg
     omega
@@ -60,7 +60,7 @@ theorem image_pow_eq_nthRoots (H : Finset F) {n s m : ℕ}
   classical
   have hsne : ((X : F[X]) ^ s - 1) ≠ 0 := by
     intro hz
-    have hdeg := natDegree_X_pow_sub_C (n := s) (r := (1 : F))
+    have hdeg := natDegree_X_pow_sub_C (n := s) (a := (1 : F))
     rw [C_1, hz] at hdeg
     simp only [natDegree_zero] at hdeg
     omega

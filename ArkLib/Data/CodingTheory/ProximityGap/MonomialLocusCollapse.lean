@@ -146,7 +146,7 @@ theorem card_locus_le (dom : Fin n ↪ F) {a : ℕ} (ha2 : 2 ≤ a) (c : F) :
   have hPne : (X ^ (a - 1) - C c : Polynomial F) ≠ 0 := by
     intro h
     have h2 : (X ^ (a - 1) - C c : Polynomial F).natDegree = a - 1 :=
-      Polynomial.natDegree_X_pow_sub_C
+      Polynomial.natDegree_X_pow_sub_C _
     rw [h, Polynomial.natDegree_zero] at h2
     omega
   have hmap : ∀ i ∈ Finset.univ.filter
@@ -166,7 +166,7 @@ theorem card_locus_le (dom : Fin n ↪ F) {a : ℕ} (ha2 : 2 ≤ a) (c : F) :
         Multiset.toFinset_card_le _
     _ ≤ (X ^ (a - 1) - C c : Polynomial F).natDegree :=
         Polynomial.card_roots' _
-    _ = a - 1 := Polynomial.natDegree_X_pow_sub_C
+    _ = a - 1 := Polynomial.natDegree_X_pow_sub_C _
 
 open Classical in
 /-- **The locus-collapse floor**: any equal-`(a−1)`-power locus of size `≥ k`

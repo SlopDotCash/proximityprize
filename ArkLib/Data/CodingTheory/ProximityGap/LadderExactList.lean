@@ -308,7 +308,7 @@ theorem ladder_explainer_fiber_of_closure (h2 : (2 : L) ≠ 0) (heven : 2 ∣ n)
       rw [hGcomp, natDegree_prod_of_monic _ _
         (fun t _ => monic_X_pow_sub_C t (by norm_num))]
       have hdd : ∀ t ∈ T, ((X : L[X]) ^ 2 - C t).natDegree = 2 := fun t _ =>
-        natDegree_X_pow_sub_C
+        natDegree_X_pow_sub_C _
       rw [Finset.sum_congr rfl hdd, Finset.sum_const, smul_eq_mul, hTcard]
       ring
     by_contra hne

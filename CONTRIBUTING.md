@@ -60,6 +60,7 @@ The title should follow the format:
 * `feat`: New feature
 * `fix`: Bug fix
 * `doc`: Documentation changes
+* `docs`: Alternative spelling of `doc`
 * `style`: Formatting, missing semicolons, etc.
 * `refactor`: Code refactoring
 * `test`: Adding missing tests
@@ -126,17 +127,13 @@ pinned source from any newly introduced debt. Preserve their provenance and audi
 never use a baseline update to hide a new downstream admission. The
 [integration guide](docs/wiki/upstream-integration.md) defines the source boundary.
 
-The baseline's `sorry` list is empty. Its only admitted entries are *solicited proofs*: true,
-faithfully stated external results whose research-sized proofs are left open for contributors.
-A solicited entry is added only after review, names a tracking issue that its docstring links,
-and must stay a leaf: no declaration outside the solicited list may depend on it. A PR that proves
-one removes its entry. [`scripts/README.md`](scripts/README.md) states the exact rules that
-`lake exe axiomsweep --check` enforces.
+The December pin leaves all three baseline lists empty. Track open proof obligations
+in an issue and merge the result after the proof passes the kernel audit.
+[`scripts/README.md`](scripts/README.md) describes the axiom checks.
 
 New declarations may depend only on a subset of Lean's three standard axioms:
 `propext`, `Classical.choice`, and `Quot.sound`. Do not introduce custom axioms, `sorryAx`,
-or native-compiler trust dependencies. Solicited proofs are not an exception for new
-declarations.
+or native-compiler trust dependencies.
 
 Merge readiness also requires `./scripts/validate.sh` to pass: resolve all linter/style issues,
 all production non-`sorry` warnings, and all test warnings. Fix the source rather than suppressing

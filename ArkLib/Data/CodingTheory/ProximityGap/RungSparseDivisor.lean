@@ -68,7 +68,7 @@ theorem sparse_divisors_card_le_n {n a : ℕ} (hn : 0 < n)
     (Finset.univ.filter
       (fun c : F => (X ^ a - C c) ∣ (X ^ n - C 1))).card ≤ n := by
   classical
-  have hdeg : (X ^ n - C (1 : F)).natDegree = n := natDegree_X_pow_sub_C
+  have hdeg : (X ^ n - C (1 : F)).natDegree = n := natDegree_X_pow_sub_C _
   have hcard : rootsN.card ≤ n := by
     rw [hrootsN]
     calc (X ^ n - C 1 : F[X]).roots.toFinset.card

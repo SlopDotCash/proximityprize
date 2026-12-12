@@ -30,8 +30,9 @@ and `ResearchProximityPrize`. The research root imports
 `ArkLib.Research.ProximityGap.PROXIMITY_PRIZE_WORKBENCH`, which includes its generated
 research module index. `ArkLib.lean` separately re-exports the complete canonical
 library. Research and downstream extensions may import canonical ArkLib; canonical
-ArkLib must not import either downstream layer. Existing upstream proof admissions
-remain recorded as inherited debt and are not claims of completed proofs.
+ArkLib must not import either downstream layer. The December canonical pin has no inherited
+source admissions. Some results require explicit hypotheses, including the supply of primes
+for near-capacity codes. See the [integration record](docs/wiki/upstream-integration.md).
 
 ## Repository layout
 

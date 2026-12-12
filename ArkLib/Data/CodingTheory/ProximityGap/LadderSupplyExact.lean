@@ -80,7 +80,7 @@ theorem ladderFibreCodeword_mem (hr : 1 ≤ r) (hk1 : 1 ≤ k) (hk : 2 * r - 3 �
   have hGcnat : Gc.natDegree = 2 * r := by
     rw [hGccomp, natDegree_prod_of_monic _ _ (fun t _ => monic_X_pow_sub_C t (by norm_num))]
     have hdd : ∀ t ∈ T, ((X : L[X]) ^ 2 - C t).natDegree = 2 := fun t _ =>
-      natDegree_X_pow_sub_C
+      natDegree_X_pow_sub_C _
     rw [Finset.sum_congr rfl hdd, Finset.sum_const, smul_eq_mul, hTcard]; ring
   have hGcmon : Gc.Monic := by
     rw [hGccomp]; exact monic_prod_of_monic _ _ fun t _ => monic_X_pow_sub_C t (by norm_num)

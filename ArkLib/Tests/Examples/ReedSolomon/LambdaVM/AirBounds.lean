@@ -281,7 +281,8 @@ theorem constraintChallengePolynomial_natDegree_le {F : Type*} [CommSemiring F] 
 theorem constraintChallengePolynomial_coeff {F : Type*} [CommSemiring F] {r : ℕ}
     (residue : Fin (r + 1) → F) (i : Fin (r + 1)) :
     (constraintChallengePolynomial residue).coeff (i : ℕ) = residue i := by
-  simp [constraintChallengePolynomial, Polynomial.coeff_monomial, Fin.val_inj]
+  simp [constraintChallengePolynomial, Polynomial.coeff_monomial,
+    Finsupp.single_apply, Fin.val_inj]
 
 /-- If at least one constraint has a nonzero residue at the fixed trace point, the challenge
 polynomial is nonzero. Thus cancellations can only occur at its roots. -/

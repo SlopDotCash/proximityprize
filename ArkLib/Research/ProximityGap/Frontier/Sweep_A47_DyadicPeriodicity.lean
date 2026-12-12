@@ -70,7 +70,7 @@ theorem geom_mul_eq (d m : ℕ) :
 /-- `X^d - 1 ≠ 0` for `d > 0`. -/
 private theorem X_pow_sub_one_ne_zero {d : ℕ} (hd : 0 < d) : (X ^ d - 1 : F[X]) ≠ 0 := by
   intro h
-  have hdeg : (X ^ d - C (1 : F)).natDegree = d := natDegree_X_pow_sub_C
+  have hdeg : (X ^ d - C (1 : F)).natDegree = d := natDegree_X_pow_sub_C _
   rw [map_one] at hdeg
   rw [h, natDegree_zero] at hdeg
   omega
