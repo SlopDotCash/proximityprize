@@ -215,8 +215,9 @@ if __name__ == "__main__":
     parser.add_argument("generator", type=int)
     parser.add_argument("--trials", type=int, default=20)
     parser.add_argument("--seed", type=int, default=398)
-    parser.add_argument("--collinear", action="store_true")
-    parser.add_argument("--identity", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--collinear", action="store_true")
+    modes.add_argument("--identity", action="store_true")
     args = parser.parse_args()
     try:
         run(args.p, args.n, args.generator, args.trials, args.seed,
