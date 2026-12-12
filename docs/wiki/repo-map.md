@@ -105,6 +105,14 @@ research umbrella. Use the shared build wrapper described in
   (`Ordinary/` for plain commit-and-open schemes whose definition comes from the VCV-io
   `CommitmentScheme`, `Functional/` for commit-plus-oracle-evaluation schemes defined by
   ArkLib's own `Commitment.Scheme` in `ArkLib/Commitments/Functional/Basic.lean`).
+- Use `ArkLib/Commitments/FunctionalCommitment/` for interaction-layer openings over
+  a shared oracle. Start with `Basic`, `Security` and `OneMessage`. The Merkle instance
+  and its birthday bound live in `Merkle` and `MerkleBinding`. The KZG instances and
+  group model bounds live in `Functional/KZG/FunctionalCommitment{,Bounds}.lean`.
+  The chained joint binding proof is in `ArkLib/Extensions/Commitments/FunctionalCommitment/`.
+- For coordinate-wise special soundness, `LayoutBlockFinder` and `LayoutTreeFinder` in
+  `ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/` now provide both the
+  single-block and the full tree constructions.
 - Moving reusable helper lemmas that ideally belong upstream: start in `ArkLib/ToMathlib/`,
   or `ArkLib/ToCompPoly/`, depending on the upstream project. Generic VCVio additions go upstream
   directly; ArkLib imports their public owner modules.

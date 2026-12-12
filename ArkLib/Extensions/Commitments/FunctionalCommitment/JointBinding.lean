@@ -7,7 +7,7 @@ Adapted from Verified-zkEVM/ArkLib PR #1612 (57c486344ea22d0adbb7fa41cc0aaaec20b
 -/
 module
 
-public import ArkLib.Extensions.Commitments.FunctionalCommitment.OneMessage
+public import ArkLib.Commitments.FunctionalCommitment.OneMessage
 public import ArkLib.Interactive.Composition
 
 /-!
