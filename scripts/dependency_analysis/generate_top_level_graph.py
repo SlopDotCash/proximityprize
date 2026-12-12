@@ -27,14 +27,26 @@ def category_of(module_id: str) -> str | None:
     is a module in category ``«Data.Science»``), so split on dots that are
     outside guillemets only.
     """
-    if not module_id.startswith('ArkLib.'):
+    # A quoted component with no dot or space is that component's plain
+    # name, for the root as for the category: «ArkLib».Data.Foo and
+    # ArkLib.«Data».Foo are both category Data, the same canonicalisation
+    # generate_dependency_graph applies to graph nodes. A dotted quoted
+    # category keeps its quotes, as below.
+    for prefix in ('ArkLib.', '«ArkLib».'):
+        if module_id.startswith(prefix):
+            rest = module_id[len(prefix):]
+            break
+    else:
         return None
-    rest = module_id[len('ArkLib.'):]
     if rest.startswith('«'):
         end = rest.find('»')
         if end == -1:
             return None
-        return rest[:end + 1]
+        category = rest[:end + 1]
+        inner = category[1:-1]
+        if inner and '.' not in inner and not any(c.isspace() for c in inner):
+            return inner
+        return category
     category = rest.split('.', 1)[0]
     return category or None
 
