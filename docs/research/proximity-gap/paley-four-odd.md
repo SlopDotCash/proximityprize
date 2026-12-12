@@ -226,6 +226,11 @@ $2m^3$, proving (1).
 
 ## What this leaves to prove
 
+On a stronger generic restriction the [packing argument](paley-packed-fields.md)
+removes the degree factor below for every fixed polynomial degree
+bound. The [marked path estimate](paley-marked-paths.md) gives a
+further saving for distinct labels.
+
 A field of degree $D$ makes at most $D$ rational square classes
 into squares. By (1) even allowing an integer multiplier between
 one and $m^C$ chosen separately for every product, at most $46D/m$

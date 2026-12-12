@@ -1014,6 +1014,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyMixedWronskian
 import ArkLib.Research.ProximityGap.Frontier.PaleyOddBoundary
 import ArkLib.Research.ProximityGap.Frontier.PaleyOddDirections
 import ArkLib.Research.ProximityGap.Frontier.PaleyOneRow
+import ArkLib.Research.ProximityGap.Frontier.PaleyPackedFields
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairDeterminants
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedArrangement
