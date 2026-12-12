@@ -47,7 +47,15 @@ if (typeof research.sourceCommit !== "string" || !research.sourceCommit.trim()) 
 // attributes let a broken anchor, duplicate id, or missing asset in any
 // other spelling verify as a good export. The lookbehind keeps `data-id`
 // (and friends) from counting as the attribute itself.
-const attributes = (name, text = html) =>
+// Attributes quoted inside an HTML comment or a script/style body are
+// sample text, not document attributes: scanning the raw HTML failed a
+// good export over a commented-out anchor or a script string naming a
+// /_next/ asset. Drop comments and those bodies, keeping the opening
+// tags so a real <script src="/_next/..."> still counts as an asset.
+const markup = html
+  .replace(/<!--[\s\S]*?-->/g, "")
+  .replace(/(<(?:script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>)[\s\S]*?(?:<\/(?:script|style)\s*>|$)/gi, "$1");
+const attributes = (name, text = markup) =>
   [...text.matchAll(new RegExp(`(?<![-\\w])${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>]+))`, "gi"))]
     .map((m) => m[1] ?? m[2] ?? m[3]);
 const ids = attributes("id").filter(Boolean);
@@ -57,7 +65,7 @@ for (const href of attributes("href")) {
     fail(`Broken anchor ${href.slice(1)}`);
   }
 }
-for (const href of attributes("href", html.replace(/<script[\s\S]*?<\/script>/g, ""))) {
+for (const href of attributes("href")) {
   const blob = href.match(/^https:\/\/github\.com\/SlopDotCash\/proximityprize\/blob\/([^?#]+)/i);
   if (!blob) continue;
   const [ref, ...parts] = blob[1].split("/");
