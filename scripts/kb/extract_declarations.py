@@ -377,6 +377,17 @@ def parse_file(path: Path) -> list[dict]:
             kind = " ".join(m_decl.group("kind").split())
             name = m_decl.group("name")
             tail = m_decl.group("tail").strip()
+            if name is None and kind == "instance" and tail.startswith("(priority"):
+                # `instance (priority := 100) myInst : Foo` names the
+                # instance after the priority clause; recording it as
+                # anonymous loses the name every reference uses.
+                m_prio = re.match(
+                    r"\(priority\s*:=\s*[^)]*\)\s*(" + DECL_NAME_RE + r")",
+                    tail,
+                )
+                if m_prio:
+                    name = _unquote_name(m_prio.group(1))
+                    tail_for_sig = (name + " " + tail[m_prio.end():].strip()).strip()
             if name is None:
                 wrapped = wrapped_decl_name(idx, kind) if not tail else None
                 if wrapped is None:
@@ -386,7 +397,7 @@ def parse_file(path: Path) -> list[dict]:
                     name, wrapped_tail = wrapped
                     name = _unquote_name(name)
                     tail_for_sig = (name + " " + wrapped_tail).strip()
-            else:
+            elif not tail.startswith("(priority"):
                 name = _unquote_name(name)
                 tail_for_sig = (name + " " + tail).strip()
             namespace = current_namespace()
