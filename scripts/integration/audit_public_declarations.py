@@ -126,8 +126,15 @@ def audit(root: Path = ROOT, limit: int = 50) -> dict:
     source_count = record_count = 0
     for path in sorted(set(paths)):
         file = root / path
-        if (not path.endswith(".lean") or not file.is_file()
-                or path.startswith("ArkLib/Tests/")):
+        if not path.endswith(".lean") or path.startswith("ArkLib/Tests/"):
+            continue
+        if not file.is_file():
+            # A tracked source missing from the worktree (pending
+            # deletion, broken symlink) must fail the audit, not shrink
+            # it: skipping it can hide the very duplicate names and
+            # inventory the audit exists to report.
+            failures.append({"path": path,
+                             "error": "tracked source missing from worktree"})
             continue
         source = file.read_bytes()
         source_count += 1
