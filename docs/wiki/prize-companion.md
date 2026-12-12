@@ -1,10 +1,10 @@
 # Companion challenge review, 12 December 2026
 
-The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code fe4eb9d0](https://github.com/proximity-prize/proximity-prize/tree/fe4eb9d0a2ccfbe505bec8cb76ff4614fd4396e6), the six public PR heads listed below, and SlopDotCash main at `dc7e251140a35ff79634b147fe006e1ef04759a2`.
+The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code fe4eb9d0](https://github.com/proximity-prize/proximity-prize/tree/fe4eb9d0a2ccfbe505bec8cb76ff4614fd4396e6), the seven public PR heads listed below, and SlopDotCash main at `dc7e251140a35ff79634b147fe006e1ef04759a2`.
 
 | Profile | Lower, maximize | Upper, minimize | Next centibit requires |
 |---|---|---|---|
-| KoalaBear sextic, 262,144 sites, width 8 | [69.76 at 1277/4059](https://github.com/proximity-prize/proximity-prize/blob/fe4eb9d0a2ccfbe505bec8cb76ff4614fd4396e6/ProximityPrize/SubmissionLower/Solution.lean), 179,672 agreements | [116.13 from index 122,369](https://github.com/proximity-prize/proximity-prize/blob/fe4eb9d0a2ccfbe505bec8cb76ff4614fd4396e6/ProximityPrize/SubmissionUpper/Solution.lean) | 69.77 at 179,662 agreements, or 116.12 from index at most 122,362 |
+| KoalaBear sextic, 262,144 sites, width 8 | [69.76 at 1277/4059](https://github.com/proximity-prize/proximity-prize/blob/fe4eb9d0a2ccfbe505bec8cb76ff4614fd4396e6/ProximityPrize/SubmissionLower/Solution.lean), 179,672 agreements | [116.13 from index 122,369](https://github.com/proximity-prize/proximity-prize/blob/fe4eb9d0a2ccfbe505bec8cb76ff4614fd4396e6/ProximityPrize/SubmissionUpper/Solution.lean) | 69.77 at 179,662 agreements, 69.78 at 179,652, or 116.12 from index at most 122,362 |
 | Binary degree-192 field, 2,097,152 sites, width 64 | [64.16 at 78,787,314/2²⁸](https://github.com/proximity-prize/proximity-prize/blob/fe4eb9d0a2ccfbe505bec8cb76ff4614fd4396e6/ProximityPrize/SubmissionBinaryLower/Solution.lean), 1,481,627 agreements | [106.24 from index 917,441](https://github.com/proximity-prize/proximity-prize/blob/fe4eb9d0a2ccfbe505bec8cb76ff4614fd4396e6/ProximityPrize/SubmissionBinaryUpper/Solution.lean) | 64.17 at 1,481,546 agreements, 64.18 at 1,481,466, or 106.23 from index at most 917,378 |
 
 The arithmetic uses `(Q-P)^12800 · 2^B ≤ Q^12800` for lower, with the reverse inequality for upper and integer centibits B. The minimum agreement at radius P/Q is `n - floor(nP/Q)`. Lower scores permit a rational radius inside each grid cell. Upper claims require a whole unsafe suffix starting at a grid point. These are score constraints. The additional [lower](https://github.com/proximity-prize/proximity-prize/blob/fe4eb9d0a2ccfbe505bec8cb76ff4614fd4396e6/ProximityPrize/Benchmark/TargetLower.lean) and [upper](https://github.com/proximity-prize/proximity-prize/blob/fe4eb9d0a2ccfbe505bec8cb76ff4614fd4396e6/ProximityPrize/Benchmark/TargetUpper.lean) proof obligations concern respectively the extractor's certified combination error at most 2⁻¹²⁸ and the winning-set density strictly greater than 2⁻¹²⁸ for every radius of that suffix.
@@ -24,6 +24,15 @@ The three PRs #762–764 all claim 64.16 at 78,787,314/2²⁸ with identical `So
 [#765](https://github.com/proximity-prize/proximity-prize/pull/765) at `2101c2cec` claims 64.17 at 78,797,584/2²⁸. Its [benchmark](https://github.com/proximity-prize/proximity-prize/actions/runs/48974473623) was pending at the 12:40 UTC review. All changes are confined to the binary lower track. Comparing it against #764 shows six added total-degree modules. The logarithmic derivative file is identical.
 
 [PowerTotalProfileBudget6407](https://github.com/proximity-prize/proximity-prize/blob/2101c2cec61c4d5cda1ac80bd221a84d8015248f/ProximityPrize/SubmissionBinaryLower/PowerTotalProfileBudget6407.lean) charges a common order-two cost at each site and then corrects it using counts for four exceptional classes. This lets a cheaper site offset an expensive one. The [downstream rank argument](../../ArkLib/Research/ProximityGap/Frontier/McaAdaptiveContact.lean) applies that idea to finite families of linear maps. It permits signed corrections and retains the pointwise cost hypothesis at every site. The binary budgets and geometric estimates need separate proofs in the relevant field.
+
+### Two reusable arguments from the next KoalaBear proposal
+
+[#766](https://github.com/proximity-prize/proximity-prize/pull/766) at `eaccad169` claims 69.77 at 174/553, requiring 179,662 agreements. The [four-window proof](https://github.com/proximity-prize/proximity-prize/blob/eaccad16921ea207491a723c30b3ab80a1d5a120/ProximityPrize/SubmissionLower/Solution.lean) keeps the upper two windows. Its [independent verification](https://github.com/proximity-prize/proximity-prize/actions/runs/48975774161) was pending at 13:01 UTC. The changes are confined to the KoalaBear lower track.
+
+* [Two-direction filtration](../../ArkLib/Extensions/Data/LinearAlgebra/TwoDirectionFiltration.lean) bounds the sum of dimensions on an interval by its endpoints. The spaces are nested, the two operators commute and send each level into the preceding level. If both images of a vector stay at the same level, the vector must belong to the next smaller space. With $d_i$ the dimension at level $i$, the prefix estimate for $l \ge 1$ is $3\sum_{i=0}^{l-1}d_i \le (2l+1)d_0+(l-1)d_l$.
+* [Transverse directions](../../ArkLib/Extensions/Data/Polynomial/Multivariate/TransverseDirections.lean) selects two common directions for a finite family of prime ideals in $n$ variables. Each ideal needs a pair of polynomials with a nonzero Jacobian minor modulo the ideal. Encoding the minors as univariate polynomials excludes at most $n^2-1$ parameters per ideal. For $r$ ideals, more than $r(n^2-1)$ candidate scalars suffice, including over finite fields. For four variables that is at most 15 excluded scalars per ideal.
+
+Both results concern local linear algebra. Applying them to an IRS protocol still requires the concrete filtration, minor witnesses and global counting argument.
 
 ## Hasse derivatives and local multiplicity
 
@@ -45,7 +54,7 @@ git -C /tmp/prize fetch origin '+refs/pull/*/head:refs/remotes/prs/*'
 uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /tmp/prize \
   a100198d a2a6e743 caa0db7f d58f7857 fe4eb9d0 d69907e3
 uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /tmp/prize \
-  fe4eb9d0 a2a6e743 caa0db7f 2101c2cec
+  fe4eb9d0 a2a6e743 caa0db7f 2101c2cec eaccad16
 uv run --no-project --python 3.12 python scripts/tests/test_compare_prize.py
 ./scripts/pg-iterate.sh ArkLib/Extensions/Data/Polynomial/Multivariate/HasseVanishing.lean
 ```

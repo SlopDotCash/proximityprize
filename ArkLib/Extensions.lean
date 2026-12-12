@@ -90,6 +90,7 @@ import ArkLib.Extensions.Data.Lattices.CyclotomicRing.NormBounds.MicciancioYoung
 import ArkLib.Extensions.Data.Lattices.CyclotomicRing.Rq
 import ArkLib.Extensions.Data.Lattices.SignedShell
 import ArkLib.Extensions.Data.Lattices.Vectors
+import ArkLib.Extensions.Data.LinearAlgebra.TwoDirectionFiltration
 import ArkLib.Extensions.Data.Matrix.Basic
 import ArkLib.Extensions.Data.MvPolynomial.BatchingProbability
 import ArkLib.Extensions.Data.MvPolynomial.BooleanSigned
@@ -105,6 +106,7 @@ import ArkLib.Extensions.Data.Polynomial.Avoidance
 import ArkLib.Extensions.Data.Polynomial.Bivariate
 import ArkLib.Extensions.Data.Polynomial.Indicator
 import ArkLib.Extensions.Data.Polynomial.Multivariate.HasseVanishing
+import ArkLib.Extensions.Data.Polynomial.Multivariate.TransverseDirections
 import ArkLib.Extensions.Data.Polynomial.NilpotentInverse
 import ArkLib.Extensions.Data.Polynomial.PartialFractions
 import ArkLib.Extensions.Data.Polynomial.RationalFunctions
