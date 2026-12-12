@@ -803,6 +803,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaThirdFlags
 import ArkLib.Research.ProximityGap.Frontier.McaThirdTangent
 import ArkLib.Research.ProximityGap.Frontier.McaUncovered
 import ArkLib.Research.ProximityGap.Frontier.McaVariationBudget
+import ArkLib.Research.ProximityGap.Frontier.MinimumNormHits
 import ArkLib.Research.ProximityGap.Frontier.MixedInclusionOmissionJohnson
 import ArkLib.Research.ProximityGap.Frontier.MixedJetDescent
 import ArkLib.Research.ProximityGap.Frontier.MixedTopFitBudgetIncompatibility
@@ -989,6 +990,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyShiftFactorization
 import ArkLib.Research.ProximityGap.Frontier.PaleyShiftListRecovery
 import ArkLib.Research.ProximityGap.Frontier.PaleyShiftMultiplicityBudget
 import ArkLib.Research.ProximityGap.Frontier.PaleyShiftRank
+import ArkLib.Research.ProximityGap.Frontier.PaleyShiftedEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleySignedFactorization
 import ArkLib.Research.ProximityGap.Frontier.PaleySignedFiber
 import ArkLib.Research.ProximityGap.Frontier.PaleySignedHankelDegree
@@ -1668,6 +1670,7 @@ import ArkLib.Research.ProximityGap.Frontier.TwoProjectiveExtraColors
 import ArkLib.Research.ProximityGap.Frontier.TwoProjectiveExtraCoset
 import ArkLib.Research.ProximityGap.Frontier.TwoProjectiveExtraFibers
 import ArkLib.Research.ProximityGap.Frontier.TwoProjectiveExtraWitness
+import ArkLib.Research.ProximityGap.Frontier.TwoScaleDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.TwoSurfaceFactorAccounting
 import ArkLib.Research.ProximityGap.Frontier.UncertaintyCapacitySidePrime
 import ArkLib.Research.ProximityGap.Frontier.UncertaintyTwoPowerBounds
