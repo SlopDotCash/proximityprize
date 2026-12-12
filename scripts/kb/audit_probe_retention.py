@@ -49,7 +49,14 @@ def reference_targets(text: str, by_name: dict[str, list[str]]) -> set[str]:
         # Look up the exact token too, so a filename that ends in
         # punctuation is still found. Keep each path intact to avoid
         # counting its basename again as a bare mention.
-        for mention in {token, token.rstrip('.-,;:!?')}:
+        # A line-qualified mention (`foo.py:42`, `foo.py:3:5`,
+        # `bar.py#L7`) points at the same evidence file; without
+        # stripping the qualifier the basename lookup never matches and
+        # the file reads as unreferenced.
+        unqualified = re.sub(
+            r'(?::\d+(?:[-:]\d+)?|#L\d+(?:-L?\d+)?)$', '', token)
+        for mention in {token, token.rstrip('.-,;:!?'), unqualified,
+                        unqualified.rstrip('.-,;:!?')}:
             basename = mention.rsplit('/', 1)[-1]
             for path in by_name.get(basename, []):
                 if (path == mention or path.endswith('/' + mention)
