@@ -127,9 +127,11 @@ def inject_nav(directory, root_dir):
         raise RuntimeError("\n".join(errors))
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
+    if len(sys.argv) != 2:
+        # Exactly one argument is defined; refuse extras instead of silently
+        # dropping a mistyped flag (e.g. --dry-run) and writing anyway.
         print("Usage: uv run --no-project --python 3.12 python inject_nav.py <target_directory_base>")
-        sys.exit(1)
+        sys.exit(2)
         
     base_dir = sys.argv[1] # e.g., build/site
     
