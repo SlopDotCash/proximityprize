@@ -185,8 +185,10 @@ for seven linear cases. The [length bands](trace-bands.md) now follow
 in Lean from the [explicit forward coefficient equations](newton-half.md#formal-boundary)
 at weight eight. The global estimates remain written.
 [Trace reconstruction](trace-half.md) gives an independent argument.
-For comparison the [two orientations](oriented-list.md) give the
-formal half-rate ceiling 524,287,997.
+For comparison the [two orientations with revised scores](oriented-stronger.md)
+give the formal half-rate ceiling 524,287,996.
+The [weighted quadratic bound](quadratic-adaptive.md) controls actual
+local ranks from contact and factor hypotheses.
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
