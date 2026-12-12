@@ -11,8 +11,9 @@ import ArkLib.Compatibility.VerifierMessageOracle
 
   The transcript-based games support the downstream Fiat–Shamir transport proofs.
   These definitions come from ArkLib revision `78835bdb3`, before its legacy
-  state-restoration module was retired. The interaction-tree games have their
-  own canonical owner in `ArkLib.Interaction.Oracle.Security.StateRestoration`.
+  state-restoration module was retired. The unsalted legacy interface uses
+  separate names. The salted game with private coins is defined in
+  `ArkLib.OracleReduction.InteractiveProof.StateRestorationSoundness`.
 -/
 
 noncomputable section
@@ -32,7 +33,7 @@ It returns an input statement, and a full transcript of interaction.
 
 This is different from the state-restoration prover type in the knowledge soundness game, which
 additionally needs to output an output witness. -/
-def StateRestoration.Soundness (oSpec : OracleSpec ι) (StmtIn : Type)
+def LegacyStateRestoration.Soundness (oSpec : OracleSpec ι) (StmtIn : Type)
     {n : ℕ} (pSpec : ProtocolSpec n) :=
   OracleComp (oSpec + (srChallengeOracle StmtIn pSpec)) (StmtIn × pSpec.Messages)
 
@@ -44,7 +45,7 @@ It returns an input statement, a full transcript of interaction, and an output w
 
 Note that the output witness is an addition compared to the state-restoration soundness prover
 type. -/
-def StateRestoration.KnowledgeSoundness (oSpec : OracleSpec ι) (StmtIn WitOut : Type)
+def LegacyStateRestoration.KnowledgeSoundness (oSpec : OracleSpec ι) (StmtIn WitOut : Type)
     {n : ℕ} (pSpec : ProtocolSpec n) :=
   OracleComp (oSpec + (srChallengeOracle StmtIn pSpec)) (StmtIn × pSpec.Messages × WitOut)
 
@@ -58,10 +59,10 @@ namespace OracleProver
 This is a wrapper around the state-restoration prover type in the soundness game for the associated
 reduction. -/
 @[reducible]
-def StateRestoration.Soundness (oSpec : OracleSpec ι)
+def LegacyStateRestoration.Soundness (oSpec : OracleSpec ι)
     (StmtIn : Type) {ιₛᵢ : Type} (OStmtIn : ιₛᵢ → Type)
     {n : ℕ} {pSpec : ProtocolSpec n} :=
-  Prover.StateRestoration.Soundness oSpec (StmtIn × (∀ i, OStmtIn i)) pSpec
+  Prover.LegacyStateRestoration.Soundness oSpec (StmtIn × (∀ i, OStmtIn i)) pSpec
 
 /-- The type for the **state-restoration** oracle prover (in an oracle reduction) in the knowledge
   soundness game.
@@ -69,10 +70,10 @@ def StateRestoration.Soundness (oSpec : OracleSpec ι)
 This is a wrapper around the state-restoration prover type in the knowledge soundness game for the
 associated reduction. -/
 @[reducible]
-def StateRestoration.KnowledgeSoundness (oSpec : OracleSpec ι)
+def LegacyStateRestoration.KnowledgeSoundness (oSpec : OracleSpec ι)
     (StmtIn : Type) {ιₛᵢ : Type} (OStmtIn : ιₛᵢ → Type) (WitOut : Type)
     {n : ℕ} {pSpec : ProtocolSpec n} :=
-  Prover.StateRestoration.KnowledgeSoundness oSpec (StmtIn × (∀ i, OStmtIn i)) WitOut pSpec
+  Prover.LegacyStateRestoration.KnowledgeSoundness oSpec (StmtIn × (∀ i, OStmtIn i)) WitOut pSpec
 
 end OracleProver
 
@@ -82,7 +83,7 @@ namespace Extractor
 
 The extractor is partial: failure to output a witness must count as extraction failure in the
 knowledge-soundness game whenever the prover convinces the verifier. -/
-def StateRestoration (oSpec : OracleSpec ι)
+def LegacyStateRestoration (oSpec : OracleSpec ι)
     (StmtIn WitIn WitOut : Type) {n : ℕ} (pSpec : ProtocolSpec n) :=
   StmtIn → -- input statement
   WitOut → -- output witness
@@ -106,7 +107,7 @@ variable {oSpec : OracleSpec ι}
 /-- The state-restoration game for soundness. Basically a wrapper around the state-restoration
   prover to derive the full transcript from the messages output by the prover, with the challenges
   computed from the state-restoration oracle. -/
-def srSoundnessGame (P : Prover.StateRestoration.Soundness oSpec StmtIn pSpec) :
+def legacySrSoundnessGame (P : Prover.LegacyStateRestoration.Soundness oSpec StmtIn pSpec) :
     OracleComp (oSpec + (srChallengeOracle StmtIn pSpec))
       (pSpec.FullTranscript × StmtIn) := do
   let ⟨stmtIn, messages⟩ ← P
@@ -117,8 +118,8 @@ def srSoundnessGame (P : Prover.StateRestoration.Soundness oSpec StmtIn pSpec) :
     state-restoration prover (for knowledge soundness) to derive the full transcript from the
     messages output by the prover, with the challenges computed from the state-restoration oracle.
 -/
-def srKnowledgeSoundnessGame
-    (P : Prover.StateRestoration.KnowledgeSoundness oSpec StmtIn WitOut pSpec) :
+def legacySrKnowledgeSoundnessGame
+    (P : Prover.LegacyStateRestoration.KnowledgeSoundness oSpec StmtIn WitOut pSpec) :
     OracleComp (oSpec + (srChallengeOracle StmtIn pSpec))
       (pSpec.FullTranscript × StmtIn × WitOut) := do
   let ⟨stmtIn, messages, witOut⟩ ← P
@@ -127,18 +128,18 @@ def srKnowledgeSoundnessGame
 
 namespace Verifier
 
-namespace StateRestoration
+namespace LegacyStateRestoration
 
 /-- State-restoration soundness -/
 def soundness
     (langIn : Set StmtIn) (langOut : Set StmtOut)
     (verifier : Verifier oSpec StmtIn StmtOut pSpec)
     (srSoundnessError : ENNReal) : Prop :=
-  ∀ srProver : Prover.StateRestoration.Soundness oSpec StmtIn pSpec,
+  ∀ srProver : Prover.LegacyStateRestoration.Soundness oSpec StmtIn pSpec,
   Pr{let result ← (do
     (simulateQ (impl.addLift srChallengeQueryImpl' : QueryImpl _ (StateT _ ProbComp))
         <| (do
-          let ⟨transcript, stmtIn⟩ ← srSoundnessGame srProver
+          let ⟨transcript, stmtIn⟩ ← legacySrSoundnessGame srProver
           let stmtOut ← liftComp (verifier.run stmtIn transcript) _
           return (stmtIn, stmtOut))).run' (← init))}[
     match result with
@@ -157,12 +158,12 @@ def knowledgeSoundness
     (relIn : Set (StmtIn × WitIn)) (relOut : Set (StmtOut × WitOut))
     (verifier : Verifier oSpec StmtIn StmtOut pSpec)
   (srKnowledgeSoundnessError : ENNReal) : Prop :=
-  ∃ srExtractor : Extractor.StateRestoration oSpec StmtIn WitIn WitOut pSpec,
-  ∀ srProver : Prover.StateRestoration.KnowledgeSoundness oSpec StmtIn WitOut pSpec,
+  ∃ srExtractor : Extractor.LegacyStateRestoration oSpec StmtIn WitIn WitOut pSpec,
+  ∀ srProver : Prover.LegacyStateRestoration.KnowledgeSoundness oSpec StmtIn WitOut pSpec,
     Pr{let result ← (do
       (simulateQ (impl.addLift srChallengeQueryImpl' : QueryImpl _ (StateT _ ProbComp))
           <| (do
-            let ⟨transcript, stmtIn, witOut⟩ ← srKnowledgeSoundnessGame srProver
+            let ⟨transcript, stmtIn, witOut⟩ ← legacySrKnowledgeSoundnessGame srProver
             let stmtOut ← liftComp (verifier.run stmtIn transcript) _
             let extractedWitIn? ← liftM (srExtractor stmtIn witOut transcript default default).run
             return (stmtIn, extractedWitIn?, stmtOut, witOut))).run' (← init))}[
@@ -172,7 +173,7 @@ def knowledgeSoundness
             (stmtOut, witOut) ∈ relOut
       | _ => False] ≤ srKnowledgeSoundnessError
 
-end StateRestoration
+end LegacyStateRestoration
 
 end Verifier
 

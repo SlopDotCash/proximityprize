@@ -827,7 +827,7 @@ def fiatShamir_soundnessTransferResidual
     (langIn : Set StmtIn) (langOut : Set StmtOut)
     (soundnessError : ℝ≥0)
     (V : Verifier oSpec StmtIn StmtOut pSpec) : Prop :=
-  Verifier.StateRestoration.soundness srInit srImpl langIn langOut V soundnessError →
+  Verifier.LegacyStateRestoration.soundness srInit srImpl langIn langOut V soundnessError →
     Verifier.soundness fsInit fsImpl langIn langOut V.fiatShamir soundnessError
 
 /-- Basic Fiat-Shamir soundness follows immediately from a discharged state-restoration transfer
@@ -844,7 +844,7 @@ theorem fiatShamir_soundness_of_stateRestoration
     (hTransfer :
       fiatShamir_soundnessTransferResidual srInit srImpl fsInit fsImpl
         langIn langOut soundnessError V)
-    (hSR : Verifier.StateRestoration.soundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.soundness srInit srImpl
       langIn langOut V soundnessError) :
     Verifier.soundness fsInit fsImpl langIn langOut V.fiatShamir soundnessError :=
   hTransfer hSR
@@ -863,7 +863,7 @@ theorem fiatShamir_soundness_of_stateRestoration_mono_error
     (hTransfer :
       fiatShamir_soundnessTransferResidual srInit srImpl fsInit fsImpl
         langIn langOut soundnessError₁ V)
-    (hSR : Verifier.StateRestoration.soundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.soundness srInit srImpl
       langIn langOut V soundnessError₁)
     (hle : soundnessError₁ ≤ soundnessError₂) :
     Verifier.soundness fsInit fsImpl langIn langOut V.fiatShamir soundnessError₂ := by
@@ -887,7 +887,7 @@ theorem fiatShamir_soundness_of_stateRestoration_mono_languages
     (hTransfer :
       fiatShamir_soundnessTransferResidual srInit srImpl fsInit fsImpl
         langIn langOut soundnessError V)
-    (hSR : Verifier.StateRestoration.soundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.soundness srInit srImpl
       langIn langOut V soundnessError)
     (hIn : langIn ⊆ langIn') (hOut : langOut' ⊆ langOut) :
     Verifier.soundness fsInit fsImpl langIn' langOut' V.fiatShamir soundnessError := by
@@ -911,7 +911,7 @@ theorem fiatShamir_soundness_of_stateRestoration_mono_languages_error
     (hTransfer :
       fiatShamir_soundnessTransferResidual srInit srImpl fsInit fsImpl
         langIn langOut soundnessError₁ V)
-    (hSR : Verifier.StateRestoration.soundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.soundness srInit srImpl
       langIn langOut V soundnessError₁)
     (hIn : langIn ⊆ langIn') (hOut : langOut' ⊆ langOut)
     (hle : soundnessError₁ ≤ soundnessError₂) :
@@ -936,7 +936,7 @@ def fiatShamir_knowledgeSoundnessTransferResidual
     (relIn : Set (StmtIn × WitIn)) (relOut : Set (StmtOut × WitOut))
     (knowledgeError : ℝ≥0)
     (V : Verifier oSpec StmtIn StmtOut pSpec) : Prop :=
-  Verifier.StateRestoration.knowledgeSoundness srInit srImpl relIn relOut V knowledgeError →
+  Verifier.LegacyStateRestoration.knowledgeSoundness srInit srImpl relIn relOut V knowledgeError →
     Verifier.knowledgeSoundness fsInit fsImpl relIn relOut V.fiatShamir knowledgeError
 
 /-- Basic Fiat-Shamir knowledge soundness follows immediately from a discharged
@@ -953,7 +953,7 @@ theorem fiatShamir_knowledgeSoundness_of_stateRestoration
     (hTransfer :
       fiatShamir_knowledgeSoundnessTransferResidual srInit srImpl fsInit fsImpl
         relIn relOut knowledgeError V)
-    (hSR : Verifier.StateRestoration.knowledgeSoundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.knowledgeSoundness srInit srImpl
       relIn relOut V knowledgeError) :
     Verifier.knowledgeSoundness fsInit fsImpl relIn relOut V.fiatShamir knowledgeError :=
   hTransfer hSR
@@ -972,7 +972,7 @@ theorem fiatShamir_knowledgeSoundness_of_stateRestoration_mono_error
     (hTransfer :
       fiatShamir_knowledgeSoundnessTransferResidual srInit srImpl fsInit fsImpl
         relIn relOut knowledgeError₁ V)
-    (hSR : Verifier.StateRestoration.knowledgeSoundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.knowledgeSoundness srInit srImpl
       relIn relOut V knowledgeError₁)
     (hle : knowledgeError₁ ≤ knowledgeError₂) :
     Verifier.knowledgeSoundness fsInit fsImpl relIn relOut V.fiatShamir knowledgeError₂ := by
@@ -996,7 +996,7 @@ theorem fiatShamir_knowledgeSoundness_of_stateRestoration_mono_relations
     (hTransfer :
       fiatShamir_knowledgeSoundnessTransferResidual srInit srImpl fsInit fsImpl
         relIn relOut knowledgeError V)
-    (hSR : Verifier.StateRestoration.knowledgeSoundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.knowledgeSoundness srInit srImpl
       relIn relOut V knowledgeError)
     (hIn : relIn ⊆ relIn') (hOut : relOut' ⊆ relOut) :
     Verifier.knowledgeSoundness fsInit fsImpl relIn' relOut' V.fiatShamir knowledgeError := by
@@ -1020,7 +1020,7 @@ theorem fiatShamir_knowledgeSoundness_of_stateRestoration_mono_relations_error
     (hTransfer :
       fiatShamir_knowledgeSoundnessTransferResidual srInit srImpl fsInit fsImpl
         relIn relOut knowledgeError₁ V)
-    (hSR : Verifier.StateRestoration.knowledgeSoundness srInit srImpl
+    (hSR : Verifier.LegacyStateRestoration.knowledgeSoundness srInit srImpl
       relIn relOut V knowledgeError₁)
     (hIn : relIn ⊆ relIn') (hOut : relOut' ⊆ relOut)
     (hle : knowledgeError₁ ≤ knowledgeError₂) :
