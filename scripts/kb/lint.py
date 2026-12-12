@@ -394,6 +394,25 @@ def without_fenced_blocks(text: str) -> str:
                         rest = rest[end + 3:]
                 else:
                     start = rest.find("<!--")
+                    # A `<!--` inside an inline code span is literal
+                    # text (prose documenting the comment syntax), not a
+                    # comment opener: treating it as one swallowed every
+                    # heading after it until some later `-->`.
+                    tick = rest.find("`")
+                    if tick != -1 and (start == -1 or tick < start):
+                        run = 0
+                        while tick + run < len(rest) and rest[tick + run] == "`":
+                            run += 1
+                        close = rest.find("`" * run, tick + run)
+                        if close != -1:
+                            kept.append(rest[: close + run])
+                            rest = rest[close + run :]
+                            continue
+                        # Unmatched backtick is literal text; a comment
+                        # after it is still a comment.
+                        kept.append(rest[: tick + run])
+                        rest = rest[tick + run :]
+                        continue
                     if start == -1:
                         kept.append(rest)
                         rest = ""
