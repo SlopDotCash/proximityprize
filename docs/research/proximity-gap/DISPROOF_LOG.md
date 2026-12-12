@@ -1,5 +1,15 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · The remaining cost of the fixed supports
+
+At 723237754 agreements the grade-57 half-rate margin in
+[the stopped schedule](stopped-half.md) is
+$-649363424919510981839301270124845671$.
+At 474273624 agreements the [new quarter-rate support](second-trace.md)
+has projection margin $-358939011257386775$ at multiplicity 31.
+These failures limit the two calculations. Neither gives a centre
+with a failing list.
+
 ## 2026-12-12 · Grade collisions and nonperiodic agreement sets
 
 At half rate the Small support in [the weighted comparison](stronger-linear-half.md)

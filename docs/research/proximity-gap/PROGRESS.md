@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Stopped comparisons and a second discriminant coefficient.**
+On every injective grid of length $2^{30}$ at every positive width
+over primes $p\ge P_{\rm BLS}$, the written first-failure floors are
+[350,504,070 at half rate](stopped-half.md) and
+[599,468,200 at quarter rate](second-trace.md).
+At half rate three comparisons retain exact local ranks.
+At quarter rate the second coefficient forces divisibility of a
+discriminant by the fifth power of the residual ordinate product.
+The replay covers 543 terminal cases including fifteen special cases.
+The unrestricted threshold remains open at each rate.
+
 **2026-12-12 · Half-rate contact and restricted constructions.**
 The [written half-rate floor](stronger-linear-half.md) is **350,496,588**
 for every positive width and injective grid of length $2^{30}$ over

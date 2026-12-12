@@ -120,8 +120,8 @@ the current formal intervals are in [the bracket theorem](../../../ArkLib/Resear
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,496,588 | 524,287,967 |
-| 1/4 | 599,408,703 | 794,820,609 |
+| 1/2 | 350,504,070 | 524,287,967 |
+| 1/4 | 599,468,200 | 794,820,609 |
 | 1/8 | 763,031,255 | 931,135,489 |
 | 1/16 | 869,432,576 | 1,002,438,657 |
 
@@ -135,14 +135,16 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-At [half rate](stronger-linear-half.md), weighted site orders refine
-[the leading coefficient bound](height-half.md) on high contact for
-linear equations. For quadratics the [joint discriminant bound](mixed-half.md)
+At [half rate](stopped-half.md), stopping three quotient chains early
+improves the [weighted comparison](stronger-linear-half.md) and
+[leading coefficient bound](height-half.md) for linear equations. For quadratics the [joint discriminant bound](mixed-half.md)
 controls two multiplicities and a [fixed set](vertical-half.md) forces a
 common factor in the site variable.
 The [population estimate](tight-quadratics.md) for solutions nearly
 exhausting their contact allowance and [the linear-factor estimate](linear-hit-moment.md)
-are separate. At [quarter rate](quadratic-trace.md) the
+are separate. At [quarter rate](second-trace.md) the
+[missed-site argument](leading-cubic-hit.md), [stopped cubic](stopped-cubic.md)
+and a second coefficient strengthen [the trace bound](quadratic-trace.md). The
 [Hankel determinant](amplified-hankel.md) gives high multiplicity.
 When all three determinants vanish, counting poles on the two
 branches separately controls the Taylor graph. The [previous proof](long-quarter.md)
@@ -188,7 +190,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350496588,524287870]$. A candidate first failure $e$ still requires
+$[350504070,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
