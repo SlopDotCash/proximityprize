@@ -685,6 +685,8 @@ def main():
             ap.error(f"{flag} path must not be empty")
         if os.path.isdir(path):
             ap.error(f"{flag} path is a directory: {path}")
+        if os.path.realpath(path) == os.path.realpath(__file__):
+            ap.error(f"{flag} path would overwrite the probe source: {path}")
         parent = os.path.dirname(os.path.realpath(path))
         if not os.path.isdir(parent):
             ap.error(f"{flag} parent directory does not exist: {parent}")
