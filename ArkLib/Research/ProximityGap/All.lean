@@ -843,6 +843,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaThirdTangent
 import ArkLib.Research.ProximityGap.Frontier.McaUncovered
 import ArkLib.Research.ProximityGap.Frontier.McaVariationBudget
 import ArkLib.Research.ProximityGap.Frontier.MinimumNormHits
+import ArkLib.Research.ProximityGap.Frontier.MixedContactDefect
 import ArkLib.Research.ProximityGap.Frontier.MixedInclusionOmissionJohnson
 import ArkLib.Research.ProximityGap.Frontier.MixedJetDescent
 import ArkLib.Research.ProximityGap.Frontier.MixedSlopeBudget

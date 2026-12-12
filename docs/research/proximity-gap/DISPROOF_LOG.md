@@ -26,6 +26,14 @@ moves one column through unbounded heights in one rational square
 class. Generic fixed coordinates avoid any proposed proper exception
 apart from finitely many iterates. The actual proof takes six rows
 and six columns, where the positive height coefficient applies.
+## 2026-12-12 · Three boundary checks at half rate
+
+The [new primary](repriced-half.md) fails strict comparison at
+723,108,066 agreements. The [deletion tests](residual-deletions.md)
+require all integer contacts. At degree 13 and weight 14 the apparent
+grade-64 failure cannot occur since grade $5d-1$ is impossible.
+Finally [pairing generators](sixteen-base.md) at unrestricted degree
+17 still costs more than the minimum sponsor budget.
 
 ## 2026-12-12 · The ordinary multiplier count at degree six
 
