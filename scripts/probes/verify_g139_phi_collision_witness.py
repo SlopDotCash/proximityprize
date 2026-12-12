@@ -29,7 +29,8 @@ import json
 from pathlib import Path
 
 
-DEFAULT_WITNESS_JSON = Path("scripts/probes/_out_g139_phi_collision_witnesses.json")
+DEFAULT_WITNESS_JSON = Path(__file__).resolve().with_name(
+    "_out_g139_phi_collision_witnesses.json")
 
 
 @dataclass(frozen=True)
@@ -222,12 +223,22 @@ def verify_from_record(record: dict[str, object]) -> WitnessVerification:
 
 
 def load_witnesses(path: Path) -> list[dict[str, object]]:
-    data = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"),
+                          parse_float=Decimal)
+    except (OSError, ValueError) as error:
+        raise ValueError(f"cannot read witness JSON {path}: {error}") \
+            from None
     if isinstance(data, dict):
-        return [data]
-    if isinstance(data, list):
-        return data
-    raise TypeError("expected a JSON witness object or list")
+        records = [data]
+    elif isinstance(data, list):
+        records = data
+    else:
+        raise ValueError("expected a JSON witness object or list")
+    if not records or not all(isinstance(r, dict) for r in records):
+        raise ValueError("witness JSON must contain at least one "
+                         "witness object")
+    return records
 
 
 def main() -> None:
@@ -268,7 +279,13 @@ def main() -> None:
             )
         ]
     else:
-        results = [verify_from_record(record) for record in load_witnesses(args.witness_json)]
+        try:
+            results = [verify_from_record(record)
+                       for record in load_witnesses(args.witness_json)]
+        except (ArithmeticError, KeyError, TypeError, ValueError) as error:
+            raise SystemExit(
+                f"invalid witness JSON {args.witness_json}: {error}"
+            ) from None
 
     for result in results:
         if not result.verified:
