@@ -137,6 +137,34 @@ theorem simple_sites {A B J S : F[X]} (sites : Finset F) (m : F → ℕ) {k : �
         exact Nat.add_le_add_right (sum_rootMultiplicity_le_natDegree _) _
   omega
 
+/-- The sum of contact orders on a regular trajectory is at most four thirds
+of the separant degree. A lost order requires at least four units of contact. -/
+theorem contact_budget {A B J S : F[X]} (sites : Finset F) (m : F → ℕ)
+    (hsix : (6 : F) ≠ 0) (hs : S ≠ 0)
+    (h : ∀ x ∈ sites, ∀ U : F[X], (X - C x)^(m x) ∣ tangent A B J S ((X - C x) * U)) :
+    3 * (∑ x ∈ sites, m x) ≤ 4 * S.natDegree := by
+  apply le_trans _ (Nat.mul_le_mul_left 4 (sum_rootMultiplicity_le_natDegree sites (W := S)))
+  rw [Finset.mul_sum, Finset.mul_sum]
+  apply Finset.sum_le_sum
+  intro x hx
+  by_cases hx' : S.rootMultiplicity x < m x
+  · have := leading_order hsix hs (h x hx)
+    have hfour := (constant_order hsix hs (h x hx) hx').2
+    omega
+  · omega
+
+/-- A positive excess over the global weighted degree forces the product
+to have enough degree to shorten all subsequent quotient strips. -/
+theorem degree_of_excess {A B J S : F[X]} (sites : Finset F) (m : F → ℕ)
+    {D δ η : ℕ} (hsix : (6 : F) ≠ 0) (hs : S ≠ 0)
+    (h : ∀ x ∈ sites, ∀ U : F[X], (X - C x)^(m x) ∣ tangent A B J S ((X - C x) * U))
+    (hd : S.natDegree + D ≤ δ) (hex : δ + η ≤ ∑ x ∈ sites, m x) :
+    4 * D + 3 * η ≤ δ := by
+  have := contact_budget sites m hsix hs h
+  omega
+
+#print axioms contact_budget
+#print axioms degree_of_excess
 #print axioms rigid
 #print axioms simple_sites
 #print axioms constant_order

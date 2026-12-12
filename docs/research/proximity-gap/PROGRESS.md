@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Grand list decoding.** At $n=2^{30}$ on arbitrary
+injective grids over primes $p\ge P_{\rm BLS}$ and every positive
+width, [counting every Taylor band](monge-planes.md) and using
+[shared derivative contacts](shared-contact.md) give first failure
+at least **349,436,234 / 597,841,908 / 760,587,193 / 866,606,009**
+in rate order. Lean proves the degree alternative from the derivative
+bounds and checks the terminal inequalities. The geometric proof,
+rank calculations and case maxima remain external. At sixteen sites
+the [quadratic design exclusion](quadratic-neighbors.md) also gives
+first failure at eleven errors for budgets 53 through 55 at quarter
+rate when $p>2^{124}$.
+
 **2026-12-12 · Improved production list bounds.** Using
 [degree constraints on surviving planes](plane-cap.md), the
 first failure is at least **349,248,331 / 597,595,818 /
@@ -24,8 +36,8 @@ in every admissible finite field and at every positive width.
 [Two quotient families](lifted-cubics.md) also give failure bounds on
 all grids of length $16s$ that are multiplicative cosets.
 At six agreements the [quadratic reduction](quadratic-neighbors.md)
-gives **21 to 56** in the large-characteristic range, leaving the
-exact first failure open for budgets 21 through 55.
+gives **21 to 53** in the large-characteristic range, leaving the
+exact first failure open for budgets 21 through 52.
 
 **2026-12-12 · Production list safety.** The
 [refinement by groups of planes](plane-margin.md) raises the first
@@ -81,6 +93,8 @@ comparisons on supplied inputs and the one-step puncture count.
 **2026-12-11 · Grand list decoding.** At $n=2^{30}$ for $P_{\rm BLS}\le p<2^{256}$ the new written first-failure lower bounds are **348,856,092 / 596,916,331 / 759,479,621 / 865,284,117**. Half-rate failure is by **524,287,967** throughout this range and **524,287,870** for the BLS scalar field. A cubic denominator gives a quarter-rate failure by **794,820,609**. Lean verifies the [quarter-rate list construction](../../../ArkLib/Research/ProximityGap/Frontier/CubicSynthesis.lean) through the joint error count and checks parts of the safety argument. The new safety bounds and half-rate ceilings rely on written proofs and exact arithmetic. At $k+1$ agreements a separate written inverse theorem gives the exact maximum $\binom n{k+1}/n$ at all four rates when $n\ge2^{24}$ is dyadic and $p>256n$. The general list thresholds remain open. [Research log and current intervals](grand-list-experiments.md) · [Cancelling local ranks](telescoping-quotient.md) · [Cubic construction](new-quotient.md) · [Combined estimate](cross-order-lists.md) · [Next-error test](contact-relations.md) · [Taylor prefixes](pinned-incidence.md) · [Mixed derivatives and Frobenius coefficients](frobenius-jet-lists.md) · [Order-four obstruction](codimension-two-jets.md) · [Interpolation](taylor-hilbert-lists.md) · [Construction](pole-palette.md) · [Inverse theorem](average-involution-list.md) · [Width reduction](scalar-projection-list.md)
 
 The universal rank formula now determines the operational MCA and list cutoffs on every supplied smooth prize code. Evaluating it at large dimensions can be impractical. The table records numerical values and bounds with their verification status. Dated entries preserve intermediate results. [Current reviewer guide](full-prize-review.md) · [November 21 integration assessment](integration-assessment-2026-11-21.md)
+
+**December 12, 2026 · Grand MCA.** [Exact third-order contact ranks](mca-third-flags.md) and [two auxiliary sizes](mca-two-stage.md) raise the written first-failure floors at rates $1/4,1/8,1/16$ to **586,491,825**, **749,191,825** and **857,591,825** at length $2^{30}$ for prime fields at least as large as the BLS12-381 scalar field. The two-stage argument uses a smaller embedding after the first removals and solves for the highest derivative on the last low-index factor. Lean checks the replacement recursion, a polynomial identity for the rank proof, the contact inequality and numerical comparisons on supplied inputs. The full geometry, rank and MCA assembly remain outside Lean.
 
 **December 12, 2026 · Grand MCA.** [Third-order interpolation](mca-third-quotient.md) raises the written first-failure floors at length $2^{30}$ to **748,541,825** at rate $1/8$ and **856,741,825** at rate $1/16$ over primes at least the BLS12-381 scalar prime. A degree-24 cover tracks the cost of four derivatives on the remaining product. The arithmetic verifier checks 4,862 and 9,156 degree pairs. Lean checks the polynomial commutator consequences, the reduction to one height per pair and the budget arithmetic on supplied moments and maxima. The geometry, rank counts and assembly into an MCA theorem remain outside Lean.
 
@@ -359,6 +373,7 @@ At the second production prime and length $2^{30}$, the written lower bounds on 
 | Paley signs after changing chart | For a fixed rational test with a mixed odd factor whose zero set moves under projectivities, the mean fourth power of the normalized weighted sum over charts is $O(1/n+1/\sqrt p)$ at minimum input size $n$. The weights may depend on the chart. The original difference is invariant up to vertex signs. The proof is written, with a finite translated-array theorem in Lean. | [Proof and obstruction](paley-rational-amplification.md) · [Nonlinear maps and higher moments](paley-rational-families.md) · [Adaptive trace](../../../ArkLib/Research/ProximityGap/Frontier/PaleyAdaptiveTrace.lean) · [Translated arrays](../../../ArkLib/Research/ProximityGap/Frontier/PaleyTranslatedArrays.lean) |
 | Paley minors and extremal sets | At size $n\sim\sqrt p$ for $p\equiv1\bmod4$, the singular proportion is at most $0.738152+o(1)$. A clique of size $n\ge6$ satisfies $2n^2-n+10\le p$. For $p\equiv3\bmod4$ the singular proportion has a positive lower bound if $n/\sqrt p\to c>\sqrt2$. These are written deductions with selected Lean lemmas. | [Sorted responses](paley-prefix-operator.md) · [Residual jets](paley-clique-residual-jets.md) · [Odd coefficients](paley-clique-odd-jets.md) · [Last three cases](paley-clique-short-quotient.md) · [Tournament cuts](paley-tournament-cuts.md) |
 | Odd projections and quadratic residue codes | The written binary distance bound is $(d+1)^2\ge2p+2$ for prime lengths $p\equiv\pm1\bmod8$, with [equality exactly at $7,17,31,71$](paley-odd-equality.md). For linear quaternary codes at $p\equiv\pm3\bmod8$ the [sharpened bound](paley-different-colors.md) is $(d+1)^2\ge3p+3$ except at $3,5,13$. These give bounds for the local minimum degree of Paley graphs. | [Proof and finite checks](paley-local-degree.md) |
+| Paley with a progression and an arbitrary partner | For polynomial-size sets with $mn\ge p^{1/2+\epsilon}$, one set of bounded density loss in an arithmetic progression suffices for an operator norm saving. Lean proves the Fourier inequality for different functions at each step. The analytic argument is written. | [Packing dilates](paley-dilation-packing.md) |
 | Paley bounds with one structured side and with two directions | One bounded-doubling side suffices at $mn\ge p^{5/8+\epsilon}$ with both sizes polynomial. Two length-$H$ progressions with no nonzero direction relation of height below $H$ give cancellation already at $H\ge p^{1/6+\epsilon}$ in the short range. Lean verifies the two slope inequalities. The bounds are written. | [Mixed slopes](paley-mixed-slopes.md) · [Optimized steps](paley-optimized-steps.md) |
 | Paley discrepancy by affine amplification | Two bounded-doubling sets in a common chart give cancellation for $mn\ge p^{1/2+\epsilon}$ with polynomial individual sizes. With only one such set an arbitrary partner is allowed for $m,n\ge p^{1/3-\kappa(K)}$. Lean checks the affine collision identity. The estimates are written. | [Affine amplification](paley-affine-amplification.md) |
 | Paley averaging and folded lists | Changing at most $p^{1/6}$ signs preserves the three pencil bounds and the surface estimate, even with adaptive scales. Some such changes give maximal scalar lists. This tests the estimates in isolation. Lean checks the line count. | [Sparse changes](paley-sparse-scales.md) |

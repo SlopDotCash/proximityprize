@@ -89,7 +89,7 @@ def deletion(s, t, v, W):
     return F(C * C, 24) * (C * (s * W + v * t) + (3 * E - F(25, 12) * C) * t * W)
 
 
-def coupled_charge(den, A, primary, auxiliary, one, two):
+def coupled_charge(den, A, primary, auxiliary, one, two, *, linear_bound=linear):
     _m4, W4, v4, l, b = primary
     _, W, v, _ = auxiliary
     d0, w0 = v4 // l, W4 // l
@@ -107,7 +107,7 @@ def coupled_charge(den, A, primary, auxiliary, one, two):
                 if d > d0 or w > w0:
                     continue
                 assert (fi.N // den) * (d + 1) < fi.hm.tq.base.BLS
-                multiplier = linear(A, d, w) if q == 1 else quadratic(d, w)
+                multiplier = linear_bound(A, d, w) if q == 1 else quadratic(d, w)
                 if q == 2:
                     for s in range(4, w - 3):
                         for h in range((s + 3) // 4, d + 1 - (w - s + 3) // 4):

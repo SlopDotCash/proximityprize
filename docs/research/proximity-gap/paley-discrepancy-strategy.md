@@ -202,6 +202,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [mixed slope calculation](paley-mixed-slopes.md) balances the two contributions at $mn=p^{5/8}$ for one bounded-doubling set and an arbitrary partner. With two structured sets, [choosing the ratio of the amplification steps](paley-optimized-steps.md) independently of the original placement reaches $p^{1/6+\epsilon}$ for some pairs of directions. Aligned progressions do not gain from the ratio. Neither argument produces the required supply of steps on an arbitrary sparse source.
 
+### 30. Count only the endpoints available at each step
+
+**Proposal.** A single column and an ordered pair of nearby columns give different visit counts. Majorize both with functions having short Fourier support. Give every step its own function so that it only pays for its actual endpoints. Keep the zero frequency separate.
+
+**Outcome.** The [Fourier packing argument](paley-dilation-packing.md) reaches $mn\ge p^{1/2+\epsilon}$ for one arithmetic progression against an arbitrary set, including arbitrary vertex weights. In one direction each nonzero frequency has few representations by integer factorization. For a bounded-rank box, the argument gives an explicit condition on the maximum multiplicity of products of a step and a dual frequency. An arbitrary source may supply neither a suitable box nor a useful multiplicity bound.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

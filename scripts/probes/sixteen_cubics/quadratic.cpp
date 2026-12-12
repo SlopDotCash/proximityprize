@@ -7,7 +7,7 @@
 #include <iostream>
 #include <map>
 #include <set>
-#include <vector>
+#include <string_view>
 #ifdef NDEBUG
 #error This census requires assertions
 #endif
@@ -16,10 +16,11 @@ namespace {
 using namespace std;
 using Values = array<F, 10>;
 using FieldTable = array<Values, 10>;
-constexpr int target = 12;
+int target = 11;
 // Necessary number of edges, counted with multiplicity, in the chosen
 // triangle shadow on the first s sites. A zero symbol means unassigned.
-constexpr int need[] = {0, 0, 1, 3, 6, 9, 13, 18, 24, 30, 36};
+constexpr int eleven[] = {0, 0, 1, 3, 6, 9, 13, 17, 22, 27, 33};
+constexpr int twelve[] = {0, 0, 1, 3, 6, 9, 13, 18, 24, 30, 36};
 
 bool representative(int m) {
     // Site zero in exponent coordinates was shortened out.
@@ -42,9 +43,9 @@ struct Counts {
         maxComplete[s] = max(maxComplete[s], complete);
         assert(s != 4 || score <= 10);
         assert(s != 5 || score <= 16);
-        assert(s != 6 || complete <= 8);
-        assert(s != 7 || complete <= 10);
-        assert(s < 8 || s == 10 || complete < 12);
+        assert(s != 6 || complete < target - 3);
+        assert(s != 7 || complete < target - 1);
+        assert(s < 8 || s == 10 || complete < target);
     }
 };
 
@@ -59,11 +60,11 @@ struct Bucket {
     F value;
     int edges, complete;
 };
-struct Predictions {
+template <class Entry> struct Predictions {
     int slots[256] = {};
-    Bucket entries[101];
+    Entry entries[101];
     int used = 0;
-    void addValue(F y, int hits) {
+    Entry &lookup(F y) {
         int k = U(y) & 255;
         while (slots[k] && entries[slots[k]].value != y)
             k = (k + 1) & 255;
@@ -71,7 +72,10 @@ struct Predictions {
             slots[k] = ++used;
             entries[used] = {y, 0, 0};
         }
-        auto &b = entries[slots[k]];
+        return entries[slots[k]];
+    }
+    void addValue(F y, int hits) {
+        auto &b = lookup(y);
         if (hits <= 2)
             b.edges += hits;
         if (hits == 2)
@@ -82,7 +86,7 @@ struct Predictions {
 struct Problem {
     FieldTable loc, inv;
     const F *grid;
-    int mask;
+    int mask, roots[10];
     Problem(const F *x, int m) : grid(x), mask(m) {
         int E[10], T[5], e = 0, t = 0;
         for (int i = 1; i < 16; i++)
@@ -94,6 +98,7 @@ struct Problem {
         int a = 0;
         for (int i = 0; i < 5; ++i)
             for (int j = 0; j < i; ++j) {
+                roots[a] = (1 << i) | (1 << j);
                 for (int k = 0; k < 10; ++k) {
                     F v = mul(sub(x[E[k]], x[T[i]]), sub(x[E[k]], x[T[j]]));
                     loc[a][k] = v;
@@ -124,6 +129,7 @@ struct Problem {
     }
 
     void extend(const Values &v, int s, set<Values> &next, Counts &stats) const {
+        const int *need = target == 11 ? eleven : twelve;
         int sites[10], n = 0;
         for (int i = 0; i < 10; ++i)
             if (v[i])
@@ -154,7 +160,7 @@ struct Problem {
         // class still supplies predictions even when its score is capped.
         for (int t = 0; t < 10; ++t)
             if (!v[t]) {
-                Predictions pred;
+                Predictions<Bucket> pred;
                 for (int i = 0; i < total; ++i) {
                     auto &g = groups[i];
                     pred.addValue(mul(g.scale, loc[g.color][t]), g.hits);
@@ -226,14 +232,110 @@ struct Problem {
                 for (const auto &v : level) {
                     int size = listSize(v);
                     cout << "exception mask " << mask << " list " << size << endl;
-                    assert(size <= 21);
+                    assert(size <= 13);
                 }
         }
     }
 };
+
+// In a 2-(15,5,2) design each root pair has exactly one neighboring
+// quadratic. Grow its scale assignment in the order from the proof.
+struct Design {
+    const Problem &problem;
+    FieldTable ratio[10];
+    int disjoint[10] = {};
+    int ids[10], largest[11][10];
+    Values scales;
+    FieldTable values;
+    Counts &stats;
+
+    Design(const Problem &problem, Counts &stats) : problem(problem), stats(stats) {
+        for (int a = 0; a < 10; ++a) {
+            for (int b = 0; b < 10; ++b) {
+                if (!(problem.roots[a] & problem.roots[b]))
+                    disjoint[a] |= 1 << b;
+                for (int j = 0; j < 10; ++j)
+                    ratio[a][b][j] = mul(problem.loc[a][j], problem.inv[b][j]);
+            }
+            assert(__builtin_popcount(unsigned(disjoint[a])) == 3);
+        }
+    }
+
+    // The first k rows of values are fixed. At each external site, at
+    // most three families from a single equal-value class use that site.
+    int append(int k, int b, F scale) {
+        ids[k] = b;
+        scales[k] = scale;
+        int score = 0;
+        for (int j = 0; j < 10; ++j) {
+            F v = mul(scale, problem.loc[b][j]);
+            values[k][j] = v;
+            int n = 1;
+            for (int i = 0; i < k; ++i)
+                n += values[i][j] == v;
+            int m = max(n, largest[k][j]);
+            largest[k + 1][j] = m;
+            score += m >= 3 ? 3 : int(m == 2);
+        }
+        return score;
+    }
+
+    struct Scale {
+        F value;
+        int hits, sources;
+    };
+
+    void extend(int k, int selected, int score) {
+        constexpr int edges[] = {0, 0, 1, 3, 5, 8, 11, 15, 19, 24, 30};
+        ++stats.count[k];
+        if (k == 10)
+            return;
+        for (int b = 0; b < 10; ++b) {
+            if (selected >> b & 1)
+                continue;
+            int required = disjoint[b] & selected;
+            Predictions<Scale> pred;
+            for (int i = 0; i < k; ++i)
+                for (int j = 0; j < 10; ++j) {
+                    auto &r = pred.lookup(mul(scales[i], ratio[ids[i]][b][j]));
+                    ++r.hits;
+                    r.sources |= 1 << ids[i];
+                }
+            for (int i = 1; i <= pred.used; ++i) {
+                const auto &r = pred.entries[i];
+                if ((required & r.sources) != required || r.hits < 2 ||
+                    score + r.hits < edges[k + 1])
+                    continue;
+                int next = append(k, b, r.value);
+                if (next >= edges[k + 1])
+                    extend(k + 1, selected | (1 << b), next);
+            }
+        }
+    }
+
+    void search() {
+        fill_n(largest[0], 10, 0);
+        append(0, 0, 1);
+        for (int b = 1; b < 10; ++b)
+            if (disjoint[0] >> b & 1)
+                for (int j = 0; j < 10; ++j) {
+                    append(1, b, ratio[0][b][j]);
+                    // Choose an initial pair with exactly one selected
+                    // shared site, even if more equalities are possible.
+                    extend(2, 1 | (1 << b), 1);
+                }
+    }
+};
 } // namespace
 
-int main() {
+int main(int argc, char **argv) {
+    bool design = argc == 2 && string_view(argv[1]) == "--design";
+    if (argc == 2 && string_view(argv[1]) == "--twelve")
+        target = 12;
+    else if (argc != 1 && !design) {
+        cerr << "usage: quadratic [--twelve | --design]\n";
+        return 2;
+    }
     F z = power(5, (p - 1) / 16), x[16];
     assert(power(z, 8) == p - 1);
     for (int i = 0; i < 16; ++i)
@@ -242,12 +344,24 @@ int main() {
     Counts stats;
     for (int m = 2; m < 65536; m += 2)
         if (__builtin_popcount(unsigned(m)) == 5 && representative(m)) {
-            Problem(x, m).search(stats);
+            Problem problem(x, m);
+            if (design)
+                Design(problem, stats).search();
+            else
+                problem.search(stats);
             ++cases;
             if (cases % 50 == 0)
                 cout << "processed " << cases << endl;
         }
     assert(cases == 410);
+    if (design) {
+        cout << "supports " << cases << "\nfamilies paths\n";
+        for (int k = 2; k <= 10; ++k)
+            cout << k << " " << stats.count[k] << "\n";
+        assert(stats.count[2] == 410 * 30 && stats.count[9] == 0);
+        return 0;
+    }
+    assert(stats.count[10] == (target == 11 ? 9 : 1));
     cout << "supports " << cases << "\nsize assignments score groups\n";
     for (int k = 2; k <= 10; ++k)
         cout << k << " " << stats.count[k] << " " << stats.maxScore[k] << " "
