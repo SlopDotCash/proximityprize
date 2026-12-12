@@ -38,6 +38,30 @@ import numpy as np
 PRODUCTION_M = (1 << 128) + 192
 
 
+
+def _is_prime(p: int) -> bool:
+    if p < 2:
+        return False
+    small = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+    for q in small:
+        if p % q == 0:
+            return p == q
+    d, s = p - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    for a in small:
+        x = pow(a, d, p)
+        if x in (1, p - 1):
+            continue
+        for _ in range(s - 1):
+            x = x * x % p
+            if x == p - 1:
+                break
+        else:
+            return False
+    return True
+
 def prime_factors(n: int) -> list[int]:
     factors: list[int] = []
     d = 2
@@ -233,6 +257,16 @@ def main() -> None:
     parser.add_argument("--max-n", type=int, default=256)
     parser.add_argument("--falsifier-m", type=int, default=PRODUCTION_M)
     args = parser.parse_args()
+    # The levels are dyadic steps mu_n < mu_2n in F_p.  A composite "prime"
+    # or a prime with v2(p - 1) < 2 has no such level and printed only the
+    # table header with exit 0, as did --max-n below the first level.
+    if args.max_n < 2:
+        parser.error("--max-n must be at least 2")
+    for p in args.primes:
+        if not _is_prime(p):
+            parser.error(f"--primes entry {p} is not prime")
+        if v2(p - 1) < 2:
+            parser.error(f"p={p} has no dyadic level (v2(p - 1) < 2)")
     abstract_mean_symmetry_falsifier(args.falsifier_m)
     for p in args.primes:
         run_prime(p, args.max_n)
