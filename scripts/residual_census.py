@@ -2223,13 +2223,14 @@ def main() -> int:
     )
     args = ap.parse_args()
 
-    root = args.root.expanduser().resolve()
-    out_path = args.out or root / "scripts" / "residual_census.json"
-    wiki_out = None
-    if args.wiki_out is not None:
-        wiki_out = args.wiki_out
-        if not wiki_out.is_absolute():
+    try:
+        root = args.root.expanduser().resolve()
+        out_path = args.out.expanduser() if args.out else root / "scripts" / "residual_census.json"
+        wiki_out = args.wiki_out.expanduser() if args.wiki_out is not None else None
+        if wiki_out is not None and not wiki_out.is_absolute():
             wiki_out = root / wiki_out
+    except (OSError, RuntimeError) as error:
+        ap.error(f"cannot resolve census paths: {error}")
     # An output naming a scanned source (or the other output) would be
     # silently replaced by census text, and a directory squatting on an
     # output tracebacked from the atomic rename. Refuse before collecting
@@ -2240,22 +2241,34 @@ def main() -> int:
     resolved = []
     for flag, output in outputs:
         try:
-            target = output.expanduser().resolve()
+            # Atomic rename replaces the directory entry itself. Check this
+            # path as well as its target, e.g. a Lean file that's a symlink.
+            entry = output.parent.resolve() / output.name
+            target = output.resolve()
+            resolved.append(entry)
+            if any(path.suffix.casefold() == ".lean" or path.is_relative_to(root / "ArkLib")
+                   for path in (entry, target)):
+                ap.error(f"{flag} would overwrite a Lean source: {output}")
+            if output.exists() and not output.is_file():
+                ap.error(f"{flag} must be a regular file: {output}")
+            parent = output.absolute().parent
+            while not parent.exists() and parent != parent.parent:
+                if parent.is_symlink():
+                    ap.error(f"{flag} parent is a dangling symlink: {parent}")
+                parent = parent.parent
+            if not parent.is_dir() or not os.access(parent, os.W_OK | os.X_OK):
+                ap.error(f"{flag} parent is not a writable directory: {output}")
         except (OSError, RuntimeError) as error:
             ap.error(f"cannot check {flag}: {error}")
-        resolved.append(target)
-        if target.suffix.casefold() == ".lean" \
-                or target.is_relative_to(root / "ArkLib"):
-            ap.error(f"{flag} would overwrite a Lean source: {output}")
-        if output.exists() and not output.is_file():
-            ap.error(f"{flag} must be a regular file: {output}")
-        parent = output.expanduser().absolute().parent
-        while not parent.exists() and parent != parent.parent:
-            parent = parent.parent
-        if not parent.is_dir():
-            ap.error(f"{flag} parent is not a directory: {output}")
-    if len(resolved) == 2 and resolved[0] == resolved[1]:
-        ap.error("--out and --wiki-out name the same file")
+    if len(resolved) == 2:
+        left, right = resolved
+        if left.is_relative_to(right) or right.is_relative_to(left):
+            ap.error("--out and --wiki-out cannot overlap")
+        try:
+            if out_path.exists() and wiki_out.exists() and out_path.samefile(wiki_out):
+                ap.error("--out and --wiki-out name the same file")
+        except OSError as error:
+            ap.error(f"cannot compare census outputs: {error}")
 
     try:
         all_decls, residuals, near_misses = collect(root)

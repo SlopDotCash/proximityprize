@@ -59,6 +59,25 @@ class OutputGuardTests(unittest.TestCase):
             self.assert_refused(result)
             self.assertFalse(same.exists())
 
+    def test_symlinked_lean_source_is_not_replaced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = self.fixture(root)
+            target = root / "payload.txt"
+            source.rename(target)
+            source.symlink_to(target)
+            self.assert_refused(self.run_census(root, "--out", str(source)))
+            self.assertTrue(source.is_symlink())
+
+    def test_nested_outputs_are_refused_before_json_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.fixture(root)
+            out = root / "report"
+            self.assert_refused(self.run_census(
+                root, "--out", str(out), "--wiki-out", str(out / "report.md")))
+            self.assertFalse(out.exists())
+
     def test_squatted_out_refused_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -38,6 +38,24 @@ class DedupOutDirectoryTests(unittest.TestCase):
                 self.run_main(source, output)
             self.assertIn(str(output), str(caught.exception))
 
+    def test_source_aliases_and_loops_refused_before_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "decls.json"
+            source.write_text(json.dumps({"files": {}, "stats": {}}), encoding="utf-8")
+            lean = root / "Model.lean"
+            lean.write_text("def x := 1", encoding="utf-8")
+            link = root / "report.md"
+            link.symlink_to(lean)
+            alias = root / "alias.md"
+            alias.hardlink_to(lean)
+            loop = root / "loop"
+            loop.symlink_to(loop)
+            for path in (link, alias, loop, lean):
+                with self.subTest(path=path), self.assertRaises(SystemExit):
+                    self.run_main(source, path)
+            self.assertEqual(lean.read_text(encoding="utf-8"), "def x := 1")
+
     def test_out_under_regular_file_refused_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

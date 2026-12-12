@@ -422,14 +422,24 @@ def main() -> int:
     args = parse_args()
     inp = args.inp if args.inp.is_absolute() else REPO_ROOT / args.inp
     out = args.out if args.out.is_absolute() else REPO_ROOT / args.out
-    if inp.resolve() == out.resolve() or (inp.is_file() and out.is_file() and inp.samefile(out)):
+    try:
+        target = out.resolve()
+        same = inp.resolve() == target or (inp.is_file() and out.is_file() and inp.samefile(out))
+        if out.is_symlink() or (out.exists() and (
+                not out.is_file() or out.stat().st_nlink > 1)):
+            raise SystemExit(f"Refusing to write dedup report to a linked or non-file path: {out}")
+        if target.suffix.casefold() == ".lean" or target.is_relative_to(REPO_ROOT / "ArkLib"):
+            raise SystemExit(f"Refusing to write dedup report over Lean sources: {out}")
+    except (OSError, RuntimeError) as error:
+        raise SystemExit(f"Cannot check dedup paths {inp}, {out}: {error}") from error
+    if same:
         # Writing the markdown report over the catalog it was built from
         # destroys the input; the next run then fails on invalid JSON.
         raise SystemExit(f"Refusing to write dedup report over its input: {inp}")
     try:
         data = json.loads(inp.read_text(encoding="utf-8"))
         report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         raise SystemExit(f"Invalid declaration catalog {inp}: {error}") from error
     try:
         out.parent.mkdir(parents=True, exist_ok=True)
