@@ -521,9 +521,17 @@ def lean_files_under(root: Path) -> list[Path]:
     scratch files that happen to exist in an agent checkout.
     """
 
+    # Resolve first: a root spelled through `..` segments (as
+    # `--root ../<repo>/ArkLib/...` produces) is lexically "inside" the
+    # repo, so git ls-files was handed a `../` pathspec and crashed.
+    root = root.resolve()
     try:
         root_rel = root.relative_to(REPO_ROOT)
     except ValueError:
+        # A single .lean file outside the repo is a root too; rglob on a
+        # file yields nothing, silently producing an empty catalog.
+        if root.is_file():
+            return [root] if root.suffix == ".lean" else []
         return sorted(root.rglob("*.lean"))
 
     result = subprocess.run(
