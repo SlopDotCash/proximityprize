@@ -264,6 +264,9 @@ def run_cell(n, p, r, verbose=True):
 
 
 def main():
+    if not set(sys.argv[1:]) <= {'--quick'}:
+        print('usage: sw1_sparse_root_locus.py [--quick]', file=sys.stderr)
+        sys.exit(2)
     quick = '--quick' in sys.argv
     cells = []
     # (n, r, number of primes)
