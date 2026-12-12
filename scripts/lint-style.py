@@ -123,6 +123,29 @@ def annotate_comments(enumerate_lines):
 
 _CHAR_LITERAL_RE = re.compile(r"'(?:\\(?:[\\\"'nrt]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4})|[^\\])'")
 _RAW_STRING_RE = re.compile(r'r(#*)"')
+# A numeric literal directly before an `r` ends its token, so `1r"…"`,
+# `1e5r"…"`, and `0x1r"…"` really do open a raw string (mirrors the number
+# token in scripts/lean_lexer.py). An identifier ending in `r` does not.
+_NUMBER_TAIL_RE = re.compile(
+    r"(?:0[xX][0-9A-Fa-f_]*|0[bB][01_]*|0[oO][0-7_]*"
+    r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?)\Z"
+)
+
+
+def _raw_string_opener(line, i):
+    """Whether the `r` at `i` starts a raw string rather than ending a name."""
+    if i == 0:
+        return True
+    prev = line[i - 1]
+    if not (prev.isalnum() or prev in "_'!?"):
+        return True
+    if prev.isdigit():
+        match = _NUMBER_TAIL_RE.search(line[:i])
+        if match and (match.start() == 0
+                      or not (line[match.start() - 1].isalnum()
+                              or line[match.start() - 1] in "_'!?.`")):
+            return True
+    return False
 
 
 def annotate_strings(enumerate_lines):
@@ -183,7 +206,7 @@ def annotate_strings(enumerate_lines):
                 i += 2
                 continue
             raw = _RAW_STRING_RE.match(line, i) if line[i] == "r" else None
-            if raw and not (i and (line[i - 1].isalnum() or line[i - 1] in "_'!?")):
+            if raw and _raw_string_opener(line, i):
                 raw_hashes = raw.group(1)
                 flagged = True
                 i = raw.end()
