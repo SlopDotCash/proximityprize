@@ -87,8 +87,37 @@ def collision_classes(fs: tuple[tuple[int, ...], ...], mu: tuple[int, ...]):
     return rows
 
 
+def _is_prime(n: int) -> bool:
+    if n < 2:
+        return False
+    for q in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n % q == 0:
+            return n == q
+    d, r = n - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        r += 1
+    for a in (2, 325, 9375, 28178, 450775, 9780504, 1795265022):
+        a %= n
+        if a == 0:
+            continue
+        x = pow(a, d, n)
+        if x in (1, n - 1):
+            continue
+        for _ in range(r - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+
 def main() -> None:
-    assert (P - 1) % ORDER == 0
+    if len(sys.argv) > 2:
+        sys.exit("usage: probe_rate_quarter_mu16_cubic_four_clique.py [P]")
+    if (P - 1) % ORDER != 0 or not _is_prime(P):
+        sys.exit(f"P must be a prime congruent to 1 mod {ORDER}, got {P}")
     omega = pow(primitive_root(), (P - 1) // ORDER, P)
     mu = tuple(pow(omega, e, P) for e in range(ORDER))
 
