@@ -767,11 +767,11 @@ noncomputable def D_DS (StmtIn U : Type) [SpongeUnit U] [SpongeSize] [Fintype U]
     let h ← $ᵗ (StmtIn → Vector U SpongeSize.C)
     let p ← $ᵗ (Equiv.Perm (CanonicalSpongeState U))
     pure (h, p)
-  toImpl := fun c q =>
+  toImpl := fun c => ⟨fun q =>
     match q with
     | .inl x => pure (c.1 x)
     | .inr (.inl sIn) => pure (c.2 sIn)
-    | .inr (.inr sOut) => pure (c.2.symm sOut)
+    | .inr (.inr sOut) => pure (c.2.symm sOut)⟩
 
 variable [HasMessageSize pSpec] [∀ i, Serialize (pSpec.Message i) (Vector U (messageSize i))]
   [HasChallengeSize pSpec]
@@ -894,7 +894,7 @@ noncomputable def simulatedProverImpl
       (oSpec + D2SChallengePlusUnitOracle (U := U)
         (fsChallengeOracle (StmtIn × Salt) pSpec))
       (OracleComp ((oSpec + fsChallengeOracle (StmtIn × Salt) pSpec) + unifSpec)) :=
-  fun qq =>
+  ⟨fun qq =>
     match qq with
     | .inl qo =>
         query (spec := (oSpec + fsChallengeOracle (StmtIn × Salt) pSpec) + unifSpec)
@@ -905,19 +905,19 @@ noncomputable def simulatedProverImpl
     | .inr (.inr (.inl qu)) => unitImpl qu
     | .inr (.inr (.inr m)) =>
         query (spec := (oSpec + fsChallengeOracle (StmtIn × Salt) pSpec) + unifSpec)
-          (.inr m)
+          (.inr m)⟩
 
 /-- M5 — the canonical coin realization of the `𝒰(Σ)` oracle: answer each `Unit →ₒ U` query
 by uniform sampling from the witness's private `unifSpec` coins. -/
 noncomputable def coinUnitImpl [SampleableType U] :
     QueryImpl (Unit →ₒ U)
       (OracleComp ((oSpec + fsChallengeOracle (StmtIn × Salt) pSpec) + unifSpec)) :=
-  fun _ =>
+  ⟨fun _ =>
     simulateQ
-      (fun m =>
+      ⟨fun m =>
         (query (spec := (oSpec + fsChallengeOracle (StmtIn × Salt) pSpec) + unifSpec)
-          (.inr m)))
-      ($ᵗ U)
+          (.inr m))⟩
+      ($ᵗ U)⟩
 
 omit [SpongeUnit U] [SpongeSize] [VCVCompatible StmtIn]
   [∀ i, VCVCompatible (pSpec.Challenge i)] [DecidableEq StmtIn] [DecidableEq U] [Fintype U]

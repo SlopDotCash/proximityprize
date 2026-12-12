@@ -430,10 +430,8 @@ theorem fiatShamir_liftM_base_to_append_eq_nested
           [(FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)) α) := by
   rfl
 
-/-- The inferred `liftM` path for an `OptionT` computation over the base Fiat-Shamir oracle spec
-passes through the right-associated append before landing in the left-associated appended target.
-
-This is the elaboration path exposed by the one-message `deriveTranscriptSR` run-shape expansion. -/
+/-- The direct `OptionT` lift agrees with first lifting along the right-associated append
+and then reassociating the challenge specification. -/
 theorem fiatShamir_liftM_base_optionT_to_rightAssoc_to_append
     (oa : OptionT (OracleComp (oSpec + fsChallengeOracle StmtIn pSpec)) α) :
     (liftM oa :
@@ -449,7 +447,9 @@ theorem fiatShamir_liftM_base_optionT_to_rightAssoc_to_append
         OptionT (OracleComp
           ((oSpec + fsChallengeOracle StmtIn pSpec) +
             [(FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)) α) := by
-  rfl
+  exact (OracleComp.liftM_OptionT_add_assoc_right (spec₁ := oSpec)
+    (spec₂ := fsChallengeOracle StmtIn pSpec)
+    (spec₃ := [(FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ) oa).symm
 
 /-- Specialization of `OracleComp.liftM_OptionT_add_assoc_right` to the basic Fiat-Shamir appended
 challenge spec. It collapses the right-associated lift path into the direct left-associated
@@ -2640,43 +2640,8 @@ private theorem simulateQ_addLift_fiatShamirChallenge_optionT
                 [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ))
             α).run) =
       simulateQ impl oa.run := by
-  dsimp [QueryImpl.addLift_def]
-  change
-    simulateQ
-        (impl + QueryImpl.liftTarget (StateT σ ProbComp)
-          (challengeQueryImpl
-            (pSpec := Reduction.FiatShamirProtocolSpec (pSpec := pSpec))))
-        (OptionT.run
-          ((liftM
-            (liftM oa :
-              OptionT
-                (OracleComp
-                  (oSpec + (fsChallengeOracle StmtIn pSpec +
-                    [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)))
-                α)) :
-            OptionT
-              (OracleComp
-                ((oSpec + fsChallengeOracle StmtIn pSpec) +
-                  [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ))
-              α)) =
-      simulateQ impl (OptionT.run oa)
-  rw [OracleComp.liftM_OptionT_add_assoc_right
-    (spec₁ := oSpec) (spec₂ := fsChallengeOracle StmtIn pSpec)
-    (spec₃ := [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)
-    (oa := oa)]
-  simp only [OptionT.run_mk]
-  have hSim :=
-    simulateQ_add_liftComp_add_assoc_left
-      (impl₁₂ := impl)
-      (impl₃ := QueryImpl.liftTarget (StateT σ ProbComp)
-        (challengeQueryImpl
-          (pSpec := Reduction.FiatShamirProtocolSpec (pSpec := pSpec))))
-      (oa := oa.run)
-  rw [OracleComp.liftComp_add_assoc_right
-    (spec₁ := oSpec) (spec₂ := fsChallengeOracle StmtIn pSpec)
-    (spec₃ := [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)
-    (oa := oa.run)] at hSim
-  exact hSim
+  rw [fiatShamir_liftM_base_optionT_to_append_eq_direct, OptionT.run_mk,
+    QueryImpl.addLift_def, QueryImpl.liftTarget_self, QueryImpl.simulateQ_add_liftComp_left]
 
 /-- Generic bridge: a `Reduction.run`-bind equals the corresponding `runWithLog`-bind whose
 continuation only reads the run result.  This is the no-HOU direction (rewrite `run` to
@@ -2982,42 +2947,7 @@ theorem fiatShamirKnowledgeExec_runCollapse
           (oSpec := oSpec) stmtIn (d.1.1 0))
         liftM (srExtractor stmtIn d.1.2.2 transcript default default) :
           OptionT (OracleComp (oSpec + fsChallengeOracle StmtIn pSpec)) WitIn)
-    change
-      simulateQ
-          (impl + QueryImpl.liftTarget (StateT σ ProbComp)
-            (challengeQueryImpl
-              (pSpec := Reduction.FiatShamirProtocolSpec (pSpec := pSpec))))
-          (OptionT.run
-            ((liftM
-              (liftM oa :
-                OptionT
-                  (OracleComp
-                    (oSpec + (fsChallengeOracle StmtIn pSpec +
-                      [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)))
-                  WitIn)) :
-              OptionT
-                (OracleComp
-                  ((oSpec + fsChallengeOracle StmtIn pSpec) +
-                    [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ))
-                WitIn)) =
-        simulateQ impl (OptionT.run oa)
-    rw [OracleComp.liftM_OptionT_add_assoc_right
-      (spec₁ := oSpec) (spec₂ := fsChallengeOracle StmtIn pSpec)
-      (spec₃ := [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)
-      (oa := oa)]
-    simp only [OptionT.run_mk]
-    have hSim :=
-      simulateQ_add_liftComp_add_assoc_left
-      (impl₁₂ := impl)
-      (impl₃ := QueryImpl.liftTarget (StateT σ ProbComp)
-        (challengeQueryImpl
-          (pSpec := Reduction.FiatShamirProtocolSpec (pSpec := pSpec))))
-      (oa := oa.run)
-    rw [OracleComp.liftComp_add_assoc_right
-      (spec₁ := oSpec) (spec₂ := fsChallengeOracle StmtIn pSpec)
-      (spec₃ := [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)
-      (oa := oa.run)] at hSim
-    exact hSim
+    exact simulateQ_addLift_fiatShamirChallenge_optionT impl oa
   have hPure :
       ∀ (d : ((Reduction.FiatShamirProofTranscript (pSpec := pSpec) ×
           (StmtOut × WitOut)) × StmtOut)) (extractedWitIn : WitIn),
@@ -3242,17 +3172,8 @@ theorem fiatShamirKnowledgeExec_loggedExtractor_eq_direct
       OracleComp.liftComp_pure, monadLift_bind, monadLift_pure,
       map_eq_pure_bind, pure_bind, bind_assoc, Option.elim_some, Option.elim_none,
       monadLift_self]
-    congr 1
-    induction (V.fiatShamir.verify stmtIn pr.1.1).run.withQueryLog using
-        OracleComp.inductionOn with
-    | pure x => rfl
-    | query_bind t oa ih =>
-        rw [monadLift_bind, OracleComp.liftComp_bind]
-        congr 1
-        · rcases t with t | t <;> rfl
-        · funext x; exact ih x
   rw [hbig]
-  simp only [fiatShamirVerifier_loggedExtractor_payload_eq_direct]
+  simp only [↓fiatShamirVerifier_loggedExtractor_payload_eq_direct V srExtractor stmtIn]
   conv_lhs => simp only [OptionT.run_bind, simulateQ_option_elimM, simulateQ_pure]
   -- The impl-level (small-spec) verify/extract continuation, lifted through the addLift challenge
   -- layer.  The LHS inner continuation depends only on the prover output `pr.1` (the log `pr.2` is
@@ -3322,8 +3243,7 @@ theorem fiatShamirKnowledgeExec_loggedExtractor_eq_direct
     simp only [Functor.map_map, Function.comp, Option.map_some]
   rw [hfst]
   rw [stateT_option_elimM_some_map_eq]
-  -- Reconcile the composed (addLift) challenge MonadLift instance around the verify/extract block
-  -- with the canonical right-associated instance, using only the lemmas that respect that instance.
+  -- The verifier and extractor only use the base oracle. Drop the empty challenge layer.
   have hLift :
       ∀ c : (Reduction.FiatShamirProofTranscript (pSpec := pSpec) × StmtOut × WitOut),
         K c =
@@ -3354,42 +3274,7 @@ theorem fiatShamirKnowledgeExec_loggedExtractor_eq_direct
         (pure (stmtIn, witIn, stmtOut, c.2.2) :
           OptionT (OracleComp (oSpec + fsChallengeOracle StmtIn pSpec))
             (StmtIn × WitIn × StmtOut × WitOut)))
-    change
-      simulateQ
-          (impl + QueryImpl.liftTarget (StateT σ ProbComp)
-            (challengeQueryImpl
-              (pSpec := Reduction.FiatShamirProtocolSpec (pSpec := pSpec))))
-          (OptionT.run
-            ((liftM
-              (liftM oa :
-                OptionT
-                  (OracleComp
-                    (oSpec + (fsChallengeOracle StmtIn pSpec +
-                      [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)))
-                  (StmtIn × WitIn × StmtOut × WitOut))) :
-              OptionT
-                (OracleComp
-                  ((oSpec + fsChallengeOracle StmtIn pSpec) +
-                    [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ))
-                (StmtIn × WitIn × StmtOut × WitOut))) =
-        simulateQ impl (OptionT.run oa)
-    rw [OracleComp.liftM_OptionT_add_assoc_right
-      (spec₁ := oSpec) (spec₂ := fsChallengeOracle StmtIn pSpec)
-      (spec₃ := [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)
-      (oa := oa)]
-    simp only [OptionT.run_mk]
-    have hSim :=
-      simulateQ_add_liftComp_add_assoc_left
-      (impl₁₂ := impl)
-      (impl₃ := QueryImpl.liftTarget (StateT σ ProbComp)
-        (challengeQueryImpl
-          (pSpec := Reduction.FiatShamirProtocolSpec (pSpec := pSpec))))
-      (oa := oa.run)
-    rw [OracleComp.liftComp_add_assoc_right
-      (spec₁ := oSpec) (spec₂ := fsChallengeOracle StmtIn pSpec)
-      (spec₃ := [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)
-      (oa := oa.run)] at hSim
-    exact hSim
+    exact simulateQ_addLift_fiatShamirChallenge_optionT impl oa
   rw [bind_congr hLift]
   -- Refold the explicit send/output execution and its verify/extract continuation into a single
   -- lifted `OptionT` run, then collapse the trailing `pure` so the whole thing matches the direct
@@ -3528,23 +3413,9 @@ theorem fiatShamirKnowledgeExec_loggedExtractor_option_eq_direct
       OracleComp.liftComp_pure, monadLift_bind, monadLift_pure,
       map_eq_pure_bind, pure_bind, bind_assoc, Option.elim_some, Option.elim_none,
       monadLift_self]
-    congr 1
-    induction (V.fiatShamir.verify stmtIn pr.1.1).run.withQueryLog using
-        OracleComp.inductionOn with
-    | pure x => rfl
-    | query_bind t oa ih =>
-        rw [monadLift_bind, OracleComp.liftComp_bind]
-        congr 1
-        · rcases t with t | t <;> rfl
-        · funext x; exact ih x
-    funext x
-    congr 1
-    funext y
-    erw [fiatShamir_liftM_oracleComp_to_append_run]
-    simp only [map_eq_pure_bind, bind_assoc, pure_bind, Option.elim_some]
 
   rw [hbig]
-  simp only [fiatShamirVerifier_loggedExtractor_payload_option_eq_direct]
+  simp only [↓fiatShamirVerifier_loggedExtractor_payload_option_eq_direct V srExtractor stmtIn]
   conv_lhs => simp only [OptionT.run_bind, simulateQ_option_elimM, simulateQ_pure]
   -- The impl-level (small-spec) verify/extract continuation, lifted through the addLift challenge
   -- layer.  The LHS inner continuation depends only on the prover output `pr.1` (the log `pr.2` is
@@ -3614,8 +3485,7 @@ theorem fiatShamirKnowledgeExec_loggedExtractor_option_eq_direct
     simp only [Functor.map_map, Function.comp, Option.map_some]
   rw [hfst]
   rw [stateT_option_elimM_some_map_eq]
-  -- Reconcile the composed (addLift) challenge MonadLift instance around the verify/extract block
-  -- with the canonical right-associated instance, using only the lemmas that respect that instance.
+  -- The verifier and extractor only use the base oracle. Drop the empty challenge layer.
   have hLift :
       ∀ c : (Reduction.FiatShamirProofTranscript (pSpec := pSpec) × StmtOut × WitOut),
         K c =
@@ -3646,42 +3516,7 @@ theorem fiatShamirKnowledgeExec_loggedExtractor_option_eq_direct
         (pure (stmtIn, witIn?, stmtOut, c.2.2) :
           OptionT (OracleComp (oSpec + fsChallengeOracle StmtIn pSpec))
             (StmtIn × Option WitIn × StmtOut × WitOut)))
-    change
-      simulateQ
-          (impl + QueryImpl.liftTarget (StateT σ ProbComp)
-            (challengeQueryImpl
-              (pSpec := Reduction.FiatShamirProtocolSpec (pSpec := pSpec))))
-          (OptionT.run
-            ((liftM
-              (liftM oa :
-                OptionT
-                  (OracleComp
-                    (oSpec + (fsChallengeOracle StmtIn pSpec +
-                      [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)))
-                  (StmtIn × Option WitIn × StmtOut × WitOut))) :
-              OptionT
-                (OracleComp
-                  ((oSpec + fsChallengeOracle StmtIn pSpec) +
-                    [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ))
-                (StmtIn × Option WitIn × StmtOut × WitOut))) =
-        simulateQ impl (OptionT.run oa)
-    rw [OracleComp.liftM_OptionT_add_assoc_right
-      (spec₁ := oSpec) (spec₂ := fsChallengeOracle StmtIn pSpec)
-      (spec₃ := [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)
-      (oa := oa)]
-    simp only [OptionT.run_mk]
-    have hSim :=
-      simulateQ_add_liftComp_add_assoc_left
-      (impl₁₂ := impl)
-      (impl₃ := QueryImpl.liftTarget (StateT σ ProbComp)
-        (challengeQueryImpl
-          (pSpec := Reduction.FiatShamirProtocolSpec (pSpec := pSpec))))
-      (oa := oa.run)
-    rw [OracleComp.liftComp_add_assoc_right
-      (spec₁ := oSpec) (spec₂ := fsChallengeOracle StmtIn pSpec)
-      (spec₃ := [(Reduction.FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)
-      (oa := oa.run)] at hSim
-    exact hSim
+    exact simulateQ_addLift_fiatShamirChallenge_optionT impl oa
   rw [bind_congr hLift]
   -- Refold the explicit send/output execution and its verify/extract continuation into a single
   -- lifted `OptionT` run, then collapse the trailing `pure` so the whole thing matches the direct
@@ -3737,9 +3572,6 @@ private theorem fiatShamirKS_goalLift_eq_liftComp
   rw [OracleComp.liftComp_def]
   simp only [OptionT.run_mk]
   congr 1
-  funext t
-  dsimp only [liftM, MonadLiftT.monadLift, MonadLift.monadLift]
-  cases t <;> rfl
 
 /-- Normalize the failure-preserving native game lift through the same-spec OptionT layer. -/
 private theorem fiatShamirKS_goalLiftRun_eq_liftComp {α : Type}
@@ -3760,10 +3592,6 @@ private theorem fiatShamirKS_goalLiftRun_eq_liftComp {α : Type}
   rw [OracleComp.liftComp_def]
   simp only [OptionT.run_mk, OptionT.run_lift, bind_pure_comp, simulateQ_map]
   congr 1
-  congr 1
-  funext t
-  dsimp only [liftM, MonadLiftT.monadLift, MonadLift.monadLift]
-  cases t <;> rfl
 
 /-- Normalize the bridge's right-associated native lift to the same explicit oracle lift. -/
 private theorem fiatShamirKS_bridgeLiftRun_eq_liftComp {α : Type}
