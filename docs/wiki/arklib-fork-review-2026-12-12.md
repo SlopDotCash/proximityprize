@@ -37,6 +37,12 @@ audit establish correctness. An old commit pushed recently still has its origina
   includes the earlier two evaluation identities and nine companion lemmas. The product
   formula evaluates the equality kernel in one factor per coordinate. The dense evaluator
   bridge can use the current canonical multilinear extension theorem.
+- **Finite search.** Five copies of [Alexander Hicks’s #1511](https://github.com/Verified-zkEVM/ArkLib/pull/1511)
+  at `a97aa3bf58` preserve two useful additions. `Probability.maxEventProbability_le_one`
+  bounds the exact rational error even on empty challenge spaces.
+  `CompPoly.CPolynomial.degreeLTToPolyEquiv` identifies bounded representations with Mathlib
+  polynomials through an equivalence. The current libraries already supply the underlying
+  enumeration, probability and quantifier APIs.
 - **Decoder work.** Sixty snapshots include the September realignment at `2c75cdd6fe`
   with 1,723 changed paths. Taylor, Rojas and regular-center routines overlap a much older
   library. They involve algorithmic recovery and additional input contracts. A selective
