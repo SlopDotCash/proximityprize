@@ -32,7 +32,7 @@
 #   LAKE_LOCKED_SLOTS=N         max machine-wide concurrent builds (default 2)
 #   LAKE_LOCKED_STALE_SECS=N    heartbeat age before a lock is stolen (default 300)
 #   LAKE_LOCKED_HEARTBEAT_SECS=N heartbeat interval (default 30; less than stale age)
-#   LAKE_LOCKED_TIMEOUT_SECS=N  max checkout-lock wait (default 7200)
+#   LAKE_LOCKED_TIMEOUT_SECS=N  max lock wait, checkout or slot (default 7200)
 #   LAKE_LOCKED_DISABLE=1       bypass entirely (plain `lake "$@"`)
 
 set -euo pipefail
@@ -203,6 +203,7 @@ heartbeat_lock "$CHECKOUT_LOCK"
 
 # 2. Machine-wide slot: caps concurrent builds across all checkouts.
 SLOT_LOCK=""
+slot_started="$(now_s)"
 while [[ -z "$SLOT_LOCK" ]]; do
   # Arithmetic loop, not `seq`: command substitution would materialise the
   # whole 1..SLOTS list before the first iteration, so a huge SLOTS stalls
@@ -219,7 +220,19 @@ while [[ -z "$SLOT_LOCK" ]]; do
       steal_stale_lock "$slot" "build slot" || true
     fi
   done
-  [[ -z "$SLOT_LOCK" ]] && sleep 5
+  if [[ -z "$SLOT_LOCK" ]]; then
+    # The slot wait gets the same timeout as the checkout-lock wait in
+    # acquire(): without it, slots held by live owners (or a slot dir
+    # whose owner heartbeat keeps refreshing) hang this process forever
+    # while it holds the checkout lock, deadlocking the whole checkout
+    # with no diagnostic and no way out but a kill.
+    slot_waited=$(( $(now_s) - slot_started ))
+    if (( slot_waited > TIMEOUT )); then
+      echo "lake-locked: timed out after ${slot_waited}s waiting for a build slot in $SLOT_ROOT" >&2
+      exit 75
+    fi
+    sleep 5
+  fi
 done
 HELD_LOCKS+=("$SLOT_LOCK")
 heartbeat_lock "$SLOT_LOCK"
