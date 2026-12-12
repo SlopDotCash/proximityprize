@@ -28,6 +28,9 @@ This directory contains various utility scripts for the ArkLib project.
 - **`check-warning-log.py`** - Fail on scoped warning classes found in a captured build log
 - **`AxiomSweep.lean`** (`lake exe axiomsweep`) - Kernel-level axiom/`sorry` accounting and
   the zero-debt gate; see "Axiom Sweep" below
+- **`ProofDependencies.lean`** checks required references in live proof bodies.
+  See [checking proof reuse](../docs/wiki/quickstart.md#checking-proof-reuse).
+  Run `bash scripts/test-proof-dependencies.sh` for the standalone fixtures.
 - **`test-axiomsweep.sh`** - Executable fixture matrix certifying the axiomsweep tool itself
   (gate directions, exit-code contract), against the synthetic-taint
   fixtures in `AxiomSweepTestFixtures/`

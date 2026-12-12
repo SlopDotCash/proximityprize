@@ -249,7 +249,7 @@
       "summary": "15 files changed, 3160 insertions(+), 1 deletion(-)",
       "ci": "SUCCESS",
       "review": "CHANGES_REQUESTED",
-      "assessment": "D2S simulator games and the auxiliary cached-word algorithms extend #1689. Review requested changes."
+      "assessment": "Extract the uniform inverse-answer theorem on #1688’s trace model. Full D2S and cached-word games depend on #1689’s older view layer."
     },
     {
       "number": 1689,
@@ -291,7 +291,7 @@
       "summary": "31 files changed, 5741 insertions(+), 46 deletions(-)",
       "ci": null,
       "review": "CHANGES_REQUESTED",
-      "assessment": "Adaptive zero knowledge uses the #1688 simulator and earlier interaction tree. Review requested changes."
+      "assessment": "Extract the protocol-independent capacity monitor and absorption-trace lemmas. Adaptive zero knowledge uses the earlier view API and #1688’s simulator."
     },
     {
       "number": 1688,
@@ -333,7 +333,7 @@
       "summary": "23 files changed, 4990 insertions(+), 3 deletions(-)",
       "ci": null,
       "review": "CHANGES_REQUESTED",
-      "assessment": "Executable DSFS simulator depends on the #1687 compiler and its pre-refactor transcript APIs. Review requested changes."
+      "assessment": "Extract the standalone lazy/eager permutation trace equality. The executable simulator depends on an earlier version of the #1687 compiler and its pre-refactor view API."
     },
     {
       "number": 1687,
@@ -353,7 +353,7 @@
       "summary": "17 files changed, 851 insertions(+), 205 deletions(-)",
       "ci": "SUCCESS",
       "review": "CHANGES_REQUESTED",
-      "assessment": "The duplex-sponge compiler targets the earlier Protocol and verifier APIs and moves the canonical low-level sponge namespace. Avoid replacing the current implementation."
+      "assessment": "Port the compiler to ProtocolSpec while keeping the low-level sponge and oracle owned by the canonical NARG modules. No security theorem follows from compilation alone."
     },
     {
       "number": 1669,
@@ -385,7 +385,7 @@
       "summary": "39 files changed, 5048 insertions(+), 1232 deletions(-)",
       "ci": null,
       "review": "CHANGES_REQUESTED",
-      "assessment": "WHIR and Sumcheck conflict with the surviving protocol stack and retain an admitted lift_knowledgeSound in SingleRound. Main has no admission in that module."
+      "assessment": "Extract the degree bounds on the WHIR weight polynomial and substitutions. WHIR and Sumcheck conflict with the surviving protocol stack and retain an admitted lift_knowledgeSound in SingleRound. Main has no admission in that module."
     },
     {
       "number": 1663,
@@ -585,7 +585,7 @@
       "summary": "208 files changed, 30773 insertions(+), 57 deletions(-)",
       "ci": "SUCCESS",
       "review": "REVIEW_REQUIRED",
-      "assessment": "The native lookup branch changes 208 files, including the retired interaction stack, build configuration and CI. Isolate standalone algebra where possible."
+      "assessment": "Extract partial fractions, tagged-tuple and histogram bounds, signed-cube transport, consecutive chunks, affine batching, checked groups, lookup providers, verifier checks, vector queries and Horner folds. The original 208-file branch also changes the retired interaction stack, build configuration and CI."
     },
     {
       "number": 818,
@@ -606,7 +606,7 @@
       "summary": "9 files changed, 2922 insertions(+)",
       "ci": "SUCCESS",
       "review": "REVIEW_REQUIRED",
-      "assessment": "The GKR circuit and line-restriction foundations are present downstream. The remaining completeness proof uses an older composition stack and documents inherited sorryAx dependencies. No soundness result."
+      "assessment": "Circuit and line-restriction foundations already exist downstream. Extract independent layer wiring, degree identities, Boolean sums and line collapse. The composed completeness proof documents inherited sorryAx dependencies. No soundness result."
     }
   ]
 }

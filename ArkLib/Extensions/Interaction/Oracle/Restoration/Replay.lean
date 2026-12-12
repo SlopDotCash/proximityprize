@@ -10,6 +10,7 @@ module
 public import ArkLib.Extensions.Interaction.Oracle.Restoration.Execution
 public import ArkLib.Extensions.Interaction.Oracle.Restoration.Knowledge
 public import VCVio.OracleComp.QueryTracking.CostModel
+public import PolyFun.Interaction.TwoParty.Strategy
 
 /-!
 # Restoration replay and round-specific error charges
@@ -22,6 +23,27 @@ restoration game uses this equality to identify the observed terminal output.
 
 open Interaction.Oracle Interaction.TwoParty OracleComp OracleSpec
 open Interaction.Oracle.TypeTree
+
+universe u
+
+namespace Interaction.Oracle
+
+/-- Mapping a counterpart output maps the same output returned by the ordinary paired runner. -/
+theorem run_counterpart_mapOutput {m : Type u → Type u} [Monad m] [LawfulMonad m]
+    {tree : Interaction.TypeTree.{u}} {roles : TwoParty.RoleDecoration tree}
+    {OutP A B : tree.Path → Type u}
+    (f : (path : tree.Path) → A path → B path)
+    (prover : StrategyOver (SyntaxOver.TwoParty.pairedTypeTree m) Participant.focal
+      tree roles OutP)
+    (verifier : StrategyOver (SyntaxOver.TwoParty.pairedTypeTree m) Participant.counterpart
+      tree roles A) :
+    TwoParty.run tree roles prover (StrategyOver.TwoParty.Counterpart.mapOutput f verifier) =
+      (fun result => ⟨result.1, result.2.1, f result.1 result.2.2⟩) <$>
+        TwoParty.run tree roles prover verifier := by
+  simpa only [StrategyOver.TwoParty.Focal.mapOutput_id] using
+    (TwoParty.run_mapOutput_mapOutput (fun _ out => out) f prover verifier)
+
+end Interaction.Oracle
 
 namespace Interaction.Oracle.Security.StateRestoration
 

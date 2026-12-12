@@ -276,6 +276,36 @@ follows. See [`module-system.md`](module-system.md).
 If the task is specifically Lean warning cleanup, follow
 [`../skills/fix-lean-warnings.md`](../skills/fix-lean-warnings.md).
 
+### Checking proof reuse
+
+[ProofDependencies.lean](../../scripts/ProofDependencies.lean) is an optional check for
+a theorem expected to reuse a specific result. Run it on trusted compiled modules.
+For example, save this as `/tmp/decoder-dependencies.json`.
+
+```json
+{
+  "requirements": [{
+    "module": "ArkLib.Extensions.Data.CodingTheory.ReedSolomon.HiddenDerivative.RootFinding.FastTaylor.FiniteRecurrence",
+    "theorem": "ReedSolomon.HiddenDerivative.FastTaylor.FiniteRecurrence.System.coeff_eq_zero",
+    "mustDependOn": [
+      "ReedSolomon.HiddenDerivative.FastTaylor.FiniteRecurrence.System.length_through"
+    ]
+  }]
+}
+```
+
+```bash
+./scripts/lake-locked.sh build ArkLib.Extensions.Data.CodingTheory.ReedSolomon.HiddenDerivative.RootFinding.FastTaylor.FiniteRecurrence
+lake env lean --run scripts/ProofDependencies.lean /tmp/decoder-dependencies.json
+bash scripts/test-proof-dependencies.sh
+```
+
+The checker follows proof bodies, reports paths to required constants, drops unused
+bindings and blocks indirect paths through the statement. A surviving reference can
+still be irrelevant, and a definitional simplification can leave no reference.
+Run the axiom sweep separately. The exit code is 0 for satisfied requirements, 1 for
+a missing dependency or live proof gap, and 2 for invalid input or an import failure.
+
 ### Filling a `sorry`, or work that must stay axiom-clean
 
 ```bash

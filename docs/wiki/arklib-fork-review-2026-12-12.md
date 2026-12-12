@@ -43,18 +43,103 @@ audit establish correctness. An old commit pushed recently still has its origina
   `CompPoly.CPolynomial.degreeLTToPolyEquiv` identifies bounded representations with Mathlib
   polynomials through an equivalence. The current libraries already supply the underlying
   enumeration, probability and quantifier APIs.
-- **Decoder work.** Sixty snapshots include the September realignment at `2c75cdd6fe`
-  with 1,723 changed paths. Taylor, Rojas and regular-center routines overlap a much older
-  library. They involve algorithmic recovery and additional input contracts. A selective
-  port needs to distinguish acceptance from unconditional coverage and to replace duplicated
-  quantitative proofs with their current owners.
-- **Other prototype families.** 39 duplex-sponge tips include a native-verifier alternative
-  at `a8bac613a8` and concrete hybrid games at `f734307005`. Evaluate them against the same
-  statement and query assumptions as #1687–1692. The 23 Binius tips include a computable
-  Binius64 stack at `b8131317c9` referring to the former Choreo paths. The 29 folding and
-  associated STARK tips include lossy FRI at `a21fd97429` and WHIR at `407fbc30f2`.
-  The canonical library already has Johnson curve agreement. The alternate soundness games
-  and constants require their own clients. The 67 interaction tips span earlier restoration
-  and transcript APIs. The ten remaining tips cover experimental specs, resource composition,
-  sumcheck and audit tooling. These groups record candidates for individual migration. They
-  are not evidence of a completed import, a build, or a stronger prize result.
+
+## How to read the ledger
+
+The `group` column identifies related snapshots. The separate `disposition` column records
+what happened to each tip. `ported` means the identified new declarations were adapted,
+and `partial-port` means selected work was adapted with other parts left upstream.
+`duplicate` records Git ancestry, a merged PR head or identical changed Lean blobs.
+`covered` means another named implementation supplies the result. `separate-pr` routes
+the review to the PR inventory. `no-new-lean` covers empty histories and changes with no
+added or modified Lean source. `screened` means only declaration names matched.
+`open` means the snapshot still has unported work or unresolved differences.
+Counts refer to tips. Several tips can represent one family of changes.
+
+## Decoder and numerical bounds
+
+[Quang Dao’s integration](https://github.com/quangvdao/ArkLib/tree/2c75cdd6fe)
+changed 1,723 paths and collects four September workstreams. Its
+[handoff](https://github.com/quangvdao/ArkLib/blob/2c75cdd6fe/docs/design/decoder-plan/README.md)
+distinguishes a zeroth-order decoder on supplied effective fields from positive-order
+chart-local recovery. The latter requires coverage of the source components. The
+full algorithm still needs common-center normalization, dense solving and composition.
+
+The extension library retains 13 independent modules. Each of the 60 snapshots contains
+between seven and thirteen of the exact source blobs for those modules. The ledger gives
+the per-tip count and lists the original paths in `decoder_source_paths`. Replacing
+`ArkLib/` by `ArkLib/Extensions/` gives each destination.
+
+| Component | Reusable result | Scope |
+| --- | --- | --- |
+| Fast Taylor recurrence and witness counting | Unique finite output of the triangular gates, degree below the output length and a root count allowing different exceptional witnesses for each root | Requires unit leading coefficients and explicit coverage and fiber bounds |
+| Square systems and balanced classes | Injective coordinate selection, evaluation and tail coordinates, and a balanced subset of bounded classes | Does not construct the missing global chart family |
+| Agreement recovery | `ComponentScan.point_sound` and `point_complete` for the executable position traversal | Assumes the component splitter has the specified semantics |
+| Field and polynomial helpers | Distinct candidate prefixes, checked exact division, grid injectivity, finite root avoidance, nilpotent inverse correction, hyperplane divisibility and Vandermonde recovery | Division is conditional on returning a quotient. Grid injectivity requires the normalized degree budget to be below one |
+
+For 58 other snapshots, every newly detected declaration suffix occurs in the integration
+snapshot. The [15 September quantitative tip](https://github.com/quangvdao/ArkLib/tree/a5aa2677fe)
+adds 35 suffixes beyond that union comparison. Its optimization of the ordinary split is now
+in the canonical `FirstOrder/Squarefree/SharpCurve.lean`, including
+`retainedSquarefreeCurveSharpOptimizedCharge_le_chargeAt`. The old rate constants,
+identity-pair estimates and selected benchmark witnesses use different presentations.
+No stronger general prime-field bound was established by comparing those names.
+
+## Folding and protocol security
+
+The 29 folding-related tips include the following distinct lines of work.
+
+- [The Lean 4.36 port](https://github.com/mitschabaude-bot/ArkLib/tree/aed8ce270d)
+  supplies `ArkLib.Extensions.ProofSystem.Fri.LossyQuerySoundness`. It bounds a single
+  folding failure by the lossy MCA error and proves `Fri.FoldTrace.query_soundness_lossy`.
+  For a safe fixed trace with `m` folds and loss `λ` per fold the acceptance bound is
+  `(1 - min (θ - (m - 1)λ) (δ - mλ))^t`. Here `θ` is the agreement radius, `δ` lower
+  bounds the initial distance and `t` counts queries. Zero loss recovers ordinary safety.
+  The three older lossy histories and two legacy verifier tips also modify transcript
+  events and the verifier. Moving those proofs requires reconciling the current bad-event
+  types and the cost model. The separate Johnson curve tip is covered by canonical
+  `MutualCorrelatedAgreement/Johnson/Curves.lean`.
+- [The WHIR reorganization](https://github.com/NethermindEth/ArkLibFri/tree/407fbc30f2)
+  contributes `ArkLib.Extensions.ProofSystem.Whir.FoldAlgebra`. The square-root witness
+  uses the current domain API even for a singleton domain. Disjoint multilinear
+  substitutions preserve individual degree one. The other WHIR specification tip
+  (`5f1b519e8f`) has an admission candidate in its previous-sumcheck transition.
+- Five WHIR histories culminate in [reduced-rate Johnson accounting](https://github.com/mitschabaude-bot/ArkLib/tree/93fd4833b8).
+  The radius uses `(2^vars - 1) / 2^(vars + rate)` inside the square root.
+  It is larger than the usual dimension-rate radius at fixed positive slack.
+  Its list cap changes too. The result depends on the branch’s encoding, transcript,
+  level-validity and witness-history definitions. Applying that radius to the existing
+  verifier requires an encoding and error comparison. Scalar descent and the
+  unique-decoding lossy curve estimates already have downstream extension owners.
+- Twelve histories combine Plonky3 schedules, grinding, hash-chain Fiat–Shamir and BCS.
+  Two explore guarded verifier composition and one concerns Hachi trace conformance.
+  These use earlier interaction APIs and require a comparison on the same transcript,
+  oracle state and adversary. The current guarded soundness and acceptance modules are
+  the starting point for that comparison.
+
+## Ten further tips and the remaining families
+
+- `1a7229e402` supplies the coefficient injection and explicit finite enumeration in
+  `ArkLib.Extensions.ToCompPoly.Univariate.DegreeLE`. CompPoly already supplies
+  coefficient vanishing above the natural degree. The finite probability and
+  bounded-polynomial ports from `a97aa3bf58` are described above.
+- `1422398ecd` and `71ca290016` derive a path-depth cap by monotonicity of repeated
+  addition. The current `Interactive.Security.RoundByRound.MeasuredExtraction`
+  has separate root, step and leaf budgets and the sharper actual transcript length.
+- `d3cae1c72d` contributes the optional proof reuse checker described in the
+  [quickstart](quickstart.md). Its proof traversal is separate from the authoritative
+  axiom sweep and the admitted upstream negative fixtures were excluded.
+- `11bd25ec58` and `7f754bf4ab` relate legacy Fiat–Shamir acceptance to stopped
+  executions under a fixed-table cache contract. `93a8ac8a5d` prototypes a witness
+  context API. Each needs a translation to the current interaction layer.
+  `d84ee4764b` and `f1b48b5115` put a specification language and a Verso site under
+  documentation prototypes. They would introduce a second specification toolchain.
+- The generated tip `e0e4f44441` also contains a sharper Binary Basefold coefficient
+  `ϑ / (2^ϑ - 1)`. The current `sumcheckFoldKnowledgeError_le` already retains it,
+  as does `FRIBinius/Unrolled/Spec.lean` in `concreteError`.
+- The 39 duplex-sponge tips include the alternative native verifier `a8bac613a8`
+  and concrete hybrid games `f734307005`. They require a comparison with the
+  assumptions of #1687–1692. The 23 Binius histories include a computable Binius64
+  stack at `b8131317c9` using former Choreo imports. The 67 interaction histories
+  span earlier restoration and transcript APIs. Their open dispositions preserve
+  them for separate work.

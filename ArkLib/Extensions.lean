@@ -186,6 +186,7 @@ import ArkLib.Extensions.ProofSystem.Component.SendClaim
 import ArkLib.Extensions.ProofSystem.Component.SendWitness
 import ArkLib.Extensions.ProofSystem.ConstraintSystem.MemoryChecking
 import ArkLib.Extensions.ProofSystem.ConstraintSystem.Plonk
+import ArkLib.Extensions.ProofSystem.Fri.LossyQuerySoundness
 import ArkLib.Extensions.ProofSystem.Fri.Spec.Completeness
 import ArkLib.Extensions.ProofSystem.Fri.Spec.General
 import ArkLib.Extensions.ProofSystem.Fri.Spec.SingleRound
@@ -219,6 +220,7 @@ import ArkLib.Extensions.ProofSystem.ToyProblem.Impl.IRS
 import ArkLib.Extensions.ProofSystem.ToyProblem.SoundnessBounds
 import ArkLib.Extensions.ProofSystem.ToyProblem.Spec.General
 import ArkLib.Extensions.ProofSystem.ToyProblem.Spec.SimplifiedIOR
+import ArkLib.Extensions.ProofSystem.Whir.FoldAlgebra
 import ArkLib.Extensions.ProofSystem.Whir.Spec.WeightDegree
 import ArkLib.Extensions.Security.PermutationProgramming.PermutationTrace
 import ArkLib.Extensions.ToCompPoly.Univariate.Basic
