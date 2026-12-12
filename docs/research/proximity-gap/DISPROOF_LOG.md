@@ -1,5 +1,33 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Collinear deformations and conditional Paley partners
+
+The [smooth-grid family](mca-smooth-line.md) has exactly one
+compatible direction beyond common polynomial translations at $B+1$
+rows. This holds for $k+2s$ agreements, $s=1,2,4,8,16,32$.
+It rules out using the grid, cardinality and compatibility alone
+to force a second direction throughout this range. The high-agreement
+case and the external collisions required under MCA safety remain open.
+
+For the [paired Paley test](paley-dictionary.md), low information
+and near-uniform averaged outputs coexist with unit sign when the
+partner set can depend on the anchors. Even with [a common set](paley-common-posteriors.md)
+a uniformly sampled partner set of size $p^{α+o(1)}$, $1/3<α<1/2$,
+typically forces total variation error approaching one for every
+collection of $o(p)$ candidate conditional distributions. A proof
+via these distributions must use an additional property of biased
+rectangles or a weaker approximation target.
+## 2026-12-12 · A sharp obstruction to a one-scale shift at half rate
+
+The irreducible quadratic in [two multiplicities](mixed-half.md)
+attains the doubled multiplicity estimate on $2D$ sites. Controlling
+the ordinary multiplicity at the same time gives a different shifted
+inequality. At 723273737 agreements the new primary comparison has
+margin $-56104620496905984$. This tests the chosen support only.
+The [conditional population estimate](tight-quadratics.md) also
+needs separate treatment of two repeated-factor patterns at
+ordinate degree ten.
+
 ## 2026-12-12 · Limits of the shifted quarter-rate comparison
 
 At 474345140 agreements the [shifted calculation](shifted-quarter.md)
@@ -97,6 +125,14 @@ columns are independent modulo that span, which suffices.
   $L=\lfloor p^\gamma\rfloor$, $0<\gamma<(d-1)/(2r)$, the resulting
   two-column moment exceeds $p^{2-(d+1)/2}+p^2 |X|^{-r}$ by a power
   of $p$. Hyperplane concentration in this example still tends to zero.
+
+## 2026-12-12 · Amplification at the multiplicative center
+
+* A multiplicative subgroup of size $m$ gives $m^3$ for the
+  [ratio energy at zero](paley-shifted-energy.md). All copies by
+  elements of the subgroup fix zero. Counting their distinct images
+  of the center therefore gains no factor. This prevents using the
+  shifted energy proof at coincident multiplicative centers.
 
 ## 2026-12-12 · Changing the grouping of involution labels
 
