@@ -349,12 +349,11 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
     result = []
 
     def namespace() -> str:
-        value = ""
-        for kind, part in stack:
-            if kind == "namespace":
-                value = part[len("_root_."):] if part.startswith("_root_.") else ".".join(
-                    x for x in (value, part) if x)
-        return value
+        # The name after `namespace` is literal, `_root_` included: inside
+        # `namespace Foo`, `namespace _root_.Bar` declares Foo._root_.Bar.*
+        # (the `_root_.` escape exists only on declaration names, handled in
+        # Command.full_name).
+        return ".".join(part for kind, part in stack if kind == "namespace")
 
     for index, (start, token, number, kind, name, private, tail) in enumerate(starts):
         end = starts[index + 1][0] if index + 1 < len(starts) else len(text)
@@ -366,8 +365,6 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
             # Lean permits both `end A.B` and `end B; end A` after
             # `namespace A.B`, so compound namespaces create nested scopes.
             parts = (name or "").split(".")
-            if parts and parts[0] == "_root_":
-                parts = ["_root_." + parts[1], *parts[2:]]
             stack.extend((kind, part) for part in parts)
             frames.extend([] for _ in parts)
         elif kind == "section":

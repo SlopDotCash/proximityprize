@@ -90,9 +90,9 @@ def public_declarations(source: str) -> list[dict]:
                 "command_sha256": hashlib.sha256(normalized.encode()).hexdigest(),
             })
         if command.kind == "namespace":
+            # `_root_` after `namespace` is a literal component (see
+            # parse_commands); only declaration names escape via `_root_.`.
             parts = (command.name or "").split(".")
-            if parts and parts[0] == "_root_":
-                parts = ["_root_." + parts[1], *parts[2:]]
             frame = False if command.private else visibility[-1][2] or is_public
             visibility.extend(("namespace", part, frame) for part in parts)
         elif command.kind == "section":
