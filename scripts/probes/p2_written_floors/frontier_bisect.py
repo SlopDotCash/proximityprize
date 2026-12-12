@@ -48,7 +48,20 @@ if __name__ == '__main__':
     ap.add_argument('--hdiv', type=int, default=256)
     ap.add_argument('--pmax', type=int, default=6)
     a = ap.parse_args()
+    if a.pmax < 0:
+        ap.error('--pmax must be non-negative: a negative value checks no levels')
+    if a.lo >= a.hi:
+        ap.error('LO must be below HI: LO is feasible and HI is infeasible')
     order = [int(x) for x in a.order.split(',')]
+    if not order or any(not 0 <= p <= a.pmax for p in order):
+        ap.error('--order entries must be levels in 0..--pmax')
+    for name, spec in (('--r1', a.r1), ('--u1', a.u1), ('--r2', a.r2), ('--u2', a.u2)):
+        try:
+            values = parse_range(spec)
+        except ValueError as error:
+            ap.error(str(error))
+        if not values:
+            ap.error(f'{name} range {spec!r} is empty: a reversed range searches nothing')
     lo, hi = a.lo, a.hi
     while hi - lo > 1:
         mid = (lo + hi) // 2
