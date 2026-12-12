@@ -98,6 +98,8 @@ def main() -> None:
     ap.add_argument("--cell", action="append", default=[], help="n,p pair")
     ap.add_argument("--depth", type=int, default=5)
     args = ap.parse_args()
+    if args.depth < 1:
+        ap.error("--depth must be positive (endpoint multisets of that size)")
     cells = [(8, 257), (16, 65537), (32, 1048609)]
     if args.cell:
         cells = [tuple(map(int, x.split(","))) for x in args.cell]
