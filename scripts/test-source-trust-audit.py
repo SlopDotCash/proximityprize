@@ -135,6 +135,17 @@ def fromNative : String := s!"{native_decide}"
         self.assertEqual(self.tokens('def m := r"{sorry}"\n'), [])
         self.assertEqual(self.tokens('def m := r#"{sorry}"#\n'), [])
 
+    def test_identifier_ending_in_r_does_not_open_a_raw_string(self) -> None:
+        # `foor"a\"b"` is the identifier `foor` followed by a plain string.
+        # Reading its `r` as a raw-string opener closed the literal at the
+        # escaped quote, and the trailing quote opened a phantom string
+        # that swallowed the `sorry` after it.
+        source = 'def x := foor"a\\"b" ++ sorry\n'
+        self.assertEqual(self.tokens(source), [("admission", "sorry")])
+        # A genuine raw string after a number token still never interpolates.
+        self.assertEqual(self.tokens('def x := 1r"{sorry}"\n'), [])
+        self.assertEqual(self.tokens('def x := 1e5r#"{sorry}"#\n'), [])
+
     def test_quote_character_literal_does_not_open_a_phantom_string(self) -> None:
         # `'"'` is a character literal; the `"` inside it must not start a
         # string that swallows the code after it.
