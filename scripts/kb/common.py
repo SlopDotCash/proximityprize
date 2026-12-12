@@ -141,7 +141,13 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
                 # following entry into its body and drop them silently.
                 raise ValueError(f"Unterminated BibTeX @{entry_type} block")
             if entry_type == "string":
-                macros.update(parse_bib_fields(text[body_start : i - 1], macros))
+                defined = parse_bib_fields(text[body_start : i - 1], macros)
+                repeated = sorted(name for name in defined if name in macros)
+                if repeated:
+                    raise ValueError(
+                        f"Duplicate BibTeX @string macro(s): {', '.join(repeated)}"
+                    )
+                macros.update(defined)
             continue
         key_start = i
         while i < len(text) and text[i] not in (",", closer):
