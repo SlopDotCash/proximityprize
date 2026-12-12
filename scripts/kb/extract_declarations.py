@@ -344,7 +344,14 @@ def parse_file(path: Path) -> list[dict]:
             continue
         m_sec = SECTION_RE.match(raw)
         if m_sec:
-            stack.append(("section", m_sec.group(1) or ""))
+            # A dotted section name opens nested scopes like a compound
+            # namespace: `section Bar.Baz` is closed by `end Baz` then
+            # `end Bar` (or `end Bar.Baz` at once). One stack entry labelled
+            # "Bar.Baz" would make `end Baz` pop through the enclosing
+            # namespace as well.
+            stack.extend(
+                ("section", part) for part in (m_sec.group(1) or "").split(".")
+            )
             pending_doc = ""
             continue
         m_mut = MUTUAL_RE.match(raw)
