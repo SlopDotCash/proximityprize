@@ -60,7 +60,7 @@ challenge height `ℓ (h + 1) - 1` instead of `ℓ h`.
 * `ReedSolomon.exists_johnson_curve_equation`: the interpolated equation for a received curve.
 * `ReedSolomon.exists_johnson_curve_exactPowerAgreement_line_mul`: the exceptional-set bound
   `ℓ · johnsonExceptionCount n D A η`.
-* `ReedSolomon.exists_johnson_curve_exactPowerAgreement_closed`: the closed bound
+* `ReedSolomon.exists_johnson_curve_exactPowerAgreement_lt_closed`: the closed bound
   `ℓ · (8/3) n t³ / ρ₋`.
 
 ## References
@@ -219,7 +219,7 @@ open Classical in
 /-- **Johnson exact power agreement, closed bound.** Under the hypotheses of
 `exists_johnson_curve_exactPowerAgreement_line_mul`, fewer than `ℓ · (8/3) n t³ / ρ₋`
 challenges are exceptional, with `t = johnsonT n D η` and `ρ₋ = D / n`. -/
-theorem exists_johnson_curve_exactPowerAgreement_closed
+theorem exists_johnson_curve_exactPowerAgreement_lt_closed
     {F : Type*} [Field F] {n D A ℓ : ℕ} {eta : ℝ}
     (domain : Fin n ↪ F) (values : Fin (ℓ + 1) → Fin n → F)
     (hD : 1 ≤ D) (hDn : D ≤ n - 2) (heta : 0 < eta) (hℓ : 0 < ℓ)
@@ -241,4 +241,4 @@ end ReedSolomon
 #print axioms ReedSolomon.johnsonAgreement_le_one_of_threshold
 #print axioms ReedSolomon.exists_johnson_curve_equation
 #print axioms ReedSolomon.exists_johnson_curve_exactPowerAgreement_line_mul
-#print axioms ReedSolomon.exists_johnson_curve_exactPowerAgreement_closed
+#print axioms ReedSolomon.exists_johnson_curve_exactPowerAgreement_lt_closed

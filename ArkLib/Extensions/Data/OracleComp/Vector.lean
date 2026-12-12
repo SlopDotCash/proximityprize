@@ -9,6 +9,7 @@ module
 
 public import PolyFun.Control.Monad.Hom.Loops
 public import Init.Data.Vector.OfFn
+public import ArkLib.Interactive.Security.Extractor
 public import VCVio.OracleComp.SimSemantics.SimulateQ
 public import VCVio.OracleComp.QueryTracking.LoggingOracle.Core
 
@@ -54,7 +55,7 @@ theorem simulateQ_vectorOfFnM {ι α : Type} {spec : OracleSpec ι} {k : Nat}
   (simulateQ' answer).map_vector_ofFnM g
 
 /-- Deterministic simulation of a vector traversal is the vector of its simulated values. -/
-theorem simulateQ_ofFnM {ι α : Type} {spec : OracleSpec ι} {k : Nat}
+theorem simulateQ_vectorOfFnM_id {ι α : Type} {spec : OracleSpec ι} {k : Nat}
     (answer : QueryImpl spec Id) (g : Fin k → OracleComp spec α) :
     simulateQ answer (Vector.ofFnM g) = Vector.ofFn (fun i => simulateQ answer (g i)) := by
   rw [simulateQ_vectorOfFnM]
@@ -79,13 +80,6 @@ theorem simulateQ_withQueryLog_ofFnM {ι α : Type} {spec : OracleSpec ι} {k : 
     simp only [List.finRange_succ, Vector.ofFn_succ', List.flatMap_cons, List.flatMap_map]
     change (_, _ ++ (_ ++ [])) = (_, _)
     simp only [List.append_nil, id_eq]
-
-/-- Mapping a result preserves each actual request and response in the ordered log. -/
-theorem withQueryLog_map {ι A B : Type} {spec : OracleSpec ι}
-    (program : OracleComp spec A) (f : A → B) :
-    (f <$> program).withQueryLog =
-      (fun result => (f result.1, result.2)) <$> program.withQueryLog := by
-  simp [map_eq_bind_pure_comp, withQueryLog_bind]
 
 private theorem log_length_bind {ι A B : Type} {spec : OracleSpec ι}
     (first : OracleComp spec A) (next : A → OracleComp spec B) (c d : Nat)

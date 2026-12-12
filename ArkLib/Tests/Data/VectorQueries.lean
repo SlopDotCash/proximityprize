@@ -9,7 +9,8 @@ import ArkLib.Extensions.Data.OracleComp.Vector
 /-! # Kernel dependencies of VectorQueries -/
 
 run_cmd do
-  for decl in [``OracleComp.simulateQ_ofFnM,
+  for decl in [``OracleComp.simulateQ_vectorOfFnM_id,
+      ``OracleComp.withQueryLog_map,
       ``OracleComp.withQueryLog_ofFnM_const_length] do
     for ax in ← Lean.collectAxioms decl do
       unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
