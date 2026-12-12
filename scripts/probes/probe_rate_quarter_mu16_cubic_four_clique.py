@@ -98,7 +98,10 @@ def _is_prime(n: int) -> bool:
         d //= 2
         r += 1
     for a in (2, 325, 9375, 28178, 450775, 9780504, 1795265022):
-        x = pow(a % n, d, n)
+        a %= n
+        if a == 0:
+            continue
+        x = pow(a, d, n)
         if x in (1, n - 1):
             continue
         for _ in range(r - 1):
