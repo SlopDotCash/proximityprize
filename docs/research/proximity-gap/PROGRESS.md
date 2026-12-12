@@ -34,7 +34,14 @@ every index at least $8m/5$ except the cyclic and dihedral fields
 of index $2m$, even for arbitrary agreement sets.
 [Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaSamplingCapacity.lean)
 checks the counting inequalities. The geometry and integral estimates
-are external. The unrestricted crossing remains open.
+are external. If at most $m$ agreements are common to all the chosen
+badness witnesses, [conditioning on hits and misses](mca-conditioning.md)
+and [interpolation with repeated coordinates](mca-weighted-jets.md)
+restrict **every index** to a cyclic or dihedral quotient, including
+the trivial quotient. Lean checks the
+[branching inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaConditioning.lean).
+The interpolation, geometry and arithmetic certificates are external.
+The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
 the [five-agreement maximum](five-cubic-agreements.md) is 273 in
