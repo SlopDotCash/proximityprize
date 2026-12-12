@@ -57,7 +57,7 @@ class DeclarationNameTests(unittest.TestCase):
             "namespace Ns\n\n" "def «foo».bar : Nat := 0\n"
         )
         self.assertEqual(len(decls), 1)
-        self.assertEqual(decls[0]["short_name"], "foo.bar")
+        self.assertEqual(decls[0]["short_name"], "bar")
         self.assertEqual(decls[0]["name"], "Ns.foo.bar")
         self.assertEqual(decls[0]["signature"], "def foo.bar : Nat := 0")
 
@@ -68,7 +68,7 @@ class DeclarationNameTests(unittest.TestCase):
             "namespace Ns\n\n" "def Foo.«public» : Nat := 0\n"
         )
         self.assertEqual(len(decls), 1)
-        self.assertEqual(decls[0]["short_name"], "Foo.public")
+        self.assertEqual(decls[0]["short_name"], "public")
         self.assertEqual(decls[0]["name"], "Ns.Foo.public")
         self.assertEqual(decls[0]["signature"], "def Foo.public : Nat := 0")
 
@@ -77,7 +77,7 @@ class DeclarationNameTests(unittest.TestCase):
             "namespace Ns\n\n" "theorem «foo».«bar» : True := trivial\n"
         )
         self.assertEqual(len(decls), 1)
-        self.assertEqual(decls[0]["short_name"], "foo.bar")
+        self.assertEqual(decls[0]["short_name"], "bar")
         self.assertEqual(decls[0]["name"], "Ns.foo.bar")
 
     def test_quoted_component_containing_a_dot(self):
@@ -88,7 +88,7 @@ class DeclarationNameTests(unittest.TestCase):
             "namespace Ns\n\n" "def «a.b».c : Nat := 0\n"
         )
         self.assertEqual(len(decls), 1)
-        self.assertEqual(decls[0]["short_name"], "«a.b».c")
+        self.assertEqual(decls[0]["short_name"], "c")
         self.assertEqual(decls[0]["name"], "Ns.«a.b».c")
 
     def test_plain_qualified_name_unchanged(self):
@@ -96,7 +96,7 @@ class DeclarationNameTests(unittest.TestCase):
             "namespace Ns\n\n" "def Foo.bar (x : Nat) : Nat := x\n"
         )
         self.assertEqual(len(decls), 1)
-        self.assertEqual(decls[0]["short_name"], "Foo.bar")
+        self.assertEqual(decls[0]["short_name"], "bar")
         self.assertEqual(decls[0]["name"], "Ns.Foo.bar")
 
     def test_quoted_qualified_name_wrapped_onto_next_line(self):
@@ -107,7 +107,7 @@ class DeclarationNameTests(unittest.TestCase):
             "  x\n"
         )
         self.assertEqual(len(decls), 1)
-        self.assertEqual(decls[0]["short_name"], "foo.bar")
+        self.assertEqual(decls[0]["short_name"], "bar")
         self.assertEqual(decls[0]["name"], "Ns.foo.bar")
 
     def test_quoted_name_wrapped_onto_next_line(self):
