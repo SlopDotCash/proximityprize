@@ -103,9 +103,9 @@ theorem sixteenth_flags : check 16 216150000 13 857591825 2756 179 66 3780081261
   decide +kernel
 
 /-- The lower bound on the product degree shortens each quotient strip. -/
-theorem strip_cutoff {M D δ γ t i : ℕ} (hd : 4*D ≤ δ)
-    (h : D*t + (i+1)*δ + i*γ < M) :
-    D*t + (i+1)*(4*D) + i*γ < M :=
+theorem strip_cutoff {M D δ γ t i : ℕ} (hd : 4 * D ≤ δ)
+    (h : D * t + (i + 1) * δ + i * γ < M) :
+    D * t + (i + 1) * (4 * D) + i * γ < M :=
   Nat.lt_of_le_of_lt
     (Nat.add_le_add_right (Nat.add_le_add_left (Nat.mul_le_mul_left _ hd) _) _) h
 

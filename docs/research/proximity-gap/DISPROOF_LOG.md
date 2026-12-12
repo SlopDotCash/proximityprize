@@ -1,5 +1,9 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Paley amplification
+
+* **Counting all copies together can lose a power.** For $m/h$ separated intervals of length $h$ against a length-$m$ interval, translations alone contribute $\gg |D|m^3 h$ to the ordered distinct-pair collision count. Taking $h$ a fixed power of $m$ rules out a uniform $m^{4+o(1)}$ bound for step sets of size $m^{1-o(1)}$. The [cell argument](paley-affine-energy.md#why-a-second-estimate-is-needed) avoids this cost by letting nearby columns supply the step.
+
 ## 2026-12-12 · Grand list decoding
 
 * **Seven words are not maximal at seven hits.** On the quarter-rate
@@ -20,6 +24,12 @@
   strongest bound for a given block is credited.
 
 ## 2026-12-12 · Grand MCA
+
+* **Four outside pairs can have weight above sixteen.** In the
+  [seventeen-label argument](sixteen-mca-seven.md#4-the-upper-score-is-at-most-225)
+  take core exponents $0,2,4,6,8,10,12$. Each antipodal pair of odd
+  exponents gives weight five, for a total of twenty. The upper
+  bound on the score needs the incompatibility of exceptional cores.
 
 * **Even the sliced third-order rank bound can be strict.** At $(t,w,m,y)=(2,4,4,2)$ the [local block](mca-third-quotient.md#1-the-interpolation-and-its-rank) has six rows and six columns. The sliced bound returns six. The independent columns $v_1^2,v_1w_2,v_1z_3,w_2^2,uz_3$ span a five-dimensional image. In particular $uz_3$ supplies the missing term $BC$. But $(u-v_1)(w_2+z_3)+w_2^2$ maps to $C^2-BE-CE$, all of weight at least four, and vanishes in the block. Hence the actual rank is five.
 
