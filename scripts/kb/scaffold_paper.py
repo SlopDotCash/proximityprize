@@ -25,6 +25,24 @@ def yaml_quote(value: str) -> str:
     return json.dumps(value)
 
 
+def _text_field(entry: dict[str, object], field: str) -> str:
+    """A bibliography text field, or "" when it holds no text.
+
+    ``canonical_url`` already ignores a null/list url or doi in a
+    malformed references payload; running ``str()`` over title/year
+    here scaffolded ``title: "None"`` (or ``"['x']"`` in the metadata
+    notes) as if it were the paper's real title. A numeric year is
+    real data, so it keeps its spelling; a bool is not a year.
+    """
+
+    value = entry.get(field, "")
+    if isinstance(value, str):
+        return value
+    if isinstance(value, int) and not isinstance(value, bool):
+        return str(value)
+    return ""
+
+
 def load_entries(references_json: Path, bib_path: Path) -> dict[str, dict[str, object]]:
     """Load bibliography entries keyed by BibTeX key."""
 
@@ -49,8 +67,8 @@ def build_paper_template(
 ) -> str:
     """Build the initial paper page template."""
 
-    title = str(entry.get("title", ""))
-    year = str(entry.get("year", ""))
+    title = _text_field(entry, "title")
+    year = _text_field(entry, "year")
     url = canonical_url(entry)
     # Quote like title/year: a URL containing " #" would read back
     # truncated at the YAML comment, and ": " is invalid plain YAML
@@ -91,7 +109,7 @@ def build_metadata_template(key: str, entry: dict[str, object]) -> str:
     """Build the initial source metadata template."""
 
     url = canonical_url(entry)
-    title = str(entry.get("title", ""))
+    title = _text_field(entry, "title")
     lines = [
         f"bibkey: {key}",
         "source_kind: bibliography-only",
