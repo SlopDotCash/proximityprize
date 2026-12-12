@@ -90,7 +90,7 @@ theorem v2_le_of_dvd_pow {d μ : ℕ} (hd : d ≠ 0) (hdvd : d ∣ 2 ^ μ) : v2 
   -- `2 ^ (v₂ d) ∣ d` (the defining divisibility) and `d ∣ 2^μ`, so `2^(v₂ d) ∣ 2^μ`.
   have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hpow_dvd : 2 ^ (v2 d) ∣ d := by
-    rw [padicValNat_dvd_iff_le hd]
+    rw [v2, Nat.padicValNat_def, multiplicity_dvd_iff_le hd]
   have htrans : 2 ^ (v2 d) ∣ 2 ^ μ := hpow_dvd.trans hdvd
   -- `2^a ∣ 2^b ⟹ a ≤ b` for base `2 > 1`.
   exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp htrans
@@ -107,7 +107,7 @@ theorem v2_le_log {d μ : ℕ} (hd : d ≠ 0) (hdvd : d ∣ 2 ^ μ) :
 valuation vanishes: `v₂(1) = 0`.  No antipodal foldings, hence no extra plateau rung — the
 arithmetic root of the clean tower step. -/
 @[simp] theorem v2_one : v2 1 = 0 := by
-  simp [v2, padicValNat_one_right]
+  simp [v2, Nat.padicValNat_def]
 
 /-! ## Part 2 — the plateau width bounded by the valuation (the folding-chain count) -/
 
@@ -261,7 +261,7 @@ example : v2 4 = 2 := by
   have : v2 4 = padicValNat 2 (2 ^ 2) := by norm_num
   rw [this]
   haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [padicValNat.prime_pow]
+  rw [Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 /-- **Sanity (primitive ⟹ `0`-fold).**  `d = 1` (primitive): `v₂(1) = 0`, zero foldings, no extra
 rung. -/
