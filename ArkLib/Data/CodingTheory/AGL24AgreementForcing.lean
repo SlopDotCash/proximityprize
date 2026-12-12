@@ -92,7 +92,7 @@ theorem coeff_eq_of_agree {k : ℕ} (α : ι → F) (hα : Function.Injective α
     omega
   -- Zero polynomial: coefficients agree.
   funext m₀
-  have hcoeff := congrArg (fun q => Polynomial.coeff q (m₀ : ℕ)) hp0
+  have hcoeff := congrArg (fun q => AddMonoidAlgebra.coeff q (m₀ : ℕ)) hp0
   rw [hp] at hcoeff
   simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul,
     Polynomial.coeff_X_pow, Polynomial.coeff_zero] at hcoeff

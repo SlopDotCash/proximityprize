@@ -67,7 +67,7 @@ theorem fpoly_injective : Function.Injective (fpoly (N := N)) := by
   classical
   intro S T h
   ext j
-  have hc := congrArg (fun q => Polynomial.coeff q (j : ℕ)) h
+  have hc := congrArg (fun q => AddMonoidAlgebra.coeff q (j : ℕ)) h
   simp only [fpoly_coeff] at hc
   have hS : ((j : ℕ) ∈ S.image (fun j : Fin N => (j : ℕ))) ↔ j ∈ S := by
     simp [Finset.mem_image, Fin.val_inj]

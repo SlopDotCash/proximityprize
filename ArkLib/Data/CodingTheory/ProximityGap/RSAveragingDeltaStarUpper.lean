@@ -106,7 +106,7 @@ the coefficient-tuple list and the honest polynomial list have equal cardinality
 lemma tupleToPoly_injective {k : ℕ} : Function.Injective (tupleToPoly (F := F) (k := k)) := by
   intro c d h
   funext j
-  have hc := congrArg (fun p => Polynomial.coeff p (j : ℕ)) h
+  have hc := congrArg (fun p => AddMonoidAlgebra.coeff p (j : ℕ)) h
   rw [tupleToPoly_coeff c j j.isLt, tupleToPoly_coeff d j j.isLt] at hc
   simpa using hc
 

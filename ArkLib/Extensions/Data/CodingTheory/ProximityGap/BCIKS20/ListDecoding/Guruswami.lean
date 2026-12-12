@@ -65,7 +65,7 @@ private lemma triv_comp_add_C_eq_zero_iff (p : S[X]) (a : S) :
   refine ⟨?_, fun h => Or.inl h⟩
   rintro (h | ⟨_, h2⟩)
   · exact h
-  · exfalso; have := congrArg (fun q => Polynomial.coeff q 1) h2; simp at this
+  · exfalso; have := congrArg (fun q => AddMonoidAlgebra.coeff q 1) h2; simp at this
 
 private lemma triv_compRingHom_addC_injective (a : S) :
     Function.Injective

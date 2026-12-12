@@ -56,7 +56,7 @@ theorem coordinatePoly_ne_zero_of_exists {L : ℕ} (e : Fin L → ι → F) (i :
   obtain ⟨k, hk⟩ := hi
   intro hzero
   apply hk
-  have hcoeff := congrArg (fun p : F[X] => Polynomial.coeff p (k : ℕ)) hzero
+  have hcoeff := congrArg (fun p : F[X] => AddMonoidAlgebra.coeff p (k : ℕ)) hzero
   simp only [coordinatePoly, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul,
     Polynomial.coeff_X_pow, Polynomial.coeff_zero] at hcoeff
   rw [Finset.sum_eq_single k] at hcoeff

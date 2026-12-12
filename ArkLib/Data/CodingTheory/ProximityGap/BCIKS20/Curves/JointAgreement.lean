@@ -552,7 +552,7 @@ theorem RS_jointAgreement_of_goodCoeffsCurve_card_gt {k deg : ℕ} {domain : ι 
       apply Finset.mem_filter.mpr
       refine ⟨Finset.mem_univ i, ?_⟩
       change (P.coeff (t : ℕ)).eval (domain i) = u t i
-      simpa [Polynomial.Bivariate.evalX, Polynomial.coeff] using hcoeff
+      simpa [Polynomial.Bivariate.evalX] using hcoeff
   · have hdeg_gt : n < deg := Nat.lt_of_not_ge hdeg_le
     have hp_mem (p : F[X]) (w : ι → F)
         (hp_eval : ∀ i, p.eval (domain i) = w i)

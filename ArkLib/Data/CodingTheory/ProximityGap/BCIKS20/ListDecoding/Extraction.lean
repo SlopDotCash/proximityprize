@@ -887,9 +887,7 @@ theorem pg_exists_H_of_R_eval_zero (δ : ℚ) (x₀ : F)
   -- handy lemma: ArkLib's `Bivariate.evalX` agrees with `Polynomial.map` via `evalRingHom`.
   have evalX_eq_map {R : Type} [CommSemiring R] (a : R) (f : Polynomial (Polynomial R)) :
       Bivariate.evalX a f = f.map (Polynomial.evalRingHom a) := by
-    ext n
-    simp [Bivariate.evalX, Polynomial.coeff_map]
-    simp [Polynomial.coeff]
+    exact Bivariate.evalX_eq_map _ _
   -- abbreviate p := evalX at x₀ (this is a bivariate poly in Z,Y)
   set p := Bivariate.evalX (Polynomial.C x₀) R with hp
   have hp_root : (Bivariate.evalX z.1 p).eval (P.eval x₀) = 0 := by

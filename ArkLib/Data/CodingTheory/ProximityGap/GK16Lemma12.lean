@@ -97,8 +97,8 @@ theorem not_lemma12_bare :
     rw [LinearIndependent.pair_iff]
     intro a b hab
     -- `a • X + b • 1 = 0` ⟹ comparing coeff 1 and coeff 0 forces `a = b = 0`.
-    have h1 := congrArg (fun p => Polynomial.coeff p 1) hab
-    have h0 := congrArg (fun p => Polynomial.coeff p 0) hab
+    have h1 := congrArg (fun p => AddMonoidAlgebra.coeff p 1) hab
+    have h0 := congrArg (fun p => AddMonoidAlgebra.coeff p 0) hab
     simp [Polynomial.coeff_one] at h1 h0
     exact ⟨h1, h0⟩
   exact h ℚ _ 2 ![X, 1] 1 hindep (foldedWronskian_eq_zero_of_one (by norm_num) _)

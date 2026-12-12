@@ -56,7 +56,7 @@ theorem eq_zero_of_degreeX_lt_card_of_evalX_eq_zero {f : F[X][Y]}
     intro a ha
     have h0 := h a ha
     have hcoeff : (evalX a f).coeff j = (f.coeff j).eval a := by
-      simp [evalX, Polynomial.coeff]
+      simp [evalX]
     rw [h0] at hcoeff
     simpa using hcoeff.symm
   by_cases hj : j ∈ f.support
@@ -145,7 +145,7 @@ lemma coeff_evalX_toPolyB {da za db zb : ℕ} (v : BWIdx da za db zb → F)
       have hne : (j : ℕ) ≠ ((b : Fin _) : ℕ) := fun heq => h (heq ▸ b.isLt)
       simp [hne.symm]
   have : (evalX a (toPolyB v)).coeff j = ((toPolyB v).coeff j).eval a := by
-    simp [evalX, Polynomial.coeff]
+    simp [evalX]
   rw [this, hcoeff]
   by_cases h : j < zb
   · rw [dif_pos h, dif_pos h]
@@ -177,7 +177,7 @@ lemma coeff_evalX_toPolyA {da za db zb : ℕ} (v : BWIdx da za db zb → F)
       have hne : (j : ℕ) ≠ ((b : Fin _) : ℕ) := fun heq => h (heq ▸ b.isLt)
       simp [hne.symm]
   have : (evalX a (toPolyA v)).coeff j = ((toPolyA v).coeff j).eval a := by
-    simp [evalX, Polynomial.coeff]
+    simp [evalX]
   rw [this, hcoeff]
   by_cases h : j < za
   · rw [dif_pos h, dif_pos h]
@@ -731,7 +731,7 @@ theorem exists_joint_proximate (k e h DZ : ℕ)
     simp only [hinv] at heq
     have hcoeff_eval : ∀ j : ℕ, (evalX (domain x) P).coeff j = (P.coeff j).eval (domain x) := by
       intro j
-      simp [evalX, Polynomial.coeff]
+      simp [evalX]
     constructor
     · have hc0 : (evalX (domain x) P).coeff 0
           = (Polynomial.C (u₀ x) + Polynomial.C (u₁ x) * Polynomial.X).coeff 0 := by

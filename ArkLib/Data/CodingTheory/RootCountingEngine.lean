@@ -91,7 +91,7 @@ theorem card_le_of_eFamily {F : Type} [Field F] [DecidableEq F] [Fintype F]
     obtain ⟨k, hk⟩ := hi
     intro habs
     apply hk
-    have h := congrArg (fun p => Polynomial.coeff p (k : ℕ)) habs
+    have h := congrArg (fun p => AddMonoidAlgebra.coeff p (k : ℕ)) habs
     simp only [Polynomial.coeff_zero] at h
     rw [coeff_eFamily (fun j => e j i) k] at h
     exact h

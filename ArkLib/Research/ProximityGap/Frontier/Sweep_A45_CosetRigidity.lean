@@ -91,7 +91,7 @@ theorem lacunary_coset_rigidity (T : Finset F) (hneg : T.image Neg.neg = T) (h0 
     rw [← C_1, ← C_neg, ← C_pow]
   -- `(-1)^{card} = 1` from the `X⁰` coefficient of `hcomp` and `c ≠ 0`
   have hone : ((-1 : F) ^ T.card) = 1 := by
-    have h := congrArg (fun q => Polynomial.coeff q 0) hcomp
+    have h := congrArg (fun q => AddMonoidAlgebra.coeff q 0) hcomp
     simp only [coeff_comp_neg_X, hCpow, coeff_C_mul, hp0, pow_zero, one_mul] at h
     have hcne : (-c) ≠ 0 := neg_ne_zero.mpr hc
     have hz : ((-1 : F) ^ T.card - 1) * (-c) = 0 := by linear_combination -h
@@ -99,7 +99,7 @@ theorem lacunary_coset_rigidity (T : Finset F) (hneg : T.image Neg.neg = T) (h0 
     · exact sub_eq_zero.mp h'
     · exact absurd h' hcne
   -- `α = 0` from the `X¹` coefficient and `(-1)^{card} = 1`
-  have h := congrArg (fun q => Polynomial.coeff q 1) hcomp
+  have h := congrArg (fun q => AddMonoidAlgebra.coeff q 1) hcomp
   simp only [coeff_comp_neg_X, hCpow, coeff_C_mul, hp1, hone, pow_one, one_mul, mul_neg,
     neg_neg, neg_one_mul] at h
   -- `h : α = -α`
