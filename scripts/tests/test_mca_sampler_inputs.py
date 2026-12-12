@@ -23,6 +23,19 @@ class SamplerInputs(unittest.TestCase):
             with self.subTest(q=q, n=n, k=k), self.assertRaises(ValueError):
                 sampler.vandermonde_codewords(q, n, k)
 
+    def test_codebook_entry_count_is_capped_before_allocation(self):
+        # The codeword cap alone admits q = n = 131071, k = 1: only 131071
+        # codewords, but the materialized codebook is q^k by n int64
+        # entries (~137 GB), so validation passed and allocation died with
+        # MemoryError instead of the clean limit error.
+        for q, n, k in ((131071, 131071, 1), (10007, 10007, 1)):
+            with self.subTest(q=q, n=n, k=k), self.assertRaises(ValueError):
+                sampler.validate_parameters(q, n, k)
+        # The documented reach (q up to 257, k <= 2) still validates, even
+        # at the largest domain n = q.
+        sampler.validate_parameters(257, 257, 2)
+        sampler.validate_parameters(101, 12, 2)
+
     def test_cli_rejects_invalid_reports_before_creating_artifact(self):
         source = Path(sampler.__file__)
         for q, pairs in ((9, 1), (5, 0)):
