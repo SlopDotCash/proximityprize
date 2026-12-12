@@ -173,7 +173,8 @@ theorem collapseState_addLift
     ((collapseState impl s₀).addLift cQI :
         QueryImpl (oSpec + [pSpec.Challenge]ₒ) (StateT Unit ProbComp))
       = collapseState (impl.addLift cQI) s₀ := by
-  funext t
+  apply QueryImpl.ext
+  intro t
   rcases t with t | t
   · rfl
   · refine StateT.ext fun u => ?_
