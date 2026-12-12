@@ -10,6 +10,15 @@ degree of the remaining equation](mca-quarter-minor.md) gives
 **587,386,125**. Both have integer verifiers. The geometric arguments
 and exact thresholds remain outside these checks.
 
+**2026-12-12 · Weighted contact and two quartic graphs for Grand lists.**
+At $n=2^{30}$, $p\ge P_{\rm BLS}$ on injective grids the written
+first-failure lower bounds rise to **350,450,764** at
+[half rate](stronger-half.md) and **869,432,576** at
+[one sixteenth](graph-sixteenth.md). The [local coefficient estimate](top-jet-contact.md)
+works at arbitrary derivative order. Lean checks the finite sum,
+promotion and divisibility steps. The rank input, geometric estimates
+and full numerical profiles remain written arguments.
+
 **2026-12-12 · Varying local orders and degrees in Grand lists.**
 On length-$2^{30}$ injective grids at primes at least the BLS
 scalar prime the written lower bounds on first failure increase

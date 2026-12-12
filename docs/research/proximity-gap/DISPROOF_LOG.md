@@ -1,5 +1,15 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Limits of the new Grand list tests
+
+* At 723291060 agreements the [half-rate Linear 2 test](stronger-half.md)
+  has negative margin. Its verified slope bound also excludes every
+  smaller agreement count down to $k$ within that fixed test.
+* At 204309248 agreements the [sixteenth-rate Final comparison](graph-sixteenth.md)
+  for $(52,28,4)$ is negative even with the full floor correction.
+  The test also fails at 204309249 if the positive cap drops by only 18.
+  Neither calculation supplies an over-budget list.
+
 ## 2026-12-12 · Limits on the shifted interpolation comparisons
 
 * The [half-rate Linear test](adaptive-order.md#limit-of-these-fixed-tests)
