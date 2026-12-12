@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate MCA with reciprocal jets.**
+The [mixed graph calculation](mca-infinity-determinant.md) proves
+first failure at least **342,275,872** at length $2^{30}$ on every
+injective grid over primes at least the BLS scalar prime, for all
+positive widths. The two sets of jet columns share the local chart.
+Lean checks the degree drop and numerical implications. The geometry
+remains written and a matching failure is open.
+
 **2026-12-12 · One degree allowance for the half-rate MCA factors.**
 At $n=2^{30}$ on any injective grid, $p\ge P_{\rm BLS}$ and every
 positive width, [the rescaled second jet and shared degree bound](mca-pooled-degrees.md)

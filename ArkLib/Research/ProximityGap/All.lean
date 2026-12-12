@@ -818,6 +818,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaHalfLayers
 import ArkLib.Research.ProximityGap.Frontier.McaHeightTransfer
 import ArkLib.Research.ProximityGap.Frontier.McaHigherVariation
 import ArkLib.Research.ProximityGap.Frontier.McaHilbertCuts
+import ArkLib.Research.ProximityGap.Frontier.McaInfinityDeterminant
 import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
 import ArkLib.Research.ProximityGap.Frontier.McaPacketProjection
 import ArkLib.Research.ProximityGap.Frontier.McaPoleFailure

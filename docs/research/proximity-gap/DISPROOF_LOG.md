@@ -1,5 +1,16 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · One copy of the derivative saving is insufficient
+
+For the [order-two half-rate support](mca-infinity-determinant.md)
+at 731,465,953 agreements, giving each monomial an extra number of
+site powers equal to its index leaves a negative surplus. Reciprocal
+jets give a second copy and a positive surplus. At 731,465,952
+agreements with the same caps even this corrected comparison is
+negative. The [exact replay](../../../scripts/probes/probe_mca_infinity_determinant.py)
+tests both signs. This rules out this choice of caps in that dimension
+test. It gives no failing received pair.
+
 ## 2026-12-12 · Two regular factors at the same witness
 
 In [the half-rate division argument](mca-pooled-degrees.md), replacing
