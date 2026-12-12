@@ -88,6 +88,10 @@ def normalize_name(name: str) -> str:
     return ".".join(parts)
 
 
+def name_components(name: str | None) -> list[str]:
+    return [match.group(0) for match in _NAME_COMPONENT.finditer(name or "")] or [""]
+
+
 @dataclass
 class Command:
     start: int
@@ -405,14 +409,14 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
         if kind == "namespace":
             # Lean permits both `end A.B` and `end B; end A` after
             # `namespace A.B`, so compound namespaces create nested scopes.
-            parts = (name or "").split(".")
+            parts = name_components(name)
             stack.extend((kind, normalize_name(part)) for part in parts)
             frames.extend([] for _ in parts)
         elif kind == "section":
             # A dotted section name opens nested scopes like a compound
             # namespace: `section Bar.Baz` is closed by `end Baz` then
             # `end Bar` (or `end Bar.Baz` at once).
-            parts = (name or "").split(".")
+            parts = name_components(name)
             stack.extend((kind, normalize_name(part)) for part in parts)
             frames.extend([] for _ in parts)
         elif kind == "mutual":
