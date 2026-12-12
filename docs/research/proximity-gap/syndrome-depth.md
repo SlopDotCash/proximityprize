@@ -137,7 +137,7 @@ depends only on the existing ArkLib and Mathlib results.
 Take a basis $b_0,\ldots,b_{d-1}$ of $X$. At a field element $a$, for
 each $0\le j<h_a$ probe a lift $E$ on the vector
 $$
-  v_{a,j}=\sum_{i<d}[T^j](a+T)^i\, b_i.
+  v_{a,j}=\sum_{i<d}\operatorname{coeff}_{T^j}\big((a+T)^i\big)\, b_i.
 $$
 A packet is the sequence $E(v_{a,j})$ at this one centre. These Hasse
 coefficients work in all characteristics. A nonzero linear functional
