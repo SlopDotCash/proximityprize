@@ -268,12 +268,29 @@ def _set_option_prefix(line):
     return match.group(0) if match else ''
 
 
+def _code_lines(lines):
+    kind = lean_lexer.lex("".join(line for _, line in lines)).kind
+    offset = 0
+    masked = []
+    for _, line in lines:
+        masked.append("".join(
+                char if kind[offset + i] == lean_lexer.CODE else " "
+            for i, char in enumerate(line)))
+    offset += len(line)
+        return masked
+
+
 def set_option_check(lines, path):
     errors = []
     newlines = []
-    for line_nr, line, in_comment, in_string in annotate_strings(annotate_comments(lines)):
-        if line.strip().startswith('set_option') and not in_comment and not in_string:
-            option_prefix = _set_option_prefix(line)
+    rows = list(lines)
+    annotated = annotate_strings(annotate_comments(rows))
+    for (line_nr, line, in_comment, in_string), code in zip(
+            annotated, _code_lines(rows)):
+            stripped = code.lstrip()
+            if stripped.startswith('set_option') and not in_comment:
+                    option_prefix = _set_option_prefix(
+                            line[len(code) - len(stripped):])
             # forbidden options: pp, profiler, trace
             if option_prefix in {'pp', 'profiler', 'trace'}:
                 errors += [(ERR_OPT, line_nr, path)]
@@ -641,28 +658,32 @@ def banned_import_check(lines, path):
 def isolated_by_dot_semicolon_check(lines, path):
     errors = []
     newlines = []
-    for line_nr, line, is_comment, in_string in annotate_strings(annotate_comments(lines)):
-        if is_comment or in_string:
+    rows = list(lines)
+    annotated = annotate_strings(annotate_comments(rows))
+    for (line_nr, line, is_comment, in_string), code in zip(
+            annotated, _code_lines(rows)):
+        if is_comment:
             newlines.append((line_nr, line))
             continue
-        if line.strip() == "by":
+        if code.strip() == "by":
             # We excuse those "by"s following a comma or ", fun ... =>", since generally hanging "by"s
             # should not be used in the second or later arguments of a tuple/anonymous constructor
             # See https://github.com/leanprover-community/mathlib4/pull/3825#discussion_r1186702599
             # A `by` on line 1 has no previous line: `lines[line_nr - 2]`
             # would wrap to the file's last line and wrongly excuse it.
-            prev_line = lines[line_nr - 2][1].rstrip() if line_nr > 1 else ""
+            prev_line = rows[line_nr - 2][1].rstrip() if line_nr > 1 else ""
             if not prev_line.endswith(",") and not re.search(", fun [^,]* (=>|↦)$", prev_line):
                 errors += [(ERR_IBY, line_nr, path)]
-        if line.lstrip().startswith(". "):
+        if code.lstrip().startswith(". "):
             errors += [(ERR_DOT, line_nr, path)]
             line = line.replace(". ", "· ", 1)
-        if line.strip() in (".", "·"):
+        if code.strip() in (".", "·"):
             errors += [(ERR_DOT, line_nr, path)]
-        if " ;" in line:
+            semicolon = code.find(" ;")
+        if semicolon >= 0:
             errors += [(ERR_SEM, line_nr, path)]
-            line = line.replace(" ;", ";")
-        if line.lstrip().startswith(":"):
+            line = line[:semicolon] + ";" + line[semicolon + 2:]
+        if code.lstrip().startswith(":"):
             errors += [(ERR_CLN, line_nr, path)]
         newlines.append((line_nr, line))
     return errors, newlines
