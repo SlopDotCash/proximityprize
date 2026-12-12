@@ -345,6 +345,27 @@ def main() -> None:
     parser.add_argument("--verify-best-bad", action="store_true")
     args = parser.parse_args()
 
+    # The verify modes are early-return branches: combining them used
+    # to run only the first and exit 0, and --output alongside one
+    # was ignored.  Refuse combinations instead of silently
+    # dropping part of the request.
+    modes = [name for name, on in (
+        ("--verify-best-bad", args.verify_best_bad),
+        ("--verify-known", args.verify_known),
+        ("--verify", args.verify is not None)) if on]
+    if len(modes) > 1:
+        parser.error(f"choose one verify mode, not {' and '.join(modes)}")
+    if modes and args.output is not None:
+        parser.error("--output only applies to a search run")
+    if args.restarts < 1:
+        parser.error("--restarts must be positive")
+    if args.steps < 1:
+        parser.error("--steps must be positive")
+    if args.seed < 0:
+        parser.error("--seed must be non-negative")
+    if args.verify is not None and not args.verify.is_file():
+        parser.error(f"--verify file does not exist: {args.verify}")
+
     if args.verify_best_bad:
         result = score(BEST_BAD_U0, BEST_BAD_U1, details=True)
         expected = {
