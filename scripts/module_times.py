@@ -40,7 +40,7 @@ TARGET_PATTERN = re.compile(
 def parse_duration(value: str, unit: str) -> tuple[float, int]:
     """Return the duration in seconds together with the decimal places Lake actually reported."""
     if unit == "ms":
-        return float(value) / 1000.0, 3
+        return float(value) / 1000.0, 3 + len(value.partition(".")[2])
     return float(value), len(value.partition(".")[2])
 
 
@@ -103,6 +103,13 @@ def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
             # before the test log), so the newest sample for a module
             # overlays the older one instead of being dropped.
             seconds, decimals = parse_duration(match.group(2), match.group(3))
+            # Lake reports whole milliseconds at finest: a duration that
+            # parses to inf (a several-hundred-digit seconds field) or
+            # carries more than 3 decimals is not a measurement, and
+            # recording it poisoned the cached table -- its own loader
+            # then rejected the whole baseline as corrupt.
+            if not math.isfinite(seconds) or decimals > 3:
+                continue
             built[target] = {"seconds": seconds, "decimals": decimals}
     return built
 
