@@ -292,11 +292,38 @@ def without_fenced_blocks(text: str) -> str:
     A required heading quoted inside a ``` fence is example text, not a
     heading the rendered page has, so it must not satisfy the check below.
     An unterminated fence hides the rest of the file, as it does when
-    rendered.
+    rendered. HTML comments are stripped for the same reason: a heading
+    inside `<!-- ... -->` is not on the rendered page either, and an
+    unterminated comment hides the rest of the file.
     """
     visible: list[str] = []
     fence: tuple[str, int] | None = None
+    in_html_comment = False
     for line in text.splitlines():
+        if fence is None:
+            # Strip HTML comment spans (possibly several per line, possibly
+            # spanning lines) before fence/heading detection, so a fence
+            # opener inside a comment cannot open a fence either.
+            kept: list[str] = []
+            rest = line
+            while rest:
+                if in_html_comment:
+                    end = rest.find("-->")
+                    if end == -1:
+                        rest = ""
+                    else:
+                        in_html_comment = False
+                        rest = rest[end + 3:]
+                else:
+                    start = rest.find("<!--")
+                    if start == -1:
+                        kept.append(rest)
+                        rest = ""
+                    else:
+                        kept.append(rest[:start])
+                        in_html_comment = True
+                        rest = rest[start + 4:]
+            line = "".join(kept)
         stripped = line.lstrip()
         run = 0
         if stripped[:1] in ("`", "~"):
