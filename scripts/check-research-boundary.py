@@ -22,12 +22,16 @@ RESEARCH_MODULE = re.compile(
 # and `macro_rules` head commands whose arguments may name a local module
 # (e.g. `attribute [simp] ArkLib.Research.Foo`), and a leading `@[...]` line
 # is an attribute, never a module name; without them the walk swallows those
-# tokens as imports. Same list as scripts/integration/check_consolidation.py.
+# tokens as imports. `seal`/`unseal` and `include`/`omit` take bare-name
+# argument lists, so their lines pass the all-name-token check below and a
+# research-qualified name there was reported as a forbidden import. Same
+# list as scripts/integration/check_consolidation.py.
 _NEXT_COMMAND = re.compile(
     r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|'
     r'opaque|abbrev|noncomputable|private|protected|instance|example|inductive|'
-    r'structure|class|mutual|variable|universe|prelude|module|set_option|#|'
-    r'attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|infixl|infixr|infix|prefix|postfix|initialize)\b)')
+    r'structure|class|mutual|variable|variables|universe|universes|prelude|module|set_option|#|'
+    r'attribute|export|deriving|syntax|macro_rules|scoped|local|notation|notation3|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|initialize|builtin_initialize|'
+    r'unsafe|partial|nonrec|alias|declare_syntax_cat|simproc|seal|unseal|include|omit)\b)')
 # A line is still part of an import list only when every token on it is a
 # Lean name (a possibly qualified module name, e.g. `ArkLib.Foo` or
 # `«Research».Secret`); anything else ends the list.
