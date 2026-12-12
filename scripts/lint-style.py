@@ -197,13 +197,54 @@ def annotate_strings(enumerate_lines):
             i = char.end() if char else i + 1
         yield line_nr, line, *rem, flagged
 
+def _set_option_prefix(line):
+    """First component of the option named by a `set_option` line, or ''.
+
+    A comment between the keyword and the option is whitespace to Lean's
+    parser, and a quoted component (`«pp».all`) is the same name as the
+    plain one; splitting on whitespace and comparing verbatim missed both.
+    """
+    stripped = line.strip()
+    if not stripped.startswith('set_option'):
+        return ''
+    i = len('set_option')
+    if i < len(stripped) and (stripped[i].isalnum() or stripped[i] in "_'!?"):
+        return ''  # a longer identifier, not the command
+    while i < len(stripped):
+        if stripped[i].isspace():
+            i += 1
+        elif stripped.startswith('--', i):
+            return ''  # the option, if any, is on a later line
+        elif stripped.startswith('/-', i):
+            depth, i = 1, i + 2
+            if i < len(stripped) and stripped[i] in '-!':
+                i += 1  # doc comment body starts after `/--` / `/-!`
+            while depth and i < len(stripped):
+                if stripped.startswith('/-', i):
+                    depth, i = depth + 1, i + 2
+                elif stripped.startswith('-/', i):
+                    depth, i = depth - 1, i + 2
+                else:
+                    i += 1
+            if depth:
+                return ''
+        else:
+            break
+    if i >= len(stripped):
+        return ''
+    if stripped[i] == '«':
+        close = stripped.find('»', i + 1)
+        return stripped[i + 1:close] if close >= 0 else ''
+    match = re.match(r'[^\s.]+', stripped[i:])
+    return match.group(0) if match else ''
+
+
 def set_option_check(lines, path):
     errors = []
     newlines = []
     for line_nr, line, in_comment, in_string in annotate_strings(annotate_comments(lines)):
         if line.strip().startswith('set_option') and not in_comment and not in_string:
-            fields = line.strip().split()
-            option_prefix = fields[1].split('.', 1)[0] if len(fields) > 1 else ''
+            option_prefix = _set_option_prefix(line)
             # forbidden options: pp, profiler, trace
             if option_prefix in {'pp', 'profiler', 'trace'}:
                 errors += [(ERR_OPT, line_nr, path)]
