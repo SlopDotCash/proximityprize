@@ -186,12 +186,12 @@ class ConsolidationTests(unittest.TestCase):
         errors, _ = self.run_check()
         self.assertTrue(any("Missing local import" in error for error in errors))
 
-    def test_duplicate_module_name_from_dotted_file_is_reported(self):
+    def test_dotted_file_is_not_a_duplicate_of_nested_file(self):
         self.write(
             "ArkLib/Research/ProximityGap.Client.lean", "import ArkLib.Retired\n"
         )
         errors, _ = self.run_check()
-        self.assertTrue(
+        self.assertFalse(
             any(
                 "Duplicate local module source: "
                 "ArkLib.Research.ProximityGap.Client" in error
@@ -396,3 +396,16 @@ class RemapFilterTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class QuotedModuleNameTests(ConsolidationTests):
+    def test_module_name_quotes_dotted_components(self):
+        self.assertEqual(consolidation.module_name("ArkLib/Foo.Bar.lean"), "ArkLib.«Foo.Bar»")
+        self.assertEqual(consolidation.module_name("Data/Proof.lean"), "Data.Proof")
+
+    def test_quoted_import_of_dotted_file_resolves(self):
+        self.write("ArkLib/Foo.Bar.lean", "import ArkLib.Base\n")
+        self.write("ArkLib/Uses.lean", "import ArkLib.«Foo.Bar»\n")
+        errors, _ = self.run_check()
+        self.assertFalse(any("Missing local import" in error for error in errors))
