@@ -24,7 +24,14 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
 
     if references_json.exists():
         payload = json.loads(references_json.read_text(encoding="utf-8"))
-        entries = payload.get("entries", {})
+        entries = payload.get("entries") if isinstance(payload, dict) else None
+        if not isinstance(entries, dict):
+            # A malformed export must not degrade into char-by-char keys
+            # (entries="abc") or an empty key set that writes an empty
+            # citation map over the good one.
+            raise ValueError(
+                f"{references_json} is missing an `entries` object; "
+                "regenerate it with sync_from_bib.py")
         return sorted(entries)
     return sorted(entry.key for entry in load_bib_entries(bib_path))
 
