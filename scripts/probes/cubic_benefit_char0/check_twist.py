@@ -30,5 +30,25 @@ def check(n, m, files):
     print(f"n={n} m-run={m}: {tot} certified classes, all alpha checked; violations {bad}; tight cases {tight}")
 
 if __name__ == "__main__":
-    n = int(sys.argv[1]); m = int(sys.argv[2])
-    check(n, m, sys.argv[3:])
+    # Refuse a check that cannot see anything: no input file printed
+    # "violations 0" for zero certified classes, and an n that is not
+    # a power of two dividing p-1 = 15*2^27 tracebacked on an assert
+    # in primitive_nth_root.
+    if len(sys.argv) < 4:
+        sys.exit("usage: check_twist.py n m file1 [file2 ...]")
+    try:
+        n = int(sys.argv[1]); m = int(sys.argv[2])
+    except ValueError:
+        sys.exit(f"n and m must be integers, got {sys.argv[1:3]!r}")
+    if n < 4 or n & (n - 1) or n > 2 ** 27:
+        sys.exit(f"n must be a power of two in [4, 2^27], got {n}")
+    if m < 0:
+        sys.exit(f"m must be non-negative, got {m}")
+    import os
+    for fn in sys.argv[3:]:
+        if not os.path.isfile(fn):
+            sys.exit(f"cannot read input file: {fn}")
+    try:
+        check(n, m, sys.argv[3:])
+    except (OSError, ValueError) as error:
+        sys.exit(str(error))
