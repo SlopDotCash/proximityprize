@@ -1,8 +1,8 @@
 {
   "counts": {
-    "files_with_citations": 1641,
+    "files_with_citations": 1646,
     "keys_cited": 98,
-    "total_citation_edges": 2141
+    "total_citation_edges": 2146
   },
   "files": {
     "ArkLib/Commitments/Functional/Basic.lean": [
@@ -3191,6 +3191,21 @@
     ],
     "ArkLib/Extensions/Data/Vector/LookupNormalization.lean": [
       "Hab22"
+    ],
+    "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/Compiler.lean": [
+      "CO25"
+    ],
+    "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/DecoderBias.lean": [
+      "CO25"
+    ],
+    "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/Nondegeneracy.lean": [
+      "CO25"
+    ],
+    "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/StaticCodec.lean": [
+      "CO25"
+    ],
+    "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/StaticProtocol.lean": [
+      "CO25"
     ],
     "ArkLib/Extensions/OracleReduction/BCS/Basic.lean": [
       "BCS16",
@@ -6565,6 +6580,11 @@
       "ArkLib/Interactive/Security/Implications/RoundByRound.lean"
     ],
     "CO25": [
+      "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/Compiler.lean",
+      "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/DecoderBias.lean",
+      "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/Nondegeneracy.lean",
+      "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/StaticCodec.lean",
+      "ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/StaticProtocol.lean",
       "ArkLib/Interactive/FiatShamir/Compiler.lean",
       "ArkLib/Interactive/FiatShamir/Extractor.lean",
       "ArkLib/Interactive/FiatShamir/KnowledgeSoundness.lean",

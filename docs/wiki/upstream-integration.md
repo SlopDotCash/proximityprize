@@ -13,6 +13,21 @@ links all 143 repositories to their recent work. These ledgers distinguish the p
 from other branches, including drafts with unsupported assumptions or mismatched dependency pins.
 A source branch check only covers the listed source revision.
 
+The 25 open ArkLib PRs contributed code from 18 heads. The linked inventory names
+the acceptance clients and the assumptions on each port. These include the
+one-block finder, the NARG replay construction, KZG and Merkle binding, Henselian
+uniqueness, GKR wiring and WHIR folding. The duplex compiler, table simulations,
+capacity bound and codec tests check parts of the Fiat–Shamir argument. The full
+adaptive security statement requires more than those parts. The multi-block finder
+requires a different VCVio dependency. The rank-2 and rank-3 MCA results already
+have downstream owners.
+
+The new measure API uses `Measure.statDist` for the supremum over measurable events.
+For probability measures, Mathlib's total variation is twice that quantity. The
+[PMF compatibility proof](../../ArkLib/Compatibility/PMFTotalVariation.lean) derives
+the half-L1 formula for this case. Keep the event-based distance for games with
+unequal total mass.
+
 Scheduled and manually dispatched CI builds run `lake env leanchecker --fresh ArkLib`
 after compiling the canonical library. This replays its declarations and imports in a fresh
 kernel environment. The separate axiom sweep checks for proof admissions.

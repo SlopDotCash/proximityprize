@@ -34,8 +34,8 @@ KZG uses no shared oracle, so the ambient oracle is the empty specification `emp
 
 KZG openings have one message and no challenges. The adversary fixes all claims and provers
 before any opening runs, as in [CGKY25] Definition 3.17. The
-`ArkLib.Extensions.Commitments.Functional.KZG.FunctionalCommitmentBounds` module transfers the algebraic
-and generic group model bounds to this interface.
+`ArkLib.Extensions.Commitments.Functional.KZG.FunctionalCommitmentBounds` module transfers
+the algebraic and generic group model bounds to this interface.
 
 ## References
 

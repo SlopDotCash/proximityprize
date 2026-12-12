@@ -3,7 +3,7 @@
   "downstream": "b16160eecc2ec10ae963e75bc73a34d321d0c874",
   "repository": "Verified-zkEVM/ArkLib",
   "as_of": "2026-12-12",
-  "scope": "GitHub open PRs including drafts. Diff from common ancestor to head. Conflict paths from a three-way merge against upstream main. CI rollup applies to the source revision only. Recommendations are separate from downstream build and publication status.",
+  "scope": "GitHub open PRs including drafts. Diff from common ancestor to head. Conflict paths from a three-way merge against upstream main. CI rollup applies to the source revision only. Recommendations are separate from downstream build and publication status. Listed acceptance clients passed direct Lean 4.36 checks on the extracted modules. No source-branch CI or full upstream security claim is implied. The acceptance clients were checked separately under Lean 4.36. They cover the named ports only.",
   "pull_requests": [
     {
       "number": 1754,
@@ -20,7 +20,13 @@
       "summary": "4 files changed, 2299 insertions(+)",
       "ci": "SUCCESS",
       "review": "REVIEW_REQUIRED",
-      "assessment": "Extract the sequential straight-line NARG knowledge theorem with its replay premise and kernel tests. It does not derive unrestricted extraction."
+      "assessment": "Extract the sequential straight-line NARG knowledge theorem with its replay premise and kernel tests. It does not derive unrestricted extraction.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.Interactive.NARGKnowledgeComposition",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1726,
@@ -37,7 +43,7 @@
       "summary": "3 files changed, 56 insertions(+), 3 deletions(-)",
       "ci": "SUCCESS",
       "review": "CHANGES_REQUESTED",
-      "assessment": "Retain the implementation review distinction between computable algorithms and Classical.choose. The proposed development policy is a draft with changes requested."
+      "assessment": "Adapted the algorithm review guidance in CONTRIBUTING.md. It separates the implementation steps, code generation and complexity claims."
     },
     {
       "number": 1723,
@@ -54,7 +60,13 @@
       "summary": "1 file changed, 12 insertions(+)",
       "ci": "SUCCESS",
       "review": "REVIEW_REQUIRED",
-      "assessment": "Add the local-ring uniqueness specialization as an acceptance client of the existing Jacobson lemma."
+      "assessment": "Add the local-ring uniqueness specialization as an acceptance client of the existing Jacobson lemma.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.ToMathlib.RingTheory.HenselianLocal",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1710,
@@ -105,7 +117,13 @@
       "summary": "4 files changed, 172 insertions(+)",
       "ci": "SUCCESS",
       "review": "REVIEW_REQUIRED",
-      "assessment": "Extract signed sparse vector enumeration, exact shell cardinality and membership tests."
+      "assessment": "Extract signed sparse vector enumeration, exact shell cardinality and membership tests.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.Data.Lattices.SignedShell",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1697,
@@ -122,7 +140,17 @@
       "summary": "4 files changed, 310 insertions(+), 6 deletions(-)",
       "ci": "SUCCESS",
       "review": "REVIEW_REQUIRED",
-      "assessment": "Extract the stateless experiment product generalization and coin-free persistent public log with tests."
+      "assessment": "Extract the stateless experiment product generalization and coin-free persistent public log with tests.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.Interactive.Security.StatelessProduct",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Interactive.Oracle.PublicLoggedExecution",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1692,
@@ -165,7 +193,13 @@
       "summary": "29 files changed, 7094 insertions(+), 21 deletions(-)",
       "ci": "SUCCESS",
       "review": "CHANGES_REQUESTED",
-      "assessment": "Adaptive DSFS soundness and knowledge depend on the full #1687–91 stack and an incompatible earlier transcript API. Review requested changes."
+      "assessment": "Extract maximum position bias, and bound the total by the number of positions times the maximum. Adaptive DSFS soundness and knowledge depend on the full #1687–91 stack and an incompatible earlier transcript API. Review requested changes.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.Interactive.StaticCodec",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1691,
@@ -207,7 +241,13 @@
       "summary": "9 files changed, 3435 insertions(+), 2 deletions(-)",
       "ci": "SUCCESS",
       "review": "REVIEW_REQUIRED",
-      "assessment": "The DSFS main lemma depends on #1690's cached-word games and the full earlier compiler stack."
+      "assessment": "Extract fixed-position codecs for the interaction tree. The DSFS main lemma depends on #1690's cached-word games and the full earlier compiler stack.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.Interactive.StaticCodec",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1690,
@@ -249,7 +289,13 @@
       "summary": "15 files changed, 3160 insertions(+), 1 deletion(-)",
       "ci": "SUCCESS",
       "review": "CHANGES_REQUESTED",
-      "assessment": "Extract the uniform inverse-answer theorem on #1688’s trace model. Full D2S and cached-word games depend on #1689’s older view layer."
+      "assessment": "Extract the uniform inverse-answer theorem on #1688’s trace model. Full D2S and cached-word games depend on #1689’s older view layer.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.Interactive.PermutationTrace",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1689,
@@ -291,7 +337,29 @@
       "summary": "31 files changed, 5741 insertions(+), 46 deletions(-)",
       "ci": null,
       "review": "CHANGES_REQUESTED",
-      "assessment": "Extract the protocol-independent capacity monitor and absorption-trace lemmas. Adaptive zero knowledge uses the earlier view API and #1688’s simulator."
+      "assessment": "Extract fixed schedules, nondegenerate rounds, decoder bias, the adaptive capacity-forest failure bound, the protocol-independent capacity monitor and absorption-trace lemmas. Adaptive zero knowledge uses the earlier view API and #1688’s simulator.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.Interactive.CapacityMonitor",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Interactive.AbsorbTrace",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Interactive.StaticCodec",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Interactive.PermutationProgramming",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Interactive.CapacityForestBound",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1688,
@@ -333,7 +401,21 @@
       "summary": "23 files changed, 4990 insertions(+), 3 deletions(-)",
       "ci": null,
       "review": "CHANGES_REQUESTED",
-      "assessment": "Extract the standalone lazy/eager permutation trace equality. The executable simulator depends on an earlier version of the #1687 compiler and its pre-refactor view API."
+      "assessment": "Extract the standalone lazy/eager permutation trace and hybrid-table equalities and the no-hit invariants for ordinary and programmed steps. The executable simulator depends on an earlier version of the #1687 compiler and its pre-refactor view API.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.Interactive.PermutationTrace",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Interactive.HonestFreshness",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Interactive.PermutationProgramming",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1687,
@@ -353,7 +435,13 @@
       "summary": "17 files changed, 851 insertions(+), 205 deletions(-)",
       "ci": "SUCCESS",
       "review": "CHANGES_REQUESTED",
-      "assessment": "Port the compiler to ProtocolSpec while keeping the low-level sponge and oracle owned by the canonical NARG modules. No security theorem follows from compilation alone."
+      "assessment": "Port the compiler to ProtocolSpec while keeping the low-level sponge and oracle owned by the canonical NARG modules. No security theorem follows from compilation alone.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.Interactive.DuplexSpongeFiatShamir",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1669,
@@ -385,7 +473,17 @@
       "summary": "39 files changed, 5048 insertions(+), 1232 deletions(-)",
       "ci": null,
       "review": "CHANGES_REQUESTED",
-      "assessment": "Extract the degree bounds on the WHIR weight polynomial and substitutions. WHIR and Sumcheck conflict with the surviving protocol stack and retain an admitted lift_knowledgeSound in SingleRound. Main has no admission in that module."
+      "assessment": "Extract the degree bounds on the WHIR weight polynomial and substitutions, and equivalences of pointwise and word folds on smooth cosets. WHIR and Sumcheck conflict with the surviving protocol stack and retain an admitted lift_knowledgeSound in SingleRound. Main has no admission in that module.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.ProofSystem.Whir.WeightDegree",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.ProofSystem.Whir.PointwiseFolding",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1663,
@@ -402,7 +500,7 @@
       "summary": "2 files changed, 9 insertions(+), 1 deletion(-)",
       "ci": "SUCCESS",
       "review": "REVIEW_REQUIRED",
-      "assessment": "Scheduled and manual kernel replay via lake env leanchecker --fresh ArkLib is useful as an optional independent check. No third-party CI workflow required."
+      "assessment": "Integrated fresh kernel replay in scheduled and manually dispatched CI. It runs after compilation and complements the existing axiom audit."
     },
     {
       "number": 1640,
@@ -436,7 +534,13 @@
       "summary": "12 files changed, 288 insertions(+), 25 deletions(-)",
       "ci": "SUCCESS",
       "review": "REVIEW_REQUIRED",
-      "assessment": "Layout tree finder imports VCVio.CryptoFoundations.CoordinateFork.BlockTreeFinder, absent at the canonical dependency pin. Do not replace the pin."
+      "assessment": "Extract the single-block contract and a computably sampled example with 11/15 error at cost 4. Layout tree finder imports VCVio.CryptoFoundations.CoordinateFork.BlockTreeFinder, absent at the canonical dependency pin. Do not replace the pin.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.OracleReduction.Security.CoordinateWiseSpecialSoundness.LayoutBlockFinderContract",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1622,
@@ -470,7 +574,13 @@
       "summary": "4 files changed, 433 insertions(+), 4 deletions(-)",
       "ci": "SUCCESS",
       "review": null,
-      "assessment": "Extract joint and adaptive binding over chained openings on top of #1609 and the one-message transfer check."
+      "assessment": "Extract joint and adaptive binding over chained openings on top of #1609 and the one-message transfer check.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.Commitments.FunctionalCommitmentJoint",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1611,
@@ -487,7 +597,13 @@
       "summary": "3 files changed, 251 insertions(+)",
       "ci": "SUCCESS",
       "review": null,
-      "assessment": "Extract the fixed-claim Merkle birthday bound on top of #1609 and the kernel checks."
+      "assessment": "Extract the fixed-claim Merkle birthday bound on top of #1609 and the kernel checks.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.Commitments.MerkleFixedClaim",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1609,
@@ -504,7 +620,13 @@
       "summary": "10 files changed, 1330 insertions(+), 13 deletions(-)",
       "ci": "SUCCESS",
       "review": "REVIEW_REQUIRED",
-      "assessment": "Extract functional commitment games and KZG and Merkle instances with the current transcript API and projected-claims lemmas."
+      "assessment": "Extract functional commitment games and KZG and Merkle instances with the current transcript API and projected-claims lemmas.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.Commitments.FunctionalCommitment",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1608,
@@ -538,7 +660,13 @@
       "summary": "5 files changed, 391 insertions(+), 3 deletions(-)",
       "ci": "SUCCESS",
       "review": "REVIEW_REQUIRED",
-      "assessment": "Extract the slot-count closed forms and numerical client for 512 with kernel checks. These are counting identities."
+      "assessment": "Extract the slot-count closed forms and numerical client for 512 with kernel checks. These are counting identities.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.Data.CodingTheory.ProximityGap.GrandChallenges.SlotClosedForm",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 1341,
@@ -585,7 +713,45 @@
       "summary": "208 files changed, 30773 insertions(+), 57 deletions(-)",
       "ci": "SUCCESS",
       "review": "REVIEW_REQUIRED",
-      "assessment": "Extract partial fractions, tagged-tuple and histogram bounds, signed-cube transport, consecutive chunks, affine batching, checked groups, lookup providers, verifier checks, vector queries and Horner folds. The original 208-file branch also changes the retired interaction stack, build configuration and CI."
+      "assessment": "Extract partial fractions, tagged-tuple and histogram bounds, signed-cube transport, consecutive chunks, affine batching, checked groups, lookup providers, verifier checks, vector queries and Horner folds. The original 208-file branch also changes the retired interaction stack, build configuration and CI.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.Data.LookupAlgebra",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Data.ConsecutiveChunks",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Data.SignedCube",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Data.AffineBatching",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Data.GroupedLogup",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Data.VerifierChecks",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Data.LookupProvider",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Data.VectorQueries",
+          "result": "passed"
+        },
+        {
+          "module": "ArkLib.Tests.Data.HornerFold",
+          "result": "passed"
+        }
+      ]
     },
     {
       "number": 818,
@@ -606,7 +772,13 @@
       "summary": "9 files changed, 2922 insertions(+)",
       "ci": "SUCCESS",
       "review": "REVIEW_REQUIRED",
-      "assessment": "Circuit and line-restriction foundations already exist downstream. Extract independent layer wiring, degree identities, Boolean sums and line collapse. The composed completeness proof documents inherited sorryAx dependencies. No soundness result."
+      "assessment": "Circuit and line-restriction foundations already exist downstream. Extract independent layer wiring, degree identities, Boolean sums and line collapse. The composed completeness proof documents inherited sorryAx dependencies. No soundness result.",
+      "acceptance_clients": [
+        {
+          "module": "ArkLib.Tests.ProofSystem.GKR.Wiring",
+          "result": "passed"
+        }
+      ]
     }
   ]
 }
