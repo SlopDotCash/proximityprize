@@ -525,5 +525,43 @@ class ArgumentValidation(unittest.TestCase):
             self.assertIn("must be at least 1", err.getvalue(), argv)
 
 
+class StartFailures(unittest.TestCase):
+    def test_unresolvable_base_exits_2_without_traceback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            (root / ".lake/build/lib/lean/ArkLib").mkdir(parents=True)
+            argv = ["audit", "no-such-base-xyz"]
+            with patch.object(sys, "argv", argv), \
+                    patch.object(Path, "cwd", return_value=root), \
+                    contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(audit.main(), 2)
+            self.assertIn("ERROR:", err.getvalue())
+
+
+class MissingPackages(unittest.TestCase):
+    def test_cache_without_packages_directory_still_audits(self):
+        # iterdir() on a missing .lake/packages crashed the run after the
+        # selection summary; a cache restored without packages (or a
+        # dependency-free project) simply has no package search paths.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "ArkLib/Research/A.lean"
+            source.parent.mkdir(parents=True)
+            source.write_text("def a : Nat := 1\n", encoding="utf-8")
+            for command in (["git", "init", "-q"],
+                            ["git", "config", "user.email", "t@t"],
+                            ["git", "config", "user.name", "t"],
+                            ["git", "add", "-A"],
+                            ["git", "commit", "-qm", "base"]):
+                subprocess.run(command, cwd=root, check=True)
+            lake = root / ".lake"
+            (lake / "build/lib/lean/ArkLib").mkdir(parents=True)
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = audit.run(root, "HEAD", lake, root / "work", 1,
+                                 ("ArkLib/Research/",), 60)
+            self.assertEqual(code, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
