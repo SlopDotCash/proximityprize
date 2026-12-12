@@ -502,6 +502,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [The endpoint estimate](paley-trace-endpoints.md) excludes full signed bias at $(\sqrt p/5,2\sqrt p)$ up to rounding. The gain over the Hasse coefficient there is of order $(\log p)^{-2/3}$. The repeated labels cost $O(p/m^2)$ in the fourth moment and the distinct labels still cost order $\sqrt p$. Thus taking absolute traces loses too much information for balanced small sets.
 
+### 75. Count the rich projectivities without fixing an incidence
+
+**Proposal.** Fixing one of four labels makes the collision estimate lose a logarithm. Interpolate directly on the space of matrices with an auxiliary evaluation point. A curve of solutions with high contact requires special treatment because zero differential in characteristic $p$ allows nonconstant functions.
+
+**Outcome.** [The full incidence argument](paley-rich-projectivities.md) uses Frobenius and the first two derivatives of a fractional linear map. It gives at most $4375N^3/k^5$ projectivities with at least $k$ incidences among $N\le p$ points for $140<k\le\sqrt N$. The four-label estimate loses no logarithm. Five labels give a bound with a single logarithm. The absolute elliptic trace argument yields a fixed gap for every fixed $m/\sqrt p\in(0,1]$ at $n\sim2\sqrt p$ but still allows full bias for $n=o(\sqrt p)$.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
