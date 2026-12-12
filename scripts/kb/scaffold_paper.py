@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import sys
 from pathlib import Path
 
 from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, load_bib_entries
@@ -12,6 +14,9 @@ from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, load_bi
 
 PAPERS_DIR = REPO_ROOT / "docs" / "kb" / "papers"
 SOURCES_DIR = REPO_ROOT / "docs" / "kb" / "sources"
+# Keys become path components below; anything else (separators, "..",
+# absolute paths, controls) would scaffold files outside the KB tree.
+_SAFE_KEY = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]*\Z")
 
 
 def yaml_quote(value: str) -> str:
@@ -36,7 +41,10 @@ def build_paper_template(key: str, entry: dict[str, object]) -> str:
     title = str(entry.get("title", ""))
     year = str(entry.get("year", ""))
     url = str(entry.get("url", ""))
-    canonical_url_line = f"canonical_url: {url}\n" if url else ""
+    # Quote like title/year: a URL containing " #" would read back
+    # truncated at the YAML comment, and ": " is invalid plain YAML
+    # (lint_plain_yaml_scalars rejects the scaffolded page).
+    canonical_url_line = f"canonical_url: {yaml_quote(url)}\n" if url else ""
     return (
         "---\n"
         "kind: paper\n"
@@ -78,7 +86,7 @@ def build_metadata_template(key: str, entry: dict[str, object]) -> str:
         "source_kind: bibliography-only",
     ]
     if url:
-        lines.append(f"canonical_url: {url}")
+        lines.append(f"canonical_url: {yaml_quote(url)}")
     lines.extend(
         [
             "committed_artifacts: []",
@@ -91,6 +99,8 @@ def build_metadata_template(key: str, entry: dict[str, object]) -> str:
 def scaffold_paths(key: str) -> tuple[Path, Path]:
     """Return the paper page and metadata paths for ``key``."""
 
+    if not _SAFE_KEY.match(key):
+        raise ValueError(f"Unsafe BibTeX key: {key!r}")
     return PAPERS_DIR / f"{key}.md", SOURCES_DIR / key / "metadata.yml"
 
 
@@ -116,6 +126,18 @@ def scaffold_missing(keys: list[str], entries: dict[str, dict[str, object]]) -> 
     written: list[Path] = []
     for key in sorted(keys):
         if key not in entries:
+            continue
+        if not _SAFE_KEY.match(key):
+            # A BibTeX key may contain "/" (e.g. DOI-shaped keys), which
+            # cannot become a paper-page filename. Skip it with a warning
+            # instead of aborting the whole run partway: keys already
+            # written stay written, and every rerun would fail the same
+            # way, so no later key would ever scaffold.
+            print(
+                f"Skipping unsafe BibTeX key {key!r}: "
+                "cannot scaffold a paper page for it",
+                file=sys.stderr,
+            )
             continue
         written.extend(scaffold_key(key, entries[key]))
     return written
@@ -148,12 +170,28 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Scaffold missing paper/source files for every known BibTeX key",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.all_missing and args.key is not None:
+        parser.error("KEY and --all-missing are mutually exclusive")
+    if args.all_missing and args.force:
+        # Honouring --force here would overwrite every existing paper page
+        # with a stub; refusing is safer than silently ignoring the flag.
+        parser.error(
+            "--force cannot be combined with --all-missing; "
+            "use KEY --force to overwrite a single key"
+        )
+    return args
 
 
 def write_if_allowed(path: Path, content: str, force: bool) -> None:
     """Write ``content`` to ``path`` unless the file exists and ``force`` is false."""
 
+    # A dangling symlink reports exists() == False, yet write_text would
+    # follow it and create the target outside the KB tree. The parent (the
+    # per-key source directory) and grandparent (papers/ or sources/) are
+    # checked for the same reason.
+    if any(p.is_symlink() for p in (path, path.parent, path.parent.parent)):
+        raise FileExistsError(f"Refusing to write through symlink: {path}")
     if path.exists() and not force:
         raise FileExistsError(f"Refusing to overwrite existing file: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)

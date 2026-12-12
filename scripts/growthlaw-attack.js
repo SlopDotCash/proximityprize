@@ -3,7 +3,6 @@ export const meta = {
   description: 'Attack the δ* growth law from every angle: resolve the lalalune (m*~n/4 → Johnson) vs 0xSolace (c*/n→0 → capacity) CONFLICT (identical n≤32 data, opposite asymptotics) by deriving the over-det incidence DECAY RATE I(s) analytically (geometric→log→capacity vs arithmetic→n/4→Johnson), settle monomial-worst, and the window-empty consequence.',
   phases: [ { title: 'Decay' }, { title: 'Consequence' }, { title: 'Synthesis' } ],
 }
-const REPO='/Users/shawwalters/ethereumroadmap/upstream/lean-research/ArkLib'
 const CTX=`
 THE GROWTH-LAW CONFLICT (#444): two careful brute-force analyses of m*=s*−k (s*=binding witness size = min{s: max-over-
 far-directions over-det incidence I(s) ≤ budget=n}, ρ=1/4, k=n/4, char-0 p-independent) reach OPPOSITE asymptotics from
@@ -31,7 +30,7 @@ If 0xSolace (→capacity): window nonempty. So the growth law decides whether th
 asymptotically vacuous. (Caveat: the monomial far-line misses the agreement-SHARING ¬pairJointAgreesOn; the true MCA
 incidence with sharing could differ.)
 
-TOOLS (cd ${REPO}): rust engine scripts/rust-pg (curve mode = full I(s) decay; brute-force-limited to n≤32 at binding
+TOOLS (in this repository checkout): rust engine scripts/rust-pg (curve mode = full I(s) decay; brute-force-limited to n≤32 at binding
 radius); probes; in-tree OverdetIncidenceMaxClosedForm.lean, FarCosetExplosion.lean (epsMCA_ge_far_incidence), the
 growth-law GPU data. HONESTY: reproducible probe or rigorous derivation; the asymptotic is scale-confounded — argue
 the DECAY MECHANISM, not the n≤32 fit; final message = structured.
@@ -56,7 +55,7 @@ const dsum=dr.map(r=>`[${r.angle}] ${r.headline} → ${r.result} | decay: ${r.de
 const cons=(await parallel([
  {k:'window-empty-consequence', p:`${CTX}\n\nDECAY FINDINGS:\n${dsum}\n\nWork out the CONSEQUENCE rigorously. IF the decay analysis shows m*~n/4 (far-line monomial δ*→Johnson) AND monomials are worst: does it follow that the TRUE MCA δ*→Johnson (prize window asymptotically empty)? Carefully: far-line δ* is an UPPER bound on true δ* (epsMCA_ge_far_incidence), true δ*≥Johnson, so squeeze ⟹ true δ*→Johnson. BUT the monomial far-line MISSES the agreement-sharing (¬pairJointAgreesOn) — does the sharing requirement make the TRUE incidence SMALLER (so true δ* even closer to Johnson) or does the under-determined p-dependent (BGK) contribution add bad scalars that LIFT true δ* into the window? Resolve: is the window-interior conjecture asymptotically vacuous (δ*=Johnson) or is there a genuine under-det lift? This is the deepest consequence of the growth law.`},
  {k:'reconcile-both-comments', p:`${CTX}\n\nDECAY FINDINGS:\n${dsum}\n\nRECONCILE the two comments precisely. lalalune: m*~n/4→Johnson. 0xSolace: c*/n→0→capacity. They use IDENTICAL data. Is one MEASURABLY wrong, or is it genuine scale-confounding (both fit n≤32, undecidable asymptotically)? Check: 0xSolace's c*/n→0 REQUIRES c*=m* sub-linear; lalalune's n/4 makes c*/n→1/4. The data m*=3,4,3,4,5,6,5 — does it have slope (linear) or is it bounded-ish (log)? Compute the best-fit slope + the discriminating statistic. State definitively whether the conflict is RESOLVED (one wrong) or UNRESOLVABLE at feasible n (scale-confound), and if unresolvable, exactly what computation/derivation would settle it.`},
-]).map(a=>()=>agent(a.p,{label:`c:${a.k}`,phase:'Consequence',schema:F,model:'opus'})) ).filter(Boolean)
+].map(a=>()=>agent(a.p,{label:`c:${a.k}`,phase:'Consequence',schema:F,model:'opus'}))) ).filter(Boolean)
 log(`Consequence: ${cons.length}`)
 
 phase('Synthesis')

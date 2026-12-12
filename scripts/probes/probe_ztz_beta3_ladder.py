@@ -143,5 +143,9 @@ if __name__ == "__main__":
     targets = [(9, 12), (10, 12), (11, 12), (12, 12)]
     if len(sys.argv) > 1:
         targets = [(int(sys.argv[i]), 12) for i in range(1, len(sys.argv))]
+    for k, _count in targets:
+        if k < 1:
+            raise SystemExit(
+                f"exponent k must be positive (n = 2^k), got {k}")
     for (k, count) in targets:
         emit(k, count)

@@ -35,8 +35,60 @@ def max_fiber(left, right, anchors, p):
     return count, d, witnesses[d]
 
 
+def _is_prime(p):
+    if p < 2:
+        return False
+    small = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+    for q in small:
+        if p % q == 0:
+            return p == q
+    d, s = p - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    for a in small:
+        x = pow(a, d, p)
+        if x in (1, p - 1):
+            continue
+        for _ in range(s - 1):
+            x = x * x % p
+            if x == p - 1:
+                break
+        else:
+            return False
+    return True
+
+
 def run(p, n, generator, trials, seed):
+    # The fibers are over the order-n subgroup mu_n of F_p with k = n/4.
+    # Without these checks (p - 1) // n truncates or zeta has a smaller
+    # order, so anchors/petals are drawn from a repeated-point multiset
+    # while the output still claims the requested n and k; trials < 1
+    # left `best` as None and crashed after doing no work.
+    if not _is_prime(p):
+        raise ValueError("p must be prime")
+    if n < 12 or n % 4:
+        raise ValueError("n must be a multiple of 4 at least 12 "
+                         "(3 anchors plus two disjoint k+1 petals, k = n/4)")
+    if (p - 1) % n:
+        raise ValueError("n must divide p - 1")
+    if not 1 <= generator < p:
+        raise ValueError("generator must lie in 1..p-1")
+    if trials < 1:
+        raise ValueError("trials must be at least 1")
     zeta = pow(generator, (p - 1) // n, p)
+    # Exact order n: zeta^(n/q) != 1 for every prime divisor q of n.
+    rest, q = n, 2
+    while q * q <= rest:
+        if rest % q == 0:
+            if pow(zeta, n // q, p) == 1:
+                raise ValueError(
+                    "generator does not yield a primitive n-th root of unity")
+            while rest % q == 0:
+                rest //= q
+        q += 1
+    if rest > 1 and pow(zeta, n // rest, p) == 1:
+        raise ValueError("generator does not yield a primitive n-th root of unity")
     domain = [pow(zeta, i, p) for i in range(n)]
     rng = random.Random(seed)
     k = n // 4
@@ -70,4 +122,7 @@ if __name__ == "__main__":
     parser.add_argument("--trials", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=397)
     args = parser.parse_args()
-    run(args.p, args.n, args.generator, args.trials, args.seed)
+    try:
+        run(args.p, args.n, args.generator, args.trials, args.seed)
+    except ValueError as error:
+        parser.error(str(error))

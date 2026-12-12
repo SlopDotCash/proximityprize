@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path, PurePosixPath
 
 from common import DEFAULT_CITATIONS_JSON, DEFAULT_REFERENCES_JSON, REPO_ROOT
@@ -25,13 +26,32 @@ def parse_csv_items(raw_items: list[str]) -> list[str]:
     return items
 
 
-def normalize_repo_path(raw_path: str) -> str:
-    """Normalize a repository-relative path string."""
+def normalize_repo_path(raw_path: str) -> str | None:
+    """Normalize a repository-relative path string, or None if outside the repo.
 
+    Collapses ``.`` and ``..`` segments so equivalent spellings of the
+    same file match the same citation-map entry, and never raises for a
+    path outside the repository. A ``..`` that would pop past the
+    repository root returns None, so an escaping path can never
+    normalize into an in-repo path.
+    """
     path = Path(raw_path)
     if path.is_absolute():
-        return path.resolve().relative_to(REPO_ROOT).as_posix()
-    return PurePosixPath(raw_path.replace("\\", "/")).as_posix()
+        try:
+            return path.resolve().relative_to(REPO_ROOT).as_posix()
+        except ValueError:
+            return None
+    parts: list[str] = []
+    for part in PurePosixPath(raw_path.replace("\\", "/")).parts:
+        if part in ("", "."):
+            continue
+        if part == "..":
+            if not parts:
+                return None
+            parts.pop()
+        else:
+            parts.append(part)
+    return "/".join(parts)
 
 
 def infer_keys_from_files(file_paths: list[str], citations_payload: dict[str, object]) -> set[str]:
@@ -43,6 +63,8 @@ def infer_keys_from_files(file_paths: list[str], citations_payload: dict[str, ob
     keys: set[str] = set()
     for raw_path in file_paths:
         normalized = normalize_repo_path(raw_path)
+        if normalized is None:
+            continue
         cited = file_map.get(normalized, [])
         if isinstance(cited, list):
             keys.update(str(item) for item in cited)
@@ -54,6 +76,12 @@ def build_repo_refs(keys: list[str]) -> list[str]:
 
     refs: list[str] = []
     for key in keys:
+        if not key or key in {".", ".."} or "/" in key or "\\" in key:
+            # Explicit keys are validated against the bibliography, but
+            # keys inferred from the citation map are not: a key like
+            # "../../../README" would otherwise resolve to a page
+            # outside docs/kb/papers and be emitted as repo context.
+            continue
         paper_page = Path("docs/kb/papers") / f"{key}.md"
         if (REPO_ROOT / paper_page).exists():
             refs.append(paper_page.as_posix())
@@ -75,6 +103,20 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
         if not isinstance(entry, dict):
             continue
         url = str(entry.get("url", "")).strip()
+        if not url:
+            # Several committed entries carry a DOI but no URL; the DOI
+            # resolver is their external reference, not no reference.
+            doi = str(entry.get("doi", "")).strip()
+            # BibTeX exports also spell the field "doi:10.x/y" or as a full
+            # resolver URL; prefixing those again yields an unresolvable
+            # https://doi.org/https://doi.org/10.x/y reference.
+            doi = re.sub(
+                r"^(?:https?://)?(?:dx\.)?doi\.org/|^doi:\s*",
+                "",
+                doi,
+                flags=re.IGNORECASE,
+            )
+            url = f"https://doi.org/{doi}" if doi else ""
         if url:
             refs.append(url)
     return refs

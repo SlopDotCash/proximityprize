@@ -13,7 +13,8 @@ listed in scripts/proximity_prize_cleanroom_targets.txt, runs `#check` and
   * the result mentions only a namesake of the configured predicate in another
     namespace, or
   * the expected conclusion token occurs only in a binder or arrow premise
-    (including one nested inside the result type), or
+    (including one nested inside the result type), or only under an odd
+    number of negations (`¬ P` proves the opposite of the prize predicate), or
   * the final conclusion token appears earlier in the signature, which catches
     goal-equivalent assumptions such as `(h : mcaPrize domain) -> mcaPrize domain`.
 
@@ -38,9 +39,30 @@ DEFAULT_MANIFEST = Path(__file__).resolve().parent / "proximity_prize_cleanroom_
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Lean prints `#print axioms foo'` as `'foo'' depends on ...`: a name may end in
-# primes, so take the shortest same-line name before the closing quote.
-DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[([^\]]*)\]")
+# primes, so take the shortest same-line name before the closing quote. A quoted
+# axiom component may itself contain "]" or "," (e.g. «custom]axiom»,
+# «custom,axiom»); stopping or splitting there would hide or invent axioms.
+DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[((?:«[^»]*»|[^\]])*)\]")
 NODEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' does not depend on any axioms")
+
+
+def split_axiom_list(text: str) -> set[str]:
+    """Split a printed axiom list on commas outside «…» quoted components."""
+    parts: list[str] = []
+    current: list[str] = []
+    quoted = False
+    for char in text:
+        if char == "«":
+            quoted = True
+        elif char == "»":
+            quoted = False
+        if char == "," and not quoted:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append("".join(current))
+    return {part.strip() for part in parts if part.strip()}
 
 RESIDUAL_PATTERNS = [
     re.compile(r"\b[A-Za-z0-9_.']*[Rr]esidual[A-Za-z0-9_.']*\b"),
@@ -133,7 +155,7 @@ def run_lean(src: str, timeout: int) -> tuple[int, str]:
 def parse_axioms(output: str) -> dict[str, set[str]]:
     reported: dict[str, set[str]] = {}
     for match in DEP_RE.finditer(output):
-        axioms = {item.strip() for item in match.group(2).split(",") if item.strip()}
+        axioms = split_axiom_list(match.group(2))
         # Retain every observed dependency when imported diagnostics repeat a
         # report; a clean line must not overwrite a forbidden dependency.
         reported.setdefault(match.group(1), set()).update(axioms)
@@ -256,9 +278,12 @@ def in_conclusion_position(live: str, position: int) -> bool:
     `live` is the quote-masked result text. Walking outward from `position`
     through each enclosing bracket group, the occurrence is a premise if an arrow
     follows it at that level, and a binder type if a `:` precedes it at that
-    level with no `,`, `=>` or `↦` in between. For example `True ∧ (P → True)`
-    and `∀ (h : P), True` do not certify `P`. Nor do a disjunction or a
-    relation mentioning `P`, such as `True ∨ P` or the tautology `P ↔ P`.
+    level with no `,`, `;`, `=>` or `↦` in between. A `:=` value (a `let`
+    value, a binder default, a named argument, or a structure-instance field)
+    is likewise not a conclusion: the token is used there, not proved. For
+    example `True ∧ (P → True)` and `∀ (h : P), True` do not certify `P`. Nor
+    do a disjunction or a relation mentioning `P`, such as `True ∨ P` or the
+    tautology `P ↔ P`.
     """
     brackets = {"(": ")", "{": "}", "[": "]", "⦃": "⦄", "⟨": "⟩"}
     owner: list[int] = []
@@ -291,6 +316,42 @@ def in_conclusion_position(live: str, position: int) -> bool:
         scope = [index for index in direct if start < index < end]
         if any(live[index] in "∨↔" for index in scope):
             return False
+        # An odd number of negations applying to this occurrence proves the
+        # opposite of the prize predicate (`¬ P`, `True ∧ ¬ P`,
+        # `¬ (P ∧ True)`, `¬ ∀ n, P n`), not the predicate. Scan the prefix
+        # at this bracket level tracking polarity: a negation in prefix
+        # position flips it, a quantifier comma carries it into the body
+        # (so `∀ n, ¬ ∀ m, P m` and `¬ ∀ n, True ∧ P n` stay negated),
+        # while `∧`/`→` restart from the polarity at the start of the
+        # current body (so `¬ Q ∧ P` and `¬ Q → P` keep their conclusion)
+        # and negations inside a binder type (`∀ h : ¬ Q, P`) never apply.
+        polarity = body_polarity = 0
+        in_binder = False
+        prefix = True
+        for index in direct:
+            if index >= anchor:
+                break
+            char = live[index]
+            if char in ",;":
+                body_polarity = polarity
+                in_binder = False
+                prefix = True
+            elif in_binder:
+                continue
+            elif char == "¬" and prefix:
+                polarity ^= 1
+            elif char in "∀∃" and prefix:
+                in_binder = True
+            elif char in "∧→":
+                polarity = body_polarity
+                prefix = True
+            elif live.startswith("=>", index) or char == "↦":
+                body_polarity = polarity
+                prefix = True
+            elif not char.isspace():
+                prefix = False
+        if polarity:
+            return False
         # Equality binds more tightly than conjunction. An equality in another
         # conjunct, e.g. `0 = 0 ∧ P`, must not hide a real prize conclusion.
         left = max((index for index in scope if index < anchor
@@ -303,13 +364,56 @@ def in_conclusion_position(live: str, position: int) -> bool:
                for index in scope if left < index < right):
             return False
         for index in reversed([index for index in direct if index < anchor]):
-            if live[index] == "," or live.startswith("=>", index) or live[index] == "↦":
+            if live[index] in ",;" or live.startswith("=>", index) or live[index] == "↦":
                 break
-            if live[index] == ":" and not live.startswith(":=", index):
+            if live.startswith(":=", index):
+                # A `:=` value is used, not proved: a `let` value, a binder
+                # default, a named argument, or a structure-instance field.
+                return False
+            if live[index] == ":":
                 return False
         if group == -1:
             return True
         group, anchor = parent[group], group
+
+
+# `¬True` / `Not True` is `False` spelled differently: a hypothesis of that
+# type is exactly as vacuous, in binder, premise and forall positions alike.
+_VACUOUS_TYPE = r"(?:False|¬\s*True|Not\s+True)"
+FALSE_BINDER_RE = re.compile(
+    r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*" + _VACUOUS_TYPE
+    + r"\s*[\)\}\]⦄]"
+)
+FALSE_FORALL_RE = re.compile(
+    r"∀\s*(?:\([^)]*:\s*" + _VACUOUS_TYPE + r"\s*\)|[^\s:,()]+(?:\s+[^\s:,()]+)*\s*:\s*"
+    + _VACUOUS_TYPE + r")\s*,"
+)
+_VACUOUS_PREMISE_RE = re.compile(r"^\(*\s*" + _VACUOUS_TYPE + r"\s*\)*$")
+
+
+def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) -> bool:
+    """A False (or ¬True) binder, arrow premise, or forall binder is vacuous.
+
+    ``(h : False) : P``, ``False → P``, and ``∀ (h : False), P`` are all
+    provable without establishing ``P``, so they must not certify a prize
+    declaration. A binder whose type merely mentions False, such as
+    ``(h : False → True)``, is not a False hypothesis and stays allowed.
+    """
+    if FALSE_BINDER_RE.search(live_signature[:boundary]):
+        return True
+    if FALSE_FORALL_RE.search(live_signature[boundary:conclusion_start]):
+        return True
+    colons = top_level_positions(live_signature, ":")
+    if not colons:
+        return False
+    premises = live_signature[colons[0] + 1:boundary]
+    arrows = top_level_positions(premises, "→")
+    starts = [0] + [arrow + 1 for arrow in arrows]
+    ends = arrows + [len(premises)]
+    return any(
+        _VACUOUS_PREMISE_RE.match(premises[start:end].strip())
+        for start, end in zip(starts, ends[:-1] if arrows else [])
+    )
 
 
 def token_pattern(token: str) -> re.Pattern[str]:
@@ -323,7 +427,8 @@ def token_pattern(token: str) -> re.Pattern[str]:
 
 def check_signature(entry: Entry, output: str) -> list[str]:
     pattern = re.compile(
-        rf"(?m)^{re.escape(entry.decl)}\s*(.*?)(?=\n'[^']+' (?:depends|does not)|\Z)",
+        rf"(?m)^{re.escape(entry.decl)}(?![.{ID_REST}])\s*(.*?)"
+        rf"(?=\n'[^']+' (?:depends|does not)|\Z)",
         re.S,
     )
     match = pattern.search(output)
@@ -353,6 +458,10 @@ def check_signature(entry: Entry, output: str) -> list[str]:
     prefix = live_signature[:boundary]
     before_predicate = live_signature[:conclusion_match.start()]
     failures: list[str] = []
+    if false_hypothesis(live_signature, boundary, conclusion_match.start()):
+        failures.append(
+            f"{entry.decl}: conclusion follows from a False hypothesis"
+        )
     if token_pattern(entry.conclusion).search(prefix):
         failures.append(
             f"{entry.decl}: conclusion token {entry.conclusion!r} appears in hypotheses"
@@ -367,7 +476,7 @@ def check_signature(entry: Entry, output: str) -> list[str]:
             )
 
     for token in entry.extra_forbidden:
-        if token in before_predicate:
+        if token_pattern(token).search(before_predicate):
             failures.append(f"{entry.decl}: forbidden manifest token {token!r} in hypotheses")
     return failures
 

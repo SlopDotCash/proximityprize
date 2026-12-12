@@ -35,6 +35,7 @@ class DuplicateAxiomReports(unittest.TestCase):
                 result = subprocess.CompletedProcess([], 0, output, "")
                 with self.subTest(output=output), patch.object(axiom_audit, "MANIFEST", manifest), \
                         patch.object(axiom_audit.subprocess, "run", return_value=result), \
+                        patch.object(axiom_audit.sys, "argv", ["axiom_audit.py"]), \
                         contextlib.redirect_stdout(io.StringIO()), \
                         contextlib.redirect_stderr(io.StringIO()):
                     self.assertEqual(axiom_audit.main(), 1)

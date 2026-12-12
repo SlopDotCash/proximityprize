@@ -26,5 +26,7 @@ def traceSuppression := m! -- parser gap
 
 @[nolint unusedArguments] def attributeSuppression (x : Nat) := 1
 
+@[local nolint unusedArguments] def localAttributeSuppression (x : Nat) := 1
+
 def attributeCommandSuppression (x : Nat) := 1
 attribute [nolint unusedArguments] attributeCommandSuppression

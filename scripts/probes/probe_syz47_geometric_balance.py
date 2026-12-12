@@ -40,6 +40,15 @@ This probe:
   [3] STRUCTURED vs RANDOM overlap patterns at matched band sizes: do coset/arithmetic-progression
       overlap windows have HIGHER delta_1 (larger margin) than random ones?  If so, the production
       instantiation (structured windows) sits deeper inside iota<=1 than the worst case.
+
+FULL CENSUS (run #107, section [1] at full scale -- 6 domains x 60,000
+iterations, same seeds as the probe): 70,397 accepted band configs,
+0 delta_1 < max(a,b,c) violations, max iota seen 1.  Partial-coverage
+split: 26,560 configs (37.7%) on the proven iota<=1 strip
+(max >= floor(S/2)-1); 43,837 in the hard balanced interior, of which
+iota>=2 = 0 in this sample -- consistent with the earlier reduced-replica
+check (3,606 configs, same verdict), now at ~20x the sample.  The interior
+still proves nothing by itself (exact iota=2 band witness: SYZ45 [D]).
 """
 import random
 from itertools import combinations

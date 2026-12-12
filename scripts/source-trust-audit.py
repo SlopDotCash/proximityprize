@@ -2,7 +2,9 @@
 """Inventory source constructs that an environment-level axiom sweep cannot always see.
 
 The scanner is deliberately lexical rather than a grep: it removes nested Lean comments,
-line comments, strings, and quoted identifiers before matching exact tokens.  It does not
+line comments, strings, and quoted identifiers before matching exact tokens.  String
+interpolation splices (`{...}` inside a non-raw string) are kept as code: a `sorry`
+spliced into a string is a live hole, not literal text.  It does not
 decide whether an admission is intentional.  Its job is to make source-only debt visible,
 including debt in examples, default values/autoparams, and tracked files outside an import
 root.
@@ -54,86 +56,177 @@ NATIVE_PATTERN = re.compile(
 )
 
 
+# `charLitFnAux` (scripts/lean_lexer.py): any one character (a newline too)
+# or a valid escape.
+_CHAR_RE = re.compile(
+    r"'(?:\\(?:[\\\"'nrt]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4})|[^\\])'", re.DOTALL
+)
+# Characters that may end a Lean identifier, so a `'` directly after one is a
+# prime suffix, not a char literal opener (mirrors the ID_REST notion in
+# scripts/lean_lexer.py, ASCII-only here as the audit's keyword patterns are).
+_IDENTIFIER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_'"
+# Lean's `isIdRest` also admits `!` and `?` (`get!'`), a quoted name part may be
+# primed (`«x»'`), and Unicode letter-like names are common (`α'`).
+_NAME_CONTINUATION = frozenset(_IDENTIFIER_CHARS + "!?»")
+
+
+def _continues_name(char: str) -> bool:
+    """Whether a `'` right after `char` is a prime suffix, not a char literal."""
+    return char in _NAME_CONTINUATION or (not char.isascii() and char.isalnum())
+
+
+# A numeric literal directly before an `r` ends its token, so `1r"…"`,
+# `1e5r"…"`, and `0x1r"…"` really do open a raw string (mirrors the number
+# token in scripts/lean_lexer.py). An identifier ending in `r` does not.
+_NUMBER_TAIL_RE = re.compile(
+    r"(?:0[xX][0-9A-Fa-f_]*|0[bB][01_]*|0[oO][0-7_]*"
+    r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?)\Z"
+)
+
+
+def _raw_string_opener(text: str, i: int) -> bool:
+    """Whether the `r` at `i` starts a raw string rather than ending a name.
+
+    In `foor"a\\"b"` Lean lexes the identifier `foor` and then a plain
+    string; reading the `r` as a raw-string opener closes the literal at
+    the escaped quote and the trailing `"` opens a phantom string that
+    swallows the code after it, hiding any admission there.
+    """
+    if i == 0:
+        return True
+    prev = text[i - 1]
+    if not (_continues_name(prev) or prev in ".`"):
+        return True
+    if prev.isdigit():
+        start = max(0, i - 64)
+        match = _NUMBER_TAIL_RE.search(text[start:i])
+        if match and (start + match.start() == 0
+                      or not (_continues_name(text[start + match.start() - 1])
+                              or text[start + match.start() - 1] in ".`")):
+            return True
+    return False
+
+
 def mask_noncode(text: str) -> str:
-    """Replace comments, strings, and quoted identifiers with spaces, preserving lines."""
+    """Replace comments, strings, and quoted identifiers with spaces, preserving lines.
+
+    The contents of a `{...}` splice inside a non-raw string literal are live
+    Lean code — `s!"{sorry}"` and `throwError "{sorry}"` elaborate the spliced
+    term — so they are kept, mirroring the rule in scripts/sorry_census.py.
+    A bare string may be read as interpolated by Lean built-ins such as
+    `throwError`, so a plain `"{sorry}"` is a (rare, harmless) false positive
+    rather than a missed hole. Raw strings never interpolate, and character
+    literals follow scripts/lean_lexer.py, so a `'"'` literal cannot open a
+    phantom string that swallows the code after it. A `'` directly after an
+    identifier character is a prime suffix of that identifier, not a char
+    literal opener, so `f' '"'` cannot mask the code after it either.
+    """
     out = list(text)
-    i = 0
-    block_depth = 0
-    line_comment = False
-    string = False
-    escaped = False
-    quoted_identifier = False
+    n = len(text)
 
     def blank(index: int) -> None:
         if out[index] != "\n":
             out[index] = " "
 
-    while i < len(text):
+    # Frames: ["code"], ["line"], ["block", depth], ["string", escaped],
+    # ["raw", closing], ["quoted"], ["splice", brace_depth].
+    stack: list[list] = [["code", None]]
+    i = 0
+    while i < n:
+        kind, data = stack[-1]
         pair = text[i : i + 2]
         char = text[i]
 
-        if line_comment:
+        if kind == "line":
             if char == "\n":
-                line_comment = False
+                stack.pop()
             else:
                 blank(i)
             i += 1
             continue
 
-        if block_depth:
+        if kind == "block":
             if pair == "/-":
                 blank(i)
                 blank(i + 1)
-                block_depth += 1
+                stack[-1][1] += 1
                 i += 2
             elif pair == "-/":
                 blank(i)
                 blank(i + 1)
-                block_depth -= 1
+                stack[-1][1] -= 1
+                if stack[-1][1] == 0:
+                    stack.pop()
                 i += 2
             else:
                 blank(i)
                 i += 1
             continue
 
-        if string:
-            blank(i)
-            if escaped:
-                escaped = False
+        if kind == "string":
+            if data:
+                blank(i)
+                stack[-1][1] = False
             elif char == "\\":
-                escaped = True
+                blank(i)
+                stack[-1][1] = True
             elif char == '"':
-                string = False
+                blank(i)
+                stack.pop()
+            elif char == "{":
+                # An interpolation splice: its contents are code.
+                stack.append(["splice", 1])
+            else:
+                blank(i)
             i += 1
             continue
 
-        if quoted_identifier:
+        if kind == "raw":
+            if text.startswith(data, i):
+                for j in range(i, i + len(data)):
+                    blank(j)
+                i += len(data)
+                stack.pop()
+            else:
+                blank(i)
+                i += 1
+            continue
+
+        if kind == "quoted":
             blank(i)
             if char == "»":
-                quoted_identifier = False
+                stack.pop()
             i += 1
             continue
 
+        # Code, or code spliced into a string: the same lexing, except a
+        # splice also tracks braces so its closing `}` returns to the string.
         if pair == "--":
             blank(i)
             blank(i + 1)
-            line_comment = True
+            stack.append(["line", None])
             i += 2
         elif pair == "/-":
             blank(i)
             blank(i + 1)
-            block_depth = 1
+            stack.append(["block", 1])
             i += 2
-        elif char == "r":
+            # Lean lexes `/--` and `/-!` as doc-comment tokens before scanning
+            # the body, so a `-/` overlapping the opener (`/--/`) cannot close
+            # the comment; consume the marker as part of the opener.
+            if i < len(text) and text[i] in "-!":
+                blank(i)
+                i += 1
+        elif char == "r" and _raw_string_opener(text, i):
             # Lean raw strings are delimited by r"...", r#"..."#, and so on.
             cursor = i + 1
-            while cursor < len(text) and text[cursor] == "#":
+            while cursor < n and text[cursor] == "#":
                 cursor += 1
-            if cursor < len(text) and text[cursor] == '"':
+            if cursor < n and text[cursor] == '"':
                 hashes = text[i + 1 : cursor]
                 closing = '"' + hashes
                 end = text.find(closing, cursor + 1)
-                raw_end = len(text) if end < 0 else end + len(closing)
+                raw_end = n if end < 0 else end + len(closing)
                 while i < raw_end:
                     blank(i)
                     i += 1
@@ -141,11 +234,38 @@ def mask_noncode(text: str) -> str:
                 i += 1
         elif char == '"':
             blank(i)
-            string = True
+            stack.append(["string", False])
             i += 1
         elif char == "«":
             blank(i)
-            quoted_identifier = True
+            stack.append(["quoted", None])
+            i += 1
+        elif char == "'":
+            if i > 0 and _continues_name(text[i - 1]):
+                # A quote directly after an identifier character is a prime
+                # suffix of that identifier (`f'`), not a char literal
+                # opener: in Lean `'` is part of identifiers. Matching it
+                # as a char literal could leave a `"` behind to open a
+                # phantom string that swallows the code after it
+                # (`f' '"'` matched `' '`, hiding a later `sorry`).
+                i += 1
+            elif text.startswith("''", i):  # not a character literal (`''` token)
+                i += 1
+            else:
+                match = _CHAR_RE.match(text, i)
+                if match:
+                    while i < match.end():
+                        blank(i)
+                        i += 1
+                else:
+                    i += 1
+        elif kind == "splice" and char == "{":
+            stack[-1][1] += 1
+            i += 1
+        elif kind == "splice" and char == "}":
+            stack[-1][1] -= 1
+            if stack[-1][1] == 0:
+                stack.pop()
             i += 1
         else:
             i += 1
@@ -180,18 +300,35 @@ def git(*args: str) -> str:
     return result.stdout
 
 
+def git_paths(*args: str) -> list[str]:
+    # -z: without it git C-quotes non-ASCII paths ("ArkLib/Caf\303\251.lean"),
+    # which then fail the .lean suffix filter and silently drop out of the audit.
+    return [path for path in git(*args).split("\0") if path]
+
+
+# Both inventories must cover the same roots: the worktree scan used only
+# ArkLib/ while the base-ref scan also read ArkLibTest/, so base admissions
+# there always reported as "removed", and the ArkLib.lean umbrella (and any
+# ArkLibTest/ source) in the worktree was never inventoried at all.
+SOURCE_ROOTS = ("ArkLib", "ArkLib.lean", "ArkLibTest")
+
+
 def tracked_sources(ref: str | None = None) -> list[tuple[str, str]]:
+    # -z: without it git C-quotes non-ASCII (and quote/backslash/newline)
+    # paths under the default core.quotePath, and the quoted form does not
+    # end in .lean, so such a file would be silently left out of the audit.
     if ref is None:
         paths = [
             path
-            for path in git("ls-files", "--", "ArkLib").splitlines()
+            for path in git_paths("ls-files", "-z", "--", *SOURCE_ROOTS)
             if path.endswith(".lean")
         ]
         return [(path, Path(path).read_text(encoding="utf-8")) for path in sorted(paths)]
 
     paths = [
         path
-        for path in git("ls-tree", "-r", "--name-only", ref, "--", "ArkLib", "ArkLibTest").splitlines()
+        for path in git_paths(
+            "ls-tree", "-r", "-z", "--name-only", ref, "--", *SOURCE_ROOTS)
         if path.endswith(".lean")
     ]
     return [(path, git("show", f"{ref}:{path}")) for path in sorted(paths)]

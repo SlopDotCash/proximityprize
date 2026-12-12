@@ -648,6 +648,18 @@ if __name__ == "__main__":
     ap.add_argument("--nexp", type=int, default=18)
     ap.add_argument("--rounds", type=int, default=400)
     args = ap.parse_args()
+    if args.d < 1:
+        ap.error("--d must be positive (derivative order)")
+    if args.rate < 2 or args.rate & (args.rate - 1):
+        ap.error("--rate must be a power of two >= 2 so k = n/rate is exact")
+    if args.m < 1:
+        ap.error("--m must be positive")
+    if any(int(x) < 1 for x in args.ms.split(",")):
+        ap.error("--ms entries must be positive")
+    if args.nexp < 1 or (1 << args.nexp) // args.rate < 2:
+        ap.error("--nexp must give n = 2^nexp with k = n/rate >= 2")
+    if args.rounds < 0:
+        ap.error("--rounds must be non-negative")
     if args.cmd == "selftest":
         sys.exit(1 if selftest() else 0)
     elif args.cmd == "scan":

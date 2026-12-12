@@ -34,7 +34,7 @@ jobs:
       LEAN_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v7
-      - uses: leanprover/lean-action@v1.7.0
+      - uses: leanprover/lean-action@v1.7.1
         with:
           auto-config: false
           build: false
@@ -106,7 +106,7 @@ jobs:
               'le_union_card_of_distinct_code_pencils',
               'three_circuit_incidence',
           }
-          assert {name.rsplit('.',1)[1] for name,_,_ in matches} == expected
+          assert {name for name,_,_ in matches} == {'ProximityGap.IncidenceDependencyArithmetic.' + name for name in expected}
           assert len(matches) == len(expected)
           for name,names,no_axioms in matches:
               if not no_axioms:
@@ -140,9 +140,10 @@ jobs:
           import re
           from pathlib import Path
           text = Path('pencil-cycle-axioms.log').read_text()
-          result = re.search(r"'ProximityGap\.PencilCycleShortening\.pencilCycle_jumps_mem' depends on axioms:\s*\[([^\]]*)\]", text)
-          assert result is not None
-          assert {axiom.strip() for axiom in result[1].split(',')} <= {'propext', 'Classical.choice', 'Quot.sound'}
+          results = re.findall(r"'ProximityGap\.PencilCycleShortening\.pencilCycle_jumps_mem' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", text)
+          assert len(results) == 1
+          assert {axiom.strip() for axiom in results[0].split(',') if axiom.strip()} <= {'propext', 'Classical.choice', 'Quot.sound'}
+          PY
       - name: Check rich pencil cycle budgets and audit axioms
         run: |
           set -o pipefail
@@ -165,11 +166,11 @@ jobs:
           import re
           from pathlib import Path
           text = Path('pencil-tree-axioms.log').read_text()
-          results = re.findall(r"'ProximityGap\.PencilTreeRank\.([^']+)' depends on axioms:\s*\[([^\]]*)\]", text)
+          results = re.findall(r"'ProximityGap\.PencilTreeRank\.([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", text)
           assert {name for name, _ in results} == {'coefficients_mem_of_parent_jumps', 'finrank_coefficients_le', 'span_coefficient_differences_eq_span_jumps', 'coefficient_difference_rank_add_distance_le'}
           assert len(results) == 4
           for name, axioms in results:
-              assert {axiom.strip() for axiom in axioms.split(',')} <= {'propext', 'Classical.choice', 'Quot.sound'}, name
+              assert {axiom.strip() for axiom in axioms.split(',') if axiom.strip()} <= {'propext', 'Classical.choice', 'Quot.sound'}, name
           PY
       - name: Check distinct triple moment and audit axioms
         run: |
@@ -194,10 +195,8 @@ jobs:
           import re
           from pathlib import Path
           text = Path('rich-pencil-disjoint-axioms.log').read_text()
-          result = re.search(r"'ProximityGap\.RichPencilDisjoint\.distance_le_twice_radius_of_meeting_rich_pencils' depends on axioms:\s*\[([^\]]*)\]", text)
-          assert result is not None
-          assert {axiom.strip() for axiom in result[1].split(',')} <= {'propext', 'Classical.choice', 'Quot.sound'}
-          witness = re.search(r"'ProximityGap\.RichPencilDisjoint\.other_heads_eq_of_collinear_triples' depends on axioms:\s*\[([^\]]*)\]", text)
-          assert witness is not None
-          assert {axiom.strip() for axiom in witness[1].split(',')} <= {'propext', 'Classical.choice', 'Quot.sound'}
+          for declaration in ('distance_le_twice_radius_of_meeting_rich_pencils', 'other_heads_eq_of_collinear_triples'):
+              results = re.findall(r"'ProximityGap\.RichPencilDisjoint\." + declaration + r"' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", text)
+              assert len(results) == 1, declaration
+              assert {axiom.strip() for axiom in results[0].split(',') if axiom.strip()} <= {'propext', 'Classical.choice', 'Quot.sound'}, declaration
           PY

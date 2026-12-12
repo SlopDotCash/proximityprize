@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 from common import (
@@ -22,16 +23,28 @@ from find_dedup_candidates import build_report
 from sync_from_bib import build_payload
 
 
-def load_json(path: Path) -> dict[str, object]:
-    """Load a committed generated JSON file."""
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Build a JSON object, rejecting duplicate keys instead of keeping the last."""
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
 
-    return json.loads(path.read_text(encoding="utf-8"))
+
+def load_json(path: Path) -> dict[str, object]:
+    """Load a committed generated JSON file, rejecting duplicate keys."""
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_no_duplicate_keys)
 
 
 def compare_text(name: str, expected: str, actual_path: Path) -> list[str]:
     """Return a human-readable error if a generated text file is stale."""
 
-    actual = actual_path.read_text(encoding="utf-8")
+    try:
+        actual = actual_path.read_text(encoding="utf-8")
+    except (FileNotFoundError, UnicodeDecodeError):
+        actual = None
     if actual == expected:
         return []
     return [
@@ -51,7 +64,12 @@ def expected_citations(keys: list[str]) -> dict[str, object]:
 def compare_payload(name: str, expected: dict[str, object], actual_path: Path) -> list[str]:
     """Return a human-readable error if a generated file is stale."""
 
-    actual = load_json(actual_path)
+    try:
+        actual = load_json(actual_path)
+    except (FileNotFoundError, ValueError):
+        # Missing or malformed (including duplicate-key) generated JSON is
+        # stale output to regenerate, not a traceback.
+        actual = None
     if actual == expected:
         return []
     return [
@@ -71,12 +89,29 @@ def refresh_untracked_catalog(path: Path, content: str) -> None:
         return
     if tracked.returncode != 1:
         raise RuntimeError(tracked.stderr.decode())
+    # An untracked catalog is local materialization only: never write
+    # through a symlink, which would overwrite its target (possibly
+    # outside the repository) instead of creating the catalog file.
+    cursor = REPO_ROOT
+    for part in path.relative_to(REPO_ROOT).parts:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            raise RuntimeError(
+                f"Refusing to refresh untracked catalog through symlink: {cursor}"
+            )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """Entry point."""
+    args = sys.argv[1:] if argv is None else argv
+    if args:
+        # No arguments are defined; refuse them instead of silently dropping
+        # a mistyped flag (including --help) and running anyway -- running
+        # refreshes untracked catalogs, so --help must not have side effects.
+        print("Usage: python3 scripts/kb/check_generated.py", file=sys.stderr)
+        return 2
 
     expected_references = build_payload(DEFAULT_BIB_PATH)
     keys = sorted(expected_references["entries"])
@@ -93,7 +128,8 @@ def main() -> int:
     refresh_untracked_catalog(
         DEFAULT_DECLARATIONS_JSON, json.dumps(expected_declarations, indent=2) + "\n"
     )
-    refresh_untracked_catalog(DEFAULT_DEDUP_REPORT, build_report(expected_declarations) + "\n")
+    expected_report = build_report(expected_declarations) + "\n"
+    refresh_untracked_catalog(DEFAULT_DEDUP_REPORT, expected_report)
     errors.extend(
         compare_payload(
             "extract_declarations.py",
@@ -104,7 +140,7 @@ def main() -> int:
     errors.extend(
         compare_text(
             "find_dedup_candidates.py",
-            build_report(expected_declarations) + "\n",
+            expected_report,
             DEFAULT_DEDUP_REPORT,
         )
     )

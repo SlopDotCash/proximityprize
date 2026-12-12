@@ -37,7 +37,11 @@ class ResearchCoverage(unittest.TestCase):
             try:
                 os.chdir(root)
                 for arguments in ([], ['.'], ['ArkLib']):
-                    files, full, errors = forbidden_tokens.scan_plan(arguments)
+                    # The no-argument scan is anchored at --root (default: the
+                    # real repo root), never the cwd, so the fixture root
+                    # must be passed explicitly.
+                    files, full, errors = forbidden_tokens.scan_plan(
+                        arguments, root=root)
                     self.assertEqual({p.resolve() for p in files},
                                      {root / name for name in sources})
                     self.assertEqual(len(files), len(sources))
@@ -102,6 +106,122 @@ class ResearchCoverage(unittest.TestCase):
                                     [(3, 'ArkLib.Research.Secret')]),
             'legacy root': ('import\n  «Research».Secret\n',
                             [(2, '«Research».Secret')]),
+            # From PR #1162.
+            'pr1162 blank line': ('import\n\n  ArkLib.Research.Secret\n',
+                                  [(3, 'ArkLib.Research.Secret')]),
+            'pr1162 comment line': ('import\n-- note\n  ArkLib.Research.Secret\n',
+                                    [(3, 'ArkLib.Research.Secret')]),
+            'pr1162 all then blank line': ('module\nimport all\n\nArkLib.Research.Secret\n',
+                                           [(4, 'ArkLib.Research.Secret')]),
+            'blank line between': ('import\n\n  ArkLib.Research.Secret\n',
+                                   [(3, 'ArkLib.Research.Secret')]),
+            'line comment between': ('import\n-- why the gap\n  ArkLib.Research.Secret\n',
+                                     [(3, 'ArkLib.Research.Secret')]),
+            'block comment between': ('import\n/- a note -/\n  ArkLib.Research.Secret\n',
+                                      [(3, 'ArkLib.Research.Secret')]),
+            'multi-line block comment between': (
+                'import\n/- a note\nspanning lines -/\n  ArkLib.Research.Secret\n',
+                [(4, 'ArkLib.Research.Secret')]),
+            'blank lines then all': ('import\n\nall\nArkLib.Research.Secret\n',
+                                     [(4, 'ArkLib.Research.Secret')]),
+            # Blank lines and comment lines are trivia to Lean's parser, so
+            # they cannot end the import either.
+            'blank line before name': ('import\n\n  ArkLib.Research.Secret\n',
+                                       [(3, 'ArkLib.Research.Secret')]),
+            'line comment before name': ('import\n-- separating note\n'
+                                         '  ArkLib.Research.Secret\n',
+                                         [(3, 'ArkLib.Research.Secret')]),
+            'block comment before name': ('import\n/- note -/\n'
+                                          '  ArkLib.Research.Secret\n',
+                                          [(3, 'ArkLib.Research.Secret')]),
+            'blank lines around all': ('module\nimport\n\nall\n\n'
+                                       'ArkLib.Research.Secret\n',
+                                       [(6, 'ArkLib.Research.Secret')]),
+        }
+        for name, (source, expected) in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(boundary.research_imports(source), expected)
+
+    def test_boundary_rejects_modules_after_a_named_module(self):
+        # One import command takes a list of modules, and the symbol
+        # consumes newlines, so a research module may sit on a later line
+        # even when the `import` line already named a module.
+        cases = {
+            'second module on next line': (
+                'import ArkLib.Basic\nArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'public import then next line': (
+                'public import ArkLib.Basic\n  ArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'third module on third line': (
+                'import ArkLib.Basic\nArkLib.Data.Foo\n'
+                'ArkLib.Research.Secret\n',
+                [(3, 'ArkLib.Research.Secret')]),
+            'import all then next line': (
+                'import all ArkLib.Basic\nArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'blank line between list lines': (
+                'import ArkLib.Basic\n\nArkLib.Research.Secret\n',
+                [(3, 'ArkLib.Research.Secret')]),
+            'bare import, two list lines': (
+                'import\nArkLib.Basic\nArkLib.Research.Secret\n',
+                [(3, 'ArkLib.Research.Secret')]),
+            'meta import then next line': (
+                'meta import ArkLib.Basic\nArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'next command still ends the list': (
+                'import ArkLib.Basic\ntheorem t : True := trivial\n', []),
+            'def ends the list': (
+                'import ArkLib.Basic\ndef x := 1\n', []),
+            'non-research continuation is not a finding': (
+                'import ArkLib.Basic\nArkLib.Data.Foo\n', []),
+        }
+        for name, (source, expected) in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(boundary.research_imports(source), expected)
+
+    def test_boundary_follows_an_import_list_across_lines(self):
+        # Lean's import list is whitespace-separated, so modules may sit on
+        # lines after the `import` line itself, not just the first one.
+        cases = {
+            'same-line module then research on the next line': (
+                'import ArkLib.Basic\n  ArkLib.Research.Secret\n',
+                [(2, 'ArkLib.Research.Secret')]),
+            'research on the second continuation line': (
+                'import\n  ArkLib.Basic\n  ArkLib.Research.Secret\n',
+                [(3, 'ArkLib.Research.Secret')]),
+            'two research modules on two continuation lines': (
+                'import\n  ArkLib.Research.A\n  ArkLib.Research.B\n',
+                [(2, 'ArkLib.Research.A'), (3, 'ArkLib.Research.B')]),
+            'stops at the next command': (
+                'import ArkLib.Basic\n  ArkLib.Other\ntheorem t : True := trivial\n',
+                []),
+            'stops at a line that is not a module list': (
+                'import ArkLib.Basic\n  ArkLib.Other\n  x := 1\n  ArkLib.Research.Secret\n',
+                []),
+        }
+        for name, (source, expected) in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(boundary.research_imports(source), expected)
+
+    def test_boundary_skips_blank_and_comment_only_lines_in_an_import_list(self):
+        # Lean reads import idents whitespace-separated, so a blank line or
+        # a `--` comment-only line (blanked by the lexer) between entries
+        # does not end the list; the walk must still stop at the next
+        # command after such a line.
+        cases = {
+            'comment-only line between entries': (
+                'import\n  ArkLib.Research.A\n  -- note\n  ArkLib.Research.B\n',
+                [(2, 'ArkLib.Research.A'), (4, 'ArkLib.Research.B')]),
+            'blank line between entries': (
+                'import ArkLib.Basic\n  ArkLib.Other\n\n  ArkLib.Research.Secret\n',
+                [(4, 'ArkLib.Research.Secret')]),
+            'blank line then the next command still stops the walk': (
+                'import ArkLib.Basic\n\ntheorem t : True := trivial\n',
+                []),
+            'comment-only line then the next command still stops the walk': (
+                'import ArkLib.Basic\n  -- note\ntheorem t : True := trivial\n',
+                []),
         }
         for name, (source, expected) in cases.items():
             with self.subTest(name=name):
@@ -113,7 +233,35 @@ class ResearchCoverage(unittest.TestCase):
         self.assertEqual(boundary.research_imports(
             'import\ntheorem usesResearch : True := trivial\n'), [])
         self.assertEqual(boundary.research_imports(
+            'import\n\ntheorem usesResearch : True := trivial\n'), [])
+        self.assertEqual(boundary.research_imports(
+            'import\n-- a note\ntheorem usesResearch : True := trivial\n'), [])
+        self.assertEqual(boundary.research_imports(
+            'import\n-- note\ntheorem usesResearch : True := trivial\n'), [])
+        self.assertEqual(boundary.research_imports(
             'def s := "import\n  ArkLib.Research.Secret"\nimport ArkLib.Basic\n'), [])
+        # Same stop list as the consolidation check: command starts whose
+        # arguments may name a Research module must end the walk, not be
+        # read as imported modules.
+        for command in (
+                'attribute [simp] ArkLib.Research.Foo',
+                'export ArkLib.Research.Foo (bar)',
+                'deriving instance Repr for ArkLib.Research.Foo',
+                'syntax "foo" : term',
+                'macro_rules | `(term|foo) => `(1)',
+                '@[simp] ArkLib.Research.Foo',
+                '@[simp]',
+                'scoped notation "x" => ArkLib.Research.Foo',
+                'local notation "x" => ArkLib.Research.Foo',
+                'notation "x" => ArkLib.Research.Foo',
+                'scoped instance : Inhabited Nat := ⟨0⟩',
+                'macro "x" : term => `(ArkLib.Research.Foo)',
+                'elab "x" : term => pure default',
+                'infixl:65 " + " => ArkLib.Research.Foo',
+                'initialize ArkLib.Research.Foo'):
+            with self.subTest(command=command):
+                self.assertEqual(boundary.research_imports(
+                    'import\n' + command + '\n'), [])
 
     def test_boundary_rejects_meta_and_public_meta_imports(self):
         # Lean 4.30 module files accept `meta import` and `public meta import`;
@@ -164,6 +312,55 @@ class ResearchCoverage(unittest.TestCase):
                         for line, module in boundary.research_imports(path.read_text())]
             self.assertEqual(set(findings),
                              {(name, 1, 'ArkLib.Research.ProximityGap.All') for name in production})
+
+    def test_boundary_rejects_production_symlinks_into_research(self):
+        # A production module that is a symlink to a research file (or a
+        # production directory symlinked into Research) brings research code
+        # into production without any `import ...Research...` line for the
+        # import scan to see; the directory form is not even enumerated by
+        # production_sources, since rglob does not descend into it.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            secret = root / 'ArkLib/Research/Secret.lean'
+            secret.parent.mkdir(parents=True)
+            secret.write_text('theorem secret : True := trivial\n')
+            data = root / 'ArkLib/Data'
+            data.mkdir(parents=True)
+            (data / 'Real.lean').write_text('theorem real : True := trivial\n')
+            try:
+                (data / 'Alias.lean').symlink_to(secret)
+                (root / 'ArkLib/AliasDir').symlink_to(
+                    secret.parent, target_is_directory=True)
+                (data / 'Copy.lean').symlink_to(data / 'Real.lean')
+            except (OSError, NotImplementedError):
+                self.skipTest('symlinks are not available')
+            aliases = boundary.research_aliases(root)
+            self.assertEqual(
+                {alias.split(':', 1)[0] for alias in aliases},
+                {'ArkLib/Data/Alias.lean', 'ArkLib/AliasDir'})
+
+    def test_boundary_alias_report_survives_research_root_outside_repo(self):
+        # ArkLib/Research may itself be a symlink to a tree outside the repo.
+        # The research root is not a production alias, and reporting a real
+        # production alias into it must not crash formatting a repo-relative
+        # path for a target that has none.
+        with tempfile.TemporaryDirectory() as directory, \
+                tempfile.TemporaryDirectory() as outside:
+            root = Path(directory)
+            secret = Path(outside) / 'Secret.lean'
+            secret.write_text('theorem secret : True := trivial\n')
+            data = root / 'ArkLib/Data'
+            data.mkdir(parents=True)
+            try:
+                (root / 'ArkLib/Research').symlink_to(
+                    outside, target_is_directory=True)
+                (data / 'Alias.lean').symlink_to(secret)
+            except (OSError, NotImplementedError):
+                self.skipTest('symlinks are not available')
+            aliases = boundary.research_aliases(root)
+            self.assertEqual(
+                {alias.split(':', 1)[0] for alias in aliases},
+                {'ArkLib/Data/Alias.lean'})
 
     def test_boundary_rejects_escaped_research_root(self):
         # Lean 4.30 resolves `«Research».A` to the module `Research.A`; a single

@@ -64,10 +64,22 @@ def _doc_words(doc: str) -> set[str]:
     return {w.lower() for w in DOC_WORD_RE.findall(doc) if len(w) >= 4}
 
 
+def _doc_excerpt(doc: str) -> str:
+    """One-line excerpt of a docstring for a report bullet.
+
+    Docstrings are normally multi-line; embedding the raw first 100
+    chars breaks the bullet across lines, so the continuation reads as
+    stray report text (and can inject headings/list items of its own).
+    Collapse whitespace first, then truncate.
+    """
+    return " ".join(doc.split())[:100].rstrip()
+
+
 def _jaccard(a: set[str], b: set[str]) -> float:
     if not a or not b:
         return 0.0
-    return len(a & b) / len(a | b)
+    common = len(a & b)
+    return common / (len(a) + len(b) - common)
 
 
 def collect_groups(data: dict) -> dict[str, list[dict]]:
@@ -124,7 +136,7 @@ def render_short_name_report(groups: dict[str, list[dict]], min_group: int) -> l
                      f"{len({d['file'] for d in ds})} files)")
         lines.append("")
         for d in sorted(ds, key=lambda x: (x["file"], x["line"])):
-            doc = d["doc"][:100].replace("|", "\\|").rstrip()
+            doc = _doc_excerpt(d["doc"]).replace("|", "\\|")
             lines.append(
                 f"- `{d['kind']} {d['name']}` "
                 f"[{d['file']}:{d['line']}](../../../{d['file']}#L{d['line']}) "
@@ -159,27 +171,40 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
         for a in anchors:
             buckets[a].append(d)
 
-    seen_pairs: set[tuple[str, str]] = set()
+    seen_pairs: set[tuple] = set()
     hits: list[tuple[float, dict, dict]] = []
     for bucket in buckets.values():
-        if len(bucket) < 2 or len(bucket) > 40:
-            # >40 = bucket too broad; >1 needed for any pair.
+        if len(bucket) < 2:
             continue
+        # No bucket-size cap: a bucket over 40 is exactly the copy-paste
+        # cluster this report exists to surface (41 identical docstrings
+        # used to report 0 pairs). The size-ratio filter below keeps the
+        # pairwise scan cheap: Jaccard >= threshold implies
+        # min(|a|, |b|) / max(|a|, |b|) >= threshold.
         for i, a in enumerate(bucket):
             for b in bucket[i + 1:]:
-                if a["name"] == b["name"]:
-                    continue
                 # Cross-file only: same-file collisions are usually
                 # overloads, and cross-file dups are the point of the report.
+                # The same fully-qualified name in two files is exactly such
+                # a duplicate, so it is compared like any other pair; pairs
+                # are keyed by declaration site, not by name alone.
                 if a["file"] == b["file"]:
                     continue
-                key = tuple(sorted([a["name"], b["name"]]))
-                if key in seen_pairs:
+                small, large = sorted((len(a["_words"]), len(b["_words"])))
+                if small / large < threshold:
                     continue
-                seen_pairs.add(key)
-                s = _jaccard(a["_words"], b["_words"])
-                if s >= threshold:
-                    hits.append((s, a, b))
+                score = _jaccard(a["_words"], b["_words"])
+                if not score >= threshold:
+                    continue
+                # A pair can share several anchors. Remember only matches:
+                # common anchors generate millions of rejected pairs.
+                key = tuple(sorted([
+                    (a["file"], a["line"], a["name"]),
+                    (b["file"], b["line"], b["name"]),
+                ]))
+                if key not in seen_pairs:
+                    seen_pairs.add(key)
+                    hits.append((score, a, b))
     hits.sort(key=lambda h: (-h[0], h[1]["name"], h[2]["name"]))
 
     lines: list[str] = []
@@ -191,6 +216,11 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
         "words, in different files. Most are unrelated coincidences in "
         "boilerplate; look for pairs where the *concept* matches."
     )
+    if len(hits) > DOC_SIMILARITY_CAP:
+        lines.append(
+            f"Showing the first {DOC_SIMILARITY_CAP} of {len(hits)} pairs; "
+            "the rest are omitted from this report."
+        )
     lines.append("")
     for s, a, b in hits[:DOC_SIMILARITY_CAP]:
         lines.append(
@@ -199,8 +229,8 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
             f"vs `{b['name']}` "
             f"[{b['file']}:{b['line']}](../../../{b['file']}#L{b['line']})"
         )
-        lines.append(f"    - a: {a['doc'][:100].rstrip()}")
-        lines.append(f"    - b: {b['doc'][:100].rstrip()}")
+        lines.append(f"    - a: {_doc_excerpt(a['doc'])}")
+        lines.append(f"    - b: {_doc_excerpt(b['doc'])}")
     lines.append("")
     return lines
 
@@ -257,16 +287,28 @@ def parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
+def display_path(path: Path) -> Path:
+    """Path relative to the repository when possible, else as given."""
+    try:
+        return path.relative_to(REPO_ROOT)
+    except ValueError:
+        return path
+
+
 def main() -> int:
     """Entry point."""
     args = parse_args()
     inp = args.inp if args.inp.is_absolute() else REPO_ROOT / args.inp
     out = args.out if args.out.is_absolute() else REPO_ROOT / args.out
+    if inp.resolve() == out.resolve():
+        # Writing the markdown report over the catalog it was built from
+        # destroys the input; the next run then fails on invalid JSON.
+        raise SystemExit(f"Refusing to write dedup report over its input: {inp}")
     data = json.loads(inp.read_text(encoding="utf-8"))
     report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(report + "\n", encoding="utf-8")
-    print(f"Wrote {out.relative_to(REPO_ROOT)}")
+    print(f"Wrote {display_path(out)}")
     return 0
 
 

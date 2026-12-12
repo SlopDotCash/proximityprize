@@ -743,3 +743,34 @@ ArkLib.Research.ProximityGap.Frontier.ListCongruenceEighthR16 ProximityGap.ListC
 
 # Discharge of the BCHKS25 epsCA item-2 residual
 ArkLib.Research.ProximityGap.Frontier.CarbonMCAGenCurveIntervals ArkLib.ProximityGap.Frontier.CarbonMCAGenCurveIntervals.bchks25_rs_epsCA_item2_holds
+
+# P1 half-rate MCA: exact four-head allocation criterion on the first 17,605,043 counts, and the 3+1 reduction
+ArkLib.Research.ProximityGap.Frontier.P1HalfFourHeadAllocationIff ArkLib.ProximityGap.Frontier.P1HalfFourHeadAllocationIff.firstPrime_mcaDeltaStar_ge_iff
+ArkLib.Research.ProximityGap.Frontier.P1HalfAllocationDefect ArkLib.ProximityGap.Frontier.P1HalfAllocationDefect.firstPrime_safe_of_tripleCount
+ArkLib.Research.ProximityGap.Frontier.P1HalfFourFiberStratum ArkLib.ProximityGap.Frontier.P1HalfFourFiberStratum.four_fiber_pencil_of_four_holes
+
+# P2 eighth-rate MCA: six twisted two-full pencils of a planar quartet; transverse-head exclusion at the lower end
+ArkLib.Research.ProximityGap.Frontier.SaturatedQuartetSixPencils ArkLib.ProximityGap.Frontier.SaturatedQuartetSixPencils.five_eighths_exceptional_quartet
+ArkLib.Research.ProximityGap.Frontier.TransversePencilBenefit ArkLib.ProximityGap.Frontier.TransversePencilBenefit.fiveEighths_no_transverse
+
+# Rate-1/2 benchmark list floors: beyond-Johnson primaries and the reduction to HeavyGroupBound
+ArkLib.Research.ProximityGap.Frontier.HalfListKernelFloors ArkLib.ProximityGap.Frontier.HalfListKernelFloors.first_prime_floor_of_heavyGroupBound
+ArkLib.Research.ProximityGap.Frontier.HalfListKernelFloors ArkLib.ProximityGap.Frontier.HalfListKernelFloors.second_prime_floor_of_heavyGroupBound
+
+# Sponsor regime, version 3/4: capped order-three list floors, order-four obstruction, rate-1/2 two-anchor ceiling
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracketV3 ProximityGap.SponsorRegimeBracketV3.bls_bracket_v3
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracketV3 ProximityGap.SponsorRegimeBracketV3.prime246_bracket_v3
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracketV4 ProximityGap.SponsorRegimeBracketV4.bls255_bracket_v4
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracketV4 ProximityGap.SponsorRegimeBracketV4.domain30_bracket_v4
+ArkLib.Research.ProximityGap.Frontier.SponsorRegimeCeilings ProximityGap.SponsorRegimeCeilings.bls255_half_ceilings
+
+# Second-prime MCA kernel floors at half and quarter rate
+ArkLib.Research.ProximityGap.Frontier.SecondPrimeWrittenFloors ArkLib.ProximityGap.Frontier.SecondPrimeWrittenFloors.second_prime_written_floor_rates
+
+# Capped order-three sponsor list floors and the order-four budget obstruction
+ArkLib.Research.ProximityGap.Frontier.ThirdOrderCappedLists ProximityGap.ThirdOrderCappedLists.bls_production
+ArkLib.Research.ProximityGap.Frontier.FourthOrderListObstruction ProximityGap.FourthOrderListObstruction.order_four_exceeds
+
+# Transfer wall: reduction of the production pencil exclusions to one-ratio parity statements
+ArkLib.Research.ProximityGap.Frontier.TransferParityReduction ArkLib.ProximityGap.Frontier.TransferParityReduction.quarter_successor_excluded
+ArkLib.Research.ProximityGap.Frontier.TransferParityReduction ArkLib.ProximityGap.Frontier.TransferParityReduction.half_degree_excluded

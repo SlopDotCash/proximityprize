@@ -102,6 +102,16 @@ class PgIterateGateParity(unittest.TestCase):
                              elapsed="Probe.lean:1:0: error: bad\n")
 
     # -- axiom report -------------------------------------------------------
+    def test_newline_in_quoted_declaration_name_report_is_rejected(self):
+        self.assert_rejected(
+            CLEAN, 2, "cheat",
+            elapsed="'«a\nb»' depends on axioms: [cheat]\n",
+        )
+        self.assert_accepted(
+            CLEAN,
+            elapsed="'«a\nb»' depends on axioms: [propext]\n",
+        )
+
     def test_standard_axioms_pass(self):
         self.assert_accepted(
             CLEAN,

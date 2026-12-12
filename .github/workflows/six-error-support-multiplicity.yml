@@ -23,7 +23,7 @@ jobs:
           fetch-depth: 0
       - name: Check downstream proof-source policy
         run: python3 scripts/forbidden_tokens.py
-      - uses: leanprover/lean-action@v1.7.0
+      - uses: leanprover/lean-action@v1.7.1
         with:
           auto-config: false
           build: false
@@ -71,7 +71,7 @@ jobs:
               'full_support_relation_of_active_coordinates',
               'full_support_vector_of_active_submodule',
           }
-          assert {name.rsplit('.', 1)[1] for name, _, _ in matches} == expected
+          assert {name for name, _, _ in matches} == {'ProximityGap.SixErrorRankSupportMultiplicity.' + name for name in expected}
           assert len(matches) == 5
           for name, names, no_axioms in matches:
               if not no_axioms:

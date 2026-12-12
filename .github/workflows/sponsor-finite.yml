@@ -33,7 +33,7 @@ jobs:
         run: |
           python3 scripts/probes/probe_incidence_full_scale_cores.py
           python3 scripts/probes/probe_sponsor_finite_audit.py
-      - uses: leanprover/lean-action@v1.7.0
+      - uses: leanprover/lean-action@v1.7.1
         with:
           auto-config: false
           build: false
@@ -74,19 +74,60 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          s=Path('incidence-axioms.log').read_text()
-          assert 'depends on axioms:' in s
-          assert 'sorryAx' not in s
           import re
-          matches=re.findall(r'depends on axioms:\s*\[([^\]]*)\]',s)
-          assert len(matches)==39
-          for names in matches:
-              assert set(x.strip() for x in names.split(','))<= {'propext','Classical.choice','Quot.sound'}
+          s=Path('incidence-axioms.log').read_text()
+          assert 'sorryAx' not in s
+          matches=re.findall(r"'([^']+)'\s+(?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",s)
+          expected={
+              'ProximityGap.IncidenceCanonicalConstant.badScalars_card_le_of_constant_budget',
+              'ProximityGap.IncidenceCanonicalConstant.firstPrime_constant_floor',
+              'ProximityGap.IncidenceCanonicalConstant.firstPrime_constant_incidence',
+              'ProximityGap.IncidenceCanonicalConstant.no_bad_witness_family_of_constant_budget',
+              'ProximityGap.IncidenceCanonicalExterior.badScalars_card_le_of_exterior_budget',
+              'ProximityGap.IncidenceCanonicalExterior.firstPrime_exterior_floor',
+              'ProximityGap.IncidenceCanonicalExterior.firstPrime_exterior_incidence',
+              'ProximityGap.IncidenceCanonicalExterior.no_bad_witness_family_of_exterior_budget',
+              'ProximityGap.IncidenceCanonicalWeighted.badScalars_card_le_of_weighted_budget',
+              'ProximityGap.IncidenceCanonicalWeighted.firstPrime_weighted_floor',
+              'ProximityGap.IncidenceCanonicalWeighted.firstPrime_weighted_incidence',
+              'ProximityGap.IncidenceCanonicalWeighted.no_bad_witness_family_of_weighted_budget',
+              'ProximityGap.IncidenceConstantLineCap.bad_witness_line_cap_three',
+              'ProximityGap.IncidenceConstantLineCap.bad_witness_pair_union_distance',
+              'ProximityGap.IncidenceConstantLineCap.collinearTriples_card_le_square_of_line_cap_three',
+              'ProximityGap.IncidenceConstantLineCap.line_agreement_mass',
+              'ProximityGap.IncidenceConstantLineCap.triple_mass_lower_of_pair_union',
+              'ProximityGap.IncidenceExteriorLineCap.bad_witness_exterior_line_cap',
+              'ProximityGap.IncidenceExteriorLineCap.line_card_le_pair_error_intersection_add_two',
+              'ProximityGap.IncidenceFullScaleCores.agree_v0',
+              'ProximityGap.IncidenceFullScaleCores.agree_v1',
+              'ProximityGap.IncidenceFullScaleCores.allScalars_bad',
+              'ProximityGap.IncidenceFullScaleCores.allScalars_card',
+              'ProximityGap.IncidenceFullScaleCores.coefficient_powers_injective',
+              'ProximityGap.IncidenceFullScaleCores.core_card',
+              'ProximityGap.IncidenceFullScaleCores.exact_agreement_support',
+              'ProximityGap.IncidenceFullScaleCores.firstPrime_fullScale_upper',
+              'ProximityGap.IncidenceFullScaleCores.scalar_bad',
+              'ProximityGap.IncidenceFullScaleCores.scalar_injective',
+              'ProximityGap.IncidenceFullScaleCores.xz_mem',
+              'ProximityGap.IncidenceFullScaleCores.z_eq_zero_iff',
+              'ProximityGap.IncidenceFullScaleCores.z_mem',
+              'ProximityGap.IncidenceWeightedTriples.bad_witness_weighted_mass_lower',
+              'ProximityGap.IncidenceWeightedTriples.bad_witness_weighted_mass_lower_of_cap',
+              'ProximityGap.IncidenceWeightedTriples.line_card_le_pair_error_union',
+              'ProximityGap.IncidenceWeightedTriples.weighted_block_step',
+              'ProximityGap.IncidenceWeightedTriples.weighted_line_arithmetic',
+              'ProximityGap.IncidenceWeightedTriples.weighted_mass_lower',
+              'ProximityGap.IncidenceWeightedTriples.weighted_triple_budget',
+          }
+          assert {name for name, _ in matches} == expected, sorted({name for name, _ in matches} ^ expected)
+          assert len(matches)==len(expected)
+          for name, axioms in matches:
+              assert {x.strip() for x in axioms.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'}, name
           print('Full-scale common-factor axiom audit clean')
           PY
       - name: Set up uv
         if: github.event_name == 'workflow_dispatch' && inputs.full_validation
-        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.13.6"
           enable-cache: false

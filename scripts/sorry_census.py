@@ -18,7 +18,14 @@ A token is classified as:
          or a live use of the core API that builds `sorryAx` (`mkSorry`, ...).
          `sorryAx` is the kernel axiom both `sorry` and `admit` elaborate to
          (Lean `Init/Prelude.lean`); writing it directly is a hole and must not
-         slip past the `sorry` word-boundary match.
+         slip past the `sorry` word-boundary match. A plain `sorry`/`admit`
+         keyword inside a `«...»` quoted identifier is a name, not a hole:
+         `def «sorry» : Nat := 1` and `def x : Nat := «sorry»` introduce or
+         reference a declaration named `sorry` and elaborate no axiom. Quoting
+         does not exempt the kernel axiom or the sorry-building API: in Lean 4
+         `«sorryAx»` is the same identifier as `sorryAx` (and likewise
+         `«mkSorry»`, `«admitGoal»`, qualified forms such as
+         `«Lean.Elab.Term.mkSorry»`), so those still count as holes.
          `exact?` / `apply?` with the library-search `all` option left on
          (`+all`, `(all := true)`, `(config := { all := true })`, and the
          same after a later override) are holes too: on Lean v4.30.0-rc2
@@ -75,15 +82,23 @@ import re
 import lean_lexer
 
 DECL_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+)*"
+    r"^\s*(?:@\[[^\]]*\]\s*)?(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
     r"(theorem|lemma|def|instance|example|abbrev|opaque)\s+([^\s({\[:]+)"
 )
-TOKEN_RE = re.compile(r"\b(sorry|admit|sorryAx)\b")
+# Lean identifiers may continue with `'`/`!`/`?` and friends (ID_REST), so
+# `sorry'` is a different name, not a hole; a trailing `\b` would match inside
+# it. The leading `\b` stays, so qualified or quoted `sorryAx` still counts.
+TOKEN_RE = re.compile(r"\b(sorry|admit|sorryAx)" + lean_lexer.ID_END)
+# Keywords that a `«...»` quote turns into an ordinary identifier. Every other
+# hole target (`sorryAx`, the SORRY_API_RE names) is already an identifier, so
+# quoting it changes nothing and it stays a hole.
+QUOTABLE_KEYWORDS = frozenset({"sorry", "admit"})
 # A metaprogram can close a goal with `sorryAx` through the core API without a
 # `sorry` token, e.g. `elab "t" : tactic => do (← getMainGoal).assign (← mkSorry ..)`.
 # (`sorryAx` itself is already in TOKEN_RE.)
 SORRY_API_RE = re.compile(
-    r"\b(mkSorry|mkLabeledSorry|mkSyntheticSorry\w*|admitGoal|elabSorry|evalSorry)\b"
+    r"\b(mkSorry|mkLabeledSorry|mkSyntheticSorry\w*|admitGoal|elabSorry|evalSorry)"
+    + lean_lexer.ID_END
 )
 # `exact?` / `apply?` are tactics, not identifiers, but `?` is an identifier
 # character, so the match is bounded the same way Lean lexes a name.
@@ -350,7 +365,10 @@ _TACTIC_LEAD_RE = re.compile(
 )
 _TACTIC_ALT_RE = re.compile(r"(?:first|solve)\b")
 _TACTIC_CASE_RE = re.compile(r"(?:case'?|next)\b[^\n]*=>\s*")
-_TACTIC_MATCH_RE = re.compile(r"match\b[^\n]*\bwith\b")
+# `match`, `induction`, `cases` and `fun_induction` all open `| alt => tactic`
+# branches with `with`; a bare `apply?` in one of those branches is in tactic
+# position and can admit, so the branch opener must be recognized here.
+_TACTIC_MATCH_RE = re.compile(r"(?:match|induction|cases|fun_induction)\b[^\n]*\bwith\b")
 _TACTIC_SCOPE_RE = re.compile(r"set_option\s+\S+\s+.+?\s+in\b\s*")
 _TACTIC_BODY_RE = re.compile(rf"(?:{_TACTIC_WRAPPER}|first|solve|[{{(·.]|\|)")
 
@@ -465,6 +483,13 @@ def library_search_admit_tokens(text: str, mask: list[bool]) -> list[tuple[int, 
 
 
 def census(root: Path) -> list[dict]:
+    # A missing source tree must not read as "zero holes": `rglob` on a
+    # nonexistent directory yields nothing, so a mistyped --root would pass
+    # the --fail-on-holes CI gate (and report every baseline entry retired).
+    if not (root / "ArkLib").is_dir():
+        raise FileNotFoundError(
+            f"no ArkLib source tree under {root} (expected {root / 'ArkLib'})"
+        )
     rows: list[dict] = []
     for f in sorted(path for path in (root / "ArkLib").rglob("*.lean")
                     if not path.is_relative_to(root / "ArkLib/Tests")):
@@ -476,7 +501,16 @@ def census(root: Path) -> list[dict]:
             m = DECL_RE.match(ln)
             if m:
                 decls.append((idx, m.group(1), m.group(2)))
-        matches = [(m.start(1), m.group(1)) for m in TOKEN_RE.finditer(text)]
+        # A plain `sorry`/`admit` keyword inside a `«...»` quoted identifier
+        # is a name, not a hole (the library-search tokens already exclude
+        # quoted spans the same way); an unterminated `«` yields no span, so
+        # nothing is hidden. Quoting only turns a keyword into an identifier:
+        # `«sorryAx»` IS `sorryAx` and `«mkSorry»` IS `mkSorry`, so the axiom
+        # and the sorry-building API stay holes inside guillemets.
+        quoted = _quoted_spans(text, mask)
+        matches = [(m.start(1), m.group(1)) for m in TOKEN_RE.finditer(text)
+                   if m.group(1) not in QUOTABLE_KEYWORDS
+                   or not _in_span(m.start(1), quoted)]
         matches += [(m.start(1), m.group(1)) for m in SORRY_API_RE.finditer(text)
                     if not mask[m.start(1)]]
         matches += library_search_admit_tokens(text, mask)
@@ -532,7 +566,10 @@ def main() -> int:
     )
     args = ap.parse_args()
 
-    rows = census(args.root.expanduser())
+    try:
+        rows = census(args.root.expanduser())
+    except FileNotFoundError as error:
+        ap.error(str(error))
     out = {"summary": summarize(rows), "rows": rows}
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

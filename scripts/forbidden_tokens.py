@@ -610,8 +610,8 @@ PLACEBO_DECL_RE = re.compile(
 
 # Brackets that may carry binder/type colons we must skip when locating the
 # top-level statement colon.
-_BRACKET_OPEN = {"(": ")", "[": "]", "{": "}", "⟨": "⟩"}
-_BRACKET_CLOSE = {")", "]", "}", "⟩"}
+_BRACKET_OPEN = {"(": ")", "[": "]", "{": "}", "⟨": "⟩", "⦃": "⦄"}
+_BRACKET_CLOSE = {")", "]", "}", "⟩", "⦄"}
 
 
 class Pin(NamedTuple):
@@ -664,19 +664,34 @@ def load_manifest(path: Path) -> tuple[dict[str, Pin], list[str]]:
     return pins, errors
 
 
-def scan_plan(args: list[str]) -> tuple[list[Path], bool, list[str]]:
-    """Return files to scan, whether this is a full-ArkLib scan, and path errors."""
+def is_library_root(path: Path, root: Path) -> bool:
+    """Recognize the configured library and an explicit checkout-relative ArkLib."""
+    return path.resolve() in {(root / "ArkLib").resolve(), Path("ArkLib").resolve()}
+
+
+def scan_plan(args: list[str], root: Path = REPO_ROOT) -> tuple[list[Path], bool, list[str]]:
+    """Return files to scan, whether this is a full-ArkLib scan, and path errors.
+
+    The no-argument scan is anchored at `root`, never at the cwd: a
+    cwd-relative `ArkLib` silently scanned zero files (and reported
+    clean) when the precheck was invoked from a subdirectory.
+    """
     def proof_sources(directory: Path) -> set[Path]:
         return {file for file in directory.rglob("*.lean")
                 if not file.is_relative_to(directory / "Tests")}
 
     if not args:
-        return sorted(proof_sources(Path("ArkLib"))), True, []
+        arklib = root / "ArkLib"
+        files = sorted(proof_sources(arklib)) if arklib.is_dir() else []
+        if not files:
+            return [], True, [f"{arklib}: default scan found no ArkLib proof "
+                              f"sources under --root {root}; refusing to "
+                              f"report a clean scan of nothing"]
+        return files, True, []
 
     files: set[Path] = set()
     full_arklib_scan = False
     errors: list[str] = []
-    arklib_root = Path("ArkLib").resolve()
 
     for raw in args:
         path = Path(raw)
@@ -695,7 +710,7 @@ def scan_plan(args: list[str]) -> tuple[list[Path], bool, list[str]]:
             files.update(proof_sources(nested_arklib))
             full_arklib_scan = True
         else:
-            if path.resolve() == arklib_root:
+            if is_library_root(path, root):
                 files.update(proof_sources(path))
                 full_arklib_scan = True
             else:
@@ -704,17 +719,25 @@ def scan_plan(args: list[str]) -> tuple[list[Path], bool, list[str]]:
     return sorted(files), full_arklib_scan, errors
 
 
-def lakefile_paths(args: list[str]) -> list[Path]:
+def lakefile_paths(args: list[str], root: Path = REPO_ROOT) -> list[Path]:
     """Lakefiles to scan for debug options: the checkout root's on a full scan,
     the root of any directory argument that contains `ArkLib/`, and any
-    `lakefile.toml` named explicitly."""
-    roots = [Path(".")] if not args else []
+    `lakefile.toml` named explicitly.
+
+    Naming the library directory itself (`ArkLib`, `./ArkLib`) is also a
+    full scan in `scan_plan`, so its parent checkout's lakefile is scanned
+    too; otherwise that spelling silently skipped the debug-option check
+    that the no-argument and `.` spellings perform.
+    """
+    roots = [root] if not args else []
     for raw in args:
         path = Path(raw)
         if path.is_file() and path.name == LAKEFILE_NAME:
             roots.append(path.parent)
         elif path.is_dir() and (path / "ArkLib").is_dir():
             roots.append(path)
+        elif path.is_dir() and is_library_root(path, root):
+            roots.append(path.resolve().parent)
     found = {root / LAKEFILE_NAME for root in roots if (root / LAKEFILE_NAME).is_file()}
     return sorted(found)
 
@@ -1012,13 +1035,146 @@ def strip_outer_parens(text: str) -> str:
 
 # Connectives allowed in a vacuous `True`-only statement. A formula whose only
 # atoms are `True` is a tautology under all of these, so it proves nothing.
-_TRUE_ONLY_RE = re.compile(r"(?:\s|[()]|True\b|∧|∨|→|↔|/\\|\\/|->|<->)+")
+# Every spelling of the builtin counts as an atom: `«True»` is the same name
+# component as `True`, and `_root_.True` / `_root_.«True»` name it explicitly.
+# The guards keep lookalikes (`Trueish`, `F.True`, `True.intro`) out.
+_TRUE_ATOM = (r"(?<!["
+              + ID_REST
+              + r".])(?:(_root_)\.)?(?:True|«True»)(?!["
+              + ID_REST
+              + r".])")
+_TRUE_ONLY_RE = re.compile(
+    r"(?:\s|[()]|" + _TRUE_ATOM + r"|∧|∨|→|↔|/\\|\\/|->|<->)+")
+_TRUE_ATOM_RE = re.compile(_TRUE_ATOM)
+_QUANTIFIER_HEADS_RE = re.compile(r"(?:∀|∃|forall\b|exists\b)")
+
+
+def _binder_binds_true(binder_text: str) -> bool:
+    """True if the binder list binds the name `True` (bracketed or not).
+
+    A binder named `True` rebinds the constant inside the body, so the body is
+    a real proposition about that variable, not the builtin `True`.
+    """
+
+    if "True" in binder_names(binder_text):
+        return True
+
+    depth = 0
+    i = 0
+    while i < len(binder_text):
+        ch = binder_text[i]
+
+        if ch == "«":
+            j = binder_text.find("»", i + 1)
+
+            if depth == 0 and j >= 0 and binder_text[i:j + 1] == "«True»":
+                return True
+
+            i = j + 1 if j >= 0 else len(binder_text)
+            continue
+        if ch in _BRACKET_OPEN:
+            depth += 1
+        elif ch in _BRACKET_CLOSE:
+            if depth:
+                depth -= 1
+        elif ch == ":" and depth == 0:
+            break
+        elif depth == 0 and _TRUE_TOKEN_RE.match(binder_text, i):
+            return True
+
+        i += 1
+    return False
+
+
+def _quantifier_body_start(s: str, start: int) -> int | None:
+    """Index just past the comma ending the binder list of the `∀`/`∃` at `start`.
+
+    Returns None when there is no quantifier at `start`, when no top-level comma
+    ends its binder list, or when the binder list binds the name `True` (then
+    the body is a real proposition, not the builtin `True`). Brackets and quoted
+    identifiers are skipped, so a comma inside a binder's type never ends the
+    prefix early.
+    """
+
+    m = _QUANTIFIER_HEADS_RE.match(s, start)
+
+    if not m:
+        return None
+
+    depth = 0
+    i = m.end()
+
+    while i < len(s):
+        ch = s[i]
+
+        if ch == "«":
+            j = s.find("»", i + 1)
+
+            if j < 0:
+                return None
+
+            i = j + 1
+            continue
+
+        if ch in _BRACKET_OPEN:
+            depth += 1
+        elif ch in _BRACKET_CLOSE:
+            if depth:
+                depth -= 1
+        elif ch == "," and depth == 0:
+            return None if _binder_binds_true(s[m.end():i]) else i + 1
+
+        i += 1
+
+    return None
+
+
+def _strip_one_quantifier(stmt: str) -> str:
+    """Drop one leading `∀/∃` (or `forall`/`exists`) binder prefix, or return `stmt`."""
+
+    s = stmt.strip()
+    body = _quantifier_body_start(s, 0)
+
+    return s[body:].strip() if body is not None else s
 
 
 def is_vacuous_true(stmt: str) -> bool:
-    """True if `stmt` is built only from `True`, parentheses and logical connectives."""
-    stmt = stmt.strip()
-    return "True" in stmt and _TRUE_ONLY_RE.fullmatch(stmt) is not None
+    """True if `stmt` is built only from `True`, parentheses and logical connectives.
+
+    Leading `∀/∃` binders do not save a statement: `∀ _ : Nat, True` is
+    proved by introducing the binders and closing with `trivial`, so it is just
+    as vacuous as a bare `True`. The binders are stripped (outermost first, with
+    parentheses) before the True-only check; a binder variable used in the body
+    (`∀ (p : Prop), p → p`) still fails the check, so real statements are kept.
+    """
+
+    s = stmt.strip()
+
+    while True:
+        s = strip_outer_parens(s)
+        stripped = _strip_one_quantifier(s)
+
+        if stripped == s:
+            break
+
+        s = stripped
+
+    return "True" in s and _TRUE_ONLY_RE.fullmatch(s) is not None
+
+
+def is_vacuous_true_placebo(stmt: str, shadowed: bool) -> bool:
+    """`is_vacuous_true`, honouring a rebound bare `True`.
+
+    Shadowing (a binder, `variable` or namespace declaration named `True`)
+    only rebinds the bare/quoted spelling: a statement whose atoms are all
+    `_root_`-qualified still names the builtin and stays vacuous.
+    """
+    if not is_vacuous_true(stmt):
+        return False
+    if not shadowed:
+        return True
+    atoms = _TRUE_ATOM_RE.findall(stmt)
+    return bool(atoms) and all(root for root in atoms)
 
 
 def top_level_result_type(header: str) -> str | None:
@@ -1052,6 +1208,23 @@ def top_level_colon(header: str) -> int | None:
             # Skip ':=' if the terminator survived in a malformed header slice.
             if i + 1 >= len(header) or header[i + 1] != "=":
                 last_colon = i
+        elif (
+            depth_paren == 0
+            and depth_brace == 0
+            and depth_bracket == 0
+            and (ch == "∀" or ch == "∃" or header.startswith(("forall", "exists"), i))
+        ):
+            # A `∀`/`∃` binder list at the top level carries its own colons
+            # (`∀ _ : Nat, ...`); they are not the statement colon, so the
+            # whole binder prefix is skipped before looking further.
+            # (Was nested inside the `ch == ":"` branch above, where `ch`
+            # can never be `∀`/`∃`, so it never ran and the binder colon
+            # was returned as the statement colon instead.)
+            body = _quantifier_body_start(header, i)
+
+            if body is not None:
+                i = body
+                continue
         i += 1
     return last_colon
 
@@ -1095,12 +1268,44 @@ def opaque_has_body(
     return False
 
 
-def declaration_header_end(live_text: str, start: int, next_decl_start: int | None) -> int:
-    """Best-effort end offset for a Lean declaration header."""
+# ` where` ends a declaration header only as a whole word (the char after
+# `where` must not be an identifier character): `whereabouts` is a binder.
+_HEADER_WHERE_RE = re.compile(r" where" + _ID_END)
+
+
+def declaration_header_end(
+    live_text: str, start: int, next_decl_start: int | None, quoted: list[tuple[int, int]]
+) -> int:
+    """End of a declaration header: first top-level `:=` or ` where` before the next declaration.
+
+    A `:=` inside a bracketed binder is a default value, not the body assignment
+    (`def foo_residual (x : Nat := 0) : True := trivial`); stopping at it cut the
+    header before the result type, so the vacuous-`True` check never saw the
+    obligation-like declaration. Quoted identifiers are skipped, so a `:=`
+    inside `«…»` does not end the header either. `where` only ends the header
+    as a whole word: a bare binder merely starting with `where` (`whereabouts`,
+    `where'`) is not a `where` clause.
+    """
     limit = next_decl_start if next_decl_start is not None else len(live_text)
-    candidates = [pos for token in (":=", " where") if (pos := live_text.find(token, start, limit)) != -1]
-    if candidates:
-        return min(candidates)
+    depth = 0
+    i = start
+    while i < limit:
+        if not outside_quoted(i, quoted):
+            span = next((s for s in quoted if s[0] <= i < s[1]), None)
+            i = span[1] if span is not None else i + 1
+            continue
+        ch = live_text[i]
+        if ch in _OPAQUE_BRACKETS:
+            depth += 1
+        elif ch in _OPAQUE_CLOSERS:
+            if depth:
+                depth -= 1
+        elif depth == 0:
+            if live_text.startswith(":=", i):
+                return i
+            if _HEADER_WHERE_RE.match(live_text, i):
+                return i
+        i += 1
     return limit
 
 
@@ -1321,9 +1526,11 @@ def find_true_placebos(reading: Reading, live: str | None = None) -> list[tuple[
             elif depth == 0 and ch == ":":
                 if i + 1 < scan_end and live[i + 1] == "=":
                     # Top-level `:=` — end of the signature, start of the proof.
-                    if (stmt_colon != -1 and is_vacuous_true(live[stmt_colon + 1:i])
-                            and not true_is_shadowed(live[m.end():stmt_colon], m.start(),
-                                                     scopes)):
+                    if (stmt_colon != -1
+                            and is_vacuous_true_placebo(
+                                live[stmt_colon + 1:i],
+                                true_is_shadowed(live[m.end():stmt_colon], m.start(),
+                                                 scopes))):
                         hits.append((live.count("\n", 0, m.start()) + 1, name))
                     break
                 if stmt_colon == -1:
@@ -1413,7 +1620,7 @@ def check_axiom(path: Path, text: str, rel: str, site: AxiomSite,
 
 def main() -> int:
     args = parse_args(sys.argv[1:])
-    files, full_arklib_scan, path_errors = scan_plan(args.paths)
+    files, full_arklib_scan, path_errors = scan_plan(args.paths, args.root)
     if path_errors:
         print("\n".join(path_errors), file=sys.stderr)
         return 1
@@ -1513,12 +1720,14 @@ def main() -> int:
                 continue
             if not is_residual_like(name, residual_names):
                 continue
-            end = declaration_header_end(live_text, dm.end(), next_decl_start)
+            end = declaration_header_end(live_text, dm.end(), next_decl_start, base.quoted)
             header = live_text[dm.end():end]
             result_type = top_level_result_type(header)
-            if (result_type is not None and is_vacuous_true(result_type)
-                    and not true_is_shadowed(header[:top_level_colon(header) or 0], dm.start(),
-                                             scopes)):
+            if (result_type is not None
+                    and is_vacuous_true_placebo(
+                        result_type,
+                        true_is_shadowed(header[:top_level_colon(header) or 0], dm.start(),
+                                         scopes))):
                 line = text.count("\n", 0, dm.start()) + 1
                 failures.append(
                     f"{path}:{line}: obligation-like name {name} is declared as "
@@ -1560,7 +1769,7 @@ def main() -> int:
     if args.print_residual_manifest:
         return print_manifest(manifest_sites, pins)
 
-    for lakefile in lakefile_paths(args.paths):
+    for lakefile in lakefile_paths(args.paths, args.root):
         try:
             hits = lakefile_debug_option_hits(lakefile.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, tomllib.TOMLDecodeError) as exc:

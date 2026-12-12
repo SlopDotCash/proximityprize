@@ -32,24 +32,57 @@ set -eo pipefail
 
 ################################################################################
 
+# Everything below is relative to the repository root (scripts/...,
+# ArkLib/...): run from a subdirectory, the touch/open/git paths would
+# resolve against the caller's cwd and the lint would die on a missing
+# scripts/style-exceptions.txt -- or, worse, lint the wrong tree.
+# Resolve this script's own directory, following symlinks, like pg-warm.sh.
+script_path="${BASH_SOURCE[0]}"
+while [[ -L "$script_path" ]]; do
+  script_dir="$(cd "$(dirname "$script_path")" && pwd -P)"
+  script_path="$(readlink "$script_path")"
+  [[ "$script_path" != /* ]] && script_path="$script_dir/$script_path"
+done
+cd "$(cd "$(dirname "$script_path")" && pwd -P)/.." || exit 1
+
 # 1. Call the Lean file linter, implemented in Python
 
 touch scripts/style-exceptions.txt
 
 # Canonical module style is enforced by the Lean-native upstream linter.
 # This compatibility check keeps the existing baseline for classic extensions.
-python3 - <<'PYTHON' | xargs ./scripts/lint-style.py "$@"
+# NUL-delimited throughout: a tracked path containing a space (or a
+# non-ASCII byte, which git would otherwise quote) must reach
+# lint-style.py as one argument, or that file is never linted. Paths
+# stay as bytes end to end so a non-UTF-8 filename cannot crash the
+# selector with a UnicodeDecodeError.
+python3 - <<'PYTHON' | xargs -0 ./scripts/lint-style.py "$@"
 import json
 import subprocess
-canonical = set(json.load(open("scripts/arklib-upstream.json"))["files"])
-paths = subprocess.check_output(["git", "ls-files", "--", "ArkLib/*.lean"], text=True).splitlines()
-print("\n".join(sorted(path for path in set(paths) - canonical
-                       if not path.startswith("ArkLib/Tests/"))))
+import sys
+canonical = {path.encode()
+             for path in json.load(open("scripts/arklib-upstream.json"))["files"]}
+raw = subprocess.check_output(["git", "ls-files", "-z", "--", "ArkLib/*.lean"])
+paths = [path for path in raw.split(b"\0") if path]
+selected = sorted(path for path in set(paths) - canonical
+                  if not path.startswith(b"ArkLib/Tests/"))
+sys.stdout.buffer.write(b"".join(path + b"\0" for path in selected))
 PYTHON
 
 # 2.1 Check for executable bit on Lean files
 
-executable_files="$(find . -name '*.lean' -type f \( -perm -u=x -o -perm -g=x -o -perm -o=x \))"
+# Tracked files only, like the case-clash check below: a bare `find .`
+# also scans `.lake/` dependency checkouts and untracked scratch files,
+# whose executable bits say nothing about this repository.
+executable_files="$(git ls-files -z -- '*.lean' | python3 -c '
+import os
+import sys
+
+for path in sys.stdin.buffer.read().split(b"\0"):
+    if path and os.path.isfile(path) and not os.path.islink(path) \
+            and os.stat(path).st_mode & 0o111:
+        print(os.fsdecode(path))
+')"
 
 if [[ -n "$executable_files" ]]
 then

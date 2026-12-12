@@ -5,6 +5,7 @@
 import importlib.util
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -15,6 +16,11 @@ spec.loader.exec_module(layout)
 
 
 class RepositoryLayoutTests(unittest.TestCase):
+    def test_non_utf8_tracked_names_are_reported_not_a_crash(self):
+        paths = layout.tracked_paths(b"README.md\0scratch/\xff.py\0\xff/x.py\0")
+        self.assertEqual(["README.md", r"scratch/\xff.py", r"\xff/x.py"], paths)
+        self.assertEqual([r"\xff/x.py", r"scratch/\xff.py"], layout.violations(paths))
+
     def test_configured_library_roots_exist_after_relocation(self):
         config = tomllib.loads((layout.ROOT / "lakefile.toml").read_text())
         for library in config["lean_lib"]:
@@ -53,6 +59,16 @@ class RepositoryLayoutTests(unittest.TestCase):
                  "ProximityPrize/Extensions.lean", "ArkLibTest/Test.lean", "home_page/index.html",
                  "blueprint/src/web.tex", "mine/MISSION.md", "notes.txt"]
         self.assertEqual(sorted(paths), layout.violations(paths))
+
+
+    def test_stray_arguments_are_refused(self):
+        for arg in ("--bogus-flag", "--help"):
+            with self.subTest(arg=arg):
+                result = subprocess.run(
+                    [sys.executable, str(Path(__file__).parents[1] / "check-layout.py"), arg],
+                    capture_output=True, text=True)
+                self.assertEqual(2, result.returncode)
+                self.assertIn("Usage:", result.stderr)
 
 
 if __name__ == "__main__":

@@ -44,7 +44,13 @@ Usage:  python3 probe_order32_weight13_spectrum.py [LIMIT]
 import sys
 from itertools import combinations
 
+if len(sys.argv) > 2:
+    raise SystemExit("usage: probe_order32_weight13_spectrum.py [LIMIT]")
 LIMIT = int(sys.argv[1]) if len(sys.argv) > 1 else 200_000
+if LIMIT < 33:
+    raise SystemExit(
+        f"LIMIT must be at least 33 (the first prime = 1 mod 32), got {LIMIT}: "
+        "a smaller limit makes the census empty")
 
 
 def is_prime(n):

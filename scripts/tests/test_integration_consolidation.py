@@ -24,6 +24,10 @@ surface_spec = importlib.util.spec_from_file_location(
     "library_surfaces", SCRIPT_DIR.parent / "update-library-surfaces.py")
 surfaces = importlib.util.module_from_spec(surface_spec)
 surface_spec.loader.exec_module(surfaces)
+remap_spec = importlib.util.spec_from_file_location(
+    "remap_downstream_imports", SCRIPT_DIR / "remap_downstream_imports.py")
+remap = importlib.util.module_from_spec(remap_spec)
+remap_spec.loader.exec_module(remap)
 
 
 class ConsolidationTests(unittest.TestCase):
@@ -98,10 +102,102 @@ class ConsolidationTests(unittest.TestCase):
         errors, _ = self.run_check()
         self.assertTrue(any("imports downstream/test source" in error for error in errors))
 
+    def test_canonical_import_of_downstream_source_on_continuation_line_is_rejected(self):
+        # A downstream module listed after a same-line module escaped the old
+        # single-line import regex, so the canonical/downstream boundary check
+        # never saw it. Same Lean import grammar as open PR #873 / #905 cover
+        # in the other import-list tools.
+        self.write("ArkLib/Base.lean",
+                   "module\npublic import ArkLib.Base\n"
+                   "  ArkLib.Research.ProximityGap.Client\n")
+        errors, _ = self.run_check()
+        self.assertIn("Canonical module imports downstream/test source: "
+                      "ArkLib/Base.lean -> ArkLib.Research.ProximityGap.Client", errors)
+
+    def test_imports_follow_continuation_lines(self):
+        source = (
+            "import ArkLib.Base\n"
+            "  ArkLib.Other\n"
+            "import\n"
+            "  ArkLib.Research.ProximityGap.Client\n"
+            "import ArkLib.Data.Bool\n"
+            "\n"
+            "  ArkLib.Data.Char\n"
+            "import all\n"
+            "  ArkLib.Data.String\n"
+            "open ArkLib.Data.Nat\n"
+            "theorem t : True := trivial\n"
+        )
+        self.assertEqual(consolidation.imports(source), [
+            "ArkLib.Base", "ArkLib.Other",
+            "ArkLib.Research.ProximityGap.Client",
+            "ArkLib.Data.Bool", "ArkLib.Data.Char", "ArkLib.Data.String"])
+
+    def test_imports_stop_at_command_starts_after_imports(self):
+        # Review follow-up on this PR: `attribute`, `export`, `deriving`,
+        # `syntax`, `macro_rules` and `@[...]` lines after an import were
+        # swallowed as module names, so a file naming a Research module in
+        # one of those commands was reported as importing it.
+        source = (
+            "import ArkLib.Base\n"
+            "attribute [simp] ArkLib.Research.ProximityGap.Client\n"
+            "export ArkLib.Research.ProximityGap.Client (x)\n"
+            "deriving instance Repr for ArkLib.Research.ProximityGap.Client\n"
+            "syntax \"foo\" : term\n"
+            "macro_rules | `(term|foo) => `(1)\n"
+            "@[simp] ArkLib.Research.ProximityGap.Client\n"
+            "@[simp]\n"
+            "def foo := 1\n"
+        )
+        self.assertEqual(consolidation.imports(source), ["ArkLib.Base"])
+
+    def test_imports_stop_at_notation_and_macro_command_starts(self):
+        # Review follow-up: scoped/local/notation/macro/elab/infix-family/
+        # initialize command starts after an import were likewise swallowed
+        # as module names.
+        for command in (
+                "scoped notation \"x\" => ArkLib.Research.ProximityGap.Client",
+                "local notation \"x\" => ArkLib.Research.ProximityGap.Client",
+                "notation \"x\" => ArkLib.Research.ProximityGap.Client",
+                "scoped instance : Inhabited Nat := ⟨0⟩",
+                "local instance : Inhabited Nat := ⟨0⟩",
+                "macro \"x\" : term => `(ArkLib.Research.ProximityGap.Client)",
+                "elab \"x\" : term => pure default",
+                "infixl:65 \" + \" => ArkLib.Research.ProximityGap.Client",
+                "infixr:65 \" + \" => ArkLib.Research.ProximityGap.Client",
+                "infix:65 \" + \" => ArkLib.Research.ProximityGap.Client",
+                "prefix:65 \"-\" => ArkLib.Research.ProximityGap.Client",
+                "postfix:65 \"!\" => ArkLib.Research.ProximityGap.Client",
+                "initialize ArkLib.Research.ProximityGap.Client"):
+            with self.subTest(command=command):
+                self.assertEqual(
+                    consolidation.imports("import ArkLib.Base\n" + command + "\n"),
+                    ["ArkLib.Base"])
+
+    def test_attribute_line_naming_research_module_is_not_an_import(self):
+        self.write("ArkLib/Research/ProximityGap/Client.lean",
+                   "import ArkLib.Base\n"
+                   "attribute [simp] ArkLib.Research.ProximityGap.Client\n")
+        errors, _ = self.run_check()
+        self.assertEqual(errors, [])
+
     def test_missing_renamed_module_is_reported(self):
         self.write("ArkLib/Research/ProximityGap/Client.lean", "import ArkLib.Retired\n")
         errors, _ = self.run_check()
         self.assertTrue(any("Missing local import" in error for error in errors))
+
+    def test_duplicate_module_name_from_dotted_file_is_reported(self):
+        self.write(
+            "ArkLib/Research/ProximityGap.Client.lean", "import ArkLib.Retired\n"
+        )
+        errors, _ = self.run_check()
+        self.assertTrue(
+            any(
+                "Duplicate local module source: "
+                "ArkLib.Research.ProximityGap.Client" in error
+                for error in errors
+            )
+        )
 
     def test_obsolete_local_roots_are_missing_imports_not_external_dependencies(self):
         for module in ("Research.Client", "ProximityPrize.Extensions.Proof", "ArkLibTest.Client"):
@@ -199,8 +295,10 @@ class LibrarySurfaceGenerationTests(unittest.TestCase):
                 "ArkLib/Extensions.lean": "-- generated extension umbrella\n",
                 "ArkLib/Extensions/Data/Proof.lean": "theorem extensionProof : True := trivial\n",
                 "ArkLib/Extensions/Deep/Nested.lean": "theorem nestedProof : True := trivial\n",
+                "ArkLib/Extensions/Café.lean": "theorem cafeProof : True := trivial\n",
                 "ArkLib/Compatibility/Proof.lean": "theorem compatibilityProof : True := trivial\n",
                 "ArkLib/Compatibility/Deep/Nested.lean": "theorem nestedCompat : True := trivial\n",
+                "ArkLib/Compatibility/Café.lean": "theorem cafeCompat : True := trivial\n",
                 "ArkLib/Downstream.lean": "-- generated downstream umbrella\n",
                 "ArkLib/Research/ProximityGap.lean": "import ArkLib.Base\n",
                 "ArkLib/Research/ProximityGap/Client.lean": "import ArkLib.Base\n",
@@ -236,8 +334,8 @@ class LibrarySurfaceGenerationTests(unittest.TestCase):
                     self.assertTrue(any(self.glob_matches(glob, module) for glob in generic))
             excluded = {
                 "ArkLib.Base", "ArkLib.ToMathlib.GHSZ02LargeNProof", "ArkLib.Extensions",
-                "ArkLib.Extensions.Data.Proof", "ArkLib.Extensions.Deep.Nested",
-                "ArkLib.Compatibility.Proof", "ArkLib.Compatibility.Deep.Nested",
+                "ArkLib.Extensions.Café", "ArkLib.Extensions.Data.Proof", "ArkLib.Extensions.Deep.Nested",
+                "ArkLib.Compatibility.Café", "ArkLib.Compatibility.Proof", "ArkLib.Compatibility.Deep.Nested",
                 "ArkLib.Downstream", "ArkLib.Research.ProximityGap",
                 "ArkLib.Research.ProximityGap.Client", "ArkLib.Tests.Client",
             }
@@ -258,13 +356,43 @@ class LibrarySurfaceGenerationTests(unittest.TestCase):
             self.assertEqual((root / "ArkLib.lean").read_text(),
                              "module\n\npublic import ArkLib.Base\n")
             self.assertEqual((root / "ArkLib/Extensions.lean").read_text(),
+                             # `é` is not a Lean identifier character, so
+                             # module_name guillemet-quotes the whole component;
+                             # the point is that it stays whole, not
+                             # git's octal-escaped `"Caf\303\251"` form.
+                             "import ArkLib.Extensions.«Café»\n"
                              "import ArkLib.Extensions.Data.Proof\n"
                              "import ArkLib.Extensions.Deep.Nested\n")
             self.assertEqual((root / "ArkLib/Downstream.lean").read_text(),
                              "import ArkLib.Extensions\n"
                              "import ArkLib.Compatibility.Deep.Nested\n"
-                             "import ArkLib.Compatibility.Proof\n")
+                             "import ArkLib.Compatibility.Proof\n"
+                             "import ArkLib.Compatibility.«Café»\n")
 
+    def test_module_name_quotes_non_identifier_components(self):
+        self.assertEqual(surfaces.module_name("ArkLib/Data/Proof.lean"),
+                         "ArkLib.Data.Proof")
+        self.assertEqual(surfaces.module_name("ArkLib/Foo-Bar/Baz.lean"),
+                         "ArkLib.«Foo-Bar».Baz")
+        self.assertEqual(surfaces.module_name("ArkLib/theorem.lean"),
+                         "ArkLib.«theorem»")
+        self.assertEqual(surfaces.module_name("ArkLib/123abc.lean"),
+                         "ArkLib.«123abc»")
+        # A dotted stem is ONE module component: with only
+        # ArkLib/Foo.Bar-Baz.olean present, `import ArkLib.«Foo.Bar-Baz»`
+        # succeeds under the pinned toolchain while the split form
+        # `import ArkLib.Foo.«Bar-Baz»` looks for ArkLib/Foo/Bar-Baz.olean.
+        self.assertEqual(surfaces.module_name("ArkLib/Foo.Bar-Baz.lean"),
+                         "ArkLib.«Foo.Bar-Baz»")
+
+
+class RemapFilterTests(unittest.TestCase):
+    def test_comment_between_import_and_module_still_reaches_the_lexer(self):
+        mapping = {"Old.Module": "ArkLib.Extensions.Old.Module"}
+        text = "import\n-- migrated module\nOld.Module\n"
+        self.assertTrue(remap.may_contain_mapped_import(text, mapping))
+        self.assertFalse(
+            remap.may_contain_mapped_import("import ArkLib.Base\n", mapping))
 
 if __name__ == "__main__":
     unittest.main()

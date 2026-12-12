@@ -21,6 +21,23 @@ from extract_lean_citations import extract_citations
 PAPERS_DIR = REPO_ROOT / "docs" / "kb" / "papers"
 SOURCES_DIR = REPO_ROOT / "docs" / "kb" / "sources"
 
+
+def paper_page_paths() -> list[Path]:
+    """Paper pages in the KB tree, whatever case the .md extension uses.
+
+    A page saved as ``Key.MD`` renders like any other paper page, so
+    globbing only ``*.md`` left it entirely unlinted: no bibkey check, no
+    required-heading check, and its key never counted as having a page.
+    """
+
+    if not PAPERS_DIR.is_dir():
+        return []
+    return sorted(
+        path
+        for path in PAPERS_DIR.iterdir()
+        if path.is_file() and path.suffix.lower() == ".md"
+    )
+
 REQUIRED_PAPER_HEADINGS = [
     "## At A Glance",
     "## What ArkLib Uses From This Paper",
@@ -34,7 +51,12 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> set[str]:
 
     if references_json.exists():
         payload = json.loads(references_json.read_text(encoding="utf-8"))
-        return set(payload.get("entries", {}))
+        entries = payload.get("entries") if isinstance(payload, dict) else None
+        if not isinstance(entries, dict):
+            raise ValueError(
+                f"{references_json} is missing an `entries` object; "
+                "regenerate it with sync_from_bib.py")
+        return set(entries)
     return {entry.key for entry in load_bib_entries(bib_path)}
 
 
@@ -50,7 +72,12 @@ def load_cited_keys(citations_json: Path) -> set[str]:
     if not citations_json.exists():
         return set()
     payload = json.loads(citations_json.read_text(encoding="utf-8"))
-    return set(payload.get("keys", {}))
+    keys = payload.get("keys") if isinstance(payload, dict) else None
+    if not isinstance(keys, dict):
+        raise ValueError(
+            f"{citations_json} is missing a `keys` object; "
+            "regenerate it with extract_lean_citations.py")
+    return set(keys)
 
 
 def extract_cited_keys(lean_root: Path, reference_keys: set[str]) -> set[str]:
@@ -60,12 +87,65 @@ def extract_cited_keys(lean_root: Path, reference_keys: set[str]) -> set[str]:
     return set(payload.get("keys", {}))
 
 
-def parse_frontmatter(text: str) -> dict[str, str]:
-    """Parse the top-level YAML frontmatter block with a minimal line-based parser."""
+def strip_yaml_comment(value: str) -> str:
+    """Drop a trailing YAML comment from a scalar value.
 
+    A comment starts at a ``#`` preceded by whitespace (or at the start of
+    the value); a ``#`` glued to a plain scalar, as in a URL fragment, is
+    part of the value. Inside a quoted scalar, ``#`` is literal text and
+    only a comment after the closing quote is dropped.
+    """
+
+    value = value.strip()
+    if value.startswith("#"):
+        return ""
+    if value[:1] in ("'", '"'):
+        quote = value[0]
+        index = 1
+        while index < len(value):
+            char = value[index]
+            if quote == '"' and char == "\\":
+                index += 2
+                continue
+            if char == quote:
+                if quote == "'" and value[index + 1 : index + 2] == "'":
+                    index += 2
+                    continue
+                rest = value[index + 1 :].strip()
+                if not rest or rest.startswith("#"):
+                    return value[: index + 1]
+                return value
+            index += 1
+        return value
+    for index in range(1, len(value)):
+        if value[index] == "#" and value[index - 1] in " \t":
+            return value[:index].rstrip()
+    return value
+
+
+def parse_frontmatter(
+    text: str, errors: list[str] | None = None, where: str = "frontmatter"
+) -> dict[str, str]:
+    """Parse the top-level YAML frontmatter block with a minimal line-based parser.
+
+    A repeated key is invalid frontmatter: the last value wins in the
+    returned mapping, but each repeat is appended to ``errors`` (when given)
+    so lint can report it instead of silently keeping only one value.
+    """
+
+    # A paper page saved with CRLF (or CR) endings has the same frontmatter;
+    # without this the delimiters never match and every field reads missing.
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    # A UTF-8 BOM (common from Windows editors) is not part of the
+    # delimiter, and the closing delimiter may be the last line of the
+    # file with no trailing newline or body after it; both are the same
+    # frontmatter, not a page with every field missing.
+    text = text.removeprefix("\ufeff")
     if not text.startswith("---\n"):
         return {}
     end = text.find("\n---\n", 4)
+    if end == -1 and text.endswith("\n---"):
+        end = len(text) - len("\n---")
     if end == -1:
         return {}
     block = text[4:end]
@@ -74,7 +154,10 @@ def parse_frontmatter(text: str) -> dict[str, str]:
         if not line or line.startswith(" ") or ":" not in line:
             continue
         key, value = line.split(":", 1)
-        fields[key.strip()] = value.strip()
+        key = key.strip()
+        if key in fields and errors is not None:
+            errors.append(f"Duplicate frontmatter key {key!r} in {where}")
+        fields[key] = _unquote_yaml_scalar(strip_yaml_comment(value))
     return fields
 
 
@@ -84,6 +167,55 @@ def is_quoted_yaml_scalar(value: str) -> bool:
     return len(value) >= 2 and (
         (value.startswith('"') and value.endswith('"')) or (value.startswith("'") and value.endswith("'"))
     )
+
+
+def _unquote_yaml_scalar(value: str) -> str:
+    """Strip YAML quoting so quoted and plain spellings compare equal.
+
+    Frontmatter already quotes some fields (``title: "..."``), so a quoted
+    ``bibkey`` or ``canonical_url`` is the same value as the plain spelling,
+    not a mismatch or a distinct URL.
+    """
+
+    if not is_quoted_yaml_scalar(value):
+        return value
+    inner = value[1:-1]
+    if value.startswith("'"):
+        return inner.replace("''", "'")
+    out: list[str] = []
+    index = 0
+    while index < len(inner):
+        if inner[index] == "\\" and index + 1 < len(inner) and inner[index + 1] in '"\\':
+            out.append(inner[index + 1])
+            index += 2
+        else:
+            out.append(inner[index])
+            index += 1
+    return "".join(out)
+
+
+def has_required_heading(text: str, heading: str) -> bool:
+    """True only for a line that is the heading itself.
+
+    A substring search also accepts "## At A GlanceXYZ" and a prose mention
+    of the heading, neither of which is the required section. A Markdown
+    ATX closing sequence ("## At A Glance ##") still counts.
+    """
+
+    for line in text.splitlines():
+        # Four or more leading spaces (or a tab) make an indented code
+        # block in CommonMark, not a heading, however the stripped text
+        # reads.
+        if line.startswith("    ") or line.startswith("\t"):
+            continue
+        stripped = line.strip()
+        if stripped == heading:
+            return True
+        if stripped.startswith(heading + " "):
+            closing = stripped[len(heading):].strip()
+            if closing and set(closing) == {"#"}:
+                return True
+    return False
 
 
 def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
@@ -97,7 +229,7 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
         if ":" not in line:
             continue
         key, value = line.split(":", 1)
-        value = value.strip()
+        value = strip_yaml_comment(value)
         if not key.strip() or not value or is_quoted_yaml_scalar(value):
             continue
         if ": " in value:
@@ -106,14 +238,133 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
     return errors
 
 
-def lint_source_metadata() -> list[str]:
-    """Lint source metadata YAML files for basic scalar safety."""
+def source_metadata_ok(path: Path) -> bool:
+    """True only for a regular file inside the KB sources tree.
+
+    An absolute path, or a directory, that merely exists is not source
+    metadata for the paper, however real the target is.
+    """
+
+    resolved = path.resolve()
+    return resolved.is_file() and resolved.is_relative_to(SOURCES_DIR.resolve())
+
+
+def parse_metadata_fields(
+    lines: list[str], errors: list[str] | None = None, where: str = "metadata"
+) -> dict[str, str]:
+    """Parse top-level ``key: value`` fields from a source metadata file.
+
+    Values are read like paper frontmatter: a trailing YAML comment is
+    dropped and quoting is removed, so ``bibkey: "K" # note`` reads ``K``.
+    A repeated key is invalid YAML, as in frontmatter: the last value
+    wins in the returned mapping, but each repeat is appended to
+    ``errors`` (when given) instead of silently keeping only one value —
+    otherwise a stale first ``bibkey`` hidden by a correct second one
+    passes lint while other YAML readers may take either.
+    """
+
+    fields: dict[str, str] = {}
+    for line in lines:
+        if not line or line[0] in " \t-#" or ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        key = key.strip()
+        if key in fields and errors is not None:
+            errors.append(f"Duplicate metadata key {key!r} in {where}")
+        fields[key] = _unquote_yaml_scalar(strip_yaml_comment(value))
+    return fields
+
+
+def lint_source_metadata(reference_keys: set[str]) -> list[str]:
+    """Lint source metadata YAML files for scalar safety and key identity.
+
+    Paper pages are rejected when their key has no BibTeX entry or their
+    ``bibkey`` disagrees with the file name; source metadata carries the
+    same key in its directory name and ``bibkey`` field, so it gets the
+    same checks instead of passing on scalar safety alone.
+    """
 
     errors: list[str] = []
     for metadata_path in sorted(SOURCES_DIR.glob("*/metadata.yml")):
         lines = metadata_path.read_text(encoding="utf-8").splitlines()
         errors.extend(lint_plain_yaml_scalars(metadata_path, lines))
+        key = metadata_path.parent.name
+        rel_path = metadata_path.relative_to(REPO_ROOT)
+        if key not in reference_keys:
+            errors.append(f"Source metadata without matching BibTeX key: {rel_path}")
+        bibkey = parse_metadata_fields(
+            lines, errors, rel_path.as_posix()
+        ).get("bibkey")
+        if bibkey != key:
+            errors.append(
+                f"Source metadata bibkey mismatch in {rel_path}: "
+                f"expected {key}, found {bibkey or '<missing>'}"
+            )
     return errors
+
+
+def without_fenced_blocks(text: str) -> str:
+    """Return the text with fenced code blocks removed.
+
+    A required heading quoted inside a ``` fence is example text, not a
+    heading the rendered page has, so it must not satisfy the check below.
+    An unterminated fence hides the rest of the file, as it does when
+    rendered. HTML comments are stripped for the same reason: a heading
+    inside `<!-- ... -->` is not on the rendered page either, and an
+    unterminated comment hides the rest of the file.
+    """
+    visible: list[str] = []
+    fence: tuple[str, int] | None = None
+    in_html_comment = False
+    for line in text.splitlines():
+        if fence is None:
+            # Strip HTML comment spans (possibly several per line, possibly
+            # spanning lines) before fence/heading detection, so a fence
+            # opener inside a comment cannot open a fence either.
+            kept: list[str] = []
+            rest = line
+            while rest:
+                if in_html_comment:
+                    end = rest.find("-->")
+                    if end == -1:
+                        rest = ""
+                    else:
+                        in_html_comment = False
+                        rest = rest[end + 3:]
+                else:
+                    start = rest.find("<!--")
+                    if start == -1:
+                        kept.append(rest)
+                        rest = ""
+                    else:
+                        kept.append(rest[:start])
+                        in_html_comment = True
+                        rest = rest[start + 4:]
+            line = "".join(kept)
+        stripped = line.lstrip()
+        run = 0
+        if stripped[:1] in ("`", "~"):
+            while run < len(stripped) and stripped[run] == stripped[0]:
+                run += 1
+        if fence is None:
+            if run >= 3:
+                fence = (stripped[0], run)
+                continue
+        else:
+            # Per CommonMark a fence closes only on a run of the same
+            # character at least as long as the opening run, so a
+            # four-backtick fence quoting a ``` example is not closed
+            # by the inner three-backtick lines. A closing fence also
+            # may not carry an info string: ``` notaclose is content.
+            if (
+                run >= fence[1]
+                and stripped[0] == fence[0]
+                and not stripped[run:].strip()
+            ):
+                fence = None
+            continue
+        visible.append(line)
+    return "\n".join(visible)
 
 
 def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], set[str]]:
@@ -123,8 +374,8 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
     warnings: list[str] = []
     page_keys: set[str] = set()
 
-    for paper_path in sorted(PAPERS_DIR.glob("*.md")):
-        if paper_path.name == "README.md":
+    for paper_path in paper_page_paths():
+        if paper_path.name.lower() == "readme.md":
             continue
         key = paper_path.stem
         page_keys.add(key)
@@ -132,14 +383,20 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
             errors.append(f"Paper page without matching BibTeX key: {paper_path.relative_to(REPO_ROOT)}")
 
         text = paper_path.read_text(encoding="utf-8")
-        if text.startswith("---\n"):
-            frontmatter_end = text.find("\n---\n", 4)
+        normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+        normalized = normalized.removeprefix("\ufeff")
+        if normalized.startswith("---\n"):
+            frontmatter_end = normalized.find("\n---\n", 4)
+            if frontmatter_end == -1 and normalized.endswith("\n---"):
+                frontmatter_end = len(normalized) - len("\n---")
             if frontmatter_end == -1:
                 errors.append(f"Paper page has unterminated frontmatter: {paper_path.relative_to(REPO_ROOT)}")
             else:
-                frontmatter_lines = text[:frontmatter_end].splitlines()
+                frontmatter_lines = normalized[:frontmatter_end].splitlines()
                 errors.extend(lint_plain_yaml_scalars(paper_path, frontmatter_lines))
-        frontmatter = parse_frontmatter(text)
+        frontmatter = parse_frontmatter(
+            text, errors, paper_path.relative_to(REPO_ROOT).as_posix()
+        )
         bibkey = frontmatter.get("bibkey")
         if bibkey != key:
             errors.append(
@@ -150,15 +407,16 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
         source_metadata = frontmatter.get("source_metadata")
         if source_metadata:
             resolved = (paper_path.parent / source_metadata).resolve()
-            if not resolved.exists():
+            if not source_metadata_ok(resolved):
                 errors.append(
                     f"Missing source_metadata target in {paper_path.relative_to(REPO_ROOT)}: {source_metadata}"
                 )
         else:
             warnings.append(f"Paper page missing source_metadata: {paper_path.relative_to(REPO_ROOT)}")
 
+        visible_text = without_fenced_blocks(text)
         for heading in REQUIRED_PAPER_HEADINGS:
-            if heading not in text:
+            if not has_required_heading(visible_text, heading):
                 errors.append(
                     f"Paper page missing required heading in {paper_path.relative_to(REPO_ROOT)}: {heading}"
                 )
@@ -171,8 +429,8 @@ def lint_duplicate_canonical_urls() -> list[str]:
 
     seen: dict[str, Path] = {}
     errors: list[str] = []
-    for paper_path in sorted(PAPERS_DIR.glob("*.md")):
-        if paper_path.name == "README.md":
+    for paper_path in paper_page_paths():
+        if paper_path.name.lower() == "readme.md":
             continue
         frontmatter = parse_frontmatter(paper_path.read_text(encoding="utf-8"))
         url = frontmatter.get("canonical_url")
@@ -237,7 +495,7 @@ def main() -> int:
 
     errors, warnings, page_keys = lint_paper_pages(reference_keys)
     errors.extend(lint_duplicate_canonical_urls())
-    errors.extend(lint_source_metadata())
+    errors.extend(lint_source_metadata(reference_keys))
 
     missing_cited_pages = sorted(cited_keys - page_keys)
     if args.strict_cited_pages and missing_cited_pages:

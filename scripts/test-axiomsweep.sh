@@ -163,6 +163,15 @@ expect_status 2 conflicting-flags \
     --check --update-baseline --baseline "$EMPTY_BASELINE"
 expect_status 2 unknown-flag \
   ./scripts/lake-locked.sh exe axiomsweep --bogus
+# A value-taking flag must not swallow the next flag: `--out --check` used to
+# write the report to a file named `--check` and exit 0 without checking.
+expect_status 2 out-swallows-check \
+  ./scripts/lake-locked.sh exe axiomsweep --root AxiomSweepTestFixtures.Clean \
+    --out --check
+expect_status 2 baseline-swallows-check \
+  ./scripts/lake-locked.sh exe axiomsweep --baseline --check
+expect_status 2 root-swallows-check \
+  ./scripts/lake-locked.sh exe axiomsweep --root --check
 expect_status 2 bad-root \
   ./scripts/lake-locked.sh exe axiomsweep --root NoSuchModule --check --baseline "$EMPTY_BASELINE"
 expect_status 2 unwritable-out \

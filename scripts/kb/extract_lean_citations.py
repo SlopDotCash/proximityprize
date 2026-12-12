@@ -7,6 +7,7 @@ import argparse
 from pathlib import Path, PurePosixPath
 import json
 import re
+import sys
 
 from common import (
     DEFAULT_BIB_PATH,
@@ -24,23 +25,76 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
 
     if references_json.exists():
         payload = json.loads(references_json.read_text(encoding="utf-8"))
-        entries = payload.get("entries", {})
+        entries = payload.get("entries") if isinstance(payload, dict) else None
+        if not isinstance(entries, dict):
+            # A malformed export must not degrade into char-by-char keys
+            # (entries="abc") or an empty key set that writes an empty
+            # citation map over the good one.
+            raise ValueError(
+                f"{references_json} is missing an `entries` object; "
+                "regenerate it with sync_from_bib.py")
         return sorted(entries)
     return sorted(entry.key for entry in load_bib_entries(bib_path))
 
 
-def build_pattern(keys: list[str]) -> re.Pattern[str]:
-    """Build the citation-matching regex for the known key set."""
+def reference_source(path: Path) -> str:
+    """Repo-relative source path, or the absolute path if outside the repo."""
+    try:
+        return path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
 
-    escaped_keys = sorted((re.escape(key) for key in keys), key=len, reverse=True)
-    return re.compile(r"\[(" + "|".join(escaped_keys) + r")\]")
+
+# The shared Lean lexer lives in scripts/, one level above this module
+# (same convention as extract_declarations.py).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import lean_lexer  # noqa: E402
+
+BRACKET_SPAN_RE = re.compile(r"\[([^\[\]]*)\]")
+
+
+def mask_literals(text: str) -> str:
+    """Blank string/char literal characters, keeping comments and code.
+
+    A bracketed key inside a literal (`def s := "[Smith2020]"`) is data,
+    not a citation; citations live in comments and docstrings, which stay
+    visible. Newlines are kept so offsets do not shift.
+    """
+
+    kind = bytes(lean_lexer.lex(text).kind)
+    keep = kind.translate(bytes.maketrans(
+        bytes([lean_lexer.CODE, lean_lexer.COMMENT, lean_lexer.LITERAL]),
+        b"\x01\x01\x00"))
+    return lean_lexer.blank(text, keep)
+
+
+def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
+    """Keys cited in a bracket group of ``text``.
+
+    A key counts when it is the leading token of a comma- or semicolon-separated
+    segment inside a ``[...]`` group. Besides the bare ``[KEY]`` form this
+    catches locator citations (``[KEY Thm 1.1]``, ``[KEY, Claim 5.4]``) and
+    multi-key lists (``[KEY1, KEY2]``), which a bare-``[KEY]`` match misses.
+    Groups are matched without nested brackets, so an unbalanced ``[`` in prose
+    cannot swallow a later citation; unbracketed prose mentions of a key are
+    out of scope.
+    """
+
+    cited: set[str] = set()
+    for match in BRACKET_SPAN_RE.finditer(text):
+        for segment in re.split(r"[,;]", match.group(1)):
+            token = segment.strip().split(None, 1)[0] if segment.strip() else ""
+            if token in keys:
+                cited.add(token)
+    return cited
 
 
 def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[str, object]:
     """Scan Lean files and build file-to-key and key-to-file maps."""
 
     roots = [lean_roots] if isinstance(lean_roots, Path) else lean_roots
-    pattern = build_pattern(keys)
+    key_set = set(keys)
     file_map: dict[str, list[str]] = {}
     key_map: dict[str, list[str]] = {key: [] for key in keys}
 
@@ -48,12 +102,32 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
         ((lean_file, root.parent) for root in roots for lean_file in root.rglob("*.lean")),
         key=lambda pair: PurePosixPath(pair[0].as_posix()),
     )
+    seen_files: set[Path] = set()
     for lean_file, base in files:
+        # Overlapping roots (e.g. ArkLib and ArkLib/Research) reach the same
+        # file twice under different relative paths; count it once.
+        resolved = lean_file.resolve()
+        if resolved in seen_files:
+            continue
+        seen_files.add(resolved)
         text = lean_file.read_text(encoding="utf-8")
-        citations = sorted(set(match.group(1) for match in pattern.finditer(text)))
+        # Lexing every file is the expensive path; only files whose raw
+        # text mentions a bracketed key can lose a citation to masking.
+        citations = sorted(extract_bracket_keys(text, key_set))
+        if citations:
+            citations = sorted(
+                extract_bracket_keys(mask_literals(text), key_set))
         if not citations:
             continue
         rel_path = lean_file.relative_to(base).as_posix()
+        if rel_path in file_map:
+            # Two distinct roots can claim the same relative path
+            # (a/ArkLib/Foo.lean and b/ArkLib/Foo.lean). The payload
+            # cannot represent both: overwriting would drop one file's
+            # citations while key_map double-counts the shared path.
+            raise ValueError(
+                f"Lean roots produce the same citation path {rel_path!r} "
+                f"for different files; scan them separately")
         file_map[rel_path] = citations
         for key in citations:
             key_map[key].append(rel_path)
@@ -109,14 +183,17 @@ def main() -> int:
 
     args = parse_args()
     lean_roots = [root.resolve() for root in args.lean_root]
+    missing = [root for root in lean_roots if not root.is_dir()]
+    if missing:
+        raise SystemExit(
+            "Missing lean roots: " + ", ".join(str(root) for root in missing)
+        )
     references_json = args.references_json.resolve()
     bib_path = args.bib.resolve()
     keys = load_reference_keys(references_json, bib_path)
     payload = extract_citations(lean_roots, keys)
-    payload["reference_source"] = (
-        references_json.relative_to(REPO_ROOT).as_posix()
-        if references_json.exists()
-        else bib_path.relative_to(REPO_ROOT).as_posix()
+    payload["reference_source"] = reference_source(
+        references_json if references_json.exists() else bib_path
     )
     write_json(args.output.resolve(), payload)
     print(

@@ -1,0 +1,165 @@
+# Testing proof strategies for the prime-field Paley conjecture
+
+The goal is one bound uniform in the choice of prime and both subsets. Write $\chi$ for the quadratic character, including $\chi(0)=0$. For each $\epsilon>0$ we seek $\delta>0$ such that
+$$
+ \left|\sum_{a\in A,b\in B}\chi(a-b)\right|\le p^{-\delta}|A||B|
+ \qquad(|A|,|B|\ge p^\epsilon,\ p\text{ sufficiently large}).
+$$
+This is the quadratic case of [Kim, Yip and Yoo, Conjecture 2.12](https://arxiv.org/html/2309.09124v3#S2.SS4). **This goal remains open in the repository.** A bound on cliques gives a useful test in the most biased case. The conjecture also has to rule out biases tending to zero more slowly than every negative power.
+
+## What the prize work supplies
+
+The list problem points to a statistic that retains the actual signs. Puncture the binary words $x\mapsto\chi(x+b)$ to an arbitrary set $U$, completing a zero by one. A signed row sum records agreement with a binary center. A uniform bound on the number of distinct near-half agreements at **every** center, even after merging identical punctured words, would suffice. The [list equivalence](paley-labeled-row-decoding.md) proves this including the collisions. The operational Reed–Solomon formulas concern a different code. The [support comparison](paley-support-ranks.md) exhibits identical coding ranks with different quadratic discrepancy.
+
+The most useful reduction from our point of view is the [four-site criterion](paley-four-site-rank.md). For a single set $X$, each failed four-column swap in $[I\mid P_X]$ over the ternary field contributes to a count $N$. If $n=|X|$, the exact signed fourth trace is
+$$
+ \operatorname{tr}((P_X P_X^*)^2)=n(n-1)(2n-3)
+              +32\chi(-1)\left(N-\binom n4/4\right).
+$$
+A large rectangle forces a large trace. To prove the conjecture it suffices to save any fixed power of $p$ over $n^4$ for this trace at arbitrarily small polynomial sizes. It is especially useful that signs from projective changes of coordinates cancel in a trace. This makes it possible to use different coordinate systems without averaging away the desired quantity.
+
+## Experiments in proving the missing estimate
+
+### 1. Simultaneous signed interpolation
+
+**Proposal.** The signed interpolation determinants work for every width, puncturing and vertex signing. Perhaps a large eigenvector spends more degree across its level sets than the separate inequalities suggest.
+
+**Outcome.** Sorting the response, then integrating the optimal prefix costs, gives a squared operator cap $(1/2+\log(3)/4+o(1))n^2$ for $n\sim\sqrt p$. It cuts the upper singular proportion for $p\equiv1\bmod4$ to $0.738152+o(1)$, still far above $1/4$. For $|A||B|\le(p-1)/2$ every entrywise sign matrix passes these local inequalities even when all widths and restrictions are tested. That refutes the proposed implication from the inequalities alone. [Derivation, Lean endpoint and obstruction](paley-prefix-operator.md)
+
+### 2. Keep the coefficients left after interpolation
+
+**Proposal.** Two interpolants built from overlapping sites cannot spend their degrees independently. For a clique, expand the quotient after all forced roots are removed. The first Taylor coefficients at each site give differential equations. If the quotient degree is small, the pointwise equations become global. Testing them at the *other* roots should force the quotient to have impossible multiplicities. For a transitive tournament one can move the cut, retaining the logarithmic derivatives at every shared exterior site.
+
+**Outcome.** For $p\equiv1\bmod4$ and clique size $n\ge6$ the [residual argument](paley-clique-residual-jets.md), [odd coefficients and infinity](paley-clique-odd-jets.md) and [short quotient calculation](paley-clique-short-quotient.md) give $2n^2-n+10\le p$. The comparison is to [Cochrane, Yip and Yoo, Corollary 4.6](https://arxiv.org/pdf/2608.02568#page=23), which forces residual degree at least four. The use of interpolation and differential identities is shared with that work. The distinguishing steps here are testing a variable-degree residual at every geometric pole and recentering its odd coefficients. This comparison does not establish bibliographic priority.
+
+For $p\equiv3\bmod4$, [coupling shifted windows](paley-tournament-cuts.md) gives $n(n+1)\le2p+10$ for a projective set with zero singular four-sets, and an improvement from more windows. A separate stability argument forces a positive singular fraction already for $n/\sqrt p\to c>\sqrt2$. A single inconsistent sign can remove the high multiplicity of a root of the clique interpolant. Thus the exact polynomial argument has no immediate implication for a small signed bias.
+
+### 3. Impose simultaneous compatibility of the puncturings
+
+**Proposal.** After fixing two sites, all Mellin coefficients of the distribution of cross-ratios are constrained by positive semidefiniteness. Fixing more sites should detect an extreme fourth trace if these local tests determine how to assemble a single domain.
+
+**Outcome.** Even conditioning on logarithmically many sites leaves a system of fractional moments with extreme fourth trace. The two-site spectral reduction is checked in Lean. At $p=83$ a finite test admits ten sites with zero singular mass through three anchors, while actual sets have at most nine. [Spectral reduction, proof and exact witnesses](paley-anchored-mellin-tests.md)
+
+A stronger version asks whether every obstruction is caused by accidental algebraic coincidences. A [greedy selection theorem](paley-generic-restriction.md) allows a true biased rectangle to be restricted at very low cost until all sufficiently short algebraic relations are absent. In particular its four-site orbits are unique, and in every projective chart one can delete boundedly many sites to make sums and products of a fixed length unique up to permutation. Crucially, the same restrictions on which small sets may have nonzero mass are also consistent with the fractional countermodel. This refutes another proposed route through local compatibility. The selection theorem is useful independently because it reduces the general problem to domains with these properties.
+
+### 4. Use the geometry of the actual lifts
+
+**Proposal.** After squaring twice, the determinant of a pair of primitive row lifts specifies an integer lattice for the two character arguments. Its multiplier gives a family of correlations. Count how often each lattice can arise before applying multiplicative Parseval. This retains the dependence on the placement that is lost when all shifts are completed in the finite field.
+
+**Outcome.** On dense subsets of the rational height-$H$ grid with $p^\epsilon\le H\le\lceil\sqrt p\rceil$ the fourth trace is $O_\xi(p^\xi H^6)$ at every odd prime. Relative to the trivial scale $H^8$ this suffices. The argument uses the external [Dirichlet zero-free theorem and verification record](https://math.mit.edu/~drew/grh/). The [Mellin estimates](paley-short-twisted-intervals.md), [lattice count and operator proof](paley-rational-height-operator.md) and [arbitrary-row variants](paley-height-arbitrary-rows.md) are written deductions. The external formalization is separate from the local Lean dependency graph.
+
+**Why a covering proof fails.** The rational grid bound deteriorates when one keeps only a few sites from a large grid. For example, on the good sets above a grid of height $c m^{1/4}$ contains at most three sites in every chart. For a more general obstruction to summing over projective covers see the [counting argument for orbits](paley-orbit-covering-barrier.md). No argument here forces a biased set into a chart with sufficiently dense lifts.
+
+### 5. Recover the configuration from its unweighted cross-ratios
+
+**Proposal.** Once accidental multiplicative identities between three cross-ratios are absent, the unweighted support itself might remember the charts of the original set. If so, one could replace a uniform fourth-moment estimate by cancellation in a single structured character sum.
+
+**Outcome.** This gives a [two-way criterion](paley-ratio-support.md). Quotients that are themselves ratios reveal exactly which pairs have a common ordered base triple. Maximal cliques in that graph are the normalized charts. Conversely three local tests on an abstract support make the average of its quadratic character the true average of signed four-site counts over a family of actual domains. A disjoint union construction shows that even the exact number of ratios, all the symmetries and logarithmically large components do not suffice. A power saving when the components have polynomial size is the missing assertion.
+
+### 6. Amplify using rational combinations of independent sites
+
+**Proposal.** Replace a site by a rational function of two or more sites. A formula carrying the old sign products to the new sign up to vertex weights could enlarge the sets before using a complete moment.
+
+**Outcome.** The [rational amplification argument](paley-rational-amplification.md) rules out that universal rational identity except for a common fractional-linear change of single sites. It also gives cancellation for most charts whenever a mixed odd factor of the new sign moves under projectivities. This includes every rational output genuinely involving two sites against any nonconstant bounded-degree rational output on independent inputs. Three-site equivariant maps escape the chart argument. A square-field example has full signed bias and satisfies the typical-chart estimates. Independent changes of chart on the original edges leave only matched pair diagonals invariant, excluding even approximate uniform transfer by genuinely multi-input rational rules. Prime-field information is needed beyond those tests.
+
+**Further result.** For a single shared parameter, the [rational family classification](paley-rational-families.md) identifies common projective postcomposition as the exact obstruction to cancellation for every fixed mask. Higher traces give power savings for every bounded-degree nonlinear rational function following a typical additive shift. The argument gives no improvement for an unmodified difference.
+
+### 7. Replace interpolation by an equation for a logarithmic derivative
+
+**Proposal.** Once the quotient has degree at least four, keep the remainders after interpolation at the residual roots. They should give a differential equation of small coefficient degree for the logarithmic derivative. Its many poles should then force polynomial identities in an independent variable.
+
+**Outcome.** This gives a [growing residual improvement for cliques](paley-clique-riccati.md). The local equations exclude multiple roots and bound the residues at the remaining quotient roots. Their sum is too small for the coefficient fixed at infinity. An additional integer congruence handles the largest exceptional factor. The preliminary gain of $c p^{1/6}$ leads to a stronger inequality $5p\ge10n^2-4n+35$ for all sufficiently large eligible primes. The key steps are counting the vanishing orders at repeated roots, handling a quartic with two possible multiplicities, using the seventh centered coefficient on the quintic and comparing two quadratic equations when the determinant vanishes. The argument requires exact pair signs to start the interpolation, so a uniform estimate for signed rectangles remains separate.
+
+### 8. Test the full row against a family of symmetric polynomials
+
+**Proposal.** The central signed interpolation determinant splits at field shifts. Express the other widths as functions of the same row. Use the additional vanishing at balanced rows to consume the degree that could otherwise pay for rare, highly biased rows.
+
+**Outcome.** A [staircase Schur identity](paley-staircase.md) couples every width to the central determinant and gives exact orders in terms of Euclidean remainders. The extra vanishing depends on the site labels. A [fractional model](paley-symmetric-multiplicity.md) can put polynomial mass on the all-positive row while matching all marginals on any fixed number of sites, all separate signed budgets and all bounded-degree symmetric multiplicity tests. These tests omit how the individual shifts fit together.
+
+### 9. Keep the integer lift of an entire codeword
+
+**Proposal.** Every signed response, including its value at infinity, reduces modulo $p$ to the half-rate projective Reed–Solomon code. If short integral lifts have a rigid enough form, the positions of the large entries might be controlled intrinsically.
+
+**Outcome.** The [orthogonal basis and parity criterion](paley-integral-rs.md) retain all the information. The conjecture is equivalent to a bound on the sum of squares at coordinates whose parity differs from the normalized squared norm. This equivalence is sensitive to using the prime field. The [Lee weight argument](paley-lee.md) classifies a range of very short words, while [rounding and the fourth moment](paley-integral-concentration.md) reduce bounded absolute sums to a bounded part and a possible obstruction at the square-root scale. General signed sets of polynomial size need not have bounded absolute sum divided by $p$, so the argument does not give the required concentration bound.
+
+### 10. Combine all thresholds after reducing a doubled word
+
+**Proposal.** A determinant with repeated columns vanishes for trivial reasons. First divide the alternant by its Vandermonde with all variables independent. The resulting Schur polynomial still has a degree budget after identifying repeated variables, and its elementary symmetric functions of index below $p$ ignore a batch of $p$ identical constant signs. This gives access to the centered residues of the row sums. Doubling before centering makes the parity cost small enough to sum the estimates.
+
+**Outcome.** The [periodic staircase bound](paley-periodic-staircase.md) eliminates the unbounded branch of the rounding argument for every fixed $K$. It gives a [classification above twice the prime](paley-lee-gaps.md), including all exact offsets near $2p$. The obstacle for discrepancy is quantitative. When $n$ columns are signed, the lower bound can be of order $p\log n$, whereas the absolute sum can be of order $p\sqrt n$. Even near this latter size the total squared norm budget $pn$ can accommodate $n$ entries of magnitude comparable to $n$ when $n^2=o(p)$. The new argument concerns all rows together.
+
+### 11. Keep every coefficient vector, and force the row counts to be integers
+
+**Proposal.** The periodic bound can be applied after division by two in the prime field. On a set of even size, sign sums become small integers off the zero rows and residues near half the prime on those rows. Their parity records the product of the signs. This gives a chance to constrain prescribed energy from complete products. A second possibility is to rule out a false configuration by testing every modular linear combination of the chosen columns.
+
+**Outcome.** Two neighboring thresholds give a [joint inequality](paley-branch-energy.md) with equality at $p=17$ and six columns. The trace may be small, in which case the bound on prescribed energy is too weak. Worse, a [model with integer row counts](paley-integer-model.md) passes the entire family of periodic truncation inequalities, retains all the true zero rows and every bounded marginal up to a prescribed order, and still contains a polynomial-size all-positive rectangle. Its construction uses binary trace characters on blocks of rows and exact corrections on sign cubes. Neither the interpolation of each column at the named shifts nor the full matrix extension is enforced.
+
+### 12. Transfer binary support to odd projections
+
+**Proposal.** Replace a large Walsh coefficient by an exact relation over a binary quadratic residue code. Convolving a word with its nonsquare dilate forces every projection in half the directions to have odd counts. The reversed polynomial of a grid then has a square quotient. This halves the degree one needs to compare against the number of directions.
+
+**Outcome.** The [projection argument](paley-local-degree.md) improves the leading square-root constant for the minimum distance of the prime-length binary codes to $\sqrt2$. Using three colors gives a corresponding $\sqrt3$ for the quaternary codes in the other two prime classes. Keeping the mixed coefficients past the interpolation gap [classifies equality and bounds complete split character sums](paley-odd-equality.md). The latter bound still allows all of a small prescribed set of rows to have the same sign. An arbitrary biased real sign matrix has no known implication of this kind for the convolution parity. The improvement applies to the coding and local-degree questions.
+
+### 13. Control every partner by completing the space of forms
+
+**Proposal.** A rational map is obtained from a pencil of binary forms. Two different columns determine the pencil. Instead of sampling the partner, sum a high power of the correlation over the whole pencil and then sum over pencils. The complete calculation can be done over extension fields, using the split character estimates from the repository.
+
+**Outcome.** The [pencil moment bound](paley-pencil-moments.md) gives a power saving on a prescribed domain after almost every rational map of any fixed degree at least two. It works simultaneously for every polynomial-size partner chosen after the map. To transfer it back, multiply the original two linear forms by a common factor. In degree $h$ there are about $p^{h-1}$ such copies. The total moment bound still allows about $p^h$ exceptional pairs, leaving a factor of $p$ in the bound on the original moment.
+
+### 14. Look for a single row at an original root
+
+**Proposal.** In the symmetric sum kernel, choose a fixed-size subset with maximum total sum. If one row is small, changing that row for an exterior point controls the sum from the exterior point to the entire subset. Remove the subset and iterate. Opposite translations and a common dilation should then transfer a single test domain to all rectangles.
+
+**Outcome.** The [one-row theorem](paley-one-row.md) proves this reduction with a deterministic error term. It suffices to choose one domain of size at least $p^{1-\beta}$ without opposite pairs and find one small internal row on each of its $\lceil p^\beta\rceil$-subsets, for arbitrarily small fixed $\beta$. The domain may lie entirely in the squares. This gives a vanishing resultant to prove for divisors of $X^{(p-1)/2}-1$. Detecting large rows by multiplication and rounding produces a polynomial of degree exactly $p-1$ as soon as one exceptional row exists. It cannot force the vanishing by a low-degree argument.
+
+### 15. Compare moments in the first four extension fields
+
+**Proposal.** A single bad complete sum has many possible spectra. Requiring its second, third and fourth extension sums to come from the same spectrum restricts them. Products of complete sums have known average signs because the sampled tuple has even length. This suggests optimizing the variance of a linear combination of the first two powers of each normalized eigenvalue.
+
+**Outcome.** The [four-trace calculation](paley-four-traces.md) lowers the linear coefficient, for example from $63$ to $13$ at the tenth moment. It pays more for tuples with all multiplicities even. A linear remainder still permits large bias below the square-root scale. Also, [pulling a set back through a random split quadratic map](paley-pencil-moments.md#why-neither-quantifier-can-be-strengthened-by-this-average) preserves all the original responses up to small additive error. The quantifier fixing the input before choosing the map is essential.
+
+### 16. Keep just one sign in the row test
+
+**Proposal.** Restrict the affine dilations to the quadratic class making the desired cross sum positive. If the two internal terms can be controlled independently of the original sets, polarization will no longer require a lower bound on their internal sums.
+
+**Outcome.** The extra term in the [signed average](paley-one-sided.md) is a difference kernel evaluated on squares of the output labels. Taking a domain without opposite pairs makes squaring injective and bounds this cost spectrally. It now suffices to find one row below a positive threshold on each admissible subset. Sets with bounded-degree coincidences can be excluded. The missing inequality still has to hold uniformly over the remaining sets.
+
+### 17. Retain the entire histogram of each small group of columns
+
+**Proposal.** Keep the actual prime-field labels, all signs including zeros, and the precise law for sampling an ordered tuple from an unknown set. One might hope that positivity on all observations involving logarithmically many columns would rule out too many very large responses.
+
+**Outcome.** The [signed sampling example](paley-signed-sampling.md) keeps these local laws consistent, including arbitrarily rare observations. It achieves a power of $p$ in the sum of the normalized even powers. The obstruction fails positivity on the square of a sum over all columns, even though every individual summand in that expansion has a valid joint law. This separates local distributional checks from global constraints on one set.
+
+### 18. Build the actual scalar list on a folded line
+
+**Proposal.** Use the coefficient of $X^k$ to prescribe the sum of a $k+1$-site locator. Put the marker labels in a separate interval far enough from the root labels to force exactly one replacement. The zero evaluation site allows this construction on an ordinary finite grid.
+
+**Outcome.** The [scalar list identity](paley-folded-list.md) counts exactly one listed word for each positive entry of an internal row. Its support witnesses failure of a joint explanation. The same construction works for any initial set of roots, even one giving maximal lists at every challenge in the test interval. Every pair of members of a list attains the pairwise hit bound. The missing estimate must use the specified quadratic roots and the restriction to challenges in the marker set.
+
+### 19. Test global squares involving both sets of labels
+
+**Proposal.** For each column use an indicator that it is constantly positive on the selected set. Force positivity of the square of any polynomial of bounded degree in these indicators and the site indicators together. This can see interactions among every pair of sites and columns, without first choosing a small group of labels.
+
+**Outcome.** The [joint moment construction](paley-joint-positivity.md) prescribes the first $2d$ factorial moments of the number of constant columns by a signed combination of actual experiments. In the matrix indexed by mixed monomials, each nonconstant expansion term saves a square root after fixing all but two labels. For $\beta<1/(8d)$ this gives positivity on squares up to the stated degrees while preserving a large expected number of constant columns. The variance of its $(d+1)$st power is negative. The obstruction depends on $d$ and does not cover all possible degrees at fixed $\beta$.
+
+### 20. Discard concentrated products of the root labels
+
+**Proposal.** Squaring a row tests the character of $(x+y)(x+z)$. If a small number of highly repeated products drive the imbalance, a bound for collisions should remove that explanation. This uses the integer labels of the roots in each list.
+
+**Outcome.** The [point-plane argument](paley-root-products.md) shows that a bias larger than every inverse power survives deleting $n^{3/2-\gamma}$ chosen product values on almost all of the rows, for each fixed $0<\gamma<1/2$. The corresponding assertion fails over quadratic subfields. The energy estimate bounds concentration of the products in a prime field, but a spread-out distribution can still give too much weight to squares. Uniform cancellation in the remaining sum is open.
+
+### 21. Charge the diagonal to the original responses
+
+**Proposal.** The Gram matrix contains a large diagonal even if there are no large responses. Test against odd powers of the column means, then use the tangent at each product of means to account for the diagonal. In the extension-field calculation put the first trace on the lower harmonic. This keeps the degree small on exceptional tuples and exposes a fourth moment in which repeated labels contribute positively on average.
+
+**Outcome.** The [empirical transfer and four-trace bound](paley-gram-transfer.md) give $S_r^2+S_{2r}\le V_r$ and save a factor $p$ in the earlier error. At tuple length six the entire linear remainder cancels, but the error leaves a response bound of order $(p/m)^{3/2}$. For large fixed $r$ the linear remainder still allows $S_r$ of order $\sqrt p$. The two useful features occur at different orders.
+
+### 22. Complete the family exactly at the interpolation threshold
+
+**Proposal.** At $2r$ distinct points, the values of forms of degree $2r-2$ have just one parity check. Evaluate the character sum on that hyperplane exactly. Lower-degree forms can be retained by multiplying them by squares. This tests whether the cancellation at six sites can work at every order.
+
+**Outcome.** The [parity-check calculation](paley-parity-check.md) cancels the leading term at every order, with error $O_r(1+(p/m)^r)$ for the Gram moment. The cost comes from all-even tuples, which force every form avoiding the sampled sites to contribute positively. At order four the identity separates split and irreducible quadratics for arbitrary signed weights and gives $V_2\le(5+o(1))p^2/m^2$. High orders in this completion have larger errors on sparse domains.
+
+## The remaining mathematical question
+
+Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

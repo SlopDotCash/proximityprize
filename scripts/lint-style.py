@@ -36,6 +36,7 @@ from pathlib import Path
 import sys
 import re
 import shutil
+import traceback
 
 ERR_COP = 0 # copyright header
 ERR_MOD = 2 # module docstring
@@ -120,6 +121,10 @@ def annotate_comments(enumerate_lines):
             (nesting_depth > 0 or line.rstrip().endswith("-/"))
         yield line_nr, line, *rem, in_comment
 
+_CHAR_LITERAL_RE = re.compile(r"'(?:\\(?:[\\\"'nrt]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4})|[^\\])'")
+_RAW_STRING_RE = re.compile(r'r(#*)"')
+
+
 def annotate_strings(enumerate_lines):
     """
     Take a list of tuples of enumerated lines of the form
@@ -127,39 +132,78 @@ def annotate_strings(enumerate_lines):
     and return a list of
     (line_number, line, ..., True/False)
     where lines have True attached when they are in strings.
+
+    The scan is lexical, not a quote count: a `"` inside a `--` line
+    comment, a `/- ... -/` block comment (nested), a character literal
+    (`'"'`), or a raw string does not open or close a string literal.
+    Counting those quotes flipped the state, so a forbidden `set_option`
+    after such a line was classified as string text and escaped ERR_OPT.
+    A line is flagged when it starts inside a string or contains string
+    delimiters/content, so checks skip it as before.
     """
     in_string = False
-    in_comment = False
+    raw_hashes = None  # hashes of an open raw string, if any
+    comment_depth = 0
     for line_nr, line, *rem in enumerate_lines:
-        # ignore comment markers inside string literals
-        if not in_string:
-            if "/-" in line:
-                in_comment = True
-            if "-/" in line:
-                in_comment = False
-        # ignore quotes inside comments
-        if not in_comment:
-            # crude heuristic: if the number of non-escaped quote signs is odd,
-            # we're starting / ending a string literal
-            if line.count("\"") - line.count("\\\"") % 2 == 1:
-                in_string = not in_string
-            # if there are quote signs in this line,
-            # a string literal probably begins and / or ends here,
-            # so we skip this line
-            if line.count("\"") > 0:
-                yield line_nr, line, *rem, True
+        flagged = in_string or raw_hashes is not None
+        i = 0
+        while i < len(line):
+            if raw_hashes is not None:
+                close = '"' + raw_hashes
+                j = line.find(close, i)
+                if j < 0:
+                    i = len(line)
+                else:
+                    raw_hashes = None
+                    i = j + len(close)
                 continue
             if in_string:
-                yield line_nr, line, *rem, True
+                if line[i] == "\\":
+                    i += 2
+                elif line[i] == '"':
+                    in_string = False
+                    i += 1
+                else:
+                    i += 1
                 continue
-        yield line_nr, line, *rem, False
+            if comment_depth:
+                if line.startswith("/-", i):
+                    comment_depth += 1
+                    i += 2
+                elif line.startswith("-/", i):
+                    comment_depth -= 1
+                    i += 2
+                else:
+                    i += 1
+                continue
+            if line.startswith("--", i):
+                break
+            if line.startswith("/-", i):
+                comment_depth = 1
+                i += 2
+                continue
+            raw = _RAW_STRING_RE.match(line, i) if line[i] == "r" else None
+            if raw and not (i and (line[i - 1].isalnum() or line[i - 1] in "_'!?")):
+                raw_hashes = raw.group(1)
+                flagged = True
+                i = raw.end()
+                continue
+            if line[i] == '"':
+                in_string = True
+                flagged = True
+                i += 1
+                continue
+            char = _CHAR_LITERAL_RE.match(line, i) if line[i] == "'" else None
+            i = char.end() if char else i + 1
+        yield line_nr, line, *rem, flagged
 
 def set_option_check(lines, path):
     errors = []
     newlines = []
     for line_nr, line, in_comment, in_string in annotate_strings(annotate_comments(lines)):
         if line.strip().startswith('set_option') and not in_comment and not in_string:
-            option_prefix = line.strip().split(' ', 2)[1].split('.', 1)[0]
+            fields = line.strip().split()
+            option_prefix = fields[1].split('.', 1)[0] if len(fields) > 1 else ''
             # forbidden options: pp, profiler, trace
             if option_prefix in {'pp', 'profiler', 'trace'}:
                 errors += [(ERR_OPT, line_nr, path)]
@@ -184,6 +228,8 @@ def line_endings_check(lines, path):
 def four_spaces_in_second_line(lines, path):
     # the first line break
     errors = []
+    if not lines:
+        return errors, []
     # We never alter the first line, as it does not occur as next_line in the iteration over the
     # zipped lines below, hence we add it here
     newlines = [lines[0]]
@@ -219,6 +265,8 @@ flexible_tactics = ["rfl", "ring", "aesop", "norm_num", "positivity", "abel", "o
 def nonterminal_simp_check(lines, path):
     errors = []
     newlines = []
+    if not lines:
+        return errors, newlines
     annotated_lines = list(annotate_comments(lines))
     for (line_nr, line, is_comment), (_, next_line, _) in zip(annotated_lines,
                                                               annotated_lines[1:]):
@@ -257,6 +305,8 @@ def import_only_check(lines, path):
         if is_comment:
             continue
         imports = line.split()
+        if not imports:
+            continue
         if imports[0] == "#align_import":
             continue
         if imports[0] != "import":
@@ -300,6 +350,8 @@ def regular_check(lines, path):
         if copy_done and line == "\n":
             continue
         words = line.split()
+        if not words:
+            continue
         if words[0] != "import" and words[0] != "--" and words[0] != "/-!" and words[0] != "#align_import":
             errors += [(ERR_MOD, line_nr, path)]
             break
@@ -307,29 +359,118 @@ def regular_check(lines, path):
             break
     return errors, lines
 
+def module_components(module):
+    # Split on dots outside «…»: `«Mathlib».Tactic` has the components of
+    # Mathlib.Tactic, while the single quoted component `«Mathlib.Tactic»`
+    # is a different name.
+    parts = []
+    current = ""
+    quoted = False
+    for char in module:
+        if char == "«":
+            quoted = True
+        elif char == "»":
+            quoted = False
+        elif char == "." and not quoted:
+            parts.append(current)
+            current = ""
+        else:
+            current += char
+    parts.append(current)
+    return () if quoted else tuple(parts)
+
+
+# A Lean `import` command's module list continues on following lines
+# until the next command starts, so a module name may sit on a line
+# that does not itself start with `import`. _NEXT_COMMAND matches a
+# line that starts a new command (ending the list); _MODULE_TOKEN
+# matches one module name, allowing «quoted» components.
+_NEXT_COMMAND = re.compile(r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|opaque|abbrev|noncomputable|private|protected|instance|example|inductive|structure|class|mutual|variable|universe|prelude|module|set_option|#|attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|infixl|infixr|infix|prefix|postfix|initialize)\b)')
+_MODULE_TOKEN = re.compile(r'(?:[^\s.«»]+|«[^»]*»)(?:\.(?:[^\s.«»]+|«[^»]*»))*')
+
+
 def banned_import_check(lines, path):
+    in_import = False
     errors = []
     for line_nr, line, is_comment in annotate_comments(lines):
         if is_comment:
             continue
         imports = line.split()
-        if imports[0] != "import":
+        if not imports or imports == ["module"]:
+            continue
+        stripped = imports
+        while stripped and stripped[0] in ("public", "meta"):
+            stripped = stripped[1:]
+        if stripped and stripped[0] == "import":
+            in_import = True
+            modules = stripped[1:]
+        elif (in_import and not _NEXT_COMMAND.match(line.lstrip())
+                and all(_MODULE_TOKEN.fullmatch(token)
+                        for token in imports)):
+            modules = imports
+        else:
             break
-        if imports[1] in ["Mathlib.Tactic"]:
-            errors += [(ERR_TAC, line_nr, path)]
-        elif imports[1] == "Lake" or imports[1].startswith("Lake."):
-            errors += [(ERR_TAC2, line_nr, path)]
+        # `modules` was set by the import/continuation branch above.
+        if modules[:1] == ["all"]:
+            modules = modules[1:]
+        # A trailing comment names no imports, including one glued to a
+        # module name (`import Mathlib.Tactic--note` is valid Lean).
+        # Comment markers inside a quoted component are part of the name.
+        cleaned = []
+        queue = list(modules)
+        while queue:
+            module = queue.pop(0)
+            quoted = False
+            cut = None
+            for index in range(len(module) - 1):
+                if module[index] == "«":
+                    quoted = True
+                elif module[index] == "»":
+                    quoted = False
+                elif not quoted and module[index : index + 2] in ("--", "/-"):
+                    cut = index
+                    break
+            if cut is None:
+                cleaned.append(module)
+                continue
+            if cut:
+                cleaned.append(module[:cut])
+            if module[cut : cut + 2] == "--":
+                break
+            close = module.find("-/", cut + 2)
+            if close == -1:
+                break
+            if module[close + 2 :]:
+                queue.insert(0, module[close + 2 :])
+        modules = cleaned
+        reported = set()
+        for module in modules:
+            components = module_components(module)
+            if components == ("Mathlib", "Tactic"):
+                code = ERR_TAC
+            elif components[:1] == ("Lake",):
+                code = ERR_TAC2
+            else:
+                continue
+            if code not in reported:
+                reported.add(code)
+                errors += [(code, line_nr, path)]
     return errors, lines
 
 def isolated_by_dot_semicolon_check(lines, path):
     errors = []
     newlines = []
-    for line_nr, line in lines:
+    for line_nr, line, is_comment, in_string in annotate_strings(annotate_comments(lines)):
+        if is_comment or in_string:
+            newlines.append((line_nr, line))
+            continue
         if line.strip() == "by":
             # We excuse those "by"s following a comma or ", fun ... =>", since generally hanging "by"s
             # should not be used in the second or later arguments of a tuple/anonymous constructor
             # See https://github.com/leanprover-community/mathlib4/pull/3825#discussion_r1186702599
-            prev_line = lines[line_nr - 2][1].rstrip()
+            # A `by` on line 1 has no previous line: `lines[line_nr - 2]`
+            # would wrap to the file's last line and wrongly excuse it.
+            prev_line = lines[line_nr - 2][1].rstrip() if line_nr > 1 else ""
             if not prev_line.endswith(",") and not re.search(", fun [^,]* (=>|↦)$", prev_line):
                 errors += [(ERR_IBY, line_nr, path)]
         if line.lstrip().startswith(". "):
@@ -467,11 +608,19 @@ def lint(path, fix=False):
         path.with_name(path.name + '.bak').write_text("".join(l for _,l in newlines), encoding = "utf8")
         shutil.move(path.with_name(path.name + '.bak'), path)
 
-fix = "--fix" in sys.argv
-argv = (arg for arg in sys.argv[1:] if arg != "--fix")
+if __name__ == "__main__":
+    fix = "--fix" in sys.argv
+    argv = (arg for arg in sys.argv[1:] if arg != "--fix")
 
-for filename in argv:
-    lint(Path(filename), fix=fix)
+    try:
+        for filename in argv:
+            lint(Path(filename), fix=fix)
+    except Exception:
+        # A crash must not masquerade as "style errors found" (exit 1):
+        # update-style-exceptions.sh accepts 1 as a complete baseline
+        # regeneration, so a traceback here silently truncated it.
+        traceback.print_exc()
+        exit(3)
 
-if new_exceptions:
-    exit(1)
+    if new_exceptions:
+        exit(1)

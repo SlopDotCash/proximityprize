@@ -455,6 +455,20 @@ code,
   .freeze-label {
     color: var(--ok) !important;
   }
+  /* The rig encodes cell state in animation (hash noise vs resolved
+     proof); without fill-mode the global duration clamp returns both
+     layers to their visible base style, stacked. Pin the resolved
+     state instead. */
+  .rig-hash,
+  .rig-scan {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+  .rig-proof {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* number ticker mono feel */

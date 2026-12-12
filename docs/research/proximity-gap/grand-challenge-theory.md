@@ -112,30 +112,42 @@ at the four rates, against Johnson `0.7071, 0.5, 0.3536, 0.25`.
 
 ### The sponsor's regime, `n = 2^30`, `q` about `2^256`, `B = 2^128`
 
-One kernel-checked theorem states both challenges in the sponsor's own parameter range:
-`SponsorRegimeBracketV2.bls_bracket_v2`. For every prime `P_BLS <= p < 2^256` (the BLS12-381
-scalar field and above), every smooth domain `D : Fin (2^30) -> ZMod p`, every rate and every
-interleaving width, the first failing error counts of `RankReview.listAnswer` and
-`RankReview.mcaAnswer` lie in:
+Kernel-checked theorems state both challenges in the sponsor's own parameter range. For every
+prime `P_BLS <= p < 2^256` (the BLS12-381 scalar field and above), every smooth domain
+`D : Fin (2^30) -> ZMod p`, every rate and every interleaving width, the first failing error
+counts of `RankReview.listAnswer` and `RankReview.mcaAnswer` lie in the following intervals
+(`SponsorRegimeBracketV3.bls_bracket_v3`). For `p < 2^255` the two rate-1/2 ceilings are 524,287,992
+(`SponsorRegimeBracketV4.bls255_bracket_v4`).
 
 | Rate | List | MCA | List radii |
 |---|---|---|---|
-| 1/2 | [343,717,678; 524,288,001] | [332,922,881; 524,288,001] | [0.3201; 0.4883] |
-| 1/4 | [589,792,335; 796,917,761] | [570,425,345; 796,917,761] | [0.5493; 0.7422] |
-| 1/8 | [752,465,496; 931,135,489] | [734,003,201; 931,135,489] | [0.7008; 0.8672] |
-| 1/16 | [858,958,761; 1,002,438,657] | [843,055,105; 1,002,438,657] | [0.8000; 0.9336] |
+| 1/2 | [344,324,637; 524,288,001] | [332,922,881; 524,288,001] | [0.3207; 0.4883] |
+| 1/4 | [590,526,858; 796,917,761] | [570,425,345; 796,917,761] | [0.5500; 0.7422] |
+| 1/8 | [753,349,118; 931,135,489] | [734,003,201; 931,135,489] | [0.7016; 0.8672] |
+| 1/16 | [859,955,370; 1,002,438,657] | [843,055,105; 1,002,438,657] | [0.8009; 0.9336] |
 
-`domain30_bracket_v2` instantiates it on an explicit order-`2^30` subgroup of the BLS12-381
-scalar field with no hypotheses left. `prime246_bracket_v2` covers every prime
-`2^246 <= p < 2^256` with the order-two list floors 338,952,193 / 581,959,681 / 743,964,673 /
-850,657,281 and MCA floors 332,922,881 / 570,163,201 / 731,119,617 / 839,385,089.
-[Bracket theorems](../../../ArkLib/Research/ProximityGap/Frontier/SponsorRegimeBracketV2.lean)
+Instances and variants:
+- `domain30_bracket_v4` instantiates the `p < 2^255` version on an explicit order-`2^30` subgroup
+  of the BLS12-381 scalar field, with no hypotheses left.
+- `prime255_bracket_v3` gives the list floors 344,383,242 / 590,607,529 / 753,414,015 /
+  860,010,728 for `2^255 <= p < 2^256`.
+- `prime246_bracket_v3` covers every prime `2^246 <= p < 2^256`, with list floors 340,677,307 /
+  583,726,648 / 745,667,915 / 853,449,478 and MCA floors 332,922,881 / 570,163,201 /
+  731,119,617 / 839,385,089.
+
+[Bracket theorem](../../../ArkLib/Research/ProximityGap/Frontier/SponsorRegimeBracketV4.lean)
+· [Version 3](../../../ArkLib/Research/ProximityGap/Frontier/SponsorRegimeBracketV3.lean)
+· [List floors](fourth-order-list-bounds.md) · [Rate-1/2 ceiling](sponsor-regime-ceilings.md)
 · [Scoping and the assembly](surveys/2026-11-29-sponsor-regime-scoping.md)
 
 Where the entries come from:
-- **List floors:** order-three hidden-derivative interpolation, `ThirdOrderAllWidthLists.bls_production`,
-  resting on the order-three rank bound `ThirdOrderOriginBlocks.origin_rank` (new). Order four
-  does not fit the budget at this length.
+- **List floors:** order-three hidden-derivative interpolation (rank bound
+  `ThirdOrderOriginBlocks.origin_rank`) on capped and truncated partition supports, with a tiered
+  separant charge: along a separant chain only `floor(W/3)` stages pay the order-three price
+  (`TieredSeparantLists`, `CappedPartitionSupport`, `ThirdOrderCappedLists`). Order four does
+  not fit: one order-four stage of jet weight at least 4, 7, 10 or 17 (by rate) already costs
+  more than `2^128` (`FourthOrderListObstruction`). Below `P_BLS`, order two at large
+  multiplicity wins at most rates (`SecondOrderSponsorLists`).
 - **MCA floors:** first-order squarefree certificates at rate 1/2
   (`ScaledSquarefreeSafety.uniform_security`) and stratified second-order certificates at the
   other rates (`StratifiedSecondOrderProduction`). Order three cannot fit the budget for MCA,
@@ -143,14 +155,16 @@ Where the entries come from:
 - **Rate-1/2 ceilings:** a signed one-anchor family on the 256-site quotient
   (`AnchoredHalfRateSponsorList`, an independent certificate of
   `CarbonListConstHalfBase256.rate_half_finite_failure`), and its MCA transfer through
-  `SameDomainListMca.from_list`.
+  `SameDomainListMca.from_list`. For `p < 2^255` a two-anchor locator lift
+  (`SponsorRegimeTwoAnchor`, `SponsorRegimeCeilings`) lowers both by 9 errors.
 - **Other ceilings:** the reserved-fibre construction (`SmoothReservedListBoundary`,
-  `SmoothReservedMcaBoundary`).
+  `SmoothReservedMcaBoundary`). Within anchored-locator constructions no lower ceiling exists at
+  rates 1/8 and 1/16 and none was found at rate 1/4.
 
 So the sponsor's first question ("is `delta*` greater than Johnson") has the proved answer
 **yes** for both challenges at all four rates in this field range, and the kernel-checked answer
 **no** for MCA at the benchmark prime `P1`. The second question ("how close to capacity") is
-open: the windows have width 0.13 to 0.21.
+open: the windows have width 0.13 to 0.19.
 
 ### The benchmark cells, `n = 2^30`
 
@@ -166,8 +180,8 @@ auditors reconstructed without finding a gap. The table in
 | P1 MCA 1/4 | [447,392,428; 480,946,859] | same | none |
 | P1 MCA 1/8 | 536,870,912 exact | same | none |
 | P1 MCA 1/16 | 536,870,912 exact | same | none |
-| P2 MCA 1/2 | [313,250,001; 380,283,564] | [309,812,501; 380,283,564] | lower end |
-| P2 MCA 1/4 | [534,425,001; 553,648,129] | [529,407,001; 553,648,129] | lower end |
+| P2 MCA 1/2 | [313,250,001; 380,283,564] | [310,289,902; 380,283,564] | lower end |
+| P2 MCA 1/4 | [534,425,001; 553,648,129] | [529,979,156; 553,648,129] | lower end |
 | P2 MCA 1/8 | [671,088,640; 679,477,248] | same | none |
 | P2 MCA 1/16 | 715,827,882 exact | same | none |
 | P1 list 1/2 | [319,373,769; 500,520,279] | [314,491,700; 500,520,279] | lower end |
@@ -182,16 +196,41 @@ auditors reconstructed without finding a gap. The table in
 The written list upper ends depend on exact censuses run by in-tree C++ or Python programs;
 the auditors reproduced their small controls but not every production run. The written list
 lower ends use the differential-equation method of Section 5.1 with first integrals of small
-degree. The main formalisation gaps they list are a multi-point resultant intersection bound,
-the specialisation of tame covers, and the interleaved-to-scalar reduction.
+degree. The auditors list three formalisation gaps: a multi-point resultant intersection bound,
+the specialisation of tame covers, and the interleaved-to-scalar reduction. The last is already
+in the library (`ReedSolomon.Lambda_interleaved_le_ratFunc`), and the resultant bound is
+checked in multiplicity form. At rate 1/2, `HalfListKernelFloors` kernel-checks the
+beyond-Johnson primary equations of both written chains. It reduces the written first-prime
+floor 319,373,769 to one hypothesis, `HeavyGroupBound`: each heavy irreducible factor carries
+at most 355,816,774 list words on `P1` (713,730,715 on `P2`). That is about 200 times weaker
+than the written per-factor bound of 1,800,000. Four named inputs remain
+([note](half-list-kernel-floors.md)).
 
 Two of the open MCA cells now reduce to single algebraic quantities. On `P1` at rate 1/4,
 `CarbonMCAP1QuarterCubicInterval` proves that on the window `[447,392,428; 459,815,893]` the
 first failure is `447,392,428 + ceil((805,306,361 - S)/6)` whenever the maximal three-head root
 score `S = max 2[r(P)+r(Q)+r(P-Q)] - 3 max(deg P, deg Q)` over coprime `P, Q` of degree at most
 268,435,454 is at least 730,765,571 (`r` counts roots in the subgroup); a full split pencil
-gives `S = 805,306,362`, and the best known pair, pulled back from 16 sites, gives `9n/16`. On
-`P1` at rate 1/2 the first unresolved count is equivalent to a punctured four-word list.
+gives `S = 805,306,362`, and the best known pair, pulled back from 16 sites, gives `9n/16`.
+
+On `P1` at rate 1/2, `P1HalfFourHeadAllocationIff` proves that on the first 17,605,043 counts
+of the window failure is equivalent to a four-head allocation test. `P1HalfAllocationDefect`
+turns every overrun into four polynomials of degree at most `2^29 - 2` whose values split
+exactly `3+1` at nearly every site. Hence 268,435,457 is safe if `M_31 <= n - 11`, where `M_31`
+is the largest number of sites with such a split; a written classification lowers the condition
+to `M_31 <= n - 9`. The condition is sufficient, not necessary. At the next count the four-hole
+case is exactly a pencil with four full fibres of degree `2^28 - 1`, in both directions
+([note](p1-mca-half-four-word.md)).
+
+On `P2` at rate 1/8, an overrun near the lower end must come from a planar quartet, three
+collinear heads plus a transverse head, or four collinear heads plus a transverse head; the last
+is excluded at the lower end. `SaturatedQuartetSixPencils` turns every quartet with no
+collinear triple into six interlocking twisted two-full pencils on `mu_{2^30}`, with twists of
+total degree at most 40 at 671,088,640 errors. `TransversePencilBenefit` bounds the
+transverse family and excludes it at the lower end. An exact computation over `C` finds no
+saturated planar quartet of degree 7 on `mu_64`; such a quartet would have given an attack at
+most 675,282,945. The cell closes under five named statements on quartets and pencils
+([note](p2-mca-eighth-window.md)).
 
 ## 4. The attack side is universal, dyadic, and binding
 
@@ -224,6 +263,8 @@ distance `e + 1` give up to `s(e + 1)` bad scalars. The MCA attack threshold is 
 at most the list threshold, and heuristically the list threshold at budget about `B/n` [H].
 
 ## 5. The sharp conjecture and the evidence for it
+
+**Update 2026-12-11.** The uniform list inequality below is false for shrinking gaps. The [volume construction](list-volume-obstruction.md) supplies smooth prime-field examples above every polynomial size cutoff. The historical programme below needs an additional restriction on the gap or a volume term. See the [current list bounds](grand-list-experiments.md).
 
 **Conjecture S (structured optimality) [H].** For a prime field `F_p`, a smooth domain of
 order `n = 2^nu` with `p > n^C`, and rate `rho` in the prize set, there are absolute
@@ -345,6 +386,20 @@ production pencil questions are therefore best recorded as named open hypotheses
 evidence the first-moment count `exp(-2.79 * 10^10)` and the in-tree classification up to
 order 128 at both named primes.
 
+A fourth attempt (2026-11-29, [report](surveys/2026-11-29-transfer-separating-inputs.md))
+tested the referee's candidate separating inputs. All three fail, with proofs and computations:
+- squaring `x -> x^2` leaves only a commutative-ring identity, kernel-checked as `heron`;
+- the 2-adic valuations of (I1) reduce to the place-above-2 identity, which fails on almost
+  every accident;
+- `v_2(p - 1)` cancels from every residue condition because the fibres have equal size.
+
+`TransferParityReduction` (kernel-checked) reduces both production pencil exclusions to parity
+statements about a single locator ratio. These statements are a stronger sufficient hypothesis
+than `H_q` and `H_h`, which are already equivalent to the corresponding safety statements in
+tree, so no endpoint moves. New explicit non-pullback pencils at the production shape
+`(32, 6, 1153)` refute "`p > n^C` implies the characteristic-zero classification" for every
+`C <= 2.03`.
+
 **Set systems and moments.** Sizes and pairwise overlaps of agreement sets stop at Johnson;
 raw moments of Gauss periods are false at depth 6 at both benchmark primes; neither carries
 phase information. See the no-go survey.
@@ -433,9 +488,15 @@ small-characteristic octagon outside the transfer regime. The statement that wou
 three of the five cells (P1 1/4, P2 1/4, P2 1/8, modulo head-extraction windows) is the
 **cubic benefit bound**: for at most four heads of row degree below `k` on `mu_n`, the
 coincidence benefit is at most `3k/4`, attained only by the pulled-back `mu_16` cubic. In
-characteristic 0 it holds on every quotient of at most 32 sites, while its uniform "score"
-form is false there (degree-5 maps on `mu_32` with two full fibres beat it), so a proof must use
-the specific gap above `3n/16` ([report](surveys/2026-11-29-cubic-benefit-char0.md)).
+characteristic 0 it holds on every quotient of at most 32 sites at rate 1/4 and at most 64 at
+rate 1/8, where at the production degree the score bound reduces to a single open profile
+`(14,13,13)`. Its uniform "score" form is false: maps with fibre profile `(5,5,4)` on `mu_32`
+beat it, and their pullbacks do so on every larger grid. No abc, Mason–Stothers or Wronskian
+argument can prove the bound, because those identities also hold over `F_p`, where the bound
+fails. The one characteristic-zero input that works is the multiplicative independence of the
+cyclotomic units `1 - zeta^t`, and it applies only when two fibres are full; there the problem
+descends by parity lemmas proved in the report
+([report](surveys/2026-11-29-cubic-benefit-char0.md)).
 
 **Lists** ([structured profile](surveys/2026-11-28-structured-profile.md)). Conjecture E: the
 first failing list count equals the optimum over anchored product centres at the crossing
@@ -451,9 +512,25 @@ are best-known allocations of the smaller family, not certified optima. Exact sm
 centres. The missing theorem is an **inverse theorem at gap `2/s*`**: an over-budget list is a
 pullback of a quotient list with one reserved fibre and anchor sites (Step A of Section 7).
 
+At the lowest agreement, `k+1`, the inverse theorem is proved in characteristic 0
+([report](surveys/2026-11-29-list-inverse-theorem.md), Theorem R1). Codewords through a fixed
+set of `e-2` error positions are the 2-cycles of one Möbius involution, and a non-dihedral
+involution has at most five 2-cycles in `mu_{2^nu}` (proved for every `nu`; the sharp constant
+three is computed through `n = 256`, also modulo `P1` and `P2`). Hence the product class is the
+unique maximal list for `n >= 64` at rate 1/2 (1024, 8192 and 65536 at the lower rates). The
+gap is sharp: the second-best list is `(1 - rho + o(1))` times the maximum, and any list above
+`eps` times the maximum is a product class plus `O(log 1/eps)` anchors. Over `F_p` the same
+holds for `p > 12^{n/2}`. At agreement `k+2` and above the extremal families are richer than
+"product class plus anchors" (refuted at `n = 16`), and the missing ingredient is global: a
+multiplicative or Galois argument showing that a centre with an exponentially large list is
+invariant, up to `O(log)` exceptional fibres, under a rotation subgroup `mu_h` with `h <= r`.
+
 **Sponsor regime.** The same structure predicts first failures near the reserved-fibre and
-anchored attacks, i.e. near the upper ends of the bracket in Section 3; the lower ends are
-limited by the order of hidden-derivative interpolation that the budget allows.
+anchored attacks, i.e. near the upper ends of the bracket in Section 3. The lower ends are
+limited by the hidden-derivative machinery itself. Order four cannot fit the budget, and even
+without a budget the partition-support family reaches only about `0.324 n` at rate 1/2, against
+the ceiling `0.4883 n`. Closing the windows needs a regular-stage list bound whose degree does
+not grow like `(2kj)^r`, or a different list technique.
 
 ## 9. What this pass did
 

@@ -1,8 +1,18 @@
 """Exact arithmetic for the global pair-difference cap on three-head pencils.
 
 Structural hypotheses and the summation proof remain handwritten.
+
+All certificate guards go through `_require`, not bare `assert`: `assert`
+statements are compiled out by `python -O` / `-OO`, so a broken guard would
+otherwise print a wrong bound with exit 0.
 """
 import json
+
+
+def _require(condition, detail):
+    """Fail closed in every optimization mode: bare `assert` is stripped by `python -O` / `-OO`."""
+    if not condition:
+        raise AssertionError(detail)
 
 
 def main():
@@ -14,8 +24,8 @@ def main():
                 B = 3*L*(L-1)-3*(L-a)*(L-a-1)-k*(L-a)
                 d = a-k
                 gap = (5*L-2)*e-e*e-2*B
-                assert gap == d*(3*L-2*a-d)+2*k
-                assert gap >= 0
+                _require(gap == d*(3*L-2*a-d)+2*k, 'gap == d*(3*L-2*a-d)+2*k')
+                _require(gap >= 0, 'gap >= 0')
                 checked += 1
     n = 2**30
     D = n//2+1
@@ -38,15 +48,15 @@ def main():
             lo = mid
         else:
             hi = mid-1
-    assert slack(lo) > 0 and slack(lo+1) <= 0
+    _require(slack(lo) > 0 and slack(lo+1) <= 0, 'slack(lo) > 0 and slack(lo+1) <= 0')
     t = 221512374
     bound = cap(t)
-    assert bound == 6
+    _require(bound == 6, 'bound == 6')
     overbudget_lines = (n+3)//3
-    assert overbudget_lines > bound
-    assert 7*t < 3*D and 2*t <= n
-    assert 2*(2*5*8-5*2*8+3*2*2) <= 2*8*(5-2)
-    assert 3*(2*5*9-5*2*9+3*2*2) <= 2*9*(5-2)
+    _require(overbudget_lines > bound, 'overbudget_lines > bound')
+    _require(7*t < 3*D and 2*t <= n, '7*t < 3*D and 2*t <= n')
+    _require(2*(2*5*8-5*2*8+3*2*2) <= 2*8*(5-2), '2*(2*5*8-5*2*8+3*2*2) <= 2*8*(5-2)')
+    _require(3*(2*5*9-5*2*9+3*2*2) <= 2*9*(5-2), '3*(2*5*9-5*2*9+3*2*2) <= 2*9*(5-2)')
     print(json.dumps({
         'coordinate_cases_checked': checked,
         'coordinate_identity': '(5L-2)e-e^2-2B=(a-k)(3L-3a+k)+2k',

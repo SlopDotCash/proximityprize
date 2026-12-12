@@ -19,8 +19,46 @@ def normalize_line(a: int, b: int, c: int, p: int):
     raise ValueError("zero line")
 
 
+def _is_prime(p: int) -> bool:
+    if p < 2:
+        return False
+    small = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+    for q in small:
+        if p % q == 0:
+            return p == q
+    d, s = p - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    for a in small:
+        x = pow(a, d, p)
+        if x in (1, p - 1):
+            continue
+        for _ in range(s - 1):
+            x = x * x % p
+            if x == p - 1:
+                break
+        else:
+            return False
+    return True
+
+
 def run(p: int, n: int, generator: int) -> None:
+    # The census is over the dyadic domain mu_n in F_p: without these checks
+    # (p - 1) // n truncates or zeta has a smaller order, the domain repeats
+    # points, and the histogram describes that repeated multiset while still
+    # being labelled with the requested n.
+    if not _is_prime(p):
+        raise ValueError("p must be prime")
+    if n < 2 or n & (n - 1):
+        raise ValueError("n must be a power of two at least 2")
+    if (p - 1) % n:
+        raise ValueError("n must divide p - 1")
+    if not 1 <= generator < p:
+        raise ValueError("generator must lie in 1..p-1")
     zeta = pow(generator, (p - 1) // n, p)
+    if pow(zeta, n // 2, p) == 1:
+        raise ValueError("generator does not yield a primitive n-th root of unity")
     domain = [pow(zeta, i, p) for i in range(n)]
     pairs = list(itertools.combinations(range(n), 2))
     points = [(1, -(domain[i] + domain[j]) % p, domain[i] * domain[j] % p)
@@ -56,4 +94,7 @@ if __name__ == "__main__":
     parser.add_argument("n", type=int)
     parser.add_argument("generator", type=int)
     args = parser.parse_args()
-    run(args.p, args.n, args.generator)
+    try:
+        run(args.p, args.n, args.generator)
+    except ValueError as error:
+        parser.error(str(error))

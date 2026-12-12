@@ -14,6 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'probes'))
 import probe_syz28_verify_classification as syz28
 import probe_syz29_yield_law_accounting as syz29
 import probe_syz32_cluster_routing as syz32
+import probe_syz53_p_scaling as syz53
+from probe_syz52_witness_lift import cores_of, find_witnesses
 
 N, K, S, P = 16, 8, 11, 17
 U0 = [0] * 11 + [1, 0, 0, 0, 0]
@@ -84,9 +86,64 @@ class MCAWitnessFilters(unittest.TestCase):
         self.assertIn(1, counts['mca_bad'])
         self.assertNotIn('inf', counts['mca_bad'])
 
+    def test_syz32_merged_pool_prediction_refuted(self):
+        # SYZ32 docstring prediction (REFUTED): the merged D=2 family {C0, cluster}
+        # should cap MCA-bad at the merged pencil pool (n-s0)+(n-|Uc|) = 5+4 = 9.
+        # Trial 65 of the 4000-trial section-(3) lift test (seed 3) already measures
+        # 11 MCA-bad scalars -- independently brute-force-verified -- and the full
+        # run measures 15, exactly at the SYZ22 budget n-1 = 15.  Bad scalars are
+        # hosted by witness sets straddling the merged pencils' cores, so the merge
+        # argument caps nothing at 9.
+        u0 = [8, 12, 8, 9, 1, 14, 1, 16, 15, 0, 1, 11, 9, 9, 15, 15]
+        u1 = [12, 0, 9, 7, 9, 9, 4, 9, 2, 12, 1, 3, 6, 7, 2, 5]
+        counts = syz32.lift_counts(u0, u1)
+        self.assertEqual(counts['close'], list(range(17)))
+        self.assertEqual(counts['mca_bad'],
+                         [2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 16])
+        self.assertGreater(len(counts['mca_bad']), 9)
+
+    def test_syz53_mu16_large_p_excess_collapses(self):
+        # SYZ53 MU16 sweep (run #107, COMPLETE through p = 10177): the MU16
+        # (n=16, (4,4,4), t=3) excess (+2 at p=17, +1 at p=97/193, max MCA-bad
+        # 17/16 vs pencil ceiling 15) collapses at large p, the same pattern as
+        # the MU14 sweep (PR #962).  Replays the deterministic slice -- witness
+        # 0, seed 1, 100 trials -- at the two large primes: every sampled stack
+        # has exactly 3 MCA-bad scalars, excess 3 - 15 = -12, far below the
+        # pencil ceiling.  The strip / delta*=1/3 conjecture survives at n=16
+        # too; the MU16 excess is a small-field artifact.  Note d=0 throughout
+        # (vs MU14 d=1).
+        for p in (1009, 10177):
+            mu, wit = find_witnesses(p, 16, 4)
+            self.assertEqual(len(wit), 216)
+            cores = cores_of(*wit[0][:3], wit[0][3])
+            res = syz53.lift_test_exact(mu, 8, 11, p, cores, seed=1,
+                                        trials=100, verify=False)
+            self.assertEqual(res['d'], 0)
+            self.assertEqual(res['maxbad'], 3)
+            self.assertEqual(res['dist'], {3: 100})
+            self.assertEqual(res['wholefield'], 0)
+
     def test_incomplete_window_is_rejected(self):
         with self.assertRaises(ValueError):
             syz28.build_interp_mats(32, 16, 22, 97)
+
+    def test_syz53_large_p_excess_collapses(self):
+        # SYZ53 MU14 sweep (runs #105/#106, COMPLETE through p = 2**31 - 1): the SYZ52
+        # excess (+9 at p=113/197, max MCA-bad 21 vs pencil ceiling 12) collapses at
+        # large p.  Replays the deterministic slice -- witness 0, seed 1, 100 trials --
+        # at three large primes: every sampled stack has exactly 3 MCA-bad scalars,
+        # excess 3 - 12 = -9, far below the pencil ceiling.  The strip / delta*=1/3
+        # conjecture survives this test; the SYZ52 excess is a small-field artifact.
+        for p in (1009, 10039, 1000133):
+            mu, wit = find_witnesses(p, 14, 4)
+            self.assertEqual(len(wit), 21)
+            cores = cores_of(*wit[0][:3], wit[0][3])
+            res = syz53.lift_test_exact(mu, 7, 10, p, cores, seed=1,
+                                        trials=100, verify=False)
+            self.assertEqual(res['d'], 1)
+            self.assertEqual(res['maxbad'], 3)
+            self.assertEqual(res['dist'], {3: 100})
+            self.assertEqual(res['wholefield'], 0)
 
 
 if __name__ == '__main__':

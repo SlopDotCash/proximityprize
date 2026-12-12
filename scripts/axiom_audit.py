@@ -51,12 +51,19 @@ def inventory_command(roots: tuple[str, ...] = AUDITED_ROOTS) -> str:
     """Lean command printing each axiom declared in an imported module under `roots`.
 
     Output lines are `AXIOM-INVENTORY<TAB><name><TAB><module>`; private names
-    are printed without their `_private` prefix.
+    are printed without their `_private` prefix. Backslash, tab, newline and
+    carriage return inside a name or module are escaped (`\\\\`, `\\t`, `\\n`,
+    `\\r`): a quoted name component may contain any of them, and printing one
+    verbatim would split or shift the fields so the row -- and the axiom --
+    silently vanished from the inventory.
     """
     test = " || ".join(f"mod.getRoot == `{root}" for root in roots)
     return (
         "open Lean in\n"
         "#eval show CoreM Unit from do\n"
+        "  let esc (s : String) : String :=\n"
+        "    (((s.replace \"\\\\\" \"\\\\\\\\\").replace \"\\t\" \"\\\\t\")"
+        ".replace \"\\n\" \"\\\\n\").replace \"\\r\" \"\\\\r\"\n"
         "  let env ← getEnv\n"
         "  let names := env.header.moduleNames\n"
         "  let data := env.header.moduleData\n"
@@ -66,49 +73,135 @@ def inventory_command(roots: tuple[str, ...] = AUDITED_ROOTS) -> str:
         "      for c in data[i]!.constants do\n"
         "        if c matches .axiomInfo _ then\n"
         "          let n := (Lean.privateToUserName? c.name).getD c.name\n"
-        f'          IO.println s!"{INVENTORY_TAG}\\t{{n}}\\t{{mod}}"\n'
+        f'          IO.println s!"{INVENTORY_TAG}\\t{{esc (toString n)}}'
+        f'\\t{{esc (toString mod)}}"\n'
     )
+
+
+# A path component that is not a plain Lean identifier (a hyphen, a dot, a
+# leading digit) or that spells a keyword is one quoted module component:
+# `ArkLib/Foo.Bar.lean` defines `ArkLib.«Foo.Bar»`, not `ArkLib.Foo.Bar`.
+# Joining verbatim imported a different (or unparseable) module in the
+# generated audit file and never matched the inventory's module field.
+_LEAN_KEYWORDS = {
+    "abbrev", "all", "axiom", "class", "def", "end", "example", "import",
+    "inductive", "instance", "lemma", "meta", "module", "mutual",
+    "namespace", "noncomputable", "opaque", "open", "prelude", "private",
+    "protected", "public", "section", "set_option", "structure", "theorem",
+    "universe", "variable",
+}
+_PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
 
 
 def module_of(path: str) -> str:
     """`ArkLib/A/B.lean` -> `ArkLib.A.B` (the module a pinned file defines)."""
-    return path[: -len(".lean")].replace("/", ".") if path.endswith(".lean") else path
+    if not path.endswith(".lean"):
+        return path
+    return ".".join(
+        part if _PLAIN_COMPONENT.match(part) and part not in _LEAN_KEYWORDS
+        else f"«{part}»"
+        for part in path[: -len(".lean")].split("/"))
+
+
+def _unescape_field(field: str) -> str:
+    """Inverse of the `esc` escaping in `inventory_command`."""
+    out: list[str] = []
+    index = 0
+    while index < len(field):
+        if field[index] == "\\" and index + 1 < len(field) \
+                and field[index + 1] in "tnr\\":
+            out.append({"t": "\t", "n": "\n", "r": "\r", "\\": "\\"}[field[index + 1]])
+            index += 2
+        else:
+            out.append(field[index])
+            index += 1
+    return "".join(out)
 
 
 def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
     """Failures and warnings from the inventory lines in Lean's `output`."""
-    found: dict[str, str] = {}
+    # Key by (name, module), not name alone: private names are printed
+    # without their `_private` prefix, so two modules can report the same
+    # name, and a name-keyed dict would let the later line erase the other
+    # module's axiom from the audit.
+    found: set[tuple[str, str]] = set()
+    failures: list[str] = []
     for line in output.splitlines():
         parts = line.split("\t")
-        if len(parts) == 3 and parts[0] == INVENTORY_TAG:
-            found[forbidden_tokens.canonical_name(parts[1])] = parts[2]
-    failures: list[str] = []
-    for fqn, module in sorted(found.items()):
+        if parts[0] != INVENTORY_TAG:
+            continue
+        if len(parts) < 3:
+            # A tagged row that does not parse must fail closed: dropping it
+            # would drop the axiom it was reporting from the audit.
+            failures.append(f"malformed axiom inventory line: {line!r}")
+            continue
+        # The module is the final field; rejoining the rest also keeps a
+        # verbatim tab inside a quoted name component from dropping the row.
+        name = _unescape_field("\t".join(parts[1:-1]))
+        found.add((forbidden_tokens.canonical_name(name),
+                   forbidden_tokens.canonical_name(_unescape_field(parts[-1]))))
+    for fqn, module in sorted(found):
         pin = pins.get(fqn)
         if pin is None:
             failures.append(f"{fqn}: axiom declared in {module} is not a residual pinned in "
                             f"scripts/residual_axioms.txt")
-        elif module_of(pin.file) != module:
+        elif forbidden_tokens.canonical_name(module_of(pin.file)) != module:
             failures.append(f"{fqn}: axiom declared in {module}, but its pin names {pin.file}")
     warnings = [f"{fqn}: pinned residual is not an axiom of {module_of(pin.file)} in the "
                 f"built environment (discharged? remove its entry)"
-                for fqn, pin in sorted(pins.items()) if fqn not in found]
+                for fqn, pin in sorted(pins.items())
+                if fqn not in {name for name, _module in found}]
     return failures, warnings
 
 
 # Lean prints `#print axioms foo'` as `'foo'' depends on ...`: a name may end in
 # primes, so take the shortest same-line name before the closing quote.
-DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[([^\]]*)\]")
+# A quoted axiom component may itself contain "]" (e.g. «custom]axiom»);
+# stopping at that bracket would hide every axiom listed after it.
+DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[((?:«[^»]*»|[^\]])*)\]")
 NODEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' does not depend on any axioms")
 
 
+def split_axiom_list(text: str) -> set[str]:
+    """Split a printed axiom list on commas outside «…» quoted components.
+
+    A quoted component may contain a comma («custom,axiom»); splitting on
+    every comma invented two bogus forbidden axioms from that one name.
+    """
+    parts: list[str] = []
+    current: list[str] = []
+    quoted = False
+    for char in text:
+        if char == "«":
+            quoted = True
+        elif char == "»":
+            quoted = False
+        if char == "," and not quoted:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append("".join(current))
+    return {part.strip() for part in parts if part.strip()}
+
+
 def main() -> int:
+    if sys.argv[1:] not in ([], ["--print-modules"]):
+        print("usage: axiom_audit.py [--print-modules]", file=sys.stderr)
+        return 2
     entries: list[tuple[str, str]] = []
     for raw in MANIFEST.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        module, decl = line.split()
+        # Split once: a quoted declaration component may contain spaces
+        # (e.g. `ProximityGap.«flagship bound»`), which the report
+        # parser already accepts; splitting on every space crashed here.
+        parts = line.split(None, 1)
+        if len(parts) != 2:
+            print(f"axiom audit: malformed manifest line: {line!r}", file=sys.stderr)
+            return 1
+        module, decl = parts
         entries.append((module, decl))
     if not entries:
         print("axiom audit: empty manifest", file=sys.stderr)
@@ -150,7 +243,7 @@ def main() -> int:
 
     reported: dict[str, set[str]] = {}
     for m in DEP_RE.finditer(out):
-        axioms = {a.strip() for a in m.group(2).split(",") if a.strip()}
+        axioms = split_axiom_list(m.group(2))
         # Imported diagnostics can repeat a declaration's report. No later
         # report, including a no-dependency line, may erase a forbidden axiom.
         reported.setdefault(m.group(1), set()).update(axioms)

@@ -33,6 +33,15 @@ Caveats:
   synthetic name ``_anon_instance_<lineno>``.
 * `where`-clauses, `theorem ... :=`, `by`-blocks etc. are not parsed beyond
   what is needed to attribute the declaration to a namespace.
+* Lines inside a block comment (`/- ... -/`, including `/-!` module
+  docstrings) are skipped, using the shared Lean lexer
+  (`scripts/lean_lexer.py`) — the same lexing the CI source gates use — so
+  prose that starts with a declaration keyword and whole parked files
+  wrapped in a block comment never enter the catalog. A string literal that
+  merely contains `/-` does not open a comment.
+* Lines inside a multi-line string literal are skipped, using the same
+  lexer: declaration-shaped text in a string is data, not a declaration,
+  and must not enter the catalog or move the namespace stack.
 """
 
 from __future__ import annotations
@@ -40,47 +49,126 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 import subprocess
+import sys
 
 from common import DEFAULT_DECLARATIONS_JSON, DEFAULT_LEAN_ROOTS, REPO_ROOT, write_json
+
+# The shared Lean lexer lives in scripts/, one level above this module; the
+# test files use the same path convention.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import lean_lexer  # noqa: E402
 
 import re
 
 DECL_KINDS = (
     "theorem", "lemma", "def", "abbrev", "alias", "structure",
-    "inductive", "instance", "class", "opaque", "axiom",
+    "inductive", "instance", "class", "class inductive", "opaque", "axiom",
 )
 
 # Match a declaration opener, optionally preceded by attributes / modifiers.
+# A declaration name is one or more components joined by dots. One component
+# is a plain identifier (possibly starting with a non-ASCII letter —
+# `βHensel_…`, `ι`, `𝒟_𝔖`; Lean identifiers may start with any Unicode
+# letter, cf. `scripts/lean_lexer.py` mirroring `isIdFirst`) or a
+# guillemet-quoted identifier such as `«public»` / `«𝒟_Σ»` — used when the
+# name would otherwise be a keyword. The quotes are source spelling, not
+# part of the name (cf. `canonical_name` in `scripts/forbidden_tokens.py`,
+# which drops them); `parse_file` records the unquoted form.
+# Components are matched individually (cf. `COMP`/`NAME` in
+# `scripts/lean_lexer.py` and `_COMP`/`_NAME` in
+# `scripts/forbidden_tokens.py`) rather than letting a plain identifier
+# swallow dots: otherwise `«foo».bar` would capture only `«foo»` and
+# `Foo.«public»` would capture `Foo.` with a literal trailing dot.
+_DECL_COMP_RE = r"(?:[A-Za-z_][\w']*|[^\W\d_][\w']*|«[^»]+»)"
+DECL_NAME_RE = _DECL_COMP_RE + r"(?:\." + _DECL_COMP_RE + r")*"
 DECL_RE = re.compile(
     r"""^
         (?P<indent>\s*)
-        (?:@\[[^\]]*\]\s*)*
+        (?:@\[(?:[^\]"]|"(?:\\.|[^"\\])*")*\]\s*)*
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
-         |partial\s+|mutual\s+)*
-        (?P<kind>theorem|lemma|def|abbrev|alias|structure|inductive
+         |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
+        (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
                  |instance|class|opaque|axiom)
         (?![A-Za-z0-9_'])
-        (?:\s+(?P<name>[A-Za-z_][\w.'']*))?
+        (?:\s+(?P<name>"""
+    + DECL_NAME_RE
+    + r"""))?
         (?P<tail>.*)$
     """,
     re.VERBOSE,
 )
-WRAPPED_NAME_RE = re.compile(r"^\s*(?P<name>[A-Za-z_][\w.'']*)(?P<tail>.*)$")
+WRAPPED_NAME_RE = re.compile(r"^\s*(?P<name>" + DECL_NAME_RE + r")(?P<tail>.*)$")
+
+
+# A plain identifier, as one `_DECL_COMP_RE` alternative matches it: used by
+# `_unquote_name` to decide whether a quoted component's inner text is
+# itself a plain identifier. Same guard shape as `canonical_name` in
+# `scripts/forbidden_tokens.py`, but in this module's broader identifier
+# model (any Unicode letter, as in #889 — e.g. `𝒟_Σ`, whose `Σ` Lean's
+# `isIdRest` excludes), so `«𝒟_Σ»` still records as `𝒟_Σ`.
+_PLAIN_IDENT_RE = re.compile(r"(?:[A-Za-z_][\w']*|[^\W\d_][\w']*)")
+
+
+def _unquote_name(name: str) -> str:
+    """Drop redundant guillemets around quoted name components.
+
+    Mirrors `canonical_name` in `scripts/forbidden_tokens.py`: the quotes
+    are source spelling for a name that would otherwise be a keyword, not
+    part of the name itself. Quoting is per component, so each component is
+    unquoted on its own (`«foo».bar` → `foo.bar`, `Foo.«public»` →
+    `Foo.public`). A quoted component is only unquoted when its inner text
+    is itself a plain identifier in this module's model — `«a.b»` stays
+    quoted, so the recorded name cannot be confused with three separate
+    components.
+    """
+    def unquote(comp: str) -> str:
+        if (
+            comp.startswith("«")
+            and comp.endswith("»")
+            and len(comp) > 2
+            and _PLAIN_IDENT_RE.fullmatch(comp[1:-1])
+        ):
+            return comp[1:-1]
+        return comp
+
+    return ".".join(unquote(comp) for comp in re.findall(_DECL_COMP_RE, name))
 WRAPPED_NAME_KINDS = {
     "theorem", "lemma", "def", "abbrev", "alias", "structure", "inductive",
-    "opaque", "axiom",
+    "class inductive", "opaque", "axiom",
 }
 
-NAMESPACE_RE = re.compile(r"^\s*namespace\s+([A-Za-z_][\w.]*)\s*$")
+# Scope names are Lean names like declaration names: a component may be
+# guillemet-quoted (`namespace «Foo Bar»`, `namespace Foo.«a.b»`) or start
+# with a Unicode letter (`namespace 𝒟`). An ASCII-only pattern silently
+# dropped such a scope, so every declaration inside it was catalogued
+# under the wrong (empty) namespace.
+NAMESPACE_RE = re.compile(
+    r"^\s*namespace\s+(" + DECL_NAME_RE + r")(?:\s+--.*)?\s*$"
+)
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`.
 SECTION_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
-    r"section(?:\s+([A-Za-z_][\w.]*))?\s*$"
+    r"section(?:\s+(" + DECL_NAME_RE + r"))?(?:\s+--.*)?\s*$"
 )
-END_RE = re.compile(r"^\s*end(?:\s+([A-Za-z_][\w.]*))?\s*$")
+END_RE = re.compile(
+    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?(?:\s+--.*)?\s*$"
+)
+
+
+def _name_components(name: str) -> list[str]:
+    """Components of a Lean name, unquoted like declaration names.
+
+    Splitting on every dot would break a quoted component that contains
+    one (`Foo.«a.b»` is two components, not three).
+    """
+    return [_unquote_name(comp) for comp in re.findall(_DECL_COMP_RE, name)]
+# A `mutual` block is closed by a bare `end`, like a section. It carries no
+# name, so it is tracked on the scope stack only so its closing `end` pops
+# the block instead of the enclosing namespace.
+MUTUAL_RE = re.compile(r"^\s*mutual\s*(--.*)?$")
 DOCSTRING_OPEN_RE = re.compile(r"^\s*/--")
-DOCSTRING_CLOSE_RE = re.compile(r"-/\s*$")
 
 
 def _docstring_head(text: str) -> str:
@@ -104,17 +192,48 @@ def _docstring_head(text: str) -> str:
     return joined[:600]
 
 
+def _docstring_close(text: str, depth: int) -> tuple[int, int]:
+    """Scan `text` for the `-/` closing a docstring at nesting `depth`.
+
+    Lean block comments nest, so a docstring may contain a nested
+    `/- ... -/` whose close does not end the docstring. Returns
+    (index of the closing `-/`, 0), or (-1, depth at end of text).
+    """
+    i = 0
+    while i < len(text) - 1:
+        pair = text[i : i + 2]
+        if pair == "/-":
+            depth += 1
+            i += 2
+        elif pair == "-/":
+            depth -= 1
+            if depth == 0:
+                return i, 0
+            i += 2
+        else:
+            i += 1
+    return -1, depth
+
+
 def parse_file(path: Path) -> list[dict]:
     """Return a list of declaration records for one Lean file.
 
     Maintains a single stack of (kind, name) entries where `kind` is
-    ``"ns"`` (`namespace Foo`) or ``"section"`` (`section` or
-    `section Foo`). The *current namespace* is the dot-concatenation
+    ``"ns"`` (`namespace Foo`), ``"section"`` (`section` or
+    `section Foo`), or ``"mutual"`` (a `mutual` block, tracked only so
+    its closing `end` pops the block rather than the enclosing
+    namespace). The *current namespace* is the dot-concatenation
     of the `"ns"` entries. A bare `end` pops the top of the stack
     (whichever kind it is); `end Foo` pops back through the matching
     `"ns"` entry. Lean tolerates `end Foo` closing a section labelled
     `Foo` too — we treat that identically to popping the most recent
     matching label.
+
+    Lines inside a block comment (`/- ... -/`, including `/-!` module
+    docstrings) are skipped via the shared Lean lexer's comment mask, so
+    comment prose and whole parked files wrapped in a block comment never
+    contribute declarations or stack entries. Docstring (`/--`) spans are
+    tracked separately, as before, so a declaration keeps its docstring head.
     """
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
@@ -122,7 +241,22 @@ def parse_file(path: Path) -> list[dict]:
     decls: list[dict] = []
     pending_doc: str = ""
     in_doc = False
+    doc_depth = 0
     doc_buf: list[str] = []
+    # One reading from the shared Lean lexer (the same lexing the CI source
+    # gates use). The comment mask is 1 where a character sits inside a
+    # comment or docstring; the top-level literal spans mark string data, so
+    # a line that starts inside one cannot start a declaration.
+    # Line start offsets come from `splitlines(keepends=True)` so they stay
+    # aligned with `lines` whatever line terminators the file uses.
+    reading = lean_lexer.lex(text)
+    comment = reading.comment_mask()
+    literal_spans = reading.strings
+    line_starts: list[int] = []
+    offset = 0
+    for chunk in text.splitlines(keepends=True):
+        line_starts.append(offset)
+        offset += len(chunk)
 
     def current_namespace() -> str:
         return ".".join(name for kind, name in stack if kind == "ns")
@@ -157,44 +291,103 @@ def parse_file(path: Path) -> list[dict]:
                 return None
         return name, tail
 
+    span_index = 0
     for idx, raw in enumerate(lines, start=1):
-        # Track docstring buffer.
+        line_start = line_starts[idx - 1]
+        # A line that starts inside a multi-line string literal is string
+        # data: not a command, declaration, or docstring.
+        while span_index < len(literal_spans) and literal_spans[span_index][1] <= line_start:
+            span_index += 1
+        if span_index < len(literal_spans):
+            start, end = literal_spans[span_index]
+            if start < line_start < end:
+                continue
+        # Whether this line starts inside a block comment opened on an
+        # earlier line (the line terminator ending the previous line is
+        # masked as comment exactly then), and whether its first
+        # non-whitespace character sits inside a comment. The lexer's mask
+        # handles nesting and ignores `/-` inside string literals.
+        started_in_comment = line_start > 0 and comment[line_start - 1] == 1
+        first_non_ws = line_start + (len(raw) - len(raw.lstrip()))
+        in_comment = bool(raw.strip()) and comment[first_non_ws] == 1
+        # Track docstring buffer. A declaration may share the line the
+        # docstring closes on (`/-- doc -/ def foo := 1` is valid Lean), so
+        # whatever follows the closing `-/` falls through as code below
+        # instead of being discarded with the comment.
+        consumed = 0
         if in_doc:
-            doc_buf.append(raw)
-            if DOCSTRING_CLOSE_RE.search(raw):
-                pending_doc = "\n".join(doc_buf)
-                doc_buf = []
-                in_doc = False
+            close, doc_depth = _docstring_close(raw, doc_depth)
+            if close == -1:
+                doc_buf.append(raw)
+                continue
+            doc_buf.append(raw[: close + 2])
+            pending_doc = "\n".join(doc_buf)
+            doc_buf = []
+            in_doc = False
+            consumed = close + 2
+        elif started_in_comment:
+            # Prose inside a block comment (including a /-- opener nested
+            # in one): not a docstring, namespace, section, end, or
+            # declaration.
             continue
-        if DOCSTRING_OPEN_RE.match(raw) and "-/" not in raw:
-            doc_buf = [raw]
-            in_doc = True
-            continue
-        if DOCSTRING_OPEN_RE.match(raw):
-            pending_doc = raw
+        elif DOCSTRING_OPEN_RE.match(raw):
+            close, doc_depth = _docstring_close(raw, 0)
+            if close == -1:
+                doc_buf = [raw]
+                in_doc = True
+                continue
+            pending_doc = raw[: close + 2]
+            consumed = close + 2
+        if consumed:
+            # Re-examine only the code after the docstring's closing `-/`.
+            raw = raw[consumed:]
+            if not raw.strip():
+                continue
+            first_non_ws = line_start + consumed + (len(raw) - len(raw.lstrip()))
+            in_comment = comment[first_non_ws] == 1
+        if in_comment:
+            # A comment opens on this line before any code: a pure comment
+            # line, or code after a `-/` that the anchored command regexes
+            # below cannot match anyway. Either way nothing here is a live
+            # command, and the line must not drop a pending docstring.
             continue
 
         # Track namespace / section / end.
         m_ns = NAMESPACE_RE.match(raw)
         if m_ns:
-            stack.append(("ns", m_ns.group(1)))
+            # A compound namespace opens nested scopes: `namespace Foo.Bar`
+            # can be closed by `end Bar` (leaving Foo) or by `end Foo.Bar`.
+            stack.extend(("ns", part) for part in _name_components(m_ns.group(1)))
             pending_doc = ""
             continue
         m_sec = SECTION_RE.match(raw)
         if m_sec:
-            stack.append(("section", m_sec.group(1) or ""))
+            label = m_sec.group(1)
+            # Each component of a dotted section opens a scope. A dot
+            # inside a quoted component stays part of that component.
+            parts = _name_components(label) if label else [""]
+            stack.extend(("section", part) for part in parts)
+            pending_doc = ""
+            continue
+        m_mut = MUTUAL_RE.match(raw)
+        if m_mut:
+            stack.append(("mutual", ""))
             pending_doc = ""
             continue
         m_end = END_RE.match(raw)
         if m_end:
             label = m_end.group(1)
             if label:
-                # Pop entries until we drop one whose name matches `label`,
+                # Pop entries until we drop the scope(s) named by `label`,
                 # regardless of kind. (Lean is permissive: `end Foo` will
-                # close a section labelled `Foo` or a namespace `Foo`.)
-                while stack and stack[-1][1] != label:
-                    stack.pop()
-                if stack:
+                # close a section labelled `Foo` or a namespace `Foo`, and
+                # `end Foo.Bar` closes both nested namespace scopes.)
+                parts = _name_components(label)
+                while stack:
+                    top = [name for _kind, name in stack[-len(parts):]]
+                    if top == parts:
+                        del stack[-len(parts):]
+                        break
                     stack.pop()
             elif stack:
                 stack.pop()
@@ -203,9 +396,20 @@ def parse_file(path: Path) -> list[dict]:
 
         m_decl = DECL_RE.match(raw)
         if m_decl:
-            kind = m_decl.group("kind")
+            kind = " ".join(m_decl.group("kind").split())
             name = m_decl.group("name")
             tail = m_decl.group("tail").strip()
+            if name is None and kind == "instance" and tail.startswith("(priority"):
+                # `instance (priority := 100) myInst : Foo` names the
+                # instance after the priority clause; recording it as
+                # anonymous loses the name every reference uses.
+                m_prio = re.match(
+                    r"\(priority\s*:=\s*[^)]*\)\s*(" + DECL_NAME_RE + r")",
+                    tail,
+                )
+                if m_prio:
+                    name = _unquote_name(m_prio.group(1))
+                    tail_for_sig = (name + " " + tail[m_prio.end():].strip()).strip()
             if name is None:
                 wrapped = wrapped_decl_name(idx, kind) if not tail else None
                 if wrapped is None:
@@ -213,11 +417,20 @@ def parse_file(path: Path) -> list[dict]:
                     tail_for_sig = raw.strip()
                 else:
                     name, wrapped_tail = wrapped
+                    name = _unquote_name(name)
                     tail_for_sig = (name + " " + wrapped_tail).strip()
-            else:
+            elif not tail.startswith("(priority"):
+                name = _unquote_name(name)
                 tail_for_sig = (name + " " + tail).strip()
             namespace = current_namespace()
-            full_name = f"{namespace}.{name}" if namespace else name
+            if name.startswith("_root_."):
+                # A `_root_.`-prefixed declaration name escapes the enclosing
+                # namespace in Lean (`def _root_.Baz.qux` inside
+                # `namespace Foo` declares Baz.qux, not Foo._root_.Baz.qux).
+                full_name = name[len("_root_."):]
+                namespace, _, name = full_name.rpartition(".")
+            else:
+                full_name = f"{namespace}.{name}" if namespace else name
             decls.append({
                 "short_name": name,
                 "name": full_name,
@@ -264,24 +477,40 @@ def lean_files_under(root: Path) -> list[Path]:
     ]
 
 
+def _display_path(path: Path) -> str:
+    """Repo-relative display path, or the path itself outside the repo.
+
+    ``lean_files_under`` already supports roots outside ``REPO_ROOT`` (it
+    falls back to ``rglob``); labelling their files must not crash there.
+    """
+    try:
+        return path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def extract_declarations(roots: list[Path]) -> dict[str, object]:
     """Scan ``roots`` and build the file → declarations catalog with stats."""
 
     files: dict[str, dict] = {}
     stats: dict[str, dict] = {}
     for root in roots:
-        root_count = 0
-        root_decls = 0
+        # Overlapping roots (e.g. ArkLib and ArkLib/Research, or the same
+        # root twice) reach the same file again: the catalog holds it
+        # once, so stats must count it once too -- otherwise the summed
+        # totals in main()/the dedup report exceed the catalog. A root's
+        # stats therefore count the files first catalogued under it.
+        root_stats = stats.setdefault(
+            _display_path(root), {"files": 0, "declarations": 0}
+        )
         for path in lean_files_under(root):
-            rel = path.relative_to(REPO_ROOT).as_posix()
+            rel = _display_path(path)
+            if rel in files:
+                continue
             decls = parse_file(path)
             files[rel] = {"declarations": decls}
-            root_count += 1
-            root_decls += len(decls)
-        stats[root.relative_to(REPO_ROOT).as_posix()] = {
-            "files": root_count,
-            "declarations": root_decls,
-        }
+            root_stats["files"] += 1
+            root_stats["declarations"] += len(decls)
     return {"files": files, "stats": stats}
 
 

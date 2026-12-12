@@ -1,0 +1,39 @@
+"""Domain validation for the spectral cap search.
+
+The search is over spectral caps at derivative order d and rate
+1/rate with n = 2^nexp, k = n/rate.  --d 0 reported a BEST threshold
+for the singleton cap in N^0, and --rate 3 truncated k = n//3 while
+labelling the run rate 1/3.  A zero entry in --ms crashed mid-trend.
+"""
+
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PROBE = ROOT / "scripts/probes/hdspec_search.py"
+
+
+class HdspecSearchArguments(unittest.TestCase):
+    def assert_refused(self, *args):
+        result = subprocess.run(
+            [sys.executable, str(PROBE), *args],
+            capture_output=True, text=True, timeout=60, cwd=ROOT,
+        )
+        self.assertNotEqual(result.returncode, 0, f"args={args}")
+        self.assertNotIn("BEST", result.stdout, f"args={args}")
+        self.assertNotIn("Traceback", result.stderr, f"args={args}")
+
+    def test_off_domain_scan_refused(self):
+        for args in [("scan", "--d", "0", "--rounds", "0"),
+                     ("scan", "--rate", "3", "--rounds", "0"),
+                     ("scan", "--m", "0", "--rounds", "0"),
+                     ("trend", "--ms", "0", "--rounds", "0"),
+                     ("scan", "--rounds", "-1")]:
+            with self.subTest(args=args):
+                self.assert_refused(*args)
+
+
+if __name__ == "__main__":
+    unittest.main()

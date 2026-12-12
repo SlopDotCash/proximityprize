@@ -1,5 +1,10 @@
 # Sponsor-regime bracket, second version
 
+> **Superseded (2026-11-29).** The list floors are raised by `SponsorRegimeBracketV3` (capped
+> order-three interpolation, [note](fourth-order-list-bounds.md)) and the rate-1/2 ceilings for
+> `p < 2^255` by `SponsorRegimeBracketV4` ([note](sponsor-regime-ceilings.md)). The MCA floors
+> below are unchanged.
+
 Module: [`SponsorRegimeBracketV2.lean`](../../../ArkLib/Research/ProximityGap/Frontier/SponsorRegimeBracketV2.lean).
 It imports the first version, [`SponsorRegimeBracket.lean`](sponsor-regime-bracket.md), and
 leaves it unchanged. The setting is the same: `n = 2^30`, tolerance `2^-128`, budget

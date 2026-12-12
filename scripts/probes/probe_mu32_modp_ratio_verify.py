@@ -1,8 +1,39 @@
 import sys
+if len(sys.argv)!=5:
+    sys.exit("usage: probe_mu32_modp_ratio_verify.py P N (cycle|pencil) FILE")
 p=int(sys.argv[1]); N=int(sys.argv[2]); mode=sys.argv[3]; path=sys.argv[4]
+def _is_prime(p):
+    if p<2: return False
+    small=(2,3,5,7,11,13,17,19,23,29,31,37)
+    for q in small:
+        if p%q==0: return p==q
+    d,s=p-1,0
+    while d%2==0: d//=2; s+=1
+    for a in small:
+        x=pow(a,d,p)
+        if x in (1,p-1): continue
+        for _ in range(s-1):
+            x=x*x%p
+            if x==p-1: break
+        else: return False
+    return True
+# The hits are masks over mu_N in F_p.  Without these checks a composite
+# modulus or an N that does not divide p-1 verified hits over a repeated
+# non-domain, and any mode other than "pencil" (including a typo) silently
+# skipped the collinearity check while being reported as exact solutions.
+if mode not in ("cycle","pencil"):
+    sys.exit("mode must be cycle or pencil")
+if not _is_prime(p):
+    sys.exit("p must be prime")
+if N<2 or N%2:
+    sys.exit("N must be even and at least 2")
+if (p-1)%N:
+    sys.exit("N must divide p-1")
 c=2
 while pow(c,(p-1)//2,p)!=p-1: c+=1
 zeta=pow(c,(p-1)//N,p); pts=[pow(zeta,i,p) for i in range(N)]
+if len(set(pts))!=N:
+    sys.exit("the nonresidue power does not yield a primitive N-th root of unity")
 def ev(S,x):
     a=1
     for s in S: a=a*(x-pts[s])%p
@@ -27,7 +58,10 @@ nh=0; good=[]
 for line in open(path):
     if not line.startswith("HIT"): continue
     nh+=1
-    f=line.split(); T,A,C=[bits(int(x[2:],16)) for x in f[1:4]]
+    f=line.split(); masks=[int(x[2:],16) for x in f[1:4]]
+    if len(masks)!=3 or not all(0<=m<(1<<N) for m in masks):
+        sys.exit(f"HIT masks must use only bits below N={N}: {line.strip()}")
+    T,A,C=[bits(m) for m in masks]
     r=[ev(A,pts[t])*pow(ev(C,pts[t]),p-2,p)%p for t in T]
     if len(set(r))!=1: continue
     if mode=="pencil" and not collinear(poly(A),poly(T),poly(C)): continue

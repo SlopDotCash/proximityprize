@@ -9,7 +9,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "pg-iterate.sh"
 
 
 class PgIterateDiagnostics(unittest.TestCase):
-    def run_wrapper(self, output, status=0):
+    def run_wrapper(self, output, status=0, extra_args=()):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "errors-sorryAx.lean"
             source.write_text("theorem t : 1 = 1 := rfl\n", encoding="utf-8")
@@ -21,9 +21,11 @@ class PgIterateDiagnostics(unittest.TestCase):
             env = dict(os.environ, PATH=directory + os.pathsep + os.environ["PATH"],
                        ITERATION_TEST_OUTPUT=output, ITERATION_TEST_STATUS=str(status),
                        ITERATION_TEST_ARGS=str(Path(directory) / "arguments"))
-            result = subprocess.run(["bash", str(SCRIPT), str(source)],
+            result = subprocess.run(["bash", str(SCRIPT), str(source), *extra_args],
                                     env=env, text=True, capture_output=True)
-            result.invoked_arguments = (Path(directory) / "arguments").read_text().splitlines()
+            arguments = Path(directory) / "arguments"
+            result.invoked_arguments = (
+                arguments.read_text().splitlines() if arguments.exists() else [])
             result.source_argument = str(source)
             return result
 
@@ -56,6 +58,15 @@ class PgIterateDiagnostics(unittest.TestCase):
                        "/tmp/source.lean:3:0: info: 't' depends on axioms: [sorryAx]"):
             with self.subTest(report=report):
                 self.assertEqual(self.run_wrapper(report).returncode, 2)
+
+    def test_extra_arguments_are_rejected_without_running_compiler(self):
+        # A second path must not be silently ignored behind a ✅ for the first.
+        for extra in (["other.lean"], ["-q"]):
+            with self.subTest(extra=extra):
+                result = self.run_wrapper("checked", extra_args=extra)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn("usage: pg-iterate.sh [-q] <file.lean>", result.stderr)
+                self.assertEqual(result.invoked_arguments, [])
 
     def test_constant_name_is_not_an_axiom_list(self):
         self.assertEqual(self.run_wrapper("'sorryAx' depends on axioms: [propext]").returncode, 0)

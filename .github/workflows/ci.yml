@@ -51,7 +51,7 @@ jobs:
       # The renderer installs leanblueprint with pip inside the TeX Live container, which cannot
       # see the runner's uv. Host-side Python in this job runs through uv as elsewhere.
       - name: Render blueprint PDF and HTML
-        uses: xu-cheng/texlive-action@f886de8159e5952a131848a5fa9c3196a2132b5d # v2
+        uses: xu-cheng/texlive-action@22c04326a5d855880f9d39bb955138bf11c6df80 # v3
         with:
           docker_image: ghcr.io/xu-cheng/texlive-full:20250401
           run: |
@@ -67,7 +67,7 @@ jobs:
             python3 scripts/blueprint-ci.py render
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.13.6"
           enable-cache: false
@@ -132,7 +132,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           version: "0.13.6"
           enable-cache: false
@@ -173,11 +173,10 @@ jobs:
           echo "BUILD_TIMING_TEST_COMMAND=./scripts/validate.sh" >> "$GITHUB_ENV"
           echo "BUILD_TIMING_NATIVE_NAME=Native build" >> "$GITHUB_ENV"
           echo "BUILD_TIMING_NATIVE_COMMAND=lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime lint-style" >> "$GITHUB_ENV"
-          {
-            echo "BUILD_TIMING_SOURCE_SUBJECT<<EOF"
-            git log -1 --format=%s
-            echo "EOF"
-          } >> "$GITHUB_ENV"
+          # A subject is a single line, so name=value carries it verbatim; a
+          # fixed heredoc delimiter breaks when the subject is exactly that
+          # delimiter (e.g. a commit whose subject is "EOF").
+          echo "BUILD_TIMING_SOURCE_SUBJECT=$(git log -1 --format=%s)" >> "$GITHUB_ENV"
 
       - name: Restore this run's extensions prebuild
         uses: ./.github/actions/lean-prebuild-bundle
@@ -206,7 +205,7 @@ jobs:
           cat "$RUNNER_TEMP/source-trust.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up Lean environment
-        uses: leanprover/lean-action@v1.7.0
+        uses: leanprover/lean-action@v1.7.1
         with:
           auto-config: false
           build: false

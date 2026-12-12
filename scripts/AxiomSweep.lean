@@ -392,17 +392,34 @@ structure Config where
   update : Bool := false
   baseline : String := "scripts/axiom_baseline.json"
 
+def usage : String :=
+  "usage: lake exe axiomsweep [--out FILE] [--check] [--update-baseline] \
+  [--baseline FILE] [--root MOD]*\n  (--check and --update-baseline are mutually exclusive)"
+
+/-- A value-taking flag whose next token is another flag (or empty) is missing its
+value: `--out --check` must not swallow the gate flag as a filename and exit 0
+without ever checking. A path that really starts with `--` can be given a
+leading `./` prefix instead. -/
+def missingValue (value : String) : Bool :=
+  value.isEmpty || value.startsWith "--"
+
 def parseArgs : List String → Config → Except String Config
   | [], cfg => .ok cfg
   | "--check" :: rest, cfg => parseArgs rest { cfg with check := true }
   | "--update-baseline" :: rest, cfg => parseArgs rest { cfg with update := true }
-  | "--out" :: path :: rest, cfg => parseArgs rest { cfg with out? := some path }
-  | "--baseline" :: path :: rest, cfg => parseArgs rest { cfg with baseline := path }
+  | "--out" :: path :: rest, cfg =>
+    if missingValue path then
+      .error s!"axiomsweep: --out requires a file argument, got: {path}\n{usage}"
+    else parseArgs rest { cfg with out? := some path }
+  | "--baseline" :: path :: rest, cfg =>
+    if missingValue path then
+      .error s!"axiomsweep: --baseline requires a file argument, got: {path}\n{usage}"
+    else parseArgs rest { cfg with baseline := path }
   | "--root" :: mod :: rest, cfg =>
-    parseArgs rest { cfg with roots := cfg.roots.push mod.toName }
-  | arg :: _, _ => .error s!"axiomsweep: unknown or incomplete argument: {arg}\n\
-      usage: lake exe axiomsweep [--out FILE] [--check] [--update-baseline] \
-      [--baseline FILE] [--root MOD]*\n      (--check and --update-baseline are mutually exclusive)"
+    if missingValue mod then
+      .error s!"axiomsweep: --root requires a module argument, got: {mod}\n{usage}"
+    else parseArgs rest { cfg with roots := cfg.roots.push mod.toName }
+  | arg :: _, _ => .error s!"axiomsweep: unknown or incomplete argument: {arg}\n{usage}"
 
 end AxiomSweep
 

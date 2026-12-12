@@ -18,11 +18,24 @@ RESEARCH_MODULE = re.compile(
 
 # A continuation line that starts with one of these is the next command, not
 # another module name. `all` is handled separately: it is the optional keyword
-# in `import all`, not a module.
+# in `import all`, not a module. `attribute`, `export`, `deriving`, `syntax`
+# and `macro_rules` head commands whose arguments may name a local module
+# (e.g. `attribute [simp] ArkLib.Research.Foo`), and a leading `@[...]` line
+# is an attribute, never a module name; without them the walk swallows those
+# tokens as imports. `seal`/`unseal` and `include`/`omit` take bare-name
+# argument lists, so their lines pass the all-name-token check below and a
+# research-qualified name there was reported as a forbidden import. Same
+# list as scripts/integration/check_consolidation.py.
 _NEXT_COMMAND = re.compile(
-    r'(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|'
+    r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|'
     r'opaque|abbrev|noncomputable|private|protected|instance|example|inductive|'
-    r'structure|class|mutual|variable|universe|prelude|module|set_option|#)\b')
+    r'structure|class|mutual|variable|variables|universe|universes|prelude|module|set_option|#|'
+    r'attribute|export|deriving|syntax|macro_rules|scoped|local|notation|notation3|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|initialize|builtin_initialize|'
+    r'unsafe|partial|nonrec|alias|declare_syntax_cat|simproc|seal|unseal|include|omit)\b)')
+# A line is still part of an import list only when every token on it is a
+# Lean name (a possibly qualified module name, e.g. `ArkLib.Foo` or
+# `«Research».Secret`); anything else ends the list.
+_MODULE_TOKEN = re.compile(lean_lexer.NAME)
 _IMPORT_LINE = re.compile(
     r'[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$')
 
@@ -33,7 +46,7 @@ def research_imports(text: str) -> list[tuple[int, str]]:
     # Code in at least one reading of the file's string literals (all of the
     # text if the lexer gives up, which can only add findings).
     # Lean's import grammar is `public? meta? "import " all? ident`: the symbol
-    # consumes the newline, so the module name may sit on the following line.
+    # consumes the newline, so module names may sit on the following lines.
     # A same-line extra token is still reported; that is outside the grammar
     # and must not hide a research module.
     live, _exhausted = lean_lexer.live_text(text)
@@ -44,27 +57,43 @@ def research_imports(text: str) -> list[tuple[int, str]]:
         if not match:
             continue
         tokens = [(index + 1, module) for module in match.group(1).split()]
-        if not tokens:
-            tokens.extend(_import_continuation(lines, index + 1))
+        # The import command takes a list of modules, and the symbol
+        # consumes the newline, so module names may sit on the lines after
+        # the `import` line too -- not only when the first line named none.
+        tokens.extend(_import_continuation(lines, index + 1))
         found.extend((number, module) for number, module in tokens
                      if RESEARCH_MODULE.match(module))
     return found
 
 
 def _import_continuation(lines: list[str], start: int) -> list[tuple[int, str]]:
-    """Module tokens of an `import` whose identifier was not on that line."""
+    """Module tokens on the lines after an `import` line.
+
+    Blank lines and comment-only lines are trivia in Lean, so module names
+    may follow them (as may the `all` keyword); keep skipping them until a
+    line with a token or the next command. The import command takes a list
+    of modules, so a research module may also sit on a later line even when
+    the `import` line already named one. Only lines whose every token is a
+    Lean name can still be part of the list, so a line that is not a list of
+    module names (e.g. `x := 1`) ends the walk instead of being swallowed.
+    """
+    modules: list[tuple[int, str]] = []
     cursor = start
-    if cursor < len(lines) and lines[cursor].strip() == 'all':
+    while cursor < len(lines):
+        stripped = lines[cursor].strip()
+        if not stripped:
+            cursor += 1
+            continue
+        if _NEXT_COMMAND.match(stripped):
+            break
+        tokens = stripped.split()
+        if tokens and tokens[0] == 'all':
+            tokens = tokens[1:]
+        if not all(_MODULE_TOKEN.fullmatch(token) for token in tokens):
+            break
+        modules.extend((cursor + 1, module) for module in tokens)
         cursor += 1
-    if cursor >= len(lines):
-        return []
-    stripped = lines[cursor].strip()
-    if not stripped or _NEXT_COMMAND.match(stripped):
-        return []
-    tokens = stripped.split()
-    if tokens and tokens[0] == 'all':
-        tokens = tokens[1:]
-    return [(cursor + 1, module) for module in tokens]
+    return modules
 
 
 def production_sources(root: Path) -> list[Path]:
@@ -76,9 +105,47 @@ def production_sources(root: Path) -> list[Path]:
     return sorted(sources + ([umbrella] if umbrella.is_file() else []))
 
 
+def research_aliases(root: Path) -> list[str]:
+    """Production paths that alias research sources through a symlink.
+
+    A production module symlinked to a research file contains no research
+    import for the scan above to reject, and a production directory
+    symlinked into ``ArkLib/Research`` is not enumerated by
+    ``production_sources`` at all (``rglob`` does not descend into it), yet
+    Lean resolves both as ordinary production modules.
+    """
+    research = (root / 'ArkLib' / 'Research').resolve()
+    root_resolved = root.resolve()
+    aliases = []
+    candidates = list(production_sources(root))
+    library = root / 'ArkLib'
+    if library.is_dir():
+        for path in sorted(library.rglob('*')):
+            if path.is_symlink() and path.is_dir():
+                candidates.append(path)
+    for path in candidates:
+        if not path.is_symlink():
+            continue
+        relative = path.relative_to(root).as_posix()
+        if relative in ('ArkLib/Research', 'ArkLib/Tests') or relative.startswith(
+                ('ArkLib/Research/', 'ArkLib/Tests/')):
+            continue
+        resolved = path.resolve()
+        if resolved == research or research in resolved.parents:
+            # The research root itself may be a symlink out of the repo, so
+            # the resolved target need not have a repo-relative spelling.
+            try:
+                shown = resolved.relative_to(root_resolved).as_posix()
+            except ValueError:
+                shown = resolved.as_posix()
+            aliases.append(
+                f'{relative}: production path aliases research source {shown}')
+    return sorted(set(aliases))
+
+
 def main() -> int:
     root = Path(__file__).resolve().parents[1]
-    failures = []
+    failures = research_aliases(root)
     for path in production_sources(root):
         failures.extend(f'{path.relative_to(root).as_posix()}:{line}: forbidden import {module}'
                         for line, module in research_imports(path.read_text(encoding="utf-8")))

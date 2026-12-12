@@ -12,10 +12,15 @@ def load_dependencies(json_file: str):
     with open(json_file, 'r', encoding='utf-8') as f:
         return json.load(f)
 
-def show_module_info(data, module_name: str):
+def normalize_module_name(name: str) -> str:
+    """Prefix short names with ArkLib., keeping the root module as-is."""
+    if name == 'ArkLib' or name.startswith('ArkLib.'):
+        return name
+    return f"ArkLib.{name}"
+
+def show_module_info(data, module_name: str) -> bool:
     """Show detailed information about a specific module."""
-    if not module_name.startswith('ArkLib.'):
-        module_name = f"ArkLib.{module_name}"
+    module_name = normalize_module_name(module_name)
 
     # Find the module
     module_node = None
@@ -26,19 +31,21 @@ def show_module_info(data, module_name: str):
 
     if not module_node:
         print(f"Module '{module_name}' not found.")
-        return
+        return False
 
-    # Find dependencies (what this module imports)
+    # Generator edges run imported module -> importer
+    # (build_dependency_graph keys the graph by the imported module), so
+    # this module's dependencies are the sources of edges targeting it.
     dependencies = []
     for edge in data['edges']:
-        if edge['source'] == module_name:
-            dependencies.append(edge['target'])
+        if edge['target'] == module_name:
+            dependencies.append(edge['source'])
 
     # Find dependents (what imports this module)
     dependents = []
     for edge in data['edges']:
-        if edge['target'] == module_name:
-            dependents.append(edge['source'])
+        if edge['source'] == module_name:
+            dependents.append(edge['target'])
 
     print(f"\nModule: {module_name}")
     print(f"Type: {module_node['type']}")
@@ -49,34 +56,40 @@ def show_module_info(data, module_name: str):
     print(f"\nDependents ({len(dependents)}):")
     for dep in sorted(dependents):
         print(f"  -> {dep}")
+    return True
 
-def show_category_summary(data, category: str):
+def show_category_summary(data, category: str) -> bool:
     """Show summary for a specific category."""
-    if not category.startswith('ArkLib.'):
-        category = f"ArkLib.{category}"
+    category = normalize_module_name(category)
 
     modules = []
     for node in data['nodes']:
-        if node['id'].startswith(category):
+        # A category is a whole name component: `Data` must not also list
+        # sibling categories such as `Database`, and `To` is not a category
+        # merely because `ToMathlib` and `ToVCVio` start with it.
+        if node['id'] == category or node['id'].startswith(category + '.'):
             modules.append(node['id'])
 
     if not modules:
         print(f"Category '{category}' not found.")
-        return
+        return False
 
     print(f"\nCategory: {category}")
     print(f"Modules ({len(modules)}):")
     for module in sorted(modules):
         # Count dependencies
-        deps = sum(1 for edge in data['edges'] if edge['source'] == module)
+        deps = sum(1 for edge in data['edges'] if edge['target'] == module)
         print(f"  {module} ({deps} dependencies)")
+    return True
 
 def show_top_dependencies(data, limit: int = 10):
     """Show modules with most dependencies."""
+    if limit < 0:
+        raise ValueError("limit must be non-negative")
     dep_counts = defaultdict(int)
     for edge in data['edges']:
-        if edge['source'].startswith('ArkLib.'):
-            dep_counts[edge['source']] += 1
+        if edge['target'] == 'ArkLib' or edge['target'].startswith('ArkLib.'):
+            dep_counts[edge['target']] += 1
 
     sorted_modules = sorted(dep_counts.items(), key=lambda x: x[1], reverse=True)
 
@@ -85,12 +98,15 @@ def show_top_dependencies(data, limit: int = 10):
     for module, count in sorted_modules[:limit]:
         print(f"{module}: {count} dependencies")
 
-def show_dependency_path(data, source: str, target: str):
+def show_dependency_path(data, source: str, target: str) -> bool:
     """Show dependency path between two modules."""
-    if not source.startswith('ArkLib.'):
-        source = f"ArkLib.{source}"
-    if not target.startswith('ArkLib.'):
-        target = f"ArkLib.{target}"
+    source = normalize_module_name(source)
+    target = normalize_module_name(target)
+    node_ids = {node['id'] for node in data['nodes']}
+    for module_name in (source, target):
+        if module_name not in node_ids:
+            print(f"Module '{module_name}' not found.")
+            return False
 
     # Simple BFS to find path
     visited = set()
@@ -101,7 +117,7 @@ def show_dependency_path(data, source: str, target: str):
         if current == target:
             print(f"\nDependency path from {source} to {target}:")
             print(" -> ".join(path))
-            return
+            return True
 
         if current in visited:
             continue
@@ -109,12 +125,13 @@ def show_dependency_path(data, source: str, target: str):
         visited.add(current)
 
         for edge in data['edges']:
-            if edge['source'] == current:
-                next_module = edge['target']
+            if edge['target'] == current:
+                next_module = edge['source']
                 if next_module not in visited:
                     queue.append((next_module, path + [next_module]))
 
     print(f"No dependency path found from {source} to {target}")
+    return True
 
 def interactive_mode(data):
     """Run interactive mode."""
@@ -147,17 +164,26 @@ def interactive_mode(data):
                 show_dependency_path(data, cmd[1], cmd[2])
             else:
                 print("Invalid command. Type 'quit' to exit.")
-        except KeyboardInterrupt:
+        except (KeyboardInterrupt, EOFError):
+            # Ctrl-C, Ctrl-D, or a piped stdin that ends without `quit`:
+            # input will never arrive again, so end the session instead of
+            # spinning on the EOF error.
             break
         except Exception as e:
             print(f"Error: {e}")
+
+def nonnegative_int(value: str) -> int:
+    limit = int(value)
+    if limit < 0:
+        raise argparse.ArgumentTypeError("limit must be non-negative")
+    return limit
 
 def main():
     parser = argparse.ArgumentParser(description='Explore ArkLib dependencies')
     parser.add_argument('json_file', help='JSON dependency file')
     parser.add_argument('--info', help='Show info for specific module')
     parser.add_argument('--category', help='Show summary for specific category')
-    parser.add_argument('--top', type=int, help='Show top N modules by dependencies')
+    parser.add_argument('--top', type=nonnegative_int, help='Show top N modules by dependencies')
     parser.add_argument('--path', nargs=2, help='Show dependency path between two modules')
     parser.add_argument('--interactive', '-i', action='store_true', help='Run interactive mode')
 
@@ -168,13 +194,13 @@ def main():
         print(f"Loaded {len(data['nodes'])} nodes and {len(data['edges'])} edges")
 
         if args.info:
-            show_module_info(data, args.info)
+            return 0 if show_module_info(data, args.info) else 1
         elif args.category:
-            show_category_summary(data, args.category)
-        elif args.top:
+            return 0 if show_category_summary(data, args.category) else 1
+        elif args.top is not None:
             show_top_dependencies(data, args.top)
         elif args.path:
-            show_dependency_path(data, args.path[0], args.path[1])
+            return 0 if show_dependency_path(data, args.path[0], args.path[1]) else 1
         elif args.interactive:
             interactive_mode(data)
         else:
@@ -182,8 +208,11 @@ def main():
 
     except FileNotFoundError:
         print(f"Error: File '{args.json_file}' not found.")
+        return 1
     except json.JSONDecodeError:
         print(f"Error: Invalid JSON file '{args.json_file}'.")
+        return 1
+    return 0
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

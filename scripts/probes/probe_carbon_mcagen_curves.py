@@ -5,6 +5,11 @@ from fractions import Fraction
 import math
 
 
+def _require(condition: bool, detail: str) -> None:
+    if not condition:
+        raise AssertionError(detail)
+
+
 def capped_tent(L: int, w: int) -> int:
     if 2 * w <= L + 1:
         return w * (L + 1 - w)
@@ -99,27 +104,28 @@ EXTENDED_RUNGS = [
 def main() -> None:
     n = 1 << 30
     for r in EXTENDED_RUNGS:
-        assert check_rung(n, *r), f"Invalid rung: {r}"
+        _require(check_rung(n, *r), f"Invalid rung: {r}")
 
     # Johnson comparison at beta=120.  The finite-length Johnson radius is
     # 1 - sqrt((k - 1) / n), so the largest safe error count below it is
     # n - (isqrt(n * (k - 1)) + 1).
     # Rate 1/2: the rung agreement 759250125 equals isqrt + 1, so the rung attains the
     # finite-length Johnson floor of 314491699 errors.
-    assert n - 759250125 == 314491699
-    assert math.isqrt(n * (536870912 - 1)) == 759250124
+    _require(n - 759250125 == 314491699, "rate-1/2 Johnson floor mismatch")
+    _require(math.isqrt(n * (536870912 - 1)) == 759250124, "rate-1/2 isqrt mismatch")
     # Rate 1/4: the rung agreement 536870912 = sqrt(n * k) gives radius exactly 1/2.
     # isqrt(n * (k - 1)) is 536870910, so the finite-length floor is 536870913 errors and
     # the rung stops one error short of it.  (As delivered this line asserted 536870911,
     # which is false; the probe therefore failed before reaching the later checks.)
-    assert n - 536870912 == 536870912
-    assert math.isqrt(n * (268435456 - 1)) == 536870910
-    assert n - (math.isqrt(n * (268435456 - 1)) + 1) == 536870913
+    _require(n - 536870912 == 536870912, "rate-1/4 radius mismatch")
+    _require(math.isqrt(n * (268435456 - 1)) == 536870910, "rate-1/4 isqrt mismatch")
+    _require(n - (math.isqrt(n * (268435456 - 1)) + 1) == 536870913,
+             "rate-1/4 Johnson floor mismatch")
 
     # Check moderate-field smooth DEEP failure inequalities (U = 2^53 - 1)
     U = (1 << 53) - 1
     for h, d in [(64, 32), (128, 32), (128, 16), (256, 16)]:
-        assert h * (2 * U + 1) < math.comb(h, d + 2)
+        _require(h * (2 * U + 1) < math.comb(h, d + 2), f"DEEP ceiling failed for h={h}, d={d}")
 
     # Check N = 8192 first-order slot certificates and normalized exception bounds
     certs = [
@@ -129,7 +135,8 @@ def main() -> None:
         (8192, 2048, 3842, 1250, 575, 2344, 2923538, Fraction(1, 4), 1 << 55),
     ]
     for N_ref, k, A, m, M, mu, h, rho, K_cap in certs:
-        assert row_slots(N_ref, m, M, mu, h) < col_slots(k, A, m, M, mu, h)
+        _require(row_slots(N_ref, m, M, mu, h) < col_slots(k, A, m, M, mu, h),
+                 f"slot certificate failed for k={k}, A={A}")
         Th = Fraction(N_ref - k, A - k)
         T = stage_staircase(mu, M)
         val = (
@@ -138,7 +145,7 @@ def main() -> None:
             + (4 * Th * rho * mu * h + mu + 8 * rho * Th**2 * T)
             + (24 * rho**2 * h * Th**2 * T + 4 * rho * Th * T)
         )
-        assert val <= K_cap
+        _require(val <= K_cap, f"exception bound failed for k={k}, A={A}")
 
     print("probe_carbon_mcagen_curves: ALL 20 rungs, DEEP ceilings, and 4 N=8192 certs OK.")
 

@@ -92,8 +92,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 # Tests also load this CLI by path through importlib.
@@ -111,21 +113,40 @@ def configure_stdio() -> None:
             reconfigure(encoding="utf-8")
 
 
+# A declaration name may carry an explicit universe suffix (`def Foo.{u}`),
+# which is not part of the name; quoted components (`def «Foo»`) are
+# normalised by `unquote_name` below.
+# One name component: a quoted `«...»` (which may contain spaces and dots)
+# or a plain run.  Stopping at the space inside `«Bar Residual»` made such
+# a residual vanish from the census entirely.
+_NAME_COMPONENT = r"(?:«[^»]*»|[^\s({\[:⦃.«»]+)"
+DECL_NAME = (r"(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)"
+             r"(?:\.\{[^{}]*\})?(?=[\s({\[:⦃]|$)")
 DECL_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)?"
-    r"(?:private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+)*"
-    r"(theorem|lemma|def|instance|abbrev|opaque)\s+([^\s({\[:⦃]+)"
+    r"^\s*(?:@\[[^\]]*\]\s*)*"
+    r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
+    r"(theorem|lemma|def|instance|abbrev|opaque)\s+" + DECL_NAME
 )
 # Type-forming declarations are scanned only to learn which names denote
 # propositions (`structure Foo : Prop`, `class Bar : Prop`, ...).
 TYPE_DECL_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)?"
-    r"(?:private\s+|protected\s+|noncomputable\s+|unsafe\s+)*"
-    r"(class\s+inductive|class|structure|inductive)\s+([^\s({\[:⦃]+)"
+    r"^\s*(?:@\[[^\]]*\]\s*)*"
+    r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|unsafe\s+|local\s+)*"
+    r"(class\s+inductive|class|structure|inductive)\s+" + DECL_NAME
 )
-NAMESPACE_RE = re.compile(r"^\s*namespace\s+(\S+)")
-SECTION_RE = re.compile(r"^\s*(?:noncomputable\s+)?section(?:\s+(\S+))?\s*$")
-END_RE = re.compile(r"^\s*end(?:\s+(\S+))?\s*$")
+# A trailing `--` comment after the name is common in the tree
+# (`end FoldRelayRound -- foldRound + relay`); requiring end-of-line right
+# after the name meant such frames never popped.
+# (comments are blanked to spaces before parsing, hence the bare \s*)
+_TRAILING_COMMENT = r"\s*(?:--.*)?$"
+NAMESPACE_RE = re.compile(
+    r"^\s*namespace\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)"
+    + _TRAILING_COMMENT)
+SECTION_RE = re.compile(
+    r"^\s*(?:noncomputable\s+)?section(?:\s+(\S+))?" + _TRAILING_COMMENT)
+END_RE = re.compile(
+    r"^\s*end(?:\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*))?"
+    + _TRAILING_COMMENT)
 MUTUAL_RE = re.compile(r"^\s*mutual\s*$")
 VARIABLE_RE = re.compile(r"^(\s*)variable\b(.*)$")
 INCLUDE_OMIT_RE = re.compile(r"^(\s*)(include|omit)\b(.*)$")
@@ -215,46 +236,91 @@ def strip_comments(text: str, *, mask_literals: bool = False) -> str:
     return "".join(code)
 
 
-def _signature_bounds(window: str) -> tuple[int | None, int]:
-    """(signature colon index or None, index of the first depth-0 `:=`)."""
+def _signature_bounds(window: str) -> tuple[int | None, int, bool]:
+    """(signature colon index or None, index of the first depth-0 `:=` or match
+    arm, whether the end is a match arm).
+
+    A definition may end its signature with match arms instead of `:=`
+    (`def f : T | pat => ...`): the arms are the body, not part of the result
+    type.  An arm is a depth-0 `|` starting a line, or a depth-0 `|` on the
+    same line as the signature colon (the single-line form), excluding `|>`
+    and `||`.  A `|` after a depth-0 standalone `with` belongs to a
+    `match … with |` inside the signature itself, so it does not end the
+    signature.
+    """
     depth = 0
     sig_colon = None
+    sig_colon_line = None
+    line = 0
     end = len(window)
+    is_arm = False
+    seen_with = False
+    at_line_start = False
     i = 0
     while i < len(window):
         c = window[i]
-        if c in OPEN_BRACKETS:
+        if c == "\n":
+            line += 1
+            at_line_start = True
+        elif c in OPEN_BRACKETS:
             depth += 1
+            at_line_start = False
         elif c in CLOSE_BRACKETS:
             depth = max(0, depth - 1)
+            at_line_start = False
         elif depth == 0 and c == ":":
+            at_line_start = False
             if i + 1 < len(window) and window[i + 1] == "=":
                 end = i
                 break
             if sig_colon is None:
                 sig_colon = i
+                sig_colon_line = line
+        elif depth == 0 and c == "|":
+            if (
+                (at_line_start or (sig_colon is not None and line == sig_colon_line))
+                and not seen_with
+                and not (i + 1 < len(window) and window[i + 1] in "|>")
+                and not (i > 0 and window[i - 1] == "|")
+            ):
+                end = i
+                is_arm = True
+                break
+            at_line_start = False
+        elif depth == 0 and c == "w" and window.startswith("with", i):
+            before = window[i - 1] if i > 0 else " "
+            after = window[i + 4] if i + 4 < len(window) else " "
+            if not is_ident_char(before) and not is_ident_char(after):
+                seen_with = True
+            at_line_start = False
+        elif not c.isspace():
+            at_line_start = False
         i += 1
-    return sig_colon, end
+    return sig_colon, end, is_arm
 
 
 def split_signature(window: str) -> tuple[str, str]:
     """Split a declaration tail (after the name) into (binders, result type).
 
     The signature colon is the first `:` at bracket depth 0 that is not part
-    of `:=`; the signature ends at the first depth-0 `:=`.  Bracket depth
-    tracks (), [], {}, ⟨⟩, ⦃⦄ so binder-internal colons and named arguments
-    `(k := k)` are skipped.
+    of `:=`; the signature ends at the first depth-0 `:=` or match arm.
+    Bracket depth tracks (), [], {}, ⟨⟩, ⦃⦄ so binder-internal colons and named
+    arguments `(k := k)` are skipped.
     """
-    sig_colon, end = _signature_bounds(window)
+    sig_colon, end, _is_arm = _signature_bounds(window)
     if sig_colon is None:
         return window[:end], ""
     return window[:sig_colon], window[sig_colon + 1 : end]
 
 
 def split_declaration(window: str) -> tuple[str, str, str]:
-    """(binders, result type, body after `:=`) of a declaration tail."""
-    sig_colon, end = _signature_bounds(window)
-    body = window[end + 2 :] if end < len(window) else ""
+    """(binders, result type, body after `:=`) of a declaration tail.
+
+    A definition written with match arms has no `:=`: the arms are the body,
+    starting at the first arm's `|`.
+    """
+    sig_colon, end, is_arm = _signature_bounds(window)
+    body = window[end:] if is_arm else (window[end + 2 :] if end < len(window) else "")
     if sig_colon is None:
         return window[:end], "", body
     return window[:sig_colon], window[sig_colon + 1 : end], body
@@ -269,7 +335,7 @@ def type_declaration_result(window: str) -> str:
     flat = flatten_top_level(window)
     m = re.search(r"(?<![\w'])(?:where|extends|deriving)(?![\w'])|:=|\|", flat)
     head = window[: m.start()] if m else window
-    sig_colon, _end = _signature_bounds(head)
+    sig_colon, _end, _is_arm = _signature_bounds(head)
     if sig_colon is None:
         return ""
     return head[sig_colon + 1 :]
@@ -401,13 +467,18 @@ def strip_forall_prefix(result: str) -> str:
     return s
 
 
+def unquote_name(name: str) -> str:
+    """`Foo.«Bar»` and `«Foo»` denote the same names as `Foo.Bar` and `Foo`."""
+    return re.sub(r"«([^»]*)»", r"\1", name)
+
+
 def atom_head(text: str) -> str:
     """Head identifier of an application, ignoring a leading `@`."""
     s = strip_outer_parens(text)
     if s.startswith("@"):
         s = s[1:]
     m = HEAD_IDENT_RE.match(s)
-    return m.group(0) if m else ""
+    return unquote_name(m.group(0)) if m else ""
 
 
 def result_head(result: str) -> str:
@@ -569,6 +640,7 @@ def type_head_last(typ: str) -> str:
         return "Not"
     if s.startswith("@"):
         s = s[1:]
+    s = unquote_name(s)
     if s.startswith("("):
         close = matching_close(s, 0)
         if close is not None:
@@ -919,21 +991,79 @@ def alpha_normalize(text: str, bound: set[str]) -> str:
     return " ".join("_" if tok in bound else tok for tok in tokens)
 
 
+# Operators that may join literals inside a parenthesised literal term
+# (`Fin (0 + 1)`, `Fin (2 ^ 8)`).
+LITERAL_OPERATORS = frozenset({"+", "-", "*", "/", "^", "%", "·"})
+
+
+def _literal_term_len(tokens: list[str], i: int) -> int:
+    """Token length of the literal term starting at `tokens[i]`, or 0.
+
+    A literal term is one LITERAL_RE token, or a balanced parenthesised group
+    built only from literals, literal operators and nested groups. A group
+    mentioning an identifier (or an erased bound name `_`) is not a literal:
+    `Fin (x + 1)` for a bound `x` is a different family member, not a fixed
+    instance.
+    """
+    if i >= len(tokens):
+        return 0
+    tok = tokens[i]
+    if LITERAL_RE.match(tok):
+        return 1
+    if tok != "(":
+        return 0
+    depth = 0
+    j = i
+    while j < len(tokens):
+        if tokens[j] == "(":
+            depth += 1
+        elif tokens[j] == ")":
+            depth -= 1
+            if depth == 0:
+                break
+        j += 1
+    if j >= len(tokens) or depth != 0:
+        return 0
+    inner = tokens[i + 1 : j]
+    if not inner:
+        return 0
+    for t in inner:
+        if t in ("(", ")"):
+            continue
+        if LITERAL_RE.match(t) or t in LITERAL_OPERATORS:
+            continue
+        return 0
+    return j - i + 1
+
+
 def literal_instance(provider_type: str, residual_type: str) -> bool:
     """True when `provider_type` is `residual_type` with some `_` replaced by literals."""
     p = provider_type.split()
     r = residual_type.split()
-    if len(p) != len(r) or p == r:
+    if p == r:
         return False
     changed = False
-    for a, b in zip(p, r):
-        if a == b:
-            continue
-        if b == "_" and LITERAL_RE.match(a):
+    i = j = 0
+    while j < len(r):
+        if i >= len(p):
+            return False
+        if r[j] == "_":
+            if p[i] == "_":
+                i += 1
+                j += 1
+                continue
+            n = _literal_term_len(p, i)
+            if n == 0:
+                return False
             changed = True
+            i += n
+            j += 1
             continue
-        return False
-    return changed
+        if p[i] != r[j]:
+            return False
+        i += 1
+        j += 1
+    return changed and i == len(p)
 
 
 def command_text(lines: list[str], idx: int, first_rest: str) -> tuple[str, int]:
@@ -1001,7 +1131,12 @@ def parse_file(path: Path, root: Path) -> list[dict]:
     namespace/section frame so that each declaration records the section
     variables in scope (see `included_section_entries`).
     """
-    text = path.read_text(encoding="utf-8", errors="replace")
+    # Strict decoding: errors="replace" would mangle a declaration name or
+    # its `Prop` result and silently drop the residual from the census.
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as error:
+        raise ValueError(f"{path}: not valid UTF-8 ({error})") from error
     code = unicode_connectives(strip_comments(text, mask_literals=True))
     lines = code.splitlines(keepends=True)
 
@@ -1068,11 +1203,12 @@ def parse_file(path: Path, root: Path) -> list[dict]:
         m = DECL_RE.match(ln)
         kind = name = None
         if m:
-            kind, name, end_name = m.group(1), m.group(2), m.end(2)
+            kind, name, end_name = m.group(1), unquote_name(m.group(2)), m.end()
         else:
             m = TYPE_DECL_RE.match(ln)
             if m:
-                kind, name, end_name = " ".join(m.group(1).split()), m.group(2), m.end(2)
+                kind = " ".join(m.group(1).split())
+                name, end_name = unquote_name(m.group(2)), m.end()
         if kind is None:
             continue
         frames = [file_frame] + ns_stack
@@ -1081,7 +1217,8 @@ def parse_file(path: Path, root: Path) -> list[dict]:
         omit_names = set().union(*(f["omit_names"] for f in frames)) | pending["omit_names"]
         omit_types = set().union(*(f["omit_types"] for f in frames)) | pending["omit_types"]
         pending = {"vars": [], "includes": set(), "omit_names": set(), "omit_types": set()}
-        prefix = ".".join(f["name"] for f in ns_stack if f["kind"] == "namespace" and f["name"])
+        prefix = ".".join(unquote_name(f["name"]) for f in ns_stack
+                          if f["kind"] == "namespace" and f["name"])
         headers.append(
             {
                 "kind": kind,
@@ -1137,6 +1274,13 @@ def is_prop_valued(result: str) -> bool:
 
 def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
     """Return (all decls, census residual rows, near-miss rows)."""
+    # A missing source tree must not read as "zero residuals": `rglob` on a
+    # nonexistent directory yields nothing, so a mistyped --root would
+    # silently overwrite the JSON (and wiki ledger) with an empty census.
+    if not (root / "ArkLib").is_dir():
+        raise FileNotFoundError(
+            f"no ArkLib source tree under {root} (expected {root / 'ArkLib'})"
+        )
     all_decls: list[dict] = []
     # Relocated classic production declarations and their providers retain the
     # same census status after canonical ownership moves to ArkLib. Research is
@@ -1146,6 +1290,16 @@ def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
             ("ArkLib", "Research"), ("ArkLib", "Tests"),
         }:
             continue
+        # A non-UTF-8 filename arrives with surrogate escapes; it cannot be
+        # written to the JSON/wiki outputs, so fail before any output is
+        # truncated instead of crashing in the writer.
+        try:
+            f.relative_to(root).as_posix().encode("utf-8")
+        except UnicodeEncodeError as error:
+            shown = f.as_posix().encode(
+                "utf-8", "backslashreplace").decode("utf-8")
+            raise ValueError(
+                f"{shown}: filename is not valid UTF-8") from error
         all_decls.extend(parse_file(f, root))
 
     residuals: list[dict] = []
@@ -1885,8 +2039,30 @@ ADDENDA_NOTE = [
 ]
 
 
-def write_wiki_markdown(path: Path, summary: dict, residuals: list[dict], near_misses: list[dict]) -> None:
-    """Write the human-facing residual ledger from the same payload as JSON."""
+def atomic_write_text(path: Path, text: str) -> None:
+    """Publish `text` at `path` via a same-directory temp file + rename.
+
+    In-place truncation loses the previous census if the run dies mid-write
+    and follows a symlinked output path into its target; rename replaces
+    the link itself and is atomic for readers.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(
+        dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
+def render_wiki_markdown(path: Path, summary: dict, residuals: list[dict], near_misses: list[dict]) -> str:
+    """Render the human-facing residual ledger from the same payload as JSON."""
     lines: list[str] = list(WIKI_HEADER)
     addenda = extract_campaign_addenda(path)
     if addenda:
@@ -1920,8 +2096,7 @@ def write_wiki_markdown(path: Path, summary: dict, residuals: list[dict], near_m
     lines.extend(markdown_for_near_misses(near_misses))
     lines.extend(markdown_for_status(residuals, "refuted"))
     lines.extend(markdown_for_status(residuals, "discharged"))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def main() -> int:
@@ -1949,7 +2124,13 @@ def main() -> int:
     root = args.root.expanduser().resolve()
     out_path = args.out or root / "scripts" / "residual_census.json"
 
-    all_decls, residuals, near_misses = collect(root)
+    try:
+        all_decls, residuals, near_misses = collect(root)
+    except FileNotFoundError as error:
+        ap.error(str(error))
+    except ValueError as error:
+        print(f"residual census: {error}", file=sys.stderr)
+        return 2
     find_providers(all_decls, residuals)
     residuals.sort(key=lambda r: (r["file"], r["line"]))
     near_misses.sort(key=lambda r: (r["file"], r["line"]))
@@ -1967,16 +2148,27 @@ def main() -> int:
         "residuals": payload_residuals,
         "near_misses": near_misses,
     }
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(
-        json.dumps(payload, indent=1, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    # Render every output before publishing any of them: rendering the wiki
+    # reads addenda from the old ledger, and a failure there must not leave
+    # a new JSON census beside a stale wiki ledger.
+    wiki_out = None
+    wiki_text = None
     if args.wiki_out is not None:
         wiki_out = args.wiki_out
         if not wiki_out.is_absolute():
             wiki_out = root / wiki_out
-        write_wiki_markdown(wiki_out, summary, residuals, near_misses)
+    try:
+        json_text = json.dumps(payload, indent=1, ensure_ascii=False) + "\n"
+        if wiki_out is not None:
+            wiki_text = render_wiki_markdown(
+                wiki_out, summary, residuals, near_misses)
+    except (UnicodeDecodeError, OSError) as error:
+        print(f"residual census: cannot render outputs: {error}",
+              file=sys.stderr)
+        return 2
+    atomic_write_text(out_path, json_text)
+    if wiki_out is not None and wiki_text is not None:
+        atomic_write_text(wiki_out, wiki_text)
 
     print(
         f"residual census ({SCOPE}; syntactic heuristic, not a verified ledger): "

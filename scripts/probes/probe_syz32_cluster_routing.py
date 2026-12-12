@@ -13,9 +13,14 @@ So on the STACK, any local codeword pair (v0,v1) explaining the line on Ci also 
 wherever they overlap in >= k points -- hence C1,C2,C3 carry the SAME local pair and the SAME
 pencil.  The matroid index set has D=4 distinct cores (rank-deficiency is real), but the physical
 lift merges the near-duplicate cluster into ONE pencil: the stack behaves like the merged D=2
-family {C0, cluster}.  Prediction: max mca-bad count is FAR under the SYZ22 budget n-1 = 15 --
-it should saturate the MERGED pencil pool (n-s0)+(n-|Uc|) = 5+4 = 9, not the naive
-4*(n-s) = 20 nor even the strict-interior cap.
+family {C0, cluster}.  Prediction (REFUTED by the §3 lift test below): max MCA-bad is NOT
+capped by the MERGED pencil pool (n-s0)+(n-|Uc|) = 5+4 = 9.  A 4000-trial lift test (seed 3)
+measured max MCA-bad = 15 -- exactly AT the SYZ22 budget n-1 = 15 (best stack: all 17 finite
+scalars close, mca_bad = [0,1,2,4,5,6,7,8,9,10,11,12,13,14,16]); the budget itself still
+holds on the sample (no stack exceeds 15).  The merge argument does not cap MCA-bad at 9
+because bad scalars can be hosted by witness sets straddling the merged pencils' cores:
+trial 65 of the same run already measured 11, independently brute-force-verified (see
+scripts/tests/test_syz_mca_witness_filters.py::test_syz32_merged_pool_prediction_refuted).
 
 This probe:
   (1) confirms the matroid d=1, field-independent (reproduces SYZ31);

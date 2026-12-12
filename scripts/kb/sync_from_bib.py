@@ -9,15 +9,33 @@ from pathlib import Path
 from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, load_bib_entries, write_json
 
 
+def source_bib_label(bib_path: Path) -> str:
+    """Repo-relative label when possible; a --bib copy outside the repo
+    (or a relative path) keeps its own spelling instead of crashing."""
+
+    try:
+        return bib_path.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return bib_path.as_posix()
+
+
 def build_payload(bib_path: Path) -> dict[str, object]:
     """Build the JSON payload written to ``references.json``."""
 
     entries = sorted(load_bib_entries(bib_path), key=lambda entry: entry.key)
+    seen: set[str] = set()
+    duplicates: list[str] = []
+    for entry in entries:
+        if entry.key in seen and entry.key not in duplicates:
+            duplicates.append(entry.key)
+        seen.add(entry.key)
+    if duplicates:
+        raise ValueError(f"Duplicate BibTeX key(s): {', '.join(duplicates)}")
     entries_json = {entry.key: entry.to_json() for entry in entries}
     return {
         "count": len(entries),
         "entries": entries_json,
-        "source_bib": bib_path.relative_to(REPO_ROOT).as_posix(),
+        "source_bib": source_bib_label(bib_path),
     }
 
 
@@ -44,8 +62,15 @@ def main() -> int:
     """Entry point."""
 
     args = parse_args()
-    payload = build_payload(args.bib.resolve())
-    write_json(args.output.resolve(), payload)
+    bib_path = args.bib.resolve()
+    output_path = args.output.resolve()
+    if output_path == bib_path:
+        # Writing the JSON export over the source bibliography would
+        # destroy the only copy of the .bib it was generated from.
+        raise SystemExit(
+            f"Refusing to overwrite the source bibliography: {bib_path}")
+    payload = build_payload(bib_path)
+    write_json(output_path, payload)
     print(f"Wrote {payload['count']} bibliography entries to {args.output}")
     return 0
 

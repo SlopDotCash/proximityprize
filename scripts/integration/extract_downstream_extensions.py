@@ -48,20 +48,44 @@ SEMANTIC_KINDS = DECL_KINDS | {
     "initialize", "builtin_initialize", "declare_syntax_cat", "simproc",
 }
 MODIFIERS = {
-    "private", "protected", "public", "noncomputable", "partial", "unsafe",
-    "meta", "scoped", "local",
+    "private", "protected", "public", "noncomputable", "nonrec", "partial",
+    "unsafe", "meta", "scoped", "local",
 }
 NAME = r"(?:«[^»\n]+»|[\w][\w'!?]*)(?:\.(?:«[^»\n]+»|[\w][\w'!?]*))*"
 NAME_RE = re.compile(NAME, re.UNICODE)
 START_RE = re.compile(
     r"^(?:@\[|#\w+\b|(?:theorem|lemma|def|abbrev|structure|inductive|class|"
-    r"instance|opaque|axiom|alias|private|protected|public|noncomputable|partial|"
+    r"instance|opaque|axiom|alias|private|protected|public|noncomputable|nonrec|partial|"
     r"unsafe|meta|scoped|local|namespace|section|end|universe|universes|variable|"
     r"variables|include|omit|open|export|attribute|set_option|macro|macro_rules|"
     r"syntax|notation|notation3|infix|infixl|infixr|prefix|postfix|elab|elab_rules|"
     r"initialize|builtin_initialize|declare_syntax_cat|simproc|example|seal|unseal|"
     r"mutual|module|import)(?=\s|:|$))"
 )
+
+
+_NAME_COMPONENT = re.compile(r"«([^»\n]+)»|([^.«»]+)")
+
+
+def normalize_name(name: str) -> str:
+    """Canonical spelling of a possibly-quoted Lean name.
+
+    A dot-free, space-free guillemet component is the same name as its
+    plain spelling (`def «foo»` declares `foo`, `namespace «Foo»` is
+    `namespace Foo`); the quotes are source spelling, not part of the
+    name. A quoted component containing a dot or whitespace is one atomic
+    name (`«a.b»`) and stays quoted, so it cannot be confused with
+    separate components.
+    """
+    parts = []
+    for match in _NAME_COMPONENT.finditer(name):
+        quoted, plain = match.groups()
+        if quoted is not None and ("." in quoted
+                                   or any(ch.isspace() for ch in quoted)):
+            parts.append(match.group(0))
+        else:
+            parts.append(quoted if quoted is not None else plain)
+    return ".".join(parts)
 
 
 @dataclass
@@ -75,14 +99,16 @@ class Command:
     line: int
     token_start: int
     context: tuple[str, ...] = ()
+    public: bool = False
 
     @property
     def full_name(self) -> str | None:
         if not self.name:
             return None
         if self.name.startswith("_root_."):
-            return self.name[len("_root_."):]
-        return ".".join(x for x in (self.namespace, self.name) if x)
+            return normalize_name(self.name[len("_root_."):])
+        return normalize_name(
+            ".".join(x for x in (self.namespace, self.name) if x))
 
 
 def lexical_mask(text: str) -> tuple[str, list[tuple[int, int, str]]]:
@@ -167,7 +193,7 @@ def lexical_mask(text: str) -> tuple[str, list[tuple[int, int, str]]]:
     return "".join(chars), comments
 
 
-def head_info(masked: str) -> tuple[str, str | None, bool, str]:
+def head_info(masked: str) -> tuple[str, str | None, bool, str, bool]:
     """Read attributes/modifiers and the explicit name of one command head."""
     remaining = masked.lstrip()
     while remaining.startswith("@["):
@@ -176,7 +202,7 @@ def head_info(masked: str) -> tuple[str, str | None, bool, str]:
             depth += (remaining[i] == "[") - (remaining[i] == "]")
             i += 1
         if depth:
-            return "attribute-prefix", None, False, ""
+            return "attribute-prefix", None, False, "", False
         remaining = remaining[i:].lstrip()
     modifiers = []
     while True:
@@ -187,15 +213,25 @@ def head_info(masked: str) -> tuple[str, str | None, bool, str]:
         remaining = remaining[match.end():].lstrip()
     match = re.match(r"(#[\w]+|[A-Za-z_][A-Za-z_0-9]*)(?=\s|:|$)", remaining)
     if not match:
-        return "attribute-prefix" if not remaining else "unknown", None, False, remaining
+        return ("attribute-prefix" if not remaining else "unknown", None,
+                any(x in modifiers for x in ("private", "local")), remaining,
+                "public" in modifiers)
     kind = match.group(1)
     tail = remaining[match.end():].lstrip()
     name_match = NAME_RE.match(tail) if kind in DECL_KINDS | {"namespace", "section", "end"} else None
     name = name_match.group(0) if name_match else None
+    # `class inductive Foo` declares Foo, not a class named `inductive`:
+    # every class-inductive in a namespace would otherwise share one name.
+    if kind == "class" and name == "inductive":
+        inductive_tail = tail[len("inductive"):].lstrip()
+        inductive_match = NAME_RE.match(inductive_tail)
+        if inductive_match:
+            name = inductive_match.group(0)
     # `instance (x : X) : ...` and `instance : ...` are anonymous.
     if kind == "instance" and name in {"where", "priority"}:
         name = None
-    return kind, name, any(x in modifiers for x in ("private", "local")), tail
+    return (kind, name, any(x in modifiers for x in ("private", "local")), tail,
+            "public" in modifiers)
 
 
 def normalize_command(text: str) -> str:
@@ -306,12 +342,13 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
         elif strict and line[0:1].isspace() and head_info(line)[0] in DECL_KINDS:
             raise ValueError(f"indented declaration boundary needs review at line {number}")
         offset += len(line)
-    starts: list[tuple[int, int, int, str, str | None, bool, str]] = []
+    starts: list[tuple[int, int, int, str, str | None, bool, str, bool]] = []
     pending: int | None = None
+    pending_private = pending_public = False
     for index, (offset, number) in enumerate(candidates):
         end = candidates[index + 1][0] if index + 1 < len(candidates) else len(text)
         body = masked[offset:end]
-        kind, name, private, tail = head_info(body)
+        kind, name, private, tail, public = head_info(body)
         if strict and kind in {"unknown", "mutual"}:
             raise ValueError(f"ambiguous {kind} command at line {number}")
         if kind == "attribute-prefix" or (
@@ -319,9 +356,20 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
             and re.search(r"\bin\s*$", body)
         ):
             pending = offset if pending is None else pending
+            # A modifier alone on its own line (`public\ntheorem foo`,
+            # `private\ntheorem foo`) parses as an attribute-prefix
+            # candidate; its visibility belongs to the command it prefixes.
+            # Dropping it made a public module declaration invisible to the
+            # public-declaration audit and a private helper look public to
+            # the extractor (declaration_names included it).
+            pending_private = pending_private or private
+            pending_public = pending_public or public
             continue
         start = pending if pending is not None else offset
         pending = None
+        private = private or pending_private
+        public = public or pending_public
+        pending_private = pending_public = False
         # Attach only a declaration docstring immediately before the command;
         # this prevents deleting the following declaration's documentation.
         for a, b, comment_kind in reversed(comments):
@@ -334,7 +382,7 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
             if comment_kind == "doc":
                 start = a
                 break
-        starts.append((start, offset, number, kind, name, private, tail))
+        starts.append((start, offset, number, kind, name, private, tail, public))
     if pending is not None:
         raise ValueError("dangling command prefix at end of source")
     stack: list[tuple[str, str]] = []
@@ -342,35 +390,48 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
     result = []
 
     def namespace() -> str:
-        value = ""
-        for kind, part in stack:
-            if kind == "namespace":
-                value = part[len("_root_."):] if part.startswith("_root_.") else ".".join(
-                    x for x in (value, part) if x)
-        return value
+        # The name after `namespace` is literal, `_root_` included: inside
+        # `namespace Foo`, `namespace _root_.Bar` declares Foo._root_.Bar.*
+        # (the `_root_.` escape exists only on declaration names, handled in
+        # Command.full_name).
+        return ".".join(part for kind, part in stack if kind == "namespace")
 
-    for index, (start, token, number, kind, name, private, tail) in enumerate(starts):
+    for index, (start, token, number, kind, name, private, tail, public) in enumerate(starts):
         end = starts[index + 1][0] if index + 1 < len(starts) else len(text)
         result.append(Command(start, end, kind, name, namespace(), private, number, token,
-                              tuple(item for frame in frames for item in frame)))
+                              tuple(item for frame in frames for item in frame), public))
         if kind in {"variable", "variables", "universe", "universes", "include", "omit", "open", "set_option"}:
             frames[-1].append(normalize_command(text[start:end]))
         if kind == "namespace":
             # Lean permits both `end A.B` and `end B; end A` after
             # `namespace A.B`, so compound namespaces create nested scopes.
             parts = (name or "").split(".")
-            if parts and parts[0] == "_root_":
-                parts = ["_root_." + parts[1], *parts[2:]]
-            stack.extend((kind, part) for part in parts)
+            stack.extend((kind, normalize_name(part)) for part in parts)
             frames.extend([] for _ in parts)
         elif kind == "section":
-            stack.append((kind, name or ""))
+            # A dotted section name opens nested scopes like a compound
+            # namespace: `section Bar.Baz` is closed by `end Baz` then
+            # `end Bar` (or `end Bar.Baz` at once).
+            parts = (name or "").split(".")
+            stack.extend((kind, normalize_name(part)) for part in parts)
+            frames.extend([] for _ in parts)
+        elif kind == "mutual":
+            # A `mutual ... end` block is a scope of its own. Its bare `end`
+            # must pop this frame, not the enclosing namespace: without it,
+            # every `end` after a mutual block pops one namespace level, so
+            # later declarations are recorded under the wrong name (or, in a
+            # module file, under the wrong visibility). Only reachable in
+            # non-strict parsing; strict parsing still rejects `mutual`
+            # commands as ambiguous above.
+            stack.append((kind, ""))
             frames.append([])
         elif kind == "end" and stack:
             if name:
+                name = normalize_name(name)
                 matching = [i for i, (scope, label) in enumerate(stack)
-                            if label == name or (scope == "namespace" and ".".join(
-                                part for kind, part in stack[i:] if kind == "namespace") == name)]
+                            if label == name or ".".join(
+                                part for kind, part in stack[i:]
+                                if kind == scope) == name]
                 if strict and not matching:
                     raise ValueError(f"unmatched end {name} at line {number}")
                 if matching:
@@ -389,12 +450,18 @@ def declaration_names(text: str) -> set[str]:
 
 def git_sources(root: Path, revision: str) -> tuple[str, dict[str, str]]:
     sha = subprocess.check_output(["git", "rev-parse", revision], cwd=root, text=True).strip()
-    tree = subprocess.check_output(["git", "ls-tree", "-r", sha], cwd=root, text=True)
+    # -z: without it git C-quotes non-ASCII paths ("ArkLib/caf\303\251.lean"),
+    # which fail the prefix/suffix test below and silently drop the file
+    # from the upstream/downstream inventory.
+    tree = subprocess.check_output(["git", "ls-tree", "-rz", sha], cwd=root)
     entries = []
-    for line in tree.splitlines():
-        metadata, path = line.split("\t", 1)
+    for entry in tree.split(b"\0"):
+        if not entry:
+            continue
+        metadata, raw_path = entry.split(b"\t", 1)
+        path = raw_path.decode("utf-8", errors="surrogateescape")
         if path.startswith("ArkLib/") and path.endswith(".lean"):
-            entries.append((path, metadata.split()[2]))
+            entries.append((path, metadata.split()[2].decode()))
     process = subprocess.Popen(["git", "cat-file", "--batch"], cwd=root,
                                stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     assert process.stdin and process.stdout
@@ -409,6 +476,7 @@ def git_sources(root: Path, revision: str) -> tuple[str, dict[str, str]]:
             sources[path] = content.decode("utf-8")
     finally:
         process.stdin.close()
+        process.stdout.close()
         process.wait()
     return sha, sources
 
@@ -426,16 +494,66 @@ def canonical_owner_modules(path: str, removed: list[dict]) -> set[str]:
     return {module_name(path)} | {module_name(record["upstream_owner"]) for record in removed}
 
 
+_COMPONENT = re.compile(r"«([^»\n]+)»|([^.«»]+)")
+
+
+def plain_module_name(token: str) -> str:
+    """The module a name token denotes, with dot-free «…» components unquoted.
+
+    Lean treats a dot-free quoted component as that component's plain name, so
+    `«ArkLib».Old` and `ArkLib.«Old»` are both the module `ArkLib.Old`. A quoted
+    component containing a dot or whitespace is one atomic name instead, so
+    `«ArkLib.Old»` is returned unchanged and never matches a plain mapping key.
+    """
+    parts = []
+    for match in _COMPONENT.finditer(token):
+        quoted, plain = match.groups()
+        if quoted is not None and ("." in quoted or any(ch.isspace() for ch in quoted)):
+            return token
+        parts.append(quoted if quoted is not None else plain)
+    return ".".join(parts)
+
+
+_NEXT_COMMAND = DECL_KINDS | SEMANTIC_KINDS | MODIFIERS | {
+    "namespace", "section", "end", "open", "export", "attribute",
+    "set_option", "variable", "variables", "universe", "universes",
+    "include", "omit", "module", "prelude", "import", "example", "mutual",
+}
+
+
 def remap_imports(text: str, mapping: dict[str, str]) -> str:
     masked, _ = lexical_mask(text)
     replacements = []
-    pattern = re.compile(r"(?m)^(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([^\n]+)")
+    pattern = re.compile(r"(?m)^[ \t]*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([^\n]+)")
     for match in pattern.finditer(masked):
-        for token in re.finditer(NAME, match.group(1)):
-            old = token.group(0)
-            if old in mapping:
-                start = match.start(1) + token.start()
-                replacements.append((start, start + len(old), mapping[old]))
+        spans = [(match.start(1), match.group(1))]
+        # One import command takes a module list, and its tokens may be
+        # separated by any whitespace, so a listed module may sit on a
+        # following name-only line (blank or comment-only lines included;
+        # comments are masked). Stop at the next command.
+        end = match.end()
+        while True:
+            line_end = masked.find("\n", end)
+            if line_end == -1:
+                break
+            start = line_end + 1
+            next_end = masked.find("\n", start)
+            if next_end == -1:
+                next_end = len(masked)
+            line = masked[start:next_end]
+            if line.strip():
+                tokens = list(re.finditer(NAME, line))
+                if (not tokens or tokens[0].group(0) in _NEXT_COMMAND
+                        or re.sub(NAME, "", line).strip()):
+                    break
+                spans.append((start, line))
+            end = next_end
+        for span_start, span in spans:
+            for token in re.finditer(NAME, span):
+                old = plain_module_name(token.group(0))
+                if old in mapping:
+                    start = span_start + token.start()
+                    replacements.append((start, start + len(token.group(0)), mapping[old]))
     for start, end, replacement in reversed(replacements):
         text = text[:start] + replacement + text[end:]
     return text

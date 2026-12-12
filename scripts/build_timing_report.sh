@@ -56,6 +56,18 @@ run_command() {
   local results_file="$2"
   shift 2
 
+  # The renderer only displays these labels; recording any other label would
+  # run the command and then silently drop its row from the report.
+  case "$label" in
+    library_build|native_build|test_path)
+      ;;
+    *)
+      echo "Unknown timing label: $label" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+
   if [ "$1" != "--" ]; then
     usage
     exit 2
@@ -75,7 +87,18 @@ run_command() {
   set +e
   if [ -n "$log_file" ]; then
     /usr/bin/time -p -o "$timing_file" "$@" 2>&1 | tee "$log_file"
-    local exit_code=${PIPESTATUS[0]}
+    local pipe_status=("${PIPESTATUS[@]}")
+    local exit_code=${pipe_status[0]}
+    # A tee failure (unwritable/full log path) must not be masked by a
+    # successful command: the log is the artifact render() parses for
+    # rebuilt modules, so losing it silently turns into a false
+    # "no module was rebuilt" report.
+    if [ "${pipe_status[1]:-0}" -ne 0 ]; then
+      echo "error: failed to write timing log $log_file (tee exit ${pipe_status[1]})" >&2
+      if [ "$exit_code" -eq 0 ]; then
+        exit_code=${pipe_status[1]}
+      fi
+    fi
   else
     /usr/bin/time -p -o "$timing_file" "$@"
     local exit_code=$?
@@ -114,10 +137,12 @@ render_report() {
 
   uv run --no-project --python 3.12 python - "$results_file" <<'PY'
 import json
+import math
 import html
 import os
 import pathlib
 import sys
+from typing import Any
 
 sys.path.insert(0, str(pathlib.Path("scripts").resolve()))
 from build_timing_metadata import MetadataError, load_metadata
@@ -151,14 +176,51 @@ display = {
 ordered_labels = ["library_build", "native_build", "test_path"]
 
 
+def _is_record(record: Any) -> bool:
+    """A usable timing row: the label and numbers `render` reads, with sane types.
+
+    Anything else (a missing key, a string where a number belongs, a negative
+    or non-finite time) is not a measurement the report can consume: `seconds`
+    dies on it with `KeyError`/`TypeError` and `fmt` with `TypeError` — while
+    the good rows in the same file would still render. `json.loads` accepts
+    the literals `NaN`/`Infinity`/`-Infinity`, so finiteness must be checked
+    explicitly: `isinstance` and `< 0` both pass them.
+    """
+    if not isinstance(record, dict):
+        return False
+    if not isinstance(record.get("label"), str) or not record["label"]:
+        return False
+    for key in ("real", "user", "sys"):
+        value = record.get(key)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return False
+        if value < 0 or not math.isfinite(value):
+            return False
+    if isinstance(record.get("exit_code"), bool) or not isinstance(record.get("exit_code"), int):
+        return False
+    if "measured" in record and not isinstance(record["measured"], bool):
+        return False
+    return True
+
+
 def load_records(path: pathlib.Path) -> dict[str, dict]:
     records = {}
     if not path.exists():
         return records
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         if not line.strip():
             continue
-        record = json.loads(line)
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            # A run killed mid-append leaves a torn last line; the rows before
+            # it are still measurements, so skip the line with a warning
+            # instead of aborting the whole report.
+            print(f"warning: skipping an unreadable timing row in {path}", file=sys.stderr)
+            continue
+        if not _is_record(record):
+            print(f"warning: skipping a malformed timing row in {path}", file=sys.stderr)
+            continue
         records[record["label"]] = record
     return records
 
@@ -175,7 +237,15 @@ def fmt_change(current: float, baseline: float) -> str:
 
 
 def md_text(value: str) -> str:
-    return html.escape(str(value).replace("\r", " ").replace("\n", " "), quote=False)
+    # The report is posted as a bot PR comment and the subject is
+    # PR-controlled: escape Markdown link/image syntax and @mentions as
+    # well as HTML, or a subject like `![x](https://tracker/…)` renders
+    # as a live image/link (and pings users) in the bot's comment.
+    text = html.escape(
+        str(value).replace("\r", " ").replace("\n", " "), quote=False)
+    return (text.replace("\\", "\\\\").replace("[", "\\[")
+            .replace("]", "\\]").replace("`", "\\`")
+            .replace("@", "&#64;"))
 
 
 def md_table_cell(value: str) -> str:
@@ -258,12 +328,20 @@ def runner_summary(metadata: dict | None) -> str:
     return f"{image}{version}, {runner['arch']}{cores}"
 
 
+def _decimals(entry: dict) -> int:
+    # Lake reports at most 3 decimals (`NNNms` below 1s, one decimal between
+    # 1s and 10s, whole seconds above); a hand-edited table may carry any
+    # integer, and `f"{seconds:.{decimals}f}"` builds a string `decimals`
+    # characters long, so clamp to Lake's range before formatting.
+    return max(0, min(entry["decimals"], 3))
+
+
 def fmt_entry(entry: dict) -> str:
-    return f"{entry['seconds']:.{entry['decimals']}f}"
+    return f"{entry['seconds']:.{_decimals(entry)}f}"
 
 
 def fmt_entry_delta(current: dict, baseline: dict) -> str:
-    decimals = min(current["decimals"], baseline["decimals"])
+    decimals = min(_decimals(current), _decimals(baseline))
     return f"{current['seconds'] - baseline['seconds']:+.{decimals}f}"
 
 
@@ -348,7 +426,10 @@ print(
 )
 print()
 
-if not current_records:
+if not any(label in current_records for label in ordered_labels):
+    # Records with only unknown labels (a hand-edited or legacy results
+    # file) would otherwise render a measurement table with zero rows,
+    # followed by a "no module was rebuilt" claim the data cannot support.
     print("No timing data was captured.")
     sys.exit(0)
 

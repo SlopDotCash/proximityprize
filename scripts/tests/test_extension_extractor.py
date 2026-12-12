@@ -51,6 +51,28 @@ class ExtensionExtractorTests(unittest.TestCase):
         command = next(c for c in extractor.parse_commands(attached) if c.kind == "theorem")
         self.assertIn("Kept.", attached[command.start:command.end])
 
+    def test_mutual_blocks_do_not_pop_the_enclosing_namespace(self):
+        """A `mutual ... end` block is its own scope in non-strict parsing.
+
+        Without the mutual frame, each bare `end` popped one namespace
+        level, so declarations after the block were recorded under the
+        wrong fully-qualified name (live case: the five mutual blocks in
+        `ArkLib/ToMathlib/GGR11EraseDecodeTree.lean` misnamed 89
+        declarations in the public-declaration audit).
+        """
+        source = (
+            "namespace InterleavedCode.GGR11\nnamespace EraseDecodeTree\n"
+            "mutual\n  def leafCount : Nat := 0\nend\n"
+            "theorem leafCount_leaf : True := True.intro\n"
+            "end EraseDecodeTree\n"
+            "theorem topLevel : True := True.intro\n"
+            "end InterleavedCode.GGR11\n"
+        )
+        names = [c.full_name for c in extractor.parse_commands(source, strict=False)
+                 if c.kind in extractor.DECL_KINDS]
+        self.assertEqual(names, ["InterleavedCode.GGR11.EraseDecodeTree.leafCount_leaf",
+                                 "InterleavedCode.GGR11.topLevel"])
+
     def promotion(self, downstream, upstream):
         old = next(c for c in extractor.parse_commands(downstream) if c.name == "interpolate")
         new = next(c for c in extractor.parse_commands(upstream) if c.name == "interpolate")
@@ -105,6 +127,23 @@ class ExtensionExtractorTests(unittest.TestCase):
             {"name": "ReedSolomon.otherMovedLemma",
              "upstream_owner": "ArkLib/ReedSolomon/Constrained.lean"}])
         self.assertEqual(modules, {"ArkLib.ReedSolomon", "ArkLib.ReedSolomon.Constrained"})
+
+    def test_remap_imports_migrates_escaped_and_indented_imports(self):
+        mapping = {"ArkLib.Old": "ArkLib.New"}
+        for source in ("import ArkLib.Old\n",
+                       "import «ArkLib».Old\n",
+                       "import ArkLib.«Old»\n",
+                       "  import ArkLib.Old\n",
+                       "public import «ArkLib».Old\n"):
+            with self.subTest(source=source):
+                self.assertEqual(extractor.remap_imports(source, mapping),
+                                 source.replace("«ArkLib».Old", "ArkLib.New")
+                                       .replace("ArkLib.«Old»", "ArkLib.New")
+                                       .replace("ArkLib.Old", "ArkLib.New"))
+        # A quoted component containing a dot is one atomic name, not the
+        # plain module, so it must not be rewritten.
+        self.assertEqual(extractor.remap_imports("import «ArkLib.Old»\n", mapping),
+                         "import «ArkLib.Old»\n")
 
 
 if __name__ == "__main__":

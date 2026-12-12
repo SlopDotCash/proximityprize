@@ -41,10 +41,26 @@ class ConclusionBoundaryTests(unittest.TestCase):
 
     def test_real_result_and_conjunction_are_accepted(self):
         for signature in (": mcaPrize 0", "(n : Nat) : mcaPrize n ∧ True",
-                          ": ¬ mcaPrize n", ": ∀ n, mcaPrize n",
+                          ": ¬¬ mcaPrize n", ": ∀ n, mcaPrize n",
                           ": Nat → ((mcaPrize 0))"):
             with self.subTest(signature=signature):
                 self.assertEqual(audit.check_signature(entry(), output(signature)), [])
+
+    def test_false_hypotheses_do_not_certify_the_conclusion(self):
+        for signature in ("(h : False) : mcaPrize 0",
+                          "{h : False} : mcaPrize 0",
+                          ": False → mcaPrize 0",
+                          ": (False) → Nat → mcaPrize 0",
+                          ": ∀ (h : False), mcaPrize 0",
+                          ": ∀ h : False, mcaPrize 0"):
+            with self.subTest(signature=signature):
+                errors = audit.check_signature(entry(), output(signature))
+                self.assertTrue(any("False hypothesis" in e for e in errors), errors)
+        # A binder type that merely mentions False is a real hypothesis.
+        self.assertEqual(
+            audit.check_signature(entry(), output("(h : False → True) : mcaPrize 0")),
+            [],
+        )
 
     def test_arrows_in_binders_and_result_arguments_are_not_premises(self):
         for signature in ("(f : Nat → Nat) : mcaPrize (f 0)",
@@ -61,6 +77,21 @@ class ConclusionBoundaryTests(unittest.TestCase):
     def test_longer_identifier_is_not_the_expected_predicate(self):
         self.assertTrue(audit.check_signature(entry(), output(": mcaPrizePlaceholder")))
         self.assertTrue(audit.check_signature(entry(), output(": Namespace.mcaPrize 0")))
+
+    def test_longer_declaration_name_is_not_the_target(self):
+        target = entry("Foo.Bar")
+        for namesake in ("Foo.BarExtra", "Foo.Bar'", "Foo.Bar.Baz"):
+            with self.subTest(namesake=namesake):
+                printed = (f"{namesake} : mcaPrize 0\n"
+                           f"'{namesake}' does not depend on any axioms\n"
+                           "Foo.Bar : (h : mcaPrize 0) -> True\n"
+                           "'Foo.Bar' does not depend on any axioms\n")
+                self.assertTrue(audit.check_signature(target, printed))
+                printed = (f"{namesake} : (h : mcaPrize 0) -> True\n"
+                           f"'{namesake}' does not depend on any axioms\n"
+                           "Foo.Bar : mcaPrize 0\n"
+                           "'Foo.Bar' does not depend on any axioms\n")
+                self.assertEqual(audit.check_signature(target, printed), [])
 
     def test_multiline_printed_signature(self):
         self.assertTrue(audit.check_signature(entry(), output("(n : Nat)\n  (h : mcaPrize n) :\n  True")))
@@ -95,7 +126,7 @@ class ConclusionBoundaryTests(unittest.TestCase):
     def test_nested_conclusion_positions_are_accepted(self):
         for result in ("True ∧ (Nat → mcaPrize 0)", "True ∧ ∀ (n : Nat), mcaPrize n",
                        "(mcaPrize 1 → True) ∧ mcaPrize 0", "∃ n : Nat, mcaPrize n",
-                       "¬ mcaPrize d m ∧ (∀ k ≤ n, (A k ↔ B k)) ∧ IsEmpty X",
+                       "mcaPrize d m ∧ (∀ k ≤ n, (A k ↔ B k)) ∧ IsEmpty X",
                        "mcaPrize (fun x : Nat => x) ∧ ∀ (j : Fin 4), Nonempty (R j)"):
             with self.subTest(result=result):
                 self.assertEqual(audit.check_signature(entry(), output(": " + result)), [])
@@ -116,6 +147,23 @@ class ConclusionBoundaryTests(unittest.TestCase):
         self.assertTrue(audit.check_signature(entry(), output(': ("(" = "(" → mcaPrize 0 → True)')))
         self.assertEqual(audit.check_signature(entry(), output(': (mcaPrize ("("))')), [])
 
+    def test_let_value_and_named_argument_do_not_certify(self):
+        # BEFORE fix: all of these are wrongly accepted (check_signature == []).
+        # AFTER fix: all are rejected (non-empty errors).
+        for result in ("let x := mcaPrize 1; True",
+                       "IsTrivial (x := mcaPrize 1) ∧ True",
+                       "IsTrivial { val := mcaPrize 1 } ∧ True"):
+            with self.subTest(result=result):
+                self.assertTrue(audit.check_signature(entry(), output(": " + result)))
+
+    def test_let_body_still_certifies(self):
+        # The `;` break: a token AFTER the let-body separator is a real
+        # conclusion and must stay accepted.
+        for result in ("let x := 3; mcaPrize x",
+                       "let x := mcaPrize 1; mcaPrize 0",
+                       "∀ (x : Nat := 3), mcaPrize x"):
+            with self.subTest(result=result):
+                self.assertEqual(audit.check_signature(entry(), output(": " + result)), [])
 
 class LeanReproductionTests(unittest.TestCase):
     def test_review_quoted_fixtures_with_real_lean_output(self):
@@ -184,6 +232,51 @@ class LeanReproductionTests(unittest.TestCase):
             self.assertEqual(kwargs.get("encoding"), "utf-8")
             self.assertTrue(kwargs.get("text"))
 
+    def test_let_value_cheat_fails_real_lean_audit(self):
+        # End-to-end version of the := bypass: real Lean prints the let
+        # value in the candidate's type, and the audit must reject it.
+        # The control, whose let body really proves mcaPrize, must pass.
+        lean = os.environ.get("LEAN_TEST_EXECUTABLE") or shutil.which("lean")
+        if not lean:
+            self.skipTest("Lean required for quoted-signature replay")
+        fixtures = (
+            (
+                "def mcaPrize (n : Nat) : Prop := n = 0\n"
+                "theorem candidate : (let x := mcaPrize 1; True) := trivial\n"
+                "#check candidate\n"
+                "#print axioms candidate\n",
+                1,
+            ),
+            (
+                "def mcaPrize (n : Nat) : Prop := n = 0\n"
+                "theorem candidate : (let x := 0; mcaPrize x) := rfl\n"
+                "#check candidate\n"
+                "#print axioms candidate\n",
+                0,
+            ),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for index, (source, expected) in enumerate(fixtures):
+                with self.subTest(expected=expected):
+                    probe = root / f"Probe{index}.lean"
+                    probe.write_text(source)
+                    proc = subprocess.run(
+                        [lean, str(probe)], capture_output=True, text=True
+                    )
+                    self.assertEqual(proc.returncode, 0, proc.stderr)
+                    self.assertEqual(audit.parse_axioms(proc.stdout)["candidate"], set())
+                    manifest = root / f"targets{index}.txt"
+                    manifest.write_text("active Init candidate mcaPrize\n")
+                    errors = io.StringIO()
+                    with patch.object(
+                        sys, "argv", ["audit", "--manifest", str(manifest)]
+                    ), patch.object(
+                        audit, "run_lean", return_value=(0, proc.stdout)
+                    ), contextlib.redirect_stderr(errors):
+                        self.assertEqual(audit.main(), expected)
+                    if expected == 1:
+                        self.assertIn("conclusion token", errors.getvalue())
 
 class ManifestModuleTests(unittest.TestCase):
     def test_default_manifest_imports_exist(self):

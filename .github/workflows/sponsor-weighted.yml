@@ -21,7 +21,7 @@ jobs:
       LEAN_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v7
-      - uses: leanprover/lean-action@v1.7.0
+      - uses: leanprover/lean-action@v1.7.1
         with:
           auto-config: false
           build: false
@@ -52,12 +52,29 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          log=Path('weighted-axioms.log').read_text()
-          reports=re.findall(r'depends on axioms:\s*\[([^\]]*)\]',log)
-          assert len(reports)==14
-          assert 'sorryAx' not in log
-          for names in reports:
-              assert set(x.strip() for x in names.split(',')) <= {'propext','Classical.choice','Quot.sound'}
+          s=Path('weighted-axioms.log').read_text()
+          assert 'sorryAx' not in s
+          matches=re.findall(r"'([^']+)'\s+(?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",s)
+          expected={
+              'ProximityGap.IncidenceConstantLineCap.bad_witness_line_cap_three',
+              'ProximityGap.IncidenceConstantLineCap.bad_witness_pair_union_distance',
+              'ProximityGap.IncidenceConstantLineCap.collinearTriples_card_le_square_of_line_cap_three',
+              'ProximityGap.IncidenceConstantLineCap.line_agreement_mass',
+              'ProximityGap.IncidenceConstantLineCap.triple_mass_lower_of_pair_union',
+              'ProximityGap.IncidenceExteriorLineCap.bad_witness_exterior_line_cap',
+              'ProximityGap.IncidenceExteriorLineCap.line_card_le_pair_error_intersection_add_two',
+              'ProximityGap.IncidenceWeightedTriples.bad_witness_weighted_mass_lower',
+              'ProximityGap.IncidenceWeightedTriples.bad_witness_weighted_mass_lower_of_cap',
+              'ProximityGap.IncidenceWeightedTriples.line_card_le_pair_error_union',
+              'ProximityGap.IncidenceWeightedTriples.weighted_block_step',
+              'ProximityGap.IncidenceWeightedTriples.weighted_line_arithmetic',
+              'ProximityGap.IncidenceWeightedTriples.weighted_mass_lower',
+              'ProximityGap.IncidenceWeightedTriples.weighted_triple_budget',
+          }
+          assert {name for name, _ in matches} == expected, sorted({name for name, _ in matches} ^ expected)
+          assert len(matches)==len(expected)
+          for name, axioms in matches:
+              assert {x.strip() for x in axioms.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'}, name
           print('Fourteen weighted geometry declarations axiom-clean')
           PY
       - name: Stop Lean workers

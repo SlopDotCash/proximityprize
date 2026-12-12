@@ -91,6 +91,10 @@ def revert_nav(directory):
             if file.endswith(".html"):
                 file_path = os.path.join(root, file)
                 if os.path.islink(file_path):
+                    # Do not rewrite through a symlink, but tell the
+                    # operator this page was not reverted here.
+                    print(f"Skipping symlinked page {file_path}",
+                          file=sys.stderr)
                     continue
                 try:
                     with open(file_path, "r", encoding="utf-8") as f:

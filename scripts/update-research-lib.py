@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate the research umbrella from tracked modules; preserve explicit CI exclusions."""
 from pathlib import Path
+import re
 import shlex
 import subprocess
 import sys
@@ -27,12 +28,40 @@ def untracked_research_lean(root: Path) -> list[str]:
     """Lean files `git ls-files` will not import until they are staged."""
     raw = git_bytes(
         root, 'ls-files', '--others', '--exclude-standard', '-z', '--', RESEARCH_LEAN)
-    return sorted(path.decode() for path in raw.split(b'\0') if path)
+    # Excluded paths (including the generated target itself) are never
+    # imported, so an untracked copy must not block regeneration.
+    return sorted({path.decode() for path in raw.split(b'\0') if path} - EXCLUDED)
+
+
+# A path component that is not a plain Lean identifier (a hyphen, a dot, a
+# leading digit) or that spells a keyword must be quoted, or the generated
+# umbrella does not parse as an import of that module.
+_LEAN_KEYWORDS = {
+    'abbrev', 'all', 'axiom', 'by', 'class', 'def', 'do', 'else', 'end',
+    'example', 'fun', 'if', 'import', 'inductive', 'instance', 'lemma',
+    'let', 'match', 'meta', 'module', 'mutual', 'namespace', 'noncomputable',
+    'opaque', 'open', 'prelude', 'private', 'protected', 'public', 'section',
+    'set_option', 'structure', 'theorem', 'then', 'universe', 'variable',
+    'where',
+}
+_PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
+
+
+def missing_tracked_research_lean(root: Path) -> list[str]:
+    """Tracked non-excluded Lean files deleted from the worktree."""
+    paths = git_bytes(root, 'ls-files', '-z', '--', RESEARCH_LEAN).split(b'\0')
+    tracked = sorted({path.decode() for path in paths if path} - EXCLUDED)
+    return [path for path in tracked if not (root / path).is_file()]
 
 
 def module_name(path: str) -> str:
+    # Lean uses one name component per path component, so a dot inside
+    # a filename belongs to its quoted component.
     parts = Path(path).with_suffix('').parts
-    return '.'.join(f'«{part}»' if part[0].isdigit() else part for part in parts)
+    return '.'.join(
+        part if _PLAIN_COMPONENT.match(part) and part not in _LEAN_KEYWORDS
+        else f'«{part}»'
+        for part in parts)
 
 
 def render_umbrella(root: Path) -> str:
@@ -42,7 +71,43 @@ def render_umbrella(root: Path) -> str:
     return ''.join(f'import {module}\n' for module in modules)
 
 
+def non_utf8_research_lean(root: Path) -> list[bytes]:
+    """Tracked or untracked research Lean paths that are not valid UTF-8.
+
+    Such a module cannot be named by an import line in the generated
+    umbrella, and decoding its path used to crash the generator with a
+    UnicodeDecodeError traceback instead of naming the offending file.
+    """
+    found = []
+    for args in (('ls-files', '-z', '--', RESEARCH_LEAN),
+                 ('ls-files', '--others', '--exclude-standard', '-z', '--',
+                  RESEARCH_LEAN)):
+        for path in git_bytes(root, *args).split(b'\0'):
+            if not path:
+                continue
+            try:
+                path.decode()
+            except UnicodeDecodeError:
+                found.append(path)
+    return sorted(set(found))
+
+
 def update(root: Path = ROOT) -> int:
+    non_utf8 = non_utf8_research_lean(root)
+    if non_utf8:
+        print('ERROR: Lean files under ArkLib/Research/ProximityGap/ have '
+              'names that are not valid UTF-8, so All.lean cannot import '
+              'them. Rename them first:', file=sys.stderr)
+        for path in non_utf8:
+            print(f'  {path!r}', file=sys.stderr)
+        return 1
+    missing = missing_tracked_research_lean(root)
+    if missing:
+        print('ERROR: Tracked Lean files under ArkLib/Research/ProximityGap/ are missing from the worktree, so All.lean would import deleted modules.', file=sys.stderr)
+        print('Remove them from git first, then rerun this script:', file=sys.stderr)
+        for path in missing:
+            print(f'  git rm {shlex.quote(path)}', file=sys.stderr)
+        return 1
     untracked = untracked_research_lean(root)
     if untracked:
         print(

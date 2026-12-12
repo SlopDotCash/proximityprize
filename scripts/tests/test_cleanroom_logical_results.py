@@ -32,14 +32,39 @@ class LogicalResults(unittest.TestCase):
             with self.subTest(result=result):
                 self.assertTrue(check(result))
 
+    def test_negated_prize_conclusion_is_rejected(self):
+        # Proving the negation of the prize predicate is the opposite of a
+        # completion certificate, however it is nested.
+        for result in ("¬ mcaPrize 0", "True ∧ ¬ mcaPrize 0",
+                       "(¬ mcaPrize 0) ∧ True", "¬ (mcaPrize 0 ∧ True)",
+                       "∀ n, ¬ mcaPrize n", "¬ ∀ n, mcaPrize n",
+                       "∀ n, ¬ ∀ m, mcaPrize m", "∀ n, ¬ ∃ m, mcaPrize m",
+                       "¬ ∀ n, True ∧ mcaPrize n",
+                       "¬¬¬ mcaPrize 0"):
+            with self.subTest(result=result):
+                self.assertTrue(check(result))
+
     def test_relations_in_other_conjuncts_or_arguments_are_allowed(self):
         for result in ("mcaPrize 0 ∧ (True ↔ True)",
                        "0 = 0 ∧ mcaPrize 0", "mcaPrize 0 ∧ 0 = 0",
-                       "(True ∨ False) ∧ mcaPrize 0", "¬ mcaPrize 0",
+                       "(True ∨ False) ∧ mcaPrize 0", "¬¬ mcaPrize 0",
+                       "¬ True ∧ mcaPrize 0", "mcaPrize 0 ∧ ¬ True",
+                       "∀ n, ¬¬ ∀ m, mcaPrize m",
                        "mcaPrize (if 0 = 0 then 0 else 1)",
                        "(mcaPrize 0 ∨ True) ∧ mcaPrize 1"):
             with self.subTest(result=result):
                 self.assertEqual(check(result), [])
+
+    def test_vacuous_not_true_premise_is_rejected(self):
+        # `¬ True` is `False` spelled differently: `¬ True → mcaPrize 0`
+        # and `∀ h : ¬ True, mcaPrize 0` are provable without establishing
+        # the prize, exactly like the `False`-premise forms the audit
+        # already rejects.  (These two shapes were previously listed as
+        # allowed relations; that grouping was the laundering hole.)
+        for result in ("∀ h : ¬ True, mcaPrize 0",
+                       "¬ True → mcaPrize 0"):
+            with self.subTest(result=result):
+                self.assertTrue(check(result))
 
     def test_real_lean_tautologies_fail_completion_cli(self):
         lean = os.environ.get("LEAN_TEST_EXECUTABLE") or shutil.which("lean")

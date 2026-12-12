@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import pathlib
 import re
 from typing import Any
@@ -35,15 +36,46 @@ def parse_duration(value: str, unit: str) -> tuple[float, int]:
     return float(value), len(value.partition(".")[2])
 
 
+def _components(module: str) -> list[str]:
+    """Split a module name on dots outside «quoted» components.
+
+    Lake prints a component that is not a plain identifier quoted, e.g.
+    ``ArkLib.«Foo-Bar»`` for ``ArkLib/Foo-Bar.lean``; a dot or colon inside
+    the quotes is part of that component, not a separator or a facet.
+    """
+    parts, current, quoted = [], [], False
+    for char in module:
+        if char == "«":
+            quoted = True
+        elif char == "»":
+            quoted = False
+        if char == "." and not quoted:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append("".join(current))
+    return parts
+
+
 def is_module(target: str) -> bool:
     # Facet-qualified captions (`Mod:c.o`, `Mod:dynlib`) are native work, not elaboration.
-    if ":" in target:
-        return False
+    quoted = False
+    for char in target:
+        if char == "«":
+            quoted = True
+        elif char == "»":
+            quoted = False
+        elif char == ":" and not quoted:
+            return False
     return any(target == prefix or target.startswith(prefix + ".") for prefix in MODULE_PREFIXES)
 
 
 def source_path(module: str) -> str:
-    return module.replace(".", "/") + ".lean"
+    return "/".join(
+        part[1:-1] if len(part) > 1 and part.startswith("«") and part.endswith("»") else part
+        for part in _components(module)
+    ) + ".lean"
 
 
 def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
@@ -57,8 +89,11 @@ def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
             if not match:
                 continue
             target = match.group(1).strip()
-            if not is_module(target) or target in built:
+            if not is_module(target):
                 continue
+            # Later logs are later rebuilds (CI passes the library log
+            # before the test log), so the newest sample for a module
+            # overlays the older one instead of being dropped.
             seconds, decimals = parse_duration(match.group(2), match.group(3))
             built[target] = {"seconds": seconds, "decimals": decimals}
     return built
@@ -68,16 +103,70 @@ def empty_table() -> dict[str, Any]:
     return {"schema_version": SCHEMA_VERSION, "commit": None, "modules": {}}
 
 
+def _valid_entry(entry: Any) -> bool:
+    """Whether one cached entry has the shape `parse_logs` writes.
+
+    Lake reports whole milliseconds at finest, so `decimals` is 0..3; anything
+    else is a corrupt cache, not a measurement the report can format.
+    """
+    if not isinstance(entry, dict):
+        return False
+    seconds = entry.get("seconds")
+    decimals = entry.get("decimals")
+    if not isinstance(seconds, (int, float)) or isinstance(seconds, bool):
+        return False
+    try:
+        # A huge-integer `seconds` parses as an int too large for float.
+        finite = math.isfinite(seconds)
+    except OverflowError:
+        return False
+    return (
+        finite
+        and seconds >= 0
+        and isinstance(decimals, int)
+        and not isinstance(decimals, bool)
+        and 0 <= decimals <= 3
+    )
+
+
 def load_table(path: pathlib.Path) -> dict[str, Any] | None:
-    """Load a table, or return None when it is absent or unreadable (treated as no baseline)."""
+    """Load a table, or return None when it is absent or unreadable (treated as no baseline).
+
+    The table travels with the CI build cache, so a truncated or corrupt copy
+    must start afresh rather than fail the build: every entry is validated,
+    not just the envelope, before callers sum or format the seconds.
+    """
     try:
         table = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
+    except (OSError, ValueError, RecursionError):
+        # ValueError covers JSONDecodeError and UnicodeDecodeError (invalid
+        # UTF-8 in the cache); deeply nested JSON raises RecursionError.
         return None
-    if not isinstance(table, dict) or table.get("schema_version") != SCHEMA_VERSION:
+    if not isinstance(table, dict) or type(table.get("schema_version")) is not int \
+            or table.get("schema_version") != SCHEMA_VERSION:
         return None
-    if not isinstance(table.get("modules"), dict):
+    if table.get("commit") is not None and not isinstance(table.get("commit"), str):
         return None
+    modules = table.get("modules")
+    if not isinstance(modules, dict) or not all(
+        isinstance(module, str) and module and _valid_entry(entry)
+        for module, entry in modules.items()
+    ):
+        return None
+    for entry in table["modules"].values():
+        if not isinstance(entry, dict):
+            return None
+        seconds = entry.get("seconds")
+        decimals = entry.get("decimals")
+        if (
+            isinstance(seconds, bool)
+            or not isinstance(seconds, (int, float))
+            or not math.isfinite(seconds)
+            or seconds < 0
+        ):
+            return None
+        if isinstance(decimals, bool) or not isinstance(decimals, int) or decimals < 0:
+            return None
     return table
 
 
@@ -107,6 +196,9 @@ def main() -> None:
     update.add_argument("--commit", help="commit whose build the updated table describes")
     update.add_argument("--root", type=pathlib.Path, default=pathlib.Path("."))
     args = parser.parse_args()
+    missing = [str(path) for path in getattr(args, "logs", []) if not path.exists()]
+    if missing:
+        parser.error(f"build log not found: {', '.join(missing)}")
 
     table = load_table(args.table) or empty_table()
     built = parse_logs(args.logs)

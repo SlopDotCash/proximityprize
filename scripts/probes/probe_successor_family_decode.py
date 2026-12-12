@@ -18,11 +18,62 @@ import sys
 import numpy as np
 
 
+def _is_prime(p):
+    if p < 2:
+        return False
+    small = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+    for q in small:
+        if p % q == 0:
+            return p == q
+    d, s = p - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    for a in small:
+        x = pow(a, d, p)
+        if x in (1, p - 1):
+            continue
+        for _ in range(s - 1):
+            x = x * x % p
+            if x == p - 1:
+                break
+        else:
+            return False
+    return True
+
+
 def main():
+    if len(sys.argv) != 9:
+        sys.exit("usage: probe_successor_family_decode.py H P G Z0 Z1 Z2 L1 L2")
     h, p, g = (int(x) for x in sys.argv[1:4])
     z0, z1, z2 = (int(x, 16) for x in sys.argv[4:7])
     l1, l2 = int(sys.argv[7]), int(sys.argv[8])
     n, k, t, rich = 4 * h, 2 * h, 3 * h - 1, 3 * h - 2
+    # The sites are the powers of g in F_p and the masks index those sites.
+    # Without these checks a repeated-site domain (g of smaller order), a
+    # composite modulus (where pow(a, p - 2, p) is not an inverse), mask bits
+    # past the last site, or constants outside F_p were silently decoded as
+    # if they were the reported family.
+    if h < 1:
+        sys.exit("h must be positive")
+    if not _is_prime(p):
+        sys.exit("p must be prime")
+    if not 1 <= g < p or pow(g, n, p) != 1:
+        sys.exit("g must have order exactly 4h in F_p")
+    m, q = n, 2
+    while q * q <= m:
+        if m % q == 0:
+            if pow(g, n // q, p) == 1:
+                sys.exit("g must have order exactly 4h in F_p")
+            while m % q == 0:
+                m //= q
+        q += 1
+    if m > 1 and pow(g, n // m, p) == 1:
+        sys.exit("g must have order exactly 4h in F_p")
+    if not all(0 <= z < (1 << n) for z in (z0, z1, z2)):
+        sys.exit("site masks must only use bits below 4h")
+    if not all(0 <= l < p for l in (l1, l2)):
+        sys.exit("constants must lie in 0..p-1")
     root = [pow(g, e, p) for e in range(n)]
     inv = [0] + [pow(a, p - 2, p) for a in range(1, p)]
 

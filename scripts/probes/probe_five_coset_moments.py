@@ -41,6 +41,8 @@ def verify(n, p):
 if __name__ == "__main__":
     if len(sys.argv) == 3:
         verify(*(int(value, 0) for value in sys.argv[1:]))
+    elif len(sys.argv) != 1:
+        raise SystemExit("usage: probe_five_coset_moments.py [n p]")
     else:
         n = 1 << 30
         # The endpoints cover the sparse band with integral coset counts.

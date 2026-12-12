@@ -9,6 +9,36 @@ import json
 import argparse
 from collections import defaultdict
 
+
+def _dot_escape(value: str) -> str:
+    """Escape a category name for a quoted DOT string."""
+    return (
+        value.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+    )
+
+
+def category_of(module_id: str) -> str | None:
+    """Top-level category of an ArkLib module id.
+
+    A quoted component may itself contain dots (``ArkLib.«Data.Science».Foo``
+    is a module in category ``«Data.Science»``), so split on dots that are
+    outside guillemets only.
+    """
+    if not module_id.startswith('ArkLib.'):
+        return None
+    rest = module_id[len('ArkLib.'):]
+    if rest.startswith('«'):
+        end = rest.find('»')
+        if end == -1:
+            return None
+        return rest[:end + 1]
+    category = rest.split('.', 1)[0]
+    return category or None
+
+
 def generate_top_level_graph(json_file: str, output_file: str):
     """Generate a simplified top-level dependency graph."""
     with open(json_file, 'r', encoding='utf-8') as f:
@@ -17,11 +47,9 @@ def generate_top_level_graph(json_file: str, output_file: str):
     # Group modules by top-level category
     categories = defaultdict(set)
     for node in data['nodes']:
-        if node['id'].startswith('ArkLib.'):
-            parts = node['id'].split('.')
-            if len(parts) >= 2:
-                category = parts[1]
-                categories[category].add(node['id'])
+        category = category_of(node['id'])
+        if category is not None:
+            categories[category].add(node['id'])
 
     # Create simplified graph
     top_level_graph = defaultdict(set)
@@ -30,12 +58,23 @@ def generate_top_level_graph(json_file: str, output_file: str):
         source = edge['source']
         target = edge['target']
 
-        if source.startswith('ArkLib.') and target.startswith('ArkLib.'):
-            source_cat = source.split('.')[1]
-            target_cat = target.split('.')[1]
+        source_cat = category_of(source)
+        target_cat = category_of(target)
+        # An edge endpoint missing from `nodes` still names a real module:
+        # counting only node categories left its category as an unlabelled
+        # implicit DOT node with no module count, and under-reported the
+        # category total.
+        if source_cat is not None:
+            categories[source_cat].add(source)
+        if target_cat is not None:
+            categories[target_cat].add(target)
+        if source_cat is not None and target_cat is not None:
+            # Generator edges run imported -> importer, so the importer
+            # (target) depends on the imported module (source): the edge
+            # between categories runs importer category -> imported category.
 
             if source_cat != target_cat:
-                top_level_graph[source_cat].add(target_cat)
+                top_level_graph[target_cat].add(source_cat)
 
     # Generate DOT file
     with open(output_file, 'w', encoding='utf-8') as f:
@@ -47,14 +86,15 @@ def generate_top_level_graph(json_file: str, output_file: str):
         # Add category nodes
         for category in sorted(categories.keys()):
             count = len(categories[category])
-            f.write(f'  "{category}" [label="{category}\\n({count} modules)", fillcolor=lightgreen];\n')
+            escaped = _dot_escape(category)
+            f.write(f'  "{escaped}" [label="{escaped}\\n({count} modules)", fillcolor=lightgreen];\n')
 
         f.write("\n")
 
         # Add edges between categories
-        for source_cat, target_cats in top_level_graph.items():
+        for source_cat, target_cats in sorted(top_level_graph.items()):
             for target_cat in sorted(target_cats):
-                f.write(f'  "{source_cat}" -> "{target_cat}";\n')
+                f.write(f'  "{_dot_escape(source_cat)}" -> "{_dot_escape(target_cat)}";\n')
 
         f.write("}\n")
 

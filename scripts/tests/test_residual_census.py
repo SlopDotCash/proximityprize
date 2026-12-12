@@ -101,6 +101,33 @@ class ResidualCensusTests(unittest.TestCase):
             "theorem fooResidual_holds {k : Nat} : FooResidual (k := k) := trivial\n")
         self.assertEqual(got["FooResidual"], "discharged")
 
+    def test_universe_annotated_residual_is_counted(self):
+        # `def FooResidual.{u}` is the same strict residual as the bare
+        # spelling; the universe suffix is not part of the name.  It used to
+        # be captured as `FooResidual.`, whose last component is empty, so
+        # the residual vanished from both the census and the near misses.
+        got = self.statuses(
+            "def FooResidual.{u} (α : Type u) : Prop := True\n\n"
+            "theorem fooResidual_holds.{u} (α : Type u) : FooResidual α := trivial\n")
+        self.assertEqual(got["FooResidual"], "discharged")
+
+    def test_quoted_residual_name_is_counted(self):
+        # `«BarResidual»` denotes the same name as `BarResidual`, in the
+        # declaration and in a provider's result head alike.
+        got = self.statuses(
+            "def «BarResidual» : Prop := True\n\n"
+            "theorem barResidual_holds : «BarResidual» := trivial\n")
+        self.assertEqual(got["BarResidual"], "discharged")
+
+    def test_universe_annotated_prop_class_joins_vocabulary(self):
+        # A `class Gate.{u} : Prop` binder is a proof assumption whatever
+        # the binder is called, so the provider stays conditional.
+        got = self.statuses(
+            "class Gate.{u} (α : Type u) : Prop\n"
+            "def FooResidual : Prop := True\n\n"
+            "theorem fooResidual_of_gate (gate : Gate Nat) : FooResidual := trivial\n")
+        self.assertEqual(got["FooResidual"], "open")
+
     def test_equivalence_is_not_a_provider(self):
         got = self.statuses(
             "def FooResidual {k : Nat} : Prop := True\n"
@@ -209,6 +236,122 @@ class ResidualCensusTests(unittest.TestCase):
             "theorem fooResidual_holds {k : Nat} : FooResidual (k := k) := trivial\n\n"
             "theorem not_fooResidual : ¬ FooResidual (k := 1) := sorry\n")
         self.assertEqual(got["FooResidual"], "refuted")
+
+    def test_match_arm_provider_is_uniform(self):
+        # A definition written with match arms has no `:=`: the arms are the
+        # body, not part of the result type.  Previously the arm text was
+        # read as arguments of the residual (`#1 := |`, ...), so a uniform
+        # provider was misclassified as `instance`.
+        got = self.statuses(
+            "def FooResidual : Prop := True\n\n"
+            "def foo_provider (b : Bool) : FooResidual\n"
+            "  | true => trivial\n"
+            "  | false => trivial\n")
+        self.assertEqual(got["FooResidual"], "discharged")
+
+    def test_match_arm_provider_hypothesis_in_arms_is_conditional(self):
+        # A section hypothesis mentioned only in the match arms must still
+        # count: the arms are the body, and a definition's body decides which
+        # section variables Lean includes.
+        got = self.statuses(
+            "variable (h : False)\n\n"
+            "def FooResidual : Prop := True\n\n"
+            "def foo_provider (b : Bool) : FooResidual\n"
+            "  | true => absurd h trivial\n"
+            "  | false => trivial\n")
+        self.assertEqual(got["FooResidual"], "open")
+
+    def test_match_arm_split_keeps_arms_out_of_result(self):
+        binders, result, body = self.census.split_declaration(
+            " (b : Bool) : FooResidual\n"
+            "  | true => trivial\n"
+            "  | false => trivial\n")
+        self.assertEqual(binders, " (b : Bool) ")
+        self.assertEqual(result.strip(), "FooResidual")
+        self.assertTrue(body.lstrip().startswith("| true => trivial"))
+        # A plain `:=` definition is unchanged.
+        binders, result, body = self.census.split_declaration(
+            " (b : Bool) : FooResidual := trivial\n")
+        self.assertEqual(result.strip(), "FooResidual")
+        self.assertEqual(body.strip(), "trivial")
+
+    def test_match_arm_split_single_line_arms(self):
+        # The single-line form from the `_signature_bounds` docstring: the
+        # arms sit on the same line as the signature colon, so the arm `|`
+        # is not at a line start.  It still ends the signature.
+        binders, result, body = self.census.split_declaration(
+            " (b : Bool) : FooResidual | true => trivial | false => trivial")
+        self.assertEqual(binders, " (b : Bool) ")
+        self.assertEqual(result.strip(), "FooResidual")
+        self.assertTrue(body.lstrip().startswith("| true => trivial"))
+        # The same-line exclusions still hold: `|>` and `||` are not arms.
+        _binders, result, body = self.census.split_declaration(
+            " (n : Nat) : Nat |> id := by trivial\n")
+        self.assertEqual(result.strip(), "Nat |> id")
+        self.assertEqual(body.strip(), "by trivial")
+        _binders, result, body = self.census.split_declaration(
+            " (a b : Bool) : a || b = true := by trivial\n")
+        self.assertEqual(result.strip(), "a || b = true")
+        self.assertEqual(body.strip(), "by trivial")
+
+    def test_match_arm_provider_single_line_is_uniform(self):
+        # Single-line match-arm provider: same misclassification as the
+        # multi-line form (arms read as residual arguments, `instance`),
+        # now `discharged` like its multi-line twin.
+        got = self.statuses(
+            "def FooResidual : Prop := True\n\n"
+            "def foo_provider (b : Bool) : FooResidual | true => trivial | false => trivial\n")
+        self.assertEqual(got["FooResidual"], "discharged")
+
+    def test_match_in_result_type_is_not_an_arm(self):
+        # A `match … with |` inside the result type must not end the
+        # signature: the `:=` still decides where the result ends.
+        _binders, result, body = self.census.split_declaration(
+            " (n : Nat) : match n with | 0 => FooResidual | _ => True := by trivial\n")
+        self.assertIn("match n with | 0 => FooResidual | _ => True", result)
+        self.assertEqual(body.strip(), "by trivial")
+
+    def test_public_and_meta_modifier_residuals_are_counted(self):
+        # `public` (module-system visibility) and `meta` (metaprogramming) are
+        # valid declaration modifiers, so a residual carrying either must be
+        # inventoried exactly like a bare `def ...Residual : Prop`.
+        got = self.statuses(
+            "public def PubResidual : Prop := True\n\n"
+            "meta def MetaResidual : Prop := True\n\n"
+            "theorem pubResidual_holds : PubResidual := trivial\n\n"
+            "theorem metaResidual_holds : MetaResidual := trivial\n")
+        self.assertEqual(got, {"PubResidual": "discharged",
+                               "MetaResidual": "discharged"})
+
+    def test_named_local_instance_is_parsed(self):
+        # `local instance` is used hundreds of times across ArkLib (e.g. the
+        # `local instance ... : OracleInterface ...` clients); a named one must
+        # join the declaration inventory instead of being silently dropped.
+        folder = self.root / "ArkLib" / "Data"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "A.lean").write_text(
+            HEADER
+            + "local instance fooInst : NeZero 2 := ⟨by decide⟩\n"
+            + FOOTER,
+            encoding="utf-8")
+        decls, _, _ = self.census.collect(self.root)
+        self.assertIn("fooInst", [d["name"] for d in decls])
+
+    def test_public_structure_joins_prop_vocabulary(self):
+        # A `public structure ... : Prop` is a proposition-valued type, so the
+        # census must see it when it builds its Prop vocabulary.
+        folder = self.root / "ArkLib" / "Data"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "A.lean").write_text(
+            HEADER
+            + "public structure PubProp : Prop where\n"
+            + "  val : True\n"
+            + FOOTER,
+            encoding="utf-8")
+        decls, _, _ = self.census.collect(self.root)
+        self.assertIn("PubProp", [d["name"] for d in decls])
+        heads, _ = self.census.prop_vocabulary(decls)
+        self.assertIn("PubProp", heads)
 
 
 if __name__ == "__main__":

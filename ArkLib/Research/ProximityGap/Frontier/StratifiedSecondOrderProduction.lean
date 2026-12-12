@@ -42,7 +42,8 @@ def stageUnit (r n k L A H : ℕ) : ℚ :=
     dimensionSensitiveIncidenceProduct n A k 1 r +
   (((n-L)*τ^r:ℕ):ℚ) * dimensionSensitiveIncidenceProduct n L k 1 r
 
-private theorem stage_le_unit (r n k L A H t h : ℕ) (hk : 0<k) (ht : 0<t) (hh : h≤H) :
+/-- Bound the contribution of a single stage at its actual derivative order. -/
+theorem stage_le_unit (r n k L A H t h : ℕ) (hk : 0<k) (ht : 0<t) (hh : h≤H) :
     regularPowerBatchedAgreementSharpBound r n 1 k k L A t h ≤ stageUnit r n k L A H * (t:ℚ)^(r+1) := by
   let τ := 2*k
   have ha := dimensionSensitiveIncidenceProduct_nonneg n A k 1 r

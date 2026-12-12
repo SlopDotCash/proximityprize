@@ -30,6 +30,7 @@
 // Progress lines go to standard error.
 #include <cstdint>
 #include <cstdio>
+#include <cerrno>
 #include <cstdlib>
 #include <utility>
 #include <vector>
@@ -138,23 +139,50 @@ static void finish(int a, int b, int c, u64 l1, u64 l2) {
   }
 }
 
+
+static bool parse_ll(const char *arg, long long &value) {
+  if (!arg || !*arg) return false;
+  char *end = nullptr;
+  errno = 0;
+  long long v = std::strtoll(arg, &end, 10);
+  if (errno || end == arg || *end != '\0') return false;
+  value = v;
+  return true;
+}
+static bool is_prime_ll(long long n) {
+  if (n < 2) return false;
+  for (long long d = 2; d * d <= n; d += (d == 2 ? 1 : 2))
+    if (n % d == 0) return false;
+  return true;
+}
+
 int main(int argc, char **argv) {
   if (argc != 4 && argc != 6) {
     std::fprintf(stderr, "usage: %s h p g [mod res]\n", argv[0]);
     return 2;
   }
-  int mod = 1, res = 0;
-  if (argc == 6) { mod = std::atoi(argv[4]); res = std::atoi(argv[5]); }
-  H = std::atoi(argv[1]);
-  P = std::strtoull(argv[2], 0, 10);
-  u64 g = std::strtoull(argv[3], 0, 10);
+  long long h_in, p_in, g_in, mod_in = 1, res_in = 0;
+  if (!parse_ll(argv[1], h_in) || !parse_ll(argv[2], p_in) ||
+      !parse_ll(argv[3], g_in) ||
+      (argc == 6 && (!parse_ll(argv[4], mod_in) || !parse_ll(argv[5], res_in)))) {
+    std::fprintf(stderr, "usage: %s h p g [mod res] (integers only)\n", argv[0]);
+    return 2;
+  }
+  if (h_in < 4 || h_in > 5 || p_in < 2 || p_in >= (1LL << 31) ||
+      !is_prime_ll(p_in) || g_in < 2 || g_in >= p_in ||
+      mod_in < 1 || mod_in > 2147483647LL || res_in < 0 || res_in >= mod_in) {
+    std::fprintf(stderr,
+                 "need h = 4 or 5, prime p < 2^31, 2 <= g < p, "
+                 "mod >= 1 and 0 <= res < mod\n");
+    return 2;
+  }
+  int mod = (int)mod_in, res = (int)res_in;
+  H = (int)h_in;
+  P = (u64)p_in;
+  u64 g = (u64)g_in;
   N = 4 * H;
   W = 2 * H - 2;
   T1 = 3 * H - 2;
-  if (H < 4 || H > 5 || P >= (1ULL << 31)) {
-    std::fprintf(stderr, "need h = 4 or 5 and p < 2^31\n");
-    return 2;
-  }
   root[0] = 1;
   for (int i = 1; i < N; i++) root[i] = mulm(root[i - 1], g);
   int exact = mulm(root[N - 1], g) == 1;

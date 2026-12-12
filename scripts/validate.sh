@@ -4,9 +4,6 @@
 
 set -euo pipefail
 
-REPO_ROOT="$(git rev-parse --show-toplevel)"
-cd "$REPO_ROOT"
-
 run_docs=0
 run_site=0
 run_axioms=0
@@ -68,6 +65,11 @@ for arg in "$@"; do
       ;;
   esac
 done
+
+# Resolve the checkout only after parsing: --help and unknown flags must
+# answer even outside a git repository instead of dying in `git rev-parse`.
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
 
 build_log="$(mktemp "${TMPDIR:-/tmp}/arklib-validate-build.XXXXXX")"
 cleanup() {
@@ -155,8 +157,15 @@ echo "# Running measured FRI extractor runtime checks"
 # first, since some sit outside the default `lake build` targets.
 echo ""
 echo "# Axiom audit (flagship theorems, residual-axiom inventory)"
-uv run --no-project --python 3.12 python scripts/axiom_audit.py --print-modules \
-  | xargs ./scripts/lake-locked.sh build
+# Capture first, and skip the build on an empty list: GNU xargs runs its
+# command once even on empty input, so an empty module list (empty
+# flagship/residual manifests) would launch a bare default-target
+# `lake build` instead of building nothing -- and a --print-modules
+# failure would still start that build before pipefail reported it.
+audit_modules="$(uv run --no-project --python 3.12 python scripts/axiom_audit.py --print-modules)"
+if [[ -n "$audit_modules" ]]; then
+  printf '%s\n' "$audit_modules" | xargs ./scripts/lake-locked.sh build
+fi
 uv run --no-project --python 3.12 python scripts/axiom_audit.py
 
 echo ""

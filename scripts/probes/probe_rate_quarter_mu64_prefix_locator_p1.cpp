@@ -328,8 +328,23 @@ void print_fp(const Fp& value) {
 }  // namespace
 
 int main(int argc, char** argv) {
-  const int workers = argc > 1 ? std::atoi(argv[1]) : 4;
-  if (workers < 1) return 2;
+  // Refuse mistyped worker counts instead of letting atoi silently turn
+  // e.g. "1x" into a full census with one worker (or ignore extra
+  // arguments): the census is long, so it must be the one requested.
+  int workers = 4;
+  if (argc > 2) {
+    std::cerr << "usage: mu64_prefix_p1 [workers]  (1 <= workers <= 1024)\n";
+    return 2;
+  }
+  if (argc == 2) {
+    char* end = nullptr;
+    const long parsed = std::strtol(argv[1], &end, 10);
+    if (end == argv[1] || *end != '\0' || parsed < 1 || parsed > 1024) {
+      std::cerr << "usage: mu64_prefix_p1 [workers]  (1 <= workers <= 1024)\n";
+      return 2;
+    }
+    workers = static_cast<int>(parsed);
+  }
 
   // Montgomery smoke tests, including encode/decode behavior.
   const Fp encoded_one = encode({1, 0, 0});

@@ -2,6 +2,21 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 const expected = JSON.parse(readFileSync(new URL("../out/deployment.json", import.meta.url), "utf8"));
+// The manifest is the readback contract: verify-export.mjs records exactly
+// the production HTML and the three onboarding files. Anything else (an
+// empty or partial manifest above all) must fail here, before any fetch,
+// instead of verifying whatever subset it happens to list -- an empty
+// `files` object would otherwise pass without contacting production at all.
+const EXPECTED_FILES = ["index.html", "mission.md", "skill.md", "codex.md"];
+const manifestFiles = expected?.files;
+if (typeof expected?.commit !== "string" || !expected.commit
+    || !manifestFiles || typeof manifestFiles !== "object" || Array.isArray(manifestFiles)
+    || Object.keys(manifestFiles).sort().join("\n") !== [...EXPECTED_FILES].sort().join("\n")
+    || EXPECTED_FILES.some((name) => !/^[0-9a-f]{64}$/.test(manifestFiles[name]))) {
+  throw new Error(
+    "Invalid deployment manifest: expected a commit and SHA-256 hashes for exactly "
+    + `${EXPECTED_FILES.join(", ")}; rebuild the site to regenerate out/deployment.json.`);
+}
 const origin = process.argv[2] || "https://proximityprize.pages.dev";
 for (let attempt = 0; attempt < 12; attempt++) {
   try {

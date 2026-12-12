@@ -39,24 +39,91 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _load_source_inventory(path: Path) -> set[str] | None:
+    """Read the reviewed upstream inventory, or None after a clean gate error.
+
+    A malformed inventory must fail the gate, never pass it: the file used to
+    be parsed inline, so a ``"files"`` value that is not a list of strings
+    was passed straight to ``set()`` — a string silently became its
+    characters, no warning path could match, and the gate reported "No
+    matching warnings found" with real warnings in the log. A missing file,
+    malformed JSON, or missing ``"files"`` key crashed with a bare traceback
+    instead of an actionable error.
+    """
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        print(f"ERROR: cannot read source inventory {path}: {error}", file=sys.stderr)
+        return None
+    files = data.get("files") if isinstance(data, dict) else None
+    # An empty list or empty path would likewise match no warning and pass.
+    if (
+        not isinstance(files, list)
+        or not files
+        or not all(isinstance(f, str) and f for f in files)
+    ):
+        print(
+            f"ERROR: source inventory {path} must be an object with a "
+            f'non-empty "files" list of strings',
+            file=sys.stderr,
+        )
+        return None
+    inventory = set(files)
+    inventory.add("ArkLib.lean")
+    return inventory
+
+
+def _warning_path_in_inventory(rest: str, source_files: set[str]) -> bool:
+    """Whether a ``warning: `` line's path is in the source inventory.
+
+    The path is the text before the ``:line:col:`` suffix, but a file name
+    may itself contain a colon, so splitting at the first colon truncates
+    such a path and its warning silently escapes the budget. Any
+    colon-delimited prefix that is exactly an inventoried file counts.
+    """
+    if rest in source_files:
+        return True
+    start = 0
+    while (colon := rest.find(":", start)) != -1:
+        if rest[:colon] in source_files:
+            return True
+        start = colon + 1
+    return False
+
+
 def main() -> int:
     args = parse_args()
+    if any(not prefix for prefix in args.path_prefix) or any(
+        not substr for substr in args.exclude_substring
+    ):
+        print("ERROR: --path-prefix and --exclude-substring must not be empty.", file=sys.stderr)
+        return 2
     log_path = Path(args.log_file)
-    lines = log_path.read_text(encoding="utf-8").splitlines()
+    # Build logs can carry non-UTF-8 bytes (e.g. a warning message with a stray
+    # byte from compiler output); decode leniently so the gate reports the
+    # warnings instead of crashing on the first bad byte.
+    lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
 
-    prefixes = tuple(f"warning: {prefix}" for prefix in args.path_prefix)
+    prefixes = tuple(args.path_prefix)
     source_files = None
     if args.source_inventory:
-        source_files = set(json.loads(args.source_inventory.read_text())["files"])
-        source_files.add("ArkLib.lean")
+        source_files = _load_source_inventory(args.source_inventory)
+        if source_files is None:
+            return 1
     offenders: list[str] = []
 
     for line in lines:
         if not line.startswith("warning: "):
             continue
-        if prefixes and not line.startswith(prefixes):
+        # Lean prints the path as invoked, so a log captured from the repo
+        # root can carry `./ArkLib/...`; that spelling must match the same
+        # prefixes/inventory as `ArkLib/...`, not slip past the budget.
+        path = line[len("warning: "):]
+        while path.startswith("./"):
+            path = path[2:]
+        if prefixes and not path.startswith(prefixes):
             continue
-        if source_files is not None and line[len("warning: "):].split(":", 1)[0] not in source_files:
+        if source_files is not None and not _warning_path_in_inventory(path, source_files):
             continue
         if any(substr in line for substr in args.exclude_substring):
             continue

@@ -127,23 +127,31 @@ private def arkLibPaths : IO (Array FilePath) := do
       (missing.map (s!"tracked but absent from ArkLib.lean closure: {·}")) ++
       (untrackedByUmbrella.map (s!"in ArkLib.lean closure but not tracked: {·}"))
     throw <| IO.userError <| "lint-style scope is incomplete:\n" ++ "\n".intercalate details
-  let testsOutput ← IO.Process.output { cmd := "git", args := #["ls-files", "--", "ArkLib/Tests"] }
+  -- `-z`: without it git C-quotes paths containing non-ASCII, tab, or
+  -- newline bytes, and the quoted form no longer ends in `.lean`, so such
+  -- test modules would silently drop out of the lint scope.
+  let testsOutput ← IO.Process.output
+    { cmd := "git", args := #["ls-files", "-z", "--", "ArkLib/Tests"] }
   if testsOutput.exitCode != 0 then
     throw <| IO.userError s!"git ls-files ArkLib/Tests failed: {testsOutput.stderr}"
-  let tests := testsOutput.stdout.splitOn "\n" |>.filter (·.endsWith ".lean")
+  let tests := testsOutput.stdout.splitOn "\x00" |>.filter (·.endsWith ".lean")
   return #[umbrella] ++ modulePaths ++ tests.toArray.map FilePath.mk
 
 private def repositoryHygiene (github : Bool) : IO Nat := do
-  let output ← IO.Process.output { cmd := "git", args := #["ls-files", "--stage"] }
+  -- `-z` as in `arkLibPaths`: C-quoted paths would evade the executable
+  -- check below (the quoted form does not end in `.lean`) and corrupt the
+  -- case-collision comparison.
+  let output ← IO.Process.output { cmd := "git", args := #["ls-files", "--stage", "-z"] }
   if output.exitCode != 0 then
     throw <| IO.userError s!"git ls-files failed: {output.stderr}"
   let mut errors := 0
   let mut lowerPaths : Std.HashMap String String := {}
-  for line in output.stdout.splitOn "\n" do
+  for line in output.stdout.splitOn "\x00" do
     let fields := line.splitOn "\t"
     if h : fields.length ≥ 2 then
       let metadata := fields[0]
-      let path := fields[1]
+      -- The path itself may contain tabs; only the first tab is a separator.
+      let path := "\t".intercalate (fields.drop 1)
       if path.endsWith ".lean" && metadata.startsWith "100755 " then
         IO.println <| formatViolation github path
           { code := "ERR_EXEC", line := 1, message := "Lean source files must not be executable" }

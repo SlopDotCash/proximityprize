@@ -4,7 +4,36 @@ This is the canonical dossier for `SlopDotCash/proximityprize`. The complete dat
 research record and v4 standalone update are consolidated below; their snapshots are
 historical evidence, not live issue status or a new proof claim.
 
-## Current proof status — 2026-11-27
+## Current proof status — 2026-11-29
+
+The consolidated statement of the problem, of what is proved, of the conjectured answers and of
+the precise missing theorems is [grand-challenge-theory.md](grand-challenge-theory.md). It
+supersedes the narrative status below where they differ; the numerical ledger remains
+[PROGRESS.md](PROGRESS.md) and the reviewer's table [full-prize-review.md](full-prize-review.md).
+
+- **Sponsor regime.** Kernel-checked theorems bracket both challenges at all four rates for
+  every prime $P_{\mathrm{BLS}}\le p<2^{256}$ and every smooth domain of order $2^{30}$, at every
+  width: first failing list counts in [344,324,637; 524,288,001], [590,526,858; 796,917,761],
+  [753,349,118; 931,135,489], [859,955,370; 1,002,438,657], and MCA counts in
+  [332,922,881; 524,288,001], [570,425,345; 796,917,761], [734,003,201; 931,135,489],
+  [843,055,105; 1,002,438,657], in descending rate order. For $p<2^{255}$ both rate-1/2
+  ceilings drop to 524,287,992.
+  [Theorem](../../../ArkLib/Research/ProximityGap/Frontier/SponsorRegimeBracketV4.lean)
+- **Benchmark cells.** Three MCA cells are exact. The other thirteen are bracketed, and eight
+  referee audits found no mathematical error in any endpoint chain
+  ([audits](audits/README.md)). The rate-$1/8$ list ceilings 920,649,729 and 921,814,814 are
+  now kernel-checked on every smooth domain of order $2^{30}$
+  ([note](list-congruence-upper-bounds.md)).
+- **What blocks closure.** For MCA, the classification of split pencils on $\mu_n$ is solved in
+  characteristic zero but does not transfer to the named primes; three independent attempts and
+  a referee found sharp obstructions for characteristic-free identities, norm size and point
+  counting ([verdict](surveys/2026-11-28-transfer-wall-verdict.md)). For lists, the missing
+  step is an inverse theorem for over-budget lists; it is proved at agreement $k+1$ conditionally
+  on a lemma checked to $n=256$ ([report](surveys/2026-11-29-list-inverse-theorem.md)). The
+  structured-profile prediction of the list answers is refuted at rate $1/8$ by the new
+  kernel-checked ceilings.
+
+## Proof status — 2026-11-27
 
 Lean proves exact finite rank tests for the first failing MCA and list error counts on every supplied smooth code at the four prize rates. Some cryptographic-size instances have exact numerical results. At the two designated length-$2^{30}$ primes, three of the eight MCA counts have exact numerical values and the eight list counts have certified bounds. The referee manuscript states the literal real-radius conclusions and compares the operational cutoffs with Johnson and the relative minimum distance. [Manuscript](support-rank-thresholds.tex) · [Formal statements and reproduction](full-prize-review.md) · [Current numerical ledger](PROGRESS.md)
 
@@ -16,7 +45,7 @@ On the second named field the sixteenth-rate list first failure is at least **82
 
 At sixteenth rate on **both named fields**, every received word through **819,801,882 errors** has a list of at most $n=2^{30}$ words, at every positive width. The first-failure lower bounds increase by 1,073,742 and 536,871. The proof chooses a separate interpolation multiplicity at each site from the contact order of the primary factor there. [Proof and exact comparisons](sixteenth-list-factor-contact-orders.md)
 
-At the first named half-rate MCA candidate, **268,435,457 errors**, the four required punctured polynomial heads must use **at least 23,170 monomial degrees in their differences** after removing their common polynomial factor. At least three of the six pair differences have 16,384 terms or more. Each product of two complementary differences is nonzero at at most six sites, forcing at least $n/4$ of its coefficients to be nonzero by dyadic Fourier inversion. [Punctured-head proof and finite controls](half-successor-sparse-heads.md) · [Lean moment-support theorem](../../../ArkLib/Research/ProximityGap/Frontier/DyadicMomentSupport.lean)
+At the first named half-rate MCA candidate, **268,435,457 errors**, the four required punctured polynomial heads must use **at least 25,707 monomial degrees in their differences** after removing their common polynomial factor. Before division at least 26,550 degrees are necessary. A [written joint support bound with exact arithmetic](joint-matching-support.md) uses rank two on short frequency progressions and three trigonometric moments of the exponent set. A [seven-column refinement](seven-columns.md) handles the six-overlap profile using a difference count and a separate eighth-root coset argument. At least three of the six pair differences have 16,384 terms or more. Each product of two complementary differences is nonzero at at most six sites, forcing at least $n/4$ of its coefficients to be nonzero by dyadic Fourier inversion. [Punctured-head proof and finite controls](half-successor-sparse-heads.md) · [Lean moment-support theorem](../../../ArkLib/Research/ProximityGap/Frontier/DyadicMomentSupport.lean)
 
 At eighth rate on the second named field, **709,206,474 errors** are safe for every center and every positive width. This raises the lower bound on the first failure by 536,871. The proof uses the contact orders of the coefficient of the quadratic derivative term and its ordinate derivatives. [Proof and rational certificate](eighth-list-quadratic-coefficient-contacts.md)
 

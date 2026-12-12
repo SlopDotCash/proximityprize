@@ -12,6 +12,82 @@ ROOT = Path(__file__).resolve().parents[3]
 SOURCE = "https://github.com/mrklwk/szemeredi-trotter-lean"
 REVISION = "844228bc6c042e59373888d1b69f4e215d1c00e4"
 FRONTIER = "ArkLib.Research.ProximityGap.Frontier"
+# Lean's import grammar is `public? meta? "import" all? ident`; every form
+# names a dependency that must be compiled before its importer. The import
+# symbol consumes the newline, so `all` or the module name may sit on the
+# following line (the continuation scripts/check-research-boundary.py
+# handles); exactly one newline, so a blank line still ends the import.
+_WS = r"(?:[ \t]+|[ \t]*\r?\n[ \t]*)"
+IMPORT_RE = re.compile(
+    rf"^(?:(?:public|meta)[ \t]+)*import{_WS}(?:all{_WS})?",
+    re.M,
+)
+# One module name: plain or guillemet-quoted components joined by dots
+# (`MathCollab.«Foo-Bar»` is a module the old `[\w.]+` pattern dropped).
+_MODULE_RE = re.compile(r"(?:«[^»]+»|[\w']+)(?:\.(?:«[^»]+»|[\w']+))*")
+# A continuation line starting with one of these is the next command, not
+# another module in the import list.
+_NEXT_COMMAND = {
+    "abbrev", "attribute", "axiom", "class", "def", "deriving", "elab",
+    "end", "example", "export", "import", "inductive", "initialize",
+    "instance", "lemma", "macro", "meta", "module", "mutual", "namespace",
+    "noncomputable", "notation", "opaque", "open", "prelude", "private",
+    "protected", "public", "scoped", "section", "set_option", "structure",
+    "syntax", "theorem", "universe", "variable",
+}
+
+
+def mathcollab_imports(text):
+    """Every MathCollab module named by an import command in `text`.
+
+    An import command takes a module *list* (`import MathCollab.A
+    MathCollab.B`, possibly continuing on following lines); capturing only
+    the first name dropped the rest from the compile order, so the verifier
+    then failed on a missing olean for a legitimately imported module.
+    """
+    found = []
+    for header in IMPORT_RE.finditer(text):
+        cursor = header.end()
+        if "\n" in header.group(0) and text[cursor:cursor + 1] == "\n":
+            continue  # blank line: the import continuation already ended
+        while cursor < len(text):
+            while cursor < len(text) and text[cursor] in " \t":
+                cursor += 1
+            if cursor < len(text) and text[cursor] == "\n":
+                # Continuation line: blank lines and command keywords end
+                # the import list.
+                following = text[cursor + 1:].split("\n", 1)[0].strip()
+                if not following or following.split(None, 1)[0] in _NEXT_COMMAND:
+                    break
+                cursor += 1
+                continue
+            match = _MODULE_RE.match(text, cursor)
+            if not match or match.group(0) in _NEXT_COMMAND:
+                break
+            name = match.group(0)
+            if name.split(".", 1)[0].strip("«»") == "MathCollab":
+                found.append(name)
+            cursor = match.end()
+    return found
+
+
+def module_components(name):
+    """Path components of a module name, unquoting guillemet components."""
+    parts = []
+    index = 0
+    while index < len(name):
+        if name[index] == "«":
+            end = name.index("»", index)
+            parts.append(name[index + 1:end])
+            index = end + 1
+        else:
+            end = name.find(".", index)
+            end = len(name) if end < 0 else end
+            parts.append(name[index:end])
+            index = end
+        if index < len(name) and name[index] == ".":
+            index += 1
+    return parts
 
 
 def run(*args, **kwargs):
@@ -39,9 +115,9 @@ def main():
         def compile_module(name):
             if name in compiled:
                 return
-            relative = Path(*name.split("."))
+            relative = Path(*module_components(name))
             src = source / relative.with_suffix(".lean")
-            for dep in re.findall(r"^(?:public )?import (MathCollab\.[\w.]+)", src.read_text(), re.M):
+            for dep in mathcollab_imports(src.read_text()):
                 compile_module(dep)
             artifact = output / relative.with_suffix(".olean")
             artifact.parent.mkdir(exist_ok=True)

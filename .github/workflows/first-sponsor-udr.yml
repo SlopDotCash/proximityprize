@@ -43,7 +43,7 @@ jobs:
                  'distance_slack': int(n-k+1-2*(n-agreement)),
                  'field_budget_slack': p-n*2**128})
           PY
-      - uses: leanprover/lean-action@v1.7.0
+      - uses: leanprover/lean-action@v1.7.1
         with:
           auto-config: false
           build: false
@@ -82,13 +82,14 @@ jobs:
           from pathlib import Path
           text = Path('udr-axioms.log').read_text()
           assert 'sorryAx' not in text
-          matches = re.findall(r"'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]", text)
+          matches = re.findall(r"'([^']+)'\s+(?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", text)
           expected = {
             'ProximityGap.UDRwire.epsMCA_rs_udr_le_full',
             'ProximityGap.FirstSponsorUDRFloor.canonical_epsMCA_quarter_le',
             'ProximityGap.FirstSponsorUDRFloor.quarter_le_canonical_threshold'}
           assert {name for name, _ in matches} == expected
+          assert len(matches) == len(expected)
           for name, axioms in matches:
-              assert set(map(str.strip, axioms.split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'}, name
+              assert {axiom.strip() for axiom in axioms.split(',') if axiom.strip()} <= {'propext', 'Classical.choice', 'Quot.sound'}, name
           print('Three canonical/source axiom audits passed')
           PY

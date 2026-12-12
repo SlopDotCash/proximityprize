@@ -24,6 +24,19 @@ LIB = "ArkLib/Data/Lib.lean"
 
 
 class ParseImports(unittest.TestCase):
+    def test_keeps_imports_whose_module_name_is_on_the_next_line(self):
+        # Lean's import symbol consumes the newline, so the module name (or
+        # `all`) may sit on the following line -- the research-boundary and
+        # consolidation checks already read it that way. Dropping the edge
+        # would leave the importer out of the rebuild selection when the
+        # imported module changes.
+        text = (
+            "import\n  ArkLib.Research.ProximityGap.A\n"
+            "public import\n  ArkLib.Data.Lib\n"
+            "import all\n  ArkLib.Research.ProximityGap.C\n"
+            "import\n  all ArkLib.Research.ProximityGap.D\n")
+        self.assertEqual(audit.parse_imports(text), [A, LIB, C, D])
+
     def test_keeps_arklib_imports_in_every_form(self):
         text = (
             "/- header -/\n"
@@ -39,6 +52,75 @@ class ParseImports(unittest.TestCase):
         self.assertEqual(audit.parse_imports(text), [
             A, LIB, "ArkLib/Research/ProximityGap/Frontier/_Under.lean",
             "ArkLib/Research/ProximityGap/3Fold.lean", C, D])
+
+    def test_multiline_imports_are_not_dropped(self):
+        # Lean's import grammar consumes the newline, so module names may sit
+        # on the lines after `import`, past blank or comment-only lines, and
+        # `all` may sit on its own line too. Real files in this repo use the
+        # bare-`import` form, e.g. ArkLib/Tests/.../FirstOrder/Squarefree.lean.
+        text = (
+            "import ArkLib.Data.Lib\n"
+            "  ArkLib.Data.Nat\n"
+            "import\n"
+            "  ArkLib.Data.Int\n"
+            "import ArkLib.Data.Bool\n"
+            "\n"
+            "  ArkLib.Data.Char\n"
+            "import all\n"
+            "  ArkLib.Data.String\n"
+            "import ArkLib.Data.List -- trailing comment\n"
+            "  ArkLib.Data.Option\n"
+            "theorem t : True := trivial\n")
+        self.assertEqual(audit.parse_imports(text), [
+            "ArkLib/Data/Lib.lean", "ArkLib/Data/Nat.lean",
+            "ArkLib/Data/Int.lean", "ArkLib/Data/Bool.lean",
+            "ArkLib/Data/Char.lean", "ArkLib/Data/String.lean",
+            "ArkLib/Data/List.lean", "ArkLib/Data/Option.lean"])
+
+    def test_continuation_stops_at_the_next_command(self):
+        # A line starting with a command keyword is not another module name,
+        # even when it mentions an ArkLib module.
+        text = (
+            "import ArkLib.Data.Lib\n"
+            "open ArkLib.Data.Nat\n"
+            "import ArkLib.Data.Int\n"
+            "theorem t : True := trivial\n"
+            "def f := ArkLib.Data.Bool.foo\n")
+        self.assertEqual(audit.parse_imports(text), [
+            "ArkLib/Data/Lib.lean", "ArkLib/Data/Int.lean"])
+
+    def test_continuation_stops_at_attribute_and_export_commands(self):
+        # `attribute`/`export`/`@[...]` head commands whose arguments may
+        # name a local declaration; the research-boundary check already
+        # stops its import walk there. Swallowing the tokens invented a
+        # false import edge (`ArkLib/Bar/baz.lean`) with no source file.
+        for command in ("attribute [simp] ArkLib.Bar.baz",
+                        "export ArkLib.Bar (baz)",
+                        "@[simp] ArkLib.Bar.baz"):
+            with self.subTest(command=command):
+                text = ("import ArkLib.Data.Lib\n" + command +
+                        "\ntheorem t : True := trivial\n")
+                self.assertEqual(audit.parse_imports(text),
+                                 ["ArkLib/Data/Lib.lean"])
+
+    def test_dot_inside_quoted_component_is_not_a_separator(self):
+        self.assertEqual(
+            audit.parse_imports("import ArkLib.«Foo.Bar»\nimport ArkLib.Foo.Bar\n"),
+            ["ArkLib/Foo.Bar.lean", "ArkLib/Foo/Bar.lean"])
+
+    def test_keeps_imports_with_an_escaped_root_component(self):
+        # Lean treats a dot-free quoted component as that component's plain
+        # name, so `«ArkLib».Foo` imports the same module as `ArkLib.Foo`
+        # (the consolidation check canonicalizes it the same way). Dropping
+        # it would leave the importer out of the rebuild selection when the
+        # imported module changes.
+        text = (
+            "import «ArkLib».Research.ProximityGap.A\n"
+            "public import «ArkLib»\n"
+            "import «ArkLib».Research.ProximityGap.«3Fold»\n"
+            "import «ArkLib.Foo».Bar\n")
+        self.assertEqual(audit.parse_imports(text), [
+            A, "ArkLib.lean", "ArkLib/Research/ProximityGap/3Fold.lean"])
 
 
 class CacheIsolation(unittest.TestCase):
@@ -69,6 +151,61 @@ class CacheIsolation(unittest.TestCase):
             audit.mirror_cache(library, mirror, set())
             self.assertEqual([path.name for path in private.parent.glob("A.*")], ["A.olean"])
             self.assertEqual(private.read_bytes(), b"private")
+
+    def test_dotted_stem_cache_files_are_not_linked_for_a_rebuild(self):
+        # ArkLib/Foo.Bar.lean is imported as ArkLib.«Foo.Bar»; its cache
+        # files are Foo.Bar.olean etc.  Deriving the source by splitting at
+        # the first dot named ArkLib/Foo.lean instead, so the stale cache
+        # files were linked into the mirror even though Foo.Bar was about
+        # to be rebuilt -- exactly what mirror_cache promises not to do.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            library, mirror = root / "lib", root / "mirror"
+            dotted = "ArkLib/Research/ProximityGap/Foo.Bar.lean"
+            for suffix in (".olean", ".olean.private", ".trace", ".setup.json"):
+                path = library / (dotted[:-5] + suffix)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"stale")
+            (library / (B[:-5] + ".olean")).write_bytes(b"dependency")
+            audit.mirror_cache(library, mirror, {dotted})
+            parent = mirror / Path(dotted).parent
+            self.assertEqual(list(parent.glob("Foo.Bar.*")), [])
+            self.assertTrue((mirror / (B[:-5] + ".olean")).is_symlink())
+
+    def test_kept_mirror_relinks_when_the_cache_moves(self):
+        # A kept mirror reused with another --lake (or after the shared cache
+        # moved) must not keep compiling against the previous cache's oleans:
+        # that is the other-checkout version this audit exists to exclude.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            mirror = root / "mirror"
+            libraries = []
+            for name, content in (("lake1", b"old-checkout"), ("lake2", b"new-checkout")):
+                library = root / name
+                path = library / (A[:-5] + ".olean")
+                path.parent.mkdir(parents=True)
+                path.write_bytes(content)
+                (library / "ArkLib.olean").write_bytes(content)
+                libraries.append(library)
+            audit.mirror_cache(libraries[0], mirror, set())
+            audit.mirror_cache(libraries[1], mirror, set())
+            self.assertEqual((mirror / (A[:-5] + ".olean")).read_bytes(), b"new-checkout")
+            self.assertEqual((mirror / "ArkLib.olean").read_bytes(), b"new-checkout")
+
+    def test_kept_mirror_relinks_a_broken_cache_link(self):
+        # The cache was pruned and restored while the kept mirror held a link
+        # into it: the broken link must not shadow the restored olean.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            library, mirror = root / "lib", root / "mirror"
+            path = library / (A[:-5] + ".olean")
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"restored")
+            link = mirror / (A[:-5] + ".olean")
+            link.parent.mkdir(parents=True)
+            link.symlink_to(root / "pruned.olean")
+            audit.mirror_cache(library, mirror, set())
+            self.assertEqual(link.read_bytes(), b"restored")
 
     def test_timeout_records_partial_output(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -120,6 +257,26 @@ class CacheIsolation(unittest.TestCase):
             self.assertEqual(errors, ["A.lean:1:0: error: no"])
             self.assertEqual([path.name for path in target.parent.glob("A.*")],
                              ["A" + audit.FAILED])
+
+
+class GitPaths(unittest.TestCase):
+    def test_non_ascii_and_newline_paths_survive_unquoted(self):
+        # Without -z, git C-quotes these paths; the quoted line does not
+        # end in .lean, so the audit silently dropped the module.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            names = ["ArkLib/Research/Café.lean",
+                     "ArkLib/Research/Line\nBreak.lean"]
+            for name in names:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("def a : Nat := 1\n", encoding="utf-8")
+            subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+            self.assertEqual(
+                sorted(audit.git_paths(root, "ls-files", "-z", "--",
+                                       "ArkLib/Research/")),
+                sorted(names))
 
 
 class Select(unittest.TestCase):
@@ -305,6 +462,22 @@ class AxiomSweep(unittest.TestCase):
         self.assertEqual(audit.sweep_roots({A: [B], B: []}), [
             "ArkLib.Research.ProximityGap.A", "ArkLib.Research.ProximityGap.B"])
 
+    def test_roots_quote_components_that_are_not_plain_identifiers(self):
+        # ArkLib/Foo.Bar.lean is the module ArkLib.«Foo.Bar»; handing the
+        # sweep ArkLib.Foo.Bar names ArkLib/Foo/Bar.lean instead, so the
+        # dotted module is never loaded or reported.  Leading-digit and
+        # keyword components need the same quoting.
+        imports = {
+            "ArkLib/Research/ProximityGap/Foo.Bar.lean": [],
+            "ArkLib/Research/ProximityGap/3Fold.lean": [],
+            "ArkLib/Research/ProximityGap/theorem.lean": [],
+        }
+        self.assertEqual(audit.sweep_roots(imports), [
+            "ArkLib.Research.ProximityGap.«3Fold»",
+            "ArkLib.Research.ProximityGap.«Foo.Bar»",
+            "ArkLib.Research.ProximityGap.«theorem»",
+        ])
+
     def test_reports_only_declarations_outside_the_standard_axioms(self):
         report = {"declarations": [
             {"name": "good", "module": "M", "axioms": ["propext", "Quot.sound"]},
@@ -335,6 +508,59 @@ class AxiomSweep(unittest.TestCase):
             with patch.object(audit.subprocess, "run", return_value=failure), \
                     contextlib.redirect_stdout(io.StringIO()):
                 self.assertIsNone(audit.axiom_sweep(Path(directory), {}, ["X"], out))
+
+
+class ArgumentValidation(unittest.TestCase):
+    def test_non_positive_jobs_and_timeout_are_refused(self):
+        # --jobs 0 used to die in ThreadPoolExecutor with a traceback and
+        # exit 1; a negative --timeout made every module report a bogus
+        # "timed out" failure. Both are usage errors: exit 2, no traceback.
+        for argv in (["--jobs", "0"], ["--jobs", "-2"], ["--timeout", "0"],
+                     ["--timeout", "-5"]):
+            with patch.object(sys, "argv", ["audit", *argv, "HEAD"]), \
+                    contextlib.redirect_stderr(io.StringIO()) as err:
+                with self.assertRaises(SystemExit) as caught:
+                    audit.main()
+            self.assertEqual(caught.exception.code, 2, argv)
+            self.assertIn("must be at least 1", err.getvalue(), argv)
+
+
+class StartFailures(unittest.TestCase):
+    def test_unresolvable_base_exits_2_without_traceback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            (root / ".lake/build/lib/lean/ArkLib").mkdir(parents=True)
+            argv = ["audit", "no-such-base-xyz"]
+            with patch.object(sys, "argv", argv), \
+                    patch.object(Path, "cwd", return_value=root), \
+                    contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(audit.main(), 2)
+            self.assertIn("ERROR:", err.getvalue())
+
+
+class MissingPackages(unittest.TestCase):
+    def test_cache_without_packages_directory_still_audits(self):
+        # iterdir() on a missing .lake/packages crashed the run after the
+        # selection summary; a cache restored without packages (or a
+        # dependency-free project) simply has no package search paths.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "ArkLib/Research/A.lean"
+            source.parent.mkdir(parents=True)
+            source.write_text("def a : Nat := 1\n", encoding="utf-8")
+            for command in (["git", "init", "-q"],
+                            ["git", "config", "user.email", "t@t"],
+                            ["git", "config", "user.name", "t"],
+                            ["git", "add", "-A"],
+                            ["git", "commit", "-qm", "base"]):
+                subprocess.run(command, cwd=root, check=True)
+            lake = root / ".lake"
+            (lake / "build/lib/lean/ArkLib").mkdir(parents=True)
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = audit.run(root, "HEAD", lake, root / "work", 1,
+                                 ("ArkLib/Research/",), 60)
+            self.assertEqual(code, 0)
 
 
 if __name__ == "__main__":

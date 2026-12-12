@@ -92,7 +92,17 @@ def lattice_solutions(n, m):
 
 
 def lemma(n, path):
+    # The lemma is about pencils on mu_n with the antipode x + n/2; an
+    # empty or out-of-range file used to report "0 pencils, 0 lemma
+    # instances, all hold" (or check exponents that are not sites).
+    if n < 4 or n & (n - 1):
+        sys.exit("n must be a power of two at least 4")
     rows = [eval(line) for line in open(path) if line.startswith("  (")]
+    if not rows:
+        sys.exit(f"{path}: no pencil rows found")
+    for row in rows:
+        if len(row) != 3 or not all(0 <= x < n for s in row for x in s):
+            sys.exit(f"pencil row is not three exponent sets in 0..{n - 1}: {row}")
     tested = 0
     for row in rows:
         sets = [set(x) for x in row]
@@ -132,12 +142,24 @@ def regulator():
 
 
 if __name__ == "__main__":
+    # Any unrecognised mode used to fall through to regulator(), so a typo
+    # such as "lattic" printed regulator determinants with exit 0 instead
+    # of the requested check.
+    if len(sys.argv) < 2 or sys.argv[1] not in ("lattice", "lemma", "regulator"):
+        sys.exit("usage: probe_dyadic_pencil_parity_lemma.py "
+                 "(lattice | lemma N FILE | regulator)")
     mode = sys.argv[1]
     if mode == "lattice":
+        if len(sys.argv) != 2:
+            sys.exit("usage: probe_dyadic_pencil_parity_lemma.py lattice")
         for m in (3, 4):
             lat, tru = lattice_solutions(16, m), true_pencils(16, m)
             print(f"degree {m}: lattice {len(lat)} true {len(tru)} equal {lat == tru}")
     elif mode == "lemma":
+        if len(sys.argv) != 4:
+            sys.exit("usage: probe_dyadic_pencil_parity_lemma.py lemma N FILE")
         lemma(int(sys.argv[2]), sys.argv[3])
     else:
+        if len(sys.argv) != 2:
+            sys.exit("usage: probe_dyadic_pencil_parity_lemma.py regulator")
         regulator()

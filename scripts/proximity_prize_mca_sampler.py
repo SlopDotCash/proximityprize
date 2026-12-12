@@ -40,14 +40,40 @@ from pathlib import Path
 import numpy as np
 
 
+# The sampler materializes all q^k codewords; cap the codebook so a valid
+# prime field cannot request an unbounded allocation.
+MAX_CODEWORDS = 1 << 18
+
+
 def validate_parameters(q: int, n: int, k: int, pairs_per_family: int | None = None) -> None:
     """Require the prime-field RS model before allocating or reporting samples."""
-    if q < 2 or any(q % divisor == 0 for divisor in range(2, math.isqrt(q) + 1)):
-        raise ValueError("q must be prime; integer arithmetic modulo q is not an extension field")
     if not 1 <= k <= n <= q:
         raise ValueError("require 1 <= k <= n <= q for an injective RS evaluation domain")
+    if k > 18 or q > MAX_CODEWORDS or q**k > MAX_CODEWORDS:
+        raise ValueError(f"q^k codebook exceeds the sampler limit of {MAX_CODEWORDS} codewords")
+    if q < 2 or any(q % divisor == 0 for divisor in range(2, math.isqrt(q) + 1)):
+        raise ValueError("q must be prime; integer arithmetic modulo q is not an extension field")
     if pairs_per_family is not None and pairs_per_family <= 0:
         raise ValueError("pairs-per-family must be positive to report a sampled lower bound")
+
+
+def regime_radii(n: int, k: int) -> dict[str, int]:
+    """Exact ``floor(delta * n)`` radius for each regime, in integer arithmetic.
+
+    The float deltas undershoot at exact integer boundaries (for example
+    ``(1 - 5/17) / 2 * 17 == 5.999999999999999`` and
+    ``(1 - 1/60 - 0.05) * 60 == 55.99999999999999``), so flooring the float
+    product shaves one off the radius -- and drops a regime whose exact
+    radius is 1.  Each delta is a rational (or, for Johnson,
+    ``n * (1 - sqrt(k/n)) == n - sqrt(k*n)``), so the floor is exact here.
+    """
+    johnson_root = math.isqrt(k * n)
+    johnson = n - johnson_root if johnson_root * johnson_root == k * n else n - johnson_root - 1
+    return {
+        "udr": (n - k) // 2,
+        "johnson": johnson,
+        "capacity_minus": (20 * (n - k) - n) // 20,
+    }
 
 
 def vandermonde_codewords(q: int, n: int, k: int) -> np.ndarray:
@@ -166,18 +192,26 @@ def main() -> int:
         validate_parameters(q, n, k, args.pairs_per_family)
     except ValueError as error:
         ap.error(str(error))
-    rng = random.Random(args.seed)
-    C = vandermonde_codewords(q, n, k)
     rate = k / n
     regimes = {
         "udr": (1 - rate) / 2,
         "johnson": 1 - math.sqrt(rate),
         "capacity_minus": 1 - rate - 0.05,
     }
+    # Exact integer radii (see `regime_radii`): a float floor would undershoot
+    # at integer boundaries and could refuse parameters that do sample.
+    radii = regime_radii(n, k)
+    if max(radii.values()) < 1:
+        ap.error(
+            "no sampling regime reaches radius 1 for these parameters; "
+            "refusing to write an empty lower-bound report"
+        )
+    rng = random.Random(args.seed)
+    C = vandermonde_codewords(q, n, k)
     families = ["uniform", "near_code", "both_near", "aligned_error", "rank_one"]
     rows = []
     for regime, delta in regimes.items():
-        radius = math.floor(delta * n)
+        radius = radii[regime]
         if radius < 1:
             continue
         worst = {"bad": -1}

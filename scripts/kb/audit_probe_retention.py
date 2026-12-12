@@ -20,28 +20,65 @@ EVIDENCE_ROOTS = ('scripts/probes/', 'docs/research/sources/',
                   'docs/research/hbk-stepanov-extraction.md')
 
 
+def is_evidence_path(path: str) -> bool:
+    # The last root is one file, not a prefix: a sibling such as
+    # hbk-stepanov-extraction.md.bak is not retained evidence.
+    return path == EVIDENCE_ROOTS[2] or path.startswith(EVIDENCE_ROOTS[:2])
+
+
+def reference_targets(text: str, by_name: dict[str, list[str]]) -> set[str]:
+    """Evidence paths whose filename is mentioned in text.
+
+    A filename mention is a review pointer. Sentence punctuation glued
+    to a mention is not part of the filename, so trailing punctuation
+    is stripped before lookup. A path-qualified mention
+    (`scripts/probes/a/foo.py`) points at that path only: when another
+    evidence file shares the basename, counting it as referenced too
+    would mask that nothing points at it. A bare filename mention stays
+    ambiguous and counts for every file with that name.
+    """
+    # Evidence filenames may carry Unicode letters or '+' (café.py,
+    # probe_a+b.py); an ASCII-only token pattern splits those names and
+    # the mention never reaches the by-name lookup. Delimiters are
+    # whitespace and the punctuation that wraps a mention in prose,
+    # Markdown links, or code spans.
+    pattern = re.compile(r"[^\s\\'\"()\[\]{}<>|`]+")
+    targets = set()
+    for match in pattern.finditer(text):
+        token = match.group().removeprefix('./')
+        # Look up the exact token too, so a filename that ends in
+        # punctuation is still found. Keep each path intact to avoid
+        # counting its basename again as a bare mention.
+        for mention in {token, token.rstrip('.-,;:!?')}:
+            basename = mention.rsplit('/', 1)[-1]
+            for path in by_name.get(basename, []):
+                if (path == mention or path.endswith('/' + mention)
+                        or mention.endswith('/' + path)):
+                    targets.add(path)
+    return targets
+
+
 def inventory() -> dict:
+    # Git path names are arbitrary bytes; surrogateescape keeps a non-UTF-8
+    # tracked name inventoried under its real name instead of aborting.
     tracked = subprocess.check_output(
         ['git', 'ls-files', '-z'], cwd=REPO_ROOT
-    ).decode().split('\0')
+    ).decode(errors='surrogateescape').split('\0')
     tracked = sorted(path for path in tracked if path)
-    evidence = [path for path in tracked if path.startswith(EVIDENCE_ROOTS)]
+    evidence = [path for path in tracked if is_evidence_path(path)]
     by_name = defaultdict(list)
     for path in evidence:
         by_name[Path(path).name].append(path)
     references = defaultdict(set)
-    # A filename mention is a review pointer, not proof that a claim was reproduced.
-    pattern = re.compile(r'[A-Za-z0-9_.-]+')
     for source in tracked:
         if Path(source).suffix not in {'.md', '.lean', '.py', '.json', '.txt', '.yml', '.yaml', '.sh'}:
             continue
         if source.startswith('docs/kb/_generated/'):
             continue
         text = (REPO_ROOT / source).read_text(encoding='utf-8', errors='replace')
-        for match in pattern.finditer(text):
-            for target in by_name.get(match.group(), []):
-                if source != target:
-                    references[target].add(source)
+        for target in reference_targets(text, by_name):
+            if source != target:
+                references[target].add(source)
     records = []
     for path in evidence:
         content = (REPO_ROOT / path).read_bytes()

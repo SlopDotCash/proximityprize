@@ -159,7 +159,19 @@ def cheapest(k, A, m, caps):
 
 
 def search(den, low, high, m_low, m_high, m_step):
+    # The certificates are at the prize rates (den in RATES, so k = N/den
+    # exactly and rho = k/N).  den=3 paired k=1365 with rho=1/3 and still
+    # printed a bound; reversed ranges scanned nothing and exited 0, and a
+    # reversed m range reported "no certificate in the scanned range".
+    if den not in RATES:
+        raise ValueError("rate denominator must be one of 2, 4, 8, 16")
     k, rho = N // den, Fr(1, den)
+    if not k < low <= high <= N:
+        raise ValueError("agreement range must satisfy k < LOW <= HIGH <= 4096")
+    if m_low < 1 or m_low > m_high:
+        raise ValueError("multiplicity range must satisfy 1 <= MLOW <= MHIGH")
+    if m_step < 1:
+        raise ValueError("multiplicity step must be positive")
     for A in range(low, high + 1):
         best = None
         for m in range(m_low, m_high + 1, m_step):
@@ -182,8 +194,14 @@ def search(den, low, high, m_low, m_high, m_step):
 
 
 def main():
-    if len(sys.argv) == 8 and sys.argv[1] == "--search":
-        search(*(int(x) for x in sys.argv[2:]))
+    if len(sys.argv) > 1:
+        if len(sys.argv) != 8 or sys.argv[1] != "--search":
+            sys.exit("usage: probe_first_order_fine_grid.py "
+                     "[--search DEN LOW HIGH MLOW MHIGH MSTEP]")
+        try:
+            search(*(int(x) for x in sys.argv[2:]))
+        except ValueError as error:
+            sys.exit(str(error))
         return
     for m in range(1, 31):
         for M in range(0, 35):

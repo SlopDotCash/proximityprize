@@ -4,17 +4,62 @@ import subprocess
 import re
 import argparse
 import concurrent.futures
+import json
 import google.generativeai as genai
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import shutil
+
+# lean_lexer lives next to this script; it classifies comments, strings and
+# interpolation holes so a `sorry` in non-code text is never mistaken for one.
+script_dir = os.path.dirname(os.path.abspath(__file__))
+if script_dir not in sys.path:
+    sys.path.insert(0, script_dir)
+import lean_lexer
 
 # --- ⚙️ Configuration ---
 ISSUE_LABEL = 'proof wanted'
 MAX_IMPORT_FILE_SIZE = 25000  # Max size in bytes for an imported file to be included in the context.
 FETCH_TIMEOUT_SEC = 30
+MAX_REFERENCE_BYTES = 1_000_000  # Reference text goes into the model prompt.
 USER_AGENT = "ArkLib-sorry-tracker/1.0"
+
+# An `import` command: optional `public`/`meta` modifiers, the `import`
+# keyword, an optional `all`, then the module names on that line (possibly
+# none: the list may continue on the following lines). Same grammar as
+# `parse_imports` in `scripts/audit-changed-modules.py`.
+IMPORT = re.compile(
+    r"^[ \t]*(?:(?:public|meta)[ \t]+)*import\b(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$")
+# A continuation line that starts with one of these is the next command, not
+# another module name. Same list as `scripts/audit-changed-modules.py`.
+NEXT_COMMAND = re.compile(
+    r"(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
+    r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
+    r"structure|class|mutual|variable|universe|prelude|module|set_option|#)\b")
+# One module-name component: a plain identifier or a `«…»` quoted one.
+_COMPONENT = r"(?:[A-Za-z_][A-Za-z0-9_'!?]*|«[^»]*»)"
+MODULE_NAME = re.compile(_COMPONENT + r"(?:\." + _COMPONENT + r")*")
+# The `sorry` tactic/term itself, not a longer identifier that merely starts
+# with it: `'`/`!`/`?`/subscripts continue a Lean identifier (`sorry'` is an
+# ordinary name), and a preceding `.` makes it a qualified name (`Foo.sorry`
+# references a declaration). A plain `\bsorry\b` matches both, filing a bogus
+# proof-obligation issue for a complete proof.
+SORRY_RE = re.compile(r"(?<![\w'.«])sorry(?![\w'!?\u2080-\u209c\u1d62-\u1d6a\u2c7c])")
+
+
+def _import_tokens(line: str) -> list[str]:
+    """Module names on one import (continuation) line, skipping a leading `all`.
+
+    A trailing `--` comment is stripped first, and only module-shaped tokens
+    are kept, so comment prose never becomes a phantom module lookup.
+    """
+    text = line.split("--", 1)[0]
+    tokens = text.split()
+    if tokens and tokens[0] == "all":
+        tokens = tokens[1:]
+    return [token for token in tokens if MODULE_NAME.fullmatch(token)]
 
 
 # --- Helper Functions ---
@@ -40,10 +85,28 @@ def fetch_urls_content(urls: list[str]) -> str:
     chunks: list[str] = []
     failures: list[str] = []
     for url in urls:
+        # A reference is a webpage or PDF: urllib would also open file:// and
+        # ftp:// URLs, reading local files into the model prompt.
+        parsed = urllib.parse.urlparse(url)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            failures.append(f"{url}: only http(s) reference URLs are allowed")
+            continue
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=FETCH_TIMEOUT_SEC) as resp:
-                raw = resp.read()
+                # Re-check the final URL before reading anything into the prompt.
+                final = urllib.parse.urlparse(resp.geturl())
+                if final.scheme not in {"http", "https"} or not final.netloc:
+                    failures.append(
+                        f"{url}: redirect to non-http(s) URL is not allowed"
+                    )
+                    continue
+                raw = resp.read(MAX_REFERENCE_BYTES + 1)
+            if len(raw) > MAX_REFERENCE_BYTES:
+                failures.append(
+                    f"{url}: reference exceeds {MAX_REFERENCE_BYTES} bytes"
+                )
+                continue
             text = raw.decode("utf-8", errors="replace")
             chunks.append(f"--- Content from {url} ---\n{text}")
         except (urllib.error.URLError, TimeoutError, ValueError) as e:
@@ -60,69 +123,133 @@ def fetch_urls_content(urls: list[str]) -> str:
 
 
 def find_and_read_imports(file_content: str, repo_root: str, web_search: bool) -> str:
-    """Finds all Lean imports, resolves them to files, and returns their concatenated content."""
-    import_regex = re.compile(r"^import\s+([^\s]+)")
+    """Finds all Lean imports, resolves them to files, and returns their concatenated content.
+
+    Lean's import grammar is `public? meta? "import " all? ident`: the
+    modifiers, the `all` keyword, several module names on one line, and module
+    names on the lines after a bare `import` are all part of one command, so
+    they are all collected here (continuation lines run until a line starting
+    with a command keyword).
+    """
     imported_content = []
-    
+
     # A pre-computed map of the first part of an import to its package directory.
+    # Lake package directories keep their require name (`CompPoly`, `mathlib`),
+    # while the import root may differ in case (`CompPoly`, `Mathlib`), so look
+    # the name up exactly first and fall back to a case-insensitive match:
+    # `str.capitalize()` lowercases the tail and never matches `CompPoly`,
+    # `VCVio`, `PolyFun` or `ProofWidgets`.
     package_map = {}
+    package_map_folded = {}
     lake_packages_path = os.path.join(repo_root, '.lake', 'packages')
     if os.path.isdir(lake_packages_path):
         for package_name in os.listdir(lake_packages_path):
-            capitalized_name = package_name.capitalize()
-            package_map[capitalized_name] = os.path.join(lake_packages_path, package_name)
+            path = os.path.join(lake_packages_path, package_name)
+            package_map[package_name] = path
+            package_map_folded.setdefault(package_name.casefold(), path)
 
-    for line in file_content.splitlines():
-        match = import_regex.match(line)
+    lines = file_content.splitlines()
+    index = 0
+    while index < len(lines):
+        match = IMPORT.match(lines[index])
         if not match:
+            index += 1
             continue
-            
-        import_path_str = match.group(1)
-        import_parts = import_path_str.split('.')
-        
-        relative_path = os.path.join(*import_parts) + '.lean'
-        
-        full_path = None
-        
-        # 1. Check dependencies
-        if import_parts and import_parts[0] in package_map:
-            package_root = package_map[import_parts[0]]
-            potential_path = os.path.join(package_root, relative_path)
-            if os.path.exists(potential_path):
-                full_path = potential_path
+        modules = _import_tokens(match.group(1))
+        index += 1
+        while index < len(lines):
+            stripped = lines[index].strip()
+            if not stripped:
+                index += 1
+                continue
+            if NEXT_COMMAND.match(stripped):
+                break
+            modules.extend(_import_tokens(stripped))
+            index += 1
+        for import_path_str in modules:
+            # A quoted component is one component even if it holds a `.`
+            # (`«a.b».Foo`), and its quotes are not part of the file name:
+            # `«my-module».Foo` lives at `my-module/Foo.lean`, so split the
+            # name into its components and unquote each before the lookup.
+            import_parts = [
+                part[1:-1] if part.startswith("«") and part.endswith("»") else part
+                for part in re.findall(_COMPONENT, import_path_str)
+            ]
 
-        # 2. Check project root and src/
-        if not full_path:
-            # Check from project root
-            potential_path_root = os.path.join(repo_root, relative_path)
-            if os.path.exists(potential_path_root):
-                full_path = potential_path_root
+            # A quoted component can spell `..`, contain `/`, or be absolute;
+            # joined unchecked it would read a file outside the checkout into
+            # the model prompt. Reject such components outright, and require
+            # the resolved file to stay under the base it was found through
+            # (a symlinked file must not escape either).
+            if any(part in ('', '.', '..') or '/' in part or '\\' in part
+                   for part in import_parts):
+                print(f"⚠️  Refusing import with path-escaping component: "
+                      f"{import_path_str}", file=sys.stderr)
+                continue
+
+            relative_path = os.path.join(*import_parts) + '.lean'
+
+            def contained(base: str) -> str | None:
+                candidate = os.path.join(base, relative_path)
+                if not os.path.isfile(candidate):
+                    return None
+                resolved = os.path.realpath(candidate)
+                if os.path.commonpath([resolved, os.path.realpath(base)]) \
+                        != os.path.realpath(base):
+                    return None
+                return candidate
+
+            full_path = None
+
+            # 1. Check dependencies
+            if import_parts:
+                package_root = package_map.get(import_parts[0])
+                if package_root is None:
+                    package_root = package_map_folded.get(import_parts[0].casefold())
+                if package_root is not None:
+                    full_path = contained(package_root)
+
+            # 2. Check project root and src/
+            if not full_path:
+                full_path = contained(repo_root) or contained(
+                    os.path.join(repo_root, 'src'))
+
+            if full_path:
+                try:
+                    with open(full_path, 'r', encoding='utf-8') as f:
+                        content = f.read()
+                        if len(content) < MAX_IMPORT_FILE_SIZE:
+                            imported_content.append(f"\n---\n-- Content from: {import_path_str}\n---\n{content}")
+                        else:
+                            print(f"⚠️  Skipping large import: {import_path_str}")
+                except OSError as e:
+                    print(f"⚠️  Could not read import file {full_path}: {e}", file=sys.stderr)
+            elif web_search:
+                print(
+                    f"⚠️  Could not resolve import '{import_path_str}'; "
+                    "web-search fallback is not implemented.",
+                    file=sys.stderr,
+                )
             else:
-                # Check from a 'src' directory if it exists
-                potential_path_src = os.path.join(repo_root, 'src', relative_path)
-                if os.path.exists(potential_path_src):
-                    full_path = potential_path_src
-
-        if full_path:
-            try:
-                with open(full_path, 'r', encoding='utf-8') as f:
-                    content = f.read()
-                    if len(content) < MAX_IMPORT_FILE_SIZE:
-                        imported_content.append(f"\n---\n-- Content from: {import_path_str}\n---\n{content}")
-                    else:
-                        print(f"⚠️  Skipping large import: {import_path_str}")
-            except OSError as e:
-                print(f"⚠️  Could not read import file {full_path}: {e}", file=sys.stderr)
-        elif web_search:
-            print(
-                f"⚠️  Could not resolve import '{import_path_str}'; "
-                "web-search fallback is not implemented.",
-                file=sys.stderr,
-            )
-        else:
-            print(f"⚠️  Could not find imported file for: {import_path_str}")
+                print(f"⚠️  Could not find imported file for: {import_path_str}")
 
     return "".join(imported_content)
+
+
+def _live_lines(full_file_content: str) -> list[str] | None:
+    """Live-code lines of a Lean file, or None when lexing is ambiguous.
+
+    `lean_lexer.live_text` blanks every character that is code in no reading
+    (comments, docstrings, string/char/raw-string text, quoted names) while
+    keeping interpolation-hole contents live, so a `sorry` in a comment or a
+    string literal never counts and a `sorry` in a hole still does. When the
+    lexer cannot decide (exhausted ambiguity budget) we return None and the
+    caller fails open, reporting the candidate as before.
+    """
+    live, exhausted = lean_lexer.live_text(full_file_content)
+    if exhausted:
+        return None
+    return live.splitlines()
 
 
 def run_command(command):
@@ -210,33 +337,36 @@ def create_github_issue(title: str, body: str, repo_name: str, label: str, stabl
     # 1. Check if an issue with our stable ID already exists.
     id_comment = f"<!-- sorry-tracker-id: {stable_id} -->"
     search_query = f'"{id_comment}" in:body repo:{repo_name} is:open'
-    
+
+    # Do NOT use run_command() here: it exits the whole process on failure,
+    # so a transient `gh` error (network, auth, rate limit) during the
+    # duplicate check would abort the tracker run instead of skipping this
+    # one issue. `gh issue list` exits 0 with `[]` when nothing matches.
     try:
-        # We run the command and check its output. If it finds an issue, it will return text.
-        # If it finds no issues, it will return an empty string and a non-zero exit code.
-        existing_issues = run_command([
-            "gh", "issue", "list",
-            "--search", search_query,
-            "--json", "number" # We only need to know if it exists, so we fetch a minimal field.
-        ])
-        
+        result = subprocess.run(
+            ["gh", "issue", "list",
+             "--search", search_query,
+             "--json", "number"],  # We only need to know if it exists.
+            check=True, capture_output=True, text=True, encoding="utf-8",
+        )
+        existing_issues = result.stdout.strip()
+
         # If the command returned anything, it means an issue was found.
-        if existing_issues and existing_issues.strip() != "[]":
+        if existing_issues and existing_issues != "[]":
             # We can even parse the JSON to get the issue number for a more informative message.
-            import json
-            issue_number = json.loads(existing_issues)[0]['number']
+            issue_number = json.loads(existing_issues)[0]["number"]
             print(f"⚠️  Issue #{issue_number} already exists for '{stable_id}'. Skipping.")
             return
-            
+
     except subprocess.CalledProcessError as e:
-        # This is the expected case for "no duplicates found". 
-        # `gh` exits with 1 if the search query returns no results.
-        if "no issues found" in e.stderr.lower():
-            pass # This is fine, it means we can proceed to create the issue.
-        else:
-            # For any other error, we should report it.
-            print(f"❌ Error checking for existing issues: {e.stderr}", file=sys.stderr)
-            return # Do not proceed if the check failed.
+        print(f"❌ Error checking for existing issues: {e.stderr}", file=sys.stderr)
+        return  # Do not proceed if the check failed.
+    except (ValueError, KeyError, IndexError, TypeError) as e:
+        # Unparseable `gh` output: fail closed rather than creating a
+        # possible duplicate.
+        print(f"❌ Error checking for existing issues: unexpected output: {e}",
+              file=sys.stderr)
+        return
 
     # 2. If no duplicates were found, create the new issue.
     full_body = f"{body}\n\n{id_comment}"
@@ -268,7 +398,14 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
         r"([^\s\(\{:]+)"
     )
 
+    hunk_regex = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
     current_file = ""
+    # Line number in the post-image file, from the current hunk header.
+    # Searching the file for the added text instead would match the first
+    # identical line (e.g. an earlier bare `sorry`) and misattribute it.
+    new_line_num = None
+    # Live-code lines per file, computed lazily; see the check below.
+    live_lines_by_file: dict[str, list[str] | None] = {}
     with open(diff_file_path, 'r', encoding='utf-8') as f:
         lines = f.readlines()
 
@@ -276,20 +413,28 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
         if line.startswith("diff --git"):
             # a/path/to/file.lean b/path/to/file.lean
             current_file = line.split(" b/")[-1].strip()
+            new_line_num = None
             continue
+
+        hunk = hunk_regex.match(line)
+        if hunk:
+            new_line_num = int(hunk.group(1))
+            continue
+
+        if new_line_num is None:
+            continue  # diff headers before the first hunk
+
+        added_line_num = new_line_num
+        if line.startswith('-') or line.startswith('\\'):
+            continue  # removed lines and "\ No newline" markers take no post-image line
+        new_line_num += 1
 
         if not current_file.endswith(".lean"):
             continue
 
-        if line.startswith('+') and re.search(r'\bsorry\b', line):
-            # Ignore if it's in a comment
-            comment_pos = line.find("--")
-            sorry_pos = line.find("sorry")
-            if comment_pos != -1 and sorry_pos > comment_pos:
-                continue
-
+        if line.startswith('+') and SORRY_RE.search(line):
             # We found a new sorry. Now we need its context from the full file.
-            added_line_content = line[1:].strip() # Get content of the added line, removing '+'
+            sorry_line_num = added_line_num
 
             full_file_path = os.path.join(repo_root, current_file)
             if not os.path.exists(full_file_path):
@@ -299,23 +444,38 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             with open(full_file_path, 'r', encoding='utf-8') as f_full:
                 full_file_lines = f_full.readlines()
 
-            # Find the line number of our added 'sorry' in the full file
-            sorry_line_num = -1
-            # Use a different variable for the inner loop to avoid shadowing
-            for line_index, file_line in enumerate(full_file_lines):
-                if added_line_content == file_line.strip():
-                    sorry_line_num = line_index + 1
-                    break
-            
-            if sorry_line_num == -1:
-                print(f"⚠️ Could not find the added sorry line in the full file: {current_file}", file=sys.stderr)
+            # The hunk header gives the added line's number in the new file
+            # directly; the file may have moved on since the diff was made.
+            if sorry_line_num < 1 or sorry_line_num > len(full_file_lines):
+                print(f"⚠️ Added sorry line {sorry_line_num} is outside the current "
+                      f"file: {current_file}", file=sys.stderr)
+                continue
+
+            # Only a `sorry` in live code is a proof obligation. The old
+            # check looked for `--` on the added line, which got this wrong
+            # in both directions: a `sorry` in a string literal or a block
+            # comment has no `--` before it (bogus issue), while a real
+            # `sorry` after a string containing `--` was dropped (missing
+            # issue). Lex the full file instead: comments, docstrings and
+            # string text are blanked, interpolation holes stay live.
+            if full_file_path not in live_lines_by_file:
+                live_lines_by_file[full_file_path] = _live_lines("".join(full_file_lines))
+            live_lines = live_lines_by_file[full_file_path]
+            if (
+                live_lines is not None
+                and 1 <= sorry_line_num <= len(live_lines)
+                and not SORRY_RE.search(live_lines[sorry_line_num - 1])
+            ):
                 continue
 
             # Now find the declaration header for this sorry in the full file
             current_decl_header = ""
             current_decl_linenum = 0
-            # Search backwards from the line *before* the sorry
-            for k in range(sorry_line_num - 2, -1, -1):
+            # Search backwards from the sorry's own line: a one-line
+            # declaration (`theorem t : True := by sorry`) carries its header
+            # on that line, and starting one line earlier attributed it to
+            # the previous declaration (or none).
+            for k in range(sorry_line_num - 1, -1, -1):
                 if decl_regex.search(full_file_lines[k]):
                     current_decl_header = full_file_lines[k].strip()
                     current_decl_linenum = k + 1

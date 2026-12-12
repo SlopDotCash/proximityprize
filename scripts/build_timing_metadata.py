@@ -26,6 +26,10 @@ def _optional_string(value: str | None) -> str | None:
 
 
 def _optional_sha(value: str | None, field: str) -> str | None:
+    # validate_metadata feeds this untrusted JSON values; a non-string SHA
+    # must raise MetadataError, not TypeError from the regex match.
+    if value is not None and not isinstance(value, str):
+        raise MetadataError(f"{field} must be a 40-character lowercase Git SHA")
     value = _optional_string(value)
     if value is not None and not SHA_PATTERN.fullmatch(value):
         raise MetadataError(f"{field} must be a 40-character lowercase Git SHA")
@@ -46,11 +50,17 @@ def _parse_optional_bool(value: str | None) -> bool | None:
 def _positive_int(value: str | int | None, field: str, *, optional: bool = False) -> int | None:
     if value is None and optional:
         return None
-    if isinstance(value, bool):
+    # `int()` silently truncates a float (`int(1.5) == 1`), so a float must be
+    # rejected, not parsed: the recorded value would not be the written one.
+    # A float is never a positive integer, even an integral one (1.0): JSON
+    # `1.0` is a malformed type, as with schema versions. JSON `1e999` loads
+    # as inf, and int(inf) would escape as OverflowError past MetadataError
+    # handlers.
+    if isinstance(value, bool) or isinstance(value, float):
         raise MetadataError(f"{field} must be a positive integer")
     try:
         parsed = int(value)  # type: ignore[arg-type]
-    except (TypeError, ValueError) as error:
+    except (TypeError, ValueError, OverflowError) as error:
         raise MetadataError(f"{field} must be a positive integer") from error
     if parsed <= 0:
         raise MetadataError(f"{field} must be a positive integer")
@@ -69,6 +79,18 @@ def _mapping(value: Any, field: str) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise MetadataError(f"{field} must be an object")
     return value
+
+
+def _require_keys(mapping: dict[str, Any], section: str, keys: tuple[str, ...]) -> None:
+    """Require every key the builder writes to be present (a null value is fine).
+
+    The report reads these keys directly, so a missing key passes validation
+    here and then crashes the report with `KeyError` instead of the designed
+    attribution note for a bad artifact.
+    """
+    for key in keys:
+        if key not in mapping:
+            raise MetadataError(f"{section}.{key} must be present")
 
 
 def _checkout_sha() -> str:
@@ -132,9 +154,12 @@ def build_metadata() -> dict[str, Any]:
 
 def validate_metadata(value: Any) -> dict[str, Any]:
     root = _mapping(value, "metadata")
-    if root.get("schema_version") != SCHEMA_VERSION:
+    version = root.get("schema_version")
+    # A plain equality check would accept a malformed schema version: bool is a
+    # subclass of int and float compares equal to int, so True == 1 and 1.0 == 1.
+    if isinstance(version, bool) or not isinstance(version, int) or version != SCHEMA_VERSION:
         raise MetadataError(
-            f"unsupported timing metadata schema {root.get('schema_version')!r}; "
+            f"unsupported timing metadata schema {version!r}; "
             f"expected {SCHEMA_VERSION}"
         )
 
@@ -144,8 +169,12 @@ def validate_metadata(value: Any) -> dict[str, Any]:
     cache = _mapping(root.get("cache"), "cache")
     runner = _mapping(root.get("runner"), "runner")
 
-    _positive_int(run.get("id"), "run.id")
-    _positive_int(run.get("attempt"), "run.attempt")
+    _require_keys(git, "git", ("head_sha", "checkout_sha", "base_sha"))
+    _require_keys(cache, "cache", ("primary_key", "matched_key", "exact_hit"))
+    _require_keys(runner, "runner", ("image_os", "image_version", "cores"))
+
+    run["id"] = _positive_int(run.get("id"), "run.id")
+    run["attempt"] = _positive_int(run.get("attempt"), "run.attempt")
     _string(run.get("event"), "run.event")
     _optional_sha(git.get("head_sha"), "git.head_sha")
     _optional_sha(git.get("checkout_sha"), "git.checkout_sha")
@@ -169,14 +198,18 @@ def validate_metadata(value: Any) -> dict[str, Any]:
     for field in ("image_os", "image_version"):
         if runner.get(field) is not None:
             _string(runner.get(field), f"runner.{field}")
-    _positive_int(runner.get("cores"), "runner.cores", optional=True)
+    if "cores" in runner:
+            runner["cores"] = _positive_int(runner.get("cores"), "runner.cores", optional=True)
     return root
 
 
 def load_metadata(path: pathlib.Path) -> dict[str, Any]:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        # A non-UTF-8 artifact is malformed metadata like a JSON syntax
+        # error: the report catches MetadataError to print its attribution
+        # note, so a raw UnicodeDecodeError would crash it instead.
         raise MetadataError(f"cannot read timing metadata: {error}") from error
     return validate_metadata(value)
 

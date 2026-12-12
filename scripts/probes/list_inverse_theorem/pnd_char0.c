@@ -15,6 +15,7 @@
 #include <string.h>
 #include <math.h>
 #include <complex.h>
+#include <errno.h>
 
 static int n, h;
 static int coef[1024];
@@ -34,14 +35,35 @@ static int dzero(int a,int b,int c,int d,int x,int y){
   return zero;
 }
 
+static int parse_int(const char *arg, long *value){
+  if(!arg || !*arg) return 0;
+  char *end=NULL; errno=0;
+  long v=strtol(arg,&end,10);
+  if(errno || end==arg || *end!='\0') return 0;
+  *value=v; return 1;
+}
+
 int main(int argc,char**argv){
-  n=atoi(argv[1]); h=n/2; int mode=argc>2?atoi(argv[2]):0;
+  long n_in, mode_in=0;
+  if(argc<2 || argc>3 || !parse_int(argv[1],&n_in) ||
+     (argc>2 && !parse_int(argv[2],&mode_in))){
+    fprintf(stderr,"usage: pnd_char0 n [mode] (n a power of two, 4<=n<=2048; mode 0 or 1)\n");
+    return 1;
+  }
+  /* The reduction modulo X^{n/2}+1 and the Q-basis claim need n=2^nu;
+     coef[1024]/hist[1024] cap n/2<=1024.  Two disjoint 2-cycles need n>=4. */
+  if(n_in<4 || n_in>2048 || (n_in & (n_in-1))!=0 || mode_in<0 || mode_in>1){
+    fprintf(stderr,"need n a power of two with 4<=n<=2048 and mode 0 or 1\n");
+    return 1;
+  }
+  n=(int)n_in; h=n/2; int mode=(int)mode_in;
   memset(coef,0,sizeof(coef));
   int best=0; long long hist[1024]; memset(hist,0,sizeof(hist));
   long long ninv=0;
   int bestcfg[4]={0};
   int a=0;
   double complex *Z = malloc(sizeof(double complex)*n);
+  if(!Z){ fprintf(stderr,"out of memory\n"); return 1; }
   for(int j=0;j<n;j++) Z[j]=cexp(2*M_PI*I*j/(double)n);
   for(int b=1;b<n;b++) for(int c=1;c<n;c++) if(c!=b) for(int d=c+1;d<n;d++) if(d!=b){
     if(((a+b)-(c+d))%n==0) continue;               /* dihedral */

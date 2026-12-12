@@ -23,6 +23,7 @@ Run: `python3 scripts/probes/probe_weighted_locator_certificate.py [--frontier]`
 
 from __future__ import annotations
 
+import argparse
 import sys
 from fractions import Fraction as Q
 
@@ -149,10 +150,17 @@ def frontier(lo: int = 223512374, hi: int = 223620000) -> int:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--frontier",
+        action="store_true",
+        help="also check the radius ceiling of the argument",
+    )
+    args = parser.parse_args()
     ok = True
     ok &= report(223512374, 397000000, 850229450, 3800000)
     ok &= report(223580000, 397300000, 852000000, 3900000)
-    if "--frontier" in sys.argv:
+    if args.frontier:
         ceiling = frontier()
         a = max_tangent(ceiling, 852000000)
         print(f"radius ceiling of the argument: {ceiling} (tangent point {a})")
