@@ -758,6 +758,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaMixedProjections
 import ArkLib.Research.ProximityGap.Frontier.McaMovingPoles
 import ArkLib.Research.ProximityGap.Frontier.McaNearFibers
 import ArkLib.Research.ProximityGap.Frontier.McaPhaseCollisions
+import ArkLib.Research.ProximityGap.Frontier.McaPolePairs
 import ArkLib.Research.ProximityGap.Frontier.McaPrimitive
 import ArkLib.Research.ProximityGap.Frontier.McaPrivateSubsets
 import ArkLib.Research.ProximityGap.Frontier.McaProjectedList
@@ -772,6 +773,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSecantList
 import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
 import ArkLib.Research.ProximityGap.Frontier.McaThreeSheets
 import ArkLib.Research.ProximityGap.Frontier.McaTransverseLine
+import ArkLib.Research.ProximityGap.Frontier.McaTwoMoments
 import ArkLib.Research.ProximityGap.Frontier.MixedInclusionOmissionJohnson
 import ArkLib.Research.ProximityGap.Frontier.MixedJetDescent
 import ArkLib.Research.ProximityGap.Frontier.MixedTopFitBudgetIncompatibility

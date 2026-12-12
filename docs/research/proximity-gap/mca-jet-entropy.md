@@ -154,6 +154,81 @@ $$
 This contradicts $N\le2^{131}$. Using the continuous logarithm
 bound for every slot would miss the required budget.
 
+## 4. Why sparse derivatives do not avoid the obstruction
+
+It suffices to require closure under decreasing **only** $b_0$.
+To prove this extension, replace omission probabilities by counts
+of distinct exponent vectors after a merger. For each primitive
+integer direction $v$ in exponent space, let $P_v$ be the number
+of occupied parallel lines divided by $N$. Along each line the
+occupied set need not be consecutive. If we choose unimodular
+coordinates in which $v$ is one coordinate direction, the conditional
+entropy of that coordinate given all the others is still
+$\mathbb E\log_2 L_v$, where $L_v$ is the number of occupied points
+on the line through a uniform random monomial. We have
+$\mathbb E(1/L_v)=P_v$.
+
+In the forward minor of Section 1 choose $V_{j-1}$ first, then order
+the other variables as before. If we keep $U_j$ its leading term
+is $V_{j-1}$, so the only collision merges $b_{j-1}$ with $b_j$.
+Keep one representative per line in direction $v_j=e_{j-1}-e_j$.
+This costs at most $1-P_{v_j}$ in normalized rank. These directions
+are coordinate directions in the system of successive partial sums
+of the exponents, keeping $c$ fixed. Hence
+$$
+                2\sum_j(1-P_{v_j})\le\log_2 N\le131 .
+$$
+The averaged loss is at most $131/d$, even better than before.
+
+In the backward minor the merged coordinate is $b_0+b_j$. The
+directions $w_j=e_0-e_j$ are coordinate directions up to sign upon
+replacing $b_0$ by the total jet degree. Hold $c$ and all the other
+exponents except $b_0,b_j$ fixed. At $b_j=s$ the attainable sums
+form an integer interval $[s,s+L_s-1]$. Partition the union into
+initial segments of these intervals. Take an interval reaching the
+rightmost point, retain it and trim all remaining intervals to its
+left. Repeat with the trimmed intervals. Each retained segment
+starts at its original left endpoint, so gives a chain beginning at
+$b_0=0$ even after selecting just one representative per sum.
+
+On those chains apply (3) with $y=1,\ t=j/\mu$. The sum of the
+retained zeroth exponents is at most the original sum. Thus
+$r\ge aP_{w_j}-a^2jc_0$. The proof of (5) and the entropy contradiction
+now apply to $P_{w_j}$ directly.
+
+### Sites with a nonzero response
+
+If $L_x$ is nonzero and all zeroth exponents are below the
+characteristic, even closure in $b_0$ is unnecessary at this site.
+When $L_x$ is constant, group the monomials by $c$. When $L_x$ has
+degree one, replace every $V_i$ by $ZV_i$ and take the highest
+$Z$-degree part of each column. The separating key is now
+$c+\sum b_i$. Within each key the formal response in the leading
+coefficient is a nonzero constant. Using only these leading
+coefficient spaces gives a lower bound on total rank by triangularity
+in $Z$.
+
+Within a fixed key and fixed positive-index exponents, let $s$ be
+the number of possible $b_0$. Write the translated variable as
+$U_0=l+TV_0$, with $l\ne0$. The first $s$ coefficients of the
+powers $(l+TV_0)^{b_0}$ in the variable $TV_0$ form an invertible
+matrix. After scaling it has entries $\binom{b_0}{i}$ for $0\le i<s$,
+so this follows from the Vandermonde determinant. Constant row
+operations give leading powers $0,\ldots,s-1$ in increasing order.
+Use the lowest total $V$-degree of each resulting column, since the
+other jets are homogeneous linear forms in $V$. These initial forms
+again give a rank lower bound, including all $T$-multiples modulo
+$T^\mu$. They describe the compressed support with response zero.
+This support has the same cardinality and no larger degree charge,
+since the $s$ smallest distinct nonnegative exponents are exactly
+$0,\ldots,s-1$. Section 4 applies to it, using the key as the
+unchanged index.
+
+The nonzero-response hypothesis matters. At a site where the
+response vanishes, $U_0^\mu$ by itself has zero contact cost
+modulo $T^\mu$, and arbitrary zeroth exponents need not admit this
+compression. The extensions in this section are written arguments.
+
 [Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaJetEntropy.lean)
 checks (3), the cost combination, (5) given its chain estimate,
 normalization and the factorial comparison. The
