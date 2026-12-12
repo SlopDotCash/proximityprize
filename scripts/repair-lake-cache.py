@@ -24,6 +24,14 @@ def repair(root: Path) -> list[str]:
         raise ValueError(f'Invalid packagesDir: {packages_dir!r}')
     packages = root / packages_dir
     if not packages.is_dir():
+        # A missing packages directory is just an unpopulated cache, but a
+        # restored cache can leave a regular file or a dangling symlink at
+        # that path. Returning [] there reports a clean repair while the
+        # broken path stays in place for Lake to fail on, so fail closed
+        # like the invalid-packagesDir checks above.
+        if packages.exists() or packages.is_symlink():
+            raise ValueError(
+                f'Invalid packagesDir: {packages_dir!r} exists but is not a directory')
         return []
     # The lexical check above cannot see a symlinked component (a restored
     # cache holding `.lake` as a link elsewhere); quarantine must never
