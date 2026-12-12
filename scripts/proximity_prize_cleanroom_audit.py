@@ -538,7 +538,14 @@ def check_signature(entry: Entry, output: str) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
-    parser.add_argument("--timeout", type=int, default=1800)
+
+    def positive_timeout(value: str) -> int:
+        timeout = int(value)
+        if timeout <= 0:
+            raise argparse.ArgumentTypeError("timeout must be positive")
+        return timeout
+
+    parser.add_argument("--timeout", type=positive_timeout, default=1800)
     parser.add_argument(
         "--dry-run",
         action="store_true",
@@ -572,7 +579,14 @@ def main() -> int:
         print("clean-room audit: no active entries", file=sys.stderr)
         return 1
 
-    rc, output = run_lean(build_probe(active), args.timeout)
+    try:
+        rc, output = run_lean(build_probe(active), args.timeout)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        # A missing lake executable, non-UTF-8 output, or a probe timeout
+        # is a clean audit failure naming the cause, not a traceback.
+        print(f"clean-room audit: cannot run lake env lean: {error}",
+              file=sys.stderr)
+        return 1
     if rc != 0:
         print(output[:4000], file=sys.stderr)
         print("clean-room audit: Lean probe failed", file=sys.stderr)

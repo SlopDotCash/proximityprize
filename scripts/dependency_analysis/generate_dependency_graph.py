@@ -519,6 +519,10 @@ def main():
     print(f"Scanning for Lean files in {root_dir}...")
     lean_files = find_lean_files(root_dir)
     print(f"Found {len(lean_files)} Lean files")
+    if not lean_files:
+        # An existing but wrong --root scanned nothing and still wrote
+        # empty graphs with a success exit.
+        parser.error(f"no Lean files found under --root: {args.root}")
 
     print("Building dependency graph...")
     graph = build_dependency_graph(lean_files, root_dir)
