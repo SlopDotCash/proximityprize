@@ -34,13 +34,26 @@ if (!Array.isArray(research.records) || research.records.length === 0
   fail("research.json must list at least one certificate record with a radius");
 }
 for (const row of research.records) if (!html.includes(row.radius)) fail(`Missing certificate radius ${row.radius}`);
-const ids = [...html.matchAll(/\bid="([^" ]+)"/g)].map((m) => m[1]);
+// Attribute names are case-insensitive and values may be double-quoted,
+// single-quoted, or unquoted; matching only lowercase double-quoted
+// attributes let a broken anchor, duplicate id, or missing asset in any
+// other spelling verify as a good export. The lookbehind keeps `data-id`
+// (and friends) from counting as the attribute itself.
+const attributes = (name, text = html) =>
+  [...text.matchAll(new RegExp(`(?<![-\\w])${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>]+))`, "gi"))]
+    .map((m) => m[1] ?? m[2] ?? m[3]);
+const ids = attributes("id").filter(Boolean);
 if (new Set(ids).size !== ids.length) fail("Duplicate section IDs");
-for (const [, id] of html.matchAll(/href="#([^" ]+)"/g)) if (!ids.includes(id)) fail(`Broken anchor ${id}`);
-for (const [, path] of html.replace(/<script[\s\S]*?<\/script>/g, "").matchAll(/https:\/\/github.com\/SlopDotCash\/proximityprize\/blob\/[a-f0-9]+\/([^"< ]+)/g)) {
-  if (!contained(root, path)) fail(`Missing research source: ${path}`);
+for (const href of attributes("href")) {
+  if (href.startsWith("#") && href.length > 1 && !ids.includes(href.slice(1))) {
+    fail(`Broken anchor ${href.slice(1)}`);
+  }
 }
-const assets = new Set([...html.matchAll(/(?:src|href)="([^" ]*\/_next\/[^" ]+)"/g)].map((m) => m[1]));
+for (const href of attributes("href", html.replace(/<script[\s\S]*?<\/script>/g, ""))) {
+  const blob = href.match(/^https:\/\/github.com\/SlopDotCash\/proximityprize\/blob\/[a-f0-9]+\/(.+)$/i);
+  if (blob && !contained(root, blob[1])) fail(`Missing research source: ${blob[1]}`);
+}
+const assets = new Set([...attributes("src"), ...attributes("href")].filter((value) => value.includes("/_next/")));
 // Likewise, an export referencing no _next assets at all is a broken
 // export, not a verified one with "0 assets".
 if (assets.size === 0) fail("Export references no _next assets");
