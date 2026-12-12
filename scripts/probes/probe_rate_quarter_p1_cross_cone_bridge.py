@@ -31,6 +31,10 @@ nontrivial inverse pair (chi*chi' trivial) |J| = 1.  The exact fiber energy 16
 and the Parseval values 4112 and 177844 printed in (2) are unaffected.
 """
 
+import argparse
+
+argparse.ArgumentParser(description=__doc__).parse_args()
+
 import cmath
 import numpy as np
 
