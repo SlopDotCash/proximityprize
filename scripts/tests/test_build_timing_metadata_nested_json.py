@@ -1,4 +1,4 @@
-"""Deeply nested timing metadata must fail as MetadataError, not crash.
+"""Malformed timing metadata must fail as MetadataError, not crash.
 
 The build-timing report catches ``MetadataError`` to print its
 attribution note for a bad artifact. Deeply nested JSON makes the
@@ -23,6 +23,15 @@ class BuildTimingMetadataNestedJsonTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             artifact = Path(directory) / "metadata.json"
             artifact.write_text("[" * 10000 + "]" * 10000, encoding="utf-8")
+            with self.assertRaises(metadata.MetadataError):
+                metadata.load_metadata(artifact)
+
+    def test_oversized_integer_json_is_a_metadata_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            artifact = Path(directory) / "metadata.json"
+            artifact.write_text(
+                '{"value": ' + "9" * 5000 + "}", encoding="utf-8"
+            )
             with self.assertRaises(metadata.MetadataError):
                 metadata.load_metadata(artifact)
 
