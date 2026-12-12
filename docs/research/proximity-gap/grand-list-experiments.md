@@ -30,7 +30,10 @@ lowers both minimum budgets.
 [Hermite trajectory rank](hermite-trajectory-rank.md) controls the degrees
 of independent equations that retain contact at every site. Counting
 [successive degree layers](hermite-layers.md) constrains common factors
-with multiplicity. [All multiplicities alone](hermite-hilbert-obstruction.md)
+with multiplicity. At 722 million half-rate agreements the
+[critical product](critical-product.md) and [lower-order eliminant](compressed-eliminant.md)
+leave [a large regular population](eliminant-population.md) necessary
+for any overflow. [All multiplicities alone](hermite-hilbert-obstruction.md)
 can miss compatibility with a single centre, which motivates retaining
 [the polynomial of the marked hits](hit-polynomial-rank.md). The
 [kernel obstruction](kernel-slicing.md) limits the reach of this method
@@ -38,7 +41,8 @@ at low derivative order. The [tangent frame](normal-frame.md) treats
 the half-rate phase-one word through order 40. [Dividing out the
 hits](moving-conormals.md) and [varying interpolation nodes](moving-secants.md)
 exclude all supports through orders 51, 90, 126 and 279 on suitable
-words. A separate [fibre rank bound](fibre-difference-rank.md) counts
+words. [Projecting the tangent directions](varying-secants.md) extends
+those exclusions to orders 52, 92, 127 and 280. A separate [fibre rank bound](fibre-difference-rank.md) counts
 actual solutions when enough projections have low rank.
 [Higher anchor moments](higher-anchor-moments.md)
 give a separate necessary condition for a list exceeding the budget.
@@ -261,7 +265,9 @@ applies to sublists at larger agreement counts.
 The BLS scalar prime admits [a field-specific Laurent bound](bls-laurent-256.md)
 for one fixed order-256 family per size at eighth rate and
 [an opposite-value bound](bls-opposite-separation.md) for the fixed
-half-rate pole profile. Both concern restricted constructions. At sixteenth rate
+half-rate pole profile. [Quotient rigidity](quotient-escape.md) gives
+exact optima in an enlarged family at three primes. These results
+concern restricted constructions. At sixteenth rate
 [the order-512 calculation](bls-laurent-512.md) gives a separate
 restricted cutoff. [Square classes](list-square-classes.md) strengthen the
 [power-class bounds](list-power-classes.md) that constrain

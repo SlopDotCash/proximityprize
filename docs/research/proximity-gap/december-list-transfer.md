@@ -118,3 +118,19 @@ exclude every simultaneous equation of the prescribed degree at
 certain low orders. These arguments use only the field, polynomial
 identities and the indicated dimension or counting estimates.
 They require no number-theoretic conjecture from the release.
+
+## A simultaneous test on a fixed received word
+
+There is a further way to keep the divisibility information. At each
+degree cutoff, retain the whole space of equations with free contact.
+An irreducible factor can survive every cofactor test only by dividing
+all of them to increasing powers. Taking their product before counting
+the dimensions gives a [simultaneous bound](critical-product.md)
+on its degree, weight and height. For the projection to one fewer
+variable the useful quantity is the order remaining **after** the
+derivative that removes a common factor. It survives a
+[resultant at a singular point](compressed-eliminant.md) and lets
+one lower the projection degrees. At 722 million half-rate agreements,
+[the count](eliminant-population.md) puts the lower-order alternative
+and other exceptions below 5% of the minimum list budget. The regular
+solutions off that equation remain the unresolved part of this test.
