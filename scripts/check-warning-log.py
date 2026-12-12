@@ -40,10 +40,17 @@ def parse_args() -> argparse.Namespace:
 
 
 def _without_dot_slash(path: str) -> str:
-    """Strip leading ``./`` spellings, the form a repo-root log may carry."""
+    """Strip leading ``./`` spellings, the form a repo-root log may carry.
+
+    A path that is only ``.`` (or ``./``) names no file or prefix at all:
+    it normalises to the empty string, which callers refuse -- left as
+    ``.`` it could never match a stripped warning path and the gate
+    passed with real warnings in the log, while ``./`` became the empty
+    prefix and matched everything.
+    """
     while path.startswith("./"):
         path = path[2:]
-    return path
+    return "" if path == "." else path
 
 
 def _load_source_inventory(path: Path) -> set[str] | None:
@@ -135,6 +142,10 @@ def main() -> int:
     # unstripped prefix could never match and the gate would pass with
     # real warnings in the log.
     prefixes = tuple(_without_dot_slash(prefix) for prefix in args.path_prefix)
+    if any(not prefix for prefix in prefixes):
+        print("ERROR: --path-prefix must not be empty or '.' alone.",
+              file=sys.stderr)
+        return 2
     source_files = None
     if args.source_inventory:
         source_files = _load_source_inventory(args.source_inventory)

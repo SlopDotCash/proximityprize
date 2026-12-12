@@ -20,6 +20,19 @@ GLOBAL_NAV_HTML = """
 """
 
 
+def _attributes(attrs):
+    """Attribute dict with HTML's duplicate rule: the first occurrence wins.
+
+    A plain dict keeps the last, so a duplicated id/href/rel was read as the
+    value the browser ignores -- a real nav went unrecognised and a
+    shadowed one counted.
+    """
+    result = {}
+    for key, value in attrs:
+        result.setdefault(key, value)
+    return result
+
+
 class _InsertionPoints(HTMLParser):
     """Locate the real </head> and <body ...> tags, and detect an
     already-injected nav / stylesheet link.
@@ -60,7 +73,7 @@ class _InsertionPoints(HTMLParser):
             self.head_close = self._offset()
 
     def handle_starttag(self, tag, attrs):
-        attributes = dict(attrs)
+        attributes = _attributes(attrs)
         if attributes.get("id") == "arklib-global-nav":
             self.has_nav = True
         if (tag == "link"

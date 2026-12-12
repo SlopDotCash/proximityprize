@@ -313,6 +313,8 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     if args.cell:
+        if len(set(args.cell)) != len(args.cell):
+            parser.error("--cell entries must not repeat an earlier cell")
         for cell in args.cell:
             census(*cell)
     else:
