@@ -94,7 +94,7 @@ def orient (F : K[X][X][X]) : K[X][X][X] := F.map Bivariate.swap.toRingEquiv.toR
 
 theorem fiber_orient (F : K[X][X][X]) (z : K) :
     fiber (orient F) z = F.map (evalRingHom (C z)) := by
-  ext1 j
+  ext j : 2
   simp only [fiber,orient,Polynomial.coeff_map,coe_mapRingHom]
   change (Bivariate.swap (F.coeff j)).map (evalRingHom z) = (F.coeff j).eval (C z)
   generalize F.coeff j = P

@@ -63,7 +63,7 @@ theorem orbit_length_le (F : K⟦X⟧[X]) (hF : F.Monic) {n : ℕ} (hn : n ≠ 0
   have hrot (j : ℕ) : f.IsRoot ((rescale ζ)^[j] y) := by
     rw [iterate_rescale]
     have hfix : f.map (rescale (ζ^j)) = f := by
-      ext1 i
+      ext i : 2
       simp only [f, Polynomial.coeff_map]
       apply rescale_expand_fixed
       rw [← pow_mul, Nat.mul_comm, pow_mul, hζ, one_pow]

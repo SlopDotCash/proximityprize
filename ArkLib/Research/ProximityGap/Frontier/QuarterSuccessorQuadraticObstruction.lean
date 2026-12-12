@@ -139,7 +139,7 @@ theorem kernel_of_coordinate_test {s : ℕ} (D : Fin 1073741824 ↪ F)
   obtain ⟨h₀, h₁, h₂⟩ := htest (v 0) (v 1) (v 2) (by simpa using hdeg 0 (by decide))
     (by simpa using hdeg 1 (by decide)) (hdeg 2 (by decide)) hfit
   apply hQ
-  ext1 j
+  ext j : 2
   rw [coeff_zero]
   by_cases hj : j ≤ 2
   · apply Bivariate.swap.injective

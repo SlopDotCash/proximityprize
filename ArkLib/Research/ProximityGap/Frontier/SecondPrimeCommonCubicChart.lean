@@ -28,7 +28,7 @@ noncomputable def chart {R : Type*} [CommRing R] (r : R) (W d : ℕ) (F : R[X][X
 theorem coeff_chart {R : Type*} [CommRing R] (r : R) (W d : ℕ) (F : R[X][X]) (j : ℕ) :
     (chart r W d F).coeff j = if j < 4 then ((F.coeff j).taylor r).reflect (W-j*d) else 0 := by
   classical
-  simp [chart, finsetSum_coeff, coeff_monomial]
+  simp [chart, Finsupp.single_apply]
 
 theorem degree_chart {R : Type*} [CommRing R] (r : R) (W d : ℕ) (F : R[X][X]) :
     (chart r W d F).natDegree ≤ 3 := by
@@ -40,7 +40,7 @@ theorem degree_chart {R : Type*} [CommRing R] (r : R) (W d : ℕ) (F : R[X][X]) 
 theorem map_chart {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S) (r : R)
     (W d : ℕ) (F : R[X][X]) :
     (chart r W d F).map (mapRingHom φ) = chart (φ r) W d (F.map (mapRingHom φ)) := by
-  ext j : 1
+  ext j : 2
   simp only [coeff_chart, coeff_map, coe_mapRingHom]
   split <;> simp only [← reflect_map, map_taylor, Polynomial.map_zero]
 

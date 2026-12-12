@@ -58,7 +58,7 @@ private noncomputable def ofFin {R : Type*} [Semiring R] {w : ℕ} (c : Fin w �
 private lemma coeff_ofFin {R : Type*} [Semiring R] {w : ℕ} (c : Fin w → R) (i : Fin w) :
     (ofFin c).coeff i.val = c i := by
   classical
-  simp [ofFin, finsetSum_coeff, coeff_monomial, Fin.val_inj]
+  simp [ofFin, Finsupp.single_apply, Fin.val_inj]
 
 private lemma coeff_ofFin_outside {R : Type*} [Semiring R] {w : ℕ} (c : Fin w → R)
     {i : ℕ} (hi : w ≤ i) : (ofFin c).coeff i = 0 := by

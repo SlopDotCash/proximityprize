@@ -37,7 +37,7 @@ private theorem fiber_local (p : K[X][X][X]) (a u v z : K) :
       shift (p.map (evalRingHom (C z))) a (u + z * v) := by
   have hf : (p.map Bivariate.swap.toRingHom).map (mapRingHom (evalRingHom z)) =
       p.map (evalRingHom (C z)) := by
-    ext1 i
+    ext i : 2
     simp only [coeff_map, coe_mapRingHom]
     change (Bivariate.swap (p.coeff i)).map (evalRingHom z) = (p.coeff i).eval (C z)
     simpa only [Bivariate.evalY, Bivariate.evalX_eq_map] using
@@ -47,7 +47,7 @@ private theorem fiber_local (p : K[X][X][X]) (a u v z : K) :
   rw [hf] at ht
   simp only [coe_mapRingHom, Polynomial.map_C, coe_evalRingHom, eval_add, eval_mul, eval_C,
     eval_X] at ht
-  ext1 i
+  ext i : 2
   have hi := congrArg (fun q : K[X][X] => q.coeff i) ht
   simp only [coeff_map, coe_mapRingHom] at hi
   simp only [localExpansion, shift, coeff_map, coe_mapRingHom, AlgHom.toRingHom_eq_coe,

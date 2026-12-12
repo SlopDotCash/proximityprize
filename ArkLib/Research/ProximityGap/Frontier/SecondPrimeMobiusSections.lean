@@ -65,8 +65,8 @@ theorem plane_coeff (r : K) (W d : ℕ) (F : K[X][X]) (j : ℕ) :
     (plane r W d F).coeff j = chart r (W - j * d) (F.coeff j) := by
   classical
   by_cases hj : j ∈ F.support
-  · simp [plane, finsetSum_coeff, coeff_monomial, hj]
-  · simp [plane, finsetSum_coeff, coeff_monomial, hj, notMem_support_iff.mp hj]
+  · simp [plane, Finsupp.single_apply, hj]
+  · simp [plane, Finsupp.single_apply, hj, notMem_support_iff.mp hj]
 
 /-- Weighted substitution commutes with the coordinate change on the actual polynomial graph. -/
 theorem plane_graph (r : K) (W d : ℕ) (F : K[X][X]) (q : K[X]) (hq : q.natDegree ≤ d)
@@ -91,7 +91,7 @@ private theorem chart_C_mul (r : K) (D : ℕ) (a : K) (p : K[X]) :
 
 theorem plane_derivative (r : K) (W d : ℕ) (F : K[X][X]) :
     (plane r W d F).derivative = plane r (W - d) d F.derivative := by
-  ext1 j
+  ext j : 2
   rw [coeff_derivative, plane_coeff, plane_coeff, coeff_derivative]
   rw [show (↑j + 1 : K[X]) = C ((j : K) + 1) from by simp]
   rw [mul_comm (F.coeff (j + 1)), chart_C_mul, mul_comm _ (C _)]
@@ -157,8 +157,8 @@ private theorem along_coeff (r : K) (D : ℕ) (p : K[X][X]) (i : ℕ) :
     (along r D p).coeff i = chart r D (p.coeff i) := by
   classical
   by_cases hi : i ∈ p.support
-  · simp [along, finsetSum_coeff, coeff_monomial, hi]
-  · simp [along, finsetSum_coeff, coeff_monomial, hi, notMem_support_iff.mp hi]
+  · simp [along, Finsupp.single_apply, hi]
+  · simp [along, Finsupp.single_apply, hi, notMem_support_iff.mp hi]
 
 private theorem along_eval (r z : K) (D : ℕ) (p : K[X][X]) :
     (along r D p).eval (C z) = chart r D (p.eval (C z)) := by
@@ -180,8 +180,8 @@ theorem surface_coeff (r : K) (W d : ℕ) (f : K[X][X][X]) (j i : ℕ) :
     ((surfaceChart r W d f).coeff j).coeff i = chart r (W - j * d) ((f.coeff j).coeff i) := by
   classical
   by_cases hj : j ∈ f.support
-  · simp [surfaceChart, finsetSum_coeff, coeff_monomial, hj, along_coeff]
-  · simp [surfaceChart, finsetSum_coeff, coeff_monomial, hj, notMem_support_iff.mp hj]
+  · simp [surfaceChart, Finsupp.single_apply, hj, along_coeff]
+  · simp [surfaceChart, Finsupp.single_apply, hj, notMem_support_iff.mp hj]
 
 /-- The coordinate reparameterization preserves the entire scalar/value support. -/
 theorem scalar_value_support (r : K) (W d : ℕ) (f : K[X][X][X]) (j i : ℕ) :
@@ -193,12 +193,12 @@ theorem surface_fiber (r z : K) (W d : ℕ) (f : K[X][X][X]) :
     (surfaceChart r W d f).map (evalRingHom (C z)) =
       plane r W d (f.map (evalRingHom (C z))) := by
   classical
-  ext1 j
+  ext j : 2
   rw [coeff_map, plane_coeff, coeff_map]
   change ((surfaceChart r W d f).coeff j).eval (C z) = chart r _ ((f.coeff j).eval (C z))
   by_cases hj : j ∈ f.support
-  · simp [surfaceChart, finsetSum_coeff, coeff_monomial, hj, along_eval]
-  · simp [surfaceChart, finsetSum_coeff, coeff_monomial, hj, notMem_support_iff.mp hj]
+  · simp [surfaceChart, Finsupp.single_apply, hj, along_eval]
+  · simp [surfaceChart, Finsupp.single_apply, hj, notMem_support_iff.mp hj]
 
 /-- One center outside the original evaluation domain simultaneously attains top degree
 for all the nonzero residual polynomials in a finite family. -/

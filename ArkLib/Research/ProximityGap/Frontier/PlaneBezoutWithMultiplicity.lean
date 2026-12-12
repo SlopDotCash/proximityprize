@@ -246,7 +246,7 @@ theorem plane_bezout_with_multiplicity (F G : K[X][X]) {m d' b b' : ℕ}
           simpa [coeff_map] using this
         choose q hq using hcoeff
         refine ⟨∑ j ∈ H.support, Polynomial.monomial j (q j), ?_⟩
-        ext1 j
+        ext j : 2
         rw [coeff_C_mul, finsetSum_coeff]
         by_cases hj : j ∈ H.support
         · rw [Finset.sum_eq_single j]

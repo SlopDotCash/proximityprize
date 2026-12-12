@@ -127,7 +127,7 @@ theorem representative_reversed (D : Finset K) (w : K → K[X]) (f : Biv) (l : �
     (hw : ∀ i ∈ D, (w i).natDegree ≤ 1) (hf : ∀ j, (f.coeff j).natDegree ≤ l) :
     representative D C (fun i => reflect 1 (w i)) (reverseCoeffs l f) =
       reverseCoeffs (l+1) (representative D C w f) := by
-  ext j : 1
+  ext j : 2
   simp only [representative,finsetSum_coeff,coeff_C_mul,coeff_reverseCoeffs,reflect_sum]
   apply sum_congr rfl
   intro i hi
