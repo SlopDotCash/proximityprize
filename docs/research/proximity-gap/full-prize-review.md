@@ -6,6 +6,46 @@ The [human-review manuscript](support-rank-thresholds.tex) proves the two rank c
 
 The sponsor gives the field and smooth evaluation domain as inputs. The two designated length-$2^{30}$ primes below are repository benchmarks. The finite formula covers them, while their concrete threshold values measure how much the proof says about cryptographic parameters without running the full search.
 
+### Exact small-budget results
+
+At half rate for $n=4h$ with $h=3l+2$ and $l\ge4$, a [single zero of the syndrome section](apolar-degree-one.md) rules out an extra bad scalar at $h-1$ errors. This gives the exact first failure $\min(B,h)$ through budget $2h+1$ on any injective domain. The written argument covers every odd exponent $n=2^{2s+1}$ from $2^7$ onward. At $2^{30}$ the analogous section has no zero in the outstanding predecessor case.
+
+The [length-16 rate-sixteenth cutoff](sixteen-mca-constants.md) is determined for every field budget. At 13 errors the maximum is 45 for large fields of size congruent to two modulo three and 46 for the other large fields. This is a written proof with a packing and projective-incidence verifier. For $0\le B\le9$ the [four-rate formula](sixteen-mca-cubics.md#extending-the-budget-range) gives first failure at $\min(B,\lceil(n-k)/2\rceil)$ on every smooth domain of length at least 16 except for the open case $n=32,k=16,B=8$.
+
+### MCA progress at length $2^{30}$
+
+For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length and positive width, the following **written** bounds apply at tolerance $2^{-128}$. Endpoints are inclusive bounds on the first failure. They use [two independent Taylor equations](mca-fixed-scalar-tangents.md), the [extra derivative on the graph](mca-prolonged-jets.md), the [shortened Taylor and common factor proof](sponsor-mca-interpolation-progress.md), the [padded quotient construction](padded-deep-mca.md), and the [extra quarter-rate agreement](quarter-padded-anchor.md). The accompanying programs check the arithmetic. The new endpoints as a collection have no end-to-end Lean verification.
+
+| Rate | First failure at least | At most | At most for $p<2^{255}$ |
+|---|---:|---:|---:|
+| 1/2 | 340,880,751 | 520,093,690 | 520,093,658 |
+| 1/4 | 584,578,664 | 792,723,457 | 792,723,456 |
+| 1/8 | 746,716,066 | 926,941,185 | 926,941,185 |
+| 1/16 | 854,083,335 | 1,000,341,505 | 1,000,341,505 |
+
+Lean proves [four failure bounds](../../../ArkLib/Research/ProximityGap/Frontier/SponsorPaddedDeepMca.lean) using the [general padded transfer](../../../ArkLib/Research/ProximityGap/Frontier/PaddedDeepMca.lean). At $n=2^{30}$ these hold for every supplied smooth domain in **any finite field** of order less than $2^{256}$ and every positive width. Combining them with the earlier Lean safety proofs in the sponsor prime range gives the following intervals.
+
+| Rate | Lean lower bound on first failure | Lean upper bound | Decrease in upper bound over the full field range |
+|---|---:|---:|---:|
+| 1/2 | 332,922,881 | 520,093,697 | 4,194,304 |
+| 1/4 | 570,425,345 | 792,723,457 | 4,194,304 |
+| 1/8 | 734,003,201 | 926,941,185 | 4,194,304 |
+| 1/16 | 843,055,105 | 1,000,341,505 | 2,097,152 |
+
+The [projection criterion](mca-projected-supports.md) eliminates guessed challenge values from the exact MCA test throughout this field range. [Lean verifies the equivalence](../../../ArkLib/Research/ProximityGap/Frontier/ProjectedMcaSupports.lean) with the scalar tolerance. It still leaves a large search over error vectors and supports.
+
+For **every** smooth prize domain with $B=\lfloor q/2^{128}\rfloor\le4$, the first failing count equals $B$ at every prize rate and positive width. The missing length-16 half-rate case follows from a [written cubic-pencil classification](sixteen-mca-cubics.md) with an exhaustive modular verifier. Only characteristics 17 and 31 admit five hits at three errors there, and neither admits budget four.
+
+A [47-support reconstruction](mca-small-sample.md) gives a new written reduction at the half-rate predecessor for $n=2^{30}$. If a line has at least 268,435,457 bad scalars, **some** sample of at most 47 error sets determines the syndrome line with no field labels. The finite-field probe passed 1,728 reconstructions. Searching all such samples remains impractical.
+
+At 268,435,455 errors in the half-rate code, [unlabeled reconstruction](mca-apolar-reconstruction.md) shows that any 89,478,488 of the error sets of a family exceeding 268,435,456 labels determine its syndrome line. With one marked syndrome given, 19 further supports suffice. When all supports are known, intersecting the spans of their pairwise unions recovers the line. The written result applies to arbitrary grids, and the control recovers all 18 hits on the 64-site example. Existence at production length on a smooth domain remains open.
+
+For varying lengths, [weighted interpolation](linear-mca-occupancy.md) and a [quarter-rate reduction to a fixed rational list](quarter-linear-mca-occupancy.md) give written bounds linear in length at explicit agreement fractions below $\sqrt{R}$ under the characteristic and length hypotheses there. They do not imply a linear bound all the way to capacity.
+
+The [first-prime half-rate reconstruction](half-quartet-exceptional-ratios.md) and [second-prime eighth-rate restrictions](eighth-planar-progress.md) limit the possible equality cases at the lower ends of the named intervals. Their arithmetic tests and the Lean uniqueness theorem do not decide existence. The named intervals below are unchanged.
+
+### Earlier joint Lean bracket and named benchmark fields
+
 In the sponsor's stated range one Lean theorem now bounds **both challenges at all four rates**. For every prime $p$ with $P_{\mathrm{BLS}}\le p<2^{256}$ (the BLS12-381 scalar field and above), every smooth domain of order $2^{30}$ in $\mathbb F_p$ and every positive width, the first failing list counts lie in [344,324,637; 524,288,001], [590,526,858; 796,917,761], [753,349,118; 931,135,489] and [859,955,370; 1,002,438,657] in descending rate order, and the first failing MCA counts in [332,922,881; 524,288,001], [570,425,345; 796,917,761], [734,003,201; 931,135,489] and [843,055,105; 1,002,438,657]. For $p<2^{255}$ both rate-1/2 ceilings drop to 524,287,992. Every lower end lies beyond the Johnson count; the windows are 0.13 to 0.19 of the length wide. The list floors come from order-three hidden-derivative interpolation on capped partition supports with a tiered separant charge (order four provably does not fit the budget), the MCA floors from first- and second-order certificates, and the ceilings from reserved-fibre, signed one-anchor and two-anchor constructions; an explicit order-$2^{30}$ subgroup of the BLS12-381 field instantiates every hypothesis. [Bracket theorem](../../../ArkLib/Research/ProximityGap/Frontier/SponsorRegimeBracketV4.lean) · [List floors](fourth-order-list-bounds.md) · [Rate-1/2 ceiling](sponsor-regime-ceilings.md) · [Order-three list bounds](third-order-list-bounds.md) · [Half-rate ceiling](anchored-half-rate-sponsor-list.md)
 
 At the two designated benchmark fields, the first prime has exact MCA first failures of **536,870,912** at rates $1/8$ and $1/16$. The second prime has an exact MCA first failure of **715,827,882** at rate $1/16$. The other **five MCA** and **eight list** integers remain open. Determining one requires either evaluating its rank criterion or proving safety through some $e-1$ and exhibiting failure at $e$. For example, the first prime's quarter-rate case already has an exact polynomial test for its first unresolved count. At both first-prime half- and quarter-rate candidates, a source Möbius map cannot carry one required fiber to the second and then to the third. Existence without this symmetry remains open. [Named numerical results](integration-assessment-2026-11-21.md) · [Quarter-rate equivalence](quarter-successor-split-pencil.md) · [Three-fiber obstruction](quarter-successor-mobius-progressions.md) · [Distance from successive rotations](successor-fiber-rotation-distance.md) · [Exact distance from the half-rate septic witness](half-septic-deformation-distance.md) · [Reconstructing split fibers and testing their union](split-pencil-square-completions.md)

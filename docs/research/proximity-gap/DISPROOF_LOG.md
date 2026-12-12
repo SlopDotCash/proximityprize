@@ -49492,3 +49492,56 @@ conditional, on a hypothesis that now visibly depends on `(n, char F)`.
 ```
 ./scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/UncertaintyCapacitySidePrime.lean
 ```
+
+## 2026-12-11 — two unrestricted pole cancellations with one MCA scalar
+
+The [padded divided-difference construction](padded-deep-mca.md) saves one degree
+on the power quotient. A second division at a different fixed pole would require
+the two evaluation coordinates of the retained list to lie on an affine line
+if both are to be cancelled by a single affine parameter. On the order-eight
+subgroup over $\mathbb F_{97}$, the four-root locator class of product 75 gives
+quadratics with differences of determinant 56. Evaluation at any two distinct
+poles has rank two on this family. The confluent version also has rank two.
+This disproves an unconditional iteration for the whole product class.
+It says nothing against specially selected subfamilies or the first division.
+
+Replay with `python3 scripts/probes/probe_padded_deep_mca.py`.
+
+### First-prime half-rate quartet — an eigenline alone is insufficient
+
+The [Cartier coefficient test](half-quartet-exceptional-ratios.md#a-linear-test-using-only-the-marks)
+provides a necessary linear condition on the marking. Over $\mathbb F_{17}$
+at length 16 the complete-pattern control with final mark 14 has one
+eligible eigenline and no legal coloring. One must check the recovered
+colors, sizes and original pencil constraints. This does not refute
+necessity or exclude production eigenlines. Replay with
+`python3 -B scripts/probes/probe_half_quartet_cartier.py`.
+
+## [mca-projected-count-without-separation] 2026-12-11
+
+Counting distinct projected linear forms without checking that a single
+vector separates them can overcount the maximum number of bad scalars.
+In the rate-half code on the six nonzero elements of the field of order
+seven, at two errors the projected count including the anchor is 15.
+The true maximum is seven. In fact all 15 two-site supports span distinct
+planes in three dimensions. For Vandermonde columns $(1,a,a^2)$,
+the plane indexed by $a,b$ contains $v=(1,5,3)$ precisely when
+$(a-5)(b-5)=1$ in the field. The only unordered pair of distinct
+nonzero sites satisfying this is $\{1,3\}$. All 14 other planes
+project onto the entire quotient by $v$, with distinct sections.
+The [exhaustive calculation](mca-projected-supports.md#verification-and-the-field-size-condition)
+uses actual field directions. The budget decision survives the example
+under the proved separation condition.
+
+## [mca-tangent-weak-degree] 2026-12-11
+
+In the [fixed-scalar tangent test](mca-fixed-scalar-tangents.md#6-examples-at-the-degree-boundary)
+the strict weighted-degree bound cannot be weakened to equality.
+For grid vanisher $V$ and divisor $C$ on $k-1$ sites, the operator
+$V^3(U/C)''$ has three orders of contact at every site where the
+variation vanishes, has nonzero separant and weighted degree $3n$,
+and kills the nonzero degree-$(k-1)$ message $C$. The two consecutive
+Taylor equations lose rank. At degree $3n-1$ the related family with
+$\deg C=k$ shows why the last equation may vanish on a whole
+curve even through a bad point. The [verifier](../../../scripts/probes/probe_mca_jet_tangent.py)
+checks 24 pairs of examples.
