@@ -87,4 +87,11 @@ if __name__ == "__main__":
     parser.add_argument("--steps", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=400)
     args = parser.parse_args()
+    # With no restarts, or no steps (the initial score is only recorded
+    # inside the step loop), the search evaluated nothing yet printed
+    # "final_best=-1 data=None" with exit 0.
+    if args.restarts < 1:
+        parser.error("--restarts must be positive")
+    if args.steps < 1:
+        parser.error("--steps must be positive")
     run(args.restarts, args.steps, args.seed)
