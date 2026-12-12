@@ -19,7 +19,21 @@ def repair(root: Path) -> list[str]:
     manifest_path = root / 'lake-manifest.json'
     if not manifest_path.is_file():
         return []
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        # ValueError covers JSONDecodeError and UnicodeDecodeError.
+        raise ValueError(f'Invalid lake-manifest.json: {error}') from error
+    if not isinstance(manifest, dict) \
+            or not isinstance(manifest.get('packages'), list) \
+            or not all(isinstance(entry, dict) and 'type' in entry
+                       and 'name' in entry
+                       for entry in manifest['packages']):
+        # A wrong-shape manifest is a broken cache like an invalid
+        # packagesDir below: fail closed with ValueError instead of an
+        # AttributeError/KeyError/TypeError traceback.
+        raise ValueError('Invalid lake-manifest.json: expected an object '
+                         'with a "packages" list of {type, name} objects')
     packages_dir = manifest.get('packagesDir', '.lake/packages')
     parts = Path(packages_dir).parts if isinstance(packages_dir, str) else ()
     if not parts or Path(packages_dir).is_absolute() or '..' in parts or set(parts) == {'.'}:
