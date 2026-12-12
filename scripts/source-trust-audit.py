@@ -361,6 +361,22 @@ def counts(items: Iterable[Occurrence]) -> dict[str, int]:
     return {kind: result.get(kind, 0) for kind in (*KEYWORD_PATTERNS, "native_trust")}
 
 
+def code_span(text: str) -> str:
+    """`text` as one Markdown code span, whatever backticks it holds.
+
+    The report is appended to the GitHub step summary, and a source line
+    can contain a backtick (a name quotation, say): interpolating it into
+    a single-backtick span ended the span early and rendered the rest of
+    the line as live Markdown. Use a fence longer than any backtick run
+    in the text, padded so a leading/trailing backtick stays inside.
+    """
+    longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
+    if longest == 0:
+        return f"`{text}`"
+    fence = "`" * (longest + 1)
+    return f"{fence} {text} {fence}"
+
+
 def markdown_report(
     current: list[Occurrence], base: list[Occurrence] | None, base_ref: str | None
 ) -> str:
@@ -378,7 +394,7 @@ def markdown_report(
     lines.extend(
         [
             f"Compared every tracked Lean file under `ArkLib/` (including research and tests) "
-            f"with `{base_ref}`. "
+            f"with {code_span(base_ref or '')}. "
             "This report is visibility, not a `sorry`-debt freeze.",
             "",
             "| Construct | Base | Current | Delta |",
@@ -396,8 +412,9 @@ def markdown_report(
             continue
         for item in occurrences:
             lines.append(
-                f"- `{item.kind}` `{item.token}` at `{item.path}:{item.line}:{item.column}`: "
-                f"`{item.source}`"
+                f"- {code_span(item.kind)} {code_span(item.token)} at "
+                f"{code_span(f'{item.path}:{item.line}:{item.column}')}: "
+                f"{code_span(item.source)}"
             )
     return "\n".join(lines) + "\n"
 
