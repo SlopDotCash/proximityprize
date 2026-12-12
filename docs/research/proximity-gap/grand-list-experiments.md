@@ -116,14 +116,14 @@ an entire power of $k$ from the regular count.
 For every smooth length-$2^{30}$ domain over a prime field
 $P_{\rm BLS}\le p<2^{256}$, the resulting **written** first-failure
 intervals are below. The upper endpoints at the last two rates and
-the current formal intervals are in [the bracket theorem](../../../ArkLib/Research/ProximityGap/Frontier/TriangularListBracket.lean).
+the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
 | 1/2 | 350,504,070 | 524,287,967 |
-| 1/4 | 599,468,200 | 794,820,609 |
-| 1/8 | 763,031,255 | 931,135,489 |
-| 1/16 | 869,432,576 | 1,002,438,657 |
+| 1/4 | 599,498,970 | 794,820,609 |
+| 1/8 | 763,053,026 | 931,135,489 |
+| 1/16 | 869,434,278 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
@@ -142,9 +142,10 @@ controls two multiplicities and a [fixed set](vertical-half.md) forces a
 common factor in the site variable.
 The [population estimate](tight-quadratics.md) for solutions nearly
 exhausting their contact allowance and [the linear-factor estimate](linear-hit-moment.md)
-are separate. At [quarter rate](second-trace.md) the
-[missed-site argument](leading-cubic-hit.md), [stopped cubic](stopped-cubic.md)
-and a second coefficient strengthen [the trace bound](quadratic-trace.md). The
+are separate. At [quarter rate](thirty-quarter.md), primary multiplicity
+thirty leaves nineteen special cases. The [missed-site argument](leading-cubic-hit.md),
+[stopped cubic](stopped-cubic.md) and [second coefficient](second-trace.md)
+strengthen [the trace bound](quadratic-trace.md). The
 [Hankel determinant](amplified-hankel.md) gives high multiplicity.
 When all three determinants vanish, counting poles on the two
 branches separately controls the Taylor graph. The [previous proof](long-quarter.md)
@@ -155,12 +156,16 @@ direct count at low graded degree. The [shifted](shifted-quarter.md) and
 [weighted discriminant](weighted-quarter.md) estimates handle
 weights twelve and thirteen. [Reciprocal series](reciprocal-top.md) describe the local
 column relations in every order.
-At [eighth rate](final-eighth.md) a separate bound on reducible
+At [eighth rate](stopped-eighth.md) the terminal comparisons
+preserve the cap on positive factors. In the [prior calculation](final-eighth.md)
+a separate bound on reducible
 cubics leaves room for a larger support in the [last quotient](decreasing-cap.md).
 The [strict graph calculation](strict-graph.md) supplies the small-degree case.
 The [occupied-site inequality](occupied-sites.md) bounds the population
 of a single equation under additional hypotheses on its separant.
-At [sixteenth rate](graph-sixteenth.md) two quartic equations
+At [sixteenth rate](retained-sixteenth.md) a last-slot degree cap
+bounds both quartics directly. In the [earlier proof](graph-sixteenth.md)
+two quartic equations
 use a third cap for small positive degree and a proper intersection
 on the [separant ladder](separant-ladder.md) for larger degree. The [earlier multiplicity](primary-multiplicity.md)
 and [indicial bounds](indicial-list.md) give additional estimates
@@ -181,7 +186,10 @@ applies to sublists at larger agreement counts.
 The BLS scalar prime admits [a field-specific Laurent bound](bls-laurent-256.md)
 for one fixed order-256 family per size at eighth rate and
 [an opposite-value bound](bls-opposite-separation.md) for the fixed
-half-rate pole profile. Both concern restricted constructions.
+half-rate pole profile. Both concern restricted constructions. At sixteenth rate
+[the order-512 calculation](bls-laurent-512.md) gives a separate
+restricted cutoff. [Power classes](list-power-classes.md) constrain
+arbitrary lists at one more agreement than each common construction.
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a

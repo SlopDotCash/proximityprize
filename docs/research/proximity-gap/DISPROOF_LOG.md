@@ -1,5 +1,15 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Limits of shorter primary and weighted comparisons
+
+The [multiplicity-thirty calculation](thirty-quarter.md) at quarter
+rate gives projection margin $-306196678627611267$ at 474242854
+agreements. At eighth rate the [weighted comparison](stopped-eighth.md)
+for $(34,17,3)$ gives a negative sufficient lower bound at 310688798
+agreements. At 310688799 the normalized margin lies strictly between
+0.95 and 0.96, so a floor of zero in its table is consistent with
+strict positivity. Neither adjacent test certifies a failing list.
+
 ## 2026-12-12 · The remaining cost of the fixed supports
 
 At 723237754 agreements the grade-57 half-rate margin in

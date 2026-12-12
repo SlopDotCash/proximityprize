@@ -48,11 +48,11 @@ STAGES = ((EARLY, EARLY_TESTS), (MIDDLE, MID_TESTS), (gr.UNIFORM, STOPS))
 SAVING = 9000000
 
 
-def uniform(board, cell, a, saving=0):
+def uniform(board, cell, a, saving=0, *, slope=(5, 7)):
     m, W, v, c, C = board
     d, w, q = cell
     assert 0 < 4 * c <= W and 0 < v <= C and max(W, v) < K - 2600
-    b, h = (5, 7) if saving else (3, 4)
+    b, h = slope if saving else (3, 4)
     gamma = a - D + 4 - saving
     assert 0 < b * D <= h * gamma < h * D
     j = gr.step
@@ -84,10 +84,11 @@ def ordinary(board, tests, a):
     }
 
 
-def quadratic(d, w):
+def quadratic(d, w, *, agreements=A, saving=SAVING, slope=(5, 7)):
     board = gr.UNIFORM if w == 11 else gr.OTHER
-    uniform(board, (d, w, 2), A, SAVING)
-    assert 12 <= d <= 24 and 11 <= w <= 13
+    assert 0 < saving < agreements - D and 32 * saving + 200 < tq.BUDGET
+    uniform(board, (d, w, 2), agreements, saving, slope=slope)
+    assert 12 <= d <= 25 and 11 <= w <= 13
     # Three alternatives for the discriminant in slot three.
     deg = max((2 * d - 5) // 3, (4 * d - 6) // 5, (4 * d - 8) // 5)
     assert deg == (4 * d - 6) // 5
@@ -99,7 +100,7 @@ def quadratic(d, w):
         2 * vol(e + F(d - 2, 2), h + F(w - 8, 2)),
     )
     ladder = tq.old.ladder.ladder(max(d, w), w, 2)
-    hankel = ladder * (16 * SAVING + 70) * L**3
+    hankel = ladder * (16 * saving + 70) * L**3
     print("residual degree, Hankel, trace", deg, ceil(hankel), ceil(trace))
     return gr.charge(d, w, board[2], board[1]) + max(hankel, trace)
 

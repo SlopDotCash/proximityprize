@@ -34,7 +34,7 @@ In particular $K=F(X)$, $y=(Y_0,Y_1,Y_2,Y_3)$, $z=Y_4$,
 $H=az^2+bz+c$ is primitive and irreducible, $T=b^2-4ac$,
 and $Q$ is the squarefree product of ordinate divisors $P$ of
 odd multiplicity in $T$ with $P\nmid a$. Write $q_0=\deg Q$.
-Suppose $12\le d\le24$, $11\le w\le13$, and all three Hankel
+Suppose $12\le d\le25$, $11\le w\le13$, and all three Hankel
 determinants vanish in the function field. If $a$ involves
 $s=Y_3$, we claim
 $$
@@ -69,7 +69,7 @@ In particular an exchange from the half part in the last differentiation
 has order at least $2\alpha-1$, since $t$ omits $s$. Thus the
 [shifted moment test](amplified-hankel.md#a-sufficient-ramification-test)
 would make the fourth determinant nonzero. The shift 32 suffices
-since $\deg T\le46$, hence $m\le45$. This proves (2).
+since $\deg T\le48$, hence $m\le47$. This proves (2).
 
 Work over the field of the other slots when considering degree in
 $s$. Reduction modulo $t$ gives $\bar b^2=4\bar a\bar c$ and

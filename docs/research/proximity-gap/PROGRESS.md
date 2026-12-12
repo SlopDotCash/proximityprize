@@ -1,5 +1,21 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Three more list bounds at length $2^{30}$.**
+For every positive width on injective grids over $p\ge P_{\rm BLS}$,
+the written first-failure floors are
+[599,498,970 at quarter rate](thirty-quarter.md),
+[763,053,026 at eighth rate](stopped-eighth.md) and
+[869,434,278 at sixteenth rate](retained-sixteenth.md). The
+[stopped comparison](stopped-quotient.md) has Lean lemmas for the
+finite contact range and the endpoint envelope, with ranks and
+numerical tests supplied separately.
+
+[Multiplicative power classes](list-power-classes.md) give necessary
+conditions one agreement beyond each construction. At sixteenth
+rate on BLS the [order-512 Laurent families](bls-laurent-512.md)
+have a restricted cutoff of 1,002,438,657 errors. The unrestricted
+crossing remains open.
+
 **2026-12-12 · List decoding at all widths and the second-prime MCA count.**
 [Staircase interpolation](staircase-lists.md) raises the four
 length-$2^{30}$ list floors for $P_{\rm BLS}\le p<2^{255}$ to
