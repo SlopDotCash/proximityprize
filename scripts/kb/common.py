@@ -236,6 +236,14 @@ def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[st
     return fields
 
 
+# BibTeX predefines the twelve month abbreviations as @string macros, so a
+# bare month name is a defined reference even without a user @string.
+MONTH_MACROS = frozenset({
+    "jan", "feb", "mar", "apr", "may", "jun",
+    "jul", "aug", "sep", "oct", "nov", "dec",
+})
+
+
 def parse_bib_value(
     text: str, start: int, macros: dict[str, str] | None = None
 ) -> tuple[str, int]:
@@ -264,8 +272,17 @@ def parse_bib_value(
             while i < len(text) and text[i] not in ",\n#":
                 i += 1
             part = text[part_start:i].strip()
-            if macros:
-                part = macros.get(part.lower(), part)
+            if macros and part.lower() in macros:
+                part = macros[part.lower()]
+            elif (
+                macros is not None
+                and re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", part)
+                and part.lower() not in MONTH_MACROS
+            ):
+                # A bare identifier is a macro reference in BibTeX; an
+                # undefined one (typo, or defined only later in the file)
+                # is an error there, not a literal venue name.
+                raise ValueError(f"Undefined BibTeX @string macro: {part}")
         parts.append(part)
         while i < len(text) and text[i].isspace():
             i += 1
