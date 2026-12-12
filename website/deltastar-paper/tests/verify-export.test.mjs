@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("../scripts/verify-export.mjs", import.meta.url));
 
-function fixture(t, { blobPath, asset = "/_next/static/chunk.js", linkSource, linkAsset, records, omitAsset, extraHtml = "" }) {
+function fixture(t, { blobPath, blobRef = "abc123", asset = "/_next/static/chunk.js", linkSource, linkAsset, records, omitAsset, extraHtml = "" }) {
   const parent = mkdtempSync(join(tmpdir(), "verify-export-"));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
   const root = join(parent, "repo");
@@ -40,7 +40,7 @@ function fixture(t, { blobPath, asset = "/_next/static/chunk.js", linkSource, li
     join(site, "out/index.html"),
     `<html><head><link rel="canonical" href="https://proximityprize.pages.dev"></head><body>` +
       `<p>prize conjecture remains open 0.12345</p>` +
-      `<a href="https://github.com/SlopDotCash/proximityprize/blob/abc123/${blobPath}">source</a>` +
+      `<a href="https://github.com/SlopDotCash/proximityprize/blob/${blobRef}/${blobPath}">source</a>` +
       `${omitAsset ? "" : `<script src="${asset}"></script>`}${extraHtml}</body></html>`,
   );
   return spawnSync(process.execPath, [join(site, "scripts/verify-export.mjs")], { encoding: "utf8" });
@@ -126,4 +126,21 @@ test("verify-export does not count data-id as an anchor target", (t) => {
   });
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stderr, /Broken anchor target/);
+});
+
+test("verify-export checks blob links whose ref is not a hex commit", (t) => {
+  // A branch or tag name (or an uppercase-hex commit) is not [a-f0-9]+, so
+  // a missing research source linked that way verified as a good export.
+  for (const blobRef of ["main", "v1.2.3", "ABC123"]) {
+    const result = fixture(t, { blobRef, blobPath: "docs/missing.md" });
+    assert.notEqual(result.status, 0, blobRef + result.stdout + result.stderr);
+    assert.match(result.stderr, /Missing research source/);
+  }
+});
+
+test("verify-export accepts branch blob links to an existing source", (t) => {
+  for (const blobRef of ["main", "feature/foo"]) {
+    const result = fixture(t, { blobRef, blobPath: "docs/plain.md" });
+    assert.equal(result.status, 0, blobRef + result.stdout + result.stderr);
+  }
 });

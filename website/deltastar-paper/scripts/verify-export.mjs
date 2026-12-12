@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 // Validate the actual static artifact, not just the Next compilation.
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
@@ -50,8 +51,19 @@ for (const href of attributes("href")) {
   }
 }
 for (const href of attributes("href", html.replace(/<script[\s\S]*?<\/script>/g, ""))) {
-  const blob = href.match(/^https:\/\/github.com\/SlopDotCash\/proximityprize\/blob\/[a-f0-9]+\/(.+)$/i);
-  if (blob && !contained(root, blob[1])) fail(`Missing research source: ${blob[1]}`);
+  const blob = href.match(/^https:\/\/github\.com\/SlopDotCash\/proximityprize\/blob\/([^?#]+)/i);
+  if (!blob) continue;
+  const [ref, ...parts] = blob[1].split("/");
+  // For a nested branch, find the first repository directory. Never
+  // discard a missing path prefix for a commit, main or a version tag.
+  if (!/^(?:[a-f0-9]+|main|v?\d+(?:\.\d+)+)$/i.test(ref)) {
+    while (parts.length > 1 && /^[\w.-]+$/.test(parts[0]) &&
+           ![".", ".."].includes(parts[0]) && !existsSync(resolve(root, parts[0]))) {
+      parts.shift();
+    }
+  }
+  const source = parts.join("/");
+  if (!contained(root, source)) fail(`Missing research source: ${source}`);
 }
 const assets = new Set([...attributes("src"), ...attributes("href")].filter((value) => value.includes("/_next/")));
 // Likewise, an export referencing no _next assets at all is a broken
