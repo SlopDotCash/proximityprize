@@ -766,6 +766,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaHeightTransfer
 import ArkLib.Research.ProximityGap.Frontier.McaHigherVariation
+import ArkLib.Research.ProximityGap.Frontier.McaHilbertCuts
 import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
 import ArkLib.Research.ProximityGap.Frontier.McaQuarticFibers
 import ArkLib.Research.ProximityGap.Frontier.McaQuotient

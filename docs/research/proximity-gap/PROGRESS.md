@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Degrees of auxiliary intersections for Grand MCA.**
+[Two Hilbert differences and a smaller index-five chart](mca-hilbert-cuts.md)
+raise the written first-failure bounds at quarter, eighth and sixteenth
+rate to **587,310,762 / 750,811,725 / 858,932,314** for primes at least
+the BLS scalar prime. Lean proves the linear algebra and checks the
+supplied final charges. The geometric argument remains written.
+
 **2026-12-12 · Uncovered sites in Grand MCA.**
 [Interpolation outside the rich cores](mca-uncovered.md) raises
 the written second-prime first-failure floors at half and quarter
