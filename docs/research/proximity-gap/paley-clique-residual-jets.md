@@ -10,7 +10,7 @@ Here we prove **$3(r-1)\ge n$** and reduce the stronger inequality **$2(r-1)\ge 
 $$
   2n^2-n+3\le p,\qquad n\le\frac{1+\sqrt{8p-23}}4 .
 $$
-For example, at $p=229$ this gives $n\le10$, compared with $n\le11$ from $r\ge4$. The same continuation and the [short quotient argument](paley-clique-short-quotient.md) sharpen this to $2n^2-n+9\le p$. This improves the additive term of a square-root upper bound. Even a saving in the exponent of a clique estimate would leave separate work to establish uniform signed discrepancy.
+For example, at $p=229$ this gives $n\le10$, compared with $n\le11$ from $r\ge4$. The same continuation and the [short quotient argument](paley-clique-short-quotient.md) sharpen this to $2n^2-n+10\le p$. This improves the additive term of a square-root upper bound. Even a saving in the exponent of a clique estimate would leave separate work to establish uniform signed discrepancy.
 
 ## Why keep the residual?
 
