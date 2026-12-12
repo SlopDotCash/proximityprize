@@ -27,7 +27,8 @@ theorem scaled {K : Type*} [Field K] (S t C R PS PC PR Rz At : K)
     At = -(PC * R) - C * PR - t * Rz - t * (PS + t) := by
   apply mul_left_cancel₀ hs
   calc
-    S * At = S * At - (S * (PS + t) * t + S * At + S * PC * R + C * (S * PR - R * Rz)) := by rw [hd, sub_zero]
+    S * At = S * At - (S * (PS + t) * t + S * At + S * PC * R + C * (S * PR - R * Rz)) := by
+      rw [hd, sub_zero]
     _ = S * (-(PC * R) - C * PR - t * Rz - t * (PS + t)) + (S * t + C * R) * Rz := by ring
     _ = _ := by rw [ht, neg_add_cancel, zero_mul, add_zero]
 
@@ -78,8 +79,8 @@ theorem triangular {K : Type*} [Field K] {n : ℕ}
   exact h
 
 /-- The commutator comparison permits a smaller global debit on one factor. -/
-theorem singleContact {D σ δ A : ℕ} (h : 3*σ ≤ 4 * (δ-D)) (hd : D ≤ δ)
-    (hlow : δ ≤ 3 * A + D) : 3*σ ≤ 4 * (δ-D) ∧ σ ≤ δ+(A - D) := by
+theorem singleContact {D σ δ A : ℕ} (h : 3 * σ ≤ 4 * (δ - D)) (hd : D ≤ δ)
+    (hlow : δ ≤ 3 * A + D) : 3 * σ ≤ 4 * (δ - D) ∧ σ ≤ δ + (A - D) := by
   omega
 
 /-- The fixed and final charges are added only once per rate. -/

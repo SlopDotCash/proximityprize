@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-12 · One degree in two half-rate estimates.**
+[Using the same jet degree](mca-shared-clip.md) in the graph and every
+division raises the written Grand MCA first-failure lower bound to
+**341,936,475** at length $2^{30}$ for primes at least the BLS scalar prime.
+Lean checks the weight and volume arithmetic. The note also gives a
+smooth divisor where the three terminal pole orders add in the product.
+
 **2026-12-12 · Single factors in Grand MCA.**
 [Individual intersections and a quadratic separant](mca-separant.md)
 raise the written eighth- and sixteenth-rate first-failure bounds
