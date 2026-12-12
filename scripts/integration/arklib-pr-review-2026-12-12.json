@@ -928,7 +928,55 @@
         "title": "refactor(interactive)!: remove RoundSpec",
         "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1798",
         "draft": true
+      },
+      {
+        "number": 1609,
+        "previous": "78f73ec4002ddf0f69a89508d18eb917a432d516",
+        "head": "0773237ab61584b32c61202100b99336f70bc90b",
+        "merged": "88608618488c2786a054c9270087d7fdeac17287",
+        "assessment": "Canonical KZG adversaries, sampler bounds and executable correctness tests replace the extension copy and projected claims helper."
+      },
+      {
+        "number": 1611,
+        "previous": "4dd0c5255ce61133ac139924afd78b44cf4f6770",
+        "head": "d4911a4f47cfc2e2cc8b1f1807ae09bec6ee83df",
+        "merged": "9863da872b31eb41affe0d0c65287e9b34d12b42",
+        "assessment": "Canonical Merkle birthday bound replaces the extension port. Retain the additional kernel audit."
       }
     ]
+  },
+  "canonical_refresh": {
+    "upstream": "9863da872b31eb41affe0d0c65287e9b34d12b42",
+    "merged": [
+      1609,
+      1611,
+      1628
+    ],
+    "open_heads": {
+      "1798": "946045e1989ae67098b7af365d11a1ebc95897f4",
+      "1754": "d08747917a82e2407e9d4ce0e440f59d6a3152a8",
+      "1726": "bfd82ac5d71fc1edaa50aa45331a121643e46cf0",
+      "1723": "c102eaff3e1467db85611575802b84245082e6ec",
+      "1710": "ba0efefc75cbd365054a6ca132b9feb11447ad7a",
+      "1709": "0b9ecfa4bed7d9819abae7f1f76b0426a9d48693",
+      "1707": "944d126b1b54adb0dc178579238b99c7209097b4",
+      "1697": "073989cad52c4e2258247c76d23bad5ffccef15d",
+      "1692": "a8bac613a8a19eacb825c1868bf01f7ea3ed20fd",
+      "1691": "323c751897bb5eeab503f8074c7b66e72cfaf390",
+      "1690": "3c8ca3ada6a7c4df5ac75a1c379795941aa1afd4",
+      "1689": "21947d7a73a4bb5d3c27719ec32305c7b5313acc",
+      "1688": "36e26915db0dd307286cc70b0051c7c262b799f8",
+      "1687": "cab46ac194b14a7bba91b5be19d27f4fbce094e4",
+      "1669": "76df632cc57ba0b2f964d8375f110d4c783c2c73",
+      "1663": "90b8b89201b26236d0c90dbd7c42ff8f258d2264",
+      "1640": "ca7691c401c304af8093cd4ffe4a1ab290702277",
+      "1622": "7193e86a4bafcfa28c5cd221a358624f0792b769",
+      "1612": "57c486344ea22d0adbb7fa41cc0aaaec20bba7e2",
+      "1608": "8767a20a63fe6625453066b8e008684520ca3d67",
+      "1568": "80f73930af8e1db644bfee50a6762f89c52d798b",
+      "1341": "6d6bf30e8e85aabb380c41680d97e7d22b734f0a",
+      "818": "4dc5142fdcca586ae499cd9d1b1d6dd4b48c8fce"
+    },
+    "assessment": "Use the canonical multi-round finder, the new VCVio dependency and all five updated clients under ArkLib/Tests. Preserve #1612 joint binding as a separate extension. Earlier estimates refer to the snapshots indicated."
   }
 }

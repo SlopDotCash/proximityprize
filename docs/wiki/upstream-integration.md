@@ -13,20 +13,20 @@ links all 143 repositories to their recent work. These ledgers distinguish the p
 from other branches, including drafts with unsupported assumptions or mismatched dependency pins.
 A source branch check only covers the listed source revision.
 
-At upstream `3470fb837`, three of the 25 heads had changed. The review's
-`follow_up` section records each new head and base alongside the initial review.
-PR #1609 now supplies computable KZG adversaries and the current one-message API.
-PRs #1611 and #1612 build on that revision for Merkle and joint binding. The nine
-extension modules and all three clients compiled together under Lean 4.36.
+The initial 25 open ArkLib PRs contributed code from 18 heads. The linked
+inventory names each source revision and the assumptions on its port.
+At `9863da872`, upstream integrated #1609, #1611 and #1628. We now use its
+functional commitment API, KZG reductions, Merkle birthday bound and block
+and tree finders, including its VCVio and PolyFun updates. The previous
+extension copies and single-block workaround have been removed. The chained
+joint binding construction from #1612 remains an extension. Acceptance tests
+cover the canonical schemes and check the kernel dependencies of their bounds.
 
-The 25 open ArkLib PRs contributed code from 18 heads. The linked inventory names
-the acceptance clients and the assumptions on each port. These include the
-one-block finder, the NARG replay construction, KZG and Merkle binding, Henselian
-uniqueness, GKR wiring and WHIR folding. The duplex compiler, table simulations,
-capacity bound and codec tests check parts of the Fiat–Shamir argument. The full
-adaptive security statement requires more than those parts. The multi-block finder
-requires a different VCVio dependency. The rank-2 and rank-3 MCA results already
-have downstream owners.
+The other imports include NARG replay, Henselian uniqueness, GKR wiring and
+WHIR folding. The duplex compiler, table simulations, capacity bound and codec
+tests check parts of the Fiat–Shamir argument. The full adaptive security
+statement requires more than those parts. The rank-2 and rank-3 MCA results
+already have downstream owners.
 
 The new measure API uses `Measure.statDist` for the supremum over measurable events.
 For probability measures, Mathlib's total variation is twice that quantity. The
@@ -69,7 +69,7 @@ kernel environment. The separate axiom sweep checks for proof admissions.
 
 ## Source ownership
 
-The December synchronization uses the [12 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/3470fb8379b9e195829cf3c5fb5d632792a68811) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
+The December synchronization uses the [12 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/9863da872b31eb41affe0d0c65287e9b34d12b42) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
 
 The November synchronization pinned `31ff7ddf`, including the completed upstream Spartan and
 Plonk protocols, measured extraction, and updated coding-theory APIs. It retains the

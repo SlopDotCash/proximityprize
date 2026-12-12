@@ -4,17 +4,9 @@ import ArkLib.Extensions.Commitments.Functional.Hachi.Evaluation
 import ArkLib.Extensions.Commitments.Functional.Hachi.InnerOuter.Arithmetic
 import ArkLib.Extensions.Commitments.Functional.Hachi.InnerOuter.Correctness
 import ArkLib.Extensions.Commitments.Functional.Hachi.InnerOuter.Security
-import ArkLib.Extensions.Commitments.Functional.KZG.AGM.ProjectedClaims
 import ArkLib.Extensions.Commitments.Functional.KZG.ConcreteTrapdoor
 import ArkLib.Extensions.Commitments.Functional.KZG.ConcreteVacuity
-import ArkLib.Extensions.Commitments.Functional.KZG.FunctionalCommitment
-import ArkLib.Extensions.Commitments.Functional.KZG.FunctionalCommitmentBounds
-import ArkLib.Extensions.Commitments.FunctionalCommitment.Basic
 import ArkLib.Extensions.Commitments.FunctionalCommitment.JointBinding
-import ArkLib.Extensions.Commitments.FunctionalCommitment.Merkle
-import ArkLib.Extensions.Commitments.FunctionalCommitment.MerkleBinding
-import ArkLib.Extensions.Commitments.FunctionalCommitment.OneMessage
-import ArkLib.Extensions.Commitments.FunctionalCommitment.Security
 import ArkLib.Extensions.Data.Classes.FunEquiv
 import ArkLib.Extensions.Data.Classes.Slice
 import ArkLib.Extensions.Data.CodingTheory.Basic.Distance
@@ -170,7 +162,6 @@ import ArkLib.Extensions.OracleReduction.ProtocolSpec.SeqCompose
 import ArkLib.Extensions.OracleReduction.Salt
 import ArkLib.Extensions.OracleReduction.Security.Basic
 import ArkLib.Extensions.OracleReduction.Security.CoordinateWiseSpecialSoundness.Composition
-import ArkLib.Extensions.OracleReduction.Security.CoordinateWiseSpecialSoundness.LayoutBlockFinderContract
 import ArkLib.Extensions.OracleReduction.Security.Rewinding
 import ArkLib.Extensions.OracleReduction.Security.RoundByRound
 import ArkLib.Extensions.OracleReduction.Security.StateRestoration

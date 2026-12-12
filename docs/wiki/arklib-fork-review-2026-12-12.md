@@ -1,4 +1,8 @@
 # ArkLib public fork review, 12 December 2026
+At [9863da872](https://github.com/Verified-zkEVM/ArkLib/commit/9863da872b31eb41affe0d0c65287e9b34d12b42),
+upstream merged the functional commitments, Merkle binding and tree finder
+work (#1609, #1611 and #1628). This supersedes the corresponding extension
+ports and the dependency limitations in the earlier reviews below.
 
 The [network](https://github.com/Verified-zkEVM/ArkLib/network) reported 143 forks. Paginating
 the parent [forks](https://github.com/Verified-zkEVM/ArkLib/forks) returned 120. Recursing

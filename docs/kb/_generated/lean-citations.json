@@ -1,8 +1,8 @@
 {
   "counts": {
-    "files_with_citations": 1648,
+    "files_with_citations": 1651,
     "keys_cited": 98,
-    "total_citation_edges": 2149
+    "total_citation_edges": 2152
   },
   "files": {
     "ArkLib/Commitments/Functional/Basic.lean": [
@@ -246,6 +246,13 @@
     "ArkLib/Commitments/Functional/KZG/FunctionBinding/Reduction.lean": [
       "CGKY25"
     ],
+    "ArkLib/Commitments/Functional/KZG/FunctionalCommitment.lean": [
+      "CGKY25",
+      "KZG10"
+    ],
+    "ArkLib/Commitments/Functional/KZG/FunctionalCommitmentBounds.lean": [
+      "CGKY25"
+    ],
     "ArkLib/Commitments/Functional/KZG/Generic/Adversary.lean": [
       "KZG10TR"
     ],
@@ -267,6 +274,25 @@
     "ArkLib/Commitments/Functional/KZG/Security.lean": [
       "CGKY25",
       "KZG10TR"
+    ],
+    "ArkLib/Commitments/FunctionalCommitment/Basic.lean": [
+      "CGKY25",
+      "KZG10"
+    ],
+    "ArkLib/Commitments/FunctionalCommitment/Merkle.lean": [
+      "CGKY25",
+      "KZG10"
+    ],
+    "ArkLib/Commitments/FunctionalCommitment/MerkleBinding.lean": [
+      "CGKY25"
+    ],
+    "ArkLib/Commitments/FunctionalCommitment/OneMessage.lean": [
+      "CGKY25",
+      "KZG10"
+    ],
+    "ArkLib/Commitments/FunctionalCommitment/Security.lean": [
+      "CGKY25",
+      "KZG10"
     ],
     "ArkLib/Commitments/Ordinary/Ajtai/Simple.lean": [
       "Ajt96"
@@ -3034,26 +3060,6 @@
       "NOZ26",
       "NS24"
     ],
-    "ArkLib/Extensions/Commitments/Functional/KZG/FunctionalCommitment.lean": [
-      "CGKY25",
-      "KZG10"
-    ],
-    "ArkLib/Extensions/Commitments/FunctionalCommitment/Basic.lean": [
-      "CGKY25",
-      "KZG10"
-    ],
-    "ArkLib/Extensions/Commitments/FunctionalCommitment/Merkle.lean": [
-      "CGKY25",
-      "KZG10"
-    ],
-    "ArkLib/Extensions/Commitments/FunctionalCommitment/OneMessage.lean": [
-      "CGKY25",
-      "KZG10"
-    ],
-    "ArkLib/Extensions/Commitments/FunctionalCommitment/Security.lean": [
-      "CGKY25",
-      "KZG10"
-    ],
     "ArkLib/Extensions/Data/CodingTheory/Basic/LinearCode.lean": [
       "BCGM25"
     ],
@@ -3561,6 +3567,9 @@
     "ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/LayoutBlockFinder.lean": [
       "DBKVBGLZT26",
       "FMN24"
+    ],
+    "ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/LayoutTreeFinder.lean": [
+      "DBKVBGLZT26"
     ],
     "ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/LayoutVecTree.lean": [
       "DBKVBGLZT26"
@@ -6567,12 +6576,14 @@
     "CGKY25": [
       "ArkLib/Commitments/Functional/Basic.lean",
       "ArkLib/Commitments/Functional/KZG/FunctionBinding/Reduction.lean",
+      "ArkLib/Commitments/Functional/KZG/FunctionalCommitment.lean",
+      "ArkLib/Commitments/Functional/KZG/FunctionalCommitmentBounds.lean",
       "ArkLib/Commitments/Functional/KZG/Security.lean",
-      "ArkLib/Extensions/Commitments/Functional/KZG/FunctionalCommitment.lean",
-      "ArkLib/Extensions/Commitments/FunctionalCommitment/Basic.lean",
-      "ArkLib/Extensions/Commitments/FunctionalCommitment/Merkle.lean",
-      "ArkLib/Extensions/Commitments/FunctionalCommitment/OneMessage.lean",
-      "ArkLib/Extensions/Commitments/FunctionalCommitment/Security.lean"
+      "ArkLib/Commitments/FunctionalCommitment/Basic.lean",
+      "ArkLib/Commitments/FunctionalCommitment/Merkle.lean",
+      "ArkLib/Commitments/FunctionalCommitment/MerkleBinding.lean",
+      "ArkLib/Commitments/FunctionalCommitment/OneMessage.lean",
+      "ArkLib/Commitments/FunctionalCommitment/Security.lean"
     ],
     "CHA24": [
       "ArkLib/Data/MvPolynomial/PrimeFingerprint.lean"
@@ -6781,6 +6792,7 @@
       "ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/BlockStructure.lean",
       "ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/Layout.lean",
       "ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/LayoutBlockFinder.lean",
+      "ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/LayoutTreeFinder.lean",
       "ArkLib/OracleReduction/Security/CoordinateWiseSpecialSoundness/LayoutVecTree.lean"
     ],
     "DG25": [
@@ -7519,11 +7531,11 @@
     ],
     "KZG10": [
       "ArkLib/Commitments/Functional/KZG/Basic.lean",
-      "ArkLib/Extensions/Commitments/Functional/KZG/FunctionalCommitment.lean",
-      "ArkLib/Extensions/Commitments/FunctionalCommitment/Basic.lean",
-      "ArkLib/Extensions/Commitments/FunctionalCommitment/Merkle.lean",
-      "ArkLib/Extensions/Commitments/FunctionalCommitment/OneMessage.lean",
-      "ArkLib/Extensions/Commitments/FunctionalCommitment/Security.lean"
+      "ArkLib/Commitments/Functional/KZG/FunctionalCommitment.lean",
+      "ArkLib/Commitments/FunctionalCommitment/Basic.lean",
+      "ArkLib/Commitments/FunctionalCommitment/Merkle.lean",
+      "ArkLib/Commitments/FunctionalCommitment/OneMessage.lean",
+      "ArkLib/Commitments/FunctionalCommitment/Security.lean"
     ],
     "KZG10TR": [
       "ArkLib/Commitments/Functional/KZG/AGM/Adversary.lean",

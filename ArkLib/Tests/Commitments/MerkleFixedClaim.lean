@@ -6,7 +6,7 @@ Authors: Quang Dao
 Adapted from Verified-zkEVM/ArkLib PR #1611 (4dd0c5255ce61133ac139924afd78b44cf4f6770).
 -/
 import Lean.Util.CollectAxioms
-import ArkLib.Extensions.Commitments.FunctionalCommitment.MerkleBinding
+import ArkLib.Commitments.FunctionalCommitment.MerkleBinding
 
 /-! # Merkle binding kernel dependencies -/
 

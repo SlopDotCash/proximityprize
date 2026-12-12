@@ -194,7 +194,7 @@ computed from `o`. Sum-check's soundness is information-theoretic and needs no c
 assumption. A deployed argument replaces each input oracle by a commitment. That replacement is
 the compiler's job, and its obligations are the compiler's theorem:
 
-- **Functional commitments.** PR #1609 (open) defines `FunctionalCommitment ambient Data I`:
+- **Functional commitments.** PR #1609 defines `FunctionalCommitment ambient Data I`:
   `setup`, a non-interactive `commit` returning `(cm, aux)`, the protocol spec `openProtocolSpec q`
   of the opening protocol for each query `q` of the interface `I`, the honest opening `prover`, and
   the opening `verifier` on the statement `(pp, cm, r)` for a claimed answer `r`. Its security file
