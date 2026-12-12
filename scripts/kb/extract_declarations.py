@@ -357,7 +357,15 @@ def parse_file(path: Path) -> list[dict]:
         if m_ns:
             # A compound namespace opens nested scopes: `namespace Foo.Bar`
             # can be closed by `end Bar` (leaving Foo) or by `end Foo.Bar`.
-            stack.extend(("ns", part) for part in _name_components(m_ns.group(1)))
+            parts = _name_components(m_ns.group(1))
+            if parts[:1] == ["_root_"] and not any(
+                kind == "ns" for kind, _name in stack
+            ):
+                # At the top level `namespace _root_.Foo` opens `Foo`:
+                # `_root_` is the root marker, not a namespace component
+                # (inside another namespace it stays a literal component).
+                parts = parts[1:]
+            stack.extend(("ns", part) for part in parts)
             pending_doc = ""
             continue
         m_sec = SECTION_RE.match(raw)
