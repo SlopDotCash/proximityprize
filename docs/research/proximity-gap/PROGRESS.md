@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Grand list crossings for large fields and two obstructions.**
+[Dyadic punctures](dyadic-punctures.md) give exact crossings in
+asymptotic budget intervals far above the 256-bit regime at the
+production length. The [largest cubic path class](cubic-path-maximum.md)
+at order 128 has 1,257,484,486 supports. Lean checks a family of
+$\binom{k}{s}$ [regular trajectories](trajectory-obstruction.md)
+of a single order-$s$ equation. The high-agreement bound remains open.
+
 **2026-12-12 · Weighted contact and two quartic graphs for Grand lists.**
 At $n=2^{30}$, $p\ge P_{\rm BLS}$ on injective grids the written
 first-failure lower bounds rise to **350,450,764** at
