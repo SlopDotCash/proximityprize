@@ -209,6 +209,50 @@ def _joined_yaml_fields(lines: list[str]) -> list[tuple[str, str]]:
         if split is None:
             continue
         key, value = split
+        block = re.fullmatch(
+            r"\s*([|>])([+-]?)([1-9]?)(?:[ \t]+#.*)?\s*", value)
+        if block:
+            # A literal/folded block scalar: the indented lines that
+            # follow are the value, not fields of their own. Reading
+            # the header alone gave bibkey="|" on a correct page.
+            style, chomp, indent_digit = block.groups()
+            content: list[str] = []
+            block_indent: int | None = (
+                int(indent_digit) if indent_digit else None)
+            while index < len(lines):
+                following = lines[index]
+                if following.strip():
+                    indent = len(following) - len(following.lstrip(" "))
+                    if block_indent is None:
+                        if indent == 0:
+                            break
+                        block_indent = indent
+                    if indent < block_indent:
+                        break
+                    content.append(following[block_indent:])
+                else:
+                    content.append("")
+                index += 1
+            while content and not content[-1]:
+                content.pop()
+            if style == "|":
+                text = "\n".join(content)
+            else:
+                text = ""
+                for part in content:
+                    if not part:
+                        text += "\n"
+                    elif text and not text.endswith("\n"):
+                        text += " " + part
+                    else:
+                        text += part
+            if chomp != "-" and content:
+                text += "\n"
+            # Hand the value back double-quoted so the callers'
+            # comment-stripping/unquoting round-trips it exactly
+            # (a " #" inside the block is content, not a comment).
+            fields.append((key, json.dumps(text)))
+            continue
         quote = _open_quote(value)
         while quote is not None and index < len(lines):
             continuation = lines[index]
@@ -417,6 +461,50 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
         if split is None:
             continue
         key, value = split
+        block = re.fullmatch(
+            r"\s*([|>])([+-]?)([1-9]?)(?:[ \t]+#.*)?\s*", value)
+        if block:
+            # A literal/folded block scalar: the indented lines that
+            # follow are the value, not fields of their own. Reading
+            # the header alone gave bibkey="|" on a correct page.
+            style, chomp, indent_digit = block.groups()
+            content: list[str] = []
+            block_indent: int | None = (
+                int(indent_digit) if indent_digit else None)
+            while index < len(lines):
+                following = lines[index]
+                if following.strip():
+                    indent = len(following) - len(following.lstrip(" "))
+                    if block_indent is None:
+                        if indent == 0:
+                            break
+                        block_indent = indent
+                    if indent < block_indent:
+                        break
+                    content.append(following[block_indent:])
+                else:
+                    content.append("")
+                index += 1
+            while content and not content[-1]:
+                content.pop()
+            if style == "|":
+                text = "\n".join(content)
+            else:
+                text = ""
+                for part in content:
+                    if not part:
+                        text += "\n"
+                    elif text and not text.endswith("\n"):
+                        text += " " + part
+                    else:
+                        text += part
+            if chomp != "-" and content:
+                text += "\n"
+            # Hand the value back double-quoted so the callers'
+            # comment-stripping/unquoting round-trips it exactly
+            # (a " #" inside the block is content, not a comment).
+            fields.append((key, json.dumps(text)))
+            continue
         quote = _open_quote(value)
         if quote is not None:
             continue
