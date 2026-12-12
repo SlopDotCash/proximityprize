@@ -42,8 +42,15 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # primes, so take the shortest same-line name before the closing quote. A quoted
 # axiom component may itself contain "]" or "," (e.g. «custom]axiom»,
 # «custom,axiom»); stopping or splitting there would hide or invent axioms.
-DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[((?:«[^»]*»|[^\]])*)\]")
-NODEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' does not depend on any axioms")
+# Lean wraps long reports (as scripts/axiom_audit.py already handles): the
+# break can fall inside `depends on axioms:` or before the `[`, so the tokens
+# are joined by arbitrary whitespace, not single spaces. Matching only the
+# unwrapped spelling dropped a wrapped report entirely and failed the audit
+# with "no axiom report produced" for a declaration Lean had reported on.
+DEP_RE = re.compile(
+    r"(?<!\S)'([^\n]+?)'\s+depends\s+on\s+axioms\s*:\s*\[((?:«[^»]*»|[^\]])*)\]")
+NODEP_RE = re.compile(
+    r"(?<!\S)'([^\n]+?)'\s+does\s+not\s+depend\s+on\s+any\s+axioms")
 
 
 def split_axiom_list(text: str) -> set[str]:
@@ -482,7 +489,10 @@ def token_pattern(token: str) -> re.Pattern[str]:
 def check_signature(entry: Entry, output: str) -> list[str]:
     pattern = re.compile(
         rf"(?m)^{re.escape(entry.decl)}(?![.{ID_REST}])\s*(.*?)"
-        rf"(?=\n'[^']+' (?:depends|does not)|\Z)",
+        # The report terminating the signature may itself be wrapped
+        # (and a primed name prints as `'foo''`), so allow arbitrary
+        # whitespace before `depends` / `does not`.
+        rf"(?=\n'[^\n]+?'\s+(?:depends|does\s+not)|\Z)",
         re.S,
     )
     match = pattern.search(output)
