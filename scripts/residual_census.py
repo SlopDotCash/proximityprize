@@ -127,6 +127,18 @@ DECL_RE = re.compile(
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
     r"(theorem|lemma|def|instance|abbrev|opaque)\s+" + DECL_NAME
 )
+# An instance needs no name (`instance : FooResidual := ...`) and may carry
+# a priority (`instance (priority := low) foo : FooResidual`); both forms
+# occur in the tree and were invisible to DECL_RE, which requires a name
+# immediately after the keyword.  The name group is optional here; an
+# anonymous instance is recorded under a synthetic name in parse_file.
+INSTANCE_RE = re.compile(
+    r"^\s*(?:@\[[^\]]*\]\s*)*"
+    r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
+    r"instance\s+(?:\(priority\s*:=[^)]*\)\s*)?"
+    r"(?:" + DECL_NAME + r")?"
+    r"(?=[\s({\[:⦃]|$)"
+)
 # Type-forming declarations are scanned only to learn which names denote
 # propositions (`structure Foo : Prop`, `class Bar : Prop`, ...).
 TYPE_DECL_RE = re.compile(
@@ -1204,6 +1216,10 @@ def parse_file(path: Path, root: Path) -> list[dict]:
         kind = name = None
         if m:
             kind, name, end_name = m.group(1), unquote_name(m.group(2)), m.end()
+        elif (m := INSTANCE_RE.match(ln)) is not None:
+            kind = "instance"
+            name = unquote_name(m.group(1)) if m.group(1) else "_instance"
+            end_name = m.end()
         else:
             m = TYPE_DECL_RE.match(ln)
             if m:
