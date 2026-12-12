@@ -46,7 +46,7 @@ def check(p, A, B, I, D, E):
         rx, rb = affine_counts(X, c), affine_counts(B, c)
         gamma += d_c*sum(rx[t]*v*v for t, v in rb.items())
         gamma_off += d_c*sum(rx[t]*v*(v-1) for t, v in rb.items())
-        mixed += d_c*max(rx.values())
+        mixed += d_c*max(rx.values(), default=0)
         require(sum(v*v for v in rb.values()) <= energy(B, p), ("mixed energy", p, c))
     require(gamma == sum(v*v for v in full.values()), ("total", p))
     require(gamma_off == sum(v*v for v in distinct.values()), ("off diagonal", p))
@@ -76,6 +76,8 @@ def check(p, A, B, I, D, E):
 
 
 if __name__ == "__main__":
+    for left, right in ((set(), {0, 1}), ({0, 1}, set()), (set(), set())):
+        require(check(5, left, right, (0, 1), {1}, {2}) == (0, 0), "empty")
     for prime in (5, 7, 11, 13):
         cases = total = off = 0
         for partner in combinations(range(prime), 3):
