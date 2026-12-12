@@ -8,6 +8,7 @@ repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 
 raw="$(mktemp "${TMPDIR:-/tmp}/proximity-style-raw.XXXXXX")"
+lint_failures="$(mktemp "${TMPDIR:-/tmp}/proximity-style-failures.XXXXXX")"
 generated="$(mktemp "${TMPDIR:-/tmp}/proximity-style-generated.XXXXXX")"
 backup="$(mktemp "${TMPDIR:-/tmp}/proximity-style-backup.XXXXXX")"
 baseline_saved=0
@@ -20,7 +21,7 @@ cleanup() {
   if (( baseline_saved == 1 && completed == 0 )); then
     cp "$backup" scripts/style-exceptions.txt || true
   fi
-  rm -f "$raw" "$generated" "$backup"
+  rm -f "$raw" "$generated" "$backup" "$lint_failures"
 }
 trap cleanup EXIT
 
@@ -35,7 +36,19 @@ set +e
 {
   printf '%s\0' ArkLib/Data/CodingTheory/ProximityGap.lean
   git ls-files -z 'ArkLib/Data/CodingTheory/ProximityGap/*.lean' 'ArkLib/Research/ProximityGap/*.lean'
-} | sort -z -u | xargs -0 ./scripts/lint-style.py > "$raw"
+} | sort -z -u | LINT_FAILURES="$lint_failures" xargs -0 bash -c '
+  ./scripts/lint-style.py "$@"
+  status=$?
+  # xargs collapses every nonzero batch exit to 123, so a crashing batch
+  # (status 2+, e.g. lint-style.py exiting 3 on an unreadable file) was
+  # indistinguishable from a batch that merely found style errors (1)
+  # and the partial output silently became the new baseline. Record any
+  # status other than 0/1 so the caller can fail closed.
+  if (( status > 1 )); then
+    echo "$status" >> "$LINT_FAILURES"
+  fi
+  exit "$status"
+' _ > "$raw"
 lint_status=$?
 set -e
 
@@ -43,6 +56,13 @@ if (( lint_status != 0 && lint_status != 1 && lint_status != 123 )); then
   cp "$backup" scripts/style-exceptions.txt
   echo "ERROR: style baseline generation failed with status $lint_status" >&2
   exit "$lint_status"
+fi
+
+if [[ -s "$lint_failures" ]]; then
+  cp "$backup" scripts/style-exceptions.txt
+  batch_status="$(head -n 1 "$lint_failures")"
+  echo "ERROR: style baseline generation failed: a lint batch exited $batch_status" >&2
+  exit "$batch_status"
 fi
 
 # Exceptions are file-and-rule scoped (except the long-file watermark), so
