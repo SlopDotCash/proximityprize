@@ -836,6 +836,7 @@ import ArkLib.Research.ProximityGap.Frontier.NormalizedSectionSpecialization
 import ArkLib.Research.ProximityGap.Frontier.NormalizedTraceRecurrenceWidth
 import ArkLib.Research.ProximityGap.Frontier.NormalizedTripleEnergy
 import ArkLib.Research.ProximityGap.Frontier.NvIReconcile
+import ArkLib.Research.ProximityGap.Frontier.OccupiedSites
 import ArkLib.Research.ProximityGap.Frontier.OctagonCubicPencils
 import ArkLib.Research.ProximityGap.Frontier.OctagonTripleTorsion
 import ArkLib.Research.ProximityGap.Frontier.OddExcessLaw
@@ -935,6 +936,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyListInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PaleyLittlewood
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskBasis
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskedStrata
+import ArkLib.Research.ProximityGap.Frontier.PaleyMaskedSurface
 import ArkLib.Research.ProximityGap.Frontier.PaleyMellinJacobi
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedProductTraces
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedSlopes
@@ -952,6 +954,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyPrefixOperator
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrescribedRectangle
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductRemoval
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductStratumNorm
+import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionContraction
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionCount
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectiveMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuadraticFrame
