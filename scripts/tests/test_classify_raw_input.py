@@ -23,6 +23,19 @@ class ClassifyRawInput(unittest.TestCase):
         self.assertEqual(result.stdout, "", f"args={args}")
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
 
+    def test_field_and_disjointness_checks(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "census.txt"
+            path.write_text("f f0 f00\n")
+            valid = subprocess.run([sys.executable, "-S", str(PROBE),
+                                    "16", "4", "97", str(path)],
+                                   capture_output=True, text=True, timeout=30)
+            self.assertEqual(valid.returncode, 0, valid.stderr)
+            self.assert_refused("16", "4", "49", str(path))
+            self.assert_refused("12", "4", "97", str(path))
+            path.write_text("f f f\n")
+            self.assert_refused("16", "4", "97", str(path))
+
     def test_bad_input_refused_before_classifying(self):
         with tempfile.TemporaryDirectory() as folder:
             def write(name, text):

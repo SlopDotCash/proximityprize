@@ -25,6 +25,8 @@ def is_prime(v):
     while d % 2 == 0:
         d //= 2; r += 1
     for a in (2, 325, 9375, 28178, 450775, 9780504, 1795265022):
+        if a % v == 0:
+            continue
         x = pow(a, d, v)
         if x in (1, v - 1):
             continue
@@ -35,8 +37,8 @@ def is_prime(v):
         else:
             return False
     return True
-if not is_prime(q):
-    sys.exit(f"q must be prime for the F_q arithmetic, got {q}")
+if q >= 2**64 or not is_prime(q):
+    sys.exit(f"q must be prime and below 2^64 for the F_q arithmetic, got {q}")
 if k < 0 or n - k != 4:
     sys.exit(f"need k >= 0 and n - k = 4 (lines of P^3 only), got n={n} k={k}")
 if not 0 <= e <= n:

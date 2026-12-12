@@ -63,11 +63,13 @@ src, dst = sys.argv[1], sys.argv[2]
 import os
 if os.path.realpath(src) == os.path.realpath(dst):
     sys.exit(f"DST must differ from SRC, refusing to overwrite {src}")
-if os.path.isdir(dst):
-    sys.exit(f"DST is a directory: {dst}")
+if os.path.lexists(dst) and (
+        os.path.islink(dst) or not os.path.isfile(dst) or os.stat(dst).st_nlink > 1):
+    sys.exit(f"DST must be an unlinked regular file: {dst}")
 try:
-    lines = open(src).read().split('\n')
-except OSError as error:
+    with open(src, encoding="utf-8") as source:
+        lines = source.read().split('\n')
+except (OSError, UnicodeError) as error:
     sys.exit(f"cannot read SRC {src}: {error}")
 TOP = re.compile(r'^(theorem|lemma|private|protected|def|noncomputable|abbrev|instance|structure|'
                  r'class|end|section|namespace|open|variable|set_option|#print|/--|/-!|@\[|example|'

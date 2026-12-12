@@ -7,7 +7,7 @@ monic locators are linearly dependent over F_p.  Also report the characteristic-
 antipodality, parity-coset membership and e_0, e_inf.
 """
 import sys
-from pencil_lib import locator_p, mask_to_set, char0_pencil, antipodal, same_parity
+from pencil_lib import read_fibre_census, locator_p, mask_to_set, char0_pencil, antipodal, same_parity
 
 
 def prim_root(p):
@@ -47,31 +47,12 @@ if __name__ == "__main__":
         mx = int(sys.argv[5]) if len(sys.argv) > 5 else 10**9
     except ValueError:
         sys.exit("N, d, p and max must be integers")
-    if N < 2 or N % 2 or d < 1 or p <= 1 or (p - 1) % N:
-        sys.exit("N must be even and at least 2, d positive, and p a prime "
-                 "congruent to 1 mod N")
     if mx < 1:
         sys.exit("max must be positive: a non-positive value verifies nothing")
     try:
-        sol_lines = [ln for ln in open(sys.argv[4]) if ln.startswith("SOL")]
-    except OSError as error:
-        sys.exit(f"cannot read {sys.argv[4]}: {error.strerror or error}")
-    if not sol_lines:
-        sys.exit(f"{sys.argv[4]}: no SOL lines to verify")
-    parsed = []
-    for ln in sol_lines:
-        tokens = ln.split()
-        try:
-            masks = tuple(int(x, 16) for x in tokens[1:])
-        except ValueError:
-            sys.exit(f"malformed SOL line: {ln.strip()!r}")
-        if len(masks) != 3 or any(not 0 <= m < (1 << N) for m in masks):
-            sys.exit(f"SOL line must have three masks using bits below N: {ln.strip()!r}")
-        if any(bin(m).count("1") != d for m in masks):
-            sys.exit(f"each fibre mask must have exactly d={d} bits: {ln.strip()!r}")
-        if masks[0] & masks[1] or masks[0] & masks[2] or masks[1] & masks[2]:
-            sys.exit(f"fibre masks must be disjoint: {ln.strip()!r}")
-        parsed.append(masks)
+        parsed = read_fibre_census(sys.argv[4], N, d, p, sol=True)
+    except (OSError, ValueError) as error:
+        sys.exit(str(error))
     g = pow(prim_root(p), (p - 1) // N, p)
     pts = [pow(g, i, p) for i in range(N)]
     seen = set()

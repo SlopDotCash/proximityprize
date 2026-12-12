@@ -29,6 +29,16 @@ class AxiomizeArguments(unittest.TestCase):
 
     SOURCE = "theorem a : True := by\n  trivial\ntheorem b : True := by\n  trivial\n"
 
+    def test_hardlinked_output_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            src = Path(directory) / "src.lean"
+            dst = Path(directory) / "dst.lean"
+            text = "import Mathlib\ntheorem a : True := by trivial\n"
+            src.write_text(text)
+            dst.hardlink_to(src)
+            self.assert_refused(str(src), str(dst), "1", "2")
+            self.assertEqual(src.read_text(), text)
+
     def test_invalid_arguments_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             src = Path(directory) / "A.lean"

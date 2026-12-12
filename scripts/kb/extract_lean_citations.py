@@ -219,15 +219,18 @@ def main() -> int:
     """Entry point."""
 
     args = parse_args()
-    lean_roots = [root.resolve() for root in args.lean_root]
+    try:
+        lean_roots = [root.resolve() for root in args.lean_root]
+        references_json = args.references_json.resolve()
+        bib_path = args.bib.resolve()
+        output_path = args.output.resolve()
+    except (OSError, RuntimeError) as error:
+        raise SystemExit(f"Cannot resolve citation paths: {error}") from error
     missing = [root for root in lean_roots if not root.is_dir()]
     if missing:
         raise SystemExit(
             "Missing lean roots: " + ", ".join(str(root) for root in missing)
         )
-    references_json = args.references_json.resolve()
-    bib_path = args.bib.resolve()
-    output_path = args.output.resolve()
     for input_path in (references_json, bib_path):
         if output_path == input_path or (
             input_path.is_file() and output_path.is_file()

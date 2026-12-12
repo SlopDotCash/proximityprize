@@ -42,6 +42,17 @@ class CbPostArguments(unittest.TestCase):
                     result = self.assert_refused(*args)
                     self.assertNotIn("classes 0", result.stdout)
 
+    def test_hit_masks_and_counts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "hits"
+            for line in ("HIT 1 1 1 1 2 100", "HIT 1 1 1 1 1 4",
+                         "HIT 1 1 1 1 2 -1", "HIT 2 1 1 1 2 4"):
+                path.write_text(line)
+                self.assert_refused("8", "2", "17", "2", str(path))
+            path.write_text("")
+            # 73 divides one common Miller-Rabin base but is prime.
+            self.assertEqual(self.run_probe("8", "2", "73", "10", str(path)).returncode, 0)
+
     def test_valid_empty_input_still_runs(self):
         with tempfile.TemporaryDirectory() as directory:
             empty = Path(directory) / "empty.txt"

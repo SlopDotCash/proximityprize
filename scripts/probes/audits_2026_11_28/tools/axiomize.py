@@ -20,12 +20,16 @@ if lo < 1 or lo > hi:
     sys.exit(f"need 1 <= LO <= HI, got LO={lo} HI={hi}")
 if os.path.realpath(src) == os.path.realpath(dst):
     sys.exit(f"DST must differ from SRC, refusing to overwrite {src}")
-if os.path.isdir(dst):
-    sys.exit(f"DST is a directory: {dst}")
+if os.path.lexists(dst) and (
+        os.path.islink(dst) or not os.path.isfile(dst) or os.stat(dst).st_nlink > 1):
+    sys.exit(f"DST must be an unlinked regular file: {dst}")
 try:
-    lines = open(src).read().split('\n')
-except OSError as error:
+    with open(src, encoding="utf-8") as source:
+        lines = source.read().split('\n')
+except (OSError, UnicodeError) as error:
     sys.exit(f"cannot read SRC {src}: {error}")
+if lo > len(lines) - (lines[-1] == ""):
+    sys.exit(f"LO is beyond the final source line: {lo}")
 TOP = re.compile(r'^(theorem|lemma|private theorem|private lemma|protected theorem|protected lemma|'
                  r'def|private def|noncomputable def|private noncomputable def|noncomputable|abbrev|'
                  r'instance|structure|class|end|section|namespace|open|variable|set_option|#print|'

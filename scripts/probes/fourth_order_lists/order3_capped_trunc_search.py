@@ -160,14 +160,14 @@ def main():
         sys.exit("usage: order3_capped_trunc_search.py RATE BUDGET MLO MHI WLO WHI CLO CHI VMAX [JOBS]")
     try:
         den, bkey = int(argv[0]), argv[1]
+        if bkey != "bls" and (not bkey.isdecimal() or int(bkey) < 128):
+            sys.exit(f"BUDGET must be 'bls' or an integer exponent >= 128, got {bkey!r}")
         mlo, mhi, wlo, whi, clo, chi, vmax = map(int, argv[2:9])
         jobs = int(argv[9]) if len(argv) > 9 else 3
     except ValueError:
         sys.exit(f"RATE, the windows, VMAX and JOBS must be integers, got {argv!r}")
     if den not in (2, 4, 8, 16):
         sys.exit(f"RATE must be one of 2, 4, 8, 16, got {den}")
-    if bkey != "bls" and not (bkey.isdigit() and int(bkey) >= 128):
-        sys.exit(f"BUDGET must be 'bls' or an integer exponent >= 128, got {bkey!r}")
     if mlo < 1 or mlo > mhi or wlo < 0 or wlo > whi or clo < 0 or clo > chi or vmax < 0:
         sys.exit(f"need 1 <= MLO <= MHI, 0 <= WLO <= WHI, 0 <= CLO <= CHI and VMAX >= 0, "
                  f"got m=[{mlo},{mhi}] W=[{wlo},{whi}] c=[{clo},{chi}] vmax={vmax}")

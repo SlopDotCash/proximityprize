@@ -85,8 +85,8 @@ if __name__ == "__main__":
         sys.exit(f"n must be a power of two in [2, 2^27], got {n}")
     if not 0 <= k < n:
         sys.exit(f"need 0 <= k < n, got k={k} n={n}")
-    if r < 0:
-        sys.exit(f"r must be non-negative, got {r}")
+    if not 0 <= r <= n - k:
+        sys.exit(f"need 0 <= r <= n-k, got {r}")
     if nrec < 1:
         sys.exit(f"records must be positive, got {nrec}")
     try:
@@ -97,9 +97,11 @@ if __name__ == "__main__":
     if not recs:
         sys.exit(f"census file has no records: {fn}")
     for rec in recs[:nrec]:
-        if not isinstance(rec, dict) or not isinstance(rec.get('w'), list) \
-                or len(rec['w']) != n or 'L' not in rec \
-                or not isinstance(rec.get('apolar'), dict) or 'd1' not in rec['apolar']:
+        if (not isinstance(rec, dict) or not isinstance(rec.get('w'), list)
+                or len(rec['w']) != n or any(type(x) is not int for x in rec['w'])
+                or type(rec.get('L')) is not int or rec['L'] < 0
+                or not isinstance(rec.get('apolar'), dict)
+                or type(rec['apolar'].get('d1')) is not int or rec['apolar']['d1'] < 0):
             sys.exit(f"malformed census record (need w of length {n}, L, apolar.d1): {rec!r}")
     C = Census(n, k)
     N = n - k
