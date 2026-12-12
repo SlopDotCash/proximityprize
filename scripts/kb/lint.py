@@ -450,6 +450,7 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
 
     errors: list[str] = []
     quote: str | None = None
+    block_indent: int | None = None
     for line_number, line in enumerate(lines, 1):
         if quote is not None:
             # Continuation of a multi-line quoted scalar: scalar
@@ -457,24 +458,53 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
             if _quote_close_index(line, quote, 0) != -1:
                 quote = None
             continue
+        indent = len(line) - len(line.lstrip(" \t"))
+        if block_indent is not None:
+            # Block-scalar content is literal text, however field-shaped
+            # it reads ("nested: text: literal"); it ends at the first
+            # non-blank line dedented to the header's level or above.
+            if not line.strip() or indent > block_indent:
+                continue
+            block_indent = None
         stripped = line.strip()
-        if (
-            not stripped
-            or stripped == "---"
-            or stripped.startswith("#")
-            or line.startswith(" ")
-            or line.startswith("-")
-        ):
+        if not stripped or stripped == "---" or stripped.startswith("#"):
             # A YAML comment line is not a field, however many colons its
             # prose carries ("# note: see: this").
+            continue
+        # A nested mapping field or a sequence item's mapping field is
+        # still a plain scalar field: `  title: Foo: Bar` and
+        # `- name: Foo: Bar` are the same invalid YAML as the top-level
+        # spelling, so strip sequence markers instead of skipping every
+        # indented or dash-led line (which also hid block-scalar state).
+        content = stripped
+        while content == "-" or content.startswith(("- ", "-\t")):
+            content = content[1:].lstrip(" \t")
+        if not content or content.startswith("#"):
+            continue
+        if content.startswith(("[", "{")):
+            # A sequence item can itself be a flow collection.
+            continue
+        quote = _open_quote(content)
+        if quote is not None:
+            # A quoted list item may wrap across several lines, just
+            # like a quoted field value.
+            continue
+        if _BLOCK_HEADER.fullmatch(content):
+            block_indent = indent
             continue
         # Split like the frontmatter parser: a quoted key may itself
         # contain ': ' (`"a: b": "c: d"`), and splitting on the first
         # colon read the value as `b": "c: d` and flagged a quoted field.
-        split = _split_yaml_field(line)
+        split = _split_yaml_field(content)
         if split is None:
             continue
         key, value = split
+        if _BLOCK_HEADER.fullmatch(value):
+            # Content must out-indent the key itself, which for a
+            # sequence item (`- notes: |`) sits past the dash, so a
+            # sibling key aligned under it ends the block.
+            block_indent = indent + (len(stripped) - len(content))
+            continue
         quote = _open_quote(value)
         if quote is not None:
             continue

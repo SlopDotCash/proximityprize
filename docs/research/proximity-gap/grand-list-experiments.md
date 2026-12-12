@@ -120,8 +120,8 @@ the current formal intervals are in [the bracket theorem](../../../ArkLib/Resear
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,492,500 | 524,287,967 |
-| 1/4 | 599,398,454 | 794,820,609 |
+| 1/2 | 350,496,588 | 524,287,967 |
+| 1/4 | 599,408,703 | 794,820,609 |
 | 1/8 | 763,031,255 | 931,135,489 |
 | 1/16 | 869,432,576 | 1,002,438,657 |
 
@@ -135,15 +135,19 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-At [half rate](height-half.md), the leading coefficient controls high
-contact for linear equations. For quadratics the [joint discriminant bound](mixed-half.md)
+At [half rate](stronger-linear-half.md), weighted site orders refine
+[the leading coefficient bound](height-half.md) on high contact for
+linear equations. For quadratics the [joint discriminant bound](mixed-half.md)
 controls two multiplicities and a [fixed set](vertical-half.md) forces a
 common factor in the site variable.
 The [population estimate](tight-quadratics.md) for solutions nearly
 exhausting their contact allowance and [the linear-factor estimate](linear-hit-moment.md)
-are separate. At [quarter rate](long-quarter.md) [Newton polygons](newton-quarter.md)
-and [common graded orders](graded-hit-orders.md) handle high contact
-together with [a cubic coefficient](cubic-hit-moment.md).
+are separate. At [quarter rate](quadratic-trace.md) the
+[Hankel determinant](amplified-hankel.md) gives high multiplicity.
+When all three determinants vanish, counting poles on the two
+branches separately controls the Taylor graph. The [previous proof](long-quarter.md)
+uses [Newton polygons](newton-quarter.md), [common graded orders](graded-hit-orders.md)
+and [a cubic coefficient](cubic-hit-moment.md).
 The [four-cap calculation](four-cap-graph.md) gives a separate
 direct count at low graded degree. The [shifted](shifted-quarter.md) and
 [weighted discriminant](weighted-quarter.md) estimates handle
@@ -161,12 +165,21 @@ and [indicial bounds](indicial-list.md) give additional estimates
 under different hypotheses.
 The [multiaffine obstruction](multiaffine-contact.md) rules out
 one proposed higher-order interpolation space even for two words.
+The [stopped quotient](stopped-quotient.md) retains a final rank
+and [a content estimate](top-cubic-hit.md) handles two cubic cases.
 [Third-order interpolation](third-moment-orders.md) supplies a conditional
 quarter-rate count when every distribution has concentrated hits.
 A [common set of Laurent patterns](common-laurent-lists.md) across
 31 primes cannot improve any of these four upper endpoints.
 At sixteenth rate, [four coset moments](sixteenth-coset-moments.md)
 constrain witnesses under additional centre and separation assumptions.
+[Punctured fibres](separated-cosets.md) show why periodic pairs are
+hard to force. A different [sparse ratio restriction](moving-poles.md)
+applies to sublists at larger agreement counts.
+The BLS scalar prime admits [a field-specific Laurent bound](bls-laurent-256.md)
+for one fixed order-256 family per size at eighth rate and
+[an opposite-value bound](bls-opposite-separation.md) for the fixed
+half-rate pole profile. Both concern restricted constructions.
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a
@@ -175,7 +188,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350492500,524287870]$. A candidate first failure $e$ still requires
+$[350496588,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not

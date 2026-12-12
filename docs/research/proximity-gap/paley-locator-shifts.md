@@ -21,6 +21,10 @@ $$
   [both named primes](new-quotient.md#the-two-named-prime-fields).
   The same good shifts work **simultaneously** for all $D,t,C,y$.
 
+For the full grid the [partition argument](paley-grid-partition.md)
+improves the universal count and gives an explicit norm bound at
+every pair of shifts with distinct centers and uniform support laws.
+
 Thus (1) gives the full nonzero field as the label set. By the
 [locator identity](paley-locator-exchange.md#the-coding-interpretation)
 the unpadded MCA pair has exactly $p-1$ bad scalars at $h-t$ errors

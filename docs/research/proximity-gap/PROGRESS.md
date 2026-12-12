@@ -1,5 +1,62 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate contact and restricted constructions.**
+The [written half-rate floor](stronger-linear-half.md) is **350,496,588**
+for every positive width and injective grid of length $2^{30}$ over
+$p\ge P_{\rm BLS}$. A two-preimage bound replaces a failed injection.
+The [stopped comparison](stopped-quotient.md) separately keeps the last
+local rank and has a Lean proof of the dimension implication.
+[Two weight-thirteen cubics](top-cubic-hit.md) admit a common
+quarter-rate contact bound.
+
+At the BLS scalar prime, the [fixed half-rate pole family](bls-opposite-separation.md)
+has optimal gain 131, and the [order-256 Laurent family](bls-laurent-256.md)
+at eighth rate first fails at 931,135,489 errors under the stated
+parameter restrictions. Neither determines an unrestricted crossing.
+[Moving poles](moving-poles.md) and [separated cosets](separated-cosets.md)
+constrain proposed descriptions of large lists.
+
+**2026-12-12 · Quadratic Taylor graphs at quarter rate.**
+The [written first-failure floor](quadratic-trace.md) is **599,408,703**
+on injective grids of length $2^{30}$ at every positive width for
+$p\ge P_{\rm BLS}$. The arithmetic replay covers 604 terminal cases.
+[HankelMultiplicity.shifted](../../../ArkLib/Research/ProximityGap/Frontier/HankelMultiplicity.lean)
+proves the recurrence-to-ideal-power implication in Lean. The
+[nonvanishing test](amplified-hankel.md) and the count with separate
+pole orders remain written proofs. The exact threshold is open.
+
+**2026-12-12 · Eliminating the last derivative in Grand MCA.**
+At quarter rate the [written first-failure floor](mca-quarter-cleared.md)
+reaches **588,088,325** for length $2^{30}$ on injective grids over
+primes at least the BLS scalar prime, at every positive width.
+Eliminating the third derivative on the regular locus permits 25 times
+the local interpolation order for two degree-eleven cases. The certificate
+covers 64,360 triples and 579 signed orders. The threshold remains open.
+
+**2026-12-12 · Two extra budgets at rate one eighth and an odd-exponent boundary.**
+At length $2^{30}$ the [saturated two-head count](saturated-all-dimensions.md)
+gives first failure **581,610,156** at both **1,163,220,312** and
+**1,163,220,313**. The [even-exponent proof](saturated-dyadic-supplement.md)
+extends the count through the stated interval for every dimension from two
+to $(n+2)/3$. At odd exponents the [first budget](margin-one.md)
+depends on split locators, and the [second budget](margin-one-second.md)
+has first failure $(5n+20)/12$ at quarter rate. A
+[projective test](margin-one-projective.md) treats the smaller rates.
+Lean verifies the occupancy, tight-pair and intersection arguments.
+The extraction and operational applications are written proofs.
+
+**2026-12-12 · Restrictions on list and Paley counterexamples.**
+The [short annihilator argument](short-apolar-lists.md) and its
+[height refinement](short-apolar-height-transfer.md) give a restricted
+threshold at two extra agreements in a large-characteristic window.
+[Resampling](short-apolar-resampling.md) extends the result to degree
+$n^\beta$ for each fixed $0<\beta<2/9$.
+For Paley, [pencils in the pair plane](paley-pencil-variance.md) turn
+persistent bias into two approximate eigenvectors on a large subrectangle
+above exponent $1/3$. Lean verifies the signed variance and local transfer
+lemmas. The [resampling estimates](paley-pencil-resampling.md) leave
+cancellation at the original center open.
+
 **2026-12-12 · Projected coefficients at quarter rate.**
 At length $2^{30}$, the [written list first-failure floor](long-quarter.md)
 is **599,398,454** on all injective grids at every positive width
@@ -215,6 +272,29 @@ whenever the budget is smaller than the field. At tolerance $2^{-128}$,
 also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
+
+**2026-12-12 · Pointwise Paley estimate at both named primes.**
+At grid order $2^{30}$, [splitting the grid](paley-grid-partition.md)
+gives normalized Paley operator norm **below $3/4$** for every
+pair of prescribed-product locator laws with distinct affine centers,
+counting support multiplicities. All nonzero off-grid points are
+allowed. The two uniform lower bounds on the number of distinct values
+exceed $1.16\cdot10^{18}$ and $1.20\cdot10^{18}$, respectively.
+The proof is written. Lean checks seven finite steps and an exact
+verifier checks the constants, divisor lists and 32 smaller splitting
+laws. These results concern the specified list and MCA families.
+The unrestricted conjecture remains open.
+
+**2026-12-12 · Weighted traces and periodic locator values.**
+The [rectangular trace](paley-rectangular-trace.md) lowers the
+sufficient length for shifted geometric progressions to
+$p^{17/52+\epsilon}$ with arbitrary bounded first weight and a
+linear phase in the second exponent. For prescribed-product list
+and MCA labels at distinct centers, the ordinary Paley mean saves
+a power for grid order $h\ge p^{17/104+\epsilon}$, uniformly in the
+evaluation points. Lean checks five finite steps, including the
+trace inequality. The probe checks 58 level sets. The analytic
+arguments and subgroup alternative are written.
 
 **2026-12-12 · Full locator sets on both named fields.**
 At $h=2^{30}$, [more than 99% of nonzero off-grid points](paley-locator-shifts.md)
