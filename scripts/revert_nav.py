@@ -3,6 +3,19 @@ import sys
 from html.parser import HTMLParser
 
 
+def _attributes(attrs):
+    """Attribute dict with HTML's duplicate rule: the first occurrence wins.
+
+    A plain dict keeps the last, so a duplicated id/href/rel was read as the
+    value the browser ignores -- a real nav went unrecognised and a
+    shadowed one counted.
+    """
+    result = {}
+    for key, value in attrs:
+        result.setdefault(key, value)
+    return result
+
+
 class _NavSpans(HTMLParser):
     """Locate the real injected nav blocks and global_nav.css links.
 
@@ -39,7 +52,7 @@ class _NavSpans(HTMLParser):
         return self._line_starts[line - 1] + column
 
     def handle_starttag(self, tag, attrs):
-        attributes = dict(attrs)
+        attributes = _attributes(attrs)
         if tag == "link" and self._nav_start is None:
             href = attributes.get("href") or ""
             if (href.endswith("global_nav.css")
@@ -59,7 +72,7 @@ class _NavSpans(HTMLParser):
         # A self-closing nav div is a complete (empty) block; other
         # self-closing tags inside a block do not change its depth.
         if (tag == "div" and self._nav_start is None
-                and dict(attrs).get("id") == "arklib-global-nav"):
+                and _attributes(attrs).get("id") == "arklib-global-nav"):
             start = self._offset()
             self.spans.append((start, start + len(self.get_starttag_text())))
         elif tag == "link":
