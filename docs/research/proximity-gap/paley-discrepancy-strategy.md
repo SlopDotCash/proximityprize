@@ -196,6 +196,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [amplification argument](paley-affine-amplification.md) gives operator norm savings in a common chart for two sets of bounded doubling and product of sizes above $p^{1/2+\epsilon}$. With one such set a concentration argument reaches below the balanced cube-root scale against arbitrary partners. There are also results for two different projective charts. Arbitrary source sets may expand too much under the required steps. The approach leaves that case open.
 
+### 29. Charge all the large overlaps at once
+
+**Proposal.** In the affine argument the concentrated part of the partner may meet many translates of the source progression. Use a difference between two partner points in a short cell as the step. A cluster of translates has a mixed ratio count that can be estimated without applying an individual discrepancy bound to every translate.
+
+**Outcome.** The [mixed slope calculation](paley-mixed-slopes.md) balances the two contributions at $mn=p^{5/8}$ for one bounded-doubling set and an arbitrary partner. With two structured sets, [choosing the ratio of the amplification steps](paley-optimized-steps.md) independently of the original placement reaches $p^{1/6+\epsilon}$ for some pairs of directions. Aligned progressions do not gain from the ratio. Neither argument produces the required supply of steps on an arbitrary sparse source.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
