@@ -144,6 +144,7 @@ import ArkLib.Research.ProximityGap.Frontier.BGKMultiplicativeInput
 import ArkLib.Research.ProximityGap.Frontier.BadScalarsEqPinned
 import ArkLib.Research.ProximityGap.Frontier.BalancedCountConcrete
 import ArkLib.Research.ProximityGap.Frontier.BallDisjointUniqueDecoding
+import ArkLib.Research.ProximityGap.Frontier.BandedQuotient
 import ArkLib.Research.ProximityGap.Frontier.BesselDeviationLower
 import ArkLib.Research.ProximityGap.Frontier.BhSidonClosure
 import ArkLib.Research.ProximityGap.Frontier.BhSidonListBridge
@@ -706,6 +707,7 @@ import ArkLib.Research.ProximityGap.Frontier.JohnsonJetDimension
 import ArkLib.Research.ProximityGap.Frontier.JohnsonJetRoom
 import ArkLib.Research.ProximityGap.Frontier.JohnsonQuarticDomain
 import ArkLib.Research.ProximityGap.Frontier.JohnsonQuarticMca
+import ArkLib.Research.ProximityGap.Frontier.JointHitOrders
 import ArkLib.Research.ProximityGap.Frontier.JointLocatorRounding
 import ArkLib.Research.ProximityGap.Frontier.JointMinorGram
 import ArkLib.Research.ProximityGap.Frontier.JointMinorNorm

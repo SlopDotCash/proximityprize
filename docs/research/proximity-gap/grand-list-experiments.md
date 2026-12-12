@@ -116,8 +116,9 @@ an entire power of $k$ from the regular count.
 [Short intersections](syndrome-depth.md) replace the search over one
 support per message by a dimension bound and a count of distinct linear
 lifts. [Lean now checks the minimal-support criterion](syndrome-depth.md#what-lean-proves)
-directly for the library list size. At the next half-rate integer, [greedy selection](shift-half.md)
-cuts the bound to 3,376. [Compatible deformations](list-deformation-line.md)
+directly for the library list size. At 350,504,916 half-rate errors, [greedy selection](shift-half.md)
+cut the bound to 3,376. The stronger [joint estimate](simultaneous-half.md)
+now proves safety at that count. [Compatible deformations](list-deformation-line.md)
 and [the terminal plane](short-syndrome-plane.md) identify ranges where
 one-dimensional intersections suffice. Searching these intersections
 still exceeds the available computations at the designated length.
@@ -131,8 +132,8 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,504,916 | 524,287,967 |
-| 1/4 | 599,590,325 | 794,820,609 |
+| 1/2 | 350,535,227 | 524,287,967 |
+| 1/4 | 599,597,625 | 794,820,609 |
 | 1/8 | 763,069,245 | 931,135,489 |
 | 1/16 | 869,444,254 | 1,002,438,657 |
 
@@ -146,7 +147,10 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-At [half rate](shift-half.md) averaging punctures on a fixed irreducible
+At half rate [simultaneous site orders](simultaneous-half.md) use the first
+two derivatives on the same hits. [Grade intervals](banded-half.md)
+reduce the loss from using different terminal support bounds.
+[Averaging punctures](shift-half.md) on a fixed irreducible
 branch limits the population loss. A [tighter contact allowance](short-half.md) pays for a
 larger height threshold. [Stopping three quotient chains early](stopped-half.md)
 improves the [weighted comparison](stronger-linear-half.md) and
@@ -155,7 +159,8 @@ controls two multiplicities and a [fixed set](vertical-half.md) forces a
 common factor in the site variable.
 The [population estimate](tight-quadratics.md) for solutions nearly
 exhausting their contact allowance and [the linear-factor estimate](linear-hit-moment.md)
-are separate. At [quarter rate](twenty-nine-quarter.md), a cubic denominator in a
+are separate. At quarter rate the [base-point correction](base-point-quarter.md) reduces
+the Hankel charge. A [cubic denominator](twenty-nine-quarter.md) in a
 fourth differential invariant allows primary multiplicity 29. The
 [previous schedule](thirty-quarter.md) used multiplicity thirty. The [missed-site argument](leading-cubic-hit.md),
 [stopped cubic](stopped-cubic.md) and [second coefficient](second-trace.md)
@@ -210,7 +215,8 @@ restricted cutoff. [Square classes](list-square-classes.md) strengthen the
 [power-class bounds](list-power-classes.md) that constrain
 arbitrary lists at one more agreement than each common construction.
 [A fourth-moment estimate](list-pair-products.md) gives quadratic
-product growth even at the construction counts.
+product growth even at the construction counts. [Shared roots and jets at infinity](list-pair-tails.md)
+strengthen it and bound the number of exceptional translations.
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a
@@ -219,7 +225,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350504070,524287870]$. A candidate first failure $e$ still requires
+$[350535227,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not

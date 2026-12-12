@@ -20,6 +20,16 @@ also supplies no numerical contradiction here. The
 [joint norm proof](dyadic-joint-norm.md) instead uses an independent
 divisibility at two for every missing conductor. This strengthens the
 ramification bound and still allows unramified ends.
+**2026-12-12 · A second derivative used only once loses too much.**
+At 723,206,598 half-rate agreements the Middle comparison at
+$(3,9,2,15)$ with lower excess 4341439110 has normalized floor
+$-13843$. Even with a stop at 1450 and the whole grade interval
+15–51, the single price 381 and intercept $64000+9\cdot381$
+give a negative endpoint at contact eight. Retaining the threshold
+at contact ten in the [initial orders](simultaneous-half.md) makes
+both endpoints positive. At 723,206,597 agreements the
+[degree-ten estimate](affine-ten-half.md) fails a separate check
+at grade 36. This refutes the fixed schedule only.
 
 ## 2026-12-12 · Maximum apolar degree still admits a large list
 

@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Joint hit orders and a smaller Hankel charge.**
+The [half-rate written proof](simultaneous-half.md) gives first failure
+at least 350,535,227 and the [quarter-rate proof](base-point-quarter.md)
+gives at least 599,597,625. Both cover all injective grids of length
+$2^{30}$, positive widths and primes at least $P_{\rm BLS}$.
+Lean checks [joint order arithmetic](../../../ArkLib/Research/ProximityGap/Frontier/JointHitOrders.lean)
+and the [stopped comparison](../../../ArkLib/Research/ProximityGap/Frontier/BandedQuotient.lean)
+for supplied inputs. The geometric and numerical arguments are written.
+[Shared anchor roots](list-pair-tails.md) give a separate restriction
+on over-budget lists. The exact boundaries remain open.
+
 **2026-12-12 · Two quarter-rate MCA bounds.**
 At the second prime, [dividing each translated coefficient](mca-center-layers.md)
 and testing common factors at several orders raises the written first-failure
