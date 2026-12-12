@@ -224,7 +224,15 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
     errors: list[str] = []
     for line_number, line in enumerate(lines, 1):
         stripped = line.strip()
-        if not stripped or stripped == "---" or line.startswith(" ") or line.startswith("-"):
+        if (
+            not stripped
+            or stripped == "---"
+            or stripped.startswith("#")
+            or line.startswith(" ")
+            or line.startswith("-")
+        ):
+            # A YAML comment line is not a field, however many colons its
+            # prose carries ("# note: see: this").
             continue
         if ":" not in line:
             continue
