@@ -109,9 +109,16 @@ def parse_frontmatter(
     # A paper page saved with CRLF (or CR) endings has the same frontmatter;
     # without this the delimiters never match and every field reads missing.
     text = text.replace("\r\n", "\n").replace("\r", "\n")
+    # A UTF-8 BOM (common from Windows editors) is not part of the
+    # delimiter, and the closing delimiter may be the last line of the
+    # file with no trailing newline or body after it; both are the same
+    # frontmatter, not a page with every field missing.
+    text = text.removeprefix("\ufeff")
     if not text.startswith("---\n"):
         return {}
     end = text.find("\n---\n", 4)
+    if end == -1 and text.endswith("\n---"):
+        end = len(text) - len("\n---")
     if end == -1:
         return {}
     block = text[4:end]
@@ -306,8 +313,11 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
 
         text = paper_path.read_text(encoding="utf-8")
         normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+        normalized = normalized.removeprefix("\ufeff")
         if normalized.startswith("---\n"):
             frontmatter_end = normalized.find("\n---\n", 4)
+            if frontmatter_end == -1 and normalized.endswith("\n---"):
+                frontmatter_end = len(normalized) - len("\n---")
             if frontmatter_end == -1:
                 errors.append(f"Paper page has unterminated frontmatter: {paper_path.relative_to(REPO_ROOT)}")
             else:
