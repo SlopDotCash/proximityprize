@@ -49,6 +49,10 @@ def main():
         sys.exit(f"N, d and q must be integers, got {sys.argv[1:]!r}")
     if d < 1 or 3 * d > N:
         sys.exit(f"need 1 <= d and 3d <= N for three disjoint fibres, got N={N} d={d}")
+    # The cyclotomic basis in rt_lib.Cyc and the odd affine multipliers
+    # both assume that N is a power of two.
+    if N & (N - 1):
+        sys.exit(f"N must be a power of two, got {N}")
     if q is None:
         q = find_prime(N)
     elif not is_prime(q) or q % N != 1:

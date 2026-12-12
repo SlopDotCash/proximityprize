@@ -27,7 +27,7 @@ class CensusChar0Arguments(unittest.TestCase):
         return result
 
     def test_invalid_arguments_refused(self):
-        for args in [("8", "3", "97"), ("8", "0"), ("8", "2", "91"),
+        for args in [("6", "2", "13"), ("8", "3", "97"), ("8", "0"), ("8", "2", "91"),
                      ("8", "2", "101"), ("8", "2", "97", "EXTRA"), ("x", "2")]:
             with self.subTest(args=args):
                 result = self.assert_refused(*args)

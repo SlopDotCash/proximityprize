@@ -28,6 +28,15 @@ class AnchorProfileArguments(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         return result
 
+    def test_import_does_not_read_caller_arguments(self):
+        result = subprocess.run(
+            [sys.executable, "-c", "import runpy, sys; runpy.run_path(sys.argv[1])",
+             str(PROBE), "unexpected", "caller", "arguments"],
+            capture_output=True, text=True, timeout=60, cwd=ROOT,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "")
+
     def test_invalid_arguments_refused(self):
         for args in [(), ("bogus",), ("half", "1", "EXTRA"), ("half", "abc"),
                      ("half", "0"), ("quarter", "-5")]:
