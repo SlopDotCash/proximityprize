@@ -64,10 +64,19 @@ NEXT_COMMAND = re.compile(
 NAME_SHAPED = re.compile(r"[\w'!?«».]+")
 
 
+# Whitespace and punctuation within «…» are part of the same component.
+IMPORT_TOKEN = re.compile(r"(?:«[^»\n]*»|\S)+")
+QUOTED_PART = re.compile(r"«[^»\n]*»")
+
+
+def module_component(part: str) -> str:
+    if "." in part or any(char.isspace() for char in part):
+        return f"«{part}»"
+    return part
+
+
 def module_name(path: str) -> str:
-    return ".".join(
-        f"«{part}»" if "." in part else part
-        for part in path.removesuffix(".lean").split("/"))
+    return ".".join(module_component(part) for part in path.removesuffix(".lean").split("/"))
 
 
 def imports(text: str) -> list[str]:
@@ -86,7 +95,7 @@ def imports(text: str) -> list[str]:
         match = IMPORT.match(line)
         if not match:
             continue
-        tokens = match.group(1).split()
+        tokens = IMPORT_TOKEN.findall(match.group(1))
         if tokens and tokens[0] == "all":
             tokens = tokens[1:]
         found.extend(tokens)
@@ -98,10 +107,10 @@ def imports(text: str) -> list[str]:
                 continue
             if NEXT_COMMAND.match(stripped):
                 break
-            tokens = stripped.split()
+            tokens = IMPORT_TOKEN.findall(stripped)
             if tokens and tokens[0] == "all":
                 tokens = tokens[1:]
-            if not all(NAME_SHAPED.fullmatch(token) for token in tokens):
+            if not all(NAME_SHAPED.fullmatch(QUOTED_PART.sub("Q", token)) for token in tokens):
                 break
             found.extend(tokens)
             cursor += 1
@@ -131,10 +140,10 @@ def local_import_target(token: str) -> str | None:
         if text[index] == "«":
             end = text.find("»", index + 1)
             inner = "" if end < 0 else text[index + 1:end]
-            if end < 0 or not inner or any(ch.isspace() for ch in inner):
+            if end < 0 or not inner:
                 well_formed = False
                 break
-            parts.append(inner)
+            parts.append(module_component(inner))
             index = end + 1
         else:
             end = index
@@ -165,7 +174,7 @@ def local_import_target(token: str) -> str | None:
         return None
     if not well_formed:
         return text
-    return ".".join(f"«{part}»" if "." in part else part for part in parts)
+    return ".".join(parts)
 
 
 def pinned_blobs(revision: str) -> dict[str, str]:

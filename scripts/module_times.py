@@ -89,7 +89,9 @@ def is_module(target: str) -> bool:
     for part in _components(target):
         if len(part) > 1 and part.startswith("«") and part.endswith("»"):
             part = part[1:-1]
-        elif "«" in part or "»" in part:
+            if "»" in part:
+                return False
+        elif "«" in part or "»" in part or any(c.isspace() for c in part):
             return False
         if not part or part in (".", "..") or any(c in part for c in "/\\\0"):
             return False
@@ -181,24 +183,10 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
         return None
     modules = table.get("modules")
     if not isinstance(modules, dict) or not all(
-        isinstance(module, str) and module and _valid_entry(entry)
+        isinstance(module, str) and is_module(module) and _valid_entry(entry)
         for module, entry in modules.items()
     ):
         return None
-    for entry in table["modules"].values():
-        if not isinstance(entry, dict):
-            return None
-        seconds = entry.get("seconds")
-        decimals = entry.get("decimals")
-        if (
-            isinstance(seconds, bool)
-            or not isinstance(seconds, (int, float))
-            or not math.isfinite(seconds)
-            or seconds < 0
-        ):
-            return None
-        if isinstance(decimals, bool) or not isinstance(decimals, int) or decimals < 0:
-            return None
     return table
 
 
@@ -214,7 +202,7 @@ def update_table(
     modules = {
         module: entry
         for module, entry in sorted(modules.items())
-        if (root / source_path(module)).is_file()
+        if is_module(module) and (root / source_path(module)).is_file()
     }
     return {"schema_version": SCHEMA_VERSION, "commit": commit, "modules": modules}
 
