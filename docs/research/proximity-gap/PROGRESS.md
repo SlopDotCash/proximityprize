@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Projection and the residual fourth-order population.**
+At 722,000,000 half-rate agreements a [single lower-order equation](compressed-eliminant.md)
+captures one alternative. Its solutions and the other
+[exceptional populations](eliminant-population.md) use less than 5%
+of the minimum sponsor budget. An overflow forces a single regular
+fourth-order factor with more than $2.95\cdot10^{37}$ residual
+solutions. Lean checks the eliminant prices and aggregation from
+degree estimates. [Moving tangent spaces](varying-secants.md) give
+order obstructions at all four rates. The [half-rate quotient](quotient-escape.md)
+has exact optima at three primes in its specified family. The
+unrestricted first-failure intervals are unchanged.
+
 **2026-12-12 · Signed cuts at half rate.**
 For $n=2^{30}$, any injective grid over a prime field $p\ge P_{\rm BLS}$
 and every positive width, [signed quotient cuts](signed-half.md)

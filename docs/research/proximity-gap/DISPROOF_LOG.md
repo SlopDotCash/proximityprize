@@ -1,5 +1,16 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Slack in a resultant bound and in a pole construction
+
+In the [eliminant weight calculation](compressed-eliminant.md#sharing-two-degree-budgets)
+the least pointwise last-degree price is too low to substitute the
+upper bound on the last degree. The aggregate coefficient would be
+negative. Raising that price to four times the excess price gives
+the verified weight cap 45,073. On the construction side, pooling
+different path profiles and freely changing the two exceptional
+fibres [cannot improve](quotient-escape.md) the BLS pole example
+within the stated family.
+
 ## 2026-12-12 · Two limits on the signed half-rate schedule
 
 At $A=723130000$, using the rule in [the signed test](signed-half.md)
