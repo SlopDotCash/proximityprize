@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 from common import (
@@ -42,7 +43,9 @@ def compare_text(name: str, expected: str, actual_path: Path) -> list[str]:
 
     try:
         actual = actual_path.read_text(encoding="utf-8")
-    except (FileNotFoundError, UnicodeDecodeError):
+    except (OSError, UnicodeDecodeError):
+        # Missing, or a directory squatting on the path: stale output
+        # to regenerate, not a traceback.
         actual = None
     if actual == expected:
         return []
@@ -65,8 +68,9 @@ def compare_payload(name: str, expected: dict[str, object], actual_path: Path) -
 
     try:
         actual = load_json(actual_path)
-    except (FileNotFoundError, ValueError):
-        # Missing or malformed (including duplicate-key) generated JSON is
+    except (OSError, ValueError, RecursionError):
+        # Missing, a directory squatting on the path, or malformed
+        # (including duplicate-key and deeply nested) generated JSON is
         # stale output to regenerate, not a traceback.
         actual = None
     if actual == expected:
@@ -75,6 +79,10 @@ def compare_payload(name: str, expected: dict[str, object], actual_path: Path) -
         f"{actual_path.relative_to(REPO_ROOT)} is out of date; regenerate it with "
         f"`uv run --no-project --python 3.12 python ./scripts/kb/{name}`."
     ]
+
+
+class RefreshRefused(RuntimeError):
+    """A local catalog cannot be refreshed without touching another path."""
 
 
 def refresh_untracked_catalog(path: Path, content: str) -> None:
@@ -95,16 +103,45 @@ def refresh_untracked_catalog(path: Path, content: str) -> None:
     for part in path.relative_to(REPO_ROOT).parts:
         cursor = cursor / part
         if cursor.is_symlink():
-            raise RuntimeError(
+            raise RefreshRefused(
                 f"Refusing to refresh untracked catalog through symlink: {cursor}"
             )
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8")
+    if path.is_file() and path.stat().st_nlink > 1:
+        # A hard-linked catalog is the same inode as another file:
+        # write_text would truncate that file, the same overwrite the
+        # symlink refusal above exists to prevent.
+        raise RefreshRefused(
+            f"Refusing to refresh hard-linked untracked catalog: {path}"
+        )
+    if path.exists() and not path.is_file():
+        raise RefreshRefused(f"Refusing to refresh non-regular catalog: {path}")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    except (FileExistsError, NotADirectoryError, IsADirectoryError) as error:
+        raise RefreshRefused(
+            f"Refusing to refresh untracked catalog {path}: {error}"
+        ) from error
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """Entry point."""
+    args = sys.argv[1:] if argv is None else argv
+    if args:
+        # No arguments are defined; refuse them instead of silently dropping
+        # a mistyped flag (including --help) and running anyway -- running
+        # refreshes untracked catalogs, so --help must not have side effects.
+        print("Usage: python3 scripts/kb/check_generated.py", file=sys.stderr)
+        return 2
 
+    try:
+        return _check()
+    except (OSError, ValueError, RuntimeError) as error:
+        print(f"Cannot check generated kb files: {error}", file=sys.stderr)
+        return 2
+
+
+def _check() -> int:
     expected_references = build_payload(DEFAULT_BIB_PATH)
     keys = sorted(expected_references["entries"])
     errors: list[str] = []
@@ -117,24 +154,32 @@ def main() -> int:
         )
     )
     expected_declarations = extract_declarations(DEFAULT_LEAN_ROOTS)
-    refresh_untracked_catalog(
-        DEFAULT_DECLARATIONS_JSON, json.dumps(expected_declarations, indent=2) + "\n"
-    )
-    refresh_untracked_catalog(DEFAULT_DEDUP_REPORT, build_report(expected_declarations) + "\n")
-    errors.extend(
-        compare_payload(
-            "extract_declarations.py",
-            expected_declarations,
+    # sort_keys like common.write_json, which regenerate.py writes this
+    # same payload through; insertion order here made the two commands
+    # rewrite each other's catalog with pure key-order churn.
+    # A refused refresh (symlink/hard-link/directory squat) is stale
+    # output to report alongside the comparisons below, not a
+    # traceback that hides every other result.
+    try:
+        refresh_untracked_catalog(
             DEFAULT_DECLARATIONS_JSON,
+            json.dumps(expected_declarations, indent=2, sort_keys=True) + "\n",
         )
-    )
-    errors.extend(
-        compare_text(
-            "find_dedup_candidates.py",
-            build_report(expected_declarations) + "\n",
-            DEFAULT_DEDUP_REPORT,
-        )
-    )
+    except RefreshRefused as error:
+        errors.append(str(error))
+    else:
+        errors.extend(compare_payload(
+            "extract_declarations.py", expected_declarations, DEFAULT_DECLARATIONS_JSON
+        ))
+    expected_report = build_report(expected_declarations) + "\n"
+    try:
+        refresh_untracked_catalog(DEFAULT_DEDUP_REPORT, expected_report)
+    except RefreshRefused as error:
+        errors.append(str(error))
+    else:
+        errors.extend(compare_text(
+            "find_dedup_candidates.py", expected_report, DEFAULT_DEDUP_REPORT
+        ))
 
     if errors:
         print("Knowledge base generated files are stale:")
