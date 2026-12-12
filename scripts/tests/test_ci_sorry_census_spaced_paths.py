@@ -11,6 +11,7 @@ substitution never checks ``find``'s exit status, so a ``find`` that fails
 partway (for example an unreadable ``ArkLib`` subdirectory) would scan a
 partial list and could still report 0 holes.
 """
+import json
 import os
 import shutil
 import subprocess
@@ -26,7 +27,8 @@ GIT = shutil.which("git")
 @unittest.skipIf(BASH is None or GIT is None, "bash and git are required")
 class CiSorryCensusSpacedPaths(unittest.TestCase):
     def run_census(
-        self, files, directories=(), unreadable_directories=(), stub_find=False
+        self, files, directories=(), unreadable_directories=(), stub_find=False,
+        extra_args=(),
     ):
         with tempfile.TemporaryDirectory(prefix="ci-sorry-census-test-") as tmp:
             root = Path(tmp)
@@ -63,14 +65,20 @@ class CiSorryCensusSpacedPaths(unittest.TestCase):
             for name in unreadable_directories:
                 (root / "ArkLib" / name).chmod(0o000)
             try:
-                return subprocess.run(
-                    [BASH, "scripts/ci-sorry-census.sh"],
+                result = subprocess.run(
+                    [BASH, "scripts/ci-sorry-census.sh", *extra_args],
                     cwd=root,
                     capture_output=True,
                     encoding="utf-8",
                     errors="replace",
                     env=env,
                 )
+                census = root / "census.json"
+                result.census = (
+                    json.loads(census.read_text(encoding="utf-8"))
+                    if census.exists() else None
+                )
+                return result
             finally:
                 # Restore permissions so TemporaryDirectory can clean up.
                 for name in unreadable_directories:
@@ -83,6 +91,21 @@ class CiSorryCensusSpacedPaths(unittest.TestCase):
         })
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("ArkLib/Has Space.lean:1:sorry", result.stdout)
+
+    def test_newline_path_is_one_hole_with_intact_json(self):
+        # The scan protocol was line-based, so a filename containing a
+        # newline split one hole into two fragments: the count doubled
+        # and the --json entry named a truncated, nonexistent file.
+        result = self.run_census(
+            {"Has\nNewline.lean": "theorem hidden : False := by sorry\n"},
+            extra_args=("--json", "census.json"),
+        )
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("1 live sorry/admit hole(s) found", result.stdout)
+        self.assertIn("ArkLib/Has\nNewline.lean:1:sorry", result.stdout)
+        self.assertEqual(result.census, [{
+            "file": "ArkLib/Has\nNewline.lean", "line": 1, "token": "sorry",
+        }])
 
     def test_spaced_path_without_holes_passes(self):
         result = self.run_census({

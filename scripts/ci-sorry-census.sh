@@ -36,7 +36,10 @@ done
 
 # ---------------------------------------------------------------------------
 # Strip comments from a Lean file and search for sorry/admit tokens.
-# Returns lines in the format: filename:line_number:token
+# Returns NUL-terminated records in the format: filename:line_number:token
+# (NUL, not newline: a tracked filename may itself contain a newline, and
+# a line-based protocol would split one hole into two fragments, inflate
+# the count, and corrupt the --json file field.)
 # ---------------------------------------------------------------------------
 scan_file() {
   local f="$1"
@@ -63,7 +66,7 @@ for m in token_re.finditer(text):
     if not live[m.start(1)]:
         continue
     line_no = text.count('\n', 0, m.start(1)) + 1
-    print(f'{path}:{line_no}:{m.group(1)}')
+    sys.stdout.write(f'{path}:{line_no}:{m.group(1)}\0')
 " "$f" "$REPO_ROOT/scripts"
 }
 
@@ -83,19 +86,22 @@ HOLES=()
 # subdirectory -- would scan a partial list and could report 0 holes for
 # files it never reached.
 FILE_LIST="$(mktemp)"
-trap 'rm -f "$FILE_LIST"' EXIT
+SCAN_OUT="$(mktemp)"
+trap 'rm -f "$FILE_LIST" "$SCAN_OUT"' EXIT
 if ! find ArkLib -name '*.lean' -print0 | sort -z > "$FILE_LIST"; then
   echo "ERROR: failed to enumerate ArkLib/*.lean files" >&2
   exit 1
 fi
 while IFS= read -r -d '' f; do
-  if ! scan_output="$(scan_file "$f")"; then
+  # Via a file, not command substitution: bash variables cannot hold the
+  # NUL record separators.
+  if ! scan_file "$f" > "$SCAN_OUT"; then
     echo "ERROR: failed to scan $f" >&2
     exit 1
   fi
-  while IFS= read -r line; do
+  while IFS= read -r -d '' line; do
     [[ -n "$line" ]] && HOLES+=("$line")
-  done <<< "$scan_output"
+  done < "$SCAN_OUT"
 done < "$FILE_LIST"
 
 if [[ -n "$JSON_OUT" ]]; then
