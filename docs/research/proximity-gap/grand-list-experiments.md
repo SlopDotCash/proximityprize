@@ -90,10 +90,10 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 349,837,400 | 524,287,967 |
-| 1/4 | 598,215,364 | 794,820,609 |
-| 1/8 | 761,207,165 | 931,135,489 |
-| 1/16 | 867,549,592 | 1,002,438,657 |
+| 1/2 | 349,847,039 | 524,287,967 |
+| 1/4 | 598,215,732 | 794,820,609 |
+| 1/8 | 761,381,775 | 931,135,489 |
+| 1/16 | 867,746,855 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
@@ -103,11 +103,11 @@ before charging for the factors already removed. The
 [all-order rank proof](all-order-taylor.md) and
 [lattice sums](brion-bands.md) allow a
 [cut on the number of positive-order jet factors](clipped-rank.md).
-At half and quarter rate we [separate the last linear deletion](clipped-terminal.md).
-At the two lower rates we use the [discriminant bound](discriminant-caps.md).
-At one eighth we [share the initial exceptional weight](conditional-eighth.md)
-across the counts. At one sixteenth the
-[last degree of each deleted factor](last-degree-caps.md) enters the charge.
+At half and quarter rate the [graded degree of the product](graded-tilt.md)
+can reduce the quotient loss or the degree of a contact coefficient.
+At the two lower rates we [force multiplicity](tangent-caps.md) on a
+deleted factor, use a [smaller graph for a quadratic](separant-caps.md)
+and exploit the [trace estimate](cubic-trace.md) on invariant components.
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a
@@ -116,7 +116,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[349837400,524287870]$. A candidate first failure $e$ still requires
+$[349847039,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
@@ -394,10 +394,14 @@ the other two lines separate sites. All six lines then have five
 hits. Seven would require at least 22 overlapping pairs by the
 integer second moment, more than the 21 pairs available.
 [Lean](../../../ArkLib/Research/ProximityGap/Frontier/ShortListExtension.lean)
-checks this construction and a four-hit construction of size eight.
-At every positive width on smooth length-sixteen domains the first
-failure is eleven errors for budgets three through five and twelve
-errors for budgets six and seven.
+checks this construction. [Ten lines at four agreements](disjoint-lines.md)
+complete the list profile at dimension two in characteristic zero or
+above $2^{77}$. In particular budgets ten through 34 have first
+failure at thirteen errors. Independently of the characteristic,
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/TenSmoothLines.lean)
+verifies the ten-line lower bound, hence first failure at twelve
+errors for budgets six through nine at every positive width. The
+first failure is eleven errors for budgets three through five.
 
 ## Production length
 

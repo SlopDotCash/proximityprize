@@ -1,5 +1,25 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Exact four-agreement lists at length sixteen.**
+[TenSmoothLines](../../../ArkLib/Research/ProximityGap/Frontier/TenSmoothLines.lean)
+proves first failure at twelve errors for dimension two and budgets
+six through nine over all admissible finite fields at positive width.
+[Six crossings](six-crossings.md) and the [two anchor searches](disjoint-lines.md)
+prove $L(4)=10$ in characteristic zero or above $2^{77}$, completing the
+first-failure table at this length and dimension. The upper census
+remains external to Lean.
+
+**2026-12-12 · Tangential multiplicity and regular factors.**
+At length $2^{30}$ on arbitrary injective grids over primes
+$p\ge P_{\rm BLS}$ and positive width, [graded degree](graded-tilt.md)
+and the [separant graph](separant-caps.md) give written first-failure
+lower bounds **349,847,039 / 598,215,732 / 761,381,775 / 867,746,855**
+in rate order. Lean verifies the [tangent descent and refunds](tangent-caps.md)
+from their explicit hypotheses, plus the earlier two low-rate
+profiles on supplied counts. The [finer opposite-fibre phase](named-cubic-opposite.md)
+also lowers the half-rate ceiling for the second named prime to
+494,927,055 errors. The full production thresholds remain open.
+
 **2026-12-12 · Finite bounds in both prize problems.**
 [Column-dependent scalar degrees](column-budget-mca.md) and the
 [exact half-rate budget](../../../ArkLib/Research/ProximityGap/Frontier/ExactHalfSlots.lean)

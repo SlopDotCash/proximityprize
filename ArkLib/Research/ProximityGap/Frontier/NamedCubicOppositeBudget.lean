@@ -9,7 +9,7 @@ import Mathlib.Data.Fintype.EquivFin
 # Budgets for the partial opposite fibre in the named cubic construction
 
 The tree census supplies the input size, the number of phases and the number
-of opposite values. This file verifies the allocation and all four numerical
+of opposite values. This file verifies the allocation and the numerical
 implications. The tree recurrence and the construction of the messages are
 separate written steps.
 -/
@@ -64,6 +64,11 @@ theorem half :
     Fits p₂ 2 128 68 17180366814 8 10259 817 2147545852 494927056 := by
   decide +kernel
 
+/-- The finer phase count gives one more opposite site at half rate over the second prime. -/
+theorem halfSecondPhase32 :
+    Fits p₂ 2 128 68 4295241044 2 10246 818 2147620522 494927055 := by
+  decide +kernel
+
 /-- Both benchmark primes at eighth rate. -/
 theorem eighth :
     Fits p₁ 8 256 36 68719497910 64 167182 25 1073742155 918552552 ∧
@@ -72,6 +77,7 @@ theorem eighth :
 
 #print axioms allocate
 #print axioms half
+#print axioms halfSecondPhase32
 #print axioms eighth
 
 end ProximityGap.NamedCubicOppositeBudget
