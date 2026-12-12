@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -50,11 +51,25 @@ def _without_dot_slash(path: str) -> str:
     """
     # Drop empty and dot segments together. Stripping just "./" from
     # ".//ArkLib" first would incorrectly make a relative path absolute.
-    parts = [part for part in path.split("/") if part not in ("", ".")]
+    # A ".." segment cancels the segment before it, lexically: a log path
+    # spelled ArkLib/../ArkLib/Tests/Foo.lean is the ArkLib/Tests file,
+    # and left unresolved it matched neither the prefix nor the inventory
+    # and its warning escaped the budget. A leading ".." (one that would
+    # climb out of the tree) is kept, so it still matches nothing here.
+    parts: list[str] = []
+    for part in path.split("/"):
+        if part in ("", "."):
+            continue
+        if part == ".." and parts and parts[-1] != "..":
+            parts.pop()
+        elif part == ".." and path.startswith("/"):
+            continue
+        else:
+            parts.append(part)
     root = "/" if path.startswith("/") else ""
     if not parts:
         return root
-    trailing = "/" if path.endswith(("/", "/.")) else ""
+    trailing = "/" if path.endswith(("/", "/.", "/..")) else ""
     return root + "/".join(parts) + trailing
 
 
@@ -167,7 +182,15 @@ def main() -> int:
         # Lean prints the path as invoked, so a log captured from the repo
         # root can carry `./ArkLib/...`; that spelling must match the same
         # prefixes/inventory as `ArkLib/...`, not slip past the budget.
-        path = _without_dot_slash(line[len("warning: "):])
+        # Normalise only the path, up to its :line:col: suffix: a ".." in
+        # the message after it ("see a/../b") is prose, and resolving it
+        # would cancel the file segment and let the warning escape.
+        rest = line[len("warning: "):]
+        located = re.search(r":\d+:\d+:", rest)
+        if located:
+            path = _without_dot_slash(rest[:located.start()]) + rest[located.start():]
+        else:
+            path = _without_dot_slash(rest)
         if prefixes and not path.startswith(prefixes):
             continue
         if source_files is not None and not _warning_path_in_inventory(path, source_files):
