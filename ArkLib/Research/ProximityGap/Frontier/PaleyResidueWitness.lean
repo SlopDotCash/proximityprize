@@ -75,7 +75,8 @@ def residue (i j k : ZMod p) : ℝ :=
   let r := ((p : ℤ)-3+cubic i j k) % 8
   if p%4=1 then (if r=4 then 1 else -1) else (if r=0 then -3 else 1)
 
-private theorem cyclic (i j k : ZMod p) : residue i j k = residue j k i := by
+/-- The induced score is invariant under cyclic permutation. -/
+theorem residue_rotate (i j k : ZMod p) : residue i j k = residue j k i := by
   have h : cubic i j k = cubic j k i := by
     unfold cubic
     exact sum_congr rfl fun x _ => by ring
@@ -99,7 +100,7 @@ theorem residue_witness (X Y : Finset (ZMod p)) :
   let S := X ∪ Y
   let score (D : Finset (ZMod p)) := |∑ i ∈ D, ∑ j ∈ D, ∑ k ∈ D, residue i j k|
   obtain ⟨D,hD,hmax⟩ := S.powerset.exists_max_image score ⟨S,mem_powerset.mpr Subset.rfl⟩
-  refine ⟨D,mem_powerset.mp hD,subsets (S:=S) residue ?_ cyclic (score D)
+  refine ⟨D,mem_powerset.mp hD,subsets (S:=S) residue ?_ residue_rotate (score D)
     (fun T ht => hmax T (mem_powerset.mpr ht)) subset_union_left subset_union_right⟩
   intro i j k h
   exact ite_eq_left h

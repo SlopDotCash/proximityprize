@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Single-size Paley tests.**
+[One upper bound on the cubic score at a single size](paley-fixed-size.md)
+controls all larger rectangles in both prime classes. Lean also proves
+[deterministic compression of a biased cut](paley-threshold-compression.md).
+The [random-sign results](paley-fixed-support.md) and their
+[biased-sign extension](paley-heat-threshold.md) are written arguments.
+Uniform cancellation on the fixed-size sets remains open.
+
 **2026-12-12 · Differential cuts in Grand list decoding.**
 At length $2^{30}$ for primes at least the BLS scalar prime,
 [differentiating the trajectory equations](differential-cuts.md)
