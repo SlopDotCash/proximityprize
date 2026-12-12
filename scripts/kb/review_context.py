@@ -75,6 +75,12 @@ def build_repo_refs(keys: list[str]) -> list[str]:
 
     refs: list[str] = []
     for key in keys:
+        if not key or key in {".", ".."} or "/" in key or "\\" in key:
+            # Explicit keys are validated against the bibliography, but
+            # keys inferred from the citation map are not: a key like
+            # "../../../README" would otherwise resolve to a page
+            # outside docs/kb/papers and be emitted as repo context.
+            continue
         paper_page = Path("docs/kb/papers") / f"{key}.md"
         if (REPO_ROOT / paper_page).exists():
             refs.append(paper_page.as_posix())
