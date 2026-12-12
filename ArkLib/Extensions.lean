@@ -159,6 +159,7 @@ import ArkLib.Extensions.OracleReduction.FiatShamir.Basic
 import ArkLib.Extensions.OracleReduction.LiftContext.Lens
 import ArkLib.Extensions.OracleReduction.LiftContext.OracleReduction
 import ArkLib.Extensions.OracleReduction.LiftContext.Reduction
+import ArkLib.Extensions.OracleReduction.LiftContext.StatementCompleteness
 import ArkLib.Extensions.OracleReduction.OracleInterface
 import ArkLib.Extensions.OracleReduction.Prelude
 import ArkLib.Extensions.OracleReduction.ProtocolSpec.Basic

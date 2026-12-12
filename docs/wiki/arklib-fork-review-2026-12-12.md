@@ -24,7 +24,7 @@ audit establish correctness. An old commit pushed recently still has its origina
   23 matched open PR heads, and eight were ancestors of open PRs. Of the remaining 307, one
   was an empty orphan, 32 lacked added or modified Lean files, two matched on every changed
   Lean blob and 32 had no additional declaration names. The generated KB branch should be
-  regenerated from a selected tree. The seven rows marked covered include Victor Sint
+  regenerated from a selected tree. The seven original coverage decisions include Victor Sint
   Nicolaas's roots-of-unity sums already in the downstream extensions, the current FRI nodal
   interpolation and domain bounds, weighted support and pairwise Johnson, and the tensor MCA
   theorem that now works without a seed-cardinality restriction.
@@ -52,9 +52,79 @@ and `partial-port` means selected work was adapted with other parts left upstrea
 `duplicate` records Git ancestry, a merged PR head or identical changed Lean blobs.
 `covered` means another named implementation supplies the result. `separate-pr` routes
 the review to the PR inventory. `no-new-lean` covers empty histories and changes with no
-added or modified Lean source. `screened` means only declaration names matched.
-`open` means the snapshot still has unported work or unresolved differences.
-Counts refer to tips. Several tips can represent one family of changes.
+added or modified Lean source. The `followup` table records a separate decision and its evidence for each of the 216 tips
+originally awaiting review and the 32 with only a declaration-name match. Join the two
+tables on the full commit hash. Counts describe tips, so the same result can appear in
+multiple branches. `port-candidate` identifies an isolated adaptation awaiting verification.
+
+## Second pass over 248 tips
+
+The comparison uses [the integrated tree at a6dec6a484](https://github.com/SlopDotCash/proximityprize/tree/a6dec6a48489b80d04ec76376402d5f1796bdba5).
+The original comparison columns remain pinned to their original revisions.
+For each tip the follow-up examines added or modified Lean files under `ArkLib/` since
+its upstream merge base, excluding blobs already present anywhere in the integrated Lean
+tree. This excludes the root umbrella, separate test trees, deletions and non-Lean files.
+
+- **148 tips have a reviewed descendant.** The ledger gives one such commit for each,
+  with the number of compared paths still byte-identical there and the number absent.
+  Nineteen have a nonempty set of identical files at every compared path
+  (`retained-in-successor`). In 114 cases the descendant retains some files unchanged
+  and in 14 it retains none unchanged. One VCVio pin update changed only a test outside
+  the library. `earlier-history` records an intermediate version. A descendant may
+  rewrite or remove a proof. The counts do not imply a semantic equivalence or that
+  the descendant was merged downstream.
+- **33 parallel decoder snapshots** have no such ancestry link. All their compared
+  paths occur in the decoder integration at `2c75cdd6fe`, with at least 98.6% of the
+  files byte-identical at the same path in each case. `parallel-decoder` records these
+  alternatives. The decoder comparison column also gives exact counts for the earlier
+  decoder histories and the distinct optimized-curve variant.
+- **67 additional lineages** have an individual explanation covering their strongest
+  identified result, replacement or remaining obstacle. `canonical-counterpart`
+  identifies a current implementation of a relevant result. `legacy-api` means the
+  branch needs an interface port, while `alternate-contract` marks a change of game,
+  assumptions, dependency pins or proof strategy. `prototype` marks the two standalone
+  specification workflows. `unfinished-proof` identifies a specific admission in the
+  proposed changes. That label also takes precedence for one earlier history.
+
+Across these 248 tips, 189 touch a path owned by pinned ArkLib and 225 mention an import
+absent from both the integration and the tip's added or modified Lean files. There are 170
+tips in both groups. The ledger records a witness path for each nonzero count.
+`canonical_path_count` counts compared paths owned by the pinned tree.
+`absent_import_count` counts distinct apparent imports of ArkLib or ProximityPrize
+modules in those files, using a text scan after stripping comments. A renamed module or
+an import inside generated text can affect the scan. These are indicators of porting
+work. They do not establish that a theorem is false or that all other imports resolve.
+
+### Specific decisions
+
+- **Duplex-sponge completeness.** The non-perfect input case at `72e45cd34d` already
+  has the same additive loss in
+  `DuplexSpongeFS.Optimized.duplex_sponge_fiat_shamir_payload_completeness`.
+  `DuplexSpongeFS.FullWalk.uniform_completeness` omits the terminal-state hypothesis
+  for the full walk. Neither completeness result establishes adaptive zero knowledge
+  or a knowledge extractor.
+- **Transcript and knowledge trees.** The formalfaest branches propose a natural-number
+  recursion already supplied by `ProtocolSpec/Basic.lean` as `deriveTranscriptSRAux`,
+  with zero and successor equations. The node and verifier knowledge conversions in
+  `145746937` have current counterparts in `Interactive/Security/RoundByRound/KnowledgeTree`.
+  Several apparent admission lines in this family are the failure messages of axiom
+  checks. The older `1c5c5bd7` and `036d6f56` diffs do add a `sorry` in
+  `OracleReduction/FiatShamir/SingleSalt.lean`. Neither file is imported by this review.
+- **Shared state.** The flag-state counterexample and the subsingleton-state implication
+  in `6aaaf49a` address different hypotheses from the reachable-output compatibility
+  proof in `4c66dceb`. The averaged implication in `ImplicationsCore` keeps its
+  marginal premise. Extending it requires a proof that connects the new hypothesis
+  to the current reduction execution.
+- **Ring switching.** The two candidate-set probability helpers in `2dcb2543`,
+  `prEvent_exists_finset_le_card_mul` and `prEvent_exists_and_le_of_subsingleton`, are
+  in the pinned VCVio `EvalDist.ProbabilityBounds`. Redeclaring them would conflict.
+  The earlier packing and extraction changes are distinct from those helpers.
+
+The [statement-lens port](https://github.com/Abraxas1010/ArkLib/tree/dc01088ff5286b9751c1a5c5074226a4e6a279c2)
+adds `ArkLib.Extensions.OracleReduction.LiftContext.StatementCompleteness`. Projection
+preserves membership exactly when the outer input language is contained in the preimage
+of the inner one. Together with projection soundness this gives equality. Boolean witnesses
+separate the two directions. The reduction and extractor rewrites remain outside this port.
 
 ## Decoder and numerical bounds
 
@@ -84,6 +154,13 @@ in the canonical `FirstOrder/Squarefree/SharpCurve.lean`, including
 `retainedSquarefreeCurveSharpOptimizedCharge_le_chargeAt`. The old rate constants,
 identity-pair estimates and selected benchmark witnesses use different presentations.
 No stronger general prime-field bound was established by comparing those names.
+
+The [power-curve port](https://github.com/mitschabaude-bot/ArkLib/tree/ec1c17cb91147ed9240877d3926bb524ed1621d7)
+adds `ArkLib.Extensions.Data.CodingTheory.ReedSolomon.PowerAgreementBoundary`.
+A degree-zero generator has MCA error zero for every module code. For the code of constant
+words, the degree-`ℓ` generator has error at most `ℓ n² / |F|` at any radius, by counting
+roots of coordinate differences. This covers the dimension and generator endpoint cases
+excluded by the positive-degree Johnson hypotheses. It does not transport the full verifier.
 
 ## Folding and protocol security
 
