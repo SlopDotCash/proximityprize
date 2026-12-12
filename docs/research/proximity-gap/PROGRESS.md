@@ -95,6 +95,14 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · A counting test for uniform Paley discrepancy.**
+In the [projective walk](paley-involution-walk.md), a written estimate
+separates the determinant contribution to the probability of return
+to the identity, with arbitrarily small power error at sufficiently
+large fixed depth. At every fixed polynomial size scale a sharp upper
+bound for that count would suffice. The bound remains open. Lean
+checks the chart identities. Exact arithmetic tests cover 209,376 walks.
+
 **2026-12-12 · Independence in the paired Paley test.**
 The [weighted surface estimate](paley-masked-surface.md) gives
 power-saving operator bounds for sampled involutions on the original

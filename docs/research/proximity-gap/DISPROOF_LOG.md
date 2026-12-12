@@ -98,6 +98,14 @@ columns are independent modulo that span, which suffices.
   two-column moment exceeds $p^{2-(d+1)/2}+p^2 |X|^{-r}$ by a power
   of $p$. Hyperplane concentration in this example still tends to zero.
 
+## 2026-12-12 · Changing the grouping of involution labels
+
+* The [walk estimate](paley-involution-walk.md#why-the-pairing-matters)
+  for tests indexed by $(a,b)$ and $(c,d)$ fails for tests indexed by
+  $(a,c)$ and $(b,d)$. Normalized characters of the two projective
+  charts are mean zero, yet the absolute inner product is one on
+  every draw. This includes draws with $c=d$.
+
 ## 2026-12-12 · Adding exact three-label marginals to the involution tests
 
 * Over $\mathbb F_{17}$ the [192-draw example](paley-paired-marginals.md#finite-checks)
