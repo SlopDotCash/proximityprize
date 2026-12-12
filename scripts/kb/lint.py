@@ -564,6 +564,20 @@ def lint_source_metadata(reference_keys: set[str]) -> list[str]:
         for path in key_dir.iterdir()
         if path.is_file() and path.name.lower() in ("metadata.yml", "metadata.yaml")
     )
+    # Two spellings in one key directory (metadata.yml beside
+    # metadata.yaml, or a case variant) are ambiguous: scaffold refuses
+    # to pick one and review points at only one, so the other drifts
+    # unnoticed even when both currently lint clean individually.
+    by_directory: dict[Path, list[Path]] = {}
+    for metadata_path in metadata_paths:
+        by_directory.setdefault(metadata_path.parent, []).append(metadata_path)
+    for directory, paths in sorted(by_directory.items()):
+        if len(paths) > 1:
+            names = ", ".join(sorted(path.name for path in paths))
+            errors.append(
+                "Duplicate source metadata files in "
+                f"{directory.relative_to(REPO_ROOT)}: {names}; keep one spelling"
+            )
     for metadata_path in metadata_paths:
         text = _read_utf8(metadata_path, errors)
         if text is None:
