@@ -133,6 +133,9 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
         if not isinstance(entry, dict):
             continue
         url = str(entry.get("url", "")).strip()
+        # BibTeX exports wrap the field as \url{https://...}; the
+        # wrapper is LaTeX markup, not part of the reference URL.
+        url = re.sub(r"^\\url\{(.+)\}$", r"\1", url)
         if not url:
             # Several committed entries carry a DOI but no URL; the DOI
             # resolver is their external reference, not no reference.
