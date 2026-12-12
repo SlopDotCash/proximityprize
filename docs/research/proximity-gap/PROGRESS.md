@@ -1,5 +1,34 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Varying local orders and degrees in Grand lists.**
+On length-$2^{30}$ injective grids at primes at least the BLS
+scalar prime the written lower bounds on first failure increase
+to **350,431,266** at [half rate](adaptive-order.md),
+**599,359,430** at [quarter rate](tilted-quarter.md) and
+**763,031,254** at [eighth rate](strict-graph.md). Lean checks
+how to combine two contact estimates and cancel ranks with
+signed width differences. The geometric population bounds
+and numerical profiles remain outside Lean.
+
+**2026-12-12 · Three Grand MCA lower bounds.**
+At length $2^{30}$ and tolerance $2^{-128}$, on every injective grid
+over a prime field at least as large as the BLS scalar field, the
+written first-failure bounds reach **342,041,825** at half rate,
+**751,431,426** at eighth rate and **859,410,625** at sixteenth rate.
+[The half-rate proof](mca-mixed-orders.md) uses order two to prove
+independence and order three to compute derivatives on the same graph.
+[The two lower rates](mca-signed-minor.md) use a common determinant
+for the surviving factors and their tangent tests. The exact arithmetic
+has been checked separately from the written geometric arguments.
+
+**2026-12-12 · Simultaneous contacts and a third graph degree.**
+On injective grids of length $2^{30}$ at primes at least the BLS
+scalar prime, the written first-failure lower bounds rise to
+**350,424,895** at [half rate](volume-half.md) and **763,031,249**
+at [eighth rate](strict-graph.md). Lean verifies the centered
+hit-frequency inequality. The repeated-root argument, the graph
+degrees and the arithmetic profiles are separate written work.
+
 **2026-12-12 · A decreasing degree cap at eighth rate.**
 At length $2^{30}$ and primes at least the BLS scalar prime,
 [tracking the positive-slot degree](decreasing-cap.md) raises the
@@ -698,6 +727,7 @@ At the second production prime and length $2^{30}$, the written lower bounds on 
 | Paley signs after changing chart | For a fixed rational test with a mixed odd factor whose zero set moves under projectivities, the mean fourth power of the normalized weighted sum over charts is $O(1/n+1/\sqrt p)$ at minimum input size $n$. The weights may depend on the chart. The original difference is invariant up to vertex signs. The proof is written, with a finite translated-array theorem in Lean. | [Proof and obstruction](paley-rational-amplification.md) · [Nonlinear maps and higher moments](paley-rational-families.md) · [Adaptive trace](../../../ArkLib/Research/ProximityGap/Frontier/PaleyAdaptiveTrace.lean) · [Translated arrays](../../../ArkLib/Research/ProximityGap/Frontier/PaleyTranslatedArrays.lean) |
 | Paley minors and extremal sets | At size $n\sim\sqrt p$ for $p\equiv1\bmod4$, the singular proportion is at most $0.738152+o(1)$. A clique of size $n\ge6$ satisfies $2n^2-n+10\le p$. For $p\equiv3\bmod4$ the singular proportion has a positive lower bound if $n/\sqrt p\to c>\sqrt2$. These are written deductions with selected Lean lemmas. | [Sorted responses](paley-prefix-operator.md) · [Residual jets](paley-clique-residual-jets.md) · [Odd coefficients](paley-clique-odd-jets.md) · [Last three cases](paley-clique-short-quotient.md) · [Tournament cuts](paley-tournament-cuts.md) |
 | Odd projections and quadratic residue codes | The written binary distance bound is $(d+1)^2\ge2p+2$ for prime lengths $p\equiv\pm1\bmod8$, with [equality exactly at $7,17,31,71$](paley-odd-equality.md). For linear quaternary codes at $p\equiv\pm3\bmod8$ the [sharpened bound](paley-different-colors.md) is $(d+1)^2\ge3p+3$ except at $3,5,13$. These give bounds for the local minimum degree of Paley graphs. | [Proof and finite checks](paley-local-degree.md) |
+| Cubic projections | For a prescribed set and offset, a written argument gives a power saving for almost every cubic projection against every adaptive polynomial-size partner. It allows a prescribed cubic denominator. The [identity direction](paley-paired-arrangement.md#a-limitation-at-the-identity) remains uncontrolled. Lean checks coefficient recovery in the double-cover argument. | [Projection estimate](paley-paired-arrangement.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyPairedArrangement.lean) |
 | Fourth trace at area $p$ | For arbitrary rectangles with both sides growing and $\liminf mn/p\ge1$, the written normalized fourth-trace cap is $0.62803+o(1)$. The [weighted calculation](paley-weighted-trace.md) extends the [agreement argument](paley-agreement-trace.md) to eight smaller area thresholds. Lean checks local inequalities and the weighted summation. The sparse power saving is open. | [Integer enclosures](../../../scripts/probes/probe_paley_weighted_trace.py) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyWeightedTrace.lean) |
 | Square bases on a Paley level | In a written reduction, a biased rectangle can retain simultaneous square bases for sign products and negative-entry indicators, together with the low moment prescriptions. Extra balanced rows can carry the bases. Lean checks the common pivots and the intervals of powers. | [Reduction](paley-mask-basis.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyMaskBasis.lean) |
 | Quadratic rank-one degree defect | A written argument gives $(a-1)(b-1)\le(p-3)/2-\delta\sqrt p$ for an unspecified absolute $\delta>0$ at large primes, assuming $a,b\ge4$ and exact rank one. The [moving-center step](paley-moving-center.md) uses [auxiliary primes](paley-multiplier-primes.md). Only scalar identities are formalized. | [Argument and certificates](paley-rank-one-defect.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyRankOneDefect.lean) |

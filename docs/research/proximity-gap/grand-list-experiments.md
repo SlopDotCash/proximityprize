@@ -104,9 +104,9 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,423,826 | 524,287,967 |
-| 1/4 | 599,233,688 | 794,820,609 |
-| 1/8 | 763,030,973 | 931,135,489 |
+| 1/2 | 350,431,266 | 524,287,967 |
+| 1/4 | 599,359,430 | 794,820,609 |
+| 1/8 | 763,031,254 | 931,135,489 |
 | 1/16 | 869,430,823 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
@@ -119,15 +119,17 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-The [half-rate estimate](two-perturbations.md#half-rate-consequence)
-uses two perturbations of the Taylor base locus and a
-[discriminant bound](cubic-discriminant.md) on the
-[cubic variation](cubic-variation.md), including repeated factors.
-At [quarter rate](quarter-cuts.md) three successive
-auxiliaries reduce the remaining quadratic degree.
-At [eighth rate](decreasing-cap.md) we bound the degree on a
-[finite Taylor graph](finite-taylor-graph.md) and track the number of
-positive-order factors removed at each step of the last quotient.
+At [half rate](adaptive-order.md) we increase the interpolation
+order on a fixed set of sites where a miss costs a root. This
+extends the [two variation orders](volume-half.md) through degree
+thirteen. A [volume estimate](graded-volume.md) accounts for
+common base points in the degree-fifteen case.
+At [quarter rate](tilted-quarter.md) a change of grading makes
+one of the two branches of the final quadratic affordable.
+At [eighth rate](strict-graph.md) a third cap on the
+[finite Taylor graph](finite-taylor-graph.md) controls the number
+of positive-order factors removed at each step of the
+[last quotient](decreasing-cap.md).
 At [sixteenth rate](finite-sixteenth.md) the same subtraction works
 through last degree seven using a [fixed offset](separant-ladder.md#arbitrary-base-varieties). The [earlier multiplicity](primary-multiplicity.md)
 and [indicial bounds](indicial-list.md) give additional estimates
@@ -142,7 +144,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350423826,524287870]$. A candidate first failure $e$ still requires
+$[350431266,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
