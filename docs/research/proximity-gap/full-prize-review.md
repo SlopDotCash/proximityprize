@@ -240,7 +240,8 @@ requires at least **268,435,441** distinct geometric critical points
 off zero and infinity for each such pencil, including grid points.
 The [ramification test](half-branch-escape.md) forces at least
 **134,217,723** units outside any three geometric values and
-**25,565,277** outside any four. This rules out covers with at most
+[simultaneous interpolation](half-slope-quotient.md) forces at least
+**29,826,145** outside any four. This rules out covers with at most
 four branch values and leaves the dispersed case open.
 At both half and quarter rate the [Fourier determinant bound](split-pencil-gram.md)
 requires the two boundary indices to sum to at most **93,359,999**.
