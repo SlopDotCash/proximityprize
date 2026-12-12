@@ -94,6 +94,15 @@ original attribution, separately from the numerical profiles.
   gives the cap $nA+mB-wmn$ over commutative rings. [Exterior roots](../../ArkLib/Research/ProximityGap/Frontier/PrimeHDExteriorRoots.lean)
   bounds how many simple roots can be lost to a factor with zero derivative
   in positive characteristic.
+* The [two-direction filtration](../../ArkLib/Extensions/Data/LinearAlgebra/TwoDirectionFiltration.lean)
+  now interpolates codimension at each intermediate level. The prefix bound
+  combines with an independent upper bound for the remaining levels.
+* The [symbolic-order criterion](../../ArkLib/Extensions/Data/Polynomial/Multivariate/TransverseDirections.lean)
+  uses one common factor in the prime for all members in a stated degree
+  range, together with a derivative of that factor outside the prime.
+  Under these hypotheses, membership in the symbolic power of order $r$
+  is equivalent to divisibility by the factor to power $r$ through $r=p$.
+  Increasing the order by testing a derivative requires $r<p$.
 
 ## Hasse derivatives and local multiplicity
 
