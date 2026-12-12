@@ -12,6 +12,8 @@ is $O_{K,\beta,\epsilon}(p^{-\delta})$ for some $\delta>0$. This written estimat
 
 The [earlier affine argument](paley-affine-amplification.md) removes large intersections with translates one at a time. Once the threshold goes much below $n$, the number of removals consumes the saving. Here we use the sizes of those intersections twice. Small overlaps reduce the cost of repeated image pairs. Large overlaps allow us to treat **all translates of the same size together**. This builds on the clustered interval method of [Chang, Section 4](https://math.ucr.edu/~mcc/paper/131%20DL5.pdf#page=5). Her Theorem 8 already covers intervals below the balanced cube-root scale. Our argument uses progressions of any bounded rank and controls the operator norm.
 
+For the rank-one case see the [Fourier packing argument](paley-dilation-packing.md), which lowers the product threshold to $p^{1/2+\epsilon}$ without any hypothesis on the partner.
+
 ## A slope inequality
 
 Use the [point-line consequences and progression notation](paley-affine-amplification.md#tools-and-conventions), including
