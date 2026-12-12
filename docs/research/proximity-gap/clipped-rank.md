@@ -102,10 +102,13 @@ $$
  \alpha(t+id)+\beta x\le C.
 $$
 
-More explicitly, suppose the specialization degree for $G$ before
-evaluation is $\Delta\ge Dd+e$, where $D=k-1$, $e\ge0$. Use the
-ordinary or contact-branch upper bound $\gamma\ge0$ on the additional
-order as in [shared contact](shared-contact.md). Since $h\le W$ and
+More explicitly, write $\Delta=\Delta_*(G)$ for the specialization
+degree with each $Y_j$ of weight $D-j$, where $D=k-1$. Suppose
+$\Delta+w\ge Dd+e$, $e\ge0$. This holds with $e=0$ by taking any
+term of jet degree $d$. Use the ordinary or contact-branch upper bound
+$\gamma\ge0$ on the additional order as in [shared contact](shared-contact.md).
+At step $i$ the actual untruncated width is
+$mA-i(\Delta+\gamma)-Dt+h$. Since $h\le W-iw$ and
 $u\mapsto(u+\gamma)_+-u_+$ is nondecreasing, an upper bound on the
 loss at step $i\ge1$ is the sum of
 $$
@@ -137,3 +140,41 @@ modulo 65537, including intersecting and redundant cuts. It checks
 The [half and quarter rates](clipped-terminal.md) use a single
 additional cut on each support. The rank and quotient derivations here
 are written arguments.
+
+## A nonnegative formula for the same rank
+
+Fix $t$, put $X=X_t$, and apply the
+[all-order construction](all-order-taylor.md#2-computing-the-compressed-set)
+at degree $X$. Let $E_M$ be the compressed exponent set from the band
+of weights between $M$ and $W$. Write $q(e)=\sum j e_j$ and
+$J(e)=\max\{M:e\in E_M\}$ for $e\in E_0$. Compressing a fibre to
+an initial interval preserves inclusion. Hence these sets are nested.
+It also preserves cardinality, so the tail-sum coordinates of the
+original partitions give
+$$
+ \#\{J\ge M\}=\#E_M=\#\{q\ge M\}.
+$$
+In particular $\sum J=\sum q$. For the block $y=M+t-m$, the signed
+projection count is the difference of the numbers of weights below
+$M$ and below $y$, plus the correction $\#\{J\ge M,q<y\}$. By
+substituting the tail identity the block rank becomes
+$$
+ \#\{J<M,\ q\ge y\}.
+$$
+For $M\le0$ this is zero. For $M>W$ use $E_M=\varnothing$.
+At each $e$, the contributing integers are precisely
+$J(e)<M\le m+q(e)-t$. Thus the homogeneous rank is
+$$
+ \boxed{\displaystyle\sum_{e\in E_0}(m+q(e)-t-J(e))_+.}
+$$
+The threshold $t+J(e)-q(e)$ is at least $t-X$. Indeed the recurrence
+for membership in $E_M$ accepts $M=q(e)-|e|$ with every auxiliary
+cost zero, since $W-M\ge |e|$ and $M=A_1$. At order one use $M=0$.
+This proves vanishing term by term when $m+X\le t$. As a small
+check at order four, $m=1,t=2,X=1,W=2,c=0$ gives base $-1$ and
+correction $+1$ at $M=1,y=2$.
+
+[TaylorBandSum.lean](../../../ArkLib/Research/ProximityGap/Frontier/TaylorBandSum.lean)
+proves the projection identity from equal tail counts, the sum over
+all blocks and the empty case from the threshold bound. Obtaining
+the pivots from Taylor substitution remains a written proof.
