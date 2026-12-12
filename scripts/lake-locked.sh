@@ -175,7 +175,16 @@ release_all() {
     [[ -n "$l" ]] && rm -rf "$l" 2>/dev/null || true
   done
 }
-trap release_all EXIT INT TERM
+trap release_all EXIT
+# A signal trap that only releases and returns does not stop the wrapper:
+# bash resumes the wait loop after the handler, so a SIGTERM sent while
+# waiting for a build slot released the checkout lock, was then ignored,
+# and the wrapper went on to run lake holding no checkout lock at all --
+# exactly the unserialized race this wrapper exists to prevent. Exit with
+# the conventional 128+signal status instead (the EXIT trap re-runs
+# release_all, which is idempotent).
+trap 'release_all; exit 130' INT
+trap 'release_all; exit 143' TERM
 
 # Each acquired lock needs a heartbeat immediately, including while this process
 # waits for its next lock. A subshell snapshots the array of held locks, so use
