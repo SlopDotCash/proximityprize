@@ -18,7 +18,8 @@ open Finset ProximityGap.PaleyDistinctPositive
 open ArkLib.ProximityGap.Frontier.R16LegendreCosetFace
 variable {p : ℕ} [Fact p.Prime]
 
-private theorem sym (hp : p % 4 = 1) (i j : ZMod p) : paley i j = paley j i := by
+/-- The Paley matrix is symmetric in the graph case. -/
+theorem graph_symmetric (hp : p % 4 = 1) (i j : ZMod p) : paley i j = paley j i := by
   have h : quadraticChar (ZMod p) (-1) = 1 := by
     rw [quadraticChar_one_iff_isSquare (neg_ne_zero.mpr one_ne_zero),
       FiniteField.isSquare_neg_one_iff, ZMod.card, hp]
@@ -49,19 +50,19 @@ private theorem point (hp : p % 4 = 1) (i j k : ZMod p) :
     3*residue i j k = term i j k + term j k i + term k i j := by
   by_cases hij : i = j
   · subst j
-    simp [residue,term,part,zero,sym hp k i]
+    simp [residue,term,part,zero,graph_symmetric hp k i]
     <;> split_ifs <;> simp_all [zero] <;> ring
   by_cases hik : i = k
   · subst k
-    simp [residue,term,part,zero,sym hp j i,hij,(Ne.symm hij)]
+    simp [residue,term,part,zero,graph_symmetric hp j i,hij,(Ne.symm hij)]
     <;> ring
   by_cases hjk : j = k
   · subst k
-    simp [residue,term,part,zero,sym hp j i,hij,(Ne.symm hij)]
+    simp [residue,term,part,zero,graph_symmetric hp j i,hij,(Ne.symm hij)]
     <;> ring
   simp only [residue,hp,term,part,hij,hik,hjk,(Ne.symm hij),(Ne.symm hjk),or_self,ite_false,ite_true,
     cubic_mod_eight hp hij hik hjk]
-  rw [sym hp j i,sym hp k i,sym hp k j]
+  rw [graph_symmetric hp j i,graph_symmetric hp k i,graph_symmetric hp k j]
   rcases sign_cases hij with a|a <;> rcases sign_cases hik with b|b <;>
     rcases sign_cases hjk with c|c <;> norm_num [a,b,c]
 
@@ -111,7 +112,8 @@ theorem graph_sum (hp : p % 4 = 1) (X : Finset (ZMod p)) :
   rw [sum_congr rfl (term_sum X),sum_sub_distrib,sum_sub_distrib,g,sum_const,nsmul_eq_mul] at h
   linarith
 
-private theorem sizes (X : Finset (ZMod p)) (i : ZMod p) (hi : i ∈ X) :
+/-- The two classes are disjoint and miss the vertex itself. -/
+theorem graph_side_sizes (X : Finset (ZMod p)) (i : ZMod p) (hi : i ∈ X) :
     ((side X i 1).card : ℝ) + (side X i (-1)).card ≤ (X.card : ℝ)-1 := by
   have hd : Disjoint (side X i 1) (side X i (-1)) := by
     refine disjoint_left.mpr fun j hj hk => ?_
@@ -142,7 +144,7 @@ theorem graph_gain (hp : p % 4 = 1) (X : Finset (ZMod p)) (C : ℝ) (hc : 0 ≤ 
         exact (abs_add_le _ _).trans ((add_le_add (hm _ (filter_subset _ _))
           (hm _ (filter_subset _ _))).trans (by
             rw [← mul_add]
-            exact mul_le_mul_of_nonneg_left (sizes X i hi) hc))
+            exact mul_le_mul_of_nonneg_left (graph_side_sizes X i hi) hc))
       _ = _ := by rw [sum_const,nsmul_eq_mul,hX]; ring
   rw [graph_sum hp]
   change _ ≤ |2*((X.card : ℝ)-2)*internal X - ∑ i ∈ X, f i|

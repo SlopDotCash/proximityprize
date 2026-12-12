@@ -74,7 +74,7 @@ const plan = files.map(([src, dst]) => {
   if (dstStat && (dstStat.isSymbolicLink() || !dstStat.isFile() || dstStat.nlink > 1)) {
     throw new Error(`copy-mine: refusing to overwrite public/${dst}: linked file`);
   }
-  return [src, dst, srcPath, dstPath];
+  return [src, dst, srcPath, dstPath, Boolean(dstStat)];
 });
 
 // Read every source before publishing any of them: a missing or unreadable
@@ -89,23 +89,34 @@ const contents = plan.map(([, , srcPath]) => {
   }
 });
 
-plan.forEach(([src, dst, , dstPath], index) => {
-  // O_NOFOLLOW closes the check-to-open race on the destination too; it is
-  // truncated only after its link count is re-checked on the open file.
-  const dstFd = openSync(
-    dstPath,
-    constants.O_WRONLY | constants.O_CREAT | constants.O_NOFOLLOW,
-    0o644,
-  );
-  try {
+// Open (and re-validate) every destination before truncating any of them:
+// writability was otherwise discovered file by file, so an unwritable
+// later destination left public/ holding a mix of old and new copies.
+// O_NOFOLLOW closes the check-to-open race on the destination too; each
+// file is truncated only after its link count is re-checked on the open
+// file. Open existing paths first so an unwritable one leaves no
+// placeholders for destinations that did not exist.
+const destinations = new Map();
+try {
+  const order = [...plan].sort((a, b) => Number(b[4]) - Number(a[4]));
+  for (const [, dst, , dstPath, exists] of order) {
+    const dstFd = openSync(
+      dstPath,
+      constants.O_WRONLY | constants.O_NOFOLLOW |
+        (exists ? 0 : constants.O_CREAT | constants.O_EXCL),
+      0o644,
+    );
+    destinations.set(dst, dstFd);
     const opened = fstatSync(dstFd);
     if (!opened.isFile() || opened.nlink > 1) {
       throw new Error(`copy-mine: refusing to overwrite public/${dst}: linked file`);
     }
-    ftruncateSync(dstFd, 0);
-    writeFileSync(dstFd, contents[index]);
-  } finally {
-    closeSync(dstFd);
   }
-  console.log(`copy-mine: ${src} -> public/${dst}`);
-});
+  plan.forEach(([src, dst], index) => {
+    ftruncateSync(destinations.get(dst), 0);
+    writeFileSync(destinations.get(dst), contents[index]);
+    console.log(`copy-mine: ${src} -> public/${dst}`);
+  });
+} finally {
+  for (const dstFd of destinations.values()) closeSync(dstFd);
+}

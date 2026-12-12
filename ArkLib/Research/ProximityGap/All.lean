@@ -326,6 +326,7 @@ import ArkLib.Research.ProximityGap.Frontier.CubicSheetExcess
 import ArkLib.Research.ProximityGap.Frontier.CubicSpikeBudgetBoundary
 import ArkLib.Research.ProximityGap.Frontier.CubicSynthesis
 import ArkLib.Research.ProximityGap.Frontier.CubicTreeCount
+import ArkLib.Research.ProximityGap.Frontier.CubicVariation
 import ArkLib.Research.ProximityGap.Frontier.CumulantOnsetNoGo
 import ArkLib.Research.ProximityGap.Frontier.CurveDecodability
 import ArkLib.Research.ProximityGap.Frontier.CyclotomicMeanLogMass
@@ -360,6 +361,8 @@ import ArkLib.Research.ProximityGap.Frontier.DiBenedettoBetaValidityWindow
 import ArkLib.Research.ProximityGap.Frontier.DiBenedettoFiniteNSavingBelow
 import ArkLib.Research.ProximityGap.Frontier.DiBenedettoSavingDecayRate
 import ArkLib.Research.ProximityGap.Frontier.DiBenedettoSavingTendsto
+import ArkLib.Research.ProximityGap.Frontier.DifferentialCuts
+import ArkLib.Research.ProximityGap.Frontier.DifferentialInfinity
 import ArkLib.Research.ProximityGap.Frontier.DilationDoublingLevelSet
 import ArkLib.Research.ProximityGap.Frontier.DilationDoublingMassHalf
 import ArkLib.Research.ProximityGap.Frontier.DilationDoublingMassNoCompose
@@ -901,7 +904,9 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyGenericRestriction
 import ArkLib.Research.ProximityGap.Frontier.PaleyGramFourthMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyGramHigherMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyGramTangent
+import ArkLib.Research.ProximityGap.Frontier.PaleyGraphEnvelope
 import ArkLib.Research.ProximityGap.Frontier.PaleyGraphGain
+import ArkLib.Research.ProximityGap.Frontier.PaleyGraphSlice
 import ArkLib.Research.ProximityGap.Frontier.PaleyGraphTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleyHankelDegree
 import ArkLib.Research.ProximityGap.Frontier.PaleyHigherMoments
@@ -942,7 +947,9 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticSlice
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticSliceContractions
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticTraceMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticTwist
+import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneDefect
 import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneEquality
+import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneMoments
 import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneSlack
 import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneUnequal
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioBalance
@@ -952,6 +959,9 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyRelativeWeights
 import ArkLib.Research.ProximityGap.Frontier.PaleyResidualCertificates
 import ArkLib.Research.ProximityGap.Frontier.PaleyResidueWitness
 import ArkLib.Research.ProximityGap.Frontier.PaleyRowSampling
+import ArkLib.Research.ProximityGap.Frontier.PaleyScoreExtension
+import ArkLib.Research.ProximityGap.Frontier.PaleyScoreSampling
+import ArkLib.Research.ProximityGap.Frontier.PaleyScoreSmaller
 import ArkLib.Research.ProximityGap.Frontier.PaleySharedSpan
 import ArkLib.Research.ProximityGap.Frontier.PaleyShiftFactorization
 import ArkLib.Research.ProximityGap.Frontier.PaleyShiftListRecovery
@@ -968,13 +978,17 @@ import ArkLib.Research.ProximityGap.Frontier.PaleySpectralCore
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupHigherMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupSignedEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupTransversal
+import ArkLib.Research.ProximityGap.Frontier.PaleyThresholdCharacter
+import ArkLib.Research.ProximityGap.Frontier.PaleyThresholdCompression
 import ArkLib.Research.ProximityGap.Frontier.PaleyTorusPencil
+import ArkLib.Research.ProximityGap.Frontier.PaleyTournamentSlice
 import ArkLib.Research.ProximityGap.Frontier.PaleyTournamentSum
 import ArkLib.Research.ProximityGap.Frontier.PaleyTournamentTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslateInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslatedArrays
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslationEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyVirtualSign
+import ArkLib.Research.ProximityGap.Frontier.PaleyWeightedTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyWorstShiftFloor
 import ArkLib.Research.ProximityGap.Frontier.PartitionOriginCertificate
 import ArkLib.Research.ProximityGap.Frontier.PencilAutocorrEnergyMaxBridge
@@ -1539,6 +1553,7 @@ import ArkLib.Research.ProximityGap.Frontier.TangentPenalty
 import ArkLib.Research.ProximityGap.Frontier.TangentPolarWindows
 import ArkLib.Research.ProximityGap.Frontier.TangentVeronesePacking
 import ArkLib.Research.ProximityGap.Frontier.TaylorBandSum
+import ArkLib.Research.ProximityGap.Frontier.TaylorBaseWeight
 import ArkLib.Research.ProximityGap.Frontier.TaylorHilbert
 import ArkLib.Research.ProximityGap.Frontier.TaylorLayerRank
 import ArkLib.Research.ProximityGap.Frontier.TaylorRowSpan

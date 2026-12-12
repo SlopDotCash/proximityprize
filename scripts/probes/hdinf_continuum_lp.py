@@ -296,15 +296,27 @@ if __name__ == "__main__":
     ap.add_argument("--jmax", type=float, default=None)
     ap.add_argument("--hs", type=str, default="0.02,0.01,0.005")
     args = ap.parse_args()
-    hs = tuple(float(x) for x in args.hs.split(","))
+    try:
+        hs = tuple(float(x) for x in args.hs.split(","))
+        ds = [int(x) for x in args.ds.split(",")]
+    except ValueError:
+        ap.error("--ds and --hs must be comma-separated numbers")
     if not 0 < args.rho < 1:
         ap.error("--rho must be a code rate in (0, 1)")
     if args.d < 1:
         ap.error("--d must be positive (derivative order)")
-    if any(int(x) < 1 for x in args.ds.split(",")):
+    if any(d < 1 for d in ds):
         ap.error("--ds entries must be positive (derivative orders)")
-    if any(h <= 0 for h in hs):
+    if len(set(ds)) != len(ds):
+        ap.error("--ds entries must not repeat an earlier order")
+    if any(not math.isfinite(h) or h <= 0 for h in hs):
         ap.error("--hs entries must be positive grid spacings")
+    if len(hs) < 2 or len(set(hs)) != len(hs):
+        ap.error("--hs needs at least two distinct grid spacings "
+                 "for the Richardson extrapolation")
+    if args.jmax is not None and not (math.isfinite(args.jmax)
+                                      and args.jmax > 0):
+        ap.error("--jmax must be a positive finite bound")
     if args.cmd == "validate":
         sys.exit(1 if validate() else 0)
     elif args.cmd == "solve":
@@ -315,4 +327,4 @@ if __name__ == "__main__":
             print(f"beta*~{b} (Richardson estimate) ratio={b * math.sqrt(args.rho):.6f} "
                   f"delta={1 - args.rho * b:.6f}")
     else:
-        sweep(args.rho, [int(x) for x in args.ds.split(",")], hs=hs, jmax=args.jmax)
+        sweep(args.rho, ds, hs=hs, jmax=args.jmax)

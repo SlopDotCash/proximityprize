@@ -187,6 +187,57 @@ def _open_quote(value: str) -> str | None:
     return None
 
 
+_BLOCK_HEADER = re.compile(
+    r"\s*([|>])([+-]?[1-9]?|[1-9][+-])(?:[ \t]+#.*)?\s*"
+)
+
+
+def _block_scalar(
+    lines: list[str], index: int, style: str, indicators: str
+) -> tuple[str, int]:
+    """Read an indented top-level literal or folded scalar and its end index."""
+    indent = next((int(c) for c in indicators if c.isdigit()), None)
+    content: list[str] = []
+    while index < len(lines):
+        line = lines[index]
+        if line.strip():
+            spaces = len(line) - len(line.lstrip(" "))
+            if indent is None:
+                if not spaces:
+                    break
+                indent = spaces
+            if spaces < indent:
+                break
+            content.append(line[indent:])
+        else:
+            content.append("")
+        index += 1
+
+    # Fold adjacent text lines, retaining breaks around more-indented
+    # material and one break for each blank line between paragraphs.
+    pieces: list[str] = []
+    previous = ""
+    blanks = 0
+    for line in content:
+        if not line:
+            blanks += 1
+            continue
+        if not previous:
+            pieces.append("\n" * blanks)
+        elif style == "|" or previous[0].isspace() or line[0].isspace():
+            pieces.append("\n" * (blanks + 1))
+        else:
+            pieces.append("\n" * blanks if blanks else " ")
+        pieces.append(line)
+        previous = line
+        blanks = 0
+    if "+" in indicators:
+        pieces.append("\n" * (blanks + bool(previous)))
+    elif "-" not in indicators and previous:
+        pieces.append("\n")
+    return "".join(pieces), index
+
+
 def _joined_yaml_fields(lines: list[str]) -> list[tuple[str, str]]:
     """Top-level ``key: value`` fields, joining multi-line quoted scalars.
 
@@ -209,6 +260,13 @@ def _joined_yaml_fields(lines: list[str]) -> list[tuple[str, str]]:
         if split is None:
             continue
         key, value = split
+        block = _BLOCK_HEADER.fullmatch(value)
+        if block:
+            text, index = _block_scalar(lines, index, *block.groups())
+            # Protect literal # signs, quotes and line breaks from the
+            # scalar comment and escape parser used by both consumers.
+            fields.append((key, json.dumps(text, ensure_ascii=False)))
+            continue
         quote = _open_quote(value)
         while quote is not None and index < len(lines):
             continuation = lines[index]
@@ -470,6 +528,21 @@ def parse_metadata_fields(
     return fields
 
 
+def _read_utf8(path: Path, errors: list[str]) -> str | None:
+    """Read a KB file, reporting non-UTF-8 bytes as a lint error.
+
+    One stray Latin-1 byte in a page or metadata file otherwise
+    aborted the whole lint run with a UnicodeDecodeError traceback
+    and no other page was checked.
+    """
+
+    try:
+        return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        errors.append(f"File is not valid UTF-8: {path.relative_to(REPO_ROOT)}")
+        return None
+
+
 def lint_source_metadata(reference_keys: set[str]) -> list[str]:
     """Lint source metadata YAML files for scalar safety and key identity.
 
@@ -492,7 +565,10 @@ def lint_source_metadata(reference_keys: set[str]) -> list[str]:
         if path.is_file() and path.name.lower() in ("metadata.yml", "metadata.yaml")
     )
     for metadata_path in metadata_paths:
-        lines = metadata_path.read_text(encoding="utf-8").splitlines()
+        text = _read_utf8(metadata_path, errors)
+        if text is None:
+            continue
+        lines = text.splitlines()
         errors.extend(lint_plain_yaml_scalars(metadata_path, lines))
         key = metadata_path.parent.name
         rel_path = metadata_path.relative_to(REPO_ROOT)
@@ -501,7 +577,7 @@ def lint_source_metadata(reference_keys: set[str]) -> list[str]:
         bibkey = parse_metadata_fields(
             lines, errors, rel_path.as_posix()
         ).get("bibkey")
-        if bibkey != key:
+        if not bibkey or bibkey.removesuffix("\n") != key:
             errors.append(
                 f"Source metadata bibkey mismatch in {rel_path}: "
                 f"expected {key}, found {bibkey or '<missing>'}"
@@ -529,6 +605,9 @@ def without_fenced_blocks(text: str) -> str:
     """
     visible: list[str] = []
     fence: tuple[str, int] | None = None
+    # Raw HTML block state: "" ends at a blank line (CommonMark type 6),
+    # a tag name ends at its closing tag (script/pre/style/textarea).
+    html_block: str | None = None
     in_html_comment = False
     code_span_run = 0
     in_indented_code = False
@@ -538,6 +617,32 @@ def without_fenced_blocks(text: str) -> str:
         kept_seed = ""
         was_blank = previous_blank
         previous_blank = not line.strip()
+        if html_block is not None and fence is None:
+            # Inside a raw HTML block a heading-shaped line is literal
+            # HTML text, not a rendered section heading.
+            if html_block == "" and not line.strip():
+                html_block = None
+                visible.append(line)
+            elif html_block and f"</{html_block}>" in line.lower():
+                html_block = None
+            continue
+        if fence is None and not in_html_comment and not code_span_run:
+            html_start = re.match(
+                r" {0,3}</?(script|pre|style|textarea|address|article|aside|"
+                r"base|basefont|blockquote|body|caption|center|col|colgroup|"
+                r"dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|"
+                r"footer|form|frame|frameset|h[1-6]|head|header|hr|html|"
+                r"iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|"
+                r"optgroup|option|p|param|search|section|summary|table|tbody|"
+                r"td|tfoot|th|thead|title|tr|track|ul)(?:[ \t>]|/>|$)",
+                line, re.IGNORECASE)
+            if html_start:
+                tag = html_start.group(1).lower()
+                html_block = tag if tag in {
+                    "script", "pre", "style", "textarea"} else ""
+                if html_block and f"</{html_block}>" in line.lower():
+                    html_block = None
+                continue
         if fence is None and code_span_run:
             # Inside a code span opened on an earlier line: a `<!--`
             # here is literal text. A blank line ends the paragraph (and
@@ -568,7 +673,14 @@ def without_fenced_blocks(text: str) -> str:
             indent_columns = len(
                 line[: len(line) - len(line.lstrip(" \t"))].expandtabs(4)
             )
-            if in_indented_code or (indent_columns >= 4 and was_blank):
+            # A heading, thematic break, setext underline or fence line
+            # also ends any paragraph, so indented code may follow it
+            # with no blank line between.
+            previous_line = lines[line_index - 1] if line_index else ""
+            after_block = was_blank or bool(re.match(
+                r" {0,3}(?:#{1,6}(?:[ \t]|$)|(?:[-*_][ \t]*){3,}$|"
+                r"=+\s*$|`{3,}|~{3,})", previous_line))
+            if in_indented_code or (indent_columns >= 4 and after_block):
                 if not line.strip() or indent_columns >= 4:
                     in_indented_code = True
                     visible.append(line)
@@ -686,16 +798,31 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
     errors: list[str] = []
     warnings: list[str] = []
     page_keys: set[str] = set()
+    seen_pages: dict[str, Path] = {}
 
     for paper_path in paper_page_paths():
         if paper_path.name.lower() == "readme.md":
             continue
         key = paper_path.stem
         page_keys.add(key)
+        folded = key.casefold()
+        if folded in seen_pages:
+            # Key.md beside Key.MD (or a stem case variant): both
+            # spellings lint as the key's page, they collide on
+            # case-insensitive filesystems, and which one a reader
+            # gets is filesystem-dependent.
+            errors.append(
+                f"Duplicate paper page for {key}: "
+                f"{seen_pages[folded].relative_to(REPO_ROOT)} and "
+                f"{paper_path.relative_to(REPO_ROOT)}")
+        else:
+            seen_pages[folded] = paper_path
         if key not in reference_keys:
             errors.append(f"Paper page without matching BibTeX key: {paper_path.relative_to(REPO_ROOT)}")
 
-        text = paper_path.read_text(encoding="utf-8")
+        text = _read_utf8(paper_path, errors)
+        if text is None:
+            continue
         normalized = text.replace("\r\n", "\n").replace("\r", "\n")
         normalized = normalized.removeprefix("\ufeff")
         opening = re.match(r"---[ \t]*\n", normalized)
@@ -715,7 +842,7 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
             text, errors, paper_path.relative_to(REPO_ROOT).as_posix()
         )
         bibkey = frontmatter.get("bibkey")
-        if bibkey != key:
+        if not bibkey or bibkey.removesuffix("\n") != key:
             errors.append(
                 f"Paper page bibkey mismatch in {paper_path.relative_to(REPO_ROOT)}: "
                 f"expected {key}, found {bibkey or '<missing>'}"
@@ -811,6 +938,14 @@ def _canonical_url_key(url: str) -> str:
         return url.rstrip("/")
     # A trailing dot is the fully-qualified spelling of the same host.
     host = _normalize_percent(parts.hostname or "").lower().removesuffix(".")
+    if not host.isascii():
+        # The Unicode and punycode spellings name the same host
+        # (münchen.de is xn--mnchen-3ya.de); fold to IDNA so pages
+        # citing one paper under each spelling read as duplicates.
+        try:
+            host = host.encode("idna").decode("ascii")
+        except UnicodeError:
+            pass
     if ":" in host:
         host = f"[{host}]"
     default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())
@@ -836,7 +971,13 @@ def lint_duplicate_canonical_urls() -> list[str]:
     for paper_path in paper_page_paths():
         if paper_path.name.lower() == "readme.md":
             continue
-        frontmatter = parse_frontmatter(paper_path.read_text(encoding="utf-8"))
+        # Unreadable pages are reported by lint_paper_pages; here they
+        # simply contribute no canonical_url to compare.
+        try:
+            page_text = paper_path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        frontmatter = parse_frontmatter(page_text)
         url = frontmatter.get("canonical_url")
         if not url:
             continue

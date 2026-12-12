@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 from pathlib import Path
 
@@ -206,6 +207,26 @@ def main() -> int:
             "no sampling regime reaches radius 1 for these parameters; "
             "refusing to write an empty lower-bound report"
         )
+    # Refuse an unwritable --out before sampling: a directory (or a
+    # parent that is a file) tracebacked only after every regime had
+    # been sampled and printed, losing the report.
+    out_path = Path(args.out)
+    try:
+        ancestor = out_path.parent
+        while not ancestor.exists() and not ancestor.is_symlink():
+            if ancestor == ancestor.parent:
+                ap.error(f"--out parent cannot be reached: {args.out}")
+            ancestor = ancestor.parent
+        if not ancestor.is_dir():
+            ap.error(f"--out parent is not a directory: {args.out}")
+        if out_path.is_symlink() or (out_path.exists() and (
+                not out_path.is_file() or out_path.stat().st_nlink > 1)):
+            ap.error(f"--out must be a regular file without aliases: {args.out}")
+        if not (os.access(out_path, os.W_OK) if out_path.exists()
+                else os.access(ancestor, os.W_OK | os.X_OK)):
+            ap.error(f"--out is not writable: {args.out}")
+    except (OSError, RuntimeError) as error:
+        ap.error(f"invalid --out {args.out}: {error}")
     rng = random.Random(args.seed)
     C = vandermonde_codewords(q, n, k)
     families = ["uniform", "near_code", "both_near", "aligned_error", "rank_one"]

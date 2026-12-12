@@ -9,6 +9,46 @@ give **520,091,409**. The construction reuses each polynomial with 1,833
 different labels on disjoint groups of sites. These are written
 certificates for all smooth cosets and positive widths.
 
+**2026-12-12 · A finite Taylor graph for Grand list decoding.**
+At length $2^{30}$ over primes at least the BLS scalar prime, the
+written first-failure lower bounds increase to **763,010,403** at
+[eighth rate](finite-taylor-graph.md) and **869,430,823** at
+[sixteenth rate](finite-sixteenth.md). Retaining the differentiated
+equations as linear coordinates lets the proof subtract a common
+base locus while counting all regular trajectories. Lean proves the
+local vanishing recurrence and the separate
+[cubic contact lemma](cubic-variation.md). The global counts remain
+computer-assisted written proofs.
+
+**2026-12-12 · A cubic variation in Grand list decoding.**
+At length $2^{30}$ for primes at least the BLS scalar prime, the
+written [half-rate first-failure bound](cubic-variation.md#half-rate-application)
+increases to **350,400,442**. The new contact proof covers every
+multiplicity pattern of the degree-ten leading coefficient.
+The remaining limiting comparison for the chosen supports is now
+linear in the last jet, of total degree fifteen and weight eight.
+
+**2026-12-12 · Single-size Paley tests.**
+[One upper bound on the cubic score at a single size](paley-fixed-size.md)
+controls all larger rectangles in both prime classes. Lean also proves
+[deterministic compression of a biased cut](paley-threshold-compression.md).
+The [random-sign results](paley-fixed-support.md) and their
+[biased-sign extension](paley-heat-threshold.md) are written arguments.
+Uniform cancellation on the fixed-size sets remains open.
+
+**2026-12-12 · Differential cuts in Grand list decoding.**
+At length $2^{30}$ for primes at least the BLS scalar prime,
+[differentiating the trajectory equations](differential-cuts.md)
+raises the written first-failure lower bounds to
+**350,394,307** at [half rate](half-cuts.md),
+**599,233,688** at [quarter rate](quarter-cuts.md),
+**762,953,210** at [eighth rate](eighth-cuts.md) and
+**869,393,942** at [sixteenth rate](sixteenth-cuts.md).
+Lean checks the local length and derivative lemmas, the existence
+of a simultaneous cut, Taylor telescoping and the stable-prime
+criterion at infinity. The global degree and list bounds remain
+computer-assisted written proofs.
+
 **2026-12-12 · Capped third derivatives in Grand MCA.**
 [Capping the last exponent](mca-capped-rank.md) raises the written
 quarter-, eighth- and sixteenth-rate first-failure lower bounds to
@@ -643,10 +683,11 @@ At the second production prime and length $2^{30}$, the written lower bounds on 
 | Paley signs after changing chart | For a fixed rational test with a mixed odd factor whose zero set moves under projectivities, the mean fourth power of the normalized weighted sum over charts is $O(1/n+1/\sqrt p)$ at minimum input size $n$. The weights may depend on the chart. The original difference is invariant up to vertex signs. The proof is written, with a finite translated-array theorem in Lean. | [Proof and obstruction](paley-rational-amplification.md) · [Nonlinear maps and higher moments](paley-rational-families.md) · [Adaptive trace](../../../ArkLib/Research/ProximityGap/Frontier/PaleyAdaptiveTrace.lean) · [Translated arrays](../../../ArkLib/Research/ProximityGap/Frontier/PaleyTranslatedArrays.lean) |
 | Paley minors and extremal sets | At size $n\sim\sqrt p$ for $p\equiv1\bmod4$, the singular proportion is at most $0.738152+o(1)$. A clique of size $n\ge6$ satisfies $2n^2-n+10\le p$. For $p\equiv3\bmod4$ the singular proportion has a positive lower bound if $n/\sqrt p\to c>\sqrt2$. These are written deductions with selected Lean lemmas. | [Sorted responses](paley-prefix-operator.md) · [Residual jets](paley-clique-residual-jets.md) · [Odd coefficients](paley-clique-odd-jets.md) · [Last three cases](paley-clique-short-quotient.md) · [Tournament cuts](paley-tournament-cuts.md) |
 | Odd projections and quadratic residue codes | The written binary distance bound is $(d+1)^2\ge2p+2$ for prime lengths $p\equiv\pm1\bmod8$, with [equality exactly at $7,17,31,71$](paley-odd-equality.md). For linear quaternary codes at $p\equiv\pm3\bmod8$ the [sharpened bound](paley-different-colors.md) is $(d+1)^2\ge3p+3$ except at $3,5,13$. These give bounds for the local minimum degree of Paley graphs. | [Proof and finite checks](paley-local-degree.md) |
-| Fourth trace at area $p$ | For arbitrary rectangles with both sides growing and $\liminf mn/p\ge1$, the written normalized fourth-trace cap is $0.638+o(1)$. Lean checks the agreement inequality and scalar steps. The sparse power saving is open. | [Agreement sets](paley-agreement-trace.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyAgreementTrace.lean) |
+| Fourth trace at area $p$ | For arbitrary rectangles with both sides growing and $\liminf mn/p\ge1$, the written normalized fourth-trace cap is $0.62803+o(1)$. The [weighted calculation](paley-weighted-trace.md) extends the [agreement argument](paley-agreement-trace.md) to eight smaller area thresholds. Lean checks local inequalities and the weighted summation. The sparse power saving is open. | [Integer enclosures](../../../scripts/probes/probe_paley_weighted_trace.py) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyWeightedTrace.lean) |
 | Square bases on a Paley level | In a written reduction, a biased rectangle can retain simultaneous square bases for sign products and negative-entry indicators, together with the low moment prescriptions. Extra balanced rows can carry the bases. Lean checks the common pivots and the intervals of powers. | [Reduction](paley-mask-basis.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyMaskBasis.lean) |
+| Quadratic rank-one degree defect | A written argument gives $(a-1)(b-1)\le(p-3)/2-\delta\sqrt p$ for an unspecified absolute $\delta>0$ at large primes, assuming $a,b\ge4$ and exact rank one. The [moving-center step](paley-moving-center.md) uses [auxiliary primes](paley-multiplier-primes.md). Only scalar identities are formalized. | [Argument and certificates](paley-rank-one-defect.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyRankOneDefect.lean) |
 | Unequal sides in rank-one rectangles | With $m=a-1$, $n=b-1$, $3\le m\le n$ and $s=(p-1)/r-1-mn>0$, the written bound $n\le 2m+2s-4$ holds in every character order $r\ge2$ except one orbit at $(p,r,m,n,s)=(79,2,4,9,2)$. Lean checks three arithmetic steps. | [Differential argument](paley-rank-one-unequal.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyRankOneUnequal.lean) |
-| Rank-one Paley rectangles | For disjoint projective sets of sizes $4\le a\le b$, if vertex signs make the quadratic rectangle constant, then $(a-1)(b-1)\le(p-7)/2$ except at $(p,a,b)=(23,4,4),(29,4,5),(37,5,5),(73,6,8)$. The written proofs classify equality for all character orders and [one degree of slack](paley-rank-one-slack.md) for quadratics. Lean checks the bracket argument, quadratic equality elimination and [two local identities](../../../ArkLib/Research/ProximityGap/Frontier/PaleyRankOneSlack.lean). | [Two-sided interpolation](paley-rank-one-equality.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyRankOneEquality.lean) |
+| Rank-one Paley rectangles | For disjoint projective sets of sizes $4\le a\le b$, if vertex signs make the quadratic rectangle constant, then $(a-1)(b-1)\le(p-7)/2$ except at $(p,a,b)=(23,4,4),(29,4,5),(37,5,5),(73,6,8)$. The [moment calculation](paley-rank-one-moments.md) extends the [quadratic classification](paley-rank-one-slack.md) to every order $r\ge2$. There are six exceptional tuples for $(a-1)(b-1)>(p-1)/r-3$ in total. Lean checks the bracket argument, quadratic equality elimination and [two local identities](../../../ArkLib/Research/ProximityGap/Frontier/PaleyRankOneSlack.lean). | [Two-sided interpolation](paley-rank-one-equality.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyRankOneEquality.lean) |
 | Lists of weights on Paley columns | The restricted test permits positive weights on every column, simultaneous vanishing for polynomially many powers of the weights and a direct sum of weighted row spaces. Lean checks the local power-sum cutoff over commutative rings. | [List argument](paley-power-lists.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyPowerLists.lean) |
 | Divisibility on a Paley rectangle | The full discrepancy conjecture reduces to rectangles with constant column sum and almost uniform integer weights annihilating prescribed mixed moments modulo $p$. Lean proves the selection bounds. At logarithmic row counts even all sign products can pass. | [Reduction and obstruction](paley-divisible-contacts.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyDivisibleContacts.lean) |
 | Signed Paley correlations from global factors | A written identity splits the ordered determinant into two factors. Their two vanishing orders on an exterior fiber are triangular numbers whose difference determines the signed Gram entry up to an explicit character twist. Lean verifies the interpolation and common-sign implication from the parity checks. | [Signed fibers](paley-signed-fiber.md) |

@@ -40,7 +40,7 @@ TARGET_PATTERN = re.compile(
 def parse_duration(value: str, unit: str) -> tuple[float, int]:
     """Return the duration in seconds together with the decimal places Lake actually reported."""
     if unit == "ms":
-        return float(value) / 1000.0, 3
+        return float(value) / 1000.0, 3 + len(value.partition(".")[2])
     return float(value), len(value.partition(".")[2])
 
 
@@ -103,6 +103,13 @@ def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
             # before the test log), so the newest sample for a module
             # overlays the older one instead of being dropped.
             seconds, decimals = parse_duration(match.group(2), match.group(3))
+            # Lake reports whole milliseconds at finest: a duration that
+            # parses to inf (a several-hundred-digit seconds field) or
+            # carries more than 3 decimals is not a measurement, and
+            # recording it poisoned the cached table -- its own loader
+            # then rejected the whole baseline as corrupt.
+            if not math.isfinite(seconds) or decimals > 3:
+                continue
             built[target] = {"seconds": seconds, "decimals": decimals}
     return built
 
@@ -210,12 +217,26 @@ def main() -> None:
     if missing:
         parser.error(f"build log not found: {', '.join(missing)}")
 
-    table = load_table(args.table) or empty_table()
-    built = parse_logs(args.logs)
+    try:
+        # Do not truncate an input log or another file through a table alias.
+        if args.table.is_symlink() or (args.table.exists() and (
+                not args.table.is_file() or args.table.stat().st_nlink > 1
+                or any(args.table.samefile(log) for log in args.logs))):
+            parser.error(f"module times table must be a separate regular file: {args.table}")
+        table = load_table(args.table) or empty_table()
+        built = parse_logs(args.logs)
+    except OSError as error:
+        parser.error(f"cannot read module times inputs: {error}")
     updated = update_table(table, built, args.commit, args.root)
     recorded = sum(1 for module in built if module in updated["modules"])
-    args.table.parent.mkdir(parents=True, exist_ok=True)
-    args.table.write_text(json.dumps(updated, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    try:
+        args.table.parent.mkdir(parents=True, exist_ok=True)
+        args.table.write_text(json.dumps(updated, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    except OSError as error:
+        # A table path squatted by a directory, or a parent squatted by a
+        # regular file, is a clean parser error like a missing log, not a
+        # traceback after the logs were read.
+        parser.error(f"cannot write module times table {args.table}: {error}")
     print(
         f"Recorded {recorded} rebuilt modules; table covers {len(updated['modules'])} modules, "
         f"{total_seconds(updated):.0f}s of compile time."

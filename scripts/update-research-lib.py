@@ -93,6 +93,20 @@ def non_utf8_research_lean(root: Path) -> list[bytes]:
     return sorted(set(found))
 
 
+def unquotable_research_lean(root: Path) -> list[str]:
+    """Tracked research Lean paths no import line can name.
+
+    A component containing ``»`` cannot be guillemet-quoted (the quote ends
+    at the first ``»``), so quoting it produced ``«Foo»Bar»`` -- an
+    umbrella that does not parse -- instead of refusing the file by name,
+    as a non-UTF-8 name already is.
+    """
+    paths = git_bytes(root, 'ls-files', '-z', '--', RESEARCH_LEAN).split(b'\0')
+    tracked = sorted({path.decode(errors='replace') for path in paths if path}
+                     - EXCLUDED)
+    return [path for path in tracked if '»' in path]
+
+
 def update(root: Path = ROOT) -> int:
     non_utf8 = non_utf8_research_lean(root)
     if non_utf8:
@@ -101,6 +115,15 @@ def update(root: Path = ROOT) -> int:
               'them. Rename them first:', file=sys.stderr)
         for path in non_utf8:
             print(f'  {path!r}', file=sys.stderr)
+        return 1
+    unquotable = unquotable_research_lean(root)
+    if unquotable:
+        print('ERROR: Lean files under ArkLib/Research/ProximityGap/ have '
+              'names containing », which no quoted module component can '
+              'spell, so All.lean cannot import them. Rename them first:',
+              file=sys.stderr)
+        for path in unquotable:
+            print(f'  {path}', file=sys.stderr)
         return 1
     missing = missing_tracked_research_lean(root)
     if missing:
@@ -120,7 +143,23 @@ def update(root: Path = ROOT) -> int:
             print(f'  git add {shlex.quote(path)}', file=sys.stderr)
         return 1
     text = render_umbrella(root)
-    (root / TARGET).write_text(text)
+    target = root / TARGET
+    # A symlinked or hard-linked All.lean would be written through to its
+    # target (which may be a canonical module); a directory or a missing
+    # parent crashed with a traceback. Refuse by name before writing.
+    if target.is_symlink() or (target.exists() and (
+            not target.is_file() or target.stat().st_nlink > 1)) \
+            or not target.parent.is_dir() \
+            or target.parent.resolve() != root.resolve() / Path(TARGET).parent:
+        print(f'ERROR: {TARGET} is not a regular file in an existing '
+              'directory; refusing to generate the research umbrella '
+              'through it.', file=sys.stderr)
+        return 1
+    try:
+        target.write_text(text)
+    except OSError as error:
+        print(f'ERROR: cannot write {TARGET}: {error}', file=sys.stderr)
+        return 1
     print(f'Generated {TARGET}: {text.count(chr(10))} imports')
     return 0
 

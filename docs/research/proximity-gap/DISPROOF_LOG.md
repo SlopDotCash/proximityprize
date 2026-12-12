@@ -1,5 +1,50 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Adjacent tests on the finite Taylor graph
+
+* At eighth rate the [fixed primary comparison](finite-taylor-graph.md#eighth-rate-certificate)
+  has margin $1974$ at $310731422$ agreements and $-353$ one step below.
+* At sixteenth rate the [late quotient](finite-sixteenth.md#interpolation-and-deletion)
+  for $(52,28,4)$ has margin $-1839284692054880414191919080050$ at
+  $204311001$ agreements. These failures concern particular supports.
+  They leave open both the exact list size and changes of support.
+
+## 2026-12-12 · Cubic variation in Grand list decoding
+
+* **The extra order fails at contact eleven.** At the origin both
+  $Y_0L_4^2$ and $L_4L_3L_1$ give cubic coefficient $X^8$ and
+  forward order eleven, where $L_i$ is the backward Taylor sum.
+  See [the counterexamples](cubic-variation.md#sharpness-of-the-cutoff).
+  The degree-twelve quadratic case can afford these sites since
+  their number is bounded by the excess degree.
+## 2026-12-12 · Signed width estimates below area $p$
+
+* **Arbitrary punctures and vertex signs still allow large fourth trace.**
+  At area $0.952p$, a [four-block construction](paley-weighted-trace.md#a-limit-of-the-signed-determinant-estimates)
+  gives sign tables passing the separate interpolation inequalities with
+  limiting fourth trace above $0.63905$. The probe checks all 338 active
+  block tests. This rules out deriving a $0.639$ cap at this area from
+  the separate estimates alone. The construction does not supply field labels.
+
+## 2026-12-12 · Limits of the invariant slice for lists
+
+* **A strict degree condition is needed.** Over $F(X)$ of
+  characteristic $p$, the curve $(x_0+Xx_1)^p=u^{p-1}x_1$ has
+  stable ideal under coefficient differentiation. At infinity
+  the prime $(u,x_0+Xx_1)$ has length $p$ and is unstable since
+  the derivative is $x_1$. The generic evaluation slice has
+  affine degree one. This is why the [invariant slice](differential-cuts.md#invariant-components)
+  requires degree strictly below $p$.
+* **The saving cannot simply be repeated.** In odd characteristic
+  the cone $x_1^2=4x_0x_2$ has degree two. Prescribing a generic
+  value and first derivative at $X$ gives one affine point since
+  $f'(X)^2=4x_2 f(X)$. The direction $(Z-X)^2$ is common to both
+  hyperplanes at infinity. The first generic slice need no longer
+  be stable.
+* **An adjacent cubic test fails.** The [eighth-rate quotient enclosure](eighth-cuts.md#summing-the-large-support)
+  has negative upper margin at 310,788,614 agreements. This only
+  rules out that fixed comparison.
+
 ## 2026-12-12 · Taylor gradients of regular list solutions
 
 * At a fixed centre the first four tail gradients can all vanish
@@ -8,6 +53,15 @@
   the rank identity. Conversely, a polynomial variation can survive
   at contact exactly $\Delta+4$. Both obstructions and the sharp
   family appear in [the contact proof](saturated-contact.md#3-two-limits-of-the-argument).
+## 2026-12-12 · Residual roots can coincide with Paley sites
+
+* **Pole cancellation can fail on the source.** At $p=29$ use
+  $A=\{0,1,2,3\}$ and $B=\{6,12,19,24\}$. The rank-one interpolant
+  has a double residual zero at $1$ and the mixed equation has residue
+  $13$ there. The [degree argument](paley-rank-one-defect.md#two-differential-equations)
+  charges these poles to the residual support. It uses cancellation
+  only away from that support.
+
 ## 2026-12-12 · A sharp unequal-side example
 
 * **The pole bound can be attained.** At $p=79$ and character order two,

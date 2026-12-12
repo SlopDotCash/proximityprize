@@ -29,10 +29,25 @@ def _unwrap_latex_url(value: str) -> str:
     """
     value = value.strip()
     while True:
-        href = re.match(r"^\\href\{([^{}]+)\}\{.*\}$", value, re.DOTALL)
-        if href:
-            value = href.group(1).strip()
-            continue
+        if value.startswith("\\href{"):
+            # Brace-balanced scan: the URL itself may carry a braced
+            # segment (https://example.com/a{b}), which a [^{}]+
+            # pattern refused, emitting the whole \href literally.
+            depth = 0
+            close = -1
+            for index in range(5, len(value)):
+                if value[index] == "{" and not _is_escaped(value, index):
+                    depth += 1
+                elif value[index] == "}" and not _is_escaped(value, index):
+                    depth -= 1
+                    if depth == 0:
+                        close = index
+                        break
+            if close != -1 and value[close + 1:close + 2] == "{" \
+                    and value.endswith("}"):
+                value = value[6:close].strip()
+                continue
+            return value
         url = re.match(r"^\\url\{(.+)\}$", value, re.DOTALL)
         if url:
             value = url.group(1).strip()
@@ -67,10 +82,16 @@ def resolve_bib_key(key: str, entries: dict) -> str | None:
 
 def canonical_url(entry: dict[str, object]) -> str:
     """Use the unwrapped URL or, when absent, the DOI resolver for the entry."""
-    url = _unwrap_latex_url(str(entry.get("url", "")))
+    # Only a string field names a reference: a null/number/list url or
+    # doi in a malformed references payload otherwise stringified into
+    # a published link (`None`, `https://doi.org/True`) instead of
+    # falling through to the other field or to no reference at all.
+    raw_url = entry.get("url", "")
+    url = _unwrap_latex_url(raw_url) if isinstance(raw_url, str) else ""
     if url:
         return url
-    doi = _unwrap_latex_url(str(entry.get("doi", "")))
+    raw_doi = entry.get("doi", "")
+    doi = _unwrap_latex_url(raw_doi) if isinstance(raw_doi, str) else ""
     doi = re.sub(
         r"^(?:https?://)?(?:dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
         "",
@@ -530,9 +551,14 @@ def parse_quoted_value(text: str, start: int) -> tuple[str, int]:
 
 
 def normalize_space(text: str) -> str:
-    """Collapse internal whitespace without altering non-whitespace characters."""
+    r"""Collapse BibTeX whitespace without altering other characters.
 
-    return re.sub(r"\s+", " ", text).strip()
+    Only ASCII whitespace is BibTeX layout: a non-breaking space
+    (U+00A0) or other Unicode space in a title is content, and
+    Python's Unicode-aware ``\s`` collapsed it to a plain space.
+    """
+
+    return re.sub(r"[ \t\r\n\f\v]+", " ", text).strip(" \t\r\n\f\v")
 
 
 def ensure_parent_dir(path: Path) -> None:

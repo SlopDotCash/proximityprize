@@ -183,6 +183,18 @@ def main(argv: Sequence[str] = ()) -> int:
         'globs = ["ArkLib.Downstream", "ArkLib.Extensions.*", "ArkLib.Compatibility.+"]', END,
     ])
     config_path = ROOT / "lakefile.toml"
+    # The output paths themselves are inputs too: a directory (or symlink)
+    # squatting on one was only discovered mid-write, after the earlier
+    # surfaces were already rewritten and the set disagreed with itself.
+    for output in (ROOT / "ArkLib.lean", config_path,
+                   ROOT / "ArkLib/Extensions.lean",
+                   ROOT / "ArkLib/Downstream.lean"):
+        if (output.is_symlink() or output.parent.is_symlink()
+                or (output.exists() and (
+                    not output.is_file() or output.stat().st_nlink > 1))):
+            raise SystemExit(
+                "Generated output path is not an unlinked regular file: "
+                + output.relative_to(ROOT).as_posix())
     config = config_path.read_text()
     before, sep, rest = config.partition(BEGIN)
     if not sep or END not in rest:

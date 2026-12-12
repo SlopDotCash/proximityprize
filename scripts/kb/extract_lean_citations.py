@@ -90,7 +90,7 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
     for key in sorted(keys):
         folded.setdefault(key.lower(), key)
     for match in BRACKET_SPAN_RE.finditer(text):
-        for segment in re.split(r"[,;]|\s+and\s+", match.group(1)):
+        for segment in re.split(r"[,;]|\s+(?:and|&)\s+", match.group(1)):
             words = segment.strip().split(None, 1)
             if words and words[0].lower() in ('and', '&'):
                 words = words[1].split(None, 1) if len(words) > 1 else []
@@ -205,12 +205,22 @@ def main() -> int:
         )
     references_json = args.references_json.resolve()
     bib_path = args.bib.resolve()
+    output_path = args.output.resolve()
+    for input_path in (references_json, bib_path):
+        if output_path == input_path or (
+            input_path.is_file() and output_path.is_file()
+            and input_path.samefile(output_path)
+        ):
+            # Writing the citation map over the references export or
+            # bibliography it was built from destroys that input.
+            raise SystemExit(
+                f"Refusing to overwrite citation input: {input_path}")
     keys = load_reference_keys(references_json, bib_path)
     payload = extract_citations(lean_roots, keys)
     payload["reference_source"] = reference_source(
         references_json if references_json.exists() else bib_path
     )
-    write_json(args.output.resolve(), payload)
+    write_json(output_path, payload)
     print(
         "Wrote citation map with "
         f"{payload['counts']['files_with_citations']} files and "

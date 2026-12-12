@@ -115,8 +115,20 @@ def run(F, k, phi, label, out):
     return ok
 
 def main():
-    k = int(sys.argv[1])
-    ntr = int(sys.argv[2]) if len(sys.argv) > 2 else 4
+    # Missing/extra/non-numeric arguments tracebacked, a negative trial
+    # count silently ran fewer centres than asked, and k outside the
+    # range where e = 15-k leaves e-3 >= 0 crashed inside run().
+    if not 2 <= len(sys.argv) <= 3:
+        sys.exit("usage: verify_theoremA.py k [ntrials]")
+    try:
+        k = int(sys.argv[1])
+        ntr = int(sys.argv[2]) if len(sys.argv) > 2 else 4
+    except ValueError:
+        sys.exit(f"k and ntrials must be integers, got {sys.argv[1:]!r}")
+    if not 1 <= k <= 12:
+        sys.exit(f"k must be between 1 and 12 for n=16 (e=15-k), got {k}")
+    if ntr < 0:
+        sys.exit("ntrials must be non-negative")
     n = 16
     F = Fld(P62, n)
     p = F.p

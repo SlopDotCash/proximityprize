@@ -146,8 +146,13 @@ def symmetries(fibers, n):
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         sys.exit("usage: probe_split_pencil_census_char0.py N M [M ...]")
-    n = int(sys.argv[1])
-    ms = [int(a) for a in sys.argv[2:]]
+    try:
+        n = int(sys.argv[1])
+        ms = [int(a) for a in sys.argv[2:]]
+    except ValueError:
+        sys.exit("usage: probe_split_pencil_census_char0.py N M [M ...]")
+    if len(set(ms)) != len(ms):
+        sys.exit("each m must not repeat an earlier m")
     # The exact re-verification works in Z[x]/(x^(n/2) + 1), which is
     # Z[zeta_n] only when n is a power of two; for other even n equality
     # there is strictly stronger than equality at zeta_n, so true pencils

@@ -7,6 +7,7 @@ This shows only the main categories and their relationships.
 import os
 import json
 import argparse
+import sys
 from collections import defaultdict
 
 
@@ -55,6 +56,20 @@ def generate_top_level_graph(json_file: str, output_file: str):
     """Generate a simplified top-level dependency graph."""
     with open(json_file, 'r', encoding='utf-8') as f:
         data = json.load(f)
+    # Validate the shape the loops below index directly, as the explorer
+    # does: a wrong-shape graph otherwise crashed with a KeyError/
+    # TypeError/AttributeError traceback instead of a clean error.
+    if not isinstance(data, dict) \
+            or not isinstance(data.get('nodes'), list) \
+            or not isinstance(data.get('edges'), list) \
+            or not all(isinstance(node, dict)
+                       and isinstance(node.get('id'), str)
+                       for node in data['nodes']) \
+            or not all(isinstance(edge, dict)
+                       and isinstance(edge.get('source'), str)
+                       and isinstance(edge.get('target'), str)
+                       for edge in data['edges']):
+        raise ValueError(f"malformed dependency graph: {json_file!r}")
 
     # Group modules by top-level category
     categories = defaultdict(set)
@@ -87,6 +102,13 @@ def generate_top_level_graph(json_file: str, output_file: str):
 
             if source_cat != target_cat:
                 top_level_graph[target_cat].add(source_cat)
+
+    # The output must not be the input under another name (same path, a
+    # symlink, or a hard link): writing the DOT graph there truncates the
+    # dependency graph JSON this generator and the explorer both read.
+    if os.path.exists(output_file) and os.path.samefile(json_file, output_file):
+        raise ValueError(
+            f"output {output_file!r} is the input graph {json_file!r}")
 
     # Generate DOT file
     with open(output_file, 'w', encoding='utf-8') as f:
@@ -121,7 +143,12 @@ def main():
 
     args = parser.parse_args()
 
-    generate_top_level_graph(args.input_json, args.output_dot)
+    try:
+        generate_top_level_graph(args.input_json, args.output_dot)
+    except (OSError, ValueError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+    return 0
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

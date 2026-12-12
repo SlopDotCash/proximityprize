@@ -156,17 +156,19 @@ WRAPPED_NAME_KINDS = {
 # with a Unicode letter (`namespace 𝒟`). An ASCII-only pattern silently
 # dropped such a scope, so every declaration inside it was catalogued
 # under the wrong (empty) namespace.
+# The shared lexer removes line and block comments before matching.
+_SCOPE_TAIL_RE = r"\s*$"
 NAMESPACE_RE = re.compile(
-    r"^\s*namespace\s+(" + DECL_NAME_RE + r")(?:\s*--.*)?\s*$"
+    r"^\s*namespace\s+(" + DECL_NAME_RE + r")" + _SCOPE_TAIL_RE
 )
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`.
 SECTION_RE = re.compile(
     r"^\s*(?:" + _ATTRIBUTE_RE + r"\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
-    r"section(?:\s+(" + DECL_NAME_RE + r"))?(?:\s*--.*)?\s*$"
+    r"section(?:\s+(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
 )
 END_RE = re.compile(
-    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?(?:\s*--.*)?\s*$"
+    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
 )
 
 
@@ -180,7 +182,7 @@ def _name_components(name: str) -> list[str]:
 # A `mutual` block is closed by a bare `end`, like a section. It carries no
 # name, so it is tracked on the scope stack only so its closing `end` pops
 # the block instead of the enclosing namespace.
-MUTUAL_RE = re.compile(r"^\s*mutual\s*(--.*)?$")
+MUTUAL_RE = re.compile(r"^\s*mutual" + _SCOPE_TAIL_RE)
 DOCSTRING_OPEN_RE = re.compile(r"^\s*/--")
 
 
@@ -279,20 +281,26 @@ def parse_file(path: Path) -> list[dict]:
     def current_namespace() -> str:
         return ".".join(name for kind, name in stack if kind == "ns")
 
+    def uncommented(line: str, start: int) -> str:
+        """Keep token boundaries and quoted names intact through nested comments."""
+        return "".join(
+            " " if comment[start + offset] else char
+            for offset, char in enumerate(line)
+        )
+
     def wrapped_decl_name(line_index: int, kind: str) -> tuple[str, str] | None:
         """Return a declaration name wrapped onto the next source line, if any."""
         if kind not in WRAPPED_NAME_KINDS or line_index >= len(lines):
             return None
-        # Blank lines and `--` comment lines may sit between the kind and
-        # its wrapped name; skip them instead of giving up on the name.
-        while line_index < len(lines) and (
-            not lines[line_index].strip()
-            or lines[line_index].strip().startswith("--")
-        ):
+        # Consult the same lexer as the outer declaration loop, including
+        # nested and multiline comments closing just before the name.
+        while line_index < len(lines):
+            raw_next = uncommented(lines[line_index], line_starts[line_index])
+            if raw_next.strip():
+                break
             line_index += 1
-        if line_index >= len(lines):
+        else:
             return None
-        raw_next = lines[line_index]
         # The wrapped name may sit at column 0 (`theorem\nfoo : ...` is
         # valid Lean); requiring indentation catalogued it as anonymous.
         # The header-starter checks below, plus the keyword guard, keep a
@@ -442,7 +450,8 @@ def parse_file(path: Path) -> list[dict]:
             continue
 
         # Track namespace / section / end.
-        m_ns = NAMESPACE_RE.match(raw)
+        scope = uncommented(raw, abs_start) if "/-" in raw or "--" in raw else raw
+        m_ns = NAMESPACE_RE.match(scope)
         if m_ns:
             # A compound namespace opens nested scopes: `namespace Foo.Bar`
             # can be closed by `end Bar` (leaving Foo) or by `end Foo.Bar`.
@@ -457,7 +466,7 @@ def parse_file(path: Path) -> list[dict]:
             stack.extend(("ns", part) for part in parts)
             pending_doc = ""
             continue
-        m_sec = SECTION_RE.match(raw)
+        m_sec = SECTION_RE.match(scope)
         if m_sec:
             label = m_sec.group(1)
             # Each component of a dotted section opens a scope. A dot
@@ -466,12 +475,12 @@ def parse_file(path: Path) -> list[dict]:
             stack.extend(("section", part) for part in parts)
             pending_doc = ""
             continue
-        m_mut = MUTUAL_RE.match(raw)
+        m_mut = MUTUAL_RE.match(scope)
         if m_mut:
             stack.append(("mutual", ""))
             pending_doc = ""
             continue
-        m_end = END_RE.match(raw)
+        m_end = END_RE.match(scope)
         if m_end:
             label = m_end.group(1)
             if label:
@@ -697,8 +706,16 @@ def main() -> int:
     if missing:
         raise SystemExit(f"Missing roots: {missing}")
 
+    output_path = args.out.resolve()
+    if output_path.is_file() and (
+        output_path.suffix.casefold() == ".lean" or output_path.stat().st_nlink > 1
+    ):
+        # The catalog is built from the Lean tree; writing it over a
+        # source file destroys that input.
+        raise SystemExit(
+            f"Refusing to overwrite Lean source or linked file with catalog: {output_path}")
     payload = extract_declarations(roots)
-    write_json(args.out.resolve(), payload)
+    write_json(output_path, payload)
     total = sum(s["declarations"] for s in payload["stats"].values())
     file_count = sum(s["files"] for s in payload["stats"].values())
     print(
