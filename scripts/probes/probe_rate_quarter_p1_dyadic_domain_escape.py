@@ -37,6 +37,10 @@ so coset root-sets have 2-power sizes.  Sections:
 All exact; deterministic.
 """
 
+import argparse
+
+argparse.ArgumentParser(description=__doc__).parse_args()
+
 T_NUM, T_DEN = 592794966, 2 ** 30
 
 # ---------------------------------------------------------------------------
