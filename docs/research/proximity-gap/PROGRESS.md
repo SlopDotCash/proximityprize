@@ -97,6 +97,20 @@ An individual nonconstant rotation quotient contributes less than
 96% of the budget irrespective of the ball. Lean checks the
 [interpolation and allocation inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaPrimitive.lean).
 The recovery proof and tree estimates are external.
+For arbitrary received pairs, a [gap in the rank of locator ratios](mca-reciprocal.md)
+forces every over-budget family of badness-preserving masks at
+$132m+2452$ hits to have rank 128 or at least 130 over $K(X^{128m})$.
+Rank 128 is equivalent to common partially occupied $m$-fibers,
+including the selected subsets within them. Lean checks the
+[rank and counting inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaReciprocal.lean).
+The reciprocal variety and its specialization are written proofs.
+For genuine bad labels, [counting private subsets](mca-private-subsets.md)
+raises the required sum of the two constant-field dimensions to 134.
+The rank-128 branch is equivalent to 132 agreements on a punctured
+order-256 quotient in dimension 128. A positive instance there would
+give physical failure by 515,899,393 errors. Lean checks the
+[deletion induction](../../../ArkLib/Research/ProximityGap/Frontier/McaPrivateSubsets.lean).
+The quotient equivalence is a written argument.
 The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
