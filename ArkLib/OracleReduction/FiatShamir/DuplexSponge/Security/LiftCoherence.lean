@@ -135,12 +135,12 @@ theorem dsfs_hLHS {α : Type}
           [(⟨!v[Direction.P_to_V], !v[(i : pSpec.MessageIdx) → pSpec.Message i]⟩ :
             ProtocolSpec 1).Challenge]ₒ)) α) := by
   induction X using OracleComp.inductionOn with
-  | pure a =>
-    first
-    | rfl
-    | with_unfolding_all rfl
+  | pure a => rfl
   | query_bind t oa ih =>
     simp only [liftM_bind]
+    rcases t with t₁ | t₂
+    · exact bind_congr fun a => ih a
+    · rcases t₂ with _ | (_ | _) <;> exact bind_congr fun a => ih a
 
 #print axioms Reduction.dsfs_hLHS
 
@@ -191,28 +191,7 @@ theorem dsfs_hLHS₂ {α : Type}
     = (liftM X : OptionT (OracleComp (oSpec + duplexSpongeChallengeOracle StmtIn U +
           [(⟨!v[Direction.P_to_V], !v[(i : pSpec.MessageIdx) → pSpec.Message i]⟩ :
             ProtocolSpec 1).Challenge]ₒ)) α) := by
-  induction X using OracleComp.inductionOn with
-  | pure a =>
-    first
-    | rfl
-    | with_unfolding_all rfl
-  | query_bind t oa ih =>
-    simp only [liftM_bind]
-    rcases t with t₁ | t₂ <;>
-      first
-      | exact bind_congr fun a => ih a
-      | (refine Eq.trans (congrArg₂ (· >>= ·) (dsfs_lift_query_bridge_inl₂ _) rfl) ?_
-         all_goals first
-           | (beta_reduce; exact bind_congr fun a => ih a)
-           | exact bind_congr fun a => ih a
-           | rfl)
-      | (refine Eq.trans (congrArg₂ (· >>= ·) (dsfs_lift_query_bridge_inr _) rfl) ?_
-         all_goals first
-           | (beta_reduce; exact bind_congr fun a => ih a)
-           | exact bind_congr fun a => ih a
-           | rfl)
-      | rfl
-
+  rfl
 
 end Reduction
 

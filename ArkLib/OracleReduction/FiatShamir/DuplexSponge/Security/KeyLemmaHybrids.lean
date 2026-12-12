@@ -184,7 +184,7 @@ returns the encoded `ρ̂ᵢ ∈ Σ^{ℓ_V(i)}`. Trivial inner state `M := PUnit
 noncomputable def gImplEncodedForward :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (gSpec (U := U) StmtIn pSpec δ) PUnit :=
-  fun q =>
+  ⟨fun q =>
     StateT.lift <|
       OptionT.lift <|
         (show OracleComp
@@ -192,7 +192,7 @@ noncomputable def gImplEncodedForward :
             (Vector U (challengeSize (pSpec := pSpec) q.1)) from
           query
             (spec := D2SChallengePlusUnitOracle (U := U) (gSpec (U := U) StmtIn pSpec δ))
-            (.inl q))
+            (.inl q))⟩
 
 variable [∀ i, Fintype (pSpec.Challenge i)] [∀ i, DecidableEq (pSpec.Challenge i)]
 
@@ -202,7 +202,7 @@ for `ρᵢ ∈ ℳ_{V,i}`, then sample a uniform `ψᵢ⁻¹` preimage to recove
 noncomputable def gImplDecodedChallenge :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (eSpec (U := U) StmtIn pSpec δ) PUnit :=
-  fun q => do
+  ⟨fun q => do
     let challenge ←
       StateT.lift <|
         OptionT.lift <|
@@ -215,7 +215,7 @@ noncomputable def gImplDecodedChallenge :
     StateT.lift <|
       OptionT.lift <|
         uniformDeserializePreimage (pSpec := pSpec) (U := U)
-          (challengeSpec := eSpec (U := U) StmtIn pSpec δ) challenge
+          (challengeSpec := eSpec (U := U) StmtIn pSpec δ) challenge⟩
 
 variable {Salt : Type} [SaltCodec U δ Salt]
 
@@ -229,7 +229,7 @@ across `Hyb₁`–`Hyb₃` — see the issue #314 ladder-repair note.) -/
 noncomputable def gImplEncodedForwardMemo (Salt : Type) [SaltCodec U δ Salt] :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (gSpec (U := U) StmtIn pSpec δ) (D2SAlgoMemo StmtIn U δ Salt pSpec) :=
-  fun q => do
+  ⟨fun q => do
     let memo ← get
     match lookupD2SAlgoMemo (StmtIn := StmtIn) (U := U) (δ := δ) (Salt := Salt)
         (pSpec := pSpec) memo q.1 q.2.1
@@ -251,7 +251,7 @@ noncomputable def gImplEncodedForwardMemo (Salt : Type) [SaltCodec U δ Salt] :
             { roundIdx := q.1, stmt := q.2.1,
               salt := SaltCodec.encode (U := U) (δ := δ) (Salt := Salt) q.2.2.1,
               encodedMessages := q.2.2.2, response := response })
-        pure response
+        pure response⟩
 
 /-- **Memoized `Hyb₂` `gᵢ`-realization** (CO25 §5.4 Items 3 + 4(e)i): on a fresh full key,
 query the decoded challenge oracle `eᵢ`, sample one uniform `ψᵢ⁻¹` preimage, and commit it to
@@ -261,7 +261,7 @@ query — both divergences from the paper's simulator and from the `Hyb₃` brid
 noncomputable def gImplDecodedChallengeMemo (Salt : Type) [SaltCodec U δ Salt] :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (eSpec (U := U) StmtIn pSpec δ) (D2SAlgoMemo StmtIn U δ Salt pSpec) :=
-  fun q => do
+  ⟨fun q => do
     let memo ← get
     match lookupD2SAlgoMemo (StmtIn := StmtIn) (U := U) (δ := δ) (Salt := Salt)
         (pSpec := pSpec) memo q.1 q.2.1
@@ -288,7 +288,7 @@ noncomputable def gImplDecodedChallengeMemo (Salt : Type) [SaltCodec U δ Salt] 
             { roundIdx := q.1, stmt := q.2.1,
               salt := SaltCodec.encode (U := U) (δ := δ) (Salt := Salt) q.2.2.1,
               encodedMessages := q.2.2.2, response := response })
-        pure response
+        pure response⟩
 
 /-- Salt-erasing spec re-keying for the §5.4 Eq. 16 bridge target: a salted basic-FS challenge
 query `fᵢ((𝕩, τ̌), msgs)` is forwarded to the **unsalted** oracle as `fᵢ(𝕩, msgs)`; the
@@ -299,7 +299,7 @@ noncomputable def saltEraseChallengePlusUnitImpl :
     QueryImpl
       (D2SChallengePlusUnitOracle (U := U) (fsChallengeOracle (StmtIn × Salt) pSpec))
       (OracleComp (D2SChallengePlusUnitOracle (U := U) (fsChallengeOracle StmtIn pSpec))) :=
-  fun q =>
+  ⟨fun q =>
     match q with
     | .inl qf =>
         query
@@ -308,7 +308,7 @@ noncomputable def saltEraseChallengePlusUnitImpl :
     | .inr aux =>
         query
           (spec := D2SChallengePlusUnitOracle (U := U) (fsChallengeOracle StmtIn pSpec))
-          (.inr aux)
+          (.inr aux)⟩
 
 /-- CO25 §5.8 `Hyb₃` `gᵢ`-realization: the **genuine** §5.4 Eq. 16 memoized codec bridge
 `ψᵢ⁻¹ ∘ fᵢ ∘ φᵢ⁻¹` (`d2sCodecBridgeImplMemo`, with the `tr_i` memo of D2SAlgo Item 3),
@@ -318,7 +318,7 @@ boundary (`saltEraseChallengePlusUnitImpl`). The memo still keys on the full
 noncomputable def d2sCodecBridgeImplMemoEager :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (fsChallengeOracle StmtIn pSpec) (D2SAlgoMemo StmtIn U δ Salt pSpec) :=
-  fun gq => do
+  ⟨fun gq => do
     let memo ← get
     let res ← StateT.lift <|
       OptionT.mk <|
@@ -328,7 +328,7 @@ noncomputable def d2sCodecBridgeImplMemoEager :
           (((d2sCodecBridgeImplMemo (U := U) (StmtIn := StmtIn) (pSpec := pSpec)
               (δ := δ) (Salt := Salt) gq).run memo).run)
     set res.2
-    pure res.1
+    pure res.1⟩
 
 end GRealizations
 
@@ -574,7 +574,7 @@ queries are forwarded verbatim. This is the witness-side counterpart of
 noncomputable def saltEraseWitnessImpl :
     QueryImpl ((oSpec + fsChallengeOracle (StmtIn × Salt) pSpec) + unifSpec)
       (OracleComp ((oSpec + fsChallengeOracle StmtIn pSpec) + unifSpec)) :=
-  fun q =>
+  ⟨fun q =>
     match q with
     | .inl (.inl qo) =>
         query (spec := (oSpec + fsChallengeOracle StmtIn pSpec) + unifSpec)
@@ -584,7 +584,7 @@ noncomputable def saltEraseWitnessImpl :
           (.inl (.inr ⟨qf.1, (qf.2.1.1, qf.2.2)⟩))
     | .inr m =>
         query (spec := (oSpec + fsChallengeOracle StmtIn pSpec) + unifSpec)
-          (.inr m)
+          (.inr m)⟩
 
 variable [SampleableType U] [Inhabited (StmtIn × FSSaltedProof pSpec Salt)]
 

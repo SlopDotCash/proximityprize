@@ -238,7 +238,7 @@ private def auxImplD2F :
     QueryImpl ((Unit →ₒ U) + unifSpec)
       (StateT M (OptionT (OracleComp
         (D2SChallengePlusUnitOracle (U := U) challengeSpec)))) :=
-  fun aux =>
+  ⟨fun aux =>
     MonadLift.monadLift
       (MonadLift.monadLift
         (query
@@ -246,7 +246,7 @@ private def auxImplD2F :
           (Sum.inr aux) :
             OracleComp (D2SChallengePlusUnitOracle (U := U) challengeSpec) _) :
         OptionT (OracleComp
-          (D2SChallengePlusUnitOracle (U := U) challengeSpec)) _)
+          (D2SChallengePlusUnitOracle (U := U) challengeSpec)) _)⟩
 
 /-- Run-shape of `d2fOuterImpl` on a shared `oSpec` query: one forwarded query (local copy of
 the `private` `SimulatorBudgets.d2fOuterImpl_run_inl`). -/

@@ -505,10 +505,10 @@ def fsTableAuxImpl (c : OracleFamily (fsChallengeOracle (StmtIn × Salt) pSpec))
     QueryImpl
       (D2SChallengePlusUnitOracle (U := U) (fsChallengeOracle (StmtIn × Salt) pSpec))
       (OracleComp ((Unit →ₒ U) + unifSpec)) :=
-  fun q =>
+  ⟨fun q =>
     match q with
     | .inl qf => pure (c qf)
-    | .inr aux => query (spec := (Unit →ₒ U) + unifSpec) aux
+    | .inr aux => query (spec := (Unit →ₒ U) + unifSpec) aux⟩
 
 /-- The replayed basic-FS key of a `gSpec` query (CO25 §5.4 Eq. 16 Step 2): round index,
 statement augmented with the binarized salt, and the `φ⁻¹`-decoded message prefix. -/
@@ -699,13 +699,13 @@ probability that it diverges from the real bridge is the Claim 5.24 bad-event ma
 noncomputable def d2sCodecBridgeImplMemoEagerHitOnly :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (fsChallengeOracle StmtIn pSpec) (D2SAlgoMemo StmtIn U δ Salt pSpec) :=
-  fun gq => do
+  ⟨fun gq => do
     let memo ← get
     match lookupD2SAlgoMemo (StmtIn := StmtIn) (U := U) (δ := δ) (Salt := Salt)
         (pSpec := pSpec) memo gq.1 gq.2.1
         (SaltCodec.encode (U := U) (δ := δ) (Salt := Salt) gq.2.2.1) gq.2.2.2 with
     | some r => pure r
-    | none => StateT.lift failure
+    | none => StateT.lift failure⟩
 
 /-- On a memo hit the hit-only bridge is pure (twin of
 `d2sCodecBridgeImplMemoEager_run_hit`). -/
@@ -761,13 +761,13 @@ erased only in the line-4 log projection). It never queries the external oracle.
 noncomputable def d2sCodecBridgeImplMemoHitOnly :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (fsChallengeOracle (StmtIn × Salt) pSpec) (D2SAlgoMemo StmtIn U δ Salt pSpec) :=
-  fun gq => do
+  ⟨fun gq => do
     let memo ← get
     match lookupD2SAlgoMemo (StmtIn := StmtIn) (U := U) (δ := δ) (Salt := Salt)
         (pSpec := pSpec) memo gq.1 gq.2.1
         (SaltCodec.encode (U := U) (δ := δ) (Salt := Salt) gq.2.2.1) gq.2.2.2 with
     | some r => pure r
-    | none => StateT.lift failure
+    | none => StateT.lift failure⟩
 
 /-- On a memo hit the salted hit-only bridge is pure (twin of
 `d2sCodecBridgeImplMemoEagerHitOnly_run_hit`). -/
