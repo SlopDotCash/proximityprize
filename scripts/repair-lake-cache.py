@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Quarantine broken Git packages from a restored CI Lake cache before Lake runs."""
+from collections.abc import Sequence
 import json
 from pathlib import Path
 import shutil
@@ -48,8 +49,8 @@ def repair(root: Path) -> list[str]:
     return repaired
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = sys.argv[1:] if argv is None else argv
+def main(argv: Sequence[str] = ()) -> int:
+    args = list(argv)
     if args:
         # No arguments are defined; refuse them instead of silently dropping
         # a mistyped flag (including --dry-run/--help) and quarantining
@@ -61,4 +62,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Generate the research umbrella from tracked modules; preserve explicit CI exclusions."""
+from collections.abc import Sequence
 from pathlib import Path
 import shlex
 import subprocess
@@ -59,8 +60,8 @@ def update(root: Path = ROOT) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = sys.argv[1:] if argv is None else argv
+def main(argv: Sequence[str] = ()) -> int:
+    args = list(argv)
     if args:
         # No arguments are defined; refuse them instead of silently dropping
         # a mistyped flag (including --dry-run/--help) and rewriting the
@@ -71,4 +72,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))
