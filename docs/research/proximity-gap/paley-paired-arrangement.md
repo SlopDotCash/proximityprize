@@ -12,6 +12,10 @@ $$
  \frac{\|(\chi(f_v(a)-b))_{a\in A,b\in B}\|_{\rm op}}{\sqrt{m|B|}}
  \ll_\epsilon p^{-\epsilon/(4r)} .                                  \tag{1}
 $$
+The [mixed moment refinement](paley-mixed-projections.md) now allows
+$r=\max(3,\lceil2/\epsilon\rceil)$ in (1) and gives an additional
+estimate with arbitrary prescribed entrywise weights.
+
 Rows keep their original labels. The second set and both vertex weights
 may be chosen after seeing $v$. The same conclusion holds with a
 prescribed cubic denominator as described below.
