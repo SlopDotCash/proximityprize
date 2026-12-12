@@ -36,15 +36,46 @@ def parse_duration(value: str, unit: str) -> tuple[float, int]:
     return float(value), len(value.partition(".")[2])
 
 
+def _components(module: str) -> list[str]:
+    """Split a module name on dots outside «quoted» components.
+
+    Lake prints a component that is not a plain identifier quoted, e.g.
+    ``ArkLib.«Foo-Bar»`` for ``ArkLib/Foo-Bar.lean``; a dot or colon inside
+    the quotes is part of that component, not a separator or a facet.
+    """
+    parts, current, quoted = [], [], False
+    for char in module:
+        if char == "«":
+            quoted = True
+        elif char == "»":
+            quoted = False
+        if char == "." and not quoted:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append("".join(current))
+    return parts
+
+
 def is_module(target: str) -> bool:
     # Facet-qualified captions (`Mod:c.o`, `Mod:dynlib`) are native work, not elaboration.
-    if ":" in target:
-        return False
+    quoted = False
+    for char in target:
+        if char == "«":
+            quoted = True
+        elif char == "»":
+            quoted = False
+        elif char == ":" and not quoted:
+            return False
     return any(target == prefix or target.startswith(prefix + ".") for prefix in MODULE_PREFIXES)
 
 
 def source_path(module: str) -> str:
-    return module.replace(".", "/") + ".lean"
+    return "/".join(
+        part[1:-1] if len(part) > 1 and part.startswith("«") and part.endswith("»") else part
+        for part in _components(module)
+    ) + ".lean"
 
 
 def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
