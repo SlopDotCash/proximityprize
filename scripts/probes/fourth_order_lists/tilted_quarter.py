@@ -328,7 +328,13 @@ def charges(cells, limits, agreements=A, exceptions=0, stages=STAGES):
 
 
 def initial_stages(
-    agreements, stages=STAGES, *, test=ordinary, final_cells=(SPECIAL,), primary=PRIMARY
+    agreements,
+    stages=STAGES,
+    *,
+    test=ordinary,
+    final_cells=(SPECIAL,),
+    primary=PRIMARY,
+    ell=ELL,
 ):
     assert (
         10000 < K < agreements < N
@@ -338,8 +344,8 @@ def initial_stages(
     )
     assert 7**4 * 10**44 < BUDGET * 2**128 and 7**3 + 7**2 + 7 - 3 <= 400
     m, W, v, c, _ = primary
-    assert 4 <= ELL < m and ELL**3 <= 54 * (ELL - 3) ** 2
-    cutoff = m * agreements - (ELL - 1) * (agreements - D + 4)
+    assert 4 <= ell < m and ell**3 <= 54 * (ell - 3) ** 2
+    cutoff = m * agreements - (ell - 1) * (agreements - D + 4)
     for m1, W1, v1, c1, C1 in (primary, *(s for s, _ in stages)):
         assert 0 < 4 * c1 <= W1 and C1 >= v1
         assert max(2 * v, 2 * W, v1, W1) < K - 2600
@@ -347,7 +353,7 @@ def initial_stages(
             max(
                 m1 * agreements + W1,
                 2 * W1 + v1 + 1,
-                ELL * (10 * v1 + 51 * W1),
+                ell * (10 * v1 + 51 * W1),
                 3 * (K + 1) * (v1 + 1),
                 C1,
                 K + 1300,
@@ -362,7 +368,7 @@ def initial_stages(
     )
     margin = cutoff * (z - 1) - D * p + u - N * r
     assert margin > 0 and cutoff > D * v
-    d0, w0, q0 = v // ELL, W // ELL, c // ELL
+    d0, w0, q0 = v // ell, W // ell, c // ell
     cells = [(0, 0, 0)] + [
         (d, w, q)
         for q in range(1, q0 + 1)

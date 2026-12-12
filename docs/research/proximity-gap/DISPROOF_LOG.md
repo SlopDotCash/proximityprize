@@ -21,6 +21,15 @@ any uniform estimate $M/j\le Cn/(A-D)+o(d)$. The full value degree term
 cannot be deleted from the surface estimate. The prime selection uses
 only finitely many explicit exclusions per length. A separate finite
 test in the same note uses the known failures at the BLS scalar prime.
+## 2026-12-12 · Limits of shorter primary and weighted comparisons
+
+The [multiplicity-thirty calculation](thirty-quarter.md) at quarter
+rate gives projection margin $-306196678627611267$ at 474242854
+agreements. At eighth rate the [weighted comparison](stopped-eighth.md)
+for $(34,17,3)$ gives a negative sufficient lower bound at 310688798
+agreements. At 310688799 the normalized margin lies strictly between
+0.95 and 0.96, so a floor of zero in its table is consistent with
+strict positivity. Neither adjacent test certifies a failing list.
 
 ## 2026-12-12 · The remaining cost of the fixed supports
 
@@ -225,6 +234,24 @@ columns are independent modulo that span, which suffices.
   $L=\lfloor p^\gamma\rfloor$, $0<\gamma<(d-1)/(2r)$, the resulting
   two-column moment exceeds $p^{2-(d+1)/2}+p^2 |X|^{-r}$ by a power
   of $p$. Hyperplane concentration in this example still tends to zero.
+
+## 2026-12-12 · Pair marginals cannot certify sign transport
+
+The [two Latin squares](paley-affine-helper.md#a-small-example-with-two-different-targets)
+give different Paley means on the same field comparisons with
+identical laws for each pair. The general construction allows
+any fixed target table, even with density at most $2+o(1)$.
+A general discrepancy argument based on the moved matrices would
+need more control of the joint distribution.
+
+## 2026-12-12 · Conditioning a uniform distinct label
+
+For $p=17$, choosing a uniform representative in the fiber of a
+uniform distinct locator label makes two local choices dependent
+even after prescribing the partition and both local products.
+The [inverse multiplicity matrix](paley-distinct-transfer.md#why-conditioning-a-representative-need-not-work)
+has determinant $3/4$. One can still transfer a norm gap by retaining
+a component of the uniform support law.
 
 ## 2026-12-12 · Independent reciprocal swaps can erase the whole bias
 

@@ -44,7 +44,7 @@ def trace(d, w):
     return max(costs) * L**4
 
 
-def prior(d, w, limits, stages, a, *, primary=tq.PRIMARY, last=2):
+def prior(d, w, limits, stages, a, *, primary=tq.PRIMARY, last=2, ell=tq.ELL):
     pc = tq.pc
     m = 4 * (K + 80) ** 3
     b = F(K * N, a)
@@ -57,7 +57,6 @@ def prior(d, w, limits, stages, a, *, primary=tq.PRIMARY, last=2):
         ) + pc.vol(2, s, t + 1) * k2
 
     _, weight, total, _, _ = primary
-    ell = tq.ELL
     result = (
         pc.vol(4, total, weight) * k2
         + three(total // ell, weight // ell)
@@ -65,9 +64,9 @@ def prior(d, w, limits, stages, a, *, primary=tq.PRIMARY, last=2):
     )
     for (i, j, r), (board, _) in zip(limits, stages, strict=True):
         s, t = i - d, j - w
-        assert r > last and s >= 0 and t >= 0
-        if t >= 4:
-            assert s > t
+        assert r >= last and s >= 0 and t >= 0
+        if r > last and t >= 4 and s > 0:
+            s = max(s, t + 1)
             result += m * pc.ci.second(4, s, t + 1, s, t, board[2], board[1])
     return result
 

@@ -25,13 +25,13 @@ V = M * A // D
 t, x, p, r, j = gr.total, gr.length, gr.weight, gr.r, gr.step
 
 
-def width_loss(d, cutoff, board, last, num, den):
+def width_loss(d, cutoff, board, last, num, den, *, q=3):
     """Count positive widths through step last using slope num/den."""
     v, w, c, grade = board
     box = [(0, v), (0, w), (0, w), (0, w), (0, c), (1, last)]
     cuts = [
         p + 13 * j - w,
-        r + 3 * j - c,
+        r + q * j - c,
         den * t + (den * d + num) * j - den * (cutoff + w + GAMMA - 1) // D,
     ]
     if grade is not None:
@@ -39,10 +39,10 @@ def width_loss(d, cutoff, board, last, num, den):
     return GAMMA * gr.tc.count(box, cuts, k=100003)
 
 
-def full():
-    """The weighted and large-excess branches both use the loss at d=11."""
-    m, w, v, c, grade = CLIPPED
-    z, moment, weight, rank = gr.sq.data(CLIPPED)
+def full(*, q=3, first=11, clipped=CLIPPED, slope=4):
+    """Use the loss at the smallest total degree for both branches."""
+    m, w, v, c, grade = clipped
+    z, moment, weight, rank = gr.sq.data(clipped)
     box = [(0, 0), (0, w), (0, w), (0, w), (0, c), (0, 0)]
     jumps = gr.tc.count(box, [p - w])
     box[1] = (0, 0)
@@ -52,42 +52,53 @@ def full():
     weighted = (m - 1) * A + int(N * scale * VARIANCE)
     penalty = jumps * (Fraction(N, 8) + N * scale**2 * VARIANCE / 2)
     print("jumps, weighted cutoff", jumps, weighted)
-    last = min(v // 11, w // 13, c // 3)
-    for cutoff, cost, num, den in ((weighted, penalty, 3, 4), (m * A, 0, 4, 1)):
+    last = min(v // first, w // 13, c // q)
+    for cutoff, cost, num, den in ((weighted, penalty, 3, 4), (m * A, 0, slope, 1)):
         assert 0 < cutoff + w < gr.tq.BUDGET
-        loss = width_loss(11, cutoff, (v, w, c, grade), last, num, den)
+        loss = width_loss(first, cutoff, (v, w, c, grade), last, num, den, q=q)
         margin = cutoff * z - D * moment + weight - N * rank - cost - loss
         print("full slope, margin floor", Fraction(num, den), margin // 1, flush=True)
         assert margin > 0
 
 
-def stopped(d, surplus, scale):
+def stopped(
+    d,
+    surplus,
+    scale,
+    *,
+    q=3,
+    limits=(W, C, J),
+    excess_cap=E,
+    linear=3250000,
+    penalty=160000000,
+):
     """Check the convex terminal envelope and the clipped quadratic vertices."""
+    weight, cap, steps = limits
     b = d * D - 13 + GAMMA
     h = Fraction(b, A)
-    v, w, c = V - d * J, W - 13 * J, C - 3 * J
+    v, w, c = V - d * steps, weight - 13 * steps, cap - q * steps
     assert min(v, w, c) > 0
-    loss = width_loss(d, M * A, (V, W, C, None), J, 3, 4)
-    alpha = Fraction(3250000 * scale, N)
-    beta = Fraction(160000000 * scale, N)
+    loss = width_loss(d, M * A, (V, weight, cap, None), steps, 3, 4, q=q)
+    alpha = Fraction(linear * scale, N)
+    beta = Fraction(penalty * scale, N)
 
     def terminal(excess):
-        bound = M * A - J * (b + excess) + w
+        bound = M * A - steps * (b + excess) + w
         assert bound > 0
         z, moment, _ = dimensions(SimpleNamespace(v=min(v, bound // D), W=w, c=c))
         return bound * z - D * moment
 
-    envelope = max(terminal(0), terminal(E) + alpha * E)
+    envelope = max(terminal(0), terminal(excess_cap) + alpha * excess_cap)
     constant = (surplus - loss - envelope) / Fraction(N)
 
     def test(g):
-        order = M - J * g
+        order = M - steps * g
         rank = gr.tc.rank(order, w, v, c)[2] if order > 0 else 0
         a = alpha * (g - h)
         point = min(1, max(0, S - a / (2 * beta)))
         return rank + constant + a * point + beta * ((point - S) ** 2 - VARIANCE)
 
-    value, site = min((test(g), g) for g in range((M + J - 1) // J + 1))
+    value, site = min((test(g), g) for g in range((M + steps - 1) // steps + 1))
     print(d, "minimum at order", site, "normalized floor", N * value // scale)
     assert value > 0
 
