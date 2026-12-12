@@ -206,6 +206,17 @@ def main() -> int:
             "no sampling regime reaches radius 1 for these parameters; "
             "refusing to write an empty lower-bound report"
         )
+    # Refuse an unwritable --out before sampling: a directory (or a
+    # parent that is a file) tracebacked only after every regime had
+    # been sampled and printed, losing the report.
+    out_path = Path(args.out)
+    if out_path.is_dir():
+        ap.error(f"--out is a directory: {args.out}")
+    ancestor = out_path.resolve().parent
+    while not ancestor.exists():
+        ancestor = ancestor.parent
+    if not ancestor.is_dir():
+        ap.error(f"--out parent is not a directory: {args.out}")
     rng = random.Random(args.seed)
     C = vandermonde_codewords(q, n, k)
     families = ["uniform", "near_code", "both_near", "aligned_error", "rank_one"]
