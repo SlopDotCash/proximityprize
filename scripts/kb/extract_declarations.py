@@ -63,7 +63,8 @@ import re
 
 DECL_KINDS = (
     "theorem", "lemma", "def", "abbrev", "alias", "structure",
-    "inductive", "instance", "class", "class inductive", "opaque", "axiom",
+    "inductive", "coinductive", "instance", "class", "class inductive",
+    "opaque", "axiom",
 )
 
 # Match a declaration opener, optionally preceded by attributes / modifiers.
@@ -100,7 +101,7 @@ DECL_RE = re.compile(
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
          |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
         (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
-                 |instance|class|opaque|axiom)
+                 |coinductive|instance|class|opaque|axiom)
         (?![A-Za-z0-9_'!?])
         (?:\s+(?P<name>"""
     + DECL_NAME_RE
