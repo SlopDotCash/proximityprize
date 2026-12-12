@@ -46,6 +46,32 @@ class AuditIntegration(unittest.TestCase):
         source = "def fiatShamir_hvzkTransferResidual : True := trivial\n"
         self.assertEqual(self._run_audit(source), 1)
 
+    def test_bodied_opaque_residual_true_fails_audit(self):
+        # A bodied opaque is not axiom-equivalent, but under an
+        # obligation-like name a vacuous `True` type is still a placebo:
+        # it must fail exactly like the `def` spelling.
+        source = "opaque foo_residual : True := trivial\n"
+        self.assertEqual(self._run_audit(source), 1)
+
+    def test_instance_residual_true_fails_audit(self):
+        # `instance` heads were not declaration heads at all, so a named
+        # residual instance typed `True` slipped past the guard.
+        source = "instance bar_residual : True := trivial\n"
+        self.assertEqual(self._run_audit(source), 1)
+
+    def test_priority_instance_residual_true_fails_audit(self):
+        source = "instance (priority := 100) bar_residual : True := trivial\n"
+        self.assertEqual(self._run_audit(source), 1)
+
+    def test_genuine_opaque_and_instance_stay_clean(self):
+        source = (
+            "opaque helper : True := trivial\n"
+            "opaque foo_residual : Nat := 0\n"
+            "instance : Inhabited Nat := ⟨0⟩\n"
+            "instance bar_residual : DecidableEq Nat := inferInstance\n"
+        )
+        self.assertEqual(self._run_audit(source), 0)
+
     def test_genuine_residual_stays_clean(self):
         source = (
             "def fiatShamir_hvzkTransferResidual : Prop :=\n"

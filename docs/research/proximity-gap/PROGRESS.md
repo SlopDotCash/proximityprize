@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Two scalar heights for the same remaining MCA equation.**
+At length $2^{30}$, every positive width and tolerance $2^{-128}$,
+the [eighth-rate](mca-eighth-minor.md) and
+[sixteenth-rate](mca-sixteenth-minor.md) proofs give safety through
+**751,476,824** and **859,532,824** errors on every injective grid over
+a prime field at least as large as the BLS scalar field. They use
+ordinary evaluations in the determinant and reserve the degree of the
+last factor before charging previous removals. The verifiers include
+cases where either fixed height fails on its own. The geometry and
+both endpoints are written results.
+
 **2026-12-12 · Two Grand list bounds and a finite-field inverse.**
 At length $2^{30}$ over primes at least the BLS scalar prime the
 written floors on injective grids reach **350,453,407** at

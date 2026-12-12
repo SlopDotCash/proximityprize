@@ -7,6 +7,7 @@ without line or toric factors.  Usage: python3 tpc_line_test.py N p samples seed
 import itertools, random, sys
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 import tpc_saturated22 as T
+from tpc_cyclo import valid_field
 
 def analyse(v, dom, p, N):
     f2, f1, f0 = v[0:3], v[3:6], v[6:9]
@@ -68,7 +69,17 @@ def analyse(v, dom, p, N):
     return ('genus1', P, S, S)  # chi = 2*1 - 2 + S = S
 
 def main():
-    N, p, samples, seed = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
+    if len(sys.argv) != 5:
+        sys.exit("usage: tpc_line_test.py N p samples seed")
+    try:
+        N, p, samples, seed = (int(sys.argv[1]), int(sys.argv[2]),
+                               int(sys.argv[3]), int(sys.argv[4]))
+    except ValueError:
+        sys.exit("N, p, samples and seed must be integers")
+    if N < 4 or not valid_field(N, p):
+        sys.exit("N must be a power of two >= 4, and p a prime congruent to 1 mod N")
+    if samples < 1:
+        sys.exit("samples must be positive: an empty sample tests nothing")
     random.seed(seed)
     z = T.root_of_unity(N, p); dom = [pow(z, i, p) for i in range(N)]
     pairs = list(itertools.combinations(range(N), 2))

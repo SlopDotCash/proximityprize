@@ -6,6 +6,34 @@ Used by the transfer point-counting probes (research/transfer-point-counting.md)
 """
 
 
+def valid_field(N, p):
+    """Screen the power-of-two grid and field before constructing roots.
+
+    The first twelve prime bases give a deterministic Miller-Rabin check
+    below 2**64 and a probable-prime check for larger example fields.
+    """
+    if N < 2 or N & (N - 1) or p <= 2 or (p - 1) % N:
+        return False
+    d = p - 1
+    while d % 2 == 0:
+        d //= 2
+    for a in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if a == p:
+            return True
+        x = pow(a, d, p)
+        if x in (1, p - 1):
+            continue
+        k = d
+        while k < (p - 1) // 2:
+            k *= 2
+            x = x * x % p
+            if x == p - 1:
+                break
+        else:
+            return False
+    return True
+
+
 class Cyc:
     def __init__(self, N):
         assert N >= 2 and N & (N - 1) == 0
