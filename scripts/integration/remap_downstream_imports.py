@@ -37,7 +37,10 @@ def load_json_no_duplicates(path: Path):
             result[key] = value
         return result
 
-    return json.loads(path.read_text(), object_pairs_hook=reject_duplicates)
+    try:
+        return json.loads(path.read_text(), object_pairs_hook=reject_duplicates)
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"Cannot read {path}: {error}") from None
 
 
 def may_contain_mapped_import(text: str, mapping: dict[str, str]) -> bool:
@@ -76,11 +79,27 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="Report stale callers without writing")
     args = parser.parse_args()
     historical = load_json_no_duplicates(ROOT / "scripts/integration/downstream-extensions.json")
+    # Validate the shapes before trusting them: a "files" string passed to
+    # set() became its characters, so no canonical path matched and the
+    # migration rewrote canonical modules it promises never to touch; a
+    # missing key or non-string mapping value tracebacked instead.
+    if not isinstance(historical, dict) or not all(
+            isinstance(source, str) and source
+            and isinstance(target, str) and target
+            for source, target in historical.items()):
+        raise SystemExit(
+            "downstream-extensions.json must map module names to module names")
+    upstream = load_json_no_duplicates(ROOT / "scripts/arklib-upstream.json")
+    files = upstream.get("files") if isinstance(upstream, dict) else None
+    if not isinstance(files, list) or not all(
+            isinstance(name, str) and name for name in files):
+        raise SystemExit(
+            'arklib-upstream.json must be an object with a "files" list of paths')
     # The extraction receipt describes its original integration commit. Adapt
     # destinations when reading it instead of rewriting historical provenance.
     mapping = {source: current_extension_module(target)
                for source, target in historical.items()}
-    canonical = set(load_json_no_duplicates(ROOT / "scripts/arklib-upstream.json")["files"])
+    canonical = set(files)
     paths = subprocess.check_output(
         ["git", "ls-files", "-z", "--", "ArkLib/*.lean"], cwd=ROOT
     ).decode().split("\0")
