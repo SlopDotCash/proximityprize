@@ -72,6 +72,8 @@ $$
 $$
 Indeed subtract $p+1-\ell$ squares from (1) in each of the five multiplicity types. These give $3$ for four distinct, $2-p$ for a single pair, $1-p$ for a triple, $(p-1)^2$ for two pairs and $p^2-p$ for a quadruple. Contracting (4) against four copies of $v$ kills every summand with a free index. The three matchings give the positive term of (3). Lean checks [the weighted identity given (4)](../../../ArkLib/Research/ProximityGap/Frontier/PaleyQuadraticFrame.lean).
 
+The [pair energy identity](paley-pair-energy.md) keeps the indices in two pairs and gives a norm bound for the split operator on all pair coefficients.
+
 ## Recovering the split contribution
 
 The split forms $H$ correspond to unordered pairs of distinct projective labels. Let $c_y(x)$ be the character of a linear form vanishing at $y$. With the standard representatives, the matrix of these columns has orthogonal rows of squared length $p$. For unequal finite rows the finite sum is $-1$ and the infinity column adds $1$. For a pair involving infinity use the zero character sum, choosing forms $X-yZ$ and $Z$. The off-diagonal weighted moment is

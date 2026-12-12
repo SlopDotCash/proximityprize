@@ -166,6 +166,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [involution bound](paley-involution-poles.md) gives a power saving after most common inversions for every translated sum and for every nonzero shift of a product at each of polynomially many prescribed centers. In contrast, for the product at zero shift the signed maximum is nearly one. Ordinary differences are preserved up to vertex signs. This rules out transporting the desired signed estimate by applying the same involution count at zero.
 
+### 24. Recover a subset from the missing quadratic measurements
+
+**Proposal.** Keep the quadratic evaluations on arbitrary unordered pairs before contracting against the site weights. The irreducible forms account for the energy missing from the split operator. If these rows determine the cut they might also force the required cancellation.
+
+**Outcome.** The [complementary Gram identity](paley-pair-energy.md) bounds the cross-cycle norm by $p$. A modular interpolation argument shows that the split operator is invertible and that the irreducible squared measurements recover any cut with at least two points on each side up to complement. Those rank statements give no quantitative saving on sparse sets. The norm does strengthen the degree-four obstruction. Both extreme singular masses remain possible in the rank relaxation through $c\sqrt p$ for any fixed $0<c<1/\sqrt2$ and sufficiently large primes.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
