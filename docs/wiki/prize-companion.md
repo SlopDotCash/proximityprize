@@ -1,6 +1,6 @@
 # Companion challenge review, 12 December 2026
 
-The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code fe4eb9d0](https://github.com/proximity-prize/proximity-prize/tree/fe4eb9d0a2ccfbe505bec8cb76ff4614fd4396e6), the seven public PR heads listed below, and SlopDotCash main at `dc7e251140a35ff79634b147fe006e1ef04759a2`.
+The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code fe4eb9d0](https://github.com/proximity-prize/proximity-prize/tree/fe4eb9d0a2ccfbe505bec8cb76ff4614fd4396e6), the eight public PR heads listed below, and SlopDotCash main at `76a0aa85024a672649db6f7b4a4c78af233a5980`.
 
 | Profile | Lower, maximize | Upper, minimize | Next centibit requires |
 |---|---|---|---|
@@ -25,6 +25,10 @@ The three PRs #762–764 all claim 64.16 at 78,787,314/2²⁸ with identical `So
 
 [PowerTotalProfileBudget6407](https://github.com/proximity-prize/proximity-prize/blob/2101c2cec61c4d5cda1ac80bd221a84d8015248f/ProximityPrize/SubmissionBinaryLower/PowerTotalProfileBudget6407.lean) charges a common order-two cost at each site and then corrects it using counts for four exceptional classes. This lets a cheaper site offset an expensive one. The [downstream rank argument](../../ArkLib/Research/ProximityGap/Frontier/McaAdaptiveContact.lean) applies that idea to finite families of linear maps. It permits signed corrections and retains the pointwise cost hypothesis at every site. The binary budgets and geometric estimates need separate proofs in the relevant field.
 
+### Binary 64.18 and third-order tangent constraints
+
+[#767](https://github.com/proximity-prize/proximity-prize/pull/767) at `b0b0f33b` claims 64.18 at 78,807,853/2²⁸. This permits 1,481,466 agreements, 161 fewer than the promoted score and 80 fewer than #765. The next centibit requires at most 1,481,386. The 232 changes relative to `fe4eb9d0` stay within the binary lower track. [LowTangentThird6418](https://github.com/proximity-prize/proximity-prize/blob/b0b0f33b2fb52d8e24e53aef2c96e2d66b666e8e/ProximityPrize/SubmissionBinaryLower/LowTangentThird6418.lean) adds a third-order tangent estimate. [The Hasse loss argument](https://github.com/proximity-prize/proximity-prize/blob/b0b0f33b2fb52d8e24e53aef2c96e2d66b666e8e/ProximityPrize/SubmissionBinaryLower/AlphaDiscBreakerTransportLossHasse6418.lean) separates even multiplicities and higher derivatives by site type. We checked the radius, count and score from the submission tree. Verification of the entire candidate is a separate benchmark step.
+
 ### Two reusable arguments from the next KoalaBear proposal
 
 [#766](https://github.com/proximity-prize/proximity-prize/pull/766) at `eaccad169` claims 69.77 at 174/553, requiring 179,662 agreements. The [four-window proof](https://github.com/proximity-prize/proximity-prize/blob/eaccad16921ea207491a723c30b3ab80a1d5a120/ProximityPrize/SubmissionLower/Solution.lean) keeps the upper two windows. Its [independent verification](https://github.com/proximity-prize/proximity-prize/actions/runs/48975774161) was pending at 13:01 UTC. The changes are confined to the KoalaBear lower track.
@@ -42,7 +46,7 @@ The promoted [KoalaBear upper proof](https://github.com/proximity-prize/proximit
 
 ## Submission decision
 
-No eligible improvement was found on the audited downstream main. Its [progress ledger](https://github.com/SlopDotCash/proximityprize/blob/dc7e251140a35ff79634b147fe006e1ef04759a2/docs/research/proximity-gap/PROGRESS.md) records written half-rate first-failure lower bounds of [350,423,826 for list decoding](https://github.com/SlopDotCash/proximityprize/pull/1657) and 341,936,475 for MCA at length 2³⁰ over primes at least the BLS scalar prime. Lean checks local identities and arithmetic. The global arguments remain written. The half-rate list certificate was replayed at 723,317,999 agreements with all 14 auxiliary inequalities and positive budget slack. This does not certify the combined extractor bound or the prescribed winning-set suffix on either extension-field profile. No matching protected `ProtocolClaim` or `ProtocolClaimUpper` candidate was found. The [older Toy leaderboard](proximity-prize-leaderboard.md) uses a different scalar. The [official verifier contract](https://github.com/proximity-prize/proximity-prize/blob/fe4eb9d0a2ccfbe505bec8cb76ff4614fd4396e6/README.md) requires track-local proofs on pinned dependencies with only the permitted axioms and independent verification of the exact revision.
+No eligible improvement was found on the audited downstream main. At length 2³⁰ over primes at least the BLS scalar prime, the [progress ledger](https://github.com/SlopDotCash/proximityprize/blob/76a0aa85024a672649db6f7b4a4c78af233a5980/docs/research/proximity-gap/PROGRESS.md) records written half-rate first-failure lower bounds of [350,453,407 for list decoding](../research/proximity-gap/reduced-half.md) and [342,271,825 for MCA](../research/proximity-gap/mca-small-surfaces.md). We replayed the list calculation at 723,288,418 agreements and the MCA calculation at 731,470,000 agreements, including all 247,108 signed cases. Lean verifies local identities and arithmetic. The global arguments remain written. The protected targets require the combined extractor bound or the prescribed winning-set suffix on an extension-field profile. We found no matching `ProtocolClaim` or `ProtocolClaimUpper` candidate. The [older Toy leaderboard](proximity-prize-leaderboard.md) uses a different scalar. The [official verifier contract](https://github.com/proximity-prize/proximity-prize/blob/fe4eb9d0a2ccfbe505bec8cb76ff4614fd4396e6/README.md) requires track-local proofs on pinned dependencies with only the permitted axioms and independent verification of the exact revision.
 
 ## Reproduction
 
@@ -54,7 +58,7 @@ git -C /tmp/prize fetch origin '+refs/pull/*/head:refs/remotes/prs/*'
 uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /tmp/prize \
   a100198d a2a6e743 caa0db7f d58f7857 fe4eb9d0 d69907e3
 uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /tmp/prize \
-  fe4eb9d0 a2a6e743 caa0db7f 2101c2cec eaccad16
+  fe4eb9d0 a2a6e743 caa0db7f 2101c2cec eaccad16 b0b0f33b
 uv run --no-project --python 3.12 python scripts/tests/test_compare_prize.py
 ./scripts/pg-iterate.sh ArkLib/Extensions/Data/Polynomial/Multivariate/HasseVanishing.lean
 ```
