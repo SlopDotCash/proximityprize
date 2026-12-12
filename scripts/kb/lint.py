@@ -123,6 +123,40 @@ def strip_yaml_comment(value: str) -> str:
     return value
 
 
+def _split_yaml_field(line: str) -> tuple[str, str] | None:
+    """Split a top-level ``key: value`` line, honouring a quoted key.
+
+    YAML allows ``"bibkey": K`` and ``'bibkey': K``; the quoted spelling
+    names the same field as the plain one, so storing the key with its
+    quotes made lint report the bibkey missing/mismatched. A quoted key
+    may also contain ``": "`` itself, so the separator colon is the one
+    after the closing quote, not the first colon on the line.
+    """
+
+    if line[:1] in ("'", '"'):
+        quote = line[0]
+        index = 1
+        while index < len(line):
+            char = line[index]
+            if quote == '"' and char == "\\":
+                index += 2
+                continue
+            if char == quote:
+                if quote == "'" and line[index + 1 : index + 2] == "'":
+                    index += 2
+                    continue
+                rest = line[index + 1 :].lstrip()
+                if not rest.startswith(":"):
+                    return None
+                return _unquote_yaml_scalar(line[: index + 1]), rest[1:]
+            index += 1
+        return None
+    if ":" not in line:
+        return None
+    key, value = line.split(":", 1)
+    return _unquote_yaml_scalar(key.strip()), value
+
+
 def parse_frontmatter(
     text: str, errors: list[str] | None = None, where: str = "frontmatter"
 ) -> dict[str, str]:
@@ -151,10 +185,12 @@ def parse_frontmatter(
     block = text[4:end]
     fields: dict[str, str] = {}
     for line in block.splitlines():
-        if not line or line.startswith(" ") or ":" not in line:
+        if not line or line.startswith(" "):
             continue
-        key, value = line.split(":", 1)
-        key = key.strip()
+        split = _split_yaml_field(line)
+        if split is None:
+            continue
+        key, value = split
         if key in fields and errors is not None:
             errors.append(f"Duplicate frontmatter key {key!r} in {where}")
         fields[key] = _unquote_yaml_scalar(strip_yaml_comment(value))
@@ -265,10 +301,12 @@ def parse_metadata_fields(
 
     fields: dict[str, str] = {}
     for line in lines:
-        if not line or line[0] in " \t-#" or ":" not in line:
+        if not line or line[0] in " \t-#":
             continue
-        key, value = line.split(":", 1)
-        key = key.strip()
+        split = _split_yaml_field(line)
+        if split is None:
+            continue
+        key, value = split
         if key in fields and errors is not None:
             errors.append(f"Duplicate metadata key {key!r} in {where}")
         fields[key] = _unquote_yaml_scalar(strip_yaml_comment(value))
