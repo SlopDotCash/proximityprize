@@ -843,5 +843,92 @@
         ]
       }
     ]
+  },
+  "second_follow_up": {
+    "upstream": "3470fb8379b9e195829cf3c5fb5d632792a68811",
+    "scope": "Second refresh on 12 December. Newly opened and updated PRs are recorded below with their own base branches. Source checks are a snapshot of the reported status rollup, and an empty object means no checks returned. The earlier reviews and acceptance results remain pinned to the revisions they checked.",
+    "updated_heads": [
+      {
+        "number": 1628,
+        "previous": "38480091dcc93aafdbc6e42b2d81f1e406d3671e",
+        "head": "09e4ec5ea7e9fdb32d4c3b93afd716210480900e",
+        "base": "3470fb8379b9e195829cf3c5fb5d632792a68811",
+        "common_ancestor": "3470fb8379b9e195829cf3c5fb5d632792a68811",
+        "summary": "12 files changed, 326 insertions(+), 25 deletions(-)",
+        "source_checks": {
+          "IN_PROGRESS": 1,
+          "SUCCESS": 6
+        },
+        "assessment": "This head merges upstream main and adds documentation and three axiom guards. The single-block guard already runs in ArkLib.Tests.OracleReduction.Security.CoordinateWiseSpecialSoundness.LayoutBlockFinderContract. The multi-round finder needs four missing VCVio modules plus computable FinEnum.mPi in blockChildren and updated threshold lemmas. Keep the canonical VCVio pin."
+      },
+      {
+        "number": 1688,
+        "previous": "7f2f277e5484f62aa038cbfbc9fc4d2573c16c01",
+        "head": "36e26915db0dd307286cc70b0051c7c262b799f8",
+        "base": "cab46ac194b14a7bba91b5be19d27f4fbce094e4",
+        "common_ancestor": "cab46ac194b14a7bba91b5be19d27f4fbce094e4",
+        "summary": "23 files changed, 5004 insertions(+), 1 deletion(-)",
+        "source_checks": {},
+        "assessment": "Matches the reviewed mmaker simulator fork commit. Retain permutation programming, the hybrid tables and no-hit invariants. Executable simulation still uses the predecessor interaction and permutation APIs."
+      },
+      {
+        "number": 1689,
+        "previous": "3670004910a3ab9d036264c279e87633e77f07b3",
+        "head": "21947d7a73a4bb5d3c27719ec32305c7b5313acc",
+        "base": "36e26915db0dd307286cc70b0051c7c262b799f8",
+        "common_ancestor": "36e26915db0dd307286cc70b0051c7c262b799f8",
+        "summary": "29 files changed, 5388 insertions(+), 44 deletions(-)",
+        "source_checks": {},
+        "assessment": "Matches the reviewed mmaker zero knowledge fork commit. Keep the capacity monitor, forest, absorption trace, honest freshness, decoder bias and schedule ports. The adaptive theorem uses the source simulator."
+      },
+      {
+        "number": 1690,
+        "previous": "ceec78c9fbd6fd589474d08c894bbe6f93609fa0",
+        "head": "3c8ca3ada6a7c4df5ac75a1c379795941aa1afd4",
+        "base": "21947d7a73a4bb5d3c27719ec32305c7b5313acc",
+        "common_ancestor": "21947d7a73a4bb5d3c27719ec32305c7b5313acc",
+        "summary": "24 files changed, 6856 insertions(+), 2 deletions(-)",
+        "source_checks": {},
+        "assessment": "Matches the reviewed mmaker soundness games commit. The downstream inverse-answer and permutation trace results do not yet implement the source cached-word game."
+      },
+      {
+        "number": 1691,
+        "previous": "190d26a9a50340cd9126f9fced7c7936fec62039",
+        "head": "323c751897bb5eeab503f8074c7b66e72cfaf390",
+        "base": "3c8ca3ada6a7c4df5ac75a1c379795941aa1afd4",
+        "common_ancestor": "3c8ca3ada6a7c4df5ac75a1c379795941aa1afd4",
+        "summary": "15 files changed, 4636 insertions(+), 17 deletions(-)",
+        "source_checks": {},
+        "assessment": "Matches the reviewed mmaker recovery commit. Keep static codecs, checked message parsing and the native verifier prefix lemma. The full recovery argument still uses the earlier collision-free history and word-cache model."
+      },
+      {
+        "number": 1692,
+        "previous": "8df69780b127a266b61a18d40820f607f5e2b5ed",
+        "head": "a8bac613a8a19eacb825c1868bf01f7ea3ed20fd",
+        "base": "323c751897bb5eeab503f8074c7b66e72cfaf390",
+        "common_ancestor": "323c751897bb5eeab503f8074c7b66e72cfaf390",
+        "summary": "67 files changed, 27415 insertions(+), 189 deletions(-)",
+        "source_checks": {},
+        "assessment": "The complete Git tree matches the reviewed native-verifier fork at 9390c44e0f. Existing partial ports cover the executable verifier prefix and parser lemmas. The full adaptive soundness and knowledge extraction argument still depends on the earlier protocol stack.",
+        "tree": "c48dd4d736c1fb3c0e64c88feb0410f657b414a9",
+        "identical_tree_at": "9390c44e0f9fc210dd938c97c7a0beebab1a09ef"
+      },
+      {
+        "number": 1798,
+        "previous": null,
+        "head": "946045e1989ae67098b7af365d11a1ebc95897f4",
+        "base": "3470fb8379b9e195829cf3c5fb5d632792a68811",
+        "common_ancestor": "3470fb8379b9e195829cf3c5fb5d632792a68811",
+        "summary": "6 files changed, 822 deletions(-)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 9
+        },
+        "assessment": "Deletion only. Retain all four canonical RoundSpec modules, their umbrella imports and the test while they are part of upstream main. No new definitions or proofs.",
+        "title": "refactor(interactive)!: remove RoundSpec",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1798",
+        "draft": true
+      }
+    ]
   }
 }

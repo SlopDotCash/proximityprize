@@ -110,7 +110,7 @@ theorem smooth_prize_of_six {p : ℕ} [Fact p.Prime] (band : InBand p)
     (D : I ↪ ZMod p) [ReedSolomon.Smooth D] (hn : Fintype.card I=128)
     (m : ℕ) (hm : 0<m) : listDecodingPrize D m := by
   have threshold := smooth_thresholds_of_six E w hw hE rows band D hn
-  refine ⟨hm,PrizeDomainAdmissible.of_smooth D (by rw [hn]; decide),?_⟩
+  refine ⟨hm, ⟨inferInstance⟩, PrizeDomainAdmissible.of_smooth D (by rw [hn]; decide), ?_⟩
   intro j
   apply GrandListResolution.to_challenge
   refine ⟨FourRateList128.firstBad j - 1,?_,?_,?_⟩

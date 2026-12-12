@@ -27,6 +27,23 @@ and the 25 open PRs changed three classifications. The fork copies of
 new heads. The ledger's `refreshed_prs` table pairs each old and new commit. The other
 463 classifications and the per-tip Lean comparison counts are unchanged.
 
+At 19:34 UTC a third read of all 143 public forks found just one changed branch
+and no changed tags. The ledger records the replacement in `fork_head_updates`
+as the PR number, former head and new head. [#1628](https://github.com/Verified-zkEVM/ArkLib/pull/1628)
+now points to `09e4ec5ea7`. After its merge of upstream main the two new commits
+clarify the search order and error bound and check the axioms of three results.
+The downstream single-block client checks its theorem already. The multi-round
+search still requires VCVio's newer `BlockChildren`, `BlockTreeFinder`, `BlockEager`
+and `BlockSemantics` modules. It also changes `blockChildren` from a noncomputable
+`Fintype.mPi` traversal to a computable `FinEnum.mPi` traversal.
+
+There were now 26 open PRs. Five heads for #1688–92 moved to the exact commits
+already reviewed in the `mmaker/arklib-public` fork. These retain their original
+`dsfs` comparison groups and counts below, with the new PR numbers added. The
+[PR ledger](../../scripts/integration/arklib-pr-review-2026-12-12.json) records the
+updated revisions, including the new deletion-only #1798. The historical blob
+and declaration comparisons against 25 PRs were not recomputed for this update.
+
 ## Findings
 
 - **Already accounted for.** 27 tips were upstream ancestors, 101 matched merged PR heads,
@@ -232,7 +249,9 @@ The 29 folding-related tips include the following distinct lines of work.
   `ϑ / (2^ϑ - 1)`. The current `sumcheckFoldKnowledgeError_le` already retains it,
   as does `FRIBinius/Unrolled/Spec.lean` in `concreteError`.
 - Among the 39 duplex-sponge tips, [the native verifier](https://github.com/mmaker/arklib-public/tree/9390c44e0f)
-  includes #1692 as an ancestor. It retains the same soundness error term and adds
+  includes the earlier #1692 head as an ancestor. The revised head `a8bac613a8` has
+  the exact same Git tree as `9390c44e0f`, including all proof and test files.
+  It retains the same soundness error term and adds
   concrete BackTrack recovery using a message parser, with the round-trip law
   as an extra hypothesis. `Codec.MessageParser.checked_eq_some_iff` verifies
   each recovered encoding. `dsfsSoundnessCore_eq_prefix` separates adaptive
