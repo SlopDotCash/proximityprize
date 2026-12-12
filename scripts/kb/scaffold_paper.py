@@ -19,6 +19,28 @@ SOURCES_DIR = REPO_ROOT / "docs" / "kb" / "sources"
 _SAFE_KEY = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]*\Z")
 
 
+def canonical_url(entry: dict[str, object]) -> str:
+    """The entry URL, or its DOI resolver when it carries only a DOI.
+
+    Several bibliography entries have a DOI but no URL; scaffolding
+    them without a canonical_url loses the one external reference the
+    entry does have (review_context already synthesizes it the same
+    way).
+    """
+
+    url = str(entry.get("url", "")).strip()
+    if url:
+        return url
+    doi = str(entry.get("doi", "")).strip()
+    doi = re.sub(
+        r"^(?:https?://)?(?:dx\.)?doi\.org/|^doi:\s*",
+        "",
+        doi,
+        flags=re.IGNORECASE,
+    )
+    return f"https://doi.org/{doi}" if doi else ""
+
+
 def yaml_quote(value: str) -> str:
     """Quote a string for the simple YAML metadata files used by the KB."""
 
@@ -40,7 +62,7 @@ def build_paper_template(key: str, entry: dict[str, object]) -> str:
 
     title = str(entry.get("title", ""))
     year = str(entry.get("year", ""))
-    url = str(entry.get("url", ""))
+    url = canonical_url(entry)
     # Quote like title/year: a URL containing " #" would read back
     # truncated at the YAML comment, and ": " is invalid plain YAML
     # (lint_plain_yaml_scalars rejects the scaffolded page).
@@ -79,7 +101,7 @@ def build_paper_template(key: str, entry: dict[str, object]) -> str:
 def build_metadata_template(key: str, entry: dict[str, object]) -> str:
     """Build the initial source metadata template."""
 
-    url = str(entry.get("url", ""))
+    url = canonical_url(entry)
     title = str(entry.get("title", ""))
     lines = [
         f"bibkey: {key}",
