@@ -34,6 +34,17 @@ class FrontierSearchArguments(unittest.TestCase):
             with self.subTest(args=args):
                 self.assert_refused(*args)
 
+    def test_small_window_includes_a_single_level_ladder(self):
+        # A companion of degree two has no eligible ladder top above 1.
+        for flags in ([], ["-O"]):
+            result = subprocess.run(
+                [sys.executable, "-S", *flags, str(PROBE),
+                 "2", "100", "0", "--r1", "2:5", "--r2", "3:8"],
+                capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("max 102 ", result.stdout)
+            self.assertIn("ladder dense1 [(1, 1)]", result.stdout)
+
     def test_bad_arguments_refused_before_searching(self):
         for args in [("0", "100", "0"), ("-2", "100", "0"),
                      ("2", "-1", "0"), ("2", "100,100", "0"),

@@ -32,6 +32,19 @@ class JsonOutputTests(unittest.TestCase):
             self.assertNotEqual(self.run_main(source), 0)
             self.assertIn("def Foo", source.read_text(encoding="utf-8"))
 
+    def test_linked_inventory_paths_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "A.lean"
+            source.write_text("def x := 2", encoding="utf-8")
+            link = Path(tmp) / "link.json"
+            link.symlink_to(source)
+            alias = Path(tmp) / "alias.json"
+            alias.hardlink_to(source)
+            for path in (link, alias):
+                with self.subTest(path=path):
+                    self.assertEqual(self.run_main(path), 2)
+            self.assertEqual(source.read_text(encoding="utf-8"), "def x := 2")
+
     def test_json_squatted_by_directory_refused_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "inventory"

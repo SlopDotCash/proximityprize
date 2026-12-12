@@ -245,7 +245,7 @@ def parse_range(sp):
                          'integers or a lo:hi range') from None
     if not values:
         raise ValueError(f'empty range {sp!r}: a reversed range searches nothing')
-    if values[0] < 0 or (not isinstance(values, range) and any(v < 0 for v in values)):
+    if (values[0] if isinstance(values, range) else min(values)) < 0:
         raise ValueError(f'range {sp!r} has a negative entry')
     if not isinstance(values, range) and len(set(values)) != len(values):
         raise ValueError(f'range {sp!r} repeats an entry')
@@ -280,7 +280,7 @@ if __name__ == '__main__':
         u1s, u2s = parse_range(a.u1), parse_range(a.u2)
         explicit = [parse_range(spec) if spec is not None else None for spec in (a.r1, a.r2)]
         for values in explicit:
-            if values is not None and (values[0] == 0 or (not isinstance(values, range) and 0 in values)):
+            if values is not None and 0 in values:
                 ap.error('orders --r1/--r2 must be positive')
         errors = [int(x) for x in a.e.split(',')]
         levels = None if a.p == 'all' else [int(x) for x in a.p.split(',')]

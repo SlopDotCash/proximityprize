@@ -36,6 +36,19 @@ class OutputGuardTests(unittest.TestCase):
             self.assertNotIn("Traceback", result.stderr)
             self.assertFalse(out.exists())
 
+    def test_output_symlink_is_not_followed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.fixture(tmp)
+            target = root / "note.md"
+            target.write_text("original", encoding="utf-8")
+            for name in ("New.lean", "catalog.json"):
+                out = root / name
+                out.symlink_to(target)
+                result = self.run_extract(root, out)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertEqual(target.read_text(encoding="utf-8"), "original")
+
     def test_squatted_output_refused_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.fixture(tmp)

@@ -708,7 +708,12 @@ def main() -> int:
     if missing:
         raise SystemExit(f"Missing roots: {missing}")
 
-    output_path = args.out.resolve()
+    if args.out.is_symlink():
+        raise SystemExit(f"Refusing linked catalog output: {args.out}")
+    try:
+        output_path = args.out.resolve()
+    except (RuntimeError, OSError) as error:
+        raise SystemExit(f"Cannot check catalog path {args.out}: {error}") from error
     if output_path.suffix.casefold() == ".lean" or (
         output_path.is_file() and output_path.stat().st_nlink > 1
     ):
@@ -720,7 +725,10 @@ def main() -> int:
     if output_path.exists() and not output_path.is_file():
         raise SystemExit(
             f"Refusing non-regular catalog output: {output_path}")
-    payload = extract_declarations(roots)
+    try:
+        payload = extract_declarations(roots)
+    except (OSError, RuntimeError, UnicodeError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"Cannot read declaration catalog inputs: {error}") from error
     try:
         write_json(output_path, payload)
     except OSError as error:
