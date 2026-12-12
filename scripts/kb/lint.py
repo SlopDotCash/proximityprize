@@ -203,10 +203,13 @@ def has_required_heading(text: str, heading: str) -> bool:
     """
 
     for line in text.splitlines():
-        # Four or more leading spaces (or a tab) make an indented code
-        # block in CommonMark, not a heading, however the stripped text
-        # reads.
-        if line.startswith("    ") or line.startswith("\t"):
+        # Four or more columns of indent make an indented code block in
+        # CommonMark, not a heading, however the stripped text reads. A
+        # tab advances to the next multiple of four columns, so
+        # " \t## ..." (one space, then a tab to column 4) is code too,
+        # not only a leading tab or four spaces.
+        indent = line[: len(line) - len(line.lstrip(" \t"))]
+        if len(indent.expandtabs(4)) >= 4:
             continue
         stripped = line.strip()
         if stripped == heading:
