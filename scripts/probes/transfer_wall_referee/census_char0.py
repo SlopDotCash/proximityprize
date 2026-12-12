@@ -37,8 +37,22 @@ def canon(triple, maps, N):
 
 
 def main():
-    N, d = int(sys.argv[1]), int(sys.argv[2])
-    q = int(sys.argv[3]) if len(sys.argv) > 3 else find_prime(N)
+    # Extra arguments were dropped, and impossible parameters (three
+    # disjoint d-fibres cannot fit in mu_N, or q not a prime 1 mod N)
+    # printed an empty census and exited 0 instead of being refused.
+    if not 3 <= len(sys.argv) <= 4:
+        sys.exit("usage: census_char0.py N d [q]")
+    try:
+        N, d = int(sys.argv[1]), int(sys.argv[2])
+        q = int(sys.argv[3]) if len(sys.argv) > 3 else None
+    except ValueError:
+        sys.exit(f"N, d and q must be integers, got {sys.argv[1:]!r}")
+    if d < 1 or 3 * d > N:
+        sys.exit(f"need 1 <= d and 3d <= N for three disjoint fibres, got N={N} d={d}")
+    if q is None:
+        q = find_prime(N)
+    elif not is_prime(q) or q % N != 1:
+        sys.exit(f"q must be a prime congruent to 1 mod N, got q={q} N={N}")
     h = element_of_order(N, q)
     pts = [pow(h, i, q) for i in range(N)]
     subsets = list(combinations(range(N), d))
