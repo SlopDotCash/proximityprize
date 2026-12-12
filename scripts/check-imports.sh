@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 # Check the library/research boundary and both generated module umbrellas.
 set -euo pipefail
+
+# This wrapper takes no arguments; refuse them instead of silently dropping
+# a mistyped flag (including --help) and running anyway.
+if [ "$#" -ne 0 ]; then
+  echo "Usage: ./scripts/check-imports.sh" >&2
+  exit 2
+fi
 cd "$(git rev-parse --show-toplevel)"
 python3 scripts/integration/check_consolidation.py
 python3 scripts/check-research-boundary.py
