@@ -431,8 +431,14 @@ def main() -> int:
         report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
     except (OSError, ValueError) as error:
         raise SystemExit(f"Invalid declaration catalog {inp}: {error}") from error
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(report + "\n", encoding="utf-8")
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(report + "\n", encoding="utf-8")
+    except OSError as error:
+        # An existing directory as --out (or a regular file squatting
+        # on a parent component) is a named refusal, not a traceback
+        # after the report has been built.
+        raise SystemExit(f"Cannot write dedup report to {out}: {error}") from error
     print(f"Wrote {display_path(out)}")
     return 0
 
