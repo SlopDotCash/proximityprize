@@ -865,6 +865,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyHankelDegree
 import ArkLib.Research.ProximityGap.Frontier.PaleyHigherMoments
 import ArkLib.Research.ProximityGap.Frontier.PaleyIncidenceWalk
 import ArkLib.Research.ProximityGap.Frontier.PaleyIntegralRS
+import ArkLib.Research.ProximityGap.Frontier.PaleyInterceptCover
 import ArkLib.Research.ProximityGap.Frontier.PaleyInterpolationContact
 import ArkLib.Research.ProximityGap.Frontier.PaleyIntervalCriterion
 import ArkLib.Research.ProximityGap.Frontier.PaleyIntervalSpectrum
