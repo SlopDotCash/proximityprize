@@ -82,12 +82,28 @@ def build_repo_refs(keys: list[str]) -> list[str]:
             # "../../../README" would otherwise resolve to a page
             # outside docs/kb/papers and be emitted as repo context.
             continue
-        paper_page = Path("docs/kb/papers") / f"{key}.md"
-        if (REPO_ROOT / paper_page).exists():
-            refs.append(paper_page.as_posix())
-        metadata = Path("docs/kb/sources") / key / "metadata.yml"
-        if (REPO_ROOT / metadata).exists():
-            refs.append(metadata.as_posix())
+        # Lint accepts a paper page whatever case the .md extension uses
+        # (`Key.MD`) and source metadata as metadata.yaml; checking only
+        # the canonical spellings here dropped both from review context.
+        papers_dir = REPO_ROOT / "docs" / "kb" / "papers"
+        if papers_dir.is_dir():
+            pages = sorted(
+                path.name
+                for path in papers_dir.iterdir()
+                if path.is_file()
+                and path.stem == key
+                and path.suffix.lower() == ".md"
+            )
+            refs.extend(f"docs/kb/papers/{name}" for name in pages)
+        sources_dir = REPO_ROOT / "docs" / "kb" / "sources" / key
+        if sources_dir.is_dir():
+            metadata = sorted(
+                path.name
+                for path in sources_dir.iterdir()
+                if path.is_file()
+                and path.name.lower() in {"metadata.yml", "metadata.yaml"}
+            )
+            refs.extend(f"docs/kb/sources/{key}/{name}" for name in metadata)
     return refs
 
 
