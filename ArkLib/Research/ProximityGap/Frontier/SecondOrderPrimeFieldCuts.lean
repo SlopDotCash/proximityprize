@@ -43,7 +43,8 @@ def balanced (f : ℕ → ℕ) (start n : ℕ) : ℕ → ℕ
   | 0 => if n=0 then 0 else f start
   | d+1 => if n=0 then 0 else balanced f start (n/2) d + balanced f (start+n/2) (n-n/2) d
 
-private theorem balanced_eq (f : ℕ → ℕ) (d start n : ℕ) (h : n ≤ 2^d) :
+/-- The balanced evaluator computes the interval sum whenever its depth covers the interval. -/
+theorem balanced_eq (f : ℕ → ℕ) (d start n : ℕ) (h : n ≤ 2^d) :
     balanced f start n d = ∑ i ∈ range n, f (start+i) := by
   induction d generalizing start n with
   | zero =>

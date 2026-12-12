@@ -271,16 +271,17 @@ theorem exists_supported_certificate {F : Type} {ι κ K : Type} [Field F] [Fint
     exact ⟨j, by simpa using MvPolynomial.support_monomial_subset hj⟩
 
 open PartitionOriginCertificate in
-/-- `PartitionOriginCertificate.certificate_of_origin_rank`, keeping the support: the certificate
-equation is supported on the partition support. -/
-theorem supported_certificate_of_origin_rank {F : Type} [Field F] {D d W m : ℕ} {L : ℝ}
+/-- `PartitionOriginCertificate.certificate_of_origin_rank`, keeping both the scalar height
+and the support of the equation. -/
+theorem supported_certificate_with_height {F : Type} [Field F] {D d W m : ℕ} {L : ℝ}
     {n A k ℓ ν r : ℕ} (hD : 0 < D) (hL : L ≤ (m*A : ℕ))
     (hkD : k ≤ D+1) (dom : Fin n ↪ F) (received : Fin n → F[X])
     (hw : ∀ i, (received i).natDegree ≤ ℓ)
     (hν : ∀ u, PartitionSupportEligible D d W L u → totalJetDegree u ≤ ν)
     (hr : (pointMatrix (d := d) (W := W) (L := L) m hD (0 : F) 0).rank ≤ r)
     (hs : n*r < (partitionSupportExponents D d W L hD).card) :
-    ∃ H, ∃ cert : SymbolicReceivedCurve.Certificate A k ℓ ν d H dom received,
+    ∃ cert : SymbolicReceivedCurve.Certificate A k ℓ ν d
+      (n*r*(ℓ*ν) / ((partitionSupportExponents D d W L hD).card - n*r)) dom received,
       ∀ u ∈ cert.Q.support, PartitionSupportEligible D d W L u := by
   classical
   let S := partitionSupportExponents D d W L hD
@@ -322,9 +323,27 @@ theorem supported_certificate_of_origin_rank {F : Type} [Field F] {D d W m : ℕ
     received hw cols hi hy hdeg
     (fun j ↦ weight_differentialWeight_lt_of_weightedSupportEligible hL (hband j)) φ
     (RatFunc.algebraMap_injective F) hstack (by simpa [S] using hs)
-  refine ⟨_, cert, fun u hu => ?_⟩
+  change ∃ cert : SymbolicReceivedCurve.Certificate A k ℓ ν d
+      (n*r*(ℓ*ν) / (S.card - n*r)) dom received, _
+  rw [← Fintype.card_coe]
+  refine ⟨cert, fun u hu => ?_⟩
   obtain ⟨j, rfl⟩ := hsupp u hu
   simpa [cols] using mem_partitionSupportExponents.mp j.property
+
+open PartitionOriginCertificate in
+/-- `PartitionOriginCertificate.certificate_of_origin_rank`, keeping the support: the certificate
+equation is supported on the partition support. -/
+theorem supported_certificate_of_origin_rank {F : Type} [Field F] {D d W m : ℕ} {L : ℝ}
+    {n A k ℓ ν r : ℕ} (hD : 0 < D) (hL : L ≤ (m*A : ℕ))
+    (hkD : k ≤ D+1) (dom : Fin n ↪ F) (received : Fin n → F[X])
+    (hw : ∀ i, (received i).natDegree ≤ ℓ)
+    (hν : ∀ u, PartitionSupportEligible D d W L u → totalJetDegree u ≤ ν)
+    (hr : (pointMatrix (d := d) (W := W) (L := L) m hD (0 : F) 0).rank ≤ r)
+    (hs : n*r < (partitionSupportExponents D d W L hD).card) :
+    ∃ H, ∃ cert : SymbolicReceivedCurve.Certificate A k ℓ ν d H dom received,
+      ∀ u ∈ cert.Q.support, PartitionSupportEligible D d W L u := by
+  obtain ⟨cert, hsupp⟩ := supported_certificate_with_height hD hL hkD dom received hw hν hr hs
+  exact ⟨_, cert, hsupp⟩
 
 /-! ### The whole close list -/
 

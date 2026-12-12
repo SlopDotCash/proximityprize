@@ -1,0 +1,141 @@
+/-
+Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
+SPDX-License-Identifier: MIT OR Apache-2.0
+-/
+import ArkLib.ToMathlib.Polynomial.RootMultiplicity
+import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib.Tactic.Ring
+
+/-! # Fixed-challenge rigidity of second-order equations
+
+At an agreement site the first variation preserves local contact whenever
+its value is zero there. A double commutator transfers all these contacts
+to the product of the separant and any solution of the linearized equation.
+The interpolation degree then forces the solution to be zero.
+-/
+set_option autoImplicit false
+namespace ProximityGap.McaJetTangent
+open Polynomial
+
+variable {F : Type*} [Field F]
+
+/-- Linearization at a fixed challenge, in a message direction `Q`. -/
+noncomputable def tangent (A B S Q : F[X]) : F[X] :=
+  A * Q + B * derivative Q + S * derivative (derivative Q)
+
+/-- Commuting twice with multiplication by a local parameter leaves only
+twice the leading coefficient. -/
+theorem commutator (A B S Q : F[X]) (x : F) :
+    tangent A B S ((X-C x) * ((X-C x) * Q)) -
+        2 * (X-C x) * tangent A B S ((X-C x) * Q) +
+        (X-C x)^2 * tangent A B S Q = 2 * (S * Q) := by
+  simp only [tangent, derivative_mul, map_add, map_sub, derivative_X, derivative_C,
+    sub_zero, one_mul]
+  ring
+
+private theorem cancel_two {P Q : F[X]} (htwo : (2 : F) ≠ 0)
+    (hd : P ∣ 2 * Q) : P ∣ Q := by
+  have hh := dvd_mul_of_dvd_right hd (C (2 : F)⁻¹)
+  rwa [← mul_assoc, ← map_ofNat (C : F →+* F[X]) 2, ← map_mul, inv_mul_cancel₀ htwo,
+    map_one, one_mul] at hh
+
+/-- Each of the local contact powers divides `S * Q`. -/
+theorem contact {A B S Q : F[X]} {x : F} {m : ℕ} (htwo : (2 : F) ≠ 0)
+    (h : ∀ U : F[X], (X-C x)^m ∣ tangent A B S ((X-C x) * U))
+    (hq : tangent A B S Q = 0) : (X-C x)^m ∣ S * Q := by
+  have hd : (X-C x)^m ∣ 2 * (S * Q) := by
+    rw [← commutator A B S Q x, hq, mul_zero, add_zero]
+    exact dvd_sub (h _) (dvd_mul_of_dvd_right (h Q) _)
+  exact cancel_two htwo hd
+
+/-- At fixed scalar, every polynomial tangent below the message degree is
+zero if the total local contact exceeds the weighted degree of the equation.
+The orders may vary across sites. -/
+theorem rigid {A B S Q : F[X]} (sites : Finset F) (m : F → ℕ) {k : ℕ}
+    (htwo : (2 : F) ≠ 0) (hs : S ≠ 0)
+    (h : ∀ x ∈ sites, ∀ U : F[X], (X-C x)^(m x) ∣ tangent A B S ((X-C x) * U))
+    (hd : S.natDegree + (k-1) < ∑ x ∈ sites, m x)
+    (hq : tangent A B S Q = 0) (hk : Q.natDegree < k) : Q = 0 := by
+  by_contra hn
+  have hnz := mul_ne_zero hs hn
+  have hsum : ∑ x ∈ sites, m x ≤ (S * Q).natDegree := by
+    apply le_trans _ (sum_rootMultiplicity_le_natDegree sites)
+    apply Finset.sum_le_sum
+    intro x hx
+    exact (le_rootMultiplicity_iff hnz).mpr (contact htwo (h x hx) hq)
+  rw [natDegree_mul hs hn] at hsum
+  omega
+
+/-- At each site the leading coefficient loses at most one contact order. -/
+theorem leading_order {A B S : F[X]} {x : F} {m : ℕ} (htwo : (2 : F) ≠ 0) (hs : S ≠ 0)
+    (h : ∀ U : F[X], (X-C x)^m ∣ tangent A B S ((X-C x) * U)) :
+    m ≤ S.rootMultiplicity x + 1 := by
+  have hd : (X-C x)^m ∣ 2 * (S * (X-C x)) := by
+    rw [← commutator A B S (X-C x) x]
+    apply dvd_add (dvd_sub (h _) (dvd_mul_of_dvd_right (h _) _))
+    apply dvd_mul_of_dvd_right
+    simpa only [mul_one] using h 1
+  have hz : S * (X-C x) ≠ 0 := mul_ne_zero hs (X_sub_C_ne_zero x)
+  have hr := (le_rootMultiplicity_iff hz).mpr (cancel_two htwo hd)
+  rw [rootMultiplicity_mul hz, rootMultiplicity_X_sub_C_self] at hr
+  exact hr
+
+/-- At a site losing one order, the constant coefficient of the
+linearized equation has precisely the order required for persistence. -/
+theorem constant_order {A B S : F[X]} {x : F} {m : ℕ} (htwo : (2 : F) ≠ 0) (hs : S ≠ 0)
+    (h : ∀ U : F[X], (X-C x)^m ∣ tangent A B S ((X-C x) * U))
+    (hloss : S.rootMultiplicity x < m) :
+    A ≠ 0 ∧ A.rootMultiplicity x + 3 = m := by
+  have he : S.rootMultiplicity x + 1 = m :=
+    le_antisymm (Nat.succ_le_of_lt hloss) (leading_order htwo hs h)
+  have hd : (X-C x)^m ∣ 2 * S - A * (X-C x)^2 := by
+    have h1 := commutator A B S 1 x
+    have h2 : tangent A B S 1 = A := by simp [tangent]
+    rw [mul_one, mul_one, h2] at h1
+    have h3 : (X-C x)^m ∣ tangent A B S (X-C x) := by simpa using h 1
+    rw [← h1, mul_comm A, add_sub_cancel_right]
+    exact dvd_sub (h _) (dvd_mul_of_dvd_right h3 _)
+  have hnd : ¬ (X-C x)^m ∣ A * (X-C x)^2 := by
+    intro hA
+    have h2 := dvd_add hd hA
+    rw [sub_add_cancel] at h2
+    exact (not_le.mpr hloss) ((le_rootMultiplicity_iff hs).mpr (cancel_two htwo h2))
+  have ha : A ≠ 0 := by
+    intro hzero
+    apply hnd
+    simp [hzero]
+  have hz := mul_ne_zero ha (pow_ne_zero 2 (X_sub_C_ne_zero x))
+  have hlow : (X-C x)^(S.rootMultiplicity x) ∣ A * (X-C x)^2 := by
+    have hsmall := dvd_trans (pow_dvd_pow (X-C x) hloss.le) hd
+    have hS : (X-C x)^(S.rootMultiplicity x) ∣ 2 * S :=
+      dvd_mul_of_dvd_right ((le_rootMultiplicity_iff hs).mp (le_refl _)) _
+    have hsub := dvd_sub hS hsmall
+    rwa [sub_sub_cancel] at hsub
+  rw [← le_rootMultiplicity_iff hz, rootMultiplicity_mul_X_sub_C_pow ha] at hlow hnd
+  exact ⟨ha, by omega⟩
+
+/-- Enough distinct sites lose one order to determine a message by interpolation. -/
+theorem simple_sites {A B S : F[X]} (sites : Finset F) (m : F → ℕ) {k : ℕ}
+    (htwo : (2 : F) ≠ 0) (hs : S ≠ 0)
+    (h : ∀ x ∈ sites, ∀ U : F[X], (X-C x)^(m x) ∣ tangent A B S ((X-C x) * U))
+    (hd : S.natDegree + (k-1) < ∑ x ∈ sites, m x) :
+    k ≤ (sites.filter fun x => S.rootMultiplicity x < m x).card := by
+  have hsum : ∑ x ∈ sites, m x ≤ S.natDegree +
+      (sites.filter fun x => S.rootMultiplicity x < m x).card := by
+    calc
+      _ ≤ ∑ x ∈ sites, (S.rootMultiplicity x +
+          if S.rootMultiplicity x < m x then 1 else 0) := by
+        apply Finset.sum_le_sum
+        intro x hx
+        have := leading_order htwo hs (h x hx)
+        split <;> omega
+      _ ≤ _ := by
+        rw [Finset.sum_add_distrib, ← Finset.sum_filter, Finset.sum_const, smul_eq_mul, mul_one]
+        exact Nat.add_le_add_right (sum_rootMultiplicity_le_natDegree _) _
+  omega
+
+#print axioms rigid
+#print axioms simple_sites
+#print axioms constant_order
+
+end ProximityGap.McaJetTangent
