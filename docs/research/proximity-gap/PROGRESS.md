@@ -1,5 +1,37 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Eliminating the last derivative in Grand MCA.**
+At quarter rate the [written first-failure floor](mca-quarter-cleared.md)
+reaches **588,088,325** for length $2^{30}$ on injective grids over
+primes at least the BLS scalar prime, at every positive width.
+Eliminating the third derivative on the regular locus permits 25 times
+the local interpolation order for two degree-eleven cases. The certificate
+covers 64,360 triples and 579 signed orders. The threshold remains open.
+
+**2026-12-12 · Two extra budgets at rate one eighth and an odd-exponent boundary.**
+At length $2^{30}$ the [saturated two-head count](saturated-all-dimensions.md)
+gives first failure **581,610,156** at both **1,163,220,312** and
+**1,163,220,313**. The [even-exponent proof](saturated-dyadic-supplement.md)
+extends the count through the stated interval for every dimension from two
+to $(n+2)/3$. At odd exponents the [first budget](margin-one.md)
+depends on split locators, and the [second budget](margin-one-second.md)
+has first failure $(5n+20)/12$ at quarter rate. A
+[projective test](margin-one-projective.md) treats the smaller rates.
+Lean verifies the occupancy, tight-pair and intersection arguments.
+The extraction and operational applications are written proofs.
+
+**2026-12-12 · Restrictions on list and Paley counterexamples.**
+The [short annihilator argument](short-apolar-lists.md) and its
+[height refinement](short-apolar-height-transfer.md) give a restricted
+threshold at two extra agreements in a large-characteristic window.
+[Resampling](short-apolar-resampling.md) extends the result to degree
+$n^\beta$ for each fixed $0<\beta<2/9$.
+For Paley, [pencils in the pair plane](paley-pencil-variance.md) turn
+persistent bias into two approximate eigenvectors on a large subrectangle
+above exponent $1/3$. Lean verifies the signed variance and local transfer
+lemmas. The [resampling estimates](paley-pencil-resampling.md) leave
+cancellation at the original center open.
+
 **2026-12-12 · Projected coefficients at quarter rate.**
 At length $2^{30}$, the [written list first-failure floor](long-quarter.md)
 is **599,398,454** on all injective grids at every positive width
