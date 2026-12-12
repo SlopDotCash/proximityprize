@@ -661,6 +661,43 @@ class _FlowCollection:
         return None
 
 
+def _yaml_tab_outside_quotes(line: str, quote: str | None = None) -> bool:
+    """True if a tab sits where YAML cannot use one as separation.
+
+    PyYAML's scanner rejects a tab anywhere outside a quoted scalar, a
+    block scalar, or a comment -- after a mapping colon (``title:\tFoo``),
+    after a sequence dash, inside a plain scalar, between flow items, or
+    trailing a value -- not only in leading indentation. A quote only
+    opens at a token boundary, so an apostrophe inside a plain scalar
+    (``don't``) does not hide a later tab, and a ``#`` only starts a
+    comment at the line start or after a space (``Foo#bar`` is text).
+    """
+    index = 0
+    while index < len(line):
+        char = line[index]
+        if quote is not None:
+            if quote == '"' and char == "\\":
+                index += 2
+                continue
+            if char == quote:
+                if quote == "'" and line[index + 1 : index + 2] == "'":
+                    index += 2
+                    continue
+                quote = None
+            index += 1
+            continue
+        if char == "\t":
+            return True
+        if char == "#" and (index == 0 or line[index - 1] == " "):
+            return False
+        if char in "\"'":
+            previous = line[index - 1] if index else ""
+            if previous in ("", " ", "[", "{", ",", ":", "-", "?"):
+                quote = char
+        index += 1
+    return False
+
+
 def _block_content_indent(
     lines: list[str], index: int, parent: int, indicators: str
 ) -> int:
@@ -728,9 +765,13 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
             if not text or indent >= block_indent:
                 continue
             block_indent = None
-        if text.startswith("\t") and not (flow is not None and flow.quote is not None):
+        flow_quote = flow.quote if flow is not None else None
+        if text.startswith("\t") and flow_quote is None:
             rel_path = path.relative_to(REPO_ROOT)
             errors.append(f"Tab indentation in YAML in {rel_path}:{line_number}")
+        elif _yaml_tab_outside_quotes(line, flow_quote):
+            rel_path = path.relative_to(REPO_ROOT)
+            errors.append(f"Tab character in YAML in {rel_path}:{line_number}")
         if flow is not None:
             scan_flow(line, line_number)
             continue
