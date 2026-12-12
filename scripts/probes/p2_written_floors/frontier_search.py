@@ -214,13 +214,21 @@ def search(rate, e, p, r1s, u1s, dv1max, r2s, u2s, dv2max, anchored=False, hdiv=
 
 
 def parse_range(sp):
-    if ':' in sp:
-        a, b = sp.split(':')
-        values = range(int(a), int(b))
-    else:
-        values = [int(x) for x in sp.split(',')]
+    try:
+        if ':' in sp:
+            a, b = sp.split(':')
+            values = list(range(int(a), int(b)))
+        else:
+            values = [int(x) for x in sp.split(',')]
+    except ValueError:
+        raise ValueError(f'invalid range {sp!r}: expected comma-separated '
+                         'integers or a lo:hi range') from None
     if not values:
         raise ValueError(f'empty range {sp!r}: a reversed range searches nothing')
+    if any(v < 0 for v in values):
+        raise ValueError(f'range {sp!r} has a negative entry')
+    if len(set(values)) != len(values):
+        raise ValueError(f'range {sp!r} repeats an entry')
     return values
 
 
@@ -240,28 +248,40 @@ if __name__ == '__main__':
     ap.add_argument('--pmax', type=int, default=6)
     ap.add_argument('-v', action='store_true')
     a = ap.parse_args()
+    if a.rate < 1:
+        ap.error('RATE must be positive: rate 0 divides by zero')
     if a.pmax < 0:
         ap.error('--pmax must be non-negative: a negative value searches no levels')
+    if a.dv1 < 0 or a.dv2 < 0:
+        ap.error('--dv1/--dv2 must be non-negative: a negative drop searches nothing')
+    if a.hdiv < 1:
+        ap.error('--hdiv must be positive: hdiv 0 divides by zero')
     try:
         parse_range(a.u1); parse_range(a.u2)
-        if a.r1:
-            parse_range(a.r1)
-        if a.r2:
-            parse_range(a.r2)
+        for spec in (a.r1, a.r2):
+            if spec and min(parse_range(spec)) < 1:
+                ap.error('orders --r1/--r2 must be positive')
+        errors = [int(x) for x in a.e.split(',')]
+        levels = None if a.p == 'all' else [int(x) for x in a.p.split(',')]
     except ValueError as error:
         ap.error(str(error))
-    if a.p != 'all':
-        levels = [int(x) for x in a.p.split(',')]
+    if not errors or any(e < 0 for e in errors):
+        ap.error('error counts must be non-negative')
+    if len(set(errors)) != len(errors):
+        ap.error('error counts must not repeat an earlier count')
+    if levels is not None:
         if not levels or any(not 0 <= p <= a.pmax for p in levels):
             ap.error('levels must be in 0..--pmax')
-    for e in [int(x) for x in a.e.split(',')]:
+        if len(set(levels)) != len(levels):
+            ap.error('levels must not repeat an earlier level')
+    for e in errors:
         n = N
         d = n // a.rate - 1
         t = n - e
         rstar = e / (t * t / d - n)
         r1s = parse_range(a.r1) if a.r1 else range(max(2, int(rstar) - 1), int(rstar) + 3)
         r2s = parse_range(a.r2) if a.r2 else range(int(1.2 * rstar), int(3.0 * rstar) + 2)
-        ps = range(a.pmax + 1) if a.p == 'all' else [int(x) for x in a.p.split(',')]
+        ps = range(a.pmax + 1) if levels is None else levels
         for p in ps:
             best, cap, J = search(a.rate, e, p, r1s, parse_range(a.u1), a.dv1, r2s,
                                   parse_range(a.u2), a.dv2, a.anchor, a.hdiv, a.pmax, a.v)
