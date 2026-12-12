@@ -263,7 +263,12 @@ def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[st
             i += 1
         name = body[name_start:i].strip().lower()
         if not name:
-            break
+            # A character that cannot start a field name (`;`, `!`, ...)
+            # is junk in the field list. Stopping here returned the
+            # fields parsed so far and silently dropped every following
+            # one, cataloguing the entry incomplete.
+            raise ValueError(
+                f"BibTeX field list contains junk: {body[i:i + 20]!r}")
 
         while i < len(body) and body[i].isspace():
             i += 1
