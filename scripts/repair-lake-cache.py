@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -47,5 +48,17 @@ def repair(root: Path) -> list[str]:
     return repaired
 
 
-if __name__ == '__main__':
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if args:
+        # No arguments are defined; refuse them instead of silently dropping
+        # a mistyped flag (including --dry-run/--help) and quarantining
+        # cached packages anyway.
+        print('Usage: python3 scripts/repair-lake-cache.py', file=sys.stderr)
+        return 2
     repair(Path(__file__).resolve().parents[1])
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
