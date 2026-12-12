@@ -92,8 +92,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 # Tests also load this CLI by path through importlib.
@@ -2022,8 +2024,30 @@ ADDENDA_NOTE = [
 ]
 
 
-def write_wiki_markdown(path: Path, summary: dict, residuals: list[dict], near_misses: list[dict]) -> None:
-    """Write the human-facing residual ledger from the same payload as JSON."""
+def atomic_write_text(path: Path, text: str) -> None:
+    """Publish `text` at `path` via a same-directory temp file + rename.
+
+    In-place truncation loses the previous census if the run dies mid-write
+    and follows a symlinked output path into its target; rename replaces
+    the link itself and is atomic for readers.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(
+        dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
+def render_wiki_markdown(path: Path, summary: dict, residuals: list[dict], near_misses: list[dict]) -> str:
+    """Render the human-facing residual ledger from the same payload as JSON."""
     lines: list[str] = list(WIKI_HEADER)
     addenda = extract_campaign_addenda(path)
     if addenda:
@@ -2057,8 +2081,7 @@ def write_wiki_markdown(path: Path, summary: dict, residuals: list[dict], near_m
     lines.extend(markdown_for_near_misses(near_misses))
     lines.extend(markdown_for_status(residuals, "refuted"))
     lines.extend(markdown_for_status(residuals, "discharged"))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def main() -> int:
@@ -2107,16 +2130,27 @@ def main() -> int:
         "residuals": payload_residuals,
         "near_misses": near_misses,
     }
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(
-        json.dumps(payload, indent=1, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    # Render every output before publishing any of them: rendering the wiki
+    # reads addenda from the old ledger, and a failure there must not leave
+    # a new JSON census beside a stale wiki ledger.
+    wiki_out = None
+    wiki_text = None
     if args.wiki_out is not None:
         wiki_out = args.wiki_out
         if not wiki_out.is_absolute():
             wiki_out = root / wiki_out
-        write_wiki_markdown(wiki_out, summary, residuals, near_misses)
+    try:
+        json_text = json.dumps(payload, indent=1, ensure_ascii=False) + "\n"
+        if wiki_out is not None:
+            wiki_text = render_wiki_markdown(
+                wiki_out, summary, residuals, near_misses)
+    except (UnicodeDecodeError, OSError) as error:
+        print(f"residual census: cannot render outputs: {error}",
+              file=sys.stderr)
+        return 2
+    atomic_write_text(out_path, json_text)
+    if wiki_out is not None and wiki_text is not None:
+        atomic_write_text(wiki_out, wiki_text)
 
     print(
         f"residual census ({SCOPE}; syntactic heuristic, not a verified ledger): "
