@@ -29,7 +29,28 @@ def check(n, m, files):
                         print("VIOLATION", n, mr, key, perm, par, c, degPhi, u, v)
                     elif c == degPhi + u + v:
                         tight += 1
+    if tot == 0:
+        sys.exit(f"n={n} run m={m}: no certified configurations checked; refusing a vacuous pass")
     print(f"n={n} run m={m}: {tot} (configuration, ordering, parity) checks, violations {bad}, tight {tight}")
+    if bad:
+        sys.exit(1)
 
 if __name__ == "__main__":
-    check(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3:])
+    if len(sys.argv) < 4:
+        sys.exit("usage: check_partial_parity.py n m FILE [FILE ...]")
+    try:
+        n, m = int(sys.argv[1]), int(sys.argv[2])
+    except ValueError:
+        sys.exit("n and m must be integers")
+    if n < 2 or n > 2**27 or n & (n - 1):
+        sys.exit("n must be a power of two in [2, 2^27] dividing the search prime minus 1")
+    if m < 1:
+        sys.exit("m must be positive")
+    import os
+    for f in sys.argv[3:]:
+        if not os.path.isfile(f):
+            sys.exit(f"not a file: {f}")
+    try:
+        check(n, m, sys.argv[3:])
+    except (OSError, ValueError) as error:
+        sys.exit(f"invalid parity run: {error}")
