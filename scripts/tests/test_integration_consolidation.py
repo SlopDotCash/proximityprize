@@ -186,12 +186,12 @@ class ConsolidationTests(unittest.TestCase):
         errors, _ = self.run_check()
         self.assertTrue(any("Missing local import" in error for error in errors))
 
-    def test_duplicate_module_name_from_dotted_file_is_reported(self):
+    def test_dotted_file_is_not_a_duplicate_of_nested_file(self):
         self.write(
             "ArkLib/Research/ProximityGap.Client.lean", "import ArkLib.Retired\n"
         )
         errors, _ = self.run_check()
-        self.assertTrue(
+        self.assertFalse(
             any(
                 "Duplicate local module source: "
                 "ArkLib.Research.ProximityGap.Client" in error
@@ -393,6 +393,60 @@ class RemapFilterTests(unittest.TestCase):
         self.assertTrue(remap.may_contain_mapped_import(text, mapping))
         self.assertFalse(
             remap.may_contain_mapped_import("import ArkLib.Base\n", mapping))
+
+
+class QuotedModuleNameTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.content = "module\n\n@[expose] public section\ndef base : Nat := 1\n"
+        self.write("ArkLib/Base.lean", self.content)
+        self.write("ArkLib.lean", "module\npublic import ArkLib.Base\n")
+        self.write("scripts/arklib-upstream.json", json.dumps({
+            "revision": "a" * 40, "files": ["ArkLib/Base.lean"]}))
+        data = self.content.encode()
+        self.blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+    def write(self, path, text):
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text)
+
+    def run_check(self):
+        with patch.object(consolidation, "ROOT", self.root), patch.object(
+            consolidation, "pinned_blobs", return_value={"ArkLib/Base.lean": self.blob}
+        ):
+            return consolidation.check()
+
+    def test_module_name_quotes_dotted_components(self):
+        self.assertEqual(consolidation.module_name("ArkLib/Foo.Bar.lean"), "ArkLib.«Foo.Bar»")
+        self.assertEqual(consolidation.module_name("Data/Proof.lean"), "Data.Proof")
+
+    def test_local_import_target_requotes_dotted_component(self):
+        for token in ("ArkLib.«Foo.Bar»", "«ArkLib».«Foo.Bar»"):
+            with self.subTest(token=token):
+                self.assertEqual(consolidation.local_import_target(token), "ArkLib.«Foo.Bar»")
+
+    def test_quoted_import_of_dotted_file_resolves(self):
+        self.write("ArkLib/Foo.Bar.lean", "import ArkLib.Base\n")
+        for spelling in ("ArkLib.«Foo.Bar»", "«ArkLib».«Foo.Bar»"):
+            with self.subTest(spelling=spelling):
+                self.write("ArkLib/Uses.lean", f"import {spelling}\n")
+                errors, _ = self.run_check()
+                self.assertFalse(any("Missing local import" in error for error in errors))
+
+    def test_nested_file_is_distinct_from_dotted_file(self):
+        self.write("ArkLib/Foo.Bar.lean", "import ArkLib.Base\n")
+        self.write("ArkLib/Foo/Bar.lean", "import ArkLib.Base\n")
+        self.write("ArkLib/Uses.lean", "import ArkLib.Foo.Bar\nimport ArkLib.«Foo.Bar»\n")
+        errors, _ = self.run_check()
+        self.assertFalse(any("Duplicate local module source" in error for error in errors))
+        self.assertFalse(any("Missing local import" in error for error in errors))
+        (self.root / "ArkLib/Foo/Bar.lean").unlink()
+        errors, _ = self.run_check()
+        self.assertIn("Missing local import: ArkLib/Uses.lean -> ArkLib.Foo.Bar", errors)
+
 
 if __name__ == "__main__":
     unittest.main()

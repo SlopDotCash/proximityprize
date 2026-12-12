@@ -65,7 +65,9 @@ NAME_SHAPED = re.compile(r"[\w'!?«».]+")
 
 
 def module_name(path: str) -> str:
-    return path.removesuffix(".lean").replace("/", ".")
+    return ".".join(
+        f"«{part}»" if "." in part else part
+        for part in path.removesuffix(".lean").split("/"))
 
 
 def imports(text: str) -> list[str]:
@@ -112,7 +114,9 @@ def local_import_target(token: str) -> str | None:
     Lean treats a dot-free quoted component as that component's plain name, so
     `«ArkLib».Foo` and `ArkLib.«Foo»` are both the module `ArkLib.Foo`. A quoted
     component whose text contains a dot is one atomic name, not a path:
-    `«ArkLib.Foo».Bar` is not `ArkLib.Foo.Bar`. An ill-formed token whose first
+    `«ArkLib.Foo».Bar` is not `ArkLib.Foo.Bar`, and `ArkLib.«Foo.Bar»` and
+    `«ArkLib».«Foo.Bar»` both name the module `ArkLib.«Foo.Bar»`, returned
+    re-quoted to match `module_name`. An ill-formed token whose first
     component is still a local root is returned unchanged so the lookup fails
     closed instead of treating it as an external dependency.
     """
@@ -127,7 +131,7 @@ def local_import_target(token: str) -> str | None:
         if text[index] == "«":
             end = text.find("»", index + 1)
             inner = "" if end < 0 else text[index + 1:end]
-            if end < 0 or not inner or "." in inner or any(ch.isspace() for ch in inner):
+            if end < 0 or not inner or any(ch.isspace() for ch in inner):
                 well_formed = False
                 break
             parts.append(inner)
@@ -161,7 +165,7 @@ def local_import_target(token: str) -> str | None:
         return None
     if not well_formed:
         return text
-    return ".".join(parts)
+    return ".".join(f"«{part}»" if "." in part else part for part in parts)
 
 
 def pinned_blobs(revision: str) -> dict[str, str]:
