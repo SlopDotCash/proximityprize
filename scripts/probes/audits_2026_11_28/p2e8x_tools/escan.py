@@ -3,6 +3,8 @@
 (comments and strings stripped). Usage: escan.py ROOT Module [Module ...]
 env LIST=1 prints module list."""
 import os, re, sys
+if len(sys.argv) < 3:
+    sys.exit("usage: escan.py ROOT Module [Module ...]")
 root = sys.argv[1]
 mods = sys.argv[2:]
 imp_re = re.compile(r'^\s*(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([A-Za-z0-9_.«»]+)', re.M)
@@ -31,6 +33,18 @@ def strip_comments(s):
 def path_of(m):
     p = os.path.join(root, *m.split('.')) + '.lean'
     return p if os.path.exists(p) else None
+# Refuse a scan that cannot see anything: no modules, a missing root,
+# or a target module with no file all printed "total hits: 0" and
+# exited 0, indistinguishable from a clean audit.  Imported modules
+# may still be external; only the named targets must exist.  A target
+# with empty or dot-dot segments would also escape ROOT.
+if not os.path.isdir(root):
+    sys.exit(f"ROOT is not a directory: {root}")
+for m in mods:
+    if not re.fullmatch(r'[A-Za-z0-9_«»]+(\.[A-Za-z0-9_«»]+)*', m):
+        sys.exit(f"invalid module name: {m!r}")
+    if path_of(m) is None:
+        sys.exit(f"target module not found under ROOT: {m}")
 seen = {}
 stack = list(mods)
 ext = set()
