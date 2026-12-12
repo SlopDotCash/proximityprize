@@ -456,8 +456,8 @@ theorem simulateQ_addLift_cqi_liftM {α : Type} (oa : OracleComp oSpec α) :
     simulateQ (impl.addLift challengeQueryImpl
         : QueryImpl (oSpec + [pSpec.Challenge]ₒ) (StateT σ ProbComp))
         (liftM oa : OracleComp (oSpec + [pSpec.Challenge]ₒ) α)
-      = simulateQ impl oa :=
-  simulateQ_addLift_liftM impl oa
+      = simulateQ impl oa := by
+  rw [QueryImpl.addLift_def, QueryImpl.liftTarget_self, QueryImpl.simulateQ_add_liftM_left]
 
 /-- The lifted interactive `getChallenge` is the lifted sum-spec query. -/
 theorem liftM_getChallenge_eq (i : pSpec.ChallengeIdx) :
@@ -557,10 +557,9 @@ theorem simulateQ_addLift_runToRound (j : Fin (n + 1)) (a : σ) :
     rw [simulateQ_pure, intRun_zero]
     rfl
   | succ i ih =>
-    rw [Prover.run_succ]
     rcases hdir : pSpec.dir i with _ | _
     · -- P_to_V
-      rw [Prover.processRound_P_to_V i hdir]
+      rw [Prover.runToRound_succ_message i stmt wit P hdir]
       rw [simulateQ_bind, StateT.run_bind]
       rw [ih a]
       rw [intRun_succ_PtoV impl P _ a i hdir]
@@ -571,7 +570,7 @@ theorem simulateQ_addLift_runToRound (j : Fin (n + 1)) (a : σ) :
       rw [simulateQ_pure]
       rfl
     · -- V_to_P
-      rw [Prover.processRound_V_to_P i hdir]
+      rw [Prover.runToRound_succ_challenge i stmt wit P hdir]
       rw [simulateQ_bind, StateT.run_bind]
       rw [ih a]
       rw [intRun_succ_VtoP impl P _ a i hdir]
@@ -896,7 +895,7 @@ theorem simulateQ_addLift_cqi_liftComp {α : Type} (x : OracleComp oSpec α) :
         (x.liftComp (oSpec + [pSpec.Challenge]ₒ))
       = simulateQ impl x := by
   rw [OracleComp.liftComp_eq_liftM]
-  exact simulateQ_addLift_liftM impl x
+  exact simulateQ_addLift_cqi_liftM impl x
 
 /-- **B-Cap-FS.** The simulated FS honest execution is the `fsRun` chain followed by the
 prover output, the verifier on the table-derived transcript, and the assembled marginal. -/
@@ -994,7 +993,7 @@ theorem fs_marginal_eq (a : σ) :
   refine bind_congr fun po => ?_
   rw [map_bind]
   refine bind_congr fun vo => ?_
-  rw [map_pure]
+  rw [LawfulApplicative.map_pure]
   rw [show mkFSProof (pSpec := pSpec)
         ((fsDerive g stmt (Fin.last n) r.1.1).toMessagesUpTo) = mkFSProof r.1.1 from
     congrArg _ (toMessagesUpTo_fsDerive g stmt (Fin.last n) r.1.1)]
@@ -1024,7 +1023,7 @@ theorem int_marginal_eq (a : σ) :
   refine bind_congr fun po => ?_
   erw [map_bind]
   refine bind_congr fun vo => ?_
-  erw [map_pure]
+  erw [LawfulApplicative.map_pure]
   obtain ⟨ovo, s'⟩ := vo
   cases ovo <;> rfl
 

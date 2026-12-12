@@ -92,7 +92,8 @@ theorem exists_exceptional (i : Fin 9)
       domain values
       (Or.inr (curve_characteristic_admissible i))
   refine ⟨exceptional, ?_, hgood⟩
-  exact_mod_cast hcard.trans ((squarefreeSharpOptimizedCurveEnvelope_le_fixed _ _).trans (envelopes_le i))
+  exact_mod_cast hcard.trans
+    ((squarefreeSharpOptimizedCurveEnvelope_le_fixed _ _).trans (envelopes_le i))
 
 /-- One simultaneous choice of actual exceptional sets for all CPU curves. -/
 structure ExceptionalFamily

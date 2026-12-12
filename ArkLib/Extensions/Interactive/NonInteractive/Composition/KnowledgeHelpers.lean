@@ -247,7 +247,8 @@ theorem Verifier.adaptiveExtractionGame_observation {P StmtOut DecodedWit : Type
       (WitOut := WitOut) StmtOut DecodedWit)
     (E : Extractor.StraightLine ambient (ProtocolSpec.narg P) StmtIn WitIn WitOut)
     (adv : AdaptiveProver ambient StmtIn (ProtocolSpec.narg P) ProverOut) :
-    letI : MeasurableSpace (StmtIn × Outcome plainRoles (ProtocolSpec.narg P) ProverOut StmtOut) := ⊤
+    letI : MeasurableSpace
+      (StmtIn × Outcome plainRoles (ProtocolSpec.narg P) ProverOut StmtOut) := ⊤
     letI : MeasurableSpace
       (StmtIn × Outcome plainRoles (ProtocolSpec.narg P) ProverOut StmtOut × Option WitIn) := ⊤
     @Measure.map _ _ ⊤ ⊤ ExtractionInterface.observation

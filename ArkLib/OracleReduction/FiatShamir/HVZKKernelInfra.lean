@@ -323,7 +323,7 @@ theorem evalDist_simulateQ_canonicalFSImpl_run_eq_eager
       rw [simulateQ_pure]
       change (fun p : α × σ × (fsChallengeOracle StmtIn pSpec).QueryCache => (p.1, p.2.1)) <$>
         (pure (x, (a, c)) : ProbComp _) = _
-      rw [_root_.map_pure]
+      rw [LawfulApplicative.map_pure]
     rw [hlhs]
     have hin : ∀ g : (q : (fsChallengeOracle StmtIn pSpec).Domain) →
         (fsChallengeOracle StmtIn pSpec).Range q,
