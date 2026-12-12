@@ -37,6 +37,10 @@ Deterministic, dependency-free, runtime under a second.
 
 from __future__ import annotations
 
+import argparse
+
+argparse.ArgumentParser(description=__doc__).parse_args()
+
 P_SMALL = 257
 N_SMALL = 256
 K_SMALL = 64
