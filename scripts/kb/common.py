@@ -164,14 +164,14 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         while i < len(text) and text[i] not in (",", closer):
             i += 1
         key = text[key_start:i].strip()
+        if i >= len(text):
+            raise ValueError(f"Unterminated BibTeX entry: {key or '<missing key>'}")
         if any(char.isspace() for char in key):
             # BibTeX keys cannot contain whitespace; cataloguing one
             # creates an entry no citation can ever name (the citation
             # extractor reads the first whitespace-separated token) and
             # no paper page can be scaffolded for.
             raise ValueError(f"BibTeX key contains whitespace: {key!r}")
-        if i >= len(text):
-            raise ValueError(f"Unterminated BibTeX entry: {key or '<missing key>'}")
         if text[i] == closer:
             # A fieldless entry (@misc{key}) ends here; scanning on for a
             # comma would swallow the following entry into a bogus key.
@@ -307,6 +307,8 @@ def parse_bib_value(
         while i < len(text) and text[i].isspace():
             i += 1
         if i >= len(text):
+            if not parts:
+                raise ValueError("BibTeX field with no value")
             break
         char = text[i]
         if char == "{":
@@ -318,11 +320,23 @@ def parse_bib_value(
             while i < len(text) and text[i] not in ",\n#":
                 i += 1
             part = text[part_start:i].strip()
+            if not part:
+                # `title = ,` is not an empty title (that is `title = {}`);
+                # it is a syntax error BibTeX rejects.
+                raise ValueError("BibTeX field with no value")
             if macros and part.lower() in macros:
                 part = macros[part.lower()]
             elif part.lower() in MONTH_MACROS:
                 # A user @string of the same name (handled above) wins.
                 part = MONTH_MACROS[part.lower()]
+            elif (
+                macros is not None
+                and re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", part)
+            ):
+                # A bare identifier is a macro reference in BibTeX; an
+                # undefined one (typo, or defined only later in the file)
+                # is an error there, not a literal venue name.
+                raise ValueError(f"Undefined BibTeX @string macro: {part}")
         parts.append(part)
         while i < len(text) and text[i].isspace():
             i += 1
