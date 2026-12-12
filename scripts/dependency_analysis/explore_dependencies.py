@@ -18,7 +18,7 @@ def normalize_module_name(name: str) -> str:
         return name
     return f"ArkLib.{name}"
 
-def show_module_info(data, module_name: str):
+def show_module_info(data, module_name: str) -> bool:
     """Show detailed information about a specific module."""
     module_name = normalize_module_name(module_name)
 
@@ -31,7 +31,7 @@ def show_module_info(data, module_name: str):
 
     if not module_node:
         print(f"Module '{module_name}' not found.")
-        return
+        return False
 
     # Generator edges run imported module -> importer
     # (build_dependency_graph keys the graph by the imported module), so
@@ -56,8 +56,9 @@ def show_module_info(data, module_name: str):
     print(f"\nDependents ({len(dependents)}):")
     for dep in sorted(dependents):
         print(f"  -> {dep}")
+    return True
 
-def show_category_summary(data, category: str):
+def show_category_summary(data, category: str) -> bool:
     """Show summary for a specific category."""
     category = normalize_module_name(category)
 
@@ -71,7 +72,7 @@ def show_category_summary(data, category: str):
 
     if not modules:
         print(f"Category '{category}' not found.")
-        return
+        return False
 
     print(f"\nCategory: {category}")
     print(f"Modules ({len(modules)}):")
@@ -79,6 +80,7 @@ def show_category_summary(data, category: str):
         # Count dependencies
         deps = sum(1 for edge in data['edges'] if edge['target'] == module)
         print(f"  {module} ({deps} dependencies)")
+    return True
 
 def show_top_dependencies(data, limit: int = 10):
     """Show modules with most dependencies."""
@@ -96,10 +98,15 @@ def show_top_dependencies(data, limit: int = 10):
     for module, count in sorted_modules[:limit]:
         print(f"{module}: {count} dependencies")
 
-def show_dependency_path(data, source: str, target: str):
+def show_dependency_path(data, source: str, target: str) -> bool:
     """Show dependency path between two modules."""
     source = normalize_module_name(source)
     target = normalize_module_name(target)
+    node_ids = {node['id'] for node in data['nodes']}
+    for module_name in (source, target):
+        if module_name not in node_ids:
+            print(f"Module '{module_name}' not found.")
+            return False
 
     # Simple BFS to find path
     visited = set()
@@ -110,7 +117,7 @@ def show_dependency_path(data, source: str, target: str):
         if current == target:
             print(f"\nDependency path from {source} to {target}:")
             print(" -> ".join(path))
-            return
+            return True
 
         if current in visited:
             continue
@@ -124,6 +131,7 @@ def show_dependency_path(data, source: str, target: str):
                     queue.append((next_module, path + [next_module]))
 
     print(f"No dependency path found from {source} to {target}")
+    return True
 
 def interactive_mode(data):
     """Run interactive mode."""
@@ -186,13 +194,13 @@ def main():
         print(f"Loaded {len(data['nodes'])} nodes and {len(data['edges'])} edges")
 
         if args.info:
-            show_module_info(data, args.info)
+            return 0 if show_module_info(data, args.info) else 1
         elif args.category:
-            show_category_summary(data, args.category)
+            return 0 if show_category_summary(data, args.category) else 1
         elif args.top is not None:
             show_top_dependencies(data, args.top)
         elif args.path:
-            show_dependency_path(data, args.path[0], args.path[1])
+            return 0 if show_dependency_path(data, args.path[0], args.path[1]) else 1
         elif args.interactive:
             interactive_mode(data)
         else:
