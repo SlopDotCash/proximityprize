@@ -156,7 +156,8 @@ NAMESPACE_RE = re.compile(
     r"^\s*namespace\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)"
     + _TRAILING_COMMENT)
 SECTION_RE = re.compile(
-    r"^\s*(?:noncomputable\s+)?section(?:\s+(" + _NAME_COMPONENT
+    r"^\s*(?:@\[[^\]]*\]\s*)*"
+    r"(?:public\s+|meta\s+|noncomputable\s+)*section(?:\s+(" + _NAME_COMPONENT
     + r"(?:\." + _NAME_COMPONENT + r")*))?" + _TRAILING_COMMENT)
 END_RE = re.compile(
     r"^\s*end(?:\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*))?"
