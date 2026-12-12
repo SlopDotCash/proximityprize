@@ -1,7 +1,7 @@
 # Distinguishing MCA labels by a pole derivative
 
 For the **BLS12-381 scalar field**, the first failing half-rate MCA
-error count at tolerance $2^{-128}$ is at most **520,091,409**.
+error count at tolerance $2^{-128}$ is at most **520,091,245**.
 This is a written proof with an exact integer certificate. It applies to
 every smooth coset of length $2^{30}$ and every positive interleaving
 width. The lower bound on the first failure remains separate.
@@ -9,7 +9,9 @@ width. The lower bound on the first failure remains separate.
 The [two-pole witness](mca-pole.md) selects many different polynomials
 and distinguishes them by evaluation at a point away from the grid.
 Here we can afford fewer polynomials. We give one polynomial **many**
-different bad labels, each using a different part of a spare fibre.
+different bad labels. First use one pole fibre for the labels. Then
+place the common zeros away from both poles, so either pole can supply
+the extra agreements for a label.
 This requires an evaluation on the grid itself. At a cancelled pole the
 evaluation encodes a logarithmic derivative, which need not be injective.
 There are two possible losses. The derivative sums can coincide formally,
@@ -248,8 +250,139 @@ choosing one phase gives at least
 \]
 distinct pole evaluations. Take $r=1833$ and $g=2288$.
 Then $rg=4193904\le2^{22}$, $(r-1)M^2<p$, and $rM-B$ is
-2130354356055321445799953002926051. This proves the stated bound
-at BLS without any exceptional-prime assumption.
+2130354356055321445799953002926051. This gives **520,091,409** from one
+pole at BLS.
+
+## Using both pole fibres at BLS
+
+The common zeros cost almost an entire fibre. Moving them to an ordinary
+fibre excludes masks using that fibre, so there is a loss in the number
+of distinct labels at each pole. This is worthwhile if the two poles
+together recover that loss. We can average their *sum* before choosing
+the phase. We keep the previous basis, radius and charge bound.
+
+### A common place for the zeros
+
+Use the notation of the one-pole proof, with $m=2^{22}$, $Y=X^m$,
+$z=7^{(p-1)/256}$ and $D(Y)=Y(Y^2-1)$. We will put all $m-1$ zeros
+of $H$ over $z^{32}$, leaving both pole fibres free. Require
+$z^{32}\notin T$. Keep the singleton root, equal sibling occupancies,
+path sum seven and size 131. Now allow at most seven empty blocks,
+with two more full blocks than empty ones. At the top block $(32,96)$
+the allowed orientations are
+\[
+ (0,0)\quad\text{from an empty block},\qquad (-1,1),\qquad(-1,-1).
+\]
+All other blocks have the usual choices. A vector with a zero top
+block counts once if it has any realization with that block empty.
+We count only feasible
+orientations after this restriction.
+
+Write $\phi(T)=(J\bmod512,K\bmod4)$. The phase still fixes
+$L_T(0),L_T(1),L_T(-1)$, since the proof uses the path sums,
+sibling equality and size. For each occupied phase choose one
+locator $R$ there and form $f_T=(R-L_T)/D$ in that phase. Write
+$A_\epsilon(\phi)$ for the set of distinct $f_T(\epsilon)$ with
+$\phi(T)=\phi$ for $\epsilon=1,-1$. Give empty phases empty sets.
+
+For the second pole take $T^*=\{-a^{-1}:a\in T\}$. This is an
+involution. It fixes the root pair and swaps the members of every
+sibling block while preserving the singleton signs. More precisely,
+$d^*_{128-j}=d_j$. Thus the occupancies stay fixed at every node,
+the exclusion becomes $z^{96}\notin T^*$, and
+\[
+ (J^*,K^*)=(128K-J,K)
+\]
+is an invertible change of phase. In the same odd basis and with
+the same evaluation map as above,
+\[
+ \frac{2L'_T(1)}{L_T(1)}=131+\operatorname{ev}S(d),\qquad
+ \frac{2L'_T(-1)}{L_T(-1)}=-131+\operatorname{ev}S(d^*).
+\]
+Indeed $2/(1+a^{-1})=2-2/(1+a)$, so the logarithmic derivative
+at $1$ for $T^*$ equals that at $-1$ for $T$ plus 131. Both
+$D'(1)$ and $D'(-1)$ equal 2, and both locator values are nonzero.
+At either pole the value of $f_T$ is therefore an affine function
+of the indicated evaluation with nonzero slope fixed within the phase.
+
+### Counting both restrictions
+
+Use the orientation recurrence above with bounds seven and nine
+on empty and full counts. At the last block only, omit the full
+increment and use two singleton orientations in place of four.
+For the ordered collision count, at index 32 delete the positive
+sign from the singleton choices of **both** words. Repeat with this
+deletion at 96 instead of 32 for the transformed family. Keep the
+three root carries $-1,0,1$ separately with multiplicities $1,2,1$.
+All tables strictly below the two top nodes are shared. Sign reversal
+and word exchange for reducing those tables only act where the signs
+are unrestricted.
+
+| Quantity | Exact count for each exclusion |
+|---|---:|
+| Feasible orientations $N_7$ | 23125839625857636375866681264198123520 |
+| Ordered equal-phase, equal-vector pairs $E_7$ | 23224916803846013329711220740532994048 |
+| Lower bound $D_7=N_7-(E_7-N_7)/2$ | 23076301036863447898944411526030688256 |
+
+As before, a class of size $q$ costs $q-1\le\binom q2$ duplicates,
+which gives the last line. The certificate for $\|S\|^2\le128$
+used only the singleton root and sibling condition for its common
+lattice coset. The charge calculation
+counted **all** size-131 masks with those conditions and path sum
+seven. For either exclusion, each distinct pair of phase and formal
+vector with squared norm above 128 costs at least one such mask
+above the charge bound. Hence for each pole separately
+\[
+ \sum_\phi |A_\epsilon(\phi)|\ \ge\ D_7-T_0,
+ \qquad T_0=255556469576164972033678296527056.
+\]
+For the negative pole the sum is reindexed by the phase involution.
+Each pole may discard its own masks above the charge bound.
+Averaging the **sum** over the 512 phase slots gives a single
+phase with combined cardinality at least
+\[
+ M_2=\left\lceil\frac{2(D_7-T_0)}{512}\right\rceil
+ =90140802657788561460829600967711568.
+\]
+The two sets may overlap and their sizes may differ. Retain subsets
+whose sizes sum to $M_2$, keeping one witness per value per pole.
+Use the original $R$ for this phase throughout.
+
+### A single received pair
+
+Take $r=1710$ and $g=2452$. With $B=\lfloor p/2^{128}\rfloor$,
+\[
+ rg=4192920\le m,\qquad (2r-1)M_2^2<p,\qquad
+ rM_2-B=45584922859783669196463127885256795>0.
+\]
+For each pole take $r$ translates of its retained set. Choose the
+$2r$ shifts $s_{\epsilon,i}$ successively so that all translated
+sets are mutually disjoint. Each earlier translated set forbids at
+most $M_2^2$ shifts by taking differences. In the fibre over each
+$\epsilon$ give each of its $r$ shifts a disjoint group of $g$ sites.
+
+Take $H$ monic with $m-1$ distinct roots over $z^{32}$. At $y=x^m$
+use the following two rows.
+
+| Site | $U(x)$ | $W(x)$ |
+|---|---|---|
+| $y\ne\pm1$ | $H(x)R(y)/D(y)$ | $0$ |
+| Assigned to $(\epsilon,i)$ | $-s_{\epsilon,i}H(x)$ | $H(x)$ |
+| Other pole sites | $0$ | $0$ |
+
+For each translated label $\lambda=f_T(\epsilon)+s_{\epsilon,i}$,
+the polynomial $H(X)f_T(X^m)$ has degree at most $128m-1$ and
+agrees with $U+\lambda W$ over $T$, at the zeros of $H$, and on
+that one assigned group. These sets are disjoint by the exclusion.
+A polynomial of degree below $128m$ representing $W$ there would
+vanish on $131m$ ordinary sites and be nonzero on the assigned group.
+Thus all $rM_2$ labels are bad at
+\[
+ 256m-(131m+m-1+g)=124m+1-g=520091245
+\]
+errors. Dilation and column repetition give the claimed domain and
+width extensions. This is a written upper bound on first failure.
+The gain here is specific to BLS.
 
 ## A separate result for primes with a bounded exceptional set
 

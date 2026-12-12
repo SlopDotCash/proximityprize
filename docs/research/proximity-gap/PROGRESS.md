@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Counting singular witnesses and using both pole fibres at half rate.**
+For $n=2^{30}$ and tolerance $2^{-128}$, a [small third-order equation
+on exceptional surfaces](mca-small-surfaces.md) proves safety through
+**342,271,824** errors on injective grids over primes at least the BLS
+scalar prime. The verification includes 247,108 choices of factor
+degrees. At BLS itself, [using both cancelled poles](mca-pole-derivative.md)
+gives failure by **520,091,245** errors on every smooth grid of that
+length. A single phase provides enough labels after 1,710 shifts at
+each pole. Both written bounds apply to every positive width. The gap
+between them is open.
+
 **2026-12-12 · Grand list cubics and restricted lists.**
 At eighth rate the [written first-failure floor](final-eighth.md)
 reaches **763,031,255** on injective grids of length $2^{30}$ over

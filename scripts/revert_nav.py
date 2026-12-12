@@ -104,7 +104,9 @@ def revert_nav(directory):
     errors = []
     for root, dirs, files in os.walk(directory):
         for file in files:
-            if file.endswith(".html"):
+            # Match inject_nav: an uppercase .HTML page carries the nav
+            # too, and skipping it left the nav behind on a success exit.
+            if file.lower().endswith(".html"):
                 file_path = os.path.join(root, file)
                 if os.path.islink(file_path):
                     # Do not rewrite through a symlink, but tell the

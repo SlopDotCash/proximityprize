@@ -90,8 +90,10 @@ def inject_nav(directory, root_dir):
     
     for root, dirs, files in os.walk(directory):
         for file in files:
-            if file.endswith(".html"):
-                if file == "navbar.html":
+            # Static hosts serve PAGE.HTML like any page; a lowercase-only
+            # suffix check skipped it and still reported success.
+            if file.lower().endswith(".html"):
+                if file.lower() == "navbar.html":
                     continue
                 file_path = os.path.join(root, file)
                 if os.path.islink(file_path):
