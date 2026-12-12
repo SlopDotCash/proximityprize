@@ -333,6 +333,14 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Padded MCA and deleted evaluation points.**
+The [Paley estimate on overlapping grids](paley-deleted-center.md)
+allows a pole on a reserved fiber. It applies to the entire
+bad-scalar sets of the specified padded family at distinct centers
+over the two named primes. The normalized operator gaps exceed
+$2^{-40}$ and $2^{-41}$ respectively. Six finite inequalities are
+in Lean, with the incidence and character arguments written.
+
 **2026-12-12 · Consecutive Paley moments for arbitrary sets.**
 [Testing two orders together](paley-consecutive-moments.md) gives
 normalized discrepancy at most $(\sqrt{\sqrt3-1}+o(1))p^{-1/12}$

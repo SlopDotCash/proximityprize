@@ -478,6 +478,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [joint estimate](paley-consecutive-moments.md) gives $\Delta\le(\sqrt{\sqrt3-1}+o(1))p^{-1/12}$ at sizes $p^{1/3}$ and $p^{5/6}$ and an analogous improvement for each consecutive pair of orders. At $(0.1\sqrt p,50\sqrt p)$ the signed determinant also forces energy outside the target and gives $\limsup\Delta<0.3973$. These improve constants in the specified regimes. The complete higher moment still costs order $\sqrt p$, which is too large for two smaller sets.
 
+### 71. Use the same grid for anchors and partners
+
+**Proposal.** At a deleted evaluation point, both anchor and partner pairs run over the same incidence configuration. Compare the squared masses and the removed masses in a single calculation, keeping the nearly constant characters and their products.
+
+**Outcome.** [The overlapping-grid estimate](paley-deleted-center.md) extends the bounds to deleted sites. Uniform supersets still dominate a component of the support law, so the estimate now covers entire bad-scalar sets for the specified padded family despite possible extra labels. The argument still needs distinct affine centers.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
