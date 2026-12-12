@@ -586,10 +586,9 @@ private lemma simulateQ_pureFn_eq {ι : Type} {spec : OracleSpec ι} {α : Type}
 /-- The `D_DS` carrier implementation is the joint overlay at empty caches. -/
 private lemma dsImpl_eq_overlay (c : (StmtIn → Vector U SpongeSize.C) ×
     Equiv.Perm (CanonicalSpongeState U)) :
-    (fun t => ((DuplexSpongeFS.KeyLemmaFoundations.D_DS StmtIn U).toImpl c t
-      : ProbComp ((duplexSpongeChallengeOracle StmtIn U).Range t)))
-      = (fun t => pure (dsOverlayFn ∅ [] c.1 c.2 t)) := by
-  funext t
+    (DuplexSpongeFS.KeyLemmaFoundations.D_DS StmtIn U).toImpl c
+      = ⟨fun t => pure (dsOverlayFn ∅ [] c.1 c.2 t)⟩ := by
+  refine QueryImpl.ext fun t => ?_
   rcases t with q | sIn | sOut
   · show (pure (c.1 q) : ProbComp _) = pure (OracleComp.tableExtending ∅ c.1 q)
     rw [OracleComp.tableExtending_empty]
@@ -631,9 +630,7 @@ theorem evalDist_DDS_eq_lazyDSImpl {α : Type} [MeasurableSpace α]
     refine congrArg (fun F => ($ᵗ _) >>= F) (funext fun π => ?_)
     erw [pure_bind]
     have := simulateQ_pureFn_eq (dsOverlayFn ∅ [] g π) P
-    rw [show ((DuplexSpongeFS.KeyLemmaFoundations.D_DS StmtIn U).toImpl (g, π)
-        : QueryImpl _ ProbComp) = (fun t => pure (dsOverlayFn ∅ [] g π t)) from
-      dsImpl_eq_overlay (g, π)]
+    rw [dsImpl_eq_overlay (g, π)]
     exact this
   rw [hprog]
 
