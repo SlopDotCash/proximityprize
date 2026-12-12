@@ -1,4 +1,4 @@
-"""A symlinked ancestor above papers//sources/ must not redirect scaffolding.
+"""A symlinked ancestor above papers/ or sources/ must not redirect scaffolding.
 
 The symlink checks used to stop at the file, its parent and its
 grandparent. For the metadata target that is ``metadata.yml``,
@@ -65,6 +65,48 @@ class ScaffoldAncestorSymlinkTests(unittest.TestCase):
                     scaffold_paper.write_if_allowed(
                         paper, "content\n", force=True)
             self.assertFalse((outside / "kb/papers/KEY.md").exists())
+
+    def test_full_scaffold_checks_the_ancestor_before_children(self):
+        for linked in ("docs", "docs/kb"):
+            with self.subTest(linked=linked), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                outside = self.make_tree(root, linked)
+                repo = root / "repo"
+                kb = repo / "docs/kb"
+                check_link = Path.is_symlink
+
+                def checked(path):
+                    self.assertNotIn(repo / linked, path.parents)
+                    return check_link(path)
+
+                with mock.patch.multiple(
+                    scaffold_paper, REPO_ROOT=repo, PAPERS_DIR=kb / "papers",
+                    SOURCES_DIR=kb / "sources",
+                ), mock.patch.object(Path, "is_symlink", checked):
+                    with self.assertRaisesRegex(FileExistsError, "symlink"):
+                        scaffold_paper.scaffold_key("KEY", {"title": "Title"}, force=True)
+                self.assertFalse((outside / "kb/papers/KEY.md").exists())
+                self.assertFalse((outside / "kb/sources/KEY").exists())
+
+    def test_symlinked_checkout_still_scaffolds_both_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            real = root / "real"
+            real.mkdir()
+            repo = root / "checkout"
+            try:
+                repo.symlink_to(real, target_is_directory=True)
+            except OSError:
+                self.skipTest("Creating a symlink requires platform support")
+            kb = repo / "docs/kb"
+            with mock.patch.multiple(
+                scaffold_paper, REPO_ROOT=repo, PAPERS_DIR=kb / "papers",
+                SOURCES_DIR=kb / "sources",
+            ):
+                written = scaffold_paper.scaffold_key("KEY", {"title": "Title"})
+            self.assertEqual(written, [kb / "papers/KEY.md", kb / "sources/KEY/metadata.yml"])
+            self.assertTrue((real / "docs/kb/papers/KEY.md").is_file())
+            self.assertTrue((real / "docs/kb/sources/KEY/metadata.yml").is_file())
 
     def test_regular_nested_path_under_repo_root_is_written(self):
         with tempfile.TemporaryDirectory() as directory:
