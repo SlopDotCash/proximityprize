@@ -408,6 +408,22 @@ class AxiomSweep(unittest.TestCase):
         self.assertEqual(audit.sweep_roots({A: [B], B: []}), [
             "ArkLib.Research.ProximityGap.A", "ArkLib.Research.ProximityGap.B"])
 
+    def test_roots_quote_components_that_are_not_plain_identifiers(self):
+        # ArkLib/Foo.Bar.lean is the module ArkLib.«Foo.Bar»; handing the
+        # sweep ArkLib.Foo.Bar names ArkLib/Foo/Bar.lean instead, so the
+        # dotted module is never loaded or reported.  Leading-digit and
+        # keyword components need the same quoting.
+        imports = {
+            "ArkLib/Research/ProximityGap/Foo.Bar.lean": [],
+            "ArkLib/Research/ProximityGap/3Fold.lean": [],
+            "ArkLib/Research/ProximityGap/theorem.lean": [],
+        }
+        self.assertEqual(audit.sweep_roots(imports), [
+            "ArkLib.Research.ProximityGap.«3Fold»",
+            "ArkLib.Research.ProximityGap.«Foo.Bar»",
+            "ArkLib.Research.ProximityGap.«theorem»",
+        ])
+
     def test_reports_only_declarations_outside_the_standard_axioms(self):
         report = {"declarations": [
             {"name": "good", "module": "M", "axioms": ["propext", "Quot.sound"]},
