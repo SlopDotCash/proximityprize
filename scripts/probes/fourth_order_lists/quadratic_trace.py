@@ -44,7 +44,7 @@ def trace(d, w):
     return max(costs) * L**4
 
 
-def prior(d, w, limits, stages, a):
+def prior(d, w, limits, stages, a, *, primary=tq.PRIMARY, last=2, ell=tq.ELL):
     pc = tq.pc
     m = 4 * (K + 80) ** 3
     b = F(K * N, a)
@@ -56,18 +56,17 @@ def prior(d, w, limits, stages, a):
             m + k2
         ) + pc.vol(2, s, t + 1) * k2
 
-    _, weight, total, _, _ = tq.PRIMARY
-    ell = tq.ELL
+    _, weight, total, _, _ = primary
     result = (
         pc.vol(4, total, weight) * k2
         + three(total // ell, weight // ell)
         + three(2 * total // ell - 2 * d, 2 * weight // ell - 2 * w)
     )
-    for (i, j, r), (board, _) in zip(limits[:3], stages[:3], strict=True):
+    for (i, j, r), (board, _) in zip(limits, stages, strict=True):
         s, t = i - d, j - w
-        assert r > 2 and s >= 0 and t >= 0
-        if t >= 4:
-            assert s > t
+        assert r >= last and s >= 0 and t >= 0
+        if r > last and t >= 4 and s > 0:
+            s = max(s, t + 1)
             result += m * pc.ci.second(4, s, t + 1, s, t, board[2], board[1])
     return result
 
@@ -81,7 +80,7 @@ def retained(cell, saving, board, limits, stages, a):
     gap = sq.surplus(board, a) - loss
     print("cell", cell, "saving", saving, "uniform margin", gap)
     assert gap > 0
-    base = prior(d, w, limits, stages, a)
+    base = prior(d, w, limits[:3], stages[:3], a)
     low = gr.charge(d, w, board[2], board[1])
     split = gr.split_charge(d, w)
     ladder = tq.old.ladder.ladder(max(d, w), w, last)

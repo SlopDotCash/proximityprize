@@ -83,7 +83,10 @@ is included. Excess above $E$ requires its own argument.
 [StoppedQuotient.lean](../../../ArkLib/Research/ProximityGap/Frontier/StoppedQuotient.lean)
 proves the implication from the site tests and dimension bounds
 to a strict comparison, the clipped vertex test and the monotone
-tail step. Its constant $C$ corresponds to $(S-\mathcal L-F)/n$.
+tail step. Its envelope lemma bounds a sum of positive parts of
+affine widths on an entire interval using the two endpoints.
+Its finite tests lemma lifts the bounded list of site checks to
+all natural contact orders. Its constant $C$ corresponds to $(S-\mathcal L-F)/n$.
 The Lean hypothesis on the width loss uses the sum of the charges
 $\mathrm{gap}\cdot Z_j$ at each step. The support ranks and numerical
 site tests are inputs.

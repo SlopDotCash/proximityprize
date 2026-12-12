@@ -1,5 +1,25 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Limits of shorter primary and weighted comparisons
+
+The [multiplicity-thirty calculation](thirty-quarter.md) at quarter
+rate gives projection margin $-306196678627611267$ at 474242854
+agreements. At eighth rate the [weighted comparison](stopped-eighth.md)
+for $(34,17,3)$ gives a negative sufficient lower bound at 310688798
+agreements. At 310688799 the normalized margin lies strictly between
+0.95 and 0.96, so a floor of zero in its table is consistent with
+strict positivity. Neither adjacent test certifies a failing list.
+
+## 2026-12-12 · The remaining cost of the fixed supports
+
+At 723237754 agreements the grade-57 half-rate margin in
+[the stopped schedule](stopped-half.md) is
+$-649363424919510981839301270124845671$.
+At 474273624 agreements the [new quarter-rate support](second-trace.md)
+has projection margin $-358939011257386775$ at multiplicity 31.
+These failures limit the two calculations. Neither gives a centre
+with a failing list.
+
 ## 2026-12-12 · Grade collisions and nonperiodic agreement sets
 
 At half rate the Small support in [the weighted comparison](stronger-linear-half.md)
@@ -193,6 +213,28 @@ columns are independent modulo that span, which suffices.
   $L=\lfloor p^\gamma\rfloor$, $0<\gamma<(d-1)/(2r)$, the resulting
   two-column moment exceeds $p^{2-(d+1)/2}+p^2 |X|^{-r}$ by a power
   of $p$. Hyperplane concentration in this example still tends to zero.
+
+## 2026-12-12 · Conditioning a uniform distinct label
+
+For $p=17$, choosing a uniform representative in the fiber of a
+uniform distinct locator label makes two local choices dependent
+even after prescribing the partition and both local products.
+The [inverse multiplicity matrix](paley-distinct-transfer.md#why-conditioning-a-representative-need-not-work)
+has determinant $3/4$. One can still transfer a norm gap by retaining
+a component of the uniform support law.
+
+## 2026-12-12 · Independent reciprocal swaps can erase the whole bias
+
+For $p=43$, $A=\{18,24,33\}$ and $B=\{8,23\}$ have all six
+differences square. Three [actual locator exchanges](paley-reciprocal-swap.md#a-finite-failure-of-independent-recombination)
+at relative shift 27 retain those signs on the shared choices.
+The independent output matrix has nine positive and nine negative
+entries. The [full set of lifts](paley-reciprocal-swap.md#using-every-lift)
+at $p=89$ gives sixteen of each sign with disjoint constituent blocks.
+Replacing the common multiplier by an independent copy
+does not transfer the mean. The estimate on arbitrary rectangles
+shows this discrepancy between the two experiments would persist
+for a polynomial-sized counterexample at almost every shift.
 
 ## 2026-12-12 · Extra MCA labels after padding
 
