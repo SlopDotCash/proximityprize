@@ -36,7 +36,16 @@ AXIOM_NAME = re.compile(NAME)
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if args:
+        # No arguments are defined; the audit reads stdin only. Refuse a
+        # stray argument (e.g. a log filename) instead of silently
+        # auditing whatever stdin holds -- empty stdin would pass while
+        # the named output goes unchecked.
+        print("Usage: python3 scripts/check-iteration-output.py < output.log",
+              file=sys.stderr)
+        return 2
     output = sys.stdin.read()
     residuals, manifest_errors = load_manifest(ALLOWLIST_PATH)
     if manifest_errors:
