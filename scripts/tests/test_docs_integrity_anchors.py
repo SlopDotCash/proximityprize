@@ -75,5 +75,16 @@ class DocsIntegrityAnchorTests(unittest.TestCase):
         self.assertIn("#fenced-heading", errors[0])
 
 
+    def test_explicit_html_anchors_in_all_spellings(self):
+        guide = self.root / "docs" / "guide.md"
+        guide.write_text(
+            '# Guide\n\n<a ID="upper"></a>\n<a id=unquoted></a>\n'
+            '<h2 id="heading-id">H</h2>\n<a name = "spaced"></a>\n'
+            '<div data-id="not-an-anchor"></div>\n', encoding="utf-8")
+        self.assertEqual(
+            self.checker.markdown_anchors(guide),
+            {"guide", "upper", "unquoted", "heading-id", "spaced"})
+
+
 if __name__ == "__main__":
     unittest.main()
