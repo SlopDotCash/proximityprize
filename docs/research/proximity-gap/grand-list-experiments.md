@@ -90,23 +90,24 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 349,663,887 | 524,287,967 |
-| 1/4 | 598,100,512 | 794,820,609 |
-| 1/8 | 760,891,128 | 931,135,489 |
-| 1/16 | 866,859,885 | 1,002,438,657 |
+| 1/2 | 349,837,400 | 524,287,967 |
+| 1/4 | 598,215,364 | 794,820,609 |
+| 1/8 | 761,207,165 | 931,135,489 |
+| 1/16 | 867,549,592 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
 [simultaneous degree and plane bounds](filtered-incidence.md).
 The calculation [subtracts the surviving factors' degrees](coupled-incidence.md)
-before charging for the factors already removed. The latest calculation uses
-[exact local Taylor ranks](taylor-compression.md),
-[their lattice sums](brion-bands.md) and
-[two derivatives of one product](shared-contact.md) with the ordinary
-primary charge at all rates. Starting with the [compressed calculation](compressed-contact.md),
-we [choose the auxiliary support](product-caps.md) according to the
-last degree of the product and keep that choice for the entire
-quotient chain.
+before charging for the factors already removed. The
+[all-order rank proof](all-order-taylor.md) and
+[lattice sums](brion-bands.md) allow a
+[cut on the number of positive-order jet factors](clipped-rank.md).
+At half and quarter rate we [separate the last linear deletion](clipped-terminal.md).
+At the two lower rates we use the [discriminant bound](discriminant-caps.md).
+At one eighth we [share the initial exceptional weight](conditional-eighth.md)
+across the counts. At one sixteenth the
+[last degree of each deleted factor](last-degree-caps.md) enters the charge.
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a
@@ -115,7 +116,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[349663887,524287870]$. A candidate first failure $e$ still requires
+$[349837400,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
