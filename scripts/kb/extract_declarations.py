@@ -82,10 +82,19 @@ DECL_KINDS = (
 # `Foo.«public»` would capture `Foo.` with a literal trailing dot.
 _DECL_COMP_RE = r"(?:[A-Za-z_][\w']*|[^\W\d_][\w']*|«[^»]+»)"
 DECL_NAME_RE = _DECL_COMP_RE + r"(?:\." + _DECL_COMP_RE + r")*"
+# One attribute: the body may contain string/char literals (a `]` inside
+# one is text, not the close) and one level of nested brackets, as in
+# `@[foo [1, 2]]`. Ending the attribute at the first `]` made the whole
+# declaration line match nothing, so the declaration was missing from
+# the catalog entirely.
+_ATTRIBUTE_RE = (
+    r"@\[(?:[^\[\]\"]|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])'"
+    r"|\[(?:[^\[\]\"]|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])')*\])*\]"
+)
 DECL_RE = re.compile(
     r"""^
         (?P<indent>\s*)
-        (?:@\[(?:[^\]"]|"(?:\\.|[^"\\])*")*\]\s*)*
+        (?:""" + _ATTRIBUTE_RE + r"""\s*)*
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
          |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
         (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
@@ -149,7 +158,7 @@ NAMESPACE_RE = re.compile(
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`.
 SECTION_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
+    r"^\s*(?:" + _ATTRIBUTE_RE + r"\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
     r"section(?:\s+(" + DECL_NAME_RE + r"))?(?:\s+--.*)?\s*$"
 )
 END_RE = re.compile(
