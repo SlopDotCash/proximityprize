@@ -42,7 +42,10 @@ class _NavSpans(HTMLParser):
         attributes = dict(attrs)
         if tag == "link" and self._nav_start is None:
             href = attributes.get("href") or ""
-            if (href.endswith("global_nav.css")
+            # The injected link's file name is exactly global_nav.css; a
+            # suffix match also deletes a page's own stylesheet whose name
+            # merely ends with it (foo-global_nav.css).
+            if (href.rsplit("/", 1)[-1] == "global_nav.css"
                     and "stylesheet" in
                     (attributes.get("rel") or "").lower().split()):
                 start = self._offset()
