@@ -37,16 +37,22 @@ def fetch_run_jobs():
         # A malformed payload is a transient API failure the caller retries;
         # report it as ValueError so a KeyError from a missing environment
         # variable above is not mistaken for one and polled for 45 minutes.
+        # `type(...) is int`, not isinstance: a bool total_count reads as
+        # 0/1 and truncates pagination after the first page, as do a
+        # negative or missing total_count; all are malformed payloads the
+        # caller retries, not a complete job list.
         if not isinstance(payload, dict) or not isinstance(payload.get("jobs"), list) \
                 or not all(isinstance(job, dict) for job in payload["jobs"]) \
-                or not isinstance(payload.get("total_count", 0), int):
+                or type(payload.get("total_count")) is not int \
+                or payload["total_count"] < 0 \
+                or payload["total_count"] < len(jobs) + len(payload["jobs"]):
             raise ValueError(f"malformed jobs payload: {payload!r:.200}")
         batch = payload["jobs"]
         jobs.extend(batch)
         # per_page=100 is the API maximum; a run with more jobs (e.g. a
         # matrix) puts the blueprint job on a later page, and reading only
         # page one would wait out the whole timeout despite its success.
-        if not batch or len(jobs) >= payload.get("total_count", len(jobs)):
+        if not batch or len(jobs) >= payload["total_count"]:
             return jobs
         page += 1
 
