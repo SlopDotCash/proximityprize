@@ -46,6 +46,14 @@ def table(root: pathlib.Path, rel: str, name: str) -> dict:
 
 
 def main(root: pathlib.Path) -> int:
+    # A wrong root used to die with a FileNotFoundError traceback;
+    # refuse it as a usage error naming the missing probe file.
+    for rel in (NEW_PROBE, TRACKED_PROBE):
+        if not (root / rel).is_file():
+            raise SystemExit(
+                f"repo root {root} does not contain {rel}; "
+                "usage: probe_t3_ceiling_column_non2power_staged_anchor.py "
+                "[repo-root]")
     pinned = table(root, NEW_PROBE, NEW_TABLE)
     tracked = table(root, TRACKED_PROBE, TRACKED_TABLE)
     print(f"{NEW_PROBE}: {NEW_TABLE} entries: {len(pinned)}")
@@ -83,4 +91,8 @@ def main(root: pathlib.Path) -> int:
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without Python optimization to enable the certificate checks.")
+    if len(sys.argv) > 2:
+        raise SystemExit(
+            "usage: probe_t3_ceiling_column_non2power_staged_anchor.py "
+            "[repo-root]")
     sys.exit(main(pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(".")))

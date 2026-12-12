@@ -74,6 +74,21 @@ FENCE_START_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 INLINE_CODE_RE = re.compile(r"(?<!`)(`+)(?!`)(.*?)(?<!`)\1(?!`)")
 
 
+QUOTE_MARKER_RE = re.compile(r" {0,3}>[ \t]?")
+
+
+def quote_body(line: str, limit: int | None = None) -> tuple[int, str]:
+    """Return the blockquote depth and the line with its quote markers removed."""
+    depth = offset = 0
+    while limit is None or depth < limit:
+        marker = QUOTE_MARKER_RE.match(line, offset)
+        if not marker:
+            break
+        depth += 1
+        offset = marker.end()
+    return depth, line[offset:]
+
+
 def visible_markdown(text: str) -> str:
     """Remove comments and fenced examples without joining surrounding text.
 
@@ -95,18 +110,25 @@ def visible_markdown(text: str) -> str:
                 break
     visible: list[str] = []
     fence = ""
+    fence_depth = 0
     in_comment = False
     for line in lines:
         if fence:
-            if re.fullmatch(r" {0,3}" + re.escape(fence[0])
-                            + "{" + str(len(fence)) + r",}[ \t]*", line.rstrip("\r\n")):
-                fence = ""
-            visible.append("\n")
-            continue
+            depth, body = quote_body(line, fence_depth)
+            if depth == fence_depth:
+                if re.fullmatch(r" {0,3}" + re.escape(fence[0])
+                                + "{" + str(len(fence)) + r",}[ \t]*", body.rstrip("\r\n")):
+                    fence = ""
+                visible.append("\n")
+                continue
+            # Leaving the quote also closes its fenced example.
+            fence = ""
 
-        start = FENCE_START_RE.match(line.rstrip("\r\n")) if not in_comment else None
+        depth, body = quote_body(line)
+        start = FENCE_START_RE.match(body.rstrip("\r\n")) if not in_comment else None
         if start and (start[1][0] == "~" or "`" not in start[2]):
             fence = start[1]
+            fence_depth = depth
             visible.append("\n")
             continue
 
@@ -310,13 +332,13 @@ def markdown_anchors(path: Path) -> set[str]:
     anchors = {next(group for group in match if group)
                for match in HTML_ANCHOR_RE.findall(text)}
     seen: dict[str, int] = {}
-    lines = text.splitlines()
-    for i, line in enumerate(lines):
+    lines = [quote_body(line) for line in text.splitlines()]
+    for i, (depth, line) in enumerate(lines):
         match = HEADING_RE.match(line)
         if match:
             heading = match[1]
         elif (line.strip() and i + 1 < len(lines)
-              and SETEXT_RE.match(lines[i + 1])):
+              and lines[i + 1][0] == depth and SETEXT_RE.match(lines[i + 1][1])):
             heading = line
         else:
             continue

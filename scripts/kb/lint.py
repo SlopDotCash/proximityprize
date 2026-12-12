@@ -159,6 +159,100 @@ def _split_yaml_field(line: str) -> tuple[str, str] | None:
     return _unquote_yaml_scalar(key.strip()), value
 
 
+
+def _quote_close_index(text: str, quote: str, start: int) -> int:
+    """Index of the quote closing a YAML quoted scalar, or -1."""
+    index = start
+    while index < len(text):
+        char = text[index]
+        if quote == '"' and char == "\\":
+            index += 2
+            continue
+        if char == quote:
+            if quote == "'" and text[index + 1 : index + 2] == "'":
+                index += 2
+                continue
+            return index
+        index += 1
+    return -1
+
+
+def _open_quote(value: str) -> str | None:
+    """The quote opening a YAML scalar that does not close on this line."""
+    stripped = value.strip()
+    if stripped[:1] in ("'", '"') and _quote_close_index(
+        stripped, stripped[0], 1
+    ) == -1:
+        return stripped[0]
+    return None
+
+
+def _joined_yaml_fields(lines: list[str]) -> list[tuple[str, str]]:
+    """Top-level ``key: value`` fields, joining multi-line quoted scalars.
+
+    A quoted scalar may span lines; its continuation lines are scalar
+    content, not fields of their own, however field-shaped they look.
+    """
+    fields: list[tuple[str, str]] = []
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        # Only a top-level `key: value` line is a field: a tab-indented
+        # line is nested (and tab indentation is invalid YAML), and a
+        # `- `/`#` line is a list item or comment. Counting a nested
+        # tab-indented `bibkey:` as the page bibkey lets a page with no
+        # top-level bibkey pass the mismatch check.
+        if not line or line[0] in " \t-#" or ":" not in line:
+            continue
+        split = _split_yaml_field(line)
+        if split is None:
+            continue
+        key, value = split
+        quote = _open_quote(value)
+        while quote is not None and index < len(lines):
+            continuation = lines[index]
+            index += 1
+            value += "\n" + continuation
+            if _quote_close_index(continuation, quote, 0) != -1:
+                quote = None
+        fields.append((key, value))
+    return fields
+
+
+def _frontmatter_span(text: str) -> tuple[int, int, int] | None:
+    """(block start, block end, body start) of the frontmatter, or None.
+
+    The closing delimiter is the first ``---`` line that is not inside
+    a multi-line quoted scalar: a ``---`` line inside one is scalar
+    content, and closing there dropped every field after the scalar.
+    ``text`` must already be newline/BOM-normalized.
+    """
+    opening = re.match(r"---[ \t]*\n", text)
+    if not opening:
+        return None
+    pos = opening.end()
+    quote: str | None = None
+    while pos <= len(text):
+        line_end = text.find("\n", pos)
+        if line_end == -1:
+            line_end = len(text)
+        line = text[pos:line_end]
+        if quote is None and re.fullmatch(r"---[ \t]*", line):
+            body_start = line_end + 1 if line_end < len(text) else line_end
+            return opening.end(), pos, body_start
+        if quote is not None:
+            if _quote_close_index(line, quote, 0) != -1:
+                quote = None
+        elif line and line[0] not in " \t-#" and ":" in line:
+            split = _split_yaml_field(line)
+            if split is not None:
+                quote = _open_quote(split[1])
+        if line_end == len(text):
+            break
+        pos = line_end + 1
+    return None
+
 def parse_frontmatter(
     text: str, errors: list[str] | None = None, where: str = "frontmatter"
 ) -> dict[str, str]:
@@ -180,26 +274,12 @@ def parse_frontmatter(
     # A delimiter may carry trailing spaces/tabs (`--- `, as editors and
     # YAML itself allow); requiring exactly `---\n` read such a page as
     # having no frontmatter at all, so every field reported missing.
-    opening = re.match(r"---[ \t]*\n", text)
-    if not opening:
+    span = _frontmatter_span(text)
+    if span is None:
         return {}
-    closing = re.search(r"\n---[ \t]*(?:\n|$)", text[opening.end() - 1:])
-    if not closing:
-        return {}
-    block = text[opening.end():opening.end() - 1 + closing.start()]
+    block = text[span[0]:span[1]]
     fields: dict[str, str] = {}
-    for line in block.splitlines():
-        # Only a top-level `key: value` line is a field: a tab-indented
-        # line is nested (and tab indentation is invalid YAML), and a
-        # `- `/`#` line is a list item or comment. Counting a nested
-        # tab-indented `bibkey:` as the page bibkey lets a page with no
-        # top-level bibkey pass the mismatch check.
-        if not line or line[0] in " \t-#" or ":" not in line:
-            continue
-        split = _split_yaml_field(line)
-        if split is None:
-            continue
-        key, value = split
+    for key, value in _joined_yaml_fields(block.splitlines()):
         if key in fields and errors is not None:
             errors.append(f"Duplicate frontmatter key {key!r} in {where}")
         fields[key] = _unquote_yaml_scalar(strip_yaml_comment(value))
@@ -225,6 +305,17 @@ def _unquote_yaml_scalar(value: str) -> str:
     if not is_quoted_yaml_scalar(value):
         return value
     inner = value[1:-1]
+    if "\n" in inner:
+        # An escaped break suppresses the separator in a double-quoted
+        # scalar. An escaped backslash immediately before it stays literal.
+        if value.startswith('"'):
+            inner = re.sub(r"(?<!\\)((?:\\\\)*)\\\n[ \t]*", r"\1", inner)
+
+        def fold_breaks(match: re.Match[str]) -> str:
+            count = match[0].count("\n")
+            return " " if count == 1 else "\n" * (count - 1)
+
+        inner = re.sub(r"[ \t]*(?:\n[ \t]*)+", fold_breaks, inner)
     if value.startswith("'"):
         return inner.replace("''", "'")
     # YAML double-quoted scalars carry backslash escapes (\n, \/, \uXXXX,
@@ -300,7 +391,14 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
     """Catch plain scalar values that are likely invalid YAML."""
 
     errors: list[str] = []
+    quote: str | None = None
     for line_number, line in enumerate(lines, 1):
+        if quote is not None:
+            # Continuation of a multi-line quoted scalar: scalar
+            # content, not a plain scalar field, however it reads.
+            if _quote_close_index(line, quote, 0) != -1:
+                quote = None
+            continue
         stripped = line.strip()
         if (
             not stripped
@@ -319,6 +417,9 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
         if split is None:
             continue
         key, value = split
+        quote = _open_quote(value)
+        if quote is not None:
+            continue
         value = strip_yaml_comment(value)
         # A flow collection (``committed_artifacts: ["notes: draft.pdf"]``)
         # is not a plain scalar: ': ' inside its quoted items or nested
@@ -362,13 +463,7 @@ def parse_metadata_fields(
     """
 
     fields: dict[str, str] = {}
-    for line in lines:
-        if not line or line[0] in " \t-#":
-            continue
-        split = _split_yaml_field(line)
-        if split is None:
-            continue
-        key, value = split
+    for key, value in _joined_yaml_fields(lines):
         if key in fields and errors is not None:
             errors.append(f"Duplicate metadata key {key!r} in {where}")
         fields[key] = _unquote_yaml_scalar(strip_yaml_comment(value))
@@ -436,9 +531,13 @@ def without_fenced_blocks(text: str) -> str:
     fence: tuple[str, int] | None = None
     in_html_comment = False
     code_span_run = 0
+    in_indented_code = False
+    previous_blank = True
     lines = text.splitlines()
     for line_index, line in enumerate(lines):
         kept_seed = ""
+        was_blank = previous_blank
+        previous_blank = not line.strip()
         if fence is None and code_span_run:
             # Inside a code span opened on an earlier line: a `<!--`
             # here is literal text. A blank line ends the paragraph (and
@@ -460,6 +559,21 @@ def without_fenced_blocks(text: str) -> str:
                 # Fall through with the remainder; prefix is kept below
                 # by seeding the comment-stripping loop with it.
                 kept_seed = prefix
+        if fence is None and not in_html_comment and not code_span_run:
+            # An indented code block (four or more columns after a blank
+            # line; it cannot interrupt a paragraph) is literal text: a
+            # `<!--` documenting the comment syntax there opens no
+            # comment, and treating it as one swallowed every heading
+            # after the block.
+            indent_columns = len(
+                line[: len(line) - len(line.lstrip(" \t"))].expandtabs(4)
+            )
+            if in_indented_code or (indent_columns >= 4 and was_blank):
+                if not line.strip() or indent_columns >= 4:
+                    in_indented_code = True
+                    visible.append(line)
+                    continue
+                in_indented_code = False
         if fence is None:
             # Strip HTML comment spans (possibly several per line, possibly
             # spanning lines) before fence/heading detection, so a fence
@@ -585,18 +699,18 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
         normalized = text.replace("\r\n", "\n").replace("\r", "\n")
         normalized = normalized.removeprefix("\ufeff")
         opening = re.match(r"---[ \t]*\n", normalized)
+        body_text = text
         if opening:
-            closing = re.search(
-                r"\n---[ \t]*(?:\n|$)", normalized[opening.end() - 1:]
-            )
-            frontmatter_end = (
-                opening.end() - 1 + closing.start() if closing else -1
-            )
-            if frontmatter_end == -1:
+            span = _frontmatter_span(normalized)
+            if span is None:
                 errors.append(f"Paper page has unterminated frontmatter: {paper_path.relative_to(REPO_ROOT)}")
             else:
-                frontmatter_lines = normalized[:frontmatter_end].splitlines()
+                frontmatter_lines = normalized[span[0]:span[1]].splitlines()
                 errors.extend(lint_plain_yaml_scalars(paper_path, frontmatter_lines))
+                # Required headings must be in the rendered body: a
+                # heading-shaped YAML comment inside the frontmatter
+                # block is not a section of the page.
+                body_text = normalized[span[2]:]
         frontmatter = parse_frontmatter(
             text, errors, paper_path.relative_to(REPO_ROOT).as_posix()
         )
@@ -631,7 +745,7 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
         else:
             warnings.append(f"Paper page missing source_metadata: {paper_path.relative_to(REPO_ROOT)}")
 
-        visible_text = without_fenced_blocks(text)
+        visible_text = without_fenced_blocks(body_text)
         for heading in REQUIRED_PAPER_HEADINGS:
             if not has_required_heading(visible_text, heading):
                 errors.append(
@@ -640,6 +754,42 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
 
     return errors, warnings, page_keys
 
+
+
+_UNRESERVED = frozenset(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
+)
+
+
+def _normalize_percent(text: str) -> str:
+    """Decode percent-encoded unreserved chars; uppercase the rest.
+
+    ``%7E`` is ``~`` (RFC 3986 normalization), while a reserved
+    encoding such as ``%2F`` stays encoded -- it is not a separator --
+    with its hex case folded (``%2f`` is ``%2F``).
+    """
+    def replace(match: re.Match[str]) -> str:
+        char = chr(int(match.group(1), 16))
+        return char if char in _UNRESERVED else "%" + match.group(1).upper()
+
+    return re.sub(r"%([0-9A-Fa-f]{2})", replace, text)
+
+
+def _remove_dot_segments(path: str) -> str:
+    """RFC 3986 dot-segment removal: ``/a/./b`` and ``/a/c/../b`` are ``/a/b``."""
+    output: list[str] = []
+    for segment in path.split("/"):
+        if segment == ".":
+            continue
+        if segment == "..":
+            if output and output != [""]:
+                output.pop()
+            continue
+        output.append(segment)
+    result = "/".join(output)
+    if path.startswith("/") and not result.startswith("/"):
+        result = "/" + result
+    return result
 
 def _canonical_url_key(url: str) -> str:
     """Comparison key for duplicate detection.
@@ -660,19 +810,21 @@ def _canonical_url_key(url: str) -> str:
     if not parts.netloc:
         return url.rstrip("/")
     # A trailing dot is the fully-qualified spelling of the same host.
-    host = (parts.hostname or "").lower().removesuffix(".")
+    host = _normalize_percent(parts.hostname or "").lower().removesuffix(".")
     if ":" in host:
         host = f"[{host}]"
     default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())
     netloc = host if port in (None, default_port) else f"{host}:{port}"
     if parts.username:
-        auth = parts.username
+        auth = _normalize_percent(parts.username)
         if parts.password:
-            auth += f":{parts.password}"
+            auth += f":{_normalize_percent(parts.password)}"
         netloc = f"{auth}@{netloc}"
+    path = _remove_dot_segments(_normalize_percent(parts.path))
     return urlunsplit((
-        parts.scheme.lower(), netloc, parts.path.rstrip("/"),
-        parts.query, parts.fragment,
+        parts.scheme.lower(), netloc, path.rstrip("/"),
+        _normalize_percent(parts.query),
+        _normalize_percent(parts.fragment),
     ))
 
 

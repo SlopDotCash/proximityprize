@@ -137,14 +137,40 @@ def _existing_spelling(default: Path) -> Path:
     directory = default.parent
     if directory.is_symlink() or directory.parent.is_symlink():
         raise FileExistsError(f"Refusing to write through symlink: {directory}")
+    if default.suffix == ".md":
+        if not directory.is_dir():
+            return default
+        matches = [p for p in directory.iterdir()
+                   if p.stem.casefold() == default.stem.casefold()
+                   and p.suffix.lower() == ".md"]
+        if len(matches) > 1:
+            raise FileExistsError(
+                f"Ambiguous existing files for {default}: {sorted(matches)}")
+        if matches and matches[0].stem != default.stem:
+            # `k.md` is not the page for key `K` (KB lint/review match the
+            # stem exactly), but scaffolding `K.md` beside it creates two
+            # paths that collide on case-insensitive filesystems.  Refuse
+            # so the variant is renamed instead of duplicated.
+            raise FileExistsError(
+                f"Existing page {matches[0]} differs only by case from "
+                f"{default}; rename it to {default.name} first")
+        return matches[0] if matches else default
+    # The per-key source directory has the same hazard: `sources/k/` is
+    # not `sources/K/` to KB review, and creating the latter beside it
+    # collides on case-insensitive filesystems.
+    if directory.parent.is_dir():
+        variants = [p for p in directory.parent.iterdir()
+                    if p.name.casefold() == directory.name.casefold()
+                    and p.name != directory.name]
+        if variants:
+            raise FileExistsError(
+                f"Existing source directory {sorted(variants)[0]} differs "
+                f"only by case from {directory}; rename it to "
+                f"{directory.name} first")
     if not directory.is_dir():
         return default
-    if default.suffix == ".md":
-        matches = [p for p in directory.iterdir()
-                   if p.stem == default.stem and p.suffix.lower() == ".md"]
-    else:
-        matches = [p for p in directory.iterdir()
-                   if p.name.lower() in {"metadata.yml", "metadata.yaml"}]
+    matches = [p for p in directory.iterdir()
+               if p.name.lower() in {"metadata.yml", "metadata.yaml"}]
     if len(matches) > 1:
         raise FileExistsError(f"Ambiguous existing files for {default}: {sorted(matches)}")
     return matches[0] if matches else default
