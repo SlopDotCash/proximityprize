@@ -14,6 +14,7 @@ import re
 import subprocess
 from collections import defaultdict
 from pathlib import Path
+from urllib.parse import unquote
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE_ROOTS = ('scripts/probes/', 'docs/research/sources/',
@@ -49,7 +50,12 @@ def reference_targets(text: str, by_name: dict[str, list[str]]) -> set[str]:
         # Look up the exact token too, so a filename that ends in
         # punctuation is still found. Keep each path intact to avoid
         # counting its basename again as a bare mention.
-        for mention in {token, token.rstrip('.-,;:!?')}:
+        # A Markdown link to a filename with a space must percent-encode
+        # it (my%20probe.py); decode before lookup so that mention
+        # counts, still path-qualified.
+        mentions = {token, token.rstrip('.-,;:!?')}
+        mentions |= {unquote(mention) for mention in mentions}
+        for mention in mentions:
             basename = mention.rsplit('/', 1)[-1]
             for path in by_name.get(basename, []):
                 if (path == mention or path.endswith('/' + mention)
