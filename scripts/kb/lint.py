@@ -641,6 +641,42 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
     return errors, warnings, page_keys
 
 
+
+_UNRESERVED = frozenset(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
+)
+
+
+def _normalize_percent(text: str) -> str:
+    """Decode percent-encoded unreserved chars; uppercase the rest.
+
+    ``%7E`` is ``~`` (RFC 3986 normalization), while a reserved
+    encoding such as ``%2F`` stays encoded -- it is not a separator --
+    with its hex case folded (``%2f`` is ``%2F``).
+    """
+    def replace(match: re.Match[str]) -> str:
+        char = chr(int(match.group(1), 16))
+        return char if char in _UNRESERVED else "%" + match.group(1).upper()
+
+    return re.sub(r"%([0-9A-Fa-f]{2})", replace, text)
+
+
+def _remove_dot_segments(path: str) -> str:
+    """RFC 3986 dot-segment removal: ``/a/./b`` and ``/a/c/../b`` are ``/a/b``."""
+    output: list[str] = []
+    for segment in path.split("/"):
+        if segment == ".":
+            continue
+        if segment == "..":
+            if output and output != [""]:
+                output.pop()
+            continue
+        output.append(segment)
+    result = "/".join(output)
+    if path.startswith("/") and not result.startswith("/"):
+        result = "/" + result
+    return result
+
 def _canonical_url_key(url: str) -> str:
     """Comparison key for duplicate detection.
 
@@ -666,13 +702,15 @@ def _canonical_url_key(url: str) -> str:
     default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())
     netloc = host if port in (None, default_port) else f"{host}:{port}"
     if parts.username:
-        auth = parts.username
+        auth = _normalize_percent(parts.username)
         if parts.password:
-            auth += f":{parts.password}"
+            auth += f":{_normalize_percent(parts.password)}"
         netloc = f"{auth}@{netloc}"
+    path = _remove_dot_segments(_normalize_percent(parts.path))
     return urlunsplit((
-        parts.scheme.lower(), netloc, parts.path.rstrip("/"),
-        parts.query, parts.fragment,
+        parts.scheme.lower(), netloc, path.rstrip("/"),
+        _normalize_percent(parts.query),
+        _normalize_percent(parts.fragment),
     ))
 
 
