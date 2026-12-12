@@ -1,6 +1,6 @@
 # Companion challenge review, 12 December 2026
 
-The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code 59161995](https://github.com/proximity-prize/proximity-prize/tree/5916199501c111a64d94e8485c46ec5424b69632), the nine public PR heads listed below, and SlopDotCash main at `ae281c23e556a9be005f93136067be31f7984101`.
+The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code 59161995](https://github.com/proximity-prize/proximity-prize/tree/5916199501c111a64d94e8485c46ec5424b69632), the eight PRs still open through #774 plus the historical comparisons below, and SlopDotCash main through `7cf0811149b21a89655f0d36fcc9126cd6a8b8ee`.
 
 | Profile | Lower, maximize | Upper, minimize | Next centibit requires |
 |---|---|---|---|
@@ -11,7 +11,7 @@ The arithmetic uses `(Q-P)^12800 · 2^B ≤ Q^12800` for lower, with the reverse
 
 ## PRs and reusable work
 
-* [#748](https://github.com/proximity-prize/proximity-prize/pull/748) at `a2a6e743` submits binary 64.11, 1,482,028 agreements. Its integer loss bounds specialize to the older binary proof. The promoted score is five centibits higher.
+* [#748](https://github.com/proximity-prize/proximity-prize/pull/748) at `a2a6e743` submits binary 64.11, 1,482,028 agreements. Its integer loss bounds specialize to the older binary proof. The promoted score is seven centibits higher.
 * [#756](https://github.com/proximity-prize/proximity-prize/pull/756) at `caa0db7f` is a method limit. Pairwise Johnson requires at least 1,482,910 integer agreements for n = 2²¹, D = 2²⁰ − 1. Scoring 64.01 permits at most 1,482,831 after applying the agreement ceiling. The promoted certificates already exceed 64.00. The regression in this repository checks the scope of the Johnson argument.
 * [#762](https://github.com/proximity-prize/proximity-prize/pull/762) at `d58f7857` uses the binary-domain locator's coefficients to restrict possible Frobenius exponents. At exponent nine it shows the final source has at most one marked domain zero (`NativeJointNineMarker6416.lean`).
 * [#763](https://github.com/proximity-prize/proximity-prize/pull/763) at `fe4eb9d0` replaces the first discriminant estimate using a characteristic-two square identity and refined Hasse loss terms (`AlphaDiscBreaker6416.lean`).
@@ -37,12 +37,51 @@ The [Frobenius order lemmas](../../ArkLib/Extensions/Data/Polynomial/FrobeniusOr
 
 The [formula for the seed weight](https://github.com/proximity-prize/proximity-prize/blob/eaccad16921ea207491a723c30b3ab80a1d5a120/ProximityPrize/SubmissionLower/Band2351_ZPack0534.lean#L605-L611) gives `(2 * 262144 * 133658 * i + A - 1) // A + 4` using integer division. At A = 179,662, the first value is 390,044. The [first claimed value](https://github.com/proximity-prize/proximity-prize/blob/eaccad16921ea207491a723c30b3ab80a1d5a120/ProximityPrize/SubmissionLower/Band2351_ZPack0534.lean#L824-L926) is 390,022. Checking i from 1 through 18 gives 18 discrepancies. All 18 claims match the old A = 179,672. The two general arguments below were checked independently of these tables.
 
-[#768](https://github.com/proximity-prize/proximity-prize/pull/768) at [68a9cdeb](https://github.com/proximity-prize/proximity-prize/blob/68a9cdeb72795002b39968f0247c51170da4edac/ProximityPrize/SubmissionLower/Band2351_ZPack0534.lean#L719-L1000) retries 69.77. Its only change from #766 corrects 55 lines of seed and ordinate weights and the corresponding bill inputs. For A = 179,662 we recomputed all 18 seed values (390,044 through 7,020,716) and the ordinate value 390,047. We evaluated each pair of nonnegative degrees satisfying the stated sum limit in each of the 36 bills. All 11,844 integer inequalities held, with minimum slack 1,821,534,447,878,672. This replay checks the changed tables only. Certification of the entire claim requires the official verifier.
+[#768](https://github.com/proximity-prize/proximity-prize/pull/768) at [68a9cdeb](https://github.com/proximity-prize/proximity-prize/blob/68a9cdeb72795002b39968f0247c51170da4edac/ProximityPrize/SubmissionLower/Band2351_ZPack0534.lean#L719-L1000) retries 69.77. Its only change from #766 corrects 55 lines of seed and ordinate weights and the corresponding bill inputs. For A = 179,662 we recomputed all 18 seed values (390,044 through 7,020,716) and the ordinate value 390,047. We evaluated each pair of nonnegative degrees satisfying the stated sum limit in each of the 36 bills. All 11,844 integer inequalities held, with minimum slack 1,821,534,447,878,672. This replay checks the changed tables only. The [official verifier](https://github.com/proximity-prize/proximity-prize/actions/runs/48991925112/job/150740605096) subsequently rejected #768. It reported three failed tile checks in Jet4_Subcase2bAncillaryDefsD and syntax errors in JetShadow.
 
 * [Two-direction filtration](../../ArkLib/Extensions/Data/LinearAlgebra/TwoDirectionFiltration.lean) bounds the sum of dimensions on an interval by its endpoints. The spaces are nested, the two operators commute and send each level into the preceding level. If both images of a vector stay at the same level, the vector must belong to the next smaller space. With $d_i$ the dimension at level $i$, the prefix estimate for $l \ge 1$ is $3\sum_{i=0}^{l-1}d_i \le (2l+1)d_0+(l-1)d_l$.
 * [Transverse directions](../../ArkLib/Extensions/Data/Polynomial/Multivariate/TransverseDirections.lean) selects two common directions for a finite family of prime ideals in $n$ variables. Each ideal needs a pair of polynomials with a nonzero Jacobian minor modulo the ideal. Encoding the minors as univariate polynomials excludes at most $n^2-1$ parameters per ideal. For $r$ ideals, more than $r(n^2-1)$ candidate scalars suffice, including over finite fields. For four variables that is at most 15 excluded scalars per ideal.
 
 Both results concern local linear algebra. Applying them to an IRS protocol still requires the concrete filtration, minor witnesses and global counting argument.
+
+### Proposals #769 through #774
+
+| Proposal | Commit | Claimed lower score | Agreements | Reusable work or reason to omit |
+|---|---|---:|---:|---|
+| [#769](https://github.com/proximity-prize/proximity-prize/pull/769) | `5076f4f4` | 69.78 | 179,652 | General finite-difference ranks and exact order-two contact |
+| [#770](https://github.com/proximity-prize/proximity-prize/pull/770) | `92c55a61` | 69.77 | 179,662 | Two replacement tiles and profile-specific selectors |
+| [#771](https://github.com/proximity-prize/proximity-prize/pull/771) | `b4830903` | 69.77 | 179,662 | Revised caps, costs and numerical tables |
+| [#772](https://github.com/proximity-prize/proximity-prize/pull/772) | `6ae079ef` | 64.19 | 1,481,386 | Weighted degree bound on the Sylvester determinant |
+| [#773](https://github.com/proximity-prize/proximity-prize/pull/773) | `283b2722` | 69.77 | 179,662 | Symbolic powers and simultaneous degree bounds |
+| [#774](https://github.com/proximity-prize/proximity-prize/pull/774) | `c41bb693` | 64.19 | 1,481,386 | Count simple roots outside a forbidden set |
+
+At #768, all 17 nonpersistent tile layer tests fail. For example the
+first needs 723,849,042,392,259,924 to be strictly below
+699,449,443,392,357,312. The separate price checks succeed.
+At #769 and #773 the layer bound increases to 724,709,925,348,046,239.
+The minimum slack is 135,816,922,209,429. At #771 the first cap falls
+from 57 to 44 and the cost multiplier rises. The minimum layer slack
+is 144,922,143,522,549. At #770 two different tiles replace the old family.
+All four revisions cover the required 232 shapes on this branch, and
+their 36 seed bills each pass 11,844 integer checks. These checks only
+concern those specific inequalities. The full submissions still require
+independent verification.
+
+The downstream research modules retain the general arguments with their
+original attribution, separately from the numerical profiles.
+
+* [Rank bound](../../ArkLib/Research/ProximityGap/Frontier/PrimeHDPeelRankLB.lean)
+  and [order-two equality](../../ArkLib/Research/ProximityGap/Frontier/PrimeHDExactPeelRankD2.lean)
+  work for the full box of grades and jets. Equality need not persist after
+  imposing a further weighted-degree cutoff.
+* [Frobenius extraction](../../ArkLib/Research/ProximityGap/Frontier/PrimeHDFrobeniusBox.lean)
+  uses the [symbolic power argument](../../ArkLib/Research/ProximityGap/Frontier/PrimeHDSymbolicPower.lean)
+  for primes of height at most two. The [slice rank estimates](../../ArkLib/Research/ProximityGap/Frontier/PrimeHDSliceRank.lean)
+  retain their valuation hypotheses.
+* [Resultant degree](../../ArkLib/Research/ProximityGap/Frontier/PrimeHDJetResultant.lean)
+  gives the cap $nA+mB-wmn$ over commutative rings. [Exterior roots](../../ArkLib/Research/ProximityGap/Frontier/PrimeHDExteriorRoots.lean)
+  bounds how many simple roots can be lost to a factor with zero derivative
+  in positive characteristic.
 
 ## Hasse derivatives and local multiplicity
 
@@ -68,6 +107,14 @@ The [next list update](https://github.com/SlopDotCash/proximityprize/commit/fe29
 
 The calculations leave the next integer open in each case. The [Lean witness lemmas](../../ArkLib/Research/ProximityGap/Frontier/SyndromeDepth.lean) cover the underlying rank and separation steps. These calculations do not establish the companion extractor claim.
 
+At [0cb36db04](https://github.com/SlopDotCash/proximityprize/commit/0cb36db04)
+the written first-failure floors increased to [350,504,916 at half rate](../../scripts/probes/fourth_order_lists/shift_half.py)
+and [763,069,245 at eighth rate](../../scripts/probes/fourth_order_lists/refined_eighth.py).
+Both arithmetic replays pass. The [syndrome criterion](../research/proximity-gap/syndrome-depth.md)
+reduces the size of a witness for list overflow. The [prime-window result](../research/proximity-gap/prime-window-transfer.md)
+controls an MCA upper bound in a separate family of prime fields. None
+of these is an eligible improvement to a companion `ProtocolClaim`.
+
 ## Reproduction
 
 Use a local clone including pull-request refs. The Lean check assumes the downstream HasseDerivative module has been built. The [comparison script](../../scripts/integration/compare_prize.py) reads Git trees and checks exact score inequalities. It reports a null next target if the score would require an inadmissible radius. The unique blob count covers modified Lean contents under submission roots, excluding contents found elsewhere in the baseline ProximityPrize tree or among other PR changes. It neither executes candidate files nor verifies Lean proofs.
@@ -83,6 +130,8 @@ uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /t
   2101c2ce a2a6e743 caa0db7f b0b0f33b 68a9cdeb
 uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /tmp/prize \
   59161995 a2a6e743 caa0db7f 68a9cdeb
+uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /tmp/prize \
+  59161995 a2a6e743 caa0db7f 5076f4f4 92c55a61 b4830903 6ae079ef 283b2722 c41bb693
 uv run --no-project --python 3.12 python scripts/tests/test_compare_prize.py
 ./scripts/pg-iterate.sh ArkLib/Extensions/Data/Polynomial/Multivariate/HasseVanishing.lean
 ```
