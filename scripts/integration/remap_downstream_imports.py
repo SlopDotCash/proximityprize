@@ -100,16 +100,25 @@ def main() -> int:
             continue
         rewritten = remap_imports(original, mapping)
         if rewritten != original:
-            changed.append(relative)
-            if not args.check:
-                path.write_text(rewritten)
+            # A downstream path that is a symlink or hard link writes
+            # through to its target, which may be a canonical module this
+            # migration promises never to rewrite. Refuse it (in --check
+            # mode nothing is written, so reporting it is still correct),
+            # and defer every write until the whole scan has passed so a
+            # refusal does not leave a half-migrated tree.
+            if not args.check and (path.is_symlink() or path.stat().st_nlink > 1):
+                raise SystemExit(
+                    f"Refusing to migrate linked downstream source: {relative}")
+            changed.append((relative, path, rewritten))
     if args.check:
-        for path in changed:
-            print(path)
+        for relative, _, _ in changed:
+            print(relative)
         if changed:
             print(f"{len(changed)} downstream callers need import migration.")
             return 1
     else:
+        for _, path, rewritten in changed:
+            path.write_text(rewritten)
         print(f"Migrated imports in {len(changed)} downstream source files.")
     return 0
 
