@@ -70,6 +70,24 @@ class CacheRepair(unittest.TestCase):
                     repair.repair(root)
                 self.assertTrue((outside / 'bad').is_dir())
 
+    def test_packages_dir_symlink_outside_root_is_rejected(self):
+        # The lexical packagesDir check rejects "../outside", but a
+        # restored cache can hold `.lake` itself as a symlink, so the
+        # resolved packages directory must stay inside the root too --
+        # otherwise quarantine moves directories outside the checkout.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / 'repo'
+            outside = Path(directory) / 'outside'
+            (outside / 'packages/bad').mkdir(parents=True)
+            root.mkdir()
+            (root / '.lake').symlink_to(outside, target_is_directory=True)
+            (root / 'lake-manifest.json').write_text(json.dumps({
+                'packagesDir': '.lake/packages',
+                'packages': [{'type': 'git', 'name': 'bad'}]}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                repair.repair(root)
+            self.assertTrue((outside / 'packages/bad').is_dir())
+
     def test_empty_package_name_is_rejected_without_moving_packages_dir(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
