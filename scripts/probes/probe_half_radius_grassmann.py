@@ -569,6 +569,11 @@ def dependent_witness_trade_counterexample():
 
 
 if __name__ == "__main__":
+    modes = {"--packing-extension", "--witness-trade"}
+    if len(sys.argv[1:]) > 1 or not set(sys.argv[1:]) <= modes:
+        print("usage: probe_half_radius_grassmann.py "
+              "[--packing-extension | --witness-trade]", file=sys.stderr)
+        raise SystemExit(2)
     if "--packing-extension" in sys.argv:
         raise SystemExit(0 if packing_extension_census() else 1)
     if "--witness-trade" in sys.argv:
