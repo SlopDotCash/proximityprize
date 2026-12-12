@@ -504,7 +504,10 @@ descends by parity lemmas proved in the report
 first failing list count equals the optimum over anchored product centres at the crossing
 quotient level `s* = 64, 64, 128, 128`, which the study evaluated as the then upper endpoints
 500,520,279 / 502,025,926 / 771,728,657 / 771,741,384 / 920,811,049 / 921,826,181 / 989,855,734 /
-989,855,741. **Its rate-1/8 integers are refuted.** The sixteen-anchor congruence allocation of
+989,855,741. **Its quarter- and eighth-rate integers are refuted.**
+The [negative-doubling construction](new-quotient.md#the-two-named-prime-fields)
+and the [six-anchor witness](quarter-six-anchors.md) give the two quarter-rate
+ceilings 763,363,329 and 771,741,023 respectively. The sixteen-anchor congruence allocation of
 `ListCongruenceEighthR16` (kernel-checked 2026-11-29: 17 full fibres of `mu_128`, sixteen reserved
 anchor fibres, three weight families, a kernel-evaluated overlap bound) fails at 920,649,729
 and 921,814,814 errors, below the predicted values. The structural part survives only with the

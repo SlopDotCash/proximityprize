@@ -12,6 +12,10 @@ w_mid = 2,195,998,218) at e0 = 286,040,499 (t0 = 787,701,325), covering:
 """
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math
 
 N_LEN = 1073741824

@@ -47,6 +47,10 @@ Edit the source of truth, not the output.
 
 ## Important Notes
 
+- Give `scripts/dependency_analysis/generate_top_level_graph.py` a DOT output
+  path distinct from the input JSON, including through symlinks and hard links.
+  Existing destinations must be regular files. Directories and named pipes
+  are rejected even for graphs with no edges.
 - The generators use tracked source paths under `ArkLib/` and fail if untracked Lean files would be skipped.
   `git add` new paths before regenerating or running validation.
 - The generator wraps any `public import` that would exceed 100 characters, placing its module
@@ -136,8 +140,11 @@ remaining evidence.
 
 Run `python3 scripts/kb/audit_probe_retention.py --output /tmp/probe-retention.json`
 from a clean snapshot with every tracked file present (use a fresh worktree if
-local deletions are pending). The command reads working-tree contents and fails
-if a tracked file is missing; it does not reconstruct deleted files from Git.
+local deletions are pending). Choose a new path or a regular file with a
+single hard link. Keep the output outside the retained evidence directories.
+The inventory command rejects directories and named pipes before scanning
+the tree. It reads working-tree contents and fails if a tracked file is missing.
+It does not reconstruct deleted files from Git.
 It produces a tracked-file inventory with byte counts, SHA-256 fingerprints, and direct
 filename-reference pointers from the current tree. It does not run the probes or
 certify their mathematical claims. All entries have an explicit retain disposition;

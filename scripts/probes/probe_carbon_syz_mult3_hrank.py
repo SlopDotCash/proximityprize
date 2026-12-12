@@ -17,6 +17,10 @@ Checks (< 0.3s, pure Python stdlib modular linear algebra, passes under `python3
 
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import sys
 
 

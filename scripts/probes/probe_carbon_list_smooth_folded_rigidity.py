@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Exact arithmetic & algebraic verifier for CarbonListSmoothFoldedRigidity.lean (<0.2s, -O safe)."""
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math
 
 
