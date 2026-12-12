@@ -20,7 +20,9 @@ from itertools import combinations
 import importlib.util
 from pathlib import Path
 
-from z3 import And, Bool, If, Int, Or, PbGe, Solver, sat, unsat
+def _load_z3():
+    global And, Bool, If, Int, Or, PbGe, Solver, sat, unsat
+    from z3 import And, Bool, If, Int, Or, PbGe, Solver, sat, unsat
 
 
 P = 17
@@ -49,6 +51,7 @@ def residue(x):
 
 
 def build_solver(pivot=None, timeout_ms=0):
+    _load_z3()
     domain, vand = domain_and_vandermonde()
     solver = Solver()
     if timeout_ms:
@@ -178,6 +181,8 @@ if __name__ == "__main__":
     parser.add_argument("--free-pivot", action="store_true")
     parser.add_argument("--timeout-ms", type=int, default=0)
     args = parser.parse_args()
+    if args.timeout_ms < 0:
+        parser.error("--timeout-ms must be non-negative (0 means no timeout)")
     outcome = run(args.free_pivot, args.timeout_ms)
     # 0: all branches unsat; 1: checked counterexample; 2: unresolved.
     raise SystemExit(0 if outcome is True else 1 if outcome is False else 2)
