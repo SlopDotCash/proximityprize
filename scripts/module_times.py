@@ -23,6 +23,9 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 MODULE_PREFIXES = ("ArkLib", "ArkLibTest")
+# The report embeds the cached GitHub commit ID in a Markdown link.
+# Accept only the full hexadecimal spelling written by CI.
+COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
 
 # Lake's own formatter (`Lake/Build/Run.lean`) prints `NNNms` below 1s, one decimal between 1s
 # and 10s, and whole seconds above 10s. Keep the precision Lake reported.
@@ -179,7 +182,9 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
     if not isinstance(table, dict) or type(table.get("schema_version")) is not int \
             or table.get("schema_version") != SCHEMA_VERSION:
         return None
-    if table.get("commit") is not None and not isinstance(table.get("commit"), str):
+    commit = table.get("commit")
+    if commit is not None and not (
+            isinstance(commit, str) and COMMIT_PATTERN.fullmatch(commit)):
         return None
     modules = table.get("modules")
     if not isinstance(modules, dict) or not all(
@@ -187,6 +192,8 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
         for module, entry in modules.items()
     ):
         return None
+    # The report indexes this field even when the cache predates it.
+    table["commit"] = commit
     return table
 
 
@@ -213,9 +220,14 @@ def main() -> None:
     update = subparsers.add_parser("update", help="overlay build-log samples onto a table")
     update.add_argument("table", type=pathlib.Path)
     update.add_argument("logs", type=pathlib.Path, nargs="+")
-    update.add_argument("--commit", help="commit whose build the updated table describes")
+    update.add_argument("--commit", help="40-character lowercase Git SHA for this build")
     update.add_argument("--root", type=pathlib.Path, default=pathlib.Path("."))
     args = parser.parse_args()
+    if args.commit is not None and not COMMIT_PATTERN.fullmatch(args.commit):
+        # Writing a non-SHA commit would poison the table: load_table
+        # rejects it as corrupt, so the next run would silently drop the
+        # whole baseline this update just recorded.
+        parser.error("--commit must be a 40-character lowercase Git SHA")
     # is_file, not exists: a directory passed as a log otherwise crashes
     # parse_logs with an IsADirectoryError traceback.
     missing = [str(path) for path in getattr(args, "logs", []) if not path.is_file()]
