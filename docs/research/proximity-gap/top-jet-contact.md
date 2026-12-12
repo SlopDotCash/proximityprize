@@ -90,3 +90,15 @@ individual promotion estimate and the divisibility of a coefficient
 once the column divisibilities of the triangular basis are supplied.
 The rank theorem and its connection to the polynomial substitutions
 above are written inputs.
+
+## Sharpness of the factor two in the coefficient estimate
+
+At site $(0,0)$ take
+$$
+ G=Y_0^6Y_3Y_4(Y_0Y_1-XY_1^2+XY_0Y_2)+X^9.
+$$
+The parentheses become $T^3(Z_0Z_2-Z_1^2)$, so the contact is
+exactly nine. The homogeneous part of degree ten has weight nine
+and last degree one. The coefficient of $Y_0^6Y_1^2Y_3Y_4$
+is $-X$, of order one. The bound gives $7+2=9$, while charging
+only one unit for each zero would give eight.

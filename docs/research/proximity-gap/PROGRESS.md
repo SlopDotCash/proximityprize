@@ -11,6 +11,24 @@ labels separately for every pair costs at most $384\sqrt T/n$ in
 normalized mass. The prescribed character on arbitrary sets
 still needs a power saving.
 
+**2026-12-12 · Counting components and splitting the weighted degree in Grand MCA.**
+For injective grids of length $2^{30}$, primes at least the BLS scalar
+prime, all positive widths and tolerance $2^{-128}$, two written
+first-failure lower bounds improve. At half rate, [counting entire
+graphs in a common intersection](mca-graph-components.md) gives
+**342,220,825**. At quarter rate, [selecting the scalar height by the
+degree of the remaining equation](mca-quarter-minor.md) gives
+**587,386,125**. Both have integer verifiers. The geometric arguments
+and exact thresholds remain outside these checks.
+
+**2026-12-12 · Grand list crossings for large fields and two obstructions.**
+[Dyadic punctures](dyadic-punctures.md) give exact crossings in
+asymptotic budget intervals far above the 256-bit regime at the
+production length. The [largest cubic path class](cubic-path-maximum.md)
+at order 128 has 1,257,484,486 supports. Lean checks a family of
+$\binom{k}{s}$ [regular trajectories](trajectory-obstruction.md)
+of a single order-$s$ equation. The high-agreement bound remains open.
+
 **2026-12-12 · Weighted contact and two quartic graphs for Grand lists.**
 At $n=2^{30}$, $p\ge P_{\rm BLS}$ on injective grids the written
 first-failure lower bounds rise to **350,450,764** at
