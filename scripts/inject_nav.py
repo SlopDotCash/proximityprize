@@ -37,9 +37,12 @@ class _InsertionPoints(HTMLParser):
 
     def __init__(self, content, css_href):
         super().__init__(convert_charrefs=False)
-        self._line_starts = [0]
-        for line in content.splitlines(keepends=True):
-            self._line_starts.append(self._line_starts[-1] + len(line))
+        # HTMLParser.getpos() only counts '\n' as a line break, so
+        # str.splitlines() (which also breaks on \f, \u2028, ...) would
+        # shift every later insertion offset into other markup -- the
+        # same trap revert_nav documents.
+        self._line_starts = [0] + [
+            i + 1 for i, char in enumerate(content) if char == "\n"]
         self._css_href = css_href
         self.head_close = None
         self.body_open_end = None
