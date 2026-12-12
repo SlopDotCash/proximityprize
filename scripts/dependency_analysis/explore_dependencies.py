@@ -218,9 +218,11 @@ def main():
         data = load_dependencies(args.json_file)
         print(f"Loaded {len(data['nodes'])} nodes and {len(data['edges'])} edges")
 
-        if args.info:
+        # `is not None`, not truthiness: an empty --info/--category fell
+        # through to the usage hint and exited 0 with no lookup done.
+        if args.info is not None:
             return 0 if show_module_info(data, args.info) else 1
-        elif args.category:
+        elif args.category is not None:
             return 0 if show_category_summary(data, args.category) else 1
         elif args.top is not None:
             show_top_dependencies(data, args.top)
