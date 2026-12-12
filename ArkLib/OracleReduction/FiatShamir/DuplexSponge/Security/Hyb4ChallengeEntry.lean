@@ -161,9 +161,7 @@ theorem deriveTranscriptSRAux_logged_right_entry
             rw [hV] at hDir
             simp at hDir
         have hpure : lb = [] := by
-          revert hlb
-          intro hlb
-          simp only [WriterT.run, support_pure, Set.mem_singleton_iff] at hlb
+          simp only [simulateQ_pure, WriterT.run_pure', support_pure, Set.mem_singleton_iff] at hlb
           exact congrArg Prod.snd hlb
         subst hpure
         obtain ⟨e, he, hright⟩ := ih ⟨i₀, hlt⟩ (prev, la) hla
@@ -202,7 +200,7 @@ theorem fiatShamir_verifier_run_peeled
       = Messages.deriveTranscriptFS (oSpec := oSpec) stmtIn messages >>= fun T =>
           ((V.verify stmtIn T).run.liftComp
             (oSpec + fsChallengeOracle StmtIn pSpec) >>= fun v => pure v) := by
-  simp only [Verifier.run, Verifier.fiatShamir, OptionT.run_bind, OptionT.run_monadLift,
+  simp only [Verifier.run, Verifier.verifyFiatShamir, OptionT.run_bind, OptionT.run_monadLift,
     monadLift_self, Option.elimM, OptionT.run_pure, bind_assoc, pure_bind,
     Option.elim_some, OptionT.run_liftM_run, Reduction.optionT_run_getM,
     Reduction.option_elim_pure_pure_some, bind_map_left]

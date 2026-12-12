@@ -129,7 +129,9 @@ example {n : ℕ} (f : 𝔽[X]) [inst : NeZero n] :
       · simp at h ⊢
         exact Nat.mod_le e n
     have h₂ : (e - e % n) % n = 0 := Nat.sub_mod_eq_zero_of_mod_eq (by simp)
-    simp only [h₁, h₂, Eq.symm Nat.div_eq_sub_mod_div, Nat.div_add_mod' e n, ↓reduceIte]
+    simp only [h₁, h₂, Eq.symm Nat.div_eq_sub_mod_div, ↓reduceIte]
+    change f.coeff e = f.coeff (e / n * n + e % n)
+    rw [Nat.div_add_mod']
   · rintro ⟨b, h⟩ _
     simp only [ne_eq, Fin.mk.injEq, ite_eq_left_iff, not_lt, ite_eq_right_iff]
     intros h₀ h₁ h₂

@@ -92,7 +92,7 @@ def liftContextReselect
   outputOracle := .inr {
     materializeOutput := fun challenges inputs messages i =>
       cast (hOO i).symm (V.materializeOutput challenges inputs messages (oₒ i))
-    simulateOutputQuery := fun challenges q =>
+    simulateOutputQuery := fun challenges => .mk fun q =>
       OracleVerifier.queryAlongHEq (inferInstance : OracleInterface (OStmtOut q.1))
         (inferInstance : OracleInterface (InnerOStmtOut (oₒ q.1))) (hOO q.1) (hInterface q.1)
         (fun query => V.simulateOutputQuery challenges ⟨oₒ q.1, query⟩) q.2
@@ -139,11 +139,11 @@ def identityExecutableLens : OracleStatement.ExecutableLens
     StmtIn StmtOut StmtIn StmtOut OIn OOut OIn OOut where
   projStmt := id
   materializeInput := fun _ => id
-  simulateInput := fun _ q => OracleSpec.query (spec := [OIn]ₒ) q
+  simulateInput := fun _ => .mk fun q => OracleSpec.query (spec := [OIn]ₒ) q
   simulateInput_eq := by intro _ _ _; rfl
   liftStmt := fun _ => id
   materializeOutput := fun _ => id
-  simulateOutput := fun q => OracleSpec.query (spec := [OIn]ₒ + [OOut]ₒ) (.inr q)
+  simulateOutput := .mk fun q => OracleSpec.query (spec := [OIn]ₒ + [OOut]ₒ) (.inr q)
   simulateOutput_eq := by intro _ _ _; rfl
 
 variable {ι : Type} {oSpec : OracleSpec ι} {n : ℕ} {pSpec : ProtocolSpec n}

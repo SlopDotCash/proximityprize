@@ -53,6 +53,7 @@ noncomputable instance smoothDomain : ReedSolomon.Smooth domain where
 /-- Integer list budget at the BLS12-381 scalar modulus. -/
 abbrev B : ℕ := P / 2^128
 
+set_option maxRecDepth 4096 in
 private theorem budget_cast (l : ℕ∞) :
     (l : ENNReal) ≤ ((prizeThreshold : ℝ≥0) : ENNReal) * (Fintype.card (ZMod P) : ENNReal) ↔
       l ≤ B := by

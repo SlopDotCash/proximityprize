@@ -155,9 +155,9 @@ relation (the fixed-encoding forms are `ToyProblem.relationFor` /
 def inputRelation (C : Set (ι → F)) :
     Set ((Statement (F := F) k × (∀ i, OracleStatement ι F i)) ×
       Witness (F := F) k) :=
-  fun input ↦
+  { input |
     ToyProblem.relation (k := k) (ℓ := 2) C input.1.1.1
-      ![input.1.1.2.1, input.1.1.2.2] input.1.2
+      ![input.1.1.2.1, input.1.1.2.2] input.1.2 }
 
 /-- The IOR-shaped **honest-opening** input relation for a *fixed* encoder
 `encode` (the protocol's own combining map).
@@ -201,7 +201,7 @@ so this is a strengthening of the hypothesis on the input, i.e. a *weaker*
 def honestInputRelation (_C : Set (ι → F)) (encode : (Fin k → F) →ₗ[F] (ι → F)) :
     Set ((Statement (F := F) k × (∀ i, OracleStatement ι F i)) ×
       Witness (F := F) k) :=
-  fun input ↦
+  { input |
     -- The *witness given to the prover* (`input.2`) is itself the honest opening: it opens the
     -- codewords under the *protocol's* `encode` and satisfies the linear constraint.  This is the
     -- faithful honest-opening relation — pinning the opener to `input.2` (rather than an
@@ -209,7 +209,7 @@ def honestInputRelation (_C : Set (ι → F)) (encode : (Fin k → F) →ₗ[F] 
     -- `g = wit₀ + γ·wit₁` built from `input.2`, not from any other opener (defect #18, hEnc class).
     (∀ i, input.1.2 i = encode (input.2 i)) ∧
     ∀ i, ∑ j, input.2 i j * input.1.1.1 j =
-      (if i = (0 : Fin 2) then input.1.1.2.1 else input.1.1.2.2)
+      (if i = (0 : Fin 2) then input.1.1.2.1 else input.1.1.2.2) }
 
 omit [Fintype ι] in
 /-- `honestInputRelation` is contained in `inputRelation` when the encoder's
@@ -239,9 +239,9 @@ the fixed-encoding one-row output relation of Construction 6.9 is
 def outputRelation (C : Set (ι → F)) (δ : ℝ≥0) :
     Set ((Statement (F := F) k × (∀ i, OracleStatement ι F i)) ×
       Witness (F := F) k) :=
-  fun input ↦
+  { input |
     ToyProblem.relaxedRelation (k := k) (ℓ := 2) C δ input.1.1.1
-      ![input.1.1.2.1, input.1.1.2.2] input.1.2
+      ![input.1.1.2.1, input.1.1.2.2] input.1.2 }
 
 /-- `outputRelation` reads only the statement: its witness component is unused. -/
 theorem outputRelation_witness_irrelevant (C : Set (ι → F)) (δ : ℝ≥0)

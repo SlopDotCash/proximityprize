@@ -77,6 +77,7 @@ noncomputable instance smoothDomain : ReedSolomon.Smooth domain where
 /-- Integer list budget for the extension alphabet at 128 bits of security. -/
 abbrev B : ℕ := 257 ^ 27 / 2^128
 
+set_option maxRecDepth 4096 in
 private theorem budget_cast (l : ℕ∞) :
     (l : ENNReal) ≤ ((prizeThreshold : ℝ≥0) : ENNReal) * (Fintype.card E : ENNReal) ↔
       l ≤ B := by

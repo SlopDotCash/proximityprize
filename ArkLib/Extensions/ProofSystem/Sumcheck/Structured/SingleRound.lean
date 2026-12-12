@@ -14,6 +14,7 @@ Authors: Chung Thai Nguyen, Quang Dao
 -/
 
 import ArkLib.Extensions.ProofSystem.Sumcheck.Structured
+import ArkLib.ProofSystem.Sumcheck.Spec.SingleRound
 import ArkLib.ProofSystem.Sumcheck.Structured.RoundLemmas
 
 /-!

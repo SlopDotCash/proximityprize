@@ -199,6 +199,7 @@ theorem Rung.Valid.exception_le {n : ℕ} {r : Rung} (h : r.Valid n) :
   rw [key, div_le_iff₀ hpos]
   exact_mod_cast hE
 
+set_option maxRecDepth 4096 in
 /-- A valid rung gives 128-bit line-MCA security at closed radius `1 - A/n`, over every
 finite field with at least `2^(128+β)` elements and on every injective evaluation domain. -/
 theorem Rung.Valid.secure {n : ℕ} {r : Rung} (h : r.Valid n) {F : Type} [Field F] [Fintype F]

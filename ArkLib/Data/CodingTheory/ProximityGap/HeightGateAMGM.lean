@@ -160,6 +160,7 @@ theorem abs_norm_sq_le_card_pow_half {α : K} {n t : ℕ}
 
 /-! ## Numeric boundary of the AM-GM (exponent-halved) gate -/
 
+set_option maxRecDepth 4096 in
 /-- **The doubled regime.**  At `n = 64` the AM-GM bound has `#S ≤ n/2 = 32` and exponent
 `n/4 = 16`, so `|N(Σ)| ≤ (#S)^{16} ≤ 32^16 = 2^80 < 2^128`.  The exponent-halving thus closes the
 gate at `n = 64` (where the crude house bound `64^32 = 2^192` FAILS — `houseGate_64_degree32_above_twoPow128`),
@@ -170,6 +171,7 @@ theorem amgmGate_card_le_32_degree16_lt_twoPow128 {ι : Type*} {s : Finset ι}
   have hsR : (s.card : ℝ) ≤ 32 := by exact_mod_cast hs
   exact lt_of_le_of_lt (pow_le_pow_left₀ (by positivity) hsR 16) (by norm_num)
 
+set_option maxRecDepth 4096 in
 /-- The squared AM-GM bound at `n = 64`: `(#S)^{n/2} = (#S)^{32} ≤ 32^32 = 2^160 < 2^256 = (2^128)²`,
 i.e. `|N(Σ)|² < p²` hence `|N(Σ)| < p` at the prize scale.  (The honest form of the gate works with
 the squared bound `abs_norm_sq_le_card_pow_half`.) -/

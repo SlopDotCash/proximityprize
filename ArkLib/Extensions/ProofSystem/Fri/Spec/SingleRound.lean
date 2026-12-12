@@ -6,6 +6,7 @@ Checked-in source owns later API ports. Generate separate review candidates with
 scripts/integration/extract_downstream_extensions.py --output-dir <directory>.
 -/
 import ArkLib.ProofSystem.Fri.Spec.SingleRound
+import VCVio.OracleComp.OracleContext
 
 /-
 Copyright (c) 2024-2025 ArkLib Contributors. All rights reserved.

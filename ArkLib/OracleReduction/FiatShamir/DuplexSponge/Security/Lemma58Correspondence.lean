@@ -104,7 +104,8 @@ theorem lazyDSImplFlagged_step_support
       obtain ⟨u, _, rfl⟩ := hw'
       simp [stepCache, hcq]
     · rw [lazyDSImpl_run_hash, QueryImpl.withCaching_run_some _ hcq, map_pure] at hw
-      have hw2 : w = ((u : Vector U SpongeSize.C), ((ch, cp) : DSCache StmtIn U)) := hw
+      have hw2 : w = ((u : Vector U SpongeSize.C), ((ch, cp) : DSCache StmtIn U)) :=
+        OracleComp.eq_of_mem_support_pure _ hw
       subst hw2
       simp [stepCache, hcq]
   · rcases hcfind : cp.find? (fun w => w.1 = sIn) with _ | w₀
@@ -117,7 +118,8 @@ theorem lazyDSImplFlagged_step_support
       simp [stepCache, hcfind]
     · rw [lazyDSImpl_run_fwd, LazyPermBridge.lazyPermImpl_run_inl_some cp hcfind,
         map_pure] at hw
-      have hw2 : w = ((w₀.2 : CanonicalSpongeState U), ((ch, cp) : DSCache StmtIn U)) := hw
+      have hw2 : w = ((w₀.2 : CanonicalSpongeState U), ((ch, cp) : DSCache StmtIn U)) :=
+        OracleComp.eq_of_mem_support_pure _ hw
       subst hw2
       simp [stepCache, hcfind]
   · rcases hcfind : cp.find? (fun w => w.2 = sOut) with _ | w₀
@@ -130,7 +132,8 @@ theorem lazyDSImplFlagged_step_support
       simp [stepCache, hcfind]
     · rw [lazyDSImpl_run_inv, LazyPermBridge.lazyPermImpl_run_inr_some cp hcfind,
         map_pure] at hw
-      have hw2 : w = ((w₀.1 : CanonicalSpongeState U), ((ch, cp) : DSCache StmtIn U)) := hw
+      have hw2 : w = ((w₀.1 : CanonicalSpongeState U), ((ch, cp) : DSCache StmtIn U)) :=
+        OracleComp.eq_of_mem_support_pure _ hw
       subst hw2
       simp [stepCache, hcfind]
   · -- hash arm, consistency
@@ -140,7 +143,8 @@ theorem lazyDSImplFlagged_step_support
       rw [hcq] at hu'
       exact absurd hu' (by simp)
     · rw [lazyDSImpl_run_hash, QueryImpl.withCaching_run_some _ hcq, map_pure] at hw
-      have hw2 : w = ((u : Vector U SpongeSize.C), ((ch, cp) : DSCache StmtIn U)) := hw
+      have hw2 : w = ((u : Vector U SpongeSize.C), ((ch, cp) : DSCache StmtIn U)) :=
+        OracleComp.eq_of_mem_support_pure _ hw
       subst hw2
       intro u' hu'
       replace hu' : ch q = some u' := hu'
@@ -153,7 +157,8 @@ theorem lazyDSImplFlagged_step_support
       exact absurd hw' (by simp)
     · rw [lazyDSImpl_run_fwd, LazyPermBridge.lazyPermImpl_run_inl_some cp hcfind,
         map_pure] at hw
-      have hw2 : w = ((w₀.2 : CanonicalSpongeState U), ((ch, cp) : DSCache StmtIn U)) := hw
+      have hw2 : w = ((w₀.2 : CanonicalSpongeState U), ((ch, cp) : DSCache StmtIn U)) :=
+        OracleComp.eq_of_mem_support_pure _ hw
       subst hw2
       intro w' hw'
       replace hw' : cp.find? (fun w => w.1 = sIn) = some w' := hw'
@@ -166,7 +171,8 @@ theorem lazyDSImplFlagged_step_support
       exact absurd hw' (by simp)
     · rw [lazyDSImpl_run_inv, LazyPermBridge.lazyPermImpl_run_inr_some cp hcfind,
         map_pure] at hw
-      have hw2 : w = ((w₀.1 : CanonicalSpongeState U), ((ch, cp) : DSCache StmtIn U)) := hw
+      have hw2 : w = ((w₀.1 : CanonicalSpongeState U), ((ch, cp) : DSCache StmtIn U)) :=
+        OracleComp.eq_of_mem_support_pure _ hw
       subst hw2
       intro w' hw'
       replace hw' : cp.find? (fun w => w.2 = sOut) = some w' := hw'
