@@ -8,7 +8,23 @@ import sys, json
 from quartet_search import P, prim_root_of_unity
 from quartet_verify import system, nullspace
 
-d = json.load(open(sys.argv[1]))
+if len(sys.argv) != 2:
+    sys.exit("usage: degenerate_check.py QUARTETS.json")
+try:
+    with open(sys.argv[1]) as handle:
+        d = json.load(handle)
+except (OSError, ValueError) as error:
+    sys.exit(f"cannot read quartet JSON {sys.argv[1]}: {error}")
+if not isinstance(d, dict) or not all(
+        isinstance(d.get(key), int) and not isinstance(d.get(key), bool)
+        for key in ("n", "D")) or not isinstance(d.get("hits"), list):
+    sys.exit("quartet JSON must have integer n, D and a hits list")
+if any(not isinstance(h, dict) or not isinstance(h.get("planar"), bool)
+       or (not h["planar"] and not isinstance(h.get("E"), dict))
+       for h in d["hits"]):
+    sys.exit("each hit must have a planar flag and, if degenerate, an E map")
+if not any(not h["planar"] for h in d["hits"]):
+    sys.exit(f"{sys.argv[1]}: no degenerate (non-planar) hits to check")
 n, D = d["n"], d["D"]
 g = prim_root_of_unity(n)
 ok = 0
