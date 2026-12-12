@@ -128,11 +128,32 @@ def check(N, d, p, masks, g):
 
 
 if __name__ == "__main__":
-    N, d, p = map(int, sys.argv[1:4])
-    raw = open(sys.argv[4]).read().strip().split("\n")
-    mx = int(sys.argv[5]) if len(sys.argv) > 5 else 10**9
+    # A max of 0 (or less) verified no pencil at all and exited 0, a
+    # header-only census file did the same, and extra arguments were
+    # dropped. The arithmetic is over F_p with mu_N, so p must be a
+    # prime 1 mod N and three disjoint d-fibres must fit in mu_N.
+    if not 5 <= len(sys.argv) <= 6:
+        sys.exit("usage: verify_identities.py N d p rawfile [max]")
+    try:
+        N, d, p = map(int, sys.argv[1:4])
+        mx = int(sys.argv[5]) if len(sys.argv) > 5 else 10**9
+    except ValueError:
+        sys.exit(f"N, d, p and max must be integers, got {sys.argv[1:]!r}")
+    if d < 1 or 3 * d > N:
+        sys.exit(f"need 1 <= d and 3d <= N for three disjoint fibres, got N={N} d={d}")
+    if mx <= 0:
+        sys.exit("max must be positive: a non-positive max verifies no pencils")
+    if p < 2 or any(p % f == 0 for f in range(2, int(p ** 0.5) + 1)) or p % N != 1:
+        sys.exit(f"p must be a prime congruent to 1 mod N, got p={p} N={N}")
+    try:
+        raw = open(sys.argv[4]).read().strip().split("\n")
+    except OSError as error:
+        sys.exit(f"cannot read census file {sys.argv[4]!r}: {error}")
+    if len(raw) < 2 or not raw[1].strip():
+        sys.exit("census file has no pencil lines to verify")
     g = gen_mu(N, p)
-    assert ("g=%d" % g) in raw[0], (raw[0], g)
+    if ("g=%d" % g) not in raw[0]:
+        sys.exit(f"census header {raw[0]!r} does not name the generator g={g}")
     for ln in raw[1:1 + mx]:
         masks = tuple(int(x, 16) for x in ln.split())
         r = check(N, d, p, masks, g)
