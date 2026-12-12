@@ -7,6 +7,8 @@ import importlib.util
 from html.parser import HTMLParser
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from urllib.parse import urlsplit
@@ -16,6 +18,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("inject_nav", ROOT / "scripts/inject_nav.py")
 NAV = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(NAV)
+REVERT_SPEC = importlib.util.spec_from_file_location("revert_nav", ROOT / "scripts/revert_nav.py")
+REVERT = importlib.util.module_from_spec(REVERT_SPEC)
+REVERT_SPEC.loader.exec_module(REVERT)
 
 
 class Links(HTMLParser):
@@ -67,6 +72,86 @@ class WebNavigationTests(unittest.TestCase):
             NAV.inject_nav(str(site), str(site))
             self.assertEqual(document.read_text(), html)
 
+    def test_uppercase_head_and_body_get_styled_nav_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = self.fixture(directory)
+            document = site / "docs/Upper.html"
+            document.write_text("<HTML><HEAD></HEAD><BODY>API</BODY></HTML>")
+            NAV.inject_nav(str(site), str(site))
+            html = document.read_text()
+            self.assertEqual(html.count('id="arklib-global-nav"'), 1)
+            self.assertEqual(html.count("global_nav.css"), 1)
+            NAV.inject_nav(str(site), str(site))
+            self.assertEqual(document.read_text(), html)
+
+    def test_comment_sample_tags_do_not_capture_the_nav(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = self.fixture(directory)
+            document = site / "docs/commented.html"
+            comment = "<!-- sample: <body>old</body> </head> -->"
+            document.write_text(
+                comment + "<html><head></head><body>real</body></html>")
+            NAV.inject_nav(str(site), str(site))
+            html = document.read_text()
+            # The comment is untouched; nav and CSS land in the real page.
+            self.assertTrue(html.startswith(comment))
+            self.assertEqual(html.count('id="arklib-global-nav"'), 1)
+            self.assertGreater(html.index('id="arklib-global-nav"'),
+                               len(comment))
+            self.assertLess(html.index('id="arklib-global-nav"'),
+                            html.index("real</body>"))
+            self.assertEqual(html.count("global_nav.css"), 1)
+            self.assertLess(html.index("global_nav.css"),
+                            html.rindex("</head>"))
+            NAV.inject_nav(str(site), str(site))
+            self.assertEqual(document.read_text(), html)
+
+    def test_body_only_inside_a_comment_is_left_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = self.fixture(directory)
+            document = site / "docs/fragment.html"
+            original = "<html><head></head><!-- <body>x</body> --></html>"
+            document.write_text(original)
+            NAV.inject_nav(str(site), str(site))
+            self.assertEqual(document.read_text(), original)
+
+    def test_bodyless_fragment_is_left_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = self.fixture(directory)
+            document = site / "docs/fragment.html"
+            original = "<html><head></head><p>fragment</p></html>"
+            document.write_text(original)
+            NAV.inject_nav(str(site), str(site))
+            NAV.inject_nav(str(site), str(site))
+            self.assertEqual(document.read_text(), original)
+
+    def test_navigation_injects_one_css_link_for_uppercase_head_and_script_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = self.fixture(directory)
+            document = site / "docs/ArkLib/Basic.html"
+            document.parent.mkdir(parents=True)
+            document.write_text(
+                '<HTML><HEAD></HEAD><BODY>'
+                '<script>var sample = "</head>";</script>'
+                '</BODY></HTML>')
+            NAV.inject_nav(str(site), str(site))
+            html = document.read_text()
+            self.assertEqual(html.count("global_nav.css"), 1)
+            self.assertEqual(html.count('id="arklib-global-nav"'), 1)
+            self.assertIn('var sample = "</head>";', html)
+
+    def test_unreadable_page_fails_injection_after_processing_others(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory) / "site"
+            docs = site / "docs"
+            docs.mkdir(parents=True)
+            (docs / "bad.html").write_bytes(b"\xff<html><head></head><body>bad</body></html>")
+            good = docs / "good.html"
+            good.write_text("<html><head></head><body>good</body></html>")
+            with self.assertRaises(RuntimeError):
+                NAV.inject_nav(str(docs), str(site))
+            self.assertIn('id="arklib-global-nav"', good.read_text())
+
     def test_navigation_does_not_rewrite_symlinked_html(self):
         with tempfile.TemporaryDirectory() as directory:
             site = self.fixture(directory)
@@ -76,6 +161,37 @@ class WebNavigationTests(unittest.TestCase):
             (site / "docs/linked.html").symlink_to(outside)
             NAV.inject_nav(str(site), str(site))
             self.assertEqual(outside.read_text(), original)
+
+    def test_revert_navigation_does_not_rewrite_symlinked_html(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = self.fixture(directory)
+            outside = Path(directory) / "outside.html"
+            original = '<div id="arklib-global-nav"><div>nav</div></div>outside'
+            outside.write_text(original)
+            (site / "docs/linked.html").symlink_to(outside)
+            REVERT.revert_nav(str(site))
+            self.assertEqual(outside.read_text(), original)
+
+    def test_revert_fails_when_a_page_cannot_be_processed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            good = site / "good.html"
+            good.write_text(
+                '<link rel="stylesheet" href="global_nav.css">'
+                '<div id="arklib-global-nav"><div>x</div></div>keep')
+            (site / "bad.html").write_bytes(b"\xff\xfe<html>")
+            with self.assertRaises(RuntimeError):
+                REVERT.revert_nav(str(site))
+            # The remaining pages are still reverted before failing.
+            self.assertEqual(good.read_text(), "keep")
+
+    def test_revert_fails_for_a_missing_target_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/revert_nav.py"),
+                 str(Path(directory) / "missing")],
+                capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
 
 
 if __name__ == "__main__":
