@@ -181,6 +181,13 @@ def main() -> int:
     before, sep, rest = config.partition(BEGIN)
     if not sep or END not in rest:
         raise SystemExit("Missing downstream-library markers in lakefile.toml")
+    if config.count(BEGIN) != 1 or config.count(END) != 1:
+        # Rewriting only the first generated block would leave a second,
+        # stale block's library definitions in place while reporting
+        # success; refuse instead of guessing which block is authoritative.
+        raise SystemExit(
+            "Duplicate downstream-library markers in lakefile.toml; "
+            "keep exactly one generated block")
     extension_paths = [path for path in subprocess.check_output(
         ["git", "ls-files", "-z", "--", "ArkLib/Extensions/*.lean"],
         cwd=ROOT, text=True).split("\0") if path]

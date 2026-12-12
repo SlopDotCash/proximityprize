@@ -65,6 +65,25 @@ class UpdateLibrarySurfacesTests(unittest.TestCase):
             self.assertEqual((root / "ArkLib.lean").read_text(), "sentinel\n")
             self.assertIn("old", (root / "lakefile.toml").read_text())
 
+    def test_duplicate_lakefile_blocks_are_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "ArkLib").mkdir()
+            (root / "ArkLib/Base.lean").write_text("module\n")
+            (root / "ArkLib.lean").write_text("sentinel\n")
+            block = surfaces.BEGIN + "\nSTALE-DUPLICATE\n" + surfaces.END + "\n"
+            (root / "lakefile.toml").write_text(block + block)
+            (root / "scripts").mkdir()
+            (root / "scripts/arklib-upstream.json").write_text(
+                json.dumps({"files": ["ArkLib/Base.lean"]}))
+            outputs = [b"ArkLib/Base.lean\0", ""]
+            with patch.object(surfaces, "ROOT", root), patch.object(
+                    surfaces.subprocess, "check_output", side_effect=outputs):
+                with self.assertRaisesRegex(SystemExit, "Duplicate"):
+                    surfaces.main()
+            self.assertEqual((root / "ArkLib.lean").read_text(), "sentinel\n")
+            self.assertEqual((root / "lakefile.toml").read_text(), block + block)
+
     def test_valid_lakefile_markers_generate_surfaces(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
