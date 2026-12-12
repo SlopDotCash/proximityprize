@@ -3,6 +3,7 @@
 import argparse
 import cmath
 import math
+import os
 import struct
 import subprocess
 import tempfile
@@ -109,4 +110,12 @@ if __name__ == "__main__":
     parser.add_argument("signs", type=Path)
     parser.add_argument("full", type=Path)
     args = parser.parse_args()
+    # Validate both binaries before checking: a missing one
+    # trace-backed from subprocess, and the same file in both roles
+    # only failed when its output was parsed as the other program's.
+    for name, path in (("signs", args.signs), ("full", args.full)):
+        if not path.is_file() or not os.access(path, os.X_OK):
+            parser.error(f"{name} is not an executable file: {path}")
+    if args.signs.resolve() == args.full.resolve():
+        parser.error("signs and full must be different executables")
     run(args.signs.resolve(), args.full.resolve())
