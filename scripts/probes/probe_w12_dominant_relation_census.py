@@ -20,6 +20,7 @@ with Res/p a power of two (t<=3 and any t).  Also runs the n=64 endpoint p=16778
 
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 from itertools import combinations
@@ -40,11 +41,19 @@ def element_of_order(p: int, n: int) -> int:
 
 def census_primes() -> list[int]:
     row = re.compile(r"^(\d+)\s+\d+\s+[0-9.]+\s+\S+\s+\d+\s+\d+\s+(\d+)\s+")
+    path = HERE / "_out_466_d4_structure.txt"
+    try:
+        lines = path.read_text().splitlines()
+    except OSError as error:
+        sys.exit(f"cannot read census primes file {path}: {error}")
     primes = []
-    for line in (HERE / "_out_466_d4_structure.txt").read_text().splitlines():
+    for line in lines:
         match = row.match(line)
         if match:
             primes.append(int(match.group(1)))
+    if len(primes) != 92:
+        sys.exit(f"expected 92 census K-bad primes in {path}, "
+                 f"found {len(primes)}")
     return primes
 
 
@@ -87,8 +96,8 @@ def survey_prime(p: int, n: int, m: int, height: int, x) -> list[tuple]:
 
 def main() -> int:
     x = sp.symbols("x")
-    print("## dominant trinomial census, n=32, height<=8, all 92 K-bad primes")
     primes = census_primes()
+    print("## dominant trinomial census, n=32, height<=8, all 92 K-bad primes")
     n, m, height = 32, 16, 8
     ok_small, ok_any, dead = [], [], []
     for p in primes:
@@ -124,4 +133,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     sys.exit(main())
