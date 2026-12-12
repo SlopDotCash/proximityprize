@@ -208,7 +208,7 @@ $$
                 +U_3\partial_{U_2}+R\partial_{U_3}.
 $$
 On $G=\mathcal D G=0$ with $S_G=G_{U_3}\ne0$ the regular graph is
-smooth of dimension four over $K$. Its local coordinates are
+smooth of dimension four over $K$. Its étale local coordinates are
 $Z,U_0,U_1,U_2$ by the triangular Jacobian. Write $Y_i$ for successive
 derivatives on the graph. The derivation is
 $\mathcal D-(\mathcal D^2 G/S_G)\partial_R$. In particular $Y_4=R$.
@@ -385,9 +385,10 @@ per chain. On each component skip equations that vanish identically
 until a proper hyperplane cut is available. The preceding equation
 is regular off that cut, and on the cut dimension decreases without
 increasing the sum of degrees. Retain the initial coordinates even
-if the order drops. The equations at each step are derivatives of
-the original polynomial over $K$, so their vanishing at the actual
-jet point means a trajectory identity in $X$.
+if the order drops. Use only derivatives of the primary products over $K$ in this chain.
+Their vanishing at an actual jet point means a trajectory identity
+in $X$. Work with reduced components throughout. Positive intersection
+multiplicities can only increase the degree upper bounds.
 
 For a regular piece of dimension $b$ and degree $e$, add the next
 derivative of its actual order in a separate projective line. If
@@ -442,7 +443,10 @@ holds. Intersect each factor with its own auxiliary equation **before**
 taking a product with the extra line. Each intersection is proper
 by coprimality, and the sum of the degrees is at most $\lambda P_3$.
 Their dimension is at most three, so the regular graphs together
-have degree at most $4\lambda P_3$.
+have degree at most $4\lambda P_3$. Use the equation of the original
+regular product to recover the graph and its successive jets. Even if
+the auxiliary intersection is everywhere nonreduced, this needs no
+derivative of the auxiliary equation or derivation on the intersection.
 
 Use the four cleared Taylor equations of orders $k$ through $k+3$,
 each of Segre degree at most $k$ by (3). On the open graph of the
