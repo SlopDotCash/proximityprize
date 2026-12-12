@@ -144,14 +144,19 @@ class DependencyAnalysisTests(unittest.TestCase):
                 "\n"
                 "public import\n"
                 "  ArkLib.Data.Basic\n"
-                "public import ArkLib.Data.Other\n"
+                "public import ArkLib.Data.Other" + chr(10) +
+"meta public import ArkLib.Foo" + chr(10) +
+"public meta import ArkLib.Bar" + chr(10) +
+"import ArkLib.Baz" + chr(10) +
+"  ArkLib.Qux" + chr(10) +
+"  ArkLib.Quux" + chr(10) +\n"
                 "public import\n",
                 encoding="utf-8",
             )
             imports = gdg.parse_imports(str(lean_file))
             self.assertEqual(
                 imports,
-                ["ArkLib.Data.Basic", "ArkLib.Data.Other"],
+                ["ArkLib.Data.Basic", "ArkLib.Data.Other", "ArkLib.Foo", "ArkLib.Bar", "ArkLib.Baz", "ArkLib.Qux", "ArkLib.Quux"],
             )
 
     def test_parse_imports_multiline_comment_lines(self):
