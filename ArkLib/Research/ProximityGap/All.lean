@@ -326,6 +326,7 @@ import ArkLib.Research.ProximityGap.Frontier.CubicSheetExcess
 import ArkLib.Research.ProximityGap.Frontier.CubicSpikeBudgetBoundary
 import ArkLib.Research.ProximityGap.Frontier.CubicSynthesis
 import ArkLib.Research.ProximityGap.Frontier.CubicTreeCount
+import ArkLib.Research.ProximityGap.Frontier.CubicVariation
 import ArkLib.Research.ProximityGap.Frontier.CumulantOnsetNoGo
 import ArkLib.Research.ProximityGap.Frontier.CurveDecodability
 import ArkLib.Research.ProximityGap.Frontier.CyclotomicMeanLogMass
@@ -1552,6 +1553,7 @@ import ArkLib.Research.ProximityGap.Frontier.TangentPenalty
 import ArkLib.Research.ProximityGap.Frontier.TangentPolarWindows
 import ArkLib.Research.ProximityGap.Frontier.TangentVeronesePacking
 import ArkLib.Research.ProximityGap.Frontier.TaylorBandSum
+import ArkLib.Research.ProximityGap.Frontier.TaylorBaseWeight
 import ArkLib.Research.ProximityGap.Frontier.TaylorHilbert
 import ArkLib.Research.ProximityGap.Frontier.TaylorLayerRank
 import ArkLib.Research.ProximityGap.Frontier.TaylorRowSpan

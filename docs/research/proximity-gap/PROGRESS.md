@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · A finite Taylor graph for Grand list decoding.**
+At length $2^{30}$ over primes at least the BLS scalar prime, the
+written first-failure lower bounds increase to **763,010,403** at
+[eighth rate](finite-taylor-graph.md) and **869,430,823** at
+[sixteenth rate](finite-sixteenth.md). Retaining the differentiated
+equations as linear coordinates lets the proof subtract a common
+base locus while counting all regular trajectories. Lean proves the
+local vanishing recurrence and the separate
+[cubic contact lemma](cubic-variation.md). The global counts remain
+computer-assisted written proofs.
+
 **2026-12-12 · A cubic variation in Grand list decoding.**
 At length $2^{30}$ for primes at least the BLS scalar prime, the
 written [half-rate first-failure bound](cubic-variation.md#half-rate-application)
