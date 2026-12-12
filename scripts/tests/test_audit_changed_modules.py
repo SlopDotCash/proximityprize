@@ -440,5 +440,19 @@ class AxiomSweep(unittest.TestCase):
                 self.assertIsNone(audit.axiom_sweep(Path(directory), {}, ["X"], out))
 
 
+class StartFailures(unittest.TestCase):
+    def test_unresolvable_base_exits_2_without_traceback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            (root / ".lake/build/lib/lean/ArkLib").mkdir(parents=True)
+            argv = ["audit", "no-such-base-xyz"]
+            with patch.object(sys, "argv", argv), \
+                    patch.object(Path, "cwd", return_value=root), \
+                    contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(audit.main(), 2)
+            self.assertIn("ERROR:", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

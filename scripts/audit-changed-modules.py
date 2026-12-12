@@ -570,7 +570,12 @@ def main() -> int:
                         help="after a clean compile, run the axiom sweep on the covered "
                              "modules and fail on sorryAx or a non-standard axiom")
     args = parser.parse_args()
-    root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
+    try:
+        root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"ERROR: cannot find the repository root: {error}",
+              file=sys.stderr)
+        return 2
     lake = Path(args.lake).resolve() if args.lake else (root / ".lake").resolve()
     if not (lake / "build" / "lib" / "lean" / "ArkLib").is_dir():
         print(f"ERROR: no compiled ArkLib modules under {lake}", file=sys.stderr)
@@ -581,8 +586,15 @@ def main() -> int:
         work = Path(args.work).resolve() if args.work else Path(
             tempfile.mkdtemp(prefix="arklib-audit-"))
     trees = tuple(args.tree) if args.tree else DEFAULT_TREES
-    return run(root, args.base, lake, work, args.jobs, trees, args.timeout, bool(args.keep),
-               args.axioms)
+    try:
+        return run(root, args.base, lake, work, args.jobs, trees, args.timeout,
+                   bool(args.keep), args.axioms)
+    except (OSError, subprocess.CalledProcessError) as error:
+        # A base that does not resolve (or a git/lean binary that cannot
+        # start) is "the tool could not start" (2), not a module failure
+        # (1) with a traceback.
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
