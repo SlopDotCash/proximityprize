@@ -652,7 +652,7 @@ omit [Field F] [DecidableEq (RatFunc F)] [Finite F] in
 /-- The cardinality of a `foldr (· ∪ ·)` union over a list is bounded by the sum of
 cardinalities. -/
 theorem c56_foldr_union_card_le {ι : Type} (bad : ι → Finset F) (L : List ι) :
-    ((L.map bad).foldr (· ∪ ·) ∅).card ≤ (L.map (fun R => (bad R).card)).sum := by
+    ((L.map bad).foldr (· ∪ ·) (∅ : Finset F)).card ≤ (L.map (fun R => (bad R).card)).sum := by
   induction L with
   | nil => simp
   | cons a t ih =>
