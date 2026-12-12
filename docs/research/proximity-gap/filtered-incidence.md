@@ -7,10 +7,10 @@ than $\lfloor p/2^{128}\rfloor$ codewords.
 
 | Rate | Required hits $A$ | First failure at least | Gain over [hit and miss counts](hit-miss-contact.md) |
 |---|---:|---:|---:|
-| 1/2 | 724,512,710 | 349,229,115 | 125,191 |
-| 1/4 | 476,196,039 | 597,545,786 | 223,454 |
-| 1/8 | 313,682,856 | 760,058,969 | 140,159 |
-| 1/16 | 207,700,462 | 866,041,363 | 179,356 |
+| 1/2 | 724,501,697 | 349,240,128 | 136,204 |
+| 1/4 | 476,187,979 | 597,553,846 | 231,514 |
+| 1/8 | 313,671,439 | 760,070,386 | 151,576 |
+| 1/16 | 207,687,292 | 866,054,533 | 192,526 |
 
 This is a written argument with an [integer and rational verifier](../../../scripts/probes/fourth_order_lists/filtered_incidence.py).
 The [frequency lemmas](../../../ArkLib/Research/ProximityGap/Frontier/HitFrequency.lean)
@@ -323,6 +323,49 @@ deletion and use $\Gamma$ in the [exact width loss](hit-miss-contact.md#exact-bo
 on the rest. The exceptional charge across all steps is at most
 $(1+\lfloor W_4/l\rfloor)n^2$.
 
+## Count only useful layers
+
+After substitution, a Hasse derivative of order $i$ has degree at most
+$D-i$. We can exploit this in the auxiliary space without changing
+the primary equations or their regular charts. Use the additive degree
+$$
+ \Delta_*(Q)=\max_{X^x Y^\alpha\text{ in } Q}
+       \left(x+D|\alpha|-\sum_i i\alpha_i\right).
+$$
+This is a bound on the degree in $X$ after substitution.
+In the [chain of spaces](telescoping-quotient.md#the-chain-of-spaces)
+differentiate in $Y_4$ as before. This time the derivative costs $D-4$.
+For the ordinary contact estimate put $\gamma=\delta+4$. For the
+weight-eight quadratic argument above, the coefficient $B$ costs
+$2D-8$, so take $\gamma=\Gamma+8$. In both cases, after the same
+exceptions, the hit sum is at most $\Delta_*(G)+\gamma$.
+Use the cutoff $mA-i(\Delta_*(G)+\gamma)$ at step $i$.
+
+In the auxiliary support let $Z$ be the number of jet monomials,
+$P$ their sum of total degrees, $U$ their sum of derivative weights
+and $R$ the bound on initial rank per site. A jet of degree $t$ and
+weight $u$ contributes $(mA-Dt+u)_+$ initial coefficients. We take
+$Dv\le mA$, giving initial surplus $mAZ-DP+U-nR$. The sum $U$ equals
+$WZ$ minus the sum of the counts with weight caps $0,\ldots,W-1$.
+As the degree approaches $mA/D$, keeping one more layer can add very
+few coefficients while still incurring a rank or a deletion cost.
+
+For a product of total degree $d$ and weight $w$ one has
+$\Delta_*(G)\ge Dd-w$ by testing a term of degree $d$.
+At step $i$ the remaining jets have weight $u\le W-iw$. Hence
+$$
+ mA-i(\Delta_*(G)+\gamma)-Dt+u
+ \le L-Dt,\qquad L=mA+W-i(Dd+\gamma).
+$$
+Since $x\mapsto(x+\gamma)_+-x_+$ is nondecreasing, summing
+$(L+\gamma-Dt)_+-(L-Dt)_+$ over jets at all steps $i\ge1$
+upper bounds the total loss. This uses the same reduced caps
+$v-id,W-iw,c-iq$ as before. In particular the $+W$ in the loss
+and the $+4$ or $+8$ in the contact allowance must accompany the
+source gain. The local rank spaces already allow all powers of $X$.
+The proper intersection cost uses only jet degrees over the rational
+function field, so the changed $X$ cutoff does not affect it.
+
 ## Numerical certificate
 
 Use the [cross-order accounting](cross-order-lists.md#the-last-proper-intersection)
@@ -332,10 +375,10 @@ and the auxiliary parameters are $(m,W,v,c)$.
 
 | Rate | Primary | Auxiliary | Rounded multiplier |
 |---|---|---|---:|
-| 1/2 | 2330,1601,3110,40,47 | 7600,5320,10228,855 | 306 |
-| 1/4 | 2330,2202,4099,45,46 | 8000,7520,14262,1128 | 845 |
-| 1/8 | 2850,3249,6575,64,52 | 8000,9040,18836,1020 | 1,908 |
-| 1/16 | 2850,3734,8642,67,68 | 8000,10600,25006,1248 | 9,078 |
+| 1/2 | 2330,1601,3110,40,47 | 7600,5320,10187,855 | 306 |
+| 1/4 | 2330,2202,4099,45,46 | 8000,7520,14191,1128 | 845 |
+| 1/8 | 2850,3249,6575,64,52 | 8000,9040,18696,1020 | 1,908 |
+| 1/16 | 2850,3734,8642,67,68 | 8000,10600,24758,1248 | 9,078 |
 
 The primary rank $R_4$, monomial count $Z_4$ and degree sum $P_4$
 give the smallest tested cutoff
@@ -346,14 +389,15 @@ and eight, respectively. A dash means there is no remaining case.
 Zero means that weight is removed entirely using the improved cutoff
 through degree eleven and the ordinary cutoff from degree twelve.
 
-| Rate | Linear | Quadratic | Binding auxiliary test $(d,w,q)$ |
+| Rate | Linear | Quadratic | Largest auxiliary loss $(d,w,q)$ |
 |---|---|---|---|
 | 1/2 | 20,18,14,8 | — | 9,7,1 |
 | 1/4 | 26,24,21,18,13,7 | 0,4 | 14,8,1 |
 | 1/8 | 33,31,28,25,22,17,10 | 0,5 | 12,8,2 |
 | 1/16 | 41,39,36,33,29,24,17,9 | 21,14,7 | 15,9,2 |
 
-At each rate one less agreement fails the indicated test on these
+At half rate one less agreement violates $L_4+(l-1)\delta\le m_4 A$.
+At the other rates it fails the indicated auxiliary test on these
 supports. This is a limitation of this certificate alone. The
 [Lean comparison](../../../ArkLib/Research/ProximityGap/Frontier/FilteredIncidence.lean)
 checks the final inequalities on the supplied counts, including the

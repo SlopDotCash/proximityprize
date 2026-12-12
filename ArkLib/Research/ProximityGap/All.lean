@@ -830,6 +830,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyDefectMinor
 import ArkLib.Research.ProximityGap.Frontier.PaleyDenseCutTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleyDyadicMasks
 import ArkLib.Research.ProximityGap.Frontier.PaleyDyadicTower
+import ArkLib.Research.ProximityGap.Frontier.PaleyFoldedList
 import ArkLib.Research.ProximityGap.Frontier.PaleyFourSiteRankAndOverlap
 import ArkLib.Research.ProximityGap.Frontier.PaleyFourTraces
 import ArkLib.Research.ProximityGap.Frontier.PaleyGenericRestriction
@@ -853,6 +854,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyOneRow
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairDeterminants
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrefixOperator
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrescribedRectangle
+import ArkLib.Research.ProximityGap.Frontier.PaleyProductRemoval
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductStratumNorm
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectiveMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticCertificate
@@ -982,6 +984,7 @@ import ArkLib.Research.ProximityGap.Frontier.ProjectivePairCompletions
 import ArkLib.Research.ProximityGap.Frontier.ProjectivePairPadding
 import ArkLib.Research.ProximityGap.Frontier.ProperAgreementCuts
 import ArkLib.Research.ProximityGap.Frontier.PseudocyclicDefectSum
+import ArkLib.Research.ProximityGap.Frontier.PunctureProduct
 import ArkLib.Research.ProximityGap.Frontier.PunctureTwoHeadWindow
 import ArkLib.Research.ProximityGap.Frontier.PuncturedFiberAgreement
 import ArkLib.Research.ProximityGap.Frontier.PuncturedFourWordLabels

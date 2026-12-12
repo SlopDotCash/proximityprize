@@ -28,11 +28,13 @@ These variations are motivated by gaps in the local estimates. I have no priorit
    A useful inverse result therefore needs a hypothesis on how close
    the list is to the maximum, or a restriction on slack and field size.
 2. **Can we at least identify the largest list?** At $k+1$ agreements,
-   [averaging over the retained pairs](average-involution-list.md) does
-   this at all four rates for dyadic $n\ge2^{24}$ and $p>256n$.
+   [one exceptional deletion and a second moment](punctured-product-lists.md)
+   give this for dyadic $n\ge64d^2$ at rate $1/d$ and $p>43n/7$.
+   For $n\ge32768$ the weaker $p>21n/5$ suffices. There are additional
+   cases at smaller lengths and large characteristic.
    With $P=\binom n{k+1}/n$, the maximum is $P$ at every positive width.
    The next agreement has a sufficient budget below $56\cdot10^{-12}P$
-   at production length. This determines two intervals of exact first
+   at production length by [averaging retained pairs](average-involution-list.md). This determines two intervals of exact first
    failures. It still leaves a bound above $2^{128}$ at $k+2$.
    The cost of the support count dominates the saving from averaging.
 3. **Can we eliminate the dependence on interleaving width?**
@@ -68,10 +70,10 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 349,229,115 | 524,287,967 |
-| 1/4 | 597,545,786 | 794,820,609 |
-| 1/8 | 760,058,969 | 931,135,489 |
-| 1/16 | 866,041,363 | 1,002,438,657 |
+| 1/2 | 349,240,128 | 524,287,967 |
+| 1/4 | 597,553,846 | 794,820,609 |
+| 1/8 | 760,070,386 | 931,135,489 |
+| 1/16 | 866,054,533 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
