@@ -178,7 +178,28 @@ def pinned_blobs(revision: str) -> dict[str, str]:
 
 
 def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
-    manifest = json.loads((ROOT / "scripts/arklib-upstream.json").read_text())
+    counts = {"canonical_modules": 0, "downstream_adaptations": 0,
+              "local_modules": 0, "local_import_edges": 0}
+    try:
+        manifest = json.loads((ROOT / "scripts/arklib-upstream.json").read_text())
+    except (OSError, ValueError) as error:
+        return ([f"Cannot read upstream manifest: {error}"], counts)
+    # Validate the shape before indexing it: a missing key tracebacked,
+    # and a "files" string passed to set() became its characters, so the
+    # inventory comparison ran against single-character paths.
+    if not isinstance(manifest, dict) \
+            or not isinstance(manifest.get("revision"), str) \
+            or not manifest["revision"] \
+            or not isinstance(manifest.get("files"), list) \
+            or not all(isinstance(name, str) and name
+                       for name in manifest["files"]) \
+            or not isinstance(manifest.get("downstream_adaptations", []), list) \
+            or not all(isinstance(entry, dict)
+                       and isinstance(entry.get("path"), str)
+                       for entry in manifest.get("downstream_adaptations", [])):
+        return (["Malformed upstream manifest: expected a revision, a "
+                 '"files" list of paths, and adaptation objects with paths'],
+                counts)
     revision = manifest["revision"]
     canonical = set(manifest["files"])
     if len(canonical) != len(manifest["files"]):
