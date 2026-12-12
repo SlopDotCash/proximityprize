@@ -117,7 +117,8 @@ private theorem encodeLoop : ∀ (k : ℕ) (tr : OracleTranscript (protocol C k)
       (FullTranscript.mk2 g c) (loopTranscript k tr)
     exact h.trans (join_heq rfl (loopTree_eq k) (heq_of_eq (encodeRound g c)) (encodeLoop k tr))
 
-private abbrev lastTree (C : Type) : OracleProtocolSpec := .oracle C OracleInterface.instDefault .done
+private abbrev lastTree (C : Type) : OracleProtocolSpec :=
+  .oracle C OracleInterface.instDefault .done
 
 private abbrev lastNative (x : C) : OracleTranscript (lastTree C) := ⟨x, ⟨⟩⟩
 

@@ -24,7 +24,8 @@ changing the set of accepted transcripts.
 
 namespace Binius.Interaction
 
-open Interactive Interactive.Legacy Interaction.TwoParty.Lens OracleComp OracleSpec _root_.ProtocolSpec
+open Interactive Interactive.Legacy Interaction.TwoParty.Lens
+open OracleComp OracleSpec _root_.ProtocolSpec
 open scoped ENNReal NNReal
 
 variable {n : ℕ} {pSpec : _root_.ProtocolSpec n} [∀ i, OracleInterface (pSpec.Message i)]
