@@ -27,6 +27,8 @@ For reusable cross-cutting workflows that are not tied to one repo area, see
   and trivariate polynomial representations.
 - [`kernel-certificates.md`](kernel-certificates.md) - shallow primality certificates and
   symbolic boundaries for large finite arithmetic.
+- [`prize-companion.md`](prize-companion.md) - compare IRS challenge scores, inspect submission
+  trees and verify the Hasse vanishing lemma.
 - [`proximity-error-conventions.md`](proximity-error-conventions.md) - the proximity-gap,
   correlated-agreement, and mutual-correlated-agreement APIs and their numeric types.
 - [`interaction-naming.md`](interaction-naming.md) - intrinsic meanings and migration of typed

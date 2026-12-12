@@ -1,5 +1,8 @@
 # Proximity-Prize "bits of security" leaderboard
 
+For the live IRS reduction challenge, use the [companion challenge guide](prize-companion.md).
+This page documents a separate historical metric.
+
 A machine-checked leaderboard for the soundness of the ABF26 §6 toy protocol. It
 turns the Ethereum Foundation **Proximity Prize** (proximityprize.org, $1M)
 question — *how big is the gap between what we can prove and the best known
