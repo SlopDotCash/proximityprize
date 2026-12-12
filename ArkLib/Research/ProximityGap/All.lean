@@ -937,6 +937,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticTraceMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticTwist
 import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneEquality
 import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneSlack
+import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneUnequal
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioBalance
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioReanchor
 import ArkLib.Research.ProximityGap.Frontier.PaleyRegularCut

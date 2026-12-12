@@ -8,6 +8,14 @@
   the rank identity. Conversely, a polynomial variation can survive
   at contact exactly $\Delta+4$. Both obstructions and the sharp
   family appear in [the contact proof](saturated-contact.md#3-two-limits-of-the-argument).
+## 2026-12-12 · A sharp unequal-side example
+
+* **The pole bound can be attained.** At $p=79$ and character order two,
+  $A=\{\infty,0,1,29,30\}$ and $B=\{3,6,24,27,41,43,53,56,66,68\}$
+  have rank one. With $m=4,n=9,s=2$ this gives $n=2m+2s-3$.
+  The [exceptional orbit](paley-rank-one-unequal.md#the-exceptional-sets)
+  survives all local interpolation identities.
+
 ## 2026-12-12 · Removing another degree from the Paley product bound
 
 * **Three further exceptions are necessary.** Excluding only $p=73$ does not give
