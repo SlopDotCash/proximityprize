@@ -3,6 +3,8 @@ When does x^n=1, x^2 != 1 (n=2m) imply x^m = -1?
 NOT always: need x to have EVEN order that is a multiple giving x^m order 2.
 Counterexample search: x with x^n=1, x^2!=1, but x^m != -1.
 """
+import sys
+
 from sympy import isprime, primitive_root
 
 found_counter = 0
@@ -40,11 +42,15 @@ for p in [257, 1297, 7681, 65537, 97]:
 
 print()
 print(f"x^m = -1 examples: {examples_neg1}   counterexamples (x^n=1,x^2!=1,x^m!=-1): {found_counter}")
-print("=> plain x^n=1 & x^2!=1 does NOT force x^m=-1. Need: x has order EXACTLY n (n even).")
+if found_counter:
+    print("=> plain x^n=1 & x^2!=1 does NOT force x^m=-1. Need: x has order EXACTLY n (n even).")
+else:
+    print("FAIL: no counterexample was found, so the necessity claim is not reproduced.")
 
 # Now check: order EXACTLY n even => x^m = -1 always?
 print("\nCheck: order exactly n (even) => x^m = -1:")
 ok = True
+checked = 0
 for p in [257, 1297, 7681, 65537, 97, 40961]:
     if not isprime(p):
         continue
@@ -62,8 +68,11 @@ for p in [257, 1297, 7681, 65537, 97, 40961]:
             realorder += 1
         if realorder != n:
             continue
+        checked += 1
         xm = pow(x, m, p)
         if xm != p - 1:
             ok = False
             print(f"  FAIL p={p} n={n} order={realorder} x^m={xm}")
-print(f"order-exactly-n-even => x^m=-1 : {ok}")
+print(f"order-exactly-n-even => x^m=-1 : {ok} ({checked} cases checked)")
+if not found_counter or not checked or not ok:
+    sys.exit(1)
