@@ -4,6 +4,13 @@
 
 set -euo pipefail
 
+# This wrapper takes no arguments; refuse them instead of silently dropping
+# a mistyped flag (including --help) and running anyway.
+if [ "$#" -ne 0 ]; then
+  echo "Usage: ./scripts/update-style-exceptions.sh" >&2
+  exit 2
+fi
+
 repo_root="$(git rev-parse --show-toplevel)"
 cd "$repo_root"
 

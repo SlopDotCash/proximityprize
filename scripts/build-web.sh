@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# This wrapper takes no arguments; refuse them instead of silently dropping
+# a mistyped flag (including --help) and running anyway.
+if [ "$#" -ne 0 ]; then
+  echo "Usage: ./scripts/build-web.sh" >&2
+  exit 2
+fi
+
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_dir"
 

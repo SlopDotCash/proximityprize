@@ -8,6 +8,13 @@
 #
 # It builds only the substrate the Frontier lanes consume — NOT the full 808-file cone.
 set -euo pipefail
+
+# This wrapper takes no arguments; refuse them instead of silently dropping
+# a mistyped flag (including --help) and running anyway.
+if [ "$#" -ne 0 ]; then
+  echo "Usage: ./scripts/pg-warm.sh" >&2
+  exit 2
+fi
 # Resolve this script's own directory, following symlinks: invoked via a
 # symlink or from another checkout, `dirname "$0"` points at the caller's
 # tree, so lake-locked.sh would be missing (exit 127) or -- worse -- warm
