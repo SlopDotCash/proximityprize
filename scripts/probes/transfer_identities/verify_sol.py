@@ -40,23 +40,48 @@ def ram(Zs, d):
 
 
 if __name__ == "__main__":
-    N, d, p = map(int, sys.argv[1:4])
-    mx = int(sys.argv[5]) if len(sys.argv) > 5 else 10**9
+    if not 5 <= len(sys.argv) <= 6:
+        sys.exit("usage: verify_sol.py N d p solfile [max]")
+    try:
+        N, d, p = map(int, sys.argv[1:4])
+        mx = int(sys.argv[5]) if len(sys.argv) > 5 else 10**9
+    except ValueError:
+        sys.exit("N, d, p and max must be integers")
+    if N < 2 or N % 2 or d < 1 or p <= 1 or (p - 1) % N:
+        sys.exit("N must be even and at least 2, d positive, and p a prime "
+                 "congruent to 1 mod N")
+    if mx < 1:
+        sys.exit("max must be positive: a non-positive value verifies nothing")
+    try:
+        sol_lines = [ln for ln in open(sys.argv[4]) if ln.startswith("SOL")]
+    except OSError as error:
+        sys.exit(f"cannot read {sys.argv[4]}: {error.strerror or error}")
+    if not sol_lines:
+        sys.exit(f"{sys.argv[4]}: no SOL lines to verify")
+    parsed = []
+    for ln in sol_lines:
+        tokens = ln.split()
+        try:
+            masks = tuple(int(x, 16) for x in tokens[1:])
+        except ValueError:
+            sys.exit(f"malformed SOL line: {ln.strip()!r}")
+        if len(masks) != 3 or any(not 0 <= m < (1 << N) for m in masks):
+            sys.exit(f"SOL line must have three masks using bits below N: {ln.strip()!r}")
+        if any(bin(m).count("1") != d for m in masks):
+            sys.exit(f"each fibre mask must have exactly d={d} bits: {ln.strip()!r}")
+        if masks[0] & masks[1] or masks[0] & masks[2] or masks[1] & masks[2]:
+            sys.exit(f"fibre masks must be disjoint: {ln.strip()!r}")
+        parsed.append(masks)
     g = pow(prim_root(p), (p - 1) // N, p)
     pts = [pow(g, i, p) for i in range(N)]
     seen = set()
     cnt = 0
-    for ln in open(sys.argv[4]):
-        if not ln.startswith("SOL"):
-            continue
-        masks = tuple(int(x, 16) for x in ln.split()[1:4])
+    for masks in parsed:
         key = tuple(sorted(masks))
         if key in seen:
             continue
         seen.add(key)
         S = [mask_to_set(m, N) for m in masks]
-        assert all(len(s) == d for s in S), "size"
-        assert not (masks[0] & masks[1]) and not (masks[0] & masks[2]) and not (masks[1] & masks[2]), "disjoint"
         Z = [locator_p([pts[i] for i in s], p) for s in S]
         dep, beta = dependent(*Z, p)
         Zr = [locator_p([pts[(-i) % N] for i in s], p) for s in S]
