@@ -58,7 +58,14 @@ def extension_globs(extensions: set[str], canonical: set[str]) -> list[str]:
     return sorted(result)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if args:
+        # No arguments are defined; refuse them instead of silently dropping
+        # a mistyped flag (including --dry-run/--help) and rewriting the
+        # generated library surfaces anyway.
+        print("Usage: python3 scripts/update-library-surfaces.py", file=sys.stderr)
+        return 2
     tracked = set(subprocess.check_output(
         ["git", "ls-files", "-z", "--", "ArkLib/*.lean"],
         cwd=ROOT).decode().split("\0")) - {""}
