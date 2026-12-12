@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The timing producer must only record labels the report can render."""
 
+import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -28,6 +30,27 @@ class UnknownTimingLabelTests(unittest.TestCase):
             self.assertIn("Unknown timing label: libary_build", result.stderr)
             self.assertFalse(marker.exists())
             self.assertFalse(results.exists())
+
+
+@unittest.skipUnless(shutil.which("uv"), "timing render requires uv")
+class EmptyTableTests(unittest.TestCase):
+    def test_unknown_labels_only_render_no_timing_data_not_an_empty_table(self):
+        with tempfile.TemporaryDirectory() as directory:
+            results = Path(directory) / "results.jsonl"
+            results.write_text(json.dumps({
+                "label": "bogus", "real": 1, "user": 1, "sys": 0,
+                "exit_code": 0,
+            }) + "\n", encoding="utf-8")
+            env = {key: value for key, value in os.environ.items()
+                   if not key.startswith("BUILD_TIMING_")}
+            result = subprocess.run(
+                ["bash", str(SCRIPT), "render", str(results)],
+                cwd=ROOT, env=env, capture_output=True, text=True, timeout=60,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("No timing data was captured.", result.stdout)
+            self.assertNotIn("| Measurement |", result.stdout)
+            self.assertNotIn("No module was rebuilt", result.stdout)
 
 
 if __name__ == "__main__":
