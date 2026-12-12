@@ -198,6 +198,21 @@ example : True := by sorry
                 tokens = self.tokens(source)
                 self.assertEqual(tokens.count(("admission", "sorry")), 1)
 
+    def test_char_literal_after_a_number_does_not_open_a_phantom_string(self) -> None:
+        # A numeric token ends before `'`, so `1'"'` is the number `1` and
+        # the character literal `'"'` (checked with a custom `syntax` in
+        # scripts/tests/test_lean_lexer.py). Treating the `'` as a prime
+        # suffix left the `"` to open a phantom string that swallowed the
+        # `sorry` below. An identifier ending in a digit (`x1'"'`) is
+        # still a primed name followed by a plain string.
+        for number in ["1", "1e5", "0x1"]:
+            with self.subTest(number=number):
+                source = f"fooChar {number}'\"'\nexample : True := by sorry\n"
+                tokens = self.tokens(source)
+                self.assertEqual(tokens.count(("admission", "sorry")), 1)
+        source = "def x := x1'\"sorry\"\n"
+        self.assertEqual(self.tokens(source), [])
+
     def test_doc_comment_opener_does_not_close_itself(self) -> None:
         # Lean lexes `/--` (and `/-!`) as a doc-comment token and only then
         # scans the body, so the `-/` overlapping the opener in `/--/` does
