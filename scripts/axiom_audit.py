@@ -141,6 +141,29 @@ DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[((?:«[^»]*»|[^\
 NODEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' does not depend on any axioms")
 
 
+def split_axiom_list(text: str) -> set[str]:
+    """Split a printed axiom list on commas outside «…» quoted components.
+
+    A quoted component may contain a comma («custom,axiom»); splitting on
+    every comma invented two bogus forbidden axioms from that one name.
+    """
+    parts: list[str] = []
+    current: list[str] = []
+    quoted = False
+    for char in text:
+        if char == "«":
+            quoted = True
+        elif char == "»":
+            quoted = False
+        if char == "," and not quoted:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append("".join(current))
+    return {part.strip() for part in parts if part.strip()}
+
+
 def main() -> int:
     if sys.argv[1:] not in ([], ["--print-modules"]):
         print("usage: axiom_audit.py [--print-modules]", file=sys.stderr)
@@ -199,7 +222,7 @@ def main() -> int:
 
     reported: dict[str, set[str]] = {}
     for m in DEP_RE.finditer(out):
-        axioms = {a.strip() for a in m.group(2).split(",") if a.strip()}
+        axioms = split_axiom_list(m.group(2))
         # Imported diagnostics can repeat a declaration's report. No later
         # report, including a no-dependency line, may erase a forbidden axiom.
         reported.setdefault(m.group(1), set()).update(axioms)
