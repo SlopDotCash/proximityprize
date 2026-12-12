@@ -141,6 +141,20 @@ class WebNavigationTests(unittest.TestCase):
             REVERT.revert_nav(str(site))
             self.assertEqual(outside.read_text(), original)
 
+    def test_revert_removes_every_nav_block(self):
+        # The CSS-link removal is global, so removing only the first nav
+        # block left a second, unstyled copy behind. A "<divx>" element
+        # inside a block is not a nested div and must not unbalance it.
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            page = site / "page.html"
+            page.write_text(
+                '<link rel="stylesheet" href="global_nav.css">'
+                '<div id="arklib-global-nav"><div>x</div></div>keep'
+                '<div id="arklib-global-nav"><divx>y</divx></div>end')
+            REVERT.revert_nav(str(site))
+            self.assertEqual(page.read_text(), "keepend")
+
     def test_revert_fails_when_a_page_cannot_be_processed(self):
         with tempfile.TemporaryDirectory() as directory:
             site = Path(directory)
