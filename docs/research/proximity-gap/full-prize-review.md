@@ -102,7 +102,13 @@ A [39-support reconstruction](mca-small-sample.md) gives a new written reduction
 
 At 268,435,455 errors in the half-rate code, [unlabeled reconstruction](mca-apolar-reconstruction.md) shows that any 89,478,488 of the error sets of a family exceeding 268,435,456 labels determine its syndrome line. With one marked syndrome given, 19 further supports suffice. When all supports are known, intersecting the spans of their pairwise unions recovers the line. The written result applies to arbitrary grids, and the control recovers all 18 hits on the 64-site example. Existence at production length on a smooth domain remains open.
 
-For varying lengths, [weighted interpolation](linear-mca-occupancy.md) and a [quarter-rate reduction to a fixed rational list](quarter-linear-mca-occupancy.md) give written bounds linear in length at explicit agreement fractions below $\sqrt{R}$ under the characteristic and length hypotheses there. They do not imply a linear bound all the way to capacity.
+For varying lengths, [a per-witness residual intersection](mca-residual-quotient.md)
+gives a written half-rate bound $M<2^{35}n$ at $\lceil14049n/20000\rceil$ agreements
+on every injective prime-field grid, at all positive widths. At length $2^{30}$
+the sharper count is below $2^{50}$, giving safety through **319,491,879**
+errors for $p\ge2^{178}$. It does not settle the $n$ or $2n$ budgets.
+
+The earlier [weighted interpolation](linear-mca-occupancy.md)(linear-mca-occupancy.md) and a [quarter-rate reduction to a fixed rational list](quarter-linear-mca-occupancy.md) give written bounds linear in length at explicit agreement fractions below $\sqrt{R}$ under the characteristic and length hypotheses there. They do not imply a linear bound all the way to capacity.
 
 The [first-prime half-rate reconstruction](half-quartet-exceptional-ratios.md) and [second-prime eighth-rate restrictions](eighth-planar-progress.md) limit the possible equality cases at the lower ends of the named intervals. Their arithmetic tests and the Lean uniqueness theorem do not decide existence. The named intervals below are unchanged.
 

@@ -1,5 +1,23 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Actual intersection length can drop too far on division
+
+At the origin for $A=-U^2+U^6$, $B=TU+T^3$ and the zero solution,
+dividing out the solution graph reduces intersection length from six to
+three. The minimum ordinary order is two. The [residual proof](mca-residual-quotient.md#4-the-residual-inequality)
+uses the smaller tangent-cone bound five, which gives exactly three.
+The [independent verifier](../../../scripts/probes/probe_mca_residual_checks.py)
+checks these lengths by rational elimination.
+
+At $s=0.70245$ the earlier uniform-order numerical test also failed on
+the squarefree quartic for weight intervals $[81/32,41/16]$ and
+$[41/16,83/32]$. The replacement lowers the order according to the third
+denominator derivative. For a repeated linear factor the tentative local
+constant two fails at order four, zero content and a flagged root. The
+pointwise bound uses $8/3$. For a squared quadratic a double root
+guarantees only one discriminant zero, as $U^2+T$ shows. The proof instead
+uses the possible radial orders away from content.
+
 ## 2026-12-12 · Clipping the jet support can change the surviving Taylor orders
 
 For the [mixed cap](mca-quarter-mixed.md#small-failures-of-uncorrected-clipping)
