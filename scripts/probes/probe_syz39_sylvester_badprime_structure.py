@@ -549,12 +549,19 @@ def band_triples(n, k, cap=200):
                 if cnt>=cap: return
 
 def main():
+    import sys, random
+    try:
+        ns = [int(x) for x in sys.argv[1:]] or [13,14,15,16]
+    except ValueError:
+        raise SystemExit("usage: probe_syz39_sylvester_badprime_structure.py [N ...]") from None
+    if any(n < 1 for n in ns):
+        raise SystemExit("n must be positive (mu_n domain order)")
+    if len(set(ns)) != len(ns):
+        raise SystemExit("n values must not repeat an earlier order")
     print("="*80)
     print("SYZ39  bad-prime law + cyclotomic structure of SylvesterInjective  (mu_n domain)")
     print("="*80)
 
-    import sys, random
-    ns = [int(x) for x in sys.argv[1:]] or [13,14,15,16]
     for n in ns:
         k=n//2 if n%2==0 else (n+1)//2  # rate ~1/2
         print(f"\n### n={n} k={k} (mu_n, primes = 1 mod {n}) ###",flush=True)
