@@ -4,11 +4,11 @@
 import argparse
 from math import log
 
-from flint import fmpz_poly
 
 
 def exact_norm(n, exponent):
     """Norm of 1+zeta+zeta^exponent, where zeta has dyadic order n."""
+    from flint import fmpz_poly  # deferred so argument errors need no flint
     d = n // 2
     x = fmpz_poly([0, 1])
     f = (1 + x + x**exponent) % (x**d + 1)
@@ -51,5 +51,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--max-exponent", type=int, default=10)
     args = parser.parse_args()
+    if args.max_exponent < 2:
+        parser.error("--max-exponent must be at least 2")
     for j in range(2, args.max_exponent + 1):
         check(2**j)
