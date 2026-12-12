@@ -106,11 +106,14 @@ def show_top_dependencies(data, limit: int = 10):
     if limit < 0:
         raise ValueError("limit must be non-negative")
     dep_counts = defaultdict(int)
-    for edge in data['edges']:
-        if edge['target'] == 'ArkLib' or edge['target'].startswith('ArkLib.'):
-            dep_counts[edge['target']] += 1
+    # A duplicated edge is still one dependency, and ties break by name
+    # so the list is stable regardless of edge order in the JSON.
+    for source, target in {(edge['source'], edge['target'])
+                           for edge in data['edges']}:
+        if target == 'ArkLib' or target.startswith('ArkLib.'):
+            dep_counts[target] += 1
 
-    sorted_modules = sorted(dep_counts.items(), key=lambda x: x[1], reverse=True)
+    sorted_modules = sorted(dep_counts.items(), key=lambda x: (-x[1], x[0]))
 
     print(f"\nTop {limit} modules by dependency count:")
     print("-" * 50)
