@@ -62,12 +62,19 @@ def compare(sp, cell, excess=0, slope=None, allowance=None, variance=None, missi
 def stopped(key, cell, high, J, E, slope, V, K):
     """Apply a single alternative to the whole regular population of the product."""
     sp = specs[key]
-    m, W, v, c, C = sp
     d, w, q, mu = cell
     assert mu == 3 * d <= high and 0 < E < D and K > 0 and V > 0
     compare(sp, cell, E, slope)
     compare(sp, (d, w, q, high + 1))
     compare(sp, cell, variance=V)
+    terminal_band(sp, cell, high, J, E, V, K, 9 if d == 11 else None)
+
+
+def terminal_band(sp, cell, high, J, E, V, K, center=None):
+    """Low variance, exact degree, grade in [mu, high], excess in [0, E]."""
+    m, W, v, c, C = sp
+    d, w, q, mu = cell
+    assert 3 * d <= mu <= high and min(J, E, V, K) > 0
     z, _, S = prior.source(sp)
     T = m * z
     cost = loss(sp, cell, steps=J)
@@ -81,7 +88,8 @@ def stopped(key, cell, high, J, E, slope, V, K):
     assert tc.rank(last, W1, v1, c1, tilt)[2] == last * z1 - t1
     base = d * D - w + gamma
     H = Q(base, A)
-    center = 9 if d == 11 else H
+    if center is None:
+        center = H
 
     def terminal(e):
         # Enlarge the source using the smallest possible grade reduction.

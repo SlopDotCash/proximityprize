@@ -1,5 +1,45 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · A single uncovered endpoint can underprice the rows
+
+In the [translated coefficient method](mca-center-layers.md), the cost
+after balancing the marks need not increase with the uncovered count.
+The initial proof checked just the upper endpoint. The independent replay
+found lost surplus within 769 primary and 332 companion intervals. The
+replacement checks a quadratic majorant at every integer occupancy and
+both endpoints. It certifies all 2,088 selected boards at 535,950,000
+errors. Continuing at 535,960,000 with the sampled prices exceeded the
+budget in the full branch at nine and eleven heads. That failure concerns
+those prices only.
+
+## 2026-12-12 · Split-prime contacts and integer abc
+
+A congruence at one prime of a cyclotomic field gives no integer triple
+above the effective abc cutoff. The degree-dependent moving-form estimate
+also supplies no numerical contradiction here. The
+[joint norm proof](dyadic-joint-norm.md) instead uses an independent
+divisibility at two for every missing conductor. This strengthens the
+ramification bound and still allows unramified ends.
+**2026-12-12 · A second derivative used only once loses too much.**
+At 723,206,598 half-rate agreements the Middle comparison at
+$(3,9,2,15)$ with lower excess 4341439110 has normalized floor
+$-13843$. Even with a stop at 1450 and the whole grade interval
+15–51, the single price 381 and intercept $64000+9\cdot381$
+give a negative endpoint at contact eight. Retaining the threshold
+at contact ten in the [initial orders](simultaneous-half.md) makes
+both endpoints positive. At 723,206,597 agreements the
+[degree-ten estimate](affine-ten-half.md) fails a separate check
+at grade 36. This refutes the fixed schedule only.
+## 2026-12-12 · Rational square independence still permits every Paley table
+
+For any $m$ prescribed labels at one prime, choose a private auxiliary
+prime for each unordered pair. [The lift construction](paley-square-fibers.md#independent-square-classes-can-carry-every-prescribed-sign-table-from-the-field)
+makes all absolute differences independent modulo rational squares at
+height $p^{O(m)}$, preserving every original residue. Even perfect
+independence on the lift therefore cannot force cancellation at the
+specified prime. The conditional high-moment result fixes its templates
+before varying the prime.
+
 ## 2026-12-12 · Maximum apolar degree still admits a large list
 
 [The sixteenth-rate example](list-full-apolar.md) has a unique
