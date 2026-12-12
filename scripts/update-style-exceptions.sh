@@ -46,7 +46,7 @@ set +e
 } | sort -z -u | LINT_FAILURES="$lint_failures" xargs -0 bash -c '
   ./scripts/lint-style.py "$@"
   status=$?
-  # xargs collapses every nonzero batch exit to 123, so a crashing batch
+  # GNU xargs maps exits 1 through 125 to 123, so a crashing batch
   # (status 2+, e.g. lint-style.py exiting 3 on an unreadable file) was
   # indistinguishable from a batch that merely found style errors (1)
   # and the partial output silently became the new baseline. Record any
@@ -69,6 +69,11 @@ if [[ -s "$lint_failures" ]]; then
   cp "$backup" scripts/style-exceptions.txt
   batch_status="$(head -n 1 "$lint_failures")"
   echo "ERROR: style baseline generation failed: a lint batch exited $batch_status" >&2
+  # Preserve the same abort status on BSD xargs (which exits 1 when
+  # the child exits 255) as on GNU xargs (which exits 124).
+  if (( batch_status == 255 )); then
+    exit 124
+  fi
   exit "$batch_status"
 fi
 
