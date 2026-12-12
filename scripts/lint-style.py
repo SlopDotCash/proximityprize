@@ -120,24 +120,8 @@ def annotate_comments(enumerate_lines):
             (nesting_depth > 0 or line.rstrip().endswith("-/"))
         yield line_nr, line, *rem, in_comment
 
-def _unescaped_quote_count(line):
-    """Count `"` characters not escaped by an odd run of backslashes.
-
-    A quote is escaped only when the run of backslashes immediately before it
-    has odd length: in `"a\\" ++ "b` the middle quote follows two backslashes,
-    so it is unescaped and the line has three unescaped quotes; in `"a\"b"`
-    the middle quote follows one backslash, so it is escaped.
-    """
-    count = 0
-    backslashes = 0
-    for ch in line:
-        if ch == "\\":
-            backslashes += 1
-        else:
-            if ch == '"' and backslashes % 2 == 0:
-                count += 1
-            backslashes = 0
-    return count
+_CHAR_LITERAL_RE = re.compile(r"'(?:\\(?:[\\\"'nrt]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4})|[^\\])'")
+_RAW_STRING_RE = re.compile(r'r(#*)"')
 
 
 def annotate_strings(enumerate_lines):
@@ -147,32 +131,70 @@ def annotate_strings(enumerate_lines):
     and return a list of
     (line_number, line, ..., True/False)
     where lines have True attached when they are in strings.
+
+    The scan is lexical, not a quote count: a `"` inside a `--` line
+    comment, a `/- ... -/` block comment (nested), a character literal
+    (`'"'`), or a raw string does not open or close a string literal.
+    Counting those quotes flipped the state, so a forbidden `set_option`
+    after such a line was classified as string text and escaped ERR_OPT.
+    A line is flagged when it starts inside a string or contains string
+    delimiters/content, so checks skip it as before.
     """
     in_string = False
-    in_comment = False
+    raw_hashes = None  # hashes of an open raw string, if any
+    comment_depth = 0
     for line_nr, line, *rem in enumerate_lines:
-        # ignore comment markers inside string literals
-        if not in_string:
-            if "/-" in line:
-                in_comment = True
-            if "-/" in line:
-                in_comment = False
-        # ignore quotes inside comments
-        if not in_comment:
-            # crude heuristic: if the number of non-escaped quote signs is odd,
-            # we're starting / ending a string literal
-            if _unescaped_quote_count(line) % 2 == 1:
-                in_string = not in_string
-            # if there are quote signs in this line,
-            # a string literal probably begins and / or ends here,
-            # so we skip this line
-            if line.count("\"") > 0:
-                yield line_nr, line, *rem, True
+        flagged = in_string or raw_hashes is not None
+        i = 0
+        while i < len(line):
+            if raw_hashes is not None:
+                close = '"' + raw_hashes
+                j = line.find(close, i)
+                if j < 0:
+                    i = len(line)
+                else:
+                    raw_hashes = None
+                    i = j + len(close)
                 continue
             if in_string:
-                yield line_nr, line, *rem, True
+                if line[i] == "\\":
+                    i += 2
+                elif line[i] == '"':
+                    in_string = False
+                    i += 1
+                else:
+                    i += 1
                 continue
-        yield line_nr, line, *rem, False
+            if comment_depth:
+                if line.startswith("/-", i):
+                    comment_depth += 1
+                    i += 2
+                elif line.startswith("-/", i):
+                    comment_depth -= 1
+                    i += 2
+                else:
+                    i += 1
+                continue
+            if line.startswith("--", i):
+                break
+            if line.startswith("/-", i):
+                comment_depth = 1
+                i += 2
+                continue
+            raw = _RAW_STRING_RE.match(line, i) if line[i] == "r" else None
+            if raw and not (i and (line[i - 1].isalnum() or line[i - 1] in "_'!?")):
+                raw_hashes = raw.group(1)
+                flagged = True
+                i = raw.end()
+                continue
+            if line[i] == '"':
+                in_string = True
+                flagged = True
+                i += 1
+                continue
+            char = _CHAR_LITERAL_RE.match(line, i) if line[i] == "'" else None
+            i = char.end() if char else i + 1
+        yield line_nr, line, *rem, flagged
 
 def set_option_check(lines, path):
     errors = []
