@@ -496,6 +496,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [Common powers](paley-common-powers.md) give the threshold $p^{5/16+\epsilon}$ for two proper generalized geometric progressions of bounded rank with independent linear phases, and for multiplicative convolutions of two sets of bounded multiplicative doubling with separated weights. The ordinary mean on the locator families now has grid threshold $p^{5/32+\epsilon}$ for unrelated shifts. Control of the Fourier costs is still needed for arbitrary subsets.
 
+### 74. Count extreme elliptic traces before averaging over signs
+
+**Proposal.** A nearly sharp fourth moment requires a great many distinct four-site traces near a Hasse endpoint. Quantify the available parameters by expanding an even power of the normalized trace in symmetric powers. Compare this with how widely the labels spread under inversion at each of the four sites.
+
+**Outcome.** [The endpoint estimate](paley-trace-endpoints.md) excludes full signed bias at $(\sqrt p/5,2\sqrt p)$ up to rounding. The gain over the Hasse coefficient there is of order $(\log p)^{-2/3}$. The repeated labels cost $O(p/m^2)$ in the fourth moment and the distinct labels still cost order $\sqrt p$. Thus taking absolute traces loses too much information for balanced small sets.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

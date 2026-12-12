@@ -1,5 +1,26 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Recovering a partition of the three fibres.**
+At the first-prime quarter-rate successor, for a fixed union of
+805,306,362 sites, [Lean proves uniqueness](quarter-partition-interpolation.md)
+if the two scaled Wronskians have a common factor leaving degree
+at most **178,956,969** on each side. The [tangent argument](quarter-cubic-tangent.md)
+needs only 345,131,296 units of common ramification. The [Cauchy test](quarter-cauchy-ramification.md)
+and [Frobenius level](quarter-union-level.md) give further restrictions.
+The latter arguments are written. The existence of a qualifying
+union and pencil is still open.
+
+**2026-12-12 · List sizes near dimension and Paley products.**
+For all four rates and positive widths, [six-error descent](six-error-descent.md)
+bounds the list at $k+3$ by $O(P(\log(n)/n^3+1/p^2))$ for $4\mid n$
+and $n\mid p-1$, where $P=\binom n{k+1}/n$. A [pencil argument](general-extra-agreements.md)
+gives the leading constant at $k+d$ when $d\ge2$ is fixed,
+$n=o(p)$ and $p^{d-1/2}=o(n^d)$. These are written estimates.
+For arbitrary polynomial-size Paley sets, [isolated product equalities](paley-isolated-products.md)
+retain an excess forced by any subpower bias. The [sixth moment](paley-product-upper.md)
+has a Lean convolution proof given the incidence input. The quadratic
+character at small scales remains uncontrolled.
+
 **2026-12-12 · Half-rate linear Grand MCA at 70.245% agreement.**
 [Removing a single solution graph](mca-residual-quotient.md) gives a
 weighted hit inequality for every witness. On any injective prime-field
@@ -8,6 +29,16 @@ $M<2^{35}n$ at $\lceil14049n/20000\rceil$ hits. At $n=2^{30}$ and
 $p\ge2^{178}$ this gives first failure at least **319,491,880**.
 Lean checks the summation, degree-six comparison and budget implications.
 The geometry remains written. Two programs check the finite inequalities.
+
+**2026-12-12 · A gap below full signed bias.**
+For arbitrary $p^{7/20+\epsilon}\le m\le\sqrt p$ rows, the
+[four-site trace estimate](paley-trace-endpoints.md) gives
+$n\Delta^4\le\sqrt p(2-c(m^2/(p\log p))^{2/3})$ with an absolute
+$c>0$. This rules out full bias for $m\sim\sqrt p/5$ and
+$n=\lfloor2\sqrt p\rfloor$ even with both vertex signings.
+Lean checks the finite normalization and transfer inequalities.
+The elliptic and incidence inputs are external. The bound permits
+full bias for two smaller sets.
 
 **2026-12-12 · Short intersections and three tighter list bounds.**
 At $n=2^{30}$ over prime fields $p\ge P_{\rm BLS}$ the new written
