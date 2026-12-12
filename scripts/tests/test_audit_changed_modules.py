@@ -89,6 +89,20 @@ class ParseImports(unittest.TestCase):
         self.assertEqual(audit.parse_imports(text), [
             "ArkLib/Data/Lib.lean", "ArkLib/Data/Int.lean"])
 
+    def test_continuation_stops_at_attribute_and_export_commands(self):
+        # `attribute`/`export`/`@[...]` head commands whose arguments may
+        # name a local declaration; the research-boundary check already
+        # stops its import walk there. Swallowing the tokens invented a
+        # false import edge (`ArkLib/Bar/baz.lean`) with no source file.
+        for command in ("attribute [simp] ArkLib.Bar.baz",
+                        "export ArkLib.Bar (baz)",
+                        "@[simp] ArkLib.Bar.baz"):
+            with self.subTest(command=command):
+                text = ("import ArkLib.Data.Lib\n" + command +
+                        "\ntheorem t : True := trivial\n")
+                self.assertEqual(audit.parse_imports(text),
+                                 ["ArkLib/Data/Lib.lean"])
+
     def test_dot_inside_quoted_component_is_not_a_separator(self):
         self.assertEqual(
             audit.parse_imports("import ArkLib.«Foo.Bar»\nimport ArkLib.Foo.Bar\n"),
