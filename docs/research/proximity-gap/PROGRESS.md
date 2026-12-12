@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Exact sizes and a limit on reallocating sites.**
+The [quarter-rate selections](quarter-locator-reweighting.md) give
+1,074,017,513 and 2,147,714,487 distinct words at the same error
+counts. Both minimum gains are optimal even after redistributing
+sites and keeping any over-budget subfamily of those selections.
+The new counts use all triple and quadruple overlaps. The
+[Lean argument](../../../ArkLib/Research/ProximityGap/Frontier/QuarterExactUnion.lean)
+checks the identities and allocation bound given the finite census
+and exclusivity assumptions. The full list thresholds remain open.
+
 **2026-12-12 · Ramification outside four target values.**
 At the first-prime half-rate successor, every required triangle pencil
 has [at least five branch values](half-branch-escape.md). At least
