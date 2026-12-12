@@ -62,6 +62,14 @@
   for $(52,28,4)$ has margin $-1839284692054880414191919080050$ at
   $204311001$ agreements. These failures concern particular supports.
   They leave open both the exact list size and changes of support.
+## 2026-12-12 · Conditioning a sampled involution
+
+* The [operator and exceptional-map bounds](paley-paired-involutions.md#why-the-sample-sign-does-not-follow)
+  hold with at most twice the constants after conditioning on the more
+  probable value of the negative determinant sign. Its absolute mean is
+  then one. This refutes the inference from just these estimates to a
+  bound on that sign. The conditioned law can lose independence.
+
 ## 2026-12-12 · Repeating projective copies
 
 * For a cubic projection family with power-saving hyperplane concentration,
