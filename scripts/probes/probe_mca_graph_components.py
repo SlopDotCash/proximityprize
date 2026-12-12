@@ -12,14 +12,14 @@ A = 731521000
 primary = (6600, 3013, 1431, 16450000)
 
 
-def third(m, H, W, L, tail=None):
-    V = (m * A - 1) // D
+def third(m, H, W, L, tail=None, *, agreements=A):
+    V = (m * agreements - 1) // D
     src = rank = cnt = 0
     for t in range(V + 1):
         X = min(t, W) if tail is None else min(t, W, tail + V - t)
         N, R = at(m, W, L, t, X)
         cnt += (H + 1 - t) * N
-        src += (H + 1 - t) * N * (m * A - D * t)
+        src += (H + 1 - t) * N * (m * agreements - D * t)
         rank += (H + 1 - t) * R
     print("third", m, (H, V, W, L), cnt, src, rank, src - n * rank)
     assert src > n * rank

@@ -12,7 +12,8 @@ the field size and $P_{\rm BLS}$ for the BLS12-381 scalar prime.
 | $q\le P_{\rm BLS}$ | 520,093,649 | **520,093,628** |
 
 At the BLS scalar prime, [distinguishing pole derivatives](mca-pole-derivative.md)
-improves this further to **520,091,409** by a different use of the spare fibre.
+improves this further to **520,091,245** by placing the common zeros over an
+ordinary quotient point and assigning labels at both poles.
 
 The construction supplies bad scalars for one received pair. A matching
 upper bound on the number of bad scalars at smaller radii remains open.

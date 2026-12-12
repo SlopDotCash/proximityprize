@@ -28,11 +28,12 @@ def need(ok, reason):
 D = ((0,), (-1, 1), (0,))
 
 
-def states(cap):
+def states(cap, dual=False):
     """Each state is the set of possible (path excess, empty, full) triples."""
     layers = []
     current = {frozenset({(0, 0, 0)}): 1}
-    for _ in range(6):
+    for depth in range(6):
+        top = dual and depth == 5
         following = Counter()
         transitions = defaultdict(list)
         for A, na in current.items():
@@ -44,19 +45,20 @@ def states(cap):
                         for g, k, l in B
                         if h == g
                         for e in ((0,) if single else (-1, 1))
+                        if not (top and e == 1)
                         if i + k + (e < 0) <= cap and j + l + (e > 0) <= cap + 2
                     )
                     if exits:
-                        following[exits] += na * nb * (4 if single else 1)
+                        following[exits] += na * nb * ((2 if top else 4) if single else 1)
                         transitions[exits].append((A, B, single))
         layers.append(transitions)
         current = following
     accepted = [A for A in current if any(h == 0 and j == i + 2 for h, i, j in A)]
     total = 2 * sum(current[A] for A in accepted)
-    return compress(layers, accepted, total), [0], total
+    return compress(layers, accepted, total, dual), [0], total
 
 
-def compress(layers, accepted, total):
+def compress(layers, accepted, total, dual):
     """Merge interchangeable states, then verify the entire transition table."""
     classes = {state: 0 for state in accepted}
     result = []
@@ -82,9 +84,10 @@ def compress(layers, accepted, total):
         classes = child
     need(len(classes) == 1 and set(classes.values()) == {0}, "leaf")
     counts = {0: 1}
-    for layer in reversed(result):
+    for depth, layer in enumerate(reversed(result)):
+        choices = 2 if dual and depth == 5 else 4
         counts = {
-            c: sum(counts[a] * counts[b] * (4 if flag else 1) for a, b, flag in triples)
+            c: sum(counts[a] * counts[b] * (choices if flag else 1) for a, b, flag in triples)
             for c, triples in layer.items()
         }
     need(2 * counts[0] == total, "compression changed count")
@@ -92,13 +95,13 @@ def compress(layers, accepted, total):
 
 
 @cache
-def differences(a, b):
-    return Counter(x - y for x in D[a] for y in D[b])
+def differences(a, b, restricted):
+    return Counter(x - y for x in D[a] for y in D[b] if not restricted or (x != 1 and y != 1))
 
 
-def collision_count(cap):
+def collision_count(cap, dual=False):
     """Ordered pairs of feasible orientation vectors agreeing in phase and formal derivative."""
-    layers, accepted, mass = states(cap)
+    layers, accepted, mass = states(cap, dual)
 
     def convolve(total, left, right):
         """Convolution on Z/256 x Z/2. Use a carry-free product for dense tables."""
@@ -127,9 +130,9 @@ def collision_count(cap):
                     total[i, j] += n
 
     @cache
-    def node(j, w, r, s, A, B):
+    def node(j, w, r, s, A, B, restricted=False):
         out = Counter()
-        for delta, mult in differences(r, s).items():
+        for delta, mult in differences(r, s, restricted).items():
             if (w + delta) % 2:
                 continue
             u = (w + delta) // 2
@@ -147,17 +150,17 @@ def collision_count(cap):
         return out
 
     @cache
-    def below(j, w, A, B):
+    def below(j, w, A, B, ban=None):
         out = Counter()
         layer = layers[(j & -j).bit_length() - 2]
         for C, E, r in layer[A]:
             for F, G, s in layer[B]:
                 if (w + r + s) % 2:
                     continue
-                left = node(j // 2, w, r, s, C, F)
+                left = node(j // 2, w, r, s, C, F, ban == 32)
                 if not left:
                     continue
-                right = node(128 - j // 2, -w, r, s, E, G)
+                right = node(128 - j // 2, -w, r, s, E, G, ban == 96)
                 if not right:
                     continue
                 if j == 64:
@@ -170,7 +173,19 @@ def collision_count(cap):
                     convolve(out, left, right)
         return out
 
-    pairs = sum(node(64, 0, True, True, A, B)[0, 0] for A in accepted for B in accepted)
+    # Below the two top nodes all signs are free. Keep the signed root
+    # carries here so that no sign symmetry is needed across a restriction.
+    def energy(ban):
+        return sum(
+            mult * below(64, w, A, B, ban)[-96 * w % 256, w % 2]
+            for A in accepted
+            for B in accepted
+            for w, mult in ((-1, 1), (0, 2), (1, 1))
+        )
+
+    pairs = energy(32 if dual else None)
+    if dual:
+        need(pairs == energy(96), "second pole")
     node.cache_clear()
     below.cache_clear()
     return mass, pairs
@@ -334,13 +349,26 @@ def main():
     )
     lower = (3 * n - e) // 2
     prime_rows(lower)
-    size = (lower - tail + 511) // 512
+    first = (lower - tail + 511) // 512
+    r = B // first + 1
+    need(r * first > B and (r - 1) * first**2 < P and M // r == 2288, "single-pole packing")
+    print("single-pole size", first, "shifts", r, "gain", M // r, flush=True)
+    n, e = collision_count(7, dual=True)
+    print("restricted orientations", n, "ordered collisions per pole", e, flush=True)
+    need(
+        n == 23125839625857636375866681264198123520 and e == 23224916803846013329711220740532994048,
+        "restricted pair count",
+    )
+    lower = (3 * n - e) // 2
+    size = (2 * (lower - tail) + 511) // 512
     shifts = B // size + 1
     gain = M // shifts
-    need(shifts * size > B and (shifts - 1) * size**2 < P and shifts * gain <= M, "shift packing")
-    need(gain == 2288, "target")
+    need(
+        shifts * size > B and (2 * shifts - 1) * size**2 < P and shifts * gain <= M, "shift packing"
+    )
+    need(gain == 2452, "target")
     print(
-        "distinct in one class",
+        "combined size in one phase",
         size,
         "shifts",
         shifts,
