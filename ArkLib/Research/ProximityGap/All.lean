@@ -987,6 +987,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyTranslateInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslatedArrays
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslationEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyVirtualSign
+import ArkLib.Research.ProximityGap.Frontier.PaleyWeightedTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyWorstShiftFloor
 import ArkLib.Research.ProximityGap.Frontier.PartitionOriginCertificate
 import ArkLib.Research.ProximityGap.Frontier.PencilAutocorrEnergyMaxBridge
