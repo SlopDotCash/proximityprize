@@ -503,6 +503,11 @@ import ArkLib.Research.ProximityGap.Frontier.ExceptionalDyadicTriple
 import ArkLib.Research.ProximityGap.Frontier.ExceptionalHeadLayout
 import ArkLib.Research.ProximityGap.Frontier.ExceptionalHeadLocatorMass
 import ArkLib.Research.ProximityGap.Frontier.ExceptionalHeadMass
+import ArkLib.Research.ProximityGap.Frontier.ExchangeBudget
+import ArkLib.Research.ProximityGap.Frontier.ExchangeMarkings
+import ArkLib.Research.ProximityGap.Frontier.ExchangePairs
+import ArkLib.Research.ProximityGap.Frontier.ExchangeSubsets
+import ArkLib.Research.ProximityGap.Frontier.ExchangedColumns
 import ArkLib.Research.ProximityGap.Frontier.ExplainableAmalgamation
 import ArkLib.Research.ProximityGap.Frontier.ExplicitFirstOrderCutBudgets
 import ArkLib.Research.ProximityGap.Frontier.F6CliffInstantiationJohnson
@@ -1350,6 +1355,8 @@ import ArkLib.Research.ProximityGap.Frontier.SimultaneousSupportGaussian
 import ArkLib.Research.ProximityGap.Frontier.SimultaneousSupportParity
 import ArkLib.Research.ProximityGap.Frontier.SimultaneousSupportRank
 import ArkLib.Research.ProximityGap.Frontier.SingleCosetTripleSignatures
+import ArkLib.Research.ProximityGap.Frontier.SixCrossingCounts
+import ArkLib.Research.ProximityGap.Frontier.SixCrossingSets
 import ArkLib.Research.ProximityGap.Frontier.SixSplitListWitness
 import ArkLib.Research.ProximityGap.Frontier.SixSplitPencil
 import ArkLib.Research.ProximityGap.Frontier.SixteenCosetListLower
