@@ -75,5 +75,21 @@ class DocsIntegrityAnchorTests(unittest.TestCase):
         self.assertIn("#fenced-heading", errors[0])
 
 
+    def test_heading_slug_uses_rendered_text(self):
+        slug = self.checker.heading_slug
+        self.assertEqual(slug("Fish &amp; Chips"), "fish--chips")
+        self.assertEqual(slug("Foo &lt;Bar&gt;"), "foo-bar")
+        self.assertEqual(slug("&#39;Quoted&#39;"), "quoted")
+        self.assertEqual(slug("Cafe\u0301 Menu"), "cafe\u0301-menu")
+        self.assertEqual(slug("A\tB"), "a-b")
+
+    def test_duplicate_heading_suffixes_skip_taken_anchors(self):
+        guide = self.root / "docs" / "guide.md"
+        guide.write_text("# Foo\n\n# Foo\n\n# Foo 1\n\n# Foo\n",
+                         encoding="utf-8")
+        self.assertEqual(self.checker.markdown_anchors(guide),
+                         {"foo", "foo-1", "foo-1-1", "foo-2"})
+
+
 if __name__ == "__main__":
     unittest.main()
