@@ -2,6 +2,8 @@
 
 The full prime-field Paley discrepancy conjecture has a test involving one set size, inside a single prescribed interval. The inputs can instead all be chosen from the nonzero squares. There is no external partner or sign vector to choose. It asks for a row at an original point of the set.
 
+The [one-sided refinement](paley-one-sided.md) removes the second inequality in (1) and permits certain exclusions of subsets.
+
 For odd primes write $K(x,y)=\chi(x+y)$, with $\chi(0)=0$. The following statements are equivalent.
 
 1. For each $\epsilon>0$ some $\delta>0$ gives relative discrepancy at most $p^{-\delta}$ on all pairs of subsets of size at least $p^\epsilon$, for all sufficiently large primes.
