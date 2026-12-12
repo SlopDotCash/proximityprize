@@ -33,8 +33,8 @@ The new upper bound is a computer-assisted written proof.
 **2026-12-12 · Uncovered sites in Grand MCA.**
 [Interpolation outside the rich cores](mca-uncovered.md) raises
 the written second-prime first-failure floors at half and quarter
-rate to **313,965,901** and **535,815,532**. The integer verifier
-checks 582 intervals including 779,418 endpoints. Lean checks the
+rate to **313,969,030** and **535,829,461**. The integer verifier
+checks 588 intervals including 785,450 endpoints. Lean checks the
 weighted miss count and the final algebraic allocation. The graph
 geometry and its application to the event remain written.
 

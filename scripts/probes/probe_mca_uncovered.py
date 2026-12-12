@@ -18,7 +18,8 @@ def shape(W, d, min_plane, row_cost):
 
     step = gap(1) - gap(0)
     assert step > 0
-    s = max(min_plane, v, 1 - gap(0) // step)
+    s = max(min_plane, v, 1 + (-gap(0)) // step)
+    assert s == max(min_plane, v) or gap(s - 1) <= 0
     assert gap(s) > 0
     return s, v
 
@@ -136,6 +137,31 @@ def determinant(t, d, C, j, S, z):
     assert low > S
 
 
+def allocate(lines, room, S, v, lower, base):
+    """Eliminate the value price, then check integer candidates directly."""
+    assert S > 0 and v > 0
+    upper = (room - base * v) // S
+    for b, g, slope, offset, lo, hi in lines:
+        for m in (lo, hi):
+            # beta <= (room-alpha*S)/v implies den*alpha >= val.
+            den = g * (m * v - b * S)
+            val = (slope * m + offset) * v - b * g * room
+            if den > 0:
+                lower = max(lower, up(val, den))
+            elif den < 0:
+                upper = min(upper, val // den)
+            else:
+                assert val <= 0
+    for alpha in range(lower, min(lower + v, upper + 1)):
+        beta = base
+        for b, g, slope, offset, lo, hi in lines:
+            m = hi if slope > g * alpha else lo
+            beta = max(beta, up((slope - g * alpha) * m + offset, g * b))
+        if alpha * S + beta * v <= room:
+            return alpha, beta
+    raise AssertionError("no verified prices in candidate range")
+
+
 def check(rate, e, K, r, R, l, y):
     t, d = N - e, N // rate - 1
     C = t - 1 - e // K
@@ -159,17 +185,11 @@ def check(rate, e, K, r, R, l, y):
         for tier in thresholds(rate, j, O) + [None]:
             intervals += 1
             J = min(j * (e + 1), N + (j - 1) * O)
-            alpha = max(25, 4 * v + a, B + v)
-            beta = max(y, K, s - S)
             lines = []
 
-            def add(b, g, coef, offset, lo, hi, S=S, lines=lines):
-                nonlocal alpha
-                if lo > hi:
-                    return
-                if hi == S:
-                    alpha = max(alpha, up(coef, g))
-                lines.append((b, g, coef, offset, lo, hi))
+            def add(b, g, coef, offset, lo, hi, lines=lines):
+                if lo <= hi:
+                    lines.append((b, g, coef, offset, lo, hi))
 
             def det(z, max_b, max_m, j=j, terms=terms):
                 for lo, hi, g, Bc, Cc, weight in determinant(t, d, C, j, max_m, z):
@@ -209,9 +229,8 @@ def check(rate, e, K, r, R, l, y):
                         add(b, min(d, g), polar * min(d, g) + H, E, b, min(S, s2))
                     den = min(d, g + D)
                     add(b, den, polar * den + H + D * b2, E + D * b * s2, b, S)
-            for b, g, slope, offset, lo, hi in lines:
-                m = hi if slope > g * alpha else lo
-                beta = max(beta, up((slope - g * alpha) * m + offset, b * g))
+            room = 2 * N - J - (s - S) * (B - v)
+            alpha, beta = allocate(lines, room, S, v, max(25, 4 * v + a, B + v), max(y, K, s - S))
             for b, g, slope, offset, lo, hi in lines:
                 for m in (lo, hi):
                     assert slope * m + offset <= g * (alpha * m + beta * b)
@@ -249,5 +268,5 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run with assertions enabled")
     assert P // 2**128 == 2 * N
-    assert check(2, 313965900, 146000, 233, 401, 11, 316) == 2147474537
-    assert check(4, 535815531, 50000, 142, 240, 7, 191) == 2147482414
+    assert check(2, 313969029, 146000, 233, 401, 11, 317) == 2147483022
+    assert check(4, 535829460, 50000, 142, 240, 7, 191) == 2147483512
