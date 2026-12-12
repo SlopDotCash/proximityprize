@@ -31,7 +31,39 @@ try:
     statements = ast.parse(registry.read_text(encoding="utf-8")).body
 except (OSError, SyntaxError, ValueError) as error:
     raise SystemExit(f"Cannot parse certificate registry: {error}") from None
+REGISTRY_NAMES = {"NEXP", "RECORDS", "RECORDS_LOOSE"}
+
+
+def check_nested_mutations(stmt):
+    """The literal reader handles only direct top-level stores and calls."""
+    direct = []
+    if isinstance(stmt, ast.Assign):
+        direct = stmt.targets
+    elif isinstance(stmt, (ast.AnnAssign, ast.AugAssign)):
+        direct = [stmt.target]
+    elif isinstance(stmt, ast.Expr):
+        direct = [stmt.value]
+    elif isinstance(stmt, ast.Delete):
+        direct = stmt.targets
+    for node in ast.walk(stmt):
+        if node in direct:
+            continue
+        if isinstance(node, (ast.Name, ast.Subscript)) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            base = node
+            while isinstance(base, ast.Subscript):
+                base = base.value
+            if isinstance(base, ast.Name) and base.id in REGISTRY_NAMES:
+                raise SystemExit("Unsupported nested certificate registry mutation: "
+                                 "use a top-level literal assignment.")
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            base = node.func.value
+            if isinstance(base, ast.Name) and base.id in REGISTRY_NAMES:
+                raise SystemExit("Unsupported nested certificate registry mutation: "
+                                 "use a top-level append or extend.")
+
+
 for stmt in statements:
+    check_nested_mutations(stmt)
     # `RECORDS.append(record)` and `RECORDS.extend([...])` define the same
     # registry rows as `RECORDS += [...]`; ignoring either would publish
     # stale rows. Every other mutation of the registry lists is refused
@@ -104,7 +136,7 @@ for stmt in statements:
                 if isinstance(existing, (list, tuple)) and isinstance(literal, (list, tuple)):
                     values[target.id] = type(existing)([*existing, *literal])
                 elif existing is None:
-                    values[target.id] = literal
+                    raise SystemExit(f"Certificate registry {target.id} is undefined before +=")
                 else:
                     try:
                         values[target.id] = existing + literal
@@ -114,7 +146,7 @@ for stmt in statements:
                         ) from None
             else:
                 values[target.id] = literal
-missing = {"NEXP", "RECORDS", "RECORDS_LOOSE"} - values.keys()
+missing = REGISTRY_NAMES - values.keys()
 if missing:
     raise SystemExit(
         f"Certificate registry {registry} does not define: {', '.join(sorted(missing))}")

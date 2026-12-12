@@ -11,7 +11,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from frontier_search import search, parse_range  # noqa: E402
+from frontier_search import search, parse_range, window_geometry  # noqa: E402
 from mirror import BUDGET  # noqa: E402
 
 
@@ -48,29 +48,59 @@ if __name__ == '__main__':
     ap.add_argument('--hdiv', type=int, default=256)
     ap.add_argument('--pmax', type=int, default=6)
     a = ap.parse_args()
+    if a.rate < 1:
+        ap.error('RATE must be positive: rate 0 divides by zero')
     if a.pmax < 0:
         ap.error('--pmax must be non-negative: a negative value checks no levels')
+    if a.lo < 0:
+        ap.error('LO must be non-negative: it is an error count')
     if a.lo >= a.hi:
         ap.error('LO must be below HI: LO is feasible and HI is infeasible')
-    order = [int(x) for x in a.order.split(',')]
-    if not order or any(not 0 <= p <= a.pmax for p in order):
-        ap.error('--order entries must be levels in 0..--pmax')
+    if a.dv1 < 0 or a.dv2 < 0:
+        ap.error('--dv1/--dv2 must be non-negative: a negative drop searches nothing')
+    if a.hdiv < 1:
+        ap.error('--hdiv must be positive: hdiv 0 divides by zero')
+    try:
+        order = [int(x) for x in a.order.split(',')]
+    except ValueError:
+        ap.error('--order must be comma-separated levels')
+    if len(order) != a.pmax + 1 or any(v != i for i, v in enumerate(sorted(order))):
+        ap.error('--order must list every level 0..--pmax exactly once: '
+                 'a repeated level re-searches it and a missing level '
+                 'bisects on a subset while claiming the full frontier')
     for name, spec in (('--r1', a.r1), ('--u1', a.u1), ('--r2', a.r2), ('--u2', a.u2)):
         try:
             values = parse_range(spec)
         except ValueError as error:
             ap.error(str(error))
-        if not values:
-            ap.error(f'{name} range {spec!r} is empty: a reversed range searches nothing')
+        if name in ("--r1", "--r2") and 0 in values:
+            ap.error(f'{name} orders must be positive')
     lo, hi = a.lo, a.hi
+    try:
+        window_geometry(a.rate, lo, a.hdiv)
+        window_geometry(a.rate, hi, a.hdiv)
+    except ValueError as error:
+        ap.error(str(error))
+    # Adjacent endpoints run no bisection steps. Verify the bracket even
+    # then, before reporting a result or printing intermediate probes.
+    if not feasible(a.rate, lo, a, order, verbose=False)[0]:
+        ap.error("LO has no certificate in the requested search")
+    if feasible(a.rate, hi, a, order, verbose=False)[0]:
+        ap.error("HI has a certificate in the requested search")
     while hi - lo > 1:
         mid = (lo + hi) // 2
-        ok, _ = feasible(a.rate, mid, a, order)
+        try:
+            ok, _ = feasible(a.rate, mid, a, order)
+        except ValueError as error:
+            ap.error(str(error))
         print(f'e={mid:,}: {"feasible" if ok else "infeasible"}', flush=True)
         if ok:
             lo = mid
         else:
             hi = mid
-    print(f'frontier: largest feasible {lo:,}, smallest infeasible {hi:,}', flush=True)
-    ok, rows = feasible(a.rate, lo, a, list(range(a.pmax + 1)))
+    ok, rows = feasible(a.rate, lo, a, range(a.pmax + 1))
+    if not ok:
+        ap.error("final level verification failed")
+    print(f'frontier: certificate found at {lo:,}, none found at {hi:,} in this search',
+          flush=True)
     print('final check at', lo, 'all levels:', ok, flush=True)
