@@ -151,7 +151,12 @@ def parse_frontmatter(
     block = text[4:end]
     fields: dict[str, str] = {}
     for line in block.splitlines():
-        if not line or line.startswith(" ") or ":" not in line:
+        # Only a top-level `key: value` line is a field: a tab-indented
+        # line is nested (and tab indentation is invalid YAML), and a
+        # `- `/`#` line is a list item or comment. Counting a nested
+        # tab-indented `bibkey:` as the page bibkey lets a page with no
+        # top-level bibkey pass the mismatch check.
+        if not line or line[0] in " \t-#" or ":" not in line:
             continue
         key, value = line.split(":", 1)
         key = key.strip()
