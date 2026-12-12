@@ -60,7 +60,8 @@ theorem affine_pair_from_decode_family_implies_improves
         (fun i => v₁.eval (domain i) - u 1 i) γ x = 0 := by
   intro γ hγ
   obtain ⟨d, hd⟩ := hdec γ hγ
-  exact affineCaptured_improve h₀ h₁ (d.affineCaptured (hd.trans (hpin γ hγ)))
+  exact affineCaptured_improve (domain := domain) (k := k) (δ := δ)
+    (u := u) (γ := γ) (ab := (v₀, v₁)) h₀ h₁ (d.affineCaptured (hd.trans (hpin γ hγ)))
 
 /-- **K4 cell card bound from an unconditional affine pinning family.**  A cell whose bad scalars
 are decoded by a family pinned to a single affine pencil `(v₀, v₁)` (degrees `< k`) has at most
