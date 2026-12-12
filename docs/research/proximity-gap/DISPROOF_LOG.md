@@ -1,5 +1,15 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Rank sequences without actual hits
+
+The [full-span example](hermite-hilbert-obstruction.md) passes
+the six half-rate rank tests although no centre gives even two
+hits per trajectory. Keeping [the individual hit polynomials](hit-polynomial-rank.md)
+in the determinant rules out the proposed quadratic explanation at
+722,000,000 agreements. Separately, the omitted-region formula for
+[tilted supports](tilted-sixteenth.md) fails without its guard. The
+small substitution matrix has rank 175 instead of the predicted 191.
+
 ## 2026-12-12 · Reusing a tangent degree at distinct roots
 
 A fixed direction can occur in several different fibres of a moving

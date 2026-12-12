@@ -28,7 +28,11 @@ lowers both minimum budgets.
 ## New tests from simultaneous interpolation
 
 [Hermite trajectory rank](hermite-trajectory-rank.md) controls the degrees
-of independent equations that retain contact at every site. The
+of independent equations that retain contact at every site. Counting
+[successive degree layers](hermite-layers.md) constrains common factors
+with multiplicity. [All multiplicities alone](hermite-hilbert-obstruction.md)
+can miss compatibility with a single centre, which motivates retaining
+[the polynomial of the marked hits](hit-polynomial-rank.md). The
 [kernel obstruction](kernel-slicing.md) limits the reach of this method
 at low derivative order. The [tangent frame](normal-frame.md) treats
 the half-rate phase-one word through order 40. [Dividing out the
@@ -165,7 +169,7 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 | 1/2 | 350,571,825 | 524,287,967 |
 | 1/4 | 599,660,971 | 794,820,609 |
 | 1/8 | 763,069,667 | 931,135,489 |
-| 1/16 | 869,444,365 | 1,002,438,657 |
+| 1/16 | 869,444,372 | 1,002,438,657 |
 
 The [length bands](trace-bands.md) have Lean proofs for the local
 polynomial blocks. [Trace reconstruction](trace-half.md) gives an
@@ -226,7 +230,9 @@ cubics leaves room for a larger support in the [last quotient](decreasing-cap.md
 The [strict graph calculation](strict-graph.md) supplies the small-degree case.
 The [occupied-site inequality](occupied-sites.md) bounds the population
 of a single equation under additional hypotheses on its separant.
-The [sixteenth-rate Hermite proof](hermite-sixteenth.md) chooses the
+The [tilted support at sixteenth rate](tilted-sixteenth.md) distinguishes
+the remaining three grades and gives a polynomial lift of the signed
+quotient comparison. The [Hermite proof](hermite-sixteenth.md) chooses the
 shift separately for each retained factor. In the [prior bound](dual-sixteenth.md),
 four remaining equations use
 contact-dependent orders and the derivative discount. A [last-slot

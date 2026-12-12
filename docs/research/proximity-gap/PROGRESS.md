@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Degree layers and signed quotients.**
+The [sixteenth-rate tilted support](tilted-sixteenth.md) increases
+the written first-failure floor to 869,444,372 for $n=2^{30}$ on all
+injective prime-field grids with $p\ge P_{\rm BLS}$ and positive width.
+At half rate [counting degree layers](hermite-layers.md) reduces the
+common-factor caps from $(82,46,10)$ to $(60,24,6)$ for all
+height-bounded multiplicity-40 list equations at the stated cutoff.
+Lean checks the degree accounting and final numerical implications.
+The full threshold and end-to-end Lean proof remain open.
+
 **2026-12-12 · Signed cancellation past the correction threshold.**
 The [global divisor list argument](paley-divisor-lists.md) uses
 truncated Vojta and Dirichlet nonvanishing at the specified prime.
