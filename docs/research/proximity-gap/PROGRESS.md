@@ -89,6 +89,14 @@ same for more than 549,310,464 matches on 134 fibers, covering
 fewer than 4,340,116 hits outside them. Lean checks the power
 obstruction and the dimension arithmetic. The trace exclusions
 use an external exact verifier.
+The [rotation argument](mca-primitive.md) gives the same exact
+crossing for one ball of signed changes in the nonpole hit sets,
+with arbitrary center and radius 2,099,604 in half the sum of
+absolute differences. The ordinary presentation is still assumed.
+An individual nonconstant rotation quotient contributes less than
+96% of the budget irrespective of the ball. Lean checks the
+[interpolation and allocation inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaPrimitive.lean).
+The recovery proof and tree estimates are external.
 The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
