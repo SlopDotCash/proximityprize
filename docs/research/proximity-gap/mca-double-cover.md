@@ -4,7 +4,8 @@ Assume nine bad labels occur at seven errors in dimension sixteen on
 32 distinct sites, in characteristic different from two. Use the
 [degree-one reduction](apolar-degree-one.md#the-exceptional-length-32)
 over an algebraic closure. The following are necessary conditions.
-They do not settle existence at budget eight.
+The [two-triangle argument](mca-quartic-triangles.md) uses them to
+exclude nine labels at budget eight.
 
 * The supports define a **connected** multigraph. Its vertex of degree
   six meets six different neighbours. Pairs of other vertices meet in

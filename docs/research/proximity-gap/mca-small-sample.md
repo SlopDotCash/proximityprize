@@ -1,8 +1,8 @@
-# A half-rate predecessor line from 47 unlabelled supports
+# A half-rate predecessor line from 39 unlabelled supports
 
 Let $n=2^{30}$, $k=n/2$, $e=n/4-1=3l=268435455$ and $l=89478485$.
 If a received pair on **any injective grid** gives $M\ge e+2$ bad
-scalars at $e$ errors, some **at most 47** of its error sets suffice
+scalars at $e$ errors, some **at most 39** of its error sets suffice
 to reconstruct its projective syndrome line by linear algebra over
 the original field. No scalar labels or syndrome entries are needed.
 One may distinguish the roles of the sets by ordering the sample.
@@ -193,19 +193,46 @@ We allow $i=k$. Call the indices satisfying (5) good.
 
 ## 4. Recovering the contracted vector
 
-Keep $0,k$ and sample 35 good indices. They can be chosen so that
+For $R\ge4$ first choose three auxiliary indices other than $j$
+all omitting some $x_0\in D_j$. We can require that the set $Y$
+of sites in $D_j$ omitted by at least two of these three has size
+at least $2l+1$. To see this, the average $\mu$ of $b_i$ over
+the indices other than $j$ is at most $e(l-1)/(M-1)<l$. For
+$x\in D_j$ let $I_x$ be the indices omitting $x$. The weighted
+mean of the averages of $b_i$ on $I_x$, with weights $|I_x|$, is
+$$
+          \frac{\sum_i b_i(e-b_i)}{\sum_i(e-b_i)}
+                 =\mu-\frac{\operatorname{Var}(b_i)}{e-\mu}<l .
+$$
+Choose $x_0$ giving an average below $l$. Put $q=|I_{x_0}|\ge2l+2$.
+At each $y\in D_j$ the number $a$ of indices in $I_{x_0}$ omitting
+$y$ is at least $q-l+1>q/2$. For a uniform triple of distinct
+indices from this set the probability of at least two omissions is
+$$
+           \frac{a}{q}+\frac{a(q-a)(2a-q)}{q(q-1)(q-2)}.
+$$
+Summing the first term alone gives expected size greater than $2l$.
+Choose such a triple before sampling the remaining supports.
+Every outside $i$ omits a site of $Y$ because
+$b_i\le\min(s,R-3)\le(e-3)/2$.
+
+Keep $0,k$ and sample 33 good indices. They can be chosen so that
 
 1. $H_k$ and the sampled $H_i$ have no common projective zero,
 2. the sampled $E_i$ cover $B_0$,
-3. each $x\in D_j$ is omitted by at least two distinct sampled indices.
+3. each $x\in D_j\setminus Y$ is omitted by at least two distinct
+   sampled indices.
 
-Indeed put $p=(l+1)/(33e/50)$. For uniform sampling without replacement,
-any $r$ specified draws all belonging to a subset of size at most $l+1$
-has probability at most $p^r$. Use (3) on fewer than $e$ roots,
-the occurrence cap on at most $e$ sites in $B_0$, and the union
-bound over 35 choices of the possible exceptional draw at each site
-of $D_j$. The total failure probability is at most
-$2e p^{35}+35e p^{34}<1$.
+Indeed $\deg H_k+|B_0|=2R-b_k-|G_k|-3\le e$. In the large-overlap
+case use $b_k\ge l-10$ and $R\le2l-e/10000$. In the other case
+use $b_k+|G_k|/3\ge l+R/9-10$ and $R\le2l+10$, giving an upper
+bound of $17R/9-l+7<e$. Put $p=(l+1)/(33e/50)$. For uniform
+sampling without replacement the probability of any $r$ specified
+draws all belonging to a subset of size at most $l+1$ is at most
+$p^r$. Apply (3) to the roots of $H_k$, use the occurrence cap on
+$B_0$, then allow 33 choices of the possible exceptional draw at
+each of the at most $l-1$ sites in $D_j\setminus Y$. The total
+failure probability is at most $e p^{33}+33(l-1)p^{32}<1$.
 
 Any proposed common contracted vector has unique lifts $w_i'$ on
 the sampled $B_i$, giving forms $H_i'$ by (2). On $E_i$ the entries
@@ -221,20 +248,16 @@ multiple of $w_0$, proving one-dimensionality.
 
 ## 5. Recovering the original line
 
-The following step works from a common contracted line and any panel
-of indices omitting each site in $D_j$ at least twice. In the $R=3$
-case choose 35 further distinct indices among all except $j$. Such
-a panel exists by $35e(l/(M-1))^{34}<1$. In the other case use the
-panel from section 4.
+For $R=3$, take two outside indices. Their supports are disjoint
+from $U$ because $|D_i\cap U|\le0$. Use the contracted line already
+recovered from $0$ and one outside index. Lift a nonzero vector from
+it to both outside supports and divide each coefficient by $f_j(x)$.
+There are no missing coordinates on $D_j$. The two resulting full
+syndromes span the original line. This case needs just four supports.
 
-Choose any $x_0\in D_j$. For each panel index $i$ fix a site
-$y_i\in D_j\setminus D_i$. Add nine auxiliary indices, all omitting
-$x_0$, such that each $y_i$ is also omitted by at least two of them.
-There are at least $M-l$ indices omitting $x_0$, and at most half
-contain any fixed $y_i$. For nine independent draws the chance that
-fewer than two omit a given $y_i$ is at most $10/512$. The chance
-of a repetition is at most $36/(M-l)$. The sum of this and
-$35\cdot10/512$ is below one. The panel and auxiliaries may overlap.
+For $R\ge4$ use the auxiliary triple and the 33-member panel above.
+For each panel member $i$ choose $y_i\in Y\setminus D_i$.
+The two groups may overlap.
 
 Choose a nonzero vector on the contracted line. For every panel and
 auxiliary index lift it on $B_i$ and divide each coefficient by
@@ -259,12 +282,12 @@ line. Every $V(x)$ is nonzero.
 Change the scalar coordinate so that $a_i=z_i(x_0)$ on the auxiliary
 indices. At $y_i$ two auxiliary values now determine an affine
 function with nonzero slope. Invert it on $z_i(y_i)$ to recover
-the panel parameter. Then at every $x\in D_j$ two panel values
-determine $A(x),V(x)$ in the new coordinate. The vectors $p_b+\operatorname{syn}(A)$ and $\operatorname{syn}(V)$ span the desired line. In all we used at most $3+35+9=47$ supports.
+the panel parameter. At every $x\in D_j$ there are two auxiliary values if $x\in Y$
+and two panel values otherwise. They determine $A(x),V(x)$ in the new coordinate. The vectors $p_b+\operatorname{syn}(A)$ and $\operatorname{syn}(V)$ span the desired line. In all we used at most $3+33+3=39$ supports.
 
 A search can loop over ordered samples and perform these tests. Reject
 failed ranks or inconsistent interpolation. On any resulting line
 check the actual number of projective hits by intersecting with
 support spans and excluding containment, as in the earlier reconstruction.
 The existence of a good sample makes this search complete. It supplies
-no guarantee that a randomly selected 47 supports would suffice.
+no guarantee that a randomly selected 39 supports would suffice.

@@ -180,9 +180,9 @@ for $0\le B\le9$, the first failure is
 $$
                          \min(B,a)
 $$
-**except possibly** at $n=32,k=16,B=8$, where the only possibilities
-are seven and eight. The statement combines the cubic classification
-above with earlier bounds. Its proof does not assume that the field
+at every positive width, including $n=32,k=16,B=8$ by the
+[overlapping-triangle exclusion](mca-quartic-triangles.md). The statement
+combines written proofs and finite computation with earlier bounds. Its proof does not assume that the field
 is prime.
 
 For $k=1$ the [constant-code classification](sixteen-mca-constants.md)
@@ -203,5 +203,6 @@ the apolar bound has $S_e=5,m_e=3$ and gives at most seven labels.
 The spike gives eight at seven errors. At seven errors the apolar
 bound has $S_e=3,m_e=3$ and gives at most nine. At eight errors the
 two-head construction gives eighteen. Thus $B=7$ and $B=9$ are
-settled. The undecided question at $B=8$ is exactly whether nine
-labels can occur at seven errors on the supplied smooth grid.
+settled. At $B=8$ the [two triangles](mca-quartic-triangles.md)
+exclude nine labels at seven errors on every supplied smooth grid.
+That gives the same first failure of eight errors.

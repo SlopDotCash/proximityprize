@@ -206,6 +206,30 @@ def check_obstruction(p, k):
     )
 
 
+def two_heads(p, n):
+    """Count directly for the radius 2e-1 obstruction, k = 2."""
+    h = n // 2
+    xs = grid(p, n)
+    u, v = [0] * h + xs[h:], [0] * h + [1] * h
+    code = [tuple((a + b * x) % p for x in xs) for a, b in it.product(range(p), repeat=2)]
+    masks_u = Counter(mask_eq(u, f) for f in code)
+    masks_v = Counter(mask_eq(v, f) for f in code)
+    joint = Counter()
+    for i, a in masks_u.items():
+        for j, b in masks_v.items():
+            joint[i & j] += a * b
+    assert sum(m for s, m in joint.items() if s.bit_count() >= 3) == 2
+    assert max(s.bit_count() for s in joint) == h
+    bad = []
+    for z in range(p):
+        w = add(u, scale(v, z, p), p)
+        if any(mask_eq(w, f).bit_count() >= h + 1 for f in code):
+            bad.append(z)
+    assert set(bad) == {-x % p for x in xs}
+    assert max(2, h) < len(bad)
+    return dict(p=p, n=n, k=2, e=h-1, bad=len(bad), joint_at_three=2)
+
+
 def main():
     rng = random.Random(20261212)
     tests = []
@@ -252,7 +276,7 @@ def main():
     ]
     n = 2**30
     comparison = []
-    for rate, A in [(2, 732861074), (4, 489163161), (8, 327025759), (16, 219658490)]:
+    for rate, A in [(2, 732837766), (4, 489145075), (8, 327019032), (16, 219655421)]:
         k = n // rate
         a = max(0, 2 * A - n)
         assert a < k
@@ -270,6 +294,7 @@ def main():
         status="all exact checks passed",
         general_code_checks=tests,
         sharp_obstructions=obstructions,
+        radius_obstructions=[two_heads(p, n) for p, n in [(17, 8), (17, 16), (97, 32)]],
         BLS_radius_obstruction=comparison,
     )
     print(json.dumps(result, indent=2))

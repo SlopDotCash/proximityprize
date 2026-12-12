@@ -59,6 +59,7 @@ private theorem odd_div (x : ℕ) : (2*x+1)^2/4 = x*(x+1) := by
   omega
 
 set_option maxHeartbeats 3000000 in
+-- Normalizing the five polynomial differences includes fourth powers of large integers.
 /-- The exact half-rate interpolation surplus is positive. -/
 theorem slots :
     rowSlots (2^30) 45000 13955 62090 1023197827 <

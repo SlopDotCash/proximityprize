@@ -10,18 +10,18 @@ The sponsor gives the field and smooth evaluation domain as inputs. The two desi
 
 At half rate for $n=4h$ with $h=3l+2$ and $l\ge4$, a [single zero of the syndrome section](apolar-degree-one.md) rules out an extra bad scalar at $h-1$ errors. This gives the exact first failure $\min(B,h)$ through budget $2h+1$ on any injective domain. The written argument covers every odd exponent $n=2^{2s+1}$ from $2^7$ onward. At $2^{30}$ the analogous section has no zero in the outstanding predecessor case.
 
-The [length-16 rate-sixteenth cutoff](sixteen-mca-constants.md) is determined for every field budget. At 13 errors the maximum is 45 for large fields of size congruent to two modulo three and 46 for the other large fields. This is a written proof with a packing and projective-incidence verifier. For $0\le B\le9$ the [four-rate formula](sixteen-mca-cubics.md#extending-the-budget-range) gives first failure at $\min(B,\lceil(n-k)/2\rceil)$ on every smooth domain of length at least 16 except for the open case $n=32,k=16,B=8$.
+The [length-16 rate-sixteenth cutoff](sixteen-mca-constants.md) is determined for every field budget. At 13 errors the maximum is 45 for large fields of size congruent to two modulo three and 46 for the other large fields. This is a written proof with a packing and projective-incidence verifier. For $0\le B\le9$ the [four-rate formula](sixteen-mca-cubics.md#extending-the-budget-range) gives first failure at $\min(B,\lceil(n-k)/2\rceil)$ on every smooth domain of length at least 16, including the [last case at length 32](mca-quartic-triangles.md).
 
 ### MCA progress at length $2^{30}$
 
-For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length and positive width, the following **written** bounds apply at tolerance $2^{-128}$. Endpoints are inclusive bounds on the first failure. They use [two independent Taylor equations](mca-fixed-scalar-tangents.md), the [extra derivative on the graph](mca-prolonged-jets.md), the [shortened Taylor and common factor proof](sponsor-mca-interpolation-progress.md), the [padded quotient construction](padded-deep-mca.md), and the [extra quarter-rate agreement](quarter-padded-anchor.md). The accompanying programs check the arithmetic. The new endpoints as a collection have no end-to-end Lean verification.
+For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length and positive width, the following **written** bounds apply at tolerance $2^{-128}$. Endpoints are inclusive bounds on the first failure. They use [two independent Taylor equations](mca-fixed-scalar-tangents.md), the [extra derivative on the graph](mca-prolonged-jets.md) with a [joint degree count](mca-toric-graph.md), the [shortened Taylor and common factor proof](sponsor-mca-interpolation-progress.md), the [padded quotient construction](padded-deep-mca.md), and the [extra quarter-rate agreement](quarter-padded-anchor.md). The accompanying programs check the arithmetic. The new endpoints as a collection have no end-to-end Lean verification.
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 340,880,751 | 520,093,690 | 520,093,658 |
-| 1/4 | 584,578,664 | 792,723,457 | 792,723,456 |
-| 1/8 | 746,716,066 | 926,941,185 | 926,941,185 |
-| 1/16 | 854,083,335 | 1,000,341,505 | 1,000,341,505 |
+| 1/2 | 340,904,059 | 520,093,690 | 520,093,658 |
+| 1/4 | 584,596,750 | 792,723,457 | 792,723,456 |
+| 1/8 | 746,722,793 | 926,941,185 | 926,941,185 |
+| 1/16 | 854,086,404 | 1,000,341,505 | 1,000,341,505 |
 
 Lean proves [four failure bounds](../../../ArkLib/Research/ProximityGap/Frontier/SponsorPaddedDeepMca.lean) using the [general padded transfer](../../../ArkLib/Research/ProximityGap/Frontier/PaddedDeepMca.lean). At $n=2^{30}$ these hold for every supplied smooth domain in **any finite field** of order less than $2^{256}$ and every positive width. Combining them with the earlier Lean safety proofs in the sponsor prime range gives the following intervals.
 
@@ -36,7 +36,11 @@ The [projection criterion](mca-projected-supports.md) eliminates guessed challen
 
 For **every** smooth prize domain with $B=\lfloor q/2^{128}\rfloor\le4$, the first failing count equals $B$ at every prize rate and positive width. The missing length-16 half-rate case follows from a [written cubic-pencil classification](sixteen-mca-cubics.md) with an exhaustive modular verifier. Only characteristics 17 and 31 admit five hits at three errors there, and neither admits budget four.
 
-A [47-support reconstruction](mca-small-sample.md) gives a new written reduction at the half-rate predecessor for $n=2^{30}$. If a line has at least 268,435,457 bad scalars, **some** sample of at most 47 error sets determines the syndrome line with no field labels. The finite-field probe passed 1,728 reconstructions. Searching all such samples remains impractical.
+An independent [budget-fifteen proof](mca-budget-fifteen.md) gives exact first failures in rate order of **5, 7, 7, 11** at length 16 and **8, 12, 14, 15** at length 32. From length 64 onward all four equal 15. This uses a four-head construction verified over the integer cyclotomic ring. Budgets 10 through 14 at length 16 and half rate still require a decision at four errors.
+
+The [secant bound](mca-secant-list.md) controls the number of bad labels by the larger of $e+1$ and the joint list size at doubled radius. Lean checks the bound directly on the MCA bad set. Two smooth examples show that the affine exception is necessary and that reducing the radius by even one site can fail. At length 32, [connected supports](mca-double-cover.md) force [two triangles sharing one edge](mca-quartic-triangles.md). In the final integer check 64 pairs survive disjointness and none retain the two required common sites. Thus at $k=16,B=8$ the maximum at seven errors is eight and the first failing count is eight. This is a written proof with an exhaustive integer verifier.
+
+A [39-support reconstruction](mca-small-sample.md) gives a new written reduction at the half-rate predecessor for $n=2^{30}$. If a line has at least 268,435,457 bad scalars, **some** sample of at most 39 error sets determines the syndrome line with no field labels. The finite-field probe passed 1,728 reconstructions. Searching all such samples remains impractical.
 
 At 268,435,455 errors in the half-rate code, [unlabeled reconstruction](mca-apolar-reconstruction.md) shows that any 89,478,488 of the error sets of a family exceeding 268,435,456 labels determine its syndrome line. With one marked syndrome given, 19 further supports suffice. When all supports are known, intersecting the spans of their pairwise unions recovers the line. The written result applies to arbitrary grids, and the control recovers all 18 hits on the 64-site example. Existence at production length on a smooth domain remains open.
 

@@ -22,14 +22,22 @@ def production():
     require(gap > 0 and gap**2 > 2 * e * (5 + Q(e, 10000)), "small overlap")
     require(e - 3 - Q(e, 3) > Q(33 * e, 50), "good count")
     p = Q(50 * (l + 1), 33 * e)
-    bounds = (
-        2 * e * p**35 + 35 * e * p**34,
-        35 * e * Q(l, e + 1) ** 34,
-        Q(35 * 10, 512) + Q(36, e + 2 - l),
+    require(
+        e - 2 * Q(e, 10000) + 7 < e and Q(17 * r, 9) - l + 7 < e, "pole plus coverage"
     )
+    require(e * (l - 1) < l * (e + 1) and e + 2 - l >= 2 * l + 2, "anchor mean")
+    require(2 * l + 1 > Q(e - 3, 2), "every outside support omits an auxiliary site")
+    for q in (4, 7, 26, 2 * l + 2, 2 * l + 3):
+        for a in {(q + 1) // 2, q - 1, q}:
+            favorable = a * (a - 1) * (a - 2) + 3 * (q - a) * a * (a - 1)
+            require(
+                favorable - a * (q - 1) * (q - 2) == a * (q - a) * (2 * a - q),
+                "auxiliary probability",
+            )
+    bounds = (e * p**33 + 33 * (l - 1) * p**32,)
     require(all(x < 1 for x in bounds), "sampling")
     print(
-        f"Production: at most {3 + 35 + 9} supports; failure bounds (millionths rounded up)",
+        f"Production: at most {3 + 33 + 3} supports; failure bounds (millionths rounded up)",
         [1 + int(b * 10**6) for b in bounds],
     )
 
@@ -82,7 +90,7 @@ def reconstruct(anchor, core, panel, aux, x0):
         return (z[first][x] - a[first] * slope) % P, slope
 
     for t in panel:
-        y = min(anchor - t)
+        y = min(x for x in anchor - t if sum(x not in r for r in aux) >= 2)
         u, v = fit(y, aux)
         label = (z[t][y] - u) * pow(v, -1, P) % P
         require(label == a.get(t, label), "auxiliary parameter changed")
@@ -90,7 +98,8 @@ def reconstruct(anchor, core, panel, aux, x0):
     require(len(a) == len(set(a.values())), "panel label collision")
     u, v = {}, {}
     for x in anchor:
-        u[x], v[x] = fit(x, panel)
+        sample = aux if sum(x not in r for r in aux) >= 2 else panel
+        u[x], v[x] = fit(x, sample)
     return extend((), (minus(base, -1, moment(u, N - K), P), moment(v, N - K)), P)
 
 

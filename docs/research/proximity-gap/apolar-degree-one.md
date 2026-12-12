@@ -127,7 +127,13 @@ because $q^*p_0=2P$. At $x\in Z$ the coordinate fiber lies in the
 zero set of the squarefree parameter form $S$. It therefore consists
 of two distinct marked parameters. At a marked parameter, the part
 of its fiber over $Z$ lies in a reduced grid on the coordinate line
-and is reduced too. The exceptional parameter contains one additional
+and is reduced too. More explicitly, at any point over $z\in Z$ with parameter $a$,
+the equality of Cartier divisors above identifies the principal
+ideals of the local parameters at $a$ and $z$ pulled back to the
+curve. Together they generate the maximal ideal, since the curve
+lies in the product of the two lines. Hence either one generates
+that ideal, the local ring is regular and both local fibers have
+length one. The exceptional parameter contains one additional
 point $P$ of length one, as $i=1$.
 
 The syndrome weights on these reduced fibers are nonzero precisely
@@ -140,8 +146,8 @@ for nine bad scalars.
 There can be no reducible or multiple component in this case. Every
 component maps onto the coordinate line, so all must pass through
 $P$, where the local ring is regular. The hypersurface is consequently
-integral. The remaining question is whether such a degree-two cover
-with its prescribed 31 fibers exists on the smooth grid.
+integral. The [support graph](mca-double-cover.md) and [adjacent triangles](mca-quartic-triangles.md)
+exclude these 31 fibers on smooth grids at budget eight.
 
 ## Prime examples at the previously ambiguous budget
 

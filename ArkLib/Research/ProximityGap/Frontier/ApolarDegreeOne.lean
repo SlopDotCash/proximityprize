@@ -15,9 +15,9 @@ namespace ProximityGap.ApolarDegreeOne
 
 /-- At `e = 3*l+1`, an overrun in the cubic bound forces the length of
 the zero scheme of the syndrome section to be exactly one. -/
-theorem one_zero {l r u M : ℕ} (hl : 2 ≤ l) (hr : r ≤ 3*l+1)
-    (hdegree : (2*(3*l+1-r)+3)*u ≤ r) (hcubic : M ≤ 3*(u+1)) (hm : 3*l+3 ≤ M) :
-    u = l ∧ r = 3*l+1 ∧ M = 3*l+3 ∧ r - (2*(3*l+1-r)+3)*u = 1 := by
+theorem one_zero {l r u M : ℕ} (hl : 2 ≤ l) (hr : r ≤ 3 * l + 1)
+    (hdegree : (2 * (3 * l + 1 - r) + 3) * u ≤ r) (hcubic : M ≤ 3 * (u + 1)) (hm : 3 * l + 3 ≤ M) :
+    u = l ∧ r = 3 * l + 1 ∧ M = 3 * l + 3 ∧ r - (2 * (3 * l + 1 - r) + 3) * u = 1 := by
   have hu : l ≤ u := by omega
   have h3 : 3*u ≤ r :=
     le_trans (Nat.mul_le_mul_right u (show 3 ≤ 2*(3*l+1-r)+3 by omega)) hdegree
@@ -34,7 +34,7 @@ orders. The two squarefree divisors contribute indicators `σ,δ`.
 The identity `W^3 K = S B` and divisibility of `B` by `W^2` force
 a higher coordinate multiplicity in `B` than in `K`. -/
 theorem excess {i j σ δ β : ℕ} (hreg : i = 1 ∨ j = 1) (hσ : σ ≤ 1) (hδ : δ ≤ 1)
-    (hdiv : 2 ≤ β*j) (heq : 3+δ*j = σ*i+β*j) : δ < β := by
+    (hdiv : 2 ≤ β * j) (heq : 3 + δ * j = σ * i + β * j) : δ < β := by
   by_contra! h
   have hb : β = 1 := by
     by_contra hh
@@ -52,7 +52,7 @@ for less than this length, another point in the fiber gives `β ≤ δ`.
 Only the marked double fiber and unmarked triple fiber survive. -/
 theorem alternatives {i j l σ δ β : ℕ} (hl : 2 ≤ l)
     (hreg : i = 1 ∨ j = 1) (hσ : σ ≤ 1) (hδ : δ ≤ 1)
-    (hdiv : 2 ≤ β*j) (heq : 3+δ*j = σ*i+β*j)
+    (hdiv : 2 ≤ β * j) (heq : 3 + δ * j = σ * i + β * j)
     (hj : j ≤ l) (hother : j < l → β ≤ δ) :
     j = l ∧ i = 1 ∧ β = δ + 1 ∧ ((l = 2 ∧ σ = 1) ∨ (l = 3 ∧ σ = 0)) := by
   have h := excess hreg hσ hδ hdiv heq
