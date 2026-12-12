@@ -377,9 +377,10 @@ def in_conclusion_position(live: str, position: int) -> bool:
         group, anchor = parent[group], group
 
 
-# `¬True` / `Not True` is `False` spelled differently: a hypothesis of that
-# type is exactly as vacuous, in binder, premise and forall positions alike.
-_VACUOUS_TYPE = r"(?:False|¬\s*True|Not\s+True)"
+# `¬True` / `Not True` is `False` spelled differently, and `Empty` / `PEmpty`
+# / `Fin 0` are empty types: a hypothesis of any of these types is exactly as
+# vacuous, in binder, premise and forall positions alike.
+_VACUOUS_TYPE = r"(?:False|¬\s*True|Not\s+True|Empty|PEmpty|Fin\s+0)"
 FALSE_BINDER_RE = re.compile(
     r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*" + _VACUOUS_TYPE
     + r"\s*[\)\}\]⦄]"
