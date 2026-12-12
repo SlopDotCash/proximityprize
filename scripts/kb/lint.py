@@ -343,9 +343,18 @@ def without_fenced_blocks(text: str) -> str:
             line = "".join(kept)
         stripped = line.lstrip()
         run = 0
-        if stripped[:1] in ("`", "~"):
+        # A fence may be indented by at most three spaces; four or more
+        # (or a tab) make the line an indented code block, whose ``` is
+        # literal text that opens and closes nothing -- treating it as a
+        # fence hid every required heading after it. A backtick fence's
+        # info string also may not contain backticks (```foo`bar is a
+        # paragraph); a tilde fence's may.
+        indent = len(line[: len(line) - len(stripped)].expandtabs(4))
+        if indent < 4 and stripped[:1] in ("`", "~"):
             while run < len(stripped) and stripped[run] == stripped[0]:
                 run += 1
+            if fence is None and stripped[0] == "`" and "`" in stripped[run:]:
+                run = 0
         if fence is None:
             if run >= 3:
                 fence = (stripped[0], run)
