@@ -24,6 +24,18 @@ class SquattedTableTest(unittest.TestCase):
                 module_times.main()
         self.assertEqual(caught.exception.code, 2)
 
+    def test_table_cannot_overwrite_input_log(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "build.log"
+            text = "Built ArkLib.Foo (1.0s)\n"
+            log.write_text(text, encoding="utf-8")
+            self.run_update(log, log)
+            self.assertEqual(log.read_text(), text)
+            alias = Path(directory) / "table.json"
+            alias.hardlink_to(log)
+            self.run_update(alias, log)
+            self.assertEqual(log.read_text(), text)
+
     def test_table_path_is_a_directory(self):
         with tempfile.TemporaryDirectory() as directory:
             log = Path(directory) / "build.log"

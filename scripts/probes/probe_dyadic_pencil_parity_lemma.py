@@ -102,8 +102,9 @@ def lemma(n, path):
     # cannot execute anything, and a missing/malformed file is a clean
     # refusal naming the file instead of a traceback.
     try:
-        lines = open(path).read().splitlines()
-    except OSError as error:
+        with open(path, encoding="utf-8") as source:
+            lines = source.read().splitlines()
+    except (OSError, UnicodeError) as error:
         sys.exit(f"cannot read pencil file {path}: {error}")
     rows = []
     for line in lines:
@@ -122,6 +123,10 @@ def lemma(n, path):
                                    and 0 <= x < n for x in s)
                            for s in row)):
             sys.exit(f"pencil row is not three exponent sets in 0..{n - 1}: {row}")
+        degree = len(row[0])
+        if (not degree or any(len(s) != degree for s in row)
+                or len(set().union(*row)) != 3 * degree):
+            sys.exit(f"pencil row needs three nonempty, disjoint sets of the same size: {row}")
     tested = 0
     for row in rows:
         sets = [set(x) for x in row]
@@ -133,7 +138,8 @@ def lemma(n, path):
                             continue
                         tested += 1
                         opp = [x for x in sets[o] if x % 2 != par]
-                        assert all((x + n // 2) % n in sets[o] for x in opp), row
+                        if any((x + n // 2) % n not in sets[o] for x in opp):
+                            sys.exit(f"{path}: parity lemma failed for {row}")
     print(f"{path}: {len(rows)} pencils, {tested} lemma instances, all hold")
 
 

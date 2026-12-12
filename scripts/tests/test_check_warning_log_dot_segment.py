@@ -36,13 +36,19 @@ class DotSegmentTests(unittest.TestCase):
                 capture_output=True, text=True)
 
     def test_dot_segment_prefix_matches(self):
-        for prefix in ("ArkLib/./", "ArkLib/.", "ArkLib//"):
+        for prefix in ("ArkLib/./", "ArkLib/.", "ArkLib//", ".//ArkLib/."):
             with self.subTest(prefix=prefix):
                 result = self.run_checker(
                     "warning: ArkLib/Foo.lean:1:1: unused variable\n",
                     "--path-prefix", prefix)
                 self.assertEqual(result.returncode, 1,
                                  result.stdout + result.stderr)
+
+    def test_directory_prefix_does_not_match_a_sibling(self):
+        result = self.run_checker(
+            "warning: ArkLibrary/Foo.lean:1:1: unused variable\n",
+            "--path-prefix", "ArkLib/.")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_dot_segment_inventory_entry_matches(self):
         result = self.run_checker(

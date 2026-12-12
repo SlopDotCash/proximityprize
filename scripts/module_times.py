@@ -217,8 +217,16 @@ def main() -> None:
     if missing:
         parser.error(f"build log not found: {', '.join(missing)}")
 
-    table = load_table(args.table) or empty_table()
-    built = parse_logs(args.logs)
+    try:
+        # Do not truncate an input log or another file through a table alias.
+        if args.table.is_symlink() or (args.table.exists() and (
+                not args.table.is_file() or args.table.stat().st_nlink > 1
+                or any(args.table.samefile(log) for log in args.logs))):
+            parser.error(f"module times table must be a separate regular file: {args.table}")
+        table = load_table(args.table) or empty_table()
+        built = parse_logs(args.logs)
+    except OSError as error:
+        parser.error(f"cannot read module times inputs: {error}")
     updated = update_table(table, built, args.commit, args.root)
     recorded = sum(1 for module in built if module in updated["modules"])
     try:
