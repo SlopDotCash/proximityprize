@@ -183,10 +183,10 @@ def parse_frontmatter(
     opening = re.match(r"---[ \t]*\n", text)
     if not opening:
         return {}
-    closing = re.search(r"\n---[ \t]*(?:\n|$)", text[opening.end():])
+    closing = re.search(r"\n---[ \t]*(?:\n|$)", text[opening.end() - 1:])
     if not closing:
         return {}
-    block = text[opening.end():opening.end() + closing.start()]
+    block = text[opening.end():opening.end() - 1 + closing.start()]
     fields: dict[str, str] = {}
     for line in block.splitlines():
         # Only a top-level `key: value` line is a field: a tab-indented
@@ -523,10 +523,10 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
         opening = re.match(r"---[ \t]*\n", normalized)
         if opening:
             closing = re.search(
-                r"\n---[ \t]*(?:\n|$)", normalized[opening.end():]
+                r"\n---[ \t]*(?:\n|$)", normalized[opening.end() - 1:]
             )
             frontmatter_end = (
-                opening.end() + closing.start() if closing else -1
+                opening.end() - 1 + closing.start() if closing else -1
             )
             if frontmatter_end == -1:
                 errors.append(f"Paper page has unterminated frontmatter: {paper_path.relative_to(REPO_ROOT)}")
