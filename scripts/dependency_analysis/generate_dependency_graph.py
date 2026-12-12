@@ -490,8 +490,31 @@ def main():
         parser.error(f"--root is not an existing directory: {args.root}")
     output_dir = args.output_dir
 
-    # Create output directory
-    os.makedirs(output_dir, exist_ok=True)
+    # Validate every output before writing any: an output directory
+    # squatted by a file crashed makedirs with a traceback, and one
+    # output squatted by a directory (or a symlink generation would
+    # write through) crashed mid-run after earlier graphs were already
+    # rewritten, leaving a half-updated set that looks like a fresh run.
+    if os.path.lexists(output_dir) and not os.path.isdir(output_dir):
+        parser.error(f"--output-dir is not a directory: {output_dir}")
+    outputs = []
+    if args.format in ['dot', 'all']:
+        outputs.append(os.path.join(output_dir, 'arklib_dependencies.dot'))
+    if args.format in ['json', 'all']:
+        outputs.append(os.path.join(output_dir, 'arklib_dependencies.json'))
+    if args.format in ['text', 'all']:
+        outputs.append(os.path.join(output_dir, 'arklib_dependencies.txt'))
+    try:
+        os.makedirs(output_dir, exist_ok=True)
+        for output in outputs:
+            if os.path.islink(output) or (os.path.lexists(output) and (
+                    not os.path.isfile(output) or os.stat(output).st_nlink > 1
+                    or not os.access(output, os.W_OK))):
+                parser.error(f"graph output must be an unlinked, writable regular file: {output}")
+            if not os.path.exists(output) and not os.access(output_dir, os.W_OK | os.X_OK):
+                parser.error(f"graph output directory is not writable: {output_dir}")
+    except OSError as error:
+        parser.error(f"cannot prepare graph outputs in {output_dir}: {error}")
 
     print(f"Scanning for Lean files in {root_dir}...")
     lean_files = find_lean_files(root_dir)

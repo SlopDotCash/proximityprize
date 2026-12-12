@@ -40,7 +40,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def _without_dot_slash(path: str) -> str:
-    """Strip leading ``./`` spellings, the form a repo-root log may carry.
+    """Remove redundant separators and dot segments without widening directory prefixes.
 
     A path that is only ``.`` (or ``./``) names no file or prefix at all:
     it normalises to the empty string, which callers refuse -- left as
@@ -48,9 +48,14 @@ def _without_dot_slash(path: str) -> str:
     passed with real warnings in the log, while ``./`` became the empty
     prefix and matched everything.
     """
-    while path.startswith("./"):
-        path = path[2:]
-    return "" if path == "." else path
+    # Drop empty and dot segments together. Stripping just "./" from
+    # ".//ArkLib" first would incorrectly make a relative path absolute.
+    parts = [part for part in path.split("/") if part not in ("", ".")]
+    root = "/" if path.startswith("/") else ""
+    if not parts:
+        return root
+    trailing = "/" if path.endswith(("/", "/.")) else ""
+    return root + "/".join(parts) + trailing
 
 
 def _load_source_inventory(path: Path) -> set[str] | None:

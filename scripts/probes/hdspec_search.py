@@ -654,10 +654,23 @@ if __name__ == "__main__":
         ap.error("--rate must be a power of two >= 2 so k = n/rate is exact")
     if args.m < 1:
         ap.error("--m must be positive")
-    if any(int(x) < 1 for x in args.ms.split(",")):
+    try:
+        ms = [int(x) for x in args.ms.split(",")]
+    except ValueError:
+        ap.error("--ms must be a comma-separated list of integers")
+    if any(m < 1 for m in ms):
         ap.error("--ms entries must be positive")
+    if len(set(ms)) != len(ms):
+        ap.error("--ms entries must not repeat")
     if args.nexp < 1 or (1 << args.nexp) // args.rate < 2:
         ap.error("--nexp must give n = 2^nexp with k = n/rate >= 2")
+    # The evaluator needs m <= k-1; above that it died on its assert
+    # (and a duplicate --ms entry repeated the whole scan).
+    w = (1 << args.nexp) // args.rate - 1
+    if args.cmd in ("scan", "param2") and args.m > w:
+        ap.error(f"--m must be at most k-1 = {w} for --nexp {args.nexp}")
+    if args.cmd in ("trend", "paramtrend") and any(m > w for m in ms):
+        ap.error(f"--ms entries must be at most k-1 = {w} for --nexp {args.nexp}")
     if args.rounds < 0:
         ap.error("--rounds must be non-negative")
     if args.cmd == "selftest":
@@ -671,11 +684,11 @@ if __name__ == "__main__":
         k = n // args.rate
         s = math.sqrt(n * (k - 1))
         out = []
-        for m in [int(x) for x in args.ms.split(",")]:
+        for m in ms:
             A, _ = paramscan(args.rate, args.d, m, nexp=args.nexp)
             out.append((m, A))
         print("== paramtrend d=%d " % args.d + "  ".join(
             f"m{m}:{A}({A / s:.5f})" for m, A in out), flush=True)
     else:
-        trend(args.rate, args.d, [int(x) for x in args.ms.split(",")],
+        trend(args.rate, args.d, ms,
               nexp=args.nexp, rounds=args.rounds)
