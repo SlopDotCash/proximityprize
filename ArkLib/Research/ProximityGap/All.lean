@@ -766,6 +766,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaReversedFibers
 import ArkLib.Research.ProximityGap.Frontier.McaSamplingCapacity
 import ArkLib.Research.ProximityGap.Frontier.McaSecantList
 import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
+import ArkLib.Research.ProximityGap.Frontier.McaThreeSheets
 import ArkLib.Research.ProximityGap.Frontier.McaTransverseLine
 import ArkLib.Research.ProximityGap.Frontier.MixedInclusionOmissionJohnson
 import ArkLib.Research.ProximityGap.Frontier.MixedJetDescent

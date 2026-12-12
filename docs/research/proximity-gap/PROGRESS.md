@@ -111,6 +111,13 @@ order-256 quotient in dimension 128. A positive instance there would
 give physical failure by 515,899,393 errors. Lean checks the
 [deletion induction](../../../ArkLib/Research/ProximityGap/Frontier/McaPrivateSubsets.lean).
 The quotient equivalence is a written argument.
+If either $132m+2451$ or $132m+2452$ is optimal, the
+[three-sheet argument](mca-three-sheets.md) forces the field of
+the exact agreement-locator ratios to have index **one, two or four**
+for every over-budget family at that score. At the higher score a
+nontrivial index also forces the union of the masks to cover the grid.
+Lean checks the [fixed-point count and inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaThreeSheets.lean).
+The change of variables, geometry and interpolation are written proofs.
 The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
