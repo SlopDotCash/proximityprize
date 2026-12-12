@@ -54,10 +54,27 @@ theorem safe (hp : BlsScalarSubgroup.P ≤ p) (D : Fin (2^30) ↪ ZMod p)
       (TriangularThree.certified_errors j).1.symm]
     exact TriangularThree.certified_production hp j D width
 
-private theorem cancel_length {n u v : ℕ} (hn : 0 < n)
-    (h : (u : ℝ≥0) / n ≤ (v : ℝ≥0) / n) : u ≤ v := by
-  have hp : (0 : ℝ≥0) < n := by exact_mod_cast hn
-  exact Nat.cast_le.mp ((div_le_div_iff_of_pos_right hp).mp h)
+private theorem quarter_bound {I : Type} [Fintype I] [DecidableEq I]
+    (D : I ↪ ZMod p) [ReedSolomon.Smooth D] (hn : Fintype.card I = 1073741824)
+    (hp : p < 2 ^ 256) (width : ℕ) [NeZero width]
+    {e : Fin (Fintype.card I + 1)}
+    (he : RankReview.listAnswer D (prizeThreshold : ℝ≥0)
+      (prizeDimension (ι := I) 1) width = some e) : e.val ≤ 794820609 := by
+  have : Nonempty I := Fintype.card_pos_iff.mp (by rw [hn]; positivity)
+  have fail := CubicPrizeFailure.quarter D hn (by rwa [ZMod.card]) width
+  have room : 794820609 ≤ Fintype.card I := by rw [hn]; decide
+  have cert := RankReview.listAnswer_correct D (prizeThreshold : ℝ≥0)
+    (prizeDimension (ι := I) 1) width (Nat.div_le_self _ _)
+    (gridPt (ι := I) 794820609) (gridPt_le_one room)
+  rw [he] at cert
+  have cutoff := le_of_not_gt fun h => fail.not_ge (cert.mpr h)
+  change (e.val : ℝ≥0) / Fintype.card I ≤ ((794820609 : ℕ) : ℝ≥0) / Fintype.card I at cutoff
+  have pos : 0 < (Fintype.card I : ℝ≥0) := by exact_mod_cast Fintype.card_pos (α := I)
+  exact Nat.cast_le.mp ((div_le_div_iff_of_pos_right pos).mp cutoff)
+
+private theorem ceiling_eq (j : Fin 4) (h0 : j ≠ 0) (h1 : j ≠ 1) :
+    SponsorRegimeBracketV2.listCeiling j = ceiling p j := by
+  fin_cases j <;> first | rfl | exact (h0 rfl).elim | exact (h1 rfl).elim
 
 /-- The first failing list count exists and lies in the indicated interval
 at all four rates on every smooth sponsor grid and every positive width. -/
@@ -77,8 +94,9 @@ theorem bracket (hlo : BlsScalarSubgroup.P ≤ p) (hhi : p < 2^256)
     (by rw [Fintype.card_fin]; exact SponsorRegimeBracket.prizeDimension_le j)
     ha (safe hlo D j width) he
   refine ⟨e, he, hfloor, ?_⟩
-  fin_cases j
-  · change e.val ≤ if p < 2^255 then 524287991 else 524288000
+  by_cases h0 : j = 0
+  · subst j
+    change e.val ≤ if p < 2^255 then 524287991 else 524288000
     split
     · rename_i hs
       obtain ⟨e', he', hb⟩ := SponsorListLift.shell_first_failure_le D (Fintype.card_fin _)
@@ -89,22 +107,10 @@ theorem bracket (hlo : BlsScalarSubgroup.P ≤ p) (hhi : p < 2^256)
         (by rwa [ZMod.card]) width
       have h : e = e' := Option.some.inj (he.symm.trans he')
       exact h.symm ▸ hb
-  · have fail := CubicPrizeFailure.quarter D (Fintype.card_fin _)
-      (by rwa [ZMod.card]) width
-    have room : 794820609 ≤ Fintype.card (Fin (2^30)) := by rw [Fintype.card_fin]; decide
-    have cert := RankReview.listAnswer_correct D (prizeThreshold : ℝ≥0)
-      (prizeDimension (ι := Fin (2^30)) 1) width (Nat.div_le_self _ _)
-      (gridPt (ι := Fin (2^30)) 794820609) (gridPt_le_one room)
-    change RankReview.listAnswer D (prizeThreshold : ℝ≥0)
-      (prizeDimension (ι := Fin (2^30)) 1) width = some e at he
-    rw [he] at cert
-    have cutoff := le_of_not_gt fun h => fail.not_ge (cert.mpr h)
-    change (e.val : ℝ≥0) / Fintype.card (Fin (2^30)) ≤
-      ((794820609 : ℕ) : ℝ≥0) / Fintype.card (Fin (2^30)) at cutoff
-    change e.val ≤ 794820609
-    exact cancel_length (n := Fintype.card (Fin (2^30))) Fintype.card_pos cutoff
-  · exact hub
-  · exact hub
+  by_cases h1 : j = 1
+  · subst j
+    exact quarter_bound D (Fintype.card_fin _) hhi width he
+  exact hub.trans_eq (ceiling_eq j h0 h1)
 
 #print axioms safe
 #print axioms bracket
