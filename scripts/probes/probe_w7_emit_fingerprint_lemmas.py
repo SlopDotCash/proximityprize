@@ -18,6 +18,7 @@ Checks performed here (all exact, modulo the certified prime P):
 """
 
 import json
+import os
 import sys
 
 P = 365375409332725729550921208179070755120141565953
@@ -730,6 +731,25 @@ def main() -> None:
         raise SystemExit(
             "usage: probe_w7_emit_fingerprint_lemmas.py "
             "[--json PATH | --emit-lean PATH]")
+    if len(sys.argv) == 3:
+        flag, path = sys.argv[1], sys.argv[2]
+        if not path:
+            raise SystemExit(f"{flag} path must not be empty")
+        if os.path.isdir(path):
+            raise SystemExit(f"{flag} path is a directory: {path}")
+        if os.path.realpath(path) == os.path.realpath(__file__):
+            raise SystemExit(f"{flag} path must not overwrite the probe")
+        parent = os.path.dirname(os.path.realpath(path))
+        if not os.path.isdir(parent):
+            raise SystemExit(f"{flag} parent directory does not exist: "
+                             f"{parent}")
+        if os.path.lexists(path):
+            if not os.path.isfile(path) or not os.access(path, os.W_OK):
+                raise SystemExit(f"{flag} must be a writable regular "
+                                 f"file: {path}")
+        elif not os.access(parent, os.W_OK | os.X_OK):
+            raise SystemExit(f"{flag} parent directory is not writable: "
+                             f"{parent}")
     checks = {}
     checks["pivots"] = pivots
     assert pivots == [0, 1, 2], pivots
