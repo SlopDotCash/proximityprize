@@ -750,6 +750,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaFiberCompression
 import ArkLib.Research.ProximityGap.Frontier.McaFiberValues
 import ArkLib.Research.ProximityGap.Frontier.McaFreeIntercept
 import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
+import ArkLib.Research.ProximityGap.Frontier.McaLabelFiltration
 import ArkLib.Research.ProximityGap.Frontier.McaMissingTriples
 import ArkLib.Research.ProximityGap.Frontier.McaMixedProjections
 import ArkLib.Research.ProximityGap.Frontier.McaMovingPoles

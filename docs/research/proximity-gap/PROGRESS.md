@@ -124,6 +124,11 @@ witnesses can be realized with 136 spare degrees. Lean checks
 [the replacement theorem](../../../ArkLib/Research/ProximityGap/Frontier/McaCompensation.lean)
 against the MCA predicate. The sampling and minimal-basis consequences
 are written arguments.
+[Keeping the challenge variable through interpolation](mca-label-filtration.md)
+puts the compatible message tuples in a common family with fibers of
+dimension at most 21 at **every** selected label. Lean checks
+[the determinant bound and cancellation before specialization](../../../ArkLib/Research/ProximityGap/Frontier/McaLabelFiltration.lean).
+The contact construction and projection argument are written proofs.
 The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
