@@ -18,10 +18,7 @@ from itertools import combinations
 import sys
 
 
-try:
-    P = int(sys.argv[1]) if len(sys.argv) > 1 else 97
-except ValueError:
-    sys.exit("usage: probe_rate_quarter_smooth_split_locators.py [P]")
+P = 97
 N = 16
 R = 3
 
@@ -87,7 +84,12 @@ def _is_prime(n: int) -> bool:
 
 
 def main() -> None:
+    global P
     if len(sys.argv) > 2:
+        sys.exit("usage: probe_rate_quarter_smooth_split_locators.py [P]")
+    try:
+        P = int(sys.argv[1]) if len(sys.argv) > 1 else 97
+    except ValueError:
         sys.exit("usage: probe_rate_quarter_smooth_split_locators.py [P]")
     if (P - 1) % N != 0 or not _is_prime(P):
         sys.exit(f"P must be a prime congruent to 1 mod {N}, got {P}")
