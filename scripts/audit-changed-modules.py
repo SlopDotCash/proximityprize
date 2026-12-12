@@ -68,11 +68,20 @@ DEFAULT_TREES = ("ArkLib/Research/", "ArkLib/Tests/ProximityPrize/")
 IMPORT = re.compile(
     r"[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$")
 # A continuation line that starts with one of these is the next command, not
-# another module name. Same list as scripts/check-research-boundary.py.
+# another module name. `attribute`, `export`, `deriving`, `syntax` and
+# `macro_rules` head commands whose arguments may name a local module
+# (e.g. `attribute [simp] ArkLib.Foo.bar`), and a leading `@[...]` line is
+# an attribute, never a module name; without them the walk swallows those
+# tokens as imports. Same list as scripts/check-research-boundary.py.
 NEXT_COMMAND = re.compile(
-    r"(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
+    r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
     r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
-    r"structure|class|mutual|variable|universe|prelude|module|set_option|#)\b")
+    r"structure|class|mutual|variable|universe|prelude|module|set_option|#|"
+    r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|"
+    r"infixl|infixr|infix|prefix|postfix|initialize)\b)")
+# A line is still part of an import list only when every token on it is a
+# Lean name (a possibly qualified module name); anything else ends the list.
+MODULE_TOKEN = re.compile(lean_lexer.NAME)
 MASK = (1 << 64) - 1
 MURMUR = 0xC6A4A7935BD1E995
 SIDECAR = ".source-hash"
@@ -158,6 +167,8 @@ def parse_imports(text: str) -> list[str]:
             tokens = stripped.split()
             if tokens and tokens[0] == "all":
                 tokens = tokens[1:]
+            if not all(MODULE_TOKEN.fullmatch(token) for token in tokens):
+                break
             found.extend(tokens)
             cursor += 1
     # A dot-free quoted component is that component's plain name, so an
@@ -281,7 +292,27 @@ def sweep_roots(imports: dict[str, list[str]]) -> list[str]:
     root. The sources nothing imports make it load everything; the sources with no
     covered source as a name prefix make every name match.
     """
-    names = {source: source[:-5].replace("/", ".") for source in imports}
+    # A path component that is not a plain Lean identifier (a dot, a hyphen,
+    # a leading digit) or that spells a keyword must be guillemet-quoted, or
+    # the sweep is handed a different module name than the source's:
+    # ArkLib/Foo.Bar.lean is ArkLib.«Foo.Bar», not ArkLib.Foo.Bar (which
+    # names ArkLib/Foo/Bar.lean), and ArkLib/3Fold.lean is ArkLib.«3Fold».
+    keywords = {
+        "abbrev", "all", "axiom", "class", "def", "end", "example", "import",
+        "inductive", "instance", "lemma", "meta", "module", "mutual",
+        "namespace", "noncomputable", "opaque", "open", "prelude", "private",
+        "protected", "public", "section", "set_option", "structure",
+        "theorem", "universe", "variable",
+    }
+    plain = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
+
+    def module_name(source: str) -> str:
+        return ".".join(
+            part if plain.match(part) and part not in keywords
+            else f"«{part}»"
+            for part in source[:-5].split("/"))
+
+    names = {source: module_name(source) for source in imports}
     imported = {dependency for dependencies in imports.values() for dependency in dependencies}
     roots = {names[source] for source in imports if source not in imported}
     kept: list[str] = []
@@ -330,6 +361,19 @@ def git(root: Path, *args: str) -> str:
     return subprocess.check_output(["git", *args], cwd=root, text=True)
 
 
+def git_paths(root: Path, *args: str) -> list[str]:
+    """Paths from a `-z` git listing.
+
+    Without `-z`, git C-quotes any path holding non-ASCII or newline
+    bytes (`"ArkLib/Research/Caf\\303\\251.lean"`); such a line does not
+    end in `.lean`, so the module was silently dropped from the audit,
+    and a quoted diff path never matched the tracked source it named.
+    """
+    out = subprocess.check_output(["git", *args], cwd=root)
+    return [path.decode("utf-8", "surrogateescape")
+            for path in out.split(b"\0") if path]
+
+
 def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
     """Symlink the cached `ArkLib` tree, the only package this tool overrides.
 
@@ -348,16 +392,33 @@ def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
         elif not link.exists():
             link.symlink_to(target)
 
+    # A cache file's source stem is the name minus its known suffix chain
+    # (.olean, .olean.private, .setup.json, ...), not minus everything from
+    # the first dot: for a dotted stem (ArkLib/Foo.Bar.lean, imported as
+    # ArkLib.«Foo.Bar») splitting at the first dot named ArkLib/Foo.lean, so
+    # the stale Foo.Bar.* cache files were linked into the mirror even when
+    # Foo.Bar was being rebuilt or already compiled privately there.
+    suffixes = (".olean.private", ".olean.server", ".setup.json", ".olean",
+                ".ilean", ".trace", ".ir", ".c", ".o")
+
+    def source_of(relative: Path, name: str) -> str:
+        stem = name
+        for suffix in suffixes:
+            if stem.endswith(suffix):
+                stem = stem[:-len(suffix)]
+                break
+        return (relative / (stem + ".lean")).as_posix()
+
     for directory, _, files in os.walk(library / "ArkLib"):
         relative = Path(directory).relative_to(library)
         (mirror / relative).mkdir(parents=True, exist_ok=True)
         for name in files:
-            source = (relative / (name.split(".", 1)[0] + ".lean")).as_posix()
+            source = source_of(relative, name)
             if source in rebuilding or compiled_here(mirror, source):
                 continue
             mirror_link(mirror / relative / name, Path(directory) / name)
     for entry in library.iterdir():
-        if entry.name.split(".", 1)[0] + ".lean" in rebuilding:
+        if source_of(Path(), entry.name) in rebuilding:
             continue
         if entry.is_file():
             mirror_link(mirror / entry.name, entry)
@@ -412,13 +473,12 @@ def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[s
         timeout: int, keep: bool = False, axioms: bool = False) -> int:
     excluded = research_exclusions()
     imports = {path: parse_imports((root / path).read_text(encoding="utf-8"))
-               for path in git(root, "ls-files", "--", *trees).splitlines()
+               for path in git_paths(root, "ls-files", "-z", "--", *trees)
                if path.endswith(".lean") and (root / path).is_file()}
     covered = audited(imports, excluded)
     imports = {path: imports[path] for path in covered}
     tracked = sorted(covered)
-    diff = [path for path in git(root, "diff", "--name-only", base, "--",
-                                 "*.lean").splitlines() if path]
+    diff = git_paths(root, "diff", "--name-only", "-z", base, "--", "*.lean")
     changed = {path for path in diff if path in imports}
     outside = [path for path in diff if path not in imports and path not in excluded
                and (root / path).exists()]
@@ -469,9 +529,14 @@ def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[s
               f"from another source text, for example {foreign[0]}; their importers are "
               "checked against that other version", flush=True)
 
+    # A cache restored without its packages directory (or a project with
+    # no dependencies) has no package search paths; that is not an error,
+    # and iterdir() on the missing directory used to crash the audit
+    # after it had already printed its selection summary.
+    packages = lake / "packages"
     search = [str(mirror), str(library)] + [
         str(package / ".lake" / "build" / "lib" / "lean")
-        for package in sorted((lake / "packages").iterdir())
+        for package in (sorted(packages.iterdir()) if packages.is_dir() else [])
         if (package / ".lake" / "build" / "lib" / "lean").is_dir()]
     env = dict(os.environ, LEAN_PATH=":".join(search))
 
@@ -563,14 +628,27 @@ def main() -> int:
                                       "temporary directory)")
     where.add_argument("--keep", help="directory used in place and kept for the next run, "
                                       "which then compiles only what changed or failed")
-    parser.add_argument("--jobs", type=int, default=4, help="concurrent compilations")
-    parser.add_argument("--timeout", type=int, default=3600, help="seconds per module")
+    def positive(text: str) -> int:
+        value = int(text)
+        if value < 1:
+            raise argparse.ArgumentTypeError("must be at least 1")
+        return value
+
+    parser.add_argument("--jobs", type=positive, default=4,
+                        help="concurrent compilations")
+    parser.add_argument("--timeout", type=positive, default=3600,
+                        help="seconds per module")
     parser.add_argument("--tree", action="append", help="audited source prefix; repeatable")
     parser.add_argument("--axioms", action="store_true",
                         help="after a clean compile, run the axiom sweep on the covered "
                              "modules and fail on sorryAx or a non-standard axiom")
     args = parser.parse_args()
-    root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
+    try:
+        root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"ERROR: cannot find the repository root: {error}",
+              file=sys.stderr)
+        return 2
     lake = Path(args.lake).resolve() if args.lake else (root / ".lake").resolve()
     if not (lake / "build" / "lib" / "lean" / "ArkLib").is_dir():
         print(f"ERROR: no compiled ArkLib modules under {lake}", file=sys.stderr)
@@ -581,8 +659,15 @@ def main() -> int:
         work = Path(args.work).resolve() if args.work else Path(
             tempfile.mkdtemp(prefix="arklib-audit-"))
     trees = tuple(args.tree) if args.tree else DEFAULT_TREES
-    return run(root, args.base, lake, work, args.jobs, trees, args.timeout, bool(args.keep),
-               args.axioms)
+    try:
+        return run(root, args.base, lake, work, args.jobs, trees, args.timeout,
+                   bool(args.keep), args.axioms)
+    except (OSError, subprocess.CalledProcessError) as error:
+        # A base that does not resolve (or a git/lean binary that cannot
+        # start) is "the tool could not start" (2), not a module failure
+        # (1) with a traceback.
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

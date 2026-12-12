@@ -77,10 +77,11 @@ jobs:
           gh label create claude-approved      --repo "$REPO" --color 0E8A16 --description "Claude triage: approved, merge blocked on checks/settings" || true
 
       - name: Fetch PR data (as data, not code)
+        id: fetch
         run: |
           mkdir -p "$WORKDIR"
           gh pr view "$PR_NUMBER" --repo "$REPO" \
-            --json number,title,body,author,baseRefName,headRefName,isDraft,additions,deletions,mergeable,labels \
+            --json number,title,body,author,baseRefName,headRefName,isDraft,additions,deletions,changedFiles,mergeable,labels \
             > "$WORKDIR/metadata.json"
           gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)' \
             > "$WORKDIR/changed_files.txt"
@@ -91,6 +92,20 @@ jobs:
           # soon as a diff exceeds the cap.
           gh pr diff "$PR_NUMBER" --repo "$REPO" > "$WORKDIR/diff.full.patch"
           head -c 400000 "$WORKDIR/diff.full.patch" > "$WORKDIR/diff.patch"
+          # Truncation disqualifies auto-merge deterministically, not only in
+          # the prompt: past the diff cap the tail is unseen, and past 3000
+          # changed files the files API (and thus the protected-path gate)
+          # silently drops the rest. Both merge gates consult this output.
+          TRUNCATED=false
+          if [ "$(wc -c < "$WORKDIR/diff.full.patch")" -gt 400000 ]; then
+            TRUNCATED=true
+          fi
+          if [ "$(jq -r '.changedFiles // 0' "$WORKDIR/metadata.json")" -gt 3000 ]; then
+            TRUNCATED=true
+          fi
+          if [ -n "${GITHUB_OUTPUT:-}" ]; then
+            echo "truncated=$TRUNCATED" >> "$GITHUB_OUTPUT"
+          fi
           rm -f "$WORKDIR/diff.full.patch"
           echo "AUTHOR=$(jq -r '.author.login' "$WORKDIR/metadata.json")" >> "$GITHUB_ENV"
 
@@ -148,11 +163,22 @@ jobs:
       - name: Protected-path gate
         id: pathgate
         if: steps.verdict.outputs.verdict == 'auto_merge'
+        env:
+          DIFF_TRUNCATED: ${{ steps.fetch.outputs.truncated }}
         run: |
           BLOCKED=false
-          if grep -Eq '^(\.github/|(docs/research/proximity-gap/)?DISPROOF_LOG\.md$|(.*/)?CLAUDE\.md$|(.*/)?AGENTS\.md$|lean-toolchain$|lakefile|\.gitmodules$|scripts/arklib-upstream\.json$)' "$WORKDIR/changed_files.txt"; then
+          if [ "$DIFF_TRUNCATED" = "true" ]; then
+            BLOCKED=true
+            echo "::warning::Diff or changed-file list was truncated; downgrading auto_merge to needs-human-review"
+          fi
+          grep_rc=0
+          grep -Eq '^(\.github/|(docs/research/proximity-gap/)?DISPROOF_LOG\.md$|(.*/)?CLAUDE\.md$|(.*/)?AGENTS\.md$|lean-toolchain$|lakefile|\.gitmodules$|scripts/arklib-upstream\.json$)' "$WORKDIR/changed_files.txt" || grep_rc=$?
+          if [ "$grep_rc" -eq 0 ]; then
             BLOCKED=true
             echo "::warning::PR touches protected paths; downgrading auto_merge to needs-human-review"
+          elif [ "$grep_rc" -gt 1 ]; then
+            BLOCKED=true
+            echo "::warning::Protected-path gate could not read the changed-file list; downgrading auto_merge to needs-human-review"
           fi
           echo "blocked=$BLOCKED" >> "$GITHUB_OUTPUT"
 
@@ -198,6 +224,8 @@ jobs:
 
       - name: Post review and act on research verdict
         if: steps.verdict.outputs.verdict == 'needs_research'
+        env:
+          DIFF_TRUNCATED: ${{ steps.fetch.outputs.truncated }}
         run: |
           FINAL="manual_review"
           if jq -e . "$WORKDIR/research_verdict.json" >/dev/null 2>&1; then
@@ -215,9 +243,11 @@ jobs:
           fi
 
           if [ "$FINAL" = "merge" ]; then
-            if grep -Eq '^(\.github/|(docs/research/proximity-gap/)?DISPROOF_LOG\.md$|(.*/)?CLAUDE\.md$|(.*/)?AGENTS\.md$|lean-toolchain$|lakefile|\.gitmodules$|scripts/arklib-upstream\.json$)' "$WORKDIR/changed_files.txt"; then
+            grep_rc=0
+            grep -Eq '^(\.github/|(docs/research/proximity-gap/)?DISPROOF_LOG\.md$|(.*/)?CLAUDE\.md$|(.*/)?AGENTS\.md$|lean-toolchain$|lakefile|\.gitmodules$|scripts/arklib-upstream\.json$)' "$WORKDIR/changed_files.txt" || grep_rc=$?
+            if [ "$DIFF_TRUNCATED" = "true" ] || [ "$grep_rc" -ne 1 ]; then
               gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label needs-human-review
-              echo "::warning::Research said merge, but protected paths are touched; left for a human."
+              echo "::warning::Research said merge, but the diff was truncated or protected paths are touched/unreadable; left for a human."
             else
               gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --auto \
                 || gh pr merge "$PR_NUMBER" --repo "$REPO" --squash \

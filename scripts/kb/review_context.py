@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path, PurePosixPath
 
 from common import DEFAULT_CITATIONS_JSON, DEFAULT_REFERENCES_JSON, REPO_ROOT
@@ -75,6 +76,12 @@ def build_repo_refs(keys: list[str]) -> list[str]:
 
     refs: list[str] = []
     for key in keys:
+        if not key or key in {".", ".."} or "/" in key or "\\" in key:
+            # Explicit keys are validated against the bibliography, but
+            # keys inferred from the citation map are not: a key like
+            # "../../../README" would otherwise resolve to a page
+            # outside docs/kb/papers and be emitted as repo context.
+            continue
         paper_page = Path("docs/kb/papers") / f"{key}.md"
         if (REPO_ROOT / paper_page).exists():
             refs.append(paper_page.as_posix())
@@ -100,6 +107,15 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
             # Several committed entries carry a DOI but no URL; the DOI
             # resolver is their external reference, not no reference.
             doi = str(entry.get("doi", "")).strip()
+            # BibTeX exports also spell the field "doi:10.x/y" or as a full
+            # resolver URL; prefixing those again yields an unresolvable
+            # https://doi.org/https://doi.org/10.x/y reference.
+            doi = re.sub(
+                r"^(?:https?://)?(?:dx\.)?doi\.org/|^doi:\s*",
+                "",
+                doi,
+                flags=re.IGNORECASE,
+            )
             url = f"https://doi.org/{doi}" if doi else ""
         if url:
             refs.append(url)

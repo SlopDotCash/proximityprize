@@ -3,8 +3,6 @@ export const meta = {
   description: 'Attack ALL genuinely-open #444 angles: (A) under-det/agreement-sharing lift (does δ* enter the window or is it asymptotically empty), (B) orbit-count #orbits bound in |B|=(#orbits)·|G| (newest live structure), (C) ε*-slack extension past n=64, (D) window-empty meta-question, (E) Salié/2-power-order special structure. Each developed + adversarially checked.',
   phases: [ { title: 'Attack' }, { title: 'Adversary' }, { title: 'Synthesis' } ],
 }
-const REPO='/Users/shawwalters/ethereumroadmap/upstream/lean-research/ArkLib'
-const PG=REPO+'/ArkLib/Data/CodingTheory/ProximityGap'
 const CTX=`
 STATE (#444 prize δ*, explicit μ_n RS, n=2^μ thin n≤p^{1/4}, window (1−√ρ, 1−ρ−Θ(1/log n))). JUST ESTABLISHED:
 the GROWTH LAW is resolved — the over-det MONOMIAL far-line incidence has a SAT-then-cliff staircase, cliff at
@@ -25,7 +23,7 @@ NEWEST LIVE STRUCTURE (c.4710745854/4710790143/4710826866): the over-det inciden
 |B| = (#orbits)·|G| (OrbitCountCrossingLaw), with fixed-point split I = z + S·O (z=[α=0∈B]∈{0,1}, S=orbit size
 n/gcd(a−b,n), O=#orbits). The open part is bounding #orbits.
 
-TOOLS (cd ${REPO}): rust engine scripts/rust-pg, probes, in-tree FarCosetExplosion/MCAWitnessSpread/OrbitCount*.lean,
+TOOLS (in this repository checkout): rust engine scripts/rust-pg, probes, in-tree FarCosetExplosion/MCAWitnessSpread/OrbitCount*.lean,
 the under-det incidence I(k+1)~Θ(C(n,k+1)). HONESTY: reproducible probe or rigorous argument; if an angle reduces to
 the wall, say so with the mechanism; distinguish measured-small-n from proven; final message = structured data.
 `

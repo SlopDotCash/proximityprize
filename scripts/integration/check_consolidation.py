@@ -38,11 +38,19 @@ IMPORT = re.compile(
 # whose arguments may name a local module (e.g. `attribute [simp]
 # ArkLib.Research.Foo`), and a leading `@[...]` line is an attribute, never
 # a module name; without them the walk swallows those tokens as imports.
+# The declaration modifiers `unsafe`/`partial`/`nonrec` and the `alias`
+# command (both in extract_downstream_extensions' own vocabulary, and both
+# present in the corpus: `private partial def`, `alias UDR := ...`) were
+# missing, so `unsafe def foo : ArkLib.Research.Foo := ...` right after an
+# import was swallowed whole and ArkLib.Research.Foo was reported as an
+# import -- a false canonical-imports-downstream / missing-import error.
 NEXT_COMMAND = re.compile(
     r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
     r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
-    r"structure|class|mutual|variable|universe|prelude|module|set_option|#|"
-    r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|infixl|infixr|infix|prefix|postfix|initialize)\b)")
+    r"structure|class|mutual|variable|variables|universe|universes|prelude|module|set_option|#|"
+    r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation3?|macro|elab|elab_rules|"
+    r"infixl|infixr|infix|prefix|postfix|initialize|builtin_initialize|declare_syntax_cat|"
+    r"simproc|seal|unseal|include|omit|unsafe|partial|nonrec|alias)\b)")
 
 
 def module_name(path: str) -> str:
@@ -160,6 +168,15 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
     manifest = json.loads((ROOT / "scripts/arklib-upstream.json").read_text())
     revision = manifest["revision"]
     canonical = set(manifest["files"])
+    if len(canonical) != len(manifest["files"]):
+        # A set silently collapses duplicate inventory entries, so a
+        # duplicated canonical path passed the inventory comparison below
+        # as if the manifest listed it once.
+        duplicates = sorted(
+            path for path, count in Counter(manifest["files"]).items() if count > 1)
+        return ([f"Duplicate canonical inventory entries: {duplicates}"],
+                {"canonical_modules": len(canonical), "downstream_adaptations": 0,
+                 "local_modules": 0, "local_import_edges": 0})
     blobs = pinned_blobs(revision)
     expected = {p for p in blobs if p.endswith(".lean")}
     errors = []

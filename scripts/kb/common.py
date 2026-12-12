@@ -73,7 +73,10 @@ def split_authors(authors_text: str) -> list[str]:
             continue
         i += 1
     authors.append(authors_text[start:].strip())
-    return [author for author in authors if author]
+    # BibTeX's `and others` is an et-al marker, not an author named
+    # "others" (the committed bibliography uses it for Guruswami et al.,
+    # which references.json listed with a fictitious second author).
+    return [author for author in authors if author and author != "others"]
 
 
 def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
@@ -99,6 +102,17 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         while i < len(text) and (text[i].isalnum() or text[i] in "_-"):
             i += 1
         entry_type = text[type_start:i].strip().lower()
+        if entry_type == "comment":
+            # BibTeX also allows @comment without braces: the rest of the
+            # line is the comment. Scanning on would catalogue an entry
+            # mentioned in that comment as a real reference.
+            probe = i
+            while probe < len(text) and text[probe] in " \t":
+                probe += 1
+            if probe >= len(text) or text[probe] not in "{(":
+                newline = text.find("\n", i)
+                i = len(text) if newline == -1 else newline + 1
+                continue
         while i < len(text) and text[i].isspace():
             i += 1
         # BibTeX entries may be delimited by parentheses instead of braces:
@@ -118,33 +132,53 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             # every following entry.
             body_start = i
             depth = 0
+            closed = False
             while i < len(text):
                 if text[i] == "{":
                     depth += 1
                 elif text[i] == "}":
                     if closer == "}" and depth == 0:
                         i += 1
+                        closed = True
                         break
                     depth = max(0, depth - 1)
                 elif text[i] == closer and depth == 0:
                     i += 1
+                    closed = True
                     break
                 i += 1
+            if not closed:
+                # A truncated directive would otherwise swallow every
+                # following entry into its body and drop them silently.
+                raise ValueError(f"Unterminated BibTeX @{entry_type} block")
             if entry_type == "string":
-                macros.update(parse_bib_fields(text[body_start : i - 1], macros))
+                defined = parse_bib_fields(text[body_start : i - 1], macros)
+                repeated = sorted(name for name in defined if name in macros)
+                if repeated:
+                    raise ValueError(
+                        f"Duplicate BibTeX @string macro(s): {', '.join(repeated)}"
+                    )
+                macros.update(defined)
             continue
         key_start = i
         while i < len(text) and text[i] not in (",", closer):
             i += 1
         key = text[key_start:i].strip()
         if i >= len(text):
-            break
+            raise ValueError(f"Unterminated BibTeX entry: {key or '<missing key>'}")
+        if any(char.isspace() for char in key):
+            # BibTeX keys cannot contain whitespace; cataloguing one
+            # creates an entry no citation can ever name (the citation
+            # extractor reads the first whitespace-separated token) and
+            # no paper page can be scaffolded for.
+            raise ValueError(f"BibTeX key contains whitespace: {key!r}")
         if text[i] == closer:
             # A fieldless entry (@misc{key}) ends here; scanning on for a
             # comma would swallow the following entry into a bogus key.
             i += 1
-            if key:
-                entries.append(BibEntry(key=key, entry_type=entry_type, fields={}))
+            if not key:
+                raise ValueError(f"BibTeX entry with empty key: @{entry_type}{{}}")
+            entries.append(BibEntry(key=key, entry_type=entry_type, fields={}))
             continue
         i += 1
         body_start = i
@@ -166,6 +200,12 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
                     quote_depth -= 1
                 elif char == '"' and not quote_depth:
                     in_quote = False
+            elif (char == "@" and brace_depth == 0 and prev in ("", "\n")
+                    and re.match(r"@[A-Za-z][A-Za-z0-9_-]*\s*[{(]", text[i:])):
+                # A new entry at top level means this entry never closed;
+                # scanning on would swallow it into this entry's body.
+                raise ValueError(
+                    f"Unterminated BibTeX entry: {key or '<missing key>'}")
             elif char == '"' and prev != "\\" and brace_depth == 0:
                 # Only a top-level quote opens a quoted value; quotes inside
                 # a braced value are literal text.
@@ -182,12 +222,18 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
                 elif char == closer and brace_depth == 0:
                     break
             i += 1
+        if i >= len(text):
+            # EOF before the closing delimiter: the entry is truncated
+            # (and a missing close mid-file swallows the next entry into
+            # this body), so cataloguing it would export wrong fields
+            # and silently drop the swallowed entry.
+            raise ValueError(f"Unterminated BibTeX entry: {key or '<missing key>'}")
         body = text[body_start:i]
-        if i < len(text):
-            i += 1
+        i += 1
         fields = parse_bib_fields(body, macros)
-        if key:
-            entries.append(BibEntry(key=key, entry_type=entry_type, fields=fields))
+        if not key:
+            raise ValueError(f"BibTeX entry with empty key: @{entry_type}{{, ...}}")
+        entries.append(BibEntry(key=key, entry_type=entry_type, fields=fields))
     # Callers key entries by BibTeX key, so a duplicate would silently keep
     # only the last. Report every duplicated key at once.
     seen_keys: set[str] = set()
@@ -222,9 +268,9 @@ def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[st
         while i < len(body) and body[i].isspace():
             i += 1
         if i >= len(body) or body[i] != "=":
-            while i < len(body) and body[i] != ",":
-                i += 1
-            continue
+            # Skipping to the next comma here swallowed the following
+            # well-formed field into the junk token, losing it silently.
+            raise ValueError(f"BibTeX field without '=': {name}")
         i += 1
         while i < len(body) and body[i].isspace():
             i += 1
@@ -234,6 +280,14 @@ def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[st
             raise ValueError(f"Duplicate BibTeX field: {name}")
         fields[name] = normalize_space(value)
     return fields
+
+
+# BibTeX predefines the twelve month abbreviations as @string macros.
+MONTH_MACROS = {
+    "jan": "January", "feb": "February", "mar": "March", "apr": "April",
+    "may": "May", "jun": "June", "jul": "July", "aug": "August",
+    "sep": "September", "oct": "October", "nov": "November", "dec": "December",
+}
 
 
 def parse_bib_value(
@@ -253,6 +307,8 @@ def parse_bib_value(
         while i < len(text) and text[i].isspace():
             i += 1
         if i >= len(text):
+            if not parts:
+                raise ValueError("BibTeX field with no value")
             break
         char = text[i]
         if char == "{":
@@ -264,8 +320,23 @@ def parse_bib_value(
             while i < len(text) and text[i] not in ",\n#":
                 i += 1
             part = text[part_start:i].strip()
-            if macros:
-                part = macros.get(part.lower(), part)
+            if not part:
+                # `title = ,` is not an empty title (that is `title = {}`);
+                # it is a syntax error BibTeX rejects.
+                raise ValueError("BibTeX field with no value")
+            if macros and part.lower() in macros:
+                part = macros[part.lower()]
+            elif part.lower() in MONTH_MACROS:
+                # A user @string of the same name (handled above) wins.
+                part = MONTH_MACROS[part.lower()]
+            elif (
+                macros is not None
+                and re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", part)
+            ):
+                # A bare identifier is a macro reference in BibTeX; an
+                # undefined one (typo, or defined only later in the file)
+                # is an error there, not a literal venue name.
+                raise ValueError(f"Undefined BibTeX @string macro: {part}")
         parts.append(part)
         while i < len(text) and text[i].isspace():
             i += 1

@@ -74,6 +74,62 @@ class DocsIntegrityAnchorTests(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("#fenced-heading", errors[0])
 
+    def test_heading_slug_uses_rendered_text(self):
+        slug = self.checker.heading_slug
+        self.assertEqual(slug("Fish &amp; Chips"), "fish--chips")
+        self.assertEqual(slug("Foo &lt;Bar&gt;"), "foo-bar")
+        self.assertEqual(slug("&#39;Quoted&#39;"), "quoted")
+        self.assertEqual(slug("Cafe\u0301 Menu"), "cafe\u0301-menu")
+        self.assertEqual(slug("A\tB"), "a-b")
+
+    def test_duplicate_heading_suffixes_skip_taken_anchors(self):
+        guide = self.root / "docs" / "guide.md"
+        guide.write_text("# Foo\n\n# Foo\n\n# Foo 1\n\n# Foo\n",
+                         encoding="utf-8")
+        self.assertEqual(self.checker.markdown_anchors(guide),
+                         {"foo", "foo-1", "foo-1-1", "foo-2"})
+
+    def test_frontmatter_is_not_a_setext_heading(self):
+        guide = self.root / "docs" / "guide.md"
+        guide.write_text(
+            "---\ntitle: My Page\ncanonical_url: https://example.com\n---\n"
+            "\n# Real Heading\n", encoding="utf-8")
+        self.assertEqual(self.checker.markdown_anchors(guide),
+                         {"real-heading"})
+        # A link to the invented frontmatter anchor is broken on GitHub.
+        self.write_readme(
+            "# Title\n\n[bad](docs/guide.md#canonical-url-https-example-com)\n")
+        errors = self.checker.check_markdown_links()
+        self.assertEqual(len(errors), 1)
+        self.assertIn("Broken anchor", errors[0])
+
+    def test_reference_definitions_first_wins_and_containers_count(self):
+        (self.root / "docs" / "guide.md").write_text("# Guide\n",
+                                                     encoding="utf-8")
+        # The duplicate [a] definition is inert in CommonMark; checking
+        # it reported a destination no reader can reach.
+        self.write_readme(
+            "# Title\n\n[a]: docs/guide.md\n[a]: docs/missing.md\n"
+            "[My  Label]: docs/guide.md\n[my label]: docs/missing.md\n"
+            "\nUse [a] and [my label].\n")
+        self.assertEqual(self.checker.check_markdown_links(), [])
+        # Definitions inside a blockquote or list item are real and a
+        # broken destination there must be reported.
+        self.write_readme(
+            "# Title\n\n> [b]: docs/missing.md\n\n- [c]: docs/also-missing.md\n")
+        errors = self.checker.check_markdown_links()
+        self.assertEqual(len(errors), 2)
+
+    def test_explicit_html_anchors_in_all_spellings(self):
+        guide = self.root / "docs" / "guide.md"
+        guide.write_text(
+            '# Guide\n\n<a ID="upper"></a>\n<a id=unquoted></a>\n'
+            '<h2 id="heading-id">H</h2>\n<a name = "spaced"></a>\n'
+            '<div data-id="not-an-anchor"></div>\n', encoding="utf-8")
+        self.assertEqual(
+            self.checker.markdown_anchors(guide),
+            {"guide", "upper", "unquoted", "heading-id", "spaced"})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -41,6 +41,12 @@ NEXT_COMMAND = re.compile(
 # One module-name component: a plain identifier or a `«…»` quoted one.
 _COMPONENT = r"(?:[A-Za-z_][A-Za-z0-9_'!?]*|«[^»]*»)"
 MODULE_NAME = re.compile(_COMPONENT + r"(?:\." + _COMPONENT + r")*")
+# The `sorry` tactic/term itself, not a longer identifier that merely starts
+# with it: `'`/`!`/`?`/subscripts continue a Lean identifier (`sorry'` is an
+# ordinary name), and a preceding `.` makes it a qualified name (`Foo.sorry`
+# references a declaration). A plain `\bsorry\b` matches both, filing a bogus
+# proof-obligation issue for a complete proof.
+SORRY_RE = re.compile(r"(?<![\w'.«])sorry(?![\w'!?\u2080-\u209c\u1d62-\u1d6a\u2c7c])")
 
 
 def _import_tokens(line: str) -> list[str]:
@@ -170,7 +176,28 @@ def find_and_read_imports(file_content: str, repo_root: str, web_search: bool) -
                 for part in re.findall(_COMPONENT, import_path_str)
             ]
 
+            # A quoted component can spell `..`, contain `/`, or be absolute;
+            # joined unchecked it would read a file outside the checkout into
+            # the model prompt. Reject such components outright, and require
+            # the resolved file to stay under the base it was found through
+            # (a symlinked file must not escape either).
+            if any(part in ('', '.', '..') or '/' in part or '\\' in part
+                   for part in import_parts):
+                print(f"⚠️  Refusing import with path-escaping component: "
+                      f"{import_path_str}", file=sys.stderr)
+                continue
+
             relative_path = os.path.join(*import_parts) + '.lean'
+
+            def contained(base: str) -> str | None:
+                candidate = os.path.join(base, relative_path)
+                if not os.path.isfile(candidate):
+                    return None
+                resolved = os.path.realpath(candidate)
+                if os.path.commonpath([resolved, os.path.realpath(base)]) \
+                        != os.path.realpath(base):
+                    return None
+                return candidate
 
             full_path = None
 
@@ -180,21 +207,12 @@ def find_and_read_imports(file_content: str, repo_root: str, web_search: bool) -
                 if package_root is None:
                     package_root = package_map_folded.get(import_parts[0].casefold())
                 if package_root is not None:
-                    potential_path = os.path.join(package_root, relative_path)
-                    if os.path.exists(potential_path):
-                        full_path = potential_path
+                    full_path = contained(package_root)
 
             # 2. Check project root and src/
             if not full_path:
-                # Check from project root
-                potential_path_root = os.path.join(repo_root, relative_path)
-                if os.path.exists(potential_path_root):
-                    full_path = potential_path_root
-                else:
-                    # Check from a 'src' directory if it exists
-                    potential_path_src = os.path.join(repo_root, 'src', relative_path)
-                    if os.path.exists(potential_path_src):
-                        full_path = potential_path_src
+                full_path = contained(repo_root) or contained(
+                    os.path.join(repo_root, 'src'))
 
             if full_path:
                 try:
@@ -414,7 +432,7 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
         if not current_file.endswith(".lean"):
             continue
 
-        if line.startswith('+') and re.search(r'\bsorry\b', line):
+        if line.startswith('+') and SORRY_RE.search(line):
             # We found a new sorry. Now we need its context from the full file.
             sorry_line_num = added_line_num
 
@@ -446,15 +464,18 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             if (
                 live_lines is not None
                 and 1 <= sorry_line_num <= len(live_lines)
-                and not re.search(r"\bsorry\b", live_lines[sorry_line_num - 1])
+                and not SORRY_RE.search(live_lines[sorry_line_num - 1])
             ):
                 continue
 
             # Now find the declaration header for this sorry in the full file
             current_decl_header = ""
             current_decl_linenum = 0
-            # Search backwards from the line *before* the sorry
-            for k in range(sorry_line_num - 2, -1, -1):
+            # Search backwards from the sorry's own line: a one-line
+            # declaration (`theorem t : True := by sorry`) carries its header
+            # on that line, and starting one line earlier attributed it to
+            # the previous declaration (or none).
+            for k in range(sorry_line_num - 1, -1, -1):
                 if decl_regex.search(full_file_lines[k]):
                     current_decl_header = full_file_lines[k].strip()
                     current_decl_linenum = k + 1

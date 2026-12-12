@@ -12,8 +12,10 @@ Exit code 0 if all checks pass, 1 otherwise.
 
 from __future__ import annotations
 
+import html
 import re
 import subprocess
+import unicodedata
 import sys
 from pathlib import Path
 from urllib.parse import unquote
@@ -31,7 +33,12 @@ LINK_OPEN_RE = re.compile(r"!?\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(")
 # destination may sit on the next line. Footnote definitions (`[^label]: ...`)
 # are not links, so their first word is not a destination.
 REFERENCE_LINK_RE = re.compile(
-    r"(?m)^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(?:\r?\n[ \t]*)?(<[^>\n]*>|\S+)")
+    # The label must sit immediately after the container marker: inline
+    # code is blanked to spaces before this runs, so allowing extra
+    # spaces would turn prose like "- `name` [L]: for ..." into a
+    # definition once the code span is blanked.
+    r"(?m)^ {0,3}(?:> ?)*(?:[-+*] |\d{1,9}[.)] )?"
+    r"\[(?!\^)([^\]\n]+)\]:[ \t]*(?:\r?\n[ \t]*)?(<[^>\n]*>|\S+)")
 
 
 def link_targets(text: str) -> list[str]:
@@ -74,10 +81,22 @@ def visible_markdown(text: str) -> str:
     Comments inside fences are literal; fences inside comments are ignored.
     Unclosed comments and fences extend to the end of the document.
     """
+    lines = text.splitlines(keepends=True)
+    # YAML frontmatter (the kb paper pages all carry it) is metadata, not
+    # rendered Markdown: its last line before the closing --- otherwise
+    # reads as a setext heading, inventing an anchor GitHub never
+    # exposes, and link-shaped values inside it are not links. Blank the
+    # block, preserving line count. An unterminated block is not
+    # frontmatter and stays visible.
+    if lines and lines[0].rstrip("\r\n") == "---":
+        for index in range(1, len(lines)):
+            if lines[index].rstrip("\r\n") in ("---", "..."):
+                lines = ["\n"] * (index + 1) + lines[index + 1:]
+                break
     visible: list[str] = []
     fence = ""
     in_comment = False
-    for line in text.splitlines(keepends=True):
+    for line in lines:
         if fence:
             if re.fullmatch(r" {0,3}" + re.escape(fence[0])
                             + "{" + str(len(fence)) + r",}[ \t]*", line.rstrip("\r\n")):
@@ -118,14 +137,23 @@ def visible_markdown(text: str) -> str:
     return "".join(visible)
 
 
+def markdown_files(root: Path) -> list[Path]:
+    # GitHub renders `.MD`/`.markdown` (any case) as Markdown too, so a
+    # case-sensitive `*.md` glob lets such a file escape both the docs link
+    # check and the no-Markdown-under-ArkLib check.
+    return sorted(
+        p for p in root.rglob("*")
+        if p.name.lower().endswith((".md", ".markdown"))
+    )
+
+
 def tracked_markdown_files() -> list[Path]:
     # `docs/kb/_generated/` is machine-generated and refreshed on `main` by the KB
     # generated-files workflow (and is off-limits to feature PRs per the CI guard).
     # Its line-anchored source links are inherently fragile and not hand-maintained,
     # so they are excluded from the link-integrity check.
-    docs_md = sorted(
-        p for p in (REPO_ROOT / "docs").rglob("*.md") if "_generated" not in p.parts
-    )
+    docs_md = [p for p in markdown_files(REPO_ROOT / "docs")
+               if "_generated" not in p.parts]
     return [
         AGENTS_PATH,
         REPO_ROOT / "README.md",
@@ -205,7 +233,14 @@ def link_destination(raw_target: str) -> str | None:
         target = target.strip("<>").strip()
     # A backslash-escaped paren in a destination names the paren itself.
     target = target.replace("\\(", "(").replace("\\)", ")")
-    if not target or "://" in target or target.startswith(("mailto:", "data:")):
+    # Anything with a URI scheme (https:, mailto:, tel:, urn:, ...) or a
+    # protocol-relative //host destination is external, not a repository
+    # path.  Only "://" and two schemes were recognized before, so a valid
+    # [call](tel:+123) or [mirror](//example.com/x.md) was resolved inside
+    # the repository and reported as a broken link.  A colon after a slash
+    # (docs/a:b.md) is a path, not a scheme, and stays local.
+    if (not target or target.startswith("//")
+            or re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", target)):
         return None
     return target
 
@@ -230,19 +265,35 @@ def resolve_link(source_file: Path, raw_target: str) -> Path | None:
 
 HEADING_RE = re.compile(r"^ {0,3}#{1,6}[ \t]+(.*)$")
 SETEXT_RE = re.compile(r"^ {0,3}(=+|-+)[ \t]*$")
-HTML_ANCHOR_RE = re.compile(r"""<a[^>]+(?:id|name)=["']([^"']+)["']""")
+# An explicit anchor is an `id` on any element or a `name` on an <a>;
+# HTML attribute names are case-insensitive, values may be unquoted, and
+# whitespace may surround the `=`. The lookbehind keeps `data-id=` (a
+# different attribute) from counting.
+HTML_ANCHOR_RE = re.compile(
+    r"""<[^>]+?(?<![-\w])id\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))"""
+    r"""|<a[^>]+?(?<![-\w])name\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))""",
+    re.IGNORECASE)
 
 
 def heading_slug(text: str) -> str:
     """GitHub's heading-anchor slug: lowercase, punctuation dropped
-    (except ``-``/``_``), spaces become hyphens."""
+    (except ``-``/``_``), spaces become hyphens.
+
+    GitHub slugs the *rendered* heading text, so HTML entities are
+    decoded first (``Fish &amp; Chips`` anchors as ``fish--chips``, not
+    ``fish-amp-chips``), whitespace runs (including tabs) collapse to one
+    space, and combining marks survive (``Cafe\u0301`` keeps its accent).
+    Entities are decoded after real tags are stripped, so ``&lt;Bar&gt;``
+    renders as the text ``<Bar>`` and slugs to ``bar``, not to nothing.
+    """
     text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
     text = re.sub(r"<[^>]+>", "", text)
-    text = text.strip().rstrip("#").strip().lower()
+    text = html.unescape(text)
+    text = re.sub(r"\s+", " ", text.strip().rstrip("#").strip()).lower()
     return "".join(
         "-" if ch == " " else ch
         for ch in text
-        if ch in " -_" or ch.isalnum()
+        if ch in " -_" or ch.isalnum() or unicodedata.category(ch).startswith("M")
     )
 
 
@@ -254,7 +305,8 @@ def markdown_anchors(path: Path) -> set[str]:
         text = visible_markdown(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return set()
-    anchors = set(HTML_ANCHOR_RE.findall(text))
+    anchors = {next(group for group in match if group)
+               for match in HTML_ANCHOR_RE.findall(text)}
     seen: dict[str, int] = {}
     lines = text.splitlines()
     for i, line in enumerate(lines):
@@ -269,9 +321,17 @@ def markdown_anchors(path: Path) -> set[str]:
         slug = heading_slug(heading)
         if not slug:
             continue
-        count = seen.get(slug, 0)
-        seen[slug] = count + 1
-        anchors.add(slug if count == 0 else f"{slug}-{count}")
+        # GitHub's slugger suffixes against every anchor already taken,
+        # not just repeats of the same heading: Foo / Foo / "Foo 1" /
+        # Foo anchor as foo, foo-1, foo-1-1, foo-2. Counting repeats of
+        # the base slug alone missed foo-1-1 and reported links to it
+        # as broken.
+        base = slug
+        while slug in seen:
+            seen[base] = seen.get(base, 0) + 1
+            slug = f"{base}-{seen[base]}"
+        seen[slug] = 0
+        anchors.add(slug)
     return anchors
 
 
@@ -297,7 +357,18 @@ def check_markdown_links() -> list[str]:
         # reference-style link definition, and would empty link text such as
         # [`code`](target.md) so the link went unchecked.
         text = INLINE_CODE_RE.sub(lambda match: " " * len(match.group()), text)
-        targets = link_targets(text) + REFERENCE_LINK_RE.findall(text)
+        # CommonMark: the first definition of a label wins (labels match
+        # case-insensitively with whitespace collapsed); later duplicates
+        # are inert text, so checking them reports destinations no reader
+        # can reach. Definitions inside blockquotes/list items do count.
+        seen_labels: set[str] = set()
+        reference_targets: list[str] = []
+        for label, destination in REFERENCE_LINK_RE.findall(text):
+            key = " ".join(label.split()).casefold()
+            if key and key not in seen_labels:
+                seen_labels.add(key)
+                reference_targets.append(destination)
+        targets = link_targets(text) + reference_targets
         for raw_target in targets:
             target = link_destination(raw_target)
             if target is None:
@@ -326,7 +397,7 @@ def check_markdown_links() -> list[str]:
                 errors.append(f"Broken link in {rel_doc}: {raw_target}")
                 continue
             if fragment and resolved.is_file() \
-                    and resolved.suffix.lower() == ".md":
+                    and resolved.suffix.lower() in (".md", ".markdown"):
                 if resolved not in anchors_cache:
                     anchors_cache[resolved] = markdown_anchors(resolved)
                 if fragment not in anchors_cache[resolved]:
@@ -343,7 +414,7 @@ def check_markdown_links() -> list[str]:
 
 def check_lean_tree_markdown() -> list[str]:
     return [f"Markdown belongs outside ArkLib: {p.relative_to(REPO_ROOT).as_posix()}"
-            for p in sorted((REPO_ROOT / "ArkLib").rglob("*.md"))]
+            for p in markdown_files(REPO_ROOT / "ArkLib")]
 
 
 def main() -> int:

@@ -92,8 +92,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 # Tests also load this CLI by path through importlib.
@@ -114,7 +116,12 @@ def configure_stdio() -> None:
 # A declaration name may carry an explicit universe suffix (`def Foo.{u}`),
 # which is not part of the name; quoted components (`def «Foo»`) are
 # normalised by `unquote_name` below.
-DECL_NAME = r"([^\s({\[:⦃]+?)(?:\.\{[^{}]*\})?(?=[\s({\[:⦃]|$)"
+# One name component: a quoted `«...»` (which may contain spaces and dots)
+# or a plain run.  Stopping at the space inside `«Bar Residual»` made such
+# a residual vanish from the census entirely.
+_NAME_COMPONENT = r"(?:«[^»]*»|[^\s({\[:⦃.«»]+)"
+DECL_NAME = (r"(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)"
+             r"(?:\.\{[^{}]*\})?(?=[\s({\[:⦃]|$)")
 DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*"
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
@@ -127,9 +134,19 @@ TYPE_DECL_RE = re.compile(
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|unsafe\s+|local\s+)*"
     r"(class\s+inductive|class|structure|inductive)\s+" + DECL_NAME
 )
-NAMESPACE_RE = re.compile(r"^\s*namespace\s+(\S+)")
-SECTION_RE = re.compile(r"^\s*(?:noncomputable\s+)?section(?:\s+(\S+))?\s*$")
-END_RE = re.compile(r"^\s*end(?:\s+(\S+))?\s*$")
+# A trailing `--` comment after the name is common in the tree
+# (`end FoldRelayRound -- foldRound + relay`); requiring end-of-line right
+# after the name meant such frames never popped.
+# (comments are blanked to spaces before parsing, hence the bare \s*)
+_TRAILING_COMMENT = r"\s*(?:--.*)?$"
+NAMESPACE_RE = re.compile(
+    r"^\s*namespace\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)"
+    + _TRAILING_COMMENT)
+SECTION_RE = re.compile(
+    r"^\s*(?:noncomputable\s+)?section(?:\s+(\S+))?" + _TRAILING_COMMENT)
+END_RE = re.compile(
+    r"^\s*end(?:\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*))?"
+    + _TRAILING_COMMENT)
 MUTUAL_RE = re.compile(r"^\s*mutual\s*$")
 VARIABLE_RE = re.compile(r"^(\s*)variable\b(.*)$")
 INCLUDE_OMIT_RE = re.compile(r"^(\s*)(include|omit)\b(.*)$")
@@ -1114,7 +1131,12 @@ def parse_file(path: Path, root: Path) -> list[dict]:
     namespace/section frame so that each declaration records the section
     variables in scope (see `included_section_entries`).
     """
-    text = path.read_text(encoding="utf-8", errors="replace")
+    # Strict decoding: errors="replace" would mangle a declaration name or
+    # its `Prop` result and silently drop the residual from the census.
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as error:
+        raise ValueError(f"{path}: not valid UTF-8 ({error})") from error
     code = unicode_connectives(strip_comments(text, mask_literals=True))
     lines = code.splitlines(keepends=True)
 
@@ -1195,7 +1217,8 @@ def parse_file(path: Path, root: Path) -> list[dict]:
         omit_names = set().union(*(f["omit_names"] for f in frames)) | pending["omit_names"]
         omit_types = set().union(*(f["omit_types"] for f in frames)) | pending["omit_types"]
         pending = {"vars": [], "includes": set(), "omit_names": set(), "omit_types": set()}
-        prefix = ".".join(f["name"] for f in ns_stack if f["kind"] == "namespace" and f["name"])
+        prefix = ".".join(unquote_name(f["name"]) for f in ns_stack
+                          if f["kind"] == "namespace" and f["name"])
         headers.append(
             {
                 "kind": kind,
@@ -1251,6 +1274,13 @@ def is_prop_valued(result: str) -> bool:
 
 def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
     """Return (all decls, census residual rows, near-miss rows)."""
+    # A missing source tree must not read as "zero residuals": `rglob` on a
+    # nonexistent directory yields nothing, so a mistyped --root would
+    # silently overwrite the JSON (and wiki ledger) with an empty census.
+    if not (root / "ArkLib").is_dir():
+        raise FileNotFoundError(
+            f"no ArkLib source tree under {root} (expected {root / 'ArkLib'})"
+        )
     all_decls: list[dict] = []
     # Relocated classic production declarations and their providers retain the
     # same census status after canonical ownership moves to ArkLib. Research is
@@ -1260,6 +1290,16 @@ def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
             ("ArkLib", "Research"), ("ArkLib", "Tests"),
         }:
             continue
+        # A non-UTF-8 filename arrives with surrogate escapes; it cannot be
+        # written to the JSON/wiki outputs, so fail before any output is
+        # truncated instead of crashing in the writer.
+        try:
+            f.relative_to(root).as_posix().encode("utf-8")
+        except UnicodeEncodeError as error:
+            shown = f.as_posix().encode(
+                "utf-8", "backslashreplace").decode("utf-8")
+            raise ValueError(
+                f"{shown}: filename is not valid UTF-8") from error
         all_decls.extend(parse_file(f, root))
 
     residuals: list[dict] = []
@@ -1999,8 +2039,30 @@ ADDENDA_NOTE = [
 ]
 
 
-def write_wiki_markdown(path: Path, summary: dict, residuals: list[dict], near_misses: list[dict]) -> None:
-    """Write the human-facing residual ledger from the same payload as JSON."""
+def atomic_write_text(path: Path, text: str) -> None:
+    """Publish `text` at `path` via a same-directory temp file + rename.
+
+    In-place truncation loses the previous census if the run dies mid-write
+    and follows a symlinked output path into its target; rename replaces
+    the link itself and is atomic for readers.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(
+        dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
+def render_wiki_markdown(path: Path, summary: dict, residuals: list[dict], near_misses: list[dict]) -> str:
+    """Render the human-facing residual ledger from the same payload as JSON."""
     lines: list[str] = list(WIKI_HEADER)
     addenda = extract_campaign_addenda(path)
     if addenda:
@@ -2034,8 +2096,7 @@ def write_wiki_markdown(path: Path, summary: dict, residuals: list[dict], near_m
     lines.extend(markdown_for_near_misses(near_misses))
     lines.extend(markdown_for_status(residuals, "refuted"))
     lines.extend(markdown_for_status(residuals, "discharged"))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def main() -> int:
@@ -2063,7 +2124,13 @@ def main() -> int:
     root = args.root.expanduser().resolve()
     out_path = args.out or root / "scripts" / "residual_census.json"
 
-    all_decls, residuals, near_misses = collect(root)
+    try:
+        all_decls, residuals, near_misses = collect(root)
+    except FileNotFoundError as error:
+        ap.error(str(error))
+    except ValueError as error:
+        print(f"residual census: {error}", file=sys.stderr)
+        return 2
     find_providers(all_decls, residuals)
     residuals.sort(key=lambda r: (r["file"], r["line"]))
     near_misses.sort(key=lambda r: (r["file"], r["line"]))
@@ -2081,16 +2148,27 @@ def main() -> int:
         "residuals": payload_residuals,
         "near_misses": near_misses,
     }
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(
-        json.dumps(payload, indent=1, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    # Render every output before publishing any of them: rendering the wiki
+    # reads addenda from the old ledger, and a failure there must not leave
+    # a new JSON census beside a stale wiki ledger.
+    wiki_out = None
+    wiki_text = None
     if args.wiki_out is not None:
         wiki_out = args.wiki_out
         if not wiki_out.is_absolute():
             wiki_out = root / wiki_out
-        write_wiki_markdown(wiki_out, summary, residuals, near_misses)
+    try:
+        json_text = json.dumps(payload, indent=1, ensure_ascii=False) + "\n"
+        if wiki_out is not None:
+            wiki_text = render_wiki_markdown(
+                wiki_out, summary, residuals, near_misses)
+    except (UnicodeDecodeError, OSError) as error:
+        print(f"residual census: cannot render outputs: {error}",
+              file=sys.stderr)
+        return 2
+    atomic_write_text(out_path, json_text)
+    if wiki_out is not None and wiki_text is not None:
+        atomic_write_text(wiki_out, wiki_text)
 
     print(
         f"residual census ({SCOPE}; syntactic heuristic, not a verified ledger): "

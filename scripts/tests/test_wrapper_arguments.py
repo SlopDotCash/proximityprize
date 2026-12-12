@@ -3,8 +3,12 @@
 `scripts/build-project.sh --help` used to start a full `lake build`, and
 `scripts/update-lib.sh --help` used to regenerate the library surfaces,
 because neither wrapper looked at "$@" at all. A mistyped flag was dropped
-the same way. Both wrappers take no arguments, so any argument is a usage
-error (exit 2) and must not run the wrapped command.
+the same way. The same held for check-imports.sh (regenerates umbrellas),
+pg-warm.sh (starts a substrate build), build-web.sh (deletes build/site
+and rebuilds the site), update-style-exceptions.sh (truncates and
+regenerates the style baseline), and ci-stop-lean.sh (kills lake/lean on
+a hosted runner). None of these wrappers take arguments, so any argument
+is a usage error (exit 2) and must not run the wrapped command.
 """
 
 from pathlib import Path
@@ -21,7 +25,9 @@ class WrapperArguments(unittest.TestCase):
         root = Path(directory)
         scripts = root / "scripts"
         scripts.mkdir(parents=True)
-        for name in ("build-project.sh", "update-lib.sh"):
+        for name in ("build-project.sh", "update-lib.sh", "check-imports.sh",
+                     "pg-warm.sh", "build-web.sh",
+                     "update-style-exceptions.sh", "ci-stop-lean.sh"):
             shutil.copy2(SCRIPTS / name, scripts / name)
         # Stubs record that the wrapped command ran, without building or
         # regenerating anything.
@@ -55,6 +61,29 @@ class WrapperArguments(unittest.TestCase):
                 self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
                 self.assertIn("Usage:", result.stderr)
                 self.assertFalse((root / "surfaces-ran").exists())
+
+    def test_other_no_argument_wrappers_refuse_arguments(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.fixture(directory)
+            # Sentinels for the destructive wrappers: build-web.sh deletes
+            # build/site, update-style-exceptions.sh truncates the baseline.
+            site = root / "build" / "site"
+            site.mkdir(parents=True)
+            (site / "index.html").write_text("keep\n", encoding="utf-8")
+            baseline = root / "scripts" / "style-exceptions.txt"
+            baseline.write_text("keep\n", encoding="utf-8")
+            for name in ("check-imports.sh", "pg-warm.sh", "build-web.sh",
+                         "update-style-exceptions.sh", "ci-stop-lean.sh"):
+                for args in (("--help",), ("--bogus",), ("extra",)):
+                    with self.subTest(name=name, args=args):
+                        result = self.run_wrapper(root, name, *args)
+                        self.assertEqual(result.returncode, 2,
+                                         result.stdout + result.stderr)
+                        self.assertIn("Usage:", result.stderr)
+            self.assertFalse((root / "lake-ran").exists())
+            self.assertEqual((site / "index.html").read_text(encoding="utf-8"),
+                             "keep\n")
+            self.assertEqual(baseline.read_text(encoding="utf-8"), "keep\n")
 
     def test_wrappers_still_run_without_arguments(self):
         with tempfile.TemporaryDirectory() as directory:

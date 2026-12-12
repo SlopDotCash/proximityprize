@@ -42,49 +42,70 @@ _KEYWORD_COMPONENTS = {
 
 
 def module_name(path: str) -> str:
-    # A dot in a file stem separates module components too
-    # (ArkLib/Foo.Bar.lean is ArkLib.Foo.Bar). Quote every component that
-    # is not a plain identifier or that spells a keyword, so a hyphenated
-    # or keyword-named module still generates a parseable import/glob.
-    components = [
-        component
-        for part in Path(path).with_suffix("").parts
-        for component in part.split(".")
-    ]
+    # A dot inside a file stem is part of that component, not a separator:
+    # ArkLib/Foo.Bar.lean is the module ArkLib.«Foo.Bar» (verified against
+    # the Lean toolchain: `import ArkLib.Foo.Bar` looks for
+    # ArkLib/Foo/Bar.olean and fails). Quote every component that is not a
+    # plain identifier or that spells a keyword, so a dotted, hyphenated or
+    # keyword-named module still generates a parseable import/glob naming
+    # the module that actually exists.
     return ".".join(
         part
         if _PLAIN_COMPONENT.fullmatch(part) and part not in _KEYWORD_COMPONENTS
         else "«" + part + "»"
-        for part in components
+        for part in Path(path).with_suffix("").parts
     )
+
+
+def _components(name: str) -> tuple[str, ...]:
+    """Module-name components; a dot inside «...» is part of a component."""
+    parts, current, quoted = [], [], False
+    for char in name:
+        if char == "«":
+            quoted = True
+            current.append(char)
+        elif char == "»":
+            quoted = False
+            current.append(char)
+        elif char == "." and not quoted:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append("".join(current))
+    return tuple(parts)
 
 
 def extension_globs(extensions: set[str], canonical: set[str]) -> list[str]:
     """Compress only subtrees that contain no canonical module."""
     result: list[str] = []
+    # Walk component tuples, not dotted strings: a quoted component such as
+    # «Foo.Bar» contains a dot that string prefix matching would mistake
+    # for a separator, emitting a glob like ArkLib.«Foo.+ that owns nothing.
+    extras_all = {_components(name) for name in extensions}
+    upstream_all = {_components(name) for name in canonical}
 
-    def walk(prefix: str, extras: set[str], upstream: set[str]) -> None:
-        children = {name for name in extras if name.startswith(prefix + ".")}
+    def walk(prefix: tuple[str, ...], extras: set[tuple[str, ...]],
+             upstream: set[tuple[str, ...]]) -> None:
+        children = {name for name in extras if name[:len(prefix)] == prefix
+                    and len(name) > len(prefix)}
         if not upstream and children:
             # Lake's `X.*` (`.andSubmodules`) covers the prefix module itself
             # as well as its submodules; `X.+` (`.submodules`) covers only
             # strict submodules. A prefix that is itself an extension module
             # therefore needs `.*`, or it would match no extension glob and
             # fall back to the canonical ArkLib library.
-            result.append(prefix + (".*" if prefix in extras else ".+"))
+            result.append(".".join(prefix) + (".*" if prefix in extras else ".+"))
             return
         if prefix in extras:
-            result.append(prefix)
-        next_parts = sorted({name[len(prefix) + 1:].split(".", 1)[0]
-                             for name in children})
-        for part in next_parts:
-            child = prefix + "." + part
-            walk(child, {name for name in extras
-                         if name == child or name.startswith(child + ".")},
-                 {name for name in upstream
-                  if name == child or name.startswith(child + ".")})
+            result.append(".".join(prefix))
+        for part in sorted({name[len(prefix)] for name in children}):
+            child = prefix + (part,)
+            walk(child,
+                 {name for name in extras if name[:len(child)] == child},
+                 {name for name in upstream if name[:len(child)] == child})
 
-    walk("ArkLib", extensions, canonical)
+    walk(("ArkLib",), extras_all, upstream_all)
     return sorted(result)
 
 
@@ -115,6 +136,21 @@ def main() -> int:
             "Tracked ArkLib modules are missing from the worktree; stage the "
             "deletion (git rm) or restore them before generating imports:\n"
             + "\n".join(deleted))
+    # A dot in a file stem separates module components, so two distinct
+    # tracked paths (ArkLib/Foo.Bar.lean and ArkLib/Foo/Bar.lean) can claim
+    # the same module. Generating anyway would let the later extension
+    # library silently shadow the canonical module of that name (or emit a
+    # duplicate import), so refuse before writing anything.
+    by_module: dict[str, list[str]] = {}
+    for path in sorted(tracked):
+        by_module.setdefault(module_name(path), []).append(path)
+    collisions = {module: paths for module, paths in by_module.items()
+                  if len(paths) > 1}
+    if collisions:
+        raise SystemExit(
+            "Tracked ArkLib files claim the same module name:\n" + "\n".join(
+                f"{module}: {', '.join(paths)}"
+                for module, paths in sorted(collisions.items())))
     canonical = {module_name(path) for path in canonical_paths}
     specialized = {path for path in tracked if specialized_path(path)}
     extensions = {module_name(path)
@@ -145,6 +181,13 @@ def main() -> int:
     before, sep, rest = config.partition(BEGIN)
     if not sep or END not in rest:
         raise SystemExit("Missing downstream-library markers in lakefile.toml")
+    if config.count(BEGIN) != 1 or config.count(END) != 1:
+        # Rewriting only the first generated block would leave a second,
+        # stale block's library definitions in place while reporting
+        # success; refuse instead of guessing which block is authoritative.
+        raise SystemExit(
+            "Duplicate downstream-library markers in lakefile.toml; "
+            "keep exactly one generated block")
     extension_paths = [path for path in subprocess.check_output(
         ["git", "ls-files", "-z", "--", "ArkLib/Extensions/*.lean"],
         cwd=ROOT, text=True).split("\0") if path]

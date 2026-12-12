@@ -58,6 +58,19 @@ def main(n, m):
     print(f"n={n} m={m}: (A,B) pairs={pairs}; triples passing 2-adic sieve={sieve_pass}; of which exact split pencils={exact_pass}")
 
 if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        sys.exit("usage: probe_split_pencil_two_adic_sieve.py N M [M ...]")
     n = int(sys.argv[1])
-    for m in sys.argv[2:]:
-        main(n, int(m))
+    ms = [int(m) for m in sys.argv[2:]]
+    # The valuation formula V_S(x) = sum 2^v2(x - s) is the 2-adic
+    # potential only for n = 2^L (the unique prime above 2 in Z[zeta_n]),
+    # and the exact check it feeds has the same restriction.  For n=18,
+    # m=3 the sieve reported 253 passing triples of which 10 exact, where
+    # mu_18 has 604 split-pencil triples.  Three pairwise disjoint
+    # m-subsets also need 3m <= n.
+    if n < 4 or n & (n - 1):
+        sys.exit("n must be a power of two at least 4")
+    if any(m < 1 or 3 * m > n for m in ms):
+        sys.exit("each m must satisfy 1 <= m and 3m <= n")
+    for m in ms:
+        main(n, m)

@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# This wrapper takes no arguments; refuse them instead of silently dropping
+# a mistyped flag (including --help) and running anyway.
+if [ "$#" -ne 0 ]; then
+  echo "Usage: ./scripts/build-web.sh" >&2
+  exit 2
+fi
+
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_dir"
 
@@ -51,8 +58,12 @@ echo "Website build complete in $DEST/"
 
 # Inject Global Navigation
 echo "Injecting Global Navigation..."
-if [ -f "scripts/inject_nav.py" ]; then
-    uv run --no-project --python 3.12 python scripts/inject_nav.py "$DEST"
+# The nav is part of the assembled site; a missing injector must fail the
+# build instead of silently deploying pages without global navigation.
+if [ ! -f "scripts/inject_nav.py" ]; then
+    echo "Error: scripts/inject_nav.py not found; cannot inject global navigation." >&2
+    exit 1
 fi
+uv run --no-project --python 3.12 python scripts/inject_nav.py "$DEST"
 
 echo "Open $DEST/index.html to view."

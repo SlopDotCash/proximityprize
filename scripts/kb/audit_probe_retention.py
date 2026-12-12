@@ -30,17 +30,31 @@ def reference_targets(text: str, by_name: dict[str, list[str]]) -> set[str]:
     """Evidence paths whose filename is mentioned in text.
 
     A filename mention is a review pointer. Sentence punctuation glued
-    to a mention is not part of the filename, so trailing dots and
-    hyphens are stripped before lookup.
+    to a mention is not part of the filename, so trailing punctuation
+    is stripped before lookup. A path-qualified mention
+    (`scripts/probes/a/foo.py`) points at that path only: when another
+    evidence file shares the basename, counting it as referenced too
+    would mask that nothing points at it. A bare filename mention stays
+    ambiguous and counts for every file with that name.
     """
-    pattern = re.compile(r'[A-Za-z0-9_.-]+')
+    # Evidence filenames may carry Unicode letters or '+' (café.py,
+    # probe_a+b.py); an ASCII-only token pattern splits those names and
+    # the mention never reaches the by-name lookup. Delimiters are
+    # whitespace and the punctuation that wraps a mention in prose,
+    # Markdown links, or code spans.
+    pattern = re.compile(r"[^\s\\'\"()\[\]{}<>|`]+")
     targets = set()
     for match in pattern.finditer(text):
-        token = match.group()
-        # Look up the exact token too, so an evidence file whose own name
-        # ends in punctuation is still found.
-        for name in {token, token.rstrip('.-')}:
-            targets.update(by_name.get(name, []))
+        token = match.group().removeprefix('./')
+        # Look up the exact token too, so a filename that ends in
+        # punctuation is still found. Keep each path intact to avoid
+        # counting its basename again as a bare mention.
+        for mention in {token, token.rstrip('.-,;:!?')}:
+            basename = mention.rsplit('/', 1)[-1]
+            for path in by_name.get(basename, []):
+                if (path == mention or path.endswith('/' + mention)
+                        or mention.endswith('/' + path)):
+                    targets.add(path)
     return targets
 
 

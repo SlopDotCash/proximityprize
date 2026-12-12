@@ -7,6 +7,7 @@ import argparse
 from collections.abc import Callable
 import os
 from pathlib import Path
+import shutil
 import tempfile
 
 from common import (
@@ -48,12 +49,15 @@ def _publish_generated(outputs: list[tuple[Path, Callable[[Path], None]]]) -> No
     to a temp file in its target directory; the temps are renamed into
     place only once all of them have been written successfully. If any
     temp write fails, the temps are removed and the previous set stays
-    untouched.
+    untouched. Current targets are backed up before the first rename,
+    so a rename failing partway rolls the already-renamed files back
+    instead of leaving a half-refreshed set.
     """
 
     for target, _write in outputs:
         target.parent.mkdir(parents=True, exist_ok=True)
     temps: list[tuple[Path, Path]] = []
+    backups: list[tuple[Path, Path | None]] = []
     try:
         for target, write in outputs:
             fd, name = tempfile.mkstemp(
@@ -65,12 +69,49 @@ def _publish_generated(outputs: list[tuple[Path, Callable[[Path], None]]]) -> No
             write(temp)
             mode = target.stat().st_mode & 0o777 if target.exists() else 0o644
             temp.chmod(mode)
+        # Back up every current target before renaming any of them: the
+        # renames themselves can still fail partway (e.g. a target path
+        # is now a directory, or permissions changed), and without a
+        # backup the set would be left half-refreshed -- new references
+        # beside stale citations -- with the temp files left behind.
+        for _temp, target in temps:
+            if target.is_file() or target.is_symlink():
+                fd, name = tempfile.mkstemp(
+                    dir=target.parent, prefix=f".{target.name}.", suffix=".bak"
+                )
+                os.close(fd)
+                backup = Path(name)
+                backups.append((target, backup))
+                shutil.copy2(target, backup)
+            else:
+                backups.append((target, None))
     except BaseException:
         for temp, _target in temps:
             temp.unlink(missing_ok=True)
+        for _target, backup in backups:
+            if backup is not None:
+                backup.unlink(missing_ok=True)
         raise
-    for temp, target in temps:
-        os.replace(temp, target)
+    published: list[tuple[Path, Path | None]] = []
+    try:
+        for (temp, target), (_target, backup) in zip(temps, backups):
+            os.replace(temp, target)
+            published.append((target, backup))
+    except BaseException:
+        for target, backup in reversed(published):
+            if backup is not None:
+                os.replace(backup, target)
+            else:
+                target.unlink(missing_ok=True)
+        for temp, _target in temps:
+            temp.unlink(missing_ok=True)
+        for _target, backup in backups:
+            if backup is not None:
+                backup.unlink(missing_ok=True)
+        raise
+    for _target, backup in backups:
+        if backup is not None:
+            backup.unlink(missing_ok=True)
 
 
 def main() -> int:

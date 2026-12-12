@@ -37,11 +37,12 @@ def untracked_research_lean(root: Path) -> list[str]:
 # leading digit) or that spells a keyword must be quoted, or the generated
 # umbrella does not parse as an import of that module.
 _LEAN_KEYWORDS = {
-    'abbrev', 'all', 'axiom', 'class', 'def', 'end', 'example', 'import',
-    'inductive', 'instance', 'lemma', 'meta', 'module', 'mutual',
-    'namespace', 'noncomputable', 'opaque', 'open', 'prelude', 'private',
-    'protected', 'public', 'section', 'set_option', 'structure', 'theorem',
-    'universe', 'variable',
+    'abbrev', 'all', 'axiom', 'by', 'class', 'def', 'do', 'else', 'end',
+    'example', 'fun', 'if', 'import', 'inductive', 'instance', 'lemma',
+    'let', 'match', 'meta', 'module', 'mutual', 'namespace', 'noncomputable',
+    'opaque', 'open', 'prelude', 'private', 'protected', 'public', 'section',
+    'set_option', 'structure', 'theorem', 'then', 'universe', 'variable',
+    'where',
 }
 _PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
 
@@ -54,7 +55,11 @@ def missing_tracked_research_lean(root: Path) -> list[str]:
 
 
 def module_name(path: str) -> str:
-    parts = Path(path).with_suffix('').parts
+    # Split dotted file stems: Frontier/Foo.Bar.lean is the module
+    # Frontier.Foo.Bar, matching update-library-surfaces.py; quoting the
+    # whole stem would import a single component «Foo.Bar» instead.
+    parts = [component for part in Path(path).with_suffix('').parts
+             for component in part.split('.')]
     return '.'.join(
         part if _PLAIN_COMPONENT.match(part) and part not in _LEAN_KEYWORDS
         else f'«{part}»'
@@ -68,7 +73,36 @@ def render_umbrella(root: Path) -> str:
     return ''.join(f'import {module}\n' for module in modules)
 
 
+def non_utf8_research_lean(root: Path) -> list[bytes]:
+    """Tracked or untracked research Lean paths that are not valid UTF-8.
+
+    Such a module cannot be named by an import line in the generated
+    umbrella, and decoding its path used to crash the generator with a
+    UnicodeDecodeError traceback instead of naming the offending file.
+    """
+    found = []
+    for args in (('ls-files', '-z', '--', RESEARCH_LEAN),
+                 ('ls-files', '--others', '--exclude-standard', '-z', '--',
+                  RESEARCH_LEAN)):
+        for path in git_bytes(root, *args).split(b'\0'):
+            if not path:
+                continue
+            try:
+                path.decode()
+            except UnicodeDecodeError:
+                found.append(path)
+    return sorted(set(found))
+
+
 def update(root: Path = ROOT) -> int:
+    non_utf8 = non_utf8_research_lean(root)
+    if non_utf8:
+        print('ERROR: Lean files under ArkLib/Research/ProximityGap/ have '
+              'names that are not valid UTF-8, so All.lean cannot import '
+              'them. Rename them first:', file=sys.stderr)
+        for path in non_utf8:
+            print(f'  {path!r}', file=sys.stderr)
+        return 1
     missing = missing_tracked_research_lean(root)
     if missing:
         print('ERROR: Tracked Lean files under ArkLib/Research/ProximityGap/ are missing from the worktree, so All.lean would import deleted modules.', file=sys.stderr)

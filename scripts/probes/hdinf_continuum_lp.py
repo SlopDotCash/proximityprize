@@ -297,6 +297,14 @@ if __name__ == "__main__":
     ap.add_argument("--hs", type=str, default="0.02,0.01,0.005")
     args = ap.parse_args()
     hs = tuple(float(x) for x in args.hs.split(","))
+    if not 0 < args.rho < 1:
+        ap.error("--rho must be a code rate in (0, 1)")
+    if args.d < 1:
+        ap.error("--d must be positive (derivative order)")
+    if any(int(x) < 1 for x in args.ds.split(",")):
+        ap.error("--ds entries must be positive (derivative orders)")
+    if any(h <= 0 for h in hs):
+        ap.error("--hs entries must be positive grid spacings")
     if args.cmd == "validate":
         sys.exit(1 if validate() else 0)
     elif args.cmd == "solve":

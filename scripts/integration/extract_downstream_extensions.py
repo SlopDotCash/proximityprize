@@ -64,6 +64,30 @@ START_RE = re.compile(
 )
 
 
+_NAME_COMPONENT = re.compile(r"«([^»\n]+)»|([^.«»]+)")
+
+
+def normalize_name(name: str) -> str:
+    """Canonical spelling of a possibly-quoted Lean name.
+
+    A dot-free, space-free guillemet component is the same name as its
+    plain spelling (`def «foo»` declares `foo`, `namespace «Foo»` is
+    `namespace Foo`); the quotes are source spelling, not part of the
+    name. A quoted component containing a dot or whitespace is one atomic
+    name (`«a.b»`) and stays quoted, so it cannot be confused with
+    separate components.
+    """
+    parts = []
+    for match in _NAME_COMPONENT.finditer(name):
+        quoted, plain = match.groups()
+        if quoted is not None and ("." in quoted
+                                   or any(ch.isspace() for ch in quoted)):
+            parts.append(match.group(0))
+        else:
+            parts.append(quoted if quoted is not None else plain)
+    return ".".join(parts)
+
+
 @dataclass
 class Command:
     start: int
@@ -75,14 +99,16 @@ class Command:
     line: int
     token_start: int
     context: tuple[str, ...] = ()
+    public: bool = False
 
     @property
     def full_name(self) -> str | None:
         if not self.name:
             return None
         if self.name.startswith("_root_."):
-            return self.name[len("_root_."):]
-        return ".".join(x for x in (self.namespace, self.name) if x)
+            return normalize_name(self.name[len("_root_."):])
+        return normalize_name(
+            ".".join(x for x in (self.namespace, self.name) if x))
 
 
 def lexical_mask(text: str) -> tuple[str, list[tuple[int, int, str]]]:
@@ -167,7 +193,7 @@ def lexical_mask(text: str) -> tuple[str, list[tuple[int, int, str]]]:
     return "".join(chars), comments
 
 
-def head_info(masked: str) -> tuple[str, str | None, bool, str]:
+def head_info(masked: str) -> tuple[str, str | None, bool, str, bool]:
     """Read attributes/modifiers and the explicit name of one command head."""
     remaining = masked.lstrip()
     while remaining.startswith("@["):
@@ -176,7 +202,7 @@ def head_info(masked: str) -> tuple[str, str | None, bool, str]:
             depth += (remaining[i] == "[") - (remaining[i] == "]")
             i += 1
         if depth:
-            return "attribute-prefix", None, False, ""
+            return "attribute-prefix", None, False, "", False
         remaining = remaining[i:].lstrip()
     modifiers = []
     while True:
@@ -187,7 +213,9 @@ def head_info(masked: str) -> tuple[str, str | None, bool, str]:
         remaining = remaining[match.end():].lstrip()
     match = re.match(r"(#[\w]+|[A-Za-z_][A-Za-z_0-9]*)(?=\s|:|$)", remaining)
     if not match:
-        return "attribute-prefix" if not remaining else "unknown", None, False, remaining
+        return ("attribute-prefix" if not remaining else "unknown", None,
+                any(x in modifiers for x in ("private", "local")), remaining,
+                "public" in modifiers)
     kind = match.group(1)
     tail = remaining[match.end():].lstrip()
     name_match = NAME_RE.match(tail) if kind in DECL_KINDS | {"namespace", "section", "end"} else None
@@ -202,7 +230,8 @@ def head_info(masked: str) -> tuple[str, str | None, bool, str]:
     # `instance (x : X) : ...` and `instance : ...` are anonymous.
     if kind == "instance" and name in {"where", "priority"}:
         name = None
-    return kind, name, any(x in modifiers for x in ("private", "local")), tail
+    return (kind, name, any(x in modifiers for x in ("private", "local")), tail,
+            "public" in modifiers)
 
 
 def normalize_command(text: str) -> str:
@@ -313,12 +342,13 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
         elif strict and line[0:1].isspace() and head_info(line)[0] in DECL_KINDS:
             raise ValueError(f"indented declaration boundary needs review at line {number}")
         offset += len(line)
-    starts: list[tuple[int, int, int, str, str | None, bool, str]] = []
+    starts: list[tuple[int, int, int, str, str | None, bool, str, bool]] = []
     pending: int | None = None
+    pending_private = pending_public = False
     for index, (offset, number) in enumerate(candidates):
         end = candidates[index + 1][0] if index + 1 < len(candidates) else len(text)
         body = masked[offset:end]
-        kind, name, private, tail = head_info(body)
+        kind, name, private, tail, public = head_info(body)
         if strict and kind in {"unknown", "mutual"}:
             raise ValueError(f"ambiguous {kind} command at line {number}")
         if kind == "attribute-prefix" or (
@@ -326,9 +356,20 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
             and re.search(r"\bin\s*$", body)
         ):
             pending = offset if pending is None else pending
+            # A modifier alone on its own line (`public\ntheorem foo`,
+            # `private\ntheorem foo`) parses as an attribute-prefix
+            # candidate; its visibility belongs to the command it prefixes.
+            # Dropping it made a public module declaration invisible to the
+            # public-declaration audit and a private helper look public to
+            # the extractor (declaration_names included it).
+            pending_private = pending_private or private
+            pending_public = pending_public or public
             continue
         start = pending if pending is not None else offset
         pending = None
+        private = private or pending_private
+        public = public or pending_public
+        pending_private = pending_public = False
         # Attach only a declaration docstring immediately before the command;
         # this prevents deleting the following declaration's documentation.
         for a, b, comment_kind in reversed(comments):
@@ -341,7 +382,7 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
             if comment_kind == "doc":
                 start = a
                 break
-        starts.append((start, offset, number, kind, name, private, tail))
+        starts.append((start, offset, number, kind, name, private, tail, public))
     if pending is not None:
         raise ValueError("dangling command prefix at end of source")
     stack: list[tuple[str, str]] = []
@@ -349,30 +390,31 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
     result = []
 
     def namespace() -> str:
-        value = ""
-        for kind, part in stack:
-            if kind == "namespace":
-                value = part[len("_root_."):] if part.startswith("_root_.") else ".".join(
-                    x for x in (value, part) if x)
-        return value
+        # The name after `namespace` is literal, `_root_` included: inside
+        # `namespace Foo`, `namespace _root_.Bar` declares Foo._root_.Bar.*
+        # (the `_root_.` escape exists only on declaration names, handled in
+        # Command.full_name).
+        return ".".join(part for kind, part in stack if kind == "namespace")
 
-    for index, (start, token, number, kind, name, private, tail) in enumerate(starts):
+    for index, (start, token, number, kind, name, private, tail, public) in enumerate(starts):
         end = starts[index + 1][0] if index + 1 < len(starts) else len(text)
         result.append(Command(start, end, kind, name, namespace(), private, number, token,
-                              tuple(item for frame in frames for item in frame)))
+                              tuple(item for frame in frames for item in frame), public))
         if kind in {"variable", "variables", "universe", "universes", "include", "omit", "open", "set_option"}:
             frames[-1].append(normalize_command(text[start:end]))
         if kind == "namespace":
             # Lean permits both `end A.B` and `end B; end A` after
             # `namespace A.B`, so compound namespaces create nested scopes.
             parts = (name or "").split(".")
-            if parts and parts[0] == "_root_":
-                parts = ["_root_." + parts[1], *parts[2:]]
-            stack.extend((kind, part) for part in parts)
+            stack.extend((kind, normalize_name(part)) for part in parts)
             frames.extend([] for _ in parts)
         elif kind == "section":
-            stack.append((kind, name or ""))
-            frames.append([])
+            # A dotted section name opens nested scopes like a compound
+            # namespace: `section Bar.Baz` is closed by `end Baz` then
+            # `end Bar` (or `end Bar.Baz` at once).
+            parts = (name or "").split(".")
+            stack.extend((kind, normalize_name(part)) for part in parts)
+            frames.extend([] for _ in parts)
         elif kind == "mutual":
             # A `mutual ... end` block is a scope of its own. Its bare `end`
             # must pop this frame, not the enclosing namespace: without it,
@@ -385,9 +427,11 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
             frames.append([])
         elif kind == "end" and stack:
             if name:
+                name = normalize_name(name)
                 matching = [i for i, (scope, label) in enumerate(stack)
-                            if label == name or (scope == "namespace" and ".".join(
-                                part for kind, part in stack[i:] if kind == "namespace") == name)]
+                            if label == name or ".".join(
+                                part for kind, part in stack[i:]
+                                if kind == scope) == name]
                 if strict and not matching:
                     raise ValueError(f"unmatched end {name} at line {number}")
                 if matching:
@@ -406,12 +450,18 @@ def declaration_names(text: str) -> set[str]:
 
 def git_sources(root: Path, revision: str) -> tuple[str, dict[str, str]]:
     sha = subprocess.check_output(["git", "rev-parse", revision], cwd=root, text=True).strip()
-    tree = subprocess.check_output(["git", "ls-tree", "-r", sha], cwd=root, text=True)
+    # -z: without it git C-quotes non-ASCII paths ("ArkLib/caf\303\251.lean"),
+    # which fail the prefix/suffix test below and silently drop the file
+    # from the upstream/downstream inventory.
+    tree = subprocess.check_output(["git", "ls-tree", "-rz", sha], cwd=root)
     entries = []
-    for line in tree.splitlines():
-        metadata, path = line.split("\t", 1)
+    for entry in tree.split(b"\0"):
+        if not entry:
+            continue
+        metadata, raw_path = entry.split(b"\t", 1)
+        path = raw_path.decode("utf-8", errors="surrogateescape")
         if path.startswith("ArkLib/") and path.endswith(".lean"):
-            entries.append((path, metadata.split()[2]))
+            entries.append((path, metadata.split()[2].decode()))
     process = subprocess.Popen(["git", "cat-file", "--batch"], cwd=root,
                                stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     assert process.stdin and process.stdout

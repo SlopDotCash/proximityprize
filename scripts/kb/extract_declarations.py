@@ -85,7 +85,7 @@ DECL_NAME_RE = _DECL_COMP_RE + r"(?:\." + _DECL_COMP_RE + r")*"
 DECL_RE = re.compile(
     r"""^
         (?P<indent>\s*)
-        (?:@\[[^\]]*\]\s*)*
+        (?:@\[(?:[^\]"]|"(?:\\.|[^"\\])*")*\]\s*)*
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
          |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
         (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
@@ -138,14 +138,32 @@ WRAPPED_NAME_KINDS = {
     "class inductive", "opaque", "axiom",
 }
 
-NAMESPACE_RE = re.compile(r"^\s*namespace\s+([A-Za-z_][\w.]*)(?:\s+--.*)?\s*$")
+# Scope names are Lean names like declaration names: a component may be
+# guillemet-quoted (`namespace «Foo Bar»`, `namespace Foo.«a.b»`) or start
+# with a Unicode letter (`namespace 𝒟`). An ASCII-only pattern silently
+# dropped such a scope, so every declaration inside it was catalogued
+# under the wrong (empty) namespace.
+NAMESPACE_RE = re.compile(
+    r"^\s*namespace\s+(" + DECL_NAME_RE + r")(?:\s+--.*)?\s*$"
+)
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`.
 SECTION_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
-    r"section(?:\s+([A-Za-z_][\w.]*))?(?:\s+--.*)?\s*$"
+    r"section(?:\s+(" + DECL_NAME_RE + r"))?(?:\s+--.*)?\s*$"
 )
-END_RE = re.compile(r"^\s*end(?:\s+([A-Za-z_][\w.]*))?(?:\s+--.*)?\s*$")
+END_RE = re.compile(
+    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?(?:\s+--.*)?\s*$"
+)
+
+
+def _name_components(name: str) -> list[str]:
+    """Components of a Lean name, unquoted like declaration names.
+
+    Splitting on every dot would break a quoted component that contains
+    one (`Foo.«a.b»` is two components, not three).
+    """
+    return [_unquote_name(comp) for comp in re.findall(_DECL_COMP_RE, name)]
 # A `mutual` block is closed by a bare `end`, like a section. It carries no
 # name, so it is tracked on the scope stack only so its closing `end` pops
 # the block instead of the enclosing namespace.
@@ -339,12 +357,16 @@ def parse_file(path: Path) -> list[dict]:
         if m_ns:
             # A compound namespace opens nested scopes: `namespace Foo.Bar`
             # can be closed by `end Bar` (leaving Foo) or by `end Foo.Bar`.
-            stack.extend(("ns", part) for part in m_ns.group(1).split("."))
+            stack.extend(("ns", part) for part in _name_components(m_ns.group(1)))
             pending_doc = ""
             continue
         m_sec = SECTION_RE.match(raw)
         if m_sec:
-            stack.append(("section", m_sec.group(1) or ""))
+            label = m_sec.group(1)
+            # Each component of a dotted section opens a scope. A dot
+            # inside a quoted component stays part of that component.
+            parts = _name_components(label) if label else [""]
+            stack.extend(("section", part) for part in parts)
             pending_doc = ""
             continue
         m_mut = MUTUAL_RE.match(raw)
@@ -360,7 +382,7 @@ def parse_file(path: Path) -> list[dict]:
                 # regardless of kind. (Lean is permissive: `end Foo` will
                 # close a section labelled `Foo` or a namespace `Foo`, and
                 # `end Foo.Bar` closes both nested namespace scopes.)
-                parts = label.split(".")
+                parts = _name_components(label)
                 while stack:
                     top = [name for _kind, name in stack[-len(parts):]]
                     if top == parts:
@@ -377,6 +399,17 @@ def parse_file(path: Path) -> list[dict]:
             kind = " ".join(m_decl.group("kind").split())
             name = m_decl.group("name")
             tail = m_decl.group("tail").strip()
+            if name is None and kind == "instance" and tail.startswith("(priority"):
+                # `instance (priority := 100) myInst : Foo` names the
+                # instance after the priority clause; recording it as
+                # anonymous loses the name every reference uses.
+                m_prio = re.match(
+                    r"\(priority\s*:=\s*[^)]*\)\s*(" + DECL_NAME_RE + r")",
+                    tail,
+                )
+                if m_prio:
+                    name = _unquote_name(m_prio.group(1))
+                    tail_for_sig = (name + " " + tail[m_prio.end():].strip()).strip()
             if name is None:
                 wrapped = wrapped_decl_name(idx, kind) if not tail else None
                 if wrapped is None:
@@ -386,11 +419,18 @@ def parse_file(path: Path) -> list[dict]:
                     name, wrapped_tail = wrapped
                     name = _unquote_name(name)
                     tail_for_sig = (name + " " + wrapped_tail).strip()
-            else:
+            elif not tail.startswith("(priority"):
                 name = _unquote_name(name)
                 tail_for_sig = (name + " " + tail).strip()
             namespace = current_namespace()
-            full_name = f"{namespace}.{name}" if namespace else name
+            if name.startswith("_root_."):
+                # A `_root_.`-prefixed declaration name escapes the enclosing
+                # namespace in Lean (`def _root_.Baz.qux` inside
+                # `namespace Foo` declares Baz.qux, not Foo._root_.Baz.qux).
+                full_name = name[len("_root_."):]
+                namespace, _, name = full_name.rpartition(".")
+            else:
+                full_name = f"{namespace}.{name}" if namespace else name
             decls.append({
                 "short_name": name,
                 "name": full_name,
@@ -455,18 +495,22 @@ def extract_declarations(roots: list[Path]) -> dict[str, object]:
     files: dict[str, dict] = {}
     stats: dict[str, dict] = {}
     for root in roots:
-        root_count = 0
-        root_decls = 0
+        # Overlapping roots (e.g. ArkLib and ArkLib/Research, or the same
+        # root twice) reach the same file again: the catalog holds it
+        # once, so stats must count it once too -- otherwise the summed
+        # totals in main()/the dedup report exceed the catalog. A root's
+        # stats therefore count the files first catalogued under it.
+        root_stats = stats.setdefault(
+            _display_path(root), {"files": 0, "declarations": 0}
+        )
         for path in lean_files_under(root):
             rel = _display_path(path)
+            if rel in files:
+                continue
             decls = parse_file(path)
             files[rel] = {"declarations": decls}
-            root_count += 1
-            root_decls += len(decls)
-        stats[_display_path(root)] = {
-            "files": root_count,
-            "declarations": root_decls,
-        }
+            root_stats["files"] += 1
+            root_stats["declarations"] += len(decls)
     return {"files": files, "stats": stats}
 
 

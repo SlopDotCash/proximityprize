@@ -39,9 +39,30 @@ DEFAULT_MANIFEST = Path(__file__).resolve().parent / "proximity_prize_cleanroom_
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 # Lean prints `#print axioms foo'` as `'foo'' depends on ...`: a name may end in
-# primes, so take the shortest same-line name before the closing quote.
-DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[([^\]]*)\]")
+# primes, so take the shortest same-line name before the closing quote. A quoted
+# axiom component may itself contain "]" or "," (e.g. «custom]axiom»,
+# «custom,axiom»); stopping or splitting there would hide or invent axioms.
+DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[((?:«[^»]*»|[^\]])*)\]")
 NODEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' does not depend on any axioms")
+
+
+def split_axiom_list(text: str) -> set[str]:
+    """Split a printed axiom list on commas outside «…» quoted components."""
+    parts: list[str] = []
+    current: list[str] = []
+    quoted = False
+    for char in text:
+        if char == "«":
+            quoted = True
+        elif char == "»":
+            quoted = False
+        if char == "," and not quoted:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append("".join(current))
+    return {part.strip() for part in parts if part.strip()}
 
 RESIDUAL_PATTERNS = [
     re.compile(r"\b[A-Za-z0-9_.']*[Rr]esidual[A-Za-z0-9_.']*\b"),
@@ -134,7 +155,7 @@ def run_lean(src: str, timeout: int) -> tuple[int, str]:
 def parse_axioms(output: str) -> dict[str, set[str]]:
     reported: dict[str, set[str]] = {}
     for match in DEP_RE.finditer(output):
-        axioms = {item.strip() for item in match.group(2).split(",") if item.strip()}
+        axioms = split_axiom_list(match.group(2))
         # Retain every observed dependency when imported diagnostics repeat a
         # report; a clean line must not overwrite a forbidden dependency.
         reported.setdefault(match.group(1), set()).update(axioms)
@@ -356,16 +377,22 @@ def in_conclusion_position(live: str, position: int) -> bool:
         group, anchor = parent[group], group
 
 
+# `¬True` / `Not True` is `False` spelled differently: a hypothesis of that
+# type is exactly as vacuous, in binder, premise and forall positions alike.
+_VACUOUS_TYPE = r"(?:False|¬\s*True|Not\s+True)"
 FALSE_BINDER_RE = re.compile(
-    r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*False\s*[\)\}\]⦄]"
+    r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*" + _VACUOUS_TYPE
+    + r"\s*[\)\}\]⦄]"
 )
 FALSE_FORALL_RE = re.compile(
-    r"∀\s*(?:\([^)]*:\s*False\s*\)|[^\s:,()]+(?:\s+[^\s:,()]+)*\s*:\s*False)\s*,"
+    r"∀\s*(?:\([^)]*:\s*" + _VACUOUS_TYPE + r"\s*\)|[^\s:,()]+(?:\s+[^\s:,()]+)*\s*:\s*"
+    + _VACUOUS_TYPE + r")\s*,"
 )
+_VACUOUS_PREMISE_RE = re.compile(r"^\(*\s*" + _VACUOUS_TYPE + r"\s*\)*$")
 
 
 def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) -> bool:
-    """A False binder, arrow premise, or forall binder makes the result vacuous.
+    """A False (or ¬True) binder, arrow premise, or forall binder is vacuous.
 
     ``(h : False) : P``, ``False → P``, and ``∀ (h : False), P`` are all
     provable without establishing ``P``, so they must not certify a prize
@@ -384,7 +411,7 @@ def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) 
     starts = [0] + [arrow + 1 for arrow in arrows]
     ends = arrows + [len(premises)]
     return any(
-        premises[start:end].strip().strip("()").strip() == "False"
+        _VACUOUS_PREMISE_RE.match(premises[start:end].strip())
         for start, end in zip(starts, ends[:-1] if arrows else [])
     )
 

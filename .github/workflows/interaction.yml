@@ -81,12 +81,31 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t modules < <(
-            git ls-files -- 'ArkLib/Interaction/*.lean' 'ArkLib/Tests/Interaction/*.lean' \
+          # NUL-delimited (git quotes non-ASCII paths otherwise) and quote any
+          # path component that is not a plain Lean identifier -- a hyphen,
+          # space, dot, leading digit, or keyword -- or `lake build` is handed
+          # an invalid module name for a file that exists. Materialize the list
+          # first so a listing/transform failure cannot pass a partial set.
+          modules_file="$(mktemp "$RUNNER_TEMP/interaction-modules.XXXXXX")"
+          git ls-files -z -- 'ArkLib/Interaction/*.lean' 'ArkLib/Tests/Interaction/*.lean' \
               'ArkLib/ProofSystem/Sumcheck/Interaction/*.lean' \
               'ArkLib/Tests/ProofSystem/Sumcheck/Interaction/*.lean' |
-              LC_ALL=C sort | sed 's/\.lean$//;s,/,.,g'
-          )
+            python3 -c '
+          import re, sys
+          keywords = {"abbrev","all","axiom","class","def","end","example","import",
+            "inductive","instance","lemma","meta","module","mutual","namespace",
+            "noncomputable","opaque","open","prelude","private","protected","public",
+            "section","set_option","structure","theorem","universe","variable"}
+          plain = re.compile(r"[A-Za-z_][A-Za-z0-9_'"'"']*\Z")
+          paths = sorted(p for p in sys.stdin.buffer.read().split(b"\0") if p)
+          for raw in paths:
+              path = raw.decode("utf-8")
+              stem = path[:-len(".lean")]
+              print(".".join(
+                  part if plain.match(part) and part not in keywords else f"«{part}»"
+                  for part in stem.split("/")))
+          ' > "$modules_file"
+          mapfile -t modules < "$modules_file"
           if (( ${#modules[@]} == 0 )); then
             echo 'No Interaction modules were discovered.' >&2
             exit 1

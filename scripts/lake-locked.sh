@@ -32,7 +32,7 @@
 #   LAKE_LOCKED_SLOTS=N         max machine-wide concurrent builds (default 2)
 #   LAKE_LOCKED_STALE_SECS=N    heartbeat age before a lock is stolen (default 300)
 #   LAKE_LOCKED_HEARTBEAT_SECS=N heartbeat interval (default 30; less than stale age)
-#   LAKE_LOCKED_TIMEOUT_SECS=N  max checkout-lock wait (default 7200)
+#   LAKE_LOCKED_TIMEOUT_SECS=N  max lock wait, checkout or slot (default 7200)
 #   LAKE_LOCKED_DISABLE=1       bypass entirely (plain `lake "$@"`)
 
 set -euo pipefail
@@ -138,7 +138,17 @@ acquire() {
       return 0
     fi
     # Holder may have released between our mkdir and now — retry immediately.
-    [[ -d "$lock" ]] || continue
+    # But a lock path that exists as a non-directory (a stray regular file,
+    # a dangling symlink) can never be released or go stale: retrying would
+    # busy-spin here forever, past even the wait timeout below, which this
+    # branch never reaches. Fail fast and let a human remove it.
+    if [[ ! -d "$lock" ]]; then
+      if [[ -e "$lock" || -L "$lock" ]]; then
+        echo "lake-locked: $label lock path $lock exists and is not a directory; remove it and retry" >&2
+        exit 2
+      fi
+      continue
+    fi
     age="$(lock_age "$lock")"
     if (( age > STALE )) && ! owner_alive "$lock"; then
       # Another waiter may hold the steal claim; then fall through to the
@@ -175,7 +185,16 @@ release_all() {
     [[ -n "$l" ]] && rm -rf "$l" 2>/dev/null || true
   done
 }
-trap release_all EXIT INT TERM
+trap release_all EXIT
+# A signal trap that only releases and returns does not stop the wrapper:
+# bash resumes the wait loop after the handler, so a SIGTERM sent while
+# waiting for a build slot released the checkout lock, was then ignored,
+# and the wrapper went on to run lake holding no checkout lock at all --
+# exactly the unserialized race this wrapper exists to prevent. Exit with
+# the conventional 128+signal status instead (the EXIT trap re-runs
+# release_all, which is idempotent).
+trap 'release_all; exit 130' INT
+trap 'release_all; exit 143' TERM
 
 # Each acquired lock needs a heartbeat immediately, including while this process
 # waits for its next lock. A subshell snapshots the array of held locks, so use
@@ -203,10 +222,13 @@ heartbeat_lock "$CHECKOUT_LOCK"
 
 # 2. Machine-wide slot: caps concurrent builds across all checkouts.
 SLOT_LOCK=""
+slot_started="$(now_s)"
 while [[ -z "$SLOT_LOCK" ]]; do
   # Arithmetic loop, not `seq`: command substitution would materialise the
   # whole 1..SLOTS list before the first iteration, so a huge SLOTS stalls
   # here (holding the checkout lock) even when slot-1 is free.
+  blocked_slot=""
+  blocked_count=0
   for ((i = 1; i <= SLOTS; i++)); do
     slot="$SLOT_ROOT/slot-$i"
     if mkdir "$slot" 2>/dev/null; then
@@ -215,11 +237,36 @@ while [[ -z "$SLOT_LOCK" ]]; do
       SLOT_LOCK="$slot"
       break
     fi
+    # As in acquire(): a slot path occupied by a non-directory can never
+    # be released or go stale. Skip it while another slot may free up,
+    # but if every slot is blocked this way, waiting would hang forever
+    # (while holding the checkout lock) — fail fast instead.
+    if [[ ! -d "$slot" && ( -e "$slot" || -L "$slot" ) ]]; then
+      blocked_slot="$slot"
+      blocked_count=$((blocked_count + 1))
+      continue
+    fi
     if [[ -d "$slot" ]] && (( $(lock_age "$slot") > STALE )) && ! owner_alive "$slot"; then
       steal_stale_lock "$slot" "build slot" || true
     fi
   done
-  [[ -z "$SLOT_LOCK" ]] && sleep 5
+  if [[ -z "$SLOT_LOCK" && "$blocked_count" -eq "$SLOTS" ]]; then
+    echo "lake-locked: build slot path $blocked_slot exists and is not a directory; remove it and retry" >&2
+    exit 2
+  fi
+  if [[ -z "$SLOT_LOCK" ]]; then
+    # The slot wait gets the same timeout as the checkout-lock wait in
+    # acquire(): without it, slots held by live owners (or a slot dir
+    # whose owner heartbeat keeps refreshing) hang this process forever
+    # while it holds the checkout lock, deadlocking the whole checkout
+    # with no diagnostic and no way out but a kill.
+    slot_waited=$(( $(now_s) - slot_started ))
+    if (( slot_waited > TIMEOUT )); then
+      echo "lake-locked: timed out after ${slot_waited}s waiting for a build slot in $SLOT_ROOT" >&2
+      exit 75
+    fi
+    sleep 5
+  fi
 done
 HELD_LOCKS+=("$SLOT_LOCK")
 heartbeat_lock "$SLOT_LOCK"

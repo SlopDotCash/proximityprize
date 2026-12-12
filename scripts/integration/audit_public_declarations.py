@@ -17,7 +17,8 @@ import re
 import subprocess
 
 from extract_downstream_extensions import (
-    DECL_KINDS, MODIFIERS, lexical_mask, normalize_command, parse_commands,
+    DECL_KINDS, MODIFIERS, lexical_mask, normalize_command, normalize_name,
+    parse_commands,
 )
 
 
@@ -79,7 +80,10 @@ def public_declarations(source: str) -> list[dict]:
                                        for command in commands))]
     records = []
     for command in commands:
-        is_public = has_explicit_public(masked[command.token_start:command.end])
+        # command.public covers a modifier on its own line before the
+        # command (`public\ntheorem foo`), which token_start does not reach.
+        is_public = command.public or has_explicit_public(
+            masked[command.token_start:command.end])
         visible = (visibility[-1][2] or is_public) and not command.private
         if command.kind in DECL_KINDS and command.full_name and visible:
             normalized = normalize_command(source[command.start:command.end])
@@ -90,25 +94,30 @@ def public_declarations(source: str) -> list[dict]:
                 "command_sha256": hashlib.sha256(normalized.encode()).hexdigest(),
             })
         if command.kind == "namespace":
+            # `_root_` after `namespace` is a literal component (see
+            # parse_commands); only declaration names escape via `_root_.`.
             parts = (command.name or "").split(".")
-            if parts and parts[0] == "_root_":
-                parts = ["_root_." + parts[1], *parts[2:]]
             frame = False if command.private else visibility[-1][2] or is_public
-            visibility.extend(("namespace", part, frame) for part in parts)
+            visibility.extend(("namespace", normalize_name(part), frame)
+                              for part in parts)
         elif command.kind == "section":
             frame = False if command.private else visibility[-1][2] or is_public
-            visibility.append(("section", command.name or "", frame))
+            # Dotted section names nest per component (see parse_commands),
+            # so `end Baz` / `end Bar` each pop one visibility frame.
+            visibility.extend(
+                ("section", normalize_name(part), frame)
+                for part in (command.name or "").split("."))
         elif command.kind == "mutual":
             # A `mutual ... end` block is a scope of its own; its bare `end`
             # must pop this frame, not the enclosing namespace/section.
             visibility.append(("mutual", "", visibility[-1][2]))
         elif command.kind == "end" and len(visibility) > 1:
             if command.name:
+                end_name = normalize_name(command.name)
                 matching = [i for i, (scope, label, _) in enumerate(visibility)
-                            if i and (label == command.name or (
-                                scope == "namespace" and ".".join(
-                                    part for kind, part, _ in visibility[i:]
-                                    if kind == "namespace") == command.name))]
+                            if i and (label == end_name or ".".join(
+                                part for kind, part, _ in visibility[i:]
+                                if kind == scope) == end_name)]
                 if matching:
                     del visibility[matching[-1]:]
             else:
@@ -126,8 +135,15 @@ def audit(root: Path = ROOT, limit: int = 50) -> dict:
     source_count = record_count = 0
     for path in sorted(set(paths)):
         file = root / path
-        if (not path.endswith(".lean") or not file.is_file()
-                or path.startswith("ArkLib/Tests/")):
+        if not path.endswith(".lean") or path.startswith("ArkLib/Tests/"):
+            continue
+        if not file.is_file():
+            # A tracked source missing from the worktree (pending
+            # deletion, broken symlink) must fail the audit, not shrink
+            # it: skipping it can hide the very duplicate names and
+            # inventory the audit exists to report.
+            failures.append({"path": path,
+                             "error": "tracked source missing from worktree"})
             continue
         source = file.read_bytes()
         source_count += 1

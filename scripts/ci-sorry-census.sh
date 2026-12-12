@@ -20,8 +20,15 @@ while (( $# )); do
   case "$1" in
     --json)
       shift
-      JSON_OUT="${1:-}"
-      (( $# )) && shift
+      # A trailing --json with no value used to leave JSON_OUT empty, so
+      # the census ran, wrote no JSON, and still exited 0 on a clean tree:
+      # a caller gating on the census file saw success with no artifact.
+      if (( ! $# )) || [[ -z "$1" ]]; then
+        echo "ERROR: --json requires an output path" >&2
+        exit 1
+      fi
+      JSON_OUT="$1"
+      shift
       ;;
     *) echo "Unknown arg: $1" >&2; exit 1 ;;
   esac
@@ -29,7 +36,10 @@ done
 
 # ---------------------------------------------------------------------------
 # Strip comments from a Lean file and search for sorry/admit tokens.
-# Returns lines in the format: filename:line_number:token
+# Returns NUL-terminated records in the format: filename:line_number:token
+# (NUL, not newline: a tracked filename may itself contain a newline, and
+# a line-based protocol would split one hole into two fragments, inflate
+# the count, and corrupt the --json file field.)
 # ---------------------------------------------------------------------------
 scan_file() {
   local f="$1"
@@ -56,7 +66,7 @@ for m in token_re.finditer(text):
     if not live[m.start(1)]:
         continue
     line_no = text.count('\n', 0, m.start(1)) + 1
-    print(f'{path}:{line_no}:{m.group(1)}')
+    sys.stdout.write(f'{path}:{line_no}:{m.group(1)}\0')
 " "$f" "$REPO_ROOT/scripts"
 }
 
@@ -76,33 +86,43 @@ HOLES=()
 # subdirectory -- would scan a partial list and could report 0 holes for
 # files it never reached.
 FILE_LIST="$(mktemp)"
-trap 'rm -f "$FILE_LIST"' EXIT
+SCAN_OUT="$(mktemp)"
+trap 'rm -f "$FILE_LIST" "$SCAN_OUT"' EXIT
 if ! find ArkLib -name '*.lean' -print0 | sort -z > "$FILE_LIST"; then
   echo "ERROR: failed to enumerate ArkLib/*.lean files" >&2
   exit 1
 fi
 while IFS= read -r -d '' f; do
-  if ! scan_output="$(scan_file "$f")"; then
+  # Via a file, not command substitution: bash variables cannot hold the
+  # NUL record separators.
+  if ! scan_file "$f" > "$SCAN_OUT"; then
     echo "ERROR: failed to scan $f" >&2
     exit 1
   fi
-  while IFS= read -r line; do
+  while IFS= read -r -d '' line; do
     [[ -n "$line" ]] && HOLES+=("$line")
-  done <<< "$scan_output"
+  done < "$SCAN_OUT"
 done < "$FILE_LIST"
 
 if [[ -n "$JSON_OUT" ]]; then
-  python3 -c "
+  # Pass the output path as an argument, never interpolate it into the
+  # Python source: a path containing a quote (it's.json) was a SyntaxError
+  # and no census was written. Split each hole from the right for the
+  # same reason paths are NUL-delimited above: a tracked file whose name
+  # contains a colon (ArkLib/Has:Colon.lean) made int() parse the rest of
+  # the filename as the line number and crashed the JSON write.
+  python3 -c '
 import json, sys
-lines = sys.argv[1:]
+out, lines = sys.argv[1], sys.argv[2:]
 entries = []
 for l in lines:
-    parts = l.split(':', 2)
+    parts = l.rsplit(":", 2)
     if len(parts) == 3:
-        entries.append({'file': parts[0], 'line': int(parts[1]), 'token': parts[2]})
-json.dump(entries, open('$JSON_OUT', 'w'), indent=2)
-print(f'Census written to $JSON_OUT ({len(entries)} entries)')
-" "${HOLES[@]+"${HOLES[@]}"}"
+        entries.append({"file": parts[0], "line": int(parts[1]), "token": parts[2]})
+with open(out, "w", encoding="utf-8") as fh:
+    json.dump(entries, fh, indent=2)
+print(f"Census written to {out} ({len(entries)} entries)")
+' "$JSON_OUT" "${HOLES[@]+"${HOLES[@]}"}"
 fi
 
 COUNT=${#HOLES[@]}

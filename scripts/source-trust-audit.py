@@ -75,6 +75,38 @@ def _continues_name(char: str) -> bool:
     return char in _NAME_CONTINUATION or (not char.isascii() and char.isalnum())
 
 
+# A numeric literal directly before an `r` ends its token, so `1r"…"`,
+# `1e5r"…"`, and `0x1r"…"` really do open a raw string (mirrors the number
+# token in scripts/lean_lexer.py). An identifier ending in `r` does not.
+_NUMBER_TAIL_RE = re.compile(
+    r"(?:0[xX][0-9A-Fa-f_]*|0[bB][01_]*|0[oO][0-7_]*"
+    r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?)\Z"
+)
+
+
+def _raw_string_opener(text: str, i: int) -> bool:
+    """Whether the `r` at `i` starts a raw string rather than ending a name.
+
+    In `foor"a\\"b"` Lean lexes the identifier `foor` and then a plain
+    string; reading the `r` as a raw-string opener closes the literal at
+    the escaped quote and the trailing `"` opens a phantom string that
+    swallows the code after it, hiding any admission there.
+    """
+    if i == 0:
+        return True
+    prev = text[i - 1]
+    if not (_continues_name(prev) or prev in ".`"):
+        return True
+    if prev.isdigit():
+        start = max(0, i - 64)
+        match = _NUMBER_TAIL_RE.search(text[start:i])
+        if match and (start + match.start() == 0
+                      or not (_continues_name(text[start + match.start() - 1])
+                              or text[start + match.start() - 1] in ".`")):
+            return True
+    return False
+
+
 def mask_noncode(text: str) -> str:
     """Replace comments, strings, and quoted identifiers with spaces, preserving lines.
 
@@ -185,7 +217,7 @@ def mask_noncode(text: str) -> str:
             if i < len(text) and text[i] in "-!":
                 blank(i)
                 i += 1
-        elif char == "r":
+        elif char == "r" and _raw_string_opener(text, i):
             # Lean raw strings are delimited by r"...", r#"..."#, and so on.
             cursor = i + 1
             while cursor < n and text[cursor] == "#":
@@ -274,6 +306,13 @@ def git_paths(*args: str) -> list[str]:
     return [path for path in git(*args).split("\0") if path]
 
 
+# Both inventories must cover the same roots: the worktree scan used only
+# ArkLib/ while the base-ref scan also read ArkLibTest/, so base admissions
+# there always reported as "removed", and the ArkLib.lean umbrella (and any
+# ArkLibTest/ source) in the worktree was never inventoried at all.
+SOURCE_ROOTS = ("ArkLib", "ArkLib.lean", "ArkLibTest")
+
+
 def tracked_sources(ref: str | None = None) -> list[tuple[str, str]]:
     # -z: without it git C-quotes non-ASCII (and quote/backslash/newline)
     # paths under the default core.quotePath, and the quoted form does not
@@ -281,7 +320,7 @@ def tracked_sources(ref: str | None = None) -> list[tuple[str, str]]:
     if ref is None:
         paths = [
             path
-            for path in git_paths("ls-files", "-z", "--", "ArkLib")
+            for path in git_paths("ls-files", "-z", "--", *SOURCE_ROOTS)
             if path.endswith(".lean")
         ]
         return [(path, Path(path).read_text(encoding="utf-8")) for path in sorted(paths)]
@@ -289,7 +328,7 @@ def tracked_sources(ref: str | None = None) -> list[tuple[str, str]]:
     paths = [
         path
         for path in git_paths(
-            "ls-tree", "-r", "-z", "--name-only", ref, "--", "ArkLib", "ArkLibTest")
+            "ls-tree", "-r", "-z", "--name-only", ref, "--", *SOURCE_ROOTS)
         if path.endswith(".lean")
     ]
     return [(path, git("show", f"{ref}:{path}")) for path in sorted(paths)]

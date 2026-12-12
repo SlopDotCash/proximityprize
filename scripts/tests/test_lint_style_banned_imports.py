@@ -107,6 +107,23 @@ class BannedImportListTests(unittest.TestCase):
         # Comment markers inside a quoted component are part of the name.
         self.assertEqual(self.banned("import «Foo--bar»\n"), [])
 
+    def test_banned_module_on_import_continuation_line_is_rejected(self):
+        cases = (
+            ("import\n  Mathlib.Tactic\n", [(self.linter.ERR_TAC, 2)]),
+            ("import Mathlib.Data.Nat.Basic\n  Lake.Foo\n",
+             [(self.linter.ERR_TAC2, 2)]),
+            ("public import all\n  Mathlib.Tactic\n",
+             [(self.linter.ERR_TAC, 2)]),
+            ("import\n  all Mathlib.Tactic\n", [(self.linter.ERR_TAC, 2)]),
+            ("import\n\n  -- note\n  Mathlib.Tactic\n",
+             [(self.linter.ERR_TAC, 4)]),
+            ("import Foo\nopen Mathlib.Tactic\n", []),
+            ("import Foo\ntheorem bar : True := trivial\n", []),
+        )
+        for source, expected in cases:
+            with self.subTest(source=source):
+                self.assertEqual(self.banned(source), expected)
+
     def test_banned_names_in_a_trailing_comment_are_not_imports(self):
         self.assertEqual(
             self.banned("import Foo -- Mathlib.Tactic and Lake.Foo\n"), [])

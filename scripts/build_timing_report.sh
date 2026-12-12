@@ -87,7 +87,18 @@ run_command() {
   set +e
   if [ -n "$log_file" ]; then
     /usr/bin/time -p -o "$timing_file" "$@" 2>&1 | tee "$log_file"
-    local exit_code=${PIPESTATUS[0]}
+    local pipe_status=("${PIPESTATUS[@]}")
+    local exit_code=${pipe_status[0]}
+    # A tee failure (unwritable/full log path) must not be masked by a
+    # successful command: the log is the artifact render() parses for
+    # rebuilt modules, so losing it silently turns into a false
+    # "no module was rebuilt" report.
+    if [ "${pipe_status[1]:-0}" -ne 0 ]; then
+      echo "error: failed to write timing log $log_file (tee exit ${pipe_status[1]})" >&2
+      if [ "$exit_code" -eq 0 ]; then
+        exit_code=${pipe_status[1]}
+      fi
+    fi
   else
     /usr/bin/time -p -o "$timing_file" "$@"
     local exit_code=$?
@@ -226,7 +237,15 @@ def fmt_change(current: float, baseline: float) -> str:
 
 
 def md_text(value: str) -> str:
-    return html.escape(str(value).replace("\r", " ").replace("\n", " "), quote=False)
+    # The report is posted as a bot PR comment and the subject is
+    # PR-controlled: escape Markdown link/image syntax and @mentions as
+    # well as HTML, or a subject like `![x](https://tracker/…)` renders
+    # as a live image/link (and pings users) in the bot's comment.
+    text = html.escape(
+        str(value).replace("\r", " ").replace("\n", " "), quote=False)
+    return (text.replace("\\", "\\\\").replace("[", "\\[")
+            .replace("]", "\\]").replace("`", "\\`")
+            .replace("@", "&#64;"))
 
 
 def md_table_cell(value: str) -> str:
@@ -407,7 +426,10 @@ print(
 )
 print()
 
-if not current_records:
+if not any(label in current_records for label in ordered_labels):
+    # Records with only unknown labels (a hand-edited or legacy results
+    # file) would otherwise render a measurement table with zero rows,
+    # followed by a "no module was rebuilt" claim the data cannot support.
     print("No timing data was captured.")
     sys.exit(0)
 

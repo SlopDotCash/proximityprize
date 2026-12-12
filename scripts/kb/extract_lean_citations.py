@@ -7,6 +7,7 @@ import argparse
 from pathlib import Path, PurePosixPath
 import json
 import re
+import sys
 
 from common import (
     DEFAULT_BIB_PATH,
@@ -24,7 +25,14 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
 
     if references_json.exists():
         payload = json.loads(references_json.read_text(encoding="utf-8"))
-        entries = payload.get("entries", {})
+        entries = payload.get("entries") if isinstance(payload, dict) else None
+        if not isinstance(entries, dict):
+            # A malformed export must not degrade into char-by-char keys
+            # (entries="abc") or an empty key set that writes an empty
+            # citation map over the good one.
+            raise ValueError(
+                f"{references_json} is missing an `entries` object; "
+                "regenerate it with sync_from_bib.py")
         return sorted(entries)
     return sorted(entry.key for entry in load_bib_entries(bib_path))
 
@@ -37,7 +45,28 @@ def reference_source(path: Path) -> str:
         return path.as_posix()
 
 
+# The shared Lean lexer lives in scripts/, one level above this module
+# (same convention as extract_declarations.py).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import lean_lexer  # noqa: E402
+
 BRACKET_SPAN_RE = re.compile(r"\[([^\[\]]*)\]")
+
+
+def mask_literals(text: str) -> str:
+    """Blank string/char literal characters, keeping comments and code.
+
+    A bracketed key inside a literal (`def s := "[Smith2020]"`) is data,
+    not a citation; citations live in comments and docstrings, which stay
+    visible. Newlines are kept so offsets do not shift.
+    """
+
+    kind = bytes(lean_lexer.lex(text).kind)
+    keep = kind.translate(bytes.maketrans(
+        bytes([lean_lexer.CODE, lean_lexer.COMMENT, lean_lexer.LITERAL]),
+        b"\x01\x01\x00"))
+    return lean_lexer.blank(text, keep)
 
 
 def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
@@ -82,10 +111,23 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
             continue
         seen_files.add(resolved)
         text = lean_file.read_text(encoding="utf-8")
+        # Lexing every file is the expensive path; only files whose raw
+        # text mentions a bracketed key can lose a citation to masking.
         citations = sorted(extract_bracket_keys(text, key_set))
+        if citations:
+            citations = sorted(
+                extract_bracket_keys(mask_literals(text), key_set))
         if not citations:
             continue
         rel_path = lean_file.relative_to(base).as_posix()
+        if rel_path in file_map:
+            # Two distinct roots can claim the same relative path
+            # (a/ArkLib/Foo.lean and b/ArkLib/Foo.lean). The payload
+            # cannot represent both: overwriting would drop one file's
+            # citations while key_map double-counts the shared path.
+            raise ValueError(
+                f"Lean roots produce the same citation path {rel_path!r} "
+                f"for different files; scan them separately")
         file_map[rel_path] = citations
         for key in citations:
             key_map[key].append(rel_path)

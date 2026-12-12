@@ -186,10 +186,19 @@ def search(beta):
 
 
 def main():
-    if len(sys.argv) > 2 and sys.argv[1] == "--search":
-        for beta in sys.argv[2:]:
-            search(int(beta))
+    if len(sys.argv) > 1 and sys.argv[1] == "--search":
+        if len(sys.argv) == 2:
+            raise SystemExit(
+                "usage: probe_johnson_budget_ladder.py [--search BETA...]")
+        betas = [int(beta) for beta in sys.argv[2:]]
+        if any(beta < 0 for beta in betas):
+            raise SystemExit("beta must be non-negative")
+        for beta in betas:
+            search(beta)
         return
+    if len(sys.argv) > 1:
+        raise SystemExit(
+            "usage: probe_johnson_budget_ladder.py [--search BETA...]")
     verify()
     ceilings()
 

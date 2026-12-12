@@ -25,6 +25,11 @@ def repair(root: Path) -> list[str]:
     packages = root / packages_dir
     if not packages.is_dir():
         return []
+    # The lexical check above cannot see a symlinked component (a restored
+    # cache holding `.lake` as a link elsewhere); quarantine must never
+    # move directories outside the checkout it was asked to repair.
+    if not packages.resolve().is_relative_to(root.resolve()):
+        raise ValueError(f'Invalid packagesDir: {packages_dir!r} resolves outside the root')
     repaired = []
     quarantine = None
     for entry in manifest['packages']:

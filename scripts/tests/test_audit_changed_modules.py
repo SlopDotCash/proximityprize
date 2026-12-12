@@ -89,6 +89,20 @@ class ParseImports(unittest.TestCase):
         self.assertEqual(audit.parse_imports(text), [
             "ArkLib/Data/Lib.lean", "ArkLib/Data/Int.lean"])
 
+    def test_continuation_stops_at_attribute_and_export_commands(self):
+        # `attribute`/`export`/`@[...]` head commands whose arguments may
+        # name a local declaration; the research-boundary check already
+        # stops its import walk there. Swallowing the tokens invented a
+        # false import edge (`ArkLib/Bar/baz.lean`) with no source file.
+        for command in ("attribute [simp] ArkLib.Bar.baz",
+                        "export ArkLib.Bar (baz)",
+                        "@[simp] ArkLib.Bar.baz"):
+            with self.subTest(command=command):
+                text = ("import ArkLib.Data.Lib\n" + command +
+                        "\ntheorem t : True := trivial\n")
+                self.assertEqual(audit.parse_imports(text),
+                                 ["ArkLib/Data/Lib.lean"])
+
     def test_dot_inside_quoted_component_is_not_a_separator(self):
         self.assertEqual(
             audit.parse_imports("import ArkLib.«Foo.Bar»\nimport ArkLib.Foo.Bar\n"),
@@ -137,6 +151,26 @@ class CacheIsolation(unittest.TestCase):
             audit.mirror_cache(library, mirror, set())
             self.assertEqual([path.name for path in private.parent.glob("A.*")], ["A.olean"])
             self.assertEqual(private.read_bytes(), b"private")
+
+    def test_dotted_stem_cache_files_are_not_linked_for_a_rebuild(self):
+        # ArkLib/Foo.Bar.lean is imported as ArkLib.«Foo.Bar»; its cache
+        # files are Foo.Bar.olean etc.  Deriving the source by splitting at
+        # the first dot named ArkLib/Foo.lean instead, so the stale cache
+        # files were linked into the mirror even though Foo.Bar was about
+        # to be rebuilt -- exactly what mirror_cache promises not to do.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            library, mirror = root / "lib", root / "mirror"
+            dotted = "ArkLib/Research/ProximityGap/Foo.Bar.lean"
+            for suffix in (".olean", ".olean.private", ".trace", ".setup.json"):
+                path = library / (dotted[:-5] + suffix)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"stale")
+            (library / (B[:-5] + ".olean")).write_bytes(b"dependency")
+            audit.mirror_cache(library, mirror, {dotted})
+            parent = mirror / Path(dotted).parent
+            self.assertEqual(list(parent.glob("Foo.Bar.*")), [])
+            self.assertTrue((mirror / (B[:-5] + ".olean")).is_symlink())
 
     def test_kept_mirror_relinks_when_the_cache_moves(self):
         # A kept mirror reused with another --lake (or after the shared cache
@@ -223,6 +257,26 @@ class CacheIsolation(unittest.TestCase):
             self.assertEqual(errors, ["A.lean:1:0: error: no"])
             self.assertEqual([path.name for path in target.parent.glob("A.*")],
                              ["A" + audit.FAILED])
+
+
+class GitPaths(unittest.TestCase):
+    def test_non_ascii_and_newline_paths_survive_unquoted(self):
+        # Without -z, git C-quotes these paths; the quoted line does not
+        # end in .lean, so the audit silently dropped the module.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            names = ["ArkLib/Research/Café.lean",
+                     "ArkLib/Research/Line\nBreak.lean"]
+            for name in names:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("def a : Nat := 1\n", encoding="utf-8")
+            subprocess.run(["git", "add", "-A"], cwd=root, check=True)
+            self.assertEqual(
+                sorted(audit.git_paths(root, "ls-files", "-z", "--",
+                                       "ArkLib/Research/")),
+                sorted(names))
 
 
 class Select(unittest.TestCase):
@@ -408,6 +462,22 @@ class AxiomSweep(unittest.TestCase):
         self.assertEqual(audit.sweep_roots({A: [B], B: []}), [
             "ArkLib.Research.ProximityGap.A", "ArkLib.Research.ProximityGap.B"])
 
+    def test_roots_quote_components_that_are_not_plain_identifiers(self):
+        # ArkLib/Foo.Bar.lean is the module ArkLib.«Foo.Bar»; handing the
+        # sweep ArkLib.Foo.Bar names ArkLib/Foo/Bar.lean instead, so the
+        # dotted module is never loaded or reported.  Leading-digit and
+        # keyword components need the same quoting.
+        imports = {
+            "ArkLib/Research/ProximityGap/Foo.Bar.lean": [],
+            "ArkLib/Research/ProximityGap/3Fold.lean": [],
+            "ArkLib/Research/ProximityGap/theorem.lean": [],
+        }
+        self.assertEqual(audit.sweep_roots(imports), [
+            "ArkLib.Research.ProximityGap.«3Fold»",
+            "ArkLib.Research.ProximityGap.«Foo.Bar»",
+            "ArkLib.Research.ProximityGap.«theorem»",
+        ])
+
     def test_reports_only_declarations_outside_the_standard_axioms(self):
         report = {"declarations": [
             {"name": "good", "module": "M", "axioms": ["propext", "Quot.sound"]},
@@ -438,6 +508,59 @@ class AxiomSweep(unittest.TestCase):
             with patch.object(audit.subprocess, "run", return_value=failure), \
                     contextlib.redirect_stdout(io.StringIO()):
                 self.assertIsNone(audit.axiom_sweep(Path(directory), {}, ["X"], out))
+
+
+class ArgumentValidation(unittest.TestCase):
+    def test_non_positive_jobs_and_timeout_are_refused(self):
+        # --jobs 0 used to die in ThreadPoolExecutor with a traceback and
+        # exit 1; a negative --timeout made every module report a bogus
+        # "timed out" failure. Both are usage errors: exit 2, no traceback.
+        for argv in (["--jobs", "0"], ["--jobs", "-2"], ["--timeout", "0"],
+                     ["--timeout", "-5"]):
+            with patch.object(sys, "argv", ["audit", *argv, "HEAD"]), \
+                    contextlib.redirect_stderr(io.StringIO()) as err:
+                with self.assertRaises(SystemExit) as caught:
+                    audit.main()
+            self.assertEqual(caught.exception.code, 2, argv)
+            self.assertIn("must be at least 1", err.getvalue(), argv)
+
+
+class StartFailures(unittest.TestCase):
+    def test_unresolvable_base_exits_2_without_traceback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            (root / ".lake/build/lib/lean/ArkLib").mkdir(parents=True)
+            argv = ["audit", "no-such-base-xyz"]
+            with patch.object(sys, "argv", argv), \
+                    patch.object(Path, "cwd", return_value=root), \
+                    contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(audit.main(), 2)
+            self.assertIn("ERROR:", err.getvalue())
+
+
+class MissingPackages(unittest.TestCase):
+    def test_cache_without_packages_directory_still_audits(self):
+        # iterdir() on a missing .lake/packages crashed the run after the
+        # selection summary; a cache restored without packages (or a
+        # dependency-free project) simply has no package search paths.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "ArkLib/Research/A.lean"
+            source.parent.mkdir(parents=True)
+            source.write_text("def a : Nat := 1\n", encoding="utf-8")
+            for command in (["git", "init", "-q"],
+                            ["git", "config", "user.email", "t@t"],
+                            ["git", "config", "user.name", "t"],
+                            ["git", "add", "-A"],
+                            ["git", "commit", "-qm", "base"]):
+                subprocess.run(command, cwd=root, check=True)
+            lake = root / ".lake"
+            (lake / "build/lib/lean/ArkLib").mkdir(parents=True)
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = audit.run(root, "HEAD", lake, root / "work", 1,
+                                 ("ArkLib/Research/",), 60)
+            self.assertEqual(code, 0)
 
 
 if __name__ == "__main__":

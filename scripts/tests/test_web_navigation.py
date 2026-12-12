@@ -84,6 +84,58 @@ class WebNavigationTests(unittest.TestCase):
             NAV.inject_nav(str(site), str(site))
             self.assertEqual(document.read_text(), html)
 
+    def test_comment_sample_tags_do_not_capture_the_nav(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = self.fixture(directory)
+            document = site / "docs/commented.html"
+            comment = "<!-- sample: <body>old</body> </head> -->"
+            document.write_text(
+                comment + "<html><head></head><body>real</body></html>")
+            NAV.inject_nav(str(site), str(site))
+            html = document.read_text()
+            # The comment is untouched; nav and CSS land in the real page.
+            self.assertTrue(html.startswith(comment))
+            self.assertEqual(html.count('id="arklib-global-nav"'), 1)
+            self.assertGreater(html.index('id="arklib-global-nav"'),
+                               len(comment))
+            self.assertLess(html.index('id="arklib-global-nav"'),
+                            html.index("real</body>"))
+            self.assertEqual(html.count("global_nav.css"), 1)
+            self.assertLess(html.index("global_nav.css"),
+                            html.rindex("</head>"))
+            NAV.inject_nav(str(site), str(site))
+            self.assertEqual(document.read_text(), html)
+
+    def test_body_only_inside_a_comment_is_left_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = self.fixture(directory)
+            document = site / "docs/fragment.html"
+            original = "<html><head></head><!-- <body>x</body> --></html>"
+            document.write_text(original)
+            NAV.inject_nav(str(site), str(site))
+            self.assertEqual(document.read_text(), original)
+
+    def test_body_attribute_containing_gt_keeps_nav_outside_the_tag(self):
+        # A quoted attribute value may contain ">"; matching the body tag
+        # up to the first ">" injected the nav inside the attribute and
+        # broke the tag.
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory) / "site"
+            docs = site / "docs"
+            docs.mkdir(parents=True)
+            document = docs / "page.html"
+            document.write_text(
+                '<html><head></head>'
+                '<body data-note="a>b" data-other=\'c>d\'>API</body></html>')
+            NAV.inject_nav(str(docs), str(site))
+            html = document.read_text()
+            self.assertIn('<body data-note="a>b" data-other=\'c>d\'>', html)
+            self.assertEqual(html.count('id="arklib-global-nav"'), 1)
+            self.assertGreater(html.index('id="arklib-global-nav"'),
+                               html.index("data-other"))
+            NAV.inject_nav(str(docs), str(site))
+            self.assertEqual(document.read_text(), html)
+
     def test_bodyless_fragment_is_left_unchanged(self):
         with tempfile.TemporaryDirectory() as directory:
             site = self.fixture(directory)
@@ -140,6 +192,20 @@ class WebNavigationTests(unittest.TestCase):
             (site / "docs/linked.html").symlink_to(outside)
             REVERT.revert_nav(str(site))
             self.assertEqual(outside.read_text(), original)
+
+    def test_revert_removes_every_nav_block(self):
+        # The CSS-link removal is global, so removing only the first nav
+        # block left a second, unstyled copy behind. A "<divx>" element
+        # inside a block is not a nested div and must not unbalance it.
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            page = site / "page.html"
+            page.write_text(
+                '<link rel="stylesheet" href="global_nav.css">'
+                '<div id="arklib-global-nav"><div>x</div></div>keep'
+                '<div id="arklib-global-nav"><divx>y</divx></div>end')
+            REVERT.revert_nav(str(site))
+            self.assertEqual(page.read_text(), "keepend")
 
     def test_revert_fails_when_a_page_cannot_be_processed(self):
         with tempfile.TemporaryDirectory() as directory:

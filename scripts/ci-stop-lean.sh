@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 # Run only between build and cache steps on a disposable hosted runner.
 set -euo pipefail
+
+# This wrapper takes no arguments; refuse them instead of silently dropping
+# a mistyped flag (including --help) and running anyway.
+if [ "$#" -ne 0 ]; then
+  echo "Usage: ./scripts/ci-stop-lean.sh" >&2
+  exit 2
+fi
 if [[ ${GITHUB_ACTIONS:-} != true || ${RUNNER_ENVIRONMENT:-} != github-hosted || ${RUNNER_OS:-} != Linux ]]; then
   echo "Refusing process cleanup outside a GitHub-hosted Linux runner." >&2
   exit 1

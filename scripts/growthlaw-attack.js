@@ -3,7 +3,6 @@ export const meta = {
   description: 'Attack the δ* growth law from every angle: resolve the lalalune (m*~n/4 → Johnson) vs 0xSolace (c*/n→0 → capacity) CONFLICT (identical n≤32 data, opposite asymptotics) by deriving the over-det incidence DECAY RATE I(s) analytically (geometric→log→capacity vs arithmetic→n/4→Johnson), settle monomial-worst, and the window-empty consequence.',
   phases: [ { title: 'Decay' }, { title: 'Consequence' }, { title: 'Synthesis' } ],
 }
-const REPO='/Users/shawwalters/ethereumroadmap/upstream/lean-research/ArkLib'
 const CTX=`
 THE GROWTH-LAW CONFLICT (#444): two careful brute-force analyses of m*=s*−k (s*=binding witness size = min{s: max-over-
 far-directions over-det incidence I(s) ≤ budget=n}, ρ=1/4, k=n/4, char-0 p-independent) reach OPPOSITE asymptotics from
@@ -31,7 +30,7 @@ If 0xSolace (→capacity): window nonempty. So the growth law decides whether th
 asymptotically vacuous. (Caveat: the monomial far-line misses the agreement-SHARING ¬pairJointAgreesOn; the true MCA
 incidence with sharing could differ.)
 
-TOOLS (cd ${REPO}): rust engine scripts/rust-pg (curve mode = full I(s) decay; brute-force-limited to n≤32 at binding
+TOOLS (in this repository checkout): rust engine scripts/rust-pg (curve mode = full I(s) decay; brute-force-limited to n≤32 at binding
 radius); probes; in-tree OverdetIncidenceMaxClosedForm.lean, FarCosetExplosion.lean (epsMCA_ge_far_incidence), the
 growth-law GPU data. HONESTY: reproducible probe or rigorous derivation; the asymptotic is scale-confounded — argue
 the DECAY MECHANISM, not the n≤32 fit; final message = structured.

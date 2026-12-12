@@ -206,7 +206,10 @@ def validate_metadata(value: Any) -> dict[str, Any]:
 def load_metadata(path: pathlib.Path) -> dict[str, Any]:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        # A non-UTF-8 artifact is malformed metadata like a JSON syntax
+        # error: the report catches MetadataError to print its attribution
+        # note, so a raw UnicodeDecodeError would crash it instead.
         raise MetadataError(f"cannot read timing metadata: {error}") from error
     return validate_metadata(value)
 

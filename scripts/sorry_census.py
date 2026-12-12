@@ -82,7 +82,7 @@ import re
 import lean_lexer
 
 DECL_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+)*"
+    r"^\s*(?:@\[[^\]]*\]\s*)?(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
     r"(theorem|lemma|def|instance|example|abbrev|opaque)\s+([^\s({\[:]+)"
 )
 # Lean identifiers may continue with `'`/`!`/`?` and friends (ID_REST), so
@@ -483,6 +483,13 @@ def library_search_admit_tokens(text: str, mask: list[bool]) -> list[tuple[int, 
 
 
 def census(root: Path) -> list[dict]:
+    # A missing source tree must not read as "zero holes": `rglob` on a
+    # nonexistent directory yields nothing, so a mistyped --root would pass
+    # the --fail-on-holes CI gate (and report every baseline entry retired).
+    if not (root / "ArkLib").is_dir():
+        raise FileNotFoundError(
+            f"no ArkLib source tree under {root} (expected {root / 'ArkLib'})"
+        )
     rows: list[dict] = []
     for f in sorted(path for path in (root / "ArkLib").rglob("*.lean")
                     if not path.is_relative_to(root / "ArkLib/Tests")):
@@ -559,7 +566,10 @@ def main() -> int:
     )
     args = ap.parse_args()
 
-    rows = census(args.root.expanduser())
+    try:
+        rows = census(args.root.expanduser())
+    except FileNotFoundError as error:
+        ap.error(str(error))
     out = {"summary": summarize(rows), "rows": rows}
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

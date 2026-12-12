@@ -144,8 +144,20 @@ def symmetries(fibers, n):
     return rot, inv
 
 if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        sys.exit("usage: probe_split_pencil_census_char0.py N M [M ...]")
     n = int(sys.argv[1])
     ms = [int(a) for a in sys.argv[2:]]
+    # The exact re-verification works in Z[x]/(x^(n/2) + 1), which is
+    # Z[zeta_n] only when n is a power of two; for other even n equality
+    # there is strictly stronger than equality at zeta_n, so true pencils
+    # are rejected and the census silently undercounts (n=18, m=3 reported
+    # 364 triples where direct enumeration finds 604).  Three pairwise
+    # disjoint m-subsets also need 3m <= n.
+    if n < 4 or n & (n - 1):
+        sys.exit("n must be a power of two at least 4")
+    if any(m < 1 or 3 * m > n for m in ms):
+        sys.exit("each m must satisfy 1 <= m and 3m <= n")
     for m in ms:
         found, pairs = run(n, m)
         # group into pencils: canonical by (A,B) -> all fibers

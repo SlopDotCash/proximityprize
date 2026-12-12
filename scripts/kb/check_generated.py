@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 from common import (
@@ -102,8 +103,15 @@ def refresh_untracked_catalog(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """Entry point."""
+    args = sys.argv[1:] if argv is None else argv
+    if args:
+        # No arguments are defined; refuse them instead of silently dropping
+        # a mistyped flag (including --help) and running anyway -- running
+        # refreshes untracked catalogs, so --help must not have side effects.
+        print("Usage: python3 scripts/kb/check_generated.py", file=sys.stderr)
+        return 2
 
     expected_references = build_payload(DEFAULT_BIB_PATH)
     keys = sorted(expected_references["entries"])

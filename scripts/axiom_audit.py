@@ -78,9 +78,29 @@ def inventory_command(roots: tuple[str, ...] = AUDITED_ROOTS) -> str:
     )
 
 
+# A path component that is not a plain Lean identifier (a hyphen, a dot, a
+# leading digit) or that spells a keyword is one quoted module component:
+# `ArkLib/Foo.Bar.lean` defines `ArkLib.«Foo.Bar»`, not `ArkLib.Foo.Bar`.
+# Joining verbatim imported a different (or unparseable) module in the
+# generated audit file and never matched the inventory's module field.
+_LEAN_KEYWORDS = {
+    "abbrev", "all", "axiom", "class", "def", "end", "example", "import",
+    "inductive", "instance", "lemma", "meta", "module", "mutual",
+    "namespace", "noncomputable", "opaque", "open", "prelude", "private",
+    "protected", "public", "section", "set_option", "structure", "theorem",
+    "universe", "variable",
+}
+_PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
+
+
 def module_of(path: str) -> str:
     """`ArkLib/A/B.lean` -> `ArkLib.A.B` (the module a pinned file defines)."""
-    return path[: -len(".lean")].replace("/", ".") if path.endswith(".lean") else path
+    if not path.endswith(".lean"):
+        return path
+    return ".".join(
+        part if _PLAIN_COMPONENT.match(part) and part not in _LEAN_KEYWORDS
+        else f"«{part}»"
+        for part in path[: -len(".lean")].split("/"))
 
 
 def _unescape_field(field: str) -> str:
@@ -118,13 +138,14 @@ def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
         # The module is the final field; rejoining the rest also keeps a
         # verbatim tab inside a quoted name component from dropping the row.
         name = _unescape_field("\t".join(parts[1:-1]))
-        found.add((forbidden_tokens.canonical_name(name), _unescape_field(parts[-1])))
+        found.add((forbidden_tokens.canonical_name(name),
+                   forbidden_tokens.canonical_name(_unescape_field(parts[-1]))))
     for fqn, module in sorted(found):
         pin = pins.get(fqn)
         if pin is None:
             failures.append(f"{fqn}: axiom declared in {module} is not a residual pinned in "
                             f"scripts/residual_axioms.txt")
-        elif module_of(pin.file) != module:
+        elif forbidden_tokens.canonical_name(module_of(pin.file)) != module:
             failures.append(f"{fqn}: axiom declared in {module}, but its pin names {pin.file}")
     warnings = [f"{fqn}: pinned residual is not an axiom of {module_of(pin.file)} in the "
                 f"built environment (discharged? remove its entry)"
@@ -139,6 +160,29 @@ def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
 # stopping at that bracket would hide every axiom listed after it.
 DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[((?:«[^»]*»|[^\]])*)\]")
 NODEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' does not depend on any axioms")
+
+
+def split_axiom_list(text: str) -> set[str]:
+    """Split a printed axiom list on commas outside «…» quoted components.
+
+    A quoted component may contain a comma («custom,axiom»); splitting on
+    every comma invented two bogus forbidden axioms from that one name.
+    """
+    parts: list[str] = []
+    current: list[str] = []
+    quoted = False
+    for char in text:
+        if char == "«":
+            quoted = True
+        elif char == "»":
+            quoted = False
+        if char == "," and not quoted:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append("".join(current))
+    return {part.strip() for part in parts if part.strip()}
 
 
 def main() -> int:
@@ -199,7 +243,7 @@ def main() -> int:
 
     reported: dict[str, set[str]] = {}
     for m in DEP_RE.finditer(out):
-        axioms = {a.strip() for a in m.group(2).split(",") if a.strip()}
+        axioms = split_axiom_list(m.group(2))
         # Imported diagnostics can repeat a declaration's report. No later
         # report, including a no-dependency line, may erase a forbidden axiom.
         reported.setdefault(m.group(1), set()).update(axioms)

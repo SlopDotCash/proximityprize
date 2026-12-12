@@ -3,8 +3,6 @@ export const meta = {
   description: 'Pull the decisive open thread (lalalune 4708838551): the 1-D far-line incidence is B-BLIND (=n exactly, sees only L²/Parseval, not the sup B=wall). Is the genuine ≥2-D MCA incidence (witness sets size (1-δ)n) ALSO L²-measurable ⟹ δ* COMPUTABLE, BGK irrelevant — OR does it re-couple to the sup B ⟹ wall stays? Plus the MGF-hub crux + sharp resultant bound.',
   phases: [ { title: 'Attack' }, { title: 'Verify' }, { title: 'Synthesis' } ],
 }
-const REPO='/Users/shawwalters/ethereumroadmap/upstream/lean-research/ArkLib'
-const PG=REPO+'/ArkLib/Data/CodingTheory/ProximityGap'
 const CTX=`
 THE DECISIVE NEW THREAD (#444 comment 4708838551, lalalune): the campaign assumed δ* reduces to the SUP
 B=max_{b≠0}‖η_b‖ (the BGK/Paley wall). But the natural EXACT bridge is proven SUP-BLIND:
@@ -28,7 +26,7 @@ ALSO (0xSolace 4708629955): the prize is welded to ONE open inequality — the e
 at y*²=2log q/n ⟺ char-p Wick A_r=Σ_b|η_b|^{2r}/q ≤ (2r−1)‼·n^r at depth r≈log q (NearRamanujanFromSaddle.lean,
 C₀²→2β/(β−1)≈1.6). This is the cleanest single-inequality form of the wall.
 
-TOOLS (cd ${REPO}): in-tree RealizerL2NotSup.lean, IncidencePeriodBridge.lean, FarCosetExplosion.lean,
+TOOLS (in this repository checkout): in-tree RealizerL2NotSup.lean, IncidencePeriodBridge.lean, FarCosetExplosion.lean,
 MCAWitnessSpread.lean, NearRamanujanFromSaddle.lean; rust engine; probes. HONESTY: reproducible probe or rigorous
 argument; the question is decisive so be rigorous about which branch (L²-computable vs re-couples-to-B); final = structured.
 `
