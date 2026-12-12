@@ -50,6 +50,8 @@ LEVELS = [(48, 42), (32, 28), (24, 20), (16, 14), (12, 10), (8, 7), (6, 5)]
 
 if __name__ == '__main__':
     import sys
+    if sys.argv[1:] not in ([], ['nolambda']):
+        sys.exit('usage: conditional_gauss.py [nolambda]')
     if len(sys.argv) > 1 and sys.argv[1] == 'nolambda':
         LAMBDA = False
     rate = 2
