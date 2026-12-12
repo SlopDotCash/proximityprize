@@ -578,6 +578,25 @@ def lint_source_metadata(reference_keys: set[str]) -> list[str]:
                 "Duplicate source metadata files in "
                 f"{directory.relative_to(REPO_ROOT)}: {names}; keep one spelling"
             )
+    # Two key directories differing only by case (Smith2020 beside
+    # smith2020) collide on case-insensitive filesystems and scaffold
+    # refuses to scaffold beside either spelling, yet each linted clean
+    # when references.json carried both spellings as entries. The
+    # duplicate paper-page check already rejects the analogous pair.
+    seen_dirs: dict[str, Path] = {}
+    for key_dir in sorted(
+        path for path in (SOURCES_DIR.iterdir() if SOURCES_DIR.is_dir() else [])
+        if path.is_dir()
+    ):
+        folded = key_dir.name.casefold()
+        if folded in seen_dirs:
+            errors.append(
+                f"Duplicate source directory for {key_dir.name}: "
+                f"{seen_dirs[folded].relative_to(REPO_ROOT)} and "
+                f"{key_dir.relative_to(REPO_ROOT)}"
+            )
+        else:
+            seen_dirs[folded] = key_dir
     for metadata_path in metadata_paths:
         text = _read_utf8(metadata_path, errors)
         if text is None:
