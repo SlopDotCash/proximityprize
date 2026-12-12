@@ -132,8 +132,8 @@ def research_aliases(root: Path) -> list[str]:
             # the resolved target need not have a repo-relative spelling.
             try:
                 shown = resolved.relative_to(root_resolved).as_posix()
-                except ValueError:
-                    shown = resolved.as_posix()
+                        except ValueError:
+                shown = resolved.as_posix()
                 aliases.append(
                     f'{relative}: production path aliases research source {shown}')
     return sorted(set(aliases))
