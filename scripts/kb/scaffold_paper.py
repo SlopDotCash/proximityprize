@@ -169,6 +169,15 @@ def scaffold_key(key: str, entry: dict[str, object], *, force: bool = False) -> 
     written: list[Path] = []
 
     for path in (paper_path, metadata_path):
+        # Check both targets (and their parent directories) before
+        # writing either: a regular file squatting on sources/<key>
+        # otherwise failed only after the paper stub was written,
+        # leaving a half-scaffolded key behind.
+        for ancestor in (path.parent, path.parent.parent):
+            if ancestor.exists() and not ancestor.is_dir():
+                raise FileExistsError(
+                    f"Refusing to scaffold through non-directory path: {ancestor}"
+                )
         if path.is_symlink():
             raise FileExistsError(f"Refusing to write through symlink: {path}")
         if path.exists() and not path.is_file():
