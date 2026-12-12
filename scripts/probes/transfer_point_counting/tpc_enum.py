@@ -60,8 +60,29 @@ def canon(fibres, N):
 
 
 def main():
-    N, d, p = map(int, sys.argv[1:4])
+    if len(sys.argv) != 5:
+        sys.exit("usage: tpc_enum.py N d p out.jsonl")
+    try:
+        N, d, p = map(int, sys.argv[1:4])
+    except ValueError:
+        sys.exit("N, d and p must be integers")
     out = sys.argv[4]
+    if N < 2 or N % 2 or p <= 1 or (p - 1) % N:
+        sys.exit("N must be even and at least 2, and p a prime congruent to 1 mod N")
+    if d < 3 or 3 * d > N:
+        sys.exit("d must be at least 3 with 3d <= N: three disjoint full "
+                 "fibres cannot fit otherwise")
+    protected = {os.path.realpath(__file__),
+                 os.path.realpath(os.path.join(
+                     os.path.dirname(os.path.abspath(__file__)),
+                     "tpc_cyclo.py"))}
+    if not out or os.path.isdir(out) or os.path.realpath(out) in protected:
+        sys.exit(f"output path must be a file other than the source: {out!r}")
+    parent = os.path.dirname(os.path.realpath(out))
+    if not os.path.isdir(parent) or not os.access(parent, os.W_OK):
+        sys.exit(f"output parent directory is not writable: {parent}")
+    if os.path.lexists(out) and not os.access(out, os.W_OK):
+        sys.exit(f"output file is not writable: {out}")
     z = root_of_unity(N, p)
     dom = [pow(z, i, p) for i in range(N)]
     C = Cyc(N)
