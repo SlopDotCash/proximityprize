@@ -85,7 +85,7 @@ DECL_NAME_RE = _DECL_COMP_RE + r"(?:\." + _DECL_COMP_RE + r")*"
 DECL_RE = re.compile(
     r"""^
         (?P<indent>\s*)
-        (?:@\[[^\]]*\]\s*)*
+        (?:@\[(?:[^\]"]|"(?:\\.|[^"\\])*")*\]\s*)*
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
          |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
         (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
