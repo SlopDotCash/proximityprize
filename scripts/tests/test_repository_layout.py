@@ -5,6 +5,7 @@
 import importlib.util
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -58,6 +59,16 @@ class RepositoryLayoutTests(unittest.TestCase):
                  "ProximityPrize/Extensions.lean", "ArkLibTest/Test.lean", "home_page/index.html",
                  "blueprint/src/web.tex", "mine/MISSION.md", "notes.txt"]
         self.assertEqual(sorted(paths), layout.violations(paths))
+
+
+    def test_stray_arguments_are_refused(self):
+        for arg in ("--bogus-flag", "--help"):
+            with self.subTest(arg=arg):
+                result = subprocess.run(
+                    [sys.executable, str(Path(__file__).parents[1] / "check-layout.py"), arg],
+                    capture_output=True, text=True)
+                self.assertEqual(2, result.returncode)
+                self.assertIn("Usage:", result.stderr)
 
 
 if __name__ == "__main__":
