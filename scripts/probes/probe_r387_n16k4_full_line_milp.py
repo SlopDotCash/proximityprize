@@ -18,6 +18,7 @@ witnesses and testing the nonjoint clause.
 """
 
 from argparse import ArgumentParser
+from math import isfinite
 import importlib.util
 from pathlib import Path
 
@@ -202,6 +203,19 @@ if __name__ == "__main__":
         [None] if args.monomial is not None else list(range(K, N)))
     if any(pivot is not None and (pivot < K or pivot >= N) for pivot in pivots):
         parser.error(f"pivot must lie in [{K},{N - 1}]")
+    if len(set(pivots)) != len(pivots):
+        parser.error("--pivot must not repeat a branch")
+    if args.pivot and args.monomial is not None:
+        parser.error("--pivot and --monomial are alternatives; choose one")
+    if args.time_limit is not None and not (isfinite(args.time_limit)
+                                            and args.time_limit > 0):
+        parser.error("--time-limit must be a positive finite number")
+    if args.monomial is not None and (args.monomial < 0
+                                      or args.monomial % N < K):
+        # x^e on mu_16 with e mod 16 in 0..3 is a cubic, so its
+        # normalized direction is zero: not a line direction at all.
+        parser.error("--monomial exponent must be non-negative with "
+                     "exponent mod 16 at least 4")
     outcome = run(pivots, args.time_limit, args.monomial)
     # 0: solver reports all requested branches infeasible; 1: checked witness; 2: unresolved.
     raise SystemExit(0 if outcome is True else 1 if outcome is False else 2)
