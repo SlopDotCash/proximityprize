@@ -52,7 +52,16 @@ def load_entries(references_json: Path, bib_path: Path) -> dict[str, dict[str, o
 
     if references_json.exists():
         payload = json.loads(references_json.read_text(encoding="utf-8"))
-        entries = payload.get("entries", {})
+        entries = payload.get("entries") if isinstance(payload, dict) else None
+        if not isinstance(entries, dict) or not all(
+            isinstance(value, dict) for value in entries.values()
+        ):
+            # A malformed export must fail with the regenerate hint the
+            # other kb loaders give, not an AttributeError traceback (or
+            # a crash later, when a non-object entry is templated).
+            raise ValueError(
+                f"{references_json} is missing an `entries` object; "
+                "regenerate it with sync_from_bib.py")
         return {str(key): value for key, value in entries.items()}
     return {entry.key: entry.to_json() for entry in load_bib_entries(bib_path)}
 
