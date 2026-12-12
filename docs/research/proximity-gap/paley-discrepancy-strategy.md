@@ -172,6 +172,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [complementary Gram identity](paley-pair-energy.md) bounds the cross-cycle norm by $p$. A modular interpolation argument shows that the split operator is invertible and that the irreducible squared measurements recover any cut with at least two points on each side up to complement. Those rank statements give no quantitative saving on sparse sets. The norm does strengthen the degree-four obstruction. Both extreme singular masses remain possible in the rank relaxation through $c\sqrt p$ for any fixed $0<c<1/\sqrt2$ and sufficiently large primes.
 
+### 25. Fix the denominator and move the branch points
+
+**Proposal.** Restrict the quadratic average to a line in the space of pencils. For a fixed source signing the responses over that line still enumerate all quadratic forms except one. With adaptive signs, expand the Gram power instead. The diagonal will cancel the leading term if the moving curve has an irreducible first cohomology representation. The problem is that several pairs of branch points can collide at once.
+
+**Outcome.** The [prescribed denominator argument](paley-prescribed-pencils.md) solves the collision problem by splitting one cyclic group into two intervals. The resulting ordered collision operators act irreducibly in characteristic two. The written geometric argument gives a Gram remainder of order $\sqrt p$ for sufficiently high moments. This controls every signing for partners above $p^{1/4+\epsilon}$ after most shifts of a square, and also for the two other denominator types. A fixed source signing allows polynomial-size partners. Either estimate can miss the original linear map.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
