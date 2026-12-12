@@ -68,11 +68,20 @@ DEFAULT_TREES = ("ArkLib/Research/", "ArkLib/Tests/ProximityPrize/")
 IMPORT = re.compile(
     r"[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$")
 # A continuation line that starts with one of these is the next command, not
-# another module name. Same list as scripts/check-research-boundary.py.
+# another module name. `attribute`, `export`, `deriving`, `syntax` and
+# `macro_rules` head commands whose arguments may name a local module
+# (e.g. `attribute [simp] ArkLib.Foo.bar`), and a leading `@[...]` line is
+# an attribute, never a module name; without them the walk swallows those
+# tokens as imports. Same list as scripts/check-research-boundary.py.
 NEXT_COMMAND = re.compile(
-    r"(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
+    r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
     r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
-    r"structure|class|mutual|variable|universe|prelude|module|set_option|#)\b")
+    r"structure|class|mutual|variable|universe|prelude|module|set_option|#|"
+    r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|"
+    r"infixl|infixr|infix|prefix|postfix|initialize)\b)")
+# A line is still part of an import list only when every token on it is a
+# Lean name (a possibly qualified module name); anything else ends the list.
+MODULE_TOKEN = re.compile(lean_lexer.NAME)
 MASK = (1 << 64) - 1
 MURMUR = 0xC6A4A7935BD1E995
 SIDECAR = ".source-hash"
@@ -158,6 +167,8 @@ def parse_imports(text: str) -> list[str]:
             tokens = stripped.split()
             if tokens and tokens[0] == "all":
                 tokens = tokens[1:]
+            if not all(MODULE_TOKEN.fullmatch(token) for token in tokens):
+                break
             found.extend(tokens)
             cursor += 1
     # A dot-free quoted component is that component's plain name, so an
