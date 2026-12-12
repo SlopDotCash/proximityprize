@@ -29,6 +29,7 @@ class Order3DfreeArguments(unittest.TestCase):
     def test_invalid_arguments_refused(self):
         for args in [("3", "bls", "1", "1", "2", "1", "2"),
                      ("2", "bogus", "1", "1", "2", "1", "2"),
+                     ("2", "bls", "1/0", "1", "2", "1", "2"),
                      ("2", "bls", "0", "1", "2", "1", "2"),
                      ("2", "bls", "1", "5", "2", "1", "2"),
                      ("2", "bls", "1", "1", "2", "3", "2"),

@@ -4,6 +4,7 @@ Galois-stabiliser test, on every pencil of a census file (F_p arithmetic).
 usage: python3 verify_identities.py N d p rawfile [max]
 rawfile = output of enum_pencils (header + hex masks).
 """
+import math
 import sys
 from pencil_lib import gen_mu, locator_p, mask_to_set, char0_pencil
 
@@ -141,21 +142,33 @@ if __name__ == "__main__":
         sys.exit(f"N, d, p and max must be integers, got {sys.argv[1:]!r}")
     if d < 1 or 3 * d > N:
         sys.exit(f"need 1 <= d and 3d <= N for three disjoint fibres, got N={N} d={d}")
+    if N & (N - 1):
+        sys.exit("N must be a power of two for gen_mu and the cyclotomic basis")
     if mx <= 0:
         sys.exit("max must be positive: a non-positive max verifies no pencils")
-    if p < 2 or any(p % f == 0 for f in range(2, int(p ** 0.5) + 1)) or p % N != 1:
+    if p < 2 or p % N != 1 or any(p % f == 0 for f in range(2, math.isqrt(p) + 1)):
         sys.exit(f"p must be a prime congruent to 1 mod N, got p={p} N={N}")
     try:
-        raw = open(sys.argv[4]).read().strip().split("\n")
-    except OSError as error:
+        with open(sys.argv[4], encoding="utf-8") as census:
+            raw = census.read().strip().splitlines()
+    except (OSError, UnicodeError) as error:
         sys.exit(f"cannot read census file {sys.argv[4]!r}: {error}")
     if len(raw) < 2 or not raw[1].strip():
         sys.exit("census file has no pencil lines to verify")
     g = gen_mu(N, p)
-    if ("g=%d" % g) not in raw[0]:
+    if [x for x in raw[0].split() if x.startswith("g=")] != [f"g={g}"]:
         sys.exit(f"census header {raw[0]!r} does not name the generator g={g}")
-    for ln in raw[1:1 + mx]:
-        masks = tuple(int(x, 16) for x in ln.split())
+    for line_no, ln in enumerate(raw[1:1 + mx], 2):
+        try:
+            masks = tuple(int(x, 16) for x in ln.split())
+        except ValueError:
+            sys.exit(f"census line {line_no} contains a non-hexadecimal mask")
+        if (len(masks) != 3
+                or any(m < 0 or m.bit_length() > N or m.bit_count() != d for m in masks)
+                or (masks[0] | masks[1] | masks[2]).bit_count() != 3 * d):
+            sys.exit(f"census line {line_no} must give three disjoint {d}-element fibres in mu_{N}")
         r = check(N, d, p, masks, g)
+        if not r["pencil"]:
+            sys.exit(f"census line {line_no} does not give a pencil over F_{p}")
         c0 = char0_pencil(N, *[mask_to_set(m, N) for m in masks])
         print(ln, "char0" if c0 else "modp", r)

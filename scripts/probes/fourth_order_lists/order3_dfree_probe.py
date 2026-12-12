@@ -17,7 +17,7 @@ try:
     den = int(sys.argv[1]); bkey = sys.argv[2]
     lams = [Fr(x) for x in sys.argv[3].split(',')]
     mlo, mhi, wlo, whi = map(int, sys.argv[4:8])
-except ValueError:
+except (ValueError, ZeroDivisionError):
     sys.exit(f"RATE, LAMLIST and the windows must be numeric, got {sys.argv[1:]!r}")
 if den not in (2, 4, 8, 16):
     sys.exit(f"RATE must be one of 2, 4, 8, 16, got {den}")

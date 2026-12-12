@@ -12,6 +12,7 @@ import argparse
 from collections import defaultdict
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -186,14 +187,22 @@ def main() -> int:
         # Refuse before auditing: writing the report over a tracked
         # Lean source destroys the file the audit just read, and a
         # missing parent directory tracebacked only after the audit.
-        resolved = args.output.resolve()
-        if resolved.is_dir():
-            parser.error(f"--output is a directory: {args.output}")
-        if any(resolved.is_relative_to((ROOT / root).resolve())
-               for root in SOURCE_ROOTS):
-            parser.error(f"--output must not overwrite a source file: {args.output}")
-        if not resolved.parent.is_dir():
-            parser.error(f"--output parent is not a directory: {args.output}")
+        try:
+            resolved = args.output.resolve()
+            if (resolved.suffix.casefold() == ".lean"
+                    or any(resolved.is_relative_to((ROOT / root).resolve())
+                           for root in SOURCE_ROOTS)):
+                parser.error(f"--output must not overwrite a source file: {args.output}")
+            if not args.output.parent.is_dir():
+                parser.error(f"--output parent is not a directory: {args.output}")
+            if args.output.is_symlink() or (resolved.exists() and (
+                    not resolved.is_file() or resolved.stat().st_nlink > 1)):
+                parser.error(f"--output must be a regular file without aliases: {args.output}")
+            if not (os.access(resolved, os.W_OK) if resolved.exists()
+                    else os.access(resolved.parent, os.W_OK | os.X_OK)):
+                parser.error(f"--output is not writable: {args.output}")
+        except (OSError, RuntimeError) as error:
+            parser.error(f"invalid --output {args.output}: {error}")
     report = audit(limit=args.limit)
     if args.output:
         args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")

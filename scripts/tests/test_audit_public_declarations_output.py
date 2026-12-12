@@ -5,6 +5,7 @@ it named with the JSON report, and a missing parent directory
 tracebacked only after the full audit had run.
 """
 import subprocess
+import tempfile
 import sys
 import unittest
 from pathlib import Path
@@ -31,6 +32,22 @@ class AuditPublicDeclarationsOutput(unittest.TestCase):
         result = self.assert_refused("--output", str(target))
         self.assertIn("--output", result.stderr)
         self.assertFalse(target.exists())
+
+    def test_output_alias_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source.lean"
+            source.write_text("theorem source : True := trivial\n")
+            hard = Path(directory) / "alias.json"
+            hard.hardlink_to(source)
+            symlink = Path(directory) / "link.json"
+            symlink.symlink_to(source)
+            loop = Path(directory) / "loop"
+            loop.symlink_to(loop)
+            for target in (hard, symlink, loop):
+                with self.subTest(target=target):
+                    result = self.assert_refused("--output", str(target))
+                    self.assertIn("--output", result.stderr)
+            self.assertEqual(source.read_text(), "theorem source : True := trivial\n")
 
     def test_output_missing_parent_refused(self):
         result = self.assert_refused(

@@ -42,6 +42,23 @@ class McaSamplerOutput(unittest.TestCase):
                 "--pairs-per-family", "1", "--out", str(blocker / "report.json"))
             self.assertNotIn("eps_mca", result.stdout)
 
+    def test_linked_output_refused_before_sampling(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source"
+            source.write_text("preserve me")
+            hard = Path(directory) / "alias.json"
+            hard.hardlink_to(source)
+            loop = Path(directory) / "loop"
+            loop.symlink_to(loop)
+            for target in (hard, loop, loop / "report.json"):
+                with self.subTest(target=target):
+                    result = self.assert_refused(
+                        "--q", "101", "--n", "12", "--k", "2",
+                        "--pairs-per-family", "1", "--out", str(target))
+                    self.assertIn("--out", result.stderr)
+                    self.assertNotIn("eps_mca", result.stdout)
+            self.assertEqual(source.read_text(), "preserve me")
+
     def test_valid_output_still_written(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / "nested" / "report.json"
