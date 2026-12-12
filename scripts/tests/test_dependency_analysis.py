@@ -333,6 +333,16 @@ class DependencyAnalysisTests(unittest.TestCase):
             self.assertIn("ArkLib.Bar.B (0 dependencies)", summary)
             self.assertIn("ArkLib.Foo.A: 1 dependencies", summary)
 
+    def test_text_summary_lists_modules_directly_under_arklib(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            graph = {"ArkLib.Downstream": ["ArkLib.Data.Basic"], "ArkLib.Data.Basic": []}
+            summary_file = root / "summary.txt"
+            gdg.generate_text_summary(graph, str(summary_file))
+            summary = summary_file.read_text(encoding="utf-8")
+            self.assertIn("DOWNSTREAM MODULES:", summary)
+            self.assertIn("ArkLib.Downstream (0 dependencies)", summary)
+
     def test_top_level_graph_follows_generator_edge_direction(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
