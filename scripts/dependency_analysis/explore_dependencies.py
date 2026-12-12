@@ -8,9 +8,28 @@ import argparse
 from collections import defaultdict
 
 def load_dependencies(json_file: str):
-    """Load dependency data from JSON file."""
+    """Load dependency data from JSON file.
+
+    Raises ValueError on a syntactically valid file of the wrong shape:
+    every mode below indexes nodes/edges and their id/type/source/target
+    fields directly, so a malformed graph otherwise crashed with a
+    KeyError/TypeError traceback instead of a clean error.
+    """
     with open(json_file, 'r', encoding='utf-8') as f:
-        return json.load(f)
+        data = json.load(f)
+    if not isinstance(data, dict) \
+            or not isinstance(data.get('nodes'), list) \
+            or not isinstance(data.get('edges'), list) \
+            or not all(isinstance(node, dict)
+                       and isinstance(node.get('id'), str)
+                       and isinstance(node.get('type'), str)
+                       for node in data['nodes']) \
+            or not all(isinstance(edge, dict)
+                       and isinstance(edge.get('source'), str)
+                       and isinstance(edge.get('target'), str)
+                       for edge in data['edges']):
+        raise ValueError(f"malformed dependency graph: {json_file!r}")
+    return data
 
 def normalize_module_name(name: str) -> str:
     """Prefix short names with ArkLib., keeping the root module as-is."""
@@ -213,8 +232,11 @@ def main():
     except FileNotFoundError:
         print(f"Error: File '{args.json_file}' not found.")
         return 1
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, UnicodeDecodeError):
         print(f"Error: Invalid JSON file '{args.json_file}'.")
+        return 1
+    except (OSError, ValueError) as error:
+        print(f"Error: {error}")
         return 1
     return 0
 
