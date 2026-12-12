@@ -377,16 +377,22 @@ def in_conclusion_position(live: str, position: int) -> bool:
         group, anchor = parent[group], group
 
 
+# `¬True` / `Not True` is `False` spelled differently: a hypothesis of that
+# type is exactly as vacuous, in binder, premise and forall positions alike.
+_VACUOUS_TYPE = r"(?:False|¬\s*True|Not\s+True)"
 FALSE_BINDER_RE = re.compile(
-    r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*False\s*[\)\}\]⦄]"
+    r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*" + _VACUOUS_TYPE
+    + r"\s*[\)\}\]⦄]"
 )
 FALSE_FORALL_RE = re.compile(
-    r"∀\s*(?:\([^)]*:\s*False\s*\)|[^\s:,()]+(?:\s+[^\s:,()]+)*\s*:\s*False)\s*,"
+    r"∀\s*(?:\([^)]*:\s*" + _VACUOUS_TYPE + r"\s*\)|[^\s:,()]+(?:\s+[^\s:,()]+)*\s*:\s*"
+    + _VACUOUS_TYPE + r")\s*,"
 )
+_VACUOUS_PREMISE_RE = re.compile(r"^\(*\s*" + _VACUOUS_TYPE + r"\s*\)*$")
 
 
 def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) -> bool:
-    """A False binder, arrow premise, or forall binder makes the result vacuous.
+    """A False (or ¬True) binder, arrow premise, or forall binder is vacuous.
 
     ``(h : False) : P``, ``False → P``, and ``∀ (h : False), P`` are all
     provable without establishing ``P``, so they must not certify a prize
@@ -405,7 +411,7 @@ def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) 
     starts = [0] + [arrow + 1 for arrow in arrows]
     ends = arrows + [len(premises)]
     return any(
-        premises[start:end].strip().strip("()").strip() == "False"
+        _VACUOUS_PREMISE_RE.match(premises[start:end].strip())
         for start, end in zip(starts, ends[:-1] if arrows else [])
     )
 
