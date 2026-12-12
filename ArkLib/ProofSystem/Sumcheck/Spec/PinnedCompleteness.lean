@@ -147,6 +147,7 @@ theorem oracleVerifier_materializeOutput_eq_input (i : Fin n)
     (messages : (pSpec R deg).Messages) :
     (oracleVerifier R n deg D oSpec i).materializeOutput chals oStmt messages = oStmt := rfl
 
+omit [SampleableType R] in
 /-- Every reachable compiled round output carries the unchanged input polynomial oracle. -/
 theorem mem_support_oracleVerifier_run_oStmt {i : Fin n}
     {stmt : StatementRound R n i.castSucc} {oStmt : ∀ j, OracleStatement R n deg j}

@@ -81,6 +81,7 @@ theorem simple_oracleVerifier_toVerifier_failingDet :
   simp only [Simple.verifier, simpleOracleVerify?, OracleComp.guard_eq]
   split <;> simp_all
 
+omit [SampleableType R] in
 /-- **The compiled `i`-th-round sum-check oracle verifier is failing-deterministic**: the
 `Verifier.liftContext` of the failing-deterministic compiled `Simple` oracle verifier, via the
 proven coherence commute. -/
