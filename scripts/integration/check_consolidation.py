@@ -65,7 +65,9 @@ NAME_SHAPED = re.compile(r"[\w'!?«».]+")
 
 
 def module_name(path: str) -> str:
-    return path.removesuffix(".lean").replace("/", ".")
+    return ".".join(
+        f"«{part}»" if "." in part else part
+        for part in path.removesuffix(".lean").split("/"))
 
 
 def imports(text: str) -> list[str]:
