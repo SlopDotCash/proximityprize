@@ -230,7 +230,15 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
             continue
         key, value = line.split(":", 1)
         value = strip_yaml_comment(value)
-        if not key.strip() or not value or is_quoted_yaml_scalar(value):
+        # A flow collection (``committed_artifacts: ["notes: draft.pdf"]``)
+        # is not a plain scalar: ': ' inside its quoted items or nested
+        # mapping is valid YAML, not an unquoted-scalar error.
+        if (
+            not key.strip()
+            or not value
+            or is_quoted_yaml_scalar(value)
+            or value[:1] in "[{"
+        ):
             continue
         if ": " in value:
             rel_path = path.relative_to(REPO_ROOT)
