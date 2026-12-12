@@ -27,7 +27,21 @@ jobs:
         run: pip install -r ./scripts/requirements-sorry-tracker.txt
 
       - name: Generate diff of changes
-        run: git diff ${{ github.event.before }} ${{ github.event.after }} > sorry-diff.txt
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          # github.event.before is the all-zero SHA when the branch is
+          # created, and names a commit this checkout may not contain after
+          # a force-push; `git diff` then dies with "bad object" and the
+          # tracker never runs.  Diff against the empty tree instead, so
+          # every sorry in the pushed tree is reported as added.
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            base="$BEFORE"
+          else
+            base="$(git hash-object -t tree /dev/null)"
+          fi
+          git diff "$base" "$AFTER" > sorry-diff.txt
 
       - name: Run sorry-tracker on the diff
         env:
