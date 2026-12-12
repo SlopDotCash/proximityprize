@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.LiftCoherence
 import ArkLib.ToVCVio.Simulation
 import ArkLib.OracleReduction.RunUnroll
+
+open LegacyDuplex
 open OracleComp OracleSpec ProtocolSpec OptionTStateT
 /-!
 # The DSFS transformed run IS the honest execution (syntactically)
@@ -50,10 +52,10 @@ theorem duplexSpongeFiatShamir_run_eq_honestExecution_holds
     (stmtIn : StmtIn) (witIn : WitIn) :
     duplexSpongeFiatShamir_run_eq_honestExecution (U := U) R stmtIn witIn := by
   unfold duplexSpongeFiatShamir_run_eq_honestExecution
-  rw [Reduction.run_of_prover_first stmtIn witIn (R.duplexSpongeFiatShamir (U := U))]
+  rw [Reduction.run_of_prover_first stmtIn witIn (R.legacyDuplexSpongeFiatShamir (U := U))]
   unfold duplexSpongeFiatShamirHonestExecution duplexSpongeFiatShamirHonestRun
-  simp only [Reduction.duplexSpongeFiatShamir, Prover.duplexSpongeFiatShamir,
-    Verifier.duplexSpongeFiatShamir, Verifier.run, Verifier.duplexSpongeFiatShamir_verify_eq,
+  simp only [Reduction.legacyDuplexSpongeFiatShamir, Prover.legacyDuplexSpongeFiatShamir,
+    Verifier.legacyDuplexSpongeFiatShamir, Verifier.run, Verifier.duplexSpongeFiatShamir_verify_eq,
     liftM_bind, liftM_pure, bind_assoc, pure_bind, OptionT.run_bind]
   simp only [OptionT.liftM_run_getM_bind, lift_run_elim, Option.elimM, liftM_bind,
     liftM_pure, bind_assoc, pure_bind, map_bind, bind_map_left]

@@ -6,6 +6,8 @@ Authors: Chung Thai Nguyen
 
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Defs
 
+open LegacyDuplex
+
 /-!
 # Trace Data Structures for Duplex-Sponge Simulation (CO25 Definition 5.2)
 

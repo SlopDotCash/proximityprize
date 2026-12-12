@@ -7,6 +7,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.VerifierReplay
 import VCVio.EvalDist.MeasureTVDist.Event
 
+open LegacyDuplex
+
 /-!
 # Ground-truth refutation bricks for the unsalted `Hyb₃ → Hyb₄` step: the F1 log-shape gap
 
@@ -58,7 +60,7 @@ produces a `some`-output whose verifier log contains a challenge entry.
   decisive whenever the event mass exceeds the claimed budget.
 
 The fully-quantified (hypothesis-free) `¬ Hyb34StepResidual` additionally needs a concrete
-instance (`U`, `pSpec` with a challenge round, `Codec`, `LawfulTraceNablaImpl`, an
+instance (`U`, `pSpec` with a challenge round, `LegacyCodec`, `LawfulTraceNablaImpl`, an
 always-accepting `V`, …) on which the event probability is computed to exceed
 `claim5_24Bound + εA`; building that instance is deliberately left out of this brick
 (see the issue #314 brief `/tmp/eb_zero_brief.md`, Phase R).
@@ -176,7 +178,7 @@ variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn StmtOut : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
   [∀ i, Fintype (pSpec.Challenge i)] [∀ i, DecidableEq (pSpec.Challenge i)]
   {T_H T_P : Type} [LawfulTraceNablaImpl T_H T_P StmtIn U]
@@ -519,7 +521,7 @@ theorem hyb3Strict_vLog_challenge_free [SampleableType U]
             ((d2fRaw (T_H := T_H) (T_P := T_P)
               (d2sCodecBridgeImplMemoHitOnly (U := U) (StmtIn := StmtIn) (pSpec := pSpec)
                 (δ := δ) (Salt := Salt))
-              ((V.duplexSpongeFiatShamir.run
+              ((V.legacyDuplexSpongeFiatShamir.run
                 stmtIn (fun i => match i with | ⟨0, _⟩ => messages)).run)
               memo).run)).run) :=
         OracleComp.support_simulateQ_subset _ _ hv
@@ -679,7 +681,7 @@ variable [SaltCodec U δ Salt]
 `εA + claim5_24Bound`.
 
 What instantiation remains for an unconditional `¬ Hyb34StepResidual`: a concrete
-(`U`, `pSpec`-with-challenge-round, `Codec`, `LawfulTraceNablaImpl`, always-accepting `V`)
+(`U`, `pSpec`-with-challenge-round, `LegacyCodec`, `LawfulTraceNablaImpl`, always-accepting `V`)
 instance with a computed event mass above the budget — deliberately out of scope for this
 ground-truth brick (see module docstring). -/
 theorem hyb34StepResidual_logShape_false [SampleableType U]

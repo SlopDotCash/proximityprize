@@ -12,6 +12,8 @@ import VCVio.OracleComp.QueryTracking.QueryBound
 import VCVio.EvalDist.MeasureTVDist.Basic
 import ToCslib.MeasureTheory.Measure.Subprobability
 
+open LegacyDuplex
+
 /-!
 # Key Lemma for Duplex-Sponge Fiat-Shamir Security (Lemma 5.1)
 
@@ -43,7 +45,7 @@ The statistical-distance conclusion is stated faithfully via `MeasureTheory.Meas
   CO25 §5.4–§5.7 is required to prove it.
 - `duplexSpongeToFSGameStatDist` consumes the residual to expose the statement under its
   paper-facing name, threading the query bounds `(tₒ, tₕ, tₚ, tₚᵢ)` and the simulation error
-  `ηStar` computed from the codec's decoding biases (`Codec.decodingBias`, CO25 Def. 4.1).
+  `ηStar` computed from the codec's decoding biases (`LegacyCodec.decodingBias`, CO25 Def. 4.1).
 -/
 
 open OracleComp OracleSpec ProtocolSpec
@@ -99,7 +101,7 @@ def duplexSpongeFiatShamirGame (V : Verifier oSpec StmtIn StmtOut pSpec)
   let ⟨⟨stmtIn, messages⟩, proveQueryLog⟩ ← (simulateQ loggingOracle P).run
   let ⟨stmtOut, verifyQueryLog⟩ ←
     liftM (simulateQ loggingOracle
-      (V.duplexSpongeFiatShamir.run
+      (V.legacyDuplexSpongeFiatShamir.run
         stmtIn (fun i => match i with | ⟨0, _⟩ => messages))).run
   return ⟨stmtIn, ← stmtOut.getM, messages, proveQueryLog, verifyQueryLog⟩
 
@@ -144,7 +146,7 @@ section Statement
 open DSTraceStorage
 
 variable [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U] [∀ i, Fintype (pSpec.Message i)]
+  [codec : LegacyCodec pSpec U] [∀ i, Fintype (pSpec.Message i)]
   [OracleSpec.UniformAnswerMeasure oSpec]
 
 local instance : Inhabited U := ⟨0⟩

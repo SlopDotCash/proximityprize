@@ -7,6 +7,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Hyb34LogShapeFalse
 import ArkLib.OracleReduction.FiatShamir.HVZKPerStateClose
 
+open LegacyDuplex
+
 /-!
 # R3 discharged: every `Hyb₄` output carries a challenge-oracle entry (issue #316)
 
@@ -235,7 +237,7 @@ variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn StmtOut : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
   [∀ i, Fintype (pSpec.Challenge i)] [∀ i, DecidableEq (pSpec.Challenge i)]
 

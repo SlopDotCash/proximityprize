@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.EagerLazyDS
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.BirthdayBound
 
+open LegacyDuplex
+
 /-!
 # The ghost-flagged lazy oracle (CO25 Lemma 5.8, the answer-anchored accounting carrier)
 

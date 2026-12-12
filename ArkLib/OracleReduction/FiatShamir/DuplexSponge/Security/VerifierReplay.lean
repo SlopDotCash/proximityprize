@@ -7,6 +7,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.KeyLemmaHybrids
 import VCVio.OracleComp.SimSemantics.StateT.Basic
 
+open LegacyDuplex
+
 /-!
 # CO25 Claim 5.24 — verifier replay for `Hyb₃ → Hyb₄`: the deterministic layer
 
@@ -111,7 +113,7 @@ variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn StmtOut : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
   [∀ i, Fintype (pSpec.Challenge i)] [∀ i, DecidableEq (pSpec.Challenge i)]
   {δ : ℕ} {Salt : Type}
@@ -856,7 +858,7 @@ noncomputable def hybGameEagerSplit [SampleableType U]
         simulateQ impl
           ((simulateQ loggingOracle
             ((d2fRaw (T_H := T_H) (T_P := T_P) gImplV
-              ((V.duplexSpongeFiatShamir.run
+              ((V.legacyDuplexSpongeFiatShamir.run
                 stmtIn (fun i => match i with | ⟨0, _⟩ => messages)).run)
               memo).run)).run)
       match vRes? with

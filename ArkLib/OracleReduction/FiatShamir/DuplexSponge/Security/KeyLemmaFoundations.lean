@@ -11,6 +11,8 @@ import ArkLib.OracleReduction.Security.OracleDistribution
 import VCVio.EvalDist.MeasureTVDist.Bind
 import ArkLib.Compatibility.DiscreteProbability
 
+open LegacyDuplex
+
 /-!
 # Foundations bricks for the DSFS Key Lemma (CO25 Lemma 5.1)
 
@@ -449,7 +451,7 @@ section SimulatorBookkeeping
 variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U] {δ : ℕ}
+  [codec : LegacyCodec pSpec U] {δ : ℕ}
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
 
 section MemoDeterminism
@@ -720,7 +722,7 @@ variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn StmtOut : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
 
 /-- Keep only left-summand entries of a mixed query log (used to hide the witness prover's
@@ -1043,7 +1045,7 @@ section DispatcherBudgetResiduals
 variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U] {δ : ℕ}
+  [codec : LegacyCodec pSpec U] {δ : ℕ}
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
 
 /-- F4 residual interface — per-step `gᵢ`-budget of the §5.4 dispatcher:

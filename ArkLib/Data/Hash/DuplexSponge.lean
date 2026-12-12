@@ -7,7 +7,7 @@ Authors: Quang Dao
 import ArkLib.Data.Classes.HasSize
 import ArkLib.Data.Classes.Initialize
 import ArkLib.Data.Classes.Serde
-import VCVio.OracleComp.SimSemantics.Append
+import ArkLib.Security.PermutationProgramming.Oracle
 
 /-!
   # Duplex Sponge API (Overwrite Mode)
@@ -63,26 +63,6 @@ abbrev Bwd : PermuteDir := Sum.inr ()
 
 end PermuteDir
 
-namespace OracleSpec
-
-/-- The oracle specification for the forward permutation of a type `α`. Just a wrapper around
-`α →ₒ α` -/
-@[reducible]
-def forwardPermutationOracle (α : Type*) : OracleSpec α := α →ₒ α
-
-/-- The oracle specification for the backward permutation of a type `α`. Just a wrapper around
-`α →ₒ α` -/
-@[reducible]
-def backwardPermutationOracle (α : Type*) : OracleSpec α := α →ₒ α
-
-/-- Oracle specification for an ideal permutation, which is the concatenation of the specifications
-  for the forward and backward directions. -/
-@[reducible]
-def permutationOracle (α : Type*) : OracleSpec (α ⊕ α) :=
-  forwardPermutationOracle α + backwardPermutationOracle α
-
-end OracleSpec
-
 /-- Canonical implementation of the forward permutation oracle spec with an actual permutation. -/
 def forwardPermutationOracleImpl (α : Type*) [Permute α] :
     QueryImpl (forwardPermutationOracle α) Id :=
@@ -101,6 +81,10 @@ def permutationOracleImpl (α : Type*) [Permute α] [LawfulPermute α] :
   forwardPermutationOracleImpl α + backwardPermutationOracleImpl α
 
 end move_elsewhere
+
+/- The original byte-stream interface fixes a single width and rate and requires
+serialization. The canonical ideal-model sponge indexes size by its alphabet. -/
+namespace LegacyDuplex
 
 /-- Type class for types that can be used as units in a cryptographic sponge.
 
@@ -733,3 +717,5 @@ theorem ivToState_injective_uint8 [SpongeSize] (hC : 32 ≤ SpongeSize.C) :
   simpa [ivToState_getElem_capacity _ _ hN, ivUnit_uint8 _ _ hk] using this
 
 end CanonicalSpongeState
+
+end LegacyDuplex

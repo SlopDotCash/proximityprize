@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.KeyLemmaFoundations
 
+open LegacyDuplex
+
 /-!
 # The CO25 §5.8 hybrid ladder `Hyb₀ … Hyb₄` on the eager Key-Lemma surface
 
@@ -87,10 +89,10 @@ variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn StmtOut : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  -- `Codec` (CO25 Def. 4.1) supplies `HasMessageSize`/`HasChallengeSize` and the
+  -- `LegacyCodec` (CO25 Def. 4.1) supplies `HasMessageSize`/`HasChallengeSize` and the
   -- `Serialize`/`Deserialize` instances; declaring standalone copies would diverge from the
   -- instances used by the §5.4/§5.5 simulator infrastructure.
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
 
 -- The retained eager experiments observe every event of the full transcript
@@ -380,7 +382,7 @@ noncomputable def hybGameEager [SampleableType U]
         simulateQ impl
           ((simulateQ loggingOracle
             ((d2fRaw (T_H := T_H) (T_P := T_P) gImpl
-              ((V.duplexSpongeFiatShamir.run
+              ((V.legacyDuplexSpongeFiatShamir.run
                 stmtIn (fun i => match i with | ⟨0, _⟩ => messages)).run)
               memo).run)).run)
       match vRes? with
@@ -737,7 +739,7 @@ def Hyb01StepResidual [SampleableType U]
 /-- CO25 Claim 5.22 residual (Eq. 53) — `Δ(Hyb₁, Hyb₂) ≤ θ★ · maxᵢ ε_cdc,i + Σᵢ ε_cdc,i`:
 switching the encoded challenge functions `g` for `ψ⁻¹ ∘ e` with decoded `e ← 𝒟_e` costs the
 codec decoding bias once per prover-side `gᵢ` query (`θ★ = tₚ` many) plus once per round for
-the verifier side. Open: requires `Codec.decode_isBiased` pushed through the simulator. -/
+the verifier side. Open: requires `LegacyCodec.decode_isBiased` pushed through the simulator. -/
 def Hyb12StepResidual [SampleableType U]
     [∀ i, Fintype (pSpec.Challenge i)] [∀ i, DecidableEq (pSpec.Challenge i)]
     (T_H T_P : Type) [LawfulTraceNablaImpl T_H T_P StmtIn U] (δ : ℕ)

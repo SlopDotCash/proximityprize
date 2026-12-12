@@ -7,6 +7,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.VerifierReplay
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.SimulatorBudgets
 
+open LegacyDuplex
+
 /-!
 # CO25 Lemma 5.1 (DSFS Key Lemma) — eager-surface campaign assembly
 
@@ -48,7 +50,7 @@ not treat this historical unsalted assembly as an unconditional security theorem
    does not establish the hybrid total-variation claim; the successor interface is
    `KeyLemmaSalted.Hyb01StepResidualS`.
 2. `KeyLemmaHybrids.Hyb12StepResidual` — CO25 Claim 5.22 (codec decoding bias, Eq. 53);
-   needs `Codec.decode_isBiased` pushed through the simulator. No lane attacked it this
+   needs `LegacyCodec.decode_isBiased` pushed through the simulator. No lane attacked it this
    round.
 3. `KeyLemmaHybrids.Hyb23StepResidual` — CO25 Claim 5.23 (encoded/decoded query-format
    equivalence, exactly `0`); the `tr_i` memo-determinism calculus of `VerifierReplay`
@@ -101,7 +103,7 @@ variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn StmtOut : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [VCVCompatible StmtIn]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
 
 /-- **Campaign frontier** (CO25 Lemma 5.1, eager surface): the four hybrid-step residuals

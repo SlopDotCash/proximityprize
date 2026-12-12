@@ -5,12 +5,14 @@ Authors: ArkLib Contributors
 -/
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Completeness
 import ArkLib.ToVCVio.Simulation
+
+open LegacyDuplex
 open OracleComp OracleSpec ProtocolSpec
 /-!
 # DSFS OptionT lift-coherence bridges
 
 The proven coherence layer for the duplex-sponge Fiat-Shamir run-unrolling (the
-`duplexSpongeFiatShamir{,Salted}_runCollapseResidual` campaign): run-characterizations of the
+`legacyDuplexSpongeFiatShamir{,Salted}_runCollapseResidual` campaign): run-characterizations of the
 composite `OptionT` lifts (pure `rfl` once the instance paths are spelled), the per-query
 annotated-vs-direct bridges (the right-side one crosses the instance diamond through
 `duplexSpongeChallengeOracle`'s internal domain sum by case analysis), and the central

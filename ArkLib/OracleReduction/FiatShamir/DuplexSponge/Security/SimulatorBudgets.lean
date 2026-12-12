@@ -7,6 +7,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.KeyLemmaFoundations
 import Batteries.Tactic.OpenPrivate
 
+open LegacyDuplex
+
 /-!
 # Simulator query budgets — CO25 Lemma 5.1 conjuncts (a) and (b) for the `d2sAlgo` witness
 
@@ -109,7 +111,7 @@ end RunHelpers
 variable {ι : Type} {oSpec : OracleSpec ι} {StmtIn : Type}
   {n : ℕ} {pSpec : ProtocolSpec n}
   {U : Type} [SpongeUnit U] [SpongeSize]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   {δ : ℕ}
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
   {T_H T_P : Type} [LawfulTraceNablaImpl T_H T_P StmtIn U]
@@ -429,7 +431,7 @@ private def d2fAuxImpl :
     QueryImpl ((Unit →ₒ U) + unifSpec)
       (StateT M (OptionT (OracleComp
         (D2SChallengePlusUnitOracle (U := U) challengeSpec)))) :=
-  fun aux =>
+  ⟨fun aux =>
     MonadLift.monadLift
       (MonadLift.monadLift
         (query
@@ -437,7 +439,7 @@ private def d2fAuxImpl :
           (Sum.inr aux) :
             OracleComp (D2SChallengePlusUnitOracle (U := U) challengeSpec) _) :
         OptionT (OracleComp
-          (D2SChallengePlusUnitOracle (U := U) challengeSpec)) _)
+          (D2SChallengePlusUnitOracle (U := U) challengeSpec)) _)⟩
 
 /-- Run-shape of `d2fOuterImpl` on a shared `oSpec` query: one forwarded query. -/
 private lemma d2fOuterImpl_run_inl
@@ -496,9 +498,15 @@ private lemma isQueryBoundP_simulateQ_inclusion {α : Type}
             OracleComp (oSpec + D2SChallengePlusUnitOracle (U := U) challengeSpec) _)⟩
         oa) q b := by
   refine IsQueryBoundP.simulateQ_of_step h (fun t hp => ?_) (fun t hnp => ?_)
-  · rw [inclusion_impl_eq (oSpec := oSpec)]
+  · change IsQueryBoundP
+      (liftM ((D2SChallengePlusUnitOracle (U := U) challengeSpec).query t) :
+        OracleComp (oSpec + D2SChallengePlusUnitOracle (U := U) challengeSpec) _) q 1
+    rw [inclusion_impl_eq (oSpec := oSpec)]
     exact (isQueryBoundP_query_iff _ _ _).mpr (fun _ => one_pos)
-  · rw [inclusion_impl_eq (oSpec := oSpec)]
+  · change IsQueryBoundP
+      (liftM ((D2SChallengePlusUnitOracle (U := U) challengeSpec).query t) :
+        OracleComp (oSpec + D2SChallengePlusUnitOracle (U := U) challengeSpec) _) q 0
+    rw [inclusion_impl_eq (oSpec := oSpec)]
     exact (isQueryBoundP_query_iff _ _ _).mpr (fun hqt => absurd ((hq t).mp hqt) hnp)
 
 end OuterImplShapes

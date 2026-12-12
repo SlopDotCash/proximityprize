@@ -9,6 +9,8 @@ import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lookahead
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.TraceDataStructures
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.TraceTransform
 
+open LegacyDuplex
+
 /-!
 # Prover Transformation and Query Simulation
 
@@ -59,7 +61,7 @@ open Backtrack Lookahead DSTraceStorage TraceTransform
 variable {ι : Type} {oSpec : OracleSpec ι} {StmtIn : Type}
   {n : ℕ} {pSpec : ProtocolSpec n}
   {U : Type} [SpongeUnit U] [SpongeSize]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   {δ : Nat}
 
 local instance : Inhabited U := ⟨0⟩

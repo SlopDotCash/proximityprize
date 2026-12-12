@@ -33,6 +33,8 @@ Layer plan (on top of `EPaper.lean`):
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.PaperBadEvents
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.KeyLemmaFoundations
 
+open LegacyDuplex
+
 open OracleComp OracleSpec ProtocolSpec
 open OracleSpec.QueryLog
 

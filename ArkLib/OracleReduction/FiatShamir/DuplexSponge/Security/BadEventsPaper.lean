@@ -5,6 +5,8 @@ Authors: ArkLib Contributors
 -/
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.BadEvents
 
+open LegacyDuplex
+
 /-!
 # Paper-faithful redundant-entry dedup for the duplex-sponge trace (CO25 Def. 5.5)
 

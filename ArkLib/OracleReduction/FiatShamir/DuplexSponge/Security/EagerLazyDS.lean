@@ -5,8 +5,11 @@ Authors: ArkLib Contributors
 -/
 import ArkLib.Data.Probability.Notation
 import ArkLib.ToVCVio.LazyPermBridge
+import VCVio.OracleComp.QueryTracking.RandomOracle.EagerTable
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Defs
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.KeyLemmaFoundations
+
+open LegacyDuplex
 
 /-!
 # The combined lazy duplex-sponge oracle (brick 4C-1)
@@ -64,7 +67,7 @@ permutation cache). -/
 noncomputable def lazyDSImpl :
     QueryImpl (duplexSpongeChallengeOracle StmtIn U)
       (StateT (DSCache StmtIn U) ProbComp) :=
-  fun t s =>
+  ⟨fun t s =>
     match t with
     | .inl q =>
         (fun (p : Vector U SpongeSize.C × _) => (p.1, (p.2, s.2))) <$>
@@ -76,7 +79,7 @@ noncomputable def lazyDSImpl :
     | .inr (.inr sOut) =>
         (fun (p : CanonicalSpongeState U × _) => (p.1, (s.1, p.2))) <$>
           ((lazyPermImpl (.inr sOut :
-            CanonicalSpongeState U ⊕ CanonicalSpongeState U)).run s.2)
+            CanonicalSpongeState U ⊕ CanonicalSpongeState U)).run s.2)⟩
 
 /-! ### Public step exposures (the defeq `show` does not transport across files) -/
 
@@ -1027,7 +1030,7 @@ to `lazyDSImpl`, with each fresh permutation pair recorded with its creation dir
 noncomputable def lazyDSImplFlavored :
     QueryImpl (duplexSpongeChallengeOracle StmtIn U)
       (StateT (DSCacheF StmtIn U) ProbComp) :=
-  fun t s =>
+  ⟨fun t s =>
     match t with
     | .inl q =>
         (fun (p : Vector U SpongeSize.C × _) => (p.1, (p.2, s.2))) <$>
@@ -1039,7 +1042,7 @@ noncomputable def lazyDSImplFlavored :
     | .inr (.inr sOut) =>
         (fun (p : CanonicalSpongeState U × _) => (p.1, (s.1, p.2))) <$>
           ((lazyPermImplFlavored (.inr sOut :
-            CanonicalSpongeState U ⊕ CanonicalSpongeState U)).run s.2)
+            CanonicalSpongeState U ⊕ CanonicalSpongeState U)).run s.2)⟩
 
 /-- **The combined forgetting bridge**: the plain combined run at the tag-projected cache
 is the tag projection of the flavored combined run. -/

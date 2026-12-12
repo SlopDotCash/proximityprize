@@ -7,6 +7,8 @@ Authors: Quang Dao
 import ArkLib.Data.Hash.DomainSep
 import ArkLib.Data.Hash.Keccak
 
+open LegacyDuplex
+
 /-!
 # Stateful Verifier and Prover Implementations for Duplex-Sponge Fiat-Shamir
 

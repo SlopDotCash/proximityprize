@@ -37,6 +37,8 @@ with `redundantEntryDS ↦ redundantEntryDSPaper`.
 
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.BadEvents
 
+open LegacyDuplex
+
 open OracleComp OracleSpec ProtocolSpec
 open OracleSpec.QueryLog
 

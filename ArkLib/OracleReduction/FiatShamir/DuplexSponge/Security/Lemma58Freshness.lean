@@ -7,6 +7,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lemma58CacheProvenance
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.PaperBadEventsEngine
 
+open LegacyDuplex
+
 /-!
 # Freshness at class-first slots (issue #316, `EPaperReduction` step 2)
 

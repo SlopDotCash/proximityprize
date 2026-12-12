@@ -9,6 +9,8 @@ import VCVio.OracleComp.QueryTracking.Birthday
 import VCVio.EvalDist.ProbabilityBounds
 import VCVio.OracleComp.Constructions.SampleableType.Measure
 
+open LegacyDuplex
+
 /-!
 # Birthday-bound bricks for the DSFS bad events (CO25 Lemma 5.8 / Claim 5.21, R1)
 

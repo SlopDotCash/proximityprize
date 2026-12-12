@@ -8,6 +8,8 @@ import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Completeness
 import ArkLib.OracleReduction.FiatShamir.BasicCompleteness
 import ArkLib.Extensions.OracleReduction.LiftContext.Reduction
 
+open LegacyDuplex
+
 /-!
   # Discharging the Duplex-Sponge Fiat-Shamir Run-Collapse Residuals
 
@@ -64,7 +66,7 @@ theorem duplexSpongeFiatShamir_runCollapse
   unfold Reduction.duplexSpongeFiatShamirHonestExecution
     Reduction.duplexSpongeFiatShamirHonestRun
   -- Stage 1: reconcile OptionT-level structure (pair projection, verifier collapse).
-  simp only [Reduction.duplexSpongeFiatShamir, Prover.duplexSpongeFiatShamir, Verifier.run,
+  simp only [Reduction.legacyDuplexSpongeFiatShamir, Prover.legacyDuplexSpongeFiatShamir, Verifier.run,
     liftComp_eq_liftM, bind_assoc, monadLift_bind,
     bind_pure_comp, liftM_map, liftM_optionT_combined, bind_map_left,
     monadLift_optionT_lift_run_map_getM]

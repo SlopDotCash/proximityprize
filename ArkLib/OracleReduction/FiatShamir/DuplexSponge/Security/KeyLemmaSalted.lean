@@ -7,6 +7,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.KeyLemmaHybrids
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.SimulatorBudgets
 
+open LegacyDuplex
+
 /-!
 # The salted + log-canonicalized CO25 §5.8 ladder (`Hyb₀ˢ … Hyb₄ˢ`)
 
@@ -235,9 +237,9 @@ variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn StmtOut : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  -- `Codec` (CO25 Def. 4.1) supplies `HasMessageSize`/`HasChallengeSize` and the
+  -- `LegacyCodec` (CO25 Def. 4.1) supplies `HasMessageSize`/`HasChallengeSize` and the
   -- `Serialize`/`Deserialize` instances used by the §5.4/§5.5 simulator infrastructure.
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
 
 /-! ## The common salted eager hybrid-game skeleton (CO25 Figure 4 lines 2–4, salted) -/
@@ -285,7 +287,7 @@ noncomputable def hybGameEagerSalted [SampleableType U]
         simulateQ impl
           ((simulateQ loggingOracle
             ((d2fRaw (T_H := T_H) (T_P := T_P) gImpl
-              ((V.duplexSpongeFiatShamir.run
+              ((V.legacyDuplexSpongeFiatShamir.run
                 stmtIn (fun i => match i with | ⟨0, _⟩ => messages)).run)
               memo).run)).run)
       match vRes? with
@@ -651,7 +653,7 @@ def Hyb01StepResidualS [SampleableType U]
 /-- CO25 Claim 5.22 residual (Eq. 53), salted surface —
 `Δ(Hyb₁ˢ, Hyb₂ˢ) ≤ θ★ · maxᵢ ε_cdc,i + Σᵢ ε_cdc,i`: switching `g` for `ψ⁻¹ ∘ e` costs the
 codec decoding bias once per prover-side `gᵢ` query plus once per round for the verifier.
-Open: requires `Codec.decode_isBiased` pushed through the simulator. -/
+Open: requires `LegacyCodec.decode_isBiased` pushed through the simulator. -/
 def Hyb12StepResidualS [SampleableType U]
     (T_H T_P : Type) [LawfulTraceNablaImpl T_H T_P StmtIn U] (δ : ℕ)
     (Salt : Type) [SaltCodec U δ Salt]
