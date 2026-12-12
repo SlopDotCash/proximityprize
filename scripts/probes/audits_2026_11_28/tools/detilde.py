@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Rename identifiers containing a combining tilde (U+0303), which Lean's lexer rejects:
 'X̃' -> 'Xtl' in code only (comments and docstrings untouched)."""
-import sys
+import os, sys
+if len(sys.argv) != 2:
+    sys.exit("usage: detilde.py FILE")
 p = sys.argv[1]
+if not os.path.isfile(p):
+    sys.exit(f"not a file: {p}")
 s = open(p).read()
 out = []
 i, n = 0, len(s)
