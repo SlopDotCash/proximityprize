@@ -2042,7 +2042,7 @@ def extract_campaign_addenda(path: Path) -> list[str]:
     """Hand-maintained "Campaign addendum" blockquotes from the ledger currently
     at `path`, carried forward so regeneration does not silently erase them.
 
-    A blockquote is a contiguous run of `>`-prefixed lines; only runs whose
+    Include lazy paragraph continuations in a blockquote. Only runs whose
     first line starts with `CAMPAIGN_ADDENDUM_PREFIX` are kept, in file order.
     Other blockquotes (for example a dated "Regeneration note") are specific
     to the run that produced them and are correctly left to be dropped.
@@ -2062,6 +2062,12 @@ def extract_campaign_addenda(path: Path) -> list[str]:
     current: list[str] = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if quoted(line) is not None:
+            current.append(line)
+            continue
+        # A wrapped paragraph may omit the quote marker. Leave later lists,
+        # headings, thematic breaks and code fences in the generated body.
+        if (current and line.strip()
+                and not re.match(r"^\s*(?:#|~{3}|```|(?:[-+*]|1[.)])\s|[-_*]{3,}\s*$)", line)):
             current.append(line)
             continue
         if current:
