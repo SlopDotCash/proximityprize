@@ -16,13 +16,13 @@ N = hm.N
 # for last degree one (weights from four) and two (weights from eight).
 # A zero in the second tuple denotes complete removal using high sites.
 PROFILES = (
-    (724512710, (2330, 1601, 3110, 40, 47), (7600, 5320, 10228, 855),
+    (724501697, (2330, 1601, 3110, 40, 47), (7600, 5320, 10187, 855),
      (20, 18, 14, 8), ()),
-    (476196039, (2330, 2202, 4099, 45, 46), (8000, 7520, 14262, 1128),
+    (476187979, (2330, 2202, 4099, 45, 46), (8000, 7520, 14191, 1128),
      (26, 24, 21, 18, 13, 7), (0, 4)),
-    (313682856, (2850, 3249, 6575, 64, 52), (8000, 9040, 18836, 1020),
+    (313671439, (2850, 3249, 6575, 64, 52), (8000, 9040, 18696, 1020),
      (33, 31, 28, 25, 22, 17, 10), (0, 5)),
-    (207700462, (2850, 3734, 8642, 67, 68), (8000, 10600, 25006, 1248),
+    (207687292, (2850, 3734, 8642, 67, 68), (8000, 10600, 24758, 1248),
      (41, 39, 36, 33, 29, 24, 17, 9), (21, 14, 7)),
 )
 
@@ -107,16 +107,24 @@ def verify(i, binary):
         w = 4*q + len(limits)
         cuts.append(((w+3)//4, w, q, False))
 
+    # Keep the primary coarse degree. For the auxiliary, each derivative
+    # saves one X power per derivative order on polynomial substitution.
+    assert D*v <= m*A
+    weight = W*board.z - sum(board.count(v, u, c) for u in range(W))
+    assert 0 <= weight <= W*board.z
+
     def loss(a, cut):
         d, w, q, sharp = cut
-        gap = gamma(a, D) if sharp else a-D
-        return hm.loss(board, a, D, d, w, q, gap)
+        gap = gamma(a, D) + 8 if sharp else a-D + 4
+        return hm.loss(board, a, D, d, w, q, gap, shift=W)
 
     def surplus(a):
-        return m*a*board.z - D*board.moment - N*board.r
+        return m*a*board.z - D*board.moment + weight - N*board.r
 
     max_loss, worst = max((loss(A, cut), cut) for cut in cuts)
-    assert max_loss < surplus(A) and loss(A-1, worst) >= surplus(A-1)
+    assert max_loss < surplus(A)
+    assert (loss(A-1, worst) >= surplus(A-1)
+            or L + (l-1)*(A-1-D) > m4*(A-1))
     multiplier, extremal = cost(A, k, one, two)
     extras = (1 + W4//l)*N**2 if 0 in two else 0
     total = (
@@ -128,7 +136,7 @@ def verify(i, binary):
     print("rate", den, "first failure >=", N-A+1, "gain", hm.PROFILES[i][0]-A,
           "critical cut", worst, "surplus", surplus(A)-max_loss, flush=True)
     print("primary", L, first.r, source, "auxiliary", board.r, board.z, board.moment,
-          "loss", max_loss, "cost", ceil(multiplier), extremal,
+          "weight", weight, "loss", max_loss, "cost", ceil(multiplier), extremal,
           "extras", extras, "total", ceil(total), flush=True)
 
 

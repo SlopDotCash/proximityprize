@@ -981,6 +981,7 @@ import ArkLib.Research.ProximityGap.Frontier.ProjectivePairCompletions
 import ArkLib.Research.ProximityGap.Frontier.ProjectivePairPadding
 import ArkLib.Research.ProximityGap.Frontier.ProperAgreementCuts
 import ArkLib.Research.ProximityGap.Frontier.PseudocyclicDefectSum
+import ArkLib.Research.ProximityGap.Frontier.PunctureProduct
 import ArkLib.Research.ProximityGap.Frontier.PunctureTwoHeadWindow
 import ArkLib.Research.ProximityGap.Frontier.PuncturedFiberAgreement
 import ArkLib.Research.ProximityGap.Frontier.PuncturedFourWordLabels

@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Grand list decoding.** At $n=2^{30}$ and $p\ge P_{\rm BLS}$,
+[trimming the auxiliary layers](filtered-incidence.md#count-only-useful-layers)
+raises the four written lower endpoints to **349,240,128 / 597,553,846 /
+760,070,386 / 866,054,533**. The first-failure intervals remain open.
+[One exceptional deletion](punctured-product-lists.md) gives the exact maximum
+at $k+1$ hits for dyadic $n\ge64d^2$ at rate $1/d$ and $p>43n/7$,
+with additional ranges for larger primes. Lean checks the budget
+comparisons on supplied inputs and the one-step puncture count.
+
 **2026-12-12 · Simultaneous degree bounds.** At $n=2^{30}$ and $p\ge P_{\rm BLS}$ the written first-failure lower bounds are **349,229,115 / 597,545,786 / 760,058,969 / 866,041,363**. [Proof and verifier](filtered-incidence.md) · [Current list intervals](grand-list-experiments.md) · [Lean comparison with the prize budget](../../../ArkLib/Research/ProximityGap/Frontier/FilteredIncidence.lean) · [Lean quarter-rate failure at 794,820,609 for smooth domains of this length with $q<2^{256}$](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 
 **2026-12-12 · Hit frequencies.** At $n=2^{30}$ and $P_{\rm BLS}\le p<2^{256}$ the written first-failure lower bounds are now **349,103,924 / 597,322,332 / 759,918,810 / 865,862,007**. [Hit and miss proof](hit-miss-contact.md) · [Updated list intervals](grand-list-experiments.md) · [Characteristic-zero inverse and finite counterexample](cubic-inverse.md)
