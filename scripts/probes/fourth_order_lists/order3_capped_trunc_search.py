@@ -149,10 +149,32 @@ def edges(r, mlo, mhi, wlo, whi, clo, chi, vmax):
 
 
 def main():
+    # Refuse impossible parameters before printing the command line:
+    # a budget exponent below 128 silently became a fractional budget
+    # (2^(e-128) < 1), an unsupported rate searched the wrong k, an
+    # empty window or a cap window above every W/3 reported
+    # "0 feasible" for a search that never ran, and extra arguments
+    # were dropped.
     argv = sys.argv[1:]
-    den, bkey = int(argv[0]), argv[1]
-    mlo, mhi, wlo, whi, clo, chi, vmax = map(int, argv[2:9])
-    jobs = int(argv[9]) if len(argv) > 9 else 3
+    if len(argv) not in (9, 10):
+        sys.exit("usage: order3_capped_trunc_search.py RATE BUDGET MLO MHI WLO WHI CLO CHI VMAX [JOBS]")
+    try:
+        den, bkey = int(argv[0]), argv[1]
+        mlo, mhi, wlo, whi, clo, chi, vmax = map(int, argv[2:9])
+        jobs = int(argv[9]) if len(argv) > 9 else 3
+    except ValueError:
+        sys.exit(f"RATE, the windows, VMAX and JOBS must be integers, got {argv!r}")
+    if den not in (2, 4, 8, 16):
+        sys.exit(f"RATE must be one of 2, 4, 8, 16, got {den}")
+    if bkey != "bls" and not (bkey.isdigit() and int(bkey) >= 128):
+        sys.exit(f"BUDGET must be 'bls' or an integer exponent >= 128, got {bkey!r}")
+    if mlo < 1 or mlo > mhi or wlo < 0 or wlo > whi or clo < 0 or clo > chi or vmax < 0:
+        sys.exit(f"need 1 <= MLO <= MHI, 0 <= WLO <= WHI, 0 <= CLO <= CHI and VMAX >= 0, "
+                 f"got m=[{mlo},{mhi}] W=[{wlo},{whi}] c=[{clo},{chi}] vmax={vmax}")
+    if clo > whi // 3:
+        sys.exit(f"CLO={clo} exceeds every W/3 in the window (max {whi // 3}); no cap is ever tried")
+    if jobs < 1:
+        sys.exit(f"JOBS must be positive, got {jobs}")
     win = (mlo, mhi, wlo, whi, clo, chi, vmax)
     print("command: python3 order3_capped_trunc_search.py " + " ".join(argv))
     print(f"windows: rate 1/{den}, budget {bkey}, m in [{mlo},{mhi}], W in [{wlo},{whi}], "
