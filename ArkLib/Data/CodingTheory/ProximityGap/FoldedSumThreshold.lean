@@ -77,7 +77,7 @@ def l1Weight (S : Finset ι) (w : ι → ℤ) : ℕ := ∑ x ∈ S, (w x).natAbs
 theorem foldedSum_coeff (m : ℕ) (S : Finset ι) (e : ι → ℕ) (w : ι → ℤ) (j : ℕ) :
     (foldedSum m S e w).coeff j
       = if j < 2 ^ (m - 1) then foldedCoeff m S e w j else 0 := by
-  rw [foldedSum, finset_sum_coeff]
+  rw [foldedSum, finsetSum_coeff]
   simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
   by_cases hj : j < 2 ^ (m - 1)
   · rw [if_pos hj]
@@ -152,7 +152,7 @@ theorem foldedSum_eval {p : ℕ} [Fact p.Prime] {m : ℕ} (hm : 1 ≤ m) {g : ZM
   -- LHS: the coefficient-vector form
   have hLHS : ((foldedSum m S e w).map (Int.castRingHom (ZMod p))).eval g
       = ∑ t ∈ range (2 ^ (m - 1)), ((foldedCoeff m S e w t : ZMod p)) * g ^ t := by
-    rw [foldedSum, Polynomial.map_sum, Polynomial.eval_finset_sum]
+    rw [foldedSum, Polynomial.map_sum, Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [Polynomial.map_mul, Polynomial.map_pow, map_C, map_X, eval_mul, eval_pow, eval_C,
       eval_X]

@@ -106,8 +106,8 @@ theorem swap_coeff (A : Biv) (j k : ℕ) :
   | monomial i c =>
     induction c using Polynomial.induction_on' with
     | add c d hc hd => simp only [map_add,coeff_add,hc,hd]
-    | monomial h c => simp only [Bivariate.swap_monomial_monomial,coeff_monomial]
-                      split <;> split <;> simp_all [coeff_monomial]
+    | monomial h c => simp only [Bivariate.swap_monomial_monomial,coeff_monomial_apply]
+                      split <;> split <;> simp_all [coeff_monomial_apply]
 
 /-- The upper degree found in the first pair of charts is the strict outer-degree
 bound required to compare the second pair of charts after exchanging coordinates. -/

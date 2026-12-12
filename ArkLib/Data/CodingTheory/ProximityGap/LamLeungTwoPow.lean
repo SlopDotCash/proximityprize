@@ -75,7 +75,7 @@ theorem vanishing_sum_antipodal {m : ℕ} {ζ : F} (hζ : IsPrimitiveRoot ζ (2 
   set P : ℚ[X] := ∑ i ∈ I, X ^ i with hP
   have hPcoeff : ∀ j, P.coeff j = if j ∈ I then 1 else 0 := by
     intro j
-    rw [hP, Polynomial.finset_sum_coeff]
+    rw [hP, Polynomial.finsetSum_coeff]
     rw [Finset.sum_congr rfl (fun i _ => Polynomial.coeff_X_pow i j)]
     rw [Finset.sum_ite_eq I j (fun _ => (1 : ℚ))]
   -- ζ kills P
@@ -1193,7 +1193,7 @@ lemma packet_mul_coeff {p q : ℕ} (_hq : 0 < q) {R : ℚ[X]} (hR : R.natDegree 
     {i s : ℕ} (hi : i < p) (hs : s < q) :
     ((∑ i ∈ Finset.range p, (Polynomial.X : ℚ[X]) ^ (i * q)) * R).coeff (i * q + s)
       = R.coeff s := by
-  rw [Finset.sum_mul, Polynomial.finset_sum_coeff]
+  rw [Finset.sum_mul, Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single i]
   · rw [show i * q + s = s + i * q from by ring, Polynomial.coeff_X_pow_mul]
   · intro j hj hji
@@ -1242,7 +1242,7 @@ theorem vanishing_sum_mu_p_closed {p m : ℕ} (hp : p.Prime) {ζ : F}
   set P : ℚ[X] := ∑ i ∈ I, X ^ i with hP
   have hPcoeff : ∀ j, P.coeff j = if j ∈ I then 1 else 0 := by
     intro j
-    rw [hP, Polynomial.finset_sum_coeff]
+    rw [hP, Polynomial.finsetSum_coeff]
     rw [Finset.sum_congr rfl (fun i _ => Polynomial.coeff_X_pow i j)]
     rw [Finset.sum_ite_eq I j (fun _ => (1 : ℚ))]
   have hPζ : Polynomial.aeval ζ P = 0 := by
@@ -1282,7 +1282,7 @@ theorem vanishing_sum_mu_p_closed {p m : ℕ} (hp : p.Prime) {ζ : F}
     have hG : (∑ i ∈ Finset.range p, (X : ℚ[X]) ^ (i * q)) ≠ 0 := by
       intro h
       have := congrArg (fun Q : ℚ[X] => Q.coeff 0) h
-      simp only [Polynomial.finset_sum_coeff] at this
+      simp only [Polynomial.finsetSum_coeff] at this
       rw [Finset.sum_eq_single 0 (fun j _ hj => by
         rw [Polynomial.coeff_X_pow]
         rw [if_neg (by
@@ -1313,7 +1313,7 @@ theorem vanishing_sum_mu_p_closed {p m : ℕ} (hp : p.Prime) {ζ : F}
       -- G has coeff 1 at (p−1)q, so natDegree G ≥ (p−1)q
       have hGlow : (p - 1) * q ≤ (∑ i ∈ Finset.range p, (X : ℚ[X]) ^ (i * q)).natDegree := by
         apply Polynomial.le_natDegree_of_ne_zero
-        rw [Polynomial.finset_sum_coeff]
+        rw [Polynomial.finsetSum_coeff]
         rw [Finset.sum_eq_single (p - 1) (fun j hj hjne => by
           rw [Polynomial.coeff_X_pow, if_neg (fun h => hjne (by
             have := Nat.eq_of_mul_eq_mul_right hqpos h
@@ -1420,7 +1420,7 @@ theorem vanishing_coeff_slices {p m : ℕ} (hp : p.Prime) {ζ : F}
   set P : ℚ[X] := ∑ e ∈ Finset.range n, Polynomial.C (c e) * X ^ e with hP
   have hPcoeff : ∀ j < n, P.coeff j = c j := by
     intro j hj
-    rw [hP, Polynomial.finset_sum_coeff]
+    rw [hP, Polynomial.finsetSum_coeff]
     rw [Finset.sum_congr rfl (fun e _ => by
       rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow])]
     rw [Finset.sum_eq_single j (fun e _ hej => by
@@ -1458,7 +1458,7 @@ theorem vanishing_coeff_slices {p m : ℕ} (hp : p.Prime) {ζ : F}
   have hG : (∑ i ∈ Finset.range p, (X : ℚ[X]) ^ (i * q)) ≠ 0 := by
     intro h
     have := congrArg (fun Q : ℚ[X] => Q.coeff 0) h
-    simp only [Polynomial.finset_sum_coeff] at this
+    simp only [Polynomial.finsetSum_coeff] at this
     rw [Finset.sum_eq_single 0 (fun j _ hj => by
       rw [Polynomial.coeff_X_pow]
       rw [if_neg (by
@@ -1482,7 +1482,7 @@ theorem vanishing_coeff_slices {p m : ℕ} (hp : p.Prime) {ζ : F}
     rw [← hR] at hmul
     have hGlow : (p - 1) * q ≤ (∑ i ∈ Finset.range p, (X : ℚ[X]) ^ (i * q)).natDegree := by
       apply Polynomial.le_natDegree_of_ne_zero
-      rw [Polynomial.finset_sum_coeff]
+      rw [Polynomial.finsetSum_coeff]
       rw [Finset.sum_eq_single (p - 1) (fun j hj hjne => by
         rw [Polynomial.coeff_X_pow, if_neg (fun h => hjne (by
           have := Nat.eq_of_mul_eq_mul_right hqpos h

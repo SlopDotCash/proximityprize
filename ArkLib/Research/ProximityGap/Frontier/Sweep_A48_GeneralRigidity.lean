@@ -62,7 +62,7 @@ theorem multiscale_prod_eq_geom {μ r : ℕ} (hr : r < μ) :
       = ∑ k ∈ Finset.range (2 ^ (r + 1)), (X ^ (2 ^ (μ - 1 - r))) ^ k := by
   have hne : (X ^ (2 ^ (μ - 1 - r)) - 1 : F[X]) ≠ 0 := by
     intro h
-    have hd : (X ^ (2 ^ (μ - 1 - r)) - C (1 : F)).natDegree = 2 ^ (μ - 1 - r) := natDegree_X_pow_sub_C
+    have hd : (X ^ (2 ^ (μ - 1 - r)) - C (1 : F)).natDegree = 2 ^ (μ - 1 - r) := natDegree_X_pow_sub_C _
     rw [map_one, h, natDegree_zero] at hd
     exact absurd hd.symm (pow_pos (by norm_num) (μ - 1 - r)).ne'
   apply mul_left_cancel₀ hne

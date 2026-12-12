@@ -134,7 +134,7 @@ theorem aPre_sum_eq_decode_eval {x₀ : F} {R : F[X][X][Y]}
     intro t _
     rw [pi_z_aPre_eq_taylor_coeff hHyp hξ hlc z root hx hdvd hbase hsepZ t,
       Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C]
-  rw [Finset.sum_congr rfl hsum, ← Polynomial.eval_finset_sum]
+  rw [Finset.sum_congr rfl hsum, ← Polynomial.eval_finsetSum]
   congr 1
   have hdeg' : (Polynomial.taylor (Polynomial.C x₀) w).natDegree < n := by
     rwa [Polynomial.natDegree_taylor]

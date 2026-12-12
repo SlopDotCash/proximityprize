@@ -11,6 +11,7 @@ import ArkLib.Extensions.OracleReduction.Security.Basic
 import ArkLib.ToVCVio.Simulation
 import ArkLib.Extensions.OracleReduction.Security.RoundByRound
 import ArkLib.ToVCVio.Lemmas
+import VCVio.OracleComp.EvalDist.Sum
 
 /-!
 # Completeness Proof Patterns for Oracle Reductions
@@ -157,7 +158,12 @@ theorem unroll_n_message_reduction_perfectCompleteness
     intro β q s
     cases q with | mk t f =>
     cases t with
-    | inl i => exact hImplSupp (OracleQuery.mk i f) s
+    | inl i =>
+      convert hImplSupp (OracleQuery.mk i f) s using 1 <;>
+        simp [QueryImpl.mapQuery, OracleQuery.input, OracleQuery.cont,
+          PFunctor.Obj.fst, PFunctor.Obj.snd, OracleQuery.mk, PFunctor.Obj.mk, QueryImpl.addLift_def,
+          QueryImpl.add_apply, QueryImpl.liftTarget_self]
+      exact (OracleComp.support_liftM (OracleQuery.mk (spec := oSpec) i f)).symm
     | inr i =>
       have hq := support_challengeQueryImpl_run_eq (q := OracleQuery.mk i f) s
       convert hq using 1 <;>
@@ -179,7 +185,7 @@ theorem unroll_n_message_reduction_perfectCompleteness
     Prod.exists, exists_prop, exists_and_left, forall_exists_index, and_imp,
     Option.elim_some, Option.elim_none, Option.map_some, Option.map_none]
   have hlift {α : Type} (mx : OracleComp oSpec α) :
-      simulateQ (fun t => liftM (OracleSpec.query t) :
+      simulateQ (⟨fun t => liftM (OracleSpec.query t)⟩ :
         QueryImpl oSpec (OracleComp (oSpec + [pSpec.Challenge]ₒ))) mx =
         (liftM mx : OracleComp (oSpec + [pSpec.Challenge]ₒ) α) := rfl
   have hopt {α : Type} (mx : OracleComp (oSpec + [pSpec.Challenge]ₒ) α) :

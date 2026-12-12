@@ -236,12 +236,12 @@ theorem eval_hasseDeriv_auxPD (g : F[X]) (hg : g.Monic) (ζ : F)
     (s : F) (hse : (g.eval s) ^ e = ζ) :
     (hasseDeriv k (auxPD g (Fintype.card F) d m e J D x)).eval s
       = (g.eval s) ^ (m - k) * (redWitnessD g ζ d m e J D k x).eval s := by
-  rw [auxPD, map_sum, eval_finset_sum, redWitnessD, eval_finset_sum, Finset.mul_sum]
+  rw [auxPD, map_sum, eval_finsetSum, redWitnessD, eval_finsetSum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [hasseDeriv_mul_X_card_pow _ (j : ℕ) k hkq, map_sum]
   have hsq : s ^ (Fintype.card F * (j : ℕ)) = s ^ (j : ℕ) := by
     rw [mul_comm, pow_mul, FiniteField.pow_card]
-  simp only [eval_mul, eval_pow, eval_X, eval_finset_sum, eval_smul, smul_eq_mul]
+  simp only [eval_mul, eval_pow, eval_X, eval_finsetSum, eval_smul, smul_eq_mul]
   rw [hsq, Finset.sum_mul, Finset.sum_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl fun t _ => ?_
   set Pa := polyOf D (fun i => x (t, j, i)) with hPa

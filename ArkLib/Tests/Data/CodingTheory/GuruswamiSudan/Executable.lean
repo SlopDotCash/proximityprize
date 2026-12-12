@@ -58,7 +58,7 @@ example : ∃ cp,
       intro m hm
       have hm0 : m ≠ 0 := by omega
       have h1m : 1 ≠ m := by omega
-      rw [messagePolynomial, coeff_add, coeff_C, coeff_monomial]
+      rw [messagePolynomial, coeff_add, coeff_C, coeff_monomial_apply]
       simp [hm0, h1m]
     · rw [Nat.le_zero, hammingDist_eq_zero]
       rfl

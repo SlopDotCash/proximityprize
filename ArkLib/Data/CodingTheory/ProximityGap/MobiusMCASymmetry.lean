@@ -69,7 +69,7 @@ theorem negRev_natDegree_le (N : ℕ) (P : F[X]) : (negRev N P).natDegree ≤ N 
 
 theorem negRev_coeff_of_le {N : ℕ} (P : F[X]) {j₀ : ℕ} (hj₀ : j₀ ≤ N) :
     (negRev N P).coeff (N - j₀) = P.coeff j₀ * (-1) ^ j₀ := by
-  rw [negRev, finset_sum_coeff]
+  rw [negRev, finsetSum_coeff]
   rw [Finset.sum_eq_single j₀]
   · rw [coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one]
   · intro j hj hne
@@ -102,7 +102,7 @@ theorem negRev_eval {N : ℕ} {P : F[X]} (hP : P.natDegree ≤ N) {x : F} (hx : 
       _ = (x ^ (N - j) * x ^ j) * (x ^ j)⁻¹ := by rw [h1]
       _ = x ^ (N - j) := by
           rw [mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hx), mul_one]
-  rw [negRev, eval_finset_sum,
+  rw [negRev, eval_finsetSum,
     Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hP) (-x⁻¹), Finset.mul_sum]
   refine Finset.sum_congr rfl fun j hj => ?_
   have hjN : j ≤ N := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)

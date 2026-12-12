@@ -57,7 +57,7 @@ theorem exists_curve_coeffs (C : Submodule F (ι → F)) (L : ℕ)
       rw [hc]
       simp only
       rw [Lagrange.interpolate_eq_sum]
-      rw [Polynomial.finset_sum_coeff]
+      rw [Polynomial.finsetSum_coeff]
       refine Finset.sum_congr rfl (fun γ hγ => ?_)
       rw [Polynomial.coeff_C_mul]
       simp only [id]
@@ -88,7 +88,7 @@ theorem exists_curve_coeffs (C : Submodule F (ι → F)) (L : ℕ)
     have heval : ∀ γ ∈ nodes, p.eval (id γ) = w γ i := by
       intro γ hγ
       rw [hp]
-      rw [Polynomial.eval_finset_sum]
+      rw [Polynomial.eval_finsetSum]
       rw [hu γ hγ]
       refine Finset.sum_congr rfl (fun j _ => ?_)
       rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
@@ -99,7 +99,7 @@ theorem exists_curve_coeffs (C : Submodule F (ι → F)) (L : ℕ)
       exact Lagrange.eq_interpolate_of_eval_eq _ hinj hdeg heval
     rw [hc]
     simp only [hpeq, hp]
-    rw [Polynomial.finset_sum_coeff]
+    rw [Polynomial.finsetSum_coeff]
     rw [Finset.sum_eq_single k]
     · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
     · intro b _ hbk

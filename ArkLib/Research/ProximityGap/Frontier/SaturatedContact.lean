@@ -199,7 +199,7 @@ theorem ker_eq_bot (chain : ∀ x ∈ E, Chain A r x (contact x)) (nz : A r ≠ 
   by_contra ne
   have : Module.Finite F (degreeLT F k) := Module.Finite.equiv (degreeLTEquiv F k).symm
   have pos : 0 < finrank F (LinearMap.ker (variation A r k)) :=
-    finrank_pos_iff.mpr (Submodule.nontrivial_iff_ne_bot.mpr ne)
+    Nat.pos_of_ne_zero (mt Submodule.finrank_eq_zero.mp ne)
   have := (sharp chain nz degree ne).2
   omega
 

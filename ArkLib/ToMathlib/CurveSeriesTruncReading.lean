@@ -99,7 +99,7 @@ noncomputable def curvePoly {S : Type} [CommSemiring S] (n : ℕ) (c : ℕ → S
 theorem coeff_curvePoly {S : Type} [CommSemiring S] (n : ℕ) (c : ℕ → S) (s : ℕ) :
     (curvePoly n c).coeff s = if s < n then c s else 0 := by
   simp only [curvePoly]
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   by_cases hs : s < n
   · rw [if_pos hs, Finset.sum_eq_single s
       (fun t _ hts => by
@@ -158,7 +158,7 @@ polynomial at the constant `C a` (curve variable ↦ `a = z − x₀`) yields th
 theorem eval_curvePoly {R : Type} [CommSemiring R] (n : ℕ) (c : ℕ → Polynomial R) (a : R) :
     (curvePoly n c).eval (Polynomial.C a) = ∑ t ∈ Finset.range n, a ^ t • c t := by
   simp only [curvePoly]
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X,
     ← Polynomial.C_pow, Polynomial.smul_eq_C_mul]

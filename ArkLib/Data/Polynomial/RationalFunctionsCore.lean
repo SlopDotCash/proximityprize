@@ -214,11 +214,11 @@ lemma evalEval_H_tilde' (H : F[X][Y]) (hH : 0 < H.natDegree) (z y : F) :
     rw [show Polynomial.eval (Polynomial.C y) H =
         ∑ i ∈ Finset.range (H.natDegree + 1), H.coeff i * (Polynomial.C y) ^ i by
       exact Polynomial.eval_eq_sum_range (x := Polynomial.C y)]
-    simp only [Polynomial.eval_finset_sum, Polynomial.eval_mul, Polynomial.eval_pow,
+    simp only [Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_pow,
       Polynomial.eval_C]
   rw [H_tilde', if_neg (by simpa [hd] using hdne)]
   simp only [Polynomial.evalEval_add, Polynomial.evalEval_pow, Polynomial.evalEval_X,
-    Polynomial.evalEval_finset_sum, Polynomial.evalEval_mul, Polynomial.evalEval_C,
+    Polynomial.evalEval_finsetSum, Polynomial.evalEval_mul, Polynomial.evalEval_C,
     Polynomial.eval_mul, Polynomial.eval_pow]
   rw [hEvalH]
   simp only [hd]
@@ -2496,7 +2496,7 @@ lemma H_tilde'_coeff_of_lt {H : F[X][Y]} (hH : 0 < H.natDegree) {i : ℕ}
     rw [Polynomial.coeff_X_pow]
     rw [if_neg (by omega)]
   rw [hXpow, zero_add]
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single i]
   · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
     rfl
@@ -2549,7 +2549,7 @@ lemma ξ_pre_coeff_of_lt {x₀ : F} {R : F[X][X][Y]} {H : F[X][Y]} (hd : 2 ≤ R
         H.leadingCoeff) * Polynomial.X ^ (R.natDegree - 1) : F[X][Y]).coeff i = 0 := by
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg (by omega), mul_zero]
   rw [htop, add_zero]
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single i]
   · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
   · intro b _ hb
@@ -2570,7 +2570,7 @@ lemma ξ_pre_coeff_top {x₀ : F} {R : F[X][X][Y]} {H : F[X][Y]} (hd : 2 ≤ R.n
       Polynomial.C ((Bivariate.evalX (Polynomial.C x₀) R.derivative).coeff i *
         H.leadingCoeff ^ (R.natDegree - 2 - i)) * Polynomial.X ^ i :
         F[X][Y]).coeff (R.natDegree - 1) = 0 := by
-    rw [Polynomial.finset_sum_coeff]
+    rw [Polynomial.finsetSum_coeff]
     refine Finset.sum_eq_zero (fun b hb => ?_)
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg (by
       have := Finset.mem_range.mp hb; omega), mul_zero]
@@ -2589,7 +2589,7 @@ lemma natDegree_ξ_pre_le {x₀ : F} {R : F[X][X][Y]} {H : F[X][Y]} (hd : 2 ≤ 
     · -- n > R.natDegree - 1 and n ≠ R.natDegree - 1: coeff vanishes
       rw [ξ_pre]
       simp only [hd, ↓reduceIte]
-      rw [Polynomial.coeff_add, Polynomial.finset_sum_coeff]
+      rw [Polynomial.coeff_add, Polynomial.finsetSum_coeff]
       rw [Finset.sum_eq_zero (fun b hb => ?_), zero_add,
           Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg (by omega), mul_zero]
       rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,

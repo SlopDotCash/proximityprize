@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alexander Hicks, Aleph
+Authors: Alexander Hicks
 -/
 module
 
@@ -16,6 +16,8 @@ correlated-agreement breakdown for Reed--Solomon codes in the entropy-defined ra
 ## Main result
 
 - `rs_epsCa_eq_one_of_entropy_rate` — ABF26 Theorem 4.17 [CS25 Cor 1].
+
+Parts of this file were produced with Aleph (Logical Intelligence).
 -/
 
 @[expose] public section
@@ -197,8 +199,8 @@ private theorem rs_exact_error_union_card_proof
     _ = f + (E \ E').card := by omega
 
 private theorem rsAgreementPair_finrank_proof
-    {ι F : Type} [Fintype ι] [Nonempty ι] [DecidableEq ι]
-    [Field F] [Fintype F] [DecidableEq F]
+    {ι F : Type} [Fintype ι] [DecidableEq ι]
+    [Field F]
     (domain : ι ↪ F) (k f : ℕ) (E E' : Finset ι)
     (hsmall : k + f ≤ Fintype.card ι)
     (hE : E.card = f) (hE' : E'.card = f) :
@@ -227,8 +229,8 @@ private theorem rsAgreementPair_finrank_proof
     omega
 
 private theorem rsAgreementPairCount_eq_pow_proof
-    {ι F : Type} [Fintype ι] [Nonempty ι] [DecidableEq ι]
-    [Field F] [Fintype F] [DecidableEq F]
+    {ι F : Type} [Fintype ι] [DecidableEq ι]
+    [Field F] [Fintype F]
     (domain : ι ↪ F) (k f : ℕ) (E E' : Finset ι)
     (hsmall : k + f ≤ Fintype.card ι)
     (hE : E.card = f) (hE' : E'.card = f) :
@@ -260,8 +262,8 @@ private theorem rsAgreementPairCount_eq_pow_proof
 
 open scoped BigOperators in
 private theorem rsAgreementPairCount_high_overlap_sum_le_proof
-    {ι F : Type} [Fintype ι] [Nonempty ι] [DecidableEq ι]
-    [Field F] [Fintype F] [DecidableEq F]
+    {ι F : Type} [Fintype ι] [DecidableEq ι]
+    [Field F] [Fintype F]
     (domain : ι ↪ F) (k f : ℕ) (E : Finset ι)
     (hsmall : k + f ≤ Fintype.card ι) (hE : E.card = f) :
     ∑ E' ∈ (rsExactErrorSets (ι := ι) f).filter
@@ -299,8 +301,8 @@ private theorem rsAgreementPairCount_high_overlap_sum_le_proof
 
 open scoped BigOperators in
 private theorem rsAgreementPairCount_low_overlap_fiber_le_proof
-    {ι F : Type} [Fintype ι] [Nonempty ι] [DecidableEq ι]
-    [Field F] [Fintype F] [DecidableEq F]
+    {ι F : Type} [Fintype ι] [DecidableEq ι]
+    [Field F] [Fintype F]
     (domain : ι ↪ F) (k f ℓ : ℕ) (E : Finset ι)
     (hsmall : k + f ≤ Fintype.card ι) (hE : E.card = f)
     (hℓ : ℓ < Fintype.card ι - f - k) :
@@ -335,8 +337,8 @@ private theorem rsAgreementPairCount_low_overlap_fiber_le_proof
 
 open scoped BigOperators in
 private theorem rsAgreementPairCount_low_overlap_sum_le_proof
-    {ι F : Type} [Fintype ι] [Nonempty ι] [DecidableEq ι]
-    [Field F] [Fintype F] [DecidableEq F]
+    {ι F : Type} [Fintype ι] [DecidableEq ι]
+    [Field F] [Fintype F]
     (domain : ι ↪ F) (k f : ℕ) (E : Finset ι)
     (hsmall : k + f ≤ Fintype.card ι) (hE : E.card = f)
     (hdle : Fintype.card ι - f - k ≤ k + f) :
@@ -392,8 +394,8 @@ private theorem rsAgreementPairCount_low_overlap_sum_le_proof
 
 open scoped BigOperators in
 private theorem rsAgreementPairCount_fixed_error_sum_le_proof
-    {ι F : Type} [Fintype ι] [Nonempty ι] [DecidableEq ι]
-    [Field F] [Fintype F] [DecidableEq F]
+    {ι F : Type} [Fintype ι] [DecidableEq ι]
+    [Field F] [Fintype F]
     (domain : ι ↪ F) (k f : ℕ) (E : Finset ι)
     (hsmall : k + f ≤ Fintype.card ι) (hE : E.card = f)
     (hdle : Fintype.card ι - f - k ≤ k + f) :
@@ -439,7 +441,7 @@ private theorem rsAgreementPairCount_fixed_error_sum_le_proof
 
 open scoped BigOperators in
 private theorem cs25CertificateCount_sq_sum_le_proof
-    {ι F : Type} [Fintype ι] [Nonempty ι] [DecidableEq ι]
+    {ι F : Type} [Fintype ι] [DecidableEq ι]
     [Field F] [Fintype F] [DecidableEq F]
     (domain : ι ↪ F) (k f : ℕ)
     (hsmall : k + f ≤ Fintype.card ι)
@@ -481,7 +483,7 @@ private theorem cs25CertificateCount_sq_sum_le_proof
 
 open scoped BigOperators in
 private theorem cs25CertificateSupport_lower_bound_proof
-    {ι F : Type} [Fintype ι] [Nonempty ι] [DecidableEq ι]
+    {ι F : Type} [Fintype ι] [DecidableEq ι]
     [Field F] [Fintype F] [DecidableEq F]
     (domain : ι ↪ F) (k f : ℕ)
     (hqpos : 0 < Fintype.card F)
@@ -610,7 +612,7 @@ private theorem cs25CertificateSupport_lower_bound_proof
 
 open scoped BigOperators in
 private theorem rsFarWords_weighted_card_bound_proof
-    {ι F : Type} [Fintype ι] [Nonempty ι] [DecidableEq ι]
+    {ι F : Type} [Fintype ι] [DecidableEq ι]
     [Field F] [Fintype F] [DecidableEq F]
     (domain : ι ↪ F) (k f : ℕ)
     (hqpos : 0 < Fintype.card F)

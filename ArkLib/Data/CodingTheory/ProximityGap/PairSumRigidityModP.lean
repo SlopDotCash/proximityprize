@@ -81,7 +81,7 @@ noncomputable def pairSumFolded (k i j i' j' : ℕ) : Polynomial ℤ :=
 theorem pairSumFolded_coeff (k i j i' j' t : ℕ) :
     (pairSumFolded k i j i' j').coeff t
       = if t < 2 ^ (k - 1) then foldCoeff k i j i' j' t else 0 := by
-  rw [pairSumFolded, finset_sum_coeff]
+  rw [pairSumFolded, finsetSum_coeff]
   simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
   by_cases ht : t < 2 ^ (k - 1)
   · rw [if_pos ht]
@@ -241,7 +241,7 @@ theorem pairSumFolded_eval {L : Type*} [Field L] {k : ℕ} (hk : 1 ≤ k) {ζ : 
       = ζ ^ i + ζ ^ j - ζ ^ i' - ζ ^ j' := by
   have hLHS : ((pairSumFolded k i j i' j').map (Int.castRingHom L)).eval ζ
       = ∑ t ∈ range (2 ^ (k - 1)), ((foldCoeff k i j i' j' t : ℤ) : L) * ζ ^ t := by
-    rw [pairSumFolded, Polynomial.map_sum, Polynomial.eval_finset_sum]
+    rw [pairSumFolded, Polynomial.map_sum, Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [Polynomial.map_mul, Polynomial.map_pow, map_C, map_X, eval_mul, eval_pow,
       eval_C, eval_X]

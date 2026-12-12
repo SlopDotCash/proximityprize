@@ -175,7 +175,7 @@ theorem coeff_polyOfCoeffs {k : ℕ} (c : Fin k → F) (m : ℕ) :
     (polyOfCoeffs c).coeff m = if h : m < k then c ⟨m, h⟩ else 0 := by
   classical
   unfold polyOfCoeffs
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, mul_ite, mul_one, mul_zero]
   by_cases h : m < k
   · rw [dif_pos h, Finset.sum_eq_single (⟨m, h⟩ : Fin k)]

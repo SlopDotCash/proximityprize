@@ -57,14 +57,14 @@ variable {OuterStmtIn : Type}
 /-- Pass-through router for the shared oracle `oSpec`. -/
 def routeOSpec : QueryImpl oSpec
     (ReaderT OuterStmtIn (OracleComp (oSpec + ([OuterOStmtIn]ₒ + [pSpec.Message]ₒ)))) :=
-  fun q => ReaderT.mk fun _ =>
+  .mk fun q => ReaderT.mk fun _ =>
     (OracleComp.lift <| OracleSpec.query (spec := oSpec) q :
       OracleComp (oSpec + ([OuterOStmtIn]ₒ + [pSpec.Message]ₒ)) _)
 
 /-- Pass-through router for the prover-message oracles `[pSpec.Message]ₒ`. -/
 def routeMsg : QueryImpl [pSpec.Message]ₒ
     (ReaderT OuterStmtIn (OracleComp (oSpec + ([OuterOStmtIn]ₒ + [pSpec.Message]ₒ)))) :=
-  fun q => ReaderT.mk fun _ =>
+  .mk fun q => ReaderT.mk fun _ =>
     (OracleComp.lift <| OracleSpec.query (spec := [pSpec.Message]ₒ) q :
       OracleComp (oSpec + ([OuterOStmtIn]ₒ + [pSpec.Message]ₒ)) _)
 
@@ -75,7 +75,7 @@ def routeInnerO
       (ReaderT OuterStmtIn (OracleComp (oSpec + [OuterOStmtIn]ₒ)))) :
     QueryImpl [InnerOStmtIn]ₒ
       (ReaderT OuterStmtIn (OracleComp (oSpec + ([OuterOStmtIn]ₒ + [pSpec.Message]ₒ)))) :=
-  fun q => ReaderT.mk fun s =>
+  .mk fun q => ReaderT.mk fun s =>
     OracleComp.liftComp ((simOStmt q).run s) (oSpec + ([OuterOStmtIn]ₒ + [pSpec.Message]ₒ))
 
 /-- The combined router for the inner verifier's full oracle spec

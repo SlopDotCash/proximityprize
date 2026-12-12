@@ -85,7 +85,7 @@ theorem sparsePoly_eval_eq_reduce_of_pow {n : ℕ} (t : Finset ι) (c : ι → F
     {x : F} (hx : x ^ n = 1) :
     (sparsePoly t c e).eval x = (sparsePolyReduce n t c e).eval x := by
   unfold sparsePoly sparsePolyReduce
-  simp only [eval_finset_sum, eval_mul, eval_C, eval_pow, eval_X]
+  simp only [eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X]
   refine Finset.sum_congr rfl ?_
   intro i _
   rw [pow_eq_pow_mod (e i) hx]

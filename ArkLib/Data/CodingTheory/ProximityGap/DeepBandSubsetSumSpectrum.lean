@@ -103,7 +103,7 @@ theorem witness_pin_eq_neg_sum (S : Finset F) (k : ℕ) (hScard : S.card = k + 1
   have hm_top : m.coeff (k + 1) = 1 := by
     have := hmmonic; rw [Polynomial.Monic, Polynomial.leadingCoeff, hmdeg] at this; exact this
   have hcc1 : cc = 1 := by
-    have h := congrArg (fun q => Polynomial.coeff q (k + 1)) hc
+    have h := congrArg (fun q => AddMonoidAlgebra.coeff q (k + 1)) hc
     rw [hPcoeff_top, Polynomial.coeff_mul_C, hm_top, one_mul] at h
     exact h.symm
   subst hcc1
@@ -113,7 +113,7 @@ theorem witness_pin_eq_neg_sum (S : Finset F) (k : ℕ) (hScard : S.card = k + 1
       have := Polynomial.prod_X_sub_C_coeff_card_pred S (id : F → F) (by rw [hScard]; omega)
       simpa using this
     rw [hmdef]; rw [hScard] at hpred; simpa using hpred
-  have h := congrArg (fun q => Polynomial.coeff q k) hc
+  have h := congrArg (fun q => AddMonoidAlgebra.coeff q k) hc
   rw [hPcoeff_k, Polynomial.coeff_mul_C, hm_k, mul_one] at h
   exact h
 

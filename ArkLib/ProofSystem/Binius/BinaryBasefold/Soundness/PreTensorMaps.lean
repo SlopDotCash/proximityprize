@@ -85,7 +85,7 @@ lemma exists_codeword_preTensorCombine_eq_of_rows_mem
       preTensorCombine_WordStack 𝔽q β i steps h_destIdx h_destIdx_le g = W := by
   classical
   -- per-row generating polynomials
-  have hrows : ∀ j, ∃ P : L[X], P ∈ Polynomial.degreeLT L (2 ^ (ℓ - destIdx.val)) ∧
+  have hrows : ∀ j, ∃ P : Polynomial L, P ∈ Polynomial.degreeLT L (2 ^ (ℓ - destIdx.val)) ∧
       (fun x : sDomain 𝔽q β h_ℓ_add_R_rate destIdx => P.eval x.val) = W j := by
     intro j
     have hmem := hW j

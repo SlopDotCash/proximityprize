@@ -71,7 +71,7 @@ Edit the source of truth, not the output.
 ## Reusing local documentation caches
 
 The pinned local doc-gen4 backend stores collected module data in
-`.lake/build/api-docs.db`; its `.lake/build/doc-data/` files include completion markers and
+`docbuild/.lake/build/api-docs.db`. The `docbuild/.lake/build/doc-data/` files include completion markers and
 build traces. A bibliography change can invalidate dependency `docInfo` facets as well as
 ArkLib's own docs, so a warm Lean build can still need substantial documentation regeneration.
 When reusing a completed documentation cache between matching dependency/bibliography snapshots,

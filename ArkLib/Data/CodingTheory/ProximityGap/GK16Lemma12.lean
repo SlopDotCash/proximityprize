@@ -97,8 +97,8 @@ theorem not_lemma12_bare :
     rw [LinearIndependent.pair_iff]
     intro a b hab
     -- `a • X + b • 1 = 0` ⟹ comparing coeff 1 and coeff 0 forces `a = b = 0`.
-    have h1 := congrArg (fun p => Polynomial.coeff p 1) hab
-    have h0 := congrArg (fun p => Polynomial.coeff p 0) hab
+    have h1 := congrArg (fun p => AddMonoidAlgebra.coeff p 1) hab
+    have h0 := congrArg (fun p => AddMonoidAlgebra.coeff p 0) hab
     simp [Polynomial.coeff_one] at h1 h0
     exact ⟨h1, h0⟩
   exact h ℚ _ 2 ![X, 1] 1 hindep (foldedWronskian_eq_zero_of_one (by norm_num) _)
@@ -296,7 +296,7 @@ theorem coeff_foldedWronskian_sum_natDegree {s : ℕ} (P : Fin s → F[X]) (ω :
   -- Expand det and take the coefficient at N = ∑ d j.
   unfold foldedWronskian
   rw [← hM, Matrix.det_apply]
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   -- For each σ, coeff (sign σ • ∏_a M(σa,a)) N  (sign σ : ℤˣ acts by units-smul).
   have hterm : ∀ σ : Equiv.Perm (Fin s),
       ((Equiv.Perm.sign σ) • (∏ a, M (σ a) a)).coeff (∑ j, d j)

@@ -63,7 +63,7 @@ theorem simulateQ_lazyProd_query_run_hit
   rw [show (fsLazyProd (StmtIn := StmtIn) (σ := σ) pSpec q).run (s, cache)
       = ((fsChallengeLazyImpl (StmtIn := StmtIn) (pSpec := pSpec) q).run cache >>=
         fun p => pure (p.1, (s, p.2))) from rfl]
-  simp only [fsChallengeLazy_run_hit q cache u hhit, _root_.map_pure, pure_bind, id_eq]
+  simp only [fsChallengeLazy_run_hit q cache u hhit, LawfulApplicative.map_pure, pure_bind, id_eq]
 
 /-! ## Prefix coherence of `MessagesUpTo.take` under `concat` / `extend`
 
@@ -223,8 +223,10 @@ theorem deriveTranscriptSRAux_lazy_run
       erw [simulateQ_bind, StateT.run_bind, simulateQ_lazyProd_query_run_hit impl _ s cache u hu,
         pure_bind, simulateQ_pure, StateT.run_pure]
       simp only [hu, Option.getD_some]
+      rfl
     · next hDir =>
       erw [reconstructAux_succ_ptov _ _ _ _ _ hDir, simulateQ_pure, StateT.run_pure]
+      rfl
 
 /-- The full-transcript reconstruction (at `Fin.last`) from messages `m` and a cache. -/
 noncomputable def reconstruct (stmt : StmtIn) (messages : pSpec.Messages)

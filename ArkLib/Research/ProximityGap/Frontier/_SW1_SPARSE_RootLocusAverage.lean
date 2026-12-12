@@ -144,7 +144,7 @@ theorem pow_val_mul {g : F} (hg : g ^ n = 1) (u a : ZMod n) :
 theorem evalTuple_eq_eval {g : F} (hg : g ^ n = 1) (u : ZMod n) (t : STuple n r) :
     evalTuple g u t = ((tuplePoly t).map (Int.castRingHom F)).eval (g ^ u.val) := by
   simp [evalTuple, tuplePoly, Polynomial.map_sub, Polynomial.map_sum, Polynomial.map_pow,
-    Polynomial.map_X, Polynomial.eval_finset_sum, pow_val_mul hg]
+    Polynomial.map_X, Polynomial.eval_finsetSum, pow_val_mul hg]
 
 /-- **Char-0 stratum.**  If `Φ_n ∣ P_t` in `ℤ[X]` then `P_t` vanishes at every primitive
 embedding `g^u`. -/

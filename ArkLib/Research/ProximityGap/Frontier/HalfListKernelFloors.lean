@@ -56,6 +56,9 @@ set_option autoImplicit false
 
 namespace ArkLib.ProximityGap.Frontier.HalfListKernelFloors
 
+-- Keep univariate notation distinct from CompPoly’s scoped multivariate notation.
+local notation:9000 R "[X]" => Polynomial R
+
 open Polynomial MvPolynomial PolynomialDifferential ReedSolomon.HiddenDerivative Code
 open ArkLib.ProximityGap.Frontier.PrimeHDQuotientContact
 

@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lemma58Flag
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.PaperBadEvents
 
+open LegacyDuplex
+
 /-!
 # The log–cache–flag correspondence (CO25 Lemma 5.8, the support-level carrier)
 

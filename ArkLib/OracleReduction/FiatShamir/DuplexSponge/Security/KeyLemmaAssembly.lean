@@ -7,6 +7,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.VerifierReplay
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.SimulatorBudgets
 
+open LegacyDuplex
+
 /-!
 # CO25 Lemma 5.1 (DSFS Key Lemma) — eager-surface campaign assembly
 
@@ -48,7 +50,7 @@ not treat this historical unsalted assembly as an unconditional security theorem
    does not establish the hybrid total-variation claim; the successor interface is
    `KeyLemmaSalted.Hyb01StepResidualS`.
 2. `KeyLemmaHybrids.Hyb12StepResidual` — CO25 Claim 5.22 (codec decoding bias, Eq. 53);
-   needs `Codec.decode_isBiased` pushed through the simulator. No lane attacked it this
+   needs `LegacyCodec.decode_isBiased` pushed through the simulator. No lane attacked it this
    round.
 3. `KeyLemmaHybrids.Hyb23StepResidual` — CO25 Claim 5.23 (encoded/decoded query-format
    equivalence, exactly `0`); the `tr_i` memo-determinism calculus of `VerifierReplay`
@@ -101,7 +103,7 @@ variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn StmtOut : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [VCVCompatible StmtIn]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
 
 /-- **Campaign frontier** (CO25 Lemma 5.1, eager surface): the four hybrid-step residuals
@@ -177,7 +179,7 @@ theorem keyLemmaEager_of_steps_strictSplit
       IsQueryBoundP P (fun j => dsQueryFlavor j = .hash) tₕ →
       IsQueryBoundP P (fun j => dsQueryFlavor j = .perm) tₚ →
       IsQueryBoundP P (fun j => dsQueryFlavor j = .permInv) tₚᵢ →
-      MeasureTheory.Measure.tvDist (Hyb3 T_H T_P δ Salt oImpl V P)
+      MeasureTheory.Measure.statDist (Hyb3 T_H T_P δ Salt oImpl V P)
           (VerifierReplay.Hyb3Strict T_H T_P δ Salt oImpl V P)
         ≤ εA tₕ tₚ tₚᵢ L)
     (hB : ∀ (V : Verifier oSpec StmtIn StmtOut pSpec)
@@ -188,7 +190,7 @@ theorem keyLemmaEager_of_steps_strictSplit
       IsQueryBoundP P (fun j => dsQueryFlavor j = .hash) tₕ →
       IsQueryBoundP P (fun j => dsQueryFlavor j = .perm) tₚ →
       IsQueryBoundP P (fun j => dsQueryFlavor j = .permInv) tₚᵢ →
-      MeasureTheory.Measure.tvDist (VerifierReplay.Hyb3Strict T_H T_P δ Salt oImpl V P)
+      MeasureTheory.Measure.statDist (VerifierReplay.Hyb3Strict T_H T_P δ Salt oImpl V P)
           (Hyb4 oImpl V
             (eagerSimulatedProver (T_H := T_H) (T_P := T_P) (δ' := δ) (Salt' := Salt) P))
         ≤ εB tₕ tₚ tₚᵢ L)

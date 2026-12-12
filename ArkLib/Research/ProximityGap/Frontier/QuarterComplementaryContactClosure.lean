@@ -440,10 +440,10 @@ theorem biMultGE_quotient_of_linear_factor {R : Type*} [CommRing R] [IsDomain R]
   have hmain : ∀ n < m - 1, ∀ p q, p + q = n → shiftCoeff x₀ y₀ C_f p q = 0 := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ihn =>
+    | ind n ihn =>
       intro hn p
       induction p using Nat.strong_induction_on with
-      | h p ihp =>
+      | ind p ihp =>
         intro q hpq
         have hB0 : shiftCoeff x₀ y₀ ((Polynomial.C A * Polynomial.X - Polynomial.C B) * C_f)
             p (q + 1) = 0 := hmult p (q + 1) (by omega)

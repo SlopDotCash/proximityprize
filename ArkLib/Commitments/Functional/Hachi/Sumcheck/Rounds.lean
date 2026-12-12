@@ -246,7 +246,7 @@ theorem round_coordinateWiseSpecialSoundWithEscape
     (K : LiftCom (LiftedWitness Φ μ n) (liftShort Φ bound bDig))
     (φF : ZMod q →+* F) (i : ℕ) (hi : i < m₀) :
     Verifier.coordinateWiseSpecialSoundWithEscape init impl
-      (scalarStructure (max (roundDegZero b) roundDegAlpha + 1) (round_two_le_k b))
+      (scalarStructure (max (roundDegZero b) roundDegAlpha + 1) (round_two_le_k b)).toBlock
       (roundEsc Φ m₀ m₁ bound bDig b K φF i)
       (nestedRoundRel Φ m₀ m₁ bound bDig K φF b i)
       (nestedRoundRel Φ m₀ m₁ bound bDig K φF b (i + 1))
@@ -289,7 +289,7 @@ theorem round_coordinateWiseSpecialSoundWithEscape
             subst b
             apply roundPoly_degree_le
             intro j
-            simp only [sumcheckPolyZero, CPoly.CMvPolynomial.fromCMvPolynomial_mul',
+            simp only [sumcheckPolyZero, CPoly.map_mul,
               cEqualityPolynomial, fromCMvPolynomial_cMultilinearExtension,
               fromCMvPolynomial_cRangeProduct, Nat.zero_sub, Finset.Icc_eq_empty_of_lt
                 (by omega : 0 < 1), Finset.prod_empty, mul_one]
@@ -344,7 +344,7 @@ def roundPackage (init : ProbComp σ) (impl : QueryImpl oSpec (StateT σ ProbCom
       (NestedRoundStatement Φ K.TCom F n μ m₀ m₁ (i + 1)) (LiftedWitness Φ μ n)
       (pSpecScalar (RoundMsg F b) F) where
   verifier := roundVerifier (oSpec := oSpec) Φ m₀ m₁ b (TCom := K.TCom) i
-  struct := scalarStructure (max (roundDegZero b) roundDegAlpha + 1) (round_two_le_k b)
+  struct := (scalarStructure (max (roundDegZero b) roundDegAlpha + 1) (round_two_le_k b)).toBlock
   relIn := nestedRoundRel Φ m₀ m₁ bound bDig K φF b i
   relOut := nestedRoundRel Φ m₀ m₁ bound bDig K φF b (i + 1)
   esc := roundEsc Φ m₀ m₁ bound bDig b K φF i
@@ -390,17 +390,17 @@ def roundsChainAux (init : ProbComp σ)
   | 0, _ =>
     ⟨EscapeCWSSPackage.toGuarded
       { verifier := ReduceClaim.verifier oSpec id
-        struct := CWSSStructure.ofIsEmpty
+        struct := BlockCWSSStructure.ofIsEmpty
         relIn := nestedRoundRel Φ m₀ m₁ bound bDig K φF b 0
         relOut := nestedRoundRel Φ m₀ m₁ bound bDig K φF b 0
         esc := fun _ _ => False
         isPure := roundsBaseVerifierPureForm Φ m₀ m₁
-        extractor := ReduceClaim.treeExtractor (fun _ w => w) CWSSStructure.ofIsEmpty
+        extractor := ReduceClaim.treeExtractor (fun _ w => w) BlockCWSSStructure.ofIsEmpty
         isCWSS := Verifier.coordinateWiseSpecialSoundWith.withEscape init impl _
           (ReduceClaim.verifier_coordinateWiseSpecialSoundWith
             (relIn := nestedRoundRel Φ m₀ m₁ bound bDig K φF b 0)
             (relOut := nestedRoundRel Φ m₀ m₁ bound bDig K φF b 0)
-            (mapWitInv := fun _ w => w) (D := CWSSStructure.ofIsEmpty)
+            (mapWitInv := fun _ w => w) (D := BlockCWSSStructure.ofIsEmpty)
             (fun _ _ h => h)) },
      rfl, rfl⟩
   | count + 1, hcount =>
@@ -431,7 +431,7 @@ def roundsChain (init : ProbComp σ) (impl : QueryImpl oSpec (StateT σ ProbComp
     relOut := nestedRoundRel Φ m₀ m₁ bound bDig K φF b count
     isCWSS := by have h := aux.1.isCWSS; rw [aux.2.1, aux.2.2] at h; exact h }
 
-omit [NeZero q] [IsCyclotomic Φ] [DecidableEq F] in
+omit [NeZero q] [IsCyclotomic Φ] [DecidableEq F] [SampleableType F] in
 /-- The loop's input relation is the round-`0` relation (used when composing after the
 sumcheck bridge) — definitional, by the re-pinning in `roundsChain`. -/
 theorem roundsChain_relIn (init : ProbComp σ) (impl : QueryImpl oSpec (StateT σ ProbComp))
@@ -441,7 +441,7 @@ theorem roundsChain_relIn (init : ProbComp σ) (impl : QueryImpl oSpec (StateT �
       nestedRoundRel Φ m₀ m₁ bound bDig K φF b 0 :=
   rfl
 
-omit [NeZero q] [IsCyclotomic Φ] [DecidableEq F] in
+omit [NeZero q] [IsCyclotomic Φ] [DecidableEq F] [SampleableType F] in
 /-- The loop's output relation is the round-`count` relation (used when composing with the
 final-evaluation step) — definitional, by the re-pinning in `roundsChain`. -/
 theorem roundsChain_relOut (init : ProbComp σ) (impl : QueryImpl oSpec (StateT σ ProbComp))

@@ -320,7 +320,7 @@ theorem oracleReduction_rbr_knowledge_soundness :
     (oracleReduction oSpec Statement OStatement Witness).verifier.rbrKnowledgeSoundnessAveraged
       init impl oRelIn (toORelOut oRelIn) 0 := by
   -- The oracle verifier's rbrKnowledgeSoundness reduces to the underlying Verifier's
-  simp only [OracleReduction.verifier, OracleVerifier.rbrKnowledgeSoundnessAveraged]
+  simp only [OracleVerifier.rbrKnowledgeSoundnessAveraged]
   -- Construct the round-by-round extractor: WitMid = fun _ => Witness
   refine ⟨fun _ => Witness, {
     extractIn := fun _ wit => wit
@@ -344,16 +344,16 @@ theorem oracleReduction_rbr_knowledge_soundness :
       obtain ⟨s, _, hx⟩ := hx
       simp only [oracleReduction] at hx
       erw [oracleVerifier_toVerifier_run, simulateQ_optionT_pure_run'] at hx
-      simp only [support_pure, Set.mem_singleton_iff] at hx
-      cases (Option.some.inj hx)
+      have hout := OracleComp.eq_of_mem_support_pure _ hx
+      cases (Option.some.inj hout)
       -- `hrel : (⟨stmt, Sum.rec oStmt (fun _ => tr 0)⟩, witOut) ∈ toORelOut oRelIn`, whose
       -- `Sum.inl`/`Sum.inr` projections reduce definitionally to the goal `oRelIn ⟨⟨stmt, oStmt⟩, tr 0⟩`.
-      simp only [toORelOut, Set.mem_setOf_eq] at hrel
+      simp only [toORelOut, Set.mem_ofPred_eq] at hrel
       exact hrel
   }, ?_⟩
   -- ChallengeIdx is empty for oraclePSpec Witness (single P_to_V round)
   intro _stmtIn _witIn _prover ⟨⟨0, _⟩, hdir⟩
-  exact absurd hdir (by simp [oraclePSpec])
+  exact absurd hdir (by simp)
 
 #print axioms SendSingleWitness.oracleReduction_rbr_knowledge_soundness
 #print axioms SendSingleWitness.oracleTranscriptSimulator

@@ -364,7 +364,7 @@ Ledger status (#351): the genuine open soundness target of #301 at repetition pa
 noncomputable def stirCheckingRbrSoundnessResidualT
     (M : ℕ) (φ : ι ↪ F) (deg : ℕ) (t : ℕ) (δ : ℝ≥0)
     (ε_rbr : ((stirMultiVSpecT M ι t).toProtocolSpec F).ChallengeIdx → ℝ≥0) : Prop :=
-  OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) isEmptyElim
+  OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) ⟨isEmptyElim⟩
     (stirRelation deg φ δ) (stirCheckingIOPT M φ deg t).toOracleVerifier ε_rbr
 
 end CheckingT

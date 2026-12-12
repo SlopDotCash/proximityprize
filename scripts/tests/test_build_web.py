@@ -21,11 +21,19 @@ class BuildWeb(unittest.TestCase):
         scripts = root / "scripts"
         scripts.mkdir(parents=True, exist_ok=True)
         shutil.copy2(SCRIPTS / "build-web.sh", scripts / "build-web.sh")
+        shutil.copy2(SCRIPTS / "prepare-docbuild.sh", scripts / "prepare-docbuild.sh")
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        bibliography = root / "website/blueprint/src/references.bib"
+        bibliography.parent.mkdir(parents=True, exist_ok=True)
+        bibliography.write_text("fixture", encoding="utf-8")
         if with_injector:
             (scripts / "inject_nav.py").write_text("# stub injector\n")
         lake = scripts / "lake-locked.sh"
         lake.write_text(
             "#!/usr/bin/env bash\n"
+            'if [[ "$1" == -d ]]; then cd "$2" || exit 1; shift 2; fi\n'
+            'if [[ "$1" == update ]]; then grep -q fixture docs/references.bib || exit 1; fi\n'
+            'if [[ "$2" == checkdecls ]]; then test -f "$3" || exit 1; fi\n'
             "for arg in \"$@\"; do\n"
             "  case \"$arg\" in *:docs)\n"
             "    mkdir -p .lake/build/doc\n"
@@ -36,7 +44,7 @@ class BuildWeb(unittest.TestCase):
         binary = root / "bin"
         binary.mkdir(exist_ok=True)
         uv = binary / "uv"
-        uv.write_text("#!/usr/bin/env bash\nexit 0\n")
+        uv.write_text('#!/usr/bin/env bash\ntouch website/blueprint/lean_decls\n')
         uv.chmod(0o755)
         library = root / "website" / "library"
         library.mkdir(parents=True, exist_ok=True)

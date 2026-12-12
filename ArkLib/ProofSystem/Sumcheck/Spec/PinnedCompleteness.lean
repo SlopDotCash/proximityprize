@@ -139,6 +139,7 @@ lemma mem_relationRoundPinned_iff {P : R⦃≤ deg⦄[X Fin n]} {i : Fin (n + 1)
 
 namespace SingleRound
 
+omit [SampleableType R] in
 /-- The canonical round materializes the unchanged input polynomial oracle, including its
 virtual output representation. -/
 theorem oracleVerifier_materializeOutput_eq_input (i : Fin n)
@@ -146,6 +147,7 @@ theorem oracleVerifier_materializeOutput_eq_input (i : Fin n)
     (messages : (pSpec R deg).Messages) :
     (oracleVerifier R n deg D oSpec i).materializeOutput chals oStmt messages = oStmt := rfl
 
+omit [SampleableType R] in
 /-- Every reachable compiled round output carries the unchanged input polynomial oracle. -/
 theorem mem_support_oracleVerifier_run_oStmt {i : Fin n}
     {stmt : StatementRound R n i.castSucc} {oStmt : ∀ j, OracleStatement R n deg j}
@@ -209,7 +211,7 @@ theorem oracleReduction_perfectCompleteness_pinned [Fintype R] [Inhabited R]
   rintro ⟨stmt, oStmt⟩ witIn ⟨_, hpin⟩ ⟨⟨td, prv⟩, vOut⟩ hsupp h1 _
   refine ⟨h1, ?_⟩
   have hpass : vOut.2 = oStmt := mem_support_run_oStmt hsupp
-  show vOut.2 = fun _ => P
+  change vOut.2 = fun _ => P
   rw [hpass]
   exact hpin
 
@@ -222,6 +224,7 @@ section Composed
 variable [Fintype R] [Inhabited R] [∀ q, Fintype (oSpec.Range q)] [∀ q, Inhabited (oSpec.Range q)]
 
 set_option maxHeartbeats 1000000 in
+-- The guarded verifier proof unfolds each dependent pinned relation at both endpoints.
 set_option linter.unusedFintypeInType false in
 /-- **Composed multi-round sum-check perfect completeness, pinned (issue #329, task K).**
 
@@ -232,10 +235,11 @@ guarded-verifier sequential composition lifts the per-round pinned completeness
 `SingleRound.oracleReduction_perfectCompleteness_pinned` to the full protocol. -/
 theorem oracleReduction_perfectCompleteness_pinned
     (P : R⦃≤ deg⦄[X Fin n])
-    [coh : ∀ i, OracleVerifier.LiftContextCoherent (SingleRound.sumcheckOracleLens R n deg D oSpec i)
+    [coh : ∀ i, OracleVerifier.LiftContextCoherent
+      (SingleRound.sumcheckOracleLens R n deg D oSpec i)
       (SingleRound.Simple.oracleReduction R deg D oSpec).verifier]
-    (hInit : NeverFail init)
-    (hImplSupp : ∀ {β} (q : OracleQuery oSpec β) s,
+    (_hInit : NeverFail init)
+    (_hImplSupp : ∀ {β} (q : OracleQuery oSpec β) s,
       Prod.fst <$> support ((QueryImpl.mapQuery impl q).run s)
         = support (liftM q : OracleComp oSpec β)) :
     (oracleReduction R deg D n oSpec).perfectCompleteness init impl

@@ -63,7 +63,7 @@ lemma myH_natDegree : myH.natDegree = 1 := by
   norm_num
 
 lemma myH_leadingCoeff : myH.leadingCoeff = 2 := by
-  rw [Polynomial.leadingCoeff, myH_natDegree, myH, Polynomial.coeff_monomial]
+  rw [Polynomial.leadingCoeff, myH_natDegree, myH, Polynomial.coeff_monomial_apply]
   norm_num
 
 lemma two_isUnit_QX : IsUnit (2 : ℚ[X]) := by

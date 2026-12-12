@@ -7,6 +7,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.KeyLemmaHybrids
 import VCVio.OracleComp.SimSemantics.StateT.Basic
 
+open LegacyDuplex
+
 /-!
 # CO25 Claim 5.24 — verifier replay for `Hyb₃ → Hyb₄`: the deterministic layer
 
@@ -111,7 +113,7 @@ variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn StmtOut : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
   [∀ i, Fintype (pSpec.Challenge i)] [∀ i, DecidableEq (pSpec.Challenge i)]
   {δ : ℕ} {Salt : Type}
@@ -505,10 +507,10 @@ def fsTableAuxImpl (c : OracleFamily (fsChallengeOracle (StmtIn × Salt) pSpec))
     QueryImpl
       (D2SChallengePlusUnitOracle (U := U) (fsChallengeOracle (StmtIn × Salt) pSpec))
       (OracleComp ((Unit →ₒ U) + unifSpec)) :=
-  fun q =>
+  ⟨fun q =>
     match q with
     | .inl qf => pure (c qf)
-    | .inr aux => query (spec := (Unit →ₒ U) + unifSpec) aux
+    | .inr aux => query (spec := (Unit →ₒ U) + unifSpec) aux⟩
 
 /-- The replayed basic-FS key of a `gSpec` query (CO25 §5.4 Eq. 16 Step 2): round index,
 statement augmented with the binarized salt, and the `φ⁻¹`-decoded message prefix. -/
@@ -699,13 +701,13 @@ probability that it diverges from the real bridge is the Claim 5.24 bad-event ma
 noncomputable def d2sCodecBridgeImplMemoEagerHitOnly :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (fsChallengeOracle StmtIn pSpec) (D2SAlgoMemo StmtIn U δ Salt pSpec) :=
-  fun gq => do
+  ⟨fun gq => do
     let memo ← get
     match lookupD2SAlgoMemo (StmtIn := StmtIn) (U := U) (δ := δ) (Salt := Salt)
         (pSpec := pSpec) memo gq.1 gq.2.1
         (SaltCodec.encode (U := U) (δ := δ) (Salt := Salt) gq.2.2.1) gq.2.2.2 with
     | some r => pure r
-    | none => StateT.lift failure
+    | none => StateT.lift failure⟩
 
 /-- On a memo hit the hit-only bridge is pure (twin of
 `d2sCodecBridgeImplMemoEager_run_hit`). -/
@@ -761,13 +763,13 @@ erased only in the line-4 log projection). It never queries the external oracle.
 noncomputable def d2sCodecBridgeImplMemoHitOnly :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (fsChallengeOracle (StmtIn × Salt) pSpec) (D2SAlgoMemo StmtIn U δ Salt pSpec) :=
-  fun gq => do
+  ⟨fun gq => do
     let memo ← get
     match lookupD2SAlgoMemo (StmtIn := StmtIn) (U := U) (δ := δ) (Salt := Salt)
         (pSpec := pSpec) memo gq.1 gq.2.1
         (SaltCodec.encode (U := U) (δ := δ) (Salt := Salt) gq.2.2.1) gq.2.2.2 with
     | some r => pure r
-    | none => StateT.lift failure
+    | none => StateT.lift failure⟩
 
 /-- On a memo hit the salted hit-only bridge is pure (twin of
 `d2sCodecBridgeImplMemoEagerHitOnly_run_hit`). -/
@@ -842,7 +844,7 @@ noncomputable def hybGameEagerSplit [SampleableType U]
       × QueryLog (oSpec + fsChallengeOracle StmtIn pSpec)
       × QueryLog (oSpec + fsChallengeOracle StmtIn pSpec))) := do
   let c ← Dχ.sample
-  let coins : QueryImpl unifSpec ProbComp := fun m => (liftM (unifSpec.query m) : ProbComp _)
+  let coins := QueryImpl.ofLift unifSpec ProbComp
   let impl : QueryImpl (oSpec + D2SChallengePlusUnitOracle (U := U) challengeSpec) ProbComp :=
     oImpl + (Dχ.toImpl c + (d2sUnitSampleImpl (U := U) + coins))
   let ⟨pRes?, pLogRaw⟩ ←
@@ -856,7 +858,7 @@ noncomputable def hybGameEagerSplit [SampleableType U]
         simulateQ impl
           ((simulateQ loggingOracle
             ((d2fRaw (T_H := T_H) (T_P := T_P) gImplV
-              ((V.duplexSpongeFiatShamir.run
+              ((V.legacyDuplexSpongeFiatShamir.run
                 stmtIn (fun i => match i with | ⟨0, _⟩ => messages)).run)
               memo).run)).run)
       match vRes? with
@@ -953,7 +955,7 @@ theorem hyb34Step_of_strictSplit [SampleableType U]
       IsQueryBoundP P (fun j => dsQueryFlavor j = .hash) tₕ →
       IsQueryBoundP P (fun j => dsQueryFlavor j = .perm) tₚ →
       IsQueryBoundP P (fun j => dsQueryFlavor j = .permInv) tₚᵢ →
-      MeasureTheory.Measure.tvDist (Hyb3 T_H T_P δ Salt oImpl V P)
+      MeasureTheory.Measure.statDist (Hyb3 T_H T_P δ Salt oImpl V P)
           (Hyb3Strict T_H T_P δ Salt oImpl V P)
         ≤ εA tₕ tₚ tₚᵢ L)
     (hB : ∀ (V : Verifier oSpec StmtIn StmtOut pSpec)
@@ -964,7 +966,7 @@ theorem hyb34Step_of_strictSplit [SampleableType U]
       IsQueryBoundP P (fun j => dsQueryFlavor j = .hash) tₕ →
       IsQueryBoundP P (fun j => dsQueryFlavor j = .perm) tₚ →
       IsQueryBoundP P (fun j => dsQueryFlavor j = .permInv) tₚᵢ →
-      MeasureTheory.Measure.tvDist (Hyb3Strict T_H T_P δ Salt oImpl V P)
+      MeasureTheory.Measure.statDist (Hyb3Strict T_H T_P δ Salt oImpl V P)
           (Hyb4 oImpl V
             (eagerSimulatedProver (T_H := T_H) (T_P := T_P) (δ' := δ) (Salt' := Salt) P))
         ≤ εB tₕ tₚ tₚᵢ L)
@@ -986,7 +988,7 @@ theorem hyb34Step_of_strictSplit [SampleableType U]
         (eagerSimulatedProver (T_H := T_H) (T_P := T_P) (δ' := δ) (Salt' := Salt) P)) := by
     unfold Hyb4
     infer_instance
-  have htri := MeasureTheory.Measure.tvDist_triangle
+  have htri := MeasureTheory.Measure.statDist_triangle
     (Hyb3 T_H T_P δ Salt oImpl V P)
     (Hyb3Strict T_H T_P δ Salt oImpl V P)
     (Hyb4 oImpl V

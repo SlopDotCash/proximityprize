@@ -75,7 +75,7 @@ theorem X_pow_dvd_mobius_tail (f : F[X]) (d : ℕ) :
   rw [X_pow_dvd_iff]
   intro i hi
   rw [Fin.sum_univ_eq_sum_range (fun j => C ((-1 : F) ^ j) * (X ^ (j + 1) * hasseDeriv (j + 1) f)) d]
-  simp only [coeff_sub, finset_sum_coeff, coeff_C_mul, coeff_X_pow_mul', hasseDeriv_coeff, coeff_C]
+  simp only [coeff_sub, finsetSum_coeff, coeff_C_mul, coeff_X_pow_mul', hasseDeriv_coeff, coeff_C]
   rcases Nat.eq_zero_or_pos i with rfl | hpos
   · simp
   · rw [if_neg hpos.ne']

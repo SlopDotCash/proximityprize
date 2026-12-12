@@ -55,11 +55,11 @@ noncomputable def relPoly (m : ℕ) (z : Fin m → ℤ) : ℤ[X] :=
 theorem relPoly_coeff (m : ℕ) (z : Fin m → ℤ) (j : Fin m) :
     (relPoly m z).coeff (j : ℕ) = z j := by
   unfold relPoly
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single j]
-  · rw [Polynomial.coeff_monomial, if_pos rfl]
+  · rw [Polynomial.coeff_monomial_apply, if_pos rfl]
   · intro i _ hij
-    rw [Polynomial.coeff_monomial, if_neg]
+    rw [Polynomial.coeff_monomial_apply, if_neg]
     intro h
     exact hij (Fin.ext h)
   · intro h

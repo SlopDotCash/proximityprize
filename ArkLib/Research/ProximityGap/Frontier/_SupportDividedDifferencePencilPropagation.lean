@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: ArkLib Contributors
 -/
 import ArkLib.Research.ProximityGap.Frontier._SupportDividedDifferenceOperator
-import ArkLib.ToMathlib.Polynomial.EvalExt
+import ArkLib.Compatibility.PolynomialEvalExt
 
 /-!
 # Propagation of low-degree affine pencils

@@ -103,7 +103,7 @@ simulation state `σ` threaded through unchanged. This is the standard honest im
 to the LogUp completeness statements as `impl`. -/
 noncomputable def canonicalQueryImpl :
     QueryImpl oSpec (StateT σ ProbComp) :=
-  fun t => liftM (uniformProbSampler (oSpec.Range t))
+  .mk fun t => liftM (uniformProbSampler (oSpec.Range t))
 
 /-! ### `hImplSupp`: the canonical implementation is support-faithful -/
 

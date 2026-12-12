@@ -63,18 +63,15 @@ class QuotedDeclarationNames(unittest.TestCase):
 
     def test_real_oracle_files_have_no_anon_def(self):
         repo_root = Path(__file__).resolve().parents[2]
-        for rel, expected in (
-            ("ArkLib/Interaction/Oracle/Protocol.lean",
-             {51: "public", 65: "oracle"}),
-            ("ArkLib/Interaction/Oracle/TypeTree.lean",
-             {76: "public", 81: "oracle"}),
-        ):
-            decls = parse_file(repo_root / rel)
-            by_line = {d["line"]: d for d in decls}
-            for line, name in expected.items():
-                self.assertIn(line, by_line, f"{rel}:{line} not catalogued")
-                self.assertEqual(by_line[line]["short_name"], name)
-                self.assertFalse(by_line[line]["short_name"].startswith("_anon_"))
+        rel = "ArkLib/Extensions/Interaction/Oracle/Restoration/Path.lean"
+        source = repo_root / rel
+        lines = source.read_text(encoding="utf-8").splitlines()
+        decls = {d["name"]: d for d in parse_file(source)}
+        for parent in ("Protocol", "TypeTree"):
+            for name in ("public", "oracle"):
+                entry = decls[f"Interaction.Oracle.{parent}.{name}"]
+                self.assertEqual(entry["short_name"], name)
+                self.assertIn(f"def «{name}»", lines[entry["line"] - 1])
 
     def test_unicode_letter_names_are_catalogued(self):
         decls = self._decls(

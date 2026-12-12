@@ -1,5 +1,5 @@
 {
-  "count": 105,
+  "count": 120,
   "entries": {
     "ABF26": {
       "authors": [
@@ -275,6 +275,54 @@
       "url": "",
       "venue": "Cryptology ePrint Archive",
       "year": "2024"
+    },
+    "BBHR18": {
+      "authors": [
+        "Eli Ben-Sasson",
+        "Iddo Bentov",
+        "Yinon Horesh",
+        "Michael Riabzev"
+      ],
+      "authors_text": "Eli Ben-Sasson and Iddo Bentov and Yinon Horesh and Michael Riabzev",
+      "doi": "",
+      "entry_type": "misc",
+      "fields": {
+        "author": "Eli Ben-Sasson and Iddo Bentov and Yinon Horesh and Michael Riabzev",
+        "howpublished": "Cryptology {ePrint} Archive, Paper 2018/046",
+        "title": "Scalable, transparent, and post-quantum secure computational integrity",
+        "url": "https://eprint.iacr.org/2018/046",
+        "year": "2018"
+      },
+      "key": "BBHR18",
+      "title": "Scalable, transparent, and post-quantum secure computational integrity",
+      "url": "https://eprint.iacr.org/2018/046",
+      "venue": "",
+      "year": "2018"
+    },
+    "BBHR18FRI": {
+      "authors": [
+        "Eli Ben-Sasson",
+        "Iddo Bentov",
+        "Yinon Horesh",
+        "Michael Riabzev"
+      ],
+      "authors_text": "Eli Ben-Sasson and Iddo Bentov and Yinon Horesh and Michael Riabzev",
+      "doi": "10.4230/LIPIcs.ICALP.2018.14",
+      "entry_type": "inproceedings",
+      "fields": {
+        "author": "Eli Ben-Sasson and Iddo Bentov and Yinon Horesh and Michael Riabzev",
+        "booktitle": "45th International Colloquium on Automata, Languages, and Programming ({ICALP} 2018)",
+        "doi": "10.4230/LIPIcs.ICALP.2018.14",
+        "series": "Leibniz International Proceedings in Informatics (LIPIcs)",
+        "title": "Fast {Reed--Solomon} Interactive Oracle Proofs of Proximity",
+        "volume": "107",
+        "year": "2018"
+      },
+      "key": "BBHR18FRI",
+      "title": "Fast {Reed--Solomon} Interactive Oracle Proofs of Proximity",
+      "url": "",
+      "venue": "45th International Colloquium on Automata, Languages, and Programming ({ICALP} 2018)",
+      "year": "2018"
     },
     "BBS24": {
       "authors": [
@@ -709,6 +757,34 @@
       "venue": "Proceedings of the 11th Innovations in Theoretical Computer Science Conference",
       "year": "2020"
     },
+    "BertoniDPV12": {
+      "authors": [
+        "Bertoni, Guido",
+        "Daemen, Joan",
+        "Peeters, Micha{\\\"e}l",
+        "Van Assche, Gilles"
+      ],
+      "authors_text": "Bertoni, Guido and Daemen, Joan and Peeters, Micha{\\\"e}l and Van Assche, Gilles",
+      "doi": "",
+      "entry_type": "inproceedings",
+      "fields": {
+        "address": "Berlin, Heidelberg",
+        "author": "Bertoni, Guido and Daemen, Joan and Peeters, Micha{\\\"e}l and Van Assche, Gilles",
+        "booktitle": "Selected Areas in Cryptography",
+        "isbn": "978-3-642-28496-0",
+        "note": "\\url{https://keccak.team/files/SpongeDuplex.pdf}",
+        "pages": "320--337",
+        "publisher": "Springer Berlin Heidelberg",
+        "title": "Duplexing the Sponge: Single-Pass Authenticated Encryption and Other Applications",
+        "url": "https://keccak.team/files/SpongeDuplex.pdf",
+        "year": "2012"
+      },
+      "key": "BertoniDPV12",
+      "title": "Duplexing the Sponge: Single-Pass Authenticated Encryption and Other Applications",
+      "url": "https://keccak.team/files/SpongeDuplex.pdf",
+      "venue": "Selected Areas in Cryptography",
+      "year": "2012"
+    },
     "CCHLRRW19": {
       "authors": [
         "Canetti, Ran",
@@ -782,23 +858,98 @@
       "venue": "",
       "year": "2024"
     },
-    "CO25": {
+    "CHY07": {
+      "authors": [
+        "Marco Carbone",
+        "Kohei Honda",
+        "Nobuko Yoshida"
+      ],
+      "authors_text": "Marco Carbone and Kohei Honda and Nobuko Yoshida",
+      "doi": "10.1007/978-3-540-71316-6_2",
+      "entry_type": "inproceedings",
+      "fields": {
+        "author": "Marco Carbone and Kohei Honda and Nobuko Yoshida",
+        "booktitle": "Programming Languages and Systems ({ESOP} 2007)",
+        "doi": "10.1007/978-3-540-71316-6_2",
+        "pages": "2--17",
+        "publisher": "Springer",
+        "series": "Lecture Notes in Computer Science",
+        "title": "Structured Communication-Centred Programming for Web Services",
+        "volume": "4421",
+        "year": "2007"
+      },
+      "key": "CHY07",
+      "title": "Structured Communication-Centred Programming for Web Services",
+      "url": "",
+      "venue": "Programming Languages and Systems ({ESOP} 2007)",
+      "year": "2007"
+    },
+    "CMP21": {
+      "authors": [
+        "Lu{\\'i}s Cruz-Filipe",
+        "Fabrizio Montesi",
+        "Marco Peressotti"
+      ],
+      "authors_text": "Lu{\\'i}s Cruz-Filipe and Fabrizio Montesi and Marco Peressotti",
+      "doi": "10.4230/LIPIcs.ITP.2021.15",
+      "entry_type": "inproceedings",
+      "fields": {
+        "author": "Lu{\\'i}s Cruz-Filipe and Fabrizio Montesi and Marco Peressotti",
+        "booktitle": "12th International Conference on Interactive Theorem Proving ({ITP} 2021)",
+        "doi": "10.4230/LIPIcs.ITP.2021.15",
+        "pages": "15:1--15:18",
+        "publisher": "Schloss Dagstuhl",
+        "series": "LIPIcs",
+        "title": "Formalising a {Turing}-Complete Choreographic Language in {Coq}",
+        "volume": "193",
+        "year": "2021"
+      },
+      "key": "CMP21",
+      "title": "Formalising a {Turing}-Complete Choreographic Language in {Coq}",
+      "url": "",
+      "venue": "12th International Conference on Interactive Theorem Proving ({ITP} 2021)",
+      "year": "2021"
+    },
+    "CMS19": {
       "authors": [
         "Chiesa, Alessandro",
-        "Orr{\\`u}, Michele"
+        "Manohar, Peter",
+        "Spooner, Nicholas"
       ],
-      "authors_text": "Chiesa, Alessandro and Orr{\\`u}, Michele",
+      "authors_text": "Chiesa, Alessandro and Manohar, Peter and Spooner, Nicholas",
+      "doi": "",
+      "entry_type": "inproceedings",
+      "fields": {
+        "author": "Chiesa, Alessandro and Manohar, Peter and Spooner, Nicholas",
+        "booktitle": "Theory of Cryptography Conference (TCC)",
+        "title": "Succinct Arguments in the Quantum Random Oracle Model",
+        "url": "https://eprint.iacr.org/2019/834",
+        "year": "2019"
+      },
+      "key": "CMS19",
+      "title": "Succinct Arguments in the Quantum Random Oracle Model",
+      "url": "https://eprint.iacr.org/2019/834",
+      "venue": "Theory of Cryptography Conference (TCC)",
+      "year": "2019"
+    },
+    "CO25": {
+      "authors": [
+        "Alessandro Chiesa",
+        "Michele Orr{\\`u}"
+      ],
+      "authors_text": "Alessandro Chiesa and Michele Orr{\\`u}",
       "doi": "",
       "entry_type": "misc",
       "fields": {
-        "author": "Chiesa, Alessandro and Orr{\\`u}, Michele",
+        "author": "Alessandro Chiesa and Michele Orr{\\`u}",
         "howpublished": "Cryptology {ePrint} Archive, Paper 2025/536",
-        "title": "A Fiat--Shamir Transformation From Duplex Sponges",
+        "note": "Revision of March 27, 2026",
+        "title": "A {Fiat--Shamir} Transformation From Duplex Sponges",
         "url": "https://eprint.iacr.org/2025/536",
         "year": "2025"
       },
       "key": "CO25",
-      "title": "A Fiat--Shamir Transformation From Duplex Sponges",
+      "title": "A {Fiat--Shamir} Transformation From Duplex Sponges",
       "url": "https://eprint.iacr.org/2025/536",
       "venue": "",
       "year": "2025"
@@ -848,6 +999,29 @@
       "url": "https://doi.org/10.1137/S0097539705447335",
       "venue": "SIAM Journal on Computing",
       "year": "2007"
+    },
+    "CWYZ26": {
+      "authors": [
+        "Alessandro Chiesa",
+        "Guy Weissenberg",
+        "Eylon Yogev",
+        "Kai Zhe Zheng"
+      ],
+      "authors_text": "Alessandro Chiesa and Guy Weissenberg and Eylon Yogev and Kai Zhe Zheng",
+      "doi": "",
+      "entry_type": "misc",
+      "fields": {
+        "author": "Alessandro Chiesa and Guy Weissenberg and Eylon Yogev and Kai Zhe Zheng",
+        "howpublished": "Cryptology {ePrint} Archive, Paper 2026/2863",
+        "title": "Affine Combiners for {Reed--Solomon} Proximity Gaps",
+        "url": "https://eprint.iacr.org/2026/2863",
+        "year": "2026"
+      },
+      "key": "CWYZ26",
+      "title": "Affine Combiners for {Reed--Solomon} Proximity Gaps",
+      "url": "https://eprint.iacr.org/2026/2863",
+      "venue": "",
+      "year": "2026"
     },
     "CZ25": {
       "authors": [
@@ -903,13 +1077,14 @@
       "entry_type": "book",
       "fields": {
         "author": "Chiesa, Alessandro and Yogev, Eylon",
+        "note": "Version 1.2, March 25, 2026. \\url{https://snargsbook.org/}",
         "title": "Building Cryptographic Proofs from Hash Functions",
-        "url": "https://github.com/hash-based-snargs-book",
+        "url": "https://snargsbook.org/",
         "year": "2024"
       },
       "key": "ChiesaYogev2024",
       "title": "Building Cryptographic Proofs from Hash Functions",
-      "url": "https://github.com/hash-based-snargs-book",
+      "url": "https://snargsbook.org/",
       "venue": "",
       "year": "2024"
     },
@@ -935,6 +1110,34 @@
       "url": "",
       "venue": "Advances in Cryptology--EUROCRYPT 2020: 39th Annual International Conference on the Theory and Applications of Cryptographic Techniques, Zagreb, Croatia, May 10--14, 2020, Proceedings, Part I 39",
       "year": "2020"
+    },
+    "DBKVBGLZT26": {
+      "authors": [
+        "Quang Dao",
+        "Omid Bodaghi",
+        "Amirhossein Khajehpour",
+        "Giuseppe Vitto",
+        "Mohammadtaghi Badakhshan",
+        "Markos Georghiades",
+        "Fengrun Liu",
+        "Jiapeng Zhang",
+        "Justin Thaler"
+      ],
+      "authors_text": "Quang Dao and Omid Bodaghi and Amirhossein Khajehpour and Giuseppe Vitto and Mohammadtaghi Badakhshan and Markos Georghiades and Fengrun Liu and Jiapeng Zhang and Justin Thaler",
+      "doi": "",
+      "entry_type": "misc",
+      "fields": {
+        "author": "Quang Dao and Omid Bodaghi and Amirhossein Khajehpour and Giuseppe Vitto and Mohammadtaghi Badakhshan and Markos Georghiades and Fengrun Liu and Jiapeng Zhang and Justin Thaler",
+        "howpublished": "Cryptology {ePrint} Archive, Paper 2026/1983",
+        "title": "Akita: A High-Performance Lattice-Based Polynomial Commitment Scheme",
+        "url": "https://eprint.iacr.org/2026/1983",
+        "year": "2026"
+      },
+      "key": "DBKVBGLZT26",
+      "title": "Akita: A High-Performance Lattice-Based Polynomial Commitment Scheme",
+      "url": "https://eprint.iacr.org/2026/1983",
+      "venue": "",
+      "year": "2026"
     },
     "DG25": {
       "authors": [
@@ -1059,13 +1262,14 @@
       "fields": {
         "author": "Diamond, Benjamin E and Posen, Jim",
         "journal": "Cryptology ePrint Archive",
+        "note": "Full version, revised 14 May 2026",
         "title": "Polylogarithmic proofs for multilinears over binary towers",
-        "url": "https://eprint.iacr.org/archive/2024/504/20250922:164810",
+        "url": "https://eprint.iacr.org/archive/2024/504/20260514:234205",
         "year": "2024"
       },
       "key": "DP24",
       "title": "Polylogarithmic proofs for multilinears over binary towers",
-      "url": "https://eprint.iacr.org/archive/2024/504/20250922:164810",
+      "url": "https://eprint.iacr.org/archive/2024/504/20260514:234205",
       "venue": "Cryptology ePrint Archive",
       "year": "2024"
     },
@@ -1540,6 +1744,26 @@
       "venue": "",
       "year": "2024"
     },
+    "Gruen24": {
+      "authors": [
+        "Gruen, Angus"
+      ],
+      "authors_text": "Gruen, Angus",
+      "doi": "",
+      "entry_type": "misc",
+      "fields": {
+        "author": "Gruen, Angus",
+        "howpublished": "Cryptology {ePrint} Archive, Paper 2024/108",
+        "title": "Some Improvements for the {PIOP} for {ZeroCheck}",
+        "url": "https://eprint.iacr.org/2024/108",
+        "year": "2024"
+      },
+      "key": "Gruen24",
+      "title": "Some Improvements for the {PIOP} for {ZeroCheck}",
+      "url": "https://eprint.iacr.org/2024/108",
+      "venue": "",
+      "year": "2024"
+    },
     "HK24": {
       "authors": [
         "Hab\u00f6ck, Ulrich",
@@ -1582,6 +1806,26 @@
       "url": "https://eprint.iacr.org/2025/199",
       "venue": "",
       "year": "2025"
+    },
+    "Hab22": {
+      "authors": [
+        "Ulrich Hab\u00f6ck"
+      ],
+      "authors_text": "Ulrich Hab\u00f6ck",
+      "doi": "",
+      "entry_type": "misc",
+      "fields": {
+        "author": "Ulrich Hab\u00f6ck",
+        "howpublished": "Cryptology {ePrint} Archive, Paper 2022/1530",
+        "title": "Multivariate lookups based on logarithmic derivatives",
+        "url": "https://eprint.iacr.org/2022/1530",
+        "year": "2022"
+      },
+      "key": "Hab22",
+      "title": "Multivariate lookups based on logarithmic derivatives",
+      "url": "https://eprint.iacr.org/2022/1530",
+      "venue": "",
+      "year": "2022"
     },
     "Hab25": {
       "authors": [
@@ -1813,6 +2057,26 @@
       "venue": "",
       "year": "2010"
     },
+    "Kin26": {
+      "authors": [
+        "Al Kindi"
+      ],
+      "authors_text": "Al Kindi",
+      "doi": "",
+      "entry_type": "misc",
+      "fields": {
+        "author": "Al Kindi",
+        "howpublished": "Cryptology {ePrint} Archive, Paper 2026/2245",
+        "title": "An improved near-capacity lower bound for {Reed--Solomon} lists on multiplicative subgroups",
+        "url": "https://eprint.iacr.org/2026/2245",
+        "year": "2026"
+      },
+      "key": "Kin26",
+      "title": "An improved near-capacity lower bound for {Reed--Solomon} lists on multiplicative subgroups",
+      "url": "https://eprint.iacr.org/2026/2245",
+      "venue": "",
+      "year": "2026"
+    },
     "Kop15": {
       "authors": [
         "Kopparty, Swastik"
@@ -1987,6 +2251,29 @@
       "venue": "",
       "year": "2002"
     },
+    "Lov18": {
+      "authors": [
+        "Lovett, Shachar"
+      ],
+      "authors_text": "Lovett, Shachar",
+      "doi": "",
+      "entry_type": "article",
+      "fields": {
+        "author": "Lovett, Shachar",
+        "eprint": "1803.02523",
+        "eprinttype": "arXiv",
+        "journal": "CoRR",
+        "title": "{MDS} matrices over small fields: A proof of the {GM-MDS} conjecture",
+        "url": "https://arxiv.org/abs/1803.02523",
+        "volume": "abs/1803.02523",
+        "year": "2018"
+      },
+      "key": "Lov18",
+      "title": "{MDS} matrices over small fields: A proof of the {GM-MDS} conjecture",
+      "url": "https://arxiv.org/abs/1803.02523",
+      "venue": "CoRR",
+      "year": "2018"
+    },
     "MS77": {
       "authors": [
         "MacWilliams, Florence Jessie",
@@ -2056,6 +2343,26 @@
       "venue": "Computational Complexity",
       "year": "2007"
     },
+    "Mon23": {
+      "authors": [
+        "Fabrizio Montesi"
+      ],
+      "authors_text": "Fabrizio Montesi",
+      "doi": "10.1017/9781108981491",
+      "entry_type": "book",
+      "fields": {
+        "author": "Fabrizio Montesi",
+        "doi": "10.1017/9781108981491",
+        "publisher": "Cambridge University Press",
+        "title": "Introduction to Choreographies",
+        "year": "2023"
+      },
+      "key": "Mon23",
+      "title": "Introduction to Choreographies",
+      "url": "",
+      "venue": "",
+      "year": "2023"
+    },
     "NOZ26": {
       "authors": [
         "Ngoc Khanh Nguyen",
@@ -2122,6 +2429,31 @@
       "url": "",
       "venue": "Proceedings of the twenty-sixth annual ACM symposium on Theory of computing",
       "year": "1994"
+    },
+    "PW04": {
+      "authors": [
+        "Ruud Pellikaan",
+        "Xin-Wen Wu"
+      ],
+      "authors_text": "Ruud Pellikaan and Xin-Wen Wu",
+      "doi": "10.1109/TIT.2004.825043",
+      "entry_type": "article",
+      "fields": {
+        "author": "Ruud Pellikaan and Xin-Wen Wu",
+        "doi": "10.1109/TIT.2004.825043",
+        "journal": "IEEE Transactions on Information Theory",
+        "number": "4",
+        "pages": "679--682",
+        "title": "List Decoding of $q$-ary {Reed--Muller} Codes",
+        "url": "https://ruudp.win.tue.nl/paper/43.pdf",
+        "volume": "50",
+        "year": "2004"
+      },
+      "key": "PW04",
+      "title": "List Decoding of $q$-ary {Reed--Muller} Codes",
+      "url": "https://ruudp.win.tue.nl/paper/43.pdf",
+      "venue": "IEEE Transactions on Information Theory",
+      "year": "2004"
     },
     "Poseidon2": {
       "authors": [
@@ -2223,6 +2555,26 @@
       "url": "",
       "venue": "",
       "year": "1995"
+    },
+    "Thaler2023": {
+      "authors": [
+        "Thaler, Justin"
+      ],
+      "authors_text": "Thaler, Justin",
+      "doi": "",
+      "entry_type": "book",
+      "fields": {
+        "author": "Thaler, Justin",
+        "note": "Version of July 18, 2023",
+        "title": "Proofs, Arguments, and Zero-Knowledge",
+        "url": "https://people.cs.georgetown.edu/jthaler/ProofsArgsAndZK.pdf",
+        "year": "2023"
+      },
+      "key": "Thaler2023",
+      "title": "Proofs, Arguments, and Zero-Knowledge",
+      "url": "https://people.cs.georgetown.edu/jthaler/ProofsArgsAndZK.pdf",
+      "venue": "",
+      "year": "2023"
     },
     "WARP": {
       "authors": [

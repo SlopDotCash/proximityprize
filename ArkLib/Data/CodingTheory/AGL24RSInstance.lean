@@ -67,7 +67,7 @@ theorem mem_code_iff_exists_coeffs {k : ℕ} (φ : ι ↪ F) (c : ι → F) :
             exact_mod_cast m.isLt
     · funext i
       show _ = Polynomial.eval (φ i) _
-      rw [Polynomial.eval_finset_sum]
+      rw [Polynomial.eval_finsetSum]
       exact Finset.sum_congr rfl fun m _ => by
         rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
 

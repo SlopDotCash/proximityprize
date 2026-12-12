@@ -96,7 +96,7 @@ theorem eval_iterate_clearedDerivative_expandedAuxiliary_eq_constraintPolynomial
     eval x ((clearedDerivative^[m]) (expandedAuxiliary h A B coeffs)) =
       eval x (constraintPolynomial h A B coeffs m u) := by
   rw [iterate_clearedDerivative_expandedAuxiliary, constraintPolynomial,
-    eval_finset_sum, eval_finset_sum]
+    eval_finsetSum, eval_finsetSum]
   apply Finset.sum_congr rfl
   intro p _
   simp only [eval_mul, eval_C, eval_pow, eval_X, eval_sub, eval_one]
@@ -171,7 +171,7 @@ private theorem eval_iterate_derivative_clearedDerivative_eq_zero
     (P : F[X]) (x : F) (n : ℕ)
     (hvanish : ∀ k ≤ n, eval x ((derivative^[k + 1]) P) = 0) :
     eval x ((derivative^[n]) (clearedDerivative P)) = 0 := by
-  rw [clearedDerivative, iterate_derivative_mul, eval_finset_sum]
+  rw [clearedDerivative, iterate_derivative_mul, eval_finsetSum]
   apply Finset.sum_eq_zero
   intro k hk
   rw [Finset.mem_range] at hk
@@ -186,7 +186,7 @@ private theorem eval_iterate_derivative_clearedDerivative_top
     (hvanish : ∀ k < n, eval x ((derivative^[k + 1]) P) = 0) :
     eval x ((derivative^[n]) (clearedDerivative P)) =
       (x * (x - 1)) * eval x ((derivative^[n + 1]) P) := by
-  rw [clearedDerivative, iterate_derivative_mul, eval_finset_sum]
+  rw [clearedDerivative, iterate_derivative_mul, eval_finsetSum]
   rw [Finset.sum_eq_single n]
   · simp only [Nat.choose_self, one_smul, Nat.sub_self, Function.iterate_zero_apply,
       eval_mul, eval_X, eval_sub, eval_one]

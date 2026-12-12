@@ -184,7 +184,7 @@ lemma qMap_quadratic_decomp_of_natDegree_lt
   let c := q.leadingCoeff
   have hc : c ≠ 0 := qMap_leadingCoeff_ne_zero (𝔽q := 𝔽q) (β := β) i
   refine (Nat.strong_induction_on
-    (p := fun n => ∀ (P : L[X]) (m : ℕ), 0 < m → P.natDegree < 2 * m →
+    (motive := fun n => ∀ (P : L[X]) (m : ℕ), 0 < m → P.natDegree < 2 * m →
       P.natDegree = n →
       ∃ A B : L[X], A.natDegree < m ∧ B.natDegree < m ∧
         P = A.comp (qMap 𝔽q β i (by omega)) + X * B.comp (qMap 𝔽q β i (by omega)))

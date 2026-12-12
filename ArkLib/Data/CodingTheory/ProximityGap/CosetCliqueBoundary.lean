@@ -130,7 +130,7 @@ theorem clique_explanation_mem (c xstar : F) (hbn : b ∣ n) (hb2 : 2 ≤ b)
       omega
     refine max_le (by omega) (le_trans h2 (by omega))
   · intro i
-    simp only [Polynomial.eval_neg, Polynomial.eval_finset_sum, Polynomial.eval_mul,
+    simp only [Polynomial.eval_neg, Polynomial.eval_finsetSum, Polynomial.eval_mul,
       Polynomial.eval_sub, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
 
 open Classical in

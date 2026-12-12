@@ -19,7 +19,7 @@ private noncomputable def low (l : ℕ) (p : K[X]) : K[X] :=
 private theorem coeff_low (l j : ℕ) (p : K[X]) :
     (low l p).coeff j = if j<l then p.coeff j else 0 := by
   classical
-  simp [low,finsetSum_coeff,coeff_monomial,Finset.sum_ite_eq']
+  simp [low,Finsupp.single_apply,Finset.sum_ite_eq']
 
 private theorem low_degree {l : ℕ} (hl : 0<l) (p : K[X]) : (low l p).natDegree<l := by
   by_contra! h

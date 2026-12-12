@@ -49,7 +49,7 @@ theorem coeff_comp_neg_X (f : F[X]) (n : ℕ) :
     have hC : ((-1 : F[X])) ^ k = C ((-1 : F) ^ k) := by
       rw [map_pow, map_neg, map_one]
     rw [monomial_comp, neg_pow, ← mul_assoc, hC, ← C_mul, coeff_C_mul, coeff_X_pow,
-      coeff_monomial]
+      coeff_monomial_apply]
     by_cases h : n = k
     · subst h; simp [mul_comm]
     · simp [h, Ne.symm h]

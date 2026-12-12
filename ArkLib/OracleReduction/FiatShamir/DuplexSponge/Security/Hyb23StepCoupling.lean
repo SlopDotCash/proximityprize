@@ -7,6 +7,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Hyb23TableComap
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Hyb23FreshPath
 
+open LegacyDuplex
+
 /-!
 # H23-8: the per-query step coupling for Claim 5.23 (issue #316)
 
@@ -40,7 +42,7 @@ variable {StmtIn : Type} {n : ℕ} {pSpec : ProtocolSpec n}
   {U : Type} [SpongeUnit U] [SpongeSize] [DecidableEq U] [Fintype U]
   [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)]
   [DecidableEq StmtIn]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
   [∀ i, Fintype (pSpec.Challenge i)] [∀ i, DecidableEq (pSpec.Challenge i)]
   [∀ i, Inhabited (pSpec.Challenge i)]

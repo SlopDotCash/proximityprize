@@ -150,7 +150,7 @@ coefficient slice: `(w.eval (C a)).coeff m = ∑ i, (w.coeff i).coeff m · aⁱ`
 theorem eval_C_coeff (w : F₀[X][Y]) (a : F₀) (m : ℕ) :
     (w.eval (Polynomial.C a)).coeff m
       = ∑ i ∈ Finset.range (w.natDegree + 1), (w.coeff i).coeff m * a ^ i := by
-  rw [Polynomial.eval_eq_sum_range, Polynomial.finset_sum_coeff]
+  rw [Polynomial.eval_eq_sum_range, Polynomial.finsetSum_coeff]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [← Polynomial.C_pow, Polynomial.coeff_mul_C]
 
@@ -221,7 +221,7 @@ theorem surface_coeff_natDegree_le {n L : ℕ} {domain : Fin n ↪ F₀}
     omega
   have hcmeval : ∀ a : F₀, cm.eval a = (w.eval (Polynomial.C a)).coeff m := by
     intro a
-    rw [eval_C_coeff, hcm, Polynomial.eval_finset_sum]
+    rw [eval_C_coeff, hcm, Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Polynomial.eval_monomial]
   -- the slice vanishes at every chosen coordinate point (the section has degree ≤ k < m)
@@ -249,19 +249,19 @@ theorem surface_coeff_natDegree_le {n L : ℕ} {domain : Fin n ↪ F₀}
     omega
   -- extract the coefficient: the slice's j-th X-coefficient is (w.coeff j).coeff m
   have hcoeff : cm.coeff j = (w.coeff j).coeff m := by
-    rw [hcm, Polynomial.finset_sum_coeff]
+    rw [hcm, Polynomial.finsetSum_coeff]
     rcases lt_or_ge j (w.natDegree + 1) with hj | hj
     · rw [Finset.sum_eq_single j
-        (fun i _ hij => by rw [Polynomial.coeff_monomial, if_neg hij])
+        (fun i _ hij => by rw [Polynomial.coeff_monomial_apply, if_neg hij])
         (fun h => absurd (Finset.mem_range.mpr hj) h)]
-      rw [Polynomial.coeff_monomial, if_pos rfl]
+      rw [Polynomial.coeff_monomial_apply, if_pos rfl]
     · -- past the degree: both sides vanish
       have hwj : w.coeff j = 0 :=
         Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
       rw [hwj, Polynomial.coeff_zero]
       refine Finset.sum_eq_zero fun i hi => ?_
       rw [Finset.mem_range] at hi
-      rw [Polynomial.coeff_monomial, if_neg (by omega)]
+      rw [Polynomial.coeff_monomial_apply, if_neg (by omega)]
   rw [← hcoeff, hcm0, Polynomial.coeff_zero]
 
 /-! ## The capstone: the strict coefficient polynomials on the cell -/

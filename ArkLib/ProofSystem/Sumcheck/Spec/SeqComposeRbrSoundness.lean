@@ -167,7 +167,8 @@ theorem seqCompose_rbrSoundness_of_append {m : ℕ}
         V₁.rbrSoundnessAveraged init impl l₁ l₂ e₁ → V₂.rbrSoundnessAveraged init impl l₂ l₃ e₂ →
         (V₁.append V₂).rbrSoundnessAveraged init impl l₁ l₃
           (Sum.elim e₁ e₂ ∘ ChallengeIdx.sumEquiv.symm))
-    (h : ∀ i, (V i).rbrSoundnessAveraged init impl (lang i.castSucc) (lang i.succ) (rbrSoundnessError i)) :
+    (h : ∀ i, (V i).rbrSoundnessAveraged init impl
+      (lang i.castSucc) (lang i.succ) (rbrSoundnessError i)) :
     (Verifier.seqCompose Stmt V).rbrSoundnessAveraged init impl (lang 0) (lang (Fin.last m))
       (fun combinedIdx =>
         letI ij := seqComposeChallengeIdxToSigma combinedIdx
@@ -204,7 +205,7 @@ theorem seqCompose_rbrSoundness_of_append {m : ℕ}
           (fun i => h (Fin.succ i)))
     -- reconcile the Sum.elim-routed error with the seqComposeChallengeIdxToSigma-indexed error.
     -- The goal's error (over `(seqCompose pSpec).ChallengeIdx`) agrees pointwise with
-    -- `hcombined`'s `Sum.elim`-routed error via `seqComposeError_eq_append`; the two challenge-index
+    -- `hcombined`'s `Sum.elim`-routed error via `seqComposeError_eq_append`; both index
     -- types are defeq (`seqCompose (m+1) pSpec = pSpec 0 ++ₚ seqCompose tail`).
     have herr :
         (fun combinedIdx : (ProtocolSpec.seqCompose pSpec).ChallengeIdx =>
@@ -240,14 +241,14 @@ Given a verifier that is round-by-round *knowledge* sound for `relIn`/`relOut` w
 `relOut.language` with the same error.
 
 The plain state function is built from the knowledge state function by quantifying out the witness,
-via the proven `Verifier.KnowledgeStateFunction.toStateFunction` (so `toFun m s t = ∃ w, kSF m s t w`).
+via `Verifier.KnowledgeStateFunction.toStateFunction` (so `toFun m s t = ∃ w, kSF m s t w`).
 The per-round measure step — that the plain bad-event probability (over the witness-free
 `runToRound` marginal) is bounded by the round-`i` knowledge error — is the deepest probabilistic
 content and is supplied as the explicit named hypothesis `hMeasure`. (This is the marginalization of
-the `runWithLogToRound` knowledge bad-event over the dropped query log and intermediate witness; the comparison is supplied explicitly, independently of any concrete per-round knowledge bound.)
+the `runWithLogToRound` event over the query log and intermediate witness. The comparison
+is independent of any concrete per-round knowledge bound.)
 
-Dropping to plain soundness needs no information from `relIn`/`relOut` beyond their languages, so this
-is the faithful weakening direction. -/
+Plain soundness uses only the languages of `relIn` and `relOut`. -/
 theorem rbrKnowledgeSoundness_imp_rbrSoundness
     {oSpec : OracleSpec ι} {σ : Type} {init : ProbComp σ}
     {impl : QueryImpl oSpec (StateT σ ProbComp)}
@@ -293,14 +294,13 @@ This is intentionally named separately from the completeness-side `BinaryVerifie
 assembly can use the lower-level append verifier-fusion keystone without importing the sumcheck
 oracle-completeness modules that define overlapping theorem names. -/
 def BinaryVerifierFusionForRbr (oSpec : OracleSpec ι) : Prop :=
-  ∀ {Stmt₁ : Type} {ιₛ₁ : Type} {OStmt₁ : ιₛ₁ → Type} [Oₛ₁ : ∀ i, OracleInterface.{0, 0} (OStmt₁ i)]
-    {Stmt₂ : Type} {ιₛ₂ : Type} {OStmt₂ : ιₛ₂ → Type} [Oₛ₂ : ∀ i, OracleInterface.{0, 0} (OStmt₂ i)]
-    {Stmt₃ : Type} {ιₛ₃ : Type} {OStmt₃ : ιₛ₃ → Type} [Oₛ₃ : ∀ i, OracleInterface.{0, 0} (OStmt₃ i)]
+  ∀ {Stmt₁ : Type} {ιₛ₁ : Type} {OStmt₁ : ιₛ₁ → Type} [Oₛ₁ : ∀ i, OracleInterface (OStmt₁ i)]
+    {Stmt₂ : Type} {ιₛ₂ : Type} {OStmt₂ : ιₛ₂ → Type} [Oₛ₂ : ∀ i, OracleInterface (OStmt₂ i)]
+    {Stmt₃ : Type} {ιₛ₃ : Type} {OStmt₃ : ιₛ₃ → Type} [Oₛ₃ : ∀ i, OracleInterface (OStmt₃ i)]
     {p q : ℕ} {pSpec₁ : ProtocolSpec p} {pSpec₂ : ProtocolSpec q}
-    [Oₘ₁ : ∀ i, OracleInterface.{0, 0} (pSpec₁.Message i)]
-    [Oₘ₂ : ∀ i, OracleInterface.{0, 0} (pSpec₂.Message i)]
+    [Oₘ₁ : ∀ i, OracleInterface (pSpec₁.Message i)]
+    [Oₘ₂ : ∀ i, OracleInterface (pSpec₂.Message i)]
     (V₁ : OracleVerifier oSpec Stmt₁ OStmt₁ Stmt₂ OStmt₂ pSpec₁)
-
     (V₂ : OracleVerifier oSpec Stmt₂ OStmt₂ Stmt₃ OStmt₃ pSpec₂),
     (OracleVerifier.append (Oₛ₁ := Oₛ₁) (Oₛ₂ := Oₛ₂) (Oₘ₁ := Oₘ₁) V₁ V₂).toVerifier
       = Verifier.append V₁.toVerifier V₂.toVerifier
@@ -314,15 +314,16 @@ theorem binaryVerifierFusionForRbr_holds (oSpec : OracleSpec ι) :
   exact OracleReduction.oracleVerifier_append_toVerifier
     (Oₛ₁ := Oₛ₁) (Oₛ₂ := Oₛ₂) (Oₘ₁ := Oₘ₁) V₁ V₂
 
-/-- The unbounded-round verifier fusion used by the RBR seqCompose assembly, derived from the
-RBR-local binary fusion law. -/
-theorem seqCompose_toVerifier_of_binary_for_rbr (hBinaryFusion : BinaryVerifierFusionForRbr oSpec)
+/-- The canonical verifier fusion theorem supplies the sequential equality. The binary
+fusion parameter remains for callers of the original interface. -/
+theorem seqCompose_toVerifier_of_binary_for_rbr
+    (_hBinaryFusion : BinaryVerifierFusionForRbr oSpec)
     {m : ℕ}
     (Stmt : Fin (m + 1) → Type)
     {ιₛ : Fin (m + 1) → Type} (OStmt : (i : Fin (m + 1)) → ιₛ i → Type)
-    (Oₛ : ∀ i, ∀ j, OracleInterface.{0, 0} (OStmt i j))
+    (Oₛ : ∀ i, ∀ j, OracleInterface (OStmt i j))
     {n : Fin m → ℕ} {pSpec : ∀ i, ProtocolSpec (n i)}
-    (Oₘ : ∀ i, ∀ j, OracleInterface.{0, 0} ((pSpec i).Message j))
+    (Oₘ : ∀ i, ∀ j, OracleInterface ((pSpec i).Message j))
     (V : (i : Fin m) →
       OracleVerifier oSpec (Stmt i.castSucc) (OStmt i.castSucc) (Stmt i.succ) (OStmt i.succ)
         (pSpec i))
@@ -400,7 +401,7 @@ theorem oracleVerifier_seqCompose_rbrSoundness
 
 /-- **Multi-round oracle-level sum-check RBR soundness with `hSeqCompose` discharged.**
 
-The capstone: `Sumcheck.Spec.oracleVerifier_rbrSoundness` with its `hSeqCompose` keystone now supplied
+The proof of `Sumcheck.Spec.oracleVerifier_rbrSoundness` receives `hSeqCompose`
 internally from `oracleVerifier_seqCompose_rbrSoundness` (the proven n-ary assembly). The only
 remaining residuals are:
 

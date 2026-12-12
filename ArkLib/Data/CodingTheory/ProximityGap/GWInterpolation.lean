@@ -248,7 +248,7 @@ lemma coeff_gwBlock_zero {F : Type*} [Field F] {s n k : ℕ}
   have hexpand : gwInterpolantBlocks c 0
       = ∑ a' : Fin (n + k), Polynomial.C (c (Sum.inl a')) * X ^ (a' : ℕ) := by
     simp [gwInterpolantBlocks]
-  rw [hexpand, Polynomial.finset_sum_coeff, Finset.sum_eq_single a]
+  rw [hexpand, Polynomial.finsetSum_coeff, Finset.sum_eq_single a]
   · simp [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
   · intro b _ hba
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
@@ -270,7 +270,7 @@ lemma coeff_gwBlock_succ {F : Type*} [Field F] {s n k : ℕ}
           Polynomial.C (c (Sum.inr ((⟨(j.succ : ℕ) - 1, by
             simp [Fin.val_succ]⟩ : Fin s), a'))) * X ^ (a' : ℕ) := by
     simp only [gwInterpolantBlocks, dif_neg hsne]
-  rw [hexpand, Polynomial.finset_sum_coeff, Finset.sum_eq_single a]
+  rw [hexpand, Polynomial.finsetSum_coeff, Finset.sum_eq_single a]
   · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one, hjeq]
   · intro b _ hba
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]

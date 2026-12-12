@@ -80,7 +80,7 @@ theorem chaiFan_Q1_charZero {n : ℕ} {μ : ℂ}
   obtain ⟨j₀, hj₀⟩ := hcontra
   have hPcoeff : ∀ k : Fin (Nat.totient n), P.coeff (k : ℕ) = c k := by
     intro k
-    rw [hP, finset_sum_coeff]
+    rw [hP, finsetSum_coeff]
     rw [Finset.sum_eq_single k]
     · simp [coeff_C_mul, coeff_X_pow]
     · intro b _ hbk

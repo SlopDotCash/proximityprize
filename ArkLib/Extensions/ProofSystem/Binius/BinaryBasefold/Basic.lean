@@ -478,7 +478,7 @@ noncomputable def extractMLP (i : Fin ℓ) (f : (sDomain 𝔽q β h_ℓ_add_R_ra
         simp only [ne_eq, Nat.pow_eq_zero, OfNat.ofNat_ne_zero, false_and, not_false_eq_true]
     }
   -- Run Berlekamp-Welch decoder to get P(X) in monomial basis
-  let berlekamp_welch_result: Option L[X] := BerlekampWelch.decoder e k ωs f_vals
+  let berlekamp_welch_result: Option (Polynomial L) := BerlekampWelch.decoder e k ωs f_vals
 
   match berlekamp_welch_result with
   | none => exact none -- Decoder failed

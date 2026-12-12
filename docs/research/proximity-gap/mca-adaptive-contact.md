@@ -369,3 +369,31 @@ identification of the spaces and application to all witnesses are
 written mathematics. The [exact verifier](../../../scripts/probes/probe_mca_adaptive_contact.py)
 checks the dimensions, endpoint comparisons, interval coverage and
 label bounds. This is separate from an end-to-end theorem on MCA.
+
+### Accounting for different costs across sites
+
+The verifier above charges every site the largest local codimension.
+The [binary companion argument](../../wiki/prize-companion.md#the-next-binary-proposal)
+suggests a refinement. Write $c_x=\dim W_x-\dim U_x$ for the cost of
+asking that the evaluation at $x$ lie in the image of an injective map
+$U_x\to W_x$. The lemma `adaptive_step_sum` needs only
+$\dim B+\sum_x c_x<\dim V$. Here $B$ is the subspace of forbidden
+multiples in the source $V$.
+
+For example, take two sites of costs zero and two, a three-dimensional
+source and a zero forbidden subspace. The exact cost is two, so there
+is a nonzero solution. Charging both sites two would require four
+dimensions of slack.
+
+The lemma `adaptive_step_grouped` permits an integer base $b$ and
+corrections $d_j$ on finite sets $S_j$. Given
+$c_x\le b+\sum_{j:x\in S_j} d_j$ for every site, it suffices that
+$$
+  \dim B+n b+\sum_j |S_j|d_j < \dim V.
+$$
+The corrections can be negative. Injectivity keeps each actual cost
+nonnegative. The sets may overlap if the pointwise bound includes all
+applicable corrections. Applying this refinement to the table above
+would require bounds on the distribution across **all** $n$ sites.
+Equation (1) only controls the retained $A$ sites. The reported
+numerical bounds therefore stay unchanged.

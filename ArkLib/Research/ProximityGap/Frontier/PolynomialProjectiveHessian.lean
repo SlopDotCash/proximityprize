@@ -32,7 +32,7 @@ private theorem coord_coeff {R : Type*} [CommRing R] (F : R[X][X]) (j : ℕ) :
 private theorem coordinate_map (F : K[X][X]) :
     BranchHessianIdeal.coordinate (F.map (mapRingHom PowerSeries.C)) =
       (BranchHessianIdeal.coordinate F).map (mapRingHom PowerSeries.C) := by
-  ext j : 1
+  ext j : 2
   simp only [coord_coeff, coeff_map, coe_mapRingHom, derivative_map]
 
 private theorem form_map (F : K[X][X]) (h : ℕ) (x B A : K⟦X⟧) :
@@ -71,7 +71,7 @@ theorem sheet_order (F : K[X][X]) (hf : F.natDegree ≤ 3) (α : K)
   have mem (v : K⟦X⟧) (hv : (j : ℕ∞) ≤ v.order) : v ∈ I :=
     Ideal.mem_span_singleton.mpr (PowerSeries.X_pow_dvd_iff.mpr (PowerSeries.nat_le_order_iff.mp hv))
   have hdiff (p : K[X]) : L p′ = (L p)′ := by
-    ext i : 1
+    ext i : 2
     change ((Differential.mapCoeffs p).map PowerSeries.C).coeff i =
       (Differential.mapCoeffs (p.map PowerSeries.C)).coeff i
     simp

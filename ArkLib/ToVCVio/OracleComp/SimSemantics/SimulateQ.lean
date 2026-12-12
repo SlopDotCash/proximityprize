@@ -45,5 +45,5 @@ theorem simulateQ_simulateQ {ι₁ ι₂ : Type*}
     {m : Type u → Type v} [Monad m] [LawfulMonad m]
     (R : QueryImpl spec₁ (OracleComp spec₂)) (S : QueryImpl spec₂ m)
     {α : Type u} (c : OracleComp spec₁ α) :
-    simulateQ S (simulateQ R c) = simulateQ (fun q => simulateQ S (R q)) c := by
+    simulateQ S (simulateQ R c) = simulateQ ⟨fun q => simulateQ S (R q)⟩ c := by
   exact QueryImpl.simulateQ_simulateQ_eq_of_apply (fun _ => rfl) c

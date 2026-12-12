@@ -302,7 +302,7 @@ noncomputable def sumPoly (U T : Finset ℕ) : Polynomial ℤ :=
 lemma coeff_sum_X_pow (T : Finset ℕ) (k : ℕ) :
     (∑ i ∈ T, (X : Polynomial ℤ) ^ i).coeff k = if k ∈ T then 1 else 0 := by
   classical
-  rw [finset_sum_coeff]
+  rw [finsetSum_coeff]
   simp only [coeff_X_pow]
   rw [Finset.sum_ite_eq T k (fun _ => (1 : ℤ))]
 
@@ -403,7 +403,7 @@ lemma sumPoly_map_eval {F : Type*} [CommRing F] (φ : ℤ →+* F) (g : F) (U T 
     ((sumPoly U T).map φ).eval g = ∑ i ∈ T, g ^ i - ∑ i ∈ U \ T, g ^ i := by
   rw [sumPoly, Polynomial.map_sub, eval_sub]
   congr 1 <;>
-  · rw [Polynomial.map_sum, Polynomial.eval_finset_sum]
+  · rw [Polynomial.map_sum, Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Polynomial.map_pow, map_X, Polynomial.eval_pow, eval_X]
 

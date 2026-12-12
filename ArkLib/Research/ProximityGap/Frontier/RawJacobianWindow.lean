@@ -85,8 +85,8 @@ theorem bounded_coordinate_lift {K : Type*} [Field K] (P : K[X]) (hP : P.Monic)
   let E := ∑ j ∈ Q.support, monomial j (rem (Q.coeff j))
   have hcoeff (i : ℕ) : E.coeff i = rem (Q.coeff i) := by
     by_cases hi : i ∈ Q.support
-    · simp [E, finsetSum_coeff, coeff_monomial, hi]
-    · simp [E, finsetSum_coeff, coeff_monomial, hi, notMem_support_iff.mp hi]
+    · simp [E, Finsupp.single_apply, hi]
+    · simp [E, Finsupp.single_apply, hi, notMem_support_iff.mp hi]
   refine ⟨E, ?_, ?_, ?_⟩
   · ext i
     rw [coeff_map, hcoeff]

@@ -35,7 +35,7 @@ theorem natDegree_subq_ge (q : ℕ) (A : Polynomial (Polynomial F)) (hA : A ≠ 
   have hcoeffm : A.coeff m ≠ 0 := by
     rw [hm, Polynomial.coeff_natDegree]; exact Polynomial.leadingCoeff_ne_zero.mpr hA
   have hcoeff : (subq q A).coeff (q * m + e) ≠ 0 := by
-    rw [subq_eq_sum, Polynomial.finset_sum_coeff, Finset.sum_eq_single m]
+    rw [subq_eq_sum, Polynomial.finsetSum_coeff, Finset.sum_eq_single m]
     · rw [Polynomial.coeff_mul_X_pow', if_pos (Nat.le_add_right _ _), Nat.add_sub_cancel_left,
         he, Polynomial.coeff_natDegree]
       exact Polynomial.leadingCoeff_ne_zero.mpr hcoeffm

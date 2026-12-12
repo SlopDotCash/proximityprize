@@ -7,6 +7,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.VerifierReplay
 import VCVio.EvalDist.MeasureTVDist.Event
 
+open LegacyDuplex
+
 /-!
 # Ground-truth refutation bricks for the unsalted `Hyb₃ → Hyb₄` step: the F1 log-shape gap
 
@@ -58,7 +60,7 @@ produces a `some`-output whose verifier log contains a challenge entry.
   decisive whenever the event mass exceeds the claimed budget.
 
 The fully-quantified (hypothesis-free) `¬ Hyb34StepResidual` additionally needs a concrete
-instance (`U`, `pSpec` with a challenge round, `Codec`, `LawfulTraceNablaImpl`, an
+instance (`U`, `pSpec` with a challenge round, `LegacyCodec`, `LawfulTraceNablaImpl`, an
 always-accepting `V`, …) on which the event probability is computed to exceed
 `claim5_24Bound + εA`; building that instance is deliberately left out of this brick
 (see the issue #314 brief `/tmp/eb_zero_brief.md`, Phase R).
@@ -176,7 +178,7 @@ variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn StmtOut : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
   [∀ i, Fintype (pSpec.Challenge i)] [∀ i, DecidableEq (pSpec.Challenge i)]
   {T_H T_P : Type} [LawfulTraceNablaImpl T_H T_P StmtIn U]
@@ -238,7 +240,7 @@ private def auxImplD2F :
     QueryImpl ((Unit →ₒ U) + unifSpec)
       (StateT M (OptionT (OracleComp
         (D2SChallengePlusUnitOracle (U := U) challengeSpec)))) :=
-  fun aux =>
+  ⟨fun aux =>
     MonadLift.monadLift
       (MonadLift.monadLift
         (query
@@ -246,7 +248,7 @@ private def auxImplD2F :
           (Sum.inr aux) :
             OracleComp (D2SChallengePlusUnitOracle (U := U) challengeSpec) _) :
         OptionT (OracleComp
-          (D2SChallengePlusUnitOracle (U := U) challengeSpec)) _)
+          (D2SChallengePlusUnitOracle (U := U) challengeSpec)) _)⟩
 
 /-- Run-shape of `d2fOuterImpl` on a shared `oSpec` query: one forwarded query (local copy of
 the `private` `SimulatorBudgets.d2fOuterImpl_run_inl`). -/
@@ -274,9 +276,9 @@ private lemma d2fOuterImpl_run_inr'
     (m : M) :
     (((d2fOuterImpl (oSpec := oSpec) (T_H := T_H) (T_P := T_P) gImpl
         (Sum.inr dsq)).run st).run m).run
-      = simulateQ (fun t =>
+      = simulateQ ⟨fun t =>
             (liftM ((D2SChallengePlusUnitOracle (U := U) challengeSpec).query t) :
-              OracleComp (oSpec + D2SChallengePlusUnitOracle (U := U) challengeSpec) _))
+              OracleComp (oSpec + D2SChallengePlusUnitOracle (U := U) challengeSpec) _)⟩
           ((((d2sQueryImpl (δ := δ) (T_H := T_H) (T_P := T_P)
               (StmtIn := StmtIn) (pSpec := pSpec) (U := U)
               (m := StateT M (OptionT (OracleComp
@@ -294,9 +296,9 @@ private lemma isQueryBoundP_simulateQ_inclusion' {α : Type}
     (h : IsQueryBoundP oa p b)
     (hq : ∀ t, q (Sum.inr t) ↔ p t) :
     IsQueryBoundP
-      (simulateQ (fun t =>
+      (simulateQ ⟨fun t =>
           (liftM ((D2SChallengePlusUnitOracle (U := U) challengeSpec).query t) :
-            OracleComp (oSpec + D2SChallengePlusUnitOracle (U := U) challengeSpec) _))
+            OracleComp (oSpec + D2SChallengePlusUnitOracle (U := U) challengeSpec) _)⟩
         oa) q b := by
   refine IsQueryBoundP.simulateQ_of_step h (fun t _ => ?_) (fun t hnp => ?_)
   · exact (isQueryBoundP_query_iff _ _ _).mpr (fun _ => one_pos)
@@ -519,7 +521,7 @@ theorem hyb3Strict_vLog_challenge_free [SampleableType U]
             ((d2fRaw (T_H := T_H) (T_P := T_P)
               (d2sCodecBridgeImplMemoHitOnly (U := U) (StmtIn := StmtIn) (pSpec := pSpec)
                 (δ := δ) (Salt := Salt))
-              ((V.duplexSpongeFiatShamir.run
+              ((V.legacyDuplexSpongeFiatShamir.run
                 stmtIn (fun i => match i with | ⟨0, _⟩ => messages)).run)
               memo).run)).run) :=
         OracleComp.support_simulateQ_subset _ _ hv
@@ -627,7 +629,7 @@ theorem probOutput_challengeEntry_le_tvDist_hyb3Strict_hyb4 [SampleableType U]
     (Pr{let eventOutput ← (challengeEntryFlag (oSpec := oSpec) <$>
         basicFiatShamirGameEagerRand
           (OracleDistribution.uniform (fsChallengeOracle StmtIn pSpec)) oImpl V P')}[eventOutput = (true)]).toReal
-      ≤ MeasureTheory.Measure.tvDist (Hyb3Strict T_H T_P δ Salt oImpl V P) (Hyb4 oImpl V P') :=
+      ≤ MeasureTheory.Measure.statDist (Hyb3Strict T_H T_P δ Salt oImpl V P) (Hyb4 oImpl V P') :=
   probOutput_true_le_tvDist_of_flag_false_left _ _ _
     (challengeEntryFlag_false_on_hyb3Strict (T_H := T_H) (T_P := T_P) (δ := δ)
       (Salt := Salt) oImpl V P)
@@ -679,7 +681,7 @@ variable [SaltCodec U δ Salt]
 `εA + claim5_24Bound`.
 
 What instantiation remains for an unconditional `¬ Hyb34StepResidual`: a concrete
-(`U`, `pSpec`-with-challenge-round, `Codec`, `LawfulTraceNablaImpl`, always-accepting `V`)
+(`U`, `pSpec`-with-challenge-round, `LegacyCodec`, `LawfulTraceNablaImpl`, always-accepting `V`)
 instance with a computed event mass above the budget — deliberately out of scope for this
 ground-truth brick (see module docstring). -/
 theorem hyb34StepResidual_logShape_false [SampleableType U]
@@ -696,7 +698,7 @@ theorem hyb34StepResidual_logShape_false [SampleableType U]
     (hPerm : IsQueryBoundP P (fun j => dsQueryFlavor j = .perm) tₚ)
     (hPermInv : IsQueryBoundP P (fun j => dsQueryFlavor j = .permInv) tₚᵢ)
     (εA : ℝ)
-    (hA : MeasureTheory.Measure.tvDist (Hyb3 T_H T_P δ Salt oImpl V P)
+    (hA : MeasureTheory.Measure.statDist (Hyb3 T_H T_P δ Salt oImpl V P)
       (Hyb3Strict T_H T_P δ Salt oImpl V P) ≤ εA)
     (hgap : claim5_24Bound U tₕ tₚ tₚᵢ L + εA
       < (Pr{let eventOutput ← (challengeEntryFlag (oSpec := oSpec) <$>
@@ -722,17 +724,17 @@ theorem hyb34StepResidual_logShape_false [SampleableType U]
         (eagerSimulatedProver (T_H := T_H) (T_P := T_P) (δ' := δ) (Salt' := Salt) P)) := by
     unfold Hyb4
     infer_instance
-  have htri := MeasureTheory.Measure.tvDist_triangle (Hyb3Strict T_H T_P δ Salt oImpl V P)
+  have htri := MeasureTheory.Measure.statDist_triangle (Hyb3Strict T_H T_P δ Salt oImpl V P)
     (Hyb3 T_H T_P δ Salt oImpl V P)
     (Hyb4 oImpl V
       (eagerSimulatedProver (T_H := T_H) (T_P := T_P) (δ' := δ) (Salt' := Salt) P))
     (MeasureTheory.measure_univ_le _) (MeasureTheory.measure_univ_le _)
     (MeasureTheory.measure_univ_le _)
-  have hcomm : MeasureTheory.Measure.tvDist (Hyb3Strict T_H T_P δ Salt oImpl V P)
+  have hcomm : MeasureTheory.Measure.statDist (Hyb3Strict T_H T_P δ Salt oImpl V P)
       (Hyb3 T_H T_P δ Salt oImpl V P)
-      = MeasureTheory.Measure.tvDist (Hyb3 T_H T_P δ Salt oImpl V P)
+      = MeasureTheory.Measure.statDist (Hyb3 T_H T_P δ Salt oImpl V P)
         (Hyb3Strict T_H T_P δ Salt oImpl V P) :=
-    MeasureTheory.Measure.tvDist_comm _ _
+    MeasureTheory.Measure.statDist_comm _ _
   linarith
 
 end R4

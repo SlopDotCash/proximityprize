@@ -4,8 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 -/
 
-import ArkLib.Interaction.Oracle.Security.StateRestorationBudget
+import ArkLib.Extensions.Interaction.Oracle.Restoration.Replay
 import VCVio.OracleComp.QueryTracking.RandomOracle.ExpectedFreshQueryInfinite
+import VCVio.OracleComp.SimSemantics.StateT.Basic
 
 /-!
 # Randomized native state restoration
@@ -38,7 +39,7 @@ abbrev RandomizedRestorationAdversary (Input Salt W : Type) (rounds : List Round
 def restorationQueries (Input Salt : Type) (rounds : List Round) :
     QueryImpl (oracleSpec Input Salt rounds)
       (OracleComp (unifSpec + oracleSpec Input Salt rounds)) :=
-  fun key => liftM ((unifSpec + oracleSpec Input Salt rounds).query (.inr key))
+  ⟨fun key => liftM ((unifSpec + oracleSpec Input Salt rounds).query (.inr key))⟩
 
 /-- Only restoration-oracle calls count as adversarial challenge queries. Private uniform samples
 use the other summand and are discarded by this projection. -/
@@ -1117,7 +1118,7 @@ theorem randomizedVerificationGame_eq (initial : PFunctor)
       intro path supported
       rw [execute_pathReplay _ _ _ _ messages path
         (complete_support_matches rounds z messages path
-          (simulateQ_support_subset _ _ supported))]
+          (OracleComp.support_simulateQ_subset _ _ supported))]
       rfl
 
 /-- Close the actual native verifier output under the completed path's own source handler. -/

@@ -123,8 +123,8 @@ abbrev OracleStatement.AfterSecondSumcheck : R1CS.MatrixIdx ⊕ R1CS.MatrixIdx �
 instance : ∀ i, OracleInterface (OracleStatement R pp i) :=
   fun i => {
     Query := (Fin pp.ℓ_m → R) × (Fin pp.ℓ_n → R)
-    toOC.spec := fun _ => R
-    toOC.impl := fun ⟨x, y⟩ => do return (← read).toMLE ⸨MvPolynomial.C ∘ x⸩ ⸨y⸩
+    spec := fun _ => R
+    answer := fun matrix ⟨x, y⟩ => matrix.toMLE ⸨MvPolynomial.C ∘ x⸩ ⸨y⸩
   }
 
 -- For the input witness, we define its oracle interface to be the polynomial evaluation oracle of
@@ -135,9 +135,8 @@ instance : ∀ i, OracleInterface (OracleStatement R pp i) :=
 -- an equivalence of types.
 instance : OracleInterface (Witness R pp) where
   Query := Fin pp.ℓ_w → R
-  toOC.spec := fun _ => R
-  toOC.impl := fun evalPoint => do
-    return (MvPolynomial.MLE ((← read) ∘ finFunctionFinEquiv)) ⸨evalPoint⸩
+  spec := fun _ => R
+  answer witness evalPoint := (MvPolynomial.MLE (witness ∘ finFunctionFinEquiv)) ⸨evalPoint⸩
 
 instance : ∀ i, OracleInterface (EvalClaim R i) := fun _ => default
 
@@ -328,7 +327,7 @@ noncomputable def firstChallengeOracleLens :
   toLens := firstChallengeStmtLens R pp
   projStmt := fun _ => ()
   liftStmt := fun 𝕩 q => (q, 𝕩)
-  simOStmt := fun q =>
+  simOStmt := .mk fun q =>
     match q with
     | ⟨j, pt⟩ => ReaderT.mk fun 𝕩 =>
       match j with
@@ -434,7 +433,7 @@ def sendEvalClaimVerifier :
     materializeOutput := fun _ inputs messages i => match i with
       | .inl idx => messages default idx
       | .inr j => inputs j
-    simulateOutputQuery := fun _ q => by
+    simulateOutputQuery := fun _ => .mk fun q => by
       rcases q with ⟨i, q⟩
       cases i with
       | inl idx =>

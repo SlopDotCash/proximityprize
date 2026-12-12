@@ -3,10 +3,12 @@ name: Interaction acceptance
 on:
   pull_request:
     paths:
-      - 'ArkLib/Interaction/**'
-      - 'ArkLib/Tests/Interaction/**'
-      - 'ArkLib/ProofSystem/Sumcheck/Interaction/**'
-      - 'ArkLib/Tests/ProofSystem/Sumcheck/Interaction/**'
+      - 'ArkLib/Interactive/**'
+      - 'ArkLib/Extensions/Interactive/**'
+      - 'ArkLib/Extensions/Interaction/**'
+      - 'ArkLib/Tests/Interactive/**'
+      - 'ArkLib/ProofSystem/Sumcheck/**'
+      - 'ArkLib/Tests/ProofSystem/Sumcheck/**'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - 'lean-toolchain'
@@ -87,9 +89,11 @@ jobs:
           # an invalid module name for a file that exists. Materialize the list
           # first so a listing/transform failure cannot pass a partial set.
           modules_file="$(mktemp "$RUNNER_TEMP/interaction-modules.XXXXXX")"
-          git ls-files -z -- 'ArkLib/Interaction/*.lean' 'ArkLib/Tests/Interaction/*.lean' \
-              'ArkLib/ProofSystem/Sumcheck/Interaction/*.lean' \
-              'ArkLib/Tests/ProofSystem/Sumcheck/Interaction/*.lean' |
+          git ls-files -z -- 'ArkLib/Interactive/*.lean' 'ArkLib/Tests/Interactive/*.lean' \
+              'ArkLib/Extensions/Interactive/*.lean' \
+              'ArkLib/Extensions/Interaction/*.lean' \
+              'ArkLib/ProofSystem/Sumcheck/*.lean' \
+              'ArkLib/Tests/ProofSystem/Sumcheck/*.lean' |
             python3 -c '
           import re, sys
           keywords = {"abbrev","all","axiom","class","def","end","example","import",
@@ -117,10 +121,10 @@ jobs:
         run: |
           set -euo pipefail
           uv run --no-project --python 3.12 python scripts/check-warning-log.py "$RUNNER_TEMP/interaction-build.log" \
-            --path-prefix ArkLib/Interaction/ --label 'Interaction warnings (including admissions)'
+            --path-prefix ArkLib/Interactive/ --label 'Interaction warnings (including admissions)'
           uv run --no-project --python 3.12 python scripts/check-warning-log.py "$RUNNER_TEMP/interaction-build.log" \
-            --path-prefix ArkLib/Tests/Interaction/ --label 'Interaction acceptance warnings'
+            --path-prefix ArkLib/Tests/Interactive/ --label 'Interaction acceptance warnings'
           uv run --no-project --python 3.12 python scripts/check-warning-log.py "$RUNNER_TEMP/interaction-build.log" \
-            --path-prefix ArkLib/ProofSystem/Sumcheck/Interaction/ --label 'Typed Sumcheck warnings'
+            --path-prefix ArkLib/ProofSystem/Sumcheck/ --label 'Typed Sumcheck warnings'
           uv run --no-project --python 3.12 python scripts/check-warning-log.py "$RUNNER_TEMP/interaction-build.log" \
-            --path-prefix ArkLib/Tests/ProofSystem/Sumcheck/Interaction/ --label 'Typed Sumcheck acceptance warnings'
+            --path-prefix ArkLib/Tests/ProofSystem/Sumcheck/ --label 'Typed Sumcheck acceptance warnings'

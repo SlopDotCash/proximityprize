@@ -314,7 +314,7 @@ theorem extension_of_residual_eq_zero (dom : Fin n ↪ F) {k : ℕ}
     -- P vanishes at k+1 distinct points and has degree < k ⟹ P = 0
     have hProots : ∀ a : Fin (k+1), P.eval (dom (t a)) = 0 := by
       intro a
-      rw [hP, eval_finset_sum]
+      rw [hP, eval_finsetSum]
       have hexp : ∀ j : Fin k,
           (C (v j.castSucc) * X ^ (j : ℕ)).eval (dom (t a))
           = v j.castSucc * (dom (t a)) ^ (j : ℕ) := by
@@ -359,7 +359,7 @@ theorem extension_of_residual_eq_zero (dom : Fin n ↪ F) {k : ℕ}
         exact hb (Fin.ext (by rw [Fin.val_last]; omega))
       have hbeq : b = Fin.castSucc ⟨(b : ℕ), hb'⟩ := Fin.ext rfl
       have hcoeff : P.coeff ((b : ℕ)) = v b := by
-        rw [hP, finset_sum_coeff]
+        rw [hP, finsetSum_coeff]
         rw [Finset.sum_eq_single (⟨(b : ℕ), hb'⟩ : Fin k)]
         · rw [coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one, ← hbeq]
         · intro j _ hj
@@ -389,7 +389,7 @@ theorem extension_of_residual_eq_zero (dom : Fin n ↪ F) {k : ℕ}
           exact_mod_cast j.2
   refine ⟨fun i => P.eval (dom i), ⟨P, hPdeg, rfl⟩, fun a => ?_⟩
   show P.eval (dom (t a)) = u₁ (t a)
-  rw [hP, eval_finset_sum]
+  rw [hP, eval_finsetSum]
   have hexp : ∀ j : Fin k,
       (C (c * v j.castSucc) * X ^ (j : ℕ)).eval (dom (t a))
       = c * (v j.castSucc * (dom (t a)) ^ (j : ℕ)) := by

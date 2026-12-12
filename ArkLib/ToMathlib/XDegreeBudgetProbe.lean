@@ -158,7 +158,7 @@ end Extraction
 /-- The `Y`-coefficients of the refutation witness `H = Y² − 2`. -/
 lemma myH_coeff (j : ℕ) : myH.coeff j
     = (if (2 : ℕ) = j then (1 : K[X]) else 0) + (if (0 : ℕ) = j then (-2 : K[X]) else 0) := by
-  rw [myH, Polynomial.coeff_add, Polynomial.coeff_monomial, Polynomial.coeff_monomial]
+  rw [myH, Polynomial.coeff_add, Polynomial.coeff_monomial_apply, Polynomial.coeff_monomial_apply]
 
 /-- `totalDegree (Y² − 2) = 2`: the graded side condition `totalDegree H ≤ D` holds at `D = 2`
 (with equality, which pins `D`). -/
@@ -213,7 +213,7 @@ lemma liftCoeff_coeff (n : ℕ) :
     (Polynomial.X * Polynomial.C (Polynomial.X : K[X]) - 2 : K[X][X]).coeff n
       = (if (1 : ℕ) = n then (Polynomial.X : K[X]) else 0)
         - (if n = 0 then (2 : K[X]) else 0) := by
-  rw [liftCoeff_eq, Polynomial.coeff_sub, Polynomial.coeff_monomial, Polynomial.coeff_C]
+  rw [liftCoeff_eq, Polynomial.coeff_sub, Polynomial.coeff_monomial_apply, Polynomial.coeff_C]
 
 /-- **The witness's only nontrivial `X`-degree datum**: `degreeX (R.coeff 0) = 1` — the ground
 `X`-degree carried by the lift (`Z`) direction.  Strictly within the paper-grading budget
@@ -247,7 +247,7 @@ lemma myR_coeff (j : ℕ) : myR.coeff j
     = (if (2 : ℕ) = j then (1 : K[X][X]) else 0)
       + (if (0 : ℕ) = j then
           (Polynomial.X * Polynomial.C (Polynomial.X : K[X]) - 2 : K[X][X]) else 0) := by
-  rw [myR, Polynomial.coeff_add, Polynomial.coeff_monomial, Polynomial.coeff_monomial]
+  rw [myR, Polynomial.coeff_add, Polynomial.coeff_monomial_apply, Polynomial.coeff_monomial_apply]
 
 /-- **PROBE ANSWER (negative): the refutation witness SATISFIES the paper grading `hRgrade`
 at the pinned `D = 2`.**  `degreeX (R.coeff 0) = 1 ≤ 2`, `degreeX (R.coeff 2) = 0 ≤ 0`, all
@@ -370,7 +370,7 @@ theorem witness_budget_refuted (hH : 0 < myH.natDegree) :
     decide
   rw [canonicalRepOf𝒪_mk_eq_self_of_degree_lt hH hdeg] at hb1
   have hnd : Bivariate.natDegreeY myH = 2 := myH_natDegree
-  rw [hnd, Polynomial.coeff_monomial, if_pos rfl] at hb1
+  rw [hnd, Polynomial.coeff_monomial_apply, if_pos rfl] at hb1
   simp only [Polynomial.natDegree_neg, Polynomial.natDegree_X] at hb1
   omega
 

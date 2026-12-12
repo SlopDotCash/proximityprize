@@ -78,7 +78,7 @@ lemma coeff_polynomialFromNovelCoeffs (m : ℕ) (h : m ≤ r) (a : Fin (2 ^ m) �
     (polynomialFromNovelCoeffs 𝔽q β m h a).coeff i.val =
       novelToMonomialCoeffs 𝔽q β m h a i := by
   unfold polynomialFromNovelCoeffs novelToMonomialCoeffs
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_C_mul]
   simp [Matrix.vecMul, dotProduct, changeOfBasisMatrix, toCoeffsVec, basisVectors]
 

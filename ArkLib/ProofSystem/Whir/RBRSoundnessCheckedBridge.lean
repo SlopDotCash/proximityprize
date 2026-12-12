@@ -124,9 +124,10 @@ private theorem whirRbrSoundnessOfCheckedWith (fixedPrefix : Bool)
       let budget : (whirPaperTranscriptVectorSpec P d').ChallengeIdx → ℝ≥0 :=
         fun _ => whirRbrBudgetValue P ε_fold ε_out ε_shift ε_fin
       if fixedPrefix then
-        OracleProof.rbrKnowledgeSoundness (pure ()) isEmptyElim relation verifier budget
+        OracleProof.rbrKnowledgeSoundness (pure ()) ⟨isEmptyElim⟩ relation verifier budget
       else
-        OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) isEmptyElim relation verifier budget) :
+        OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) ⟨isEmptyElim⟩
+          relation verifier budget) :
     whirRbrSoundnessWith (F := F) (M := M) ιs fixedPrefix (d := d) (dstar := dstar)
       (P := P) (S := S) (hParams := hParams) (h := h)
       hm_0 (σ₀ := σ₀) (wPoly₀ := wPoly₀) (δ := δ)

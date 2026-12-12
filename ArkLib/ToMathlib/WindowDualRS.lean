@@ -187,7 +187,7 @@ theorem exists_low_degree_of_window {ζ : F} {n t : ℕ} (hζ : IsPrimitiveRoot 
     exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans
       (by rw [Finset.mem_range] at hk; omega)
   · intro i₀ hi₀
-    rw [Polynomial.eval_finset_sum]
+    rw [Polynomial.eval_finsetSum]
     have heval : ∀ k ∈ Finset.range (n - t + 1),
         (Polynomial.C ((n : F)⁻¹ * ∑ i ∈ Finset.range n, v (ζ ^ i) * (ζ ^ i) ^ (n - k))
           * Polynomial.X ^ k).eval (ζ ^ i₀)

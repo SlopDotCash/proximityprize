@@ -213,7 +213,7 @@ theorem coeff_normalizedHankel_det (P : K[X]) (D h : ℕ) (hd : 2*h ≤ P.natDeg
   rw [← hsc]
   rw [Matrix.det_apply, finsetSum_coeff, Matrix.det_apply]
   refine sum_congr rfl fun σ _ => ?_
-  rw [coeff_smul]
+  rw [AddMonoidAlgebra.coeff_smul_apply]
   change _ = Equiv.Perm.sign σ • ∏ i, (P.leadingCoeff • H) (σ i) i
   rw [← weight_sum hd σ, coeff_prod_at_weights univ (fun i => M (σ i) i)
     (fun i => w (σ i) i) (fun i _ => hb _ _)]

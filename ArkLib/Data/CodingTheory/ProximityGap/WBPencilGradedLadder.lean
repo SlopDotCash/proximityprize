@@ -509,7 +509,7 @@ theorem badScalars_card_le_of_graded (dom : Fin n ↪ F) {k w : ℕ} (hk : 1 ≤
           have hwzv : wzPoly v = Z := wzPoly_coeffVec hZdeg
           have hZeval : Z.eval (dom i)
               = ∑ t : Fin (w + 1), v (Sum.inl t) * (dom i) ^ (t : ℕ) := by
-            rw [← hwzv, wzPoly, eval_finset_sum]
+            rw [← hwzv, wzPoly, eval_finsetSum]
             refine Finset.sum_congr rfl fun t _ => ?_
             rw [eval_mul, eval_C, eval_pow, eval_X]
           have hrow : BGdet.eval γ * Z.eval (dom i)
@@ -531,7 +531,7 @@ theorem badScalars_card_le_of_graded (dom : Fin n ↪ F) {k w : ℕ} (hk : 1 ≤
               _ = ∑ col ∈ C₀, v (τ col)
                   * (pencilGG dom k w ℓ₀ R₀ ℓ₁ R₁ J C₀ τ col i).eval γ := by
                   refine Finset.sum_congr rfl fun col _ => ?_
-                  rw [pencilGG, eval_finset_sum, Finset.mul_sum]
+                  rw [pencilGG, eval_finsetSum, Finset.mul_sum]
                   refine Finset.sum_congr rfl fun t _ => ?_
                   rw [eval_mul, eval_C]
                   ring

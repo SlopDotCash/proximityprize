@@ -243,7 +243,7 @@ theorem ordered_vanish {I : Type*} (E : Finset I) (C : I → Chart Q V W op tr)
     tr (run op js x) = 0 := by
   generalize he : 3 * js.length - js.sum = deficit
   induction deficit using Nat.strong_induction_on generalizing js with
-  | h deficit ih =>
+  | ind deficit ih =>
     by_contra hne
     have nz : run op js x ≠ 0 := fun hx => hne (hx ▸ tr_zero)
     obtain ⟨valid, total⟩ := valid_word preserve stop js x nz

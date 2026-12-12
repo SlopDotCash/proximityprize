@@ -30,7 +30,7 @@ private theorem primitive_map (φ : K →+* L) (F : K[X][X]) (hp : F.IsPrimitive
     Ideal.map_top]
 
 private theorem map_dx (φ : K →+* L) (F : K[X][X]) : mapPlane φ (dx F) = dx (mapPlane φ F) := by
-  ext1 i
+  ext i : 2
   simp only [mapPlane, coeff_map, coe_mapRingHom, coeff_dx, derivative_map]
 
 private theorem map_polar (φ : K →+* L) (F : K[X][X]) (c : K) :

@@ -38,6 +38,8 @@ import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.PaperBadEvents
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.PaperBadEventsEngine
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.PaperBadEventsCoincidence
 
+open LegacyDuplex
+
 open OracleComp OracleSpec ProtocolSpec
 open OracleSpec.QueryLog
 

@@ -33,22 +33,24 @@ echo "Building Blueprint Declaration Environment..."
 ./scripts/lake-locked.sh build ArkLibBlueprint
 
 echo "Building Project Documentation..."
-./scripts/lake-locked.sh build ArkLib:docs ArkLibExtensions:docs \
+./scripts/prepare-docbuild.sh
+./scripts/lake-locked.sh -d docbuild build ArkLib:docs ArkLibExtensions:docs \
     ResearchProximityPrize:docs ProximityPrizeExtensions:docs ArkLibBlueprint:docs
 
 # Build the Blueprint
 echo "Building Blueprint..."
 uv run --no-project --python 3.12 python scripts/blueprint-ci.py render
-./scripts/lake-locked.sh exe checkdecls website/blueprint/lean_decls
+./scripts/lake-locked.sh -d docbuild build BlueprintDecls
+./scripts/lake-locked.sh -d docbuild exe checkdecls "$PWD/website/blueprint/lean_decls"
 
 # Prepare the Website Directory
 echo "Assembling Website..."
 mkdir -p "$DEST/docs"
 
 # Copy Documentation
-if [ -d ".lake/build/doc" ]; then
+if [ -d "docbuild/.lake/build/doc" ]; then
     echo "Copying docs..."
-    cp -a .lake/build/doc/. "$DEST/docs/"
+    cp -a docbuild/.lake/build/doc/. "$DEST/docs/"
 else
     echo "Error: Docs build directory not found." >&2
     exit 1

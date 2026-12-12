@@ -5,12 +5,14 @@ Authors: ArkLib Contributors
 -/
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Completeness
 import ArkLib.ToVCVio.Simulation
+
+open LegacyDuplex
 open OracleComp OracleSpec ProtocolSpec
 /-!
 # DSFS OptionT lift-coherence bridges
 
 The proven coherence layer for the duplex-sponge Fiat-Shamir run-unrolling (the
-`duplexSpongeFiatShamir{,Salted}_runCollapseResidual` campaign): run-characterizations of the
+`legacyDuplexSpongeFiatShamir{,Salted}_runCollapseResidual` campaign): run-characterizations of the
 composite `OptionT` lifts (pure `rfl` once the instance paths are spelled), the per-query
 annotated-vs-direct bridges (the right-side one crosses the instance diamond through
 `duplexSpongeChallengeOracle`'s internal domain sum by case analysis), and the central
@@ -41,8 +43,8 @@ local instance dsfsChallengeOracleInterface :
 theorem optionT_liftM_run_add_left' {ι₁ ι₂ : Type}
     {s₁ : OracleSpec ι₁} {s₂ : OracleSpec ι₂} {α : Type} (X : OracleComp s₁ α) :
     ((liftM X : OptionT (OracleComp (s₁ + s₂)) α)).run
-    = simulateQ (fun t => ((liftM ((OracleSpec.query t : OracleQuery s₁ _)) :
-        OracleQuery (s₁ + s₂) _) : OracleComp (s₁ + s₂) _))
+    = simulateQ ⟨fun t => ((liftM ((OracleSpec.query t : OracleQuery s₁ _)) :
+        OracleQuery (s₁ + s₂) _) : OracleComp (s₁ + s₂) _)⟩
         (X >>= fun x => pure (some x)) := rfl
 
 theorem optionT_liftM_run_assoc_path' {ι₁ ι₂ ι₃ : Type}
@@ -53,12 +55,12 @@ theorem optionT_liftM_run_assoc_path' {ι₁ ι₂ ι₃ : Type}
         (OptionT (OracleComp (s₁ + (s₂ + s₃))))
         (OptionT (OracleComp (s₁ + s₂ + s₃))))
       α X)).run
-    = simulateQ (fun t => ((liftM ((OracleSpec.query t :
+    = simulateQ ⟨fun t => ((liftM ((OracleSpec.query t :
         OracleQuery (s₁ + (s₂ + s₃)) _)) : OracleQuery (s₁ + s₂ + s₃) _) :
-        OracleComp (s₁ + s₂ + s₃) _))
-        (simulateQ (fun t => ((liftM ((OracleSpec.query t :
+        OracleComp (s₁ + s₂ + s₃) _)⟩
+        (simulateQ ⟨fun t => ((liftM ((OracleSpec.query t :
           OracleQuery (s₁ + s₂) _)) : OracleQuery (s₁ + (s₂ + s₃)) _) :
-          OracleComp (s₁ + (s₂ + s₃)) _))
+          OracleComp (s₁ + (s₂ + s₃)) _)⟩
           (X >>= fun x => pure (some x))) := rfl
 
 /-- Bridge: annotated (assoc-routed) vs direct lift of a single right-side query. -/
@@ -135,12 +137,12 @@ theorem dsfs_hLHS {α : Type}
           [(⟨!v[Direction.P_to_V], !v[(i : pSpec.MessageIdx) → pSpec.Message i]⟩ :
             ProtocolSpec 1).Challenge]ₒ)) α) := by
   induction X using OracleComp.inductionOn with
-  | pure a =>
-    first
-    | rfl
-    | with_unfolding_all rfl
+  | pure a => rfl
   | query_bind t oa ih =>
     simp only [liftM_bind]
+    rcases t with t₁ | t₂
+    · exact bind_congr fun a => ih a
+    · rcases t₂ with _ | (_ | _) <;> exact bind_congr fun a => ih a
 
 #print axioms Reduction.dsfs_hLHS
 
@@ -191,28 +193,7 @@ theorem dsfs_hLHS₂ {α : Type}
     = (liftM X : OptionT (OracleComp (oSpec + duplexSpongeChallengeOracle StmtIn U +
           [(⟨!v[Direction.P_to_V], !v[(i : pSpec.MessageIdx) → pSpec.Message i]⟩ :
             ProtocolSpec 1).Challenge]ₒ)) α) := by
-  induction X using OracleComp.inductionOn with
-  | pure a =>
-    first
-    | rfl
-    | with_unfolding_all rfl
-  | query_bind t oa ih =>
-    simp only [liftM_bind]
-    rcases t with t₁ | t₂ <;>
-      first
-      | exact bind_congr fun a => ih a
-      | (refine Eq.trans (congrArg₂ (· >>= ·) (dsfs_lift_query_bridge_inl₂ _) rfl) ?_
-         all_goals first
-           | (beta_reduce; exact bind_congr fun a => ih a)
-           | exact bind_congr fun a => ih a
-           | rfl)
-      | (refine Eq.trans (congrArg₂ (· >>= ·) (dsfs_lift_query_bridge_inr _) rfl) ?_
-         all_goals first
-           | (beta_reduce; exact bind_congr fun a => ih a)
-           | exact bind_congr fun a => ih a
-           | rfl)
-      | rfl
-
+  rfl
 
 end Reduction
 

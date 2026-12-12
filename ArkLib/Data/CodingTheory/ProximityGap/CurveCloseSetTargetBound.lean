@@ -67,7 +67,7 @@ theorem curveCloseSet_codewordCurve_card_le {ℓ : ℕ} (u c : Fin (ℓ + 1) →
   have hev : ∀ (α : F) (i : ι), (P i).eval α = comb u α i - comb c α i := by
     intro α i
     rw [hP]
-    simp only [eval_finset_sum, eval_mul, eval_C, eval_pow, eval_X, comb, smul_eq_mul]
+    simp only [eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X, comb, smul_eq_mul]
     rw [← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl (fun x _ => by ring)
   -- the close set lands inside the `≥ a`-agreement (Heavy) set

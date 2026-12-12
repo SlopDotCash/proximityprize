@@ -57,7 +57,7 @@ def ladderWord (dom : Fin n ↪ L) (r : ℕ) (lam : L) : Fin n → L :=
 theorem coeff_comp_X_sq (G : L[X]) (d : ℕ) :
     (G.comp (X ^ 2)).coeff (2 * d) = G.coeff d := by
   classical
-  rw [Polynomial.comp_eq_sum_left, Polynomial.sum, Polynomial.finset_sum_coeff]
+  rw [Polynomial.comp_eq_sum_left, Polynomial.sum, Polynomial.finsetSum_coeff]
   have hterm : ∀ e ∈ G.support, (C (G.coeff e) * (X ^ 2) ^ e : L[X]).coeff (2 * d)
       = if e = d then G.coeff e else 0 := by
     intro e _
@@ -308,7 +308,7 @@ theorem ladder_explainer_fiber_of_closure (h2 : (2 : L) ≠ 0) (heven : 2 ∣ n)
       rw [hGcomp, natDegree_prod_of_monic _ _
         (fun t _ => monic_X_pow_sub_C t (by norm_num))]
       have hdd : ∀ t ∈ T, ((X : L[X]) ^ 2 - C t).natDegree = 2 := fun t _ =>
-        natDegree_X_pow_sub_C
+        natDegree_X_pow_sub_C _
       rw [Finset.sum_congr rfl hdd, Finset.sum_const, smul_eq_mul, hTcard]
       ring
     by_contra hne

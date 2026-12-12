@@ -206,7 +206,7 @@ theorem pair_conditions_surjective (dom : Fin n ↪ F) {k m : ℕ}
   have hpcoeff : ∀ d : ℕ, p.coeff d
       = ∑ j : Fin m, if k + 1 + (j : ℕ) = d then a j else 0 := by
     intro d
-    rw [hp, Polynomial.finset_sum_coeff]
+    rw [hp, Polynomial.finsetSum_coeff]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
     rcases eq_or_ne d (k + 1 + (j : ℕ)) with h | h
@@ -246,7 +246,7 @@ theorem pair_conditions_surjective (dom : Fin n ↪ F) {k m : ℕ}
   have hBcoeff_band : ∀ j : Fin m, B.coeff (k + 1 + (j : ℕ)) = b j := by
     intro j
     rw [hB, Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
-      if_neg (by omega), Polynomial.finset_sum_coeff]
+      if_neg (by omega), Polynomial.finsetSum_coeff]
     rw [Finset.sum_eq_single j]
     · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl]
       ring
@@ -259,7 +259,7 @@ theorem pair_conditions_surjective (dom : Fin n ↪ F) {k m : ℕ}
       exact absurd (Finset.mem_univ j) h
   have hBk : B.coeff k = -tv := by
     rw [hB, Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
-      if_pos rfl, Polynomial.finset_sum_coeff]
+      if_pos rfl, Polynomial.finsetSum_coeff]
     rw [Finset.sum_eq_zero fun j _ => by
       rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg (by omega)]
       ring]

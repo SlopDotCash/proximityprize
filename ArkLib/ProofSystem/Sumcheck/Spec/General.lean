@@ -18,9 +18,9 @@ underlying polynomials are represented using Mathlib's noncomputable types `Poly
 `MvPolynomial`. See `SingleRound.lean` for a single round of the protocol, and the definition of the
 sum-check relations.
 
-The oracle verifier computes only with the sent univariate messages.
-`Sumcheck.Impl.Computable.generalOracleProver` implements the honest prover with an exact
-refinement to the semantic protocol.
+The oracle verifier computes only with the sent univariate messages. The honest prover
+materializes semantic polynomial projections and is noncomputable. The executable Sum-check is the
+interaction-layer loop `Sumcheck.Summand.sumcheck`.
 
 ## Protocol Specification
 
@@ -200,10 +200,12 @@ private theorem messageOnlyRoundProgram_lift {α : Type}
       exact ih answer (hn answer)
 
 /-- Embed a round's message queries in the prefix of a sum-check transcript. -/
+@[simps -isSimp]
 def leftMessageQuery (rounds : ℕ) :
     QueryImpl [(SingleRound.pSpec R deg).Message]ₒ
-      (OracleComp [((SingleRound.pSpec R deg) ++ₚ pSpec R deg rounds).Message]ₒ) :=
-  fun ⟨i, q⟩ => by
+      (OracleComp [((SingleRound.pSpec R deg) ++ₚ pSpec R deg rounds).Message]ₒ) where
+  toFun
+  | ⟨i, q⟩ => by
     have hType : (SingleRound.pSpec R deg).Message i =
         ((SingleRound.pSpec R deg) ++ₚ pSpec R deg rounds).Message (MessageIdx.inl i) := by
       simp [MessageIdx.inl, ProtocolSpec.append, Fin.vappend_eq_append, Fin.append_left]
@@ -213,10 +215,12 @@ def leftMessageQuery (rounds : ℕ) :
         ⟨MessageIdx.inl i, point⟩)) q
 
 /-- Embed the remaining message queries in the suffix of a sum-check transcript. -/
+@[simps -isSimp]
 def rightMessageQuery (rounds : ℕ) :
     QueryImpl [(pSpec R deg rounds).Message]ₒ
-      (OracleComp [((SingleRound.pSpec R deg) ++ₚ pSpec R deg rounds).Message]ₒ) :=
-  fun ⟨i, q⟩ => by
+      (OracleComp [((SingleRound.pSpec R deg) ++ₚ pSpec R deg rounds).Message]ₒ) where
+  toFun
+  | ⟨i, q⟩ => by
     have hType : (pSpec R deg rounds).Message i =
         ((SingleRound.pSpec R deg) ++ₚ pSpec R deg rounds).Message (MessageIdx.inr i) := by
       simp [MessageIdx.inr, ProtocolSpec.append, Fin.vappend_eq_append, Fin.append_right]
@@ -377,6 +381,7 @@ def oracleVerifier : OracleVerifier oSpec (StatementRound R n 0) (OracleStatemen
     (oSpec + ([OracleStatement R n deg]ₒ + [(pSpec R deg n).Message]ₒ))
   outputOracle := .inl ⟨Function.Embedding.inl, fun _ => rfl, fun _ => HEq.rfl⟩
 
+omit [SampleableType R] in
 /-- The executable verifier has the same query program as sequential round verification. -/
 theorem oracleVerifier_verify_eq_seqCompose
     (stmt : StatementRound R n 0) (challenges : (pSpec R deg n).Challenges) :
@@ -387,6 +392,7 @@ theorem oracleVerifier_verify_eq_seqCompose
     (SingleRound.oracleVerifier R n deg D oSpec)
     (SingleRound.oracleVerifier_only_message_queries R n deg D oSpec) stmt challenges
 
+omit [SampleableType R] in
 /-- The full sum-check verifier queries only the univariate polynomials sent in
 the rounds.  It never queries the input multivariate polynomial. -/
 theorem sumcheck_verifier_no_inputPolynomial_queries
@@ -398,6 +404,7 @@ theorem sumcheck_verifier_no_inputPolynomial_queries
     (fun _ => OracleStatement R n deg) (SingleRound.oracleVerifier R n deg D oSpec)
     (SingleRound.oracleVerifier_only_message_queries R n deg D oSpec) stmt challenges
 
+omit [SampleableType R] in
 /-- Sum-check retains the original input polynomial as its output oracle. -/
 @[simp]
 private theorem seqCompose_materializeOutput
@@ -410,6 +417,7 @@ private theorem seqCompose_materializeOutput
     (OracleStatement R n deg) (SingleRound.oracleVerifier R n deg D oSpec)
     (fun _ _ _ _ => rfl) challenges oStmt messages
 
+omit [SampleableType R] in
 /-- Sum-check retains its original input polynomial as its output oracle. -/
 @[simp]
 theorem oracleVerifier_materializeOutput
@@ -417,6 +425,7 @@ theorem oracleVerifier_materializeOutput
     (oStmt : ∀ i, OracleStatement R n deg i) (messages : (pSpec R deg n).Messages) :
     (oracleVerifier R deg D n oSpec).materializeOutput challenges oStmt messages = oStmt := rfl
 
+omit [SampleableType R] in
 /-- Materializing the executable verifier agrees with sequential round verification. -/
 theorem oracleVerifier_toVerifier_eq_seqCompose :
     (oracleVerifier R deg D n oSpec).toVerifier =
@@ -428,8 +437,7 @@ theorem oracleVerifier_toVerifier_eq_seqCompose :
   congr 4
   exact oracleVerifier_verify_eq_seqCompose R deg D n oSpec stmt transcript.challenges
 
-/-- The sum-check reduction with semantic polynomial projection in its honest prover.
-`Sumcheck.Impl.Computable.generalOracleProver` supplies an executable refinement. -/
+/-- The sum-check reduction with semantic polynomial projection in its honest prover. -/
 @[reducible]
 noncomputable def reduction : Reduction oSpec
     (StatementRound R n 0 × ∀ i, OracleStatement R n deg i) Unit
@@ -441,8 +449,8 @@ noncomputable def reduction : Reduction oSpec
     (pSpec := fun _ => SingleRound.pSpec R deg)
     (SingleRound.reduction R n deg D oSpec)
 
-/-- The oracle sum-check reduction. Its semantic honest prover materializes polynomial projections;
-`Sumcheck.Impl.Computable.generalOracleProver` computes the same messages and outputs. -/
+/-- The oracle sum-check reduction. Its semantic honest prover materializes polynomial
+projections. -/
 @[reducible]
 noncomputable def oracleReduction : OracleReduction oSpec
     (StatementRound R n 0) (OracleStatement R n deg) Unit
@@ -459,11 +467,13 @@ lemma reduction_verifier_eq_verifier :
     (reduction R deg D n oSpec).verifier = verifier R deg D n oSpec := by
   rfl
 
+omit [SampleableType R] in
 @[simp]
 lemma oracleReduction_verifier_eq_oracleVerifier :
     (oracleReduction R deg D n oSpec).verifier = oracleVerifier R deg D n oSpec := by
   rfl
 
+omit [SampleableType R] in
 /-- Materializing the oracle protocol gives the ordinary sum-check reduction. -/
 @[simp]
 theorem oracleReduction_toReduction :

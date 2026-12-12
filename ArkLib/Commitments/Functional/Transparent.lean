@@ -45,7 +45,7 @@ namespace Commitment.Transparent
 abbrev openingPSpec : ProtocolSpec 1 := ⟨!v[.P_to_V], !v[Unit]⟩
 
 variable {ι : Type} [DecidableEq ι] {oSpec : OracleSpec ι}
-    {Data : Type} [O : OracleInterface Data] [∀ q : O.Query, DecidableEq (O.Response q)]
+    {Data : Type} [O : OracleInterface Data] [responseEq : ∀ q : O.Query, DecidableEq (O.Response q)]
 
 /-- The transparent commitment scheme over data type `Data` with oracle interface `O`.
 
@@ -71,7 +71,8 @@ def transparentScheme :
       output := fun _ => return (true, ())
     }
     verifier := {
-      verify := fun ⟨cm, q, y⟩ _ => return (decide (OracleInterface.answer cm q = y))
+      verify := fun ⟨cm, q, y⟩ _ =>
+        return (@decide (O.answer cm q = y) (responseEq q _ _))
     }
   }
 
@@ -91,7 +92,7 @@ theorem opening_verify (keys : Unit × Unit) (cm : Data) (q : O.Query) (y : O.Re
     (tr : openingPSpec.FullTranscript) :
     ((transparentScheme (oSpec := oSpec) (Data := Data)).opening keys).verifier.verify
         (cm, ⟨q, y⟩) tr
-      = (pure (decide (OracleInterface.answer cm q = y)) :
+      = (pure (@decide (O.answer cm q = y) (responseEq q _ _)) :
           OptionT (OracleComp oSpec) Bool) := rfl
 
 section Correctness
@@ -124,32 +125,14 @@ theorem transparentScheme_perfectCorrectness :
   rw [transparentScheme_commit, mem_support_pure_iff] at hcommit
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj hcommit
   -- The opening is prover-first (a single P→V message).
-  haveI : ProverOnly (openingPSpec) := { prover_first' := by simp }
+  have : ProverOnly openingPSpec := { prover_first' := by simp }
   rw [Reduction.run_of_prover_first] at hx
   simp only [OptionT.run_bind, OptionT.run_pure] at hx
   -- The honest opening verifier accepts: it re-evaluates the oracle on the committed data, which
   -- reproduces the claimed response by reflexivity (`decide (x = x) = true`).
-  simp only [Option.elimM] at hx
-  rw [mem_support_bind_iff] at hx
-  obtain ⟨msgOpt, hmsgOpt, hx⟩ := hx
-  simp at hmsgOpt
-  subst msgOpt
-  dsimp only [Option.elim] at hx
-  rw [mem_support_bind_iff] at hx
-  obtain ⟨outputOpt, houtputOpt, hx⟩ := hx
-  simp at houtputOpt
-  subst outputOpt
-  dsimp only [Option.elim] at hx
-  rw [mem_support_bind_iff] at hx
-  obtain ⟨verifierOpt, hverifierOpt, hx⟩ := hx
-  simp [transparentScheme] at hverifierOpt
-  subst verifierOpt
-  simp only [Option.getM_some] at hx
-  rw [mem_support_bind_iff] at hx
-  obtain ⟨verdict, hverdict, hx⟩ := hx
-  simp at hverdict
-  subst verdict
-  simp at hx
+  simp only [transparentScheme, Option.elimM, OptionT.run_pure, liftM_pure, pure_bind,
+    Option.elim, Option.getM_some, support_pure,
+    Set.mem_singleton_iff] at hx
   subst x
   simp [acceptRejectRel]
 

@@ -40,7 +40,7 @@ variable {ν n r k : ℕ} {ζ lam : L} {dom : Fin n ↪ L}
 theorem coeff_comp_X_sq_odd (G : L[X]) (d : ℕ) :
     (G.comp (X ^ 2)).coeff (2 * d + 1) = 0 := by
   classical
-  rw [Polynomial.comp_eq_sum_left, Polynomial.sum, Polynomial.finset_sum_coeff]
+  rw [Polynomial.comp_eq_sum_left, Polynomial.sum, Polynomial.finsetSum_coeff]
   refine Finset.sum_eq_zero fun e _ => ?_
   rw [← pow_mul, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
   have : ¬ (2 * d + 1 = 2 * e) := by omega
@@ -80,7 +80,7 @@ theorem ladderFibreCodeword_mem (hr : 1 ≤ r) (hk1 : 1 ≤ k) (hk : 2 * r - 3 �
   have hGcnat : Gc.natDegree = 2 * r := by
     rw [hGccomp, natDegree_prod_of_monic _ _ (fun t _ => monic_X_pow_sub_C t (by norm_num))]
     have hdd : ∀ t ∈ T, ((X : L[X]) ^ 2 - C t).natDegree = 2 := fun t _ =>
-      natDegree_X_pow_sub_C
+      natDegree_X_pow_sub_C _
     rw [Finset.sum_congr rfl hdd, Finset.sum_const, smul_eq_mul, hTcard]; ring
   have hGcmon : Gc.Monic := by
     rw [hGccomp]; exact monic_prod_of_monic _ _ fun t _ => monic_X_pow_sub_C t (by norm_num)

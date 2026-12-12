@@ -10,6 +10,8 @@ import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Preliminaries
 import ArkLib.Extensions.OracleReduction.FiatShamir.Basic
 import ArkLib.OracleReduction.FiatShamir.SingleSalt
 
+open LegacyDuplex
+
 /-!
 # Duplex Sponge Fiat-Shamir
 
@@ -85,19 +87,19 @@ end EncodedMessagesBefore
 
 /-- Codec class for CO25 Definition 4.1.
 
-`Codec pSpec U` is the generic-parameter carrier for everything DSFS needs about a
+`LegacyCodec pSpec U` is the generic-parameter carrier for everything DSFS needs about a
 protocol's per-round encoder/decoder: per-round vector sizes, the encoder, its injectivity proof,
 the decoder, the per-round decoder bias `ε_cdc`, and the per-round preimage sampler.
 
 It extends the `U`-independent size classes `HasMessageSize` / `HasChallengeSize`, and projects
 to per-index `Serialize` / `Deserialize` / `Serialize.IsInjective` instances via the projection
 instances below. Downstream consumers (the Section 5 trace/prover transforms) take a single
-`[Codec pSpec U]` instance; the projection instances discharge incidental `[Serialize ...]` /
+`[LegacyCodec pSpec U]` instance; the projection instances discharge incidental `[Serialize ...]` /
 `[Deserialize ...]` requirements at use sites with a *named* index.
 
 We account for decoding imperfection by tracking **decoding biases**: a codec has bias `ε_cdc` if,
 for every challenge round `i`, `ψ_i : Σ^{ℓ_V(i)} → M_{V, i}` is `ε_{cdc, i}`-biased. -/
-class Codec {n : ℕ} (pSpec : ProtocolSpec n) (U : Type)
+class LegacyCodec {n : ℕ} (pSpec : ProtocolSpec n) (U : Type)
     extends HasMessageSize pSpec, HasChallengeSize pSpec where
   /-- `φᵢ : Message i → Σ^{ℓ_P(i)}` — message encoder (CO25 Def. 4.1). -/
   encode : (i : pSpec.MessageIdx) → pSpec.Message i → Vector U (messageSize i)
@@ -133,24 +135,24 @@ class Codec {n : ℕ} (pSpec : ProtocolSpec n) (U : Type)
     ∀ (i : pSpec.ChallengeIdx) (c : pSpec.Challenge i) (v : Vector U (challengeSize i)),
       v ∈ support (sampleChallengePreimage i c) → decode i v = c
 
-namespace Codec
+namespace LegacyCodec
 
 variable {n : ℕ} {pSpec : ProtocolSpec n} {U : Type}
 
-instance (priority := high) instSerializeMessage [c : Codec pSpec U] (i : pSpec.MessageIdx) :
+instance (priority := high) instSerializeMessage [c : LegacyCodec pSpec U] (i : pSpec.MessageIdx) :
     Serialize (pSpec.Message i) (Vector U (messageSize i)) where
   serialize := c.encode i
 
-instance (priority := high) instSerializeMessageInjective [c : Codec pSpec U]
+instance (priority := high) instSerializeMessageInjective [c : LegacyCodec pSpec U]
     (i : pSpec.MessageIdx) :
     Serialize.IsInjective (pSpec.Message i) (Vector U (messageSize i)) where
   serialize_inj := c.encode_injective i
 
-instance (priority := high) instDeserializeChallenge [c : Codec pSpec U] (i : pSpec.ChallengeIdx) :
+instance (priority := high) instDeserializeChallenge [c : LegacyCodec pSpec U] (i : pSpec.ChallengeIdx) :
     Deserialize (pSpec.Challenge i) (Vector U (challengeSize i)) where
   deserialize := c.decode i
 
-/-- hax-pipeline constructor: assemble a `Codec` from external `Serialize`/`Deserialize`
+/-- hax-pipeline constructor: assemble a `LegacyCodec` from external `Serialize`/`Deserialize`
     instances supplied by Rust→hax extraction, plus the math-side metadata. `decodingBias` is
     derived from `[decChalUniform]`'s `ε` field; no separate bias parameter is needed. The
     supplied `sampler` must come with `samplerSound`, the support-soundness law
@@ -167,7 +169,7 @@ def mk' {n : ℕ} (pSpec : ProtocolSpec n) (U : Type)
     (sampler : (i : pSpec.ChallengeIdx) → pSpec.Challenge i → ProbComp (Vector U (cSize i)))
     (samplerSound : ∀ (i : pSpec.ChallengeIdx) (c : pSpec.Challenge i) (v : Vector U (cSize i)),
       v ∈ support (sampler i c) → (decChal i).deserialize v = c) :
-    Codec pSpec U where
+    LegacyCodec pSpec U where
   messageSize := mSize
   challengeSize := cSize
   encode := fun i => (serMsg i).serialize
@@ -185,19 +187,19 @@ def mk' {n : ℕ} (pSpec : ProtocolSpec n) (U : Type)
 
 /-- Backwards-compatible wrapper class for the codec semantic laws (CO25 Definition 4.1).
 
-The semantic obligations now live directly inside the `Codec` class fields (`decode_isBiased`,
-`decode_surjective`), so `IsLawful` is satisfied automatically for any `Codec`. It is retained as a
+The semantic obligations now live directly inside the `LegacyCodec` class fields (`decode_isBiased`,
+`decode_surjective`), so `IsLawful` is satisfied automatically for any `LegacyCodec`. It is retained as a
 `Prop` alias so the paper-facing `LawfulCodec` alias in `DuplexSponge/Basic.lean` keeps
 resolving. -/
-class IsLawful [c : Codec pSpec U] : Prop where
+class IsLawful [c : LegacyCodec pSpec U] : Prop where
   decode_surjective : ∀ i, Function.Surjective (c.decode i) := c.decode_surjective
 
-instance instIsLawful [c : Codec pSpec U] : ProtocolSpec.Codec.IsLawful (c := c) where
+instance instIsLawful [c : LegacyCodec pSpec U] : ProtocolSpec.LegacyCodec.IsLawful (c := c) where
   decode_surjective := c.decode_surjective
 
 /-- A lawful codec's decoder is close to uniform with bias `decodingBias`, derived from the
 `decode_isBiased` field. Provides `Deserialize.PMFCloseToUniform` at use sites needing it. -/
-instance instDeserializeCloseToUniform [c : Codec pSpec U]
+instance instDeserializeCloseToUniform [c : LegacyCodec pSpec U]
     [∀ i, Fintype (Vector U (c.challengeSize i))] [∀ i, Nonempty (Vector U (c.challengeSize i))]
     [∀ i, Fintype (pSpec.Challenge i)] [∀ i, Nonempty (pSpec.Challenge i)] :
     ∀ i, Deserialize.PMFCloseToUniform (pSpec.Challenge i) (Vector U (c.challengeSize i)) := by
@@ -205,7 +207,7 @@ instance instDeserializeCloseToUniform [c : Codec pSpec U]
   refine ⟨c.decodingBias i, ?_⟩
   exact c.decode_isBiased i
 
-end Codec
+end LegacyCodec
 
 variable (StmtIn : Type) {n : ℕ} (pSpec : ProtocolSpec n)
     {U : Type} [SpongeUnit U] [SpongeSize]
@@ -288,8 +290,8 @@ def gSpecInterface
   { Query :=
       StmtIn × Vector U δ ×
         pSpec.EncodedMessagesBefore U i.1.castSucc
-    toOC.spec := fun _ => Vector U (challengeSize (pSpec := pSpec) i)
-    toOC.impl := fun _ => read }
+    spec := fun _ => Vector U (challengeSize (pSpec := pSpec) i)
+    answer value _ := value }
 
 /-- Oracle family for the `gᵢ` queries in Section 5.8 `Hyb₁`. -/
 @[inline, reducible]
@@ -316,8 +318,8 @@ def eSpecInterface
   { Query :=
       StmtIn × Vector U δ ×
         pSpec.EncodedMessagesBefore U i.1.castSucc
-    toOC.spec := fun _ => pSpec.Challenge i
-    toOC.impl := fun _ => read }
+    spec := fun _ => pSpec.Challenge i
+    answer value _ := value }
 
 /-- Oracle family for the `eᵢ` queries in Section 5.8 `Hyb₂`. -/
 @[inline, reducible]
@@ -454,8 +456,8 @@ abbrev SaltedProof (δ : Nat) := Vector U δ × pSpec.Messages
 /-- Auxiliary function for deriving the transcript up to round `k` from the (full) messages, via
   querying the permutation oracle for the challenges.
 
-  This is used to define `deriveTranscriptDSFS`. -/
-def deriveTranscriptDSFSAux {ι : Type} {oSpec : OracleSpec ι} {StmtIn : Type}
+  This is used to define `deriveTranscriptLegacyDSFS`. -/
+def deriveTranscriptLegacyDSFSAux {ι : Type} {oSpec : OracleSpec ι} {StmtIn : Type}
     (sponge : CanonicalDuplexSponge U)
     (messages : pSpec.Messages) (i : Fin (n + 1)) :
       OracleComp (oSpec + duplexSpongeChallengeOracle StmtIn U)
@@ -481,12 +483,12 @@ def deriveTranscriptDSFSAux {ι : Type} {oSpec : OracleSpec ι} {StmtIn : Type}
     the duplex sponge.
 
   Returns the final state of the duplex sponge and the full transcript -/
-def deriveTranscriptDSFS {ι : Type} {oSpec : OracleSpec ι} {StmtIn : Type}
+def deriveTranscriptLegacyDSFS {ι : Type} {oSpec : OracleSpec ι} {StmtIn : Type}
     (stmtIn : StmtIn) (messages : pSpec.Messages) :
     OracleComp (oSpec + duplexSpongeChallengeOracle StmtIn U)
       (CanonicalDuplexSponge U × pSpec.FullTranscript) := do
   let sponge ← liftM (DuplexSponge.start stmtIn)
-  deriveTranscriptDSFSAux sponge messages (Fin.last n)
+  deriveTranscriptLegacyDSFSAux sponge messages (Fin.last n)
 
 /-- Derive the full transcript for the salted DSFS wrapper from CO25 Construction 4.3.
 
@@ -498,7 +500,7 @@ def deriveTranscriptDSFSSalted {ι : Type} {oSpec : OracleSpec ι} {StmtIn : Typ
       (CanonicalDuplexSponge U × pSpec.FullTranscript) := do
   let sponge ← liftM (DuplexSponge.start stmtIn)
   let saltedSponge ← liftM (DuplexSponge.absorb sponge salt.toList)
-  deriveTranscriptDSFSAux saltedSponge messages (Fin.last n)
+  deriveTranscriptLegacyDSFSAux saltedSponge messages (Fin.last n)
 
 end Messages
 
@@ -512,7 +514,7 @@ Prover's function for processing the next round, given the current result of the
 This is modified for Fiat-Shamir, where we only accumulate the messages and not the challenges.
 -/
 @[inline, specialize]
-def Prover.processRoundDSFS [∀ i, VCVCompatible (pSpec.Challenge i)]
+def Prover.processRoundLegacyDSFS [∀ i, VCVCompatible (pSpec.Challenge i)]
     (j : Fin n)
     (prover : Prover oSpec StmtIn WitIn StmtOut WitOut pSpec)
     (currentResult : OracleComp (oSpec + duplexSpongeChallengeOracle StmtIn U)
@@ -545,7 +547,7 @@ Run the prover in an interactive reduction up to round index `i`, via first inpu
   to round `i`, and the prover's state after round `i`.
 -/
 @[inline, specialize]
-def Prover.runToRoundDSFS [∀ i, VCVCompatible (pSpec.Challenge i)] (i : Fin (n + 1))
+def Prover.runToRoundLegacyDSFS [∀ i, VCVCompatible (pSpec.Challenge i)] (i : Fin (n + 1))
     (stmt : StmtIn) (prover : Prover oSpec StmtIn WitIn StmtOut WitOut pSpec)
     (state : prover.PrvState 0) :
         OracleComp (oSpec + duplexSpongeChallengeOracle StmtIn U)
@@ -557,7 +559,7 @@ def Prover.runToRoundDSFS [∀ i, VCVCompatible (pSpec.Challenge i)] (i : Fin (n
       let sponge ← liftM (DuplexSponge.start stmt)
       return ⟨default, sponge, state⟩
     )
-    (prover.processRoundDSFS)
+    (prover.processRoundLegacyDSFS)
     i
 
 /-- Run the prover up to round `i` for the salted DSFS wrapper from CO25 Construction 4.3. -/
@@ -574,11 +576,11 @@ def Prover.runToRoundDSFSSalted [∀ i, VCVCompatible (pSpec.Challenge i)] {δ :
       let saltedSponge ← liftM (DuplexSponge.absorb sponge salt.toList)
       return ⟨default, saltedSponge, state⟩
     )
-    (prover.processRoundDSFS)
+    (prover.processRoundLegacyDSFS)
     i
 
 /-- The duplex sponge Fiat-Shamir transformation for the prover. -/
-def Prover.duplexSpongeFiatShamir (P : Prover oSpec StmtIn WitIn StmtOut WitOut pSpec) :
+def Prover.legacyDuplexSpongeFiatShamir (P : Prover oSpec StmtIn WitIn StmtOut WitOut pSpec) :
     NonInteractiveProver (∀ i, pSpec.Message i) (oSpec + duplexSpongeChallengeOracle StmtIn U)
       StmtIn WitIn StmtOut WitOut where
   PrvState := fun i => match i with
@@ -587,7 +589,7 @@ def Prover.duplexSpongeFiatShamir (P : Prover oSpec StmtIn WitIn StmtOut WitOut 
   input := fun ctx => ⟨ctx.1, P.input ctx⟩
   -- Compute the messages to send via the modified `runToRoundFS`
   sendMessage | ⟨0, _⟩ => fun ⟨stmtIn, state⟩ => do
-    let ⟨messages, _, state⟩ ← P.runToRoundDSFS (Fin.last n) stmtIn state
+    let ⟨messages, _, state⟩ ← P.runToRoundLegacyDSFS (Fin.last n) stmtIn state
     return ⟨messages, state⟩
   -- This function is never invoked so we apply the elimination principle
   receiveChallenge | ⟨0, h⟩ => nomatch h
@@ -624,14 +626,14 @@ def Prover.duplexSpongeFiatShamirSaltedRandom {δ : Nat}
   P.duplexSpongeFiatShamirSalted (U := U) (uniformSalt (oSpec := oSpec) (U := U) (δ := δ))
 
 /-- The duplex sponge Fiat-Shamir transformation for the verifier. -/
-def Verifier.duplexSpongeFiatShamir (V : Verifier oSpec StmtIn StmtOut pSpec) :
+def Verifier.legacyDuplexSpongeFiatShamir (V : Verifier oSpec StmtIn StmtOut pSpec) :
     NonInteractiveVerifier (∀ i, pSpec.Message i) (oSpec + duplexSpongeChallengeOracle StmtIn U)
       StmtIn StmtOut where
   verify := fun stmtIn proof => do
     -- Get the messages from the non-interactive proof
     let messages : pSpec.Messages := proof 0
     -- Derive the full transcript based on the messages and the sponge
-    let ⟨_, transcript⟩ ← (messages.deriveTranscriptDSFS (oSpec := oSpec) (U := U) stmtIn)
+    let ⟨_, transcript⟩ ← (messages.deriveTranscriptLegacyDSFS (oSpec := oSpec) (U := U) stmtIn)
     let v ← (V.verify stmtIn transcript).run
     v.getM
 
@@ -649,11 +651,11 @@ def Verifier.duplexSpongeFiatShamirSalted {δ : Nat}
 
 /-- The duplex sponge Fiat-Shamir transformation for an (interactive) reduction, which consists of
   applying the duplex sponge Fiat-Shamir transformation to both the prover and the verifier. -/
-def Reduction.duplexSpongeFiatShamir (R : Reduction oSpec StmtIn WitIn StmtOut WitOut pSpec) :
+def Reduction.legacyDuplexSpongeFiatShamir (R : Reduction oSpec StmtIn WitIn StmtOut WitOut pSpec) :
     NonInteractiveReduction (∀ i, pSpec.Message i) (oSpec + duplexSpongeChallengeOracle StmtIn U)
       StmtIn WitIn StmtOut WitOut where
-  prover := R.prover.duplexSpongeFiatShamir
-  verifier := R.verifier.duplexSpongeFiatShamir
+  prover := R.prover.legacyDuplexSpongeFiatShamir
+  verifier := R.verifier.legacyDuplexSpongeFiatShamir
 
 /-- The paper-facing salted duplex-sponge Fiat-Shamir transformation from CO25 Construction 4.3.
 
@@ -682,7 +684,7 @@ def Reduction.duplexSpongeFiatShamirSaltedRandom {δ : Nat}
 
 These top-level types feed CO25 §5.4–5.8 (the trace/prover transforms). They are kept here, next
 to the salted DSFS surfaces above, because the Section 5 files (`TraceTransform`, `ProverTransform`)
-all take `[Codec pSpec U]` and reuse the same `gSpec`/`UnitSampleM` shapes. -/
+all take `[LegacyCodec pSpec U]` and reuse the same `gSpec`/`UnitSampleM` shapes. -/
 
 /-- Proof-string format for the salted DSFS surface (`τ` plus prover messages). -/
 abbrev DSSaltedProof {n : ℕ} (pSpec : ProtocolSpec n) (U : Type) (δ : Nat) :=
@@ -714,7 +716,7 @@ variable {ι : Type} {oSpec : OracleSpec ι}
   {n : ℕ} {pSpec : ProtocolSpec n}
   {StmtIn : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   {δ : Nat}
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
 
 /-- CO25 §5.4 — External challenge-oracle family augmented with the auxiliary sampling oracles.
 

@@ -89,7 +89,7 @@ the coefficient of the size-graded sum (which `Z_closed_form` shows equals `(1+X
 theorem Z_coeff_eq_choose (p j : ℕ) (hj : j ≤ p) :
     ((1 + Polynomial.X ^ 2 : Polynomial ℤ) ^ p).coeff (2 * j) = (Nat.choose p j : ℤ) := by
   rw [← Z_closed_form p]
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   -- coeff (2j) of  Σ_i C(p,i) X^{2i}  = C(p,j), all other terms have coeff 0 at 2j.
   rw [Finset.sum_eq_single j]
   · rw [Polynomial.coeff_natCast_mul]

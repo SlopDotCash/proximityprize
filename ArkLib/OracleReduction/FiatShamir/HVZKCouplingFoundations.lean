@@ -44,7 +44,7 @@ the ambient state), exactly mirroring the interactive `challengeQueryImpl`. -/
 @[reducible, inline, specialize]
 def fsChallengeUniformImpl :
     QueryImpl (fsChallengeOracle StmtIn pSpec) (StateT σ ProbComp) :=
-  fun q => fun s => (fun c => (c, s)) <$> ($ᵗ (pSpec.Challenge q.1))
+  ⟨fun q => fun s => (fun c => (c, s)) <$> ($ᵗ (pSpec.Challenge q.1))⟩
 
 /-- Under the canonical uniform FS implementation, simulating a single challenge-oracle query is a
 fresh uniform sample of the challenge type, leaving the ambient state unchanged. The HVZK analogue
@@ -64,7 +64,7 @@ theorem simulateQ_addLift_fsChallengeUniform_query_run
           OracleQuery (oSpec + fsChallengeOracle StmtIn pSpec)
             ((fsChallengeOracle StmtIn pSpec).Range q)) from rfl,
     simulateQ_query]
-  simp [OracleQuery.liftM_add_right_def, QueryImpl.addLift_def, QueryImpl.liftTarget_self]
+  simp [QueryImpl.addLift_def, QueryImpl.liftTarget_self]
 
 /-- Interactive analogue: under `impl.addLift challengeQueryImpl`, simulating a single challenge
 query is a fresh uniform sample of the challenge type, leaving the ambient state unchanged. This
@@ -82,7 +82,8 @@ theorem simulateQ_addLift_challengeQueryImpl_query_run
       = liftM (liftM (OracleSpec.query q) :
           OracleQuery (oSpec + [pSpec.Challenge]ₒ) (([pSpec.Challenge]ₒ).Range q)) from rfl,
     simulateQ_query]
-  simp [OracleQuery.liftM_add_right_def, QueryImpl.addLift_def, QueryImpl.liftTarget_self]
+  simp [QueryImpl.addLift_def, QueryImpl.liftTarget_self]
+  exact (map_eq_pure_bind (fun c => (c, s)) (challengeQueryImpl (pSpec := pSpec) q)).symm
 
 /-- `getChallenge`-form of the interactive challenge atom, matching exactly the `liftM (getChallenge
 i)` shape that `Prover.processRound` draws at a V_to_P round (so it rewrites the coupling goal

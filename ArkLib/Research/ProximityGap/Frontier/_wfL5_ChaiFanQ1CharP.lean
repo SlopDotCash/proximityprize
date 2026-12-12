@@ -82,7 +82,7 @@ theorem chaiFan_Q1_charP_degree_atom {F : Type*} [Field F] {μ : F}
   obtain ⟨j₀, hj₀⟩ := hcontra
   have hPcoeff : ∀ k : Fin m, P.coeff (k : ℕ) = c k := by
     intro k
-    rw [hP, finset_sum_coeff]
+    rw [hP, finsetSum_coeff]
     rw [Finset.sum_eq_single k]
     · simp [coeff_C_mul, coeff_X_pow]
     · intro b _ hbk

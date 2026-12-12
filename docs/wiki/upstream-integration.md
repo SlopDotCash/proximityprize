@@ -5,9 +5,67 @@
 Upstream code is read-only as a publishing destination: all branches and pull requests from
 this project belong to `SlopDotCash/proximityprize`.
 
+## December intake
+
+The [open pull request review](../../scripts/integration/arklib-pr-review-2026-12-12.json)
+records source heads, merge bases and dependencies. The [fork review](arklib-fork-review-2026-12-12.md)
+links all 143 repositories to their recent work. These ledgers distinguish the port candidates
+from other branches, including drafts with unsupported assumptions or mismatched dependency pins.
+A source branch check only covers the listed source revision.
+
+The 25 open ArkLib PRs contributed code from 18 heads. The linked inventory names
+the acceptance clients and the assumptions on each port. These include the
+one-block finder, the NARG replay construction, KZG and Merkle binding, Henselian
+uniqueness, GKR wiring and WHIR folding. The duplex compiler, table simulations,
+capacity bound and codec tests check parts of the Fiat–Shamir argument. The full
+adaptive security statement requires more than those parts. The multi-block finder
+requires a different VCVio dependency. The rank-2 and rank-3 MCA results already
+have downstream owners.
+
+The new measure API uses `Measure.statDist` for the supremum over measurable events.
+For probability measures, Mathlib's total variation is twice that quantity. The
+[PMF compatibility proof](../../ArkLib/Compatibility/PMFTotalVariation.lean) derives
+the half-L1 formula for this case. Keep the event-based distance for games with
+unequal total mass.
+
+### Reviewing historical import mappings
+
+`python3 scripts/integration/remap_downstream_imports.py --check` lists possible
+rewrites from the historical extraction receipt. The receipt predates current
+canonical proofs. A matching name alone cannot determine which declarations a
+caller uses. Review the diff and build the affected callers before keeping a
+rewrite. In particular, an extension imports its canonical counterpart to get
+the shared API. Both scan and write modes preserve that edge to avoid a
+self-import. Use `./scripts/check-imports.sh` for the current library graph,
+the generated umbrellas and the production boundary.
+
+### Coexisting declarations
+
+- The [state-restoration client](../../ArkLib/Tests/Compatibility/StateRestorationGames.lean)
+  imports the current salted game with private coins and the previous transcript game.
+  The latter uses `Prover.LegacyStateRestoration`, `Verifier.LegacyStateRestoration` and
+  `legacySrSoundnessGame`. A claim about one game requires an explicit transfer to the other.
+- The [duplex client](../../ArkLib/Tests/Compatibility/DuplexSponge.lean) imports the new
+  type-indexed size and the original `LegacyDuplex.SpongeSize` together. It proves equality
+  of capacities when width and rate match.
+- `ReedSolomon.exists_johnson_curve_exactPowerAgreement_closed` is the canonical weak upper
+  bound. The extension's `exists_johnson_curve_exactPowerAgreement_lt_closed` gives the strict
+  inequality with the positive curve-degree and agreement hypotheses.
+- Shared bitwise, array, polynomial basis, Frobenius, Finsupp and multivariate declarations
+  come from the pinned CompPoly package. The previous raw-array adapter is
+  `Polynomial.toUniPoly`. The name `Polynomial.toImpl` belongs to CompPoly.
+
+### Kernel validation
+
+Scheduled and manually dispatched CI builds run `lake env leanchecker --fresh ArkLib`
+after compiling the canonical library. This replays its declarations and imports in a fresh
+kernel environment. The separate axiom sweep checks for proof admissions.
+
 ## Source ownership
 
-The November synchronization pins `31ff7ddf`, including the completed upstream Spartan and
+The December synchronization uses the [12 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/82e165bb976f2f970d2c300b0ec6ba93c1bef1e4) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
+
+The November synchronization pinned `31ff7ddf`, including the completed upstream Spartan and
 Plonk protocols, measured extraction, and updated coding-theory APIs. It retains the
 coefficient-universe adaptation in `SplitFold`. Upstream now supplies the bivariate universe
 generalization and the Plonk wiring permutation. The intake ledger records the previous
@@ -28,8 +86,15 @@ downstream provenance, and reviewed content hash in the inventory's `downstream_
 The source checker accepts only those exact reviewed contents. Remove discharged debt from
 the admission baselines only after the kernel audit confirms the improvement.
 
-The upstream kernel baseline lists five solicited declarations. The source census pins the four
-written proof holes underlying them to the exact upstream blobs. Upstream also proved the tuple
+The November kernel baseline listed five solicited declarations with four source holes. The December
+[upstream kernel audit](https://github.com/Verified-zkEVM/ArkLib/actions/runs/48953118990/job/150564772377)
+passed on the pinned commit. The random linear, extension field and random domain results now
+have proofs. The near-capacity existence result changed its statement. The new `_of_prime` and
+`_of_primes` theorems require a supply of suitable primes. They leave the original unconditional
+existence question open. All three affected modules and their transitive imports match the audited
+upstream sources. The local kernel sweep checks the merged package separately.
+
+Upstream also proved the tuple
 identities that previously had byte-pinned `True` stubs.
 
 The [higher-universe polynomial client](../../ArkLib/Tests/Compatibility/PolynomialUniverses.lean)
@@ -374,8 +439,8 @@ are therefore unsatisfiable for an error below one at those parameters. At error
 above, a success-probability bound follows from the ordinary upper bound of one. The
 formal results concern unrestricted concrete-group functions. Efficient adversaries and
 generic-group encodings require separate hardness arguments.
-[Evaluation binding](../../ArkLib/Commitments/Functional/KZG/Binding.lean) ·
-[Function binding](../../ArkLib/Commitments/Functional/KZG/FunctionBinding/Basic.lean)
+[Evaluation binding](../../ArkLib/Commitments/Functional/KZG/EvaluationBinding.lean) ·
+[Function binding](../../ArkLib/Commitments/Functional/KZG/FunctionBinding/Reduction.lean)
 
 ## Integrating another upstream snapshot
 

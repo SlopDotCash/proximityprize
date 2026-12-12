@@ -25,7 +25,13 @@ class ValidateSpacedAuditModule(unittest.TestCase):
             shutil.copy2(Path(__file__).resolve().parents[1] / "validate.sh",
                          scripts / "validate.sh")
             (scripts / "check-layout.py").write_text("")
-            for name in ("check-imports.sh", "test-retiredsweep.sh",
+            (scripts / "check-kernel-bypass.py").write_text("")
+            clients = root / "ArkLib" / "Tests"
+            clients.mkdir(parents=True)
+            (clients / "Example.lean").write_text("def main : IO Unit := pure ()\n")
+            (clients / "Skip.lean").write_text("def mainCandidates : Nat := 0\n")
+            subprocess.run(["git", "add", "ArkLib/Tests"], cwd=root, check=True)
+            for name in ("check-imports.sh", "test-retiredsweep.sh", "test-universe-rule.sh",
                          "test-lint-plugin.sh", "test-build-timing-report.sh"):
                 stub = scripts / name
                 stub.write_text("#!/usr/bin/env bash\nexit 0\n")
@@ -39,6 +45,7 @@ class ValidateSpacedAuditModule(unittest.TestCase):
             lake.chmod(0o755)
             bindir = root / "bin"
             bindir.mkdir()
+            shutil.copy2(lake, bindir / "lake")
             uv = bindir / "uv"
             uv.write_text(
                 "#!/usr/bin/env bash\n"

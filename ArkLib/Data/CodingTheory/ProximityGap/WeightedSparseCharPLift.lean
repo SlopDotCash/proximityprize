@@ -49,7 +49,7 @@ theorem eval_weightedSparse_castMap {K : Type*} [Field K] (ζ : K) {k : ℕ}
     (m : Fin k → ℤ) (e : Fin k → ℕ) :
     ((weightedSparse m e).map (Int.castRingHom K)).eval ζ
       = ∑ i : Fin k, ((m i : K)) * ζ ^ (e i) := by
-  rw [weightedSparse, Polynomial.map_sum, eval_finset_sum]
+  rw [weightedSparse, Polynomial.map_sum, eval_finsetSum]
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_pow, Polynomial.map_X,
     eval_mul, eval_C, eval_pow, eval_X]

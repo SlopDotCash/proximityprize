@@ -70,7 +70,7 @@ example {n : ℕ} (f : 𝔽[X]) [inst : NeZero n] :
         (Polynomial.X ^ i.1) *
           Polynomial.eval₂ Polynomial.C (Polynomial.X ^ n) (split f n i) := by
   ext e
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   have h₀ {b e : ℕ} {f : 𝔽[X]} : (X ^ b * f).coeff e = if e < b then 0 else f.coeff (e - b) := by
     rw [Polynomial.coeff_X_pow_mul' f b e]
     aesop

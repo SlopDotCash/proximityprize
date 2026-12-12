@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lemma512Honest
 
+open LegacyDuplex
+
 /-!
 # #316 — Duplex-Sponge Fiat-Shamir: the hash half of the M2c honest timing residual
 (CO25 Lemma 5.16, `E_{time,h}` side: `¬E(tr) → ¬E_time_h_honest(tr, s, S)`).

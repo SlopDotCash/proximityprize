@@ -621,7 +621,7 @@ theorem whirChecked_rbrKnowledgeSoundness_of_flipBound (δ ε : ℝ≥0)
               F).Challenge]ₒ'challengeOracleInterface).QueryLog =>
           ¬ whirChainClosePred P d (m0 := m0) δ
             (finalRandomnessChallengeIdx P d).1.castSucc stmtIn x.1) (do
-          (simulateQ (QueryImpl.addLift (isEmptyElim : QueryImpl []ₒ (StateT Unit ProbComp))
+          (simulateQ (QueryImpl.addLift (⟨isEmptyElim⟩ : QueryImpl []ₒ (StateT Unit ProbComp))
               challengeQueryImpl : QueryImpl _ (StateT Unit ProbComp))
             (do
               let ⟨⟨transcript, _⟩, proveQueryLog⟩ ←
@@ -632,12 +632,12 @@ theorem whirChecked_rbrKnowledgeSoundness_of_flipBound (δ ε : ℝ≥0)
                   (finalRandomnessChallengeIdx P d)) _
               return (transcript, challenge, proveQueryLog))).run'
             (← (pure () : ProbComp Unit))) ≤ (ε : ℝ≥0∞)) :
-    OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) isEmptyElim
+    OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) ⟨isEmptyElim⟩
       (whirRelation m0 (P.φ 0) δ)
       (paperTranscriptOracleVerifier P d (whirVerifyChecked P d))
       (fun i => if i = finalRandomnessChallengeIdx P d then ε else 0) := by
   unfold OracleProof.rbrKnowledgeSoundnessAveraged OracleVerifier.rbrKnowledgeSoundnessAveraged
-  exact ThresholdKSF.rbrKnowledgeSoundness_of_flipBound (pure ()) isEmptyElim
+  exact ThresholdKSF.rbrKnowledgeSoundness_of_flipBound (pure ()) ⟨isEmptyElim⟩
     ((paperTranscriptOracleVerifier P d (whirVerifyChecked P d)).toVerifier
       (Oₛₒ := fun i : Empty => nomatch i))
     (whirRelation m0 (P.φ 0) δ) acceptRejectOracleRel
@@ -658,7 +658,7 @@ budget at the threshold cannot drop below `1` through the threshold shell — se
 `ThresholdKSFFacts.predFalse_propagates` and `whirChainClosePred_false_of_far`. -/
 theorem whirChecked_rbrKnowledgeSoundness_smallField (δ : ℝ≥0) (L : ℕ)
     (hL : Fintype.card F ≤ L) :
-    OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) isEmptyElim
+    OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) ⟨isEmptyElim⟩
       (whirRelation m0 (P.φ 0) δ)
       (paperTranscriptOracleVerifier P d (whirVerifyChecked P d))
       (fun i => if i = finalRandomnessChallengeIdx P d
@@ -697,7 +697,7 @@ theorem whirVectorIOP_rbrKnowledgeSoundness_smallField (δ : ℝ≥0) (L : ℕ)
     exact_mod_cast hL
   unfold whirVectorIOP_rbrKnowledgeSoundness OracleProof.rbrKnowledgeSoundnessAveraged
     OracleVerifier.rbrKnowledgeSoundnessAveraged
-  exact ThresholdKSF.rbrKnowledgeSoundness_of_flipBound (pure ()) isEmptyElim
+  exact ThresholdKSF.rbrKnowledgeSoundness_of_flipBound (pure ()) ⟨isEmptyElim⟩
     ((OracleProof.toOracleVerifier (whirVectorIOP P d)).toVerifier
       (Oₛₒ := fun i : Empty => nomatch i))
     (whirRelation m0 (P.φ 0) δ) acceptRejectOracleRel

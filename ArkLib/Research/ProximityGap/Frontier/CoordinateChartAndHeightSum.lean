@@ -182,17 +182,17 @@ theorem isCoprime_map_fractionRing_of_isRelPrime {P Q : K[X][X]}
     · have hspec := Classical.choose_spec (hd (f.coeff j) (Finset.mem_image_of_mem _ hj))
       simp only [g, finsetSum_coeff]
       rw [Finset.sum_eq_single j]
-      · simp only [hj, ↓reduceDIte, coeff_monomial, ↓reduceIte]
+      · simp only [hj, ↓reduceDIte, coeff_monomial_apply, ↓reduceIte]
         simpa only [Algebra.smul_def] using hspec
       · intro k hk hne
-        simp only [hk, ↓reduceDIte, coeff_monomial, hne, ↓reduceIte]
+        simp only [hk, ↓reduceDIte, coeff_monomial_apply, hne, ↓reduceIte]
       · intro hnot'; exact absurd hj hnot'
     · have hfj : f.coeff j = 0 := notMem_support_iff.mp hj
       simp only [g, finsetSum_coeff, hfj, mul_zero]
       rw [Finset.sum_eq_zero, map_zero]
       intro k hk
       have hne : k ≠ j := fun heq => hj (heq ▸ hk)
-      simp only [hk, ↓reduceDIte, coeff_monomial, hne, ↓reduceIte]
+      simp only [hk, ↓reduceDIte, coeff_monomial_apply, hne, ↓reduceIte]
   have hd0 : φ d ≠ 0 :=
     (map_ne_zero_iff φ hinj).mpr (nonZeroDivisors.ne_zero d.2)
   have hgne' : g ≠ 0 := by
@@ -728,7 +728,7 @@ theorem exists_max_linear_factor (P : K[X][X]) (hP : P ≠ 0) (L : K[X]) :
     ∃ (j : ℕ) (B : K[X][X]),
       j ≤ P.natDegree ∧ B ≠ 0 ∧ B.eval L ≠ 0 ∧ P = (Polynomial.X - C L) ^ j * B := by
   induction hdeg : P.natDegree using Nat.strong_induction_on generalizing P with
-  | h n ih =>
+  | ind n ih =>
     by_cases hroot : P.eval L = 0
     · obtain ⟨Q, hQ⟩ := dvd_iff_isRoot.mpr hroot
       have hQ0 : Q ≠ 0 := fun hz => hP (by rw [hQ, hz, mul_zero])

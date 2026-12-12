@@ -36,6 +36,8 @@ Contents (all sorry-free):
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.PaperBadEvents
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.PaperBadEventsEngine
 
+open LegacyDuplex
+
 open OracleComp OracleSpec ProtocolSpec
 open OracleSpec.QueryLog
 

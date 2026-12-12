@@ -9,6 +9,8 @@ import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lookahead
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.TraceDataStructures
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.TraceTransform
 
+open LegacyDuplex
+
 /-!
 # Prover Transformation and Query Simulation
 
@@ -59,7 +61,7 @@ open Backtrack Lookahead DSTraceStorage TraceTransform
 variable {ι : Type} {oSpec : OracleSpec ι} {StmtIn : Type}
   {n : ℕ} {pSpec : ProtocolSpec n}
   {U : Type} [SpongeUnit U] [SpongeSize]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   {δ : Nat}
 
 local instance : Inhabited U := ⟨0⟩
@@ -162,8 +164,7 @@ private def mkStateFromSegments
 branches (Items 2(b), 3(b), 4(c)iii, 4(e)iiiC). -/
 def d2sUnitSampleImpl [SampleableType U] :
     QueryImpl (Unit →ₒ U) ProbComp :=
-  fun
-  | () => $ᵗ U
+  ⟨fun _ => $ᵗ U⟩
 
 end D2SQueryState
 
@@ -653,7 +654,7 @@ def d2sQueryImpl
           (δ := δ) (T_H := T_H) (T_P := T_P)
           (StmtIn := StmtIn) (pSpec := pSpec) (U := U))
         m) :=
-  fun (q : (duplexSpongeChallengeOracle StmtIn U).Domain) st => do
+  ⟨fun (q : (duplexSpongeChallengeOracle StmtIn U).Domain) st => do
     let combinedImpl :
         QueryImpl
           (d2sQueryOracles (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)) m :=
@@ -664,7 +665,7 @@ def d2sQueryImpl
               (StmtIn := StmtIn) (pSpec := pSpec) (U := U) q).run st).run)
     match pairOpt with
     | none => failure
-    | some ⟨query_answer, newState⟩ => pure ⟨query_answer, newState⟩
+    | some ⟨query_answer, newState⟩ => pure ⟨query_answer, newState⟩⟩
 
 end WithOracle
 
@@ -696,7 +697,7 @@ noncomputable def d2sCodecBridgeImpl :
       (OptionT (OracleComp
         (D2SChallengePlusUnitOracle (U := U)
           (fsChallengeOracle (StmtIn × Salt) pSpec)))) :=
-  fun q =>
+  ⟨fun q =>
     let roundIdx : pSpec.ChallengeIdx := q.1
     let stmt : StmtIn := q.2.1
     let salt : Vector U δ := q.2.2.1
@@ -727,7 +728,7 @@ noncomputable def d2sCodecBridgeImpl :
         uniformDeserializePreimage
           (pSpec := pSpec) (U := U)
           (challengeSpec := fsChallengeOracle (StmtIn × Salt) pSpec)
-          challenge
+          challenge⟩
 
 end CodecBridge
 
@@ -800,7 +801,7 @@ noncomputable def d2sCodecBridgeImplMemo :
     GImpl (U := U) (StmtIn := StmtIn) (pSpec := pSpec) (δ := δ)
       (fsChallengeOracle (StmtIn × Salt) pSpec)
       (D2SAlgoMemo StmtIn U δ Salt pSpec) :=
-  fun q =>
+  ⟨fun q =>
     let roundIdx : pSpec.ChallengeIdx := q.1
     let stmt : StmtIn := q.2.1
     let salt : Vector U δ := q.2.2.1
@@ -824,7 +825,7 @@ noncomputable def d2sCodecBridgeImplMemo :
             insertD2SAlgoMemo (StmtIn := StmtIn) (U := U) (δ := δ) (Salt := Salt) (pSpec := pSpec) m
               { roundIdx := roundIdx, stmt := stmt, salt := encodedSalt,
                 encodedMessages := encodedMessages, response := response })
-          pure response
+          pure response⟩
 
 end D2SAlgoMemo
 
@@ -869,7 +870,7 @@ noncomputable def d2fOuterImpl
       (m := StateT M (OptionT (OracleComp
         (D2SChallengePlusUnitOracle (U := U) challengeSpec))))
       (gImpl := gImpl)
-      (auxImpl := fun aux =>
+      (auxImpl := ⟨fun aux =>
         MonadLift.monadLift
           (MonadLift.monadLift
             (query
@@ -877,7 +878,7 @@ noncomputable def d2fOuterImpl
               (Sum.inr aux) :
                 OracleComp (D2SChallengePlusUnitOracle (U := U) challengeSpec) _) :
             OptionT (OracleComp
-              (D2SChallengePlusUnitOracle (U := U) challengeSpec)) _)))
+              (D2SChallengePlusUnitOracle (U := U) challengeSpec)) _)⟩))
 
 /-- Evaluates a computation under the simulated query oracle while preserving the final stateful
 traces. -/

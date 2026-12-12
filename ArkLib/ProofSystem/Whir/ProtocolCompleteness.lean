@@ -66,9 +66,9 @@ theorem paperTranscriptVectorIOP_pureTrue_perfectCompleteness (P : Params ιs F)
     (mk : (Unit × (∀ u : Unit, OracleStatement (ιs 0) F u)) × Unit → PaperTranscriptData P d)
     (relation : Set ((Unit × ∀ u : Unit, OracleStatement (ιs 0) F u) × Unit)) :
     (paperTranscriptVectorIOP P d mk (fun _ _ => pure true)).perfectCompleteness
-      (pure ()) isEmptyElim relation := by
+      (pure ()) ⟨isEmptyElim⟩ relation := by
   show OracleReduction.perfectCompleteness (Oₛₒ := fun i : Empty => nomatch i)
-    (pure ()) isEmptyElim relation acceptRejectOracleRel
+    (pure ()) ⟨isEmptyElim⟩ relation acceptRejectOracleRel
     (paperTranscriptVectorIOP P d mk (fun _ _ => pure true))
   unfold OracleReduction.perfectCompleteness
   refine Reduction.perfectCompleteness_of_constant_output _ _ _ _ _

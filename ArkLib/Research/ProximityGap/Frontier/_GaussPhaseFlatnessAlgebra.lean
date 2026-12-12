@@ -77,7 +77,8 @@ theorem prizeIndex_odd {p a : ℕ} (hp : 1 < p) (hval : padicValNat 2 (p - 1) = 
     Odd ((p - 1) / 2 ^ a) := by
   have hp1 : 0 < p - 1 := by omega
   -- `padicValNat 2 N = a` means `2^a ∣ N` and `2^(a+1) ∤ N`.
-  have hdvd : 2 ^ a ∣ (p - 1) := hval ▸ pow_padicValNat_dvd
+  rw [Nat.padicValNat_def] at hval
+  have hdvd : 2 ^ a ∣ (p - 1) := hval ▸ pow_multiplicity_dvd 2 (p - 1)
   obtain ⟨m, hm⟩ := hdvd
   have hmne : m ≠ 0 := by rintro rfl; simp at hm; omega
   -- so `(p-1)/2^a = m`
@@ -92,8 +93,8 @@ theorem prizeIndex_odd {p a : ℕ} (hp : 1 < p) (hval : padicValNat 2 (p - 1) = 
   have hdvd2 : 2 ^ (a + 1) ∣ (p - 1) := by
     refine ⟨k, ?_⟩
     rw [hm, hk]; ring
-  have hle : a + 1 ≤ padicValNat 2 (p - 1) :=
-    (Nat.pow_dvd_iff_le_padicValNat (by norm_num) hp1.ne').mp hdvd2
+  have hle : a + 1 ≤ multiplicity 2 (p - 1) :=
+    (Nat.pow_dvd_iff_le_multiplicity (by norm_num) hp1.ne').mp hdvd2
   omega
 
 /-! ## §2  The doubling map on the odd index group is a bijection -/

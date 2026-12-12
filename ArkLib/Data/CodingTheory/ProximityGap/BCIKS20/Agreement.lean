@@ -129,7 +129,7 @@ theorem aPre_sum_eq_surface_eval (hHyp : Hypotheses x₀ R H)
   have hz : (T.eval (Polynomial.C (ω - x₀))).eval z
       = ∑ t ∈ Finset.range n, (T.coeff t).eval z * (ω - x₀) ^ t := by
     rw [heval]
-    rw [Polynomial.eval_finset_sum]
+    rw [Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C]
   rw [← hz, hT, Polynomial.taylor_eval]

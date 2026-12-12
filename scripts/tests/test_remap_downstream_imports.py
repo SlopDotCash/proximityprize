@@ -73,7 +73,7 @@ class RemapDownstreamImportsTests(unittest.TestCase):
 
 
 class RemapCheckGluedCommentTests(unittest.TestCase):
-    def _run_main(self, source, check=True):
+    def _run_main(self, source, check=True, client_path="ArkLib/Client.lean"):
         """Run main() on one downstream file; return (exit code, stdout, path)."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -84,7 +84,8 @@ class RemapCheckGluedCommentTests(unittest.TestCase):
                 json.dumps({"files": ["ArkLib/Canonical.lean"]}))
             (root / "ArkLib").mkdir()
             (root / "ArkLib/Canonical.lean").write_text("import ArkLib.Old\n")
-            client = root / "ArkLib/Client.lean"
+            client = root / client_path
+            client.parent.mkdir(parents=True, exist_ok=True)
             client.write_text(source)
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
             subprocess.run(["git", "add", "ArkLib"], cwd=root, check=True)
@@ -96,6 +97,16 @@ class RemapCheckGluedCommentTests(unittest.TestCase):
                 code = remap.main()
             self.assertEqual((root / "ArkLib/Canonical.lean").read_text(), "import ArkLib.Old\n")
             return code, out.getvalue(), client.read_text()
+
+    def test_extension_keeps_its_own_canonical_import(self):
+        source = "import «ArkLib».Old -- shared implementation\n"
+        for check in (True, False):
+            with self.subTest(check=check):
+                code, out, after = self._run_main(
+                    source, check=check, client_path="ArkLib/Extensions/Old.lean")
+                self.assertEqual(code, 0)
+                self.assertEqual(after, source)
+                self.assertNotIn("ArkLib/Extensions/Old.lean", out)
 
     def test_check_reports_glued_line_comment(self):
         code, out, _ = self._run_main("import ArkLib.Old--comment\n")
