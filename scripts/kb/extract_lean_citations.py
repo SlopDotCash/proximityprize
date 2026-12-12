@@ -110,7 +110,10 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
         if resolved in seen_files:
             continue
         seen_files.add(resolved)
-        text = lean_file.read_text(encoding="utf-8")
+        # A stray non-UTF-8 byte in one file's comment must not abort
+        # the whole citation map; the declaration catalog and the probe
+        # audit already read sources with errors="replace".
+        text = lean_file.read_text(encoding="utf-8", errors="replace")
         # Lexing every file is the expensive path; only files whose raw
         # text mentions a bracketed key can lose a citation to masking.
         citations = sorted(extract_bracket_keys(text, key_set))
