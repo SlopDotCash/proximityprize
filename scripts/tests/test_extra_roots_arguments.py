@@ -26,6 +26,11 @@ class ExtraRootsArguments(unittest.TestCase):
     def test_bad_arguments_refused_before_reporting(self):
         with tempfile.TemporaryDirectory() as folder:
             data = Path(folder) / "data.txt"
+            data.write_text("HIT 2 2 2 11 22 44")
+            self.assert_refused("12", "2", str(data))
+            alias = Path(folder) / "alias"
+            alias.hardlink_to(data)
+            self.assert_refused("8", "2", str(data), str(alias))
             data.write_text("")
             for args in [("16", "4"), ("16", "4", str(Path(folder) / "missing")),
                          ("16", "4", str(data)),

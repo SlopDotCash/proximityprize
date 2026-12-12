@@ -10,16 +10,8 @@ from itertools import combinations
 from math import gcd
 from multiprocessing import Pool
 
-def _load_mu64():
-    global G, N, P, PAIRINGS, check_one_parameter
-    global spectrum_requires_grid_triple
-    from probe_quarter_monomial_mu64 import (
-        G, N, P, PAIRINGS, check_one_parameter,
-        spectrum_requires_grid_triple,
-    )
-
-
 def canonical_spectrum(exponents, grid):
+    from probe_quarter_monomial_mu64 import PAIRINGS
     pairs = [(exponents[i]+exponents[j], exponents[k]+exponents[l])
              for (i, j), (k, l) in PAIRINGS]
     frequencies = set(v % grid for pair in pairs for v in pair)
@@ -51,7 +43,7 @@ def narrow_subgrid(spectrum, grid, threshold):
 
 def cyclic_mobius_control():
     """Count nontoric matches to powers on mu32 by their three anchors."""
-    _load_mu64()
+    from probe_quarter_monomial_mu64 import G, N, P
     grid = 32
     x = [pow(G, h*(N//grid), P) for h in range(grid)]
     worst = 0
@@ -71,12 +63,14 @@ def cyclic_mobius_control():
 
 
 def check_tuple(a, roots):
+    # Spawned workers import this module afresh, without running check_grid.
+    from probe_quarter_monomial_mu64 import check_one_parameter
     for free in range(4):
         check_one_parameter(a, free, roots)
 
 
 def check_grid(grid, jobs):
-    _load_mu64()
+    from probe_quarter_monomial_mu64 import G, N, P, spectrum_requires_grid_triple
     threshold = 22 if grid == 128 else 41
     roots = [pow(G, h*(N//grid), P) for h in range(grid)]
     groups = defaultdict(list)

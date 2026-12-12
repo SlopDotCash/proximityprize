@@ -23,7 +23,8 @@ class TpcLineTestArguments(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
 
     def test_bad_arguments_refused_before_sampling(self):
-        for args in [("16", "97", "0", "1"), ("16", "97", "-5", "1"),
+        for args in [("16", "49", "2", "1"), ("12", "97", "2", "1"),
+                     ("16", "97", "0", "1"), ("16", "97", "-5", "1"),
                      ("x", "97", "10", "1"), ("16", "96", "10", "1"),
                      ("15", "97", "10", "1"), ("16", "97", "10"),
                      ("16", "97", "10", "1", "extra")]:

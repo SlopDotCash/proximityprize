@@ -441,7 +441,12 @@ AXIOM_ANTIQUOT_RE = re.compile(_ID_START + r"axiom" + _ID_END + r"\s*\$")
 # declares `t` mid-line. These are all keywords in Lean 4 (`lemma` with
 # Mathlib), so a live keyword token starts a declaration whatever precedes it.
 DECL_RE = re.compile(
-    _ID_START + r"(axiom|theorem|lemma|def|abbrev|opaque|instance)" + _ID_END + r"\s*(" + _NAME + r")"
+    _ID_START + r"(axiom|theorem|lemma|def|abbrev|opaque)" + _ID_END + r"\s*(" + _NAME + r")"
+)
+# Named instances can have an explicit priority before the name.
+INSTANCE_DECL_RE = re.compile(
+    _ID_START + r"(instance)" + _ID_END
+    + r"\s*(?:\(\s*priority\s*:=\s*[^()]*\)\s*)?(" + _NAME + r")"
 )
 # `constant` is not a Lean 4 keyword (it is an ordinary identifier), so only a
 # line-start head is treated as a declaration.
@@ -793,8 +798,8 @@ def outside_quoted(offset: int, quoted: list[tuple[int, int]]) -> bool:
 
 
 def declaration_heads(code: str, reading: Reading) -> list[re.Match]:
-    """Live declaration heads in source order (`DECL_RE` and `CONSTANT_DECL_RE`)."""
-    heads = [m for rx in (DECL_RE, CONSTANT_DECL_RE) for m in rx.finditer(code)
+    """Live declaration heads in source order, including named instances."""
+    heads = [m for rx in (DECL_RE, CONSTANT_DECL_RE, INSTANCE_DECL_RE) for m in rx.finditer(code)
              if outside_quoted(m.start(), reading.quoted)]
     return sorted(heads, key=lambda m: m.start())
 
@@ -1712,13 +1717,8 @@ def main() -> int:
             next_decl_start = decls[decl_index + 1].start() if decl_index + 1 < len(decls) else None
             if kind in OPAQUE_KINDS:
                 limit = next_decl_start if next_decl_start is not None else len(live_text)
-                if opaque_has_body(live_text, dm.end(), limit, base.quoted):
-                    # A bodied `opaque foo_residual : True := trivial` is not
-                    # axiom-equivalent, but it is still a vacuous placebo under
-                    # an obligation-like name: fall through to that check
-                    # instead of skipping it like the bodyless case below.
-                    pass
-                else:
+                # Bodied opaques still need the vacuous-result check below.
+                if not opaque_has_body(live_text, dm.end(), limit, base.quoted):
                     line = text.count("\n", 0, dm.start()) + 1
                     failures.append(
                         f"{path}:{line}: bodyless {kind} declaration {name} introduces an "

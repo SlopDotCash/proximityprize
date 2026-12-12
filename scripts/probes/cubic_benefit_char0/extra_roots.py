@@ -1,29 +1,15 @@
 """For certified configurations, compute the map numerically over C and report the non-grid
 roots of P, Q, P - Q (with multiplicity information): are they on the unit circle, roots of
 unity, or grid points (ramification)?"""
-import os
 import sys
-def _validate(argv):
-    if len(argv) < 3:
-        sys.exit("usage: extra_roots.py N M FILE [FILE ...]")
-    try:
-        n, m = int(argv[0]), int(argv[1])
-    except ValueError:
-        sys.exit("N and M must be integers")
-    if n < 1 or m < 0:
-        sys.exit("N must be positive and M non-negative")
-    files = argv[2:]
-    if len({os.path.realpath(f) for f in files}) != len(files):
-        sys.exit("input files must not repeat an earlier file")
-    for f in files:
-        if not os.path.isfile(f) or os.path.getsize(f) == 0:
-            sys.exit(f"input file is missing or empty: {f}")
-    return n, m, files
-_args = _validate(sys.argv[1:]) if __name__ == "__main__" else None
+from post import process, validate_map_inputs
+
+if __name__ == "__main__":
+    _args = validate_map_inputs(sys.argv[1:], "extra_roots.py")
+
 import cmath, json, collections
 import numpy as np
 from cb_lib import *
-from post import process
 
 def complex_map(S1, S2, S3, m, n):
     z = cmath.exp(2j * cmath.pi / n)
@@ -70,7 +56,10 @@ def extra(S1, S2, S3, m, n):
 if __name__ == "__main__":
     n, m, files = _args
     p = 2013265921; g = primitive_nth_root(n, p)
-    out = process(n, m, p, g, files, verbose=False)
+    try:
+        out = process(n, m, p, g, files, verbose=False)
+    except (OSError, ValueError) as error:
+        sys.exit(str(error))
     reported = 0
     for mr in sorted(out):
         for r, ok, key in sorted(out[mr], key=lambda z: -z[0]):

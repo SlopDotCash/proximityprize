@@ -32,6 +32,8 @@ class TpcEnumArguments(unittest.TestCase):
             shutil.copy(PROBE_DIR / "tpc_enum.py", probe)
             shutil.copy(PROBE_DIR / "tpc_cyclo.py", folder / "tpc_cyclo.py")
             out = str(folder / "out.jsonl")
+            linked = folder / "hardlink"
+            linked.hardlink_to(folder / "tpc_cyclo.py")
             for args in [("16", "4", "97", str(probe)),
                          ("16", "4", "97", str(folder / "tpc_cyclo.py")),
                          ("16", "4", "97", str(folder / "missing" / "o.jsonl")),
@@ -39,6 +41,9 @@ class TpcEnumArguments(unittest.TestCase):
                          ("16", "6", "97", out),
                          ("15", "4", "97", out),
                          ("16", "4", "96", out),
+                         ("16", "4", "49", out),
+                         ("12", "4", "97", out),
+                         ("16", "4", "97", str(linked)),
                          ("x", "4", "97", out),
                          ("16", "4", "97", out, "extra")]:
                 with self.subTest(args=args):

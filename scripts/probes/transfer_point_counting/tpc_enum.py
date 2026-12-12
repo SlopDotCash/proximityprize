@@ -16,7 +16,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from tpc_cyclo import Cyc
+from tpc_cyclo import Cyc, valid_field
 
 
 def root_of_unity(N, p):
@@ -67,8 +67,8 @@ def main():
     except ValueError:
         sys.exit("N, d and p must be integers")
     out = sys.argv[4]
-    if N < 2 or N % 2 or p <= 1 or (p - 1) % N:
-        sys.exit("N must be even and at least 2, and p a prime congruent to 1 mod N")
+    if not valid_field(N, p):
+        sys.exit("N must be a power of two >= 2, and p a prime congruent to 1 mod N")
     if d < 3 or 3 * d > N:
         sys.exit("d must be at least 3 with 3d <= N: three disjoint full "
                  "fibres cannot fit otherwise")
@@ -76,9 +76,12 @@ def main():
                  os.path.realpath(os.path.join(
                      os.path.dirname(os.path.abspath(__file__)),
                      "tpc_cyclo.py"))}
-    if not out or os.path.isdir(out) or os.path.realpath(out) in protected:
+    if (not out or out.endswith(os.sep) or os.path.islink(out)
+            or os.path.realpath(out) in protected
+            or (os.path.lexists(out) and (not os.path.isfile(out)
+                                           or os.stat(out).st_nlink > 1))):
         sys.exit(f"output path must be a file other than the source: {out!r}")
-    parent = os.path.dirname(os.path.realpath(out))
+    parent = os.path.dirname(out) or "."
     if not os.path.isdir(parent) or not os.access(parent, os.W_OK):
         sys.exit(f"output parent directory is not writable: {parent}")
     if os.path.lexists(out) and not os.access(out, os.W_OK):

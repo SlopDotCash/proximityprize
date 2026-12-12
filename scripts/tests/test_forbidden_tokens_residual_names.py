@@ -59,6 +59,10 @@ class AuditIntegration(unittest.TestCase):
         source = "instance bar_residual : True := trivial\n"
         self.assertEqual(self._run_audit(source), 1)
 
+    def test_priority_instance_residual_true_fails_audit(self):
+        source = "instance (priority := 100) bar_residual : True := trivial\n"
+        self.assertEqual(self._run_audit(source), 1)
+
     def test_genuine_opaque_and_instance_stay_clean(self):
         source = (
             "opaque helper : True := trivial\n"
