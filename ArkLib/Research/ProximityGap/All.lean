@@ -250,6 +250,7 @@ import ArkLib.Research.ProximityGap.Frontier.CommonSectionChart
 import ArkLib.Research.ProximityGap.Frontier.ComplementHodgeWindows
 import ArkLib.Research.ProximityGap.Frontier.ComplementaryListPencil
 import ArkLib.Research.ProximityGap.Frontier.CompletedFirstPolar
+import ArkLib.Research.ProximityGap.Frontier.CompressedContact
 import ArkLib.Research.ProximityGap.Frontier.CompressedListCertificate
 import ArkLib.Research.ProximityGap.Frontier.ConcreteBGKCompletionCorridor
 import ArkLib.Research.ProximityGap.Frontier.ConcreteBaselineInsufficiency

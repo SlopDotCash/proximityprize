@@ -30,8 +30,8 @@ PROFILES = (
 )
 
 
-def cases(index, D):
-    A, _, one, two, thresholds = PROFILES[index]
+def cases(index, D, profiles=PROFILES):
+    A, _, one, two, thresholds = profiles[index]
     gamma = A - D + 4
     for d, w, q, sharp in ci.cuts_for(one, two):
         if sharp:
@@ -62,9 +62,9 @@ def direct_chart(A, d, w):
     return ci.linear(A, d, w)
 
 
-def certify(c):
+def certify(c, profiles=PROFILES):
     i = c.index
-    A, l, one, two, _ = PROFILES[i]
+    A, l, one, two, _ = profiles[i]
     m4, W4, v4, _, b = c.primary
     primary = (m4, W4, v4, l, b)
     m, W, v, cap = c.aux
@@ -84,7 +84,7 @@ def certify(c):
     z, p, u = c.moments(T)
     surplus = m * A * z - D * p + u - N * c.board.r
     tests = []
-    for d, w, q, name, gap, excess in cases(i, D):
+    for d, w, q, name, gap, excess in cases(i, D, profiles):
         assert gap >= 0
         loss = ci.fi.hm.loss(c.board, A, D, d, w, q, gap, shift=W, degree_excess=excess)
         tests.append(

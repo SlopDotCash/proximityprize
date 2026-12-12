@@ -90,19 +90,20 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 349,436,234 | 524,287,967 |
-| 1/4 | 597,841,908 | 794,820,609 |
-| 1/8 | 760,587,193 | 931,135,489 |
-| 1/16 | 866,606,009 | 1,002,438,657 |
+| 1/2 | 349,560,881 | 524,287,967 |
+| 1/4 | 597,989,851 | 794,820,609 |
+| 1/8 | 760,748,736 | 931,135,489 |
+| 1/16 | 866,819,656 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
 [simultaneous degree and plane bounds](filtered-incidence.md).
 The calculation [subtracts the surviving factors' degrees](coupled-incidence.md)
 before charging for the factors already removed. The latest calculation uses
-[all positive bands](monge-planes.md) and
+[exact local Taylor ranks](taylor-compression.md),
+[their lattice sums](brion-bands.md) and
 [two derivatives of one product](shared-contact.md) with the ordinary
-primary charge at all rates.
+primary charge at all rates. See the [resulting certificates](compressed-contact.md).
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a
@@ -111,7 +112,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[349248286,524287870]$. A candidate first failure $e$ still requires
+$[349560881,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
@@ -389,3 +390,16 @@ for one, one, seven and nine further errors. The inequalities leave
 a wide gap to the production counterexamples. A sharper version of
 this calculation alone would still have to explain how the actual
 worst lists arise.
+
+
+## The limit of local counting
+
+The hypothetical exact rank from the cheaper of the two plane
+estimates also fails. On a band with 22 points, one more dependence
+reduces the rank to 21. The successful replacement builds integer
+pivots that work at every weight cutoff. [Compression](taylor-compression.md)
+and [a six-variable sum](brion-bands.md) give an exact answer for
+the enlarged local space. The [production check](compressed-contact.md)
+uses all eight such counts. Further progress on the same fixed
+supports needs information lost in passing to the enlarged space,
+dependencies across sites, or stronger global incidence estimates.

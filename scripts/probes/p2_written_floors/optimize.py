@@ -87,9 +87,13 @@ def search_level(rate, e, H, p, pmax, jmax, levels_list, r1s, r2s, u1s, u2s, dv1
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 4:
+        sys.exit('usage: optimize.py [RATE [E [PMAX]]]')
     rate = int(sys.argv[1]) if len(sys.argv) > 1 else 2
     e = int(sys.argv[2]) if len(sys.argv) > 2 else 310_285_000
     pmax = int(sys.argv[3]) if len(sys.argv) > 3 else 6
+    if pmax < 0:
+        sys.exit('PMAX must be non-negative: a negative value searches no levels')
     H = e // 256 + 1
     d = N // rate - 1
     levels_list = [[(1, 1), (16, 14)], [(1, 1), (4, 3), (8, 7), (16, 14)],
