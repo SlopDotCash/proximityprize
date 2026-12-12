@@ -359,16 +359,33 @@ def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
         elif not link.exists():
             link.symlink_to(target)
 
+    # A cache file's source stem is the name minus its known suffix chain
+    # (.olean, .olean.private, .setup.json, ...), not minus everything from
+    # the first dot: for a dotted stem (ArkLib/Foo.Bar.lean, imported as
+    # ArkLib.«Foo.Bar») splitting at the first dot named ArkLib/Foo.lean, so
+    # the stale Foo.Bar.* cache files were linked into the mirror even when
+    # Foo.Bar was being rebuilt or already compiled privately there.
+    suffixes = (".olean.private", ".olean.server", ".setup.json", ".olean",
+                ".ilean", ".trace", ".ir", ".c", ".o")
+
+    def source_of(relative: Path, name: str) -> str:
+        stem = name
+        for suffix in suffixes:
+            if stem.endswith(suffix):
+                stem = stem[:-len(suffix)]
+                break
+        return (relative / (stem + ".lean")).as_posix()
+
     for directory, _, files in os.walk(library / "ArkLib"):
         relative = Path(directory).relative_to(library)
         (mirror / relative).mkdir(parents=True, exist_ok=True)
         for name in files:
-            source = (relative / (name.split(".", 1)[0] + ".lean")).as_posix()
+            source = source_of(relative, name)
             if source in rebuilding or compiled_here(mirror, source):
                 continue
             mirror_link(mirror / relative / name, Path(directory) / name)
     for entry in library.iterdir():
-        if entry.name.split(".", 1)[0] + ".lean" in rebuilding:
+        if source_of(Path(), entry.name) in rebuilding:
             continue
         if entry.is_file():
             mirror_link(mirror / entry.name, entry)

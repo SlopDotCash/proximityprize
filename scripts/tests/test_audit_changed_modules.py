@@ -152,6 +152,26 @@ class CacheIsolation(unittest.TestCase):
             self.assertEqual([path.name for path in private.parent.glob("A.*")], ["A.olean"])
             self.assertEqual(private.read_bytes(), b"private")
 
+    def test_dotted_stem_cache_files_are_not_linked_for_a_rebuild(self):
+        # ArkLib/Foo.Bar.lean is imported as ArkLib.«Foo.Bar»; its cache
+        # files are Foo.Bar.olean etc.  Deriving the source by splitting at
+        # the first dot named ArkLib/Foo.lean instead, so the stale cache
+        # files were linked into the mirror even though Foo.Bar was about
+        # to be rebuilt -- exactly what mirror_cache promises not to do.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            library, mirror = root / "lib", root / "mirror"
+            dotted = "ArkLib/Research/ProximityGap/Foo.Bar.lean"
+            for suffix in (".olean", ".olean.private", ".trace", ".setup.json"):
+                path = library / (dotted[:-5] + suffix)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"stale")
+            (library / (B[:-5] + ".olean")).write_bytes(b"dependency")
+            audit.mirror_cache(library, mirror, {dotted})
+            parent = mirror / Path(dotted).parent
+            self.assertEqual(list(parent.glob("Foo.Bar.*")), [])
+            self.assertTrue((mirror / (B[:-5] + ".olean")).is_symlink())
+
     def test_kept_mirror_relinks_when_the_cache_moves(self):
         # A kept mirror reused with another --lake (or after the shared cache
         # moved) must not keep compiling against the previous cache's oleans:
