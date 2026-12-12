@@ -87,6 +87,14 @@ verification steps.
    The [resulting maximum](five-cubic-agreements.md) is exactly
    273 in characteristic zero or $p>2^{124}$.
 
+8. **Why should four consecutive Taylor coefficients be enough?**
+   A fifth independent gradient cannot occur in four local parameters.
+   The difficulty is that a dependence among the first four could be
+   temporary. Choosing a variable Taylor centre gives a differential
+   recurrence that propagates the first dependence. This makes the
+   [rank test](saturated-contact.md) exact. The same argument supplies
+   a counterexample to specializing the centre before taking the rank.
+
 ## What still needs a proof
 
 For every smooth length-$2^{30}$ domain over a prime field
@@ -96,10 +104,10 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 349,847,039 | 524,287,967 |
-| 1/4 | 598,215,732 | 794,820,609 |
-| 1/8 | 761,381,775 | 931,135,489 |
-| 1/16 | 867,746,855 | 1,002,438,657 |
+| 1/2 | 350,270,001 | 524,287,967 |
+| 1/4 | 598,226,845 | 794,820,609 |
+| 1/8 | 762,685,442 | 931,135,489 |
+| 1/16 | 868,973,105 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
@@ -109,11 +117,15 @@ before charging for the factors already removed. The
 [all-order rank proof](all-order-taylor.md) and
 [lattice sums](brion-bands.md) allow a
 [cut on the number of positive-order jet factors](clipped-rank.md).
-At half and quarter rate the [graded degree of the product](graded-tilt.md)
-can reduce the quotient loss or the degree of a contact coefficient.
-At the two lower rates we [force multiplicity](tangent-caps.md) on a
-deleted factor, use a [smaller graph for a quadratic](separant-caps.md)
-and exploit the [trace estimate](cubic-trace.md) on invariant components.
+At half rate, [saturated hits](saturated-contact.md) separate the
+[isolated solutions](isolated-half.md) from those with a small
+contact allowance. At quarter rate the [graded degree](graded-tilt.md)
+combines with [tangent interpolation](clipped-tangent.md) to account for
+both the multiplicity and the size of a deleted factor.
+At the two lower rates we [force multiplicity](tangent-caps.md) on
+deleted factors and [count isolated solutions](isolated-low.md) on
+each surviving factor. The [smaller graph](separant-caps.md) is
+available for every quadratic constituent.
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a
@@ -122,7 +134,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[349847039,524287870]$. A candidate first failure $e$ still requires
+$[350270001,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
@@ -388,9 +400,10 @@ such neighbors, the edges of their triangles give a dense multigraph.
 If we delete sites in an order preserving connectivity, then we can
 put them back without making a field-size guess at any step. This
 motivates the [quadratic neighbor test](quadratic-neighbors.md).
-The finite check bounds the six-hit list between 21 and 50 in
-characteristic zero or above $2^{124}$. Thus the unresolved
-quarter-rate budgets here are 21 through 49.
+That calculation gives a six-hit upper bound of 50. Working on
+[the original sixteen sites](cubic-neighbors.md) gives the stronger
+bounds $21\le L(6)\le43$ in characteristic zero or above $2^{124}$.
+Thus the unresolved quarter-rate budgets here are 21 through 42.
 
 At dimension two there is a simpler exact answer at five hits.
 The lines $a+X/a$ and $b+X/b$ meet at $X=ab$. Six powers of a

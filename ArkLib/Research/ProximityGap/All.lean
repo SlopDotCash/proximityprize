@@ -522,6 +522,7 @@ import ArkLib.Research.ProximityGap.Frontier.FiberReverseRatio
 import ArkLib.Research.ProximityGap.Frontier.FieldListAtMinimumDistance
 import ArkLib.Research.ProximityGap.Frontier.FieldUniformMcaCeilings
 import ArkLib.Research.ProximityGap.Frontier.FieldUniformMcaIntervals
+import ArkLib.Research.ProximityGap.Frontier.FifteenCrossings
 import ArkLib.Research.ProximityGap.Frontier.FilteredIncidence
 import ArkLib.Research.ProximityGap.Frontier.FineGridFirstOrderSecurity
 import ArkLib.Research.ProximityGap.Frontier.FineGridProductionMcaIntervals
@@ -1223,6 +1224,7 @@ import ArkLib.Research.ProximityGap.Frontier.RootsOfUnityApproximateSubgroup
 import ArkLib.Research.ProximityGap.Frontier.SalemZygmundChaining
 import ArkLib.Research.ProximityGap.Frontier.SalemZygmundMomentAssemblyA3
 import ArkLib.Research.ProximityGap.Frontier.SameDomainListMca
+import ArkLib.Research.ProximityGap.Frontier.SaturatedContact
 import ArkLib.Research.ProximityGap.Frontier.SaturatedFaceLabelDistance
 import ArkLib.Research.ProximityGap.Frontier.SaturatedListCliques
 import ArkLib.Research.ProximityGap.Frontier.SaturatedQuartetFullEdge
@@ -1512,6 +1514,7 @@ import ArkLib.Research.ProximityGap.Frontier.TangentVeronesePacking
 import ArkLib.Research.ProximityGap.Frontier.TaylorBandSum
 import ArkLib.Research.ProximityGap.Frontier.TaylorHilbert
 import ArkLib.Research.ProximityGap.Frontier.TaylorLayerRank
+import ArkLib.Research.ProximityGap.Frontier.TaylorRowSpan
 import ArkLib.Research.ProximityGap.Frontier.TaylorTopCoefficient
 import ArkLib.Research.ProximityGap.Frontier.TelescopingQuotient
 import ArkLib.Research.ProximityGap.Frontier.TenSmoothLines
