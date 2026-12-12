@@ -95,10 +95,37 @@ def best_shapes(rate, e, r1s, r2s, levels_list, dv1=(0,), dv2=(0,), verbose=Fals
     return best
 
 
+def parse_args(argv):
+    """Parse ``<rate> <e[,e...]>`` or return None.
+
+    The rate must be one RHO defines (2 or 4) and every e a plain
+    decimal error count in ``0 < e < N`` with no repeats; anything
+    else (missing/extra arguments, ``--help``, ``1_0`` spellings,
+    oversized digit strings) is refused before any scan starts.
+    """
+    if len(argv) != 2:
+        return None
+    rate_s, es_s = argv
+    if rate_s not in ("2", "4"):
+        return None
+    es = []
+    for part in es_s.split(","):
+        if (len(part) > 10 or not part.isascii() or not part.isdigit()
+                or (len(part) > 1 and part.startswith("0"))):
+            return None
+        e = int(part)
+        if not 0 < e < N or e in es:
+            return None
+        es.append(e)
+    return int(rate_s), es
+
+
 if __name__ == '__main__':
     import sys
-    rate = int(sys.argv[1])
-    es = [int(x) for x in sys.argv[2].split(',')]
+    parsed = parse_args(sys.argv[1:])
+    if parsed is None:
+        sys.exit('usage: improved_model.py <rate: 2|4> <e[,e...]>')
+    rate, es = parsed
     levels_list = [[(1, 1), (6, 5), (12, 10), (24, 20)], [(1, 1), (4, 3), (8, 7), (16, 14)],
                    [(1, 1), (8, 7), (16, 14), (32, 28)]]
     for e in es:

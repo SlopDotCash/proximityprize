@@ -1,6 +1,37 @@
 # Four codewords of RS[32,16] on mu_32 over F_p within distance 10 of one word (octagon lift, s=4).
 import sys, itertools
-p=int(sys.argv[1]); N=32; s=4
+def _is_prime(n):
+    if n < 2:
+        return False
+    for q in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n % q == 0:
+            return n == q
+    d, r = n - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        r += 1
+    for a in (2, 325, 9375, 28178, 450775, 9780504, 1795265022):
+        if a % n == 0:
+            continue
+        x = pow(a % n, d, n)
+        if x in (1, n - 1):
+            continue
+        for _ in range(r - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+if len(sys.argv) != 2:
+    sys.exit("usage: probe_mu32_radius_ten_four_list.py P")
+try:
+    p = int(sys.argv[1])
+except ValueError:
+    sys.exit("usage: probe_mu32_radius_ten_four_list.py P")
+if (p - 1) % 32 != 0 or not _is_prime(p):
+    sys.exit(f"P must be a prime congruent to 1 mod 32, got {p}")
+N=32; s=4
 c=2
 while pow(c,(p-1)//2,p)!=p-1: c+=1
 zeta=pow(c,(p-1)//N,p); pts=[pow(zeta,i,p) for i in range(N)]

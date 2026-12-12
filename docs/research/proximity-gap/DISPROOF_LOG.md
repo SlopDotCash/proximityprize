@@ -7,6 +7,8 @@
 
 ## 2026-12-12 · Paley amplification
 
+* **Additional relative-map moments alone can stall.** The [boundary profile](paley-iterated-maps.md#where-this-iteration-stops) has $s^{j/2-2^j/4}\le1$ at every depth $j\ge1$, with equality at the first two depths. The scalar inequalities are compatible with the $19/64$ boundary. The profile does not assert that the simultaneous incidences can occur in a field.
+
 * **Counting all copies together can lose a power.** For $m/h$ separated intervals of length $h$ against a length-$m$ interval, translations alone contribute $\gg |D|m^3 h$ to the ordered distinct-pair collision count. Taking $h$ a fixed power of $m$ rules out a uniform $m^{4+o(1)}$ bound for step sets of size $m^{1-o(1)}$. The [cell argument](paley-affine-energy.md#why-a-second-estimate-is-needed) avoids this cost by letting nearby columns supply the step.
 
 ## 2026-12-12 · Limits on transfers between characteristics
