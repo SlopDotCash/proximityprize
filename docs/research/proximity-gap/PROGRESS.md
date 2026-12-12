@@ -135,6 +135,12 @@ size at most $2^{131}$ at either score, in all derivative orders.
 [Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaJetEntropy.lean)
 checks the exponent chain and price inequalities. The local rank and
 entropy arguments are written proofs.
+For the punctured quotient, [two combined differences](mca-combined-prefixes.md)
+exclude common degree five with a three-dimensional image algebra
+meeting a grid translate only in constants, when that translate
+preserves the divisor. Lean checks the
+[prefix count and the forced ambiguity](../../../ArkLib/Research/ProximityGap/Frontier/McaCombinedPrefixes.lean).
+The residue algebra application is a written proof.
 The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
