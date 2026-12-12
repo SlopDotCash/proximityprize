@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Taylor gradients of regular list solutions
+
+* At a fixed centre the first four tail gradients can all vanish
+  when the polynomial variation kernel is zero. The equation
+  $Y_4-X^kY_0=0$ gives this at zero. A variable centre restores
+  the rank identity. Conversely, a polynomial variation can survive
+  at contact exactly $\Delta+4$. Both obstructions and the sharp
+  family appear in [the contact proof](saturated-contact.md#3-two-limits-of-the-argument).
+
 ## 2026-12-12 · Mixed exponents in the Paley Wronskian
 
 * **Even distinct sites can give zero slack.** On eight sites at $p=43$,

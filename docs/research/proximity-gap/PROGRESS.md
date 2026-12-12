@@ -1,5 +1,21 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Polynomial variations and Taylor gradients.**
+The [saturated contact inequality](saturated-contact.md) and a variable
+Taylor centre give a four-equation count of isolated solutions. The
+[half-rate](isolated-half.md) and [quarter-rate](clipped-tangent.md)
+written first-failure bounds rise to **350,270,001** and **598,226,845**.
+[Counting on individual factors](isolated-low.md) raises the two lower
+rates to **762,685,442** and **868,973,105**. These results cover prime
+fields of order at least the BLS scalar prime on arbitrary injective
+grids of length $2^{30}$ at every positive width. All four intervals
+remain open.
+
+**2026-12-12 · Six agreements for cubics.**
+[Triple intersections on the original sixteen sites](cubic-neighbors.md)
+give $21\le L(6)\le43$ in characteristic zero or above $2^{124}$.
+The new upper bound is a computer-assisted written proof.
+
 **2026-12-12 · Uncovered sites in Grand MCA.**
 [Interpolation outside the rich cores](mca-uncovered.md) raises
 the written second-prime first-failure floors at half and quarter
