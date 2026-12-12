@@ -7,6 +7,7 @@ import argparse
 from pathlib import Path, PurePosixPath
 import json
 import re
+import sys
 
 from common import (
     DEFAULT_BIB_PATH,
@@ -44,7 +45,28 @@ def reference_source(path: Path) -> str:
         return path.as_posix()
 
 
+# The shared Lean lexer lives in scripts/, one level above this module
+# (same convention as extract_declarations.py).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import lean_lexer  # noqa: E402
+
 BRACKET_SPAN_RE = re.compile(r"\[([^\[\]]*)\]")
+
+
+def mask_literals(text: str) -> str:
+    """Blank string/char literal characters, keeping comments and code.
+
+    A bracketed key inside a literal (`def s := "[Smith2020]"`) is data,
+    not a citation; citations live in comments and docstrings, which stay
+    visible. Newlines are kept so offsets do not shift.
+    """
+
+    kind = bytes(lean_lexer.lex(text).kind)
+    keep = kind.translate(bytes.maketrans(
+        bytes([lean_lexer.CODE, lean_lexer.COMMENT, lean_lexer.LITERAL]),
+        b"\x01\x01\x00"))
+    return lean_lexer.blank(text, keep)
 
 
 def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
@@ -89,7 +111,12 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
             continue
         seen_files.add(resolved)
         text = lean_file.read_text(encoding="utf-8")
+        # Lexing every file is the expensive path; only files whose raw
+        # text mentions a bracketed key can lose a citation to masking.
         citations = sorted(extract_bracket_keys(text, key_set))
+        if citations:
+            citations = sorted(
+                extract_bracket_keys(mask_literals(text), key_set))
         if not citations:
             continue
         rel_path = lean_file.relative_to(base).as_posix()
