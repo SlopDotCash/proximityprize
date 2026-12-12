@@ -1,5 +1,10 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Paley interpolation
+
+* **A shared span can lose all pairwise information.** Two [binary sign tables](paley-shared-span.md#losing-all-the-pair-information-at-once) have full central spans on every subset of at least three columns, even on every restriction retaining at least seven eighths of the rows. Their off-diagonal normalized Gram entries are respectively zero and $1/4$. This obstructs a rank inference for sign tables. The examples do not assert that these are Legendre signs.
+* **Bias survives thinning to bounded projective overlaps.** The [weighted replication bound](paley-weighted-replication.md) rules out a power saving on those restrictions by adding the norms of full blocks when the normalized quadratic cost is subpolynomial.
+
 ## 2026-12-12 · Paley amplification
 
 * **Counting all copies together can lose a power.** For $m/h$ separated intervals of length $h$ against a length-$m$ interval, translations alone contribute $\gg |D|m^3 h$ to the ordered distinct-pair collision count. Taking $h$ a fixed power of $m$ rules out a uniform $m^{4+o(1)}$ bound for step sets of size $m^{1-o(1)}$. The [cell argument](paley-affine-energy.md#why-a-second-estimate-is-needed) avoids this cost by letting nearby columns supply the step.
