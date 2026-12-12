@@ -13,9 +13,12 @@ lint_style = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(lint_style)
 
 
+TEST_PATH = pathlib.Path("test.lean")
+
+
 def run_check(content):
     lines = list(enumerate(content.splitlines(), 1))
-    return lint_style.isolated_by_dot_semicolon_check(lines, pathlib.Path("test.lean"))
+    return lint_style.isolated_by_dot_semicolon_check(lines, TEST_PATH)
 
 
 class IsolatedByDotSemicolonStringCommentTest(unittest.TestCase):
@@ -38,14 +41,14 @@ class IsolatedByDotSemicolonStringCommentTest(unittest.TestCase):
     def test_semicolon_in_code_is_still_flagged(self):
         content = "theorem foo : True := by trivial ; exact trivial\n"
         errors, _newlines = run_check(content)
-        self.assertEqual([code for _line_nr, code, _line in errors], [lint_style.ERR_SEM])
+        self.assertEqual(errors, [(lint_style.ERR_SEM, 1, TEST_PATH)])
 
     def test_dot_and_by_in_code_are_still_flagged(self):
         content = "theorem foo : True :=\n  . exact trivial\nby\n"
         errors, _newlines = run_check(content)
         self.assertEqual(
-            [code for _line_nr, code, _line in errors],
-            [lint_style.ERR_DOT, lint_style.ERR_IBY],
+            errors,
+            [(lint_style.ERR_DOT, 2, TEST_PATH), (lint_style.ERR_IBY, 3, TEST_PATH)],
         )
 
 
