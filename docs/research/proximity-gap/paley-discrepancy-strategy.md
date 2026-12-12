@@ -232,6 +232,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [Two iterations](paley-iterated-maps.md) give a product exponent of $8/13$ and a balanced exponent of $19/64$ with one bounded-doubling source. A scalar example saturates the first two inequalities and satisfies all their higher analogues. To continue this estimate one needs another constraint, for example on which slopes can be rich.
 
+### 35. Lift a whole vector of traces
+
+**Proposal.** In higher rank the step-frequency product lifts to an integer dot product. One dot product does not determine the individual coordinate products. If multiplication in a number field acts on the progression generators, lift all its basis multiples simultaneously. The resulting traces determine one algebraic product.
+
+**Outcome.** [Counting divisors of that product](paley-field-packing.md) gives a uniform bound for varying fields of fixed degree with a cost determined by the multiplication matrices and the side lengths. In balanced boxes from fixed integral bases this recovers the rank-one product threshold. For generic pairs of directions there may be no quadratic relation of small height.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
