@@ -18,7 +18,10 @@ from itertools import permutations
 import sys
 
 
-P = int(sys.argv[1]) if len(sys.argv) > 1 else 193
+try:
+    P = int(sys.argv[1]) if len(sys.argv) > 1 else 193
+except ValueError:
+    sys.exit(f"P must be an integer, got {sys.argv[1]!r}")
 ORDER = 32
 
 
@@ -93,6 +96,7 @@ def _is_prime(n: int) -> bool:
         else:
             return False
     return True
+
 
 def main() -> None:
     if len(sys.argv) > 2:
