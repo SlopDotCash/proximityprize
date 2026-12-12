@@ -16,6 +16,8 @@ The analogous difference statement with $s=0$ would imply the unrestricted probl
 
 The [single-domain moment bound](paley-cross-ratio-moments.md) permits an arbitrary partner after a typical inversion with unweighted source. Here the first set and second set are fixed but both sets of weights vary. The proof uses a saving for **four images of a projective involution**. Two images by themselves do not give the saving.
 
+The subsequent [surface argument](paley-projective-surfaces.md) gives a stronger count for involutions and handles nonzero shifts of ordinary differences. It uses a separate incidence theorem and a walk on the image labels.
+
 ## Four images
 
 Fix four distinct projective inputs and four target sets of at most $M$ points each. Suppose $M^3\ll p^2$. At most $O(M^{15/8})$ nonidentity projective involutions put each input in its target set.
