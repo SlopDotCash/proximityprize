@@ -240,11 +240,13 @@ def scaffold_missing(keys: list[str], entries: dict[str, dict[str, object]]) -> 
             continue
         try:
             written.extend(scaffold_key(key, entries[key]))
-        except (FileExistsError, NotADirectoryError) as error:
+        except OSError as error:
             # A symlink squatting on one key's paper/metadata path (or its
-            # parent) refuses that key's write; aborting here would leave
-            # every later key unscaffolded on this and every rerun, the
-            # same trap the unsafe-key skip above exists to avoid.
+            # parent) refuses that key's write, and so does a read-only
+            # page or source directory (PermissionError); aborting here
+            # would leave every later key unscaffolded on this and every
+            # rerun, the same trap the unsafe-key skip above exists to
+            # avoid.
             print(f"Skipping BibTeX key {key!r}: {error}", file=sys.stderr)
             continue
     return written
