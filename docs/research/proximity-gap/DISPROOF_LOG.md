@@ -1,5 +1,9 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Paley amplification
+
+* **Counting all copies together can lose a power.** For $m/h$ separated intervals of length $h$ against a length-$m$ interval, translations alone contribute $\gg |D|m^3 h$ to the ordered distinct-pair collision count. Taking $h$ a fixed power of $m$ rules out a uniform $m^{4+o(1)}$ bound for step sets of size $m^{1-o(1)}$. The [cell argument](paley-affine-energy.md#why-a-second-estimate-is-needed) avoids this cost by letting nearby columns supply the step.
+
 ## 2026-12-12 · Grand list decoding
 
 * **Seven words are not maximal at seven hits.** On the quarter-rate
