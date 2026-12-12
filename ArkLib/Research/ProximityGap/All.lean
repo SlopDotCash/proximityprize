@@ -624,6 +624,7 @@ import ArkLib.Research.ProximityGap.Frontier.GradedAntipodalVanishingLower
 import ArkLib.Research.ProximityGap.Frontier.GradedPrimary
 import ArkLib.Research.ProximityGap.Frontier.HalfBlowupGaussWindow
 import ArkLib.Research.ProximityGap.Frontier.HalfCoreWeightedJets
+import ArkLib.Research.ProximityGap.Frontier.HalfCriticalCount
 import ArkLib.Research.ProximityGap.Frontier.HalfFourFiberParity
 import ArkLib.Research.ProximityGap.Frontier.HalfListContactBudget
 import ArkLib.Research.ProximityGap.Frontier.HalfListKernelFloors
@@ -943,6 +944,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyDyadicTower
 import ArkLib.Research.ProximityGap.Frontier.PaleyFieldPacking
 import ArkLib.Research.ProximityGap.Frontier.PaleyFiveSiteGap
 import ArkLib.Research.ProximityGap.Frontier.PaleyFoldedList
+import ArkLib.Research.ProximityGap.Frontier.PaleyFourOdd
 import ArkLib.Research.ProximityGap.Frontier.PaleyFourRowTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleyFourSiteRankAndOverlap
 import ArkLib.Research.ProximityGap.Frontier.PaleyFourTraces

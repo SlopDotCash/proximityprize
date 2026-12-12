@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Sharp four-site concentration for rational Paley lifts.**
+On a bias-preserving restriction of size $m$ per side, at most $46/m$
+of ordered four-cycles can have squarefree part at most $m^C$ after
+a common rational twist. The [sparse graph argument](paley-four-odd.md)
+uses external truncated Vojta and takes $C$ fixed before restriction.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyFourOdd.lean)
+checks eight finite steps. The probe checked all 4,194,258 cluster
+choices. The upper bound for the prescribed Legendre sign stays open.
+
 **2026-12-12 · Sextic moments, moving pencils and trace coefficients.**
 The [December arithmetic assessment](december-arithmetic-transfer.md)
 gives conditional cancellation for prescribed Paley libraries over
@@ -17,6 +26,9 @@ At the first prime the [quarter](quarter-static-velocities.md) and
 [half](half-quartet-velocities.md) successor pencils require predictor
 degree plus errors at least 33,554,431 and 134,217,721, respectively.
 Lean checks the polynomial kernel used in both arguments.
+At half rate [the tangent map](half-critical-count.md) also forces
+at least 134,217,717 distinct critical points outside the grid and
+the two boundary sites.
 [Projected supports](quarter-projected-packing.md) give a separate
 restriction. The [two-anchor construction](mca-dual-prime.md) reduces
 the half-rate failure ceiling to 520,092,587 outside fewer than
