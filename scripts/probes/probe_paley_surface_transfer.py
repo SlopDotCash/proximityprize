@@ -133,6 +133,10 @@ def planted(p):
         brute = [sum(sum(w*x for w, x in zip([b]+[1]*(count-b), s))**k
                      for s in product((-1, 1), repeat=count-b+1))
                  for k in range(9)]
+        # Full stable-range moments need not satisfy the USp(4) relation.
+        finite = p + 1 - 6
+        residual = mm[4] + (3 * finite + 2 - 6 * p) * mm[2]
+        require(residual == -360, residual)
         require(brute == [x*2**(count-b+1) for x in mm], brute)
     print(f"p={p} block={b} excess={mm[2]-count} fourth residual={mm[4]-3*p*p}")
 
@@ -151,7 +155,7 @@ def anchored(p):
     for a, b, c, d in product(range(p), repeat=4):
         if (a*d-b*c) % p == 0 or (a or b or c or d) != 1:
             continue
-        def act(x):
+        def act(x, a=a, b=b, c=c, d=d):
             u, v = (a, c) if x == p else (a*x+b, c*x+d)
             return u*pow(v, -1, p) % p if v % p else p
         direct[sum(act(y) in U for y in Y)] += 1
