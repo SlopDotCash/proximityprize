@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Quarter-rate heights.**
+Changing the heights in [the joint interval proof](mca-quarter-intervals.md)
+adds 8,000 errors to the written lower bound, now **588,084,825**.
+For the degree-eleven corner the same note excludes every jet-degree cap
+and nonnegative integer slope at 485,655,000 agreements when the height is
+at least 185,665 and the other caps and offset stay fixed.
+
 **2026-12-12 · Two interval caps at quarter rate.**
 The [joint Taylor calculation](mca-quarter-intervals.md) raises the
 written first-failure floor to **588,076,825** on injective grids of

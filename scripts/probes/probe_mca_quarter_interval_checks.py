@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Alternate lattice coordinates and fixed-cap obstructions for quarter-rate MCA."""
+"""Alternate lattice coordinates and uniform obstructions for quarter-rate MCA."""
 
 import random
 from fractions import Fraction as F
@@ -156,49 +156,72 @@ m, W, L, H, V = 100000, 85500, 25100, 100000000, 176500
 h, d, w = 165, 11, 4
 
 
-def prove(A, U, K, expected, blocks):
-    def nj(t):
-        x, y, z, h0, u = W - 4 * t, L - t, V - d * t, H - h * t, U - 2 * t
-        if K:
-            return extra.pop(x, y, z, h0, u, K - t, x)
-        return popz(x, y, z, h0, u)
+H0 = m + W + h
 
-    N, J = nj(0)
-    p, j = nj(1)
-    dim = N - p
 
-    def rank(t, q):
-        x, y, h0, u = W - 4 * t, L - t, H - h * t, U - 2 * t
-        if K:
-            return extra.rg(q, x, y, h0, u, K - t, x)
-        return rankj(q, x, y, h0, u)
+def wall(A, U, K, fixed=False):
+    def aff(fun):
+        a = fun(H0)
+        return (a, fun(H0 + 1) - a)
 
-    def cost(g, i):
-        q = m + i * (6 - g)
-        return rank(0, q) - rank(1, q - g)
+    @cache
+    def globalterm(i):
+        M = m * A - i * (10 * D - 5 * A)
+        V = M // D
+        assert W + 11 < V <= H0 - h
 
-    b = dim * (d * D - D - 5 * A)
-    C = dim * m * A + p * d * D - D * (J - j)
-    assert b > 0
-    lim = (C - n * cost(6, 0) - 1) // b
-    assert lim == expected
-    print("A U K", A, U, K, "max slope passing g=6", lim, flush=True)
-    print("margins at lim", [(C - b * lim - n * cost(g, lim)) // (dim * m) for g in [6, 7]])
-    covered = 0
-    r = lim
-    while r >= 0:
-        blocks -= 1
-        c = cost(7, r)
-        l = max(0, ceil(F(C - n * c, b)))
-        assert l <= r and C - n * c - b * l <= 0
-        print("g=7 slopes", l, r, (C - n * c - b * l) // (m * dim))
-        covered += r - l + 1
-        r = l - 1
-    assert covered == lim + 1 and blocks == 0
+        def one(H):
+            N, J = nj(W, L, V, H, U, K)
+            p, j = nj(W - 4, L - 1, V - 11, H - h, U - 2, K - 1)
+            assert N > p
+            return (N - p) * M + p * 11 * D - D * (J - j)
+
+        return aff(one)
+
+    @cache
+    def local(g, i):
+        q = m + (6 - g) * i
+        return aff(
+            lambda H: n * (R(q, W, L, H, U, K) - R(q - g, W - 4, L - 1, H - h, U - 2, K - 1))
+        )
+
+    def blocked(l, r):
+        low, high = 0, None
+        if fixed:
+            low = high = 100000000 - H0
+        for g in (6, 7):
+            a, b = [x - y for x, y in zip(globalterm(l), local(g, r if g == 7 else 0))]
+            if b < 0:
+                x = (a - 1) // (-b)
+                high = x if high is None else min(high, x)
+            elif b > 0:
+                low = max(low, (-a) // b + 1)
+            elif a <= 0:
+                return True
+            if high is not None and high < low:
+                return True
+        return False
+
+    a, b = [x - y for x, y in zip(globalterm(4700), local(6, 0))]
+    assert max(a, b) <= 0
+    print("block", A, U, K, "fixed H", fixed, "4700+ by g=6", a, b, flush=True)
+
+    def solve(l, r):
+        if blocked(l, r):
+            print("interval", l, r, flush=True)
+            return True
+        if l == r:
+            print("failed", l, globalterm(l), local(6, 0), local(7, r), flush=True)
+            return False
+        t = (l + r) // 2
+        return solve(t + 1, r) and solve(l, t)
+
+    return solve(0, 4699)
 
 
 if __name__ == "__main__":
     small()
-    prove(485665000, 49000, None, 4566, 10)
-    prove(485660000, 49100, 40200, 4583, 12)
+    assert wall(485655000, 49100, 40200)
+    assert wall(485665000, 49000, W)
+    assert wall(485660000, 49100, 40200, True)
     check()
