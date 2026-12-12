@@ -407,7 +407,7 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
         for module in all_modules:
             if module.startswith('ArkLib.'):
                 parts = module_components(module)
-                if len(parts) >= 3:
+                if len(parts) >= 2:
                     top_level[parts[1]].append(module)
 
         for category, modules in sorted(top_level.items()):
