@@ -195,7 +195,15 @@ def main() -> int:
         print("usage: axiom_audit.py [--print-modules]", file=sys.stderr)
         return 2
     entries: list[tuple[str, str]] = []
-    for raw in MANIFEST.read_text(encoding="utf-8").splitlines():
+    try:
+        manifest_text = MANIFEST.read_text(encoding="utf-8")
+    except (OSError, ValueError) as error:
+        # ValueError covers UnicodeDecodeError: a missing or non-UTF-8
+        # manifest is a clean audit failure, not a traceback.
+        print(f"axiom audit: cannot read manifest {MANIFEST}: {error}",
+              file=sys.stderr)
+        return 1
+    for raw in manifest_text.splitlines():
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
@@ -250,6 +258,13 @@ def main() -> int:
             encoding="utf-8",
             timeout=1800,
         )
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        # A missing lake executable, non-UTF-8 output, or a compile timeout
+        # is a clean audit
+        # failure naming the cause, not a traceback.
+        print(f"axiom audit: cannot run lake env lean: {error}",
+              file=sys.stderr)
+        return 1
     finally:
         tmp.unlink(missing_ok=True)
     out = proc.stdout + proc.stderr
