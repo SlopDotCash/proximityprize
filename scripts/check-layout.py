@@ -27,7 +27,19 @@ def tracked_paths(output: bytes) -> list[str]:
 
 
 def main() -> int:
-    paths = tracked_paths(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT))
+    try:
+        output = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
+    except (OSError, subprocess.CalledProcessError) as error:
+        print(f"Repository layout failed: cannot list tracked files: {error}",
+              file=sys.stderr)
+        return 1
+    paths = tracked_paths(output)
+    if not paths:
+        # Zero tracked files means this is not the repository tree the
+        # checker guards; passing would classify nothing at all.
+        print("Repository layout failed: no tracked files found.",
+              file=sys.stderr)
+        return 1
     errors = violations(paths)
     if errors:
         print("Tracked files outside the repository layout:", file=sys.stderr)

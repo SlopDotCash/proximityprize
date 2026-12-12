@@ -195,7 +195,15 @@ def main() -> int:
         print("usage: axiom_audit.py [--print-modules]", file=sys.stderr)
         return 2
     entries: list[tuple[str, str]] = []
-    for raw in MANIFEST.read_text(encoding="utf-8").splitlines():
+    try:
+        manifest_text = MANIFEST.read_text(encoding="utf-8")
+    except (OSError, ValueError) as error:
+        # ValueError covers UnicodeDecodeError: a missing or non-UTF-8
+        # manifest is a clean audit failure, not a traceback.
+        print(f"axiom audit: cannot read manifest {MANIFEST}: {error}",
+              file=sys.stderr)
+        return 1
+    for raw in manifest_text.splitlines():
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
@@ -224,7 +232,12 @@ def main() -> int:
     if not entries:
         print("axiom audit: empty manifest", file=sys.stderr)
         return 1
-    pins, manifest_errors = forbidden_tokens.load_manifest(RESIDUALS)
+    try:
+        pins, manifest_errors = forbidden_tokens.load_manifest(RESIDUALS)
+    except (OSError, ValueError) as error:
+        print(f"axiom audit: cannot read residual manifest {RESIDUALS}: {error}",
+              file=sys.stderr)
+        return 1
     if manifest_errors:
         print("\n".join(manifest_errors), file=sys.stderr)
         return 1
@@ -250,6 +263,12 @@ def main() -> int:
             encoding="utf-8",
             timeout=1800,
         )
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        # A missing lake executable, non-UTF-8 output, or a compile timeout
+        # should identify the failed audit step.
+        print(f"axiom audit: cannot run lake env lean: {error}",
+              file=sys.stderr)
+        return 1
     finally:
         tmp.unlink(missing_ok=True)
     out = proc.stdout + proc.stderr
