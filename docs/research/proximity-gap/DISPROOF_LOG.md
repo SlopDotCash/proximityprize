@@ -80,6 +80,7 @@ columns are independent modulo that span, which suffices.
   for $(52,28,4)$ has margin $-1839284692054880414191919080050$ at
   $204311001$ agreements. These failures concern particular supports.
   They leave open both the exact list size and changes of support.
+
 ## 2026-12-12 · Omitting concentration from the projection error
 
 * If $X$ is [a line times $L$ points of a moment curve](paley-projection-contraction.md#why-a-concentration-term-is-needed),
@@ -87,6 +88,15 @@ columns are independent modulo that span, which suffices.
   $L=\lfloor p^\gamma\rfloor$, $0<\gamma<(d-1)/(2r)$, the resulting
   two-column moment exceeds $p^{2-(d+1)/2}+p^2 |X|^{-r}$ by a power
   of $p$. Hyperplane concentration in this example still tends to zero.
+
+## 2026-12-12 · Adding exact three-label marginals to the involution tests
+
+* Over $\mathbb F_{17}$ the [192-draw example](paley-paired-marginals.md#finite-checks)
+  has independent sign mean zero and a map-dependent reweighting with
+  mean one. Every triple keeps its original distribution. The written
+  construction works for all sufficiently large primes at any fixed
+  exponent strictly between zero and one half. This refutes the proposed
+  inference even with exact marginal information.
 
 ## 2026-12-12 · Conditioning a sampled involution
 

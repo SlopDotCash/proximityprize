@@ -76,6 +76,14 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Independence in the paired Paley test.**
+The [weighted surface estimate](paley-masked-surface.md) gives
+power-saving operator bounds for sampled involutions on the original
+sets when $n\ge p^{1/5+\epsilon}$. A [bounded change of probability](paley-paired-marginals.md)
+preserves every three-label distribution while making the four-corner
+sign always positive. Lean checks the example at $p=17$. The asymptotic
+arguments are written. The sign under independent sampling remains open.
+
 **2026-12-12 · Paley ratio classes and paired products.**
 Lean proves [the affine collision identity and the transfer
 from energy to many biased ratios](paley-ratio-dispersion.md).
