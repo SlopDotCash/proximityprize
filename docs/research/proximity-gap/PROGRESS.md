@@ -216,6 +216,17 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Weighted traces and periodic locator values.**
+The [rectangular trace](paley-rectangular-trace.md) lowers the
+sufficient length for shifted geometric progressions to
+$p^{17/52+\epsilon}$ with arbitrary bounded first weight and a
+linear phase in the second exponent. For prescribed-product list
+and MCA labels at distinct centers, the ordinary Paley mean saves
+a power for grid order $h\ge p^{17/104+\epsilon}$, uniformly in the
+evaluation points. Lean checks five finite steps, including the
+trace inequality. The probe checks 58 level sets. The analytic
+arguments and subgroup alternative are written.
+
 **2026-12-12 · Full locator sets on both named fields.**
 At $h=2^{30}$, [more than 99% of nonzero off-grid points](paley-locator-shifts.md)
 give **exactly $p-1$ bad scalars** for the unpadded prescribed-product

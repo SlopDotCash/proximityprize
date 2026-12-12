@@ -983,6 +983,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyRatioBalance
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioCompression
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioDispersion
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioReanchor
+import ArkLib.Research.ProximityGap.Frontier.PaleyRectangularTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyRegularCut
 import ArkLib.Research.ProximityGap.Frontier.PaleyRelativeWeights
 import ArkLib.Research.ProximityGap.Frontier.PaleyResidualCertificates

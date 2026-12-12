@@ -436,6 +436,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [shift average](paley-locator-shifts.md) gives a nearly uniform law on all nonzero values outside a fraction $h^{-1/2+o(1)}$ of shifts for every polynomial grid size $h$. At length $2^{30}$ the exact bad-scalar count is $p-1$ at more than 99% of allowed shifts for both named primes. This gives operator cancellation there even at a common center. A small prescribed set of shifts can lie wholly inside the exceptional set.
 
+### 64. Use every slope and exclude equal triples
+
+**Proposal.** Keep a rectangular trace of the differences. Its smaller side has just the shared multipliers. Before counting incidences, average the difference multiplicities over all the original denominators. The pairs of equal triples already contribute a large term to the second moment, so separate them before applying Cauchy–Schwarz.
+
+**Outcome.** The [weighted trace](paley-rectangular-trace.md) gives the progression threshold $17/52+\epsilon$ with one column phase. Applied to locator values at distinct centers it gives the ordinary mean threshold $17/104+\epsilon$ in the grid order. If the label laws have no small period, the operator bound improves too. This still relies on actual products and swaps in the support families.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

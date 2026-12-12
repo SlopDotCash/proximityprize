@@ -17,6 +17,9 @@ for some $\delta(\epsilon)>0$ in either of these ranges.
 | Arbitrary prescribed $g,h$ | $p^{35/106+\epsilon}$ |
 | Same prescribed generator $g=h$ | $p^{5/16+\epsilon}$ |
 
+A [weighted rectangular trace](paley-rectangular-trace.md) further
+improves the first threshold to $p^{17/52+\epsilon}$.
+
 This covers **two full subgroup cosets at distinct additive centers**
 with arbitrary weights on one and a multiplicative character on
 the other. In the same-subgroup case choose a common generator.
