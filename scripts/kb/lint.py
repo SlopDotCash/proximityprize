@@ -445,11 +445,37 @@ def has_required_heading(text: str, heading: str) -> bool:
     return False
 
 
+def _is_flow_prefix_token(token: str) -> bool:
+    """Whether *token* is a well-formed anchor/tag before a flow value.
+
+    A bare ``&`` (anchor without a name) and an unclosed verbatim tag
+    (``!<x``) start with the right character but are not valid YAML
+    prefixes, so checking only the first character let ``[& [1]]`` and
+    ``[!<x [1]]`` lint clean.  ``!`` alone (the non-specific tag), a
+    closed ``!<...>``, local/handle tags with a suffix, and ``&name``
+    anchors stay valid.
+    """
+    if token.startswith("&"):
+        return len(token) > 1 and not any(c in ",[]{}" for c in token[1:])
+    if token == "!":
+        return True
+    if token.startswith("!<"):
+        return token.endswith(">") and len(token) > 3
+    if token.startswith("!"):
+        # Local tag (!foo) or handle tag (!!str, !h!suffix); a handle
+        # with no suffix (!!, !h!) is not a complete tag property.
+        return re.fullmatch(r"!(?:!|[A-Za-z0-9_-]+!)?[^\s,\[\]{}!][^\s,\[\]{}!]*", token) is not None
+    return False
+
+
 class _FlowCollection:
     """Track delimiters, quotes and mapping colons across YAML flow lines.
 
-    A comma begins another item. A segment may contain one mapping colon
-    (`{title: Foo}`), but not two (`{title: Foo: Bar}`). Consume the original
+    A comma begins another item, so two items need one between them
+    (`[{a: 1} {b: 2}]` and `["a" "b"]` are not two items) and an entry
+    may not be empty (`[a,, b]`), though a trailing comma may. A segment
+    may contain one mapping colon (`{title: Foo}`), but not two
+    (`{title: Foo: Bar}`). Consume the original
     text so a # inside a quoted item cannot hide the closing bracket or
     the rest of the mapping.
     """
@@ -460,6 +486,12 @@ class _FlowCollection:
         self.quote: str | None = None
         self.segment = ""
         self.mapping_colon = False
+        # A closed nested collection or quoted scalar is a complete
+        # value: only a comma, a closer, or a mapping colon may follow.
+        self.after_value = False
+        # No item has started since the last opener or comma, so a
+        # comma here would leave an empty entry.
+        self.item_start = True
 
     def scan(self, text: str) -> str | None:
         """Read one line and return the first lint error, if any."""
@@ -479,28 +511,59 @@ class _FlowCollection:
                         index += 2
                         continue
                     self.quote = None
+                    self.after_value = True
+                    self.item_start = False
                 index += 1
                 continue
             if char == "#" and (index == 0 or text[index - 1] in " \t[{,"):
                 break
-            if char in "'\"" and all(
-                token == "?" or token[:1] in "&!" for token in self.segment.split()
-            ):
-                # Allow tags/anchors before quoted values and apostrophes
-                # inside plain values such as `It's`.
-                self.quote = char
-                self.segment += char
-            elif char in "[{,]}":
+            if self.after_value and char not in " \t,]}:":
+                return malformed
+            if char in "'\"":
+                prefix = self.segment.split()
+                # A broken property before a quoted item must fail just
+                # as it would before a nested collection. A quote inside
+                # a plain scalar, as in It's, remains ordinary text.
+                for token in prefix:
+                    if token == "?":
+                        continue
+                    if token[:1] not in "&!":
+                        break
+                    if not _is_flow_prefix_token(token):
+                        return malformed
+                else:
+                    self.quote = char
+                    self.segment += char
+                    self.item_start = False
+                    index += 1
+                    continue
+            if char in "[{,]}":
+                if char in "[{" and any(
+                    token != "?" and not _is_flow_prefix_token(token)
+                    for token in self.segment.split()
+                ):
+                    # A plain scalar cannot run into a collection
+                    # (`[a [b]]`); anchors, tags, and an explicit-key
+                    # marker may precede one.
+                    return malformed
+                if char == "," and self.item_start:
+                    return malformed
                 self.segment = ""
                 self.mapping_colon = False
                 if char in "[{":
                     self.stack.append(char)
+                    self.item_start = True
+                elif char == ",":
+                    self.after_value = False
+                    self.item_start = True
                 elif char in "]}":
                     if not self.stack or self.stack.pop() != ("[" if char == "]" else "{"):
                         return malformed
                     if not self.stack:
                         rest = text[index + 1 :].strip()
                         return malformed if rest and not rest.startswith("#") else None
+                    self.after_value = True
+                    self.item_start = False
             elif char == ":" and (
                 following in (" ", "\t", "", ",", "}", "]", "{", "[")
                 or self.segment.strip() in ('"', "'")
@@ -511,8 +574,17 @@ class _FlowCollection:
                     return "Unquoted YAML scalar with ': ' or trailing ':'"
                 self.mapping_colon = True
                 self.segment = ""
+                self.after_value = False
+                self.item_start = False
             else:
                 self.segment += char
+                if char not in " \t":
+                    self.item_start = False
+                    if char == ":":
+                        # A colon after a closed key whose value is
+                        # glued to it (`{[a]:1}`) is still a mapping
+                        # colon, not a missing comma.
+                        self.after_value = False
             index += 1
         return None
 

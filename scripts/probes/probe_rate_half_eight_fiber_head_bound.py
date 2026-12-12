@@ -5,6 +5,11 @@ Only integer inequalities are used. See the November 21 entry in docs/research/p
 for the pointwise interpretation and the predecessor radius.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import defaultdict
 from fractions import Fraction
 from itertools import combinations, permutations

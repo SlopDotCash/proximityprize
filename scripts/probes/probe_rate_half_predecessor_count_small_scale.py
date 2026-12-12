@@ -49,6 +49,11 @@ Deterministic (fixed seeds), exact modular arithmetic (int64, p < 2^15 so all
 products < 2^30 fit). numpy used only for batched exact integer mod-p linear maps.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 import random
 import sys

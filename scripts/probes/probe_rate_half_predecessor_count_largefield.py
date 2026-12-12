@@ -65,6 +65,11 @@ so products < 2^62 stay exact).  Deterministic seeds.  Every REFUTED verdict is
 re-verified witness-by-witness with an independent second interpolation path.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import math
 import random
 import sys

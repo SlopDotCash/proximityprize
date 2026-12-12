@@ -28,9 +28,12 @@ AGENTS_PATH = REPO_ROOT / "AGENTS.md"
 
 # Images are links with a `!` prefix; their local targets must resolve too.
 # Link text may be empty (`[](target)`); the target is still checked.
-# Link text may hold one level of balanced brackets (`[see [1]](target)`);
-# a plain `[^\]]+` stops at the inner `]` and the link escapes the check.
-LINK_OPEN_RE = re.compile(r"!?\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(")
+# Link text may hold balanced brackets (`[see [1]](target)`), and a badge
+# nests a whole image link inside a link (`[![alt](img)](target)`), whose
+# outer destination is the one readers follow. `link_targets` therefore
+# scans bracket balance instead of matching one regex level: the regex
+# could not cross the inner `](`, so only the image was checked and a
+# broken badge target passed the gate.
 # Reference-style definitions (`[label]: destination "optional title"`), whose
 # destination may sit on the next line. Footnote definitions (`[^label]: ...`)
 # are not links, so their first word is not a destination.
@@ -54,9 +57,27 @@ def link_targets(text: str) -> list[str]:
     an optional link title, which `resolve_link` strips.
     """
     targets: list[str] = []
-    for m in LINK_OPEN_RE.finditer(text):
+    # Every `](` that closes an open bracket starts a destination: the
+    # inner image of a badge and the badge's outer link both qualify,
+    # while a `](` with no unmatched `[` before it is plain text.
+    opens: list[int] = []
+    starts: list[int] = []
+    i = 0
+    while i < len(text):
+        c = text[i]
+        if c == "\\":
+            i += 2
+            continue
+        if c == "[":
+            opens.append(i)
+        elif c == "]" and opens:
+            opens.pop()
+            if text[i + 1:i + 2] == "(":
+                starts.append(i + 2)
+        i += 1
+    for start in starts:
         depth = 1
-        i = m.end()
+        i = start
         while i < len(text) and depth:
             c = text[i]
             if c == "\\":
@@ -68,7 +89,7 @@ def link_targets(text: str) -> list[str]:
                 depth -= 1
             i += 1
         if depth == 0:
-            targets.append(text[m.end():i - 1])
+            targets.append(text[start:i - 1])
     return targets
 
 

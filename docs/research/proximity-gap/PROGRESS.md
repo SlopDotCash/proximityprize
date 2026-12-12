@@ -46,6 +46,16 @@ $p\ge2^{178}$ this gives first failure at least **319,491,880**.
 Lean checks the summation, degree-six comparison and budget implications.
 The geometry remains written. Two programs check the finite inequalities.
 
+**2026-12-12 · A fixed gap for signed rectangles at area $0.4p$.**
+[Counting projectivities](paley-rich-projectivities.md) removes the
+logarithm in the four-site trace estimate below. For any sets of sizes
+$m\sim\sqrt p/5$, $n\sim2\sqrt p$ and both vertex signings the written
+argument gives $\limsup\Delta<0.99966$. More generally the cross-ratio
+collision count is at most $265m^6$ for $m\le\sqrt p$. Lean checks
+finite steps including the summation from the rich-map estimate.
+The curve argument and trace distribution remain external. The general
+Paley conjecture remains open.
+
 **2026-12-12 · A gap below full signed bias.**
 For arbitrary $p^{7/20+\epsilon}\le m\le\sqrt p$ rows, the
 [four-site trace estimate](paley-trace-endpoints.md) gives

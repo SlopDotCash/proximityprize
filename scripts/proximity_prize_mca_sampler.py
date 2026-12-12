@@ -42,8 +42,12 @@ import numpy as np
 
 
 # The sampler materializes all q^k codewords; cap the codebook so a valid
-# prime field cannot request an unbounded allocation.
+# prime field cannot request an unbounded allocation. The allocation is
+# q^k by n int64 entries, so the entry count needs its own cap: bounding
+# q^k alone still admits q = n = 131071, k = 1 (131071 codewords, under
+# the codeword cap, but a 131071 x 131071 array of ~137 GB).
 MAX_CODEWORDS = 1 << 18
+MAX_CODEBOOK_ENTRIES = 1 << 25
 
 
 def validate_parameters(q: int, n: int, k: int, pairs_per_family: int | None = None) -> None:
@@ -52,6 +56,9 @@ def validate_parameters(q: int, n: int, k: int, pairs_per_family: int | None = N
         raise ValueError("require 1 <= k <= n <= q for an injective RS evaluation domain")
     if k > 18 or q > MAX_CODEWORDS or q**k > MAX_CODEWORDS:
         raise ValueError(f"q^k codebook exceeds the sampler limit of {MAX_CODEWORDS} codewords")
+    if q**k * n > MAX_CODEBOOK_ENTRIES:
+        raise ValueError(
+            f"q^k by n codebook exceeds the sampler limit of {MAX_CODEBOOK_ENTRIES} entries")
     if q < 2 or any(q % divisor == 0 for divisor in range(2, math.isqrt(q) + 1)):
         raise ValueError("q must be prime; integer arithmetic modulo q is not an extension field")
     if pairs_per_family is not None and pairs_per_family <= 0:
