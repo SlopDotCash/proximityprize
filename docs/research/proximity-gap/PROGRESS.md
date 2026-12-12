@@ -1,5 +1,37 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Sextic moments, moving pencils and trace coefficients.**
+The [December arithmetic assessment](december-arithmetic-transfer.md)
+gives conditional cancellation for prescribed Paley libraries over
+fields of bounded degree. The [uniform twist proof](paley-uniform-twist-grid.md)
+uses degree six at every moment order. Independent [changes of lift](paley-lift-obstruction.md)
+explain why a single exceptional prime remains a problem.
+Lean checks the finite projection count and the integer moment expansion
+under explicit inputs. Separate [exceptional pole bounds](paley-projective-poles.md)
+work at a fixed prime. The [five-point proof](paley-joint-endpoints.md)
+lowers the exponent for a strict signed Hasse gap from $7/20$ to
+$9/28$ with a logarithmic factor. The trace argument is written.
+It allows full bias when the other side is $o(\sqrt p)$.
+
+At the first prime the [quarter](quarter-static-velocities.md) and
+[half](half-quartet-velocities.md) successor pencils require predictor
+degree plus errors at least 33,554,431 and 134,217,721, respectively.
+Lean checks the polynomial kernel used in both arguments.
+[Projected supports](quarter-projected-packing.md) give a separate
+restriction. The [two-anchor construction](mca-dual-prime.md) reduces
+the half-rate failure ceiling to 520,092,587 outside fewer than
+$2^{120}$ primes in its stated range. The
+[quarter-rate interval](quarter-interval.md) extends an existing
+construction. The endpoint arguments are written.
+
+[Trace reconstruction](trace-half.md) gives an independent half-rate
+list bound with formal local contact and second-moment steps.
+Lean also checks [all six length bands](trace-bands.md) on the
+polynomial blocks used in the stronger simultaneous schedule.
+The [sharp asymptotic](general-extra-agreements-sharp.md) covers
+bounded-index grids, outside the designated large-prime range.
+The exact list and MCA crossings remain open.
+
 **2026-12-12 · Intersecting Paley progressions at a single prime.**
 Under the external all-modulus Dirichlet nonvanishing input, a
 [common Fourier frequency](paley-common-frequency.md) gives power

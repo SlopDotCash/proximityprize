@@ -155,6 +155,11 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 | 1/8 | 763,069,245 | 931,135,489 |
 | 1/16 | 869,444,254 | 1,002,438,657 |
 
+The [length bands](trace-bands.md) have Lean proofs for the local
+polynomial blocks. [Trace reconstruction](trace-half.md) gives an
+independent half-rate argument with local contact proofs. Deriving the
+block hypotheses and finishing the global estimates are open in Lean.
+
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
 [simultaneous degree and plane bounds](filtered-incidence.md).
