@@ -559,6 +559,10 @@ def main():
         k=n//2 if n%2==0 else (n+1)//2  # rate ~1/2
         print(f"\n### n={n} k={k} (mu_n, primes = 1 mod {n}) ###",flush=True)
         cfgs=list(band_triples(n,k,cap=1200))
+        if not cfgs:
+            raise SystemExit(
+                f"n={n}: band geometry is empty (no band triples), "
+                "so there is nothing to analyze")
         random.Random(7).shuffle(cfgs)
         cfgs=cfgs[:120]
         dimok=0; consist_ok=True; cert_consist_ok=True
