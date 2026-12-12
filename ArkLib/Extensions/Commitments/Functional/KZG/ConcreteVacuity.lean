@@ -57,7 +57,7 @@ noncomputable def arsdhExtractingAdversary (hg₂ : g₂ ≠ 0) (pts : Fin (D + 
 theorem arsdhExperiment_arsdhExtractingAdversary (he : e g₁ g₂ ≠ 0)
     (pts : Fin (D + 2) ↪ F) :
     Pr{let b ← ARSDH.experiment g₁ g₂
-          (arsdhExtractingAdversary (KZG.ne_zero_right_of_pairing_ne_zero he) pts)}[b = true] = 1 := by
+      (arsdhExtractingAdversary (KZG.ne_zero_right_of_pairing_ne_zero he) pts)}[b = true] = 1 := by
   apply prEvent_eq_one_of_forall_mem_support
   intro b hb
   unfold ARSDH.experiment at hb
