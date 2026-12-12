@@ -48,6 +48,8 @@ def mathcollab_imports(text):
     found = []
     for header in IMPORT_RE.finditer(text):
         cursor = header.end()
+        if "\n" in header.group(0) and text[cursor:cursor + 1] == "\n":
+            continue  # blank line: the import continuation already ended
         while cursor < len(text):
             while cursor < len(text) and text[cursor] in " \t":
                 cursor += 1
@@ -60,7 +62,7 @@ def mathcollab_imports(text):
                 cursor += 1
                 continue
             match = _MODULE_RE.match(text, cursor)
-            if not match:
+            if not match or match.group(0) in _NEXT_COMMAND:
                 break
             name = match.group(0)
             if name.split(".", 1)[0].strip("«»") == "MathCollab":
