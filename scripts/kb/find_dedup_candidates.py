@@ -147,8 +147,30 @@ def render_short_name_report(groups: dict[str, list[dict]], min_group: int) -> l
     return lines
 
 
+def check_doc_threshold(threshold: float) -> float:
+    """Return ``threshold`` if it is a finite Jaccard threshold in (0, 1].
+
+    The prefix-filter bucketing is exact only in that range; a threshold
+    of 0 or below would require comparing every pair (including disjoint
+    docstrings), and ``nan``/``inf`` cannot size a prefix.
+    """
+    if not (math.isfinite(threshold) and 0 < threshold <= 1):
+        raise ValueError(
+            f"doc threshold must be a finite number in (0, 1], got `{threshold}`")
+    return threshold
+
+
+def _doc_threshold_arg(text: str) -> float:
+    """Argparse type for ``--doc-threshold``."""
+    try:
+        return check_doc_threshold(float(text))
+    except ValueError as err:
+        raise argparse.ArgumentTypeError(str(err)) from err
+
+
 def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
     """Pairs of cross-file declarations with high docstring Jaccard similarity."""
+    check_doc_threshold(threshold)
     decls: list[dict] = []
     for fpath, entry in data["files"].items():
         for d in entry["declarations"]:
@@ -176,12 +198,9 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
     buckets: dict[str, list[dict]] = defaultdict(list)
     for d in decls:
         ordered = sorted(d["_words"], key=lambda w: (frequencies[w], w))
-        if threshold <= 0:
-            anchors = ordered
-        else:
-            prefix = len(ordered) - math.ceil(
-                threshold * len(ordered) - 1e-9) + 1
-            anchors = ordered[:max(1, prefix)]
+        prefix = len(ordered) - math.ceil(
+            threshold * len(ordered) - 1e-9) + 1
+        anchors = ordered[:max(1, prefix)]
         for a in anchors:
             buckets[a].append(d)
 
@@ -296,8 +315,9 @@ def parse_args() -> argparse.Namespace:
                         "(default: docs/kb/_generated/dedup-report.md)")
     p.add_argument("--min-group", type=int, default=DEFAULT_MIN_GROUP,
                    help=f"Minimum group size to report (default {DEFAULT_MIN_GROUP})")
-    p.add_argument("--doc-threshold", type=float, default=DEFAULT_DOC_THRESHOLD,
-                   help=f"Jaccard similarity threshold (default {DEFAULT_DOC_THRESHOLD})")
+    p.add_argument("--doc-threshold", type=_doc_threshold_arg, default=DEFAULT_DOC_THRESHOLD,
+                   help="Jaccard similarity threshold in (0, 1] "
+                        f"(default {DEFAULT_DOC_THRESHOLD})")
     return p.parse_args()
 
 

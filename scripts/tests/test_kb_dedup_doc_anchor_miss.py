@@ -61,6 +61,20 @@ class DedupDocAnchorMissTests(unittest.TestCase):
             self.assertIn(f"{expected} cross-file pairs", report,
                           f"threshold {threshold}")
 
+    def test_threshold_outside_unit_interval_is_refused(self):
+        docs = ["alpha bravo charlie delta echo foxtrot",
+                "golf hotel india juliet kilo lima"]
+        for threshold in (0, -0.5, 1.5, float("nan"), float("inf"),
+                          float("-inf")):
+            with self.assertRaisesRegex(ValueError, r"\(0, 1\]"):
+                dedup.render_doc_similarity_report(catalog(docs), threshold)
+
+    def test_cli_rejects_bad_threshold_with_clear_error(self):
+        for text in ("0", "nan", "inf"):
+            with self.assertRaises(dedup.argparse.ArgumentTypeError):
+                dedup._doc_threshold_arg(text)
+        self.assertEqual(dedup._doc_threshold_arg("1"), 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
