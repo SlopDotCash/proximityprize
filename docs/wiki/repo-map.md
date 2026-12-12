@@ -1043,6 +1043,22 @@ research umbrella. Use the shared build wrapper described in
 - Before assuming a file is authoritative, check whether it is source or derived output. See
   [`generated-files.md`](generated-files.md).
 
+## Binius64 extensions
+
+[Chung Thai Nguyen’s Binius64 work](https://github.com/chung-thai-nguyen/ArkLib/tree/b8131317c9d30d4fabd218c57c1d8a4a3dc1fdc8)
+lives under `ArkLib/Extensions/ProofSystem/Binius/Binius64/`. The generic Gao–Mateer basis
+is in `ArkLib/Extensions/ToCompPoly/Fields/Binary/AdditiveNTT/`. The port uses the pinned
+CompPoly field implementation and the current ArkLib protocol definitions.
+
+- Start with `Domain` and `Encoding` for the GHASH coordinate order and additive transform.
+- See `Fri/Batch` for query verification and `SingleOracle/Correctness` for honest acceptance.
+- `RingSwitchInteraction` and `BatchedInteraction` give the security statements. Check the
+  schedule, field-size and batching hypotheses before using their error estimates.
+- `PublicEvaluation` checks the public segment directly. The batched opening and the public
+  evaluation have different verifier interfaces.
+- `scripts/binius64/smoke.jsonl` is a synthetic trace. The executable compares field
+  values and oracle answers. It makes no claim about the byte encoding of a proof.
+
 ## Acceptance tests
 
 `ArkLib/Tests/` mirrors production module paths for compile-time examples and regression tests.

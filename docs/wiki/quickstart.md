@@ -394,8 +394,9 @@ for the standalone renderer and CI workflow.
 - `./scripts/validate.sh` is the recommended convenience wrapper for routine local validation.
 - By default it runs `lake build`, rejects non-`sorry` warnings in the canonical ArkLib inventory, runs the
   Lean-native source-policy gate, runs the compiled `toyproblem-runtime`, `hachi-runtime`,
-  `sumcheck-runtime`, and `fri-extractor-runtime` checks, checks generated imports and documentation
-  integrity, and lints knowledge-base inputs.
+  `sumcheck-runtime`, `fri-extractor-runtime`, `plonk-runtime` and `binius64-runtime` checks,
+  runs the interpreter clients that define `main`, checks imports and documentation integrity,
+  and lints knowledge-base inputs.
 - The lower-level scripts remain valid when you only want one specific check.
 - Ordinary validation checks the committed bibliography and citation indexes under
   `docs/kb/_generated/`; declaration and dedup catalogs are untracked local outputs.
@@ -444,6 +445,8 @@ it gives the expected answer — are checked by compiled executables under `scri
 | `toyproblem-runtime` | `scripts/ToyProblemRuntime.lean` | the toy-problem launch cone |
 | `hachi-runtime` | `scripts/HachiRuntime.lean` | the nonrecursive Hachi honest-prover path |
 | `sumcheck-runtime` | `scripts/SumcheckRuntime.lean` | CompPoly messages and honest multivariate execution, including private effects, public abort and the retained original oracle |
+| `plonk-runtime` | `scripts/PlonkRuntime.lean` | honest PLONK prover, oracle verifier and finite-field samplers |
+| `binius64-runtime` | `scripts/Binius64Runtime.lean` | synthetic batched BaseFold opening, typed verifier and terminal query results |
 | `fri-extractor-runtime` | `scripts/FriExtractorRuntime.lean` | measured FRI extraction, input guards, raw interpolation corner cases, and exact small instruction counts |
 
 **Put them here, not under `ArkLib/`.** A file under `ArkLib/` is picked up by the generated
@@ -473,6 +476,8 @@ lake exe toyproblem-runtime
 lake exe hachi-runtime
 lake exe sumcheck-runtime
 lake exe fri-extractor-runtime
+lake exe plonk-runtime
+lake exe binius64-runtime scripts/binius64/smoke.jsonl
 python3 ./scripts/forbidden_tokens.py
 python3 ./scripts/sorry_census.py --fail-on-holes
 # build the modules the audit imports (flagship modules, some outside the
@@ -646,7 +651,7 @@ export BUILD_TIMING_LOG_DIR=/tmp/build-timing
 bash scripts/build_timing_report.sh run library_build /tmp/build-timing/results.jsonl -- \
   bash -eo pipefail -c 'lake build'
 bash scripts/build_timing_report.sh run native_build /tmp/build-timing/results.jsonl -- \
-  bash -eo pipefail -c 'lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime lint-style'
+  bash -eo pipefail -c 'lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime plonk-runtime binius64-runtime lint-style'
 bash scripts/build_timing_report.sh run test_path /tmp/build-timing/results.jsonl -- \
   bash -eo pipefail -c './scripts/validate.sh'
 bash scripts/build_timing_report.sh render /tmp/build-timing/results.jsonl
@@ -659,7 +664,8 @@ Read the rows in that order, because each phase leaves the build state warmer:
   the measurement. The combined log includes all three phases for per-module attribution.
   The local recipe measures one default `lake build` against the current artifacts.
 - `native_build` carries the `.c.o` chain that the compiled executables link — currently
-  `toyproblem-runtime`, `hachi-runtime`, `sumcheck-runtime`, `fri-extractor-runtime`, and `lint-style`.
+  `toyproblem-runtime`, `hachi-runtime`, `sumcheck-runtime`, `fri-extractor-runtime`,
+  `plonk-runtime`, `binius64-runtime`, and `lint-style`.
   It is the row that swings on `.lake` cache state, so a dependency bump shows its cost here. **Adding a compiled executable to
   `validate.sh` means
   adding it to this command too**, or its link cost lands in `test_path` instead.

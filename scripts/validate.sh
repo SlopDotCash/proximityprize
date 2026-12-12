@@ -23,6 +23,8 @@ Default checks:
   - ./scripts/lake-locked.sh exe hachi-runtime
   - ./scripts/lake-locked.sh exe sumcheck-runtime
   - ./scripts/lake-locked.sh exe fri-extractor-runtime
+  - ./scripts/lake-locked.sh exe plonk-runtime
+  - ./scripts/lake-locked.sh exe binius64-runtime scripts/binius64/smoke.jsonl
   - PLONK, universe rule and interpreter acceptance checks
   - python3 scripts/check-kernel-bypass.py
   - fail on non-`sorry` warnings in the canonical ArkLib inventory
@@ -155,6 +157,8 @@ echo "# Running computable Sumcheck runtime checks"
 echo ""
 echo "# Running measured FRI extractor runtime checks"
 ./scripts/lake-locked.sh exe fri-extractor-runtime
+echo "# Replaying Binius64 batched openings"
+./scripts/lake-locked.sh exe binius64-runtime scripts/binius64/smoke.jsonl
 echo "# Checking PLONK, universe rules and interpreter clients"
 ./scripts/lake-locked.sh exe plonk-runtime
 ./scripts/test-universe-rule.sh

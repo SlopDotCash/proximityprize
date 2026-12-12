@@ -149,7 +149,7 @@ BUILD_TIMING_LOG_DIR="$current_dir" \
 BUILD_TIMING_SOURCE_SHA="$(printf 'a%.0s' {1..40})" \
 BUILD_TIMING_SOURCE_SUBJECT='timing <report>' \
 BUILD_TIMING_SOURCE_BRANCH='feature|timing' \
-BUILD_TIMING_NATIVE_COMMAND='./scripts/lake-locked.sh build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime plonk-runtime lint-style' \
+BUILD_TIMING_NATIVE_COMMAND='./scripts/lake-locked.sh build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime plonk-runtime binius64-runtime lint-style' \
   bash scripts/build_timing_report.sh render "$current_dir/results.jsonl" > "$report"
 
 grep -Fq -- '- PR head: `aaaaaaa`' "$report"
@@ -158,7 +158,7 @@ grep -Fq -- '- Ref: <code>feature&#124;timing</code>' "$report"
 grep -Fq -- '- Build cache: restored the `main` build of `ccccccc`' "$report"
 grep -Fq -- '- Dependency cache: **exact hit** (<code>primary</code>)' "$report"
 grep -Fq -- '| Library build | 90.00 | 80.00 | ok |' "$report"
-grep -Fq -- 'native build `./scripts/lake-locked.sh build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime plonk-runtime lint-style`' "$report"
+grep -Fq -- 'native build `./scripts/lake-locked.sh build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime plonk-runtime binius64-runtime lint-style`' "$report"
 grep -Fq -- 'Rebuilt 4 modules (2 without an earlier time). The 2 with an earlier time took 22s here against 20s when `main` last built them (+2s (+9.5%)).' "$report"
 grep -Fq -- 'summed over all 5 modules: 55s before, 57s after (+2s (+3.5%)).' "$report"
 grep -Fq -- '| 12 | 18 | -6 | <code>ArkLib/Slow.lean</code> |' "$report"
@@ -222,7 +222,7 @@ grep -Fq -- '- Build cache: none restored, so the library build is a full build.
 grep -Fq -- 'Clean-build compile time, summed over all 5 modules: 57s.' "$fixture_tmp/full.md"
 # The default labels describe the commands CI actually times. The earlier fixture's
 # explicit locked-wrapper override must remain distinguishable from these defaults.
-grep -Fq -- '- Commands: library build `lake build`; native build `lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime plonk-runtime lint-style`; validation wrapper `./scripts/validate.sh`.' \
+grep -Fq -- '- Commands: library build `lake build`; native build `lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime plonk-runtime binius64-runtime lint-style`; validation wrapper `./scripts/validate.sh`.' \
   "$fixture_tmp/full.md"
 
 up_to_date_dir="$fixture_tmp/up-to-date"
@@ -292,10 +292,10 @@ PY
 grep -Fq 'pullRequest.head.sha !== run.head_sha' .github/workflows/build-timing-report.yml
 grep -Fq 'runPullRequest?.base?.sha || pullRequest.base.sha' \
   .github/workflows/build-timing-report.yml
-grep -Fq 'BUILD_TIMING_NATIVE_COMMAND: lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime plonk-runtime lint-style' \
+grep -Fq 'BUILD_TIMING_NATIVE_COMMAND: lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime plonk-runtime binius64-runtime lint-style' \
   .github/workflows/build-timing-report.yml
 grep -Fq "bash -eo pipefail -c 'lake build'" .github/workflows/ci.yml
-grep -Fq "bash -eo pipefail -c 'lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime plonk-runtime lint-style'" \
+grep -Fq "bash -eo pipefail -c 'lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime plonk-runtime binius64-runtime lint-style'" \
   .github/workflows/ci.yml
 if grep -Fq 'the previous successful PR update' .github/workflows/build-timing-report.yml; then
   echo 'reporter must not silently use a moving previous-PR baseline' >&2
