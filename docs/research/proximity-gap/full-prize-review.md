@@ -39,7 +39,7 @@ low-degree equation at that agreement count remains open.
 
 ### Specific domain bounds
 
-The [list estimates](../../../ArkLib/Research/ProximityGap/Frontier/LastJetBls.lean)
+The [operational list bounds for `RankReview.listAnswer`](../../../ArkLib/Research/ProximityGap/Frontier/TriangularListBracket.lean)
 and the [MCA proof](../../../ArkLib/Research/ProximityGap/Frontier/ColumnBudgetMca.lean),
 with the sharper failure witnesses below, bound both answers on **each** smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
@@ -49,13 +49,13 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 332,964,310 | 520,093,693 | 344,492,571 | 524,288,000 |
-| 1/4 | 574,553,031 | 792,723,457 | 590,665,414 | 794,820,609 |
-| 1/8 | 737,616,471 | 926,941,185 | 753,441,492 | 931,135,489 |
-| 1/16 | 846,304,255 | 1,000,341,505 | 860,008,361 | 1,002,438,657 |
+| 1/2 | 332,964,310 | 520,093,693 | 344,852,781 | 524,288,000 |
+| 1/4 | 574,553,031 | 792,723,457 | 591,253,866 | 794,820,609 |
+| 1/8 | 737,616,471 | 926,941,185 | 753,963,567 | 931,135,489 |
+| 1/16 | 846,304,255 | 1,000,341,505 | 860,726,178 | 1,002,438,657 |
 
-For $p\ge2^{255}$ the [stronger list lower bounds](../../../ArkLib/Research/ProximityGap/Frontier/LastJetUpper.lean) are
-**344,543,853**, **590,754,198**, **753,506,129** and **860,062,510**.
+For $p\ge2^{255}$ the [stronger list lower bounds](../../../ArkLib/Research/ProximityGap/Frontier/TriangularThreeUpper.lean) are
+**344,919,094**, **591,345,957**, **754,031,694** and **860,784,865**.
 For $p<2^{255}$ the half-rate list ceiling becomes **524,287,991** and
 the MCA ceiling becomes **520,093,673**. At the BLS scalar prime the
 half-rate MCA ceiling drops further to **520,093,652**.
@@ -67,7 +67,7 @@ rates. The increases in the four lower bounds relative to
 are **838**, **2,398,864**, **2,077,375**, **1,607,817** errors in rate order.
 The [padded transfer](padded-deep-mca.md) supplies the MCA failures, with
 [extra sites at half rate](mca-anchor-lift-four.md).
-The list proof combines [caps on both sides of order-three interpolation](last-jet-output.md)
+The list proof combines [triangular contact in order-three interpolation](triangular-three.md)
 with [odd blocks](sponsor-list-lift.md), the [cubic construction](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 and the earlier lower-rate witnesses.
 
