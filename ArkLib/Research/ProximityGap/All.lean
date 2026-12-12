@@ -742,6 +742,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaAdjacentTriangles
 import ArkLib.Research.ProximityGap.Frontier.McaCommonDenominator
 import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
+import ArkLib.Research.ProximityGap.Frontier.McaFiberCompression
 import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
 import ArkLib.Research.ProximityGap.Frontier.McaMissingTriples
 import ArkLib.Research.ProximityGap.Frontier.McaMixedProjections

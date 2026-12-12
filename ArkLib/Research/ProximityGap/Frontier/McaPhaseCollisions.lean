@@ -142,15 +142,15 @@ theorem shifted_bounds (A : Finset X) (f : X → Y)
   unfold MomentBounds at hf
   omega
 
-private theorem residual {r g d m : ℕ} (h : 2*r + g*d ≤ 2*m) :
+private theorem residual {r g d m : ℕ} (h : 2 * r + g * d ≤ 2 * m) :
     (2*r + g*d)^2 ≤ 4*r^2 + 4*m*g*d := by
   have h' : 4*r + g*d ≤ 4*m := by omega
   nlinarith [Nat.mul_le_mul_right (g*d) h']
 
 /-- Arithmetic at 2291 extra sites. The variable d counts lost full groups. -/
 theorem bls_rigid {M b d l : ℕ} (hb : b + d = 3660)
-    (hm : M ≤ 1 + b * 42097396258767114614912533350218219 + d * 2^111 + l)
-    (hl : l * 2289 ≤ (2*1774 + 2291*d)^2 * 2003302677179528193446423423) :
+    (hm : M ≤ 1 + b * 42097396258767114614912533350218219 + d * 2 ^ 111 + l)
+    (hl : l * 2289 ≤ (2 * 1774 + 2291 * d) ^ 2 * 2003302677179528193446423423) :
     M ≤ 154076481324205640517125732994252050455 := by
   have hx := residual (m := 4194304) (r := 1774) (g := 2291) (d := d) (by
     clear hm hl
@@ -161,8 +161,8 @@ theorem bls_rigid {M b d l : ℕ} (hb : b + d = 3660)
 
 /-- Arithmetic at 2453 extra sites for the shifted calculation. -/
 theorem shifted_rigid {M b d l : ℕ} (hb : b + d = 3418)
-    (hm : M ≤ 1 + b * 45083227533264090948046736858154119 + d * 2^111 + l)
-    (hl : l * 2451 ≤ (2*2127 + 2453*d)^2 * 2003302677179528193446423423) :
+    (hm : M ≤ 1 + b * 45083227533264090948046736858154119 + d * 2 ^ 111 + l)
+    (hl : l * 2451 ≤ (2 * 2127 + 2453 * d) ^ 2 * 2003302677179528193446423423) :
     M ≤ 154094486499720306443519146480924600486 := by
   have hx := residual (m := 4194304) (r := 2127) (g := 2453) (d := d) (by
     clear hm hl

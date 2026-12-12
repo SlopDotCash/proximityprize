@@ -21,7 +21,14 @@ restricted threshold. [Repeated sums](mca-repeated-sums.md) sometimes
 recover a scalar list when the denominator is larger. For linear budgets,
 [reversing the correspondence](mca-missing-triples.md) recovers the cubic
 from a repeated neighborhood of size three and another of size two
-under the saturation hypotheses there. The unrestricted crossing remains open.
+under the saturation hypotheses there.
+[Fiber counting](mca-fiber-compression.md) constrains fixed and
+[moving](mca-moving-fibers.md) rational maps, and
+[simultaneous correction](mca-simultaneous-correction.md) bounds the
+joint support of small discrepancies. Lean checks the
+[interpolation, counting and locator identities](../../../ArkLib/Research/ProximityGap/Frontier/McaFiberCompression.lean).
+[One extra label](mca-recovering-quotients.md) can hide every quotient
+if the marks are prescribed. The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
 the [five-agreement maximum](five-cubic-agreements.md) is 273 in
