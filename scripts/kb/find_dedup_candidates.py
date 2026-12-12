@@ -162,9 +162,13 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
     seen_pairs: set[tuple] = set()
     hits: list[tuple[float, dict, dict]] = []
     for bucket in buckets.values():
-        if len(bucket) < 2 or len(bucket) > 40:
-            # >40 = bucket too broad; >1 needed for any pair.
+        if len(bucket) < 2:
             continue
+        # No bucket-size cap: a bucket over 40 is exactly the copy-paste
+        # cluster this report exists to surface (41 identical docstrings
+        # used to report 0 pairs). The size-ratio filter below keeps the
+        # pairwise scan cheap: Jaccard >= threshold implies
+        # min(|a|, |b|) / max(|a|, |b|) >= threshold.
         for i, a in enumerate(bucket):
             for b in bucket[i + 1:]:
                 # Cross-file only: same-file collisions are usually
@@ -181,6 +185,9 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
                 if key in seen_pairs:
                     continue
                 seen_pairs.add(key)
+                small, large = sorted((len(a["_words"]), len(b["_words"])))
+                if large and small / large < threshold:
+                    continue
                 s = _jaccard(a["_words"], b["_words"])
                 if s >= threshold:
                     hits.append((s, a, b))
