@@ -55,7 +55,24 @@ class NestedMutationTests(unittest.TestCase):
             " (8, 1, 1, 0, 0, 3000), (16, 1, 1, 0, 0, 4000)]\n")
         self.assertNotEqual(result.returncode, 0,
                             result.stdout + result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertIn("Unsupported nested certificate registry mutation", result.stderr)
         self.assertFalse(output.exists())
+
+    def test_unmodified_registry_succeeds(self):
+        result, output = self.run_prepare(self.BASE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(output.exists())
+
+    def test_nested_unpack_and_inline_store_refused(self):
+        for mutation in ("if True:\n    RECORDS, other = [], 1\n",
+                         "if (RECORDS := []):\n    pass\n",
+                         "for NEXP in [20]:\n    pass\n"):
+            with self.subTest(mutation=mutation):
+                result, output = self.run_prepare(self.BASE + mutation)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Unsupported nested certificate registry mutation", result.stderr)
+                self.assertFalse(output.exists())
 
     def test_nested_append_refused(self):
         result, output = self.run_prepare(
@@ -63,6 +80,8 @@ class NestedMutationTests(unittest.TestCase):
             "    RECORDS.append((2, 1, 1, 0, 0, 999))\n")
         self.assertNotEqual(result.returncode, 0,
                             result.stdout + result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertIn("Unsupported nested certificate registry mutation", result.stderr)
         self.assertFalse(output.exists())
 
 

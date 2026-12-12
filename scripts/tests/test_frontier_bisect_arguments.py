@@ -23,6 +23,21 @@ class FrontierBisectArguments(unittest.TestCase):
         self.assertEqual(result.stdout, "", f"args={args}")
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
 
+    def test_invalid_bounds_and_empty_ranges(self):
+        for args in [("2", "100", "50"), ("2", "50", "50"),
+                     ("2", "50", "100", "--pmax", "-1"),
+                     ("2", "50", "100", "--order", "7"),
+                     ("2", "50", "100", "--r2", "50:24"),
+                     ("2", "50", "100", "--r1", "0:2"),
+                     ("2", "50", "500000000")]:
+            with self.subTest(args=args):
+                self.assert_refused(*args)
+
+    def test_adjacent_endpoints_are_checked(self):
+        common = ["--pmax", "0", "--order", "0", "--r1", "2", "--r2", "3"]
+        self.assert_refused("2", "100", "101", *common)
+        self.assert_refused("2", "310000000", "310000001", *common)
+
     def test_bad_arguments_refused_before_bisecting(self):
         for args in [("0", "0", "10"), ("2", "-1", "10"),
                      ("2", "0", "10", "--order", "x"),

@@ -30,6 +30,16 @@ class LintDuplicateSourceDirTests(unittest.TestCase):
                 path.write_text(text, encoding="utf-8")
             with mock.patch.object(lint, "REPO_ROOT", root), \
                     mock.patch.object(lint, "SOURCES_DIR", sources):
+                names = [(sources / path).parent for path in files]
+                if names[0].samefile(names[1]):
+                    # Model two entries on a case-insensitive filesystem.
+                    iterdir = Path.iterdir
+
+                    def entries(path):
+                        return iter(names) if path == sources else iterdir(path)
+
+                    with mock.patch.object(Path, "iterdir", entries):
+                        return lint.lint_source_metadata(reference_keys)
                 return lint.lint_source_metadata(reference_keys)
 
     def test_case_variant_dirs_are_an_error(self):
@@ -38,7 +48,7 @@ class LintDuplicateSourceDirTests(unittest.TestCase):
              "smith2020/metadata.yml": "bibkey: smith2020\n"},
             {"Smith2020", "smith2020"},
         )
-        self.assertTrue(any("uplicate" in e for e in errors), errors)
+        self.assertTrue(any("Duplicate source directory" in e for e in errors), errors)
 
     def test_distinct_dirs_still_pass(self):
         errors = self.lint_sources(

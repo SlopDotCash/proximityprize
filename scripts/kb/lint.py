@@ -557,10 +557,11 @@ def lint_source_metadata(reference_keys: set[str]) -> list[str]:
     # metadata -- a paper's source_metadata may point straight at it and
     # source_metadata_ok accepts it -- so globbing only */metadata.yml
     # left it entirely unlinted, like the .MD paper pages before.
+    key_dirs = sorted(path for path in SOURCES_DIR.iterdir() if path.is_dir()) \
+        if SOURCES_DIR.is_dir() else []
     metadata_paths = sorted(
         path
-        for key_dir in (SOURCES_DIR.iterdir() if SOURCES_DIR.is_dir() else [])
-        if key_dir.is_dir()
+        for key_dir in key_dirs
         for path in key_dir.iterdir()
         if path.is_file() and path.name.lower() in ("metadata.yml", "metadata.yaml")
     )
@@ -584,10 +585,7 @@ def lint_source_metadata(reference_keys: set[str]) -> list[str]:
     # when references.json carried both spellings as entries. The
     # duplicate paper-page check already rejects the analogous pair.
     seen_dirs: dict[str, Path] = {}
-    for key_dir in sorted(
-        path for path in (SOURCES_DIR.iterdir() if SOURCES_DIR.is_dir() else [])
-        if path.is_dir()
-    ):
+    for key_dir in key_dirs:
         folded = key_dir.name.casefold()
         if folded in seen_dirs:
             errors.append(

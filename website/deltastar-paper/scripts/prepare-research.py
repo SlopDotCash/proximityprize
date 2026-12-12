@@ -26,47 +26,44 @@ if tracked.returncode != 0 or dirty:
         "research data: sourceCommit must describe the registry the "
         "rows are read from."
     )
+values = {}
 try:
     statements = ast.parse(registry.read_text(encoding="utf-8")).body
 except (OSError, SyntaxError, ValueError) as error:
     raise SystemExit(f"Cannot parse certificate registry: {error}") from None
-# A mutation nested in a compound statement (`if True: RECORDS = [...]`,
-# a loop append) is not read by the top-level scan below and was silently
-# ignored, publishing the stale top-level rows under HEAD. Refuse any
-# nested store/append to the registry names, like other unsupported
-# top-level mutations.
-_REGISTRY_NAMES = {"NEXP", "RECORDS", "RECORDS_LOOSE"}
-for _stmt in statements:
-    if not isinstance(_stmt, (ast.If, ast.For, ast.AsyncFor, ast.While,
-                              ast.Try, ast.With, ast.AsyncWith,
-                              ast.FunctionDef, ast.AsyncFunctionDef,
-                              ast.ClassDef, ast.Match)):
-        continue
-    for _node in ast.walk(_stmt):
-        _targets = []
-        if isinstance(_node, ast.Assign):
-            _targets = _node.targets
-        elif isinstance(_node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
-            _targets = [_node.target]
-        elif isinstance(_node, ast.Delete):
-            _targets = _node.targets
-        _mutated = any(
-            isinstance(t, (ast.Name, ast.Subscript))
-            and isinstance(getattr(t, "value", t), ast.Name)
-            and getattr(t, "value", t).id in _REGISTRY_NAMES
-            for t in _targets)
-        _called = (
-            isinstance(_node, ast.Call)
-            and isinstance(_node.func, ast.Attribute)
-            and isinstance(_node.func.value, ast.Name)
-            and _node.func.value.id in _REGISTRY_NAMES)
-        if _mutated or _called:
-            raise SystemExit(
-                "Unsupported nested certificate registry mutation: use a "
-                "top-level literal assignment, +=, append or extend so "
-                "the rows can be read.")
-values = {}
+REGISTRY_NAMES = {"NEXP", "RECORDS", "RECORDS_LOOSE"}
+
+
+def check_nested_mutations(stmt):
+    """The literal reader handles only direct top-level stores and calls."""
+    direct = []
+    if isinstance(stmt, ast.Assign):
+        direct = stmt.targets
+    elif isinstance(stmt, (ast.AnnAssign, ast.AugAssign)):
+        direct = [stmt.target]
+    elif isinstance(stmt, ast.Expr):
+        direct = [stmt.value]
+    elif isinstance(stmt, ast.Delete):
+        direct = stmt.targets
+    for node in ast.walk(stmt):
+        if node in direct:
+            continue
+        if isinstance(node, (ast.Name, ast.Subscript)) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            base = node
+            while isinstance(base, ast.Subscript):
+                base = base.value
+            if isinstance(base, ast.Name) and base.id in REGISTRY_NAMES:
+                raise SystemExit("Unsupported nested certificate registry mutation: "
+                                 "use a top-level literal assignment.")
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            base = node.func.value
+            if isinstance(base, ast.Name) and base.id in REGISTRY_NAMES:
+                raise SystemExit("Unsupported nested certificate registry mutation: "
+                                 "use a top-level append or extend.")
+
+
 for stmt in statements:
+    check_nested_mutations(stmt)
     # `RECORDS.append(record)` and `RECORDS.extend([...])` define the same
     # registry rows as `RECORDS += [...]`; ignoring either would publish
     # stale rows. Every other mutation of the registry lists is refused
@@ -139,7 +136,7 @@ for stmt in statements:
                 if isinstance(existing, (list, tuple)) and isinstance(literal, (list, tuple)):
                     values[target.id] = type(existing)([*existing, *literal])
                 elif existing is None:
-                    values[target.id] = literal
+                    raise SystemExit(f"Certificate registry {target.id} is undefined before +=")
                 else:
                     try:
                         values[target.id] = existing + literal
@@ -149,7 +146,7 @@ for stmt in statements:
                         ) from None
             else:
                 values[target.id] = literal
-missing = {"NEXP", "RECORDS", "RECORDS_LOOSE"} - values.keys()
+missing = REGISTRY_NAMES - values.keys()
 if missing:
     raise SystemExit(
         f"Certificate registry {registry} does not define: {', '.join(sorted(missing))}")
