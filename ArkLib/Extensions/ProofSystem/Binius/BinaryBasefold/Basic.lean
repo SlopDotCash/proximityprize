@@ -413,12 +413,14 @@ Basic structures and definitions used throughout the Binary Basefold protocol.
 -- Re-exported so existing references — qualified or unqualified — continue to resolve.
 export Sumcheck.Structured (SumcheckBaseContext Statement)
 
-def toStatement (stmt : FinalSumcheckStatementOut (L := L) (ℓ := ℓ)) :
+/-- Reattach the outer context, which the final statement no longer stores. -/
+def toStatement (stmt : FinalSumcheckStatementOut (L := L) (ℓ := ℓ))
+    (ctx : SumcheckBaseContext L ℓ) :
   Statement (L := L) (Context := SumcheckBaseContext L ℓ) (Fin.last ℓ) :=
   {
     sumcheck_target := stmt.sumcheck_target,
     challenges := stmt.challenges,
-    ctx := stmt.ctx
+    ctx := ctx
   }
 
 /-- **Oracle HEq congruence.** An oracle family at propositionally equal positions gives

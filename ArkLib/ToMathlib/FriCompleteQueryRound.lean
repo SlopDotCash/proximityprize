@@ -79,7 +79,7 @@ def queryRoundChainRelation (dom_size_cond : (2 ^ (∑ i, (s i).1)) * d ≤ 2 ^ 
     [DecidableEq F] (δ : ℝ≥0) :
     Set ((FinalStatement F k × ∀ j, FinalOracleStatement s ω j) ×
       Witness F s d (Fin.last (k + 1))) :=
-  QueryRound.outputRelation s (ω := ω) d (round_bound dom_size_cond) δ ∩
+  QueryRound.outputRelation s (ω := ω) d δ ∩
     { x | queryCheckerAccepts (round_bound dom_size_cond) l x.1.1 x.1.2 }
 
 /-- Support of an `OptionT` computation sequenced with `pure c`: every successful output is
@@ -117,7 +117,7 @@ theorem queryRound_perfectCompleteness_repaired
     (δ : ℝ≥0) :
     OracleReduction.perfectCompleteness init impl
       (queryRoundChainRelation (ω := ω) dom_size_cond l δ)
-      (QueryRound.outputRelation s (ω := ω) d (round_bound dom_size_cond) δ)
+      (QueryRound.outputRelation s (ω := ω) d δ)
       (QueryRound.queryOracleReduction s d dom_size_cond l) := by
   classical
   unfold OracleReduction.perfectCompleteness
@@ -166,7 +166,7 @@ def queryRoundChainDeliveryHypothesis
     [∀ i, SampleableType ((pSpecFold k s (ω := ω) ++ₚ FinalFoldPhase.pSpec F).Challenge i)] :
     Prop :=
   OracleReduction.perfectCompleteness init impl
-    (inputRelation k s d dom_size_cond δ)
+    (inputRelation k s d (ω := ω) δ)
     (queryRoundChainRelation (ω := ω) dom_size_cond l δ)
     (reductionFold k s d (ω := ω))
 

@@ -212,7 +212,7 @@ private theorem encoded_cover {I J K F : Type*} [Fintype J] [Field F]
     intro k _
     apply min_le_min
     · simpa [rows,Set.Finite.card_toFinset] using Fintype.card_le_of_injective _ (ri k).injective
-    · simpa [cols,Set.Finite.card_toFinset] using Fintype.card_le_of_injective _ (ci k).injective
+    · simpa only [cols, Set.Finite.card_toFinset, Nat.card_eq_fintype_card] using Fintype.card_le_of_injective _ (ci k).injective
   · intro i j h
     simpa [rows,cols] using cover i j h
 

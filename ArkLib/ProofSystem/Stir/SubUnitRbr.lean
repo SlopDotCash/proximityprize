@@ -888,7 +888,7 @@ theorem stirCheckingRbrSoundness_genuine :
         checkingVerifier_toVerifier_verify M φ deg stmtIn tr
       simp only [Verifier.run] at hx
       erw [hrun, simulateQ_optionT_pure_run'] at hx
-      cases (Option.some.inj hx)
+      cases (Option.some.inj (_root_.eq_of_mem_support_pure hx))
       refine stirCheckingPred_full_of_accept M φ deg δ stmtIn tr ?_
       have hb := congrArg (fun p : (Bool × (Empty → Unit)) × Unit => p.1.1)
         (Set.mem_singleton_iff.mp hrel)
