@@ -7,6 +7,7 @@ and literal string text are blanked, so `/- import Research.X -/` or a string
 containing that text is not an import, while a `"` inside a real comment does
 not hide a later import line.
 """
+import os
 from pathlib import Path
 import re
 import sys
@@ -103,9 +104,20 @@ def _import_continuation(lines: list[str], start: int) -> list[tuple[int, str]]:
 
 def production_sources(root: Path) -> list[Path]:
     """Canonical and extension sources, excluding research and acceptance clients."""
-    sources = [path for path in (root / 'ArkLib').rglob('*.lean')
-               if path.relative_to(root).parts[:2] not in
-               {('ArkLib', 'Research'), ('ArkLib', 'Tests')}]
+    sources = []
+    visited = set()
+    for directory, dirnames, filenames in os.walk(
+            root / 'ArkLib', followlinks=True):
+        resolved = Path(directory).resolve()
+        if resolved in visited:
+            dirnames[:] = []
+            continue
+        visited.add(resolved)
+        if Path(directory) == root / 'ArkLib':
+            dirnames[:] = [name for name in dirnames
+                           if name not in ('Research', 'Tests')]
+        sources.extend(Path(directory) / name for name in filenames
+                       if name.endswith('.lean'))
     umbrella = root / 'ArkLib.lean'
     return sorted(sources + ([umbrella] if umbrella.is_file() else []))
 
