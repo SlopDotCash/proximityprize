@@ -103,6 +103,13 @@ def generate_top_level_graph(json_file: str, output_file: str):
             if source_cat != target_cat:
                 top_level_graph[target_cat].add(source_cat)
 
+    # The output must not be the input under another name (same path, a
+    # symlink, or a hard link): writing the DOT graph there truncates the
+    # dependency graph JSON this generator and the explorer both read.
+    if os.path.exists(output_file) and os.path.samefile(json_file, output_file):
+        raise ValueError(
+            f"output {output_file!r} is the input graph {json_file!r}")
+
     # Generate DOT file
     with open(output_file, 'w', encoding='utf-8') as f:
         f.write("digraph ArkLibTopLevel {\n")
