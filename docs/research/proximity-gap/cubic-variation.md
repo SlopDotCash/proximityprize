@@ -77,6 +77,14 @@ as well as order at least $g$. Removing $T^j$ proves (1).
 For the multiplicity version the second argument is $y+TU_0$,
 so distinct powers of $U_0$ separate the translated monomials.
 
+[CubicVariation.lean](../../../ArkLib/Research/ProximityGap/Frontier/CubicVariation.lean)
+proves the local bound in `forward_contact`. It derives the
+degree and leading coefficient from the weight restriction and
+transfers divisibility through the perturbation. The inputs include
+a domain, nonzero $T$, an injective map into a ring containing
+$-1/T$ and divisibility of the forward substitution. The specific
+partition formulas and global counts below remain written.
+
 ## The quadratic test
 
 Take $r=4$, $d=12$, $w=8$ and last degree two. Write

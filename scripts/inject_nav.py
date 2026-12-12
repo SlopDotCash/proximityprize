@@ -154,12 +154,19 @@ if __name__ == "__main__":
     # Inject in docs
     docs_dir = os.path.join(base_dir, "docs")
     blueprint_dir = os.path.join(base_dir, "blueprint")
-    if not os.path.exists(docs_dir) and not os.path.exists(blueprint_dir):
+    # A docs/blueprint path left as a regular file counted as present
+    # under exists(), os.walk yielded nothing, and the run exited 0
+    # having injected into no page. Validate both before writing any.
+    for directory in (docs_dir, blueprint_dir):
+        if os.path.islink(directory) or (os.path.lexists(directory) and not os.path.isdir(directory)):
+            print(f"Error: expected a directory without a symlink at {directory}", file=sys.stderr)
+            sys.exit(1)
+    if not os.path.isdir(docs_dir) and not os.path.isdir(blueprint_dir):
         print(f"No docs or blueprint directory under {base_dir}")
         sys.exit(1)
-    if os.path.exists(docs_dir):
+    if os.path.isdir(docs_dir):
         inject_nav(docs_dir, base_dir)
-        
+
     # Inject in blueprint
-    if os.path.exists(blueprint_dir):
+    if os.path.isdir(blueprint_dir):
         inject_nav(blueprint_dir, base_dir)

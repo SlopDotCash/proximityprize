@@ -106,8 +106,8 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 |---|---:|---:|
 | 1/2 | 350,400,442 | 524,287,967 |
 | 1/4 | 599,233,688 | 794,820,609 |
-| 1/8 | 762,953,210 | 931,135,489 |
-| 1/16 | 869,393,942 | 1,002,438,657 |
+| 1/8 | 763,010,403 | 931,135,489 |
+| 1/16 | 869,430,823 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
@@ -125,10 +125,11 @@ solutions. A [cubic variation](cubic-variation.md) handles degree ten
 in the leading quadratic coefficient, including repeated factors.
 At [quarter rate](quarter-cuts.md) three successive
 auxiliaries reduce the remaining quadratic degree.
-At [eighth rate](eighth-cuts.md) the final auxiliary is used only on
-three cubic cases. At [sixteenth rate](sixteenth-cuts.md) the
-[successive derivative graph](separant-ladder.md) handles last
-degrees up to seven. The [earlier multiplicity](primary-multiplicity.md)
+At [eighth rate](finite-taylor-graph.md) a single graph retains enough
+Taylor functions for all the derivative cuts. Subtracting jets at
+common base points reduces the degree charged for each cubic.
+At [sixteenth rate](finite-sixteenth.md) the same subtraction works
+through last degree seven using a [fixed offset](separant-ladder.md#arbitrary-base-varieties). The [earlier multiplicity](primary-multiplicity.md)
 and [indicial bounds](indicial-list.md) give additional estimates
 under different hypotheses.
 The [multiaffine obstruction](multiaffine-contact.md) rules out
