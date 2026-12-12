@@ -60,29 +60,6 @@ import lean_lexer
 
 SCRIPTS = Path(__file__).resolve().parent
 DEFAULT_TREES = ("ArkLib/Research/", "ArkLib/Tests/ProximityPrize/")
-# An `import` line: optional `public`/`meta` modifiers, the `import` keyword,
-# an optional `all`, then the module names on that line (possibly none: the
-# list may continue on the following lines). Mirrors the `_IMPORT_LINE` in
-# scripts/check-research-boundary.py.
-IMPORT = re.compile(
-    r"[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$")
-# A continuation line that starts with one of these is the next command, not
-# another module name. `attribute`, `export`, `deriving`, `syntax` and
-# `macro_rules` head commands whose arguments may name a local module
-# (e.g. `attribute [simp] ArkLib.Foo.bar`), and a leading `@[...]` line is
-# an attribute, never a module name; without them the walk swallows those
-# tokens as imports. Same list as scripts/check-research-boundary.py.
-NEXT_COMMAND = re.compile(
-    r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
-    r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
-    r"structure|class|mutual|variable|variables|universe|universes|prelude|module|"
-    r"set_option|#|attribute|export|deriving|syntax|macro_rules|scoped|local|"
-    r"notation3?|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|"
-    r"initialize|builtin_initialize|unsafe|partial|nonrec|alias|"
-    r"declare_syntax_cat|simproc|seal|unseal|include|omit)\b)")
-# A line is still part of an import list only when every token on it is a
-# Lean name (a possibly qualified module name); anything else ends the list.
-MODULE_TOKEN = re.compile(lean_lexer.NAME)
 MASK = (1 << 64) - 1
 MURMUR = 0xC6A4A7935BD1E995
 SIDECAR = ".source-hash"
@@ -151,31 +128,7 @@ def parse_imports(text: str) -> list[str]:
     until a line starting with a command keyword.
     """
     live, _ = lean_lexer.live_text(text)
-    lines = live.splitlines()
-    found: list[str] = []
-    for index, line in enumerate(lines):
-        match = IMPORT.match(line)
-        if not match:
-            continue
-        tokens = match.group(1).split()
-        if tokens and tokens[0] == "all":
-            tokens = tokens[1:]
-        found.extend(tokens)
-        cursor = index + 1
-        while cursor < len(lines):
-            stripped = lines[cursor].strip()
-            if not stripped:
-                cursor += 1
-                continue
-            if NEXT_COMMAND.match(stripped):
-                break
-            tokens = stripped.split()
-            if tokens and tokens[0] == "all":
-                tokens = tokens[1:]
-            if not all(MODULE_TOKEN.fullmatch(token) for token in tokens):
-                break
-            found.extend(tokens)
-            cursor += 1
+    found = (module for _, module in lean_lexer.import_tokens(live))
     # A dot-free quoted component is that component's plain name, so an
     # escaped root (`«ArkLib».Foo`) imports the same module as `ArkLib.Foo`;
     # `«ArkLib.Foo».Bar` is one atomic component and is not a local import.

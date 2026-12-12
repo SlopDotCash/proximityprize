@@ -480,6 +480,13 @@ at their original parameters ([migration audit](../../scripts/integration/full17
    relationship and make later synchronizations repeat the same upstream changes. Verify the
    pinned revision with `git merge-base --is-ancestor` on the resulting downstream head.
 
+The research boundary check, changed-module audit, consolidation check and
+dependency graph use the shared `import_tokens` scanner in
+[`lean_lexer.py`](../../scripts/lean_lexer.py). Keep their regression cases in
+[the cross-check suite](../../scripts/tests/test_import_gate_agreement.py) in sync
+when changing the handling of quoted components, wrapped headers or multiple imports
+on one line. Each consumer still decides how to handle malformed module names.
+
 Check migrated modules through their actual import boundaries: combining source files can hide
 private-instance and typeclass differences. Individual Lean checks are separate from a complete
 package build. If a temporary import overlay is necessary, expose all fallback modules and the
