@@ -4,6 +4,7 @@ See docs/research/proximity-gap/plane-cap.md. Run with Python 3 and NumPy.
 """
 
 import argparse
+import os
 import json
 from pathlib import Path
 
@@ -316,6 +317,14 @@ if __name__ == "__main__":
         "--rates", type=int, nargs="+", choices=(2, 4, 8, 16), default=(2, 4, 8, 16)
     )
     args = parser.parse_args()
+    if len(set(args.rates)) != len(args.rates):
+        parser.error("--rates must not repeat a rate")
+    if args.counter is not None and (not args.counter.is_file()
+                                     or not os.access(args.counter, os.X_OK)):
+        parser.error(f"--counter is not an executable file: {args.counter}")
+    if args.counter is not None:
+        # Pass the executable checked above even when its name has no slash.
+        args.counter = args.counter.resolve()
     controls()
     for rate in args.rates:
         print(json.dumps(certify(rate.bit_length() - 2, args.counter)), flush=True)
