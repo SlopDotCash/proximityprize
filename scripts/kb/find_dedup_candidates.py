@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -254,6 +255,16 @@ def build_report(
     Deterministic given ``data`` (which is itself deterministic), so it is
     safe to freshness-check the committed report against a fresh extraction.
     """
+    # A Jaccard threshold outside [0, 1] -- or NaN, which float() parses
+    # happily -- silently yields an empty near-duplicate section under a
+    # true-looking heading (a negative one reports pairs with no
+    # similarity at all), so a mistyped flag reads as "no duplicates".
+    if not math.isfinite(doc_threshold) or not 0.0 <= doc_threshold <= 1.0:
+        raise ValueError(
+            f"doc_threshold must be a Jaccard similarity in [0, 1], "
+            f"got {doc_threshold!r}")
+    if min_group < 1:
+        raise ValueError(f"min_group must be at least 1, got {min_group!r}")
     groups = collect_groups(data)
     lines: list[str] = []
     lines.append("# ArkLib dedup-candidate report")
@@ -271,6 +282,22 @@ def build_report(
     return "\n".join(lines)
 
 
+def _doc_threshold_arg(value: str) -> float:
+    threshold = float(value)
+    if not math.isfinite(threshold) or not 0.0 <= threshold <= 1.0:
+        raise argparse.ArgumentTypeError(
+            f"doc threshold must be a Jaccard similarity in [0, 1], got {value!r}")
+    return threshold
+
+
+def _min_group_arg(value: str) -> int:
+    min_group = int(value)
+    if min_group < 1:
+        raise argparse.ArgumentTypeError(
+            f"min group must be at least 1, got {value!r}")
+    return min_group
+
+
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -280,9 +307,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--out", type=Path, default=DEFAULT_DEDUP_REPORT,
                    help="Markdown report path "
                         "(default: docs/kb/_generated/dedup-report.md)")
-    p.add_argument("--min-group", type=int, default=DEFAULT_MIN_GROUP,
+    p.add_argument("--min-group", type=_min_group_arg, default=DEFAULT_MIN_GROUP,
                    help=f"Minimum group size to report (default {DEFAULT_MIN_GROUP})")
-    p.add_argument("--doc-threshold", type=float, default=DEFAULT_DOC_THRESHOLD,
+    p.add_argument("--doc-threshold", type=_doc_threshold_arg, default=DEFAULT_DOC_THRESHOLD,
                    help=f"Jaccard similarity threshold (default {DEFAULT_DOC_THRESHOLD})")
     return p.parse_args()
 
