@@ -49,8 +49,61 @@ def census(p, domain, anchors_i, petal_i, block_size):
     return len(points), multiplicity, len(ids), best_line, [points[i] for i in ids]
 
 
-def run(p, n, generator, trials, seed):
+def _is_prime(p):
+    if p < 2:
+        return False
+    small = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+    for q in small:
+        if p % q == 0:
+            return p == q
+    d, s = p - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        s += 1
+    for a in small:
+        x = pow(a, d, p)
+        if x in (1, p - 1):
+            continue
+        for _ in range(s - 1):
+            x = x * x % p
+            if x == p - 1:
+                break
+        else:
+            return False
+    return True
+
+
+def _validate(p, n, generator, trials):
+    # The census is over mu_n in F_p at rate 1/4 (n = 4k).  Without these
+    # checks (p - 1) // n truncates or zeta has smaller order, the domain
+    # repeats points, and the line census describes that repeated multiset
+    # while still being labelled with the requested n.
+    if not _is_prime(p):
+        raise ValueError("p must be prime")
+    if n < 12 or n % 4:
+        raise ValueError("n must be a multiple of 4 at least 12")
+    if (p - 1) % n:
+        raise ValueError("n must divide p - 1")
+    if not 1 <= generator < p:
+        raise ValueError("generator must lie in 1..p-1")
+    if trials < 1:
+        raise ValueError("trials must be positive")
     zeta = pow(generator, (p - 1) // n, p)
+    m, q = n, 2
+    while q * q <= m:
+        if m % q == 0:
+            if pow(zeta, n // q, p) == 1:
+                raise ValueError("generator does not yield a primitive n-th root of unity")
+            while m % q == 0:
+                m //= q
+        q += 1
+    if m > 1 and pow(zeta, n // m, p) == 1:
+        raise ValueError("generator does not yield a primitive n-th root of unity")
+    return zeta
+
+
+def run(p, n, generator, trials, seed):
+    zeta = _validate(p, n, generator, trials)
     domain = [pow(zeta, i, p) for i in range(n)]
     k = n // 4
     petal_size = 2 * k - 3
@@ -81,4 +134,7 @@ if __name__ == "__main__":
     parser.add_argument("--trials", type=int, default=10)
     parser.add_argument("--seed", type=int, default=399)
     args = parser.parse_args()
-    run(args.p, args.n, args.generator, args.trials, args.seed)
+    try:
+        run(args.p, args.n, args.generator, args.trials, args.seed)
+    except ValueError as error:
+        parser.error(str(error))
