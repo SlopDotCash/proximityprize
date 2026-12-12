@@ -701,6 +701,21 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
             if _quote_close_index(line, quote, 0) != -1:
                 quote = None
             continue
+        leading = line[: len(line) - len(line.lstrip(" \t"))]
+        if "\t" in leading and not (
+            # A tab past a block scalar's indent is literal content
+            # (``notes: |`` then ``  \ttext``), as is one inside a
+            # multi-line quoted flow item; anywhere else a tab in the
+            # indentation is a YAML scanner error, however the line
+            # reads (field, sequence item, comment, or blank).
+            (block_indent is not None
+             and len(leading) - len(leading.lstrip(" ")) > block_indent)
+            or (flow is not None and flow.quote is not None)
+        ):
+            rel_path = path.relative_to(REPO_ROOT)
+            errors.append(
+                f"Tab indentation in YAML in {rel_path}:{line_number}"
+            )
         if flow is not None:
             scan_flow(line, line_number)
             continue
