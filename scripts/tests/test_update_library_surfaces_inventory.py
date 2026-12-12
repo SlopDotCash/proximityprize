@@ -46,6 +46,14 @@ class InventoryTests(unittest.TestCase):
         message = self.run_main(b"{}")
         self.assertIn("arklib-upstream.json", message)
 
+    def test_inventory_paths_must_be_unique_canonical_lean_sources(self):
+        for files in ([], ["ArkLib/Base.lean"] * 2, ["ArkLib/../Base.lean"],
+                      ["ArkLib//Base.lean"], ["ArkLib/Tests/Base.lean"],
+                      ["ArkLib/Extensions.lean"], ["ArkLib/Base.md"]):
+            with self.subTest(files=files):
+                message = self.run_main(json.dumps({"files": files}).encode())
+                self.assertIn("arklib-upstream.json", message)
+
     def test_non_utf8_inventory_refused_cleanly(self):
         message = self.run_main(b'{"files": ["\xff"]}')
         self.assertIn("arklib-upstream.json", message)

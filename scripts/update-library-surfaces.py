@@ -130,23 +130,27 @@ def main(argv: Sequence[str] = ()) -> int:
         raise SystemExit(
             "Tracked ArkLib filenames are not valid UTF-8; "
             "rename them before generating imports")
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"Cannot list tracked ArkLib files: {error}") from error
     if untracked:
         raise SystemExit("Stage new Lean files before generating imports:\n" + "\n".join(untracked))
     try:
         inventory = json.loads(
             (ROOT / "scripts/arklib-upstream.json").read_text())
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         raise SystemExit(
             f"Cannot read scripts/arklib-upstream.json: {error}")
     files = inventory.get("files") if isinstance(inventory, dict) else None
     if not isinstance(files, list) or not files or not all(
-            isinstance(path, str) and path for path in files) \
+            isinstance(path, str) and path.startswith("ArkLib/") and path.endswith(".lean")
+            and Path(path).as_posix() == path and ".." not in Path(path).parts
+            and not specialized_path(path) for path in files) \
             or len(set(files)) != len(files):
         # A bare string here was iterated character by character and
         # reported as dozens of missing one-letter canonical files.
         raise SystemExit(
             "scripts/arklib-upstream.json must hold a non-empty \"files\" "
-            "list of distinct path strings")
+            "list of distinct canonical ArkLib source paths")
     canonical_paths = set(files)
     missing = sorted(path for path in canonical_paths if path not in tracked or not (ROOT / path).is_file())
     if missing:
@@ -214,7 +218,10 @@ def main(argv: Sequence[str] = ()) -> int:
             raise SystemExit(
                 "Generated output path is not an unlinked regular file: "
                 + output.relative_to(ROOT).as_posix())
-    config = config_path.read_text()
+    try:
+        config = config_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as error:
+        raise SystemExit(f"Cannot read lakefile.toml: {error}") from error
     before, sep, rest = config.partition(BEGIN)
     if not sep or END not in rest:
         raise SystemExit("Missing downstream-library markers in lakefile.toml")
@@ -236,6 +243,8 @@ def main(argv: Sequence[str] = ()) -> int:
         raise SystemExit(
             "Tracked ArkLib filenames are not valid UTF-8; "
             "rename them before generating imports")
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"Cannot list downstream library files: {error}") from error
     other_modules = sorted({module_name(path) for path in downstream_paths})
     # Validate and gather every input before writing any generated file, so a
     # missing lakefile marker cannot leave ArkLib.lean updated on its own.

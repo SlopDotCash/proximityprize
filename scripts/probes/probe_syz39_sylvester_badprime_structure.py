@@ -20,23 +20,24 @@ candidate filter: each norm can be divisible by q through a DIFFERENT prime
 ideal above q (different embedding).  Example (audit finding L126): the 2x1
 matrix (i-2, i+2)^T over Z[i] has both norms 5, but rank 1 modulo both primes
 above 5 (i=2 and i=-2), since the entries never vanish together.  Moreover only
-the first 40 nonzero maximal minors are used, which over-approximates further.
+the first 40 maximal minors are sampled, which over-approximates further.
+When every sampled minor vanishes, there is no norm filter. Report those
+configurations and their observed rank failures separately.
 
 We report three distinct layers:
 
   (1) ACTUAL rank failures: GF(p) rank scan over p = 1 mod n at ONE chosen
-      embedding w (reproduces the known n=13,k=7 p=31 flip);
+      embedding w.
   (2) NORM CANDIDATES (over-inclusive): small primes q < 20000 dividing the
-      norm Res(Phi_n, minor) of each of the first 40 nonzero maximal minors;
+      norm Res(Phi_n, minor) of each nonzero sampled maximal minor;
   (3) COMMON-PRIME-IDEAL obstructions: for a candidate q = 1 mod n (q split, so
       the primes above q are (q, omega - zeta) for the primitive n-th roots zeta
       in GF(q)), the FULL matrix is reduced at every embedding zeta and its
       rank is computed exactly; q is certified iff some embedding loses rank.
       Candidates with q != 1 mod n (inert/ramified primes, residue field larger
       than GF(q)) are left UNCERTIFIED, neither confirmed nor excluded.
-  plus an exact integer norm of one minor (Hadamard-bounded CRT, see
-  crt_resultant) and its factorization (trial division, so the factor list is
-  a complete certified factorization).
+  plus an exact integer norm of one nonzero sampled minor when available
+  (Hadamard-bounded CRT, see crt_resultant).
 
 Pure stdlib.
 """
@@ -425,8 +426,7 @@ def analyze_config(n,k,CA,CB,CC,label,verbose=True):
         Mc=eval_matrix_cyc(WABroots,WAC_idx,WBC_idx,bAC,bBC,n,phin)
         phi=cyclotomic(n)
         minorpolys=[]
-        rowcombos=list(itertools.combinations(range(dAB),ncols))
-        for rc in rowcombos[:40]:
+        for rc in itertools.islice(itertools.combinations(range(dAB),ncols), 40):
             sub=[Mc[i][:] for i in rc]
             detc=det_cyc_ring(sub,n,phin)
             if any(detc.c):
@@ -558,6 +558,13 @@ def main():
         raise SystemExit("n must be positive (mu_n domain order)")
     if len(set(ns)) != len(ns):
         raise SystemExit("n values must not repeat an earlier order")
+    for n in ns:
+        # The smallest allowed s minimizes the forced overlap. Three
+        # disjoint complements realize 2*s-n on each pair since 3*s > 2*n.
+        k = (n + 1) // 2
+        s = max(2*n//3 + 1, k + 1)
+        if s > (3*n - 1)//4 or 2*s - n >= k:
+            raise SystemExit(f"n={n}: band geometry is empty (no band triples)")
     print("="*80)
     print("SYZ39  bad-prime law + cyclotomic structure of SylvesterInjective  (mu_n domain)")
     print("="*80)
@@ -573,6 +580,9 @@ def main():
         random.Random(7).shuffle(cfgs)
         cfgs=cfgs[:120]
         dimok=0; consist_ok=True; cert_consist_ok=True
+        unfiltered=0
+        unfiltered_failures=set()
+        outside_range=set()
         # aggregate per ncols: max extra norm-candidate prime (excluding n),
         # max bitlen(|Res|)
         agg={}
@@ -582,12 +592,21 @@ def main():
             if info is None or not info['dim_ok'] or 'norm_candidate_primes' not in info:
                 continue
             dimok+=1
+            if not info['n_nonzero_minors']:
+                # The empty filter here means no information, not that
+                # every prime passed. Keep the actual scan observations.
+                unfiltered+=1
+                unfiltered_failures.update(info['bad_primes_in_scan'])
+                continue
             c0=set(info['norm_candidate_primes'])
             extra=sorted(c0-{n})
             extra_primes|=set(extra)
             certified_primes|=set(info['common_ideal_bad_primes'])
             uncertified_primes|=set(info['uncertified_candidate_primes'])
-            if not (set(info['bad_primes_in_scan'])<=set(info['common_ideal_bad_primes'])):
+            failures = set(info['bad_primes_in_scan'])
+            in_range = failures.intersection(SMALLPRIMES)
+            outside_range.update(failures - in_range)
+            if not in_range <= set(info['common_ideal_bad_primes']):
                 cert_consist_ok=False
             nc=info['ncols']; bl=info['single_minor_norm'].bit_length()
             a=agg.setdefault(nc,{'cnt':0,'n_in_all':True,'maxextra':0,'maxbl':0,'exset':set()})
@@ -596,8 +615,19 @@ def main():
             a['maxextra']=max(a['maxextra'], max(extra) if extra else 0)
             a['maxbl']=max(a['maxbl'],bl)
             a['exset']|=set(extra)
-            if not (set(info['bad_primes_in_scan'])<=c0): consist_ok=False
-        print(f"  analyzed dim_ok configs: {dimok}; scan⊆norm-candidates: {consist_ok}; "
+            if not in_range <= c0: consist_ok=False
+        if not dimok:
+            raise SystemExit(f"n={n}: no configurations passed the dimension check")
+        print(f"  analyzed dim_ok configs: {dimok}; no nonzero sampled minor: {unfiltered}")
+        if unfiltered:
+            print(f"  observed rank failures without a norm filter: {sorted(unfiltered_failures)}")
+        if outside_range:
+            print(f"  observed rank failures outside the norm search: {sorted(outside_range)}")
+        if dimok == unfiltered:
+            print("  no norm comparison available")
+            continue
+        print(f"  configs with norm filter: {dimok - unfiltered} (q<20000); "
+              f"scan⊆norm-candidates: {consist_ok}; "
               f"scan⊆common-ideal-certified: {cert_consist_ok}")
         print(f"  norm-divisor CANDIDATE primes (excl n={n}; necessary filter only, first 40 "
               f"minors, q<20000): {sorted(extra_primes)}")

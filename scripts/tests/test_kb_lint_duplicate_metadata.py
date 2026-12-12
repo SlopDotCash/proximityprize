@@ -30,6 +30,17 @@ class LintDuplicateMetadataTests(unittest.TestCase):
                 path.write_text(text, encoding="utf-8")
             with mock.patch.object(lint, "REPO_ROOT", root), \
                     mock.patch.object(lint, "SOURCES_DIR", sources):
+                names = [sources / path for path in files]
+                if len(names) == 2 and names[0].samefile(names[1]):
+                    # A case-insensitive volume cannot store both spellings.
+                    # Model its listing while retaining real file reads.
+                    iterdir = Path.iterdir
+
+                    def entries(path):
+                        return iter(names) if path == names[0].parent else iterdir(path)
+
+                    with mock.patch.object(Path, "iterdir", entries):
+                        return lint.lint_source_metadata(reference_keys)
                 return lint.lint_source_metadata(reference_keys)
 
     def test_yml_beside_yaml_is_an_error(self):
@@ -38,8 +49,7 @@ class LintDuplicateMetadataTests(unittest.TestCase):
              "Smith2020/metadata.yaml": "bibkey: Smith2020\n"},
             {"Smith2020"},
         )
-        self.assertTrue(any("uplicate" in e or "mbiguous" in e
-                            for e in errors), errors)
+        self.assertTrue(any("Duplicate source metadata" in e for e in errors), errors)
 
     def test_case_variant_spellings_are_an_error(self):
         errors = self.lint_sources(
@@ -47,8 +57,7 @@ class LintDuplicateMetadataTests(unittest.TestCase):
              "Smith2020/METADATA.YML": "bibkey: Smith2020\n"},
             {"Smith2020"},
         )
-        self.assertTrue(any("uplicate" in e or "mbiguous" in e
-                            for e in errors), errors)
+        self.assertTrue(any("Duplicate source metadata" in e for e in errors), errors)
 
     def test_single_spelling_still_passes(self):
         errors = self.lint_sources(
