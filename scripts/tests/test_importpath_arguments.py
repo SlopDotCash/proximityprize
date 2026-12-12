@@ -30,6 +30,25 @@ class ImportpathArguments(unittest.TestCase):
         (root / "Foo.lean").write_text("def y := 1\n", encoding="utf-8")
         return root
 
+    def test_module_paths_stay_below_root(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "src"
+            root.mkdir()
+            (Path(d) / "Outside.lean").write_text("import Foo\n")
+            (root / "Escape.lean").symlink_to(Path(d) / "Outside.lean")
+            for token in (str(Path(d) / "Outside"), "«..».Outside", "Escape"):
+                self.assert_refused(str(root), token, "Foo")
+
+    def test_import_continuation_and_quoted_directories(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "A.lean").write_text("/- /- nested -/\nimport Ghost\n-/\nimport\n  «Foo.Bar».«A-B»\n")
+            (root / "Foo.Bar").mkdir()
+            (root / "Foo.Bar/A-B.lean").write_text("public import Actual\n")
+            result = self.run_probe(str(root), "A", "Actual")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Actual", result.stdout)
+
     def test_invalid_arguments_refused(self):
         with tempfile.TemporaryDirectory() as d:
             root = self.make_root(d)

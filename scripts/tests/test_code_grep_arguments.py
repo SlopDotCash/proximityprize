@@ -33,6 +33,20 @@ class CodeGrepArguments(unittest.TestCase):
             self.assert_refused("sorry", str(listed), cwd=d)
             self.assert_refused("[", str(listed), cwd=d)
 
+    def test_malformed_text_and_live_code(self):
+        with tempfile.TemporaryDirectory() as d:
+            listed = Path(d) / "list.txt"
+            listed.write_bytes(b"\xff")
+            self.assert_refused("sorry", str(listed), cwd=d)
+            listed.write_text("A.lean\n", encoding="utf-8")
+            source = Path(d) / "A.lean"
+            source.write_bytes(b"\xff")
+            self.assert_refused("sorry", str(listed), cwd=d)
+            source.write_text('def text := "sorry"\n/- sorry -/\ntheorem t : True := by sorry\n')
+            result = self.run_probe("sorry", str(listed), cwd=d)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.splitlines(), ["A.lean:3: theorem t : True := by sorry"])
+
     def test_valid_grep_still_works(self):
         with tempfile.TemporaryDirectory() as d:
             src = Path(d) / "A.lean"; src.write_text("theorem a := by sorry\n", encoding="utf-8")

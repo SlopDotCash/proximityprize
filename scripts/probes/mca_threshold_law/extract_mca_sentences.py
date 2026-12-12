@@ -9,7 +9,11 @@ pat_mca = re.compile(r'MCA|bad scalar|bad label|bad-scalar', re.I)
 pat_exact = re.compile(r'first (bad|fail|failing|failure)|exact|last safe|first MCA', re.I)
 seen = set()
 for p in paths:
-    txt = open(p, encoding='utf-8', errors='replace').read()
+    try:
+        with open(p, encoding="utf-8", errors="replace") as source:
+            txt = source.read()
+    except OSError as error:
+        sys.exit(f"cannot read {p}: {error}")
     # split into sentences roughly
     parts = re.split(r'(?<=[.!?|])\s+', txt)
     for s in parts:
