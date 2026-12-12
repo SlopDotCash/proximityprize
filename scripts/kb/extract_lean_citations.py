@@ -82,6 +82,13 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
     """
 
     cited: set[str] = set()
+    # BibTeX matches citation keys case-insensitively (load_bib_entries
+    # rejects keys differing only by case), so [smith2020] cites the
+    # Smith2020 entry; record it under the canonical spelling. An exact
+    # match still wins if a caller passes case variants of one key.
+    folded: dict[str, str] = {}
+    for key in keys:
+        folded.setdefault(key.lower(), key)
     for match in BRACKET_SPAN_RE.finditer(text):
         for segment in re.split(r"[,;]|\s+and\s+", match.group(1)):
             words = segment.strip().split(None, 1)
@@ -90,6 +97,8 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
             token = words[0].rstrip(':.') if words else ''
             if token in keys:
                 cited.add(token)
+            elif token.lower() in folded:
+                cited.add(folded[token.lower()])
     return cited
 
 
