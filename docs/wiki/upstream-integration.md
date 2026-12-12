@@ -28,6 +28,24 @@ For probability measures, Mathlib's total variation is twice that quantity. The
 the half-L1 formula for this case. Keep the event-based distance for games with
 unequal total mass.
 
+### Coexisting declarations
+
+- The [state-restoration client](../../ArkLib/Tests/Compatibility/StateRestorationGames.lean)
+  imports the current salted game with private coins and the previous transcript game.
+  The latter uses `Prover.LegacyStateRestoration`, `Verifier.LegacyStateRestoration` and
+  `legacySrSoundnessGame`. A claim about one game requires an explicit transfer to the other.
+- The [duplex client](../../ArkLib/Tests/Compatibility/DuplexSponge.lean) imports the new
+  type-indexed size and the original `LegacyDuplex.SpongeSize` together. It proves equality
+  of capacities when width and rate match.
+- `ReedSolomon.exists_johnson_curve_exactPowerAgreement_closed` is the canonical weak upper
+  bound. The extension's `exists_johnson_curve_exactPowerAgreement_lt_closed` gives the strict
+  inequality with the positive curve-degree and agreement hypotheses.
+- Shared bitwise, array, polynomial basis, Frobenius, Finsupp and multivariate declarations
+  come from the pinned CompPoly package. The previous raw-array adapter is
+  `Polynomial.toUniPoly`. The name `Polynomial.toImpl` belongs to CompPoly.
+
+### Kernel validation
+
 Scheduled and manually dispatched CI builds run `lake env leanchecker --fresh ArkLib`
 after compiling the canonical library. This replays its declarations and imports in a fresh
 kernel environment. The separate axiom sweep checks for proof admissions.
