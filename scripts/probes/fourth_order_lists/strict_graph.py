@@ -86,11 +86,11 @@ def graph_bound():
     return bound
 
 
-def margin(a, d, mu):
+def margin(a, d, mu, support=LAST):
     """Only the first clipping threshold changes sign along the quotient."""
-    m, W, v, c, x = LAST
+    m, W, v, c, x = support
     g = a - D + 4
-    z, p, u, rho = dc.count_clip(LAST[:4], x)
+    z, p, u, rho = dc.count_clip(support[:4], x)
     i = (m * a + W) // D + 1
     assert W < i <= v
     co = old.ev(W + 1) - old.ev(W + 1 - 4 * (c + 1)) - dc.countomit(W + 1, c + 1, x)[0]
@@ -129,27 +129,30 @@ def margin(a, d, mu):
             for t, col in enumerate(rows):
                 sums[t] += dc.series(list(col), n)
     Z, J, X = sums
-    assert (
-        tuple(sums)
-        == {
-            11: (
-                15359343660479965101520171933576115419,
-                34203319223355788358868536665373733044588656,
-                1292625624187283011069655757754562717979843413,
-            ),
-            0: (
-                15364196575587067063566876234878476107,
-                34208638878967396618390587582337447509129297,
-                1293592686301861048308568805112981161372677965,
-            ),
-        }[mu]
-    )
+    if support == LAST:
+        assert (
+            tuple(sums)
+            == {
+                11: (
+                    15359343660479965101520171933576115419,
+                    34203319223355788358868536665373733044588656,
+                    1292625624187283011069655757754562717979843413,
+                ),
+                0: (
+                    15364196575587067063566876234878476107,
+                    34208638878967396618390587582337447509129297,
+                    1293592686301861048308568805112981161372677965,
+                ),
+            }[mu]
+        )
     loss = g * F((2 * (m * a + W + D) + g) * Z - 2 * (d * D + g) * J - 2 * D * X, 2 * D)
     return surplus - loss, surplus - loss + g * Z
 
 
-def analyze():
-    a = A
+def certify(a, last, splits=None):
+    """If supplied, split bounds count reducible cubics before any Final cut."""
+    if splits is not None:
+        assert set(splits) == {28, 29} and min(splits.values()) > 0
     PRIMARY, EARLY, MIDDLE = dc.PRIMARY, dc.EARLY, dc.MIDDLE
     ell, L3 = dc.ell, dc.L3
     assert (
@@ -178,9 +181,9 @@ def analyze():
         m * a - first["cutoff"] - (ell - 1) * (a - D + 4),
         flush=True,
     )
-    for s in [PRIMARY, EARLY, MIDDLE, LAST]:
-        # Every nonzero Final deletion uses both chart caps at least five.
-        scale = 5 if s == LAST else 1
+    for s in [PRIMARY, EARLY, MIDDLE, last]:
+        # A whole cubic has chart caps at least nineteen.
+        scale = (19 if splits is not None else 5) if s == last else 1
         assert max(2 * v, 2 * W, (max(s[1:3]) + scale - 1) // scale) < k - 2600
         assert (
             max(
@@ -198,8 +201,7 @@ def analyze():
     dc.do_tests(EARLY, [(85, 4, 1), (7, 25, 1)], a)
 
     assert (
-        minimum == 310689521
-        and m * a - first["cutoff"] - (ell - 1) * (a - D + 4) == 49996029
+        minimum == 310689521 and m * a - first["cutoff"] - (ell - 1) * (a - D + 4) > 0
     )
     tests = [(6, 22, 1), (5, 20, 5)]
     for q, (start, row) in enumerate(dc.BOUNDARIES, 1):
@@ -220,8 +222,8 @@ def analyze():
                 (before if above(t, dc.CUT) else cells).append(t)
     assert before == [(28, 18, 3), (29, 18, 3)]
     for d, mu in ((28, 11), (29, 0)):
-        low, high = margin(a, d, mu)
-        prev = margin(a - 1, d, mu)[1]
+        low, high = margin(a, d, mu, last)
+        prev = margin(a - 1, d, mu, last)[1]
         print("final", d, mu, low, "previous upper", prev)
         assert 0 < low <= high and (d == 29 or prev < 0)
     dm, wm, qm = map(max, zip(*cells, strict=True))
@@ -253,7 +255,8 @@ def analyze():
         off = top(2 * v // ell - 2 * d, 2 * W // ell - 2 * w)
         early = deletion(d0 - d, w0 - w, EARLY)
         mid = deletion(de - d, we - w, MIDDLE)
-        late = deletion(29 - d, 18 - w, LAST) if d <= 28 and w <= 14 and q <= 2 else 0
+        final_cut = q == 0 if splits is not None else d <= 28 and w <= 14 and q <= 2
+        late = deletion(29 - d, 18 - w, last) if final_cut else 0
         fin = special if special is not None else (graph.partition(d, w, q) if q else 0)
         parts = (surface, off, singular, early, mid, late, fin)
         return sum(parts), (d, w, q), parts
@@ -262,7 +265,10 @@ def analyze():
 
     special = cost(28, 18, 3, graph_bound())
     print("special", ceil(special[0]))
-    assert ceil(special[0]) == 152060078987678874315401251806689323548
+    if splits is not None:
+        for d, split in splits.items():
+            results.append(cost(d, 18, 3, split))
+            print("split", d, ceil(split), ceil(results[-1][0]))
     results.append(special)
     assert (
         max(ceil(z) for _, _, parts in results for z in parts) < 10**44
@@ -274,20 +280,33 @@ def analyze():
     worst, t, _ = max(results)
     print(
         "agreements, first, gain, worst, ceiling, slack",
-        A,
-        N + 1 - A,
-        dc.A - A,
+        a,
+        N + 1 - a,
+        dc.A - a,
         t,
         ceil(worst),
         budget - ceil(worst),
     )
     assert len(cells) == 2557 and guards == 159548 and (dm, wm, qm) == (84, 21, 4)
-    assert ceil(worst) == 152486489622827756032479485358342940539 <= budget and t == (
+    assert ceil(worst) <= budget
+    return (
+        m * a - first["cutoff"] - (ell - 1) * (a - D + 4),
+        ceil(special[0]),
+        ceil(worst),
+        t,
+    )
+
+
+def analyze():
+    primary, special, worst, t = certify(A, LAST)
+    assert primary == 49996029
+    assert special == 152060078987678874315401251806689323548
+    assert worst == 152486489622827756032479485358342940539 <= budget and t == (
         23,
         19,
         3,
     )
-    assert budget - ceil(worst) == 1608697999130900396342669168558583946
+    assert budget - worst == 1608697999130900396342669168558583946
 
 
 if __name__ == "__main__":

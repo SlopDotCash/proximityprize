@@ -103,7 +103,9 @@ in a range of very large fields. At quotient size 128 the
 [cubic path maximum](cubic-path-maximum.md) and
 [finite-field inverse](named-cubic-inverse.md) determine the limit
 of the fibre construction over both named primes. Neither determines the worst list on the
-production grids. A [trajectory obstruction](trajectory-obstruction.md)
+production grids. The [one-extra-root proof](extra-root-centres.md)
+determines four rational-centre maxima. A [puncture obstruction](finite-field-punctures.md)
+limits lifting to characteristic zero. A [trajectory obstruction](trajectory-obstruction.md)
 explains why polynomiality without hit information cannot remove
 an entire power of $k$ from the regular count.
 
@@ -118,7 +120,7 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 |---|---:|---:|
 | 1/2 | 350,453,407 | 524,287,967 |
 | 1/4 | 599,372,404 | 794,820,609 |
-| 1/8 | 763,031,254 | 931,135,489 |
+| 1/8 | 763,031,255 | 931,135,489 |
 | 1/16 | 869,432,576 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
@@ -138,10 +140,11 @@ we combine a [top coefficient](top-jet-contact.md) with local
 discriminant orders and increase interpolation orders on the
 corresponding sites. This permits deletion in the entire final
 quadratic case.
-At [eighth rate](strict-graph.md) a third cap on the
-[finite Taylor graph](finite-taylor-graph.md) controls the number
-of positive-order factors removed at each step of the
-[last quotient](decreasing-cap.md).
+At [eighth rate](final-eighth.md) a separate bound on reducible
+cubics leaves room for a larger support in the [last quotient](decreasing-cap.md).
+The [strict graph calculation](strict-graph.md) supplies the small-degree case.
+The [occupied-site inequality](occupied-sites.md) bounds the population
+of a single equation under additional hypotheses on its separant.
 At [sixteenth rate](graph-sixteenth.md) two quartic equations
 use a third cap for small positive degree and a proper intersection
 on the [separant ladder](separant-ladder.md) for larger degree. The [earlier multiplicity](primary-multiplicity.md)
