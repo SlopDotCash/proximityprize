@@ -1,8 +1,9 @@
-"""A `¬True` hypothesis is as vacuous as a `False` one.
+"""A `¬True` or empty-type hypothesis is as vacuous as a `False` one.
 
 The clean-room audit rejects declarations whose conclusion follows from a
 `False` binder/premise/forall, but the same laundering spelled `¬True`
-(or `Not True`) passed `check_signature` clean in every position.
+(or `Not True`, `Empty`, `PEmpty`, `Fin 0`) passed `check_signature` clean
+in every position.
 """
 
 from pathlib import Path
@@ -38,12 +39,30 @@ class VacuousHypothesisTest(unittest.TestCase):
                 self.assertTrue(
                     any("False hypothesis" in e for e in errors), errors)
 
+    def test_empty_type_hypothesis_is_rejected_everywhere(self):
+        for signature in (
+            "(h : Empty) : mcaPrize 0",
+            "{h : PEmpty} : mcaPrize 0",
+            "(h : Fin 0) : mcaPrize 0",
+            ": Empty → mcaPrize 0",
+            ": (Fin 0) → Nat → mcaPrize 0",
+            ": ∀ (h : Empty), mcaPrize 0",
+            ": ∀ h : Fin 0, mcaPrize 0",
+        ):
+            with self.subTest(signature=signature):
+                errors = audit.check_signature(entry(), output(signature))
+                self.assertTrue(
+                    any("False hypothesis" in e for e in errors), errors)
+
     def test_real_hypotheses_still_pass(self):
         for signature in (
             "(h : ¬False) : mcaPrize 0",
             "(h : True) : mcaPrize 0",
             "(h : ¬True → True) : mcaPrize 0",
             ": ¬False → mcaPrize 0",
+            "(h : Fin 1) : mcaPrize 0",
+            "(h : Empty → True) : mcaPrize 0",
+            "(h : Fin 0 → True) : mcaPrize 0",
         ):
             with self.subTest(signature=signature):
                 self.assertEqual(
