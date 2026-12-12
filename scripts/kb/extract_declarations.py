@@ -86,6 +86,8 @@ DECL_RE = re.compile(
     r"""^
         (?P<indent>\s*)
         (?:@\[(?:[^\]"]|"(?:\\.|[^"\\])*")*\]\s*)*
+        (?:(?:omit|include|open|set_option|variable)\b.*?\bin\s+
+         (?:@\[(?:[^\]"]|"(?:\\.|[^"\\])*")*\]\s*)*)?
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
          |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
         (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
