@@ -246,6 +246,7 @@ import ArkLib.Research.ProximityGap.Frontier.CliqueDecayPigeonholeVacuous
 import ArkLib.Research.ProximityGap.Frontier.CliqueOrbitFreeness
 import ArkLib.Research.ProximityGap.Frontier.ClosedManyLinePhase
 import ArkLib.Research.ProximityGap.Frontier.ClosedTwoLinePhase
+import ArkLib.Research.ProximityGap.Frontier.CoarseJetDegree
 import ArkLib.Research.ProximityGap.Frontier.CollinearFreshMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.ColumnBudgetMca
 import ArkLib.Research.ProximityGap.Frontier.CommonSectionChart
@@ -270,6 +271,7 @@ import ArkLib.Research.ProximityGap.Frontier.ConcreteTwoSidedBracket
 import ArkLib.Research.ProximityGap.Frontier.CongruenceSizeBlindNoGo
 import ArkLib.Research.ProximityGap.Frontier.ConstantIndexGaussBarrier
 import ArkLib.Research.ProximityGap.Frontier.ContactBox
+import ArkLib.Research.ProximityGap.Frontier.ContactDivision
 import ArkLib.Research.ProximityGap.Frontier.CoordinateChartAndHeightSum
 import ArkLib.Research.ProximityGap.Frontier.CoordinatePencilFreshLabels
 import ArkLib.Research.ProximityGap.Frontier.CoreMultiplicityMCA
@@ -937,6 +939,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticTraceMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticTwist
 import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneEquality
 import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneSlack
+import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneUnequal
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioBalance
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioReanchor
 import ArkLib.Research.ProximityGap.Frontier.PaleyRegularCut
@@ -1021,6 +1024,7 @@ import ArkLib.Research.ProximityGap.Frontier.PowerSumRatioMeanFloor
 import ArkLib.Research.ProximityGap.Frontier.PowerSumRatioMonotone
 import ArkLib.Research.ProximityGap.Frontier.PrescribedProductList
 import ArkLib.Research.ProximityGap.Frontier.PrescribedProductThreshold
+import ArkLib.Research.ProximityGap.Frontier.PrimaryDivision
 import ArkLib.Research.ProximityGap.Frontier.PrimeFieldCapacityGap
 import ArkLib.Research.ProximityGap.Frontier.PrimeFieldCapacityWindow
 import ArkLib.Research.ProximityGap.Frontier.PrimeFieldCriticalEntropy
