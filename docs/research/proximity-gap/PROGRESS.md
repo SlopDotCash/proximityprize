@@ -273,6 +273,16 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Cost of sharing a Paley multiplier.**
+[Moving the two centers apart](paley-reciprocal-swap.md) preserves
+a general rectangle's signs with a shared multiplier. Independent
+copies have a power-saving mean at most centers. Lean verifies
+the two-preimage calculation and exact second-moment bound for
+the remaining pairs. A four-site locator example over
+$\mathbb F_{43}$ drops from mean one to zero. The written
+coupling bound quantifies how much dependence would be needed
+to preserve a putative large bias.
+
 **2026-12-12 · Pointwise Paley estimate at both named primes.**
 At grid order $2^{30}$, [splitting the grid](paley-grid-partition.md)
 gives normalized Paley operator norm **below $3/4$** for every

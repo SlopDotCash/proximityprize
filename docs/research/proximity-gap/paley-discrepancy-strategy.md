@@ -448,6 +448,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [partition argument](paley-grid-partition.md) gives an explicit normalized norm below $3/4$ on both named primes, for every allowed pair of shifts and distinct centers, under the uniform support law. A large set of nearly constant characters would force a multiplicative power matrix with few errors per row. Its Wronskian bounds the size of the set. Multiplicities remain essential to the partition law.
 
+### 66. Move the centers while preserving each sign
+
+**Proposal.** Replace $(x,y)$ by $(xr,t+y/r)$ where $x(r-1/r)=t$. This preserves the original quadratic sign after a row correction. If two independent multiplier choices retained comparable bias, the independent-factor argument might apply to a general rectangle.
+
+**Outcome.** The [reciprocal swap](paley-reciprocal-swap.md) retains the original bias at typical centers only with a large cost in dependence. For balanced sets of polynomial size $m$ and hypothetical bias $p^{-o(1)}$, the squared density of the joint law relative to the independent choices must be at least $m^{1-o(1)}$ at almost every center. A four-site example over the prime field of order 43 loses all mean bias under independent recombination.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
