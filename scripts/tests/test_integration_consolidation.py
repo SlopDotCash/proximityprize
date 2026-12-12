@@ -378,8 +378,12 @@ class LibrarySurfaceGenerationTests(unittest.TestCase):
                          "ArkLib.«theorem»")
         self.assertEqual(surfaces.module_name("ArkLib/123abc.lean"),
                          "ArkLib.«123abc»")
+        # A dotted stem is ONE module component: with only
+        # ArkLib/Foo.Bar-Baz.olean present, `import ArkLib.«Foo.Bar-Baz»`
+        # succeeds under the pinned toolchain while the split form
+        # `import ArkLib.Foo.«Bar-Baz»` looks for ArkLib/Foo/Bar-Baz.olean.
         self.assertEqual(surfaces.module_name("ArkLib/Foo.Bar-Baz.lean"),
-                         "ArkLib.Foo.«Bar-Baz»")
+                         "ArkLib.«Foo.Bar-Baz»")
 
 
 class RemapFilterTests(unittest.TestCase):
