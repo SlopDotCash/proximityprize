@@ -361,6 +361,19 @@ def git(root: Path, *args: str) -> str:
     return subprocess.check_output(["git", *args], cwd=root, text=True)
 
 
+def git_paths(root: Path, *args: str) -> list[str]:
+    """Paths from a `-z` git listing.
+
+    Without `-z`, git C-quotes any path holding non-ASCII or newline
+    bytes (`"ArkLib/Research/Caf\\303\\251.lean"`); such a line does not
+    end in `.lean`, so the module was silently dropped from the audit,
+    and a quoted diff path never matched the tracked source it named.
+    """
+    out = subprocess.check_output(["git", *args], cwd=root)
+    return [path.decode("utf-8", "surrogateescape")
+            for path in out.split(b"\0") if path]
+
+
 def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
     """Symlink the cached `ArkLib` tree, the only package this tool overrides.
 
@@ -460,13 +473,12 @@ def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[s
         timeout: int, keep: bool = False, axioms: bool = False) -> int:
     excluded = research_exclusions()
     imports = {path: parse_imports((root / path).read_text(encoding="utf-8"))
-               for path in git(root, "ls-files", "--", *trees).splitlines()
+               for path in git_paths(root, "ls-files", "-z", "--", *trees)
                if path.endswith(".lean") and (root / path).is_file()}
     covered = audited(imports, excluded)
     imports = {path: imports[path] for path in covered}
     tracked = sorted(covered)
-    diff = [path for path in git(root, "diff", "--name-only", base, "--",
-                                 "*.lean").splitlines() if path]
+    diff = git_paths(root, "diff", "--name-only", "-z", base, "--", "*.lean")
     changed = {path for path in diff if path in imports}
     outside = [path for path in diff if path not in imports and path not in excluded
                and (root / path).exists()]
