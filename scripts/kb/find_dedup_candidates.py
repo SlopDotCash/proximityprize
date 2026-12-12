@@ -28,6 +28,7 @@ import argparse
 import json
 import re
 from collections import defaultdict
+from urllib.parse import quote
 from pathlib import Path
 
 from common import (
@@ -62,6 +63,17 @@ DOC_WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9_-]+")
 
 def _doc_words(doc: str) -> set[str]:
     return {w.lower() for w in DOC_WORD_RE.findall(doc) if len(w) >= 4}
+
+
+def _file_link(fpath: str, line: object) -> str:
+    """Markdown link to a declaration site, URL-quoting the path.
+
+    A path containing a space or `)` otherwise breaks the link
+    destination, so the report bullet points nowhere (or at the
+    wrong target) for exactly the files a reviewer needs to open.
+    """
+
+    return f"[{fpath}:{line}](../../../{quote(fpath, safe='/')}#L{line})"
 
 
 def _doc_excerpt(doc: str) -> str:
@@ -139,7 +151,7 @@ def render_short_name_report(groups: dict[str, list[dict]], min_group: int) -> l
             doc = _doc_excerpt(d["doc"]).replace("|", "\\|")
             lines.append(
                 f"- `{d['kind']} {d['name']}` "
-                f"[{d['file']}:{d['line']}](../../../{d['file']}#L{d['line']}) "
+                f"{_file_link(d['file'], d['line'])} "
                 f"— {doc or '(no docstring)'}"
             )
         lines.append("")
@@ -225,9 +237,9 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
     for s, a, b in hits[:DOC_SIMILARITY_CAP]:
         lines.append(
             f"- **{s:.2f}** `{a['name']}` "
-            f"[{a['file']}:{a['line']}](../../../{a['file']}#L{a['line']}) "
+            f"{_file_link(a['file'], a['line'])} "
             f"vs `{b['name']}` "
-            f"[{b['file']}:{b['line']}](../../../{b['file']}#L{b['line']})"
+            f"{_file_link(b['file'], b['line'])}"
         )
         lines.append(f"    - a: {_doc_excerpt(a['doc'])}")
         lines.append(f"    - b: {_doc_excerpt(b['doc'])}")
