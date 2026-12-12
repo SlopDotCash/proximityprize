@@ -23,13 +23,8 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 MODULE_PREFIXES = ("ArkLib", "ArkLibTest")
-# CI records `$GITHUB_SHA` as the table's commit, and the timing report
-# interpolates it into a Markdown link in the bot's PR comment
-# (`commit_ref` in build_timing_report.sh). Anything that is not a
-# 40-character lowercase Git SHA is therefore not a commit this table
-# can carry: a hand-edited or corrupt cache value such as
-# `aaaaaaa](https://tracker.example) @someone` would otherwise render
-# as a live link and a mention instead of a commit reference.
+# The report embeds the cached GitHub commit ID in a Markdown link.
+# Accept only the full hexadecimal spelling written by CI.
 COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
 
 # Lake's own formatter (`Lake/Build/Run.lean`) prints `NNNms` below 1s, one decimal between 1s
@@ -197,6 +192,8 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
         for module, entry in modules.items()
     ):
         return None
+    # The report indexes this field even when the cache predates it.
+    table["commit"] = commit
     return table
 
 
@@ -223,7 +220,7 @@ def main() -> None:
     update = subparsers.add_parser("update", help="overlay build-log samples onto a table")
     update.add_argument("table", type=pathlib.Path)
     update.add_argument("logs", type=pathlib.Path, nargs="+")
-    update.add_argument("--commit", help="commit whose build the updated table describes")
+    update.add_argument("--commit", help="40-character lowercase Git SHA for this build")
     update.add_argument("--root", type=pathlib.Path, default=pathlib.Path("."))
     args = parser.parse_args()
     if args.commit is not None and not COMMIT_PATTERN.fullmatch(args.commit):
