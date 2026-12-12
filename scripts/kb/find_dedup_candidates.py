@@ -76,7 +76,23 @@ def _file_link(fpath: str, line: object) -> str:
     wrong target) for exactly the files a reviewer needs to open.
     """
 
-    return f"[{fpath}:{line}](../../../{quote(fpath, safe='/')}#L{line})"
+    # The link text needs its own escaping: a `]` in the path would
+    # end the text early however well-quoted the destination is.
+    text = fpath.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
+    return f"[{text}:{line}](../../../{quote(fpath, safe='/')}#L{line})"
+
+
+def _code_span(text: str) -> str:
+    """A Markdown code span for ``text``, however many backticks it holds.
+
+    A quoted Lean name may contain a backtick (``«foo`bar»``); wrapping
+    it in single backticks broke out of the span. The fence is one
+    backtick longer than the longest run inside, per CommonMark.
+    """
+    longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
+    fence = "`" * (longest + 1)
+    pad = " " if text.startswith("`") or text.endswith("`") else ""
+    return f"{fence}{pad}{text}{pad}{fence}"
 
 
 def _doc_excerpt(doc: str) -> str:
@@ -147,13 +163,13 @@ def render_short_name_report(groups: dict[str, list[dict]], min_group: int) -> l
     )
     lines.append("")
     for short, ds in candidates:
-        lines.append(f"### `{short}` ({len(ds)} declarations, "
+        lines.append(f"### {_code_span(short)} ({len(ds)} declarations, "
                      f"{len({d['file'] for d in ds})} files)")
         lines.append("")
         for d in sorted(ds, key=lambda x: (x["file"], x["line"])):
             doc = _doc_excerpt(d["doc"]).replace("|", "\\|")
             lines.append(
-                f"- `{d['kind']} {d['name']}` "
+                f"- {_code_span(d['kind'] + ' ' + d['name'])} "
                 f"{_file_link(d['file'], d['line'])} "
                 f"— {doc or '(no docstring)'}"
             )
@@ -271,9 +287,9 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
     lines.append("")
     for s, a, b in hits[:DOC_SIMILARITY_CAP]:
         lines.append(
-            f"- **{s:.2f}** `{a['name']}` "
+            f"- **{s:.2f}** {_code_span(a['name'])} "
             f"{_file_link(a['file'], a['line'])} "
-            f"vs `{b['name']}` "
+            f"vs {_code_span(b['name'])} "
             f"{_file_link(b['file'], b['line'])}"
         )
         lines.append(f"    - a: {_doc_excerpt(a['doc'])}")
@@ -285,7 +301,7 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
 def render_stats(data: dict) -> list[str]:
     lines = ["## Stats", ""]
     for root, s in data["stats"].items():
-        lines.append(f"- `{root}` — {s['files']} files, {s['declarations']} declarations")
+        lines.append(f"- {_code_span(root)} — {s['files']} files, {s['declarations']} declarations")
     lines.append("")
     return lines
 
