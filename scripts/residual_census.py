@@ -2064,6 +2064,13 @@ def extract_campaign_addenda(path: Path) -> list[str]:
         if quoted(line) is not None:
             current.append(line)
             continue
+        if current and line.strip() and not line.lstrip().startswith("#"):
+            # Lazy continuation: a paragraph line inside a blockquote need
+            # not repeat the `>` marker, so an addendum wrapped onto an
+            # unmarked line is still part of the block (a blank line, or a
+            # heading, ends it).
+            current.append(line)
+            continue
         if current:
             if (quoted(current[0]) or "").startswith(CAMPAIGN_ADDENDUM_PREFIX):
                 blocks.append("\n".join(current))
