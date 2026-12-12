@@ -1015,6 +1015,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyRegularCut
 import ArkLib.Research.ProximityGap.Frontier.PaleyRelativeWeights
 import ArkLib.Research.ProximityGap.Frontier.PaleyResidualCertificates
 import ArkLib.Research.ProximityGap.Frontier.PaleyResidueWitness
+import ArkLib.Research.ProximityGap.Frontier.PaleyRichProjectivities
 import ArkLib.Research.ProximityGap.Frontier.PaleyRowSampling
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreExtension
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreSampling
