@@ -78,6 +78,12 @@ def parse_claim(score, claim, n, lower):
 
 
 def compare(repository, refs):
+    if len(refs) < 2:
+        # Promoted ref plus at least one candidate: with only the base the
+        # report carried an empty comparisons list and still exited 0.
+        raise ValueError(
+            "supply at least two refs: the promoted commit and a candidate")
+
     def git(*args):
         return subprocess.check_output(["git", "-C", str(repository), *args], text=True)
 

@@ -706,8 +706,16 @@ def main() -> int:
     if missing:
         raise SystemExit(f"Missing roots: {missing}")
 
+    output_path = args.out.resolve()
+    if output_path.is_file() and (
+        output_path.suffix.casefold() == ".lean" or output_path.stat().st_nlink > 1
+    ):
+        # The catalog is built from the Lean tree; writing it over a
+        # source file destroys that input.
+        raise SystemExit(
+            f"Refusing to overwrite Lean source or linked file with catalog: {output_path}")
     payload = extract_declarations(roots)
-    write_json(args.out.resolve(), payload)
+    write_json(output_path, payload)
     total = sum(s["declarations"] for s in payload["stats"].values())
     file_count = sum(s["files"] for s in payload["stats"].values())
     print(
