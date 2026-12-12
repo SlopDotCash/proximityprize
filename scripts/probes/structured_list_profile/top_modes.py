@@ -3,17 +3,21 @@
 (T a |T|-subset of mu_M minus {+1,-1}), from the in-tree exact counter counts(); the signed,
 product-conditioned populations are then computed exactly for the top few with oriented_counter."""
 import sys, time
-sys.path.insert(0, 'intree_copy'); sys.dont_write_bytecode = True
-from probe_oriented_fiber_lists import signature_pool, oriented_counter
-from probe_reciprocal_fiber_lists import counts
-from math import comb, log2
 cases = {
   'h128': (128, 65, range(5, 8), 1), 'h256': (256, 129, range(6, 9), 1),
   'q128': (128, 33, range(2, 5), 1), 'q256': (256, 65, range(3, 5), 1),
   'e256': (256, 33, range(1, 3), 1), 'e128': (128, 17, range(1, 3), 2),
   's256': (256, 17, range(0, 2), 1), 's512': (512, 33, range(0, 2), 1),
 }
+if len(sys.argv) not in (2, 3):
+    sys.exit(f"usage: top_modes.py CASE [signed]  (cases: {', '.join(sorted(cases))})")
 which = sys.argv[1]
+if which not in cases:
+    sys.exit(f"unknown case {which!r} (cases: {', '.join(sorted(cases))})")
+sys.path.insert(0, 'intree_copy'); sys.dont_write_bytecode = True
+from probe_oriented_fiber_lists import signature_pool, oriented_counter
+from probe_reciprocal_fiber_lists import counts
+from math import comb, log2
 M, size, levels, dev = cases[which]
 t0 = time.time()
 pool = signature_pool(M // 4, levels, dev, size, 6)
