@@ -93,9 +93,15 @@ def search(rate, e, H, p, pmax, r1s, r2s, u1s, u2s, dv1s, dv2s, levels_names, nc
 
 
 if __name__ == '__main__':
+    if not 4 <= len(sys.argv) <= 7 or (len(sys.argv) == 7 and sys.argv[6] != 'anchor'):
+        sys.exit('usage: optimize_mirror.py RATE E PMAX [HDIV [PS|all [anchor]]]')
     rate, e, pmax = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
+    if pmax < 0:
+        sys.exit('PMAX must be non-negative: a negative value searches no levels')
     hdiv = int(sys.argv[4]) if len(sys.argv) > 4 else 256
     ps = [int(x) for x in sys.argv[5].split(',')] if len(sys.argv) > 5 and sys.argv[5] != 'all' else list(range(pmax + 1))
+    if not ps or any(not 0 <= p <= pmax for p in ps):
+        sys.exit('PS entries must be levels in 0..PMAX')
     if len(sys.argv) > 6 and sys.argv[6] == 'anchor':
         ANCHOR = True
     n = N
