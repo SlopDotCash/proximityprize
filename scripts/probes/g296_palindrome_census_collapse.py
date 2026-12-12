@@ -12,8 +12,11 @@ Verifies:
  (3) distinct-value count of (A_2..A_{n-1}) == number of sigma-orbits == (n-2)/2.
 Hard SystemExit(1) on any violation.
 """
+import argparse
 import sys
 from itertools import combinations
+
+argparse.ArgumentParser(description=__doc__).parse_args()
 
 def subgroup(p, n):
     # order-n multiplicative subgroup of F_p^*, requires n | p-1
