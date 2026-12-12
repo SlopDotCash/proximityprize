@@ -624,6 +624,7 @@ import ArkLib.Research.ProximityGap.Frontier.GradedAntipodalVanishingLower
 import ArkLib.Research.ProximityGap.Frontier.GradedPrimary
 import ArkLib.Research.ProximityGap.Frontier.HalfBlowupGaussWindow
 import ArkLib.Research.ProximityGap.Frontier.HalfCoreWeightedJets
+import ArkLib.Research.ProximityGap.Frontier.HalfCriticalCount
 import ArkLib.Research.ProximityGap.Frontier.HalfFourFiberParity
 import ArkLib.Research.ProximityGap.Frontier.HalfListContactBudget
 import ArkLib.Research.ProximityGap.Frontier.HalfListKernelFloors
