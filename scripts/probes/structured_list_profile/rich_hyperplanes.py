@@ -193,7 +193,11 @@ def run(s, k, rho, p=P1):
     return out
 
 if __name__ == "__main__":
+    if len(sys.argv) > 2:
+        sys.exit("usage: rich_hyperplanes.py [small|16-8|16-4|16-2]")
     which = sys.argv[1] if len(sys.argv) > 1 else "small"
+    if which not in ("small", "16-8", "16-4", "16-2"):
+        sys.exit(f"unknown mode {which!r}: expected small, 16-8, 16-4, or 16-2")
     if which == "small":
         run(8, 4, 7)     # s=8 rate 1/2, AK = 7: find all with raw >= 7
         run(8, 2, 7)     # s=8 k=2 (rate 1/4), t=3
