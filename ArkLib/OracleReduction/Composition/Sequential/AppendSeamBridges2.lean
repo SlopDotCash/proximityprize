@@ -138,12 +138,12 @@ private theorem hcoh_right' {α : Type} (oa : OptionT (OracleComp oSpec) α) :
     (liftM oa : OptionT (OracleComp (oSpec + [(pSpec₁ ++ₚ pSpec₂).Challenge]ₒ)) α)
     = liftM (liftM oa : OptionT (OracleComp (oSpec + [pSpec₂.Challenge]ₒ)) α) := by
   apply OptionT.ext
-  change simulateQ (fun t => liftM (OracleSpec.query t) :
+  change simulateQ (⟨fun t => liftM (OracleSpec.query t)⟩ :
       QueryImpl oSpec (OracleComp (oSpec + [(pSpec₁ ++ₚ pSpec₂).Challenge]ₒ))) oa.run =
-    simulateQ (fun t => liftM (OracleSpec.query t) :
+    simulateQ (⟨fun t => liftM (OracleSpec.query t)⟩ :
       QueryImpl (oSpec + [pSpec₂.Challenge]ₒ)
         (OracleComp (oSpec + [(pSpec₁ ++ₚ pSpec₂).Challenge]ₒ)))
-      (simulateQ (fun t => liftM (OracleSpec.query t) :
+      (simulateQ (⟨fun t => liftM (OracleSpec.query t)⟩ :
         QueryImpl oSpec (OracleComp (oSpec + [pSpec₂.Challenge]ₒ))) oa.run)
   rw [← QueryImpl.simulateQ_compose]
   induction oa.run using OracleComp.inductionOn with
