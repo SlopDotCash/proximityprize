@@ -379,6 +379,15 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Filling the last site of a reserved MCA fiber.**
+[Reciprocal pairs](paley-reciprocal-fiber.md) give $(t+1)m$
+agreements for at least $0.49h^2$ distinct bad scalars on both
+named primes with $h=2^{30}$ quotient sites and $m$ sites per
+fiber. This improves one family by one agreement. The overall
+failure bounds are unchanged. At distinct centers the normalized
+Paley operator norm is below $0.81$ on the paired support laws.
+Lean verifies the polynomial identities. The estimates are written.
+
 **2026-12-12 · Padded MCA and deleted evaluation points.**
 The [Paley estimate on overlapping grids](paley-deleted-center.md)
 allows a pole on a reserved fiber. It applies to the entire

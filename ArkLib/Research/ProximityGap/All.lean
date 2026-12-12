@@ -1004,6 +1004,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyRatioBalance
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioCompression
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioDispersion
 import ArkLib.Research.ProximityGap.Frontier.PaleyRatioReanchor
+import ArkLib.Research.ProximityGap.Frontier.PaleyReciprocalFiber
 import ArkLib.Research.ProximityGap.Frontier.PaleyReciprocalSwap
 import ArkLib.Research.ProximityGap.Frontier.PaleyRectangularTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyRegularCut
