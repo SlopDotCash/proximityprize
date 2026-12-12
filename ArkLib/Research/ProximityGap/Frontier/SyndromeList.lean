@@ -63,7 +63,8 @@ noncomputable def liftOn (k : ℕ) (S : Mask I e) : ((I → K) ⧸ code α k) �
   (pad S).comp (checkOn α k S).leftInverse
 
 omit [Fintype I] in
-private theorem columns_le (k : ℕ) (S : Mask I e) : finrank K (columns α k S) ≤ e := by
+/-- The parity-check image of a support has dimension at most its size. -/
+theorem columns_le (k : ℕ) (S : Mask I e) : finrank K (columns α k S) ≤ e := by
   have hr := (checkOn α k S).finrank_range_le
   rwa [finrank_fintype_fun_eq_card, Fintype.card_coe, S.property] at hr
 
@@ -213,18 +214,16 @@ theorem liftCount_eq_minimal (hk : k ≤ Fintype.card I) (he : e ≤ Fintype.car
 
 variable [Finite K]
 
-/-- A short intersection with distinct lifts characterizes overflow under either
-of the two field size hypotheses. -/
-theorem lambda_exceeds_iff_witness (hk : k ≤ Fintype.card I)
-    (he : e < Fintype.card I - k) (hm : 0 < m) (hB : 0 < B)
-    (hq : (B + 1).choose 2 ≤ Nat.card K ∨ (B + 1) * e ≤ Nat.card K) :
+/-- Exact syndrome realization at a fixed width. This does not require enough
+field elements to separate a list by a single scalar syndrome. -/
+theorem lambda_exceeds_iff_realized (hk : k ≤ Fintype.card I)
+    (he : e < Fintype.card I - k) :
     (B : ℕ∞) < Lambda (interleavedCodeSet (κ := Fin m) (code α k : Set (I → K)))
       (1 - ((Fintype.card I - e : ℕ) : ℝ) / Fintype.card I) ↔
-    Witness (columns α k) (liftOn α k) (B + 1) e (I := Mask I e) := by
+    Realized (columns α k) (liftOn α k) (B + 1) m (I := Mask I e) := by
   rw [lambda_exceeds_iff_errors _ _ _ _ (by omega) (by omega)]
   constructor
   · rintro ⟨S, x, hs, hx, hsyn, hinj⟩
-    apply Realized.witness (m := m) _ (by omega) (columns_le α k) (columns_span α hk he.le)
     let t : Fin (B + 1) → Mask I e := fun i => ⟨S i, hs i⟩
     let z := fun j => (code α k).mkQ (x 0 j)
     have hl (i j) : liftOn α k (t i) (z j) = x i j := by
@@ -239,19 +238,7 @@ theorem lambda_exceeds_iff_witness (hk : k ≤ Fintype.card I)
     · intro i j hij
       by_contra! ha
       exact hij (hinj (funext fun b => (hl i b).symm.trans ((ha b).trans (hl j b))))
-  · intro hw
-    have h : Realized (columns α k) (liftOn α k) (B + 1) m (I := Mask I e) := by
-      rcases hq with hq | hq
-      · exact hw.realized hm hq
-      apply hw.realized_of_support hm hq Subtype.val (fun i => i.property.le)
-      · exact fun i z _ a ha => by
-          by_contra hn
-          exact ha (lift_off α i z a hn)
-      · intro i j z hi hj hij
-        exact syndrome_injective α hk (j.property.trans_le he.le)
-          (fun a ha => by by_contra hne; exact ha (hij a hne))
-          (lift_off α j z) ((check_lift α hk he.le i hi).trans (check_lift α hk he.le j hj).symm)
-    obtain ⟨z, t, hz, hinj⟩ := h
+  · rintro ⟨z, t, hz, hinj⟩
     refine ⟨fun i => (t i).val, fun i j => liftOn α k (t i) (z j), fun i => (t i).property,
       fun i j => lift_off α _ _, ?_, ?_⟩
     · exact fun i i' j => (check_lift α hk he.le _ (hz i j)).trans
@@ -260,6 +247,29 @@ theorem lambda_exceeds_iff_witness (hk : k ≤ Fintype.card I)
       by_contra hne
       obtain ⟨b, hb⟩ := hinj i j hne
       exact hb (congrFun hij b)
+
+/-- A short intersection with distinct lifts characterizes overflow under either
+of the two field size hypotheses. -/
+theorem lambda_exceeds_iff_witness (hk : k ≤ Fintype.card I)
+    (he : e < Fintype.card I - k) (hm : 0 < m) (hB : 0 < B)
+    (hq : (B + 1).choose 2 ≤ Nat.card K ∨ (B + 1) * e ≤ Nat.card K) :
+    (B : ℕ∞) < Lambda (interleavedCodeSet (κ := Fin m) (code α k : Set (I → K)))
+      (1 - ((Fintype.card I - e : ℕ) : ℝ) / Fintype.card I) ↔
+    Witness (columns α k) (liftOn α k) (B + 1) e (I := Mask I e) := by
+  rw [lambda_exceeds_iff_realized α hk he]
+  constructor
+  · exact fun h => h.witness (by omega) (columns_le α k) (columns_span α hk he.le)
+  · intro hw
+    rcases hq with hq | hq
+    · exact hw.realized hm hq
+    apply hw.realized_of_support hm hq Subtype.val (fun i => i.property.le)
+    · exact fun i z _ a ha => by
+        by_contra hn
+        exact ha (lift_off α i z a hn)
+    · intro i j z hi hj hij
+      exact syndrome_injective α hk (j.property.trans_le he.le)
+        (fun a ha => by by_contra hne; exact ha (hij a hne))
+        (lift_off α j z) ((check_lift α hk he.le i hi).trans (check_lift α hk he.le j hj).symm)
 
 /-- The rank search can count distinct restricted maps, without choosing labels
 for the entire list. Because the intersection is nonzero, the number of cuts
@@ -299,6 +309,7 @@ theorem production (hn : Fintype.card I = 2 ^ 30) (he : e < 2 ^ 30 - k)
 
 #print axioms liftCount_eq_minimal
 #print axioms columns_span
+#print axioms lambda_exceeds_iff_realized
 #print axioms lambda_exceeds_iff_witness
 #print axioms lambda_exceeds_iff_count
 #print axioms production

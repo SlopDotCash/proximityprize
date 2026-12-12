@@ -101,6 +101,72 @@ The specialization is a decision theorem. Its proof does not
 enumerate the intersections or establish a numerical crossing.
 The polynomial arguments below are written proofs.
 
+## Exact width and robustness over any finite field
+
+[`SyndromeJetPackets.lean`](../../../ArkLib/Research/ProximityGap/Frontier/SyndromeJetPackets.lean)
+gives an alternative decision test for Reed–Solomon codes. Keep $r=n-k$
+and $e<r$. At a specified width $m$, the list exceeds $B$ exactly when
+some syndrome subspace $X$ satisfies
+$$
+  \dim X\le m,\qquad |{\cal M}(X)|\ge B+1.
+$$
+Here $X$ can be any subspace. The forward direction takes the span of
+the received row syndromes. For the reverse, the readings of each lift
+on a basis of $X$ separate all distinct restricted maps. One can pad
+the readings to width $m$. This proves `lambda_exceeds_iff_minimal_rank`.
+
+For $B>0$, two distinct lifts already force $\dim X+r\le 2e$ by the
+span-sum argument. Hence **the short intersection test (1) works over
+every finite field whenever $m+r\ge 2e$**, by
+`lambda_exceeds_iff_short_of_width`. This gives a width threshold
+independent of $q$ and $B$. At smaller widths the dimension constraint
+remains essential to the general subspace test. The earlier scalar
+projection argument still covers the sponsor parameters at every
+positive width.
+
+### What if some readings are wrong?
+
+Section 6 of [OpenAI, *The abc conjecture*, December 11, 2026](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-abc-conjecture-December-11-2026/build/main.tex#L2312-L2637)
+uses a common family of tests and budgets exceptional channels without
+knowing their positions. The [associated Lean argument](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ABC/Decoder/JetDecode.lean#L61-L128)
+counts their contribution to a total weight. We adapt this idea to
+syndrome lifts using ordinary univariate interpolation. The proof
+depends only on the existing ArkLib and Mathlib results.
+
+Take a basis $b_0,\ldots,b_{d-1}$ of $X$. At a field element $a$, for
+each $0\le j<h_a$ probe a lift $E$ on the vector
+$$
+  v_{a,j}=\sum_{i<d}[T^j](a+T)^i\, b_i.
+$$
+A packet is the sequence $E(v_{a,j})$ at this one centre. These Hasse
+coefficients work in all characteristics. A nonzero linear functional
+annihilating a family of initial probe segments would give a nonzero
+polynomial of degree below $d$ whose multiplicity at each centre is at
+least the segment length. Thus initial segments of total length $d$
+span $X$.
+
+Allow the received readings to have an arbitrary suffix of length
+$\ell_a$ corrupted at each centre, with $\sum_a\ell_a\le R$. Two
+candidate lifts with different damage patterns must agree on initial
+segments of total length at least $\sum_a h_a-2R$. Consequently one
+decoder can identify the label of every lift in a witnessing list when
+$$
+  \sum_a h_a\ \ge\ \min(m,\max(0,2e-r))+2R.
+$$
+This is `lambda_exceeds_iff_jet_decoder`. The decoder is an existence
+result. Its input is extra observations of a lift. The bound $R$ counts
+damage to those observations separately from the $e$ errors on the
+original evaluation domain.
+
+For example, take $q=n=17$, $k=8$, $e=6$, $B=6$ and $m=3$. The two
+scalar field-size tests would require $21\le17$ or $42\le17$.
+The width criterion applies since $3+9=12$. If a seven-word witness
+exists, its lift labels can be distinguished using six packets of
+length two even when any two packets are replaced arbitrarily. Four
+lost readings per candidate leave at least $12-8=4$ common readings,
+enough for dimension at most three. The example illustrates the
+criterion and leaves the actual list count undecided.
+
 ## A single polynomial direction forces a line
 
 Fix sets $T_i$ of at least $t=n-e>k$ marked hits per message.
