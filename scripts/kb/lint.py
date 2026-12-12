@@ -21,6 +21,23 @@ from extract_lean_citations import extract_citations
 PAPERS_DIR = REPO_ROOT / "docs" / "kb" / "papers"
 SOURCES_DIR = REPO_ROOT / "docs" / "kb" / "sources"
 
+
+def paper_page_paths() -> list[Path]:
+    """Paper pages in the KB tree, whatever case the .md extension uses.
+
+    A page saved as ``Key.MD`` renders like any other paper page, so
+    globbing only ``*.md`` left it entirely unlinted: no bibkey check, no
+    required-heading check, and its key never counted as having a page.
+    """
+
+    if not PAPERS_DIR.is_dir():
+        return []
+    return sorted(
+        path
+        for path in PAPERS_DIR.iterdir()
+        if path.is_file() and path.suffix.lower() == ".md"
+    )
+
 REQUIRED_PAPER_HEADINGS = [
     "## At A Glance",
     "## What ArkLib Uses From This Paper",
@@ -357,8 +374,8 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
     warnings: list[str] = []
     page_keys: set[str] = set()
 
-    for paper_path in sorted(PAPERS_DIR.glob("*.md")):
-        if paper_path.name == "README.md":
+    for paper_path in paper_page_paths():
+        if paper_path.name.lower() == "readme.md":
             continue
         key = paper_path.stem
         page_keys.add(key)
@@ -412,8 +429,8 @@ def lint_duplicate_canonical_urls() -> list[str]:
 
     seen: dict[str, Path] = {}
     errors: list[str] = []
-    for paper_path in sorted(PAPERS_DIR.glob("*.md")):
-        if paper_path.name == "README.md":
+    for paper_path in paper_page_paths():
+        if paper_path.name.lower() == "readme.md":
             continue
         frontmatter = parse_frontmatter(paper_path.read_text(encoding="utf-8"))
         url = frontmatter.get("canonical_url")
