@@ -234,7 +234,11 @@ def build_dependency_graph(lean_files: List[str], root_dir: str) -> Dict[str, Li
         graph.setdefault(module_name, [])
         imports = parse_imports(file_path)
 
-        for imp in imports:
+        # A module imported twice by one file (repeated import lines, or
+        # named twice in one import list) is still one dependency edge;
+        # appending it twice duplicates DOT/JSON edges and inflates the
+        # dependency counts explore_dependencies.py reports.
+        for imp in dict.fromkeys(imports):
             # Handle both external (Mathlib) and internal (ArkLib) imports
             if is_internal_module(imp):
                 # Internal import: graph[imported] lists its importers. The
