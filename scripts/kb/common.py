@@ -45,6 +45,11 @@ class BibEntry:
         return result
 
 
+_ASCII_LOWER = str.maketrans(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"
+)
+
+
 def split_authors(authors_text: str) -> list[str]:
     """Split a BibTeX author list on top-level ``and`` separators only.
 
@@ -235,13 +240,21 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             raise ValueError(f"BibTeX entry with empty key: @{entry_type}{{, ...}}")
         entries.append(BibEntry(key=key, entry_type=entry_type, fields=fields))
     # Callers key entries by BibTeX key, so a duplicate would silently keep
-    # only the last. Report every duplicated key at once.
-    seen_keys: set[str] = set()
+    # only the last. Report every duplicated key at once. BibTeX matches
+    # citation keys case-insensitively and reports a repeated entry for
+    # keys differing only by case (Smith2020/smith2020), keeping only one,
+    # so the comparison folds ASCII case too.
+    seen_keys: dict[str, str] = {}
     duplicates: list[str] = []
     for entry in entries:
-        if entry.key in seen_keys and entry.key not in duplicates:
-            duplicates.append(entry.key)
-        seen_keys.add(entry.key)
+        folded = entry.key.translate(_ASCII_LOWER)
+        first = seen_keys.get(folded)
+        if first is not None:
+            label = entry.key if first == entry.key else f"{first} / {entry.key}"
+            if label not in duplicates:
+                duplicates.append(label)
+        else:
+            seen_keys[folded] = entry.key
     if duplicates:
         raise ValueError(f"Duplicate BibTeX key(s): {', '.join(duplicates)}")
     return entries
