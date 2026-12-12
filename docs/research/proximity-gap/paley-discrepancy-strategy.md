@@ -352,6 +352,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [weighted estimate](paley-weighted-trace.md) bounds the normalized fourth trace by $0.62803+o(1)$ at area $p$, hence the singular four-site proportion by $0.7210225+o(1)$ for principal sets of size asymptotic to $\sqrt p$ at graph primes. At area $0.952p$ a [four-block construction](paley-weighted-trace.md#a-limit-of-the-signed-determinant-estimates) passes every separate signed width estimate with trace above $0.63905$.
 
+### 50. Fix the denominator and use the colors of a double cover
+
+**Proposal.** Group the character factors in a projected Gram moment according to the column they come from. Concurrent hyperplanes need not obstruct cancellation if relations supported on one color cannot occur as coboundaries. A spare row label gives a direct test of this condition.
+
+**Outcome.** For any prescribed source of size at least $p^\epsilon$, [most cubic projections](paley-paired-arrangement.md) have a power saving against every partner of size at least $p^\epsilon$, chosen after projection. This includes fixed cubic denominators and arbitrary prescribed offsets. The stronger joint sign estimate in four or more coordinates cannot hold in every direction. In particular, a fixed pair can agree everywhere on the first-coordinate image of a large quartic lift.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
