@@ -977,6 +977,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyMixedProductTraces
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedSlopes
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedTraceSaving
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedWronskian
+import ArkLib.Research.ProximityGap.Frontier.PaleyOddBoundary
 import ArkLib.Research.ProximityGap.Frontier.PaleyOddDirections
 import ArkLib.Research.ProximityGap.Frontier.PaleyOneRow
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairDeterminants

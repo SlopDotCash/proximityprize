@@ -8,6 +8,11 @@ only 10D−1 zeros against a degree bound of 12D+16. The residual dimension
 bound 2D+18 dwarfs the 15·6+(15−ρ)·3 unknowns. This refutes forcing
 a kernel by those counts alone. A sharper estimate or another constraint
 is needed before the differential identity can be used on the full pencil.
+## 2026-12-12 · Lifting a positive proportion of modular squares to one field
+
+**Proposal.** On a biased Paley rectangle explain modular square products on even samples by actual squares in one field of small degree. Allow arbitrary rational representatives and a different positive integer correction of size at most $m^C$ on each sample.
+
+**Obstruction under truncated Vojta.** On the [good restrictions](paley-odd-boundary.md) of size $m$ per side, for every fixed $t\ge2$ the fraction explained on samples of length $2t$ per side is $O(Dm^{-t})$ in degree $D$. At least half are squares modulo $p$. The restriction exponent depends on $C$ and $t$. This rules out the proposed bounded-degree explanation there, including for a field chosen after seeing the labels.
 
 ## 2026-12-12 · A single uncovered endpoint can underprice the rows
 

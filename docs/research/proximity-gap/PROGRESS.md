@@ -8,6 +8,16 @@ the algebraic closure. It leaves the indecomposable pair case open.
 Lean checks eight component lemmas. The field and ramification arguments
 are written, with finite controls for all three overlap patterns.
 
+**2026-12-12 · A degree obstruction for lifting Paley squares.**
+Using the external truncated Vojta inequality, [odd valuations](paley-odd-boundary.md)
+give a sharp $O(m^{-t})$ concentration estimate on a bias-preserving
+restriction of every polynomial-size rectangle, for every choice of
+rational representatives. Even allowing small rational factors, lifting
+a fixed proportion of the modular square products into one number
+field requires degree $\gg m^t$. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyOddBoundary.lean)
+checks seven finite steps. The geometric argument is conditional.
+Cancellation for the specified quadratic character remains open.
+
 **2026-12-12 · Half-rate MCA with more local multiples.**
 [Enlarging the multiplier space](mca-packet-projection.md) before
 projection gives $M<2^{35}n$ at 70.2444% agreement on every injective
