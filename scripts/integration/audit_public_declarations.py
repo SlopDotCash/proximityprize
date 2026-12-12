@@ -18,8 +18,8 @@ import re
 import subprocess
 
 from extract_downstream_extensions import (
-    DECL_KINDS, MODIFIERS, lexical_mask, normalize_command, normalize_name,
-    parse_commands,
+    DECL_KINDS, MODIFIERS, lexical_mask, name_components, normalize_command,
+    normalize_name, parse_commands,
 )
 
 
@@ -97,7 +97,7 @@ def public_declarations(source: str) -> list[dict]:
         if command.kind == "namespace":
             # `_root_` after `namespace` is a literal component (see
             # parse_commands); only declaration names escape via `_root_.`.
-            parts = (command.name or "").split(".")
+            parts = name_components(command.name)
             frame = False if command.private else visibility[-1][2] or is_public
             visibility.extend(("namespace", normalize_name(part), frame)
                               for part in parts)
@@ -107,7 +107,7 @@ def public_declarations(source: str) -> list[dict]:
             # so `end Baz` / `end Bar` each pop one visibility frame.
             visibility.extend(
                 ("section", normalize_name(part), frame)
-                for part in (command.name or "").split("."))
+                for part in name_components(command.name))
         elif command.kind == "mutual":
             # A `mutual ... end` block is a scope of its own; its bare `end`
             # must pop this frame, not the enclosing namespace/section.
