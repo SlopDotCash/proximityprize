@@ -380,7 +380,21 @@ def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
     pruned and restored) cannot compile against the previous cache's oleans.
     """
 
+    # Relinking files present in both caches cannot remove old-only modules
+    # or sidecars such as .ir.sig. Record the links we manage, leaving private
+    # files alone. A link is current only when this pass visits it again.
+    stale: set[Path] = set()
+    for directory, folders, files in os.walk(mirror):
+        parent = Path(directory)
+        if parent == mirror:
+            folders[:] = [name for name in folders if name == "ArkLib"]
+        for name in files:
+            path = parent / name
+            if path.is_symlink():
+                stale.add(path)
+
     def mirror_link(link: Path, target: Path) -> None:
+        stale.discard(link)
         if link.is_symlink():
             if os.readlink(link) != str(target):
                 link.unlink()
@@ -411,10 +425,14 @@ def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
                 continue
             mirror_link(mirror / relative / name, Path(directory) / name)
     for entry in library.iterdir():
-        if source_of(Path(), entry.name) in rebuilding:
+        source = source_of(Path(), entry.name)
+        if source in rebuilding or compiled_here(mirror, source):
             continue
         if entry.is_file():
             mirror_link(mirror / entry.name, entry)
+    for link in stale:
+        if link.is_symlink():
+            link.unlink()
 
 
 def compile_module(root: Path, source: str, mirror: Path, logs: Path, env: dict[str, str],
@@ -474,6 +492,22 @@ def outside_mismatches(root: Path, library: Path, covered: set[str]) -> list[str
 
 def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[str, ...],
         timeout: int, keep: bool = False, axioms: bool = False) -> int:
+    work.mkdir(parents=True, exist_ok=True)
+    if keep:
+        with (work / ".lock").open("a", encoding="utf-8") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                print(f"ERROR: another audit is using {work}", file=sys.stderr)
+                return 2
+            return _run(root, base, lake, work, jobs, trees, timeout, axioms)
+    # Every run owns its output, including when two audits share --work.
+    work = Path(tempfile.mkdtemp(prefix="run-", dir=work))
+    return _run(root, base, lake, work, jobs, trees, timeout, axioms)
+
+
+def _run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[str, ...],
+         timeout: int, axioms: bool) -> int:
     excluded = research_exclusions()
     imports = {path: parse_imports((root / path).read_text(encoding="utf-8"))
                for path in git_paths(root, "ls-files", "-z", "--", *trees)
@@ -503,17 +537,6 @@ def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[s
               f"sources, for example {outside[0]}")
 
     library = lake / "build" / "lib" / "lean"
-    work.mkdir(parents=True, exist_ok=True)
-    if keep:
-        lock = open(work / ".lock", "w", encoding="utf-8")   # held until the process exits
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            print(f"ERROR: another audit is using {work}", file=sys.stderr)
-            return 2
-    else:
-        # Every run owns its output, including when two audits share --work.
-        work = Path(tempfile.mkdtemp(prefix="run-", dir=work))
     mirror, logs = work / "mirror", work / "logs"
     mirror.mkdir(parents=True, exist_ok=True)
     logs.mkdir(parents=True, exist_ok=True)
@@ -532,7 +555,8 @@ def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[s
     sourceless = {path: missing for path, missing in sourceless.items() if missing}
     todo = select(imports, (changed - set(here)) | mismatched | failed_before
                   | set(sourceless) | outdated(imports, here), compiled)
-    if todo:
+    # Even an empty compile queue can run a sweep through a kept mirror.
+    if todo or axioms:
         mirror_cache(library, mirror, todo)
     print(f"{len(changed)} sources changed since {base} "
           f"({len((changed & set(here)) - todo)} already compiled in this work directory), "

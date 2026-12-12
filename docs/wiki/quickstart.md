@@ -162,7 +162,10 @@ tree mirrors each source path with a `.log` extension. For example, `ArkLib/Foo.
 writes to `logs/ArkLib/Foo.Bar.log`, distinct from `logs/ArkLib/Foo/Bar.log`.
 To check `main`
 repeatedly, pass `--keep DIR` instead. The directory is then used in place by one run at a
-time. A later run there skips the changed modules it already compiled from the current source
+time. Before compiling or sweeping axioms, the audit refreshes the mirror links for
+the selected `--lake` cache. Links to modules and sidecars absent from that cache
+are removed. Private build outputs and the shared cache remain intact.
+A later run there skips the changed modules it already compiled from the current source
 text, compiles again whatever failed, and finishes an interrupted run.
 
 Add `--axioms` to finish with the repository's axiom sweep (`scripts/AxiomSweep.lean`) on the
