@@ -12,6 +12,24 @@ the [quadratic design exclusion](quadratic-neighbors.md) also gives
 first failure at eleven errors for budgets 53 through 55 at quarter
 rate when $p>2^{124}$.
 
+**2026-12-12 · Adjusted MCA profiles and named list witnesses.**
+At $n=2^{30}$ [reweighting exact local ranks](mca-multiplicity-transfer.md)
+and using jet degree 22 at the quarter-rate transition raise the written
+MCA first-failure floors to **586,716,908 / 749,244,802 / 857,795,087**
+at rates 1/4, 1/8 and 1/16 for primes at least the BLS scalar prime.
+On the two smaller named fields, [signed opposite values](named-cubic-opposite.md)
+lower the half-rate list ceilings by 2,293 and 817, and the eighth-rate
+ceilings by 25 and 8. Lean checks numerical implications from supplied
+counts, plus allocation in the list proof. Independent [degree-band
+calculations](list-multiplicity-transfer.md) extend the quadratic test to
+weight ten with the earlier rank inputs. The all-band bounds are stronger.
+
+**2026-12-12 · Prescribed Paley sets.** [Weighted character sums](paley-large-libraries.md)
+give operator savings for prescribed rational pairs over almost all primes.
+The [pencil and projectivity estimates](paley-surface-transfer.md) reduce
+the number of bad transformations. Neither estimate controls the identity
+for arbitrary sets at every prime. Lean verifies the finite four-row reduction.
+
 **2026-12-12 · Improved production list bounds.** Using
 [degree constraints on surviving planes](plane-cap.md), the
 first failure is at least **349,248,331 / 597,595,818 /

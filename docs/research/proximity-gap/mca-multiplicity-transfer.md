@@ -55,6 +55,57 @@ checks the arithmetic given the moments, loss maxima and worst triples.
 The rank calculation, exhaustive search, geometry and implication for
 bad labels remain external.
 
+### Quarter rate with a smaller intermediate degree
+
+At $A=487024917$ use the following four profiles. The resulting first
+failure is at least **586,716,908**, improving the quarter-rate floor
+in [the two-stage argument](mca-two-stage.md) by 225,083. The field,
+grid, width and tolerance assumptions are unchanged.
+
+| Role | $(m,W,V,H)$ | Surplus |
+|---|---|---:|
+| Primary | (53,40,96,2260) | 17615701509 |
+| Early | (158,126,286,6300) | 67813676365190647676 |
+| Short | (6000,4860,10885,90000) | 81802202896844693653000114496 |
+| Tall | (4800,3744,8708,507000) | 198380902217330735807519296036 |
+
+For each profile $VD<mA$ with $D=2^{28}-1$. The four differences are
+42516921, 177396756, 229574325 and 183659460. All local counts are
+recomputed using the exact paired flags. The short and tall profiles
+can have different index and jet caps. Each application of the
+quotient test uses its own interpolant and its own rank sum.
+
+Apply the early test at $(601,1,3),(1,23,3),(1,1,10)$.
+The debit is nonincreasing in every cap, so every surviving product
+has height at most 600, jet degree at most 22 and index at most 9.
+For the second embedding use $(600,22,12)$ in place of $(600,24,12)$.
+The index still covers both shifts and is a multiple of six. The
+primary embedding has caps $(2260,96,42)$. The two normalized volumes
+are $41749884540$ and $55728000$. The first dilation is three. The
+second dilation 845 covers both later profiles since $507000=845\cdot600$,
+$10885\le845\cdot22$ and $4860\le845\cdot12$.
+Both scalar heights times $k$ exceed $n-A+1$.
+
+The exceptional allowance in section 2 of the two-stage proof with these
+volumes, heights and dilations leaves regular budget
+$104695434876016026708066269574317414050$.
+Use the tall equation at $(1,1,5)$ with degree floor $4D$, justified
+by the strict-factor estimate there. For $w=3,4$ use the same regular
+charge with $1\le d\le22$, $w\le 3d$ and $d\le h\le600$.
+Use the short equation when $w=3$ or $d\le8$ and the tall one otherwise.
+The 43 pairs give 25,338 triples. For each pair take the smallest
+height exceeding the regular budget if one exists.
+
+| Equation | Tests | Worst $(h,d,w)$ | Maximum loss | Margin |
+|---|---:|---|---:|---:|
+| Early | 3 | (1,23,3) | 66857012462454665724 | 956663902735981952 |
+| Short | 20 | (146,8,4) | 81578733745667597507453134932 | 223469151177096145546979564 |
+| Tall | 15 | (126,9,4) | 198368888090925094873610436702 | 12014126405640933908859334 |
+
+Every required removal therefore passes the full-width test. The same
+height verifier and Lean file above include this row. The proof uses
+the two-stage geometric argument unchanged.
+
 ## A filtration inside each slice
 
 In a block of jet degree $t$, index cap $W$ and shift $y$, use
@@ -138,7 +189,7 @@ the images of different slices is assumed. For example in block
 $(t,W,y,b)=(4,5,4,4)$ the lift $wK$ supplements the raw kernel.
 It uses $j=i=1$, $q=0$, $l=2$. The two linear lifts alone miss it.
 
-## Fixed profiles and checks
+## Checks on the mixed slices
 
 Run from the repository root with the third-order note's sibling scripts.
 
