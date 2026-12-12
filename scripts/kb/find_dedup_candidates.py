@@ -213,6 +213,11 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
         "words, in different files. Most are unrelated coincidences in "
         "boilerplate; look for pairs where the *concept* matches."
     )
+    if len(hits) > DOC_SIMILARITY_CAP:
+        lines.append(
+            f"Showing the first {DOC_SIMILARITY_CAP} of {len(hits)} pairs; "
+            "the rest are omitted from this report."
+        )
     lines.append("")
     for s, a, b in hits[:DOC_SIMILARITY_CAP]:
         lines.append(
