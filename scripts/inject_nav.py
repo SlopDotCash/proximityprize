@@ -1,6 +1,6 @@
 import os
-import re
 import sys
+from html.parser import HTMLParser
 
 def get_relative_path(current_file, target_path):
     return os.path.relpath(target_path, os.path.dirname(current_file))
@@ -18,6 +18,39 @@ GLOBAL_NAV_HTML = """
     </div>
 </div>
 """
+
+
+class _InsertionPoints(HTMLParser):
+    """Locate the real </head> and <body ...> tags.
+
+    Regex search cannot tell a tag from the same text inside an HTML
+    comment or a script string: a page whose comment quotes a sample
+    `<body>` got the nav injected inside the comment (invisible), and
+    the `has_nav` check then skipped the page forever. The parser
+    reports only actual tags.
+    """
+
+    def __init__(self, content):
+        super().__init__(convert_charrefs=False)
+        self._line_starts = [0]
+        for line in content.splitlines(keepends=True):
+            self._line_starts.append(self._line_starts[-1] + len(line))
+        self.head_close = None
+        self.body_open_end = None
+        self.feed(content)
+        self.close()
+
+    def _offset(self):
+        line, column = self.getpos()
+        return self._line_starts[line - 1] + column
+
+    def handle_endtag(self, tag):
+        if tag == "head" and self.head_close is None:
+            self.head_close = self._offset()
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "body" and self.body_open_end is None:
+            self.body_open_end = self._offset() + len(self.get_starttag_text())
 
 def inject_nav(directory, root_dir):
     errors = []
@@ -50,29 +83,25 @@ def inject_nav(directory, root_dir):
                     has_css = css_link in content
                     if has_nav and has_css:
                         continue # Already injected
-                    if re.search(r"<body\b", content, flags=re.IGNORECASE) is None:
+                    points = _InsertionPoints(content)
+                    if points.body_open_end is None:
                         continue # Body-less fragment; nothing to inject into
 
-                    # Inject CSS link before the first </head>; later
-                    # occurrences may be script strings or samples, and HTML
-                    # tag names are case-insensitive like <body>.
-                    if not has_css:
-                        content, css_inserted = re.subn(
-                            r"</head\s*>", lambda match: f"{css_link}{match[0]}",
-                            content, count=1, flags=re.IGNORECASE)
-                        has_css = bool(css_inserted)
-
-                    # Inject Nav HTML after <body>. A quoted attribute
-                    # value may itself contain ">", so the tag does not
-                    # end at the first ">" inside quotes.
+                    # Inject the CSS link before the real </head> and the
+                    # nav right after the real <body ...> tag; apply the
+                    # later edit first so offsets stay valid.
+                    edits = []
+                    css_inserted = False
+                    if not has_css and points.head_close is not None:
+                        edits.append((points.head_close, css_link))
+                        css_inserted = True
                     if not has_nav:
                         nav_html = GLOBAL_NAV_HTML.format(root=rel_root)
-                        if not has_css:
+                        if not has_css and not css_inserted:
                             nav_html = css_link + nav_html
-                        content = re.sub(
-                            r"(<body\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>)",
-                            lambda match: match[1] + nav_html,
-                            content, count=1, flags=re.IGNORECASE)
+                        edits.append((points.body_open_end, nav_html))
+                    for offset, text in sorted(edits, reverse=True):
+                        content = content[:offset] + text + content[offset:]
 
                     with open(file_path, "w", encoding="utf-8") as f:
                         f.write(content)
