@@ -705,6 +705,12 @@ def main() -> int:
     missing = [r for r in roots if not r.exists()]
     if missing:
         raise SystemExit(f"Missing roots: {missing}")
+    empty = [r for r in roots if not lean_files_under(r)]
+    if empty:
+        # An existing but wrong root (empty directory, non-Lean file,
+        # only untracked sources) otherwise wrote an empty catalog
+        # with a success exit, ready to replace the committed one.
+        raise SystemExit(f"Roots with no Lean files: {empty}")
 
     output_path = args.out.resolve()
     if output_path.is_file() and (
