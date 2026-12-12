@@ -707,14 +707,23 @@ def scan_plan(args: list[str]) -> tuple[list[Path], bool, list[str]]:
 def lakefile_paths(args: list[str]) -> list[Path]:
     """Lakefiles to scan for debug options: the checkout root's on a full scan,
     the root of any directory argument that contains `ArkLib/`, and any
-    `lakefile.toml` named explicitly."""
+    `lakefile.toml` named explicitly.
+
+    Naming the library directory itself (`ArkLib`, `./ArkLib`) is also a
+    full scan in `scan_plan`, so its parent checkout's lakefile is scanned
+    too; otherwise that spelling silently skipped the debug-option check
+    that the no-argument and `.` spellings perform.
+    """
     roots = [Path(".")] if not args else []
+    arklib_root = Path("ArkLib").resolve()
     for raw in args:
         path = Path(raw)
         if path.is_file() and path.name == LAKEFILE_NAME:
             roots.append(path.parent)
         elif path.is_dir() and (path / "ArkLib").is_dir():
             roots.append(path)
+        elif path.is_dir() and path.resolve() == arklib_root:
+            roots.append(path.resolve().parent)
     found = {root / LAKEFILE_NAME for root in roots if (root / LAKEFILE_NAME).is_file()}
     return sorted(found)
 
