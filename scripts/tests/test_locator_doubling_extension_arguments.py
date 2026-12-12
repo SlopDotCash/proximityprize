@@ -1,6 +1,7 @@
 """Argument validation for the locator doubling extension probe.
 
 Extra arguments were ignored and the search ran exiting 0; a
+non-numeric P tracebacks at the module-level int() parse; a
 composite P such as 65 (which passes the (P - 1) % 32 assert) also
 ran to completion exiting 0, printing an extensions report computed
 over a ring that is not a field instead of being refused up front.
@@ -23,11 +24,12 @@ class LocatorDoublingExtensionArguments(unittest.TestCase):
         )
 
     def test_invalid_arguments_refused(self):
-        for args in [("193", "EXTRA"), ("65",), ("98",)]:
+        for args in [("193", "EXTRA"), ("65",), ("98",), ("abc",)]:
             with self.subTest(args=args):
                 result = self.run_probe(*args)
                 self.assertEqual(result.returncode, 1, result.stdout)
                 self.assertNotIn("extensions", result.stdout)
+                self.assertNotIn("Traceback", result.stderr)
 
     def test_valid_prime_still_runs(self):
         result = self.run_probe("193")
