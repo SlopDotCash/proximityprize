@@ -198,6 +198,24 @@ example : True := by sorry
                 tokens = self.tokens(source)
                 self.assertEqual(tokens.count(("admission", "sorry")), 1)
 
+    def test_bang_and_question_names_are_not_admissions(self) -> None:
+        # `!` and `?` continue a Lean identifier (`isIdRest`), so
+        # `sorry!`, `example?`, `axiom!` and `native_decide!` are ordinary
+        # declaration names, and `x!sorry` is one name — none of them is
+        # the keyword or tactic it starts with. The bare forms still count.
+        source = (
+            "def sorry! : Nat := 1\n"
+            "def example? : Nat := 2\n"
+            "def axiom! : Nat := 3\n"
+            "def native_decide! : Nat := 4\n"
+            "def x := x!sorry\n"
+        )
+        self.assertEqual(self.tokens(source), [])
+        source = "example : True := by sorry\n"
+        self.assertEqual(
+            self.tokens(source),
+            [("example", "example"), ("admission", "sorry")])
+
     def test_doc_comment_opener_does_not_close_itself(self) -> None:
         # Lean lexes `/--` (and `/-!`) as a doc-comment token and only then
         # scans the body, so the `-/` overlapping the opener in `/--/` does

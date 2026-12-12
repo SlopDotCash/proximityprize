@@ -43,16 +43,19 @@ class Occurrence:
 
 # Admission/command keywords cannot be qualified names.  Excluding a preceding dot or
 # backtick avoids counting `Foo.sorry` and name quotations such as `` `sorry``.
+# Boundaries are Lean's identifier characters, not `\b`: `'`/`!`/`?` continue a
+# Lean name (`isIdRest`), so `sorry!`, `example?` and `x!sorry` are ordinary
+# names, not the keyword or tactic they start with.
 KEYWORD_PATTERNS = {
-    "admission": re.compile(r"(?<![`.\w'])(?:sorryAx|sorry|admit)(?![\w'])"),
-    "example": re.compile(r"(?<![`.\w'])example(?![\w'])"),
-    "explicit_axiom": re.compile(r"(?<![`.\w'])axiom(?![\w'])"),
+    "admission": re.compile(r"(?<![`.\w'!?])(?:sorryAx|sorry|admit)(?![\w'!?])"),
+    "example": re.compile(r"(?<![`.\w'!?])example(?![\w'!?])"),
+    "explicit_axiom": re.compile(r"(?<![`.\w'!?])axiom(?![\w'!?])"),
 }
 # Native/compiler-trust references are intentionally report-only here. In metaprogram
 # source, a token may occur inside a syntax quotation rather than execute as a tactic;
 # the enforcing zero-allowlist floor remains the kernel-level axiomsweep verdict.
 NATIVE_PATTERN = re.compile(
-    r"(?<![`\w'])(?:Lean\.ofReduceBool|Lean\.trustCompiler|native_decide)(?![\w'])"
+    r"(?<![`\w'!?])(?:Lean\.ofReduceBool|Lean\.trustCompiler|native_decide)(?![\w'!?])"
 )
 
 
