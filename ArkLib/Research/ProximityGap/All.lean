@@ -843,6 +843,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyMellinJacobi
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedProductTraces
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedTraceSaving
 import ArkLib.Research.ProximityGap.Frontier.PaleyOddDirections
+import ArkLib.Research.ProximityGap.Frontier.PaleyOneRow
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairDeterminants
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrefixOperator
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrescribedRectangle

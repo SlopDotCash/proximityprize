@@ -106,6 +106,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [pencil moment bound](paley-pencil-moments.md) gives a power saving on a prescribed domain after almost every rational map of any fixed degree at least two. It works simultaneously for every polynomial-size partner chosen after the map. To transfer it back, multiply the original two linear forms by a common factor. In degree $h$ there are about $p^{h-1}$ such copies. The total moment bound still allows about $p^h$ exceptional pairs, leaving a factor of $p$ in the bound on the original moment.
 
+### 14. Look for a single row at an original root
+
+**Proposal.** In the symmetric sum kernel, choose a fixed-size subset with maximum total sum. If one row is small, changing that row for an exterior point controls the sum from the exterior point to the entire subset. Remove the subset and iterate. Opposite translations and a common dilation should then transfer a single test domain to all rectangles.
+
+**Outcome.** The [one-row theorem](paley-one-row.md) proves this reduction with a deterministic error term. It suffices to choose one domain of size at least $p^{1-\beta}$ without opposite pairs and find one small internal row on each of its $\lceil p^\beta\rceil$-subsets, for arbitrarily small fixed $\beta$. The domain may lie entirely in the squares. This gives a vanishing resultant to prove for divisors of $X^{(p-1)/2}-1$. Detecting large rows by multiplication and rounding produces a polynomial of degree exactly $p-1$ as soon as one exceptional row exists. It cannot force the vanishing by a low-degree argument.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
