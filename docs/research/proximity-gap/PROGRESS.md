@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Eliminating the last derivative in Grand MCA.**
+At quarter rate the [written first-failure floor](mca-quarter-cleared.md)
+reaches **588,088,325** for length $2^{30}$ on injective grids over
+primes at least the BLS scalar prime, at every positive width.
+Eliminating the third derivative on the regular locus permits 25 times
+the local interpolation order for two degree-eleven cases. The certificate
+covers 64,360 triples and 579 signed orders. The threshold remains open.
+
 **2026-12-12 · Two extra budgets at rate one eighth and an odd-exponent boundary.**
 At length $2^{30}$ the [saturated two-head count](saturated-all-dimensions.md)
 gives first failure **581,610,156** at both **1,163,220,312** and
