@@ -292,7 +292,27 @@ def sweep_roots(imports: dict[str, list[str]]) -> list[str]:
     root. The sources nothing imports make it load everything; the sources with no
     covered source as a name prefix make every name match.
     """
-    names = {source: source[:-5].replace("/", ".") for source in imports}
+    # A path component that is not a plain Lean identifier (a dot, a hyphen,
+    # a leading digit) or that spells a keyword must be guillemet-quoted, or
+    # the sweep is handed a different module name than the source's:
+    # ArkLib/Foo.Bar.lean is ArkLib.«Foo.Bar», not ArkLib.Foo.Bar (which
+    # names ArkLib/Foo/Bar.lean), and ArkLib/3Fold.lean is ArkLib.«3Fold».
+    keywords = {
+        "abbrev", "all", "axiom", "class", "def", "end", "example", "import",
+        "inductive", "instance", "lemma", "meta", "module", "mutual",
+        "namespace", "noncomputable", "opaque", "open", "prelude", "private",
+        "protected", "public", "section", "set_option", "structure",
+        "theorem", "universe", "variable",
+    }
+    plain = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
+
+    def module_name(source: str) -> str:
+        return ".".join(
+            part if plain.match(part) and part not in keywords
+            else f"«{part}»"
+            for part in source[:-5].split("/"))
+
+    names = {source: module_name(source) for source in imports}
     imported = {dependency for dependencies in imports.values() for dependency in dependencies}
     roots = {names[source] for source in imports if source not in imported}
     kept: list[str] = []
