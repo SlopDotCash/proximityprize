@@ -455,18 +455,22 @@ def extract_declarations(roots: list[Path]) -> dict[str, object]:
     files: dict[str, dict] = {}
     stats: dict[str, dict] = {}
     for root in roots:
-        root_count = 0
-        root_decls = 0
+        # Overlapping roots (e.g. ArkLib and ArkLib/Research, or the same
+        # root twice) reach the same file again: the catalog holds it
+        # once, so stats must count it once too -- otherwise the summed
+        # totals in main()/the dedup report exceed the catalog. A root's
+        # stats therefore count the files first catalogued under it.
+        root_stats = stats.setdefault(
+            _display_path(root), {"files": 0, "declarations": 0}
+        )
         for path in lean_files_under(root):
             rel = _display_path(path)
+            if rel in files:
+                continue
             decls = parse_file(path)
             files[rel] = {"declarations": decls}
-            root_count += 1
-            root_decls += len(decls)
-        stats[_display_path(root)] = {
-            "files": root_count,
-            "declarations": root_decls,
-        }
+            root_stats["files"] += 1
+            root_stats["declarations"] += len(decls)
     return {"files": files, "stats": stats}
 
 
