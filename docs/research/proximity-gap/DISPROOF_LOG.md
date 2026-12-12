@@ -1,5 +1,17 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Two fixed interpolation profiles stop
+
+At 723249324 agreements the [half-rate primary inequality](height-half.md)
+has margin $-69464674028014342$. At 474344125 agreements the
+[quarter-rate comparison](graph-quarter.md) using graded reduction
+41 has margin $-352932790709547956036585389675514109988710$.
+These disprove sufficiency of these particular tests at the adjacent
+agreement counts. Neither gives a received word witnessing failure.
+The [sixteenth-rate separation result](sixteenth-coset-moments.md)
+controls the size of one class and leaves the number of classes
+unbounded by that argument.
+
 ## 2026-12-12 · The weight-eleven comparison at quarter rate
 
 For 474344555 agreements, [the comparison with graded reduction
@@ -145,6 +157,31 @@ columns are independent modulo that span, which suffices.
   $L=\lfloor p^\gamma\rfloor$, $0<\gamma<(d-1)/(2r)$, the resulting
   two-column moment exceeds $p^{2-(d+1)/2}+p^2 |X|^{-r}$ by a power
   of $p$. Hyperplane concentration in this example still tends to zero.
+
+## 2026-12-12 · Extra MCA labels after padding
+
+The [complete bad-scalar description](paley-locator-exchange.md#the-coding-interpretation)
+downstairs need not be exhaustive after a power lift and padding.
+Over $\mathbb F_{97}$ take $\mu_{32}$, project by squaring onto
+$\mu_{16}$ and use $t=3,C=70,z=91$, padding by $X+1$ at the fiber
+above one. At scalar 14 the quotient fold
+$(y^3+27+14y)/(y(y-91))$ has 16 distinct values, so no constant
+has three hits. Upstairs, $16-4X$ has seven hits at
+$1,12,18,19,27,47,69$. The second row $(X+1)/(X^2-91)$ cannot
+agree with a linear polynomial on seven sites, by clearing the
+denominator. The [probe](../../../scripts/probes/probe_paley_locator_exchange.py)
+checks the witness. The forward padded construction is unaffected.
+
+## 2026-12-12 · Identical copies in a shifted Gram moment
+
+At balanced size $N$ there are $N$ multiplicative copies of $N$
+rows, each contributing $N(N-1)$ ordered unequal pairs. The sum of
+squared pair multiplicities is at least $N^2(N-1)$ even if different
+copies have no common pair. Thus using only the $O(p)$ complete moment
+and Cauchy–Schwarz in the [shifted Gram bound](paley-shifted-energy.md)
+cannot yield a power saving for $N^3\le p$. The
+[one-row argument](paley-ratio-compression.md) crosses this threshold
+when the column phase separates. It leaves the general operator open.
 
 ## 2026-12-12 · A generating pair need not give a projection obstruction
 

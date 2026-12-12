@@ -7,6 +7,17 @@ For the degree-eleven corner the same note excludes every jet-degree cap
 and nonnegative integer slope at 485,655,000 agreements when the height is
 at least 185,665 and the other caps and offset stay fixed.
 
+**2026-12-12 · Leading coefficients and four Taylor graph caps.**
+At length $2^{30}$ over primes at least the BLS scalar prime, the
+[half-rate](height-half.md) and [quarter-rate](graph-quarter.md) written
+first-failure floors reach **350,492,500** and **599,397,699** on
+injective grids at every positive width. The former uses two slopes
+for extra interpolation orders. The latter keeps a quadratic of low
+graded degree. [A cubic coefficient](cubic-hit-moment.md) separately
+bounds solutions of high contact. [Coset moments](sixteenth-coset-moments.md)
+bound a single class at sixteenth rate under centre restrictions.
+The exact thresholds remain open.
+
 **2026-12-12 · Two interval caps at quarter rate.**
 The [joint Taylor calculation](mca-quarter-intervals.md) raises the
 written first-failure floor to **588,076,825** on injective grids of
@@ -195,6 +206,27 @@ whenever the budget is smaller than the field. At tolerance $2^{-128}$,
 also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
+
+**2026-12-12 · Paley estimates for actual list and MCA families.**
+[Exchanging four agreement sites](paley-locator-exchange.md) gives
+a Paley operator saving between two prescribed-product families
+with distinct affine centers for grid order $h\ge p^{1/6+\epsilon}$.
+At $h=2^{30}$ and $p\ge h^2$, at every nonzero off-grid point the
+four rates give at least 245,302,447,788,691 distinct labels for
+$t=k+1$ list hits or $t=k+2$ MCA hits. This leaves first-failure
+intervals unchanged. Lean checks ten finite steps. Independent
+interpolation verifies 997 entire bad-scalar sets. The asymptotic
+and Fourier estimates are written.
+
+**2026-12-12 · Shifted geometric progressions below the cube root.**
+The [shifted-ratio bound](paley-ratio-compression.md) gives a power
+saving in the Paley mean between geometric progressions with distinct
+additive centers at lengths at least $p^{35/106+\epsilon}$, or
+$p^{5/16+\epsilon}$ for a common generator. One weight is arbitrary
+bounded and the other is a linear phase in the exponent. Lean checks
+four finite steps and a probe checks 24 examples. The incidence,
+spectral and asymptotic arguments are written. The unrestricted
+conjecture remains open.
 
 **2026-12-12 · Concentration in Paley projection averages.**
 For source dimension $D-1$, $2r>D$ and $r\ge D-2$, the

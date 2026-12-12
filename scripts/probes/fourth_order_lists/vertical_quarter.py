@@ -65,14 +65,15 @@ def by_grade():
     assert tight > 0
 
 
-def weight_thirteen():
+def weight_thirteen(agreements=A):
+    gamma = agreements - D + 4
     lengths = [rt.unrestricted(4, 13, 5 - b, b) for b in range(6)]
     assert lengths == [5, 7, 8, 8, 7, 5]
     m, W, v, c, C = S13
     z, _, _, R = sq.data(S13)
     L, E = 2400, 60000000
-    assert 0 < E < D and L * (14 * D + G) + m * A + W < tq.BUDGET
-    v0 = min(v, (m * A - E) // D)
+    assert 0 < E < D and L * (14 * D + gamma) + m * agreements + W < tq.BUDGET
+    v0 = min(v, (m * agreements - E) // D)
     assert min(v0 - 12 * L, W - 13 * L, c - 2 * L, C - 64 * L) > 0
     y, i, j, a, f, step = (tc.LinearForm(e + (0,)) for e in tc.I)
     x = i + j + a + f
@@ -84,10 +85,10 @@ def weight_thirteen():
         y + 5 * x + 64 * step - C,
     ]
     lower = F(tc.count(box, cuts, k=100003), L)
-    S = sq.surplus(S13, A)
+    S = sq.surplus(S13, agreements)
 
     def loss(e=0, offset=0):
-        return tq.loss(S13, A, 20, offset=offset, excess=e, cell=OTHER)
+        return tq.loss(S13, agreements, 20, offset=offset, excess=e, cell=OTHER)
 
     sigma = F(tq.counts((m + 25 * L, W, v, c, C))[-1] - R, 25 * L)
     eta = lower - (loss(0, D) - loss()) / D
@@ -98,10 +99,10 @@ def weight_thirteen():
     rows = []
     for r in range(4, 13):
         phi = r - (4 if r <= 8 else 6)
-        assert phi * A + E <= r * D - 13
+        assert phi * agreements + E <= r * D - 13
         for e in (0, E):
             gain = (
-                eta * (12 * D + G + e - phi * A)
+                eta * (12 * D + gamma + e - phi * agreements)
                 - 13 * lower
                 - sigma * F(3 * N, 4 * D) * ((12 - r) * D + e)
             )
@@ -110,7 +111,7 @@ def weight_thirteen():
     assert len(rows) == 18 and min(rows)[0] > 0
 
 
-def stages():
+def stages(agreements=A, special_board=S23, late_caps=LATE):
     special = ((17, 12, 2), (18, 12, 2), OTHER)
     tests = tuple(cell for cell in tq.STAGES[2][1] if cell not in special) + (
         (19, 12, 2),
@@ -118,18 +119,22 @@ def stages():
         (24, 11, 2),
     )
     assert len(tests) == 16 and CELL in tests
-    stages = (*tq.STAGES[:2], (LATE, tests), (sq.FINAL, special))
-    for board in (S23, S13, *(sq.late_support(t) for t in tests if t != CELL)):
-        assert all(0 < x <= y for x, y in zip(board, LATE, strict=True))
+    stages = (*tq.STAGES[:2], (late_caps, tests), (sq.FINAL, special))
+    for board in (
+        special_board,
+        S13,
+        *(sq.late_support(t) for t in tests if t != CELL),
+    ):
+        assert all(0 < x <= y for x, y in zip(board, late_caps, strict=True))
         assert board[2] <= board[4] and 4 * board[3] <= board[1]
 
     def ordinary(s, rows, a):
-        if s != LATE:
+        if s != late_caps:
             return tq.ordinary(s, rows, a)
         margins = []
         for cell in sorted(rows, key=lambda c: -c[2]):
             if cell == CELL:
-                continue  # separately checked by_grade()
+                continue  # verified separately for the chosen support
             b = sq.late_support(cell)
             diff = sq.surplus(b, a) - sq.late_loss(b, cell, a)
             print("ordinary", cell, diff, flush=True)
@@ -137,7 +142,9 @@ def stages():
             margins.append((diff, cell))
         return {"weakest": min(margins)}
 
-    cells, report = tq.initial_stages(A, stages, test=ordinary, final_cells=special)
+    cells, report = tq.initial_stages(
+        agreements, stages, test=ordinary, final_cells=special
+    )
     print(
         "primary",
         report["primary"]["margin"],
@@ -145,19 +152,42 @@ def stages():
         [r["weakest"] for r in report["auxiliary"]],
     )
     print("limits", report["limits"])
+
+    # Reconstruct the state immediately before the special weight-eleven test.
+    # All strict dominators must already have triggered an ordinary test.
+    def dominates(c, t):
+        return all(i >= j for i, j in zip(c, t, strict=True))
+
+    d_max, w_max, q_max = report["limits"][0]
+    assert [
+        (d, w, q)
+        for q in range(CELL[2], q_max + 1)
+        for w in range(max(4 * q, CELL[1]), w_max + 1)
+        for d in range(max((w + 3) // 4, CELL[0]), d_max + 1)
+        if not any(
+            dominates((d, w, q), t)
+            for _, rows in stages[:-1]
+            for t in rows
+            if t != CELL
+        )
+    ] == [CELL]
+    assert all(not dominates(CELL, t) for t in special)
     for cell in special:
         cells.remove(cell)
     assert len(cells) == 600
     # Count both the low-grade exceptional population and the two separate
     # coefficient-root reserves, even if a single history cannot use all three.
     reserve = 10**34 + 13 + 8 + 14
-    costs = tq.charges(cells, report["limits"], A, exceptions=reserve, stages=stages)
+    costs = tq.charges(
+        cells, report["limits"], agreements, exceptions=reserve, stages=stages
+    )
     print(
         "population",
         costs["guards"],
         [(r["cell"], r["ceiling"]) for r in costs["maxima"]],
         costs["slack"],
     )
+    return report["limits"], stages
 
 
 if __name__ == "__main__":
