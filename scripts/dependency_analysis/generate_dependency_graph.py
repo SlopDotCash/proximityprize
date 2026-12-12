@@ -471,11 +471,11 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
         # reshuffled tied modules between runs (and across the top-20
         # cutoff), producing spurious diffs in the generated summary.
         sorted_modules = sorted(
-            ((module, deps_of.get(module, [])) for module in all_modules),
+            ((module, deps_of.get(module, [])) for module in all_modules
+             if is_internal_module(module)),
             key=lambda x: (-len(x[1]), x[0]))
         for module, deps in sorted_modules[:20]:
-            if is_internal_module(module):
-                f.write(f"{module}: {len(deps)} dependencies\n")
+            f.write(f"{module}: {len(deps)} dependencies\n")
 
 def main():
     parser = argparse.ArgumentParser(description='Generate dependency graph for ArkLib')
