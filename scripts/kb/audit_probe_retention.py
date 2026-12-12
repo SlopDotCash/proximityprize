@@ -14,6 +14,7 @@ import re
 import subprocess
 from collections import defaultdict
 from pathlib import Path
+from urllib.parse import unquote
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE_ROOTS = ('scripts/probes/', 'docs/research/sources/',
@@ -59,6 +60,9 @@ def reference_targets(text: str, by_name: dict[str, list[str]]) -> set[str]:
         variants |= {re.sub(r'^(?:\.\./|\./)+', '', v) for v in list(variants)}
         variants |= {re.sub(r'(?::\d+(?:[-:]\d+)?|#L\d+(?:-L?\d+)?)$', '', v)
                      for v in list(variants)}
+        # Preserve raw filenames and decode the path after removing URL
+        # suffixes so a literal encoded question mark survives.
+        variants |= {unquote(v) for v in variants if "%" in v}
         for mention in variants:
             basename = mention.rsplit('/', 1)[-1]
             for path in by_name.get(basename, []):

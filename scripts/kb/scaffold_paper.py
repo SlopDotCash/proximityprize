@@ -52,12 +52,23 @@ def load_entries(references_json: Path, bib_path: Path) -> dict[str, dict[str, o
 
     if references_json.exists():
         payload = json.loads(references_json.read_text(encoding="utf-8"))
-        entries = payload.get("entries", {})
+        entries = payload.get("entries") if isinstance(payload, dict) else None
+        if not isinstance(entries, dict) or not all(
+            isinstance(value, dict) for value in entries.values()
+        ):
+            # A malformed export must fail with the regenerate hint the
+            # other kb loaders give, not an AttributeError traceback (or
+            # a crash later, when a non-object entry is templated).
+            raise ValueError(
+                f"{references_json} is missing an `entries` object; "
+                "regenerate it with sync_from_bib.py")
         return {str(key): value for key, value in entries.items()}
     return {entry.key: entry.to_json() for entry in load_bib_entries(bib_path)}
 
 
-def build_paper_template(key: str, entry: dict[str, object]) -> str:
+def build_paper_template(
+    key: str, entry: dict[str, object], metadata_name: str = "metadata.yml"
+) -> str:
     """Build the initial paper page template."""
 
     title = str(entry.get("title", ""))
@@ -75,7 +86,7 @@ def build_paper_template(key: str, entry: dict[str, object]) -> str:
         f"year: {yaml_quote(year)}\n"
         "bib_source: website/blueprint/src/references.bib\n"
         f"{canonical_url_line}"
-        f"source_metadata: ../sources/{key}/metadata.yml\n"
+        f"source_metadata: ../sources/{key}/{metadata_name}\n"
         "status: stub\n"
         "---\n\n"
         f"# {key}\n\n"
@@ -92,7 +103,7 @@ def build_paper_template(key: str, entry: dict[str, object]) -> str:
         "## Open Formalization Gaps\n\n"
         "TODO: record important missing theorems, abstractions, or proof gaps.\n\n"
         "## Source Access\n\n"
-        f"- Source metadata: [`../sources/{key}/metadata.yml`](../sources/{key}/metadata.yml)\n"
+        f"- Source metadata: [`../sources/{key}/{metadata_name}`](../sources/{key}/{metadata_name})\n"
         "- Public reference: "
         "[`website/blueprint/src/references.bib`](../../../website/blueprint/src/references.bib)\n"
     )
@@ -118,12 +129,33 @@ def build_metadata_template(key: str, entry: dict[str, object]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _existing_spelling(default: Path) -> Path:
+    """Use the actual spelling recognized by KB review, including on forced updates."""
+    directory = default.parent
+    if directory.is_symlink() or directory.parent.is_symlink():
+        raise FileExistsError(f"Refusing to write through symlink: {directory}")
+    if not directory.is_dir():
+        return default
+    if default.suffix == ".md":
+        matches = [p for p in directory.iterdir()
+                   if p.stem == default.stem and p.suffix.lower() == ".md"]
+    else:
+        matches = [p for p in directory.iterdir()
+                   if p.name.lower() in {"metadata.yml", "metadata.yaml"}]
+    if len(matches) > 1:
+        raise FileExistsError(f"Ambiguous existing files for {default}: {sorted(matches)}")
+    return matches[0] if matches else default
+
+
 def scaffold_paths(key: str) -> tuple[Path, Path]:
     """Return the paper page and metadata paths for ``key``."""
 
     if not _SAFE_KEY.match(key):
         raise ValueError(f"Unsafe BibTeX key: {key!r}")
-    return PAPERS_DIR / f"{key}.md", SOURCES_DIR / key / "metadata.yml"
+    return (
+        _existing_spelling(PAPERS_DIR / f"{key}.md"),
+        _existing_spelling(SOURCES_DIR / key / "metadata.yml"),
+    )
 
 
 def scaffold_key(key: str, entry: dict[str, object], *, force: bool = False) -> list[Path]:
@@ -133,6 +165,8 @@ def scaffold_key(key: str, entry: dict[str, object], *, force: bool = False) -> 
     written: list[Path] = []
 
     for path in (paper_path, metadata_path):
+        if path.is_symlink():
+            raise FileExistsError(f"Refusing to write through symlink: {path}")
         if path.exists() and not path.is_file():
             # A directory (or other non-file) squatting on the path is
             # not an existing page: exists() alone skipped it silently,
@@ -142,7 +176,8 @@ def scaffold_key(key: str, entry: dict[str, object], *, force: bool = False) -> 
                 f"Refusing to scaffold over non-file path: {path}"
             )
     if force or not paper_path.exists():
-        write_if_allowed(paper_path, build_paper_template(key, entry), force)
+        page = build_paper_template(key, entry, metadata_path.name)
+        write_if_allowed(paper_path, page, force)
         written.append(paper_path)
     if force or not metadata_path.exists():
         write_if_allowed(metadata_path, build_metadata_template(key, entry), force)

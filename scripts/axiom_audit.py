@@ -194,10 +194,23 @@ def main() -> int:
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        # Split once: a quoted declaration component may contain spaces
-        # (e.g. `ProximityGap.«flagship bound»`), which the report
-        # parser already accepts; splitting on every space crashed here.
-        parts = line.split(None, 1)
+        # Split at the first whitespace outside a «…» component: a quoted
+        # declaration component may contain spaces (e.g.
+        # `ProximityGap.«flagship bound»`), and so may a quoted module
+        # component (`ArkLib.«Foo Bar»`); splitting on the first space
+        # truncated the module and shifted the declaration.
+        quoted = False
+        split_at = None
+        for index, char in enumerate(line):
+            if char == "«":
+                quoted = True
+            elif char == "»":
+                quoted = False
+            elif char.isspace() and not quoted:
+                split_at = index
+                break
+        parts = ([line[:split_at], line[split_at:].strip()]
+                 if split_at is not None and line[split_at:].strip() else [])
         if len(parts) != 2:
             print(f"axiom audit: malformed manifest line: {line!r}", file=sys.stderr)
             return 1

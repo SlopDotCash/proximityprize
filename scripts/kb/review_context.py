@@ -12,9 +12,15 @@ from common import DEFAULT_CITATIONS_JSON, DEFAULT_REFERENCES_JSON, REPO_ROOT
 
 
 def load_json(path: Path) -> dict[str, object]:
-    """Load a JSON file."""
+    """Load a JSON file, which must hold a top-level object."""
 
-    return json.loads(path.read_text(encoding="utf-8"))
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        # Every consumer calls .get on the payload; a top-level list
+        # otherwise crashes with an AttributeError traceback instead of
+        # naming the malformed generated file.
+        raise ValueError(f"{path} does not contain a JSON object")
+    return payload
 
 
 def parse_csv_items(raw_items: list[str]) -> list[str]:
