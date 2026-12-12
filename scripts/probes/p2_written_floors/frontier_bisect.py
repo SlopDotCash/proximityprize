@@ -48,20 +48,37 @@ if __name__ == '__main__':
     ap.add_argument('--hdiv', type=int, default=256)
     ap.add_argument('--pmax', type=int, default=6)
     a = ap.parse_args()
+    if a.rate < 1:
+        ap.error('RATE must be positive: rate 0 divides by zero')
     if a.pmax < 0:
         ap.error('--pmax must be non-negative: a negative value checks no levels')
+    if a.lo < 0:
+        ap.error('LO must be non-negative: it is an error count')
     if a.lo >= a.hi:
         ap.error('LO must be below HI: LO is feasible and HI is infeasible')
-    order = [int(x) for x in a.order.split(',')]
-    if not order or any(not 0 <= p <= a.pmax for p in order):
-        ap.error('--order entries must be levels in 0..--pmax')
+    if a.dv1 < 0 or a.dv2 < 0:
+        ap.error('--dv1/--dv2 must be non-negative: a negative drop searches nothing')
+    if a.hdiv < 1:
+        ap.error('--hdiv must be positive: hdiv 0 divides by zero')
+    try:
+        order = [int(x) for x in a.order.split(',')]
+    except ValueError:
+        ap.error('--order must be comma-separated levels')
+    if sorted(order) != list(range(a.pmax + 1)):
+        ap.error('--order must list every level 0..--pmax exactly once: '
+                 'a repeated level re-searches it and a missing level '
+                 'bisects on a subset while claiming the full frontier')
     for name, spec in (('--r1', a.r1), ('--u1', a.u1), ('--r2', a.r2), ('--u2', a.u2)):
         try:
-            values = parse_range(spec)
+            values = list(parse_range(spec))
         except ValueError as error:
             ap.error(str(error))
         if not values:
             ap.error(f'{name} range {spec!r} is empty: a reversed range searches nothing')
+        if any(v < 0 for v in values):
+            ap.error(f'{name} range {spec!r} has a negative entry')
+        if len(set(values)) != len(values):
+            ap.error(f'{name} range {spec!r} repeats an entry')
     lo, hi = a.lo, a.hi
     while hi - lo > 1:
         mid = (lo + hi) // 2
