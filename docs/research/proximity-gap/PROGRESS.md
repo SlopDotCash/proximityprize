@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Ramification outside four target values.**
+At the first-prime half-rate successor, every required triangle pencil
+has [at least five branch values](half-branch-escape.md). At least
+25,565,277 units of ramification lie outside any four values, and
+their fibers contain at least 156,587,343 unramified sites. The proof
+is written with Lean checks of coefficient and counting steps.
+The case of many distinct branch values remains open.
+
 **2026-12-12 · Critical points and Fourier minors at the first prime.**
 [Counting the private grid sites](half-successor-critical-points.md)
 raises the required total off zero and infinity to 268,435,441 distinct

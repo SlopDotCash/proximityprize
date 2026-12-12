@@ -623,6 +623,7 @@ import ArkLib.Research.ProximityGap.Frontier.GoldilocksMixedTrace
 import ArkLib.Research.ProximityGap.Frontier.GradedAntipodalVanishingLower
 import ArkLib.Research.ProximityGap.Frontier.GradedPrimary
 import ArkLib.Research.ProximityGap.Frontier.HalfBlowupGaussWindow
+import ArkLib.Research.ProximityGap.Frontier.HalfBranchEscape
 import ArkLib.Research.ProximityGap.Frontier.HalfCoreWeightedJets
 import ArkLib.Research.ProximityGap.Frontier.HalfCriticalCount
 import ArkLib.Research.ProximityGap.Frontier.HalfFourFiberParity

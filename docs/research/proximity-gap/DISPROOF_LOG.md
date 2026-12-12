@@ -1,5 +1,16 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Extending the four-value test by one more fiber
+
+The [tangent test](half-branch-escape.md) has two free choices of index
+over five target values. Charging both at index two gains at most
+$d-1$ orders, while the fifth target has already added $d$ to the
+degree. More generally the accompanying probe gives five integer
+fiber profiles that spend the full ramification budget and pass all
+the prescribed-index tests on subsets of three to five values.
+This refutes the deduction from the counts alone. It does not
+construct a cover with those profiles.
+
 ## 2026-12-12 · Imposing distinct labels before grid amplification
 
 **Proposal.** Apply the complete bipartite graph inequality to successful rectangle tests while requiring every label of the sampled grid to be distinct.
