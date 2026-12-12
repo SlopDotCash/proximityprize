@@ -129,6 +129,14 @@ def main():
     ap.add_argument("--random", type=int, default=0,
                     help="also test K random n-subsets of ZMod p per cell (control)")
     args = ap.parse_args()
+    if args.nmax < 4:
+        ap.error("--nmax must be at least 4 (the smallest census cell); "
+                 "a smaller value selects no cells")
+    if args.rmax < 2:
+        ap.error("--rmax must be at least 2 (depths start at r=2); "
+                 "a smaller value selects no depths")
+    if args.random < 0:
+        ap.error("--random must be non-negative")
 
     cases = []
     for n in (4, 8, 16, 32):
