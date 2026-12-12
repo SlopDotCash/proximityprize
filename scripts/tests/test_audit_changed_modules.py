@@ -440,5 +440,20 @@ class AxiomSweep(unittest.TestCase):
                 self.assertIsNone(audit.axiom_sweep(Path(directory), {}, ["X"], out))
 
 
+class ArgumentValidation(unittest.TestCase):
+    def test_non_positive_jobs_and_timeout_are_refused(self):
+        # --jobs 0 used to die in ThreadPoolExecutor with a traceback and
+        # exit 1; a negative --timeout made every module report a bogus
+        # "timed out" failure. Both are usage errors: exit 2, no traceback.
+        for argv in (["--jobs", "0"], ["--jobs", "-2"], ["--timeout", "0"],
+                     ["--timeout", "-5"]):
+            with patch.object(sys, "argv", ["audit", *argv, "HEAD"]), \
+                    contextlib.redirect_stderr(io.StringIO()) as err:
+                with self.assertRaises(SystemExit) as caught:
+                    audit.main()
+            self.assertEqual(caught.exception.code, 2, argv)
+            self.assertIn("must be at least 1", err.getvalue(), argv)
+
+
 if __name__ == "__main__":
     unittest.main()

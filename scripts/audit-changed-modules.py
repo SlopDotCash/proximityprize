@@ -563,8 +563,16 @@ def main() -> int:
                                       "temporary directory)")
     where.add_argument("--keep", help="directory used in place and kept for the next run, "
                                       "which then compiles only what changed or failed")
-    parser.add_argument("--jobs", type=int, default=4, help="concurrent compilations")
-    parser.add_argument("--timeout", type=int, default=3600, help="seconds per module")
+    def positive(text: str) -> int:
+        value = int(text)
+        if value < 1:
+            raise argparse.ArgumentTypeError("must be at least 1")
+        return value
+
+    parser.add_argument("--jobs", type=positive, default=4,
+                        help="concurrent compilations")
+    parser.add_argument("--timeout", type=positive, default=3600,
+                        help="seconds per module")
     parser.add_argument("--tree", action="append", help="audited source prefix; repeatable")
     parser.add_argument("--axioms", action="store_true",
                         help="after a clean compile, run the axiom sweep on the covered "
