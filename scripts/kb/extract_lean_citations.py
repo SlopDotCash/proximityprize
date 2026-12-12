@@ -94,7 +94,12 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
             words = segment.strip().split(None, 1)
             if words and words[0].lower() in ('and', '&'):
                 words = words[1].split(None, 1) if len(words) > 1 else []
-            token = words[0].rstrip(':.') if words else ''
+            # Keep the raw token: a BibTeX key may itself end in ':' or
+            # '.' (the scaffold's safe-key pattern allows both), so
+            # stripping here made [a:] match no key -- or the different
+            # key `a` when both exist. The locator spelling
+            # ([Smith2020: Thm 1.1]) is tried as a fallback below.
+            token = words[0] if words else ''
             # A slash-separated pair ([GW13/KSY14], as committed
             # sources cite them) names both keys; an exact match wins
             # first, since a BibTeX key may itself contain a slash.
@@ -116,11 +121,13 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
                 ):
                     candidates = parts
             for candidate in candidates:
-                candidate = candidate.rstrip(':.')
-                if candidate in keys:
-                    cited.add(candidate)
-                elif candidate.lower() in folded:
-                    cited.add(folded[candidate.lower()])
+                for spelling in (candidate, candidate.rstrip(':.')):
+                    if spelling in keys:
+                        cited.add(spelling)
+                        break
+                    if spelling.lower() in folded:
+                        cited.add(folded[spelling.lower()])
+                        break
     return cited
 
 
