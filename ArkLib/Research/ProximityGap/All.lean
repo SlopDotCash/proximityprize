@@ -747,6 +747,8 @@ import ArkLib.Research.ProximityGap.Frontier.McaQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaQuotientBudget
 import ArkLib.Research.ProximityGap.Frontier.McaSecantList
 import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
+import ArkLib.Research.ProximityGap.Frontier.McaThirdBudget
+import ArkLib.Research.ProximityGap.Frontier.McaThirdTangent
 import ArkLib.Research.ProximityGap.Frontier.MixedInclusionOmissionJohnson
 import ArkLib.Research.ProximityGap.Frontier.MixedJetDescent
 import ArkLib.Research.ProximityGap.Frontier.MixedTopFitBudgetIncompatibility

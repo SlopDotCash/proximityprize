@@ -2,6 +2,10 @@
 
 ## 2026-12-12 · Grand MCA
 
+* **Even the sliced third-order rank bound can be strict.** At $(t,w,m,y)=(2,4,4,2)$ the [local block](mca-third-quotient.md#1-the-interpolation-and-its-rank) has six rows and six columns. The sliced bound returns six. The independent columns $v_1^2,v_1w_2,v_1z_3,w_2^2,uz_3$ span a five-dimensional image. In particular $uz_3$ supplies the missing term $BC$. But $(u-v_1)(w_2+z_3)+w_2^2$ maps to $C^2-BE-CE$, all of weight at least four, and vanishes in the block. Hence the actual rank is five.
+
+* **Ambient Taylor rank need not survive the auxiliary cut.** With coordinates $(Z,x,y,w)$ the chain $(x,y,w,0)$ has rank three at fixed $Z$. On $w=xy$ its common zeros form the line $x=y=0$, where the restricted rank is two. Even the derivative relation holds with $x'=y,y'=w,w'=Z'=0$. The [third-order argument](mca-third-quotient.md#regular-factors-removed-by-the-quotient-argument) uses the dimension of the common zero locus and charges the last invariant curves separately.
+
 * **The polynomial volume formula fails on arbitrary remaining factors.** Even after clipping the last cap at half the derivative index, its value for $Q(2,1,4,3)$ is $-16$. The true normalized volume is $12\int_0^1(2-t)t^2\,dt=5$. The [two fixed polytopes](mca-quotient.md#3-two-fixed-volumes-bound-all-the-quotient-spaces) avoid evaluating outside the proved inequalities.
 
 * **Degree-dependent restrictions can fail on divisors.** Restrict the exponent of $y$ to four through total degree four and to zero thereafter. The product $(x^2-y)(x^6+x^4y+x^2y^2+y^3)=x^8-y^4$ obeys this restriction. The second factor contains $x^4y$. In the [component proof](mca-component-descent.md) a varying index cap is used in interpolation. Only additive weight bounds are passed to common factors.
