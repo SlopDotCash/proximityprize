@@ -94,6 +94,7 @@ import argparse
 import json
 import os
 import re
+import stat
 import sys
 import tempfile
 from pathlib import Path
@@ -2048,17 +2049,26 @@ def extract_campaign_addenda(path: Path) -> list[str]:
     """
     if not path.is_file():
         return []
+    # Markdown allows up to three leading spaces before the blockquote
+    # marker; an addendum indented that way renders identically and must
+    # not be erased by regeneration for want of a column-0 `>`.
+    def quoted(line: str) -> str | None:
+        stripped = line.lstrip(" ")
+        if len(line) - len(stripped) <= 3 and stripped.startswith(">"):
+            return stripped
+        return None
+
     blocks: list[str] = []
     current: list[str] = []
     for line in path.read_text(encoding="utf-8").splitlines():
-        if line.startswith(">"):
+        if quoted(line) is not None:
             current.append(line)
             continue
         if current:
-            if current[0].startswith(CAMPAIGN_ADDENDUM_PREFIX):
+            if (quoted(current[0]) or "").startswith(CAMPAIGN_ADDENDUM_PREFIX):
                 blocks.append("\n".join(current))
             current = []
-    if current and current[0].startswith(CAMPAIGN_ADDENDUM_PREFIX):
+    if current and (quoted(current[0]) or "").startswith(CAMPAIGN_ADDENDUM_PREFIX):
         blocks.append("\n".join(current))
     return blocks
 
@@ -2124,6 +2134,19 @@ def atomic_write_text(path: Path, text: str) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(text)
+        # mkstemp creates the temp file 0600; renaming it over a repo file
+        # would silently make the generated census owner-only.  Keep the
+        # replaced file's mode, defaulting to a readable 0644.
+        # Replace a symlink without borrowing its target's permissions.
+        mode = 0o644
+        try:
+            previous = path.lstat().st_mode
+        except FileNotFoundError:
+            pass
+        else:
+            if stat.S_ISREG(previous):
+                mode = previous & 0o777
+        os.chmod(tmp_name, mode)
         os.replace(tmp_name, path)
     except BaseException:
         try:
