@@ -77,6 +77,13 @@ free-intercept pair, any unrestricted message improving the score
 must achieve at least 8,388,599 hits outside every 133 fibers.
 Lean checks the [resultant obstruction](../../../ArkLib/Research/ProximityGap/Frontier/McaDiagonal.lean)
 given the reduced interpolant bounds.
+The [136-fiber argument](mca-near-fibers.md) forces a polynomial
+of degree at most $128m$ into $K[X^m]$ from more than 553,418,752
+matches with independent constants on those fibers. This extends
+the uniform converse to include witnesses with fewer than
+231,828 hits outside some 136 nonpole fibers.
+Lean checks the [logarithmic derivative obstructions](../../../ArkLib/Research/ProximityGap/Frontier/McaNearFibers.lean).
+The reduction and auxiliary polynomial are written proofs.
 The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
