@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Intersecting Paley progressions at a single prime.**
+Under the external all-modulus Dirichlet nonvanishing input, a
+[common Fourier frequency](paley-common-frequency.md) gives power
+savings for arbitrary steps at lengths $m,n\ge p^\epsilon$ when
+$mn\min(m,n)\ge p^{1/2+\epsilon}$, with arbitrary vertex weights
+in the operator estimate. For polynomial phases of fixed degree
+$mn\ge p^{1/4+\epsilon}$ suffices. Both conclusions require a common
+point. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyCommonFrequency.lean)
+checks seven finite steps. The analytic proof is written.
+
 **2026-12-12 · Simultaneous list interpolation and two-fibre constructions.**
 The [release review](december-list-transfer.md) led to counting
 conditions on the same hit set. [All nineteen grades](priced-half.md)
