@@ -530,9 +530,14 @@ def parse_quoted_value(text: str, start: int) -> tuple[str, int]:
 
 
 def normalize_space(text: str) -> str:
-    """Collapse internal whitespace without altering non-whitespace characters."""
+    """Collapse BibTeX whitespace without altering other characters.
 
-    return re.sub(r"\s+", " ", text).strip()
+    Only ASCII whitespace is BibTeX layout: a non-breaking space
+    (U+00A0) or other Unicode space in a title is content, and
+    Python's Unicode-aware ``\s`` collapsed it to a plain space.
+    """
+
+    return re.sub(r"[ \t\r\n\f\v]+", " ", text).strip(" \t\r\n\f\v")
 
 
 def ensure_parent_dir(path: Path) -> None:
