@@ -321,8 +321,14 @@ def main() -> int:
 
     key = args.key.strip()
     if key not in entries:
-        available = ", ".join(sorted(entries)[:10])
-        raise SystemExit(f"Unknown BibTeX key {key!r}. Example known keys: {available}")
+        # BibTeX keys match case-insensitively; resolve a case variant
+        # to the canonical spelling instead of rejecting it.
+        folded = {entry_key.lower(): entry_key for entry_key in sorted(entries)}
+        resolved = folded.get(key.lower())
+        if resolved is None:
+            available = ", ".join(sorted(entries)[:10])
+            raise SystemExit(f"Unknown BibTeX key {key!r}. Example known keys: {available}")
+        key = resolved
 
     written = scaffold_key(key, entries[key], force=args.force)
 
