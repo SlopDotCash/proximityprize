@@ -37,7 +37,11 @@ class ResearchCoverage(unittest.TestCase):
             try:
                 os.chdir(root)
                 for arguments in ([], ['.'], ['ArkLib']):
-                    files, full, errors = forbidden_tokens.scan_plan(arguments)
+                    # The no-argument scan is anchored at --root (default: the
+                    # real repo root), never the cwd, so the fixture root
+                    # must be passed explicitly.
+                    files, full, errors = forbidden_tokens.scan_plan(
+                        arguments, root=root)
                     self.assertEqual({p.resolve() for p in files},
                                      {root / name for name in sources})
                     self.assertEqual(len(files), len(sources))
