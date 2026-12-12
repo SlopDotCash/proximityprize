@@ -83,7 +83,7 @@ def strip_lean_comments(text: str) -> str:
 
     Block comments nest; `/--` and `/-!` open a comment like `/-` does
     (mirroring `scripts/integration/extract_downstream_extensions.py`).
-    String and raw-string literals are skipped so a comment marker inside
+    Character, string and raw-string literals are skipped so a comment marker inside
     one does not start or end a comment. An unclosed block comment runs to
     the end of the file instead of raising, so callers keep their own
     error handling for unreadable input.
@@ -119,6 +119,13 @@ def strip_lean_comments(text: str) -> str:
                 else:
                     i += 1
             hide(start, i)
+        elif text[i] == "'" and (i == 0 or not (text[i - 1].isalnum()
+                                                 or text[i - 1] in "_'")):
+            # A char literal ('"', '-', '\\n'): its contents are not a
+            # string opener or comment marker. A prime ending an
+            # identifier (foo') fails the lookbehind and falls through.
+            char = re.match(r"'(?:\\.|[^'\\\n])'", text[i:i + 4])
+            i += len(char.group(0)) if char else 1
         elif text[i] == '"':
             i += 1
             while i < n:

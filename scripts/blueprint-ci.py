@@ -118,6 +118,18 @@ def require_web_tree(project, relative, require_index=True):
             raise ValueError(f"Unexpected generated output: {path.relative_to(project)}")
 
 
+def drop_stale_tree(project, relative):
+    """Remove a previous render or the regular file left by an interrupted one."""
+    require_plain_path(project, relative)
+    path = project / relative
+    if path.is_dir():
+        shutil.rmtree(path)
+    elif path.is_file():
+        path.unlink()
+    elif path.exists():
+        raise ValueError(f"Unexpected generated output: {relative}")
+
+
 def render_blueprint(project, run=subprocess.run):
     """Use leanblueprint's renderer commands with our explicit source directory.
 
@@ -132,7 +144,7 @@ def render_blueprint(project, run=subprocess.run):
                      blueprint / "src/web.bbl", blueprint / "lean_decls",
                      site, site / "blueprint", site / "blueprint.pdf"):
         require_plain_path(project, relative)
-    if (project / blueprint / "web").exists():
+    if (project / blueprint / "web").is_dir():
         # Pre-render this only rejects symlinked/cache paths before the tools
         # write into the tree; a stale or empty tree is regenerated below, so
         # its index.html is required only from the post-render check.
@@ -159,10 +171,8 @@ def render_blueprint(project, run=subprocess.run):
         require_plain_path(project, bibliography)
         require_plain_path(project, blueprint / "src/web.bbl")
         shutil.copyfile(project / bibliography, source / "web.bbl")
-    if (project / blueprint / "web").exists():
-        # Drop the previous render so a stale index.html (or asset) cannot
-        # satisfy the post-render check for output this render never wrote.
-        shutil.rmtree(project / blueprint / "web")
+    # A stale index or asset must not count as output from this render.
+    drop_stale_tree(project, blueprint / "web")
     (project / blueprint / "web").mkdir(parents=True)
     run(["plastex", "-c", "plastex.cfg", "web.tex"], cwd=source, check=True)
     pdf = blueprint / "print/print.pdf"
@@ -175,10 +185,8 @@ def render_blueprint(project, run=subprocess.run):
     require_web_tree(project, blueprint / "web")
     (project / site).mkdir(parents=True, exist_ok=True)
     shutil.copyfile(project / pdf, project / site / "blueprint.pdf")
-    destination = project / site / "blueprint"
-    if destination.exists():
-        shutil.rmtree(destination)
-    shutil.copytree(project / blueprint / "web", destination, symlinks=True)
+    drop_stale_tree(project, site / "blueprint")
+    shutil.copytree(project / blueprint / "web", project / site / "blueprint", symlinks=True)
 
 
 def stage_artifact(project, output):

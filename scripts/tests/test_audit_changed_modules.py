@@ -215,7 +215,7 @@ class CacheIsolation(unittest.TestCase):
                 _, code, _, errors = audit.compile_module(root, A, root/"mirror", root, {}, 1)
             self.assertEqual(code, 124)
             self.assertEqual(errors, ["audit: timed out"])
-            self.assertIn("stdoutstderr", next(root.glob("*.log")).read_text())
+            self.assertIn("stdoutstderr", (root / Path(A).with_suffix(".log")).read_text())
 
     def test_compiling_replaces_links_and_records_the_outcome(self):
         with tempfile.TemporaryDirectory() as directory:
