@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Grand list decoding.** At $n=2^{30}$ on arbitrary
+injective grids over primes $p\ge P_{\rm BLS}$ and every positive
+width, [counting every Taylor band](monge-planes.md) and using
+[shared derivative contacts](shared-contact.md) give first failure
+at least **349,436,234 / 597,841,908 / 760,587,193 / 866,606,009**
+in rate order. Lean proves the degree alternative from the derivative
+bounds and checks the terminal inequalities. The geometric proof,
+rank calculations and case maxima remain external. At sixteen sites
+the [quadratic design exclusion](quadratic-neighbors.md) also gives
+first failure at eleven errors for budgets 53 through 55 at quarter
+rate when $p>2^{124}$.
+
 **2026-12-12 · Improved production list bounds.** Using
 [degree constraints on surviving planes](plane-cap.md), the
 first failure is at least **349,248,331 / 597,595,818 /
@@ -24,8 +36,8 @@ in every admissible finite field and at every positive width.
 [Two quotient families](lifted-cubics.md) also give failure bounds on
 all grids of length $16s$ that are multiplicative cosets.
 At six agreements the [quadratic reduction](quadratic-neighbors.md)
-gives **21 to 56** in the large-characteristic range, leaving the
-exact first failure open for budgets 21 through 55.
+gives **21 to 53** in the large-characteristic range, leaving the
+exact first failure open for budgets 21 through 52.
 
 **2026-12-12 · Production list safety.** The
 [refinement by groups of planes](plane-margin.md) raises the first

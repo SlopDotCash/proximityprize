@@ -90,18 +90,19 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 349,248,286 | 524,287,967 |
-| 1/4 | 597,595,804 | 794,820,609 |
-| 1/8 | 760,074,090 | 931,135,489 |
-| 1/16 | 866,089,155 | 1,002,438,657 |
+| 1/2 | 349,436,234 | 524,287,967 |
+| 1/4 | 597,841,908 | 794,820,609 |
+| 1/8 | 760,587,193 | 931,135,489 |
+| 1/16 | 866,606,009 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
 [simultaneous degree and plane bounds](filtered-incidence.md).
 The calculation [subtracts the surviving factors' degrees](coupled-incidence.md)
-before charging for the factors already removed. At sixteenth rate
-[grading the primary exceptional set](graded-primary.md) saves
-another 30,635 errors.
+before charging for the factors already removed. The latest calculation uses
+[all positive bands](monge-planes.md) and
+[two derivatives of one product](shared-contact.md) with the ordinary
+primary charge at all rates.
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a
