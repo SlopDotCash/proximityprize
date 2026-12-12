@@ -18,6 +18,7 @@ This is the double-count ceiling: it certifies FINITENESS of the depth-3 stacked
 violator set in the tail, with an explicit poly(n)/log P cardinality bound.
 """
 
+import argparse
 import itertools
 import math
 import sys
@@ -119,4 +120,5 @@ def main():
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     sys.exit(main())
