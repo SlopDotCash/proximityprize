@@ -887,6 +887,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyAbsoluteSlice
 import ArkLib.Research.ProximityGap.Frontier.PaleyAdaptiveTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineCollisions
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineEnergy
+import ArkLib.Research.ProximityGap.Frontier.PaleyAffineHelper
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffinePoles
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineSecondMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyAgreementTrace
@@ -900,11 +901,13 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyCharacterAverages
 import ArkLib.Research.ProximityGap.Frontier.PaleyCliqueRemainder
 import ArkLib.Research.ProximityGap.Frontier.PaleyCodingCosets
 import ArkLib.Research.ProximityGap.Frontier.PaleyCollisionOperators
+import ArkLib.Research.ProximityGap.Frontier.PaleyConsecutiveMoments
 import ArkLib.Research.ProximityGap.Frontier.PaleyCosetCancellation
 import ArkLib.Research.ProximityGap.Frontier.PaleyCovarianceRounding
 import ArkLib.Research.ProximityGap.Frontier.PaleyCrossRatioBarrier
 import ArkLib.Research.ProximityGap.Frontier.PaleyDefectDiscrepancy
 import ArkLib.Research.ProximityGap.Frontier.PaleyDefectMinor
+import ArkLib.Research.ProximityGap.Frontier.PaleyDeletedCenter
 import ArkLib.Research.ProximityGap.Frontier.PaleyDenseCutTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleyDilationPacking
 import ArkLib.Research.ProximityGap.Frontier.PaleyDistinctBudget

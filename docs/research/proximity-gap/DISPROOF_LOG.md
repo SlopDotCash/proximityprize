@@ -214,6 +214,15 @@ columns are independent modulo that span, which suffices.
   two-column moment exceeds $p^{2-(d+1)/2}+p^2 |X|^{-r}$ by a power
   of $p$. Hyperplane concentration in this example still tends to zero.
 
+## 2026-12-12 · Pair marginals cannot certify sign transport
+
+The [two Latin squares](paley-affine-helper.md#a-small-example-with-two-different-targets)
+give different Paley means on the same field comparisons with
+identical laws for each pair. The general construction allows
+any fixed target table, even with density at most $2+o(1)$.
+A general discrepancy argument based on the moved matrices would
+need more control of the joint distribution.
+
 ## 2026-12-12 · Conditioning a uniform distinct label
 
 For $p=17$, choosing a uniform representative in the fiber of a
