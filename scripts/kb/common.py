@@ -131,7 +131,13 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
                     break
                 i += 1
             if entry_type == "string":
-                macros.update(parse_bib_fields(text[body_start : i - 1], macros))
+                defined = parse_bib_fields(text[body_start : i - 1], macros)
+                repeated = sorted(name for name in defined if name in macros)
+                if repeated:
+                    raise ValueError(
+                        f"Duplicate BibTeX @string macro(s): {', '.join(repeated)}"
+                    )
+                macros.update(defined)
             continue
         key_start = i
         while i < len(text) and text[i] not in (",", closer):
