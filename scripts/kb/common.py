@@ -320,6 +320,13 @@ def parse_bib_value(
             while i < len(text) and text[i] not in ",\n#":
                 i += 1
             part = text[part_start:i].strip()
+            if part and (any(char.isspace() for char in part) or part[0] in '={}"'):
+                # A bare BibTeX value is one token (a number or a @string
+                # macro name). `title = hello world` or `title == {A}`
+                # is a syntax error there; cataloguing the whole run as
+                # a literal title silently exports a value no BibTeX
+                # reader would produce.
+                raise ValueError(f"BibTeX bare value is not a single token: {part!r}")
             if not part:
                 # `title = ,` is not an empty title (that is `title = {}`);
                 # it is a syntax error BibTeX rejects.
