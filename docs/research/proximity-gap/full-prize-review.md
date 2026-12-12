@@ -32,7 +32,7 @@ arguments with integer verifiers.
 
 ### Specific domain bounds
 
-The [list estimates](../../../ArkLib/Research/ProximityGap/Frontier/SponsorRegimeBracketV3.lean)
+The [list estimates](../../../ArkLib/Research/ProximityGap/Frontier/LastJetBls.lean)
 and the [MCA proof](../../../ArkLib/Research/ProximityGap/Frontier/ColumnBudgetMca.lean),
 with the sharper failure witnesses below, bound both answers on **each** smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
@@ -42,13 +42,13 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 332,964,310 | 520,093,693 | 344,324,637 | 524,288,000 |
-| 1/4 | 574,553,031 | 792,723,457 | 590,526,858 | 794,820,609 |
-| 1/8 | 737,616,471 | 926,941,185 | 753,349,118 | 931,135,489 |
-| 1/16 | 846,304,255 | 1,000,341,505 | 859,955,370 | 1,002,438,657 |
+| 1/2 | 332,964,310 | 520,093,693 | 344,492,571 | 524,288,000 |
+| 1/4 | 574,553,031 | 792,723,457 | 590,665,414 | 794,820,609 |
+| 1/8 | 737,616,471 | 926,941,185 | 753,441,492 | 931,135,489 |
+| 1/16 | 846,304,255 | 1,000,341,505 | 860,008,361 | 1,002,438,657 |
 
-For $p\ge2^{255}$ the stronger list lower bounds are
-**344,383,242**, **590,607,529**, **753,414,015** and **860,010,728**.
+For $p\ge2^{255}$ the [stronger list lower bounds](../../../ArkLib/Research/ProximityGap/Frontier/LastJetUpper.lean) are
+**344,543,853**, **590,754,198**, **753,506,129** and **860,062,510**.
 For $p<2^{255}$ the half-rate list ceiling becomes **524,287,991** and
 the MCA ceiling becomes **520,093,673**. At the BLS scalar prime the
 half-rate MCA ceiling drops further to **520,093,652**.
@@ -60,9 +60,16 @@ rates. The increases in the four lower bounds relative to
 are **838**, **2,398,864**, **2,077,375**, **1,607,817** errors in rate order.
 The [padded transfer](padded-deep-mca.md) supplies the MCA failures, with
 [extra sites at half rate](mca-anchor-lift-four.md).
-The list proof combines [capped order-three interpolation](fourth-order-list-bounds.md)
+The list proof combines [caps on both sides of order-three interpolation](last-jet-output.md)
 with [odd blocks](sponsor-list-lift.md), the [cubic construction](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 and the earlier lower-rate witnesses.
+
+The [single-deletion theorem](puncture-transfer.md) also connects the two
+safety tests. At any integer error count $r$ with $k+r<n$, for $2^{128}\le q\le2^{229}$
+and $n\le2^{30}$, full-domain MCA safety implies list safety with
+the original budget on the same grid or any single deletion. In the BLS
+range a quantified extra allowance remains. The implication alone gives
+neither exact threshold.
 
 The [projection criterion](mca-projected-supports.md) eliminates guessed challenge values from the exact MCA test throughout this field range. [Lean verifies the equivalence](../../../ArkLib/Research/ProximityGap/Frontier/ProjectedMcaSupports.lean) with the scalar tolerance. It still leaves a large search over error vectors and supports.
 
