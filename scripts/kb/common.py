@@ -303,11 +303,14 @@ def parse_bib_value(
     """
     parts: list[str] = []
     i = start
+    after_hash = False
     while True:
         while i < len(text) and text[i].isspace():
             i += 1
         if i >= len(text):
-            if not parts:
+            if not parts or after_hash:
+                # `title = {C} #` at the end of the entry is a dangling
+                # concatenation, not the value "C".
                 raise ValueError("BibTeX field with no value")
             break
         char = text[i]
@@ -338,10 +341,12 @@ def parse_bib_value(
                 # is an error there, not a literal venue name.
                 raise ValueError(f"Undefined BibTeX @string macro: {part}")
         parts.append(part)
+        after_hash = False
         while i < len(text) and text[i].isspace():
             i += 1
         if i < len(text) and text[i] == "#":
             i += 1
+            after_hash = True
             continue
         break
     return "".join(parts), i
