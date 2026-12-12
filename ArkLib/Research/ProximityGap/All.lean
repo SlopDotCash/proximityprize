@@ -786,6 +786,7 @@ import ArkLib.Research.ProximityGap.Frontier.PackingFloorTwoPowLower
 import ArkLib.Research.ProximityGap.Frontier.PaddedPowerSpecialization
 import ArkLib.Research.ProximityGap.Frontier.PairedSignatureBalance
 import ArkLib.Research.ProximityGap.Frontier.PaleyAbsoluteSlice
+import ArkLib.Research.ProximityGap.Frontier.PaleyAdaptiveTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineSecondMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyAllGenusMellinJacobi
 import ArkLib.Research.ProximityGap.Frontier.PaleyAnchoredMellin
@@ -793,6 +794,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyBalancedLimit
 import ArkLib.Research.ProximityGap.Frontier.PaleyBilinearDiscrepancy
 import ArkLib.Research.ProximityGap.Frontier.PaleyBipartiteCrossRatio
 import ArkLib.Research.ProximityGap.Frontier.PaleyCharacterAverages
+import ArkLib.Research.ProximityGap.Frontier.PaleyCliqueRemainder
 import ArkLib.Research.ProximityGap.Frontier.PaleyCodingCosets
 import ArkLib.Research.ProximityGap.Frontier.PaleyCosetCancellation
 import ArkLib.Research.ProximityGap.Frontier.PaleyCrossRatioBarrier
@@ -844,6 +846,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupSignedEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupTransversal
 import ArkLib.Research.ProximityGap.Frontier.PaleyTorusPencil
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslateInterpolation
+import ArkLib.Research.ProximityGap.Frontier.PaleyTranslatedArrays
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslationEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyVirtualSign
 import ArkLib.Research.ProximityGap.Frontier.PaleyWorstShiftFloor
