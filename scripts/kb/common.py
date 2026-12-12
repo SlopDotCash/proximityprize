@@ -268,9 +268,9 @@ def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[st
         while i < len(body) and body[i].isspace():
             i += 1
         if i >= len(body) or body[i] != "=":
-            while i < len(body) and body[i] != ",":
-                i += 1
-            continue
+            # Skipping to the next comma here swallowed the following
+            # well-formed field into the junk token, losing it silently.
+            raise ValueError(f"BibTeX field without '=': {name}")
         i += 1
         while i < len(body) and body[i].isspace():
             i += 1
