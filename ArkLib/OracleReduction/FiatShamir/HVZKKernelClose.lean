@@ -819,8 +819,8 @@ theorem optRun_liftM_cross {ι₂ : Type} {spec₂ : OracleSpec ι₂} {α : Typ
     (liftM x : OptionT (OracleComp (oSpec + spec₂)) α).run
       = (x.liftComp (oSpec + spec₂)) >>= fun a => pure (some a) := by
   have h : (liftM x : OptionT (OracleComp (oSpec + spec₂)) α).run
-      = simulateQ (fun t => (liftM (oSpec.query t)
-          : OracleComp (oSpec + spec₂) _))
+      = simulateQ ⟨fun t => (liftM (oSpec.query t)
+          : OracleComp (oSpec + spec₂) _)⟩
         (x >>= fun a => pure (some a)) := rfl
   rw [h, simulateQ_bind, OracleComp.liftComp_def]
   simp only [simulateQ_pure]

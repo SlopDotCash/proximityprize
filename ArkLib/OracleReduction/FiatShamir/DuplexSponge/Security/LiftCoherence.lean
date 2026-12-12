@@ -41,8 +41,8 @@ local instance dsfsChallengeOracleInterface :
 theorem optionT_liftM_run_add_left' {ι₁ ι₂ : Type}
     {s₁ : OracleSpec ι₁} {s₂ : OracleSpec ι₂} {α : Type} (X : OracleComp s₁ α) :
     ((liftM X : OptionT (OracleComp (s₁ + s₂)) α)).run
-    = simulateQ (fun t => ((liftM ((OracleSpec.query t : OracleQuery s₁ _)) :
-        OracleQuery (s₁ + s₂) _) : OracleComp (s₁ + s₂) _))
+    = simulateQ ⟨fun t => ((liftM ((OracleSpec.query t : OracleQuery s₁ _)) :
+        OracleQuery (s₁ + s₂) _) : OracleComp (s₁ + s₂) _)⟩
         (X >>= fun x => pure (some x)) := rfl
 
 theorem optionT_liftM_run_assoc_path' {ι₁ ι₂ ι₃ : Type}
@@ -53,12 +53,12 @@ theorem optionT_liftM_run_assoc_path' {ι₁ ι₂ ι₃ : Type}
         (OptionT (OracleComp (s₁ + (s₂ + s₃))))
         (OptionT (OracleComp (s₁ + s₂ + s₃))))
       α X)).run
-    = simulateQ (fun t => ((liftM ((OracleSpec.query t :
+    = simulateQ ⟨fun t => ((liftM ((OracleSpec.query t :
         OracleQuery (s₁ + (s₂ + s₃)) _)) : OracleQuery (s₁ + s₂ + s₃) _) :
-        OracleComp (s₁ + s₂ + s₃) _))
-        (simulateQ (fun t => ((liftM ((OracleSpec.query t :
+        OracleComp (s₁ + s₂ + s₃) _)⟩
+        (simulateQ ⟨fun t => ((liftM ((OracleSpec.query t :
           OracleQuery (s₁ + s₂) _)) : OracleQuery (s₁ + (s₂ + s₃)) _) :
-          OracleComp (s₁ + (s₂ + s₃)) _))
+          OracleComp (s₁ + (s₂ + s₃)) _)⟩
           (X >>= fun x => pure (some x))) := rfl
 
 /-- Bridge: annotated (assoc-routed) vs direct lift of a single right-side query. -/

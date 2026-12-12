@@ -44,7 +44,7 @@ the ambient state), exactly mirroring the interactive `challengeQueryImpl`. -/
 @[reducible, inline, specialize]
 def fsChallengeUniformImpl :
     QueryImpl (fsChallengeOracle StmtIn pSpec) (StateT σ ProbComp) :=
-  fun q => fun s => (fun c => (c, s)) <$> ($ᵗ (pSpec.Challenge q.1))
+  ⟨fun q => fun s => (fun c => (c, s)) <$> ($ᵗ (pSpec.Challenge q.1))⟩
 
 /-- Under the canonical uniform FS implementation, simulating a single challenge-oracle query is a
 fresh uniform sample of the challenge type, leaving the ambient state unchanged. The HVZK analogue

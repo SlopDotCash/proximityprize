@@ -63,9 +63,9 @@ theorem fiatShamir_run_eq_honestExecution_holds
     OracleComp.liftM_OptionT_eq, OptionT.run_pure, map_eq_bind_pure_comp,
     liftM_bind, liftM_pure, bind_assoc, pure_bind]
   have hsim : ∀ {α : Type} (X : OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) α),
-      simulateQ (fun t => (liftM (OracleSpec.query t) :
+      simulateQ ⟨fun t => (liftM (OracleSpec.query t) :
         OracleComp ((oSpec + fsChallengeOracle StmtIn pSpec) +
-          [(FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ) _)) X
+          [(FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ) _)⟩ X
         = liftM X := by
     intro α X
     induction X using OracleComp.inductionOn with

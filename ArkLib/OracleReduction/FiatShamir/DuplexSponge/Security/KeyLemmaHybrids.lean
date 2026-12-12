@@ -366,7 +366,7 @@ noncomputable def hybGameEager [SampleableType U]
       × QueryLog (oSpec + fsChallengeOracle StmtIn pSpec)
       × QueryLog (oSpec + fsChallengeOracle StmtIn pSpec))) := do
   let c ← Dχ.sample
-  let coins : QueryImpl unifSpec ProbComp := fun m => (liftM (unifSpec.query m) : ProbComp _)
+  let coins := QueryImpl.ofLift unifSpec ProbComp
   let impl : QueryImpl (oSpec + D2SChallengePlusUnitOracle (U := U) challengeSpec) ProbComp :=
     oImpl + (Dχ.toImpl c + (d2sUnitSampleImpl (U := U) + coins))
   let ⟨pRes?, pLogRaw⟩ ←

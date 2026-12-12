@@ -247,7 +247,7 @@ same state monad as a given `oSpec` implementation (the state is untouched). -/
 def fsTableImpl (g : (q : (fsChallengeOracle StmtIn pSpec).Domain) →
     (fsChallengeOracle StmtIn pSpec).Range q) :
     QueryImpl (fsChallengeOracle StmtIn pSpec) (StateT σ ProbComp) :=
-  fun t => pure (g t)
+  ⟨fun t => pure (g t)⟩
 
 @[simp]
 theorem fsTableImpl_run (g : (q : (fsChallengeOracle StmtIn pSpec).Domain) →

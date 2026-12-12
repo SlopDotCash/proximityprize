@@ -162,8 +162,7 @@ private def mkStateFromSegments
 branches (Items 2(b), 3(b), 4(c)iii, 4(e)iiiC). -/
 def d2sUnitSampleImpl [SampleableType U] :
     QueryImpl (Unit →ₒ U) ProbComp :=
-  fun
-  | () => $ᵗ U
+  ⟨fun _ => $ᵗ U⟩
 
 end D2SQueryState
 

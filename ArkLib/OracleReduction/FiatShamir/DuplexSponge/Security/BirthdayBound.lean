@@ -173,7 +173,7 @@ variable (A X : Type) [SampleableType X] [Fintype X] [DecidableEq X]
 /-- Fresh-uniform answer oracle with an answer log: every query is answered by a fresh
 uniform draw from `X`, recorded at the head of the state list. -/
 noncomputable def freshUniformLogImpl : QueryImpl (A →ₒ X) (StateT (List X) ProbComp) :=
-  fun _ l => (fun x => (x, x :: l)) <$> ($ᵗ X)
+  ⟨fun _ l => (fun x => (x, x :: l)) <$> ($ᵗ X)⟩
 
 omit [DecidableEq X] in
 /-- One fresh uniform draw collides with a duplicate-free answer list `l` with probability
@@ -244,7 +244,7 @@ uniform draw from `X`; the Boolean state latches if the answer lands in the
 adversarially-chosen target set `S a`. -/
 noncomputable def freshUniformHitImpl (S : A → Finset X) :
     QueryImpl (A →ₒ X) (StateT Bool ProbComp) :=
-  fun a b => (fun x => (x, b || decide (x ∈ S a))) <$> ($ᵗ X)
+  ⟨fun a b => (fun x => (x, b || decide (x ∈ S a))) <$> ($ᵗ X)⟩
 
 /-- R1c — **adaptive landing bound**: across `T` adaptive queries answered by fresh uniform
 draws over `X`, some answer lands in the (query-dependent) target set of size at most `k`

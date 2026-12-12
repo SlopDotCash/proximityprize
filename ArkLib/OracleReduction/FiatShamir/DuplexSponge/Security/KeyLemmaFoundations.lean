@@ -795,7 +795,7 @@ noncomputable def basicFiatShamirGameEagerRand
   let c ← Df.sample
   let realImpl : QueryImpl (oSpec + fsChallengeOracle StmtIn pSpec) ProbComp :=
     oImpl + Df.toImpl c
-  let coins : QueryImpl unifSpec ProbComp := fun m => (liftM (unifSpec.query m) : ProbComp _)
+  let coins := QueryImpl.ofLift unifSpec ProbComp
   let ⟨⟨stmtIn, messages⟩, pLogAll⟩ ←
     simulateQ (realImpl + coins) ((simulateQ loggingOracle P').run)
   let ⟨stmtOut?, vLog⟩ ←

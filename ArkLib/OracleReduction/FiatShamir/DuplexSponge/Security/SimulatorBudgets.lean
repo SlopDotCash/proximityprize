@@ -463,9 +463,9 @@ private lemma d2fOuterImpl_run_inr
     (m : M) :
     (((d2fOuterImpl (oSpec := oSpec) (T_H := T_H) (T_P := T_P) gImpl
         (Sum.inr dsq)).run st).run m).run
-      = simulateQ (fun t =>
+      = simulateQ ⟨fun t =>
             (liftM ((D2SChallengePlusUnitOracle (U := U) challengeSpec).query t) :
-              OracleComp (oSpec + D2SChallengePlusUnitOracle (U := U) challengeSpec) _))
+              OracleComp (oSpec + D2SChallengePlusUnitOracle (U := U) challengeSpec) _)⟩
           ((((d2sQueryImpl (δ := δ) (T_H := T_H) (T_P := T_P)
               (StmtIn := StmtIn) (pSpec := pSpec) (U := U)
               (m := StateT M (OptionT (OracleComp
@@ -491,9 +491,9 @@ private lemma isQueryBoundP_simulateQ_inclusion {α : Type}
     (h : IsQueryBoundP oa p b)
     (hq : ∀ t, q (Sum.inr t) ↔ p t) :
     IsQueryBoundP
-      (simulateQ (fun t =>
+      (simulateQ ⟨fun t =>
           (liftM ((D2SChallengePlusUnitOracle (U := U) challengeSpec).query t) :
-            OracleComp (oSpec + D2SChallengePlusUnitOracle (U := U) challengeSpec) _))
+            OracleComp (oSpec + D2SChallengePlusUnitOracle (U := U) challengeSpec) _)⟩
         oa) q b := by
   refine IsQueryBoundP.simulateQ_of_step h (fun t hp => ?_) (fun t hnp => ?_)
   · rw [inclusion_impl_eq (oSpec := oSpec)]

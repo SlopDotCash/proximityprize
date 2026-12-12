@@ -568,13 +568,13 @@ variable [Finite StmtIn]
 /-- A pure (carrier-determined) implementation simulates to the deterministic evaluation. -/
 private lemma simulateQ_pureFn_eq {ι : Type} {spec : OracleSpec ι} {α : Type}
     (f : (t : spec.Domain) → spec.Range t) (P : OracleComp spec α) :
-    (simulateQ (fun t => (pure (f t) : ProbComp (spec.Range t))) P : ProbComp α)
+    (simulateQ ⟨fun t => (pure (f t) : ProbComp (spec.Range t))⟩ P : ProbComp α)
       = pure (evalWithAnswerFn (QueryImpl.ofFn f) P) := by
   induction P using OracleComp.inductionOn with
   | pure a => rw [simulateQ_pure, evalWithAnswerFn_pure]
   | query_bind t k ih =>
       rw [simulateQ_bind, evalWithAnswerFn_bind]
-      have hq : (simulateQ (fun t => (pure (f t) : ProbComp (spec.Range t)))
+      have hq : (simulateQ ⟨fun t => (pure (f t) : ProbComp (spec.Range t))⟩
             (liftM (spec.query t)) : ProbComp (spec.Range t)) = pure (f t) := by
         simp only [simulateQ_query, OracleQuery.input_query, OracleQuery.cont_query, id_map]
       rw [hq, pure_bind, ih (f t)]

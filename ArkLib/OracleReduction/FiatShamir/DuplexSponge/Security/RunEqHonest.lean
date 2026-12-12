@@ -122,10 +122,10 @@ theorem duplexSpongeFiatShamir_run_eq_honestExecution_holds
     | rfl
     | exact bind_congr fun a => ih a
     | (refine Eq.trans (congrArg₂ (· >>= ·)
-        (show (simulateQ (fun t' => (liftM (OracleSpec.query t') :
+        (show (simulateQ ⟨fun t' => (liftM (OracleSpec.query t') :
             OracleComp (oSpec + duplexSpongeChallengeOracle StmtIn U +
               [(⟨!v[Direction.P_to_V], !v[(i : pSpec.MessageIdx) → pSpec.Message i]⟩ :
-            ProtocolSpec (0 + 1)).Challenge]ₒ) _))
+            ProtocolSpec (0 + 1)).Challenge]ₒ) _)⟩
             ((liftM ((liftM ((OracleSpec.query t : OracleQuery oSpec _)) :
               OracleComp oSpec _)) :
               OptionT (OracleComp (oSpec + duplexSpongeChallengeOracle StmtIn U)) _)).run)

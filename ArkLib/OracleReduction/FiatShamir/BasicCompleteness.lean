@@ -94,8 +94,8 @@ theorem simulateQ_map_monadLift_getM_run {σ' : Type}
   rw [h, simulateQ_pure]
 
 theorem optionT_run_simulateQ_liftquery (X : OptionT (OracleComp spec₁) α) :
-    OptionT.run (simulateQ (fun t => (monadLift (OracleSpec.query t) :
-        OracleComp (spec₁ + spec₂) _)) X) =
+    OptionT.run (simulateQ ⟨fun t => (monadLift (OracleSpec.query t) :
+        OracleComp (spec₁ + spec₂) _)⟩ X) =
       (monadLift X.run : OracleComp (spec₁ + spec₂) (Option α)) := rfl
 
 #print axioms liftM_eq_monadLift

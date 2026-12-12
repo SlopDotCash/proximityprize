@@ -67,7 +67,7 @@ def fsChallengeQueryImplState {Statement : Type} {n : ℕ} {pSpec : ProtocolSpec
     [∀ i, SampleableType (pSpec.Challenge i)] :
     QueryImpl (fsChallengeOracle Statement pSpec)
       (StateT (QueryImpl (fsChallengeOracle Statement pSpec) Id) ProbComp) :=
-  fun | ⟨i, t⟩ => fun f => pure (f ⟨i, t⟩, f)
+  ⟨fun | ⟨i, t⟩ => fun f => pure (f ⟨i, t⟩, f)⟩
 
 /-- The FS-state implementation is definitionally the usual cached slow-Fiat-Shamir query
 implementation after fixing the target state type to the Fiat-Shamir oracle alias. -/
@@ -875,9 +875,9 @@ theorem fiatShamirAdversary_runCollapse
     StateT.run_pure_some_bind_map, Option.map_comp_lambda, simulateQ_map_monadLift_getM_run,
     optionT_run_simulateQ_liftquery, OptionT.run_monadLift]
   have hVerify (td : pSpec.FullTranscript) :
-      simulateQ impl (OptionT.run (simulateQ (fun t : oSpec.Domain =>
+      simulateQ impl (OptionT.run (simulateQ ⟨fun t : oSpec.Domain =>
           (liftM (OracleSpec.query (spec := oSpec) t) :
-            OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) (oSpec.Range t)))
+            OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) (oSpec.Range t))⟩
           (V.verify stmtIn td))) =
         simulateQ impl (liftM (V.verify stmtIn td).run) := by
     congr 1
@@ -974,9 +974,9 @@ theorem fiatShamir_soundnessTransferResidual_canonical
         simulateQ
           (fiatShamirCoupledQueryImpl
             (oSpec := oSpec) (pSpec := pSpec) (StmtIn := StmtIn) srImpl)
-          (OptionT.run (simulateQ (fun t : oSpec.Domain =>
+          (OptionT.run (simulateQ ⟨fun t : oSpec.Domain =>
             (monadLift (OracleSpec.query (spec := oSpec) t) :
-              OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) (oSpec.Range t)))
+              OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) (oSpec.Range t))⟩
             (V.verify stmtIn transcript))))
     (oc := fun proofState table => do
       let ctxOut ← StateT.run (simulateQ
@@ -1022,9 +1022,9 @@ theorem fiatShamir_soundnessTransferResidual_canonical
           simulateQ
             (fiatShamirCoupledQueryImpl
               (oSpec := oSpec) (pSpec := pSpec) (StmtIn := StmtIn) srImpl)
-            (OptionT.run (simulateQ (fun t : oSpec.Domain =>
+            (OptionT.run (simulateQ ⟨fun t : oSpec.Domain =>
               (monadLift (OracleSpec.query (spec := oSpec) t) :
-                OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) (oSpec.Range t)))
+                OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) (oSpec.Range t))⟩
               (V.verify stmtIn transcript))))
       (oc := fun _ctxOut table => do
         let transcript ← StateT.run (simulateQ
@@ -1062,9 +1062,9 @@ theorem fiatShamir_soundnessTransferResidual_canonical
           simulateQ
             (fiatShamirCoupledQueryImpl
               (oSpec := oSpec) (pSpec := pSpec) (StmtIn := StmtIn) srImpl)
-            (OptionT.run (simulateQ (fun t : oSpec.Domain =>
+            (OptionT.run (simulateQ ⟨fun t : oSpec.Domain =>
               (monadLift (OracleSpec.query (spec := oSpec) t) :
-                OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) (oSpec.Range t)))
+                OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) (oSpec.Range t))⟩
               (V.verify stmtIn transcript))))
       (oc := fun transcript table => do
         (fun a : Option StmtOut × QueryImpl (fsChallengeOracle StmtIn pSpec) Id =>
@@ -1092,9 +1092,9 @@ theorem fiatShamir_soundnessTransferResidual_canonical
         (simulateQ
             (fiatShamirCoupledQueryImpl
               (oSpec := oSpec) (pSpec := pSpec) (StmtIn := StmtIn) srImpl)
-            (OptionT.run (simulateQ (fun t : oSpec.Domain =>
+            (OptionT.run (simulateQ ⟨fun t : oSpec.Domain =>
               (monadLift (OracleSpec.query (spec := oSpec) t) :
-                OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) (oSpec.Range t)))
+                OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) (oSpec.Range t))⟩
               (V.verify stmtIn transcript))) :
           StateT (QueryImpl (fsChallengeOracle StmtIn pSpec) Id) ProbComp (Option StmtOut)) =
           (simulateQ
@@ -1112,9 +1112,9 @@ theorem fiatShamir_soundnessTransferResidual_canonical
           (mx := simulateQ
             (fiatShamirCoupledQueryImpl
               (oSpec := oSpec) (pSpec := pSpec) (StmtIn := StmtIn) srImpl)
-            (OptionT.run (simulateQ (fun t : oSpec.Domain =>
+            (OptionT.run (simulateQ ⟨fun t : oSpec.Domain =>
               (monadLift (OracleSpec.query (spec := oSpec) t) :
-                OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) (oSpec.Range t)))
+                OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) (oSpec.Range t))⟩
               (V.verify stmtIn transcript))))
           (s := table''')))
     )
