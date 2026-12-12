@@ -138,14 +138,32 @@ WRAPPED_NAME_KINDS = {
     "class inductive", "opaque", "axiom",
 }
 
-NAMESPACE_RE = re.compile(r"^\s*namespace\s+([A-Za-z_][\w.]*)(?:\s+--.*)?\s*$")
+# Scope names are Lean names like declaration names: a component may be
+# guillemet-quoted (`namespace «Foo Bar»`, `namespace Foo.«a.b»`) or start
+# with a Unicode letter (`namespace 𝒟`). An ASCII-only pattern silently
+# dropped such a scope, so every declaration inside it was catalogued
+# under the wrong (empty) namespace.
+NAMESPACE_RE = re.compile(
+    r"^\s*namespace\s+(" + DECL_NAME_RE + r")(?:\s+--.*)?\s*$"
+)
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`.
 SECTION_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
-    r"section(?:\s+([A-Za-z_][\w.]*))?(?:\s+--.*)?\s*$"
+    r"section(?:\s+(" + DECL_NAME_RE + r"))?(?:\s+--.*)?\s*$"
 )
-END_RE = re.compile(r"^\s*end(?:\s+([A-Za-z_][\w.]*))?(?:\s+--.*)?\s*$")
+END_RE = re.compile(
+    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?(?:\s+--.*)?\s*$"
+)
+
+
+def _name_components(name: str) -> list[str]:
+    """Components of a Lean name, unquoted like declaration names.
+
+    Splitting on every dot would break a quoted component that contains
+    one (`Foo.«a.b»` is two components, not three).
+    """
+    return [_unquote_name(comp) for comp in re.findall(_DECL_COMP_RE, name)]
 # A `mutual` block is closed by a bare `end`, like a section. It carries no
 # name, so it is tracked on the scope stack only so its closing `end` pops
 # the block instead of the enclosing namespace.
@@ -339,12 +357,15 @@ def parse_file(path: Path) -> list[dict]:
         if m_ns:
             # A compound namespace opens nested scopes: `namespace Foo.Bar`
             # can be closed by `end Bar` (leaving Foo) or by `end Foo.Bar`.
-            stack.extend(("ns", part) for part in m_ns.group(1).split("."))
+            stack.extend(("ns", part) for part in _name_components(m_ns.group(1)))
             pending_doc = ""
             continue
         m_sec = SECTION_RE.match(raw)
         if m_sec:
-            stack.append(("section", m_sec.group(1) or ""))
+            label = m_sec.group(1)
+            stack.append(
+                ("section", ".".join(_name_components(label)) if label else "")
+            )
             pending_doc = ""
             continue
         m_mut = MUTUAL_RE.match(raw)
@@ -360,8 +381,13 @@ def parse_file(path: Path) -> list[dict]:
                 # regardless of kind. (Lean is permissive: `end Foo` will
                 # close a section labelled `Foo` or a namespace `Foo`, and
                 # `end Foo.Bar` closes both nested namespace scopes.)
-                parts = label.split(".")
+                parts = _name_components(label)
                 while stack:
+                    # A section label is one stack entry even when dotted,
+                    # a compound namespace is one entry per component.
+                    if stack[-1][1] == ".".join(parts):
+                        stack.pop()
+                        break
                     top = [name for _kind, name in stack[-len(parts):]]
                     if top == parts:
                         del stack[-len(parts):]
