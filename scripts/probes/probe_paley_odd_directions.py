@@ -69,6 +69,61 @@ def check_grid(p, grid):
     return D-1-m
 
 
+def equality_cases():
+    """Check both binary codes, every odd projection and the mixed coefficients."""
+    examples = {7: [1, 2, 4], 17: [0, 1, 4, 13, 16],
+                31: [0, 1, 3, 5, 13, 15, 25],
+                71: [0, 1, 5, 7, 23, 25, 33, 35, 44, 54, 57]}
+    directions = 0
+    for p, S in examples.items():
+        s, h = len(S), p//2
+        r = (s*s-p)//2
+        require((s+1)**2 == 2*p+2 and s == len(set(S)), ("equality", p))
+        word, ones = mask(S), (1 << p)-1
+        image = apply(adjacency(p), word)
+        require(image == (ones if h % 2 else 0) if p == 71 else
+                image ^ word == (0 if h % 2 else ones), ("code", p))
+        check_grid(p, list(product(S, repeat=2)))
+        directions += p*h
+        # Multiply the linear factors and take the unique square root degree by degree.
+        n = 2*h
+        F = [[0]*n for _ in range(n)]
+        F[0][0] = 1
+        for x, y in product(S, repeat=2):
+            for d in range(n-1, 0, -1):
+                for i in range(d+1):
+                    j = d-i
+                    F[i][j] = (F[i][j] - (x*F[i-1][j] if i else 0)
+                               - (y*F[i][j-1] if j else 0)) % p
+        C = [[0]*n for _ in range(n)]
+        for d in range(1, n):
+            for i in range(d+1):
+                j = d-i
+                lower = sum(C[a][b]*C[i-a][j-b] for a in range(i+1) for b in range(j+1))
+                C[i][j] = (F[i][j]-lower)*(h+1) % p
+                if i < h and j < h and d > r:
+                    require(C[i][j] == 0, ("mixed gap", p, i, j))
+        require(C[h][0] != 0, ("leading term", p))
+        for k in range(h):
+            require(C[h+k][0] == C[k][h] == C[h][k], ("ends", p, k))
+    print(f"Equality witnesses at {list(examples)}, {directions} odd projection counts")
+
+
+def split_products(p, distance):
+    """Every root set with size strictly below the minimum distance."""
+    A, ones = adjacency(p), (1 << p)-1
+    count = 0
+    for k in range(1, distance):
+        for E in combinations(range(p), k):
+            f = mask(E)
+            outside = ones ^ f
+            parity = (apply(A, f) & outside).bit_count()
+            trace = abs(p-k-2*parity)
+            require(trace <= p-2*distance-k % 2, ("trace", p, E, trace))
+            count += 1
+    print(f"p={p} split products={count}")
+
+
 def binary(p):
     A = adjacency(p)
     one = (1 << p)-1
@@ -171,6 +226,9 @@ def small_point_sets():
 
 if __name__ == "__main__":
     small_point_sets()
+    equality_cases()
+    for prime, distance in ((7, 3), (17, 5), (23, 7), (31, 7)):
+        split_products(prime, distance)
     for prime, witness in ((7, [0, 1, 5]), (17, [0, 1, 4, 5, 11]),
                            (31, [0, 1, 2, 18, 21, 26, 27])):
         require(binary(prime) == len(witness), ("witness size", prime))

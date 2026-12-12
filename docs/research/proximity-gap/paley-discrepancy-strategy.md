@@ -98,7 +98,7 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Proposal.** Replace a large Walsh coefficient by an exact relation over a binary quadratic residue code. Convolving a word with its nonsquare dilate forces every projection in half the directions to have odd counts. The reversed polynomial of a grid then has a square quotient. This halves the degree one needs to compare against the number of directions.
 
-**Outcome.** The [projection argument](paley-local-degree.md) improves the leading square-root constant for the minimum distance of the prime-length binary codes to $\sqrt2$. Using three colors gives a corresponding $\sqrt3$ for the quaternary codes in the other two prime classes. An arbitrary biased real sign matrix has no known implication of this kind for the convolution parity. The improvement applies to the coding and local-degree questions.
+**Outcome.** The [projection argument](paley-local-degree.md) improves the leading square-root constant for the minimum distance of the prime-length binary codes to $\sqrt2$. Using three colors gives a corresponding $\sqrt3$ for the quaternary codes in the other two prime classes. Keeping the mixed coefficients past the interpolation gap [classifies equality and bounds complete split character sums](paley-odd-equality.md). The latter bound still allows all of a small prescribed set of rows to have the same sign. An arbitrary biased real sign matrix has no known implication of this kind for the convolution parity. The improvement applies to the coding and local-degree questions.
 
 ## The remaining mathematical question
 

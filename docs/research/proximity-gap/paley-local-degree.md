@@ -4,7 +4,7 @@ Let $d_p$ denote the minimum Hamming distance of either binary quadratic residue
 $$
                          \boxed{(d_p+1)^2\ \ge\ 2p+2.}                  \tag{1}
 $$
-This gives a factor $\sqrt2$ in the leading constant of the square-root bound. Equality occurs at $p=7,17,31$.
+This gives a factor $\sqrt2$ in the leading constant of the square-root bound. The [classification of equality](paley-odd-equality.md) gives precisely $p=7,17,31,71$.
 
 For a prime $p\equiv1\bmod4$ let $P_p$ denote the Paley graph on $\mathbb F_p$, with distinct vertices adjacent when their difference is a square. Its local minimum degree $\delta_{\rm loc}$ is the smallest vertex degree in any graph obtained by a sequence of local complementations, including the empty sequence. Write $s_p=\delta_{\rm loc}(P_p)+1$. Then
 $$
