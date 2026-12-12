@@ -132,6 +132,21 @@ theorem partitionProd_guard_eq_of_ne_indiscrete (x₀ : F) (R : F[X][X][Y])
   partitionProd_guard_eq H x₀ R hHyp t 0 lam
     ((partition_notMem_succ_iff_ne_indiscrete t lam).2 hne)
 
+-- Work with the canonical quotient ring instances for the additive part of the
+-- embedding, independently of the field structure on the target.
+section
+omit [Fact (Irreducible H)] [Fact (0 < H.natDegree)]
+
+private theorem embed_neg (x : 𝒪 H) :
+    embeddingOf𝒪Into𝕃 H (-x) = -embeddingOf𝒪Into𝕃 H x :=
+  map_neg (embeddingOf𝒪Into𝕃 H) x
+
+private theorem embed_sum {ι : Type} (s : Finset ι) (g : ι → 𝒪 H) :
+    embeddingOf𝒪Into𝕃 H (∑ i ∈ s, g i) = ∑ i ∈ s, embeddingOf𝒪Into𝕃 H (g i) :=
+  map_sum (embeddingOf𝒪Into𝕃 H) g s
+
+end
+
 /-- **Embedding of the `(A.1)` recursion `βHensel (t+1)` into `𝕃 H`.**  Pushes the ring
 homomorphism `embeddingOf𝒪Into𝕃` through `βHensel_succ` (sum, negation, products, powers) and
 discharges the guard via `partitionProd_guard_eq`, giving the `(i₁,λ)` sum with the partition
@@ -145,66 +160,9 @@ theorem embed_βHensel_succ (x₀ : F) (R : F[X][X][Y]) (hHyp : ClaimA2.Hypothes
               * embeddingOf𝒪Into𝕃 H (ClaimA2.ξ x₀ R H hHyp) ^ (2 * i1 + sigmaLambda lam - 2)
               * embeddingOf𝒪Into𝕃 H (B_coeff H x₀ R i1 lam)
               * embeddingOf𝒪Into𝕃 H (partitionProd lam (βHensel H x₀ R hHyp)) := by
-  rw [βHensel_succ]
-  rw [map_neg]
-  rw [show
-    (embeddingOf𝒪Into𝕃 H)
-        (∑ i1 ∈ Finset.range (t + 2),
-          ∑ lam ∈ (Finset.univ : Finset (Nat.Partition (t + 1 - i1))).filter
-                    (fun lam => (t + 1) ∉ lam.parts),
-            (W𝒪 H) ^ (i1 + deltaSave i1 - 1)
-              * (ClaimA2.ξ x₀ R H hHyp) ^ (2 * i1 + sigmaLambda lam - 2)
-              * B_coeff H x₀ R i1 lam
-              * partitionProd lam
-                  (fun l => if _h : l < t + 1 then βHensel H x₀ R hHyp l else 0))
-      = ∑ i1 ∈ Finset.range (t + 2),
-          (embeddingOf𝒪Into𝕃 H)
-            (∑ lam ∈ (Finset.univ : Finset (Nat.Partition (t + 1 - i1))).filter
-                      (fun lam => (t + 1) ∉ lam.parts),
-              (W𝒪 H) ^ (i1 + deltaSave i1 - 1)
-                * (ClaimA2.ξ x₀ R H hHyp) ^ (2 * i1 + sigmaLambda lam - 2)
-                * B_coeff H x₀ R i1 lam
-                * partitionProd lam
-                    (fun l => if _h : l < t + 1 then βHensel H x₀ R hHyp l else 0)) by
-    change (embeddingOf𝒪Into𝕃 H).toAddMonoidHom
-        (∑ i1 ∈ Finset.range (t + 2),
-          ∑ lam ∈ (Finset.univ : Finset (Nat.Partition (t + 1 - i1))).filter
-                    (fun lam => (t + 1) ∉ lam.parts),
-            (W𝒪 H) ^ (i1 + deltaSave i1 - 1)
-              * (ClaimA2.ξ x₀ R H hHyp) ^ (2 * i1 + sigmaLambda lam - 2)
-              * B_coeff H x₀ R i1 lam
-              * partitionProd lam
-                  (fun l => if _h : l < t + 1 then βHensel H x₀ R hHyp l else 0))
-      = _
-    simp]
+  rw [βHensel_succ, embed_neg, embed_sum]
   refine congrArg Neg.neg (Finset.sum_congr rfl (fun i1 _ => ?_))
-  rw [show
-    (embeddingOf𝒪Into𝕃 H)
-        (∑ lam ∈ (Finset.univ : Finset (Nat.Partition (t + 1 - i1))).filter
-                  (fun lam => (t + 1) ∉ lam.parts),
-          (W𝒪 H) ^ (i1 + deltaSave i1 - 1)
-            * (ClaimA2.ξ x₀ R H hHyp) ^ (2 * i1 + sigmaLambda lam - 2)
-            * B_coeff H x₀ R i1 lam
-            * partitionProd lam
-                (fun l => if _h : l < t + 1 then βHensel H x₀ R hHyp l else 0))
-      = ∑ lam ∈ (Finset.univ : Finset (Nat.Partition (t + 1 - i1))).filter
-                  (fun lam => (t + 1) ∉ lam.parts),
-          (embeddingOf𝒪Into𝕃 H)
-            ((W𝒪 H) ^ (i1 + deltaSave i1 - 1)
-              * (ClaimA2.ξ x₀ R H hHyp) ^ (2 * i1 + sigmaLambda lam - 2)
-              * B_coeff H x₀ R i1 lam
-              * partitionProd lam
-                  (fun l => if _h : l < t + 1 then βHensel H x₀ R hHyp l else 0)) by
-    change (embeddingOf𝒪Into𝕃 H).toAddMonoidHom
-        (∑ lam ∈ (Finset.univ : Finset (Nat.Partition (t + 1 - i1))).filter
-                  (fun lam => (t + 1) ∉ lam.parts),
-          (W𝒪 H) ^ (i1 + deltaSave i1 - 1)
-            * (ClaimA2.ξ x₀ R H hHyp) ^ (2 * i1 + sigmaLambda lam - 2)
-            * B_coeff H x₀ R i1 lam
-            * partitionProd lam
-                (fun l => if _h : l < t + 1 then βHensel H x₀ R hHyp l else 0))
-      = _
-    simp]
+  rw [embed_sum]
   refine Finset.sum_congr rfl (fun lam hlam => ?_)
   rw [partitionProd_guard_eq H x₀ R hHyp t i1 lam (Finset.mem_filter.mp hlam).2]
   simp only [map_mul, map_pow]
