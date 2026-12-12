@@ -407,6 +407,56 @@ class NonDirectoryLockPath(unittest.TestCase):
         self.run_with_blocked_path(block)
 
 
+class SlotWaitTimeout(unittest.TestCase):
+    def test_occupied_slot_times_out_instead_of_hanging(self):
+        # LAKE_LOCKED_TIMEOUT_SECS bounded only the checkout-lock wait;
+        # the machine-wide slot wait looped forever, holding the checkout
+        # lock, when every slot was held by a live owner.
+        with tempfile.TemporaryDirectory(prefix="lake-lock-slot-") as tmp:
+            root = Path(tmp)
+            checkout = root / "checkout"
+            checkout.mkdir()
+            subprocess.run(["git", "init", "-q", str(checkout)], check=True)
+            binaries = root / "bin"
+            binaries.mkdir()
+            fake_lake = binaries / "lake"
+            fake_lake.write_text("#!/bin/sh\ntouch \"$FAKE_LAKE_RAN\"\n", encoding="utf-8")
+            fake_lake.chmod(0o755)
+            slot = root / "slots" / "slot-1"
+            slot.mkdir(parents=True)
+            (slot / "owner").write_text(f"{os.getpid()} test holder\n", encoding="utf-8")
+            (slot / "heartbeat").write_text(str(int(time.time())), encoding="utf-8")
+            env = {
+                **os.environ,
+                "PATH": str(binaries) + os.pathsep + os.environ["PATH"],
+                "FAKE_LAKE_RAN": str(root / "lake-ran"),
+                "LAKE_LOCKED_DISABLE": "0",
+                "LAKE_LOCKED_SLOTS": "1",
+                "LAKE_LOCKED_SLOT_DIR": str(root / "slots"),
+                "LAKE_LOCKED_HEARTBEAT_SECS": "1",
+                "LAKE_LOCKED_TIMEOUT_SECS": "1",
+            }
+            log = (root / "wrapper.log").open("w")
+            process = subprocess.Popen(
+                ["bash", str(WRAPPER), "--version"], cwd=checkout, env=env,
+                stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
+            )
+            try:
+                status = process.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait()
+                self.fail("slot wait hung past LAKE_LOCKED_TIMEOUT_SECS")
+            finally:
+                log.close()
+            self.assertEqual(status, 75, (root / "wrapper.log").read_text(encoding="utf-8"))
+            self.assertIn("timed out", (root / "wrapper.log").read_text(encoding="utf-8"))
+            self.assertFalse((root / "lake-ran").exists(), "lake ran without a slot")
+            self.assertFalse((checkout / ".lake" / "agent-build.lock").exists(),
+                             "checkout lock not released on slot timeout")
+            self.assertTrue(slot.is_dir(), "the holder's slot must be left in place")
+
+
 class StaleLockStealRace(unittest.TestCase):
     def test_two_waiters_stealing_one_stale_lock_stay_serialized(self):
         # Both waiters pass the stale check on the same dead lock. The steal
