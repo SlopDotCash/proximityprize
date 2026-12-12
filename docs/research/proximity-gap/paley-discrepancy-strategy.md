@@ -250,6 +250,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [The intersection is completely accounted for](paley-jet-area.md). Its local lengths are explicit quartics in the absolute character sums, and all its points are rational. A plane curve of degree $L$ captures at most $O(Lp|A|)$ in squared sums. For all pairs of a small prescribed partner this still allows full bias. Prescribed pair contacts alone admit arbitrary sign tables by interpolation.
 
+### 38. Erase every target pair
+
+**Proposal.** Construct a coprime polynomial at the least possible degree by using the product of the two shifted powers in a single interpolation block. Exhaust the intersection estimate on each component separately, then test whether the estimate survives after omitting all target conditions.
+
+**Outcome.** [The component argument](paley-jet-companion.md) gives uniqueness even after erasing the prescribed square for sets of comparable size $p^\beta$, $0<\beta<1/5$, for large primes. The missing implication is a quantitative one. Determining the trace from other contacts supplies no upper bound on that trace by itself.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

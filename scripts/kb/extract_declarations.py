@@ -63,7 +63,8 @@ import re
 
 DECL_KINDS = (
     "theorem", "lemma", "def", "abbrev", "alias", "structure",
-    "inductive", "instance", "class", "class inductive", "opaque", "axiom",
+    "inductive", "coinductive", "instance", "class", "class inductive",
+    "opaque", "axiom",
 )
 
 # Match a declaration opener, optionally preceded by attributes / modifiers.
@@ -80,17 +81,28 @@ DECL_KINDS = (
 # `scripts/forbidden_tokens.py`) rather than letting a plain identifier
 # swallow dots: otherwise `«foo».bar` would capture only `«foo»` and
 # `Foo.«public»` would capture `Foo.` with a literal trailing dot.
-_DECL_COMP_RE = r"(?:[A-Za-z_][\w']*|[^\W\d_][\w']*|«[^»]+»)"
+_DECL_COMP_RE = r"(?:[A-Za-z_][\w'!?]*|[^\W\d_][\w'!?]*|«[^»]+»)"
 DECL_NAME_RE = _DECL_COMP_RE + r"(?:\." + _DECL_COMP_RE + r")*"
+# One attribute: the body may contain string/char literals (a `]` inside
+# one is text, not the close) and one level of nested brackets, as in
+# `@[foo [1, 2]]`. Ending the attribute at the first `]` made the whole
+# declaration line match nothing, so the declaration was missing from
+# the catalog entirely.
+_ATTRIBUTE_RE = (
+    r"@\[(?:[^\[\]\"]|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])'"
+    r"|\[(?:[^\[\]\"]|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])')*\])*\]"
+)
 DECL_RE = re.compile(
     r"""^
         (?P<indent>\s*)
-        (?:@\[(?:[^\]"]|"(?:\\.|[^"\\])*")*\]\s*)*
+        (?:""" + _ATTRIBUTE_RE + r"""\s*)*
+        (?:(?:omit|include|open|set_option|variable)\b.*?\bin\s+
+         (?:""" + _ATTRIBUTE_RE + r"""\s*)*)?
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
          |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
         (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
-                 |instance|class|opaque|axiom)
-        (?![A-Za-z0-9_'])
+                 |coinductive|instance|class|opaque|axiom)
+        (?![A-Za-z0-9_'!?])
         (?:\s+(?P<name>"""
     + DECL_NAME_RE
     + r"""))?
@@ -107,7 +119,7 @@ WRAPPED_NAME_RE = re.compile(r"^\s*(?P<name>" + DECL_NAME_RE + r")(?P<tail>.*)$"
 # `scripts/forbidden_tokens.py`, but in this module's broader identifier
 # model (any Unicode letter, as in #889 — e.g. `𝒟_Σ`, whose `Σ` Lean's
 # `isIdRest` excludes), so `«𝒟_Σ»` still records as `𝒟_Σ`.
-_PLAIN_IDENT_RE = re.compile(r"(?:[A-Za-z_][\w']*|[^\W\d_][\w']*)")
+_PLAIN_IDENT_RE = re.compile(r"(?:[A-Za-z_][\w'!?]*|[^\W\d_][\w'!?]*)")
 
 
 def _unquote_name(name: str) -> str:
@@ -134,8 +146,9 @@ def _unquote_name(name: str) -> str:
 
     return ".".join(unquote(comp) for comp in re.findall(_DECL_COMP_RE, name))
 WRAPPED_NAME_KINDS = {
+    "coinductive",
     "theorem", "lemma", "def", "abbrev", "alias", "structure", "inductive",
-    "class inductive", "opaque", "axiom",
+    "class", "class inductive", "instance", "opaque", "axiom",
 }
 
 # Scope names are Lean names like declaration names: a component may be
@@ -149,7 +162,7 @@ NAMESPACE_RE = re.compile(
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`.
 SECTION_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
+    r"^\s*(?:" + _ATTRIBUTE_RE + r"\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
     r"section(?:\s+(" + DECL_NAME_RE + r"))?(?:\s+--.*)?\s*$"
 )
 END_RE = re.compile(
@@ -265,9 +278,20 @@ def parse_file(path: Path) -> list[dict]:
         """Return a declaration name wrapped onto the next source line, if any."""
         if kind not in WRAPPED_NAME_KINDS or line_index >= len(lines):
             return None
-        raw_next = lines[line_index]
-        if not raw_next.startswith((" ", "\t")):
+        # Blank lines and `--` comment lines may sit between the kind and
+        # its wrapped name; skip them instead of giving up on the name.
+        while line_index < len(lines) and (
+            not lines[line_index].strip()
+            or lines[line_index].strip().startswith("--")
+        ):
+            line_index += 1
+        if line_index >= len(lines):
             return None
+        raw_next = lines[line_index]
+        # The wrapped name may sit at column 0 (`theorem\nfoo : ...` is
+        # valid Lean); requiring indentation catalogued it as anonymous.
+        # The header-starter checks below, plus the keyword guard, keep a
+        # following command from being swallowed as the name.
         stripped = raw_next.strip()
         if not stripped or stripped.startswith(("--", "/-", "@[", ":=", "where")):
             return None
@@ -275,6 +299,12 @@ def parse_file(path: Path) -> list[dict]:
         if not m_name:
             return None
         name = m_name.group("name")
+        if name in DECL_KINDS or name in {
+            "namespace", "section", "end", "mutual", "private", "protected",
+            "public", "noncomputable", "meta", "partial", "local", "scoped",
+            "unsafe", "nonrec",
+        }:
+            return None
         tail = m_name.group("tail").strip()
         header_starters = ("(", "{", "[", ":", ":=", "where")
         if tail:
@@ -283,13 +313,30 @@ def parse_file(path: Path) -> list[dict]:
         elif line_index + 1 >= len(lines):
             return None
         else:
-            raw_after_name = lines[line_index + 1]
-            if not raw_after_name.startswith((" ", "\t")):
-                return None
-            after_name = raw_after_name.strip()
+            after_name = lines[line_index + 1].strip()
             if not after_name.startswith(header_starters):
                 return None
         return name, tail
+
+    def code_after_comment(raw: str, abs_start: int) -> str | None:
+        """Remainder of this line after a leading comment, if any.
+
+        `/- note -/ def foo := 1` is a declaration, and a multi-line
+        comment closing as `-/ def foo` likewise; the comment mask marks
+        exactly where the comment ends (nesting included). Stops at the
+        next comment/docstring segment too (`/- note -/ /-- doc -/ def`),
+        so the caller can process that segment instead of skipping it.
+        """
+        in_gap = False
+        for offset, char in enumerate(raw):
+            masked = comment[abs_start + offset] == 1
+            if not masked:
+                if not char.isspace():
+                    return raw[offset:]
+                in_gap = True
+            elif in_gap:
+                return raw[offset:]
+        return None
 
     span_index = 0
     for idx, raw in enumerate(lines, start=1):
@@ -308,48 +355,58 @@ def parse_file(path: Path) -> list[dict]:
         # non-whitespace character sits inside a comment. The lexer's mask
         # handles nesting and ignores `/-` inside string literals.
         started_in_comment = line_start > 0 and comment[line_start - 1] == 1
-        first_non_ws = line_start + (len(raw) - len(raw.lstrip()))
-        in_comment = bool(raw.strip()) and comment[first_non_ws] == 1
-        # Track docstring buffer. A declaration may share the line the
-        # docstring closes on (`/-- doc -/ def foo := 1` is valid Lean), so
-        # whatever follows the closing `-/` falls through as code below
-        # instead of being discarded with the comment.
-        consumed = 0
-        if in_doc:
-            close, doc_depth = _docstring_close(raw, doc_depth)
-            if close == -1:
-                doc_buf.append(raw)
-                continue
-            doc_buf.append(raw[: close + 2])
-            pending_doc = "\n".join(doc_buf)
-            doc_buf = []
-            in_doc = False
-            consumed = close + 2
-        elif started_in_comment:
-            # Prose inside a block comment (including a /-- opener nested
-            # in one): not a docstring, namespace, section, end, or
-            # declaration.
-            continue
-        elif DOCSTRING_OPEN_RE.match(raw):
-            close, doc_depth = _docstring_close(raw, 0)
-            if close == -1:
-                doc_buf = [raw]
-                in_doc = True
-                continue
-            pending_doc = raw[: close + 2]
-            consumed = close + 2
-        if consumed:
-            # Re-examine only the code after the docstring's closing `-/`.
-            raw = raw[consumed:]
+        abs_start = line_start
+        # Strip leading comment/docstring segments until live code (or
+        # nothing) remains: a declaration may share the line a docstring
+        # or block comment closes on (`/-- doc -/ def foo`,
+        # `/- note -/ def foo`, `-/ def foo` are all valid Lean), and
+        # segments may chain (`/- note -/ /-- doc -/ def foo`).
+        skip_line = False
+        while True:
             if not raw.strip():
-                continue
-            first_non_ws = line_start + consumed + (len(raw) - len(raw.lstrip()))
+                skip_line = True
+                break
+            first_non_ws = abs_start + (len(raw) - len(raw.lstrip()))
             in_comment = comment[first_non_ws] == 1
-        if in_comment:
-            # A comment opens on this line before any code: a pure comment
-            # line, or code after a `-/` that the anchored command regexes
-            # below cannot match anyway. Either way nothing here is a live
-            # command, and the line must not drop a pending docstring.
+            if in_doc:
+                close, doc_depth = _docstring_close(raw, doc_depth)
+                if close == -1:
+                    doc_buf.append(raw)
+                    skip_line = True
+                    break
+                doc_buf.append(raw[: close + 2])
+                pending_doc = "\n".join(doc_buf)
+                doc_buf = []
+                in_doc = False
+                raw = raw[close + 2:]
+                abs_start += close + 2
+                started_in_comment = False
+                continue
+            if not started_in_comment and DOCSTRING_OPEN_RE.match(raw):
+                close, doc_depth = _docstring_close(raw, 0)
+                if close == -1:
+                    doc_buf = [raw]
+                    in_doc = True
+                    skip_line = True
+                    break
+                pending_doc = raw[: close + 2]
+                raw = raw[close + 2:]
+                abs_start += close + 2
+                continue
+            if started_in_comment or in_comment:
+                # Prose inside a block comment (including a /-- opener
+                # nested in one) is not code, but what follows the
+                # comment's close on this line is.
+                suffix = code_after_comment(raw, abs_start)
+                if suffix is None:
+                    skip_line = True
+                    break
+                abs_start += len(raw) - len(suffix)
+                raw = suffix
+                started_in_comment = False
+                continue
+            break
+        if skip_line:
             continue
 
         # Track namespace / section / end.
@@ -357,7 +414,15 @@ def parse_file(path: Path) -> list[dict]:
         if m_ns:
             # A compound namespace opens nested scopes: `namespace Foo.Bar`
             # can be closed by `end Bar` (leaving Foo) or by `end Foo.Bar`.
-            stack.extend(("ns", part) for part in _name_components(m_ns.group(1)))
+            parts = _name_components(m_ns.group(1))
+            if parts[:1] == ["_root_"] and not any(
+                kind == "ns" for kind, _name in stack
+            ):
+                # At the top level `namespace _root_.Foo` opens `Foo`:
+                # `_root_` is the root marker, not a namespace component
+                # (inside another namespace it stays a literal component).
+                parts = parts[1:]
+            stack.extend(("ns", part) for part in parts)
             pending_doc = ""
             continue
         m_sec = SECTION_RE.match(raw)
@@ -403,15 +468,43 @@ def parse_file(path: Path) -> list[dict]:
                 # `instance (priority := 100) myInst : Foo` names the
                 # instance after the priority clause; recording it as
                 # anonymous loses the name every reference uses.
-                m_prio = re.match(
-                    r"\(priority\s*:=\s*[^)]*\)\s*(" + DECL_NAME_RE + r")",
-                    tail,
+                # The priority expression may itself nest parentheses
+                # (`(priority := (100))`, `(priority := 100 + (2))`); a
+                # `[^)]*` scan stops at the inner `)` and the instance is
+                # then recorded as anonymous. Walk to the matching close.
+                depth = 0
+                close = -1
+                for pos, char in enumerate(tail):
+                    if char == "(":
+                        depth += 1
+                    elif char == ")":
+                        depth -= 1
+                        if depth == 0:
+                            close = pos
+                            break
+                m_prio = (
+                    re.match(r"\s*(" + DECL_NAME_RE + r")", tail[close + 1:])
+                    if close != -1
+                    else None
                 )
                 if m_prio:
                     name = _unquote_name(m_prio.group(1))
-                    tail_for_sig = (name + " " + tail[m_prio.end():].strip()).strip()
+                    rest = tail[close + 1 + m_prio.end():].strip()
+                    tail_for_sig = (name + " " + rest).strip()
+                elif close == len(tail) - 1:
+                    # The name may wrap to the next line after the priority
+                    # clause alone on this one.
+                    wrapped = wrapped_decl_name(idx, kind)
+                    if wrapped is not None:
+                        name, wrapped_tail = wrapped
+                        name = _unquote_name(name)
+                        tail_for_sig = (name + " " + wrapped_tail).strip()
             if name is None:
-                wrapped = wrapped_decl_name(idx, kind) if not tail else None
+                wrapped = (
+                    wrapped_decl_name(idx, kind)
+                    if not tail or tail.startswith("--")
+                    else None
+                )
                 if wrapped is None:
                     name = f"_anon_{kind}_{idx}"
                     tail_for_sig = raw.strip()
@@ -458,9 +551,17 @@ def lean_files_under(root: Path) -> list[Path]:
     scratch files that happen to exist in an agent checkout.
     """
 
+    # Resolve first: a root spelled through `..` segments (as
+    # `--root ../<repo>/ArkLib/...` produces) is lexically "inside" the
+    # repo, so git ls-files was handed a `../` pathspec and crashed.
+    root = root.resolve()
     try:
         root_rel = root.relative_to(REPO_ROOT)
     except ValueError:
+        # A single .lean file outside the repo is a root too; rglob on a
+        # file yields nothing, silently producing an empty catalog.
+        if root.is_file():
+            return [root] if root.suffix == ".lean" else []
         return sorted(root.rglob("*.lean"))
 
     result = subprocess.run(

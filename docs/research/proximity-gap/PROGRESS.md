@@ -1,5 +1,19 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Taylor ranks and the last factor in a list.**
+[Clipping the support](clipped-terminal.md), [sharing exceptional
+weight](conditional-eighth.md) and [keeping the last degree](last-degree-caps.md)
+raise the written first-failure lower bounds at rates $1/2,1/4,1/8,1/16$
+to **349,837,400 / 598,215,364 / 761,207,165 / 867,549,592** on every
+injective grid of length $2^{30}$ for primes $p\ge P_{\rm BLS}$ and
+positive width. A [determinant proof](all-order-taylor.md) gives the
+local Taylor rank at arbitrary derivative order. Lean proves a
+[simultaneous rank inequality](simultaneous-rank.md) from coefficient
+constraints and checks arithmetic on supplied inputs for the
+[half and quarter profiles](clipped-terminal.md) and earlier
+[low-rate profiles](discriminant-caps.md). Deriving the input ranks,
+losses and incidence estimates in Lean remains open.
+
 **2026-12-12 · Choosing supports for list decoding.**
 [Product-dependent supports](product-caps.md) raise the written
 first-failure floors to **349,663,887 / 598,100,512 / 760,891,128 /
@@ -236,7 +250,7 @@ An earlier step in the complex classification restricted the possible odd parts 
 
 On a complex grid of power-of-two roots of unity, a rational function with three disjoint fibers of $d$ distinct grid sites must have **odd part of $d$ at most nine**. This rules out all three production successor degrees in characteristic zero. It also applies on each named 128-site subgroup and to common labeled configurations on the two 256-site subgroups. Whether such fibers exist on the full named $2^{30}$-site grids remains open. [Dyadic descent and limits of finite-field transfer](dyadic-three-fiber-descent.md)
 
-At the first named quarter rate, let $E_4$ be the first error count witnessed by at most four collinear polynomial heads. The unrestricted MCA first failure is **either $E_4-1$ or $E_4$**. If the earlier count occurs, a three-head witness exists at $E_4$ and the common direction at $E_4-1$ has degree one. The value of $E_4$ is still unknown. [Reduction and arithmetic checks](quarter-mca-four-collinear.md) · [Lean support-packing inequalities](../../../ArkLib/Research/ProximityGap/Frontier/QuarterCollinearOutsiderPacking.lean)
+At the first named quarter rate, the [fourth-word reduction](quarter-fourth-word.md) gives an exact decision by three or four collinear heads through **474,924,268 errors**. If the unrestricted first failure precedes the [four-head first failure](quarter-mca-four-collinear.md), it does so by one error, requires a three-head score of **4 modulo 6** and has only one additional scalar. The proof gives a rank test for that scalar. Lean verifies the cancellation, overlap and numerical implications. The classification and reconstruction are written arguments, and the production rank search remains open.
 
 On the 128-site subgroups of the named fields, two disjoint fully split septics have no third fiber of size five. For sextics, a third fiber containing five sites must have six and be antipodal. Four sextics have at most **33** useful coincidences. Attainment would require a fourth word to meet each of three cubics in $X^2$ on five distinct sites. [Five-site enumeration and checked incidence pattern](mu128-five-site-pencils.md)
 
@@ -443,6 +457,7 @@ At the second production prime and length $2^{30}$, the written lower bounds on 
 | Paley signs after changing chart | For a fixed rational test with a mixed odd factor whose zero set moves under projectivities, the mean fourth power of the normalized weighted sum over charts is $O(1/n+1/\sqrt p)$ at minimum input size $n$. The weights may depend on the chart. The original difference is invariant up to vertex signs. The proof is written, with a finite translated-array theorem in Lean. | [Proof and obstruction](paley-rational-amplification.md) · [Nonlinear maps and higher moments](paley-rational-families.md) · [Adaptive trace](../../../ArkLib/Research/ProximityGap/Frontier/PaleyAdaptiveTrace.lean) · [Translated arrays](../../../ArkLib/Research/ProximityGap/Frontier/PaleyTranslatedArrays.lean) |
 | Paley minors and extremal sets | At size $n\sim\sqrt p$ for $p\equiv1\bmod4$, the singular proportion is at most $0.738152+o(1)$. A clique of size $n\ge6$ satisfies $2n^2-n+10\le p$. For $p\equiv3\bmod4$ the singular proportion has a positive lower bound if $n/\sqrt p\to c>\sqrt2$. These are written deductions with selected Lean lemmas. | [Sorted responses](paley-prefix-operator.md) · [Residual jets](paley-clique-residual-jets.md) · [Odd coefficients](paley-clique-odd-jets.md) · [Last three cases](paley-clique-short-quotient.md) · [Tournament cuts](paley-tournament-cuts.md) |
 | Odd projections and quadratic residue codes | The written binary distance bound is $(d+1)^2\ge2p+2$ for prime lengths $p\equiv\pm1\bmod8$, with [equality exactly at $7,17,31,71$](paley-odd-equality.md). For linear quaternary codes at $p\equiv\pm3\bmod8$ the [sharpened bound](paley-different-colors.md) is $(d+1)^2\ge3p+3$ except at $3,5,13$. These give bounds for the local minimum degree of Paley graphs. | [Proof and finite checks](paley-local-degree.md) |
+| Recovering Paley correlations on a prescribed square | For disjoint sources and targets of comparable size $p^\beta$, $0<\beta<1/5$, all contacts outside the distinct target pairs determine the two-block determinant up to scalar for large primes. A bound on the recovered orders remains open. Lean checks Frobenius permutation from both interpolation kernels. | [Companion and erasure proof](paley-jet-companion.md) |
 | Paley on arbitrary projective sources | Two complementary determinants meet only at rational squarefree quadratic forms with absolute character sum at least three. The written proof gives exact local lengths and a curve estimate. Lean verifies the polygon areas and both totals given the moment inputs. The bound on a sparse Cartesian family remains insufficient. | [Complementary determinants](paley-jet-area.md) |
 | Paley with number-field boxes | For balanced boxes from a fixed integral basis, the written product threshold is $mn\ge p^{1/2+\epsilon}$ against any polynomial-size partner. Varying fields and unequal lengths have an explicit multiplication-matrix cost. Lean verifies the two trace and reduction identities. | [Number-field packing](paley-field-packing.md) |
 | Paley interpolation and projective replication | Signed spaces for two columns recover absolute Gram entries. Spanning three or more can lose them all. Lean proves rigidity and a majority condition, with exact ranks checked separately. Sampling inside a hypothetical biased rectangle gives a written obstruction to adding full-block bounds. | [Shared spans](paley-shared-span.md) · [Weighted replication](paley-weighted-replication.md) |

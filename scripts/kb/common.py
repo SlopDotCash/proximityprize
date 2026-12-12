@@ -124,6 +124,12 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         # @article(key, ...). Requiring "{" silently dropped such entries.
         if i >= len(text) or text[i] not in "{(":
             continue
+        if not entry_type or not entry_type[0].isalpha():
+            # `@{k, ...}` / `@123{k, ...}` is not a BibTeX entry; it was
+            # catalogued with entry_type "" / "123" and exported as such.
+            raise ValueError(
+                f"BibTeX entry type missing or invalid: @{entry_type}{{...}}"
+            )
         closer = "}" if text[i] == "{" else ")"
         i += 1
         if entry_type in {"comment", "preamble", "string"}:
@@ -171,6 +177,12 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         key = text[key_start:i].strip()
         if i >= len(text):
             raise ValueError(f"Unterminated BibTeX entry: {key or '<missing key>'}")
+        if any(char in '{}()#%~\"' + "'" + '=' for char in key):
+            # BibTeX keys cannot contain braces/parens or the other
+            # structural characters. `ke{y}` otherwise ends the entry
+            # at the inner `}`, cataloguing a fieldless entry under a
+            # bogus key and silently dropping every real field.
+            raise ValueError(f"BibTeX key contains a structural character: {key!r}")
         if any(char.isspace() for char in key):
             # BibTeX keys cannot contain whitespace; cataloguing one
             # creates an entry no citation can ever name (the citation
@@ -276,7 +288,17 @@ def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[st
             i += 1
         name = body[name_start:i].strip().lower()
         if not name:
-            break
+            # A character that cannot start a field name (`;`, `!`, ...)
+            # is junk in the field list. Stopping here returned the
+            # fields parsed so far and silently dropped every following
+            # one, cataloguing the entry incomplete.
+            raise ValueError(
+                f"BibTeX field list contains junk: {body[i:i + 20]!r}")
+        if not name[0].isalpha():
+            # A field name is a name (title, year, ...); `123 = {x}` is
+            # not a field BibTeX would read, so cataloguing it as one
+            # exports a field no consumer can use.
+            raise ValueError(f"Invalid BibTeX field name: {name!r}")
 
         while i < len(body) and body[i].isspace():
             i += 1
@@ -336,6 +358,13 @@ def parse_bib_value(
             while i < len(text) and text[i] not in ",\n#":
                 i += 1
             part = text[part_start:i].strip()
+            if part and (any(char.isspace() for char in part) or part[0] in '={}"'):
+                # A bare BibTeX value is one token (a number or a @string
+                # macro name). `title = hello world` or `title == {A}`
+                # is a syntax error there; cataloguing the whole run as
+                # a literal title silently exports a value no BibTeX
+                # reader would produce.
+                raise ValueError(f"BibTeX bare value is not a single token: {part!r}")
             if not part:
                 # `title = ,` is not an empty title (that is `title = {}`);
                 # it is a syntax error BibTeX rejects.

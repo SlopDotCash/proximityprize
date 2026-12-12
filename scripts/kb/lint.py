@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 from common import (
     DEFAULT_BIB_PATH,
@@ -123,6 +125,40 @@ def strip_yaml_comment(value: str) -> str:
     return value
 
 
+def _split_yaml_field(line: str) -> tuple[str, str] | None:
+    """Split a top-level ``key: value`` line, honouring a quoted key.
+
+    YAML allows ``"bibkey": K`` and ``'bibkey': K``; the quoted spelling
+    names the same field as the plain one, so storing the key with its
+    quotes made lint report the bibkey missing/mismatched. A quoted key
+    may also contain ``": "`` itself, so the separator colon is the one
+    after the closing quote, not the first colon on the line.
+    """
+
+    if line[:1] in ("'", '"'):
+        quote = line[0]
+        index = 1
+        while index < len(line):
+            char = line[index]
+            if quote == '"' and char == "\\":
+                index += 2
+                continue
+            if char == quote:
+                if quote == "'" and line[index + 1 : index + 2] == "'":
+                    index += 2
+                    continue
+                rest = line[index + 1 :].lstrip()
+                if not rest.startswith(":"):
+                    return None
+                return _unquote_yaml_scalar(line[: index + 1]), rest[1:]
+            index += 1
+        return None
+    if ":" not in line:
+        return None
+    key, value = line.split(":", 1)
+    return _unquote_yaml_scalar(key.strip()), value
+
+
 def parse_frontmatter(
     text: str, errors: list[str] | None = None, where: str = "frontmatter"
 ) -> dict[str, str]:
@@ -141,20 +177,29 @@ def parse_frontmatter(
     # file with no trailing newline or body after it; both are the same
     # frontmatter, not a page with every field missing.
     text = text.removeprefix("\ufeff")
-    if not text.startswith("---\n"):
+    # A delimiter may carry trailing spaces/tabs (`--- `, as editors and
+    # YAML itself allow); requiring exactly `---\n` read such a page as
+    # having no frontmatter at all, so every field reported missing.
+    opening = re.match(r"---[ \t]*\n", text)
+    if not opening:
         return {}
-    end = text.find("\n---\n", 4)
-    if end == -1 and text.endswith("\n---"):
-        end = len(text) - len("\n---")
-    if end == -1:
+    closing = re.search(r"\n---[ \t]*(?:\n|$)", text[opening.end() - 1:])
+    if not closing:
         return {}
-    block = text[4:end]
+    block = text[opening.end():opening.end() - 1 + closing.start()]
     fields: dict[str, str] = {}
     for line in block.splitlines():
-        if not line or line.startswith(" ") or ":" not in line:
+        # Only a top-level `key: value` line is a field: a tab-indented
+        # line is nested (and tab indentation is invalid YAML), and a
+        # `- `/`#` line is a list item or comment. Counting a nested
+        # tab-indented `bibkey:` as the page bibkey lets a page with no
+        # top-level bibkey pass the mismatch check.
+        if not line or line[0] in " \t-#" or ":" not in line:
             continue
-        key, value = line.split(":", 1)
-        key = key.strip()
+        split = _split_yaml_field(line)
+        if split is None:
+            continue
+        key, value = split
         if key in fields and errors is not None:
             errors.append(f"Duplicate frontmatter key {key!r} in {where}")
         fields[key] = _unquote_yaml_scalar(strip_yaml_comment(value))
@@ -182,15 +227,38 @@ def _unquote_yaml_scalar(value: str) -> str:
     inner = value[1:-1]
     if value.startswith("'"):
         return inner.replace("''", "'")
+    # YAML double-quoted scalars carry backslash escapes (\n, \/, \uXXXX,
+    # ...); scaffold_paper.yaml_quote is json.dumps, so a non-ASCII title
+    # is written with \uXXXX and must read back as the character, not the
+    # six literal characters. An unknown escape is invalid YAML; keep it
+    # literal rather than inventing a value.
+    simple = {
+        "0": "\0", "a": "\a", "b": "\b", "t": "\t", "\t": "\t",
+        "n": "\n", "v": "\v", "f": "\f", "r": "\r", "e": "\x1b",
+        " ": " ", '"': '"', "/": "/", "\\": "\\",
+        "N": "\u0085", "_": "\u00a0", "L": "\u2028", "P": "\u2029",
+    }
+    hex_widths = {"x": 2, "u": 4, "U": 8}
     out: list[str] = []
     index = 0
     while index < len(inner):
-        if inner[index] == "\\" and index + 1 < len(inner) and inner[index + 1] in '"\\':
-            out.append(inner[index + 1])
-            index += 2
-        else:
-            out.append(inner[index])
-            index += 1
+        if inner[index] == "\\" and index + 1 < len(inner):
+            esc = inner[index + 1]
+            if esc in simple:
+                out.append(simple[esc])
+                index += 2
+                continue
+            width = hex_widths.get(esc, 0)
+            digits = inner[index + 2 : index + 2 + width]
+            if width and len(digits) == width:
+                try:
+                    out.append(chr(int(digits, 16)))
+                    index += 2 + width
+                    continue
+                except (ValueError, OverflowError):
+                    pass
+        out.append(inner[index])
+        index += 1
     return "".join(out)
 
 
@@ -203,18 +271,28 @@ def has_required_heading(text: str, heading: str) -> bool:
     """
 
     for line in text.splitlines():
-        # Four or more leading spaces (or a tab) make an indented code
-        # block in CommonMark, not a heading, however the stripped text
-        # reads.
-        if line.startswith("    ") or line.startswith("\t"):
+        # Four or more columns of indent make an indented code block in
+        # CommonMark, not a heading, however the stripped text reads. A
+        # tab advances to the next multiple of four columns, so
+        # " \t## ..." (one space, then a tab to column 4) is code too,
+        # not only a leading tab or four spaces.
+        indent = line[: len(line) - len(line.lstrip(" \t"))]
+        if len(indent.expandtabs(4)) >= 4:
             continue
         stripped = line.strip()
-        if stripped == heading:
+        # CommonMark allows any run of spaces/tabs between the opening
+        # hashes and the heading text (and before an ATX closing
+        # sequence); `##  At A Glance` and `##\tAt A Glance` render as
+        # the required heading but exact-string matching missed them.
+        hashes, _, text = heading.partition(" ")
+        pattern = (
+            re.escape(hashes)
+            + r"[ \t]+"
+            + r"[ \t]+".join(re.escape(word) for word in text.split())
+            + r"(?:[ \t]+#+)?"
+        )
+        if re.fullmatch(pattern, stripped):
             return True
-        if stripped.startswith(heading + " "):
-            closing = stripped[len(heading):].strip()
-            if closing and set(closing) == {"#"}:
-                return True
     return False
 
 
@@ -224,13 +302,29 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
     errors: list[str] = []
     for line_number, line in enumerate(lines, 1):
         stripped = line.strip()
-        if not stripped or stripped == "---" or line.startswith(" ") or line.startswith("-"):
+        if (
+            not stripped
+            or stripped == "---"
+            or stripped.startswith("#")
+            or line.startswith(" ")
+            or line.startswith("-")
+        ):
+            # A YAML comment line is not a field, however many colons its
+            # prose carries ("# note: see: this").
             continue
         if ":" not in line:
             continue
         key, value = line.split(":", 1)
         value = strip_yaml_comment(value)
-        if not key.strip() or not value or is_quoted_yaml_scalar(value):
+        # A flow collection (``committed_artifacts: ["notes: draft.pdf"]``)
+        # is not a plain scalar: ': ' inside its quoted items or nested
+        # mapping is valid YAML, not an unquoted-scalar error.
+        if (
+            not key.strip()
+            or not value
+            or is_quoted_yaml_scalar(value)
+            or value[:1] in "[{"
+        ):
             continue
         if ": " in value:
             rel_path = path.relative_to(REPO_ROOT)
@@ -265,10 +359,12 @@ def parse_metadata_fields(
 
     fields: dict[str, str] = {}
     for line in lines:
-        if not line or line[0] in " \t-#" or ":" not in line:
+        if not line or line[0] in " \t-#":
             continue
-        key, value = line.split(":", 1)
-        key = key.strip()
+        split = _split_yaml_field(line)
+        if split is None:
+            continue
+        key, value = split
         if key in fields and errors is not None:
             errors.append(f"Duplicate metadata key {key!r} in {where}")
         fields[key] = _unquote_yaml_scalar(strip_yaml_comment(value))
@@ -285,7 +381,18 @@ def lint_source_metadata(reference_keys: set[str]) -> list[str]:
     """
 
     errors: list[str] = []
-    for metadata_path in sorted(SOURCES_DIR.glob("*/metadata.yml")):
+    # A metadata file saved as metadata.yaml (or METADATA.YML) is the same
+    # metadata -- a paper's source_metadata may point straight at it and
+    # source_metadata_ok accepts it -- so globbing only */metadata.yml
+    # left it entirely unlinted, like the .MD paper pages before.
+    metadata_paths = sorted(
+        path
+        for key_dir in (SOURCES_DIR.iterdir() if SOURCES_DIR.is_dir() else [])
+        if key_dir.is_dir()
+        for path in key_dir.iterdir()
+        if path.is_file() and path.name.lower() in ("metadata.yml", "metadata.yaml")
+    )
+    for metadata_path in metadata_paths:
         lines = metadata_path.read_text(encoding="utf-8").splitlines()
         errors.extend(lint_plain_yaml_scalars(metadata_path, lines))
         key = metadata_path.parent.name
@@ -333,6 +440,25 @@ def without_fenced_blocks(text: str) -> str:
                         rest = rest[end + 3:]
                 else:
                     start = rest.find("<!--")
+                    # A `<!--` inside an inline code span is literal
+                    # text (prose documenting the comment syntax), not a
+                    # comment opener: treating it as one swallowed every
+                    # heading after it until some later `-->`.
+                    tick = rest.find("`")
+                    if tick != -1 and (start == -1 or tick < start):
+                        run = 0
+                        while tick + run < len(rest) and rest[tick + run] == "`":
+                            run += 1
+                        close = rest.find("`" * run, tick + run)
+                        if close != -1:
+                            kept.append(rest[: close + run])
+                            rest = rest[close + run :]
+                            continue
+                        # Unmatched backtick is literal text; a comment
+                        # after it is still a comment.
+                        kept.append(rest[: tick + run])
+                        rest = rest[tick + run :]
+                        continue
                     if start == -1:
                         kept.append(rest)
                         rest = ""
@@ -343,9 +469,18 @@ def without_fenced_blocks(text: str) -> str:
             line = "".join(kept)
         stripped = line.lstrip()
         run = 0
-        if stripped[:1] in ("`", "~"):
+        # A fence may be indented by at most three spaces; four or more
+        # (or a tab) make the line an indented code block, whose ``` is
+        # literal text that opens and closes nothing -- treating it as a
+        # fence hid every required heading after it. A backtick fence's
+        # info string also may not contain backticks (```foo`bar is a
+        # paragraph); a tilde fence's may.
+        indent = len(line[: len(line) - len(stripped)].expandtabs(4))
+        if indent < 4 and stripped[:1] in ("`", "~"):
             while run < len(stripped) and stripped[run] == stripped[0]:
                 run += 1
+            if fence is None and stripped[0] == "`" and "`" in stripped[run:]:
+                run = 0
         if fence is None:
             if run >= 3:
                 fence = (stripped[0], run)
@@ -385,10 +520,14 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
         text = paper_path.read_text(encoding="utf-8")
         normalized = text.replace("\r\n", "\n").replace("\r", "\n")
         normalized = normalized.removeprefix("\ufeff")
-        if normalized.startswith("---\n"):
-            frontmatter_end = normalized.find("\n---\n", 4)
-            if frontmatter_end == -1 and normalized.endswith("\n---"):
-                frontmatter_end = len(normalized) - len("\n---")
+        opening = re.match(r"---[ \t]*\n", normalized)
+        if opening:
+            closing = re.search(
+                r"\n---[ \t]*(?:\n|$)", normalized[opening.end() - 1:]
+            )
+            frontmatter_end = (
+                opening.end() - 1 + closing.start() if closing else -1
+            )
             if frontmatter_end == -1:
                 errors.append(f"Paper page has unterminated frontmatter: {paper_path.relative_to(REPO_ROOT)}")
             else:
@@ -411,6 +550,18 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
                 errors.append(
                     f"Missing source_metadata target in {paper_path.relative_to(REPO_ROOT)}: {source_metadata}"
                 )
+            elif resolved.parent.name != key or resolved.name not in {
+                "metadata.yml",
+                "metadata.yaml",
+            }:
+                # Existing inside the sources tree is not enough: pointing
+                # at another key's metadata (a copy-paste from a sibling
+                # page) attaches that paper's source record to this page,
+                # and its bibkey disagrees with this page's key.
+                errors.append(
+                    f"source_metadata in {paper_path.relative_to(REPO_ROOT)} "
+                    f"does not point at {key}'s own metadata file: {source_metadata}"
+                )
         else:
             warnings.append(f"Paper page missing source_metadata: {paper_path.relative_to(REPO_ROOT)}")
 
@@ -422,6 +573,40 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
                 )
 
     return errors, warnings, page_keys
+
+
+def _canonical_url_key(url: str) -> str:
+    """Comparison key for duplicate detection.
+
+    Scheme and host are case-insensitive, a default port names the same
+    origin, and a trailing slash on the path (committed pages carry
+    both spellings, e.g. ``.../report/2026/164/``) is the same paper
+    page; comparing the raw string let those duplicates through. Path
+    case, query, and fragment stay significant.
+    """
+
+    url = url.strip()
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        return url.rstrip("/")
+    if not parts.netloc:
+        return url.rstrip("/")
+    host = (parts.hostname or "").lower()
+    if ":" in host:
+        host = f"[{host}]"
+    default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())
+    netloc = host if port in (None, default_port) else f"{host}:{port}"
+    if parts.username:
+        auth = parts.username
+        if parts.password:
+            auth += f":{parts.password}"
+        netloc = f"{auth}@{netloc}"
+    return urlunsplit((
+        parts.scheme.lower(), netloc, parts.path.rstrip("/"),
+        parts.query, parts.fragment,
+    ))
 
 
 def lint_duplicate_canonical_urls() -> list[str]:
@@ -436,13 +621,14 @@ def lint_duplicate_canonical_urls() -> list[str]:
         url = frontmatter.get("canonical_url")
         if not url:
             continue
-        if url in seen:
+        key = _canonical_url_key(url)
+        if key in seen:
             errors.append(
                 "Duplicate canonical_url across "
-                f"{seen[url].relative_to(REPO_ROOT)} and {paper_path.relative_to(REPO_ROOT)}: {url}"
+                f"{seen[key].relative_to(REPO_ROOT)} and {paper_path.relative_to(REPO_ROOT)}: {url}"
             )
         else:
-            seen[url] = paper_path
+            seen[key] = paper_path
     return errors
 
 

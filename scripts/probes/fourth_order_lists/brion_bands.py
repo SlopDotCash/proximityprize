@@ -66,7 +66,7 @@ def vertices(A, b, vs, h):
     return keep | {v + (h,) for v in ridges(keep) & ridges(vs - keep)}
 
 
-def formula(m, W, V, c):
+def formula(m, W, V, c, *, tilts=()):
     """Yield the signed tangent cones of the full polytope minus its high weights."""
     if W < 1 or min(m, V, c) < 0:
         raise ValueError("Require W >= 1 and m,V,c >= 0")
@@ -95,6 +95,10 @@ def formula(m, W, V, c):
                 ((1 + 3 * g, 0, 7 + 3 * g, 5 + 3 * g, 3, 2), (3 + 3 * g) * W),
             ]
         )
+    # Clip both polytopes before subtracting the high weights. Here
+    # t = m + y - M, so alpha*t + beta*x <= cap is linear in cone coordinates.
+    for alpha, beta, cap in tilts:
+        constraints.append(((-alpha, alpha, 0, 0, 0, beta), cap - alpha * m))
     # weight >= y iff x+z-y >= ell
     constraints.extend(
         [
@@ -180,10 +184,10 @@ def table(R, k):
     return vals, {u: mul(f, td) for u, f in terms.items()}, den
 
 
-def H(m, W, V, c, *, k=100_000_000):
+def H(m, W, V, c, *, k=100_000_000, tilts=()):
     """Evaluation contribution summed over positive M,y at t=m+y-M in [0,V]."""
     ans = Fraction()
-    for sign, R, b in formula(m, W, V, c):
+    for sign, R, b in formula(m, W, V, c, tilts=tilts):
         D, B = inverse(R)
         u = tuple(dot(row, b) % D for row in B)
         vals, terms, den = table(R, k)

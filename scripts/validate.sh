@@ -171,9 +171,18 @@ echo "# Axiom audit (flagship theorems, residual-axiom inventory)"
 # flagship/residual manifests) would launch a bare default-target
 # `lake build` instead of building nothing -- and a --print-modules
 # failure would still start that build before pipefail reported it.
+# Read the list line by line, not through xargs: --print-modules prints one
+# module per line, and a quoted component may contain a space
+# (ArkLib.«Foo Bar».Baz), which xargs would split into two bogus targets.
 audit_modules="$(uv run --no-project --python 3.12 python scripts/axiom_audit.py --print-modules)"
-if [[ -n "$audit_modules" ]]; then
-  printf '%s\n' "$audit_modules" | xargs ./scripts/lake-locked.sh build
+audit_module_list=()
+while IFS= read -r audit_module; do
+  if [[ -n "$audit_module" ]]; then
+    audit_module_list+=("$audit_module")
+  fi
+done <<< "$audit_modules"
+if (( ${#audit_module_list[@]} )); then
+  ./scripts/lake-locked.sh build "${audit_module_list[@]}"
 fi
 uv run --no-project --python 3.12 python scripts/axiom_audit.py
 

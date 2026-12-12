@@ -151,6 +151,10 @@ def build():
 
 
 def main():
+    if not set(sys.argv[1:]) <= {"--full"}:
+        print("usage: probe_fsmf_predecessor_m10_threeline.py [--full]",
+              file=sys.stderr)
+        raise SystemExit(2)
     full = "--full" in sys.argv
     xs, u0, u1, lines, cores = build()
     wit, _ = witness_census(P, xs, T, lines, cores, u0, u1, k=K)

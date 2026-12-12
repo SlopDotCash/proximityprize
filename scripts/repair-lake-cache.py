@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Quarantine broken Git packages from a restored CI Lake cache before Lake runs."""
+from collections.abc import Sequence
 import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 
@@ -24,6 +26,14 @@ def repair(root: Path) -> list[str]:
         raise ValueError(f'Invalid packagesDir: {packages_dir!r}')
     packages = root / packages_dir
     if not packages.is_dir():
+        # A missing packages directory is just an unpopulated cache, but a
+        # restored cache can leave a regular file or a dangling symlink at
+        # that path. Returning [] there reports a clean repair while the
+        # broken path stays in place for Lake to fail on, so fail closed
+        # like the invalid-packagesDir checks above.
+        if packages.exists() or packages.is_symlink():
+            raise ValueError(
+                f'Invalid packagesDir: {packages_dir!r} exists but is not a directory')
         return []
     # The lexical check above cannot see a symlinked component (a restored
     # cache holding `.lake` as a link elsewhere); quarantine must never
@@ -59,5 +69,17 @@ def repair(root: Path) -> list[str]:
     return repaired
 
 
-if __name__ == '__main__':
+def main(argv: Sequence[str] = ()) -> int:
+    args = list(argv)
+    if args:
+        # No arguments are defined; refuse them instead of silently dropping
+        # a mistyped flag (including --dry-run/--help) and quarantining
+        # cached packages anyway.
+        print('Usage: python3 scripts/repair-lake-cache.py', file=sys.stderr)
+        return 2
     repair(Path(__file__).resolve().parents[1])
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main(sys.argv[1:]))
