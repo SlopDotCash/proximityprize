@@ -1,5 +1,21 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate contact and restricted constructions.**
+The [written half-rate floor](stronger-linear-half.md) is **350,496,588**
+for every positive width and injective grid of length $2^{30}$ over
+$p\ge P_{\rm BLS}$. A two-preimage bound replaces a failed injection.
+The [stopped comparison](stopped-quotient.md) separately keeps the last
+local rank and has a Lean proof of the dimension implication.
+[Two weight-thirteen cubics](top-cubic-hit.md) admit a common
+quarter-rate contact bound.
+
+At the BLS scalar prime, the [fixed half-rate pole family](bls-opposite-separation.md)
+has optimal gain 131, and the [order-256 Laurent family](bls-laurent-256.md)
+at eighth rate first fails at 931,135,489 errors under the stated
+parameter restrictions. Neither determines an unrestricted crossing.
+[Moving poles](moving-poles.md) and [separated cosets](separated-cosets.md)
+constrain proposed descriptions of large lists.
+
 **2026-12-12 · Quadratic Taylor graphs at quarter rate.**
 The [written first-failure floor](quadratic-trace.md) is **599,408,703**
 on injective grids of length $2^{30}$ at every positive width for

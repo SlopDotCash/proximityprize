@@ -1,5 +1,17 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Grade collisions and nonperiodic agreement sets
+
+At half rate the Small support in [the weighted comparison](stronger-linear-half.md)
+has two monomials with $(b',x)=(63998,22001),(17438,22002)$ of
+the same triangular order 63998. Shifting the first exponent merges
+their images. Counting the two classes separately repairs the estimate.
+
+At sixteenth rate [the punctured fibre example](separated-cosets.md)
+gives more than $2^{130}$ words at 71,303,144 agreements with no pair
+whose actual hit sets differ by a union of nontrivial cosets. It leaves
+the target 24 agreements higher open.
+
 ## 2026-12-12 · Three identically zero determinants
 
 The [quadratic trace example](quadratic-trace.md#a-failed-nonvanishing-conjecture)
