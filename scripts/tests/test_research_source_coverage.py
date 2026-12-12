@@ -335,6 +335,29 @@ class ResearchCoverage(unittest.TestCase):
                 {alias.split(':', 1)[0] for alias in aliases},
                 {'ArkLib/Data/Alias.lean', 'ArkLib/AliasDir'})
 
+    def test_boundary_alias_report_survives_research_root_outside_repo(self):
+        # ArkLib/Research may itself be a symlink to a tree outside the repo.
+        # The research root is not a production alias, and reporting a real
+        # production alias into it must not crash formatting a repo-relative
+        # path for a target that has none.
+        with tempfile.TemporaryDirectory() as directory, \
+                tempfile.TemporaryDirectory() as outside:
+                    root = Path(directory)
+                    secret = Path(outside) / 'Secret.lean'
+                    secret.write_text('theorem secret : True := trivial\n')
+                    data = root / 'ArkLib/Data'
+                    data.mkdir(parents=True)
+                    try:
+                        (root / 'ArkLib/Research').symlink_to(
+                            outside, target_is_directory=True)
+                        (data / 'Alias.lean').symlink_to(secret)
+                    except (OSError, NotImplementedError):
+                        self.skipTest('symlinks are not available')
+                    aliases = boundary.research_aliases(root)
+                    self.assertEqual(
+                        {alias.split(':', 1)[0] for alias in aliases},
+                        {'ArkLib/Data/Alias.lean'})
+        
     def test_boundary_rejects_escaped_research_root(self):
         # Lean 4.30 resolves `«Research».A` to the module `Research.A`; a single
         # escaped component `«Research.A»` names a different module.

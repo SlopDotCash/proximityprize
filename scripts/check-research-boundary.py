@@ -115,6 +115,7 @@ def research_aliases(root: Path) -> list[str]:
     Lean resolves both as ordinary production modules.
     """
     research = (root / 'ArkLib' / 'Research').resolve()
+    root_resolved = root.resolve()
     aliases = []
     candidates = list(production_sources(root))
     library = root / 'ArkLib'
@@ -126,13 +127,19 @@ def research_aliases(root: Path) -> list[str]:
         if not path.is_symlink():
             continue
         relative = path.relative_to(root).as_posix()
-        if relative.startswith(('ArkLib/Research/', 'ArkLib/Tests/')):
+        if relative in ('ArkLib/Research', 'ArkLib/Tests') or relative.startswith(
+                    ('ArkLib/Research/', 'ArkLib/Tests/')):
             continue
         resolved = path.resolve()
         if resolved == research or research in resolved.parents:
-            aliases.append(
-                f'{relative}: production path aliases research source '
-                f'{resolved.relative_to(root.resolve()).as_posix()}')
+            # The research root itself may be a symlink out of the repo, so
+            # the resolved target need not have a repo-relative spelling.
+            try:
+                shown = resolved.relative_to(root_resolved).as_posix()
+                        except ValueError:
+                shown = resolved.as_posix()
+                aliases.append(
+                    f'{relative}: production path aliases research source {shown}')
     return sorted(set(aliases))
 
 
