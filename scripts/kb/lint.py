@@ -187,6 +187,57 @@ def _open_quote(value: str) -> str | None:
     return None
 
 
+_BLOCK_HEADER = re.compile(
+    r"\s*([|>])([+-]?[1-9]?|[1-9][+-])(?:[ \t]+#.*)?\s*"
+)
+
+
+def _block_scalar(
+    lines: list[str], index: int, style: str, indicators: str
+) -> tuple[str, int]:
+    """Read an indented top-level literal or folded scalar and its end index."""
+    indent = next((int(c) for c in indicators if c.isdigit()), None)
+    content: list[str] = []
+    while index < len(lines):
+        line = lines[index]
+        if line.strip():
+            spaces = len(line) - len(line.lstrip(" "))
+            if indent is None:
+                if not spaces:
+                    break
+                indent = spaces
+            if spaces < indent:
+                break
+            content.append(line[indent:])
+        else:
+            content.append("")
+        index += 1
+
+    # Fold adjacent text lines, retaining breaks around more-indented
+    # material and one break for each blank line between paragraphs.
+    pieces: list[str] = []
+    previous = ""
+    blanks = 0
+    for line in content:
+        if not line:
+            blanks += 1
+            continue
+        if not previous:
+            pieces.append("\n" * blanks)
+        elif style == "|" or previous[0].isspace() or line[0].isspace():
+            pieces.append("\n" * (blanks + 1))
+        else:
+            pieces.append("\n" * blanks if blanks else " ")
+        pieces.append(line)
+        previous = line
+        blanks = 0
+    if "+" in indicators:
+        pieces.append("\n" * (blanks + bool(previous)))
+    elif "-" not in indicators and previous:
+        pieces.append("\n")
+    return "".join(pieces), index
+
+
 def _joined_yaml_fields(lines: list[str]) -> list[tuple[str, str]]:
     """Top-level ``key: value`` fields, joining multi-line quoted scalars.
 
@@ -209,6 +260,13 @@ def _joined_yaml_fields(lines: list[str]) -> list[tuple[str, str]]:
         if split is None:
             continue
         key, value = split
+        block = _BLOCK_HEADER.fullmatch(value)
+        if block:
+            text, index = _block_scalar(lines, index, *block.groups())
+            # Protect literal # signs, quotes and line breaks from the
+            # scalar comment and escape parser used by both consumers.
+            fields.append((key, json.dumps(text, ensure_ascii=False)))
+            continue
         quote = _open_quote(value)
         while quote is not None and index < len(lines):
             continuation = lines[index]
@@ -519,7 +577,7 @@ def lint_source_metadata(reference_keys: set[str]) -> list[str]:
         bibkey = parse_metadata_fields(
             lines, errors, rel_path.as_posix()
         ).get("bibkey")
-        if bibkey != key:
+        if not bibkey or bibkey.removesuffix("\n") != key:
             errors.append(
                 f"Source metadata bibkey mismatch in {rel_path}: "
                 f"expected {key}, found {bibkey or '<missing>'}"
@@ -771,7 +829,7 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
             text, errors, paper_path.relative_to(REPO_ROOT).as_posix()
         )
         bibkey = frontmatter.get("bibkey")
-        if bibkey != key:
+        if not bibkey or bibkey.removesuffix("\n") != key:
             errors.append(
                 f"Paper page bibkey mismatch in {paper_path.relative_to(REPO_ROOT)}: "
                 f"expected {key}, found {bibkey or '<missing>'}"
@@ -867,6 +925,14 @@ def _canonical_url_key(url: str) -> str:
         return url.rstrip("/")
     # A trailing dot is the fully-qualified spelling of the same host.
     host = _normalize_percent(parts.hostname or "").lower().removesuffix(".")
+    if not host.isascii():
+        # The Unicode and punycode spellings name the same host
+        # (münchen.de is xn--mnchen-3ya.de); fold to IDNA so pages
+        # citing one paper under each spelling read as duplicates.
+        try:
+            host = host.encode("idna").decode("ascii")
+        except UnicodeError:
+            pass
     if ":" in host:
         host = f"[{host}]"
     default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())
