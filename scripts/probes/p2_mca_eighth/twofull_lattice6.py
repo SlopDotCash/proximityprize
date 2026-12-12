@@ -227,11 +227,29 @@ def census(n, tmin, maxdim=13, verbose=True):
 
 
 if __name__ == "__main__":
-    n = int(sys.argv[1])
-    tmin = int(sys.argv[2])
-    maxdim = int(sys.argv[3]) if len(sys.argv) > 3 else 13
-    if len(sys.argv) > 5:
-        NPROC, PID = int(sys.argv[4]), int(sys.argv[5])
+    # Refuse impossible parameters: a lone NPROC was silently dropped
+    # (the shard ran unsharded and overwrote the full census file), a
+    # PID outside [0, NPROC) wrote an empty shard file, a negative
+    # tmin reported fibres below the stated minimum, and an n that is
+    # not a power of two tracebacked on an assert in setup().
+    if len(sys.argv) not in (3, 4, 6):
+        sys.exit("usage: twofull_lattice6.py n tmin [maxdim [nproc pid]]")
+    try:
+        n = int(sys.argv[1])
+        tmin = int(sys.argv[2])
+        maxdim = int(sys.argv[3]) if len(sys.argv) > 3 else 13
+        if len(sys.argv) == 6:
+            NPROC, PID = int(sys.argv[4]), int(sys.argv[5])
+    except ValueError:
+        sys.exit(f"n, tmin, maxdim, nproc and pid must be integers, got {sys.argv[1:]!r}")
+    if n < 8 or n & (n - 1):
+        sys.exit(f"n must be a power of two >= 8, got {n}")
+    if tmin < 1:
+        sys.exit(f"tmin must be positive, got {tmin}")
+    if maxdim < 0:
+        sys.exit(f"maxdim must be non-negative, got {maxdim}")
+    if NPROC < 1 or not 0 <= PID < NPROC:
+        sys.exit(f"need nproc >= 1 and 0 <= pid < nproc, got nproc={NPROC} pid={PID}")
     found, st = census(n, tmin, maxdim)
     bym = {}
     for key, (m, c) in found.items():
