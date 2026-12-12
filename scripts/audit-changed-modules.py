@@ -45,7 +45,6 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as futures
 import fcntl
-import glob
 import importlib.util
 import json
 import os
@@ -428,7 +427,13 @@ def compile_module(root: Path, source: str, mirror: Path, logs: Path, env: dict[
                    timeout: int) -> tuple[str, int, float, list[str]]:
     target = mirror / source[:-5]
     target.parent.mkdir(parents=True, exist_ok=True)
-    for stale in target.parent.glob(glob.escape(target.name) + ".*"):
+    # Clear only this module's own outputs, by known suffix: a `Foo.Bar.*`
+    # glob for the dotted stem of ArkLib/Foo.Bar.lean also matches
+    # Foo.Bar.Baz.olean, the compiled module of ArkLib.Foo.Bar.Baz sharing
+    # the mirror directory, and deleting it loses that module.
+    for suffix in (".olean", ".olean.private", ".olean.server", ".ilean",
+                   ".trace", ".ir", ".c", ".o", ".setup.json", SIDECAR, FAILED):
+        stale = Path(str(target) + suffix)
         if stale.is_symlink() or stale.is_file():
             stale.unlink()   # a kept mirror: never write through a link into the cache
     try:
