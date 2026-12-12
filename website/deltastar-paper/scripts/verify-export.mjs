@@ -26,6 +26,13 @@ const contained = (base, urlPath) => {
 };
 if (!html.includes("https://proximityprize.pages.dev") || !html.includes("prize conjecture remains open")) fail("Missing canonical URL or open status");
 if (/deltastar\.computer|deltastar-paper\.pages\.dev|lalalune\/ArkLib|degen mode/i.test(html)) fail("Obsolete site copy");
+// An empty records list would make the radius check below vacuous and
+// still log "four research rows": a shrunken research.json must fail here,
+// not verify an export with no certificate rows at all.
+if (!Array.isArray(research.records) || research.records.length === 0
+    || research.records.some((row) => typeof row?.radius !== "string" || !row.radius)) {
+  fail("research.json must list at least one certificate record with a radius");
+}
 for (const row of research.records) if (!html.includes(row.radius)) fail(`Missing certificate radius ${row.radius}`);
 const ids = [...html.matchAll(/\bid="([^" ]+)"/g)].map((m) => m[1]);
 if (new Set(ids).size !== ids.length) fail("Duplicate section IDs");
@@ -34,6 +41,9 @@ for (const [, path] of html.replace(/<script[\s\S]*?<\/script>/g, "").matchAll(/
   if (!contained(root, path)) fail(`Missing research source: ${path}`);
 }
 const assets = new Set([...html.matchAll(/(?:src|href)="([^" ]*\/_next\/[^" ]+)"/g)].map((m) => m[1]));
+// Likewise, an export referencing no _next assets at all is a broken
+// export, not a verified one with "0 assets".
+if (assets.size === 0) fail("Export references no _next assets");
 for (const asset of assets) {
   const local = asset.slice(asset.indexOf("/_next/") + "/_next/".length);
   if (!contained(resolve(out, "_next"), local)) fail(`Missing exported asset: ${asset}`);
@@ -51,4 +61,4 @@ for (const [name, source, marker] of [
 }
 const manifest = { commit: research.sourceCommit, files: Object.fromEntries(Object.entries(files).map(([name, value]) => [name, createHash("sha256").update(value).digest("hex")])) };
 writeFileSync(resolve(out, "deployment.json"), JSON.stringify(manifest, null, 2) + "\n");
-console.log(`Static export verified: ${assets.size} assets, four research rows, source links, anchors, and onboarding files.`);
+console.log(`Static export verified: ${assets.size} assets, ${research.records.length} research rows, source links, anchors, and onboarding files.`);
