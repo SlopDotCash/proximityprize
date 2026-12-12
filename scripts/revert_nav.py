@@ -18,9 +18,11 @@ class _NavSpans(HTMLParser):
     def __init__(self, content):
         super().__init__(convert_charrefs=False)
         self._content = content
-        self._line_starts = [0]
-        for line in content.splitlines(keepends=True):
-            self._line_starts.append(self._line_starts[-1] + len(line))
+        # HTMLParser.getpos() only counts '\n' as a line break, so
+        # str.splitlines() (which also breaks on \f, \u2028, ...) would
+        # shift every later span and delete content before the nav.
+        self._line_starts = [0] + [
+            i + 1 for i, char in enumerate(content) if char == "\n"]
         self.spans = []
         self._nav_start = None
         self._nav_depth = 0

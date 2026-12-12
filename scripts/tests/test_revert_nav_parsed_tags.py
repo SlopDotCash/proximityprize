@@ -54,6 +54,13 @@ class RevertNavParsedTagsTests(unittest.TestCase):
         html = '<link rel="stylesheet" href="site.css">keep'
         self.assertEqual(self.revert(html), html)
 
+    def test_non_newline_line_breaks_before_nav_are_kept(self):
+        for prefix in ("a\fb\n", "a\u2028b\n", "x\u2029\x85\vy\n"):
+            with self.subTest(prefix=prefix):
+                html = (prefix + '<div id="arklib-global-nav">nav</div>'
+                        "keep")
+                self.assertEqual(self.revert(html), prefix + "keep")
+
 
 if __name__ == "__main__":
     unittest.main()
