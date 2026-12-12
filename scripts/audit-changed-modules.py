@@ -469,9 +469,14 @@ def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[s
               f"from another source text, for example {foreign[0]}; their importers are "
               "checked against that other version", flush=True)
 
+    # A cache restored without its packages directory (or a project with
+    # no dependencies) has no package search paths; that is not an error,
+    # and iterdir() on the missing directory used to crash the audit
+    # after it had already printed its selection summary.
+    packages = lake / "packages"
     search = [str(mirror), str(library)] + [
         str(package / ".lake" / "build" / "lib" / "lean")
-        for package in sorted((lake / "packages").iterdir())
+        for package in (sorted(packages.iterdir()) if packages.is_dir() else [])
         if (package / ".lake" / "build" / "lib" / "lean").is_dir()]
     env = dict(os.environ, LEAN_PATH=":".join(search))
 

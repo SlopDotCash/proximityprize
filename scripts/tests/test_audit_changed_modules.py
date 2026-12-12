@@ -440,5 +440,29 @@ class AxiomSweep(unittest.TestCase):
                 self.assertIsNone(audit.axiom_sweep(Path(directory), {}, ["X"], out))
 
 
+class MissingPackages(unittest.TestCase):
+    def test_cache_without_packages_directory_still_audits(self):
+        # iterdir() on a missing .lake/packages crashed the run after the
+        # selection summary; a cache restored without packages (or a
+        # dependency-free project) simply has no package search paths.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "ArkLib/Research/A.lean"
+            source.parent.mkdir(parents=True)
+            source.write_text("def a : Nat := 1\n", encoding="utf-8")
+            for command in (["git", "init", "-q"],
+                            ["git", "config", "user.email", "t@t"],
+                            ["git", "config", "user.name", "t"],
+                            ["git", "add", "-A"],
+                            ["git", "commit", "-qm", "base"]):
+                subprocess.run(command, cwd=root, check=True)
+            lake = root / ".lake"
+            (lake / "build/lib/lean/ArkLib").mkdir(parents=True)
+            with contextlib.redirect_stdout(io.StringIO()):
+                code = audit.run(root, "HEAD", lake, root / "work", 1,
+                                 ("ArkLib/Research/",), 60)
+            self.assertEqual(code, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
