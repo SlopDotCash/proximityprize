@@ -14,14 +14,14 @@ The [length-16 rate-sixteenth cutoff](sixteen-mca-constants.md) is determined fo
 
 ### MCA progress at length $2^{30}$
 
-For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length and positive width, the following **written** bounds apply at tolerance $2^{-128}$. Endpoints are inclusive bounds on the first failure. They use [two independent Taylor equations](mca-fixed-scalar-tangents.md), the [extra derivative on the graph](mca-prolonged-jets.md) with [componentwise cuts](mca-component-descent.md), [interpolation modulo the remaining factors](mca-quotient.md), [third-order interpolation](mca-third-quotient.md) with [exact local ranks](mca-third-flags.md) and [two auxiliary sizes](mca-two-stage.md), the [padded quotient construction](padded-deep-mca.md), and the [extra quarter-rate agreement](quarter-padded-anchor.md). The accompanying programs check the arithmetic. The new endpoints as a collection have no end-to-end Lean verification.
+For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length and positive width, the following **written** bounds apply at tolerance $2^{-128}$. Endpoints are inclusive bounds on the first failure. They use [two independent Taylor equations](mca-fixed-scalar-tangents.md), the [extra derivative on the graph](mca-prolonged-jets.md) with [componentwise cuts](mca-component-descent.md), [interpolation modulo the remaining factors](mca-quotient.md), [third-order interpolation](mca-third-quotient.md) with [exact local ranks](mca-third-flags.md), [two auxiliary sizes](mca-two-stage.md) and [adjusted scalar heights](mca-multiplicity-transfer.md), the [padded quotient construction](padded-deep-mca.md), and the [extra quarter-rate agreement](quarter-padded-anchor.md). The accompanying programs check the arithmetic. The new endpoints as a collection have no end-to-end Lean verification.
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 341,875,303 | 520,093,690 | 520,093,658 |
-| 1/4 | 586,491,825 | 792,723,457 | 792,723,456 |
-| 1/8 | 749,191,825 | 926,941,185 | 926,941,185 |
-| 1/16 | 857,591,825 | 1,000,341,505 | 1,000,341,505 |
+| 1/4 | 586,716,908 | 792,723,457 | 792,723,456 |
+| 1/8 | 749,244,802 | 926,941,185 | 926,941,185 |
+| 1/16 | 857,795,087 | 1,000,341,505 | 1,000,341,505 |
 
 For the BLS12-381 scalar field, [using its exact budget](padded-deep-mca.md) gives the stronger half-rate ceiling **520,093,646**.
 
@@ -62,15 +62,16 @@ The table gives **first failing integer error counts** at length $2^{30}$ and to
 
 | Rate | First prime MCA | Second prime MCA | First prime list | Second prime list |
 |---|---:|---:|---:|---:|
-| $1/2$ | 268,435,457–313,174,699 | 313,250,001–380,283,564 | 319,373,769–494,927,873 | 321,048,806–494,927,873 |
+| $1/2$ | 268,435,457–313,174,699 | 313,250,001–380,283,564 | 319,373,769–494,925,580 | 321,048,806–494,927,056 |
 | $1/4$ | 447,392,428–480,946,859 | 534,425,001–553,648,129 | 540,186,852–763,363,329 | 549,755,814–771,741,384 |
-| $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 707,327,427–918,552,577 | 709,206,475–918,552,577 |
+| $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 707,327,427–918,552,552 | 709,206,475–918,552,569 |
 | $1/16$ | **536,870,912** | **715,827,882** | 819,801,883–989,855,734 | 820,050,001–989,855,741 |
 
-The [negative-doubling construction](new-quotient.md#the-two-named-prime-fields)
-gives the half- and eighth-rate list ceilings and the first-prime
-quarter-rate ceiling. These five ceilings have written proofs and
-exact integer checks.
+The [signed opposite fibre](named-cubic-opposite.md) gives the half- and
+eighth-rate list ceilings. Lean checks the allocation and budget implications
+from the supplied counts. The [negative-doubling construction](new-quotient.md#the-two-named-prime-fields)
+gives the first-prime quarter-rate ceiling. These five ceilings have
+written proofs and exact integer checks.
 
 The three exact MCA counts execute in Lean. On the second prime the eighth-rate safety endpoint 671,088,640 is kernel-checked end to end, and Lean certifies safety through 310,289,901 and 529,979,155 errors at half and quarter rate. The table's half- and quarter-rate lower endpoints still use written geometry alongside Lean interpolation, determinant and counting results. [Second-prime kernel floors](../../../ArkLib/Research/ProximityGap/Frontier/SecondPrimeUnconditionalSafety.lean) · [Polar floors](../../../ArkLib/Research/ProximityGap/Frontier/SecondPrimePolarSafety.lean) Scalar and positive-width list budget tests coincide at these parameters. Every named list safety endpoint in the table exceeds the finite Johnson radius at its literal field budget. The half-rate bounds use derivatives of the coefficients of an interpolated equation. At 539,340,518 quarter-rate errors on the first prime, relations among logarithmic derivatives of the polynomial solutions force a degree-at-most-597 map of the projective line with too many completely split fibers. On the second prime at 547,807,172 errors, the same construction forces degree at most two, while the differential equation has at least three poles counted with multiplicity. At 538,870,914 quarter-rate errors on either prime, two independent proofs bound the list. The rational midpoint gives the first-prime budget directly. Comparing the branch discriminant with the height of a four-term unit equation gives the stronger cap of 510,014 words. Explicit received words give the failure bounds; at rate $1/8$ the ceilings 920,649,729 and 921,814,814 are kernel-checked on every smooth domain of order $2^{30}$ at every width, by a sixteen-anchor congruence allocation with a kernel-evaluated overlap bound. [Rate-1/8 congruence lists](list-congruence-upper-bounds.md) · [Half-rate joint occupancy and coefficient proof](half-list-joint-occupancy.md) · [Earlier half-rate second moment](half-list-quadratic-variance.md) · [First-prime eighth-rate discriminant](eighth-list-quartic-discriminant.md) · [First-prime cofactor and split-fiber proof](quarter-list-darboux-cofactors.md) · [Second-prime pole-count proof](quarter-list-second-darboux.md) · [Rational midpoint proof](quarter-list-rational-midpoint.md) · [Four-term bound on both primes](quarter-list-four-term-units.md) · [Cubic primary interpolation](joint-list-contact-boards.md) · [Second-prime sixteenth-rate bound](sixteenth-list-joint-quotient.md) · [Quarter-rate witnesses](quarter-locator-reweighting.md) · [Eighth-rate witnesses](staggered-locator-anchors.md) · [Named MCA evaluator](../../../ArkLib/Research/ProximityGap/SmoothProductionMcaExecutable.lean) · [Second-prime safety proofs](tangent-polar-windows.md) · [Received-line multiplicities](core-multiplicity-mca.md) · [List safety](../../../ArkLib/Research/ProximityGap/Frontier/InterleavedListJohnsonPuncture.lean) · [Second-prime fourth-moment bounds](spectral-deficit-list.md) · [Half-rate lists](oriented-fiber-list-bounds.md) · [Quarter- and eighth-rate lists](rotated-locator-union.md) · [Sixteenth-rate lists](sixteenth-locator-union.md) · [Larger first-prime sixteenth-rate witness](odd-product-sixteenth-locators.md)
 
