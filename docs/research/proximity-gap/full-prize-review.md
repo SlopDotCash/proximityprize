@@ -23,20 +23,20 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | 1/8 | 746,722,793 | 926,941,185 | 926,941,185 |
 | 1/16 | 854,086,404 | 1,000,341,505 | 1,000,341,505 |
 
-Lean proves [four failure bounds](../../../ArkLib/Research/ProximityGap/Frontier/SponsorPaddedDeepMca.lean) using the [general padded transfer](../../../ArkLib/Research/ProximityGap/Frontier/PaddedDeepMca.lean). At $n=2^{30}$ these hold for every supplied smooth domain in **any finite field** of order less than $2^{256}$ and every positive width. Combining them with the earlier Lean safety proofs in the sponsor prime range gives the following intervals.
+Lean proves [four failure bounds](../../../ArkLib/Research/ProximityGap/Frontier/SponsorPaddedDeepMca.lean) using the [general padded transfer](../../../ArkLib/Research/ProximityGap/Frontier/PaddedDeepMca.lean). At $n=2^{30}$ these hold for every supplied smooth domain in **any finite field** of order less than $2^{256}$ and every positive width. In the sponsor prime range, [the combined theorem](../../../ArkLib/Research/ProximityGap/Frontier/SponsorTieredMca.lean) pairs these ceilings with stronger safety bounds. The half-rate proof [sums the exact interpolation dimensions](../../../ArkLib/Research/ProximityGap/Frontier/HalfMcaSlots.lean). At the other three rates [a sharper cost bound](../../../ArkLib/Research/ProximityGap/Frontier/TieredMca.lean) charges the second-order stages separately.
 
 | Rate | Lean lower bound on first failure | Lean upper bound | Decrease in upper bound over the full field range |
 |---|---:|---:|---:|
-| 1/2 | 332,922,881 | 520,093,697 | 4,194,304 |
-| 1/4 | 570,425,345 | 792,723,457 | 4,194,304 |
-| 1/8 | 734,003,201 | 926,941,185 | 4,194,304 |
-| 1/16 | 843,055,105 | 1,000,341,505 | 2,097,152 |
+| 1/2 | 332,963,472 | 520,093,697 | 4,194,304 |
+| 1/4 | 572,154,167 | 792,723,457 | 4,194,304 |
+| 1/8 | 735,539,096 | 926,941,185 | 4,194,304 |
+| 1/16 | 844,696,438 | 1,000,341,505 | 2,097,152 |
 
 The [projection criterion](mca-projected-supports.md) eliminates guessed challenge values from the exact MCA test throughout this field range. [Lean verifies the equivalence](../../../ArkLib/Research/ProximityGap/Frontier/ProjectedMcaSupports.lean) with the scalar tolerance. It still leaves a large search over error vectors and supports.
 
 For **every** smooth prize domain with $B=\lfloor q/2^{128}\rfloor\le4$, the first failing count equals $B$ at every prize rate and positive width. The missing length-16 half-rate case follows from a [written cubic-pencil classification](sixteen-mca-cubics.md) with an exhaustive modular verifier. Only characteristics 17 and 31 admit five hits at three errors there, and neither admits budget four.
 
-An independent [budget-fifteen proof](mca-budget-fifteen.md) gives exact first failures in rate order of **5, 7, 7, 11** at length 16 and **8, 12, 14, 15** at length 32. From length 64 onward all four equal 15. This uses a four-head construction verified over the integer cyclotomic ring. Budgets 10 through 14 at length 16 and half rate still require a decision at four errors.
+[The complete table through budget fifteen](mca-budget-fifteen.md#all-intermediate-budgets) now covers every smooth dyadic domain of length at least 16, all four rates and every positive width. At length 16 and half rate, [the eleven-scalar exclusion](mca-eleven.md) gives exactly ten bad scalars at four errors for $10\le B\le14$. Thus the first failing count is five for $10\le B\le15$. This combines a written proof and an exhaustive cyclotomic computation. Lean verifies the [second-moment step](../../../ArkLib/Research/ProximityGap/Frontier/McaElevenIncidence.lean).
 
 The [secant bound](mca-secant-list.md) controls the number of bad labels by the larger of $e+1$ and the joint list size at doubled radius. Lean checks the bound directly on the MCA bad set. Two smooth examples show that the affine exception is necessary and that reducing the radius by even one site can fail. At length 32, [connected supports](mca-double-cover.md) force [two triangles sharing one edge](mca-quartic-triangles.md). In the final integer check 64 pairs survive disjointness and none retain the two required common sites. Thus at $k=16,B=8$ the maximum at seven errors is eight and the first failing count is eight. This is a written proof with an exhaustive integer verifier.
 

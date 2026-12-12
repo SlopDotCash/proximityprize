@@ -121,10 +121,12 @@ def row : Fin 3 → Row
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 15000000 in
+-- Evaluate the two finite interpolation counts for all three production rows.
 private theorem counts (i : Fin 3) : let c := row i
     blockBudget c.m c.W c.v = c.r ∧ sourceBudget (c.k-1) (c.m*c.A) c.W c.v = c.N := by
   dsimp only
-  rw [← SecondOrderPrimeFieldCuts.blockSum_eq (by fin_cases i <;> decide) (by fin_cases i <;> decide),
+  rw [← SecondOrderPrimeFieldCuts.blockSum_eq
+      (by fin_cases i <;> decide) (by fin_cases i <;> decide),
     SecondOrderPrimeFieldCuts.sourceBudget_eq (by fin_cases i <;> decide)]
   fin_cases i <;> decide
 
@@ -138,7 +140,7 @@ private theorem units (i : Fin 3) : let c := row i
     fin_cases j <;> norm_num at hj
     all_goals fin_cases i <;> norm_num [row,stageUnit,dimensionSensitiveIncidenceProduct,length30]
 
-private theorem balanced_cost (f : ℕ → ℕ) (n : ℕ) (h : n ≤ 2^8) :
+private theorem balanced_cost (f : ℕ → ℕ) (n : ℕ) (h : n ≤ 2 ^ 8) :
     ∑ i ∈ range n, f i = SecondOrderPrimeFieldCuts.balanced f 0 n 8 := by
   simp [SecondOrderPrimeFieldCuts.balanced_eq f 8 0 n h]
 
@@ -151,11 +153,12 @@ private theorem payment (i : Fin 3) : let c := row i
   fin_cases i <;> decide
 
 set_option maxHeartbeats 2000000 in
+-- Specialization of the chain estimate unfolds all three sets of production constants.
 open Classical in
 /-- Exact correlated agreement outside the BLS budget of scalars.
 The evaluation points need only be distinct. -/
 theorem recover {F : Type} [Field F] (i : Fin 3) (dom : Fin length30 ↪ F) (u w : Fin length30 → F)
-    (hchar : ringChar F=0 ∨ max ((row i).k-1) (row i).v < ringChar F) :
+    (hchar : ringChar F = 0 ∨ max ((row i).k - 1) (row i).v < ringChar F) :
     let c := row i
     ∃ E : Finset F, E.card ≤ BlsScalarSubgroup.P/2^128 ∧ ∀ z ∉ E, ∀ P : F[X], P.degree < c.k →
       c.A ≤ (polynomialAgreementSet dom (fun x => u x+z*w x) P).card →

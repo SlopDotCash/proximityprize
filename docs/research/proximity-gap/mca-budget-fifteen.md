@@ -13,8 +13,39 @@ failing **integer** error counts are as follows.
 This is a written proof with an
 [integer verifier](../../../scripts/probes/probe_mca_budget_fifteen.py).
 It complements the [classification through budget nine](sixteen-mca-cubics.md#extending-the-budget-range).
-At length 16 and half rate, the argument leaves budgets 10 through
-14 with first failure four or five.
+
+## All intermediate budgets
+
+The [eleven-scalar exclusion](mca-eleven.md) settles the missing
+half-rate case. For $10\le B\le15$, the complete table of first
+failing counts is
+
+| Length | Half | Quarter | Eighth | Sixteenth |
+|---|---:|---:|---:|---:|
+| 16 | 5 | 6 if $B\le13$, else 7 | 7 | 9 if $B=10$, 10 if $11\le B\le13$, else 11 |
+| 32 | 8 | $\min(B,12)$ | $\min(B,14)$ | $B$ |
+| At least 64 | $B$ | $B$ | $B$ | $B$ |
+
+At length 16 and half rate, exactly ten bad scalars are possible at
+four errors for $10\le B\le14$. The upper bound of fifteen suffices
+when $B=15$. The construction below works in all of these cases.
+The [constant-code counts](sixteen-mca-constants.md) at eight through
+eleven errors are 10, 11, 14 and 18. At rates below half with $k\ge2$,
+the [apolar endpoint theorem](apolar-unique-range-all-rates.md#exact-endpoint-for-rates-through-one-third)
+gives $M_e=e+1$ before $a=(n-k)/2$ and $M_a=2a+2$.
+Only $n=16,k=4,B\ge14$ needs the additional construction at $a+1$ below.
+At length 32 and half rate $M_7\le9$ and $M_8\ge18$.
+At length 64 and half rate the uniform apolar bound is at most $e+1$
+for $e\le14$. Indeed for $e\le10$ use $3e\le32$, and at $11,12,13,14$
+the second term in the maximum is $6,6,6,9$ respectively. At larger
+lengths use the three-support bound. The usual spike gives $B+1$ labels
+at $B$ errors whenever the table uses a pre-endpoint value $B$.
+
+Together with the [earlier table](sixteen-mca-cubics.md#extending-the-budget-range)
+this classifies every budget through fifteen on all supplied dyadic
+domains of length at least sixteen, at every positive width. A positive
+first failure $e$ means that the real good radii stop strictly below
+$e/n$. When $B=0$, already radius zero fails.
 
 ## Four heads valid in every admissible characteristic
 
