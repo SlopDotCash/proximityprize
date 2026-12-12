@@ -164,9 +164,15 @@ To check `main`
 repeatedly, pass `--keep DIR` instead. The directory is then used in place by one run at a
 time. Before compiling or sweeping axioms, the audit refreshes the mirror links for
 the selected `--lake` cache. Links to modules and sidecars absent from that cache
-are removed. Private build outputs and the shared cache remain intact.
-A later run there skips the changed modules it already compiled from the current source
-text, compiles again whatever failed, and finishes an interrupted run.
+are removed. The audit leaves the shared cache intact.
+
+A kept run reuses private outputs when their source, resolved cache path, toolchain
+pin and dependency manifest still match. It also compares file identity, size and
+timestamps for each direct ArkLib import's compiled files in the shared cache.
+Replacing one rebuilds the affected private clients and their importers. The first
+run with an older source-only record rebuilds that module once. Failed modules
+are retried, and the audit can resume after an interruption. Use a fresh `--work`
+directory if package contents changed outside the pins or the audited trees changed.
 
 Add `--axioms` to finish with the repository's axiom sweep (`scripts/AxiomSweep.lean`) on the
 covered modules, read through the same mirror. It lists every declaration that depends on

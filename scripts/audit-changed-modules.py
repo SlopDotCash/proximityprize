@@ -20,8 +20,8 @@ of the cache, so later modules see the fresh ones. The shared `.lake` is only re
 
 `--work DIR` gives every run a new subdirectory of DIR. `--keep DIR` uses DIR itself and
 keeps it for the next run, one run at a time. A later run there skips a changed module it
-already compiled from the current source text, compiles again every module that failed,
-and finishes an interrupted run.
+already compiled from the current source text with matching cache inputs, compiles again
+every module that failed, and finishes an interrupted run.
 
 `--axioms` then runs the repository's axiom sweep, `scripts/AxiomSweep.lean`, on the
 covered modules through the same mirror. It fails when a declaration there depends on
@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as futures
 import fcntl
+import hashlib
 import importlib.util
 import json
 import os
@@ -195,7 +196,42 @@ def compiled_here(mirror: Path, source: str) -> bool:
     return private.is_file() and not private.is_symlink()
 
 
-def cached_source_hash(library: Path, mirror: Path, source: str) -> str | None:
+def cache_inputs(root: Path, lake: Path, imports: dict[str, list[str]]) -> dict[str, str]:
+    """Bind private outputs to the cache and pins used to compile their imports.
+
+    Check the direct ArkLib cache files once per dependency, without reading
+    large oleans. A replaced file invalidates its private clients, and select()
+    propagates that change to their importers. Checking the shared file even
+    for a private override can cause an extra rebuild, never extra trust.
+    """
+    context = hashlib.sha256(os.fsencode(lake.resolve()))
+    for name in ("lean-toolchain", "lake-manifest.json"):
+        path = root / name
+        pin = hashlib.sha256(path.read_bytes()).digest() if path.is_file() else b"missing"
+        context.update(b"\0" + pin)
+    library = lake / "build" / "lib" / "lean"
+    versions = {}
+    for dep in {dep for deps in imports.values() for dep in deps}:
+        files = []
+        for suffix in (".olean", ".olean.private", ".ir", ".ir.sig"):
+            try:
+                stat = (library / (dep[:-5] + suffix)).stat()
+            except FileNotFoundError:
+                files.append(None)
+            else:
+                files.append((stat.st_dev, stat.st_ino, stat.st_size,
+                              stat.st_mtime_ns, stat.st_ctime_ns))
+        versions[dep] = files
+    stamps = {}
+    for source, deps in imports.items():
+        stamp = context.copy()
+        stamp.update(json.dumps([(dep, versions[dep]) for dep in deps]).encode())
+        stamps[source] = stamp.hexdigest()
+    return stamps
+
+
+def cached_source_hash(library: Path, mirror: Path, source: str,
+                       inputs: str | None = None) -> str | None:
     """Hash of the source text the usable compiled module was built from.
 
     A module this tool compiled earlier into the mirror carries a sidecar file; a module
@@ -205,8 +241,12 @@ def cached_source_hash(library: Path, mirror: Path, source: str) -> str | None:
     stem = source[:-5]
     if compiled_here(mirror, source):
         try:
-            return (mirror / (stem + SIDECAR)).read_text(encoding="utf-8").strip() or None
-        except OSError:
+            record = (mirror / (stem + SIDECAR)).read_text(encoding="utf-8").splitlines()
+            # Old single-line sidecars have no evidence about the imports.
+            if inputs is not None and record[1:] != [inputs]:
+                return None
+            return record[0] if record else None
+        except (OSError, UnicodeError):
             return None
     if not (library / (stem + ".olean")).exists():
         return None
@@ -436,7 +476,7 @@ def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
 
 
 def compile_module(root: Path, source: str, mirror: Path, logs: Path, env: dict[str, str],
-                   timeout: int) -> tuple[str, int, float, list[str]]:
+                   timeout: int, inputs: str | None = None) -> tuple[str, int, float, list[str]]:
     target = mirror / source[:-5]
     target.parent.mkdir(parents=True, exist_ok=True)
     # Clear only this module's own outputs, by known suffix: a `Foo.Bar.*`
@@ -462,6 +502,8 @@ def compile_module(root: Path, source: str, mirror: Path, logs: Path, env: dict[
         partial = b"".join(value for value in (expired.stdout, expired.stderr) if value)
         code, output = 124, partial.decode(errors="replace") + "\naudit: timed out"
     if text_hash is not None:
+        if code == 0 and inputs is not None:
+            text_hash += "\n" + inputs
         Path(str(target) + (SIDECAR if code == 0 else FAILED)).write_text(
             text_hash + "\n", encoding="utf-8")
     # Mirror the source tree: flattening "/" to "." made the dotted stem
@@ -500,14 +542,14 @@ def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[s
             except OSError:
                 print(f"ERROR: another audit is using {work}", file=sys.stderr)
                 return 2
-            return _run(root, base, lake, work, jobs, trees, timeout, axioms)
+            return _run(root, base, lake, work, jobs, trees, timeout, axioms, keep=True)
     # Every run owns its output, including when two audits share --work.
     work = Path(tempfile.mkdtemp(prefix="run-", dir=work))
     return _run(root, base, lake, work, jobs, trees, timeout, axioms)
 
 
 def _run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[str, ...],
-         timeout: int, axioms: bool) -> int:
+         timeout: int, axioms: bool, keep: bool = False) -> int:
     excluded = research_exclusions()
     imports = {path: parse_imports((root / path).read_text(encoding="utf-8"))
                for path in git_paths(root, "ls-files", "-z", "--", *trees)
@@ -542,7 +584,8 @@ def _run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[
     logs.mkdir(parents=True, exist_ok=True)
 
     current = {path: lake_text_hash((root / path).read_bytes()) for path in tracked}
-    origin = {path: cached_source_hash(library, mirror, path) for path in tracked}
+    inputs = cache_inputs(root, lake, imports) if keep else {}
+    origin = {path: cached_source_hash(library, mirror, path, inputs.get(path)) for path in tracked}
     present = {path for path in tracked if compiled_here(mirror, path)
                or (library / (path[:-5] + ".olean")).exists()}
     mismatched = {path for path in present if origin[path] != current[path]}
@@ -560,7 +603,7 @@ def _run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[
         mirror_cache(library, mirror, todo)
     print(f"{len(changed)} sources changed since {base} "
           f"({len((changed & set(here)) - todo)} already compiled in this work directory), "
-          f"{len(mismatched)} compiled modules built from another source text, "
+          f"{len(mismatched)} compiled modules with different source or cache inputs, "
           f"{len(failed_before)} failed here before, {len(todo)} modules to compile, "
           f"logs in {logs}", flush=True)
     foreign = outside_mismatches(root, library, covered)
@@ -599,7 +642,7 @@ def _run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[
             for source in [s for s, deps in waiting.items()
                            if all(status.get(d) == "ok" for d in deps)]:
                 running[pool.submit(compile_module, root, source, mirror, logs, env,
-                                    timeout)] = source
+                                    timeout, inputs.get(source))] = source
                 del waiting[source]
             if not running:
                 if waiting and not any(
