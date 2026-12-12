@@ -9,6 +9,7 @@ not hide a later import line.
 """
 from pathlib import Path
 import re
+import sys
 import lean_lexer
 
 # Escaped components have the same meaning. Also reject obsolete research roots.
@@ -147,7 +148,14 @@ def research_aliases(root: Path) -> list[str]:
     return sorted(set(aliases))
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if args:
+        # No arguments are defined; refuse them instead of silently dropping
+        # a mistyped flag (including --help) and running the check anyway,
+        # which would report a pass for a command that never asked for one.
+        print("Usage: python3 scripts/check-research-boundary.py", file=sys.stderr)
+        return 2
     root = Path(__file__).resolve().parents[1]
     failures = research_aliases(root)
     for path in production_sources(root):

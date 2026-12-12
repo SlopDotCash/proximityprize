@@ -482,7 +482,13 @@ def without_fenced_blocks(text: str) -> str:
             if fence is None and stripped[0] == "`" and "`" in stripped[run:]:
                 run = 0
         if fence is None:
-            if run >= 3:
+            # CommonMark: a backtick fence's info string may not contain
+            # backticks (```a`b is a paragraph with a code span, not a
+            # fence opener swallowing the headings after it). A tilde
+            # fence's info string may.
+            if run >= 3 and not (
+                stripped[0] == "`" and "`" in stripped[run:]
+            ):
                 fence = (stripped[0], run)
                 continue
         else:

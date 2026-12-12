@@ -84,6 +84,22 @@ def split_authors(authors_text: str) -> list[str]:
     return [author for author in authors if author and author != "others"]
 
 
+def _is_escaped(text: str, index: int) -> bool:
+    """True when the character at ``index`` is backslash-escaped.
+
+    Parity matters: in ``title={a \\}`` the doubled backslash is itself
+    escaped, so the ``}`` closes the value; checking only the previous
+    character treated that brace as escaped and swallowed the entry.
+    """
+
+    backslashes = 0
+    i = index - 1
+    while i >= 0 and text[i] == "\\":
+        backslashes += 1
+        i -= 1
+    return backslashes % 2 == 1
+
+
 def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
     """Parse a BibTeX file using a small brace-aware parser.
 
@@ -209,7 +225,7 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
                 # Braces protect quote characters inside a quoted value
                 # ("The {"}quoted{"} word"); only an unbraced, unescaped
                 # quote ends it. Escaped braces are literal text.
-                if prev == "\\":
+                if _is_escaped(text, i):
                     pass
                 elif char == "{":
                     quote_depth += 1
@@ -223,12 +239,12 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
                 # scanning on would swallow it into this entry's body.
                 raise ValueError(
                     f"Unterminated BibTeX entry: {key or '<missing key>'}")
-            elif char == '"' and prev != "\\" and brace_depth == 0:
+            elif char == '"' and not _is_escaped(text, i) and brace_depth == 0:
                 # Only a top-level quote opens a quoted value; quotes inside
                 # a braced value are literal text.
                 in_quote = True
                 quote_depth = 0
-            elif prev != "\\":
+            elif not _is_escaped(text, i):
                 # An escaped brace (\{ or \}) is literal text, not structure.
                 if char == "{":
                     brace_depth += 1
@@ -402,7 +418,7 @@ def parse_braced_value(text: str, start: int) -> tuple[str, int]:
     chunk_start = start + 1
     while i < len(text):
         char = text[i]
-        if i > start and text[i - 1] == "\\":
+        if i > start and _is_escaped(text, i):
             i += 1
             continue
         if char == "{":
@@ -423,7 +439,7 @@ def parse_quoted_value(text: str, start: int) -> tuple[str, int]:
     depth = 0
     while i < len(text):
         char = text[i]
-        if text[i - 1] == "\\":
+        if _is_escaped(text, i):
             pass
         elif char == "{":
             depth += 1
