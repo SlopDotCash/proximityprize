@@ -12,8 +12,10 @@ Exit code 0 if all checks pass, 1 otherwise.
 
 from __future__ import annotations
 
+import html
 import re
 import subprocess
+import unicodedata
 import sys
 from pathlib import Path
 from urllib.parse import unquote
@@ -251,14 +253,23 @@ HTML_ANCHOR_RE = re.compile(r"""<a[^>]+(?:id|name)=["']([^"']+)["']""")
 
 def heading_slug(text: str) -> str:
     """GitHub's heading-anchor slug: lowercase, punctuation dropped
-    (except ``-``/``_``), spaces become hyphens."""
+    (except ``-``/``_``), spaces become hyphens.
+
+    GitHub slugs the *rendered* heading text, so HTML entities are
+    decoded first (``Fish &amp; Chips`` anchors as ``fish--chips``, not
+    ``fish-amp-chips``), whitespace runs (including tabs) collapse to one
+    space, and combining marks survive (``Cafe\u0301`` keeps its accent).
+    Entities are decoded after real tags are stripped, so ``&lt;Bar&gt;``
+    renders as the text ``<Bar>`` and slugs to ``bar``, not to nothing.
+    """
     text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
     text = re.sub(r"<[^>]+>", "", text)
-    text = text.strip().rstrip("#").strip().lower()
+    text = html.unescape(text)
+    text = re.sub(r"\s+", " ", text.strip().rstrip("#").strip()).lower()
     return "".join(
         "-" if ch == " " else ch
         for ch in text
-        if ch in " -_" or ch.isalnum()
+        if ch in " -_" or ch.isalnum() or unicodedata.category(ch).startswith("M")
     )
 
 
@@ -285,9 +296,17 @@ def markdown_anchors(path: Path) -> set[str]:
         slug = heading_slug(heading)
         if not slug:
             continue
-        count = seen.get(slug, 0)
-        seen[slug] = count + 1
-        anchors.add(slug if count == 0 else f"{slug}-{count}")
+        # GitHub's slugger suffixes against every anchor already taken,
+        # not just repeats of the same heading: Foo / Foo / "Foo 1" /
+        # Foo anchor as foo, foo-1, foo-1-1, foo-2. Counting repeats of
+        # the base slug alone missed foo-1-1 and reported links to it
+        # as broken.
+        base = slug
+        while slug in seen:
+            seen[base] = seen.get(base, 0) + 1
+            slug = f"{base}-{seen[base]}"
+        seen[slug] = 0
+        anchors.add(slug)
     return anchors
 
 
