@@ -18,10 +18,19 @@ new lines mentioning sorry, sorryAx, axiom, admit or native_decide. These text s
 changes of statement or namespace and can include test fixtures. Only a Lean check and axiom
 audit establish correctness. An old commit pushed recently still has its original commit date.
 
+A second check of all 143 forks at 16:22 UTC found the same heads and tags. Repeating the
+comparison against [ArkLib at 3470fb8379](https://github.com/Verified-zkEVM/ArkLib/commit/3470fb8379b9e195829cf3c5fb5d632792a68811)
+and the 25 open PRs changed three classifications. The fork copies of
+[#1609](https://github.com/Verified-zkEVM/ArkLib/pull/1609),
+[#1611](https://github.com/Verified-zkEVM/ArkLib/pull/1611) and
+[#1612](https://github.com/Verified-zkEVM/ArkLib/pull/1612) are now ancestors of their
+new heads. The ledger's `refreshed_prs` table pairs each old and new commit. The other
+463 classifications and the per-tip Lean comparison counts are unchanged.
+
 ## Findings
 
 - **Already accounted for.** 27 tips were upstream ancestors, 101 matched merged PR heads,
-  23 matched open PR heads, and eight were ancestors of open PRs. Of the remaining 307, one
+  20 matched open PR heads, and 11 were ancestors of open PRs. Of the remaining 307, one
   was an empty orphan, 32 lacked added or modified Lean files, two matched on every changed
   Lean blob and 32 had no additional declaration names. The generated KB branch should be
   regenerated from a selected tree. The seven original coverage decisions include Victor Sint
@@ -60,7 +69,8 @@ multiple branches.
 ## Second pass over 248 tips
 
 The comparison uses [the integrated tree at a6dec6a484](https://github.com/SlopDotCash/proximityprize/tree/a6dec6a48489b80d04ec76376402d5f1796bdba5).
-The original comparison columns remain pinned to their original revisions.
+The comparison columns for fork tips use the refreshed upstream revision and the
+original downstream baseline.
 For each tip the follow-up examines added or modified Lean files under `ArkLib/` since
 its upstream merge base, excluding blobs already present anywhere in the integrated Lean
 tree. This excludes the root umbrella, separate test trees, deletions and non-Lean files.

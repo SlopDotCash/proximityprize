@@ -1,12 +1,12 @@
 {
   "as_of": "2026-12-12",
   "cutoff_inclusive_utc": "2026-09-12",
-  "upstream": "82e165bb976f2f970d2c300b0ec6ba93c1bef1e4",
+  "upstream": "3470fb8379b9e195829cf3c5fb5d632792a68811",
   "downstream": "b16160eecc2ec10ae963e75bc73a34d321d0c874",
   "network_count": 143,
   "fork_columns": ["repo", "updated_at", "pushed_at", "heads", "tags", "active", "recent_unique_tip_counts"],
   "tip_columns": ["sha", "commit_utc_day", "group", "arklib_pr", "merge_base", "added_or_modified_lean_files", "identical_blob_count", "unmatched_declaration_names", "new_admission_line_candidates", "subject", "ref_locations", "disposition", "review_topic", "decoder_selected_source_blob_matches"],
-  "counts": {"name-overlap": 32, "upstream": 27, "dsfs": 39, "merged-pr": 101, "folding": 29, "no-lean-additions": 32, "open-pr-ancestor": 8, "open-pr": 23, "interaction": 67, "legacy-decoder": 60, "other": 10, "binius": 23, "covered": 7, "hachi-identities": 3, "empty": 1, "capacity-and-examples": 1, "same-lean-blobs": 2, "generated": 1},
+  "counts": {"name-overlap": 32, "upstream": 27, "dsfs": 39, "merged-pr": 101, "folding": 29, "no-lean-additions": 32, "open-pr-ancestor": 11, "open-pr": 20, "interaction": 67, "legacy-decoder": 60, "other": 10, "binius": 23, "covered": 7, "hachi-identities": 3, "empty": 1, "capacity-and-examples": 1, "same-lean-blobs": 2, "generated": 1},
   "forks": [
     ["0x6980/ArkLib","2025-09-19T16:07:46Z","2025-09-19T11:51:02Z",1,0,false,{}],
     ["0xSolace/ArkLib","2026-06-22T19:09:53Z","2026-06-22T19:09:30Z",45,12,false,{}],
@@ -34,7 +34,7 @@
     ["LeastAuthority/ArkLib","2025-08-27T21:27:54Z","2025-08-27T21:27:47Z",15,0,false,{}],
     ["MatteoMer/ArkLib","2026-11-05T16:52:02Z","2026-11-05T16:27:43Z",1,0,true,{"upstream":1}],
     ["MavenRain/ArkLib","2026-03-31T23:43:43Z","2026-12-10T21:20:33Z",5,0,true,{"open-pr":1}],
-    ["Mizar-107/ArkLib","2026-12-05T17:20:30Z","2026-12-07T12:49:14Z",196,18,true,{"binius":11,"open-pr":11,"interaction":22,"open-pr-ancestor":4,"name-overlap":12,"upstream":4,"other":6,"no-lean-additions":5,"dsfs":6,"legacy-decoder":1}],
+    ["Mizar-107/ArkLib","2026-12-05T17:20:30Z","2026-12-07T12:49:14Z",196,18,true,{"upstream":4,"no-lean-additions":5,"open-pr-ancestor":7,"binius":11,"dsfs":6,"interaction":22,"other":6,"name-overlap":12,"open-pr":8,"legacy-decoder":1}],
     ["MrBrain295/ArkLib","2026-08-30T08:26:44Z","2026-09-22T23:05:46Z",2,12,true,{"merged-pr":1}],
     ["NethermindEth/ArkLibFri","2026-09-23T17:50:31Z","2026-12-03T07:48:43Z",138,1,true,{"folding":2,"open-pr":1,"open-pr-ancestor":1,"no-lean-additions":1,"upstream":1}],
     ["NhlanhlaHasane/ArkLib","2026-07-07T01:07:14Z","2026-07-07T01:07:19Z",5,1,false,{}],
@@ -139,7 +139,7 @@
     ["techforky/ArkLib","2026-08-13T23:47:23Z","2026-08-14T23:53:55Z",4,0,false,{}],
     ["this-vishalsingh/ArkLib","2026-02-24T18:45:51Z","2026-02-24T17:12:22Z",1,0,false,{}],
     ["vicsn/ArkLib","2026-10-08T12:11:01Z","2026-10-09T08:33:05Z",2,0,true,{"covered":1,"upstream":1}],
-    ["viftode4/ArkLib","2026-12-07T14:57:27Z","2026-12-07T14:57:35Z",207,18,true,{"binius":11,"interaction":28,"open-pr":11,"other":7,"open-pr-ancestor":3,"name-overlap":15,"upstream":4,"no-lean-additions":6,"dsfs":6,"legacy-decoder":1,"merged-pr":1}],
+    ["viftode4/ArkLib","2026-12-07T14:57:27Z","2026-12-07T14:57:35Z",207,18,true,{"upstream":4,"no-lean-additions":6,"binius":11,"dsfs":6,"interaction":28,"other":7,"name-overlap":15,"open-pr":8,"open-pr-ancestor":6,"merged-pr":1,"legacy-decoder":1}],
     ["vikions/ArkLib","2026-05-08T03:18:23Z","2026-05-09T13:06:03Z",2,0,false,{}],
     ["vrabant/ArkLib","2026-12-08T14:16:41Z","2026-12-08T04:55:04Z",1,0,true,{"upstream":1}],
     ["wakesync/ArkLib","2026-06-12T06:14:50Z","2026-06-13T22:05:04Z",14,12,false,{}],
@@ -167,7 +167,7 @@
     ["0684f731db3a07f4c02611f498c487a8394dd97d","2026-12-06","no-lean-additions",null,"1cc8962133752687fc711f1fd6baeb8831127bf8",0,0,0,0,"chore(kb): refresh generated files",["viftode4/ArkLib:heads/automation/kb-generated"],"no-new-lean","no-lean-additions",null],
     ["072a80c03015bd9ad4d5b6c42227d425b45c550a","2026-11-26","open-pr-ancestor",null,null,null,null,null,null,"WIP",["NethermindEth/ArkLibFri:heads/Ferinko/reviewWHIR"],"separate-pr","open-pr-ancestor",null],
     ["073989cad52c4e2258247c76d23bad5ffccef15d","2026-12-07","open-pr",1697,null,null,null,null,null,"fix(Interactive): add coin-free persistent logged runner and generalize experiment_prod_ofStateless",["Mizar-107/ArkLib:heads/fix/issue-1645-coin-free-trace"],"separate-pr","open-pr",null],
-    ["07f807b21e963dbb74b9a9b9e12d9d50cc9c765d","2026-12-05","open-pr",1612,null,null,null,null,null,"Merge feat/fc-interaction into feat/fc-joint-binding",["viftode4/ArkLib:heads/feat/fc-joint-binding","Mizar-107/ArkLib:heads/feat/fc-joint-binding"],"separate-pr","open-pr",null],
+    ["07f807b21e963dbb74b9a9b9e12d9d50cc9c765d","2026-12-05","open-pr-ancestor",1612,null,null,null,null,null,"Merge feat/fc-interaction into feat/fc-joint-binding",["viftode4/ArkLib:heads/feat/fc-joint-binding","Mizar-107/ArkLib:heads/feat/fc-joint-binding"],"separate-pr","open-pr-ancestor",null],
     ["0833d7b2b1dbbafa91b44bc145379c34cc333619","2026-12-06","interaction",null,"985998d8dbdbfec74a73a6e8cd236982e31fef29",160,0,3,0,"refactor(interactive)!: state Reduction.completeness in the legacy shape",["viftode4/ArkLib:heads/refactor/public-messages"],"alternate-contract","interaction",null],
     ["0851f13f492b8dd6fef6fcd6600cb746253af856","2026-09-13","legacy-decoder",null,"dca90385fb40dd5eb8da9145da6348ed17f5cd8b",1387,0,7286,0,"feat(rojas): compose Macaulay coordinate producer",["quangvdao/ArkLib:heads/quang/decoder-rojas-composed-producer"],"earlier-history","decoder-snapshot",9],
     ["097115c097a40ce6daa2dc0223f6a9d9b7ca05cf","2026-11-16","dsfs",1501,"9829e83cede2801337e39fb67adfbf03fca64718",74,2,213,0,"feat(dsfs): add the zero-knowledge simulator and outer hybrids",["zksecurity/ArkLib:heads/mu/dsfs-zk-simulator"],"earlier-history","dsfs",null],
@@ -470,7 +470,7 @@
     ["b305b077717881190b903b2052cd30d82078cfb4","2026-11-25","merged-pr",1542,null,null,null,null,null,"Merge remote-tracking branch 'upstream/main' into affine-multiplier-interpolation",["tcoratger/ArkLib:heads/affine-multiplier-interpolation"],"duplicate","merged-pr",null],
     ["b58778e36bd3ca36fb952f7fc209b5110b624654","2026-10-23","merged-pr",1318,null,null,null,null,null,"chore(bitz): refresh OOD imports against the queued round reductions",["aryaethn/ArkLib:heads/feat/bitz-ood"],"duplicate","merged-pr",null],
     ["b69a9e91da121794227e37d15a8e19a0c74ad43b","2026-09-13","legacy-decoder",null,"dca90385fb40dd5eb8da9145da6348ed17f5cd8b",1387,0,7296,0,"feat(rojas): prove direct subresultant root relation",["quangvdao/ArkLib:heads/quang/decoder-rojas-division-completeness"],"parallel-decoder","decoder-snapshot",9],
-    ["b6d2df5642a657ec09fb8128e792fab08a63ea5c","2026-12-05","open-pr",1609,null,null,null,null,null,"Merge main into feat/fc-interaction",["viftode4/ArkLib:heads/feat/fc-interaction","Mizar-107/ArkLib:heads/feat/fc-interaction"],"separate-pr","open-pr",null],
+    ["b6d2df5642a657ec09fb8128e792fab08a63ea5c","2026-12-05","open-pr-ancestor",1609,null,null,null,null,null,"Merge main into feat/fc-interaction",["viftode4/ArkLib:heads/feat/fc-interaction","Mizar-107/ArkLib:heads/feat/fc-interaction"],"separate-pr","open-pr-ancestor",null],
     ["b6f69d5b97796cee3cc2b3c799247fb55943262f","2026-11-29","merged-pr",1491,null,null,null,null,null,"fix(security): unify the book citation key and tighten docstrings",["mmaker/arklib-public:heads/mu/definitions"],"duplicate","merged-pr",null],
     ["b779e1dbba5367f33c543b6dc70dcc3e3e2e4ded","2026-10-25","binius",null,"1e0241333c18d8b22cb68f9522da5f9fb88f9a06",53,0,52,0,"feat(binius): generalize protocols over ambient oracles",["viftode4/ArkLib:heads/feat/binius-generic-ambient-oracles","Mizar-107/ArkLib:heads/feat/binius-generic-ambient-oracles","weiscadence/ArkLib:heads/feat/binius-generic-ambient-oracles","kobizk/ArkLib:heads/feat/binius-generic-ambient-oracles","zksecurity/ArkLib:heads/feat/binius-generic-ambient-oracles","frederik12321/ArkLib:heads/feat/binius-generic-ambient-oracles","Ryun1/ArkLib:heads/feat/binius-generic-ambient-oracles"],"legacy-api","binius",null],
     ["b8131317c9d30d4fabd218c57c1d8a4a3dc1fdc8","2026-12-11","binius",null,"9d8fd8f4b91c2d9846a397b53af9addfb07138bd",144,0,817,0,"feat(binius): add computable Binius64 protocols and security proofs",["chung-thai-nguyen/ArkLib:heads/feat/binius64-computable-iop"],"ported","binius64",null],
@@ -547,7 +547,7 @@
     ["dc01088ff5286b9751c1a5c5074226a4e6a279c2","2026-09-21","interaction",926,"b068906773616d739c2e894a1305680dc258f01f",2,0,31,0,"fix(lift-context): prove sepLens_not_isComplete by defeq rather than simp",["Abraxas1010/ArkLib:heads/liftcontext-structural-closure"],"partial-port","interaction",null],
     ["dccb6e5f92b1271a705c1475a65ff1d42850297e","2026-12-07","merged-pr",1722,null,null,null,null,null,"refactor(interactive): state RBR soundness bounds with Pr{...}[...]",["viftode4/ArkLib:heads/refactor/interactive-rbr-pr-notation"],"duplicate","merged-pr",null],
     ["dd69b25ffd622955c5cfcd547a0a863d498504ea","2026-10-04","no-lean-additions",1273,"ace55c3e29da1fc55a321378ada55ea4f7ed8790",0,0,0,0,"docs: rewrite roadmaps and overview for general readers",["quangvdao/ArkLib:heads/docs/area-roadmap-refresh"],"no-new-lean","no-lean-additions",null],
-    ["ddce50ecfc6360997130863634d4a87e696b08e3","2026-12-01","open-pr",1611,null,null,null,null,null,"fix(FunctionalCommitment): import FinMOfFn in MerkleBinding",["viftode4/ArkLib:heads/feat/fc-merkle-birthday","Mizar-107/ArkLib:heads/feat/fc-merkle-birthday"],"separate-pr","open-pr",null],
+    ["ddce50ecfc6360997130863634d4a87e696b08e3","2026-12-01","open-pr-ancestor",1611,null,null,null,null,null,"fix(FunctionalCommitment): import FinMOfFn in MerkleBinding",["viftode4/ArkLib:heads/feat/fc-merkle-birthday","Mizar-107/ArkLib:heads/feat/fc-merkle-birthday"],"separate-pr","open-pr-ancestor",null],
     ["de0aba60a3a8268199cf84b28e8ea182b0354dac","2026-09-12","legacy-decoder",null,"dca90385fb40dd5eb8da9145da6348ed17f5cd8b",1372,0,7165,0,"prove dense Macaulay matrix foundations",["quangvdao/ArkLib:heads/quang/decoder-toric-rojas-production"],"earlier-history","decoder-snapshot",9],
     ["de63b8af0cb862b0e76e17ecf3c437a9ae8ede35","2026-12-07","interaction",null,"9317b289a5d4cb1a70ca99c2784edb35387c6e06",18,0,125,1,"feat(sumcheck): add relative Choreo Sumcheck and record D13",["viftode4/ArkLib:heads/feat/sumcheck-choreo-relative"],"retained-in-successor","interaction",null],
     ["de806e13c41b26800194b7fd2e3a9ac86ee4b386","2026-10-03","interaction",null,"ace55c3e29da1fc55a321378ada55ea4f7ed8790",26,3,1,0,"Bound native Sumcheck false acceptance via restored field challenges",["viftode4/ArkLib:heads/feat/sumcheck-state-restoration","Mizar-107/ArkLib:heads/feat/sumcheck-state-restoration","weiscadence/ArkLib:heads/feat/sumcheck-state-restoration","kobizk/ArkLib:heads/feat/sumcheck-state-restoration","zksecurity/ArkLib:heads/feat/sumcheck-state-restoration","frederik12321/ArkLib:heads/feat/sumcheck-state-restoration","Ryun1/ArkLib:heads/feat/sumcheck-state-restoration","tcoratger/ArkLib:heads/feat/sumcheck-state-restoration","mitschabaude-bot/ArkLib:heads/feat/sumcheck-state-restoration","pascholl/ArkLib:heads/feat/sumcheck-state-restoration","kevaundray/ArkLib:heads/feat/sumcheck-state-restoration"],"legacy-api","interaction",null],
@@ -875,5 +875,11 @@
     ["fe907e828739188bbc01fd89cb410f51dd7f0f63",1117,109,"ArkLib/Data/CodingTheory/ListDecodability/PairAgreementBound.lean",3,"ArkLib/ToCompPoly/Univariate/Basic.lean","2c75cdd6fe6cf723aea5254006d2d6c8389d7aad",1105,0,1105,"All compared library paths occur in the decoder integration. The independent extensions are retained separately. The larger solver and composition layers still require coverage of chart-local branches."],
     ["ff9d1e15335743183ff4aa442960dfcad26b41af",49,15,"ArkLib/OracleReduction/NARG/FiatShamir/DuplexSponge/Completeness.lean",2,"ArkLib/Interactive/Protocol.lean",null,null,null,null,"The branch changes the zero-knowledge simulator to full-walk semantics. Its FixedWorld game requires the earlier Interactive.Protocol definition."]
   ],
-  "followup_counts": {"alternate-contract": 18, "canonical-counterpart": 7, "earlier-history": 127, "legacy-api": 36, "parallel-decoder": 33, "partial-port": 2, "ported": 1, "prototype": 2, "retained-in-successor": 19, "unfinished-proof": 3}
+  "followup_counts": {"alternate-contract": 18, "canonical-counterpart": 7, "earlier-history": 127, "legacy-api": 36, "parallel-decoder": 33, "partial-port": 2, "ported": 1, "prototype": 2, "retained-in-successor": 19, "unfinished-proof": 3},
+  "refreshed_pr_columns": ["arklib_pr", "former_head_at_forks", "review_head"],
+  "refreshed_prs": [
+    [1609,"b6d2df5642a657ec09fb8128e792fab08a63ea5c","78f73ec4002ddf0f69a89508d18eb917a432d516"],
+    [1611,"ddce50ecfc6360997130863634d4a87e696b08e3","4dd0c5255ce61133ac139924afd78b44cf4f6770"],
+    [1612,"07f807b21e963dbb74b9a9b9e12d9d50cc9c765d","57c486344ea22d0adbb7fa41cc0aaaec20bba7e2"]
+  ]
 }
