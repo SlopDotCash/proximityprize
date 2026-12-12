@@ -347,7 +347,15 @@ def main() -> None:
         help="Optional independent verifier JSON to check against the arithmetic row.",
     )
     args = parser.parse_args()
-    print(json.dumps(asdict(run(args.result_json, args.verify_json)), sort_keys=True, indent=2))
+    if (args.result_json is not None and args.verify_json is not None
+            and args.result_json.resolve() == args.verify_json.resolve()):
+        parser.error("--result-json and --verify-json must be different "
+                     "files: the verifier check is independent")
+    try:
+        result = run(args.result_json, args.verify_json)
+    except (KeyError, OSError, TypeError, ValueError) as error:
+        raise SystemExit(f"invalid contract JSON: {error}") from None
+    print(json.dumps(asdict(result), sort_keys=True, indent=2))
 
 
 if __name__ == "__main__":
