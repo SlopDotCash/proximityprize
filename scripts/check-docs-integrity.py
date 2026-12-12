@@ -33,7 +33,12 @@ LINK_OPEN_RE = re.compile(r"!?\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(")
 # destination may sit on the next line. Footnote definitions (`[^label]: ...`)
 # are not links, so their first word is not a destination.
 REFERENCE_LINK_RE = re.compile(
-    r"(?m)^ {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*(?:\r?\n[ \t]*)?(<[^>\n]*>|\S+)")
+    # The label must sit immediately after the container marker: inline
+    # code is blanked to spaces before this runs, so allowing extra
+    # spaces would turn prose like "- `name` [L]: for ..." into a
+    # definition once the code span is blanked.
+    r"(?m)^ {0,3}(?:> ?)*(?:[-+*] |\d{1,9}[.)] )?"
+    r"\[(?!\^)([^\]\n]+)\]:[ \t]*(?:\r?\n[ \t]*)?(<[^>\n]*>|\S+)")
 
 
 def link_targets(text: str) -> list[str]:
@@ -344,7 +349,18 @@ def check_markdown_links() -> list[str]:
         # reference-style link definition, and would empty link text such as
         # [`code`](target.md) so the link went unchecked.
         text = INLINE_CODE_RE.sub(lambda match: " " * len(match.group()), text)
-        targets = link_targets(text) + REFERENCE_LINK_RE.findall(text)
+        # CommonMark: the first definition of a label wins (labels match
+        # case-insensitively with whitespace collapsed); later duplicates
+        # are inert text, so checking them reports destinations no reader
+        # can reach. Definitions inside blockquotes/list items do count.
+        seen_labels: set[str] = set()
+        reference_targets: list[str] = []
+        for label, destination in REFERENCE_LINK_RE.findall(text):
+            key = " ".join(label.split()).casefold()
+            if key and key not in seen_labels:
+                seen_labels.add(key)
+                reference_targets.append(destination)
+        targets = link_targets(text) + reference_targets
         for raw_target in targets:
             target = link_destination(raw_target)
             if target is None:
