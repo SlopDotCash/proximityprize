@@ -13,7 +13,7 @@ $$
       (s_p+1)(s_p+2)&\ge 3p+3 &&(p\equiv5\bmod8).
  \end{aligned}}                                                        \tag{2}
 $$
-The second bound has leading constant $\sqrt3$ and equality at $p=13$. These results are for primes.
+The second bound has leading constant $\sqrt3$ and equality at $p=13$. For $p>13$, [different-color projections](paley-different-colors.md) sharpen the second inequality to $(s_p+1)^2\ge3p+3$. These results are for primes.
 
 **Idea.** If a minimum binary word has support $S$, every line $x+ay=b$ with $a$ a nonsquare meets $S\times S$ in an odd number of points. In the polynomial of the projected coordinates, every field element thus occurs once plus an even multiplicity. Remove one copy of each and take a square root of the remainder. This halves the number of coefficients that can survive at the beginning of a reversed polynomial. Interpolation in $a$, followed by differentiation at the specialization $a=0$, forces the gap in the coefficients to be short. A version for a subset of the grid also handles the graph primes $p\equiv5\bmod8$.
 

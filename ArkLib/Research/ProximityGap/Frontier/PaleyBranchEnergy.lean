@@ -66,7 +66,7 @@ theorem flip_energy (B A : Finset ι) (c : ι → ι → ℤ) (k : ℤ)
 
 /-- Discretize the optimum at a positive odd integer, including the endpoint
 where the trace is zero. -/
-theorem odd_near (p k T : ℤ) (hk : 4 ≤ k) (ht : 0 ≤ T) (ht' : T ≤ p+1-k) :
+theorem odd_near (p k T : ℤ) (hk : 4 ≤ k) (ht : 0 ≤ T) (ht' : T ≤ p + 1 - k) :
     ∃ m : ℤ, 1 ≤ m ∧ m ≤ p - k + 2 ∧ m % 2 = 1 ∧
       -(k - 2) ≤ (k - 2) * m - T ∧ (k - 2) * m - T ≤ k - 2 := by
   let d := 2 * (k - 2)
@@ -85,7 +85,7 @@ theorem odd_near (p k T : ℤ) (hk : 4 ≤ k) (ht : 0 ≤ T) (ht' : T ≤ p+1-k)
 /-- A positive excess in the signed energy reduces the squared complete trace.
 The hypothesis is the family of budgets after orienting the sign product by
 averaging single flips. -/
-theorem optimize (p k T E : ℤ) (hk : 4 ≤ k) (ht : 0 ≤ T) (ht' : T ≤ p+1-k)
+theorem optimize (p k T E : ℤ) (hk : 4 ≤ k) (ht : 0 ≤ T) (ht' : T ≤ p + 1 - k)
     (h : ∀ m : ℤ, 1 ≤ m → m ≤ p - k + 2 → m % 2 = 1 →
       (k - 4) * E + 4 * k * (k - 1) + 2 * m * k * T ≤ k * ((k - 2) * (p + m ^ 2) + k)) :
     k * T ^ 2 + (k - 2) * (k - 4) * (E - k * (k - 1)) ≤ k * (k - 2) ^ 2 * (p + 1 - k) := by

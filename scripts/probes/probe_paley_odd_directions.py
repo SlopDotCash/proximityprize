@@ -184,13 +184,47 @@ def local(p):
     return best
 
 
+def conjugate_grids(p, colors):
+    """Use two different anchor colors without independently rescaling them."""
+    def anchored(r):
+        def move(x):
+            if r == p:
+                return x
+            return 0 if x == p else pow((r-x) % p, -1, p)
+        return [(move(x), c) for x, c in colors.items() if x != r]
+
+    charts = {r: anchored(r) for r in colors}
+    count = 0
+    for a, b in product(colors, repeat=2):
+        if colors[a] == colors[b]:
+            continue
+        grid = [(x, y) for x, i in charts[a] for y, j in charts[b] if i != j]
+        occupied = {u for u, _ in grid}
+        h = (len(grid)+2*len(occupied)-2*p-1)//2
+        require(h >= 0, ("slack", p, a, b))
+        for t in squares(p):
+            parity = 0
+            for x, y in grid:
+                parity ^= 1 << ((x+t*y) % p)
+            require(parity == (1 << p)-1, ("conjugate", p, a, b, t))
+        if p > 3 and len(grid) < 2*p-1:
+            means = {}
+            for x in occupied:
+                fiber = [v for u, v in grid if x == u]
+                mu = sum(fiber)*pow(len(fiber), -1, p) % p
+                means[mu] = means.get(mu, 0)+1
+            require(sum(n > h for n in means.values()) <= 1, ("means", p, means, h))
+        count += 1
+    return count
+
+
 def quaternary(p):
     """Enumerate all words with sum 0 or 1, covering the rest by scalar multiples."""
     A = adjacency(p)
     one = (1 << p)-1
     eps = (p//2) % 2
     best = p
-    supports = 0
+    minimum = []
     for f in range(1, 1 << p):
         sigma = f.bit_count() % 2
         h = apply(A, f) ^ (one if eps and sigma else 0)
@@ -199,10 +233,18 @@ def quaternary(p):
         require(apply(A, h) == (f ^ h ^ (one if sigma else 0)), ("imaginary", p, f))
         require((weight+1)*(weight+2) >= 3*p+3, ("quaternary bound", p, f))
         if weight < best:
-            best, supports = weight, 0
+            best, minimum = weight, []
         if weight == best:
-            supports += 1
-    print(f"p={p} quaternary representatives={2**p-1} d={best} minimum={supports}")
+            minimum.append((f, h))
+    require(((best+1)**2 < 3*(p+1)) == (p in (3, 5, 13)), ("exceptions", p, best))
+    count = 0
+    for f, h in minimum:
+        require(f.bit_count() % 2 == 1, ("minimum sum", p))
+        colors = {x: ((f >> x) & 1) + 2*((h >> x) & 1) for x in sites(p, f | h)}
+        colors[p] = 1
+        count += conjugate_grids(p, colors)
+    print(f"p={p} quaternary representatives={2**p-1} d={best} minimum={len(minimum)} "
+          f"conjugate grids={count}")
 
 
 def small_point_sets():
