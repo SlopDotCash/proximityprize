@@ -114,10 +114,10 @@ def sum_positive(last, intercept, slope, value):
     return answer
 
 
-def loss(support, a, mu, offset=0, excess=0):
+def loss(support, a, mu, offset=0, excess=0, *, cell=SPECIAL):
     """Upper envelope of the final quotient loss by positive degree."""
     m, W, v, c, C = support
-    d, w, q = SPECIAL
+    d, w, q = cell
     g = a - D + 4
     assert 0 < g < D and mu >= d and min(offset, excess) >= 0
     J = min(v // d, W // w, c // q)
@@ -327,7 +327,7 @@ def charges(cells, limits, agreements=A, exceptions=0, stages=STAGES):
     }
 
 
-def initial_stages(agreements, stages=STAGES):
+def initial_stages(agreements, stages=STAGES, *, test=ordinary, final_cells=(SPECIAL,)):
     assert (
         10000 < K < agreements < N
         and 6 * (agreements - K) >= N
@@ -379,10 +379,10 @@ def initial_stages(agreements, stages=STAGES):
         removed = [cell for cell in cells if removes(cell)]
         limits.append(tuple(map(max, zip(*removed, strict=True))))
         if s == stages[-1][0]:
-            assert removed == [SPECIAL]
+            assert sorted(removed) == sorted(final_cells)
         else:
             cells = [cell for cell in cells if not removes(cell)]
-            checks.append(ordinary(s, tests, agreements))
+            checks.append(test(s, tests, agreements))
     return cells, {
         "agreements": agreements,
         "first_failure_floor": N + 1 - agreements,

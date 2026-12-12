@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Limits of the shifted quarter-rate comparison
+
+At 474345140 agreements the [shifted calculation](shifted-quarter.md)
+fails the Late comparison for $(23,11,2)$. That negative margin
+does not imply an unsafe list. In the price calculation one must
+allow unused ordinate degree to release height for nonlinear or
+vertical factors as well as linear ones. Inequality (5) charges
+the maximum of all three slopes.
+
 ## 2026-12-12 · Cubic comparison and puncture lifting
 
 At 310710569 agreements the degree-28 [eighth-rate test](final-eighth.md)

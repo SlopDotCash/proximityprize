@@ -377,6 +377,7 @@ import ArkLib.Research.ProximityGap.Frontier.DimensionThreeInvolution
 import ArkLib.Research.ProximityGap.Frontier.DimensionThreePairCriterion
 import ArkLib.Research.ProximityGap.Frontier.DimensionThreePrime37
 import ArkLib.Research.ProximityGap.Frontier.DirectionalJetObstruction
+import ArkLib.Research.ProximityGap.Frontier.DiscriminantBonus
 import ArkLib.Research.ProximityGap.Frontier.DiscriminantCaps
 import ArkLib.Research.ProximityGap.Frontier.DiscriminantFactorSplit
 import ArkLib.Research.ProximityGap.Frontier.DiscriminantSquareClass
@@ -1405,6 +1406,7 @@ import ArkLib.Research.ProximityGap.Frontier.ShawFlatnessSubfieldCounterexample
 import ArkLib.Research.ProximityGap.Frontier.ShawValueBracketCenter
 import ArkLib.Research.ProximityGap.Frontier.ShawValueCapstone
 import ArkLib.Research.ProximityGap.Frontier.ShiftedPowerCurveCount
+import ArkLib.Research.ProximityGap.Frontier.ShiftedRankPrice
 import ArkLib.Research.ProximityGap.Frontier.ShortListExtension
 import ArkLib.Research.ProximityGap.Frontier.ShortenedThreeHeadThreshold
 import ArkLib.Research.ProximityGap.Frontier.SidonDepthFiveNoWrapNonSharp
