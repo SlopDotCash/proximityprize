@@ -202,16 +202,24 @@ def uniform(D, A, profile):
     return (H, V, W), surplus, strip
 
 
-def adaptive(k, A, body, row, low_order=False):
+def adaptive(k, A, body, row, low_order=False, *, single_low=False):
     # Caps of the pending product: height interval, upper jet degree, exact
     # derivative index. Delta is in the inclusive interval [left,right].
     h0, h1, pad, w, left, right, m, W, H, i, b = row
     D = k - 1
-    M0 = (m + i * b) * A - i * (A - D)
-    V = max(m + i * b + W + pad, (M0 - i * left - 1) // D)
+    # For a single strict factor in the low interval, the contact
+    # sum is bounded by 4(delta-D)/3. The local order still drops by i.
+    if single_low:
+        assert i % 3 == 0 and 4 * D <= left <= right <= 3 * A + D
+        slope = 4 * i // 3
+        M0 = (m + i * b) * A + slope * D
+    else:
+        slope = i
+        M0 = (m + i * b) * A - i * (A - D)
+    V = max(m + i * b + W + pad, (M0 - slope * left - 1) // D)
     assert 0 <= left <= right and max(M0, H) < P
     assert H >= V and H - h1 >= V and V - pad >= m + i * b + W - 1
-    assert (M0 - (i + 1) * right - 1) // D >= W >= w
+    assert (M0 - (slope + 1) * right - 1) // D >= W >= w
     costs = []
     for g in range((m + i * b - 1) // i + 1):
         r = m + i * (b - g)
@@ -226,10 +234,10 @@ def adaptive(k, A, body, row, low_order=False):
         point = left
         best = None
         while point <= right:
-            M = M0 - i * point
-            step = min(((M - 1) % D) // i, ((M - point - 1) % D) // (i + 1), right - point)
+            M = M0 - slope * point
+            step = min(((M - 1) % D) // slope, ((M - point - 1) % D) // (slope + 1), right - point)
             for delta in (point, point + step):
-                cut = M0 - i * delta
+                cut = M0 - slope * delta
                 size = source(D, W, cut, H) - source(D, W - w, cut - delta, H - h)
                 if best is None or size < best[0]:
                     best = size, delta
@@ -336,7 +344,16 @@ def profiles(rate, D, A):
     )
 
 
-def check(rate, A, *, choose=profiles, removal=price, local_cut=adaptive, exclude_reserved=False):
+def check(
+    rate,
+    A,
+    *,
+    choose=profiles,
+    removal=price,
+    local_cut=adaptive,
+    exclude_reserved=False,
+    direct_price=cost,
+):
     k = n // rate
     D, gamma = k - 1, A - k + 1
     assert k < A < n
@@ -400,9 +417,10 @@ def check(rate, A, *, choose=profiles, removal=price, local_cut=adaptive, exclud
     if rate == 16:
         for h in range(3, terminal[0] + 1):
             assert intervals({"peel"}, h, min(h, terminal[1]), 8, True)
-        for j in (0, 1):
-            assert extra[j][3] == 8 and bills[f"adaptive{j}"] <= bills["peel"]
-            peak.remove(f"adaptive{j}")
+        for j, row in enumerate(extra):
+            if row[3] == 8:
+                assert bills[f"adaptive{j}"] <= bills["peel"]
+                peak.remove(f"adaptive{j}")
     room = B - fixed
     direct = total = 0
     worst = pair = (0,)
@@ -418,7 +436,7 @@ def check(rate, A, *, choose=profiles, removal=price, local_cut=adaptive, exclud
                     assert w > final_w - 3
                     continue
                 direct += 1
-                value = cost(k, A, h, d, w)
+                value = direct_price(k, A, h, d, w)
                 worst = max(worst, (value, h, d, w))
                 if w <= final_w - 3:
                     pair = max(pair, (value, h, d, w))

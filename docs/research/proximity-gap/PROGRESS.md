@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Single factors in Grand MCA.**
+[Individual intersections and a quadratic separant](mca-separant.md)
+raise the written eighth- and sixteenth-rate first-failure bounds
+to **751,258,314** and **859,141,825** for primes at least the BLS
+scalar prime. Lean checks the scaled derivative identity and the
+independence argument for the new graph. Its degree estimate and
+the final application remain written.
+
 **2026-12-12 · Multiplicity after common division in Grand list decoding.**
 For a supplied factorization, Lean proves [multiplicity of the quotient](contact-division.md)
 from the original support, Taylor contact and a nonzero polynomial

@@ -25,7 +25,7 @@ variable {K : Type*} [Field K]
     {V W U T X : Type*}
     [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     [AddCommGroup W] [Module K W]
-    [AddCommGroup U] [Module K U] [FiniteDimensional K U]
+    [AddCommGroup U] [Module K U]
     [AddCommGroup T] [Module K T] [FiniteDimensional K T]
     [AddCommGroup X] [Module K X] [FiniteDimensional K X]
 
@@ -38,7 +38,7 @@ theorem single (E : V →ₗ[K] W) (L : U →ₗ[K] V)
   exact (Nat.add_le_add_left hl _).trans_eq E.finrank_range_add_finrank_ker
 
 /-- Two differences. The common-multiple map need not be injective. -/
-theorem two (E : V →ₗ[K] W) (L : U →ₗ[K] V) (R : T →ₗ[K] V) (C : X →ₗ[K] V)
+theorem two [FiniteDimensional K U] (E : V →ₗ[K] W) (L : U →ₗ[K] V) (R : T →ₗ[K] V) (C : X →ₗ[K] V)
     (hl : Function.Injective L) (hr : Function.Injective R)
     (hL : LinearMap.range L ≤ LinearMap.ker E) (hR : LinearMap.range R ≤ LinearMap.ker E)
     (hC : LinearMap.range L ⊓ LinearMap.range R ≤ LinearMap.range C) :
