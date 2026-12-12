@@ -27,6 +27,11 @@ optimum for F <= F0 (is the small-F branch actually <= N?), and the stall
 window data.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import math
 from fractions import Fraction
 

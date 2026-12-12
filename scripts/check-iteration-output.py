@@ -46,7 +46,16 @@ def main(argv: list[str] | None = None) -> int:
         print("Usage: python3 scripts/check-iteration-output.py < output.log",
               file=sys.stderr)
         return 2
-    output = sys.stdin.read()
+    # Build output can carry non-UTF-8 bytes (a stray byte from compiler
+    # output); decoding stdin strictly crashed the audit with a
+    # UnicodeDecodeError traceback before it classified anything, so a
+    # sorry warning or unapproved axiom later in the same output went
+    # unreported. Decode leniently, like check-warning-log.py: the
+    # replacement character cannot hide a sorry warning or an axiom
+    # report (a corrupted axiom name simply fails as unapproved).
+    buffer = getattr(sys.stdin, "buffer", None)
+    output = (buffer.read().decode("utf-8", errors="replace")
+              if buffer is not None else sys.stdin.read())
     residuals, manifest_errors = load_manifest(ALLOWLIST_PATH)
     if manifest_errors:
         print("\n".join(manifest_errors))

@@ -115,8 +115,9 @@ an entire power of $k$ from the regular count.
 
 [Short intersections](syndrome-depth.md) replace the search over one
 support per message by a dimension bound and a count of distinct linear
-lifts. At the next half-rate integer, [two samples](short-half.md) cut
-the bound to 72,741. [Compatible deformations](list-deformation-line.md)
+lifts. [Lean now checks the minimal-support criterion](syndrome-depth.md#what-lean-proves)
+directly for the library list size. At the next half-rate integer, [greedy selection](shift-half.md)
+cuts the bound to 3,376. [Compatible deformations](list-deformation-line.md)
 and [the terminal plane](short-syndrome-plane.md) identify ranges where
 one-dimensional intersections suffice. Searching these intersections
 still exceeds the available computations at the designated length.
@@ -130,9 +131,9 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,504,290 | 524,287,967 |
+| 1/2 | 350,504,916 | 524,287,967 |
 | 1/4 | 599,590,325 | 794,820,609 |
-| 1/8 | 763,053,026 | 931,135,489 |
+| 1/8 | 763,069,245 | 931,135,489 |
 | 1/16 | 869,444,254 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
@@ -145,7 +146,8 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-At [half rate](short-half.md), a tighter contact allowance pays for a
+At [half rate](shift-half.md) averaging punctures on a fixed irreducible
+branch limits the population loss. A [tighter contact allowance](short-half.md) pays for a
 larger height threshold. [Stopping three quotient chains early](stopped-half.md)
 improves the [weighted comparison](stronger-linear-half.md) and
 [leading coefficient bound](height-half.md) for linear equations. For quadratics the [joint discriminant bound](mixed-half.md)
@@ -168,7 +170,8 @@ direct count at low graded degree. The [shifted](shifted-quarter.md) and
 [weighted discriminant](weighted-quarter.md) estimates handle
 weights twelve and thirteen. [Reciprocal series](reciprocal-top.md) describe the local
 column relations in every order.
-At [eighth rate](stopped-eighth.md) the terminal comparisons
+At [eighth rate](refined-eighth.md) the initial site order depends
+on contact. The [earlier stopped comparisons](stopped-eighth.md)
 preserve the cap on positive factors. In the [prior calculation](final-eighth.md)
 a separate bound on reducible
 cubics leaves room for a larger support in the [last quotient](decreasing-cap.md).
@@ -189,6 +192,8 @@ The [stopped quotient](stopped-quotient.md) retains a final rank
 and [a content estimate](top-cubic-hit.md) handles two cubic cases.
 [Third-order interpolation](third-moment-orders.md) supplies a conditional
 quarter-rate count when every distribution has concentrated hits.
+At sixteenth rate, an [explicit list with maximum apolar degree](list-full-apolar.md)
+shows that a short annihilator is unnecessary for overflow.
 A [common set of Laurent patterns](common-laurent-lists.md) across
 31 primes cannot improve any of these four upper endpoints.
 At sixteenth rate, [four coset moments](sixteenth-coset-moments.md)
@@ -204,6 +209,8 @@ half-rate pole profile. Both concern restricted constructions. At sixteenth rate
 restricted cutoff. [Square classes](list-square-classes.md) strengthen the
 [power-class bounds](list-power-classes.md) that constrain
 arbitrary lists at one more agreement than each common construction.
+[A fourth-moment estimate](list-pair-products.md) gives quadratic
+product growth even at the construction counts.
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a

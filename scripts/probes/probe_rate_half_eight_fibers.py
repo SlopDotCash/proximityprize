@@ -5,6 +5,11 @@ Checks at smaller lengths construct the received words and every bad-scalar
 witness explicitly. No external packages are required.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import defaultdict
 from math import prod
 

@@ -28,6 +28,9 @@ approach this bound on average, most four-subsets must correspond to
 elliptic curves very near one of the two extremes. We count the
 available parameters and bound how often the set can use them.
 
+[Counting projectivities directly](paley-rich-projectivities.md)
+removes the logarithm from (1) by a separate incidence argument.
+
 ## Counting extreme parameters
 
 For $\lambda\ne0,1$ let $L(\lambda)=\sum_t\chi(t(t-1)(t-\lambda))$.

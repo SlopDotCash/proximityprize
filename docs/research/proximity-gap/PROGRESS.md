@@ -1,5 +1,21 @@
 # Proximity Prize research progress
 
+**2026-12-12 · A direct Lean test for oversized lists.**
+[`SyndromeDepth.production`](../../../ArkLib/Research/ProximityGap/Frontier/SyndromeList.lean)
+characterizes failure of the $2^{-128}$ budget at each error count
+$e<n-k$ on every injective grid of length $2^{30}$ over every
+finite field of size at least $2^{128}$, at all positive widths.
+Count [minimal supports on short intersections](syndrome-depth.md)
+of at most $2e-r+1$ spans with $r=n-k$. The formal proof does
+not calculate the production maximum.
+
+[Averaging punctures](shift-half.md) raises the written first-failure
+floor to 350,504,916 at half rate and reduces the next test to
+3,376 supports. [Contact-dependent orders](refined-eighth.md) raise the written
+first-failure floor to 763,069,245 at eighth rate. [Pair products](list-pair-products.md)
+give necessary growth bounds at the four common construction
+agreement counts. None of the four crossings is determined.
+
 **2026-12-12 · Recovering a partition of the three fibres.**
 At the first-prime quarter-rate successor, for a fixed union of
 805,306,362 sites, [Lean proves uniqueness](quarter-partition-interpolation.md)
@@ -29,6 +45,16 @@ $M<2^{35}n$ at $\lceil14049n/20000\rceil$ hits. At $n=2^{30}$ and
 $p\ge2^{178}$ this gives first failure at least **319,491,880**.
 Lean checks the summation, degree-six comparison and budget implications.
 The geometry remains written. Two programs check the finite inequalities.
+
+**2026-12-12 · A fixed gap for signed rectangles at area $0.4p$.**
+[Counting projectivities](paley-rich-projectivities.md) removes the
+logarithm in the four-site trace estimate below. For any sets of sizes
+$m\sim\sqrt p/5$, $n\sim2\sqrt p$ and both vertex signings the written
+argument gives $\limsup\Delta<0.99966$. More generally the cross-ratio
+collision count is at most $265m^6$ for $m\le\sqrt p$. Lean checks
+finite steps including the summation from the rich-map estimate.
+The curve argument and trace distribution remain external. The general
+Paley conjecture remains open.
 
 **2026-12-12 · A gap below full signed bias.**
 For arbitrary $p^{7/20+\epsilon}\le m\le\sqrt p$ rows, the

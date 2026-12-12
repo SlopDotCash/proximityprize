@@ -1015,6 +1015,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyRegularCut
 import ArkLib.Research.ProximityGap.Frontier.PaleyRelativeWeights
 import ArkLib.Research.ProximityGap.Frontier.PaleyResidualCertificates
 import ArkLib.Research.ProximityGap.Frontier.PaleyResidueWitness
+import ArkLib.Research.ProximityGap.Frontier.PaleyRichProjectivities
 import ArkLib.Research.ProximityGap.Frontier.PaleyRowSampling
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreExtension
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreSampling
@@ -1613,6 +1614,11 @@ import ArkLib.Research.ProximityGap.Frontier.Sweep_A50_SpectrumGeneratingFunctio
 import ArkLib.Research.ProximityGap.Frontier.SylvesterLocalMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.SymmetricTowerBracket
 import ArkLib.Research.ProximityGap.Frontier.SyndromeDepth
+import ArkLib.Research.ProximityGap.Frontier.SyndromeErrors
+import ArkLib.Research.ProximityGap.Frontier.SyndromeLiftCount
+import ArkLib.Research.ProximityGap.Frontier.SyndromeLiftImage
+import ArkLib.Research.ProximityGap.Frontier.SyndromeList
+import ArkLib.Research.ProximityGap.Frontier.SyndromeMDS
 import ArkLib.Research.ProximityGap.Frontier.SyndromeMotion
 import ArkLib.Research.ProximityGap.Frontier.TameBranchDerivative
 import ArkLib.Research.ProximityGap.Frontier.TameBranchPolarOrders

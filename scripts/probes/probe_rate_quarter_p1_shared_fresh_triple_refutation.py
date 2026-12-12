@@ -8,6 +8,11 @@ the exact integer ledger then checks that the same proof applies at P1.
 
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import hashlib
 import json
 from dataclasses import dataclass

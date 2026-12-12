@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Independent exact-integer verifier for the blown-up Gauss-graph half-rate window
 at e = 313,215,000 errors (second designated prime, n = 2^30, rate 1/2)."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import comb
 
 N = 2**30
