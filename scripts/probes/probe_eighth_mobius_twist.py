@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Exact counts for the linear-twist restrictions in eighth-planar-progress.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import Counter
 from itertools import permutations, product
 from math import comb
