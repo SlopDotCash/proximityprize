@@ -1,5 +1,38 @@
 # Proximity Prize research progress
 
+**2026-12-12 · List decoding at all widths and the second-prime MCA count.**
+[Staircase interpolation](staircase-lists.md) raises the four
+length-$2^{30}$ list floors for $P_{\rm BLS}\le p<2^{255}$ to
+**344,871,287**, **591,291,302**, **753,992,956** and **860,761,349**.
+The second set of profiles covers $2^{255}\le p<2^{256}$.
+The [scalar-to-width theorem](smooth-width-all-rates.md) applies to
+every smooth length when $q\le 2^{340\cdot 2^{120}}$.
+At the second designated prime the [moving-center argument](mca-moving-center.md)
+raises the written quarter-rate MCA first-failure floor to **535,900,001**.
+Lean checks its deficient-head count. The tangent geometry remains written.
+
+**2026-12-12 · Split pencils and Paley character tests.**
+A [ramification count](quarter-branch-concentration.md) rules out
+three branch values at the first-prime quarter-rate candidate. At least
+**8,350,693** units of ramification must lie outside any three values.
+The [Paley pencil comparison](paley-pencil-twists.md) identifies the
+square classes that can sustain a signed correlation under polynomial
+twists. A [prediction bound](paley-pencil-prediction.md) also charges
+for identifying the incident neighbors. Lean checks the cycle arithmetic and the box energy calculation.
+The curve argument and character estimates are written proofs. Existence
+of the split pencil and general Paley cancellation remain open.
+
+**2026-12-12 · More budgets at one extra agreement.**
+[Dyadic stabilizer descent](dyadic-stabilizer-punctures.md) proves the
+first failing list count is $n-k-1$ at each of the four rates for
+$P2^{-c l^2/\log_2 l}\le B<P$ where $P=\binom n{k+1}/n$,
+$l=\log_2 n$, $c>0$ is sufficiently small and $n$ sufficiently large.
+The proof covers every received word at every positive width over
+admissible prime fields. A [variant for smaller fields](dyadic-stabilizer-all-fields.md)
+gives a weaker list estimate. Lean verifies the counting recurrence.
+The geometric argument and the threshold application remain written.
+This interval misses the designated $2^{30}$ benchmarks.
+
 **2026-12-12 · Stopped comparisons and a second discriminant coefficient.**
 On every injective grid of length $2^{30}$ at every positive width
 over primes $p\ge P_{\rm BLS}$, the written first-failure floors are

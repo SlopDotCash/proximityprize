@@ -451,6 +451,7 @@ import ArkLib.Research.ProximityGap.Frontier.DyadicSevenProjectivities
 import ArkLib.Research.ProximityGap.Frontier.DyadicSidonTriple
 import ArkLib.Research.ProximityGap.Frontier.DyadicSplitPencilSqrtBound
 import ArkLib.Research.ProximityGap.Frontier.DyadicSquareOrbit
+import ArkLib.Research.ProximityGap.Frontier.DyadicStabilizerCount
 import ArkLib.Research.ProximityGap.Frontier.DyadicTwoCenterReflection
 import ArkLib.Research.ProximityGap.Frontier.DyadicUnitEllipsoid
 import ArkLib.Research.ProximityGap.Frontier.DyadicUnitExponentBound
@@ -789,6 +790,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaForcedCount
 import ArkLib.Research.ProximityGap.Frontier.McaForcedRank
 import ArkLib.Research.ProximityGap.Frontier.McaForcedStaircase
 import ArkLib.Research.ProximityGap.Frontier.McaForcedVandermonde
+import ArkLib.Research.ProximityGap.Frontier.McaFreshHits
 import ArkLib.Research.ProximityGap.Frontier.McaHeightTransfer
 import ArkLib.Research.ProximityGap.Frontier.McaHigherVariation
 import ArkLib.Research.ProximityGap.Frontier.McaHilbertCuts
@@ -1025,6 +1027,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyTournamentTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslateInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslatedArrays
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslationEnergy
+import ArkLib.Research.ProximityGap.Frontier.PaleyTwistEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyVirtualSign
 import ArkLib.Research.ProximityGap.Frontier.PaleyWeightedTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyWorstShiftFloor
@@ -1152,6 +1155,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuadraticPrimePhase
 import ArkLib.Research.ProximityGap.Frontier.QuadraticTwoHeadCount
 import ArkLib.Research.ProximityGap.Frontier.QuadraticTwoHeadThreshold
 import ArkLib.Research.ProximityGap.Frontier.QuarterBlowupGaussWindow
+import ArkLib.Research.ProximityGap.Frontier.QuarterBranchConcentration
 import ArkLib.Research.ProximityGap.Frontier.QuarterBudgetFourRates
 import ArkLib.Research.ProximityGap.Frontier.QuarterBudgetTwoThreshold
 import ArkLib.Research.ProximityGap.Frontier.QuarterCollinearInterval
@@ -1497,6 +1501,9 @@ import ArkLib.Research.ProximityGap.Frontier.SmoothSeventeenFiveErrors
 import ArkLib.Research.ProximityGap.Frontier.SmoothSignedListProfile
 import ArkLib.Research.ProximityGap.Frontier.SmoothSingleReplacement
 import ArkLib.Research.ProximityGap.Frontier.SmoothTwoHeadProduction
+import ArkLib.Research.ProximityGap.Frontier.SmoothWidthAllRates
+import ArkLib.Research.ProximityGap.Frontier.SmoothWidthBlocks
+import ArkLib.Research.ProximityGap.Frontier.SmoothWidthBudget
 import ArkLib.Research.ProximityGap.Frontier.SpanCriterionGeneral
 import ArkLib.Research.ProximityGap.Frontier.SparseSupportIdealSVPLowerBound
 import ArkLib.Research.ProximityGap.Frontier.SpectrumGFAlternatingSum
@@ -1529,6 +1536,12 @@ import ArkLib.Research.ProximityGap.Frontier.SquareSpecialization
 import ArkLib.Research.ProximityGap.Frontier.SquarefreeCoordinateResultant
 import ArkLib.Research.ProximityGap.Frontier.SquarefreeRetentionFloor
 import ArkLib.Research.ProximityGap.Frontier.StackMaximizerDomination
+import ArkLib.Research.ProximityGap.Frontier.StaircaseBls
+import ArkLib.Research.ProximityGap.Frontier.StaircaseCharge
+import ArkLib.Research.ProximityGap.Frontier.StaircaseList
+import ArkLib.Research.ProximityGap.Frontier.StaircaseListBracket
+import ArkLib.Research.ProximityGap.Frontier.StaircaseSource
+import ArkLib.Research.ProximityGap.Frontier.StaircaseUpper
 import ArkLib.Research.ProximityGap.Frontier.StepanovStructuredVacuous
 import ArkLib.Research.ProximityGap.Frontier.StepanovWeilQVacuous
 import ArkLib.Research.ProximityGap.Frontier.StoppedQuotient
