@@ -69,7 +69,12 @@ def revert_nav(directory):
                                 end_idx = tag.end()
                                 break
                         if end_idx is None:
-                            break  # Unbalanced block; leave the page as-is.
+                            # An unclosed nav block is not a successful
+                            # revert: leaving it in place while reporting
+                            # success ships the nav this script exists to
+                            # remove. Fail like an unreadable page.
+                            raise ValueError(
+                                f"unclosed arklib-global-nav block in {file_path}")
                         content = content[:start_idx] + content[end_idx:]
 
                     with open(file_path, "w", encoding="utf-8") as f:
