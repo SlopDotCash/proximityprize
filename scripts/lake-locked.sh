@@ -138,7 +138,17 @@ acquire() {
       return 0
     fi
     # Holder may have released between our mkdir and now — retry immediately.
-    [[ -d "$lock" ]] || continue
+    # But a lock path that exists as a non-directory (a stray regular file,
+    # a dangling symlink) can never be released or go stale: retrying would
+    # busy-spin here forever, past even the wait timeout below, which this
+    # branch never reaches. Fail fast and let a human remove it.
+    if [[ ! -d "$lock" ]]; then
+      if [[ -e "$lock" || -L "$lock" ]]; then
+        echo "lake-locked: $label lock path $lock exists and is not a directory; remove it and retry" >&2
+        exit 2
+      fi
+      continue
+    fi
     age="$(lock_age "$lock")"
     if (( age > STALE )) && ! owner_alive "$lock"; then
       # Another waiter may hold the steal claim; then fall through to the
@@ -207,6 +217,8 @@ while [[ -z "$SLOT_LOCK" ]]; do
   # Arithmetic loop, not `seq`: command substitution would materialise the
   # whole 1..SLOTS list before the first iteration, so a huge SLOTS stalls
   # here (holding the checkout lock) even when slot-1 is free.
+  blocked_slot=""
+  blocked_count=0
   for ((i = 1; i <= SLOTS; i++)); do
     slot="$SLOT_ROOT/slot-$i"
     if mkdir "$slot" 2>/dev/null; then
@@ -215,10 +227,23 @@ while [[ -z "$SLOT_LOCK" ]]; do
       SLOT_LOCK="$slot"
       break
     fi
+    # As in acquire(): a slot path occupied by a non-directory can never
+    # be released or go stale. Skip it while another slot may free up,
+    # but if every slot is blocked this way, waiting would hang forever
+    # (while holding the checkout lock) — fail fast instead.
+    if [[ ! -d "$slot" && ( -e "$slot" || -L "$slot" ) ]]; then
+      blocked_slot="$slot"
+      blocked_count=$((blocked_count + 1))
+      continue
+    fi
     if [[ -d "$slot" ]] && (( $(lock_age "$slot") > STALE )) && ! owner_alive "$slot"; then
       steal_stale_lock "$slot" "build slot" || true
     fi
   done
+  if [[ -z "$SLOT_LOCK" && "$blocked_count" -eq "$SLOTS" ]]; then
+    echo "lake-locked: build slot path $blocked_slot exists and is not a directory; remove it and retry" >&2
+    exit 2
+  fi
   [[ -z "$SLOT_LOCK" ]] && sleep 5
 done
 HELD_LOCKS+=("$SLOT_LOCK")
