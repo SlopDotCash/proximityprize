@@ -8,6 +8,8 @@ Every triangle pencil required for failure at **268,435,457 errors** on the firs
 | Five doubles | 2 | 0 | 134,217,724 | 25,565,278 |
 | Triple and three doubles | 1 | 0 | 134,217,724 | 25,565,278 |
 
+A [simultaneous test](half-slope-quotient.md) strengthens the four-value column to at least 29,826,145 by using one quotient for three local degrees.
+
 This necessary condition leaves open the case of many simple critical points with distinct images. It does not change the known interval for the first failure.
 
 ## Why one extra coefficient helps

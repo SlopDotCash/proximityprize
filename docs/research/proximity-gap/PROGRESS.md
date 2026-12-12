@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-12 · One quotient for three local degrees.**
+The [shared tangent quotient](half-slope-quotient.md) raises the
+half-successor requirement outside four values to **29,826,145**
+ramification units per triangle. Its discriminant argument rules out a
+common quadratic identity. The written proof leaves the case of
+dispersed ramification open. Lean checks algebra and counting steps.
+
 **2026-12-12 · Moving spaces in list interpolation.**
 The [secant proof](moving-secants.md) excludes simultaneous contact
 equations of every multiplicity through orders 51, 90, 126 and 279
