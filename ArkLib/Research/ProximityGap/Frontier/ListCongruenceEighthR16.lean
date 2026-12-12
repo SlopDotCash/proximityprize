@@ -1996,7 +1996,7 @@ theorem cyclic_eighth_list_lower {F : Type} [Field F] [DecidableEq F]
         by_cases hhit : ∃ s, hit b s S
         · simp [hhit]
         · simp [hhit]
-      simp [hb, add_comm]
+      rw [Fintype.sum_bool, hb, hb, add_comm]
     have hR2 :
         (∑ s₁ : SlotId, ∑ s₂ : SlotId, if s₁ ≠ s₂ then (slotSet s₁ ∩ slotSet s₂).card else 0) =
         ∑ S ∈ U, ∑ s₁ : SlotId, ∑ s₂ : SlotId,

@@ -252,7 +252,7 @@ private theorem swapped_coeff {R : Type*} [CommSemiring R]
     (Q : Polynomial (Polynomial R)) (i j : ℕ) :
     ((swapPoly Q).coeff i).coeff j = (Q.coeff j).coeff i := by
   induction Q using Polynomial.induction_on' with
-  | add P Q hp hq => simp [map_add, Polynomial.coeff_add, hp, hq]
+  | add P Q hp hq => simp [map_add, hp, hq]
   | monomial n P =>
     induction P using Polynomial.induction_on' with
     | add P Q hp hq =>
@@ -819,10 +819,13 @@ theorem symbol_families {L I : Type*} [Field L] {n : ℕ}
       LinearMap.codRestrict (bank (T + 1))
         ((LinearMap.mulLeft L (MvPolynomial.C (Polynomial.X - Polynomial.C x))).comp (bank T).subtype)
         (fun P => (hmul_iff T P.val).mpr P.property)
+    have hmult (P : bank T) :
+        (multLin P).val = MvPolynomial.C (Polynomial.X - Polynomial.C x) * P.val := rfl
     let Lmap : bank T →ₗ[L] LinearMap.ker (bankEval (T + 1)) :=
       LinearMap.codRestrict _ multLin fun P => by
         rw [LinearMap.mem_ker]
-        change symbolAt (n := n) x (MvPolynomial.C (Polynomial.X - Polynomial.C x) * P.val) = 0
+        simp only [bankEval, LinearMap.comp_apply, Submodule.subtype_apply, hmult,
+          symbolLinear_apply]
         have h0 : symbolAt (n := n) x (MvPolynomial.C (Polynomial.X - Polynomial.C x)) = 0 := by
           simp [symbolAt]
         rw [RingHom.map_mul, h0, zero_mul]
