@@ -136,6 +136,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [scalar list identity](paley-folded-list.md) counts exactly one listed word for each positive entry of an internal row. Its support witnesses failure of a joint explanation. The same construction works for any initial set of roots, even one giving maximal lists at every challenge in the test interval. Every pair of members of a list attains the pairwise hit bound. The missing estimate must use the specified quadratic roots and the restriction to challenges in the marker set.
 
+### 19. Test global squares involving both sets of labels
+
+**Proposal.** For each column use an indicator that it is constantly positive on the selected set. Force positivity of the square of any polynomial of bounded degree in these indicators and the site indicators together. This can see interactions among every pair of sites and columns, without first choosing a small group of labels.
+
+**Outcome.** The [joint moment construction](paley-joint-positivity.md) prescribes the first $2d$ factorial moments of the number of constant columns by a signed combination of actual experiments. In the matrix indexed by mixed monomials, every extra cross factor saves a square root after fixing all but two labels. For $\beta<1/(8d)$ this gives positivity on squares up to the stated degrees while preserving a large expected number of constant columns. The variance of its $(d+1)$st power is negative. The obstruction depends on $d$ and does not cover all possible degrees at fixed $\beta$.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

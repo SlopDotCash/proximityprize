@@ -88,6 +88,8 @@ Consequently $\mathbb E_\mu(S_r-\mathbb E_\mu S_r)^2=-(1+o(1))w^2$. Although eac
 
 This gives a test for further approaches. A proof using a nonnegative combination of local inequalities and identities valid on each $m$-set would hold for $\mu$ too. A global positive semidefinite constraint, or the nonlinear factorization of expectations for independent groups sampled from a single fixed set, can distinguish the model. Showing that such constraints imply the required saving is open.
 
+A [second signed law](paley-joint-positivity.md) retains positivity on global squares of bounded degree in the site indicators and the indicators of columns that are constantly positive. The obstruction then appears at a higher degree.
+
 ## An exact two-column witness
 
 Take $p=1019$, $m=16$, $w=2$ and $r=24$. The [integer verifier](../../../scripts/probes/probe_paley_signed_sampling.py) groups the $2p$ classes by their populations on columns $0,1$, giving 114 profiles. It checks **all 3,281 histograms** with strictly positive mass and total probability one. This covers every ordered pair of distinct columns. The affine group acts transitively on such pairs and preserves $U,Q$, with at most a simultaneous change of sign on the entries. The zero cells record membership of the named labels.
