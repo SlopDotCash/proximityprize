@@ -60,6 +60,14 @@ def generate_top_level_graph(json_file: str, output_file: str):
 
         source_cat = category_of(source)
         target_cat = category_of(target)
+        # An edge endpoint missing from `nodes` still names a real module:
+        # counting only node categories left its category as an unlabelled
+        # implicit DOT node with no module count, and under-reported the
+        # category total.
+        if source_cat is not None:
+            categories[source_cat].add(source)
+        if target_cat is not None:
+            categories[target_cat].add(target)
         if source_cat is not None and target_cat is not None:
             # Generator edges run imported -> importer, so the importer
             # (target) depends on the imported module (source): the edge
