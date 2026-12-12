@@ -833,6 +833,7 @@ import ArkLib.Research.ProximityGap.Frontier.NamedProductionLists
 import ArkLib.Research.ProximityGap.Frontier.NearRamanujanFromDCSaddle
 import ArkLib.Research.ProximityGap.Frontier.NearRamanujanFromSaddle
 import ArkLib.Research.ProximityGap.Frontier.NegSymCountDiagonalFloor
+import ArkLib.Research.ProximityGap.Frontier.NewtonHitMoment
 import ArkLib.Research.ProximityGap.Frontier.NonprincipalWickIsDCWick
 import ArkLib.Research.ProximityGap.Frontier.NormalSurfaceIntersection
 import ArkLib.Research.ProximityGap.Frontier.NormalizedSectionSpecialization

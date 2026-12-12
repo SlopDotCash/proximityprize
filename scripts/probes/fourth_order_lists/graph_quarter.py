@@ -16,11 +16,11 @@ SPECIAL = (24000000, 23457299, 42409669, 3915180, 115438928)
 LATE = (SPECIAL[0], SPECIAL[1], sq.LATE[2], 4000000, vq.S13[4])
 
 
-def retained(limits, stages):
-    assert graph.K == tq.K and 7 * (A - tq.K) >= N
+def retained(limits, stages, agreements=A, *, split_only=False):
+    assert graph.K == tq.K and 7 * (agreements - tq.K) >= N
     assert limits == [(130, 73, 13), (64, 23, 5), (47, 15, 3), (18, 13, 2)]
     pc = tq.pc
-    B = F(tq.K * N, A)
+    B = F(tq.K * N, agreements)
     K2 = 1 + 2 * B + 4 * B**2
     M = 4 * tq.old.L3**3
     assert tq.old.L3 == tq.K + 80
@@ -48,6 +48,11 @@ def retained(limits, stages):
         for w in range(4, 8)
         for i in range((w + 3) // 4, 24 - (11 - w + 3) // 4)
     )
+    if split_only:
+        total = ceil(base + sum(costs) + split + 22)
+        assert total <= tq.BUDGET
+        print("split-only ceiling", total)
+        return
     bound = graph.graph()
     assert split < bound < tq.BUDGET
     total = ceil(base + sum(costs) + bound + 22)

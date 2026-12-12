@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Projected coefficients at quarter rate.**
+At length $2^{30}$, the [written list first-failure floor](long-quarter.md)
+is **599,398,454** on all injective grids at every positive width
+over primes at least the BLS scalar prime. The joint replay includes
+6,190 [Newton calculations](newton-quarter.md) at lengths four
+through nine. [Graded site orders](graded-hit-orders.md) use a
+second moment of 0.1953 for the selected high-contact words.
+The exact list threshold is open.
+
 **2026-12-12 · Quarter-rate heights.**
 Changing the heights in [the joint interval proof](mca-quarter-intervals.md)
 adds 8,000 errors to the written lower bound, now **588,084,825**.

@@ -121,7 +121,7 @@ the current formal intervals are in [the bracket theorem](../../../ArkLib/Resear
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
 | 1/2 | 350,492,500 | 524,287,967 |
-| 1/4 | 599,397,699 | 794,820,609 |
+| 1/4 | 599,398,454 | 794,820,609 |
 | 1/8 | 763,031,255 | 931,135,489 |
 | 1/16 | 869,432,576 | 1,002,438,657 |
 
@@ -141,11 +141,11 @@ controls two multiplicities and a [fixed set](vertical-half.md) forces a
 common factor in the site variable.
 The [population estimate](tight-quadratics.md) for solutions nearly
 exhausting their contact allowance and [the linear-factor estimate](linear-hit-moment.md)
-are separate. At [quarter rate](graph-quarter.md) the
-[four-cap calculation](four-cap-graph.md) counts trajectories
-directly at low graded degree. [Concentrated hits](vertical-quarter.md)
-and [a cubic coefficient](cubic-hit-moment.md) give alternative
-estimates at weight eleven. The [shifted](shifted-quarter.md) and
+are separate. At [quarter rate](long-quarter.md) [Newton polygons](newton-quarter.md)
+and [common graded orders](graded-hit-orders.md) handle high contact
+together with [a cubic coefficient](cubic-hit-moment.md).
+The [four-cap calculation](four-cap-graph.md) gives a separate
+direct count at low graded degree. The [shifted](shifted-quarter.md) and
 [weighted discriminant](weighted-quarter.md) estimates handle
 weights twelve and thirteen. [Reciprocal series](reciprocal-top.md) describe the local
 column relations in every order.

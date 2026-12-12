@@ -1,5 +1,17 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Limits of the length-eight projection
+
+In [the long coefficient argument](long-quarter.md), taking both
+the first coordinate and the sum of the other two coordinates at
+length eight with table $(8,4,3,1)$ fails at $b=2$. The second row
+is independent of the vanishing rows. The successful order tests
+the sum of all three coordinates under a weaker entry at $b=2$
+before testing the first coordinate. At 474343370 agreements the
+fixed grade-50 quotient margin is
+$-310761774339407698393625382372360055138408$. This says nothing
+about existence of an over-budget list.
+
 ## 2026-12-12 · Two fixed interpolation profiles stop
 
 At 723249324 agreements the [half-rate primary inequality](height-half.md)
