@@ -143,7 +143,9 @@ def parse_frontmatter(
     text = text.removeprefix("\ufeff")
     if not text.startswith("---\n"):
         return {}
-    end = text.find("\n---\n", 4)
+    # Search from the opening delimiter's newline so an empty block
+    # ("---\n---\n") finds its closing delimiter immediately.
+    end = text.find("\n---\n", 3)
     if end == -1 and text.endswith("\n---"):
         end = len(text) - len("\n---")
     if end == -1:
@@ -386,7 +388,7 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
         normalized = text.replace("\r\n", "\n").replace("\r", "\n")
         normalized = normalized.removeprefix("\ufeff")
         if normalized.startswith("---\n"):
-            frontmatter_end = normalized.find("\n---\n", 4)
+            frontmatter_end = normalized.find("\n---\n", 3)
             if frontmatter_end == -1 and normalized.endswith("\n---"):
                 frontmatter_end = len(normalized) - len("\n---")
             if frontmatter_end == -1:
