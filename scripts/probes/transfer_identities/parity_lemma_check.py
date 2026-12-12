@@ -6,17 +6,23 @@ with sigma in T only the unit-independence input can fail.
 usage: python3 parity_lemma_check.py N d p rawfile
 """
 import sys
-from pencil_lib import gen_mu, locator_p, mask_to_set
+from pencil_lib import read_fibre_census, gen_mu, locator_p, mask_to_set
 from verify_sol import dependent
-N, d, p = map(int, sys.argv[1:4])
+if len(sys.argv) != 5:
+    sys.exit("usage: parity_lemma_check.py N d p rawfile")
+try:
+    N, d, p = map(int, sys.argv[1:4])
+except ValueError:
+    sys.exit("N, d and p must be integers")
+try:
+    parsed = read_fibre_census(sys.argv[4], N, d, p)
+except (OSError, ValueError) as error:
+    sys.exit(str(error))
 g = gen_mu(N, p)
 pts = [pow(g, i, p) for i in range(N)]
 def sym_on(S, par):
     return all(((s + N // 2) % N in S) for s in S if s % 2 == par)
-for ln in open(sys.argv[4]):
-    if ln.startswith('#') or not ln.strip():
-        continue
-    masks = [int(x, 16) for x in ln.split()]
+for masks in parsed:
     S = [mask_to_set(m, N) for m in masks]
     T = [t for t in range(1, N, 2) if dependent(*[locator_p([pts[(t * i) % N] for i in s], p) for s in S], p)[0]]
     if (1 + N // 2) in T and len(T) < N // 2:

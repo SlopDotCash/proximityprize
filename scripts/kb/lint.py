@@ -995,10 +995,37 @@ def _canonical_url_key(url: str) -> str:
 
 
 def lint_duplicate_canonical_urls() -> list[str]:
-    """Detect duplicate canonical_url values across paper pages."""
+    """Detect duplicate canonical_url values across pages and metadata.
 
-    seen: dict[str, Path] = {}
+    Scaffold writes the same canonical_url into the paper page and
+    ``sources/<key>/metadata.yml``, and some pages carry it only in
+    metadata: scanning pages alone let two keys naming one URL in
+    metadata lint clean. A page and its own metadata agreeing is the
+    normal scaffolded state, so duplicates are judged across distinct
+    BibTeX keys.
+    """
+
+    seen: dict[str, tuple[str, Path]] = {}
     errors: list[str] = []
+
+    def record(bibkey: str, path: Path, url: str | None) -> None:
+        if not url:
+            return
+        key = _canonical_url_key(url)
+        previous = seen.get(key)
+        if previous is None:
+            seen[key] = (bibkey, path)
+        elif previous[0] != bibkey:
+            def rel(candidate: Path) -> Path:
+                try:
+                    return candidate.relative_to(REPO_ROOT)
+                except ValueError:
+                    return candidate
+            errors.append(
+                "Duplicate canonical_url across "
+                f"{rel(previous[1])} and {rel(path)}: {url}"
+            )
+
     for paper_path in paper_page_paths():
         if paper_path.name.lower() == "readme.md":
             continue
@@ -1009,19 +1036,25 @@ def lint_duplicate_canonical_urls() -> list[str]:
         except UnicodeDecodeError:
             continue
         frontmatter = parse_frontmatter(page_text)
-        url = frontmatter.get("canonical_url")
-        if not url:
-            continue
-        key = _canonical_url_key(url)
-        if key in seen:
-            errors.append(
-                "Duplicate canonical_url across "
-                f"{seen[key].relative_to(REPO_ROOT)} and {paper_path.relative_to(REPO_ROOT)}: {url}"
-            )
-        else:
-            seen[key] = paper_path
+        record(paper_path.stem, paper_path, frontmatter.get("canonical_url"))
+    if SOURCES_DIR.is_dir():
+        for key_dir in sorted(SOURCES_DIR.iterdir()):
+            if not key_dir.is_dir():
+                continue
+            for metadata_path in sorted(key_dir.iterdir()):
+                if not (metadata_path.is_file()
+                        and metadata_path.name.lower()
+                        in ("metadata.yml", "metadata.yaml")):
+                    continue
+                try:
+                    lines = metadata_path.read_text(
+                        encoding="utf-8").splitlines()
+                except UnicodeDecodeError:
+                    continue
+                fields = parse_metadata_fields(lines)
+                record(key_dir.name, metadata_path,
+                       fields.get("canonical_url"))
     return errors
-
 
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""

@@ -219,15 +219,18 @@ def main() -> int:
     """Entry point."""
 
     args = parse_args()
-    lean_roots = [root.resolve() for root in args.lean_root]
+    try:
+        lean_roots = [root.resolve() for root in args.lean_root]
+        references_json = args.references_json.resolve()
+        bib_path = args.bib.resolve()
+        output_path = args.output.resolve()
+    except (OSError, RuntimeError) as error:
+        raise SystemExit(f"Cannot resolve citation paths: {error}") from error
     missing = [root for root in lean_roots if not root.is_dir()]
     if missing:
         raise SystemExit(
             "Missing lean roots: " + ", ".join(str(root) for root in missing)
         )
-    references_json = args.references_json.resolve()
-    bib_path = args.bib.resolve()
-    output_path = args.output.resolve()
     for input_path in (references_json, bib_path):
         if output_path == input_path or (
             input_path.is_file() and output_path.is_file()
@@ -252,12 +255,22 @@ def main() -> int:
             raise SystemExit(
                 f"Refusing to overwrite Lean source under {lean_root}: "
                 f"{output_path}")
-    keys = load_reference_keys(references_json, bib_path)
-    payload = extract_citations(lean_roots, keys)
+    try:
+        keys = load_reference_keys(references_json, bib_path)
+        payload = extract_citations(lean_roots, keys)
+    except (OSError, ValueError) as error:
+        # Malformed references export, missing fallback .bib, or a
+        # root collision: named refusals, not tracebacks.
+        raise SystemExit(str(error)) from error
     payload["reference_source"] = reference_source(
         references_json if references_json.exists() else bib_path
     )
-    write_json(output_path, payload)
+    try:
+        write_json(output_path, payload)
+    except OSError as error:
+        raise SystemExit(
+            f"Cannot write citation map to {output_path}: {error}"
+        ) from error
     print(
         "Wrote citation map with "
         f"{payload['counts']['files_with_citations']} files and "
