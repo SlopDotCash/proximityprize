@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import posixpath
 import re
 import subprocess
 from collections import defaultdict
@@ -85,11 +86,18 @@ def reference_targets(text: str, by_name: dict[str, list[str]], *,
         # points at the file, not at a file named with the anchor.
         variants |= {v.split('#', 1)[0] for v in list(variants)}
         variants |= {re.sub(r'^(?:\.\./|\./)+', '', v) for v in list(variants)}
+        # Internal dot segments / doubled slashes
+        # (`scripts/probes/a/../a/foo.py`, `scripts/./probes/a/foo.py`)
+        # name the same file as the canonical spelling.
+        variants |= {posixpath.normpath(v) for v in list(variants)
+                     if '/' in v}
         variants |= {re.sub(r'(?::\d+(?:[-:]\d+)?|#L\d+(?:-L?\d+)?)$', '', v)
                      for v in list(variants)}
         # Preserve raw filenames and decode the path after removing URL
         # suffixes so a literal encoded question mark survives.
         variants |= {unquote(v) for v in variants if "%" in v}
+        variants |= {posixpath.normpath(v) for v in list(variants)
+                     if '/' in v}
         for mention in variants:
             basename = mention.rsplit('/', 1)[-1]
             for path in by_name.get(basename, []):
