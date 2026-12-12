@@ -148,6 +148,19 @@ class ExtensionGlobsTests(unittest.TestCase):
         for module in extensions:
             self.assertTrue(covers(module, globs), module)
 
+    def test_dotted_stem_is_one_quoted_component(self):
+        # ArkLib/Foo.Bar.lean is the module ArkLib.«Foo.Bar», not
+        # ArkLib.Foo.Bar (which names ArkLib/Foo/Bar.lean); splitting the
+        # stem on its dot generated imports/globs for a module that does
+        # not exist, and the glob walk then emitted ArkLib.«Foo.+.
+        self.assertEqual(surfaces.module_name("ArkLib/Foo.Bar.lean"),
+                         "ArkLib.«Foo.Bar»")
+        extensions = {"ArkLib.«Foo.Bar»", "ArkLib.Baz"}
+        globs = surfaces.extension_globs(extensions, {"ArkLib.Canonical"})
+        for module in extensions:
+            self.assertTrue(covers(module, globs), module)
+        self.assertNotIn("ArkLib.«Foo.+", globs)
+
     def test_every_extension_module_is_covered(self):
         extensions = {
             "ArkLib.A",
