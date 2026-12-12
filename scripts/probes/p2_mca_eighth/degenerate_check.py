@@ -4,11 +4,17 @@ restricted to degree <= D - 1 is nonzero, and the full space is spanned by f and
 
 usage: python3 degenerate_check.py quartets_n{n}_D{D}_{pattern}.json
 """
-import sys, json
-from quartet_search import P, prim_root_of_unity
-from quartet_verify import system, nullspace
+import sys
+from quartet_search import prim_root_of_unity
+from quartet_verify import load_quartets, system, nullspace
 
-d = json.load(open(sys.argv[1]))
+if len(sys.argv) != 2:
+    sys.exit("usage: degenerate_check.py QUARTETS.json")
+d = load_quartets(sys.argv[1])
+if any(not isinstance(h.get("planar"), bool) for h in d["hits"]):
+    sys.exit("each hit must have a planar flag")
+if not any(not h["planar"] for h in d["hits"]):
+    sys.exit(f"{sys.argv[1]}: no degenerate (non-planar) hits to check")
 n, D = d["n"], d["D"]
 g = prim_root_of_unity(n)
 ok = 0

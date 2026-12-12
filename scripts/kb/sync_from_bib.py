@@ -62,8 +62,11 @@ def main() -> int:
     """Entry point."""
 
     args = parse_args()
-    bib_path = args.bib.resolve()
-    output_path = args.output.resolve()
+    try:
+        bib_path = args.bib.resolve()
+        output_path = args.output.resolve()
+    except (OSError, RuntimeError) as error:
+        raise SystemExit(f"Cannot resolve bibliography paths: {error}") from error
     if output_path == bib_path or (
         bib_path.is_file() and output_path.is_file()
         and bib_path.samefile(output_path)
@@ -74,8 +77,24 @@ def main() -> int:
         # inode, so the resolved-path comparison alone let it through.
         raise SystemExit(
             f"Refusing to overwrite the source bibliography: {bib_path}")
-    payload = build_payload(bib_path)
-    write_json(output_path, payload)
+    if output_path.exists() and not output_path.is_file():
+        raise SystemExit(
+            f"Refusing non-regular bibliography export output: {output_path}")
+    if args.output.is_symlink() or (
+        output_path.is_file() and output_path.stat().st_nlink > 1
+    ):
+        raise SystemExit(f"Refusing linked bibliography export output: {args.output}")
+    try:
+        payload = build_payload(bib_path)
+    except (OSError, ValueError) as error:
+        raise SystemExit(
+            f"Cannot read bibliography {bib_path}: {error}") from error
+    try:
+        write_json(output_path, payload)
+    except OSError as error:
+        raise SystemExit(
+            f"Cannot write bibliography export to {output_path}: {error}"
+        ) from error
     print(f"Wrote {payload['count']} bibliography entries to {args.output}")
     return 0
 

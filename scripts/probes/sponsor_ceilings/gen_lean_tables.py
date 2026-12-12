@@ -1,7 +1,29 @@
 #!/usr/bin/env python3
 """Emit the Lean data tables of SponsorRegimeCeilings.lean and recheck every constant with the
 exact formulas the kernel evaluates (type-reduced pair sum, Kronecker digits, min(cost, 5))."""
+import os
 import sys
+if len(sys.argv) > 3:
+    sys.exit("usage: gen_lean_tables.py [TABLES_OUT [DECODE_OUT]]")
+_outputs = sys.argv[1:]
+_protected = {os.path.realpath(__file__),
+              os.path.realpath(os.path.join(os.path.dirname(__file__),
+                                            "gen_flat_data.py"))}
+for _path in _outputs:
+    if (not _path or _path.endswith(os.sep) or os.path.islink(_path)
+            or (os.path.lexists(_path) and (not os.path.isfile(_path)
+                                             or os.stat(_path).st_nlink > 1))):
+        sys.exit(f"output path must be a file: {_path!r}")
+    if os.path.realpath(_path) in _protected:
+        sys.exit(f"output path would overwrite the generator source: {_path}")
+    _parent = os.path.dirname(_path) or "."
+    if not os.path.isdir(_parent) or not os.access(_parent, os.W_OK):
+        sys.exit(f"output parent directory is not writable: {_parent}")
+    if os.path.lexists(_path) and not os.access(_path, os.W_OK):
+        sys.exit(f"output file is not writable: {_path}")
+if len(_outputs) == 2 and os.path.realpath(_outputs[0]) == os.path.realpath(_outputs[1]):
+    sys.exit("the two output paths must differ: the decode table would "
+             "overwrite the data tables")
 from math import log2
 from itertools import product
 from gen_flat_data import STATES, TYPES, mults, size, COST, BIG
