@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, load_bib_entries
@@ -122,6 +123,18 @@ def scaffold_missing(keys: list[str], entries: dict[str, dict[str, object]]) -> 
     written: list[Path] = []
     for key in sorted(keys):
         if key not in entries:
+            continue
+        if not _SAFE_KEY.match(key):
+            # A BibTeX key may contain "/" (e.g. DOI-shaped keys), which
+            # cannot become a paper-page filename. Skip it with a warning
+            # instead of aborting the whole run partway: keys already
+            # written stay written, and every rerun would fail the same
+            # way, so no later key would ever scaffold.
+            print(
+                f"Skipping unsafe BibTeX key {key!r}: "
+                "cannot scaffold a paper page for it",
+                file=sys.stderr,
+            )
             continue
         written.extend(scaffold_key(key, entries[key]))
     return written
