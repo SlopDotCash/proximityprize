@@ -111,7 +111,7 @@ def production_sources(root: Path) -> list[Path]:
 
 
 def research_aliases(root: Path) -> list[str]:
-    """Production paths that alias research sources through a symlink.
+    """Production paths that alias research sources through a link.
 
     A production module symlinked to a research file contains no research
     import for the scan above to reject, and a production directory
@@ -122,6 +122,27 @@ def research_aliases(root: Path) -> list[str]:
     research = (root / 'ArkLib' / 'Research').resolve()
     root_resolved = root.resolve()
     aliases = []
+    # A hard link aliases just as a symlink does, with no link for the
+    # check below to see: a production file sharing a research file's
+    # inode carries the research content under a production name.
+    research_inodes = {}
+    research_dir = root / 'ArkLib' / 'Research'
+    if research_dir.is_dir():
+        for path in sorted(research_dir.rglob('*.lean')):
+            if path.is_file() and not path.is_symlink():
+                stat = path.stat()
+                research_inodes.setdefault(
+                    (stat.st_dev, stat.st_ino),
+                    path.relative_to(root).as_posix())
+    for path in production_sources(root):
+        if path.is_symlink() or not path.is_file():
+            continue
+        stat = path.stat()
+        shown = research_inodes.get((stat.st_dev, stat.st_ino))
+        if shown is not None:
+            aliases.append(
+                f'{path.relative_to(root).as_posix()}: production path '
+                f'aliases research source {shown}')
     candidates = list(production_sources(root))
     library = root / 'ArkLib'
     if library.is_dir():
