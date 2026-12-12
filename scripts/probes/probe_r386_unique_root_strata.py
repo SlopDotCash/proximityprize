@@ -43,6 +43,8 @@ def main() -> int:
     ap.add_argument("--p", type=int, required=True)
     ap.add_argument("--top", type=int, default=20)
     args = ap.parse_args()
+    if args.top < 1:
+        ap.error("--top must be positive")
 
     n, p = args.n, args.p
     try:
