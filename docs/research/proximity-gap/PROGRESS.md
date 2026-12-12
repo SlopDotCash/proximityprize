@@ -63,6 +63,13 @@ rank-two ordinary pencils at $132m+240$ hits under a fiber
 repetition bound. At $132m+2452$ hits this allows 2,212 arbitrary
 changes outside the poles and puncture. Lean checks the
 [product identities and counting inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaMovingPoles.lean).
+The [uniform converse](mca-all-pencils.md) treats every affine
+ordinary numerator of degree at most 132 vanishing at the padding
+value, with arbitrary nonpole padding and no initial masks.
+With the specified denominator and repetition bound the first
+failure is exactly **520,091,245** errors. Lean checks the
+[shared site count and group-pair bound](../../../ArkLib/Research/ProximityGap/Frontier/McaAllPencils.lean).
+The phase and path estimates use external certificates.
 The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
