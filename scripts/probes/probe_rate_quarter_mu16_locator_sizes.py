@@ -19,8 +19,61 @@ from itertools import combinations
 import sys
 
 
-P = int(sys.argv[1]) if len(sys.argv) > 1 else 97
-ORDER = int(sys.argv[2]) if len(sys.argv) > 2 else 16
+P = 97
+ORDER = 16
+
+# Deterministic Miller-Rabin with the first twelve prime bases is exact
+# below this bound (Sorenson-Webster psi_12).
+_MR12_DET_LIMIT = 318665857834031151167461
+
+
+def _is_prime(n: int) -> bool:
+    if n < 2:
+        return False
+    for q in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n % q == 0:
+            return n == q
+    d, r = n - 1, 0
+    while d % 2 == 0:
+        d //= 2
+        r += 1
+    for a in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        x = pow(a, d, n)
+        if x in (1, n - 1):
+            continue
+        for _ in range(r - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+
+def parse_args(argv: list[str]) -> tuple[int, int]:
+    """Validate [P [ORDER]] before any census starts.
+
+    An order below 3 selects no block sizes and used to print an
+    empty ``rows`` census with exit 0; a composite P ran the census
+    over a non-field, where the Fermat power in ``affine_parameter``
+    is not an inverse; extra arguments were silently ignored.
+    """
+    usage = "usage: probe_rate_quarter_mu16_locator_sizes.py [P [ORDER]]"
+    if len(argv) > 2:
+        raise SystemExit(usage)
+    try:
+        p = int(argv[0]) if argv else 97
+        order = int(argv[1]) if len(argv) > 1 else 16
+    except ValueError:
+        raise SystemExit(usage) from None
+    if order < 3:
+        raise SystemExit(
+            f"ORDER must be at least 3 (three disjoint blocks), got {order}")
+    if p >= _MR12_DET_LIMIT or not _is_prime(p):
+        raise SystemExit(f"P must be prime, got {p}")
+    if (p - 1) % order:
+        raise SystemExit(f"ORDER must divide P - 1, got P={p} ORDER={order}")
+    return p, order
 
 
 def primitive_root() -> int:
@@ -101,8 +154,9 @@ def census(mu: tuple[int, ...], d: int) -> dict[str, object]:
     }
 
 
-def main() -> None:
-    assert (P - 1) % ORDER == 0
+def main(argv: list[str] | None = None) -> None:
+    global P, ORDER
+    P, ORDER = parse_args(sys.argv[1:] if argv is None else argv)
     omega = pow(primitive_root(), (P - 1) // ORDER, P)
     mu = tuple(pow(omega, e, P) for e in range(ORDER))
     rows = [census(mu, d) for d in range(1, ORDER // 3 + 1)]
