@@ -151,6 +151,21 @@ Both equations vanish on these words and are coprime over $K$.
 Delete $H$. A word solving several factors stays for the next step
 as long as one remains. This proves coverage by induction even for
 intersections. The auxiliary may change on every deletion.
+
+For clarity, the derivative bound (1) at a deletion is used only
+on words solving **exactly one** remaining factor. Those solving
+several need no auxiliary equation at that step. Also, the auxiliary
+here can involve $Y_4$. In the cross-order proof the absence of this
+variable ensured coprimality. Here we chose $H$ to be absent from
+the factorization of the auxiliary, which gives coprimality over $K$
+directly. Thus their common zero set in the five Taylor coordinates
+has dimension at most three. This persists after field extension
+and the finite shifted power map. The transformed equations have
+degrees at most $x_H$ and $10v+bW$ since the fourth derivative has
+weight $10+4b$ in that map. Bézout gives total degree at most
+$x_H(10v+bW)$. The recurrence and graph estimate on $H_{Y_4}\ne0$
+use only $H$, so the proper intersection charge applies unchanged.
+
 The total charge for the deleted factors uses just the former
 cross-order formula with $j'=10v+bW$ for the new auxiliary support.
 The initial product still has weighted degree at most
