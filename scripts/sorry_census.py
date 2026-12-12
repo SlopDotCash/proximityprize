@@ -89,7 +89,7 @@ import lean_lexer
 DECL_RE = re.compile(
     r"^[ \t]*(?:@\[[^\]]*\]\s*)?(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
     r"(?:(theorem|lemma|def|abbrev|opaque)\s+([^\s({\[:]+)"
-    r"|(example|instance)(?:\s+([^\s({\[:]+))?)",
+    r"|(example|instance)" + lean_lexer.ID_END + ")",
     re.MULTILINE,
 )
 # Lean identifiers may continue with `'`/`!`/`?` and friends (ID_REST), so
@@ -240,6 +240,25 @@ def _match_bracket(text: str, mask: list[bool], open_i: int, end: int) -> int | 
                 return None
         i += 1
     return None
+
+
+_DECL_NAME = re.compile(lean_lexer.NAME)
+
+
+def _optional_decl_name(text: str, mask: bytes, start: int, kind: str) -> str | None:
+    """Find an optional name past an instance's priority annotation and comments."""
+    end = len(text)
+    i = _skip_ws(text, mask, start, end)
+    if kind == "instance" and text.startswith("(", i):
+        key, j = _read_ident(text, _skip_ws(text, mask, i + 1, end), end)
+        if key != "priority" or not text.startswith(":=", _skip_ws(text, mask, j, end)):
+            return None  # a binder of an anonymous instance
+        close = _match_bracket(text, mask, i, end)
+        if close is None:
+            return None
+        i = _skip_ws(text, mask, close + 1, end)
+    match = _DECL_NAME.match(text, i)
+    return match.group() if match else None
 
 
 def _term_end(text: str, mask: list[bool], i: int, end: int) -> int:
@@ -507,8 +526,8 @@ def census(root: Path) -> list[dict]:
             kind = m.group(1) or m.group(3)
             if mask[m.start(1) if m.group(1) else m.start(3)]:
                 continue  # a header inside a comment or literal declares nothing
-            decls.append((text.count("\n", 0, m.start()), kind,
-                          m.group(2) or m.group(4)))
+            name = m.group(2) or _optional_decl_name(text, mask, m.end(), kind)
+            decls.append((text.count("\n", 0, m.start()), kind, name))
         # A plain `sorry`/`admit` keyword inside a `«...»` quoted identifier
         # is a name, not a hole (the library-search tokens already exclude
         # quoted spans the same way); an unterminated `«` yields no span, so

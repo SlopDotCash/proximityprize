@@ -1233,7 +1233,8 @@ def parse_file(path: Path, root: Path) -> list[dict]:
         ln = raw.rstrip("\n")
         m = NAMESPACE_RE.match(ln)
         if m:
-            ns_stack.append(new_frame("namespace", m.group(1)))
+            for part in re.findall(_NAME_COMPONENT, m.group(1)):
+                ns_stack.append(new_frame("namespace", part))
             continue
         if SECTION_RE.match(ln):
             ns_stack.append(new_frame("section", None))
@@ -1241,9 +1242,15 @@ def parse_file(path: Path, root: Path) -> list[dict]:
         if MUTUAL_RE.match(ln):
             ns_stack.append(new_frame("mutual", None))
             continue
-        if END_RE.match(ln):
-            if ns_stack:
-                ns_stack.pop()
+        m = END_RE.match(ln)
+        if m:
+            parts = re.findall(_NAME_COMPONENT, m.group(1)) if m.group(1) else []
+            count = len(parts) if parts and len(parts) <= len(ns_stack) and all(
+                frame["kind"] == "namespace" and unquote_name(frame["name"]) == unquote_name(part)
+                for frame, part in zip(ns_stack[-len(parts):], parts)) else 1
+            for _ in range(count):
+                if ns_stack:
+                    ns_stack.pop()
             continue
         frame = ns_stack[-1] if ns_stack else file_frame
         m = VARIABLE_RE.match(ln)
