@@ -6,7 +6,23 @@ usage: python3 summarize_ramified.py n tmin nproc
 import sys, json
 from collections import defaultdict
 
-n, tmin, nproc = map(int, sys.argv[1:4])
+if len(sys.argv) != 4:
+    sys.exit("usage: summarize_ramified.py n tmin nproc")
+try:
+    n, tmin, nproc = map(int, sys.argv[1:4])
+except ValueError:
+    sys.exit("n, tmin and nproc must be integers")
+if n < 2 or n & (n - 1):
+    sys.exit("n must be a power of two >= 2")
+if tmin < 0:
+    sys.exit("tmin must be non-negative")
+if nproc < 1:
+    sys.exit("nproc must be positive: zero parts is an empty census, not a result")
+import os
+for p in range(nproc):
+    part = f"ramified_n{n}_t{tmin}_p{p}of{nproc}.json"
+    if not os.path.isfile(part):
+        sys.exit(f"missing census part: {part}")
 by_m = defaultdict(dict)
 stats = []
 for p in range(nproc):
