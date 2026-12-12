@@ -98,9 +98,8 @@ variable [Nonempty ι]
 the Reed-Solomon code (the vector-payload mirror of `stirRoundOutputRel`). -/
 noncomputable def stirRoundVectorOutputRel (φ : ι ↪ F) (deg : ℕ) (δ : ℝ≥0) :
     Set ((Unit × ∀ i, VOStmt ι F i) × Unit) :=
-  fun ⟨⟨_, oracle⟩, _⟩ =>
-    Code.relDistFromCode (unpackFiniteFunction ι (oracle ())) (ReedSolomon.code φ deg)
-      ≤ (δ : ENNReal)
+  {x | Code.relDistFromCode (unpackFiniteFunction ι (x.1.2 ())) (ReedSolomon.code φ deg)
+    ≤ (δ : ENNReal)}
 
 /-- **Round-trip honesty of the vectorised prover's message**: unpacking the wire payload
 recovers exactly the genuine `Combine.combine` fold. With `combine_single_self` this means the

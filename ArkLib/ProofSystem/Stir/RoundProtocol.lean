@@ -185,14 +185,14 @@ variable [Nonempty ι]
   matching `StirIOP.stirRelation`.) -/
 noncomputable def stirRoundInputRel (φ : ι ↪ F) (deg : ℕ) (δ : ℝ≥0) :
     Set ((Unit × ∀ i, OStmt ι F i) × Unit) :=
-  fun ⟨⟨_, oracle⟩, _⟩ => Code.relDistFromCode (oracle ()) (ReedSolomon.code φ deg) ≤ (δ : ENNReal)
+  {x | Code.relDistFromCode (x.1.2 ()) (ReedSolomon.code φ deg) ≤ (δ : ENNReal)}
 
 /-- Output relation for the STIR fold round: the folded oracle (`Combine.combine …`) is `δ`-close
   to the Reed-Solomon codeword space.  (The round folds `RS[F, φ, deg]` into itself at the same
   domain in this single-domain model; the genuine multi-domain degree reduction is future work.) -/
 noncomputable def stirRoundOutputRel (φ : ι ↪ F) (deg : ℕ) (δ : ℝ≥0) :
     Set ((Unit × ∀ i, OStmt ι F i) × Unit) :=
-  fun ⟨⟨_, oracle⟩, _⟩ => Code.relDistFromCode (oracle ()) (ReedSolomon.code φ deg) ≤ (δ : ENNReal)
+  {x | Code.relDistFromCode (x.1.2 ()) (ReedSolomon.code φ deg) ≤ (δ : ENNReal)}
 
 variable {σ : Type} (init : ProbComp σ) (impl : QueryImpl []ₒ (StateT σ ProbComp))
 
