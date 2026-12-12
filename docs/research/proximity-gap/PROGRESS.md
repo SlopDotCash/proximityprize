@@ -1,5 +1,7 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Simultaneous degree bounds.** At $n=2^{30}$ and $p\ge P_{\rm BLS}$ the written first-failure lower bounds are **349,229,115 / 597,545,786 / 760,058,969 / 866,041,363**. [Proof and verifier](filtered-incidence.md) · [Current list intervals](grand-list-experiments.md) · [Lean comparison with the prize budget](../../../ArkLib/Research/ProximityGap/Frontier/FilteredIncidence.lean) · [Lean quarter-rate failure at 794,820,609 for smooth domains of this length with $q<2^{256}$](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
+
 **2026-12-12 · Hit frequencies.** At $n=2^{30}$ and $P_{\rm BLS}\le p<2^{256}$ the written first-failure lower bounds are now **349,103,924 / 597,322,332 / 759,918,810 / 865,862,007**. [Hit and miss proof](hit-miss-contact.md) · [Updated list intervals](grand-list-experiments.md) · [Characteristic-zero inverse and finite counterexample](cubic-inverse.md)
 
 **2026-12-12 · Grand list decoding.** At length $2^{30}$ for primes $P_{\rm BLS}\le p<2^{256}$, [separate degree estimates](separate-degrees.md) raise the written first-failure lower bounds to **349,036,455 / 597,211,700 / 759,836,780 / 865,861,445**. The [two named primes](new-quotient.md#the-two-named-prime-fields) both fail by **494,927,873** errors at half rate and **918,552,577** at eighth rate. The first prime fails by **763,363,329** at quarter rate. These are written improvements checked by integer recurrences. The exact thresholds remain open.

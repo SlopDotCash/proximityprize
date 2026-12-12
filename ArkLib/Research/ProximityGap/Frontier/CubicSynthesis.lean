@@ -55,8 +55,10 @@ theorem normalized (d : ℕ) (f : Node (d + 1) → F)
     rw [Valid] at hv
     obtain ⟨hp, hm, hl, hr⟩ := hv
     let k := u - t.1.toNat
-    have left (p : CubicTreeCount.Path (d + 1)) : t.1.toNat + pathCount (d + 1) t.2.1 p = u := hu (true, p)
-    have right (p : CubicTreeCount.Path (d + 1)) : t.1.toNat + pathCount (d + 1) t.2.2 p = u := hu (false, p)
+    have left (p : CubicTreeCount.Path (d + 1)) :
+        t.1.toNat + pathCount (d + 1) t.2.1 p = u := hu (true, p)
+    have right (p : CubicTreeCount.Path (d + 1)) :
+        t.1.toNat + pathCount (d + 1) t.2.2 p = u := hu (false, p)
     have sz : t.1.toNat + k = u := by
       have := left (firstPath (d + 1))
       unfold k

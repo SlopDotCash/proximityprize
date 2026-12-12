@@ -17,12 +17,12 @@ namespace ProximityGap.CubicPrizeFailure
 open Code Finset
 open scoped NNReal ENNReal
 
-private theorem budget_lt {q s : ℕ} (h : q / 2^128 < s) :
+private theorem budget_lt {q s : ℕ} (h : q / 2 ^ 128 < s) :
     ((prizeThreshold : ℝ≥0) : ℝ≥0∞) * q < ((s : ℕ∞) : ℝ≥0∞) := by
-  have hε : (prizeThreshold : ℝ≥0) = 1 / 2^128 := by norm_num [prizeThreshold]
+  have hε : (prizeThreshold : ℝ≥0) = 1 / 2 ^ 128 := by norm_num [prizeThreshold]
   rw [hε, ENat.toENNReal_coe, ← ENNReal.coe_natCast, ← ENNReal.coe_natCast, ← ENNReal.coe_mul,
     ENNReal.coe_lt_coe, one_div_mul_eq_div, div_lt_iff₀ (by positivity)]
-  exact_mod_cast (Nat.div_lt_iff_lt_mul (by decide : 0 < 2^128)).mp h
+  exact_mod_cast (Nat.div_lt_iff_lt_mul (by decide : 0 < 2 ^ 128)).mp h
 
 variable {F I : Type} [Field F] [Fintype F] [DecidableEq F] [Fintype I]
 

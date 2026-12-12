@@ -68,21 +68,23 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 349,103,924 | 524,287,967 |
-| 1/4 | 597,322,332 | 794,820,609 |
-| 1/8 | 759,918,810 | 931,135,489 |
-| 1/16 | 865,862,007 | 1,002,438,657 |
+| 1/2 | 349,229,115 | 524,287,967 |
+| 1/4 | 597,545,786 | 794,820,609 |
+| 1/8 | 760,058,969 | 931,135,489 |
+| 1/16 | 866,041,363 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
-the [separate degree calculation](separate-degrees.md) and
-[contact at hits and misses](hit-miss-contact.md).
+[contact at hits and misses](hit-miss-contact.md) and
+the [simultaneous degree and plane bounds](filtered-incidence.md).
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a
 [Lean construction](../../../ArkLib/Research/ProximityGap/Frontier/CubicSynthesis.lean)
-with all the degree, cardinality and joint distance bounds.
+with all the degree, cardinality and joint distance bounds. The
+[prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
+is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[349103924,524287870]$. A candidate first failure $e$ still requires
+$[349229115,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
