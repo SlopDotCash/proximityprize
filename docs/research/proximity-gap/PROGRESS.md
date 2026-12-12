@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Vertical factors and minimum-norm orders.**
+The [half-rate certificate](vertical-half.md) raises the written
+first-failure floor to **350,471,933** at length $2^{30}$ over
+primes at least the BLS scalar prime. At quarter rate,
+[third-order interpolation](third-moment-orders.md) bounds a
+population with concentrated hits. Its squarefree application uses
+a Lean bound given two contact inequalities and a discriminant
+budget. A [Laurent obstruction](common-laurent-lists.md) bounds
+patterns shared by 31 primes in all four rows.
+
 **2026-12-12 · Triangular contact at order three in Lean.**
 At length $2^{30}$ on every injective grid over a prime field with
 $p\ge P_{\rm BLS}$, [all-width list bounds](triangular-three.md)

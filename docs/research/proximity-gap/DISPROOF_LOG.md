@@ -1,5 +1,15 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Limits of the vertical and common-pattern tests
+
+At 723269891 agreements the [enlarged Linear comparison](vertical-half.md)
+at $(11,9,1)$ has margin $-25333861516551375172079842341$.
+The negative margin leaves the true list size undecided.
+For witnesses at the other end, the [cyclotomic norm argument](common-laurent-lists.md)
+rules out using a single over-budget family of marked sets at
+31 primes with Laurent windows of the specified length. It leaves
+prime-dependent supports and other denominators available.
+
 ## 2026-12-12 · Collinear deformations and conditional Paley partners
 
 The [smooth-grid family](mca-smooth-line.md) has exactly one
