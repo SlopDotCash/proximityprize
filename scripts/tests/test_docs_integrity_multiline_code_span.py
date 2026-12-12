@@ -46,6 +46,14 @@ class MultilineCodeSpanTests(unittest.TestCase):
         self.write_readme("# Title\n\nUse `[x](missing.md)\ncontinued` here\n")
         self.assertEqual(docs.check_markdown_links(), [])
 
+    def test_escaped_tick_and_heading_do_not_hide_real_links(self):
+        for first in ("# Heading `open", "escaped \\`open"):
+            with self.subTest(first=first):
+                self.write_readme(first + "\n[x](missing.md)`\n")
+                errors = docs.check_markdown_links()
+                self.assertEqual(len(errors), 1)
+                self.assertIn("missing.md", errors[0])
+
     def test_literal_comment_opener_in_wrapped_span(self):
         self.assertEqual(
             self.anchors("prose `code\n<!-- literal\nmore` end\n\n"

@@ -15,6 +15,13 @@ PROBE = ROOT / "scripts/probes/probe_r387_n16k4_full_line_z3.py"
 
 
 class R387Z3Arguments(unittest.TestCase):
+    def test_wrapped_timeout_refused(self):
+        result = subprocess.run(
+            [sys.executable, "-S", str(PROBE), "--timeout-ms", str(2**32)],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--timeout-ms must be in", result.stderr)
+
     def test_negative_timeout_refused(self):
         result = subprocess.run(
             [sys.executable, "-S", str(PROBE), "--timeout-ms", "-1"],

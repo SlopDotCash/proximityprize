@@ -93,6 +93,18 @@ THEMATIC_BREAK_RE = re.compile(
 LIST_ITEM_RE = re.compile(r"^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]")
 
 
+def _next_code_opener(line: str, cursor: int) -> int:
+    """Skip backslash-escaped ticks outside code spans."""
+    while (tick := line.find("`", cursor)) != -1:
+        before = tick
+        while before > 0 and line[before - 1] == "\\":
+            before -= 1
+        if (tick - before) % 2 == 0:
+            return tick
+        cursor = tick + 1
+    return -1
+
+
 def _code_span_close(text: str, width: int, start: int = 0) -> int:
     """A code span closes on a run of exactly the opening width."""
     for run in re.finditer(r"`+", text[start:]):
@@ -125,7 +137,11 @@ def _is_block_boundary(line: str, depth: int) -> bool:
 def _find_span_close(lines: list[str], index: int,
                      width: int) -> tuple[int, int] | None:
     """Where the span opened on `lines[index]` closes on a later line."""
-    depth = quote_body(lines[index])[0]
+    depth, body = quote_body(lines[index])
+    # An ATX heading is a one-line block. A literal unmatched backtick
+    # in its title must not hide a real link in the next paragraph.
+    if HEADING_RE.match(body.rstrip("\r\n")):
+        return None
     for j in range(index + 1, len(lines)):
         if _is_block_boundary(lines[j], depth):
             return None
@@ -160,7 +176,7 @@ def blank_inline_code(text: str) -> str:
         line = lines[index]
         cursor = 0
         while cursor < len(line):
-            tick = line.find("`", cursor)
+            tick = _next_code_opener(line, cursor)
             if tick == -1:
                 break
             width = 0
@@ -260,7 +276,7 @@ def visible_markdown(text: str) -> str:
                 in_comment = False
                 continue
             begin = line.find("<!--", cursor)
-            tick = line.find("`", cursor)
+            tick = _next_code_opener(line, cursor)
             if tick != -1 and (begin == -1 or tick < begin):
                 # A `<!--` inside an inline code span is literal text,
                 # including a span that wraps onto a following line:

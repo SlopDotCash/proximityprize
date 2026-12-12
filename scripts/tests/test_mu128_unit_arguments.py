@@ -7,6 +7,7 @@ through, and the flint import at module top blocked argument
 handling where flint is absent.
 """
 
+import json
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,16 @@ class Mu128UnitArguments(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, f"args={args}")
         self.assertEqual(result.stdout, "", f"args={args}")
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
+
+    def test_invalid_or_repeated_certificate_refused_before_flint(self):
+        cert = json.loads(PROBE.with_name("mu128_unit_logs.json").read_text())[0]
+        broken_logs = [0] * len(cert["logs"])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "invalid.json"
+            for entries in ([{"prime": cert["prime"]}], [cert, cert],
+                            [dict(cert, logs=broken_logs)], [dict(cert, root=True)]):
+                path.write_text(json.dumps(entries))
+                self.assert_refused("--data", str(path), "--field", "1")
 
     def test_bad_arguments_refused_before_computing(self):
         with tempfile.TemporaryDirectory() as folder:
