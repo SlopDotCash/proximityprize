@@ -7,6 +7,7 @@ usage: emit_window.py RATE E HDIV PREFIX [--anchor] [--r1 19,20] [--r2 24:50] [-
 """
 import argparse
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -41,6 +42,22 @@ def main():
         ap.error('HDIV must be positive: hdiv 0 divides by zero')
     if a.pmax < 0:
         ap.error('--pmax must be non-negative: a negative value searches no levels')
+    if a.dv1 < 0 or a.dv2 < 0:
+        ap.error('--dv1/--dv2 must be non-negative: a negative drop searches nothing')
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_']*", a.prefix):
+        ap.error('PREFIX must be a Lean identifier: it is emitted verbatim '
+                 'into definition names')
+    for name, spec in (('--r1', a.r1), ('--u1', a.u1), ('--r2', a.r2), ('--u2', a.u2)):
+        try:
+            values = list(parse_range(spec))
+        except ValueError as error:
+            ap.error(str(error))
+        if not values:
+            ap.error(f'{name} range {spec!r} is empty: a reversed range searches nothing')
+        if any(v < 0 for v in values):
+            ap.error(f'{name} range {spec!r} has a negative entry')
+        if len(set(values)) != len(values):
+            ap.error(f'{name} range {spec!r} repeats an entry')
     rate, e, pmax = a.rate, a.e, a.pmax
     n, d, t, H, c, J, caps = window_params(rate, e, a.hdiv, pmax)
     rows = []
