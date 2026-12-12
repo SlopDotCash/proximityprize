@@ -2225,6 +2225,37 @@ def main() -> int:
 
     root = args.root.expanduser().resolve()
     out_path = args.out or root / "scripts" / "residual_census.json"
+    wiki_out = None
+    if args.wiki_out is not None:
+        wiki_out = args.wiki_out
+        if not wiki_out.is_absolute():
+            wiki_out = root / wiki_out
+    # An output naming a scanned source (or the other output) would be
+    # silently replaced by census text, and a directory squatting on an
+    # output tracebacked from the atomic rename. Refuse before collecting
+    # or writing anything.
+    outputs = [("--out", out_path)]
+    if wiki_out is not None:
+        outputs.append(("--wiki-out", wiki_out))
+    resolved = []
+    for flag, output in outputs:
+        try:
+            target = output.expanduser().resolve()
+        except (OSError, RuntimeError) as error:
+            ap.error(f"cannot check {flag}: {error}")
+        resolved.append(target)
+        if target.suffix.casefold() == ".lean" \
+                or target.is_relative_to(root / "ArkLib"):
+            ap.error(f"{flag} would overwrite a Lean source: {output}")
+        if output.exists() and not output.is_file():
+            ap.error(f"{flag} must be a regular file: {output}")
+        parent = output.expanduser().absolute().parent
+        while not parent.exists() and parent != parent.parent:
+            parent = parent.parent
+        if not parent.is_dir():
+            ap.error(f"{flag} parent is not a directory: {output}")
+    if len(resolved) == 2 and resolved[0] == resolved[1]:
+        ap.error("--out and --wiki-out name the same file")
 
     try:
         all_decls, residuals, near_misses = collect(root)
@@ -2253,12 +2284,7 @@ def main() -> int:
     # Render every output before publishing any of them: rendering the wiki
     # reads addenda from the old ledger, and a failure there must not leave
     # a new JSON census beside a stale wiki ledger.
-    wiki_out = None
     wiki_text = None
-    if args.wiki_out is not None:
-        wiki_out = args.wiki_out
-        if not wiki_out.is_absolute():
-            wiki_out = root / wiki_out
     try:
         json_text = json.dumps(payload, indent=1, ensure_ascii=False) + "\n"
         if wiki_out is not None:
@@ -2268,9 +2294,14 @@ def main() -> int:
         print(f"residual census: cannot render outputs: {error}",
               file=sys.stderr)
         return 2
-    atomic_write_text(out_path, json_text)
-    if wiki_out is not None and wiki_text is not None:
-        atomic_write_text(wiki_out, wiki_text)
+    try:
+        atomic_write_text(out_path, json_text)
+        if wiki_out is not None and wiki_text is not None:
+            atomic_write_text(wiki_out, wiki_text)
+    except OSError as error:
+        print(f"residual census: cannot write outputs: {error}",
+              file=sys.stderr)
+        return 2
 
     print(
         f"residual census ({SCOPE}; syntactic heuristic, not a verified ledger): "
