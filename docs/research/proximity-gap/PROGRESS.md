@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Keeping the interval bound through division.**
+At $n=2^{30}$ and rate $1/16$, [bounding the two highest jet exponents](mca-sixteenth-interval.md)
+already at the primary stage proves written MCA safety through
+**859,957,824** errors. This improves the previous bound by 425,000
+on any injective grid over a prime at least the BLS scalar prime,
+at positive width and tolerance $2^{-128}$. A separate summation
+checks all 19,986 distinct removal counts. The proof also records
+why testing just the two extreme jet degrees can miss an obstruction.
+
 **2026-12-12 · Four generators at quarter rate.**
 At $n=2^{30}$ a [weighted filtration of the terminal equations](mca-fourth-filtration.md)
 improves written Grand MCA safety to **587,796,824** errors on all
