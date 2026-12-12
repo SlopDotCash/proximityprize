@@ -344,7 +344,7 @@ def liftAppendLeftQuery :
         (OracleDecoration.toOracleSpec (spec₁.append spec₂)
           (Spec.Decoration.append roles₁ roles₂)
           (Role.Refine.append od₁ od₂) (Spec.Transcript.append spec₁ spec₂ tr₁ tr₂))) :=
-  .mk fun q =>
+  fun q =>
     let appendSpec :=
       OracleDecoration.toOracleSpec (spec₁.append spec₂)
         (Spec.Decoration.append roles₁ roles₂)
@@ -366,7 +366,7 @@ def liftAppendRightQuery :
         (OracleDecoration.toOracleSpec (spec₁.append spec₂)
           (Spec.Decoration.append roles₁ roles₂)
           (Role.Refine.append od₁ od₂) (Spec.Transcript.append spec₁ spec₂ tr₁ tr₂))) :=
-  .mk fun q =>
+  fun q =>
     let appendSpec :=
       OracleDecoration.toOracleSpec (spec₁.append spec₂)
         (Spec.Decoration.append roles₁ roles₂)
@@ -390,7 +390,7 @@ def liftAppendLeftContext :
         ([OStmt]ₒ + OracleDecoration.toOracleSpec (spec₁.append spec₂)
           (Spec.Decoration.append roles₁ roles₂)
           (Role.Refine.append od₁ od₂) (Spec.Transcript.append spec₁ spec₂ tr₁ tr₂))) :=
-  .mk fun
+  fun
   | .inl q =>
       liftM (([OStmt]ₒ + OracleDecoration.toOracleSpec (spec₁.append spec₂)
         (Spec.Decoration.append roles₁ roles₂)
@@ -417,7 +417,7 @@ def liftAppendRightContext :
         ([OStmt]ₒ + OracleDecoration.toOracleSpec (spec₁.append spec₂)
           (Spec.Decoration.append roles₁ roles₂)
           (Role.Refine.append od₁ od₂) (Spec.Transcript.append spec₁ spec₂ tr₁ tr₂))) :=
-  .mk fun
+  fun
   | .inl q =>
       liftM (([OStmt]ₒ + OracleDecoration.toOracleSpec (spec₁.append spec₂)
         (Spec.Decoration.append roles₁ roles₂)
