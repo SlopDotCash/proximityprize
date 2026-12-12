@@ -11,7 +11,10 @@ WORKFLOW = ROOT / ".github/workflows/claude-pr-triage.yml"
 class TriageUpstreamHistory(unittest.TestCase):
     def test_both_verdict_paths_protect_the_upstream_inventory(self):
         text = WORKFLOW.read_text()
-        patterns = re.findall(r"if grep -Eq '([^']+)'", text)
+        # Both merge gates run the protected-path grep fail-closed
+        # (`grep_rc=0; grep -Eq '...' ... || grep_rc=$?`); extract every
+        # such pattern, one per verdict path.
+        patterns = re.findall(r"grep -Eq '([^']+)'", text)
         self.assertEqual(len(patterns), 2)
         for pattern in patterns:
             for path in (
