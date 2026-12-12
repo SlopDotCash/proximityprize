@@ -51,6 +51,18 @@ realizes the trivial quotient even after deleting $2^{40}$ labels,
 with no common agreements. It uses 131,298 extra affine lines
 at $132m$ agreements. Lean checks the
 [extra line event](../../../ArkLib/Research/ProximityGap/Frontier/McaTransverseLine.lean).
+Using a [free intercept](mca-free-intercept.md) gives a different pair
+with an exact maximum of $132m$ within a specified class of messages.
+Even after deleting $2^{44}$ labels and choosing new messages in
+that class, the ratio field remains full through codimension 53.
+For the designated messages this fails at codimension 54.
+Lean checks the
+[selection and dispersion counts](../../../ArkLib/Research/ProximityGap/Frontier/McaFreeIntercept.lean).
+The [moving-pole estimate](mca-moving-poles.md) proves safety for
+rank-two ordinary pencils at $132m+240$ hits under a fiber
+repetition bound. At $132m+2452$ hits this allows 2,212 arbitrary
+changes outside the poles and puncture. Lean checks the
+[product identities and counting inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaMovingPoles.lean).
 The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate

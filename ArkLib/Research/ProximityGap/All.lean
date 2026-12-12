@@ -745,9 +745,11 @@ import ArkLib.Research.ProximityGap.Frontier.McaConditioning
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaFiberCompression
 import ArkLib.Research.ProximityGap.Frontier.McaFiberValues
+import ArkLib.Research.ProximityGap.Frontier.McaFreeIntercept
 import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
 import ArkLib.Research.ProximityGap.Frontier.McaMissingTriples
 import ArkLib.Research.ProximityGap.Frontier.McaMixedProjections
+import ArkLib.Research.ProximityGap.Frontier.McaMovingPoles
 import ArkLib.Research.ProximityGap.Frontier.McaPhaseCollisions
 import ArkLib.Research.ProximityGap.Frontier.McaProjectedList
 import ArkLib.Research.ProximityGap.Frontier.McaQuarticFibers
