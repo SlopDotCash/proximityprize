@@ -312,9 +312,13 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
             # A YAML comment line is not a field, however many colons its
             # prose carries ("# note: see: this").
             continue
-        if ":" not in line:
+        # Split like the frontmatter parser: a quoted key may itself
+        # contain ': ' (`"a: b": "c: d"`), and splitting on the first
+        # colon read the value as `b": "c: d` and flagged a quoted field.
+        split = _split_yaml_field(line)
+        if split is None:
             continue
-        key, value = line.split(":", 1)
+        key, value = split
         value = strip_yaml_comment(value)
         # A flow collection (``committed_artifacts: ["notes: draft.pdf"]``)
         # is not a plain scalar: ': ' inside its quoted items or nested
