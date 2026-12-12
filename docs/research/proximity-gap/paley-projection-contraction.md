@@ -91,9 +91,12 @@ $$
 For a hyperplane $E$ define a degree-minus-one operator $h_E$ on
 each flat summand separately. If $E$ contains the flat and its normal
 is outside the span of the other normals through that flat, delete
-its factor. This is well-defined since the localization splits as a
-product with one independent punctured line. Map the remaining
-factors to the global algebra by the natural inclusion of generators.
+its factor. Indeed let $G$ be the intersection of the other
+hyperplanes through the flat. Its codimension is one less, and the
+hyperplanes containing $G$ are exactly those others. The localization
+splits off an independent punctured line. Multiplication by the
+letter of $E$ identifies the summand at $G$ with the given summand,
+so its inverse is well-defined.
 Otherwise set $h_E=0$ on the summand. The map
 $$
                  P_E=1+\delta h_E+h_E\delta
@@ -123,7 +126,8 @@ letter of index $\ell$ in $\delta h_E M$ cancels with the corresponding
 term of $h_E\delta M$ if $a_\ell$ is outside the old span and $E$
 can still be erased after adjoining this letter. For a surviving
 replacement we therefore have $a_\ell$ in the old span or a witness
-as in (3) with $\ell$ taking the role of $k$. Indeed, if every
+as in (3) with $\ell$ taking the role of $k$ and a further index
+outside $I\cup\{\ell\}$. Indeed, if every
 additional normal at the extended flat belonged to the old span,
 all its hyperplanes would contain the old flat too, so none could
 destroy the independence of $E$.
@@ -209,21 +213,11 @@ $$
 ### Why a mixed incidence must involve every outside index
 
 Some nonzero multidegree piece $w_\alpha$ uses at least two components.
-To see this, suppose only single-component pieces occur. Localize
-their images separately at each vertex. On the central arrangement
-there is an erasure derivation $\partial$ sending every letter to one.
-Indeed scale about the vertex by a variable in $\mathbb G_m$. On
-pullback each Kummer class acquires the scaling class as an extra
-summand. Extract its coefficient to obtain the derivation. It is
-injective on degree $D$, since for any letter $e$ and top element
-$v$, $0=\partial(ev)=v+e\partial v$. By the degree-$(D-1)$
-isomorphism, erasures from different single components belong to
-independent summands. They must therefore vanish separately. The
-localization at the vertex injects into the global algebra also
-in degree $D-1$ by the flat decomposition, since each flat of that
-localization contains the vertex. Hence every individual top image
-vanishes. A single component algebra injects into the global one
-by successive deletions, contradicting (5).
+Otherwise choose a nonzero piece $w_{D e_i}$, where $e_i$ is a
+component unit vector, and another component $C_L$. The multidegree
+$D e_i+e_L$ part of $\delta w$ is exactly the tensor product of this
+piece with the sum of the degree-one letters in $C_L$. Both factors
+are nonzero, contradicting (5).
 
 Fix such a multidegree $\alpha$ and let $J$ be its active components.
 For any index $k$ in a component $C_L$ outside $J$, there must be a
@@ -232,8 +226,8 @@ $J$, and one more index.
 
 Suppose there is none. Fix a color $j$. Consider words contributing
 to multidegree $\alpha-e_i+e_L$ for $i\in J$, with letter $H_k^j$
-in $C_L$, where $e_i$ now denotes a component unit vector.
-Their normals are independent, since a new dependence crossing
+in $C_L$. Expand each factor in monomials independent inside its
+component before applying the following test. Their combined normals are independent, since a new dependence crossing
 components on at most $D$ indices is impossible. On every mixed
 such word the operator $h_{H_k^j}$ recovers the word with the
 letter erased. Otherwise at the vertex some other hyperplane would
@@ -323,6 +317,47 @@ complete sums multiply. Bound the $j$-th power of this finite sum by
 a constant times the sum of the $j$-th powers. Thus each pattern
 probability is paid once and the same absorption applies with $p^j$
 in place of $p$.
+
+## A refinement for small line concentration
+
+Write $\rho_j$ for the largest mass of an affine $j$-flat of the
+source. In (2) one may use $\rho_q$ in place of $\rho$, since the
+last site lies in the affine span of at most $q+1$ points.
+For regular differences and $2\le q\le D-1$ the proof of (4) gives
+the additional bound
+$$
+            O\left(\rho_{q-1}^{\lceil(N-q-1)/q\rceil}\right)        \tag{7}
+$$
+on the proportion admitting $\mathcal H^q\ne0$. Indeed, replace $D$
+in the short-circuit argument by $q+1$ while keeping the ambient
+space unchanged. Components are now built using circuits of size
+at most $q+1$, and the multiplication map is an isomorphism through
+degree $q$. The argument for $w$ uses only localizations of rank
+at most $q+1$. Each short circuit forces its last site into an
+affine flat of dimension at most $q-1$. In a mixed circuit of size
+$q+2$, the other $q+1$ sites span an affine $q$-flat containing the
+last site. On this flat their binary assignment determines an affine
+functional. The required value restricts the last site to an affine
+$(q-1)$-flat, or is impossible for a constant assignment on the
+other sites. The initial $q+1$ sites and steps of at most $q$ fresh
+sites then give (7).
+
+In particular if $D\ge4$, $r\ge\max(D,6)$ then
+$$
+ \mathbb E_v V_{r,t}(v)
+ \ll p^{t-D/2}+p^{t-1}(\rho_1^{r-1}+\rho^r)+p^t m^{-r}.             \tag{8}
+$$
+Use (7) for $q=2$. For $3\le q\le D-2$,
+$(D-2)(r-\lfloor q/2\rfloor)\ge(D-q)r$ since
+$\lfloor q/2\rfloor\le q-2$ and $r\ge D$. At $q=D-1$ we have
+$a(D-2)\ge r$. For $D\ge6$ add $a(D-1)\ge2r-D$ and
+$a(D-3)\ge D$, since $a\ge2$. For $D=4,5$ the same conclusion
+follows directly from $a=\lceil(2r-D)/(D-1)\rceil$ for $r\ge6$.
+Split at $\rho=p^{-(D-2)/(2r)}$ to absorb these terms. For exceptional
+differences (2) and $p\rho\ge1$ give
+$p^{-1-q/2}\rho^{r-\lfloor q/2\rfloor}\le p^{-1}\rho^r$.
+This proves (8). In particular the concentration cost drops to
+$O(p^{t-1}\rho^r)$ when $\rho_1\le\rho^{r/(r-1)}$.
 
 ## Why a concentration term is needed
 

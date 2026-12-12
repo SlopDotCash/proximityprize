@@ -388,6 +388,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [contraction argument](paley-projection-contraction.md) gives an arbitrary-source moment error $O(p^{t-1}\rho^{r-1}+p^tm^{-r})$ with $\rho$ the largest hyperplane mass. It also works for independent projection experiments. The product of a line with a short moment curve shows that the error for affinely independent rows alone cannot suffice.
 
+### 56. Remove large output fibers before testing a fixed matrix of weights
+
+**Proposal.** Record both input and output labels. When the same output has too many high correlations, remove that fiber. A projectivity hits it at most once. The remaining bound on each fiber suggests cutting the spectrum of the matrix of tensor columns at the same scale.
+
+**Outcome.** The [masked surface estimate](paley-masked-surface.md) recovers the same exceptional count as the unweighted calculation on any bounded-degree surface and over all projectivities. For sampled involutions the threshold with a fixed entrywise mask falls from $p^{1/4+\epsilon}$ to $p^{1/5+\epsilon}$. A mask adapted to the map itself could square every sign. The determinant sign remains open.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
