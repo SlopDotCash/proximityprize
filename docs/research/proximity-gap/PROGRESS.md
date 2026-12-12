@@ -8,8 +8,9 @@ an eighth root frees the root orientation. Each of the
 2,452 sites. Lean checks the
 [projected-list transfer](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectedList.lean).
 The signed sums and carry counts use an external exact verifier.
-With the original padding, the [overlap model](mca-rigid-projections.md)
-has an exact crossing at **520,091,407** when the whole phase is allowed.
+In each of the 512 phases the [overlap model](mca-rigid-projections.md)
+has exact crossings at **520,091,407** with the original padding
+and **520,091,245** with eighth-root padding.
 Lean checks the [moment inequalities and budget arithmetic](../../../ArkLib/Research/ProximityGap/Frontier/McaPhaseCollisions.lean)
 assuming the counts. A [mixed-pole bound](mca-mixed-projections.md)
 handles arbitrary arrangements of both fibers.

@@ -2,12 +2,11 @@
 
 At length $2^{30}$ and rate one half over the BLS scalar field,
 [placing the padding above an eighth root](#moving-the-padding-changes-the-answer)
-gives a bad received pair at **520,091,245 errors**. The
-[two derivative construction](mca-derivative-pole.md) with its original
-padding has a sharp crossing of **520,091,407 errors** in the
-[overlap model](mca-rigid-projections.md) when the whole phase is available.
-The attack also applies to unrestricted MCA. The converse needs the
-overlap hypotheses.
+gives a bad received pair at **520,091,245 errors**. In the
+[overlap model](mca-rigid-projections.md) this crossing is exact in
+each of the 512 phases. With the original fourth-root padding the same
+model has a sharp crossing of **520,091,407 errors**. Both attacks apply
+to unrestricted MCA. The converses need the overlap hypotheses.
 
 The striking feature of the count is that most of the apparent losses
 disappear when we keep an extra coordinate. A derivative forgets which
@@ -184,137 +183,6 @@ The verifier compares with direct mask enumeration and actual locator
 evaluations for three sizes on the order-32 quotient.
 
 
-## The third moment settles the original overlap model
-
-A bound on the average number of distinct values need not bound the
-largest phase. We need two ingredients. First, keep the third term of
-inclusion-exclusion to control triple coincidences. Second, bound the
-variation of **each moment separately** across phases. All counts in
-this section refer to the original padding above $i$.
-
-For a given phase $\phi$ let $V_\phi,Q_\phi$ be the first two moments
-above, and let $T_\phi$ count ordered triples of **distinct** orientations
-in the phase with common derivative. If $K_\phi$ counts distinct
-derivatives at one pole, summing over nonempty fibers gives
-$$
- 6K_\phi+3Q_\phi\le9V_\phi+T_\phi.
-$$
-Indeed the slack for multiplicity $r$ is $(r-1)(r-2)(r-3)$.
-A full calculation with three copies of the occupancy states would be
-costly. Here a relaxation works because we only need an upper bound on
-the third term.
-
-### Retain only path parity and total parity
-
-Enlarge the feasible orientations to all activity patterns having
-even inactivity count on every path and in total. Include the all-active
-pattern. Keep the root fixed at $-i$. For this enlarged set use the
-formal sums throughout. Every feasible field collision is a formal one
-by the BLS certificate. For $d=1,2,3$ count ordered $d$-tuples of equal
-derivative and equal phase, allowing repetitions. Call these counts $M_d$.
-
-For a tuple $x$, put $\partial x=(x_1-x_2,\ldots,x_1-x_d)$.
-Possible carry vectors belong to $\mathcal Q_d=\partial\{0,1\}^d$,
-of sizes one, three and seven respectively. The scalar bound on carries
-applies also to differences of any two entries, which proves this claim.
-At block $j$ choose the inactivity vector $b\in\{0,1\}^d$.
-Let $S_b$ be the product of the sign sets, $\{0\}$ for an inactive
-entry and $\{\pm1\}$ for an active one. For frequency vector $f$ and
-variables $u_i\in\{\pm1\}$, compute
-$$
- \begin{aligned}
- D_j(q,t)={}&\xi^{(64+j/2)\langle f,q\rangle}
- \sum_b u^b
- \left(\sum_{x\in S_b}D_l((\partial x+q)/2,t\oplus b)\right)\\
- &\hspace{40mm}\cdot
- \left(\sum_{y\in S_b}D_r((\partial y-q)/2,t\oplus b)\right).
- \end{aligned}
-$$
-Here $t$ is the path parity vector. Reject child carries outside
-$\mathcal Q_d$, including nonintegral values. At an odd leaf only
-$D_j(0,0)=1$ is allowed. Average $D_{64}(0,0)$ over all signs $u_i$
-to impose total parity, and over $f\in C_{128}^{d-1}$ to impose the
-phase filter. The same odd dilations act on every component of $f$.
-For triples this leaves 382 orbits. The bound
-$M_d\le5^{63}2^{31(d-1)}$ suffices to reconstruct the integer. There are
-five local possibilities for the first orientation at each block.
-The 31 interior activities of each further orientation determine all
-bottom activities by path parity. The derivative fixes the remaining
-signs by binary dominance.
-
-| $d$ | $M_d$ |
-|---:|---:|
-| 1 | 109144079451325146144699820085272785856 |
-| 2 | 109364269886143541976355843934778233288 |
-| 3 | 109815748048402138077501579892955401792 |
-
-Consequently
-$$
- T=\sum_\phi T_\phi\le M_3-3M_2+2M_1
- =11097292621804437833688259166273640=:T_*.
-$$
-
-### Passing from all phases to a single one
-
-Use coordinates $(W/2,(P+1)/2)$ in $C_{256}\times C_2$.
-For each moment, take a Fourier coefficient of the distribution of the
-first orientation's phase. Fix activities and all carries. At each
-coordinate these fix every sign difference. The only free choice is
-when all orientations are active there and their signs agree. Its two
-choices contribute the factor
-$$
- 2\left|\cos\frac{\pi(aj+128b)}{256}\right|
-$$
-in absolute value at character $(a,b)$. Every other coordinate contributes
-one in absolute value. Crucially, phase equality within the tuple, its
-distinctness requirements and original feasibility all depend only on
-the fixed information. Discarding these requirements **after** summing
-over the free signs gives a valid positive majorant.
-
-Use the last recurrence with only path parity, no twists, and one
-change. Where two sign choices give the same child carry, replace
-their multiplicity two by the factor above, with $j$ the **child**
-index. For $z$ the distance of $aj+128b$ to $256\mathbb Z$ and
-$x=3z/256$, the factor is at most $2-x^2+x^4/12$, by monotonicity of
-cosine and its alternating series on $[0,\pi/2]$. Round this upper bound
-up in units of $2^{-16}$. Odd multiplication permutes the indices up to
-sign and preserves the free sign condition, so it suffices to use $a=0$
-and the powers of two through 128 for each $b$. Sum over nontrivial
-characters with their multiplicities. Fourier inversion now gives
-$$
- \begin{aligned}
- 512V_\phi &\le V+7954549582509324023879,\\
- 512Q_\phi &\ge Q-46482657574660593091028567058,\\
- 512T_\phi &\le T_*+923095386765316496189833456558065.
- \end{aligned}
-$$
-The [triple verifier](../../../scripts/probes/probe_mca_phase_triples.py)
-uses an [integer transform](../../../scripts/probes/probe_mca_phase_triples.cpp)
-for the moments and exact dyadic arithmetic for the character bounds.
-
-Thus in **every** phase, adding the bounds at the two poles gives
-$$
- K_++K_-\le U=84196868343832574268787467380597835.
-$$
-Insert this in the [overlap argument](mca-rigid-projections.md) with
-$g=2291$, now allowing the entire phase in its second condition. The
-same initial masks work. With $b=\lfloor m/g\rfloor=1830$, the total
-including the last site and the possible projective exception is at most
-$$
- \begin{aligned}
- &1+bU+\left\lfloor\frac{2m^2+2m(m-bg)D}{g-1}\right\rfloor\\
- &\quad+(2m+1)^2 2^{37}+2m\,2^{84}+
- \left\lfloor\frac{2m}{g-1}\right\rfloor2^{96}\\
- &\le154093739851134120866888028502842718069
- <154095187621958656428822154526901524485.
- \end{aligned}
-$$
-As before $D=2003302677179528193446423423$. This bound applies to
-arbitrary received rows satisfying the stated overlap conditions.
-The failure at 2290 extra hits is existential over phases. It supplies
-the required joint interpolants on all the initial masks. Hence the
-restricted first failure with a choice of phase is exactly 520,091,407.
-
 
 ## Moving the padding changes the answer
 
@@ -387,7 +255,170 @@ amplitudes at every primitive root. Taking $g=1101$ gives failure
 by **520,092,596** outside fewer than $2^{117}$ exceptional primes.
 Taking $g=809$ gives **520,092,888** outside fewer than $2^{112}$.
 
+## The third moment settles both overlap models
+
+The average number of distinct values need not bound the largest phase.
+First, keep the third term of inclusion-exclusion to control triple
+coincidences. Second, bound the variation of **each moment separately**
+across phases. The argument works with both choices of padding.
+
+For a phase $\phi$ let $V_\phi,Q_\phi$ be the orientation and ordered
+pair counts at one pole, and let $T_\phi$ count ordered triples of
+**distinct** orientations in that phase with common derivative. If
+$K_\phi$ counts distinct derivatives at that pole, then
+$$
+ 3V_\phi-Q_\phi\le2K_\phi,\qquad
+ 6K_\phi+3Q_\phi\le9V_\phi+T_\phi.
+$$
+The second inequality has slack $(r-1)(r-2)(r-3)$ on a fiber of size
+$r\ge1$. A calculation with three copies of the full occupancy states
+would be costly. Here an asymmetric relaxation works.
+
+### One exact copy and two parity tests
+
+Keep the first orientation feasible. For the others allow every pattern
+having even inactivity count on every path and in total. Retain the
+root and omitted-point restrictions in all copies. Count formal
+derivatives throughout. By separation every feasible field collision
+is a formal one.
+
+For each fiber of derivative and phase write $f$ for its feasible
+multiplicity and $u$ for its relaxed multiplicity. Compute
+$M_d=\sum f u^{d-1}$ for $d=1,2,3$. Then
+$$
+ T=\sum_\phi T_\phi=\sum f(f-1)(f-2)
+ \le\sum f(u-1)(u-2)=M_3-3M_2+2M_1=:T_*.
+$$
+The distinction between the first and the other copies matters. For
+eighth-root padding relaxing all three copies gives a looser estimate
+than needed for the final budget.
+
+For a tuple $x$ write $\partial x=(x_1-x_2,\ldots,x_1-x_d)$.
+Possible carry vectors belong to $\mathcal Q_d=\partial\{0,1\}^d$,
+of sizes one, three and seven respectively. The scalar bound on carries
+applies also to differences of any two entries. Hence entries are ternary
+and $+1,-1$ cannot occur together.
+
+At block $j$ choose the vector $b$ of inactivity bits. Let $S_b$ be the
+product of the sign sets, $\{0\}$ for an inactive entry and $\{\pm1\}$
+for an active one. For frequency vector $a$ and signs $u_2,\ldots,u_d$,
+use the recurrence below. The index $s$ is the compressed state of the
+first orientation. The vector $t$ records common path parities for the
+remaining copies. Write $b'=(b_2,\ldots,b_d)$, and let $J$ denote the
+compressed transition given the two children and first inactivity bit.
+$$
+ \begin{aligned}
+ D_j(s,q,t)={}&\xi^{(64+j/2)\langle a,q\rangle}
+ \sum_{b,s_l,s_r:\ J(s_l,s_r,b_1)=s} u^{b'}\\
+ &\cdot\left(\sum_{x\in S_b}D_l(s_l,(\partial x+q)/2,t\oplus b')\right)\\
+ &\cdot\left(\sum_{y\in S_b}D_r(s_r,(\partial y-q)/2,t\oplus b')\right).
+ \end{aligned}
+$$
+Reject child carries outside $\mathcal Q_d$, including nonintegral ones.
+At odd leaves only the initial state with zero carry and parity has
+weight one. At the root enumerate the sign at 64 and both child signs
+in each copy, imposing the restriction at 32 in the shifted version.
+Use root carry $\partial s_{64}/2$ where $s_{64}$ here denotes the
+tuple of root signs. Require acceptance of the first state and zero
+path parities for the remaining copies.
+
+Average over the $2^{d-1}$ sign choices to enforce total parity and over
+$a\in C_{128}^{d-1}$ to impose phase equality. Exchange the last two
+copies for triples. For the original family all odd frequency dilations
+apply, since one may negate all nonroot signs without changing the root.
+With the shifted family use **only** dilations congruent to one modulo
+eight, fixing the omitted point. This leaves 203 and 772 triple
+frequency orbits respectively. A dilation by three exchanges the two
+omitted-point restrictions 32 and 96. Thus the aggregated moment is the
+same at both poles, and the calculation needs only one of them.
+
+The reconstruction bound is $V\,2^{31(d-1)}$, using the corresponding
+orientation count for each family. The 31 interior activities determine
+all bottom activities by path parity. At fixed activity the derivative
+determines the signs by binary dominance, including either possible
+root sign. The [integer transform](../../../scripts/probes/probe_mca_phase_triples.cpp)
+sums at most 100,000 products of residues below $2^{23}$ before
+reduction. Child sums use at most eight residues. The grouped root
+transitions sum at most 125 before reduction, so even those sums fit
+in 32 bits.
+
+| Count | Fourth-root padding | Eighth-root padding |
+|---|---:|---:|
+| $M_1$ | 21600716276571514192830512895918748608 | 23131440265375767057820509590683571008 |
+| $M_2$ | 21736546380848311546408399690604353724 | 23280058243519899283754873112512093258 |
+| $M_3$ | 22016931847248638632503539481490474940 | 23586497865735734959260251074527423902 |
+| $T_*$ | 8725257846732378939366201514910984 | 9203665927571223636650918358286144 |
+
+### Passing from all phases to a single one
+
+Use coordinates $(W/2,(P+1)/2)$ in $C_{256}\times C_2$.
+For each moment take a Fourier coefficient of the distribution of the
+first orientation's phase. Fix activities and carries. These fix all
+relative sign differences at each coordinate. There are two choices
+only if all orientations are active there, the signs agree and the
+coordinate is unrestricted. The two choices at such a coordinate $j$
+contribute the absolute factor
+$$
+ 2\left|\cos\frac{\pi(aj+128b)}{256}\right|
+$$
+for the character $(a,b)$. All other coordinates contribute one.
+
+Crucially, phase equality, distinctness within the tuple, and original
+feasibility depend only on the fixed data. Varying a free common sign
+preserves all these conditions. Summing **within** each sign cube
+before using the triangle inequality makes the relaxed upper bound
+valid even for distinct triples.
+
+Now drop the distinctness and phase constraints and replace feasibility
+by path and total parity in **every** copy. Use the same recurrence
+without a first-copy state, with parity coordinates in all copies and
+no twists. Where two sign choices give the same child carry, replace
+their multiplicity by the cosine bound at the **child** index.
+At the root enumerate as before, taking the two choices of any free
+common sign just once with this weight.
+
+For $z$ the distance of $aj+128b$ to $256\mathbb Z$, concavity of sine
+on $[0,\pi/4]$ gives
+$$
+ 2\cos(\pi z/256)=2-4\sin^2(\pi z/512)
+ \le 2-2(z/128)^2.
+$$
+Thus integer weights $16384-z^2$ at scale 8192 suffice. Average over
+parity signs as before. Odd multiplication permutes the indices up to
+sign and preserves the free-sign condition. It permutes the two
+omitted-point restrictions up to simultaneous sign reversal, which
+does not change absolute weights. Thus for the sum over poles it
+suffices to use $a=0$ and powers of two through 128 at both $b$.
+The sum over all nontrivial characters is equal for the two poles
+by dilation by three. Divide the combined bound by two.
+
+The [verifier](../../../scripts/probes/probe_mca_phase_triples.py)
+gives the following bounds on the sums of nontrivial coefficients
+in absolute value, per pole.
+
+| Error | Fourth-root padding | Eighth-root padding |
+|---|---:|---:|
+| $E_1$ | 9034390606027376220946 | 2022158895309363707473 |
+| $E_2$ | 12322741069222077212052400153 | 19444187609300430362663823024 |
+| $E_3$ | 106763447319193290600420838741458 | 235760291517398379953267011531254 |
+
+Fourier inversion gives $|512V_\phi-V|\le E_1$,
+$|512Q_\phi-Q|\le E_2$, and $512T_\phi\le T_*+E_3$, using $V',Q'$
+for the shifted variant. Apply the two moment inequalities above.
+
+| Padding | Lower bound on $K_\phi$ | Upper bound on $K_\phi$ |
+|---|---:|---:|
+| Fourth root | 42094521227767550615370431010556751 | 42097396258767114614912533350218219 |
+| Eighth root | 45080154765398123930898526594514963 | 45083227533264090948046736858154119 |
+
+Both lower bounds support the translated attacks in **every** phase.
+Inserting the upper bounds in the [overlap argument](mca-rigid-projections.md#combining-the-counts)
+gives safety one agreement earlier. This proves the restricted crossings,
+including arbitrary arrangements of both reserved fibers and the single
+extra site above the padding point.
+
 ## Verification boundary
+
 
 [Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaPhaseCollisions.lean)
 checks the image bounds through the third moment, pigeonholing the two

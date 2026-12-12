@@ -9,7 +9,7 @@ from collections import Counter
 from fractions import Fraction
 from itertools import combinations
 
-from probe_cubic_apolar_witness import P, E, K, L, N, evaluate, vanisher
+from probe_cubic_apolar_witness import E, K, L, N, P, evaluate, vanisher
 
 
 def require(ok, message):

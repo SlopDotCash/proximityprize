@@ -110,36 +110,76 @@ theorem image_upper (A : Finset X) (f : X → Y) :
     sum_const, nsmul_eq_mul, Nat.cast_id, mul_comm _ 6] at h
   exact h
 
-/-- External character bounds control the three moments of each projection. -/
-def MomentBounds (A : Finset X) (f : X → Y) : Prop :=
-  512 * A.card ≤ 21600716276571514192830512895918748608 + 7954549582509324023879 ∧
-  21697359080157802575958322038765069872 ≤
-    512 * pairs A f + 46482657574660593091028567058 ∧
-  512 * triples A f ≤ 11097292621804437833688259166273640 +
-    923095386765316496189833456558065
+/-- Absolute Fourier bounds, including both sides of the first two moments. -/
+def MomentBounds (A : Finset X) (f : X → Y) (v q t e₁ e₂ e₃ : ℕ) : Prop :=
+  512 * A.card ≤ v + e₁ ∧ v ≤ 512 * A.card + e₁ ∧
+  512 * pairs A f ≤ q + e₂ ∧ q ≤ 512 * pairs A f + e₂ ∧
+  512 * triples A f ≤ t + e₃
 
-/-- No restriction on the number of masks is needed given the moment estimates. -/
-theorem bls_upper (A : Finset X) (f g : X → Y)
-    (hf : MomentBounds A f) (hg : MomentBounds A g) :
-    (A.image f).card + (A.image g).card ≤ 84196868343832574268787467380597835 := by
+/-- With fourth-root padding the moment estimates bound each phase separately. -/
+theorem bls_bounds (A : Finset X) (f : X → Y)
+    (hf : MomentBounds A f
+      21600716276571514192830512895918748608 21697359080157802575958322038765069872
+      8725257846732378939366201514910984 9034390606027376220946
+      12322741069222077212052400153 106763447319193290600420838741458) :
+    42094521227767550615370431010556751 ≤ (A.image f).card ∧
+    (A.image f).card ≤ 42097396258767114614912533350218219 := by
   have h₁ := image_upper A f
-  have h₂ := image_upper A g
-  unfold MomentBounds at hf hg
+  have h₂ := image_cost A f
+  unfold MomentBounds at hf
   omega
 
-/-- Arithmetic for the mixed projection and last-site charges at g = 2291. -/
-theorem bls_rigid {M b l u v : ℕ} (hb : b ≤ 1830)
-    (hm : M ≤ b * 84196868343832574268787467380597835 + l +
-      (2 * 4194304 + 1)^2 * 2^37 + 2 * 4194304 * 2^84 +
-      (2 * 4194304 / 2290) * 2^96 + 1)
-    (hu : u + b * 2291 ≤ 4194304) (hv : v ≤ 4194304)
-    (hl : l * 2290 ≤ u ^ 2 + v ^ 2 + 2 * (u * v) * 2003302677179528193446423423) :
-    M ≤ 154095187621958656428822154526901524485 := by
-  have hu' : u ≤ 4194304 := by omega
-  have h := hl.trans (Nat.add_le_add
-    (Nat.add_le_add (Nat.pow_le_pow_left hu' 2) (Nat.pow_le_pow_left hv 2))
-    (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 2 (Nat.mul_le_mul_left u hv))))
+/-- With eighth-root padding the moment estimates again apply to every phase. -/
+theorem shifted_bounds (A : Finset X) (f : X → Y)
+    (hf : MomentBounds A f
+      23131440265375767057820509590683571008 23232242296915428592444321248512446312
+      9203665927571223636650918358286144 2022158895309363707473
+      19444187609300430362663823024 235760291517398379953267011531254) :
+    45080154765398123930898526594514963 ≤ (A.image f).card ∧
+    (A.image f).card ≤ 45083227533264090948046736858154119 := by
+  have h₁ := image_upper A f
+  have h₂ := image_cost A f
+  unfold MomentBounds at hf
   omega
+
+private theorem residual {r g d m : ℕ} (h : 2*r + g*d ≤ 2*m) :
+    (2*r + g*d)^2 ≤ 4*r^2 + 4*m*g*d := by
+  have h' : 4*r + g*d ≤ 4*m := by omega
+  nlinarith [Nat.mul_le_mul_right (g*d) h']
+
+/-- Arithmetic at 2291 extra sites. The variable d counts lost full groups. -/
+theorem bls_rigid {M b d l : ℕ} (hb : b + d = 3660)
+    (hm : M ≤ 1 + b * 42097396258767114614912533350218219 + d * 2^111 + l)
+    (hl : l * 2289 ≤ (2*1774 + 2291*d)^2 * 2003302677179528193446423423) :
+    M ≤ 154076481324205640517125732994252050455 := by
+  have hx := residual (m := 4194304) (r := 1774) (g := 2291) (d := d) (by
+    clear hm hl
+    omega)
+  have h := hl.trans (Nat.mul_le_mul_right 2003302677179528193446423423 hx)
+  clear hl hx
+  omega
+
+/-- Arithmetic at 2453 extra sites for the shifted calculation. -/
+theorem shifted_rigid {M b d l : ℕ} (hb : b + d = 3418)
+    (hm : M ≤ 1 + b * 45083227533264090948046736858154119 + d * 2^111 + l)
+    (hl : l * 2451 ≤ (2*2127 + 2453*d)^2 * 2003302677179528193446423423) :
+    M ≤ 154094486499720306443519146480924600486 := by
+  have hx := residual (m := 4194304) (r := 2127) (g := 2453) (d := d) (by
+    clear hm hl
+    omega)
+  have h := hl.trans (Nat.mul_le_mul_right 2003302677179528193446423423 hx)
+  clear hl hx
+  omega
+
+/-- Room and label counts for the per-phase conclusions with either padding. -/
+theorem every_phase_room :
+    154095187621958656428822154526901524485 <
+      3662 * 42094521227767550615370431010556751 ∧
+    154095187621958656428822154526901524485 <
+      3420 * 45080154765398123930898526594514963 ∧
+    3662 * (2 * 45083227533264090948046736858154119)^2 <
+      52435875175126190479447740508185965837690552500527637822603658699938581184513 := by
+  decide
 
 /-- Repeating the phase argument with the padding at a primitive eighth root. -/
 theorem shifted_phase (P : Finset I) (A : I → Finset X) (f g : X → Y)
@@ -164,7 +204,10 @@ theorem shifted_room :
 #print axioms shifted_phase
 #print axioms shifted_room
 #print axioms image_upper
-#print axioms bls_upper
+#print axioms every_phase_room
+#print axioms bls_bounds
+#print axioms shifted_bounds
+#print axioms shifted_rigid
 #print axioms bls_rigid
 #print axioms image_cost
 #print axioms joint_phase

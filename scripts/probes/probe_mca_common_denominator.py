@@ -5,7 +5,7 @@ Run from the root with Python 3. No outside dependencies.
 
 from collections import defaultdict
 from itertools import combinations
-from math import comb, prod
+from math import comb
 
 from probe_padded_deep_mca import BLS, check, evaluate, locator, window
 

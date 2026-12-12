@@ -2,7 +2,7 @@
 
 ## 2026-12-12 · Grand MCA
 
-* **The optimal padding fiber can change when the occupancy varies.** The [original overlap model](mca-phase-collisions.md#the-third-moment-settles-the-original-overlap-model) has first failure at 520,091,407 errors on BLS. [Eighth-root padding](mca-phase-collisions.md#moving-the-padding-changes-the-answer) with the same denominator and the same number of old marks gives failure at 520,091,245. Thus an inverse theorem forcing the original fourth-root model at first failure would be false.
+* **The optimal padding fiber can change when the occupancy varies.** The [original overlap model](mca-phase-collisions.md#the-third-moment-settles-both-overlap-models) has first failure at 520,091,407 errors on BLS. [Eighth-root padding](mca-phase-collisions.md#moving-the-padding-changes-the-answer) with the same denominator and the same number of old marks gives failure at 520,091,245. Thus an inverse theorem forcing the original fourth-root model at first failure would be false.
 
 * **An over-budget family through every site can have maximal common degree.** The [three-region construction](mca-three-regions.md) works at each of the four production rates. Local polynomial perturbations preserve all the required witnesses and exclude every global common denominator below the universal dimension bound. The error counts leave room for a more local inverse theorem at first failure.
 
