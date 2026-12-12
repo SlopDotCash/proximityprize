@@ -64,6 +64,30 @@ START_RE = re.compile(
 )
 
 
+_NAME_COMPONENT = re.compile(r"«([^»\n]+)»|([^.«»]+)")
+
+
+def normalize_name(name: str) -> str:
+    """Canonical spelling of a possibly-quoted Lean name.
+
+    A dot-free, space-free guillemet component is the same name as its
+    plain spelling (`def «foo»` declares `foo`, `namespace «Foo»` is
+    `namespace Foo`); the quotes are source spelling, not part of the
+    name. A quoted component containing a dot or whitespace is one atomic
+    name (`«a.b»`) and stays quoted, so it cannot be confused with
+    separate components.
+    """
+    parts = []
+    for match in _NAME_COMPONENT.finditer(name):
+        quoted, plain = match.groups()
+        if quoted is not None and ("." in quoted
+                                   or any(ch.isspace() for ch in quoted)):
+            parts.append(match.group(0))
+        else:
+            parts.append(quoted if quoted is not None else plain)
+    return ".".join(parts)
+
+
 @dataclass
 class Command:
     start: int
@@ -82,8 +106,9 @@ class Command:
         if not self.name:
             return None
         if self.name.startswith("_root_."):
-            return self.name[len("_root_."):]
-        return ".".join(x for x in (self.namespace, self.name) if x)
+            return normalize_name(self.name[len("_root_."):])
+        return normalize_name(
+            ".".join(x for x in (self.namespace, self.name) if x))
 
 
 def lexical_mask(text: str) -> tuple[str, list[tuple[int, int, str]]]:
@@ -381,14 +406,14 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
             # Lean permits both `end A.B` and `end B; end A` after
             # `namespace A.B`, so compound namespaces create nested scopes.
             parts = (name or "").split(".")
-            stack.extend((kind, part) for part in parts)
+            stack.extend((kind, normalize_name(part)) for part in parts)
             frames.extend([] for _ in parts)
         elif kind == "section":
             # A dotted section name opens nested scopes like a compound
             # namespace: `section Bar.Baz` is closed by `end Baz` then
             # `end Bar` (or `end Bar.Baz` at once).
             parts = (name or "").split(".")
-            stack.extend((kind, part) for part in parts)
+            stack.extend((kind, normalize_name(part)) for part in parts)
             frames.extend([] for _ in parts)
         elif kind == "mutual":
             # A `mutual ... end` block is a scope of its own. Its bare `end`
@@ -402,6 +427,7 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
             frames.append([])
         elif kind == "end" and stack:
             if name:
+                name = normalize_name(name)
                 matching = [i for i, (scope, label) in enumerate(stack)
                             if label == name or ".".join(
                                 part for kind, part in stack[i:]

@@ -17,7 +17,8 @@ import re
 import subprocess
 
 from extract_downstream_extensions import (
-    DECL_KINDS, MODIFIERS, lexical_mask, normalize_command, parse_commands,
+    DECL_KINDS, MODIFIERS, lexical_mask, normalize_command, normalize_name,
+    parse_commands,
 )
 
 
@@ -97,13 +98,14 @@ def public_declarations(source: str) -> list[dict]:
             # parse_commands); only declaration names escape via `_root_.`.
             parts = (command.name or "").split(".")
             frame = False if command.private else visibility[-1][2] or is_public
-            visibility.extend(("namespace", part, frame) for part in parts)
+            visibility.extend(("namespace", normalize_name(part), frame)
+                              for part in parts)
         elif command.kind == "section":
             frame = False if command.private else visibility[-1][2] or is_public
             # Dotted section names nest per component (see parse_commands),
             # so `end Baz` / `end Bar` each pop one visibility frame.
             visibility.extend(
-                ("section", part, frame)
+                ("section", normalize_name(part), frame)
                 for part in (command.name or "").split("."))
         elif command.kind == "mutual":
             # A `mutual ... end` block is a scope of its own; its bare `end`
@@ -111,10 +113,11 @@ def public_declarations(source: str) -> list[dict]:
             visibility.append(("mutual", "", visibility[-1][2]))
         elif command.kind == "end" and len(visibility) > 1:
             if command.name:
+                end_name = normalize_name(command.name)
                 matching = [i for i, (scope, label, _) in enumerate(visibility)
-                            if i and (label == command.name or ".".join(
+                            if i and (label == end_name or ".".join(
                                 part for kind, part, _ in visibility[i:]
-                                if kind == scope) == command.name)]
+                                if kind == scope) == end_name)]
                 if matching:
                     del visibility[matching[-1]:]
             else:
