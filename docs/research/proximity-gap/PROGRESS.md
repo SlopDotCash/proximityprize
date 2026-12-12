@@ -118,6 +118,12 @@ for every over-budget family at that score. At the higher score a
 nontrivial index also forces the union of the masks to cover the grid.
 Lean checks the [fixed-point count and inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaThreeSheets.lean).
 The change of variables, geometry and interpolation are written proofs.
+For these optimal scores, [replacing challenges at one site](mca-compensation.md)
+forces more than 16,781,312 distinct essential sites if all the labelled
+witnesses can be realized with 136 spare degrees. Lean checks
+[the replacement theorem](../../../ArkLib/Research/ProximityGap/Frontier/McaCompensation.lean)
+against the MCA predicate. The sampling and minimal-basis consequences
+are written arguments.
 The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
