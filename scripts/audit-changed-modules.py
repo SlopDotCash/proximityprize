@@ -493,7 +493,12 @@ def compile_module(root: Path, source: str, mirror: Path, logs: Path, env: dict[
     if text_hash is not None:
         Path(str(target) + (SIDECAR if code == 0 else FAILED)).write_text(
             text_hash + "\n", encoding="utf-8")
-    (logs / (source[:-5].replace("/", ".") + ".log")).write_text(output, encoding="utf-8")
+    # Mirror the source tree: flattening "/" to "." made the dotted stem
+    # ArkLib/Foo.Bar.lean and the nested ArkLib/Foo/Bar.lean share one log,
+    # so parallel compiles overwrote each other's compiler output.
+    log = logs / (source[:-5] + ".log")
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text(output, encoding="utf-8")
     errors = [line for line in output.splitlines() if ": error" in line or "timed out" in line]
     return source, code, time.time() - start, errors[:3]
 
