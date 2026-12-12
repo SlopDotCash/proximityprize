@@ -50,7 +50,19 @@ def _without_dot_slash(path: str) -> str:
     """
     while path.startswith("./"):
         path = path[2:]
-    return "" if path == "." else path
+    if path == ".":
+        return ""
+    # A ``.`` segment (or an empty one from ``//``) deeper in the path --
+    # ``ArkLib/./Foo.lean``, a trailing ``ArkLib/.`` -- names the same file
+    # or prefix as the plain spelling; left in place it could never match
+    # the plain spelling on the other side and the gate passed silently.
+    while "/./" in path:
+        path = path.replace("/./", "/")
+    while "//" in path:
+        path = path.replace("//", "/")
+    if path.endswith("/."):
+        path = path[:-2]
+    return path
 
 
 def _load_source_inventory(path: Path) -> set[str] | None:
