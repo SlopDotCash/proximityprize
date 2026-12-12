@@ -595,12 +595,23 @@ def main() -> int:
     entries: list[dict] = []
     provenance = None
     if args.baseline.is_file():
-        data = json.loads(args.baseline.read_text())
+        try:
+            data = json.loads(args.baseline.read_text())
+        except (OSError, ValueError) as error:
+            ap.error(f"cannot read sorry baseline {args.baseline}: {error}")
+        entries = data.get("holes") if isinstance(data, dict) else None
+        if not isinstance(entries, list) or not all(
+                isinstance(entry, dict)
+                and isinstance(entry.get("file"), str)
+                and isinstance(entry.get("decl"), str)
+                for entry in entries):
+            ap.error(
+                f"sorry baseline {args.baseline} must be an object with a "
+                '"holes" list of {"file", "decl"} entries')
         # Inherited debt applies only to the exact upstream blob. Adding a hole
         # to an already listed declaration changes its file digest and fails.
         from forbidden_tokens import InheritedSourcePolicy
         provenance = InheritedSourcePolicy(args.root.expanduser())
-        entries = data["holes"]
         baseline = {(e["file"], e["decl"]) for e in entries}
 
     holes = [r for r in rows if r["kind"] == "hole"]
