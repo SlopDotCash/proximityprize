@@ -167,6 +167,7 @@ theorem mem_support_oracleVerifier_run_oStmt {i : Fin n}
     rw [oracleVerifier_materializeOutput_eq_input] at hOracle
     exact hOracle.symm
 
+omit [SampleableType R] in
 /-- **Per-round run-level oracle pass-through.** Any successful outcome of the `i`-th-round
 sum-check oracle reduction's run has verifier-output oracle equal to the input oracle. -/
 theorem mem_support_run_oStmt {i : Fin n}
