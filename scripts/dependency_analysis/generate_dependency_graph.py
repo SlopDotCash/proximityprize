@@ -490,6 +490,25 @@ def main():
         parser.error(f"--root is not an existing directory: {args.root}")
     output_dir = args.output_dir
 
+    # Validate every output before writing any: an output directory
+    # squatted by a file crashed makedirs with a traceback, and one
+    # output squatted by a directory (or a symlink generation would
+    # write through) crashed mid-run after earlier graphs were already
+    # rewritten, leaving a half-updated set that looks like a fresh run.
+    if os.path.lexists(output_dir) and not os.path.isdir(output_dir):
+        parser.error(f"--output-dir is not a directory: {output_dir}")
+    outputs = []
+    if args.format in ['dot', 'all']:
+        outputs.append(os.path.join(output_dir, 'arklib_dependencies.dot'))
+    if args.format in ['json', 'all']:
+        outputs.append(os.path.join(output_dir, 'arklib_dependencies.json'))
+    if args.format in ['text', 'all']:
+        outputs.append(os.path.join(output_dir, 'arklib_dependencies.txt'))
+    for output in outputs:
+        if os.path.islink(output) or (os.path.lexists(output)
+                                      and not os.path.isfile(output)):
+            parser.error(f"graph output is not a regular file: {output}")
+
     # Create output directory
     os.makedirs(output_dir, exist_ok=True)
 
