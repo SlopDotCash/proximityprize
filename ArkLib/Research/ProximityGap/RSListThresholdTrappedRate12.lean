@@ -36,6 +36,7 @@ namespace ProximityGap
 open scoped NNReal ENNReal
 open ListDecodable
 
+set_option maxRecDepth 4096 in
 /-- **Definitive rate-`1/2` envelope for the genuine list-decoding threshold.** For `RS[F, α, 128]`
 on a size-`256` domain, `m = 1`, `ε* = 2^{-128}`, over any field with `263·2^128 ≤ |F| ≤ 2^256`:
 the lattice threshold is trapped `75 ≤ δ*-index ≤ 128` (Johnson radius to capacity), **and** the list
@@ -53,7 +54,7 @@ theorem rs_ld_threshold_trapped_rate12
       ∧ ENNReal.ofReal ((1 / 2 ^ 128) * (Fintype.card F : ℝ))
           < (Lambda ((ReedSolomon.code α 128 : Set (Fin 256 → F))) (1 / 2) : ENNReal) := by
   classical
-  haveI : NeZero (128 : ℕ) := ⟨by norm_num⟩
+  have : NeZero (128 : ℕ) := ⟨by norm_num⟩
   refine ⟨?_, ?_⟩
   · -- two-sided trap, lower edge at the Johnson radius (j = 75)
     have hl : (Fintype.card (Fin 256) ^ 2 /

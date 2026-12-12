@@ -24,9 +24,11 @@ private theorem shift_map (φ : K →+* L) (F : K[X][X]) (x y : K) :
     (ReceivedJetContact.shifted F x y).map (mapRingHom φ) =
       ReceivedJetContact.shifted (F.map (mapRingHom φ)) (φ x) (φ y) := by
   unfold ReceivedJetContact.shifted
-  rw [map_taylor, coe_mapRingHom, map_C, Polynomial.map_map, Polynomial.map_map]
-  congr 2
-  exact RingHom.ext fun q => map_taylor q x φ
+  rw [map_taylor, coe_mapRingHom, map_C]
+  apply congrArg (taylor (C (φ y)))
+  ext i : 2
+  simp only [coeff_map, coe_mapRingHom, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
+    taylorAlgHom_apply, map_taylor]
 
 private theorem leader_map (φ : K →+* L) {F : K[X][X]} {x y : K} {r i : ℕ}
     (h : TruncatedJetMultipliers.Leader (ReceivedJetContact.shifted F x y) r i) :

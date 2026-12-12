@@ -164,6 +164,7 @@ degree side conditions and the prize budget are in force.  The next theorem expo
 that completely discharged sandwich directly on the four ABF26 prize rates.
 -/
 
+set_option maxRecDepth 4096 in
 /-- **Four-rate faithful LD sandwich from half distance and capacity.**
 
 For every ABF26 prize rate `r`, with degree
@@ -227,6 +228,7 @@ lemma prizeRate_floor_le_card_of_two_le (r : Fin 4) (hn : 2 ≤ Fintype.card ι)
     ⌊prizeRates r * (Fintype.card ι : ℝ≥0)⌋₊ ≤ Fintype.card ι :=
   Nat.le_of_succ_le (prizeRate_floor_add_one_le r hn)
 
+set_option maxRecDepth 4096 in
 /-- **Four-rate faithful LD sandwich with prize-degree side conditions discharged.**
 
 When `16 ≤ |ι|`, all four prize degrees are positive and at most the block length.  Thus the
