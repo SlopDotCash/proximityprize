@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Common factors in Grand list decoding.**
+At length $2^{30}$ for primes at least the BLS scalar prime the
+written first-failure bounds rise to **350,393,141** at [half rate](graded-bases.md),
+**762,934,509** at [eighth rate](eighth-ladder.md) and **869,328,491**
+at [sixteenth rate](shared-weight.md). Lean proves the
+[successive derivative identities](separant-ladder.md) and
+[local ideal-power estimate](primary-multiplicity.md).
+The global incidence counts remain written. A
+[multiaffine interpolation test](multiaffine-contact.md) fails
+even in the presence of just two words.
+
 **2026-12-12 · One degree in two half-rate estimates.**
 [Using the same jet degree](mca-shared-clip.md) in the graph and every
 division raises the written Grand MCA first-failure lower bound to

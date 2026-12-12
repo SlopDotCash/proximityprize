@@ -49722,3 +49722,17 @@ Taylor equations lose rank. At degree $3n-1$ the related family with
 $\deg C=k$ shows why the last equation may vanish on a whole
 curve even through a bad point. The [verifier](../../../scripts/probes/probe_mca_jet_tangent.py)
 checks 24 pairs of examples.
+
+## [grand-list-multiaffine-jet-support] 2026-12-12
+
+Allowing products of distinct Taylor slots while forbidding every
+square cannot certify even two messages in a ball by universal
+forward contact at the usual strict cutoff. The
+[degree argument](multiaffine-contact.md) covers arbitrary site
+multiplicities. The case with few repeated contacts reduces to a
+simple mask. At equality in the remaining case, the last possible
+coefficient forces a nonzero value-slot coefficient everywhere,
+contradicting the two distinct messages. The
+[matrix check](../../../scripts/probes/fourth_order_lists/multiaffine_contact.py)
+also exhibits two new null directions on allowing the square of
+the value slot. The obstruction does not cover the latter support.
