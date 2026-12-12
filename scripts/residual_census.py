@@ -1251,6 +1251,13 @@ def is_prop_valued(result: str) -> bool:
 
 def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
     """Return (all decls, census residual rows, near-miss rows)."""
+    # A missing source tree must not read as "zero residuals": `rglob` on a
+    # nonexistent directory yields nothing, so a mistyped --root would
+    # silently overwrite the JSON (and wiki ledger) with an empty census.
+    if not (root / "ArkLib").is_dir():
+        raise FileNotFoundError(
+            f"no ArkLib source tree under {root} (expected {root / 'ArkLib'})"
+        )
     all_decls: list[dict] = []
     # Relocated classic production declarations and their providers retain the
     # same census status after canonical ownership moves to ArkLib. Research is
@@ -2063,7 +2070,10 @@ def main() -> int:
     root = args.root.expanduser().resolve()
     out_path = args.out or root / "scripts" / "residual_census.json"
 
-    all_decls, residuals, near_misses = collect(root)
+    try:
+        all_decls, residuals, near_misses = collect(root)
+    except FileNotFoundError as error:
+        ap.error(str(error))
     find_providers(all_decls, residuals)
     residuals.sort(key=lambda r: (r["file"], r["line"]))
     near_misses.sort(key=lambda r: (r["file"], r["line"]))
