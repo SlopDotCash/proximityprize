@@ -1,5 +1,16 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · The ordinary multiplier count at degree six
+
+For the [half-rate block comparison](mca-block-intersection.md#linear-derivative-b6)
+with $(r,h,t,B)=(1000,1015,11,31000000)$, using only ordinary local
+multiples makes the two reference surpluses negative. They become
+$-951670460131609/100$ and $-953053265005609/100$. The same parameters
+pass when the two lift conditions are imposed in the truncated ring.
+Even there, treating the output enlargement as the *exact* loss fails.
+The bounded scalar test $(q,h,m,B)=(10,7,3,13)$ loses 34 dimensions
+although the enlargement permits 44. Only an upper bound is needed.
+
 ## 2026-12-12 · Slack in a resultant bound and in a pole construction
 
 In the [eliminant weight calculation](compressed-eliminant.md#sharing-two-degree-budgets)
