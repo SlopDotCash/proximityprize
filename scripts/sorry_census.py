@@ -81,9 +81,14 @@ import re
 
 import lean_lexer
 
+# `example`/`instance` may be anonymous (`example : True := sorry`), and a
+# declaration name may wrap to the line after its keyword; requiring a
+# same-line name attributed those holes to the previous declaration.
 DECL_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)?(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
-    r"(theorem|lemma|def|instance|example|abbrev|opaque)\s+([^\s({\[:]+)"
+    r"^[ \t]*(?:@\[[^\]]*\]\s*)?(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
+    r"(?:(theorem|lemma|def|abbrev|opaque)\s+([^\s({\[:]+)"
+    r"|(example|instance)(?:\s+([^\s({\[:]+))?)",
+    re.MULTILINE,
 )
 # Lean identifiers may continue with `'`/`!`/`?` and friends (ID_REST), so
 # `sorry'` is a different name, not a hole; a trailing `\b` would match inside
@@ -495,12 +500,13 @@ def census(root: Path) -> list[dict]:
                     if not path.is_relative_to(root / "ArkLib/Tests")):
         text = f.read_text(encoding="utf-8", errors="replace")
         mask = strip_comments_map(text)
-        lines = text.splitlines()
-        decls: list[tuple[int, str, str]] = []  # (line_no, kind, name)
-        for idx, ln in enumerate(lines):
-            m = DECL_RE.match(ln)
-            if m:
-                decls.append((idx, m.group(1), m.group(2)))
+        decls: list[tuple[int, str, str | None]] = []  # (line_no, kind, name)
+        for m in DECL_RE.finditer(text):
+            kind = m.group(1) or m.group(3)
+            if mask[m.start(1) if m.group(1) else m.start(3)]:
+                continue  # a header inside a comment or literal declares nothing
+            decls.append((text.count("\n", 0, m.start()), kind,
+                          m.group(2) or m.group(4)))
         # A plain `sorry`/`admit` keyword inside a `«...»` quoted identifier
         # is a name, not a hole (the library-search tokens already exclude
         # quoted spans the same way); an unterminated `«` yields no span, so
@@ -520,7 +526,7 @@ def census(root: Path) -> list[dict]:
             decl = None
             for dline, kind, name in reversed(decls):
                 if dline <= line_no:
-                    decl = f"{kind} {name}"
+                    decl = f"{kind} {name}" if name else kind
                     break
             rows.append(
                 {
