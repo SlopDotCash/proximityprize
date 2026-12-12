@@ -69,12 +69,40 @@ def detect(C, w, N):
     return best
 
 if __name__ == "__main__":
-    n, k, r = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
+    # Refuse impossible parameters: a negative record count sliced
+    # recs[:-1] and silently dropped the last record instead of
+    # refusing, zero records printed nothing, extra arguments were
+    # dropped, and an empty census file looked like a clean run.
+    if len(sys.argv) not in (5, 6):
+        sys.exit("usage: inv_structure_detect.py n k r file.jsonl [records]")
+    try:
+        n, k, r = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
+        nrec = int(sys.argv[5]) if len(sys.argv) > 5 else 5
+    except ValueError:
+        sys.exit(f"n, k, r and records must be integers, got {sys.argv[1:]!r}")
     fn = sys.argv[4]
-    nrec = int(sys.argv[5]) if len(sys.argv) > 5 else 5
+    if n < 2 or n & (n - 1) or n > 2 ** 27:
+        sys.exit(f"n must be a power of two in [2, 2^27], got {n}")
+    if not 0 <= k < n:
+        sys.exit(f"need 0 <= k < n, got k={k} n={n}")
+    if r < 0:
+        sys.exit(f"r must be non-negative, got {r}")
+    if nrec < 1:
+        sys.exit(f"records must be positive, got {nrec}")
+    try:
+        with open(fn, encoding="utf-8") as handle:
+            recs = [json.loads(line) for line in handle if line.strip()]
+    except (OSError, ValueError) as error:
+        sys.exit(f"cannot read census file {fn!r}: {error}")
+    if not recs:
+        sys.exit(f"census file has no records: {fn}")
+    for rec in recs[:nrec]:
+        if not isinstance(rec, dict) or not isinstance(rec.get('w'), list) \
+                or len(rec['w']) != n or 'L' not in rec \
+                or not isinstance(rec.get('apolar'), dict) or 'd1' not in rec['apolar']:
+            sys.exit(f"malformed census record (need w of length {n}, L, apolar.d1): {rec!r}")
     C = Census(n, k)
     N = n - k
-    recs = [json.loads(l) for l in open(fn)]
     for rec in recs[:nrec]:
         b = detect(C, rec['w'], N)
         if b is None:
