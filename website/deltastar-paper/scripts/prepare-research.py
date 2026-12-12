@@ -27,7 +27,11 @@ if tracked.returncode != 0 or dirty:
         "rows are read from."
     )
 values = {}
-for stmt in ast.parse(registry.read_text()).body:
+try:
+    statements = ast.parse(registry.read_text(encoding="utf-8")).body
+except (OSError, SyntaxError, ValueError) as error:
+    raise SystemExit(f"Cannot parse certificate registry: {error}") from None
+for stmt in statements:
     # `RECORDS.append(record)` and `RECORDS.extend([...])` define the same
     # registry rows as `RECORDS += [...]`; ignoring either would publish
     # stale rows. Every other mutation of the registry lists is refused
@@ -89,7 +93,12 @@ for stmt in ast.parse(registry.read_text()).body:
         continue
     for target in targets:
         if isinstance(target, ast.Name) and target.id in {"NEXP", "RECORDS", "RECORDS_LOOSE"}:
-            literal = ast.literal_eval(value)
+            try:
+                literal = ast.literal_eval(value)
+            except (SyntaxError, ValueError):
+                raise SystemExit(
+                    f"Certificate registry {target.id} is not a literal; "
+                    "prepare-research cannot read it.") from None
             if append:
                 existing = values.get(target.id)
                 if isinstance(existing, (list, tuple)) and isinstance(literal, (list, tuple)):
@@ -97,18 +106,42 @@ for stmt in ast.parse(registry.read_text()).body:
                 elif existing is None:
                     values[target.id] = literal
                 else:
-                    values[target.id] = existing + literal
+                    try:
+                        values[target.id] = existing + literal
+                    except TypeError:
+                        raise SystemExit(
+                            f"Incompatible values for certificate registry {target.id} +="
+                        ) from None
             else:
                 values[target.id] = literal
 missing = {"NEXP", "RECORDS", "RECORDS_LOOSE"} - values.keys()
 if missing:
     raise SystemExit(
         f"Certificate registry {registry} does not define: {', '.join(sorted(missing))}")
+# Validate the values before deriving published rows from them: a float
+# NEXP or a short/non-integer record crashed with a traceback, and an
+# agreement outside 0..n published a radius outside [0, 1] (negative above
+# the code length) stamped with the source commit.
+if not isinstance(values["NEXP"], int) or isinstance(values["NEXP"], bool) \
+        or not 0 <= values["NEXP"] <= 64:
+    raise SystemExit("Certificate registry NEXP must be an integer in [0, 64].")
 n = 1 << values["NEXP"]
 if n != 262144:
     raise SystemExit("Update the page's code-length description before publishing this registry.")
+for name in ("RECORDS", "RECORDS_LOOSE"):
+    records = values[name]
+    if not isinstance(records, (list, tuple)) or any(
+            not isinstance(record, (list, tuple)) or len(record) < 6
+            or any(not isinstance(field, int) or isinstance(field, bool)
+                   or field < 0 for field in record[:6])
+            or record[5] > n
+            for record in records):
+        raise SystemExit(
+            f"Certificate registry {name} must be a list of records with "
+            "six non-negative integer fields and an agreement within the "
+            "code length.")
 best = {}
-for record in values["RECORDS"] + values["RECORDS_LOOSE"]:
+for record in (*values["RECORDS"], *values["RECORDS_LOOSE"]):
     rate, d, m, smax, jcap, agreement, *_ = record
     if rate not in best or agreement < best[rate][5]:
         best[rate] = record
