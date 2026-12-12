@@ -48,6 +48,15 @@ already reviewed in the `mmaker/arklib-public` fork. These retain their original
 updated revisions, including the new deletion-only #1798. The historical blob
 and declaration comparisons against 25 PRs were not recomputed for this update.
 
+At 20:36 UTC the fourth check found no changes to fork membership, push
+times, heads or tags. Checking commit dates across **all 143 forks** after
+peeling tags gave 1,546 distinct commits. All 466 dated on or after
+12 September UTC matched the recorded hashes and ref locations. The ledger's
+`fork_inventory_refresh` records the SHA-256 of all 7,845 advertised rows,
+including peeled tags. Each row contains the repository, full ref and object
+ID separated by tabs. Sort the rows as UTF-8 bytes, ending each with LF.
+This check preserves the original comparison base and classifications.
+
 ## Findings
 
 - **Already accounted for.** 27 tips were upstream ancestors, 101 matched merged PR heads,
