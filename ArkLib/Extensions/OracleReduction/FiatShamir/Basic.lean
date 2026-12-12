@@ -5,7 +5,7 @@ Shared declarations come from the canonical ArkLib modules.
 Checked-in source owns later API ports. Generate separate review candidates with:
 scripts/integration/extract_downstream_extensions.py --output-dir <directory>.
 -/
-import ArkLib.OracleReduction.FiatShamir.Basic
+import ArkLib.OracleReduction.NARG.FiatShamir.Canonical.Construction
 
 /-
 Copyright (c) 2024-2025 ArkLib Contributors. All rights reserved.
@@ -59,8 +59,23 @@ variable {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn WitIn StmtOut WitOut : Type}
   [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)]
 
--- In order to define the Fiat-Shamir transformation for the prover, we need to define
--- a slightly altered execution for the prover
+/-- Unsalted compilation specializes the shared prover compiler to the statement context. -/
+abbrev Prover.fiatShamir (P : Prover oSpec StmtIn WitIn StmtOut WitOut pSpec) :
+    NonInteractiveProver pSpec.Messages (oSpec + fsChallengeOracle StmtIn pSpec)
+      StmtIn WitIn StmtOut WitOut :=
+  P.fiatShamirWithContext _root_.id
+
+/-- Use the canonical verifier with the input statement as the challenge context. -/
+abbrev Verifier.fiatShamir (V : Verifier oSpec StmtIn StmtOut pSpec) :
+    NonInteractiveVerifier pSpec.Messages (oSpec + fsChallengeOracle StmtIn pSpec)
+      StmtIn StmtOut where
+  verify stmt proof := V.verifyFiatShamir stmt stmt (proof 0)
+
+/-- Both compatibility projections are definitionally the canonical unsalted reduction. -/
+theorem Reduction.fiatShamir_eq_components
+    (R : Reduction oSpec StmtIn WitIn StmtOut WitOut pSpec) :
+    R.fiatShamir = { prover := R.prover.fiatShamir, verifier := R.verifier.fiatShamir } :=
+  rfl
 
 section Execution
 
@@ -149,7 +164,12 @@ theorem fiatShamir_sendMessage_eq_raw
         let ⟨messages, _, state⟩ ←
           R.prover.runToRoundFS (Fin.last n) stmtIn state
         return ⟨messages, state⟩ := by
-  rfl
+  funext i ctx
+  rcases i with ⟨i, hi⟩
+  fin_cases i
+  rcases ctx with ⟨stmt, state⟩
+  simp only [Prover.fiatShamir, Prover.fiatShamirWithContext, Prover.compileFiatShamirWith,
+    CanonicalFS.compileProof, pure_bind, MessagesUpTo.toMessages, id_eq]
 
 omit [VCVCompatible StmtIn] [∀ i, SampleableType (pSpec.Challenge i)] in
 /-- Specializing the generic single-prover-message run theorem to the basic Fiat-Shamir transform

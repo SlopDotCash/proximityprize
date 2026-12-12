@@ -140,7 +140,7 @@ noncomputable def coeffPoly (S : Finset (ℕ × ℕ)) (c' : ℕ × ℕ → F) :
 lemma coeffPoly_coeff (S : Finset (ℕ × ℕ)) (c' : ℕ × ℕ → F) (i j : ℕ) :
     ((coeffPoly S c').coeff j).coeff i = if (i, j) ∈ S then c' (i, j) else 0 := by
   unfold coeffPoly
-  rw [Polynomial.finset_sum_coeff, Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
   have step : ∀ p ∈ S,
       ((Polynomial.monomial p.2 (Polynomial.monomial p.1 (c' p))).coeff j).coeff i
         = if p = (i, j) then c' p else 0 := by

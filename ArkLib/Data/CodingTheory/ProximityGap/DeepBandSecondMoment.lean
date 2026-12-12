@@ -91,7 +91,7 @@ theorem core_coherence_kernel_card (dom : Fin n ↪ F) {k m : ℕ}
       rw [coreInterp]
       exact (Lagrange.eq_interpolate (fun x _ y _ h => dom.injective h)
         (by rw [hT]; exact hpdeg)).symm
-    rw [hIT, hp, Polynomial.finset_sum_coeff]
+    rw [hIT, hp, Polynomial.finsetSum_coeff]
     rw [Finset.sum_eq_single j]
     · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
     · intro j' _ hne

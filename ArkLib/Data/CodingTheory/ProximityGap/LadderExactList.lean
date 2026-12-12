@@ -57,7 +57,7 @@ def ladderWord (dom : Fin n ↪ L) (r : ℕ) (lam : L) : Fin n → L :=
 theorem coeff_comp_X_sq (G : L[X]) (d : ℕ) :
     (G.comp (X ^ 2)).coeff (2 * d) = G.coeff d := by
   classical
-  rw [Polynomial.comp_eq_sum_left, Polynomial.sum, Polynomial.finset_sum_coeff]
+  rw [Polynomial.comp_eq_sum_left, Polynomial.sum, Polynomial.finsetSum_coeff]
   have hterm : ∀ e ∈ G.support, (C (G.coeff e) * (X ^ 2) ^ e : L[X]).coeff (2 * d)
       = if e = d then G.coeff e else 0 := by
     intro e _

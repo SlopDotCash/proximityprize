@@ -80,7 +80,7 @@ private theorem geom_sum_ne_zero {d m : ℕ} (hd : 0 < d) (hm : 0 < m) :
     (∑ k ∈ Finset.range m, (X ^ d) ^ k : F[X]) ≠ 0 := by
   intro h
   have hc : (∑ k ∈ Finset.range m, (X ^ d) ^ k : F[X]).coeff 0 = 1 := by
-    rw [finset_sum_coeff, Finset.sum_eq_single 0]
+    rw [finsetSum_coeff, Finset.sum_eq_single 0]
     · simp
     · intro k _ hk
       rw [← pow_mul, coeff_X_pow]

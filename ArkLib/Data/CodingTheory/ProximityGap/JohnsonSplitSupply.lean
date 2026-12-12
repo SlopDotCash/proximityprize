@@ -334,7 +334,7 @@ theorem deep_band_witness_mass_offcode (dom : Fin n ↪ F) (k m : ℕ) :
   -- coefficients of the family polynomial
   have hQccoeff : ∀ (c : Fin M → F) (j : Fin M), (Qc c).coeff (j : ℕ) = c j := by
     intro c j
-    rw [hQc, Polynomial.finset_sum_coeff]
+    rw [hQc, Polynomial.finsetSum_coeff]
     calc ∑ i : Fin M, (C (c i) * X ^ (i : ℕ)).coeff (j : ℕ)
         = ∑ i : Fin M, (if i = j then c i else 0) := by
           refine Finset.sum_congr rfl fun i _ => ?_

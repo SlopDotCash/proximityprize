@@ -5,9 +5,23 @@
 Upstream code is read-only as a publishing destination: all branches and pull requests from
 this project belong to `SlopDotCash/proximityprize`.
 
+## December intake
+
+The [open pull request review](../../scripts/integration/arklib-pr-review-2026-12-12.json)
+records source heads, merge bases and dependencies. The [fork review](arklib-fork-review-2026-12-12.md)
+links all 143 repositories to their recent work. These ledgers distinguish the port candidates
+from other branches, including drafts with unsupported assumptions or mismatched dependency pins.
+A source branch check only covers the listed source revision.
+
+Scheduled and manually dispatched CI builds run `lake env leanchecker --fresh ArkLib`
+after compiling the canonical library. This replays its declarations and imports in a fresh
+kernel environment. The separate axiom sweep checks for proof admissions.
+
 ## Source ownership
 
-The November synchronization pins `31ff7ddf`, including the completed upstream Spartan and
+The December synchronization uses the [12 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/82e165bb976f2f970d2c300b0ec6ba93c1bef1e4) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
+
+The November synchronization pinned `31ff7ddf`, including the completed upstream Spartan and
 Plonk protocols, measured extraction, and updated coding-theory APIs. It retains the
 coefficient-universe adaptation in `SplitFold`. Upstream now supplies the bivariate universe
 generalization and the Plonk wiring permutation. The intake ledger records the previous
@@ -28,8 +42,7 @@ downstream provenance, and reviewed content hash in the inventory's `downstream_
 The source checker accepts only those exact reviewed contents. Remove discharged debt from
 the admission baselines only after the kernel audit confirms the improvement.
 
-The upstream kernel baseline lists five solicited declarations. The source census pins the four
-written proof holes underlying them to the exact upstream blobs. Upstream also proved the tuple
+The November kernel baseline listed five solicited declarations with four source holes. The December upstream tree removes those admissions. The local kernel sweep checks the merged package separately. Upstream also proved the tuple
 identities that previously had byte-pinned `True` stubs.
 
 The [higher-universe polynomial client](../../ArkLib/Tests/Compatibility/PolynomialUniverses.lean)
@@ -374,8 +387,8 @@ are therefore unsatisfiable for an error below one at those parameters. At error
 above, a success-probability bound follows from the ordinary upper bound of one. The
 formal results concern unrestricted concrete-group functions. Efficient adversaries and
 generic-group encodings require separate hardness arguments.
-[Evaluation binding](../../ArkLib/Commitments/Functional/KZG/Binding.lean) ·
-[Function binding](../../ArkLib/Commitments/Functional/KZG/FunctionBinding/Basic.lean)
+[Evaluation binding](../../ArkLib/Commitments/Functional/KZG/EvaluationBinding.lean) ·
+[Function binding](../../ArkLib/Commitments/Functional/KZG/FunctionBinding/Reduction.lean)
 
 ## Integrating another upstream snapshot
 

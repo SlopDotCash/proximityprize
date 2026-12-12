@@ -253,13 +253,13 @@ theorem witness_complement_pinned (dom : Fin n ↪ F) {k w : ℕ} (hk : 1 ≤ k)
   have hgeval : ∀ i : Fin n, (pencilGpoly dom k w ℓ₀ R₀ ℓ₁ R₁ J c₀ i).eval γ
       = ∑ t : Fin (w + 1), Kev (Sum.inl t) * (dom i) ^ (t : ℕ) := by
     intro i
-    rw [pencilGpoly, eval_finset_sum]
+    rw [pencilGpoly, eval_finsetSum]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [eval_mul, eval_C, hKevapp]
   have hZeval : ∀ i : Fin n, Z.eval (dom i)
       = ∑ t : Fin (w + 1), v (Sum.inl t) * (dom i) ^ (t : ℕ) := by
     intro i
-    rw [← hwzv, wzPoly, eval_finset_sum]
+    rw [← hwzv, wzPoly, eval_finsetSum]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [eval_mul, eval_C, eval_pow, eval_X]
   have hpropD : ∀ i : Fin n, Kev cs * Z.eval (dom i)

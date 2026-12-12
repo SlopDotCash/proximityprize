@@ -163,7 +163,7 @@ theorem fiatShamirHonestExecution_run_peeled
             ((((fun | ⟨0, _⟩ => z.1) :
               FiatShamirProofTranscript (pSpec := pSpec)), c), s))) := by
   unfold Reduction.fiatShamirHonestExecution
-  simp only [Verifier.run, Verifier.fiatShamir, OptionT.run_bind, OptionT.run_monadLift,
+  simp only [Verifier.run, Verifier.fiatShamir, Verifier.verifyFiatShamir, OptionT.run_bind, OptionT.run_monadLift,
     monadLift_self, Option.elimM, OptionT.run_pure, bind_assoc, pure_bind, Option.elim_some,
     OptionT.run_liftM_run, optionT_run_getM, option_elim_pure_pure_some, bind_map_left]
   simp only [← OracleComp.liftComp_def]

@@ -152,7 +152,9 @@ theorem fiatShamir_runCollapse
   rw [Reduction.run_of_prover_first]
   unfold Reduction.fiatShamirHonestExecution
   -- Stage 1: reconcile OptionT-level structure (pair projection, verifier collapse).
-  simp only [Reduction.fiatShamir, Prover.fiatShamir, Verifier.fiatShamir, Verifier.run,
+  simp only [Reduction.fiatShamir_eq_components, Prover.fiatShamir,
+    Prover.fiatShamirWithContext, Prover.compileFiatShamirWith, CanonicalFS.compileProof,
+    ProtocolSpec.MessagesUpTo.toMessages, id_eq, Verifier.fiatShamir, Verifier.verifyFiatShamir, Verifier.run,
     liftComp_eq_liftM, bind_assoc, pure_bind, monadLift_bind, monadLift_pure, map_bind,
     bind_pure_comp, liftM_map, liftM_optionT_combined, bind_map_left,
     monadLift_optionT_lift_run_map_getM]

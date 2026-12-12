@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: ArkLib Contributors
 -/
-import ArkLib.OracleReduction.ProtocolSpec.Basic
+import ArkLib.Compatibility.VerifierMessageOracle
 /-! Type-based query and answer instances after retiring the bundled OracleSpec classes. -/
 
 set_option autoImplicit false

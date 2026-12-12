@@ -30,7 +30,7 @@ the file then proves:
   `SimpleRoundCoherent.simOStmt_run_simOracle`).
 * The inner round univariate oracle answer is, definitionally, `Polynomial.eval pt` of the round
   polynomial `oStmtLens.toFunA`. In the genuine `n = n' + 1` round shape, that round polynomial is
-  `∑ x ∈ (univ.map D) ^ᶠ (n' - i), poly ⸨X ⦃i⦄, challenges, x⸩`, so by `Polynomial.eval_finset_sum`
+  `∑ x ∈ (univ.map D) ^ᶠ (n' - i), poly ⸨X ⦃i⦄, challenges, x⸩`, so by `Polynomial.eval_finsetSum`
   and the `finSuccEquivNth` partial-evaluation bridge `eval_eq_eval_mv_eval_finSuccEquivNth`, its
   evaluation at `pt` equals
   `∑ x ∈ (univ.map D) ^ᶠ (n' - i), eval (Fin.insertNth i pt (Fin.append challenges x ∘ Fin.cast _)) poly`.
@@ -102,7 +102,7 @@ theorem answer_proj_eq_eval (i : Fin n) (os : StatementRound R n i.castSucc)
 
 For a real round (`n = n' + 1`), the inner round univariate oracle answer at `pt` unfolds, via the
 `finSuccEquivNth` partial-evaluation bridge `eval_eq_eval_mv_eval_finSuccEquivNth` and
-`Polynomial.eval_finset_sum`, to the survivor-cube sum
+`Polynomial.eval_finsetSum`, to the survivor-cube sum
 
   `∑ x ∈ (univ.map D) ^ᶠ (n' - i),
       eval (Fin.insertNth i pt (Fin.append os.challenges x ∘ Fin.cast _)) (oos ()).val`.
@@ -124,7 +124,7 @@ theorem answer_proj_eval_succ {n' : ℕ} (i : Fin (n' + 1))
   show Polynomial.eval pt
       (∑ x ∈ (univ.map D) ^ᶠ (n' - i),
         (oos ()).val ⸨X ⦃i⦄, os.challenges, x⸩'(by simp; omega)) = _
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun x _ => ?_
   -- Each summand is `Polynomial.eval pt (Polynomial.map (eval _) (finSuccEquivNth _ i poly))`,
   -- which by the bridge lemma is the multivariate evaluation at the `insertNth` point.
@@ -228,7 +228,7 @@ theorem cubeFiber_holds (i : Fin n) : CubeFiber (R := R) (deg := deg) (D := D) i
     show (∑ y ∈ (univ.map D) ^ᶠ (n' + 1 - 1 - i), (oos ()).1.eval (sumPoint R (n'+1) i pt os y))
       = Polynomial.eval pt (∑ x ∈ (univ.map D) ^ᶠ (n' - i),
           (oos ()).val ⸨X ⦃i⦄, os.challenges, x⸩'(by simp; omega))
-    rw [Polynomial.eval_finset_sum]
+    rw [Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl (fun y _ => ?_)
     rw [← eval_eq_eval_mv_eval_finSuccEquivNth]
     exact congrArg (fun p => (MvPolynomial.eval p) ((oos ()).val))

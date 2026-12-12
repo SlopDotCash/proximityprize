@@ -88,7 +88,7 @@ or outputs fail the build instead of producing an incomplete deployment.
 on a separate read-only runner using the pinned TeXLive action. Its artifact contains only the
 rendered PDF, web directory and generated `website/blueprint/lean_decls`; it contains no Lean build
 cache. The required `build` job checks rendering success explicitly, then runs the normal Lean
-validation and `lake exe checkdecls website/blueprint/lean_decls` against its existing `ArkLibBlueprint`
+validation and `./scripts/lake-locked.sh -d docbuild exe checkdecls ../website/blueprint/lean_decls` against its existing `ArkLibBlueprint`
 build. Rendering or declaration failures block the build check on PRs and merge groups too.
 The renderer installs `leanblueprint` with pip inside the TeX Live container, where the
 runner's uv is not available. It is the only CI step that does not run Python through uv.
@@ -114,3 +114,16 @@ These break the PDF build (and therefore the whole publish workflow):
 - Every `@key{...}` in `website/blueprint/src/references.bib` must be unique; a duplicate
   key makes BibTeX error out and leaves all citations unresolved.
 - Only use macros that are defined in `website/blueprint/src/macros/`.
+
+## Lean 4.36 documentation package
+
+`./scripts/build-web.sh` runs `./scripts/prepare-docbuild.sh` and builds both API
+documentation and the declaration environment through the locked wrapper. For
+manual verification after rendering the blueprint, run the following from the
+repository root.
+
+```sh
+./scripts/prepare-docbuild.sh
+./scripts/lake-locked.sh -d docbuild build BlueprintDecls
+./scripts/lake-locked.sh -d docbuild exe checkdecls ../website/blueprint/lean_decls
+```

@@ -26,7 +26,7 @@ import ArkLib.Data.Probability.Notation
 import ArkLib.Compatibility.UniformProbability
 import ArkLib.ProofSystem.Stir.ProximityBound
 import ArkLib.ProofSystem.Stir.ErrorBoundBridge
-import ArkLib.ToMathlib.Polynomial.EvalExt
+import ArkLib.Compatibility.PolynomialEvalExt
 
 
 /-! Section 4.5 from STIR [ACFY24stir]

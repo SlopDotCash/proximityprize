@@ -157,6 +157,9 @@ def main() -> int:
         lines.extend(["public import", "  " + module] if len(module) + 14 > 100
                      else ["public import " + module])
 
+    lines.extend(["", "-- Like `Mathlib.lean`, this umbrella imports every module and has no length limit.",
+                  "set_option linter.style.longFile 0"])
+
     # Never compress across another library's ownership or the performance exclusion.
     blockers = canonical | {module_name(path) for path in EXCLUDED | specialized}
     globs = extension_globs(extensions, blockers)

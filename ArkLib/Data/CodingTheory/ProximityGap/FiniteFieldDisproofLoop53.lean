@@ -36,7 +36,7 @@ noncomputable def fpoly (S : Finset (Fin N)) : Polynomial ℤ := ∑ j ∈ S, X 
 theorem fpoly_coeff (S : Finset (Fin N)) (k : ℕ) :
     (fpoly S).coeff k = if k ∈ S.image (fun j : Fin N => (j : ℕ)) then 1 else 0 := by
   classical
-  rw [fpoly, finset_sum_coeff]
+  rw [fpoly, finsetSum_coeff]
   simp only [coeff_X_pow]
   rw [Finset.sum_boole]
   by_cases hk : k ∈ S.image (fun j : Fin N => (j : ℕ))
@@ -90,7 +90,7 @@ theorem fpoly_natDegree_lt (hN : 0 < N) (S : Finset (Fin N)) : (fpoly S).natDegr
 /-- `(f_S mod φ)(ζ) = ∑_{j ∈ S} ζ^j` — the subset sum is the evaluation of `f_S`. -/
 theorem fpoly_map_eval {R : Type*} [CommRing R] (φ : ℤ →+* R) (ζ : R) (S : Finset (Fin N)) :
     ((fpoly S).map φ).eval ζ = ∑ j ∈ S, ζ ^ (j : ℕ) := by
-  rw [fpoly, Polynomial.map_sum, Polynomial.eval_finset_sum]
+  rw [fpoly, Polynomial.map_sum, Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Polynomial.map_pow, map_X, Polynomial.eval_pow, eval_X]
 

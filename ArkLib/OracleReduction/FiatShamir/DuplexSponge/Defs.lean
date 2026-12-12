@@ -288,8 +288,8 @@ def gSpecInterface
   { Query :=
       StmtIn × Vector U δ ×
         pSpec.EncodedMessagesBefore U i.1.castSucc
-    toOC.spec := fun _ => Vector U (challengeSize (pSpec := pSpec) i)
-    toOC.impl := fun _ => read }
+    spec := fun _ => Vector U (challengeSize (pSpec := pSpec) i)
+    answer value _ := value }
 
 /-- Oracle family for the `gᵢ` queries in Section 5.8 `Hyb₁`. -/
 @[inline, reducible]
@@ -316,8 +316,8 @@ def eSpecInterface
   { Query :=
       StmtIn × Vector U δ ×
         pSpec.EncodedMessagesBefore U i.1.castSucc
-    toOC.spec := fun _ => pSpec.Challenge i
-    toOC.impl := fun _ => read }
+    spec := fun _ => pSpec.Challenge i
+    answer value _ := value }
 
 /-- Oracle family for the `eᵢ` queries in Section 5.8 `Hyb₂`. -/
 @[inline, reducible]

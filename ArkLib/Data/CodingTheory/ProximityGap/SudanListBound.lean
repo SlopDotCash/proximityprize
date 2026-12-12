@@ -110,7 +110,7 @@ noncomputable def coeffPoly (S : Finset (ℕ × ℕ)) (c' : ℕ × ℕ → F) :
 lemma coeffPoly_coeff (S : Finset (ℕ × ℕ)) (c' : ℕ × ℕ → F) (i j : ℕ) :
     ((coeffPoly S c').coeff j).coeff i = if (i, j) ∈ S then c' (i, j) else 0 := by
   unfold coeffPoly
-  rw [Polynomial.finset_sum_coeff, Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
   have step : ∀ p ∈ S,
       ((Polynomial.monomial p.2 (Polynomial.monomial p.1 (c' p))).coeff j).coeff i
         = if p = (i, j) then c' p else 0 := by
@@ -128,7 +128,7 @@ lemma coeffPoly_evalEval (S : Finset (ℕ × ℕ)) (c' : ℕ × ℕ → F) (a b 
     ((coeffPoly S c').eval (Polynomial.C b)).eval a
       = ∑ p ∈ S, c' p * (a ^ p.1 * b ^ p.2) := by
   unfold coeffPoly
-  rw [Polynomial.eval_finset_sum, Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum, Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun p _ => ?_
   simp only [Polynomial.eval_monomial, Polynomial.eval_mul, Polynomial.eval_pow,
     Polynomial.eval_C]
@@ -295,7 +295,7 @@ lemma eval_eval_eq_sum (Q : Polynomial (Polynomial F)) (f : Polynomial F) (a : F
     (Q.eval f).eval a = ∑ j ∈ Q.support, (Q.coeff j).eval a * f.eval a ^ j := by
   have h : Q.eval f = ∑ j ∈ Q.support, Q.coeff j * f ^ j := by
     rw [eval_eq_sum]; rfl
-  rw [h, Polynomial.eval_finset_sum]
+  rw [h, Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Polynomial.eval_mul, Polynomial.eval_pow]
 

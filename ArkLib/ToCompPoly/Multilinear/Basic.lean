@@ -7,66 +7,38 @@ module
 
 public import ArkLib.Data.MvPolynomial.Multilinear
 public import CompPoly.Multilinear.Basic
-public import CompPoly.Multilinear.Equiv
 
 /-!
-  # Evaluation semantics of CompPoly's multilinear representations
+# Evaluating a computable table as a multilinear extension
 
-  Additions to `CompPoly.Multilinear` not yet upstreamed to CompPoly.
+CompPoly indexes Boolean evaluation tables by `Fin (2 ^ n)`, while ArkLib's `MvPolynomial.MLE`
+indexes its input by `Fin n → Fin 2`. The equivalence `finFunctionFinEquiv` identifies the two
+little-endian indexings. Evaluating a `CMlPolynomialEval` at any point therefore agrees with
+evaluating ArkLib's multilinear extension of the same table there.
 
-  CompPoly bridges its representations to Mathlib: `CompPoly.Multilinear.Equiv` transports a
-  monomial-coefficient vector `CMlPolynomial R n` to `MvPolynomial (Fin n) R` (`toMvPolynomial`,
-  `toMvPolynomialDeg1`, `equivMvPolynomialDeg1`), and a hypercube evaluation table
-  `CMlPolynomialEval R n` through `lagrangeToMono`. What it does not yet record is how the
-  computable evaluators relate to `MvPolynomial.eval`. This file supplies both halves.
+Hachi's zero-check uses this identity to apply a nested-tree zero test to its computable tables.
+For tables indexed by `Fin (2 ^ n)`, `eval_ofFn_eq_MvPolynomial_MLE'` states it with ArkLib's
+`MvPolynomial.MLE'`.
 
-  * Monomial side: `CMlPolynomial.eval`, a dot product against the little-endian monomial basis,
-    is `MvPolynomial.eval` of `toMvPolynomial` (`CMlPolynomial.eval_eq_eval_toMvPolynomial`).
-  * Lagrange side: `CMlPolynomialEval.eval`, a dot product against the Lagrange basis, is
-    `MvPolynomial.eval` of the multilinear extension `MvPolynomial.MLE` of
-    `ArkLib/Data/MvPolynomial/Multilinear.lean` (`CMlPolynomialEval.eval_eq_MvPolynomial_MLE`).
+At a point of the cube, the extension takes the table's entry
+(`CompPoly.CMlPolynomialEval.eval_ofFn_boolean`). The value of the extension is affine in each
+coordinate of the point (`CompPoly.CMlPolynomialEval.eval_ofFn_update`). A Sum-check over such a
+table can use this to fix the variables of the point one at a time.
 
-  The bit-index reconciliation is the whole content: CompPoly indexes coefficients and hypercube
-  points by `Fin (2 ^ n)` through little-endian bits, while Mathlib uses exponent functions
-  (`CMlPolynomial.monomialOfNat`) and `Fin n → Fin 2` (matched by `finFunctionFinEquiv`).
+## Main statements
 
-  The Hachi zero-check (`ZeroCheck/Constraints.lean`) crosses the Lagrange-side boundary: its
-  relations use `CMlPolynomialEval.eval`, while the nested-tree zero test behind the corrected
-  Lemma 10 reasons in `MvPolynomial`. The Hachi trace head (`TraceHead/Coefficients.lean`)
-  crosses the monomial-side boundary to state its packing through the shared `MvPolynomial`
-  packing layer.
+* `CompPoly.CMlPolynomialEval.eval_eq_MvPolynomial_MLE`,
+  `CompPoly.CMlPolynomialEval.eval_ofFn_eq_MvPolynomial_MLE'`: evaluating a table agrees with
+  evaluating ArkLib's multilinear extension of the table.
+* `CompPoly.CMlPolynomialEval.eval_ofFn_boolean`: at a point of the cube, the extension takes the
+  table's entry.
+* `CompPoly.CMlPolynomialEval.eval_ofFn_cast`: evaluation does not depend on how the number of
+  variables is written.
+* `CompPoly.CMlPolynomialEval.eval_ofFn_update`: the value of the extension is affine in each
+  coordinate of the point.
 -/
 
 @[expose] public section
-
-namespace CompPoly.CMlPolynomial
-
-variable {R : Type*} [CommSemiring R] {n : ℕ}
-
-/-- Entry `i` of the monomial basis at `x` is the evaluation at `x` of the monomial whose
-exponents are the little-endian bits of `i`. -/
-theorem monomialBasis_get_eq_eval_monomial (x : Vector R n) (i : Fin (2 ^ n)) :
-    (monomialBasis x).get i =
-      MvPolynomial.eval x.get (MvPolynomial.monomial (monomialOfNat i) 1) := by
-  rw [MvPolynomial.eval_monomial, one_mul, Finsupp.prod_fintype _ _ (fun j => pow_zero _)]
-  change (monomialBasis x)[i] = _
-  rw [monomialBasis_getElem]
-  refine Finset.prod_congr rfl fun j _ => ?_
-  simp only [monomialOfNat, Finsupp.onFinset_apply, Nat.getBit_eq_testBit,
-    BitVec.getLsb_eq_getElem, BitVec.getElem_ofFin, Fin.getElem_fin, Vector.get_eq_getElem]
-  split_ifs <;> simp
-
-/-- Direct evaluation of a monomial-coefficient vector agrees with evaluating the transported
-Mathlib polynomial. -/
-theorem eval_eq_eval_toMvPolynomial (p : CMlPolynomial R n) (x : Vector R n) :
-    p.eval x = MvPolynomial.eval x.get (toMvPolynomial p) := by
-  rw [toMvPolynomial, map_sum, eval, Vector.dotProduct_eq_root_dotProduct]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [monomialBasis_get_eq_eval_monomial, MvPolynomial.eval_monomial,
-    MvPolynomial.eval_monomial, one_mul]
-  rfl
-
-end CompPoly.CMlPolynomial
 
 namespace CompPoly.CMlPolynomialEval
 
@@ -105,5 +77,50 @@ theorem eval_eq_MvPolynomial_MLE (evals : (Fin n → Fin 2) → R) (x : Fin n �
   have hv := ((finFunctionFinEquiv.symm i) j).isLt
   interval_cases hval : ((finFunctionFinEquiv.symm i) j).val <;>
     simp [Fin.ext_iff, hval]
+
+/-- `eval_eq_MvPolynomial_MLE` for a table indexed by `Fin (2 ^ n)`: evaluating the vector of the
+table's values at `x` gives the value at `x` of ArkLib's `MvPolynomial.MLE' v`. -/
+theorem eval_ofFn_eq_MvPolynomial_MLE' (v : Fin (2 ^ n) → R) (x : Fin n → R) :
+    eval (Vector.ofFn v) (Vector.ofFn x) = MvPolynomial.eval x (MvPolynomial.MLE' v) := by
+  have h := eval_eq_MvPolynomial_MLE (v ∘ finFunctionFinEquiv) x
+  simp only [Function.comp_apply, Equiv.apply_symm_apply] at h
+  exact h
+
+/-- At a point `b` of the cube, the multilinear extension of a table takes the table's entry at
+the little-endian index `finFunctionFinEquiv b` of `b`. -/
+theorem eval_ofFn_boolean (v : Fin (2 ^ n) → R) (b : Fin n → Fin 2) :
+    eval (Vector.ofFn v) (Vector.ofFn fun i => ((b i : ℕ) : R)) = v (finFunctionFinEquiv b) := by
+  rw [eval_ofFn_eq_MvPolynomial_MLE', MvPolynomial.MLE']
+  exact MvPolynomial.MLE_eval_zeroOne b _
+
+/-- Evaluation does not depend on how the number of variables is written: reindexing the table
+and the point along `h : m = n` gives the same value. -/
+theorem eval_ofFn_cast {m : ℕ} (h : m = n) (v : Fin (2 ^ n) → R) (p : Fin n → R) :
+    eval (Vector.ofFn fun j : Fin (2 ^ m) => v (Fin.cast (by rw [h]) j))
+        (Vector.ofFn fun i : Fin m => p (Fin.cast h i)) =
+      eval (Vector.ofFn v) (Vector.ofFn p) := by
+  subst h
+  rfl
+
+/-- **Evaluating a table's multilinear extension is affine in each coordinate.** Setting the
+coordinate `i` of the point `p` to `a` gives `1 - a` times the value with the coordinate set to `0`
+plus `a` times the value with the coordinate set to `1`. Each weight `eq(b, p)` of the table entry
+at `b` has the one factor `b_i a + (1 - b_i)(1 - a)` that reads the coordinate `i`, and this factor
+is affine in `a`. -/
+theorem eval_ofFn_update (v : Fin (2 ^ n) → R) (p : Fin n → R) (i : Fin n) (a : R) :
+    eval (Vector.ofFn v) (Vector.ofFn (Function.update p i a)) =
+      (1 - a) * eval (Vector.ofFn v) (Vector.ofFn (Function.update p i 0)) +
+        a * eval (Vector.ofFn v) (Vector.ofFn (Function.update p i 1)) := by
+  have key (b : Fin n → R) (c : R) :
+      ∏ l, (b l * Function.update p i c l + (1 - b l) * (1 - Function.update p i c l)) =
+        (b i * c + (1 - b i) * (1 - c)) *
+          ∏ l ∈ Finset.univ.erase i, (b l * p l + (1 - b l) * (1 - p l)) := by
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i), Function.update_self]
+    congr 1
+    refine Finset.prod_congr rfl fun l hl => ?_
+    rw [Function.update_of_ne (Finset.ne_of_mem_erase hl)]
+  simp only [eval_ofFn_eq_MvPolynomial_MLE', MvPolynomial.MLE'_eval, MvPolynomial.eqTilde_eq_prod,
+    key, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun j _ => by ring
 
 end CompPoly.CMlPolynomialEval

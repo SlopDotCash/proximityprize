@@ -40,7 +40,7 @@ variable {ν n r k : ℕ} {ζ lam : L} {dom : Fin n ↪ L}
 theorem coeff_comp_X_sq_odd (G : L[X]) (d : ℕ) :
     (G.comp (X ^ 2)).coeff (2 * d + 1) = 0 := by
   classical
-  rw [Polynomial.comp_eq_sum_left, Polynomial.sum, Polynomial.finset_sum_coeff]
+  rw [Polynomial.comp_eq_sum_left, Polynomial.sum, Polynomial.finsetSum_coeff]
   refine Finset.sum_eq_zero fun e _ => ?_
   rw [← pow_mul, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
   have : ¬ (2 * d + 1 = 2 * e) := by omega

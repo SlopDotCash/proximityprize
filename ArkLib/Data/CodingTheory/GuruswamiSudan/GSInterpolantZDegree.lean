@@ -178,7 +178,7 @@ theorem gs_existence_over_ratfunc_zDegree {n : ℕ} (k m : ℕ) (ωs : Fin n ↪
   have hcoeff : ∀ a b : ℕ, ((Q₀.coeff b).coeff a) =
       if h : (a, b) ∈ weightBoundIndices k D then c' ⟨(a, b), h⟩ else 0 := by
     intro a b
-    rw [hQ₀, Polynomial.finset_sum_coeff]
+    rw [hQ₀, Polynomial.finsetSum_coeff]
     have hterm : ∀ p : weightBoundIndices k D,
         ((Polynomial.monomial p.1.2 (Polynomial.monomial p.1.1 (c' p))).coeff b).coeff a =
           if p.1 = (a, b) then c' p else 0 := by
@@ -194,7 +194,7 @@ theorem gs_existence_over_ratfunc_zDegree {n : ℕ} (k m : ℕ) (ωs : Fin n ↪
             ((Polynomial.monomial p.1.2 (Polynomial.monomial p.1.1 (c' p))).coeff b)).coeff a
         = ∑ p : weightBoundIndices k D,
             ((Polynomial.monomial p.1.2 (Polynomial.monomial p.1.1 (c' p))).coeff b).coeff a := by
-          rw [Polynomial.finset_sum_coeff]
+          rw [Polynomial.finsetSum_coeff]
       _ = ∑ p : weightBoundIndices k D, if p.1 = (a, b) then c' p else 0 := by
           exact Finset.sum_congr rfl fun p _ => hterm p
       _ = if h : (a, b) ∈ weightBoundIndices k D then c' ⟨(a, b), h⟩ else 0 := by

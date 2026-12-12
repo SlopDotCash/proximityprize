@@ -119,7 +119,7 @@ theorem lowerBlock_degree_lt (t : ℕ) (cs : Fin t → F) : (lowerBlock t cs).de
 theorem lowerBlock_coeff (t : ℕ) (cs : Fin t → F) (i : Fin t) :
     (lowerBlock t cs).coeff (i : ℕ) = cs i := by
   classical
-  rw [lowerBlock, Polynomial.finset_sum_coeff, Finset.sum_eq_single i]
+  rw [lowerBlock, Polynomial.finsetSum_coeff, Finset.sum_eq_single i]
   · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
   · intro b _ hb
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg, mul_zero]

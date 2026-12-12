@@ -55,7 +55,7 @@ theorem exists_fiberAt_ne_zero [Fintype F₀] {R : (F₀[X])[X][Y]} (hR : R ≠ 
   have hpcoeff : ∀ a, p.coeff a =
       if a ∈ Finset.range (c.natDegree + 1) then (c.coeff a).coeff t₀ else 0 := by
     intro a
-    rw [hp, Polynomial.finset_sum_coeff]
+    rw [hp, Polynomial.finsetSum_coeff]
     by_cases hmem : a ∈ Finset.range (c.natDegree + 1)
     · rw [if_pos hmem, Finset.sum_eq_single a]
       · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
@@ -89,8 +89,8 @@ theorem exists_fiberAt_ne_zero [Fintype F₀] {R : (F₀[X])[X][Y]} (hR : R ≠ 
   -- the detecting identity: `p(x₀)` is the `Z^t₀`-coefficient of `c(C x₀)`
   have hdetect : ∀ x₀ : F₀, (c.eval (Polynomial.C x₀)).coeff t₀ = p.eval x₀ := by
     intro x₀
-    rw [Polynomial.eval_eq_sum_range, Polynomial.finset_sum_coeff, hp,
-      Polynomial.eval_finset_sum]
+    rw [Polynomial.eval_eq_sum_range, Polynomial.finsetSum_coeff, hp,
+      Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [← Polynomial.C_pow, Polynomial.coeff_mul_C, Polynomial.eval_mul,
       Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alexander Hicks, Aleph
+Authors: Alexander Hicks
 -/
 module
 
@@ -25,6 +25,8 @@ capacity regime, via an affine-line collision-counting argument and a subspace-d
 
 - [GG25] Goyal and Guruswami, *Optimal Proximity Gaps for Subspace-Design Codes and (Random)
   Reed-Solomon Codes*, ePrint 2025/2054. Corollary 4.10.
+
+Parts of this file were produced with Aleph (Logical Intelligence).
 -/
 
 @[expose] public section
@@ -41,7 +43,7 @@ open Code in
 `(δ, 3t³, 2t)`-strongly-line-decodable, and it has at most `t` codewords in every ball of the
 boosted radius `δ · 2t/(2t - 1)`. -/
 private theorem frs_strongLineDecodable_and_lambda_le
-    {ι : Type} [Fintype ι] [Nonempty ι] [DecidableEq ι]
+    {ι : Type} [Fintype ι] [Nonempty ι]
     {F : Type} [Field F] [Fintype F] [DecidableEq F]
     (domain : ι ↪ F) (k s : ℕ) (ω : F)
     (hω_gen : orderOf ω = Fintype.card F - 1)

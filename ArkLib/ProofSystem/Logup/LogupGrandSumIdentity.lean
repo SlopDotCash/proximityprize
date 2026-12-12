@@ -14,7 +14,7 @@ import ArkLib.Compatibility.UniformProbability
 
 The completeness core (the sum-of-reciprocals multiset-inclusion identity, honest-oracle and
 count forms + the honest-Q vanishing) and the soundness core (the SZ probability bound for the
-LogUp check polynomial via prob_eval_zero_le_div). This file proves algebraic lemmas, re-exports
+LogUp check polynomial via prEvent_eval_eq_zero_le_div). This file proves algebraic lemmas, re-exports
 and conditional wrappers only; it proves no whole-protocol soundness or completeness theorem.
 The protocol-level statements are handled in `Logup/Security/` (see the status note in the
 scratch docstring below).
@@ -53,7 +53,7 @@ Proven by re-exposing the in-tree `qOnHypercube_honest_helpers`.
 The cleared-denominator check polynomial `logupQPolynomial` has individual degree `≤ M + 3` in every
 variable (proven in-tree: `logupQPolynomial_degreeOf`). We reduce the soundness bound — the
 probability that a *nonzero* `Q` vanishes at a uniformly random point of `(S)^n` — to ArkLib's
-`prob_eval_zero_le_div` (the probability form of `schwartz_zippel_counting`). The single arithmetic
+`prEvent_eval_eq_zero_le_div` (the probability form of `schwartz_zippel_counting`). The single arithmetic
 step `totalDegree ≤ n * (M + 3)` from the per-variable `degreeOf` bound is isolated as the explicit
 named hypothesis `hTotalDeg` (we could not confirm the exact mathlib lemma name with the package
 source unavailable; it is the standard `MvPolynomial.totalDegree ≤ ∑ᵢ degreeOf i`).
@@ -208,7 +208,7 @@ variable (params : ProtocolParams M)
 -- Keep `hm_pos` for callers of the existing LogUp theorem.
 set_option linter.unusedVariables false in
 /-- **SZ soundness bound for LogUp, reduced to the in-tree degree bound + ArkLib's
-`prob_eval_zero_le_div`.**
+`prEvent_eval_eq_zero_le_div`.**
 
 Soundness of the LogUp algebraic check rests on Schwartz–Zippel: if the cleared-denominator check
 polynomial `Q = logupQPolynomial …` is *nonzero* (the dishonest case), then a uniformly random
@@ -216,7 +216,7 @@ challenge point makes `Q` vanish with probability at most `totalDegree(Q) / |S|`
 lemma. Since every individual degree of `Q` is `≤ M + 3` (in-tree `logupQPolynomial_degreeOf`), the
 total degree is `≤ n * (M + 3)`, giving the bound `n*(M+3) / |S|`.
 
-We discharge everything via the confirmed ArkLib substrate `prob_eval_zero_le_div`
+We discharge everything via the confirmed ArkLib substrate `prEvent_eval_eq_zero_le_div`
 (`Data/MvPolynomial/SchwartzZippelCounting.lean`), supplying:
 * `hQ_ne` : the dishonest-case nonvanishing of `Q` (the soundness premise),
 * `hTotalDeg` : `Q.totalDegree ≤ n * (M + 3)` — the ONE arithmetic step from the per-variable
@@ -239,7 +239,7 @@ theorem logup_SZ_soundness
       ≤ ((n * (M + 3) : ℕ) : ℝ≥0∞) / m := by
   letI : SampleableType (∀ i, ↥(S i)) := SampleableType.piOfFintype _
   rw [ProximityPrize.Compatibility.pmf_uniform_probability_eq_native]
-  exact prob_eval_zero_le_div
+  exact prEvent_eval_eq_zero_le_div
     (logupQPolynomial F n M params stmt oStmt) hQ_ne (n * (M + 3)) m hTotalDeg hm
 
 /-- **The per-variable degree bound is fully in-tree** (recorded here so the only genuine residual in

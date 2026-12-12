@@ -80,7 +80,7 @@ theorem hasseWronskian_monomial_ne_zero {l : ℕ} (m : Fin l → ℕ)
   -- Step 1: the `D`-th coefficient of the Wronskian det equals `det[C(m y, x)]`.
   have step1 : (Matrix.of (fun a j : Fin l => hasseDeriv (a : ℕ) ((X : F[X]) ^ (m j)))).det.coeff D
       = (Matrix.of (fun x y : Fin l => (Nat.choose (m y) x : F))).det := by
-    rw [Matrix.det_apply', Polynomial.finset_sum_coeff, Matrix.det_apply']
+    rw [Matrix.det_apply', Polynomial.finsetSum_coeff, Matrix.det_apply']
     refine Finset.sum_congr rfl (fun σ _ => ?_)
     rw [Polynomial.coeff_intCast_mul]
     congr 1

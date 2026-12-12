@@ -8,6 +8,7 @@ module
 
 public import ArkLib.ProofSystem.Fri.Spec.Transcript
 public import ArkLib.ProofSystem.Fri.Spec.QueryExecution
+public import ArkLib.ProofSystem.Fri.ErrorBounds
 
 /-!
 # Bad folding challenges in the actual FRI execution
@@ -23,7 +24,7 @@ namespace Fri.Spec
 open Domain OracleComp OracleSpec ProtocolSpec ProximityGap ReedSolomon CoreDefinitions
 open scoped ProbabilityTheory NNReal
 
-variable {F : Type} [NonBinaryField F] [Fintype F] [DecidableEq F]
+variable {F : Type} [NonBinaryField F] [DecidableEq F]
 variable {n k : ℕ} {ω : SmoothCosetFftDomain n F}
 variable (s : Fin (k + 1) → ℕ+) (d : ℕ+) (l : ℕ)
 
@@ -35,14 +36,6 @@ def foldingBad (f : (ω.subdomain 0).toFinset → F) (θ : ℝ) (i : Fin (k + 1)
       ⟨ω.subdomain (foldingPrefix s i.castSucc) z, CosetFftDomain.mem_toFinset_self⟩)
     (s i).val (foldingDegree s d i.succ) θ (readFoldChallenge s l tr i (by simp))
 
-/-- The existing powers-generator MCA error for this folding round. -/
-noncomputable def foldingError [SampleableType F] (θ : ℝ) (i : Fin (k + 1)) : ℝ≥0 :=
-  (mcaError (univariatePowersGenerator F (2 ^ (s i).val - 1))
-    (code (((ω.subdomain (foldingPrefix s i.castSucc)).subdomain (s i).val) :
-      Fin (2 ^ (n - foldingPrefix s i.castSucc - (s i).val)) ↪ F)
-      (foldingDegree s d i.succ)) θ).toNNReal
-
-omit [Fintype F] in
 /-- The bad event after appending a challenge uses that challenge and the preceding input word. -/
 theorem foldingBad_concat_iff (f : (ω.subdomain 0).toFinset → F) (θ : ℝ)
     (i : Fin (k + 1))

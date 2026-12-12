@@ -4,40 +4,69 @@ bibkey: ChiesaYogev2024
 title: "Building Cryptographic Proofs from Hash Functions"
 year: 2024
 bib_source: website/blueprint/src/references.bib
-canonical_url: https://github.com/hash-based-snargs-book
 source_metadata: ../sources/ChiesaYogev2024/metadata.yml
-status: seeded
+status: investigated
+canonical_url: https://snargsbook.org/
 related_concepts:
-  - oracle-reductions
+  - interactive-oracle-proofs
 related_modules:
-  - ArkLib/OracleReduction/BCS/Basic.lean
-  - ArkLib/OracleReduction/FiatShamir/Basic.lean
+  - ArkLib/Interactive/ProtocolSpec.lean
+  - ArkLib/Interactive/Security/Composition/Soundness.lean
+  - ArkLib/OracleReduction/Security/RoundByRound.lean
+  - ArkLib/ProofSystem/Sumcheck/Loop.lean
 ---
 
 # ChiesaYogev2024
 
 ## At A Glance
 
-`ChiesaYogev2024` is the textbook reference for building cryptographic proofs from hash
-functions. ArkLib cites it in the oracle-reduction layer, especially around the BCS transform and
-Fiat-Shamir treatment.
+Alessandro Chiesa and Eylon Yogev's *Building Cryptographic Proofs from Hash Functions* is a
+required long-term coverage target for ArkLib's interaction framework. The ambition is to
+formalize the book in ArkLib's language, including its more general reductions and dependent
+interfaces. It is not enough to reuse the book's terminology for a different security experiment.
+
+The repository bibliography retains its 2024 key. The comparison below uses version 1.2 of
+March 25, 2026, at the pinned source revision in the metadata.
 
 ## What ArkLib Uses From This Paper
 
-- Background for the BCS transformation from oracle reductions to ordinary reductions.
-- Conceptual guidance for the hash-function and Fiat-Shamir layers used by ArkLib's oracle
-  reduction framework.
+The book provides concrete security experiments and a modular route from oracle proofs to
+hash-based arguments: round-by-round and state-restoration security, interactive compilation
+using commitments, hash-chain Fiat-Shamir, and knowledge extraction with explicit losses.
+It also covers material outside this route, including zero knowledge, preprocessing and witness
+indistinguishability. Whole-book coverage remains an ambition, not a completed theorem inventory.
+
+The [detailed comparison and research notes](../audits/chiesa-yogev-interaction.md) distinguish
+source definitions, implemented results, proposed bridges and unanswered design questions.
 
 ## Main ArkLib Touchpoints
 
-- [`ArkLib/OracleReduction/BCS/Basic.lean`](../../../ArkLib/OracleReduction/BCS/Basic.lean)
-  cites this textbook alongside the original BCS16 IOP reference.
-- [`ArkLib/OracleReduction/FiatShamir/Basic.lean`](../../../ArkLib/OracleReduction/FiatShamir/Basic.lean)
-  states that the formalization mostly follows this treatment.
-- [`docs/kb/concepts/oracle-reductions.md`](../concepts/oracle-reductions.md) records this book as
-  background for ArkLib's oracle-reduction architecture.
+- [Native interaction protocols](../../../ArkLib/Interactive/ProtocolSpec.lean) and the runtime
+  results of [composition soundness](../../../ArkLib/Interactive/Security/Composition/Soundness.lean)
+  supply execution and reduction semantics, including persistent oracle state.
+- [Sum-check soundness](../../../ArkLib/ProofSystem/Sumcheck/Loop.lean) is an
+  ordinary-security client, not yet a formalization of the book's whole security pipeline.
+- [Legacy round-by-round security](../../../ArkLib/OracleReduction/Security/RoundByRound.lean)
+  has one fixed-prefix notion; #1413 and #1421 removed the execution-averaged and one-shot
+  variants. Its knowledge variant needs separate access and timing comparisons.
+- [Legacy transcript-tree extraction](../../../ArkLib/OracleReduction/Security/TranscriptTree/Composition.lean)
+  contains reusable mathematical composition results, distinct from an efficient tree-finding
+  algorithm with black-box prover access.
+- The [state-restoration module](../../../ArkLib/Interactive/Security/StateRestoration/KnowledgeSoundness.lean)
+  cites Definitions 23.2.1 and 23.2.3 and Theorem 31.3.1 for fixed-round protocols; see the
+  [correspondence note](../audits/interaction-state-restoration-correspondence.md).
+- The [design roadmap](../../design/05-roadmap.md) lists the remaining interaction-layer work.
+
+## Known Divergences From ArkLib
+
+ArkLib has dependent interaction trees, output claims and virtual oracle interfaces, refined
+message types, and explicit shared-state execution. The book's relevant IOP experiments use
+fixed-round strings and precisely specified randomness and extractor observations. Some
+differences are useful generalizations; others are missing specialization or compiler proofs.
+The detailed comparison records which is which rather than assuming equivalence.
 
 ## Source Access
 
-- Source metadata: [`../sources/ChiesaYogev2024/metadata.yml`](../sources/ChiesaYogev2024/metadata.yml)
-- Public reference: [`website/blueprint/src/references.bib`](../../../website/blueprint/src/references.bib)
+- [Official book site](https://snargsbook.org/).
+- [Pinned official TeX source](https://github.com/hash-based-snargs-book/hash-based-snargs-book/blob/305fa3d9d19ee6dba135de64b3156d1760df8426/snargs-book.tex).
+- [Source metadata](../sources/ChiesaYogev2024/metadata.yml). No book artifact is vendored here.

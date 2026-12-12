@@ -114,7 +114,7 @@ theorem cliqueLocator_linearIndependent (W : Finset F) :
   intro g hg α₀
   -- evaluate the vanishing polynomial combination at the node α₀
   have heval := congrArg (Polynomial.eval (α₀ : F)) hg
-  rw [Polynomial.eval_finset_sum] at heval
+  rw [Polynomial.eval_finsetSum] at heval
   simp only [Polynomial.eval_smul, smul_eq_mul, Polynomial.eval_zero] at heval
   -- all terms except α₀ vanish
   rw [Finset.sum_eq_single α₀] at heval
@@ -159,11 +159,11 @@ theorem coeffVec_linearIndependent (W : Finset F) (hW : W.Nonempty) :
     by_cases hj : j < W.card
     · have := congrFun hg ⟨j, hj⟩
       simp only [Finset.sum_apply, Pi.smul_apply, Pi.zero_apply, smul_eq_mul] at this
-      rw [Polynomial.finset_sum_coeff]
+      rw [Polynomial.finsetSum_coeff]
       simp only [Polynomial.coeff_smul, smul_eq_mul, Polynomial.coeff_zero]
       simpa [coeffVec] using this
     · -- coefficients above the degree all vanish
-      rw [Polynomial.finset_sum_coeff, Polynomial.coeff_zero]
+      rw [Polynomial.finsetSum_coeff, Polynomial.coeff_zero]
       apply Finset.sum_eq_zero
       intro α _
       rw [Polynomial.coeff_smul]

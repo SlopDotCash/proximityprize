@@ -64,7 +64,7 @@ theorem zeroSumCount_odd_eq_zero (m : ℕ) {N : ℕ} (hN : Odd N) :
   -- evaluate at 1: the sum of ±1 over N items has the parity of N
   have heval : ((∑ i, monomF m (c i)).eval 1 : ℤ) = 0 := by
     rw [hzero]; simp
-  rw [Polynomial.eval_finset_sum] at heval
+  rw [Polynomial.eval_finsetSum] at heval
   -- each term is ±1 ≡ 1 (mod 2), so the sum has the parity of N
   have hmod : ((0 : ℤ)) % 2 = (N : ℤ) % 2 := by
     rw [← heval, Finset.sum_int_mod]

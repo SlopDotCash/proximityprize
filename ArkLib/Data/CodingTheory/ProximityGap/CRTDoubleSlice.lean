@@ -59,7 +59,7 @@ lemma packet_slice_coeff {K : Type*} [Semiring K] {p q : ℕ} {R : K[X]}
     (hR : R.natDegree < q) {i s : ℕ} (hi : i < p) (hs : s < q) :
     ((∑ t ∈ Finset.range p, (Polynomial.X : K[X]) ^ (t * q)) * R).coeff (i * q + s)
       = R.coeff s := by
-  rw [Finset.sum_mul, Polynomial.finset_sum_coeff]
+  rw [Finset.sum_mul, Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single i]
   · rw [show i * q + s = s + i * q from by ring, Polynomial.coeff_X_pow_mul]
   · intro j hj hji
@@ -107,7 +107,7 @@ theorem slice_of_packet_minpoly {K L : Type*} [Field K] [Field L] [Algebra K L]
   set P : K[X] := ∑ e ∈ Finset.range n, C (a e) * X ^ e with hP
   have hPcoeff : ∀ j, P.coeff j = if j ∈ Finset.range n then a j else 0 := by
     intro j
-    rw [hP, Polynomial.finset_sum_coeff]
+    rw [hP, Polynomial.finsetSum_coeff]
     rw [Finset.sum_congr rfl fun e _ => by
       rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, mul_ite, mul_one, mul_zero]]
     exact Finset.sum_ite_eq (Finset.range n) j a
@@ -143,7 +143,7 @@ theorem slice_of_packet_minpoly {K L : Type*} [Field K] [Field L] [Algebra K L]
   have hG : (∑ t ∈ Finset.range p, (X : K[X]) ^ (t * q)) ≠ 0 := by
     intro h
     have := congrArg (fun Q : K[X] => Q.coeff 0) h
-    simp only [Polynomial.finset_sum_coeff] at this
+    simp only [Polynomial.finsetSum_coeff] at this
     rw [Finset.sum_eq_single 0 (fun j _ hj => by
       rw [Polynomial.coeff_X_pow]
       rw [if_neg (by
@@ -168,7 +168,7 @@ theorem slice_of_packet_minpoly {K L : Type*} [Field K] [Field L] [Algebra K L]
     rw [← hR] at hmul
     have hGlow : (p - 1) * q ≤ (∑ t ∈ Finset.range p, (X : K[X]) ^ (t * q)).natDegree := by
       apply Polynomial.le_natDegree_of_ne_zero
-      rw [Polynomial.finset_sum_coeff]
+      rw [Polynomial.finsetSum_coeff]
       rw [Finset.sum_eq_single (p - 1) (fun j hj hjne => by
         rw [Polynomial.coeff_X_pow, if_neg (fun h => hjne (by
           have := Nat.eq_of_mul_eq_mul_right hqpos h

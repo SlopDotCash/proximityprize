@@ -89,7 +89,7 @@ noncomputable def e2Folded (m : ℕ) (A : Finset ℕ) : Polynomial ℤ :=
 
 theorem e2Folded_coeff (m : ℕ) (A : Finset ℕ) (j : ℕ) :
     (e2Folded m A).coeff j = if j < 2 ^ (m - 1) then e2Coeff m A j else 0 := by
-  rw [e2Folded, finset_sum_coeff]
+  rw [e2Folded, finsetSum_coeff]
   simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
   by_cases hj : j < 2 ^ (m - 1)
   · rw [if_pos hj]
@@ -150,7 +150,7 @@ theorem e2Folded_eval {p : ℕ} [Fact p.Prime] {m : ℕ} (hm : 1 ≤ m) {g : ZMo
   -- LHS: the coefficient-vector form
   have hLHS : ((e2Folded m A).map (Int.castRingHom (ZMod p))).eval g
       = ∑ t ∈ range (2 ^ (m - 1)), ((e2Coeff m A t : ZMod p)) * g ^ t := by
-    rw [e2Folded, Polynomial.map_sum, Polynomial.eval_finset_sum]
+    rw [e2Folded, Polynomial.map_sum, Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [Polynomial.map_mul, Polynomial.map_pow, map_C, map_X, eval_mul, eval_pow, eval_C,
       eval_X]

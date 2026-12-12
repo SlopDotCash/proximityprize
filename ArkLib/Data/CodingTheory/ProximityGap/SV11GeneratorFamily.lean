@@ -106,10 +106,10 @@ theorem sv11_combination_vanishes_of_rowsum_zero {D B : ℕ} (c : F) (t : ℕ)
     (hrow : ∀ a, ∑ b ∈ Finset.range B, coef a b = 0) :
     (∑ a ∈ Finset.range D, ∑ b ∈ Finset.range B,
         Polynomial.C (coef a b) * sv11Gen c t (a, b)).eval y = 0 := by
-  rw [eval_finset_sum]
+  rw [eval_finsetSum]
   apply Finset.sum_eq_zero
   intro a _
-  rw [eval_finset_sum]
+  rw [eval_finsetSum]
   have hb : ∀ b ∈ Finset.range B,
       (Polynomial.C (coef a b) * sv11Gen c t (a, b)).eval y = coef a b * y ^ a := by
     intro b _
@@ -149,11 +149,11 @@ theorem sv11_deriv_combination_of_rowsum_zero {D B : ℕ} (c y : F) (t : ℕ) (c
     (Polynomial.derivative (∑ a ∈ Finset.range D, ∑ b ∈ Finset.range B,
         Polynomial.C (coef a b) * sv11Gen c t (a, b))).eval y * (y - c)
       = (t : F) * ∑ a ∈ Finset.range D, (∑ b ∈ Finset.range B, (b : F) * coef a b) * y ^ a := by
-  rw [derivative_sum, eval_finset_sum, Finset.sum_mul]
+  rw [derivative_sum, eval_finsetSum, Finset.sum_mul]
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro a _
-  rw [derivative_sum, eval_finset_sum, Finset.sum_mul]
+  rw [derivative_sum, eval_finsetSum, Finset.sum_mul]
   -- inner: ∑_b (derivative (C (coef a b) * g)).eval y * (y-c) = t * (∑_b b*coef) * y^a   (using row sum 0)
   have hterm : ∀ b ∈ Finset.range B,
       (Polynomial.derivative (Polynomial.C (coef a b) * sv11Gen c t (a, b))).eval y * (y - c)

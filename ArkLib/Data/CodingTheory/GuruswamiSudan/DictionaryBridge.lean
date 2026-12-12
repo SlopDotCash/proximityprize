@@ -36,7 +36,7 @@ theorem toPoly_coeff (k D : ℕ) (c : CoeffSpace (F := F) k D)
     (st : {ab : ℕ × ℕ // ab ∈ monoIdx k D}) :
     ((toPoly k D c).coeff st.1.2).coeff st.1.1 = c st := by
   classical
-  rw [toPoly, Polynomial.finset_sum_coeff, Polynomial.finset_sum_coeff]
+  rw [toPoly, Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single st]
   · simp [Polynomial.coeff_monomial]
   · intro st' _ hne
@@ -60,7 +60,7 @@ at `(x₀, y₀)` equals the order-`(0,0)` Hasse coefficient (plain evaluation).
 general order-`(a,b)` case is the remaining crux. -/
 theorem toPoly_eval (k D : ℕ) (c : CoeffSpace (F := F) k D) (x₀ y₀ : F) :
     ((toPoly k D c).eval (Polynomial.C y₀)).eval x₀ = hasseCoeff k D c 0 0 x₀ y₀ := by
-  rw [hasseCoeff_zero_zero, toPoly, Polynomial.eval_finset_sum, Polynomial.eval_finset_sum]
+  rw [hasseCoeff_zero_zero, toPoly, Polynomial.eval_finsetSum, Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl (fun st _ => ?_)
   simp [Polynomial.eval_monomial, Polynomial.eval_pow, mul_assoc]
 

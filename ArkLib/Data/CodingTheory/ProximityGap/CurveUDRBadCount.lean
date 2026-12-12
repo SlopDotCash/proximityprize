@@ -42,7 +42,7 @@ noncomputable def coordinatePoly {L : ℕ} (e : Fin L → ι → F) (i : ι) : F
 omit [DecidableEq F] [Fintype ι] in
 theorem coordinatePoly_eval {L : ℕ} (e : Fin L → ι → F) (i : ι) (γ : F) :
     (coordinatePoly e i).eval γ = ∑ k : Fin L, γ ^ (k : ℕ) * e k i := by
-  rw [coordinatePoly, Polynomial.eval_finset_sum]
+  rw [coordinatePoly, Polynomial.eval_finsetSum]
   exact Finset.sum_congr rfl (fun k _ => by
     rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
     ring)
@@ -57,7 +57,7 @@ theorem coordinatePoly_ne_zero_of_exists {L : ℕ} (e : Fin L → ι → F) (i :
   intro hzero
   apply hk
   have hcoeff := congrArg (fun p : F[X] => Polynomial.coeff p (k : ℕ)) hzero
-  simp only [coordinatePoly, Polynomial.finset_sum_coeff, Polynomial.coeff_C_mul,
+  simp only [coordinatePoly, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul,
     Polynomial.coeff_X_pow, Polynomial.coeff_zero] at hcoeff
   rw [Finset.sum_eq_single k] at hcoeff
   · simpa using hcoeff

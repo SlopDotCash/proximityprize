@@ -75,7 +75,7 @@ theorem foldedCurveCloseSet_codewordCurve_card_le {s ℓ : ℕ}
             rw [Finset.mul_sum]; exact Finset.sum_congr rfl (fun j _ => by ring)
         _ = 0 := by rw [hz, mul_zero]
     rw [hP]
-    simp only [eval_finset_sum, eval_mul, eval_C, eval_pow, eval_X]
+    simp only [eval_finsetSum, eval_mul, eval_C, eval_pow, eval_X]
     simp_rw [Finset.sum_mul]
     rw [Finset.sum_comm]
     exact Finset.sum_eq_zero (fun m _ => hcompzero m)

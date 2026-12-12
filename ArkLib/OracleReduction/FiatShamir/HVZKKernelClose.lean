@@ -851,7 +851,7 @@ theorem honestExecution_run_eq :
         pure (Option.map (fun s =>
           ((((fun y => match y with
             | ⟨0, _⟩ => x.1) : FiatShamirProofTranscript (pSpec := pSpec)), ctxOut), s)) o) := by
-  unfold Reduction.fiatShamirHonestExecution Verifier.fiatShamir
+  unfold Reduction.fiatShamirHonestExecution Verifier.fiatShamir Verifier.verifyFiatShamir
   simp only [Verifier.run, OptionT.run_bind, Option.elimM,
     optRun_liftM_inner, optRun_liftM_cross, optRun_map_getM,
     bind_assoc, pure_bind, Option.elim_some, map_bind, bind_pure_comp, bind_map_left]

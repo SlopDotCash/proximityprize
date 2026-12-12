@@ -6,6 +6,7 @@ Checks:
 2. Local markdown links and images in maintained documentation resolve, including
    `#anchor` fragments naming a heading in the target document
 3. No Markdown files remain under ArkLib
+4. The documentation toolchain matches Lean
 
 Exit code 0 if all checks pass, 1 otherwise.
 """
@@ -17,6 +18,7 @@ import re
 import subprocess
 import unicodedata
 import sys
+import tomllib
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -412,6 +414,20 @@ def check_markdown_links() -> list[str]:
     return errors
 
 
+def check_docbuild_toolchain() -> list[str]:
+    """`docbuild/` inherits the root toolchain, but its doc-gen4 tag is pinned by hand. `lake update`
+    writes the newest toolchain among the docbuild package's dependencies, so a mismatched tag would
+    build the docs, and the shared ArkLib build, under a different Lean."""
+    toolchain = (REPO_ROOT / "lean-toolchain").read_text().strip()
+    revision = toolchain.split(":", 1)[-1]
+    lakefile = REPO_ROOT / "docbuild" / "lakefile.toml"
+    requires = tomllib.loads(lakefile.read_text()).get("require", [])
+    tags = [r.get("rev") for r in requires if r.get("name") in ("doc-gen4", "«doc-gen4»")]
+    if tags != [revision]:
+        return [f"docbuild/lakefile.toml pins doc-gen4 at {tags}, but lean-toolchain is {toolchain}"]
+    return []
+
+
 def check_lean_tree_markdown() -> list[str]:
     return [f"Markdown belongs outside ArkLib: {p.relative_to(REPO_ROOT).as_posix()}"
             for p in markdown_files(REPO_ROOT / "ArkLib")]
@@ -428,6 +444,7 @@ def main() -> int:
 
     print("Checking tracked markdown links...")
     all_errors.extend(check_markdown_links())
+    all_errors.extend(check_docbuild_toolchain())
 
     if all_errors:
         print(f"\n{len(all_errors)} issue(s) found:\n")

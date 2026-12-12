@@ -8,9 +8,18 @@ transcripts, and soundness. The probability contracts below distinguish existing
 proposed world-backed theorems. [Current status](00-current-status.md) owns the theorem inventory;
 the [roadmap](05-roadmap.md) owns implementation stages and dependencies.
 
+**The deleted old layer.** Most modules this chapter names, such as `CoreRun`, `LoggedRun`,
+`TerminalRun`, `PhasedRun` and `Oracle/RuntimeSoundness`, belonged to the old generic interaction
+layer, which has been deleted. The interaction core under `ArkLib/Interactive/` replaces it.
+Its oracle verifiers are passive: they query oracles only in the final decision.
+`Oracle/LoggedExecution.lean` and `Oracle/QueriesByMove.lean` hold its logged execution, and
+`Security/` holds its security results. The [migration list](interaction-layer/migration-list.md)
+maps every deleted module to its core counterpart or records why it was retired. The requirements
+below still apply; the old module names record how the old layer met them.
+
 ## 1. Worlds
 
-A world Γ is a VCVio `OracleRuntime`: a stateful query handler with an explicit initialization
+A world Γ is a VCVio `StatefulOracle`: a stateful query handler with an explicit initialization
 computation. Initialization happens once, and all parties and phases use the same persistent state
 in execution order. Δ resources are read-only and per-reduction; Γ is shared and never closed into
 a claim. Source sums and disjoint unions of named contexts do not duplicate the world. A product
@@ -24,7 +33,7 @@ rules specified by each theorem. Relations which themselves query the model rand
 outside the present scope. Common theorems may use a trivial runtime; each theorem involving a
 nontrivial world names its runtime family explicitly.
 
-The existing VCVio `OracleRuntime.runFrom_bind` and `run_bind` laws sequence programs while
+The existing VCVio `StatefulOracle.runFrom_bind` and `run_bind` laws sequence programs while
 retaining final state and concatenating query logs. `resume` continues from a previous result
 without repeating initialization. These laws supply ordinary world sequencing. A general
 operational-machine prefix-concatenation API is needed only if a concrete client cannot use that
@@ -37,15 +46,15 @@ that the run occurred merely by having the right fields. Supported experiments s
 runner's evaluation measure, and statements about particular results use executor equations or
 `GeneratedBy`/support membership as provenance evidence.
 
-The current layers are:
+The old layer had these run layers:
 
 | Layer | Paired observations | Source |
 |---|---|---|
-| `CoreRun` | Concrete execution path, input behavior, private prover output, optional verifier claim | [`CoreRun.lean`](../../ArkLib/Interaction/Oracle/CoreRun.lean) |
-| `LoggedRun` | Core run and verifier source-query answers in order | [`LoggedRun.lean`](../../ArkLib/Interaction/Oracle/LoggedRun.lean) |
-| `TerminalRun` | Logged result with explicit accept, reject, or fault, and the same input behavior | [`TerminalRun.lean`](../../ArkLib/Interaction/Oracle/TerminalRun.lean) |
-| `PhasedRun` | Input behavior, setup log, source observations, and world-query regions at concrete action boundaries | [`PhasedRun.lean`](../../ArkLib/Interaction/Oracle/PhasedRun.lean) |
-| VCVio `RunResult` | Runner output, residual world state, and ordered surface-query log | `VCVio.OracleComp.Runtime` |
+| `CoreRun` | Concrete execution path, input behavior, private prover output, optional verifier claim | `CoreRun.lean` |
+| `LoggedRun` | Core run and verifier source-query answers in order | `LoggedRun.lean` |
+| `TerminalRun` | Logged result with explicit accept, reject, or fault, and the same input behavior | `TerminalRun.lean` |
+| `PhasedRun` | Input behavior, setup log, source observations, and world-query regions at concrete action boundaries | `PhasedRun.lean` |
+| VCVio `StatefulOracle.RunResult` | Runner output, residual world state, and ordered surface-query log | `VCVio.OracleComp.StatefulOracle.Basic` |
 
 `executeStrategiesCore` executes ordinary prover and restricted verifier strategies directly.
 `executeStrategiesLoggedRun` pairs that execution with its source log.
@@ -95,7 +104,7 @@ from acceptance and short-circuits on rejection or fault. Legacy protocols using
 optional-claim convention means rejection, never a returned fault.
 
 Evaluation measures can also have missing mass, representing failure to return. This differs
-from an explicit returned fault. [`Terminal.observe`](../../ArkLib/Interaction/Oracle/TerminalMeasure.lean)
+from an explicit returned fault. `Terminal.observe`
 uses VCVio's failure-to-return boundary and requires the caller to name the fault assigned to
 missing mass. Its proved laws preserve accepted and rejected mass exactly. The named fault
 receives its original returned mass plus the missing mass; the observation has total mass one.
@@ -123,19 +132,17 @@ establish a common experiment.
 
 For a false input, ordinary reduction soundness bounds the successful-output mass of a true output
 claim. The proved plain append theorem combines a prefix truth-transition bound `ε₁` with
-a suffix bound `ε₂`, yielding `ε₁ + ε₂`. Its admissibility variant additionally charges `δ` for
-intermediate outputs outside the suffix theorem's domain, yielding `ε₁ + δ + ε₂`. The suffix
-premise covers every false, admissible prefix result, including unreachable ones, and every
-suffix strategy. The execution equation needs only a lawful monad; its probability theorem
+a suffix bound `ε₂`, yielding `ε₁ + ε₂`. The suffix premise covers every false intermediate
+statement, including unreachable ones, and every suffix strategy. The execution equation needs only a lawful monad; its probability theorem
 needs lawful distribution semantics. It does not assume independent stages, uniform challenges,
 finite message sets, or lossless execution.
 
-The restricted-oracle theorem in `Oracle/CompositionSoundness` identifies the actual intermediate
+The restricted-oracle theorem `OracleVerifier.append_soundness_weighted_ae` in
+`Security/Composition/Soundness.lean` takes a caller-supplied exceptional event. It identifies the actual intermediate
 closed claim and routes suffix queries through its exported interface. Its prefix is one ordinary
 whole prover's actual prefix, including the continuation it returns. The theorem requires suffix
-security only almost everywhere at false admissible boundary claims, and it charges false
-inadmissible claims separately from true claims. The final event observes a returned claim after
-the verifier's final action and closing with the actual execution resources.
+security only almost everywhere at false boundary claims. The final event observes a returned
+claim after the verifier's final action and closing with the actual execution resources.
 
 This result uses total deterministic source handlers and lawful probability semantics for the
 ambient oracle computation. Section 4.3 gives the separate persistent-runtime theorem and its
@@ -156,8 +163,7 @@ retains the actual residual world state, jointly distributed with those values. 
 is for the proof and does not grant the prover access to hidden fields.
 
 Let `E` be the prefix event charged as an error: a true intermediate claim reached from a false
-input, or an accepted claim outside the suffix's admissibility assumptions. If the actual suffix
-success probability after boundary `b` is bounded by `e(b)` outside `E`, the
+input. If the actual suffix success probability after boundary `b` is bounded by `e(b)` outside `E`, the
 weighted bound is
 
 ```text
@@ -185,7 +191,7 @@ no boundary output to `μ`.
 Useful sufficient forms of this premise, from easiest to reuse to most specific to an experiment,
 are:
 
-- A uniform bound for every false admissible boundary and every allowed continuation.
+- A uniform bound for every false boundary and every allowed continuation.
 - A bound restricted to boundaries in the chosen prefix program's support.
 - A bound holding almost everywhere under its actual output measure, allowing a probability-zero
   exceptional set.
@@ -248,15 +254,13 @@ become ordinary values after interpretation; their observable logs must still be
 effectful boundaries follow the scheduling requirements in
 [the claim-resource chapter](02-oracle-reduction-core.md#53-effect-order-and-terminal-computation).
 
-The proposed common-case security contract combines prefix soundness `ε₁`, the probability `δ` of
-a false intermediate claim outside the suffix's input assumptions, and suffix soundness under the
-actual remaining distribution. True intermediate claims are already charged by `ε₁`; `δ` need not
-charge them again. Splitting successful runs into true, false admissible, and false inadmissible
-intermediate claims yields the target
-`ε₁ + δ + sup ε₂`; retaining variable suffix errors gives the integral above. Add `ε_fault` when
-the exported bad event or fault guarantee requires it. The runtime theorem proves the execution and averaging step. It does not establish these
-protocol-specific error bounds automatically: clients must prove them for the actual prefix and
-suffix, including any access restrictions or runtime invariants they rely on.
+The security contract charges `ε₁` for a true intermediate claim reached from a false
+input. On false intermediate claims, the suffix error bounds success under the actual
+remaining distribution. A uniform suffix bound gives `ε₁ + ε₂`; variable suffix errors
+give the integral above. Add `ε_fault` when the exported bad event or fault guarantee
+requires it. The runtime theorem proves the execution and averaging step. Clients prove
+the error bounds for the actual prefix and suffix, including their access restrictions and
+runtime invariants.
 
 ### 4.5 Access and query budgets
 
@@ -295,7 +299,7 @@ State restoration is a separate security layer for compiled protocols. The adver
 cached challenge oracle on purported prefixes; repeated keys receive the same answer. Completion
 re-derives each challenge of the selected path from that same oracle.
 
-The implementation in `Interaction.Oracle.Security.StateRestoration` uses `Key Input Salt rounds`.
+The implementation in `Interactive.StateRestoration` uses `Key Input Salt rounds`.
 A key's depth identifies its round. It contains the input and the prover-message/salt prefix
 through that round, without earlier verifier responses. `oracleSpec Input Salt rounds` gives
 that key its response type `key.Challenge`, the addressed round's challenge alphabet.
@@ -306,16 +310,17 @@ extractors receive the state-restoration trace; rewinding extractors additionall
 black-box access. Bridges from round-by-round security, special soundness, and to Fiat–Shamir must
 state their entropy, salt, replay, budget, and loss assumptions.
 
-Implemented in `ArkLib/Interaction/Oracle/Security/`: the bridge from interaction-layer round-by-round
-knowledge to state-restoration knowledge soundness, for fixed-round public-coin protocols with
-uniform challenge samplers. Restoration keys contain the input, prover-message prefix and salt
+Implemented in `ArkLib/Interactive/Security/`: the bridge from interaction-layer
+round-by-round knowledge to state-restoration knowledge soundness, for fixed-round public-coin
+protocols with uniform challenge samplers. Restoration keys contain the input, prover-message prefix and salt
 prefix, and the adversary makes at most `Q` cached oracle queries.
 
-- `Interaction.Oracle.Security.StateRestoration.stateRestoration_knowledge_soundness`: if every
-  round extractor is prover-preserving and locally bounded by `error`, the named backward extractor
-  fails on a valid output with probability at most `(Q + rounds.length) * error`.
-- `stateRestoration_oracle_knowledge_soundness`: the same bound when the verifier returns an open
-  oracle claim and the output relation observes its closed behavior.
+- `Interactive.StateRestoration.stateRestoration_knowledge_soundness`: if the knowledge
+  state function preserves validity across prover messages and is locally bounded by `error`, the
+  named backward extractor fails on a valid output with probability at most
+  `(Q + rounds.length) * error`.
+- `stateRestoration_oracle_knowledge_soundness`: the same bound for the closed-oracle game, in
+  which rejection is unsuccessful.
 - `stateRestoration_knowledge_soundness_privateCoins` and
   `stateRestoration_oracle_knowledge_soundness_privateCoins`: the same bound when the adversary's
   private coins are sampled before the cached game.
@@ -337,13 +342,13 @@ Knowledge soundness with an efficient extractor also needs a certificate for the
 named in its game. The [extractor efficiency contracts](03a-extractor-efficiency.md)
 separate measured operations, complete execution, and security-parameter families. The
 unbounded-game contract and measured-operation contract are implemented. FRI has a measured
-extraction certificate, and interaction-layer knowledge certificates have measured stages. The Toy decoding
+extraction certificate, and interaction-layer knowledge state functions have measured stages. The Toy decoding
 certificate and complete execution bounds remain proposed. The legacy existential game alone imposes
 no time bound, and neither do the
 round-by-round, special-soundness and state-restoration notions. The measured contracts are not
 exceptions: legacy `knowledgeSoundnessWithResources` and interaction-layer
-`MeasuredKnowledgeCertificate` add declared instruction budgets, not running-time guarantees.
-Native `programAlong` composes those budgets on a supplied path. The state-restoration wrapper
+`MeasuredKnowledgeStateFunction` add declared instruction budgets, not running-time guarantees.
+Native `programAlong` composes those budgets along a supplied transcript. The state-restoration wrapper
 also identifies the measured return with the game's extractor; its complete statement and
 role-specific budget are recorded in the
 [resource contract](03a-extractor-efficiency.md#state-restoration-resource-contract).
@@ -391,8 +396,12 @@ identities. It can be bridged to operational-machine prefixes without identifyin
 
 Round-by-round state is indexed by full concrete prefixes; public projection is a separate view.
 Available sources grow under prefix extension, and no prefix receives future resources. Both
-Chiesa–Yogev-compatible whole-transcript notions and ArkLib's stronger edge-local witness notions
-are intended to coexist. The roadmap's implication proofs must state which notion they use and
+Chiesa-Yogev-compatible whole-message notions and WARP/ABF-style local witness-transport notions
+are intended to coexist, alongside their explicit native generalizations. They differ in access,
+timing, terminal laws and efficiency; no unconditional ordering is assumed. The
+[literature crosswalk](../kb/audits/interaction-literature-map.md) records these distinctions,
+including FICS/FACS tree extraction and VCVio's BGTZ interface. The roadmap's implication
+proofs must state which notion they use and
 which replay, entropy, and budget hypotheses support the `(B+r)` losses. Legacy formulations or
 archived proofs do not establish the corresponding interaction-layer world-backed theorems. A reversible
 strong claim-tree interface must remain distinguishable from the relaxed probabilistic endpoint.

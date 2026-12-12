@@ -296,7 +296,7 @@ theorem coeff_foldedWronskian_sum_natDegree {s : ℕ} (P : Fin s → F[X]) (ω :
   -- Expand det and take the coefficient at N = ∑ d j.
   unfold foldedWronskian
   rw [← hM, Matrix.det_apply]
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   -- For each σ, coeff (sign σ • ∏_a M(σa,a)) N  (sign σ : ℤˣ acts by units-smul).
   have hterm : ∀ σ : Equiv.Perm (Fin s),
       ((Equiv.Perm.sign σ) • (∏ a, M (σ a) a)).coeff (∑ j, d j)

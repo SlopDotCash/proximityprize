@@ -73,7 +73,7 @@ theorem perMNumerator_eval_neg_unmatched (A : Finset F) (cv : ColIdx → F) (tv 
           * ∏ a ∈ A.erase v, (a - v) := by
   classical
   unfold perMNumerator
-  rw [Polynomial.eval_sub, Polynomial.eval_finset_sum, Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_sub, Polynomial.eval_finsetSum, Polynomial.eval_finsetSum]
   -- The table sum dies entirely.
   have htable : ∑ r : Row,
       (Polynomial.C (m r) * ∏ a ∈ A.erase (tv r), (Polynomial.X + Polynomial.C a)).eval (-v)
@@ -204,7 +204,7 @@ theorem fracSum_eq_perMNumerator_div (A : Finset F) (cv : ColIdx → F) (tv : Ro
   rw [hcols, htbl, div_sub_div_same]
   congr 1
   unfold perMNumerator
-  rw [Polynomial.eval_sub, Polynomial.eval_finset_sum, Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_sub, Polynomial.eval_finsetSum, Polynomial.eval_finsetSum]
   congr 1
   · refine Finset.sum_congr rfl (fun idx _ => ?_)
     rw [Polynomial.eval_prod]

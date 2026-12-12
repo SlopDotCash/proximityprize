@@ -70,7 +70,7 @@ This is the term-by-term content of `Lagrange.interpolate_eq_sum`. -/
 theorem coeff_interpolate_top (hvs : Set.InjOn v s) :
     (Lagrange.interpolate s v r).coeff (#s - 1) = dividedDifference s v r := by
   classical
-  rw [Lagrange.interpolate_eq_sum, finset_sum_coeff, dividedDifference]
+  rw [Lagrange.interpolate_eq_sum, finsetSum_coeff, dividedDifference]
   refine Finset.sum_congr rfl (fun i hi => ?_)
   -- Each term: `C c * ∏_{j ≠ i}(X - C (v j))`, monic of degree `#s − 1`.
   rw [coeff_C_mul]
@@ -79,7 +79,7 @@ theorem coeff_interpolate_top (hvs : Set.InjOn v s) :
   have hcard : #(s.erase i) = #s - 1 := Finset.card_erase_of_mem hi
   have hmon : (∏ j ∈ s.erase i, (X - C (v j))).Monic := monic_prod_X_sub_C v (s.erase i)
   have hdeg : (∏ j ∈ s.erase i, (X - C (v j))).natDegree = #s - 1 := by
-    rw [natDegree_finset_prod_X_sub_C_eq_card, hcard]
+    rw [natDegree_finsetProd_X_sub_C_eq_card, hcard]
   have hcoeff : (∏ j ∈ s.erase i, (X - C (v j))).coeff (#s - 1) = 1 := by
     have := hmon.coeff_natDegree
     rwa [hdeg] at this

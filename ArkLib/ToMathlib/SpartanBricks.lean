@@ -972,7 +972,7 @@ brittle size normal form. -/
 -- `sorry`.
 
 def composedPIOPResidual : Prop :=
-  ∃ (N : ℕ) (pSpecC : ProtocolSpec N) (_ : ∀ i, OracleInterface.{0, 0} (pSpecC.Message i))
+  ∃ (N : ℕ) (pSpecC : ProtocolSpec N) (_ : ∀ i, OracleInterface (pSpecC.Message i))
     (_ : ∀ i, SampleableType (pSpecC.Challenge i)),
     Nonempty (OracleReduction oSpec
       (Statement R pp) (OracleStatement R pp) (Witness R pp)
@@ -989,7 +989,7 @@ append keystone (see the historical comment block above); that construction now 
 construction obligation, with no probabilistic or relational content. -/
 theorem composedPIOPResidual_of_reduction
     {N : ℕ} {pSpecC : ProtocolSpec N}
-    [∀ i, OracleInterface.{0, 0} (pSpecC.Message i)] [∀ i, SampleableType (pSpecC.Challenge i)]
+    [∀ i, OracleInterface (pSpecC.Message i)] [∀ i, SampleableType (pSpecC.Challenge i)]
     (Rc : OracleReduction oSpec
       (Statement R pp) (OracleStatement R pp) (Witness R pp)
       (FinalStatement R pp) (FinalOracleStatement R pp) Unit pSpecC) :
@@ -1001,7 +1001,7 @@ composition obligation as `composedPIOPResidual`, but with the real terminal `Ch
 the output statement carries the second-sum-check target value alongside the final Spartan context,
 so the final predicate can check `target = expected(r_x,r_y,A,B,C,Z)`. -/
 def composedPIOPWithClaimResidual : Prop :=
-  ∃ (N : ℕ) (pSpecC : ProtocolSpec N) (_ : ∀ i, OracleInterface.{0, 0} (pSpecC.Message i))
+  ∃ (N : ℕ) (pSpecC : ProtocolSpec N) (_ : ∀ i, OracleInterface (pSpecC.Message i))
     (_ : ∀ i, SampleableType (pSpecC.Challenge i)),
     Nonempty (OracleReduction oSpec
       (Statement R pp) (OracleStatement R pp) (Witness R pp)
@@ -1014,7 +1014,7 @@ for the terminal `CheckClaim` that carries the second-sum-check target. Same con
 obligation, target-carrying final context. -/
 theorem composedPIOPWithClaimResidual_of_reduction
     {N : ℕ} {pSpecC : ProtocolSpec N}
-    [∀ i, OracleInterface.{0, 0} (pSpecC.Message i)] [∀ i, SampleableType (pSpecC.Challenge i)]
+    [∀ i, OracleInterface (pSpecC.Message i)] [∀ i, SampleableType (pSpecC.Challenge i)]
     (Rc : OracleReduction oSpec
       (Statement R pp) (OracleStatement R pp) (Witness R pp)
       (FinalClaimStatement R pp) (FinalOracleStatement R pp) Unit pSpecC) :

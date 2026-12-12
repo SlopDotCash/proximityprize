@@ -90,7 +90,7 @@ theorem cyclo_noRelation [CharZero K] {n : ℕ} (hn : 0 < n) {ζ : K}
   -- coefficient extraction: `coeff p (i:ℕ) = g i`
   have hcoeff : ∀ i : Fin N, p.coeff (i : ℕ) = g i := by
     intro i
-    rw [hp, Polynomial.finset_sum_coeff]
+    rw [hp, Polynomial.finsetSum_coeff]
     rw [Finset.sum_eq_single i]
     · simp
     · intro b _ hb

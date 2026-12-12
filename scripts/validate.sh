@@ -149,7 +149,16 @@ echo "# Running computable Sumcheck runtime checks"
 
 echo ""
 echo "# Running measured FRI extractor runtime checks"
+# Native PLONK and interpreter tests use the new protocol blocks.
 ./scripts/lake-locked.sh exe fri-extractor-runtime
+./scripts/lake-locked.sh exe plonk-runtime
+./scripts/test-universe-rule.sh
+./scripts/lake-locked.sh exe universe-rule
+while IFS= read -r -d '' client; do
+  if grep -q '^def main\b' "$client"; then
+    lake env lean --run "$client"
+  fi
+done < <(git ls-files -z 'ArkLib/Tests/*.lean')
 
 # CI gate 3: flagship theorems depend only on the standard axioms, and every
 # axiom of an audited library or research module is a pinned residual. Build every
@@ -198,7 +207,8 @@ fi
 if (( run_docs )); then
   echo ""
   echo "# Building API docs"
-  DISABLE_EQUATIONS=1 ./scripts/lake-locked.sh build ArkLib:docs
+  ./scripts/prepare-docbuild.sh
+  DISABLE_EQUATIONS=1 ./scripts/lake-locked.sh -d docbuild build ArkLib:docs
 fi
 
 if (( run_site )); then

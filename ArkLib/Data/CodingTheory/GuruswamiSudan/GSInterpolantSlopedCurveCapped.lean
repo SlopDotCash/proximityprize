@@ -86,7 +86,7 @@ theorem zVecCapped_coeff_fin {L k D W : ℕ}
     (p : weigthBoundIndices k D) (c : Fin (W - (L - 1) * p.1.2 + 1)) :
     (zVecCapped L k D W x p).coeff (c : ℕ) = x ⟨p, c⟩ := by
   unfold zVecCapped
-  rw [Polynomial.finset_sum_coeff, Finset.sum_eq_single c]
+  rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single c]
   · rw [Polynomial.coeff_monomial, if_pos rfl]
   · intro b _ hne
     rw [Polynomial.coeff_monomial, if_neg fun hc => hne (Fin.ext hc)]
@@ -278,7 +278,7 @@ theorem gs_existence_sloped_curve_capped {n L : ℕ} (k m D W : ℕ) (ωs : Fin 
   have hcoeff : ∀ a b : ℕ, ((Q₀.coeff b).coeff a) =
       if h : (a, b) ∈ weigthBoundIndices k D then c' ⟨(a, b), h⟩ else 0 := by
     intro a b
-    rw [hQ₀, Polynomial.finset_sum_coeff]
+    rw [hQ₀, Polynomial.finsetSum_coeff]
     have hterm : ∀ p : weigthBoundIndices k D,
         ((Polynomial.monomial p.1.2 (Polynomial.monomial p.1.1 (c' p))).coeff b).coeff a =
           if p.1 = (a, b) then c' p else 0 := by
@@ -296,7 +296,7 @@ theorem gs_existence_sloped_curve_capped {n L : ℕ} (k m D W : ℕ) (ωs : Fin 
         = ∑ p : weigthBoundIndices k D,
             ((Polynomial.monomial p.1.2 (Polynomial.monomial p.1.1 (c' p))).coeff
               b).coeff a := by
-          rw [Polynomial.finset_sum_coeff]
+          rw [Polynomial.finsetSum_coeff]
       _ = ∑ p : weigthBoundIndices k D, if p.1 = (a, b) then c' p else 0 :=
           Finset.sum_congr rfl fun p _ => hterm p
       _ = if h : (a, b) ∈ weigthBoundIndices k D then c' ⟨(a, b), h⟩ else 0 := by

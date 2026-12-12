@@ -83,7 +83,7 @@ lemma indicatorPoly_coeff {n : ℕ} [NeZero n] (S : Finset (ZMod n)) (m : ℕ) :
     (indicatorPoly S).coeff m
       = if ((m : ZMod n) ∈ S ∧ m < n) then 1 else 0 := by
   classical
-  rw [indicatorPoly, finset_sum_coeff]
+  rw [indicatorPoly, finsetSum_coeff]
   by_cases hm : m < n
   · by_cases hmem : ((m : ZMod n)) ∈ S
     · rw [if_pos ⟨hmem, hm⟩]

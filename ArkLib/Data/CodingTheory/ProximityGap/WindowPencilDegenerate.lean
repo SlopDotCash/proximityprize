@@ -228,7 +228,7 @@ theorem recSquare_eval_kernel (j w : ℕ)
     (recSquarePoly_mulVec_adjugate dom ℓ₀ ℓ₁ R₀ R₁ j w τ hdeg0 c) a
   have heval := congrArg (Polynomial.eval γ) hker
   rw [Matrix.mulVec, dotProduct] at heval ⊢
-  rw [eval_finset_sum] at heval
+  rw [eval_finsetSum] at heval
   rw [Pi.zero_apply, eval_zero] at heval
   rw [Pi.zero_apply]
   rw [← heval]
@@ -623,8 +623,8 @@ theorem window_degenerate_count (hk : 1 ≤ k)
     -- detU(γ) · ZT(x) = u cs · family(x)(γ)
     have hcomb : detU.eval γ * ZT.eval (dom i)
         = u cs * (kernelFamilyAt dom ℓ₀ ℓ₁ R₀ R₁ j w τ c₀ cs (dom i)).eval γ := by
-      rw [← hrecZ, recZ, eval_finset_sum, Finset.mul_sum]
-      rw [kernelFamilyAt, eval_finset_sum, Finset.mul_sum]
+      rw [← hrecZ, recZ, eval_finsetSum, Finset.mul_sum]
+      rw [kernelFamilyAt, eval_finsetSum, Finset.mul_sum]
       refine Finset.sum_congr rfl fun s _ => ?_
       rw [eval_mul, eval_C, eval_pow, eval_X, eval_mul, eval_C]
       have := hspan (Sum.inr s)

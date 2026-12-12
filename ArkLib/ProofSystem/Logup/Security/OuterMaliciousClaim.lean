@@ -137,10 +137,10 @@ theorem kernelMLEPoly_totalDegree_le (values : Hypercube n → F) :
     (kernelMLEPoly values).totalDegree ≤ n := by
   classical
   unfold kernelMLEPoly
-  refine le_trans (MvPolynomial.totalDegree_finset_sum _ _) (Finset.sup_le fun u _ => ?_)
+  refine le_trans (MvPolynomial.totalDegree_finsetSum _ _) (Finset.sup_le fun u _ => ?_)
   refine le_trans (MvPolynomial.totalDegree_mul _ _) ?_
   rw [MvPolynomial.totalDegree_C, zero_add]
-  refine le_trans (MvPolynomial.totalDegree_finset_prod _ _) ?_
+  refine le_trans (MvPolynomial.totalDegree_finsetProd _ _) ?_
   calc (∑ j : Fin n,
         (1 + MvPolynomial.C (bitToSign F (u j)) * MvPolynomial.X j).totalDegree)
       ≤ ∑ _j : Fin n, 1 := by
@@ -224,7 +224,7 @@ theorem card_filter_affineZero_mul_card_le (S₀ : F) (c : Fin K → F)
     refine le_trans (MvPolynomial.totalDegree_add _ _) (max_le ?_ ?_)
     · rw [MvPolynomial.totalDegree_C]
       exact Nat.zero_le 1
-    · refine le_trans (MvPolynomial.totalDegree_finset_sum _ _)
+    · refine le_trans (MvPolynomial.totalDegree_finsetSum _ _)
         (Finset.sup_le fun k _ => ?_)
       refine le_trans (MvPolynomial.totalDegree_mul _ _) ?_
       rw [MvPolynomial.totalDegree_C, zero_add]
@@ -511,7 +511,7 @@ theorem clearedNumerator_ne_zero (stmt : StmtIn F n M) (oStmt : ∀ i, OStmtIn F
   have heval : (clearedNumerator oStmt mult).eval (-a₀) = 0 := by
     rw [h0, Polynomial.eval_zero]
   unfold clearedNumerator at heval
-  rw [Polynomial.eval_sub, Polynomial.eval_finset_sum, Polynomial.eval_finset_sum] at heval
+  rw [Polynomial.eval_sub, Polynomial.eval_finsetSum, Polynomial.eval_finsetSum] at heval
   -- The multiplicity terms all vanish at `-a₀`.
   have hm0 : (∑ u : Hypercube n, (Polynomial.C (evalOnHypercube mult u) *
       ∏ v ∈ (poleValues oStmt).erase (evalOnHypercube (tableOracle oStmt) u),
@@ -569,7 +569,7 @@ theorem clearedNumerator_eval_nonpole (oStmt : ∀ i, OStmtIn F n M i)
     rw [← Finset.mul_prod_erase (poleValues oStmt) (fun v => x + v) hw]
     rw [mul_comm, mul_div_assoc, div_self (hx w hw), mul_one]
   unfold clearedNumerator
-  rw [Polynomial.eval_sub, Polynomial.eval_finset_sum, Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_sub, Polynomial.eval_finsetSum, Polynomial.eval_finsetSum]
   rw [mul_sub]
   congr 1
   · rw [Finset.mul_sum]

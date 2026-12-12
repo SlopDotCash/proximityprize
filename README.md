@@ -109,10 +109,10 @@ does not by itself prove a theorem about the other.
 
 - The **legacy layer**, [`ArkLib/OracleReduction/`](ArkLib/OracleReduction/), is the original
   formalization, in which an IOR is an `OracleReduction`.
-- The **interaction layer**, [`ArkLib/Interaction/`](ArkLib/Interaction/), represents a protocol
-  as an interaction tree, built on the polynomial functors and interaction trees of
+- The **interaction layer**, [`ArkLib/Interactive/`](ArkLib/Interactive/), represents
+  a protocol as an interaction tree, built on the polynomial functors and interaction trees of
   [PolyFun](https://github.com/Verified-zkEVM/PolyFun). It avoids the legacy layer's limitations
-  and can express more protocols, in particular protocols whose shape depends on earlier
+  and can express more protocols, in particular protocols whose protocol spec depends on earlier
   messages. It is meant to replace the legacy layer.
 
 [docs/project/roadmap.md](docs/project/roadmap.md#priority-replace-the-legacy-layer) records what each layer formalizes and
@@ -120,10 +120,11 @@ how far the migration has progressed. [Current status](docs/design/00-current-st
 interaction layer's implemented interfaces and remaining gaps, and the
 [design documents](docs/design/README.md) specify it.
 
-The legacy layer has structural limits that the interaction layer removes: the protocol shape is
-fixed in advance, provers are round-indexed state machines composed with casts, the verifier acts
-only after the interaction, oracles must be concrete data, the verifier's result has a single
-failure case, and composition needs a bound from every oracle state.
+The legacy layer has structural limits that the interaction layer removes: the protocol spec is
+fixed in advance, provers are round-indexed state machines composed with casts, oracles must be
+concrete data, and composition needs a bound from every oracle state. Two limits remain in part:
+the interaction layer's verifier also decides only after the interaction, and its verdict is also
+an `Option`, though rejection stays separate from a failure of the oracle computation.
 [Limitations of the legacy layer](docs/design/legacy-layer-limitations.md) explains each one and
 what the interaction layer does instead.
 
@@ -150,13 +151,19 @@ results, their limitations, and the remaining proof obligations. Source lives in
 
 Around the core:
 
-- [`ArkLib/OracleReduction/`](ArkLib/OracleReduction/) and [`ArkLib/Interaction/`](ArkLib/Interaction/)
+- [`ArkLib/OracleReduction/`](ArkLib/OracleReduction/) and
+  [`ArkLib/Interactive/`](ArkLib/Interactive/)
   hold the [two layers](#two-layers).
 - [`ArkLib/ProofSystem/`](ArkLib/ProofSystem/) holds protocols and reusable protocol components.
+- [`ArkLib/OracleReduction/InteractiveProof/`](ArkLib/OracleReduction/InteractiveProof/) holds public-coin interactive-proof
+  security, currently using the legacy protocol representation.
+- [`ArkLib/NonInteractiveArgument/`](ArkLib/NonInteractiveArgument/) holds protocol-independent NARG interfaces and security games.
+  [`ArkLib/OracleReduction/NARG/`](ArkLib/OracleReduction/NARG/) connects them to legacy non-interactive reductions
+  (`Adapter.lean`) and holds the canonical Fiat–Shamir transform (`FiatShamir/`).
+- [`ArkLib/Security/`](ArkLib/Security/) holds shared game execution and private-coin operations that depend on neither interaction layer.
 - [`ArkLib/Commitments/`](ArkLib/Commitments/) holds commitment schemes and opening arguments.
 - [`ArkLib/Data/`](ArkLib/Data/) holds supporting mathematics: coding theory, proximity gaps,
   polynomials and probability.
-- [`ArkLib/AGM/`](ArkLib/AGM/) holds algebraic group model representations.
 - [`ArkLib/ToCompPoly/`](ArkLib/ToCompPoly/) and [`ArkLib/ToMathlib/`](ArkLib/ToMathlib/) hold
   local bridges to, and extensions of, ArkLib's dependencies.
 - [`ArkLib/Tests/`](ArkLib/Tests/) holds compile-time acceptance tests.
@@ -219,12 +226,9 @@ Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for the
 style and naming, and [AGENTS.md](AGENTS.md) for the one-screen guide to the repository. Open
 downstream tasks are in the [issue tracker](https://github.com/SlopDotCash/proximityprize/issues).
 
-No admitted proof may merge into `main`. The only admitted statements in the library are
-*solicited proofs*: true, faithfully stated external results whose research-sized proofs are open
-for contributors. They are listed in
-[`scripts/axiom_baseline.json`](scripts/axiom_baseline.json) and tracked in
-[issue #1352](https://github.com/Verified-zkEVM/ArkLib/issues/1352); no other declaration may
-depend on them.
+No admitted proof may merge into `main`: every declaration in the library depends only on
+`propext`, `Classical.choice` and `Quot.sound`. A result whose proof is still open is tracked as
+an issue until it is proved.
 
 To discuss larger contributions, open an issue or contact
 [the maintainers](mailto:qvd@andrew.cmu.edu).
@@ -237,3 +241,6 @@ toolchain changes on `main`.
 ## License
 
 ArkLib is licensed under the [Apache License 2.0](LICENSE).
+Contributors keep the copyright in their contributions. "ArkLib Contributors" in file headers
+means the people and organizations recorded in the Git history; see
+[contribution policy](CONTRIBUTING.md).

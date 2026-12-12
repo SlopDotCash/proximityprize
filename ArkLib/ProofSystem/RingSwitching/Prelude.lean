@@ -1327,7 +1327,7 @@ theorem roundPoly_eval_eq_sum_cons {k : ℕ} {ι : Type*} (S : Finset ι) (pt : 
     (H : MvPolynomial (Fin (k + 1)) L) (r' : L) :
     Polynomial.eval r' (∑ x ∈ S, Polynomial.map (eval (pt x)) (finSuccEquivNth L 0 H))
       = ∑ x ∈ S, eval (Fin.cons r' (pt x)) H := by
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [← eval_eq_eval_mv_eval_finSuccEquivNth, Fin.insertNth_zero']
 
@@ -1337,7 +1337,7 @@ theorem roundPoly_eval_eq_sum_snoc {k : ℕ} {ι : Type*} (S : Finset ι) (pt : 
     (H : MvPolynomial (Fin (k + 1)) L) (r' : L) :
     Polynomial.eval r' (∑ x ∈ S, Polynomial.map (eval (pt x)) (finSuccEquivNth L (Fin.last k) H))
       = ∑ x ∈ S, eval (Fin.snoc (pt x) r') H := by
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [← eval_eq_eval_mv_eval_finSuccEquivNth, Fin.insertNth_last']
 

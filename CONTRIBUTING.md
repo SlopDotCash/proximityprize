@@ -78,6 +78,41 @@ The description should include:
 * Contrast with previous behavior.
 * References to issues (e.g., `Closes #123`).
 
+### Writing
+
+The [writing guide](docs/wiki/writing.md) offers advice for documentation, docstrings, comments,
+commit messages, PR and issue text, and review comments. Use it to improve clarity and precision.
+Leave clear, correct text alone, even if it does not follow a rule or the checker reports it.
+
+Use the [writing workflow](docs/skills/write-technical-prose.md) when drafting or revising prose.
+Keep claims, hypotheses, uncertainty, requirement strength, and established technical terminology
+intact. Compare a revised paragraph with the original in context. The vocabulary helps resolve
+ambiguity; it does not prohibit other meanings when their context is clear.
+
+### Statement Correctness
+
+A build cannot find a wrong statement, and a proof of a wrong statement has no value. Before you
+request a merge, do these checks on each headline definition and theorem:
+
+1. Compare the statement with its source. Record each difference in the description and in the
+   paper page of the [knowledge base](docs/kb/README.md).
+2. Make sure that the hypotheses can all be true at the same time. An acceptance test in
+   `ArkLib/Tests/` gives the evidence.
+3. Check that the conclusion expresses the intended restriction. For an error bound, give permitted
+   parameters where it is below one. If a predicate must reject some inputs, include a rejected
+   case.
+4. Make sure that a definition has no degenerate case that hides an error. Examples are an
+   `else True` branch and an empty relation.
+5. Make sure that each hypothesis is necessary, or say in the docstring why it stays.
+6. Try `trivial`, `simp`, `decide`, `aesop`, and `exact?` on each headline theorem, and read each
+   proof that you get. A proof by the theorem itself, or by a lemma that the pull request adds for
+   it, gives no evidence. If a proof does not use the main hypotheses or lemmas, the statement is
+   probably too weak. A proof by an existing library theorem shows a possible reuse, not a weak
+   statement.
+
+An admitted statement must be true. A false admitted statement lets a proof derive any claim. Before
+you admit a statement, check small cases or try to find a counterexample.
+
 ### Review and Merge Readiness
 
 A PR may be opened for review with unfinished proofs, provided its remaining admissions and

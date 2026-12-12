@@ -862,7 +862,7 @@ theorem fiatShamirAdversary_runCollapse
   rw [Reduction.run_of_prover_first
     (pSpec := Reduction.FiatShamirProtocolSpec (pSpec := pSpec))]
   unfold fiatShamirAdversaryExecution
-  simp only [Verifier.fiatShamir, Verifier.run,
+  simp only [Verifier.fiatShamir, Verifier.verifyFiatShamir, Verifier.run,
     liftComp_eq_liftM, bind_assoc, pure_bind, monadLift_bind, monadLift_pure, map_bind,
     bind_pure_comp, liftM_map, liftM_optionT_combined, bind_map_left,
     monadLift_optionT_lift_run_map_getM]
@@ -945,7 +945,9 @@ theorem fiatShamir_soundnessTransferResidual_canonical
     StateT.run_bind, StateT.run_map, liftM_eq_monadLift,
     Prover.StateRestoration.srSoundnessGame_soundnessOfFiatShamirProver,
     Verifier.fiatShamir_verify_eq,
-    Reduction.fiatShamir, Prover.fiatShamir, Verifier.fiatShamir,
+    Reduction.fiatShamir_eq_components, Prover.fiatShamir,
+    Prover.fiatShamirWithContext, Prover.compileFiatShamirWith, CanonicalFS.compileProof,
+    ProtocolSpec.MessagesUpTo.toMessages, id_eq, Verifier.fiatShamir, Verifier.verifyFiatShamir,
     Reduction.run, Prover.run, Prover.runToRound, Prover.processRound]
   simp only [optionT_lift_oracleComp_run, optionT_monadLift_run, monadLift_self, simulateQ_map, simulateQ_bind,
     simulateQ_pure, StateT.run'_eq, StateT.run_bind, StateT.run_map,

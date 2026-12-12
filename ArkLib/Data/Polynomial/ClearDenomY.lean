@@ -39,10 +39,10 @@ lemma evalEval_clearDenomY (W : F[X]) {e : ℕ} {P : F[X][Y]}
     rw [show Polynomial.eval (Polynomial.C y) P =
         ∑ i ∈ Finset.range (P.natDegree + 1), P.coeff i * (Polynomial.C y) ^ i by
       exact Polynomial.eval_eq_sum_range (x := Polynomial.C y)]
-    simp only [Polynomial.eval_finset_sum, Polynomial.eval_mul, Polynomial.eval_pow,
+    simp only [Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_pow,
       Polynomial.eval_C]
   rw [clearDenomY]
-  simp only [Polynomial.evalEval_finset_sum, Polynomial.evalEval_mul, Polynomial.evalEval_C,
+  simp only [Polynomial.evalEval_finsetSum, Polynomial.evalEval_mul, Polynomial.evalEval_C,
     Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.evalEval_pow, Polynomial.evalEval_X]
   rw [hEvalP, Finset.mul_sum]
   refine Finset.sum_congr rfl ?_

@@ -93,7 +93,7 @@ theorem sum_C_coeff_mul_X_pow_eq {N : ℕ} {p : F[X]}
     (hp : ∀ j, N ≤ j → p.coeff j = 0) :
     (∑ t : Fin N, C (p.coeff (t : ℕ)) * X ^ (t : ℕ)) = p := by
   ext j
-  rw [finset_sum_coeff]
+  rw [finsetSum_coeff]
   by_cases hj : j < N
   · rw [Finset.sum_eq_single (⟨j, hj⟩ : Fin N)]
     · rw [coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one]
@@ -134,7 +134,7 @@ theorem wzPoly_zero {n k w : ℕ} : wzPoly (n := n) (k := k) (w := w) (0 : WCol 
 theorem coeff_mul_blockSum {N : ℕ} (A : F[X]) (c : Fin N → F) (r : ℕ) :
     (A * ∑ t : Fin N, C (c t) * X ^ (t : ℕ)).coeff r
       = ∑ t : Fin N, c t * (A * X ^ (t : ℕ)).coeff r := by
-  rw [Finset.mul_sum, finset_sum_coeff]
+  rw [Finset.mul_sum, finsetSum_coeff]
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [show A * (C (c t) * X ^ (t : ℕ)) = C (c t) * (A * X ^ (t : ℕ)) by ring,
     coeff_C_mul]

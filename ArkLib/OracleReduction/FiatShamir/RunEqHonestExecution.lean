@@ -51,7 +51,9 @@ theorem fiatShamir_run_eq_honestExecution_holds
   unfold fiatShamir_run_eq_honestExecution
   rw [fiatShamir_run_eq_oneMessage]
   unfold fiatShamirHonestExecution
-  simp only [Reduction.fiatShamir, Prover.fiatShamir, Verifier.fiatShamir, Verifier.run,
+  simp only [Reduction.fiatShamir_eq_components, Prover.fiatShamir,
+    Prover.fiatShamirWithContext, Prover.compileFiatShamirWith, CanonicalFS.compileProof,
+    ProtocolSpec.MessagesUpTo.toMessages, id_eq, Verifier.fiatShamir, Verifier.verifyFiatShamir, Verifier.run,
     fiatShamir_sendMessage_eq_raw, Verifier.fiatShamir_verify_eq,
     liftM_bind, liftM_pure, bind_assoc, pure_bind, OptionT.run_bind]
   simp only [OptionT.liftM_run_getM_bind, lift_run_elim, Option.elimM, liftM_bind,

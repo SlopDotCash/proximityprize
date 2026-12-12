@@ -143,7 +143,7 @@ theorem curveCoeffPolys_of_curveFamily {k deg : ℕ} {good : Finset F} {P : F �
           exact Nat.mul_le_mul_left t (le_of_eq (Polynomial.natDegree_X_sub_C x₀))
       _ ≤ k := by omega
   · intro z hz
-    rw [hPz z hz, Polynomial.finset_sum_coeff, Polynomial.eval_finset_sum]
+    rw [hPz z hz, Polynomial.finsetSum_coeff, Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [Polynomial.coeff_smul, smul_eq_mul, Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_pow, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]

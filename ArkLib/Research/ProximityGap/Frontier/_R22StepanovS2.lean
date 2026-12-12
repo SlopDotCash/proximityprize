@@ -79,7 +79,7 @@ theorem cast_choose_prime_pow_mul_eq_zero {F : Type*} [Field F] {p : ℕ} (hp : 
     coeff_one_add_X_pow F (p ^ μ * j) k
   have hR : (((1 : F[X]) + X ^ p ^ μ) ^ j).coeff k = 0 := by
     rw [add_pow]
-    rw [finset_sum_coeff]
+    rw [finsetSum_coeff]
     refine Finset.sum_eq_zero fun i _ => ?_
     rw [one_pow, one_mul, ← C_eq_natCast, mul_comm, ← pow_mul, coeff_C_mul, coeff_X_pow]
     have hne : p ^ μ * (j - i) ≠ k := by
@@ -206,7 +206,7 @@ theorem polyOf_natDegree_le (D : ℕ) (c : Fin (D + 1) → F) : (polyOf D c).nat
 omit [Fintype F] [DecidableEq F] in
 theorem polyOf_coeff (D : ℕ) (c : Fin (D + 1) → F) (i : Fin (D + 1)) :
     (polyOf D c).coeff (i : ℕ) = c i := by
-  rw [polyOf, finset_sum_coeff]
+  rw [polyOf, finsetSum_coeff]
   rw [Finset.sum_eq_single i]
   · rw [coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one]
   · intro b _ hb
@@ -365,7 +365,7 @@ theorem eval_hasseDeriv_auxP {F : Type*} [Field F] [Fintype F] [DecidableEq F] (
     (s : F) (hse : ((cubic u v).eval s) ^ e = 1) :
     (hasseDeriv k (auxP u v (Fintype.card F) m e J D x)).eval s
       = ((cubic u v).eval s) ^ (m - k) * (redWitness u v m e J D k x).eval s := by
-  rw [auxP, map_sum, eval_finset_sum, redWitness, eval_finset_sum, Finset.mul_sum]
+  rw [auxP, map_sum, eval_finsetSum, redWitness, eval_finsetSum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   set f := cubic u v with hf
   set Pa := polyOf D (fun i => x.1 (j, i)) with hPa
@@ -402,7 +402,7 @@ noncomputable def liftY {J : ℕ} (g : Fin J → F[X]) : Polynomial (Polynomial 
 omit [Fintype F] [DecidableEq F] in
 theorem liftY_coeff {J : ℕ} (g : Fin J → F[X]) (n : ℕ) :
     (liftY g).coeff n = if h : n < J then g ⟨n, h⟩ else 0 := by
-  rw [liftY, finset_sum_coeff]
+  rw [liftY, finsetSum_coeff]
   by_cases h : n < J
   · rw [dif_pos h, Finset.sum_eq_single (⟨n, h⟩ : Fin J)]
     · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]

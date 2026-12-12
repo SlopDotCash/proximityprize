@@ -114,12 +114,12 @@ lemma totalDegree_vdmX_le (h : ℕ) :
     (vdmX (F := F) h).totalDegree ≤ h.choose 2 := by
   classical
   rw [vdmX_eq_prod]
-  refine (totalDegree_finset_prod _ _).trans ?_
+  refine (totalDegree_finsetProd _ _).trans ?_
   have hstep : ∀ i : Fin h,
       (∏ j ∈ Finset.Ioi i, (X j - X i : MvPolynomial (Fin h) F)).totalDegree
         ≤ (Finset.Ioi i).card := by
     intro i
-    refine (totalDegree_finset_prod _ _).trans ?_
+    refine (totalDegree_finsetProd _ _).trans ?_
     calc ∑ j ∈ Finset.Ioi i, (X j - X i : MvPolynomial (Fin h) F).totalDegree
         ≤ ∑ _j ∈ Finset.Ioi i, 1 := by
           apply Finset.sum_le_sum
@@ -312,7 +312,7 @@ lemma totalDegree_ehQ_le (Cset : Finset F) :
   rw [ehQ]
   refine (totalDegree_mul _ _).trans ?_
   have h2 : (∏ c ∈ Cset, (ehY h - C c) : MvPolynomial (Fin h) F).totalDegree ≤ Cset.card := by
-    refine (totalDegree_finset_prod _ _).trans ?_
+    refine (totalDegree_finsetProd _ _).trans ?_
     calc ∑ c ∈ Cset, (ehY h - C c : MvPolynomial (Fin h) F).totalDegree
         ≤ ∑ _c ∈ Cset, 1 := by
           apply Finset.sum_le_sum

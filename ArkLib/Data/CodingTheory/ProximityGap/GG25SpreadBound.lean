@@ -102,7 +102,7 @@ lemma gdiff_zero_card_le {ℓ : ℕ} (u c : Fin (ℓ + 1) → ι → A) {i : ι}
   set P : F[X] := ∑ j : Fin (ℓ + 1), C (φ (u j i - c j i)) * X ^ (j : ℕ) with hP
   -- coefficient at `j₀` is `φ (dⱼ₀)`, nonzero ⇒ `P ≠ 0`
   have hcoeff : P.coeff (j₀ : ℕ) = φ (u j₀ i - c j₀ i) := by
-    rw [hP, finset_sum_coeff]
+    rw [hP, finsetSum_coeff]
     rw [Finset.sum_eq_single j₀]
     · rw [coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one]
     · intro j _ hj
@@ -126,7 +126,7 @@ lemma gdiff_zero_card_le {ℓ : ℕ} (u c : Fin (ℓ + 1) → ι → A) {i : ι}
     simp only [mem_filter, mem_univ, true_and] at hα
     rw [Multiset.mem_toFinset, mem_roots hPne, IsRoot.def]
     have hev : P.eval α = φ (gdiff u c i α) := by
-      rw [hP, gdiff, eval_finset_sum, map_sum]
+      rw [hP, gdiff, eval_finsetSum, map_sum]
       refine Finset.sum_congr rfl (fun j _ => ?_)
       rw [eval_mul, eval_C, eval_pow, eval_X, map_smul, smul_eq_mul]
       ring

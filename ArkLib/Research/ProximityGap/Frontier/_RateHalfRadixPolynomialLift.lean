@@ -36,7 +36,7 @@ noncomputable def radixLift (m : Nat) (Q : Fin m -> F[X]) : F[X] :=
 /-- Evaluation of the radix lift is the tensor/Vandermonde formula. -/
 theorem eval_radixLift (m : Nat) (Q : Fin m -> F[X]) (x : F) :
     (radixLift m Q).eval x = ∑ b : Fin m, x ^ (b : Nat) * (Q b).eval (x ^ m) := by
-  rw [radixLift, eval_finset_sum]
+  rw [radixLift, eval_finsetSum]
   apply Finset.sum_congr rfl
   intro b _
   simp only [eval_mul, eval_pow, eval_X, eval_comp]

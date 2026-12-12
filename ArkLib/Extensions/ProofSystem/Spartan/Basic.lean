@@ -123,8 +123,8 @@ abbrev OracleStatement.AfterSecondSumcheck : R1CS.MatrixIdx ⊕ R1CS.MatrixIdx �
 instance : ∀ i, OracleInterface (OracleStatement R pp i) :=
   fun i => {
     Query := (Fin pp.ℓ_m → R) × (Fin pp.ℓ_n → R)
-    toOC.spec := fun _ => R
-    toOC.impl := fun ⟨x, y⟩ => do return (← read).toMLE ⸨MvPolynomial.C ∘ x⸩ ⸨y⸩
+    spec := fun _ => R
+    answer := fun matrix ⟨x, y⟩ => matrix.toMLE ⸨MvPolynomial.C ∘ x⸩ ⸨y⸩
   }
 
 -- For the input witness, we define its oracle interface to be the polynomial evaluation oracle of
@@ -135,9 +135,8 @@ instance : ∀ i, OracleInterface (OracleStatement R pp i) :=
 -- an equivalence of types.
 instance : OracleInterface (Witness R pp) where
   Query := Fin pp.ℓ_w → R
-  toOC.spec := fun _ => R
-  toOC.impl := fun evalPoint => do
-    return (MvPolynomial.MLE ((← read) ∘ finFunctionFinEquiv)) ⸨evalPoint⸩
+  spec := fun _ => R
+  answer witness evalPoint := (MvPolynomial.MLE (witness ∘ finFunctionFinEquiv)) ⸨evalPoint⸩
 
 instance : ∀ i, OracleInterface (EvalClaim R i) := fun _ => default
 

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 -/
 
-import ArkLib.Interaction.Oracle.Security.StateRestorationBudget
+import ArkLib.Extensions.Interaction.Oracle.Restoration.Replay
 import VCVio.OracleComp.QueryTracking.RandomOracle.ExpectedFreshQueryInfinite
 
 /-!
@@ -38,7 +38,7 @@ abbrev RandomizedRestorationAdversary (Input Salt W : Type) (rounds : List Round
 def restorationQueries (Input Salt : Type) (rounds : List Round) :
     QueryImpl (oracleSpec Input Salt rounds)
       (OracleComp (unifSpec + oracleSpec Input Salt rounds)) :=
-  fun key => liftM ((unifSpec + oracleSpec Input Salt rounds).query (.inr key))
+  ⟨fun key => liftM ((unifSpec + oracleSpec Input Salt rounds).query (.inr key))⟩
 
 /-- Only restoration-oracle calls count as adversarial challenge queries. Private uniform samples
 use the other summand and are discarded by this projection. -/

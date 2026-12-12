@@ -153,7 +153,7 @@ theorem subsetSum_injective_of_isPrimitiveRoot [CharZero K]
   -- (b) coefficient extraction: `coeff p (i:ℕ) = g i`
   have hcoeff : ∀ i : Fin N, p.coeff (i : ℕ) = g i := by
     intro i
-    rw [hp, Polynomial.finset_sum_coeff]
+    rw [hp, Polynomial.finsetSum_coeff]
     rw [Finset.sum_eq_single i]
     · simp
     · intro b _ hb

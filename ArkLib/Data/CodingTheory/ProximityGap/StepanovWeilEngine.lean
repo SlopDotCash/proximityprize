@@ -152,7 +152,7 @@ theorem blockPoly_apply (ℓ A : ℕ) (b : Fin ℓ → Polynomial.degreeLT F (A 
 
 theorem blockPoly_coeff (ℓ A : ℕ) (b : Fin ℓ → Polynomial.degreeLT F (A + 1)) (i : Fin ℓ) :
     (blockPoly ℓ A b).coeff (i : ℕ) = (b i : Polynomial F) := by
-  rw [blockPoly_apply, finset_sum_coeff, Finset.sum_eq_single i]
+  rw [blockPoly_apply, finsetSum_coeff, Finset.sum_eq_single i]
   · rw [Polynomial.coeff_monomial, if_pos rfl]
   · intro j _ hj; rw [Polynomial.coeff_monomial, if_neg (fun h => hj (Fin.ext h))]
   · intro h; exact absurd (Finset.mem_univ i) h
@@ -170,7 +170,7 @@ theorem blockPoly_coeff_natDegree_le (ℓ A : ℕ) (b : Fin ℓ → Polynomial.d
     by_cases hz : (b ⟨i, hi⟩ : Polynomial F) = 0
     · rw [hz]; simp
     · have := (Polynomial.natDegree_lt_iff_degree_lt hz).mpr hb; omega
-  · rw [blockPoly_apply, finset_sum_coeff, Finset.sum_eq_zero]
+  · rw [blockPoly_apply, finsetSum_coeff, Finset.sum_eq_zero]
     · simp
     · intro j _; rw [Polynomial.coeff_monomial, if_neg (by intro h; omega)]
 

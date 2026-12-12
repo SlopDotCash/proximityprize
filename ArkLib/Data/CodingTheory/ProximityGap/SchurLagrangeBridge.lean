@@ -51,7 +51,7 @@ top-coefficient identity, the substrate of the Schur bridge. -/
 theorem interpolate_coeff_top (hvs : Set.InjOn v s) (r : ι → F) :
     (Lagrange.interpolate s v r).coeff (#s - 1)
       = ∑ i ∈ s, r i * (∏ j ∈ s.erase i, (v i - v j))⁻¹ := by
-  rw [Lagrange.interpolate_apply, finset_sum_coeff]
+  rw [Lagrange.interpolate_apply, finsetSum_coeff]
   refine Finset.sum_congr rfl fun i hi => ?_
   -- the basis polynomial `Lagrange.basis s v i` has natDegree `#s − 1`, so the coeff at `#s − 1`
   -- is its leading coefficient

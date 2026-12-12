@@ -417,7 +417,7 @@ omit [DecidableEq F] [DecidableEq (RatFunc F)] in
 lemma coeff_triCoeffsToPoly (box : Finset (ℕ × ℕ × ℕ)) (c : box → F) (p : box) :
     (((triCoeffsToPoly box c).coeff p.1.2.1).coeff p.1.1).coeff p.1.2.2 = c p := by
   unfold triCoeffsToPoly
-  rw [Polynomial.finset_sum_coeff, Polynomial.finset_sum_coeff, Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single p]
   · rw [coeff_triMonC, if_pos rfl]
   · intro q _ hq
@@ -636,7 +636,7 @@ lemma ZdegLE.mul {f g : F[Z][X][Y]} {d e : ℕ} (hf : ZdegLE f d) (hg : ZdegLE g
   classical
   intro i j
   rw [Polynomial.coeff_mul]
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   refine Polynomial.natDegree_sum_le_of_forall_le _ _ (fun p hp ↦ ?_)
   rw [Polynomial.coeff_mul]
   refine Polynomial.natDegree_sum_le_of_forall_le _ _ (fun q hq ↦ ?_)

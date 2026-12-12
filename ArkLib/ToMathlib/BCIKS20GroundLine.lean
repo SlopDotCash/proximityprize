@@ -86,7 +86,7 @@ lemma coeff_gammaTruncPoly (x₀ : F) (R : F[X][X][Y]) (hHyp : ClaimA2.Hypothese
     {k t : ℕ} (ht : t ≤ k) :
     (gammaTruncPoly H x₀ R hHyp k).coeff t = αGenuine H x₀ R hHyp t := by
   unfold gammaTruncPoly
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single t
     (fun i _ hit => by
       rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg (fun h => hit h.symm),
@@ -101,7 +101,7 @@ lemma eval_gammaTruncPoly (x₀ x : F) (R : F[X][X][Y]) (hHyp : ClaimA2.Hypothes
     (gammaTruncPoly H x₀ R hHyp k).eval (fieldTo𝕃 (x - x₀))
       = gammaEvalTrunc H x₀ x R hHyp k := by
   unfold gammaTruncPoly gammaEvalTrunc
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl (fun t _ => ?_)
   rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
 

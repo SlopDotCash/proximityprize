@@ -222,7 +222,7 @@ theorem exists_curve_tuple_of_window {k deg : ℕ} {domain : ι ↪ F} {δ : ℝ
     -- the curve evaluates to the fold at z
     have hcurve : (∑ j : Fin (k + 1), Polynomial.C (z ^ (j : ℕ)) *
         lagrangeCurve ν V j).eval (domain i) = ∑ j : Fin (k + 1), z ^ (j : ℕ) * u j i := by
-      rw [lagrangeCurve_eval ν hνinj V z, Polynomial.eval_finset_sum]
+      rw [lagrangeCurve_eval ν hνinj V z, Polynomial.eval_finsetSum]
       calc ∑ t : Fin (k + 1),
             (Polynomial.C ((Lagrange.basis Finset.univ ν t).eval z) * V t).eval (domain i)
           = ∑ t : Fin (k + 1), (Lagrange.basis Finset.univ ν t).eval z *

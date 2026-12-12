@@ -5,7 +5,7 @@ Shared declarations come from the canonical ArkLib modules.
 Checked-in source owns later API ports. Generate separate review candidates with:
 scripts/integration/extract_downstream_extensions.py --output-dir <directory>.
 -/
-import ArkLib.OracleReduction.OracleInterface
+import ArkLib.Relation.OracleInterface
 
 /-
 Copyright (c) 2024 ArkLib Contributors. All rights reserved.
@@ -45,17 +45,17 @@ open OracleComp OracleSpec OracleQuery
 
 namespace OracleInterface
 
-instance {ι : Type u} (v : ι → Type v) [O : ∀ i, OracleInterface (v i)]
+instance {ι : Type u} (v : ι → Type) [O : ∀ i, OracleInterface (v i)]
     [h : ∀ i q, DecidableEq ((O i).Response q)] :
     ∀ q, DecidableEq ([v]ₒ q)
   | ⟨i, q⟩ => h i q
 
-instance {ι : Type u} (v : ι → Type v) [O : ∀ i, OracleInterface (v i)]
+instance {ι : Type u} (v : ι → Type) [O : ∀ i, OracleInterface (v i)]
     [h : ∀ i q, Fintype ((O i).Response q)] :
     ∀ q, Fintype ([v]ₒ q)
   | ⟨i, q⟩ => h i q
 
-instance {ι : Type u} (v : ι → Type v) [O : ∀ i, OracleInterface (v i)]
+instance {ι : Type u} (v : ι → Type) [O : ∀ i, OracleInterface (v i)]
     [h : ∀ i q, Inhabited ((O i).Response q)] :
     ∀ q, Inhabited ([v]ₒ q)
   | ⟨i, q⟩ => h i q
@@ -87,7 +87,7 @@ section PolynomialDistance
 
 open Polynomial MvPolynomial OracleInterface Finset
 
-variable {R : Type*} [CommRing R] {d : ℕ} [Fintype R] [DecidableEq R] [IsDomain R]
+variable {R : Type} [CommRing R] {d : ℕ} [Fintype R] [DecidableEq R] [IsDomain R]
 
 omit [Fintype R] [DecidableEq R] [IsDomain R] in
 private lemma totalDegree_le_card_mul_of_degreeOf_le {σ : Type*} [Fintype σ]

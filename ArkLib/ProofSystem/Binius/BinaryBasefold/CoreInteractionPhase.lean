@@ -14,34 +14,35 @@ public import ArkLib.OracleReduction.Security.GuardedBridges
 
 The core interaction of the Binary Basefold evaluation IOP. Both parties hold the oracle `[f]`,
 the claimed sum `s` and the evaluation point `r = (r₀, …, r_{ℓ-1})`; the prover also holds the
-multilinear `t` with `f` its encoding, and writes `h(X) := eq̃(r, X) · t(X)`. Starting from
+multilinear `t` with `f` its encoding. For a public multilinear multiplier `A` from the context,
+the prover writes `h(X) := A(X) · t(X)`; an evaluation claim uses `A(X) = eq̃(r, X)`. Starting from
 `f⁽⁰⁾ := f` and `s₀ := s`, for each `i < ℓ` the prover sends the round polynomial `hᵢ(X)`, the
 verifier checks `sᵢ = hᵢ(0) + hᵢ(1)`, samples `r'ᵢ` and sets `sᵢ₊₁ := hᵢ(r'ᵢ)`, and the prover
 folds `f⁽ⁱ⁾` along `r'ᵢ`, committing the folded word whenever `ϑ ∣ i + 1 < ℓ`. Finally the prover
-sends the constant `c := f⁽ˡ⁾(0, …, 0)` and the verifier checks `s_ℓ = eq̃(r, r') · c`.
+sends the constant `c := f⁽ˡ⁾(0, …, 0)` and the verifier checks `s_ℓ = A(r') · c`, computing
+`A(r')` with the multiplier's evaluator.
 
 ## Main definitions and statements
 
 * `coreInteractionOracleVerifier`, `coreInteractionOracleReduction`: the sum-check-and-fold rounds
-  (`sumcheckFoldOracleVerifier`) followed by the final sum-check step, at the Binary Basefold
-  multiplier `multiplier`.
+  (`sumcheckFoldOracleVerifier`) followed by the final sum-check step, for a `Multiplier` over an
+  arbitrary context. `Opening` instantiates it with `evalMultiplier`; the unrolled FRI-Binius
+  protocol with the ring-switching multiplier.
 * `coreInteractionOracleReduction_perfectCompleteness`: perfect completeness from the strict round
   relation at round `0` to the strict final sum-check output relation.
 * `coreInteractionOracleVerifier_rbrKnowledgeSoundness`: round-by-round
   knowledge soundness from the round relation at round `0` to the final sum-check output
   relation, with error `coreInteractionOracleRbrKnowledgeError`; guarded by the checks of the
   sum-check-and-fold rounds (`sumcheckFoldOracleVerifierGuardedForm`).
-* `sumcheckFoldKnowledgeError_le`: the per-challenge errors of the sum-check-and-fold rounds sum
-  to at most `2ℓ / |L| + 2^(ℓ + 𝓡) / |L|`. Each challenge carries the Schwartz–Zippel term
-  `2 / |L|` and the fold bad-event term `|S⁽ᵏ⁾| / |L|` of its round, `k` the end of its block; the
-  bad-event terms add up to `(ϑ / |L|) · (|S⁽ᶿ⁾| + |S⁽²ᶿ⁾| + ⋯ + |S⁽ˡ⁾|)`, which the geometric
-  series bounds by `2^(ℓ + 𝓡) / |L|`.
+* `sumcheckFoldKnowledgeError_le`: the challenge errors sum to at most
+  `2ℓ / |L| + (ϑ / (2^ϑ - 1)) · 2^(ℓ + 𝓡) / |L|`. Each challenge pays `2 / |L|`
+  for sumcheck and `|S⁽ᵏ⁾| / |L|` for folding, where `k` is the end of its block.
 
 ## References
 
 * [Diamond, B.E. and Posen, J., *Polylogarithmic proofs for multilinears over binary towers*][DP24]
-  The core interaction is steps 1–3 of the evaluation IOP of Construction 4.12. The bad-event part
-  of `sumcheckFoldKnowledgeError_le` is the computation in the proof of Proposition 4.23.
+  The core interaction is steps 1–3 of the evaluation IOP of Construction 4.12. The folding term
+  in `sumcheckFoldKnowledgeError_le` comes from the geometric sum in Proposition 4.23.
 -/
 
 @[expose] public section
@@ -70,27 +71,29 @@ variable {𝓑 : Fin 2 ↪ L}
 variable [hdiv : Fact (ϑ ∣ ℓ)]
 
 section CoreInteractionPhaseReduction
+variable {Context : Type} (multiplier : Multiplier Context L ℓ)
 
 /-- The oracle verifier of the core interaction: the sum-check-and-fold rounds, then the final
 sum-check step. -/
 @[reducible]
 def coreInteractionOracleVerifier :
     OracleVerifier []ₒ
-      (Statement (L := L) (ℓ := ℓ) (SumcheckBaseContext L ℓ) 0)
+      (Statement (L := L) (ℓ := ℓ) Context 0)
       (OracleStatement 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) 0)
       (FinalSumcheckStatementOut (L := L) (ℓ := ℓ))
       (OracleStatement 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (Fin.last ℓ))
       (pSpecCoreInteraction 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)) :=
   OracleVerifier.append
     (sumcheckFoldOracleVerifier 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑)
-      (multpoly := multiplier))
-    (finalSumcheckVerifier 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑))
+      (multpoly := multiplier.polynomial))
+    (finalSumcheckVerifier 𝔽q β multiplier (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)
+      (𝓑 := 𝓑))
 
 /-- The oracle reduction of the core interaction. -/
 @[reducible]
 def coreInteractionOracleReduction :
     OracleReduction []ₒ
-      (Statement (L := L) (ℓ := ℓ) (SumcheckBaseContext L ℓ) 0)
+      (Statement (L := L) (ℓ := ℓ) Context 0)
       (OracleStatement 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) 0)
       (Witness (L := L) 𝔽q β (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (ℓ := ℓ) 0)
       (FinalSumcheckStatementOut (L := L) (ℓ := ℓ))
@@ -99,8 +102,9 @@ def coreInteractionOracleReduction :
       (pSpecCoreInteraction 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)) :=
   OracleReduction.append
     (sumcheckFoldOracleReduction 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑)
-      (multpoly := multiplier))
-    (finalSumcheckOracleReduction 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑))
+      (multpoly := multiplier.polynomial))
+    (finalSumcheckOracleReduction 𝔽q β multiplier (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)
+      (𝓑 := 𝓑))
 
 variable {σ : Type} {init : ProbComp σ} {impl : QueryImpl []ₒ (StateT σ ProbComp)}
 
@@ -110,19 +114,20 @@ the strict final sum-check output relation. -/
 theorem coreInteractionOracleReduction_perfectCompleteness :
     OracleReduction.perfectCompleteness
       (pSpec := pSpecCoreInteraction 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
-      (relIn := strictRoundRelation (multpoly := multiplier) 𝔽q β (ϑ := ϑ)
+      (relIn := strictRoundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0)
       (relOut := strictFinalSumcheckRelOut 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
-      (oracleReduction := coreInteractionOracleReduction 𝔽q β (ϑ := ϑ)
+      (oracleReduction := coreInteractionOracleReduction 𝔽q β multiplier (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑))
       (init := init) (impl := impl) :=
   OracleReduction.append_perfectCompleteness_of_guarded_verifiers _ _
     (sumcheckFoldOracleVerifierGuardedForm 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)
-      (𝓑 := 𝓑) (multpoly := multiplier))
-    (finalSumcheckVerifierGuardedForm 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑))
+      (𝓑 := 𝓑) (multpoly := multiplier.polynomial))
+    (finalSumcheckVerifierGuardedForm 𝔽q β multiplier (ϑ := ϑ)
+      (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑))
     (fun _ => Or.inl inferInstance)
     (sumcheckFoldOracleReduction_perfectCompleteness 𝔽q β)
-    (fun s => finalSumcheckOracleReduction_perfectCompleteness 𝔽q β (pure s) impl)
+    (fun s => finalSumcheckOracleReduction_perfectCompleteness 𝔽q β multiplier (pure s) impl)
 
 /-- The round-by-round knowledge error of the core interaction: that of the sum-check-and-fold
 rounds. The final sum-check step has no challenge. -/
@@ -137,18 +142,18 @@ omit [DecidableEq 𝔽q] in
 at round `0` to the final sum-check output relation, with error
 `coreInteractionOracleRbrKnowledgeError`. -/
 theorem coreInteractionOracleVerifier_rbrKnowledgeSoundness :
-    (coreInteractionOracleVerifier 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)
+    (coreInteractionOracleVerifier 𝔽q β multiplier (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)
       (𝓑 := 𝓑)).toVerifier.rbrKnowledgeSoundness init impl
-      (roundRelation (multpoly := multiplier) 𝔽q β (ϑ := ϑ)
+      (roundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0)
       (finalSumcheckRelOut 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
       (coreInteractionOracleRbrKnowledgeError 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate)) :=
   OracleVerifier.append_rbrKnowledgeSoundness_of_guarded_first _ _
     (sumcheckFoldOracleVerifierGuardedForm 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)
-      (𝓑 := 𝓑) (multpoly := multiplier))
+      (𝓑 := 𝓑) (multpoly := multiplier.polynomial))
     (sumcheckFoldOracleVerifier_rbrKnowledgeSoundness 𝔽q β)
-    (finalSumcheckOracleVerifier_rbrKnowledgeSoundness 𝔽q β init impl)
+    (finalSumcheckOracleVerifier_rbrKnowledgeSoundness 𝔽q β multiplier init impl)
 
 /-! ### The total round-by-round knowledge error of the sum-check-and-fold rounds -/
 
@@ -259,13 +264,27 @@ private lemma sum_nonLastBlocksRbrKnowledgeError :
       (h_ℓ_add_R_rate := h_ℓ_add_R_rate))).trans
     (Finset.sum_congr rfl fun bIdx _ => sum_nonLastSingleBlockRbrKnowledgeError 𝔽q β bIdx)
 
-/-- The fold bad-event terms of `B` blocks of `ϑ` rounds, ending at `ϑ, 2ϑ, …, Bϑ`, sum to at most
-`2^(Bϑ + R)`: `ϑ · ∑_{b < B} 2^(Bϑ + R - (b + 1)ϑ) = 2^R · ϑ · ∑_{u < B} (2^ϑ)^u`, and
-`ϑ ≤ 2^ϑ - 1` turns the geometric sum into at most `2^(Bϑ) - 1`. -/
-private lemma mul_sum_two_pow_sub_le (B ϑ R : ℕ) :
-    ϑ * ∑ b ∈ range B, 2 ^ (B * ϑ + R - (b * ϑ + ϑ)) ≤ 2 ^ (B * ϑ + R) := by
+/-- The geometric-series coefficient `ϑ / (2^ϑ - 1)` in the aggregate folding bound. -/
+def foldingBlockFactor (ϑ : ℕ) : ℝ≥0 :=
+  (ϑ : ℝ≥0) / ((2 : ℝ≥0) ^ ϑ - 1)
+
+/-- Folding one round at a time gives coefficient one. -/
+@[simp] theorem foldingBlockFactor_one : foldingBlockFactor 1 = 1 := by
+  norm_num [foldingBlockFactor]
+  rw [← one_add_one_eq_two, add_tsub_cancel_right]
+
+/-- Replacing the folding coefficient by one gives a bound independent of the block size. -/
+theorem foldingBlockFactor_le_one (ϑ : ℕ) : foldingBlockFactor ϑ ≤ 1 := by
+  have h : (ϑ : ℝ≥0) + 1 ≤ 2 ^ ϑ := by
+    exact_mod_cast Nat.succ_le_of_lt (Nat.lt_two_pow_self (n := ϑ))
+  exact div_le_one_of_le₀ (le_tsub_of_add_le_right h) zero_le
+
+/-- The sizes of the block-end domains form a geometric series with ratio `2^ϑ` in reverse order. -/
+private lemma sum_two_pow_sub_le (B ϑ R : ℕ) [NeZero ϑ] :
+    (∑ b ∈ range B, (2 : ℝ≥0) ^ (B * ϑ + R - (b * ϑ + ϑ))) ≤
+      (2 : ℝ≥0) ^ (B * ϑ + R) / ((2 : ℝ≥0) ^ ϑ - 1) := by
   have hterm (b : ℕ) (hb : b ∈ range B) :
-      2 ^ (B * ϑ + R - (b * ϑ + ϑ)) = 2 ^ R * (2 ^ ϑ) ^ (B - 1 - b) := by
+      (2 : ℝ≥0) ^ (B * ϑ + R - (b * ϑ + ϑ)) = 2 ^ R * (2 ^ ϑ) ^ (B - 1 - b) := by
     rw [mem_range] at hb
     rw [← pow_mul, ← pow_add]
     congr 1
@@ -276,27 +295,22 @@ private lemma mul_sum_two_pow_sub_le (B ϑ R : ℕ) :
     rw [mul_comm ϑ]
     omega
   rw [sum_congr rfl hterm, ← mul_sum, sum_range_reflect (fun u => (2 ^ ϑ) ^ u) B]
-  have hgeom := geom_sum_mul_add (2 ^ ϑ - 1) B
-  rw [Nat.sub_add_cancel Nat.one_le_two_pow, ← pow_mul, mul_comm ϑ B] at hgeom
-  calc ϑ * (2 ^ R * ∑ u ∈ range B, (2 ^ ϑ) ^ u)
-      = 2 ^ R * ((∑ u ∈ range B, (2 ^ ϑ) ^ u) * ϑ) := by ring
-    _ ≤ 2 ^ R * ((∑ u ∈ range B, (2 ^ ϑ) ^ u) * (2 ^ ϑ - 1)) :=
-        Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (Nat.le_sub_one_of_lt Nat.lt_two_pow_self))
-    _ ≤ 2 ^ R * 2 ^ (B * ϑ) := Nat.mul_le_mul_left _ (by omega)
-    _ = 2 ^ (B * ϑ + R) := by rw [← pow_add, add_comm]
+  have hbase : (1 : ℝ≥0) < 2 ^ ϑ := one_lt_pow₀ (by norm_num) (NeZero.ne ϑ)
+  have hgeom := geom_sum_mul_add ((2 : ℝ≥0) ^ ϑ - 1) B
+  rw [tsub_add_cancel_of_le hbase.le, ← pow_mul, mul_comm ϑ B] at hgeom
+  rw [le_div_iff₀ (tsub_pos_of_lt hbase), mul_assoc, add_comm (B * ϑ) R, pow_add]
+  gcongr
+  rw [← hgeom]
+  exact le_self_add
 
 omit [DecidableEq 𝔽q] h_β₀_eq_1 [SampleableType L] in
-/-- The total round-by-round knowledge error of the sum-check-and-fold rounds is at most
-`2ℓ / |L| + 2^(ℓ + 𝓡) / |L|`. Each of the `ℓ` challenges carries the Schwartz–Zippel term
-`2 / |L|` and the fold bad-event term `|S⁽ᵏ⁾| / |L| = 2^(ℓ + 𝓡 - k) / |L|`, `k` the end of its
-block. The `ϑ` challenges of a block share `k`, so the bad-event terms add up to
-`(ϑ / |L|) · (|S⁽ᶿ⁾| + ⋯ + |S⁽ˡ⁾|)`, which the geometric series bounds by `2^(ℓ + 𝓡) / |L|`. The
-per-challenge errors may sum to strictly less. -/
+/-- The challenge-error sum retains the geometric-series coefficient `ϑ / (2^ϑ - 1)`
+on the folding term. -/
 theorem sumcheckFoldKnowledgeError_le :
     (∑ j : (pSpecSumcheckFold 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)).ChallengeIdx,
         sumcheckFoldKnowledgeError (L := L) 𝔽q β j)
       ≤ 2 * (ℓ : ℝ≥0) / (Fintype.card L : ℝ≥0)
-        + (2 ^ (ℓ + 𝓡) : ℝ≥0) / (Fintype.card L : ℝ≥0) := by
+        + foldingBlockFactor ϑ * ((2 ^ (ℓ + 𝓡) : ℝ≥0) / (Fintype.card L : ℝ≥0)) := by
   have hB : ℓ / ϑ * ϑ = ℓ := Nat.div_mul_cancel hdiv.out
   have hB1 : 1 ≤ ℓ / ϑ :=
     Nat.div_pos (blockSize_le_rounds ℓ ϑ) (Nat.pos_of_neZero ϑ)
@@ -317,51 +331,54 @@ theorem sumcheckFoldKnowledgeError_le :
     refine Finset.sum_congr rfl fun b _ => ?_
     push_cast
     ring
-  have hbound : ∑ b ∈ range (ℓ / ϑ), (2 * ϑ + ϑ * 2 ^ (ℓ + 𝓡 - (b * ϑ + ϑ))) ≤
-      2 * ℓ + 2 ^ (ℓ + 𝓡) := by
-    have h := mul_sum_two_pow_sub_le (ℓ / ϑ) ϑ 𝓡
-    rw [hB, Finset.mul_sum] at h
-    rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, smul_eq_mul]
-    linarith
-  rw [hnum, ← add_div]
-  gcongr
-  exact_mod_cast hbound
+  have hrounds : (↑(ℓ / ϑ) : ℝ≥0) * ϑ = ℓ := by exact_mod_cast hB
+  have hfold := sum_two_pow_sub_le (ℓ / ϑ) ϑ 𝓡
+  rw [hB] at hfold
+  rw [hnum, ← mul_div_assoc, ← add_div]
+  push_cast
+  rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+    ← Finset.mul_sum]
+  apply div_le_div_of_nonneg_right _ zero_le
+  refine add_le_add ?_ ?_
+  · rw [mul_left_comm, hrounds]
+  · simpa only [foldingBlockFactor, div_mul_eq_mul_div, ← mul_div_assoc] using
+      mul_le_mul_of_nonneg_left hfold (show 0 ≤ (ϑ : ℝ≥0) from zero_le)
 
 omit [DecidableEq 𝔽q] in
 /-- Ordinary knowledge soundness of the core interaction, with the sum of its challenge errors. -/
 theorem coreInteractionOracleVerifier_knowledgeSoundness :
-    (coreInteractionOracleVerifier 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)
+    (coreInteractionOracleVerifier 𝔽q β multiplier (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)
       (𝓑 := 𝓑)).knowledgeSoundness init impl
-      (roundRelation (multpoly := multiplier) 𝔽q β (ϑ := ϑ)
+      (roundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0)
       (finalSumcheckRelOut 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
       (∑ i, coreInteractionOracleRbrKnowledgeError 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) i) :=
   OracleVerifier.knowledgeSoundness_of_rbrKnowledgeSoundness_of_guarded
-    (Verifier.GuardedForm.ofEmpty _ (fun input =>
-      (⟨⟨0, fun _ => 0, input.1.ctx⟩, 0⟩, fun _ _ => 0)))
-    (coreInteractionOracleVerifier_rbrKnowledgeSoundness 𝔽q β)
+    (Verifier.GuardedForm.ofEmpty _ (fun _ =>
+      (⟨0, fun _ => 0, 0⟩, fun _ _ => 0)))
+    (coreInteractionOracleVerifier_rbrKnowledgeSoundness 𝔽q β multiplier)
 
 omit [DecidableEq 𝔽q] in
 /-- The core interaction is perfectly complete on exact encodings and ordinarily
 knowledge sound for unique-radius compatibility. -/
 theorem coreInteractionOracleReduction_perfectCompleteness_and_knowledgeSoundness :
     OracleReduction.perfectCompleteness
-      (oracleReduction := coreInteractionOracleReduction 𝔽q β (ϑ := ϑ)
+      (oracleReduction := coreInteractionOracleReduction 𝔽q β multiplier (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑))
-      (relIn := strictRoundRelation (multpoly := multiplier) 𝔽q β (ϑ := ϑ)
+      (relIn := strictRoundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0)
       (relOut := strictFinalSumcheckRelOut 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate)) (init := init) (impl := impl) ∧
-    (coreInteractionOracleVerifier 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)
+    (coreInteractionOracleVerifier 𝔽q β multiplier (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)
       (𝓑 := 𝓑)).knowledgeSoundness init impl
-      (roundRelation (multpoly := multiplier) 𝔽q β (ϑ := ϑ)
+      (roundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0)
       (finalSumcheckRelOut 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
       (∑ i, coreInteractionOracleRbrKnowledgeError 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) i) :=
-  ⟨coreInteractionOracleReduction_perfectCompleteness 𝔽q β,
-    coreInteractionOracleVerifier_knowledgeSoundness 𝔽q β⟩
+  ⟨coreInteractionOracleReduction_perfectCompleteness 𝔽q β multiplier,
+    coreInteractionOracleVerifier_knowledgeSoundness 𝔽q β multiplier⟩
 
 end CoreInteractionPhaseReduction
 

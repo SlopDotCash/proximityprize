@@ -141,7 +141,7 @@ theorem exists_glue_decomposition {κ : ℕ} {c : F[X]}
         (∑ j ∈ Finset.range κ, Polynomial.monomial j (g j)).coeff m
           = if m < κ then g m else 0 := by
       intro g m
-      rw [Polynomial.finset_sum_coeff]
+      rw [Polynomial.finsetSum_coeff]
       simp only [Polynomial.coeff_monomial]
       rw [Finset.sum_ite_eq' (Finset.range κ) m g]
       simp [Finset.mem_range]

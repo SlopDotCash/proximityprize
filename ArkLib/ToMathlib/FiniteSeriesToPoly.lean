@@ -61,7 +61,7 @@ theorem coeff_truncPoly (φ : PowerSeries k) (N n : ℕ) :
       if n < N then PowerSeries.coeff n φ else 0 := by
   classical
   unfold truncPoly
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, mul_ite, mul_one,
     mul_zero]
   by_cases hn : n < N
@@ -178,7 +178,7 @@ theorem exists_linear_decomposition_of_coeff_high_X_eq_zero
   intro j
   simp only [coeff_add, coeff_map, coeff_C_mul]
   simp only [Polynomial.sum]
-  rw [Polynomial.finset_sum_coeff, Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_monomial]
   by_cases hn : n ∈ P.support
   · have hne : P.coeff n ≠ 0 := Polynomial.mem_support_iff.mp hn

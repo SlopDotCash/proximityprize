@@ -71,7 +71,7 @@ theorem decoded_family_coefficients_of_coeff_polys {l deg : ℕ} [NeZero deg]
       have hnat := hBdeg j hj
       rw [Polynomial.eval_eq_sum_range' hnat]
       rw [← Fin.sum_univ_eq_sum_range (fun i => (B j).coeff i * z ^ i)]
-    rw [hBsum, Polynomial.finset_sum_coeff]
+    rw [hBsum, Polynomial.finsetSum_coeff]
     refine Finset.sum_congr rfl ?_
     intro i _
     rw [Polynomial.coeff_C_mul]
@@ -79,7 +79,7 @@ theorem decoded_family_coefficients_of_coeff_polys {l deg : ℕ} [NeZero deg]
       change (∑ x ∈ Finset.range deg,
         Polynomial.C ((B x).coeff (i : ℕ)) * Polynomial.X ^ x).coeff j =
           (B j).coeff (i : ℕ)
-      rw [Polynomial.finset_sum_coeff]
+      rw [Polynomial.finsetSum_coeff]
       calc
         (∑ x ∈ Finset.range deg,
             (Polynomial.C ((B x).coeff (i : ℕ)) * Polynomial.X ^ x).coeff j)
@@ -100,7 +100,7 @@ theorem decoded_family_coefficients_of_coeff_polys {l deg : ℕ} [NeZero deg]
     simp [hcoeffX, mul_comm]
   · have hjge : deg ≤ j := Nat.le_of_not_gt hj
     have hPj : (P z).coeff j = 0 := coeff_zero_of_natDegree_lt (hPdeg z hz) hjge
-    rw [hPj, Polynomial.finset_sum_coeff]
+    rw [hPj, Polynomial.finsetSum_coeff]
     symm
     refine Finset.sum_eq_zero ?_
     intro i _
