@@ -47,7 +47,7 @@ def chamber (v w a q r : ℤ) (erased : Prop) : Prop :=
   (¬ erased → q - 2 * r ≤ 2 * (a - 2 * r) ∧ 2 * (a - 2 * r) ≤ w - 3 * r)
 
 theorem slices {v w a q r : ℤ} (hv : w + 2 * a + 2 ≤ v) (hw : 2 * a ≤ w)
-    (ha : 4 ≤ a) (hq : 4 ≤ q) (hc : q ≤ 2 * a) (hr : 0 ≤ r) (hr' : r ≤ 1) :
+    (hq : 4 ≤ q) (hc : q ≤ 2 * a) (hr : 0 ≤ r) (hr' : r ≤ 1) :
     chamber v w a q 0 (w = 2 * a) ∧
     chamber v (w + 1) (a + 1) q r (w = 2 * a) ∧
     chamber (v - 1) (w - 1) a (q - 2) r (w = 2 * a) := by
