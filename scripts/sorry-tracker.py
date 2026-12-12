@@ -170,7 +170,28 @@ def find_and_read_imports(file_content: str, repo_root: str, web_search: bool) -
                 for part in re.findall(_COMPONENT, import_path_str)
             ]
 
+            # A quoted component can spell `..`, contain `/`, or be absolute;
+            # joined unchecked it would read a file outside the checkout into
+            # the model prompt. Reject such components outright, and require
+            # the resolved file to stay under the base it was found through
+            # (a symlinked file must not escape either).
+            if any(part in ('', '.', '..') or '/' in part or '\\' in part
+                   for part in import_parts):
+                print(f"⚠️  Refusing import with path-escaping component: "
+                      f"{import_path_str}", file=sys.stderr)
+                continue
+
             relative_path = os.path.join(*import_parts) + '.lean'
+
+            def contained(base: str) -> str | None:
+                candidate = os.path.join(base, relative_path)
+                if not os.path.isfile(candidate):
+                    return None
+                resolved = os.path.realpath(candidate)
+                if os.path.commonpath([resolved, os.path.realpath(base)]) \
+                        != os.path.realpath(base):
+                    return None
+                return candidate
 
             full_path = None
 
@@ -180,21 +201,12 @@ def find_and_read_imports(file_content: str, repo_root: str, web_search: bool) -
                 if package_root is None:
                     package_root = package_map_folded.get(import_parts[0].casefold())
                 if package_root is not None:
-                    potential_path = os.path.join(package_root, relative_path)
-                    if os.path.exists(potential_path):
-                        full_path = potential_path
+                    full_path = contained(package_root)
 
             # 2. Check project root and src/
             if not full_path:
-                # Check from project root
-                potential_path_root = os.path.join(repo_root, relative_path)
-                if os.path.exists(potential_path_root):
-                    full_path = potential_path_root
-                else:
-                    # Check from a 'src' directory if it exists
-                    potential_path_src = os.path.join(repo_root, 'src', relative_path)
-                    if os.path.exists(potential_path_src):
-                        full_path = potential_path_src
+                full_path = contained(repo_root) or contained(
+                    os.path.join(repo_root, 'src'))
 
             if full_path:
                 try:
