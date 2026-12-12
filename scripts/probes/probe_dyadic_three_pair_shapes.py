@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Solve the twelve signed terms of the three-pair determinant on all dyadic roots."""
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import Counter
 from itertools import combinations, permutations, product
 
