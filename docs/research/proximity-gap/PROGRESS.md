@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · A cubic variation in Grand list decoding.**
+At length $2^{30}$ for primes at least the BLS scalar prime, the
+written [half-rate first-failure bound](cubic-variation.md#half-rate-application)
+increases to **350,400,442**. The new contact proof covers every
+multiplicity pattern of the degree-ten leading coefficient.
+The remaining limiting comparison for the chosen supports is now
+linear in the last jet, of total degree fifteen and weight eight.
+
 **2026-12-12 · Single-size Paley tests.**
 [One upper bound on the cubic score at a single size](paley-fixed-size.md)
 controls all larger rectangles in both prime classes. Lean also proves
