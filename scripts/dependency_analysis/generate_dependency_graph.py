@@ -305,6 +305,20 @@ def find_cycles(graph: Dict[str, List[str]]) -> List[List[str]]:
 
     return cycles
 
+def _dot_escape(value: str) -> str:
+    """Escape a module name for a quoted DOT string.
+
+    A guillemet-quoted component can contain a double quote or backslash
+    (`ArkLib.«a"b»`), which would otherwise terminate the DOT string
+    early and corrupt the graph; mirrors `generate_top_level_graph`.
+    """
+    return (
+        value.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\n", "\\n")
+        .replace("\r", "\\r")
+    )
+
 def generate_dot_graph(graph: Dict[str, List[str]], output_file: str):
     """Generate DOT format graph for Graphviz."""
     with open(output_file, 'w', encoding='utf-8') as f:
@@ -321,16 +335,16 @@ def generate_dot_graph(graph: Dict[str, List[str]], output_file: str):
 
         for node in sorted(all_nodes):
             if is_internal_module(node):
-                f.write(f'  "{node}" [fillcolor=lightgreen];\n')
+                f.write(f'  "{_dot_escape(node)}" [fillcolor=lightgreen];\n')
             else:
-                f.write(f'  "{node}";\n')
+                f.write(f'  "{_dot_escape(node)}";\n')
 
         f.write("\n")
 
         # Add edges
         for module, deps in graph.items():
             for dep in deps:
-                f.write(f'  "{module}" -> "{dep}";\n')
+                f.write(f'  "{_dot_escape(module)}" -> "{_dot_escape(dep)}";\n')
 
         f.write("}\n")
 
