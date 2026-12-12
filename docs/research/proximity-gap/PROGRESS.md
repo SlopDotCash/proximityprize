@@ -28,7 +28,13 @@ under the saturation hypotheses there.
 joint support of small discrepancies. Lean checks the
 [interpolation, counting and locator identities](../../../ArkLib/Research/ProximityGap/Frontier/McaFiberCompression.lean).
 [One extra label](mca-recovering-quotients.md) can hide every quotient
-if the marks are prescribed. The unrestricted crossing remains open.
+if the marks are prescribed. For the ratio field of the messages
+themselves, [weighted sampling](mca-sampling-capacity.md) excludes
+every index at least $8m/5$ except the cyclic and dihedral fields
+of index $2m$, even for arbitrary agreement sets.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaSamplingCapacity.lean)
+checks the counting inequalities. The geometry and integral estimates
+are external. The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
 the [five-agreement maximum](five-cubic-agreements.md) is 273 in
