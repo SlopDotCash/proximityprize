@@ -22,7 +22,8 @@ At lengths 64 and 128, [a weighted count of exchanged hits](exchanged-hits.md)
 determines the first failure at all four rates on explicit budget intervals.
 The proof prices a column by the possible parities of the marks omitted by
 its occupants. The algebraic census and the weighted count have separate
-verification steps.
+verification steps. [Requiring a compatible third hit](compatible-exchanges.md)
+lowers both minimum budgets.
 
 ## What the tests changed
 
@@ -119,7 +120,7 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,453,407 | 524,287,967 |
+| 1/2 | 350,468,087 | 524,287,967 |
 | 1/4 | 599,396,684 | 794,820,609 |
 | 1/8 | 763,031,255 | 931,135,489 |
 | 1/16 | 869,432,576 | 1,002,438,657 |
@@ -134,9 +135,10 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-At [half rate](reduced-half.md) the difference between weight and
-positive-slot degree controls every linear equation at degree
-sixteen and weight eight. At [quarter rate](shifted-quarter.md)
+At [half rate](mixed-half.md) a joint discriminant bound controls
+the ordinary and doubled multiplicities of the same polynomial.
+The [population estimate](tight-quadratics.md) for solutions nearly
+exhausting their contact allowance is separate. At [quarter rate](shifted-quarter.md)
 the [weighted discriminant](weighted-quarter.md) controls the part
 of a [top coefficient's](top-jet-contact.md) contact left after
 a fixed amount is charged on hits. This covers five final quadratic
@@ -162,7 +164,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350453407,524287870]$. A candidate first failure $e$ still requires
+$[350468087,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not

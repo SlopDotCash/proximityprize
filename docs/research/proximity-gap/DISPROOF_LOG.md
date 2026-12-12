@@ -17,6 +17,16 @@ typically forces total variation error approaching one for every
 collection of $o(p)$ candidate conditional distributions. A proof
 via these distributions must use an additional property of biased
 rectangles or a weaker approximation target.
+## 2026-12-12 · A sharp obstruction to a one-scale shift at half rate
+
+The irreducible quadratic in [two multiplicities](mixed-half.md)
+attains the doubled multiplicity estimate on $2D$ sites. Controlling
+the ordinary multiplicity at the same time gives a different shifted
+inequality. At 723273737 agreements the new primary comparison has
+margin $-56104620496905984$. This tests the chosen support only.
+The [conditional population estimate](tight-quadratics.md) also
+needs separate treatment of two repeated-factor patterns at
+ordinate degree ten.
 
 ## 2026-12-12 · Limits of the shifted quarter-rate comparison
 

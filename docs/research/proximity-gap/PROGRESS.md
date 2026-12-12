@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Grand list bounds using two multiplicities.**
+The [half-rate written proof](mixed-half.md) raises the first
+failure floor to **350,468,087** for injective grids of length
+$2^{30}$ over primes at least the BLS scalar prime, at every
+positive width. The local two-scale estimate and the global shift
+are Lean checked given the valuation identities and degree budget.
+The [separate quadratic population bound](tight-quadratics.md)
+uses a Lean lemma for rounding a minimum-norm distribution on hits.
+[Compatible exchanges](compatible-exchanges.md) enlarge the exact
+first-failure intervals at lengths 64 and 128. The exact sponsor
+crossing remains open.
+
 **2026-12-12 · Keeping the interval bound through division.**
 At $n=2^{30}$ and rate $1/16$, [bounding the two highest jet exponents](mca-sixteenth-interval.md)
 already at the primary stage proves written MCA safety through
