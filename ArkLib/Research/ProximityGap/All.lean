@@ -377,6 +377,7 @@ import ArkLib.Research.ProximityGap.Frontier.DimensionThreeInvolution
 import ArkLib.Research.ProximityGap.Frontier.DimensionThreePairCriterion
 import ArkLib.Research.ProximityGap.Frontier.DimensionThreePrime37
 import ArkLib.Research.ProximityGap.Frontier.DirectionalJetObstruction
+import ArkLib.Research.ProximityGap.Frontier.DiscriminantBonus
 import ArkLib.Research.ProximityGap.Frontier.DiscriminantCaps
 import ArkLib.Research.ProximityGap.Frontier.DiscriminantFactorSplit
 import ArkLib.Research.ProximityGap.Frontier.DiscriminantSquareClass
@@ -929,6 +930,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyIntervalCriterion
 import ArkLib.Research.ProximityGap.Frontier.PaleyIntervalSpectrum
 import ArkLib.Research.ProximityGap.Frontier.PaleyInversionTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyInvolutionPoles
+import ArkLib.Research.ProximityGap.Frontier.PaleyInvolutionWalk
 import ArkLib.Research.ProximityGap.Frontier.PaleyJetArea
 import ArkLib.Research.ProximityGap.Frontier.PaleyJetCompanion
 import ArkLib.Research.ProximityGap.Frontier.PaleyJointTrace
@@ -948,6 +950,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyPairDeterminants
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedArrangement
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedInvolutions
+import ArkLib.Research.ProximityGap.Frontier.PaleyPairedMarginals
 import ArkLib.Research.ProximityGap.Frontier.PaleyParityCheck
 import ArkLib.Research.ProximityGap.Frontier.PaleyPowerLists
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrefixOperator
@@ -1404,6 +1407,7 @@ import ArkLib.Research.ProximityGap.Frontier.ShawFlatnessSubfieldCounterexample
 import ArkLib.Research.ProximityGap.Frontier.ShawValueBracketCenter
 import ArkLib.Research.ProximityGap.Frontier.ShawValueCapstone
 import ArkLib.Research.ProximityGap.Frontier.ShiftedPowerCurveCount
+import ArkLib.Research.ProximityGap.Frontier.ShiftedRankPrice
 import ArkLib.Research.ProximityGap.Frontier.ShortListExtension
 import ArkLib.Research.ProximityGap.Frontier.ShortenedThreeHeadThreshold
 import ArkLib.Research.ProximityGap.Frontier.SidonDepthFiveNoWrapNonSharp

@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from urllib.parse import urlsplit, urlunsplit
 
 from common import (
@@ -881,8 +881,26 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
 
         source_metadata = frontmatter.get("source_metadata")
         if source_metadata:
-            resolved = (paper_path.parent / source_metadata).resolve()
-            if not source_metadata_ok(resolved):
+            anchored = Path(source_metadata).anchor or PureWindowsPath(source_metadata).anchor
+            resolved = None
+            if not anchored:
+                try:
+                    candidate = (paper_path.parent / source_metadata).resolve()
+                    if source_metadata_ok(candidate):
+                        resolved = candidate
+                except (OSError, ValueError, RuntimeError):
+                    # Broken paths, including symlink loops, are lint errors.
+                    pass
+            if anchored:
+                # An absolute path names the author's own checkout: it
+                # resolves (and linted clean) only on that machine and
+                # breaks in every other clone. Scaffold writes the
+                # repo-relative spelling, so require that.
+                errors.append(
+                    f"source_metadata in {paper_path.relative_to(REPO_ROOT)} "
+                    f"must be a relative path: {source_metadata}"
+                )
+            elif resolved is None:
                 errors.append(
                     f"Missing source_metadata target in {paper_path.relative_to(REPO_ROOT)}: {source_metadata}"
                 )
@@ -1002,25 +1020,38 @@ def lint_duplicate_canonical_urls() -> list[str]:
     metadata: scanning pages alone let two keys naming one URL in
     metadata lint clean. A page and its own metadata agreeing is the
     normal scaffolded state, so duplicates are judged across distinct
-    BibTeX keys.
+    BibTeX keys. The same key's page and metadata naming different
+    URLs is the opposite disagreement: the two records for one key
+    point at different papers, so that is reported too.
     """
 
     seen: dict[str, tuple[str, Path]] = {}
+    own: dict[str, tuple[str, Path, str]] = {}
     errors: list[str] = []
+
+    def rel(candidate: Path) -> Path:
+        try:
+            return candidate.relative_to(REPO_ROOT)
+        except ValueError:
+            return candidate
 
     def record(bibkey: str, path: Path, url: str | None) -> None:
         if not url:
             return
         key = _canonical_url_key(url)
+        previous_own = own.get(bibkey)
+        if previous_own is None:
+            own[bibkey] = (key, path, url)
+        elif previous_own[0] != key:
+            errors.append(
+                f"canonical_url mismatch for {bibkey} across "
+                f"{rel(previous_own[1])} and {rel(path)}: "
+                f"{previous_own[2]} vs {url}"
+            )
         previous = seen.get(key)
         if previous is None:
             seen[key] = (bibkey, path)
         elif previous[0] != bibkey:
-            def rel(candidate: Path) -> Path:
-                try:
-                    return candidate.relative_to(REPO_ROOT)
-                except ValueError:
-                    return candidate
             errors.append(
                 "Duplicate canonical_url across "
                 f"{rel(previous[1])} and {rel(path)}: {url}"

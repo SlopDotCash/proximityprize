@@ -94,13 +94,21 @@ def require_plain_path(project, relative):
 
     A hard link has no target to inspect, but a generated file with more
     than one link is also reachable from outside the output tree, so
-    staging it would copy that outside file into the artifact.
+    staging it would copy that outside file into the artifact. A FIFO,
+    device, or socket at the path itself is not generated output either:
+    it is neither file nor directory, so it passed this guard, and the
+    copyfile that publishes onto it (build/site/blueprint.pdf, the
+    src/web.bbl bibliography) blocks opening it instead of failing.
     """
     path = project
     for part in relative.parts:
         path = path / part
         if path.is_symlink():
             raise ValueError(f"Generated output path is a symlink: {path.relative_to(project)}")
+        if path.exists() and not path.is_dir() and not path.is_file():
+            raise ValueError(
+                f"Generated output path is not a regular file or directory: "
+                f"{path.relative_to(project)}")
         if path.is_file() and path.stat().st_nlink > 1:
             raise ValueError(f"Generated output path is a hard link: {path.relative_to(project)}")
 

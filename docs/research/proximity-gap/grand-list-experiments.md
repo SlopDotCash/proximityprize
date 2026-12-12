@@ -102,8 +102,9 @@ errors in a coset. This gives an exact first failure at $n-k-1$
 in a range of very large fields. At quotient size 128 the
 [cubic path maximum](cubic-path-maximum.md) and
 [finite-field inverse](named-cubic-inverse.md) determine the limit
-of the fibre construction over both named primes. Neither determines the worst list on the
-production grids. The [one-extra-root proof](extra-root-centres.md)
+of the fibre construction over both named primes. Any further
+messages satisfy a [stabilizer restriction](named-cubic-stabilizer.md).
+The worst list on the production grids remains open. The [one-extra-root proof](extra-root-centres.md)
 determines four rational-centre maxima. A [puncture obstruction](finite-field-punctures.md)
 limits lifting to characteristic zero. A [trajectory obstruction](trajectory-obstruction.md)
 explains why polynomiality without hit information cannot remove
@@ -119,7 +120,7 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
 | 1/2 | 350,453,407 | 524,287,967 |
-| 1/4 | 599,372,404 | 794,820,609 |
+| 1/4 | 599,396,684 | 794,820,609 |
 | 1/8 | 763,031,255 | 931,135,489 |
 | 1/16 | 869,432,576 | 1,002,438,657 |
 
@@ -135,11 +136,12 @@ preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
 At [half rate](reduced-half.md) the difference between weight and
 positive-slot degree controls every linear equation at degree
-sixteen and weight eight. At [quarter rate](weighted-quarter.md)
-we combine a [top coefficient](top-jet-contact.md) with local
-discriminant orders and increase interpolation orders on the
-corresponding sites. This permits deletion in the entire final
-quadratic case.
+sixteen and weight eight. At [quarter rate](shifted-quarter.md)
+the [weighted discriminant](weighted-quarter.md) controls the part
+of a [top coefficient's](top-jet-contact.md) contact left after
+a fixed amount is charged on hits. This covers five final quadratic
+cases. [Reciprocal series](reciprocal-top.md) describe the local
+column relations in every order.
 At [eighth rate](final-eighth.md) a separate bound on reducible
 cubics leaves room for a larger support in the [last quotient](decreasing-cap.md).
 The [strict graph calculation](strict-graph.md) supplies the small-degree case.

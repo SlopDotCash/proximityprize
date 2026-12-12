@@ -1,5 +1,24 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Four generators at quarter rate.**
+At $n=2^{30}$ a [weighted filtration of the terminal equations](mca-fourth-filtration.md)
+improves written Grand MCA safety to **587,796,824** errors on all
+injective grids over primes at least the BLS scalar prime, at positive
+width and tolerance $2^{-128}$. The key degree estimate uses 42,616
+simple points for the most expensive case. The arithmetic verifier
+covers 74,847 possible triples. The estimate and the reduction to
+these cases are written proofs.
+
+**2026-12-12 · Grand list bounds from shifted discriminants.**
+The [written quarter-rate floor](shifted-quarter.md) on injective
+grids of length $2^{30}$ over primes at least the BLS scalar prime
+reaches **599,396,684**. Lean verifies the two shifted sums and
+the price comparison under their valuation, height and rank inputs.
+The [reciprocal series calculation](reciprocal-top.md) gives a
+general description of top column relations. Separately the
+[order-512 exclusion](named-cubic-stabilizer.md) bounds the shift
+stabilizer of nonfibre messages at the two named cubic centres.
+
 **2026-12-12 · An extra exponent bound at eighth rate.**
 The [interval rank calculation](taylor-intervals.md) supplies an
 integral pivot for a third-order Taylor image with six simultaneous
@@ -75,6 +94,22 @@ whenever the budget is smaller than the field. At tolerance $2^{-128}$,
 also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
+
+**2026-12-12 · A counting test for uniform Paley discrepancy.**
+In the [projective walk](paley-involution-walk.md), a written estimate
+separates the determinant contribution to the probability of return
+to the identity, with arbitrarily small power error at sufficiently
+large fixed depth. At every fixed polynomial size scale a sharp upper
+bound for that count would suffice. The bound remains open. Lean
+checks the chart identities. Exact arithmetic tests cover 209,376 walks.
+
+**2026-12-12 · Independence in the paired Paley test.**
+The [weighted surface estimate](paley-masked-surface.md) gives
+power-saving operator bounds for sampled involutions on the original
+sets when $n\ge p^{1/5+\epsilon}$. A [bounded change of probability](paley-paired-marginals.md)
+preserves every three-label distribution while making the four-corner
+sign always positive. Lean checks the example at $p=17$. The asymptotic
+arguments are written. The sign under independent sampling remains open.
 
 **2026-12-12 · Paley ratio classes and paired products.**
 Lean proves [the affine collision identity and the transfer

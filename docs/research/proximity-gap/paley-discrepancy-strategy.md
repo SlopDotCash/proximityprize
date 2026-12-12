@@ -394,6 +394,18 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [masked surface estimate](paley-masked-surface.md) recovers the same exceptional count as the unweighted calculation on any bounded-degree surface and over all projectivities. For sampled involutions the threshold with a fixed entrywise mask falls from $p^{1/4+\epsilon}$ to $p^{1/5+\epsilon}$. A mask adapted to the map itself could square every sign. The determinant sign remains open.
 
+### 57. Retain all the three-label distributions
+
+**Proposal.** Conditioning an involution on its determinant sign may disturb the original marginals. Perhaps using the estimates for the sampled operators together with those exact marginals will detect the sign.
+
+**Outcome.** The [marginal construction](paley-paired-marginals.md) forces positive sign using a bounded density on the maps alone, keeping every proper marginal unchanged. Even tests that factor around a missing cross edge have discrepancy $O(n^{-1/2})$ between the two laws. The cost of reconstructing the sign from them is of order $\sqrt n$. A proof via these samples still has to use conditional independence or another property distinguishing the original law.
+
+### 58. Close an alternating walk of projective involutions
+
+**Proposal.** Resample one of the two pairs at a time and close the chain of labels. Its matrix trace retains a nonnegative moment of the four-corner signs. With one column at infinity the relative maps become affine, with a different center for each second row.
+
+**Outcome.** The [projective walk](paley-involution-walk.md) has a power-saving operator estimate at every fixed positive size exponent in representations without projective special linear invariants. At sufficiently large fixed depth its identity probability times $p(p^2-1)$ equals one plus the scalar sign moment to arbitrary power accuracy. Improving the resulting leading constant from two to one with a power-saving error is equivalent to the unrestricted goal.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
