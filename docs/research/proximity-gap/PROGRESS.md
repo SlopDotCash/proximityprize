@@ -207,6 +207,18 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Full locator sets on both named fields.**
+At $h=2^{30}$, [more than 99% of nonzero off-grid points](paley-locator-shifts.md)
+give **exactly $p-1$ bad scalars** for the unpadded prescribed-product
+MCA pair on both named primes. The good points work simultaneously
+for every prescribed product and $h/16\le t\le15h/16$. On every
+allowed point and every prime $p\ge h^2$ supporting this grid, there
+are at least **38,430,716,820,228,233** distinct locator values, even
+after one site deletion. The estimates are written with exact rational
+checks. Lean verifies the root comparison, collision and exceptional
+counts given their inputs, and final arithmetic. The first-failure
+intervals are unchanged.
+
 **2026-12-12 · Paley estimates for actual list and MCA families.**
 [Exchanging four agreement sites](paley-locator-exchange.md) gives
 a Paley operator saving between two prescribed-product families

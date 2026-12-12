@@ -39,6 +39,9 @@ This holds for **every** permitted $C,z$. It exceeds both
 [named budgets](new-quotient.md#the-two-named-prime-fields) at the
 corresponding primes. It gives no numerical error bound in (1).
 
+The [shift average and product growth bounds](paley-locator-shifts.md)
+strengthen (2) and give full label sets at most evaluation points.
+
 The argument starts from an operation available for these particular
 codes. Swap four sites of an agreement support for four outside sites
 of equal product. The new support is in the same list. Its locator

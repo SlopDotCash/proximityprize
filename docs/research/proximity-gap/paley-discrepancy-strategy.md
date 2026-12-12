@@ -430,6 +430,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [Reversible exchanges](paley-locator-exchange.md) supply independent factors with both the uniform support law and the uniform distinct-label law. They imply a Paley operator saving at distinct centers for these families when the original grid has size at least $p^{1/6+\epsilon}$. The coding family is essential. Its labels can be much more numerous than the grid points. An unrestricted rectangle may have too few multiplicative factorizations.
 
+### 63. Use the forced root in an average over evaluation points
+
+**Proposal.** The joint character of a site and its shifted value controls the Fourier coefficient of the whole subset. A coefficient close to one forces many powers close to one. In a high moment, equal grid products mean that the difference of two locators already vanishes at zero.
+
+**Outcome.** The [shift average](paley-locator-shifts.md) gives a nearly uniform law on all nonzero values outside a fraction $h^{-1/2+o(1)}$ of shifts for every polynomial grid size $h$. At length $2^{30}$ the exact bad-scalar count is $p-1$ at more than 99% of allowed shifts for both named primes. This gives operator cancellation there even at a common center. A small prescribed set of shifts can lie wholly inside the exceptional set.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
