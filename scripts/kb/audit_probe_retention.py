@@ -69,6 +69,34 @@ def reference_targets(text: str, by_name: dict[str, list[str]]) -> set[str]:
                 if (path == mention or path.endswith('/' + mention)
                         or mention.endswith('/' + path)):
                     targets.add(path)
+    # A path whose components carry a tokenizer delimiter (`foo(1).py`,
+    # `foo[1]/bar.py`) is split before it can reach the lookup above, so
+    # search for its spellings directly. A spelling counts only at a
+    # mention boundary: not preceded by a path/name character (that
+    # would make it the tail of a longer, different path -- which is
+    # also what keeps a path-qualified mention from counting as a bare
+    # one for a same-named file elsewhere) and not followed by a name
+    # character (a longer filename such as `foo(1).py.bak`).
+    decoded = unquote(text)
+    for paths in by_name.values():
+        for path in paths:
+            if not any(char in path for char in "()[]{}<>'\"`|\\"):
+                continue
+            parts = path.split('/')
+            spellings = {'/'.join(parts[i:]) for i in range(len(parts))}
+            spellings |= {prefix + s for s in list(spellings)
+                          for prefix in ('../', './')}
+            for spelling in spellings:
+                for match in re.finditer(re.escape(spelling), decoded):
+                    before = decoded[match.start() - 1] if match.start() else ''
+                    after = decoded[match.end():match.end() + 1]
+                    if before and (before.isalnum() or before in '_./-'):
+                        continue
+                    if after and (after.isalnum() or after in '_-'):
+                        continue
+                    if after == '.' and decoded[match.end() + 1:match.end() + 2].isalnum():
+                        continue
+                    targets.add(path)
     return targets
 
 
