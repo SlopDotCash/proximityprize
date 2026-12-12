@@ -382,6 +382,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** For equal sides $n\ge p^{1/5+\epsilon}$ the [sampled operator](paley-paired-involutions.md) on the original two sets has power-saving expected norm after normalization. At $n\ge p^{1/4+\epsilon}$ we can include arbitrary prescribed entrywise weights. Conditioning on one determinant sign preserves both conclusions up to constants. We still need to use the independence of the original draws.
 
+### 55. Localize the erasure argument at each flat
+
+**Proposal.** A sampled tuple may have short affine dependencies. Erase a letter only at flats where its normal is independent of the other normals through that flat. Track which dependencies are necessary to keep a nonzero class through all these operations.
+
+**Outcome.** The [contraction argument](paley-projection-contraction.md) gives an arbitrary-source moment error $O(p^{t-1}\rho^{r-1}+p^tm^{-r})$ with $\rho$ the largest hyperplane mass. It also works for independent projection experiments. The product of a line with a short moment curve shows that the error for affinely independent rows alone cannot suffice.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
