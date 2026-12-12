@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 from common import (
     DEFAULT_BIB_PATH,
@@ -424,6 +425,40 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
     return errors, warnings, page_keys
 
 
+def _canonical_url_key(url: str) -> str:
+    """Comparison key for duplicate detection.
+
+    Scheme and host are case-insensitive, a default port names the same
+    origin, and a trailing slash on the path (committed pages carry
+    both spellings, e.g. ``.../report/2026/164/``) is the same paper
+    page; comparing the raw string let those duplicates through. Path
+    case, query, and fragment stay significant.
+    """
+
+    url = url.strip()
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        return url.rstrip("/")
+    if not parts.netloc:
+        return url.rstrip("/")
+    host = (parts.hostname or "").lower()
+    if ":" in host:
+        host = f"[{host}]"
+    default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())
+    netloc = host if port in (None, default_port) else f"{host}:{port}"
+    if parts.username:
+        auth = parts.username
+        if parts.password:
+            auth += f":{parts.password}"
+        netloc = f"{auth}@{netloc}"
+    return urlunsplit((
+        parts.scheme.lower(), netloc, parts.path.rstrip("/"),
+        parts.query, parts.fragment,
+    ))
+
+
 def lint_duplicate_canonical_urls() -> list[str]:
     """Detect duplicate canonical_url values across paper pages."""
 
@@ -436,13 +471,14 @@ def lint_duplicate_canonical_urls() -> list[str]:
         url = frontmatter.get("canonical_url")
         if not url:
             continue
-        if url in seen:
+        key = _canonical_url_key(url)
+        if key in seen:
             errors.append(
                 "Duplicate canonical_url across "
-                f"{seen[url].relative_to(REPO_ROOT)} and {paper_path.relative_to(REPO_ROOT)}: {url}"
+                f"{seen[key].relative_to(REPO_ROOT)} and {paper_path.relative_to(REPO_ROOT)}: {url}"
             )
         else:
-            seen[url] = paper_path
+            seen[key] = paper_path
     return errors
 
 
