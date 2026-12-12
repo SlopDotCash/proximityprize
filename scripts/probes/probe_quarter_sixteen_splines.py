@@ -148,5 +148,17 @@ def run(p):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('primes', type=int, nargs='*', help='default: all four tested fields')
-    for prime in parser.parse_args().primes or EXPECTED:
+    primes = parser.parse_args().primes or list(EXPECTED)
+    # Only the EXPECTED fields can pass (the census is asserted
+    # against EXPECTED[p]); an untested prime used to run the full
+    # census and then die with KeyError, and a repeat ran twice.
+    # Validate every prime before any census starts.
+    if len(set(primes)) != len(primes):
+        parser.error("primes must not repeat")
+    for prime in primes:
+        if prime not in EXPECTED:
+            parser.error(
+                f"prime {prime} is not one of the tested fields "
+                f"{sorted(EXPECTED)}")
+    for prime in primes:
         run(prime)
