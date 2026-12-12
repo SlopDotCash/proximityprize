@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Replay the p30R3 tile checks from five KoalaBear lower submissions.
+"""Replay the p30R3 tile checks from seven KoalaBear lower submissions.
 
 Source: https://github.com/proximity-prize/proximity-prize, commits in HEADS,
 under ProximityPrize/SubmissionLower. Jet4_Subcase2bAncillaryDefsD.lean
@@ -32,6 +32,8 @@ HEADS = {
     770: "92c55a617d91c0de13f02a846e6afde960d4424b",
     771: "b48309039f9a82bd831516711f89ed1b9c1472b6",
     773: "283b2722b75230a1ecc9f828eeaa9b667171170b",
+    775: "c109298498a435096982e80ea3a7ec3e61ae45d6",
+    776: "6436eca2343b0ef947e2c96f313ab9cfc086a8d7",
 }
 Cap = tuple[int, int, int]
 Tile = tuple[int, ...]
@@ -251,7 +253,7 @@ def replay(repo: Path, pr: int) -> dict:
         definition(read_source(repo, pr, "PrimaryRow4_24000"), "symCount24000")
     )
     need = int(definition(primary, "layerNeed24000_6976"))
-    kind = "Ng" if pr == 770 else "Np"
+    kind = "Ng" if pr in (770, 775, 776) else "Np"
     rows, multiplier = parse_table(source, kind)
     persistent = definition(
         read_source(repo, pr, "Subcase2bPers24BDefs"), "maxPersistentB24B"
