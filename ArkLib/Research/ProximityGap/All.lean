@@ -800,6 +800,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyAnchoredMellin
 import ArkLib.Research.ProximityGap.Frontier.PaleyBalancedLimit
 import ArkLib.Research.ProximityGap.Frontier.PaleyBilinearDiscrepancy
 import ArkLib.Research.ProximityGap.Frontier.PaleyBipartiteCrossRatio
+import ArkLib.Research.ProximityGap.Frontier.PaleyBranchEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyCharacterAverages
 import ArkLib.Research.ProximityGap.Frontier.PaleyCliqueRemainder
 import ArkLib.Research.ProximityGap.Frontier.PaleyCodingCosets
@@ -827,6 +828,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyMaskedStrata
 import ArkLib.Research.ProximityGap.Frontier.PaleyMellinJacobi
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedProductTraces
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedTraceSaving
+import ArkLib.Research.ProximityGap.Frontier.PaleyOddDirections
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairDeterminants
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrefixOperator
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrescribedRectangle

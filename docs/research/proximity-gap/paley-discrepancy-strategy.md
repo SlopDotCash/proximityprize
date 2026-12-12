@@ -88,6 +88,18 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [periodic staircase bound](paley-periodic-staircase.md) eliminates the unbounded branch of the rounding argument for every fixed $K$. It gives a [classification above twice the prime](paley-lee-gaps.md), including all exact offsets near $2p$. The obstacle for discrepancy is quantitative. When $n$ columns are signed, the lower bound can be of order $p\log n$, whereas the absolute sum can be of order $p\sqrt n$. Even near this latter size the total squared norm budget $pn$ can accommodate $n$ entries of magnitude comparable to $n$ when $n^2=o(p)$. The new argument concerns all rows together.
 
+### 11. Keep every coefficient vector, and force the row counts to be integers
+
+**Proposal.** The periodic bound can be applied after division by two in the prime field. On a set of even size, sign sums become small integers off the zero rows and residues near half the prime on those rows. Their parity records the product of the signs. This gives a chance to constrain prescribed energy from complete products. A second possibility is to rule out a false configuration by testing every modular linear combination of the chosen columns.
+
+**Outcome.** Two neighboring thresholds give a [joint inequality](paley-branch-energy.md) with equality at $p=17$ and six columns. The trace may be small, in which case the bound on prescribed energy is too weak. Worse, a [model with integer row counts](paley-integer-model.md) passes the entire family of periodic truncation inequalities, retains all the true zero rows and every bounded marginal up to a prescribed order, and still contains a polynomial-size all-positive rectangle. Its construction uses binary trace characters on blocks of rows and exact corrections on sign cubes. Neither the interpolation of each column at the named shifts nor the full matrix extension is enforced.
+
+### 12. Transfer binary support to odd projections
+
+**Proposal.** Replace a large Walsh coefficient by an exact relation over a binary quadratic residue code. Convolving a word with its nonsquare dilate forces every projection in half the directions to have odd counts. The reversed polynomial of a grid then has a square quotient. This halves the degree one needs to compare against the number of directions.
+
+**Outcome.** The [projection argument](paley-local-degree.md) improves the leading square-root constant for the minimum distance of the prime-length binary codes to $\sqrt2$. Using three colors gives a corresponding $\sqrt3$ for the quaternary codes in the other two prime classes. An arbitrary biased real sign matrix has no known implication of this kind for the convolution parity. The improvement applies to the coding and local-degree questions.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
