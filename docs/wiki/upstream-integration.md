@@ -34,6 +34,25 @@ For probability measures, Mathlib's total variation is twice that quantity. The
 the half-L1 formula for this case. Keep the event-based distance for games with
 unequal total mass.
 
+### Affine error bounds and batched Sum-check
+
+The [affine Johnson bounds](../../ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/FlooredJohnson.lean)
+from [#1800](https://github.com/Verified-zkEVM/ArkLib/pull/1800) round down the number of
+rational pairs before multiplying by the fiber bound. The four stronger Reed–Solomon estimates
+end in `_floor`. The [examples](../../ArkLib/Tests/Data/CodingTheory/FlooredJohnson.lean) give
+at most six persistent challenges from the four-element subfield and an affine MCA error
+below `3 / 2^65` at degree 16 and length 100 over the field of size `2^64`.
+
+The [batched Sum-check block](../../ArkLib/Extensions/ProofSystem/Sumcheck/Batch.lean)
+from [draft #1801](https://github.com/Verified-zkEVM/ArkLib/pull/1801) combines claims of
+the same arity, grid and degree bound with generator weights. Over a finite integral domain,
+suppose the weights annihilate each fixed nonzero error vector with probability at most
+`ε`. The error after `n` rounds is at most `ε + n · deg / |R|`. The caller must still check
+the final claim. The round-by-round knowledge theorem uses a `Unit` witness.
+The [generator tests](../../ArkLib/Tests/ProofSystem/Batching/Claims.lean) exercise three
+weight distributions. The [protocol tests](../../ArkLib/Tests/ProofSystem/Sumcheck/Batch.lean)
+show that one false claim survives at exactly one of the 17 seeds.
+
 ### Choosing a state-restoration game
 
 For a protocol tree, use [OfRoundByRound.lean](../../ArkLib/Interactive/Security/StateRestoration/OfRoundByRound.lean).

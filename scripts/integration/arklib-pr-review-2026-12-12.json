@@ -953,6 +953,8 @@
       1628
     ],
     "open_heads": {
+      "1801": "d89e925eef7b38499c2c2ec639e5465244640058",
+      "1800": "370f108738ec0cbf06ec4c561ce8e840f16d52dc",
       "1799": "43e1d59209f74d5e3bbd9cdcedfce007ec522b33",
       "1798": "946045e1989ae67098b7af365d11a1ebc95897f4",
       "1754": "d08747917a82e2407e9d4ce0e440f59d6a3152a8",
@@ -1000,6 +1002,64 @@
           "SUCCESS": 6
         },
         "assessment": "Draft stacked on #1798. The complete statement and proof of OracleComp.IsQueryBoundP.worstCaseCostBound already occur in Budget.lean. Moving them into PlainCost.lean adds no theorem. The tree cost proof changes only in whitespace. Keep the pinned fixed-round game, its salted keys and measured extraction results, and document the existing tree bound."
+      },
+      {
+        "number": 1800,
+        "title": "feat(AffineCombiner)!: floor the Johnson factor in Lemma 4.5 and Theorem 4.10 (CWYZ26)",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1800",
+        "draft": false,
+        "repo": "emberian/ArkLib",
+        "source_branch": "cwyz26-floored-johnson",
+        "previous": null,
+        "head": "370f108738ec0cbf06ec4c561ce8e840f16d52dc",
+        "base_branch": "main",
+        "base": "9863da872b31eb41affe0d0c65287e9b34d12b42",
+        "common_ancestor": "3470fb8379b9e195829cf3c5fb5d632792a68811",
+        "conflicts": [],
+        "summary": "7 files changed, 223 insertions(+), 82 deletions(-)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 6
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Preserve the real-valued API at the canonical pin. Add the natural-number fiber bound and four stronger affine bounds with the _floor suffix. The integer Johnson factor is rounded down before multiplying by the largest fiber size.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Data.CodingTheory.FlooredJohnson",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1801,
+        "title": "feat(sumcheck): batched Sum-check with claims combined by a generator",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1801",
+        "draft": true,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "feat/sumcheck-claim-batching",
+        "previous": null,
+        "head": "d89e925eef7b38499c2c2ec639e5465244640058",
+        "base_branch": "main",
+        "base": "9863da872b31eb41affe0d0c65287e9b34d12b42",
+        "common_ancestor": "9863da872b31eb41affe0d0c65287e9b34d12b42",
+        "conflicts": [],
+        "summary": "7 files changed, 1138 insertions(+), 24 deletions(-)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 9
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Port the three new modules as extensions. Batched Sum-check combines claims before the loop, with soundness error at most ε + n·deg/|R| under the generator hypothesis. The final claim needs its own check. The knowledge statement uses a Unit witness.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.ProofSystem.Batching.Claims",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.ProofSystem.Sumcheck.Batch",
+            "result": "pending"
+          }
+        ]
       }
     ]
   }
