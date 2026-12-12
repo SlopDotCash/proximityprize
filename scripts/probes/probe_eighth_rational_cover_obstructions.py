@@ -9,6 +9,11 @@ Verifies:
 3. Exact 3+1 balanced pencil-degree barrier r_pair >= 3k/4 + 4 = 100,663,300
    below 679,477,248 errors.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import product
 
 N = 2**30
