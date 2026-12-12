@@ -20,7 +20,9 @@ cardinal and syndrome constraints close the residual by themselves.
 from argparse import ArgumentParser
 from itertools import combinations
 
-from z3 import And, Bool, If, Not, Or, PbEq, PbGe, Solver, sat
+def _load_z3():
+    global And, Bool, If, Not, Or, PbEq, PbGe, Solver, sat
+    from z3 import And, Bool, If, Not, Or, PbEq, PbGe, Solver, sat
 
 
 SOURCE_SIZE = 8
@@ -34,6 +36,7 @@ def exactly(bits, count):
 
 
 def build_solver(overlap_size=2, timeout_ms=0):
+    _load_z3()
     solver = Solver()
     if timeout_ms:
         solver.set(timeout=timeout_ms)
@@ -141,4 +144,6 @@ if __name__ == "__main__":
     parser.add_argument("--overlap-size", type=int, choices=(0, 1, 2), default=2)
     parser.add_argument("--timeout-ms", type=int, default=0)
     args = parser.parse_args()
+    if args.timeout_ms < 0:
+        parser.error("--timeout-ms must be non-negative (0 means no timeout)")
     raise SystemExit(0 if run(args.overlap_size, args.timeout_ms) == sat else 1)
