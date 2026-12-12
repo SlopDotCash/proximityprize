@@ -200,6 +200,17 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Paley estimates for actual list and MCA families.**
+[Exchanging four agreement sites](paley-locator-exchange.md) gives
+a Paley operator saving between two prescribed-product families
+with distinct affine centers for grid order $h\ge p^{1/6+\epsilon}$.
+At $h=2^{30}$ and $p\ge h^2$, at every nonzero off-grid point the
+four rates give at least 245,302,447,788,691 distinct labels for
+$t=k+1$ list hits or $t=k+2$ MCA hits. This leaves first-failure
+intervals unchanged. Lean checks ten finite steps. Independent
+interpolation verifies 997 entire bad-scalar sets. The asymptotic
+and Fourier estimates are written.
+
 **2026-12-12 · Shifted geometric progressions below the cube root.**
 The [shifted-ratio bound](paley-ratio-compression.md) gives a power
 saving in the Paley mean between geometric progressions with distinct

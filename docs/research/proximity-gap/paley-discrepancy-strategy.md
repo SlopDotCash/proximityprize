@@ -424,6 +424,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [two counts](paley-ratio-compression.md) give at least $N^{53/35-o(1)}$ labels at mass $N^{-o(1)}$. For shifted geometric progressions of length at least $p^{35/106+\epsilon}$ this gives a power saving with bounded weights on the first progression and a linear phase in the second exponent. For a common generator the threshold becomes $p^{5/16+\epsilon}$. The phase permits separation of the two product factors at logarithmic cost. Arbitrary column weights remain a problem below the cube-root threshold.
 
+### 62. Resample a locator without changing its class
+
+**Proposal.** The prescribed-product lists already give many possible messages. To handle their evaluation collisions, replace four agreement sites by four others with the same product. The ratio of locator evaluations is a product of four fractional-linear expressions. The paired-product incidence argument can bound its largest atom before we check whether the swap is valid.
+
+**Outcome.** [Reversible exchanges](paley-locator-exchange.md) supply independent factors with both the uniform support law and the uniform distinct-label law. They imply a Paley operator saving at distinct centers for these families when the original grid has size at least $p^{1/6+\epsilon}$. The coding family is essential. Its labels can be much more numerous than the grid points. An unrestricted rectangle may have too few multiplicative factorizations.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
