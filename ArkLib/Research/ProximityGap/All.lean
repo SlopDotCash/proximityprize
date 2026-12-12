@@ -279,6 +279,7 @@ import ArkLib.Research.ProximityGap.Frontier.CoshMGFSaddleAssembled
 import ArkLib.Research.ProximityGap.Frontier.CoshMGFSaddleFloorShape
 import ArkLib.Research.ProximityGap.Frontier.CoshMGFSaddleTargetShape
 import ArkLib.Research.ProximityGap.Frontier.CountLaneNotSecondOrder
+import ArkLib.Research.ProximityGap.Frontier.CoupledIncidence
 import ArkLib.Research.ProximityGap.Frontier.CriticalLinearBudget
 import ArkLib.Research.ProximityGap.Frontier.CrossCellCircleMethodSplit
 import ArkLib.Research.ProximityGap.Frontier.CrossOrderBudget
@@ -591,6 +592,7 @@ import ArkLib.Research.ProximityGap.Frontier.GeometricIrreducibilitySmoothPoint
 import ArkLib.Research.ProximityGap.Frontier.GeometricWordLocator
 import ArkLib.Research.ProximityGap.Frontier.GoldilocksMixedTrace
 import ArkLib.Research.ProximityGap.Frontier.GradedAntipodalVanishingLower
+import ArkLib.Research.ProximityGap.Frontier.GradedPrimary
 import ArkLib.Research.ProximityGap.Frontier.HalfBlowupGaussWindow
 import ArkLib.Research.ProximityGap.Frontier.HalfCoreWeightedJets
 import ArkLib.Research.ProximityGap.Frontier.HalfFourFiberParity
@@ -1256,6 +1258,7 @@ import ArkLib.Research.ProximityGap.Frontier.SectionNumeratorCharts
 import ArkLib.Research.ProximityGap.Frontier.SelfConsistencyCeiling
 import ArkLib.Research.ProximityGap.Frontier.SeparableScalarDifferential
 import ArkLib.Research.ProximityGap.Frontier.SeparateDegrees
+import ArkLib.Research.ProximityGap.Frontier.SepticPrizeFailure
 import ArkLib.Research.ProximityGap.Frontier.SevenSiteTransfer
 import ArkLib.Research.ProximityGap.Frontier.ShallowDiagonalRouteNonReach
 import ArkLib.Research.ProximityGap.Frontier.SharedFactorDegrees
@@ -1442,6 +1445,7 @@ import ArkLib.Research.ProximityGap.Frontier.ThirdOrderAllWidthLists
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderCappedLists
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderOriginBlocks
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderTieredLists
+import ArkLib.Research.ProximityGap.Frontier.ThirteenSeptics
 import ArkLib.Research.ProximityGap.Frontier.ThornerZamanInstance
 import ArkLib.Research.ProximityGap.Frontier.ThornerZamanS128
 import ArkLib.Research.ProximityGap.Frontier.ThreeGapPositionalRigidity
@@ -1468,6 +1472,7 @@ import ArkLib.Research.ProximityGap.Frontier.TranslatedSiteSeparation
 import ArkLib.Research.ProximityGap.Frontier.TransversePencilBenefit
 import ArkLib.Research.ProximityGap.Frontier.TransverseSectionBudget
 import ArkLib.Research.ProximityGap.Frontier.TruncatedJetMultipliers
+import ArkLib.Research.ProximityGap.Frontier.TwelveSeptics
 import ArkLib.Research.ProximityGap.Frontier.TwistedLineCollisionParseval
 import ArkLib.Research.ProximityGap.Frontier.TwoAnchorListWitness
 import ArkLib.Research.ProximityGap.Frontier.TwoCubicExtraCoset
