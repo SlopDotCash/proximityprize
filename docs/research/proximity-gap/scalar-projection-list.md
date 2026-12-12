@@ -33,8 +33,20 @@ already cover $q<2^{256}$ or $n\le Q$ at every radius, including the
 two named benchmarks. The extension here counts how many errors a
 collision must erase. Near capacity the resulting estimate weakens,
 but an explicit scalar list can then exceed the budget by itself.
-The arguments below are written proofs. The links identify the parts
-already formalized.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/InterleavedListProjection.lean)
+now checks the erased-error criterion in `erased_error_list_budget_iff`
+and the width-two reduction in `width_two_list_budget_iff`. The extended
+numerical ranges and mixed-subset obstruction below are written proofs.
+
+The [Reed–Solomon redundancy theorem](../../../ArkLib/Research/ProximityGap/Frontier/FourBudgetProjection.lean)
+proves (1) at every real radius when $n-k\le4Q-3$, with
+$1\le k\le n$, on every injective grid over any finite field.
+In particular this covers $n\le4Q$ at the four prize rates.
+For $q<Q^2$ use the pair count. Otherwise $B\ge Q$ and
+$(B+1)(4Q-4)\le 4q-4$. At more than $k$ agreements take
+$E=n-k-1$ and minimum distance $D=n-k+1$ to apply (2) below.
+The exact packing count at $k$ agreements and a field line below
+$k$ cover the other radii.
 
 ## 1. Counting erased errors
 
@@ -209,3 +221,67 @@ For unrestricted smooth inputs the only possible exceptions left by
 these arguments have $n>4Q$, $4q\ge\binom{4Q-1}{Q/4+1}$,
 $2\le t-k<n/(2Q)-1$ and satisfy (5). Whether such a difference
 between scalar and width-two budgets can actually occur remains open.
+
+
+## 5. Counting all inconsistent subsets
+
+Equation (5) uses just one more site outside the original agreement
+set. Counting all inconsistent subsets of the union sharpens it.
+Suppose a width-two list contains $M>B$ members at $t=k+r$ hits,
+$r\ge0$, yet every scalar list at that threshold has size at most $B$.
+Put $u=k+2r+1$. Then
+$$
+ M\binom{t}{k+1}+(q+1)
+ \left[\binom{u}{k+1}-
+ \left\lfloor\frac{\binom{u}{k+2}}{r+1}\right\rfloor\right]
+ \le\binom{n}{k+1}.                                             \tag{6}
+$$
+For an arbitrary width violating the scalar budget $B<q$, take
+$M=B+1$ and use Section 1 to obtain a width-two list. The proof of
+(6) only uses linearity and the fact that $k$ sites determine a word,
+so it applies to other linear codes with this property.
+
+Fix one projective direction. Two distinct words in the list have
+the same projection. Let $V$ be the union of their full agreement
+sets and $v=|V|$. They share at most $k-1$ hits, so $v\ge u$.
+The projected center agrees with a single scalar word on $V$.
+Every width-two word misses at least $r+1$ sites there. Indeed, it
+differs from at least one of the two original words, and matches
+that word on at most $k-1$ of its at least $t$ hits.
+
+Call a set consistent if some width-two codeword agrees with the
+center on it. Each consistent $(k+1)$-set in $V$ has a unique witness.
+Adjoin any one of its at least $r+1$ missed sites. The resulting
+$(k+2)$-set contains exactly one consistent $(k+1)$-set, since two
+would agree on $k$ sites and extend to the whole set. Thus at most
+$\binom{v}{k+2}/(r+1)$ of the $(k+1)$-sets in $V$ are consistent.
+Writing $a=v-k-1\ge2r$, the number of inconsistent ones is at least
+$$
+ F(a)=\binom{v}{k+1}\left(1-\frac{a}{(k+2)(r+1)}\right).
+$$
+There is also the lower bound
+$$
+ G(a)=\binom{v}{k+1}\frac{r+1}{a+1}
+     =\frac{r+1}{k+1}\binom{v}{k}.
+$$
+Each consistent $k$-set extends to an inconsistent $(k+1)$-set in
+at least $r+1$ ways by adjoining a missed site. Each inconsistent
+$k$-set has at least as many extensions. Every resulting set is
+counted at most $k+1$ times.
+
+The binomial ratio gives $F(a+1)\ge F(a)$ through
+$a=(k+1)(r+1)-1$. At $a=(k+1)(r+1)$ we have $G(a)\ge F(a)$, and
+$G$ is nondecreasing thereafter. Since $2r\le(k+1)(r+1)$ for
+$k\ge1$, this proves the lower bound $F(2r)$ in all cases. Rounding
+up gives the bracket in (6).
+
+Two different projective directions cannot count the same inconsistent
+set, since inverting the projections would make it consistent. The
+original $M$ words account for at least $M\binom{t}{k+1}$ distinct
+consistent sets. Adding the two counts proves (6).
+
+For $r=2$ the per-direction cost is now
+$\binom{k+5}{4}-\lfloor\binom{k+5}{3}/3\rfloor$, compared with
+$3\binom{k+2}{2}$ in (5). The gap to a smooth-domain scalar construction
+from products of $(k/2+1)$-subsets on half as many sites is still
+exponential.

@@ -64,7 +64,7 @@ def counts(support):
     return clipped(SimpleNamespace(m=m, W=W, v=v, c=c), ((1, 4, C),))
 
 
-def ordinary(support, tests):
+def ordinary(support, tests, agreements=A):
     m, W, v, c, C = support
     board = ct.Board(*support)
     z, p, u, r = counts(support)
@@ -73,12 +73,19 @@ def ordinary(support, tests):
         audit[key] for key in ("jets", "moment", "weight_moment", "rank")
     )
     refund = sum(
-        (D * t - m * A - W) * (board.prefix(t, W, c, C) - board.prefix(t - 1, W, c, C))
-        for t in range((m * A + W) // D + 1, v + 1)
+        (D * t - m * agreements - W)
+        * (board.prefix(t, W, c, C) - board.prefix(t - 1, W, c, C))
+        for t in range((m * agreements + W) // D + 1, v + 1)
     )
-    surplus = m * A * z - D * p + u - N * r + refund
+    surplus = m * agreements * z - D * p + u - N * r + refund
     weakest = min(
-        (surplus - board.graded_loss(A, D, d, w, q, A - D + 4, 0, d), d, w, q)
+        (
+            surplus
+            - board.graded_loss(agreements, D, d, w, q, agreements - D + 4, 0, d),
+            d,
+            w,
+            q,
+        )
         for d, w, q in tests
     )
     assert weakest[0] > 0
@@ -107,19 +114,19 @@ def sum_positive(last, intercept, slope, value):
     return answer
 
 
-def loss(support, a, mu):
+def loss(support, a, mu, offset=0, excess=0):
     """Upper envelope of the final quotient loss by positive degree."""
     m, W, v, c, C = support
     d, w, q = SPECIAL
     g = a - D + 4
-    assert 0 < g < D and mu >= d and D * v <= m * a
+    assert 0 < g < D and mu >= d and min(offset, excess) >= 0
     J = min(v // d, W // w, c // q)
 
     def top(j):
-        return m * a + W + g - j * (D * d + g)
+        return m * a + W + g + offset - j * (D * d + g + excess)
 
     for j in (1, J):
-        assert top(j) >= D * max(W - w * j, v - (d + 1) * j)
+        assert top(j) >= D * (W - w * j)
         assert 2 * (C - j * mu) >= 5 * (W - j * w)
         assert 2 * (C - j * mu - v + j * (d + 1)) >= 4 * (W - j * w)
 
@@ -259,11 +266,11 @@ def partition(d, w, q):
     return value
 
 
-def charges(cells, limits):
+def charges(cells, limits, agreements=A, exceptions=0, stages=STAGES):
     _, W, v, _, _ = PRIMARY
     dm, wm, qm = map(max, zip(*cells, strict=True))
     checks = pc.guards(v, W, ELL, dm, range(wm + 1))
-    B = Fraction(K * N, A)
+    B = Fraction(K * N, agreements)
     K2 = 1 + 2 * B + 4 * B**2
 
     def threefolds(s, t):
@@ -291,10 +298,12 @@ def charges(cells, limits):
         outside = threefolds(2 * v // ELL - 2 * d, 2 * W // ELL - 2 * w)
         deleted = [
             deletion(i - d, j - w, s) if q < r else 0
-            for (i, j, r), (s, _) in zip(limits, STAGES, strict=True)
+            for (i, j, r), (s, _) in zip(limits, stages, strict=True)
         ]
         terminal = max(reduced, split) if (d, w, q) == SPECIAL else partition(d, w, q)
         parts = small, singular, outside, *deleted, terminal
+        if exceptions:
+            parts = (*parts, exceptions)
         assert min(parts) >= 0 and sum(parts) < 10**44
         return sum(parts), (d, w, q), parts
 
@@ -306,11 +315,7 @@ def charges(cells, limits):
             {"cell": cell, "ceiling": ceil(total), "parts": list(map(ceil, parts))}
         )
     worst = ceil(max(cases)[0])
-    assert worst <= BUDGET and checks == 84660 and len(cells) == 601
-    assert (
-        maxima[2]["cell"] == SPECIAL
-        and worst == 153523661315023557558066416067598204348
-    )
+    assert worst <= BUDGET and checks == 84660
     return {
         "guards": checks,
         "cells": len(cases),
@@ -322,18 +327,23 @@ def charges(cells, limits):
     }
 
 
-def verify():
-    assert 10000 < K < A < N and 6 * (A - K) >= N and 6 * A >= N and 0 < A - D + 4 < D
+def initial_stages(agreements, stages=STAGES):
+    assert (
+        10000 < K < agreements < N
+        and 6 * (agreements - K) >= N
+        and 6 * agreements >= N
+        and 0 < agreements - D + 4 < D
+    )
     assert 7**4 * 10**44 < BUDGET * 2**128 and 7**3 + 7**2 + 7 - 3 <= 400
     m, W, v, c, _ = PRIMARY
     assert 4 <= ELL < m and ELL**3 <= 54 * (ELL - 3) ** 2
-    cutoff = m * A - (ELL - 1) * (A - D + 4)
-    for m1, W1, v1, c1, C1 in (PRIMARY, *(s for s, _ in STAGES)):
+    cutoff = m * agreements - (ELL - 1) * (agreements - D + 4)
+    for m1, W1, v1, c1, C1 in (PRIMARY, *(s for s, _ in stages)):
         assert 0 < 4 * c1 <= W1 and C1 >= v1
         assert max(2 * v, 2 * W, v1, W1) < K - 2600
         assert (
             max(
-                m1 * A + W1,
+                m1 * agreements + W1,
                 2 * W1 + v1 + 1,
                 ELL * (10 * v1 + 51 * W1),
                 3 * (K + 1) * (v1 + 1),
@@ -359,7 +369,7 @@ def verify():
     ]
     limits = []
     checks = []
-    for s, tests in STAGES:
+    for s, tests in stages:
 
         def removes(cell, tests=tests):
             return any(
@@ -368,22 +378,28 @@ def verify():
 
         removed = [cell for cell in cells if removes(cell)]
         limits.append(tuple(map(max, zip(*removed, strict=True))))
-        if s == FINAL:
+        if s == stages[-1][0]:
             assert removed == [SPECIAL]
-            checks.append(final())
-            # Low graded degree may keep this triple.
         else:
             cells = [cell for cell in cells if not removes(cell)]
-            checks.append(ordinary(s, tests))
-    return {
-        "agreements": A,
-        "first_failure_floor": N + 1 - A,
-        "gain": old.A - A,
+            checks.append(ordinary(s, tests, agreements))
+    return cells, {
+        "agreements": agreements,
+        "first_failure_floor": N + 1 - agreements,
+        "gain": old.A - agreements,
         "primary": dict(data, cutoff=cutoff, margin=margin),
         "auxiliary": checks,
         "limits": limits,
-        "charges": charges(cells, limits),
     }
+
+
+def verify():
+    cells, report = initial_stages(A)
+    report["auxiliary"].append(final())
+    costs = charges(cells, report["limits"])
+    assert costs["cells"] == 601 and costs["maxima"][2]["cell"] == SPECIAL
+    assert costs["ceiling"] == 153523661315023557558066416067598204348
+    return dict(report, charges=costs)
 
 
 if __name__ == "__main__":

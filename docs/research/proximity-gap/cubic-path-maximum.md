@@ -216,8 +216,8 @@ than $k-1$ sites and hence are equal.
 
 ## A restriction over the named fields
 
-The minimal-polynomial argument above does not carry over to
-the named fields. There is still a necessary condition on any
+The [finite-field inverse](named-cubic-inverse.md) now rules out
+collisions of distinct path and phase classes in both named fields. There is still a necessary condition on any
 message outside the fibre construction. Let $A$ be the distinct
 roots of $W$ on the grid away from the pole fibre. For $\lambda\in\mu_h$,
 $$
@@ -236,7 +236,7 @@ $$
 A full stabilizer makes $W$ a polynomial in $X^h$ by coefficient
 comparison, so the fibre argument applies directly. Otherwise
 $s\le h/2$ and every nonstabilizing shift loses at least $4h-1$
-ordinary roots. This leaves open both the possibility of messages
-outside the fibre construction and collisions of different path
-vectors modulo the cubic denominator over these fields. The search
+ordinary roots. Messages outside the fibre construction remain possible.
+The [inverse proof](named-cubic-inverse.md) strengthens the
+stabilizer restriction to $s\le h/4$. The search
 also gives no upper bound for arbitrary received words.

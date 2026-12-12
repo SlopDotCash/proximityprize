@@ -1,5 +1,37 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Two Grand list bounds and a finite-field inverse.**
+At length $2^{30}$ over primes at least the BLS scalar prime the
+written floors on injective grids reach **350,453,407** at
+[half rate](reduced-half.md) and **599,372,404** at
+[quarter rate](weighted-quarter.md). Lean verifies inequalities for
+discriminant valuations and local rank costs under their stated
+inputs. The global arguments are written. Separately, at the two
+named primes the [cubic inverse](named-cubic-inverse.md) proves the
+maximum within the order-128 fibre construction.
+
+**2026-12-12 · MCA determinants and list-width reductions.**
+Lean verifies a [simultaneous degree and rank bound](forced-vandermonde.md)
+for all label pairs under MCA safety. At one word over budget it also
+checks a [degree test for polynomial determinants](mca-staircase.md).
+The written extension forces a curve containing many rows over the
+function field. The case of one line remains possible.
+The [locator](mca-locator-dimension.md)
+and [multiplication kernel](mca-syzygy.md) constraints are written arguments.
+At 476,241,586 errors and BLS half rate, a hypothetical safe list of
+$B+46{,}276{,}840$ forces a [single squarefree external product](mca-disjoint.md)
+on $2^{30}$ anchors and over $3\cdot 2^{104}$ neighbors.
+A [split-pole test](mca-split-poles.md) separates one exceptional row
+in a finite example. These conditions leave the exact threshold open.
+
+For any linear code over a finite field, Lean reduces all list
+widths of at least two to [width two](scalar-projection-list.md)
+whenever the budget is smaller than the field. At tolerance $2^{-128}$,
+[the Reed–Solomon theorem](../../../ArkLib/Research/ProximityGap/Frontier/FourBudgetProjection.lean)
+also gives equivalence with scalar lists at every radius on every
+injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
+mixed-subset count beyond this range is a written argument.
+
 **2026-12-12 · Paley ratio classes and paired products.**
 Lean proves [the affine collision identity and the transfer
 from energy to many biased ratios](paley-ratio-dispersion.md).
@@ -766,6 +798,7 @@ At the second production prime and length $2^{30}$, the written lower bounds on 
 | Paley minors and extremal sets | At size $n\sim\sqrt p$ for $p\equiv1\bmod4$, the singular proportion is at most $0.738152+o(1)$. A clique of size $n\ge6$ satisfies $2n^2-n+10\le p$. For $p\equiv3\bmod4$ the singular proportion has a positive lower bound if $n/\sqrt p\to c>\sqrt2$. These are written deductions with selected Lean lemmas. | [Sorted responses](paley-prefix-operator.md) · [Residual jets](paley-clique-residual-jets.md) · [Odd coefficients](paley-clique-odd-jets.md) · [Last three cases](paley-clique-short-quotient.md) · [Tournament cuts](paley-tournament-cuts.md) |
 | Odd projections and quadratic residue codes | The written binary distance bound is $(d+1)^2\ge2p+2$ for prime lengths $p\equiv\pm1\bmod8$, with [equality exactly at $7,17,31,71$](paley-odd-equality.md). For linear quaternary codes at $p\equiv\pm3\bmod8$ the [sharpened bound](paley-different-colors.md) is $(d+1)^2\ge3p+3$ except at $3,5,13$. These give bounds for the local minimum degree of Paley graphs. | [Proof and finite checks](paley-local-degree.md) |
 | Repeating a projected rectangle | A [count of projective copies](paley-projection-count.md) bounds the amplification from embedding a single rectangle. Bias-preserving restrictions can have at most $d$ full copies in distinct homogeneous directions in any lift with power-saving hyperplane concentration. This is sharp. | [Lean root and incidence lemmas](../../../ArkLib/Research/ProximityGap/Frontier/PaleyProjectionCount.lean) · [Probe](../../../scripts/probes/probe_paley_projection_count.py) |
+| Involutions selected by a rectangle | For disjoint $n$-sets with $p^{1/5+\epsilon}\le n\le\sqrt p$, [the involution swapping two sampled pairs](paley-paired-involutions.md) gives a power saving for the expected normalized operator norm between the original sets. The determinant sign giving the four-corner correlation remains uncontrolled. | [Lean identities and cutoff](../../../ArkLib/Research/ProximityGap/Frontier/PaleyPairedInvolutions.lean) · [Checks](../../../scripts/probes/probe_paley_paired_involutions.py) |
 | Mixed projection moments | [Counting bad intersections](paley-mixed-projections.md) lowers the cubic moment parameter to $\max(3,\lceil2/\epsilon\rceil)$. A second bound handles prescribed entrywise weights, then arbitrary injections of column labels. These written results still allow one exceptional direction. | [Lean replacement lemma](../../../ArkLib/Research/ProximityGap/Frontier/PaleyPairedArrangement.lean) · [Finite checks](../../../scripts/probes/probe_paley_mixed_projections.py) |
 | Cubic projections | For a prescribed set and offset, a written argument gives a power saving for almost every cubic projection against every adaptive polynomial-size partner. It allows a prescribed cubic denominator. The [identity direction](paley-paired-arrangement.md#a-limitation-at-the-identity) remains uncontrolled. Lean checks coefficient recovery in the double-cover argument. | [Projection estimate](paley-paired-arrangement.md) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyPairedArrangement.lean) |
 | Fourth trace at area $p$ | For any rectangle of area at least $p$ and smaller side $b$, the [joint signed estimate](paley-joint-trace.md) gives a written fourth-trace bound $0.614092431+1/b+2/b^2$. It improves all nine [weighted bounds](paley-weighted-trace.md) and adds four thresholds. Lean checks the scalar inequalities. The sparse power saving is open. | [Rational enclosures](../../../scripts/probes/probe_paley_joint_trace.py) · [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyJointTrace.lean) |
