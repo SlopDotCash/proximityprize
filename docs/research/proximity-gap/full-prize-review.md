@@ -62,10 +62,16 @@ The table gives **first failing integer error counts** at length $2^{30}$ and to
 
 | Rate | First prime MCA | Second prime MCA | First prime list | Second prime list |
 |---|---:|---:|---:|---:|
-| $1/2$ | 268,435,457–313,174,699 | 313,250,001–380,283,564 | 319,373,769–494,927,873 | 321,048,806–494,927,873 |
-| $1/4$ | 447,392,428–480,946,859 | 534,425,001–553,648,129 | 540,186,852–763,363,329 | 549,755,814–771,741,384 |
+| $1/2$ | 268,435,457–313,174,699 | 313,250,001–380,283,563 | 319,373,769–494,927,873 | 321,048,806–494,927,873 |
+| $1/4$ | 447,392,428–480,946,859 | 534,425,001–553,648,128 | 540,186,852–763,363,329 | 549,755,814–771,741,384 |
 | $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 707,327,427–918,552,577 | 709,206,475–918,552,577 |
 | $1/16$ | **536,870,912** | **715,827,882** | 819,801,883–989,855,734 | 820,050,001–989,855,741 |
+
+[Two rank drops](mca-two-rank-drops.md) lower the second-prime half- and
+quarter-rate MCA ceilings by one error apiece. Both proofs use the
+last available polynomial degree to obtain two extra incidences.
+Lean checks the collision estimates and the union arithmetic. The
+full construction and proof of nonjointness remain external.
 
 The [negative-doubling construction](new-quotient.md#the-two-named-prime-fields)
 gives the half- and eighth-rate list ceilings and the first-prime

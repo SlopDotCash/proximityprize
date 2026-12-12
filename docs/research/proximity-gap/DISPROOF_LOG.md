@@ -25,6 +25,13 @@
 
 ## 2026-12-12 · Grand MCA
 
+* **The predicted second-prime half- and quarter-rate thresholds
+  both fail one error earlier.** A degree-one matrix can gain an
+  incidence at each of two determinant roots while still varying the
+  label on every ordinary direction. The [two witnesses](mca-two-rank-drops.md)
+  use full degree $k-1$. The older restrictions on heads of degree at
+  most $k-2$ do not account for these incidences.
+
 * **Four outside pairs can have weight above sixteen.** In the
   [seventeen-label argument](sixteen-mca-seven.md#4-the-upper-score-is-at-most-225)
   take core exponents $0,2,4,6,8,10,12$. Each antipodal pair of odd

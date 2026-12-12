@@ -94,6 +94,14 @@ comparisons on supplied inputs and the one-step puncture count.
 
 The universal rank formula now determines the operational MCA and list cutoffs on every supplied smooth prize code. Evaluating it at large dimensions can be impractical. The table records numerical values and bounds with their verification status. Dated entries preserve intermediate results. [Current reviewer guide](full-prize-review.md) · [November 21 integration assessment](integration-assessment-2026-11-21.md)
 
+**December 12, 2026 · Grand MCA.** [Two rank drops](mca-two-rank-drops.md)
+give failure by **380,283,563** and **553,648,128** errors at half and
+quarter rate on the second named prime, respectively. Both ceilings
+decrease by one error. The guaranteed label counts are 2,152,089,088
+and 2,180,820,992. Lean checks the collision bounds and union counts.
+The schedules and their assembly are written proofs with an exact
+cyclotomic verifier.
+
 **December 12, 2026 · Grand MCA.** [The length-16 quarter-rate calculation](sixteen-mca-seven.md) gives exactly **16** bad labels at seven errors in characteristic at least 449. At eight errors two heads give at least 18 labels. The first failure is therefore **eight** for budgets 16 and 17, including over extension fields. Lean checks the overlap and partition inequalities. The cubic list analysis and cyclotomic computation are external.
 
 **December 12, 2026 · Grand MCA.** [Exact third-order contact ranks](mca-third-flags.md) and [two auxiliary sizes](mca-two-stage.md) raise the written first-failure floors at rates $1/4,1/8,1/16$ to **586,491,825**, **749,191,825** and **857,591,825** at length $2^{30}$ for prime fields at least as large as the BLS12-381 scalar field. The two-stage argument uses a smaller embedding after the first removals and solves for the highest derivative on the last low-index factor. Lean checks the replacement recursion, a polynomial identity for the rank proof, the contact inequality and numerical comparisons on supplied inputs. The full geometry, rank and MCA assembly remain outside Lean.

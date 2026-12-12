@@ -928,6 +928,7 @@ import ArkLib.Research.ProximityGap.Frontier.PivotFactoredObstruction
 import ArkLib.Research.ProximityGap.Frontier.PivotHalfDrdosAlgebra
 import ArkLib.Research.ProximityGap.Frontier.PivotHalfDrdosSurfaces
 import ArkLib.Research.ProximityGap.Frontier.PlanarQuartetMass
+import ArkLib.Research.ProximityGap.Frontier.PlanarQuartetOverlap
 import ArkLib.Research.ProximityGap.Frontier.PlanarSharpnessAndBarriers
 import ArkLib.Research.ProximityGap.Frontier.PlaneBezoutWithMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.PlaneBranchRegularity

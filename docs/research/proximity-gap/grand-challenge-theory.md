@@ -180,8 +180,8 @@ auditors reconstructed without finding a gap. The table in
 | P1 MCA 1/4 | [447,392,428; 480,946,859] | same | none |
 | P1 MCA 1/8 | 536,870,912 exact | same | none |
 | P1 MCA 1/16 | 536,870,912 exact | same | none |
-| P2 MCA 1/2 | [313,250,001; 380,283,564] | [310,289,902; 380,283,564] | lower end |
-| P2 MCA 1/4 | [534,425,001; 553,648,129] | [529,979,156; 553,648,129] | lower end |
+| P2 MCA 1/2 | [313,250,001; 380,283,563] | [310,289,902; 380,283,564] | both ends |
+| P2 MCA 1/4 | [534,425,001; 553,648,128] | [529,979,156; 553,648,129] | both ends |
 | P2 MCA 1/8 | [671,088,640; 679,477,248] | same | none |
 | P2 MCA 1/16 | 715,827,882 exact | same | none |
 | P1 list 1/2 | [319,373,769; 500,520,279] | [314,491,700; 500,520,279] | lower end |
@@ -466,11 +466,13 @@ an error in tree.
 The attack side wins at every open benchmark cell. Two independent studies (2026-11-28)
 predict that the true first failing counts are the **upper** endpoints of the table, and name
 the single statements that would prove it. The list prediction has since failed at rate 1/8
-(below).
+(below). The [two rank drops](mca-two-rank-drops.md) also refute both
+P2 MCA predictions at rates 1/2 and 1/4. The historical predictions
+are retained below to make the one-error discrepancies visible.
 
-**MCA** ([threshold law](surveys/2026-11-28-mca-threshold-law.md)). One exact linear program
+**MCA** ([threshold law](surveys/2026-11-28-mca-threshold-law.md)). The November linear program
 over head configurations (quotient coincidence partitions, foreign directions, locator
-allowance) reproduces all five incumbent attacks with no tuning. Under the hypothesis that over
+allowance) reproduced all five attacks then known. Under the hypothesis that over
 `F_p` with `p > n^C` only pullbacks of configurations on `mu_8` or `mu_16` beat the generic
 count, plus head extraction:
 
@@ -478,8 +480,8 @@ count, plus head extraction:
 |---|---:|---|
 | P1 MCA 1/2 | 313,174,699 | four collinear septic heads on `mu_16` |
 | P1 MCA 1/4 | 480,946,859 | three collinear heads, `mu_16` cubic pencil pulled back |
-| P2 MCA 1/2 | 380,283,564 | six cyclic Lagrange cubics on `mu_8` (lowest confidence) |
-| P2 MCA 1/4 | 553,648,129 | planar cubic quartet on `mu_16` |
+| P2 MCA 1/2 | 380,283,564 (refuted) | six cyclic Lagrange cubics on `mu_8` (lowest confidence) |
+| P2 MCA 1/4 | 553,648,129 (refuted) | planar cubic quartet on `mu_16` |
 | P2 MCA 1/8 | 679,477,248 | three collinear heads plus one transverse head |
 
 A closed-form conjecture (DHCL: a minimum over explicit head-family floor expressions) matches
