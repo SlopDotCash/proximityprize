@@ -2,6 +2,14 @@
 
 ## 2026-12-12 · Grand MCA
 
+* **The optimal padding fiber can change when the occupancy varies.** The [original overlap model](mca-phase-collisions.md#the-third-moment-settles-the-original-overlap-model) has first failure at 520,091,407 errors on BLS. [Eighth-root padding](mca-phase-collisions.md#moving-the-padding-changes-the-answer) with the same denominator and the same number of old marks gives failure at 520,091,245. Thus an inverse theorem forcing the original fourth-root model at first failure would be false.
+
+* **An over-budget family through every site can have maximal common degree.** The [three-region construction](mca-three-regions.md) works at each of the four production rates. Local polynomial perturbations preserve all the required witnesses and exclude every global common denominator below the universal dimension bound. The error counts leave room for a more local inverse theorem at first failure.
+
+* **A moving direction cannot always be replaced by a short constant one.** The [reflection example](mca-moving-direction.md) has cofactor degree one and fewer than a $2^{-30}$ fraction of pairs with unique sums. It has a quadratic relation, yet every constant direction over the algebraic closure has degree at least $d-1$.
+
+* **The overlap tests alone cannot force a cubic.** At the half-rate predecessor with $n=2^{30}$, a [cyclic incidence construction](mca-missing-triples.md#a-failed-conjecture-about-counting) attains both prescribed loads, has a complete label graph, passes the pair, triple and four-site union tests, and has every site neighborhood distinct. It does not supply the required polynomial moments or received rows.
+
 * **The polynomial volume formula fails on arbitrary remaining factors.** Even after clipping the last cap at half the derivative index, its value for $Q(2,1,4,3)$ is $-16$. The true normalized volume is $12\int_0^1(2-t)t^2\,dt=5$. The [two fixed polytopes](mca-quotient.md#3-two-fixed-volumes-bound-all-the-quotient-spaces) avoid evaluating outside the proved inequalities.
 
 * **Degree-dependent restrictions can fail on divisors.** Restrict the exponent of $y$ to four through total degree four and to zero thereafter. The product $(x^2-y)(x^6+x^4y+x^2y^2+y^3)=x^8-y^4$ obeys this restriction. The second factor contains $x^4y$. In the [component proof](mca-component-descent.md) a varying index cap is used in interpolation. Only additive weight bounds are passed to common factors.

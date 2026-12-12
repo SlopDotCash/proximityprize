@@ -1,5 +1,27 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Grand MCA.** At half rate and length $2^{30}$,
+[phase-sensitive counting](mca-phase-collisions.md) gives failure by
+**520,091,245** errors over the BLS scalar field. Moving the padding to
+an eighth root frees the root orientation. Each of the
+[two derivatives](mca-derivative-pole.md) serves 1,710 groups of
+2,452 sites. Lean checks the
+[projected-list transfer](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectedList.lean).
+The signed sums and carry counts use an external exact verifier.
+With the original padding, the [overlap model](mca-rigid-projections.md)
+has an exact crossing at **520,091,407** when the whole phase is allowed.
+Lean checks the [moment inequalities and budget arithmetic](../../../ArkLib/Research/ProximityGap/Frontier/McaPhaseCollisions.lean)
+assuming the counts. A [mixed-pole bound](mca-mixed-projections.md)
+handles arbitrary arrangements of both fibers.
+Lean checks the [cut and incidence bounds](../../../ArkLib/Research/ProximityGap/Frontier/McaMixedProjections.lean)
+given the pair loads.
+The [common denominator](mca-common-denominator.md) gives an exact
+restricted threshold. [Repeated sums](mca-repeated-sums.md) sometimes
+recover a scalar list when the denominator is larger. For linear budgets,
+[reversing the correspondence](mca-missing-triples.md) recovers the cubic
+from a repeated neighborhood of size three and another of size two
+under the saturation hypotheses there. The unrestricted crossing remains open.
+
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
 the [five-agreement maximum](five-cubic-agreements.md) is 273 in
 characteristic zero or $p>2^{124}$. All other centres outside the
