@@ -89,7 +89,7 @@ import lean_lexer
 DECL_RE = re.compile(
     r"^[ \t]*(?:@\[[^\]]*\]\s*)?(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
     r"(?:(theorem|lemma|def|abbrev|opaque)\s+([^\s({\[:]+)"
-    r"|(example|instance)(?:\s+([^\s({\[:]+))?)",
+    r"|(example|instance)(?:\s+\(priority\s*:=[^)]*\)\s*|\s+)?([^\s({\[:]+)?)",
     re.MULTILINE,
 )
 # Lean identifiers may continue with `'`/`!`/`?` and friends (ID_REST), so
