@@ -254,12 +254,13 @@ Run `lake test` to build them; `./scripts/validate.sh` runs this target by defau
 test warnings, including admissions. Stage new tests so source linting and the trust inventory
 include them. Production modules must not import tests.
 
-Typed Interaction PRs also have a focused hosted check, including when stacked on a feature
-branch. It compiles all tracked modules under `ArkLib/Interaction/`, `ArkLib/Tests/Interaction/`,
-`ArkLib/ProofSystem/Sumcheck/Interaction/` and `ArkLib/Tests/ProofSystem/Sumcheck/Interaction/` with
-the existing build-time source-policy plugin and rejects every warning in those modules,
-including admissions. This is early feedback, not a replacement for `lake test` or the full
-validation/axiom gate before merging to `main`. The semantic acceptance requirements live in
+The focused Interaction workflow runs on pull requests, including stacks with a feature
+branch as the base. It compiles the canonical `ArkLib/Interactive/` and
+`ArkLib/ProofSystem/Sumcheck/` modules and their counterparts under `ArkLib/Tests/`,
+rejecting warnings in those four trees. It also compiles both `Interaction/` and
+`Interactive/` under `ArkLib/Extensions/`, the downstream `ProofSystem/Batching/`
+and `ProofSystem/Sumcheck/` extensions, and the batching tests. Run the full validation
+and axiom checks before merging to `main`. The semantic acceptance requirements live in
 [`../design/01c-access-execution-contract.md`](../design/01c-access-execution-contract.md).
 
 ### Lean source-policy checks
