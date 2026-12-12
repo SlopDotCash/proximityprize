@@ -132,11 +132,14 @@ def render_blueprint(project, run=subprocess.run):
     if not source.is_dir():
         raise ValueError(f"Missing blueprint source: {source}")
     (project / blueprint / "print").mkdir(exist_ok=True)
-    # A bibliography left by an earlier render is not evidence this render
-    # produces one. Drop the stale copies first, so that when latexmk no
-    # longer emits print.bbl (for example the bibliography was removed)
-    # plastex cannot silently reuse the previous render's references.
-    for stale in (blueprint / "print/print.bbl", blueprint / "src/web.bbl"):
+    # A bibliography (or PDF) left by an earlier render is not evidence this
+    # render produces one. Drop the stale copies first, so that when latexmk
+    # no longer emits print.bbl (for example the bibliography was removed)
+    # plastex cannot silently reuse the previous render's references, and a
+    # latexmk run that exits 0 without writing print.pdf cannot publish the
+    # previous render's PDF as this render's output.
+    for stale in (blueprint / "print/print.bbl", blueprint / "src/web.bbl",
+                  blueprint / "print/print.pdf"):
         require_plain_path(project, stale)
         (project / stale).unlink(missing_ok=True)
     run(["latexmk", "-output-directory=../print"], cwd=source, check=True)
@@ -429,6 +432,25 @@ class BlueprintCITests(unittest.TestCase):
 
             render_blueprint(project, run=run)
             self.assertFalse((source / "web.bbl").exists())
+
+    def test_render_does_not_publish_a_stale_pdf(self):
+        with tempfile.TemporaryDirectory(prefix="arklib-blueprint-render-") as directory:
+            project = Path(directory) / "project"
+            source = project / "website/blueprint/src"
+            source.mkdir(parents=True)
+            (source.parent / "print").mkdir()
+            (source.parent / "print/print.pdf").write_text("stale pdf")
+
+            def run(command, cwd, check):
+                if command[0] == "plastex":
+                    # latexmk exited 0 above without writing print.pdf.
+                    (source.parent / "web/index.html").write_text("<html></html>")
+                    (source.parent / "lean_decls").write_text("Nat.add")
+
+            with self.assertRaisesRegex(
+                    ValueError, "Missing generated output: website/blueprint/print/print.pdf"):
+                render_blueprint(project, run=run)
+            self.assertFalse((project / "build/site/blueprint.pdf").exists())
 
     def test_render_rejects_a_web_tree_without_an_index(self):
         with tempfile.TemporaryDirectory(prefix="arklib-blueprint-render-") as directory:
