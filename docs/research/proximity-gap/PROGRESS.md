@@ -257,6 +257,18 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Pointwise Paley estimate at both named primes.**
+At grid order $2^{30}$, [splitting the grid](paley-grid-partition.md)
+gives normalized Paley operator norm **below $3/4$** for every
+pair of prescribed-product locator laws with distinct affine centers,
+counting support multiplicities. All nonzero off-grid points are
+allowed. The two uniform lower bounds on the number of distinct values
+exceed $1.16\cdot10^{18}$ and $1.20\cdot10^{18}$, respectively.
+The proof is written. Lean checks seven finite steps and an exact
+verifier checks the constants, divisor lists and 32 smaller splitting
+laws. These results concern the specified list and MCA families.
+The unrestricted conjecture remains open.
+
 **2026-12-12 · Weighted traces and periodic locator values.**
 The [rectangular trace](paley-rectangular-trace.md) lowers the
 sufficient length for shifted geometric progressions to

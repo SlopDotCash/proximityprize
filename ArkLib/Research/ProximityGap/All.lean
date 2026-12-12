@@ -925,6 +925,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyGraphEnvelope
 import ArkLib.Research.ProximityGap.Frontier.PaleyGraphGain
 import ArkLib.Research.ProximityGap.Frontier.PaleyGraphSlice
 import ArkLib.Research.ProximityGap.Frontier.PaleyGraphTransfer
+import ArkLib.Research.ProximityGap.Frontier.PaleyGridPartition
 import ArkLib.Research.ProximityGap.Frontier.PaleyHankelDegree
 import ArkLib.Research.ProximityGap.Frontier.PaleyHigherMoments
 import ArkLib.Research.ProximityGap.Frontier.PaleyIncidenceWalk
