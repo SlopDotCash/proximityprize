@@ -204,7 +204,9 @@ def main() -> None:
     update.add_argument("--commit", help="commit whose build the updated table describes")
     update.add_argument("--root", type=pathlib.Path, default=pathlib.Path("."))
     args = parser.parse_args()
-    missing = [str(path) for path in getattr(args, "logs", []) if not path.exists()]
+    # is_file, not exists: a directory passed as a log otherwise crashes
+    # parse_logs with an IsADirectoryError traceback.
+    missing = [str(path) for path in getattr(args, "logs", []) if not path.is_file()]
     if missing:
         parser.error(f"build log not found: {', '.join(missing)}")
 
