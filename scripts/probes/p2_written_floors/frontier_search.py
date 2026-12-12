@@ -216,8 +216,12 @@ def search(rate, e, p, r1s, u1s, dv1max, r2s, u2s, dv2max, anchored=False, hdiv=
 def parse_range(sp):
     if ':' in sp:
         a, b = sp.split(':')
-        return range(int(a), int(b))
-    return [int(x) for x in sp.split(',')]
+        values = range(int(a), int(b))
+    else:
+        values = [int(x) for x in sp.split(',')]
+    if not values:
+        raise ValueError(f'empty range {sp!r}: a reversed range searches nothing')
+    return values
 
 
 if __name__ == '__main__':
@@ -236,6 +240,20 @@ if __name__ == '__main__':
     ap.add_argument('--pmax', type=int, default=6)
     ap.add_argument('-v', action='store_true')
     a = ap.parse_args()
+    if a.pmax < 0:
+        ap.error('--pmax must be non-negative: a negative value searches no levels')
+    try:
+        parse_range(a.u1); parse_range(a.u2)
+        if a.r1:
+            parse_range(a.r1)
+        if a.r2:
+            parse_range(a.r2)
+    except ValueError as error:
+        ap.error(str(error))
+    if a.p != 'all':
+        levels = [int(x) for x in a.p.split(',')]
+        if not levels or any(not 0 <= p <= a.pmax for p in levels):
+            ap.error('levels must be in 0..--pmax')
     for e in [int(x) for x in a.e.split(',')]:
         n = N
         d = n // a.rate - 1
