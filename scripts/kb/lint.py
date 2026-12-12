@@ -569,6 +569,13 @@ class _FlowCollection:
                 break
             if self.after_value and char not in " \t,]}:":
                 return malformed
+            if (
+                char in ("@", "`")
+                and (not self.segment or self.segment[-1].isspace())
+                and all(token == "?" or _is_flow_prefix_token(token)
+                        for token in self.segment.split())
+            ):
+                return f"Unquoted YAML scalar starts with reserved indicator {char!r}"
             if char in "'\"":
                 prefix = self.segment.split()
                 # A broken property before a quoted item must fail just
@@ -673,6 +680,20 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
         if error or not flow.stack:
             flow = None
 
+    def reserved_error(scalar: str, number: int) -> bool:
+        # ``@`` and backtick are YAML reserved indicators: a plain
+        # scalar may not start with either (``title: @foo`` is a scanner
+        # error, not the string "@foo"), though both are ordinary text
+        # later in a scalar (``a@b``) or inside quotes.
+        if scalar[:1] not in ("@", "`"):
+            return False
+        rel_path = path.relative_to(REPO_ROOT)
+        errors.append(
+            f"Unquoted YAML scalar starts with reserved indicator "
+            f"{scalar[0]!r} in {rel_path}:{number}"
+        )
+        return True
+
     for line_number, line in enumerate(lines, 1):
         if quote is not None:
             # Continuation of a multi-line quoted scalar: scalar
@@ -751,8 +772,25 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
         # colon read the value as `b": "c: d` and flagged a quoted field.
         split = _split_yaml_field(content)
         if split is None:
+            # Plain sequence items and values starting on their own
+            # line can also fold over subsequent lines. Only their first
+            # token can start with a reserved indicator.
+            scalar = re.sub(r"^\?\s+", "", flow_text)
+            scalar = re.sub(r"^(?:[&!]\S+\s+)+", "", scalar)
+            scalar = strip_yaml_comment(scalar).strip()
+            if scalar and not is_quoted_yaml_scalar(scalar):
+                reserved_error(scalar, line_number)
+                plain_indent = indent if content != stripped else max(0, indent - 1)
             continue
         key, value = split
+        # A quoted key is unquoted by the split, so only a plain key
+        # (after any explicit-key marker or anchor/tag) can start with
+        # a reserved indicator. Report it without skipping the value
+        # handling below, which owns block-scalar and quote state.
+        if content[:1] not in ("'", '"'):
+            plain_key = re.sub(r"^\?\s+", "", key.strip())
+            plain_key = re.sub(r"^(?:[&!]\S+\s+)+", "", plain_key)
+            reserved_error(plain_key, line_number)
         if _BLOCK_HEADER.fullmatch(value):
             # Content must out-indent the key itself, which for a
             # sequence item (`- notes: |`) sits past the dash, so a
@@ -773,6 +811,8 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
             continue
         # Track the position of the key after any sequence dashes.
         plain_indent = indent + (len(stripped) - len(content))
+        if reserved_error(value, line_number):
+            continue
         # A plain scalar cannot end in ':' or contain a colon followed
         # by whitespace. Foo:Bar, URLs and times remain plain scalars.
         bad = ": " in value or ":\t" in value or value.endswith(":")
