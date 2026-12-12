@@ -472,13 +472,30 @@ def unquote_name(name: str) -> str:
     return re.sub(r"«([^»]*)»", r"\1", name)
 
 
+def _head_and_rest(s: str) -> tuple[str, int]:
+    """Head identifier of `s` and the index just past it.
+
+    An explicit universe suffix (`FooResidual.{u} α`) is not part of the
+    name: the bare head scan stops at the `{`, leaving a trailing dot whose
+    last component is empty, so such an application matched no census row.
+    """
+    m = HEAD_IDENT_RE.match(s)
+    if not m:
+        return "", 0
+    head, end = m.group(0), m.end()
+    if head.endswith(".") and end < len(s) and s[end] == "{":
+        close = matching_close(s, end)
+        if close is not None:
+            return unquote_name(head[:-1]), close + 1
+    return unquote_name(head), end
+
+
 def atom_head(text: str) -> str:
     """Head identifier of an application, ignoring a leading `@`."""
     s = strip_outer_parens(text)
     if s.startswith("@"):
         s = s[1:]
-    m = HEAD_IDENT_RE.match(s)
-    return unquote_name(m.group(0)) if m else ""
+    return _head_and_rest(s)[0]
 
 
 def result_head(result: str) -> str:
@@ -508,7 +525,10 @@ def mentions_word(text: str, word: str) -> bool:
             return False
         before = text[idx - 1] if idx > 0 else " "
         after = text[idx + len(word)] if idx + len(word) < len(text) else " "
-        if not is_ident_char(before) and not is_ident_char(after) and after != ".":
+        # A following `.{...}` is a universe suffix on this very name, not a
+        # namespace qualification of a longer name.
+        universe = after == "." and text[idx + len(word) + 1 : idx + len(word) + 2] == "{"
+        if not is_ident_char(before) and not is_ident_char(after) and (after != "." or universe):
             return True
         start = idx + 1
 
@@ -921,10 +941,10 @@ def residual_arguments(atom: str) -> list[tuple[str | None, str]]:
     s = strip_outer_parens(atom)
     if s.startswith("@"):
         s = s[1:]
-    m = HEAD_IDENT_RE.match(s)
-    if not m:
+    head, head_end = _head_and_rest(s)
+    if not head:
         return []
-    rest = s[m.end() :]
+    rest = s[head_end:]
     args: list[tuple[str | None, str]] = []
     i = 0
     while i < len(rest):
