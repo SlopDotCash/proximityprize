@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Limits on the quarter-rate list calculation
+
+The [weighted discriminant comparison](weighted-quarter.md) fails
+the Late test at 474369420 agreements on $(15,12,3)$. This sign
+does not prove failure of list decoding. The stronger full-column
+rank test in the same approach is false for $(l,r_0,b)=(4,10,1)$.
+Only 82 of the 83 lower columns are independent. The four top
+columns are independent modulo that span, which suffices.
+
 ## 2026-12-12 · Three limits of proposed Grand list improvements
 
 * One unit per zero fails for the [top coefficient](top-jet-contact.md)

@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Two Grand list bounds and a finite-field inverse.**
+At length $2^{30}$ over primes at least the BLS scalar prime the
+written floors on injective grids reach **350,453,407** at
+[half rate](reduced-half.md) and **599,372,404** at
+[quarter rate](weighted-quarter.md). Lean verifies inequalities for
+discriminant valuations and local rank costs under their stated
+inputs. The global arguments are written. Separately, at the two
+named primes the [cubic inverse](named-cubic-inverse.md) proves the
+maximum within the order-128 fibre construction.
+
 **2026-12-12 · MCA determinants and list-width reductions.**
 Lean verifies a [simultaneous degree and rank bound](forced-vandermonde.md)
 for all label pairs under MCA safety. At one word over budget it also
