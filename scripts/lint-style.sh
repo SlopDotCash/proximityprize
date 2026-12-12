@@ -32,6 +32,19 @@ set -eo pipefail
 
 ################################################################################
 
+# Everything below is relative to the repository root (scripts/...,
+# ArkLib/...): run from a subdirectory, the touch/open/git paths would
+# resolve against the caller's cwd and the lint would die on a missing
+# scripts/style-exceptions.txt -- or, worse, lint the wrong tree.
+# Resolve this script's own directory, following symlinks, like pg-warm.sh.
+script_path="${BASH_SOURCE[0]}"
+while [[ -L "$script_path" ]]; do
+  script_dir="$(cd "$(dirname "$script_path")" && pwd -P)"
+  script_path="$(readlink "$script_path")"
+  [[ "$script_path" != /* ]] && script_path="$script_dir/$script_path"
+done
+cd "$(cd "$(dirname "$script_path")" && pwd -P)/.." || exit 1
+
 # 1. Call the Lean file linter, implemented in Python
 
 touch scripts/style-exceptions.txt
