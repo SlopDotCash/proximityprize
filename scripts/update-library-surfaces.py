@@ -203,6 +203,16 @@ def main(argv: Sequence[str] = ()) -> int:
     other_modules = sorted({module_name(path) for path in downstream_paths})
     # Validate and gather every input before writing any generated file, so a
     # missing lakefile marker cannot leave ArkLib.lean updated on its own.
+    # The output paths themselves are inputs too: a directory (or symlink)
+    # squatting on one was only discovered mid-write, after the earlier
+    # surfaces were already rewritten and the set disagreed with itself.
+    for output in (ROOT / "ArkLib.lean", config_path,
+                   ROOT / "ArkLib/Extensions.lean",
+                   ROOT / "ArkLib/Downstream.lean"):
+        if output.is_symlink() or (output.exists() and not output.is_file()):
+            raise SystemExit(
+                "Generated output path is not a regular file: "
+                + output.relative_to(ROOT).as_posix())
     (ROOT / "ArkLib.lean").write_text("\n".join(lines) + "\n")
     config_path.write_text(before + block + rest.split(END, 1)[1])
     target = ROOT / "ArkLib/Extensions.lean"
