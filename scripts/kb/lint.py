@@ -285,7 +285,18 @@ def lint_source_metadata(reference_keys: set[str]) -> list[str]:
     """
 
     errors: list[str] = []
-    for metadata_path in sorted(SOURCES_DIR.glob("*/metadata.yml")):
+    # A metadata file saved as metadata.yaml (or METADATA.YML) is the same
+    # metadata -- a paper's source_metadata may point straight at it and
+    # source_metadata_ok accepts it -- so globbing only */metadata.yml
+    # left it entirely unlinted, like the .MD paper pages before.
+    metadata_paths = sorted(
+        path
+        for key_dir in (SOURCES_DIR.iterdir() if SOURCES_DIR.is_dir() else [])
+        if key_dir.is_dir()
+        for path in key_dir.iterdir()
+        if path.is_file() and path.name.lower() in ("metadata.yml", "metadata.yaml")
+    )
+    for metadata_path in metadata_paths:
         lines = metadata_path.read_text(encoding="utf-8").splitlines()
         errors.extend(lint_plain_yaml_scalars(metadata_path, lines))
         key = metadata_path.parent.name
