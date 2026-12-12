@@ -26,8 +26,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from common import (
@@ -162,12 +163,25 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
             d2["_words"] = words
             decls.append(d2)
 
-    # Bucket by sorted word-prefix to avoid the n^2 explosion across the
-    # whole library.
+    # Bucket by word-prefix to avoid the n^2 explosion across the whole
+    # library. Anchoring only on the three longest words silently missed
+    # pairs whose longest words differ: two 95-word docstrings sharing
+    # 92 words (Jaccard 0.94) were never compared. Prefix filtering is
+    # exact instead: order words globally (rarest first, so buckets stay
+    # small) and anchor each decl on its first
+    # ``n - ceil(threshold * n) + 1`` words -- Jaccard >= threshold
+    # implies an overlap of at least ``threshold * n`` words, which
+    # forces those prefixes to intersect.
+    frequencies = Counter(word for d in decls for word in d["_words"])
     buckets: dict[str, list[dict]] = defaultdict(list)
     for d in decls:
-        # Anchor each decl in 3 buckets keyed by the longest words present.
-        anchors = sorted(d["_words"], key=lambda w: (-len(w), w))[:3]
+        ordered = sorted(d["_words"], key=lambda w: (frequencies[w], w))
+        if threshold <= 0:
+            anchors = ordered
+        else:
+            prefix = len(ordered) - math.ceil(
+                threshold * len(ordered) - 1e-9) + 1
+            anchors = ordered[:max(1, prefix)]
         for a in anchors:
             buckets[a].append(d)
 
