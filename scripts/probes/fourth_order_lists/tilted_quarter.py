@@ -327,7 +327,9 @@ def charges(cells, limits, agreements=A, exceptions=0, stages=STAGES):
     }
 
 
-def initial_stages(agreements, stages=STAGES, *, test=ordinary, final_cells=(SPECIAL,)):
+def initial_stages(
+    agreements, stages=STAGES, *, test=ordinary, final_cells=(SPECIAL,), primary=PRIMARY
+):
     assert (
         10000 < K < agreements < N
         and 6 * (agreements - K) >= N
@@ -335,10 +337,10 @@ def initial_stages(agreements, stages=STAGES, *, test=ordinary, final_cells=(SPE
         and 0 < agreements - D + 4 < D
     )
     assert 7**4 * 10**44 < BUDGET * 2**128 and 7**3 + 7**2 + 7 - 3 <= 400
-    m, W, v, c, _ = PRIMARY
+    m, W, v, c, _ = primary
     assert 4 <= ELL < m and ELL**3 <= 54 * (ELL - 3) ** 2
     cutoff = m * agreements - (ELL - 1) * (agreements - D + 4)
-    for m1, W1, v1, c1, C1 in (PRIMARY, *(s for s, _ in stages)):
+    for m1, W1, v1, c1, C1 in (primary, *(s for s, _ in stages)):
         assert 0 < 4 * c1 <= W1 and C1 >= v1
         assert max(2 * v, 2 * W, v1, W1) < K - 2600
         assert (
@@ -353,8 +355,8 @@ def initial_stages(agreements, stages=STAGES, *, test=ordinary, final_cells=(SPE
             )
             < BUDGET
         )
-    z, p, u, r = counts(PRIMARY)
-    data = ct.audit(ct.Board(*PRIMARY))
+    z, p, u, r = counts(primary)
+    data = ct.audit(ct.Board(*primary))
     assert (z, p, u, r) == tuple(
         data[key] for key in ("jets", "moment", "weight_moment", "rank")
     )

@@ -28,11 +28,11 @@ def determinant(rows):
     return answer
 
 
-def symbols(saving=U):
+def symbols(saving=U, degree=23):
     """Small exact checks, plus bounds on all factors at production sizes."""
     largest = 8 * saving
     assert SHIFT + 2 * largest - 2 < K
-    for odd in range(1, 45, 2):
+    for odd in range(1, 2 * degree - 1, 2):
         for drop in (1, 2):
             beta = F(odd, 2) - drop
             x, y = SHIFT - beta, SHIFT + 1
@@ -40,7 +40,11 @@ def symbols(saving=U):
             # Odd numerators cannot vanish. Check the entire range by endpoints.
             for z in (x, y - x, -beta):
                 assert z.denominator == 2
-                assert 2 * max(abs(z), abs(z + SHIFT + 2 * largest)) < K
+                assert (
+                    2 * max(abs(z), abs(z + SHIFT + 2 * largest))
+                    < 32 * saving + 200
+                    < tq.BUDGET
+                )
             for r in range(1, 8):
                 seq = [rising(x, i) / rising(y, i) for i in range(2 * r - 1)]
                 got = determinant([seq[i : i + r] for i in range(r)])
@@ -51,7 +55,7 @@ def symbols(saving=U):
                     / rising(y, r + i - 1)
                     for i in range(r)
                 )
-    print("308 shifted determinant checks passed")
+    print(14 * (degree - 1), "shifted determinant checks passed")
 
 
 def prior_and_low():

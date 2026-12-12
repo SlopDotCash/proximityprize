@@ -144,7 +144,7 @@ In particular $r=2h$ gives factor $L/(r-h)=4jU+2j+62$.
 
 ## A sufficient ramification test
 
-Suppose $d\le23$. Write $H=az^2+bz+c$,
+Suppose $d\le24$. Write $H=az^2+bz+c$,
 $T_0=b^2-4ac$ and $z_0=-b/(2a)$. Suppose an irreducible divisor
 $P$ of $T_0$ in $K[Y_0,\ldots,Y_3]$ has odd multiplicity $m$,
 does not divide $a$, and depends on some positive jet slot.
@@ -207,7 +207,7 @@ cannot cancel.
 
 For every $l\ge32$ used, the leading term of $\mathcal D^l I_j$
 comes from differentiating the half term of order $\beta$ throughout
-by $\mathcal D_0$. Indeed $\beta\le43/2-1$ since $\deg T_0\le44$.
+by $\mathcal D_0$. Indeed $\beta\le45/2-1$ since $\deg T_0\le46$.
 An integral regular part stays regular until the first exchange,
 which creates order at least $\alpha$, too high to compete.
 Any starting pole of higher valuation remains higher, and each
