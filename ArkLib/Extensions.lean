@@ -65,6 +65,7 @@ import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.CurveProbability
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.CurveSlots
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.PaperGuide
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.PowerAgreementBoundary
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.ScalarDescent
 import ArkLib.Extensions.Data.CodingTheory.SubspaceDesign
 import ArkLib.Extensions.Data.Domain.CosetFftDomain.Defs
