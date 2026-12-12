@@ -47,15 +47,15 @@ class Occurrence:
 # Lean name (`isIdRest`), so `sorry!`, `example?` and `x!sorry` are ordinary
 # names, not the keyword or tactic they start with.
 KEYWORD_PATTERNS = {
-    "admission": re.compile(r"(?<![`.\w'!?])(?:sorryAx|sorry|admit)(?![\w'!?])"),
-    "example": re.compile(r"(?<![`.\w'!?])example(?![\w'!?])"),
-    "explicit_axiom": re.compile(r"(?<![`.\w'!?])axiom(?![\w'!?])"),
+    "admission": re.compile(r"(?<![`.\w'])(?:sorryAx|sorry|admit)(?![\w'!?])"),
+    "example": re.compile(r"(?<![`.\w'])example(?![\w'!?])"),
+    "explicit_axiom": re.compile(r"(?<![`.\w'])axiom(?![\w'!?])"),
 }
 # Native/compiler-trust references are intentionally report-only here. In metaprogram
 # source, a token may occur inside a syntax quotation rather than execute as a tactic;
 # the enforcing zero-allowlist floor remains the kernel-level axiomsweep verdict.
 NATIVE_PATTERN = re.compile(
-    r"(?<![`\w'!?])(?:Lean\.ofReduceBool|Lean\.trustCompiler|native_decide)(?![\w'!?])"
+    r"(?<![`\w'])(?:Lean\.ofReduceBool|Lean\.trustCompiler|native_decide)(?![\w'!?])"
 )
 
 
@@ -81,41 +81,19 @@ def _continues_name(char: str) -> bool:
 # A numeric literal directly before an `r` ends its token, so `1r"…"`,
 # `1e5r"…"`, and `0x1r"…"` really do open a raw string (mirrors the number
 # token in scripts/lean_lexer.py). An identifier ending in `r` does not.
-_NUMBER_TAIL_RE = re.compile(
+_NUMBER_RE = re.compile(
     r"(?:0[xX][0-9A-Fa-f_]*|0[bB][01_]*|0[oO][0-7_]*"
-    r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?)\Z"
+    r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?)"
 )
 
 
-def _ends_number_token(text: str, i: int) -> bool:
-    """Whether the character before `i` ends a numeric literal token.
-
-    `1`, `1e5` and `0x1` do; the digit of an identifier (`x1`) does not,
-    because the name token started earlier.
-    """
-    if i == 0 or not text[i - 1].isdigit():
+def _after_name(text: str, i: int) -> bool:
+    """Distinguish an identifier suffix such as x! from a prefix operator such as !."""
+    if not i:
         return False
-    start = max(0, i - 64)
-    match = _NUMBER_TAIL_RE.search(text[start:i])
-    return bool(match and (start + match.start() == 0
-                           or not (_continues_name(text[start + match.start() - 1])
-                                   or text[start + match.start() - 1] in ".`")))
-
-
-def _raw_string_opener(text: str, i: int) -> bool:
-    """Whether the `r` at `i` starts a raw string rather than ending a name.
-
-    In `foor"a\\"b"` Lean lexes the identifier `foor` and then a plain
-    string; reading the `r` as a raw-string opener closes the literal at
-    the escaped quote and the trailing `"` opens a phantom string that
-    swallows the code after it, hiding any admission there.
-    """
-    if i == 0:
-        return True
-    prev = text[i - 1]
-    if not (_continues_name(prev) or prev in ".`"):
-        return True
-    return _ends_number_token(text, i)
+    while i and text[i - 1] in "!?":
+        i -= 1
+    return i > 0 and _continues_name(text[i - 1])
 
 
 def mask_noncode(text: str) -> str:
@@ -142,6 +120,7 @@ def mask_noncode(text: str) -> str:
     # Frames: ["code"], ["line"], ["block", depth], ["string", escaped],
     # ["raw", closing], ["quoted"], ["splice", brace_depth].
     stack: list[list] = [["code", None]]
+    number_end = -1
     i = 0
     while i < n:
         kind, data = stack[-1]
@@ -228,7 +207,17 @@ def mask_noncode(text: str) -> str:
             if i < len(text) and text[i] in "-!":
                 blank(i)
                 i += 1
-        elif char == "r" and _raw_string_opener(text, i):
+        elif char in "0123456789" and (
+            not i or (text[i - 1] not in ".`" and not _after_name(text, i))
+        ):
+            # Read a whole numeric token. Looking back a fixed number of
+            # characters misses long literals and hexadecimal suffixes.
+            number_end = _NUMBER_RE.match(text, i).end()
+            i = number_end
+        elif char == "r" and (
+            i == number_end or not i
+            or (text[i - 1] not in ".`" and not _after_name(text, i))
+        ):
             # Lean raw strings are delimited by r"...", r#"..."#, and so on.
             cursor = i + 1
             while cursor < n and text[cursor] == "#":
@@ -252,8 +241,7 @@ def mask_noncode(text: str) -> str:
             stack.append(["quoted", None])
             i += 1
         elif char == "'":
-            if i > 0 and _continues_name(text[i - 1]) \
-                    and not _ends_number_token(text, i):
+            if i != number_end and _after_name(text, i):
                 # A quote directly after an identifier character is a prime
                 # suffix of that identifier (`f'`), not a char literal
                 # opener: in Lean `'` is part of identifiers. Matching it
@@ -296,6 +284,11 @@ def scan_source(path: str, text: str) -> list[Occurrence]:
     patterns = list(KEYWORD_PATTERNS.items()) + [("native_trust", NATIVE_PATTERN)]
     for kind, pattern in patterns:
         for match in pattern.finditer(masked):
+            # A standalone bang in `!sorry` negates a real proof hole.
+            # Only skip !/? when they extend the preceding identifier.
+            start = match.start()
+            if start and masked[start - 1] in "!?" and _after_name(masked, start):
+                continue
             line = masked.count("\n", 0, match.start()) + 1
             line_start = masked.rfind("\n", 0, match.start()) + 1
             column = match.start() - line_start + 1

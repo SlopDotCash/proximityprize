@@ -205,13 +205,19 @@ example : True := by sorry
         # suffix left the `"` to open a phantom string that swallowed the
         # `sorry` below. An identifier ending in a digit (`x1'"'`) is
         # still a primed name followed by a plain string.
-        for number in ["1", "1e5", "0x1"]:
+        for number in ["1", "1e5", "0x1", "0xAF", "9" * 100]:
             with self.subTest(number=number):
                 source = f"fooChar {number}'\"'\nexample : True := by sorry\n"
                 tokens = self.tokens(source)
                 self.assertEqual(tokens.count(("admission", "sorry")), 1)
         source = "def x := x1'\"sorry\"\n"
         self.assertEqual(self.tokens(source), [])
+
+    def test_prefix_bang_does_not_hide_an_admission(self) -> None:
+        self.assertEqual(
+            self.tokens("def x : Bool := !sorry\n"),
+            [("admission", "sorry")],
+        )
 
     def test_bang_and_question_names_are_not_admissions(self) -> None:
         # `!` and `?` continue a Lean identifier (`isIdRest`), so
@@ -224,6 +230,7 @@ example : True := by sorry
             "def axiom! : Nat := 3\n"
             "def native_decide! : Nat := 4\n"
             "def x := x!sorry\n"
+            "def y := !x!sorry\n"
         )
         self.assertEqual(self.tokens(source), [])
         source = "example : True := by sorry\n"
