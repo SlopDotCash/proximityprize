@@ -923,6 +923,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyInversionTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyInvolutionPoles
 import ArkLib.Research.ProximityGap.Frontier.PaleyJetArea
 import ArkLib.Research.ProximityGap.Frontier.PaleyJetCompanion
+import ArkLib.Research.ProximityGap.Frontier.PaleyJointTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyListInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PaleyLittlewood
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskBasis
