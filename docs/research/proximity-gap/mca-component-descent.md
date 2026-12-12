@@ -343,6 +343,16 @@ by $3^b$ in dimension $b$. A varying-scalar curve then has normalized
 degree at least $h-1$, by taking $3(h-1)$ scalar factors. This argument
 needs no integer decomposition for the trimmed bodies.
 
+Keep the original equations for every derivative and rank test. A cube
+has zero differential along its zero locus. Use cubes only to count
+the components after properness is known. In detail, write $\mathcal A$
+for the class of $3L$. The retained graph has $\mathcal A$-degree at
+most $3^5C/3^2=27C$. The two proper Taylor cuts below leave curves of
+total $\mathcal A$-degree at most $3C(k-2)(k-1)$. On a curve of degree
+$d$ the final proper cut counts at most $kd/3$ points. The same budget
+covers the nonproper case below, even for constant scalar, since cubing
+a general affine linear form shows $d\ge3$ on each retained curve.
+
 ## 5. Final comparison
 
 The [fixed-scalar rank argument](mca-fixed-scalar-tangents.md#3-rank-of-the-first-two-equations)
