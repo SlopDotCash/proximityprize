@@ -395,13 +395,65 @@ def import_only_check(lines, path):
             return False
     return True
 
+def _module_docstring_offset(text, kind):
+    """Offset of the first real ``/-!`` opener, or None.
+
+    The opener may be glued to its body (``/-!Doc -/`` is a module
+    docstring), but a ``/-!`` inside a block comment or a string is
+    not one: the lexer's per-character kind excludes string text, and
+    tracking comment depth excludes nested openers. A declaration
+    docstring (``/--``) opens a comment whose body starts after the
+    extra ``-``, so an overlapping ``-/`` does not close it.
+    """
+    depth = 0
+    i = 0
+    while i < len(text) - 1:
+        if kind[i] != lean_lexer.COMMENT:
+            i += 1
+            continue
+        pair = text[i:i + 2]
+        if depth == 0 and pair == "--":
+            newline = text.find("\n", i)
+            if newline == -1:
+                break
+            i = newline + 1
+        elif pair == "/-":
+            if depth == 0 and text[i + 2:i + 3] == "!":
+                return i
+            depth += 1
+            i += 2
+            if text[i:i + 1] in ("-", "!"):
+                i += 1
+        elif pair == "-/" and depth:
+            depth -= 1
+            i += 2
+        else:
+            i += 1
+    return None
+
+
 def regular_check(lines, path):
+    lines = list(lines)
+    # Judge the header on live code (comment text blanked by the
+    # shared lexer), not raw whitespace tokens: a glued line comment
+    # (``--note``), a plain block comment, or a glued module
+    # docstring (``/-!Doc -/``) between the imports and the docstring
+    # read as code, so a present docstring was reported ERR_MOD
+    # ("missing, or too late") before the check ever reached it.
+    text = "".join(line for _, line in lines)
+    kind = lean_lexer.lex(text).kind
+    doc_offset = _module_docstring_offset(text, kind)
+    line_starts = []
+    offset = 0
+    for _, line in lines:
+        line_starts.append(offset)
+        offset += len(line)
     errors = []
     copy_started = False
     copy_done = False
     copy_start_line_nr = 1
     copy_lines = ""
-    for line_nr, line in lines:
+    for index, (line_nr, line) in enumerate(lines):
         if not copy_started and line == "\n":
             errors += [(ERR_COP, copy_start_line_nr, path)]
             continue
@@ -431,7 +483,25 @@ def regular_check(lines, path):
             continue
         if copy_done and line == "\n":
             continue
-        words = line.split()
+        start = line_starts[index]
+        if doc_offset is not None and start <= doc_offset < start + len(line):
+            # The docstring is present; it is only "too late" when
+            # live code other than imports precedes it on its line.
+            prefix = "".join(
+                char for char, char_kind in zip(
+                    line[:doc_offset - start], kind[start:doc_offset])
+                if char_kind != lean_lexer.COMMENT)
+            words = prefix.split()
+            while words and words[0] in ("public", "meta"):
+                words = words[1:]
+            if words and words[0] not in ("import", "#align_import", "module"):
+                errors += [(ERR_MOD, line_nr, path)]
+            break
+        live = "".join(
+            char for char, char_kind in zip(
+                line, kind[start:start + len(line)])
+            if char_kind != lean_lexer.COMMENT)
+        words = live.split()
         if not words or is_module_line(line):
             continue
         # Module-system headers spell imports `public import` /
@@ -440,10 +510,8 @@ def regular_check(lines, path):
         # read as a missing module docstring.
         while words and words[0] in ("public", "meta"):
             words = words[1:]
-        if not words or (words[0] != "import" and words[0] != "--" and words[0] != "/-!" and words[0] != "#align_import"):
+        if not words or (words[0] != "import" and words[0] != "#align_import"):
             errors += [(ERR_MOD, line_nr, path)]
-            break
-        if words[0] == "/-!":
             break
     return errors, lines
 
