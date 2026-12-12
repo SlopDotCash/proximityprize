@@ -165,6 +165,18 @@ Use acceptance examples with satisfiable hypotheses that exercise the claimed be
 error bound is intended to be nontrivial, include an instance with error below one. Exercise a
 boundary or a necessary hypothesis when that distinguishes the intended statement from a weaker one.
 
+### Algorithmic Implementations
+
+Trace an algorithm through its helpers and instances. Specify how it parses messages,
+chooses branches, samples data, calls oracles and updates state. A proof of unique existence
+can specify the right output without supplying a way to find it. For each operation supplied
+as a parameter, identify its contract and the access allowed by the protocol model.
+
+Review the correctness theorem, code generation and any cost bound separately. A proof
+can characterize the output relation or distribution even when different implementations
+select different witnesses. An explicit finite search may generate correct code while
+exceeding a claimed runtime bound.
+
 ### Computability
 
 Make definitions computable wherever possible. Protocols, provers, verifiers, encoders,

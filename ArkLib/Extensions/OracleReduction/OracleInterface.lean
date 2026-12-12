@@ -13,7 +13,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 -/
 
-import VCVio
 import CompPoly.Data.MvPolynomial.Notation
 import ArkLib.Data.MvPolynomial.Degrees
 import ArkLib.Extensions.Data.MvPolynomial.SchwartzZippelCounting

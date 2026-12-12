@@ -333,7 +333,7 @@ jobs:
         run: |
           ./scripts/prepare-docbuild.sh
           ./scripts/lake-locked.sh -d docbuild build BlueprintDecls
-          ./scripts/lake-locked.sh -d docbuild exe checkdecls ../website/blueprint/lean_decls
+          ./scripts/lake-locked.sh -d docbuild exe checkdecls "$PWD/website/blueprint/lean_decls"
 
       - name: Prepare authored library site assets
         run: |

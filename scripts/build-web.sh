@@ -41,7 +41,7 @@ echo "Building Project Documentation..."
 echo "Building Blueprint..."
 uv run --no-project --python 3.12 python scripts/blueprint-ci.py render
 ./scripts/lake-locked.sh -d docbuild build BlueprintDecls
-./scripts/lake-locked.sh -d docbuild exe checkdecls ../website/blueprint/lean_decls
+./scripts/lake-locked.sh -d docbuild exe checkdecls "$PWD/website/blueprint/lean_decls"
 
 # Prepare the Website Directory
 echo "Assembling Website..."

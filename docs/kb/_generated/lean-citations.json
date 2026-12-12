@@ -1,8 +1,8 @@
 {
   "counts": {
-    "files_with_citations": 1637,
+    "files_with_citations": 1641,
     "keys_cited": 98,
-    "total_citation_edges": 2137
+    "total_citation_edges": 2141
   },
   "files": {
     "ArkLib/Commitments/Functional/Basic.lean": [
@@ -3174,6 +3174,9 @@
     "ArkLib/Extensions/Data/Lattices/SignedShell.lean": [
       "DBKVBGLZT26"
     ],
+    "ArkLib/Extensions/Data/MvPolynomial/BooleanSigned.lean": [
+      "Hab22"
+    ],
     "ArkLib/Extensions/Data/Polynomial/Indicator.lean": [
       "ACFY24"
     ],
@@ -3185,6 +3188,9 @@
     ],
     "ArkLib/Extensions/Data/Probability/Combinatorial.lean": [
       "ABF26"
+    ],
+    "ArkLib/Extensions/Data/Vector/LookupNormalization.lean": [
+      "Hab22"
     ],
     "ArkLib/Extensions/OracleReduction/BCS/Basic.lean": [
       "BCS16",
@@ -3219,6 +3225,12 @@
     ],
     "ArkLib/Extensions/ProofSystem/Fri/Spec/Soundness.lean": [
       "BCIKS20"
+    ],
+    "ArkLib/Extensions/ProofSystem/GKR/Wiring.lean": [
+      "Thaler2023"
+    ],
+    "ArkLib/Extensions/ProofSystem/Logup/Algebra/Grouped.lean": [
+      "Hab22"
     ],
     "ArkLib/Extensions/ProofSystem/Plonk/Basic.lean": [
       "GWZC19"
@@ -7291,6 +7303,9 @@
     ],
     "Hab22": [
       "ArkLib/Data/Polynomial/LogDerivative.lean",
+      "ArkLib/Extensions/Data/MvPolynomial/BooleanSigned.lean",
+      "ArkLib/Extensions/Data/Vector/LookupNormalization.lean",
+      "ArkLib/Extensions/ProofSystem/Logup/Algebra/Grouped.lean",
       "ArkLib/ProofSystem/ConstraintSystem/LogUp.lean"
     ],
     "Hab25": [
@@ -7730,6 +7745,7 @@
       "ArkLib/Extensions/Data/CodingTheory/PolishchukSpielman/PolishchukSpielman.lean"
     ],
     "Thaler2023": [
+      "ArkLib/Extensions/ProofSystem/GKR/Wiring.lean",
       "ArkLib/ProofSystem/Sumcheck/Basic.lean"
     ],
     "ZCF24": [

@@ -354,7 +354,10 @@ class LibrarySurfaceGenerationTests(unittest.TestCase):
                          "ProximityPrizeExtensions"):
                 self.assertTrue(libraries[name]["allowNonModules"])
             self.assertEqual((root / "ArkLib.lean").read_text(),
-                             "module\n\npublic import ArkLib.Base\n")
+                             "module\n\npublic import ArkLib.Base\n\n"
+                             "-- Like `Mathlib.lean`, this umbrella imports every module "
+                             "and has no length limit.\n"
+                             "set_option linter.style.longFile 0\n")
             self.assertEqual((root / "ArkLib/Extensions.lean").read_text(),
                              # `é` is not a Lean identifier character, so
                              # module_name guillemet-quotes the whole component;

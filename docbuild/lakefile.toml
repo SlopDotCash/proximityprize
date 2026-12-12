@@ -5,7 +5,7 @@
 # refresh it from ArkLib's manifest first, as CI does. From this directory:
 #   MATHLIB_NO_CACHE_ON_UPDATE=1 lake update Arklib
 #   lake build ArkLib:docs ArkLibBlueprint:docs
-#   lake build BlueprintDecls && lake exe checkdecls ../blueprint/lean_decls
+#   lake build BlueprintDecls && lake exe checkdecls ../website/blueprint/lean_decls
 name = "docbuild"
 reservoir = false
 packagesDir = "../.lake/packages"

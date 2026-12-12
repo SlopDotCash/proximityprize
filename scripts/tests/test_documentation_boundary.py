@@ -319,6 +319,8 @@ class WebsiteDocumentationTargets(unittest.TestCase):
             scripts = root / "scripts"
             scripts.mkdir()
             (scripts / "build-web.sh").write_text((repo / "scripts/build-web.sh").read_text())
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            shutil.copy2(repo / "scripts/prepare-docbuild.sh", scripts / "prepare-docbuild.sh")
             for name in ("blueprint-ci.py", "inject_nav.py"):
                 (scripts / name).write_text((repo / "scripts" / name).read_text())
             shutil.copytree(repo / "website/library", root / "website/library")
@@ -329,7 +331,7 @@ class WebsiteDocumentationTargets(unittest.TestCase):
                             "with open(os.environ['DOCS_TEST_CALLS'], 'a') as f:\n"
                             " f.write(json.dumps(sys.argv[1:]) + '\\n')\n"
                             "if any(arg.endswith(':docs') for arg in sys.argv[1:]):\n"
-                            " p = pathlib.Path('.lake/build/doc')\n"
+                            " p = pathlib.Path('docbuild/.lake/build/doc')\n"
                             " p.mkdir(parents=True, exist_ok=True)\n"
                             " (p / 'index.html').write_text('<html><head></head><body>API fixture</body></html>')\n")
             lake.chmod(0o755)
@@ -352,16 +354,21 @@ class WebsiteDocumentationTargets(unittest.TestCase):
                           "raise SystemExit(subprocess.call([sys.executable, *args[args.index('python')+1:]]))\n")
             uv.chmod(0o755)
             (root / "website/blueprint/src").mkdir(parents=True)
+            (root / "website/blueprint/src/references.bib").write_text("test reference")
             env = dict(os.environ, DOCS_TEST_CALLS=str(calls),
                        PATH=str(binary) + os.pathsep + os.environ["PATH"])
             subprocess.run(["bash", "scripts/build-web.sh"], cwd=root, env=env,
                            check=True, capture_output=True, text=True)
             commands = [json.loads(line) for line in calls.read_text().splitlines()]
-            docs = [target for command in commands if command[0] == "build"
-                    for target in command[1:] if target.endswith(":docs")]
+            docs = [target for command in commands if command[:3] == ["-d", "docbuild", "build"]
+                    for target in command[3:] if target.endswith(":docs")]
             self.assertCountEqual(docs, expected)
             self.assertIn(["build", "ArkLibBlueprint"], commands)
-            self.assertIn(["exe", "checkdecls", "website/blueprint/lean_decls"], commands)
+            self.assertIn(["-d", "docbuild", "update", "Arklib"], commands)
+            self.assertIn(["-d", "docbuild", "build", "BlueprintDecls"], commands)
+            self.assertIn(["-d", "docbuild", "exe", "checkdecls",
+                           str(root.resolve() / "website/blueprint/lean_decls")], commands)
+            self.assertEqual((root / "docbuild/docs/references.bib").read_text(), "test reference")
             self.assertTrue((root / "build/site/index.html").is_file())
             self.assertTrue((root / "build/site/docs/index.html").is_file())
             self.assertTrue((root / "build/site/blueprint/index.html").is_file())

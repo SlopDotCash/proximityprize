@@ -300,14 +300,10 @@ existing debt, and commit that reviewed bookkeeping in the same PR:
 lake exe axiomsweep --update-baseline
 ```
 
-The baseline's `sorry` and `nonstandard` lists are empty. Its `solicited` list holds the only
-admitted statements: true external results, each with a tracking issue linked from its docstring,
-whose proofs are left open for contributors
-([issue #1352](https://github.com/Verified-zkEVM/ArkLib/issues/1352)). The sweep rejects a
-solicited entry that no longer depends on `sorryAx`, depends on another nonstandard axiom, lacks
-its issue link, or has a dependent outside the solicited list, and `--update-baseline` preserves
-the list. Adding an entry needs maintainer review; see
-[`scripts/README.md`](../../scripts/README.md) for the exact rules.
+All three baseline lists are empty at the December pin. The
+[integration record](upstream-integration.md) explains which proofs closed and which
+existence statement now has an explicit prime supply hypothesis. Keep the lists empty
+when adding new results.
 
 Native-compiler trust
 (`Lean.ofReduceBool`, `Lean.trustCompiler`, and the per-declaration
@@ -339,6 +335,11 @@ when a complete API preview is requested, run:
 ```bash
 ./scripts/validate.sh --docs
 ```
+
+This prepares the separate `docbuild` package with the root dependency revisions and
+copies the current bibliography. The rendering tools use the shared package cache.
+For a focused API rebuild after preparation, use
+`DISABLE_EQUATIONS=1 ./scripts/lake-locked.sh -d docbuild build ArkLib:docs`.
 
 For website or blueprint output, run:
 
@@ -399,6 +400,10 @@ counting basis (public / source-level / all-non-internal) — declaration totals
 across differently-written probes, whereas the set of `sorryAx` carriers is.
 
 ## Compiled execution checks
+
+Use the [algorithm review](../../CONTRIBUTING.md#algorithmic-implementations) to check
+where values come from. A kernel axiom list alone cannot tell whether the algorithm uses
+an explicit search or selects an unspecified witness.
 
 Some things a theorem cannot state — that a definition compiles to code at all, and that running
 it gives the expected answer — are checked by compiled executables under `scripts/`, declared as
