@@ -274,6 +274,10 @@ def main() -> int:
     args = parse_args()
     inp = args.inp if args.inp.is_absolute() else REPO_ROOT / args.inp
     out = args.out if args.out.is_absolute() else REPO_ROOT / args.out
+    if inp.resolve() == out.resolve():
+        # Writing the markdown report over the catalog it was built from
+        # destroys the input; the next run then fails on invalid JSON.
+        raise SystemExit(f"Refusing to write dedup report over its input: {inp}")
     data = json.loads(inp.read_text(encoding="utf-8"))
     report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
     out.parent.mkdir(parents=True, exist_ok=True)
