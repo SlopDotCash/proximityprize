@@ -699,9 +699,11 @@ import ArkLib.Research.ProximityGap.Frontier.IsSidonSetProperties
 import ArkLib.Research.ProximityGap.Frontier.Issue407FiniteObstructionBridge
 import ArkLib.Research.ProximityGap.Frontier.Issue407SaturatedIncidence
 import ArkLib.Research.ProximityGap.Frontier.JacobianPowerFiniteAlgebra
+import ArkLib.Research.ProximityGap.Frontier.JetDensity
 import ArkLib.Research.ProximityGap.Frontier.JetDimensionObstruction
 import ArkLib.Research.ProximityGap.Frontier.JetMultiplierGraph
 import ArkLib.Research.ProximityGap.Frontier.JetSurfaceSafety
+import ArkLib.Research.ProximityGap.Frontier.JetThin
 import ArkLib.Research.ProximityGap.Frontier.JohnsonBudgetLadder
 import ArkLib.Research.ProximityGap.Frontier.JohnsonCountFromNonprincipalWick
 import ArkLib.Research.ProximityGap.Frontier.JohnsonGridWitness
@@ -919,6 +921,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyCharacterAverages
 import ArkLib.Research.ProximityGap.Frontier.PaleyCliqueRemainder
 import ArkLib.Research.ProximityGap.Frontier.PaleyCodingCosets
 import ArkLib.Research.ProximityGap.Frontier.PaleyCollisionOperators
+import ArkLib.Research.ProximityGap.Frontier.PaleyCommonFrequency
 import ArkLib.Research.ProximityGap.Frontier.PaleyCommonPowers
 import ArkLib.Research.ProximityGap.Frontier.PaleyConsecutiveMoments
 import ArkLib.Research.ProximityGap.Frontier.PaleyCosetCancellation

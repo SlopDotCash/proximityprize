@@ -32,6 +32,30 @@ The [sharp asymptotic](general-extra-agreements-sharp.md) covers
 bounded-index grids, outside the designated large-prime range.
 The exact list and MCA crossings remain open.
 
+**2026-12-12 · Intersecting Paley progressions at a single prime.**
+Under the external all-modulus Dirichlet nonvanishing input, a
+[common Fourier frequency](paley-common-frequency.md) gives power
+savings for arbitrary steps at lengths $m,n\ge p^\epsilon$ when
+$mn\min(m,n)\ge p^{1/2+\epsilon}$, with arbitrary vertex weights
+in the operator estimate. For polynomial phases of fixed degree
+$mn\ge p^{1/4+\epsilon}$ suffices. Both conclusions require a common
+point. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyCommonFrequency.lean)
+checks seven finite steps. The analytic proof is written.
+
+**2026-12-12 · Simultaneous list interpolation and two-fibre constructions.**
+The [release review](december-list-transfer.md) led to counting
+conditions on the same hit set. [All nineteen grades](priced-half.md)
+give a written first failure of at least **350,543,836** at half
+rate, up 8,609. [Splitting the common roots](named-two-fibres.md)
+gives written half-rate ceilings **494,925,579** and **494,927,053**
+on the two named primes. The [entropy calculation](entropy-jets.md)
+determines the leading constant for the local test. With
+[discounted derivative weights](discounted-jets.md) a common
+equation exists even at 549,453,955 agreements. Lean checks the
+moment averaging and thin-column inequalities. The asymptotics,
+rank calculations and numerical improvements are written proofs.
+The unrestricted crossing remains open.
+
 **2026-12-12 · Both half-rate pencils must be indecomposable.**
 At the first prime and 268,435,457 errors, the [moving fourth set of
 contacts](half-successor-log-tangent.md) rules out outer degrees three
