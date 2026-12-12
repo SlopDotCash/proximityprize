@@ -25,6 +25,8 @@ class ExtractG139Arguments(unittest.TestCase):
 
     def test_bad_arguments_refused_before_extracting(self):
         for args in [(*BASE, "--r", "3", "--s", "3"),
+                     ("--n", "8", "--p", "73", "--r", "1", "--s", "2"),
+                     ("--n", "8", "--p", "81", "--r", "1", "--s", "2"),
                      ("--n", "0", "--p", "97", "--r", "1", "--s", "2"),
                      ("--n", "63", "--p", "17318209", "--r", "1", "--s", "2"),
                      (*BASE, "--r", "0", "--s", "2"),

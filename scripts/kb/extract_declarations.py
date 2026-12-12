@@ -659,7 +659,7 @@ def _display_path(path: Path) -> str:
         return path.as_posix()
 
 
-def extract_declarations(roots: list[Path]) -> dict[str, object]:
+def extract_declarations(roots: list[Path], *, require_nonempty: bool = False) -> dict[str, object]:
     """Scan ``roots`` and build the file → declarations catalog with stats."""
 
     files: dict[str, dict] = {}
@@ -673,7 +673,10 @@ def extract_declarations(roots: list[Path]) -> dict[str, object]:
         root_stats = stats.setdefault(
             _display_path(root), {"files": 0, "declarations": 0}
         )
-        for path in lean_files_under(root):
+        paths = lean_files_under(root)
+        if require_nonempty and not paths:
+            raise ValueError(f"Root with no Lean files: {root}")
+        for path in paths:
             rel = _display_path(path)
             if rel in files:
                 continue
@@ -707,13 +710,6 @@ def main() -> int:
     missing = [r for r in roots if not r.exists()]
     if missing:
         raise SystemExit(f"Missing roots: {missing}")
-    empty = [r for r in roots if not lean_files_under(r)]
-    if empty:
-        # An existing but wrong root (empty directory, non-Lean file,
-        # only untracked sources) otherwise wrote an empty catalog
-        # with a success exit, ready to replace the committed one.
-        raise SystemExit(f"Roots with no Lean files: {empty}")
-
     if args.out.is_symlink():
         raise SystemExit(f"Refusing linked catalog output: {args.out}")
     try:
@@ -732,8 +728,8 @@ def main() -> int:
         raise SystemExit(
             f"Refusing non-regular catalog output: {output_path}")
     try:
-        payload = extract_declarations(roots)
-    except (OSError, RuntimeError, UnicodeError, subprocess.CalledProcessError) as error:
+        payload = extract_declarations(roots, require_nonempty=True)
+    except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as error:
         raise SystemExit(f"Cannot read declaration catalog inputs: {error}") from error
     try:
         write_json(output_path, payload)

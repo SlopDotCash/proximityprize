@@ -94,6 +94,7 @@ def extract_witness(row: phi.PhiRow, r: int, s: int) -> CollisionWitness:
     p = row.p
     n = row.n
     g = row.generator
+    require(r != s, "self-pairs do not witness a collision")
     require(1 <= r <= n // 2, "r is outside the half-window")
     require(1 <= s <= n // 2, "s is outside the half-window")
     powers = subgroup_table(g, n, p)
@@ -105,6 +106,7 @@ def extract_witness(row: phi.PhiRow, r: int, s: int) -> CollisionWitness:
     require(denominator != 0, "g^s - 1 vanishes")
 
     u = numerator * pow(denominator, -1, p) % p
+    require(u in powers, "the requested pair is not a Phi collision")
     u_exponent = powers[u]
     d_value = u * gs % p
     d_exponent = powers[d_value]
@@ -164,12 +166,14 @@ def custom_row(args: argparse.Namespace) -> tuple[phi.PhiRow, tuple[tuple[int, i
     if missing:
         missing_flags = ", ".join("--" + name for name in missing)
         raise SystemExit(f"custom extraction requires: {missing_flags}")
-    if args.label is not None and not args.label:
+    if args.label is not None and not args.label.strip():
         raise SystemExit("--label must not be empty")
     if args.n < 4 or args.n % 2:
         raise SystemExit("custom extraction requires an even subgroup order n >= 4")
     if args.p <= 2 or (args.p - 1) % args.n:
         raise SystemExit("custom extraction requires a prime modulus p with n | p - 1")
+    if args.p < phi.DETERMINISTIC_MR_LIMIT and not phi.is_prime(args.p):
+        raise SystemExit("custom extraction requires a prime modulus")
     if not (1 <= args.r <= args.n // 2 and 1 <= args.s <= args.n // 2):
         raise SystemExit("r and s must lie in the half-window 1..n/2")
     if args.r == args.s:
@@ -215,4 +219,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (AssertionError, ValueError, RuntimeError, ArithmeticError) as error:
+        raise SystemExit(f"Cannot extract Phi collision: {error}") from None

@@ -24,6 +24,30 @@ class EmitWindowArguments(unittest.TestCase):
         self.assertEqual(result.stdout, "", f"args={args}")
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
 
+    def test_invalid_window_inputs(self):
+        for args in [("0", "310285000", "256", "X"),
+                     ("-1", "310285000", "256", "X"),
+                     ("2", "-1", "256", "X"),
+                     ("2", "310285000", "0", "X"),
+                     ("2", "310285000", "256", "X", "--pmax", "-1"),
+                     ("2", "500000000", "256", "X"),
+                     (*BASE, "Foo", "--r1", "0"),
+                     (*BASE, "Foo", "--pmax", "0", "--r1", "2", "--r2", "1")]:
+            with self.subTest(args=args):
+                self.assert_refused(*args)
+
+    def test_small_certificate_is_identical_under_optimization(self):
+        command = ["-S", str(PROBE), *BASE, "Tiny", "--pmax", "0",
+                   "--r1", "2", "--r2", "3"]
+        rows = []
+        for flags in ([], ["-O"]):
+            result = subprocess.run([sys.executable, *flags, *command],
+                                    capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("def TinyPrim", result.stdout)
+            rows.append(result.stdout)
+        self.assertEqual(rows[0], rows[1])
+
     def test_bad_arguments_refused_before_searching(self):
         for args in [(*BASE, "Foo", "--dv1", "-1"),
                      (*BASE, "Foo", "--dv2", "-1"),

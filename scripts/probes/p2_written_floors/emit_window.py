@@ -49,22 +49,22 @@ def main():
                  'into definition names')
     for name, spec in (('--r1', a.r1), ('--u1', a.u1), ('--r2', a.r2), ('--u2', a.u2)):
         try:
-            values = list(parse_range(spec))
+            values = parse_range(spec)
         except ValueError as error:
             ap.error(str(error))
-        if not values:
-            ap.error(f'{name} range {spec!r} is empty: a reversed range searches nothing')
-        if any(v < 0 for v in values):
-            ap.error(f'{name} range {spec!r} has a negative entry')
-        if len(set(values)) != len(values):
-            ap.error(f'{name} range {spec!r} repeats an entry')
+        if name in ("--r1", "--r2") and 0 in values:
+            ap.error(f'{name} orders must be positive')
     rate, e, pmax = a.rate, a.e, a.pmax
-    n, d, t, H, c, J, caps = window_params(rate, e, a.hdiv, pmax)
+    try:
+        n, d, t, H, c, J, caps = window_params(rate, e, a.hdiv, pmax)
+    except ValueError as error:
+        ap.error(str(error))
     rows = []
     for p in range(pmax + 1):
         best, cap, _ = search(rate, e, p, parse_range(a.r1), parse_range(a.u1), a.dv1,
                               parse_range(a.r2), parse_range(a.u2), a.dv2, a.anchor, a.hdiv, pmax)
-        assert best is not None, ('level fails', p)
+        if best is None:
+            ap.error(f'no certificate found at level {p} in this search')
         rows.append(best)
         print(f'-- p={p}: max {best[0]:,} slack {BUDGET - best[0]:,} at {best[6]}', file=sys.stderr)
     prims = [r[1] for r in rows]
@@ -73,7 +73,8 @@ def main():
     lvs = [r[4] for r in rows]
     chk = check_window_anchored if a.anchor else check_window
     overall, caps2, J2, c2, char = chk(rate, e, H, pmax, prims, comps, Ls, lvs, verbose=False)
-    assert caps2 == caps and J2 == J and c2 == c
+    if (caps2, J2, c2) != (caps, J, c) or overall != max(row[0] for row in rows):
+        ap.error("the independent window check disagrees with the search")
     print('# Python (final_windows.py)')
     print(f'dict(rate={rate}, e={e:_}, H={e:_} // {a.hdiv} + 1, pmax={pmax},')
     print(f'     prims={prims},')

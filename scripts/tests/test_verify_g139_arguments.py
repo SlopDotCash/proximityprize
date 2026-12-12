@@ -35,7 +35,9 @@ class VerifyG139Arguments(unittest.TestCase):
                       "--r", "1", "--s", "2", "--u", "1"),
                      ("--n", "64", "--p", "0", "--g", "2",
                       "--r", "1", "--s", "2", "--u", "1"),
-                     ("--label", "mine")]:
+                     ("--n", "8", "--p", "81", "--g", "4",
+                      "--r", "1", "--s", "2", "--u-exp", "1"),
+                     ("--label", "mine"), (*CUSTOM, "--label", "")]:
             with self.subTest(args=args):
                 self.assert_refused(*args)
         result = self.assert_refused("--witness-json", "/nonexistent.json",
