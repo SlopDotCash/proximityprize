@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Pricing excluded monomials
+
+For the degree-24 quadratic at 474,081,489 quarter-rate agreements,
+the width bound without a grade adjustment fails at grade 65 and
+contact 14 with normalized floor $-1831$. Counting the powers
+excluded by the [actual grade](grade-refund-quarter.md)
+raises the floor to $911$. One agreement lower, the primary
+comparison already fails for the chosen support.
+
 ## 2026-12-12 · Reusing the lower-rate schedules one agreement lower
 
 The [eighth-rate comparison](hermite-eighth.md) fails at contacts

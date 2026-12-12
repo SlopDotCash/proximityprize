@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · A degree-24 comparison at quarter rate.**
+Counting the [omitted ordinate powers](grade-refund-quarter.md)
+raises the written first-failure lower bound to 599,660,336
+at $n=2^{30}$ over any injective prime-field grid with
+$p\ge P_{\rm BLS}$ and positive width. The exact verifier covers
+49 grades, 37 contact values, 87,828 cofactor checks and 670
+population cases. The crossing and complete Lean proof remain open.
+
 **2026-12-12 · Two more Hermite list bounds.**
 At length $2^{30}$ and prime $p\ge P_{\rm BLS}$, arbitrary injective
 grids and positive widths, the written first-failure floors rise to

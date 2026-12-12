@@ -157,7 +157,7 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
 | 1/2 | 350,571,825 | 524,287,967 |
-| 1/4 | 599,645,325 | 794,820,609 |
+| 1/4 | 599,660,336 | 794,820,609 |
 | 1/8 | 763,069,666 | 931,135,489 |
 | 1/16 | 869,444,365 | 1,002,438,657 |
 
@@ -191,7 +191,9 @@ controls two multiplicities and a [fixed set](vertical-half.md) forces a
 common factor in the site variable.
 The [population estimate](tight-quadratics.md) for solutions nearly
 exhausting their contact allowance and [the linear-factor estimate](linear-hit-moment.md)
-are separate. At quarter rate [third-derivative orders](priced-quarter.md) handle 46
+are separate. At quarter rate a [grade-specific count](grade-refund-quarter.md)
+recovers width in the degree-24 quadratic. The earlier
+[third-derivative orders](priced-quarter.md) handle 46
 terminal triples. The [base-point correction](base-point-quarter.md) reduces
 the Hankel charge. A [cubic denominator](twenty-nine-quarter.md) in a
 fourth differential invariant allows primary multiplicity 29. The
