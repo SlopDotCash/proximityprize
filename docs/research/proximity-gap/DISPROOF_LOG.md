@@ -2,6 +2,8 @@
 
 ## 2026-12-12 · Paley interpolation
 
+* **Erasure can destroy uniqueness in small fields.** For $p=5$, $A=\{0,1\}$ and $B=\{2,4\}$, removing the ordered target pairs leaves a two-dimensional space of biforms of bidegree $(1,1)$. The [recovery estimate](paley-jet-companion.md#small-fields-and-verification) has a size hypothesis.
+
 * **A two-block determinant can fit arbitrary signs locally.** If $|A|=2h$ and $2h|B|\le (p-1)/2+h$, [Hermite interpolation](paley-jet-area.md#curves-restrictions-and-the-remaining-loss) fits the mixed contacts of even an all-positive sign table on disjoint finite labels with the correct degree and diagonal divisibility. It need not preserve the contacts on the other quadratic forms.
 
 * **A shared span can lose all pairwise information.** Two [binary sign tables](paley-shared-span.md#losing-all-the-pair-information-at-once) have full central spans on every subset of at least three columns, even on every restriction retaining at least seven eighths of the rows. Their off-diagonal normalized Gram entries are respectively zero and $1/4$. This obstructs a rank inference for sign tables. The examples do not assert that these are Legendre signs.
