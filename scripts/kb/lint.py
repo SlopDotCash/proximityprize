@@ -680,6 +680,7 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
         normalized = text.replace("\r\n", "\n").replace("\r", "\n")
         normalized = normalized.removeprefix("\ufeff")
         opening = re.match(r"---[ \t]*\n", normalized)
+        body_text = text
         if opening:
             span = _frontmatter_span(normalized)
             if span is None:
@@ -687,6 +688,10 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
             else:
                 frontmatter_lines = normalized[span[0]:span[1]].splitlines()
                 errors.extend(lint_plain_yaml_scalars(paper_path, frontmatter_lines))
+                # Required headings must be in the rendered body: a
+                # heading-shaped YAML comment inside the frontmatter
+                # block is not a section of the page.
+                body_text = normalized[span[2]:]
         frontmatter = parse_frontmatter(
             text, errors, paper_path.relative_to(REPO_ROOT).as_posix()
         )
@@ -721,7 +726,7 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
         else:
             warnings.append(f"Paper page missing source_metadata: {paper_path.relative_to(REPO_ROOT)}")
 
-        visible_text = without_fenced_blocks(text)
+        visible_text = without_fenced_blocks(body_text)
         for heading in REQUIRED_PAPER_HEADINGS:
             if not has_required_heading(visible_text, heading):
                 errors.append(
