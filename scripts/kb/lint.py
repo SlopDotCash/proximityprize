@@ -599,7 +599,8 @@ def _canonical_url_key(url: str) -> str:
         return url.rstrip("/")
     if not parts.netloc:
         return url.rstrip("/")
-    host = (parts.hostname or "").lower()
+    # A trailing dot is the fully-qualified spelling of the same host.
+    host = (parts.hostname or "").lower().removesuffix(".")
     if ":" in host:
         host = f"[{host}]"
     default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())
