@@ -7,6 +7,29 @@ ramification units per triangle. Its discriminant argument rules out a
 common quadratic identity. The written proof leaves the case of
 dispersed ramification open. Lean checks algebra and counting steps.
 
+**2026-12-12 · Moving spaces in list interpolation.**
+The [secant proof](moving-secants.md) excludes simultaneous contact
+equations of every multiplicity through orders 51, 90, 126 and 279
+on explicit words on the dyadic sponsor grid. Lean checks the final
+elimination and cutoff arithmetic given the geometric inputs.
+[Counting the actual list on fibres](fibre-difference-rank.md)
+forces rank at least two on 44 of 128 fibres for BLS half-rate
+overflow at 549,453,955 agreements. For all injective grids
+at $p\ge P_{\rm BLS}$ and positive width, the written first-failure
+floors increase to [599,660,971 at quarter](grade-refund-quarter.md)
+and [763,069,667 at eighth](hermite-eighth.md).
+The exact crossings remain open.
+
+**2026-12-12 · Exact sizes and a limit on reallocating sites.**
+The [quarter-rate selections](quarter-locator-reweighting.md) give
+1,074,017,513 and 2,147,714,487 distinct words at the same error
+counts. Both minimum gains are optimal even after redistributing
+sites and keeping any over-budget subfamily of those selections.
+The new counts use all triple and quadruple overlaps. The
+[Lean argument](../../../ArkLib/Research/ProximityGap/Frontier/QuarterExactUnion.lean)
+checks the identities and allocation bound given the finite census
+and exclusivity assumptions. The full list thresholds remain open.
+
 **2026-12-12 · Ramification outside four target values.**
 At the first-prime half-rate successor, every required triangle pencil
 has [at least five branch values](half-branch-escape.md). At least
