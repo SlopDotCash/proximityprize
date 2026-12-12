@@ -149,12 +149,17 @@ def update(root: Path = ROOT) -> int:
     # parent crashed with a traceback. Refuse by name before writing.
     if target.is_symlink() or (target.exists() and (
             not target.is_file() or target.stat().st_nlink > 1)) \
-            or not target.parent.is_dir():
+            or not target.parent.is_dir() \
+            or target.parent.resolve() != root.resolve() / Path(TARGET).parent:
         print(f'ERROR: {TARGET} is not a regular file in an existing '
               'directory; refusing to generate the research umbrella '
               'through it.', file=sys.stderr)
         return 1
-    target.write_text(text)
+    try:
+        target.write_text(text)
+    except OSError as error:
+        print(f'ERROR: cannot write {TARGET}: {error}', file=sys.stderr)
+        return 1
     print(f'Generated {TARGET}: {text.count(chr(10))} imports')
     return 0
 

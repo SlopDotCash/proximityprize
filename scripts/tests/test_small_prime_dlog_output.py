@@ -47,6 +47,18 @@ class SmallPrimeDlogOutput(unittest.TestCase):
             self.assertNotIn("Traceback", result.stderr)
             self.assertEqual(script.read_bytes(), PROBE.read_bytes())
 
+    def test_linked_outputs_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            victim = Path(directory) / "victim"
+            victim.write_text("preserve")
+            hard = Path(directory) / "hard"
+            hard.hardlink_to(victim)
+            broken = Path(directory) / "broken"
+            broken.symlink_to(Path(directory) / "missing" / "output")
+            for path in (hard, broken):
+                self.assert_refused("97", "16", str(path))
+            self.assertEqual(victim.read_text(), "preserve")
+
     def test_valid_table_still_written(self):
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / "table.txt"

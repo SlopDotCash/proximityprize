@@ -1,3 +1,4 @@
+import re
 import sys
 if len(sys.argv)!=5:
     sys.exit("usage: probe_mu32_modp_ratio_verify.py P N (cycle|pencil) FILE")
@@ -58,23 +59,51 @@ def collinear(a,b,c):
     return all((x*f-y)%p==0 for x,y in zip(u,v))
 bits=lambda m:[i for i in range(N) if m>>i&1]
 sym=lambda S: all((x+N//2)%N in S for x in S)
+# probe_mu32_modp_ratio_search.cpp emits labelled masks. Older hand-written
+# fixtures use three 0x-prefixed masks. Both have exactly the order T, A, C.
+labelled = re.compile(r"HIT\s+T=([\da-fA-F]+)\s+A=([\da-fA-F]+)\s+C=([\da-fA-F]+)", re.ASCII)
+legacy = re.compile(r"HIT" + r"\s+0[xX]([\da-fA-F]+)" * 3, re.ASCII)
+footer = re.compile(r"DONE N=(\d+) \|T\|=(\d+) size=(\d+) T-orbits=(\d+) hits=(\d+)", re.ASCII)
 nh=0; good=[]
 try:
-    lines=open(path).read().splitlines()
-except OSError as error:
+    with open(path, encoding="utf-8") as source:
+        lines=source.read().splitlines()
+except (OSError, UnicodeError) as error:
     sys.exit(f"cannot read hit file {path}: {error}")
+shapes = set()
+done = False
 for line in lines:
-    if not line.startswith("HIT"): continue
-    nh+=1
-    f=line.split()
-    try:
-        if not all(x.startswith(("0x","0X")) for x in f[1:4]): raise ValueError
-        masks=[int(x,16) for x in f[1:4]]
-    except ValueError:
-        sys.exit(f"malformed HIT line: {line.strip()}")
-    if len(f)!=4 or len(masks)!=3 or not all(0<=m<(1<<N) for m in masks):
-        sys.exit(f"HIT masks must use only bits below N={N}: {line.strip()}")
+    line = line.strip()
+    if not line:
+        continue
+    if done:
+        sys.exit(f"{path}: data after DONE footer")
+    if line.startswith("DONE"):
+        match = footer.fullmatch(line)
+        if not match:
+            sys.exit(f"{path}: malformed DONE footer")
+        try:
+            domain, tsize, size, orbits, hits = map(int, match.groups())
+        except ValueError:
+            sys.exit(f"{path}: malformed DONE counts")
+        if domain != N or orbits < 1 or hits != nh or shapes != {(tsize, size)}:
+            sys.exit(f"{path}: DONE footer does not match the domain or HIT rows")
+        done = True
+        continue
+    match = labelled.fullmatch(line) or legacy.fullmatch(line)
+    if not match:
+        sys.exit(f"malformed HIT line: {line}")
+    masks = [int(x, 16) for x in match.groups()]
+    if not all(0 < m < (1 << N) for m in masks):
+        sys.exit(f"HIT masks must be nonempty and use only bits below N={N}: {line}")
+    t, a, c = masks
+    if t & (a | c) or a & c:
+        sys.exit(f"HIT masks must be disjoint: {line}")
     T,A,C=[bits(m) for m in masks]
+    if len(A) != len(C) or (mode == "pencil" and len(T) != len(A)):
+        sys.exit(f"HIT masks have inconsistent sizes for {mode}: {line}")
+    nh += 1
+    shapes.add((len(T), len(A)))
     r=[ev(A,pts[t])*pow(ev(C,pts[t]),p-2,p)%p for t in T]
     if len(set(r))!=1: continue
     if mode=="pencil" and not collinear(poly(A),poly(T),poly(C)): continue

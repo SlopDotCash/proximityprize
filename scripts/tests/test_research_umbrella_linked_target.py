@@ -51,6 +51,13 @@ class LinkedTargetTests(unittest.TestCase):
         self.assertEqual(self.victim.read_text(),
                          'theorem victim : True := trivial\n')
 
+    def test_symlinked_parent_is_not_written_through(self):
+        redirected = self.root / 'redirected'
+        self.target.parent.rename(redirected)
+        self.target.parent.symlink_to(redirected, target_is_directory=True)
+        self.assertEqual(updater.update(self.root), 1)
+        self.assertFalse((redirected / self.target.name).exists())
+
     def test_directory_target_is_refused_cleanly(self):
         self.target.mkdir()
         self.assertEqual(updater.update(self.root), 1)
