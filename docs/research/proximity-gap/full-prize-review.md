@@ -18,17 +18,17 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 341,936,475 | 520,093,690 | 520,093,656 |
+| 1/2 | 341,936,475 | 520,093,677 | 520,093,638 |
 | 1/4 | 587,319,601 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,405,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 859,351,825 | 1,000,341,505 | 1,000,341,505 |
 
-The [modified reservation](marked-child-anchor.md) gives half-rate ceilings of
-**520,093,689** through the field size $Q_8$ specified there, **520,093,656**
-below $2^{255}$ and **520,093,644** at the BLS scalar prime.
-The [sign calculation](marked-child-fourier.md) explains the limit of
-that method under its distinct-pattern assumption. These are written
-arguments with integer verifiers.
+The [half-rate pole construction](mca-pole.md) places the common zeros
+above one and assigns extra agreements above minus one.
+At the BLS scalar prime, a [derivative and lattice certificate](mca-pole-derivative.md)
+gives **520,091,409**. For $2^{254}\le p<2^{256}$ with $2^{30}\mid p-1$,
+the same note gives **520,092,661** outside a set of fewer than $2^{123}$
+exceptional primes. These are written bounds with integer verifiers.
 
 ### Specific domain bounds
 

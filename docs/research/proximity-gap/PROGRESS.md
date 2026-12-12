@@ -8,6 +8,15 @@ points at degree fifteen. A [discriminant bound](cubic-discriminant.md)
 on the cubic variation handles all thirty multiplicity partitions
 of nine. The arithmetic is checked separately from the geometric proof.
 
+**2026-12-12 · Half-rate Grand MCA with common zeros over a pole.**
+At length $2^{30}$ and tolerance $2^{-128}$, [sorted signed patterns](mca-pole.md)
+give written first-failure ceilings of **520,093,677** for $q<2^{256}$ and
+**520,093,638** for $q\le2^{255}$. At the BLS scalar prime,
+[pole derivatives and an integer lattice search](mca-pole-derivative.md)
+give **520,091,409**. The construction reuses each polynomial with 1,833
+different labels on disjoint groups of sites. These are written
+certificates for all smooth cosets and positive widths.
+
 **2026-12-12 · A finite Taylor graph for Grand list decoding.**
 At length $2^{30}$ over primes at least the BLS scalar prime, the
 written first-failure lower bounds increase to **763,010,403** at
