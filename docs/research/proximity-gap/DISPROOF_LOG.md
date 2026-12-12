@@ -158,6 +158,17 @@ columns are independent modulo that span, which suffices.
   two-column moment exceeds $p^{2-(d+1)/2}+p^2 |X|^{-r}$ by a power
   of $p$. Hyperplane concentration in this example still tends to zero.
 
+## 2026-12-12 · Identical copies in a shifted Gram moment
+
+At balanced size $N$ there are $N$ multiplicative copies of $N$
+rows, each contributing $N(N-1)$ ordered unequal pairs. The sum of
+squared pair multiplicities is at least $N^2(N-1)$ even if different
+copies have no common pair. Thus using only the $O(p)$ complete moment
+and Cauchy–Schwarz in the [shifted Gram bound](paley-shifted-energy.md)
+cannot yield a power saving for $N^3\le p$. The
+[one-row argument](paley-ratio-compression.md) crosses this threshold
+when the column phase separates. It leaves the general operator open.
+
 ## 2026-12-12 · A generating pair need not give a projection obstruction
 
 * Three collinear sites and one off their line have a generating

@@ -200,6 +200,16 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Shifted geometric progressions below the cube root.**
+The [shifted-ratio bound](paley-ratio-compression.md) gives a power
+saving in the Paley mean between geometric progressions with distinct
+additive centers at lengths at least $p^{35/106+\epsilon}$, or
+$p^{5/16+\epsilon}$ for a common generator. One weight is arbitrary
+bounded and the other is a linear phase in the exponent. Lean checks
+four finite steps and a probe checks 24 examples. The incidence,
+spectral and asymptotic arguments are written. The unrestricted
+conjecture remains open.
+
 **2026-12-12 · Concentration in Paley projection averages.**
 For source dimension $D-1$, $2r>D$ and $r\ge D-2$, the
 [written estimate](paley-projection-closure.md) reduces the
