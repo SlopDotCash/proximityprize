@@ -17,7 +17,26 @@ if (typeof expected?.commit !== "string" || !expected.commit
     "Invalid deployment manifest: expected a commit and SHA-256 hashes for exactly "
     + `${EXPECTED_FILES.join(", ")}; rebuild the site to regenerate out/deployment.json.`);
 }
+// Validate the origin before the retry loop: an unparseable origin, a
+// non-http(s) scheme, or a path/query the readback URLs below silently
+// drop (new URL("/mission.md", origin) discards any path) was otherwise
+// only discovered inside the loop, burning all 12 attempts with
+// 10-second sleeps on a typo; extra arguments were ignored altogether.
+if (process.argv.length > 3) {
+  throw new Error("Usage: verify-live.mjs [origin] -- expected at most one origin argument.");
+}
 const origin = process.argv[2] || "https://proximityprize.pages.dev";
+let originUrl;
+try {
+  originUrl = new URL(origin);
+} catch {
+  throw new Error(`Invalid origin ${JSON.stringify(origin)}: expected an http(s) origin such as https://proximityprize.pages.dev.`);
+}
+if (!["http:", "https:"].includes(originUrl.protocol)
+    || originUrl.pathname !== "/" || originUrl.search || originUrl.hash
+    || originUrl.username || originUrl.password) {
+  throw new Error(`Invalid origin ${JSON.stringify(origin)}: expected a bare http(s) origin with no path, query, or credentials.`);
+}
 for (let attempt = 0; attempt < 12; attempt++) {
   try {
     for (const [path, hash] of Object.entries(expected.files)) {
