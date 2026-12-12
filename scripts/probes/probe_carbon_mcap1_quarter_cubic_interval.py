@@ -7,6 +7,10 @@ Hamming error counts e in [447392428, 459815893] on length-2^30 codes.
 """
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math
 
 N_LEN = 1073741824
