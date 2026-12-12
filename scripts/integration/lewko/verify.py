@@ -61,6 +61,30 @@ def mathcollab_imports(text):
                     break
                 cursor += 1
                 continue
+            # Comments are trivia inside the list: a `-- note` after a
+            # module (or between the header and the first name) must not
+            # end the scan and drop every module after it. Leave the
+            # cursor on the newline so the continuation logic above
+            # decides whether the next line is still part of the list.
+            if text.startswith("--", cursor):
+                end = text.find("\n", cursor)
+                cursor = len(text) if end < 0 else end
+                continue
+            if text.startswith("/-", cursor):
+                # Block comments nest; `/--` and `/-!` are doc-comment
+                # tokens, so their marker cannot close the comment.
+                depth = 1
+                cursor += 3 if text[cursor + 2:cursor + 3] in ("-", "!") else 2
+                while cursor < len(text) and depth:
+                    if text.startswith("/-", cursor):
+                        depth += 1
+                        cursor += 3 if text[cursor + 2:cursor + 3] in ("-", "!") else 2
+                    elif text.startswith("-/", cursor):
+                        depth -= 1
+                        cursor += 2
+                    else:
+                        cursor += 1
+                continue
             match = _MODULE_RE.match(text, cursor)
             if not match or match.group(0) in _NEXT_COMMAND:
                 break
