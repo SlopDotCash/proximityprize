@@ -34,6 +34,13 @@ def fetch_run_jobs():
         })
         with urllib.request.urlopen(request, timeout=30) as response:
             payload = json.load(response)
+        # A malformed payload is a transient API failure the caller retries;
+        # report it as ValueError so a KeyError from a missing environment
+        # variable above is not mistaken for one and polled for 45 minutes.
+        if not isinstance(payload, dict) or not isinstance(payload.get("jobs"), list) \
+                or not all(isinstance(job, dict) for job in payload["jobs"]) \
+                or not isinstance(payload.get("total_count", 0), int):
+            raise ValueError(f"malformed jobs payload: {payload!r:.200}")
         batch = payload["jobs"]
         jobs.extend(batch)
         # per_page=100 is the API maximum; a run with more jobs (e.g. a
@@ -58,9 +65,11 @@ def wait_for_job(name, fetch=fetch_run_jobs, timeout=2700, interval=15, sleep=ti
     while True:
         try:
             jobs = fetch()
-        except (OSError, ValueError, KeyError, TypeError) as error:
-            # A transient API failure (including a malformed payload); the
-            # timeout still bounds the wait.
+        except (OSError, ValueError) as error:
+            # A transient API failure (including a malformed payload, which
+            # fetch_run_jobs reports as ValueError); the timeout still bounds
+            # the wait.  A KeyError here is a missing environment variable:
+            # permanent, so it propagates instead of polling to the timeout.
             print(f"Could not read the run's jobs yet: {error}", file=sys.stderr)
             jobs = []
         for job in jobs:
@@ -254,7 +263,7 @@ class BlueprintCITests(unittest.TestCase):
     def test_waiting_retries_after_a_malformed_jobs_payload(self):
         polls = iter([
             ValueError("invalid JSON"),
-            KeyError("jobs"),
+            ValueError("malformed jobs payload"),
             [{"name": "blueprint", "status": "completed", "conclusion": "success"}],
         ])
 
@@ -543,6 +552,10 @@ def main():
             if arguments.output is None:
                 parser.error("stage-artifact requires an output directory")
             stage_artifact(Path.cwd(), arguments.output)
+    except KeyError as error:
+        print(f"missing required environment variable: {error.args[0]}",
+              file=sys.stderr)
+        return 1
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         return 1
