@@ -357,7 +357,17 @@ def module_components(module):
     return () if quoted else tuple(parts)
 
 
+# A Lean `import` command's module list continues on following lines
+# until the next command starts, so a module name may sit on a line
+# that does not itself start with `import`. _NEXT_COMMAND matches a
+# line that starts a new command (ending the list); _MODULE_TOKEN
+# matches one module name, allowing «quoted» components.
+_NEXT_COMMAND = re.compile(r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|opaque|abbrev|noncomputable|private|protected|instance|example|inductive|structure|class|mutual|variable|universe|prelude|module|set_option|#|attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|infixl|infixr|infix|prefix|postfix|initialize)\b)')
+_MODULE_TOKEN = re.compile(r'(?:[^\s.«»]+|«[^»]*»)(?:\.(?:[^\s.«»]+|«[^»]*»))*')
+
+
 def banned_import_check(lines, path):
+    in_import = False
     errors = []
     for line_nr, line, is_comment in annotate_comments(lines):
         if is_comment:
@@ -365,11 +375,19 @@ def banned_import_check(lines, path):
         imports = line.split()
         if not imports or imports == ["module"]:
             continue
-        while imports and imports[0] in ("public", "meta"):
-            imports = imports[1:]
-        if not imports or imports[0] != "import":
+        stripped = imports
+        while stripped and stripped[0] in ("public", "meta"):
+            stripped = stripped[1:]
+        if stripped and stripped[0] == "import":
+            in_import = True
+            modules = stripped[1:]
+        elif (in_import and not _NEXT_COMMAND.match(line.lstrip())
+                and all(_MODULE_TOKEN.fullmatch(token)
+                        for token in imports)):
+            modules = imports
+        else:
             break
-        modules = imports[1:]
+        # `modules` was set by the import/continuation branch above.
         if modules[:1] == ["all"]:
             modules = modules[1:]
         # A trailing comment names no imports, including one glued to a
