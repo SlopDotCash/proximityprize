@@ -100,6 +100,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [projection argument](paley-local-degree.md) improves the leading square-root constant for the minimum distance of the prime-length binary codes to $\sqrt2$. Using three colors gives a corresponding $\sqrt3$ for the quaternary codes in the other two prime classes. Keeping the mixed coefficients past the interpolation gap [classifies equality and bounds complete split character sums](paley-odd-equality.md). The latter bound still allows all of a small prescribed set of rows to have the same sign. An arbitrary biased real sign matrix has no known implication of this kind for the convolution parity. The improvement applies to the coding and local-degree questions.
 
+### 13. Control every partner by completing the space of forms
+
+**Proposal.** A rational map is obtained from a pencil of binary forms. Two different columns determine the pencil. Instead of sampling the partner, sum a high power of the correlation over the whole pencil and then sum over pencils. The complete calculation can be done over extension fields, using the split character estimates from the repository.
+
+**Outcome.** The [pencil moment bound](paley-pencil-moments.md) gives a power saving on a prescribed domain after almost every rational map of any fixed degree at least two. It works simultaneously for every polynomial-size partner chosen after the map. To transfer it back, multiply the original two linear forms by a common factor. In degree $h$ there are about $p^{h-1}$ such copies. The total moment bound still allows about $p^h$ exceptional pairs, leaving a factor of $p$ in the bound on the original moment.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

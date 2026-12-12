@@ -15,7 +15,7 @@ $$
 $$
 The second bound has leading constant $\sqrt3$ and equality at $p=13$. These results are for primes.
 
-**Idea.** If a minimum word has support $S$, every line $x+ay=b$ with $a$ a nonsquare meets $S\times S$ in an odd number of points. In the polynomial of the projected coordinates, every field element thus occurs once plus an even multiplicity. Remove one copy of each and take a square root of the remainder. This halves the number of coefficients that can survive at the beginning of a reversed polynomial. Interpolation in $a$, followed by differentiation at the specialization $a=0$, forces the gap in the coefficients to be short. A version for a subset of the grid also handles the graph primes $p\equiv5\bmod8$.
+**Idea.** If a minimum binary word has support $S$, every line $x+ay=b$ with $a$ a nonsquare meets $S\times S$ in an odd number of points. In the polynomial of the projected coordinates, every field element thus occurs once plus an even multiplicity. Remove one copy of each and take a square root of the remainder. This halves the number of coefficients that can survive at the beginning of a reversed polynomial. Interpolation in $a$, followed by differentiation at the specialization $a=0$, forces the gap in the coefficients to be short. A version for a subset of the grid also handles the graph primes $p\equiv5\bmod8$.
 
 ## Comparison and proof status
 
@@ -27,7 +27,7 @@ The polynomial argument is related to [Di Benedetto, Solymosi and White](https:/
 
 The [odd-characteristic extension](paley-prime-alphabets.md) uses independent choices of the two anchors and averages the integer lifts over alphabet scalars.
 
-These are written proofs. The Lean theorem [`odd_grid`](../../../ArkLib/Research/ProximityGap/Frontier/PaleyOddDirections.lean) checks the final square-grid degree argument assuming the simple root, degree bounds and divisibility by $X^{(p-1)/2}$ obtained by interpolation below. The interpolation and the reduction from codes and graphs are written arguments. These results do not establish [unrestricted Paley discrepancy](paley-discrepancy-strategy.md), since a biased rectangle need not have any of the exact parity properties used below.
+These are written proofs. The Lean theorem [`grid_of_projections`](../../../ArkLib/Research/ProximityGap/Frontier/PaleyOddDirections.lean) checks interpolation and the square-grid degree argument. Its inputs include a simple root, degree bounds, the specialization at zero and low-degree representatives at the individual slopes. The construction of this coefficient family and the reduction from codes and graphs are written arguments. These results do not establish [unrestricted Paley discrepancy](paley-discrepancy-strategy.md), since a biased rectangle need not have any of the exact parity properties used below.
 
 ## A bound on the number of full projections
 
