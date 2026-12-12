@@ -422,12 +422,18 @@ def declaration_names(text: str) -> set[str]:
 
 def git_sources(root: Path, revision: str) -> tuple[str, dict[str, str]]:
     sha = subprocess.check_output(["git", "rev-parse", revision], cwd=root, text=True).strip()
-    tree = subprocess.check_output(["git", "ls-tree", "-r", sha], cwd=root, text=True)
+    # -z: without it git C-quotes non-ASCII paths ("ArkLib/caf\303\251.lean"),
+    # which fail the prefix/suffix test below and silently drop the file
+    # from the upstream/downstream inventory.
+    tree = subprocess.check_output(["git", "ls-tree", "-rz", sha], cwd=root)
     entries = []
-    for line in tree.splitlines():
-        metadata, path = line.split("\t", 1)
+    for entry in tree.split(b"\0"):
+        if not entry:
+            continue
+        metadata, raw_path = entry.split(b"\t", 1)
+        path = raw_path.decode("utf-8", errors="surrogateescape")
         if path.startswith("ArkLib/") and path.endswith(".lean"):
-            entries.append((path, metadata.split()[2]))
+            entries.append((path, metadata.split()[2].decode()))
     process = subprocess.Popen(["git", "cat-file", "--batch"], cwd=root,
                                stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     assert process.stdin and process.stdout
