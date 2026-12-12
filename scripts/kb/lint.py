@@ -1063,12 +1063,15 @@ def main() -> int:
 
     args = parse_args()
     bib_path = args.bib.resolve()
-    if args.use_generated_indexes:
-        reference_keys = load_reference_keys(args.references_json.resolve(), bib_path)
-        cited_keys = load_cited_keys(args.citations_json.resolve())
-    else:
-        reference_keys = load_reference_keys_from_bib(bib_path)
-        cited_keys = extract_cited_keys(DEFAULT_LEAN_ROOT, reference_keys)
+    try:
+        if args.use_generated_indexes:
+            reference_keys = load_reference_keys(args.references_json.resolve(), bib_path)
+            cited_keys = load_cited_keys(args.citations_json.resolve())
+        else:
+            reference_keys = load_reference_keys_from_bib(bib_path)
+            cited_keys = extract_cited_keys(DEFAULT_LEAN_ROOT, reference_keys)
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"Cannot load kb lint inputs: {error}") from error
 
     errors, warnings, page_keys = lint_paper_pages(reference_keys)
     errors.extend(lint_duplicate_canonical_urls())
