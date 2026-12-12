@@ -411,6 +411,18 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
                 errors.append(
                     f"Missing source_metadata target in {paper_path.relative_to(REPO_ROOT)}: {source_metadata}"
                 )
+            elif resolved.parent.name != key or resolved.name not in {
+                "metadata.yml",
+                "metadata.yaml",
+            }:
+                # Existing inside the sources tree is not enough: pointing
+                # at another key's metadata (a copy-paste from a sibling
+                # page) attaches that paper's source record to this page,
+                # and its bibkey disagrees with this page's key.
+                errors.append(
+                    f"source_metadata in {paper_path.relative_to(REPO_ROOT)} "
+                    f"does not point at {key}'s own metadata file: {source_metadata}"
+                )
         else:
             warnings.append(f"Paper page missing source_metadata: {paper_path.relative_to(REPO_ROOT)}")
 
