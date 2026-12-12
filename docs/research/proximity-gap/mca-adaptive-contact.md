@@ -373,7 +373,7 @@ label bounds. This is separate from an end-to-end theorem on MCA.
 ### Accounting for different costs across sites
 
 The verifier above charges every site the largest local codimension.
-The [binary companion argument](../../wiki/prize-companion.md#the-next-binary-proposal)
+The [binary companion argument](../../wiki/prize-companion.md#binary-6417-promotion)
 suggests a refinement. Write $c_x=\dim W_x-\dim U_x$ for the cost of
 asking that the evaluation at $x$ lie in the image of an injective map
 $U_x\to W_x$. The lemma `adaptive_step_sum` needs only
