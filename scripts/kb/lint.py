@@ -475,7 +475,9 @@ class _FlowCollection:
     (`[{a: 1} {b: 2}]` and `["a" "b"]` are not two items) and an entry
     may not be empty (`[a,, b]`), though a trailing comma may. A segment
     may contain one mapping colon (`{title: Foo}`), but not two
-    (`{title: Foo: Bar}`). Consume the original
+    (`{title: Foo: Bar}`), and a flow mapping may not repeat a key
+    (`{title: Foo, title: Bar}`), matching the duplicate-key error
+    block frontmatter already gets. Consume the original
     text so a # inside a quoted item cannot hide the closing bracket or
     the rest of the mapping.
     """
@@ -492,10 +494,53 @@ class _FlowCollection:
         # No item has started since the last opener or comma, so a
         # comma here would leave an empty entry.
         self.item_start = True
+        # Scalar keys seen per open collection, parallel to ``stack``;
+        # only ``{`` frames collect, so ``[a: 1, a: 2]`` (a sequence of
+        # one-pair mappings) and nested mappings stay independent.
+        self.keys: list[set[str]] = []
+        self.quoted_key: str | None = None
+        self.quote_text = ""
+
+    def _flow_key(self) -> str | None:
+        """Normalized scalar key in the current segment, or None.
+
+        A closed nested collection as key (``{[a]: 1}``) leaves no
+        scalar text to compare, so it is skipped rather than read as
+        the empty (null) key ``{ : 1}`` spells. Quoted and plain
+        spellings of one key (``{"a": 1, a: 2}``) normalize alike, as
+        do explicit-key, anchor, and tag prefixes (``{? a: 1}``).
+        """
+        segment = self.segment.strip()
+        if self.quoted_key is not None and segment.endswith(("'", '"')):
+            return self.quoted_key
+        # Remove properties without folding spaces inside a plain key.
+        while segment and (segment[0] in "&!" or segment == "?" or
+                           (segment.startswith("?") and segment[1].isspace())):
+            parts = segment.split(None, 1)
+            segment = parts[1] if len(parts) > 1 else ""
+        if not segment and self.after_value:
+            return None
+        return segment
+
+    def _record_key(self) -> str | None:
+        """Record the segment as a key of the innermost ``{``, if any."""
+        if not self.stack or self.stack[-1] != "{":
+            return None
+        key = self._flow_key()
+        if key is None:
+            return None
+        if key in self.keys[-1]:
+            return f"Duplicate YAML flow mapping key {key!r}"
+        self.keys[-1].add(key)
+        return None
 
     def scan(self, text: str) -> str | None:
         """Read one line and return the first lint error, if any."""
         malformed = "Malformed YAML flow collection"
+        if self.quote is not None:
+            # Preserve the physical break until scalar decoding, including
+            # escaped breaks which contribute no space.
+            self.quote_text += "\n"
         if self.quote is None and text.strip() in ("---", "..."):
             return malformed
         index = 0
@@ -504,15 +549,20 @@ class _FlowCollection:
             following = text[index + 1 : index + 2]
             if self.quote is not None:
                 if self.quote == '"' and char == "\\":
+                    self.quote_text += char + following
                     index += 2
                     continue
                 if char == self.quote:
                     if char == "'" and following == "'":
+                        self.quote_text += "''"
                         index += 2
                         continue
+                    self.quoted_key = _unquote_yaml_scalar(char + self.quote_text + char)
                     self.quote = None
                     self.after_value = True
                     self.item_start = False
+                else:
+                    self.quote_text += char
                 index += 1
                 continue
             if char == "#" and (index == 0 or text[index - 1] in " \t[{,"):
@@ -533,6 +583,8 @@ class _FlowCollection:
                         return malformed
                 else:
                     self.quote = char
+                    self.quote_text = ""
+                    self.quoted_key = None
                     self.segment += char
                     self.item_start = False
                     index += 1
@@ -548,10 +600,18 @@ class _FlowCollection:
                     return malformed
                 if char == "," and self.item_start:
                     return malformed
+                if char in ",]}" and not self.mapping_colon and not self.item_start:
+                    # A key with no value (`{a, a}`) ends at the comma
+                    # or closer; after a colon the segment is a value.
+                    duplicate = self._record_key()
+                    if duplicate:
+                        return duplicate
                 self.segment = ""
                 self.mapping_colon = False
+                self.quoted_key = None
                 if char in "[{":
                     self.stack.append(char)
+                    self.keys.append(set())
                     self.item_start = True
                 elif char == ",":
                     self.after_value = False
@@ -559,6 +619,7 @@ class _FlowCollection:
                 elif char in "]}":
                     if not self.stack or self.stack.pop() != ("[" if char == "]" else "{"):
                         return malformed
+                    self.keys.pop()
                     if not self.stack:
                         rest = text[index + 1 :].strip()
                         return malformed if rest and not rest.startswith("#") else None
@@ -572,8 +633,12 @@ class _FlowCollection:
                 # (`{"title":"x"}`). URLs, times and Foo:Bar are plain text.
                 if self.mapping_colon:
                     return "Unquoted YAML scalar with ': ' or trailing ':'"
+                duplicate = self._record_key()
+                if duplicate:
+                    return duplicate
                 self.mapping_colon = True
                 self.segment = ""
+                self.quoted_key = None
                 self.after_value = False
                 self.item_start = False
             else:
