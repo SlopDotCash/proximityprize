@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("../scripts/verify-export.mjs", import.meta.url));
 
-function fixture(t, { blobPath, asset = "/_next/static/chunk.js", linkSource, linkAsset }) {
+function fixture(t, { blobPath, asset = "/_next/static/chunk.js", linkSource, linkAsset, records, omitAsset }) {
   const parent = mkdtempSync(join(tmpdir(), "verify-export-"));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
   const root = join(parent, "repo");
@@ -22,7 +22,7 @@ function fixture(t, { blobPath, asset = "/_next/static/chunk.js", linkSource, li
   write(join(parent, "outside-secret.txt"), "outside the repository\n");
   write(join(root, "docs/my file.md"), "in the repository\n");
   write(join(root, "docs/plain.md"), "in the repository\n");
-  write(join(site, "data/research.json"), JSON.stringify({ sourceCommit: "abc123", records: [{ radius: "0.12345" }] }));
+  write(join(site, "data/research.json"), JSON.stringify({ sourceCommit: "abc123", records: records ?? [{ radius: "0.12345" }] }));
   write(join(site, "out/_next/static/chunk.js"), "chunk\n");
   write(join(site, "out/_next/static/my chunk.js"), "chunk\n");
   const onboarding = [
@@ -41,7 +41,7 @@ function fixture(t, { blobPath, asset = "/_next/static/chunk.js", linkSource, li
     `<html><head><link rel="canonical" href="https://proximityprize.pages.dev"></head><body>` +
       `<p>prize conjecture remains open 0.12345</p>` +
       `<a href="https://github.com/SlopDotCash/proximityprize/blob/abc123/${blobPath}">source</a>` +
-      `<script src="${asset}"></script></body></html>`,
+      `${omitAsset ? "" : `<script src="${asset}"></script>`}</body></html>`,
   );
   return spawnSync(process.execPath, [join(site, "scripts/verify-export.mjs")], { encoding: "utf8" });
 }
@@ -88,4 +88,16 @@ test("verify-export rejects an exported asset symlink that escapes _next", (t) =
 test("verify-export accepts symlinks that stay inside the repository and _next", (t) => {
   const result = fixture(t, { blobPath: "docs/link.md", asset: "/_next/static/link.js", linkSource: "inside", linkAsset: "inside" });
   assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("verify-export rejects an empty research records list", (t) => {
+  const result = fixture(t, { blobPath: "docs/plain.md", records: [] });
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /at least one certificate record/);
+});
+
+test("verify-export rejects an export with no _next assets", (t) => {
+  const result = fixture(t, { blobPath: "docs/plain.md", omitAsset: true });
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /no _next assets/);
 });
