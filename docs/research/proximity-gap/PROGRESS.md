@@ -84,6 +84,11 @@ the uniform converse to include witnesses with fewer than
 231,828 hits outside some 136 nonpole fibers.
 Lean checks the [logarithmic derivative obstructions](../../../ArkLib/Research/ProximityGap/Frontier/McaNearFibers.lean).
 The reduction and auxiliary polynomial are written proofs.
+The [auxiliary space argument](mca-auxiliary-space.md) does the
+same for more than 549,310,464 matches on 134 fibers, covering
+fewer than 4,340,116 hits outside them. Lean checks the power
+obstruction and the dimension arithmetic. The trace exclusions
+use an external exact verifier.
 The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate

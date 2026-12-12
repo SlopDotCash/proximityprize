@@ -6,6 +6,7 @@ import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Polynomial.Div
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.LinearCombination
 
 /-! # A rotation product cannot have the required expansion at zero
 
@@ -148,6 +149,58 @@ theorem shift (p q : K[X]) (hp : p ≠ 0) (hq : q ≠ 0) (dp : p.natDegree ≤ 6
   have := char _ _ (by omega) (by omega) ht
   omega
 
+private theorem wDvd (a q u : K[X]) (h₁ : u ∣ a) (h₂ : u ∣ derivative a) :
+    u ∣ X * (derivative a*q - a*derivative q) - C (256 : K)*a*q := by
+  exact (((h₂.mul_right q).sub (h₁.mul_right (derivative q))).mul_left X).sub
+    ((h₁.mul_left (C (256 : K))).mul_right q)
+
+/-- A short two-block polynomial cannot contain a large 32nd power.
+The Euler derivative loses only one copy of the putative divisor. -/
+theorem noPower (p q r : K[X]) (hp : p ≠ 0) (hq : q ≠ 0)
+    (dp : p.natDegree ≤ 60) (dq : q.natDegree ≤ 60)
+    (gap : p.natDegree + q.natDegree < r.natDegree * 31)
+    (char : ∀ i j : ℕ, i ≤ 316 → j ≤ 316 → (i : K) = (j : K) → i = j) :
+    ¬ r^32 ∣ p + X^256*q := by
+  let w (a : K[X]) := X * (derivative a*q - a*derivative q) - C (256 : K)*a*q
+  have eq : w (p + X^256*q) = w p := by
+    have e : X * (X : K[X])^(256-1) = X^256 := by
+      rw [← pow_succ']
+    have der : (X : K[X]) * derivative (X^256) = C (256 : K)*X^256 := by
+      rw [derivative_X_pow, mul_left_comm, e, Nat.cast_ofNat]
+    unfold w
+    rw [map_add, derivative_mul]
+    linear_combination q^2 * der
+  have ne : w p ≠ 0 := shift p q hp hq dp dq char
+  have low : (w p).natDegree ≤ p.natDegree + q.natDegree := by
+    have e : w p = (X * derivative p * q - p * (X * derivative q)) -
+        C (256 : K) * (p*q) := by unfold w; ring
+    rw [e]
+    refine (natDegree_sub_le _ _).trans (max_le ?_ ?_)
+    · exact (natDegree_sub_le _ _).trans (max_le
+        (natDegree_mul_le_of_le (euler p).1 le_rfl)
+        (natDegree_mul_le_of_le le_rfl (euler q).1))
+    · exact natDegree_mul_le.trans (by rw [natDegree_C, zero_add]; exact natDegree_mul_le)
+  intro dvd
+  have big : r^31 ∣ w p := by
+    have h₁ : r^31 ∣ p + X^256*q := (pow_dvd_pow r (by decide : 31 ≤ 32)).trans dvd
+    have h₂ := pow_sub_one_dvd_derivative_of_pow_dvd
+      (p := p + X^256*q) (q := r) (n := 32) dvd
+    rw [show 32 - 1 = 31 from rfl] at h₂
+    rw [← eq]
+    exact wDvd (p + X^256*q) q (r^31) h₁ h₂
+  have := (natDegree_le_of_dvd big ne).trans low
+  rw [natDegree_pow] at this
+  omega
+
+/-- The cubic graph argument retains the full auxiliary space. -/
+theorem cubicSpace {d n dim t : ℕ}
+    (hd : 1 ≤ d ∧ d ≤ 6) (hn : n = (31 * ((d+1)/2)+1)/2)
+    (hspace : 12*n ≤ dim + 8*n + 28*d)
+    (hmatch : 8*t + dim ≤ 256 + 5*97 + n) : t ≤ 96 := by
+  omega
+
+#print axioms noPower
+#print axioms cubicSpace
 #print axioms shift
 #print axioms equalDegrees
 #print axioms contact
