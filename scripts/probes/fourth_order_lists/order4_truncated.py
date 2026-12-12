@@ -18,6 +18,22 @@ Part 2 (budget): the same with tieredSum (2^30) A k k v e 4 <= B, e = min(c, W/4
 Usage: order4_truncated.py [RATES]   (default 2,4,8,16)
 """
 import sys
+def _validate_rates(argv):
+    if len(argv) > 1:
+        sys.exit("usage: order4_truncated.py [RATES]")
+    if not argv:
+        return None
+    try:
+        rates = [int(x) for x in argv[0].split(",")]
+    except ValueError:
+        sys.exit("RATES must be comma-separated integers")
+    if any(den not in (2, 4, 8, 16) for den in rates):
+        sys.exit("rates must be among [2, 4, 8, 16]: the order-three "
+                 "comparison is only tabulated for those")
+    if len(set(rates)) != len(rates):
+        sys.exit("rates must not repeat an earlier rate")
+    return rates
+_rates = _validate_rates(sys.argv[1:]) if __name__ == "__main__" else None
 import time
 from fractions import Fraction as Fr
 import numpy as np
@@ -106,7 +122,7 @@ def run(den, budgets):
 
 
 def main():
-    rates = [int(x) for x in sys.argv[1].split(",")] if len(sys.argv) > 1 else RATES
+    rates = _rates if _rates is not None else RATES
     print("command: python3 order4_truncated.py " + " ".join(sys.argv[1:]))
     budgets = [("B_BLS", B_BLS), ("2^118", 2 ** 118)]
     t0 = time.time()
