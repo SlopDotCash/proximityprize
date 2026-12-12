@@ -62,13 +62,17 @@ def inject_nav(directory, root_dir):
                             content, count=1, flags=re.IGNORECASE)
                         has_css = bool(css_inserted)
 
-                    # Inject Nav HTML after <body>
+                    # Inject Nav HTML after <body>. A quoted attribute
+                    # value may itself contain ">", so the tag does not
+                    # end at the first ">" inside quotes.
                     if not has_nav:
                         nav_html = GLOBAL_NAV_HTML.format(root=rel_root)
                         if not has_css:
                             nav_html = css_link + nav_html
-                        content = re.sub(r"(<body\b[^>]*>)", lambda match: match[1] + nav_html,
-                                         content, count=1, flags=re.IGNORECASE)
+                        content = re.sub(
+                            r"(<body\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>)",
+                            lambda match: match[1] + nav_html,
+                            content, count=1, flags=re.IGNORECASE)
 
                     with open(file_path, "w", encoding="utf-8") as f:
                         f.write(content)

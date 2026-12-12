@@ -84,6 +84,27 @@ class WebNavigationTests(unittest.TestCase):
             NAV.inject_nav(str(site), str(site))
             self.assertEqual(document.read_text(), html)
 
+    def test_body_attribute_containing_gt_keeps_nav_outside_the_tag(self):
+        # A quoted attribute value may contain ">"; matching the body tag
+        # up to the first ">" injected the nav inside the attribute and
+        # broke the tag.
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory) / "site"
+            docs = site / "docs"
+            docs.mkdir(parents=True)
+            document = docs / "page.html"
+            document.write_text(
+                '<html><head></head>'
+                '<body data-note="a>b" data-other=\'c>d\'>API</body></html>')
+            NAV.inject_nav(str(docs), str(site))
+            html = document.read_text()
+            self.assertIn('<body data-note="a>b" data-other=\'c>d\'>', html)
+            self.assertEqual(html.count('id="arklib-global-nav"'), 1)
+            self.assertGreater(html.index('id="arklib-global-nav"'),
+                               html.index("data-other"))
+            NAV.inject_nav(str(docs), str(site))
+            self.assertEqual(document.read_text(), html)
+
     def test_bodyless_fragment_is_left_unchanged(self):
         with tempfile.TemporaryDirectory() as directory:
             site = self.fixture(directory)
