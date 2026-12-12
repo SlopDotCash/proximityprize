@@ -35,8 +35,13 @@ The second condition is a test on the single function given by the
 first. For example, one can check the fibers of its branch values by
 factoring binary forms. Scaling \(v\) has no effect on the decision.
 When all local degrees are odd, \(B=1\) and the first test is simply
-a skew Cauchy kernel on the union, necessarily of dimension at least
-two. The test for a given \(B\) does not require a trial partition.
+a skew Cauchy kernel on the union. A successful test requires a
+nonzero kernel. Its dimension has the parity of \(3m\), since an
+alternating matrix has even rank. Thus a successful test requires
+dimension at least two when \(m\) is even, as at the designated
+successor. For odd \(m\) dimension one is possible, for example
+when \(m=1\) and the three sites are distinct.
+The test for a given \(B\) does not require a trial partition.
 Enumerating all possible \(B\) can still be costly.
 
 ## Proof

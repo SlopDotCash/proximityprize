@@ -3,7 +3,9 @@ Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
 SPDX-License-Identifier: MIT OR Apache-2.0
 -/
 import ArkLib.ToMathlib.LinearAlgebra.Submodule.Union
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Data.Fintype.Prod
+import Mathlib.LinearAlgebra.Pi
 
 /-! # Short intersections for a syndrome list
 
@@ -110,8 +112,54 @@ theorem Witness.realized [Finite K] {U : I → Submodule K V}
   refine ⟨fun _ => x, t, fun i _ => hX i x.property, fun i j hij => ⟨⟨0, hm⟩, ?_⟩⟩
   exact (lt_or_gt_of_ne hij).elim (hsep i j) fun hji => (hsep j i hji).symm
 
+/-- If each lift is uniquely determined on its allowed support, it suffices to
+avoid the coordinate kernels that are proper on the witness space. The chosen
+syndrome then realizes every coordinate active anywhere on that space. -/
+theorem Witness.realized_of_support [Finite K] {Ω : Type*} {U : I → Submodule K V}
+    {E : I → V →ₗ[K] (Ω → K)} (h : Witness U E L e)
+    (hm : 0 < m) (hq : L * e ≤ Nat.card K) (S : I → Finset Ω)
+    (hcard : ∀ i, (S i).card ≤ e)
+    (hsupp : ∀ i x, x ∈ U i → ∀ a, E i x a ≠ 0 → a ∈ S i)
+    (huniq : ∀ i j x, x ∈ U i → x ∈ U j →
+      (∀ a, E i x a ≠ 0 → a ∈ S j) → E i x = E j x) :
+    Realized U E L m := by
+  classical
+  obtain ⟨_, X, _, _, _, t, hX, hne⟩ := h
+  let indices : Finset (Σ _ : Fin L, Ω) := Finset.univ.sigma fun i => S (t i)
+  let coord (p : Σ _ : Fin L, Ω) : X →ₗ[K] K :=
+    (LinearMap.proj p.2).comp ((E (t p.1)).comp X.subtype)
+  let bad (p) := LinearMap.ker (coord p)
+  let active := indices.filter fun p => bad p ≠ ⊤
+  have hsize : active.card ≤ Nat.card K := by
+    calc
+      active.card ≤ indices.card := Finset.card_filter_le _ _
+      _ = ∑ i : Fin L, (S (t i)).card := Finset.card_sigma _ _
+      _ ≤ ∑ _i : Fin L, e := Finset.sum_le_sum fun i _ => hcard (t i)
+      _ = L * e := by simp
+      _ ≤ Nat.card K := hq
+  obtain ⟨x, hx⟩ := Submodule.exists_forall_notMem_of_card_le active bad
+    (fun _ hp => (Finset.mem_filter.mp hp).2) hsize
+  refine ⟨fun _ => x, t, fun i _ => hX i x.property, fun i j hij => ⟨⟨0, hm⟩, ?_⟩⟩
+  intro heq
+  obtain ⟨y, hy, hdiff⟩ := hne i j hij
+  apply hdiff
+  apply huniq _ _ _ (hX i hy) (hX j hy)
+  intro a ha
+  have hproper : bad ⟨i, a⟩ ≠ ⊤ := by
+    intro htop
+    have hmem : (⟨y, hy⟩ : X) ∈ bad ⟨i, a⟩ := htop ▸ Submodule.mem_top
+    exact ha (LinearMap.mem_ker.mp hmem)
+  have hactive : (⟨i, a⟩ : Σ _ : Fin L, Ω) ∈ active :=
+    Finset.mem_filter.mpr ⟨Finset.mem_sigma.mpr
+      ⟨Finset.mem_univ _, hsupp _ _ (hX i hy) a ha⟩, hproper⟩
+  apply hsupp _ _ (hX j x.property) a
+  change E (t i) x = E (t j) x at heq
+  rw [← heq]
+  exact fun hzero => hx ⟨i, a⟩ hactive (LinearMap.mem_ker.mpr hzero)
+
 #print axioms compress
 #print axioms Realized.witness
 #print axioms Witness.realized
+#print axioms Witness.realized_of_support
 
 end ProximityGap.SyndromeDepth

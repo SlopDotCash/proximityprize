@@ -1,5 +1,21 @@
 # Proximity Prize research progress
 
+**2026-12-12 · A direct Lean test for oversized lists.**
+[`SyndromeDepth.production`](../../../ArkLib/Research/ProximityGap/Frontier/SyndromeList.lean)
+characterizes failure of the $2^{-128}$ budget at each error count
+$e<n-k$ on every injective grid of length $2^{30}$ over every
+finite field of size at least $2^{128}$, at all positive widths.
+Count [minimal supports on short intersections](syndrome-depth.md)
+of at most $2e-r+1$ spans with $r=n-k$. The formal proof does
+not calculate the production maximum.
+
+[Averaging punctures](shift-half.md) raises the written first-failure
+floor to 350,504,916 at half rate and reduces the next test to
+3,376 supports. [Contact-dependent orders](refined-eighth.md) raise the written
+first-failure floor to 763,069,245 at eighth rate. [Pair products](list-pair-products.md)
+give necessary growth bounds at the four common construction
+agreement counts. None of the four crossings is determined.
+
 **2026-12-12 · Recovering a partition of the three fibres.**
 At the first-prime quarter-rate successor, for a fixed union of
 805,306,362 sites, [Lean proves uniqueness](quarter-partition-interpolation.md)

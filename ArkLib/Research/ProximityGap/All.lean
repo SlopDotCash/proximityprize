@@ -1613,6 +1613,11 @@ import ArkLib.Research.ProximityGap.Frontier.Sweep_A50_SpectrumGeneratingFunctio
 import ArkLib.Research.ProximityGap.Frontier.SylvesterLocalMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.SymmetricTowerBracket
 import ArkLib.Research.ProximityGap.Frontier.SyndromeDepth
+import ArkLib.Research.ProximityGap.Frontier.SyndromeErrors
+import ArkLib.Research.ProximityGap.Frontier.SyndromeLiftCount
+import ArkLib.Research.ProximityGap.Frontier.SyndromeLiftImage
+import ArkLib.Research.ProximityGap.Frontier.SyndromeList
+import ArkLib.Research.ProximityGap.Frontier.SyndromeMDS
 import ArkLib.Research.ProximityGap.Frontier.SyndromeMotion
 import ArkLib.Research.ProximityGap.Frontier.TameBranchDerivative
 import ArkLib.Research.ProximityGap.Frontier.TameBranchPolarOrders

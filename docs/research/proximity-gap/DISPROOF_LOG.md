@@ -1,5 +1,21 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Maximum apolar degree still admits a large list
+
+[The sixteenth-rate example](list-full-apolar.md) has a unique
+shortest annihilator of degree 503,316,480, with no grid root.
+There are more than $2^{132}$ messages at 71,303,167 hits. Every
+site receives more than a thousandth of this list. Neither site
+coverage nor full apolar degree excludes overflow at this count.
+
+## 2026-12-12 · The scope of product growth
+
+[Quadratically many pair products](list-pair-products.md) are
+necessary even at agreement counts admitting over-budget lists
+on the production grids. These estimates cannot rule out an
+over-budget list just from product growth. The upper-bound problem
+needs an additional restriction using more hits or special structure.
+
 ## 2026-12-12 · Actual intersection length can drop too far on division
 
 At the origin for $A=-U^2+U^6$, $B=TU+T^3$ and the zero solution,
