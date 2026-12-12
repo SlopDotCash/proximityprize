@@ -54,6 +54,15 @@ while getopts ":i" option; do
       ;;
   esac
 done
+shift $((OPTIND - 1))
+
+# Positional arguments are not part of the interface: silently ignoring
+# one means `lintWhitespace.sh somefile` checks the whole tree instead of
+# the named file, and `-i extra` rewrites files behind a mistyped flag.
+if [ "$#" -ne 0 ]; then
+  echo "Usage: $0 [-i]" >&2
+  exit 1
+fi
 
 if [ "$is_inplace" -eq 1 ]; then
     fix_spaces_inplace

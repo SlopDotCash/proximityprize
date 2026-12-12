@@ -39,6 +39,22 @@ class LintWhitespaceCwd(unittest.TestCase):
             self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
             self.assertIn("Trailing whitespace", result.stdout)
 
+    def test_positional_arguments_are_refused_without_fixing(self):
+        # A positional argument used to be silently ignored: `-i extra`
+        # rewrote files, and a bare filename checked the whole tree.
+        with tempfile.TemporaryDirectory() as tmp:
+            script, bad, elsewhere = self.make_repo(Path(tmp))
+            for args in (("extra",), ("-i", "extra"), ("--", "-i")):
+                with self.subTest(args=args):
+                    result = self.run_script(script, elsewhere, *args)
+                    self.assertEqual(result.returncode, 1,
+                                     result.stdout + result.stderr)
+                    self.assertIn("Usage:", result.stderr)
+                    self.assertEqual(
+                        bad.read_text(encoding="utf-8"),
+                        "theorem bad : True := trivial \n",
+                    )
+
     def test_fix_from_outside_repo_root_still_fixes(self):
         with tempfile.TemporaryDirectory() as tmp:
             script, bad, elsewhere = self.make_repo(Path(tmp))
