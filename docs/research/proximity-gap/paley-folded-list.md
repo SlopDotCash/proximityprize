@@ -55,6 +55,8 @@ $$
 $$
 Indeed (4) and (3) give the [one-sided test](paley-one-sided.md) with $N=u/2$ and no excluded extensions. Its discrepancy error is $O(p^{-\gamma}+1/n+n/\sqrt p+n^2/M)$ at minimum set size $M$. For any desired $\epsilon>0$ take $2\beta<\epsilon$. The converse follows by averaging over $W$ and applying discrepancy to $W,-W$.
 
+The [root product bound](paley-root-products.md) allows the test to discard high-multiplicity product values by a prime-field incidence estimate.
+
 The [transversal version](paley-transversal-lists.md) allows one marker in each of a prescribed collection of intervals and only requires a small probability of success, uniformly over the available subdomains.
 
 ## Which part of the prize argument is missing?

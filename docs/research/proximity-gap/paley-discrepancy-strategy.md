@@ -142,6 +142,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [joint moment construction](paley-joint-positivity.md) prescribes the first $2d$ factorial moments of the number of constant columns by a signed combination of actual experiments. In the matrix indexed by mixed monomials, every extra cross factor saves a square root after fixing all but two labels. For $\beta<1/(8d)$ this gives positivity on squares up to the stated degrees while preserving a large expected number of constant columns. The variance of its $(d+1)$st power is negative. The obstruction depends on $d$ and does not cover all possible degrees at fixed $\beta$.
 
+### 20. Discard concentrated products of the root labels
+
+**Proposal.** Squaring a row tests the character of $(x+y)(x+z)$. If a small number of highly repeated products drive the imbalance, a bound for collisions should remove that explanation. This uses the integer labels of the roots in each list.
+
+**Outcome.** The [point-plane argument](paley-root-products.md) shows that a bias larger than every inverse power survives deleting $n^{3/2-\gamma}$ chosen product values on almost all of the rows, for each fixed $0<\gamma<1/2$. The corresponding assertion fails over quadratic subfields. The energy estimate bounds concentration of the products in a prime field, but a spread-out distribution can still give too much weight to squares. Uniform cancellation in the remaining sum is open.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
