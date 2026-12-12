@@ -390,7 +390,14 @@ def parse_file(path: Path) -> list[dict]:
                 name = _unquote_name(name)
                 tail_for_sig = (name + " " + tail).strip()
             namespace = current_namespace()
-            full_name = f"{namespace}.{name}" if namespace else name
+            if name.startswith("_root_."):
+                # A `_root_.`-prefixed declaration name escapes the enclosing
+                # namespace in Lean (`def _root_.Baz.qux` inside
+                # `namespace Foo` declares Baz.qux, not Foo._root_.Baz.qux).
+                full_name = name[len("_root_."):]
+                namespace, _, name = full_name.rpartition(".")
+            else:
+                full_name = f"{namespace}.{name}" if namespace else name
             decls.append({
                 "short_name": name,
                 "name": full_name,
