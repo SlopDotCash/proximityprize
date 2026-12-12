@@ -141,7 +141,7 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
             # resolver URL; prefixing those again yields an unresolvable
             # https://doi.org/https://doi.org/10.x/y reference.
             doi = re.sub(
-                r"^(?:https?://)?(?:dx\.)?doi\.org/|^doi:\s*",
+                r"^(?:https?://)?(?:dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
                 "",
                 doi,
                 flags=re.IGNORECASE,

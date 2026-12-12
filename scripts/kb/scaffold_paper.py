@@ -33,7 +33,7 @@ def canonical_url(entry: dict[str, object]) -> str:
         return url
     doi = str(entry.get("doi", "")).strip()
     doi = re.sub(
-        r"^(?:https?://)?(?:dx\.)?doi\.org/|^doi:\s*",
+        r"^(?:https?://)?(?:dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
         "",
         doi,
         flags=re.IGNORECASE,
