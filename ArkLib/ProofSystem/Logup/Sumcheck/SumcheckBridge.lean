@@ -728,7 +728,7 @@ noncomputable def logupSumcheckOracleLens [Fintype F] [DecidableEq F] [Sampleabl
   toLens := (logupSumcheckContextLens F n M params).stmt
   projStmt := fun _ => logupInitialSumcheckStatement F n M params
   liftStmt := fun _ _ => ()
-  simOStmt := fun q =>
+  simOStmt := .mk fun q =>
     match q with
     | ⟨(), r⟩ => ReaderT.mk fun stmt => do
         let m : F ← query (spec := [OStmtAfterOuter F n M params]ₒ)
@@ -768,7 +768,7 @@ noncomputable def sumcheckOracleReduction [SampleableType F] :
       (logupSumcheckPSpec F n M params) :=
   (logupConcreteSumcheckOracleReduction oSpec F n M params
       (Fact.out : (-1 : F) ≠ 1)).liftContextLegacy
-    (logupSumcheckContextLens.{0} F n M params)
+    (logupSumcheckContextLens F n M params)
     (logupSumcheckOracleLens oSpec F n M params)
 
 end SumcheckLift

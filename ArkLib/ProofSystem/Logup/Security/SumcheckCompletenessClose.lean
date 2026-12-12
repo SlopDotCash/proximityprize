@@ -100,8 +100,8 @@ Stated directly with `lens.stmt.proj` / `lens.wit.proj` (the exact fields the `I
 def SumcheckLensProjComplete : Prop :=
   ∀ (stmtIn : StmtAfterOuter F n M params × (∀ i, OStmtAfterOuter F n M params i)) (witIn : Unit),
     (stmtIn, witIn) ∈ midRelation F n M params →
-    ((logupSumcheckContextLens.{0} F n M params).stmt.proj stmtIn,
-      (logupSumcheckContextLens.{0} F n M params).wit.proj (stmtIn, witIn))
+    ((logupSumcheckContextLens F n M params).stmt.proj stmtIn,
+      (logupSumcheckContextLens F n M params).wit.proj (stmtIn, witIn))
       ∈ innerSumcheckRelIn F n M params
 
 omit [∀ q, Fintype (oSpec.Range q)] [Fintype F] in
@@ -111,14 +111,14 @@ outer output relation `outputRelation` is `Set.univ`).
 
 Used as the `lensComplete` proof for `liftContext_perfectCompleteness`. Universe-pinned to `0` to match `sumcheckOracleReduction`. -/
 theorem sumcheckLensComplete (hProj : SumcheckLensProjComplete F n M params) :
-    (logupSumcheckContextLens.{0} F n M params).toContext.IsComplete
+    (logupSumcheckContextLens F n M params).toContext.IsComplete
       (midRelation F n M params)
       (innerSumcheckRelIn F n M params)
       (outputRelation)
       (innerSumcheckRelOut F n M params)
       ((logupConcreteSumcheckOracleReduction oSpec F n M params
           (Fact.out : (-1 : F) ≠ 1)).toReduction.compatContext
-        (logupSumcheckContextLens.{0} F n M params).toContext) where
+        (logupSumcheckContextLens F n M params).toContext) where
   proj_complete := hProj
   lift_complete := by
     intro _ _ _ _ _ _ _
@@ -151,7 +151,7 @@ theorem sumcheckCompletenessResidual_holds
   -- `sumcheckOracleReduction = (logupConcreteSumcheckOracleReduction …).liftContext lens stmtLens`.
   exact OracleReduction.liftContextLegacy_perfectCompleteness
     (R := logupConcreteSumcheckOracleReduction oSpec F n M params (Fact.out : (-1 : F) ≠ 1))
-    (lens := logupSumcheckContextLens.{0} F n M params)
+    (lens := logupSumcheckContextLens F n M params)
     (stmtLens := logupSumcheckOracleLens oSpec F n M params)
     (outerRelIn := midRelation F n M params)
     (innerRelIn := innerSumcheckRelIn F n M params)

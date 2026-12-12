@@ -327,7 +327,7 @@ noncomputable def firstChallengeOracleLens :
   toLens := firstChallengeStmtLens R pp
   projStmt := fun _ => ()
   liftStmt := fun 𝕩 q => (q, 𝕩)
-  simOStmt := fun q =>
+  simOStmt := .mk fun q =>
     match q with
     | ⟨j, pt⟩ => ReaderT.mk fun 𝕩 =>
       match j with
