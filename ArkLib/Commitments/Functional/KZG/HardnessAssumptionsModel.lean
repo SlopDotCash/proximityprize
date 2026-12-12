@@ -72,6 +72,21 @@ theorem not_arsdhAssumption (he : e g₁ g₂ ≠ 0) (pts : Fin (D + 2) ↪ F) (
     ¬ arsdhAssumptionFor (F := F) (D := D) g₁ g₂ Set.univ ε :=
   fun h => arsdhExhaustiveAdversary_not_mem_of_assumptionFor he pts h hε (Set.mem_univ _)
 
+/-- A bound at least one has no content, even on all t-SDH adversaries. -/
+theorem tSdhAssumption_trivial_of_one_le (g₁ : G₁) (g₂ : G₂) (D : ℕ) (hε : 1 ≤ ε) :
+    tSdhAssumptionFor (F := F) (D := D) g₁ g₂ Set.univ ε :=
+  fun _ _ => (prEvent_le_one _).trans hε
+
+/-- A bound at least one has no content, even on all ARSDH adversaries. -/
+theorem arsdhAssumption_trivial_of_one_le (g₁ : G₁) (g₂ : G₂) (D : ℕ) (hε : 1 ≤ ε) :
+    arsdhAssumptionFor (F := F) (D := D) g₁ g₂ Set.univ ε :=
+  fun _ _ => (prEvent_le_one _).trans hε
+
+/-- The pairing hypothesis at the KZG binding interface supplies the needed nonzero base. -/
+theorem binding_hypotheses_unsatisfiable (he : e g₁ g₂ ≠ 0) (D : ℕ) (hε : ε < 1) :
+    ¬ tSdhAssumptionFor (F := F) (D := D) g₁ g₂ Set.univ ε :=
+  not_tSdhAssumption g₁ (KZG.ne_zero_right_of_pairing_ne_zero he) D hε
+
 end ArkLibVacuity
 
 #print axioms ArkLibVacuity.not_tSdhAssumption
