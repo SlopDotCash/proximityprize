@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Verify the second production prime's noncollinear cubic quartet and four defining cores."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations
 from math import prod
 

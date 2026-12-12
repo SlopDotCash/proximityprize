@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Terminal genus, jet and polar cutoffs for the surviving second-prime cubic."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from probe_second_prime_intrinsic_cubic import capacity
 from probe_second_prime_intrinsic_quartic import require
 
