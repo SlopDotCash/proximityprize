@@ -757,6 +757,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
 import ArkLib.Research.ProximityGap.Frontier.McaLabelFiltration
 import ArkLib.Research.ProximityGap.Frontier.McaMissingTriples
 import ArkLib.Research.ProximityGap.Frontier.McaMixedProjections
+import ArkLib.Research.ProximityGap.Frontier.McaMovingLabels
 import ArkLib.Research.ProximityGap.Frontier.McaMovingPoles
 import ArkLib.Research.ProximityGap.Frontier.McaNearFibers
 import ArkLib.Research.ProximityGap.Frontier.McaPhaseCollisions

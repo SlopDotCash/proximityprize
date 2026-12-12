@@ -24,12 +24,12 @@ namespace ProximityGap.McaAffineMasks
 
 open Finset
 
-variable {E V X C : Type*} [Fintype E] [Fintype V] [Nonempty V]
+variable {E V X C : Type*} [Fintype E]
 
 /-- A joint explanation misses a central site. The bit of that site
 belongs to every move giving that explanation. This bit must therefore
 be private to the move, since different moves have different endpoints. -/
-theorem starBound (edge : E → Finset V) (head : E → C)
+theorem starBound [Fintype V] [Nonempty V] (edge : E → Finset V) (head : E → C)
     (site : X → V) (covers : C → X → Prop)
     (two : ∀ e, (edge e).card = 2)
     (distinct : Function.Injective edge)
