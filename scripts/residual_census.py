@@ -114,7 +114,12 @@ def configure_stdio() -> None:
 # A declaration name may carry an explicit universe suffix (`def Foo.{u}`),
 # which is not part of the name; quoted components (`def «Foo»`) are
 # normalised by `unquote_name` below.
-DECL_NAME = r"([^\s({\[:⦃]+?)(?:\.\{[^{}]*\})?(?=[\s({\[:⦃]|$)"
+# One name component: a quoted `«...»` (which may contain spaces and dots)
+# or a plain run.  Stopping at the space inside `«Bar Residual»` made such
+# a residual vanish from the census entirely.
+_NAME_COMPONENT = r"(?:«[^»]*»|[^\s({\[:⦃.«»]+)"
+DECL_NAME = (r"(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)"
+             r"(?:\.\{[^{}]*\})?(?=[\s({\[:⦃]|$)")
 DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*"
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
@@ -127,9 +132,19 @@ TYPE_DECL_RE = re.compile(
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|unsafe\s+|local\s+)*"
     r"(class\s+inductive|class|structure|inductive)\s+" + DECL_NAME
 )
-NAMESPACE_RE = re.compile(r"^\s*namespace\s+(\S+)")
-SECTION_RE = re.compile(r"^\s*(?:noncomputable\s+)?section(?:\s+(\S+))?\s*$")
-END_RE = re.compile(r"^\s*end(?:\s+(\S+))?\s*$")
+# A trailing `--` comment after the name is common in the tree
+# (`end FoldRelayRound -- foldRound + relay`); requiring end-of-line right
+# after the name meant such frames never popped.
+# (comments are blanked to spaces before parsing, hence the bare \s*)
+_TRAILING_COMMENT = r"\s*(?:--.*)?$"
+NAMESPACE_RE = re.compile(
+    r"^\s*namespace\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)"
+    + _TRAILING_COMMENT)
+SECTION_RE = re.compile(
+    r"^\s*(?:noncomputable\s+)?section(?:\s+(\S+))?" + _TRAILING_COMMENT)
+END_RE = re.compile(
+    r"^\s*end(?:\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*))?"
+    + _TRAILING_COMMENT)
 MUTUAL_RE = re.compile(r"^\s*mutual\s*$")
 VARIABLE_RE = re.compile(r"^(\s*)variable\b(.*)$")
 INCLUDE_OMIT_RE = re.compile(r"^(\s*)(include|omit)\b(.*)$")
@@ -1195,7 +1210,8 @@ def parse_file(path: Path, root: Path) -> list[dict]:
         omit_names = set().union(*(f["omit_names"] for f in frames)) | pending["omit_names"]
         omit_types = set().union(*(f["omit_types"] for f in frames)) | pending["omit_types"]
         pending = {"vars": [], "includes": set(), "omit_names": set(), "omit_types": set()}
-        prefix = ".".join(f["name"] for f in ns_stack if f["kind"] == "namespace" and f["name"])
+        prefix = ".".join(unquote_name(f["name"]) for f in ns_stack
+                          if f["kind"] == "namespace" and f["name"])
         headers.append(
             {
                 "kind": kind,
