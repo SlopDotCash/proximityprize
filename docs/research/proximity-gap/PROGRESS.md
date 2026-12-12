@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Exact local Taylor ranks for list decoding.**
+[Integer pivots](taylor-compression.md) and
+[cone sums](brion-bands.md) give the rank of the enlarged fourth-order
+local interpolation space. The [production calculation](compressed-contact.md)
+raises the first failure to at least **349,560,881 / 597,989,851 /
+760,748,736 / 866,819,656** for $n=2^{30}$ on arbitrary injective
+grids at all positive widths over primes $p\ge P_{\rm BLS}$. Lean
+verifies the fiber endpoint and cutoff equivalences and final
+inequalities. The pivot and cone arguments, geometric deductions and
+maximizations are written proofs with executable checks. The exact
+first failures remain open.
+
 **2026-12-12 · Grand list decoding.** At $n=2^{30}$ on arbitrary
 injective grids over primes $p\ge P_{\rm BLS}$ and every positive
 width, [counting every Taylor band](monge-planes.md) and using
@@ -11,6 +23,24 @@ rank calculations and case maxima remain external. At sixteen sites
 the [quadratic design exclusion](quadratic-neighbors.md) also gives
 first failure at eleven errors for budgets 53 through 55 at quarter
 rate when $p>2^{124}$.
+
+**2026-12-12 · Adjusted MCA profiles and named list witnesses.**
+At $n=2^{30}$ [reweighting exact local ranks](mca-multiplicity-transfer.md)
+and using jet degree 22 at the quarter-rate transition raise the written
+MCA first-failure floors to **586,716,908 / 749,244,802 / 857,795,087**
+at rates 1/4, 1/8 and 1/16 for primes at least the BLS scalar prime.
+On the two smaller named fields, [signed opposite values](named-cubic-opposite.md)
+lower the half-rate list ceilings by 2,293 and 817, and the eighth-rate
+ceilings by 25 and 8. Lean checks numerical implications from supplied
+counts, plus allocation in the list proof. Independent [degree-band
+calculations](list-multiplicity-transfer.md) extend the quadratic test to
+weight ten with the earlier rank inputs. The all-band bounds are stronger.
+
+**2026-12-12 · Prescribed Paley sets.** [Weighted character sums](paley-large-libraries.md)
+give operator savings for prescribed rational pairs over almost all primes.
+The [pencil and projectivity estimates](paley-surface-transfer.md) reduce
+the number of bad transformations. Neither estimate controls the identity
+for arbitrary sets at every prime. Lean verifies the finite four-row reduction.
 
 **2026-12-12 · Improved production list bounds.** Using
 [degree constraints on surviving planes](plane-cap.md), the
@@ -383,6 +413,7 @@ At the second production prime and length $2^{30}$, the written lower bounds on 
 | Paley signs after changing chart | For a fixed rational test with a mixed odd factor whose zero set moves under projectivities, the mean fourth power of the normalized weighted sum over charts is $O(1/n+1/\sqrt p)$ at minimum input size $n$. The weights may depend on the chart. The original difference is invariant up to vertex signs. The proof is written, with a finite translated-array theorem in Lean. | [Proof and obstruction](paley-rational-amplification.md) · [Nonlinear maps and higher moments](paley-rational-families.md) · [Adaptive trace](../../../ArkLib/Research/ProximityGap/Frontier/PaleyAdaptiveTrace.lean) · [Translated arrays](../../../ArkLib/Research/ProximityGap/Frontier/PaleyTranslatedArrays.lean) |
 | Paley minors and extremal sets | At size $n\sim\sqrt p$ for $p\equiv1\bmod4$, the singular proportion is at most $0.738152+o(1)$. A clique of size $n\ge6$ satisfies $2n^2-n+10\le p$. For $p\equiv3\bmod4$ the singular proportion has a positive lower bound if $n/\sqrt p\to c>\sqrt2$. These are written deductions with selected Lean lemmas. | [Sorted responses](paley-prefix-operator.md) · [Residual jets](paley-clique-residual-jets.md) · [Odd coefficients](paley-clique-odd-jets.md) · [Last three cases](paley-clique-short-quotient.md) · [Tournament cuts](paley-tournament-cuts.md) |
 | Odd projections and quadratic residue codes | The written binary distance bound is $(d+1)^2\ge2p+2$ for prime lengths $p\equiv\pm1\bmod8$, with [equality exactly at $7,17,31,71$](paley-odd-equality.md). For linear quaternary codes at $p\equiv\pm3\bmod8$ the [sharpened bound](paley-different-colors.md) is $(d+1)^2\ge3p+3$ except at $3,5,13$. These give bounds for the local minimum degree of Paley graphs. | [Proof and finite checks](paley-local-degree.md) |
+| Paley interpolation and projective replication | Signed spaces for two columns recover absolute Gram entries. Spanning three or more can lose them all. Lean proves rigidity and a majority condition, with exact ranks checked separately. Sampling inside a hypothetical biased rectangle gives a written obstruction to adding full-block bounds. | [Shared spans](paley-shared-span.md) · [Weighted replication](paley-weighted-replication.md) |
 | Paley with bounded doubling on just one side | A written operator estimate reaches balanced sizes $p^{43/144+\epsilon}$ and a uniform product threshold $mn\ge p^{18/29+\epsilon}$. Lean verifies two inequalities for relative maps and local pair counts. | [Affine energy](paley-affine-energy.md) |
 | Paley with a progression and an arbitrary partner | For polynomial-size sets with $mn\ge p^{1/2+\epsilon}$, one set of bounded density loss in an arithmetic progression suffices for an operator norm saving. Lean proves the Fourier inequality for different functions at each step. The analytic argument is written. | [Packing dilates](paley-dilation-packing.md) |
 | Paley bounds with one structured side and with two directions | One bounded-doubling side suffices at $mn\ge p^{5/8+\epsilon}$ with both sizes polynomial. Two length-$H$ progressions with no nonzero direction relation of height below $H$ give cancellation already at $H\ge p^{1/6+\epsilon}$ in the short range. Lean verifies the two slope inequalities. The bounds are written. | [Mixed slopes](paley-mixed-slopes.md) · [Optimized steps](paley-optimized-steps.md) |

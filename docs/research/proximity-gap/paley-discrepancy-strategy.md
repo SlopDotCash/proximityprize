@@ -214,6 +214,18 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [energy estimate](paley-affine-energy.md) lowers the balanced exponent from $5/16$ to $43/144$ for a source of bounded doubling. The second count is necessary for this approach. For a partner consisting of many separated intervals, maps of slope one alone contradict the stronger collision bound one would like to use for every partner. The structured-source hypothesis remains in the replication and the translated incidence estimates.
 
+### 32. Recover the pair statistic from a common span
+
+**Proposal.** In the signed interpolation method take one coefficient space per column. Each pair of spaces measures an absolute Gram entry exactly. Try using their common span to give all pairs the same polynomial degree budget.
+
+**Outcome.** The [shared span](paley-shared-span.md) is full unless a strict majority of rows are proportional on the chosen columns. Even knowing all the spans on three or more columns and all row restrictions retaining at least seven eighths of the rows can miss a constant bias in general sign tables. This leaves open an argument coupling pair spaces without replacing them by their span.
+
+### 33. Find efficient projective copies inside a biased rectangle
+
+**Proposal.** Even when a random set is expensive to cover, bias might force many returns under a suitable collection of projectivities. Use these returns to replicate the rectangle in small templates as in the progression proof.
+
+**Outcome.** [Sampling inside any putative counterexample](paley-weighted-replication.md) can preserve its bias and bound every nonidentity projective overlap by a constant. For such restrictions even the exact norms of full template blocks cost too much under a triangle inequality with bounded reconstruction cost. This leaves open an inverse theorem on the original sets or an estimate retaining signs between blocks.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

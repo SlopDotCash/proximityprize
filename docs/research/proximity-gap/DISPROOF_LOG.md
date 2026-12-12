@@ -1,8 +1,31 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Paley interpolation
+
+* **A shared span can lose all pairwise information.** Two [binary sign tables](paley-shared-span.md#losing-all-the-pair-information-at-once) have full central spans on every subset of at least three columns, even on every restriction retaining at least seven eighths of the rows. Their off-diagonal normalized Gram entries are respectively zero and $1/4$. This obstructs a rank inference for sign tables. The examples do not assert that these are Legendre signs.
+* **Bias survives thinning to bounded projective overlaps.** The [weighted replication bound](paley-weighted-replication.md) rules out a power saving on those restrictions by adding the norms of full blocks when the normalized quadratic cost is subpolynomial.
+
 ## 2026-12-12 · Paley amplification
 
 * **Counting all copies together can lose a power.** For $m/h$ separated intervals of length $h$ against a length-$m$ interval, translations alone contribute $\gg |D|m^3 h$ to the ordered distinct-pair collision count. Taking $h$ a fixed power of $m$ rules out a uniform $m^{4+o(1)}$ bound for step sets of size $m^{1-o(1)}$. The [cell argument](paley-affine-energy.md#why-a-second-estimate-is-needed) avoids this cost by letting nearby columns supply the step.
+
+## 2026-12-12 · Limits on transfers between characteristics
+
+* **A long coefficient window can mislead.** The [simultaneous construction](arithmetic-pencils-transfer.md)
+  gives rank two in 256 selected rows over both designated primes.
+  All 254 indicated anchor minors are nonzero over the complex numbers.
+  The full matrices have rank three even after reduction.
+* **The square test can miss a paired obstruction.** At length 64 over
+  the field of 257 elements, a [42-site union](quarter-split-involution-levels.md)
+  passes the square test but admits no labelling into the three split fibres.
+* **One path profile can require extensive pooling.** At BLS quarter
+  rate, [opposite-fibre agreement](named-cubic-opposite.md#why-the-same-allocation-runs-short-at-sponsor-quarter-rate)
+  for the stated profile requires at least 16,980 difference vectors to
+  share a value. A [separate count](list-quotients-transfer.md) bounds
+  the mixed-power family with fixed path data.
+* **One determinant and a sum behave differently.** The [Wronskian bound](paley-stepanov-transfer.md)
+  for repeated signs cannot be extended to arbitrary sums from the area
+  condition alone. A 43-element field already gives zero slack for a sum.
 
 ## 2026-12-12 · Grand list decoding
 
