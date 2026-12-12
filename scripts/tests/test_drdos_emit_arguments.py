@@ -1,0 +1,41 @@
+"""Emit-path validation for the drdos Farkas closure probe.
+
+``--emit-json ''`` (or ``--emit-lean ''``) was silently ignored: the
+probe ran its full certificate generation, wrote no file, and exited
+0.  Giving both flags the same path wrote the JSON and then
+overwrote it with the Lean output.  A path in a missing directory
+was only discovered after generation, as a traceback.
+"""
+
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PROBE = ROOT / "scripts/probes/drdos_farkas_closure.py"
+
+
+class DrdosEmitArguments(unittest.TestCase):
+    def assert_refused(self, *args):
+        result = subprocess.run(
+            [sys.executable, str(PROBE), *args],
+            capture_output=True, text=True, timeout=300,
+        )
+        self.assertNotEqual(result.returncode, 0, f"args={args}")
+        self.assertNotIn("CERTS VERIFIED", result.stdout, f"args={args}")
+        self.assertNotIn("Traceback", result.stderr, f"args={args}")
+
+    def test_invalid_emit_paths_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            same = str(Path(tmp) / "out.txt")
+            for args in [("--emit-json", ""), ("--emit-lean", ""),
+                         ("--emit-json", same, "--emit-lean", same),
+                         ("--emit-json", "/nonexistent-dir-xyz/out.json")]:
+                with self.subTest(args=args):
+                    self.assert_refused(*args)
+
+
+if __name__ == "__main__":
+    unittest.main()

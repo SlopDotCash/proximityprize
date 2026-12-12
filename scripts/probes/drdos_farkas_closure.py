@@ -26,6 +26,7 @@ docs/research/proximity-gap/drdos-prime-list-closure.md.
 import argparse
 import json
 import math
+import os
 from fractions import Fraction
 import numpy as np
 
@@ -671,6 +672,26 @@ def main():
     ap.add_argument("--emit-lean", type=str, default=None)
     ap.add_argument("--emit-json", type=str, default=None)
     args = ap.parse_args()
+
+    # Validate emit paths before the expensive generation: an empty
+    # path used to be silently ignored (no file, exit 0), the same
+    # path for both flags let the Lean output overwrite the JSON,
+    # and a path in a missing directory failed only afterwards.
+    for flag, path in (("--emit-json", args.emit_json),
+                       ("--emit-lean", args.emit_lean)):
+        if path is None:
+            continue
+        if not path:
+            ap.error(f"{flag} path must not be empty")
+        if os.path.isdir(path):
+            ap.error(f"{flag} path is a directory: {path}")
+        parent = os.path.dirname(os.path.abspath(path))
+        if not os.path.isdir(parent):
+            ap.error(f"{flag} parent directory does not exist: {parent}")
+    if (args.emit_json is not None and args.emit_lean is not None
+            and os.path.abspath(args.emit_json)
+            == os.path.abspath(args.emit_lean)):
+        ap.error("--emit-json and --emit-lean must be different paths")
 
     r8 = generate_rate("Rate 1/8", 8, N // 8, 694_116_763, 6, 2, 400, 140, 500, 32, 28, 5, 90)
     r16 = generate_rate("Rate 1/16", 16, N // 16, 805_306_371, 5, 2, 400, 140, 400, 28, 33, 5, 95)
