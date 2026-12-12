@@ -1,5 +1,51 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Two extra agreements and partial fibers.**
+At all four rates on cosets of order $n\mid p-1$, the written
+[list bound at $k+2$](four-error-degree-descent.md) is
+$O(P(n^{-5/3}+1/p))$ at every width, where $P=\binom n{k+1}/n$.
+The product and sum construction matches it up to constants for
+$p\le n^{5/3}$. Lean checks the arithmetic of the curve iteration.
+For first-prime quarter-rate MCA, the
+[partial-fiber restriction](quarter-partial-concentration.md)
+excludes three branch values for the required rational map at
+**447,392,428 through 449,088,962** errors.
+[Outer degrees five and six](quarter-partial-monodromy.md) impose
+alternating or symmetric monodromy after dividing out the specified
+inner symmetries. Lean checks the numerical and support inequalities.
+The geometric implications are written, and these restrictions leave
+the unrestricted thresholds open.
+
+**2026-12-12 · Signed Paley bounds on participating rows.**
+[Mixed energy](paley-mixed-participation.md) bounds the original
+signed matrix on rows with many shared differences. The overlap
+inequality is proved in Lean. At near square-root size,
+[all nonzero paired-ratio shifts](paley-all-shifts.md) reduce to
+a short list of [quadratic rules](paley-ratio-rules.md).
+These written reductions leave arbitrary-set cancellation open.
+
+**2026-12-12 · A mixed bound on second and third jets at quarter rate.**
+The [new Taylor calculation](mca-quarter-mixed.md) raises the written
+Grand MCA first-failure lower bound from **588,088,325** to **588,098,623**
+at length $2^{30}$ over prime fields of order at least the BLS scalar
+prime. The comparison uses the maximum of $2j+3\ell$ on the factor
+itself. Two integer calculations agree on the limiting numerator and its
+sign change at one fewer agreement. This does not decide the next error.
+
+**2026-12-12 · Half-rate Grand MCA failures and scalar curves.**
+At length $2^{30}$ and every positive width [Lean verifies the weighted
+pole construction](mca-pole.md) on smooth domains. The half-rate first
+failure is at most **520,093,680** for $q<2^{256}$, **520,093,656** for
+$q\le2^{255}$ and **520,093,649** for $q\le P_{\rm BLS}$. The finer
+sorted bounds remain written. A [weighted hit count](mca-signed-hits.md)
+gives a sharp bound on strict assignments in the stated coefficient class.
+[Constant covers](mca-constant-cover.md) and [Euler characteristics of
+fibres](mca-surface-rows.md) give a written bound linear in value degree
+per unit total degree. At BLS the latter excludes equations through
+degree **5,551,489,667,142,660,843** covering $B+1$ bad labels. Lean
+checks the counting inequalities. The geometric proof and the problem of
+forcing an equation are separate from the half-rate failure theorem.
+
 **2026-12-12 · Three more list bounds at length $2^{30}$.**
 For every positive width on injective grids over $p\ge P_{\rm BLS}$,
 the written first-failure floors are
