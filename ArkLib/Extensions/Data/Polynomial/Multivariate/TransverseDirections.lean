@@ -5,14 +5,20 @@ Adapted from ECUsam's KoalaBear lower submission in proximity-prize/proximity-pr
 at eaccad16921ea207491a723c30b3ab80a1d5a120, ProximityPrize/SubmissionLower/
 Directions.lean and Transverse.lean.
 This version handles any number of variables and gives a finite-field bound.
+The symbolic orders section adapts ECUsam's HigherDetect.lean and Singular.lean at
+6436eca2343b0ef947e2c96f313ab9cfc086a8d7. Both files are identical to their versions at
+eaccad16921ea207491a723c30b3ab80a1d5a120.
 -/
 
+import Mathlib.Algebra.CharP.Basic
+import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.Algebra.MvPolynomial.Variables
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.RingTheory.Ideal.Quotient.Operations
+import Mathlib.RingTheory.Localization.AtPrime.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -25,6 +31,10 @@ provided that the candidate set has more than `n² - 1` elements per ideal.
 The directions are powers of a single parameter. Each determinant is a polynomial
 in that parameter with distinct exponents `j + n*k` and degree at most `n² - 1`.
 We count forbidden values in each quotient domain and take a union bound.
+
+For a prime ideal whose elements of bounded degree have a common factor, a single
+direction transverse to that factor suffices to raise symbolic order below the
+characteristic. At the characteristic itself, the divisibility criterion still holds.
 -/
 
 set_option autoImplicit false
@@ -202,5 +212,165 @@ theorem exists_transverse [Infinite K] {ι : Type*} (t : Finset ι)
   obtain ⟨s, hs⟩ := Infinite.exists_subset_card_eq K (t.card * (n * n - 1) + 1)
   obtain ⟨x, _, hx⟩ := exists_transverse_mem t s (by rw [hs]; exact Nat.lt_succ_self _) P hP h
   exact ⟨fun j => x ^ j.val, fun j => x ^ (n * j.val), hx⟩
+
+noncomputable section SymbolicOrder
+
+/-- Membership in a symbolic power, tested in the local ring at the prime. -/
+def MemSymbolicPower (P : Ideal S) [P.IsPrime] (r : ℕ) (f : S) : Prop :=
+  algebraMap S (Localization.AtPrime P) f ∈
+    IsLocalRing.maximalIdeal (Localization.AtPrime P) ^ r
+
+/-- The derivative in a fixed direction over the coefficient field. -/
+def directionalDerivative (a : Fin n → K) (f : S) : S :=
+  ∑ i : Fin n, a i • pderiv i f
+
+variable {P : Ideal (MvPolynomial (Fin n) K)} [P.IsPrime] {f : MvPolynomial (Fin n) K} {r : ℕ}
+
+theorem memSymbolicPower_one : MemSymbolicPower P 1 f ↔ f ∈ P := by
+  unfold MemSymbolicPower
+  rw [pow_one]
+  exact IsLocalization.AtPrime.to_map_mem_maximal_iff (Localization.AtPrime P) P f
+
+theorem memSymbolicPower_iff : MemSymbolicPower P r f ↔ ∃ s ∈ P.primeCompl, s * f ∈ P ^ r := by
+  unfold MemSymbolicPower
+  rw [← IsLocalization.AtPrime.map_eq_maximalIdeal P (Localization.AtPrime P),
+      ← Ideal.map_pow, IsLocalization.algebraMap_mem_map_algebraMap_iff P.primeCompl]
+
+omit [P.IsPrime] in
+private theorem pderiv_pow_mem (i : Fin n) (h : f ∈ P ^ (r + 1)) :
+    pderiv i f ∈ P ^ r := by
+  induction r generalizing f with
+  | zero => simp [Ideal.one_eq_top]
+  | succ r ih =>
+    rw [pow_succ] at h
+    refine Submodule.mul_induction_on h ?_ ?_
+    · intro x hx y hy
+      rw [pderiv_mul]
+      apply Ideal.add_mem
+      · rw [pow_succ]
+        exact Ideal.mul_mem_mul (ih hx) hy
+      · exact Ideal.mul_mem_right _ _ hx
+    · intro x y hx hy
+      rw [map_add]
+      exact Ideal.add_mem _ hx hy
+
+/-- Differentiate after clearing a denominator. The new denominator is its square. -/
+theorem pderiv_memSymbolicPower (i : Fin n) (h : MemSymbolicPower P (r + 1) f) :
+    MemSymbolicPower P r (pderiv i f) := by
+  obtain ⟨s, hs, hsf⟩ := memSymbolicPower_iff.mp h
+  refine memSymbolicPower_iff.mpr ⟨s*s, P.primeCompl.mul_mem hs hs, ?_⟩
+  have h1 := (P ^ r).mul_mem_left s (pderiv_pow_mem i hsf)
+  have h2 := (P ^ r).mul_mem_left (pderiv i s)
+    (Ideal.pow_le_pow_right (Nat.le_succ r) hsf)
+  convert (P ^ r).sub_mem h1 h2 using 1
+  rw [pderiv_mul]
+  ring
+
+variable {a : Fin n → K} {F g x : MvPolynomial (Fin n) K} {p : ℕ}
+
+/-- Taking a directional derivative reduces symbolic order by at most one. -/
+theorem directionalDerivative_mem (a : Fin n → K) (hx : MemSymbolicPower P (r+1) x) :
+    MemSymbolicPower P r (directionalDerivative a x) := by
+  unfold MemSymbolicPower directionalDerivative
+  simp only [MvPolynomial.smul_eq_C_mul, map_sum, map_mul]
+  refine Ideal.sum_mem _ fun i _ => ?_
+  exact Ideal.mul_mem_left _ _ (pderiv_memSymbolicPower i hx)
+
+private theorem singular_dir_pow_mul (a : Fin n → K) (F g : S) (r : ℕ) :
+    directionalDerivative a (F ^ (r+1) * g) =
+      F ^ r * (((r+1 : ℕ) : S) * directionalDerivative a F * g +
+        F * directionalDerivative a g) := by
+  simp only [directionalDerivative, MvPolynomial.smul_eq_C_mul, pderiv_mul, pderiv_pow,
+    Nat.add_sub_cancel, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  ring
+
+variable [CharP K p]
+
+private theorem singular_remove_dir
+    (hF : F ∈ P) (hd : directionalDerivative a F ∉ P) (hp : r+1 < p)
+    (h : ((r+1 : ℕ) : S) * directionalDerivative a F * g +
+      F * directionalDerivative a g ∈ P) : g ∈ P := by
+  have hne : ((r+1 : ℕ) : K) ≠ 0 := by
+    rw [Ne, CharP.cast_eq_zero_iff K p]
+    exact fun hdiv => (not_le_of_gt hp) (Nat.le_of_dvd (Nat.succ_pos _) hdiv)
+  have hu : IsUnit ((r+1 : ℕ) : S) := by
+    rw [← map_natCast (C : K →+* S)]
+    exact (isUnit_iff_ne_zero.mpr hne).map C
+  have hnot : ((r+1 : ℕ) : S) ∉ P :=
+    fun hh => (inferInstance : P.IsPrime).ne_top (Ideal.eq_top_of_isUnit_mem P hh hu)
+  have hmul := P.sub_mem h (P.mul_mem_right (directionalDerivative a g) hF)
+  rw [add_sub_cancel_right] at hmul
+  exact ((inferInstance : P.IsPrime).mem_or_mem hmul).resolve_left
+    fun hbad => hd (((inferInstance : P.IsPrime).mem_or_mem hbad).resolve_left hnot)
+
+/-- A factor with nonvanishing transverse derivative accounts for exactly one
+unit of symbolic order per copy, for exponents strictly below the characteristic. -/
+theorem mem_of_pow_mul_memSymbolicPower
+    (hF : F ∈ P) (hd : directionalDerivative a F ∉ P) (hp : r < p)
+    (hx : MemSymbolicPower P (r+1) (F ^ r * g)) : g ∈ P := by
+  induction r generalizing g with
+  | zero =>
+    rw [pow_zero, one_mul] at hx
+    exact memSymbolicPower_one.mp hx
+  | succ r ih =>
+    have h := directionalDerivative_mem a hx
+    rw [singular_dir_pow_mul] at h
+    exact singular_remove_dir hF hd hp (ih (by omega) h)
+
+/-- In the degree range where every polynomial in the prime has a common
+factor, we obtain divisibility through order equal to the characteristic.
+Cancellation at the final step uses only the preceding order. -/
+theorem pow_dvd_of_memSymbolicPower {D : ℕ}
+    (hF : F ∈ P) (hd : directionalDerivative a F ∉ P)
+    (hall : ∀ y : S, y ∈ P → y.totalDegree ≤ D → F ∣ y)
+    (hp : r ≤ p) (hdeg : x.totalDegree ≤ D) (hx : MemSymbolicPower P r x) : F ^ r ∣ x := by
+  by_cases h0 : x = 0
+  · rw [h0]; exact dvd_zero _
+  induction r with
+  | zero => simp
+  | succ r ih =>
+    have hprev : MemSymbolicPower P r x := Ideal.pow_le_pow_right (Nat.le_succ r) hx
+    obtain ⟨g, hg⟩ := ih (by omega) hprev
+    have hdg : g.totalDegree ≤ D := by
+      have hdvd : g ∣ x := ⟨F ^ r, hg.trans (mul_comm _ _)⟩
+      exact (MvPolynomial.totalDegree_le_of_dvd_of_isDomain hdvd h0).trans hdeg
+    rw [hg] at hx ⊢
+    have hmem := mem_of_pow_mul_memSymbolicPower hF hd (p := p) (by omega : r < p) hx
+    rw [pow_succ]
+    exact mul_dvd_mul_left _ (hall g hmem hdg)
+
+/-- In a bounded degree range with common factor `F`, divisibility by `F ^ r`
+characterizes membership in the symbolic power through the characteristic. -/
+theorem memSymbolicPower_iff_pow_dvd {D : ℕ}
+    (hF : F ∈ P) (hd : directionalDerivative a F ∉ P)
+    (hall : ∀ y : S, y ∈ P → y.totalDegree ≤ D → F ∣ y)
+    (hp : r ≤ p) (hdeg : x.totalDegree ≤ D) : MemSymbolicPower P r x ↔ F ^ r ∣ x := by
+  refine ⟨pow_dvd_of_memSymbolicPower hF hd hall hp hdeg, ?_⟩
+  rintro ⟨g, rfl⟩
+  refine memSymbolicPower_iff.mpr ⟨1, P.primeCompl.one_mem, ?_⟩
+  rw [one_mul]
+  exact (P ^ r).mul_mem_right g (Ideal.pow_mem_pow hF r)
+
+/-- A single transverse direction suffices under the bounded-degree common
+factor hypothesis. This proof uses no smoothness or residue-field lifting. -/
+theorem memSymbolicPower_succ_of_dir {D j : ℕ}
+    (hF : F ∈ P) (hd : directionalDerivative a F ∉ P)
+    (hall : ∀ y : S, y ∈ P → y.totalDegree ≤ D → F ∣ y)
+    (hp : j+1 < p) (hdeg : x.totalDegree ≤ D)
+    (hx : MemSymbolicPower P (j+1) x)
+    (hdir : MemSymbolicPower P (j+1) (directionalDerivative a x)) :
+    MemSymbolicPower P (j+2) x := by
+  obtain ⟨g, hg⟩ := pow_dvd_of_memSymbolicPower hF hd hall hp.le hdeg hx
+  rw [hg, singular_dir_pow_mul] at hdir
+  have hgmem : g ∈ P :=
+    singular_remove_dir hF hd hp
+      (mem_of_pow_mul_memSymbolicPower hF hd (p := p) (by omega : j < p) hdir)
+  rw [hg]
+  refine memSymbolicPower_iff.mpr ⟨1, P.primeCompl.one_mem, ?_⟩
+  rw [one_mul, show j + 2 = j + 1 + 1 from rfl, pow_succ P]
+  exact Ideal.mul_mem_mul (Ideal.pow_mem_pow hF (j+1)) hgmem
+
+end SymbolicOrder
 
 end ArkLib.TransverseDirections

@@ -78,6 +78,15 @@ example {K : Type*} [Field K] [Fintype K] (size : Fintype.card K = 31)
     (by simp [size]) P (fun i _ => hp i) minor
   exact ⟨x, fun i => hx i (mem_univ i)⟩
 
+/-- For a principal prime the common factor condition is automatic.
+The exponent may equal the characteristic. -/
+example {K : Type*} [Field K] {p n : ℕ} [CharP K p]
+    {F x : MvPolynomial (Fin n) K} [hP : (Ideal.span {F}).IsPrime]
+    {a : Fin n → K} (hd : directionalDerivative a F ∉ Ideal.span {F}) :
+    MemSymbolicPower (Ideal.span {F}) p x ↔ F ^ p ∣ x :=
+  memSymbolicPower_iff_pow_dvd (Ideal.subset_span (Set.mem_singleton F)) hd
+    (fun _ hy _ => Ideal.mem_span_singleton.mp hy) le_rfl le_rfl
+
 end TwoDirectionsTest
 
 /-- info: 'ArkLib.TwoDirectionFiltration.shadow_two' depends on axioms:
@@ -104,6 +113,31 @@ end TwoDirectionsTest
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ArkLib.TransverseDirections.minor_of_sep_pair
+
+/-- info: 'ArkLib.TransverseDirections.pderiv_memSymbolicPower' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ArkLib.TransverseDirections.pderiv_memSymbolicPower
+
+/-- info: 'ArkLib.TransverseDirections.mem_of_pow_mul_memSymbolicPower' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ArkLib.TransverseDirections.mem_of_pow_mul_memSymbolicPower
+
+/-- info: 'ArkLib.TransverseDirections.pow_dvd_of_memSymbolicPower' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ArkLib.TransverseDirections.pow_dvd_of_memSymbolicPower
+
+/-- info: 'ArkLib.TransverseDirections.memSymbolicPower_iff_pow_dvd' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ArkLib.TransverseDirections.memSymbolicPower_iff_pow_dvd
+
+/-- info: 'ArkLib.TransverseDirections.memSymbolicPower_succ_of_dir' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ArkLib.TransverseDirections.memSymbolicPower_succ_of_dir
 
 /-- info: 'ArkLib.TransverseDirections.exists_transverse_mem' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
