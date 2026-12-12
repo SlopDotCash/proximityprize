@@ -34,6 +34,10 @@ can defeat the rank argument.  This probe:
 All exact; all randomness seeded.
 """
 
+import argparse
+
+argparse.ArgumentParser(description=__doc__).parse_args()
+
 import numpy as np
 from itertools import combinations
 
