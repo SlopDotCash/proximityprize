@@ -61,6 +61,13 @@ class AnonymousInstanceTest(unittest.TestCase):
             "instance (priority := low) : FooResidual := trivial\n")
         self.assertEqual(len({p["name"] for p in residuals[0]["providers"]}), 2)
 
+    def test_nested_attribute_on_priority_instance_keeps_binders(self):
+        residuals = census(
+            "def FooResidual (α : Type) : Prop := True\n"
+            "@[aesop (rule_sets := [Foo])] instance (priority := 500) "
+            "(α : Type) : FooResidual α := trivial\n")
+        self.assertEqual(residuals[0]["status"], "discharged")
+
     def test_named_instance_still_counts(self):
         residuals = census(
             "def FooResidual : Prop := True\n"

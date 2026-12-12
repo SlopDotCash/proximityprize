@@ -1157,6 +1157,37 @@ def _dedupe_vars(entries: list[dict]) -> list[dict]:
     return out
 
 
+def _strip_attributes(line: str) -> tuple[str, int]:
+    r"""`line` past any leading `@[...]` attributes, and the offset skipped.
+
+    Attribute arguments may nest brackets (`@[simp [Foo.bar]]`,
+    `@[aesop (rule_sets := [Foo])]`); a `[^\]]*` regex stops at the inner
+    `]`, so a declaration sharing the line with such an attribute was
+    invisible.  Literals and comments are already blanked by the caller,
+    so a plain bracket-depth scan is exact.
+    """
+    i = 0
+    while True:
+        j = i
+        while j < len(line) and line[j] in " \t":
+            j += 1
+        if not line.startswith("@[", j):
+            return line[i:], i
+        depth = 0
+        k = j + 1
+        while k < len(line):
+            if line[k] == "[":
+                depth += 1
+            elif line[k] == "]":
+                depth -= 1
+                if depth == 0:
+                    break
+            k += 1
+        if k >= len(line):
+            return line[i:], i
+        i = k + 1
+
+
 def parse_file(path: Path, root: Path) -> list[dict]:
     """All top-level-ish declarations in one file, with parsed signatures.
 
@@ -1233,19 +1264,22 @@ def parse_file(path: Path, root: Path) -> list[dict]:
                         target["omit_types"].add(norm_space(content))
                 target["omit_names"].update(IDENT_RE.findall(flatten_top_level(body)))
             continue
-        m = DECL_RE.match(ln)
+        rest, attr_offset = _strip_attributes(ln)
+        m = DECL_RE.match(rest)
         kind = name = None
         if m:
-            kind, name, end_name = m.group(1), unquote_name(m.group(2)), m.end()
-        elif (m := INSTANCE_RE.match(ln)) is not None:
+            kind, name = m.group(1), unquote_name(m.group(2))
+            end_name = attr_offset + m.end()
+        elif (m := INSTANCE_RE.match(rest)) is not None:
             kind = "instance"
             name = unquote_name(m.group(1)) if m.group(1) else f"_instance_{idx + 1}"
-            end_name = m.end()
+            end_name = attr_offset + m.end()
         else:
-            m = TYPE_DECL_RE.match(ln)
+            m = TYPE_DECL_RE.match(rest)
             if m:
                 kind = " ".join(m.group(1).split())
-                name, end_name = unquote_name(m.group(2)), m.end()
+                name = unquote_name(m.group(2))
+                end_name = attr_offset + m.end()
         if kind is None:
             continue
         frames = [file_frame] + ns_stack
