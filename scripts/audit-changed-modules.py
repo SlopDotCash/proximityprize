@@ -76,9 +76,11 @@ IMPORT = re.compile(
 NEXT_COMMAND = re.compile(
     r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
     r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
-    r"structure|class|mutual|variable|universe|prelude|module|set_option|#|"
-    r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|"
-    r"infixl|infixr|infix|prefix|postfix|initialize)\b)")
+    r"structure|class|mutual|variable|variables|universe|universes|prelude|module|"
+    r"set_option|#|attribute|export|deriving|syntax|macro_rules|scoped|local|"
+    r"notation3?|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|"
+    r"initialize|builtin_initialize|unsafe|partial|nonrec|alias|"
+    r"declare_syntax_cat|simproc|seal|unseal|include|omit)\b)")
 # A line is still part of an import list only when every token on it is a
 # Lean name (a possibly qualified module name); anything else ends the list.
 MODULE_TOKEN = re.compile(lean_lexer.NAME)
