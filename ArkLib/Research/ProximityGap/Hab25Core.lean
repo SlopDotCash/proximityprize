@@ -102,11 +102,11 @@ theorem affine_root_subsingleton {d₀ d₁ : F} (hne : d₀ ≠ 0 ∨ d₁ ≠ 
     subst hd₁
     have hd₀ : d₀ ≠ 0 := by simpa using hne
     intro z hz _ _
-    simp only [Set.mem_setOf_eq, mul_zero, add_zero] at hz
+    simp only [Set.mem_ofPred_eq, mul_zero, add_zero] at hz
     exact absurd hz hd₀
   · -- linear coefficient nonzero: the unique root is `z = -d₀/d₁`.
     intro z hz w hw
-    simp only [Set.mem_setOf_eq] at hz hw
+    simp only [Set.mem_ofPred_eq] at hz hw
     -- `z*d₁ = w*d₁` from `d₀ + z*d₁ = 0 = d₀ + w*d₁`.
     have : z * d₁ = w * d₁ := by linear_combination hz - hw
     exact mul_right_cancel₀ hd₁ this
@@ -248,11 +248,11 @@ theorem hab25_endgame_count (d₀ d₁ : ι → F) (T : Finset F)
     (fun z => if hz : z ∈ T then w z hz else x₀)
     (fun z hz => by
       simp only [Finset.mem_coe] at hz
-      simp only [dif_pos hz]
+      simp only [dite_eq_left hz]
       exact hwmem z hz) ?_
   intro z hz y hy hxy
   simp only [Finset.mem_coe] at hz hy
-  simp only [dif_pos hz, dif_pos hy] at hxy
+  simp only [dite_eq_left hz, dite_eq_left hy] at hxy
   have hzx : affineGap d₀ d₁ z (w z hz) = 0 := hwzero z hz
   have hyx : affineGap d₀ d₁ y (w z hz) = 0 := by rw [hxy]; exact hwzero y hy
   have hne : d₀ (w z hz) ≠ 0 ∨ d₁ (w z hz) ≠ 0 := by
@@ -416,7 +416,7 @@ below, `δ*_C ≥ δ`. This is a direct application of `MCALowerWitness.ofLe` to
 
 The construction routes through the in-tree `MCALowerWitness.ofLe`, feeding it the `ε_mca`
 bound from `hab25_mca_johnson_bound` composed with the numeric check. -/
-def mcaLowerWitness_ofHab25Johnson
+noncomputable def mcaLowerWitness_ofHab25Johnson
     (domain : ι ↪ F) (k : ℕ) (η δ ε_star : ℝ≥0)
     (hη : 0 < η) (hδ : InJohnsonRange domain k η δ) (hδ_le_one : δ ≤ 1)
     (hGS : Hab25GSInterpolation domain k η δ hη hδ)
