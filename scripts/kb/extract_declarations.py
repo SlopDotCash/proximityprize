@@ -265,6 +265,15 @@ def parse_file(path: Path) -> list[dict]:
         """Return a declaration name wrapped onto the next source line, if any."""
         if kind not in WRAPPED_NAME_KINDS or line_index >= len(lines):
             return None
+        # Blank lines and `--` comment lines may sit between the kind and
+        # its wrapped name; skip them instead of giving up on the name.
+        while line_index < len(lines) and (
+            not lines[line_index].strip()
+            or lines[line_index].strip().startswith("--")
+        ):
+            line_index += 1
+        if line_index >= len(lines):
+            return None
         raw_next = lines[line_index]
         if not raw_next.startswith((" ", "\t")):
             return None
@@ -411,7 +420,11 @@ def parse_file(path: Path) -> list[dict]:
                     name = _unquote_name(m_prio.group(1))
                     tail_for_sig = (name + " " + tail[m_prio.end():].strip()).strip()
             if name is None:
-                wrapped = wrapped_decl_name(idx, kind) if not tail else None
+                wrapped = (
+                    wrapped_decl_name(idx, kind)
+                    if not tail or tail.startswith("--")
+                    else None
+                )
                 if wrapped is None:
                     name = f"_anon_{kind}_{idx}"
                     tail_for_sig = raw.strip()
