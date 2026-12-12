@@ -21,6 +21,14 @@ class DrdosEmitSource(unittest.TestCase):
             probe = Path(folder) / "drdos_farkas_closure.py"
             shutil.copy(PROBE, probe)
             original = probe.read_text()
+            link = probe.with_name("linked")
+            link.hardlink_to(probe)
+            result = subprocess.run(
+                [sys.executable, str(probe), "--emit-json", str(link)],
+                capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertEqual(probe.read_text(), original)
+            link.unlink()
             for flag in ("--emit-json", "--emit-lean"):
                 with self.subTest(flag=flag):
                     result = subprocess.run(
