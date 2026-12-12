@@ -323,9 +323,22 @@ def sweep_roots(imports: dict[str, list[str]]) -> list[str]:
 
 
 def tainted(report: dict) -> list[dict]:
-    """Declarations of a sweep report that depend on an axiom outside the standard three."""
+    """Declarations of a sweep report that depend on an axiom outside the standard three.
+
+    Raises ValueError on a report of the wrong shape: a string `axioms`
+    field would otherwise be read as a set of characters, inventing
+    one-letter axioms, and a non-object entry would crash the audit
+    instead of failing it closed.
+    """
+    declarations = report.get("declarations", [])
+    if not isinstance(declarations, list):
+        raise ValueError("sweep report declarations is not a list")
     found = []
-    for declaration in report.get("declarations", []):
+    for declaration in declarations:
+        if not isinstance(declaration, dict) \
+                or not isinstance(declaration.get("axioms", []), list) \
+                or not all(isinstance(a, str) for a in declaration.get("axioms", [])):
+            raise ValueError("sweep report declaration is malformed")
         extra = sorted(set(declaration.get("axioms", [])) - STANDARD_AXIOMS)
         if extra:
             found.append({"name": declaration.get("name"), "module": declaration.get("module"),
@@ -354,7 +367,12 @@ def axiom_sweep(root: Path, env: dict[str, str], modules: list[str],
     if done.returncode != 0 or not isinstance(report, dict):
         print("axiom sweep: did not finish\n" + (done.stdout + done.stderr)[-2000:], flush=True)
         return None
-    return int(report.get("declarationCount", 0)), tainted(report)
+    try:
+        return int(report.get("declarationCount", 0)), tainted(report)
+    except (TypeError, ValueError):
+        print("axiom sweep: malformed report\n" + (done.stdout + done.stderr)[-2000:],
+              flush=True)
+        return None
 
 
 def git(root: Path, *args: str) -> str:
