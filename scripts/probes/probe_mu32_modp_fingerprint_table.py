@@ -1,5 +1,6 @@
 # Additive 64-bit fingerprints of zeta^a - zeta^b in F_p^*: discrete log in the 2-Sylow subgroup, reduced mod 2^64.
 # ell(xy) = ell(x) + ell(y) mod 2^64, so equal products have equal fingerprint sums (necessary condition in F_p).
+import os
 import sys
 if len(sys.argv) != 4:
     sys.exit("usage: probe_mu32_modp_fingerprint_table.py P N OUTPUT")
@@ -7,6 +8,16 @@ try:
     p=int(sys.argv[1]); N=int(sys.argv[2])
 except ValueError:
     sys.exit("usage: probe_mu32_modp_fingerprint_table.py P N OUTPUT")
+# Refuse an unwritable output (or one naming this probe) before the
+# fingerprint computation instead of trace-backing / overwriting it.
+out=sys.argv[3]
+if not out or os.path.isdir(out) or not os.path.isdir(os.path.dirname(os.path.abspath(out))):
+    sys.exit(f"output file is not writable: {out!r}")
+try:
+    if os.path.samefile(out, __file__):
+        sys.exit("output file must not overwrite the probe")
+except OSError:
+    pass
 if p < 3 or N < 2 or N % 2 != 0:
     sys.exit(f"P must be an odd prime and N an even integer >= 2, got P={p} N={N}")
 def isprime(n):
@@ -42,7 +53,7 @@ def dlog2(x):                       # full log_h(x^odd) in Z/2^e
         else: assert t==1
     return k
 pts=[pow(zeta,i,p) for i in range(N)]
-with open(sys.argv[3],"w") as f:
+with open(out,"w") as f:
     f.write("%d %d\n"%(N,e))
     for a in range(N):
         f.write(" ".join(str(dlog2((pts[a]-pts[b])%p) if a!=b else 0) for b in range(N))+"\n")
