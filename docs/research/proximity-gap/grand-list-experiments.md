@@ -95,6 +95,17 @@ verification steps.
    [rank test](saturated-contact.md) exact. The same argument supplies
    a counterexample to specializing the centre before taking the rank.
 
+## Sharp results in restricted families
+
+[Dyadic punctures](dyadic-punctures.md) keep a growing number of
+errors in a coset. This gives an exact first failure at $n-k-1$
+in a range of very large fields. At quotient size 128 the
+[cubic path maximum](cubic-path-maximum.md) determines the limit
+of a single path class. Neither determines the worst list on the
+production grids. A [trajectory obstruction](trajectory-obstruction.md)
+explains why polynomiality without hit information cannot remove
+an entire power of $k$ from the regular count.
+
 ## What still needs a proof
 
 For every smooth length-$2^{30}$ domain over a prime field

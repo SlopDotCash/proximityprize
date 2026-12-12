@@ -252,12 +252,22 @@ def main() -> int:
             raise SystemExit(
                 f"Refusing to overwrite Lean source under {lean_root}: "
                 f"{output_path}")
-    keys = load_reference_keys(references_json, bib_path)
-    payload = extract_citations(lean_roots, keys)
+    try:
+        keys = load_reference_keys(references_json, bib_path)
+        payload = extract_citations(lean_roots, keys)
+    except (OSError, ValueError) as error:
+        # Malformed references export, missing fallback .bib, or a
+        # root collision: named refusals, not tracebacks.
+        raise SystemExit(str(error)) from error
     payload["reference_source"] = reference_source(
         references_json if references_json.exists() else bib_path
     )
-    write_json(output_path, payload)
+    try:
+        write_json(output_path, payload)
+    except OSError as error:
+        raise SystemExit(
+            f"Cannot write citation map to {output_path}: {error}"
+        ) from error
     print(
         "Wrote citation map with "
         f"{payload['counts']['files_with_citations']} files and "
