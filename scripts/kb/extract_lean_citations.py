@@ -95,10 +95,32 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
             if words and words[0].lower() in ('and', '&'):
                 words = words[1].split(None, 1) if len(words) > 1 else []
             token = words[0].rstrip(':.') if words else ''
-            if token in keys:
-                cited.add(token)
-            elif token.lower() in folded:
-                cited.add(folded[token.lower()])
+            # A slash-separated pair ([GW13/KSY14], as committed
+            # sources cite them) names both keys; an exact match wins
+            # first, since a BibTeX key may itself contain a slash.
+            candidates = [token]
+            if token not in keys and token.lower() not in folded and '/' in token:
+                parts = token.split('/')
+                # A bracketed path ([`ArkLib/Data/CodingTheory/...`])
+                # also contains slashes, and a path component may fold
+                # to a key (CodingTheory/codingtheory): only split a
+                # pair whose parts are both keys, or one key beside a
+                # digit-bearing key-shaped name ([AHIV17/BKS18], where
+                # AHIV17 has no bibliography entry yet).
+                if all(part.lower() in folded for part in parts) or (
+                    len(parts) == 2
+                    and sum(part.lower() in folded for part in parts) == 1
+                    and all(re.fullmatch(r'[A-Za-z][A-Za-z0-9_:-]*', part)
+                            and any(char.isdigit() for char in part)
+                            for part in parts)
+                ):
+                    candidates = parts
+            for candidate in candidates:
+                candidate = candidate.rstrip(':.')
+                if candidate in keys:
+                    cited.add(candidate)
+                elif candidate.lower() in folded:
+                    cited.add(folded[candidate.lower()])
     return cited
 
 
