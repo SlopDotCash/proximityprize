@@ -28,6 +28,17 @@ For probability measures, Mathlib's total variation is twice that quantity. The
 the half-L1 formula for this case. Keep the event-based distance for games with
 unequal total mass.
 
+### Reviewing historical import mappings
+
+`python3 scripts/integration/remap_downstream_imports.py --check` lists possible
+rewrites from the historical extraction receipt. The receipt predates current
+canonical proofs. A matching name alone cannot determine which declarations a
+caller uses. Review the diff and build the affected callers before keeping a
+rewrite. In particular, an extension imports its canonical counterpart to get
+the shared API. Both scan and write modes preserve that edge to avoid a
+self-import. Use `./scripts/check-imports.sh` for the current library graph,
+the generated umbrellas and the production boundary.
+
 ### Coexisting declarations
 
 - The [state-restoration client](../../ArkLib/Tests/Compatibility/StateRestorationGames.lean)

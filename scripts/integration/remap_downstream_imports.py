@@ -125,7 +125,11 @@ def main() -> int:
         # text in comments or literals cannot change source.
         if not may_contain_mapped_import(original, mapping):
             continue
-        rewritten = remap_imports(original, mapping)
+        # An extension imports its canonical counterpart for the shared API.
+        # Redirecting that edge to the extension itself creates a cycle.
+        module = relative.removesuffix(".lean").replace("/", ".")
+        allowed = {src: dst for src, dst in mapping.items() if dst != module}
+        rewritten = remap_imports(original, allowed)
         if rewritten != original:
             # A downstream path that is a symlink or hard link writes
             # through to its target, which may be a canonical module this
