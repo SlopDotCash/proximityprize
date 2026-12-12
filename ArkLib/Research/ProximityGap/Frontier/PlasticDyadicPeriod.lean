@@ -138,9 +138,31 @@ theorem period_re_of_scaled_sum {q k : ℕ} [Fact q.Prime] {z y : ZMod q}
   · intro i hi j hj he
     exact h.pow_inj (mem_range.mp hi) (mem_range.mp hj) he
 
+/-- The period does not depend on the choice of enumeration of the subgroup. This
+lets proofs specialize to a large field without traversing every unit in that field. -/
+theorem sgFinset_ofFinite {q : ℕ} [Fact q.Prime] (U : Subgroup (ZMod q)ˣ) [Fintype U] :
+    sgFinset U = @sgFinset (ZMod q) _ _ U (Fintype.ofFinite U) := by
+  congr 1
+  exact Subsingleton.elim _ _
+
+/-- Transport the period certificate to a named subgroup and its enumeration. -/
+theorem period_re_of_scaled_sum_named {q k : ℕ} [Fact q.Prime] {z y : ZMod q}
+    (U : Subgroup (ZMod q)ˣ) [Fintype U] (hz : z ≠ 0) (hu : U = Subgroup.zpowers (Units.mk0 z hz))
+    (h : IsPrimitiveRoot z k) (c : ℕ)
+    (hc : (c:ℤ)*(q:ℤ)^2 < ∑ i ∈ range k, scaledLower (y*z^i)) :
+    (c:ℝ) < (eta ZMod.stdAddChar (sgFinset U) y).re := by
+  have he : sgFinset U = sgFinset (Subgroup.zpowers (Units.mk0 z hz)) := by
+    subst U
+    congr 1
+    exact Subsingleton.elim _ _
+  rw [he]
+  exact period_re_of_scaled_sum hz h c hc
+
 /-- Actual nonprincipal period on the 256-element subgroup. -/
-theorem period_re : 223 < (eta ZMod.stdAddChar (sgFinset H) b).re :=
-  period_re_of_scaled_sum (by decide) primitive 223 scaled_sum
+theorem period_re : 223 < (eta ZMod.stdAddChar (sgFinset H) b).re := by
+  rw [sgFinset_ofFinite H]
+  let _ : Fintype H := Fintype.ofFinite H
+  exact period_re_of_scaled_sum_named H (by decide) rfl primitive 223 scaled_sum
 
 /-- A dyadic sparse instance exceeds the binary-log upper bound with coefficient 2.1. -/
 theorem period_gt_logarithmic :
