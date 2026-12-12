@@ -289,7 +289,13 @@ def main() -> int:
     """Entry point."""
 
     args = parse_args()
-    entries = load_entries(args.references_json.resolve(), args.bib.resolve())
+    try:
+        entries = load_entries(args.references_json.resolve(), args.bib.resolve())
+    except (OSError, ValueError) as error:
+        # A malformed export (or unreadable bib fallback) is a named
+        # refusal, not a traceback -- scaffold_missing already reports
+        # per-key failures this way.
+        raise SystemExit(str(error)) from error
 
     if args.all_missing:
         written = scaffold_missing(sorted(entries), entries)
@@ -313,7 +319,13 @@ def main() -> int:
             raise SystemExit(f"Unknown BibTeX key {key!r}. Example known keys: {available}")
         key = resolved
 
-    written = scaffold_key(key, entries[key], force=args.force)
+    try:
+        written = scaffold_key(key, entries[key], force=args.force)
+    except (OSError, ValueError) as error:
+        # Refusals (symlink/non-file squat, ambiguous spelling, unsafe
+        # key) already carry their reason; surface it as the CLI's
+        # one-line exit instead of a FileExistsError traceback.
+        raise SystemExit(str(error)) from error
 
     if written:
         for path in written:
