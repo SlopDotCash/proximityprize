@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Multiplicity after common division in Grand list decoding.**
+For a supplied factorization, Lean proves [multiplicity of the quotient](contact-division.md)
+from the original support, Taylor contact and a nonzero polynomial
+variation on each solved regular factor. The written bounds on the
+first failure rise to **350,295,947** at [half rate](taylor-base-points.md),
+**599,192,516** at [quarter rate](joint-quarter.md) and
+**869,116,569** at [sixteenth rate](primary-cylinder.md). These apply
+at length $2^{30}$ on every injective grid in prime fields at least as
+large as the BLS scalar field, for every positive interleaving width.
+The [four thresholds](grand-list-experiments.md#what-still-needs-a-proof)
+remain open.
+
 **2026-12-12 · Half-rate Grand MCA.**
 [Clipping the residual monomials](mca-clipped-volume.md) gives a written
 first-failure lower bound of **341,935,319** on every injective grid of
