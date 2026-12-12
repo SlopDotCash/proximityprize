@@ -468,9 +468,15 @@ if __name__ == "__main__":
         ap.error("--nexp must give n = 2^nexp with k = n/rate >= 2")
     if args.rounds < 0:
         ap.error("--rounds must be non-negative")
+    if args.cmd == "scan" and args.m > (1 << args.nexp) // args.rate - 1:
+        ap.error("--m must be at most k-1 for the given --nexp/--rate")
+    if args.cmd == "trend" and (args.d != 3 or args.m != 64 or args.seed != 0):
+        # trend scans its fixed d/m grid; these scan-only flags were
+        # silently ignored, as was --rounds.
+        ap.error("--d/--m/--seed only apply to scan; trend scans a fixed grid")
     if args.cmd == "selftest":
         sys.exit(1 if selftest() else 0)
     elif args.cmd == "scan":
         scan(args.rate, args.d, args.m, nexp=args.nexp, rounds=args.rounds, seed=args.seed)
     else:
-        trend(args.rate, nexp=args.nexp)
+        trend(args.rate, nexp=args.nexp, rounds=args.rounds)
