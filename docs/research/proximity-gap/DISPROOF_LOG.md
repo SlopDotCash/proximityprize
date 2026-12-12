@@ -1,5 +1,13 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Two limits on the signed half-rate schedule
+
+At $A=723130000$, using the rule in [the signed test](signed-half.md)
+without changing the supports gives normalized floors of $-11934$
+at $(d,w,q,\mu,g)=(17,8,1,59,12)$ and $-2959$ at $(9,9,2,45,8)$.
+Both rows pass at $A=723145000$. A further gain using these cuts
+requires changing the estimates or supports for both branches.
+
 ## 2026-12-12 · Rank sequences without actual hits
 
 The [full-span example](hermite-hilbert-obstruction.md) passes

@@ -166,7 +166,7 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,571,825 | 524,287,967 |
+| 1/2 | 350,596,825 | 524,287,967 |
 | 1/4 | 599,660,971 | 794,820,609 |
 | 1/8 | 763,069,667 | 931,135,489 |
 | 1/16 | 869,444,372 | 1,002,438,657 |
@@ -186,7 +186,8 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-At half rate [Hermite interpolation and separate population charges](hermite-half.md)
+At half rate [signed quotient cuts](signed-half.md) use the [weighted curvature estimate](weighted-curvature.md).
+Earlier [Hermite interpolation and separate population charges](hermite-half.md)
 combine with [degree-specific prices](degree-prices-half.md).
 [Direct contact prices](priced-half.md) remove every
 degree-ten case at weight nine. [Simultaneous site orders](simultaneous-half.md)
@@ -276,7 +277,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350571825,524287870]$. A candidate first failure $e$ still requires
+$[350596825,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not

@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Signed cuts at half rate.**
+For $n=2^{30}$, any injective grid over a prime field $p\ge P_{\rm BLS}$
+and every positive width, [signed quotient cuts](signed-half.md)
+and [a tighter local slope bound](weighted-curvature.md) raise the
+written first-failure floor by 25,000 to **350,596,825**.
+All 161 linear and 218 quadratic comparisons pass at 723,145,000
+agreements. The exact threshold and formal proof remain open.
+
 **2026-12-12 · Degree layers and signed quotients.**
 The [sixteenth-rate tilted support](tilted-sixteenth.md) increases
 the written first-failure floor to 869,444,372 for $n=2^{30}$ on all
