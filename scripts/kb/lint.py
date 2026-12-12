@@ -740,12 +740,25 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
     errors: list[str] = []
     warnings: list[str] = []
     page_keys: set[str] = set()
+    seen_pages: dict[str, Path] = {}
 
     for paper_path in paper_page_paths():
         if paper_path.name.lower() == "readme.md":
             continue
         key = paper_path.stem
         page_keys.add(key)
+        folded = key.casefold()
+        if folded in seen_pages:
+            # Key.md beside Key.MD (or a stem case variant): both
+            # spellings lint as the key's page, they collide on
+            # case-insensitive filesystems, and which one a reader
+            # gets is filesystem-dependent.
+            errors.append(
+                f"Duplicate paper page for {key}: "
+                f"{seen_pages[folded].relative_to(REPO_ROOT)} and "
+                f"{paper_path.relative_to(REPO_ROOT)}")
+        else:
+            seen_pages[folded] = paper_path
         if key not in reference_keys:
             errors.append(f"Paper page without matching BibTeX key: {paper_path.relative_to(REPO_ROOT)}")
 
