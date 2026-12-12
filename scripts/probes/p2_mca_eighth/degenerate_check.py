@@ -4,25 +4,15 @@ restricted to degree <= D - 1 is nonzero, and the full space is spanned by f and
 
 usage: python3 degenerate_check.py quartets_n{n}_D{D}_{pattern}.json
 """
-import sys, json
-from quartet_search import P, prim_root_of_unity
-from quartet_verify import system, nullspace
+import sys
+from quartet_search import prim_root_of_unity
+from quartet_verify import load_quartets, system, nullspace
 
 if len(sys.argv) != 2:
     sys.exit("usage: degenerate_check.py QUARTETS.json")
-try:
-    with open(sys.argv[1]) as handle:
-        d = json.load(handle)
-except (OSError, ValueError) as error:
-    sys.exit(f"cannot read quartet JSON {sys.argv[1]}: {error}")
-if not isinstance(d, dict) or not all(
-        isinstance(d.get(key), int) and not isinstance(d.get(key), bool)
-        for key in ("n", "D")) or not isinstance(d.get("hits"), list):
-    sys.exit("quartet JSON must have integer n, D and a hits list")
-if any(not isinstance(h, dict) or not isinstance(h.get("planar"), bool)
-       or (not h["planar"] and not isinstance(h.get("E"), dict))
-       for h in d["hits"]):
-    sys.exit("each hit must have a planar flag and, if degenerate, an E map")
+d = load_quartets(sys.argv[1])
+if any(not isinstance(h.get("planar"), bool) for h in d["hits"]):
+    sys.exit("each hit must have a planar flag")
 if not any(not h["planar"] for h in d["hits"]):
     sys.exit(f"{sys.argv[1]}: no degenerate (non-planar) hits to check")
 n, D = d["n"], d["D"]

@@ -23,6 +23,16 @@ class Char0RebuildInput(unittest.TestCase):
         self.assertEqual(result.stdout, "", f"args={args}")
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
 
+    def test_invalid_records_refused_cleanly(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "bad.txt"
+            path.write_bytes(b"\xff")
+            self.assert_refused(str(path))
+            for line in ['FEASx 17 | 0:0 4611685941117976576:1 2:3', 'FEAS 17 | 0:0 1:1 2:3', 'FEAS 17 | 0:0 4611685941117976576:1 0:0']:
+                path.write_text(line)
+                with self.subTest(line=line):
+                    self.assert_refused(str(path))
+
     def test_bad_input_refused_before_rebuilding(self):
         with tempfile.TemporaryDirectory() as folder:
             empty = Path(folder) / "empty.txt"

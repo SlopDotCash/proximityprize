@@ -97,9 +97,10 @@ if __name__ == "__main__":
     if not 2 <= len(sys.argv) <= 3:
         sys.exit("usage: verify_k2_five.py CFGFILE [NMAX]")
     try:
-        lines = [l.split() for l in open(sys.argv[1]) if l.startswith("CFG")]
-    except OSError as error:
-        sys.exit(f"cannot read {sys.argv[1]}: {error.strerror or error}")
+        with open(sys.argv[1], encoding="utf-8") as source:
+            lines = [line.split() for line in source if line.startswith("CFG")]
+    except (OSError, UnicodeError) as error:
+        sys.exit(f"cannot read {sys.argv[1]}: {error}")
     try:
         nmax = int(sys.argv[2]) if len(sys.argv) > 2 else 20
     except ValueError:
@@ -108,16 +109,21 @@ if __name__ == "__main__":
         sys.exit("NMAX must be positive: a non-positive value verifies nothing")
     if not lines:
         sys.exit(f"{sys.argv[1]}: no CFG configurations to verify")
-    for l in lines[:nmax]:
+    configs = []
+    for tokens in lines[:nmax]:
         try:
-            choices = [int(tok) for tok in l[1:4]]
+            choices = tuple(int(tok) for tok in tokens[1:4])
         except ValueError:
-            choices = []
-        if len(choices) != 3 or any(not 0 <= c < 240 for c in choices):
-            sys.exit(f"malformed CFG line: {' '.join(l)!r}")
+            choices = ()
+        # k2_five3 emits -1 for non-pencil choices. A zero
+        # agreement index would duplicate one of the anchors.
+        if (tokens[0] != "CFG" or tokens[4:] not in ([], ["-1"])
+                or len(set(choices)) != 3
+                or any(not 0 <= c < 240 or 0 in decode(c) for c in choices)):
+            sys.exit(f"malformed or unsupported CFG line: {' '.join(tokens)!r}")
+        configs.append(choices)
     hist = {}
-    for l in lines[:nmax]:
-        ch = tuple(int(t) for t in l[1:4])
+    for ch in configs:
         sizes = []
         for p in (P62, P61):
             F = Fld(p, S)

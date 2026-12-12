@@ -41,6 +41,13 @@ class EmptyTreeTests(unittest.TestCase):
         return audit.run(root, "HEAD", root / "lake", root / "work",
                          1, trees, 60)
 
+    def test_equivalent_prefixes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.fixture(tmp)
+            for tree in (".", "./ArkLib/Research/", str(root / "ArkLib")):
+                with self.subTest(tree=tree):
+                    self.assertEqual(self.run_audit(root, (tree,)), 0)
+
     def test_mistyped_tree_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = self.fixture(tmp)

@@ -1,9 +1,7 @@
 """check_generated infrastructure failures must exit cleanly.
 
-A missing bibliography made `build_payload` traceback out of `main`, and
-a symlinked/hard-linked untracked catalog made
-`refresh_untracked_catalog`'s RuntimeError traceback, instead of a clean
-non-zero exit naming the failure.
+A missing bibliography or failed git invocation must produce a
+diagnostic and exit code 2. Unsafe local paths are tested separately.
 """
 import sys
 import unittest
@@ -21,7 +19,7 @@ class IoFailureTests(unittest.TestCase):
                 side_effect=FileNotFoundError("references.bib")):
             self.assertEqual(check_generated.main([]), 2)
 
-    def test_refresh_refusal_exits_cleanly(self):
+    def test_git_failure_exits_cleanly(self):
         payload = {"entries": {}}
         with mock.patch.object(check_generated, "build_payload",
                                return_value=payload), \
@@ -35,7 +33,7 @@ class IoFailureTests(unittest.TestCase):
                                   return_value=""), \
                 mock.patch.object(
                     check_generated, "refresh_untracked_catalog",
-                    side_effect=RuntimeError("through symlink")):
+                    side_effect=RuntimeError("git ls-files failed")):
             self.assertEqual(check_generated.main([]), 2)
 
 

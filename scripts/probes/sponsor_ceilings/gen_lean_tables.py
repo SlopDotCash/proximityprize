@@ -10,11 +10,13 @@ _protected = {os.path.realpath(__file__),
               os.path.realpath(os.path.join(os.path.dirname(__file__),
                                             "gen_flat_data.py"))}
 for _path in _outputs:
-    if not _path or os.path.isdir(_path):
+    if (not _path or _path.endswith(os.sep) or os.path.islink(_path)
+            or (os.path.lexists(_path) and (not os.path.isfile(_path)
+                                             or os.stat(_path).st_nlink > 1))):
         sys.exit(f"output path must be a file: {_path!r}")
     if os.path.realpath(_path) in _protected:
         sys.exit(f"output path would overwrite the generator source: {_path}")
-    _parent = os.path.dirname(os.path.realpath(_path))
+    _parent = os.path.dirname(_path) or "."
     if not os.path.isdir(_parent) or not os.access(_parent, os.W_OK):
         sys.exit(f"output parent directory is not writable: {_parent}")
     if os.path.lexists(_path) and not os.access(_path, os.W_OK):

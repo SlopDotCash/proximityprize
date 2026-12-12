@@ -24,6 +24,18 @@ class DegenerateCheckInput(unittest.TestCase):
         self.assertEqual(result.stdout, "", f"args={args}")
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
 
+    def test_invalid_quartet_after_valid_hit_refused_before_output(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "input.json"
+            source = PROBE.with_name("quartets_n32_D5_442.json")
+            for invalid in (0, False, -1, 32):
+                data = json.loads(source.read_text())
+                group = data["hits"][-1]["E"]["01"]
+                group[0] = group[1] if invalid is not False and invalid == 0 else invalid
+                path.write_text(json.dumps(data))
+                with self.subTest(invalid=invalid):
+                    self.assert_refused(str(path))
+
     def test_bad_input_refused_before_checking(self):
         with tempfile.TemporaryDirectory() as folder:
             def write(name, text):

@@ -31,7 +31,7 @@ class CheckGeneratedRefreshRefusalTests(unittest.TestCase):
             with mock.patch.object(check_generated, "REPO_ROOT", root), \
                     mock.patch.object(check_generated.subprocess, "run",
                                       return_value=untracked):
-                with self.assertRaises(RuntimeError):
+                with self.assertRaises(check_generated.RefreshRefused):
                     check_generated.refresh_untracked_catalog(catalog, "{}\n")
 
     def test_main_reports_refusal_as_stale_and_returns_1(self):
@@ -49,7 +49,7 @@ class CheckGeneratedRefreshRefusalTests(unittest.TestCase):
                                   return_value="report"), \
                 mock.patch.object(
                     check_generated, "refresh_untracked_catalog",
-                    side_effect=RuntimeError("Refusing to refresh: symlink")), \
+                    side_effect=check_generated.RefreshRefused("Refusing to refresh: symlink")), \
                 mock.patch.object(check_generated, "compare_text",
                                   return_value=[]), \
                 redirect_stdout(stdout):

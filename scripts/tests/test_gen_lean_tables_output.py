@@ -41,6 +41,11 @@ class GenLeanTablesOutput(unittest.TestCase):
             self.assert_refused(probe, str(first),
                                 str(folder / "missing" / "second.lean"))
             self.assertFalse(first.exists())
+            linked = folder / "linked.lean"
+            linked.hardlink_to(folder / "gen_flat_data.py")
+            self.assert_refused(probe, str(first), str(linked))
+            self.assertFalse(first.exists())
+            self.assertEqual(linked.read_bytes(), (PROBE_DIR / "gen_flat_data.py").read_bytes())
             self.assert_refused(probe, str(folder / "a.lean"),
                                 str(folder / "b.lean"), "extra")
 

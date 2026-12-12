@@ -24,6 +24,23 @@ class VerifyK2FiveInput(unittest.TestCase):
         self.assertEqual(result.stdout, "", f"args={args}")
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
 
+    def test_invalid_records_refused_cleanly(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "bad.txt"
+            path.write_bytes(b"\xff")
+            self.assert_refused(str(path))
+            for line in ['CFGx 17 18 38 -1', 'CFG 17 18 38 12', 'CFG 17 17 38 -1', 'CFG 1 2 3']:
+                path.write_text(line)
+                with self.subTest(line=line):
+                    self.assert_refused(str(path))
+
+    def test_checked_in_nonpencil_example(self):
+        result = subprocess.run([sys.executable, "-S", str(PROBE),
+                                 str(PROBE.with_name("k2_five_cfg_sample.txt")), "1"],
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("summary: {(5, 5): 1}", result.stdout)
+
     def test_bad_input_refused_before_verifying(self):
         with tempfile.TemporaryDirectory() as folder:
             empty = Path(folder) / "empty.txt"
@@ -33,7 +50,7 @@ class VerifyK2FiveInput(unittest.TestCase):
             out = Path(folder) / "out.txt"
             out.write_text("CFG 1 2 999\n")
             good = Path(folder) / "good.txt"
-            good.write_text("CFG 1 2 3\n")
+            good.write_text("CFG 17 18 38 -1\n")
             for args in [(str(empty),), (str(bad),), (str(out),),
                          (str(good), "0"), (str(good), "-1"),
                          (str(good), "x"),

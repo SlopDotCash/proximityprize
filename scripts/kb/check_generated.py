@@ -81,6 +81,10 @@ def compare_payload(name: str, expected: dict[str, object], actual_path: Path) -
     ]
 
 
+class RefreshRefused(RuntimeError):
+    """A local catalog cannot be refreshed without touching another path."""
+
+
 def refresh_untracked_catalog(path: Path, content: str) -> None:
     """Materialize a local catalog only when it is intentionally untracked."""
 
@@ -99,24 +103,23 @@ def refresh_untracked_catalog(path: Path, content: str) -> None:
     for part in path.relative_to(REPO_ROOT).parts:
         cursor = cursor / part
         if cursor.is_symlink():
-            raise RuntimeError(
+            raise RefreshRefused(
                 f"Refusing to refresh untracked catalog through symlink: {cursor}"
             )
     if path.is_file() and path.stat().st_nlink > 1:
         # A hard-linked catalog is the same inode as another file:
         # write_text would truncate that file, the same overwrite the
         # symlink refusal above exists to prevent.
-        raise RuntimeError(
+        raise RefreshRefused(
             f"Refusing to refresh hard-linked untracked catalog: {path}"
         )
+    if path.exists() and not path.is_file():
+        raise RefreshRefused(f"Refusing to refresh non-regular catalog: {path}")
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
-    except OSError as error:
-        # A directory squatting on the catalog path (or a regular file
-        # on a parent component) is the same kind of refusal as the
-        # symlink/hard-link cases above, not a traceback.
-        raise RuntimeError(
+    except (FileExistsError, NotADirectoryError, IsADirectoryError) as error:
+        raise RefreshRefused(
             f"Refusing to refresh untracked catalog {path}: {error}"
         ) from error
 
@@ -162,27 +165,21 @@ def _check() -> int:
             DEFAULT_DECLARATIONS_JSON,
             json.dumps(expected_declarations, indent=2, sort_keys=True) + "\n",
         )
-    except RuntimeError as error:
+    except RefreshRefused as error:
         errors.append(str(error))
+    else:
+        errors.extend(compare_payload(
+            "extract_declarations.py", expected_declarations, DEFAULT_DECLARATIONS_JSON
+        ))
     expected_report = build_report(expected_declarations) + "\n"
     try:
         refresh_untracked_catalog(DEFAULT_DEDUP_REPORT, expected_report)
-    except RuntimeError as error:
+    except RefreshRefused as error:
         errors.append(str(error))
-    errors.extend(
-        compare_payload(
-            "extract_declarations.py",
-            expected_declarations,
-            DEFAULT_DECLARATIONS_JSON,
-        )
-    )
-    errors.extend(
-        compare_text(
-            "find_dedup_candidates.py",
-            expected_report,
-            DEFAULT_DEDUP_REPORT,
-        )
-    )
+    else:
+        errors.extend(compare_text(
+            "find_dedup_candidates.py", expected_report, DEFAULT_DEDUP_REPORT
+        ))
 
     if errors:
         print("Knowledge base generated files are stale:")
