@@ -1,5 +1,13 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Reusing the lower-rate schedules one agreement lower
+
+The [eighth-rate comparison](hermite-eighth.md) fails at contacts
+15 and 16 when the agreement count is reduced to 310,672,158.
+At 204,297,459 the [sixteenth-rate comparison](hermite-sixteenth.md)
+has a negative margin at grade 21. Both failures concern fixed choices
+of support and prices. Neither gives an overflowing list.
+
 ## 2026-12-12 · Removing the third-derivative contribution
 
 At 474,096,500 quarter-rate agreements the uncredited cubic comparison

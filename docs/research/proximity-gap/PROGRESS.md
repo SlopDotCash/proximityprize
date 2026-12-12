@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Two more Hermite list bounds.**
+At length $2^{30}$ and prime $p\ge P_{\rm BLS}$, arbitrary injective
+grids and positive widths, the written first-failure floors rise to
+[763,069,666 at eighth](hermite-eighth.md) and
+[869,444,365 at sixteenth](hermite-sixteenth.md).
+The direct verifiers check 2,573 and 9,516 terminal cases respectively.
+The multiplicities on trajectories away from the removed factors
+survive without dividing the local order estimate by those factors.
+Neither exact crossing has been established.
+
 **2026-12-12 · Short progressions at more offsets.**
 A [character on principal units](paley-principal-units.md) removes
 the denominator loss from the conditional Paley operator estimate.
