@@ -316,6 +316,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [The fifth coefficient comparison](paley-rank-one-slack.md) and two integer resultants leave just three quadratic configurations up to projectivity. This also handles a residual root lying in its own source set. The first multiplicity step still requires all signs to factor.
 
+### 44. Count poles when the residual has arbitrary degree
+
+**Proposal.** Interpolate from the short side, take a logarithmic derivative to remove the high power on the long side, then compare two more coefficients. Repeated roots of the residual should cost at most two poles apiece.
+
+**Outcome.** [The differential vanishes at every target](paley-rank-one-unequal.md), so an excess of targets forces many distinct residual roots. Equality in the degree count gives a second equation with one fewer degree available. The orbit at $p=79$ attains the first bound and defeats any unconditional improvement by one. The derivation still needs exact rank one.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
