@@ -99,6 +99,17 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         while i < len(text) and (text[i].isalnum() or text[i] in "_-"):
             i += 1
         entry_type = text[type_start:i].strip().lower()
+        if entry_type == "comment":
+            # BibTeX also allows @comment without braces: the rest of the
+            # line is the comment. Scanning on would catalogue an entry
+            # mentioned in that comment as a real reference.
+            probe = i
+            while probe < len(text) and text[probe] in " \t":
+                probe += 1
+            if probe >= len(text) or text[probe] not in "{(":
+                newline = text.find("\n", i)
+                i = len(text) if newline == -1 else newline + 1
+                continue
         while i < len(text) and text[i].isspace():
             i += 1
         # BibTeX entries may be delimited by parentheses instead of braces:
