@@ -1,5 +1,17 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Limits on the shifted interpolation comparisons
+
+* The [half-rate Linear test](adaptive-order.md#limit-of-these-fixed-tests)
+  at $(10,9,1)$ fails for all integer agreements from $k$ through
+  $723310558$. The verifier checks its positive lower bound on
+  slope and the negative margin at the last such integer.
+* At quarter rate, the [upper estimate for the final loss](tilted-quarter.md#summing-the-final-loss)
+  does not give a positive margin at $474382394$ agreements.
+* At eighth rate, a [larger Final support](strict-graph.md#numerical-application)
+  recovers five agreements by checking the actual chart levels.
+  The same degree-28 comparison fails at $310710570$.
+
 ## 2026-12-12 · Adjacent comparisons in two list profiles
 
 * The last [half-rate quadratic comparison](volume-half.md#the-complete-comparison)
