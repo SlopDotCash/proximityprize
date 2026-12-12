@@ -54,9 +54,23 @@ class MergeTwofullArguments(unittest.TestCase):
             self.assertEqual(summary.read_text(encoding="utf-8"),
                              '{"previous": true}')
 
+    def test_summary_cannot_alias_input(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d) / "twofull3_n64_t3.json"
+            out = Path(d) / "twofull_summary_n64.json"
+            text = json.dumps(part())
+            source.write_text(text, encoding="utf-8")
+            out.symlink_to(source)
+            self.assert_refused("64", "3", "1", cwd=d)
+            self.assertEqual(source.read_text(encoding="utf-8"), text)
+            out.unlink()
+            os.link(source, out)
+            self.assert_refused("64", "3", "1", cwd=d)
+            self.assertEqual(source.read_text(encoding="utf-8"), text)
+
     def test_malformed_parts_refused(self):
         bad_parts = [
-            "{", "[]",
+            "{", "[]", '{"4":[],"4":[]}',
             json.dumps({"4": [[3, [[0, 1], [2, 3], [4, 5]]]]}),  # fibre sizes
             json.dumps({"4": [[3, [[0, 1, 32, 33], [2, 3, 34, 35],
                                    [4, 5, 64]]]]}),  # element out of range

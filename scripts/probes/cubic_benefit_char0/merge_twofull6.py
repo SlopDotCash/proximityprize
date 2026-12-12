@@ -46,6 +46,15 @@ def _config(c, k, m, tmin, n, part):
         sys.exit(f"{part}: invalid degree-{m} census entry")
 
 
+def _unique_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key!r}")
+        obj[key] = value
+    return obj
+
+
 def _parts(n, tmin, nproc):
     seen = set()
     for p in range(nproc):
@@ -61,7 +70,8 @@ def _parts(n, tmin, nproc):
             if identity in seen:
                 sys.exit(f"duplicate census part: {part}")
             seen.add(identity)
-            data = json.loads(part.read_text(encoding="utf-8"))
+            data = json.loads(part.read_text(encoding="utf-8"),
+                              object_pairs_hook=_unique_object)
         except (OSError, ValueError, RecursionError) as error:
             sys.exit(f"cannot read {part}: {error}")
         if not isinstance(data, dict):

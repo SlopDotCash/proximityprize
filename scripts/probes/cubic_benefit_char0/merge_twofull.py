@@ -40,6 +40,15 @@ def _config(c, k, m, n, part):
         sys.exit(f"{part}: invalid degree-{m} census entry")
 
 
+def _unique_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate JSON key: {key!r}")
+        obj[key] = value
+    return obj
+
+
 def _parts(n, tmin, nproc):
     seen = set()
     for p in range(nproc):
@@ -55,7 +64,8 @@ def _parts(n, tmin, nproc):
             if identity in seen:
                 sys.exit(f"duplicate census part: {part}")
             seen.add(identity)
-            data = json.loads(part.read_text(encoding="utf-8"))
+            data = json.loads(part.read_text(encoding="utf-8"),
+                              object_pairs_hook=_unique_object)
         except (OSError, ValueError, RecursionError) as error:
             sys.exit(f"cannot read {part}: {error}")
         if not isinstance(data, dict):
@@ -70,6 +80,10 @@ def main(n, tmin, nproc):
         sys.exit("tmin must be between 0 and n")
     if nproc < 1:
         sys.exit("nproc must be positive: zero parts is an empty census, not a result")
+    output = Path(f"twofull_summary_n{n}.json")
+    if output.is_symlink() or (output.exists() and (
+            not output.is_file() or output.stat().st_nlink > 1)):
+        sys.exit(f"summary must be an unlinked regular file: {output}")
     allc = {}
     for part, d in _parts(n, tmin, nproc):
         for key, lst in d.items():
@@ -114,7 +128,7 @@ def main(n, tmin, nproc):
         print(f"  {label}: degrees m <= {mmax}: max two-full score (|A3|>={tmin}) {worstS} vs bound {Sbound}; "
               f"max two-full benefit {worstB} vs bound {Bbound}")
     try:
-        Path(f"twofull_summary_n{n}.json").write_text(
+        output.write_text(
             json.dumps({str(m): v for m, v in summary.items()}), encoding="utf-8")
     except OSError as error:
         sys.exit(f"cannot write twofull_summary_n{n}.json: {error}")

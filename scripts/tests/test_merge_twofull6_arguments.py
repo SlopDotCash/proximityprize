@@ -71,7 +71,7 @@ class MergeTwofull6Arguments(unittest.TestCase):
         raw_only_degree["stats"]["raw_by_m"]["6"] = {"3": 1}
         variants.append(raw_only_degree)
         with tempfile.TemporaryDirectory() as d:
-            for bad in ["{", "[]"] + [json.dumps(v) for v in variants]:
+            for bad in ["{", "[]", '{"stats":{},"stats":{"extended":1,"raw_by_m":{}}}'] + [json.dumps(v) for v in variants]:
                 with self.subTest(bad=bad[:60]):
                     (Path(d) / "twofull3_n64_t3_p0of1.json").write_text(
                         bad, encoding="utf-8")

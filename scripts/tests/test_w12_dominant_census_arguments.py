@@ -3,6 +3,7 @@
 Unknown arguments were ignored, and the census primes file _out_466_d4_structure.txt (absent from the repo) tracebacked with FileNotFoundError after the header printed; a short file would have produced a summary over fewer than the claimed 92 primes."""
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -24,14 +25,20 @@ class W12DominantCensusArguments(unittest.TestCase):
         self.assertIn("usage:", result.stderr)
         self.assertEqual(result.stdout, "")
 
-    def test_missing_census_file_refused_without_traceback(self):
-        if CENSUS.exists():
-            self.skipTest("census primes file present in this checkout")
-        result = self.run_probe()
-        self.assertNotEqual(result.returncode, 0, result.stdout)
-        self.assertNotIn("Traceback", result.stderr)
-        self.assertIn("_out_466_d4_structure.txt", result.stderr)
-        self.assertEqual(result.stdout, "")
+    def test_missing_and_invalid_census_data_refused_before_solver_import(self):
+        with tempfile.TemporaryDirectory() as directory:
+            script = Path(directory) / PROBE.name
+            script.write_bytes(PROBE.read_bytes())
+            census = script.with_name(CENSUS.name)
+            for payload in (None, b"\xff", b"1081153 1 1 x 1 1 1 end\n" * 92):
+                if payload is not None:
+                    census.write_bytes(payload)
+                result = subprocess.run([sys.executable, "-S", str(script)],
+                                        capture_output=True, text=True, timeout=60)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertIn(CENSUS.name, result.stderr)
+                self.assertEqual(result.stdout, "")
 
 
 if __name__ == "__main__":
