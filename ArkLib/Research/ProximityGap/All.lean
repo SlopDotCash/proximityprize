@@ -360,6 +360,8 @@ import ArkLib.Research.ProximityGap.Frontier.DiBenedettoBetaValidityWindow
 import ArkLib.Research.ProximityGap.Frontier.DiBenedettoFiniteNSavingBelow
 import ArkLib.Research.ProximityGap.Frontier.DiBenedettoSavingDecayRate
 import ArkLib.Research.ProximityGap.Frontier.DiBenedettoSavingTendsto
+import ArkLib.Research.ProximityGap.Frontier.DifferentialCuts
+import ArkLib.Research.ProximityGap.Frontier.DifferentialInfinity
 import ArkLib.Research.ProximityGap.Frontier.DilationDoublingLevelSet
 import ArkLib.Research.ProximityGap.Frontier.DilationDoublingMassHalf
 import ArkLib.Research.ProximityGap.Frontier.DilationDoublingMassNoCompose
@@ -942,6 +944,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticSlice
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticSliceContractions
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticTraceMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticTwist
+import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneDefect
 import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneEquality
 import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneSlack
 import ArkLib.Research.ProximityGap.Frontier.PaleyRankOneUnequal

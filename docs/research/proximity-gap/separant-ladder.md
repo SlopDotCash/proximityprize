@@ -305,8 +305,17 @@ The same fixed-offset device extends (1) of this note to $q>5$ by
 stopping the sum at index four. Keep the cost cutoff $c\le l$ and
 give the lifted coefficients the caps $12(l-c+K)(E,G)$. For $j\ge5$
 the quotient by the first six forms $C_0,\ldots,C_5$ is zero in these
-bidegrees for sufficiently large $K$. Indeed its dimension is the
-sixth difference of the same degree-five polynomial. At any fixed
+bidegrees for sufficiently large $K$. On the open of simultaneous
+nonvanishing above, six generic forms have common zero set of
+dimension at most one by the incidence bound. Each orbit of the
+two scaling parameters has dimension two. Indeed a nonzero $a$
+or $V_0$ forces the first parameter of a stabilizer to be one.
+A nonzero $b$ or $V_i$ with $i>0$ then leaves at most four choices
+for the other parameter. Finite stabilizers suffice. For example,
+the point with just $a=V_2=1$ nonzero has a sign stabilizer.
+Thus the common zero set misses this open. The same irrelevant
+ideal power argument as above now applies to the quotient itself,
+including the boundary $c=l$ because of $K$. At any fixed
 $q$ the earlier argument applies with this offset.
 
 [SeparantLadder.lean](../../../ArkLib/Research/ProximityGap/Frontier/SeparantLadder.lean)

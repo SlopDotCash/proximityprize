@@ -1,5 +1,24 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Limits of the invariant slice for lists
+
+* **A strict degree condition is needed.** Over $F(X)$ of
+  characteristic $p$, the curve $(x_0+Xx_1)^p=u^{p-1}x_1$ has
+  stable ideal under coefficient differentiation. At infinity
+  the prime $(u,x_0+Xx_1)$ has length $p$ and is unstable since
+  the derivative is $x_1$. The generic evaluation slice has
+  affine degree one. This is why the [invariant slice](differential-cuts.md#invariant-components)
+  requires degree strictly below $p$.
+* **The saving cannot simply be repeated.** In odd characteristic
+  the cone $x_1^2=4x_0x_2$ has degree two. Prescribing a generic
+  value and first derivative at $X$ gives one affine point since
+  $f'(X)^2=4x_2 f(X)$. The direction $(Z-X)^2$ is common to both
+  hyperplanes at infinity. The first generic slice need no longer
+  be stable.
+* **An adjacent cubic test fails.** The [eighth-rate quotient enclosure](eighth-cuts.md#summing-the-large-support)
+  has negative upper margin at 310,788,614 agreements. This only
+  rules out that fixed comparison.
+
 ## 2026-12-12 · Taylor gradients of regular list solutions
 
 * At a fixed centre the first four tail gradients can all vanish
@@ -8,6 +27,15 @@
   the rank identity. Conversely, a polynomial variation can survive
   at contact exactly $\Delta+4$. Both obstructions and the sharp
   family appear in [the contact proof](saturated-contact.md#3-two-limits-of-the-argument).
+## 2026-12-12 · Residual roots can coincide with Paley sites
+
+* **Pole cancellation can fail on the source.** At $p=29$ use
+  $A=\{0,1,2,3\}$ and $B=\{6,12,19,24\}$. The rank-one interpolant
+  has a double residual zero at $1$ and the mixed equation has residue
+  $13$ there. The [degree argument](paley-rank-one-defect.md#two-differential-equations)
+  charges these poles to the residual support. It uses cancellation
+  only away from that support.
+
 ## 2026-12-12 · A sharp unequal-side example
 
 * **The pole bound can be attained.** At $p=79$ and character order two,
