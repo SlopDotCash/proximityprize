@@ -628,9 +628,9 @@ theorem paperTranscriptVectorIOP_isSecureWithGap_of_complete_and_rbr {M : ℕ}
     {ε_rbr : (whirPaperTranscriptVectorSpec P d).ChallengeIdx → ℝ≥0}
     (hComplete :
       (paperTranscriptVectorIOP P d makeTranscript verify).perfectCompleteness
-        (pure ()) isEmptyElim completeRelation)
+        (pure ()) ⟨isEmptyElim⟩ completeRelation)
     (hRbr :
-      OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) isEmptyElim soundRelation
+      OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) ⟨isEmptyElim⟩ soundRelation
         (paperTranscriptOracleVerifier P d verify) ε_rbr) :
     VectorIOP.IsSecureWithGapAveraged completeRelation soundRelation ε_rbr
       (paperTranscriptVectorIOP P d makeTranscript verify) where

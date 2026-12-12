@@ -73,7 +73,7 @@ def whirVectorIOP_perfectCompleteness {F : Type} [Field F] [Fintype F] [Decidabl
     (P : Params ιs F) (d : ℕ) {m0 : ℕ} [ReedSolomon.Smooth (P.φ 0)]
     [Nonempty (ιs 0)] :
     Prop :=
-  (whirVectorIOP P d).perfectCompleteness (pure ()) isEmptyElim
+  (whirVectorIOP P d).perfectCompleteness (pure ()) ⟨isEmptyElim⟩
     (whirRelation m0 (P.φ 0) 0)
 
 /-- Round-by-round knowledge soundness of the placeholder `whirVectorIOP` at budget `εRbr`.  This
@@ -88,7 +88,7 @@ def whirVectorIOP_rbrKnowledgeSoundness {F : Type} [Field F] [Fintype F] [Decida
     [Nonempty (ιs 0)] (δ : ℝ≥0)
     (εRbr : (whirPaperTranscriptVectorSpec P d).ChallengeIdx → ℝ≥0) :
     Prop :=
-  OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) isEmptyElim
+  OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) ⟨isEmptyElim⟩
     (whirRelation m0 (P.φ 0) δ)
       (OracleProof.toOracleVerifier (whirVectorIOP P d)) εRbr
 
