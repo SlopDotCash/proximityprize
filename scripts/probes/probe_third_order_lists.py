@@ -181,9 +181,24 @@ def check(table, budget, label):
 
 if __name__ == "__main__":
     import sys
-    if len(sys.argv) > 1 and sys.argv[1] == "--search":
+    if len(sys.argv) > 1 and sys.argv[1] != "--search":
+        sys.exit("usage: probe_third_order_lists.py [--search RATE MLO MHI WLO WHI (bls|LOG2BUDGET)]")
+    if len(sys.argv) > 1:
         # e.g. --search 2 84 95 44 60 bls : rate, m range, W range, budget (bls or 127)
+        if len(sys.argv) != 8:
+            sys.exit("usage: probe_third_order_lists.py --search RATE MLO MHI WLO WHI (bls|LOG2BUDGET)")
         rate, mlo, mhi, wlo, whi = map(int, sys.argv[2:7])
+        # A reversed range scanned nothing and exited 0, indistinguishable
+        # from "no certificate in range"; a negative budget exponent made
+        # the budget a fraction and likewise reported nothing.
+        if rate not in (2, 4, 8, 16):
+            sys.exit("rate must be one of 2, 4, 8, 16")
+        if mlo < 1 or mlo > mhi:
+            sys.exit("m range must satisfy 1 <= MLO <= MHI")
+        if wlo < 0 or wlo > whi:
+            sys.exit("W range must satisfy 0 <= WLO <= WHI")
+        if sys.argv[7] != "bls" and int(sys.argv[7]) < 0:
+            sys.exit("budget exponent must be non-negative")
         budget = B_BLS if sys.argv[7] == "bls" else 2 ** int(sys.argv[7])
         k = n // rate
         found = []
