@@ -110,6 +110,15 @@ def scaffold_key(key: str, entry: dict[str, object], *, force: bool = False) -> 
     paper_path, metadata_path = scaffold_paths(key)
     written: list[Path] = []
 
+    for path in (paper_path, metadata_path):
+        if path.exists() and not path.is_file():
+            # A directory (or other non-file) squatting on the path is
+            # not an existing page: exists() alone skipped it silently,
+            # so the page stayed missing on every rerun while the CLI
+            # reported "Already present".
+            raise FileExistsError(
+                f"Refusing to scaffold over non-file path: {path}"
+            )
     if force or not paper_path.exists():
         write_if_allowed(paper_path, build_paper_template(key, entry), force)
         written.append(paper_path)
@@ -139,7 +148,13 @@ def scaffold_missing(keys: list[str], entries: dict[str, dict[str, object]]) -> 
                 file=sys.stderr,
             )
             continue
-        written.extend(scaffold_key(key, entries[key]))
+        try:
+            written.extend(scaffold_key(key, entries[key]))
+        except (FileExistsError, NotADirectoryError) as exc:
+            # Same reasoning as the unsafe-key skip: one squatted path
+            # must not abort scaffolding for every later key.
+            print(f"Skipping {key!r}: {exc}", file=sys.stderr)
+            continue
     return written
 
 
