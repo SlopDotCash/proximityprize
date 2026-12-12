@@ -185,10 +185,14 @@ def uniform(D, A, profile):
     surplus = size - n * ((H + 1) * R - S)
     assert surplus > 0
 
-    def strip(x, y, z, r, eta):
+    def strip(x, y, z, r, eta, *, lower=None):
+        # A refined partition may start between two multiples of D.
+        if lower is None:
+            lower = r * D
+        assert lower >= 4 * D
         loss = 0
         for i in range(1, min(H // x, V // y, W // z) + 1):
-            v = min(V - i * y, (m * A - 1 - i * r * D - (i - 1) * eta) // D)
+            v = min(V - i * y, (m * A - 1 - i * lower - (i - 1) * eta) // D)
             if v < 0:
                 break
             loss += eta * population(H - i * x, v, W - i * z)
@@ -332,11 +336,11 @@ def profiles(rate, D, A):
     )
 
 
-def check(rate, A):
+def check(rate, A, *, choose=profiles, removal=price, local_cut=adaptive, exclude_reserved=False):
     k = n // rate
     D, gamma = k - 1, A - k + 1
     assert k < A < n
-    middle, terminal, standard, extra = profiles(rate, D, A)
+    middle, terminal, standard, extra = choose(rate, D, A)
     bills, strips, judgements = {}, [], []
     print("rate", rate, "agreements", A)
     for name, (profile, corners) in standard.items():
@@ -348,7 +352,7 @@ def check(rate, A):
             bills["exceptional"] = exceptional(k, A, base)
             continue
         body = {"early": base, "mid": middle}.get(name, terminal)
-        bills[name] = price(k, A, caps, body)
+        bills[name] = removal(k, A, caps, body)
         if name == "early" or (name == "mid" and rate != 4):
             x, y, z = middle if name == "early" else terminal
             j = (z + 1) // 3
@@ -364,7 +368,7 @@ def check(rate, A):
         if rate == 16 and row[2] == 18:
             assert row[3] == 7 and row[5] < 19 * D
             body = (1300, 18, 12)
-        bills[f"adaptive{j}"] = adaptive(k, A, body, row, rate == 4 and row[2] == 10)
+        bills[f"adaptive{j}"] = local_cut(k, A, body, row, rate == 4 and row[2] == 10)
 
     def intervals(roles, h, d, w, use_adaptive):
         # A narrow eta test is valid up to 4D+3*eta+2, inclusively.
@@ -406,6 +410,10 @@ def check(rate, A):
         for d in range((w + 2) // 3, terminal[1] + 1):
             for h in range(d, terminal[0] + 1):
                 total += 1
+                # In the complementary quarter case these survivors have
+                # already been covered by a separate, tighter removal bill.
+                if exclude_reserved and rate == 4 and w == 4 and d >= 10 and h >= 146:
+                    continue
                 if intervals({"short", "tall"}, h, d, w, True):
                     assert w > final_w - 3
                     continue
