@@ -6,6 +6,7 @@ Authors: ArkLib Contributors
 
 import ArkLib.OracleReduction.FiatShamir.HVZKKernelInfra
 import ArkLib.OracleReduction.FiatShamir.HVZKLazyVerifier
+import ArkLib.ToVCVio.Lemmas
 
 /-!
 # Per-state lazy coupling: assembly of the verifier leg (G3 + G4) (#116)
