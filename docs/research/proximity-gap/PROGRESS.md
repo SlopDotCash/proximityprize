@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Uncovered sites in Grand MCA.**
+[Interpolation outside the rich cores](mca-uncovered.md) raises
+the written second-prime first-failure floors at half and quarter
+rate to **313,965,901** and **535,815,532**. The integer verifier
+checks 582 intervals including 779,418 endpoints. Lean checks the
+weighted miss count and the final algebraic allocation. The graph
+geometry and its application to the event remain written.
+
 **2026-12-12 · List thresholds on short grids.**
 [Exchanging three marked hits](exchanged-hits.md) gives exact first
 failures at all four rates on larger prime-field budget intervals at
