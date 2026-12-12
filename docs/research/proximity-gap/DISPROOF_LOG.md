@@ -1,5 +1,40 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Two regular factors at the same witness
+
+In [the half-rate division argument](mca-pooled-degrees.md), replacing
+regularity of a product by regularity of its individual factors
+fails. On any $A$ sites let $Q$ be their monic locator and take the
+received pair $(0,X^k)$ with label zero and message zero. The pair is
+nonjoint there by degree. Put $W=U_0-X^k Z$ and
+$F_i=Q^{i+1}(W/Q)^{(i)}$ using the formal total derivative.
+Then $F_3$ and $F_3+QF_2$ are distinct linear jet equations over the
+function field. Both have last partial $Q^3$ and vanish on this
+witness. At a marked site the chart gives $W(X+u)$ divisible by
+$u+T$ after completing its third jet by an integral fourth term,
+since its third-order Taylor polynomial at $-T$ vanishes modulo $T^4$.
+Thus $W(X+u)/Q(X+u)$ has integral jets after cancellation, and both
+equations have chart order at least four. Both weights are at most
+$3A+D$ by the quotient rule. Yet the product separant vanishes there
+and the contact sum is at least $8A>2(3A+D)+A-D$. This refutes the
+weaker regularity test. The proof uses the current product separant.
+## 2026-12-12 · A four-row height bound fails under duplication
+
+In the [large-height divisor argument](paley-divisor-lists.md#removing-the-height-restriction),
+four rows do not suffice. After normalization, elliptic duplication
+moves one column through unbounded heights in one rational square
+class. Generic fixed coordinates avoid any proposed proper exception
+apart from finitely many iterates. The actual proof takes six rows
+and six columns, where the positive height coefficient applies.
+## 2026-12-12 · Three boundary checks at half rate
+
+The [new primary](repriced-half.md) fails strict comparison at
+723,108,066 agreements. The [deletion tests](residual-deletions.md)
+require all integer contacts. At degree 13 and weight 14 the apparent
+grade-64 failure cannot occur since grade $5d-1$ is impossible.
+Finally [pairing generators](sixteen-base.md) at unrestricted degree
+17 still costs more than the minimum sponsor budget.
+
 ## 2026-12-12 · The ordinary multiplier count at degree six
 
 For the [half-rate block comparison](mca-block-intersection.md#linear-derivative-b6)

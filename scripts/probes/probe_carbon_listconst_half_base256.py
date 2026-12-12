@@ -1,5 +1,9 @@
 """Verify the depth-6 (M=256) and depth-8 (M=1024) uniform signature counts and 5-point DP windows."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 
 def poly_mul(a, b):
     res = [0] * (len(a) + len(b) - 1)

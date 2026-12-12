@@ -661,6 +661,61 @@ class _FlowCollection:
         return None
 
 
+def _yaml_tab_outside_quotes(
+    line: str,
+    quote: str | None,
+    flow: _FlowCollection | None,
+    plain: bool,
+) -> bool:
+    """Find tabs that PyYAML rejects as token separators.
+
+    A quote can start a scalar after a key, item marker or property, but
+    never partway through a plain scalar, even after a space. A comment
+    can start after a complete token or a space, not in a URL fragment.
+    """
+    in_flow = flow is not None
+    if flow is not None:
+        # A plain item may continue on a new line. A property on its
+        # own still permits a quoted item on the following line.
+        plain = not flow.after_value and any(
+            token != "?" and not _is_flow_prefix_token(token)
+            for token in flow.segment.split()
+        )
+    index = 0
+    while index < len(line):
+        if quote is not None:
+            closing = _quote_close_index(line, quote, index)
+            if closing == -1:
+                return False
+            index = closing + 1
+            quote = None
+            plain = False
+            continue
+        char = line[index]
+        following = line[index + 1 : index + 2]
+        if char == "\t":
+            return True
+        if char == "#" and (not plain or index == 0 or line[index - 1] == " "):
+            return False
+        if in_flow and char in "[],{}":
+            plain = False
+        elif char == ":" and (following == " " or (in_flow and not plain)):
+            plain = False
+        elif not plain and char != " ":
+            if char in "\"'":
+                quote = char
+            elif char in "[{":
+                in_flow = True
+            elif char in "&!":
+                # Skip the tag or anchor, stopping before any separator.
+                while index + 1 < len(line) and not line[index + 1].isspace():
+                    index += 1
+            elif char not in "-?" or following != " ":
+                plain = True
+        index += 1
+    return False
+
+
 def _block_content_indent(
     lines: list[str], index: int, parent: int, indicators: str
 ) -> int:
@@ -690,13 +745,16 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
     pending_indent: int | None = None
     plain_indent: int | None = None
     flow: _FlowCollection | None = None
+    tab_error: str | None = None
 
     def scan_flow(text: str, number: int) -> None:
         nonlocal flow
         if flow is None:
             flow = _FlowCollection(number)
         error = flow.scan(text)
-        if error:
+        # A tab after a second mapping colon triggers both checks. Keep
+        # scanning to update the nesting state, but report the line once.
+        if error and not tab_error:
             errors.append(f"{error} in {path.relative_to(REPO_ROOT)}:{number}")
         if error or not flow.stack:
             flow = None
@@ -716,21 +774,29 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
         return True
 
     for line_number, line in enumerate(lines, 1):
-        if quote is not None:
-            # Continuation of a multi-line quoted scalar: scalar
-            # content, not a plain scalar field, however it reads.
-            if _quote_close_index(line, quote, 0) != -1:
-                quote = None
-            continue
         text = line.lstrip(" ")
         indent = len(line) - len(text)
         if block_indent is not None:
             if not text or indent >= block_indent:
                 continue
             block_indent = None
-        if text.startswith("\t") and not (flow is not None and flow.quote is not None):
-            rel_path = path.relative_to(REPO_ROOT)
-            errors.append(f"Tab indentation in YAML in {rel_path}:{line_number}")
+        tab_error = None
+        if "\t" in line:
+            active_quote = flow.quote if flow is not None else quote
+            plain = plain_indent is not None and indent > plain_indent
+            if text.startswith("\t") and active_quote is None:
+                tab_error = "Tab indentation"
+            elif _yaml_tab_outside_quotes(line, active_quote, flow, plain):
+                tab_error = "Tab character"
+            if tab_error:
+                rel_path = path.relative_to(REPO_ROOT)
+                errors.append(f"{tab_error} in YAML in {rel_path}:{line_number}")
+        if quote is not None:
+            # Continuation of a multi-line quoted scalar: scalar
+            # content, not a plain scalar field, however it reads.
+            if _quote_close_index(line, quote, 0) != -1:
+                quote = None
+            continue
         if flow is not None:
             scan_flow(line, line_number)
             continue
@@ -756,11 +822,7 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
                 # at the key's own indent (including one aligned under
                 # a sequence item's first key) ends the scalar instead.
                 continuation = strip_yaml_comment(stripped)
-                if (
-                    ": " in continuation
-                    or ":\t" in continuation
-                    or continuation.endswith(":")
-                ):
+                if not tab_error and (": " in continuation or continuation.endswith(":")):
                     rel_path = path.relative_to(REPO_ROOT)
                     errors.append(
                         f"Unquoted YAML scalar with ': ' or trailing ':' "
@@ -847,8 +909,8 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
             continue
         # A plain scalar cannot end in ':' or contain a colon followed
         # by whitespace. Foo:Bar, URLs and times remain plain scalars.
-        bad = ": " in value or ":\t" in value or value.endswith(":")
-        if bad:
+        # A colon followed by a tab is already reported as a tab error.
+        if not tab_error and (": " in value or value.endswith(":")):
             rel_path = path.relative_to(REPO_ROOT)
             errors.append(
                 f"Unquoted YAML scalar with ': ' or trailing ':' "

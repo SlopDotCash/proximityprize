@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Lightweight (<1s) integer verification probe for CarbonMCAGenCurveIntervals."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction
 import math
 

@@ -835,6 +835,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaPoleFailure
 import ArkLib.Research.ProximityGap.Frontier.McaPoleMass
 import ArkLib.Research.ProximityGap.Frontier.McaPolePatterns
 import ArkLib.Research.ProximityGap.Frontier.McaPoleProduction
+import ArkLib.Research.ProximityGap.Frontier.McaPooledDegrees
 import ArkLib.Research.ProximityGap.Frontier.McaQuarticFibers
 import ArkLib.Research.ProximityGap.Frontier.McaQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaQuotientBudget
@@ -856,6 +857,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaThirdTangent
 import ArkLib.Research.ProximityGap.Frontier.McaUncovered
 import ArkLib.Research.ProximityGap.Frontier.McaVariationBudget
 import ArkLib.Research.ProximityGap.Frontier.MinimumNormHits
+import ArkLib.Research.ProximityGap.Frontier.MixedContactDefect
 import ArkLib.Research.ProximityGap.Frontier.MixedInclusionOmissionJohnson
 import ArkLib.Research.ProximityGap.Frontier.MixedJetDescent
 import ArkLib.Research.ProximityGap.Frontier.MixedSlopeBudget
@@ -1035,6 +1037,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyMixedWronskian
 import ArkLib.Research.ProximityGap.Frontier.PaleyOddBoundary
 import ArkLib.Research.ProximityGap.Frontier.PaleyOddDirections
 import ArkLib.Research.ProximityGap.Frontier.PaleyOneRow
+import ArkLib.Research.ProximityGap.Frontier.PaleyPackedFields
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairDeterminants
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedArrangement
@@ -1121,6 +1124,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyTranslationEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyTwistEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyTwistGrid
 import ArkLib.Research.ProximityGap.Frontier.PaleyVirtualSign
+import ArkLib.Research.ProximityGap.Frontier.PaleyWalkWitness
 import ArkLib.Research.ProximityGap.Frontier.PaleyWeightedTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyWorstShiftFloor
 import ArkLib.Research.ProximityGap.Frontier.PartitionOriginCertificate

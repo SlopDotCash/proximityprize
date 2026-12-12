@@ -32,6 +32,51 @@ give a deterministic example and limits of the averaged pair argument.
 General sparse Paley discrepancy
 remains open.
 
+**2026-12-12 · Paley cycles through a reversible walk.**
+The [walk construction](paley-walk-witness.md) gives a conditional
+$O(m^{-2+\eta})$ bound on four-distinct-label square tests on
+a bias-preserving restriction, for any fixed $\eta>0$. It permits
+arbitrary slot factors over a common polynomial-degree field. For
+larger balanced even grids the leading term is explained by paired
+samples. Lean checks eight finite estimates. The arithmetic argument
+uses rational truncated Vojta. Cancellation on the complement of
+these tests remains open.
+
+**2026-12-12 · Repriced half-rate supports and contact losses.**
+The [combined arithmetic](repriced-half.md) raises the written
+half-rate first-failure floor by 36,933 to **350,633,758** at
+$n=2^{30}$ on all injective prime-field grids with $p\ge P_{\rm BLS}$
+and positive width. The other three intervals are unchanged.
+
+At 722 million agreements the [active factors](active-products.md)
+have last degree at most three in aggregate. Two separate refinements
+are [deletions by weight](residual-deletions.md) and
+[charging misses at high contact](mixed-contact-defect.md).
+Lean checks the integer losses and the numerical implications given
+the local and layer estimates. [Pairing Taylor generators](sixteen-base.md)
+also lowers several isolated charges. At the opposite end of the gap,
+[paired half-fibres](coupled-half-fibres.md) require at least 47
+high-rank fibres for an overflow at 549,453,955 BLS agreements.
+The unrestricted first failure remains open.
+
+**2026-12-12 · One degree allowance for the half-rate MCA factors.**
+At $n=2^{30}$ on any injective grid, $p\ge P_{\rm BLS}$ and every
+positive width, [the rescaled second jet and shared degree bound](mca-pooled-degrees.md)
+give a written first-failure floor of **342,275,866**, up by 4,041.
+The mixed primary and all twelve signed comparisons pass at
+731,465,959 agreements. Lean checks the algebra and final price
+implications. The matching failure is open.
+
+**2026-12-12 · Paley products in one field of polynomial degree.**
+Under rational truncated Vojta, [packing disjoint configurations](paley-packed-fields.md)
+gives $O(m^{-s})$ for $2s$ by $2t$ samples, $s\le t$, on a
+bias-preserving restriction, uniformly over lifts, fields of any
+fixed polynomial degree bound and sample-dependent corrections of
+fixed polynomial squarefree part. [Marked paths](paley-marked-paths.md)
+save an additional power on four distinct sites. Nine finite Lean
+lemmas and an exhaustive boundary check support the written proof.
+The original-prime discrepancy bound remains open.
+
 **2026-12-12 · Second named quarter-rate list ceiling down by 361.**
 A [six-anchor witness](quarter-six-anchors.md) gives 2,147,487,650
 distinct words at **771,741,023** errors. All 15 pair counts and

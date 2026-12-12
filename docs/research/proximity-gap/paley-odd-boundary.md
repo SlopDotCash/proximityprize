@@ -214,6 +214,10 @@ using $k\le d\le2t$ and $t\ge2$. Summing proves (1).
 
 ## The obstruction at the original prime
 
+For a stronger restriction see [packing across disjoint grids](paley-packed-fields.md).
+It removes the factor $D$ in (5) for arbitrary fixed polynomial
+degree bounds and allows unequal even sample sizes.
+
 For every number field $K$ of degree $D$ the kernel on rational
 square classes has size at most $D$. Indeed $j$ independent classes
 in the kernel generate, by adjoining their square roots, a subfield

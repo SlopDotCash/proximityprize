@@ -550,6 +550,36 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [The conditional signed bound](paley-divisor-lists.md) passes the counting threshold at four sites and reaches every fixed exponent below $24/5$. It applies to arbitrary fixed lifts by covering low configurations with a small number of charts and partitioning the vertex sets. Controlling the signed contribution from the complementary large corrections would still be necessary.
 
+### 83. Pack relations before counting the exceptional labels
+
+**Proposal.** Avoid summing one bound per kernel class. Apply the
+truncated height inequality to the product of disjoint witnesses.
+One prime can then pay for only one crossing, even on this product.
+Use the resulting restriction on short relations to find a small
+set of labels meeting all witnesses. Control the cost of deleting
+these labels by counting pairs of successful tests.
+
+**Outcome.** [Packing](paley-packed-fields.md) removes the degree
+factor for any fixed polynomial bound on the degree. Ordering common
+neighbors by cross-ratio height gives a [24-label configuration](paley-marked-paths.md)
+that separates genuine four-site events from repetitions. A large
+bias would survive both exclusions.
+
+### 84. Let the paths get longer
+
+**Proposal.** Pick a time scale where a stationary random walk
+gains little conditional entropy. This makes the interior of a path
+unlikely to meet a short list chosen from its endpoints. Route a
+subdivision through disjoint labels and place its core at a window
+of maximum cross-ratio height.
+
+**Outcome.** The [routed witness](paley-walk-witness.md) nearly
+squares the saving on four distinct labels. It also rules out a
+large class of explanations with arbitrary multiplicative vertex
+factors. The argument sees a bounded kernel of rational classes
+becoming squares in a single field. A modular square at the
+given prime carries no such constraint.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

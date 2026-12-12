@@ -43,7 +43,12 @@ hits](moving-conormals.md) and [varying interpolation nodes](moving-secants.md)
 exclude all supports through orders 51, 90, 126 and 279 on suitable
 words. [Projecting the tangent directions](varying-secants.md) extends
 those exclusions to orders 52, 92, 127 and 280. A separate [fibre rank bound](fibre-difference-rank.md) counts
-actual solutions when enough projections have low rank.
+actual solutions when enough projections have low rank. [Pairing half-fibres](coupled-half-fibres.md)
+strengthens the BLS conclusion to 47 fibres. At 722 million agreements,
+[active-product bounds](active-products.md) can be followed by
+[high-site tests](mixed-contact-defect.md). A separate [deletion schedule](residual-deletions.md)
+leaves weights 7 through 15. [Taylor generator pairs](sixteen-base.md)
+reduce several isolated counts.
 [Higher anchor moments](higher-anchor-moments.md)
 give a separate necessary condition for a list exceeding the budget.
 
@@ -170,7 +175,7 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,596,825 | 524,287,967 |
+| 1/2 | 350,633,758 | 524,287,967 |
 | 1/4 | 599,660,971 | 794,820,609 |
 | 1/8 | 763,069,667 | 931,135,489 |
 | 1/16 | 869,444,372 | 1,002,438,657 |
@@ -195,7 +200,9 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-At half rate [signed quotient cuts](signed-half.md) use the [weighted curvature estimate](weighted-curvature.md).
+At half rate [repricing the supports](repriced-half.md) combines the
+[degree-seventeen estimate](seventeen-linear.md) with [signed quotient cuts](signed-half.md)
+and the [weighted curvature estimate](weighted-curvature.md).
 Earlier [Hermite interpolation and separate population charges](hermite-half.md)
 combine with [degree-specific prices](degree-prices-half.md).
 [Direct contact prices](priced-half.md) remove every
@@ -288,7 +295,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350596825,524287870]$. A candidate first failure $e$ still requires
+$[350633758,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not

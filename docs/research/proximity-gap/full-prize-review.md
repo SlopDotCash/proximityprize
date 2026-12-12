@@ -18,10 +18,16 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 342,271,825 | 520,093,677 | 520,093,638 |
+| 1/2 | 342,275,866 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,098,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,506,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 859,957,825 | 1,000,341,505 | 1,000,341,505 |
+
+The [half-rate degree calculation](mca-pooled-degrees.md) increases the
+first-failure floor by 4,041 using the second derivative multiplied by
+the separant and a single allowance across successive factor removals.
+The result holds on arbitrary injective grids at this length. Lean
+checks selected algebra and counting implications.
 
 The [half-rate pole construction](mca-pole.md) places the common zeros
 above one and assigns extra agreements above minus one.
