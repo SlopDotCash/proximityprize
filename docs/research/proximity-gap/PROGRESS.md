@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Site-dependent interpolation for Grand MCA.**
+[Local orders adapted to factor contact](mca-adaptive-contact.md)
+raise the written first-failure floors to **587,310,557 / 750,578,046 /
+858,930,610** at rates 1/4, 1/8 and 1/16 on every injective grid of
+length $2^{30}$ over primes at least the BLS scalar prime. The
+[Lean proof](../../../ArkLib/Research/ProximityGap/Frontier/McaAdaptiveContact.lean)
+covers the truncation sum, the quotient argument with varying image spaces
+and final integer budgets. The degree counts and transfer to MCA remain
+written results with external arithmetic checks.
+
 **2026-12-12 · Taylor ranks and the last factor in a list.**
 [Clipping the support](clipped-terminal.md), [sharing exceptional
 weight](conditional-eighth.md) and [keeping the last degree](last-degree-caps.md)
@@ -457,6 +467,7 @@ At the second production prime and length $2^{30}$, the written lower bounds on 
 | Paley signs after changing chart | For a fixed rational test with a mixed odd factor whose zero set moves under projectivities, the mean fourth power of the normalized weighted sum over charts is $O(1/n+1/\sqrt p)$ at minimum input size $n$. The weights may depend on the chart. The original difference is invariant up to vertex signs. The proof is written, with a finite translated-array theorem in Lean. | [Proof and obstruction](paley-rational-amplification.md) · [Nonlinear maps and higher moments](paley-rational-families.md) · [Adaptive trace](../../../ArkLib/Research/ProximityGap/Frontier/PaleyAdaptiveTrace.lean) · [Translated arrays](../../../ArkLib/Research/ProximityGap/Frontier/PaleyTranslatedArrays.lean) |
 | Paley minors and extremal sets | At size $n\sim\sqrt p$ for $p\equiv1\bmod4$, the singular proportion is at most $0.738152+o(1)$. A clique of size $n\ge6$ satisfies $2n^2-n+10\le p$. For $p\equiv3\bmod4$ the singular proportion has a positive lower bound if $n/\sqrt p\to c>\sqrt2$. These are written deductions with selected Lean lemmas. | [Sorted responses](paley-prefix-operator.md) · [Residual jets](paley-clique-residual-jets.md) · [Odd coefficients](paley-clique-odd-jets.md) · [Last three cases](paley-clique-short-quotient.md) · [Tournament cuts](paley-tournament-cuts.md) |
 | Odd projections and quadratic residue codes | The written binary distance bound is $(d+1)^2\ge2p+2$ for prime lengths $p\equiv\pm1\bmod8$, with [equality exactly at $7,17,31,71$](paley-odd-equality.md). For linear quaternary codes at $p\equiv\pm3\bmod8$ the [sharpened bound](paley-different-colors.md) is $(d+1)^2\ge3p+3$ except at $3,5,13$. These give bounds for the local minimum degree of Paley graphs. | [Proof and finite checks](paley-local-degree.md) |
+| Signed Paley correlations from global factors | A written identity splits the ordered determinant into two factors. Their two vanishing orders on an exterior fiber are triangular numbers whose difference determines the signed Gram entry up to an explicit character twist. Lean verifies the interpolation and common-sign implication from the parity checks. | [Signed fibers](paley-signed-fiber.md) |
 | Recovering Paley correlations on a prescribed square | For disjoint sources and targets of comparable size $p^\beta$, $0<\beta<1/5$, all contacts outside the distinct target pairs determine the two-block determinant up to scalar for large primes. A bound on the recovered orders remains open. Lean checks Frobenius permutation from both interpolation kernels. | [Companion and erasure proof](paley-jet-companion.md) |
 | Paley on arbitrary projective sources | Two complementary determinants meet only at rational squarefree quadratic forms with absolute character sum at least three. The written proof gives exact local lengths and a curve estimate. Lean verifies the polygon areas and both totals given the moment inputs. The bound on a sparse Cartesian family remains insufficient. | [Complementary determinants](paley-jet-area.md) |
 | Paley with number-field boxes | For balanced boxes from a fixed integral basis, the written product threshold is $mn\ge p^{1/2+\epsilon}$ against any polynomial-size partner. Varying fields and unequal lengths have an explicit multiplication-matrix cost. Lean verifies the two trace and reduction identities. | [Number-field packing](paley-field-packing.md) |

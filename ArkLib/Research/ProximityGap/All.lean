@@ -743,6 +743,7 @@ import ArkLib.Research.ProximityGap.Frontier.MGFToConvergenceHub
 import ArkLib.Research.ProximityGap.Frontier.ManyHeadLocatorMass
 import ArkLib.Research.ProximityGap.Frontier.ManyLineGridPhase
 import ArkLib.Research.ProximityGap.Frontier.MaximalSecantCore
+import ArkLib.Research.ProximityGap.Frontier.McaAdaptiveContact
 import ArkLib.Research.ProximityGap.Frontier.McaAdjacentTriangles
 import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
@@ -909,6 +910,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyShiftListRecovery
 import ArkLib.Research.ProximityGap.Frontier.PaleyShiftMultiplicityBudget
 import ArkLib.Research.ProximityGap.Frontier.PaleyShiftRank
 import ArkLib.Research.ProximityGap.Frontier.PaleySignedFactorization
+import ArkLib.Research.ProximityGap.Frontier.PaleySignedFiber
 import ArkLib.Research.ProximityGap.Frontier.PaleySignedHankelDegree
 import ArkLib.Research.ProximityGap.Frontier.PaleySignedSquareRoot
 import ArkLib.Research.ProximityGap.Frontier.PaleySingleSizeQuadratic

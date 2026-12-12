@@ -56,6 +56,18 @@
 
 ## 2026-12-12 · Grand MCA
 
+* **Reducing the agreement count by one breaks these adaptive profiles.**
+  The [adaptive contact tests](mca-adaptive-contact.md) give positive
+  margins at the three certified counts. Keeping the profile recipes
+  fixed and testing one fewer agreement, inequality (2) fails at
+  quarter rate for $(h,w,g,\delta)=(146,4,6,5A+D)$ with slope 71640,
+  at eighth rate for $(280,5,5,12D)$ with slope 1157, and at sixteenth
+  rate for $(366,7,6,18D)$ with slope 6648. The
+  [verifier](../../../scripts/probes/probe_mca_adaptive_contact.py)
+  evaluates these negative margins directly. This refutes those
+  particular sufficient inequalities only. It gives no bad-label
+  construction or obstruction to changing the intervals or slopes.
+
 * **The equation and its highest partial alone do not preserve hits.**
   In characteristic zero take $D=4$, sites 1 through 9 and received lines
   zero except $L_9=Z$. Put $g=\prod_{i=1}^8(X-i)$ and
