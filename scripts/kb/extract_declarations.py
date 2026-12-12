@@ -80,7 +80,7 @@ DECL_KINDS = (
 # `scripts/forbidden_tokens.py`) rather than letting a plain identifier
 # swallow dots: otherwise `«foo».bar` would capture only `«foo»` and
 # `Foo.«public»` would capture `Foo.` with a literal trailing dot.
-_DECL_COMP_RE = r"(?:[A-Za-z_][\w']*|[^\W\d_][\w']*|«[^»]+»)"
+_DECL_COMP_RE = r"(?:[A-Za-z_][\w'!?]*|[^\W\d_][\w'!?]*|«[^»]+»)"
 DECL_NAME_RE = _DECL_COMP_RE + r"(?:\." + _DECL_COMP_RE + r")*"
 DECL_RE = re.compile(
     r"""^
@@ -90,7 +90,7 @@ DECL_RE = re.compile(
          |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
         (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
                  |instance|class|opaque|axiom)
-        (?![A-Za-z0-9_'])
+        (?![A-Za-z0-9_'!?])
         (?:\s+(?P<name>"""
     + DECL_NAME_RE
     + r"""))?
@@ -107,7 +107,7 @@ WRAPPED_NAME_RE = re.compile(r"^\s*(?P<name>" + DECL_NAME_RE + r")(?P<tail>.*)$"
 # `scripts/forbidden_tokens.py`, but in this module's broader identifier
 # model (any Unicode letter, as in #889 — e.g. `𝒟_Σ`, whose `Σ` Lean's
 # `isIdRest` excludes), so `«𝒟_Σ»` still records as `𝒟_Σ`.
-_PLAIN_IDENT_RE = re.compile(r"(?:[A-Za-z_][\w']*|[^\W\d_][\w']*)")
+_PLAIN_IDENT_RE = re.compile(r"(?:[A-Za-z_][\w'!?]*|[^\W\d_][\w'!?]*)")
 
 
 def _unquote_name(name: str) -> str:
