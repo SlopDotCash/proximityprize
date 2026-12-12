@@ -30,7 +30,7 @@ AXIOM_REPORT_SEPARATOR = re.compile(r"«[^»]*»|[,\]]")
 # (missing colon or brackets, e.g. a truncated report) must fail closed
 # instead of matching nothing and passing unaudited.
 AXIOM_REPORT_LIKE = re.compile(
-    r"'(?:«[^»]*»|[^\n'])+' \s*depends\s+on\s+axioms(?!\s*:\s*\[)"
+    r"'(?:«[^»]*»|[^\n'])+'\s+depends\s+on\s+axioms(?!\s*:\s*\[)"
 )
 AXIOM_NAME = re.compile(NAME)
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
