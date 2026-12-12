@@ -761,6 +761,7 @@ import ArkLib.Research.ProximityGap.Frontier.MobiusSubgroupBound
 import ArkLib.Research.ProximityGap.Frontier.ModularResultantMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.MomentFullEnergyDeepNoGo
 import ArkLib.Research.ProximityGap.Frontier.MomentMethodPrizeDepthNoGo
+import ArkLib.Research.ProximityGap.Frontier.MongePlanes
 import ArkLib.Research.ProximityGap.Frontier.MonicRawPolynomialQuotient
 import ArkLib.Research.ProximityGap.Frontier.MovingCubicVanishingBranch
 import ArkLib.Research.ProximityGap.Frontier.Mu128ExceptionalTriple
@@ -1279,6 +1280,7 @@ import ArkLib.Research.ProximityGap.Frontier.SeparateDegrees
 import ArkLib.Research.ProximityGap.Frontier.SepticPrizeFailure
 import ArkLib.Research.ProximityGap.Frontier.SevenSiteTransfer
 import ArkLib.Research.ProximityGap.Frontier.ShallowDiagonalRouteNonReach
+import ArkLib.Research.ProximityGap.Frontier.SharedContact
 import ArkLib.Research.ProximityGap.Frontier.SharedFactorDegrees
 import ArkLib.Research.ProximityGap.Frontier.SharedLocatorListIncidences
 import ArkLib.Research.ProximityGap.Frontier.SharedSiteListBound
