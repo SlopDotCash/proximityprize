@@ -213,37 +213,25 @@ theorem normQ_aeval_eq_prod (k : ℕ) (PQ : ℚ[X]) :
 
 /-! ## §4  The resultant as the same product -/
 
+private theorem cast_resultant_eq_prod {E : Type} [Field E] [IsAlgClosed E]
+    (φ : ℤ →+* E) (f g : ℤ[X]) (m : ℕ) (hm : f.natDegree = m) (hf : f.Monic) :
+    φ (resultant f g m g.natDegree) =
+      ((f.map φ).roots.map (g.map φ).eval).prod := by
+  have h := resultant_eq_prod_eval (f.map φ) (g.map φ) g.natDegree
+    natDegree_map_le (IsAlgClosed.splits _)
+  rw [hf.natDegree_map, hm, (hf.map φ).leadingCoeff, one_pow, one_mul,
+    resultant_map_map] at h
+  exact h
+
 theorem patternResultant_cast_eq_prod (k : ℕ) (P : ℤ[X]) :
     (algebraMap ℚ (AlgebraicClosure ℚ)) ((patternResultant (2 ^ k) P : ℤ) : ℚ)
       = (((fq k).aroots (AlgebraicClosure ℚ)).map
           (fun y => ((P.map (Int.castRingHom ℚ)).map
               (algebraMap ℚ (AlgebraicClosure ℚ))).eval y)).prod := by
-  classical
-  set E := AlgebraicClosure ℚ
-  set castE : ℤ →+* E := (algebraMap ℚ E).comp (Int.castRingHom ℚ) with hcastE
-  have hcast : resultant ((fpoly (2 ^ k)).map castE) (P.map castE) (2 ^ k) P.natDegree
-      = castE (patternResultant (2 ^ k) P) := by
-    simp only [patternResultant]
-    exact resultant_map_map (fpoly (2 ^ k)) P (2 ^ k) P.natDegree castE
-  have hfE : ((fpoly (2 ^ k)).map castE) = (fq k).map (algebraMap ℚ E) := by
-    rw [fq, Polynomial.map_map]
-  have hmonE : ((fpoly (2 ^ k)).map castE).Monic := (fz_monic k).map _
-  have hdegE : ((fpoly (2 ^ k)).map castE).natDegree = 2 ^ k := by
-    rw [(fz_monic k).natDegree_map, fz_natDegree]
-  have hdegP : (P.map castE).natDegree ≤ P.natDegree := natDegree_map_le
-  have hsplits : ((fpoly (2 ^ k)).map castE).Splits := IsAlgClosed.splits _
-  have hprod := resultant_eq_prod_eval ((fpoly (2 ^ k)).map castE) (P.map castE)
-    P.natDegree hdegP hsplits
-  rw [hdegE] at hprod
-  have hLHS : (algebraMap ℚ E) ((patternResultant (2 ^ k) P : ℤ) : ℚ)
-      = castE (patternResultant (2 ^ k) P) := rfl
-  rw [hLHS, ← hcast, hprod, hmonE.leadingCoeff, one_pow, one_mul]
-  have hroots : ((fpoly (2 ^ k)).map castE).roots = (fq k).aroots E := by
-    rw [hfE, aroots_def]
-  rw [hroots]
-  congr 1
-  refine Multiset.map_congr rfl fun y _ => ?_
-  rw [Polynomial.map_map, ← hcastE]
+  let φ := (algebraMap ℚ (AlgebraicClosure ℚ)).comp (Int.castRingHom ℚ)
+  have h := cast_resultant_eq_prod φ (fpoly (2 ^ k)) P (2 ^ k) (fz_natDegree k) (fz_monic k)
+  simp only [fq, aroots_def, Polynomial.map_map]
+  exact h
 
 /-! ## §5  The determinant identification -/
 

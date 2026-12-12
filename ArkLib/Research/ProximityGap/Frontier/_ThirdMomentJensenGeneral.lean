@@ -65,7 +65,7 @@ theorem thirdMoment_jensen_lower_real_general
     simpa only [den] using htwoR
   have havg_two : (2 : ℝ) ≤ avg := ha_two.trans ha_avg
   have hjensen := descPochhammer_eval_div_factorial_le_sum_choose
-    (n := 3) (by norm_num) (t := (Finset.univ : Finset U)) m w hw0 hw1 (by
+    (n := 3) (t := (Finset.univ : Finset U)) m w hw0 hw1 (by
       norm_num
       exact havg_two)
   have hmono :
