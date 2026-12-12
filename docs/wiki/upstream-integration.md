@@ -34,6 +34,20 @@ For probability measures, Mathlib's total variation is twice that quantity. The
 the half-L1 formula for this case. Keep the event-based distance for games with
 unequal total mass.
 
+### Choosing a state-restoration game
+
+For a protocol tree, use [OfRoundByRound.lean](../../ArkLib/Interactive/Security/StateRestoration/OfRoundByRound.lean).
+The cache keys pair an input statement with a challenge node. The query budget `Q` must count
+every keyed challenge query. Round-by-round soundness gives an error bound of `Q` times the
+supremum of the node errors plus the supremum of their sums along completion paths. With at most
+`k` challenges per path and error at most `e` per node, this is at most `(Q + k) * e`.
+The knowledge version also requires a decoder that preserves the output relation on valid
+acceptances.
+
+Use the [fixed-round budget lemmas](../../ArkLib/Interactive/Security/StateRestoration/Budget.lean)
+for salted keys or measured extraction. [Draft #1799](https://github.com/Verified-zkEVM/ArkLib/pull/1799)
+proposes removing this game. The pinned revision retains both APIs.
+
 ### Reviewing historical import mappings
 
 `python3 scripts/integration/remap_downstream_imports.py --check` lists possible
