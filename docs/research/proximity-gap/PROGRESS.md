@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · List thresholds on short grids.**
+[Exchanging three marked hits](exchanged-hits.md) gives exact first
+failures at all four rates on larger prime-field budget intervals at
+lengths 64 and 128. Lean proves the count given the neighbor bound,
+and the finite verifier checks the ratio products. Lean also proves
+[the six-crossings lemma](six-crossings.md) directly from the eleven
+marked sets at length sixteen.
+
 **2026-12-12 · Tangent ranks at the second prime.**
 [Two slope graphs and weighted row selection](mca-tangent-rank.md)
 raise the written MCA first-failure floors at half and quarter rate

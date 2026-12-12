@@ -18,6 +18,12 @@ These variations are motivated by gaps in the local estimates. I have no priorit
 * [Alrabiah, Goyal and Guruswami](https://arxiv.org/abs/2611.07607) give obstructions for full-length codes. An additive configuration on the full prime field need not be contained in a dyadic subgroup.
 * [Upstream certificate witnesses](https://github.com/Verified-zkEVM/ArkLib/blob/167a487848640cfcf1870b6f9839be5b28a4c57c/ArkLib/Data/CodingTheory/ProximityGap/GrandChallenges/CertificateWitnesses.lean) provide one-sided bounds and extension-field packing. [better.codes](https://better.codes/) and its [repository](https://github.com/proximity-prize/proximity-prize/tree/4533893ea5c4fb012e057c68fb3f2381b0ceac26) optimize the toy protocol. A protocol score alone gives no adjacent crossing for this question.
 
+At lengths 64 and 128, [a weighted count of exchanged hits](exchanged-hits.md)
+determines the first failure at all four rates on explicit budget intervals.
+The proof prices a column by the possible parities of the marks omitted by
+its occupants. The algebraic census and the weighted count have separate
+verification steps.
+
 ## What the tests changed
 
 1. **Can the large list always be recognized from a short syndrome?**
