@@ -180,8 +180,8 @@ auditors reconstructed without finding a gap. The table in
 | P1 MCA 1/4 | [447,392,428; 480,946,859] | same | none |
 | P1 MCA 1/8 | 536,870,912 exact | same | none |
 | P1 MCA 1/16 | 536,870,912 exact | same | none |
-| P2 MCA 1/2 | [313,250,001; 380,283,563] | [310,289,902; 380,283,564] | both ends |
-| P2 MCA 1/4 | [534,425,001; 553,648,128] | [529,979,156; 553,648,129] | both ends |
+| [P2 MCA 1/2](mca-tangent-rank.md) | [313,906,004; 380,283,563] | [310,289,902; 380,283,564] | both ends |
+| [P2 MCA 1/4](mca-tangent-rank.md) | [535,637,032; 553,648,128] | [529,979,156; 553,648,129] | both ends |
 | P2 MCA 1/8 | [671,088,640; 679,477,248] | same | none |
 | P2 MCA 1/16 | 715,827,882 exact | same | none |
 | P1 list 1/2 | [319,373,769; 500,520,279] | [314,491,700; 500,520,279] | lower end |
