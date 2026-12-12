@@ -55,7 +55,7 @@ the review to the PR inventory. `no-new-lean` covers empty histories and changes
 added or modified Lean source. The `followup` table records a separate decision and its evidence for each of the 216 tips
 originally awaiting review and the 32 with only a declaration-name match. Join the two
 tables on the full commit hash. Counts describe tips, so the same result can appear in
-multiple branches. `port-candidate` identifies an isolated adaptation awaiting verification.
+multiple branches.
 
 ## Second pass over 248 tips
 
@@ -125,6 +125,8 @@ adds `ArkLib.Extensions.OracleReduction.LiftContext.StatementCompleteness`. Proj
 preserves membership exactly when the outer input language is contained in the preimage
 of the inner one. Together with projection soundness this gives equality. Boolean witnesses
 separate the two directions. The reduction and extractor rewrites remain outside this port.
+Lean 4.36 checked the file. The preimage equality, composition and both separation
+examples used at most `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Decoder and numerical bounds
 
@@ -161,6 +163,8 @@ A degree-zero generator has MCA error zero for every module code. For the code o
 words, the degree-`ℓ` generator has error at most `ℓ n² / |F|` at any radius, by counting
 roots of coordinate differences. This covers the dimension and generator endpoint cases
 excluded by the positive-degree Johnson hypotheses. It does not transport the full verifier.
+Lean 4.36 checked the file. All three theorems used only `propext`, `Classical.choice`
+and `Quot.sound`.
 
 ## Folding and protocol security
 
@@ -229,6 +233,19 @@ The 29 folding-related tips include the following distinct lines of work.
   assumption for a supplied implementation. Its bound is about a different game.
 - The 67 interaction histories span earlier restoration and transcript APIs. The ledger
   distinguishes the ports from branches that still need translation or a stronger proof.
+
+## Interactive FRI-Binius
+
+The [interactive opening branch](https://github.com/chung-thai-nguyen/ArkLib/tree/224382a58b470fe6016045b26396e6502615956c)
+adds 18 extension modules and one acceptance client. They cover binary Basefold claim
+composition, ring-switch tail decoding, and agreement of modular and unrolled verifiers
+with their reference executions. The current protocol trees use `OracleProtocolSpec`.
+Each soundness result retains its own verifier, parameter and sampling assumptions.
+
+All 19 files passed individual Lean 4.36 checks in dependency order. For both
+`Modular` and `Unrolled`, the audit covered `verifier_agrees`, `perfectCompleteness`,
+`rbrKnowledgeSoundness`, `knowledgeSoundness` and `soundness`. Each used only
+`propext`, `Classical.choice` and `Quot.sound`.
 
 ## Binius64
 
