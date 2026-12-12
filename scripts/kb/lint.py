@@ -34,7 +34,12 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> set[str]:
 
     if references_json.exists():
         payload = json.loads(references_json.read_text(encoding="utf-8"))
-        return set(payload.get("entries", {}))
+        entries = payload.get("entries") if isinstance(payload, dict) else None
+        if not isinstance(entries, dict):
+            raise ValueError(
+                f"{references_json} is missing an `entries` object; "
+                "regenerate it with sync_from_bib.py")
+        return set(entries)
     return {entry.key for entry in load_bib_entries(bib_path)}
 
 
@@ -50,7 +55,12 @@ def load_cited_keys(citations_json: Path) -> set[str]:
     if not citations_json.exists():
         return set()
     payload = json.loads(citations_json.read_text(encoding="utf-8"))
-    return set(payload.get("keys", {}))
+    keys = payload.get("keys") if isinstance(payload, dict) else None
+    if not isinstance(keys, dict):
+        raise ValueError(
+            f"{citations_json} is missing a `keys` object; "
+            "regenerate it with extract_lean_citations.py")
+    return set(keys)
 
 
 def extract_cited_keys(lean_root: Path, reference_keys: set[str]) -> set[str]:
