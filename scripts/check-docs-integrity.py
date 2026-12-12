@@ -333,13 +333,32 @@ def markdown_anchors(path: Path) -> set[str]:
                for match in HTML_ANCHOR_RE.findall(text)}
     seen: dict[str, int] = {}
     lines = [quote_body(line) for line in text.splitlines()]
+
+    def paragraph_line(line: str) -> bool:
+        # A setext heading is a whole paragraph: not a list item (``- item``
+        # before ``---`` is a list and a thematic break), an ATX heading,
+        # another underline, a thematic break, or indented code.
+        return bool(line.strip()) and not (
+            HEADING_RE.match(line) or SETEXT_RE.match(line)
+            or re.match(r" {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]", line)
+            or re.fullmatch(r" {0,3}(?:(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})", line)
+            or line.startswith(("    ", "\t")))
+
     for i, (depth, line) in enumerate(lines):
         match = HEADING_RE.match(line)
         if match:
             heading = match[1]
-        elif (line.strip() and i + 1 < len(lines)
-              and lines[i + 1][0] == depth and SETEXT_RE.match(lines[i + 1][1])):
-            heading = line
+        elif SETEXT_RE.match(line) and i > 0:
+            # Slug every line of the paragraph above the underline, not
+            # just its last line: ``Foo`` / ``bar`` / ``===`` anchors as
+            # ``#foo-bar`` on GitHub.
+            start = i
+            while (start > 0 and lines[start - 1][0] == depth
+                   and paragraph_line(lines[start - 1][1])):
+                start -= 1
+            if start == i:
+                continue
+            heading = " ".join(text for _, text in lines[start:i])
         else:
             continue
         slug = heading_slug(heading)
