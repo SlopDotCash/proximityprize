@@ -10,8 +10,6 @@ from itertools import combinations
 from math import factorial, gcd, isqrt, prod
 from pathlib import Path
 
-from flint import fmpz_mat
-
 from probe_mu64_unit_lattice import PRIMES, lattice_coordinates, orthogonal_lengths, require
 
 ORDER = 128
@@ -59,6 +57,7 @@ def bezout(a, b):
 
 def kernel_basis(logs, modulus):
     """Complete integral kernel of a single row modulo the group order."""
+    from flint import fmpz_mat
     dim = len(logs)
     basis = [[int(i == j) for j in range(dim)] for i in range(dim)]
     row = [v % modulus for v in logs]
@@ -83,6 +82,7 @@ def kernel_basis(logs, modulus):
 def check_shift(rows, h, logs, order, bound, reverse=False, weight_bound=None, reject_candidate=None,
                 enumerate_coordinates=lattice_coordinates):
     """Reject every nonzero exponent in the allowed weighted comparison region."""
+    from flint import fmpz_mat
     size = len(rows[0])
     matrix = fmpz_mat([[r[j]-r[(j-h) % size] for j in range(size) if j not in (0,h)]
                        for r in rows])
@@ -97,6 +97,7 @@ def check_shift(rows, h, logs, order, bound, reverse=False, weight_bound=None, r
 
 def check_ellipsoid(matrix, logs, order, bound, reverse, case, weight_bound=None, reject_candidate=None,
                     enumerate_coordinates=lattice_coordinates):
+    from flint import fmpz_mat
     dim = matrix.nrows()
     identity = fmpz_mat([[int(i == j) for j in range(dim)] for i in range(dim)])
     covariance = matrix*matrix.transpose()
@@ -138,6 +139,7 @@ def check_ellipsoid(matrix, logs, order, bound, reverse, case, weight_bound=None
 
 def single_anchor(rows, logs, modulus, bound, reverse):
     """Modulo roots of unity, one anchor has columns Phi(j), for every nonzero j."""
+    from flint import fmpz_mat
     matrix = fmpz_mat([r[1:] for r in rows])
     require(matrix.ncols() == ORDER-1 and matrix.nrows() == ORDER//4,
             "single-anchor matrix dimensions")
@@ -180,6 +182,7 @@ def check_signed_values(rows, prime, root):
 
 def order256_limit():
     """Minkowski volume lower bound at the two named primes for displacement two."""
+    from flint import fmpz_mat
     n = 256
     rows = exponent_rows(n)
     matrix = fmpz_mat([[r[j]-r[(j-2) % n] for j in range(n) if j not in (0,2)] for r in rows])
@@ -195,7 +198,11 @@ def order256_limit():
             "Minkowski estimate is insufficient")
 
 
-def run_field(cert, shifts, bound, reverse=False, one_anchor=False):
+def validate_certificate(cert):
+    require(isinstance(cert, dict) and all(type(cert.get(k)) is int
+            for k in ("prime", "generator", "root")), "missing or invalid field parameters")
+    require(isinstance(cert.get("logs"), list) and len(cert["logs"]) == ORDER // 4
+            and all(type(x) is int for x in cert["logs"]), "bad unit log list")
     p, g, z, logs = cert['prime'], cert['generator'], cert['root'], cert['logs']
     require(p in PRIMES, "wrong prime")
     certify_prime(p)
@@ -204,6 +211,11 @@ def run_field(cert, shifts, bound, reverse=False, one_anchor=False):
     require(pow(z, ORDER//2, p) == p-1 and len(logs) == ORDER//4, "bad root or log list")
     require(all(pow(g,a,p) == (1-pow(z,r,p)) % p for a,r in zip(logs,range(1,ORDER//2,2))),
             "full-field unit logarithm mismatch")
+    return p, g, z, logs
+
+
+def run_field(cert, shifts, bound, reverse=False, one_anchor=False):
+    p, g, z, logs = validate_certificate(cert)
     rows = exponent_rows()
     if one_anchor:
         check_signed_values(rows, p, z)
@@ -222,13 +234,36 @@ if __name__ == '__main__':
                             help='check all single-site subset-locator values at order 128')
     parser.add_argument('--bound', type=int, help='squared source radius (default 127 for one anchor, 126 for two)')
     args = parser.parse_args()
-    order256_limit()
-    certs = json.loads(args.data.read_text())
-    shifts = args.shifts or range(1,65)
+    if args.shifts and len(set(args.shifts)) != len(args.shifts):
+        parser.error("--shifts must not repeat an earlier displacement")
     bound = args.bound if args.bound is not None else (127 if args.single_anchor else 126)
+    if bound < 1:
+        parser.error("--bound must be positive (squared source radius)")
+    try:
+        certs = json.loads(args.data.read_text())
+    except (OSError, ValueError) as error:
+        parser.error(f"cannot read --data {args.data}: {error}")
     expected = PRIMES if args.field is None else (PRIMES[args.field-1],)
+    if not isinstance(certs, list):
+        parser.error("--data must be a list of certificates")
+    by_prime = {}
+    try:
+        for cert in certs:
+            p, _, _, _ = validate_certificate(cert)
+            if p in by_prime:
+                parser.error(f"duplicate certificate for prime {p}")
+            by_prime[p] = cert
+    except ArithmeticError as error:
+        parser.error(f"invalid --data: {error}")
+    if not set(expected) <= set(by_prime):
+        parser.error("--data must list a certificate for each expected prime")
+    try:
+        order256_limit()
+    except ImportError as error:
+        parser.error(str(error))
+    shifts = args.shifts or range(1,65)
     for p in expected:
-        cert = next(c for c in certs if c['prime'] == p)
+        cert = by_prime[p]
         counts = run_field(cert, shifts, bound, args.reverse_basis, args.single_anchor)
         if args.single_anchor:
             print(f"p={p} single_anchor radius_squared={bound} lattice_points={sum(counts)} "

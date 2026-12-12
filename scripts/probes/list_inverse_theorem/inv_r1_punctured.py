@@ -64,7 +64,16 @@ def bounds(s, m, c, P2_pairs=None):
     return PD, P1, P2, best, argj
 
 if __name__ == "__main__":
-    for s in [int(a) for a in sys.argv[1:]] or [32, 64]:
+    try:
+        sizes = [int(a) for a in sys.argv[1:]] or [32, 64]
+    except ValueError:
+        sys.exit("S values must be integers")
+    if any(s < 16 or s & (s - 1) for s in sizes):
+        sys.exit("S must be a power of two at least 16: the domain is mu_s "
+                 "at rates 1/2 and 1/4")
+    if len(set(sizes)) != len(sizes):
+        sys.exit("S values must not repeat an earlier size")
+    for s in sizes:
         for den in ((2, 4) if s <= 64 else (2,)):
             m = s // den
             for c in (3, 5):
