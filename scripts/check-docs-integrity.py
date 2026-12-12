@@ -74,10 +74,22 @@ def visible_markdown(text: str) -> str:
     Comments inside fences are literal; fences inside comments are ignored.
     Unclosed comments and fences extend to the end of the document.
     """
+    lines = text.splitlines(keepends=True)
+    # YAML frontmatter (the kb paper pages all carry it) is metadata, not
+    # rendered Markdown: its last line before the closing --- otherwise
+    # reads as a setext heading, inventing an anchor GitHub never
+    # exposes, and link-shaped values inside it are not links. Blank the
+    # block, preserving line count. An unterminated block is not
+    # frontmatter and stays visible.
+    if lines and lines[0].rstrip("\r\n") == "---":
+        for index in range(1, len(lines)):
+            if lines[index].rstrip("\r\n") in ("---", "..."):
+                lines = ["\n"] * (index + 1) + lines[index + 1:]
+                break
     visible: list[str] = []
     fence = ""
     in_comment = False
-    for line in text.splitlines(keepends=True):
+    for line in lines:
         if fence:
             if re.fullmatch(r" {0,3}" + re.escape(fence[0])
                             + "{" + str(len(fence)) + r",}[ \t]*", line.rstrip("\r\n")):

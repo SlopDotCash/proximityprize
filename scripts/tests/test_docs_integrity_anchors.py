@@ -75,5 +75,20 @@ class DocsIntegrityAnchorTests(unittest.TestCase):
         self.assertIn("#fenced-heading", errors[0])
 
 
+    def test_frontmatter_is_not_a_setext_heading(self):
+        guide = self.root / "docs" / "guide.md"
+        guide.write_text(
+            "---\ntitle: My Page\ncanonical_url: https://example.com\n---\n"
+            "\n# Real Heading\n", encoding="utf-8")
+        self.assertEqual(self.checker.markdown_anchors(guide),
+                         {"real-heading"})
+        # A link to the invented frontmatter anchor is broken on GitHub.
+        self.write_readme(
+            "# Title\n\n[bad](docs/guide.md#canonical-url-https-example-com)\n")
+        errors = self.checker.check_markdown_links()
+        self.assertEqual(len(errors), 1)
+        self.assertIn("Broken anchor", errors[0])
+
+
 if __name__ == "__main__":
     unittest.main()
