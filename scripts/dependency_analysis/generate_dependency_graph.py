@@ -433,9 +433,12 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
         # Find modules with most dependencies
         f.write("MODULES WITH MOST DEPENDENCIES:\n")
         f.write("-" * 40 + "\n")
+        # Tie-break by name: all_modules is a set, so count-only sorting
+        # reshuffled tied modules between runs (and across the top-20
+        # cutoff), producing spurious diffs in the generated summary.
         sorted_modules = sorted(
             ((module, deps_of.get(module, [])) for module in all_modules),
-            key=lambda x: len(x[1]), reverse=True)
+            key=lambda x: (-len(x[1]), x[0]))
         for module, deps in sorted_modules[:20]:
             if is_internal_module(module):
                 f.write(f"{module}: {len(deps)} dependencies\n")
