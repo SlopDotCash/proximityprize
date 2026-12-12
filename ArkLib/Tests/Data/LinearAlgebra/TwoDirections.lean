@@ -38,6 +38,26 @@ example {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
   rw [show (750 : ℕ) = 442 + 308 by decide, sum_range_add]
   omega
 
+/-- A single rank estimate at order 5 bounds the sum up to order 10 when
+the contribution from orders 5 through 10 has been certified separately. -/
+example {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
+    (V : ℕ → Submodule K E) (A B : E →ₗ[K] E)
+    [∀ i, FiniteDimensional K (V i)]
+    (hv : Antitone V)
+    (ha : ∀ n, ∀ x ∈ V (n+1), A x ∈ V n)
+    (hb : ∀ n, ∀ x ∈ V (n+1), B x ∈ V n)
+    (comm : ∀ x, A (B x) = B (A x))
+    (detect : ∀ i, i + 1 < 5 → ∀ x ∈ V (i+1), A x ∈ V (i+1) →
+      B x ∈ V (i+1) → x ∈ V (i+2))
+    (h₀ : finrank K (V 0) ≤ 100)
+    (h₅ : finrank K (V 5) ≤ 40)
+    (htail : (∑ r ∈ Icc 5 10, finrank K (V r)) ≤ 150) :
+    (∑ r ∈ Icc 1 10, finrank K (V r)) < 471 :=
+  sum_lt_of_tail (d := fun r => finrank K (V r)) (C := finrank K (V 0))
+    (fun _ hrs => codim_ratio V A B hv ha hb comm hrs detect)
+    (fun r _ => Submodule.finrank_mono (hv (Nat.zero_le r))) (by decide) (by decide)
+    h₅ htail (by omega)
+
 open MvPolynomial ArkLib.TransverseDirections
 
 example {K : Type*} [Field K] [Fintype K] (size : Fintype.card K = 31)
@@ -94,3 +114,13 @@ end TwoDirectionsTest
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ArkLib.TransverseDirections.exists_transverse
+
+/-- info: 'ArkLib.TwoDirectionFiltration.codim_ratio' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ArkLib.TwoDirectionFiltration.codim_ratio
+
+/-- info: 'ArkLib.TwoDirectionFiltration.sum_lt_of_tail' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ArkLib.TwoDirectionFiltration.sum_lt_of_tail

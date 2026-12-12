@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Adapted from ECUsam's KoalaBear lower submission in proximity-prize/proximity-prize
 at eaccad16921ea207491a723c30b3ab80a1d5a120, ProximityPrize/SubmissionLower/
 Shadow.lean, Interval.lean and ShadowBridge.lean.
+The codimension and tail estimates adapt patternrecognition9-del's Jet4_BinaryLayers.lean
+and Jet4_BinarySum.lean from the same directory at c109298498a435096982e80ea3a7ec3e61ae45d6.
 This version omits numerical certificates and derives bounds over the natural numbers.
 -/
 
@@ -26,6 +28,8 @@ quotients are jointly injective, the drop in dimension from layer `n` to layer
 `sum_finrank_le` bounds the sum of dimensions on a half-open interval by its endpoint
 dimensions. Adjacent intervals can therefore share an endpoint without counting
 that layer twice. `prefix_sum_le` simplifies the coefficients for a prefix.
+`codim_ratio` bounds a single layer by interpolation with a later layer.
+`sum_lt_of_tail` combines this bound with an independent estimate of the remaining sum.
 The ambient space may be infinite dimensional and the field has arbitrary characteristic.
 -/
 
@@ -316,7 +320,7 @@ private theorem curved_of_shadow (hv : Antitone V)
     (ha : ∀ n, ∀ x ∈ V (n+1), A x ∈ V n)
     (hb : ∀ n, ∀ x ∈ V (n+1), B x ∈ V n)
     (comm : ∀ x, A (B x) = B (A x)) {a b : ℕ}
-    (detect : ∀ i < b, ∀ x ∈ V (i+1), A x ∈ V (i+1) →
+    (detect : ∀ i, i + 1 < b → ∀ x ∈ V (i+1), A x ∈ V (i+1) →
       B x ∈ V (i+1) → x ∈ V (i+2)) :
     Curved (fun n => (finrank K (V n) : ℤ)) a b := by
   intro i hi hi'
@@ -351,7 +355,7 @@ theorem sum_finrank_le (hv : Antitone V)
   | zero => simp
   | succ l =>
     have h := interval (fun i => (finrank K (V i) : ℤ)) a (l+1)
-      (curved_of_shadow V A B hv ha hb comm detect)
+      (curved_of_shadow V A B hv ha hb comm (fun i hi => detect i (by omega)))
     rw [Nat.succ_sub_one]
     apply Int.ofNat_le.mp
     unfold t cost at h
@@ -374,5 +378,68 @@ theorem prefix_sum_le (hv : Antitone V)
   simp only [rank_zero_add, Nat.mul_zero, Nat.zero_add] at h
   apply Nat.le_of_mul_le_mul_left (c := l+1) _ (Nat.succ_pos _)
   linarith only [h]
+
+/-- The codimension in the initial layer grows at most quadratically.
+Only detection through order `s - 1` is required. -/
+theorem codim_ratio (hv : Antitone V)
+    (ha : ∀ n, ∀ x ∈ V (n+1), A x ∈ V n)
+    (hb : ∀ n, ∀ x ∈ V (n+1), B x ∈ V n)
+    (comm : ∀ x, A (B x) = B (A x)) {r s : ℕ} (hrs : r ≤ s)
+    (detect : ∀ i, i + 1 < s → ∀ x ∈ V (i+1), A x ∈ V (i+1) →
+      B x ∈ V (i+1) → x ∈ V (i+2)) :
+    r * (r+1) * (finrank K (V 0) - finrank K (V s)) ≤
+      s * (s+1) * (finrank K (V 0) - finrank K (V r)) := by
+  have h := chord (fun i => (finrank K (V i) : ℤ))
+    (curved_of_shadow V A B hv ha hb comm detect) r (Nat.zero_le r) hrs
+  have bd (i : ℕ) : finrank K (V i) ≤ finrank K (V 0) :=
+    Submodule.finrank_mono (hv (Nat.zero_le i))
+  apply Int.ofNat_le.mp
+  rw [Int.natCast_mul, Int.natCast_mul, Int.natCast_sub (bd s), Int.natCast_mul,
+    Int.natCast_mul, Int.natCast_sub (bd r)]
+  unfold t at h
+  push_cast at h ⊢
+  linarith only [h]
+
+private theorem sum_quadratic (t : ℕ) :
+    3 * (∑ r ∈ Icc 1 t, r * (r+1)) = t * (t+1) * (t+2) := by
+  induction t with
+  | zero => simp
+  | succ t ih =>
+    have he : Icc 1 (t+1) = insert (t+1) (Icc 1 t) := by ext; simp; omega
+    rw [he, sum_insert (by simp), mul_add, ih]
+    ring
+
+/-- Bound the initial terms using only the ratio at one endpoint and its dimension
+bound. This form also applies to dimensions obtained by methods other than commuting maps. -/
+theorem sum_lt_of_tail {C N s v tail target : ℕ} {d : ℕ → ℕ}
+    (ratio : ∀ r ≤ s, r * (r+1) * (C - d s) ≤ s * (s+1) * (C - d r))
+    (bd : ∀ r ≤ s, d r ≤ C) (pos : 0 < s) (hs : s ≤ N) (hv : d s ≤ v)
+    (htail : (∑ r ∈ Icc s N, d r) ≤ tail)
+    (hcheck : (s-1) * (2*C+v) + 3*tail < 3*target) :
+    (∑ r ∈ Icc 1 N, d r) < target := by
+  have prefixBound : 3 * (∑ r ∈ Icc 1 (s-1), d r) ≤ (s-1) * (2*C+v) := by
+    obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero pos.ne'
+    rw [Nat.succ_sub_one]
+    let m := (t+1)*(t+2)
+    have h (r : ℕ) (hr : r ∈ Icc 1 t) :
+        r * (r+1) * (C-v) + m * d r ≤ m * C := by
+      have hrt := (mem_Icc.mp hr).2.trans (Nat.le_succ _)
+      have h1 := (Nat.mul_le_mul_left (r*(r+1)) (Nat.sub_le_sub_left hv C)).trans
+        (ratio r hrt)
+      apply le_trans (Nat.add_le_add_right h1 _)
+      change m * (C-d r) + m * d r ≤ m * C
+      rw [← mul_add, Nat.sub_add_cancel (bd r hrt)]
+    have hh := sum_le_sum h
+    rw [sum_add_distrib, ← sum_mul, ← mul_sum, sum_const, Nat.card_Icc, smul_eq_mul,
+      Nat.add_sub_cancel] at hh
+    have h3 := Nat.mul_le_mul_left 3 hh
+    rw [mul_add, ← mul_assoc, sum_quadratic] at h3
+    have e : t * (t+1) * (t+2) = t*m := by unfold m; ring
+    rw [e] at h3
+    apply Nat.le_of_mul_le_mul_left _ (show 0 < m by unfold m; positivity)
+    nlinarith only [h3, Nat.mul_le_mul_left (t*m) (show C ≤ (C-v)+v by omega)]
+  have sp : Icc 1 N = Icc 1 (s-1) ∪ Icc s N := by ext; simp; omega
+  rw [sp, sum_union (by rw [disjoint_left]; intro r h1 h2; simp at h1 h2; omega)]
+  omega
 
 end ArkLib.TwoDirectionFiltration
