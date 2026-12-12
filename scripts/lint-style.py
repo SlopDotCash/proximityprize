@@ -370,12 +370,22 @@ def long_lines_check(lines, path):
             errors += [(ERR_LIN, line_nr, path)]
     return errors, lines
 
+def is_module_line(line):
+    """Match the bare module header, allowing trailing Lean comments."""
+    if not line.lstrip().startswith("module"):
+        return False
+    # Preserve literals and code, including any command after a nested
+    # block comment. The shared lexer handles glued and wrapped comments.
+    comment = lean_lexer.lex(line).comment_mask()
+    return "".join(c for c, masked in zip(line, comment) if not masked).strip() == "module"
+
+
 def import_only_check(lines, path):
     for _, line, is_comment in annotate_comments(lines):
         if is_comment:
             continue
         imports = line.split()
-        if not imports or imports == ["module"]:
+        if not imports or is_module_line(line):
             continue
         while imports and imports[0] in ("public", "meta"):
             imports = imports[1:]
@@ -422,7 +432,7 @@ def regular_check(lines, path):
         if copy_done and line == "\n":
             continue
         words = line.split()
-        if not words or words == ["module"]:
+        if not words or is_module_line(line):
             continue
         # Module-system headers spell imports `public import` /
         # `meta import` (as banned_import_check already knows); only a
@@ -474,7 +484,7 @@ def banned_import_check(lines, path):
         if is_comment:
             continue
         imports = line.split()
-        if not imports or imports == ["module"]:
+        if not imports or is_module_line(line):
             continue
         stripped = imports
         while stripped and stripped[0] in ("public", "meta"):

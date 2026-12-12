@@ -414,6 +414,14 @@ def lint_source_metadata(reference_keys: set[str]) -> list[str]:
     return errors
 
 
+def _code_span_close(line: str, width: int, start: int = 0) -> int:
+    """A code span closes on a run of exactly the opening width."""
+    for run in re.finditer(r"`+", line[start:]):
+        if run.end() - run.start() == width:
+            return start + run.start()
+    return -1
+
+
 def without_fenced_blocks(text: str) -> str:
     """Return the text with fenced code blocks removed.
 
@@ -427,12 +435,36 @@ def without_fenced_blocks(text: str) -> str:
     visible: list[str] = []
     fence: tuple[str, int] | None = None
     in_html_comment = False
-    for line in text.splitlines():
+    code_span_run = 0
+    lines = text.splitlines()
+    for line_index, line in enumerate(lines):
+        kept_seed = ""
+        if fence is None and code_span_run:
+            # Inside a code span opened on an earlier line: a `<!--`
+            # here is literal text. A blank line ends the paragraph (and
+            # the span); otherwise only the matching backtick run closes
+            # it, and comment stripping resumes after that run.
+            if not line.strip():
+                code_span_run = 0
+            else:
+                close = _code_span_close(line, code_span_run)
+                if close == -1:
+                    visible.append(line)
+                    continue
+                prefix = line[: close + code_span_run]
+                line = line[close + code_span_run:]
+                code_span_run = 0
+                if not line:
+                    visible.append(prefix)
+                    continue
+                # Fall through with the remainder; prefix is kept below
+                # by seeding the comment-stripping loop with it.
+                kept_seed = prefix
         if fence is None:
             # Strip HTML comment spans (possibly several per line, possibly
             # spanning lines) before fence/heading detection, so a fence
             # opener inside a comment cannot open a fence either.
-            kept: list[str] = []
+            kept: list[str] = [kept_seed] if kept_seed else []
             rest = line
             while rest:
                 if in_html_comment:
@@ -453,15 +485,36 @@ def without_fenced_blocks(text: str) -> str:
                         run = 0
                         while tick + run < len(rest) and rest[tick + run] == "`":
                             run += 1
-                        close = rest.find("`" * run, tick + run)
+                        close = _code_span_close(rest, run, tick + run)
                         if close != -1:
                             kept.append(rest[: close + run])
                             rest = rest[close + run :]
                             continue
-                        # Unmatched backtick is literal text; a comment
-                        # after it is still a comment.
-                        kept.append(rest[: tick + run])
-                        rest = rest[tick + run :]
+                        # No close on this line: the span may wrap to a
+                        # following line (before the paragraph ends), in
+                        # which case the rest of this line is code and a
+                        # `<!--` in it is literal. With no closing run
+                        # ahead, the backtick is literal text and a
+                        # comment after it is still a comment.
+                        wraps = False
+                        for index in range(line_index + 1, len(lines)):
+                            following = lines[index]
+                            # A new block ends the paragraph. Its backticks
+                            # cannot close an earlier inline span.
+                            if not following.strip() or re.match(
+                                r" {0,3}(?:#{1,6}(?:\s|$)|`{3,}|~{3,})", following
+                            ):
+                                break
+                            if _code_span_close(following, run) != -1:
+                                wraps = True
+                                break
+                        if not wraps:
+                            kept.append(rest[: tick + run])
+                            rest = rest[tick + run :]
+                            continue
+                        code_span_run = run
+                        kept.append(rest)
+                        rest = ""
                         continue
                     if start == -1:
                         kept.append(rest)
@@ -494,6 +547,7 @@ def without_fenced_blocks(text: str) -> str:
                 stripped[0] == "`" and "`" in stripped[run:]
             ):
                 fence = (stripped[0], run)
+                code_span_run = 0
                 continue
         else:
             # Per CommonMark a fence closes only on a run of the same
