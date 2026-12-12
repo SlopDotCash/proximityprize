@@ -1125,6 +1125,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrimeManyLinePhase
 import ArkLib.Research.ProximityGap.Frontier.PrimeThreeLine255
 import ArkLib.Research.ProximityGap.Frontier.PrimeThreeLineCutoff
 import ArkLib.Research.ProximityGap.Frontier.PrimeThreeLineFamily
+import ArkLib.Research.ProximityGap.Frontier.PrimeWindowTransfer
 import ArkLib.Research.ProximityGap.Frontier.PrimitiveIntegralSectionChart
 import ArkLib.Research.ProximityGap.Frontier.PrimitiveReceivedInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PrimitiveSaturatedStar
@@ -1615,6 +1616,7 @@ import ArkLib.Research.ProximityGap.Frontier.SylvesterLocalMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.SymmetricTowerBracket
 import ArkLib.Research.ProximityGap.Frontier.SyndromeDepth
 import ArkLib.Research.ProximityGap.Frontier.SyndromeErrors
+import ArkLib.Research.ProximityGap.Frontier.SyndromeJetPackets
 import ArkLib.Research.ProximityGap.Frontier.SyndromeLiftCount
 import ArkLib.Research.ProximityGap.Frontier.SyndromeLiftImage
 import ArkLib.Research.ProximityGap.Frontier.SyndromeList
