@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check every cyclic correlation and every four-site determinant on small boards."""
 import argparse
+import os
 from itertools import combinations, permutations
 from fractions import Fraction
 from math import comb, prod
@@ -121,6 +122,17 @@ if __name__ == "__main__":
     parser.add_argument("rank_bin", type=Path)
     parser.add_argument("--receipts", nargs=2, type=Path, metavar=("FIRST", "SECOND"))
     args = parser.parse_args()
+    # Validate every input before the transform checks: a missing
+    # binary trace-backed from subprocess, and receipt paths were
+    # only read after all the expensive checking had run.
+    if not args.rank_bin.is_file() or not os.access(args.rank_bin, os.X_OK):
+        parser.error(f"rank_bin is not an executable file: {args.rank_bin}")
+    if args.receipts:
+        if len({path.resolve() for path in args.receipts}) != len(args.receipts):
+            parser.error("--receipts must name two different files")
+        for path in args.receipts:
+            if not path.is_file():
+                parser.error(f"--receipts file does not exist: {path}")
     check(args.rank_bin.resolve())
     if args.receipts:
         check_receipts(args.receipts)
