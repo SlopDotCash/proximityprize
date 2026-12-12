@@ -106,6 +106,47 @@ class WebNavigationTests(unittest.TestCase):
             NAV.inject_nav(str(site), str(site))
             self.assertEqual(document.read_text(), html)
 
+    def test_comment_sample_nav_and_css_do_not_skip_the_page(self):
+        # Substring has_nav/has_css checks treated a comment quoting the
+        # injected markup as an already-injected page, so the real page
+        # never got a nav.
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory) / "site"
+            docs = site / "docs"
+            docs.mkdir(parents=True)
+            document = docs / "page.html"
+            comment = ('<!-- sample: <div id="arklib-global-nav"></div> '
+                       '<link rel="stylesheet" href="../global_nav.css"> -->')
+            document.write_text(
+                comment + "<html><head></head><body>real</body></html>")
+            NAV.inject_nav(str(docs), str(site))
+            html = document.read_text()
+            self.assertTrue(html.startswith(comment))
+            self.assertGreater(html.rindex('id="arklib-global-nav"'),
+                               html.index("<body>"))
+            self.assertGreater(html.rindex("global_nav.css"), len(comment))
+            self.assertLess(html.rindex("global_nav.css"),
+                            html.index("</head>"))
+            NAV.inject_nav(str(docs), str(site))
+            self.assertEqual(document.read_text(), html)
+
+    def test_real_nav_and_css_with_other_quoting_are_not_duplicated(self):
+        # A real nav/CSS link written with single quotes or reordered
+        # attributes missed the exact-substring checks and was duplicated.
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory) / "site"
+            docs = site / "docs"
+            docs.mkdir(parents=True)
+            document = docs / "page.html"
+            original = ("<html><head>"
+                        "<link href='../global_nav.css' rel='stylesheet'>"
+                        "</head><body>"
+                        "<div id='arklib-global-nav'>nav</div>real"
+                        "</body></html>")
+            document.write_text(original)
+            NAV.inject_nav(str(docs), str(site))
+            self.assertEqual(document.read_text(), original)
+
     def test_body_only_inside_a_comment_is_left_unchanged(self):
         with tempfile.TemporaryDirectory() as directory:
             site = self.fixture(directory)
