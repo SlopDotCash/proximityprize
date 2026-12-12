@@ -27,9 +27,9 @@
  },
  "summary": {
   "total": 90,
-  "open": 40,
+  "open": 42,
   "instance_only": 9,
-  "discharged": 25,
+  "discharged": 23,
   "refuted": 16,
   "by_top_dir": {
    "(root)": {
@@ -62,9 +62,9 @@
    },
    "ToMathlib": {
     "total": 11,
-    "open": 0,
+    "open": 2,
     "instance_only": 1,
-    "discharged": 9,
+    "discharged": 7,
     "refuted": 1
    }
   }
@@ -897,7 +897,7 @@
      "name": "ProximityGap.StrictCanonicalCoeffPolysRefutation.not_curveCommonAgreementResidual",
      "kind": "theorem",
      "file": "ArkLib/Data/CodingTheory/ProximityGap/BCIKS20/Curves/CanonicalCoeffExtractionRefutation.lean",
-     "line": 530,
+     "line": 531,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -1546,7 +1546,7 @@
      "name": "ProximityGap.StrictCanonicalCoeffPolysRefutation.not_strictCoeffPolysLargeResidual",
      "kind": "theorem",
      "file": "ArkLib/Data/CodingTheory/ProximityGap/BCIKS20/Curves/CanonicalCoeffExtractionRefutation.lean",
-     "line": 511,
+     "line": 512,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -1619,7 +1619,7 @@
      "name": "ProximityGap.StrictCanonicalCoeffPolysRefutation.not_strictCoeffPolysExcResidual_of_two_mul_add_two_lt_card",
      "kind": "theorem",
      "file": "ArkLib/Data/CodingTheory/ProximityGap/BCIKS20/Curves/CanonicalCoeffExtractionRefutation.lean",
-     "line": 550,
+     "line": 551,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [
       "hb"
@@ -1640,7 +1640,7 @@
      "name": "ProximityGap.StrictCanonicalCoeffPolysRefutation.not_strictCoeffPolysExcResidual_one",
      "kind": "theorem",
      "file": "ArkLib/Data/CodingTheory/ProximityGap/BCIKS20/Curves/CanonicalCoeffExtractionRefutation.lean",
-     "line": 611,
+     "line": 612,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -2519,7 +2519,7 @@
      "name": "ProximityGap.StrictCanonicalCoeffPolysRefutation.not_strictCoeffPolysResidual",
      "kind": "theorem",
      "file": "ArkLib/Data/CodingTheory/ProximityGap/BCIKS20/Curves/CanonicalCoeffExtractionRefutation.lean",
-     "line": 473,
+     "line": 474,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -2548,7 +2548,7 @@
      "name": "ProximityGap.StrictCanonicalCoeffPolysRefutation.not_strictCanonicalCoeffPolysResidual",
      "kind": "theorem",
      "file": "ArkLib/Data/CodingTheory/ProximityGap/BCIKS20/Curves/CanonicalCoeffExtractionRefutation.lean",
-     "line": 350,
+     "line": 351,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -5148,7 +5148,7 @@
      "name": "DuplexSpongeFS.Hyb34LogShapeFalse.hyb4ChallengeEntryResidual_holds",
      "kind": "theorem",
      "file": "ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/Hyb4ChallengeEntry.lean",
-     "line": 247,
+     "line": 245,
      "conditional_on_residuals": [],
      "extra_explicit_binders": [],
      "ambiguous_name_match": false,
@@ -6481,7 +6481,7 @@
    "name": "stirMultiRoundRbrSoundnessResidual",
    "fq_name": "StirIOP.MultiRound.stirMultiRoundRbrSoundnessResidual",
    "file": "ArkLib/ProofSystem/Stir/MultiRoundAssembly.lean",
-   "line": 170,
+   "line": 171,
    "providers": [
     {
      "name": "StirIOP.MultiRound.stirMultiRoundRbrSoundness_mono",
@@ -6655,7 +6655,7 @@
    "name": "foldRoundPerfectCompletenessResidual",
    "fq_name": "Fri.Spec.Completeness.foldRoundPerfectCompletenessResidual",
    "file": "ArkLib/ToMathlib/FriComplete.lean",
-   "line": 103,
+   "line": 105,
    "providers": [
     {
      "name": "Fri.Spec.Completeness.foldRoundPerfectCompletenessResidual_holds",
@@ -6670,18 +6670,20 @@
      "specialised_arguments": [],
      "result_premises": [],
      "section_hypotheses": [],
-     "extra_instance_assumptions": [],
+     "extra_instance_assumptions": [
+      "SampleableType F"
+     ],
      "specialised_parameter_types": [],
-     "verdict": "uniform"
+     "verdict": "conditional"
     }
    ],
-   "status": "discharged"
+   "status": "open"
   },
   {
    "name": "finalFoldRoundPerfectCompletenessResidual",
    "fq_name": "Fri.Spec.Completeness.finalFoldRoundPerfectCompletenessResidual",
    "file": "ArkLib/ToMathlib/FriComplete.lean",
-   "line": 128,
+   "line": 130,
    "providers": [
     {
      "name": "Fri.Spec.Completeness.finalFoldRoundPerfectCompletenessResidual_holds",
@@ -6696,12 +6698,14 @@
      "specialised_arguments": [],
      "result_premises": [],
      "section_hypotheses": [],
-     "extra_instance_assumptions": [],
+     "extra_instance_assumptions": [
+      "SampleableType F"
+     ],
      "specialised_parameter_types": [],
-     "verdict": "uniform"
+     "verdict": "conditional"
     }
    ],
-   "status": "discharged"
+   "status": "open"
   },
   {
    "name": "BatchingConsistencyResidual",

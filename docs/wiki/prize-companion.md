@@ -62,6 +62,7 @@ At #769 and #773 the layer bound increases to 724,709,925,348,046,239.
 The minimum slack is 135,816,922,209,429. At #771 the first cap falls
 from 57 to 44 and the cost multiplier rises. The minimum layer slack
 is 144,922,143,522,549. At #770 two different tiles replace the old family.
+The [integer replay](../../scripts/integration/check_prize_tiles.py) checks all 70 tiles.
 All four revisions cover the required 232 shapes on this branch, and
 their 36 seed bills each pass 11,844 integer checks. These checks only
 concern those specific inequalities. The full submissions still require
@@ -132,6 +133,7 @@ uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /t
   59161995 a2a6e743 caa0db7f 68a9cdeb
 uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /tmp/prize \
   59161995 a2a6e743 caa0db7f 5076f4f4 92c55a61 b4830903 6ae079ef 283b2722 c41bb693
+python3 scripts/integration/check_prize_tiles.py /tmp/prize
 uv run --no-project --python 3.12 python scripts/tests/test_compare_prize.py
 ./scripts/pg-iterate.sh ArkLib/Extensions/Data/Polynomial/Multivariate/HasseVanishing.lean
 ```

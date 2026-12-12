@@ -958,7 +958,6 @@
       "1726": "bfd82ac5d71fc1edaa50aa45331a121643e46cf0",
       "1723": "c102eaff3e1467db85611575802b84245082e6ec",
       "1710": "ba0efefc75cbd365054a6ca132b9feb11447ad7a",
-      "1709": "0b9ecfa4bed7d9819abae7f1f76b0426a9d48693",
       "1707": "944d126b1b54adb0dc178579238b99c7209097b4",
       "1697": "073989cad52c4e2258247c76d23bad5ffccef15d",
       "1692": "a8bac613a8a19eacb825c1868bf01f7ea3ed20fd",
@@ -977,6 +976,10 @@
       "1341": "6d6bf30e8e85aabb380c41680d97e7d22b734f0a",
       "818": "4dc5142fdcca586ae499cd9d1b1d6dd4b48c8fce"
     },
-    "assessment": "Use the canonical multi-round finder, the new VCVio dependency and all five updated clients under ArkLib/Tests. Preserve #1612 joint binding as a separate extension. Earlier estimates refer to the snapshots indicated."
+    "assessment": "Use the canonical multi-round finder, the new VCVio dependency and all five updated clients under ArkLib/Tests. Preserve #1612 joint binding as a separate extension. Earlier estimates refer to the snapshots indicated.",
+    "follow_up": [
+      "#1709 closed without merging. The pin comes from #1628.",
+      "#1622 at 7193e86a4 refreshes the generated indexes and adds five stubs for CHY07, CMP21, Gruen24, Mon23 and spartan. All five have seeded downstream pages. Regenerate using downstream sources."
+    ]
   }
 }

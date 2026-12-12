@@ -1,0 +1,135 @@
+"""Regression tests for the independent p30R3 integer replay."""
+
+import contextlib
+import io
+import json
+import math
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integration"))
+import check_prize_tiles as tiles
+
+SYMBOLS = 1911342284634230
+FIRST = (36, 43, 3, 4, 1, 1, 1, 57)
+PRICE = 1658000000000
+
+
+class TileArithmeticTests(unittest.TestCase):
+    def test_closed_box_bound_matches_direct_sums(self):
+        for b in range(10):
+            for j in range(24):
+                for t in (0, 1, 4, 10):
+                    top = min(t, b, j // 3)
+                    split = (max(j - b, 0) + 1) // 2
+                    first = sum(
+                        math.comb(b - x + 3, 3) for x in range(min(top + 1, split))
+                    )
+                    second = sum(
+                        (2 * b - j + 2 + x) * (j + 2 - 3 * x) ** 2
+                        for x in range(split, top + 1)
+                    )
+                    expected = first + max(0, (second + 7) // 8)
+                    self.assertEqual(tiles.box_bound(b, j, t), expected, (b, j, t))
+
+    def test_repeated_caps_have_distinct_indices(self):
+        cap = (7, 5, 1)
+        self.assertEqual(tiles.mixed_volume(*([cap] * 5)), 120 * tiles.volume(*cap))
+
+    def test_known_failure_changes_with_layer_need(self):
+        rejected = tiles.check_tile(FIRST, 699449443392357312, SYMBOLS, PRICE)
+        self.assertEqual(rejected["layer_lhs"], 723849042392259924)
+        self.assertFalse(rejected["layer_ok"])
+        self.assertTrue(rejected["cost_ok"])
+        self.assertEqual(rejected["cost"], 54887936661819)
+        revised = tiles.check_tile(FIRST, 724709925348046239, SYMBOLS, PRICE)
+        self.assertTrue(revised["layer_ok"])
+        self.assertEqual(revised["layer_margin"], 860882955786315)
+        self.assertEqual(rejected["cost"], revised["cost"])
+
+    def test_strict_layer_but_inclusive_cost(self):
+        with patch.object(tiles, "tile_cost", return_value=57 * PRICE):
+            at = tiles.check_tile(FIRST, 723849042392259924, SYMBOLS, PRICE)
+            above = tiles.check_tile(FIRST, 723849042392259925, SYMBOLS, PRICE)
+            self.assertTrue(at["cost_ok"])
+            self.assertFalse(at["layer_ok"])
+            self.assertTrue(above["layer_ok"])
+
+    def test_shortened_length_changes_both_cost_and_layer(self):
+        revised = tiles.check_tile(
+            (*FIRST[:-1], 44), 699509680325258762, SYMBOLS, 2200000000000
+        )
+        self.assertEqual(revised["layer_lhs"], 699001592692014934)
+        self.assertEqual(revised["cost"], 71278203684279)
+        self.assertTrue(revised["layer_ok"] and revised["cost_ok"])
+
+    def test_unsupported_np_branch_is_rejected(self):
+        table = "def p30R3NpTiles : List P8k60Tile := [\n  ⟨36,43,3,4,1,1,0,57⟩\n]"
+        with self.assertRaisesRegex(ValueError, "Unsupported tile branch"):
+            tiles.parse_table(table, "Np")
+
+
+class TileReplayTests(unittest.TestCase):
+    def test_ng_replacement_skips_layers_and_covers_every_shape(self):
+        source = {
+            "PrimaryRow4_24000": f"abbrev symCount24000 : ℕ := {SYMBOLS}",
+            "PrimaryRow4_24000_6976": "abbrev layerNeed24000_6976 : ℕ := 699449443392357312",
+            "Subcase2bPers24BDefs": "def maxPersistentB24B : ℕ → ℕ\n"
+            + "".join(
+                f"  | {j} => {m}\n"
+                for j, m in enumerate((38, 35, 32, 29, 26, 23, 18, 11), 3)
+            )
+            + "  | _ => 0\n",
+            "Subcase2bAncillaryDefsD": """def p8k30MaxBList : List ℕ := [0,0,0,43,41,39,37,35,32,29,25,20,13,5]
+def checkP30R3NgTile (T : Pr0Tile) : Bool :=
+  let w0 := T.b0 + 7 * T.j0
+  decide (g230BvpOutCost T.b1 T.j1 T.t1 (308, 129, 0) 1 (32160, 13920, 0) 2 (32160, 13920, 0) 2 ≤ 1273000000000 * w0)
+def p30R3NgTiles : List Pr0Tile := [
+  ⟨24, 43, 3, 8, 1, 2⟩,
+  ⟨4, 29, 9, 13, 1, 4⟩
+]
+""",
+        }
+        output = io.StringIO()
+        with (
+            patch.object(
+                tiles, "read_source", side_effect=lambda repo, pr, name: source[name]
+            ),
+            contextlib.redirect_stdout(output),
+        ):
+            self.assertEqual(tiles.main(["ignored", "--pr", "770", "--json"]), 0)
+            (report,) = json.loads(output.getvalue())
+            self.assertTrue(report["passed"])
+            self.assertEqual(report["shape_count"], 232)
+            self.assertEqual(
+                [r["cost"] for r in report["tiles"]], [52425533650582, 82500435394656]
+            )
+            self.assertTrue(all(r["layer_lhs"] is None for r in report["tiles"]))
+            name = "Subcase2bAncillaryDefsD"
+            source[name] = source[name].replace("24, 43", "24, 42")
+            self.assertEqual(tiles.main(["ignored", "--pr", "770"]), 1)
+
+    def test_ref_arguments_are_rejected_before_reading(self):
+        with (
+            patch.object(tiles, "read_source") as read,
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            for arg in ("HEAD", "--help-ref", "772", "769:another/file"):
+                with self.subTest(arg=arg), self.assertRaises(SystemExit) as err:
+                    tiles.main(["ignored", "--pr", arg])
+                self.assertEqual(err.exception.code, 2)
+            read.assert_not_called()
+
+    def test_missing_objects_are_reported_without_a_traceback(self):
+        errors = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(errors):
+            self.assertEqual(tiles.main([tmp, "--pr", "769"]), 1)
+        self.assertIn(tiles.HEADS[769], errors.getvalue())
+        self.assertNotIn("Traceback", errors.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
