@@ -8,6 +8,19 @@ The [random-sign results](paley-fixed-support.md) and their
 [biased-sign extension](paley-heat-threshold.md) are written arguments.
 Uniform cancellation on the fixed-size sets remains open.
 
+**2026-12-12 · Differential cuts in Grand list decoding.**
+At length $2^{30}$ for primes at least the BLS scalar prime,
+[differentiating the trajectory equations](differential-cuts.md)
+raises the written first-failure lower bounds to
+**350,394,307** at [half rate](half-cuts.md),
+**599,233,688** at [quarter rate](quarter-cuts.md),
+**762,953,210** at [eighth rate](eighth-cuts.md) and
+**869,393,942** at [sixteenth rate](sixteenth-cuts.md).
+Lean checks the local length and derivative lemmas, the existence
+of a simultaneous cut, Taylor telescoping and the stable-prime
+criterion at infinity. The global degree and list bounds remain
+computer-assisted written proofs.
+
 **2026-12-12 · Capped third derivatives in Grand MCA.**
 [Capping the last exponent](mca-capped-rank.md) raises the written
 quarter-, eighth- and sixteenth-rate first-failure lower bounds to
