@@ -538,6 +538,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [The correction threshold](paley-correction-budget.md) is sharp at $C=hk$ for all fixed even sample lengths $h,k\ge2$. The conditional obstruction applies without generic restriction or height bound. A field extension of polynomial degree cannot explain a positive proportion below this threshold. It does not force the original prime to distinguish different rational classes.
 
+### 81. Keep the common residue until after choosing the phase
+
+**Proposal.** At denominator $v$ the required symbols all use the same class modulo $v$. Approximate $v$ times their common frequency and absorb the extra rational phase into a character on principal units before applying multiplicative Parseval.
+
+**Outcome.** [The improved estimate](paley-principal-units.md) removes a factor $v^{1/4}$ for arbitrary complex weights under Dirichlet nonvanishing. Its exact arithmetic test still covers at most $O(H^3)$ offsets at slope one in the short-length regime.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
