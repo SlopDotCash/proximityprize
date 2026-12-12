@@ -1,7 +1,18 @@
 # Full discrete logarithms modulo p-1 of zeta^a - zeta^b for a small prime p = 1 mod N (exact additive keys).
 import sys
+if len(sys.argv)!=4:
+    sys.exit("usage: probe_small_prime_dlog_table.py P N FILE")
 p=int(sys.argv[1]); N=int(sys.argv[2])
-assert (p-1)%N==0 and all(p%q for q in range(2,int(p**0.5)+1))
+# The table is over mu_N in F_p.  The old assert let a negative N through
+# ((p-1) % -16 == 0) and wrote a header-only table "-16 96" with exit 0,
+# and it vanished under python -O, where a composite p wrote a partial
+# table before dying.  Refuse before opening the output file.
+if p<2 or any(p%q==0 for q in range(2,int(p**0.5)+1)):
+    sys.exit("p must be prime")
+if N<2:
+    sys.exit("N must be at least 2")
+if (p-1)%N:
+    sys.exit("N must divide p-1")
 def order_ok(g):
     m=p-1; q=2
     while q*q<=m:
