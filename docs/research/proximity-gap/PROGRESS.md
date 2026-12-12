@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-12 · A decreasing degree cap at eighth rate.**
+At length $2^{30}$ and primes at least the BLS scalar prime,
+[tracking the positive-slot degree](decreasing-cap.md) raises the
+written first-failure lower bound to **763,030,973**. The proof
+counts two low-degree cases separately and checks all 2,557 other
+terminal triples with exact arithmetic.
+
 **2026-12-12 · Half-rate Taylor base points and cubic discriminants.**
 At length $2^{30}$ for primes at least the BLS scalar prime the
 written first-failure lower bound increases to **350,423,826**.
