@@ -118,14 +118,23 @@ def visible_markdown(text: str) -> str:
     return "".join(visible)
 
 
+def markdown_files(root: Path) -> list[Path]:
+    # GitHub renders `.MD`/`.markdown` (any case) as Markdown too, so a
+    # case-sensitive `*.md` glob lets such a file escape both the docs link
+    # check and the no-Markdown-under-ArkLib check.
+    return sorted(
+        p for p in root.rglob("*")
+        if p.name.lower().endswith((".md", ".markdown"))
+    )
+
+
 def tracked_markdown_files() -> list[Path]:
     # `docs/kb/_generated/` is machine-generated and refreshed on `main` by the KB
     # generated-files workflow (and is off-limits to feature PRs per the CI guard).
     # Its line-anchored source links are inherently fragile and not hand-maintained,
     # so they are excluded from the link-integrity check.
-    docs_md = sorted(
-        p for p in (REPO_ROOT / "docs").rglob("*.md") if "_generated" not in p.parts
-    )
+    docs_md = [p for p in markdown_files(REPO_ROOT / "docs")
+               if "_generated" not in p.parts]
     return [
         AGENTS_PATH,
         REPO_ROOT / "README.md",
@@ -326,7 +335,7 @@ def check_markdown_links() -> list[str]:
                 errors.append(f"Broken link in {rel_doc}: {raw_target}")
                 continue
             if fragment and resolved.is_file() \
-                    and resolved.suffix.lower() == ".md":
+                    and resolved.suffix.lower() in (".md", ".markdown"):
                 if resolved not in anchors_cache:
                     anchors_cache[resolved] = markdown_anchors(resolved)
                 if fragment not in anchors_cache[resolved]:
@@ -343,7 +352,7 @@ def check_markdown_links() -> list[str]:
 
 def check_lean_tree_markdown() -> list[str]:
     return [f"Markdown belongs outside ArkLib: {p.relative_to(REPO_ROOT).as_posix()}"
-            for p in sorted((REPO_ROOT / "ArkLib").rglob("*.md"))]
+            for p in markdown_files(REPO_ROOT / "ArkLib")]
 
 
 def main() -> int:
