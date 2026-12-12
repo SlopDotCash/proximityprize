@@ -318,6 +318,26 @@ def parse_file(path: Path) -> list[dict]:
                 return None
         return name, tail
 
+    def code_after_comment(raw: str, abs_start: int) -> str | None:
+        """Remainder of this line after a leading comment, if any.
+
+        `/- note -/ def foo := 1` is a declaration, and a multi-line
+        comment closing as `-/ def foo` likewise; the comment mask marks
+        exactly where the comment ends (nesting included). Stops at the
+        next comment/docstring segment too (`/- note -/ /-- doc -/ def`),
+        so the caller can process that segment instead of skipping it.
+        """
+        in_gap = False
+        for offset, char in enumerate(raw):
+            masked = comment[abs_start + offset] == 1
+            if not masked:
+                if not char.isspace():
+                    return raw[offset:]
+                in_gap = True
+            elif in_gap:
+                return raw[offset:]
+        return None
+
     span_index = 0
     for idx, raw in enumerate(lines, start=1):
         line_start = line_starts[idx - 1]
@@ -335,48 +355,58 @@ def parse_file(path: Path) -> list[dict]:
         # non-whitespace character sits inside a comment. The lexer's mask
         # handles nesting and ignores `/-` inside string literals.
         started_in_comment = line_start > 0 and comment[line_start - 1] == 1
-        first_non_ws = line_start + (len(raw) - len(raw.lstrip()))
-        in_comment = bool(raw.strip()) and comment[first_non_ws] == 1
-        # Track docstring buffer. A declaration may share the line the
-        # docstring closes on (`/-- doc -/ def foo := 1` is valid Lean), so
-        # whatever follows the closing `-/` falls through as code below
-        # instead of being discarded with the comment.
-        consumed = 0
-        if in_doc:
-            close, doc_depth = _docstring_close(raw, doc_depth)
-            if close == -1:
-                doc_buf.append(raw)
-                continue
-            doc_buf.append(raw[: close + 2])
-            pending_doc = "\n".join(doc_buf)
-            doc_buf = []
-            in_doc = False
-            consumed = close + 2
-        elif started_in_comment:
-            # Prose inside a block comment (including a /-- opener nested
-            # in one): not a docstring, namespace, section, end, or
-            # declaration.
-            continue
-        elif DOCSTRING_OPEN_RE.match(raw):
-            close, doc_depth = _docstring_close(raw, 0)
-            if close == -1:
-                doc_buf = [raw]
-                in_doc = True
-                continue
-            pending_doc = raw[: close + 2]
-            consumed = close + 2
-        if consumed:
-            # Re-examine only the code after the docstring's closing `-/`.
-            raw = raw[consumed:]
+        abs_start = line_start
+        # Strip leading comment/docstring segments until live code (or
+        # nothing) remains: a declaration may share the line a docstring
+        # or block comment closes on (`/-- doc -/ def foo`,
+        # `/- note -/ def foo`, `-/ def foo` are all valid Lean), and
+        # segments may chain (`/- note -/ /-- doc -/ def foo`).
+        skip_line = False
+        while True:
             if not raw.strip():
-                continue
-            first_non_ws = line_start + consumed + (len(raw) - len(raw.lstrip()))
+                skip_line = True
+                break
+            first_non_ws = abs_start + (len(raw) - len(raw.lstrip()))
             in_comment = comment[first_non_ws] == 1
-        if in_comment:
-            # A comment opens on this line before any code: a pure comment
-            # line, or code after a `-/` that the anchored command regexes
-            # below cannot match anyway. Either way nothing here is a live
-            # command, and the line must not drop a pending docstring.
+            if in_doc:
+                close, doc_depth = _docstring_close(raw, doc_depth)
+                if close == -1:
+                    doc_buf.append(raw)
+                    skip_line = True
+                    break
+                doc_buf.append(raw[: close + 2])
+                pending_doc = "\n".join(doc_buf)
+                doc_buf = []
+                in_doc = False
+                raw = raw[close + 2:]
+                abs_start += close + 2
+                started_in_comment = False
+                continue
+            if not started_in_comment and DOCSTRING_OPEN_RE.match(raw):
+                close, doc_depth = _docstring_close(raw, 0)
+                if close == -1:
+                    doc_buf = [raw]
+                    in_doc = True
+                    skip_line = True
+                    break
+                pending_doc = raw[: close + 2]
+                raw = raw[close + 2:]
+                abs_start += close + 2
+                continue
+            if started_in_comment or in_comment:
+                # Prose inside a block comment (including a /-- opener
+                # nested in one) is not code, but what follows the
+                # comment's close on this line is.
+                suffix = code_after_comment(raw, abs_start)
+                if suffix is None:
+                    skip_line = True
+                    break
+                abs_start += len(raw) - len(suffix)
+                raw = suffix
+                started_in_comment = False
+                continue
+            break
+        if skip_line:
             continue
 
         # Track namespace / section / end.
