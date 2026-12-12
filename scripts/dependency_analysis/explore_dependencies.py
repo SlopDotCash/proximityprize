@@ -181,11 +181,15 @@ def nonnegative_int(value: str) -> int:
 def main():
     parser = argparse.ArgumentParser(description='Explore ArkLib dependencies')
     parser.add_argument('json_file', help='JSON dependency file')
-    parser.add_argument('--info', help='Show info for specific module')
-    parser.add_argument('--category', help='Show summary for specific category')
-    parser.add_argument('--top', type=nonnegative_int, help='Show top N modules by dependencies')
-    parser.add_argument('--path', nargs=2, help='Show dependency path between two modules')
-    parser.add_argument('--interactive', '-i', action='store_true', help='Run interactive mode')
+    # The dispatch below runs exactly one mode; without mutual exclusion a
+    # second mode flag was silently dropped and the run exited 0, even when
+    # the dropped mode named a module or category that does not exist.
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--info', help='Show info for specific module')
+    modes.add_argument('--category', help='Show summary for specific category')
+    modes.add_argument('--top', type=nonnegative_int, help='Show top N modules by dependencies')
+    modes.add_argument('--path', nargs=2, help='Show dependency path between two modules')
+    modes.add_argument('--interactive', '-i', action='store_true', help='Run interactive mode')
 
     args = parser.parse_args()
 
