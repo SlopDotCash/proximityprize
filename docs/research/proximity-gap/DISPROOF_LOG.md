@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Eighth-rate quotient with a fixed cap
+
+* At $310710852$ agreements, keeping the same positive-slot cap
+  at every step of [the last quotient](decreasing-cap.md#decreasing-the-cap)
+  gives a strictly negative upper bound on the margin. Decreasing
+  the cap by seven passes there and fails one step lower.
+  The initial inference from weight alone gives only five. The
+  two branches with at most six require a separate degree bound.
+
 ## 2026-12-12 · Adjacent tests on the finite Taylor graph
 
 * At eighth rate the [fixed primary comparison](finite-taylor-graph.md#eighth-rate-certificate)
