@@ -385,10 +385,63 @@ FALSE_BINDER_RE = re.compile(
     r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*" + _VACUOUS_TYPE
     + r"\s*[\)\}\]⦄]"
 )
-FALSE_FORALL_RE = re.compile(
-    r"∀\s*(?:\([^)]*:\s*" + _VACUOUS_TYPE + r"\s*\)|[^\s:,()]+(?:\s+[^\s:,()]+)*\s*:\s*"
-    + _VACUOUS_TYPE + r")\s*,"
+_VACUOUS_TYPE_RE = re.compile(r"^\(?\s*" + _VACUOUS_TYPE + r"\s*\)?$")
+_BINDER_TYPE_RE = re.compile(
+    r"^(?:[^\s:(){}[\]⦃⦄]+\s+)*:\s*\(?\s*" + _VACUOUS_TYPE + r"\s*\)?$"
 )
+
+
+def _forall_vacuous_binder(text: str) -> bool:
+    """Whether some ``∀`` in ``text`` binds a vacuous hypothesis.
+
+    Every binder before the comma counts, in any position and any bracket
+    flavour: ``∀ (h : Empty) (n : Nat), P``, ``∀ (n : Nat) (h : Empty), P``
+    and ``∀ {h : Empty}, P`` all follow vacuously, as does a bare typed
+    binder (``∀ h k : Empty, P``). A binder whose type merely mentions an
+    empty type, such as ``∀ (h : Empty → True), P``, stays allowed: the type
+    must be exactly the vacuous one.
+    """
+    brackets = {"(": ")", "{": "}", "[": "]", "⦃": "⦄"}
+    for match in re.finditer("∀", text):
+        index = match.end()
+        while index < len(text):
+            while index < len(text) and text[index].isspace():
+                index += 1
+            if index >= len(text) or text[index] == ",":
+                break
+            if text[index] in brackets:
+                start, depth = index, 0
+                while index < len(text):
+                    char = text[index]
+                    if char in brackets:
+                        depth += 1
+                    elif char in brackets.values():
+                        depth -= 1
+                        if depth == 0:
+                            break
+                    index += 1
+                content = text[start + 1:index].strip()
+                if _BINDER_TYPE_RE.match(content) or _VACUOUS_TYPE_RE.match(content):
+                    return True
+                index += 1
+                continue
+            # Bare binders run to the comma: names, optionally `: type`.
+            start, depth = index, 0
+            while index < len(text):
+                char = text[index]
+                if char in brackets:
+                    depth += 1
+                elif char in brackets.values():
+                    depth -= 1
+                elif char == "," and depth == 0:
+                    break
+                index += 1
+            segment = text[start:index]
+            if ":" in segment and _VACUOUS_TYPE_RE.match(
+                    segment.split(":", 1)[1].strip()):
+                return True
+            break
+    return False
 _VACUOUS_PREMISE_RE = re.compile(r"^\(*\s*" + _VACUOUS_TYPE + r"\s*\)*$")
 
 
@@ -402,7 +455,7 @@ def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) 
     """
     if FALSE_BINDER_RE.search(live_signature[:boundary]):
         return True
-    if FALSE_FORALL_RE.search(live_signature[boundary:conclusion_start]):
+    if _forall_vacuous_binder(live_signature[boundary:conclusion_start]):
         return True
     colons = top_level_positions(live_signature, ":")
     if not colons:
