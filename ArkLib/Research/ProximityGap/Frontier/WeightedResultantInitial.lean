@@ -46,7 +46,7 @@ theorem determinant_coeff [Fintype I] [DecidableEq I] (M : Matrix I I K[X]) (T :
   classical
   rw [Matrix.det_apply, Matrix.det_apply, finsetSum_coeff]
   refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [coeff_smul]
+  rw [AddMonoidAlgebra.coeff_smul_apply]
   congr 1
   by_cases hz : ∃ j, M (σ j) j = 0
   · obtain ⟨j, hj⟩ := hz

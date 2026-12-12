@@ -32,6 +32,8 @@ open Polynomial Finset
 
 namespace Polynomial
 
+open AddMonoidAlgebra (coeff)
+
 variable {R : Type*} [CommSemiring R] {ι : Type*}
 
 /-- **Top-coefficient of a product, variable degree bounds.** If each factor `f i`

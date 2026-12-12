@@ -181,7 +181,7 @@ theorem recMatrixPoly_eval (j w : ℕ) (γ : F) (r : Fin (2 * w))
       congr 1
       rw [smul_eq_C_mul]
       ring
-    rw [hlin, coeff_add, coeff_smul, smul_eq_mul]
+    rw [hlin, coeff_add, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
 
 /-- The square sub-pencil of a row assignment, over polynomials. -/
 noncomputable def recSquarePoly (j w : ℕ)

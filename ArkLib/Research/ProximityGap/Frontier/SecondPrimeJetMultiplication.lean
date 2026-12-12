@@ -104,7 +104,7 @@ abbrev Jet (n : ℕ) := ↥(GSMultInterp.multIdx n)
 noncomputable def readJet (n : ℕ) : K[X][X] →ₗ[K] (Jet n → K) where
   toFun p x := (p.coeff x.val.1).coeff x.val.2
   map_add' p q := by ext x; simp
-  map_smul' c p := by ext x; simp [coeff_smul]
+  map_smul' c p := by ext x; simp [AddMonoidAlgebra.coeff_smul_apply]
 
 /-- Polynomial whose monomial coefficients are the supplied jet. -/
 noncomputable def jetPolynomial (n : ℕ) : (Jet n → K) →ₗ[K] K[X][X] where
@@ -116,7 +116,7 @@ private theorem monomial_coeff (x : ℕ × ℕ) (i j : ℕ) (a : K) :
     (((a • monomial x.1 (monomial x.2 (1 : K))).coeff i).coeff j) =
       if x = (i, j) then a else 0 := by
   rcases x with ⟨u, v⟩
-  by_cases h : u = i <;> by_cases h' : v = j <;> simp [coeff_smul, coeff_monomial, h, h']
+  by_cases h : u = i <;> by_cases h' : v = j <;> simp [AddMonoidAlgebra.coeff_smul_apply, coeff_monomial, h, h']
 
 private theorem jetPolynomial_coeff (n : ℕ) (v : Jet n → K) (i j : ℕ) :
     (((jetPolynomial n) v).coeff i).coeff j =

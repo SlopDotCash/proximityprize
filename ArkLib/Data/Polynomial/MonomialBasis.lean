@@ -21,6 +21,8 @@ set_option linter.all false
 
 namespace Polynomial
 
+open AddMonoidAlgebra (coeff)
+
 section MonomialBasis
 
 -- Fix a binary field `L` of degree `r` over its prime subfield `K`
@@ -65,7 +67,7 @@ noncomputable def monomialBasisOfDegreeLT {n : ℕ} : Module.Basis (Fin n) L (L�
       simp only [SetLike.mk_smul_mk]
       conv =>
         lhs
-        simp only [Finsupp.sum, AddSubmonoidClass.coe_finsetSum, finsetSum_coeff, coeff_smul,
+        simp only [Finsupp.sum, AddSubmonoidClass.coe_finsetSum, finsetSum_coeff, AddMonoidAlgebra.coeff_smul_apply,
           coeff_X_pow, smul_eq_mul, mul_ite, mul_one, mul_zero, monomials_in_submodule, v]
       -- ⊢ (∑ x ∈ l.support, if ↑i = ↑x then l x else 0) = l i
       simp_rw [Fin.val_eq_val, eq_comm]
