@@ -491,9 +491,13 @@ def parse_file(path: Path) -> list[dict]:
                     name = _unquote_name(m_prio.group(1))
                     rest = tail[close + 1 + m_prio.end():].strip()
                     tail_for_sig = (name + " " + rest).strip()
-                elif close == len(tail) - 1:
+                elif close != -1 and (
+                    not tail[close + 1:].strip()
+                    or tail[close + 1:].strip().startswith("--")
+                ):
                     # The name may wrap to the next line after the priority
-                    # clause alone on this one.
+                    # clause alone on this one (a trailing comment after
+                    # the clause does not end the declaration header).
                     wrapped = wrapped_decl_name(idx, kind)
                     if wrapped is not None:
                         name, wrapped_tail = wrapped
