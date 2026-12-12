@@ -55,6 +55,31 @@ class FlowDuplicateKeyTests(unittest.TestCase):
             "outer: {a: [1, 2], b: {c: 3}}",
         ]), [])
 
+    def test_flow_keys_use_the_same_escapes_as_frontmatter(self):
+        for mapping in [
+            r'{"\u0061": 1, a: 2}',
+            r'{"\x61": 1, a: 2}',
+            r'{"\U00000061": 1, a: 2}',
+            """{"it's": 1, 'it''s': 2}""",
+        ]:
+            with self.subTest(mapping=mapping):
+                self.assertIn("Duplicate YAML flow mapping key", str(errors(["outer: " + mapping])))
+
+    def test_significant_space_and_literal_escape_are_distinct(self):
+        self.assertEqual(errors([
+            "outer: {a  b: 1, a b: 2}",
+            r'outer: {"\n": 1, n: 2}',
+            r'outer: {"\u0061": 1, u0061: 2}',
+        ]), [])
+
+    def test_explicit_multiline_quoted_key(self):
+        for lines in [
+            ['outer: {? "a', '  b": 1, "a b": 2}'],
+            ['outer: {? "a\\', '  b": 1, ab: 2}'],
+        ]:
+            with self.subTest(lines=lines):
+                self.assertIn("Duplicate YAML flow mapping key", str(errors(lines)))
+
 
 if __name__ == "__main__":
     unittest.main()

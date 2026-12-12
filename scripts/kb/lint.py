@@ -513,12 +513,14 @@ class _FlowCollection:
         segment = self.segment.strip()
         if self.quoted_key is not None and segment.endswith(("'", '"')):
             return self.quoted_key
-        tokens = segment.split()
-        while tokens and (tokens[0] == "?" or tokens[0][:1] in "&!"):
-            tokens.pop(0)
-        if not tokens:
-            return None if self.after_value else ""
-        return " ".join(tokens)
+        # Remove properties without folding spaces inside a plain key.
+        while segment and (segment[0] in "&!" or segment == "?" or
+                           (segment.startswith("?") and segment[1].isspace())):
+            parts = segment.split(None, 1)
+            segment = parts[1] if len(parts) > 1 else ""
+        if not segment and self.after_value:
+            return None
+        return segment
 
     def _record_key(self) -> str | None:
         """Record the segment as a key of the innermost ``{``, if any."""
@@ -535,6 +537,10 @@ class _FlowCollection:
     def scan(self, text: str) -> str | None:
         """Read one line and return the first lint error, if any."""
         malformed = "Malformed YAML flow collection"
+        if self.quote is not None:
+            # Preserve the physical break until scalar decoding, including
+            # escaped breaks which contribute no space.
+            self.quote_text += "\n"
         if self.quote is None and text.strip() in ("---", "..."):
             return malformed
         index = 0
@@ -543,16 +549,16 @@ class _FlowCollection:
             following = text[index + 1 : index + 2]
             if self.quote is not None:
                 if self.quote == '"' and char == "\\":
-                    self.quote_text += following
+                    self.quote_text += char + following
                     index += 2
                     continue
                 if char == self.quote:
                     if char == "'" and following == "'":
-                        self.quote_text += "'"
+                        self.quote_text += "''"
                         index += 2
                         continue
+                    self.quoted_key = _unquote_yaml_scalar(char + self.quote_text + char)
                     self.quote = None
-                    self.quoted_key = self.quote_text
                     self.after_value = True
                     self.item_start = False
                 else:
