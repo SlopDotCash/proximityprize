@@ -134,7 +134,8 @@ theorem close_list_le_cost {F : Type} [Field F] (h : ℕ → ℕ) {n k A d ν H 
     (hs : Stays cert.Q h 0)
     (hkA : k ≤ A) (hAn : A ≤ n)
     (hchar : ringChar F = 0 ∨ max (k - 1) (max d ν) < ringChar F) :
-    ∃ list : Finset F[X], (list : Set F[X]) = closePolynomialSet domain received k A ∧
+    ∃ list : Finset (Polynomial F),
+      (list : Set (Polynomial F)) = closePolynomialSet domain received k A ∧
       (list.card : ℚ) ≤ cost n A k (max k (d + 1)) ν e d 0 h := by
   obtain ⟨stages, terminal, list, hchain, hlist, _, hactual⟩ :=
     exists_closePolynomial_list_of_curve_certificate_actualStages domain received cert hkA hchar

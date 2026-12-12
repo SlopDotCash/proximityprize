@@ -149,7 +149,7 @@ theorem certificate {F : Type} [Field F] {D W m n A k c v : ℕ} {C H : ℕ → 
   let S := Slots D (m*A) W v C
   let J := makeColumn (W:=W) (L:=m*A) hs hD
   let cols (j : S) := SourceColumn.ofExponent (J j).val
-  let φ := algebraMap F[X] (RatFunc F)
+  let φ := algebraMap (Polynomial F) (RatFunc F)
   have hi : Function.Injective cols := by
     intro a b eq
     apply makeColumn_injective (L:=m*A) (W:=W) hs hD
