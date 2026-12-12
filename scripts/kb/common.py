@@ -67,10 +67,16 @@ def resolve_bib_key(key: str, entries: dict) -> str | None:
 
 def canonical_url(entry: dict[str, object]) -> str:
     """Use the unwrapped URL or, when absent, the DOI resolver for the entry."""
-    url = _unwrap_latex_url(str(entry.get("url", "")))
+    # Only a string field names a reference: a null/number/list url or
+    # doi in a malformed references payload otherwise stringified into
+    # a published link (`None`, `https://doi.org/True`) instead of
+    # falling through to the other field or to no reference at all.
+    raw_url = entry.get("url", "")
+    url = _unwrap_latex_url(raw_url) if isinstance(raw_url, str) else ""
     if url:
         return url
-    doi = _unwrap_latex_url(str(entry.get("doi", "")))
+    raw_doi = entry.get("doi", "")
+    doi = _unwrap_latex_url(raw_doi) if isinstance(raw_doi, str) else ""
     doi = re.sub(
         r"^(?:https?://)?(?:dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
         "",
