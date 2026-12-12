@@ -20,8 +20,12 @@ while (( $# )); do
   case "$1" in
     --json)
       shift
-      JSON_OUT="${1:-}"
-      (( $# )) && shift
+      if (( $# == 0 )) || [[ -z "$1" ]]; then
+        echo "--json requires an output path" >&2
+        exit 1
+      fi
+      JSON_OUT="$1"
+      shift
       ;;
     *) echo "Unknown arg: $1" >&2; exit 1 ;;
   esac
@@ -92,17 +96,21 @@ while IFS= read -r -d '' f; do
 done < "$FILE_LIST"
 
 if [[ -n "$JSON_OUT" ]]; then
-  python3 -c "
+  # The output path travels as argv, never interpolated into the Python
+  # source: a quote in the path must not break out into code. Entries are
+  # split from the right so a colon in a filename survives.
+  python3 -c '
 import json, sys
-lines = sys.argv[1:]
+out, lines = sys.argv[1], sys.argv[2:]
 entries = []
 for l in lines:
-    parts = l.split(':', 2)
+    parts = l.rsplit(":", 2)
     if len(parts) == 3:
-        entries.append({'file': parts[0], 'line': int(parts[1]), 'token': parts[2]})
-json.dump(entries, open('$JSON_OUT', 'w'), indent=2)
-print(f'Census written to $JSON_OUT ({len(entries)} entries)')
-" "${HOLES[@]+"${HOLES[@]}"}"
+        entries.append({"file": parts[0], "line": int(parts[1]), "token": parts[2]})
+with open(out, "w", encoding="utf-8") as handle:
+    json.dump(entries, handle, indent=2)
+print(f"Census written to {out} ({len(entries)} entries)")
+' "$JSON_OUT" "${HOLES[@]+"${HOLES[@]}"}"
 fi
 
 COUNT=${#HOLES[@]}
