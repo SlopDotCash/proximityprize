@@ -90,10 +90,10 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 349,560,881 | 524,287,967 |
-| 1/4 | 597,989,851 | 794,820,609 |
-| 1/8 | 760,748,736 | 931,135,489 |
-| 1/16 | 866,819,656 | 1,002,438,657 |
+| 1/2 | 349,663,887 | 524,287,967 |
+| 1/4 | 598,100,512 | 794,820,609 |
+| 1/8 | 760,891,128 | 931,135,489 |
+| 1/16 | 866,859,885 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
@@ -103,7 +103,10 @@ before charging for the factors already removed. The latest calculation uses
 [exact local Taylor ranks](taylor-compression.md),
 [their lattice sums](brion-bands.md) and
 [two derivatives of one product](shared-contact.md) with the ordinary
-primary charge at all rates. See the [resulting certificates](compressed-contact.md).
+primary charge at all rates. Starting with the [compressed calculation](compressed-contact.md),
+we [choose the auxiliary support](product-caps.md) according to the
+last degree of the product and keep that choice for the entire
+quotient chain.
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a
@@ -112,7 +115,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[349560881,524287870]$. A candidate first failure $e$ still requires
+$[349663887,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
@@ -378,6 +381,22 @@ such neighbors, the edges of their triangles give a dense multigraph.
 If we delete sites in an order preserving connectivity, then we can
 put them back without making a field-size guess at any step. This
 motivates the [quadratic neighbor test](quadratic-neighbors.md).
+The finite check bounds the six-hit list between 21 and 50 in
+characteristic zero or above $2^{124}$. Thus the unresolved
+quarter-rate budgets here are 21 through 49.
+
+At dimension two there is a simpler exact answer at five hits.
+The lines $a+X/a$ and $b+X/b$ meet at $X=ab$. Six powers of a
+primitive sixteenth root give fourteen distinct products of pairs.
+At the repeated product one can keep one pair together and give
+the other two lines separate sites. All six lines then have five
+hits. Seven would require at least 22 overlapping pairs by the
+integer second moment, more than the 21 pairs available.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/ShortListExtension.lean)
+checks this construction and a four-hit construction of size eight.
+At every positive width on smooth length-sixteen domains the first
+failure is eleven errors for budgets three through five and twelve
+errors for budgets six and seven.
 
 ## Production length
 

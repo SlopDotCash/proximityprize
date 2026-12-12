@@ -8,6 +8,7 @@
 #include <map>
 #include <set>
 #include <string_view>
+#include <vector>
 #ifdef NDEBUG
 #error This census requires assertions
 #endif
@@ -326,14 +327,242 @@ struct Design {
                 }
     }
 };
+
+// Is there an anchor with all ten root pairs represented? Here we can
+// count just the largest group per pair. Leave the puncture unspecified
+// so all affine relabelings of the sixteen exponents are available.
+namespace covered {
+using Symbol = uint32_t;
+using State = array<Symbol, 11>;
+constexpr Symbol prime = 998244353;
+constexpr int need[] = {0, 0, 1, 3, 5, 8, 11, 15, 19, 24, 30};
+
+Symbol product(Symbol a, Symbol b) { return uint64_t(a) * b % prime; }
+Symbol diff(Symbol a, Symbol b) { return a >= b ? a - b : a + prime - b; }
+Symbol powmod(Symbol a, Symbol n) {
+    Symbol v = 1;
+    for (; n; n >>= 1, a = product(a, a))
+        if (n & 1)
+            v = product(v, a);
+    return v;
+}
+
+bool affineRepresentative(int m) {
+    for (int b = 0; b < 16; ++b)
+        for (int a = 1; a < 16; a += 2) {
+            int u = 0;
+            for (int i = 0; i < 16; ++i)
+                if (m >> i & 1)
+                    u |= 1 << ((a * i + b) % 16);
+            if (u < m)
+                return false;
+        }
+    return true;
+}
+
+struct Group {
+    Symbol scale;
+    int hits;
+};
+
+struct Cover {
+    const Symbol *grid;
+    int mask, external[11];
+    State loc[10], inv[10];
+
+    Cover(const Symbol *x, int m) : grid(x), mask(m) {
+        int roots[5], t = 0, e = 0;
+        for (int i = 0; i < 16; ++i)
+            if (m >> i & 1)
+                roots[t++] = i;
+            else
+                external[e++] = i;
+        assert(t == 5 && e == 11);
+        int a = 0;
+        for (int i = 0; i < 5; ++i)
+            for (int j = 0; j < i; ++j) {
+                for (int k = 0; k < 11; ++k) {
+                    Symbol v = x[external[k]];
+                    loc[a][k] = product(diff(v, x[roots[i]]), diff(v, x[roots[j]]));
+                    inv[a][k] = powmod(loc[a][k], prime - 2);
+                    assert(product(loc[a][k], inv[a][k]) == 1);
+                }
+                ++a;
+            }
+    }
+
+    // Interpolate in Newton form. If two selected five-sets merged
+    // under reduction, their union would contain at least eight sites.
+    void checkLists(const State &v) const {
+        Symbol y[16] = {};
+        int skip = -1;
+        for (int i = 0; i < 11; ++i) {
+            y[external[i]] = v[i];
+            if (!v[i]) {
+                assert(skip == -1);
+                skip = external[i];
+            }
+        }
+        assert(skip >= 0);
+        auto slope = [&](int i, int j) {
+            return product(diff(y[i], y[j]), powmod(diff(grid[i], grid[j]), prime - 2));
+        };
+        set<int> masks;
+        int maximum = 0;
+        for (int i = 0; i < 16; ++i)
+            for (int j = 0; j < i; ++j)
+                for (int k = 0; k < j; ++k) {
+                    if (i == skip || j == skip || k == skip)
+                        continue;
+                    Symbol b = slope(i, j);
+                    Symbol c = product(diff(slope(j, k), b), powmod(diff(grid[k], grid[i]), prime - 2));
+                    int hits = 0;
+                    for (int t = 0; t < 16; ++t) {
+                        if (t == skip)
+                            continue;
+                        Symbol h = (b + product(c, diff(grid[t], grid[j]))) % prime;
+                        if (product(h, diff(grid[t], grid[i])) == diff(y[t], y[i]))
+                            hits |= 1 << t;
+                    }
+                    assert((hits >> i & 1) && (hits >> j & 1) && (hits >> k & 1));
+                    int size = __builtin_popcount(unsigned(hits));
+                    maximum = max(maximum, size);
+                    if (size >= 5)
+                        masks.insert(hits);
+                }
+        cout << "exception mask " << mask << " list " << masks.size() << " max hits "
+             << maximum << endl;
+        assert(maximum <= 6 && masks.size() >= 11 && masks.size() <= 13);
+    }
+
+    void extend(const State &v, int n, vector<State> &next, Counts &stats) const {
+        int sites[11], count = 0;
+        for (int i = 0; i < 11; ++i)
+            if (v[i])
+                sites[count++] = i;
+        assert(count == n);
+        Group groups[10][10];
+        int used[10] = {}, best[10] = {}, score = 0, complete = 0;
+        for (int a = 0; a < 10; ++a) {
+            for (int k = 0; k < n; ++k) {
+                int i = sites[k];
+                Symbol scale = product(v[i], inv[a][i]);
+                int j = 0;
+                while (j < used[a] && groups[a][j].scale != scale)
+                    ++j;
+                if (j == used[a])
+                    groups[a][used[a]++] = {scale, 0};
+                best[a] = max(best[a], ++groups[a][j].hits);
+            }
+            score += (best[a] >= 2) + 2 * (best[a] >= 3);
+            complete += best[a] >= 3;
+        }
+        assert(score >= need[n]);
+        assert(n != 4 || score <= 10);
+        assert(n == 10 || complete < (n <= 7 ? n : 10));
+        stats.maxScore[n] = max(stats.maxScore[n], score);
+        stats.maxComplete[n] = max(stats.maxComplete[n], complete);
+        if (n == 10) {
+            checkLists(v);
+            return;
+        }
+        for (int t = 0; t < 11; ++t) {
+            if (v[t])
+                continue;
+            Symbol keys[256] = {};
+            int slots[100], gain[256], total = 0;
+            for (int a = 0; a < 10; ++a) {
+                // Extending a group only raises the score if it ties for
+                // largest in its family and has fewer than three hits.
+                if (best[a] >= 3 && score < need[n + 1])
+                    continue;
+                for (int j = 0; j < used[a]; ++j) {
+                    Group g = groups[a][j];
+                    int delta = g.hits == best[a] && g.hits < 3 ? g.hits : 0;
+                    if (!delta && score < need[n + 1])
+                        continue;
+                    Symbol val = product(g.scale, loc[a][t]);
+                    int b = val & 255;
+                    while (keys[b] && keys[b] != val)
+                        b = (b + 1) & 255;
+                    if (!keys[b]) {
+                        keys[b] = val;
+                        slots[total++] = b;
+                        gain[b] = 0;
+                    }
+                    gain[b] += delta;
+                }
+            }
+            for (int k = 0; k < total; ++k) {
+                int b = slots[k];
+                if (score + gain[b] < need[n + 1])
+                    continue;
+                State w = v;
+                w[t] = keys[b];
+                if (t < sites[0]) {
+                    Symbol c = powmod(w[t], prime - 2);
+                    for (auto &x : w)
+                        x = product(x, c);
+                }
+                next.push_back(w);
+            }
+        }
+    }
+
+    void search(Counts &stats) const {
+        vector<State> level, next;
+        for (int i = 0; i < 11; ++i)
+            for (int j = 0; j < i; ++j)
+                for (int a = 0; a < 10; ++a) {
+                    State v{};
+                    v[j] = 1;
+                    v[i] = product(loc[a][i], inv[a][j]);
+                    level.push_back(v);
+                }
+        for (int n = 2; n <= 10 && !level.empty(); ++n) {
+            sort(level.begin(), level.end());
+            level.erase(unique(level.begin(), level.end()), level.end());
+            stats.count[n] += level.size();
+            next.clear();
+            for (const auto &v : level)
+                extend(v, n, next, stats);
+            level.swap(next);
+        }
+    }
+};
+
+int run() {
+    for (Symbol d = 2; d * d <= prime; ++d)
+        assert(prime % d);
+    Symbol z = powmod(3, (prime - 1) / 16), x[16];
+    assert(powmod(z, 8) == prime - 1);
+    for (int i = 0; i < 16; ++i)
+        x[i] = powmod(z, i);
+    Counts stats;
+    int cases = 0;
+    for (int m = 1; m < 65536; m += 2)
+        if (__builtin_popcount(unsigned(m)) == 5 && affineRepresentative(m)) {
+            Cover(x, m).search(stats);
+            cout << "processed " << ++cases << endl;
+        }
+    assert(cases == 47 && stats.count[10] == 19);
+    cout << "supports " << cases << "\nsize assignments score groups\n";
+    for (int k = 2; k <= 10; ++k)
+        cout << k << " " << stats.count[k] << " " << stats.maxScore[k] << " "
+             << stats.maxComplete[k] << "\n";
+    return 0;
+}
+} // namespace covered
 } // namespace
 
 int main(int argc, char **argv) {
+    if (argc == 2 && string_view(argv[1]) == "--covered")
+        return covered::run();
     bool design = argc == 2 && string_view(argv[1]) == "--design";
     if (argc == 2 && string_view(argv[1]) == "--twelve")
         target = 12;
     else if (argc != 1 && !design) {
-        cerr << "usage: quadratic [--twelve | --design]\n";
+        cerr << "usage: quadratic [--twelve | --design | --covered]\n";
         return 2;
     }
     F z = power(5, (p - 1) / 16), x[16];

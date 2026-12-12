@@ -1,5 +1,23 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Choosing supports for list decoding.**
+[Product-dependent supports](product-caps.md) raise the written
+first-failure floors to **349,663,887 / 598,100,512 / 760,891,128 /
+866,859,885** in rate order on arbitrary injective grids of length
+$2^{30}$ for primes $p\ge P_{\rm BLS}$ and positive width. Lean
+verifies the quadratic coefficient deletion lemma and checks seven
+terminal inequalities on supplied inputs. The rank and incidence
+proofs and the case search remain external.
+
+**2026-12-12 · Exact list boundaries at length sixteen.**
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/ShortListExtension.lean)
+proves the rate-eighth maximum at five hits is six on all smooth
+domains of length sixteen, at every positive width. The first failure
+is eleven errors for budgets three through five and twelve errors for
+budgets six and seven. At quarter rate the [finite search after
+shortening](quadratic-neighbors.md) gives a six-hit maximum of at most
+50 for $p>2^{124}$, settling budgets 50 through 52 at eleven errors.
+
 **2026-12-12 · Exact local Taylor ranks for list decoding.**
 [Integer pivots](taylor-compression.md) and
 [cone sums](brion-bands.md) give the rank of the enlarged fourth-order
@@ -66,8 +84,8 @@ in every admissible finite field and at every positive width.
 [Two quotient families](lifted-cubics.md) also give failure bounds on
 all grids of length $16s$ that are multiplicative cosets.
 At six agreements the [quadratic reduction](quadratic-neighbors.md)
-gives **21 to 53** in the large-characteristic range, leaving the
-exact first failure open for budgets 21 through 52.
+gives **21 to 50** in the large-characteristic range, leaving the
+exact first failure open for budgets 21 through 49.
 
 **2026-12-12 · Production list safety.** The
 [refinement by groups of planes](plane-margin.md) raises the first
