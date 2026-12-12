@@ -930,6 +930,11 @@ def selftest():
 # --------------------------------------------------------------------------- sweep driver
 def sweep(n, k, a, pmin_exp, pmax_exp, per, rng_seed, max_pairs, hill_at, out_rows):
     primes = primes_per_octave(n, pmin_exp, pmax_exp, per)
+    if not primes:
+        raise SystemExit(
+            f"sweep selected no primes == 1 (mod {n}) in octaves "
+            f"{pmin_exp}..{pmax_exp} with --per {per}: refusing to "
+            "report an empty sweep as PASS")
     print(f"\n[SWEEP] n={n} k={k} a={a}: {len(primes)} primes == 1 (mod {n}): {primes}",
           flush=True)
     rows = []
@@ -1001,6 +1006,14 @@ def main():
                  max_pairs=args.max_pairs, do_hill=True, hill_evals=args.hill_evals)
     elif args.stage == "sweep":
         pmin = args.pmin if args.pmin is not None else (args.n.bit_length())
+        # A reversed/negative octave range or --per < 1 selects no
+        # primes, and the empty sweep used to print PASS with exit 0.
+        if args.n < 1:
+            ap.error("--n must be positive")
+        if pmin < 0 or args.pmax < pmin:
+            ap.error("--pmin/--pmax must satisfy 0 <= pmin <= pmax")
+        if args.per < 1:
+            ap.error("--per must be positive")
         rows = []
         hill_at = set()
         sweep(args.n, args.k, args.a, pmin, args.pmax, args.per, args.seed, args.max_pairs,
