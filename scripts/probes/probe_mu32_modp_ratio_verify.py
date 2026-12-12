@@ -1,7 +1,11 @@
 import sys
 if len(sys.argv)!=5:
     sys.exit("usage: probe_mu32_modp_ratio_verify.py P N (cycle|pencil) FILE")
-p=int(sys.argv[1]); N=int(sys.argv[2]); mode=sys.argv[3]; path=sys.argv[4]
+try:
+    p=int(sys.argv[1]); N=int(sys.argv[2])
+except ValueError:
+    sys.exit("usage: probe_mu32_modp_ratio_verify.py P N (cycle|pencil) FILE")
+mode=sys.argv[3]; path=sys.argv[4]
 def _is_prime(p):
     if p<2: return False
     small=(2,3,5,7,11,13,17,19,23,29,31,37)
@@ -55,17 +59,29 @@ def collinear(a,b,c):
 bits=lambda m:[i for i in range(N) if m>>i&1]
 sym=lambda S: all((x+N//2)%N in S for x in S)
 nh=0; good=[]
-for line in open(path):
+try:
+    lines=open(path).read().splitlines()
+except OSError as error:
+    sys.exit(f"cannot read hit file {path}: {error}")
+for line in lines:
     if not line.startswith("HIT"): continue
     nh+=1
-    f=line.split(); masks=[int(x[2:],16) for x in f[1:4]]
-    if len(masks)!=3 or not all(0<=m<(1<<N) for m in masks):
+    f=line.split()
+    try:
+        if not all(x.startswith(("0x","0X")) for x in f[1:4]): raise ValueError
+        masks=[int(x,16) for x in f[1:4]]
+    except ValueError:
+        sys.exit(f"malformed HIT line: {line.strip()}")
+    if len(f)!=4 or len(masks)!=3 or not all(0<=m<(1<<N) for m in masks):
         sys.exit(f"HIT masks must use only bits below N={N}: {line.strip()}")
     T,A,C=[bits(m) for m in masks]
     r=[ev(A,pts[t])*pow(ev(C,pts[t]),p-2,p)%p for t in T]
     if len(set(r))!=1: continue
     if mode=="pencil" and not collinear(poly(A),poly(T),poly(C)): continue
     good.append((T,A,C))
+if not nh:
+    # Verifying no hits at all is not an exact-solutions result.
+    sys.exit(f"{path}: no HIT lines found")
 print(f"{path}: fingerprint hits {nh}, exact {mode} solutions {len(good)}")
 print("all A and C antipodally symmetric:", all(sym(set(A)) and sym(set(C)) for _,A,C in good))
 for g in good[:40]: print(" ",g)
