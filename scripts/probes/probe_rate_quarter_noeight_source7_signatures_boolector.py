@@ -8,11 +8,9 @@ SAT engines and dumped as SMT-LIB for independent replay.
 """
 
 from argparse import ArgumentParser
+import os
 from pathlib import Path
 import subprocess
-
-from z3 import (And, BitVec, BitVecVal, Concat, Extract, If, Implies, Not,
-                Or, Solver, ULE, ULT, ZeroExt)
 
 
 SOURCE_SIZE = 7
@@ -41,6 +39,10 @@ def bool_count(predicates):
 
 def build(signatures=13, maximum=2, regular_only=False,
           regular_balance_only=False, regular_count=None):
+    global And, BitVec, BitVecVal, Concat, Extract, If, Implies, Not
+    global Or, Solver, ULE, ULT, ZeroExt
+    from z3 import (And, BitVec, BitVecVal, Concat, Extract, If, Implies,
+                    Not, Or, Solver, ULE, ULT, ZeroExt)
     solver = Solver()
     root = [BitVec(f"root_{s}", SOURCE_SIZE) for s in range(signatures)]
     missed = [BitVec(f"missed_{s}", COMPLEMENT_SIZE)
@@ -153,4 +155,25 @@ if __name__ == "__main__":
     parser.add_argument("--output")
     parser.add_argument("--regular-count", type=int)
     arguments = parser.parse_args()
+    if not 1 <= arguments.signatures <= 31:
+        parser.error("--signatures must be in 1..31: the regular count "
+                     "is a 5-bit value")
+    if not 0 <= arguments.max_balanced_witnesses <= 31:
+        parser.error("--max-balanced-witnesses must be in 0..31: it is "
+                     "compared against a 5-bit count")
+    if arguments.regular_count is not None and not (
+            0 <= arguments.regular_count <= arguments.signatures):
+        parser.error("--regular-count must be in 0..--signatures")
+    if arguments.timeout < 1:
+        parser.error("--timeout must be positive")
+    if arguments.output is not None:
+        output = arguments.output
+        if not output or os.path.isdir(output) or \
+                os.path.realpath(output) == os.path.realpath(__file__):
+            parser.error("--output must be a file other than the source")
+        parent = os.path.dirname(os.path.realpath(output))
+        if not os.path.isdir(parent) or not os.access(parent, os.W_OK):
+            parser.error(f"--output parent directory is not writable: {parent}")
+        if os.path.lexists(output) and not os.access(output, os.W_OK):
+            parser.error(f"--output file is not writable: {output}")
     raise SystemExit(run(arguments))
