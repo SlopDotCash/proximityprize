@@ -311,15 +311,23 @@ def parse_file(path: Path) -> list[dict]:
         }:
             return None
         tail = m_name.group("tail").strip()
-        header_starters = ("(", "{", "[", ":", ":=", "where")
+        # What may follow a declaration name in its header: binders, a
+        # type ascription or definition, `where`, a structure/class
+        # `extends` clause, an inductive's constructors (`| mk`), or a
+        # universe binder (`foo.{u}`). Accepting only the first group
+        # catalogued a wrapped `structure\nFoo extends Bar` (and its
+        # kin) as anonymous.
+        header_start = re.compile(
+            r"(?:[(\[{:\u2983]|:=|\|\s|\.\{|(?:where|extends|deriving)\b)"
+        )
         if tail:
-            if not tail.startswith(header_starters):
+            if not header_start.match(tail):
                 return None
         elif line_index + 1 >= len(lines):
             return None
         else:
             after_name = lines[line_index + 1].strip()
-            if not after_name.startswith(header_starters):
+            if not header_start.match(after_name):
                 return None
         return name, tail
 
