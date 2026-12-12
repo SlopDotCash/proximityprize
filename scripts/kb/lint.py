@@ -312,9 +312,13 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
             # A YAML comment line is not a field, however many colons its
             # prose carries ("# note: see: this").
             continue
-        if ":" not in line:
+        # Split like the frontmatter parser: a quoted key may itself
+        # contain ': ' (`"a: b": "c: d"`), and splitting on the first
+        # colon read the value as `b": "c: d` and flagged a quoted field.
+        split = _split_yaml_field(line)
+        if split is None:
             continue
-        key, value = line.split(":", 1)
+        key, value = split
         value = strip_yaml_comment(value)
         # A flow collection (``committed_artifacts: ["notes: draft.pdf"]``)
         # is not a plain scalar: ': ' inside its quoted items or nested
@@ -556,7 +560,9 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
                 errors.append(
                     f"Missing source_metadata target in {paper_path.relative_to(REPO_ROOT)}: {source_metadata}"
                 )
-            elif resolved.parent.name != key or resolved.name not in {
+            elif resolved.parent.name != key or resolved.name.lower() not in {
+                # Case-insensitive like lint_source_metadata/review_context:
+                # METADATA.YML is the same metadata file.
                 "metadata.yml",
                 "metadata.yaml",
             }:
@@ -599,7 +605,8 @@ def _canonical_url_key(url: str) -> str:
         return url.rstrip("/")
     if not parts.netloc:
         return url.rstrip("/")
-    host = (parts.hostname or "").lower()
+    # A trailing dot is the fully-qualified spelling of the same host.
+    host = (parts.hostname or "").lower().removesuffix(".")
     if ":" in host:
         host = f"[{host}]"
     default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())

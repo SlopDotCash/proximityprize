@@ -9,6 +9,8 @@
 
 ## 2026-12-12 · Paley interpolation
 
+* **Divisible sign moments can coexist with large bias.** At $p=151$ [six pairs of columns](paley-divisible-contacts.md#a-limitation-at-logarithmic-size) give bias $2/3$ while all 64 sign products vanish in weighted sum modulo $p$. At logarithmic row count even a polynomial number of additional label moments can vanish.
+
 * **Erasure can destroy uniqueness in small fields.** For $p=5$, $A=\{0,1\}$ and $B=\{2,4\}$, removing the ordered target pairs leaves a two-dimensional space of biforms of bidegree $(1,1)$. The [recovery estimate](paley-jet-companion.md#small-fields-and-verification) has a size hypothesis.
 
 * **A two-block determinant can fit arbitrary signs locally.** If $|A|=2h$ and $2h|B|\le (p-1)/2+h$, [Hermite interpolation](paley-jet-area.md#curves-restrictions-and-the-remaining-loss) fits the mixed contacts of even an all-positive sign table on disjoint finite labels with the correct degree and diagonal divisibility. It need not preserve the contacts on the other quadratic forms.

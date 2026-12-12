@@ -253,6 +253,7 @@ def parse_file(path: Path) -> list[dict]:
     stack: list[tuple[str, str]] = []
     decls: list[dict] = []
     pending_doc: str = ""
+    attr_depth = 0
     in_doc = False
     doc_depth = 0
     doc_buf: list[str] = []
@@ -265,6 +266,10 @@ def parse_file(path: Path) -> list[dict]:
     reading = lean_lexer.lex(text)
     comment = reading.comment_mask()
     literal_spans = reading.strings
+    quoted_brackets = {
+        i for start, end in reading.quoted for i in range(start, end)
+        if text[i] in "[]"
+    }
     line_starts: list[int] = []
     offset = 0
     for chunk in text.splitlines(keepends=True):
@@ -409,6 +414,25 @@ def parse_file(path: Path) -> list[dict]:
         if skip_line:
             continue
 
+        # Skip attribute bodies before looking for commands. A closing
+        # bracket can share a line with the declaration. Brackets in
+        # strings, quoted names and comments cannot close an attribute.
+        while attr_depth or raw.lstrip().startswith("@["):
+            for bracket in re.finditer(r"[\[\]]", raw):
+                pos = abs_start + bracket.start()
+                if reading.kind[pos] != lean_lexer.CODE or pos in quoted_brackets:
+                    continue
+                attr_depth += 1 if bracket.group() == "[" else -1
+                if attr_depth == 0:
+                    raw = raw[bracket.end():]
+                    abs_start += bracket.end()
+                    break
+            else:
+                raw = ""
+                break
+        if not raw.strip() or raw.lstrip().startswith("--"):
+            continue
+
         # Track namespace / section / end.
         m_ns = NAMESPACE_RE.match(raw)
         if m_ns:
@@ -491,9 +515,13 @@ def parse_file(path: Path) -> list[dict]:
                     name = _unquote_name(m_prio.group(1))
                     rest = tail[close + 1 + m_prio.end():].strip()
                     tail_for_sig = (name + " " + rest).strip()
-                elif close == len(tail) - 1:
+                elif close != -1 and (
+                    not tail[close + 1:].strip()
+                    or tail[close + 1:].strip().startswith("--")
+                ):
                     # The name may wrap to the next line after the priority
-                    # clause alone on this one.
+                    # clause alone on this one (a trailing comment after
+                    # the clause does not end the declaration header).
                     wrapped = wrapped_decl_name(idx, kind)
                     if wrapped is not None:
                         name, wrapped_tail = wrapped
@@ -507,7 +535,9 @@ def parse_file(path: Path) -> list[dict]:
                 )
                 if wrapped is None:
                     name = f"_anon_{kind}_{idx}"
-                    tail_for_sig = raw.strip()
+                    # The record prepends the kind; using the whole raw
+                    # line here duplicated it (`instance instance : ...`).
+                    tail_for_sig = tail
                 else:
                     name, wrapped_tail = wrapped
                     name = _unquote_name(name)
@@ -521,11 +551,15 @@ def parse_file(path: Path) -> list[dict]:
                 # namespace in Lean (`def _root_.Baz.qux` inside
                 # `namespace Foo` declares Baz.qux, not Foo._root_.Baz.qux).
                 full_name = name[len("_root_."):]
-                namespace, _, name = full_name.rpartition(".")
+                components = _name_components(full_name)
+                namespace = ".".join(components[:-1])
             else:
                 full_name = f"{namespace}.{name}" if namespace else name
+                components = _name_components(name) if "." in name else [name]
+            # Dedup uses the last component. A quoted identifier such as
+            # «a.b» stays whole in both ordinary and root-qualified names.
             decls.append({
-                "short_name": name,
+                "short_name": components[-1] if components else name,
                 "name": full_name,
                 "kind": kind,
                 "namespace": namespace,
@@ -538,7 +572,7 @@ def parse_file(path: Path) -> list[dict]:
             # Non-blank, non-comment line that's not a decl drops pending doc.
             # (Real-world: a doc-comment immediately preceding the decl pairs;
             # intervening blank lines are OK, but other content breaks the link.)
-            if not raw.lstrip().startswith(("@[", "open ", "set_option", "variable")):
+            if not raw.lstrip().startswith(("open ", "set_option", "variable")):
                 pending_doc = ""
 
     return decls

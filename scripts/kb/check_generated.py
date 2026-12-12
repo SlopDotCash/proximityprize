@@ -125,8 +125,12 @@ def main(argv: list[str] | None = None) -> int:
         )
     )
     expected_declarations = extract_declarations(DEFAULT_LEAN_ROOTS)
+    # sort_keys like common.write_json, which regenerate.py writes this
+    # same payload through; insertion order here made the two commands
+    # rewrite each other's catalog with pure key-order churn.
     refresh_untracked_catalog(
-        DEFAULT_DECLARATIONS_JSON, json.dumps(expected_declarations, indent=2) + "\n"
+        DEFAULT_DECLARATIONS_JSON,
+        json.dumps(expected_declarations, indent=2, sort_keys=True) + "\n",
     )
     expected_report = build_report(expected_declarations) + "\n"
     refresh_untracked_catalog(DEFAULT_DEDUP_REPORT, expected_report)

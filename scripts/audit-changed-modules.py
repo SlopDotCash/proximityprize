@@ -45,7 +45,6 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as futures
 import fcntl
-import glob
 import importlib.util
 import json
 import os
@@ -76,9 +75,11 @@ IMPORT = re.compile(
 NEXT_COMMAND = re.compile(
     r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
     r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
-    r"structure|class|mutual|variable|universe|prelude|module|set_option|#|"
-    r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|"
-    r"infixl|infixr|infix|prefix|postfix|initialize)\b)")
+    r"structure|class|mutual|variable|variables|universe|universes|prelude|module|"
+    r"set_option|#|attribute|export|deriving|syntax|macro_rules|scoped|local|"
+    r"notation3?|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|"
+    r"initialize|builtin_initialize|unsafe|partial|nonrec|alias|"
+    r"declare_syntax_cat|simproc|seal|unseal|include|omit)\b)")
 # A line is still part of an import list only when every token on it is a
 # Lean name (a possibly qualified module name); anything else ends the list.
 MODULE_TOKEN = re.compile(lean_lexer.NAME)
@@ -86,6 +87,10 @@ MASK = (1 << 64) - 1
 MURMUR = 0xC6A4A7935BD1E995
 SIDECAR = ".source-hash"
 FAILED = ".audit-failed"
+# Lean 4.36 writes both .ir and .ir.sig. The cache mirror and the stale
+# output cleanup must agree on which files belong to a single module.
+OUTPUT_SUFFIXES = (".olean.private", ".olean.server", ".setup.json", ".olean",
+                   ".ilean", ".trace", ".ir.sig", ".ir", ".c", ".o")
 STANDARD_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 
 
@@ -398,12 +403,9 @@ def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
     # ArkLib.«Foo.Bar») splitting at the first dot named ArkLib/Foo.lean, so
     # the stale Foo.Bar.* cache files were linked into the mirror even when
     # Foo.Bar was being rebuilt or already compiled privately there.
-    suffixes = (".olean.private", ".olean.server", ".setup.json", ".olean",
-                ".ilean", ".trace", ".ir", ".c", ".o")
-
     def source_of(relative: Path, name: str) -> str:
         stem = name
-        for suffix in suffixes:
+        for suffix in OUTPUT_SUFFIXES:
             if stem.endswith(suffix):
                 stem = stem[:-len(suffix)]
                 break
@@ -428,7 +430,12 @@ def compile_module(root: Path, source: str, mirror: Path, logs: Path, env: dict[
                    timeout: int) -> tuple[str, int, float, list[str]]:
     target = mirror / source[:-5]
     target.parent.mkdir(parents=True, exist_ok=True)
-    for stale in target.parent.glob(glob.escape(target.name) + ".*"):
+    # Clear only this module's own outputs, by known suffix: a `Foo.Bar.*`
+    # glob for the dotted stem of ArkLib/Foo.Bar.lean also matches
+    # Foo.Bar.Baz.olean, the compiled module of ArkLib.«Foo.Bar.Baz» sharing
+    # the mirror directory, and deleting it loses that module.
+    for suffix in (*OUTPUT_SUFFIXES, SIDECAR, FAILED):
+        stale = Path(str(target) + suffix)
         if stale.is_symlink() or stale.is_file():
             stale.unlink()   # a kept mirror: never write through a link into the cache
     try:

@@ -29,11 +29,14 @@ def canonical_url(entry: dict[str, object]) -> str:
     """
 
     url = str(entry.get("url", "")).strip()
+    # BibTeX exports wrap the field as \url{https://...}; the wrapper
+    # is LaTeX markup, not part of the canonical URL.
+    url = re.sub(r"^\\url\{(.+)\}$", r"\1", url)
     if url:
         return url
     doi = str(entry.get("doi", "")).strip()
     doi = re.sub(
-        r"^(?:https?://)?(?:dx\.)?doi\.org/|^doi:\s*",
+        r"^(?:https?://)?(?:dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
         "",
         doi,
         flags=re.IGNORECASE,
