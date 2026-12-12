@@ -50,8 +50,15 @@ def main():
     check((p-1) % n == 0 and n**2 <= p, "splitting and sparse domain")
     check(pow(2,n,p) == 1 and all(pow(2,n//q,p) != 1 for q in (2,3,5,7,11)), "exact order")
     if args.certificate:
+        # A missing/empty/directory path or a mismatched certificate
+        # is a usage error, not a traceback.
+        if not args.certificate.is_file():
+            parser.error(
+                f"--certificate file does not exist: {args.certificate}")
         payload = args.certificate.read_bytes()
-        check(hashlib.sha256(payload).hexdigest() == "5629407e2f4fa92922f64fc12eeff5bedcd99fe9a3570c19cbb316d38f1553fe", "incorrect certificate digest")
+        if hashlib.sha256(payload).hexdigest() != "5629407e2f4fa92922f64fc12eeff5bedcd99fe9a3570c19cbb316d38f1553fe":
+            parser.error(
+                f"incorrect certificate digest: {args.certificate}")
         candidate = configparser.ConfigParser(allow_no_value=True)
         candidate.read_string(payload.decode("ascii"))
         check(int(candidate["Candidate"]["N$"], 16) == p, "incorrect PRIMO candidate")
