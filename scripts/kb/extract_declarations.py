@@ -524,8 +524,13 @@ def parse_file(path: Path) -> list[dict]:
                 namespace, _, name = full_name.rpartition(".")
             else:
                 full_name = f"{namespace}.{name}" if namespace else name
+            # short_name is the last component (`def Foo.bar` -> `bar`,
+            # as the _root_ branch above already records); keeping the
+            # dotted spelling kept it out of the dedup report's `bar`
+            # bucket. A quoted component containing a dot stays whole.
+            components = _name_components(name)
             decls.append({
-                "short_name": name,
+                "short_name": components[-1] if components else name,
                 "name": full_name,
                 "kind": kind,
                 "namespace": namespace,
