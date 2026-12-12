@@ -433,7 +433,7 @@ def sendEvalClaimVerifier :
     materializeOutput := fun _ inputs messages i => match i with
       | .inl idx => messages default idx
       | .inr j => inputs j
-    simulateOutputQuery := fun _ q => by
+    simulateOutputQuery := fun _ => .mk fun q => by
       rcases q with ⟨i, q⟩
       cases i with
       | inl idx =>
