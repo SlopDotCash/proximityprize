@@ -59,7 +59,7 @@ theorem manySigns_sq_sum (r : ℕ) : ∑ i : Fin r ⊕ Fin r, ‖manySigns r i�
 theorem manyTerm_eq_lincomb (ω : ℂ) (r : ℕ) (a b : ℕ → ℕ) (t : ℕ) :
     (manyTerm r a b).eval₂ (algebraMap ℤ ℂ) (ω ^ t)
       = ∑ i : Fin r ⊕ Fin r, manySigns r i * (manyVals ω r a b i) ^ t := by
-  simp only [manyTerm, eval₂_finset_sum, eval₂_sub, eval₂_pow, eval₂_X]
+  simp only [manyTerm, eval₂_finsetSum, eval₂_sub, eval₂_pow, eval₂_X]
   rw [Fintype.sum_sum_type]
   simp only [manySigns, manyVals, Sum.elim_inl, Sum.elim_inr, one_mul, neg_one_mul,
     Finset.sum_neg_distrib]

@@ -645,7 +645,7 @@ def Hyb01StepResidualS [SampleableType U]
     IsQueryBoundP P (fun j => dsQueryFlavor j = .hash) tₕ →
     IsQueryBoundP P (fun j => dsQueryFlavor j = .perm) tₚ →
     IsQueryBoundP P (fun j => dsQueryFlavor j = .permInv) tₚᵢ →
-    MeasureTheory.Measure.tvDist (Hyb0S T_H T_P δ Salt oImpl V P) (Hyb1S T_H T_P δ Salt oImpl V P)
+    MeasureTheory.Measure.statDist (Hyb0S T_H T_P δ Salt oImpl V P) (Hyb1S T_H T_P δ Salt oImpl V P)
       ≤ claim5_21Bound U tₕ tₚ tₚᵢ L
 
 /-- CO25 Claim 5.22 residual (Eq. 53), salted surface —
@@ -666,7 +666,7 @@ def Hyb12StepResidualS [SampleableType U]
     IsQueryBoundP P (fun j => dsQueryFlavor j = .hash) tₕ →
     IsQueryBoundP P (fun j => dsQueryFlavor j = .perm) tₚ →
     IsQueryBoundP P (fun j => dsQueryFlavor j = .permInv) tₚᵢ →
-    MeasureTheory.Measure.tvDist (Hyb1S T_H T_P δ Salt oImpl V P) (Hyb2S T_H T_P δ Salt oImpl V P)
+    MeasureTheory.Measure.statDist (Hyb1S T_H T_P δ Salt oImpl V P) (Hyb2S T_H T_P δ Salt oImpl V P)
       ≤ claim5_22Bound (pSpec := pSpec) tₕ tₚ tₚᵢ codec.decodingBias
 
 /-- CO25 Claim 5.23 residual, salted surface — `Δ(Hyb₂ˢ, Hyb₃ˢ) = 0`: the two hybrids
@@ -684,7 +684,7 @@ def Hyb23StepResidualS [SampleableType U]
   ∀ (V : Verifier oSpec StmtIn StmtOut pSpec)
     (P : OracleComp (oSpec + duplexSpongeChallengeOracle StmtIn U)
       (StmtIn × pSpec.Messages)),
-    MeasureTheory.Measure.tvDist (Hyb2S T_H T_P δ Salt oImpl V P) (Hyb3S T_H T_P δ Salt oImpl V P) = 0
+    MeasureTheory.Measure.statDist (Hyb2S T_H T_P δ Salt oImpl V P) (Hyb3S T_H T_P δ Salt oImpl V P) = 0
 
 /-- CO25 Claim 5.24 residual (Eq. 55), salted surface —
 `Δ(Hyb₃ˢ, Hyb₄ˢ) ≤ 7L(2tₕ+2+2tₚ+L+2tₚᵢ)/(2|Σ|^c) − 5(L+1)/|Σ|^c`: both hybrids use the
@@ -717,7 +717,7 @@ def Hyb34StepResidualS [SampleableType U]
     IsQueryBoundP P (fun j => dsQueryFlavor j = .hash) tₕ →
     IsQueryBoundP P (fun j => dsQueryFlavor j = .perm) tₚ →
     IsQueryBoundP P (fun j => dsQueryFlavor j = .permInv) tₚᵢ →
-    MeasureTheory.Measure.tvDist (Hyb3S T_H T_P δ Salt oImpl V P)
+    MeasureTheory.Measure.statDist (Hyb3S T_H T_P δ Salt oImpl V P)
         (Hyb4S Salt oImpl V
           (eagerSimulatedProverSalted (T_H := T_H) (T_P := T_P) (δ' := δ) (Salt' := Salt) P))
       ≤ claim5_24Bound U tₕ tₚ tₚᵢ L
@@ -753,7 +753,7 @@ def KeyLemmaStatementEagerSalted [SampleableType U]
       (StmtIn × FSSaltedProof pSpec Salt),
     (∀ i : ι, IsQueryBoundP P' (fun j => isSharedCoinIdx i j = true) (tₒ i)) ∧
     IsQueryBoundP P' (fun j => isFSChallengeCoinIdx j = true) (θStar tₕ tₚ tₚᵢ) ∧
-    MeasureTheory.Measure.tvDist
+    MeasureTheory.Measure.statDist
         𝒟[basicFiatShamirGameEagerRandSalted Salt Df oImpl V P']
         𝒟[duplexSpongeFiatShamirGameRemappedEagerSalted (T_H := T_H) (T_P := T_P) δ Salt
             Dds oImpl V P]
@@ -859,7 +859,7 @@ theorem keyLemmaEagerSalted_of_steps
     rw [← hyb4S_eq_basicFiatShamirEagerRandSalted Salt oImpl V
         (eagerSimulatedProverSalted (T_H := T_H) (T_P := T_P) (δ' := δ) (Salt' := Salt) P),
       ← hyb0S_eq_duplexSpongeRemappedEagerSalted T_H T_P δ Salt oImpl V P,
-      MeasureTheory.Measure.tvDist_comm]
+      MeasureTheory.Measure.statDist_comm]
     have hsum := claimSum_le_ηStarPaper (pSpec := pSpec) U tₕ tₚ tₚᵢ L codec.decodingBias
     linarith
 

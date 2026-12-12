@@ -106,10 +106,12 @@ The 29 folding-related tips include the following distinct lines of work.
   (`5f1b519e8f`) has an admission candidate in its previous-sumcheck transition.
 - Five WHIR histories culminate in [reduced-rate Johnson accounting](https://github.com/mitschabaude-bot/ArkLib/tree/93fd4833b8).
   The radius uses `(2^vars - 1) / 2^(vars + rate)` inside the square root.
-  It is larger than the usual dimension-rate radius at fixed positive slack.
-  Its list cap changes too. The result depends on the branch’s encoding, transcript,
-  level-validity and witness-history definitions. Applying that radius to the existing
-  verifier requires an encoding and error comparison. Scalar descent and the
+  The extension `ReedSolomon.Interleaved.interleavedCodeSet_isListDecodable_reducedRate`
+  applies that argument to arbitrary injective evaluation domains and finite interleaving
+  widths. For dimension `1 < m ≤ n` and fixed positive slack `η`, the radius increases
+  strictly to `1 - √((m - 1)/n) - η` and the list cap becomes `1 / (2η√((m - 1)/n))`.
+  The verifier analysis still requires an encoding and total error comparison.
+  Scalar descent and the
   unique-decoding lossy curve estimates already have downstream extension owners.
 - Twelve histories combine Plonky3 schedules, grinding, hash-chain Fiat–Shamir and BCS.
   Two explore guarded verifier composition and one concerns Hachi trace conformance.

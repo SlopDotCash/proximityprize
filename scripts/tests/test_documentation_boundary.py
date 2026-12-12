@@ -24,6 +24,17 @@ class DocumentationBoundaryTests(unittest.TestCase):
         self.checker.AGENTS_PATH = self.root / "AGENTS.md"
         self.checker.CLAUDE_PATH = self.root / "CLAUDE.md"
 
+    def test_docbuild_bad_inputs_are_integrity_issues(self):
+        self.assertIn("lean-toolchain", self.checker.check_docbuild_toolchain()[0])
+        (self.root / "lean-toolchain").write_text("leanprover/lean4:v4.36.0")
+        (self.root / "docbuild").mkdir()
+        config = self.root / "docbuild/lakefile.toml"
+        for data in (b"\xff", b"[[broken", b'require = ["doc-gen4"]',
+                     b'[[require]]\nname="doc-gen4"\nrev="v4.35.0"'):
+            with self.subTest(data=data):
+                config.write_bytes(data)
+                self.assertIn("docbuild/lakefile.toml", self.checker.check_docbuild_toolchain()[0])
+
     def test_lean_source_is_allowed(self):
         folder = self.root / "ArkLib" / "Data"
         folder.mkdir(parents=True)

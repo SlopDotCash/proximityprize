@@ -420,12 +420,20 @@ def check_docbuild_toolchain() -> list[str]:
     """`docbuild/` inherits the root toolchain, but its doc-gen4 tag is pinned by hand. `lake update`
     writes the newest toolchain among the docbuild package's dependencies, so a mismatched tag would
     build the docs, and the shared ArkLib build, under a different Lean."""
-    toolchain = (REPO_ROOT / "lean-toolchain").read_text().strip()
+    try:
+        toolchain = (REPO_ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeError) as exc:
+        return [f"Cannot read lean-toolchain: {exc}"]
     revision = toolchain.split(":", 1)[-1]
     lakefile = REPO_ROOT / "docbuild" / "lakefile.toml"
-    requires = tomllib.loads(lakefile.read_text()).get("require", [])
+    try:
+        requires = tomllib.loads(lakefile.read_text(encoding="utf-8")).get("require", [])
+    except (OSError, UnicodeError, tomllib.TOMLDecodeError) as exc:
+        return [f"Cannot read docbuild/lakefile.toml: {exc}"]
+    if not isinstance(requires, list) or not all(isinstance(r, dict) for r in requires):
+        return ["Expected [[require]] tables in docbuild/lakefile.toml"]
     tags = [r.get("rev") for r in requires if r.get("name") in ("doc-gen4", "«doc-gen4»")]
-    if tags != [revision]:
+    if not revision or tags != [revision]:
         return [f"docbuild/lakefile.toml pins doc-gen4 at {tags}, but lean-toolchain is {toolchain}"]
     return []
 

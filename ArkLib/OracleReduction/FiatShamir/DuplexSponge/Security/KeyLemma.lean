@@ -30,7 +30,7 @@ transformation follows directly.
 
 ## Formalization shape
 
-The statistical-distance conclusion is stated faithfully via `MeasureTheory.Measure.tvDist`:
+The statistical-distance conclusion is stated faithfully via `MeasureTheory.Measure.statDist`:
 
 - `duplexSpongeFiatShamirGameRemapped` runs `duplexSpongeFiatShamirGame` and pushes both query
   logs through the §5.5 `D2STrace` transform (`TraceTransform.d2sTrace`), landing both
@@ -274,7 +274,7 @@ def KeyLemmaStatement
   ∃ P' : OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) (StmtIn × pSpec.Messages),
     (∀ i : ι, IsQueryBoundP P' (fun j => j.getLeft? = some i) (tₒ i)) ∧
     IsQueryBoundP P' (fun j => j.isRight = true) (θStar tₕ tₚ tₚᵢ) ∧
-    MeasureTheory.Measure.tvDist 𝒟[basicFiatShamirGame V P']
+    MeasureTheory.Measure.statDist 𝒟[basicFiatShamirGame V P']
         (duplexSpongeFiatShamirGameRemapped T_H T_P δ V P)
       ≤ (ηStar U tₕ tₚ tₚᵢ L codec.decodingBias : ℝ)
 

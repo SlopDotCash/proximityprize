@@ -99,14 +99,14 @@ lemma tvDist_chain4 {α : Type} [MeasurableSpace α]
     [MeasureTheory.IsSubprobabilityMeasure H₂] [MeasureTheory.IsSubprobabilityMeasure H₃]
     [MeasureTheory.IsSubprobabilityMeasure H₄]
     {e₀₁ e₁₂ e₂₃ e₃₄ : ℝ}
-    (h₀₁ : H₀.tvDist H₁ ≤ e₀₁) (h₁₂ : H₁.tvDist H₂ ≤ e₁₂)
-    (h₂₃ : H₂.tvDist H₃ ≤ e₂₃) (h₃₄ : H₃.tvDist H₄ ≤ e₃₄) :
-    H₀.tvDist H₄ ≤ e₀₁ + e₁₂ + e₂₃ + e₃₄ := by
-  have t₁ := MeasureTheory.Measure.tvDist_triangle H₀ H₁ H₄
+    (h₀₁ : H₀.statDist H₁ ≤ e₀₁) (h₁₂ : H₁.statDist H₂ ≤ e₁₂)
+    (h₂₃ : H₂.statDist H₃ ≤ e₂₃) (h₃₄ : H₃.statDist H₄ ≤ e₃₄) :
+    H₀.statDist H₄ ≤ e₀₁ + e₁₂ + e₂₃ + e₃₄ := by
+  have t₁ := MeasureTheory.Measure.statDist_triangle H₀ H₁ H₄
     (MeasureTheory.measure_univ_le H₀) (MeasureTheory.measure_univ_le H₁) (MeasureTheory.measure_univ_le H₄)
-  have t₂ := MeasureTheory.Measure.tvDist_triangle H₁ H₂ H₄
+  have t₂ := MeasureTheory.Measure.statDist_triangle H₁ H₂ H₄
     (MeasureTheory.measure_univ_le H₁) (MeasureTheory.measure_univ_le H₂) (MeasureTheory.measure_univ_le H₄)
-  have t₃ := MeasureTheory.Measure.tvDist_triangle H₂ H₃ H₄
+  have t₃ := MeasureTheory.Measure.statDist_triangle H₂ H₃ H₄
     (MeasureTheory.measure_univ_le H₂) (MeasureTheory.measure_univ_le H₃) (MeasureTheory.measure_univ_le H₄)
   linarith
 
@@ -139,7 +139,7 @@ private local instance : MeasurableSpace α := ⊤
 computation and the sub-probability original is bounded by the abort probability. Consumed by
 the Hyb₄ → witness bridge together with the §5.7 abort analysis (`Pr[abort] ≤ Pr[E]`). -/
 lemma tvDist_deAbort_le_probFailure (oa : AbortComp spec α) :
-    MeasureTheory.Measure.tvDist 𝒟[deAbort oa] 𝒟[oa] ≤ (prFail oa).toReal := by
+    MeasureTheory.Measure.statDist 𝒟[deAbort oa] 𝒟[oa] ≤ (prFail oa).toReal := by
   classical
   let before : OptionT (OracleComp spec) (Option α) := OptionT.lift oa.run
   let f : Option α → OptionT (OracleComp spec) α := fun out => pure (out.getD default)
@@ -873,7 +873,7 @@ def KeyLemmaStatementEager
       (StmtIn × pSpec.Messages),
     (∀ i : ι, IsQueryBoundP P' (fun j => isSharedCoinIdx i j = true) (tₒ i)) ∧
     IsQueryBoundP P' (fun j => isFSChallengeCoinIdx j = true) (θStar tₕ tₚ tₚᵢ) ∧
-    MeasureTheory.Measure.tvDist
+    MeasureTheory.Measure.statDist
         𝒟[basicFiatShamirGameEagerRand Df oImpl V P']
         𝒟[duplexSpongeFiatShamirGameRemappedEager (T_H := T_H) (T_P := T_P) δ Dds oImpl V P]
       ≤ ηStarPaper (pSpec := pSpec) U tₕ tₚ tₚᵢ L codec.decodingBias

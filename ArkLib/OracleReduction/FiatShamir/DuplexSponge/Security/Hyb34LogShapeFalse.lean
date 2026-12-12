@@ -627,7 +627,7 @@ theorem probOutput_challengeEntry_le_tvDist_hyb3Strict_hyb4 [SampleableType U]
     (Pr{let eventOutput ← (challengeEntryFlag (oSpec := oSpec) <$>
         basicFiatShamirGameEagerRand
           (OracleDistribution.uniform (fsChallengeOracle StmtIn pSpec)) oImpl V P')}[eventOutput = (true)]).toReal
-      ≤ MeasureTheory.Measure.tvDist (Hyb3Strict T_H T_P δ Salt oImpl V P) (Hyb4 oImpl V P') :=
+      ≤ MeasureTheory.Measure.statDist (Hyb3Strict T_H T_P δ Salt oImpl V P) (Hyb4 oImpl V P') :=
   probOutput_true_le_tvDist_of_flag_false_left _ _ _
     (challengeEntryFlag_false_on_hyb3Strict (T_H := T_H) (T_P := T_P) (δ := δ)
       (Salt := Salt) oImpl V P)
@@ -696,7 +696,7 @@ theorem hyb34StepResidual_logShape_false [SampleableType U]
     (hPerm : IsQueryBoundP P (fun j => dsQueryFlavor j = .perm) tₚ)
     (hPermInv : IsQueryBoundP P (fun j => dsQueryFlavor j = .permInv) tₚᵢ)
     (εA : ℝ)
-    (hA : MeasureTheory.Measure.tvDist (Hyb3 T_H T_P δ Salt oImpl V P)
+    (hA : MeasureTheory.Measure.statDist (Hyb3 T_H T_P δ Salt oImpl V P)
       (Hyb3Strict T_H T_P δ Salt oImpl V P) ≤ εA)
     (hgap : claim5_24Bound U tₕ tₚ tₚᵢ L + εA
       < (Pr{let eventOutput ← (challengeEntryFlag (oSpec := oSpec) <$>
@@ -722,17 +722,17 @@ theorem hyb34StepResidual_logShape_false [SampleableType U]
         (eagerSimulatedProver (T_H := T_H) (T_P := T_P) (δ' := δ) (Salt' := Salt) P)) := by
     unfold Hyb4
     infer_instance
-  have htri := MeasureTheory.Measure.tvDist_triangle (Hyb3Strict T_H T_P δ Salt oImpl V P)
+  have htri := MeasureTheory.Measure.statDist_triangle (Hyb3Strict T_H T_P δ Salt oImpl V P)
     (Hyb3 T_H T_P δ Salt oImpl V P)
     (Hyb4 oImpl V
       (eagerSimulatedProver (T_H := T_H) (T_P := T_P) (δ' := δ) (Salt' := Salt) P))
     (MeasureTheory.measure_univ_le _) (MeasureTheory.measure_univ_le _)
     (MeasureTheory.measure_univ_le _)
-  have hcomm : MeasureTheory.Measure.tvDist (Hyb3Strict T_H T_P δ Salt oImpl V P)
+  have hcomm : MeasureTheory.Measure.statDist (Hyb3Strict T_H T_P δ Salt oImpl V P)
       (Hyb3 T_H T_P δ Salt oImpl V P)
-      = MeasureTheory.Measure.tvDist (Hyb3 T_H T_P δ Salt oImpl V P)
+      = MeasureTheory.Measure.statDist (Hyb3 T_H T_P δ Salt oImpl V P)
         (Hyb3Strict T_H T_P δ Salt oImpl V P) :=
-    MeasureTheory.Measure.tvDist_comm _ _
+    MeasureTheory.Measure.statDist_comm _ _
   linarith
 
 end R4

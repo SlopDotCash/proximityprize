@@ -419,7 +419,7 @@ omit [Fintype F] [DecidableEq F] in
 theorem subq_liftY {J : ℕ} (q : ℕ) (g : Fin J → F[X]) :
     ArkLib.ProximityGap.StepanovNonVanishing.subq q (liftY g)
       = ∑ j : Fin J, g j * X ^ (q * (j : ℕ)) := by
-  rw [ArkLib.ProximityGap.StepanovNonVanishing.subq, liftY, Polynomial.eval₂_finset_sum]
+  rw [ArkLib.ProximityGap.StepanovNonVanishing.subq, liftY, Polynomial.eval₂_finsetSum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Polynomial.eval₂_mul, Polynomial.eval₂_C, Polynomial.eval₂_X_pow, RingHom.id_apply,
     ← pow_mul]
