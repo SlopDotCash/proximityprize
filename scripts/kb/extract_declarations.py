@@ -507,7 +507,9 @@ def parse_file(path: Path) -> list[dict]:
                 )
                 if wrapped is None:
                     name = f"_anon_{kind}_{idx}"
-                    tail_for_sig = raw.strip()
+                    # The record prepends the kind; using the whole raw
+                    # line here duplicated it (`instance instance : ...`).
+                    tail_for_sig = tail
                 else:
                     name, wrapped_tail = wrapped
                     name = _unquote_name(name)
