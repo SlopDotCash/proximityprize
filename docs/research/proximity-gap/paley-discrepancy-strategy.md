@@ -154,6 +154,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [empirical transfer and four-trace bound](paley-gram-transfer.md) give $S_r^2+S_{2r}\le V_r$ and save a factor $p$ in the earlier error. At tuple length six the entire linear remainder cancels, but the error leaves a response bound of order $(p/m)^{3/2}$. For large fixed $r$ the linear remainder still allows $S_r$ of order $\sqrt p$. The two useful features occur at different orders.
 
+### 22. Complete the family exactly at the interpolation threshold
+
+**Proposal.** At $2r$ distinct points, the values of forms of degree $2r-2$ have just one parity check. Evaluate the character sum on that hyperplane exactly. Lower-degree forms can be retained by multiplying them by squares. This tests whether the cancellation at six sites can work at every order.
+
+**Outcome.** The [parity-check calculation](paley-parity-check.md) cancels the leading term at every order, with error $O_r(1+(p/m)^r)$ for the Gram moment. The cost comes from all-even tuples, which force every form avoiding the sampled sites to contribute positively. At order four the identity separates split and irreducible quadratics for arbitrary signed weights and gives $V_2\le(5+o(1))p^2/m^2$. High orders in this completion have larger errors on sparse domains.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
