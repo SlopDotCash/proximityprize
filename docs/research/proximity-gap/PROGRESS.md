@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Concentrated hits at quarter rate.**
+The [written first-failure floor](vertical-quarter.md) reaches
+**599,397,269** at length $2^{30}$ on injective grids at every
+positive width over primes at least the BLS scalar prime. At low
+graded degree, high contact forces a large second moment of the
+agreement probabilities. Lean checks the numerical inequalities
+given the contact estimates. [A separate half-rate argument](linear-hit-moment.md)
+bounds the population of one linear factor with its stated
+regularity and degree hypotheses.
+
 **2026-12-12 · Vertical factors and minimum-norm orders.**
 The [half-rate certificate](vertical-half.md) raises the written
 first-failure floor to **350,471,933** at length $2^{30}$ over

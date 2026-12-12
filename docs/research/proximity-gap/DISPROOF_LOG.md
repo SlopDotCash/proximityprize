@@ -1,5 +1,15 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · The weight-eleven comparison at quarter rate
+
+For 474344555 agreements, [the comparison with graded reduction
+29](vertical-quarter.md) has margin
+$-174448654947552434480178476963927556895698$. This restricts the
+support and slope used here. The proof for smaller graded degree
+uses ordinate degree at most thirteen in length three. At degree
+fourteen, a fibre with a root of order fourteen can be nonzero,
+so the missed-site charge used there needs a new argument.
+
 ## 2026-12-12 · Limits of the vertical and common-pattern tests
 
 At 723269891 agreements the [enlarged Linear comparison](vertical-half.md)

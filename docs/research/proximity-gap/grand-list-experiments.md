@@ -121,7 +121,7 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
 | 1/2 | 350,471,933 | 524,287,967 |
-| 1/4 | 599,396,684 | 794,820,609 |
+| 1/4 | 599,397,269 | 794,820,609 |
 | 1/8 | 763,031,255 | 931,135,489 |
 | 1/16 | 869,432,576 | 1,002,438,657 |
 
@@ -139,11 +139,12 @@ At [half rate](vertical-half.md) the [joint discriminant bound](mixed-half.md)
 controls two multiplicities and a fixed set forces a common factor
 in the site variable.
 The [population estimate](tight-quadratics.md) for solutions nearly
-exhausting their contact allowance is separate. At [quarter rate](shifted-quarter.md)
-the [weighted discriminant](weighted-quarter.md) controls the part
-of a [top coefficient's](top-jet-contact.md) contact left after
-a fixed amount is charged on hits. This covers five final quadratic
-cases. [Reciprocal series](reciprocal-top.md) describe the local
+exhausting their contact allowance and [the linear-factor estimate](linear-hit-moment.md)
+are separate. At [quarter rate](vertical-quarter.md) an order-three
+equation bounds the population close to the maximum contact at
+weight eleven. The [shifted](shifted-quarter.md) and
+[weighted discriminant](weighted-quarter.md) estimates handle
+weights twelve and thirteen. [Reciprocal series](reciprocal-top.md) describe the local
 column relations in every order.
 At [eighth rate](final-eighth.md) a separate bound on reducible
 cubics leaves room for a larger support in the [last quotient](decreasing-cap.md).

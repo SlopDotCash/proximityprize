@@ -40,14 +40,18 @@ def late_support(cell):
     return (*LATE[:3], c, LATE[4])
 
 
-def late_loss(s, cell, A):
+def late_loss(s, cell, A, *, grade=None, saving=0):
     m, W, v, c, C = s
     d, w, q = cell
-    gamma = A - D + 4
-    num, den = (23, 30) if cell in ((23, 11, 2), (12, 13, 2)) else (3, 4)
+    gamma = A - D + 4 - saving
+    assert saving >= 0
+    num, den = (23, 30) if not saving and cell in ((23, 11, 2), (12, 13, 2)) else (3, 4)
     assert 0 < num * D <= den * gamma and gamma < D
     mu = 20 if cell == (12, 13, 2) else d
     assert mu <= max(d, 5 * ((w - q + 2) // 3))
+    if grade is not None:
+        assert grade >= d
+        mu = grade
     a, b, h, r, f, j = (tc.LinearForm(e + (0,)) for e in tc.I)
     x = b + h + r + f
     t = a + x
@@ -104,15 +108,20 @@ def parameters(r):
     return F(19, 8), phi, F(1, 4), F(N, 2), 3
 
 
-def adapted(d, L, E):
+def adapted(d, L, E, *, agreements=None):
+    if agreements is None:
+        agreements = A
+    gamma = agreements - D + 4
     m, W, v, c, C = FINAL
     z, _, _, R = data(FINAL)
     cell = (d, 12, 2)
     assert d in (17, 18) and (d == 17 or E < D)
     assert (
-        L % 8 == 0 and 0 < E < 2 * D and L * ((d + 2) * D + G) + m * A + W < tq.BUDGET
+        L % 8 == 0
+        and 0 < E < 2 * D
+        and L * ((d + 2) * D + gamma) + m * agreements + W < tq.BUDGET
     )
-    v0 = min(v, (m * A - E) // D)
+    v0 = min(v, (m * agreements - E) // D)
     assert min(v0 - d * L, W - 12 * L, c - 2 * L, C - (d + 48) * L) > 0
     y, i, j, a, f, step = (tc.LinearForm(e + (0,)) for e in tc.I)
     x = i + j + a + f
@@ -134,9 +143,9 @@ def adapted(d, L, E):
 
     @cache
     def loss(mu, e=0, O=0):
-        return tq.loss(FINAL, A, mu, offset=O, excess=e, cell=cell)
+        return tq.loss(FINAL, agreements, mu, offset=O, excess=e, cell=cell)
 
-    S = surplus(FINAL, A)
+    S = surplus(FINAL, agreements)
     direct = S - loss(20, E)
     print("excess", d, direct, "average", lower)
     assert direct > 0
@@ -144,7 +153,7 @@ def adapted(d, L, E):
     for r in range(4, 13):
         h = d - r
         lam, phi, shift, base, slope = parameters(r)
-        fixed, per_degree = ceil(phi * A), ceil(shift * A)
+        fixed, per_degree = ceil(phi * agreements), ceil(shift * agreements)
         assert fixed + E <= r * D - 12 and per_degree <= D
         mu = min(5 * r, 25)
         bound = h * (1 - shift)
@@ -158,7 +167,7 @@ def adapted(d, L, E):
         excess = max(slope * rho, lam * sigma, eff)
         debit = max(base * rho, D * excess - per_degree * eff)
         for e in (0, E):
-            gain = d * D - 12 + G + e - cost
+            gain = d * D - 12 + gamma + e - cost
             assert gain > 0
             margin = (
                 S - loss(mu, e, L * gain) + L * (gain * lower - debit * h - excess * e)
