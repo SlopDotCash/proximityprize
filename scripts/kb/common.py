@@ -143,8 +143,9 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             # A fieldless entry (@misc{key}) ends here; scanning on for a
             # comma would swallow the following entry into a bogus key.
             i += 1
-            if key:
-                entries.append(BibEntry(key=key, entry_type=entry_type, fields={}))
+            if not key:
+                raise ValueError(f"BibTeX entry with empty key: @{entry_type}{{}}")
+            entries.append(BibEntry(key=key, entry_type=entry_type, fields={}))
             continue
         i += 1
         body_start = i
@@ -186,8 +187,9 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         if i < len(text):
             i += 1
         fields = parse_bib_fields(body, macros)
-        if key:
-            entries.append(BibEntry(key=key, entry_type=entry_type, fields=fields))
+        if not key:
+            raise ValueError(f"BibTeX entry with empty key: @{entry_type}{{, ...}}")
+        entries.append(BibEntry(key=key, entry_type=entry_type, fields=fields))
     # Callers key entries by BibTeX key, so a duplicate would silently keep
     # only the last. Report every duplicated key at once.
     seen_keys: set[str] = set()
