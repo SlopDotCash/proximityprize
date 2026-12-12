@@ -436,9 +436,13 @@ def without_fenced_blocks(text: str) -> str:
     fence: tuple[str, int] | None = None
     in_html_comment = False
     code_span_run = 0
+    in_indented_code = False
+    previous_blank = True
     lines = text.splitlines()
     for line_index, line in enumerate(lines):
         kept_seed = ""
+        was_blank = previous_blank
+        previous_blank = not line.strip()
         if fence is None and code_span_run:
             # Inside a code span opened on an earlier line: a `<!--`
             # here is literal text. A blank line ends the paragraph (and
@@ -460,6 +464,21 @@ def without_fenced_blocks(text: str) -> str:
                 # Fall through with the remainder; prefix is kept below
                 # by seeding the comment-stripping loop with it.
                 kept_seed = prefix
+        if fence is None and not in_html_comment and not code_span_run:
+            # An indented code block (four or more columns after a blank
+            # line; it cannot interrupt a paragraph) is literal text: a
+            # `<!--` documenting the comment syntax there opens no
+            # comment, and treating it as one swallowed every heading
+            # after the block.
+            indent_columns = len(
+                line[: len(line) - len(line.lstrip(" \t"))].expandtabs(4)
+            )
+            if in_indented_code or (indent_columns >= 4 and was_blank):
+                if not line.strip() or indent_columns >= 4:
+                    in_indented_code = True
+                    visible.append(line)
+                    continue
+                in_indented_code = False
         if fence is None:
             # Strip HTML comment spans (possibly several per line, possibly
             # spanning lines) before fence/heading detection, so a fence
