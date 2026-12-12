@@ -1,5 +1,34 @@
 # Proximity Prize research progress
 
+**2026-12-12 · The second scalar derivative.**
+For any degree-$j$ integral plane curve of value degree $d\ge2$,
+[the curvature argument](mca-scalar-curvature.md) bounds the number
+of polynomial witnesses at $k+\gamma n$ agreements by $O(d^2j/\gamma)$
+in the stated characteristic range. A quarter-rate example gives $2j$
+nonjoint witnesses already at $d=3$. The written proof and exact tests
+give necessary ranks at all four BLS test points. Forcing a small
+covering equation there remains open.
+
+**2026-12-12 · Concentrated hits at quarter rate.**
+The [written first-failure floor](vertical-quarter.md) reaches
+**599,397,269** at length $2^{30}$ on injective grids at every
+positive width over primes at least the BLS scalar prime. At low
+graded degree, high contact forces a large second moment of the
+agreement probabilities. Lean checks the numerical inequalities
+given the contact estimates. [A separate half-rate argument](linear-hit-moment.md)
+bounds the population of one linear factor with its stated
+regularity and degree hypotheses.
+
+**2026-12-12 · Vertical factors and minimum-norm orders.**
+The [half-rate certificate](vertical-half.md) raises the written
+first-failure floor to **350,471,933** at length $2^{30}$ over
+primes at least the BLS scalar prime. At quarter rate,
+[third-order interpolation](third-moment-orders.md) bounds a
+population with concentrated hits. Its squarefree application uses
+a Lean bound given two contact inequalities and a discriminant
+budget. A [Laurent obstruction](common-laurent-lists.md) bounds
+patterns shared by 31 primes in all four rows.
+
 **2026-12-12 · Triangular contact at order three in Lean.**
 At length $2^{30}$ on every injective grid over a prime field with
 $p\ge P_{\rm BLS}$, [all-width list bounds](triangular-three.md)

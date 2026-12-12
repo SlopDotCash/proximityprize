@@ -34,7 +34,9 @@ The [plane curve bound](mca-plane-population.md) gives a separate
 restriction on any failure. At the BLS half-rate test of 553,650,580
 agreements, every equation through a choice of one scalar witness per
 label for a budget violation has total degree at least 378,830,208,676,123
-in the scalar and the message value over the function field. Obtaining a
+in the scalar and the message value over the function field. With value
+degree bounded by 100, the [second derivative in the scalar](mca-scalar-curvature.md)
+excludes equations through total degree $89\cdot 10^{29}$. Obtaining a
 low-degree equation at that agreement count remains open.
 
 ### Specific domain bounds

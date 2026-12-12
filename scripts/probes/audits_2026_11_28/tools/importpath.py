@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
 """Find an import path from module A to module B (BFS). Usage: importpath.py ROOT A B"""
-import os, re, sys
+import os, sys
+from audit_sources import imported_modules, module_name, source_path
 from collections import deque
+if len(sys.argv) != 4:
+    sys.exit("usage: importpath.py ROOT A B")
 root, A, B = sys.argv[1:4]
-imp_re = re.compile(r'^\s*(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([A-Za-z0-9_.«»]+)', re.M)
-def strip(s):
-    s = re.sub(r'/-.*?-/', '', s, flags=re.S)
-    return s
-def imports(m):
-    p = os.path.join(root, *m.split('.')) + '.lean'
-    if not os.path.exists(p): return []
-    return imp_re.findall(strip(open(p, encoding='utf-8').read()))
+if not os.path.isdir(root):
+    sys.exit(f"root is not a directory: {root}")
+A, B = module_name(A), module_name(B)
+if not source_path(root, A).is_file():
+    sys.exit(f"source module not found under root: {A}")
 prev = {A: None}
 q = deque([A])
 while q:
     m = q.popleft()
     if m == B: break
-    for im in imports(m):
+    for im in imported_modules(source_path(root, m)):
         if im not in prev:
             prev[im] = m; q.append(im)
 if B not in prev:
-    print("no path"); sys.exit()
+    print("no path"); sys.exit(1)
 path = []
 m = B
 while m: path.append(m); m = prev[m]
