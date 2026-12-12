@@ -1,5 +1,37 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Short progressions at more offsets.**
+A [character on principal units](paley-principal-units.md) removes
+the denominator loss from the conditional Paley operator estimate.
+For $p^\epsilon\le H\le p^{1/4}$ this treats order $H^{3-2\kappa}$
+offsets at slope one, for fixed $0<\kappa<1/2$. It also gives a
+family of center pairs that work simultaneously for every slope
+above length $p^{1/6+\epsilon}$. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyPrincipalUnits.lean)
+checks the finite character identities and the balance inequality.
+The analytic step uses external Dirichlet nonvanishing.
+
+**2026-12-12 · Keeping free contact in Hermite interpolation.**
+The [determinant estimate](hermite-trajectory-rank.md) gives small
+independent equations with multiplicity on the actual list while
+retaining the local contact used after division. At length $2^{30}$
+on injective prime-field grids with $p\ge P_{\rm BLS}$ and positive
+width, the written first-failure lower bounds rise to
+[350,571,825 at half](hermite-half.md) and
+[599,645,325 at quarter](priced-quarter.md). The latter uses an extra
+order bound on a cubic coefficient. Exact replays passed. Lean checks
+the complementary minor identity, derivative count and numerical
+implications with supplied inputs. The full proof and the exact
+crossings remain open.
+
+**2026-12-12 · Critical points and Fourier minors at the first prime.**
+[Counting the private grid sites](half-successor-critical-points.md)
+raises the required total off zero and infinity to 268,435,441 distinct
+critical points per half-rate triangle. [Four Fourier columns](split-pencil-gram.md)
+give an index sum at most 93,359,999 at half and quarter rate, and a
+plane Wronskian requires 89,478,478 distinct off-grid critical points
+away from the boundary at quarter rate. The arguments are written.
+Lean checks component inequalities. Both existence tests remain open.
+
 **2026-12-12 · Correction threshold for arbitrary rational lifts.**
 Under external truncated Vojta, [all rational grids](paley-correction-budget.md)
 of minimum side $m$ satisfy a field-degree obstruction. For even sample

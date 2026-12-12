@@ -235,6 +235,15 @@ At the first named quarter rate, the [fourth-word reduction](quarter-fourth-word
 
 At half rate on the first prime, an over-budget pair at the first unresolved count, **268,435,457 errors**, would yield a punctured list of four polynomials. Every triangle of heads with distinct pair overlaps gives a degree-268,435,455 pencil. A [logarithmic tangent argument](half-successor-log-tangent.md) rules out every proper decomposition for each of these pencils. By the [group classification](half-successor-pencil-monodromy.md) each has the full alternating or symmetric group acting on its sheets. Whether the required punctured list exists remains open. [Punctured-list equivalence](first-prime-punctured-four-list.md) · [Earlier joint height bound](half-successor-joint-pencil-height.md)
 
+The [combined critical-point count](half-successor-critical-points.md)
+requires at least **268,435,441** distinct geometric critical points
+off zero and infinity for each such pencil, including grid points.
+At both half and quarter rate the [Fourier determinant bound](split-pencil-gram.md)
+requires the two boundary indices to sum to at most **93,359,999**.
+The quarter-rate pencil also requires **89,478,478** distinct critical
+points off the grid and boundary. These restrictions are written, with
+Lean checks of individual algebraic and numerical steps.
+
 For the first named prime at quarter rate, the first unresolved list test is at **536,870,914 errors**. Lean constructs a family one larger than the budget whose support sizes and pairwise overlaps satisfy the Reed–Solomon constraints. This rules out deciding safety from those two conditions alone. For the natural exponent indexing of the subgroup, five masks in that family force all five agreeing polynomial words to coincide, at every positive width. A seven-mask argument now excludes the whole family on every reindexing of any injective grid in odd characteristic, allowing as many as 2,130,440 deletions from each mask. Other support families remain possible. [Arbitrary-indexing proof](fano-mask-list-rigidity.md) [Polynomial compatibility proof](../../../ArkLib/Research/ProximityGap/Frontier/FiveHeadFiberRigidity.lean) [Formal construction](../../../ArkLib/Research/ProximityGap/Frontier/QuarterSupportPackingBarrier.lean) · [Proof on the named number of sites](oriented-fiber-list-bounds.md#pairwise-support-packing-at-the-first-open-quarter-rate-step)
 
 At **694,116,763 errors** on the first prime at eighth rate, a failing list would give two fixed anchor words and **112,491,470 rational maps** inequivalent under fractional linear changes of target. Each map splits three full fibers into three prescribed site sets of the anchors. Their degrees lie from 86,664,595 to 86,864,594. [Neighbor count, field descent and degree interval](first-eighth-split-neighbors.md)
