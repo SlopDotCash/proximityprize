@@ -333,6 +333,15 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Moving columns with an auxiliary label.**
+For arbitrary disjoint sets of size $n$ with $n^{20}\le p$,
+[each moved Paley matrix](paley-affine-helper.md) has a power-saving
+normalized norm at typical centers, yet a sampling rule keeping every
+pair independent can reproduce any prescribed sign table exactly.
+The asymptotic result is written. Lean checks the field and cube
+identities. Two explicit sampling rules over $\mathbb F_{100003}$
+give means $1/8$ and $1$ with the same pair marginals.
+
 **2026-12-12 · Deletions and distinct labels at both named primes.**
 For different affine centers, [the refined estimate](paley-distinct-transfer.md)
 gives normalized operator norm **below $0.68$** under uniform support

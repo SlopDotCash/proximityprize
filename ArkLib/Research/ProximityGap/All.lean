@@ -887,6 +887,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyAbsoluteSlice
 import ArkLib.Research.ProximityGap.Frontier.PaleyAdaptiveTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineCollisions
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineEnergy
+import ArkLib.Research.ProximityGap.Frontier.PaleyAffineHelper
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffinePoles
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineSecondMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyAgreementTrace

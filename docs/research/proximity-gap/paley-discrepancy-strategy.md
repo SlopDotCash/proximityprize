@@ -466,6 +466,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [Eliminating the two unknown sizes](paley-distinct-transfer.md) gives strict gaps above $2^{-40}$ and $2^{-41}$ at the named primes, allowing either convention on each side. The calculation also improves the support estimate to $0.68$ and permits $2^{16}$ arbitrary deletions. It requires an actual dispersed law on each set with a joint norm bound. That requirement remains unresolved on a general Paley rectangle.
 
+### 69. Keep every pair marginal when moving the columns
+
+**Proposal.** Apply one affine map to all transformed columns for each auxiliary label. Allow the law of the auxiliary label to depend on both tested labels, but insist that every pair remain independent and uniform. The separated matrices have power-saving operator norm at typical centers.
+
+**Outcome.** [Alternating corrections on cubes](paley-affine-helper.md) allow exact recovery of any prescribed sign table with density at most $2+o(1)$, for arbitrary disjoint sets of size $n\to\infty$ with $n^{20}\le p$. Keeping just the pair marginals gives too much freedom. A reconstruction using a sum of products of bounded functions of pairs would need total absolute coefficient at least of order $n^{1/16}$.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
