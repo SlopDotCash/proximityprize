@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Triangular contact at order three in Lean.**
+At length $2^{30}$ on every injective grid over a prime field with
+$p\ge P_{\rm BLS}$, [all-width list bounds](triangular-three.md)
+raise the four first-failure floors to **344,852,781**, **591,253,866**,
+**753,963,567** and **860,726,178**. At $p\ge2^{255}$ they reach
+**344,919,094**, **591,345,957**, **754,031,694** and **860,784,865**.
+For $p<2^{256}$ the [operational interval](../../../ArkLib/Research/ProximityGap/Frontier/TriangularListBracket.lean)
+combines the applicable bounds with existing failures on the same smooth grid.
+The [order-four local and stacked rank bounds](triangular-rank.md)
+are also in Lean. Applying the sharper order-four geometry globally
+remains separate work.
+
 **2026-12-12 · Four generators at quarter rate.**
 At $n=2^{30}$ a [weighted filtration of the terminal equations](mca-fourth-filtration.md)
 improves written Grand MCA safety to **587,796,824** errors on all
