@@ -525,6 +525,16 @@ def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[s
     imports = {path: parse_imports((root / path).read_text(encoding="utf-8"))
                for path in git_paths(root, "ls-files", "-z", "--", *trees)
                if path.endswith(".lean") and (root / path).is_file()}
+    for tree in trees:
+        prefix = tree.rstrip("/") + "/"
+        if not any(path == tree or path.startswith(prefix)
+                   for path in imports):
+            # A mistyped --tree matched nothing and the audit returned
+            # clean over zero modules; beside a valid tree it silently
+            # narrowed the gate instead.
+            print(f"ERROR: audited tree matches no tracked Lean "
+                  f"sources: {tree}", file=sys.stderr)
+            return 2
     covered = audited(imports, excluded)
     imports = {path: imports[path] for path in covered}
     tracked = sorted(covered)
