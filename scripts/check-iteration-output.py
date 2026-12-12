@@ -17,6 +17,12 @@ AXIOM_REPORT_START = re.compile(
 )
 # A quoted name component can contain a comma or a closing bracket.
 AXIOM_REPORT_SEPARATOR = re.compile(r"«[^»]*»|[,\]]")
+# Anything report-shaped that is not a well-formed `... axioms: [` opening
+# (missing colon or brackets, e.g. a truncated report) must fail closed
+# instead of matching nothing and passing unaudited.
+AXIOM_REPORT_LIKE = re.compile(
+    r"'(?:«[^»]*»|[^\n'])+' \s*depends\s+on\s+axioms(?!\s*:\s*\[)"
+)
 AXIOM_NAME = re.compile(NAME)
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -27,15 +33,21 @@ def main() -> int:
     if manifest_errors:
         print("\n".join(manifest_errors))
         return 2
+    if AXIOM_REPORT_LIKE.search(output):
+        print("A reported axiom list is malformed (expected "
+              "'name' depends on axioms: [...]).")
+        return 2
     starts = list(AXIOM_REPORT_START.finditer(output))
     unapproved: set[str] = set()
     for index, start in enumerate(starts):
         limit = starts[index + 1].start() if index + 1 < len(starts) else len(output)
         entry_start = start.end()
+        entries: list[str] = []
         for token in AXIOM_REPORT_SEPARATOR.finditer(output, entry_start, limit):
             if token[0].startswith("«"):
                 continue
             name = output[entry_start:token.start()].strip()
+            entries.append(name)
             if AXIOM_NAME.fullmatch(name):
                 name = canonical_name(name)
             if name and name not in STANDARD_AXIOMS and (
@@ -47,6 +59,12 @@ def main() -> int:
             entry_start = token.end()
         else:
             print("A reported axiom list never closes.")
+            return 2
+        # `[]` is a valid empty list; an empty entry anywhere else
+        # (`[propext,,]`, `[, propext]`, `[propext, ]`) is a malformed
+        # report whose dropped entry could be the unapproved axiom.
+        if len(entries) > 1 and not all(entries):
+            print("A reported axiom list has an empty entry.")
             return 2
     if unapproved:
         print("Unapproved axiom(s): " + ", ".join(sorted(unapproved)))
