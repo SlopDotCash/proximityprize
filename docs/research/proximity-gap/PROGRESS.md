@@ -1,5 +1,18 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Moving spaces in list interpolation.**
+The [secant proof](moving-secants.md) excludes simultaneous contact
+equations of every multiplicity through orders 51, 90, 126 and 279
+on explicit words on the dyadic sponsor grid. Lean checks the final
+elimination and cutoff arithmetic given the geometric inputs.
+[Counting the actual list on fibres](fibre-difference-rank.md)
+forces rank at least two on 44 of 128 fibres for BLS half-rate
+overflow at 549,453,955 agreements. For all injective grids
+at $p\ge P_{\rm BLS}$ and positive width, the written first-failure
+floors increase to [599,660,971 at quarter](grade-refund-quarter.md)
+and [763,069,667 at eighth](hermite-eighth.md).
+The exact crossings remain open.
+
 **2026-12-12 · Exact sizes and a limit on reallocating sites.**
 The [quarter-rate selections](quarter-locator-reweighting.md) give
 1,074,017,513 and 2,147,714,487 distinct words at the same error

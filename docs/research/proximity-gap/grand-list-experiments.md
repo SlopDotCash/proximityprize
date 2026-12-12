@@ -30,7 +30,13 @@ lowers both minimum budgets.
 [Hermite trajectory rank](hermite-trajectory-rank.md) controls the degrees
 of independent equations that retain contact at every site. The
 [kernel obstruction](kernel-slicing.md) limits the reach of this method
-at low derivative order. [Higher anchor moments](higher-anchor-moments.md)
+at low derivative order. The [tangent frame](normal-frame.md) treats
+the half-rate phase-one word through order 40. [Dividing out the
+hits](moving-conormals.md) and [varying interpolation nodes](moving-secants.md)
+exclude all supports through orders 51, 90, 126 and 279 on suitable
+words. A separate [fibre rank bound](fibre-difference-rank.md) counts
+actual solutions when enough projections have low rank.
+[Higher anchor moments](higher-anchor-moments.md)
 give a separate necessary condition for a list exceeding the budget.
 
 The [December 12 review](december-list-transfer.md) separates the
@@ -157,8 +163,8 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
 | 1/2 | 350,571,825 | 524,287,967 |
-| 1/4 | 599,660,336 | 794,820,609 |
-| 1/8 | 763,069,666 | 931,135,489 |
+| 1/4 | 599,660,971 | 794,820,609 |
+| 1/8 | 763,069,667 | 931,135,489 |
 | 1/16 | 869,444,365 | 1,002,438,657 |
 
 The [length bands](trace-bands.md) have Lean proofs for the local

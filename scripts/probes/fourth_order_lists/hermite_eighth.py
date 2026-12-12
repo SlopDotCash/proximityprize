@@ -15,7 +15,7 @@ else:
 st, dc, pc, graph = ref.st, ref.dc, ref.pc, ref.graph
 N, K, D, M, V = ref.N, ref.K, ref.D, ref.M, ref.V
 EARLY, MIDDLE, PROFILES = ref.EARLY, ref.MIDDLE, ref.PROFILES
-A = 310672159
+A = 310672158
 G = A - D + 4
 ELL = 31
 PRIMARY = (2406, 2902, 5533, 454)
@@ -35,8 +35,8 @@ def stages():
     assert z > 1 and D * v < cutoff == 743062429967 < 2**50
     assert ELL**3 <= 54 * (ELL - 3) ** 2 and 5 * (ELL - 1) == 6 * 25
     limit = m * A - 25 * G
-    assert limit - cutoff - 4 * v == 3401555 and limit - cutoff - 4 * v < G
-    assert z - total // limit == 2417493520
+    assert limit - cutoff - 4 * v == 3399174 and limit - cutoff - 4 * v < G
+    assert z - total // limit == 2415812284
     print("primary", z, p, u, rho, total, cutoff, flush=True)
     dc.do_tests(EARLY, [(85, 4, 1), (7, 25, 1)], A)
     tests = [(6, 22, 1), (9, 20, 5)]
@@ -139,6 +139,7 @@ def population(cells):
             terminal = st.split(*cell)
             aux = factor * pc.ci.second(4, max(d, w + 1), w + 1, d, w, V, 9900000)
             totals.append((ceil(prior(0, 0) + aux), (0, 0, 0)))
+            conservative.append(totals[-1])
             print("split, deleted", cell, ceil(prior(d, w) + terminal), totals[-1][0])
         elif q == 5:
             terminal = 5 * d**5 * dc.old.L4**4
@@ -148,11 +149,11 @@ def population(cells):
         conservative.append((ceil(prior(d, w) + terminal), cell))
         cost = conditioned(d, w) if cell in {(33, 17, 3), (23, 19, 3)} else prior(d, w)
         totals.append((ceil(cost + terminal), cell))
-    assert max(conservative) == (151900366528734691365775202875285211029, (33, 17, 3))
+    assert max(conservative) == (151900366529088705030743621170275108677, (33, 17, 3))
     for q in range(6):
         print("maximum", q, max(pair for pair in totals if pair[1][2] == q))
     price, worst = max(totals)
-    assert price == 151619384321737731790281923803867918422 < dc.budget and worst == (
+    assert price == 151619384321865149402462770534465543340 < dc.budget and worst == (
         23,
         19,
         3,
@@ -175,7 +176,12 @@ def stopped(cell, mu, params, b, lo, hi, offset=0):
     d, w, q = cell
     W, c, x, J = params
     B = d * D - w + G
-    C = M + round(F((B + offset) * b, A))
+    critical = mu == 15 and lo == 0
+    C = 9659632 if critical else M + round(F((B + offset) * b, A))
+    assert C > b + J
+    prefix = (C * A - b * B) // D if critical else (M * A + W) // D
+    if critical:
+        assert prefix == 18513264
     board = (M, W, V, c, x or W)
     w1, v1, c1, x1 = W - J * w, V - J * d, c - J * q, board[4] - J * mu
     assert min(w1, v1, c1, x1, b) > 0 and W <= 9900000 and C < 2 * M
@@ -184,7 +190,7 @@ def stopped(cell, mu, params, b, lo, hi, offset=0):
     scale = M * z
     # Sum signed widths over a fixed prefix, discarding all later terms.
     z, p, u = st.dimensions(
-        SimpleNamespace(v=min(V, (M * A + W) // D), W=W, c=c), st.tilt(W, board[4])
+        SimpleNamespace(v=min(V, prefix), W=W, c=c), st.tilt(W, board[4])
     )
 
     def base(e, delta=0):
@@ -227,7 +233,7 @@ def stopped(cell, mu, params, b, lo, hi, offset=0):
                 == st.tc.rank(C - (b + J) * g, w1, v1, c1, st.tilt(w1, x1), k=100003)[2]
             )
     if mu == 15 and lo == 0:
-        assert C == 9652523
+        assert C == 9659632 and J == 3000 and b == 108900
         adjacent = min(base(lo, -1), base(hi, -1))
         for g in (15, 16):
             assert adjacent + N * (end(g) - src(g)) < 0
@@ -295,7 +301,7 @@ def comparisons():
         12: (8550000, 102466),
         13: (8500000, 102450),
         14: (8430000, 102428),
-        15: (8308800, 108314),
+        15: (8308800, 108900),
         16: (8090000, 102312),
         17: (8050000, 102246),
     }
@@ -307,7 +313,7 @@ def comparisons():
             lo = 20000000
             x, b = short[mu]
             params = (
-                (9864024, 1479200, x, 4000)
+                (9864024, 1479200, x, 3000)
                 if mu == 15
                 else (9856000, 1479000, x, 14000)
             )
@@ -340,6 +346,10 @@ def comparisons():
             )
         )
     assert len(margins) == 29 and min(margins) == margins[0] > 0
+    assert min(margins) == F(
+        6641167731015161753933663245610388506849908257,
+        247594157353580477716016445500500028416960000000,
+    )
     print("minimum", min(margins), flush=True)
 
 
