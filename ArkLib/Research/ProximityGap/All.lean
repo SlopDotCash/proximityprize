@@ -943,6 +943,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyPrefixOperator
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrescribedRectangle
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductRemoval
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductStratumNorm
+import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionCount
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectiveMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuadraticFrame
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticCertificate
