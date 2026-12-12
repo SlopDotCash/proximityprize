@@ -1,4 +1,4 @@
-"""Argument validation for the noeigth source7 MILP probe.
+"""Argument validation for the no-eight source7 MILP probe.
 
 --signatures 0 indexed an empty signature list, a negative
 --max-balanced-witnesses made the model trivially infeasible, and
@@ -17,7 +17,7 @@ PROBE = ROOT / "scripts/probes/probe_rate_quarter_noeight_source7_signatures_mil
 
 class NoeightMilpArguments(unittest.TestCase):
     def assert_refused(self, *args):
-        result = subprocess.run([sys.executable, str(PROBE), *args],
+        result = subprocess.run([sys.executable, "-S", str(PROBE), *args],
                                 capture_output=True, text=True, timeout=120)
         self.assertNotEqual(result.returncode, 0, f"args={args}")
         self.assertEqual(result.stdout, "", f"args={args}")

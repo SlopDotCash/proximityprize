@@ -5,7 +5,6 @@ import argparse
 from math import log
 
 
-
 def exact_norm(n, exponent):
     """Norm of 1+zeta+zeta^exponent, where zeta has dyadic order n."""
     from flint import fmpz_poly  # deferred so argument errors need no flint

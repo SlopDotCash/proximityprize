@@ -16,25 +16,31 @@ def baseline(n):
 
 
 def verify(n, p):
-    assert (p - 1) % n == 0
+    if n < 1 or p < 2 or (p - 1) % n:
+        raise ValueError("need n >= 1 and p = 1 mod n")
     k = (p - 1) // n
     atoms = tuple(baseline(n))
     sums = [sum(count * value**r for count, value in atoms) for r in range(6)]
-    assert sums[0] == 348480
-    assert [sums[r] for r in (1, 3, 5)] == [-1, -n**2, -n**4]
+    if sums[0] != 348480 or [sums[r] for r in (1, 3, 5)] != [-1, -n**2, -n**4]:
+        raise ArithmeticError("baseline moment identities failed")
     maximum = max(abs(value) for _, value in atoms)
-    assert maximum == n - Fraction(1, 2700)
+    if maximum != n - Fraction(1, 2700):
+        raise ArithmeticError("incorrect baseline maximum")
     pairs = (k - int(sums[0])) // 2
     selected = k // 16
-    assert 0 < selected < pairs
+    if not 0 < selected < pairs:
+        raise ValueError("too few cosets to interpolate the prescribed moments")
     second = (p - n - sums[2]) / 2
     fourth = (3*p*(n-1) - n**3 - sums[4]) / 2
+    if not 0 < second <= selected * maximum**2:
+        raise ValueError("second moment outside interpolation range")
     low = second**2 / pairs
     high = second**2 / selected
     t_squared = (fourth - low) / (high - low)
-    assert 0 <= t_squared <= 1
-    assert second / selected <= maximum**2
-    assert k - sums[0] - 2*pairs in (0, 1)
+    if not 0 <= t_squared <= 1:
+        raise ValueError("fourth moment outside interpolation range")
+    if k - sums[0] - 2*pairs not in (0, 1):
+        raise ArithmeticError("coset count mismatch")
     print(f"n={n} p={p} entries={k} max={maximum} baseline={sums[0]}")
 
 
@@ -44,9 +50,10 @@ if __name__ == "__main__":
             n, p = (int(value, 0) for value in sys.argv[1:])
         except ValueError:
             raise SystemExit("usage: probe_five_coset_moments.py [n p]")
-        if n < 1 or p < 2 or (p - 1) % n:
-            raise SystemExit("need n >= 1 and p = 1 mod n")
-        verify(n, p)
+        try:
+            verify(n, p)
+        except (ArithmeticError, ValueError) as error:
+            raise SystemExit(str(error))
     elif len(sys.argv) != 1:
         raise SystemExit("usage: probe_five_coset_moments.py [n p]")
     else:

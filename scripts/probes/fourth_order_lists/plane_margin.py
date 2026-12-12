@@ -364,6 +364,9 @@ if __name__ == "__main__":
     if args.counter is not None and (not args.counter.is_file()
                                      or not os.access(args.counter, os.X_OK)):
         parser.error(f"--counter is not an executable file: {args.counter}")
+    if args.counter is not None:
+        # Pass the executable checked above even when its name has no slash.
+        args.counter = args.counter.resolve()
     controls()
     for rate in args.rates:
         result = Certificate(rate.bit_length() - 2, args.counter).certify()

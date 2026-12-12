@@ -14,11 +14,6 @@ from argparse import ArgumentParser
 from itertools import combinations
 from math import inf, isfinite
 
-import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, milp
-from scipy.sparse import coo_array
-
-
 
 SOURCE_SIZE = 7
 COMPLEMENT_SIZE = 9
@@ -42,11 +37,13 @@ class BinaryMILP:
 
     def checked_assignment(self, solution):
         """Check a rounded binary assignment against all integer constraints."""
+        from math import isfinite
+
         if len(solution) != len(self.names):
             raise ValueError("assignment length mismatch")
         rounded = []
         for value in solution:
-            if not np.isfinite(value):
+            if not isfinite(value):
                 raise ValueError("nonfinite assignment")
             bit = int(round(float(value)))
             if bit not in (0, 1) or abs(float(value) - bit) > 1e-6:
@@ -60,6 +57,10 @@ class BinaryMILP:
         return rounded
 
     def matrix(self):
+        import numpy as np
+        from scipy.optimize import LinearConstraint
+        from scipy.sparse import coo_array
+
         row_index = []
         column_index = []
         values = []
@@ -217,7 +218,10 @@ def selected(solution, row):
 
 def run(signatures=13, maximum=2, regular_only=False, timeout=300,
         regular_balance_only=False):
+    import numpy as np
+    from scipy.optimize import Bounds, milp
     from probe_rate_quarter_noeight_source7_signatures_z3 import report, verify
+
     model, root, missed = build_model(
         signatures, maximum, regular_only, regular_balance_only)
     print({"variables": len(model.names), "constraints": len(model.rows)},

@@ -23,9 +23,20 @@ class FiveCosetArguments(unittest.TestCase):
 
     def test_bad_arguments_refused_cleanly(self):
         for args in [("bogus", "97"), ("16", "bogus"), ("0", "97"),
-                     ("-16", "97"), ("16", "1"), ("16", "98")]:
+                     ("-16", "97"), ("16", "1"), ("16", "98"), ("16", "97")]:
             with self.subTest(args=args):
                 self.assert_refused(*args)
+
+    def test_optimization_preserves_checks(self):
+        command = [sys.executable, "-O", str(PROBE)]
+        result = subprocess.run(command + ["16", "97"], capture_output=True,
+                                text=True, timeout=60)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("too few cosets", result.stderr)
+        self.assertEqual(result.stdout, "")
+        result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.count("entries="), 2)
 
 
 if __name__ == "__main__":
