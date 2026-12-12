@@ -59,6 +59,21 @@ class ExecutableBitScan(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertNotIn("executable bit", result.stdout)
 
+    def test_run_from_subdirectory_lints_the_repository(self):
+        # All paths in lint-style.sh are repository-root relative; run
+        # from a subdirectory it used to die touching
+        # scripts/style-exceptions.txt under the caller's cwd.
+        with tempfile.TemporaryDirectory(prefix="lint-style-test-") as directory:
+            root = Path(directory)
+            self.make_repo(root)
+            subdir = root / "ArkLib"
+            result = subprocess.run(
+                ["bash", "../scripts/lint-style.sh"], cwd=subdir,
+                capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertTrue((root / "scripts" / "style-exceptions.txt").exists())
+            self.assertFalse((subdir / "scripts").exists())
+
     def test_tracked_executable_lean_file_still_fails(self):
         with tempfile.TemporaryDirectory(prefix="lint-style-test-") as directory:
             root = Path(directory)
