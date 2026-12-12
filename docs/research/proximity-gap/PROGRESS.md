@@ -67,6 +67,15 @@ $p\ge2^{178}$ this gives first failure at least **319,491,880**.
 Lean checks the summation, degree-six comparison and budget implications.
 The geometry remains written. Two programs check the finite inequalities.
 
+**2026-12-12 · Paley matrices on rational templates of exponential height.**
+Using the December 12 Vojta and Dedekind zeta results as external inputs,
+[the square-product estimate](paley-square-fibers.md) gives a power
+saving for $P^\lambda$ prescribed pairs of sizes at least $P^\epsilon$
+and heights up to $\exp(P^\alpha)$ whenever
+$\lambda+\alpha<1/2$. It allows a power-saving exceptional set of
+primes in $[P,2P]$. Lean checks seven finite steps. The geometric
+and analytic arguments remain written, and the result is conditional.
+
 **2026-12-12 · A fixed gap for signed rectangles at area $0.4p$.**
 [Counting projectivities](paley-rich-projectivities.md) removes the
 logarithm in the four-site trace estimate below. For any sets of sizes

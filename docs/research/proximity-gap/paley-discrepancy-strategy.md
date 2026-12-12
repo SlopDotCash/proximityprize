@@ -508,6 +508,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [The full incidence argument](paley-rich-projectivities.md) uses Frobenius and the first two derivatives of a fractional linear map. It gives at most $4375N^3/k^5$ projectivities with at least $k$ incidences among $N\le p$ points for $140<k\le\sqrt N$. The four-label estimate loses no logarithm. Five labels give a bound with a single logarithm. The absolute elliptic trace argument yields a fixed gap for every fixed $m/\sqrt p\in(0,1]$ at $n\sim2\sqrt p$ but still allows full bias for $n=o(\sqrt p)$.
 
+### 76. Count rational square products by projection dimension
+
+**Proposal.** The abc paper's moving binary forms bound a single dominant height. To handle comparable heights, pull the marked points back to a double cover carrying the entire square relation. At a divisor, total contact is even. Use several choices of independent coordinate differentials to turn this parity into positivity of the canonical divisor.
+
+**Outcome.** [The square-product bound](paley-square-fibers.md) uses weak Bombieri–Lang and a fibered power to get uniformity in the form and twist. For $s$ coordinates from $b$ rational points and squarefree even degree $h>2s+2$ there are $O_{s,h}(b^{\lfloor s/2\rfloor})$ nonzero square products, with any fixed twist. With the external Dirichlet input this extends the Paley library argument to exponential heights. The remaining gap is the transition from rational squares to square residues at a single specified prime.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

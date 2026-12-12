@@ -30,6 +30,15 @@ at contact ten in the [initial orders](simultaneous-half.md) makes
 both endpoints positive. At 723,206,597 agreements the
 [degree-ten estimate](affine-ten-half.md) fails a separate check
 at grade 36. This refutes the fixed schedule only.
+## 2026-12-12 · Rational square independence still permits every Paley table
+
+For any $m$ prescribed labels at one prime, choose a private auxiliary
+prime for each unordered pair. [The lift construction](paley-square-fibers.md#independent-square-classes-can-carry-every-prescribed-sign-table-from-the-field)
+makes all absolute differences independent modulo rational squares at
+height $p^{O(m)}$, preserving every original residue. Even perfect
+independence on the lift therefore cannot force cancellation at the
+specified prime. The conditional high-moment result fixes its templates
+before varying the prime.
 
 ## 2026-12-12 · Maximum apolar degree still admits a large list
 
