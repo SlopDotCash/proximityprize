@@ -427,12 +427,38 @@ def without_fenced_blocks(text: str) -> str:
     visible: list[str] = []
     fence: tuple[str, int] | None = None
     in_html_comment = False
-    for line in text.splitlines():
+    code_span_run = 0
+    kept_seed = ""
+    lines = text.splitlines()
+    for line_index, line in enumerate(lines):
+        if fence is None and code_span_run:
+            # Inside a code span opened on an earlier line: a `<!--`
+            # here is literal text. A blank line ends the paragraph (and
+            # the span); otherwise only the matching backtick run closes
+            # it, and comment stripping resumes after that run.
+            if not line.strip():
+                code_span_run = 0
+            else:
+                close = line.find("`" * code_span_run)
+                if close == -1:
+                    visible.append(line)
+                    continue
+                prefix = line[: close + code_span_run]
+                line = line[close + code_span_run:]
+                code_span_run = 0
+                if not line:
+                    visible.append(prefix)
+                    continue
+                # Fall through with the remainder; prefix is kept below
+                # by seeding the comment-stripping loop with it.
+                kept_seed = prefix
+            # (kept_seed is only set on the fall-through path)
         if fence is None:
             # Strip HTML comment spans (possibly several per line, possibly
             # spanning lines) before fence/heading detection, so a fence
             # opener inside a comment cannot open a fence either.
-            kept: list[str] = []
+            kept: list[str] = [kept_seed] if kept_seed else []
+            kept_seed = ""
             rest = line
             while rest:
                 if in_html_comment:
@@ -458,10 +484,26 @@ def without_fenced_blocks(text: str) -> str:
                             kept.append(rest[: close + run])
                             rest = rest[close + run :]
                             continue
-                        # Unmatched backtick is literal text; a comment
-                        # after it is still a comment.
-                        kept.append(rest[: tick + run])
-                        rest = rest[tick + run :]
+                        # No close on this line: the span may wrap to a
+                        # following line (before the paragraph ends), in
+                        # which case the rest of this line is code and a
+                        # `<!--` in it is literal. With no closing run
+                        # ahead, the backtick is literal text and a
+                        # comment after it is still a comment.
+                        wraps = False
+                        for following in lines[line_index + 1:]:
+                            if not following.strip():
+                                break
+                            if "`" * run in following:
+                                wraps = True
+                                break
+                        if not wraps:
+                            kept.append(rest[: tick + run])
+                            rest = rest[tick + run :]
+                            continue
+                        code_span_run = run
+                        kept.append(rest)
+                        rest = ""
                         continue
                     if start == -1:
                         kept.append(rest)
