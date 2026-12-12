@@ -73,6 +73,24 @@ def _load_source_inventory(path: Path) -> set[str] | None:
     return inventory
 
 
+def _warning_path_in_inventory(rest: str, source_files: set[str]) -> bool:
+    """Whether a ``warning: `` line's path is in the source inventory.
+
+    The path is the text before the ``:line:col:`` suffix, but a file name
+    may itself contain a colon, so splitting at the first colon truncates
+    such a path and its warning silently escapes the budget. Any
+    colon-delimited prefix that is exactly an inventoried file counts.
+    """
+    if rest in source_files:
+        return True
+    start = 0
+    while (colon := rest.find(":", start)) != -1:
+        if rest[:colon] in source_files:
+            return True
+        start = colon + 1
+    return False
+
+
 def main() -> int:
     args = parse_args()
     if any(not prefix for prefix in args.path_prefix) or any(
@@ -99,7 +117,9 @@ def main() -> int:
             continue
         if prefixes and not line.startswith(prefixes):
             continue
-        if source_files is not None and line[len("warning: "):].split(":", 1)[0] not in source_files:
+        if source_files is not None and not _warning_path_in_inventory(
+            line[len("warning: "):], source_files
+        ):
             continue
         if any(substr in line for substr in args.exclude_substring):
             continue
