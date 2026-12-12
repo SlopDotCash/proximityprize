@@ -4,13 +4,34 @@ accidental Case-I class, the set J(E_i) of primes P_{g^k} containing E_i."""
 import json, sys
 from collections import Counter
 from common import *
-n, d, p, fn = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+if len(sys.argv) != 5:
+    sys.exit("usage: levels.py n d p ROWS_JSON")
+try:
+    n, d, p = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
+except ValueError:
+    sys.exit("n, d and p must be integers")
+fn = sys.argv[4]
+if n < 2 or n & (n - 1):
+    sys.exit("n must be a power of two >= 2")
+if d < 2:
+    sys.exit("d must be at least 2: levels i = 1..d-1 are empty otherwise")
+if p < 3 or not is_probable_prime(p):
+    sys.exit("p must be an odd prime")
+if (p - 1) % n:
+    sys.exit("n must divide p - 1 for mu_n to live in F_p")
+import os
+if not os.path.isfile(fn):
+    sys.exit(f"not a file: {fn}")
 cyc = Cyc(n)
 g = None
 for h in range(2, p):
     gg = pow(h, (p-1)//n, p)
     if pow(gg, n//2, p) != 1: g = gg; break
+if g is None:
+    sys.exit("no element of order n found in F_p")
 rows = json.load(open(fn))
+if not isinstance(rows, list) or not rows:
+    sys.exit("rows file must contain a non-empty JSON list")
 def esym(X, i):
     coeffs = poly_from_roots_cyc(cyc, X); c = coeffs[len(X) - i]
     return c if i % 2 == 0 else cyc.scal(-1, c)
