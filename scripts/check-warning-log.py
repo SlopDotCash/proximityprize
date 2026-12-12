@@ -86,7 +86,7 @@ def main() -> int:
     # warnings instead of crashing on the first bad byte.
     lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
 
-    prefixes = tuple(f"warning: {prefix}" for prefix in args.path_prefix)
+    prefixes = tuple(args.path_prefix)
     source_files = None
     if args.source_inventory:
         source_files = _load_source_inventory(args.source_inventory)
@@ -97,9 +97,15 @@ def main() -> int:
     for line in lines:
         if not line.startswith("warning: "):
             continue
-        if prefixes and not line.startswith(prefixes):
+        # Lean prints the path as invoked, so a log captured from the repo
+        # root can carry `./ArkLib/...`; that spelling must match the same
+        # prefixes/inventory as `ArkLib/...`, not slip past the budget.
+        path = line[len("warning: "):]
+        while path.startswith("./"):
+            path = path[2:]
+        if prefixes and not path.startswith(prefixes):
             continue
-        if source_files is not None and line[len("warning: "):].split(":", 1)[0] not in source_files:
+        if source_files is not None and path.split(":", 1)[0] not in source_files:
             continue
         if any(substr in line for substr in args.exclude_substring):
             continue
