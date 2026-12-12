@@ -71,6 +71,7 @@ private theorem blocks (hs : ∀ x y, K x y = K y x) (W V : Finset α)
   simp only [sum_union hd, sum_add_distrib, h]
   ring
 
+omit [DecidableEq α] in
 /-- The hypothesis is a one-sided row bound for each n-subset of the domain.
 Apply again to the negative kernel for an absolute bound. -/
 theorem one_row (hs : ∀ x y, K x y = K y x)
@@ -79,6 +80,7 @@ theorem one_row (hs : ∀ x y, K x y = K y x)
     (test : ∀ W ⊆ U, W.card = n → ∃ x ∈ W, (∑ y ∈ W, K x y) ≤ L)
     (T : Finset α) (hT : T ⊆ U) :
     (n : ℤ) * mass K T ≤ (L + 2) * (T.card : ℤ) ^ 2 + (n : ℤ) ^ 2 * T.card := by
+  classical
   induction T using Finset.strongInductionOn with
   | _ T ih =>
     have hn' : 0 ≤ (n : ℤ) := by omega
