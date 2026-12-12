@@ -210,11 +210,18 @@ def source_metadata_ok(path: Path) -> bool:
     return resolved.is_file() and resolved.is_relative_to(SOURCES_DIR.resolve())
 
 
-def parse_metadata_fields(lines: list[str]) -> dict[str, str]:
+def parse_metadata_fields(
+    lines: list[str], errors: list[str] | None = None, where: str = "metadata"
+) -> dict[str, str]:
     """Parse top-level ``key: value`` fields from a source metadata file.
 
     Values are read like paper frontmatter: a trailing YAML comment is
     dropped and quoting is removed, so ``bibkey: "K" # note`` reads ``K``.
+    A repeated key is invalid YAML, as in frontmatter: the last value
+    wins in the returned mapping, but each repeat is appended to
+    ``errors`` (when given) instead of silently keeping only one value —
+    otherwise a stale first ``bibkey`` hidden by a correct second one
+    passes lint while other YAML readers may take either.
     """
 
     fields: dict[str, str] = {}
@@ -222,7 +229,10 @@ def parse_metadata_fields(lines: list[str]) -> dict[str, str]:
         if not line or line[0] in " \t-#" or ":" not in line:
             continue
         key, value = line.split(":", 1)
-        fields[key.strip()] = _unquote_yaml_scalar(strip_yaml_comment(value))
+        key = key.strip()
+        if key in fields and errors is not None:
+            errors.append(f"Duplicate metadata key {key!r} in {where}")
+        fields[key] = _unquote_yaml_scalar(strip_yaml_comment(value))
     return fields
 
 
@@ -243,7 +253,9 @@ def lint_source_metadata(reference_keys: set[str]) -> list[str]:
         rel_path = metadata_path.relative_to(REPO_ROOT)
         if key not in reference_keys:
             errors.append(f"Source metadata without matching BibTeX key: {rel_path}")
-        bibkey = parse_metadata_fields(lines).get("bibkey")
+        bibkey = parse_metadata_fields(
+            lines, errors, rel_path.as_posix()
+        ).get("bibkey")
         if bibkey != key:
             errors.append(
                 f"Source metadata bibkey mismatch in {rel_path}: "
