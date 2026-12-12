@@ -14,15 +14,15 @@ SCRIPT = (
 GRAPH = {"nodes": [{"id": "ArkLib.Data.Foo"}], "edges": []}
 
 
-class OutputFifoTests(unittest.TestCase):
-    def test_fifo_output_is_refused_instead_of_blocking(self):
+class OutputFileTests(unittest.TestCase):
+    def assert_nonregular_output_refused(self, make_destination):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "graph.json"
             source.write_text(json.dumps(GRAPH), encoding="utf-8")
-            fifo = Path(directory) / "graph.dot"
-            os.mkfifo(fifo)
+            destination = Path(directory) / "graph.dot"
+            make_destination(destination)
             result = subprocess.run(
-                [sys.executable, str(SCRIPT), str(source), str(fifo)],
+                [sys.executable, str(SCRIPT), str(source), str(destination)],
                 capture_output=True,
                 text=True,
                 timeout=30,
@@ -31,6 +31,15 @@ class OutputFifoTests(unittest.TestCase):
                 result.returncode, 0, result.stdout + result.stderr
             )
             self.assertIn("not a regular file", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertEqual(json.loads(source.read_text(encoding="utf-8")), GRAPH)
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "requires POSIX named pipes")
+    def test_fifo_output_is_refused_instead_of_blocking(self):
+        self.assert_nonregular_output_refused(os.mkfifo)
+
+    def test_directory_output_is_refused(self):
+        self.assert_nonregular_output_refused(Path.mkdir)
 
 
 if __name__ == "__main__":
