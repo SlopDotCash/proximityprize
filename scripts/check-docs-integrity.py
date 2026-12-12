@@ -311,12 +311,20 @@ def markdown_anchors(path: Path) -> set[str]:
                for match in HTML_ANCHOR_RE.findall(text)}
     seen: dict[str, int] = {}
     lines = text.splitlines()
-    for i, line in enumerate(lines):
+
+    def unquoted(line: str) -> str:
+        # A heading inside a blockquote renders as a heading element with
+        # the usual slug id, so `> ## Foo` anchors as #foo even though the
+        # heading does not start the line.
+        return re.sub(r"^(?: {0,3}> ?)+", "", line)
+
+    for i, raw_line in enumerate(lines):
+        line = unquoted(raw_line)
         match = HEADING_RE.match(line)
         if match:
             heading = match[1]
         elif (line.strip() and i + 1 < len(lines)
-              and SETEXT_RE.match(lines[i + 1])):
+              and SETEXT_RE.match(unquoted(lines[i + 1]))):
             heading = line
         else:
             continue
