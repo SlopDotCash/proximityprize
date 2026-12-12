@@ -1,6 +1,6 @@
 import os
-import re
 import sys
+from html.parser import HTMLParser
 
 def get_relative_path(current_file, target_path):
     return os.path.relpath(target_path, os.path.dirname(current_file))
@@ -19,14 +19,81 @@ GLOBAL_NAV_HTML = """
 </div>
 """
 
+
+def _attributes(attrs):
+    """Attribute dict with HTML's duplicate rule: the first occurrence wins.
+
+    A plain dict keeps the last, so a duplicated id/href/rel was read as the
+    value the browser ignores -- a real nav went unrecognised and a
+    shadowed one counted.
+    """
+    result = {}
+    for key, value in attrs:
+        result.setdefault(key, value)
+    return result
+
+
+class _InsertionPoints(HTMLParser):
+    """Locate the real </head> and <body ...> tags, and detect an
+    already-injected nav / stylesheet link.
+
+    Regex or substring search cannot tell a tag from the same text
+    inside an HTML comment or a script string: a page whose comment
+    quotes a sample `<body>` got the nav injected inside the comment
+    (invisible), and a comment quoting the nav id and CSS link made
+    the substring `has_nav`/`has_css` checks skip the page forever.
+    Conversely, a real nav written with single quotes (or a CSS link
+    with reordered attributes) missed the substring checks and got a
+    duplicate injected. The parser reports only actual tags, with
+    attribute names already lower-cased.
+    """
+
+    def __init__(self, content, css_href):
+        super().__init__(convert_charrefs=False)
+        # HTMLParser.getpos() only counts '\n' as a line break, so
+        # str.splitlines() (which also breaks on \f, \u2028, ...) would
+        # shift every later insertion offset into other markup -- the
+        # same trap revert_nav documents.
+        self._line_starts = [0] + [
+            i + 1 for i, char in enumerate(content) if char == "\n"]
+        self._css_href = css_href
+        self.head_close = None
+        self.body_open_end = None
+        self.has_nav = False
+        self.has_css = False
+        self.feed(content)
+        self.close()
+
+    def _offset(self):
+        line, column = self.getpos()
+        return self._line_starts[line - 1] + column
+
+    def handle_endtag(self, tag):
+        if tag == "head" and self.head_close is None:
+            self.head_close = self._offset()
+
+    def handle_starttag(self, tag, attrs):
+        attributes = _attributes(attrs)
+        if attributes.get("id") == "arklib-global-nav":
+            self.has_nav = True
+        if (tag == "link"
+                and attributes.get("href") == self._css_href
+                and "stylesheet" in (attributes.get("rel") or "").lower().split()):
+            self.has_css = True
+        if tag == "body" and self.body_open_end is None:
+            self.body_open_end = self._offset() + len(self.get_starttag_text())
+
 def inject_nav(directory, root_dir):
+    errors = []
     print(f"Injecting nav in {directory}...")
     css_path = os.path.join(root_dir, "global_nav.css")
     
     for root, dirs, files in os.walk(directory):
         for file in files:
-            if file.endswith(".html"):
-                if file == "navbar.html":
+            # Static hosts serve PAGE.HTML like any page; a lowercase-only
+            # suffix check skipped it and still reported success.
+            if file.lower().endswith(".html"):
+                if file.lower() == "navbar.html":
                     continue
                 file_path = os.path.join(root, file)
                 if os.path.islink(file_path):
@@ -41,41 +108,74 @@ def inject_nav(directory, root_dir):
                     rel_root = ''
 
                 try:
+                    if not os.path.isfile(file_path) or os.stat(file_path).st_nlink > 1:
+                        raise ValueError(f"Refusing non-regular or hard-linked page: {file_path}")
                     with open(file_path, "r", encoding="utf-8") as f:
                         content = f.read()
 
-                    if "id=\"arklib-global-nav\"" in content:
-                        continue # Already injected
-
-                    # Inject CSS link before </head>
                     css_link = f'<link rel="stylesheet" href="{rel_css}">'
-                    if "</head>" in content:
-                        content = content.replace("</head>", f'{css_link}</head>')
-                    
-                    # Inject Nav HTML after <body>
-                    nav_html = GLOBAL_NAV_HTML.format(root=rel_root)
-                    content = re.sub(r"(<body\b[^>]*>)", lambda match: match[1] + nav_html,
-                                     content, count=1, flags=re.IGNORECASE)
-                    
+                    points = _InsertionPoints(content, rel_css)
+                    has_nav = points.has_nav
+                    has_css = points.has_css
+                    if has_nav and has_css:
+                        continue # Already injected
+                    if points.body_open_end is None:
+                        continue # Body-less fragment; nothing to inject into
+
+                    # Inject the CSS link before the real </head> and the
+                    # nav right after the real <body ...> tag; apply the
+                    # later edit first so offsets stay valid.
+                    edits = []
+                    css_inserted = False
+                    if not has_css and points.head_close is not None:
+                        edits.append((points.head_close, css_link))
+                        css_inserted = True
+                    if not has_nav:
+                        nav_html = GLOBAL_NAV_HTML.format(root=rel_root)
+                        if not has_css and not css_inserted:
+                            nav_html = css_link + nav_html
+                        edits.append((points.body_open_end, nav_html))
+                    elif not has_css and not css_inserted:
+                        # Nav already present but no </head> to put the
+                        # stylesheet before: insert it after <body ...>
+                        # instead of reporting success with an unstyled nav.
+                        edits.append((points.body_open_end, css_link))
+                    for offset, text in sorted(edits, reverse=True):
+                        content = content[:offset] + text + content[offset:]
+
                     with open(file_path, "w", encoding="utf-8") as f:
                         f.write(content)
                         
                 except Exception as e:
-                    print(f"Error processing {file_path}: {e}")
+                    errors.append(f"Error processing {file_path}: {e}")
+    if errors:
+        raise RuntimeError("\n".join(errors))
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
+    if len(sys.argv) != 2:
+        # Exactly one argument is defined; refuse extras instead of silently
+        # dropping a mistyped flag (e.g. --dry-run) and writing anyway.
         print("Usage: uv run --no-project --python 3.12 python inject_nav.py <target_directory_base>")
-        sys.exit(1)
+        sys.exit(2)
         
     base_dir = sys.argv[1] # e.g., build/site
     
     # Inject in docs
     docs_dir = os.path.join(base_dir, "docs")
-    if os.path.exists(docs_dir):
-        inject_nav(docs_dir, base_dir)
-        
-    # Inject in blueprint
     blueprint_dir = os.path.join(base_dir, "blueprint")
-    if os.path.exists(blueprint_dir):
+    # A docs/blueprint path left as a regular file counted as present
+    # under exists(), os.walk yielded nothing, and the run exited 0
+    # having injected into no page. Validate both before writing any.
+    for directory in (docs_dir, blueprint_dir):
+        if os.path.islink(directory) or (os.path.lexists(directory) and not os.path.isdir(directory)):
+            print(f"Error: expected a directory without a symlink at {directory}", file=sys.stderr)
+            sys.exit(1)
+    if not os.path.isdir(docs_dir) and not os.path.isdir(blueprint_dir):
+        print(f"No docs or blueprint directory under {base_dir}")
+        sys.exit(1)
+    if os.path.isdir(docs_dir):
+        inject_nav(docs_dir, base_dir)
+
+    # Inject in blueprint
+    if os.path.isdir(blueprint_dir):
         inject_nav(blueprint_dir, base_dir)
