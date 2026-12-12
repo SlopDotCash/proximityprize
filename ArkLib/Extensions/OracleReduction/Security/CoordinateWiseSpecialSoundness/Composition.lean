@@ -23,9 +23,9 @@ import ArkLib.OracleReduction.Composition.Sequential.AppendOracleAdapters
   This file contains the sequential-composition API for coordinate-wise special soundness (CWSS).
   CWSS composition is factored through the generic `ChallengeTreeShape` API:
 
-  * `CWSSStructure.append` and `CWSSStructure.seqCompose` transport intrinsic CWSS data across
-    protocol composition.
-  * `CWSSStructure.toShape_append` identifies the CWSS shape of an appended structure with the
+  * `BlockCWSSStructure.append` combines layout-aware structures. `CWSSStructure.seqCompose`
+    composes a finite family of homogeneous structures.
+  * `BlockCWSSStructure.toShape_append` identifies the CWSS shape of an appended structure with the
     generic appended tree shape.
   * `Verifier.append_treeSpecialSound` is the generic structured-tree preservation statement.
   * `Verifier.append_coordinateWiseSpecialSound` is the CWSS-specific wrapper.
@@ -64,14 +64,6 @@ def seqCompose (S : ∀ i, ChallengeTreeShape (pSpec i)) :
 end ChallengeTreeShape
 
 namespace CWSSStructure
-
-variable {m n : ℕ} {pSpec₁ : ProtocolSpec m} {pSpec₂ : ProtocolSpec n}
-
-section AppendChar
-
-variable (D₁ : CWSSStructure pSpec₁) (D₂ : CWSSStructure pSpec₂)
-
-end AppendChar
 
 variable {r : ℕ} {len : Fin r → ℕ} {pSpec : ∀ i, ProtocolSpec (len i)}
 
@@ -175,18 +167,17 @@ by the second verifier's extractor. -/
 theorem append_coordinateWiseSpecialSound
     (V₁ : Verifier oSpec Stmt₁ Stmt₂ pSpec₁)
     (V₂ : Verifier oSpec Stmt₂ Stmt₃ pSpec₂)
-    (D₁ : CWSSStructure pSpec₁) (D₂ : CWSSStructure pSpec₂)
+    (D₁ : BlockCWSSStructure pSpec₁) (D₂ : BlockCWSSStructure pSpec₂)
     (verify₁ : Stmt₁ → pSpec₁.FullTranscript → Stmt₂)
     (hV₁ : ∀ stmt tr, V₁.verify stmt tr = pure (verify₁ stmt tr))
     (h₁ : V₁.coordinateWiseSpecialSound init impl D₁ rel₁ rel₂)
     (h₂ : V₂.coordinateWiseSpecialSound init impl D₂ rel₂ rel₃) :
       (V₁.append V₂).coordinateWiseSpecialSound init impl
-        (CWSSStructure.append D₁ D₂) rel₁ rel₃ := by
-  change (V₁.append V₂).treeSpecialSound init impl
-    (CWSSStructure.toShape (CWSSStructure.append D₁ D₂)) rel₁ rel₃
-  rw [CWSSStructure.toShape_append]
-  exact append_treeSpecialSound init impl V₁ V₂
-    (CWSSStructure.toShape D₁) (CWSSStructure.toShape D₂) verify₁ hV₁ h₁ h₂
+        (BlockCWSSStructure.append D₁ D₂) rel₁ rel₃ := by
+  rcases h₁ with ⟨E₁, hE₁⟩
+  rcases h₂ with ⟨E₂, hE₂⟩
+  exact ⟨Extractor.TreeBased.append verify₁ E₁ E₂,
+    append_coordinateWiseSpecialSoundWith init impl V₁ V₂ D₁ D₂ verify₁ hV₁ E₁ E₂ hE₁ hE₂⟩
 
 end Verifier
 
@@ -211,20 +202,19 @@ omit [∀ i, SampleableType (pSpec₂.Challenge i)] in
 /-- Oracle-verifier wrapper for binary CWSS append. -/
 theorem append_coordinateWiseSpecialSound
     (V₁ : OracleVerifier oSpec Stmt₁ OStmt₁ Stmt₂ OStmt₂ pSpec₁)
-
     (V₂ : OracleVerifier oSpec Stmt₂ OStmt₂ Stmt₃ OStmt₃ pSpec₂)
-    (D₁ : CWSSStructure pSpec₁) (D₂ : CWSSStructure pSpec₂)
+    (D₁ : BlockCWSSStructure pSpec₁) (D₂ : BlockCWSSStructure pSpec₂)
     (verify₁ :
       (Stmt₁ × ∀ i, OStmt₁ i) → pSpec₁.FullTranscript → (Stmt₂ × ∀ i, OStmt₂ i))
     (hV₁ : ∀ stmt tr, V₁.toVerifier.verify stmt tr = pure (verify₁ stmt tr))
     (h₁ : V₁.coordinateWiseSpecialSound init impl D₁ rel₁ rel₂)
     (h₂ : V₂.coordinateWiseSpecialSound init impl D₂ rel₂ rel₃) :
       (V₁.append V₂).coordinateWiseSpecialSound init impl
-        (CWSSStructure.append D₁ D₂) rel₁ rel₃ := by
-  unfold OracleVerifier.coordinateWiseSpecialSound at h₁ h₂ ⊢
-  rw [OracleReduction.oracleVerifier_append_toVerifier]
-  exact Verifier.append_coordinateWiseSpecialSound init impl V₁.toVerifier V₂.toVerifier
-    D₁ D₂ verify₁ hV₁ h₁ h₂
+        (BlockCWSSStructure.append D₁ D₂) rel₁ rel₃ := by
+  rcases h₁ with ⟨E₁, hE₁⟩
+  rcases h₂ with ⟨E₂, hE₂⟩
+  exact ⟨Extractor.TreeBased.append verify₁ E₁ E₂,
+    append_coordinateWiseSpecialSoundWith init impl V₁ V₂ D₁ D₂ verify₁ hV₁ E₁ E₂ hE₁ hE₂⟩
 
 end OracleVerifier
 
