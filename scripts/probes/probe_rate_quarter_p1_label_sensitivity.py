@@ -32,6 +32,10 @@ Requires NumPy.  Deterministic; expected runtime is roughly two minutes.
 
 from __future__ import annotations
 
+import argparse
+
+argparse.ArgumentParser(description=__doc__).parse_args()
+
 import hashlib
 import json
 import math
