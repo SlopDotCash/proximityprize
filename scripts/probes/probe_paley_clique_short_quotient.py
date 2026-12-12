@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact checks for the linear and quadratic Paley residual quotients.
+"""Exact checks for the Paley residual quotients through degree three.
 
 uv run --no-project --with sympy python scripts/probes/probe_paley_clique_short_quotient.py
 """
@@ -33,7 +33,7 @@ def certificates():
     cases = []
     for name, rational in zip(["L2", "L3", "u", "w", "det"], [l2, l3, u, w, det]):
         numerator = sp.fraction(sp.factor(rational))[0]
-        for s in (1, 2):
+        for s in (1, 2, 3):
             modulus = 2*n**2-n+6+s
             resultant = int(abs(sp.resultant(numerator, modulus, n)))
             verify(resultant > 0, "zero resultant")
@@ -70,6 +70,15 @@ def differential_checks():
     r0 = h + a*t**6
     h6 = 6*r0*sp.diff(r0, t, 2)-5*sp.diff(r0, t)**2
     verify(sp.expand(h6-180*h*a*t**4) == 0, "binomial example")
+    # Degree loss at a double root at infinity does not change the weight r.
+    for r0 in (10, 12, 20):
+        weight = r0+2
+        residual = h + a*t**r0
+        hessian = (weight*residual*sp.diff(residual, t, 2)
+                   - (weight-1)*sp.diff(residual, t)**2)
+        product = residual*b*t**(r0-2) - u*hessian/weight
+        verify(sp.rem(product, t**(r0-2), t) == 0, "double root at infinity")
+    verify(not any(prime(2*i*i-i+9) for i in (8, 12)), "small cubic cases")
 
 
 def exceptional():
