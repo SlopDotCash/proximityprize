@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exhaust the 22-label boundary and verify the sparse four-site identity."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as Q
 from itertools import combinations, product
 from math import comb
