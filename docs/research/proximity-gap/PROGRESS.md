@@ -1,5 +1,53 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Both half-rate pencils must be indecomposable.**
+At the first prime and 268,435,457 errors, the [moving fourth set of
+contacts](half-successor-log-tangent.md) rules out outer degrees three
+and five for every triangle with distinct overlaps. The proof works over
+the algebraic closure. It leaves the indecomposable pair case open.
+Lean checks eight component lemmas. The field and ramification arguments
+are written, with finite controls for all three overlap patterns.
+
+**2026-12-12 · A degree obstruction for lifting Paley squares.**
+Using the external truncated Vojta inequality, [odd valuations](paley-odd-boundary.md)
+give a sharp $O(m^{-t})$ concentration estimate on a bias-preserving
+restriction of every polynomial-size rectangle, for every choice of
+rational representatives. Even allowing small rational factors, lifting
+a fixed proportion of the modular square products into one number
+field requires degree $\gg m^t$. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyOddBoundary.lean)
+checks seven finite steps. The geometric argument is conditional.
+Cancellation for the specified quadratic character remains open.
+
+**2026-12-12 · Half-rate MCA with more local multiples.**
+[Enlarging the multiplier space](mca-packet-projection.md) before
+projection gives $M<2^{35}n$ at 70.2444% agreement on every injective
+prime-field grid at every positive width. At length $2^{30}$ the
+written first-failure floors are **319,498,323**, **319,509,919** and
+**319,510,080** for primes at least $2^{178},2^{195},2^{201}$ respectively.
+Two probes check the arithmetic. Lean checks the projection inequality
+and the changes to the row counts given the layer dimensions.
+
+**2026-12-12 · Joint hit orders and a smaller Hankel charge.**
+The [half-rate written proof](simultaneous-half.md) gives first failure
+at least 350,535,227 and the [quarter-rate proof](base-point-quarter.md)
+gives at least 599,597,625. Both cover all injective grids of length
+$2^{30}$, positive widths and primes at least $P_{\rm BLS}$.
+Lean checks [joint order arithmetic](../../../ArkLib/Research/ProximityGap/Frontier/JointHitOrders.lean)
+and the [stopped comparison](../../../ArkLib/Research/ProximityGap/Frontier/BandedQuotient.lean)
+for supplied inputs. The geometric and numerical arguments are written.
+[Shared anchor roots](list-pair-tails.md) give a separate restriction
+on over-budget lists. The exact boundaries remain open.
+
+**2026-12-12 · Two quarter-rate MCA bounds.**
+At the second prime, [dividing each translated coefficient](mca-center-layers.md)
+and testing common factors at several orders raises the written first-failure
+floor to **535,950,001** for any injective grid and every positive width.
+The integer replay covers 1,628 intervals. At the first prime a
+[joint dyadic norm](dyadic-joint-norm.md) bounds the sum of ramification
+indices at zero and infinity by **98,539,602** for a putative successor
+pencil. Lean checks the translated row count, the norm comparison and
+the first-prime arithmetic. Both general thresholds remain open.
+
 **2026-12-12 · A direct Lean test for oversized lists.**
 [`SyndromeDepth.production`](../../../ArkLib/Research/ProximityGap/Frontier/SyndromeList.lean)
 characterizes failure of the $2^{-128}$ budget at each error count
@@ -45,6 +93,15 @@ $M<2^{35}n$ at $\lceil14049n/20000\rceil$ hits. At $n=2^{30}$ and
 $p\ge2^{178}$ this gives first failure at least **319,491,880**.
 Lean checks the summation, degree-six comparison and budget implications.
 The geometry remains written. Two programs check the finite inequalities.
+
+**2026-12-12 · Paley matrices on rational templates of exponential height.**
+Using the December 12 Vojta and Dedekind zeta results as external inputs,
+[the square-product estimate](paley-square-fibers.md) gives a power
+saving for $P^\lambda$ prescribed pairs of sizes at least $P^\epsilon$
+and heights up to $\exp(P^\alpha)$ whenever
+$\lambda+\alpha<1/2$. It allows a power-saving exceptional set of
+primes in $[P,2P]$. Lean checks seven finite steps. The geometric
+and analytic arguments remain written, and the result is conditional.
 
 **2026-12-12 · A fixed gap for signed rectangles at area $0.4p$.**
 [Counting projectivities](paley-rich-projectivities.md) removes the
