@@ -36,7 +36,7 @@ theorem tangent (n : ℕ) (x y : ℝ) :
   have h := power n (x ^ 2) (y ^ 2) (sq_nonneg _) (sq_nonneg _)
   have hn : 0 ≤ (n : ℝ) + 1 := add_nonneg (Nat.cast_nonneg _) zero_le_one
   have hh := mul_nonneg (mul_nonneg hn (pow_nonneg (sq_nonneg y) n)) (sq_nonneg (x - y))
-  simp only [pow_succ, pow_add, pow_mul] at h hh ⊢
+  simp only [pow_succ, pow_mul] at h hh ⊢
   linarith only [h, hh]
 
 private theorem diagonal (n : ℕ) (b K : ℝ) (hK : K ≤ 1) :
@@ -47,7 +47,7 @@ private theorem diagonal (n : ℕ) (b K : ℝ) (hK : K ≤ 1) :
   have hn : 0 ≤ 2 * (n : ℝ) + 2 := by linarith only [Nat.cast_nonneg (α := ℝ) n]
   have hh := mul_le_mul_of_nonneg_left hK (mul_nonneg hn (sq_nonneg (b ^ (2 * n + 1))))
   have ht := mul_le_mul_of_nonneg_left h (pow_nonneg (sq_nonneg b) (n + 1))
-  simp only [pow_succ, pow_add, pow_mul, one_pow] at hh ht ⊢
+  simp only [pow_succ, pow_mul, one_pow] at hh ht ⊢
   linarith only [hh, ht]
 
 variable {ι α : Type*}
@@ -71,7 +71,7 @@ theorem transfer [DecidableEq ι] (s : Finset ι) (n : ℕ) (b : ι → ℝ) (K 
       simpa using diagonal n (b i) (K i i) (hd i hi)
     · have h := tangent n (K i j) (b i * b j)
       rw [mul_pow, mul_pow] at h
-      simp only [he, if_false, add_zero, w, m]
+      simp only [he, ite_false, add_zero, w, m]
       linarith only [h]
   have h := sum_le_sum (s := s) fun i hi => sum_le_sum (s := s) (hp i hi)
   have he : (∑ i ∈ s, ∑ j ∈ s, if i = j then m i ^ 2 else 0) =
