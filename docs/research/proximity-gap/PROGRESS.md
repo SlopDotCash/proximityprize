@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Sharp four-site concentration for rational Paley lifts.**
+On a bias-preserving restriction of size $m$ per side, at most $46/m$
+of ordered four-cycles can have squarefree part at most $m^C$ after
+a common rational twist. The [sparse graph argument](paley-four-odd.md)
+uses external truncated Vojta and takes $C$ fixed before restriction.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyFourOdd.lean)
+checks eight finite steps. The probe checked all 4,194,258 cluster
+choices. The upper bound for the prescribed Legendre sign stays open.
+
 **2026-12-12 · Sextic moments, moving pencils and trace coefficients.**
 The [December arithmetic assessment](december-arithmetic-transfer.md)
 gives conditional cancellation for prescribed Paley libraries over

@@ -526,6 +526,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [The local Mellin estimate](paley-common-frequency.md) combines with the large difference-set estimate to give conditional cancellation for intersecting progressions at all slopes above length $p^{1/6+\epsilon}$. Fixed-degree polynomial phase weights reach $p^{1/8+\epsilon}$ by a rank-two energy argument. Arbitrary starting points can leave a large offset after the normalization.
 
+### 79. Force four-site concentration through a sparse graph
+
+**Proposal.** At density of order $1/m$ in the graph of pairs, extract four neighboring row pairs with enough pairwise common neighbors. Use a new column pair on each of the six links. Some columns then have degree four, so the divisor estimate gives height only on the ten central labels.
+
+**Outcome.** [Choosing the heaviest surviving cross-ratio](paley-four-odd.md) bounds the remaining heights as well. Under truncated Vojta, the four-site small-squarefree-part probability is at most $46/m$ after any common twist on the selected restriction. Repetitions show the order is optimal. The squarefree restriction does not imply cancellation after reduction at the original prime.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

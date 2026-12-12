@@ -943,6 +943,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyDyadicTower
 import ArkLib.Research.ProximityGap.Frontier.PaleyFieldPacking
 import ArkLib.Research.ProximityGap.Frontier.PaleyFiveSiteGap
 import ArkLib.Research.ProximityGap.Frontier.PaleyFoldedList
+import ArkLib.Research.ProximityGap.Frontier.PaleyFourOdd
 import ArkLib.Research.ProximityGap.Frontier.PaleyFourRowTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleyFourSiteRankAndOverlap
 import ArkLib.Research.ProximityGap.Frontier.PaleyFourTraces
