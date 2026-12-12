@@ -63,3 +63,12 @@ admit a weighting with a vanishing second-to-first singular value ratio
 on diffuse supports. The proof works for arbitrary bounded kernels,
 so a further arithmetic argument specific to the Paley matrix is needed
 to rule this out.
+
+## Further estimates
+
+[Deterministic covariance rounding](paley-covariance-rounding.md)
+gives actual subrectangles. A separate [direct selection](paley-regular-cut.md)
+keeps a large unweighted mean and controls both signs of every subcut.
+The [clique examples](paley-spectral-sharpness.md) attain the relative
+factor for the variational weights. The [two axis orders](paley-untwisted-orders.md)
+give another test, whose limitation is illustrated by [modular jets](paley-modular-jets.md).

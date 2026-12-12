@@ -7,6 +7,32 @@ length $2^{30}$ over primes at least the BLS scalar prime. The verifier
 covers 1,375,550 triples and integrates the 330 remaining cases. Lean
 checks the local replacement counts and several arithmetic steps.
 
+**2026-12-12 · Threshold bounds and tests on subsets.**
+At length $2^{30}$, [capping the output rows](last-jet-output.md) raises
+the Lean lower bounds for the first list failure by **167,934 / 138,556 /
+92,374 / 52,991** errors at the four rates for $p\ge P_{\rm BLS}$.
+There are [four more certified bounds](last-jet-output.md) from $2^{255}$.
+The [triangular basis](triangular-contact.md) and
+[eight polytope counts](triangular-count.md) reproduce four stronger
+written profiles. Lean checks the decomposition into integer regions.
+The count and its global application remain external.
+
+The [transfer theorem](puncture-transfer.md) carries MCA safety to a
+closed list at the same integer number of errors after any one deletion.
+At $k+r<n\le2^{30}$ and $2^{128}\le q\le2^{229}$ the original
+budget is preserved. For larger fields below $2^{256}$ a loss remains.
+[Abstract tables](sparse-transfer-obstruction.md) exhibit the limit of
+pair counting even with sparse linear constraints.
+
+The [one-set Paley test](paley-one-set.md) uses just one residue class
+of the complete cubic sum on distinct triples. Lean verifies the graph
+and tournament score identities, both conditional rectangle bounds and
+the [factor-five estimate](paley-regular-residues.md).
+The fixed-size equivalence is a written deduction. The power saving on
+this statistic is open. [Regular cuts](paley-regular-cut.md) give a
+second reduction, and [modular examples](paley-modular-jets.md) test
+which properties of the quadratic character those arguments need.
+
 **2026-12-12 · Degrees of auxiliary intersections for Grand MCA.**
 [Two Hilbert differences and a smaller index-five chart](mca-hilbert-cuts.md)
 raise the written first-failure bounds at quarter, eighth and sixteenth
