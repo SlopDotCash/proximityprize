@@ -156,17 +156,25 @@ WRAPPED_NAME_KINDS = {
 # with a Unicode letter (`namespace 𝒟`). An ASCII-only pattern silently
 # dropped such a scope, so every declaration inside it was catalogued
 # under the wrong (empty) namespace.
+# A trailing comment may be a block comment too (`namespace Foo /- note -/`,
+# glued or spaced, closed on the line or running past it), not only `--`:
+# the scope patterns below allowed only `--`, so such a scope was not
+# tracked at all and declarations inside it were catalogued under the
+# wrong namespace. The block form must close at end of line (code after
+# a mid-line close still does not match) or not close at all (the rest
+# of the line is comment text either way).
+_SCOPE_TAIL_RE = r"(?:\s*(?:--.*|/-.*-/\s*|/-(?:(?!(?:-/)).)*))?$"
 NAMESPACE_RE = re.compile(
-    r"^\s*namespace\s+(" + DECL_NAME_RE + r")(?:\s*--.*)?\s*$"
+    r"^\s*namespace\s+(" + DECL_NAME_RE + r")" + _SCOPE_TAIL_RE
 )
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`.
 SECTION_RE = re.compile(
     r"^\s*(?:" + _ATTRIBUTE_RE + r"\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
-    r"section(?:\s+(" + DECL_NAME_RE + r"))?(?:\s*--.*)?\s*$"
+    r"section(?:\s+(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
 )
 END_RE = re.compile(
-    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?(?:\s*--.*)?\s*$"
+    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
 )
 
 
@@ -180,7 +188,7 @@ def _name_components(name: str) -> list[str]:
 # A `mutual` block is closed by a bare `end`, like a section. It carries no
 # name, so it is tracked on the scope stack only so its closing `end` pops
 # the block instead of the enclosing namespace.
-MUTUAL_RE = re.compile(r"^\s*mutual\s*(--.*)?$")
+MUTUAL_RE = re.compile(r"^\s*mutual" + _SCOPE_TAIL_RE)
 DOCSTRING_OPEN_RE = re.compile(r"^\s*/--")
 
 
