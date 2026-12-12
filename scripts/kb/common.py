@@ -29,10 +29,25 @@ def _unwrap_latex_url(value: str) -> str:
     """
     value = value.strip()
     while True:
-        href = re.match(r"^\\href\{([^{}]+)\}\{.*\}$", value, re.DOTALL)
-        if href:
-            value = href.group(1).strip()
-            continue
+        if value.startswith("\\href{"):
+            # Brace-balanced scan: the URL itself may carry a braced
+            # segment (https://example.com/a{b}), which a [^{}]+
+            # pattern refused, emitting the whole \href literally.
+            depth = 0
+            close = -1
+            for index in range(5, len(value)):
+                if value[index] == "{" and not _is_escaped(value, index):
+                    depth += 1
+                elif value[index] == "}" and not _is_escaped(value, index):
+                    depth -= 1
+                    if depth == 0:
+                        close = index
+                        break
+            if close != -1 and value[close + 1:close + 2] == "{" \
+                    and value.endswith("}"):
+                value = value[6:close].strip()
+                continue
+            return value
         url = re.match(r"^\\url\{(.+)\}$", value, re.DOTALL)
         if url:
             value = url.group(1).strip()
