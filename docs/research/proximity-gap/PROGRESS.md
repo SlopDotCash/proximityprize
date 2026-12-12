@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Both half-rate pencils must be indecomposable.**
+At the first prime and 268,435,457 errors, the [moving fourth set of
+contacts](half-successor-log-tangent.md) rules out outer degrees three
+and five for every triangle with distinct overlaps. The proof works over
+the algebraic closure. It leaves the indecomposable pair case open.
+Lean checks eight component lemmas. The field and ramification arguments
+are written, with finite controls for all three overlap patterns.
+
 **2026-12-12 · Half-rate MCA with more local multiples.**
 [Enlarging the multiplier space](mca-packet-projection.md) before
 projection gives $M<2^{35}n$ at 70.2444% agreement on every injective
