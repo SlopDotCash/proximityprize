@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Paley ratio classes and paired products.**
+Lean proves [the affine collision identity and the transfer
+from energy to many biased ratios](paley-ratio-dispersion.md).
+The incidence bounds, [mixing estimates](paley-affine-mixing.md),
+[geometric four-target limit](paley-four-target-rigidity.md) and
+[paired product test](paley-paired-products.md) are written work.
+For disjoint sets of size $n\le\sqrt p$, deleting any $T$ product
+labels separately for every pair costs at most $384\sqrt T/n$ in
+normalized mass. The prescribed character on arbitrary sets
+still needs a power saving.
+
 **2026-12-12 · Weighted contact and two quartic graphs for Grand lists.**
 At $n=2^{30}$, $p\ge P_{\rm BLS}$ on injective grids the written
 first-failure lower bounds rise to **350,450,764** at
