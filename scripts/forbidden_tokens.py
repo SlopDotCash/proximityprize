@@ -441,7 +441,7 @@ AXIOM_ANTIQUOT_RE = re.compile(_ID_START + r"axiom" + _ID_END + r"\s*\$")
 # declares `t` mid-line. These are all keywords in Lean 4 (`lemma` with
 # Mathlib), so a live keyword token starts a declaration whatever precedes it.
 DECL_RE = re.compile(
-    _ID_START + r"(axiom|theorem|lemma|def|abbrev|opaque)" + _ID_END + r"\s*(" + _NAME + r")"
+    _ID_START + r"(axiom|theorem|lemma|def|abbrev|opaque|instance)" + _ID_END + r"\s*(" + _NAME + r")"
 )
 # `constant` is not a Lean 4 keyword (it is an ordinary identifier), so only a
 # line-start head is treated as a declaration.
@@ -1712,7 +1712,13 @@ def main() -> int:
             next_decl_start = decls[decl_index + 1].start() if decl_index + 1 < len(decls) else None
             if kind in OPAQUE_KINDS:
                 limit = next_decl_start if next_decl_start is not None else len(live_text)
-                if not opaque_has_body(live_text, dm.end(), limit, base.quoted):
+                if opaque_has_body(live_text, dm.end(), limit, base.quoted):
+                    # A bodied `opaque foo_residual : True := trivial` is not
+                    # axiom-equivalent, but it is still a vacuous placebo under
+                    # an obligation-like name: fall through to that check
+                    # instead of skipping it like the bodyless case below.
+                    pass
+                else:
                     line = text.count("\n", 0, dm.start()) + 1
                     failures.append(
                         f"{path}:{line}: bodyless {kind} declaration {name} introduces an "
@@ -1721,7 +1727,7 @@ def main() -> int:
                         f"complex result type, or state the "
                         f"obligation as an explicit Prop or a tracked sorry"
                     )
-                continue
+                    continue
             if kind in {"theorem", "lemma"}:
                 continue
             if not is_residual_like(name, residual_names):
