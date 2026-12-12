@@ -102,6 +102,13 @@ def refresh_untracked_catalog(path: Path, content: str) -> None:
             raise RuntimeError(
                 f"Refusing to refresh untracked catalog through symlink: {cursor}"
             )
+    if path.is_file() and path.stat().st_nlink > 1:
+        # A hard-linked catalog is the same inode as another file:
+        # write_text would truncate that file, the same overwrite the
+        # symlink refusal above exists to prevent.
+        raise RuntimeError(
+            f"Refusing to refresh hard-linked untracked catalog: {path}"
+        )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
 
