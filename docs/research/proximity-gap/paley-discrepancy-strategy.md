@@ -190,6 +190,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [sparse modification construction](paley-sparse-scales.md) preserves the estimates while making every folded list maximal for a polynomial-size set of markers. Three scaled rows give a projective line, and two different labels on that line determine it. This bounds the cost of all possible scales. Exact multiplicativity fails in the modified example. The true character still has that additional constraint.
 
+### 28. Replicate a weighted rectangle inside a larger progression
+
+**Proposal.** A count of bad maps is useful at the identity if a single biased matrix forces many relative placements. Average a weighted progression over short steps. Retain the full second moment of visits to ordered image pairs. When the two sets admit many common steps, the two short progressions can instead be treated by cyclic convolution.
+
+**Outcome.** The [amplification argument](paley-affine-amplification.md) gives operator norm savings in a common chart for two sets of bounded doubling and product of sizes above $p^{1/2+\epsilon}$. With one such set a concentration argument reaches below the balanced cube-root scale against arbitrary partners. There are also results for two different projective charts. Arbitrary source sets may expand too much under the required steps. The approach leaves that case open.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
