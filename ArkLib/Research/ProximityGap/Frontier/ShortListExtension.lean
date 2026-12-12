@@ -81,20 +81,20 @@ private theorem messages [DecidableEq F] {z : F} (hz : IsPrimitiveRoot z 16)
     simp only [prod, f, line, eval_add, eval_C, eval_mul, eval_X]
     rw [inv_mul_cancel_left₀ (nz i), mul_comm (a i), inv_mul_cancel_left₀ (nz _), add_comm]
 
-private theorem lower [DecidableEq F] {N t : ℕ} (labels : Fin N → Fin 16)
-    (owners : Fin 16 → Fin N) (alloc : Fin N → Finset (Fin 16))
-    (injLabel : ∀ i k, labels i = labels k → i = k)
-    (count : ∀ i, t ≤ (alloc i).card)
-    (spec : ∀ i j, j ∈ alloc i → i = owners j ∨
-        j.val = ((labels i).val + (labels (owners j)).val) % 16)
+/-- Transport a normalized polynomial arrangement to any smooth orbit,
+repeating every scalar symbol in all the interleaving rows. -/
+theorem lower_of_messages [DecidableEq F] {N t : ℕ}
+    (witness : ∀ z : F, IsPrimitiveRoot z 16 →
+      ∃ (f : Fin N → F[X]) (y : Fin 16 → F), (∀ i, (f i).natDegree < 2) ∧
+        Function.Injective (fun i j => (f i).eval (z ^ (j : Fin 16).val)) ∧
+        ∀ i, t ≤ Code.agree (fun j => (f i).eval (z ^ j.val)) y)
     (D : I ↪ F) [ReedSolomon.Smooth D] (hn : Fintype.card I = 16)
     (m : ℕ) [NeZero m] :
     (N : ℕ∞) ≤ Lambda (interleavedCodeSet (κ := Fin m)
       (ReedSolomon.code D 2 : Set (I → F))) (1 - (t : ℝ) / 16) := by
   classical
   obtain ⟨z, a, e, hz, he⟩ := SmoothPowerOrbit.reindex D hn
-  obtain ⟨f, y, deg, inj, hit⟩ :=
-    messages hz labels owners alloc injLabel count spec
+  obtain ⟨f, y, deg, inj, hit⟩ := witness z hz
   let E : Fin 16 ↪ F :=
     ⟨fun j => z ^ j.val, fun j k h => Fin.ext (hz.pow_inj j.isLt k.isLt h)⟩
   let w (i : Fin N) (j : I) (_ : Fin m) := (f i).eval (z ^ (e j).val)
@@ -130,6 +130,17 @@ private theorem lower [DecidableEq F] {N t : ℕ} (labels : Fin N → Fin 16)
       simpa only [hn, Nat.cast_ofNat] using bound
   simpa [size] using encard_le_Lambda_of_subset_closeCodewordsRel ball
 
+private theorem lower [DecidableEq F] {N t : ℕ} (labels : Fin N → Fin 16)
+    (owners : Fin 16 → Fin N) (alloc : Fin N → Finset (Fin 16))
+    (injLabel : ∀ i k, labels i = labels k → i = k)
+    (count : ∀ i, t ≤ (alloc i).card)
+    (spec : ∀ i j, j ∈ alloc i → i = owners j ∨
+        j.val = ((labels i).val + (labels (owners j)).val) % 16)
+    (D : I ↪ F) [ReedSolomon.Smooth D] (hn : Fintype.card I = 16)
+    (m : ℕ) [NeZero m] :
+    (N : ℕ∞) ≤ Lambda (interleavedCodeSet (κ := Fin m)
+      (ReedSolomon.code D 2 : Set (I → F))) (1 - (t : ℝ) / 16) := by
+  exact lower_of_messages (fun _ hz => messages hz labels owners alloc injLabel count spec) D hn m
 
 /-- Six lines fit at eleven errors at every positive width. -/
 theorem smooth [DecidableEq F]

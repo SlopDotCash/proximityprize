@@ -1,9 +1,10 @@
 """Cubic locators with a partial opposite fibre. See named-cubic-opposite.md.
 
 All production counts are integers. No full-size word enumeration is needed.
-Run with python3 scripts/probes/probe_named_cubic_opposite.py.
+Use --phase32 for the refined half-rate count on the second prime.
 """
 
+import argparse
 from collections import Counter, defaultdict
 from functools import cache
 from itertools import product
@@ -33,6 +34,7 @@ def grouped_tables(depth, target, size, radius, modulus):
             indexed[cost].append((mult, data))
         groups = Counter()
         weight = (1 << (level - 2)) if level % 2 == 0 else 0
+        right_scale = (1 << (depth + 2 - level)) - 1
         for i, left in indexed.items():
             for j in range(radius - i + 1):
                 for (mx, x), (my, y) in product(left, indexed.get(j, ())):
@@ -44,13 +46,16 @@ def grouped_tables(depth, target, size, radius, modulus):
                             diff = r - s
                             if i + j + abs(diff) > radius or t + k > size:
                                 continue
-                            # Below the top pair both child multipliers are
-                            # -1 modulo 8 in the normalized phase recursion.
                             for a in range(min(2, target - v + 1)):
                                 for b in range(min(2, target - w + 1)):
                                     if t + k + a + b > size:
                                         continue
-                                    phase = ((a - b) * weight - e - f) % modulus
+                                    # Only depth - level ancestors can still contribute.
+                                    if min(v + a, w + b) + depth - level < target:
+                                        continue
+                                    phase = (
+                                        (a - b) * weight - e + right_scale * f
+                                    ) % modulus
                                     sign = (bit + flag + b + r) % 2
                                     key = (
                                         v + a,
@@ -67,8 +72,9 @@ def grouped_tables(depth, target, size, radius, modulus):
 
 
 def populations(depth, target, size, radius, modulus, residue):
-    """Count signed labels for prescribed S/2 modulo 2 or 8 at the top."""
-    assert depth >= 4 and modulus in (2, 8)
+    """Count signed labels for a prescribed residue of S/2 at the top."""
+    assert depth >= 4 and modulus in (2, 8, 32)
+    assert (1 << (depth - 1)) % modulus == 0  # Odd internal levels vanish.
     groups = grouped_tables(depth, target, size, radius, modulus)
     left, right = defaultdict(list), defaultdict(list)
     weight = (1 << (depth - 2)) if depth % 2 == 0 else 0
@@ -251,9 +257,35 @@ def envelope_checks():
     print("order 512, quarter rate, fixed paths and differences, bound:", cap)
 
 
+def phase32():
+    """Refine the second half-rate witness without running the other profiles."""
+    n, order = 2**30, 128
+    budget = PRIMES[1] // 2**128
+    assert budget == 2**31 and (PRIMES[1] - 1) % n == 0
+    classes = order // (2 * 32)
+    hist = populations(6, 3, 68, 4, 32, 0)
+    labels, mass = choose_labels(hist, classes * budget)
+    h = n // order
+    words = (mass + classes - 1) // classes
+    gain = h // labels
+    errors = n - (68 * h + h - 1 + gain)
+    assert (labels, mass, classes) == (10246, 4295241044, 2)
+    assert (words, gain, errors) == (2147620522, 818, 494927055)
+    assert words > budget and labels * gain <= h
+    heading = "rate, field, labels, mass, words, gain, errors:"
+    print(heading, 2, 2, labels, mass, words, gain, errors)
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Keep assertions enabled.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--phase32", action="store_true", help="run only the finer half-rate census"
+    )
+    if parser.parse_args().phase32:
+        phase32()
+        return
     direct_checks()
     envelope_checks()
     n = 2**30
