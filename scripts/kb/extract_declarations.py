@@ -417,13 +417,29 @@ def parse_file(path: Path) -> list[dict]:
                 # `instance (priority := 100) myInst : Foo` names the
                 # instance after the priority clause; recording it as
                 # anonymous loses the name every reference uses.
-                m_prio = re.match(
-                    r"\(priority\s*:=\s*[^)]*\)\s*(" + DECL_NAME_RE + r")",
-                    tail,
+                # The priority expression may itself nest parentheses
+                # (`(priority := (100))`, `(priority := 100 + (2))`); a
+                # `[^)]*` scan stops at the inner `)` and the instance is
+                # then recorded as anonymous. Walk to the matching close.
+                depth = 0
+                close = -1
+                for pos, char in enumerate(tail):
+                    if char == "(":
+                        depth += 1
+                    elif char == ")":
+                        depth -= 1
+                        if depth == 0:
+                            close = pos
+                            break
+                m_prio = (
+                    re.match(r"\s*(" + DECL_NAME_RE + r")", tail[close + 1:])
+                    if close != -1
+                    else None
                 )
                 if m_prio:
                     name = _unquote_name(m_prio.group(1))
-                    tail_for_sig = (name + " " + tail[m_prio.end():].strip()).strip()
+                    rest = tail[close + 1 + m_prio.end():].strip()
+                    tail_for_sig = (name + " " + rest).strip()
             if name is None:
                 wrapped = wrapped_decl_name(idx, kind) if not tail else None
                 if wrapped is None:
