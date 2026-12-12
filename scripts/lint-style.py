@@ -305,11 +305,13 @@ def import_only_check(lines, path):
         if is_comment:
             continue
         imports = line.split()
-        if not imports:
+        if not imports or imports == ["module"]:
             continue
-        if imports[0] == "#align_import":
+        while imports and imports[0] in ("public", "meta"):
+            imports = imports[1:]
+        if imports and imports[0] == "#align_import":
             continue
-        if imports[0] != "import":
+        if not imports or imports[0] != "import":
             return False
     return True
 
@@ -350,9 +352,15 @@ def regular_check(lines, path):
         if copy_done and line == "\n":
             continue
         words = line.split()
-        if not words:
+        if not words or words == ["module"]:
             continue
-        if words[0] != "import" and words[0] != "--" and words[0] != "/-!" and words[0] != "#align_import":
+        # Module-system headers spell imports `public import` /
+        # `meta import` (as banned_import_check already knows); only a
+        # bare `import` was accepted here, so the `module` line itself
+        # read as a missing module docstring.
+        while words and words[0] in ("public", "meta"):
+            words = words[1:]
+        if not words or (words[0] != "import" and words[0] != "--" and words[0] != "/-!" and words[0] != "#align_import"):
             errors += [(ERR_MOD, line_nr, path)]
             break
         if words[0] == "/-!":
