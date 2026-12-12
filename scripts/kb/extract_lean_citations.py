@@ -90,7 +90,7 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
     for key in sorted(keys):
         folded.setdefault(key.lower(), key)
     for match in BRACKET_SPAN_RE.finditer(text):
-        for segment in re.split(r"[,;]|\s+and\s+", match.group(1)):
+        for segment in re.split(r"[,;]|\s+(?:and|&)\s+", match.group(1)):
             words = segment.strip().split(None, 1)
             if words and words[0].lower() in ('and', '&'):
                 words = words[1].split(None, 1) if len(words) > 1 else []
