@@ -32,4 +32,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        # No arguments are defined; refuse them instead of silently dropping
+        # a mistyped flag (including --help) and running the check anyway.
+        print("Usage: python3 scripts/check-layout.py", file=sys.stderr)
+        raise SystemExit(2)
     raise SystemExit(main())
