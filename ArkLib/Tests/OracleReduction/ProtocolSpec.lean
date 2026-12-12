@@ -17,12 +17,10 @@ example [DecidableEq Statement] [∀ i, DecidableEq (pSpec.Message i)] :
 example [∀ i, DecidableEq (pSpec.Challenge i)]
     (q : (srChallengeOracle Statement pSpec).Domain) :
     DecidableEq ((srChallengeOracle Statement pSpec).Range q) := by
-  dsimp only [srChallengeOracle, OracleInterface.toOracleSpec,
-    challengeOracleInterfaceSR, OracleSpec.Range, OracleInterface.Response]
+  change DecidableEq (pSpec.Challenge q.1)
   infer_instance
 example [∀ i, VCVCompatible (pSpec.Challenge i)]
     (q : (srChallengeOracle Statement pSpec).Domain) :
     Fintype ((srChallengeOracle Statement pSpec).Range q) := by
-  dsimp only [srChallengeOracle, OracleInterface.toOracleSpec,
-    challengeOracleInterfaceSR, OracleSpec.Range, OracleInterface.Response]
+  change Fintype (pSpec.Challenge q.1)
   infer_instance
