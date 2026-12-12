@@ -76,7 +76,24 @@ def is_module(target: str) -> bool:
             quoted = False
         elif char == ":" and not quoted:
             return False
-    return any(target == prefix or target.startswith(prefix + ".") for prefix in MODULE_PREFIXES)
+    if not any(target == prefix or target.startswith(prefix + ".")
+               for prefix in MODULE_PREFIXES):
+        return False
+    # A caption Lake cannot have printed must not alias a real source:
+    # ``ArkLib..Foo`` joins to ``ArkLib//Foo.lean`` and
+    # ``ArkLib.«..».Foo`` to ``ArkLib/../Foo.lean``, so both survived the
+    # source-exists filter in ``update_table`` as samples for a module
+    # that was never built; a quoted ``«a/b»`` likewise names the source
+    # of ``ArkLib.a.b``. Every component must be one plain or quoted
+    # name, never empty, a dot segment, or a path.
+    for part in _components(target):
+        if len(part) > 1 and part.startswith("«") and part.endswith("»"):
+            part = part[1:-1]
+        elif "«" in part or "»" in part:
+            return False
+        if not part or part in (".", "..") or any(c in part for c in "/\\\0"):
+            return False
+    return True
 
 
 def source_path(module: str) -> str:
@@ -216,6 +233,11 @@ def main() -> None:
     missing = [str(path) for path in getattr(args, "logs", []) if not path.is_file()]
     if missing:
         parser.error(f"build log not found: {', '.join(missing)}")
+    if not args.root.is_dir():
+        # ``update_table`` drops every module whose source is missing
+        # under ``--root``; a mistyped root therefore emptied the whole
+        # cached table and overwrote it instead of failing.
+        parser.error(f"module times root is not a directory: {args.root}")
 
     try:
         # Do not truncate an input log or another file through a table alias.
