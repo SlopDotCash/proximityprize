@@ -159,11 +159,18 @@ echo "# Checking PLONK, universe rules and interpreter clients"
 ./scripts/lake-locked.sh exe plonk-runtime
 ./scripts/test-universe-rule.sh
 ./scripts/lake-locked.sh exe universe-rule
+client_count=0
 while IFS= read -r -d '' client; do
-  if grep -q '^def main([[:space:]]|:|$)' "$client"; then
+  if grep -Eq '^def main([[:space:]]|:|$)' "$client"; then
+    client_count=$((client_count + 1))
+    echo "Running $client"
     lake env lean --run "$client"
   fi
 done < <(git ls-files -z 'ArkLib/Tests/*.lean')
+if (( client_count == 0 )); then
+  echo "ERROR: no interpreter acceptance clients found in ArkLib/Tests" >&2
+  exit 1
+fi
 
 # CI gate 3: flagship theorems depend only on the standard axioms, and every
 # axiom of an audited library or research module is a pinned residual. Build every

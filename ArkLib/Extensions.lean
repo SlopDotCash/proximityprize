@@ -131,6 +131,8 @@ import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Compiler
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.DecoderBias
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Nondegeneracy
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Runner
+import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Soundness.MessageParser
+import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Soundness.VerifierExecution
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.StaticCodec
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.StaticProtocol
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.ZeroKnowledge.AbsorbTrace

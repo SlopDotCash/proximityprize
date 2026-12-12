@@ -47,9 +47,9 @@ import ArkLib.Data.CodingTheory.ReedSolomon.PowerAgreement.ConstantCode
 # Reader guide to the quantitative Reed--Solomon results of [DKT26]
 
 This module maps the numbered list-decoding and mutual correlated agreement (MCA) results of
-[DKT26] to the Lean declarations that prove them. It contains no declarations of its own; it
-imports every owner below, so `import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.PaperGuide` brings the
-whole set into scope. Numbers refer to the November 2026 revision of ePrint 2026/2056.
+[DKT26] to the Lean declarations that prove them. Importing
+`ArkLib.Extensions.Data.CodingTheory.ReedSolomon.PaperGuide` brings all these results into scope.
+Numbers refer to the November 2026 revision of ePrint 2026/2056.
 
 Each entry names the main owner first. Where a paper statement is a corollary of a more general
 Lean statement, the entry says which hypotheses are specialized. Declarations are in namespace

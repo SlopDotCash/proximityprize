@@ -139,9 +139,17 @@ The 29 folding-related tips include the following distinct lines of work.
 - The generated tip `e0e4f44441` also contains a sharper Binary Basefold coefficient
   `ϑ / (2^ϑ - 1)`. The current `sumcheckFoldKnowledgeError_le` already retains it,
   as does `FRIBinius/Unrolled/Spec.lean` in `concreteError`.
-- The 39 duplex-sponge tips include the alternative native verifier `a8bac613a8`
-  and concrete hybrid games `f734307005`. They require a comparison with the
-  assumptions of #1687–1692. The 23 Binius histories include a computable Binius64
+- Among the 39 duplex-sponge tips, [the native verifier](https://github.com/mmaker/arklib-public/tree/9390c44e0f)
+  includes #1692 as an ancestor. It retains the same soundness error term and adds
+  concrete BackTrack recovery using a message parser, with the round-trip law
+  as an extra hypothesis. `Codec.MessageParser.checked_eq_some_iff` verifies
+  each recovered encoding. `dsfsSoundnessCore_eq_prefix` separates adaptive
+  transcript generation from the verifier’s decision. The full error theorem
+  still needs the collision-free history, word-cache coupling and decoder-bias
+  proofs. The [fixed-verifier version](https://github.com/mmaker/arklib-public/tree/f9338b846b)
+  instead uses length-indexed protocols and a query-bounded state-restoration
+  assumption for a supplied implementation. Its bound is about a different game.
+- The 23 Binius histories include a computable Binius64
   stack at `b8131317c9` using former Choreo imports. The 67 interaction histories
   span earlier restoration and transcript APIs. Their open dispositions preserve
   them for separate work.
