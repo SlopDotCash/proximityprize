@@ -156,15 +156,18 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,571,825 | 524,287,967 |
+| 1/2 | 350,574,125 | 524,287,967 |
 | 1/4 | 599,660,336 | 794,820,609 |
 | 1/8 | 763,069,666 | 931,135,489 |
 | 1/16 | 869,444,365 | 1,002,438,657 |
 
-The [length bands](trace-bands.md) have Lean proofs for the local
-polynomial blocks. [Trace reconstruction](trace-half.md) gives an
-independent half-rate argument with local contact proofs. Deriving the
-block hypotheses and finishing the global estimates are open in Lean.
+The [independent half-rate argument](newton-prices-half.md) uses two comparisons
+for seven linear cases. The [length bands](trace-bands.md) now follow
+in Lean from the [explicit forward coefficient equations](newton-half.md#formal-boundary)
+at weight eight. The global estimates remain written.
+[Trace reconstruction](trace-half.md) gives an independent argument.
+For comparison the [two orientations](oriented-list.md) give the
+formal half-rate ceiling 524,287,997.
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and

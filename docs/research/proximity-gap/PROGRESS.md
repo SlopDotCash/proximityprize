@@ -1,5 +1,44 @@
 # Proximity Prize research progress
 
+**2026-12-12 · New half-rate list bounds and second-prime MCA safety.**
+At length $2^{30}$ the [Newton comparison](newton-prices-half.md)
+gives an independent written list first-failure floor of **350,574,125** on all
+injective sponsor prime-field grids. The signed quotient argument gives
+a stronger written bound. The [contact proof](newton-half.md#formal-boundary)
+checks the weight-eight inversion and the direct message estimate in Lean.
+The [Sylvester argument](newton-sylvester.md) bounds local charges
+from coefficient minima. The global count uses 393 partitions and 387,349 local states.
+Lean checks the [limiting quintic row](newton-quintic.md) under the stated
+contact, factorization and tightness hypotheses.
+The [two orientations](oriented-list.md) give formal first-failure
+ceilings **524,287,997**, **524,287,981** and **524,287,977** on smooth
+domains in the full field range, below $2^{255}$ and at the BLS
+scalar prime, respectively. The larger written family still gives
+smaller ceilings. No adjacent crossing follows.
+
+At the second prime [several ordinary orders](mca-half-layers.md)
+and [two slope equations](mca-mixed-slopes.md) give 314,000,001.
+[Interpolation modulo one factor](mca-factor-quotient.md) raises the
+written half-rate MCA first-failure floor to **314,020,001**.
+The worst bill has 5,197,627 labels to spare. At the first prime the
+[simultaneous critical-point tests](half-private-critical.md)
+restrict three private classes but leave the successor case open.
+
+For Paley the [exceptional-map bound](paley-all-map-gain.md) saves
+a factor of the larger set size. For polynomial-sized inputs with
+larger size at least $p^{1/4+\epsilon}$, the written argument gives
+simultaneous cancellation for all nonidentity affine changes at
+almost every pole. The identity is the unresolved case. Lean checks
+the arithmetic reduction. The [signed transfer](paley-signed-ratio-transfer.md)
+and [two-sided test](paley-auxiliary-ratio.md) give conditional
+single-prime estimates. See also the [random-set obstruction](paley-ratio-rank-obstruction.md)
+and the [limits of scaling](paley-optimal-scale.md). The
+[planted example](paley-planted-identity.md) explains why complete
+sum estimates alone leave room for the exceptional identity.
+[Iterating square roots](paley-iterated-roots.md) gives cancellation for
+all nonempty proper subproducts of the new signs. The full product
+recovers the original discrepancy.
+
 **2026-12-12 · A degree-24 comparison at quarter rate.**
 Counting the [omitted ordinate powers](grade-refund-quarter.md)
 raises the written first-failure lower bound to 599,660,336
