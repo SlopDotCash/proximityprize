@@ -48,6 +48,11 @@ Deterministic, dependency-free, runtime well under a second.
 
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 from fractions import Fraction
 

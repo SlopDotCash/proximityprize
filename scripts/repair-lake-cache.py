@@ -21,8 +21,11 @@ def repair(root: Path) -> list[str]:
         return []
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         # ValueError covers JSONDecodeError and UnicodeDecodeError.
+        # A deeply nested manifest raises RecursionError from the JSON
+        # decoder instead; it is the same malformed-manifest failure
+        # and must fail closed cleanly, not as a traceback.
         raise ValueError(f'Invalid lake-manifest.json: {error}') from error
     if not isinstance(manifest, dict) or not isinstance(manifest.get('packages'), list):
         raise ValueError('Invalid lake-manifest.json: expected an object with a "packages" list')

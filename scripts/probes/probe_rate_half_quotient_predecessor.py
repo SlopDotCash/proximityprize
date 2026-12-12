@@ -27,6 +27,11 @@ The calculation enumerates every support of size at most five.  It is a
 falsifier/certificate, not a proof of the production cap.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 
 

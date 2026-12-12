@@ -4,6 +4,11 @@ Theorem and derivation of the projective lines are in docs/research/proximity-ga
 The program uses only exact arithmetic in the prime field.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 from math import prod
 

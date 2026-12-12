@@ -500,7 +500,14 @@ def parse_file(path: Path) -> list[dict]:
             pending_doc = ""
             continue
 
-        m_decl = DECL_RE.match(raw)
+        # Match the declaration against the comment-blanked line, like the
+        # scope commands above: a block comment between header tokens
+        # (`def /- note -/ foo`, `private /-x-/ def foo`) is trivia to
+        # Lean, but against the raw line the name group failed (the
+        # declaration catalogued as anonymous) or the whole match failed
+        # (the declaration was missing). Blanking preserves offsets and
+        # keeps string and quoted-name text intact.
+        m_decl = DECL_RE.match(scope)
         if m_decl:
             kind = " ".join(m_decl.group("kind").split())
             name = m_decl.group("name")

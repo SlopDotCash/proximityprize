@@ -77,7 +77,10 @@ def build_paper_template(
     return (
         "---\n"
         "kind: paper\n"
-        f"bibkey: {key}\n"
+        # Quote like title/year: _SAFE_KEY allows a trailing colon
+        # (``bibkey: a:`` is invalid YAML) and number/bool/null-shaped
+        # keys (``2024``, ``true``) would read back as non-strings.
+        f"bibkey: {yaml_quote(key)}\n"
         f"title: {yaml_quote(title)}\n"
         f"year: {yaml_quote(year)}\n"
         "bib_source: website/blueprint/src/references.bib\n"
@@ -111,7 +114,7 @@ def build_metadata_template(key: str, entry: dict[str, object]) -> str:
     url = canonical_url(entry)
     title = _text_field(entry, "title")
     lines = [
-        f"bibkey: {key}",
+        f"bibkey: {yaml_quote(key)}",
         "source_kind: bibliography-only",
     ]
     if url:

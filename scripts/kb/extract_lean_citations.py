@@ -94,13 +94,27 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
             words = segment.strip().split(None, 1)
             if words and words[0].lower() in ('and', '&'):
                 words = words[1].split(None, 1) if len(words) > 1 else []
-            token = words[0].rstrip(':.') if words else ''
+            # Keep the raw token: a BibTeX key may itself end in ':' or
+            # '.' (the scaffold's safe-key pattern allows both), so
+            # stripping here made [a:] match no key -- or the different
+            # key `a` when both exist. The locator spelling
+            # ([Smith2020: Thm 1.1]) is tried as a fallback below.
+            token = words[0] if words else ''
             # A slash-separated pair ([GW13/KSY14], as committed
             # sources cite them) names both keys; an exact match wins
             # first, since a BibTeX key may itself contain a slash.
             candidates = [token]
-            if token not in keys and token.lower() not in folded and '/' in token:
+            if token.lower() not in folded and '/' in token:
+                # Try the whole citation key, including a literal slash,
+                # before interpreting either spelling as a pair. Keep
+                # punctuation on an exact key in the final position.
+                stripped = token.rstrip(':.')
+                if stripped.lower() in folded:
+                    cited.add(stripped if stripped in keys else folded[stripped.lower()])
+                    continue
                 parts = token.split('/')
+                if parts[-1].lower() not in folded:
+                    parts[-1] = parts[-1].rstrip(':.')
                 # A bracketed path ([`ArkLib/Data/CodingTheory/...`])
                 # also contains slashes, and a path component may fold
                 # to a key (CodingTheory/codingtheory): only split a
@@ -116,11 +130,13 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
                 ):
                     candidates = parts
             for candidate in candidates:
-                candidate = candidate.rstrip(':.')
-                if candidate in keys:
-                    cited.add(candidate)
-                elif candidate.lower() in folded:
-                    cited.add(folded[candidate.lower()])
+                for spelling in (candidate, candidate.rstrip(':.')):
+                    if spelling in keys:
+                        cited.add(spelling)
+                        break
+                    if spelling.lower() in folded:
+                        cited.add(folded[spelling.lower()])
+                        break
     return cited
 
 

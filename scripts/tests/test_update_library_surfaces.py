@@ -41,9 +41,11 @@ class UpdateLibrarySurfacesTests(unittest.TestCase):
             self.assertEqual((root / "ArkLib.lean").read_text(), "sentinel\n")
             self.assertEqual((root / "lakefile.toml").read_text(), "no markers\n")
 
-    def test_module_name_collision_blocks_generation_without_writing(self):
-        # A filename containing literal guillemets can render as two
-        # quoted components. Both paths below emit ArkLib.«1».«2».
+    def test_guillemet_path_blocks_generation_without_writing(self):
+        # A filename containing a literal » can render as two quoted
+        # components (both paths below emit ArkLib.«1».«2»), and no
+        # quoted component can spell » itself, so generation refuses
+        # the guillemet path outright before any collision check.
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / "ArkLib/1").mkdir(parents=True)
@@ -60,7 +62,8 @@ class UpdateLibrarySurfacesTests(unittest.TestCase):
                     surfaces.subprocess, "check_output", side_effect=outputs):
                 with self.assertRaises(SystemExit) as raised:
                     surfaces.main()
-            self.assertIn("ArkLib.«1».«2»", str(raised.exception))
+            self.assertIn("contain »", str(raised.exception))
+            self.assertIn("ArkLib/1».«2.lean", str(raised.exception))
             self.assertEqual((root / "ArkLib.lean").read_text(), "sentinel\n")
             self.assertIn("old", (root / "lakefile.toml").read_text())
 
