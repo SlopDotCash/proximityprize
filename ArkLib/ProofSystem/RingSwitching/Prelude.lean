@@ -1361,7 +1361,7 @@ which a nonzero univariate polynomial `p` vanishes is at most `p.natDegree`. Thi
 `Fintype`-indexed form of `Polynomial.card_roots'` (`#{x | p.eval x = 0} ≤ natDegree p`), the core
 of the Schwartz–Zippel argument. -/
 theorem card_filter_eval_zero_le {L : Type*} [CommRing L] [IsDomain L]
-    [Fintype L] [DecidableEq L] (p : L[X]) (hp : p ≠ 0) :
+    [Fintype L] [DecidableEq L] (p : Polynomial L) (hp : p ≠ 0) :
     (Finset.univ.filter (fun x => p.eval x = 0)).card ≤ p.natDegree :=
   _root_.Polynomial.card_filter_eval_zero_le p hp
 
@@ -1372,7 +1372,7 @@ directly into the `rbrKnowledgeSoundness` probability endgame after the verifier
 plumbing has reduced the goal to `Pr{let x ← $ᵗ L}[p.eval x = 0] ≤ d / Fintype.card L`. -/
 theorem probEvent_eval_zero_le {L : Type} [CommRing L] [IsDomain L]
     [Fintype L] [DecidableEq L] [SampleableType L]
-    (p : L[X]) (hp : p ≠ 0) (d : ℕ) (hd : p.natDegree ≤ d) :
+    (p : Polynomial L) (hp : p ≠ 0) (d : ℕ) (hd : p.natDegree ≤ d) :
     Pr{let x ← $ᵗ L}[p.eval x = 0] ≤ (d : ENNReal) / (Fintype.card L) := by
   classical
   rw [SampleableType.prEvent_uniformSample]
@@ -1386,7 +1386,7 @@ event compares a (claimed) prover polynomial against the (ground-truth) witness 
 challenge point. -/
 theorem probEvent_eval_eq_le {L : Type} [CommRing L] [IsDomain L]
     [Fintype L] [DecidableEq L] [SampleableType L]
-    (p q : L[X]) (hpq : p ≠ q) (d : ℕ) (hd : (p - q).natDegree ≤ d) :
+    (p q : Polynomial L) (hpq : p ≠ q) (d : ℕ) (hd : (p - q).natDegree ≤ d) :
     Pr{let x ← $ᵗ L}[p.eval x = q.eval x] ≤ (d : ENNReal) / (Fintype.card L) := by
   have hsub : p - q ≠ 0 := sub_ne_zero_of_ne hpq
   have hev : (fun x => p.eval x = q.eval x) = (fun x => (p - q).eval x = 0) := by
@@ -1401,7 +1401,7 @@ the reusable Schwartz-Zippel bridge in exactly that bad-event shape, leaving onl
 plumbing that extracts `hp`, `hq`, and `hpq` from the KState branch. -/
 theorem probEvent_eval_eq_degree_two_le {L : Type} [CommRing L] [IsDomain L]
     [Fintype L] [DecidableEq L] [SampleableType L]
-    (p q : L[X]) (hpq : p ≠ q) (hp : p.natDegree ≤ 2) (hq : q.natDegree ≤ 2) :
+    (p q : Polynomial L) (hpq : p ≠ q) (hp : p.natDegree ≤ 2) (hq : q.natDegree ≤ 2) :
     Pr{let x ← $ᵗ L}[p.eval x = q.eval x] ≤ (2 : ENNReal) / (Fintype.card L) := by
   exact probEvent_eval_eq_le p q hpq 2
     (le_trans (Polynomial.natDegree_sub_le p q) (max_le hp hq))
@@ -1413,7 +1413,7 @@ separates the event-level weakening from the source of the degree bound, so late
 use either a direct bound on `(p - q).natDegree` or one derived from common polynomial carriers. -/
 theorem probEvent_badAgreement_of_sub_degree_le {L : Type} [CommRing L] [IsDomain L]
     [Fintype L] [DecidableEq L] [SampleableType L]
-    (p q : L[X]) (d : ℕ) (hd : (p - q).natDegree ≤ d) :
+    (p q : Polynomial L) (d : ℕ) (hd : (p - q).natDegree ≤ d) :
     Pr{let x ← $ᵗ L}[p ≠ q ∧ p.eval x = q.eval x] ≤
       (d : ENNReal) / (Fintype.card L) := by
   by_cases hpq : p = q
@@ -1440,7 +1440,7 @@ If both polynomials have degree at most `d`, then the weakened-KState bad-agreem
 probability at most `d / |L|`. -/
 theorem probEvent_badAgreement_le {L : Type} [CommRing L] [IsDomain L]
     [Fintype L] [DecidableEq L] [SampleableType L]
-    (p q : L[X]) (d : ℕ) (hp : p.natDegree ≤ d) (hq : q.natDegree ≤ d) :
+    (p q : Polynomial L) (d : ℕ) (hp : p.natDegree ≤ d) (hq : q.natDegree ≤ d) :
     Pr{let x ← $ᵗ L}[p ≠ q ∧ p.eval x = q.eval x] ≤
       (d : ENNReal) / (Fintype.card L) := by
   exact probEvent_badAgreement_of_sub_degree_le p q d
@@ -1450,7 +1450,7 @@ theorem probEvent_badAgreement_le {L : Type} [CommRing L] [IsDomain L]
 The degree-`≤ 2` specialization for ring-switching round polynomials. -/
 theorem probEvent_badAgreement_degree_two_le {L : Type} [CommRing L] [IsDomain L]
     [Fintype L] [DecidableEq L] [SampleableType L]
-    (p q : L[X]) (hp : p.natDegree ≤ 2) (hq : q.natDegree ≤ 2) :
+    (p q : Polynomial L) (hp : p.natDegree ≤ 2) (hq : q.natDegree ≤ 2) :
     Pr{let x ← $ᵗ L}[p ≠ q ∧ p.eval x = q.eval x] ≤
       (2 : ENNReal) / (Fintype.card L) := by
   exact probEvent_badAgreement_le p q 2 hp hq
