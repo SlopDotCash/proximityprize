@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from common import (
@@ -141,14 +142,16 @@ def parse_frontmatter(
     # file with no trailing newline or body after it; both are the same
     # frontmatter, not a page with every field missing.
     text = text.removeprefix("\ufeff")
-    if not text.startswith("---\n"):
+    # A delimiter may carry trailing spaces/tabs (`--- `, as editors and
+    # YAML itself allow); requiring exactly `---\n` read such a page as
+    # having no frontmatter at all, so every field reported missing.
+    opening = re.match(r"---[ \t]*\n", text)
+    if not opening:
         return {}
-    end = text.find("\n---\n", 4)
-    if end == -1 and text.endswith("\n---"):
-        end = len(text) - len("\n---")
-    if end == -1:
+    closing = re.search(r"\n---[ \t]*(?:\n|$)", text[opening.end():])
+    if not closing:
         return {}
-    block = text[4:end]
+    block = text[opening.end():opening.end() + closing.start()]
     fields: dict[str, str] = {}
     for line in block.splitlines():
         if not line or line.startswith(" ") or ":" not in line:
@@ -405,10 +408,14 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
         text = paper_path.read_text(encoding="utf-8")
         normalized = text.replace("\r\n", "\n").replace("\r", "\n")
         normalized = normalized.removeprefix("\ufeff")
-        if normalized.startswith("---\n"):
-            frontmatter_end = normalized.find("\n---\n", 4)
-            if frontmatter_end == -1 and normalized.endswith("\n---"):
-                frontmatter_end = len(normalized) - len("\n---")
+        opening = re.match(r"---[ \t]*\n", normalized)
+        if opening:
+            closing = re.search(
+                r"\n---[ \t]*(?:\n|$)", normalized[opening.end():]
+            )
+            frontmatter_end = (
+                opening.end() + closing.start() if closing else -1
+            )
             if frontmatter_end == -1:
                 errors.append(f"Paper page has unterminated frontmatter: {paper_path.relative_to(REPO_ROOT)}")
             else:
