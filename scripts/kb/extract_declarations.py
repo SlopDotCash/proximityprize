@@ -266,6 +266,10 @@ def parse_file(path: Path) -> list[dict]:
     reading = lean_lexer.lex(text)
     comment = reading.comment_mask()
     literal_spans = reading.strings
+    quoted_brackets = {
+        i for start, end in reading.quoted for i in range(start, end)
+        if text[i] in "[]"
+    }
     line_starts: list[int] = []
     offset = 0
     for chunk in text.splitlines(keepends=True):
@@ -410,6 +414,25 @@ def parse_file(path: Path) -> list[dict]:
         if skip_line:
             continue
 
+        # Skip attribute bodies before looking for commands. A closing
+        # bracket can share a line with the declaration. Brackets in
+        # strings, quoted names and comments cannot close an attribute.
+        while attr_depth or raw.lstrip().startswith("@["):
+            for bracket in re.finditer(r"[\[\]]", raw):
+                pos = abs_start + bracket.start()
+                if reading.kind[pos] != lean_lexer.CODE or pos in quoted_brackets:
+                    continue
+                attr_depth += 1 if bracket.group() == "[" else -1
+                if attr_depth == 0:
+                    raw = raw[bracket.end():]
+                    abs_start += bracket.end()
+                    break
+            else:
+                raw = ""
+                break
+        if not raw.strip() or raw.lstrip().startswith("--"):
+            continue
+
         # Track namespace / section / end.
         m_ns = NAMESPACE_RE.match(raw)
         if m_ns:
@@ -549,14 +572,7 @@ def parse_file(path: Path) -> list[dict]:
             # Non-blank, non-comment line that's not a decl drops pending doc.
             # (Real-world: a doc-comment immediately preceding the decl pairs;
             # intervening blank lines are OK, but other content breaks the link.)
-            if raw.lstrip().startswith("@["):
-                # An attribute may wrap (`@[simp,` / `foo]`); its
-                # continuation lines are part of the attribute, not
-                # intervening content dropping the pending doc.
-                attr_depth = raw.count("[") - raw.count("]")
-            elif attr_depth > 0:
-                attr_depth += raw.count("[") - raw.count("]")
-            elif not raw.lstrip().startswith(("open ", "set_option", "variable")):
+            if not raw.lstrip().startswith(("open ", "set_option", "variable")):
                 pending_doc = ""
 
     return decls

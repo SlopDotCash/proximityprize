@@ -54,6 +54,13 @@ class AnonymousInstanceTest(unittest.TestCase):
             "instance (α : Type) : FooResidual α := trivial\n")
         self.assertEqual(residuals[0]["status"], "discharged")
 
+    def test_anonymous_providers_have_distinct_names(self):
+        residuals = census(
+            "def FooResidual : Prop := True\n"
+            "instance : FooResidual := trivial\n"
+            "instance (priority := low) : FooResidual := trivial\n")
+        self.assertEqual(len({p["name"] for p in residuals[0]["providers"]}), 2)
+
     def test_named_instance_still_counts(self):
         residuals = census(
             "def FooResidual : Prop := True\n"

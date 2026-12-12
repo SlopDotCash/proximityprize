@@ -1239,7 +1239,7 @@ def parse_file(path: Path, root: Path) -> list[dict]:
             kind, name, end_name = m.group(1), unquote_name(m.group(2)), m.end()
         elif (m := INSTANCE_RE.match(ln)) is not None:
             kind = "instance"
-            name = unquote_name(m.group(1)) if m.group(1) else "_instance"
+            name = unquote_name(m.group(1)) if m.group(1) else f"_instance_{idx + 1}"
             end_name = m.end()
         else:
             m = TYPE_DECL_RE.match(ln)

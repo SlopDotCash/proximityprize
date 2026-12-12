@@ -30,6 +30,22 @@ class DocMultilineAttributeTests(unittest.TestCase):
         self.assertEqual([(d["name"], d["doc"]) for d in decls],
                          [("baz", "The answer.")])
 
+    def test_closing_line_can_also_declare_the_name(self):
+        decls = self.parse(
+            "/-- The answer. -/\n"
+            "@[simp, -- ] is in a comment\n"
+            '  deprecated "use ]" (since := "2026-01-01")] def baz : Nat := 2\n')
+        self.assertEqual([(d["name"], d["doc"]) for d in decls],
+                         [("baz", "The answer.")])
+
+    def test_brackets_in_quoted_attributes_do_not_leak_a_doc(self):
+        decls = self.parse(
+            "/-- Not for baz. -/\n"
+            "@[«tag[»]\n"
+            "#check Nat\n"
+            "def baz : Nat := 2\n")
+        self.assertEqual([(d["name"], d["doc"]) for d in decls], [("baz", "")])
+
     def test_intervening_code_still_drops_doc(self):
         decls = self.parse(
             "/-- The answer. -/\n"
