@@ -49,7 +49,7 @@ def revert_nav(directory):
                     # Remove Nav Div
                     # We look for the start marker
                     start_marker = '<div id="arklib-global-nav">'
-                    if start_marker in content:
+                    while start_marker in content:
                         start_idx = content.find(start_marker)
                         # We need to find the end. 
                         # Since we know the structure, let's just cheat and look for the specific closing context or just count braces if we were parsing.
@@ -76,9 +76,14 @@ def revert_nav(directory):
                             else:
                                 end_idx += 1
                         
-                        if open_divs == 0:
-                            # Found the end
-                            content = content[:start_idx] + content[end_idx:]
+                        if open_divs != 0:
+                            # An unclosed nav block is not a successful
+                            # revert: leaving it in place while reporting
+                            # success ships the nav this script exists to
+                            # remove. Fail like an unreadable page.
+                            raise ValueError(
+                                f"unclosed arklib-global-nav block in {file_path}")
+                        content = content[:start_idx] + content[end_idx:]
 
                     with open(file_path, "w", encoding="utf-8") as f:
                         f.write(content)
