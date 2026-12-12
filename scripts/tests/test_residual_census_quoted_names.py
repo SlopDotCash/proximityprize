@@ -53,5 +53,21 @@ class QuotedNamesTest(unittest.TestCase):
                          ["Foo.BarResidual"])
 
 
+    def test_trailing_comment_on_namespace_section_end(self):
+        # Real tree shape: `end FoldRelayRound -- foldRound + relay`
+        # (CoreInteractionPhase.lean:140).  The frame must still pop, and a
+        # commented namespace/section line must still open its frame.
+        _decls, residuals, _near = collect(
+            "namespace Foo -- opening comment\n"
+            "section Bar -- section comment\n"
+            "def BazResidual : Prop := True\n"
+            "end Bar -- foldRound + relay\n"
+            "end Foo -- closing comment\n"
+            "def QuxResidual : Prop := True\n")
+        self.assertEqual(
+            sorted(r["fq_name"] for r in residuals),
+            ["Foo.BazResidual", "QuxResidual"])
+
+
 if __name__ == "__main__":
     unittest.main()

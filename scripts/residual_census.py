@@ -132,11 +132,19 @@ TYPE_DECL_RE = re.compile(
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|unsafe\s+|local\s+)*"
     r"(class\s+inductive|class|structure|inductive)\s+" + DECL_NAME
 )
+# A trailing `--` comment after the name is common in the tree
+# (`end FoldRelayRound -- foldRound + relay`); requiring end-of-line right
+# after the name meant such frames never popped.
+# (comments are blanked to spaces before parsing, hence the bare \s*)
+_TRAILING_COMMENT = r"\s*(?:--.*)?$"
 NAMESPACE_RE = re.compile(
-    r"^\s*namespace\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)\s*$")
-SECTION_RE = re.compile(r"^\s*(?:noncomputable\s+)?section(?:\s+(\S+))?\s*$")
+    r"^\s*namespace\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)"
+    + _TRAILING_COMMENT)
+SECTION_RE = re.compile(
+    r"^\s*(?:noncomputable\s+)?section(?:\s+(\S+))?" + _TRAILING_COMMENT)
 END_RE = re.compile(
-    r"^\s*end(?:\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*))?\s*$")
+    r"^\s*end(?:\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*))?"
+    + _TRAILING_COMMENT)
 MUTUAL_RE = re.compile(r"^\s*mutual\s*$")
 VARIABLE_RE = re.compile(r"^(\s*)variable\b(.*)$")
 INCLUDE_OMIT_RE = re.compile(r"^(\s*)(include|omit)\b(.*)$")
