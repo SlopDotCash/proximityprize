@@ -150,7 +150,21 @@ The 29 folding-related tips include the following distinct lines of work.
   proofs. The [fixed-verifier version](https://github.com/mmaker/arklib-public/tree/f9338b846b)
   instead uses length-indexed protocols and a query-bounded state-restoration
   assumption for a supplied implementation. Its bound is about a different game.
-- The 23 Binius histories include a computable Binius64
-  stack at `b8131317c9` using former Choreo imports. The 67 interaction histories
-  span earlier restoration and transcript APIs. Their open dispositions preserve
-  them for separate work.
+- The 67 interaction histories span earlier restoration and transcript APIs. The ledger
+  distinguishes the ports from branches that still need translation or a stronger proof.
+
+## Binius64
+
+The 23 Binius histories include [Chung Thai Nguyen’s computable Binius64
+implementation](https://github.com/chung-thai-nguyen/ArkLib/tree/b8131317c9d30d4fabd218c57c1d8a4a3dc1fdc8).
+The downstream port adds 125 extension modules and 15 acceptance clients. The separate
+product-sumcheck polynomial file from the fork duplicates declarations in the pinned
+`ProductSumcheck.Basic`. The clients import the canonical definitions. The port uses
+`ProtocolSpec` and `OracleProtocolSpec` and keeps both dependency pins unchanged.
+
+All 140 files passed individual Lean 4.36 checks in dependency order. The ordinary and
+classical knowledge soundness theorems for batched and ring-switch interactions reported
+only `propext`, `Classical.choice` and `Quot.sound`. These bounds require the specified
+parameter, schedule and batching hypotheses. The [replay](../../scripts/Binius64Runtime.lean)
+matched the oracle values in [the synthetic fixture](../../scripts/binius64/smoke.jsonl)
+under the Lean interpreter. See the [module map](repo-map.md#binius64-extensions).

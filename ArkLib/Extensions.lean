@@ -304,6 +304,8 @@ import ArkLib.Extensions.ProofSystem.Binius.Binius64.RingSwitchInteraction
 import ArkLib.Extensions.ProofSystem.Binius.Binius64.RingSwitchInteraction.Completeness
 import ArkLib.Extensions.ProofSystem.Binius.Binius64.RingSwitchInteraction.EndToEnd
 import ArkLib.Extensions.ProofSystem.Binius.Binius64.RingSwitchInteraction.HeadSoundness
+import ArkLib.Extensions.ProofSystem.Binius.Binius64.RingSwitchInteraction.OrdinaryKnowledgeSoundness
+import ArkLib.Extensions.ProofSystem.Binius.Binius64.RingSwitchInteraction.OrdinarySoundness
 import ArkLib.Extensions.ProofSystem.Binius.Binius64.RingSwitchInteraction.Relations
 import ArkLib.Extensions.ProofSystem.Binius.Binius64.RingSwitchInteraction.Soundness
 import ArkLib.Extensions.ProofSystem.Binius.Binius64.Sampling
