@@ -57,11 +57,12 @@ class RemapDownstreamImportsTests(unittest.TestCase):
             (root / "scripts/integration/downstream-extensions.json").write_text(
                 json.dumps({"ArkLib.Old": "ProximityPrize.Extensions.Old"}))
             (root / "scripts/arklib-upstream.json").write_text(
-                json.dumps({"files": []}))
+                json.dumps({"files": ["ArkLib/Canonical.lean"]}))
             (root / "ArkLib").mkdir()
+            (root / "ArkLib/Canonical.lean").write_text("import ArkLib.Old\n")
             (root / "ArkLib/Client.lean").write_text("import «ArkLib».Old\n")
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-            subprocess.run(["git", "add", "ArkLib/Client.lean"], cwd=root, check=True)
+            subprocess.run(["git", "add", "ArkLib"], cwd=root, check=True)
             out = io.StringIO()
             with patch.object(remap, "ROOT", root), \
                     patch.object(sys, "argv", ["remap", "--check"]), \
@@ -80,18 +81,20 @@ class RemapCheckGluedCommentTests(unittest.TestCase):
             (root / "scripts/integration/downstream-extensions.json").write_text(
                 json.dumps({"ArkLib.Old": "ProximityPrize.Extensions.Old"}))
             (root / "scripts/arklib-upstream.json").write_text(
-                json.dumps({"files": []}))
+                json.dumps({"files": ["ArkLib/Canonical.lean"]}))
             (root / "ArkLib").mkdir()
+            (root / "ArkLib/Canonical.lean").write_text("import ArkLib.Old\n")
             client = root / "ArkLib/Client.lean"
             client.write_text(source)
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-            subprocess.run(["git", "add", "ArkLib/Client.lean"], cwd=root, check=True)
+            subprocess.run(["git", "add", "ArkLib"], cwd=root, check=True)
             out = io.StringIO()
             argv = ["remap", "--check"] if check else ["remap"]
             with patch.object(remap, "ROOT", root), \
                     patch.object(sys, "argv", argv), \
                     contextlib.redirect_stdout(out):
                 code = remap.main()
+            self.assertEqual((root / "ArkLib/Canonical.lean").read_text(), "import ArkLib.Old\n")
             return code, out.getvalue(), client.read_text()
 
     def test_check_reports_glued_line_comment(self):

@@ -52,6 +52,27 @@ class SquattedOutputTests(unittest.TestCase):
             self.assertFalse((out / "arklib_dependencies.dot").exists())
             self.assertFalse((out / "arklib_dependencies.txt").exists())
 
+    def test_hard_linked_output_never_written_through(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.make_root(directory)
+            out = Path(directory) / "graphs"
+            out.mkdir()
+            source = root / "ArkLib" / "Foo.lean"
+            (out / "arklib_dependencies.json").hardlink_to(source)
+            result = self.run_graph(root, out)
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertEqual(source.read_text(), "import ArkLib.Bar\n")
+            self.assertFalse((out / "arklib_dependencies.dot").exists())
+
+    def test_output_ancestor_is_a_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.make_root(directory)
+            out = Path(directory) / "graphs"
+            out.write_text("blocker")
+            result = self.run_graph(root, out / "nested")
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
     def test_symlinked_output_is_not_written_through(self):
         with tempfile.TemporaryDirectory() as directory:
             root = self.make_root(directory)

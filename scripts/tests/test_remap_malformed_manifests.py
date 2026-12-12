@@ -46,6 +46,18 @@ class MalformedManifestTests(unittest.TestCase):
             {"files": "ArkLib/Client.lean"})
         self.assertEqual(text, "import ArkLib.Old\n")
 
+    def test_empty_and_misspelled_canonical_inventory_refused(self):
+        for files in ([], ["./ArkLib/Client.lean"], ["ArkLib/Typo.lean"]):
+            with self.subTest(files=files):
+                text = self.run_main({"ArkLib.Old": "ProximityPrize.Extensions.Old"},
+                                     {"files": files})
+                self.assertEqual(text, "import ArkLib.Old\n")
+
+    def test_invalid_module_names_refused(self):
+        for name in ("ArkLib..Module", "ArkLib/Old", "ArkLib.New\nimport ArkLib.Extra"):
+            with self.subTest(name=name):
+                self.run_main({"ArkLib.Old": name}, {"files": ["ArkLib/Client.lean"]})
+
     def test_missing_files_key_refuses(self):
         self.run_main({"ArkLib.Old": "ProximityPrize.Extensions.Old"}, {})
 
