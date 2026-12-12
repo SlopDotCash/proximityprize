@@ -53,9 +53,9 @@ def research_aliases(root: Path, sources: list[Path] | None = None) -> list[str]
 
     A production module symlinked to a research file contains no research
     import for the scan above to reject, and a production directory
-    symlinked into ``ArkLib/Research`` is not enumerated by
-    ``production_sources`` at all (``rglob`` does not descend into it), yet
-    Lean resolves both as ordinary production modules.
+    symlinked into ``ArkLib/Research`` exposes the modules beneath it.
+    Check both the directory link and the sources found while following
+    it. A link to an empty research directory is still a boundary error.
     """
     research = (root / 'ArkLib' / 'Research').resolve()
     root_resolved = root.resolve()
