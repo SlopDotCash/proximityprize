@@ -135,7 +135,7 @@ def _unquote_name(name: str) -> str:
     return ".".join(unquote(comp) for comp in re.findall(_DECL_COMP_RE, name))
 WRAPPED_NAME_KINDS = {
     "theorem", "lemma", "def", "abbrev", "alias", "structure", "inductive",
-    "class inductive", "opaque", "axiom",
+    "class", "class inductive", "instance", "opaque", "axiom",
 }
 
 # Scope names are Lean names like declaration names: a component may be
@@ -410,6 +410,14 @@ def parse_file(path: Path) -> list[dict]:
                 if m_prio:
                     name = _unquote_name(m_prio.group(1))
                     tail_for_sig = (name + " " + tail[m_prio.end():].strip()).strip()
+                elif re.fullmatch(r"\(priority\s*:=.*\)", tail):
+                    # The name may wrap to the next line after the priority
+                    # clause alone on this one.
+                    wrapped = wrapped_decl_name(idx, kind)
+                    if wrapped is not None:
+                        name, wrapped_tail = wrapped
+                        name = _unquote_name(name)
+                        tail_for_sig = (name + " " + wrapped_tail).strip()
             if name is None:
                 wrapped = wrapped_decl_name(idx, kind) if not tail else None
                 if wrapped is None:
