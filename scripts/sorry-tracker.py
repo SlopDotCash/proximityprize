@@ -3,6 +3,7 @@ import sys
 import subprocess
 import re
 import argparse
+import codecs
 import concurrent.futures
 import json
 import google.generativeai as genai
@@ -411,9 +412,22 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
 
     for i, line in enumerate(lines):
         if line.startswith("diff --git"):
-            # a/path/to/file.lean b/path/to/file.lean
-            current_file = line.split(" b/")[-1].strip()
+            # The post-image path is taken from the `+++` header below:
+            # git C-quotes non-ASCII paths here
+            # (`diff --git "a/ArkLib/Caf\\303\\251.lean" ...`), and
+            # splitting this line left a trailing quote on the name, so
+            # it no longer ended in `.lean` and the file was skipped.
+            current_file = ""
             new_line_num = None
+            continue
+
+        if new_line_num is None and line.startswith("+++ "):
+            raw_path = line[4:].rstrip("\n")
+            if len(raw_path) >= 2 and raw_path.startswith('"') and raw_path.endswith('"'):
+                raw_path = codecs.escape_decode(
+                    raw_path[1:-1].encode("utf-8"))[0].decode(
+                        "utf-8", errors="surrogateescape")
+            current_file = raw_path[2:] if raw_path.startswith("b/") else ""
             continue
 
         hunk = hunk_regex.match(line)
