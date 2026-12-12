@@ -744,6 +744,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
 import ArkLib.Research.ProximityGap.Frontier.McaConditioning
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaFiberCompression
+import ArkLib.Research.ProximityGap.Frontier.McaFiberValues
 import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
 import ArkLib.Research.ProximityGap.Frontier.McaMissingTriples
 import ArkLib.Research.ProximityGap.Frontier.McaMixedProjections
@@ -757,6 +758,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaReversedFibers
 import ArkLib.Research.ProximityGap.Frontier.McaSamplingCapacity
 import ArkLib.Research.ProximityGap.Frontier.McaSecantList
 import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
+import ArkLib.Research.ProximityGap.Frontier.McaTransverseLine
 import ArkLib.Research.ProximityGap.Frontier.MixedInclusionOmissionJohnson
 import ArkLib.Research.ProximityGap.Frontier.MixedJetDescent
 import ArkLib.Research.ProximityGap.Frontier.MixedTopFitBudgetIncompatibility

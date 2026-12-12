@@ -11,6 +11,11 @@ The signed sums and carry counts use an external exact verifier.
 In each of the 512 phases the [overlap model](mca-rigid-projections.md)
 has exact crossings at **520,091,407** with the original padding
 and **520,091,245** with eighth-root padding.
+[Recovering the masks](mca-fiber-values.md) extends both exact results
+to messages with bounded repetition on nonconstant fibers, keeping
+the initial interpolation conditions. Lean checks the
+[fiber count](../../../ArkLib/Research/ProximityGap/Frontier/McaFiberValues.lean), and
+an external verifier checks the two lattice exclusions.
 Lean checks the [moment inequalities and budget arithmetic](../../../ArkLib/Research/ProximityGap/Frontier/McaPhaseCollisions.lean)
 assuming the counts. A [mixed-pole bound](mca-mixed-projections.md)
 handles arbitrary arrangements of both fibers.
@@ -41,6 +46,11 @@ restrict **every index** to a cyclic or dihedral quotient, including
 the trivial quotient. Lean checks the
 [branching inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaConditioning.lean).
 The interpolation, geometry and arithmetic certificates are external.
+The [construction with three directions](mca-transverse-lines.md)
+realizes the trivial quotient even after deleting $2^{40}$ labels,
+with no common agreements. It uses 131,298 extra affine lines
+at $132m$ agreements. Lean checks the
+[extra line event](../../../ArkLib/Research/ProximityGap/Frontier/McaTransverseLine.lean).
 The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
