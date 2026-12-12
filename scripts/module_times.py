@@ -26,7 +26,15 @@ MODULE_PREFIXES = ("ArkLib", "ArkLibTest")
 
 # Lake's own formatter (`Lake/Build/Run.lean`) prints `NNNms` below 1s, one decimal between 1s
 # and 10s, and whole seconds above 10s. Keep the precision Lake reported.
-TARGET_PATTERN = re.compile(r"Built\s+(.+?)\s+\((\d+(?:\.\d+)?)(ms|s)\)")
+# Anchored to Lake's caption position: searching anywhere in the line let
+# a warning quoting `Built ArkLib.Foo (999s)` record (and, later in the
+# log, overwrite) a sample for a build that never happened. Lake prints
+# the caption at line start, optionally after its status symbol and the
+# `[n/m]` progress marker.
+TARGET_PATTERN = re.compile(
+    r"^\s*(?:[✔⚠✖ℹ]\s*)?(?:\[\d+/\d+\]\s*)?"
+    r"Built\s+(.+?)\s+\((\d+(?:\.\d+)?)(ms|s)\)"
+)
 
 
 def parse_duration(value: str, unit: str) -> tuple[float, int]:
