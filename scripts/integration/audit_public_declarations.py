@@ -182,6 +182,18 @@ def main() -> int:
     args = parser.parse_args()
     if args.limit < 1:
         parser.error("--limit must be positive")
+    if args.output:
+        # Refuse before auditing: writing the report over a tracked
+        # Lean source destroys the file the audit just read, and a
+        # missing parent directory tracebacked only after the audit.
+        resolved = args.output.resolve()
+        if resolved.is_dir():
+            parser.error(f"--output is a directory: {args.output}")
+        if any(resolved.is_relative_to((ROOT / root).resolve())
+               for root in SOURCE_ROOTS):
+            parser.error(f"--output must not overwrite a source file: {args.output}")
+        if not resolved.parent.is_dir():
+            parser.error(f"--output parent is not a directory: {args.output}")
     report = audit(limit=args.limit)
     if args.output:
         args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
