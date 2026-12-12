@@ -41,6 +41,14 @@ class MalformedSweepTest(unittest.TestCase):
 
     def test_malformed_reports_fail_closed(self):
         for report in (
+            {},
+            {"declarationCount": 0},
+            {"declarations": []},
+            {"declarationCount": False, "declarations": []},
+            {"declarationCount": "0", "declarations": []},
+            {"declarationCount": 1, "declarations": []},
+            {"declarationCount": 1, "declarations": [{"name": "x", "module": "X"}]},
+            {"declarationCount": 1, "declarations": [{"axioms": []}]},
             {"declarationCount": 1, "declarations": {"a": 1}},
             {"declarationCount": 1, "declarations": [
                 {"name": "x", "module": "X", "axioms": "sorryAx"}]},

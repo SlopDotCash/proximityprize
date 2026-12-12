@@ -335,18 +335,24 @@ def tainted(report: dict) -> list[dict]:
     one-letter axioms, and a non-object entry would crash the audit
     instead of failing it closed.
     """
-    declarations = report.get("declarations", [])
+    declarations = report.get("declarations")
     if not isinstance(declarations, list):
         raise ValueError("sweep report declarations is not a list")
     found = []
     for declaration in declarations:
-        if not isinstance(declaration, dict) \
-                or not isinstance(declaration.get("axioms", []), list) \
-                or not all(isinstance(a, str) for a in declaration.get("axioms", [])):
+        if (
+            not isinstance(declaration, dict)
+            or not isinstance(declaration.get("name"), str)
+            or not declaration["name"]
+            or not isinstance(declaration.get("module"), str)
+            or not declaration["module"]
+            or not isinstance(declaration.get("axioms"), list)
+            or not all(isinstance(a, str) and a for a in declaration["axioms"])
+        ):
             raise ValueError("sweep report declaration is malformed")
-        extra = sorted(set(declaration.get("axioms", [])) - STANDARD_AXIOMS)
+        extra = sorted(set(declaration["axioms"]) - STANDARD_AXIOMS)
         if extra:
-            found.append({"name": declaration.get("name"), "module": declaration.get("module"),
+            found.append({"name": declaration["name"], "module": declaration["module"],
                           "axioms": extra})
     return found
 
@@ -373,7 +379,13 @@ def axiom_sweep(root: Path, env: dict[str, str], modules: list[str],
         print("axiom sweep: did not finish\n" + (done.stdout + done.stderr)[-2000:], flush=True)
         return None
     try:
-        return int(report.get("declarationCount", 0)), tainted(report)
+        # AxiomSweep.lean writes the number of entries beside the full
+        # array. Missing fields or a truncated array cannot certify success.
+        bad = tainted(report)
+        count = report.get("declarationCount")
+        if type(count) is not int or count != len(report["declarations"]):
+            raise ValueError("sweep declaration count does not match its entries")
+        return count, bad
     except (TypeError, ValueError):
         print("axiom sweep: malformed report\n" + (done.stdout + done.stderr)[-2000:],
               flush=True)
