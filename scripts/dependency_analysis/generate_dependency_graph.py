@@ -17,8 +17,28 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lean_lexer import live_text
 
+def canonical_module_name(name: str) -> str:
+    """One spelling per module, however its components were quoted.
+
+    A guillemet-quoted component with no dot or space is that component's
+    plain name (`«ArkLib».Foo` and `ArkLib.«Foo»` both name the module in
+    `ArkLib/Foo.lean`); a component containing a dot or space keeps its
+    quotes (`ArkLib.«Foo.Bar»` is `ArkLib/Foo.Bar.lean`, not the nested
+    `ArkLib.Foo.Bar`).  Without this, one module split into two graph
+    nodes and the escaped-root import was dropped as external.
+    """
+    parts = []
+    for part in module_components(name):
+        if part.startswith('«') and part.endswith('»'):
+            inner = part[1:-1]
+            if inner and '.' not in inner and not any(c.isspace() for c in inner):
+                part = inner
+        parts.append(part)
+    return '.'.join(parts)
+
 def is_internal_module(name: str) -> bool:
     """Whether `name` is the root ArkLib module or one of its submodules."""
+    name = canonical_module_name(name)
     return name == 'ArkLib' or name.startswith('ArkLib.')
 
 def module_components(name: str) -> List[str]:
@@ -246,7 +266,13 @@ def normalize_module_name(file_path: str, root_dir: str) -> str:
     """Convert file path to normalized module name."""
     # Module identity follows the path Lean imports, including a symlink alias.
     relative = os.path.relpath(str(file_path).replace("\\", "/"), str(root_dir).replace("\\", "/"))
-    return relative.replace("\\", "/").removesuffix(".lean").replace("/", ".")
+    parts = relative.replace("\\", "/").removesuffix(".lean").split("/")
+    # A path component containing a dot or space is one quoted component
+    # (`ArkLib/Foo.Bar.lean` is `ArkLib.«Foo.Bar»`), matching the spelling
+    # canonical_module_name gives the corresponding import.
+    return '.'.join(
+        f'«{part}»' if part not in ('.', '..') and ('.' in part or any(c.isspace() for c in part)) else part
+        for part in parts)
 
 
 def build_dependency_graph(lean_files: List[str], root_dir: str) -> Dict[str, List[str]]:
@@ -271,7 +297,7 @@ def build_dependency_graph(lean_files: List[str], root_dir: str) -> Dict[str, Li
         # named twice in one import list) is still one dependency edge;
         # appending it twice duplicates DOT/JSON edges and inflates the
         # dependency counts explore_dependencies.py reports.
-        for imp in dict.fromkeys(imports):
+        for imp in dict.fromkeys(canonical_module_name(i) for i in imports):
             # Handle both external (Mathlib) and internal (ArkLib) imports
             if is_internal_module(imp):
                 # Internal import: graph[imported] lists its importers. The
