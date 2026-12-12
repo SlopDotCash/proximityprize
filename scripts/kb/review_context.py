@@ -42,13 +42,10 @@ def normalize_repo_path(raw_path: str) -> str | None:
     repository root returns None, so an escaping path can never
     normalize into an in-repo path.
     """
-    # A path copied from a GitHub permalink or an editor carries a line
-    # anchor (``Foo.lean#L7``, ``Foo.lean?plain=1#L7``) or a
-    # ``:line:col`` suffix; the citation map keys the bare path, so the
-    # suffixed spelling inferred no keys at all.
-    raw_path = re.sub(r"#L\d+(?:-L?\d+)?$", "", raw_path.strip())
-    if "?plain=" in raw_path:
-        raw_path = re.sub(r"\?[^#]*$", "", raw_path)
+    # Remove the whole query or fragment starting at the first delimiter.
+    # It can itself contain question marks or hashes. Strip editor line
+    # and column numbers before decoding escaped filename characters.
+    raw_path = re.split(r"[?#]", raw_path.strip(), maxsplit=1)[0]
     raw_path = re.sub(r":\d+(?::\d+)?$", "", raw_path)
     # A path copied from a GitHub URL is percent-encoded
     # (`Foo%20Bar.lean`); decode after stripping the suffixes above
