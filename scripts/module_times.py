@@ -196,6 +196,9 @@ def main() -> None:
     update.add_argument("--commit", help="commit whose build the updated table describes")
     update.add_argument("--root", type=pathlib.Path, default=pathlib.Path("."))
     args = parser.parse_args()
+    missing = [str(path) for path in getattr(args, "logs", []) if not path.exists()]
+    if missing:
+        parser.error(f"build log not found: {', '.join(missing)}")
 
     table = load_table(args.table) or empty_table()
     built = parse_logs(args.logs)
