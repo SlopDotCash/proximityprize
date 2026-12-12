@@ -519,9 +519,17 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
             or value[:1] in "[{"
         ):
             continue
-        if ": " in value:
+        # A plain scalar also cannot end in ':' or contain a colon
+        # followed by a tab: `title: Foo:`, `title: Foo: # note`, and
+        # `title: Foo:\tBar` are the same "mapping values are not
+        # allowed here" error as ': ', while `Foo:Bar`, URLs, and
+        # times stay valid plain scalars.
+        if ": " in value or ":\t" in value or value.endswith(":"):
             rel_path = path.relative_to(REPO_ROOT)
-            errors.append(f"Unquoted YAML scalar with ': ' in {rel_path}:{line_number}")
+            errors.append(
+                f"Unquoted YAML scalar with ': ' or trailing ':' "
+                f"in {rel_path}:{line_number}"
+            )
     return errors
 
 

@@ -442,6 +442,30 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [weighted trace](paley-rectangular-trace.md) gives the progression threshold $17/52+\epsilon$ with one column phase. Applied to locator values at distinct centers it gives the ordinary mean threshold $17/104+\epsilon$ in the grid order. If the label laws have no small period, the operator bound improves too. This still relies on actual products and swaps in the support families.
 
+### 65. Split the grid before conditioning on the product
+
+**Proposal.** A valid exchange need only have positive probability in the asymptotic proof. At the named primes this can be prohibitively small. Instead sample the support through two independent random subsets of complementary halves of the grid. Average their absolute Fourier coefficients first, and isolate partitions on which conditioning on the grid product has high cost.
+
+**Outcome.** The [partition argument](paley-grid-partition.md) gives an explicit normalized norm below $3/4$ on both named primes, for every allowed pair of shifts and distinct centers, under the uniform support law. A large set of nearly constant characters would force a multiplicative power matrix with few errors per row. Its Wronskian bounds the size of the set. Multiplicities remain essential to the partition law.
+
+### 66. Move the centers while preserving each sign
+
+**Proposal.** Replace $(x,y)$ by $(xr,t+y/r)$ where $x(r-1/r)=t$. This preserves the original quadratic sign after a row correction. If two independent multiplier choices retained comparable bias, the independent-factor argument might apply to a general rectangle.
+
+**Outcome.** The [reciprocal swap](paley-reciprocal-swap.md) retains the original bias at typical centers only with a large cost in dependence. For balanced sets of polynomial size $m$ and hypothetical bias $p^{-o(1)}$, the squared density of the joint law relative to the independent choices must be at least $m^{1-o(1)}$ at almost every center. A four-site example over the prime field of order 43 loses all mean bias under independent recombination.
+
+### 67. Isolate the pairs that can carry the signal
+
+**Proposal.** Average a high even moment over all centers before choosing the joint law on lifts. Each unpinned value then costs at most twice the corresponding term of a complete character sum.
+
+**Outcome.** The [higher moment bound](paley-reciprocal-swap.md#where-the-bias-must-come-from) saves a power outside identical and simultaneously negated pairs, even with a joint law chosen after seeing the center. This works for polynomial sizes $m\le p^{1/2-\epsilon}$ with one uniform marginal and for $m\le p^{1/4-\epsilon}$ without a marginal restriction. On the identical pairs the original rectangle survives unchanged.
+
+### 68. Transfer a norm gap without factoring the distinct-label law
+
+**Proposal.** Split off a multiple of the uniform support law from the uniform distinct-label law. The squared gain deteriorates with the number of labels, while the full-field estimate improves with that number.
+
+**Outcome.** [Eliminating the two unknown sizes](paley-distinct-transfer.md) gives strict gaps above $2^{-40}$ and $2^{-41}$ at the named primes, allowing either convention on each side. The calculation also improves the support estimate to $0.68$ and permits $2^{16}$ arbitrary deletions. It requires an actual dispersed law on each set with a joint norm bound. That requirement remains unresolved on a general Paley rectangle.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
