@@ -14,6 +14,18 @@ Usage: crossover_r2.py [JOBS]
 """
 import sys
 import time
+
+# Validate JOBS before importing the search machinery: a non-numeric
+# value tracebacked, extra arguments were dropped, and a non-positive
+# job count was handed to the capped search unchecked.
+if len(sys.argv) > 2:
+    sys.exit("usage: crossover_r2.py [JOBS]")
+try:
+    _jobs = int(sys.argv[1]) if len(sys.argv) > 1 else 3
+except ValueError:
+    sys.exit(f"JOBS must be an integer, got {sys.argv[1]!r}")
+if _jobs <= 0:
+    sys.exit("JOBS must be positive")
 import fo4core
 from order3_tiered_search import search as tiered_search
 from order3_capped_trunc_search import search as capped_search
@@ -26,7 +38,7 @@ WIN = {2: (10, 110, 4, 70, 0, 23, 160), 4: (10, 110, 4, 85, 0, 28, 220),
 
 
 def main():
-    jobs = int(sys.argv[1]) if len(sys.argv) > 1 else 3
+    jobs = _jobs
     print("command: python3 crossover_r2.py " + " ".join(sys.argv[1:]))
     print("natural tiered window: m in [10,110], W in [5,70]; capped windows (m, W, c, vmax): "
           + "; ".join(f"1/{d}: m {w[0]}-{w[1]}, W {w[2]}-{w[3]}, c {w[4]}-{w[5]}, v <= {w[6]}"
