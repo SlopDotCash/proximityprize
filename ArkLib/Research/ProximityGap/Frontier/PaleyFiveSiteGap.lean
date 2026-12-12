@@ -71,7 +71,7 @@ theorem neighbor_sq (H : Finset F) (h0 : (0 : F) ∉ H) (h1 : (1 : F) ∉ H) :
     have hy0 : y ≠ 0 := by rintro rfl; exact h0 hy
     simp only [encode, Prod.mk.injEq] at he
     rcases he with ⟨⟨hx, _⟩, rfl, rfl⟩
-    have hxx : x = x' := (div_left_inj' hy0).mp hx
+    have hxx : x = x' := (div_left_inj₀ hy0).mp hx
     subst x'
     rfl
   have hc := card_le_card_of_injOn (encode (F := F)) hmap hinj

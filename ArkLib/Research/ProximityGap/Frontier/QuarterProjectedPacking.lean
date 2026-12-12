@@ -76,7 +76,7 @@ theorem translated_card (H S B : Finset K) (W u : ℕ) (p : K → K[X])
       · intro x hx
         exact Finset.mem_filter.mpr ⟨hdiv x (hS hx) y hy, hroot x hx y hy⟩
       · intro x _ z _ he
-        exact (div_left_inj' (pow_ne_zero u (hunit y hy))).mp he
+        exact (div_left_inj₀ (pow_ne_zero u (hunit y hy))).mp he
     simpa [A] using hc
   have row (x : K) (hx : x ∈ H) :
       ∑ y ∈ H, A x y ≤ W + (if x ∈ B then 1 else 0) * H.card := by
