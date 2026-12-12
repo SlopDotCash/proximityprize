@@ -988,13 +988,58 @@ def main():
     ap.add_argument("--a", type=int, default=7)
     ap.add_argument("--p", type=int, default=65537)
     ap.add_argument("--pmin", type=int, default=None, help="min octave exponent")
-    ap.add_argument("--pmax", type=int, default=20, help="max octave exponent")
-    ap.add_argument("--per", type=int, default=2, help="primes per octave")
+    ap.add_argument("--pmax", type=int, default=None, help="max octave exponent")
+    ap.add_argument("--per", type=int, default=None, help="primes per octave")
     ap.add_argument("--max-pairs", type=int, default=None)
-    ap.add_argument("--hill-evals", type=int, default=240)
+    ap.add_argument("--hill-evals", type=int, default=None)
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--out", type=str, default=None)
     args = ap.parse_args()
+    # Refuse bogus or silently-ignored arguments before any stage
+    # runs: Engine asserts used to traceback on a composite p or a
+    # p with no mu_n, stage-specific options were dropped without a
+    # word, and a witness --out naming this source was only opened
+    # after the full cell run.
+    if args.out is not None and args.stage != "witness":
+        ap.error("--out only applies to the witness stage")
+    if args.stage != "sweep" and any(
+            x is not None for x in (args.pmin, args.pmax, args.per)):
+        ap.error("--pmin/--pmax/--per only apply to the sweep stage")
+    if args.hill_evals is not None and args.stage != "hill":
+        ap.error("--hill-evals only applies to the hill stage")
+    if args.max_pairs is not None and args.max_pairs < 1:
+        ap.error("--max-pairs must be positive")
+    if args.seed < 0:
+        ap.error("--seed must be non-negative")
+    if args.stage in ("cell", "hill", "witness"):
+        if args.n < 2:
+            ap.error("--n must be at least 2")
+        if not 1 <= args.k <= args.n:
+            ap.error("--k must lie between 1 and --n")
+        if not 1 <= args.a <= args.n:
+            ap.error("--a must lie between 1 and --n")
+        if not is_prime(args.p) or (args.p - 1) % args.n or args.p >= (1 << 29):
+            ap.error("--p must be a prime below 2^29 with n dividing p - 1")
+    if args.stage == "hill" and args.hill_evals is not None and args.hill_evals < 1:
+        ap.error("--hill-evals must be positive")
+    if args.stage == "witness" and args.out is not None:
+        out = os.path.abspath(args.out)
+        if out == os.path.abspath(__file__):
+            ap.error("--out must not overwrite the probe source")
+        if os.path.islink(out) or not os.path.isdir(os.path.dirname(out)):
+            ap.error(f"--out is not a regular report path: {args.out}")
+        if os.path.exists(out):
+            if (not os.path.isfile(out) or os.stat(out).st_nlink > 1
+                    or not os.access(out, os.W_OK)):
+                ap.error(f"--out must be a writable file without aliases: {args.out}")
+        elif not os.access(os.path.dirname(out), os.W_OK | os.X_OK):
+            ap.error(f"--out parent is not writable: {args.out}")
+    if args.pmax is None:
+        args.pmax = 20
+    if args.per is None:
+        args.per = 2
+    if args.hill_evals is None:
+        args.hill_evals = 240
     t0 = time.time()
     if args.stage == "selftest":
         selftest()
