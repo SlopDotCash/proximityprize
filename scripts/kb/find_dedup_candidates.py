@@ -64,6 +64,17 @@ def _doc_words(doc: str) -> set[str]:
     return {w.lower() for w in DOC_WORD_RE.findall(doc) if len(w) >= 4}
 
 
+def _doc_excerpt(doc: str) -> str:
+    """One-line excerpt of a docstring for a report bullet.
+
+    Docstrings are normally multi-line; embedding the raw first 100
+    chars breaks the bullet across lines, so the continuation reads as
+    stray report text (and can inject headings/list items of its own).
+    Collapse whitespace first, then truncate.
+    """
+    return " ".join(doc.split())[:100].rstrip()
+
+
 def _jaccard(a: set[str], b: set[str]) -> float:
     if not a or not b:
         return 0.0
@@ -124,7 +135,7 @@ def render_short_name_report(groups: dict[str, list[dict]], min_group: int) -> l
                      f"{len({d['file'] for d in ds})} files)")
         lines.append("")
         for d in sorted(ds, key=lambda x: (x["file"], x["line"])):
-            doc = d["doc"][:100].replace("|", "\\|").rstrip()
+            doc = _doc_excerpt(d["doc"]).replace("|", "\\|")
             lines.append(
                 f"- `{d['kind']} {d['name']}` "
                 f"[{d['file']}:{d['line']}](../../../{d['file']}#L{d['line']}) "
@@ -203,8 +214,8 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
             f"vs `{b['name']}` "
             f"[{b['file']}:{b['line']}](../../../{b['file']}#L{b['line']})"
         )
-        lines.append(f"    - a: {a['doc'][:100].rstrip()}")
-        lines.append(f"    - b: {b['doc'][:100].rstrip()}")
+        lines.append(f"    - a: {_doc_excerpt(a['doc'])}")
+        lines.append(f"    - b: {_doc_excerpt(b['doc'])}")
     lines.append("")
     return lines
 
