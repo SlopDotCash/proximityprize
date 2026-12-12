@@ -469,6 +469,27 @@ class DependencyAnalysisTests(unittest.TestCase):
                 ):
                     self.assertEqual(explore.main(), 1)
 
+    def test_explorer_unknown_module_or_category_is_failure(self):
+        data = {"nodes": [{"id": "ArkLib.A", "type": "internal"},
+                          {"id": "ArkLib.B", "type": "internal"}],
+                "edges": []}
+        with tempfile.TemporaryDirectory() as td:
+            json_file = Path(td) / "deps.json"
+            json_file.write_text(json.dumps(data), encoding="utf-8")
+            cases = [
+                (["--info", "Nope"], 1),
+                (["--category", "Nope"], 1),
+                (["--path", "ArkLib.A", "Nope"], 1),
+                (["--info", "ArkLib.A"], 0),
+                (["--path", "ArkLib.A", "ArkLib.B"], 0),
+            ]
+            for extra, expected in cases:
+                argv = ["explore_dependencies.py", str(json_file), *extra]
+                output = io.StringIO()
+                with mock.patch.object(sys, "argv", argv):
+                    with contextlib.redirect_stdout(output):
+                        self.assertEqual(explore.main(), expected, extra)
+
     def test_interactive_mode_exits_on_eof(self):
         # Ctrl-D / a piped stdin that ends without `quit` must end the
         # session, not spin printing the EOF error forever.
