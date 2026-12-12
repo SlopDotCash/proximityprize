@@ -15,6 +15,8 @@ $$
         &\Longrightarrow L(k+d)=(1+o(1))Z_d .
  \end{array}                                                     \tag{1}
 $$
+The [sharper column argument](general-extra-agreements-sharp.md) removes
+the restriction $n=o(p)$ in the second line and the first condition in (2).
 There is no divisibility condition besides $n\mid p-1$. The second
 conclusion also holds for growing $d$ when
 $$

@@ -45,14 +45,15 @@ theorem expand (n : ℕ) :
 
 open Classical in
 /-- Zero arguments cost nothing, even if some entries vanish identically.
-The square-count hypothesis only concerns nonzero products. -/
+Both estimates only need to hold on products occurring in this expansion. -/
 theorem bound (r : ℕ) {C U V : ℝ}
     (hu : 0 ≤ U) (hv : 0 ≤ V) (hw : ∀ i ∈ S, 0 ≤ w i)
     (mass : ∑ i ∈ S, w i ≤ U)
     (hχ : ∀ i ∈ S, ∀ z : ℤ, χ i z ≤ 1)
     (squares : ((univ.filter fun t : Fin (2*r) → J =>
       arg d t ≠ 0 ∧ IsSquare (arg d t)).card : ℝ) ≤ C * (Fintype.card J : ℝ)^r)
-    (cancel : ∀ z : ℤ, ¬ IsSquare z → ∑ i ∈ S, w i * χ i z ≤ V) :
+    (cancel : ∀ t : Fin (2*r) → J, ¬ IsSquare (arg d t) →
+      ∑ i ∈ S, w i * χ i (arg d t) ≤ V) :
     ∑ i ∈ S, w i * (∑ j, χ i (d j))^(2*r) ≤
       C * (Fintype.card J : ℝ)^r * U + (Fintype.card J : ℝ)^(2*r) * V := by
   let good := fun t : Fin (2*r) → J => arg d t ≠ 0 ∧ IsSquare (arg d t)
