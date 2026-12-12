@@ -119,16 +119,35 @@ def main(argv: Sequence[str] = ()) -> int:
         # generated library surfaces anyway.
         print("Usage: python3 scripts/update-library-surfaces.py", file=sys.stderr)
         return 2
-    tracked = set(subprocess.check_output(
-        ["git", "ls-files", "-z", "--", "ArkLib/*.lean"],
-        cwd=ROOT).decode().split("\0")) - {""}
-    untracked = [path for path in subprocess.check_output(
-        ["git", "ls-files", "-z", "--others", "--exclude-standard", "--", "ArkLib/*.lean"],
-        cwd=ROOT, text=True).split("\0") if path]
+    try:
+        tracked = set(subprocess.check_output(
+            ["git", "ls-files", "-z", "--", "ArkLib/*.lean"],
+            cwd=ROOT).decode().split("\0")) - {""}
+        untracked = [path for path in subprocess.check_output(
+            ["git", "ls-files", "-z", "--others", "--exclude-standard", "--", "ArkLib/*.lean"],
+            cwd=ROOT, text=True).split("\0") if path]
+    except UnicodeDecodeError:
+        raise SystemExit(
+            "Tracked ArkLib filenames are not valid UTF-8; "
+            "rename them before generating imports")
     if untracked:
         raise SystemExit("Stage new Lean files before generating imports:\n" + "\n".join(untracked))
-    inventory = json.loads((ROOT / "scripts/arklib-upstream.json").read_text())
-    canonical_paths = set(inventory["files"])
+    try:
+        inventory = json.loads(
+            (ROOT / "scripts/arklib-upstream.json").read_text())
+    except (OSError, ValueError) as error:
+        raise SystemExit(
+            f"Cannot read scripts/arklib-upstream.json: {error}")
+    files = inventory.get("files") if isinstance(inventory, dict) else None
+    if not isinstance(files, list) or not files or not all(
+            isinstance(path, str) and path for path in files) \
+            or len(set(files)) != len(files):
+        # A bare string here was iterated character by character and
+        # reported as dozens of missing one-letter canonical files.
+        raise SystemExit(
+            "scripts/arklib-upstream.json must hold a non-empty \"files\" "
+            "list of distinct path strings")
+    canonical_paths = set(files)
     missing = sorted(path for path in canonical_paths if path not in tracked or not (ROOT / path).is_file())
     if missing:
         raise SystemExit("Canonical upstream files are missing:\n" + "\n".join(missing))
@@ -206,12 +225,17 @@ def main(argv: Sequence[str] = ()) -> int:
         raise SystemExit(
             "Duplicate downstream-library markers in lakefile.toml; "
             "keep exactly one generated block")
-    extension_paths = [path for path in subprocess.check_output(
-        ["git", "ls-files", "-z", "--", "ArkLib/Extensions/*.lean"],
-        cwd=ROOT, text=True).split("\0") if path]
-    downstream_paths = [path for path in subprocess.check_output(
-        ["git", "ls-files", "-z", "--", "ArkLib/Compatibility/*.lean"],
-        cwd=ROOT, text=True).split("\0") if path]
+    try:
+        extension_paths = [path for path in subprocess.check_output(
+            ["git", "ls-files", "-z", "--", "ArkLib/Extensions/*.lean"],
+            cwd=ROOT, text=True).split("\0") if path]
+        downstream_paths = [path for path in subprocess.check_output(
+            ["git", "ls-files", "-z", "--", "ArkLib/Compatibility/*.lean"],
+            cwd=ROOT, text=True).split("\0") if path]
+    except UnicodeDecodeError:
+        raise SystemExit(
+            "Tracked ArkLib filenames are not valid UTF-8; "
+            "rename them before generating imports")
     other_modules = sorted({module_name(path) for path in downstream_paths})
     # Validate and gather every input before writing any generated file, so a
     # missing lakefile marker cannot leave ArkLib.lean updated on its own.
