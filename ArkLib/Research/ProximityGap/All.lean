@@ -760,6 +760,7 @@ import ArkLib.Research.ProximityGap.Frontier.MobiusSubgroupBound
 import ArkLib.Research.ProximityGap.Frontier.ModularResultantMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.MomentFullEnergyDeepNoGo
 import ArkLib.Research.ProximityGap.Frontier.MomentMethodPrizeDepthNoGo
+import ArkLib.Research.ProximityGap.Frontier.MongePlanes
 import ArkLib.Research.ProximityGap.Frontier.MonicRawPolynomialQuotient
 import ArkLib.Research.ProximityGap.Frontier.MovingCubicVanishingBranch
 import ArkLib.Research.ProximityGap.Frontier.Mu128ExceptionalTriple
