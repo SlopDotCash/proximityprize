@@ -1,5 +1,23 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Two limits on the signed half-rate schedule
+
+At $A=723130000$, using the rule in [the signed test](signed-half.md)
+without changing the supports gives normalized floors of $-11934$
+at $(d,w,q,\mu,g)=(17,8,1,59,12)$ and $-2959$ at $(9,9,2,45,8)$.
+Both rows pass at $A=723145000$. A further gain using these cuts
+requires changing the estimates or supports for both branches.
+
+## 2026-12-12 · Rank sequences without actual hits
+
+The [full-span example](hermite-hilbert-obstruction.md) passes
+the six half-rate rank tests although no centre gives even two
+hits per trajectory. Keeping [the individual hit polynomials](hit-polynomial-rank.md)
+in the determinant rules out the proposed quadratic explanation at
+722,000,000 agreements. Separately, the omitted-region formula for
+[tilted supports](tilted-sixteenth.md) fails without its guard. The
+small substitution matrix has rank 175 instead of the predicted 191.
+
 ## 2026-12-12 · Reusing a tangent degree at distinct roots
 
 A fixed direction can occur in several different fibres of a moving
@@ -11,6 +29,18 @@ charge the degree of a nonzero coefficient in the normal directions.
 further. At quarter rate a separate polynomial rank estimate has
 floor $-332$ in the critical linear interval. The [exact local
 ranks](grade-refund-quarter.md) give $11$.
+## 2026-12-12 · Concentrating a product of inverse probabilities
+
+An attempted separation of a divisor coefficient sampled an exponent
+vector with probability proportional to $\prod_i(1+j_i)^{-2}$ and
+charged the reciprocal to one coordinate. For a two-coordinate vector
+$(J,J)$ this charges order $(1+J)^4$ against an individual budget of
+order $(1+J)^2$. A bounded local coefficient need not decay. For
+example the second difference of $(-1)^{\lfloor n/2\rfloor}$ at
+$n=2J$ has absolute value two. The
+[global divisor list proof](paley-divisor-lists.md) eliminates the
+random separation by enumerating only full prime powers from a
+short common list outside the twist support.
 
 ## 2026-12-12 · Extending the four-value test by one more fiber
 

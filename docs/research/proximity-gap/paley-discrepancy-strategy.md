@@ -544,6 +544,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [The improved estimate](paley-principal-units.md) removes a factor $v^{1/4}$ for arbitrary complex weights under Dirichlet nonvanishing. Its exact arithmetic test still covers at most $O(H^3)$ offsets at slope one in the short-length regime.
 
+### 82. Divide out the repeated factors before summing characters
+
+**Proposal.** Use a single list of popular divisors on the entire grid. Expand the correction test by finite differences on full prime powers. For the edge tested by a character, divide its determinant inside a projective residue class. Combine the Fourier symbols for different short coordinates at one frequency. Cells with unusually many shifted fractions force collinear integer points.
+
+**Outcome.** [The conditional signed bound](paley-divisor-lists.md) passes the counting threshold at four sites and reaches every fixed exponent below $24/5$. It applies to arbitrary fixed lifts by covering low configurations with a small number of charts and partitioning the vertex sets. Controlling the signed contribution from the complementary large corrections would still be necessary.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

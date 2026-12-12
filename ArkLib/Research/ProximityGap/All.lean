@@ -657,6 +657,7 @@ import ArkLib.Research.ProximityGap.Frontier.HeightOneNormalization
 import ArkLib.Research.ProximityGap.Frontier.HermiteBudget
 import ArkLib.Research.ProximityGap.Frontier.HermiteComplement
 import ArkLib.Research.ProximityGap.Frontier.HermiteDownset
+import ArkLib.Research.ProximityGap.Frontier.HermiteLayers
 import ArkLib.Research.ProximityGap.Frontier.HiddenDerivativeSurfaceSeparation
 import ArkLib.Research.ProximityGap.Frontier.HigherJetBigrading
 import ArkLib.Research.ProximityGap.Frontier.HigherOrderFieldBudget
@@ -946,6 +947,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyDistinctPositive
 import ArkLib.Research.ProximityGap.Frontier.PaleyDistinctTournament
 import ArkLib.Research.ProximityGap.Frontier.PaleyDistinctTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleyDivisibleContacts
+import ArkLib.Research.ProximityGap.Frontier.PaleyDivisorLists
 import ArkLib.Research.ProximityGap.Frontier.PaleyDyadicMasks
 import ArkLib.Research.ProximityGap.Frontier.PaleyDyadicTower
 import ArkLib.Research.ProximityGap.Frontier.PaleyFieldPacking

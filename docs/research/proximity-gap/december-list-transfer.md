@@ -94,3 +94,27 @@ share the same messages across sites. A proof using that dependence
 could go beyond the independent sum of local ranks. It would need to
 retain enough divisibility after removing a common factor, since
 [division can consume the available multiplicity](contact-division.md).
+
+## What changed after the first comparisons
+
+The divisibility question led to two different tests. In the
+[Hermite determinant](hermite-trajectory-rank.md), one can pay for
+the contact conditions on the source and recover part of the cost
+from divisibility in the image. [Counting the degrees of the
+resulting equations](hermite-layers.md) then gives restrictions
+on the common factors at the same time as the coefficient bound.
+For the [signed quotient](tilted-sixteenth.md#a-polynomial-lift-with-the-same-margin)
+the same accounting has a direct description. Enlarging the allowed
+coefficient degrees costs extra equations on independent trajectory
+rows. The cost cancels the extra freedom after quotienting by the
+known multiples. This explains why the signed test works even with
+negative widths in the formal count.
+
+There are limits to what this analogy buys. A [finite list of
+polynomials](hermite-hilbert-obstruction.md) can imitate all the
+required rank inequalities without the required hits. And even on
+the actual dyadic sponsor grid, [moving secants](moving-secants.md)
+exclude every simultaneous equation of the prescribed degree at
+certain low orders. These arguments use only the field, polynomial
+identities and the indicated dimension or counting estimates.
+They require no number-theoretic conjecture from the release.
