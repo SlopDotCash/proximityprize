@@ -27,7 +27,11 @@ def load_dependencies(json_file: str):
             or not all(isinstance(edge, dict)
                        and isinstance(edge.get('source'), str)
                        and isinstance(edge.get('target'), str)
-                       for edge in data['edges']):
+                       for edge in data['edges']) \
+            or len({node['id'] for node in data['nodes']}) != len(data['nodes']):
+        # Duplicate node ids too: the generator emits each module once, and
+        # a duplicated id listed the module twice in the category view
+        # with an inflated count.
         raise ValueError(f"malformed dependency graph: {json_file!r}")
     return data
 
