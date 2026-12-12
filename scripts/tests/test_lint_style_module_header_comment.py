@@ -33,6 +33,7 @@ MODULE_LINES = [
     "module\n",
     "module -- umbrella\n",
     "module /- umbrella -/\n",
+    "module /- nested /- note -/ header -/ -- comment\n",
     "module--umbrella\n",
 ]
 
@@ -80,7 +81,7 @@ class ModuleHeaderCommentTests(unittest.TestCase):
                     [(lint_style.ERR_TAC, 2)])
 
     def test_non_comment_after_module_is_not_a_header(self):
-        for module_line in ("module Foo\n", "module /- c -/ def\n"):
+        for module_line in ("module Foo\n", "module /- c -/ def\n", 'module "literal"\n'):
             with self.subTest(module_line=module_line):
                 self.assertEqual(
                     regular_errors(HEADER + [module_line]),

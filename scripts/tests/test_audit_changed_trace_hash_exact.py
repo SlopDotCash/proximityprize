@@ -38,6 +38,14 @@ class TraceHashExactTest(unittest.TestCase):
         ]
         self.assertEqual(self.recorded(inputs), "own-hash")
 
+    def test_conflicting_absolute_paths_do_not_prove_freshness(self):
+        inputs = [
+            ["/a/ArkLib/Foo.lean", "first"],
+            ["/b/ArkLib/Foo.lean", "second"],
+        ]
+        self.assertIsNone(self.recorded(inputs))
+        self.assertIsNone(self.recorded(inputs[::-1]))
+
     def test_absolute_path_still_accepted(self):
         inputs = [["/home/user/project/ArkLib/Foo.lean", "abs-hash"]]
         self.assertEqual(self.recorded(inputs), "abs-hash")

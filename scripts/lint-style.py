@@ -371,43 +371,14 @@ def long_lines_check(lines, path):
     return errors, lines
 
 def is_module_line(line):
-    # The module-system header is the bare `module` command; a trailing
-    # comment (`module -- umbrella`, `module /- umbrella -/`, glued
-    # `module--umbrella`) is still that header, not code. Anything else
-    # after the keyword (`module Foo`, `module /- c -/ def`) is not.
-    stripped = line.strip()
-    if not stripped.startswith("module"):
+    """Match the bare module header, allowing trailing Lean comments."""
+    if not line.lstrip().startswith("module"):
         return False
-    rest = stripped[len("module"):]
-    while True:
-        rest = rest.lstrip()
-        if not rest:
-            return True
-        if rest.startswith("--"):
-            return True
-        if not rest.startswith("/-"):
-            return False
-        depth = 0
-        index = 0
-        while index < len(rest):
-            pair = rest[index:index + 2]
-            if pair == "/-":
-                depth += 1
-                index += 2
-                # A doc comment's body starts after `/--` / `/-!`, so an
-                # overlapping `-/` does not close it.
-                if index < len(rest) and rest[index] in "-!":
-                    index += 1
-            elif pair == "-/":
-                depth -= 1
-                index += 2
-                if depth == 0:
-                    break
-            else:
-                index += 1
-        if depth:
-            return False
-        rest = rest[index:]
+    # Preserve literals and code, including any command after a nested
+    # block comment. The shared lexer handles glued and wrapped comments.
+    comment = lean_lexer.lex(line).comment_mask()
+    return "".join(c for c, masked in zip(line, comment) if not masked).strip() == "module"
+
 
 def import_only_check(lines, path):
     for _, line, is_comment in annotate_comments(lines):
