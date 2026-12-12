@@ -1,6 +1,6 @@
 import os
-import re
 import sys
+from html.parser import HTMLParser
 
 def get_relative_path(current_file, target_path):
     return os.path.relpath(target_path, os.path.dirname(current_file))
@@ -19,7 +19,56 @@ GLOBAL_NAV_HTML = """
 </div>
 """
 
+
+class _InsertionPoints(HTMLParser):
+    """Locate the real </head> and <body ...> tags, and detect an
+    already-injected nav / stylesheet link.
+
+    Regex or substring search cannot tell a tag from the same text
+    inside an HTML comment or a script string: a page whose comment
+    quotes a sample `<body>` got the nav injected inside the comment
+    (invisible), and a comment quoting the nav id and CSS link made
+    the substring `has_nav`/`has_css` checks skip the page forever.
+    Conversely, a real nav written with single quotes (or a CSS link
+    with reordered attributes) missed the substring checks and got a
+    duplicate injected. The parser reports only actual tags, with
+    attribute names already lower-cased.
+    """
+
+    def __init__(self, content, css_href):
+        super().__init__(convert_charrefs=False)
+        self._line_starts = [0]
+        for line in content.splitlines(keepends=True):
+            self._line_starts.append(self._line_starts[-1] + len(line))
+        self._css_href = css_href
+        self.head_close = None
+        self.body_open_end = None
+        self.has_nav = False
+        self.has_css = False
+        self.feed(content)
+        self.close()
+
+    def _offset(self):
+        line, column = self.getpos()
+        return self._line_starts[line - 1] + column
+
+    def handle_endtag(self, tag):
+        if tag == "head" and self.head_close is None:
+            self.head_close = self._offset()
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if attributes.get("id") == "arklib-global-nav":
+            self.has_nav = True
+        if (tag == "link"
+                and attributes.get("href") == self._css_href
+                and "stylesheet" in (attributes.get("rel") or "").lower().split()):
+            self.has_css = True
+        if tag == "body" and self.body_open_end is None:
+            self.body_open_end = self._offset() + len(self.get_starttag_text())
+
 def inject_nav(directory, root_dir):
+    errors = []
     print(f"Injecting nav in {directory}...")
     css_path = os.path.join(root_dir, "global_nav.css")
     
@@ -44,24 +93,38 @@ def inject_nav(directory, root_dir):
                     with open(file_path, "r", encoding="utf-8") as f:
                         content = f.read()
 
-                    if "id=\"arklib-global-nav\"" in content:
-                        continue # Already injected
-
-                    # Inject CSS link before </head>
                     css_link = f'<link rel="stylesheet" href="{rel_css}">'
-                    if "</head>" in content:
-                        content = content.replace("</head>", f'{css_link}</head>')
-                    
-                    # Inject Nav HTML after <body>
-                    nav_html = GLOBAL_NAV_HTML.format(root=rel_root)
-                    content = re.sub(r"(<body\b[^>]*>)", lambda match: match[1] + nav_html,
-                                     content, count=1, flags=re.IGNORECASE)
-                    
+                    points = _InsertionPoints(content, rel_css)
+                    has_nav = points.has_nav
+                    has_css = points.has_css
+                    if has_nav and has_css:
+                        continue # Already injected
+                    if points.body_open_end is None:
+                        continue # Body-less fragment; nothing to inject into
+
+                    # Inject the CSS link before the real </head> and the
+                    # nav right after the real <body ...> tag; apply the
+                    # later edit first so offsets stay valid.
+                    edits = []
+                    css_inserted = False
+                    if not has_css and points.head_close is not None:
+                        edits.append((points.head_close, css_link))
+                        css_inserted = True
+                    if not has_nav:
+                        nav_html = GLOBAL_NAV_HTML.format(root=rel_root)
+                        if not has_css and not css_inserted:
+                            nav_html = css_link + nav_html
+                        edits.append((points.body_open_end, nav_html))
+                    for offset, text in sorted(edits, reverse=True):
+                        content = content[:offset] + text + content[offset:]
+
                     with open(file_path, "w", encoding="utf-8") as f:
                         f.write(content)
                         
                 except Exception as e:
-                    print(f"Error processing {file_path}: {e}")
+                    errors.append(f"Error processing {file_path}: {e}")
+    if errors:
+        raise RuntimeError("\n".join(errors))
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
@@ -72,10 +135,13 @@ if __name__ == "__main__":
     
     # Inject in docs
     docs_dir = os.path.join(base_dir, "docs")
+    blueprint_dir = os.path.join(base_dir, "blueprint")
+    if not os.path.exists(docs_dir) and not os.path.exists(blueprint_dir):
+        print(f"No docs or blueprint directory under {base_dir}")
+        sys.exit(1)
     if os.path.exists(docs_dir):
         inject_nav(docs_dir, base_dir)
         
     # Inject in blueprint
-    blueprint_dir = os.path.join(base_dir, "blueprint")
     if os.path.exists(blueprint_dir):
         inject_nav(blueprint_dir, base_dir)

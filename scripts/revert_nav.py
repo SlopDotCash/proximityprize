@@ -32,10 +32,13 @@ def revert_nav(directory):
     
     # Let's just read the file lines and filter out the range.
     
+    errors = []
     for root, dirs, files in os.walk(directory):
         for file in files:
             if file.endswith(".html"):
                 file_path = os.path.join(root, file)
+                if os.path.islink(file_path):
+                    continue
                 try:
                     with open(file_path, "r", encoding="utf-8") as f:
                         content = f.read()
@@ -43,45 +46,46 @@ def revert_nav(directory):
                     # Remove CSS link
                     content = link_regex.sub('', content)
                     
-                    # Remove Nav Div
-                    # We look for the start marker
+                    # Remove every Nav Div, not just the first: the CSS
+                    # link removal above is already global, so a page that
+                    # somehow carries the block twice must not keep one
+                    # unstyled copy. Count only real div tags -- "<divx>"
+                    # is a different element, and a quoted attribute value
+                    # may contain ">".
                     start_marker = '<div id="arklib-global-nav">'
-                    if start_marker in content:
+                    div_tag = re.compile(
+                        r"</?div\b(?:[^>\"']|\"[^\"]*\"|'[^']*')*>",
+                        flags=re.IGNORECASE)
+                    while start_marker in content:
                         start_idx = content.find(start_marker)
-                        # We need to find the end. 
-                        # Since we know the structure, let's just cheat and look for the specific closing context or just count braces if we were parsing.
-                        # But since we generated it, we know it ends with:
-                        # </div>\n    </div>\n</div> (formatting might vary)
-                        # Actually inject_nav.py creates a multi-line string.
-                        
-                        # Alternative: Just remove everything between start_marker and the known end of our block?
-                        # Or better: Assume the block is well defined.
-                        
-                        # Let's try to match the exact string known from inject_nav.py if possible, but relative paths vary.
-                        
-                        # Helper: find </div> matching the start.
-                        # Basic counter approach.
-                        end_idx = start_idx + len(start_marker)
-                        open_divs = 1
-                        while open_divs > 0 and end_idx < len(content):
-                            if content[end_idx:].startswith('<div'):
-                                open_divs += 1
-                                end_idx += 4
-                            elif content[end_idx:].startswith('</div>'):
+                        open_divs = 0
+                        end_idx = None
+                        for tag in div_tag.finditer(content, start_idx):
+                            if tag[0].startswith("</"):
                                 open_divs -= 1
-                                end_idx += 6
-                            else:
-                                end_idx += 1
-                        
-                        if open_divs == 0:
-                            # Found the end
-                            content = content[:start_idx] + content[end_idx:]
+                            elif not tag[0].endswith("/>"):
+                                open_divs += 1
+                            if open_divs == 0:
+                                end_idx = tag.end()
+                                break
+                        if end_idx is None:
+                            # An unclosed nav block is not a successful
+                            # revert: leaving it in place while reporting
+                            # success ships the nav this script exists to
+                            # remove. Fail like an unreadable page.
+                            raise ValueError(
+                                f"unclosed arklib-global-nav block in {file_path}")
+                        content = content[:start_idx] + content[end_idx:]
 
                     with open(file_path, "w", encoding="utf-8") as f:
                         f.write(content)
                         
                 except Exception as e:
-                    print(f"Error processing {file_path}: {e}")
+                    # Keep reverting the remaining pages, but do not let
+                    # the run report success while this page still has nav.
+                    errors.append(f"Error processing {file_path}: {e}")
+    if errors:
+        raise RuntimeError("\n".join(errors))
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
@@ -89,5 +93,7 @@ if __name__ == "__main__":
         sys.exit(1)
         
     target_dir = sys.argv[1]
-    if os.path.exists(target_dir):
-        revert_nav(target_dir)
+    if not os.path.isdir(target_dir):
+        print(f"Error: {target_dir} is not a directory", file=sys.stderr)
+        sys.exit(1)
+    revert_nav(target_dir)
