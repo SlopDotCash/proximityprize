@@ -248,7 +248,7 @@ private theorem poly_pow_expChar_pow_coeff_mem_range {R S : Type*} [CommRing R] 
   have hmem : ∀ i ∈ p.support,
       (Polynomial.monomial (i * q ^ e) (p.coeff i ^ (q ^ e))).coeff k ∈ Set.range φ := by
     intro i _
-    rw [Polynomial.coeff_monomial]
+    rw [Polynomial.coeff_monomial_apply]
     split_ifs
     · exact h i
     · exact ⟨0, map_zero φ⟩

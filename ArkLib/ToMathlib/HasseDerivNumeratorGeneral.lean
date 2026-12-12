@@ -110,7 +110,7 @@ lemma innerXHasse_coeff {S : Type} [CommSemiring S] (i₁ : ℕ) (p : Polynomial
     (innerXHasse i₁ p).coeff n = Polynomial.hasseDeriv i₁ (p.coeff n) := by
   unfold innerXHasse
   rw [Polynomial.sum_def, Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_monomial]
+  simp only [Polynomial.coeff_monomial_apply]
   rw [Finset.sum_ite_eq' p.support n (fun k => Polynomial.hasseDeriv i₁ (p.coeff k))]
   by_cases hn : n ∈ p.support
   · simp [hn]

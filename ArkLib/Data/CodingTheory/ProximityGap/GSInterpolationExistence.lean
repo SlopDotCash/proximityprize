@@ -109,11 +109,11 @@ lemma coeffPoly_coeff (S : Finset (ℕ × ℕ)) (c' : ℕ × ℕ → F) (i j : �
         = if p = (i, j) then c' p else 0 := by
     intro p _
     rcases eq_or_ne p.2 j with h2 | h2
-    · rw [Polynomial.coeff_monomial, if_pos h2, Polynomial.coeff_monomial]
+    · rw [Polynomial.coeff_monomial_apply, if_pos h2, Polynomial.coeff_monomial_apply]
       rcases eq_or_ne p.1 i with h1 | h1
       · rw [if_pos h1, if_pos (by rw [← h1, ← h2])]
       · rw [if_neg h1, if_neg fun hpe => h1 (by rw [hpe])]
-    · rw [Polynomial.coeff_monomial, if_neg h2, Polynomial.coeff_zero,
+    · rw [Polynomial.coeff_monomial_apply, if_neg h2, Polynomial.coeff_zero,
         if_neg fun hpe => h2 (by rw [hpe])]
   rw [Finset.sum_congr rfl step, Finset.sum_ite_eq' S (i, j) fun p => c' p]
 

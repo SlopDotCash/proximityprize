@@ -524,7 +524,7 @@ private lemma split_poly_at (P : F[X]) (M : ℕ) :
   let A : F[X] := ∑ j ∈ range M, monomial j (P.coeff j)
   let B : F[X] := ∑ j ∈ range (P.natDegree + 1), monomial j (P.coeff (j + M))
   have hAcoeff (j : ℕ) : A.coeff j = if j < M then P.coeff j else 0 := by
-    simp only [A, finsetSum_coeff, coeff_monomial]
+    simp only [A, finsetSum_coeff, coeff_monomial_apply]
     by_cases hj : j < M
     · simp only [hj, ↓reduceIte]
       rw [Finset.sum_eq_single j]
@@ -535,7 +535,7 @@ private lemma split_poly_at (P : F[X]) (M : ℕ) :
       rw [Finset.sum_eq_zero]
       intro i hi; simp only [mem_range] at hi; simp [show i ≠ j by omega]
   have hBcoeff (j : ℕ) : B.coeff j = P.coeff (j + M) := by
-    simp only [B, finsetSum_coeff, coeff_monomial]
+    simp only [B, finsetSum_coeff, coeff_monomial_apply]
     by_cases hj : j < P.natDegree + 1
     · rw [Finset.sum_eq_single j]
       · simp

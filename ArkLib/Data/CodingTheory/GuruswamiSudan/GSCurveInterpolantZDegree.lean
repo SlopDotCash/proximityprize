@@ -162,9 +162,9 @@ theorem gs_existence_curve_zDegree {n L : ℕ} (k m : ℕ) (ωs : Fin n ↪ F)
         ((Polynomial.monomial p.1.2 (Polynomial.monomial p.1.1 (c' p))).coeff b).coeff a =
           if p.1 = (a, b) then c' p else 0 := by
       intro p
-      rw [Polynomial.coeff_monomial]
+      rw [Polynomial.coeff_monomial_apply]
       by_cases h2 : p.1.2 = b
-      · rw [if_pos h2, Polynomial.coeff_monomial]
+      · rw [if_pos h2, Polynomial.coeff_monomial_apply]
         by_cases h1 : p.1.1 = a
         · rw [if_pos h1, if_pos (Prod.ext h1 h2)]
         · rw [if_neg h1, if_neg (fun h => h1 (by rw [h]))]

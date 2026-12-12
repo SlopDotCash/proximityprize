@@ -99,13 +99,13 @@ theorem zVec_coeff {k D DZ : ℕ} (x : weigthBoundIndices k D × Fin (DZ + 1) �
   rw [Polynomial.finsetSum_coeff]
   by_cases h : j < DZ + 1
   · rw [dif_pos h, Finset.sum_eq_single (⟨j, h⟩ : Fin (DZ + 1))]
-    · rw [Polynomial.coeff_monomial, if_pos rfl]
+    · rw [Polynomial.coeff_monomial_apply, if_pos rfl]
     · intro c _ hne
-      rw [Polynomial.coeff_monomial, if_neg fun hc => hne (Fin.ext hc)]
+      rw [Polynomial.coeff_monomial_apply, if_neg fun hc => hne (Fin.ext hc)]
     · intro habs; exact absurd (Finset.mem_univ _) habs
   · rw [dif_neg h, Finset.sum_eq_zero]
     intro c _
-    rw [Polynomial.coeff_monomial, if_neg (fun hc : (c : ℕ) = j => h (hc ▸ c.isLt))]
+    rw [Polynomial.coeff_monomial_apply, if_neg (fun hc : (c : ℕ) = j => h (hc ▸ c.isLt))]
 
 /-- `Fin`-indexed form of `zVec_coeff`. -/
 theorem zVec_coeff_fin {k D DZ : ℕ} (x : weigthBoundIndices k D × Fin (DZ + 1) → F)
@@ -250,9 +250,9 @@ theorem gs_existence_zDegree_graded {n : ℕ} (k m : ℕ) (ωs : Fin n ↪ F)
         ((Polynomial.monomial p.1.2 (Polynomial.monomial p.1.1 (c' p))).coeff b).coeff a =
           if p.1 = (a, b) then c' p else 0 := by
       intro p
-      rw [Polynomial.coeff_monomial]
+      rw [Polynomial.coeff_monomial_apply]
       by_cases h2 : p.1.2 = b
-      · rw [if_pos h2, Polynomial.coeff_monomial]
+      · rw [if_pos h2, Polynomial.coeff_monomial_apply]
         by_cases h1 : p.1.1 = a
         · rw [if_pos h1, if_pos (Prod.ext h1 h2)]
         · rw [if_neg h1, if_neg (fun h => h1 (by rw [h]))]

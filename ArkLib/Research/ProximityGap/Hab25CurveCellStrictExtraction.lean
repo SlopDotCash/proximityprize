@@ -252,16 +252,16 @@ theorem surface_coeff_natDegree_le {n L : ℕ} {domain : Fin n ↪ F₀}
     rw [hcm, Polynomial.finsetSum_coeff]
     rcases lt_or_ge j (w.natDegree + 1) with hj | hj
     · rw [Finset.sum_eq_single j
-        (fun i _ hij => by rw [Polynomial.coeff_monomial, if_neg hij])
+        (fun i _ hij => by rw [Polynomial.coeff_monomial_apply, if_neg hij])
         (fun h => absurd (Finset.mem_range.mpr hj) h)]
-      rw [Polynomial.coeff_monomial, if_pos rfl]
+      rw [Polynomial.coeff_monomial_apply, if_pos rfl]
     · -- past the degree: both sides vanish
       have hwj : w.coeff j = 0 :=
         Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
       rw [hwj, Polynomial.coeff_zero]
       refine Finset.sum_eq_zero fun i hi => ?_
       rw [Finset.mem_range] at hi
-      rw [Polynomial.coeff_monomial, if_neg (by omega)]
+      rw [Polynomial.coeff_monomial_apply, if_neg (by omega)]
   rw [← hcoeff, hcm0, Polynomial.coeff_zero]
 
 /-! ## The capstone: the strict coefficient polynomials on the cell -/

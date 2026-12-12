@@ -183,7 +183,7 @@ theorem shifted_power_of_equation {P : F[X]} {D : ℕ} {z : F}
     ext j
     by_cases hj : j = D
     · simp [hj]
-    rw [coeff_monomial,ite_eq_right (Ne.symm hj)]
+    rw [coeff_monomial_apply,ite_eq_right (Ne.symm hj)]
     by_contra hn
     have hjD : j < D := by
       have hbound := le_natDegree_of_ne_zero hn

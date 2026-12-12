@@ -29,7 +29,7 @@ private lemma sumMonomial_coeff {k : ℕ} (a : Fin (k + 1) → F) (t : Fin (k + 
     (∑ t' : Fin (k + 1), Polynomial.monomial (t' : ℕ) (a t')).coeff (t : ℕ) = a t := by
   classical
   rw [Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_monomial]
+  simp only [Polynomial.coeff_monomial_apply]
   rw [Finset.sum_eq_single t
       (fun b _ hb => if_neg (fun h => hb (Fin.val_injective h)))
       (fun h => absurd (Finset.mem_univ t) h)]

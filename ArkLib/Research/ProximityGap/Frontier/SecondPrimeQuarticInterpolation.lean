@@ -66,7 +66,7 @@ private lemma coeff_ofFin_outside {R : Type*} [Semiring R] {w : ℕ} (c : Fin w 
   simp only [ofFin, finsetSum_coeff]
   apply Finset.sum_eq_zero
   intro j _
-  rw [coeff_monomial, ite_eq_right (by omega)]
+  rw [coeff_monomial_apply, ite_eq_right (by omega)]
 
 /-- The genuine trivariate polynomial, with the value variable outermost, then the
 scalar variable, then the evaluation coordinate. -/

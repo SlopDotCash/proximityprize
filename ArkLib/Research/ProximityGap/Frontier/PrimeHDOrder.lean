@@ -361,7 +361,7 @@ private theorem exists_direction {L : Type*} [Field L] {n : ℕ}
       change (Polynomial.hasseDeriv i.val (L_poly * V)).eval x = v i
       rw [h, ← Polynomial.taylor_coeff, show F = Polynomial.taylor (-x) P_v from rfl,
         Polynomial.taylor_taylor, add_neg_cancel, Polynomial.taylor_zero]
-      simp only [P_v, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial]
+      simp only [P_v, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial_apply]
       rw [Finset.sum_eq_single i]
       · simp
       · intro j _ hne

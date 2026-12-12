@@ -73,7 +73,7 @@ private theorem diagonal_eval (H : K[X][X]) (n : ℕ) (s : K) :
 private theorem diagonal_coeff (H : K[X][X]) {n i : ℕ} (hi : i≤n) :
     (diagonal H n).coeff i = (H.coeff i).coeff (n-i) := by
   classical
-  simp only [diagonal,finsetSum_coeff,coeff_monomial,Finset.sum_ite_eq']
+  simp only [diagonal,finsetSum_coeff,coeff_monomial_apply,Finset.sum_ite_eq']
   by_cases hs : i ∈ H.support
   · simp [hs,hi]
   · simp [hs,notMem_support_iff.mp hs]

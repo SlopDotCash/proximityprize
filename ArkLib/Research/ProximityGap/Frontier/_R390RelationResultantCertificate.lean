@@ -57,9 +57,9 @@ theorem relPoly_coeff (m : ℕ) (z : Fin m → ℤ) (j : Fin m) :
   unfold relPoly
   rw [Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single j]
-  · rw [Polynomial.coeff_monomial, if_pos rfl]
+  · rw [Polynomial.coeff_monomial_apply, if_pos rfl]
   · intro i _ hij
-    rw [Polynomial.coeff_monomial, if_neg]
+    rw [Polynomial.coeff_monomial_apply, if_neg]
     intro h
     exact hij (Fin.ext h)
   · intro h

@@ -33,14 +33,14 @@ theorem innerCoeff_coeff (w : F[X][X]) (j i : ℕ) :
   rw [innerCoeff, Polynomial.finsetSum_coeff]
   by_cases hi : i ∈ w.support
   · rw [Finset.sum_eq_single i]
-    · rw [Polynomial.coeff_monomial, if_pos rfl]
+    · rw [Polynomial.coeff_monomial_apply, if_pos rfl]
     · intro b _ hb
-      rw [Polynomial.coeff_monomial, if_neg hb]
+      rw [Polynomial.coeff_monomial_apply, if_neg hb]
     · intro habs
       exact absurd hi habs
   · rw [Finset.sum_eq_zero, Polynomial.notMem_support_iff.mp hi, Polynomial.coeff_zero]
     intro b hb
-    rw [Polynomial.coeff_monomial, if_neg]
+    rw [Polynomial.coeff_monomial_apply, if_neg]
     intro hbi
     rw [hbi] at hb
     exact hi hb

@@ -28,7 +28,7 @@ theorem coeff_chart (r : K) (w d : ℕ) (F : K[X][X][X]) (j : ℕ) :
     (chart r w d F).coeff j = reflect (w-d*j) ((F.coeff j).taylor (C r)) := by
   classical
   rw [chart, coeff_sum, sum_def]
-  simp only [coeff_monomial, Finset.sum_ite_eq']
+  simp only [coeff_monomial_apply, Finset.sum_ite_eq']
   split_ifs with h
   · rfl
   · simp [notMem_support_iff.mp h]

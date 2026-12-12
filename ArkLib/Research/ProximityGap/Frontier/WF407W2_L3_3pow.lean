@@ -94,7 +94,7 @@ theorem cyclo_noRelation [CharZero K] {n : ℕ} (hn : 0 < n) {ζ : K}
     rw [Finset.sum_eq_single i]
     · simp
     · intro b _ hb
-      rw [Polynomial.coeff_monomial, if_neg]
+      rw [Polynomial.coeff_monomial_apply, if_neg]
       exact fun h => hb (Fin.ext h)
     · intro h; exact absurd (Finset.mem_univ i) h
   -- `p = 0` via the minimal-polynomial degree bound

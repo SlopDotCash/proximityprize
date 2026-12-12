@@ -179,7 +179,7 @@ theorem exists_linear_decomposition_of_coeff_high_X_eq_zero
   simp only [coeff_add, coeff_map, coeff_C_mul]
   simp only [Polynomial.sum]
   rw [Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_monomial]
+  simp only [Polynomial.coeff_monomial_apply]
   by_cases hn : n ∈ P.support
   · have hne : P.coeff n ≠ 0 := Polynomial.mem_support_iff.mp hn
     have hdegn : (P.coeff n).natDegree ≤ 1 :=

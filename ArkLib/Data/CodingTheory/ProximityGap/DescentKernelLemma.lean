@@ -142,7 +142,7 @@ theorem exists_glue_decomposition {κ : ℕ} {c : F[X]}
           = if m < κ then g m else 0 := by
       intro g m
       rw [Polynomial.finsetSum_coeff]
-      simp only [Polynomial.coeff_monomial]
+      simp only [Polynomial.coeff_monomial_apply]
       rw [Finset.sum_ite_eq' (Finset.range κ) m g]
       simp [Finset.mem_range]
     rcases Nat.even_or_odd n with ⟨m, hm⟩ | ⟨m, hm⟩

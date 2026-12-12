@@ -38,7 +38,7 @@ theorem coeff_comp_neg_X (p : F[X]) (n : ℕ) :
   | monomial e b =>
     have hrw : (C b * (-X) ^ e : F[X]) = C (b * (-1) ^ e) * X ^ e := by
       rw [show (-X : F[X]) = C (-1) * X by simp, mul_pow, ← C_pow, ← mul_assoc, ← C_mul]
-    rw [monomial_comp, hrw, coeff_C_mul, coeff_X_pow, coeff_monomial]
+    rw [monomial_comp, hrw, coeff_C_mul, coeff_X_pow, coeff_monomial_apply]
     by_cases h : n = e
     · subst h; rw [if_pos rfl, if_pos rfl]; ring
     · rw [if_neg h, if_neg (fun he => h he.symm)]; ring

@@ -62,7 +62,7 @@ private theorem exists_clear_denom_poly {R : Type*} [CommRing R] [IsDomain R]
   by_cases hk : k ∈ g.support
   · have hprod : c = b k * ∏ j ∈ g.support.erase k, b j := (Finset.mul_prod_erase g.support b hk).symm
     have hcoeff : g₁.coeff k = a k * ∏ j ∈ g.support.erase k, b j := by
-      simp only [g₁, finsetSum_coeff, Polynomial.coeff_monomial]
+      simp only [g₁, finsetSum_coeff, Polynomial.coeff_monomial_apply]
       rw [Finset.sum_eq_single k]
       · simp
       · intro j _ hjk; simp [hjk]
@@ -74,7 +74,7 @@ private theorem exists_clear_denom_poly {R : Type*} [CommRing R] [IsDomain R]
     field_simp [hbk]
   · have hgk : g.coeff k = 0 := Polynomial.notMem_support_iff.mp hk
     have hg1k : g₁.coeff k = 0 := by
-      simp only [g₁, finsetSum_coeff, Polynomial.coeff_monomial]
+      simp only [g₁, finsetSum_coeff, Polynomial.coeff_monomial_apply]
       apply Finset.sum_eq_zero
       intro j hj
       have hjk : j ≠ k := fun h => hk (h ▸ hj)

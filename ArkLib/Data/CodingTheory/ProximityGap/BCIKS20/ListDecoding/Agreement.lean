@@ -4127,7 +4127,7 @@ lemma exists_linear_in_coeff_variable_of_degreeX_le_one (Ppoly : F[Z][X])
   unfold constantCoeffPolynomialInY linearCoeffPolynomialInY
   simp only [Polynomial.sum]
   rw [Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_monomial]
+  simp only [Polynomial.coeff_monomial_apply]
   by_cases hn : n ∈ Ppoly.support
   · have hne : Ppoly.coeff n ≠ 0 := Polynomial.mem_support_iff.mp hn
     have hdeg : (Ppoly.coeff n).natDegree ≤ 1 :=

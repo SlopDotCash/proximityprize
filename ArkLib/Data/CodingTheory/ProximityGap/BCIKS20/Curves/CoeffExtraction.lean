@@ -112,7 +112,7 @@ theorem coeffPolys_of_largeCommonAgreement
   have hQzcoeff : ∀ i, Qz.coeff i = if i < deg then (B i).eval z else 0 := by
     intro i
     rw [hQz, Polynomial.finsetSum_coeff]
-    simp_rw [Polynomial.coeff_monomial]
+    simp_rw [Polynomial.coeff_monomial_apply]
     rw [Finset.sum_ite_eq' (Finset.range deg) i (fun j' => (B j').eval z)]
     simp [Finset.mem_range]
   have hQzdeg : Qz.natDegree < deg := by

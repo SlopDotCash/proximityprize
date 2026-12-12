@@ -129,7 +129,7 @@ lemma evenPart_coeff (p : F[X]) (n : ℕ) :
     (evenPart p).coeff n = if n ≤ p.natDegree then p.coeff (2 * n) else 0 := by
   unfold evenPart
   rw [Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_monomial]
+  simp only [Polynomial.coeff_monomial_apply]
   rw [Finset.sum_ite_eq' (Finset.range (p.natDegree+1)) n (fun j => p.coeff (2*j))]
   simp only [Finset.mem_range]
   by_cases h : n ≤ p.natDegree
@@ -140,7 +140,7 @@ lemma oddPart_coeff (p : F[X]) (n : ℕ) :
     (oddPart p).coeff n = if n ≤ p.natDegree then p.coeff (2 * n + 1) else 0 := by
   unfold oddPart
   rw [Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_monomial]
+  simp only [Polynomial.coeff_monomial_apply]
   rw [Finset.sum_ite_eq' (Finset.range (p.natDegree+1)) n (fun j => p.coeff (2*j+1))]
   simp only [Finset.mem_range]
   by_cases h : n ≤ p.natDegree

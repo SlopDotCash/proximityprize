@@ -29,7 +29,7 @@ private theorem before_label (m : Monomials s v d A) (i j l : ℕ) (x y b : F)
 
 private theorem horizontal_off (m : Monomials s v d A) (i j l : ℕ) (x y : F)
     (h : m.2.1.val ≠ l) : (jetTerm m i j x y 0).coeff l = 0 := by
-  simp only [jetTerm,map_zero,mul_zero,add_zero,← C_pow,coeff_mul_C,coeff_monomial,
+  simp only [jetTerm,map_zero,mul_zero,add_zero,← C_pow,coeff_mul_C,coeff_monomial_apply,
     ite_eq_right h,zero_mul]
 
 /-- If the zero-direction matrix is injective, its analogue in every received

@@ -79,9 +79,9 @@ theorem zVecSloped_coeff_fin {k D : ℕ}
     (zVecSloped k D x p).coeff (c : ℕ) = x ⟨p, c⟩ := by
   unfold zVecSloped
   rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single c]
-  · rw [Polynomial.coeff_monomial, if_pos rfl]
+  · rw [Polynomial.coeff_monomial_apply, if_pos rfl]
   · intro b _ hne
-    rw [Polynomial.coeff_monomial, if_neg fun hc => hne (Fin.ext hc)]
+    rw [Polynomial.coeff_monomial_apply, if_neg fun hc => hne (Fin.ext hc)]
   · intro habs
     exact absurd (Finset.mem_univ _) habs
 
@@ -258,9 +258,9 @@ theorem gs_existence_sloped {n : ℕ} (k m : ℕ) (ωs : Fin n ↪ F)
         ((Polynomial.monomial p.1.2 (Polynomial.monomial p.1.1 (c' p))).coeff b).coeff a =
           if p.1 = (a, b) then c' p else 0 := by
       intro p
-      rw [Polynomial.coeff_monomial]
+      rw [Polynomial.coeff_monomial_apply]
       by_cases h2 : p.1.2 = b
-      · rw [if_pos h2, Polynomial.coeff_monomial]
+      · rw [if_pos h2, Polynomial.coeff_monomial_apply]
         by_cases h1 : p.1.1 = a
         · rw [if_pos h1, if_pos (Prod.ext h1 h2)]
         · rw [if_neg h1, if_neg (fun h => h1 (by rw [h]))]

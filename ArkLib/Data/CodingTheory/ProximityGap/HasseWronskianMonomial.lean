@@ -55,7 +55,7 @@ lemma coeff_D_prod {l : ℕ} (m : Fin l → ℕ) (σ : Equiv.Perm (Fin l)) :
     (∏ i : Fin l, (monomial (m i - σ i) (↑(Nat.choose (m i) (σ i)) : F))).coeff
         ((∑ j, m j) - ∑ a : Fin l, (a : ℕ))
       = ∏ i : Fin l, (↑(Nat.choose (m i) (σ i)) : F) := by
-  rw [prod_monomial, coeff_monomial]
+  rw [prod_monomial, coeff_monomial_apply]
   by_cases hprod : (∏ i : Fin l, (↑(Nat.choose (m i) (σ i)) : F)) = 0
   · rw [hprod]; simp
   · have hall : ∀ i, (σ i : ℕ) ≤ m i := by
