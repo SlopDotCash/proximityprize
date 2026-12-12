@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact character extension and counts of rational Paley offsets."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as Q
 from math import gcd
 
