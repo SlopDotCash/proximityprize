@@ -1123,7 +1123,9 @@ import ArkLib.Research.ProximityGap.Frontier.PrimeFieldMultiplierHeight
 import ArkLib.Research.ProximityGap.Frontier.PrimeFieldPeriodAlignment
 import ArkLib.Research.ProximityGap.Frontier.PrimeHDEulerRankCounts
 import ArkLib.Research.ProximityGap.Frontier.PrimeHDExactPeelRankD2
+import ArkLib.Research.ProximityGap.Frontier.PrimeHDExteriorRoots
 import ArkLib.Research.ProximityGap.Frontier.PrimeHDFrobeniusBox
+import ArkLib.Research.ProximityGap.Frontier.PrimeHDJetResultant
 import ArkLib.Research.ProximityGap.Frontier.PrimeHDOrder
 import ArkLib.Research.ProximityGap.Frontier.PrimeHDPascalRankLB
 import ArkLib.Research.ProximityGap.Frontier.PrimeHDPeelCore
