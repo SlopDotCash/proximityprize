@@ -335,6 +335,7 @@ def _validate_catalog(data: object) -> None:
         if not isinstance(root_stats, dict) or not all(
             isinstance(root_stats.get(field), int)
             and not isinstance(root_stats.get(field), bool)
+            and root_stats.get(field) >= 0
             for field in ("files", "declarations")
         ):
             fail(f"stats for {root!r} lack file/declaration counts")
@@ -349,7 +350,7 @@ def _validate_catalog(data: object) -> None:
                 for field in ("short_name", "name", "kind", "namespace", "doc")
             ) or not isinstance(decl.get("line"), int) or isinstance(
                 decl.get("line"), bool
-            ):
+            ) or decl.get("line") < 1:
                 fail(f"declaration in {fpath!r} lacks catalog fields")
 
 def build_report(
