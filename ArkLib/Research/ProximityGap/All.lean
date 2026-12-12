@@ -871,6 +871,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyIntervalCriterion
 import ArkLib.Research.ProximityGap.Frontier.PaleyIntervalSpectrum
 import ArkLib.Research.ProximityGap.Frontier.PaleyInversionTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyInvolutionPoles
+import ArkLib.Research.ProximityGap.Frontier.PaleyJetArea
 import ArkLib.Research.ProximityGap.Frontier.PaleyListInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PaleyLittlewood
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskedStrata

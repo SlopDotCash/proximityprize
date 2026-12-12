@@ -244,6 +244,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [Clustering at that slope](paley-intercept-cover.md) improves the balanced exponent to $8/27$ and the product exponent to $27/44$ for one bounded-doubling set. Charging both ends of directed edges recovers the loss from keeping only one size class of clusters. The argument uses the actual intercepts and still needs the progression on the source side.
 
+### 37. Vary both derivative blocks and take the complementary source
+
+**Proposal.** Put the two signed interpolation spaces in one determinant with two variable roots. Include conjugate roots in the count. The complementary source has opposite quadratic character sums but a disjoint zero set on the diagonal, giving a second determinant for an intersection calculation.
+
+**Outcome.** [The intersection is completely accounted for](paley-jet-area.md). Its local lengths are explicit quartics in the absolute character sums, and all its points are rational. A plane curve of degree $L$ captures at most $O(Lp|A|)$ in squared sums. For all pairs of a small prescribed partner this still allows full bias. Prescribed pair contacts alone admit arbitrary sign tables by interpolation.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
