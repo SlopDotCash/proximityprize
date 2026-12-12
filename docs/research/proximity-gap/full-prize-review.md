@@ -107,13 +107,13 @@ A [39-support reconstruction](mca-small-sample.md) gives a new written reduction
 
 At 268,435,455 errors in the half-rate code, [unlabeled reconstruction](mca-apolar-reconstruction.md) shows that any 89,478,488 of the error sets of a family exceeding 268,435,456 labels determine its syndrome line. With one marked syndrome given, 19 further supports suffice. When all supports are known, intersecting the spans of their pairwise unions recovers the line. The written result applies to arbitrary grids, and the control recovers all 18 hits on the 64-site example. Existence at production length on a smooth domain remains open.
 
-For varying lengths, [a per-witness residual intersection](mca-residual-quotient.md)
-with [extra local multiples](mca-packet-projection.md) gives a written
-half-rate bound $M<2^{35}n$ at $\lceil0.702444n\rceil$ agreements
-on every injective prime-field grid, at all positive widths. At length
-$2^{30}$ it gives safety through **319,498,322** errors for $p\ge2^{178}$,
-**319,509,918** for $p\ge2^{195}$ and **319,510,079** for $p\ge2^{201}$.
-It does not settle the $n$ or $2n$ budgets.
+For varying lengths, [intersecting local images](mca-block-intersection.md)
+gives a written half-rate bound $M<2^{28}n$ at $\lceil0.70177n\rceil$
+agreements on every injective prime-field grid and every positive
+width. At length $2^{30}$ it gives safety through **320,222,024** errors
+for $p\ge2^{170}$. This extends the [residual intersection](mca-residual-quotient.md)
+and [extra local multiples](mca-packet-projection.md) results. The $n$
+and $2n$ budgets remain open.
 
 The earlier [weighted interpolation](linear-mca-occupancy.md) and a [quarter-rate reduction to a fixed rational list](quarter-linear-mca-occupancy.md) give written bounds linear in length at explicit agreement fractions below $\sqrt{R}$ under the characteristic and length hypotheses there. They do not imply a linear bound all the way to capacity.
 

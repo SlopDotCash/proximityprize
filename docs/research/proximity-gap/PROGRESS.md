@@ -39,6 +39,16 @@ sum estimates alone leave room for the exceptional identity.
 all nonempty proper subproducts of the new signs. The full product
 recovers the original discrepancy.
 
+**2026-12-12 · Intersecting two spaces of local representatives.**
+At $\lceil0.70177n\rceil$ agreements, [the half-rate MCA proof](mca-block-intersection.md)
+gives fewer than $2^{28}n$ bad labels on any injective prime-field
+grid, at every positive width. At length $2^{30}$ it gives a first-failure
+floor of **320,222,025** already for $p\ge2^{170}$. The new steps
+are the intersection of two local images, a quartic invariant and
+successive elimination on a squarefree product. Lean checks the
+dimension and counting lemmas given the geometric inputs. The exact
+threshold and the larger BLS floor are unchanged.
+
 **2026-12-12 · Projection and the residual fourth-order population.**
 At 722,000,000 half-rate agreements a [single lower-order equation](compressed-eliminant.md)
 captures one alternative. Its solutions and the other
