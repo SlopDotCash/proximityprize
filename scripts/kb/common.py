@@ -236,6 +236,14 @@ def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[st
     return fields
 
 
+# BibTeX predefines the twelve month abbreviations as @string macros.
+MONTH_MACROS = {
+    "jan": "January", "feb": "February", "mar": "March", "apr": "April",
+    "may": "May", "jun": "June", "jul": "July", "aug": "August",
+    "sep": "September", "oct": "October", "nov": "November", "dec": "December",
+}
+
+
 def parse_bib_value(
     text: str, start: int, macros: dict[str, str] | None = None
 ) -> tuple[str, int]:
@@ -264,8 +272,11 @@ def parse_bib_value(
             while i < len(text) and text[i] not in ",\n#":
                 i += 1
             part = text[part_start:i].strip()
-            if macros:
-                part = macros.get(part.lower(), part)
+            if macros and part.lower() in macros:
+                part = macros[part.lower()]
+            elif part.lower() in MONTH_MACROS:
+                # A user @string of the same name (handled above) wins.
+                part = MONTH_MACROS[part.lower()]
         parts.append(part)
         while i < len(text) and text[i].isspace():
             i += 1
