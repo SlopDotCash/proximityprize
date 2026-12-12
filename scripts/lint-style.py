@@ -413,35 +413,61 @@ def banned_import_check(lines, path):
         # `modules` was set by the import/continuation branch above.
         if modules[:1] == ["all"]:
             modules = modules[1:]
-        # A trailing comment names no imports, including one glued to a
-        # module name (`import Mathlib.Tactic--note` is valid Lean).
-        # Comment markers inside a quoted component are part of the name.
+        # A comment names no imports, including one glued to a module
+        # name (`import Mathlib.Tactic--note` is valid Lean) and a spaced
+        # block comment between modules (`import Foo /- c -/ Bar`): the
+        # modules after it are still imports. Comment markers inside a
+        # quoted component are part of the name. Scan the joined list so
+        # a block comment's depth carries across its tokens.
         cleaned = []
-        queue = list(modules)
-        while queue:
-            module = queue.pop(0)
-            quoted = False
-            cut = None
-            for index in range(len(module) - 1):
-                if module[index] == "«":
-                    quoted = True
-                elif module[index] == "»":
-                    quoted = False
-                elif not quoted and module[index : index + 2] in ("--", "/-"):
-                    cut = index
-                    break
-            if cut is None:
-                cleaned.append(module)
+        current = ""
+        quoted = False
+        depth = 0
+        text = " ".join(modules)
+        index = 0
+        while index < len(text):
+            pair = text[index : index + 2]
+            char = text[index]
+            if depth:
+                if pair == "/-":
+                    depth += 1
+                    index += 2
+                elif pair == "-/":
+                    depth -= 1
+                    index += 2
+                else:
+                    index += 1
                 continue
-            if cut:
-                cleaned.append(module[:cut])
-            if module[cut : cut + 2] == "--":
+            if quoted:
+                current += char
+                quoted = char != "»"
+                index += 1
+            elif char == "«":
+                quoted = True
+                current += char
+                index += 1
+            elif pair == "--":
                 break
-            close = module.find("-/", cut + 2)
-            if close == -1:
-                break
-            if module[close + 2 :]:
-                queue.insert(0, module[close + 2 :])
+            elif pair == "/-":
+                if current:
+                    cleaned.append(current)
+                    current = ""
+                depth = 1
+                index += 2
+                # A doc comment's body starts after `/--` / `/-!`, so an
+                # overlapping `-/` does not close it.
+                if index < len(text) and text[index] in "-!":
+                    index += 1
+            elif char.isspace():
+                if current:
+                    cleaned.append(current)
+                    current = ""
+                index += 1
+            else:
+                current += char
+                index += 1
+        if current:
+            cleaned.append(current)
         modules = cleaned
         reported = set()
         for module in modules:
