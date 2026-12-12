@@ -768,6 +768,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftPalette
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftPaletteFour
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftProduction
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftProductionFour
+import ArkLib.Research.ProximityGap.Frontier.McaCappedRank
 import ArkLib.Research.ProximityGap.Frontier.McaClippedVolume
 import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
@@ -1029,6 +1030,7 @@ import ArkLib.Research.ProximityGap.Frontier.PowerSumRatioMonotone
 import ArkLib.Research.ProximityGap.Frontier.PrescribedProductList
 import ArkLib.Research.ProximityGap.Frontier.PrescribedProductThreshold
 import ArkLib.Research.ProximityGap.Frontier.PrimaryDivision
+import ArkLib.Research.ProximityGap.Frontier.PrimaryMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.PrimeFieldCapacityGap
 import ArkLib.Research.ProximityGap.Frontier.PrimeFieldCapacityWindow
 import ArkLib.Research.ProximityGap.Frontier.PrimeFieldCriticalEntropy
@@ -1355,6 +1357,7 @@ import ArkLib.Research.ProximityGap.Frontier.SecondPrimeWrittenFloors
 import ArkLib.Research.ProximityGap.Frontier.SectionNumeratorCharts
 import ArkLib.Research.ProximityGap.Frontier.SelfConsistencyCeiling
 import ArkLib.Research.ProximityGap.Frontier.SeparableScalarDifferential
+import ArkLib.Research.ProximityGap.Frontier.SeparantLadder
 import ArkLib.Research.ProximityGap.Frontier.SeparateDegrees
 import ArkLib.Research.ProximityGap.Frontier.SepticPrizeFailure
 import ArkLib.Research.ProximityGap.Frontier.SevenSiteTransfer

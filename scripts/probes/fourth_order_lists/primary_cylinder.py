@@ -145,22 +145,26 @@ def auxiliary(support, A, D, caps):
     return cells, data
 
 
-def verify():
+def charge(ell, caps, partition_bound, *, multiplicity=None):
     k = N // 16
     D = k - 1
-    v, W, c, ell = 5943, 2813, 414, 20
+    v, W, c = 5943, 2813, 414
     d0, w0, q0 = v // ell, W // ell, c // ell
     A, first = primary((1962, W, v, c), ell, D)
     B = Fraction(k * N, A)
     aux = (10805, 15441, 33166, 2135)
-    cells, second = auxiliary(aux, A, D, CAPS)
+    cells, second = auxiliary(aux, A, D, caps)
     dmax, wmax, qmax = map(max, zip(*cells, strict=True))
-    split = 45
+    if multiplicity is None:
+        split, guard, ratio = 45, guards, None
+    else:
+        split, guard, ratio = multiplicity
     assert qmax <= q0 and wmax <= split < w0 and dmax <= d0
     weights = (*range(wmax + 1), split + 1)
-    checks = guards(v, W, ell, dmax, weights)
+    checks = guard(v, W, ell, dmax, weights)
     K2 = 4 * B**2 + 2 * B + 1
     K3 = 8 * B**3 + K2
+    proper = 4 * B**3 + K2 if ratio is None else ratio * (Fraction(8, 3) * B**3 + K2)
 
     @cache
     def outside(d, w):
@@ -169,7 +173,7 @@ def verify():
         assert 24 * V >= 25 * (T + 1) and x >= y
         phi = Fraction(phi288(V, T + 1, V, T, V, T), 288)
         assert phi == ci.second(4, V, T + 1, V, T, V, T)
-        return vol(4, x, y) * K2, vol(3, V, T) * K3, phi * (4 * B**3 + K2)
+        return vol(4, x, y) * K2, vol(3, V, T) * K3, phi * proper
 
     def singular(w):
         E, G = d0 - 1, w - 4
@@ -179,8 +183,9 @@ def verify():
     discounted = sc.deletion(d0, w0, v, W) * B**3 / (ell - 1)
 
     @cache
-    def high(d, w):
-        return sc.deletion(d0 - d, w0 - w, aux[2], aux[1]) * (k + 4) ** 3
+    def high(d, w, heavy):
+        limit = w0 if heavy or ratio is None else split
+        return sc.deletion(d0 - d, limit - w, aux[2], aux[1]) * (k + 4) ** 3
 
     cases = []
     for heavy in (False, True):
@@ -188,8 +193,8 @@ def verify():
 
         def price(d, w, q, bound=bound, heavy=heavy):
             off = outside(d, split + 1 if heavy else w)
-            term = low.partitions(d, w, q) * (k + 4) ** 4 if q else 0
-            parts = (*off, bound, discounted, high(d, w), term)
+            term = partition_bound(d, w, q) * (k + 4) ** 4 if q else 0
+            parts = (*off, bound, discounted, high(d, w, heavy), term)
             return sum(parts), (d, w, q), parts
 
         worst, where, parts = max(price(*cell) for cell in cells)
@@ -214,6 +219,10 @@ def verify():
         "ceiling": ceiling,
         "slack": tc.BUDGET - ceiling,
     }
+
+
+def verify():
+    return charge(20, CAPS, low.partitions)
 
 
 if __name__ == "__main__":

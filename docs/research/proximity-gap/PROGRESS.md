@@ -1,5 +1,23 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Capped third derivatives in Grand MCA.**
+[Capping the last exponent](mca-capped-rank.md) raises the written
+quarter-, eighth- and sixteenth-rate first-failure lower bounds to
+**587,319,601**, **751,405,825** and **859,351,825** at length $2^{30}$
+for primes at least the BLS scalar prime. Lean verifies the elimination
+of the two band variables and the final arithmetic on supplied costs.
+
+**2026-12-12 · Common factors in Grand list decoding.**
+At length $2^{30}$ for primes at least the BLS scalar prime the
+written first-failure bounds rise to **350,393,141** at [half rate](graded-bases.md),
+**762,934,509** at [eighth rate](eighth-ladder.md) and **869,328,491**
+at [sixteenth rate](shared-weight.md). Lean proves the
+[successive derivative identities](separant-ladder.md) and
+[local ideal-power estimate](primary-multiplicity.md).
+The global incidence counts remain written. A
+[multiaffine interpolation test](multiaffine-contact.md) fails
+even in the presence of just two words.
+
 **2026-12-12 · One degree in two half-rate estimates.**
 [Using the same jet degree](mca-shared-clip.md) in the graph and every
 division raises the written Grand MCA first-failure lower bound to

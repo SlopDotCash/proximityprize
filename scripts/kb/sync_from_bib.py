@@ -64,9 +64,14 @@ def main() -> int:
     args = parse_args()
     bib_path = args.bib.resolve()
     output_path = args.output.resolve()
-    if output_path == bib_path:
+    if output_path == bib_path or (
+        bib_path.is_file() and output_path.is_file()
+        and bib_path.samefile(output_path)
+    ):
         # Writing the JSON export over the source bibliography would
-        # destroy the only copy of the .bib it was generated from.
+        # destroy the only copy of the .bib it was generated from. A
+        # hard link to it resolves to a different path but is the same
+        # inode, so the resolved-path comparison alone let it through.
         raise SystemExit(
             f"Refusing to overwrite the source bibliography: {bib_path}")
     payload = build_payload(bib_path)

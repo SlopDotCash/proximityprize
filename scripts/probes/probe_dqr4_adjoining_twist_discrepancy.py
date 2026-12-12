@@ -262,6 +262,10 @@ def main() -> None:
     # table header with exit 0, as did --max-n below the first level.
     if args.max_n < 2:
         parser.error("--max-n must be at least 2")
+    if args.falsifier_m < 4 or args.falsifier_m % 2:
+        parser.error("--falsifier-m must be even and at least four")
+    if len(set(args.primes)) != len(args.primes):
+        parser.error("--primes entries must not repeat an earlier prime")
     for p in args.primes:
         if not _is_prime(p):
             parser.error(f"--primes entry {p} is not prime")

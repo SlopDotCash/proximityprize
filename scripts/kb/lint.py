@@ -470,6 +470,21 @@ def parse_metadata_fields(
     return fields
 
 
+def _read_utf8(path: Path, errors: list[str]) -> str | None:
+    """Read a KB file, reporting non-UTF-8 bytes as a lint error.
+
+    One stray Latin-1 byte in a page or metadata file otherwise
+    aborted the whole lint run with a UnicodeDecodeError traceback
+    and no other page was checked.
+    """
+
+    try:
+        return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        errors.append(f"File is not valid UTF-8: {path.relative_to(REPO_ROOT)}")
+        return None
+
+
 def lint_source_metadata(reference_keys: set[str]) -> list[str]:
     """Lint source metadata YAML files for scalar safety and key identity.
 
@@ -492,7 +507,10 @@ def lint_source_metadata(reference_keys: set[str]) -> list[str]:
         if path.is_file() and path.name.lower() in ("metadata.yml", "metadata.yaml")
     )
     for metadata_path in metadata_paths:
-        lines = metadata_path.read_text(encoding="utf-8").splitlines()
+        text = _read_utf8(metadata_path, errors)
+        if text is None:
+            continue
+        lines = text.splitlines()
         errors.extend(lint_plain_yaml_scalars(metadata_path, lines))
         key = metadata_path.parent.name
         rel_path = metadata_path.relative_to(REPO_ROOT)
@@ -695,7 +713,9 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
         if key not in reference_keys:
             errors.append(f"Paper page without matching BibTeX key: {paper_path.relative_to(REPO_ROOT)}")
 
-        text = paper_path.read_text(encoding="utf-8")
+        text = _read_utf8(paper_path, errors)
+        if text is None:
+            continue
         normalized = text.replace("\r\n", "\n").replace("\r", "\n")
         normalized = normalized.removeprefix("\ufeff")
         opening = re.match(r"---[ \t]*\n", normalized)
@@ -836,7 +856,13 @@ def lint_duplicate_canonical_urls() -> list[str]:
     for paper_path in paper_page_paths():
         if paper_path.name.lower() == "readme.md":
             continue
-        frontmatter = parse_frontmatter(paper_path.read_text(encoding="utf-8"))
+        # Unreadable pages are reported by lint_paper_pages; here they
+        # simply contribute no canonical_url to compare.
+        try:
+            page_text = paper_path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        frontmatter = parse_frontmatter(page_text)
         url = frontmatter.get("canonical_url")
         if not url:
             continue

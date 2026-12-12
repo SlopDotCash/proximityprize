@@ -148,6 +148,8 @@ if __name__ == '__main__':
     parser.add_argument('--fields', nargs='+', default=['97', '65537'],
                         choices=['97', '65537', 'first', 'second'])
     args = parser.parse_args()
+    if len(set(args.fields)) != len(args.fields):
+        parser.error("--fields entries must not repeat an earlier field")
     primes = {'97': 97, '65537': 65537,
               'first': 365375409332725729550921208179070755120141565953,
               'second': 730750818665451459101842416358141509841924915201}

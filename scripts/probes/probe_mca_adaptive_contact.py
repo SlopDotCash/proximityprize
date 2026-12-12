@@ -353,6 +353,7 @@ def check(
     local_cut=adaptive,
     exclude_reserved=False,
     direct_price=cost,
+    interpolate=uniform,
 ):
     k = n // rate
     D, gamma = k - 1, A - k + 1
@@ -361,7 +362,7 @@ def check(
     bills, strips, judgements = {}, [], []
     print("rate", rate, "agreements", A)
     for name, (profile, corners) in standard.items():
-        caps, surplus, strip = uniform(D, A, profile)
+        caps, surplus, strip = interpolate(D, A, profile)
         print("uniform", name, profile, "V", caps[1], "surplus", surplus)
         if name == "primary":
             x, y, z = caps
