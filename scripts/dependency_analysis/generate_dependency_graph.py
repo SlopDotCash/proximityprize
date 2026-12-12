@@ -183,8 +183,8 @@ def parse_imports(file_path: str) -> List[str]:
     # `«a b»` is one name even if it contains spaces.
     # A bare `import all` line is a wrapped header, not an import of a
     # module named `all`.
-    import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(?!all$)([^\s]+)'
-    bare_pattern = r'^(?:public\s+)?(?:meta\s+)?import(?:\s+all)?\s*$'
+    import_pattern = r'^(?:(?:public|meta)\s+)*import\s+(?:all\s+)?(?!all$)([^\s]+)'
+    bare_pattern = r'^(?:(?:public|meta)\s+)*import(?:\s+all)?\s*$'
     # A continuation line starting with one of these is the next command,
     # not another module in the list (same vocabulary as
     # scripts/check-research-boundary.py).
