@@ -43,6 +43,21 @@ class DedupMalformedCatalogTests(unittest.TestCase):
                     dedup.main()
             self.assertIn("catalog", str(ctx.exception))
 
+    def test_unreadable_or_aliased_catalog_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            catalog = root / "catalog.json"
+            original = json.dumps({"files": {}, "stats": {}})
+            catalog.write_text(original)
+            output = root / "report.md"
+            output.hardlink_to(catalog)
+            for source in (root, root / "missing.json", catalog):
+                args = ["find_dedup_candidates.py", "--in", str(source), "--out", str(output)]
+                with self.subTest(source=source), mock.patch.object(sys, "argv", args):
+                    with self.assertRaises(SystemExit):
+                        dedup.main()
+                    self.assertEqual(catalog.read_text(), original)
+
     def test_well_formed_catalog_still_renders(self):
         report = dedup.build_report({"files": {}, "stats": {}})
         self.assertIn("dedup-candidate report", report)
