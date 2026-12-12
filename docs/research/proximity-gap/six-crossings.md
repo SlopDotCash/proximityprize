@@ -5,6 +5,12 @@ sixteen-element set, with $|S_i\cap S_j|\le1$ for $i\ne j$. Some pair
 $S_i,S_j$ has at least six other sets meeting both at **distinct**
 sites. This holds whether or not all sixteen sites are used.
 
+[SixCrossingSets.six_crossings](../../../ArkLib/Research/ProximityGap/Frontier/SixCrossingSets.lean)
+proves this lemma from the marked sets. Its
+[counting argument](../../../ArkLib/Research/ProximityGap/Frontier/SixCrossingCounts.lean)
+handles the two multiplicity cases separately. The geometric exclusions
+after selecting the anchors are still external computations.
+
 Call such a third set a crossing of the pair. If the pair meets, the
 common site cannot be either of the crossing's two sites. Crossings
 can share an endpoint with one another, but two crossings cannot use

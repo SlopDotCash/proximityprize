@@ -45,7 +45,6 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as futures
 import fcntl
-import glob
 import importlib.util
 import json
 import os
@@ -76,9 +75,11 @@ IMPORT = re.compile(
 NEXT_COMMAND = re.compile(
     r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
     r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
-    r"structure|class|mutual|variable|universe|prelude|module|set_option|#|"
-    r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|"
-    r"infixl|infixr|infix|prefix|postfix|initialize)\b)")
+    r"structure|class|mutual|variable|variables|universe|universes|prelude|module|"
+    r"set_option|#|attribute|export|deriving|syntax|macro_rules|scoped|local|"
+    r"notation3?|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|"
+    r"initialize|builtin_initialize|unsafe|partial|nonrec|alias|"
+    r"declare_syntax_cat|simproc|seal|unseal|include|omit)\b)")
 # A line is still part of an import list only when every token on it is a
 # Lean name (a possibly qualified module name); anything else ends the list.
 MODULE_TOKEN = re.compile(lean_lexer.NAME)
@@ -86,6 +87,10 @@ MASK = (1 << 64) - 1
 MURMUR = 0xC6A4A7935BD1E995
 SIDECAR = ".source-hash"
 FAILED = ".audit-failed"
+# Lean 4.36 writes both .ir and .ir.sig. The cache mirror and the stale
+# output cleanup must agree on which files belong to a single module.
+OUTPUT_SUFFIXES = (".olean.private", ".olean.server", ".setup.json", ".olean",
+                   ".ilean", ".trace", ".ir.sig", ".ir", ".c", ".o")
 STANDARD_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 
 
@@ -211,16 +216,24 @@ def recorded_source_hash(trace: Path, source: str) -> str | None:
         inputs = json.loads(trace.read_text(encoding="utf-8")).get("inputs")
     except (OSError, ValueError, AttributeError):
         return None
+    # An exact path match is the module's own source; a mere suffix match
+    # (an absolute trace path) is only a fallback, since another checkout's
+    # or package's same-suffix file may also appear among the inputs and
+    # its hash must not be read as this module's.
+    suffix_hashes: set[str] = set()
     stack = [inputs]
     while stack:
         node = stack.pop()
         if not isinstance(node, list):
             continue
-        if (len(node) == 2 and isinstance(node[0], str) and isinstance(node[1], str)
-                and (node[0] == source or node[0].endswith("/" + source))):
-            return node[1]
-        stack.extend(node)
-    return None
+        if len(node) == 2 and isinstance(node[0], str) and isinstance(node[1], str):
+            if node[0] == source:
+                return node[1]
+            if node[0].endswith("/" + source):
+                suffix_hashes.add(node[1])
+        stack.extend(reversed(node))
+    # Conflicting suffix matches cannot establish freshness. Rebuild.
+    return suffix_hashes.pop() if len(suffix_hashes) == 1 else None
 
 
 def compiled_here(mirror: Path, source: str) -> bool:
@@ -323,12 +336,31 @@ def sweep_roots(imports: dict[str, list[str]]) -> list[str]:
 
 
 def tainted(report: dict) -> list[dict]:
-    """Declarations of a sweep report that depend on an axiom outside the standard three."""
+    """Declarations of a sweep report that depend on an axiom outside the standard three.
+
+    Raises ValueError on a report of the wrong shape: a string `axioms`
+    field would otherwise be read as a set of characters, inventing
+    one-letter axioms, and a non-object entry would crash the audit
+    instead of failing it closed.
+    """
+    declarations = report.get("declarations")
+    if not isinstance(declarations, list):
+        raise ValueError("sweep report declarations is not a list")
     found = []
-    for declaration in report.get("declarations", []):
-        extra = sorted(set(declaration.get("axioms", [])) - STANDARD_AXIOMS)
+    for declaration in declarations:
+        if (
+            not isinstance(declaration, dict)
+            or not isinstance(declaration.get("name"), str)
+            or not declaration["name"]
+            or not isinstance(declaration.get("module"), str)
+            or not declaration["module"]
+            or not isinstance(declaration.get("axioms"), list)
+            or not all(isinstance(a, str) and a for a in declaration["axioms"])
+        ):
+            raise ValueError("sweep report declaration is malformed")
+        extra = sorted(set(declaration["axioms"]) - STANDARD_AXIOMS)
         if extra:
-            found.append({"name": declaration.get("name"), "module": declaration.get("module"),
+            found.append({"name": declaration["name"], "module": declaration["module"],
                           "axioms": extra})
     return found
 
@@ -354,7 +386,18 @@ def axiom_sweep(root: Path, env: dict[str, str], modules: list[str],
     if done.returncode != 0 or not isinstance(report, dict):
         print("axiom sweep: did not finish\n" + (done.stdout + done.stderr)[-2000:], flush=True)
         return None
-    return int(report.get("declarationCount", 0)), tainted(report)
+    try:
+        # AxiomSweep.lean writes the number of entries beside the full
+        # array. Missing fields or a truncated array cannot certify success.
+        bad = tainted(report)
+        count = report.get("declarationCount")
+        if type(count) is not int or count != len(report["declarations"]):
+            raise ValueError("sweep declaration count does not match its entries")
+        return count, bad
+    except (TypeError, ValueError):
+        print("axiom sweep: malformed report\n" + (done.stdout + done.stderr)[-2000:],
+              flush=True)
+        return None
 
 
 def git(root: Path, *args: str) -> str:
@@ -398,12 +441,9 @@ def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
     # ArkLib.«Foo.Bar») splitting at the first dot named ArkLib/Foo.lean, so
     # the stale Foo.Bar.* cache files were linked into the mirror even when
     # Foo.Bar was being rebuilt or already compiled privately there.
-    suffixes = (".olean.private", ".olean.server", ".setup.json", ".olean",
-                ".ilean", ".trace", ".ir", ".c", ".o")
-
     def source_of(relative: Path, name: str) -> str:
         stem = name
-        for suffix in suffixes:
+        for suffix in OUTPUT_SUFFIXES:
             if stem.endswith(suffix):
                 stem = stem[:-len(suffix)]
                 break
@@ -428,7 +468,12 @@ def compile_module(root: Path, source: str, mirror: Path, logs: Path, env: dict[
                    timeout: int) -> tuple[str, int, float, list[str]]:
     target = mirror / source[:-5]
     target.parent.mkdir(parents=True, exist_ok=True)
-    for stale in target.parent.glob(glob.escape(target.name) + ".*"):
+    # Clear only this module's own outputs, by known suffix: a `Foo.Bar.*`
+    # glob for the dotted stem of ArkLib/Foo.Bar.lean also matches
+    # Foo.Bar.Baz.olean, the compiled module of ArkLib.«Foo.Bar.Baz» sharing
+    # the mirror directory, and deleting it loses that module.
+    for suffix in (*OUTPUT_SUFFIXES, SIDECAR, FAILED):
+        stale = Path(str(target) + suffix)
         if stale.is_symlink() or stale.is_file():
             stale.unlink()   # a kept mirror: never write through a link into the cache
     try:
