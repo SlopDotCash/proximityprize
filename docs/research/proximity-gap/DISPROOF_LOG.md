@@ -1,5 +1,17 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Three identically zero determinants
+
+The [quadratic trace example](quadratic-trace.md#a-failed-nonvanishing-conjecture)
+has triple $(23,11,2)$. After $g=f^{23/3}$ its equation is
+$g^{[3]}(g^{[4]})^2=1$. The three normalized variation coefficients
+have Hankel rank at most two, three and four respectively. The odd
+divisor of the discriminant divides the leading coefficient.
+Irreducibility alone therefore cannot justify a proper large Hankel
+cut. The example has zero forward contact. It gives no large list.
+At 474333121 agreements the multiplicity-31 primary margin is
+$-112740096631416106$ for the fixed support.
+
 ## 2026-12-12 · Limits of the length-eight projection
 
 In [the long coefficient argument](long-quarter.md), taking both

@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Quadratic Taylor graphs at quarter rate.**
+The [written first-failure floor](quadratic-trace.md) is **599,408,703**
+on injective grids of length $2^{30}$ at every positive width for
+$p\ge P_{\rm BLS}$. The arithmetic replay covers 604 terminal cases.
+[HankelMultiplicity.shifted](../../../ArkLib/Research/ProximityGap/Frontier/HankelMultiplicity.lean)
+proves the recurrence-to-ideal-power implication in Lean. The
+[nonvanishing test](amplified-hankel.md) and the count with separate
+pole orders remain written proofs. The exact threshold is open.
+
 **2026-12-12 · Eliminating the last derivative in Grand MCA.**
 At quarter rate the [written first-failure floor](mca-quarter-cleared.md)
 reaches **588,088,325** for length $2^{30}$ on injective grids over

@@ -640,6 +640,7 @@ import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorPencilMonodromy
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorPuncturedList
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorSectionBudget
 import ArkLib.Research.ProximityGap.Frontier.HalfSuccessorSplitWronskian
+import ArkLib.Research.ProximityGap.Frontier.HankelMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.HeathBrownKonyaginStepanov
 import ArkLib.Research.ProximityGap.Frontier.HeightGateNormBound
 import ArkLib.Research.ProximityGap.Frontier.HeightOneNormalization
