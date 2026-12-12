@@ -36,6 +36,7 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -338,7 +339,7 @@ def main() -> None:
     parser.add_argument("--restarts", type=int, default=40)
     parser.add_argument("--steps", type=int, default=500)
     parser.add_argument("--objective", choices=("t6", "bad"), default="t6")
-    parser.add_argument("--threshold", type=int, default=9)
+    parser.add_argument("--threshold", type=int, default=None)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--verify", type=Path)
     parser.add_argument("--verify-known", action="store_true")
@@ -357,6 +358,30 @@ def main() -> None:
         parser.error(f"choose one verify mode, not {' and '.join(modes)}")
     if modes and args.output is not None:
         parser.error("--output only applies to a search run")
+    if modes and args.threshold is not None:
+        parser.error("--threshold only applies to a search run; "
+                     "verify modes use the recorded threshold")
+    if args.threshold is None:
+        args.threshold = DEFAULT_THRESHOLD
+    try:
+        validate_threshold(args.threshold)
+    except ValueError as exc:
+        parser.error(str(exc))
+    if args.output is not None:
+        # The output is written only after the search; refuse an
+        # unwritable path, or one naming this source, before searching.
+        if args.output.resolve() == Path(__file__).resolve():
+            parser.error("--output must not overwrite the probe source")
+        if args.output.is_symlink() or not args.output.parent.is_dir():
+            parser.error(f"--output is not a regular report path: {args.output}")
+        if args.output.exists():
+            if (not args.output.is_file()
+                    or args.output.stat().st_nlink > 1
+                    or not os.access(args.output, os.W_OK)):
+                parser.error(
+                    f"--output must be a writable file without aliases: {args.output}")
+        elif not os.access(args.output.parent, os.W_OK | os.X_OK):
+            parser.error(f"--output parent is not writable: {args.output}")
     if args.restarts < 1:
         parser.error("--restarts must be positive")
     if args.steps < 1:
@@ -417,15 +442,14 @@ def main() -> None:
         return
 
     if args.verify:
-        saved = json.loads(args.verify.read_text())
         try:
+            saved = json.loads(args.verify.read_text())
             result = verify_certificate(saved)
-        except ValueError as exc:
-            raise SystemExit(str(exc)) from exc
+        except (ValueError, KeyError, TypeError) as exc:
+            raise SystemExit(f"invalid certificate: {exc}") from exc
         print(json.dumps(result, indent=2, sort_keys=True))
         return
 
-    validate_threshold(args.threshold)
     result = search(
         args.seed, args.restarts, args.steps, args.objective, args.threshold
     )
