@@ -17,10 +17,12 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 
 
 class BuildWeb(unittest.TestCase):
-    def run_build(self, root: Path) -> subprocess.CompletedProcess:
+    def run_build(self, root: Path, with_injector: bool = True) -> subprocess.CompletedProcess:
         scripts = root / "scripts"
         scripts.mkdir(parents=True, exist_ok=True)
         shutil.copy2(SCRIPTS / "build-web.sh", scripts / "build-web.sh")
+        if with_injector:
+            (scripts / "inject_nav.py").write_text("# stub injector\n")
         lake = scripts / "lake-locked.sh"
         lake.write_text(
             "#!/usr/bin/env bash\n"
@@ -58,6 +60,13 @@ class BuildWeb(unittest.TestCase):
                 self.assertFalse(path.exists(), f"stale page survived: {path}")
             self.assertTrue((root / "build/site/index.html").is_file())
             self.assertTrue((root / "build/site/docs/index.html").is_file())
+
+    def test_missing_nav_injector_fails_the_build(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            result = self.run_build(root, with_injector=False)
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("inject_nav.py not found", result.stderr)
 
     def test_symlinked_site_output_is_refused_before_copying(self):
         with tempfile.TemporaryDirectory() as directory:
