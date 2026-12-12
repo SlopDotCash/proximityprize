@@ -166,6 +166,12 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         key = text[key_start:i].strip()
         if i >= len(text):
             raise ValueError(f"Unterminated BibTeX entry: {key or '<missing key>'}")
+        if any(char in '{}()#%~\"' + "'" + '=' for char in key):
+            # BibTeX keys cannot contain braces/parens or the other
+            # structural characters. `ke{y}` otherwise ends the entry
+            # at the inner `}`, cataloguing a fieldless entry under a
+            # bogus key and silently dropping every real field.
+            raise ValueError(f"BibTeX key contains a structural character: {key!r}")
         if any(char.isspace() for char in key):
             # BibTeX keys cannot contain whitespace; cataloguing one
             # creates an entry no citation can ever name (the citation
