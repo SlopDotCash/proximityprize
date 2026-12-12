@@ -143,7 +143,23 @@ def update(root: Path = ROOT) -> int:
             print(f'  git add {shlex.quote(path)}', file=sys.stderr)
         return 1
     text = render_umbrella(root)
-    (root / TARGET).write_text(text)
+    target = root / TARGET
+    # A symlinked or hard-linked All.lean would be written through to its
+    # target (which may be a canonical module); a directory or a missing
+    # parent crashed with a traceback. Refuse by name before writing.
+    if target.is_symlink() or (target.exists() and (
+            not target.is_file() or target.stat().st_nlink > 1)) \
+            or not target.parent.is_dir() \
+            or target.parent.resolve() != root.resolve() / Path(TARGET).parent:
+        print(f'ERROR: {TARGET} is not a regular file in an existing '
+              'directory; refusing to generate the research umbrella '
+              'through it.', file=sys.stderr)
+        return 1
+    try:
+        target.write_text(text)
+    except OSError as error:
+        print(f'ERROR: cannot write {TARGET}: {error}', file=sys.stderr)
+        return 1
     print(f'Generated {TARGET}: {text.count(chr(10))} imports')
     return 0
 

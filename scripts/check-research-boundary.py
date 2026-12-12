@@ -157,8 +157,16 @@ def main(argv: list[str] | None = None) -> int:
         print("Usage: python3 scripts/check-research-boundary.py", file=sys.stderr)
         return 2
     root = Path(__file__).resolve().parents[1]
+    sources = production_sources(root)
+    if not sources:
+        # No production sources means the library tree is not where this
+        # checker expects it (renamed, or run against the wrong tree);
+        # passing would report a boundary that was never audited.
+        print('Research import boundary failed: no production sources '
+              f'found under {root}.', file=sys.stderr)
+        return 1
     failures = research_aliases(root)
-    for path in production_sources(root):
+    for path in sources:
         failures.extend(f'{path.relative_to(root).as_posix()}:{line}: forbidden import {module}'
                         for line, module in research_imports(path.read_text(encoding="utf-8")))
     if failures:

@@ -1,5 +1,6 @@
 # Additive 64-bit fingerprints of zeta^a - zeta^b in F_p^*: discrete log in the 2-Sylow subgroup, reduced mod 2^64.
 # ell(xy) = ell(x) + ell(y) mod 2^64, so equal products have equal fingerprint sums (necessary condition in F_p).
+import os
 import sys
 if len(sys.argv) != 4:
     sys.exit("usage: probe_mu32_modp_fingerprint_table.py P N OUTPUT")
@@ -7,6 +8,24 @@ try:
     p=int(sys.argv[1]); N=int(sys.argv[2])
 except ValueError:
     sys.exit("usage: probe_mu32_modp_fingerprint_table.py P N OUTPUT")
+# Refuse an unwritable output (or one naming this probe) before the
+# fingerprint computation instead of trace-backing / overwriting it.
+out=sys.argv[3]
+parent = os.path.dirname(out) or "."
+try:
+    if not out or not os.path.isdir(parent):
+        sys.exit(f"output file is not writable: {out!r}")
+    if os.path.lexists(out):
+        if os.path.islink(out) or not os.path.isfile(out) or os.stat(out).st_nlink > 1:
+            sys.exit(f"output must be a regular file without aliases: {out!r}")
+        if os.path.samefile(out, __file__):
+            sys.exit("output file must not overwrite the probe")
+        if not os.access(out, os.W_OK):
+            sys.exit(f"output file is not writable: {out!r}")
+    elif not os.access(parent, os.W_OK | os.X_OK):
+        sys.exit(f"output directory is not writable: {parent!r}")
+except OSError as error:
+    sys.exit(f"cannot check output {out!r}: {error}")
 if p < 3 or N < 2 or N % 2 != 0:
     sys.exit(f"P must be an odd prime and N an even integer >= 2, got P={p} N={N}")
 def isprime(n):
@@ -31,7 +50,7 @@ c=2
 while pow(c,(p-1)//2,p)!=p-1: c+=1
 h=pow(c,odd,p)                      # order 2^e
 zeta=pow(c,(p-1)//N,p)              # order N
-assert pow(zeta,N//2,p)==p-1
+
 hinv=pow(h,p-2,p)
 def dlog2(x):                       # full log_h(x^odd) in Z/2^e
     y=pow(x,odd,p); k=0
@@ -39,10 +58,13 @@ def dlog2(x):                       # full log_h(x^odd) in Z/2^e
         # bit i: (y*h^-k)^(2^(e-1-i)) == -1 ?
         t=pow(y*pow(hinv,k,p)%p,1<<(e-1-i),p)
         if t==p-1: k|=1<<i
-        else: assert t==1
+        elif t != 1:
+            sys.exit("unexpected fingerprint projection")
     return k
 pts=[pow(zeta,i,p) for i in range(N)]
-with open(sys.argv[3],"w") as f:
+if len(set(pts)) != N:
+    sys.exit("the nonresidue power does not yield a primitive N-th root of unity")
+with open(out,"w") as f:
     f.write("%d %d\n"%(N,e))
     for a in range(N):
         f.write(" ".join(str(dlog2((pts[a]-pts[b])%p) if a!=b else 0) for b in range(N))+"\n")
