@@ -275,8 +275,10 @@ def parse_file(path: Path) -> list[dict]:
         if kind not in WRAPPED_NAME_KINDS or line_index >= len(lines):
             return None
         raw_next = lines[line_index]
-        if not raw_next.startswith((" ", "\t")):
-            return None
+        # The wrapped name may sit at column 0 (`theorem\nfoo : ...` is
+        # valid Lean); requiring indentation catalogued it as anonymous.
+        # The header-starter checks below, plus the keyword guard, keep a
+        # following command from being swallowed as the name.
         stripped = raw_next.strip()
         if not stripped or stripped.startswith(("--", "/-", "@[", ":=", "where")):
             return None
@@ -284,6 +286,12 @@ def parse_file(path: Path) -> list[dict]:
         if not m_name:
             return None
         name = m_name.group("name")
+        if name in DECL_KINDS or name in {
+            "namespace", "section", "end", "mutual", "private", "protected",
+            "public", "noncomputable", "meta", "partial", "local", "scoped",
+            "unsafe", "nonrec",
+        }:
+            return None
         tail = m_name.group("tail").strip()
         header_starters = ("(", "{", "[", ":", ":=", "where")
         if tail:
@@ -292,10 +300,7 @@ def parse_file(path: Path) -> list[dict]:
         elif line_index + 1 >= len(lines):
             return None
         else:
-            raw_after_name = lines[line_index + 1]
-            if not raw_after_name.startswith((" ", "\t")):
-                return None
-            after_name = raw_after_name.strip()
+            after_name = lines[line_index + 1].strip()
             if not after_name.startswith(header_starters):
                 return None
         return name, tail
