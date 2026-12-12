@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check Paley discrepancies on budget-two cosets and on a common inverted smooth domain."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 P = 680564733906249808969588989158290882561
 GENERATOR = 249631592359537775319900728087975376651
 ROOT = 236023637409912314118267886612795304038
