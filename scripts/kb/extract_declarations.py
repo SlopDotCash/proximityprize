@@ -363,9 +363,10 @@ def parse_file(path: Path) -> list[dict]:
         m_sec = SECTION_RE.match(raw)
         if m_sec:
             label = m_sec.group(1)
-            stack.append(
-                ("section", ".".join(_name_components(label)) if label else "")
-            )
+            # Each component of a dotted section opens a scope. A dot
+            # inside a quoted component stays part of that component.
+            parts = _name_components(label) if label else [""]
+            stack.extend(("section", part) for part in parts)
             pending_doc = ""
             continue
         m_mut = MUTUAL_RE.match(raw)
@@ -383,11 +384,6 @@ def parse_file(path: Path) -> list[dict]:
                 # `end Foo.Bar` closes both nested namespace scopes.)
                 parts = _name_components(label)
                 while stack:
-                    # A section label is one stack entry even when dotted,
-                    # a compound namespace is one entry per component.
-                    if stack[-1][1] == ".".join(parts):
-                        stack.pop()
-                        break
                     top = [name for _kind, name in stack[-len(parts):]]
                     if top == parts:
                         del stack[-len(parts):]
