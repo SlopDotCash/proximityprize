@@ -41,6 +41,15 @@
   for $(52,28,4)$ has margin $-1839284692054880414191919080050$ at
   $204311001$ agreements. These failures concern particular supports.
   They leave open both the exact list size and changes of support.
+## 2026-12-12 · Repeating projective copies
+
+* For a cubic projection family with power-saving hyperplane concentration,
+  a single embedded copy per coefficient supplies total Gram lower bounds
+  of order $o(p^3)$ for equal size $p^\alpha$ with $\alpha<2/7$ and
+  sufficiently high fixed moment. The upper estimate allows $O(p^3)$.
+  See the [count with prescribed offsets](paley-projection-count.md).
+  The obstruction does not cover contributions from unrelated partners.
+
 ## 2026-12-12 · Pair correlations at a fixed projection
 
 * **Affine general position cannot force cancellation for every pair.**

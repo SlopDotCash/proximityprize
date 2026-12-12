@@ -201,11 +201,17 @@ def stage_artifact(project, output):
             raise ValueError(f"Missing generated output: {relative}")
     require_web_tree(project, web)
     output.mkdir(parents=True, exist_ok=False)
-    for relative in files:
-        target = output / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(project / relative, target)
-    shutil.copytree(project / web, output / web, symlinks=True)
+    try:
+        for relative in files:
+            target = output / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(project / relative, target)
+        shutil.copytree(project / web, output / web, symlinks=True)
+    except BaseException:
+        # A half-staged artifact looks like output and blocks every retry
+        # (the directory now exists); remove the directory we created.
+        shutil.rmtree(output, ignore_errors=True)
+        raise
 
 
 class BlueprintCITests(unittest.TestCase):

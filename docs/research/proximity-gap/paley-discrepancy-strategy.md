@@ -358,6 +358,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** For any prescribed source of size at least $p^\epsilon$, [most cubic projections](paley-paired-arrangement.md) have a power saving against every partner of size at least $p^\epsilon$, chosen after projection. This includes fixed cubic denominators and arbitrary prescribed offsets. The stronger joint sign estimate in four or more coordinates cannot hold in every direction. In particular, a fixed pair can agree everywhere on the first-coordinate image of a large quartic lift.
 
+### 51. Force many equivalent projections of a bad rectangle
+
+**Proposal.** Use a common projectivity of the two sets to preserve the operator norm and place copies in many directions of one lift. The partner can vary with the coefficient, so only the row labels need embedding.
+
+**Outcome.** The [projection count](paley-projection-count.md) puts an upper bound on the sum of the Gram lower bounds supplied by one copy per coefficient. At small sizes this falls below the available moment budget even for bias one. Moreover, a restriction preserving the bias can have only $d$ full homogeneous directions in any sufficiently spread lift of dimension $d$. Allowing arbitrary offsets gives at most $d(p-1)+1+o(p)$ coefficient vectors.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
