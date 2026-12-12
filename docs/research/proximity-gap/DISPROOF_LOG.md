@@ -8,6 +8,15 @@
   the rank identity. Conversely, a polynomial variation can survive
   at contact exactly $\Delta+4$. Both obstructions and the sharp
   family appear in [the contact proof](saturated-contact.md#3-two-limits-of-the-argument).
+## 2026-12-12 · Residual roots can coincide with Paley sites
+
+* **Pole cancellation can fail on the source.** At $p=29$ use
+  $A=\{0,1,2,3\}$ and $B=\{6,12,19,24\}$. The rank-one interpolant
+  has a double residual zero at $1$ and the mixed equation has residue
+  $13$ there. The [degree argument](paley-rank-one-defect.md#two-differential-equations)
+  charges these poles to the residual support. It uses cancellation
+  only away from that support.
+
 ## 2026-12-12 · A sharp unequal-side example
 
 * **The pole bound can be attained.** At $p=79$ and character order two,

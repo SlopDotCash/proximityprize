@@ -334,6 +334,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [The normalized fourth trace](paley-agreement-trace.md) is at most $0.638+o(1)$ when the rectangle has area asymptotically at least $p$ and both sides grow. Near the square root this gives an upper proportion $0.7285+o(1)$ for the singular minors at graph primes. These coupled tests still allow constant signs below area $(p-1)/2$.
 
+### 47. Move an interpolation pole and test the resulting formal series
+
+**Proposal.** If the rank-one interpolation leaves $o(\sqrt p)$ degrees, the residual terms are too small to encode many independent local expansions. Use both orientations to isolate a frequently occurring expansion, then move its center using a Riccati equation. This would allow specialization at points outside the original sets.
+
+**Outcome.** The [degree-defect argument](paley-rank-one-defect.md) gives a written $\delta\sqrt p$ subtraction from the quadratic product bound. The fourth coefficient handles the exceptional cubic constraints. A [formal series calculation](paley-multiplier-primes.md) uses Frobenius at auxiliary primes to limit the residue possibilities to eight. The global sum of residues then contradicts near equality. This uses exact cancellation at all initial interpolation orders, a condition still missing for general bias.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
