@@ -1,5 +1,23 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Collinear deformations and conditional Paley partners
+
+The [smooth-grid family](mca-smooth-line.md) has exactly one
+compatible direction beyond common polynomial translations at $B+1$
+rows. This holds for $k+2s$ agreements, $s=1,2,4,8,16,32$.
+It rules out using the grid, cardinality and compatibility alone
+to force a second direction throughout this range. The high-agreement
+case and the external collisions required under MCA safety remain open.
+
+For the [paired Paley test](paley-dictionary.md), low information
+and near-uniform averaged outputs coexist with unit sign when the
+partner set can depend on the anchors. Even with [a common set](paley-common-posteriors.md)
+a uniformly sampled partner set of size $p^{α+o(1)}$, $1/3<α<1/2$,
+typically forces total variation error approaching one for every
+collection of $o(p)$ candidate conditional distributions. A proof
+via these distributions must use an additional property of biased
+rectangles or a weaker approximation target.
+
 ## 2026-12-12 · Limits of the shifted quarter-rate comparison
 
 At 474345140 agreements the [shifted calculation](shifted-quarter.md)
