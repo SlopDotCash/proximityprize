@@ -160,6 +160,15 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
     manifest = json.loads((ROOT / "scripts/arklib-upstream.json").read_text())
     revision = manifest["revision"]
     canonical = set(manifest["files"])
+    if len(canonical) != len(manifest["files"]):
+        # A set silently collapses duplicate inventory entries, so a
+        # duplicated canonical path passed the inventory comparison below
+        # as if the manifest listed it once.
+        duplicates = sorted(
+            path for path, count in Counter(manifest["files"]).items() if count > 1)
+        return ([f"Duplicate canonical inventory entries: {duplicates}"],
+                {"canonical_modules": len(canonical), "downstream_adaptations": 0,
+                 "local_modules": 0, "local_import_edges": 0})
     blobs = pinned_blobs(revision)
     expected = {p for p in blobs if p.endswith(".lean")}
     errors = []
