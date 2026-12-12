@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Second named quarter-rate list ceiling down by 361.**
+A [six-anchor witness](quarter-six-anchors.md) gives 2,147,487,650
+distinct words at **771,741,023** errors. All 15 pair counts and
+the exact multiplicity distribution were checked by enumeration.
+The pair bound alone falls short. The higher overlaps recover
+188,845 words, crossing the budget by 4,002. Reallocating these
+modes cannot improve the gain. The lower end is unchanged.
+
 **2026-12-12 · New half-rate list bounds and second-prime MCA safety.**
 At length $2^{30}$ the [Newton comparison](newton-prices-half.md)
 gives an independent written list first-failure floor of **350,574,125** on all
