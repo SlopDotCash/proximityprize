@@ -152,6 +152,20 @@ rows = [{"rate": rate, "johnson": f"{1-math.sqrt(1/rate):.5f}",
          "radius": f"{1-record[5]/n:.5f}", "agreement": record[5],
          "derivativeOrder": record[1], "multiplicity": record[2]}
         for rate, record in sorted(best.items())]
-(site / "data").mkdir(exist_ok=True)
-(site / "data/research.json").write_text(json.dumps({"sourceCommit": sha, "records": rows}, indent=2) + "\n")
+data_dir = site / "data"
+output = data_dir / "research.json"
+# A symlinked or hard-linked research.json would be written through to
+# its target; a directory output (or a file where data/ belongs)
+# crashed with a traceback. Refuse cleanly before writing, as copy-mine
+# already refuses its destinations.
+if (data_dir.is_symlink()
+        or (data_dir.exists() and not data_dir.is_dir())
+        or output.is_symlink()
+        or (output.exists() and (not output.is_file()
+                                  or output.stat().st_nlink > 1))):
+    raise SystemExit(
+        "Refusing to write data/research.json: not a regular file in a "
+        "real data directory.")
+data_dir.mkdir(exist_ok=True)
+output.write_text(json.dumps({"sourceCommit": sha, "records": rows}, indent=2) + "\n")
 print(f"Prepared {len(rows)} certificate rows from {sha[:12]}")

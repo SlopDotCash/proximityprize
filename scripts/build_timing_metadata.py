@@ -181,9 +181,12 @@ def validate_metadata(value: Any) -> dict[str, Any]:
     run["id"] = _positive_int(run.get("id"), "run.id")
     run["attempt"] = _positive_int(run.get("attempt"), "run.attempt")
     _string(run.get("event"), "run.event")
-    _optional_sha(git.get("head_sha"), "git.head_sha")
-    _optional_sha(git.get("checkout_sha"), "git.checkout_sha")
-    _optional_sha(git.get("base_sha"), "git.base_sha")
+    # Assign the normalised value: an empty-string SHA is the absent
+    # spelling _optional_sha maps to None, and discarding the result let
+    # "" pass validation still carrying a value no writer produces.
+    git["head_sha"] = _optional_sha(git.get("head_sha"), "git.head_sha")
+    git["checkout_sha"] = _optional_sha(git.get("checkout_sha"), "git.checkout_sha")
+    git["base_sha"] = _optional_sha(git.get("base_sha"), "git.base_sha")
     _string(git.get("ref"), "git.ref")
 
     manifest_hash = _string(

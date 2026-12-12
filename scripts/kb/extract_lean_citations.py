@@ -215,6 +215,21 @@ def main() -> int:
             # bibliography it was built from destroys that input.
             raise SystemExit(
                 f"Refusing to overwrite citation input: {input_path}")
+    if output_path.exists() and (not output_path.is_file() or output_path.stat().st_nlink > 1):
+        raise SystemExit(f"Refusing linked or non-regular citation output: {output_path}")
+    for lean_root in lean_roots:
+        if output_path.is_relative_to(lean_root) and (
+            output_path.suffix.lower() == ".lean"
+        ):
+            # The citation map is built from the Lean sources under
+            # each root; writing it over one of them destroys that
+            # source (output_path is resolved, so a symlink alias to
+            # a source lands here too), and a not-yet-existing *.lean
+            # output inside a root would be scanned as a source --
+            # JSON and all -- on the next run.
+            raise SystemExit(
+                f"Refusing to overwrite Lean source under {lean_root}: "
+                f"{output_path}")
     keys = load_reference_keys(references_json, bib_path)
     payload = extract_citations(lean_roots, keys)
     payload["reference_source"] = reference_source(

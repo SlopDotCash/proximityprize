@@ -19,7 +19,7 @@ from itertools import combinations
 import sys
 
 
-P = int(sys.argv[1]) if len(sys.argv) > 1 else 97
+P = 97
 ORDER = 16
 DEGREE = 3
 
@@ -114,7 +114,12 @@ def _is_prime(n: int) -> bool:
 
 
 def main() -> None:
+    global P
     if len(sys.argv) > 2:
+        sys.exit("usage: probe_rate_quarter_mu16_cubic_four_clique.py [P]")
+    try:
+        P = int(sys.argv[1]) if len(sys.argv) > 1 else 97
+    except ValueError:
         sys.exit("usage: probe_rate_quarter_mu16_cubic_four_clique.py [P]")
     if (P - 1) % ORDER != 0 or not _is_prime(P):
         sys.exit(f"P must be a prime congruent to 1 mod {ORDER}, got {P}")
