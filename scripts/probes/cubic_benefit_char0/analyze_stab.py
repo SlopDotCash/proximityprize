@@ -14,6 +14,7 @@ def run(n, m, files, p=2013265921):
     except (OSError, ValueError) as error:
         sys.exit(str(error))
     reported = 0
+    lines = []
     for mr in sorted(out):
         lst = [z for z in out[mr] if z[1]]
         byr = collections.defaultdict(list)
@@ -28,9 +29,11 @@ def run(n, m, files, p=2013265921):
                 if any(t == 1 + n // 2 and b % 2 == 0 for t, b, perm in st):
                     sig += 1
             prof = collections.Counter(tuple(len(s) for s in z[2]) for z in sel)
-            print(f"n={n} m'={mr} r={r}: {len(sel)} classes; profiles {dict(prof)}; stabilizer orders {dict(stab)}; with sigma-type element (t=1+n/2, b even): {sig}")
-            reported += 1
+            lines.append(f"n={n} m'={mr} r={r}: {len(sel)} classes; profiles {dict(prof)}; stabilizer orders {dict(stab)}; with sigma-type element (t=1+n/2, b even): {sig}")
+            reported += len(sel)
     if not reported:
         sys.exit(f"n={n} m={m}: no certified configurations in {files}")
+    for line in lines:
+        print(line)
 if __name__ == "__main__":
     run(*_args)

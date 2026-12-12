@@ -50,6 +50,42 @@ class AnalyzeStabArguments(unittest.TestCase):
             result = self.assert_refused("8", "2", str(quiet))
             self.assertIn("no certified", result.stderr)
 
+    def test_uncertified_only_classes_are_not_a_silent_pass(self):
+        # A hit file whose classes are all F_p-only (ok=False) must be
+        # refused with no stdout census row, not reported as 0 classes.
+        import contextlib
+        import importlib.util
+        import io
+        import types
+
+        post = types.ModuleType("post")
+        post.validate_map_inputs = lambda argv, command: (8, 2, argv[2:])
+        post.process = lambda *a, **k: {2: [(3, False, ([0], [1], [2]))]}
+        cb_lib = types.ModuleType("cb_lib")
+        cb_lib.primitive_nth_root = lambda n, p: 1
+        symm = types.ModuleType("symm")
+        symm.stabilizer = lambda sets, n: []
+        saved = {name: sys.modules.get(name)
+                 for name in ("post", "cb_lib", "symm")}
+        sys.modules.update(post=post, cb_lib=cb_lib, symm=symm)
+        try:
+            spec = importlib.util.spec_from_file_location(
+                "analyze_stab_under_test", PROBE)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                with self.assertRaises(SystemExit) as ctx:
+                    module.run(8, 2, ["uncertified.txt"])
+        finally:
+            for name, value in saved.items():
+                if value is None:
+                    sys.modules.pop(name, None)
+                else:
+                    sys.modules[name] = value
+        self.assertIn("no certified", str(ctx.exception))
+        self.assertEqual(stdout.getvalue(), "")
+
     def test_valid_run_still_reports(self):
         with tempfile.TemporaryDirectory() as d:
             hit = Path(d) / "hit.txt"
