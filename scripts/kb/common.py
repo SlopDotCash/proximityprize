@@ -118,18 +118,25 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             # every following entry.
             body_start = i
             depth = 0
+            closed = False
             while i < len(text):
                 if text[i] == "{":
                     depth += 1
                 elif text[i] == "}":
                     if closer == "}" and depth == 0:
                         i += 1
+                        closed = True
                         break
                     depth = max(0, depth - 1)
                 elif text[i] == closer and depth == 0:
                     i += 1
+                    closed = True
                     break
                 i += 1
+            if not closed:
+                # A truncated directive would otherwise swallow every
+                # following entry into its body and drop them silently.
+                raise ValueError(f"Unterminated BibTeX @{entry_type} block")
             if entry_type == "string":
                 macros.update(parse_bib_fields(text[body_start : i - 1], macros))
             continue
@@ -138,7 +145,7 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             i += 1
         key = text[key_start:i].strip()
         if i >= len(text):
-            break
+            raise ValueError(f"Unterminated BibTeX entry: {key or '<missing key>'}")
         if text[i] == closer:
             # A fieldless entry (@misc{key}) ends here; scanning on for a
             # comma would swallow the following entry into a bogus key.
@@ -166,6 +173,12 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
                     quote_depth -= 1
                 elif char == '"' and not quote_depth:
                     in_quote = False
+            elif (char == "@" and brace_depth == 0 and prev in ("", "\n")
+                    and re.match(r"@[A-Za-z][A-Za-z0-9_-]*\s*[{(]", text[i:])):
+                # A new entry at top level means this entry never closed;
+                # scanning on would swallow it into this entry's body.
+                raise ValueError(
+                    f"Unterminated BibTeX entry: {key or '<missing key>'}")
             elif char == '"' and prev != "\\" and brace_depth == 0:
                 # Only a top-level quote opens a quoted value; quotes inside
                 # a braced value are literal text.
@@ -182,9 +195,14 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
                 elif char == closer and brace_depth == 0:
                     break
             i += 1
+        if i >= len(text):
+            # EOF before the closing delimiter: the entry is truncated
+            # (and a missing close mid-file swallows the next entry into
+            # this body), so cataloguing it would export wrong fields
+            # and silently drop the swallowed entry.
+            raise ValueError(f"Unterminated BibTeX entry: {key or '<missing key>'}")
         body = text[body_start:i]
-        if i < len(text):
-            i += 1
+        i += 1
         fields = parse_bib_fields(body, macros)
         if key:
             entries.append(BibEntry(key=key, entry_type=entry_type, fields=fields))
