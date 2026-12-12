@@ -1114,7 +1114,12 @@ def parse_file(path: Path, root: Path) -> list[dict]:
     namespace/section frame so that each declaration records the section
     variables in scope (see `included_section_entries`).
     """
-    text = path.read_text(encoding="utf-8", errors="replace")
+    # Strict decoding: errors="replace" would mangle a declaration name or
+    # its `Prop` result and silently drop the residual from the census.
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as error:
+        raise ValueError(f"{path}: not valid UTF-8 ({error})") from error
     code = unicode_connectives(strip_comments(text, mask_literals=True))
     lines = code.splitlines(keepends=True)
 
@@ -1260,6 +1265,16 @@ def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
             ("ArkLib", "Research"), ("ArkLib", "Tests"),
         }:
             continue
+        # A non-UTF-8 filename arrives with surrogate escapes; it cannot be
+        # written to the JSON/wiki outputs, so fail before any output is
+        # truncated instead of crashing in the writer.
+        try:
+            f.relative_to(root).as_posix().encode("utf-8")
+        except UnicodeEncodeError as error:
+            shown = f.as_posix().encode(
+                "utf-8", "backslashreplace").decode("utf-8")
+            raise ValueError(
+                f"{shown}: filename is not valid UTF-8") from error
         all_decls.extend(parse_file(f, root))
 
     residuals: list[dict] = []
@@ -2063,7 +2078,11 @@ def main() -> int:
     root = args.root.expanduser().resolve()
     out_path = args.out or root / "scripts" / "residual_census.json"
 
-    all_decls, residuals, near_misses = collect(root)
+    try:
+        all_decls, residuals, near_misses = collect(root)
+    except ValueError as error:
+        print(f"residual census: {error}", file=sys.stderr)
+        return 2
     find_providers(all_decls, residuals)
     residuals.sort(key=lambda r: (r["file"], r["line"]))
     near_misses.sort(key=lambda r: (r["file"], r["line"]))
