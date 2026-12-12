@@ -6,6 +6,8 @@ parses to Python `True`, and `bool` subclasses `int` (`True == 1`), so a
 plain `==` comparison would silently treat a malformed table as schema 1.
 """
 
+import contextlib
+import io
 import json
 import sys
 import tempfile
@@ -102,7 +104,7 @@ class UpdateMissingLogTests(unittest.TestCase):
             root = Path(directory)
             table = root / "arklib-module-times.json"
             before = json.dumps(
-                {"schema_version": 1, "commit": "old", "modules": {}}
+                {"schema_version": 1, "commit": "a" * 40, "modules": {}}
             )
             table.write_text(before, encoding="utf-8")
             present = root / "present.log"
@@ -114,16 +116,18 @@ class UpdateMissingLogTests(unittest.TestCase):
                 "update",
                 str(table),
                 "--commit",
-                "abc",
+                "b" * 40,
                 str(present),
                 str(missing),
             ]
+            error = io.StringIO()
             try:
-                with self.assertRaises(SystemExit) as raised:
+                with contextlib.redirect_stderr(error), self.assertRaises(SystemExit) as raised:
                     module_times.main()
             finally:
                 sys.argv = argv
             self.assertNotEqual(raised.exception.code, 0)
+            self.assertIn(f"build log not found: {missing}", error.getvalue())
             self.assertEqual(table.read_text(encoding="utf-8"), before)
 
 

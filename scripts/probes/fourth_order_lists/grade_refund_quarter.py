@@ -14,8 +14,8 @@ else:
 prior, st, tq, qt, gr = bp.prior, bp.st, bp.tq, bp.qt, bp.gr
 N, K, D, L, M, ELL = bp.N, bp.K, bp.D, bp.L, bp.M, bp.ELL
 
-PRIMARY = (2365, 2321, 4146, 399, 11306)
-a = 474081489
+PRIMARY = (2365, 2325, 4146, 401, 11306)
+a = 474080854
 gam = a - D + 4
 v = 1766149
 m = 12 * M
@@ -35,50 +35,50 @@ config = {
     (14, 3): (8, 13, 11500000, 1550000, 225000),
 }
 orders = {
-    (11, 2): [(7721838778, 8460036271, 54622, 0, 932207)],
-    (12, 1): [(6916532413, 7386294454, 48738, 0, 735200)],
+    (11, 2): [(7721838143, 8460035636, 54622, 0, 932207)],
+    (12, 1): [(6916531778, 7386293819, 48738, 0, 735200)],
     (12, 2): [
-        (6703096958, 6907450762, 107622, 0, 1544873),
-        (6907450762, 7111804567, 107401, 0, 1587996),
-        (7111804567, 7520512177, 103032, 0, 1590015),
+        (6703096323, 6907450127, 107622, 0, 1544873),
+        (6907450127, 7111803932, 107401, 0, 1587996),
+        (7111803932, 7520511542, 103032, 0, 1590015),
     ],
     (12, 3): [
-        (5037484228, 5524023484, 75679, 25126, 839652),
-        (5524023484, 6010562741, 73823, 23880, 894906),
-        (6010562741, 6497101998, 69547, 10078, 916090),
-        (6497101998, 6983641255, 66273, 0, 942251),
+        (5037483593, 5524022849, 75679, 25126, 839652),
+        (5524022849, 6010562106, 73823, 23880, 894906),
+        (6010562106, 6497101363, 69547, 10078, 916090),
+        (6497101363, 6983640620, 66273, 0, 942251),
     ],
     (13, 1): [
-        (5574355138, 5649852608, 92931, 0, 1100100),
-        (5649852608, 5725350079, 92931, 0, 1114900),
-        (5725350079, 5876345021, 90584, 0, 1108381),
-        (5876345021, 6178334905, 90346, 0, 1148631),
+        (5574354503, 5649851973, 92931, 0, 1100100),
+        (5649851973, 5725349444, 92931, 0, 1114900),
+        (5725349444, 5876344386, 90584, 0, 1108381),
+        (5876344386, 6178334270, 90346, 0, 1148631),
     ],
     (13, 2): [
-        (3426871498, 4097960128, 88105, 0, 699219),
-        (4097960128, 4769048758, 82337, 0, 769996),
-        (4769048758, 5104593073, 79748, 0, 830449),
-        (5104593073, 5272365230, 77340, 0, 846429),
-        (5272365230, 5440137388, 75836, 0, 856806),
-        (5440137388, 5607909545, 75802, 0, 883247),
-        (5607909545, 5691795624, 74368, 0, 886277),
-        (5691795624, 5775681703, 72038, 0, 871256),
-        (5775681703, 6111226018, 72017, 0, 902859),
+        (3426870863, 4097959493, 88105, 0, 699219),
+        (4097959493, 4769048123, 82337, 0, 769996),
+        (4769048123, 5104592438, 79748, 0, 830449),
+        (5104592438, 5272364595, 77340, 0, 846429),
+        (5272364595, 5440136753, 75836, 0, 856806),
+        (5440136753, 5607908910, 75802, 0, 883247),
+        (5607908910, 5691794989, 74368, 0, 886277),
+        (5691794989, 5775681068, 72038, 0, 871256),
+        (5775681068, 6111225383, 72017, 0, 902859),
     ],
     (13, 3): [
-        (2621565133, 3393317057, 80831, 0, 512768),
-        (3393317057, 4165068982, 76861, 0, 612705),
-        (4165068982, 4936820906, 71734, 0, 688609),
-        (4936820906, 5708572831, 67386, 0, 756567),
+        (2621564498, 3393316422, 80831, 0, 512768),
+        (3393316422, 4165068347, 76861, 0, 612705),
+        (4165068347, 4936820271, 71734, 0, 688609),
+        (4936820271, 5708572196, 67386, 0, 756567),
     ],
-    (14, 1): [(3963742408, 4500613312, 50094, 0, 447194)],
-    (14, 2): [(2890000588, 4433504437, 59319, 0, 458172)],
-    (14, 3): [(2353129678, 4299286705, 70073, 0, 491639)],
+    (14, 1): [(3963741773, 4500612677, 50094, 0, 447194)],
+    (14, 2): [(2889999953, 4433503802, 59319, 0, 458172)],
+    (14, 3): [(2353129043, 4299286070, 70073, 0, 491639)],
 }
 limits = [(142, 80, 13), (67, 23, 5), (47, 16, 4)]
 stages = [
     ((600, 585, 1060, 98, 2893), ((68, 4, 1), (6, 24, 1))),
-    ((5050, 4923, 8919, 828, 24351), ((48, 4, 1), (5, 17, 1))),
+    ((5150, 5020, 9096, 844, 24833), ((48, 4, 1), (5, 17, 1))),
     (
         (1000000, 980500, 1766149, 181000, 4822000),
         (
@@ -140,7 +140,7 @@ def width_loss(board, w, q, X, gamma, cutoff, stop=None):
 
 
 def check_job(key, spec, intervals, *, m=m, vv=vv, gam=gam, extra=0):
-    """Upper bound the initial rank by a quadratic and the terminal rank from below by lines."""
+    """Use rank bounds except at contact twelve on selected weight-thirteen intervals."""
     w, q = key
     lo, hi, W, c, J = spec
     board = m, W, vv, c, W
@@ -184,11 +184,30 @@ def check_job(key, spec, intervals, *, m=m, vv=vv, gam=gam, extra=0):
 
         free = min(global_bound(left), global_bound(right))
 
-        def local(g, I=I, b=b, r3=r3):
+        def local(g, I=I, b=b, r3=r3, right=right, free=free):
             delta = I - b * g + r3 * (g >= 15)
             assert 0 < m + delta < tq.BUDGET
             tail = max([0] + [y + (m + delta - J * g - x) * s for x, y, s in lines])
-            return tail - slope * delta - count * delta * (delta - 1) // 2
+            bound = tail - slope * delta - count * delta * (delta - 1) // 2
+            if key in ((13, 1), (13, 2)) and right < 21 * D + gam and g == 12:
+                # X >= d*D + gam forces d <= 20 throughout this interval.
+                # The global term already includes -N*R(m), so add R(m) back.
+                y = m + delta
+                source = R(y, W, vv, c, 0)
+                terminal = R(y - J * g, capW, vv - 20 * J, capC, 0)
+                value = terminal - source + r
+                assert value >= bound
+                print(
+                    "contact twelve",
+                    y,
+                    y - J * g,
+                    source,
+                    terminal,
+                    "old floor",
+                    (free + N * bound) // T,
+                )
+                return value
+            return bound
 
         worst, g = min((local(g), g) for g in range(hi + w + 1))
         floor = (free + N * worst) // T
@@ -198,6 +217,8 @@ def check_job(key, spec, intervals, *, m=m, vv=vv, gam=gam, extra=0):
     full = (initial - width_loss(board, w, q, start, gam, m * a)) // T
     print("joint group", key, "full", full, "min stopped", min(margins), flush=True)
     assert full > 0
+    if key in ((13, 1), (13, 2)):
+        assert min(margins) == (11 if q == 1 else 79)
 
 
 FRESH = {(d, w, q) for (w, q), (l, h, *_) in config.items() for d in range(l, h + 1)}
@@ -234,11 +255,16 @@ def start():
         [r["weakest"] for r in rep["auxiliary"]],
     )
     assert rep["limits"][:3] == limits
-    assert rep["primary"]["margin"] == 189679316760734808
+    assert [row["weakest"][0] for row in rep["auxiliary"]] == [
+        8843228686076100215,
+        33474881937757145195364,
+        1044,
+    ]
+    assert rep["primary"]["margin"] == 517617764507930301221
     assert special <= set(cells)
     dm, wm, qm = map(max, zip(*cells))
     guards = tq.pc.guards(PRIMARY[2], PRIMARY[1], ELL, dm, range(wm + 1))
-    assert guards == 87828
+    assert guards == 88008
     print(
         "cells",
         len(cells),
@@ -325,7 +351,7 @@ def adjusted(d, w):
         check_job(
             (12, 2),
             (17, 17, 975000, 165000, 20000),
-            [(4748948773, 4950275362, 7131, 0, 72946)],
+            [(4748948138, 4950274727, 7131, 0, 72946)],
             m=M,
             vv=v,
             gam=gam - U,
@@ -381,7 +407,7 @@ def population(cells):
         rows.append((ceil(outside + cost), cell, label))
     for label in sorted({r[2] for r in rows}):
         print("max", max(r for r in rows if r[2] == label))
-    assert max(rows)[0] == 154013750792911155244084511924577147212 < tq.BUDGET
+    assert max(rows)[0] == 154014021916025103658385825335619508633 < tq.BUDGET
     print(
         "max",
         max(rows),
@@ -529,8 +555,9 @@ def control():
             (val + mark) // (m * z),
         )
         assert (val // (m * z), (val + mark) // (m * z)) == (
-            (-1831, 911) if e == 0 else (9106, 11848)
+            (-2134, 608) if e == 0 else (8801, 11543)
         )
+    assert mark == 19279465964607119786794180746323621974991822
     print("refund", mark, "normalized", mark // (m * z))
     print("A gamma cutoff", a, gam, PRIMARY[0] * a - 28 * gam)
     print("stops", sum(map(len, orders.values())))
@@ -568,12 +595,12 @@ def certificate():
     previous = (
         (PRIMARY[0] * (a - 1) - (ELL - 1) * (gam - 1)) * (z - 1) - D * p + u - N * r
     )
-    assert previous == -183799502857646829
+    assert previous == 517241815302176253935
     population(cells)
     for key, spec in config.items():
         check_job(key, spec, orders[key], extra=EXTRA if key == (12, 2) else 0)
     worst = graded()
-    assert worst == (911, 14, 65, 65)
+    assert worst == (608, 14, 65, 65)
     print("minimum graded, agreements, safe, first failure", worst, a, N - a, N + 1 - a)
 
 

@@ -1,5 +1,68 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Slack in a resultant bound and in a pole construction
+
+In the [eliminant weight calculation](compressed-eliminant.md#sharing-two-degree-budgets)
+the least pointwise last-degree price is too low to substitute the
+upper bound on the last degree. The aggregate coefficient would be
+negative. Raising that price to four times the excess price gives
+the verified weight cap 45,073. On the construction side, pooling
+different path profiles and freely changing the two exceptional
+fibres [cannot improve](quotient-escape.md) the BLS pole example
+within the stated family.
+
+## 2026-12-12 · Two limits on the signed half-rate schedule
+
+At $A=723130000$, using the rule in [the signed test](signed-half.md)
+without changing the supports gives normalized floors of $-11934$
+at $(d,w,q,\mu,g)=(17,8,1,59,12)$ and $-2959$ at $(9,9,2,45,8)$.
+Both rows pass at $A=723145000$. A further gain using these cuts
+requires changing the estimates or supports for both branches.
+
+## 2026-12-12 · Rank sequences without actual hits
+
+The [full-span example](hermite-hilbert-obstruction.md) passes
+the six half-rate rank tests although no centre gives even two
+hits per trajectory. Keeping [the individual hit polynomials](hit-polynomial-rank.md)
+in the determinant rules out the proposed quadratic explanation at
+722,000,000 agreements. Separately, the omitted-region formula for
+[tilted supports](tilted-sixteenth.md) fails without its guard. The
+small substitution matrix has rank 175 instead of the predicted 191.
+
+## 2026-12-12 · Reusing a tangent degree at distinct roots
+
+A fixed direction can occur in several different fibres of a moving
+space. Charging a single allowance for all its appearances in the
+individual root count lacks justification, since those are different
+specializations. [Polynomial frames](moving-conormals.md) instead
+charge the degree of a nonzero coefficient in the normal directions.
+[Varying the nodes](moving-secants.md) improves the excluded orders
+further. At quarter rate a separate polynomial rank estimate has
+floor $-332$ in the critical linear interval. The [exact local
+ranks](grade-refund-quarter.md) give $11$.
+## 2026-12-12 · Concentrating a product of inverse probabilities
+
+An attempted separation of a divisor coefficient sampled an exponent
+vector with probability proportional to $\prod_i(1+j_i)^{-2}$ and
+charged the reciprocal to one coordinate. For a two-coordinate vector
+$(J,J)$ this charges order $(1+J)^4$ against an individual budget of
+order $(1+J)^2$. A bounded local coefficient need not decay. For
+example the second difference of $(-1)^{\lfloor n/2\rfloor}$ at
+$n=2J$ has absolute value two. The
+[global divisor list proof](paley-divisor-lists.md) eliminates the
+random separation by enumerating only full prime powers from a
+short common list outside the twist support.
+
+## 2026-12-12 · Extending the four-value test by one more fiber
+
+The [tangent test](half-branch-escape.md) has two free choices of index
+over five target values. Charging both at index two gains at most
+$d-1$ orders, while the fifth target has already added $d$ to the
+degree. More generally the accompanying probe gives five integer
+fiber profiles that spend the full ramification budget and pass all
+the prescribed-index tests on subsets of three to five values.
+This refutes the deduction from the counts alone. It does not
+construct a cover with those profiles.
 ## 2026-12-12 · Pricing excluded monomials
 
 For the degree-24 quadratic at 474,081,489 quarter-rate agreements,

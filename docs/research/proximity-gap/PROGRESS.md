@@ -39,6 +39,86 @@ sum estimates alone leave room for the exceptional identity.
 all nonempty proper subproducts of the new signs. The full product
 recovers the original discrepancy.
 
+**2026-12-12 · Projection and the residual fourth-order population.**
+At 722,000,000 half-rate agreements a [single lower-order equation](compressed-eliminant.md)
+captures one alternative. Its solutions and the other
+[exceptional populations](eliminant-population.md) use less than 5%
+of the minimum sponsor budget. An overflow forces a single regular
+fourth-order factor with more than $2.95\cdot10^{37}$ residual
+solutions. Lean checks the eliminant prices and aggregation from
+degree estimates. [Moving tangent spaces](varying-secants.md) give
+order obstructions at all four rates. The [half-rate quotient](quotient-escape.md)
+has exact optima at three primes in its specified family. The
+unrestricted first-failure intervals are unchanged.
+
+**2026-12-12 · Signed cuts at half rate.**
+For $n=2^{30}$, any injective grid over a prime field $p\ge P_{\rm BLS}$
+and every positive width, [signed quotient cuts](signed-half.md)
+and [a tighter local slope bound](weighted-curvature.md) raise the
+written first-failure floor by 25,000 to **350,596,825**.
+All 161 linear and 218 quadratic comparisons pass at 723,145,000
+agreements. The exact threshold and formal proof remain open.
+
+**2026-12-12 · Degree layers and signed quotients.**
+The [sixteenth-rate tilted support](tilted-sixteenth.md) increases
+the written first-failure floor to 869,444,372 for $n=2^{30}$ on all
+injective prime-field grids with $p\ge P_{\rm BLS}$ and positive width.
+At half rate [counting degree layers](hermite-layers.md) reduces the
+common-factor caps from $(82,46,10)$ to $(60,24,6)$ for all
+height-bounded multiplicity-40 list equations at the stated cutoff.
+Lean checks the degree accounting and final numerical implications.
+The full threshold and end-to-end Lean proof remain open.
+
+**2026-12-12 · Signed cancellation past the correction threshold.**
+The [global divisor list argument](paley-divisor-lists.md) uses
+truncated Vojta and Dirichlet nonvanishing at the specified prime.
+For arbitrary fixed lifts, a polynomial-degree field and a fixed
+twist, it bounds the signed four-cycle contribution for every
+fixed squarefree correction exponent below $24/5$. The counting
+threshold is $4$. Longer cycles give restricted equidistribution.
+The [finite Lean file](../../../ArkLib/Research/ProximityGap/Frontier/PaleyDivisorLists.lean)
+checks the inversion and exponent arithmetic. The geometric and
+analytic argument is written and conditional. Large corrections
+still leave the unrestricted Paley problem open.
+
+**2026-12-12 · One quotient for three local degrees.**
+The [shared tangent quotient](half-slope-quotient.md) raises the
+half-successor requirement outside four values to **29,826,145**
+ramification units per triangle. Its discriminant argument rules out a
+common quadratic identity. The written proof leaves the case of
+dispersed ramification open. Lean checks algebra and counting steps.
+
+**2026-12-12 · Moving spaces in list interpolation.**
+The [secant proof](moving-secants.md) excludes simultaneous contact
+equations of every multiplicity through orders 51, 90, 126 and 279
+on explicit words on the dyadic sponsor grid. Lean checks the final
+elimination and cutoff arithmetic given the geometric inputs.
+[Counting the actual list on fibres](fibre-difference-rank.md)
+forces rank at least two on 44 of 128 fibres for BLS half-rate
+overflow at 549,453,955 agreements. For all injective grids
+at $p\ge P_{\rm BLS}$ and positive width, the written first-failure
+floors increase to [599,660,971 at quarter](grade-refund-quarter.md)
+and [763,069,667 at eighth](hermite-eighth.md).
+The exact crossings remain open.
+
+**2026-12-12 · Exact sizes and a limit on reallocating sites.**
+The [quarter-rate selections](quarter-locator-reweighting.md) give
+1,074,017,513 and 2,147,714,487 distinct words at the same error
+counts. Both minimum gains are optimal even after redistributing
+sites and keeping any over-budget subfamily of those selections.
+The new counts use all triple and quadruple overlaps. The
+[Lean argument](../../../ArkLib/Research/ProximityGap/Frontier/QuarterExactUnion.lean)
+checks the identities and allocation bound given the finite census
+and exclusivity assumptions. The full list thresholds remain open.
+
+**2026-12-12 · Ramification outside four target values.**
+At the first-prime half-rate successor, every required triangle pencil
+has [at least five branch values](half-branch-escape.md). At least
+25,565,277 units of ramification lie outside any four values, and
+their fibers contain at least 156,587,343 unramified sites. The proof
+is written with Lean checks of coefficient and counting steps.
+The case of many distinct branch values remains open.
+
 **2026-12-12 · A degree-24 comparison at quarter rate.**
 Counting the [omitted ordinate powers](grade-refund-quarter.md)
 raises the written first-failure lower bound to 599,660,336

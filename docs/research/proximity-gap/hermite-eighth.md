@@ -3,15 +3,15 @@
 For $n=2^{30}$ and $k=2^{27}$, on every injective evaluation grid
 over a prime field $p\ge P_{\rm BLS}$, at any positive interleaving
 width and any one centre, at most $\lfloor p/2^{128}\rfloor$ messages
-have at least **310,672,159 agreements**. Thus **763,069,665 errors**
-are safe and first failure is at least **763,069,666**. This gains
-421 errors over [pricing initial contact](refined-eighth.md). The
+have at least **310,672,158 agreements**. Thus **763,069,666 errors**
+are safe and first failure is at least **763,069,667**. This gains
+422 errors over [pricing initial contact](refined-eighth.md). The
 argument is a computer-assisted written proof. An exact first failure
 and an end-to-end Lean proof remain open.
 
 ## Which multiplicity survives
 
-Set $A=310672159$, $D=k-1$ and $\gamma=A-D+4=176454436$.
+Set $A=310672158$, $D=k-1$ and $\gamma=A-D+4=176454435$.
 Pack the rows as in [the previous proof](refined-eighth.md) and mark
 exactly $A$ hits on each message. Assume the list is nonempty.
 For slots $Y_0,\ldots,Y_4$ use caps $W,v,c,X$ on derivative weight,
@@ -36,9 +36,9 @@ with an independent rank specialization at 100003.
 | $L_0=1+\lfloor C_* /(Z-1)\rfloor$ | 743062429967 |
 
 The Hermite penalty is $\frac56(\ell-1)\gamma=25\gamma$. At the
-cutoff $mA-25\gamma$ the rank theorem gives at least 2,417,493,520
+cutoff $mA-25\gamma$ the rank theorem gives at least 2,415,812,284
 independent equations. Use its smaller strict discounted cutoff
-$L_0$, which leaves $mA-25\gamma-L_0=3423687>0$. We have at least
+$L_0$, which leaves $mA-25\gamma-L_0=3421306>0$. We have at least
 two equations independent over the rational function field, with
 free contact $m$ everywhere and multiplicity 31 on the actual jets.
 
@@ -53,7 +53,7 @@ uses 31. Its compressed caps before subtraction are $(356,187)$.
 On a solved regular factor $H$, [contact division](contact-division.md)
 under the hypothesis $\sigma_E(H)\le\Delta_*(H)+4$ gives a coprime
 cofactor of multiplicity at least 26, since the minimum exponent is
-at most $v$ and $mA-L_0-25\gamma-4v=3401555$ lies between zero and
+at most $v$ and $mA-L_0-25\gamma-4v=3399174$ lies between zero and
 $\gamma$. The population estimate below uses
 [differential cuts](sixteenth-cuts.md#the-charts-and-their-costs)
 on the regular deleted and retained factors, without assuming this
@@ -65,8 +65,8 @@ multiplicity.
 Use the two [Early and 27 Middle comparisons](refined-eighth.md#deletion-before-the-last-comparison)
 with unchanged supports, thresholds and refund rules at the new $A$.
 Early leaves $d\le84,w\le24,q\le6$ and has least margin
-$2282015856025847926074$ at $(7,25,1)$. Middle has least margin
-$77898530387216834984423357780561790349421830/19173961$ at $(33,17,4)$.
+$2281943176861871898611$ at $(7,25,1)$. Middle has least margin
+$538861230422011102466181660765075844484938035/134217727$ at $(33,17,4)$.
 Enumeration with $4q\le w\le4d$ gives 2,573 remaining triples,
 including the empty product and the same nine exceptions. For a
 reducible exceptional product retain a proper partition. For an
@@ -83,15 +83,15 @@ $(28,18,3)$ the endpoints in millions are $0,110,175,356$.
 
 | Triple | $E/10^6$ | Complete margin divided by $mZ$, rounded down |
 |---|---:|---:|
-| $(35,17,3)$ | 116 | 524 |
-| $(29,18,3)$ | 221 | 408 |
-| $(30,18,3)$ | 86 | 323 |
-| $(24,19,3)$ | 86 | 627 |
-| $(27,18,4)$ | 96 | 593 |
-| $(13,20,4)$ | 261 | 100 |
-| $(14,20,4)$ | 131 | 457 |
-| $(28,18,3)$ | 356 | 493 |
-| $(34,17,3)$ | 251 | 618 |
+| $(35,17,3)$ | 116 | 523 |
+| $(29,18,3)$ | 221 | 407 |
+| $(30,18,3)$ | 86 | 322 |
+| $(24,19,3)$ | 86 | 626 |
+| $(27,18,4)$ | 96 | 592 |
+| $(13,20,4)$ | 261 | 99 |
+| $(14,20,4)$ | 131 | 456 |
+| $(28,18,3)$ | 356 | 492 |
+| $(34,17,3)$ | 251 | 617 |
 
 For $(34,17,3)$ use the 13 previous long slopes for actual positive
 degree $\mu=5,\ldots,17$. Start the long interval at zero for
@@ -103,7 +103,7 @@ $[0,20000000]$ with the following rows, all with $v=18560000$.
 | 12 | 9856000 | 1479000 | 8550000 | 14000 | 102466 |
 | 13 | 9856000 | 1479000 | 8500000 | 14000 | 102450 |
 | 14 | 9856000 | 1479000 | 8430000 | 14000 | 102428 |
-| 15 | 9864024 | 1479200 | 8308800 | 4000 | 108314 |
+| 15 | 9864024 | 1479200 | 8308800 | 3000 | 108900 |
 | 16 | 9856000 | 1479000 | 8090000 | 14000 | 102312 |
 | 17 | 9856000 | 1479000 | 8050000 | 14000 | 102246 |
 
@@ -112,7 +112,15 @@ $[0,20000000]$ with the following rows, all with $v=18560000$.
 Use the [signed comparison](refined-eighth.md#signed-comparison-with-a-variable-initial-order)
 with $B=dD-w+\gamma$, intercept $C$ as there, local order $g$
 and step-$j$ threshold $(C-(b+j)g)_+$. Keep the signed source prefix
-through $\min(v,\lfloor(mA+W)/D\rfloor)$ and the same width loss.
+through $\min(v,\lfloor(mA+W)/D\rfloor)$ and the same width loss,
+with one exception. For the short $\mu=15$ row choose the independent
+intercept $C=9659632$ and use the fixed source prefix through
+$\lfloor(CA-bB)/D\rfloor=18513264$ throughout the interval.
+The separant still gives $\sum g_a\le B+e$ on the same marked hits,
+so the sum of the thresholds is at least $CA-(b+j)(B+e)$.
+Each counted signed width is bounded above by its positive part,
+and each omitted width is nonnegative. This choice preserves an
+affine source bound even when some counted widths turn negative.
 At the terminal step use $L_J=CA-(b+J)(B+e)$ and caps
 $(W_J,v_J,c_J,X_J)$ from that comparison. Let $(Z_i,P_i,U_i)$
 count the terminal support through total degrees
@@ -138,10 +146,10 @@ $A$, using upper chords for the initial rank and lower integer
 secants for the terminal rank as before. At $g\ge\lceil C/b\rceil$
 both ranks vanish. It recounts both ranks for all six short rows at
 $g=15,16$ by triangular specialization 100003. The least certified
-margin divided by $mZ$ occurs at $\mu=15$, $C=9652523$, $g=15$:
+margin divided by $mZ$ occurs at $\mu=15$, $C=9659632$, $g=15$ and is
 $$
- \frac{16188715793084803243455809657469757379067383}
- {495188314707160955432032891001000056833920000}>0 .
+ \frac{6641167731015161753933663245610388506849908257}
+ {247594157353580477716016445500500028416960000000}>0 .
 $$
 At $A-1$ this fixed comparison with the same intercept and prefix
 fails at $g=15,16$. This only limits the certificate.
@@ -170,7 +178,7 @@ and add $4L_3^3\Phi(\max(d,w+1),w+1;d,w;18560000,9900000)$.
 All the auxiliary supports fit these caps. Only one final comparison
 is charged since $\mu,e$ are properties of the fixed factor.
 This already suffices, giving a maximum rounded count of
-151900366528734691365775202875285211029 at $(33,17,3)$.
+151900366529088705030743621170275108677 at $(33,17,3)$.
 
 For $(33,17,3)$ and $(23,19,3)$ we can also condition on the
 [actual initial weight](conditional-eighth.md#weight-left-for-words-outside-the-exceptional-product)
@@ -188,7 +196,7 @@ The additional 233,548 and 221,200 compression checks cover all
 these caps. Both maxima over the respective 348 and 207 cases have
 $t=u=w$. The overall maximum now comes from $(23,19,3)$, giving
 $$
- 151619384321737731790281923803867918422
+ 151619384321865149402462770534465543340
  <154095187621958656428822154526901524485
  \le\lfloor p/2^{128}\rfloor.
 $$
