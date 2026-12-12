@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Single-size Paley tests.**
+[One upper bound on the cubic score at a single size](paley-fixed-size.md)
+controls all larger rectangles in both prime classes. Lean also proves
+[deterministic compression of a biased cut](paley-threshold-compression.md).
+The [random-sign results](paley-fixed-support.md) and their
+[biased-sign extension](paley-heat-threshold.md) are written arguments.
+Uniform cancellation on the fixed-size sets remains open.
+
 **2026-12-12 · Capped third derivatives in Grand MCA.**
 [Capping the last exponent](mca-capped-rank.md) raises the written
 quarter-, eighth- and sixteenth-rate first-failure lower bounds to

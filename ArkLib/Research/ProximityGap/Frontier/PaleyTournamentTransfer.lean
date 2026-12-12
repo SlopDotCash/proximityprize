@@ -13,10 +13,12 @@ open Finset ProximityGap.PaleyDistinctPositive
 
 variable {p : ℕ} [Fact p.Prime]
 
-private def tournamentRect (S U : Finset (ZMod p)) : ℝ :=
+/-- The signed Paley sum on a rectangle. -/
+def tournamentRect (S U : Finset (ZMod p)) : ℝ :=
   ∑ i ∈ S, ∑ j ∈ U, (paley i j : ℝ)
 
-private theorem rect_skew (hp : p % 4 = 3) (S U : Finset (ZMod p)) :
+/-- The tournament rectangle changes sign on transposition. -/
+theorem tournament_rect_skew (hp : p % 4 = 3) (S U : Finset (ZMod p)) :
     tournamentRect S U = -tournamentRect U S := by
   have h : quadraticChar (ZMod p) (-1) = -1 := by
     rw [quadraticChar_neg_one_iff_not_isSquare, FiniteField.isSquare_neg_one_iff, ZMod.card, hp]
@@ -28,7 +30,8 @@ private theorem rect_skew (hp : p % 4 = 3) (S U : Finset (ZMod p)) :
   unfold paley
   rw [show i-j = -1 * (j-i) by ring, map_mul, h, neg_one_mul, Int.cast_neg]
 
-private theorem rect_split (hp : p % 4 = 3) (A B : Finset (ZMod p)) :
+/-- Split a rectangle into two sums of restricted rows. -/
+theorem tournament_rect_split (hp : p % 4 = 3) (A B : Finset (ZMod p)) :
     tournamentRect A B = tournamentRect A (A ∪ B) + tournamentRect (A \ B) A := by
   have hd : (A ∪ B) \ B = A \ B := by
     ext i
@@ -42,7 +45,7 @@ private theorem rect_split (hp : p % 4 = 3) (A B : Finset (ZMod p)) :
       (f := fun j => (paley i j : ℝ))
     rw [hd] at h
     exact h.symm
-  rw [e, rect_skew hp (A \ B) A]
+  rw [e, tournament_rect_skew hp (A \ B) A]
   ring
 
 private theorem row_subset_bound (hp : p % 4 = 3) {K : ℝ} (hk : 0 ≤ K)
@@ -86,7 +89,7 @@ theorem tournament_transfer (hp : p % 4 = 3) (A B : Finset (ZMod p))
   have h₁ := row_subset_bound hp hk (S:=A) subset_union_left (h (A ∪ B) Subset.rfl) hn
   have h₂ := row_subset_bound hp hk (S:=A \ B) sdiff_subset (h A subset_union_left) ha
   change |tournamentRect A B|^2 ≤ _
-  rw [sq_abs, rect_split hp]
+  rw [sq_abs, tournament_rect_split hp]
   linarith only [h₁,h₂,sq_nonneg (tournamentRect A (A ∪ B) - tournamentRect (A \ B) A)]
 
 #print axioms tournament_transfer

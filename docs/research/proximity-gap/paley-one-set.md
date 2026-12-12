@@ -41,8 +41,10 @@ statistic is at most $\epsilon$ on sizes from $L$ to $2m$, choose
 $K=\max(L,2m\epsilon)$. The bound for smaller sets follows from
 $|Z|\le1$ in the graph case and $Z\le1$ in the tournament case.
 This gives absolute mean at most $2(K+3)/m$ or at most
-$\sqrt{32(K+1)/m}$ respectively. The reduction to testing just one
-cardinality and the sharper constants below are written arguments.
+$\sqrt{32(K+1)/m}$ respectively. The [fixed-size argument](paley-fixed-size.md) now has Lean proofs of
+a graph bound with factor 12 and the tournament bound in (1) at $L=m$,
+both using just the positive tail. The other constants and reverse
+estimates below are written arguments.
 
 ## Bounds in both directions
 
