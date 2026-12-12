@@ -6,6 +6,7 @@ Uniform prediction: n^2 * (2W+1)/p (minus diagonal effects). Certificate needs
 max_b smallDiff(b) <= n^2*(2W/p)*O(1) + n*polylog(q).
 Measure max/mean/uniform over ALL cosets (coset-invariant per G80V), K near saddle.
 """
+import argparse
 import math
 
 def order(a, p):
@@ -43,6 +44,8 @@ def run(n, p):
     print(f"n={n} p={p} (beta={math.log(p)/math.log(n):.2f}) K={K} W={W}: "
           f"uniform={uni:.1f} mean={mean:.1f} max={mx} "
           f"max/uni={mx/uni:.2f} (max-uni)/n={((mx-uni)/n):.2f} n*log(q)={n*logq:.0f}")
+
+argparse.ArgumentParser(description=__doc__).parse_args()
 
 for (n, p) in [(16, 257), (16, 769), (16, 65537), (32, 1153), (32, 40961), (64, 264961+2880*0)]:
     # 264961 is the canonical r369 cell (n=64)
