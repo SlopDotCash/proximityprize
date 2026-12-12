@@ -6,11 +6,11 @@ import ArkLib.Research.ProximityGap.Frontier.PaddedDeepMca
 import ArkLib.Research.ProximityGap.Frontier.SmoothDomainMcaEquivalence
 import ArkLib.Research.ProximityGap.Frontier.SmoothPowerMcaDescent
 
-/-! # Padded MCA failures for field sizes up to 2^181
+/-! # Padded MCA failures over four field-size ranges
 
 Adapt the power projection of `SponsorPaddedDeepMca.failure`. A single spare candidate
 suffices for the divided difference when the quotient dimension is small and the field
-has at most 2^181 elements. This allows a quotient as short as 64 at half rate.
+has at most 2^223 elements. This allows a quotient as short as 64 at half rate.
 -/
 
 set_option autoImplicit false
@@ -24,13 +24,13 @@ variable {J I F : Type} [Field F] [DecidableEq F] [Fintype F] [Fintype J] [Finty
 
 /-- The field has enough evaluation points to separate a list of size just one
 above the budget. The strict inequality also covers a zero budget. -/
-theorem room {q h j : ℕ} (hj : j ≤ 32) (hh : h ≤ 256) (hq : h < q) (limit : q ≤ 2^181) :
+theorem room {q h j : ℕ} (hj : j ≤ 32) (hh : h ≤ 256) (hq : h < q) (limit : q ≤ 2^223) :
     let B := q / 2^128
     j * (B+1).choose 2 < (q-h) * (B+1-B) := by
   intro B
   have hB : B * 2^128 ≤ q := Nat.div_mul_le_self _ _
   rw [show B+1-B = 1 by omega, Nat.mul_one, Nat.choose_two_right, Nat.add_sub_cancel]
-  have hb : (B+1) * B ≤ (2^53+1) * B := Nat.mul_le_mul_right B (by omega)
+  have hb : (B+1) * B ≤ (2^95+1) * B := Nat.mul_le_mul_right B (by omega)
   have hj' := Nat.mul_le_mul_right ((B+1) * B / 2) hj
   omega
 
@@ -39,7 +39,7 @@ The count `A` is a strict lower bound for a list before reserving one fiber. -/
 theorem failure_of_count [Nonempty I] (D : I ↪ F) [ReedSolomon.Smooth D]
     {m h j A k : ℕ} (hm : 0 < m) (hj : 0 < j) (hshort : j ≤ 32) (hh : h ≤ 256)
     (ht : j+2 < h) (hn : Fintype.card I = m*h) (hp : ∃ b : ℕ, h = 2^b)
-    (lo : j*m ≤ k) (hi : k < (j+2)*m) (limit : Fintype.card F ≤ 2^181)
+    (lo : j*m ≤ k) (hi : k < (j+2)*m) (limit : Fintype.card F ≤ 2^223)
     (count : h*A < h.choose (j+2))
     (keep : h*(Fintype.card F / 2^128) < (A+1)*(h-(j+2)))
     (width : ℕ) [NeZero width] :
@@ -87,10 +87,17 @@ def dim : Fin 4 → ℕ := ![32,32,16,16]
 /-- First-failure upper bounds at block length 2^30. -/
 def ceiling : Fin 4 → ℕ := ![486539265,780140545,914358273,994050049]
 
-/-- All four sponsor dimensions, all smooth domains and every positive width.
-No primality, prime count or exceptional set is needed in this field range. -/
-theorem production_band (D : Fin (2^30) ↪ F) [ReedSolomon.Smooth D]
-    (limit : Fintype.card F ≤ 2^181) (i : Fin 4) {k : ℕ}
+/-- Field-size exponents supported by the four quotient counts. -/
+def fieldExponent : Fin 4 → ℕ := ![181,223,192,210]
+
+/-- Each rate-specific estimate includes the common window. -/
+theorem covers_window (i : Fin 4) : 2^181 ≤ (2:ℕ)^fieldExponent i := by
+  fin_cases i <;> decide
+
+/-- Use the whole product-fiber count at each rate. The admissible dimension
+interval is measured before rounding the number of bad challenges. -/
+theorem production_by_rate (D : Fin (2^30) ↪ F) [ReedSolomon.Smooth D]
+    (i : Fin 4) (limit : Fintype.card F ≤ 2^fieldExponent i) {k : ℕ}
     (lo : prizeDimension (ι := Fin (2^30)) i ≤ k) (hi : k < (dim i+2)*(2^30 / base i))
     (width : ℕ) [NeZero width] :
     ((prizeThreshold : ℝ≥0) : ℝ≥0∞) < epsMCA (F := F)
@@ -104,15 +111,34 @@ theorem production_band (D : Fin (2^30) ↪ F) [ReedSolomon.Smooth D]
   have he : ceiling i = (base i-(dim i+3))*m+1 := by unfold m; fin_cases i <;> decide
   rw [hd] at lo
   rw [he]
-  refine failure_of_count D (m := m) (h := base i) (j := dim i) (A := 20000000000000000)
+  let A := ((base i).choose (dim i+2) - 1) / base i
+  have bound : Fintype.card F ≤ 2^223 :=
+    limit.trans (by fin_cases i <;> decide)
+  refine failure_of_count D (m := m) (h := base i) (j := dim i) (A := A)
     (by unfold m; fin_cases i <;> decide)
     (by fin_cases i <;> decide) (by fin_cases i <;> decide) (by fin_cases i <;> decide)
     (by fin_cases i <;> decide) (by rw [Fintype.card_fin]; unfold m; fin_cases i <;> decide)
-    ⟨![6,7,7,8] i, by fin_cases i <;> decide⟩ lo hi limit ?_ ?_ width
-  · rw [Nat.choose_eq_descFactorial_div_factorial]
+    ⟨![6,7,7,8] i, by fin_cases i <;> decide⟩ lo hi bound ?_ ?_ width
+  · unfold A
+    rw [Nat.choose_eq_descFactorial_div_factorial]
     fin_cases i <;> decide
-  · apply (Nat.mul_le_mul_left _ (show Fintype.card F / 2^128 ≤ 2^53 by omega)).trans_lt
+  · have hB : Fintype.card F / 2^128 ≤ 2^fieldExponent i / 2^128 :=
+      Nat.div_le_div_right limit
+    apply (Nat.mul_le_mul_left _ hB).trans_lt
+    unfold A
+    rw [Nat.choose_eq_descFactorial_div_factorial]
     fin_cases i <;> decide
+
+/-- All four sponsor dimensions, all smooth domains and every positive width.
+No primality, prime count or exceptional set is needed in this field range. -/
+theorem production_band (D : Fin (2^30) ↪ F) [ReedSolomon.Smooth D]
+    (limit : Fintype.card F ≤ 2^181) (i : Fin 4) {k : ℕ}
+    (lo : prizeDimension (ι := Fin (2^30)) i ≤ k) (hi : k < (dim i+2)*(2^30 / base i))
+    (width : ℕ) [NeZero width] :
+    ((prizeThreshold : ℝ≥0) : ℝ≥0∞) < epsMCA (F := F)
+      ((ReedSolomon.code D k :
+        Set (Fin (2^30) → F)) ^⋈ (Fin width)) (gridPt (ι := Fin (2^30)) (ceiling i)) :=
+  production_by_rate D i (limit.trans (covers_window i)) lo hi width
 
 /-- Specialize to the exact four prize dimensions. -/
 theorem production (D : Fin (2^30) ↪ F) [ReedSolomon.Smooth D]
@@ -124,6 +150,7 @@ theorem production (D : Fin (2^30) ↪ F) [ReedSolomon.Smooth D]
   rw [prizeDimension, Fintype.card_fin]
   fin_cases i <;> decide
 
+#print axioms production_by_rate
 #print axioms production_band
 #print axioms room
 #print axioms failure_of_count
