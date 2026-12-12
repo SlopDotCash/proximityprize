@@ -565,6 +565,21 @@ neighbors by cross-ratio height gives a [24-label configuration](paley-marked-pa
 that separates genuine four-site events from repetitions. A large
 bias would survive both exclusions.
 
+### 84. Let the paths get longer
+
+**Proposal.** Pick a time scale where a stationary random walk
+gains little conditional entropy. This makes the interior of a path
+unlikely to meet a short list chosen from its endpoints. Route a
+subdivision through disjoint labels and place its core at a window
+of maximum cross-ratio height.
+
+**Outcome.** The [routed witness](paley-walk-witness.md) nearly
+squares the saving on four distinct labels. It also rules out a
+large class of explanations with arbitrary multiplicative vertex
+factors. The argument sees a bounded kernel of rational classes
+becoming squares in a single field. A modular square at the
+given prime carries no such constraint.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

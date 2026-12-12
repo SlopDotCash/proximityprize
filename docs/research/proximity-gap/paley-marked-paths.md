@@ -13,6 +13,11 @@ We assume the same rational truncated Vojta inequality. This proof
 uses a fixed graph with only 24 labels. It illustrates the role of
 heights in choosing an incidence pattern.
 
+A [longer path construction](paley-walk-witness.md) strengthens (1)
+to $O(m^{-2+\eta})$ for any fixed $\eta>0$, upon further restriction.
+The argument here keeps the witness size fixed as the exponent
+approaches $1/9$.
+
 ## The graph
 
 Use disjoint row pairs $R_1,R_2,R_3,T_1,T_2$ and disjoint column

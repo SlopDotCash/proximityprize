@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Paley cycles through a reversible walk.**
+The [walk construction](paley-walk-witness.md) gives a conditional
+$O(m^{-2+\eta})$ bound on four-distinct-label square tests on
+a bias-preserving restriction, for any fixed $\eta>0$. It permits
+arbitrary slot factors over a common polynomial-degree field. For
+larger balanced even grids the leading term is explained by paired
+samples. Lean checks eight finite estimates. The arithmetic argument
+uses rational truncated Vojta. Cancellation on the complement of
+these tests remains open.
+
 **2026-12-12 · Repriced half-rate supports and contact losses.**
 The [combined arithmetic](repriced-half.md) raises the written
 half-rate first-failure floor by 36,933 to **350,633,758** at
