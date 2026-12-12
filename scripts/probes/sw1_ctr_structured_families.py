@@ -963,6 +963,8 @@ def write_witness(n, k, a, p, rng, path, max_pairs=None):
     res = run_cell(n, k, a, p, rng, max_pairs=max_pairs, do_hill=True)
     b = res["best"]
     E = res["E"]
+    if b is None:
+        raise SystemExit("no witness found for this cell")
     wit = E.bad_list_with_witness(b["u0"], b["pk"])
     with open(path, "w") as f:
         f.write(f"# SW1-CTR witness  n={n} k={k} a={a} p={p}  omega={E.om} (mu_n = omega^i)\n")
@@ -983,16 +985,16 @@ def write_witness(n, k, a, p, rng, path, max_pairs=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["selftest", "cell", "sweep", "hill", "witness"])
-    ap.add_argument("--n", type=int, default=16)
-    ap.add_argument("--k", type=int, default=4)
-    ap.add_argument("--a", type=int, default=7)
-    ap.add_argument("--p", type=int, default=65537)
+    ap.add_argument("--n", type=int)
+    ap.add_argument("--k", type=int)
+    ap.add_argument("--a", type=int)
+    ap.add_argument("--p", type=int)
     ap.add_argument("--pmin", type=int, default=None, help="min octave exponent")
     ap.add_argument("--pmax", type=int, default=None, help="max octave exponent")
     ap.add_argument("--per", type=int, default=None, help="primes per octave")
     ap.add_argument("--max-pairs", type=int, default=None)
     ap.add_argument("--hill-evals", type=int, default=None)
-    ap.add_argument("--seed", type=int, default=2026)
+    ap.add_argument("--seed", type=int)
     ap.add_argument("--out", type=str, default=None)
     args = ap.parse_args()
     # Refuse bogus or silently-ignored arguments before any stage
@@ -1009,31 +1011,41 @@ def main():
         ap.error("--hill-evals only applies to the hill stage")
     if args.max_pairs is not None and args.max_pairs < 1:
         ap.error("--max-pairs must be positive")
+    if args.stage == "selftest" and any(
+            x is not None for x in (args.n, args.k, args.a, args.p, args.seed, args.max_pairs)):
+        ap.error("selftest does not take run parameters")
+    if args.stage == "sweep" and args.p is not None:
+        ap.error("--p does not apply to the sweep stage")
+    for opt, default in (("n", 16), ("k", 4), ("a", 7), ("p", 65537), ("seed", 2026)):
+        if getattr(args, opt) is None:
+            setattr(args, opt, default)
     if args.seed < 0:
         ap.error("--seed must be non-negative")
+    if not 1 <= args.k < args.a <= args.n:
+        ap.error("require 1 <= k < a <= n")
     if args.stage in ("cell", "hill", "witness"):
-        if args.n < 2:
-            ap.error("--n must be at least 2")
-        if not 1 <= args.k <= args.n:
-            ap.error("--k must lie between 1 and --n")
-        if not 1 <= args.a <= args.n:
-            ap.error("--a must lie between 1 and --n")
-        if not is_prime(args.p) or (args.p - 1) % args.n or args.p >= (1 << 29):
+        if args.p >= (1 << 29) or not is_prime(args.p) or (args.p - 1) % args.n:
             ap.error("--p must be a prime below 2^29 with n dividing p - 1")
     if args.stage == "hill" and args.hill_evals is not None and args.hill_evals < 1:
         ap.error("--hill-evals must be positive")
-    if args.stage == "witness" and args.out is not None:
-        out = os.path.abspath(args.out)
-        if out == os.path.abspath(__file__):
-            ap.error("--out must not overwrite the probe source")
-        if os.path.islink(out) or not os.path.isdir(os.path.dirname(out)):
-            ap.error(f"--out is not a regular report path: {args.out}")
-        if os.path.exists(out):
-            if (not os.path.isfile(out) or os.stat(out).st_nlink > 1
-                    or not os.access(out, os.W_OK)):
-                ap.error(f"--out must be a writable file without aliases: {args.out}")
-        elif not os.access(os.path.dirname(out), os.W_OK | os.X_OK):
-            ap.error(f"--out parent is not writable: {args.out}")
+    if args.stage == "witness":
+        if args.out is None:
+            args.out = f"sw1_ctr_witness_{args.n}_{args.p}.txt"
+        out = args.out
+        parent = os.path.dirname(out) or "."
+        if not os.path.basename(out) or os.path.islink(out) or not os.path.isdir(parent):
+            ap.error(f"--out is not a regular report path: {out}")
+        try:
+            if os.path.exists(out):
+                if os.path.samefile(out, __file__):
+                    ap.error("--out must not overwrite the probe source")
+                if (not os.path.isfile(out) or os.stat(out).st_nlink > 1
+                        or not os.access(out, os.W_OK)):
+                    ap.error(f"--out must be a writable file without aliases: {out}")
+            elif not os.access(parent, os.W_OK | os.X_OK):
+                ap.error(f"--out parent is not writable: {out}")
+        except OSError as error:
+            ap.error(f"invalid --out: {error}")
     if args.pmax is None:
         args.pmax = 20
     if args.per is None:
@@ -1053,10 +1065,8 @@ def main():
         pmin = args.pmin if args.pmin is not None else (args.n.bit_length())
         # A reversed/negative octave range or --per < 1 selects no
         # primes, and the empty sweep used to print PASS with exit 0.
-        if args.n < 1:
-            ap.error("--n must be positive")
-        if pmin < 0 or args.pmax < pmin:
-            ap.error("--pmin/--pmax must satisfy 0 <= pmin <= pmax")
+        if not 0 <= pmin <= args.pmax < 29:
+            ap.error("--pmin/--pmax must satisfy 0 <= pmin <= pmax < 29")
         if args.per < 1:
             ap.error("--per must be positive")
         rows = []
@@ -1065,7 +1075,7 @@ def main():
               hill_at, rows)
     elif args.stage == "witness":
         write_witness(args.n, args.k, args.a, args.p, random.Random(args.seed),
-                      args.out or f"sw1_ctr_witness_{args.n}_{args.p}.txt",
+                      args.out,
                       max_pairs=args.max_pairs)
     print(f"\n[{time.time() - t0:.0f}s] " + ("FAIL: " + "; ".join(FAILS) if FAILS else "PASS"))
     sys.exit(1 if FAILS else 0)

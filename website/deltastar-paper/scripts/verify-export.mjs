@@ -42,22 +42,28 @@ for (const row of research.records) if (!html.includes(row.radius)) fail(`Missin
 if (typeof research.sourceCommit !== "string" || !research.sourceCommit.trim()) {
   fail("research.json must name its sourceCommit");
 }
-// Attribute names are case-insensitive and values may be double-quoted,
-// single-quoted, or unquoted; matching only lowercase double-quoted
-// attributes let a broken anchor, duplicate id, or missing asset in any
-// other spelling verify as a good export. The lookbehind keeps `data-id`
-// (and friends) from counting as the attribute itself.
-// Attributes quoted inside an HTML comment or a script/style body are
-// sample text, not document attributes: scanning the raw HTML failed a
-// good export over a commented-out anchor or a script string naming a
-// /_next/ asset. Drop comments and those bodies, keeping the opening
-// tags so a real <script src="/_next/..."> still counts as an asset.
-const markup = html
-  .replace(/<!--[\s\S]*?-->/g, "")
-  .replace(/(<(?:script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>)[\s\S]*?(?:<\/(?:script|style)\s*>|$)/gi, "$1");
-const attributes = (name, text = markup) =>
-  [...text.matchAll(new RegExp(`(?<![-\\w])${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>]+))`, "gi"))]
-    .map((m) => m[1] ?? m[2] ?? m[3]);
+// Read attributes only on opening tags. Skip each raw-text body before
+// scanning the next tag so a quoted comment opener or a different closing
+// tag inside a script cannot hide or invent later links.
+const values = new Map([["id", []], ["src", []], ["href", []]]);
+const tags = /<!--[\s\S]*?(?:-->|$)|<([a-z][\w:.-]*)(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+for (let tag; (tag = tags.exec(html));) {
+  if (!tag[1]) continue;
+  const attrs = /\s+([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?/g;
+  const seen = new Set();
+  for (const attr of tag[2].matchAll(attrs)) {
+    const key = attr[1].toLowerCase();
+    if (!seen.has(key)) values.get(key)?.push(attr[2] ?? attr[3] ?? attr[4] ?? "");
+    seen.add(key);
+  }
+  if (/^(script|style|title|textarea)$/i.test(tag[1])) {
+    const close = new RegExp("</" + tag[1] + "\\s*>", "gi");
+    close.lastIndex = tags.lastIndex;
+    if (!close.exec(html)) break;
+    tags.lastIndex = close.lastIndex;
+  }
+}
+const attributes = (name) => values.get(name);
 const ids = attributes("id").filter(Boolean);
 if (new Set(ids).size !== ids.length) fail("Duplicate section IDs");
 for (const href of attributes("href")) {

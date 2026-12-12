@@ -110,7 +110,7 @@ def production_sources(root: Path) -> list[Path]:
     return sorted(sources + ([umbrella] if umbrella.is_file() else []))
 
 
-def research_aliases(root: Path) -> list[str]:
+def research_aliases(root: Path, sources: list[Path] | None = None) -> list[str]:
     """Production paths that alias research sources through a link.
 
     A production module symlinked to a research file contains no research
@@ -134,8 +134,11 @@ def research_aliases(root: Path) -> list[str]:
                 research_inodes.setdefault(
                     (stat.st_dev, stat.st_ino),
                     path.relative_to(root).as_posix())
-    for path in production_sources(root):
-        if path.is_symlink() or not path.is_file():
+    candidates = list(sources) if sources is not None else production_sources(root)
+    for path in candidates:
+        # Follow a production file symlink when comparing inodes. Its
+        # target may be a hard link outside the research directory.
+        if not path.is_file():
             continue
         stat = path.stat()
         shown = research_inodes.get((stat.st_dev, stat.st_ino))
@@ -143,7 +146,6 @@ def research_aliases(root: Path) -> list[str]:
             aliases.append(
                 f'{path.relative_to(root).as_posix()}: production path '
                 f'aliases research source {shown}')
-    candidates = list(production_sources(root))
     library = root / 'ArkLib'
     if library.is_dir():
         for path in sorted(library.rglob('*')):
@@ -186,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
         print('Research import boundary failed: no production sources '
               f'found under {root}.', file=sys.stderr)
         return 1
-    failures = research_aliases(root)
+    failures = research_aliases(root, sources)
     for path in sources:
         failures.extend(f'{path.relative_to(root).as_posix()}:{line}: forbidden import {module}'
                         for line, module in research_imports(path.read_text(encoding="utf-8")))

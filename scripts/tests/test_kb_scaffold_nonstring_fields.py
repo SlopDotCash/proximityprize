@@ -27,6 +27,12 @@ class ScaffoldNonstringFieldTests(unittest.TestCase):
             "K1", {"title": ["x"]})
         self.assertNotIn("['x']", metadata)
 
+    def test_numeric_title_is_not_a_year(self):
+        page = scaffold_paper.build_paper_template("K1", {"title": 2020})
+        self.assertIn('title: ""', page)
+        metadata = scaffold_paper.build_metadata_template("K1", {"title": 2020})
+        self.assertNotIn("2020", metadata)
+
     def test_bool_year_scaffolds_empty_but_numeric_year_kept(self):
         page = scaffold_paper.build_paper_template(
             "K1", {"title": "T", "year": True})

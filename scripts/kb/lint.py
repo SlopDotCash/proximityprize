@@ -881,10 +881,17 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
 
         source_metadata = frontmatter.get("source_metadata")
         if source_metadata:
-            resolved = (paper_path.parent / source_metadata).resolve()
-            if Path(source_metadata).is_absolute() or (
-                PureWindowsPath(source_metadata).is_absolute()
-            ):
+            anchored = Path(source_metadata).anchor or PureWindowsPath(source_metadata).anchor
+            resolved = None
+            if not anchored:
+                try:
+                    candidate = (paper_path.parent / source_metadata).resolve()
+                    if source_metadata_ok(candidate):
+                        resolved = candidate
+                except (OSError, ValueError, RuntimeError):
+                    # Broken paths, including symlink loops, are lint errors.
+                    pass
+            if anchored:
                 # An absolute path names the author's own checkout: it
                 # resolves (and linted clean) only on that machine and
                 # breaks in every other clone. Scaffold writes the
@@ -893,7 +900,7 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
                     f"source_metadata in {paper_path.relative_to(REPO_ROOT)} "
                     f"must be a relative path: {source_metadata}"
                 )
-            elif not source_metadata_ok(resolved):
+            elif resolved is None:
                 errors.append(
                     f"Missing source_metadata target in {paper_path.relative_to(REPO_ROOT)}: {source_metadata}"
                 )

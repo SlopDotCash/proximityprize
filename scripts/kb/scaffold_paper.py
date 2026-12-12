@@ -38,7 +38,7 @@ def _text_field(entry: dict[str, object], field: str) -> str:
     value = entry.get(field, "")
     if isinstance(value, str):
         return value
-    if isinstance(value, int) and not isinstance(value, bool):
+    if field == "year" and type(value) is int:
         return str(value)
     return ""
 

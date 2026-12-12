@@ -50,6 +50,17 @@ class AbsoluteSourceMetadataTests(unittest.TestCase):
         self.assertTrue(
             any("source_metadata" in e for e in errors), errors)
 
+    def test_anchored_windows_paths_and_loop(self):
+        for path in (r"C:\sources\Alpha2020\metadata.yml", r"\sources\metadata.yml", "C:metadata.yml"):
+            errors = self.lint_page(lambda _sources: path)
+            self.assertTrue(any("must be a relative path" in e for e in errors), errors)
+
+        def loop(sources):
+            (sources / "loop").symlink_to("loop")
+            return "../sources/loop/metadata.yml"
+
+        self.assertTrue(any("Missing source_metadata" in e for e in self.lint_page(loop)))
+
     def test_relative_own_metadata_passes(self):
         errors = self.lint_page(
             lambda sources: "../sources/Alpha2020/metadata.yml")

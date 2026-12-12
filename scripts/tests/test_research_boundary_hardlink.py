@@ -23,6 +23,20 @@ spec.loader.exec_module(BOUNDARY)
 
 
 class ResearchBoundaryHardlinkTests(unittest.TestCase):
+    def test_symlink_to_external_hard_link_is_an_alias(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            research = root / "ArkLib/Research"
+            research.mkdir(parents=True)
+            source = research / "Secret.lean"
+            source.write_text("def hidden := 1\n")
+            intermediate = root / "scratch"
+            intermediate.hardlink_to(source)
+            (root / "ArkLib/Alias.lean").symlink_to(intermediate)
+            aliases = BOUNDARY.research_aliases(root)
+            self.assertEqual(len(aliases), 1)
+            self.assertIn("ArkLib/Research/Secret.lean", aliases[0])
+
     def test_hardlinked_production_module_is_an_alias(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

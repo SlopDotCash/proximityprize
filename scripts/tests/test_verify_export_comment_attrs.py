@@ -46,6 +46,9 @@ class VerifyExportCommentAttrsTests(unittest.TestCase):
                 '<script>const sample = '
                 '\'<img src="/_next/fake.js">\';</script>'
                 '<style>/* href="#alsogone" */</style>'
+                '<script>const sample2 = \'</style><a href="#fake">\';</script>'
+                '<div title=\'href="#inside-title"\'>href="#inside-text"</div>'
+                '<textarea><a href="#quoted">quoted</a></textarea>'
                 '<script src="/_next/app.js"></script>',
                 encoding="utf-8")
             for source, name, text in ONBOARDING:
@@ -63,6 +66,16 @@ class VerifyExportCommentAttrsTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0,
                              result.stdout + result.stderr)
             self.assertIn("1 assets", result.stdout)
+            page = out / "index.html"
+            page.write_text(
+                page.read_text() + '<script>const start = "<!--";</script>'
+                '<a href="#absent">bad</a><!-- end -->',
+                encoding="utf-8")
+            bad = subprocess.run(
+                ["node", str(site / "scripts/verify-export.mjs")],
+                capture_output=True, text=True)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertIn("Broken anchor absent", bad.stderr)
 
 
 if __name__ == "__main__":

@@ -9,31 +9,19 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-# flint and the sibling probes are imported lazily by _load() so that
-# argument validation (and --help) works where flint is absent.
-
-
-def _load():
-    global fmpz_mat, require, exponent_rows, kernel_basis
-    global outer_bound, phase, short_basis, verify_fields
-    if 'fmpz_mat' in globals():
-        return
-    from flint import fmpz_mat as _fmpz_mat
-    from probe_mu64_unit_lattice import require as _require
-    from probe_mu128_unit_ellipsoid import (
-        exponent_rows as _er, kernel_basis as _kb)
-    from probe_mu256_joint_transfer import (
-        outer_bound as _ob, phase as _phase, short_basis as _sb,
-        verify_fields as _vf)
-    fmpz_mat, require = _fmpz_mat, _require
-    exponent_rows, kernel_basis = _er, _kb
-    outer_bound, phase, short_basis, verify_fields = _ob, _phase, _sb, _vf
+if __package__:
+    from .probe_mu64_unit_lattice import require
+    from .probe_mu128_unit_ellipsoid import exponent_rows, kernel_basis
+    from .probe_mu256_joint_transfer import outer_bound, phase, short_basis, verify_fields
+else:
+    from probe_mu64_unit_lattice import require
+    from probe_mu128_unit_ellipsoid import exponent_rows, kernel_basis
+    from probe_mu256_joint_transfer import outer_bound, phase, short_basis, verify_fields
 
 ORDER = 256
 
 
 def expanded_logs(field):
-    _load()
     p, g, z, logs = (field[k] for k in ('prime', 'generator', 'root', 'logs'))
     rows = exponent_rows(ORDER)
     result = [0]
@@ -67,7 +55,7 @@ def observations(logs, order, half_window, sector, modulus):
 
 def congruence_basis(observed, modulus):
     """Lift through an invertible minor, or intersect the column kernels one by one."""
-    _load()
+    from flint import fmpz_mat
     n, k = len(observed), len(observed[0])
     for indices in combinations(range(min(n, 15)), k):
         pivot = fmpz_mat([observed[i] for i in indices])
@@ -97,7 +85,7 @@ def congruence_basis(observed, modulus):
 
 
 def check_sector(field, full_logs, order, width, sector, radius_squared, binary, block):
-    _load()
+    from flint import fmpz_mat
     modulus = (field['prime']-1)//order
     logs = full_logs[::ORDER//order]
     obs = observations(logs, order, width//2, sector, modulus)
@@ -130,7 +118,12 @@ if __name__ == '__main__':
                      'five-pairs always uses exact LLL')
     if args.block is None:
         args.block = 37
-    _load()
+    try:
+        import flint
+        if args.case != "five-pairs" and args.block:
+            import fpylll
+    except ImportError as error:
+        parser.error(str(error))
     path = Path(__file__).resolve().parent
     fields = verify_fields(path/'mu256_unit_logs.json')
     with tempfile.TemporaryDirectory() as tmp:

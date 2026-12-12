@@ -17,6 +17,17 @@ PROBE = ROOT / "scripts/probes/probe_mu256_locator_windows.py"
 
 
 class Mu256LocatorWindowsArguments(unittest.TestCase):
+    def test_expanded_field_logs_without_flint(self):
+        program = (
+            "from pathlib import Path\n"
+            "from scripts.probes import probe_mu256_locator_windows as windows\n"
+            "fields = windows.verify_fields(Path(windows.__file__).with_name('mu256_unit_logs.json'))\n"
+            "assert [len(windows.expanded_logs(f)) for f in fields] == [256, 256]\n"
+        )
+        result = subprocess.run([sys.executable, "-S", "-c", program], cwd=ROOT,
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_bad_or_ignored_block_refused_before_flint(self):
         for args in [("--block", "-1"), ("--block", "1"),
                      ("--case", "five-pairs", "--block", "37"),

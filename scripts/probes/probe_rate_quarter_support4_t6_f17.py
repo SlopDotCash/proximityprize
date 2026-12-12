@@ -252,6 +252,16 @@ def score(
     }
 
 
+def certificate_object(pairs):
+    """Reject duplicate fields before JSON decoding can discard a claim."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate certificate key {key!r}")
+        result[key] = value
+    return result
+
+
 def verify_certificate(saved: dict) -> dict:
     """Recompute a receipt using its recorded metadata or the legacy default."""
     if not isinstance(saved, dict):
@@ -272,7 +282,9 @@ def verify_certificate(saved: dict) -> dict:
         del result["model"]
         for witness in result["witnesses"]:
             del witness["checks"]
-    if result != saved:
+    # Python equality treats True, 1, and 1.0 as interchangeable.
+    # Compare serialized JSON types too, including nested witness checks.
+    if json.dumps(result, sort_keys=True) != json.dumps(saved, sort_keys=True):
         raise ValueError("certificate mismatch")
     return result
 
@@ -370,7 +382,11 @@ def main() -> None:
     if args.output is not None:
         # The output is written only after the search; refuse an
         # unwritable path, or one naming this source, before searching.
-        if args.output.resolve() == Path(__file__).resolve():
+        try:
+            resolved_output = args.output.resolve()
+        except (OSError, RuntimeError) as error:
+            parser.error(f"cannot resolve --output: {error}")
+        if resolved_output == Path(__file__).resolve():
             parser.error("--output must not overwrite the probe source")
         if args.output.is_symlink() or not args.output.parent.is_dir():
             parser.error(f"--output is not a regular report path: {args.output}")
@@ -443,9 +459,10 @@ def main() -> None:
 
     if args.verify:
         try:
-            saved = json.loads(args.verify.read_text())
+            saved = json.loads(args.verify.read_text(encoding="utf-8"),
+                               object_pairs_hook=certificate_object)
             result = verify_certificate(saved)
-        except (ValueError, KeyError, TypeError) as exc:
+        except (OSError, ValueError, KeyError, TypeError) as exc:
             raise SystemExit(f"invalid certificate: {exc}") from exc
         print(json.dumps(result, indent=2, sort_keys=True))
         return
@@ -456,7 +473,10 @@ def main() -> None:
     encoded = json.dumps(result, indent=2, sort_keys=True)
     print(encoded)
     if args.output:
-        args.output.write_text(encoded + "\n")
+        try:
+            args.output.write_text(encoded + "\n", encoding="utf-8")
+        except OSError as error:
+            parser.error(f"cannot write --output: {error}")
 
 
 if __name__ == "__main__":

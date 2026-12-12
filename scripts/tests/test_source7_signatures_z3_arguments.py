@@ -20,6 +20,14 @@ PROBE = (ROOT / "scripts/probes"
 
 
 class Source7SignaturesZ3Arguments(unittest.TestCase):
+    def test_pure_heuristic_can_still_find_a_model(self):
+        result = subprocess.run(
+            [sys.executable, "-S", str(PROBE), "--signatures", "3",
+             "--heuristic-restarts", "1", "--heuristic-steps", "10"],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("'heuristic': 'sat'", result.stdout)
+
     def test_bad_arguments_refused_before_z3(self):
         cases = [
             ("--signatures", "0"),
@@ -32,6 +40,8 @@ class Source7SignaturesZ3Arguments(unittest.TestCase):
              "--second-missed-intersection", "2"),
             ("--max-balanced-witnesses", "-1"),
             ("--timeout-ms", "-1"),
+            ("--timeout-ms", str(2**32)),
+            ("--threads", str(2**32)),
             ("--threads", "0"),
             ("--regular-count", "-1"),
             ("--signatures", "3", "--regular-count", "4"),

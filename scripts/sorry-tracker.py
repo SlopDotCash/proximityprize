@@ -395,10 +395,7 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
         r"(?:(?:public|private|protected|noncomputable|partial|unsafe|scoped|local|meta)\s+)*"
         r"(theorem|lemma|def|instance|example|opaque|abbrev|inductive|structure)\b"
     )
-    name_extract_regex = re.compile(
-        r".*?(?:theorem|lemma|def|instance|example|opaque|abbrev|inductive|structure)\s+"
-        r"([^\s\(\{:]+)"
-    )
+    name_extract_regex = re.compile(r"\s+(" + lean_lexer.NAME + ")")
 
     hunk_regex = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
     current_file = ""
@@ -484,20 +481,21 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
                 continue
 
             # Now find the declaration header for this sorry in the full file
-            current_decl_header = ""
+            decl_name_only = ""
             current_decl_linenum = 0
-            # Search backwards from the sorry's own line: a one-line
-            # declaration (`theorem t : True := by sorry`) carries its header
-            # on that line, and starting one line earlier attributed it to
-            # the previous declaration (or none).
+            # Start at the sorry's own line so a one-line public theorem
+            # is attributed to itself. Match the keyword in live code to
+            # skip declarations in comments. Read the name in the raw text:
+            # the lexer blanks quoted components such as A.«foo bar».
             for k in range(sorry_line_num - 1, -1, -1):
-                if decl_regex.search(full_file_lines[k]):
-                    current_decl_header = full_file_lines[k].strip()
+                line = full_file_lines[k]
+                header = decl_regex.match(live_lines[k] if live_lines and k < len(live_lines) else line)
+                if header:
                     current_decl_linenum = k + 1
+                    name = name_extract_regex.match(line, header.end())
+                    if name:
+                        decl_name_only = name.group(1)
                     break
-            
-            decl_name_match = name_extract_regex.match(current_decl_header)
-            decl_name_only = decl_name_match.group(1) if decl_name_match else ""
 
             start_line = current_decl_linenum if current_decl_linenum > 0 else sorry_line_num
             # Ensure snippet end is not out of bounds

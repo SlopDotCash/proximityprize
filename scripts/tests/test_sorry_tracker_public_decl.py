@@ -1,21 +1,24 @@
-import contextlib
 import importlib.util
-import io
-import os
 import sys
 import tempfile
 import types
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
-sys.modules.setdefault("google", types.ModuleType("google"))
-sys.modules.setdefault("google.generativeai", types.ModuleType("google.generativeai"))
+SCRIPTS = Path(__file__).resolve().parents[1]
 
-SCRIPT = Path(__file__).resolve().parents[1] / "sorry-tracker.py"
-spec = importlib.util.spec_from_file_location("sorry_tracker", SCRIPT)
-module = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(module)
+if "google.generativeai" not in sys.modules:
+    _genai = types.ModuleType("google.generativeai")
+    _genai.GenerativeModel = object
+    _google = types.ModuleType("google")
+    _google.generativeai = _genai
+    sys.modules["google"] = _google
+    sys.modules["google.generativeai"] = _genai
+
+spec = importlib.util.spec_from_file_location("sorry_tracker", SCRIPTS / "sorry-tracker.py")
+sorry_tracker = importlib.util.module_from_spec(spec)
+sys.modules["sorry_tracker"] = sorry_tracker
+spec.loader.exec_module(sorry_tracker)
 
 
 def run_diff(text):
@@ -24,24 +27,16 @@ def run_diff(text):
         target = root / "ArkLib" / "Foo.lean"
         target.parent.mkdir(parents=True)
         target.write_text(text, encoding="utf-8")
-        payload = {
-            "files": [
-                {
-                    "filename": "ArkLib/Foo.lean",
-                    "patch": "@@ -0,0 +1 @@\n+" + "\n+".join(text.splitlines()) + "\n",
-                }
-            ]
-        }
-        old = os.getcwd()
-        try:
-            os.chdir(root)
-            with patch.object(module, "get_pr_files", return_value=payload):
-                out = io.StringIO()
-                with contextlib.redirect_stdout(out):
-                    result = module.track_pr(1)
-        finally:
-            os.chdir(old)
-    return sorted((item["line"], item["decl"]) for item in result)
+        lines = text.splitlines()
+        diff_path = root / "change.diff"
+        diff_path.write_text(
+            "diff --git a/ArkLib/Foo.lean b/ArkLib/Foo.lean\n"
+            "--- a/ArkLib/Foo.lean\n+++ b/ArkLib/Foo.lean\n"
+            f"@@ -0,0 +1,{len(lines)} @@\n"
+            + "".join("+" + line + "\n" for line in lines),
+            encoding="utf-8")
+        result = sorry_tracker.find_sorries_in_diff(str(diff_path), str(root), False)
+    return [(item["line_num"], item["decl_name"]) for item in result]
 
 
 class PublicDeclTest(unittest.TestCase):
@@ -56,6 +51,11 @@ class PublicDeclTest(unittest.TestCase):
     def test_multiline_public(self):
         text = "public\ntheorem multi : True := by sorry\n"
         self.assertEqual(run_diff(text), [(2, "multi")])
+
+    def test_attributes_quoted_name_and_commented_decl(self):
+        text = ("@[simp] public theorem A.«some name» : True := by\n"
+                "/-\npublic theorem wrong : True := by sorry\n-/\n  sorry\n")
+        self.assertEqual(run_diff(text), [(5, "A.«some name»")])
 
     def test_plain_regression(self):
         text = "theorem plain : True := by sorry\n"

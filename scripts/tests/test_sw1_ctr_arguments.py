@@ -22,7 +22,7 @@ PROBE = ROOT / "scripts/probes/sw1_ctr_structured_families.py"
 class Sw1CtrArguments(unittest.TestCase):
     def assert_refused(self, probe, *args):
         result = subprocess.run([sys.executable, str(probe), *args],
-                                capture_output=True, text=True, timeout=60)
+                                capture_output=True, text=True, timeout=60, cwd=probe.parent)
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
 
@@ -32,7 +32,16 @@ class Sw1CtrArguments(unittest.TestCase):
             probe = folder / PROBE.name
             shutil.copy(PROBE, probe)
             original = probe.read_text()
+            (folder / "sw1_ctr_witness_16_65537.txt").symlink_to(probe)
+            (folder / "alias").symlink_to(folder)
             for args in [
+                    ("witness",),
+                    ("witness", "--out", ""),
+                    ("witness", "--out", str(folder / "alias" / probe.name)),
+                    ("sweep", "--k", "8", "--a", "7"),
+                    ("sweep", "--pmax", "29"),
+                    ("sweep", "--p", "17"),
+                    ("selftest", "--n", "16"),
                     ("cell", "--p", "15"),
                     ("cell", "--p", "263"),
                     ("cell", "--k", "0"),
