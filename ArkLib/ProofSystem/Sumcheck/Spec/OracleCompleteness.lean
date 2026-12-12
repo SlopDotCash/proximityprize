@@ -41,9 +41,9 @@ open scoped NNReal
 
 namespace Sumcheck.Spec
 
-variable {R : Type} [CommSemiring R] [SampleableType R] [DecidableEq R] [Fintype R] [Inhabited R]
+variable {R : Type} [CommSemiring R] [SampleableType R] [DecidableEq R] [Finite R] [Inhabited R]
   {n : ℕ} {deg : ℕ} {m : ℕ} {D : Fin m ↪ R}
-  {ι : Type} {oSpec : OracleSpec ι} [∀ q, Fintype (oSpec.Range q)] [∀ q, Inhabited (oSpec.Range q)]
+  {ι : Type} {oSpec : OracleSpec ι} [∀ q, Finite (oSpec.Range q)] [∀ q, Inhabited (oSpec.Range q)]
   {σ : Type} {init : ProbComp σ} {impl : QueryImpl oSpec (StateT σ ProbComp)}
 
 /-- Historical compatibility proposition comparing the canonical composed oracle reduction's

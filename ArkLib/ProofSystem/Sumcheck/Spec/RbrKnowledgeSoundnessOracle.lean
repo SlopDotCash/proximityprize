@@ -40,7 +40,7 @@ theorem liftContext_failingDet {OuterStmtIn OuterStmtOut InnerStmtIn InnerStmtOu
   congr 1
   funext s tr
   refine OptionT.ext ?_
-  show (OptionT.mk (pure (v? (lens.proj s) tr))
+  change (OptionT.mk (pure (v? (lens.proj s) tr))
     >>= fun innerStmtOut => pure (lens.lift s innerStmtOut)).run = _
   rw [OptionT.run_bind]
   simp only [OptionT.run_mk, pure_bind, Option.elimM]
@@ -58,7 +58,7 @@ variable {R : Type} [CommSemiring R] [DecidableEq R] [SampleableType R]
 namespace SingleRound
 
 /-- The failing-deterministic verdict of the compiled `Simple` sum-check oracle verifier: guard the
-MESSAGE polynomial's `D`-sum against the target, emit the message's evaluation at the challenge (the output
+message's `D`-sum against the target, emit the message's evaluation at the challenge (the output
 oracle is the unchanged input oracle, `embed = inl`). -/
 noncomputable def simpleOracleVerify? (deg : ℕ) (D : Fin m ↪ R) :
     (Simple.StmtIn R × ∀ i, Simple.OStmtIn R deg i) → (SingleRound.pSpec R deg).FullTranscript →
@@ -69,6 +69,7 @@ noncomputable def simpleOracleVerify? (deg : ℕ) (D : Fin m ↪ R) :
         fun _ => p.2 ())
       else none
 
+omit [SampleableType R] in
 /-- **The compiled `Simple` sum-check oracle verifier is failing-deterministic** with verdict
 `simpleOracleVerify?`: the proven `simulateQ` collapse `simulateQ_oracleVerify_eq` in
 `Option`-verdict form, through `toVerifier_eq_failingDet_of_collapse`. -/
@@ -105,7 +106,7 @@ theorem oracleVerifier_rbrKnowledgeSoundness_indexed_of_simple
     (oracleVerifier R n deg D oSpec i).rbrKnowledgeSoundnessAveraged init impl
       (relationRound R n deg D i.castSucc) (relationRound R n deg D i.succ)
       (fun _ => (deg : ℝ≥0) / (Fintype.card R)) := by
-  letI : Inhabited (Simple.StmtOut R) := ⟨(0, 0)⟩
+  let : Inhabited (Simple.StmtOut R) := ⟨(0, 0)⟩
   rw [oracleVerifier_eq_liftContext]
   exact OracleVerifier.liftContext_rbrKnowledgeSoundnessAveraged
     (stmtLens := oStmtExecutableLens R n deg D i)
@@ -121,13 +122,14 @@ canonical per-round knowledge bounds. This construction does not discharge those
 theorem oracleVerifier_rbrKnowledgeSoundness_failingDet_of_round
     [Fintype R] [Inhabited R] [Subsingleton σ]
     (hInit : ∃ s, s ∈ support init) (hInitNF : prFail init = 0)
-    (hRound : ∀ i : Fin n, (SingleRound.oracleVerifier R n deg D oSpec i).rbrKnowledgeSoundnessAveraged
+    (hRound : ∀ i : Fin n,
+      (SingleRound.oracleVerifier R n deg D oSpec i).rbrKnowledgeSoundnessAveraged
       init impl (relationRound R n deg D i.castSucc) (relationRound R n deg D i.succ)
       (fun _ => (deg : ℝ≥0) / (Fintype.card R))) :
     (oracleVerifier R deg D n oSpec).rbrKnowledgeSoundnessAveraged init impl
       (relationRound R n deg D 0) (relationRound R n deg D (Fin.last n))
       (fun _ => (deg : ℝ≥0) / (Fintype.card R)) := by
-  letI : ∀ j : Fin (n + 1), Inhabited (StatementRound R n j × ∀ k, OracleStatement R n deg k) :=
+  let : ∀ j : Fin (n + 1), Inhabited (StatementRound R n j × ∀ k, OracleStatement R n deg k) :=
     fun j => ⟨(⟨default, fun _ => default⟩, fun _ => ⟨0, by
       simp only [MvPolynomial.mem_restrictDegree]
       intro s hs k

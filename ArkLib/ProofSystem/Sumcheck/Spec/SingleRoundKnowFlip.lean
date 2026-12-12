@@ -30,18 +30,17 @@ variable {ι : Type} {oSpec : OracleSpec ι}
 /-- **All-prover-witness-type per-round knowledge-flip probability is `0` when the flip event is
 pointwise impossible.**
 
-For an arbitrary verifier `verifier`, round-by-round extractor `extractor`, and knowledge state
-function `kSF`, suppose the per-round knowledge-flip event is *pointwise impossible*: for every round
-`i`, statement `stmtIn`, transcript `transcript`, challenge `challenge`, and intermediate witness
-`witMid`,
+Fix a verifier, a round-by-round extractor and a knowledge state function `kSF`.
+Assume the following for every round `i`, statement `stmtIn`, transcript `transcript`,
+challenge `challenge` and intermediate witness `witMid`.
 
 ```
 ¬ (¬ kSF i.castSucc stmtIn transcript (extractor.extractMid i stmtIn (transcript.concat challenge)
       witMid) ∧ kSF i.succ stmtIn (transcript.concat challenge) witMid).
 ```
 
-Then, for **every** prover witness type `PWitIn`/`PWitOut`, prover, witness, and round, the per-round
-knowledge-flip probability over the with-log run block is `0`.
+Then the knowledge-flip probability over the with-log run block is `0` for every
+choice of prover witness types `PWitIn` and `PWitOut`, prover, witness and round.
 
 This abstracts the zero-flip step used by the former input-query verifier's proof. For the
 canonical message-polynomial verifier it applies only when the caller supplies a valid knowledge
@@ -123,7 +122,7 @@ variable {R : Type} [CommSemiring R] {deg : ℕ} {m : ℕ} {D : Fin m ↪ R}
 
 /-- **The `H-knowFlip` residual, single-round sum-check oracle verifier.**
 
-For the single-round sum-check oracle verifier `Simple.oracleVerifier R deg D oSpec`, the caller supplies:
+The caller supplies two inputs for `Simple.oracleVerifier R deg D oSpec`.
 
 * a supplied knowledge state function `kSF` with extractor `extractor`, satisfying the current
   canonical verifier's clauses, and
@@ -133,8 +132,8 @@ These are genuine assumptions. The former constant-input-relation
 `simpleKnowledgeStateFunction` belonged to the historical input-query verifier and is retired;
 it does not establish these clauses for the canonical message-polynomial verifier.
 
-The supplied data produce the per-round knowledge-flip bound **for every prover witness type** `PWitIn`/`PWitOut`
-and any error family `rbrError` — i.e. exactly the `hKnowFlip` argument consumed by
+These data give the per-round bound for all prover witness types `PWitIn` and `PWitOut`
+and any error family `rbrError`. This is the `hKnowFlip` argument consumed by
 `Verifier.RoundByRound.oracleVerifier_rbrSoundness_of_knowledgeFlip`
 (`Spec/SingleRoundPlainRbr.lean`).
 
