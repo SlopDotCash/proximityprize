@@ -127,6 +127,41 @@ def build_repo_refs(keys: list[str]) -> list[str]:
     return refs
 
 
+
+def _unwrap_latex_url(value: str) -> str:
+    """Strip LaTeX/BibTeX wrappers from a url or doi field value.
+
+    Exports spell the field ``\\url{https://...}``,
+    ``\\href{https://...}{text}``, or protect it with an extra brace
+    layer (``{{https://...}}``, preserved by the bib parser as a
+    leading ``{``); the wrapper is markup, not part of the reference.
+    """
+    value = value.strip()
+    while True:
+        href = re.match(r"^\\href\{([^{}]+)\}\{.*\}$", value, re.DOTALL)
+        if href:
+            value = href.group(1).strip()
+            continue
+        url = re.match(r"^\\url\{(.+)\}$", value, re.DOTALL)
+        if url:
+            value = url.group(1).strip()
+            continue
+        if value.startswith("{") and value.endswith("}"):
+            depth = 0
+            outer = True
+            for index, char in enumerate(value):
+                if char == "{":
+                    depth += 1
+                elif char == "}":
+                    depth -= 1
+                    if depth == 0 and index != len(value) - 1:
+                        outer = False
+                        break
+            if outer and depth == 0:
+                value = value[1:-1].strip()
+                continue
+        return value
+
 def build_external_refs(keys: list[str], references_payload: dict[str, object]) -> list[str]:
     """Build external URLs for the given citation keys when known."""
 
@@ -138,14 +173,11 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
         entry = entries.get(key, {})
         if not isinstance(entry, dict):
             continue
-        url = str(entry.get("url", "")).strip()
-        # BibTeX exports wrap the field as \url{https://...}; the
-        # wrapper is LaTeX markup, not part of the reference URL.
-        url = re.sub(r"^\\url\{(.+)\}$", r"\1", url)
+        url = _unwrap_latex_url(str(entry.get("url", "")))
         if not url:
             # Several committed entries carry a DOI but no URL; the DOI
             # resolver is their external reference, not no reference.
-            doi = str(entry.get("doi", "")).strip()
+            doi = _unwrap_latex_url(str(entry.get("doi", "")))
             # BibTeX exports also spell the field "doi:10.x/y" or as a full
             # resolver URL; prefixing those again yields an unresolvable
             # https://doi.org/https://doi.org/10.x/y reference.

@@ -19,6 +19,41 @@ SOURCES_DIR = REPO_ROOT / "docs" / "kb" / "sources"
 _SAFE_KEY = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]*\Z")
 
 
+
+def _unwrap_latex_url(value: str) -> str:
+    """Strip LaTeX/BibTeX wrappers from a url or doi field value.
+
+    Exports spell the field ``\\url{https://...}``,
+    ``\\href{https://...}{text}``, or protect it with an extra brace
+    layer (``{{https://...}}``, preserved by the bib parser as a
+    leading ``{``); the wrapper is markup, not part of the reference.
+    """
+    value = value.strip()
+    while True:
+        href = re.match(r"^\\href\{([^{}]+)\}\{.*\}$", value, re.DOTALL)
+        if href:
+            value = href.group(1).strip()
+            continue
+        url = re.match(r"^\\url\{(.+)\}$", value, re.DOTALL)
+        if url:
+            value = url.group(1).strip()
+            continue
+        if value.startswith("{") and value.endswith("}"):
+            depth = 0
+            outer = True
+            for index, char in enumerate(value):
+                if char == "{":
+                    depth += 1
+                elif char == "}":
+                    depth -= 1
+                    if depth == 0 and index != len(value) - 1:
+                        outer = False
+                        break
+            if outer and depth == 0:
+                value = value[1:-1].strip()
+                continue
+        return value
+
 def canonical_url(entry: dict[str, object]) -> str:
     """The entry URL, or its DOI resolver when it carries only a DOI.
 
@@ -28,13 +63,10 @@ def canonical_url(entry: dict[str, object]) -> str:
     way).
     """
 
-    url = str(entry.get("url", "")).strip()
-    # BibTeX exports wrap the field as \url{https://...}; the wrapper
-    # is LaTeX markup, not part of the canonical URL.
-    url = re.sub(r"^\\url\{(.+)\}$", r"\1", url)
+    url = _unwrap_latex_url(str(entry.get("url", "")))
     if url:
         return url
-    doi = str(entry.get("doi", "")).strip()
+    doi = _unwrap_latex_url(str(entry.get("doi", "")))
     doi = re.sub(
         r"^(?:https?://)?(?:dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
         "",
