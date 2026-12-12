@@ -43,12 +43,16 @@ def normalize_repo_path(raw_path: str) -> str | None:
     normalize into an in-repo path.
     """
     # A path copied from a GitHub permalink or an editor carries a line
-    # anchor (``Foo.lean#L7``, ``Foo.lean?plain=1#L7``) or a
+    # anchor (``Foo.lean#L7``, ``Foo.lean?plain=1#L7``), a section
+    # fragment or query, or a
     # ``:line:col`` suffix; the citation map keys the bare path, so the
     # suffixed spelling inferred no keys at all.
-    raw_path = re.sub(r"#L\d+(?:-L?\d+)?$", "", raw_path.strip())
-    if "?plain=" in raw_path:
-        raw_path = re.sub(r"\?[^#]*$", "", raw_path)
+    # Any fragment/query spelling (`#section`, `?raw=1`), not only the
+    # GitHub line anchor and `?plain=`: the citation map keys the bare
+    # path either way. Stripping before percent-decoding keeps an
+    # encoded `#`/`?` in a filename (`%23`/`%3F`) intact.
+    raw_path = re.sub(r"#[^#]*$", "", raw_path.strip())
+    raw_path = re.sub(r"\?[^?]*$", "", raw_path)
     raw_path = re.sub(r":\d+(?::\d+)?$", "", raw_path)
     # A path copied from a GitHub URL is percent-encoded
     # (`Foo%20Bar.lean`); decode after stripping the suffixes above
