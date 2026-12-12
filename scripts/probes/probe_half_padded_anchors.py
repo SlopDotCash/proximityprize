@@ -5,6 +5,8 @@ from functools import lru_cache
 from itertools import product
 from math import comb, prod
 
+from probe_sponsor_mca_shortened_jets import BLS
+
 
 def check(condition, detail):
     if not condition:
@@ -73,12 +75,16 @@ def certificate():
             weights.extend((coefficient(tree, 7 - c, 130 - c), n)
                            for n, tree in classes(6, cost))
     weights.sort(reverse=True)
-    for bits, expected in [(127, (53327, 39, 43556212692594058811658358742361113083288)),
-                           (128, (285334, 7, 87112310521212340405584373399683915964760))]:
-        target = 256 * (2**bits + 256)
+    cases = (
+        ("BLS", BLS // 2**128, (40507, 51, 39448442184007482210018428443518441365432)),
+        ("2^127", 2**127, (53327, 39, 43556212692594058811658358742361113083288)),
+        ("2^128", 2**128, (285334, 7, 87112310521212340405584373399683915964760)),
+    )
+    for name, budget, expected in cases:
+        target = 256 * (budget + 256)
         total = patterns = 0
         for weight, n in weights:
-            check(weight > 0, bits)
+            check(weight > 0, name)
             used = min(n, (target - total + weight - 1) // weight)
             total += weight * used
             patterns += used
@@ -86,8 +92,8 @@ def certificate():
                 break
         check(total >= target, total)
         gain = 2**22 // (2 * patterns)
-        check((patterns, gain, total) == expected, (bits, patterns, gain, total))
-        print(f"budget 2^{bits}: {patterns} patterns, {total} masks, "
+        check((patterns, gain, total) == expected, (name, patterns, gain, total))
+        print(f"budget {name}: {patterns} patterns, {total} masks, "
               f"{gain} extra agreements, failure at {124 * 2**22 + 1 - gain} errors")
 
 

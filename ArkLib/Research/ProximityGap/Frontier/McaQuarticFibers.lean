@@ -28,9 +28,9 @@ def MomentRelation (d : ℕ) (K P : Finset F) (w : F → F) : Prop :=
   ∀ f : F[X], f.natDegree ≤ d →
     (∑ z ∈ K, w z * f.eval z) + (∑ z ∈ P, w z * f.eval z) = 0
 
-private theorem test_pair [DecidableEq F] {K P : Finset F} {w : F → F} {d : ℕ} (hw : MomentRelation d K P w)
-    (hp : K.card + P.card ≤ d + 2) {x y : F} (hx : x ∈ K) (hy : y ∈ K)
-    (hne : x ≠ y) :
+private theorem test_pair [DecidableEq F] {K P : Finset F} {w : F → F} {d : ℕ}
+    (hw : MomentRelation d K P w) (hp : K.card + P.card ≤ d + 2)
+    {x y : F} (hx : x ∈ K) (hy : y ∈ K) (hne : x ≠ y) :
     let H := nodal ((K.erase x).erase y) id
     w x * (H.eval x * (nodal P id).eval x) + w y * (H.eval y * (nodal P id).eval y) = 0 := by
   let D := (K.erase x).erase y

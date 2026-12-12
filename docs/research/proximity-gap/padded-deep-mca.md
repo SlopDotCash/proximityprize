@@ -84,6 +84,7 @@ The four-rate Lean construction above does not include this refinement.
 |---|---:|---:|---:|---:|
 | $q<2^{256}$ | 285,334 | 87,112,310,521,212,340,405,584,373,399,683,915,964,760 | 7 | **520,093,690** |
 | $q\le 2^{255}$ | 53,327 | 43,556,212,692,594,058,811,658,358,742,361,113,083,288 | 39 | **520,093,658** |
+| BLS12-381 scalar field | 40,507 | 39,448,442,184,007,482,210,018,428,443,518,441,365,432 | 51 | **520,093,646** |
 
 Normalize the power image to $\mu_{256}$ by scaling the original domain by
 one of its elements. This preserves degrees, all agreements and simultaneous
@@ -133,9 +134,12 @@ $(1+2Z+2Z^2)^{31}$, tests the recursion by direct enumeration on
 12 sites, and uses base $2^{256}$ to pack size counts since at most 252
 sites remain below the root.
 
-For the row with budget cap $2^b$, take patterns in decreasing order of
-coefficient until the count reaches $256(2^b+256)$. One product and sign
-therefore leave at least $2^b+256$ distinct $f_T$ of degree at most 128.
+Use a budget cap $B_*$ of $2^{128}$ or $2^{127}$ for the first two
+rows. For the last row take the exact BLS budget
+$B_*=154095187621958656428822154526901524485$.
+Take patterns in decreasing order of coefficient until the count reaches
+$256(B_*+256)$. One product and sign therefore leave at least $B_*+256$
+distinct $f_T$ of degree at most 128.
 At the positive anchor use the common $f_T(1)$. For each of the $N$
 chosen patterns assign $g=\lfloor m/(2N)\rfloor$ sites at the negative
 anchor to *each* possible $f_T(-1)$, using disjoint groups. All assignments
