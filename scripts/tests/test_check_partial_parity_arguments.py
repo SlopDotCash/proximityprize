@@ -33,6 +33,13 @@ class CheckPartialParityArguments(unittest.TestCase):
                     result = self.assert_refused(*args, cwd=d)
                     self.assertNotIn("violations 0", result.stdout)
 
+    def test_invalid_hit_or_root_order(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "run.txt"
+            path.write_text("HIT incomplete\n", encoding="utf-8")
+            self.assert_refused("8", "2", str(path), cwd=d)
+            self.assert_refused(str(1 << 28), "2", str(path), cwd=d)
+
     def test_empty_run_is_not_a_vacuous_pass(self):
         with tempfile.TemporaryDirectory() as d:
             empty = Path(d) / "run.txt"; empty.write_text("", encoding="utf-8")

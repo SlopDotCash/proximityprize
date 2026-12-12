@@ -7,7 +7,13 @@ if len(sys.argv) != 2:
 p = sys.argv[1]
 if not os.path.isfile(p):
     sys.exit(f"not a file: {p}")
-s = open(p).read()
+try:
+    if os.path.islink(p) or os.stat(p).st_nlink > 1 or os.path.samefile(p, __file__):
+        sys.exit(f"refusing an alias or the renamer itself: {p}")
+    with open(p, encoding="utf-8", newline="") as source:
+        s = source.read()
+except (OSError, UnicodeError) as error:
+    sys.exit(f"cannot read {p}: {error}")
 out = []
 i, n = 0, len(s)
 depth = 0
@@ -33,6 +39,10 @@ while i < n:
         out.append('tl'); i += 1; continue
     out.append(s[i]); i += 1
 r = ''.join(out)
-open(p, 'w').write(r)
-code_left = 0
+if s != r:
+    try:
+        with open(p, "w", encoding="utf-8", newline="") as target:
+            target.write(r)
+    except OSError as error:
+        sys.exit(f"cannot write {p}: {error}")
 print('done', p)

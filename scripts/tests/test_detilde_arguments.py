@@ -33,6 +33,18 @@ class DetildeArguments(unittest.TestCase):
             self.assert_refused(str(Path(d) / "missing.lean"), cwd=d)
             self.assert_refused(cwd=d)
 
+    def test_aliases_refused_without_modification(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d) / "A.lean"
+            source.write_text("def x\u0303 := 1\n", encoding="utf-8")
+            alias = Path(d) / "alias.lean"
+            alias.symlink_to(source)
+            self.assert_refused(str(alias), cwd=d)
+            alias.unlink()
+            alias.hardlink_to(source)
+            self.assert_refused(str(alias), cwd=d)
+            self.assertIn("x\u0303", source.read_text(encoding="utf-8"))
+
     def test_valid_rename_still_works(self):
         with tempfile.TemporaryDirectory() as d:
             src = Path(d) / "t.lean"

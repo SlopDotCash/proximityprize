@@ -26,7 +26,7 @@ class SymmArguments(unittest.TestCase):
 
     def test_invalid_arguments_refused(self):
         for args in [("0", "[[[0],[1],[2]]]"), ("8", "[[[0,99],[1],[2]]]"),
-                     ("8", "[[[0],[1]]]"), ("8", "[]"), ("8", "[[[0,0],[1],[2]]]"),
+                     ("8", "[[[0],[1]]]"), ("8", "[[[0],[0],[1]]]"), ("8", "[]"), ("8", "[[[0,0],[1],[2]]]"),
                      ("8",)]:
             with self.subTest(args=args):
                 self.assert_refused(*args)

@@ -32,6 +32,16 @@ class SummarizeRamifiedArguments(unittest.TestCase):
                     result = self.assert_refused(*args, cwd=d)
                     self.assertNotIn("no ramified configuration", result.stdout)
 
+    def test_unsuffixed_single_part_and_bad_data(self):
+        with tempfile.TemporaryDirectory() as d:
+            part = Path(d) / "ramified_n64_t3.json"
+            for bad in ("{", "{}", '{"stats": {"leaves": true, "tern": 0, "extended": 0}}'):
+                part.write_text(bad, encoding="utf-8")
+                self.assert_refused("64", "3", "1", cwd=d)
+            part.write_text('{"stats": {"leaves": 2, "tern": 1, "extended": 0}}')
+            result = self.run_probe("64", "3", "1", cwd=d)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_valid_summary_still_works(self):
         with tempfile.TemporaryDirectory() as d:
             part = Path(d) / "ramified_n64_t3_p0of1.json"

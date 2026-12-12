@@ -14,9 +14,12 @@ if len(sys.argv) not in (2, 3):
 which = sys.argv[1]
 if which not in cases:
     sys.exit(f"unknown case {which!r} (cases: {', '.join(sorted(cases))})")
-sys.path.insert(0, 'intree_copy'); sys.dont_write_bytecode = True
+if len(sys.argv) == 3 and sys.argv[2] != "signed":
+    sys.exit("usage: top_modes.py CASE [signed]")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.dont_write_bytecode = True
 from probe_oriented_fiber_lists import signature_pool, oriented_counter
-from probe_reciprocal_fiber_lists import counts
 from math import comb, log2
 M, size, levels, dev = cases[which]
 t0 = time.time()

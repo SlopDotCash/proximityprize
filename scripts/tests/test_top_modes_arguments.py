@@ -25,7 +25,7 @@ class TopModesArguments(unittest.TestCase):
 
 
     def test_invalid_arguments_refused(self):
-        for args in [(), ("bogus",), ("h128", "signed", "extra")]:
+        for args in [(), ("bogus",), ("h128", "typo"), ("h128", "signed", "extra")]:
             with self.subTest(args=args):
                 result = self.assert_refused(*args)
                 self.assertTrue("usage:" in result.stderr or "unknown case" in result.stderr, result.stderr)
