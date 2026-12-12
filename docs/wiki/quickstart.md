@@ -157,7 +157,10 @@ included, so they compile last. Files that the umbrella leaves out and nothing i
 skipped.
 
 Compiled modules go to a private mirror; the shared `.lake` is read and never written. Each
-run gets a new subdirectory under `--work` with its summary, logs and mirror. To check `main`
+run gets a new subdirectory under `--work` with its summary, logs and mirror. The `logs/`
+tree mirrors each source path with a `.log` extension. For example, `ArkLib/Foo.Bar.lean`
+writes to `logs/ArkLib/Foo.Bar.log`, distinct from `logs/ArkLib/Foo/Bar.log`.
+To check `main`
 repeatedly, pass `--keep DIR` instead. The directory is then used in place by one run at a
 time. A later run there skips the changed modules it already compiled from the current source
 text, compiles again whatever failed, and finishes an interrupted run.
