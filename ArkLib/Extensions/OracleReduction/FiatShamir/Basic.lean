@@ -71,6 +71,7 @@ abbrev Verifier.fiatShamir (V : Verifier oSpec StmtIn StmtOut pSpec) :
       StmtIn StmtOut where
   verify stmt proof := V.verifyFiatShamir stmt stmt (proof 0)
 
+omit [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)] in
 /-- Both compatibility projections are definitionally the canonical unsalted reduction. -/
 theorem Reduction.fiatShamir_eq_components
     (R : Reduction oSpec StmtIn WitIn StmtOut WitOut pSpec) :
@@ -169,7 +170,7 @@ theorem fiatShamir_sendMessage_eq_raw
   fin_cases i
   rcases ctx with ⟨stmt, state⟩
   simp only [Prover.fiatShamir, Prover.fiatShamirWithContext, Prover.compileFiatShamirWith,
-    CanonicalFS.compileProof, pure_bind, MessagesUpTo.toMessages, id_eq]
+    CanonicalFS.compileProof, liftM_pure, pure_bind, MessagesUpTo.toMessages, id_eq]
 
 omit [VCVCompatible StmtIn] [∀ i, SampleableType (pSpec.Challenge i)] in
 /-- Specializing the generic single-prover-message run theorem to the basic Fiat-Shamir transform
@@ -252,8 +253,8 @@ def fiatShamir_runCollapseResidual
 
 /-- The named run-equality residual discharges the outer basic-Fiat-Shamir challenge-collapse
 residual.  After rewriting the transformed run to the lifted explicit honest execution, the only
-normalization step is the `OptionT.run` lift through the right-associated oracle sum; this is
-collapsed by `simulateQ_add_liftComp_add_assoc_left`. -/
+normalization step is the `OptionT.run` lift into the extended oracle. The lemma
+`simulateQ_add_run_liftM_left` removes the unused challenge handler. -/
 theorem fiatShamir_runCollapseResidual_of_run_eq_honestExecution
     {σ : Type}
     (impl : QueryImpl (oSpec + fsChallengeOracle StmtIn pSpec) (StateT σ ProbComp))
@@ -263,20 +264,8 @@ theorem fiatShamir_runCollapseResidual_of_run_eq_honestExecution
     fiatShamir_runCollapseResidual impl R stmtIn witIn := by
   unfold fiatShamir_runCollapseResidual fiatShamir_run_eq_honestExecution at *
   rw [hRun]
-  let chSpec := [(FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ
-  change simulateQ (QueryImpl.addLift impl challengeQueryImpl)
-      (OracleComp.liftComp
-        (OracleComp.liftComp (R.fiatShamirHonestExecution stmtIn witIn).run
-          (oSpec + (fsChallengeOracle StmtIn pSpec + chSpec)))
-        ((oSpec + fsChallengeOracle StmtIn pSpec) + chSpec)) =
-    simulateQ impl (R.fiatShamirHonestExecution stmtIn witIn).run
-  simpa [chSpec, QueryImpl.addLift_def, QueryImpl.liftTarget_self] using
-    simulateQ_add_liftComp_add_assoc_left
-      (spec₁ := oSpec) (spec₂ := fsChallengeOracle StmtIn pSpec) (spec₃ := chSpec)
-      impl
-      (QueryImpl.liftTarget (StateT σ ProbComp)
-        (challengeQueryImpl (pSpec := FiatShamirProtocolSpec (pSpec := pSpec))))
-      (R.fiatShamirHonestExecution stmtIn witIn).run
+  rw [QueryImpl.addLift_def, QueryImpl.liftTarget_self]
+  exact simulateQ_add_run_liftM_left impl _ (R.fiatShamirHonestExecution stmtIn witIn)
 
 /-- Completeness of the transformed one-message reduction is equivalent to the explicit honest
 Fiat-Shamir execution packaged via `Reduction.fiatShamirHonestExecution`. -/

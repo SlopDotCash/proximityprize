@@ -134,8 +134,11 @@ import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Runner
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.StaticCodec
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.StaticProtocol
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.ZeroKnowledge.AbsorbTrace
+import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.ZeroKnowledge.CapacityForestBound
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.ZeroKnowledge.CapacityMonitor
+import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.ZeroKnowledge.EagerTable
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.ZeroKnowledge.HonestFreshness
+import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.ZeroKnowledge.LazyTable
 import ArkLib.Extensions.Interactive.NonInteractive.Composition.KnowledgeHelpers
 import ArkLib.Extensions.Interactive.NonInteractive.Composition.KnowledgeSoundness
 import ArkLib.Extensions.Interactive.Oracle.PublicLoggedExecution
@@ -251,6 +254,7 @@ import ArkLib.Extensions.ProofSystem.ToyProblem.SoundnessBounds
 import ArkLib.Extensions.ProofSystem.ToyProblem.Spec.General
 import ArkLib.Extensions.ProofSystem.ToyProblem.Spec.SimplifiedIOR
 import ArkLib.Extensions.ProofSystem.Whir.FoldAlgebra
+import ArkLib.Extensions.ProofSystem.Whir.Spec.SingleRound.Folding
 import ArkLib.Extensions.ProofSystem.Whir.Spec.WeightDegree
 import ArkLib.Extensions.Security.PermutationProgramming.PermutationTrace
 import ArkLib.Extensions.ToCompPoly.Fields.Binary.AdditiveNTT.GaoMateer
