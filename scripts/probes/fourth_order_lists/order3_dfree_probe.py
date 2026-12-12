@@ -7,10 +7,27 @@ from fractions import Fraction as Fr
 from fo4core import n, BUDGETS, Prefix, block_rows
 from order3_tiered_search import make_budget
 
+# Refuse impossible parameters before printing the command line: an
+# unsupported rate or budget key tracebacked with KeyError, extra
+# arguments were dropped, and an empty m/W window or a non-positive
+# lambda reported "no certifying profile" for a search that never ran.
+if len(sys.argv) != 8:
+    sys.exit("usage: order3_dfree_probe.py RATE BUDGET LAMLIST MLO MHI WLO WHI")
+try:
+    den = int(sys.argv[1]); bkey = sys.argv[2]
+    lams = [Fr(x) for x in sys.argv[3].split(',')]
+    mlo, mhi, wlo, whi = map(int, sys.argv[4:8])
+except ValueError:
+    sys.exit(f"RATE, LAMLIST and the windows must be numeric, got {sys.argv[1:]!r}")
+if den not in (2, 4, 8, 16):
+    sys.exit(f"RATE must be one of 2, 4, 8, 16, got {den}")
+if bkey not in BUDGETS:
+    sys.exit(f"BUDGET must be one of {sorted(BUDGETS)}, got {bkey!r}")
+if not lams or any(lam <= 0 for lam in lams):
+    sys.exit("LAMLIST must be a comma-separated list of positive fractions")
+if mlo < 1 or mlo > mhi or wlo < 0 or wlo > whi:
+    sys.exit(f"need 1 <= MLO <= MHI and 0 <= WLO <= WHI, got m=[{mlo},{mhi}] W=[{wlo},{whi}]")
 print("command: python3 " + " ".join([__import__("os").path.basename(sys.argv[0])] + sys.argv[1:]))
-den = int(sys.argv[1]); bkey = sys.argv[2]
-lams = [Fr(x) for x in sys.argv[3].split(',')]
-mlo, mhi, wlo, whi = map(int, sys.argv[4:8])
 k = n // den
 afrac = {2: 0.70, 4: 0.48, 8: 0.33, 16: 0.23}[den]
 vmax = int(mhi * afrac * den) + 6
