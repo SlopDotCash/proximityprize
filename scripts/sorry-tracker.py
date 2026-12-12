@@ -391,8 +391,9 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
     sorries_to_process = []
     
     decl_regex = re.compile(
-        r"^(private|protected)?\s*(noncomputable)?\s*"
-        r"(theorem|lemma|def|instance|example|opaque|abbrev|inductive|structure)\s+"
+        r"^\s*(?:@\[[^\]]*\]\s*)*"
+        r"(?:(?:public|private|protected|noncomputable|partial|unsafe|scoped|local|meta)\s+)*"
+        r"(theorem|lemma|def|instance|example|opaque|abbrev|inductive|structure)\b"
     )
     name_extract_regex = re.compile(
         r".*?(?:theorem|lemma|def|instance|example|opaque|abbrev|inductive|structure)\s+"
