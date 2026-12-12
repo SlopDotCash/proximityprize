@@ -151,11 +151,10 @@ private theorem exists_exceptional_of_curveEnvelope
       (D := p.candidateDegree) (A := p.agreement) (m := p.multiplicity)
       (M := p.firstDerivativeCap) (μ := p.totalJetCap) (k := p.k)
       (h := p.height) (K := p.k) (L := split)
-      domain values iota hp.1 hp.2.1
+      domain values iota hp.1
       (by simp only [LineProfile.candidateDegree]; omega) hp.2.2.1
       hk le_rfl hsplit.1 hsplit.2.1 hsplit.2.2 hcurve (2 * p.k - 3)
-      (PolynomialDifferential.taylorExponentSufficient_two_mul_sub_three 0 p.k)
-      (PolynomialDifferential.taylorExponentSufficient_two_mul_sub_three 1 p.k) (by omega) hchar
+      (PolynomialDifferential.taylorExponentSufficient_two_mul_sub_three 0 p.k) hchar
   exact ⟨exceptional, hcard.trans hbound, hgood⟩
 
 /-- All six rows in each Passport outer witness. -/
@@ -421,7 +420,6 @@ theorem passportOuter_finiteListBound
     (S.card : ℚ) ≤ (passportOuterWitness.row ⟨i.val, by omega⟩).listSize := by
   apply (finiteListBound_of_profile (passportOuterProfiles_verified i)
     (by fin_cases i <;> decide) (by fin_cases i <;> decide)
-    (by fin_cases i <;> decide)
     domain received hchar S hS).trans
   exact passportOuter_listEnvelopes_le i
 
@@ -437,7 +435,6 @@ theorem passportInternal_finiteListBound
     (S.card : ℚ) ≤ (passportInternalZk.row ⟨i.val, by omega⟩).listSize := by
   apply (finiteListBound_of_profile (passportInternalProfiles_verified i)
     (by fin_cases i <;> decide) (by fin_cases i <;> decide)
-    (by fin_cases i <;> decide)
     domain received hchar S hS).trans
   exact passportInternal_listEnvelopes_le i
 
@@ -453,7 +450,6 @@ theorem goldilocksWitness_finiteListBound
     (S.card : ℚ) ≤ (goldilocksLookupWitness.row ⟨i.val, by omega⟩).listSize := by
   apply (finiteListBound_of_profile (goldilocksWitnessProfiles_verified i)
     (by fin_cases i <;> decide) (by fin_cases i <;> decide)
-    (by fin_cases i <;> decide)
     domain received hchar S hS).trans
   exact goldilocksWitness_listEnvelopes_le i
 
@@ -472,7 +468,7 @@ theorem goldilocksWitness_second_squarefree_finiteListBound
       (goldilocksWitnessProfiles 1).k (goldilocksWitnessProfiles 1).agreement P) :
     S.card ≤ 8157620 := by
   have hbound := finiteSquarefreeListBound_of_profile
-    (goldilocksWitnessProfiles_verified 1) (by decide) (by decide) (by decide)
+    (goldilocksWitnessProfiles_verified 1) (by decide) (by decide)
       (by decide) domain received hchar S hS
   have hfloor := Nat.le_floor hbound
   simpa only [goldilocksWitness_second_squarefreeListEnvelope_rounding.1] using hfloor
@@ -488,7 +484,7 @@ theorem goldilocksBlind_finiteListBound
       goldilocksBlindProfile.agreement P) :
     (S.card : ℚ) ≤ (goldilocksLookupBlind.row 0).listSize := by
   apply (finiteListBound_of_profile goldilocksBlindProfile_verified (by decide) (by decide)
-    (by decide) domain received hchar S hS).trans
+    domain received hchar S hS).trans
   exact goldilocksBlind_listEnvelope_le
 
 open Classical in

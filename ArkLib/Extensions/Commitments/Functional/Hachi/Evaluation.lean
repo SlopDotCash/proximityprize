@@ -50,7 +50,8 @@ theorem wTableMleEval_eq_eval {q : ℕ} [Fact (Nat.Prime q)] [BEq (ZMod q)] [Law
     (φF : ZMod q →+* F) (b : ℕ) (w : LiftedWitness Φ μ n)
     (a : Fin m₀ → F) :
     wTableMleEval Φ m₀ φF b w a =
-      CMlPolynomialEval.eval (cWTableMle Φ m₀ φF b w) (Vector.ofFn a) := rfl
+      CMlPolynomialEval.eval (cWTableMle Φ m₀ φF b w) (Vector.ofFn a) := by
+  rw [wTableMleEval, CMlPolynomialEval.eval_mle_eq_eval]
 
 /-- A sparse multilinear extension evaluates as CompPoly's recursive `evalMle` on its dense
 table, the table laid out by `finFunctionFinEquiv` as in `hZero` and `cWTableMle`. -/

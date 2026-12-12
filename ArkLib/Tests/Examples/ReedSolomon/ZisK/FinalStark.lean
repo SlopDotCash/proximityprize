@@ -57,9 +57,9 @@ theorem exists_nested_exceptional
       UniformExactPowerAgreement domain scalarValues 32768 124136 (exceptionalCounts 2) :=
     exists_exceptional 2 domain scalarValues
   have hi : UniformExactInterleavedPowerAgreement domain
-      (paddedPowerValues innerDegree hdegree values) 32768 124136 (exceptionalCounts 2) :=
+      (paddedPowerValues 103 innerDegree values) 32768 124136 (exceptionalCounts 2) :=
     uniformExactInterleavedPowerAgreement_of_scalar domain hscalar (by decide)
-      (paddedPowerValues innerDegree hdegree values)
+      (paddedPowerValues 103 innerDegree values)
   have ho (u : GoldilocksCubic) : UniformExactPowerAgreement domain
       (fun g ↦ powerBatchedWord (values g) u) 32768 124136 (exceptionalCounts 4) :=
     exists_exceptional 4 domain (fun g ↦ powerBatchedWord (values g) u)

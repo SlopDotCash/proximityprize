@@ -47,7 +47,7 @@ universe u
 
 open Classical in
 private theorem exists_exceptional_best_le_budget
-    {F E : Type u} [Field F] [Field E] [IsAlgClosed E]
+    {F : Type u} [Field F]
     {p : _root_.ReedSolomon.HiddenDerivative.CurveProfile.LineProfile}
     (hp : p.CurveVerification)
     (split budget : ℕ)
@@ -59,7 +59,6 @@ private theorem exists_exceptional_best_le_budget
     -- The application supplies distinct evaluation points and the entire received power curve.
     (domain : Fin p.n ↪ F)
     (values : Fin (p.batchingDegree + 1) → Fin p.n → F)
-    (iota : F →+* E)
     -- Positive-order recovery needs this characteristic guard; it is not a field-size bound.
     (hchar : ringChar F = 0 ∨ max p.candidateDegree p.firstDerivativeCap < ringChar F) :
     -- One base-field exceptional set is fixed before every challenge and candidate.
@@ -71,7 +70,7 @@ private theorem exists_exceptional_best_le_budget
         HasExactPowerAgreement domain values (RingHom.id F) p.k z P := by
   obtain ⟨exceptional, hcard, hgood⟩ :=
     exists_exceptional_exactPowerAgreement_best hp split hsplit hell hM hMB
-      domain values iota hchar
+      domain values hchar
   refine ⟨exceptional, ?_, hgood⟩
   exact_mod_cast hcard.trans hbudget
 
@@ -177,12 +176,11 @@ budget. The bound comes from the smaller of two semantic recovery theorems, not 
 envelope alone. The statement proves the exceptional set and exact full-set witnesses; it does
 not prove the surrounding ProveKit transcript or its measured compressed size. -/
 theorem passportOuter_exists_exceptional_best
-    (i : Fin 6) {F E : Type u} [Field F] [Field E] [IsAlgClosed E]
+    (i : Fin 6) {F : Type u} [Field F]
     -- The row index fixes all profile integers before these arbitrary code data.
     (domain : Fin (passportOuterProfiles i).n ↪ F)
     (values : Fin ((passportOuterProfiles i).batchingDegree + 1) →
       Fin (passportOuterProfiles i).n → F)
-    (iota : F →+* E)
     -- This guards characteristic, not the cardinality of `F`.
     (hchar : ringChar F = 0 ∨ max ((passportOuterProfiles i).k - 1)
       (passportOuterProfiles i).firstDerivativeCap < ringChar F) :
@@ -201,7 +199,7 @@ theorem passportOuter_exists_exceptional_best
     (passportOuterSplits_admissible i)
     (by fin_cases i <;> decide)
     (by fin_cases i <;> decide) (by fin_cases i <;> decide)
-    (passportOuter_best_envelopes_le i) domain values iota
+    (passportOuter_best_envelopes_le i) domain values
   exact hchar
 
 open Classical in
@@ -211,12 +209,11 @@ The verified curve profiles construct actual exceptional sets below the conserva
 counts and recover exact constituent polynomials with full agreement-set equality. The stored
 profile and schedule data are inputs; this theorem is not a whole-transcript union bound. -/
 theorem passportInternal_exists_exceptional_best
-    (i : Fin 4) {F E : Type u} [Field F] [Field E] [IsAlgClosed E]
+    (i : Fin 4) {F : Type u} [Field F]
     -- The selected row fixes its profile, split, agreement threshold, and budget.
     (domain : Fin (passportInternalProfiles i).n ↪ F)
     (values : Fin ((passportInternalProfiles i).batchingDegree + 1) →
       Fin (passportInternalProfiles i).n → F)
-    (iota : F →+* E)
     -- This positive-order characteristic guard is independent of field cardinality.
     (hchar : ringChar F = 0 ∨ max ((passportInternalProfiles i).k - 1)
       (passportInternalProfiles i).firstDerivativeCap < ringChar F) :
@@ -235,7 +232,7 @@ theorem passportInternal_exists_exceptional_best
     (passportInternalSplits_admissible i)
     (by fin_cases i <;> decide)
     (by fin_cases i <;> decide) (by fin_cases i <;> decide)
-    (passportInternal_best_envelopes_le i) domain values iota
+    (passportInternal_best_envelopes_le i) domain values
   exact hchar
 
 open Classical in
@@ -245,12 +242,11 @@ For each source-derived row, Lean checks the profile and budget inequality, cons
 exceptional set before the challenge and candidate, and proves exact power agreement. The theorem
 does not turn the recorded ProveKit implementation measurements into verified measurements. -/
 theorem goldilocksWitness_exists_exceptional_best
-    (i : Fin 4) {F E : Type u} [Field F] [Field E] [IsAlgClosed E]
+    (i : Fin 4) {F : Type u} [Field F]
     -- The row fixes its finite certificate and conservative schedule budget.
     (domain : Fin (goldilocksWitnessProfiles i).n ↪ F)
     (values : Fin ((goldilocksWitnessProfiles i).batchingDegree + 1) →
       Fin (goldilocksWitnessProfiles i).n → F)
-    (iota : F →+* E)
     -- Characteristic must clear the message and first-derivative degrees.
     (hchar : ringChar F = 0 ∨ max ((goldilocksWitnessProfiles i).k - 1)
       (goldilocksWitnessProfiles i).firstDerivativeCap < ringChar F) :
@@ -269,7 +265,7 @@ theorem goldilocksWitness_exists_exceptional_best
     (goldilocksWitnessSplits_admissible i)
     (by fin_cases i <;> decide)
     (by fin_cases i <;> decide) (by fin_cases i <;> decide)
-    (goldilocksWitness_best_envelopes_le i) domain values iota
+    (goldilocksWitness_best_envelopes_le i) domain values
   exact hchar
 
 open Classical in
@@ -279,12 +275,11 @@ The profile and budget are fixed source-derived inputs. Lean proves an actual ex
 below that budget and exact full-set power agreement; the declaration does not verify protocol
 serialization or compressed proof measurements. -/
 theorem goldilocksBlind_exists_exceptional_best
-    {F E : Type u} [Field F] [Field E] [IsAlgClosed E]
+    {F : Type u} [Field F]
     -- Supply arbitrary distinct evaluation points and the received blinding curve.
     (domain : Fin goldilocksBlindProfile.n ↪ F)
     (values : Fin (goldilocksBlindProfile.batchingDegree + 1) →
       Fin goldilocksBlindProfile.n → F)
-    (iota : F →+* E)
     -- Positive-order reconstruction uses a characteristic, rather than field-size, guard.
     (hchar : ringChar F = 0 ∨ max (goldilocksBlindProfile.k - 1)
       goldilocksBlindProfile.firstDerivativeCap < ringChar F) :
@@ -299,7 +294,7 @@ theorem goldilocksBlind_exists_exceptional_best
   apply exists_exceptional_best_le_budget goldilocksBlindProfile_verified
     goldilocksBlindSplit (goldilocksLookupBlind.row 0).exceptionalCount
     goldilocksBlindSplit_admissible (by decide) (by decide) (by decide)
-    goldilocksBlind_best_envelope_le domain values iota
+    goldilocksBlind_best_envelope_le domain values
   exact hchar
 
 end ProveKit
@@ -351,8 +346,6 @@ theorem exists_exceptional_best (i : Fin 8)
     (by fin_cases i <;> decide)
     (by fin_cases i <;> decide) (by fin_cases i <;> decide)
     (best_envelopes_le i) domain values
-    (algebraMap ConcreteFields.GoldilocksCubic
-      (AlgebraicClosure ConcreteFields.GoldilocksCubic))
   exact Or.inr (characteristic_admissible i)
 
 end ZisK
@@ -404,8 +397,6 @@ theorem exists_exceptional_best (i : Fin 9)
     (by fin_cases i <;> decide)
     (by fin_cases i <;> decide) (by fin_cases i <;> decide)
     (best_envelopes_le i) domain values
-    (algebraMap ConcreteFields.GoldilocksCubic
-      (AlgebraicClosure ConcreteFields.GoldilocksCubic))
   exact Or.inr (curve_characteristic_admissible i)
 
 end LambdaVM

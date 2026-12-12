@@ -74,7 +74,7 @@ private theorem tsum_tsub_of_le {f g : α → ENNReal} (hg : (∑' x, g x) ≠ �
     (h : ∀ x, g x ≤ f x) :
     (∑' x, (f x - g x)) = (∑' x, f x) - (∑' x, g x) := by
   apply ENNReal.eq_sub_of_add_eq hg
-  rw [← ENNReal.tsum_add]
+  rw [← tsum_add]
   exact tsum_congr fun x => tsub_add_cancel_of_le (h x)
 
 /-- The half-L1 point-mass formula agrees with canonical native total variation. -/
@@ -89,7 +89,7 @@ theorem etvDist_eq_half_tsum (p q : PMF α) :
       intro t ht
       rw [Measure.restrict_apply ht, Measure.restrict_apply ht,
         PMF.toMeasure_apply_eq_tsum, PMF.toMeasure_apply_eq_tsum]
-      apply ENNReal.tsum_le_tsum
+      apply tsum_le_tsum
       intro x
       by_cases hx : x ∈ t ∩ s
       · simp only [Set.indicator_of_mem hx]
@@ -99,7 +99,7 @@ theorem etvDist_eq_half_tsum (p q : PMF α) :
       intro t ht
       rw [Measure.restrict_apply ht, Measure.restrict_apply ht,
         PMF.toMeasure_apply_eq_tsum, PMF.toMeasure_apply_eq_tsum]
-      apply ENNReal.tsum_le_tsum
+      apply tsum_le_tsum
       intro x
       by_cases hx : x ∈ t ∩ sᶜ
       · simp only [Set.indicator_of_mem hx]
@@ -133,7 +133,7 @@ theorem etvDist_eq_half_tsum (p q : PMF α) :
   have hsum : (∑' x, ENNReal.absDiff (p x) (q x)) =
       MeasureTheory.etvDist p.toMeasure q.toMeasure := by
     simp_rw [hpoint]
-    rw [ENNReal.tsum_add, tsum_tsub_of_le (hpfinite s) hle,
+    rw [tsum_add, tsum_tsub_of_le (hpfinite s) hle,
       tsum_tsub_of_le (hqfinite sᶜ) hge, hH.etvDist_eq,
       PMF.toMeasure_apply_eq_tsum, PMF.toMeasure_apply_eq_tsum,
       PMF.toMeasure_apply_eq_tsum, PMF.toMeasure_apply_eq_tsum]

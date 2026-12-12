@@ -63,7 +63,8 @@ end SlotClosedFormTest
 
 /-! Check the kernel dependencies of the exported statements. -/
 run_cmd do
-  for decl in [``ProximityGap.GrandChallenges.SlotArithmetic.firstOrderCurveShiftedHeightSlotCount_eq_closed,
+  for decl in
+     [``ProximityGap.GrandChallenges.SlotArithmetic.firstOrderCurveShiftedHeightSlotCount_eq_closed,
       ``ProximityGap.GrandChallenges.SlotArithmetic.firstOrderCurveShiftedRowSlotBound_eq_closed,
       ``ProximityGap.GrandChallenges.SlotArithmetic.gradedRankBoundClosed_eq] do
     for ax in ← Lean.collectAxioms decl do

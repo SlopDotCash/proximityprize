@@ -60,13 +60,10 @@ theorem exists_exceptional (i : Fin 8)
     exists_exceptional_exactPowerAgreement_squarefreeSharpOptimized
       (profiles_verified i) (splits i) (splits_admissible i)
       (by fin_cases i <;> decide) (by fin_cases i <;> decide)
-      (by fin_cases i <;> decide) domain values
-      (algebraMap GoldilocksCubic (AlgebraicClosure GoldilocksCubic))
+      domain values
       (Or.inr (characteristic_admissible i))
-  have hDA : (profiles i).candidateDegree < (profiles i).agreement := by
-    fin_cases i <;> decide
   have hbound := hcard.trans
-    ((squarefreeSharpOptimizedCurveEnvelope_le_fixed (profiles i) (splits i) hDA).trans
+    ((squarefreeSharpOptimizedCurveEnvelope_le_fixed (profiles i) (splits i)).trans
       (envelopes_le i))
   exact ⟨exceptional, by exact_mod_cast hbound, hgood⟩
 

@@ -89,15 +89,10 @@ theorem exists_exceptional (i : Fin 9)
     exists_exceptional_exactPowerAgreement_squarefreeSharpOptimized
       (profiles_verified i) (splits i) (splits_admissible i)
       (by fin_cases i <;> decide) (by fin_cases i <;> decide)
-      (by fin_cases i <;> decide) domain values
-      (algebraMap GoldilocksCubic (AlgebraicClosure GoldilocksCubic))
+      domain values
       (Or.inr (curve_characteristic_admissible i))
   refine ⟨exceptional, ?_, hgood⟩
-  exact_mod_cast hcard.trans ((squarefreeSharpOptimizedCurveEnvelope_le_fixed _ _ (by
-    have h := (splits_admissible i).1.trans (splits_admissible i).2.1
-    have hk := (profiles_verified i).1
-    simp only [LineProfile.candidateDegree] at hk ⊢
-    omega)).trans (envelopes_le i))
+  exact_mod_cast hcard.trans ((squarefreeSharpOptimizedCurveEnvelope_le_fixed _ _).trans (envelopes_le i))
 
 /-- One simultaneous choice of actual exceptional sets for all CPU curves. -/
 structure ExceptionalFamily
@@ -191,10 +186,9 @@ theorem finite_list_bound {F : Type*} [Field F]
       listProfile.agreement ≤
         ({i | P.eval (domain i) = received i} : Set (Fin listProfile.n)).ncard) :
     (S.card : ℚ) ≤ listBound := by
-  obtain ⟨_, _, hka, han⟩ := listProfile_admissible
+  obtain ⟨_, _, hka, _⟩ := listProfile_admissible
   have hb := _root_.ReedSolomon.finiteSquarefreeListBound_of_profile
-    (by decide +kernel : listProfile.CurveVerification) (by decide) hka han
-      (by decide)
+    (by decide +kernel : listProfile.CurveVerification) (by decide) hka (by decide)
       domain received hchar S hS
   exact_mod_cast hb.trans list_envelope_le
 

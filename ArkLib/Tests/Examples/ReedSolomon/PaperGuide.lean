@@ -15,7 +15,8 @@ import ArkLib.Tests.Examples.ReedSolomon.ZisK
 /-!
 # Concrete applications of the quantitative Reed--Solomon results
 
-This is the application companion to the reusable `ArkLib.Extensions.Data.CodingTheory.ReedSolomon.PaperGuide`.
+These examples accompany
+`ArkLib.Extensions.Data.CodingTheory.ReedSolomon.PaperGuide`.
 For [DKT26], the November 2026 revision of ePrint 2026/2056, it imports maintained concrete
 parameter instantiations without introducing a dependency from `ArkLib` to `ArkLibExamples`.
 
