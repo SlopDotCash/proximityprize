@@ -91,10 +91,15 @@ import lean_lexer
 
 with SCRIPTS_DIR.joinpath("style-exceptions.txt").open(encoding="utf-8") as f:
     for exline in f:
-        filename, _, _, _, _, errno, *extra = exline.split()
+        match = re.match(
+            r"(.+) : line \d+ : ([A-Z_]+)(?: : (.*))?$", exline.rstrip("\n"))
+        if match is None:
+            print(f"Error: unexpected line in style-exceptions.txt: {exline!r}")
+            sys.exit(1)
+        filename, errno, extra = match.groups()
         path = ROOT_DIR / filename
-        if errno == "ERR_NUM_LIN":
-            exceptions += [(ERR_NUM_LIN, path, extra[1])]
+        if errno == "ERR_NUM_LIN" and extra:
+            exceptions += [(ERR_NUM_LIN, path, extra.split()[0])]
         elif errno in ERROR_CODES:
             exceptions += [(ERROR_CODES[errno], path, None)]
         else:
