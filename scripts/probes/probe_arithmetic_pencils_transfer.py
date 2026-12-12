@@ -4,13 +4,23 @@
 from itertools import product
 from math import comb
 
-N, D, L, R = 2**30, 2**28 - 2, 128, 95
+N, D, L, R = 2**30, 2**28 - 2, 128, 127
 P = (365375409332725729550921208179070755120141565953,
      730750818665451459101842416358141509841924915201)
 M = N // L
 DEG = R * (R + 1) // 2
-Q = [3**k for k in (11, 10, 10, 9, 8, 8, 7)]
-HEIGHT = (8, 4, 2, 1, 1, 1, 1)
+Q = [3**k for k in (11, 11, 10, 9, 9, 8, 7)]
+HEIGHT = (8, 8, 3, 1, 1, 1, 1)
+# (Interval, initial row) before periodic repetition, one slot per allowed copy.
+SLOTS = (
+    [(0, r) for r in (22, 54, 86, 118)],
+    [(1, r) for r in range(0, 64, 8)],
+    [(0, 6), (0, 9), (2, 4), (2, 12), (2, 20), (2, 28)],
+    [(0, r) for r in range(6)],
+    [(2, r) for r in range(4)],
+    [(3, r) for r in range(4)],
+    [(4, 0), (4, 1), (5, 0), (5, 1)],
+)
 
 
 def check(ok):
@@ -40,24 +50,11 @@ def check_fields():
     print("Seed verified in both fields. Rational-only cutoffs 5, 5, 12.")
 
 
-def slots(j, c):
-    """Lane and initial row of copy c at scale 2^j, before periodic repetition."""
-    if j == 0:
-        return 0, 32 + 64*(c//4) + 8*(c % 4)
-    if j == 1:
-        return 0, 4*c
-    if j == 2:
-        return 1, 8 + 16*(c//4) + 2*(c % 4)
-    if j == 3:
-        return 1, c
-    count = L >> j
-    return 1 + 2**(j-4) + c//count, c % count
-
-
 def check_count_and_packing():
     # [3*(2/3)^(3/4)/(1+2/3+4/9)]^1000 > 2^68
     check((8 * 3**9)**250 > 2**68 * 19**1000)
-    occupied, widths = set(), [0]*9
+    check(len(Q) == len(HEIGHT) == len(SLOTS) == R.bit_length() and R < L)
+    occupied, widths = set(), [0]*6
     span = 0
     for j, (q, h) in enumerate(zip(Q, HEIGHT)):
         s = 2**j
@@ -66,8 +63,8 @@ def check_count_and_packing():
         check(68*m > 1000*(635*(R//s) + 32))
         width = (3*m + h - 1)//h
         span += s*((h-1)*M + width-1)
-        for c in range(8):
-            lane, start = slots(j, c)
+        for lane, start in SLOTS[j]:
+            check(0 <= lane < len(widths) and 0 <= start)
             widths[lane] = max(widths[lane], width + DEG)
             for row in range(start, start + h):
                 check(row < L//s)
@@ -75,45 +72,56 @@ def check_count_and_packing():
                     key = lane, row + shift*(L//s)
                     check(key not in occupied)
                     occupied.add(key)
-    check(span < N//4 and sum(widths) < M//4)
+    check(span == 266488520 < N//4 and sum(widths) == 1846472 < M//4)
     check(M - 1 - sum(widths) >= 3*(D//L))
     print(f"Widths {widths}, total {sum(widths)}, span {span}, grid degree {DEG}")
 
 
 def check_sizes():
-    # The least admissible copy count depends only on the residue modulo
-    # 512. For every reachable residue keep the largest size and path count.
-    states = {2: (2, 1)}
+    # Each set contains all attainable residues for ONE prefix of the k's.
+    # Equal sets have identical extensions. Never union across different k's.
+    modulus = 2*L
+    family = {frozenset({0})}
+    counts = []
+    upper = 2
     for j, q in enumerate(Q):
-        following = {}
-        for used, paths in states.values():
-            for k in range(1, 8):
-                step = (2**j)*q*k
-                copies = next(c for c in range(1, 9)
-                              if (D-used-c*step) % (8 << j) == 0)
-                total = used + copies*step
-                residue = total % 512
-                old, count = following.get(residue, (0, 0))
-                following[residue] = max(old, total), paths+count
-        states = following
-    check(set(states) == {D % 512})
-    largest, paths = states[D % 512]
-    check(paths == 7**len(Q) and 3*largest < D and (D-largest) % (2*L) == 0)
-    print(f"All {7**len(Q)} size patterns, maximum unpadded size {largest}")
-    print(f"{2*R} nonlifting levels, {comb(2*R+2, 3)} vanishing modular minors")
+        cap = len(SLOTS[j])
+        upper += 7 * (2**j) * q * cap
+        following = set()
+        for k in range(1, 8):
+            shifts = {(2**j)*q*k*c % modulus for c in range(1, cap+1)}
+            for residues in family:
+                following.add(frozenset((a+b) % modulus for a in residues for b in shifts))
+        family = following
+        counts.append(len(family))
+    target = (D-2) % modulus
+    check(counts == [7, 49, 331, 601, 241, 11, 11])
+    check(all(target in residues for residues in family))
+    check(upper == 59950046 and 3*upper < D)
+    print(f"Sumset counts {counts}, common target {target} modulo {modulus}")
+    print(f"All {7**len(Q)} size patterns, unpadded size at most {upper}")
+    print(f"{2*R+2} rows, {2*R} nonlifting levels, {comb(2*R+2, 3)} vanishing modular minors")
 
 
 def check_precision():
-    q, power = 3**13, 1365
-    m = 8*q - 1
-    check(68*m > 1000*(32 + 635*power))
-    width = 3*m + 1
-    check(2*width < N//4 and 3*m < N//4)
-    check(N//2 - 1 - 2*width >= 3*(D//2))
-    for k in range(1, 8):
-        used = 2 + next(c*k*q for c in range(1, 5) if (D-2-c*k*q) % 4 == 0)
-        check(3*used < D and (D-used) % 4 == 0)
-    print(f"Separate two-level test at both prime ideal powers {power}, width {2*width}")
+    power, candidates = 100000, 64000000
+    # One parity bit and two moments per prime, using the bound in check_fields.
+    bits = 1 + 635*power
+    check(bits < candidates < N//8)
+    columns = N//2
+    seed = {i*(N//8) % columns for i in (0, 1, 2, 6, 3, 4)}
+    check(seed == {0, N//8, N//4, 3*N//8})
+    check({(N//4 - b) % columns for b in seed} == seed)
+    # Fixed columns solve 2b = N/4 modulo N/2. Both are excluded.
+    check({N//8, N//8 + columns//2} <= seed)
+    available = (columns - len(seed))//2
+    h, remainder = divmod(D-2, 4)
+    check(remainder == 0 and 3*h <= available)
+    # Padding and rank bounds are tightest at the largest possible even t.
+    check(candidates % 2 == 0 and candidates//2 <= h)
+    check(D-2 > 2*(2 + 2*candidates))
+    print(f"Separate r=1 at both ideal powers {power}, colors < 2^{bits}, {candidates} pairs")
+    print(f"Groups used {3*h} of {available}, rank test {D-2} > {2*(2+2*candidates)}")
 
 
 def check_filter():

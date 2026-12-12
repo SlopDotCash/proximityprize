@@ -123,7 +123,16 @@ exactly there. This distinction matters if no such row exists.
 For $B=(Z-Y)^3$ the combination is
 $\operatorname{Wr}(F_1,F_{X^3})-3\operatorname{Wr}(F_X,F_{X^2})$.
 It gains two orders at every matching label. Its coefficient matrix has
-rank four, so it is not a single wedge. More generally for $h=m+1$
+rank four, so the **coefficient array** is not a single wedge.
+The map from arrays to polynomials can have a kernel. For $p=11$,
+$A=(0,1,2,5,8,9)$, $L=2$ and alternating signs starting with $+$,
+write $F_i=F_{X^i}$. The probe checks that the displayed combination is
+$\operatorname{Wr}(F_3-F_2,F_2-F_1)=X^4(X-1)^6$. Each original summand
+has order four at $1$. In contrast, in the $p=101$ example below the
+28 pair powers are independent already in coefficients of degrees 0
+through 27, making the exterior map injective on these columns.
+
+More generally for $h=m+1$
 and $B=(Z-Y)^m$ the order is $2L+m-1$ and for $w=1$ the degree is
 $2d-3-m$. The perfect-shift degree per order is then
 $$
@@ -195,6 +204,16 @@ $$
 $$
 For $n=1$ this is immediate. For width two this excludes a contradiction
 from those labels alone whenever $a^4+a^2 b=o(p)$, even using all pairs.
+
+One cannot extend the conclusion about slack to arbitrary sums under
+$ab\le d$ alone. For $p=43$, $r=L=2$, $M=21$, take
+$A=\{9,10,13,14,15,16,23,24,35,40\}$ and $B=\{0,1\}$.
+All signs are positive and $ab=20<21=d$. The 45 pair powers of
+degree 42 satisfy $G(0)=G(1)=[X^{42}]G$. These two independent
+conditions cut out a space of dimension 41. The probe verifies rank
+41 for the first 41 lexicographic pairs on degrees 0 through 40.
+They therefore span the whole space, which includes $X^{20}(X-1)^{21}$.
+This polynomial spends its entire degree at the two specified shifts.
 
 For a $k$-column Wronskian of these powers extract
 $\prod Q_I^{M-k+1}$, leaving a polynomial of degree at most

@@ -139,6 +139,13 @@ def check(p, A, V, L, counts):
         if b >= 2:
             charge = sum(order(W, t, p) for t in sites if t is not None)
             assert degree-charge >= r*(p//2-a*b+(b-1)*r)
+            # Preserve this repeated pair and add every shift in the other groups.
+            more = [x for pattern in groups if pattern != sig
+                    for x in groups[pattern] if x is not None]
+            if more:
+                n = b + len(more)
+                used = charge + sum(order(W, x, p) for x in more)
+                assert degree-used >= r*(p//2-a*n+(n-1)*r)
             counts[3] += 1
     counts[0] += 1
     return True
@@ -234,7 +241,35 @@ def span_test(p, a, r, L):
     print("span p,r,n, infinity, total, cap", p, r, n, inf, total, D)
 
 
+def boundary_examples():
+    # A nondecomposable array can have a decomposable polynomial image.
+    p, A = 11, [0, 1, 2, 5, 8, 9]
+    c = bary([-u for u in A], p)
+    fs = [linear([w*(-1)**j*(-u)**i for j, (w, u) in enumerate(zip(c, A))],
+                 [power(u, 6, p) for u in A], p) for i in range(4)]
+    u, v = [wr([fs[i], fs[3-i]], p) for i in (0, 1)]
+    z = add(u, v, p, -3)
+    assert z == wr([add(fs[3], fs[2], p, -1), add(fs[2], fs[1], p, -1)], p)
+    assert z == [0]*4 + power(-1, 6, p)
+    assert [order(f, 1, p) for f in (u, v, z)] == [4, 4, 6]
+    # At 101 all 28 pair powers are independent. At 43 the span is a
+    # codimension-two subspace containing a polynomial with zero slack.
+    for p, A, M, size in [(101, [1, 4, 9, 16, 25, 36, 49, 64], 52, 28),
+                          (43, [9, 10, 13, 14, 15, 16, 23, 24, 35, 40], 21, 41)]:
+        pairs = [mul(power(u, M, p), power(v, M, p), p)
+                 for u, v in combinations(A, 2)]
+        assert len(pivots([f[:size] for f in pairs[:size]], p)) == size
+        if p == 43:
+            assert all(pow(u+t, M, p) == 1 for u in A for t in (0, 1))
+            assert all(f[0] == sum(f) % p == f[-1] == 1 for f in pairs)
+            target = [0]*20 + power(-1, 21, p)
+            assert len(pivots([*pairs, target], p)) == size
+            assert len(target)-1 == order(target, 0, p)+order(target, 1, p)
+    print("Boundary examples at 11, 43, 101 verified")
+
+
 def main():
+    boundary_examples()
     span_test(211, 5, 2, 1)
     span_test(401, 5, 3, 2)
     counts = [0]*4

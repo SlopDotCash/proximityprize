@@ -1,23 +1,42 @@
 """Mixed third-jet slices for MCA. Run with python3 -B, without -O.
 
-The auxiliary ranks are inputs from mca-third-quotient.md, section 6.
+Recompute the auxiliary rank layers using the C++17 third-order verifier.
 The sibling verifier supplies the integer counts and quotient budget.
 See mca-multiplicity-transfer.md for the lifting and independence proof.
 """
 
+import subprocess
 from functools import lru_cache
 from math import comb
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from probe_mca_third_quotient import BLS, CASES, N, jet_count, population, verify
 from probe_sponsor_mca_shortened_jets import kernel_dimension
 
-# Fixed agreement test, baseline and improved primary ranks, auxiliary C,J,R.
+# Agreement, primary/auxiliary scalar heights, auxiliary rank moments.
 TESTS = {
-    8: (325155000, 4020660507, 4003912173,
-        182139646794008, 154704833717529312, 13073634346671976),
-    16: (216890000, 16605504168, 16481401231,
-         9410706685639666, 20824842288677659464, 935615086017604582),
+    8: (325074348, 1525, 24400, 441852462277, 182381374100301),
+    16: (216513264, 3049, 106715, 19862904537165, 17824194670852583),
 }
+
+
+def auxiliary_rank(exe, profile, r0, r1):
+    """The local layers are independent of the scalar height and agreement."""
+    M, W, V, H = profile
+    result = subprocess.run([exe], input=f"{M} {W} {V}\n",
+                            text=True, capture_output=True, check=True)
+    rows = result.stdout.splitlines()
+    assert len(rows) == V+1
+    mass = moment = 0
+    for t, line in enumerate(rows):
+        layer, count, rank = map(int, line.split())
+        assert layer == t and count == jet_count(t, W+1)
+        assert 0 <= rank <= (M+W)*count
+        mass += rank
+        moment += t*rank
+    assert (mass, moment) == (r0, r1)
+    return (H+1)*mass-moment
 
 
 @lru_cache(maxsize=65536)
@@ -120,9 +139,12 @@ def controls():
             assert (*bounds(*args), direct(*args, p)) == expected
 
 
-def certificate(case):
+def certificate(case, exe):
     den, _, floor, primary, aux = case
-    A, original, predicted, ac, aj, ar = TESTS[den]
+    A, h, H, r0, r1 = TESTS[den]
+    primary = (*primary[:3], h)
+    aux = (*aux[:3], H)
+    assert N % den == 0 and N//den < A <= N
     m, w, v, h = primary
     D = N//den - 1
     assert D*v < m*A < BLS and w+2 <= v <= h < BLS
@@ -136,10 +158,9 @@ def certificate(case):
         for y in range(t-m+1, w+1):
             for i, rank in enumerate(bounds(t, w, y, m+y-t)):
                 ranks[i] += height*rank
-    assert ranks[0] == original and ranks[2] == predicted
     assert C == population(h, v, w)
     surplus = m*A*C-D*J-N*ranks[2]
-    assert surplus > 0 >= m*A*C-D*J-N*original
+    assert surplus > 0 >= m*A*C-D*J-N*ranks[0]
     print(f"1/{den} A={A} primary={C},{J} ranks={ranks} surplus={surplus}", flush=True)
 
     M, W, V, H = aux
@@ -147,11 +168,13 @@ def certificate(case):
     # The stage-zero global dimension uses positive parts. Retain every
     # old local layer, including those with no global columns.
     counts = [(H+1-t)*jet_count(t, W+1) for t in range(V+1)]
-    assert sum(counts) == ac and sum(t*x for t, x in enumerate(counts)) == aj
+    ac, aj = sum(counts), sum(t*x for t, x in enumerate(counts))
+    assert ac == population(H, V, W)
+    ar = auxiliary_rank(exe, aux, r0, r1)
     correction = sum(max(0, D*t-M*A)*x for t, x in enumerate(counts))
     aux_surplus = M*A*ac-D*aj-N*ar + correction
     assert aux_surplus > 0
-    print(f"  auxiliary correction={correction} surplus={aux_surplus}", flush=True)
+    print(f"  auxiliary rank={ar} correction={correction} surplus={aux_surplus}", flush=True)
     verify(aux_surplus, (den, A, floor, primary, aux))
 
 
@@ -159,5 +182,10 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("This certificate requires assertions.")
     controls()
-    for item in CASES:
-        certificate(item)
+    with TemporaryDirectory() as tmp:
+        binary = Path(tmp) / "third"
+        source = Path(__file__).with_name("probe_mca_third_rank.cpp")
+        subprocess.run(["c++", "-std=c++17", "-O3", "-Wall", "-Wextra", "-Werror",
+                        str(source), "-o", str(binary)], check=True)
+        for item in CASES:
+            certificate(item, binary)

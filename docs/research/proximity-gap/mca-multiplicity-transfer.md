@@ -3,18 +3,57 @@
 This is a written refinement of the local rank in
 [third-order MCA interpolation](mca-third-quotient.md), with a
 [Python verifier](../../../scripts/probes/probe_mca_multiplicity_transfer.py).
-It keeps both profiles at each rate fixed. For $n=2^{30}$, any prime at
+It adjusts the two scalar heights at each rate. For $n=2^{30}$, any prime at
 least the BLS12-381 scalar prime, an injective grid and any positive width,
 the resulting sufficient bounds at tolerance $2^{-128}$ are
 
 | Rate | Agreements | First failure at least | Gain over the third-order note |
 |---|---:|---:|---:|
-| 1/8 | 325,155,000 | 748,586,825 | 45,000 |
-| 1/16 | 216,890,000 | 856,851,825 | 110,000 |
+| 1/8 | 325,074,348 | 748,667,477 | 125,652 |
+| 1/16 | 216,513,264 | 857,228,561 | 486,736 |
 
 These use the written geometric and quotient arguments of that note and
-its two auxiliary rank bounds. No new Lean verification or optimality
-claim is made. The gain comes before the differential equation is chosen.
+its two auxiliary rank algorithms. They are independent checks on the
+method. The [exact rank calculation](mca-third-flags.md) gives stronger
+bounds. Applying the same height search to those ranks gives the best
+of these estimates in the next section.
+
+## Adjusted heights with the exact rank formula
+
+Keep the proof for the last two rates in [the two-stage note](mca-two-stage.md).
+For each layer of jet degree $t$, let $c_t,r_t$ be its column count and
+local rank before including the scalar. Neither depends on the scalar
+height $H$. For any $H\ge V$ the number of available scalar powers
+is $H+1-t$. Thus the rank sum becomes
+$(H+1)\sum r_t-\sum t r_t$, and the same linear reweighting works
+for the counts and degree moments. We can search heights without
+repeating the local linear algebra. Recompute the exceptional budget,
+dilation, degree boundary and quotient losses for every chosen profile.
+
+| Rate | Agreement $A$ | Primary $(m,w,v,h)$ | Auxiliary $(M,W,V,H)$ | Floor | Dilation | First failure at least |
+|---|---:|---|---|---:|---:|---:|
+| 1/8 | 324497023 | (49,46,118,2148) | (600,570,1450,27924) | 6 | 13 | **749,244,802** |
+| 1/16 | 215946738 | (56,64,179,3302) | (1200,1308,3861,99060) | 13 | 30 | **857,795,087** |
+
+In both rows $(k-1)v<mA$ and $(k-1)V<MA$. At sixteenth rate
+the reduced auxiliary cap $3861$ keeps the second inequality strict.
+All jet and scalar caps still satisfy the embedding conditions.
+The proof at the indicated inputs gives the same grid, field and width
+scope as above. The increases over 749,191,825 and 857,591,825
+are 52,977 and 203,262 errors. No optimality is claimed.
+
+| Rate | Primary surplus | Degree pairs | Worst $(h,d,w)$ | Maximum loss | Auxiliary surplus after loss |
+|---|---:|---:|---|---:|---:|
+| 1/8 | 26502887854 | 4862 | (190,8,5) | 668441330000586879200640 | 81208543618221450656 |
+| 1/16 | 29764400450360 | 10447 | (271,9,7) | 111993754121462226531889500 | 13756582426286691388 |
+
+Run `python3 -B scripts/probes/probe_mca_height_transfer.py` with a C++17 compiler.
+The [verifier](../../../scripts/probes/probe_mca_height_transfer.py) recomputes
+the flag ranks, checks the primary layers by a second sum and tests
+every degree pair. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaHeightTransfer.lean)
+checks the arithmetic given the moments, loss maxima and worst triples.
+The rank calculation, exhaustive search, geometry and implication for
+bad labels remain external.
 
 ## A filtration inside each slice
 
@@ -107,10 +146,11 @@ Run from the repository root with the third-order note's sibling scripts.
 python3 -B scripts/probes/probe_mca_multiplicity_transfer.py
 ~~~
 
-The script recomputes the primary moments and reuses the published
-auxiliary $R_*$ from section 6 of the third-order note, checking the
-auxiliary $C_*,J_*$ independently. To regenerate those two rank inputs
-use the original verifier there. At the reduced agreement take the
+This separate script uses a C++17 compiler to regenerate the earlier
+auxiliary rank bounds layer by layer. It uses primary and auxiliary
+heights $(1525,24400)$ and $(3049,106715)$, respectively, with all
+other caps as in section 6 of the third-order note.
+At the reduced agreement take the
 stage-zero global column count for auxiliary parameters $(M,W,V,H)$
 to be
 $$
@@ -126,21 +166,19 @@ following integer checks.
 
 | Rate | Raw primary $R_*$ | Mixed linear | With conics and cubic | Primary surplus |
 |---|---:|---:|---:|---:|
-| 1/8 | 4020660507 | 4020019500 | 4003912173 | 16570246707710064 |
-| 1/16 | 16605504168 | 16592032497 | 16481401231 | 112405152979810886 |
+| 1/8 | 3007184921 | 3006705880 | 2994684925 | 6982042059558 |
+| 1/16 | 13310899608 | 13300095782 | 13211471071 | 17149840871 |
 
 | Rate | Auxiliary surplus | Maximum loss | Positive difference | Degree pairs |
 |---|---:|---:|---:|---:|
-| 1/8 | 732330984799042591561952 | 732078436704533868897091 | 252548094508722664861 | 4862 |
-| 1/16 | 47165717453395854677841596 | 47106968596693050338263971 | 58748856702804339577625 | 9156 |
+| 1/8 | 564108255791338306352352 | 564108219358430998632075 | 36432907307720277 | 4862 |
+| 1/16 | 118245657500927962393156610 | 118242606296611267918574571 | 3051204316694474582039 | 9156 |
 
-The worst triples $(h,d,w)$ remain $(191,8,5)$ and $(203,15,7)$.
-The positive-part correction in the second row is 446965266404307508596.
-Dropping this correction still gives a positive difference. The original
-primary ranks give negative surplus at both tests. The proof from the
-strict factor assignment onward now applies using the recalculated
-exceptional allowances and losses. The auxiliary ranks have not been
-tightened here.
+The worst triples $(h,d,w)$ are $(182,9,5)$ and $(338,10,7)$.
+The positive-part correction in the second row is 17284971841793237799000.
+The original primary ranks give negative surplus at both tests. The proof
+from strict factor assignment onward applies using the recalculated
+exceptional allowances and losses.
 
 Independent sparse elimination modulo 65537 covers $1\le t\le6$,
 $1\le W\le3t$, $0\le y\le W$, $\max(1,y-t+1)\le b\le W$. Of 4,046

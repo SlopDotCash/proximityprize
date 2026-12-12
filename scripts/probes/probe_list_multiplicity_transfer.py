@@ -45,8 +45,12 @@ class Profile(ci.Certificate):
         self.moments = lru_cache(maxsize=8)(self.moments)
         self.cuts = ci.cuts_for(self.one, self.two)
 
-    def baseline(self, A):
-        return gp.evaluate(self, A, F(2092712878435, 288)) if self.den == 16 else self.evaluate(A)
+    def baseline(self):
+        """Check the original plane-cap profile before changing multiplicity."""
+        if self.den == 16:
+            return gp.evaluate(self, self.A0, F(2092712878435, 288))
+        return self.evaluate(self.A0)
+
 
 def band_loss(b, A, D, d, w, q, gap, lower):
     """Sum the widths with a supplied lower bound on the actual weighted degree."""
@@ -66,34 +70,43 @@ def band_loss(b, A, D, d, w, q, gap, lower):
             full = more
     return total
 
-def split(c, A, d, w, q, frac):
-    """Use a common contact allowance in each of two ranges of actual degree."""
-    gap = A-c.D+4
-    part = int(frac*gap)
-    low = c.D*d-w
-    high = 10*c.D-40+4*part
-    return (band_loss(c.board, A, c.D, d, w, q, part, low),
-            band_loss(c.board, A, c.D, d, w, q, gap, max(low, high)))
 
-# A zero marks an entire quadratic weight treated by both degree bands.
+def split(c, A, w, percentages):
+    """Cover all actual degrees at the least possible d for quadratic weight w."""
+    assert percentages[-1] == 100
+    d = (w+3)//4
+    floor = lower = c.D*d-w
+    previous = 0
+    for s in percentages:
+        assert previous < s <= 100
+        gap = s*(A-c.D+4)//100
+        yield band_loss(c.board, A, c.D, d, w, 2, gap, lower)
+        lower = max(floor, 10*c.D-40+4*gap)
+        previous = s
+
+
+# A, primary multiplicity, linear and quadratic caps, band percentages.
+# A zero removes the entire quadratic weight via the band tests.
 TARGETS = (
-    (724432191, (21, 18, 15, 9, 2), ()),
-    (476089761, (27, 25, 22, 19, 15, 9), (0, 0)),
-    (313617644, (34, 31, 29, 26, 22, 18, 12, 4), (0, 0)),
-    (207631557, (42, 40, 37, 33, 30, 25, 19, 11), (22, 0, 9)),
+    (724432191, 39, (21, 18, 15, 9, 2), (), ()),
+    (476042473, 43, (28, 26, 23, 20, 15, 10), (0, 0), (80, 94, 100)),
+    (313553297, 63, (35, 33, 30, 27, 24, 20, 14, 6), (0, 0), (85, 90, 100)),
+    (207581119, 65, (43, 41, 38, 35, 31, 27, 21, 13, 6), (24, 0, 0, 6), (78, 92, 99, 100)),
 )
 
 
-def half_charge(c, A):
+def split_charge(c, A, row, threshold):
     """Recompress away from the common factors in the high-weight case."""
     _, W, v, l, _ = c.primary
-    _, U, u, _ = c.aux
+    _, U, u, _ = row["source_support"]
+    assert not any(c.two) and u == c.board.v
     B = F(c.k*N, A)
     K2 = 4*B**2+2*B+1
     K3 = 8*B**3+K2
     d0, w0 = v//l, W//l
     results = []
-    for lower, upper in ((0, 23), (24, w0)):
+    assert 0 < threshold <= w0
+    for lower, upper in ((0, threshold-1), (threshold, w0)):
         cap = W-l*lower
         V, T = 2*v//l, 2*cap//l
         envelope, _ = gp.proper_bound(v, cap, l)
@@ -109,17 +122,20 @@ def half_charge(c, A):
             assert 4 <= t and 2*t-7 <= 2*(s-1)
             charges.append((off+ci.deletion(s, t, u, U)*B**3+mult*B**4, d, w))
         total, d, w = max(charges)
-        print("half", lower, upper, "envelope", envelope, "active", d, w, "ceiling", ceil(total))
+        total += row["extras"]
+        print("split", c.den, lower, upper, "cap", cap, "envelope", envelope,
+              "active", d, w, "ceiling", ceil(total))
         results.append(total)
     return max(results)
 
 
 def verify(i):
     c = Profile(i)
-    ref = c.baseline(c.A0)
+    ref = c.baseline()
     assert ref['valid'] and ref['critical_cut']['margin'] == c.expected
-    A, c.one, c.two = TARGETS[i]
-    m, W, v, l, b = c.primary
+    A, l, c.one, c.two, percentages = TARGETS[i]
+    m, W, v, _, b = c.primary
+    c.primary = m, W, v, l, b
     assert 4 <= l <= m and l**3 <= 108*(l-3)**2 and b >= 10
     assert 6 <= c.k < A < N and l*(10*v+b*W) < BUDGET
     c.cuts = []
@@ -130,36 +146,50 @@ def verify(i):
                 assert 4*d >= w
                 c.cuts.append((d+1, w, q, False))
             else:
-                assert q == 2 and w in (8, 9)
+                assert q == 2 and w in (8, 9, 10)
                 bands.append(w)
         w = 4*q+len(limits)
         assert q == 1 or w <= 12
         c.cuts.append(((w+3)//4, w, q, False))
-    row = c.baseline(A)
+    if c.den == 16:
+        envelope, _ = gp.proper_bound(v, W, l)
+        print("graded", c.den, "envelope", envelope)
+        row = gp.evaluate(c, A, envelope)
+    else:
+        row = c.evaluate(A)
     assert row['primary_contact_margin'] >= 0
     worst = row['critical_cut']
     assert worst['margin'] > 0
     total = F(row['total_charge'])
-    if i == 0:
-        total = half_charge(c, A)
-    if i == 1:
-        envelope, _ = gp.proper_bound(v, W, l)
-        total = F(gp.evaluate(c, A, envelope)['total_charge'])
-    assert total <= BUDGET
-    if bands:
-        assert row['extras'] == (1+W//l)*N**2
+    if c.den in (2, 4):
+        total = split_charge(c, A, row, 24 if c.den == 2 else 35)
+    steps = 1+W//l
+    if any(w <= 9 for w in bands):
+        assert row['extras'] == steps*N**2
         assert v//l + N*(1+2*c.k*(v//l))//(A-c.D) < N**2
+    if 10 in bands:
+        # The Y_4^2 coefficient may involve Y_2. Count on the first three slots.
+        B = F(c.k*N, A)
+        volume = gp.vol(2, v//l, 2)
+        assert volume == 6*(v//l)-6 == 786
+        extra = steps*volume*(4*B**2+2*B+1)
+        total += extra
+        print("weight 10", steps, "x", volume, "K2, extra ceiling", ceil(extra))
+    assert ceil(total) < BUDGET
     for w in bands:
-        margins = [row['source_surplus']-t for t in
-                 split(c, A, (w+3)//4, w, 2, F(17, 20))]
+        margins = [row['source_surplus']-t for t in split(c, A, w, percentages)]
         assert min(margins) > 0
         print("bands", c.den, w, *margins)
-    print("rate", c.den, "A", A, "first >=", N-A+1, "gain", c.A0-A,
+    print("rate", c.den, "A", A, "safe", N-A, "first >=", N-A+1, "gain", c.A0-A,
           "v", row['source_support'][2], "contact", row['primary_contact_margin'],
           "ordinary", worst['cut'][:3], worst['margin'], "ceiling", ceil(total), flush=True)
-    prev = c.baseline(A-1)
-    assert prev['primary_contact_margin'] < 0 or prev['critical_cut']['margin'] < 0
-
+    prev = c.evaluate(A-1)
+    if c.den in (2, 4):
+        assert prev['critical_cut']['margin'] < 0
+        print("A-1 ordinary", prev['critical_cut']['cut'][:3], prev['critical_cut']['margin'])
+    else:
+        assert prev['primary_contact_margin'] < 0
+        print("A-1 contact", prev['primary_contact_margin'])
 
 
 def controls():
@@ -167,7 +197,7 @@ def controls():
     b = ci.FullPlaneBoard(8, 14, 7, 3)
     monomials = [(sum(e), sum(j*x for j, x in enumerate(e)), e[4])
                  for e in product(range(8), repeat=5) if sum(e) <= 7]
-    for d, w, q in [(2, 8, 2), (3, 9, 2), (1, 4, 1), (2, 5, 1)]:
+    for d, w, q in [(2, 8, 2), (3, 9, 2), (3, 10, 2), (1, 4, 1), (2, 5, 1)]:
         for D, A in [(6, 8), (7, 11), (9, 12)]:
             for gap in (1, 4, 13):
                 for extra in (0, 5, 19):
