@@ -104,7 +104,9 @@ def revert_nav(directory):
     errors = []
     for root, dirs, files in os.walk(directory):
         for file in files:
-            if file.endswith(".html"):
+            # Match inject_nav: an uppercase .HTML page carries the nav
+            # too, and skipping it left the nav behind on a success exit.
+            if file.lower().endswith(".html"):
                 file_path = os.path.join(root, file)
                 if os.path.islink(file_path):
                     # Do not rewrite through a symlink, but tell the
@@ -113,6 +115,8 @@ def revert_nav(directory):
                           file=sys.stderr)
                     continue
                 try:
+                    if not os.path.isfile(file_path) or os.stat(file_path).st_nlink > 1:
+                        raise ValueError(f"Refusing non-regular or hard-linked page: {file_path}")
                     with open(file_path, "r", encoding="utf-8") as f:
                         content = f.read()
 

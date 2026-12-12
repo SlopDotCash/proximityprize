@@ -9,11 +9,14 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from flint import fmpz_mat
-
-from probe_mu64_unit_lattice import require
-from probe_mu128_unit_ellipsoid import exponent_rows, kernel_basis
-from probe_mu256_joint_transfer import outer_bound, phase, short_basis, verify_fields
+if __package__:
+    from .probe_mu64_unit_lattice import require
+    from .probe_mu128_unit_ellipsoid import exponent_rows, kernel_basis
+    from .probe_mu256_joint_transfer import outer_bound, phase, short_basis, verify_fields
+else:
+    from probe_mu64_unit_lattice import require
+    from probe_mu128_unit_ellipsoid import exponent_rows, kernel_basis
+    from probe_mu256_joint_transfer import outer_bound, phase, short_basis, verify_fields
 
 ORDER = 256
 
@@ -52,6 +55,7 @@ def observations(logs, order, half_window, sector, modulus):
 
 def congruence_basis(observed, modulus):
     """Lift through an invertible minor, or intersect the column kernels one by one."""
+    from flint import fmpz_mat
     n, k = len(observed), len(observed[0])
     for indices in combinations(range(min(n, 15)), k):
         pivot = fmpz_mat([observed[i] for i in indices])
@@ -81,6 +85,7 @@ def congruence_basis(observed, modulus):
 
 
 def check_sector(field, full_logs, order, width, sector, radius_squared, binary, block):
+    from flint import fmpz_mat
     modulus = (field['prime']-1)//order
     logs = full_logs[::ORDER//order]
     obs = observations(logs, order, width//2, sector, modulus)
@@ -104,8 +109,21 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--field', type=int, choices=(1, 2))
     parser.add_argument('--case', choices=('five-pairs', 'nine'))
-    parser.add_argument('--block', type=int, default=37, help='BKZ block for the nine-site case')
+    parser.add_argument('--block', type=int, default=None, help='BKZ block for the nine-site case (default 37, 0 uses exact LLL only)')
     args = parser.parse_args()
+    if args.block is not None and (args.block < 0 or args.block == 1):
+        parser.error('--block must be 0 (exact LLL only) or at least 2')
+    if args.block is not None and args.case == 'five-pairs':
+        parser.error('--block only applies to the nine-site case; '
+                     'five-pairs always uses exact LLL')
+    if args.block is None:
+        args.block = 37
+    try:
+        import flint
+        if args.case != "five-pairs" and args.block:
+            import fpylll
+    except ImportError as error:
+        parser.error(str(error))
     path = Path(__file__).resolve().parent
     fields = verify_fields(path/'mu256_unit_logs.json')
     with tempfile.TemporaryDirectory() as tmp:

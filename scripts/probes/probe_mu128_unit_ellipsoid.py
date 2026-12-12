@@ -10,7 +10,10 @@ from itertools import combinations
 from math import factorial, gcd, isqrt, prod
 from pathlib import Path
 
-from probe_mu64_unit_lattice import PRIMES, lattice_coordinates, orthogonal_lengths, require
+if __package__:
+    from .probe_mu64_unit_lattice import PRIMES, lattice_coordinates, orthogonal_lengths, require
+else:
+    from probe_mu64_unit_lattice import PRIMES, lattice_coordinates, orthogonal_lengths, require
 
 ORDER = 128
 FACTOR_TABLE = {
