@@ -86,6 +86,14 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
         if not citations:
             continue
         rel_path = lean_file.relative_to(base).as_posix()
+        if rel_path in file_map:
+            # Two distinct roots can claim the same relative path
+            # (a/ArkLib/Foo.lean and b/ArkLib/Foo.lean). The payload
+            # cannot represent both: overwriting would drop one file's
+            # citations while key_map double-counts the shared path.
+            raise ValueError(
+                f"Lean roots produce the same citation path {rel_path!r} "
+                f"for different files; scan them separately")
         file_map[rel_path] = citations
         for key in citations:
             key_map[key].append(rel_path)
