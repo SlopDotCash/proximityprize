@@ -164,6 +164,12 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
         while i < len(text) and text[i] not in (",", closer):
             i += 1
         key = text[key_start:i].strip()
+        if any(char.isspace() for char in key):
+            # BibTeX keys cannot contain whitespace; cataloguing one
+            # creates an entry no citation can ever name (the citation
+            # extractor reads the first whitespace-separated token) and
+            # no paper page can be scaffolded for.
+            raise ValueError(f"BibTeX key contains whitespace: {key!r}")
         if i >= len(text):
             raise ValueError(f"Unterminated BibTeX entry: {key or '<missing key>'}")
         if text[i] == closer:
