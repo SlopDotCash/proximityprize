@@ -8,6 +8,32 @@ prints, for each exact reduced degree m', the char-0 classes sorted by r.
 import sys, random, json
 from cb_lib import *
 
+def validate_map_inputs(argv, command):
+    """Check numerical CBB inputs before importing NumPy."""
+    import os
+    if len(argv) < 3:
+        sys.exit(f"usage: {command} N M FILE [FILE ...]")
+    try:
+        n, m = int(argv[0]), int(argv[1])
+    except ValueError:
+        sys.exit("N and M must be integers")
+    if n < 2 or n > 2**27 or n & (n - 1) or m < 0:
+        sys.exit("N must be a power of two in [2, 2^27] and M non-negative")
+    seen = set()
+    for path in argv[2:]:
+        try:
+            info = os.stat(path)
+        except OSError as error:
+            sys.exit(f"cannot read {path}: {error}")
+        if not os.path.isfile(path) or not info.st_size:
+            sys.exit(f"input file is missing or empty: {path}")
+        key = (info.st_dev, info.st_ino)
+        if key in seen:
+            sys.exit(f"input file repeated: {path}")
+        seen.add(key)
+    return n, m, argv[2:]
+
+
 def mask_to_list(h, n):
     x = int(h, 16)
     if x < 0 or x.bit_length() > n:

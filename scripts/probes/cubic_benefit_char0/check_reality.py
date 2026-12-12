@@ -1,15 +1,23 @@
 """Numerical check of the reality lemma (section 4.1): for every certified configuration with a
 one-dimensional solution space, the normalised map f = P/Q (fibres over 0, inf, 1) is real on
 the unit circle."""
-import sys, cmath, random
+import sys
+from post import process, validate_map_inputs
+
+if __name__ == "__main__":
+    _args = validate_map_inputs(sys.argv[1:], "check_reality.py")
+
+import cmath, random
 import numpy as np
 from cb_lib import *
-from post import process
 from extra_roots import complex_map
 
 def check(n, m, files):
     p = 2013265921; g = primitive_nth_root(n, p)
-    out = process(n, m, p, g, files, verbose=False)
+    try:
+        out = process(n, m, p, g, files, verbose=False)
+    except (OSError, ValueError) as error:
+        sys.exit(str(error))
     tot = worst = 0; skipped = 0
     random.seed(1)
     for mr, lst in out.items():
@@ -24,7 +32,10 @@ def check(n, m, files):
                 x = cmath.exp(2j * cmath.pi * random.random())
                 f = np.polyval(Pc[::-1], x) / np.polyval(Qc[::-1], x)
                 worst = max(worst, abs(f.imag) / max(1.0, abs(f)))
+    if tot == 0:
+        sys.exit(f"n={n} run m={m}: no maps checked (all skipped or no "
+                 "certified configurations)")
     print(f"n={n} run m={m}: {tot} maps checked at 20 random circle points, max |Im f|/max(1,|f|) = {worst:.2e}; skipped (kernel dim > 1): {skipped}")
 
 if __name__ == "__main__":
-    check(int(sys.argv[1]), int(sys.argv[2]), sys.argv[3:])
+    check(*_args)

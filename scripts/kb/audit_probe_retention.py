@@ -124,7 +124,16 @@ def inventory() -> dict:
         # A reference in NOTES.MD or check.PY is the same reference as in
         # the lowercase spelling; matching the suffix case-sensitively
         # left such sources unscanned and their evidence unreferenced.
-        if Path(source).suffix.lower() not in {'.md', '.lean', '.py', '.json', '.txt', '.yml', '.yaml', '.sh'}:
+        # Text sources beyond the original allowlist (blueprint .tex,
+        # lakefile.toml, C/C++, .jsonl, ...) can reference evidence
+        # too; scanning only md/lean/py/... reported such evidence
+        # unreferenced.
+        if Path(source).suffix.lower() not in {
+            '.md', '.lean', '.py', '.json', '.jsonl', '.txt', '.yml',
+            '.yaml', '.sh', '.tex', '.bib', '.toml', '.cfg', '.rst',
+            '.c', '.cpp', '.hpp', '.js', '.mjs', '.ts', '.tsx', '.css',
+            '.html', '.csv', '.patch', '.sty',
+        }:
             continue
         if source.startswith('docs/kb/_generated/'):
             continue
