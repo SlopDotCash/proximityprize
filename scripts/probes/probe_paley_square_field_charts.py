@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Enumerate every pole and partner-row value for a subfield in a quadratic extension."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations
 from math import comb, isqrt, prod
 
