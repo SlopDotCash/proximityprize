@@ -14,33 +14,20 @@ import tempfile
 from math import isqrt
 from pathlib import Path
 
-# flint and the sibling probes are imported lazily by _load() so that
-# argument validation (and --help) works where flint is absent; a bad
-# --block used to reach the BKZ reduction only after field
-# verification, compilation, and the ratio lattice were done.
-
-
-def _load():
-    global fmpq, fmpz_mat, FACTOR_TABLE, certify_prime, exponent_rows
-    global kernel_basis, PRIMES, require
-    if 'fmpz_mat' in globals():
-        return
-    from flint import fmpq as _fmpq, fmpz_mat as _fmpz_mat
-    from probe_mu128_unit_ellipsoid import (
-        FACTOR_TABLE as _ft, certify_prime as _cp,
-        exponent_rows as _er, kernel_basis as _kb)
-    from probe_mu64_unit_lattice import PRIMES as _primes, require as _require
-    fmpq, fmpz_mat = _fmpq, _fmpz_mat
-    FACTOR_TABLE, certify_prime = _ft, _cp
-    exponent_rows, kernel_basis = _er, _kb
-    PRIMES, require = _primes, _require
+# Sibling modules expose field verification without importing FLINT.
+# Keep it available to package and direct-script clients alike.
+if __package__:
+    from .probe_mu128_unit_ellipsoid import FACTOR_TABLE, certify_prime, exponent_rows, kernel_basis
+    from .probe_mu64_unit_lattice import PRIMES, require
+else:
+    from probe_mu128_unit_ellipsoid import FACTOR_TABLE, certify_prime, exponent_rows, kernel_basis
+    from probe_mu64_unit_lattice import PRIMES, require
 
 ORDER = 256
 RADIUS_SQUARED = 254
 
 
 def verify_fields(path):
-    _load()
     fields = json.loads(path.read_text())
     require([d['prime'] for d in fields] == list(PRIMES), 'expected the two named primes')
     for field in fields:
@@ -63,7 +50,7 @@ def phase(s):
 
 
 def ratio_lattice(h, rows, fields):
-    _load()
+    from flint import fmpz_mat
     sites = [j for j in range(ORDER) if j not in (0, h)]
     matrix = fmpz_mat([[row[j]-row[(j-h) % ORDER] for j in sites] for row in rows])
     logs = [f['logs'] for f in fields]
@@ -92,7 +79,7 @@ def ratio_lattice(h, rows, fields):
 
 
 def short_basis(gram, block):
-    _load()
+    from flint import fmpz_mat
     reduced, transform = gram.lll(transform=True, rep='gram', gram='exact')
     if block:
         from fpylll import BKZ, FPLLL, GSO, LLL, IntegerMatrix
@@ -113,7 +100,7 @@ def short_basis(gram, block):
 
 def outer_bound(gram, scale, radius_squared=RADIUS_SQUARED):
     """Return rigorous integer lower bounds on all Gram–Schmidt summands."""
-    _load()
+    from flint import fmpq
     n = gram.nrows()
     entries = gram.tolist()
     mu = [[fmpq(0) for _ in range(n)] for _ in range(n)]
@@ -137,7 +124,7 @@ def outer_bound(gram, scale, radius_squared=RADIUS_SQUARED):
 
 
 def verify_shift(h, rows, fields, binary, block):
-    _load()
+    from flint import fmpz_mat
     matrix, lattice = ratio_lattice(h, rows, fields)
     covariance = matrix*matrix.transpose()
     metric, scale = covariance.inv().numer_denom()
@@ -162,7 +149,12 @@ def main():
         parser.error('--block must be 0 (exact LLL only) or at least 2')
     if args.shifts is not None and len(set(args.shifts)) != len(args.shifts):
         parser.error('--shifts must not repeat a shift')
-    _load()
+    try:
+        import flint
+        if args.block:
+            import fpylll
+    except ImportError as error:
+        parser.error(str(error))
     base = Path(__file__).resolve()
     fields = verify_fields(base.with_name('mu256_unit_logs.json'))
     rows = exponent_rows(ORDER)

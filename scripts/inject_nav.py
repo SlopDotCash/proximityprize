@@ -108,6 +108,8 @@ def inject_nav(directory, root_dir):
                     rel_root = ''
 
                 try:
+                    if not os.path.isfile(file_path) or os.stat(file_path).st_nlink > 1:
+                        raise ValueError(f"Refusing non-regular or hard-linked page: {file_path}")
                     with open(file_path, "r", encoding="utf-8") as f:
                         content = f.read()
 

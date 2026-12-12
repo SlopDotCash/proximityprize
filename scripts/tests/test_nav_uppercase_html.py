@@ -23,6 +23,20 @@ REVERT = load("revert_nav")
 
 
 class UppercaseHtmlNavTests(unittest.TestCase):
+    def test_uppercase_page_cannot_overwrite_a_hard_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory) / "site"
+            site.mkdir()
+            target = Path(directory) / "outside"
+            text = "<html><head></head><body>outside</body></html>"
+            target.write_text(text)
+            (site / "linked.HTML").hardlink_to(target)
+            with self.assertRaisesRegex(RuntimeError, "hard-linked"):
+                INJECT.inject_nav(str(site), str(site))
+            with self.assertRaisesRegex(RuntimeError, "hard-linked"):
+                REVERT.revert_nav(str(site))
+            self.assertEqual(target.read_text(), text)
+
     def test_inject_and_revert_uppercase_html_page(self):
         with tempfile.TemporaryDirectory() as directory:
             site = Path(directory) / "site"

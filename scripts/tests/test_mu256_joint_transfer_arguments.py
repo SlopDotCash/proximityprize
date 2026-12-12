@@ -17,6 +17,17 @@ PROBE = ROOT / "scripts/probes/probe_mu256_joint_transfer.py"
 
 
 class Mu256JointTransferArguments(unittest.TestCase):
+    def test_both_certificates_still_verify_without_flint(self):
+        program = (
+            "from pathlib import Path\n"
+            "from scripts.probes import probe_mu256_joint_transfer as joint\n"
+            "fields = joint.verify_fields(Path(joint.__file__).with_name('mu256_unit_logs.json'))\n"
+            "assert len(fields) == 2 and len(joint.exponent_rows(joint.ORDER)) == 64\n"
+        )
+        result = subprocess.run([sys.executable, "-S", "-c", program], cwd=ROOT,
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_bad_block_or_repeated_shift_refused_before_flint(self):
         for args in [("--block", "-1"), ("--block", "1"),
                      ("--shifts", "1", "1"),
