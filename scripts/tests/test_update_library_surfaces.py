@@ -42,26 +42,25 @@ class UpdateLibrarySurfacesTests(unittest.TestCase):
             self.assertEqual((root / "lakefile.toml").read_text(), "no markers\n")
 
     def test_module_name_collision_blocks_generation_without_writing(self):
-        # ArkLib/Foo.Bar.lean (extension) and ArkLib/Foo/Bar.lean
-        # (canonical) both claim module ArkLib.Foo.Bar; generating would
-        # let the extension glob shadow the canonical module silently.
+        # A filename containing literal guillemets can render as two
+        # quoted components. Both paths below emit ArkLib.«1».«2».
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            (root / "ArkLib/Foo").mkdir(parents=True)
-            (root / "ArkLib/Foo/Bar.lean").write_text("module\n")
-            (root / "ArkLib/Foo.Bar.lean").write_text("-- extension\n")
+            (root / "ArkLib/1").mkdir(parents=True)
+            (root / "ArkLib/1/2.lean").write_text("module\n")
+            (root / "ArkLib/1».«2.lean").write_text("-- extension\n")
             (root / "ArkLib.lean").write_text("sentinel\n")
             (root / "lakefile.toml").write_text(
                 surfaces.BEGIN + "\nold\n" + surfaces.END + "\n")
             (root / "scripts").mkdir()
             (root / "scripts/arklib-upstream.json").write_text(
-                json.dumps({"files": ["ArkLib/Foo/Bar.lean"]}))
-            outputs = [b"ArkLib/Foo/Bar.lean\0ArkLib/Foo.Bar.lean\0", ""]
+                json.dumps({"files": ["ArkLib/1/2.lean"]}))
+            outputs = ["ArkLib/1/2.lean\0ArkLib/1».«2.lean\0".encode(), ""]
             with patch.object(surfaces, "ROOT", root), patch.object(
                     surfaces.subprocess, "check_output", side_effect=outputs):
                 with self.assertRaises(SystemExit) as raised:
                     surfaces.main()
-            self.assertIn("ArkLib.Foo.Bar", str(raised.exception))
+            self.assertIn("ArkLib.«1».«2»", str(raised.exception))
             self.assertEqual((root / "ArkLib.lean").read_text(), "sentinel\n")
             self.assertIn("old", (root / "lakefile.toml").read_text())
 
@@ -174,6 +173,8 @@ class ExtensionGlobsTests(unittest.TestCase):
         # not exist, and the glob walk then emitted ArkLib.«Foo.+.
         self.assertEqual(surfaces.module_name("ArkLib/Foo.Bar.lean"),
                          "ArkLib.«Foo.Bar»")
+        self.assertEqual(surfaces.module_name("ArkLib/Foo/Bar.lean"),
+                         "ArkLib.Foo.Bar")
         extensions = {"ArkLib.«Foo.Bar»", "ArkLib.Baz"}
         globs = surfaces.extension_globs(extensions, {"ArkLib.Canonical"})
         for module in extensions:

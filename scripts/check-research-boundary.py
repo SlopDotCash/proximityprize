@@ -128,7 +128,7 @@ def research_aliases(root: Path) -> list[str]:
             continue
         relative = path.relative_to(root).as_posix()
         if relative in ('ArkLib/Research', 'ArkLib/Tests') or relative.startswith(
-                    ('ArkLib/Research/', 'ArkLib/Tests/')):
+                ('ArkLib/Research/', 'ArkLib/Tests/')):
             continue
         resolved = path.resolve()
         if resolved == research or research in resolved.parents:
@@ -136,10 +136,10 @@ def research_aliases(root: Path) -> list[str]:
             # the resolved target need not have a repo-relative spelling.
             try:
                 shown = resolved.relative_to(root_resolved).as_posix()
-                        except ValueError:
+            except ValueError:
                 shown = resolved.as_posix()
-                aliases.append(
-                    f'{relative}: production path aliases research source {shown}')
+            aliases.append(
+                f'{relative}: production path aliases research source {shown}')
     return sorted(set(aliases))
 
 

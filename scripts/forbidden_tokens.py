@@ -664,6 +664,11 @@ def load_manifest(path: Path) -> tuple[dict[str, Pin], list[str]]:
     return pins, errors
 
 
+def is_library_root(path: Path, root: Path) -> bool:
+    """Recognize the configured library and an explicit checkout-relative ArkLib."""
+    return path.resolve() in {(root / "ArkLib").resolve(), Path("ArkLib").resolve()}
+
+
 def scan_plan(args: list[str], root: Path = REPO_ROOT) -> tuple[list[Path], bool, list[str]]:
     """Return files to scan, whether this is a full-ArkLib scan, and path errors.
 
@@ -687,7 +692,6 @@ def scan_plan(args: list[str], root: Path = REPO_ROOT) -> tuple[list[Path], bool
     files: set[Path] = set()
     full_arklib_scan = False
     errors: list[str] = []
-    arklib_root = (root / "ArkLib").resolve()
 
     for raw in args:
         path = Path(raw)
@@ -706,7 +710,7 @@ def scan_plan(args: list[str], root: Path = REPO_ROOT) -> tuple[list[Path], bool
             files.update(proof_sources(nested_arklib))
             full_arklib_scan = True
         else:
-            if path.resolve() == arklib_root:
+            if is_library_root(path, root):
                 files.update(proof_sources(path))
                 full_arklib_scan = True
             else:
@@ -726,14 +730,13 @@ def lakefile_paths(args: list[str], root: Path = REPO_ROOT) -> list[Path]:
     that the no-argument and `.` spellings perform.
     """
     roots = [root] if not args else []
-    arklib_root = (root / "ArkLib").resolve()
     for raw in args:
         path = Path(raw)
         if path.is_file() and path.name == LAKEFILE_NAME:
             roots.append(path.parent)
         elif path.is_dir() and (path / "ArkLib").is_dir():
             roots.append(path)
-        elif path.is_dir() and path.resolve() == arklib_root:
+        elif path.is_dir() and is_library_root(path, root):
             roots.append(path.resolve().parent)
     found = {root / LAKEFILE_NAME for root in roots if (root / LAKEFILE_NAME).is_file()}
     return sorted(found)

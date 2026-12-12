@@ -55,11 +55,9 @@ def missing_tracked_research_lean(root: Path) -> list[str]:
 
 
 def module_name(path: str) -> str:
-    # Split dotted file stems: Frontier/Foo.Bar.lean is the module
-    # Frontier.Foo.Bar, matching update-library-surfaces.py; quoting the
-    # whole stem would import a single component «Foo.Bar» instead.
-    parts = [component for part in Path(path).with_suffix('').parts
-             for component in part.split('.')]
+    # Lean uses one name component per path component, so a dot inside
+    # a filename belongs to its quoted component.
+    parts = Path(path).with_suffix('').parts
     return '.'.join(
         part if _PLAIN_COMPONENT.match(part) and part not in _LEAN_KEYWORDS
         else f'«{part}»'
