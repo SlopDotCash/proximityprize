@@ -15,6 +15,10 @@ from lean_lexer import NAME
 SORRY_WARNING = re.compile(
     r"(?m)^(?:[^\n]*:\d+:\d+:\s*)?warning:\s*declaration\s+uses\s+[`'\"]sorry[`'\"]"
 )
+# Lean wraps long reports: the break can fall after the declaration name,
+# inside `depends on axioms:`, or before the `[`.  Requiring the whole
+# `'name' depends on axioms: [` on one line made a wrapped report invisible
+# to the audit, unapproved axioms included.
 AXIOM_REPORT_START = re.compile(
     r"(?m)^(?:[^\n]*:\d+:\d+:\s*(?:info:\s*)?|[ \t]*)?"
     r"'(?:«[^»]*»|[^\n']|'(?!\s+depends\s+on\s+axioms\s*:))+'"

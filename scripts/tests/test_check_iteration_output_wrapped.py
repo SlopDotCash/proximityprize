@@ -16,7 +16,7 @@ SCRIPT = Path(__file__).parents[1] / "check-iteration-output.py"
 def run_audit(output: str) -> subprocess.CompletedProcess:
     return subprocess.run(
         [sys.executable, str(SCRIPT)], input=output,
-        capture_output=True, text=True)
+        capture_output=True, text=True, timeout=30)
 
 
 class WrappedIterationOutputTests(unittest.TestCase):
@@ -49,6 +49,28 @@ class WrappedIterationOutputTests(unittest.TestCase):
             with self.subTest(output=output):
                 result = run_audit(output)
                 self.assertEqual(result.returncode, 0, result.stdout)
+
+
+class WrappedReportTest(unittest.TestCase):
+    def test_wrapped_axiom_reports_are_audited(self):
+        for output in (
+            "'Foo.bar' depends on axioms:\n [sorryAx]\n",
+            "'Foo.bar'\n depends on axioms: [sorryAx]\n",
+            "Foo.lean:1:0: info: 'Foo.bar' depends\n on axioms: [sorryAx]\n",
+            "'Foo.bar' depends on axioms: [sorryAx]\n",
+        ):
+            with self.subTest(output=output):
+                proc = run_audit(output)
+                self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                self.assertIn("sorryAx", proc.stdout)
+
+    def test_wrapped_clean_report_passes(self):
+        proc = run_audit("'Foo.bar' depends on axioms:\n [propext, Quot.sound]\n")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_wrapped_sorry_warning_is_caught(self):
+        proc = run_audit("Foo.lean:1:0: warning: declaration uses\n `sorry`\n")
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
 
 
 if __name__ == "__main__":
