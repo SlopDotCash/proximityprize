@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Grand list cubics and restricted lists.**
+At eighth rate the [written first-failure floor](final-eighth.md)
+reaches **763,031,255** on injective grids of length $2^{30}$ over
+primes at least the BLS scalar prime. A separate [population test](occupied-sites.md)
+uses a common separant factor. Lean checks its integer inequalities
+under explicit contact and moment bounds. On the multiplicative
+subgroup the [rational centre calculation](extra-root-centres.md)
+gives exact maxima of 3, 5, 3 and 1 at the stated thresholds.
+The [finite-field estimates](finite-field-punctures.md) include a
+3,142,144-site bound for projectivities outside the two scaling families.
+
 **2026-12-12 · Two scalar heights for the same remaining MCA equation.**
 At length $2^{30}$, every positive width and tolerance $2^{-128}$,
 the [eighth-rate](mca-eighth-minor.md) and

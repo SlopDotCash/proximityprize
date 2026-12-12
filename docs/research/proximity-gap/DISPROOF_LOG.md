@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Cubic comparison and puncture lifting
+
+At 310710569 agreements the degree-28 [eighth-rate test](final-eighth.md)
+has a negative upper margin on its specified support. The actual
+crossing remains open. Separately, on the order-$2^{30}$ subgroup
+a [determinant with eleven retained errors](finite-field-punctures.md)
+can vanish modulo a qualifying prime while remaining nonzero over
+the complex numbers. The motion tests do not imply universal lifting.
+
 ## 2026-12-12 · Limits on the quarter-rate list calculation
 
 The [weighted discriminant comparison](weighted-quarter.md) fails
