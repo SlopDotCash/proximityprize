@@ -21,6 +21,12 @@
 
 ## 2026-12-12 · Grand MCA
 
+* **Four outside pairs can have weight above sixteen.** In the
+  [seventeen-label argument](sixteen-mca-seven.md#4-the-upper-score-is-at-most-225)
+  take core exponents $0,2,4,6,8,10,12$. Each antipodal pair of odd
+  exponents gives weight five, for a total of twenty. The upper
+  bound on the score needs the incompatibility of exceptional cores.
+
 * **Even the sliced third-order rank bound can be strict.** At $(t,w,m,y)=(2,4,4,2)$ the [local block](mca-third-quotient.md#1-the-interpolation-and-its-rank) has six rows and six columns. The sliced bound returns six. The independent columns $v_1^2,v_1w_2,v_1z_3,w_2^2,uz_3$ span a five-dimensional image. In particular $uz_3$ supplies the missing term $BC$. But $(u-v_1)(w_2+z_3)+w_2^2$ maps to $C^2-BE-CE$, all of weight at least four, and vanishes in the block. Hence the actual rank is five.
 
 * **Ambient Taylor rank need not survive the auxiliary cut.** With coordinates $(Z,x,y,w)$ the chain $(x,y,w,0)$ has rank three at fixed $Z$. On $w=xy$ its common zeros form the line $x=y=0$, where the restricted rank is two. Even the derivative relation holds with $x'=y,y'=w,w'=Z'=0$. The [third-order argument](mca-third-quotient.md#regular-factors-removed-by-the-quotient-argument) uses the dimension of the common zero locus and charges the last invariant curves separately.
