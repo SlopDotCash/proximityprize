@@ -253,6 +253,7 @@ def parse_file(path: Path) -> list[dict]:
     stack: list[tuple[str, str]] = []
     decls: list[dict] = []
     pending_doc: str = ""
+    attr_depth = 0
     in_doc = False
     doc_depth = 0
     doc_buf: list[str] = []
@@ -544,7 +545,14 @@ def parse_file(path: Path) -> list[dict]:
             # Non-blank, non-comment line that's not a decl drops pending doc.
             # (Real-world: a doc-comment immediately preceding the decl pairs;
             # intervening blank lines are OK, but other content breaks the link.)
-            if not raw.lstrip().startswith(("@[", "open ", "set_option", "variable")):
+            if raw.lstrip().startswith("@["):
+                # An attribute may wrap (`@[simp,` / `foo]`); its
+                # continuation lines are part of the attribute, not
+                # intervening content dropping the pending doc.
+                attr_depth = raw.count("[") - raw.count("]")
+            elif attr_depth > 0:
+                attr_depth += raw.count("[") - raw.count("]")
+            elif not raw.lstrip().startswith(("open ", "set_option", "variable")):
                 pending_doc = ""
 
     return decls
