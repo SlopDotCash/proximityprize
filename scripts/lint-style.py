@@ -82,6 +82,12 @@ ERROR_CODES = {
 SCRIPTS_DIR = Path(__file__).parent.resolve()
 ROOT_DIR = SCRIPTS_DIR.parent
 
+# The shared Lean lexer decides what is comment text, so a `"/-"` string
+# cannot open a phantom comment here while the proof gates see code.
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+import lean_lexer
+
 
 with SCRIPTS_DIR.joinpath("style-exceptions.txt").open(encoding="utf-8") as f:
     for exline in f:
@@ -105,20 +111,20 @@ def annotate_comments(enumerate_lines):
     (line_number, line, ..., True/False)
     where lines have True attached when they are in comments.
     """
-    nesting_depth = 0 # We're in a comment when `nesting_depth > 0`.
-    starts_in_comment = False # Whether we're in a comment when starting the line.
-    for line_nr, line, *rem in enumerate_lines:
-        # We assume multiline comments do not begin or end within single-line comments.
-        if line == "\n" or line.lstrip().startswith("--"):
-            yield line_nr, line, *rem, True
-            continue
-        # We assume that "/-/" and "-/-" never occur outside of "--" comments.
-        # We assume that we do not encounter "... -/ <term> /- ...".
-        # We also don't account for "/-" and "-/" appearing in strings.
-        starts_in_comment = (nesting_depth > 0)
-        nesting_depth = nesting_depth + line.count("/-") - line.count("-/")
-        in_comment = (starts_in_comment or line.lstrip().startswith("/-")) and \
-            (nesting_depth > 0 or line.rstrip().endswith("-/"))
+    rows = list(enumerate_lines)
+    # Lex the lines as one text: counting `/-` / `-/` substrings let a
+    # `"/-"` string open a phantom block comment (hiding every following
+    # line, forbidden `set_option` included) and let `/--/` close a doc
+    # comment whose body only starts after `/--`. A line is in a comment
+    # when it holds no live code or literal character; blank lines keep
+    # the historical True so import scans skip them.
+    kind = lean_lexer.lex("".join(line for _, line, *_ in rows)).kind
+    offset = 0
+    for line_nr, line, *rem in rows:
+        in_comment = not any(
+            kind[offset + i] != lean_lexer.COMMENT and not char.isspace()
+            for i, char in enumerate(line))
+        offset += len(line)
         yield line_nr, line, *rem, in_comment
 
 _CHAR_LITERAL_RE = re.compile(r"'(?:\\(?:[\\\"'nrt]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4})|[^\\])'")
