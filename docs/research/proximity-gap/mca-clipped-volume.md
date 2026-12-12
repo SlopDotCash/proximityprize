@@ -180,7 +180,7 @@ the proper cuts uses the entry product throughout the round, with no
 new singular cases. Thus the reserved charge is
 $$
  E=4\cdot550000+
- \left[D_1+P(P_0)+\sum_i\lambda_i P(P_i)\right](u^2+u+1)+D_0(u+1).
+ \left[D_1+P(P_0)+\sum_i\lambda_i P(P_i)\right]\,(u^2+u+1)+D_0(u+1).
 $$
 Here $P(P_i)$ denotes evaluation at the tabulated caps. With $B$ the
 minimum field budget, $\lfloor(B-E)/(4k^3)\rfloor=248809060691$.
