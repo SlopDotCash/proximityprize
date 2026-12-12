@@ -73,7 +73,10 @@ def split_authors(authors_text: str) -> list[str]:
             continue
         i += 1
     authors.append(authors_text[start:].strip())
-    return [author for author in authors if author]
+    # BibTeX's `and others` is an et-al marker, not an author named
+    # "others" (the committed bibliography uses it for Guruswami et al.,
+    # which references.json listed with a fictitious second author).
+    return [author for author in authors if author and author != "others"]
 
 
 def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
