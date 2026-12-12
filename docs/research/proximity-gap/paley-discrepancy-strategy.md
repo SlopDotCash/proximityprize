@@ -7,6 +7,30 @@ $$
 $$
 This is the quadratic case of [Kim, Yip and Yoo, Conjecture 2.12](https://arxiv.org/html/2309.09124v3#S2.SS4). **This goal remains open in the repository.** A bound on cliques gives a useful test in the most biased case. The conjecture also has to rule out biases tending to zero more slowly than every negative power.
 
+## A necessary condition for a biased rectangle
+
+For every odd positive $N$ the [weighted spectral estimate](paley-spectral-core.md)
+gives exact marginals and a relative bound $1/N$ on centered correlations.
+For an $m$ by $n$ cut of absolute bias $\delta>0$, the weights use at least
+$m\delta^{N+1}$ and $n\delta^{N+1}$ labels. They can have either sign.
+To prove the conjecture by this route, one still needs to exclude these
+weighted configurations for the quadratic character on large sparse sets.
+
+## What complete cubic traces tell us
+
+[Modulo eight](paley-distinct-tournament.md), complete cubic sums and the
+field labels recover the signed matrix exactly for every odd prime. The
+[local version](paley-distinct-cubic.md) for graph primes needs only the
+rectangle labels and has error at most one per row. Both statements are
+Lean theorems. An estimate on absolute trace size alone does not supply
+the required residue distribution.
+
+A [one-sided fourth moment](paley-distinct-positive.md) gives a sufficient
+test on the original sets and a converse after retaining at least half of
+each set. The remaining problem is to show that many triples cannot
+simultaneously have too many positive fourth-row correlations on the same
+sparse column set. The complete second moment leaves this possible.
+
 ## What the prize work supplies
 
 The list problem points to a statistic that retains the actual signs. Puncture the binary words $x\mapsto\chi(x+b)$ to an arbitrary set $U$, completing a zero by one. A signed row sum records agreement with a binary center. A uniform bound on the number of distinct near-half agreements at **every** center, even after merging identical punctured words, would suffice. The [list equivalence](paley-labeled-row-decoding.md) proves this including the collisions. The operational Reed–Solomon formulas concern a different code. The [support comparison](paley-support-ranks.md) exhibits identical coding ranks with different quadratic discrepancy.

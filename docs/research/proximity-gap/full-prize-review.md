@@ -18,21 +18,51 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 341,875,303 | 520,093,690 | 520,093,658 |
+| 1/2 | 341,875,303 | 520,093,690 | 520,093,656 |
 | 1/4 | 587,310,557 | 792,723,457 | 792,723,456 |
 | 1/8 | 750,578,046 | 926,941,185 | 926,941,185 |
 | 1/16 | 858,930,610 | 1,000,341,505 | 1,000,341,505 |
 
-For the BLS12-381 scalar field, [using its exact budget](padded-deep-mca.md) gives the stronger half-rate ceiling **520,093,646**.
+The [modified reservation](marked-child-anchor.md) gives half-rate ceilings of
+**520,093,689** through the field size $Q_8$ specified there, **520,093,656**
+below $2^{255}$ and **520,093,644** at the BLS scalar prime.
+The [sign calculation](marked-child-fourier.md) explains the limit of
+that method under its distinct-pattern assumption. These are written
+arguments with integer verifiers.
 
-Lean proves [four failure bounds](../../../ArkLib/Research/ProximityGap/Frontier/SponsorPaddedDeepMca.lean) using the [general padded transfer](../../../ArkLib/Research/ProximityGap/Frontier/PaddedDeepMca.lean). At $n=2^{30}$ these hold for every supplied smooth domain in **any finite field** of order less than $2^{256}$ and every positive width. In the sponsor prime range, [the combined theorem](../../../ArkLib/Research/ProximityGap/Frontier/SponsorTieredMca.lean) pairs these ceilings with stronger safety bounds. The half-rate proof [sums the exact interpolation dimensions](../../../ArkLib/Research/ProximityGap/Frontier/HalfMcaSlots.lean). At the other three rates [a sharper cost bound](../../../ArkLib/Research/ProximityGap/Frontier/TieredMca.lean) charges the second-order stages separately.
+### Specific domain bounds
 
-| Rate | Lean lower bound on first failure | Lean upper bound | Decrease in upper bound over the full field range |
-|---|---:|---:|---:|
-| 1/2 | 332,963,472 | 520,093,697 | 4,194,304 |
-| 1/4 | 572,154,167 | 792,723,457 | 4,194,304 |
-| 1/8 | 735,539,096 | 926,941,185 | 4,194,304 |
-| 1/16 | 844,696,438 | 1,000,341,505 | 2,097,152 |
+The [list estimates](../../../ArkLib/Research/ProximityGap/Frontier/SponsorRegimeBracketV3.lean)
+and the [MCA proof](../../../ArkLib/Research/ProximityGap/Frontier/ColumnBudgetMca.lean),
+with the sharper failure witnesses below, bound both answers on **each** smooth domain of length $2^{30}$,
+at every positive width and tolerance $2^{-128}$ for primes
+$P_{\rm BLS}\le p<2^{256}$. The entries are inclusive bounds on the
+first failing error count. For a lower bound $a$ and upper bound $b$, the
+unresolved tests are $a$ through $b-1$.
+
+| Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
+|---|---:|---:|---:|---:|
+| 1/2 | 332,964,310 | 520,093,693 | 344,324,637 | 524,288,000 |
+| 1/4 | 574,553,031 | 792,723,457 | 590,526,858 | 794,820,609 |
+| 1/8 | 737,616,471 | 926,941,185 | 753,349,118 | 931,135,489 |
+| 1/16 | 846,304,255 | 1,000,341,505 | 859,955,370 | 1,002,438,657 |
+
+For $p\ge2^{255}$ the stronger list lower bounds are
+**344,383,242**, **590,607,529**, **753,414,015** and **860,010,728**.
+For $p<2^{255}$ the half-rate list ceiling becomes **524,287,991** and
+the MCA ceiling becomes **520,093,673**. At the BLS scalar prime the
+half-rate MCA ceiling drops further to **520,093,652**.
+
+The MCA safety proof uses the [exact half-rate budget](../../../ArkLib/Research/ProximityGap/Frontier/ExactHalfSlots.lean)
+and [column-dependent scalar degrees](column-budget-mca.md) at the other
+rates. The increases in the four lower bounds relative to
+[the previous tiered proof](../../../ArkLib/Research/ProximityGap/Frontier/SponsorTieredMca.lean)
+are **838**, **2,398,864**, **2,077,375**, **1,607,817** errors in rate order.
+The [padded transfer](padded-deep-mca.md) supplies the MCA failures, with
+[extra sites at half rate](mca-anchor-lift-four.md).
+The list proof combines [capped order-three interpolation](fourth-order-list-bounds.md)
+with [odd blocks](sponsor-list-lift.md), the [cubic construction](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
+and the earlier lower-rate witnesses.
 
 The [projection criterion](mca-projected-supports.md) eliminates guessed challenge values from the exact MCA test throughout this field range. [Lean verifies the equivalence](../../../ArkLib/Research/ProximityGap/Frontier/ProjectedMcaSupports.lean) with the scalar tolerance. It still leaves a large search over error vectors and supports.
 
