@@ -130,6 +130,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [signed sampling example](paley-signed-sampling.md) keeps these local laws consistent, including arbitrarily rare observations. It achieves a power of $p$ in the sum of the normalized even powers. The obstruction fails positivity on the square of a sum over all columns, even though every individual summand in that expansion has a valid joint law. This separates local distributional checks from global constraints on one set.
 
+### 18. Build the actual scalar list on a folded line
+
+**Proposal.** Use the coefficient of $X^k$ to prescribe the sum of a $k+1$-site locator. Put the marker labels in a separate interval far enough from the root labels to force exactly one replacement. The zero evaluation site allows this construction on an ordinary finite grid.
+
+**Outcome.** The [scalar list identity](paley-folded-list.md) counts exactly one listed word for each positive entry of an internal row. Its support witnesses failure of a joint explanation. The same construction works for any initial set of roots, even one giving maximal lists at every challenge in the test interval. Every pair of members of a list attains the pairwise hit bound. The missing estimate must use the specified quadratic roots and the restriction to challenges in the marker set.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

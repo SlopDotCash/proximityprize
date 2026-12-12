@@ -66,4 +66,6 @@ More generally fix any positive integer $j$ before choosing $\beta$. Require tha
 
 For $U$ inside the squares the [split polynomial formulation](paley-one-row.md#a-target-in-the-split-polynomial-algebra) now only needs the product over $-n\le i\le L$, $i\equiv n\bmod2$. This weaker vanishing condition permits a row with a large **negative** sum. Its proof for all admissible sets remains missing.
 
+The [scalar Reed–Solomon construction](paley-folded-list.md) turns the threshold in (1) into an exact list-size question at one hit above the dimension.
+
 This is a written argument. The [verifier](../../../scripts/probes/probe_paley_one_sided.py) checks the signed identities (4) and (5) directly, including overlapping input sets, zeros, diagonal contributions and both signs. The Lean result [`one_row`](../../../ArkLib/Research/ProximityGap/Frontier/PaleyOneRow.lean) establishes (3) when $b=0$.
