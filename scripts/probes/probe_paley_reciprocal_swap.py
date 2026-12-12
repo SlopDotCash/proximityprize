@@ -32,6 +32,8 @@ def check(p):
             z = x*s*inv[r] % p
             require(s*(x*r-t) % p == z, "linear identity")
             require(((x*x-w*z)*s*s-z*(z-w)) % p == 0, "elimination")
+            matched = (x, r) == (w, s) or (p-x, p-r) == (w, s)
+            require((z == w) == matched, "pinned iff")
             hist[x, w, z] += 1
     for x, w in product(units, repeat=2):
         pinned = p-1 if (x*x-w*w) % p == 0 else 0
@@ -76,7 +78,46 @@ def counterexample():
     print("u", u, "v", v, "matrix", matrix)
 
 
+def full_lifts():
+    p, z, t = 89, 3, 1
+    squares = {x*x % p for x in range(1, p)}
+    rows = [(1, 10, (79, 80), (16, 17)),
+            (1, 80, (4, 67), (84, 88)),
+            (46, 40, (40, 69), (72, 73)),
+            (46, 20, (32, 64), (11, 49))]
+    columns = {54: (1, 10), 35: (25, 36)}
+    q = (2, 45)
+    sites = [*q, *(a for _, _, u, v in rows for a in u+v),
+             *(a for pair in columns.values() for a in pair)]
+    require(len(set(sites)) == len(sites) == 22 and set(sites) <= squares, "disjoint blocks")
+    require(z not in squares, "off grid")
+    lifts = {(x, r) for x, r in product((1, 46), range(1, p))
+             if x*(r-pow(r, -1, p)) % p == t}
+    require(lifts == {(x, r) for x, r, _, _ in rows}, "all lifts")
+
+    def label(s, c):
+        require(prod(s) % p == c, "product")
+        return prod(z-a for a in s) % p
+
+    u, v = [], []
+    for x, r, block, residual in rows:
+        require(r in squares and prod(block) % p == prod(q) % p == 1, "square lift")
+        require(label(residual+block, 5) == x, "original label")
+        u.append(label(residual+q, 5))
+        require(u[-1] == x*r % p, "exchanged label")
+        for y, rest in columns.items():
+            require(label(rest+q, 10) == y, "original partner")
+            v.append((t+label(rest+block, 10)) % p)
+            require(v[-1] == (t+y*pow(r, -1, p)) % p, "exchanged partner")
+            require(chi(x-y, p) == chi(u[-1]-v[-1], p) == 1, "matched signs")
+    require(u == [10, 80, 60, 30] and v == [42, 49, 84, 7, 78, 13, 66, 25], "outputs")
+    signs = Counter(chi(a-b, p) for a, b in product(u, v))
+    require(signs == {1: 16, -1: 16}, "independent full lift mean")
+    print("full lift example", p, "signs", signs)
+
+
 if __name__ == "__main__":
+    full_lifts()
     counterexample()
     for prime in (3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53):
         check(prime)

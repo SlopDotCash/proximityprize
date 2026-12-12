@@ -97,6 +97,42 @@ theorem fiber {x w : F} (hx : x ≠ 0) (T : Finset (F × F))
 
 variable [Fintype F]
 
+/-- The exceptional output identifies an entire lift up to simultaneous sign. -/
+theorem pinned_iff {x w : F} (hx : x ≠ 0) {a : F × F} (ha : valid x w a) :
+    output x a = w ↔ (w = x ∧ a.2 = a.1) ∨ (w = -x ∧ a.2 = -a.1) := by
+  have he : output x a * a.1 = x*a.2 := div_mul_cancel₀ _ ha.1
+  constructor
+  · intro h
+    have hp := elimination ha
+    rw [h, sub_self, mul_zero] at hp
+    have hw := sub_eq_zero.mp ((mul_eq_zero.mp hp).resolve_right (pow_ne_zero 2 ha.2.1))
+    rw [← sq w] at hw
+    rw [h] at he
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hw.symm with h' | h'
+    · rw [h'] at he
+      exact Or.inl ⟨h', (mul_left_cancel₀ hx he).symm⟩
+    · rw [h', neg_mul, ← mul_neg] at he
+      exact Or.inr ⟨h', (mul_left_cancel₀ hx he).symm⟩
+  · intro h
+    apply mul_right_cancel₀ ha.1
+    rw [he]
+    rcases h with ⟨rfl,h⟩ | ⟨h₁,h₂⟩
+    · rw [h]
+    · rw [h₁,h₂,mul_neg,neg_mul]
+
+/-- Restrict any nonnegative statistic, including any even character moment
+or the indicator of a large row sum. No weight depends on the center. -/
+theorem unpinned_sum {x w : F} (hx : x ≠ 0) (T : Finset (F × F))
+    (hT : ∀ a ∈ T, valid x w a ∧ output x a ≠ w)
+    {R : Type*} [CommRing R] [LinearOrder R] [IsStrictOrderedRing R]
+    (f : F → R) (hf : ∀ z, 0 ≤ f z) :
+    ∑ a ∈ T, f (output x a) ≤ 2 * ∑ z, f z := by
+  rw [mul_sum, ← sum_fiberwise_of_maps_to' (s := T) (t := univ)
+    (fun a _ => mem_univ (output x a)) f]
+  refine sum_le_sum fun z _ => ?_
+  rw [sum_const, nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast fiber hx T hT z) (hf z)
+
 /-- At most twice the complete integer Paley second moment, for any
 selection of the unpinned lifts and every partner set. -/
 theorem second_moment (hF : ringChar F ≠ 2) {x w : F} (hx : x ≠ 0)
@@ -106,13 +142,11 @@ theorem second_moment (hF : ringChar F ≠ 2) {x w : F} (hx : x ≠ 0)
       2 * ((B.card : ℤ) * Fintype.card F - (B.card : ℤ)^2) := by
   let f := fun z => (shiftedCharSum (quadraticChar F) B z)^2
   change (∑ a ∈ T, f (output x a)) ≤ _
-  rw [← sum_sq_shiftedQuadSum hF B, mul_sum]
-  rw [← sum_fiberwise_of_maps_to' (s := T) (t := univ)
-    (fun a _ => mem_univ (output x a)) f]
-  refine sum_le_sum fun z _ => ?_
-  rw [sum_const, nsmul_eq_mul]
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast fiber hx T hT z) (sq_nonneg _)
+  rw [← sum_sq_shiftedQuadSum hF B]
+  exact unpinned_sum hx T hT f (fun _ => sq_nonneg _)
 
+#print axioms pinned_iff
+#print axioms unpinned_sum
 #print axioms moving_center
 #print axioms elimination
 #print axioms two_choices

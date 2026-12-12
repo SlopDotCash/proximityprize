@@ -454,6 +454,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [reciprocal swap](paley-reciprocal-swap.md) retains the original bias at typical centers only with a large cost in dependence. For balanced sets of polynomial size $m$ and hypothetical bias $p^{-o(1)}$, the squared density of the joint law relative to the independent choices must be at least $m^{1-o(1)}$ at almost every center. A four-site example over the prime field of order 43 loses all mean bias under independent recombination.
 
+### 67. Isolate the pairs that can carry the signal
+
+**Proposal.** Average a high even moment over all centers before choosing the joint law on lifts. Each unpinned value then costs at most twice the corresponding term of a complete character sum.
+
+**Outcome.** The [higher moment bound](paley-reciprocal-swap.md#where-the-bias-must-come-from) saves a power outside identical and simultaneously negated pairs, even with a joint law chosen after seeing the center. This works for polynomial sizes $m\le p^{1/2-\epsilon}$ with one uniform marginal and for $m\le p^{1/4-\epsilon}$ without a marginal restriction. On the identical pairs the original rectangle survives unchanged.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

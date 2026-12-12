@@ -290,9 +290,14 @@ a general rectangle's signs with a shared multiplier. Independent
 copies have a power-saving mean at most centers. Lean verifies
 the two-preimage calculation and exact second-moment bound for
 the remaining pairs. A four-site locator example over
-$\mathbb F_{43}$ drops from mean one to zero. The written
-coupling bound quantifies how much dependence would be needed
-to preserve a putative large bias.
+$\mathbb F_{43}$ drops from mean one to zero on selected lifts.
+A second one over $\mathbb F_{89}$ does so on **all** lifts.
+For polynomial sizes $m\le p^{1/2-\epsilon}$ with one uniform
+marginal, the [higher moment](paley-reciprocal-swap.md#where-the-bias-must-come-from)
+leaves only identical or simultaneously negated lifts capable
+of carrying a large bias at typical centers. Lean verifies the
+exceptional pairs and the transfer of nonnegative statistics.
+The character bounds and asymptotic conclusion are written.
 
 **2026-12-12 · Pointwise Paley estimate at both named primes.**
 At grid order $2^{30}$, [splitting the grid](paley-grid-partition.md)

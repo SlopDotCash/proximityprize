@@ -21,7 +21,7 @@ gives the change of variables, the two-preimage bound and the
 integer second moment for every subset of the remaining lifts over
 odd finite fields. The coupling conclusion and the realization by
 locator blocks are written. The [probe](../../../scripts/probes/probe_paley_reciprocal_swap.py)
-checks 496,688 lifts over 15 prime fields and the example below.
+checks 496,688 lifts over 15 prime fields and both examples below.
 
 ## Moving the center
 
@@ -105,7 +105,8 @@ $$
  \kappa_t&=M_t^2\sum_{i,j}\mu_t(i,j)^2 .
  \end{aligned}
 $$
-Here $\kappa_t=1$ for independent uniform indices and $M_t$ for
+This cost also detects concentration of either marginal. It equals
+one for independent uniform indices and $M_t$ for
 one uniform index repeated twice. Cauchy–Schwarz gives
 $$
  \frac{|S_t|^2}{\kappa_t}\le\frac1{M_t^2}\sum_{i,j}|F(xs/r)/n|^2 .
@@ -128,6 +129,62 @@ for balanced rectangles. For independent indices the typical
 power saving follows directly. This conclusion controls weights
 on the lifted indices and fixed partner tests. A test depending
 freely on the indices, center **and** $y$ could undo the sign.
+
+## Where the bias must come from
+
+For $m=p^{\alpha+o(1)}$, $n\ge p^\beta$, with $\alpha,\beta>0$,
+one can identify the pairs that carry the signal. Let
+$$
+ E_t=\{(i,j):j=i\ \text{or}\ j=-i\}\subseteq\mathcal R_t^2.
+$$
+Here negation acts on both entries of a lift. By (2), $z=w$
+holds exactly on $E_t$.
+
+Fix $0\le\gamma<1/2$. Outside $o(p)$ centers, simultaneously for
+all joint laws with $\kappa_t\le p^\gamma$ and all allowed corrections,
+$$
+                 |S_t|\le\mu_t(E_t)+O_{\beta,\gamma}(p^{-c})          \tag{5}
+$$
+for some $c>0$. In particular the conclusion holds in these regimes.
+
+* For $\alpha<1/4$ it holds for **every** joint law since
+  $\kappa_t\le M_t^2\le4m^2$.
+* For $\alpha<1/2$ it holds if even **one** marginal is uniform,
+  since each joint atom is then at most $1/M_t$ and $\kappa_t\le M_t$.
+* If $A\cap(-A)=\varnothing$, retaining a $p^{-o(1)}$ bias in either
+  regime requires repeating the identical lift with probability $p^{-o(1)}$.
+
+To prove (5), choose a positive integer $k$ with $k\beta\ge1/2$.
+For $b_z=F(z)/n$, expanding the complete moment gives
+$$
+ \frac1p\sum_z|b_z|^{2k}
+ \le\frac{(2k-1)!!}{n^k}+\frac{2k-1}{\sqrt p}.
+$$
+Tuples with all multiplicities even are covered by the $(2k-1)!!$
+pairings. Every other tuple gives a nonsquare product of linear
+forms and satisfies the [Weil estimate](https://people.cs.uchicago.edu/~laci/papers/span1.pdf#page=14).
+The argument works with fixed coefficients of modulus at most one,
+even with a different list of coefficients for each $x,w$. These
+coefficients must be fixed across centers and lifts at those anchors.
+
+Set $H_t=M_t^{-2}\sum_{(i,j)\notin E_t}|b_{xs/r}|^{2k}$ for
+positive $M_t$. Apply the two-preimage bound separately at every
+$x,w$. As in (4) we get
+$$
+ \frac1p\sum_{t:M_t\ge m/2}H_t
+ \le 8\left(\frac{(2k-1)!!}{n^k}+\frac{2k-1}{\sqrt p}\right).
+$$
+Thus $H_t\le p^{-1/2}\log p$ outside $o(p)$ centers by Markov and (1).
+For the contribution $S_t^{\rm off}$ from outside $E_t$, Jensen
+with zero on $E_t$, followed by Cauchy–Schwarz, gives
+$$
+ |S_t^{\rm off}|^{2k}
+ \le\left(\sum_{(i,j)\notin E_t}\mu_t(i,j)|b_{xs/r}|^k\right)^2
+ \le\kappa_t H_t .
+$$
+Taking $c=(1/2-\gamma)/(4k)$ proves (5). The bound leaves the
+original shared lifts completely unrestricted. A contradiction for
+them would need some further input on the original rectangle.
 
 ## These can be genuine locator swaps
 
@@ -175,6 +232,7 @@ that their distribution is the uniform law of the full list.
 
 ## A finite failure of independent recombination
 
+First use three selected lifts from the six available.
 Over $\mathbb F_{43}$ take the square subgroup, $z_0=2$, $t=27$,
 $A=\{18,24,33\}$ and $B=\{8,23\}$. Use the following two-site
 blocks and $Q=\{4,11\}$.
@@ -201,4 +259,23 @@ $$
 Its mean is zero. Its row Gram matrix is $8I-2\mathbf1\mathbf1^*$,
 so the normalized operator norm falls from one to $2/3$.
 This refutes exact bias preservation under independent recombination.
-The original discrepancy question is still open.
+
+### Using every lift
+
+This time take $p=89$, $z_0=3$, $t=1$, $A=\{1,46\}$,
+$B=\{54,35\}$ and $Q=\{2,45\}$. The following rows exhaust
+$\mathcal R_1$, since each anchor has two distinct lifts.
+
+| $x$ | $r$ | $P_r$ | $R$ |
+|---:|---:|---|---|
+| 1 | 10 | 79, 80 | 16, 17 |
+| 1 | 80 | 4, 67 | 84, 88 |
+| 46 | 40 | 40, 69 | 72, 73 |
+| 46 | 20 | 32, 64 | 11, 49 |
+
+Use $T_{54}=\{1,10\}$ and $T_{35}=\{25,36\}$. The 22 sites are
+distinct squares. The row and column products are 5 and 10.
+Every matched sign is positive. The multipliers are squares,
+so no sign correction is needed. Independent uniform lifts give
+rows $(10,80,60,30)$ and columns $(42,49,84,7,78,13,66,25)$.
+Exactly 16 signs are positive and 16 negative, again giving zero.

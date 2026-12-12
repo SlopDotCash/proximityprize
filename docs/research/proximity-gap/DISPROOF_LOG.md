@@ -210,7 +210,9 @@ For $p=43$, $A=\{18,24,33\}$ and $B=\{8,23\}$ have all six
 differences square. Three [actual locator exchanges](paley-reciprocal-swap.md#a-finite-failure-of-independent-recombination)
 at relative shift 27 retain those signs on the shared choices.
 The independent output matrix has nine positive and nine negative
-entries. Replacing the common multiplier by an independent copy
+entries. The [full set of lifts](paley-reciprocal-swap.md#using-every-lift)
+at $p=89$ gives sixteen of each sign with disjoint constituent blocks.
+Replacing the common multiplier by an independent copy
 does not transfer the mean. The estimate on arbitrary rectangles
 shows this discrepancy between the two experiments would persist
 for a polynomial-sized counterexample at almost every shift.
