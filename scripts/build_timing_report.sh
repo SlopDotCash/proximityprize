@@ -87,7 +87,18 @@ run_command() {
   set +e
   if [ -n "$log_file" ]; then
     /usr/bin/time -p -o "$timing_file" "$@" 2>&1 | tee "$log_file"
-    local exit_code=${PIPESTATUS[0]}
+    local pipe_status=("${PIPESTATUS[@]}")
+    local exit_code=${pipe_status[0]}
+    # A tee failure (unwritable/full log path) must not be masked by a
+    # successful command: the log is the artifact render() parses for
+    # rebuilt modules, so losing it silently turns into a false
+    # "no module was rebuilt" report.
+    if [ "${pipe_status[1]:-0}" -ne 0 ]; then
+      echo "error: failed to write timing log $log_file (tee exit ${pipe_status[1]})" >&2
+      if [ "$exit_code" -eq 0 ]; then
+        exit_code=${pipe_status[1]}
+      fi
+    fi
   else
     /usr/bin/time -p -o "$timing_file" "$@"
     local exit_code=$?
