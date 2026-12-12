@@ -237,7 +237,15 @@ def fmt_change(current: float, baseline: float) -> str:
 
 
 def md_text(value: str) -> str:
-    return html.escape(str(value).replace("\r", " ").replace("\n", " "), quote=False)
+    # The report is posted as a bot PR comment and the subject is
+    # PR-controlled: escape Markdown link/image syntax and @mentions as
+    # well as HTML, or a subject like `![x](https://tracker/…)` renders
+    # as a live image/link (and pings users) in the bot's comment.
+    text = html.escape(
+        str(value).replace("\r", " ").replace("\n", " "), quote=False)
+    return (text.replace("\\", "\\\\").replace("[", "\\[")
+            .replace("]", "\\]").replace("`", "\\`")
+            .replace("@", "&#64;"))
 
 
 def md_table_cell(value: str) -> str:
