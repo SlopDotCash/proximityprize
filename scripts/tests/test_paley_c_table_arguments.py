@@ -18,26 +18,37 @@ import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
 
-try:
-    import numpy  # noqa: F401
-except ImportError:
-    _np = types.ModuleType("numpy")
-    _np.ndarray = object  # only the annotation is evaluated at import
-    sys.modules["numpy"] = _np
-try:
-    import sympy  # noqa: F401
-except ImportError:
-    _sympy = types.ModuleType("sympy")
-    _sympy.isprime = lambda p: True
-    _sympy.primitive_root = lambda p: None
-    sys.modules["sympy"] = _sympy
-
 PROBE = Path(__file__).resolve().parents[1] / "probes" / "probe_paley_C_table.py"
-_spec = importlib.util.spec_from_file_location("probe_paley_C_table_args", PROBE)
-paley = importlib.util.module_from_spec(_spec)
-sys.modules[_spec.name] = paley
-_spec.loader.exec_module(paley)
 
+
+def import_paley_probe():
+    """Load the probe, stubbing numpy/sympy only while it imports.
+
+    Stubs are removed afterwards so later tests calling
+    ``importlib.util.find_spec`` on these names are unaffected.
+    """
+    stubs = {}
+    if importlib.util.find_spec("numpy") is None:
+        np_stub = types.ModuleType("numpy")
+        np_stub.ndarray = object  # only the annotation is evaluated at import
+        stubs["numpy"] = np_stub
+    if importlib.util.find_spec("sympy") is None:
+        sympy_stub = types.ModuleType("sympy")
+        sympy_stub.isprime = lambda p: True
+        sympy_stub.primitive_root = lambda p: None
+        stubs["sympy"] = sympy_stub
+    sys.modules.update(stubs)
+    try:
+        spec = importlib.util.spec_from_file_location("probe_paley_C_table_args", PROBE)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        for name in stubs:
+            del sys.modules[name]
+
+
+paley = import_paley_probe()
 
 class PaleyArgumentTests(unittest.TestCase):
     def test_valid_arguments(self):
