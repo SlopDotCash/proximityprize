@@ -207,6 +207,9 @@ def edge():
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] not in ([], ['--edge']):
+        raise SystemExit(
+            'usage: probe_second_prime_polar_safety.py [--edge]')
     good = verify()
     if '--edge' in sys.argv:
         edge()
