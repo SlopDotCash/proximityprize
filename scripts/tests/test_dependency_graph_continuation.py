@@ -51,6 +51,9 @@ class ContinuationImportTests(unittest.TestCase):
             ["ArkLib.A", "ArkLib.B", "ArkLib.C"],
         )
 
+    def test_all_qualifier_line_does_not_end_list(self):
+        self.assertEqual(self.parse("import\n  all\n  ArkLib.A\n"), ["ArkLib.A"])
+
     def test_next_command_is_not_swallowed(self):
         self.assertEqual(
             self.parse(

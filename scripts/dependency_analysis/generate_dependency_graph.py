@@ -212,7 +212,8 @@ def parse_imports(file_path: str) -> List[str]:
         """
         while index < len(lines):
             stripped = lines[index].strip()
-            if not stripped:
+            # An `all`-only line is a qualifier, not the end of the list.
+            if not stripped or stripped.split() == ['all']:
                 index += 1
                 continue
             if next_command.match(stripped):
