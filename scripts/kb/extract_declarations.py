@@ -650,11 +650,15 @@ def _display_path(path: Path) -> str:
 
     ``lean_files_under`` already supports roots outside ``REPO_ROOT`` (it
     falls back to ``rglob``); labelling their files must not crash there.
+    Resolve first: the same root spelled ``ArkLib/../ArkLib`` and
+    ``ArkLib`` otherwise keyed two stats rows for one tree (counts on
+    one, zero on the other).
     """
+    resolved = path.resolve()
     try:
-        return path.relative_to(REPO_ROOT).as_posix()
+        return resolved.relative_to(REPO_ROOT.resolve()).as_posix()
     except ValueError:
-        return path.as_posix()
+        return resolved.as_posix()
 
 
 def extract_declarations(roots: list[Path]) -> dict[str, object]:
