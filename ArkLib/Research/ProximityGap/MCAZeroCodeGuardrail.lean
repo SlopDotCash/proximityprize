@@ -135,7 +135,9 @@ theorem epsStar_lt_inv_card_of_card_lt_two_pow
   have hqtop : (q : ENNReal) ≠ ⊤ := ENNReal.natCast_ne_top q
   rw [ENNReal.lt_div_iff_mul_lt (Or.inl hq0) (Or.inl hqtop)]
   have hpow_ne_zero : (2 ^ (128 : ℕ) : ENNReal) ≠ 0 := by positivity
-  have hpow_ne_top : (2 ^ (128 : ℕ) : ENNReal) ≠ ⊤ := by finiteness
+  have hpow_ne_top : (2 ^ (128 : ℕ) : ENNReal) ≠ ⊤ := by
+    apply ENNReal.pow_ne_top
+    norm_num
   rw [← ENNReal.div_eq_inv_mul]
   rw [ENNReal.div_lt_iff (Or.inl hpow_ne_zero) (Or.inl hpow_ne_top)]
   have hcast : (q : ENNReal) < ((2 ^ (128 : ℕ) : ℕ) : ENNReal) := by
@@ -164,7 +166,9 @@ theorem inv_card_le_epsStar_of_two_pow_le_card
   have hqtop : (q : ENNReal) ≠ ⊤ := ENNReal.natCast_ne_top q
   rw [ENNReal.div_le_iff hq0 hqtop]
   have hpow_ne_zero : (2 ^ (128 : ℕ) : ENNReal) ≠ 0 := by positivity
-  have hpow_ne_top : (2 ^ (128 : ℕ) : ENNReal) ≠ ⊤ := by finiteness
+  have hpow_ne_top : (2 ^ (128 : ℕ) : ENNReal) ≠ ⊤ := by
+    apply ENNReal.pow_ne_top
+    norm_num
   rw [← ENNReal.div_eq_inv_mul]
   rw [ENNReal.le_div_iff_mul_le (Or.inl hpow_ne_zero) (Or.inl hpow_ne_top)]
   have hcast : ((2 ^ (128 : ℕ) : ℕ) : ENNReal) ≤ (q : ENNReal) := by

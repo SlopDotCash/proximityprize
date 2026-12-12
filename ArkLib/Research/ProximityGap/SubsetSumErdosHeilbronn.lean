@@ -127,7 +127,9 @@ theorem epsStar_lt_epsMCA_one_of_erdos_heilbronn (domain : ι ↪ F) {p : ℕ} (
   have hqtop : (q : ENNReal) ≠ ⊤ := ENNReal.natCast_ne_top q
   rw [ENNReal.lt_div_iff_mul_lt (Or.inl hqne) (Or.inl hqtop)]
   have hpow_ne_zero : (2 ^ (128 : ℕ) : ENNReal) ≠ 0 := by positivity
-  have hpow_ne_top : (2 ^ (128 : ℕ) : ENNReal) ≠ ⊤ := by finiteness
+  have hpow_ne_top : (2 ^ (128 : ℕ) : ENNReal) ≠ ⊤ := by
+    apply ENNReal.pow_ne_top
+    norm_num
   rw [← ENNReal.div_eq_inv_mul, ENNReal.div_lt_iff (Or.inl hpow_ne_zero) (Or.inl hpow_ne_top)]
   have hcast : (q : ENNReal) < ((2 ^ (128 : ℕ) * M : ℕ) : ENNReal) := by exact_mod_cast hq
   calc (q : ENNReal) < ((2 ^ (128 : ℕ) * M : ℕ) : ENNReal) := hcast
