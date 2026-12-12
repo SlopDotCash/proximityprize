@@ -1976,17 +1976,26 @@ def extract_campaign_addenda(path: Path) -> list[str]:
     """
     if not path.is_file():
         return []
+    # Markdown allows up to three leading spaces before the blockquote
+    # marker; an addendum indented that way renders identically and must
+    # not be erased by regeneration for want of a column-0 `>`.
+    def quoted(line: str) -> str | None:
+        stripped = line.lstrip(" ")
+        if len(line) - len(stripped) <= 3 and stripped.startswith(">"):
+            return stripped
+        return None
+
     blocks: list[str] = []
     current: list[str] = []
     for line in path.read_text(encoding="utf-8").splitlines():
-        if line.startswith(">"):
+        if quoted(line) is not None:
             current.append(line)
             continue
         if current:
-            if current[0].startswith(CAMPAIGN_ADDENDUM_PREFIX):
+            if (quoted(current[0]) or "").startswith(CAMPAIGN_ADDENDUM_PREFIX):
                 blocks.append("\n".join(current))
             current = []
-    if current and current[0].startswith(CAMPAIGN_ADDENDUM_PREFIX):
+    if current and (quoted(current[0]) or "").startswith(CAMPAIGN_ADDENDUM_PREFIX):
         blocks.append("\n".join(current))
     return blocks
 
