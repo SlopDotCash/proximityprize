@@ -1,5 +1,13 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · The moving-contact count at outer degree one
+
+The [logarithmic tangent interpolation](half-successor-log-tangent.md)
+excludes proper outer degrees. With outer degree one the same count forces
+only 10D−1 zeros against a degree bound of 12D+16. The residual dimension
+bound 2D+18 dwarfs the 15·6+(15−ρ)·3 unknowns. This refutes forcing
+a kernel by those counts alone. A sharper estimate or another constraint
+is needed before the differential identity can be used on the full pencil.
 ## 2026-12-12 · Lifting a positive proportion of modular squares to one field
 
 **Proposal.** On a biased Paley rectangle explain modular square products on even samples by actual squares in one field of small degree. Allow arbitrary rational representatives and a different positive integer correction of size at most $m^C$ on each sample.
