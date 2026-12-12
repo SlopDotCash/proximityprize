@@ -205,7 +205,14 @@ def link_destination(raw_target: str) -> str | None:
         target = target.strip("<>").strip()
     # A backslash-escaped paren in a destination names the paren itself.
     target = target.replace("\\(", "(").replace("\\)", ")")
-    if not target or "://" in target or target.startswith(("mailto:", "data:")):
+    # Anything with a URI scheme (https:, mailto:, tel:, urn:, ...) or a
+    # protocol-relative //host destination is external, not a repository
+    # path.  Only "://" and two schemes were recognized before, so a valid
+    # [call](tel:+123) or [mirror](//example.com/x.md) was resolved inside
+    # the repository and reported as a broken link.  A colon after a slash
+    # (docs/a:b.md) is a path, not a scheme, and stays local.
+    if (not target or target.startswith("//")
+            or re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", target)):
         return None
     return target
 
