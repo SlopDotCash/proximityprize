@@ -306,6 +306,13 @@ def git_paths(*args: str) -> list[str]:
     return [path for path in git(*args).split("\0") if path]
 
 
+# Both inventories must cover the same roots: the worktree scan used only
+# ArkLib/ while the base-ref scan also read ArkLibTest/, so base admissions
+# there always reported as "removed", and the ArkLib.lean umbrella (and any
+# ArkLibTest/ source) in the worktree was never inventoried at all.
+SOURCE_ROOTS = ("ArkLib", "ArkLib.lean", "ArkLibTest")
+
+
 def tracked_sources(ref: str | None = None) -> list[tuple[str, str]]:
     # -z: without it git C-quotes non-ASCII (and quote/backslash/newline)
     # paths under the default core.quotePath, and the quoted form does not
@@ -313,7 +320,7 @@ def tracked_sources(ref: str | None = None) -> list[tuple[str, str]]:
     if ref is None:
         paths = [
             path
-            for path in git_paths("ls-files", "-z", "--", "ArkLib")
+            for path in git_paths("ls-files", "-z", "--", *SOURCE_ROOTS)
             if path.endswith(".lean")
         ]
         return [(path, Path(path).read_text(encoding="utf-8")) for path in sorted(paths)]
@@ -321,7 +328,7 @@ def tracked_sources(ref: str | None = None) -> list[tuple[str, str]]:
     paths = [
         path
         for path in git_paths(
-            "ls-tree", "-r", "-z", "--name-only", ref, "--", "ArkLib", "ArkLibTest")
+            "ls-tree", "-r", "-z", "--name-only", ref, "--", *SOURCE_ROOTS)
         if path.endswith(".lean")
     ]
     return [(path, git("show", f"{ref}:{path}")) for path in sorted(paths)]
