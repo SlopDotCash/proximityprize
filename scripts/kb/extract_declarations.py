@@ -707,6 +707,12 @@ def main() -> int:
     missing = [r for r in roots if not r.exists()]
     if missing:
         raise SystemExit(f"Missing roots: {missing}")
+    empty = [r for r in roots if not lean_files_under(r)]
+    if empty:
+        # An existing but wrong root (empty directory, non-Lean file,
+        # only untracked sources) otherwise wrote an empty catalog
+        # with a success exit, ready to replace the committed one.
+        raise SystemExit(f"Roots with no Lean files: {empty}")
 
     if args.out.is_symlink():
         raise SystemExit(f"Refusing linked catalog output: {args.out}")
