@@ -104,39 +104,31 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,393,141 | 524,287,967 |
-| 1/4 | 599,192,516 | 794,820,609 |
-| 1/8 | 762,934,509 | 931,135,489 |
-| 1/16 | 869,328,491 | 1,002,438,657 |
+| 1/2 | 350,394,307 | 524,287,967 |
+| 1/4 | 599,233,688 | 794,820,609 |
+| 1/8 | 762,953,210 | 931,135,489 |
+| 1/16 | 869,393,942 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
 [simultaneous degree and plane bounds](filtered-incidence.md).
-The calculation [subtracts the surviving factors' degrees](coupled-incidence.md)
-before charging for the factors already removed. The
-[all-order rank proof](all-order-taylor.md) and
+The [all-order rank proof](all-order-taylor.md) and
 [lattice sums](brion-bands.md) allow a
 [cut on the number of positive-order jet factors](clipped-rank.md).
-At half rate, [saturated hits](saturated-contact.md) separate the
-[isolated solutions](isolated-half.md) from those with a small
-contact allowance. [Graded isolation](graded-isolation.md) and
-[subtraction of base points](taylor-base-points.md) improve the final
-degree-thirteen case. [Using both restrictions](graded-bases.md)
-reaches degree fifteen. At quarter rate the [isolated quadratic case](isolated-quarter.md)
-uses [several degree constraints simultaneously](joint-quarter.md).
-[Contact division](contact-division.md) preserves multiplicity for
-solutions with a nonzero variation. The [coefficient equations at
-infinity](indicial-list.md) give conditional bounds on individual factors.
-At the two lower rates we [force multiplicity](tangent-caps.md) on
-deleted factors and [count isolated solutions](isolated-low.md) on
-each surviving factor. The [smaller graph](separant-caps.md) is
-available for every quadratic constituent. At sixteenth rate a
-[primary cylinder](primary-cylinder.md) handles proper intersections
-and allows three Taylor cuts on the deleted factors.
-[Successive separant derivatives](separant-ladder.md) and
-[local multiplicities](primary-multiplicity.md) give the new
-[eighth-rate estimate](eighth-ladder.md). [Sharing the weight of common
-factors](shared-weight.md) improves the sixteenth-rate result.
+The new common step is [differentiation on each component](differential-cuts.md).
+A proper derivative cuts down the dimension. If all derivatives
+preserve the component and its Taylor tail vanishes, the coefficient
+image has a cheap slice at the variable Taylor centre.
+The [half-rate estimate](half-cuts.md) retains the
+[graded subtraction of base points](graded-bases.md) for isolated
+solutions. At [quarter rate](quarter-cuts.md) three successive
+auxiliaries reduce the remaining quadratic degree.
+At [eighth rate](eighth-cuts.md) the final auxiliary is used only on
+three cubic cases. At [sixteenth rate](sixteenth-cuts.md) the
+[successive derivative graph](separant-ladder.md) handles last
+degrees up to seven. The [earlier multiplicity](primary-multiplicity.md)
+and [indicial bounds](indicial-list.md) give additional estimates
+under different hypotheses.
 The [multiaffine obstruction](multiaffine-contact.md) rules out
 one proposed higher-order interpolation space even for two words.
 The upper endpoints at half and quarter rate use the
@@ -147,7 +139,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350393141,524287870]$. A candidate first failure $e$ still requires
+$[350394307,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
