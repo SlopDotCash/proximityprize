@@ -10,7 +10,7 @@ import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.TraceTransform
 import VCVio.OracleComp.EvalDist
 import VCVio.OracleComp.QueryTracking.QueryBound
 import VCVio.EvalDist.MeasureTVDist.Basic
-import ToMathlib.MeasureTheory.Measure.Subprobability
+import ToCslib.MeasureTheory.Measure.Subprobability
 
 /-!
 # Key Lemma for Duplex-Sponge Fiat-Shamir Security (Lemma 5.1)
