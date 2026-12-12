@@ -166,7 +166,16 @@ def main() -> None:
                 f'Refusing to write inventory over retained evidence: {rel}')
     result = inventory()
     if args.output:
-        args.output.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+        try:
+            # Like the other kb generators, create the output parent;
+            # a directory squatting on the path is a clean refusal,
+            # not a traceback after the inventory has run.
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(
+                json.dumps(result, indent=2) + '\n', encoding='utf-8')
+        except OSError as error:
+            raise SystemExit(
+                f'Cannot write inventory to {args.output}: {error}') from error
     print(json.dumps({key: value for key, value in result.items() if key != 'records'}, indent=2))
 
 
