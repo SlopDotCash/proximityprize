@@ -765,6 +765,8 @@ import ArkLib.Research.ProximityGap.Frontier.MGFToConvergenceHub
 import ArkLib.Research.ProximityGap.Frontier.ManyHeadLocatorMass
 import ArkLib.Research.ProximityGap.Frontier.ManyLineGridPhase
 import ArkLib.Research.ProximityGap.Frontier.ManyTrajectories
+import ArkLib.Research.ProximityGap.Frontier.MarginOneAccounting
+import ArkLib.Research.ProximityGap.Frontier.MarginOneIntersection
 import ArkLib.Research.ProximityGap.Frontier.MaximalSecantCore
 import ArkLib.Research.ProximityGap.Frontier.McaAdaptiveContact
 import ArkLib.Research.ProximityGap.Frontier.McaAdjacentTriangles
@@ -957,6 +959,8 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyPairedArrangement
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedInvolutions
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedMarginals
 import ArkLib.Research.ProximityGap.Frontier.PaleyParityCheck
+import ArkLib.Research.ProximityGap.Frontier.PaleyPencilVariance
+import ArkLib.Research.ProximityGap.Frontier.PaleyPencilVertices
 import ArkLib.Research.ProximityGap.Frontier.PaleyPosterior
 import ArkLib.Research.ProximityGap.Frontier.PaleyPowerLists
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrefixOperator
@@ -1296,6 +1300,7 @@ import ArkLib.Research.ProximityGap.Frontier.SalemZygmundMomentAssemblyA3
 import ArkLib.Research.ProximityGap.Frontier.SameDomainListMca
 import ArkLib.Research.ProximityGap.Frontier.SaturatedContact
 import ArkLib.Research.ProximityGap.Frontier.SaturatedFaceLabelDistance
+import ArkLib.Research.ProximityGap.Frontier.SaturatedHeadAccounting
 import ArkLib.Research.ProximityGap.Frontier.SaturatedListCliques
 import ArkLib.Research.ProximityGap.Frontier.SaturatedQuartetFullEdge
 import ArkLib.Research.ProximityGap.Frontier.SaturatedQuartetSixPencils
