@@ -12,13 +12,7 @@ model constraint before decoding signatures.
 
 from argparse import ArgumentParser
 from itertools import combinations
-from math import inf
-
-import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, milp
-from scipy.sparse import coo_array
-
-from probe_rate_quarter_noeight_source7_signatures_z3 import report, verify
+from math import inf, isfinite
 
 
 SOURCE_SIZE = 7
@@ -43,11 +37,13 @@ class BinaryMILP:
 
     def checked_assignment(self, solution):
         """Check a rounded binary assignment against all integer constraints."""
+        from math import isfinite
+
         if len(solution) != len(self.names):
             raise ValueError("assignment length mismatch")
         rounded = []
         for value in solution:
-            if not np.isfinite(value):
+            if not isfinite(value):
                 raise ValueError("nonfinite assignment")
             bit = int(round(float(value)))
             if bit not in (0, 1) or abs(float(value) - bit) > 1e-6:
@@ -61,6 +57,10 @@ class BinaryMILP:
         return rounded
 
     def matrix(self):
+        import numpy as np
+        from scipy.optimize import LinearConstraint
+        from scipy.sparse import coo_array
+
         row_index = []
         column_index = []
         values = []
@@ -218,6 +218,10 @@ def selected(solution, row):
 
 def run(signatures=13, maximum=2, regular_only=False, timeout=300,
         regular_balance_only=False):
+    import numpy as np
+    from scipy.optimize import Bounds, milp
+    from probe_rate_quarter_noeight_source7_signatures_z3 import report, verify
+
     model, root, missed = build_model(
         signatures, maximum, regular_only, regular_balance_only)
     print({"variables": len(model.names), "constraints": len(model.rows)},
@@ -251,6 +255,12 @@ if __name__ == "__main__":
     parser.add_argument("--timeout", type=float, default=300)
     parser.add_argument("--regular-balance-only", action="store_true")
     args = parser.parse_args()
+    if args.signatures < 1:
+        parser.error("--signatures must be positive")
+    if args.max_balanced_witnesses < 0:
+        parser.error("--max-balanced-witnesses must be non-negative")
+    if not (isfinite(args.timeout) and args.timeout > 0):
+        parser.error("--timeout must be a positive finite number")
     status = run(args.signatures, args.max_balanced_witnesses,
                  args.regular_only, args.timeout, args.regular_balance_only)
     raise SystemExit(0 if status == 0 else 1)
