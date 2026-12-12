@@ -37,8 +37,16 @@ for (const row of research.records) if (!html.includes(row.radius)) fail(`Missin
 const ids = [...html.matchAll(/\bid="([^" ]+)"/g)].map((m) => m[1]);
 if (new Set(ids).size !== ids.length) fail("Duplicate section IDs");
 for (const [, id] of html.matchAll(/href="#([^" ]+)"/g)) if (!ids.includes(id)) fail(`Broken anchor ${id}`);
-for (const [, path] of html.replace(/<script[\s\S]*?<\/script>/g, "").matchAll(/https:\/\/github.com\/SlopDotCash\/proximityprize\/blob\/[a-f0-9]+\/([^"< ]+)/g)) {
-  if (!contained(root, path)) fail(`Missing research source: ${path}`);
+for (const [, rest] of html.replace(/<script[\s\S]*?<\/script>/g, "").matchAll(/https:\/\/github.com\/SlopDotCash\/proximityprize\/blob\/([^"< ]+)/g)) {
+  // The ref need not be a lowercase-hex commit: a branch or tag name (main,
+  // v1.2.3) or an uppercase-hex commit linked a missing source past the old
+  // [a-f0-9]+ match. A branch name may itself contain slashes
+  // (feature/foo/docs/plain.md), so the source path is whichever suffix of
+  // the ref-and-path remainder exists inside the repository; if none does,
+  // the linked source is missing.
+  const parts = rest.split("/");
+  const found = parts.some((_, index) => index > 0 && contained(root, parts.slice(index).join("/")));
+  if (!found) fail(`Missing research source: ${parts.slice(1).join("/")}`);
 }
 const assets = new Set([...html.matchAll(/(?:src|href)="([^" ]*\/_next\/[^" ]+)"/g)].map((m) => m[1]));
 // Likewise, an export referencing no _next assets at all is a broken
