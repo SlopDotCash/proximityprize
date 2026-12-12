@@ -8,12 +8,17 @@ import sys
 from forbidden_tokens import ALLOWLIST_PATH, canonical_name, load_manifest
 from lean_lexer import NAME
 
+# Lean's pretty-printer wraps long messages, so the words of a sorry warning
+# or an axiom report can be split by any whitespace (including a newline) and
+# a report can be indented; requiring single spaces let a wrapped report
+# naming an unapproved axiom pass the audit entirely.
 SORRY_WARNING = re.compile(
-    r"(?m)^(?:[^\n]*:\d+:\d+:\s*)?warning:\s*declaration uses [`'\"]sorry[`'\"]"
+    r"(?m)^(?:[^\n]*:\d+:\d+:\s*)?warning:\s*declaration\s+uses\s+[`'\"]sorry[`'\"]"
 )
 AXIOM_REPORT_START = re.compile(
-    r"(?m)^(?:[^\n]*:\d+:\d+:[ \t]*(?:info:[ \t]*)?)?"
-    r"'(?:«[^»]*»|[^\n']|'(?![ \t]+depends on axioms:))+' depends on axioms:[ \t]*\["
+    r"(?m)^(?:[^\n]*:\d+:\d+:\s*(?:info:\s*)?|[ \t]*)?"
+    r"'(?:«[^»]*»|[^\n']|'(?!\s+depends\s+on\s+axioms\s*:))+'"
+    r"\s+depends\s+on\s+axioms\s*:\s*\["
 )
 # A quoted name component can contain a comma or a closing bracket.
 AXIOM_REPORT_SEPARATOR = re.compile(r"«[^»]*»|[,\]]")
