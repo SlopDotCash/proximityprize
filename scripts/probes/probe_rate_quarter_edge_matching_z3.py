@@ -10,10 +10,10 @@ chosen pairs whose left and right edges are both adjacent.
 import argparse
 import itertools
 
-import z3
 
 
 def solve(v: int) -> None:
+    import z3  # only the census needs z3; --construct does not
     edges = list(itertools.combinations(range(v), 2))
     m = len(edges)
     adjacent = [[len(set(e) & set(f)) == 1 for f in edges] for e in edges]
@@ -75,6 +75,12 @@ if __name__ == "__main__":
     parser.add_argument("v", type=int, nargs="?")
     parser.add_argument("--construct", type=int, metavar="ODD_M")
     args = parser.parse_args()
+    if args.construct is not None and args.v is not None:
+        parser.error("provide v or --construct ODD_M, not both")
+    if args.construct is not None and (args.construct < 1 or args.construct % 2 == 0):
+        parser.error("--construct requires a positive odd m")
+    if args.v is not None and args.v < 2:
+        parser.error("v must be at least 2")
     if args.construct is not None:
         construct(args.construct)
     elif args.v is not None:
