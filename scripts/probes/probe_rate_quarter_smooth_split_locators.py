@@ -18,7 +18,10 @@ from itertools import combinations
 import sys
 
 
-P = int(sys.argv[1]) if len(sys.argv) > 1 else 97
+try:
+    P = int(sys.argv[1]) if len(sys.argv) > 1 else 97
+except ValueError:
+    sys.exit("usage: probe_rate_quarter_smooth_split_locators.py [P]")
 N = 16
 R = 3
 
