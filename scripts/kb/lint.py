@@ -568,7 +568,14 @@ def without_fenced_blocks(text: str) -> str:
             indent_columns = len(
                 line[: len(line) - len(line.lstrip(" \t"))].expandtabs(4)
             )
-            if in_indented_code or (indent_columns >= 4 and was_blank):
+            # A heading, thematic break, setext underline or fence line
+            # also ends any paragraph, so indented code may follow it
+            # with no blank line between.
+            previous_line = lines[line_index - 1] if line_index else ""
+            after_block = was_blank or bool(re.match(
+                r" {0,3}(?:#{1,6}(?:[ \t]|$)|(?:[-*_][ \t]*){3,}$|"
+                r"=+\s*$|`{3,}|~{3,})", previous_line))
+            if in_indented_code or (indent_columns >= 4 and after_block):
                 if not line.strip() or indent_columns >= 4:
                     in_indented_code = True
                     visible.append(line)
