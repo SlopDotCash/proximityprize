@@ -7,6 +7,7 @@ usage: python3 merge_twofull6.py n tmin nproc
 """
 import sys, json
 from collections import defaultdict
+from pathlib import Path
 
 
 def F_full(n, M):
@@ -19,22 +20,102 @@ def F_full(n, M):
     return best
 
 
+def _degree(key, n, part):
+    if not key.isdecimal() or len(key) > len(str(n)) or not 1 <= int(key) <= n:
+        sys.exit(f"{part}: invalid census degree: {key!r}")
+    return int(key)
+
+
+def _size(key, tmin, n, part):
+    if not key.isdecimal() or len(key) > len(str(n)) or not tmin <= int(key) <= n:
+        sys.exit(f"{part}: invalid third-fibre size: {key!r}")
+    return int(key)
+
+
+def _config(c, k, m, tmin, n, part):
+    # A class is three disjoint fibres of mu_n of sizes m, m and c; the
+    # printed score/benefit use the claimed m and c, so a part whose
+    # fibres do not match them must not be reported at face value.
+    if (type(c) is not int or not tmin <= c <= n or not isinstance(k, list)
+            or len(k) != 3 or any(not isinstance(F, list) for F in k)
+            or sorted(len(F) for F in k) != sorted([m, m, c])):
+        sys.exit(f"{part}: invalid degree-{m} census entry")
+    elements = [x for F in k for x in F]
+    if (any(type(x) is not int or not 0 <= x < n for x in elements)
+            or len(set(elements)) != len(elements)):
+        sys.exit(f"{part}: invalid degree-{m} census entry")
+
+
+def _parts(n, tmin, nproc):
+    seen = set()
+    for p in range(nproc):
+        part = Path(f"twofull3_n{n}_t{tmin}_p{p}of{nproc}.json")
+        # The census writer omits the process suffix in a single-process run.
+        if nproc == 1 and not part.exists():
+            part = Path(f"twofull3_n{n}_t{tmin}.json")
+        if not part.is_file():
+            sys.exit(f"missing census part: {part}")
+        try:
+            info = part.stat()
+            identity = (info.st_dev, info.st_ino)
+            if identity in seen:
+                sys.exit(f"duplicate census part: {part}")
+            seen.add(identity)
+            data = json.loads(part.read_text(encoding="utf-8"))
+        except (OSError, ValueError, RecursionError) as error:
+            sys.exit(f"cannot read {part}: {error}")
+        if not isinstance(data, dict):
+            sys.exit(f"{part}: expected a census object")
+        yield part, data
+
+
 def main(n, tmin, nproc):
+    if n < 2 or n & (n - 1):
+        sys.exit("n must be a power of two >= 2")
+    if not 0 <= tmin <= n:
+        sys.exit("tmin must be between 0 and n")
+    if nproc < 1:
+        sys.exit("nproc must be positive: zero parts is an empty census, not a result")
     raw = defaultdict(lambda: defaultdict(int))
     ext = defaultdict(dict)
     extended = 0
-    for p in range(nproc):
-        d = json.load(open(f"twofull3_n{n}_t{tmin}_p{p}of{nproc}.json"))
-        st = d["stats"]
-        extended += st.get("extended", 0)
-        for m, cnts in st.get("raw_by_m", {}).items():
-            for c, k in cnts.items():
-                raw[int(m)][int(c)] += k
-        for m, lst in d.items():
-            if m == "stats":
+    for part, d in _parts(n, tmin, nproc):
+        st = d.get("stats")
+        if (not isinstance(st, dict) or type(st.get("extended")) is not int
+                or st["extended"] < 0 or not isinstance(st.get("raw_by_m"), dict)):
+            sys.exit(f"{part}: expected census stats with extended and raw_by_m")
+        extended += st["extended"]
+        for key, cnts in st["raw_by_m"].items():
+            m = _degree(key, n, part)
+            if not isinstance(cnts, dict) or not cnts:
+                sys.exit(f"{part}: invalid raw counts for degree {m}")
+            for ckey, count in cnts.items():
+                c = _size(ckey, tmin, n, part)
+                if type(count) is not int or count < 1:
+                    sys.exit(f"{part}: invalid raw count for degree {m}")
+                raw[m][c] += count
+        for key, lst in d.items():
+            if key == "stats":
                 continue
-            for c, k in lst:
-                ext[int(m)][json.dumps(k)] = (c, k)
+            m = _degree(key, n, part)
+            if not isinstance(lst, list):
+                sys.exit(f"{part}: invalid census list for degree {m}")
+            for row in lst:
+                if not isinstance(row, list) or len(row) != 2:
+                    sys.exit(f"{part}: invalid degree-{m} census entry")
+                c, k = row
+                _config(c, k, m, tmin, n, part)
+                ext[m][json.dumps(k)] = (c, k)
+    # Raw counts and canonicalised classes must describe the same census:
+    # a degree present in only one, or an extremal class above the raw
+    # maximum, would otherwise be silently dropped from the summary.
+    for m in sorted(set(raw) | set(ext)):
+        if m not in raw or m not in ext:
+            sys.exit(f"degree {m}: raw counts and extremal classes disagree")
+        if ext[m] and max(c for c, _ in ext[m].values()) > max(raw[m]):
+            sys.exit(f"degree {m}: extremal class above the raw maximum |A3|")
+        if not any(c == max(raw[m]) for c, _ in ext[m].values()):
+            sys.exit(f"degree {m}: no extremal class at the raw maximum |A3|")
     pull = lambda k: all(set((x + n // 2) % n for x in F) == set(F) for F in k)
     print(f"two-full census on mu_{n}, |A3| >= {tmin}; extended leaves {extended}")
     best = {}
@@ -57,4 +138,10 @@ def main(n, tmin, nproc):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]))
+    if len(sys.argv) != 4:
+        sys.exit("usage: merge_twofull6.py n tmin nproc")
+    try:
+        args = [int(x) for x in sys.argv[1:4]]
+    except ValueError:
+        sys.exit("n, tmin and nproc must be integers")
+    main(*args)
