@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Check the small-component counts and terminal high-polar cutoff independently."""
 
+import argparse
 
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 def check(condition, label):
     if not condition:
         raise ArithmeticError(label)

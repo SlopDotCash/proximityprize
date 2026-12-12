@@ -1,5 +1,9 @@
 """Verify the six edges, center values and site allocations of the half-rate witness."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations
 from math import comb
 

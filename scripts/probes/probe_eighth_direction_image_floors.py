@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Independent verification probe for EighthDirectionImageFloors.lean."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import random
 
 n = 1 << 30
