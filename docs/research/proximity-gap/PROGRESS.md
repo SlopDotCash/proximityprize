@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Four generators at quarter rate.**
+At $n=2^{30}$ a [weighted filtration of the terminal equations](mca-fourth-filtration.md)
+improves written Grand MCA safety to **587,796,824** errors on all
+injective grids over primes at least the BLS scalar prime, at positive
+width and tolerance $2^{-128}$. The key degree estimate uses 42,616
+simple points for the most expensive case. The arithmetic verifier
+covers 74,847 possible triples. The estimate and the reduction to
+these cases are written proofs.
+
 **2026-12-12 · An extra exponent bound at eighth rate.**
 The [interval rank calculation](taylor-intervals.md) supplies an
 integral pivot for a third-order Taylor image with six simultaneous
