@@ -67,7 +67,9 @@ def verify(file):
     total = cases = entries = 0
     for line in file.read_text().splitlines():
         parts = line.split()
-        if parts and parts[0] == 'layout':
+        if not parts:
+            continue
+        if parts[0] == 'layout':
             layout = tuple(map(int, parts[1:]))
             assert len(layout) == 6 and sum(m.bit_count() for m in layout) == 28
             masks.add(layout)
@@ -91,4 +93,8 @@ def verify(file):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('census', type=Path, help='output of the affine probe with --nonfaithful')
-    verify(parser.parse_args().census)
+    census = parser.parse_args().census
+    try:
+        verify(census)
+    except (AssertionError, OSError, ValueError) as error:
+        parser.error(f"invalid census {census}: {error}")
