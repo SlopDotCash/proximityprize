@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Cubic comparison and puncture lifting
+
+At 310710569 agreements the degree-28 [eighth-rate test](final-eighth.md)
+has a negative upper margin on its specified support. The actual
+crossing remains open. Separately, on the order-$2^{30}$ subgroup
+a [determinant with eleven retained errors](finite-field-punctures.md)
+can vanish modulo a qualifying prime while remaining nonzero over
+the complex numbers. The motion tests do not imply universal lifting.
+
 ## 2026-12-12 · Limits on the quarter-rate list calculation
 
 The [weighted discriminant comparison](weighted-quarter.md) fails
@@ -71,6 +80,14 @@ columns are independent modulo that span, which suffices.
   for $(52,28,4)$ has margin $-1839284692054880414191919080050$ at
   $204311001$ agreements. These failures concern particular supports.
   They leave open both the exact list size and changes of support.
+## 2026-12-12 · Omitting concentration from the projection error
+
+* If $X$ is [a line times $L$ points of a moment curve](paley-projection-contraction.md#why-a-concentration-term-is-needed),
+  a fraction $1/p$ of projections have support at most $L$. For
+  $L=\lfloor p^\gamma\rfloor$, $0<\gamma<(d-1)/(2r)$, the resulting
+  two-column moment exceeds $p^{2-(d+1)/2}+p^2 |X|^{-r}$ by a power
+  of $p$. Hyperplane concentration in this example still tends to zero.
+
 ## 2026-12-12 · Conditioning a sampled involution
 
 * The [operator and exceptional-map bounds](paley-paired-involutions.md#why-the-sample-sign-does-not-follow)

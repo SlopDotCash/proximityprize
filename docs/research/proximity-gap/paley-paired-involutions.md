@@ -28,6 +28,11 @@ $$
 $$
 The test sets can be the original $U,V$. This gives thresholds
 $n\ge p^{1/5+\epsilon}$ and $n\ge p^{1/4+\epsilon}$ respectively.
+The [spectral truncation argument](paley-masked-surface.md) improves
+the second threshold to the first one, allowing arbitrary fixed $H$
+under $n^4\max(|X|,|Y|)\ge p^{1+\epsilon}$. We retain the direct
+two-column proof below for comparison.
+
 In both cases one can choose the two vertex weights after seeing
 the entire sample. Arbitrary extra scalar weights of modulus at
 most one, including the four-corner sign of the sample, are allowed.
