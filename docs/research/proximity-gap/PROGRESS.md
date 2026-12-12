@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Grand list bounds from shifted discriminants.**
+The [written quarter-rate floor](shifted-quarter.md) on injective
+grids of length $2^{30}$ over primes at least the BLS scalar prime
+reaches **599,396,684**. Lean verifies the two shifted sums and
+the price comparison under their valuation, height and rank inputs.
+The [reciprocal series calculation](reciprocal-top.md) gives a
+general description of top column relations. Separately the
+[order-512 exclusion](named-cubic-stabilizer.md) bounds the shift
+stabilizer of nonfibre messages at the two named cubic centres.
+
 **2026-12-12 · An extra exponent bound at eighth rate.**
 The [interval rank calculation](taylor-intervals.md) supplies an
 integral pivot for a third-order Taylor image with six simultaneous
