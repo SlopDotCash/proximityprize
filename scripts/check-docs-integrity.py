@@ -265,7 +265,14 @@ def resolve_link(source_file: Path, raw_target: str) -> Path | None:
 
 HEADING_RE = re.compile(r"^ {0,3}#{1,6}[ \t]+(.*)$")
 SETEXT_RE = re.compile(r"^ {0,3}(=+|-+)[ \t]*$")
-HTML_ANCHOR_RE = re.compile(r"""<a[^>]+(?:id|name)=["']([^"']+)["']""")
+# An explicit anchor is an `id` on any element or a `name` on an <a>;
+# HTML attribute names are case-insensitive, values may be unquoted, and
+# whitespace may surround the `=`. The lookbehind keeps `data-id=` (a
+# different attribute) from counting.
+HTML_ANCHOR_RE = re.compile(
+    r"""<[^>]+?(?<![-\w])id\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))"""
+    r"""|<a[^>]+?(?<![-\w])name\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))""",
+    re.IGNORECASE)
 
 
 def heading_slug(text: str) -> str:
@@ -298,7 +305,8 @@ def markdown_anchors(path: Path) -> set[str]:
         text = visible_markdown(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return set()
-    anchors = set(HTML_ANCHOR_RE.findall(text))
+    anchors = {next(group for group in match if group)
+               for match in HTML_ANCHOR_RE.findall(text)}
     seen: dict[str, int] = {}
     lines = text.splitlines()
     for i, line in enumerate(lines):
