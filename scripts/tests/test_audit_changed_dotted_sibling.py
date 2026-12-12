@@ -3,8 +3,8 @@
 `ArkLib/Foo.Bar.lean` is the module `ArkLib.«Foo.Bar»`; its mirror target
 stem is `Foo.Bar`.  `compile_module` cleared stale outputs with a
 `Foo.Bar.*` glob, which also matches `Foo.Bar.Baz.olean` — the compiled
-output of the distinct module `ArkLib.Foo.Bar.Baz`
-(`ArkLib/Foo/Bar/Baz.lean`) sharing the mirror directory.  Recompiling
+output of the distinct module `ArkLib.«Foo.Bar.Baz»`
+(`ArkLib/Foo.Bar.Baz.lean`) sharing the mirror directory.  Recompiling
 `Foo.Bar` in a kept mirror silently deleted `Foo.Bar.Baz`'s compiled
 module, so a later importer (or the axiom sweep) lost it.
 """
@@ -38,10 +38,22 @@ class DottedSiblingTest(unittest.TestCase):
             sibling.write_text("compiled sibling", encoding="utf-8")
             stale = mirror / "ArkLib" / "Foo.Bar.olean"
             stale.write_text("stale", encoding="utf-8")
+            # A previously mirrored signature must be unlinked before
+            # Lean writes the replacement. Never write through to Lake.
+            library = Path(directory) / "library"
+            cached = library / "ArkLib" / "Foo.Bar.ir.sig"
+            cached.parent.mkdir(parents=True)
+            cached.write_text("shared", encoding="utf-8")
+            signature = mirror / "ArkLib" / cached.name
+            audit.mirror_cache(library, mirror, {"ArkLib/Foo.Bar.lean"})
+            self.assertFalse(signature.is_symlink())
+            signature.symlink_to(cached)
             logs = Path(directory) / "logs"
             logs.mkdir()
 
             def fake_run(command, **_kwargs):
+                self.assertFalse(signature.is_symlink())
+                signature.write_text("fresh", encoding="utf-8")
                 Path(command[command.index("-o") + 1]).write_text(
                     "fresh", encoding="utf-8")
                 return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
@@ -50,6 +62,7 @@ class DottedSiblingTest(unittest.TestCase):
                 _src, code, _secs, _errors = audit.compile_module(
                     root, "ArkLib/Foo.Bar.lean", mirror, logs, {}, 60)
             self.assertEqual(code, 0)
+            self.assertEqual(cached.read_text(encoding="utf-8"), "shared")
             self.assertTrue(sibling.is_file())
             self.assertEqual(sibling.read_text(encoding="utf-8"), "compiled sibling")
             self.assertEqual(stale.read_text(encoding="utf-8"), "fresh")

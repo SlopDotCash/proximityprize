@@ -87,7 +87,7 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
     # Smith2020 entry; record it under the canonical spelling. An exact
     # match still wins if a caller passes case variants of one key.
     folded: dict[str, str] = {}
-    for key in keys:
+    for key in sorted(keys):
         folded.setdefault(key.lower(), key)
     for match in BRACKET_SPAN_RE.finditer(text):
         for segment in re.split(r"[,;]|\s+and\s+", match.group(1)):
