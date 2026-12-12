@@ -127,6 +127,18 @@ DECL_RE = re.compile(
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
     r"(theorem|lemma|def|instance|abbrev|opaque)\s+" + DECL_NAME
 )
+# An instance needs no name (`instance : FooResidual := ...`) and may carry
+# a priority (`instance (priority := low) foo : FooResidual`); both forms
+# occur in the tree and were invisible to DECL_RE, which requires a name
+# immediately after the keyword.  The name group is optional here; an
+# anonymous instance is recorded under a synthetic name in parse_file.
+INSTANCE_RE = re.compile(
+    r"^\s*(?:@\[[^\]]*\]\s*)*"
+    r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
+    r"instance\s+(?:\(priority\s*:=[^)]*\)\s*)?"
+    r"(?:" + DECL_NAME + r")?"
+    r"(?=[\s({\[:⦃]|$)"
+)
 # Type-forming declarations are scanned only to learn which names denote
 # propositions (`structure Foo : Prop`, `class Bar : Prop`, ...).
 TYPE_DECL_RE = re.compile(
@@ -143,7 +155,8 @@ NAMESPACE_RE = re.compile(
     r"^\s*namespace\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*)"
     + _TRAILING_COMMENT)
 SECTION_RE = re.compile(
-    r"^\s*(?:noncomputable\s+)?section(?:\s+(\S+))?" + _TRAILING_COMMENT)
+    r"^\s*(?:noncomputable\s+)?section(?:\s+(" + _NAME_COMPONENT
+    + r"(?:\." + _NAME_COMPONENT + r")*))?" + _TRAILING_COMMENT)
 END_RE = re.compile(
     r"^\s*end(?:\s+(" + _NAME_COMPONENT + r"(?:\." + _NAME_COMPONENT + r")*))?"
     + _TRAILING_COMMENT)
@@ -472,13 +485,30 @@ def unquote_name(name: str) -> str:
     return re.sub(r"«([^»]*)»", r"\1", name)
 
 
+def _head_and_rest(s: str) -> tuple[str, int]:
+    """Head identifier of `s` and the index just past it.
+
+    An explicit universe suffix (`FooResidual.{u} α`) is not part of the
+    name: the bare head scan stops at the `{`, leaving a trailing dot whose
+    last component is empty, so such an application matched no census row.
+    """
+    m = HEAD_IDENT_RE.match(s)
+    if not m:
+        return "", 0
+    head, end = m.group(0), m.end()
+    if head.endswith(".") and end < len(s) and s[end] == "{":
+        close = matching_close(s, end)
+        if close is not None:
+            return unquote_name(head[:-1]), close + 1
+    return unquote_name(head), end
+
+
 def atom_head(text: str) -> str:
     """Head identifier of an application, ignoring a leading `@`."""
     s = strip_outer_parens(text)
     if s.startswith("@"):
         s = s[1:]
-    m = HEAD_IDENT_RE.match(s)
-    return unquote_name(m.group(0)) if m else ""
+    return _head_and_rest(s)[0]
 
 
 def result_head(result: str) -> str:
@@ -508,7 +538,10 @@ def mentions_word(text: str, word: str) -> bool:
             return False
         before = text[idx - 1] if idx > 0 else " "
         after = text[idx + len(word)] if idx + len(word) < len(text) else " "
-        if not is_ident_char(before) and not is_ident_char(after) and after != ".":
+        # A following `.{...}` is a universe suffix on this very name, not a
+        # namespace qualification of a longer name.
+        universe = after == "." and text[idx + len(word) + 1 : idx + len(word) + 2] == "{"
+        if not is_ident_char(before) and not is_ident_char(after) and (after != "." or universe):
             return True
         start = idx + 1
 
@@ -921,10 +954,10 @@ def residual_arguments(atom: str) -> list[tuple[str | None, str]]:
     s = strip_outer_parens(atom)
     if s.startswith("@"):
         s = s[1:]
-    m = HEAD_IDENT_RE.match(s)
-    if not m:
+    head, head_end = _head_and_rest(s)
+    if not head:
         return []
-    rest = s[m.end() :]
+    rest = s[head_end:]
     args: list[tuple[str | None, str]] = []
     i = 0
     while i < len(rest):
@@ -1124,6 +1157,37 @@ def _dedupe_vars(entries: list[dict]) -> list[dict]:
     return out
 
 
+def _strip_attributes(line: str) -> tuple[str, int]:
+    r"""`line` past any leading `@[...]` attributes, and the offset skipped.
+
+    Attribute arguments may nest brackets (`@[simp [Foo.bar]]`,
+    `@[aesop (rule_sets := [Foo])]`); a `[^\]]*` regex stops at the inner
+    `]`, so a declaration sharing the line with such an attribute was
+    invisible.  Literals and comments are already blanked by the caller,
+    so a plain bracket-depth scan is exact.
+    """
+    i = 0
+    while True:
+        j = i
+        while j < len(line) and line[j] in " \t":
+            j += 1
+        if not line.startswith("@[", j):
+            return line[i:], i
+        depth = 0
+        k = j + 1
+        while k < len(line):
+            if line[k] == "[":
+                depth += 1
+            elif line[k] == "]":
+                depth -= 1
+                if depth == 0:
+                    break
+            k += 1
+        if k >= len(line):
+            return line[i:], i
+        i = k + 1
+
+
 def parse_file(path: Path, root: Path) -> list[dict]:
     """All top-level-ish declarations in one file, with parsed signatures.
 
@@ -1200,15 +1264,22 @@ def parse_file(path: Path, root: Path) -> list[dict]:
                         target["omit_types"].add(norm_space(content))
                 target["omit_names"].update(IDENT_RE.findall(flatten_top_level(body)))
             continue
-        m = DECL_RE.match(ln)
+        rest, attr_offset = _strip_attributes(ln)
+        m = DECL_RE.match(rest)
         kind = name = None
         if m:
-            kind, name, end_name = m.group(1), unquote_name(m.group(2)), m.end()
+            kind, name = m.group(1), unquote_name(m.group(2))
+            end_name = attr_offset + m.end()
+        elif (m := INSTANCE_RE.match(rest)) is not None:
+            kind = "instance"
+            name = unquote_name(m.group(1)) if m.group(1) else f"_instance_{idx + 1}"
+            end_name = attr_offset + m.end()
         else:
-            m = TYPE_DECL_RE.match(ln)
+            m = TYPE_DECL_RE.match(rest)
             if m:
                 kind = " ".join(m.group(1).split())
-                name, end_name = unquote_name(m.group(2)), m.end()
+                name = unquote_name(m.group(2))
+                end_name = attr_offset + m.end()
         if kind is None:
             continue
         frames = [file_frame] + ns_stack
@@ -1269,7 +1340,7 @@ def is_prop_valued(result: str) -> bool:
     """True when a declaration's result type is `Prop` or a `Prop`-valued family."""
     s = strip_forall_prefix(norm_space(result))
     parts = split_top_level(s, "→")
-    return re.match(r"Prop(?![\w'])", parts[-1].strip()) is not None
+    return re.match(r"Prop(?![\w'])", strip_outer_parens(parts[-1])) is not None
 
 
 def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
@@ -1311,7 +1382,8 @@ def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
         if "Residual" not in last and "residual" not in last:
             continue
         result_norm = " ".join(d["result"].split())
-        strict = d["kind"] == "def" and last.endswith("Residual") and result_norm == "Prop"
+        strict = (d["kind"] == "def" and last.endswith("Residual")
+                  and strip_outer_parens(result_norm) == "Prop")
         if strict:
             residuals.append(
                 {

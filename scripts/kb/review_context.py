@@ -7,6 +7,7 @@ import argparse
 import json
 import re
 from pathlib import Path, PurePosixPath
+from urllib.parse import unquote
 
 from common import DEFAULT_CITATIONS_JSON, DEFAULT_REFERENCES_JSON, REPO_ROOT
 
@@ -49,6 +50,11 @@ def normalize_repo_path(raw_path: str) -> str | None:
     if "?plain=" in raw_path:
         raw_path = re.sub(r"\?[^#]*$", "", raw_path)
     raw_path = re.sub(r":\d+(?::\d+)?$", "", raw_path)
+    # A path copied from a GitHub URL is percent-encoded
+    # (`Foo%20Bar.lean`); decode after stripping the suffixes above
+    # so an encoded `#`/`:` in a filename survives, and before the
+    # `..` check so an encoded escape is still rejected.
+    raw_path = unquote(raw_path)
     path = Path(raw_path)
     if path.is_absolute():
         try:
@@ -133,6 +139,9 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
         if not isinstance(entry, dict):
             continue
         url = str(entry.get("url", "")).strip()
+        # BibTeX exports wrap the field as \url{https://...}; the
+        # wrapper is LaTeX markup, not part of the reference URL.
+        url = re.sub(r"^\\url\{(.+)\}$", r"\1", url)
         if not url:
             # Several committed entries carry a DOI but no URL; the DOI
             # resolver is their external reference, not no reference.
@@ -141,7 +150,7 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
             # resolver URL; prefixing those again yields an unresolvable
             # https://doi.org/https://doi.org/10.x/y reference.
             doi = re.sub(
-                r"^(?:https?://)?(?:dx\.)?doi\.org/|^doi:\s*",
+                r"^(?:https?://)?(?:dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
                 "",
                 doi,
                 flags=re.IGNORECASE,
