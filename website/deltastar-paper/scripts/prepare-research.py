@@ -28,6 +28,54 @@ if tracked.returncode != 0 or dirty:
     )
 values = {}
 for stmt in ast.parse(registry.read_text()).body:
+    # `RECORDS.append(record)` and `RECORDS.extend([...])` define the same
+    # registry rows as `RECORDS += [...]`; ignoring either would publish
+    # stale rows. Every other mutation of the registry lists is refused
+    # for the same reason: silently publishing rows the registry no
+    # longer holds, stamped with a HEAD that does not contain them.
+    if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call) \
+            and isinstance(stmt.value.func, ast.Attribute) \
+            and isinstance(stmt.value.func.value, ast.Name) \
+            and stmt.value.func.value.id in {"RECORDS", "RECORDS_LOOSE"}:
+        name, method = stmt.value.func.value.id, stmt.value.func.attr
+        existing = values.get(name)
+        if method not in {"append", "extend"} or len(stmt.value.args) != 1 \
+                or stmt.value.keywords or not isinstance(existing, list):
+            raise SystemExit(
+                f"Unsupported certificate registry mutation {name}.{method}(...): "
+                "use a literal assignment, +=, append or extend so the rows can be read.")
+        try:
+            literal = ast.literal_eval(stmt.value.args[0])
+        except (SyntaxError, ValueError):
+            raise SystemExit(
+                f"Certificate registry {name}.{method}(...) argument is not a "
+                "literal; prepare-research cannot read it.") from None
+        if method == "append":
+            existing.append(literal)
+        elif isinstance(literal, (list, tuple)):
+            existing.extend(literal)
+        else:
+            raise SystemExit(
+                f"Certificate registry {name}.extend(...) argument is not a "
+                "list of records.")
+        continue
+    mutated = []
+    if isinstance(stmt, ast.Delete):
+        mutated = stmt.targets
+    elif isinstance(stmt, ast.Assign):
+        mutated = [t for t in stmt.targets if isinstance(t, ast.Subscript)]
+    elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Subscript):
+        mutated = [stmt.target]
+    elif isinstance(stmt, ast.AugAssign) and (
+            not isinstance(stmt.op, ast.Add) or isinstance(stmt.target, ast.Subscript)):
+        mutated = [stmt.target]
+    if any(isinstance(t, (ast.Name, ast.Subscript))
+           and isinstance(getattr(t, "value", t), ast.Name)
+           and getattr(t, "value", t).id in {"NEXP", "RECORDS", "RECORDS_LOOSE"}
+           for t in mutated):
+        raise SystemExit(
+            "Unsupported certificate registry mutation: use a literal "
+            "assignment, +=, append or extend so the rows can be read.")
     # Annotated assignments and `RECORDS += [...]` appends define the same
     # registry values as plain assignments; ignoring either would publish
     # stale rows (or crash on a name that is present).
