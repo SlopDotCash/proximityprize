@@ -1,5 +1,14 @@
 import os, re, sys
+if len(sys.argv) < 4:
+    sys.exit("usage: in_root.py ROOT ROOT_MODULE TARGET [TARGET ...]")
 ROOT=sys.argv[1]; root_mod=sys.argv[2]; targets=sys.argv[3:]
+if not os.path.isdir(ROOT):
+    sys.exit(f"root is not a directory: {ROOT}")
+for m in [root_mod, *targets]:
+    if not m or any(not seg or seg in (".", "..") for seg in m.split(".")):
+        sys.exit(f"invalid module name: {m!r}")
+if not os.path.isfile(os.path.join(ROOT, *root_mod.split(".")) + ".lean"):
+    sys.exit(f"root module not found under root: {root_mod}")
 def strip_comments(s):
     out=[];i=0;depth=0;n=len(s)
     while i<n:
