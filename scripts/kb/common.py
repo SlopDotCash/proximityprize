@@ -294,6 +294,11 @@ def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[st
             # one, cataloguing the entry incomplete.
             raise ValueError(
                 f"BibTeX field list contains junk: {body[i:i + 20]!r}")
+        if not name[0].isalpha():
+            # A field name is a name (title, year, ...); `123 = {x}` is
+            # not a field BibTeX would read, so cataloguing it as one
+            # exports a field no consumer can use.
+            raise ValueError(f"Invalid BibTeX field name: {name!r}")
 
         while i < len(body) and body[i].isspace():
             i += 1
