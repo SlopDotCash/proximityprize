@@ -1,13 +1,13 @@
 # Companion challenge review, 12 December 2026
 
-The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code 2101c2ce](https://github.com/proximity-prize/proximity-prize/tree/2101c2cec61c4d5cda1ac80bd221a84d8015248f), the nine public PR heads listed below, and SlopDotCash main at `ae281c23e556a9be005f93136067be31f7984101`.
+The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code 59161995](https://github.com/proximity-prize/proximity-prize/tree/5916199501c111a64d94e8485c46ec5424b69632), the nine public PR heads listed below, and SlopDotCash main at `ae281c23e556a9be005f93136067be31f7984101`.
 
 | Profile | Lower, maximize | Upper, minimize | Next centibit requires |
 |---|---|---|---|
-| KoalaBear sextic, 262,144 sites, width 8 | [69.76 at 1277/4059](https://github.com/proximity-prize/proximity-prize/blob/2101c2cec61c4d5cda1ac80bd221a84d8015248f/ProximityPrize/SubmissionLower/Solution.lean), 179,672 agreements | [116.13 from index 122,369](https://github.com/proximity-prize/proximity-prize/blob/2101c2cec61c4d5cda1ac80bd221a84d8015248f/ProximityPrize/SubmissionUpper/Solution.lean) | 69.77 at 179,662 agreements, 69.78 at 179,652, or 116.12 from index at most 122,362 |
-| Binary degree-192 field, 2,097,152 sites, width 64 | [64.17 at 78,797,584/2²⁸](https://github.com/proximity-prize/proximity-prize/blob/2101c2cec61c4d5cda1ac80bd221a84d8015248f/ProximityPrize/SubmissionBinaryLower/Solution.lean), 1,481,546 agreements | [106.24 from index 917,441](https://github.com/proximity-prize/proximity-prize/blob/2101c2cec61c4d5cda1ac80bd221a84d8015248f/ProximityPrize/SubmissionBinaryUpper/Solution.lean) | 64.18 at 1,481,466 agreements, 64.19 at 1,481,386, or 106.23 from index at most 917,378 |
+| KoalaBear sextic, 262,144 sites, width 8 | [69.76 at 1277/4059](https://github.com/proximity-prize/proximity-prize/blob/5916199501c111a64d94e8485c46ec5424b69632/ProximityPrize/SubmissionLower/Solution.lean), 179,672 agreements | [116.13 from index 122,369](https://github.com/proximity-prize/proximity-prize/blob/5916199501c111a64d94e8485c46ec5424b69632/ProximityPrize/SubmissionUpper/Solution.lean) | 69.77 at 179,662 agreements, 69.78 at 179,652, or 116.12 from index at most 122,362 |
+| Binary degree-192 field, 2,097,152 sites, width 64 | [64.18 at 78,807,853/2²⁸](https://github.com/proximity-prize/proximity-prize/blob/5916199501c111a64d94e8485c46ec5424b69632/ProximityPrize/SubmissionBinaryLower/Solution.lean), 1,481,466 agreements | [106.24 from index 917,441](https://github.com/proximity-prize/proximity-prize/blob/5916199501c111a64d94e8485c46ec5424b69632/ProximityPrize/SubmissionBinaryUpper/Solution.lean) | 64.19 at 1,481,386 agreements, or 106.23 from index at most 917,378 |
 
-The arithmetic uses `(Q-P)^12800 · 2^B ≤ Q^12800` for lower, with the reverse inequality for upper and integer centibits B. The minimum agreement at radius P/Q is `n - floor(nP/Q)`. Lower scores permit a rational radius inside each grid cell. Upper claims require a whole unsafe suffix starting at a grid point. These are score constraints. The additional [lower](https://github.com/proximity-prize/proximity-prize/blob/2101c2cec61c4d5cda1ac80bd221a84d8015248f/ProximityPrize/Benchmark/TargetLower.lean) and [upper](https://github.com/proximity-prize/proximity-prize/blob/2101c2cec61c4d5cda1ac80bd221a84d8015248f/ProximityPrize/Benchmark/TargetUpper.lean) proof obligations concern respectively the extractor's certified combination error at most 2⁻¹²⁸ and the winning-set density strictly greater than 2⁻¹²⁸ for every radius of that suffix.
+The arithmetic uses `(Q-P)^12800 · 2^B ≤ Q^12800` for lower, with the reverse inequality for upper and integer centibits B. The minimum agreement at radius P/Q is `n - floor(nP/Q)`. Lower scores permit a rational radius inside each grid cell. Upper claims require a whole unsafe suffix starting at a grid point. These are score constraints. The additional [lower](https://github.com/proximity-prize/proximity-prize/blob/5916199501c111a64d94e8485c46ec5424b69632/ProximityPrize/Benchmark/TargetLower.lean) and [upper](https://github.com/proximity-prize/proximity-prize/blob/5916199501c111a64d94e8485c46ec5424b69632/ProximityPrize/Benchmark/TargetUpper.lean) proof obligations concern respectively the extractor's certified combination error at most 2⁻¹²⁸ and the winning-set density strictly greater than 2⁻¹²⁸ for every radius of that suffix.
 
 ## PRs and reusable work
 
@@ -27,7 +27,7 @@ The three PRs #762–764 all claim 64.16 at 78,787,314/2²⁸ with identical `So
 
 ### Binary 64.18 and third-order tangent constraints
 
-[#767](https://github.com/proximity-prize/proximity-prize/pull/767) at `b0b0f33b` claims 64.18 at 78,807,853/2²⁸. This permits 1,481,466 agreements, 80 fewer than the promoted score. The next centibit requires at most 1,481,386. The 232 changes relative to `fe4eb9d0` stay within the binary lower track. [LowTangentThird6418](https://github.com/proximity-prize/proximity-prize/blob/b0b0f33b2fb52d8e24e53aef2c96e2d66b666e8e/ProximityPrize/SubmissionBinaryLower/LowTangentThird6418.lean) adds a third-order tangent estimate. [The Hasse loss argument](https://github.com/proximity-prize/proximity-prize/blob/b0b0f33b2fb52d8e24e53aef2c96e2d66b666e8e/ProximityPrize/SubmissionBinaryLower/AlphaDiscBreakerTransportLossHasse6418.lean) separates even multiplicities and higher derivatives by site type. We checked the radius, count and score from the submission tree. Verification of the entire candidate is a separate benchmark step.
+[#767](https://github.com/proximity-prize/proximity-prize/pull/767) at `b0b0f33b` scored 64.18 at 78,807,853/2²⁸. This permits 1,481,466 agreements, 80 fewer than #765. The next centibit requires at most 1,481,386. The 232 changes relative to `fe4eb9d0` stay within the binary lower track. [LowTangentThird6418](https://github.com/proximity-prize/proximity-prize/blob/b0b0f33b2fb52d8e24e53aef2c96e2d66b666e8e/ProximityPrize/SubmissionBinaryLower/LowTangentThird6418.lean) adds a third-order tangent estimate. [The Hasse loss argument](https://github.com/proximity-prize/proximity-prize/blob/b0b0f33b2fb52d8e24e53aef2c96e2d66b666e8e/ProximityPrize/SubmissionBinaryLower/AlphaDiscBreakerTransportLossHasse6418.lean) separates even multiplicities and higher derivatives by site type. We checked the radius, count and score from the submission tree. [The official score](https://github.com/proximity-prize/proximity-prize/pull/767#issuecomment-7655595348) was promoted at 16:30 UTC. The promoted tree matches the reviewed PR head byte for byte.
 
 The [Frobenius order lemmas](../../ArkLib/Extensions/Data/Polynomial/FrobeniusOrder.lean) generalize the [first-discriminant argument](https://github.com/proximity-prize/proximity-prize/blob/b0b0f33b2fb52d8e24e53aef2c96e2d66b666e8e/ProximityPrize/SubmissionBinaryLower/AlphaDiscBreaker6418.lean) to prime characteristic p. At a point sᵖ, a root of order 1 + pk of aᵖ + X uᵖ forces a root of order k of u (order zero is allowed). Two unequal residues modulo p prevent cancellation. A second lemma bounds the total multiplicity retained by a nonzero derivative. It charges at most one unit at a root, and charges zero when p divides the multiplicity. [Regression examples](../../ArkLib/Tests/Data/Polynomial/FrobeniusOrder.lean) cover signed orders, characteristic three, and the binary even-multiplicity sum.
 
@@ -58,6 +58,16 @@ No eligible improvement was found on the audited downstream main. At length 2³�
 
 [PR #1796](https://github.com/SlopDotCash/proximityprize/pull/1796) improves both intervals at all four rates. At half rate the [staircase theorem](https://github.com/SlopDotCash/proximityprize/blob/b15c5df35b3d69a1b6cbed5a3d54cbfded277882/ArkLib/Research/ProximityGap/Frontier/StaircaseListBracket.lean) gives first-failure floors of 344,871,287 and 344,938,524 in the two prime ranges above. The [integer replay](../../scripts/probes/replay_staircase.py) gives the last safe counts, each one smaller than the corresponding floor. The grid is still of length 2³⁰ over a prime field. These advances leave the companion submission decision unchanged.
 
+The [next list update](https://github.com/SlopDotCash/proximityprize/commit/fe29edb8764b6a15ed1825440d36e02f8cf1dfc2) gives written lower bounds for every injective grid in the prime-field setting. We reran the integer and rational checks at all three improved rates.
+
+| Rate | Agreements | Safe errors | First-failure lower bound |
+|---|---:|---:|---:|
+| [1/2](../../scripts/probes/fourth_order_lists/short_half.py) | 723,237,535 | 350,504,289 | 350,504,290 |
+| [1/4](../../scripts/probes/fourth_order_lists/twenty_nine_quarter.py) | 474,151,500 | 599,590,324 | 599,590,325 |
+| [1/16](../../scripts/probes/fourth_order_lists/dual_sixteenth.py) | 204,297,571 | 869,444,253 | 869,444,254 |
+
+The calculations leave the next integer open in each case. The [Lean witness lemmas](../../ArkLib/Research/ProximityGap/Frontier/SyndromeDepth.lean) cover the underlying rank and separation steps. These calculations do not establish the companion extractor claim.
+
 ## Reproduction
 
 Use a local clone including pull-request refs. The Lean check assumes the downstream HasseDerivative module has been built. The [comparison script](../../scripts/integration/compare_prize.py) reads Git trees and checks exact score inequalities. It reports a null next target if the score would require an inadmissible radius. The unique blob count covers modified Lean contents under submission roots, excluding contents found elsewhere in the baseline ProximityPrize tree or among other PR changes. It neither executes candidate files nor verifies Lean proofs.
@@ -71,6 +81,8 @@ uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /t
   fe4eb9d0 a2a6e743 caa0db7f 2101c2cec eaccad16 b0b0f33b
 uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /tmp/prize \
   2101c2ce a2a6e743 caa0db7f b0b0f33b 68a9cdeb
+uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /tmp/prize \
+  59161995 a2a6e743 caa0db7f 68a9cdeb
 uv run --no-project --python 3.12 python scripts/tests/test_compare_prize.py
 ./scripts/pg-iterate.sh ArkLib/Extensions/Data/Polynomial/Multivariate/HasseVanishing.lean
 ```
