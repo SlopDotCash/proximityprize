@@ -13,7 +13,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "kb" / "extract_lean_citations.py
 class ExternalReferencesJson(unittest.TestCase):
     def run_cli(self, extra):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             lean = root / "lean"
             lean.mkdir()
             (lean / "A.lean").write_text("theorem t : True := trivial -- [key1]\n")
