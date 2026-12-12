@@ -333,6 +333,15 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Deletions and distinct labels at both named primes.**
+For different affine centers, [the refined estimate](paley-distinct-transfer.md)
+gives normalized operator norm **below $0.68$** under uniform support
+sampling, even after deleting up to $2^{16}$ arbitrary grid sites.
+Counting each distinct locator label once gives a smaller gap from
+one, exceeding $2^{-40}$ and $2^{-41}$ respectively. These are finite
+bounds for the prescribed-product families. The proof is written
+with six Lean inequalities and a rational check of the constants.
+
 **2026-12-12 · Cost of sharing a Paley multiplier.**
 [Moving the two centers apart](paley-reciprocal-swap.md) preserves
 a general rectangle's signs with a shared multiplier. Independent

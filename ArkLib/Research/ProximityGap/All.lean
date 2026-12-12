@@ -911,6 +911,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyDistinctBudget
 import ArkLib.Research.ProximityGap.Frontier.PaleyDistinctCubic
 import ArkLib.Research.ProximityGap.Frontier.PaleyDistinctPositive
 import ArkLib.Research.ProximityGap.Frontier.PaleyDistinctTournament
+import ArkLib.Research.ProximityGap.Frontier.PaleyDistinctTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleyDivisibleContacts
 import ArkLib.Research.ProximityGap.Frontier.PaleyDyadicMasks
 import ArkLib.Research.ProximityGap.Frontier.PaleyDyadicTower

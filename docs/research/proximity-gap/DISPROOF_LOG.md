@@ -214,6 +214,15 @@ columns are independent modulo that span, which suffices.
   two-column moment exceeds $p^{2-(d+1)/2}+p^2 |X|^{-r}$ by a power
   of $p$. Hyperplane concentration in this example still tends to zero.
 
+## 2026-12-12 · Conditioning a uniform distinct label
+
+For $p=17$, choosing a uniform representative in the fiber of a
+uniform distinct locator label makes two local choices dependent
+even after prescribing the partition and both local products.
+The [inverse multiplicity matrix](paley-distinct-transfer.md#why-conditioning-a-representative-need-not-work)
+has determinant $3/4$. One can still transfer a norm gap by retaining
+a component of the uniform support law.
+
 ## 2026-12-12 · Independent reciprocal swaps can erase the whole bias
 
 For $p=43$, $A=\{18,24,33\}$ and $B=\{8,23\}$ have all six
