@@ -188,6 +188,8 @@ def scaffold_key(key: str, entry: dict[str, object], *, force: bool = False) -> 
             raise FileExistsError(
                 f"Refusing to scaffold over non-file path: {path}"
             )
+        if force and path.exists() and path.stat().st_nlink > 1:
+            raise FileExistsError(f"Refusing to overwrite a linked file: {path}")
     if force or not paper_path.exists():
         page = build_paper_template(key, entry, metadata_path.name)
         write_if_allowed(paper_path, page, force)
@@ -279,6 +281,8 @@ def write_if_allowed(path: Path, content: str, force: bool) -> None:
     # checked for the same reason.
     if any(p.is_symlink() for p in (path, path.parent, path.parent.parent)):
         raise FileExistsError(f"Refusing to write through symlink: {path}")
+    if force and path.exists() and path.stat().st_nlink > 1:
+        raise FileExistsError(f"Refusing to overwrite a linked file: {path}")
     if path.exists() and not force:
         raise FileExistsError(f"Refusing to overwrite existing file: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -291,14 +295,17 @@ def main() -> int:
     args = parse_args()
     try:
         entries = load_entries(args.references_json.resolve(), args.bib.resolve())
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RuntimeError) as error:
         # A malformed export (or unreadable bib fallback) is a named
         # refusal, not a traceback -- scaffold_missing already reports
         # per-key failures this way.
         raise SystemExit(str(error)) from error
 
     if args.all_missing:
-        written = scaffold_missing(sorted(entries), entries)
+        try:
+            written = scaffold_missing(sorted(entries), entries)
+        except (OSError, ValueError) as error:
+            raise SystemExit(str(error)) from error
         if written:
             for path in written:
                 print(f"Scaffolded {path.relative_to(REPO_ROOT)}")

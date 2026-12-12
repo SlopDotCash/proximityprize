@@ -42,6 +42,28 @@ class ScaffoldCliCleanExitTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 self.run_main(tmp, "not json")
 
+    def test_deeply_nested_json_exits_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit):
+                self.run_main(tmp, "[" * 2000 + "]" * 2000)
+
+    def test_force_refuses_linked_metadata_before_writing_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            papers = root / "papers"
+            sources = root / "sources"
+            metadata = sources / "K" / "metadata.yml"
+            metadata.parent.mkdir(parents=True)
+            original = root / "notes"
+            original.write_text("original", encoding="utf-8")
+            metadata.hardlink_to(original)
+            with mock.patch.object(scaffold_paper, "PAPERS_DIR", papers), \
+                    mock.patch.object(scaffold_paper, "SOURCES_DIR", sources):
+                with self.assertRaises(FileExistsError):
+                    scaffold_paper.scaffold_key("K", {"title": "Test"}, force=True)
+            self.assertFalse((papers / "K.md").exists())
+            self.assertEqual(original.read_text(encoding="utf-8"), "original")
+
     def test_squatting_directory_exits_cleanly(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "papers" / "K.md").mkdir(parents=True)

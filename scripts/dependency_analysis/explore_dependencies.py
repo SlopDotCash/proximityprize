@@ -7,6 +7,12 @@ import json
 import argparse
 from collections import defaultdict
 
+if __package__:
+    from .generate_dependency_graph import canonical_module_name, split_module_list
+else:
+    from generate_dependency_graph import canonical_module_name, split_module_list
+
+
 def load_dependencies(json_file: str):
     """Load dependency data from JSON file.
 
@@ -43,27 +49,7 @@ def normalize_module_name(name: str) -> str:
     `ArkLib.«Foo»` both name the `ArkLib.Foo` node), while a dotted
     component keeps its quotes (`ArkLib.«Foo.Bar»` is a different module).
     """
-    parts, current, in_quoted = [], [], False
-    for char in name:
-        if char == '«':
-            in_quoted = True
-        elif char == '»':
-            in_quoted = False
-        if char == '.' and not in_quoted:
-            parts.append(''.join(current))
-            current = []
-        else:
-            current.append(char)
-    parts.append(''.join(current))
-    canonical = []
-    for part in parts:
-        if part.startswith('«') and part.endswith('»'):
-            inner = part[1:-1]
-            if inner and '.' not in inner \
-                    and not any(c.isspace() for c in inner):
-                part = inner
-        canonical.append(part)
-    name = '.'.join(canonical)
+    name = canonical_module_name(name)
     if name == 'ArkLib' or name.startswith('ArkLib.'):
         return name
     return f"ArkLib.{name}"
@@ -199,7 +185,7 @@ def interactive_mode(data):
 
     while True:
         try:
-            cmd = input("> ").strip().split()
+            cmd = split_module_list(input("> "), strip_qualifier=False)
             if not cmd:
                 continue
 
@@ -210,7 +196,7 @@ def interactive_mode(data):
             elif cmd[0] == 'category' and len(cmd) > 1:
                 show_category_summary(data, cmd[1])
             elif cmd[0] == 'top':
-                limit = int(cmd[1]) if len(cmd) > 1 else 10
+                limit = nonnegative_int(cmd[1]) if len(cmd) > 1 else 10
                 show_top_dependencies(data, limit)
             elif cmd[0] == 'path' and len(cmd) > 2:
                 show_dependency_path(data, cmd[1], cmd[2])

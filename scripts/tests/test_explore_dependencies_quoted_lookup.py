@@ -17,8 +17,10 @@ SCRIPT = (Path(__file__).resolve().parents[1]
 
 
 class QuotedLookupTests(unittest.TestCase):
-    def run_explore(self, *args):
+    def run_explore(self, *args, commands=None):
         graph = {"nodes": [{"id": "ArkLib.Foo", "type": "internal"},
+                           {"id": "ArkLib.«Foo Bar»", "type": "internal"},
+                           {"id": "ArkLib.all", "type": "internal"},
                            {"id": "ArkLib.«Foo.Bar»", "type": "internal"}],
                  "edges": []}
         with tempfile.TemporaryDirectory() as directory:
@@ -26,7 +28,7 @@ class QuotedLookupTests(unittest.TestCase):
             path.write_text(json.dumps(graph), encoding="utf-8")
             return subprocess.run(
                 [sys.executable, str(SCRIPT), str(path), *args],
-                capture_output=True, text=True)
+                capture_output=True, text=True, input=commands, timeout=30)
 
     def test_quoted_spellings_find_canonical_node(self):
         for spelling in ("«ArkLib».Foo", "ArkLib.«Foo»", "«Foo»"):
@@ -35,6 +37,15 @@ class QuotedLookupTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0,
                                  result.stdout + result.stderr)
                 self.assertIn("Module: ArkLib.Foo", result.stdout)
+
+    def test_interactive_lookup_preserves_spaces_and_literal_all(self):
+        result = self.run_explore(
+            "--interactive",
+            commands="info «Foo Bar»\ncategory «ArkLib».«Foo Bar»\ninfo all\nquit\n")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Module: ArkLib.«Foo Bar»", result.stdout)
+        self.assertIn("Category: ArkLib.«Foo Bar»", result.stdout)
+        self.assertIn("Module: ArkLib.all", result.stdout)
 
     def test_dotted_quoted_component_stays_quoted(self):
         result = self.run_explore("--info", "ArkLib.«Foo.Bar»")

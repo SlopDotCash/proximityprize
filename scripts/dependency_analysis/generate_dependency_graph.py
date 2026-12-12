@@ -151,12 +151,13 @@ def strip_lean_comments(text: str) -> str:
     return "".join(chars)
 
 
-def split_module_list(text: str) -> List[str]:
+def split_module_list(text: str, *, strip_qualifier: bool = True) -> List[str]:
     """Split the module list of one import command into module names.
 
     Comments are already blanked by the caller. Names are separated by
     whitespace, except inside a guillemet-quoted component (`«a b»`), and
-    a stray `all` qualifier is not a module.
+    an `all` qualifier is ignored for imports. Interactive searches can
+    instead request a component literally named `all`.
     """
     tokens = []
     current = []
@@ -174,7 +175,7 @@ def split_module_list(text: str) -> List[str]:
             current.append(char)
     if current:
         tokens.append(''.join(current))
-    return [token for token in tokens if token != 'all']
+    return [token for token in tokens if token != 'all'] if strip_qualifier else tokens
 
 
 def parse_imports(file_path: str) -> List[str]:
