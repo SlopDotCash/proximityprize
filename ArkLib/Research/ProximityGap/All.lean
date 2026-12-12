@@ -1850,6 +1850,8 @@ import ArkLib.Research.ProximityGap.Frontier.WickMGFFromTermwise
 import ArkLib.Research.ProximityGap.Frontier.WickMomentCapability
 import ArkLib.Research.ProximityGap.Frontier.WickMonoDCSupNormPresupposition
 import ArkLib.Research.ProximityGap.Frontier.WickStepOneEnergyThreshold
+import ArkLib.Research.ProximityGap.Frontier.WindowEvalCode
+import ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca
 import ArkLib.Research.ProximityGap.Frontier.WorstMonomialListTwo
 import ArkLib.Research.ProximityGap.Frontier.WorstPeriodSqrtNFloor
 import ArkLib.Research.ProximityGap.Frontier.WraparoundExactCount

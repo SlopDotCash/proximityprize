@@ -1,4 +1,54 @@
-# How many splitting primes give a small MCA threshold?
+# MCA bounds across a window of field sizes
+
+## Direct failure at all four rates
+
+For every finite field of size $q\le 2^{181}$, every smooth evaluation
+domain of length $n=2^{30}$ in the field, and every positive interleaving
+width, the line MCA error exceeds $2^{-128}$ at the following numbers of
+errors. These are upper bounds on the first failing count. No prime
+distribution estimate enters this argument.
+
+| Rate | Quotient length $h$ | Quotient parameter $j$ | Earlier count | Padded count |
+|---|---:|---:|---:|---:|
+| 1/2 | 64 | 32 | 503,316,480 | 486,539,265 |
+| 1/4 | 128 | 32 | 788,529,152 | 780,140,545 |
+| 1/8 | 128 | 16 | 922,746,880 | 914,358,273 |
+| 1/16 | 256 | 16 | 998,244,352 | 994,050,049 |
+
+The [earlier radii](../../../ArkLib/Research/ProximityGap/Frontier/CarbonMCAGenCurveIntervals.lean)
+use $q<2^{181}$. The [four new bounds](../../../ArkLib/Research/ProximityGap/Frontier/WindowPaddedMca.lean)
+use the same power map with fibers of size $m=n/h$. Put $t=j+2$ and
+$B=\lfloor q/2^{128}\rfloor$. By the common-product construction we
+can take a quotient list longer than $A=20{,}000{,}000{,}000{,}000{,}000$,
+since $hA<\binom ht$. Averaging gives a coordinate absent from at least
+$B+1$ chosen supports because $hB<(A+1)(h-t)$. This last step is tightest
+at half rate. Doubling the budget here would lose the length-64 argument
+at the top of the window.
+
+The $B+1$ retained polynomials have distinct values at some off-domain
+point, since $j\binom{B+1}2<q-h$. For $B>0$ this follows from
+$B2^{128}\le q$, $B\le 2^{53}$ and $j\le32$. For $B=0$ smoothness
+gives $q>h$. The [padded divided difference](padded-deep-mca.md)
+now has $tm+m-1$ agreements, gaining $m-1$ over the earlier count.
+
+The [dimension interval](../../../ArkLib/Research/ProximityGap/Frontier/PaddedDeepMca.lean)
+matters for comparing the results. The constructed polynomials have
+degree below $jm$. For any dimension $jm\le k<tm$, a purported direction
+representative of degree below $k$ would, after clearing the denominator,
+give a polynomial identity on $tm+m-1\ge k+m$ points. The denominator
+has degree $m$ while the nonzero numerator has degree $m-1$, a contradiction.
+This uses the witness itself and requires no monotonicity of MCA in $k$.
+
+The [power-domain corollary](../../../ArkLib/Research/ProximityGap/Frontier/WindowEvalCode.lean)
+therefore gives the eighth-rate bound for dimension $2^{27}+1$.
+It improves the threshold upper bound from $55/64$ to
+$914358273/1073741824$ throughout the splitting-prime window below,
+including primes exceptional for the signed construction. The two named
+prize primes exceed this field range. The signed calculation below still
+controls its specific resultants, and the analytic transfer also works
+with growing moduli.
+
+## How many primes support the signed construction?
 
 Fix $n=2^{30}$, degree **at most** $2^{27}$ and tolerance $2^{-128}$.
 Let $W$ consist of the primes $p$ between $2^{180}$ and $2^{181}$ inclusive

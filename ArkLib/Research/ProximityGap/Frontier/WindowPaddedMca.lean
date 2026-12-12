@@ -1,0 +1,131 @@
+/-
+Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
+SPDX-License-Identifier: MIT OR Apache-2.0
+-/
+import ArkLib.Research.ProximityGap.Frontier.PaddedDeepMca
+import ArkLib.Research.ProximityGap.Frontier.SmoothPowerMcaDescent
+
+/-! # Padded MCA failures for field sizes up to 2^181
+
+Adapt the power projection of `SponsorPaddedDeepMca.failure`. A single spare candidate
+suffices for the divided difference when the quotient dimension is small and the field
+has at most 2^181 elements. This allows a quotient as short as 64 at half rate.
+-/
+
+set_option autoImplicit false
+set_option maxRecDepth 10000
+
+namespace ProximityGap.WindowPaddedMca
+open Code Finset ProximityPrize
+open scoped NNReal ENNReal
+
+variable {J I F : Type} [Field F] [DecidableEq F] [Fintype F] [Fintype J] [Fintype I]
+
+/-- The field has enough evaluation points to separate a list of size just one
+above the budget. The strict inequality also covers a zero budget. -/
+theorem room {q h j : ℕ} (hj : j ≤ 32) (hh : h ≤ 256) (hq : h < q) (limit : q ≤ 2^181) :
+    let B := q / 2^128
+    j * (B+1).choose 2 < (q-h) * (B+1-B) := by
+  intro B
+  have hB : B * 2^128 ≤ q := Nat.div_mul_le_self _ _
+  rw [show B+1-B = 1 by omega, Nat.mul_one, Nat.choose_two_right, Nat.add_sub_cancel]
+  have hb : (B+1) * B ≤ (2^53+1) * B := Nat.mul_le_mul_right B (by omega)
+  have hj' := Nat.mul_le_mul_right ((B+1) * B / 2) hj
+  omega
+
+/-- A quotient of length h contributes j+2 full fibers plus m−1 extra sites.
+The count `A` is a strict lower bound for a list before reserving one fiber. -/
+theorem failure_of_count [Nonempty I] (D : I ↪ F) [ReedSolomon.Smooth D]
+    {m h j A k : ℕ} (hm : 0 < m) (hj : 0 < j) (hshort : j ≤ 32) (hh : h ≤ 256)
+    (ht : j+2 < h) (hn : Fintype.card I = m*h) (hp : ∃ b : ℕ, h = 2^b)
+    (lo : j*m ≤ k) (hi : k < (j+2)*m) (limit : Fintype.card F ≤ 2^181)
+    (count : h*A < h.choose (j+2))
+    (keep : h*(Fintype.card F / 2^128) < (A+1)*(h-(j+2)))
+    (width : ℕ) [NeZero width] :
+    ((prizeThreshold : ℝ≥0) : ℝ≥0∞) < epsMCA (F := F)
+      ((ReedSolomon.code D k : Set (I → F)) ^⋈ (Fin width))
+      (gridPt (ι := I) ((h-(j+3))*m+1)) := by
+  classical
+  obtain ⟨V, size, mem, fib, ⟨sm⟩, _⟩ := SmoothPowerMcaDescent.exists_smooth_base D hm hn hp
+  let := sm
+  let E := Function.Embedding.subtype (· ∈ V)
+  let π (x : I) : V := ⟨D x ^ m, mem x⟩
+  have hV : Fintype.card V = h := (Fintype.card_coe _).trans size
+  have hf (v : V) : (univ.filter fun x => π x = v).card = m := by
+    simpa [π,Subtype.ext_iff] using fib v v.property
+  have hq : Fintype.card V < Fintype.card F := by
+    obtain ⟨e,he⟩ := SmoothDomainMcaEquivalence.coset_equiv E
+    have hz : (0 : F) ∉ V := by
+      intro h0
+      exact (mul_ne_zero (ReedSolomon.Smooth.a E).ne_zero (e ⟨0,h0⟩).val.ne_zero) (he ⟨0,h0⟩).symm
+    rw [Fintype.card_coe]
+    exact lt_of_lt_of_le (by rw [card_insert_of_notMem hz]; omega : V.card < (insert 0 V).card)
+      (card_le_univ _)
+  have hlist := SmoothDeepMcaThreshold.smooth_list_lower E (k := j+1) (a := 0) (L := A)
+    (by omega) (by simpa [hV] using count)
+  have hδ : (1-gridPt (ι := I) ((h-(j+3))*m+1)) * (Fintype.card I : ℝ≥0) ≤
+      (((j+2)*m + (m - 1) : ℕ) : ℝ≥0) := by
+    rw [tsub_mul,one_mul,gridPt_mul_card,← Nat.cast_tsub]
+    have he : (h-(j+3))*m + (j+2)*m + m = Fintype.card I := by
+      rw [← Nat.add_mul, ← Nat.succ_mul, hn, Nat.mul_comm m]
+      congr 1
+      omega
+    exact_mod_cast (show Fintype.card I - ((h-(j+3))*m+1) ≤ (j+2)*m + (m - 1) by omega)
+  rw [epsMCA_interleaved_eq]
+  refine (FourRateSmoothMca128.prize_band _ Fintype.card_pos).2.trans_le
+    (PaddedDeepMca.transfer_band D E π hm (j := j) (t := j+2) (L := Fintype.card F / 2^128)
+      hj (by omega) (by omega) (fun _ => rfl) hf hlist (by rw [hV]; exact keep)
+      (room hshort (by omega) hq limit) lo hi _ hδ)
+
+/-- Quotient lengths in descending rate order. -/
+def base : Fin 4 → ℕ := ![64,128,128,256]
+
+/-- Dimensions after taking the divided difference. -/
+def dim : Fin 4 → ℕ := ![32,32,16,16]
+
+/-- First-failure upper bounds at block length 2^30. -/
+def ceiling : Fin 4 → ℕ := ![486539265,780140545,914358273,994050049]
+
+/-- All four sponsor dimensions, all smooth domains and every positive width.
+No primality, prime count or exceptional set is needed in this field range. -/
+theorem production_band (D : Fin (2^30) ↪ F) [ReedSolomon.Smooth D]
+    (limit : Fintype.card F ≤ 2^181) (i : Fin 4) {k : ℕ}
+    (lo : prizeDimension (ι := Fin (2^30)) i ≤ k) (hi : k < (dim i+2)*(2^30 / base i))
+    (width : ℕ) [NeZero width] :
+    ((prizeThreshold : ℝ≥0) : ℝ≥0∞) < epsMCA (F := F)
+      ((ReedSolomon.code D k :
+        Set (Fin (2^30) → F)) ^⋈ (Fin width)) (gridPt (ι := Fin (2^30)) (ceiling i)) := by
+  let m := 2^30 / base i
+  have hd : prizeDimension (ι := Fin (2^30)) i = dim i * m := by
+    rw [prizeDimension, Fintype.card_fin]
+    unfold m
+    fin_cases i <;> decide
+  have he : ceiling i = (base i-(dim i+3))*m+1 := by unfold m; fin_cases i <;> decide
+  rw [hd] at lo
+  rw [he]
+  refine failure_of_count D (m := m) (h := base i) (j := dim i) (A := 20000000000000000)
+    (by unfold m; fin_cases i <;> decide)
+    (by fin_cases i <;> decide) (by fin_cases i <;> decide) (by fin_cases i <;> decide)
+    (by fin_cases i <;> decide) (by rw [Fintype.card_fin]; unfold m; fin_cases i <;> decide)
+    ⟨![6,7,7,8] i, by fin_cases i <;> decide⟩ lo hi limit ?_ ?_ width
+  · rw [Nat.choose_eq_descFactorial_div_factorial]
+    fin_cases i <;> decide
+  · apply (Nat.mul_le_mul_left _ (show Fintype.card F / 2^128 ≤ 2^53 by omega)).trans_lt
+    fin_cases i <;> decide
+
+/-- Specialize to the exact four prize dimensions. -/
+theorem production (D : Fin (2^30) ↪ F) [ReedSolomon.Smooth D]
+    (limit : Fintype.card F ≤ 2^181) (i : Fin 4) (width : ℕ) [NeZero width] :
+    ((prizeThreshold : ℝ≥0) : ℝ≥0∞) < epsMCA (F := F)
+      ((ReedSolomon.code D (prizeDimension (ι := Fin (2^30)) i) :
+        Set (Fin (2^30) → F)) ^⋈ (Fin width)) (gridPt (ι := Fin (2^30)) (ceiling i)) := by
+  refine production_band D limit i le_rfl ?_ width
+  rw [prizeDimension, Fintype.card_fin]
+  fin_cases i <;> decide
+
+#print axioms production_band
+#print axioms room
+#print axioms failure_of_count
+#print axioms production
+
+end ProximityGap.WindowPaddedMca

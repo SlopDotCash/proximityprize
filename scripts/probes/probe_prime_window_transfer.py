@@ -1,4 +1,4 @@
-"""Check rational inequalities used in PrimeWindowTransfer, without estimating primes."""
+"""Check rational inequalities for the prime window and four padded MCA bounds, without estimating primes."""
 
 import argparse
 from fractions import Fraction
@@ -22,33 +22,59 @@ def envelope() -> Fraction:
     ))
 
 
+def require(condition: bool, detail: str) -> None:
+    """Retain the arithmetic checks when Python is run with -O."""
+    if not condition:
+        raise ArithmeticError(detail)
+
+
+def padded_counts() -> tuple[int, ...]:
+    """Check the integer margins at the largest budget in the window."""
+    n, q = 2**30, 2**181
+    budget, count = q // 2**128, 20_000_000_000_000_000
+    failures = []
+    for rate, h in zip((2, 4, 8, 16), (64, 128, 128, 256), strict=True):
+        j, m = h // rate, n // h
+        t = j + 2
+        require(j * m == n // rate, "quotient dimension")
+        require(j * m + 1 < t * m, "degree-cap dimension")
+        require(h * count < comb(h, t), "common product count")
+        require(h * budget < (count + 1) * (h - t), "reserve fiber")
+        require(j * comb(budget + 1, 2) < q - h, "off-domain collision budget")
+        failures.append(n - t * m - (m - 1))
+    return tuple(failures)
+
+
 def verify() -> None:
     q = 2**30
     low = q**6
     high = 2 * low
     supply = 2**144
     # The log bounds use 0.69 < log 2 < 0.694.
-    assert 30 * 69 > 20 * 100 and 181 * 694 < 126 * 1000
-    assert 30 * 694 < 21 * 1000 and high < (2**91)**2
-    assert envelope() < 512
-    assert (512 + 2) * 2**91 * 126**2 < 2**116
+    require(30 * 69 > 20 * 100 and 181 * 694 < 126 * 1000, "logarithm range")
+    require(30 * 694 < 21 * 1000 and high < (2**91)**2, "upper square root and modulus logarithm")
+    require(envelope() < 512, "psi envelope")
+    require((512 + 2) * 2**91 * 126**2 < 2**116, "theta endpoint error")
     lee = Fraction(126, 24) + Fraction(21, 6) + Fraction("5.66833")
-    assert lee < 16 and 16 * 2**91 * 126 < 2**102
-    assert low // (q // 2) - 2 * 2**116 >= supply * 126
+    require(lee < 16 and 16 * 2**91 * 126 < 2**102, "Lee endpoint error")
+    require(low // (q // 2) - 2 * 2**116 >= supply * 126, "splitting-prime supply")
 
     mu, r = 7, 18
     pairs = 2 ** (mu - 1)
     count = 2**r * comb(pairs, r)
-    assert count == 944161106432643563520
+    require(count == 944161106432643563520, "signed count")
     bad = Fraction(count**2 * mu * pairs, 180)
-    assert 10 * bad < supply
-    assert high < count * 2**128
-    assert (r - 2) * (q >> mu) == 2**27
-    assert 1 - Fraction(r, 2**mu) == Fraction(55, 64)
+    require(10 * bad < supply, "exception budget")
+    require(high < count * 2**128, "witness probability")
+    require((r - 2) * (q >> mu) == 2**27, "degree cap")
+    require(1 - Fraction(r, 2**mu) == Fraction(55, 64), "signed construction radius")
+    ceilings = padded_counts()
+    require(ceilings == (486539265, 780140545, 914358273, 994050049), "failure counts")
+    print("Padded MCA failure counts", ceilings)
     print("Normalized analytic coefficient bound", envelope())
     print("Unconditional upper bound on exceptional primes", int(bad))
     print("Good primes given either endpoint supply", supply - int(bad))
-    print("All arithmetic checks passed. The prime supply is an input.")
+    print("All arithmetic checks passed. Only the analytic route uses a prime supply.")
 
 
 if __name__ == "__main__":

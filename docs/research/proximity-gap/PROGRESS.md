@@ -184,6 +184,16 @@ field requires degree $\gg m^t$. [Lean](../../../ArkLib/Research/ProximityGap/Fr
 checks seven finite steps. The geometric argument is conditional.
 Cancellation for the specified quadratic character remains open.
 
+**2026-12-12 · Direct failure throughout the prime window.**
+Using one more polynomial than the budget in the padded divided difference
+gives [four MCA failure counts](prime-window-transfer.md) at length $2^{30}$
+for every smooth domain, every positive interleaving width and every
+finite field of size at most $2^{181}$. In rate order from half through
+sixteenth they are 486,539,265, 780,140,545, 914,358,273 and 994,050,049.
+The dimension interval also covers the inclusive degree cap $2^{27}$
+in the signed construction below, without any exceptions or analytic
+input. The two named prime fields are larger.
+
 **2026-12-12 · Counting exceptional primes and correcting jet packets.**
 [Prime windows](prime-window-transfer.md) gives an unconditional Lean
 bound on exceptional primes. With two explicit theta estimates, over 90%
