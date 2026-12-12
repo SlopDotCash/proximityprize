@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Two quarter-rate MCA bounds.**
+At the second prime, [dividing each translated coefficient](mca-center-layers.md)
+and testing common factors at several orders raises the written first-failure
+floor to **535,950,001** for any injective grid and every positive width.
+The integer replay covers 1,628 intervals. At the first prime a
+[joint dyadic norm](dyadic-joint-norm.md) bounds the sum of ramification
+indices at zero and infinity by **98,539,602** for a putative successor
+pencil. Lean checks the translated row count, the norm comparison and
+the first-prime arithmetic. Both general thresholds remain open.
+
 **2026-12-12 · A direct Lean test for oversized lists.**
 [`SyndromeDepth.production`](../../../ArkLib/Research/ProximityGap/Frontier/SyndromeList.lean)
 characterizes failure of the $2^{-128}$ budget at each error count

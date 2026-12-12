@@ -414,6 +414,7 @@ import ArkLib.Research.ProximityGap.Frontier.DyadicFourPairPrime
 import ArkLib.Research.ProximityGap.Frontier.DyadicFourPairSmooth
 import ArkLib.Research.ProximityGap.Frontier.DyadicFrobeniusNorm
 import ArkLib.Research.ProximityGap.Frontier.DyadicGeomeanPrizeVsSqrtN
+import ArkLib.Research.ProximityGap.Frontier.DyadicJointNorm
 import ArkLib.Research.ProximityGap.Frontier.DyadicList256
 import ArkLib.Research.ProximityGap.Frontier.DyadicList256Realizations
 import ArkLib.Research.ProximityGap.Frontier.DyadicList512
@@ -785,6 +786,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftPaletteFour
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftProduction
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftProductionFour
 import ArkLib.Research.ProximityGap.Frontier.McaCappedRank
+import ArkLib.Research.ProximityGap.Frontier.McaCenterLayers
 import ArkLib.Research.ProximityGap.Frontier.McaClippedVolume
 import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
 import ArkLib.Research.ProximityGap.Frontier.McaConstantCover
