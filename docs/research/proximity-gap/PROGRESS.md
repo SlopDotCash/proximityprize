@@ -1,5 +1,19 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Taylor ranks and the last factor in a list.**
+[Clipping the support](clipped-terminal.md), [sharing exceptional
+weight](conditional-eighth.md) and [keeping the last degree](last-degree-caps.md)
+raise the written first-failure lower bounds at rates $1/2,1/4,1/8,1/16$
+to **349,837,400 / 598,215,364 / 761,207,165 / 867,549,592** on every
+injective grid of length $2^{30}$ for primes $p\ge P_{\rm BLS}$ and
+positive width. A [determinant proof](all-order-taylor.md) gives the
+local Taylor rank at arbitrary derivative order. Lean proves a
+[simultaneous rank inequality](simultaneous-rank.md) from coefficient
+constraints and checks arithmetic on supplied inputs for the
+[half and quarter profiles](clipped-terminal.md) and earlier
+[low-rate profiles](discriminant-caps.md). Deriving the input ranks,
+losses and incidence estimates in Lean remains open.
+
 **2026-12-12 · Choosing supports for list decoding.**
 [Product-dependent supports](product-caps.md) raise the written
 first-failure floors to **349,663,887 / 598,100,512 / 760,891,128 /
