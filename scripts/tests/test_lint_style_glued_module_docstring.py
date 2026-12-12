@@ -87,9 +87,10 @@ class GluedModuleDocstringTests(unittest.TestCase):
                 "/-\n",
                 "/-! not a docstring\n",
                 "-/\n",
+                "-/\n",
                 "def t : Nat := 0\n",
             ]),
-            [(lint_style.ERR_MOD, 10)])
+            [(lint_style.ERR_MOD, 11)])
 
     def test_docstring_opener_inside_string_does_not_count(self):
         self.assertEqual(
