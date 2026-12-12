@@ -20,8 +20,15 @@ while (( $# )); do
   case "$1" in
     --json)
       shift
-      JSON_OUT="${1:-}"
-      (( $# )) && shift
+      # A trailing --json with no value used to leave JSON_OUT empty, so
+      # the census ran, wrote no JSON, and still exited 0 on a clean tree:
+      # a caller gating on the census file saw success with no artifact.
+      if (( ! $# )) || [[ -z "$1" ]]; then
+        echo "ERROR: --json requires an output path" >&2
+        exit 1
+      fi
+      JSON_OUT="$1"
+      shift
       ;;
     *) echo "Unknown arg: $1" >&2; exit 1 ;;
   esac
@@ -92,17 +99,24 @@ while IFS= read -r -d '' f; do
 done < "$FILE_LIST"
 
 if [[ -n "$JSON_OUT" ]]; then
-  python3 -c "
+  # Pass the output path as an argument, never interpolate it into the
+  # Python source: a path containing a quote (it's.json) was a SyntaxError
+  # and no census was written. Split each hole from the right for the
+  # same reason paths are NUL-delimited above: a tracked file whose name
+  # contains a colon (ArkLib/Has:Colon.lean) made int() parse the rest of
+  # the filename as the line number and crashed the JSON write.
+  python3 -c '
 import json, sys
-lines = sys.argv[1:]
+out, lines = sys.argv[1], sys.argv[2:]
 entries = []
 for l in lines:
-    parts = l.split(':', 2)
+    parts = l.rsplit(":", 2)
     if len(parts) == 3:
-        entries.append({'file': parts[0], 'line': int(parts[1]), 'token': parts[2]})
-json.dump(entries, open('$JSON_OUT', 'w'), indent=2)
-print(f'Census written to $JSON_OUT ({len(entries)} entries)')
-" "${HOLES[@]+"${HOLES[@]}"}"
+        entries.append({"file": parts[0], "line": int(parts[1]), "token": parts[2]})
+with open(out, "w", encoding="utf-8") as fh:
+    json.dump(entries, fh, indent=2)
+print(f"Census written to {out} ({len(entries)} entries)")
+' "$JSON_OUT" "${HOLES[@]+"${HOLES[@]}"}"
 fi
 
 COUNT=${#HOLES[@]}
