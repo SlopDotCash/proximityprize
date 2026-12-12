@@ -39,6 +39,13 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def _without_dot_slash(path: str) -> str:
+    """Strip leading ``./`` spellings, the form a repo-root log may carry."""
+    while path.startswith("./"):
+        path = path[2:]
+    return path
+
+
 def _load_source_inventory(path: Path) -> set[str] | None:
     """Read the reviewed upstream inventory, or None after a clean gate error.
 
@@ -68,7 +75,20 @@ def _load_source_inventory(path: Path) -> set[str] | None:
             file=sys.stderr,
         )
         return None
-    inventory = set(files)
+    # Inventory entries may carry the same ``./`` spelling the log path is
+    # normalized from below; without stripping it here, a listed file such
+    # as ``./ArkLib/Foo.lean`` could never match and its warnings would
+    # silently escape the budget. An entry that is only ``./`` names no
+    # file at all, so it is malformed like an empty entry.
+    normalized = [_without_dot_slash(f) for f in files]
+    if not all(normalized):
+        print(
+            f"ERROR: source inventory {path} must be an object with a "
+            f'non-empty "files" list of strings',
+            file=sys.stderr,
+        )
+        return None
+    inventory = set(normalized)
     inventory.add("ArkLib.lean")
     return inventory
 
@@ -104,7 +124,11 @@ def main() -> int:
     # warnings instead of crashing on the first bad byte.
     lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
 
-    prefixes = tuple(args.path_prefix)
+    # A ``--path-prefix ./ArkLib/`` spelling must match the same warnings
+    # as ``ArkLib/``: the log path is stripped of ``./`` below, so an
+    # unstripped prefix could never match and the gate would pass with
+    # real warnings in the log.
+    prefixes = tuple(_without_dot_slash(prefix) for prefix in args.path_prefix)
     source_files = None
     if args.source_inventory:
         source_files = _load_source_inventory(args.source_inventory)
@@ -118,9 +142,7 @@ def main() -> int:
         # Lean prints the path as invoked, so a log captured from the repo
         # root can carry `./ArkLib/...`; that spelling must match the same
         # prefixes/inventory as `ArkLib/...`, not slip past the budget.
-        path = line[len("warning: "):]
-        while path.startswith("./"):
-            path = path[2:]
+        path = _without_dot_slash(line[len("warning: "):])
         if prefixes and not path.startswith(prefixes):
             continue
         if source_files is not None and not _warning_path_in_inventory(path, source_files):
