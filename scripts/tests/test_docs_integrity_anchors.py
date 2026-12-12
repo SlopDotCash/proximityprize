@@ -75,5 +75,23 @@ class DocsIntegrityAnchorTests(unittest.TestCase):
         self.assertIn("#fenced-heading", errors[0])
 
 
+    def test_reference_definitions_first_wins_and_containers_count(self):
+        (self.root / "docs" / "guide.md").write_text("# Guide\n",
+                                                     encoding="utf-8")
+        # The duplicate [a] definition is inert in CommonMark; checking
+        # it reported a destination no reader can reach.
+        self.write_readme(
+            "# Title\n\n[a]: docs/guide.md\n[a]: docs/missing.md\n"
+            "[My  Label]: docs/guide.md\n[my label]: docs/missing.md\n"
+            "\nUse [a] and [my label].\n")
+        self.assertEqual(self.checker.check_markdown_links(), [])
+        # Definitions inside a blockquote or list item are real and a
+        # broken destination there must be reported.
+        self.write_readme(
+            "# Title\n\n> [b]: docs/missing.md\n\n- [c]: docs/also-missing.md\n")
+        errors = self.checker.check_markdown_links()
+        self.assertEqual(len(errors), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
