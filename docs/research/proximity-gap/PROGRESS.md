@@ -8,6 +8,16 @@ The mixed primary and all twelve signed comparisons pass at
 731,465,959 agreements. Lean checks the algebra and final price
 implications. The matching failure is open.
 
+**2026-12-12 · Paley products in one field of polynomial degree.**
+Under rational truncated Vojta, [packing disjoint configurations](paley-packed-fields.md)
+gives $O(m^{-s})$ for $2s$ by $2t$ samples, $s\le t$, on a
+bias-preserving restriction, uniformly over lifts, fields of any
+fixed polynomial degree bound and sample-dependent corrections of
+fixed polynomial squarefree part. [Marked paths](paley-marked-paths.md)
+save an additional power on four distinct sites. Nine finite Lean
+lemmas and an exhaustive boundary check support the written proof.
+The original-prime discrepancy bound remains open.
+
 **2026-12-12 · Second named quarter-rate list ceiling down by 361.**
 A [six-anchor witness](quarter-six-anchors.md) gives 2,147,487,650
 distinct words at **771,741,023** errors. All 15 pair counts and

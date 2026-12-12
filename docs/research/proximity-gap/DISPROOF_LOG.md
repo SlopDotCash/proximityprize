@@ -18,6 +18,14 @@ equations have chart order at least four. Both weights are at most
 $3A+D$ by the quotient rule. Yet the product separant vanishes there
 and the contact sum is at least $8A>2(3A+D)+A-D$. This refutes the
 weaker regularity test. The proof uses the current product separant.
+## 2026-12-12 · A four-row height bound fails under duplication
+
+In the [large-height divisor argument](paley-divisor-lists.md#removing-the-height-restriction),
+four rows do not suffice. After normalization, elliptic duplication
+moves one column through unbounded heights in one rational square
+class. Generic fixed coordinates avoid any proposed proper exception
+apart from finitely many iterates. The actual proof takes six rows
+and six columns, where the positive height coefficient applies.
 
 ## 2026-12-12 · The ordinary multiplier count at degree six
 

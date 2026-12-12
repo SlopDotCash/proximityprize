@@ -676,7 +676,7 @@ $[q F_0]\in\mathcal H$ for some $\operatorname{sf}(q)\le m^{C_0}$
 and normalized height sum above $A_0\log m$ is power-small for
 $A_0$ sufficiently large. To see the precise scope take $r=6$ in
 the proof beginning at equation (4) there, replacing $bC$ by $C_0$.
-Only even $r\ge4$ and that relation are needed from this point.
+The boundary estimate at this step requires even $r\ge6$.
 For any fixed number of independent grids the truncated estimate
 on the product of their compactifications has coefficient
 $1/(3\cdot12^3)$ on the sum of the heights outside a fixed proper
@@ -690,6 +690,27 @@ rejections by the lower height estimate. For sufficiently large
 fixed $l$ this contradicts the collision lower bound $m^{-B}$
 for two independent products of length $l$. This argument needs
 no smallness of $C_0$.
+
+The lower bound on height above needs the stated six labels per
+side. Four would fail even for the rational square class of an
+entire grid. Normalize the rows to $0,1,\infty,t$ and write
+$$
+ f(X)=X(X-1)(X-t),\qquad R(X)=(X^2-t)^2/(4f(X)).
+$$
+Multiplication gives the duplication identity
+$$
+ f(R(X))=f(X)\left(
+ \frac{(X^2-t)(X^2-2X+t)(X^2-2tX+t)}{8f(X)^2}\right)^2 .
+$$
+Fix the other three columns. Starting at a sufficiently large
+rational height, iterating $R$ on the last column keeps the grid
+square class fixed while the height tends to infinity. Indeed this
+degree-four morphism satisfies $h(R(x))=4h(x)+O_t(1)$, since its
+homogeneous forms have no common root for $t\ne0,1$. The fixed
+parameters can be chosen so any proposed proper exceptional locus
+on the normalized configuration space meets the remaining line in
+a finite set. Thus excluding such a locus cannot restore a positive
+multiple of total height in this four-row example.
 
 If the high success density for $G$ is $\rho$, sample six copies
 at every position. With probability at least $\rho^{6^{|V(G)|}}$
