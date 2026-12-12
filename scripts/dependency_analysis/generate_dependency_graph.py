@@ -119,6 +119,13 @@ def strip_lean_comments(text: str) -> str:
                 else:
                     i += 1
             hide(start, i)
+        elif text[i] == "'" and (i == 0 or not (text[i - 1].isalnum()
+                                                 or text[i - 1] in "_'")):
+            # A char literal ('"', '-', '\\n'): its contents are not a
+            # string opener or comment marker. A prime ending an
+            # identifier (foo') fails the lookbehind and falls through.
+            char = re.match(r"'(?:\\.|[^'\\\n])'", text[i:])
+            i += len(char.group(0)) if char else 1
         elif text[i] == '"':
             i += 1
             while i < n:
