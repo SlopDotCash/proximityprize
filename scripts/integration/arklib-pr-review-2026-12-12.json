@@ -1026,7 +1026,7 @@
         "acceptance_clients": [
           {
             "module": "ArkLib.Tests.Data.CodingTheory.FlooredJohnson",
-            "result": "pending"
+            "result": "passed"
           }
         ]
       },
