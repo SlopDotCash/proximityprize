@@ -126,6 +126,14 @@ columns are independent modulo that span, which suffices.
   two-column moment exceeds $p^{2-(d+1)/2}+p^2 |X|^{-r}$ by a power
   of $p$. Hyperplane concentration in this example still tends to zero.
 
+## 2026-12-12 · Amplification at the multiplicative center
+
+* A multiplicative subgroup of size $m$ gives $m^3$ for the
+  [ratio energy at zero](paley-shifted-energy.md). All copies by
+  elements of the subgroup fix zero. Counting their distinct images
+  of the center therefore gains no factor. This prevents using the
+  shifted energy proof at coincident multiplicative centers.
+
 ## 2026-12-12 · Changing the grouping of involution labels
 
 * The [walk estimate](paley-involution-walk.md#why-the-pairing-matters)

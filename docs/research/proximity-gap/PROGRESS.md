@@ -129,6 +129,15 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Paley rectangles at distinct multiplicative centers.**
+The [shifted energy estimate](paley-shifted-energy.md) gives a power
+saving in normalized operator norm above $p^{1/3+\epsilon}$ on both
+sides for sets with sufficiently small multiplicative doubling about
+distinct centers. It also covers a mixed additive and multiplicative
+case. Lean checks the ratio population comparison. The character and
+incidence estimates are combined in writing. The unstructured case
+remains open.
+
 **2026-12-12 · A counting test for uniform Paley discrepancy.**
 In the [projective walk](paley-involution-walk.md), a written estimate
 separates the determinant contribution to the probability of return
