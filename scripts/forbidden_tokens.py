@@ -664,19 +664,30 @@ def load_manifest(path: Path) -> tuple[dict[str, Pin], list[str]]:
     return pins, errors
 
 
-def scan_plan(args: list[str]) -> tuple[list[Path], bool, list[str]]:
-    """Return files to scan, whether this is a full-ArkLib scan, and path errors."""
+def scan_plan(args: list[str], root: Path = REPO_ROOT) -> tuple[list[Path], bool, list[str]]:
+    """Return files to scan, whether this is a full-ArkLib scan, and path errors.
+
+    The no-argument scan is anchored at `root`, never at the cwd: a
+    cwd-relative `ArkLib` silently scanned zero files (and reported
+    clean) when the precheck was invoked from a subdirectory.
+    """
     def proof_sources(directory: Path) -> set[Path]:
         return {file for file in directory.rglob("*.lean")
                 if not file.is_relative_to(directory / "Tests")}
 
     if not args:
-        return sorted(proof_sources(Path("ArkLib"))), True, []
+        arklib = root / "ArkLib"
+        files = sorted(proof_sources(arklib)) if arklib.is_dir() else []
+        if not files:
+            return [], True, [f"{arklib}: default scan found no ArkLib proof "
+                              f"sources under --root {root}; refusing to "
+                              f"report a clean scan of nothing"]
+        return files, True, []
 
     files: set[Path] = set()
     full_arklib_scan = False
     errors: list[str] = []
-    arklib_root = Path("ArkLib").resolve()
+    arklib_root = (root / "ArkLib").resolve()
 
     for raw in args:
         path = Path(raw)
@@ -704,7 +715,7 @@ def scan_plan(args: list[str]) -> tuple[list[Path], bool, list[str]]:
     return sorted(files), full_arklib_scan, errors
 
 
-def lakefile_paths(args: list[str]) -> list[Path]:
+def lakefile_paths(args: list[str], root: Path = REPO_ROOT) -> list[Path]:
     """Lakefiles to scan for debug options: the checkout root's on a full scan,
     the root of any directory argument that contains `ArkLib/`, and any
     `lakefile.toml` named explicitly.
@@ -714,8 +725,8 @@ def lakefile_paths(args: list[str]) -> list[Path]:
     too; otherwise that spelling silently skipped the debug-option check
     that the no-argument and `.` spellings perform.
     """
-    roots = [Path(".")] if not args else []
-    arklib_root = Path("ArkLib").resolve()
+    roots = [root] if not args else []
+    arklib_root = (root / "ArkLib").resolve()
     for raw in args:
         path = Path(raw)
         if path.is_file() and path.name == LAKEFILE_NAME:
@@ -1606,7 +1617,7 @@ def check_axiom(path: Path, text: str, rel: str, site: AxiomSite,
 
 def main() -> int:
     args = parse_args(sys.argv[1:])
-    files, full_arklib_scan, path_errors = scan_plan(args.paths)
+    files, full_arklib_scan, path_errors = scan_plan(args.paths, args.root)
     if path_errors:
         print("\n".join(path_errors), file=sys.stderr)
         return 1
@@ -1755,7 +1766,7 @@ def main() -> int:
     if args.print_residual_manifest:
         return print_manifest(manifest_sites, pins)
 
-    for lakefile in lakefile_paths(args.paths):
+    for lakefile in lakefile_paths(args.paths, args.root):
         try:
             hits = lakefile_debug_option_hits(lakefile.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, tomllib.TOMLDecodeError) as exc:
