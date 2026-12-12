@@ -284,7 +284,9 @@ and only the terms \(8A_{23}^2+4A_*^2\) remain under the radical.
 
 For the pairs \((2,3),(3,4)\) the coefficient of \(E/n\) in
 (3) is \(13/6\), and for \((2,4)\) it is 2. Their rounding losses
-are at most \(12/M_k\). With \(b_2=0\) in (3) we get the following
+are at most \(12/M_k\). For \((2,4)\) the additional interval is
+empty, so the last two units of loss in (1) may be dropped.
+With \(b_2=0\) in (3) we get the following
 lower bounds for nonzero minors. The last column divides (4) by seven
 and assumes all six minors are nonzero.
 
@@ -475,7 +477,7 @@ indices are positive this gives the two degree consequences.
 Run [the Fourier checks](../../../scripts/probes/probe_split_pencil_gram.py) and [the plane checks](../../../scripts/probes/probe_split_pencil_tangent_plane.py) with Python 3. The first checks the strict
 inequalities by integer powers, both stabilizers, the cyclic jets,
 all 65,536 pairs in the order-eight truncated binary ring, the
-four/eight-site counting steps, the interval rounding, and moment blocks on actual cubic
+four/eight-site counting steps, the interval rounding, 2,000 four-column Gram identities, 140 local alignment cases, 2,304 shifted interval cases, and moment blocks on actual cubic
 pullbacks and generic affine pencils. The second constructs the
 plane series and its Wronskian independently over the second named
 prime (which contains the cube roots). On the
