@@ -123,6 +123,14 @@ def main(argv: list[str] | None = None) -> int:
         print("Usage: python3 scripts/kb/check_generated.py", file=sys.stderr)
         return 2
 
+    try:
+        return _check()
+    except (OSError, ValueError, RuntimeError) as error:
+        print(f"Cannot check generated kb files: {error}", file=sys.stderr)
+        return 2
+
+
+def _check() -> int:
     expected_references = build_payload(DEFAULT_BIB_PATH)
     keys = sorted(expected_references["entries"])
     errors: list[str] = []
