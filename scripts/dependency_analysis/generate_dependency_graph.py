@@ -178,55 +178,65 @@ def parse_imports(file_path: str) -> List[str]:
     # `/- ... -/` block comment, possibly spanning lines) is skipped the
     # same way; otherwise the name below it is never reached and the
     # import is silently dropped. One import command takes a module
-    # list, so every name on the line (or on the wrapped line) is an
+    # list, so every name on the line and on its continuation lines is an
     # edge, not only the first; a guillemet-quoted component such as
     # `«a b»` is one name even if it contains spaces.
     # A bare `import all` line is a wrapped header, not an import of a
     # module named `all`.
     import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(?!all$)([^\s]+)'
     bare_pattern = r'^(?:public\s+)?(?:meta\s+)?import(?:\s+all)?\s*$'
-    import_start = r'^(?:public\s+)?(?:meta\s+)?import\b'
+    # A continuation line starting with one of these is the next command,
+    # not another module in the list (same vocabulary as
+    # scripts/check-research-boundary.py).
+    next_command = re.compile(
+        r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|'
+        r'opaque|abbrev|noncomputable|private|protected|instance|example|inductive|'
+        r'structure|class|mutual|variable|variables|universe|universes|prelude|module|'
+        r'set_option|#|attribute|export|deriving|syntax|macro_rules|scoped|local|'
+        r'notation3?|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|'
+        r'initialize|builtin_initialize|unsafe|partial|nonrec|alias|'
+        r'declare_syntax_cat|simproc|seal|unseal|include|omit)\b)')
+    # One module name: plain or guillemet-quoted components joined by dots.
+    module_token = re.compile(
+        r"(?:«[^»]+»|[^\s.«»()\[\]{}:=;,]+)"
+        r"(?:\.(?:«[^»]+»|[^\s.«»()\[\]{}:=;,]+))*")
     lines = content.split('\n')
+
+    def collect_continuation(index: int) -> int:
+        """Add module names on the lines after an import header.
+
+        The list may continue past blank and comment-only lines (comments
+        are already blanked above); it ends at the next command or at a
+        line that is not a list of module names. Returns the first line
+        not consumed.
+        """
+        while index < len(lines):
+            stripped = lines[index].strip()
+            # An `all`-only line is a qualifier, not the end of the list.
+            if not stripped or stripped.split() == ['all']:
+                index += 1
+                continue
+            if next_command.match(stripped):
+                break
+            tokens = split_module_list(stripped)
+            if not tokens or not all(module_token.fullmatch(t) for t in tokens):
+                break
+            imports.extend(tokens)
+            index += 1
+        return index
+
     index = 0
     while index < len(lines):
         line = lines[index].strip()
         match = re.match(import_pattern, line)
         if match:
             imports.extend(split_module_list(line[match.start(1):]))
-            index += 1
+            # Names may continue on the following lines; reading only the
+            # header line dropped every continuation edge from the graph.
+            index = collect_continuation(index + 1)
             continue
         if re.match(bare_pattern, line):
-            following = index + 1
-            while following < len(lines):
-                stripped = lines[following].strip()
-                if not stripped or stripped.startswith("--"):
-                    following += 1
-                    continue
-                if stripped.startswith("/-"):
-                    # Block comment: single-line `/- ... -/` ends here;
-                    # otherwise skip through the line holding the closing
-                    # `-/` (an unterminated comment runs to end of file,
-                    # so the import is dropped exactly as before).
-                    if stripped[2:].rstrip().endswith("-/"):
-                        following += 1
-                        continue
-                    following += 1
-                    while following < len(lines) and "-/" not in lines[following]:
-                        following += 1
-                    if following < len(lines):
-                        following += 1
-                    continue
-                break
-            if following < len(lines):
-                following_line = lines[following].strip()
-                if not re.match(import_start, following_line):
-                    if not following_line.startswith(("--", "/-")):
-                        imports.extend(split_module_list(following_line))
-                    index = following + 1
-                else:
-                    index = following
-            else:
-                index = following
+            index = collect_continuation(index + 1)
             continue
         index += 1
 
