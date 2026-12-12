@@ -396,6 +396,17 @@ also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
 
+**2026-12-12 · Shifted products below the cube-root scale.**
+[Moving the shift by shared powers](paley-common-powers.md) gives
+a power saving at minimum size $p^{5/16+\epsilon}$ for proper
+generalized geometric progressions of bounded rank at distinct
+centers with a linear phase on each side. This includes two
+multiplicative cosets of unrelated orders. The ordinary mean on
+the prescribed-product list and MCA families now has grid threshold
+$p^{5/32+\epsilon}$ for unrelated off-grid points. Lean proves the
+mixed trace inequality on finite abelian groups. The character and
+incidence estimates are written. Arbitrary sets remain open.
+
 **2026-12-12 · Filling the last site of a reserved MCA fiber.**
 [Reciprocal pairs](paley-reciprocal-fiber.md) give $(t+1)m$
 agreements for at least $0.49h^2$ distinct bad scalars on both

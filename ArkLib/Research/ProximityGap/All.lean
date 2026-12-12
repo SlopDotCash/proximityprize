@@ -909,6 +909,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyCharacterAverages
 import ArkLib.Research.ProximityGap.Frontier.PaleyCliqueRemainder
 import ArkLib.Research.ProximityGap.Frontier.PaleyCodingCosets
 import ArkLib.Research.ProximityGap.Frontier.PaleyCollisionOperators
+import ArkLib.Research.ProximityGap.Frontier.PaleyCommonPowers
 import ArkLib.Research.ProximityGap.Frontier.PaleyConsecutiveMoments
 import ArkLib.Research.ProximityGap.Frontier.PaleyCosetCancellation
 import ArkLib.Research.ProximityGap.Frontier.PaleyCovarianceRounding

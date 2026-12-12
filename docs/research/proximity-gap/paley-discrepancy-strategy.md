@@ -490,6 +490,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [reciprocal family](paley-reciprocal-fiber.md) fills the last site. Its label characters reduce to the deleted-site characters by squaring one frequency, with at most two preimages. On both named primes the construction has at least $0.49h^2$ distinct bad scalars, and comparison at different affine centers has normalized operator norm below $0.81$ for uniform paired supports. This does not address arbitrary sparse sets.
 
+### 73. Move the additive shift by every shared power
+
+**Proposal.** Let common multipliers vary the relative additive shift. Then both original progressions contribute to the difference count at full size. A mixed trace can use separate doubling estimates on the two sets. If common multipliers are scarce, the earlier shifted ratio estimate already suffices.
+
+**Outcome.** [Common powers](paley-common-powers.md) give the threshold $p^{5/16+\epsilon}$ for two proper generalized geometric progressions of bounded rank with independent linear phases, and for multiplicative convolutions of two sets of bounded multiplicative doubling with separated weights. The ordinary mean on the locator families now has grid threshold $p^{5/32+\epsilon}$ for unrelated shifts. Control of the Fourier costs is still needed for arbitrary subsets.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
