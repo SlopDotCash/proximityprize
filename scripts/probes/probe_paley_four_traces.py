@@ -53,7 +53,7 @@ def check(p, A, r):
     rows = [sum(col)**(2*r) for col in gram[:-1]]
     require(sum(rows)**2 + sum(v*v for v in rows) <= (gross-diagonal)*M,
             ("tangent transfer", p, r))
-    b = Fraction(D*(D-1), 3*D-4)
+    b = Fraction(1) if r == 3 else Fraction(D*(D-1), 3*D-4)
     cost = 2*(1+b)**2 + D*((D+1)*(1+b*b)+4*b)
     X4 = Y2 = T = 0
     X2 = Y = XZ = X2Y = X2T = X2Y2 = even = count = 0

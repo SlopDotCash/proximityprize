@@ -140,13 +140,19 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Proposal.** For each column use an indicator that it is constantly positive on the selected set. Force positivity of the square of any polynomial of bounded degree in these indicators and the site indicators together. This can see interactions among every pair of sites and columns, without first choosing a small group of labels.
 
-**Outcome.** The [joint moment construction](paley-joint-positivity.md) prescribes the first $2d$ factorial moments of the number of constant columns by a signed combination of actual experiments. In the matrix indexed by mixed monomials, every extra cross factor saves a square root after fixing all but two labels. For $\beta<1/(8d)$ this gives positivity on squares up to the stated degrees while preserving a large expected number of constant columns. The variance of its $(d+1)$st power is negative. The obstruction depends on $d$ and does not cover all possible degrees at fixed $\beta$.
+**Outcome.** The [joint moment construction](paley-joint-positivity.md) prescribes the first $2d$ factorial moments of the number of constant columns by a signed combination of actual experiments. In the matrix indexed by mixed monomials, each nonconstant expansion term saves a square root after fixing all but two labels. For $\beta<1/(8d)$ this gives positivity on squares up to the stated degrees while preserving a large expected number of constant columns. The variance of its $(d+1)$st power is negative. The obstruction depends on $d$ and does not cover all possible degrees at fixed $\beta$.
 
 ### 20. Discard concentrated products of the root labels
 
 **Proposal.** Squaring a row tests the character of $(x+y)(x+z)$. If a small number of highly repeated products drive the imbalance, a bound for collisions should remove that explanation. This uses the integer labels of the roots in each list.
 
 **Outcome.** The [point-plane argument](paley-root-products.md) shows that a bias larger than every inverse power survives deleting $n^{3/2-\gamma}$ chosen product values on almost all of the rows, for each fixed $0<\gamma<1/2$. The corresponding assertion fails over quadratic subfields. The energy estimate bounds concentration of the products in a prime field, but a spread-out distribution can still give too much weight to squares. Uniform cancellation in the remaining sum is open.
+
+### 21. Charge the diagonal to the original responses
+
+**Proposal.** The Gram matrix contains a large diagonal even if there are no large responses. Test against odd powers of the column means, then use the tangent at each product of means to account for the diagonal. In the extension-field calculation put the first trace on the lower harmonic. This keeps the degree small on exceptional tuples and exposes a fourth moment in which repeated labels contribute positively on average.
+
+**Outcome.** The [empirical transfer and four-trace bound](paley-gram-transfer.md) give $S_r^2+S_{2r}\le V_r$ and save a factor $p$ in the earlier error. At tuple length six the entire linear remainder cancels, but the error leaves a response bound of order $(p/m)^{3/2}$. For large fixed $r$ the linear remainder still allows $S_r$ of order $\sqrt p$. The two useful features occur at different orders.
 
 ## The remaining mathematical question
 

@@ -13,6 +13,8 @@ $$
 $$
 For comparison, bounding the first complete sum on each nonexceptional tuple separately gives coefficient $D^2-1$ with the smaller error $O_r(1+p^2m^{-r})$. The trade is useful when $m^r$ is much larger than $p^3$. For example at $r=5$ the coefficient falls from $63$ to $13$ in that range.
 
+The [reweighted variance calculation](paley-gram-transfer.md) keeps this coefficient with error $O_r(1+p^3m^{-r})$. It also gives a separate estimate at $r=3$.
+
 ## Mixed moments have known signs
 
 Choose $\mathbf a=(a_1,\ldots,a_{2r})$ uniformly with replacement from $A$. Write
