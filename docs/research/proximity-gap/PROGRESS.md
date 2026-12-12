@@ -129,6 +129,12 @@ puts the compatible message tuples in a common family with fibers of
 dimension at most 21 at **every** selected label. Lean checks
 [the determinant bound and cancellation before specialization](../../../ArkLib/Research/ProximityGap/Frontier/McaLabelFiltration.lean).
 The contact construction and projection argument are written proofs.
+For a single pencil, [the jet support obstruction](mca-jet-entropy.md)
+rules out the averaged determinant with divisor-closed jet support of
+size at most $2^{131}$ at either score, in all derivative orders.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaJetEntropy.lean)
+checks the exponent chain and price inequalities. The local rank and
+entropy arguments are written proofs.
 The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
