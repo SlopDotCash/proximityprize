@@ -17,6 +17,14 @@
   for $(52,28,4)$ has margin $-1839284692054880414191919080050$ at
   $204311001$ agreements. These failures concern particular supports.
   They leave open both the exact list size and changes of support.
+## 2026-12-12 · Pair correlations at a fixed projection
+
+* **Affine general position cannot force cancellation for every pair.**
+  Lift the $503$ sites with $\chi(a(a-1))=1$ at $p=1009$ to
+  $(a,a^2,a^3,a^4)$. Any five are affinely independent. Projection on
+  the first coordinate gives identical columns at zero and one.
+  The [construction works for all large primes](paley-paired-arrangement.md#a-limitation-at-the-identity).
+  The pair does not have the size needed to refute the conjecture.
 
 ## 2026-12-12 · Cubic variation in Grand list decoding
 
