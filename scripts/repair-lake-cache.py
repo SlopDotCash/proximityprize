@@ -19,7 +19,26 @@ def repair(root: Path) -> list[str]:
     manifest_path = root / 'lake-manifest.json'
     if not manifest_path.is_file():
         return []
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        # ValueError covers JSONDecodeError and UnicodeDecodeError.
+        raise ValueError(f'Invalid lake-manifest.json: {error}') from error
+    if not isinstance(manifest, dict) or not isinstance(manifest.get('packages'), list):
+        raise ValueError('Invalid lake-manifest.json: expected an object with a "packages" list')
+
+    # Validate every entry before moving the first package. An invalid later
+    # name must not leave the caller with a partially quarantined cache.
+    git_names = []
+    for entry in manifest['packages']:
+        if not isinstance(entry, dict) or not all(
+                isinstance(entry.get(key), str) and entry[key] for key in ('type', 'name')):
+            raise ValueError('Invalid lake-manifest.json: packages need a type and name')
+        if entry['type'] == 'git':
+            name = entry['name'].removeprefix('«').removesuffix('»')
+            if not name or '\x00' in name or Path(name).name != name or name in ('.', '..'):
+                raise ValueError(f'Invalid package name: {name!r}')
+            git_names.append(name)
     packages_dir = manifest.get('packagesDir', '.lake/packages')
     parts = Path(packages_dir).parts if isinstance(packages_dir, str) else ()
     if not parts or Path(packages_dir).is_absolute() or '..' in parts or set(parts) == {'.'}:
@@ -42,13 +61,7 @@ def repair(root: Path) -> list[str]:
         raise ValueError(f'Invalid packagesDir: {packages_dir!r} resolves outside the root')
     repaired = []
     quarantine = None
-    for entry in manifest['packages']:
-        if entry['type'] != 'git':
-            continue
-        raw_name = entry['name']
-        name = raw_name.removeprefix('«').removesuffix('»') if isinstance(raw_name, str) else ''
-        if not name or Path(name).name != name or name in ('.', '..'):
-            raise ValueError(f'Invalid package name: {name}')
+    for name in git_names:
         package = packages / name
         # exists() is False for a dangling symlink, but the path is still
         # taken: left in place it blocks Lake's fetch of the package.
@@ -77,7 +90,11 @@ def main(argv: Sequence[str] = ()) -> int:
         # cached packages anyway.
         print('Usage: python3 scripts/repair-lake-cache.py', file=sys.stderr)
         return 2
-    repair(Path(__file__).resolve().parents[1])
+    try:
+        repair(Path(__file__).resolve().parents[1])
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
     return 0
 
 
