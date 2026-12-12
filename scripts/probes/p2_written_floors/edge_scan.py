@@ -1,4 +1,6 @@
 import sys
+if len(sys.argv) > 1:
+    sys.exit('usage: edge_scan.py')
 from mirror import N, sub, shape_ok, j_bound
 from optimize_mirror import min_s
 def feasible(rate, e, p, r1, u1, dv=0, hdiv=256, hi=1 << 22):
