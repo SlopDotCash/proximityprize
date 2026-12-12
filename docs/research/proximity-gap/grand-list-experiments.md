@@ -104,7 +104,7 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,400,442 | 524,287,967 |
+| 1/2 | 350,423,826 | 524,287,967 |
 | 1/4 | 599,233,688 | 794,820,609 |
 | 1/8 | 763,010,403 | 931,135,489 |
 | 1/16 | 869,430,823 | 1,002,438,657 |
@@ -119,10 +119,10 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-The [half-rate estimate](half-cuts.md) retains the
-[graded subtraction of base points](graded-bases.md) for isolated
-solutions. A [cubic variation](cubic-variation.md) handles degree ten
-in the leading quadratic coefficient, including repeated factors.
+The [half-rate estimate](two-perturbations.md#half-rate-consequence)
+uses two perturbations of the Taylor base locus and a
+[discriminant bound](cubic-discriminant.md) on the
+[cubic variation](cubic-variation.md), including repeated factors.
 At [quarter rate](quarter-cuts.md) three successive
 auxiliaries reduce the remaining quadratic degree.
 At [eighth rate](finite-taylor-graph.md) a single graph retains enough
@@ -142,7 +142,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350400442,524287870]$. A candidate first failure $e$ still requires
+$[350423826,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
