@@ -14,7 +14,7 @@ class OutsideRootTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             lean = Path(tmp) / "Foo.lean"
             lean.write_text("def foo := 1\n", encoding="utf-8")
-            self.assertEqual(ed.lean_files_under(lean), [lean])
+            self.assertEqual(ed.lean_files_under(lean), [lean.resolve()])
             payload = ed.extract_declarations([lean])
             self.assertEqual(
                 list(payload["files"].values())[0]["declarations"][0]["name"],

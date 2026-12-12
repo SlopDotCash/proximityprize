@@ -128,7 +128,7 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             # `@{k, ...}` / `@123{k, ...}` is not a BibTeX entry; it was
             # catalogued with entry_type "" / "123" and exported as such.
             raise ValueError(
-                f"BibTeX entry with missing or invalid type: @{entry_type}{{...}}"
+                f"BibTeX entry type missing or invalid: @{entry_type}{{...}}"
             )
         closer = "}" if text[i] == "{" else ")"
         i += 1
