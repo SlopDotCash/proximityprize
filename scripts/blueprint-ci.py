@@ -37,17 +37,25 @@ def fetch_run_jobs():
         # A malformed payload is a transient API failure the caller retries;
         # report it as ValueError so a KeyError from a missing environment
         # variable above is not mistaken for one and polled for 45 minutes.
+        # `type(...) is int`, not isinstance: a bool total_count reads as
+        # 0/1 and truncates pagination after the first page, as do a
+        # negative or missing total_count; all are malformed payloads the
+        # caller retries, not a complete job list.
         if not isinstance(payload, dict) or not isinstance(payload.get("jobs"), list) \
                 or not all(isinstance(job, dict) for job in payload["jobs"]) \
-                or not isinstance(payload.get("total_count", 0), int):
+                or type(payload.get("total_count")) is not int \
+                or payload["total_count"] < 0 \
+                or payload["total_count"] < len(jobs) + len(payload["jobs"]):
             raise ValueError(f"malformed jobs payload: {payload!r:.200}")
         batch = payload["jobs"]
         jobs.extend(batch)
         # per_page=100 is the API maximum; a run with more jobs (e.g. a
         # matrix) puts the blueprint job on a later page, and reading only
         # page one would wait out the whole timeout despite its success.
-        if not batch or len(jobs) >= payload.get("total_count", len(jobs)):
+        if len(jobs) == payload["total_count"]:
             return jobs
+        if not batch:
+            raise ValueError("empty jobs page before total_count was reached")
         page += 1
 
 
@@ -201,11 +209,17 @@ def stage_artifact(project, output):
             raise ValueError(f"Missing generated output: {relative}")
     require_web_tree(project, web)
     output.mkdir(parents=True, exist_ok=False)
-    for relative in files:
-        target = output / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(project / relative, target)
-    shutil.copytree(project / web, output / web, symlinks=True)
+    try:
+        for relative in files:
+            target = output / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(project / relative, target)
+        shutil.copytree(project / web, output / web, symlinks=True)
+    except BaseException:
+        # A half-staged artifact looks like output and blocks every retry
+        # (the directory now exists); remove the directory we created.
+        shutil.rmtree(output, ignore_errors=True)
+        raise
 
 
 class BlueprintCITests(unittest.TestCase):

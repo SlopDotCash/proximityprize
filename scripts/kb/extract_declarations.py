@@ -629,7 +629,7 @@ def lean_files_under(root: Path) -> list[Path]:
         # file yields nothing, silently producing an empty catalog.
         if root.is_file():
             return [root] if root.suffix == ".lean" else []
-        return sorted(root.rglob("*.lean"))
+        return sorted(path for path in root.rglob("*.lean") if path.is_file())
 
     result = subprocess.run(
         ["git", "ls-files", "-z", "--", root_rel.as_posix()],
@@ -650,6 +650,8 @@ def _display_path(path: Path) -> str:
 
     ``lean_files_under`` already supports roots outside ``REPO_ROOT`` (it
     falls back to ``rglob``); labelling their files must not crash there.
+    Callers resolve the root once. Resolving each source would collapse
+    different module filenames that point at the same file.
     """
     try:
         return path.relative_to(REPO_ROOT).as_posix()
@@ -662,7 +664,7 @@ def extract_declarations(roots: list[Path]) -> dict[str, object]:
 
     files: dict[str, dict] = {}
     stats: dict[str, dict] = {}
-    for root in roots:
+    for root in dict.fromkeys(path.resolve() for path in roots):
         # Overlapping roots (e.g. ArkLib and ArkLib/Research, or the same
         # root twice) reach the same file again: the catalog holds it
         # once, so stats must count it once too -- otherwise the summed
@@ -706,16 +708,32 @@ def main() -> int:
     if missing:
         raise SystemExit(f"Missing roots: {missing}")
 
-    output_path = args.out.resolve()
-    if output_path.is_file() and (
-        output_path.suffix.casefold() == ".lean" or output_path.stat().st_nlink > 1
+    if args.out.is_symlink():
+        raise SystemExit(f"Refusing linked catalog output: {args.out}")
+    try:
+        output_path = args.out.resolve()
+    except (RuntimeError, OSError) as error:
+        raise SystemExit(f"Cannot check catalog path {args.out}: {error}") from error
+    if output_path.suffix.casefold() == ".lean" or (
+        output_path.is_file() and output_path.stat().st_nlink > 1
     ):
         # The catalog is built from the Lean tree; writing it over a
-        # source file destroys that input.
+        # source file destroys that input, and a not-yet-existing
+        # `*.lean` output would be scanned as a source on the next run.
         raise SystemExit(
             f"Refusing to overwrite Lean source or linked file with catalog: {output_path}")
-    payload = extract_declarations(roots)
-    write_json(output_path, payload)
+    if output_path.exists() and not output_path.is_file():
+        raise SystemExit(
+            f"Refusing non-regular catalog output: {output_path}")
+    try:
+        payload = extract_declarations(roots)
+    except (OSError, RuntimeError, UnicodeError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"Cannot read declaration catalog inputs: {error}") from error
+    try:
+        write_json(output_path, payload)
+    except OSError as error:
+        raise SystemExit(
+            f"Cannot write catalog to {output_path}: {error}") from error
     total = sum(s["declarations"] for s in payload["stats"].values())
     file_count = sum(s["files"] for s in payload["stats"].values())
     print(
