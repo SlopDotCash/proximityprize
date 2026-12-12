@@ -290,6 +290,48 @@ def render_stats(data: dict) -> list[str]:
     return lines
 
 
+
+def _validate_catalog(data: object) -> None:
+    """Reject a malformed declaration catalog with a named error.
+
+    Indexing straight into the payload crashed with a bare
+    ``KeyError``/``AttributeError`` on a truncated or wrong-shaped
+    catalog, naming neither the problem nor the remedy.
+    """
+    def fail(problem: str) -> None:
+        raise ValueError(
+            f"malformed declaration catalog: {problem}; "
+            "regenerate it with extract_declarations.py")
+
+    if not isinstance(data, dict):
+        fail("top level is not a JSON object")
+    files = data.get("files")
+    stats = data.get("stats")
+    if not isinstance(files, dict):
+        fail("missing `files` object")
+    if not isinstance(stats, dict):
+        fail("missing `stats` object")
+    for root, root_stats in stats.items():
+        if not isinstance(root_stats, dict) or not all(
+            isinstance(root_stats.get(field), int)
+            and not isinstance(root_stats.get(field), bool)
+            for field in ("files", "declarations")
+        ):
+            fail(f"stats for {root!r} lack file/declaration counts")
+    for fpath, entry in files.items():
+        if not isinstance(entry, dict) or not isinstance(
+            entry.get("declarations"), list
+        ):
+            fail(f"{fpath!r} lacks a `declarations` list")
+        for decl in entry["declarations"]:
+            if not isinstance(decl, dict) or not all(
+                isinstance(decl.get(field), str)
+                for field in ("short_name", "name", "kind", "namespace", "doc")
+            ) or not isinstance(decl.get("line"), int) or isinstance(
+                decl.get("line"), bool
+            ):
+                fail(f"declaration in {fpath!r} lacks catalog fields")
+
 def build_report(
     data: dict,
     *,
@@ -301,6 +343,7 @@ def build_report(
     Deterministic given ``data`` (which is itself deterministic), so it is
     safe to freshness-check the committed report against a fresh extraction.
     """
+    _validate_catalog(data)
     check_doc_threshold(doc_threshold)
     if min_group < 1:
         raise ValueError(f"min_group must be at least 1, got {min_group!r}")
@@ -363,8 +406,11 @@ def main() -> int:
         # Writing the markdown report over the catalog it was built from
         # destroys the input; the next run then fails on invalid JSON.
         raise SystemExit(f"Refusing to write dedup report over its input: {inp}")
-    data = json.loads(inp.read_text(encoding="utf-8"))
-    report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
+    try:
+        data = json.loads(inp.read_text(encoding="utf-8"))
+        report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
+    except ValueError as error:
+        raise SystemExit(f"Invalid declaration catalog {inp}: {error}") from error
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(report + "\n", encoding="utf-8")
     print(f"Wrote {display_path(out)}")
