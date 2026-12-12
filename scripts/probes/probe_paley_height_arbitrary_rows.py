@@ -5,6 +5,11 @@ Use integer coefficient vectors for phases in the cyclic group of order seven.
 No character sum estimate or analytic bound is inferred from these tests.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from math import gcd, isqrt
 
