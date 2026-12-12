@@ -1,5 +1,18 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · A common equation at high order
+
+Two opposite predictions about the local dimension test fail.
+For the [undiscounted test](entropy-jets.md), a dense set of jets
+on a small test field rules out the four construction-adjacent targets
+at every order through $k-1$. For [discounted degrees](discounted-jets.md),
+the conjectured extension to every order fails at half rate.
+Order 524200000 already suffices to produce one equation. The
+existing population estimate cannot count its solutions within
+budget. At order four the [fixed grade-33 slope](priced-half.md)
+fails at 723197988 agreements with a strictly negative margin.
+A different upper-interval slope remains available.
+
 ## 2026-12-12 · The moving-contact count at outer degree one
 
 The [logarithmic tangent interpolation](half-successor-log-tangent.md)

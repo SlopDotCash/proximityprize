@@ -80,11 +80,11 @@ def band(d, low, high, J, lo, hi, slope, V, K, center):
     return value
 
 
-def degree(d, highs, J, rows, slope, V):
+def degree(d, highs, J, rows, slope, V, *, tighten=False):
     E = rows[-1][0] * 10**6
     assert d == 11 or (d == 12 and E < D)
     h.compare(LINEAR, (d, 9, 1, 3 * d), E, slope)
-    grade_support = LINEAR if d == 11 else (*LINEAR[:4], 24055200)
+    grade_support = LINEAR if d == 11 and not tighten else (*LINEAR[:4], 24055200)
     assert grade_support[-1] >= 3 * LINEAR[2]
     h.compare(grade_support, (d, 9, 1, highs[-1] + 1))
     h.compare(LINEAR, (d, 9, 1, 3 * d), variance=V)
