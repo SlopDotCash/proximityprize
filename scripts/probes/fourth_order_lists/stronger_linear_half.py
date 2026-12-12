@@ -121,6 +121,7 @@ def population(new8):
     totals = list(map(ceil, (small, mid, high, retained)))
     print("populations", totals, "reserve", B - max(totals))
     assert max(totals) < B and (checks, checks2) == (4772, 3968)
+    return max(totals)
 
 
 def check(name, M, scale):

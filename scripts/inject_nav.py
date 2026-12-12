@@ -135,6 +135,11 @@ def inject_nav(directory, root_dir):
                         if not has_css and not css_inserted:
                             nav_html = css_link + nav_html
                         edits.append((points.body_open_end, nav_html))
+                    elif not has_css and not css_inserted:
+                        # Nav already present but no </head> to put the
+                        # stylesheet before: insert it after <body ...>
+                        # instead of reporting success with an unstyled nav.
+                        edits.append((points.body_open_end, css_link))
                     for offset, text in sorted(edits, reverse=True):
                         content = content[:offset] + text + content[offset:]
 

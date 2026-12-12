@@ -445,12 +445,71 @@ def has_required_heading(text: str, heading: str) -> bool:
     return False
 
 
+def _flow_scalar_has_second_mapping_colon(value: str) -> bool:
+    """True if a flow collection holds a plain scalar with a second
+    mapping colon.
+
+    Inside ``{title: Foo: Bar}`` the first ``': '`` is the mapping
+    separator, so the second one is the same invalid YAML as a plain
+    scalar ``title: Foo: Bar`` -- but the whole value was exempted as
+    a flow collection, however broken its contents.  Scan segment by
+    segment (split on flow delimiters outside quotes): a segment may
+    carry at most one mapping colon -- a colon followed by space/tab,
+    by a flow delimiter, or ending the segment -- while colons glued
+    to the next word (``Foo:Bar``, URLs, ``12:30``) and colons inside
+    quoted scalars do not count.  A quote only opens a quoted scalar
+    where a scalar can start, so an apostrophe inside a plain scalar
+    (``It's: fine``) does not hide its colon.
+    """
+
+    quote: str | None = None
+    colons = 0
+    scalar_start = 0
+    index = 0
+    while index < len(value):
+        char = value[index]
+        if quote is not None:
+            if quote == '"' and char == "\\":
+                index += 2
+                continue
+            if char == quote:
+                if quote == "'" and value[index + 1 : index + 2] == "'":
+                    index += 2
+                    continue
+                quote = None
+            index += 1
+            continue
+        if char in "'\"" and all(
+            token == "?" or token[:1] in "&!"
+            for token in value[scalar_start:index].split()
+        ):
+            # Only where a scalar can start (after a delimiter or the
+            # mapping colon, allowing an anchor/tag/explicit-key
+            # prefix): an apostrophe inside a plain scalar is text.
+            quote = char
+        elif char in "{[,}]":
+            if colons > 1:
+                return True
+            colons = 0
+            scalar_start = index + 1
+        elif char == ":":
+            following = value[index + 1 : index + 2]
+            if following in (" ", "\t", "", ",", "}", "]", "{", "["):
+                colons += 1
+                if colons > 1:
+                    return True
+                scalar_start = index + 1
+        index += 1
+    return colons > 1
+
+
 def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
     """Catch plain scalar values that are likely invalid YAML."""
 
     errors: list[str] = []
     quote: str | None = None
     block_indent: int | None = None
+    plain_indent: int | None = None
     for line_number, line in enumerate(lines, 1):
         if quote is not None:
             # Continuation of a multi-line quoted scalar: scalar
@@ -467,10 +526,37 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
                 continue
             block_indent = None
         stripped = line.strip()
-        if not stripped or stripped == "---" or stripped.startswith("#"):
+        if not stripped or stripped.startswith("#"):
             # A YAML comment line is not a field, however many colons its
-            # prose carries ("# note: see: this").
+            # prose carries ("# note: see: this"). Blank/comment lines do
+            # not end a plain scalar either: an indented continuation may
+            # still follow them.
             continue
+        if stripped == "---":
+            plain_indent = None
+            continue
+        if plain_indent is not None:
+            if indent > plain_indent:
+                # A line indented past a plain scalar's key folds into
+                # that scalar, so a field-shaped continuation
+                # ("title: Foo" then "  bar: baz") is the same
+                # "mapping values are not allowed here" error as the
+                # one-line spelling, not a nested field. A sibling key
+                # at the key's own indent (including one aligned under
+                # a sequence item's first key) ends the scalar instead.
+                continuation = strip_yaml_comment(stripped)
+                if (
+                    ": " in continuation
+                    or ":\t" in continuation
+                    or continuation.endswith(":")
+                ):
+                    rel_path = path.relative_to(REPO_ROOT)
+                    errors.append(
+                        f"Unquoted YAML scalar with ': ' or trailing ':' "
+                        f"in {rel_path}:{line_number}"
+                    )
+                continue
+            plain_indent = None
         # A nested mapping field or a sequence item's mapping field is
         # still a plain scalar field: `  title: Foo: Bar` and
         # `- name: Foo: Bar` are the same invalid YAML as the top-level
@@ -482,7 +568,17 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
         if not content or content.startswith("#"):
             continue
         if content.startswith(("[", "{")):
-            # A sequence item can itself be a flow collection.
+            # A sequence item can itself be a flow collection; its
+            # contents can still hold an invalid plain scalar
+            # (`- {title: Foo: Bar}`).
+            if _flow_scalar_has_second_mapping_colon(
+                strip_yaml_comment(content)
+            ):
+                rel_path = path.relative_to(REPO_ROOT)
+                errors.append(
+                    f"Unquoted YAML scalar with ': ' or trailing ':' "
+                    f"in {rel_path}:{line_number}"
+                )
             continue
         quote = _open_quote(content)
         if quote is not None:
@@ -509,22 +605,25 @@ def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
         if quote is not None:
             continue
         value = strip_yaml_comment(value)
-        # A flow collection (``committed_artifacts: ["notes: draft.pdf"]``)
-        # is not a plain scalar: ': ' inside its quoted items or nested
-        # mapping is valid YAML, not an unquoted-scalar error.
-        if (
-            not key.strip()
-            or not value
-            or is_quoted_yaml_scalar(value)
-            or value[:1] in "[{"
-        ):
+        if not key.strip() or not value or is_quoted_yaml_scalar(value):
             continue
-        # A plain scalar also cannot end in ':' or contain a colon
-        # followed by a tab: `title: Foo:`, `title: Foo: # note`, and
-        # `title: Foo:\tBar` are the same "mapping values are not
-        # allowed here" error as ': ', while `Foo:Bar`, URLs, and
-        # times stay valid plain scalars.
-        if ": " in value or ":\t" in value or value.endswith(":"):
+        # Anchors and tags may precede either a scalar or a nested
+        # mapping. On their own they do not start a plain scalar.
+        value = re.sub(r"^(?:[&!]\S+(?:\s+|$))+", "", value)
+        if not value or is_quoted_yaml_scalar(value):
+            continue
+        if value.startswith(("[", "{")):
+            bad = _flow_scalar_has_second_mapping_colon(value)
+        else:
+            # Track the position of the key after any sequence dashes.
+            plain_indent = indent + (len(stripped) - len(content))
+            # A plain scalar also cannot end in ':' or contain a colon
+            # followed by a tab: `title: Foo:`, `title: Foo: # note`,
+            # and `title: Foo:\tBar` are the same "mapping values are
+            # not allowed here" error as ': ', while `Foo:Bar`, URLs,
+            # and times stay valid plain scalars.
+            bad = ": " in value or ":\t" in value or value.endswith(":")
+        if bad:
             rel_path = path.relative_to(REPO_ROOT)
             errors.append(
                 f"Unquoted YAML scalar with ': ' or trailing ':' "

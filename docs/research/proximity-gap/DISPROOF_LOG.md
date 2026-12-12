@@ -21,6 +21,19 @@ any uniform estimate $M/j\le Cn/(A-D)+o(d)$. The full value degree term
 cannot be deleted from the surface estimate. The prime selection uses
 only finitely many explicit exclusions per length. A separate finite
 test in the same note uses the known failures at the BLS scalar prime.
+## 2026-12-12 · When a syndrome line is insufficient
+
+On a smooth octagon with constant messages and budget three, a list
+of four at six errors requires three free values after normalization.
+The [equality-partition example](short-syndrome-plane.md) disproves
+an unrestricted line test. A [large-list restriction](syndrome-depth.md)
+or extra information on the compatible polynomial module restores it.
+
+At 723237534 agreements the [new half-rate slope](short-half.md)
+leaves a grade-57 deficit of 6232444515797563654428703755391858773.
+Omitting three unused sites suffices for the rank test. This gives
+a restriction on the union of all marked sets in any counterexample.
+
 ## 2026-12-12 · Limits of shorter primary and weighted comparisons
 
 The [multiplicity-thirty calculation](thirty-quarter.md) at quarter

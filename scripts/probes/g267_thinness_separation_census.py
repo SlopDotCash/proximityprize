@@ -26,6 +26,8 @@ Exits non-zero (SystemExit(1)) if any certified fact fails, so it cannot silentl
 """
 from __future__ import annotations
 
+import argparse
+
 
 def is_prime(x: int) -> bool:
     if x < 2:
@@ -199,4 +201,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     main()

@@ -68,10 +68,10 @@ def compare_payload(name: str, expected: dict[str, object], actual_path: Path) -
 
     try:
         actual = load_json(actual_path)
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         # Missing, a directory squatting on the path, or malformed
-        # (including duplicate-key) generated JSON is stale output to
-        # regenerate, not a traceback.
+        # (including duplicate-key and deeply nested) generated JSON is
+        # stale output to regenerate, not a traceback.
         actual = None
     if actual == expected:
         return []

@@ -134,6 +134,12 @@ def main(argv: Sequence[str] = ()) -> int:
         raise SystemExit(f"Cannot list tracked ArkLib files: {error}") from error
     if untracked:
         raise SystemExit("Stage new Lean files before generating imports:\n" + "\n".join(untracked))
+    unquotable = sorted(path for path in tracked if "»" in path)
+    if unquotable:
+        raise SystemExit(
+            "Tracked ArkLib files contain », which no quoted module "
+            "component can spell; rename them before generating imports:\n"
+            + "\n".join(unquotable))
     try:
         inventory = json.loads(
             (ROOT / "scripts/arklib-upstream.json").read_text())

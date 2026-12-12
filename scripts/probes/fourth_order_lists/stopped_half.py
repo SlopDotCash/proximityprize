@@ -22,10 +22,12 @@ eta = prior.gb.ci.fi.gamma(A, D) + 8
 alpha = Q(A, n)
 
 
-def loss(sp, cell, excess=0, slope=None, allowance=gamma, cutoff=None, steps=0):
+def loss(sp, cell, excess=0, slope=None, allowance=None, cutoff=None, steps=0):
     """Full width cost, or the cost through a positive step inclusive."""
     d, w, q, mu = cell
     m, W = sp[:2]
+    if allowance is None:
+        allowance = gamma
     if cutoff is None:
         cutoff = m * A
     if slope is None:
@@ -39,10 +41,14 @@ def loss(sp, cell, excess=0, slope=None, allowance=gamma, cutoff=None, steps=0):
     return allowance * count
 
 
-def compare(sp, cell, excess=0, slope=None, allowance=gamma, variance=None):
+def compare(sp, cell, excess=0, slope=None, allowance=None, variance=None, missing=0):
     """Whole-chain test with uniform or minimum-norm site orders."""
     m = sp[0]
-    z, _, S = prior.source(sp)
+    z, rank, S = prior.source(sp)
+    if allowance is None:
+        allowance = gamma
+    assert 0 <= missing < n and (not missing or variance is None)
+    S += missing * rank
     cutoff, debit = prior.weighted(sp, variance) if variance else (m * A, 0)
     margin = (
         S
@@ -107,7 +113,7 @@ def stopped(key, cell, high, J, E, slope, V, K):
     assert value > 0
 
 
-def ordinary():
+def ordinary(seventh=None):
     assert 0 < 2 * (3 * A - 4 * D + 8) <= eta < gamma < D and gamma > 16000000
     assert max(A, 2 * D) + D <= 4 * D - 11 and 3 * D < 4 * D - 11
     assert prior.h.caps == (28, 26, 23, 20, 16, 10, 3)
@@ -123,7 +129,7 @@ def ordinary():
         compare(middle, (3, w, 2, 15), e)
     compare(middle, (40, 4, 1, 120))
     for w, d in enumerate(prior.h.caps[:4], 4):
-        compare(linear, (d + 1, w, 1, 3 * (d + 1)))
+        compare(linear, (d + 1, w, 1, 3 * (d + 1)), slope=seventh if w == 7 else None)
     compare(linear, (5, 10, 1, 15))
     compare(linear, (4, 10, 1, 15), D)
     compare(linear, (12, 9, 1, 36))
@@ -166,8 +172,8 @@ def quadratic():
     compare(specs["adaptive"], (12, 8, 2, 40), variance=V)
 
 
-def deletion():
-    ordinary()
+def deletion(seventh=None):
+    ordinary(seventh)
     degree_ten()
     prior.hh.local()
     quadratic()
@@ -306,7 +312,7 @@ def duals():
     print("duals", len(margins), min(margins), flush=True)
 
 
-def retained():
+def retained(missing=0):
     duals()
     base = prior.hh.specs["linear"]
     alt = specs["linear"]
@@ -317,7 +323,7 @@ def retained():
         assert 0 < 4 * c <= W and C >= 3 * v and max(v, W) < k - 2600
     cell = (16, 8, 1, 48)
     for mu, excess, slope in BANDS:
-        compare(alt, (16, 8, 1, mu), excess, slope)
+        compare(alt, (16, 8, 1, mu), excess, slope, missing=missing if mu == 57 else 0)
     compare(base, cell, allowance=gamma - GAP)
     compare(small, cell, variance=MOMENT - alpha**2)
     compare(specs["light"], cell, allowance=4)

@@ -15,13 +15,14 @@ Question 2 (stronger): same with ZERO balanced triples.
 Usage: probe_w6_kfour_witness_cpsat.py [pop] [maxw|zero] [timeout_s]
 """
 
-import sys
+import argparse
 import itertools
-
-from ortools.sat.python import cp_model
+import math
 
 
 def build(pop, mode, timeout_s, extra_tight=False):
+    from ortools.sat.python import cp_model
+
     m = cp_model.CpModel()
     # incidence booleans
     y = [[m.NewBoolVar(f"y{j}_{q}") for q in range(7)] for j in range(pop)]
@@ -158,7 +159,14 @@ def verify(sigs, mode):
 
 
 if __name__ == "__main__":
-    pop = int(sys.argv[1]) if len(sys.argv) > 1 else 13
-    mode = sys.argv[2] if len(sys.argv) > 2 else "maxw"
-    timeout = float(sys.argv[3]) if len(sys.argv) > 3 else 1200.0
-    build(pop, mode, timeout)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("pop", type=int, nargs="?", default=13)
+    parser.add_argument("mode", nargs="?", default="maxw",
+                        choices=("maxw", "zero"))
+    parser.add_argument("timeout", type=float, nargs="?", default=1200.0)
+    args = parser.parse_args()
+    if args.pop < 1:
+        parser.error("pop must be positive (number of signatures)")
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        parser.error("timeout must be a positive finite number of seconds")
+    build(args.pop, args.mode, args.timeout)
