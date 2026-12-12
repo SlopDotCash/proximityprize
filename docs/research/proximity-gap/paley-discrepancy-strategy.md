@@ -124,6 +124,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The extra term in the [signed average](paley-one-sided.md) is a difference kernel evaluated on squares of the output labels. Taking a domain without opposite pairs makes squaring injective and bounds this cost spectrally. It now suffices to find one row below a positive threshold on each admissible subset. Sets with bounded-degree coincidences can be excluded. The missing inequality still has to hold uniformly over the remaining sets.
 
+### 17. Retain the entire histogram of each small group of columns
+
+**Proposal.** Keep the actual prime-field labels, all signs including zeros, and the precise law for sampling an ordered tuple from an unknown set. One might hope that positivity on all observations involving logarithmically many columns would rule out too many very large responses.
+
+**Outcome.** The [signed sampling example](paley-signed-sampling.md) keeps these local laws consistent, including arbitrarily rare observations. It achieves a power of $p$ in the sum of the normalized even powers. The obstruction fails positivity on the square of a sum over all columns, even though every individual summand in that expansion has a valid joint law. This separates local distributional checks from global constraints on one set.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
