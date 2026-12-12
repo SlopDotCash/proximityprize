@@ -277,6 +277,7 @@ theorem cubic_polar_degree (P : K[X][X]) (f : K[X]) (c : K) (W d : ℕ)
       exact (polar_coeff_top _ _ c W d j hd hW (hbound j hj) (hP (j+1))).symm) hsep
   omega
 
+set_option maxRecDepth 4096 in
 /-- At any old coordinate where the leading coefficient, constant coefficient
 and discriminant are nonzero, every ordinary polar in the new chart attains
 the full coordinate degree. These three tests can be supplied directly to

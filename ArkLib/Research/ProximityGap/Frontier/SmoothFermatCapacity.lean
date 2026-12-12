@@ -76,7 +76,7 @@ theorem parameters (i : ℕ) : i<scale i ∧ 16*scale i ∣ primeAt i-1 ∧
       exact dvd_mul_left _ _
   · rw [half]
     exact (Nat.lt_clog_iff_pow_lt (by decide : 1<2)).mp
-      (Nat.pow_pred_clog_lt_self (b:=2) (by decide) (by omega : 1<l))
+      (Nat.pow_pred_clog_lt_self 2 (by omega : 1 < l))
   · rw [sc]
     apply (Nat.le_pow_clog (b:=2) (by decide) p).trans
     exact Nat.pow_le_pow_right (by decide) lb
