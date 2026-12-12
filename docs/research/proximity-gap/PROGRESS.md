@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Tangent ranks at the second prime.**
+[Two slope graphs and weighted row selection](mca-tangent-rank.md)
+raise the written MCA first-failure floors at half and quarter rate
+to **313,906,004** and **535,637,032** on every injective grid of
+length $2^{30}$ over the second named prime. Lean checks the greedy
+selection and rank inequalities. The geometry and the application to
+MCA remain written, with 563,856 endpoint checks in the integer verifier.
+
 **2026-12-12 · Site-dependent interpolation for Grand MCA.**
 [Local orders adapted to factor contact](mca-adaptive-contact.md)
 raise the written first-failure floors to **587,310,557 / 750,578,046 /
