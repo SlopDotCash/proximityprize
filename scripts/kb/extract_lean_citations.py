@@ -104,8 +104,17 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
             # sources cite them) names both keys; an exact match wins
             # first, since a BibTeX key may itself contain a slash.
             candidates = [token]
-            if token not in keys and token.lower() not in folded and '/' in token:
+            if token.lower() not in folded and '/' in token:
+                # Try the whole citation key, including a literal slash,
+                # before interpreting either spelling as a pair. Keep
+                # punctuation on an exact key in the final position.
+                stripped = token.rstrip(':.')
+                if stripped.lower() in folded:
+                    cited.add(stripped if stripped in keys else folded[stripped.lower()])
+                    continue
                 parts = token.split('/')
+                if parts[-1].lower() not in folded:
+                    parts[-1] = parts[-1].rstrip(':.')
                 # A bracketed path ([`ArkLib/Data/CodingTheory/...`])
                 # also contains slashes, and a path component may fold
                 # to a key (CodingTheory/codingtheory): only split a

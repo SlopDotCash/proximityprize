@@ -36,7 +36,8 @@ All exact; all randomness seeded.
 
 import argparse
 
-argparse.ArgumentParser(description=__doc__).parse_args()
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 
 import numpy as np
 from itertools import combinations

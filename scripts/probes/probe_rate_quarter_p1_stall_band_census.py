@@ -34,7 +34,8 @@ All arithmetic exact (python ints / numpy int64 mod q); all randomness seeded.
 
 import argparse
 
-argparse.ArgumentParser(description=__doc__).parse_args()
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 
 import numpy as np
 from math import isqrt, comb

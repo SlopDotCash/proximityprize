@@ -22,7 +22,8 @@ to n = 2^30 and checks the window inequalities.
 
 import argparse
 
-argparse.ArgumentParser(description=__doc__).parse_args()
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 
 from itertools import combinations
 

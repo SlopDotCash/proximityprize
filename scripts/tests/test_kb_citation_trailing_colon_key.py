@@ -30,6 +30,16 @@ class TrailingColonKeyCitationTests(unittest.TestCase):
             extract_bracket_keys("[Smith2020.]", {"Smith2020.", "Smith2020"}),
             {"Smith2020."})
 
+    def test_slash_pairs_keep_exact_and_locator_spellings(self):
+        keys = {"Smith", "Jones"}
+        for citation in ("[Smith/Jones: Thm 1]", "[Smith/Jones.]"):
+            with self.subTest(citation=citation):
+                self.assertEqual(extract_bracket_keys(citation, keys), keys)
+        self.assertEqual(extract_bracket_keys("[Smith/Jones.]", keys | {"Jones."}),
+                         {"Smith", "Jones."})
+        self.assertEqual(extract_bracket_keys("[Smith/Jones.]", keys | {"Smith/Jones"}),
+                         {"Smith/Jones"})
+
     def test_locator_spellings_unchanged(self):
         keys = {"Smith2020", "Jones2021"}
         self.assertEqual(

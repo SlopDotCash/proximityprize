@@ -24,7 +24,8 @@ All arithmetic exact (Python ints / numpy int64 mod p).
 
 import argparse
 
-argparse.ArgumentParser(description=__doc__).parse_args()
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 
 import itertools
 import random

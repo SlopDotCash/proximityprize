@@ -488,9 +488,9 @@ def regular_check(lines, path):
             # The docstring is present; it is only "too late" when
             # live code other than imports precedes it on its line.
             prefix = "".join(
-                char for char, char_kind in zip(
-                    line[:doc_offset - start], kind[start:doc_offset])
-                if char_kind != lean_lexer.COMMENT)
+                " " if char_kind == lean_lexer.COMMENT else char
+                for char, char_kind in zip(
+                    line[:doc_offset - start], kind[start:doc_offset]))
             words = prefix.split()
             while words and words[0] in ("public", "meta"):
                 words = words[1:]
@@ -498,9 +498,8 @@ def regular_check(lines, path):
                 errors += [(ERR_MOD, line_nr, path)]
             break
         live = "".join(
-            char for char, char_kind in zip(
-                line, kind[start:start + len(line)])
-            if char_kind != lean_lexer.COMMENT)
+            " " if char_kind == lean_lexer.COMMENT else char
+            for char, char_kind in zip(line, kind[start:start + len(line)]))
         words = live.split()
         if not words or is_module_line(line):
             continue

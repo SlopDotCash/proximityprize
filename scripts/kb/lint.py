@@ -519,15 +519,25 @@ class _FlowCollection:
                 break
             if self.after_value and char not in " \t,]}:":
                 return malformed
-            if char in "'\"" and all(
-                token == "?" or _is_flow_prefix_token(token) for token in self.segment.split()
-            ):
-                # Allow tags/anchors before quoted values and apostrophes
-                # inside plain values such as `It's`.
-                self.quote = char
-                self.segment += char
-                self.item_start = False
-            elif char in "[{,]}":
+            if char in "'\"":
+                prefix = self.segment.split()
+                # A broken property before a quoted item must fail just
+                # as it would before a nested collection. A quote inside
+                # a plain scalar, as in It's, remains ordinary text.
+                for token in prefix:
+                    if token == "?":
+                        continue
+                    if token[:1] not in "&!":
+                        break
+                    if not _is_flow_prefix_token(token):
+                        return malformed
+                else:
+                    self.quote = char
+                    self.segment += char
+                    self.item_start = False
+                    index += 1
+                    continue
+            if char in "[{,]}":
                 if char in "[{" and any(
                     token != "?" and not _is_flow_prefix_token(token)
                     for token in self.segment.split()

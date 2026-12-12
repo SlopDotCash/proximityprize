@@ -48,6 +48,12 @@ class FlowCommaTests(unittest.TestCase):
             all(e.startswith("Malformed YAML flow collection") for e in found)
         )
 
+    def test_malformed_properties_before_quoted_values(self):
+        for prefix in ("&", "!<broken", "!!", "!named!"):
+            with self.subTest(prefix=prefix):
+                found = errors([f'tags: [{prefix} "a"]'])
+                self.assertEqual(found, ["Malformed YAML flow collection in paper.md:1"])
+
     def test_valid_flow_collections_pass(self):
         self.assertEqual(errors([
             "tags: [a,]",

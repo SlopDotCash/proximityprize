@@ -49,6 +49,12 @@ class GluedModuleDocstringTests(unittest.TestCase):
             ]),
             [])
 
+    def test_comment_separates_import_modifiers_from_keywords(self):
+        for separator in (" ", "\n"):
+            with self.subTest(separator=separator):
+                source = "public/- note -/import Foo.Bar" + separator + "/-!Doc -/\n"
+                self.assertEqual(regular_errors(HEADER + source.splitlines(True)), [])
+
     def test_comments_between_imports_and_docstring_pass(self):
         self.assertEqual(
             regular_errors(HEADER + [

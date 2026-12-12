@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import argparse
 
-argparse.ArgumentParser(description=__doc__).parse_args()
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 
 from fractions import Fraction
 

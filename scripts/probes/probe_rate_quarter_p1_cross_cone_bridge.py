@@ -33,7 +33,8 @@ and the Parseval values 4112 and 177844 printed in (2) are unaffected.
 
 import argparse
 
-argparse.ArgumentParser(description=__doc__).parse_args()
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 
 import cmath
 import numpy as np
