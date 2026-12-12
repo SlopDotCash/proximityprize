@@ -81,6 +81,9 @@ The wrapper renders the relocated sources under `website/blueprint/src/` and
 assembles `build/site/`. The upstream `leanblueprint` CLI assumes a root-level
 `blueprint/` directory; use the repository wrapper for this layout. Missing tools
 or outputs fail the build instead of producing an incomplete deployment.
+If a previous render left a regular file at `website/blueprint/web` or
+`build/site/blueprint`, rerunning the wrapper regenerates the directory.
+Linked paths remain errors.
 
 ### Continuous integration
 

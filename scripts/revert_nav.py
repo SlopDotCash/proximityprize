@@ -118,9 +118,12 @@ def revert_nav(directory):
         raise RuntimeError("\n".join(errors))
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
+    if len(sys.argv) != 2:
+        # Exactly one argument is defined; refuse extras instead of
+        # silently dropping a mistyped flag (e.g. --dry-run) and
+        # rewriting every page anyway, as inject_nav already does.
         print("Usage: uv run --no-project --python 3.12 python revert_nav.py <target_directory>")
-        sys.exit(1)
+        sys.exit(2)
 
     target_dir = sys.argv[1]
     if not os.path.isdir(target_dir):
