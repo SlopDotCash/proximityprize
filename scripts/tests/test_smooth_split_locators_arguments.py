@@ -5,6 +5,7 @@ ran to completion exiting 0; a composite P such as 65 never returned
 from the primitive-root search instead of being refused up front.
 """
 
+import importlib.util
 import subprocess
 import sys
 import unittest
@@ -24,6 +25,22 @@ class SmoothSplitLocatorsArguments(unittest.TestCase):
                 )
                 self.assertEqual(result.returncode, 1, result.stdout)
                 self.assertNotIn("disjoint_collinear_triples", result.stdout)
+
+    def test_primality_check(self):
+        spec = importlib.util.spec_from_file_location("smooth_split_probe", PROBE)
+        module = importlib.util.module_from_spec(spec)
+        saved = sys.argv
+        sys.argv = [str(PROBE)]
+        try:
+            spec.loader.exec_module(module)
+        finally:
+            sys.argv = saved
+        for n in (97, 193, 2, 37, 1_000_000_007):
+            with self.subTest(n=n):
+                self.assertTrue(module._is_prime(n))
+        for n in (0, 1, 65, 98, 561, 193 * 197):
+            with self.subTest(n=n):
+                self.assertFalse(module._is_prime(n))
 
 
 if __name__ == "__main__":
