@@ -62,8 +62,15 @@ def main() -> int:
     """Entry point."""
 
     args = parse_args()
-    payload = build_payload(args.bib.resolve())
-    write_json(args.output.resolve(), payload)
+    bib_path = args.bib.resolve()
+    output_path = args.output.resolve()
+    if output_path == bib_path:
+        # Writing the JSON export over the source bibliography would
+        # destroy the only copy of the .bib it was generated from.
+        raise SystemExit(
+            f"Refusing to overwrite the source bibliography: {bib_path}")
+    payload = build_payload(bib_path)
+    write_json(output_path, payload)
     print(f"Wrote {payload['count']} bibliography entries to {args.output}")
     return 0
 
