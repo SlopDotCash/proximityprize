@@ -116,6 +116,8 @@ if __name__ == '__main__':
     primes = {'control': 65537, 'first': P1, 'second': P2, 'lift': LIFT_PRIME}
     parser.add_argument('--fields', nargs='+', choices=primes, default=list(primes))
     args = parser.parse_args()
+    if len(set(args.fields)) != len(args.fields):
+        parser.error("--fields must not repeat a field")
     # Proth certificate. The prime exceeds the norm bound for every augmented matrix.
     assert 553 < 2**768 and pow(3, (LIFT_PRIME-1)//2, LIFT_PRIME) == LIFT_PRIME-1
     layouts = templates()
