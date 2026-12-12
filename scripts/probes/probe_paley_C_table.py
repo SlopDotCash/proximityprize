@@ -134,8 +134,32 @@ def run(n: int) -> None:
     print(line + f"   [{time.time()-t0:.0f}s]", flush=True)
 
 
+def parse_ns(args: list[str]) -> list[int]:
+    """Validate every requested n before any scan starts.
+
+    Each argument must be a plain decimal power of two from 8 through
+    256, with no repeats.  Validating inside the run loop meant
+    ``128 7`` completed the expensive n=128 scan (and printed a partial
+    table) before rejecting 7, ``--help`` died with an int() traceback,
+    and spellings such as ``1_6`` or ``+16`` were silently read as 16.
+    """
+    ns: list[int] = []
+    for a in args:
+        if len(a) > 3 or not a.isascii() or not a.isdigit() or str(int(a)) != a:
+            break
+        n = int(a)
+        if n < 8 or n > 256 or n & (n - 1) or n in ns:
+            break
+        ns.append(n)
+    else:
+        return ns or [8, 16, 32, 64, 128]
+    print("usage: probe_paley_C_table.py [n ...]  "
+          "# each n a power of two, 8..256, no repeats", file=sys.stderr)
+    raise SystemExit(2)
+
+
 def main() -> None:
-    ns = [int(a) for a in sys.argv[1:]] or [8, 16, 32, 64, 128]
+    ns = parse_ns(sys.argv[1:])
     print("Paley constant table: p = least prime = 1 (mod n) with p >= n^4")
     print(f"{'n':>5} {'p':>12} {'M':>10} {'C':>8} {'C^2':>8}")
     for n in ns:

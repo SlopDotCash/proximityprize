@@ -83,8 +83,11 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
 
     cited: set[str] = set()
     for match in BRACKET_SPAN_RE.finditer(text):
-        for segment in re.split(r"[,;]", match.group(1)):
-            token = segment.strip().split(None, 1)[0] if segment.strip() else ""
+        for segment in re.split(r"[,;]|\s+and\s+", match.group(1)):
+            words = segment.strip().split(None, 1)
+            if words and words[0].lower() in ('and', '&'):
+                words = words[1].split(None, 1) if len(words) > 1 else []
+            token = words[0].rstrip(':.') if words else ''
             if token in keys:
                 cited.add(token)
     return cited

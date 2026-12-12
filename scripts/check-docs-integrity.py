@@ -268,10 +268,12 @@ SETEXT_RE = re.compile(r"^ {0,3}(=+|-+)[ \t]*$")
 # An explicit anchor is an `id` on any element or a `name` on an <a>;
 # HTML attribute names are case-insensitive, values may be unquoted, and
 # whitespace may surround the `=`. The lookbehind keeps `data-id=` (a
-# different attribute) from counting.
+# different attribute) from counting, and the lookahead after `<a` keeps
+# `<abbr name=...>` / `<article name=...>` (different elements whose tag
+# name merely starts with `a`) from counting as named anchors.
 HTML_ANCHOR_RE = re.compile(
     r"""<[^>]+?(?<![-\w])id\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))"""
-    r"""|<a[^>]+?(?<![-\w])name\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))""",
+    r"""|<a(?=[\s/>])[^>]*?(?<![-\w])name\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))""",
     re.IGNORECASE)
 
 
@@ -417,7 +419,10 @@ def check_lean_tree_markdown() -> list[str]:
             for p in markdown_files(REPO_ROOT / "ArkLib")]
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    if argv:
+        print("usage: check-docs-integrity.py (no arguments)", file=sys.stderr)
+        return 2
     all_errors: list[str] = []
 
     print("Checking CLAUDE.md symlink...")
@@ -440,4 +445,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

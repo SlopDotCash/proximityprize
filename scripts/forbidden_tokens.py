@@ -112,9 +112,13 @@ import lean_lexer
 from lean_lexer import COMMENT, CODE, ID_FIRST, ID_REST, Reading
 
 # Native reduction primitives can be called directly without a tactic spelling.
+# Boundaries are Lean's identifier characters, not `\b`: `'`/`!`/`?` continue
+# a Lean name, so `native_decide'` is an ordinary declaration, not the tactic.
+# A preceding `.` still matches, so qualified `Lean.ofReduceBool` is caught.
 TOKEN_RE = re.compile(
-    r"\b(native_decide|bv_decide|unsafeCast|implemented_by"
-    r"|ofReduceBool|ofReduceNat|trustCompiler|reduceBool|reduceNat)\b"
+    "(?<![" + ID_REST + r"])(native_decide|bv_decide|unsafeCast|implemented_by"
+    r"|ofReduceBool|ofReduceNat|trustCompiler|reduceBool|reduceNat)"
+    + lean_lexer.ID_END
 )
 # Meta code can add a kernel declaration without the `axiom` keyword, e.g.
 # `run_cmd liftCoreM <| addDecl (.axiomDecl { name := `w, type := mkConst ``False, .. })`.
@@ -123,8 +127,10 @@ TOKEN_RE = re.compile(
 # proof and can close a goal with `sorryAx` built from a string name, which no
 # `sorry` token reveals.
 META_DECL_RE = re.compile(
-    r"(?<![\w.'])(run_cmd|run_elab|run_meta|run_tac|by_elab)\b"
-    r"|\b(add(?:Decl\w*|AndCompile)|axiomDecl)\b"
+    "(?<![" + ID_REST + r".])(run_cmd|run_elab|run_meta|run_tac|by_elab)"
+    + lean_lexer.ID_END
+    + r"|(?<![" + ID_REST + r"])(add(?:Decl\w*|AndCompile)|axiomDecl)"
+    + lean_lexer.ID_END
 )
 # `#exit` ends elaboration of the file: later text is never checked or declared,
 # but text-based gates (residual_census.py, sorry_census.py) still read it. `#` is

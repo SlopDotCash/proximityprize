@@ -19,6 +19,28 @@ SOURCES_DIR = REPO_ROOT / "docs" / "kb" / "sources"
 _SAFE_KEY = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]*\Z")
 
 
+def canonical_url(entry: dict[str, object]) -> str:
+    """The entry URL, or its DOI resolver when it carries only a DOI.
+
+    Several bibliography entries have a DOI but no URL; scaffolding
+    them without a canonical_url loses the one external reference the
+    entry does have (review_context already synthesizes it the same
+    way).
+    """
+
+    url = str(entry.get("url", "")).strip()
+    if url:
+        return url
+    doi = str(entry.get("doi", "")).strip()
+    doi = re.sub(
+        r"^(?:https?://)?(?:dx\.)?doi\.org/|^doi:\s*",
+        "",
+        doi,
+        flags=re.IGNORECASE,
+    )
+    return f"https://doi.org/{doi}" if doi else ""
+
+
 def yaml_quote(value: str) -> str:
     """Quote a string for the simple YAML metadata files used by the KB."""
 
@@ -40,7 +62,7 @@ def build_paper_template(key: str, entry: dict[str, object]) -> str:
 
     title = str(entry.get("title", ""))
     year = str(entry.get("year", ""))
-    url = str(entry.get("url", ""))
+    url = canonical_url(entry)
     # Quote like title/year: a URL containing " #" would read back
     # truncated at the YAML comment, and ": " is invalid plain YAML
     # (lint_plain_yaml_scalars rejects the scaffolded page).
@@ -79,7 +101,7 @@ def build_paper_template(key: str, entry: dict[str, object]) -> str:
 def build_metadata_template(key: str, entry: dict[str, object]) -> str:
     """Build the initial source metadata template."""
 
-    url = str(entry.get("url", ""))
+    url = canonical_url(entry)
     title = str(entry.get("title", ""))
     lines = [
         f"bibkey: {key}",
@@ -110,6 +132,15 @@ def scaffold_key(key: str, entry: dict[str, object], *, force: bool = False) -> 
     paper_path, metadata_path = scaffold_paths(key)
     written: list[Path] = []
 
+    for path in (paper_path, metadata_path):
+        if path.exists() and not path.is_file():
+            # A directory (or other non-file) squatting on the path is
+            # not an existing page: exists() alone skipped it silently,
+            # so the page stayed missing on every rerun while the CLI
+            # reported "Already present".
+            raise FileExistsError(
+                f"Refusing to scaffold over non-file path: {path}"
+            )
     if force or not paper_path.exists():
         write_if_allowed(paper_path, build_paper_template(key, entry), force)
         written.append(paper_path)
@@ -139,7 +170,15 @@ def scaffold_missing(keys: list[str], entries: dict[str, dict[str, object]]) -> 
                 file=sys.stderr,
             )
             continue
-        written.extend(scaffold_key(key, entries[key]))
+        try:
+            written.extend(scaffold_key(key, entries[key]))
+        except (FileExistsError, NotADirectoryError) as error:
+            # A symlink squatting on one key's paper/metadata path (or its
+            # parent) refuses that key's write; aborting here would leave
+            # every later key unscaffolded on this and every rerun, the
+            # same trap the unsafe-key skip above exists to avoid.
+            print(f"Skipping BibTeX key {key!r}: {error}", file=sys.stderr)
+            continue
     return written
 
 

@@ -58,6 +58,11 @@ def _positive_int(value: str | int | None, field: str, *, optional: bool = False
     # handlers.
     if isinstance(value, bool) or isinstance(value, float):
         raise MetadataError(f"{field} must be a positive integer")
+    # `int()` also accepts spellings no writer here produces -- underscore
+    # separators (`1_000`), a leading `+`, surrounding whitespace, and
+    # non-ASCII decimal digits -- silently rewriting the recorded value.
+    if isinstance(value, str) and not re.fullmatch(r"[0-9]+", value):
+        raise MetadataError(f"{field} must be a positive integer")
     try:
         parsed = int(value)  # type: ignore[arg-type]
     except (TypeError, ValueError, OverflowError) as error:
@@ -206,10 +211,13 @@ def validate_metadata(value: Any) -> dict[str, Any]:
 def load_metadata(path: pathlib.Path) -> dict[str, Any]:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError) as error:
         # A non-UTF-8 artifact is malformed metadata like a JSON syntax
         # error: the report catches MetadataError to print its attribution
-        # note, so a raw UnicodeDecodeError would crash it instead.
+        # note, so a raw UnicodeDecodeError would crash it instead. Deeply
+        # nested JSON likewise raises RecursionError from the decoder, not
+        # JSONDecodeError, and an integer over the digit limit raises plain
+        # ValueError; both must take the same malformed-artifact path.
         raise MetadataError(f"cannot read timing metadata: {error}") from error
     return validate_metadata(value)
 

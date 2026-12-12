@@ -33,6 +33,14 @@ def main():
     ap.add_argument('--dv2', type=int, default=8)
     ap.add_argument('--pmax', type=int, default=6)
     a = ap.parse_args()
+    if a.rate < 1:
+        ap.error('RATE must be positive: rate 0 divides by zero and a negative rate has no J bound')
+    if a.e < 0:
+        ap.error('E must be non-negative: a negative error count makes H <= 0')
+    if a.hdiv < 1:
+        ap.error('HDIV must be positive: hdiv 0 divides by zero')
+    if a.pmax < 0:
+        ap.error('--pmax must be non-negative: a negative value searches no levels')
     rate, e, pmax = a.rate, a.e, a.pmax
     n, d, t, H, c, J, caps = window_params(rate, e, a.hdiv, pmax)
     rows = []

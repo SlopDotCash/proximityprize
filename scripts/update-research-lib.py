@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Generate the research umbrella from tracked modules; preserve explicit CI exclusions."""
+from collections.abc import Sequence
 from pathlib import Path
 import re
 import shlex
@@ -124,5 +125,16 @@ def update(root: Path = ROOT) -> int:
     return 0
 
 
+def main(argv: Sequence[str] = ()) -> int:
+    args = list(argv)
+    if args:
+        # No arguments are defined; refuse them instead of silently dropping
+        # a mistyped flag (including --dry-run/--help) and rewriting the
+        # generated research umbrella anyway.
+        print('Usage: python3 scripts/update-research-lib.py', file=sys.stderr)
+        return 2
+    return update()
+
+
 if __name__ == '__main__':
-    raise SystemExit(update())
+    raise SystemExit(main(sys.argv[1:]))
