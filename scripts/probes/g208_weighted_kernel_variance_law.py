@@ -1,5 +1,17 @@
 #!/usr/bin/env python3
-"""Exact checks for G208's collision-free weighted-kernel variance law."""
+"""Exact checks for G208's collision-free weighted-kernel variance law.
+
+Certificate guards go through `_require`, not bare `assert`: `assert`
+statements are compiled out by `python -O` / `-OO`, so a broken cell would
+otherwise print a wrong variance figure with exit 0.
+"""
+
+
+def _require(condition, detail):
+    """Fail closed in every optimization mode: bare `assert` is stripped by `python -O` / `-OO`."""
+    if not condition:
+        raise AssertionError(detail)
+
 
 CELLS = [
     (113, 8, 354368),
@@ -9,13 +21,13 @@ CELLS = [
 ]
 
 for q, n, recorded in CELLS:
-    assert (q - 1) % n == 0
+    _require((q - 1) % n == 0, (q, n))
     m = (q - 1) // n
     quotient_centered = n * (m - n)
     qw = q * n * n * (q - n * n)
-    assert m >= n
+    _require(m >= n, (q, n, m))
     if recorded is not None:
-        assert qw == recorded, (q, n, qw, recorded)
+        _require(qw == recorded, (q, n, qw, recorded))
     print(
         f"q={q:5d} n={n:2d} m={m:4d} classEnergy={quotient_centered:6d} "
         f"RMS2_nonprincipal={quotient_centered / (m - 1):.9f} QW={qw}"
