@@ -1,5 +1,27 @@
 # Proximity Prize research progress
 
+**2026-12-12 · MCA determinants and list-width reductions.**
+Lean verifies a [simultaneous degree and rank bound](forced-vandermonde.md)
+for all label pairs under MCA safety. At one word over budget it also
+checks a [degree test for polynomial determinants](mca-staircase.md).
+The written extension forces a curve containing many rows over the
+function field. The case of one line remains possible.
+The [locator](mca-locator-dimension.md)
+and [multiplication kernel](mca-syzygy.md) constraints are written arguments.
+At 476,241,586 errors and BLS half rate, a hypothetical safe list of
+$B+46{,}276{,}840$ forces a [single squarefree external product](mca-disjoint.md)
+on $2^{30}$ anchors and over $3\cdot 2^{104}$ neighbors.
+A [split-pole test](mca-split-poles.md) separates one exceptional row
+in a finite example. These conditions leave the exact threshold open.
+
+For any linear code over a finite field, Lean reduces all list
+widths of at least two to [width two](scalar-projection-list.md)
+whenever the budget is smaller than the field. At tolerance $2^{-128}$,
+[the Reed–Solomon theorem](../../../ArkLib/Research/ProximityGap/Frontier/FourBudgetProjection.lean)
+also gives equivalence with scalar lists at every radius on every
+injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
+mixed-subset count beyond this range is a written argument.
+
 **2026-12-12 · Paley ratio classes and paired products.**
 Lean proves [the affine collision identity and the transfer
 from energy to many biased ratios](paley-ratio-dispersion.md).
