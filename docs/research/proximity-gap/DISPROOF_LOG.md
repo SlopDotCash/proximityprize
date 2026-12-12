@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · The weight-ten comparison has little slack
+
+For the [Middle variant](nine-moment-half.md#ordinary-comparisons)
+at degrees $(9,10,2,27)$ with slope $9/26$, the raw surplus after loss
+is $30396211859690088380030962622$ at 723,074,696 agreements and
+$-57625713727122304229152484396$ at 723,074,695. The same comparison
+therefore cannot extend unchanged to 723,060,000. This is a limitation
+of one choice of parameters. It gives no list violating the bound.
+
 ## 2026-12-12 · Two regular factors at the same witness
 
 In [the half-rate division argument](mca-pooled-degrees.md), replacing
