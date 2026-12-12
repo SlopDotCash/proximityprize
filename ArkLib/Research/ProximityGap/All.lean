@@ -781,6 +781,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaQuotientBudget
 import ArkLib.Research.ProximityGap.Frontier.McaSecantList
 import ArkLib.Research.ProximityGap.Frontier.McaSeparant
 import ArkLib.Research.ProximityGap.Frontier.McaSeventeenIncidence
+import ArkLib.Research.ProximityGap.Frontier.McaSharedClip
 import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
 import ArkLib.Research.ProximityGap.Frontier.McaTangentRank
 import ArkLib.Research.ProximityGap.Frontier.McaThirdBudget
@@ -865,6 +866,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyAffineCollisions
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffinePoles
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineSecondMoment
+import ArkLib.Research.ProximityGap.Frontier.PaleyAgreementTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyAllGenusMellinJacobi
 import ArkLib.Research.ProximityGap.Frontier.PaleyAnchoredMellin
 import ArkLib.Research.ProximityGap.Frontier.PaleyBalancedLimit

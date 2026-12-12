@@ -36,7 +36,7 @@ def tri(x):
     return x * (x + 1) // 2
 
 
-def uniform(T, *, positive=True):
+def uniform(T, *, positive=True, A=A):
     """Strict source minus n times the local image bound, with the tilt."""
     m, W, L, H = T
     V = (m * A - 1) // D
@@ -125,7 +125,7 @@ def points(h, v, w, l):
     )
 
 
-def corners(P, S):
+def corners(P, S, *, g=g):
     def debit(h, v, w, a):
         amount = g * sum(
             points(*(u - i * x for u, x in zip(P, (h, v, w, a))))
@@ -200,7 +200,7 @@ def mixed(erased):
     return {k: int(q) for k, q in ans.items() if q}
 
 
-def supporting_plane(P0, S):
+def supporting_plane(P0, S, *, g=g):
     """Find the least tested integer slope covering all remaining cap chambers."""
     U = tuple(x + y for x, y in zip(P0, (4, 5, 3, 1)))
     vol = P(*U)
@@ -271,7 +271,7 @@ P1 = (162000, 460, 124, 61)
 P2 = (75000, 235, 77, 38)
 
 
-def charges(profiles, pay):
+def charges(profiles, pay, *, A=A):
     h, v, w, _ = P0
     d1 = 3 * w * (h * (2 * v - w) - v * v) + w**3
     d0 = 2 * h * v - v * v
@@ -313,9 +313,12 @@ def polyvolume(H, V, W, L, F):
     return total // 4
 
 
-def volsum(C, h, v, w, a, *, replay=False):
+def volsum(C, h, v, w, a, *, replay=False, A=A, mu=None):
     """Sum at the minimal possible five degrees for this triple."""
     H, V, W, L = C
+    if mu is None:
+        mu = v
+    assert v <= mu <= v + 2 * w
     m = late[0]
     F = 3 * V - 2 * m
     z = 6 * D
@@ -326,7 +329,7 @@ def volsum(C, h, v, w, a, *, replay=False):
             (V + 4 - i * v) * z - (i - 1) * (A - D) * 6,
             (W + 3 - i * w) * z,
             (L + 1 - i * a) * z,
-            (F + 7 - i * v) * z,
+            (F + 7 - i * mu) * z,
         )
 
     def knots(i):

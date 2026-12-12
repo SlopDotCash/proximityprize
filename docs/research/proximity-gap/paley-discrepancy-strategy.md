@@ -328,6 +328,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [A square basis](paley-mask-basis.md) is available simultaneously for sign products and negative-entry indicators. Its supports use initial intervals of almost equal length on most of the chosen size-$k$ masks. An added block of vanishing relative size can carry the basis and contribute exactly zero to the bias.
 
+### 46. Compare the agreement sets of two rows
+
+**Proposal.** The half-sum and half-difference of two rows are signed indicators. Apply the prefix estimates to those supports, then average over a third row. Large average Gram correlations should force enough three-row volume to conflict with concentration in the top singular value.
+
+**Outcome.** [The normalized fourth trace](paley-agreement-trace.md) is at most $0.638+o(1)$ when the rectangle has area asymptotically at least $p$ and both sides grow. Near the square root this gives an upper proportion $0.7285+o(1)$ for the singular minors at graph primes. These coupled tests still allow constant signs below area $(p-1)/2$.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
