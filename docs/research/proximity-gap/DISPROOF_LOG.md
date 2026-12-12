@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Adjacent tests on the finite Taylor graph
+
+* At eighth rate the [fixed primary comparison](finite-taylor-graph.md#eighth-rate-certificate)
+  has margin $1974$ at $310731422$ agreements and $-353$ one step below.
+* At sixteenth rate the [late quotient](finite-sixteenth.md#interpolation-and-deletion)
+  for $(52,28,4)$ has margin $-1839284692054880414191919080050$ at
+  $204311001$ agreements. These failures concern particular supports.
+  They leave open both the exact list size and changes of support.
+
 ## 2026-12-12 · Cubic variation in Grand list decoding
 
 * **The extra order fails at contact eleven.** At the origin both
