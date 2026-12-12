@@ -21,6 +21,29 @@ def is_internal_module(name: str) -> bool:
     """Whether `name` is the root ArkLib module or one of its submodules."""
     return name == 'ArkLib' or name.startswith('ArkLib.')
 
+def module_components(name: str) -> List[str]:
+    """Components of a module name, splitting on dots outside guillemets.
+
+    A quoted component may itself contain dots (`ArkLib.«Data.Science».Foo`
+    has three components, the middle one `«Data.Science»`), so a plain
+    `split('.')` invents components that are not in the name.
+    """
+    parts = []
+    current = []
+    in_quoted = False
+    for char in name:
+        if char == '«':
+            in_quoted = True
+        elif char == '»':
+            in_quoted = False
+        if char == '.' and not in_quoted:
+            parts.append(''.join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append(''.join(current))
+    return parts
+
 def find_lean_files(root_dir: str) -> List[str]:
     """Find all .lean files in the given directory."""
     lean_files = []
@@ -365,7 +388,7 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
         top_level = defaultdict(list)
         for module in all_modules:
             if module.startswith('ArkLib.'):
-                parts = module.split('.')
+                parts = module_components(module)
                 if len(parts) >= 3:
                     top_level[parts[1]].append(module)
 
