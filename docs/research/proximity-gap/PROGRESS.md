@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Plane curves and quarter-rate degree splits.**
+A [plane curve through bad labels and message values](mca-plane-population.md)
+either admits a derivative cut or comes from a family of polynomials.
+For equations quadratic in the value, the discriminant also bounds
+how many labels make a polynomial square. Separately, the [quarter-rate
+comparison](mca-quarter-slopes.md) gains 145,000 errors at length
+$2^{30}$, through **587,941,824** on injective grids over primes at
+least the BLS scalar prime at every positive width and tolerance
+$2^{-128}$. Both proofs are written, with exact computational checks.
+
 **2026-12-12 · Grand list bounds using two multiplicities.**
 The [half-rate written proof](mixed-half.md) raises the first
 failure floor to **350,468,087** for injective grids of length
