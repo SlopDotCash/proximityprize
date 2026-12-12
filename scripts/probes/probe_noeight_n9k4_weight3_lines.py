@@ -403,6 +403,14 @@ if __name__ == "__main__":
         help="nine distinct exponent indices in the order-sixteen F_17 domain",
     )
     args = parser.parse_args()
+    if args.samples < 1 or args.batch_size < 1:
+        parser.error("--samples and --batch-size must be positive")
+    if args.seed < 0:
+        parser.error("--seed must be non-negative")
+    if (len(set(args.domain_indices)) != N
+            or any(i < 0 or i >= P - 1 for i in args.domain_indices)):
+        parser.error("--domain-indices must be nine distinct exponents "
+                     "in 0..15")
     raise SystemExit(
         0
         if run(args.samples, args.batch_size, args.seed, args.domain_indices)
