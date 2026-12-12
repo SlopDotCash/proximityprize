@@ -1,5 +1,44 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Reusing a tangent degree at distinct roots
+
+A fixed direction can occur in several different fibres of a moving
+space. Charging a single allowance for all its appearances in the
+individual root count lacks justification, since those are different
+specializations. [Polynomial frames](moving-conormals.md) instead
+charge the degree of a nonzero coefficient in the normal directions.
+[Varying the nodes](moving-secants.md) improves the excluded orders
+further. At quarter rate a separate polynomial rank estimate has
+floor $-332$ in the critical linear interval. The [exact local
+ranks](grade-refund-quarter.md) give $11$.
+
+## 2026-12-12 · Extending the four-value test by one more fiber
+
+The [tangent test](half-branch-escape.md) has two free choices of index
+over five target values. Charging both at index two gains at most
+$d-1$ orders, while the fifth target has already added $d$ to the
+degree. More generally the accompanying probe gives five integer
+fiber profiles that spend the full ramification budget and pass all
+the prescribed-index tests on subsets of three to five values.
+This refutes the deduction from the counts alone. It does not
+construct a cover with those profiles.
+## 2026-12-12 · Pricing excluded monomials
+
+For the degree-24 quadratic at 474,081,489 quarter-rate agreements,
+the width bound without a grade adjustment fails at grade 65 and
+contact 14 with normalized floor $-1831$. Counting the powers
+excluded by the [actual grade](grade-refund-quarter.md)
+raises the floor to $911$. One agreement lower, the primary
+comparison already fails for the chosen support.
+
+## 2026-12-12 · Reusing the lower-rate schedules one agreement lower
+
+The [eighth-rate comparison](hermite-eighth.md) fails at contacts
+15 and 16 when the agreement count is reduced to 310,672,158.
+At 204,297,459 the [sixteenth-rate comparison](hermite-sixteenth.md)
+has a negative margin at grade 21. Both failures concern fixed choices
+of support and prices. Neither gives an overflowing list.
+
 ## 2026-12-12 · Removing the third-derivative contribution
 
 At 474,096,500 quarter-rate agreements the uncredited cubic comparison

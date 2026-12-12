@@ -1,5 +1,54 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Moving spaces in list interpolation.**
+The [secant proof](moving-secants.md) excludes simultaneous contact
+equations of every multiplicity through orders 51, 90, 126 and 279
+on explicit words on the dyadic sponsor grid. Lean checks the final
+elimination and cutoff arithmetic given the geometric inputs.
+[Counting the actual list on fibres](fibre-difference-rank.md)
+forces rank at least two on 44 of 128 fibres for BLS half-rate
+overflow at 549,453,955 agreements. For all injective grids
+at $p\ge P_{\rm BLS}$ and positive width, the written first-failure
+floors increase to [599,660,971 at quarter](grade-refund-quarter.md)
+and [763,069,667 at eighth](hermite-eighth.md).
+The exact crossings remain open.
+
+**2026-12-12 · Exact sizes and a limit on reallocating sites.**
+The [quarter-rate selections](quarter-locator-reweighting.md) give
+1,074,017,513 and 2,147,714,487 distinct words at the same error
+counts. Both minimum gains are optimal even after redistributing
+sites and keeping any over-budget subfamily of those selections.
+The new counts use all triple and quadruple overlaps. The
+[Lean argument](../../../ArkLib/Research/ProximityGap/Frontier/QuarterExactUnion.lean)
+checks the identities and allocation bound given the finite census
+and exclusivity assumptions. The full list thresholds remain open.
+
+**2026-12-12 · Ramification outside four target values.**
+At the first-prime half-rate successor, every required triangle pencil
+has [at least five branch values](half-branch-escape.md). At least
+25,565,277 units of ramification lie outside any four values, and
+their fibers contain at least 156,587,343 unramified sites. The proof
+is written with Lean checks of coefficient and counting steps.
+The case of many distinct branch values remains open.
+
+**2026-12-12 · A degree-24 comparison at quarter rate.**
+Counting the [omitted ordinate powers](grade-refund-quarter.md)
+raises the written first-failure lower bound to 599,660,336
+at $n=2^{30}$ over any injective prime-field grid with
+$p\ge P_{\rm BLS}$ and positive width. The exact verifier covers
+49 grades, 37 contact values, 87,828 cofactor checks and 670
+population cases. The crossing and complete Lean proof remain open.
+
+**2026-12-12 · Two more Hermite list bounds.**
+At length $2^{30}$ and prime $p\ge P_{\rm BLS}$, arbitrary injective
+grids and positive widths, the written first-failure floors rise to
+[763,069,666 at eighth](hermite-eighth.md) and
+[869,444,365 at sixteenth](hermite-sixteenth.md).
+The direct verifiers check 2,573 and 9,516 terminal cases respectively.
+The multiplicities on trajectories away from the removed factors
+survive without dividing the local order estimate by those factors.
+Neither exact crossing has been established.
+
 **2026-12-12 · Short progressions at more offsets.**
 A [character on principal units](paley-principal-units.md) removes
 the denominator loss from the conditional Paley operator estimate.

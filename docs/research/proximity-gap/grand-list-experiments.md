@@ -30,7 +30,13 @@ lowers both minimum budgets.
 [Hermite trajectory rank](hermite-trajectory-rank.md) controls the degrees
 of independent equations that retain contact at every site. The
 [kernel obstruction](kernel-slicing.md) limits the reach of this method
-at low derivative order. [Higher anchor moments](higher-anchor-moments.md)
+at low derivative order. The [tangent frame](normal-frame.md) treats
+the half-rate phase-one word through order 40. [Dividing out the
+hits](moving-conormals.md) and [varying interpolation nodes](moving-secants.md)
+exclude all supports through orders 51, 90, 126 and 279 on suitable
+words. A separate [fibre rank bound](fibre-difference-rank.md) counts
+actual solutions when enough projections have low rank.
+[Higher anchor moments](higher-anchor-moments.md)
 give a separate necessary condition for a list exceeding the budget.
 
 The [December 12 review](december-list-transfer.md) separates the
@@ -157,9 +163,9 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
 | 1/2 | 350,571,825 | 524,287,967 |
-| 1/4 | 599,645,325 | 794,820,609 |
-| 1/8 | 763,069,245 | 931,135,489 |
-| 1/16 | 869,444,254 | 1,002,438,657 |
+| 1/4 | 599,660,971 | 794,820,609 |
+| 1/8 | 763,069,667 | 931,135,489 |
+| 1/16 | 869,444,365 | 1,002,438,657 |
 
 The [length bands](trace-bands.md) have Lean proofs for the local
 polynomial blocks. [Trace reconstruction](trace-half.md) gives an
@@ -191,7 +197,9 @@ controls two multiplicities and a [fixed set](vertical-half.md) forces a
 common factor in the site variable.
 The [population estimate](tight-quadratics.md) for solutions nearly
 exhausting their contact allowance and [the linear-factor estimate](linear-hit-moment.md)
-are separate. At quarter rate [third-derivative orders](priced-quarter.md) handle 46
+are separate. At quarter rate a [grade-specific count](grade-refund-quarter.md)
+recovers width in the degree-24 quadratic. The earlier
+[third-derivative orders](priced-quarter.md) handle 46
 terminal triples. The [base-point correction](base-point-quarter.md) reduces
 the Hankel charge. A [cubic denominator](twenty-nine-quarter.md) in a
 fourth differential invariant allows primary multiplicity 29. The
@@ -208,7 +216,9 @@ direct count at low graded degree. The [shifted](shifted-quarter.md) and
 [weighted discriminant](weighted-quarter.md) estimates handle
 weights twelve and thirteen. [Reciprocal series](reciprocal-top.md) describe the local
 column relations in every order.
-At [eighth rate](refined-eighth.md) the initial site order depends
+The [eighth-rate Hermite proof](hermite-eighth.md) uses multiplicity
+31 on the trajectories outside the common factors.
+In the [previous calculation](refined-eighth.md) the initial site order depends
 on contact. The [earlier stopped comparisons](stopped-eighth.md)
 preserve the cap on positive factors. In the [prior calculation](final-eighth.md)
 a separate bound on reducible
@@ -216,7 +226,9 @@ cubics leaves room for a larger support in the [last quotient](decreasing-cap.md
 The [strict graph calculation](strict-graph.md) supplies the small-degree case.
 The [occupied-site inequality](occupied-sites.md) bounds the population
 of a single equation under additional hypotheses on its separant.
-At [sixteenth rate](dual-sixteenth.md), four remaining equations use
+The [sixteenth-rate Hermite proof](hermite-sixteenth.md) chooses the
+shift separately for each retained factor. In the [prior bound](dual-sixteenth.md),
+four remaining equations use
 contact-dependent orders and the derivative discount. A [last-slot
 degree cap](retained-sixteenth.md) controls two earlier quartics. In the [earlier proof](graph-sixteenth.md)
 two quartic equations
