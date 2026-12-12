@@ -8,6 +8,11 @@ Verifies:
 3. Complete 16-state fixed-point excess check for even nonscalar reflections.
 4. Odd/even nonscalar reflection slack polytopes and J'(w) = -w antipode collision cap.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 N = 2**30
 D = 2**27 - 1
 BUDGET = 2 * N
