@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Single factors in Grand MCA.**
+[Individual intersections and a quadratic separant](mca-separant.md)
+raise the written eighth- and sixteenth-rate first-failure bounds
+to **751,231,825** and **859,141,825** for primes at least the BLS
+scalar prime. Lean checks the scaled derivative identity and the
+independence argument for the new graph. Its degree estimate and
+the final application remain written.
+
 **2026-12-12 · Half-rate Grand MCA.**
 [Clipping the residual monomials](mca-clipped-volume.md) gives a written
 first-failure lower bound of **341,935,319** on every injective grid of
