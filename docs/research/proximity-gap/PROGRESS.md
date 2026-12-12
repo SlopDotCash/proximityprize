@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate Grand MCA.**
+[Clipping the residual monomials](mca-clipped-volume.md) gives a written
+first-failure lower bound of **341,935,319** on every injective grid of
+length $2^{30}$ over primes at least the BLS scalar prime. The verifier
+covers 1,375,550 triples and integrates the 330 remaining cases. Lean
+checks the local replacement counts and several arithmetic steps.
+
 **2026-12-12 · Degrees of auxiliary intersections for Grand MCA.**
 [Two Hilbert differences and a smaller index-five chart](mca-hilbert-cuts.md)
 raise the written first-failure bounds at quarter, eighth and sixteenth
