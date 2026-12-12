@@ -32,6 +32,13 @@ retracted the stronger eventual-threshold interpretation. G209 supplies the axio
 lower half; G210 proves the exact per-prime equality certificate.
 """
 
+
+def require(condition, detail):
+    """Certificate checks must survive python -O and PYTHONOPTIMIZE."""
+    if not condition:
+        raise AssertionError(detail)
+
+
 def min_sumsq(total, tmax):
     """Exact min of Σk² over partitions of `total` into t ≤ tmax positive parts."""
     best = None; bestpart = None
@@ -46,7 +53,7 @@ def min_sumsq(total, tmax):
 
 
 def check(n):
-    assert n >= 2 and n % 2 == 0
+    require(n >= 2 and n % 2 == 0, f"n must be even and at least 2, got {n}")
     m = n // 2
     total = n - 1
     s, part = min_sumsq(total, m)
@@ -64,7 +71,7 @@ def check(n):
                 witness_tight=wit_ok, tail2=tail2, tail2_target=n * n * target)
 
 
-if __name__ == "__main__":
+def main():
     print("k^2 >= 3k-2 pointwise (equality iff k in {1,2}):")
     for k in range(1, 7):
         print(f"  k={k}: k^2-(3k-2) = {k*k-(3*k-2)}  {'(equality)' if k*k==3*k-2 else ''}")
@@ -80,8 +87,13 @@ if __name__ == "__main__":
     print()
     # a couple of non-flat partitions to confirm the bound is a genuine floor (strict when non-flat)
     for n, ks in [(16, [8, 2, 1, 1, 1, 1, 1]), (32, [15, 5, 3, 3, 2, 1, 1, 1])]:
-        assert sum(ks) == n - 1 and len(ks) <= n // 2
+        require(sum(ks) == n - 1 and len(ks) <= n // 2, (n, ks))
         ss = sum(k * k for k in ks)
         print(f"non-flat n={n} ks(len={len(ks)},sum={sum(ks)}): Σk²={ss} >= 2n-3={2*n-3} : {ss >= 2*n-3}")
     print()
     print("ALL PASS" if allok else "FAIL")
+    return 0 if allok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
