@@ -40,7 +40,7 @@ def boundary (n q m B : ℕ) : Boundary n :=
   if q ^ m ≤ B then none else some ⟨n - n / (B + 1), Nat.lt_succ_of_le (Nat.sub_le ..)⟩
 
 /-- The dimension-one RS code interleaved at width m. -/
-abbrev words (D : I ↪ F) (m : ℕ) : Set (I → Fin m → F) :=
+noncomputable abbrev words (D : I ↪ F) (m : ℕ) : Set (I → Fin m → F) :=
   interleavedCodeSet (κ := Fin m) (ReedSolomon.code D 1 : Set (I → F))
 
 private theorem packing_lower (D : I ↪ F) (m t L : ℕ) (alphabet : L ≤ Fintype.card F ^ m)

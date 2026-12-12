@@ -40,6 +40,7 @@ namespace ProximityGap
 open scoped NNReal ENNReal
 open ListDecodable
 
+set_option maxRecDepth 4096 in
 /-- **Concrete Johnson-radius two-sided pin (rate `1/16`).** For `RS[F, α, 16]` on a size-`256`
 domain, `m = 1`, `ε* = 2^{-128}`, over any field with `256·2^128 ≤ |F|`, the list-decoding lattice
 is nonempty and its threshold satisfies `192 ≤ δ*-index ≤ 240` — i.e. `δ*` is trapped in
@@ -100,9 +101,7 @@ theorem rs_ld_threshold_johnson_pin_rate16
       (ε_star := (1 : ℝ≥0) / 2 ^ 128)
       (by
         rw [one_div]
-        exact inv_lt_one_of_one_lt₀ (by
-          calc (1 : ℝ≥0) < 2 := by norm_num
-            _ ≤ 2 ^ 128 := le_self_pow₀ (by norm_num) (by norm_num)))
+        exact inv_lt_one_of_one_lt₀ (one_lt_pow₀ one_lt_two (by norm_num)))
       ⟨192, hmem⟩
     rw [Fintype.card_fin] at hup
     exact le_trans hup (by norm_num)

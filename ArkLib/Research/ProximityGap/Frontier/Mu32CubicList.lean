@@ -164,7 +164,7 @@ theorem four_le_list_of_coordinates (D : Fin 32 ↪ F) {z : F} (hz : IsPrimitive
         rw [eval_comp, eval_mul, eval_C, eval_X, he j, ← mul_assoc, Units.inv_mul, one_mul]
     refine mem_closeCodewordsRel_iff.mpr ⟨hmem, ?_⟩
     change (relHammingDist (y ∘ e) ((fun j => (f i).eval (site z j)) ∘ e) : ℝ) ≤ _
-    rw [ProximityGap.relHammingDist_comp_equiv e y (fun j => (f i).eval (site z j))]
+    rw [Code.relHammingDist_comp_equiv e y (fun j => (f i).eval (site z j))]
     have hh := relHammingDist_le_one_sub_div_of_le_agree (ha i)
     norm_num at hh ⊢
     exact hh

@@ -51,7 +51,7 @@ open Polynomial
 
 namespace ArkLib.Lattices.CyclotomicModulus
 
-variable {q : ℕ} [NeZero q] [Fact (Nat.Prime q)] [BEq (ZMod q)] [LawfulBEq (ZMod q)] (α : ℕ)
+variable {q : ℕ} [Fact (Nat.Prime q)] [BEq (ZMod q)] [LawfulBEq (ZMod q)] (α : ℕ)
 
 /-- The power-of-two ("Hachi") cyclotomic modulus `X^{2^α}+1` over `ZMod q`. -/
 local notation "Φ" => (powTwoCyclotomic (R := ZMod q) α)
@@ -64,13 +64,12 @@ The proof of the Micciancio/Young product bound reduces, via the `toPoly` bridge
 `X^n + 1`, lift it to a bound over the *centered* (`valMinAbs`) integer representatives,
 and then run the [Mic07, Lemma 2] double-counting argument. -/
 
-omit [NeZero q] in
 /-- The Mathlib polynomial underlying the power-of-two modulus is `X^{2^α} + 1`. -/
 theorem powTwo_toPoly :
     (Φ).φ.toPoly = (Polynomial.X : (ZMod q)[X]) ^ (2 ^ α) + 1 := by
   change (CompPoly.CPolynomial.X ^ (2 ^ α) + 1 : CompPoly.CPolynomial (ZMod q)).toPoly = _
   rw [CompPoly.CPolynomial.toPoly_add, CompPoly.CPolynomial.toPoly_pow,
-    CompPoly.CPolynomial.toPoly_X, CompPoly.CPolynomial.toPoly_one]
+    CompPoly.CPolynomial.X_toPoly, CompPoly.CPolynomial.toPoly_one]
 
 /-- The Mathlib degree of the power-of-two modulus is `2^α`. -/
 theorem powTwo_toPoly_natDegree : (Φ).φ.toPoly.natDegree = 2 ^ α := by
@@ -124,9 +123,9 @@ theorem coeff_modByMonic_X_pow_add_one {S : Type*} [CommRing S] [Nontrivial S] {
   have hgQ : g * Q = (Polynomial.X : S[X]) ^ n * Q + Q := by rw [hg]; ring
   -- `(X^n * Q).coeff` behaviour at the two relevant indices.
   have hk1 : ((Polynomial.X : S[X]) ^ n * Q).coeff k = 0 := by
-    rw [Polynomial.coeff_X_pow_mul', if_neg (by omega)]
+    rw [Polynomial.coeff_X_pow_mul', ite_eq_right (by omega)]
   have hk2 : ((Polynomial.X : S[X]) ^ n * Q).coeff (n + k) = Q.coeff k := by
-    rw [Polynomial.coeff_X_pow_mul', if_pos (by omega)]; congr 1; omega
+    rw [Polynomial.coeff_X_pow_mul', ite_eq_left (by omega)]; congr 1; omega
   have hQk2 : Q.coeff (n + k) = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
   have hrem : (f %ₘ g).coeff (n + k) = 0 := by
     apply Polynomial.coeff_eq_zero_of_degree_lt
@@ -148,7 +147,7 @@ which is the [Mic07] double-counting that turns the per-coefficient Cauchy–Sch
 global product bound. -/
 def negIdx (n k i : ℕ) : ℕ := (n + k - i) % n
 
-omit [NeZero q] [Fact (Nat.Prime q)] [BEq (ZMod q)] [LawfulBEq (ZMod q)] in
+omit [Fact (Nat.Prime q)] [BEq (ZMod q)] [LawfulBEq (ZMod q)] in
 /-- For `k < n` and `i < n`, the negacyclic index lands in `range n`. -/
 theorem negIdx_lt {n k i : ℕ} (hn : 0 < n) : negIdx n k i < n := Nat.mod_lt _ hn
 
@@ -299,8 +298,8 @@ theorem mul_coeff_valMinAbs_le (d w : Rq Φ) {k : ℕ} (hk : k < 2 ^ α) :
         refine Finset.sum_congr rfl (fun i hi => ?_)
         have hi' : i < n := Finset.mem_range.mp hi
         rcases le_or_gt i k with h | h
-        · rw [if_pos h, abs_mul, negIdx_of_le hk h]
-        · rw [if_neg (by omega), abs_neg, abs_mul, negIdx_of_gt hi' h]
+        · rw [ite_eq_left h, abs_mul, negIdx_of_le hk h]
+        · rw [ite_eq_right (by omega), abs_neg, abs_mul, negIdx_of_gt hi' h]
     _ = ∑ i ∈ Finset.range n,
           ((d.1.coeff i).valMinAbs.natAbs : ℤ) *
             ((w.1.coeff (negIdx n k i)).valMinAbs.natAbs : ℤ) := by

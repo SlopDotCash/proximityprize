@@ -88,8 +88,8 @@ theorem sum_append_eq_pattern {m r : ℕ} (a b : Fin r → ℕ)
     (∑ i : Fin (r + r), monomF m (Fin.append a (fun j => mshift m (b j)) i))
       = patternPolyG m a b := by
   rw [Fin.sum_univ_add]
-  unfold patternPolyG
-  congr 1
+  rw [patternPolyG, sub_eq_add_neg]
+  apply congrArg₂ (· + ·)
   · exact Finset.sum_congr rfl (fun i _ => by rw [Fin.append_left])
   · rw [← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl (fun j _ => ?_)
