@@ -296,7 +296,7 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Proposal.** At equality in the rank-one degree bound, the two interpolation polynomials are pure powers of opposite locators. Their next coefficients should constrain one another.
 
-**Outcome.** [The centered coefficients](paley-rank-one-equality.md) force simultaneous congruences. In the quadratic case, when both projective sets have size at least four, the sole exceptional sizes are six and eight at $p=73$. In every fixed character order equality fails at all sufficiently large primes. The argument needs exact cancellation at the initial coefficients.
+**Outcome.** [The centered coefficients](paley-rank-one-equality.md) force simultaneous congruences. In the quadratic case, when both projective sets have size at least four, the sole exceptional sizes are six and eight at $p=73$. The Hessian quotient gives another constraint. Across all character orders there are only three exceptional parameter tuples, at $p=41,61,73$. The argument needs exact cancellation at the initial coefficients.
 
 ### 42. Keep every column and control many powers of its weight
 
