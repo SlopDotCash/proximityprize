@@ -211,10 +211,11 @@ def main() -> None:
     table = load_table(args.table) or empty_table()
     built = parse_logs(args.logs)
     updated = update_table(table, built, args.commit, args.root)
+    recorded = sum(1 for module in built if module in updated["modules"])
     args.table.parent.mkdir(parents=True, exist_ok=True)
     args.table.write_text(json.dumps(updated, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(
-        f"Recorded {len(built)} rebuilt modules; table covers {len(updated['modules'])} modules, "
+        f"Recorded {recorded} rebuilt modules; table covers {len(updated['modules'])} modules, "
         f"{total_seconds(updated):.0f}s of compile time."
     )
 
