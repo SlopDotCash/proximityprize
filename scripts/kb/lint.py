@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from urllib.parse import urlsplit, urlunsplit
 
 from common import (
@@ -882,7 +882,18 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
         source_metadata = frontmatter.get("source_metadata")
         if source_metadata:
             resolved = (paper_path.parent / source_metadata).resolve()
-            if not source_metadata_ok(resolved):
+            if Path(source_metadata).is_absolute() or (
+                PureWindowsPath(source_metadata).is_absolute()
+            ):
+                # An absolute path names the author's own checkout: it
+                # resolves (and linted clean) only on that machine and
+                # breaks in every other clone. Scaffold writes the
+                # repo-relative spelling, so require that.
+                errors.append(
+                    f"source_metadata in {paper_path.relative_to(REPO_ROOT)} "
+                    f"must be a relative path: {source_metadata}"
+                )
+            elif not source_metadata_ok(resolved):
                 errors.append(
                     f"Missing source_metadata target in {paper_path.relative_to(REPO_ROOT)}: {source_metadata}"
                 )
