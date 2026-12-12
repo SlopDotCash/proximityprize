@@ -40,7 +40,10 @@ def build_paper_template(key: str, entry: dict[str, object]) -> str:
     title = str(entry.get("title", ""))
     year = str(entry.get("year", ""))
     url = str(entry.get("url", ""))
-    canonical_url_line = f"canonical_url: {url}\n" if url else ""
+    # Quote like title/year: a URL containing " #" would read back
+    # truncated at the YAML comment, and ": " is invalid plain YAML
+    # (lint_plain_yaml_scalars rejects the scaffolded page).
+    canonical_url_line = f"canonical_url: {yaml_quote(url)}\n" if url else ""
     return (
         "---\n"
         "kind: paper\n"
@@ -82,7 +85,7 @@ def build_metadata_template(key: str, entry: dict[str, object]) -> str:
         "source_kind: bibliography-only",
     ]
     if url:
-        lines.append(f"canonical_url: {url}")
+        lines.append(f"canonical_url: {yaml_quote(url)}")
     lines.extend(
         [
             "committed_artifacts: []",
