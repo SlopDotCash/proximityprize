@@ -547,6 +547,9 @@ def without_fenced_blocks(text: str) -> str:
     """
     visible: list[str] = []
     fence: tuple[str, int] | None = None
+    # Raw HTML block state: "" ends at a blank line (CommonMark type 6),
+    # a tag name ends at its closing tag (script/pre/style/textarea).
+    html_block: str | None = None
     in_html_comment = False
     code_span_run = 0
     in_indented_code = False
@@ -556,6 +559,32 @@ def without_fenced_blocks(text: str) -> str:
         kept_seed = ""
         was_blank = previous_blank
         previous_blank = not line.strip()
+        if html_block is not None and fence is None:
+            # Inside a raw HTML block a heading-shaped line is literal
+            # HTML text, not a rendered section heading.
+            if html_block == "" and not line.strip():
+                html_block = None
+                visible.append(line)
+            elif html_block and f"</{html_block}>" in line.lower():
+                html_block = None
+            continue
+        if fence is None and not in_html_comment and not code_span_run:
+            html_start = re.match(
+                r" {0,3}</?(script|pre|style|textarea|address|article|aside|"
+                r"base|basefont|blockquote|body|caption|center|col|colgroup|"
+                r"dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|"
+                r"footer|form|frame|frameset|h[1-6]|head|header|hr|html|"
+                r"iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|"
+                r"optgroup|option|p|param|search|section|summary|table|tbody|"
+                r"td|tfoot|th|thead|title|tr|track|ul)(?:[ \t>]|/>|$)",
+                line, re.IGNORECASE)
+            if html_start:
+                tag = html_start.group(1).lower()
+                html_block = tag if tag in {
+                    "script", "pre", "style", "textarea"} else ""
+                if html_block and f"</{html_block}>" in line.lower():
+                    html_block = None
+                continue
         if fence is None and code_span_run:
             # Inside a code span opened on an earlier line: a `<!--`
             # here is literal text. A blank line ends the paragraph (and
@@ -586,7 +615,14 @@ def without_fenced_blocks(text: str) -> str:
             indent_columns = len(
                 line[: len(line) - len(line.lstrip(" \t"))].expandtabs(4)
             )
-            if in_indented_code or (indent_columns >= 4 and was_blank):
+            # A heading, thematic break, setext underline or fence line
+            # also ends any paragraph, so indented code may follow it
+            # with no blank line between.
+            previous_line = lines[line_index - 1] if line_index else ""
+            after_block = was_blank or bool(re.match(
+                r" {0,3}(?:#{1,6}(?:[ \t]|$)|(?:[-*_][ \t]*){3,}$|"
+                r"=+\s*$|`{3,}|~{3,})", previous_line))
+            if in_indented_code or (indent_columns >= 4 and after_block):
                 if not line.strip() or indent_columns >= 4:
                     in_indented_code = True
                     visible.append(line)
