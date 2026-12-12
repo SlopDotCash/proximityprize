@@ -155,7 +155,7 @@ of coordinates, as detailed below.
 In the complete and missing-edge patterns take
 \(A'=[a]A/[b]\), \(B'=\kappa[c]B/[d]\) for \(G\).
 The last two factors \(A'-B'\) and \(A'-R^{-1}B'\) equal
-\([a](A-RB)/[b]\) and \([a](A-B)/[b]\), respectively.
+\([a] (A-RB)/[b]\) and \([a] (A-B)/[b]\), respectively.
 Thus the same table applies with \([a],[c]\) replacing
 \([b],[d]\) in the denominator and the private classes 2 and 3
 exchanged. In the triple case take \(A'=A\) and
