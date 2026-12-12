@@ -88,6 +88,11 @@ def normalize_name(name: str) -> str:
     return ".".join(parts)
 
 
+def name_components(name: str | None) -> list[str]:
+    """Split nonquoted dots and give an anonymous section a single frame."""
+    return [match.group(0) for match in _NAME_COMPONENT.finditer(name or "")] or [""]
+
+
 @dataclass
 class Command:
     start: int
@@ -133,6 +138,11 @@ def lexical_mask(text: str) -> tuple[str, list[tuple[int, int, str]]]:
                 raise ValueError(f"unclosed raw string at byte {start}")
             i = end + len(end_marker)
             hide(start, i)
+        elif text[i] == "«":
+            # Keep the component visible to the name parser, including any
+            # punctuation that would start a comment or string outside it.
+            end = text.find("»", i + 1)
+            i = end + 1 if end != -1 else i + 1
         elif text.startswith("--", i):
             end = text.find("\n", i)
             end = len(text) if end < 0 else end
@@ -245,6 +255,12 @@ def normalize_command(text: str) -> str:
         if i in hidden:
             whitespace = True
             i += 1
+        elif masked[i] == "«" and (end := text.find("»", i + 1)) != -1:
+            if whitespace and output:
+                output.append(" ")
+            output.append(text[i:end + 1])
+            whitespace = False
+            i = end + 1
         elif masked[i] == " " and text[i] not in " \t\r\n":
             # A masked non-comment run is a literal. Preserve it verbatim.
             end = i + 1
@@ -405,14 +421,14 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
         if kind == "namespace":
             # Lean permits both `end A.B` and `end B; end A` after
             # `namespace A.B`, so compound namespaces create nested scopes.
-            parts = (name or "").split(".")
+            parts = name_components(name)
             stack.extend((kind, normalize_name(part)) for part in parts)
             frames.extend([] for _ in parts)
         elif kind == "section":
             # A dotted section name opens nested scopes like a compound
             # namespace: `section Bar.Baz` is closed by `end Baz` then
             # `end Bar` (or `end Bar.Baz` at once).
-            parts = (name or "").split(".")
+            parts = name_components(name)
             stack.extend((kind, normalize_name(part)) for part in parts)
             frames.extend([] for _ in parts)
         elif kind == "mutual":
