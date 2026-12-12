@@ -1,5 +1,24 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Grand list decoding
+
+* **Seven words are not maximal at seven hits.** On the quarter-rate
+  order-sixteen code the centre from the second family in
+  [the eight-word construction](seven-cubic-agreements.md#the-construction)
+  has eight distinct cubics, including in characteristic zero. This
+  eliminates the proposed seven-word ceiling regardless of the
+  determinant count at the first centre.
+* **The eleven-neighbor ceiling fails.** The
+  [shortened quadratic search](quadratic-neighbors.md) finds twelve
+  neighbors at support mask 5396. All fifteen received values are
+  fixed in this case. Interpolation gives a total list of thirteen,
+  so the exception cannot support twenty-two words.
+* **Separate rank savings can overlap.** A 126-column example in
+  [the plane count check](plane-margin.md#a-check-on-the-direction-of-the-inequality)
+  shows why different choices of planes to delete from the same
+  evaluation problem cannot have their savings added. Only the
+  strongest bound for a given block is credited.
+
 ## 2026-12-12 · Grand MCA
 
 * **Even the sliced third-order rank bound can be strict.** At $(t,w,m,y)=(2,4,4,2)$ the [local block](mca-third-quotient.md#1-the-interpolation-and-its-rank) has six rows and six columns. The sliced bound returns six. The independent columns $v_1^2,v_1w_2,v_1z_3,w_2^2,uz_3$ span a five-dimensional image. In particular $uz_3$ supplies the missing term $BC$. But $(u-v_1)(w_2+z_3)+w_2^2$ maps to $C^2-BE-CE$, all of weight at least four, and vanishes in the block. Hence the actual rank is five.

@@ -343,3 +343,48 @@ looking at all the solutions together. High local contact at a
 missed site can still cost an actual zero of the leading coefficient.
 The [hit frequency proof](hit-miss-contact.md) forces many solutions
 to pay for those zeros by bounding the overlap of their agreement sets.
+
+## When a pair determines most of the received word
+
+The first seven-word list at quarter rate on sixteen sites made
+seven look plausible as the maximum at seven agreements. Fixing those
+particular centre values actually proves very little about the maximum.
+We should choose a pair with three shared hits, since the difference
+of the two messages is forced up to scale. We can subtract one and
+rescale all messages without losing even one hit. Eleven values are
+then fixed. A triangle of such pairs forces two split differences of
+the next word. Their common scale can be recovered from any one
+noncommon root, unless the differences are proportional.
+
+The search refuted the proposed maximum. The triple of exponents
+$0,1,8$ led to [eight words](seven-cubic-agreements.md). They admit
+short formulas in every admissible field, and give the first failing
+count in [Lean for four more budgets](../../../ArkLib/Research/ProximityGap/Frontier/CubicFourToSeven.lean).
+For an upper bound there was a real obstacle to the triangle argument.
+Nine abstract supports can have no edge in three triangles. A
+[graph check](cubic-graphs.md) shows that, if all choices of hits
+avoid that case, the actual sets must have size exactly seven. Some
+edge then sits in two triangles whose four words have no common
+hit. The two configurations suffice to test every potential nine-word
+counterexample in large characteristic.
+
+At six hits the same strategy loses too many sites. A different way
+to use the split difference is to first shorten on one hit and then
+fix one of the remaining quadratics. The neighbors sharing two hits
+use three residual values with a common ratio. When there are many
+such neighbors, the edges of their triangles give a dense multigraph.
+If we delete sites in an order preserving connectivity, then we can
+put them back without making a field-size guess at any step. This
+motivates the [quadratic neighbor test](quadratic-neighbors.md).
+
+## Production length
+
+The rank calculation at production length can lose equations even
+when no algebraic dependence has been found. An evaluation plane with
+too few points necessarily wastes some of the available monomials.
+Grouping it with a densely populated plane can conceal the loss.
+[Subdividing the surviving planes](plane-margin.md) saves enough rank
+for one, one, seven and nine further errors. The inequalities leave
+a wide gap to the production counterexamples. A sharper version of
+this calculation alone would still have to explain how the actual
+worst lists arise.

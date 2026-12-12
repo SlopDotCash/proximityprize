@@ -1,5 +1,40 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Improved production list bounds.** Using
+[degree constraints on surviving planes](plane-cap.md), the
+first failure is at least **349,248,331 / 597,595,818 /
+760,074,126 / 866,091,032** at the four rates for $n=2^{30}$ and
+prime $p\ge P_{\rm BLS}$. These bounds apply on arbitrary injective
+grids at every positive width. Lean checks terminal inequalities for
+the supplied inputs. The geometric and rank arguments remain external.
+
+**2026-12-12 · Exact three-hit line list.** At length 16 and rate
+$1/8$ the [three-hit maximum](three-line-agreements.md) is **35**
+at every positive width in characteristic zero or $p>2^{77}$. The
+computer-assisted proof includes an [exclusion of four ordinary-line
+stars](line-stars.md). The first failure is thirteen errors at budgets
+16 through 34 and fourteen errors at budgets 35 through 119.
+
+**2026-12-12 · Eight cubics and an adjacent prize boundary.** At
+$n=16,k=4$ the [seven-hit maximum](seven-cubic-agreements.md) is
+**eight** in characteristic zero or $p>2^{124}$ by a finite census.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/CubicFourToSeven.lean)
+proves first failure at nine errors for budgets four through seven
+in every admissible finite field and at every positive width.
+[Two quotient families](lifted-cubics.md) also give failure bounds on
+all grids of length $16s$ that are multiplicative cosets.
+At six agreements the [quadratic reduction](quadratic-neighbors.md)
+gives **21 to 56** in the large-characteristic range, leaving the
+exact first failure open for budgets 21 through 55.
+
+**2026-12-12 · Production list safety.** The
+[refinement by groups of planes](plane-margin.md) raises the first
+failing error counts to at least **349,248,287 / 597,595,805 /
+760,074,097 / 866,089,164** for $n=2^{30}$ on any injective grid
+over a prime field with $p\ge P_{\rm BLS}$. The geometric and rank
+arguments are written. Lean checks the four final budget computations
+at the supplied inputs.
+
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
 the [five-agreement maximum](five-cubic-agreements.md) is 273 in
 characteristic zero or $p>2^{124}$. All other centres outside the
@@ -326,6 +361,8 @@ At the second production prime and length $2^{30}$, the written lower bounds on 
 | Paley signs after changing chart | For a fixed rational test with a mixed odd factor whose zero set moves under projectivities, the mean fourth power of the normalized weighted sum over charts is $O(1/n+1/\sqrt p)$ at minimum input size $n$. The weights may depend on the chart. The original difference is invariant up to vertex signs. The proof is written, with a finite translated-array theorem in Lean. | [Proof and obstruction](paley-rational-amplification.md) · [Nonlinear maps and higher moments](paley-rational-families.md) · [Adaptive trace](../../../ArkLib/Research/ProximityGap/Frontier/PaleyAdaptiveTrace.lean) · [Translated arrays](../../../ArkLib/Research/ProximityGap/Frontier/PaleyTranslatedArrays.lean) |
 | Paley minors and extremal sets | At size $n\sim\sqrt p$ for $p\equiv1\bmod4$, the singular proportion is at most $0.738152+o(1)$. A clique of size $n\ge6$ satisfies $2n^2-n+10\le p$. For $p\equiv3\bmod4$ the singular proportion has a positive lower bound if $n/\sqrt p\to c>\sqrt2$. These are written deductions with selected Lean lemmas. | [Sorted responses](paley-prefix-operator.md) · [Residual jets](paley-clique-residual-jets.md) · [Odd coefficients](paley-clique-odd-jets.md) · [Last three cases](paley-clique-short-quotient.md) · [Tournament cuts](paley-tournament-cuts.md) |
 | Odd projections and quadratic residue codes | The written binary distance bound is $(d+1)^2\ge2p+2$ for prime lengths $p\equiv\pm1\bmod8$, with [equality exactly at $7,17,31,71$](paley-odd-equality.md). For linear quaternary codes at $p\equiv\pm3\bmod8$ the [sharpened bound](paley-different-colors.md) is $(d+1)^2\ge3p+3$ except at $3,5,13$. These give bounds for the local minimum degree of Paley graphs. | [Proof and finite checks](paley-local-degree.md) |
+| Paley bounds with one structured side and with two directions | One bounded-doubling side suffices at $mn\ge p^{5/8+\epsilon}$ with both sizes polynomial. Two length-$H$ progressions with no nonzero direction relation of height below $H$ give cancellation already at $H\ge p^{1/6+\epsilon}$ in the short range. Lean verifies the two slope inequalities. The bounds are written. | [Mixed slopes](paley-mixed-slopes.md) · [Optimized steps](paley-optimized-steps.md) |
+| Paley discrepancy by affine amplification | Two bounded-doubling sets in a common chart give cancellation for $mn\ge p^{1/2+\epsilon}$ with polynomial individual sizes. With only one such set an arbitrary partner is allowed for $m,n\ge p^{1/3-\kappa(K)}$. Lean checks the affine collision identity. The estimates are written. | [Affine amplification](paley-affine-amplification.md) |
 | Paley averaging and folded lists | Changing at most $p^{1/6}$ signs preserves the three pencil bounds and the surface estimate, even with adaptive scales. Some such changes give maximal scalar lists. This tests the estimates in isolation. Lean checks the line count. | [Sparse changes](paley-sparse-scales.md) |
 | Signed Paley discrepancy on projective surfaces | For fixed polynomial-size sets of sizes $m,n$, at most $p^{1+\xi}/\max(m,n)$ maps on any given bounded-degree surface have large discrepancy at the stated threshold. After most common inversions all nonzero difference shifts cancel. The identity still permits the original bias. Lean checks the walk lower bound and pole recovery. The incidence argument is written. | [Projective surfaces](paley-projective-surfaces.md) |
 | Paley pencils through a prescribed denominator | For a fixed source of polynomial size, almost every numerator works for all polynomial-size partners with a fixed source signing, and for all partners above $p^{1/4+\epsilon}$ with adaptive signs on both sides. Lean checks collision operator irreducibility. The geometric estimates are written. The linear map can be exceptional. | [Prescribed quadratic pencils](paley-prescribed-pencils.md) |
