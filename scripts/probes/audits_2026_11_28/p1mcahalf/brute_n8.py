@@ -2,7 +2,51 @@
 # on every injective domain over every field. Uses the syndrome/secant formulation:
 # z bad for (u0,u1) iff sigma0+z*sigma1 in <h_T> for some |T|=e with sigma1 notin <h_T>.
 import itertools, sys, random
-q = int(sys.argv[1]); mode = sys.argv[2] if len(sys.argv) > 2 else 'smooth'
+# The arithmetic below is field arithmetic mod q: a composite q has no
+# inverses for pow(a, q-2, q) to return, and 'smooth' needs an element
+# of order 8, i.e. 8 | q-1. Both used to crash (StopIteration / a
+# zero inverse) or, worse, enumerate over a ring. Extra arguments
+# were silently dropped.
+if not 2 <= len(sys.argv) <= 3:
+    sys.exit("usage: brute_n8.py q [smooth|SEED]")
+try:
+    q = int(sys.argv[1])
+except ValueError:
+    sys.exit(f"q must be an integer, got {sys.argv[1]!r}")
+mode = sys.argv[2] if len(sys.argv) > 2 else 'smooth'
+def _is_prime(m):
+    if m < 2:
+        return False
+    small = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
+    for p in small:
+        if m % p == 0:
+            return m == p
+    d, r = m - 1, 0
+    while d % 2 == 0:
+        d //= 2; r += 1
+    for a in small:
+        x = pow(a, d, m)
+        if x in (1, m - 1):
+            continue
+        for _ in range(r - 1):
+            x = x * x % m
+            if x == m - 1:
+                break
+        else:
+            return False
+    return True
+if not _is_prime(q):
+    sys.exit(f"q must be prime, got {q}")
+if mode == 'smooth':
+    if q % 8 != 1:
+        sys.exit(f"smooth mode needs 8 | q-1 for an order-8 domain, got q={q}")
+else:
+    try:
+        int(mode)
+    except ValueError:
+        sys.exit(f"mode must be 'smooth' or an integer seed, got {mode!r}")
+    if q < 8:
+        sys.exit(f"a random domain of 8 distinct points needs q >= 8, got q={q}")
 n, k, e = 8, 4, 2
 N = n - k
 def inv(a): return pow(a, q-2, q)
