@@ -12,6 +12,10 @@ family (dual two-pencil at mu_256/q=1031, B = 230 = 2c') and verifies the
 partition identity and the trade-off exactly.
 """
 
+import argparse
+
+argparse.ArgumentParser(description=__doc__).parse_args()
+
 import numpy as np
 from collections import Counter
 
