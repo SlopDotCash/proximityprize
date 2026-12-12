@@ -156,17 +156,19 @@ WRAPPED_NAME_KINDS = {
 # with a Unicode letter (`namespace 𝒟`). An ASCII-only pattern silently
 # dropped such a scope, so every declaration inside it was catalogued
 # under the wrong (empty) namespace.
+# The shared lexer removes line and block comments before matching.
+_SCOPE_TAIL_RE = r"\s*$"
 NAMESPACE_RE = re.compile(
-    r"^\s*namespace\s+(" + DECL_NAME_RE + r")(?:\s*(?:--.*|/-.*-/))?\s*$"
+    r"^\s*namespace\s+(" + DECL_NAME_RE + r")" + _SCOPE_TAIL_RE
 )
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`.
 SECTION_RE = re.compile(
     r"^\s*(?:" + _ATTRIBUTE_RE + r"\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
-    r"section(?:\s+(" + DECL_NAME_RE + r"))?(?:\s*(?:--.*|/-.*-/))?\s*$"
+    r"section(?:\s+(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
 )
 END_RE = re.compile(
-    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?(?:\s*(?:--.*|/-.*-/))?\s*$"
+    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
 )
 
 
@@ -180,7 +182,7 @@ def _name_components(name: str) -> list[str]:
 # A `mutual` block is closed by a bare `end`, like a section. It carries no
 # name, so it is tracked on the scope stack only so its closing `end` pops
 # the block instead of the enclosing namespace.
-MUTUAL_RE = re.compile(r"^\s*mutual(?:\s*(?:--.*|/-.*-/))?\s*$")
+MUTUAL_RE = re.compile(r"^\s*mutual" + _SCOPE_TAIL_RE)
 DOCSTRING_OPEN_RE = re.compile(r"^\s*/--")
 
 
@@ -278,6 +280,13 @@ def parse_file(path: Path) -> list[dict]:
 
     def current_namespace() -> str:
         return ".".join(name for kind, name in stack if kind == "ns")
+
+    def uncommented(line: str, start: int) -> str:
+        """Keep token boundaries and quoted names intact through nested comments."""
+        return "".join(
+            " " if comment[start + offset] else char
+            for offset, char in enumerate(line)
+        )
 
     def wrapped_decl_name(line_index: int, kind: str) -> tuple[str, str] | None:
         """Return a declaration name wrapped onto the next source line, if any."""
@@ -442,7 +451,8 @@ def parse_file(path: Path) -> list[dict]:
             continue
 
         # Track namespace / section / end.
-        m_ns = NAMESPACE_RE.match(raw)
+        scope = uncommented(raw, abs_start) if "/-" in raw or "--" in raw else raw
+        m_ns = NAMESPACE_RE.match(scope)
         if m_ns:
             # A compound namespace opens nested scopes: `namespace Foo.Bar`
             # can be closed by `end Bar` (leaving Foo) or by `end Foo.Bar`.
@@ -457,7 +467,7 @@ def parse_file(path: Path) -> list[dict]:
             stack.extend(("ns", part) for part in parts)
             pending_doc = ""
             continue
-        m_sec = SECTION_RE.match(raw)
+        m_sec = SECTION_RE.match(scope)
         if m_sec:
             label = m_sec.group(1)
             # Each component of a dotted section opens a scope. A dot
@@ -466,12 +476,12 @@ def parse_file(path: Path) -> list[dict]:
             stack.extend(("section", part) for part in parts)
             pending_doc = ""
             continue
-        m_mut = MUTUAL_RE.match(raw)
+        m_mut = MUTUAL_RE.match(scope)
         if m_mut:
             stack.append(("mutual", ""))
             pending_doc = ""
             continue
-        m_end = END_RE.match(raw)
+        m_end = END_RE.match(scope)
         if m_end:
             label = m_end.group(1)
             if label:
