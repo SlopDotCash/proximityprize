@@ -2,6 +2,8 @@
 
 ## 2026-12-12 · Grand list decoding
 
+* **The cubic inverse is field dependent.** Two five-element sets at order 16 over $\mathbf F_{17}$ have different path vectors but locator difference $3(Y^4-Y)$. [Proof and counterexample](cubic-inverse.md)
+
 * **Uniform cubic phases have a precise limit.** At $N=128$ and size 36, the largest common-remainder class from a uniform path has 1,257,484,486 members. This beats the first prime budget and falls short of the second. [Exact census](new-quotient.md#the-two-named-prime-fields)
 * **A second anchor can cost too many choices.** At $N=512$ and size 133 the equal-sibling, uniform-path construction has fewer than $2^{87}$ choices before charging the labels. At $N=1024$ and size up to 68 even $2^{21}$ arbitrary path vectors fall short. [Counting proof](new-quotient-limits.md#a-bound-on-unions-of-prescribed-path-vectors)
 * **The new supports still lose the next error.** For the fixed multiplicities and residual caps in the [degree calculation](separate-degrees.md#putting-the-counts-together) either the primary contact inequality or a boundary quotient inequality fails one error later.

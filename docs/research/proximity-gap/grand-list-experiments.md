@@ -68,20 +68,21 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 349,036,455 | 524,287,967 |
-| 1/4 | 597,211,700 | 794,820,609 |
-| 1/8 | 759,836,780 | 931,135,489 |
-| 1/16 | 865,861,445 | 1,002,438,657 |
+| 1/2 | 349,103,924 | 524,287,967 |
+| 1/4 | 597,322,332 | 794,820,609 |
+| 1/8 | 759,918,810 | 931,135,489 |
+| 1/16 | 865,862,007 | 1,002,438,657 |
 
-All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md)
-and the [separate degree calculation](separate-degrees.md).
+All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
+the [separate degree calculation](separate-degrees.md) and
+[contact at hits and misses](hit-miss-contact.md).
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a
 [Lean construction](../../../ArkLib/Research/ProximityGap/Frontier/CubicSynthesis.lean)
 with all the degree, cardinality and joint distance bounds.
 In particular the BLS scalar half-rate interval is
-$[349036455,524287870]$. A candidate first failure $e$ still requires
+$[349103924,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
@@ -297,3 +298,20 @@ gives $2^{21}$ more agreements than the former quarter-rate example.
 Simply increasing the exponent of the power map has a
 [counting obstruction](new-quotient-limits.md). This leaves open both
 other divisors and ways of combining paths with different counts.
+
+## After the cubic lift
+
+All the internal indices are even, so using half as many phases
+suffices. At smaller quotients this gives five new
+[named-field ceilings](new-quotient.md#the-two-named-prime-fields).
+A [character calculation](cubic-inverse.md) rules out combining
+different equal-size path vectors in characteristic zero. The same
+claim fails already over the field of seventeen elements. For the
+lower two rates even substantial pooling would fall short by
+[Hölder's inequality on the tree](new-quotient-limits.md#a-bound-on-unions-of-prescribed-path-vectors).
+
+On the upper-bound side the useful new restriction comes from
+looking at all the solutions together. High local contact at a
+missed site can still cost an actual zero of the leading coefficient.
+The [hit frequency proof](hit-miss-contact.md) forces many solutions
+to pay for those zeros by bounding the overlap of their agreement sets.

@@ -13,7 +13,7 @@ $\lfloor p/2^{128}\rfloor$ at the counts below.
 | 1/8 | 313,905,045 | 759,836,779 | 357,159 | 759,836,780 |
 | 1/16 | 207,880,380 | 865,861,444 | 577,328 | 865,861,445 |
 
-These are written bounds. The [integer verifier](../../../scripts/probes/fourth_order_lists/separate_degrees.py)
+The [Lean certificate](../../../ArkLib/Research/ProximityGap/Frontier/SeparateDegrees.lean) checks the final inequalities on supplied rank, moment and loss counts. The geometric and rank bounds are written proofs. The [integer verifier](../../../scripts/probes/fourth_order_lists/separate_degrees.py)
 includes both the primary rank and the auxiliary rank.
 The [local checks](../../../scripts/probes/fourth_order_lists/local_band_four.py)
 exercise the two new rank savings independently. The bounds leave
