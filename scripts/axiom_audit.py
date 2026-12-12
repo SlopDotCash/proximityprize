@@ -158,8 +158,13 @@ def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
 # primes, so take the shortest same-line name before the closing quote.
 # A quoted axiom component may itself contain "]" (e.g. «custom]axiom»);
 # stopping at that bracket would hide every axiom listed after it.
-DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[((?:«[^»]*»|[^\]])*)\]")
-NODEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' does not depend on any axioms")
+# Lean wraps long reports: the break can fall inside `depends on axioms:`
+# or before the `[`, so the tokens are joined by arbitrary whitespace, not
+# single spaces (the same wrapping check-iteration-output.py handles).
+DEP_RE = re.compile(
+    r"(?<!\S)'([^\n]+?)'\s+depends\s+on\s+axioms\s*:\s*\[((?:«[^»]*»|[^\]])*)\]")
+NODEP_RE = re.compile(
+    r"(?<!\S)'([^\n]+?)'\s+does\s+not\s+depend\s+on\s+any\s+axioms")
 
 
 def split_axiom_list(text: str) -> set[str]:
