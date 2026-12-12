@@ -1,5 +1,22 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Short intersections and three tighter list bounds.**
+At $n=2^{30}$ over prime fields $p\ge P_{\rm BLS}$ the new written
+first-failure floors are [350,504,290](short-half.md),
+[599,590,325](twenty-nine-quarter.md) and [869,444,254](dual-sixteenth.md)
+at half, quarter and sixteenth rate. They apply to every injective grid
+and every positive width. The [eighth-rate result](stopped-eighth.md)
+remains 763,053,026. All four exact crossings are open.
+
+[Short syndrome intersections](syndrome-depth.md) give a decision
+test with Lean proofs of the abstract rank and separation steps.
+At the next half-rate integer the written test needs at most 72,741
+spans. The [terminal-plane estimate](short-syndrome-plane.md)
+and [compatible deformations](list-deformation-line.md) give
+separate reductions to lines. [Polynomial Pell equations](list-square-classes.md)
+bound the sizes of individual square classes, with a
+[sharp BLS coset result](list-square-fifteen.md).
+
 **2026-12-12 · Two extra agreements and partial fibers.**
 At all four rates on cosets of order $n\mid p-1$, the written
 [list bound at $k+2$](four-error-degree-descent.md) is

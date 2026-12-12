@@ -1606,6 +1606,7 @@ import ArkLib.Research.ProximityGap.Frontier.Sweep_A49_DyadicRigidityEngine
 import ArkLib.Research.ProximityGap.Frontier.Sweep_A50_SpectrumGeneratingFunction
 import ArkLib.Research.ProximityGap.Frontier.SylvesterLocalMultiplicity
 import ArkLib.Research.ProximityGap.Frontier.SymmetricTowerBracket
+import ArkLib.Research.ProximityGap.Frontier.SyndromeDepth
 import ArkLib.Research.ProximityGap.Frontier.SyndromeMotion
 import ArkLib.Research.ProximityGap.Frontier.TameBranchDerivative
 import ArkLib.Research.ProximityGap.Frontier.TameBranchPolarOrders

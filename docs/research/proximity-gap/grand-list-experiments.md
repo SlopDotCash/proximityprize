@@ -111,6 +111,16 @@ limits lifting to characteristic zero. A [trajectory obstruction](trajectory-obs
 explains why polynomiality without hit information cannot remove
 an entire power of $k$ from the regular count.
 
+## Smaller witnesses for a failing list
+
+[Short intersections](syndrome-depth.md) replace the search over one
+support per message by a dimension bound and a count of distinct linear
+lifts. At the next half-rate integer, [two samples](short-half.md) cut
+the bound to 72,741. [Compatible deformations](list-deformation-line.md)
+and [the terminal plane](short-syndrome-plane.md) identify ranges where
+one-dimensional intersections suffice. Searching these intersections
+still exceeds the available computations at the designated length.
+
 ## What still needs a proof
 
 For every smooth length-$2^{30}$ domain over a prime field
@@ -120,10 +130,10 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,504,070 | 524,287,967 |
-| 1/4 | 599,498,970 | 794,820,609 |
+| 1/2 | 350,504,290 | 524,287,967 |
+| 1/4 | 599,590,325 | 794,820,609 |
 | 1/8 | 763,053,026 | 931,135,489 |
-| 1/16 | 869,434,278 | 1,002,438,657 |
+| 1/16 | 869,444,254 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
@@ -135,15 +145,17 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-At [half rate](stopped-half.md), stopping three quotient chains early
+At [half rate](short-half.md), a tighter contact allowance pays for a
+larger height threshold. [Stopping three quotient chains early](stopped-half.md)
 improves the [weighted comparison](stronger-linear-half.md) and
 [leading coefficient bound](height-half.md) for linear equations. For quadratics the [joint discriminant bound](mixed-half.md)
 controls two multiplicities and a [fixed set](vertical-half.md) forces a
 common factor in the site variable.
 The [population estimate](tight-quadratics.md) for solutions nearly
 exhausting their contact allowance and [the linear-factor estimate](linear-hit-moment.md)
-are separate. At [quarter rate](thirty-quarter.md), primary multiplicity
-thirty leaves nineteen special cases. The [missed-site argument](leading-cubic-hit.md),
+are separate. At [quarter rate](twenty-nine-quarter.md), a cubic denominator in a
+fourth differential invariant allows primary multiplicity 29. The
+[previous schedule](thirty-quarter.md) used multiplicity thirty. The [missed-site argument](leading-cubic-hit.md),
 [stopped cubic](stopped-cubic.md) and [second coefficient](second-trace.md)
 strengthen [the trace bound](quadratic-trace.md). The
 [Hankel determinant](amplified-hankel.md) gives high multiplicity.
@@ -163,8 +175,9 @@ cubics leaves room for a larger support in the [last quotient](decreasing-cap.md
 The [strict graph calculation](strict-graph.md) supplies the small-degree case.
 The [occupied-site inequality](occupied-sites.md) bounds the population
 of a single equation under additional hypotheses on its separant.
-At [sixteenth rate](retained-sixteenth.md) a last-slot degree cap
-bounds both quartics directly. In the [earlier proof](graph-sixteenth.md)
+At [sixteenth rate](dual-sixteenth.md), four remaining equations use
+contact-dependent orders and the derivative discount. A [last-slot
+degree cap](retained-sixteenth.md) controls two earlier quartics. In the [earlier proof](graph-sixteenth.md)
 two quartic equations
 use a third cap for small positive degree and a proper intersection
 on the [separant ladder](separant-ladder.md) for larger degree. The [earlier multiplicity](primary-multiplicity.md)
@@ -188,7 +201,8 @@ for one fixed order-256 family per size at eighth rate and
 [an opposite-value bound](bls-opposite-separation.md) for the fixed
 half-rate pole profile. Both concern restricted constructions. At sixteenth rate
 [the order-512 calculation](bls-laurent-512.md) gives a separate
-restricted cutoff. [Power classes](list-power-classes.md) constrain
+restricted cutoff. [Square classes](list-square-classes.md) strengthen the
+[power-class bounds](list-power-classes.md) that constrain
 arbitrary lists at one more agreement than each common construction.
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
