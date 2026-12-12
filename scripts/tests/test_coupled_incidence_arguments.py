@@ -26,7 +26,14 @@ class CoupledIncidenceArguments(unittest.TestCase):
 
     def test_bad_arguments_refused_before_solving(self):
         with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "source.py"
+            source.write_text("original")
+            alias = Path(directory) / "alias.json"
+            alias.hardlink_to(source)
+            loop = Path(directory) / "loop"
+            loop.symlink_to(loop)
             for args in [("--rates", "2", "2"),
+                         ("--output", str(alias)), ("--output", str(loop)),
                          ("--output", str(Path(directory) / "absent" / "x.json")),
                          ("--output", directory),
                          ("--output", str(PROBE)),

@@ -538,6 +538,7 @@ def check_signature(entry: Entry, output: str) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+
     def positive_timeout(value: str) -> int:
         timeout = int(value)
         if timeout <= 0:

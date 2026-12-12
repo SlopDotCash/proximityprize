@@ -35,7 +35,10 @@ class MalformedManifestTests(unittest.TestCase):
 
     def test_malformed_manifests_are_errors(self):
         for manifest in (
-                "not json",
+                "not json", "[" * 2000 + "]" * 2000,
+                {"revision": "a" * 40, "files": []},
+                {"revision": "a" * 40, "files": ["ArkLib/../Foo.lean"]},
+                {"revision": "--help", "files": ["ArkLib/Base.lean"]},
                 [],
                 {"files": []},
                 {"revision": "a" * 40},

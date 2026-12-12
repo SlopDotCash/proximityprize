@@ -28,6 +28,12 @@ class TimeoutTests(unittest.TestCase):
                                  result.stdout + result.stderr)
 
     def test_missing_lake_is_a_clean_failure(self):
+        self.check_run_error(FileNotFoundError("lake"))
+
+    def test_lean_timeout_is_a_clean_failure(self):
+        self.check_run_error(subprocess.TimeoutExpired("lake", 60))
+
+    def check_run_error(self, error):
         entry = mock.Mock(status="active")
         with mock.patch.object(sys, "argv", ["audit"]), \
                 mock.patch.object(audit, "parse_manifest",
@@ -36,7 +42,7 @@ class TimeoutTests(unittest.TestCase):
                                   return_value=[]), \
                 mock.patch.object(audit, "build_probe", return_value=""), \
                 mock.patch.object(audit.subprocess, "run",
-                                  side_effect=FileNotFoundError("lake")):
+                                  side_effect=error):
             self.assertEqual(audit.main(), 1)
 
 
