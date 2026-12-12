@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Limits on the quarter-rate list calculation
+
+The [weighted discriminant comparison](weighted-quarter.md) fails
+the Late test at 474369420 agreements on $(15,12,3)$. This sign
+does not prove failure of list decoding. The stronger full-column
+rank test in the same approach is false for $(l,r_0,b)=(4,10,1)$.
+Only 82 of the 83 lower columns are independent. The four top
+columns are independent modulo that span, which suffices.
+
 ## 2026-12-12 · Three limits of proposed Grand list improvements
 
 * One unit per zero fails for the [top coefficient](top-jet-contact.md)
@@ -62,6 +71,14 @@
   for $(52,28,4)$ has margin $-1839284692054880414191919080050$ at
   $204311001$ agreements. These failures concern particular supports.
   They leave open both the exact list size and changes of support.
+## 2026-12-12 · Conditioning a sampled involution
+
+* The [operator and exceptional-map bounds](paley-paired-involutions.md#why-the-sample-sign-does-not-follow)
+  hold with at most twice the constants after conditioning on the more
+  probable value of the negative determinant sign. Its absolute mean is
+  then one. This refutes the inference from just these estimates to a
+  bound on that sign. The conditioned law can lose independence.
+
 ## 2026-12-12 · Repeating projective copies
 
 * For a cubic projection family with power-saving hyperplane concentration,

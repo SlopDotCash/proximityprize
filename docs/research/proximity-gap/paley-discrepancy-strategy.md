@@ -376,6 +376,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [mixed projection bounds](paley-mixed-projections.md) improve the error from repeated sites to $O(p^t m^{-r})$ for the moment of order $2r$ on the cubic curve. They allow a fixed matrix of entrywise weights and adaptive injections of the column labels. They also rule out reproducing a biased rectangle by a diffuse signed combination of sufficiently small total variation. The [exact full-copy count](paley-projection-count.md#exact-full-coverage-with-several-maps-per-coefficient) permits several projectivities for each coefficient. Concentration on the identity remains possible.
 
+### 54. Sample a projective involution from the actual rectangle
+
+**Proposal.** Four inputs pick out the involution exchanging both pairs. Its negative determinant has exactly the sign of the four-corner product. Control the sampling probability of exceptional involutions by counting rich lines in the paired-products argument.
+
+**Outcome.** For equal sides $n\ge p^{1/5+\epsilon}$ the [sampled operator](paley-paired-involutions.md) on the original two sets has power-saving expected norm after normalization. At $n\ge p^{1/4+\epsilon}$ we can include arbitrary prescribed entrywise weights. Conditioning on one determinant sign preserves both conclusions up to constants. We still need to use the independence of the original draws.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

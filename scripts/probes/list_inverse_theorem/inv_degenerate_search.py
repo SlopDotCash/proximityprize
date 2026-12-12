@@ -6,7 +6,22 @@ Evidence only (search), used for the uncertified degenerate part of the (16,4) c
 import sys, random
 import numpy as np
 from inv_census_lib import Census
-n, k, restarts, seed = map(int, sys.argv[1:5])
+# Refuse a search that cannot run: restarts <= 0 printed {} and
+# exited 0, extra arguments were dropped, and a weight window with
+# max(2, k+1) >= e = n-k-1 tracebacked inside randrange.
+if len(sys.argv) != 5:
+    sys.exit("usage: inv_degenerate_search.py n k restarts seed")
+try:
+    n, k, restarts, seed = map(int, sys.argv[1:5])
+except ValueError:
+    sys.exit(f"n, k, restarts and seed must be integers, got {sys.argv[1:]!r}")
+if n < 2 or n & (n - 1) or n > 2 ** 27:
+    sys.exit(f"n must be a power of two in [2, 2^27], got {n}")
+if restarts < 1:
+    sys.exit(f"restarts must be positive, got {restarts}")
+if k < 1 or max(2, k + 1) >= n - k - 1:
+    sys.exit(f"need k >= 1 and max(2, k+1) < n-k-1 for a non-empty weight "
+             f"window, got n={n} k={k}")
 C = Census(n, k); P = C.p; t = k + 1; e = n - k - 1
 rng = random.Random(seed)
 best = {}

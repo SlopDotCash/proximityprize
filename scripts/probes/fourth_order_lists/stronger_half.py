@@ -32,8 +32,9 @@ specs = {
 }
 
 
-def lemma():
+def lemma(A=A):
     """Bound the triangular orders for the degree-ten homogeneous part."""
+    gamma = A - D + 4
     for W, expected in ((8, 52), (9, 69)):
         orders = []
         for i, j, a, r in product(range(11), range(6), range(4), range(2)):
@@ -54,7 +55,7 @@ def lemma():
     assert 7 * A + 400000000 <= 10 * D - 9 + gamma - 3000000
 
 
-def source(spec):
+def source(spec, A=A):
     board = gb.Board(*spec)
     m, W, v, c = spec[0]
     z, p, u, r = gb.clipped(board, (board.tilt,))
@@ -85,8 +86,10 @@ def adjacent(b, data):
     assert previous == -21946843014164201639310526887
 
 
-def adaptive(source_data, lo, hi, l, branches):
+def adaptive(source_data, lo, hi, l, branches, A=A):
     """Compare both endpoints of h using the signed early width changes."""
+    gamma = A - D + 4
+    eta = gb.ci.fi.gamma(A, D) + 8
     orig, S, (z, _, _, r) = source_data
     b = copy(orig)
     m, W, v, c = b.m, b.W, b.v, b.c
@@ -194,6 +197,26 @@ def compare():
             adjacent(b, data)
 
 
+def isolated_charges(unrestricted=None):
+    values = []
+    for vol, d, w in gb.ih.volumes(caps):
+        if (d, w) == (16, 8) and unrestricted is not None:
+            cost = unrestricted
+        elif (d, w) in ((16, 8), (10, 9)):
+            cost = graded_cells.isolated(k, d, w)
+        elif (d, w) == (15, 8):
+            cost = gv.isolated(k, None)
+        elif base := gb.base_data(d, w, vol):
+            deg, points = base
+            cost = deg * k**4 - Fraction(sum(points), 6) * (k - 3) ** 4
+        else:
+            cost = vol * (k + 4) ** 4
+        values.append((cost, d, w))
+
+    assert len(values) == 118 and min(values)[0] > 0
+    return values
+
+
 def charges():
     assert (
         k == 2**29
@@ -230,20 +253,7 @@ def charges():
         return 4 * L3**3 * pc.ci.second(4, s, t + 1, s, t, d, w)
 
     assert pc.guards(v, W, 33, 0, (0,)) == 4424
-    values = []
-    for vol, d, w in gb.ih.volumes(caps):
-        if (d, w) in ((16, 8), (10, 9)):
-            cost = graded_cells.isolated(k, d, w)
-        elif (d, w) == (15, 8):
-            cost = gv.isolated(k, None)
-        elif base := gb.base_data(d, w, vol):
-            deg, points = base
-            cost = deg * k**4 - Fraction(sum(points), 6) * (k - 3) ** 4
-        else:
-            cost = vol * (k + 4) ** 4
-        values.append((cost, d, w))
-
-    assert len(values) == 118 and min(values)[0] > 0
+    values = isolated_charges()
     parts = [
         pc.vol(4, v, W) * K2,
         three(187, 103),
