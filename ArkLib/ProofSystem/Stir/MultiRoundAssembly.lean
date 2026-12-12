@@ -139,7 +139,8 @@ probability one. (The genuine fold messages are exercised but not inspected — 
 checks are the open soundness side.) -/
 theorem stirMultiRoundIOP_perfectCompleteness (M : ℕ) (φ : ι ↪ F) (deg : ℕ)
     (relIn : Set ((Unit × ∀ i, OracleStatement ι F i) × Unit)) :
-    OracleReduction.perfectCompleteness (Oₛₒ := fun i : Empty => nomatch i) (pure ()) isEmptyElim relIn acceptRejectOracleRel
+    OracleReduction.perfectCompleteness (Oₛₒ := fun i : Empty => nomatch i)
+      (pure ()) ⟨isEmptyElim⟩ relIn acceptRejectOracleRel
       (stirMultiRoundIOP M φ deg) := by
   unfold OracleReduction.perfectCompleteness
   refine Reduction.perfectCompleteness_of_constant_output _ _ _ _ _
@@ -169,13 +170,13 @@ nontrivial rbr budget can be discharged (see the warning at `stirCheckingRbrSoun
 is retained for the averaged analysis of the shell. Do not try to discharge it at a sub-1 budget. -/
 def stirMultiRoundRbrSoundnessResidual (M : ℕ) (φ : ι ↪ F) (deg : ℕ) (δ : ℝ≥0)
     (ε_rbr : (stirMultiVSpec M ι).ChallengeIdx → ℝ≥0) : Prop :=
-  OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) isEmptyElim
+  OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) ⟨isEmptyElim⟩
     (stirRelation deg φ δ) (OracleProof.toOracleVerifier (stirMultiRoundIOP M φ deg)) ε_rbr
 
 /-- The fixed-prefix soundness obligation for the shell IOPP's secure-with-gap package. -/
 def stirMultiRoundRbrSoundnessFixedPrefix (M : ℕ) (φ : ι ↪ F) (deg : ℕ) (δ : ℝ≥0)
     (ε_rbr : (stirMultiVSpec M ι).ChallengeIdx → ℝ≥0) : Prop :=
-  OracleProof.rbrKnowledgeSoundness (pure ()) isEmptyElim
+  OracleProof.rbrKnowledgeSoundness (pure ()) ⟨isEmptyElim⟩
     (stirRelation deg φ δ) (OracleProof.toOracleVerifier (stirMultiRoundIOP M φ deg)) ε_rbr
 
 /-- Either STIR verifier satisfies fixed-prefix knowledge soundness when the first challenge
@@ -187,7 +188,7 @@ theorem stirRbrKnowledgeSoundnessFixedPrefix_of_one_le_first
       ((stirMultiVSpec M ι).toProtocolSpec F))
     (ε_rbr : (stirMultiVSpec M ι).ChallengeIdx → ℝ≥0)
     (h1 : ∀ i : (stirMultiVSpec M ι).ChallengeIdx, (i.1 : ℕ) = 0 → 1 ≤ ε_rbr i) :
-    OracleProof.rbrKnowledgeSoundness (pure ()) isEmptyElim (stirRelation deg φ δ)
+    OracleProof.rbrKnowledgeSoundness (pure ()) ⟨isEmptyElim⟩ (stirRelation deg φ δ)
       verifier ε_rbr := by
   refine ⟨fun _ => Unit,
     { extractIn := fun _ _ => ()
