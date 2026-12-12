@@ -79,7 +79,10 @@ def public_declarations(source: str) -> list[dict]:
                                        for command in commands))]
     records = []
     for command in commands:
-        is_public = has_explicit_public(masked[command.token_start:command.end])
+        # command.public covers a modifier on its own line before the
+        # command (`public\ntheorem foo`), which token_start does not reach.
+        is_public = command.public or has_explicit_public(
+            masked[command.token_start:command.end])
         visible = (visibility[-1][2] or is_public) and not command.private
         if command.kind in DECL_KINDS and command.full_name and visible:
             normalized = normalize_command(source[command.start:command.end])

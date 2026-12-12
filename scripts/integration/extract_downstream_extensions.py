@@ -75,6 +75,7 @@ class Command:
     line: int
     token_start: int
     context: tuple[str, ...] = ()
+    public: bool = False
 
     @property
     def full_name(self) -> str | None:
@@ -167,7 +168,7 @@ def lexical_mask(text: str) -> tuple[str, list[tuple[int, int, str]]]:
     return "".join(chars), comments
 
 
-def head_info(masked: str) -> tuple[str, str | None, bool, str]:
+def head_info(masked: str) -> tuple[str, str | None, bool, str, bool]:
     """Read attributes/modifiers and the explicit name of one command head."""
     remaining = masked.lstrip()
     while remaining.startswith("@["):
@@ -176,7 +177,7 @@ def head_info(masked: str) -> tuple[str, str | None, bool, str]:
             depth += (remaining[i] == "[") - (remaining[i] == "]")
             i += 1
         if depth:
-            return "attribute-prefix", None, False, ""
+            return "attribute-prefix", None, False, "", False
         remaining = remaining[i:].lstrip()
     modifiers = []
     while True:
@@ -187,7 +188,9 @@ def head_info(masked: str) -> tuple[str, str | None, bool, str]:
         remaining = remaining[match.end():].lstrip()
     match = re.match(r"(#[\w]+|[A-Za-z_][A-Za-z_0-9]*)(?=\s|:|$)", remaining)
     if not match:
-        return "attribute-prefix" if not remaining else "unknown", None, False, remaining
+        return ("attribute-prefix" if not remaining else "unknown", None,
+                any(x in modifiers for x in ("private", "local")), remaining,
+                "public" in modifiers)
     kind = match.group(1)
     tail = remaining[match.end():].lstrip()
     name_match = NAME_RE.match(tail) if kind in DECL_KINDS | {"namespace", "section", "end"} else None
@@ -202,7 +205,8 @@ def head_info(masked: str) -> tuple[str, str | None, bool, str]:
     # `instance (x : X) : ...` and `instance : ...` are anonymous.
     if kind == "instance" and name in {"where", "priority"}:
         name = None
-    return kind, name, any(x in modifiers for x in ("private", "local")), tail
+    return (kind, name, any(x in modifiers for x in ("private", "local")), tail,
+            "public" in modifiers)
 
 
 def normalize_command(text: str) -> str:
@@ -313,12 +317,13 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
         elif strict and line[0:1].isspace() and head_info(line)[0] in DECL_KINDS:
             raise ValueError(f"indented declaration boundary needs review at line {number}")
         offset += len(line)
-    starts: list[tuple[int, int, int, str, str | None, bool, str]] = []
+    starts: list[tuple[int, int, int, str, str | None, bool, str, bool]] = []
     pending: int | None = None
+    pending_private = pending_public = False
     for index, (offset, number) in enumerate(candidates):
         end = candidates[index + 1][0] if index + 1 < len(candidates) else len(text)
         body = masked[offset:end]
-        kind, name, private, tail = head_info(body)
+        kind, name, private, tail, public = head_info(body)
         if strict and kind in {"unknown", "mutual"}:
             raise ValueError(f"ambiguous {kind} command at line {number}")
         if kind == "attribute-prefix" or (
@@ -326,9 +331,20 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
             and re.search(r"\bin\s*$", body)
         ):
             pending = offset if pending is None else pending
+            # A modifier alone on its own line (`public\ntheorem foo`,
+            # `private\ntheorem foo`) parses as an attribute-prefix
+            # candidate; its visibility belongs to the command it prefixes.
+            # Dropping it made a public module declaration invisible to the
+            # public-declaration audit and a private helper look public to
+            # the extractor (declaration_names included it).
+            pending_private = pending_private or private
+            pending_public = pending_public or public
             continue
         start = pending if pending is not None else offset
         pending = None
+        private = private or pending_private
+        public = public or pending_public
+        pending_private = pending_public = False
         # Attach only a declaration docstring immediately before the command;
         # this prevents deleting the following declaration's documentation.
         for a, b, comment_kind in reversed(comments):
@@ -341,7 +357,7 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
             if comment_kind == "doc":
                 start = a
                 break
-        starts.append((start, offset, number, kind, name, private, tail))
+        starts.append((start, offset, number, kind, name, private, tail, public))
     if pending is not None:
         raise ValueError("dangling command prefix at end of source")
     stack: list[tuple[str, str]] = []
@@ -356,10 +372,10 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
                     x for x in (value, part) if x)
         return value
 
-    for index, (start, token, number, kind, name, private, tail) in enumerate(starts):
+    for index, (start, token, number, kind, name, private, tail, public) in enumerate(starts):
         end = starts[index + 1][0] if index + 1 < len(starts) else len(text)
         result.append(Command(start, end, kind, name, namespace(), private, number, token,
-                              tuple(item for frame in frames for item in frame)))
+                              tuple(item for frame in frames for item in frame), public))
         if kind in {"variable", "variables", "universe", "universes", "include", "omit", "open", "set_option"}:
             frames[-1].append(normalize_command(text[start:end]))
         if kind == "namespace":
