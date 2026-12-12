@@ -48,6 +48,18 @@
 
 ## 2026-12-12 · Grand MCA
 
+* **The equation and its highest partial alone do not preserve hits.**
+  In characteristic zero take $D=4$, sites 1 through 9 and received lines
+  zero except $L_9=Z$. Put $g=\prod_{i=1}^8(X-i)$ and
+  $f=U_0^4U_3+(gU_1-g'U_0)^2U_1$. At $P=z=0$ the weighted degree
+  is 28 and the first eight contacts are at least four each, since
+  $gU_1-g'U_0$ has order at least two there. This witness is nonjoint
+  and the first nonzero jet variation has order three. For $F=fU_3$,
+  the family $P_*=Z$ satisfies $F=F_{U_3}=0$ and passes through the
+  witness, but only the ninth hit persists. The lower partial
+  $f_{U_3}=Z^4$ along the family explains why it is excluded by the
+  [higher-variation proof](mca-higher-variation.md).
+
 * **The predicted second-prime half- and quarter-rate thresholds
   both fail one error earlier.** A degree-one matrix can gain an
   incidence at each of two determinant roots while still varying the

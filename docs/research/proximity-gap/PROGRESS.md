@@ -124,6 +124,18 @@ comparisons on supplied inputs and the one-step puncture count.
 
 The universal rank formula now determines the operational MCA and list cutoffs on every supplied smooth prize code. Evaluating it at large dimensions can be impractical. The table records numerical values and bounds with their verification status. Dated entries preserve intermediate results. [Current reviewer guide](full-prize-review.md) · [November 21 integration assessment](integration-assessment-2026-11-21.md)
 
+**December 12, 2026 · Grand MCA.** [Higher variations](mca-higher-variation.md)
+give first failure at least **587,141,825**, **750,371,825** and
+**858,791,825** at rates $1/4,1/8,1/16$, respectively, for length
+$2^{30}$ over primes at least as large as the BLS12-381 scalar
+prime. The first nonzero variation handles multiple solutions. The
+Hilbert function of the graph bounds the final regular count.
+The independent arithmetic replay covered 589,887 triples. Lean
+checks the critical-site and radical consequences, rank-tail and
+strip inequalities, and terminal comparisons given the computed
+moments and maxima. The geometry, exhaustive calculations and MCA
+assembly remain external.
+
 **December 12, 2026 · Grand MCA.** [Two rank drops](mca-two-rank-drops.md)
 give failure by **380,283,563** and **553,648,128** errors at half and
 quarter rate on the second named prime, respectively. Both ceilings
