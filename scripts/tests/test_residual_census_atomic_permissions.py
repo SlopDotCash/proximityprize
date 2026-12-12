@@ -24,16 +24,28 @@ class AtomicPermissionsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "census.json"
             path.write_text("old\n", encoding="utf-8")
-            os.chmod(path, 0o644)
+            os.chmod(path, 0o640)
             residual_census.atomic_write_text(path, "new\n")
             self.assertEqual(path.read_text(encoding="utf-8"), "new\n")
-            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o644)
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o640)
 
     def test_new_output_is_readable(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "census.json"
             residual_census.atomic_write_text(path, "new\n")
-            self.assertTrue(stat.S_IMODE(path.stat().st_mode) & 0o444)
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o644)
+
+    def test_link_replacement_does_not_copy_the_target_mode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "census.json"
+            target = Path(tmp) / "tool"
+            target.write_text("keep", encoding="utf-8")
+            target.chmod(0o755)
+            path.symlink_to(target)
+            residual_census.atomic_write_text(path, "new\n")
+            self.assertFalse(path.is_symlink())
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o644)
+            self.assertEqual(target.read_text(encoding="utf-8"), "keep")
 
 
 if __name__ == "__main__":

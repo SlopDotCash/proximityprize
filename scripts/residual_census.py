@@ -94,6 +94,7 @@ import argparse
 import json
 import os
 import re
+import stat
 import sys
 import tempfile
 from pathlib import Path
@@ -2136,10 +2137,15 @@ def atomic_write_text(path: Path, text: str) -> None:
         # mkstemp creates the temp file 0600; renaming it over a repo file
         # would silently make the generated census owner-only.  Keep the
         # replaced file's mode, defaulting to a readable 0644.
+        # Replace a symlink without borrowing its target's permissions.
+        mode = 0o644
         try:
-            mode = path.stat().st_mode & 0o777
-        except OSError:
-            mode = 0o644
+            previous = path.lstat().st_mode
+        except FileNotFoundError:
+            pass
+        else:
+            if stat.S_ISREG(previous):
+                mode = previous & 0o777
         os.chmod(tmp_name, mode)
         os.replace(tmp_name, path)
     except BaseException:
