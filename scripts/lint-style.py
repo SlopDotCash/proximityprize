@@ -36,6 +36,7 @@ from pathlib import Path
 import sys
 import re
 import shutil
+import traceback
 
 ERR_COP = 0 # copyright header
 ERR_MOD = 2 # module docstring
@@ -608,8 +609,15 @@ if __name__ == "__main__":
     fix = "--fix" in sys.argv
     argv = (arg for arg in sys.argv[1:] if arg != "--fix")
 
-    for filename in argv:
-        lint(Path(filename), fix=fix)
+    try:
+        for filename in argv:
+            lint(Path(filename), fix=fix)
+    except Exception:
+        # A crash must not masquerade as "style errors found" (exit 1):
+        # update-style-exceptions.sh accepts 1 as a complete baseline
+        # regeneration, so a traceback here silently truncated it.
+        traceback.print_exc()
+        exit(3)
 
     if new_exceptions:
         exit(1)
