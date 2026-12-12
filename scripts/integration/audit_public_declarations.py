@@ -97,7 +97,11 @@ def public_declarations(source: str) -> list[dict]:
             visibility.extend(("namespace", part, frame) for part in parts)
         elif command.kind == "section":
             frame = False if command.private else visibility[-1][2] or is_public
-            visibility.append(("section", command.name or "", frame))
+            # Dotted section names nest per component (see parse_commands),
+            # so `end Baz` / `end Bar` each pop one visibility frame.
+            visibility.extend(
+                ("section", part, frame)
+                for part in (command.name or "").split("."))
         elif command.kind == "mutual":
             # A `mutual ... end` block is a scope of its own; its bare `end`
             # must pop this frame, not the enclosing namespace/section.
@@ -105,10 +109,9 @@ def public_declarations(source: str) -> list[dict]:
         elif command.kind == "end" and len(visibility) > 1:
             if command.name:
                 matching = [i for i, (scope, label, _) in enumerate(visibility)
-                            if i and (label == command.name or (
-                                scope == "namespace" and ".".join(
-                                    part for kind, part, _ in visibility[i:]
-                                    if kind == "namespace") == command.name))]
+                            if i and (label == command.name or ".".join(
+                                part for kind, part, _ in visibility[i:]
+                                if kind == scope) == command.name)]
                 if matching:
                     del visibility[matching[-1]:]
             else:

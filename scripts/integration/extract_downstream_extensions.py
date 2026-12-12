@@ -371,8 +371,12 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
             stack.extend((kind, part) for part in parts)
             frames.extend([] for _ in parts)
         elif kind == "section":
-            stack.append((kind, name or ""))
-            frames.append([])
+            # A dotted section name opens nested scopes like a compound
+            # namespace: `section Bar.Baz` is closed by `end Baz` then
+            # `end Bar` (or `end Bar.Baz` at once).
+            parts = (name or "").split(".")
+            stack.extend((kind, part) for part in parts)
+            frames.extend([] for _ in parts)
         elif kind == "mutual":
             # A `mutual ... end` block is a scope of its own. Its bare `end`
             # must pop this frame, not the enclosing namespace: without it,
@@ -386,8 +390,9 @@ def parse_commands(text: str, *, strict: bool = True) -> list[Command]:
         elif kind == "end" and stack:
             if name:
                 matching = [i for i, (scope, label) in enumerate(stack)
-                            if label == name or (scope == "namespace" and ".".join(
-                                part for kind, part in stack[i:] if kind == "namespace") == name)]
+                            if label == name or ".".join(
+                                part for kind, part in stack[i:]
+                                if kind == scope) == name]
                 if strict and not matching:
                     raise ValueError(f"unmatched end {name} at line {number}")
                 if matching:
