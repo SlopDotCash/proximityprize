@@ -146,6 +146,7 @@ def _unquote_name(name: str) -> str:
 
     return ".".join(unquote(comp) for comp in re.findall(_DECL_COMP_RE, name))
 WRAPPED_NAME_KINDS = {
+    "coinductive",
     "theorem", "lemma", "def", "abbrev", "alias", "structure", "inductive",
     "class", "class inductive", "instance", "opaque", "axiom",
 }
