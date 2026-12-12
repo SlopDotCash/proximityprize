@@ -924,7 +924,8 @@ theorem whirCheckedVectorIOP_perfectCompleteness (P : Params ιs F) (d : ℕ)
     (relation : Set ((Unit × ∀ u : Unit, OracleStatement (ιs 0) F u) × Unit)) :
     (whirCheckedVectorIOP P d).perfectCompleteness
       (pure ()) ⟨isEmptyElim⟩ relation := by
-  show OracleReduction.perfectCompleteness (Oₛₒ := fun i : Empty => nomatch i) (pure ()) ⟨isEmptyElim⟩ relation acceptRejectOracleRel
+  show OracleReduction.perfectCompleteness (Oₛₒ := fun i : Empty => nomatch i)
+    (pure ()) ⟨isEmptyElim⟩ relation acceptRejectOracleRel
     (paperTranscriptVectorIOP P d (whirMakeTranscript P d) (whirVerifyChecked P d))
   rw [@OracleReduction.unroll_n_message_reduction_perfectCompleteness
     _ _ _ _ _ _ _ _ _ _ _ _ _ (fun i : Empty => (nomatch i : OracleInterface Unit))
