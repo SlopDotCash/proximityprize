@@ -26,6 +26,8 @@ A common projective coordinate change preserves the normalized norm for the proj
 
 For context, [Schoen and Shkredov, Theorems 2–3](https://arxiv.org/pdf/2004.01885#page=2) discuss the earlier cube-root regime and asymmetric hypotheses. [Illarionov and Oganisyan](https://arxiv.org/abs/2612.16339) study double sums over intervals. Our argument uses the [prime-field point-line bound of Lewko, Theorem 1](https://arxiv.org/pdf/2609.27023#page=2). The last row additionally uses a point-curve estimate and a theorem on additive energy. We make no priority claim.
 
+Two follow-ups give stronger ranges. The [mixed slope estimate](paley-mixed-slopes.md) reaches $mn\ge p^{5/8+\epsilon}$ with one bounded-doubling side. The [optimized step ratio](paley-optimized-steps.md) strengthens the product criterion in a common chart when the prescribed difference set is larger than the smallest one obtainable by dilation.
+
 ## Why count ordered image pairs?
 
 Reducing to [folded lists](paley-folded-list.md) keeps all the scalar rows, but it leaves open how often many of their signs can be biased simultaneously. The [surface estimate](paley-projective-surfaces.md) addresses this for families of relative placements. For a progression we can generate many placements **from one weighted rectangle**. A step $d$ converts $x+di-y$ into $d(i-(y-x)/d)$. Under the change of variables a long row set becomes a short interval, and each partner label visits many new positions.
