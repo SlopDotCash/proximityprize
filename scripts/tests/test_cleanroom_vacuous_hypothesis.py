@@ -68,6 +68,36 @@ class VacuousHypothesisTest(unittest.TestCase):
                 self.assertEqual(
                     audit.check_signature(entry(), output(signature)), [])
 
+    def test_multi_binder_forall_is_rejected(self):
+        # The vacuous binder need not be alone or first, and may be implicit:
+        # every binder before the comma is a hypothesis of the conclusion.
+        for signature in (
+            ": ∀ (h : Empty) (n : Nat), mcaPrize 0",
+            ": ∀ (n : Nat) (h : Empty), mcaPrize 0",
+            ": ∀ {h : Empty}, mcaPrize 0",
+            ": ∀ {h : Empty} (n : Nat), mcaPrize 0",
+            ": ∀ (n : Nat) {h : Fin 0}, mcaPrize 0",
+            ": ∀ ⦃h : PEmpty⦄ (n : Nat), mcaPrize 0",
+            ": ∀ (h k : ¬True) (n : Nat), mcaPrize 0",
+            ": ∀ h k : Empty, mcaPrize 0",
+        ):
+            with self.subTest(signature=signature):
+                errors = audit.check_signature(entry(), output(signature))
+                self.assertTrue(
+                    any("False hypothesis" in e for e in errors), errors)
+
+    def test_real_forall_binders_still_pass(self):
+        for signature in (
+            ": ∀ (n : Nat) (m : Nat), mcaPrize 0",
+            ": ∀ {n : Nat} (h : ¬False), mcaPrize 0",
+            ": ∀ (h : Fin 1) (n : Nat), mcaPrize 0",
+            ": ∀ (h : Empty → True) (n : Nat), mcaPrize 0",
+            ": ∀ (n : Nat) (h : ¬True → True), mcaPrize 0",
+        ):
+            with self.subTest(signature=signature):
+                self.assertEqual(
+                    audit.check_signature(entry(), output(signature)), [])
+
 
 if __name__ == "__main__":
     unittest.main()
