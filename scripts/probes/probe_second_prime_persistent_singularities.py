@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Check the cubic persistent-polar and polynomial-multiplier certificate."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from probe_second_prime_intrinsic_quartic import require
 from probe_second_prime_normalized_hessian import capacity
 

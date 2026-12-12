@@ -28,7 +28,11 @@ above one and assigns extra agreements above minus one.
 At the BLS scalar prime, moving the zeros to an ordinary fibre lets
 [both pole derivatives supply labels](mca-pole-derivative.md). This gives **520,091,245**. For $2^{254}\le p<2^{256}$ with $2^{30}\mid p-1$,
 the same note gives **520,092,661** outside a set of fewer than $2^{123}$
-exceptional primes. These are written bounds with integer verifiers.
+exceptional primes. [Using both anchors in the norm count](mca-dual-prime.md)
+improves this to **520,092,587** outside fewer than $2^{120}$ primes.
+At quarter rate the [one-site interval](quarter-interval.md) extends
+the ceiling **792,723,456** up to a strict cutoff near
+$1.08116\cdot2^{255}$. These are written bounds with integer verifiers.
 
 At the BLS scalar prime, [counting components on a surface](mca-surface-rows.md)
 gives a separate restriction at all four rates. Any equation through one

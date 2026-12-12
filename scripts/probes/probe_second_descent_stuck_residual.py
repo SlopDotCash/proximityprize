@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Exact arithmetic companion to _SecondDescentStuckResidualRefuted.lean."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import json
 
 

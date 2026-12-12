@@ -25,6 +25,24 @@ its occupants. The algebraic census and the weighted count have separate
 verification steps. [Requiring a compatible third hit](compatible-exchanges.md)
 lowers both minimum budgets.
 
+## New tests from simultaneous interpolation
+
+The [December 12 review](december-list-transfer.md) separates the
+ingredients usable in the given finite field. The [shared-label
+bound](shared-locator-rank.md) relates message and complementary
+locator dimensions. [Taylor reconstruction](taylor-span-rank.md)
+turns this into a stronger tradeoff on a common equation and
+safety on affine subspaces. For over-budget lists the
+[quadratic and cubic product bounds](anchor-triples.md) constrain
+every translation. [Individual products](shared-product-packets.md)
+have limited multiplicity and [mixed moments](mixed-anchor-moments.md)
+give almost the maximum possible quadratic expansion at half rate.
+
+The [full phase](named-pole-transport.md) preserves an extra bit
+at a pole. [Using two fibres](named-two-fibres.md) lowers the
+half-rate first-failure ceilings on the first and second named
+primes to 494,925,579 and 494,927,053 respectively.
+
 ## What the tests changed
 
 1. **Can the large list always be recognized from a short syndrome?**
@@ -132,10 +150,15 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,535,227 | 524,287,967 |
+| 1/2 | 350,543,836 | 524,287,967 |
 | 1/4 | 599,597,625 | 794,820,609 |
 | 1/8 | 763,069,245 | 931,135,489 |
 | 1/16 | 869,444,254 | 1,002,438,657 |
+
+The [length bands](trace-bands.md) have Lean proofs for the local
+polynomial blocks. [Trace reconstruction](trace-half.md) gives an
+independent half-rate argument with local contact proofs. Deriving the
+block hypotheses and finishing the global estimates are open in Lean.
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
@@ -147,8 +170,9 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-At half rate [simultaneous site orders](simultaneous-half.md) use the first
-two derivatives on the same hits. [Grade intervals](banded-half.md)
+At half rate [direct contact prices](priced-half.md) remove every
+degree-ten case at weight nine. [Simultaneous site orders](simultaneous-half.md)
+use the first two derivatives on the same hits. [Grade intervals](banded-half.md)
 reduce the loss from using different terminal support bounds.
 [Averaging punctures](shift-half.md) on a fixed irreducible
 branch limits the population loss. A [tighter contact allowance](short-half.md) pays for a
@@ -225,7 +249,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350535227,524287870]$. A candidate first failure $e$ still requires
+$[350543836,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
@@ -426,7 +450,11 @@ There is also a limit to increasing the Taylor order alone.
 The [binomial minor test](band-rank-orders.md) excludes every order
 through 40 for the specified exact-rank interpolation test at the
 last error count before the known half-rate witnesses. It makes no
-prediction about feasibility at order 41.
+prediction about feasibility at order 41. A separate
+[entropy obstruction](entropy-jets.md) now treats all undiscounted
+orders through $D$, including finite widths. The
+[discounted test](discounted-jets.md) succeeds at very high order,
+leaving the number of solutions uncontrolled.
 
 ## A different way to identify locators
 
