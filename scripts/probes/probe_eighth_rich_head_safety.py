@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check the eighth-rate factor allocations immediately below and at 5n/8."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from functools import cache
 
 from probe_tangent_head_windows import N, surplus, tangent_cap
