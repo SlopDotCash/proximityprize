@@ -256,6 +256,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** [The component argument](paley-jet-companion.md) gives uniqueness even after erasing the prescribed square for sets of comparable size $p^\beta$, $0<\beta<1/5$, for large primes. The missing implication is a quantitative one. Determining the trace from other contacts supplies no upper bound on that trace by itself.
 
+### 39. Separate the signs of a squared contact
+
+**Proposal.** Use weighted Gram matrices of the product and quotient interpolation blocks. Their cross block is identical. The two rank-one diagonal blocks leave a cofactor that can be evaluated by complementary interpolation.
+
+**Outcome.** [The two factors](paley-signed-fiber.md) divide each squared order into consecutive triangular numbers. On each exterior fiber the quotient has an explicit divisor recovering signed correlations. A low-degree interpolation argument rules out independent sign choices. Control of the restricted divisor energy still requires an estimate using the prescribed labels.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
