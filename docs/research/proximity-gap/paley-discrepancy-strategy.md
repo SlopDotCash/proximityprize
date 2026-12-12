@@ -406,6 +406,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [projective walk](paley-involution-walk.md) has a power-saving operator estimate at every fixed positive size exponent in representations without projective special linear invariants. At sufficiently large fixed depth its identity probability times $p(p^2-1)$ equals one plus the scalar sign moment to arbitrary power accuracy. Improving the resulting leading constant from two to one with a power-saving error is equivalent to the unrestricted goal.
 
+### 59. Count repeated rows in multiplicative copies at a shifted center
+
+**Proposal.** A large character matrix on a set of products forces many row pairs with large correlation against the same labels. The shift changes which pairs can be reused. Move the center along with the rows to turn the multiplicative energy at that center into the triple energy of one larger set.
+
+**Outcome.** The [shifted energy calculation](paley-shifted-energy.md) gives a power saving when $mn\max(m,n)\ge p^{1+\epsilon}$ for two sets with sufficiently small multiplicative doubling about distinct centers. The same argument covers an additive side of size $m$ and a multiplicative side of size $n$ under $m^2n\ge p^{1+\epsilon}$, without separating the centers. A common multiplicative center can have maximal energy. Arbitrary sets need not admit enough copies.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

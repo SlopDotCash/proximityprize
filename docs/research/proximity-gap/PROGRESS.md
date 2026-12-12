@@ -1,5 +1,39 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Grand list bounds using two multiplicities.**
+The [half-rate written proof](mixed-half.md) raises the first
+failure floor to **350,468,087** for injective grids of length
+$2^{30}$ over primes at least the BLS scalar prime, at every
+positive width. The local two-scale estimate and the global shift
+are Lean checked given the valuation identities and degree budget.
+The [separate quadratic population bound](tight-quadratics.md)
+uses a Lean lemma for rounding a minimum-norm distribution on hits.
+[Compatible exchanges](compatible-exchanges.md) enlarge the exact
+first-failure intervals at lengths 64 and 128. The exact sponsor
+crossing remains open.
+
+**2026-12-12 · Keeping the interval bound through division.**
+At $n=2^{30}$ and rate $1/16$, [bounding the two highest jet exponents](mca-sixteenth-interval.md)
+already at the primary stage proves written MCA safety through
+**859,957,824** errors. This improves the previous bound by 425,000
+on any injective grid over a prime at least the BLS scalar prime,
+at positive width and tolerance $2^{-128}$. A separate summation
+checks all 19,986 distinct removal counts. The proof also records
+why testing just the two extreme jet degrees can miss an obstruction.
+
+**2026-12-12 · Smooth MCA deformations and conditional Paley partners.**
+A [smooth-grid construction](mca-smooth-line.md) realizes one line
+of compatible degree-at-most-$k$ deformations on $B+1$ rows at all
+four rates through $k+64$ hits for the specified dyadic lifts. It
+does not supply an MCA safety theorem.
+The [adaptive Paley estimate](paley-dictionary.md) uses a finite
+set of candidates for the conditional law of the second anchor.
+For a [uniformly random common partner set](paley-common-posteriors.md)
+of size $p^{α+o(1)}$, $1/3<α<1/2$, with high probability every
+$o(p)$ such candidates give mean error tending to one for every
+disjoint anchor set of the same size. Lean checks finite moment
+and collision inequalities. The asymptotic arguments are written.
+
 **2026-12-12 · Four generators at quarter rate.**
 At $n=2^{30}$ a [weighted filtration of the terminal equations](mca-fourth-filtration.md)
 improves written Grand MCA safety to **587,796,824** errors on all
@@ -94,6 +128,15 @@ whenever the budget is smaller than the field. At tolerance $2^{-128}$,
 also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
+
+**2026-12-12 · Paley rectangles at distinct multiplicative centers.**
+The [shifted energy estimate](paley-shifted-energy.md) gives a power
+saving in normalized operator norm above $p^{1/3+\epsilon}$ on both
+sides for sets with sufficiently small multiplicative doubling about
+distinct centers. It also covers a mixed additive and multiplicative
+case. Lean checks the ratio population comparison. The character and
+incidence estimates are combined in writing. The unstructured case
+remains open.
 
 **2026-12-12 · A counting test for uniform Paley discrepancy.**
 In the [projective walk](paley-involution-walk.md), a written estimate
