@@ -130,82 +130,82 @@ def split_module_list(text: str) -> List[str]:
 def parse_imports(file_path: str) -> List[str]:
     """Parse import statements from a Lean file."""
     imports = []
-    try:
-        with open(file_path, 'r', encoding='utf-8') as f:
-            content = f.read()
+    # An unreadable or non-UTF-8 source must fail the run, not shrink
+    # the graph: warning-and-[] dropped every import edge of that file
+    # while the generator still exited 0 with a smaller graph.
+    with open(file_path, 'r', encoding='utf-8') as f:
+        content = f.read()
 
-        # Import-looking lines inside comments or literals are not imports.
-        # The parked Oracle modules are wrapped in a whole-file block comment,
-        # and their import lines must not become graph edges. Read live code
-        # only through the shared lexer (the same notion of live code as the
-        # source gates); if its reading budget runs out, fall back to the
-        # local comment stripper rather than reading raw text.
-        live, exhausted = live_text(content)
-        content = strip_lean_comments(content) if exhausted else live
+    # Import-looking lines inside comments or literals are not imports.
+    # The parked Oracle modules are wrapped in a whole-file block comment,
+    # and their import lines must not become graph edges. Read live code
+    # only through the shared lexer (the same notion of live code as the
+    # source gates); if its reading budget runs out, fall back to the
+    # local comment stripper rather than reading raw text.
+    live, exhausted = live_text(content)
+    content = strip_lean_comments(content) if exhausted else live
 
-        # Find import statements. Under the module system an import may carry
-        # `public` and/or `meta` modifiers and an `all` qualifier, so match the
-        # full grammar rather than a bare `import` prefix. The module name may
-        # also sit on the following line, as in a `public import` header that
-        # wraps before a long module name; take it from the next non-blank,
-        # non-comment line instead of dropping the import. A comment line
-        # between the header and the name (a `--` line comment or a
-        # `/- ... -/` block comment, possibly spanning lines) is skipped the
-        # same way; otherwise the name below it is never reached and the
-        # import is silently dropped. One import command takes a module
-        # list, so every name on the line (or on the wrapped line) is an
-        # edge, not only the first; a guillemet-quoted component such as
-        # `«a b»` is one name even if it contains spaces.
-        # A bare `import all` line is a wrapped header, not an import of a
-        # module named `all`.
-        import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(?!all$)([^\s]+)'
-        bare_pattern = r'^(?:public\s+)?(?:meta\s+)?import(?:\s+all)?\s*$'
-        import_start = r'^(?:public\s+)?(?:meta\s+)?import\b'
-        lines = content.split('\n')
-        index = 0
-        while index < len(lines):
-            line = lines[index].strip()
-            match = re.match(import_pattern, line)
-            if match:
-                imports.extend(split_module_list(line[match.start(1):]))
-                index += 1
-                continue
-            if re.match(bare_pattern, line):
-                following = index + 1
-                while following < len(lines):
-                    stripped = lines[following].strip()
-                    if not stripped or stripped.startswith("--"):
+    # Find import statements. Under the module system an import may carry
+    # `public` and/or `meta` modifiers and an `all` qualifier, so match the
+    # full grammar rather than a bare `import` prefix. The module name may
+    # also sit on the following line, as in a `public import` header that
+    # wraps before a long module name; take it from the next non-blank,
+    # non-comment line instead of dropping the import. A comment line
+    # between the header and the name (a `--` line comment or a
+    # `/- ... -/` block comment, possibly spanning lines) is skipped the
+    # same way; otherwise the name below it is never reached and the
+    # import is silently dropped. One import command takes a module
+    # list, so every name on the line (or on the wrapped line) is an
+    # edge, not only the first; a guillemet-quoted component such as
+    # `«a b»` is one name even if it contains spaces.
+    # A bare `import all` line is a wrapped header, not an import of a
+    # module named `all`.
+    import_pattern = r'^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(?!all$)([^\s]+)'
+    bare_pattern = r'^(?:public\s+)?(?:meta\s+)?import(?:\s+all)?\s*$'
+    import_start = r'^(?:public\s+)?(?:meta\s+)?import\b'
+    lines = content.split('\n')
+    index = 0
+    while index < len(lines):
+        line = lines[index].strip()
+        match = re.match(import_pattern, line)
+        if match:
+            imports.extend(split_module_list(line[match.start(1):]))
+            index += 1
+            continue
+        if re.match(bare_pattern, line):
+            following = index + 1
+            while following < len(lines):
+                stripped = lines[following].strip()
+                if not stripped or stripped.startswith("--"):
+                    following += 1
+                    continue
+                if stripped.startswith("/-"):
+                    # Block comment: single-line `/- ... -/` ends here;
+                    # otherwise skip through the line holding the closing
+                    # `-/` (an unterminated comment runs to end of file,
+                    # so the import is dropped exactly as before).
+                    if stripped[2:].rstrip().endswith("-/"):
                         following += 1
                         continue
-                    if stripped.startswith("/-"):
-                        # Block comment: single-line `/- ... -/` ends here;
-                        # otherwise skip through the line holding the closing
-                        # `-/` (an unterminated comment runs to end of file,
-                        # so the import is dropped exactly as before).
-                        if stripped[2:].rstrip().endswith("-/"):
-                            following += 1
-                            continue
+                    following += 1
+                    while following < len(lines) and "-/" not in lines[following]:
                         following += 1
-                        while following < len(lines) and "-/" not in lines[following]:
-                            following += 1
-                        if following < len(lines):
-                            following += 1
-                        continue
-                    break
-                if following < len(lines):
-                    following_line = lines[following].strip()
-                    if not re.match(import_start, following_line):
-                        if not following_line.startswith(("--", "/-")):
-                            imports.extend(split_module_list(following_line))
-                        index = following + 1
-                    else:
-                        index = following
+                    if following < len(lines):
+                        following += 1
+                    continue
+                break
+            if following < len(lines):
+                following_line = lines[following].strip()
+                if not re.match(import_start, following_line):
+                    if not following_line.startswith(("--", "/-")):
+                        imports.extend(split_module_list(following_line))
+                    index = following + 1
                 else:
                     index = following
-                continue
-            index += 1
-    except Exception as e:
-        print(f"Warning: Could not read {file_path}: {e}")
+            else:
+                index = following
+            continue
+        index += 1
 
     return imports
 
