@@ -724,7 +724,13 @@ def lint(path, fix=False):
 
 if __name__ == "__main__":
     fix = "--fix" in sys.argv
-    argv = (arg for arg in sys.argv[1:] if arg != "--fix")
+    argv = [arg for arg in sys.argv[1:] if arg != "--fix"]
+    if not argv:
+        # The wrappers pipe the selected files through xargs, which runs
+        # this once even for an empty selection; exiting 0 there linted
+        # nothing and passed the style gate vacuously.
+        print("Usage: lint-style.py [--fix] <file.lean>...", file=sys.stderr)
+        exit(2)
 
     try:
         for filename in argv:
