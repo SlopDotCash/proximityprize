@@ -843,6 +843,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyCrossRatioBarrier
 import ArkLib.Research.ProximityGap.Frontier.PaleyDefectDiscrepancy
 import ArkLib.Research.ProximityGap.Frontier.PaleyDefectMinor
 import ArkLib.Research.ProximityGap.Frontier.PaleyDenseCutTransfer
+import ArkLib.Research.ProximityGap.Frontier.PaleyDilationPacking
 import ArkLib.Research.ProximityGap.Frontier.PaleyDyadicMasks
 import ArkLib.Research.ProximityGap.Frontier.PaleyDyadicTower
 import ArkLib.Research.ProximityGap.Frontier.PaleyFoldedList
