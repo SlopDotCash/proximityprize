@@ -1,5 +1,33 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Two exact list results.** At length 16 and quarter rate
+the [five-agreement maximum](five-cubic-agreements.md) is 273 in
+characteristic zero or $p>2^{124}$. All other centres outside the
+product family give at most 228. At length 32 and half rate the
+[budget-four first failure](lifted-septics.md) is ten errors. The
+same construction covers budgets three through twelve on longer grids.
+
+**2026-12-12 · Sixteenth-rate list bound.** At production length,
+[grading the primary exceptional locus](graded-primary.md) raises
+the first-failure lower endpoint to **866,089,155** for primes at
+least as large as the BLS scalar prime. This includes 30,635 more
+safe errors than the coupled estimate below.
+
+**2026-12-12 · Grand list decoding at $n=2^{30}$.** For $p\ge P_{\rm BLS}$,
+[sharing the factor degree budget](coupled-incidence.md) raises the
+four lower bounds on the first failing error count to **349,248,286 /
+597,595,804 / 760,074,090 / 866,058,520**. The rank and degree
+calculations are reproducible. Lean checks the budget arithmetic on
+the supplied inputs. The matching first failures remain open.
+
+**2026-12-12 · Exact length-16 half-rate list boundary.** At six errors
+the largest list of septics is [exactly 13](thirteen-septics.md) in
+characteristic zero or $p>2^{84}$ at every positive width. Together with
+the preceding and following radii, the written proof gives the first
+failure for every prime-field budget at this length and rate. The
+upper bound uses an exhaustive finite-field calculation and a separate
+argument preserving distinct messages across characteristics.
+
 **2026-12-12 · Grand list decoding.** At $n=2^{30}$ and $p\ge P_{\rm BLS}$,
 [trimming the auxiliary layers](filtered-incidence.md#count-only-useful-layers)
 raises the four written lower endpoints to **349,240,128 / 597,553,846 /

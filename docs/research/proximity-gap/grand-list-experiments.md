@@ -60,6 +60,26 @@ These variations are motivated by gaps in the local estimates. I have no priorit
    a larger one. [The two rank estimates](adapted-taylor-lists.md)
    reduce the number of independent constraints at every site without
    increasing the degree of the certificate or its list charge.
+6. **Can puncturing locate the exact boundary at a second agreement level?**
+   At length 16 and half rate it can. At ten hits the maximum is
+   [exactly thirteen](thirteen-septics.md) in characteristic zero or
+   $p>2^{84}$. A fourteen-word list would have a fifteen-site
+   puncture carrying six words. The complete-graph alternative is
+   impossible and the remaining configurations reduce to 54,836
+   extensions of shorter syndromes. Combining this result with the
+   five- and seven-error maxima settles every budget on the prime-field
+   length-16 half-rate instance. The upper census depends on this
+   length and does not scale directly to production.
+   The [same thirteen messages](lifted-septics.md) give longer
+   constructions through budget twelve. At length 32 and budget four
+   the first failure is exactly ten errors.
+7. **Can we recover the missing point of a punctured centre?**
+   At quarter rate on sixteen sites, always choosing a deletion
+   retaining the most words forces each new value to be predicted
+   by four old sites in every list of size at least 229 at five
+   agreements. All surviving patterns are product classes.
+   The [resulting maximum](five-cubic-agreements.md) is exactly
+   273 in characteristic zero or $p>2^{124}$.
 
 ## What still needs a proof
 
@@ -70,14 +90,18 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 349,240,128 | 524,287,967 |
-| 1/4 | 597,553,846 | 794,820,609 |
-| 1/8 | 760,070,386 | 931,135,489 |
-| 1/16 | 866,054,533 | 1,002,438,657 |
+| 1/2 | 349,248,286 | 524,287,967 |
+| 1/4 | 597,595,804 | 794,820,609 |
+| 1/8 | 760,074,090 | 931,135,489 |
+| 1/16 | 866,089,155 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
-the [simultaneous degree and plane bounds](filtered-incidence.md).
+[simultaneous degree and plane bounds](filtered-incidence.md).
+The calculation [subtracts the surviving factors' degrees](coupled-incidence.md)
+before charging for the factors already removed. At sixteenth rate
+[grading the primary exceptional set](graded-primary.md) saves
+another 30,635 errors.
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a
@@ -86,7 +110,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[349229115,524287870]$. A candidate first failure $e$ still requires
+$[349248286,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
