@@ -73,7 +73,36 @@ def render_umbrella(root: Path) -> str:
     return ''.join(f'import {module}\n' for module in modules)
 
 
+def non_utf8_research_lean(root: Path) -> list[bytes]:
+    """Tracked or untracked research Lean paths that are not valid UTF-8.
+
+    Such a module cannot be named by an import line in the generated
+    umbrella, and decoding its path used to crash the generator with a
+    UnicodeDecodeError traceback instead of naming the offending file.
+    """
+    found = []
+    for args in (('ls-files', '-z', '--', RESEARCH_LEAN),
+                 ('ls-files', '--others', '--exclude-standard', '-z', '--',
+                  RESEARCH_LEAN)):
+        for path in git_bytes(root, *args).split(b'\0'):
+            if not path:
+                continue
+            try:
+                path.decode()
+            except UnicodeDecodeError:
+                found.append(path)
+    return sorted(set(found))
+
+
 def update(root: Path = ROOT) -> int:
+    non_utf8 = non_utf8_research_lean(root)
+    if non_utf8:
+        print('ERROR: Lean files under ArkLib/Research/ProximityGap/ have '
+              'names that are not valid UTF-8, so All.lean cannot import '
+              'them. Rename them first:', file=sys.stderr)
+        for path in non_utf8:
+            print(f'  {path!r}', file=sys.stderr)
+        return 1
     missing = missing_tracked_research_lean(root)
     if missing:
         print('ERROR: Tracked Lean files under ArkLib/Research/ProximityGap/ are missing from the worktree, so All.lean would import deleted modules.', file=sys.stderr)

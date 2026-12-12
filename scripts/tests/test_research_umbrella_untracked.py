@@ -1,5 +1,6 @@
 """The research umbrella must not silently skip untracked Lean modules."""
 import contextlib
+import os
 import importlib.util
 import io
 import subprocess
@@ -127,6 +128,18 @@ class ResearchUmbrellaUntracked(unittest.TestCase):
         (self.root / 'ArkLib/Research/ProximityGap/Frontier/_FSMA_SecondMomentPairPartition.lean').unlink()
         self.assertEqual(updater.update(self.root), 0)
         self.assertIn('import ArkLib.Research.ProximityGap.Frontier.Tracked', (self.root / updater.TARGET).read_text())
+
+
+    def test_non_utf8_filename_is_reported_not_a_traceback(self):
+        frontier = self.root / 'ArkLib/Research/ProximityGap/Frontier'
+        bad = os.fsencode(frontier) + b'/Bad\xffName.lean'
+        with open(bad, 'wb') as handle:
+            handle.write(b'theorem bad : True := trivial\n')
+        git(self.root, 'add', '-A')
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(updater.update(self.root), 1)
+        self.assertIn('not valid UTF-8', err.getvalue())
+        self.assertFalse((self.root / updater.TARGET).exists())
 
 
 if __name__ == '__main__':
