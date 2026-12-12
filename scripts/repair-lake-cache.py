@@ -44,13 +44,21 @@ def repair(root: Path) -> list[str]:
     if not parts or Path(packages_dir).is_absolute() or '..' in parts or set(parts) == {'.'}:
         raise ValueError(f'Invalid packagesDir: {packages_dir!r}')
     packages = root / packages_dir
-    if not packages.is_dir():
-        # A missing packages directory is just an unpopulated cache, but a
-        # restored cache can leave a regular file or a dangling symlink at
-        # that path. Returning [] there reports a clean repair while the
-        # broken path stays in place for Lake to fail on, so fail closed
-        # like the invalid-packagesDir checks above.
-        if packages.exists() or packages.is_symlink():
+    # A missing packages directory is just an unpopulated cache, but a
+    # restored cache can leave a regular file or a dangling symlink at
+    # that path -- or at a component above it, such as `.lake` itself,
+    # where both exists() and is_symlink() on the full path are False.
+    # Returning [] there reports a clean repair while the broken path
+    # stays in place for Lake to fail on, so walk the components and
+    # fail closed on any that exists but is not a directory.
+    cursor = root
+    for part in parts:
+        if part == '.':
+            continue
+        cursor = cursor / part
+        if cursor.is_dir():
+            continue
+        if cursor.exists() or cursor.is_symlink():
             raise ValueError(
                 f'Invalid packagesDir: {packages_dir!r} exists but is not a directory')
         return []
