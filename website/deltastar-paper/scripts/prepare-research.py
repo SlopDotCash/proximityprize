@@ -26,11 +26,46 @@ if tracked.returncode != 0 or dirty:
         "research data: sourceCommit must describe the registry the "
         "rows are read from."
     )
-values = {}
 try:
     statements = ast.parse(registry.read_text(encoding="utf-8")).body
 except (OSError, SyntaxError, ValueError) as error:
     raise SystemExit(f"Cannot parse certificate registry: {error}") from None
+# A mutation nested in a compound statement (`if True: RECORDS = [...]`,
+# a loop append) is not read by the top-level scan below and was silently
+# ignored, publishing the stale top-level rows under HEAD. Refuse any
+# nested store/append to the registry names, like other unsupported
+# top-level mutations.
+_REGISTRY_NAMES = {"NEXP", "RECORDS", "RECORDS_LOOSE"}
+for _stmt in statements:
+    if not isinstance(_stmt, (ast.If, ast.For, ast.AsyncFor, ast.While,
+                              ast.Try, ast.With, ast.AsyncWith,
+                              ast.FunctionDef, ast.AsyncFunctionDef,
+                              ast.ClassDef, ast.Match)):
+        continue
+    for _node in ast.walk(_stmt):
+        _targets = []
+        if isinstance(_node, ast.Assign):
+            _targets = _node.targets
+        elif isinstance(_node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+            _targets = [_node.target]
+        elif isinstance(_node, ast.Delete):
+            _targets = _node.targets
+        _mutated = any(
+            isinstance(t, (ast.Name, ast.Subscript))
+            and isinstance(getattr(t, "value", t), ast.Name)
+            and getattr(t, "value", t).id in _REGISTRY_NAMES
+            for t in _targets)
+        _called = (
+            isinstance(_node, ast.Call)
+            and isinstance(_node.func, ast.Attribute)
+            and isinstance(_node.func.value, ast.Name)
+            and _node.func.value.id in _REGISTRY_NAMES)
+        if _mutated or _called:
+            raise SystemExit(
+                "Unsupported nested certificate registry mutation: use a "
+                "top-level literal assignment, +=, append or extend so "
+                "the rows can be read.")
+values = {}
 for stmt in statements:
     # `RECORDS.append(record)` and `RECORDS.extend([...])` define the same
     # registry rows as `RECORDS += [...]`; ignoring either would publish
