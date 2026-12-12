@@ -157,16 +157,16 @@ WRAPPED_NAME_KINDS = {
 # dropped such a scope, so every declaration inside it was catalogued
 # under the wrong (empty) namespace.
 NAMESPACE_RE = re.compile(
-    r"^\s*namespace\s+(" + DECL_NAME_RE + r")(?:\s*--.*)?\s*$"
+    r"^\s*namespace\s+(" + DECL_NAME_RE + r")(?:\s*(?:--.*|/-.*-/))?\s*$"
 )
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`.
 SECTION_RE = re.compile(
     r"^\s*(?:" + _ATTRIBUTE_RE + r"\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
-    r"section(?:\s+(" + DECL_NAME_RE + r"))?(?:\s*--.*)?\s*$"
+    r"section(?:\s+(" + DECL_NAME_RE + r"))?(?:\s*(?:--.*|/-.*-/))?\s*$"
 )
 END_RE = re.compile(
-    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?(?:\s*--.*)?\s*$"
+    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?(?:\s*(?:--.*|/-.*-/))?\s*$"
 )
 
 
@@ -180,7 +180,7 @@ def _name_components(name: str) -> list[str]:
 # A `mutual` block is closed by a bare `end`, like a section. It carries no
 # name, so it is tracked on the scope stack only so its closing `end` pops
 # the block instead of the enclosing namespace.
-MUTUAL_RE = re.compile(r"^\s*mutual\s*(--.*)?$")
+MUTUAL_RE = re.compile(r"^\s*mutual(?:\s*(?:--.*|/-.*-/))?\s*$")
 DOCSTRING_OPEN_RE = re.compile(r"^\s*/--")
 
 
