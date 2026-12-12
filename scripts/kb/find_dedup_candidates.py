@@ -78,7 +78,8 @@ def _doc_excerpt(doc: str) -> str:
 def _jaccard(a: set[str], b: set[str]) -> float:
     if not a or not b:
         return 0.0
-    return len(a & b) / len(a | b)
+    common = len(a & b)
+    return common / (len(a) + len(b) - common)
 
 
 def collect_groups(data: dict) -> dict[str, list[dict]]:
@@ -189,19 +190,21 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
                 # are keyed by declaration site, not by name alone.
                 if a["file"] == b["file"]:
                     continue
+                small, large = sorted((len(a["_words"]), len(b["_words"])))
+                if small / large < threshold:
+                    continue
+                score = _jaccard(a["_words"], b["_words"])
+                if not score >= threshold:
+                    continue
+                # A pair can share several anchors. Remember only matches:
+                # common anchors generate millions of rejected pairs.
                 key = tuple(sorted([
                     (a["file"], a["line"], a["name"]),
                     (b["file"], b["line"], b["name"]),
                 ]))
-                if key in seen_pairs:
-                    continue
-                seen_pairs.add(key)
-                small, large = sorted((len(a["_words"]), len(b["_words"])))
-                if large and small / large < threshold:
-                    continue
-                s = _jaccard(a["_words"], b["_words"])
-                if s >= threshold:
-                    hits.append((s, a, b))
+                if key not in seen_pairs:
+                    seen_pairs.add(key)
+                    hits.append((score, a, b))
     hits.sort(key=lambda h: (-h[0], h[1]["name"], h[2]["name"]))
 
     lines: list[str] = []

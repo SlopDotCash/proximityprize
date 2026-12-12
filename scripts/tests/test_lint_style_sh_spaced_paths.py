@@ -12,7 +12,6 @@ with a `UnicodeDecodeError`.
 """
 
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -48,14 +47,14 @@ class LintStyleShSpacedPaths(unittest.TestCase):
             for name in ("Foo.lean", "Has Space.lean", "Café.lean"):
                 (root / "ArkLib" / name).write_text(
                     "theorem fixture : True := trivial\n", encoding="utf-8")
-            # A filename that is not valid UTF-8 at all (raw 0xff byte).
-            fd = os.open(os.path.join(os.fsencode(root), b"ArkLib/\xff.lean"),
-                         os.O_CREAT | os.O_WRONLY, 0o644)
-            try:
-                os.write(fd, b"theorem fixture : True := trivial\n")
-            finally:
-                os.close(fd)
             git("add", "-A")
+            # APFS rejects raw 0xff on disk. Track the same Lean blob under
+            # that name in the index so the selector sees the original bytes.
+            blob = subprocess.check_output(
+                ["git", "rev-parse", ":ArkLib/Foo.lean"], cwd=root).strip()
+            subprocess.run(
+                ["git", "update-index", "-z", "--index-info"], cwd=root, check=True,
+                input=b"100644 " + blob + b"\tArkLib/\xff.lean\0")
 
             result = subprocess.run(
                 ["bash", "scripts/lint-style.sh"], cwd=root,

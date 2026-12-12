@@ -128,7 +128,8 @@ def main(argv: list[str] | None = None) -> int:
     refresh_untracked_catalog(
         DEFAULT_DECLARATIONS_JSON, json.dumps(expected_declarations, indent=2) + "\n"
     )
-    refresh_untracked_catalog(DEFAULT_DEDUP_REPORT, build_report(expected_declarations) + "\n")
+    expected_report = build_report(expected_declarations) + "\n"
+    refresh_untracked_catalog(DEFAULT_DEDUP_REPORT, expected_report)
     errors.extend(
         compare_payload(
             "extract_declarations.py",
@@ -139,7 +140,7 @@ def main(argv: list[str] | None = None) -> int:
     errors.extend(
         compare_text(
             "find_dedup_candidates.py",
-            build_report(expected_declarations) + "\n",
+            expected_report,
             DEFAULT_DEDUP_REPORT,
         )
     )

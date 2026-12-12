@@ -5,6 +5,7 @@ Authors: Proximity Prize Contributors
 -/
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Polynomial.FieldDivision
+import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -66,15 +67,15 @@ theorem gap (A R B : (ZMod p)[X]) (u : ZMod p) (k D m s : ℕ)
     D < s + m := by
   by_contra! h
   let L := A * derivative R - C (k : ZMod p) * derivative A * R
-  have hdiv : X ^ (D-1) ∣ L := by
+  have hdiv : X ^ (D - 1) ∣ L := by
     have h₁ := (pow_sub_one_dvd_derivative_of_pow_dvd hjet).mul_left A
-    have h₂ := ((pow_dvd_pow X (show D-1 ≤ D by omega)).trans hjet).mul_left
+    have h₂ := ((pow_dvd_pow X (show D - 1 ≤ D by omega)).trans hjet).mul_left
       (C (k : ZMod p) * derivative A)
     rw [map_sub] at h₁
     convert h₁.sub h₂ using 1
     unfold L
     linear_combination mul_derivative_pow A k
-  have hdeg : L.natDegree < D-1 := by
+  have hdeg : L.natDegree < D - 1 := by
     unfold L
     apply lt_of_le_of_lt (natDegree_sub_le _ _) (max_lt ?_ ?_)
     · by_cases hzero : R.natDegree = 0
@@ -96,21 +97,72 @@ raising the reversed direction polynomial to (p+1)/2 gives at slope zero. -/
 theorem odd_grid (hp : p ≠ 2) (A R B : (ZMod p)[X]) (u : ZMod p) (m s : ℕ)
     (hA : A = (X - C u) * B) (hB : B.eval u ≠ 0) (hr : R ≠ 0)
     (ha : A.natDegree < s) (hm : R.natDegree ≤ m) (hs : 2 ≤ s)
-    (hs' : s < p) (ho : Odd s) (hsize : s^2 = p + 2*m)
-    (hjet : X ^ (p/2) ∣ R - A ^ (s * (p/2+1))) :
-    2*p + 2 ≤ (s+1)^2 := by
+    (hs' : s < p) (ho : Odd s) (hsize : s ^ 2 = p + 2 * m)
+    (hjet : X ^ (p / 2) ∣ R - A ^ (s * (p / 2 + 1))) :
+    2 * p + 2 ≤ (s + 1) ^ 2 := by
   obtain ⟨j, hj⟩ := ho
   obtain ⟨i, hi⟩ := (Fact.out : p.Prime).odd_of_ne_two hp
   by_contra! hn
-  have hh : s^2 + 2*s + 1 = (s+1)^2 := by ring
-  have hmod : (s * (p/2+1)) % p = j + (p/2+1) := by
-    have he : s * (p/2+1) = j + (p/2+1) + j*p := by
-      rw [hj, show p/2 = i by omega, hi]
+  have hh : s ^ 2 + 2 * s + 1 = (s + 1) ^ 2 := by ring
+  have hmod : (s * (p / 2 + 1)) % p = j + (p / 2 + 1) := by
+    have he : s * (p / 2 + 1) = j + (p / 2 + 1) + j * p := by
+      rw [hj, show p / 2 = i by omega, hi]
       ring
     rw [he, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
-  have ht := gap A R B u (s * (p/2+1)) (p/2) m s hA hB hr ha hm hs hjet (by omega)
+  have ht := gap A R B u (s * (p / 2 + 1)) (p / 2) m s hA hB hr ha hm hs hjet (by omega)
   omega
 
+/-- Interpolate the missing coefficients of the reversed product. The family G
+lists coefficient polynomials in the slope. The pointwise quotients Q can
+depend arbitrarily on the slope. -/
+theorem interpolate (T : Finset (ZMod p)) (G : ℕ → (ZMod p)[X])
+    (F : (ZMod p)[X]) (m : ℕ) (hF : F.coeff 0 = 1)
+    (hdeg : ∀ i < T.card, (G i).natDegree ≤ i)
+    (haxis : ∀ i < T.card, (G i).eval 0 = F.coeff i)
+    (hproj : ∀ t ∈ T, ∃ Q : (ZMod p)[X], Q.natDegree ≤ m ∧
+      ∀ i < T.card, (G i).eval t = Q.coeff i) :
+    ∃ R : (ZMod p)[X], R ≠ 0 ∧ R.natDegree ≤ m ∧ X ^ T.card ∣ R - F := by
+  classical
+  let R : (ZMod p)[X] := ∑ i ∈ Finset.range (m + 1), monomial i (F.coeff i)
+  have hc (i : ℕ) : R.coeff i = if i < m + 1 then F.coeff i else 0 := by
+    simp [R, finsetSum_coeff, coeff_monomial, Finset.sum_ite_eq']
+  refine ⟨R, ?_, natDegree_le_iff_coeff_eq_zero.mpr ?_, X_pow_dvd_iff.mpr ?_⟩
+  · intro hz
+    have hu := hc 0
+    simp [hz, hF] at hu
+  · intro i hi
+    rw [hc, ite_eq_right (by omega)]
+  · intro i hi
+    rw [coeff_sub, hc]
+    split_ifs with h
+    · exact sub_self _
+    have hz : G i = 0 := by
+      apply eq_zero_of_natDegree_lt_card_of_eval_eq_zero' _ T _ ((hdeg i hi).trans_lt hi)
+      intro t ht
+      obtain ⟨Q, hQ, he⟩ := hproj t ht
+      rw [he i hi, coeff_eq_zero_of_natDegree_lt (by omega)]
+    rw [← haxis i hi, hz, eval_zero, sub_zero]
+
+/-- An odd grid with the indicated coefficient family meets the binary bound.
+The input now concerns the separate slopes, with no gap assumption at zero. -/
+theorem grid_of_projections (hp : p ≠ 2) (A B : (ZMod p)[X]) (u : ZMod p) (m s : ℕ)
+    (hA : A = (X - C u) * B) (hB : B.eval u ≠ 0) (hunit : A.coeff 0 = 1)
+    (ha : A.natDegree < s) (hs : 2 ≤ s) (hs' : s < p)
+    (ho : Odd s) (hsize : s ^ 2 = p + 2 * m)
+    (T : Finset (ZMod p)) (hT : T.card = p / 2) (G : ℕ → (ZMod p)[X])
+    (hdeg : ∀ i < T.card, (G i).natDegree ≤ i)
+    (haxis : ∀ i < T.card, (G i).eval 0 = (A ^ (s * (p / 2 + 1))).coeff i)
+    (hproj : ∀ t ∈ T, ∃ Q : (ZMod p)[X], Q.natDegree ≤ m ∧
+      ∀ i < T.card, (G i).eval t = Q.coeff i) :
+    2 * p + 2 ≤ (s + 1) ^ 2 := by
+  have hF : (A ^ (s * (p / 2 + 1))).coeff 0 = 1 := by
+    rw [coeff_zero_eq_eval_zero, eval_pow, ← coeff_zero_eq_eval_zero, hunit, one_pow]
+  obtain ⟨R, hr, hm, hjet⟩ := interpolate T G _ m hF hdeg haxis hproj
+  rw [hT] at hjet
+  exact odd_grid hp A R B u m s hA hB hr ha hm hs hs' ho hsize hjet
+
+#print axioms interpolate
+#print axioms grid_of_projections
 #print axioms order_residue
 #print axioms gap
 #print axioms odd_grid

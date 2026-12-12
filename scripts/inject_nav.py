@@ -21,22 +21,30 @@ GLOBAL_NAV_HTML = """
 
 
 class _InsertionPoints(HTMLParser):
-    """Locate the real </head> and <body ...> tags.
+    """Locate the real </head> and <body ...> tags, and detect an
+    already-injected nav / stylesheet link.
 
-    Regex search cannot tell a tag from the same text inside an HTML
-    comment or a script string: a page whose comment quotes a sample
-    `<body>` got the nav injected inside the comment (invisible), and
-    the `has_nav` check then skipped the page forever. The parser
-    reports only actual tags.
+    Regex or substring search cannot tell a tag from the same text
+    inside an HTML comment or a script string: a page whose comment
+    quotes a sample `<body>` got the nav injected inside the comment
+    (invisible), and a comment quoting the nav id and CSS link made
+    the substring `has_nav`/`has_css` checks skip the page forever.
+    Conversely, a real nav written with single quotes (or a CSS link
+    with reordered attributes) missed the substring checks and got a
+    duplicate injected. The parser reports only actual tags, with
+    attribute names already lower-cased.
     """
 
-    def __init__(self, content):
+    def __init__(self, content, css_href):
         super().__init__(convert_charrefs=False)
         self._line_starts = [0]
         for line in content.splitlines(keepends=True):
             self._line_starts.append(self._line_starts[-1] + len(line))
+        self._css_href = css_href
         self.head_close = None
         self.body_open_end = None
+        self.has_nav = False
+        self.has_css = False
         self.feed(content)
         self.close()
 
@@ -49,6 +57,13 @@ class _InsertionPoints(HTMLParser):
             self.head_close = self._offset()
 
     def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if attributes.get("id") == "arklib-global-nav":
+            self.has_nav = True
+        if (tag == "link"
+                and attributes.get("href") == self._css_href
+                and "stylesheet" in (attributes.get("rel") or "").lower().split()):
+            self.has_css = True
         if tag == "body" and self.body_open_end is None:
             self.body_open_end = self._offset() + len(self.get_starttag_text())
 
@@ -79,11 +94,11 @@ def inject_nav(directory, root_dir):
                         content = f.read()
 
                     css_link = f'<link rel="stylesheet" href="{rel_css}">'
-                    has_nav = 'id="arklib-global-nav"' in content
-                    has_css = css_link in content
+                    points = _InsertionPoints(content, rel_css)
+                    has_nav = points.has_nav
+                    has_css = points.has_css
                     if has_nav and has_css:
                         continue # Already injected
-                    points = _InsertionPoints(content)
                     if points.body_open_end is None:
                         continue # Body-less fragment; nothing to inject into
 

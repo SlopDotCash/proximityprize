@@ -98,7 +98,31 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Proposal.** Replace a large Walsh coefficient by an exact relation over a binary quadratic residue code. Convolving a word with its nonsquare dilate forces every projection in half the directions to have odd counts. The reversed polynomial of a grid then has a square quotient. This halves the degree one needs to compare against the number of directions.
 
-**Outcome.** The [projection argument](paley-local-degree.md) improves the leading square-root constant for the minimum distance of the prime-length binary codes to $\sqrt2$. Using three colors gives a corresponding $\sqrt3$ for the quaternary codes in the other two prime classes. An arbitrary biased real sign matrix has no known implication of this kind for the convolution parity. The improvement applies to the coding and local-degree questions.
+**Outcome.** The [projection argument](paley-local-degree.md) improves the leading square-root constant for the minimum distance of the prime-length binary codes to $\sqrt2$. Using three colors gives a corresponding $\sqrt3$ for the quaternary codes in the other two prime classes. Keeping the mixed coefficients past the interpolation gap [classifies equality and bounds complete split character sums](paley-odd-equality.md). The latter bound still allows all of a small prescribed set of rows to have the same sign. An arbitrary biased real sign matrix has no known implication of this kind for the convolution parity. The improvement applies to the coding and local-degree questions.
+
+### 13. Control every partner by completing the space of forms
+
+**Proposal.** A rational map is obtained from a pencil of binary forms. Two different columns determine the pencil. Instead of sampling the partner, sum a high power of the correlation over the whole pencil and then sum over pencils. The complete calculation can be done over extension fields, using the split character estimates from the repository.
+
+**Outcome.** The [pencil moment bound](paley-pencil-moments.md) gives a power saving on a prescribed domain after almost every rational map of any fixed degree at least two. It works simultaneously for every polynomial-size partner chosen after the map. To transfer it back, multiply the original two linear forms by a common factor. In degree $h$ there are about $p^{h-1}$ such copies. The total moment bound still allows about $p^h$ exceptional pairs, leaving a factor of $p$ in the bound on the original moment.
+
+### 14. Look for a single row at an original root
+
+**Proposal.** In the symmetric sum kernel, choose a fixed-size subset with maximum total sum. If one row is small, changing that row for an exterior point controls the sum from the exterior point to the entire subset. Remove the subset and iterate. Opposite translations and a common dilation should then transfer a single test domain to all rectangles.
+
+**Outcome.** The [one-row theorem](paley-one-row.md) proves this reduction with a deterministic error term. It suffices to choose one domain of size at least $p^{1-\beta}$ without opposite pairs and find one small internal row on each of its $\lceil p^\beta\rceil$-subsets, for arbitrarily small fixed $\beta$. The domain may lie entirely in the squares. This gives a vanishing resultant to prove for divisors of $X^{(p-1)/2}-1$. Detecting large rows by multiplication and rounding produces a polynomial of degree exactly $p-1$ as soon as one exceptional row exists. It cannot force the vanishing by a low-degree argument.
+
+### 15. Compare moments in the first four extension fields
+
+**Proposal.** A single bad complete sum has many possible spectra. Requiring its second, third and fourth extension sums to come from the same spectrum restricts them. Products of complete sums have known average signs because the sampled tuple has even length. This suggests optimizing the variance of a linear combination of the first two powers of each normalized eigenvalue.
+
+**Outcome.** The [four-trace calculation](paley-four-traces.md) lowers the linear coefficient, for example from $63$ to $13$ at the tenth moment. It pays more for tuples with all multiplicities even. A linear remainder still permits large bias below the square-root scale. Also, [pulling a set back through a random split quadratic map](paley-pencil-moments.md#why-neither-quantifier-can-be-strengthened-by-this-average) preserves all the original responses up to small additive error. The quantifier fixing the input before choosing the map is essential.
+
+### 16. Keep just one sign in the row test
+
+**Proposal.** Restrict the affine dilations to the quadratic class making the desired cross sum positive. If the two internal terms can be controlled independently of the original sets, polarization will no longer require a lower bound on their internal sums.
+
+**Outcome.** The extra term in the [signed average](paley-one-sided.md) is a difference kernel evaluated on squares of the output labels. Taking a domain without opposite pairs makes squaring injective and bounds this cost spectrally. It now suffices to find one row below a positive threshold on each admissible subset. Sets with bounded-degree coincidences can be excluded. The missing inequality still has to hold uniformly over the remaining sets.
 
 ## The remaining mathematical question
 
