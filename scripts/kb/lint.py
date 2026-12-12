@@ -556,7 +556,9 @@ def lint_paper_pages(reference_keys: set[str]) -> tuple[list[str], list[str], se
                 errors.append(
                     f"Missing source_metadata target in {paper_path.relative_to(REPO_ROOT)}: {source_metadata}"
                 )
-            elif resolved.parent.name != key or resolved.name not in {
+            elif resolved.parent.name != key or resolved.name.lower() not in {
+                # Case-insensitive like lint_source_metadata/review_context:
+                # METADATA.YML is the same metadata file.
                 "metadata.yml",
                 "metadata.yaml",
             }:
