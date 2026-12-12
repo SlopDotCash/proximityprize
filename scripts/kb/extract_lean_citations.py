@@ -215,6 +215,8 @@ def main() -> int:
             # bibliography it was built from destroys that input.
             raise SystemExit(
                 f"Refusing to overwrite citation input: {input_path}")
+    if output_path.exists() and (not output_path.is_file() or output_path.stat().st_nlink > 1):
+        raise SystemExit(f"Refusing linked or non-regular citation output: {output_path}")
     for lean_root in lean_roots:
         if output_path.is_relative_to(lean_root) and (
             output_path.suffix.lower() == ".lean"

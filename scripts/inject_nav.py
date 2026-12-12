@@ -158,8 +158,8 @@ if __name__ == "__main__":
     # under exists(), os.walk yielded nothing, and the run exited 0
     # having injected into no page. Validate both before writing any.
     for directory in (docs_dir, blueprint_dir):
-        if os.path.lexists(directory) and not os.path.isdir(directory):
-            print(f"Error: {directory} is not a directory", file=sys.stderr)
+        if os.path.islink(directory) or (os.path.lexists(directory) and not os.path.isdir(directory)):
+            print(f"Error: expected a directory without a symlink at {directory}", file=sys.stderr)
             sys.exit(1)
     if not os.path.isdir(docs_dir) and not os.path.isdir(blueprint_dir):
         print(f"No docs or blueprint directory under {base_dir}")

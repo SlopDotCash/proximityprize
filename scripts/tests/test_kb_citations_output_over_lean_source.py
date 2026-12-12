@@ -59,6 +59,16 @@ class CitationsOutputOverLeanSourceTests(unittest.TestCase):
             self.assertIn("[Smith2020]",
                           (root / "ArkLib" / "Foo.lean").read_text(encoding="utf-8"))
 
+    def test_output_hard_link_to_lean_source_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.run_cli(root, root / "lean-citations.json")
+            alias = root / "alias.json"
+            alias.hardlink_to(root / "ArkLib" / "Foo.lean")
+            result = self.run_cli(root, alias)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("[Smith2020]", alias.read_text(encoding="utf-8"))
+
     def test_new_lean_output_inside_root_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

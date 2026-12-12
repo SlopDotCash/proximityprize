@@ -15,7 +15,7 @@ PROBE = ROOT / "scripts/probes/probe_prime_field_multiplier_height.py"
 
 class PrimeFieldHeight(unittest.TestCase):
     def test_nonpositive_height_refused_before_output(self):
-        for height in ("0", "-1"):
+        for height in ("0", "-1", "365375409332725729550921208179070755120141565953"):
             with self.subTest(height=height):
                 result = subprocess.run(
                     [sys.executable, str(PROBE), "--height", height],

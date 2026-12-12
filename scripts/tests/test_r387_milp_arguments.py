@@ -18,9 +18,9 @@ PROBE = ROOT / "scripts/probes/probe_r387_n16k4_full_line_milp.py"
 
 class R387MilpArguments(unittest.TestCase):
     def assert_refused(self, *args):
-        result = subprocess.run([sys.executable, str(PROBE), *args],
+        result = subprocess.run([sys.executable, "-S", str(PROBE), *args],
                                 capture_output=True, text=True, timeout=120)
-        self.assertNotEqual(result.returncode, 0, f"args={args}")
+        self.assertEqual(result.returncode, 2, f"args={args}")
         self.assertEqual(result.stdout, "", f"args={args}")
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
 

@@ -40,8 +40,8 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--height", type=int, default=1 << 20)
     args = parser.parse_args()
-    if args.height < 1:
-        parser.error("--height must be positive")
+    if not 1 <= args.height < min(PRIMES):
+        parser.error("--height must be positive and below both field characteristics")
     for prime, factors in PRIMES.items():
         orbit = doubling_orbit(prime, factors)
         print(f"p={prime} doubling orbit={orbit} cycles={(prime - 1) // (ORDER * orbit)}")

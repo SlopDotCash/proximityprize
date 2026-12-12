@@ -27,6 +27,18 @@ class FileDirectoryTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0,
                                 result.stdout + result.stderr)
 
+    def test_linked_page_tree_is_not_modified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            external = base / "external"
+            external.mkdir()
+            page = external / "index.html"
+            html = "<html><head></head><body>External</body></html>"
+            page.write_text(html)
+            (base / "docs").symlink_to(external, target_is_directory=True)
+            self.assertNotEqual(self.run_script(base).returncode, 0)
+            self.assertEqual(page.read_text(), html)
+
     def test_blueprint_as_file_fails_even_with_docs(self):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)

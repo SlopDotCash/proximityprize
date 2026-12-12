@@ -22,9 +22,6 @@ from math import isfinite
 import importlib.util
 from pathlib import Path
 
-import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, milp
-from scipy.sparse import lil_matrix
 
 
 P = 17
@@ -45,6 +42,8 @@ def load_checker():
 
 class Layout:
     def __init__(self):
+        import numpy as np
+
         cursor = 0
         self.u0 = np.arange(cursor, cursor + N); cursor += N
         self.u1 = np.arange(cursor, cursor + N); cursor += N
@@ -56,6 +55,8 @@ class Layout:
 
 def normalized_monomial_direction(exponent, domain):
     """x^exponent modulo the unique cubic matching its first four values."""
+    import numpy as np
+
     checker = load_checker()
     values = np.asarray([pow(x, exponent, P) for x in domain], dtype=np.int64)
     vand = np.asarray([[pow(domain[i], j, P) for j in range(K)]
@@ -70,6 +71,10 @@ def normalized_monomial_direction(exponent, domain):
 
 def build_problem(pivot=None, time_limit=None, random_seed=20260723,
                   fixed_direction=None):
+    import numpy as np
+    from scipy.optimize import Bounds, LinearConstraint
+    from scipy.sparse import lil_matrix
+
     checker = load_checker()
     domain, vand = checker.domain_and_vandermonde()
     vand = np.asarray(vand, dtype=np.int64)
@@ -125,7 +130,8 @@ def build_problem(pivot=None, time_limit=None, random_seed=20260723,
         matrix[row, layout.a[gamma]] = -1
         rhs[row] = -T
         row += 1
-    assert row == row_count
+    if row != row_count:
+        raise ArithmeticError("MILP constraint count changed")
 
     # A tiny deterministic objective breaks degeneracy without changing feasibility.
     rng = np.random.default_rng(random_seed + (pivot or 0))
@@ -141,9 +147,12 @@ def build_problem(pivot=None, time_limit=None, random_seed=20260723,
 
 
 def extract_and_check(solution, layout, domain, pivot):
+    import numpy as np
+
     checker = load_checker()
     rounded = np.rint(solution).astype(np.int64)
-    assert np.max(np.abs(solution - rounded)) < 1e-6
+    if not np.max(np.abs(solution - rounded)) < 1e-6:
+        raise ArithmeticError("MILP witness is not integral within tolerance")
     u0 = [int(x) % P for x in rounded[layout.u0]]
     u1 = [int(x) % P for x in rounded[layout.u1]]
     witnesses, maximal = checker.enumerate_witnesses(u0, u1, domain)
@@ -164,6 +173,8 @@ def extract_and_check(solution, layout, domain, pivot):
 
 
 def run(pivots, time_limit=None, monomial=None):
+    from scipy.optimize import milp
+
     summary = []
     checker = load_checker()
     domain, _ = checker.domain_and_vandermonde()
