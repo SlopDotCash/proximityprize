@@ -51,6 +51,17 @@ NEXT_COMMAND = re.compile(
     r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation3?|macro|elab|elab_rules|"
     r"infixl|infixr|infix|prefix|postfix|initialize|builtin_initialize|declare_syntax_cat|"
     r"simproc|seal|unseal|include|omit|unsafe|partial|nonrec|alias)\b)")
+# A continuation line is still part of the import list only when every token
+# on it is name-shaped (letters, digits, `_`, primes, `«»` quotes and dots).
+# A command whose head is an ordinary identifier -- `register_option foo :
+# Bool := true`, `proof_wanted theorem t : ArkLib.Research.Foo := by sorry`
+# -- starts with no keyword above, so without this guard the walk swallowed
+# it whole and reported the module it names as an import. Ill-formed local
+# names (`ArkLib..Foo`) stay name-shaped, so they are still collected and
+# the lookup below fails closed on them. Same guard as the sibling import
+# walks in scripts/check-research-boundary.py and
+# scripts/audit-changed-modules.py.
+NAME_SHAPED = re.compile(r"[\w'!?«».]+")
 
 
 def module_name(path: str) -> str:
@@ -88,6 +99,8 @@ def imports(text: str) -> list[str]:
             tokens = stripped.split()
             if tokens and tokens[0] == "all":
                 tokens = tokens[1:]
+            if not all(NAME_SHAPED.fullmatch(token) for token in tokens):
+                break
             found.extend(tokens)
             cursor += 1
     return found
