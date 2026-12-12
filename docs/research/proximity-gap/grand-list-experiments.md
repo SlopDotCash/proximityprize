@@ -104,10 +104,10 @@ the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,295,947 | 524,287,967 |
+| 1/2 | 350,393,141 | 524,287,967 |
 | 1/4 | 599,192,516 | 794,820,609 |
-| 1/8 | 762,685,442 | 931,135,489 |
-| 1/16 | 869,116,569 | 1,002,438,657 |
+| 1/8 | 762,934,509 | 931,135,489 |
+| 1/16 | 869,328,491 | 1,002,438,657 |
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
@@ -121,7 +121,8 @@ At half rate, [saturated hits](saturated-contact.md) separate the
 [isolated solutions](isolated-half.md) from those with a small
 contact allowance. [Graded isolation](graded-isolation.md) and
 [subtraction of base points](taylor-base-points.md) improve the final
-degree-thirteen case. At quarter rate the [isolated quadratic case](isolated-quarter.md)
+degree-thirteen case. [Using both restrictions](graded-bases.md)
+reaches degree fifteen. At quarter rate the [isolated quadratic case](isolated-quarter.md)
 uses [several degree constraints simultaneously](joint-quarter.md).
 [Contact division](contact-division.md) preserves multiplicity for
 solutions with a nonzero variation. The [coefficient equations at
@@ -132,6 +133,12 @@ each surviving factor. The [smaller graph](separant-caps.md) is
 available for every quadratic constituent. At sixteenth rate a
 [primary cylinder](primary-cylinder.md) handles proper intersections
 and allows three Taylor cuts on the deleted factors.
+[Successive separant derivatives](separant-ladder.md) and
+[local multiplicities](primary-multiplicity.md) give the new
+[eighth-rate estimate](eighth-ladder.md). [Sharing the weight of common
+factors](shared-weight.md) improves the sixteenth-rate result.
+The [multiaffine obstruction](multiaffine-contact.md) rules out
+one proposed higher-order interpolation space even for two words.
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a
@@ -140,7 +147,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350295947,524287870]$. A candidate first failure $e$ still requires
+$[350393141,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
