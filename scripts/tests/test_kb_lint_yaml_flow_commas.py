@@ -35,10 +35,14 @@ class FlowCommaTests(unittest.TestCase):
             "tags: [[a]",
             "  b]",
             'outer: {a: "b" c}',
+            "tags: [& [1]]",
+            "tags: [!<x [1]]",
+            "tags: [& {a: 1}]",
+            'tags: [& "a"]',
         ])
         self.assertEqual(
             [e.rsplit(":", 1)[1] for e in found],
-            ["1", "2", "3", "4", "5", "6", "7", "8", "10", "11"],
+            ["1", "2", "3", "4", "5", "6", "7", "8", "10", "11", "12", "13", "14", "15"],
         )
         self.assertTrue(
             all(e.startswith("Malformed YAML flow collection") for e in found)
@@ -56,6 +60,10 @@ class FlowCommaTests(unittest.TestCase):
             "outer: {'a' : 1}",
             'tags: ["a": 1, "b": 2]',
             "tags: [&x [1], *x]",
+            "tags: [! [1]]",
+            "tags: [!<x> [1]]",
+            "tags: [!foo [1]]",
+            'tags: [&x "a", !foo "b"]',
             "outer: {a: &v [1], b: *v}",
             "tags: [a b, c]",
             "tags: [It's, fine]",
