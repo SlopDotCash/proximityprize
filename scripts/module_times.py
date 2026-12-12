@@ -221,8 +221,14 @@ def main() -> None:
     built = parse_logs(args.logs)
     updated = update_table(table, built, args.commit, args.root)
     recorded = sum(1 for module in built if module in updated["modules"])
-    args.table.parent.mkdir(parents=True, exist_ok=True)
-    args.table.write_text(json.dumps(updated, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    try:
+        args.table.parent.mkdir(parents=True, exist_ok=True)
+        args.table.write_text(json.dumps(updated, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    except OSError as error:
+        # A table path squatted by a directory, or a parent squatted by a
+        # regular file, is a clean parser error like a missing log, not a
+        # traceback after the logs were read.
+        parser.error(f"cannot write module times table {args.table}: {error}")
     print(
         f"Recorded {recorded} rebuilt modules; table covers {len(updated['modules'])} modules, "
         f"{total_seconds(updated):.0f}s of compile time."
