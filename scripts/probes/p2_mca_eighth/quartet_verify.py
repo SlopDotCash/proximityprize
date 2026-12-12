@@ -143,7 +143,22 @@ def analyse(n, D, E, seed=1):
 
 
 if __name__ == "__main__":
-    d = json.load(open(sys.argv[1]))
+    if len(sys.argv) != 2:
+        sys.exit("usage: quartet_verify.py QUARTETS.json")
+    try:
+        with open(sys.argv[1]) as handle:
+            d = json.load(handle)
+    except (OSError, ValueError) as error:
+        sys.exit(f"cannot read quartet JSON {sys.argv[1]}: {error}")
+    if not isinstance(d, dict) or not all(
+            isinstance(d.get(key), int) and not isinstance(d.get(key), bool)
+            for key in ("n", "D")) or not isinstance(d.get("hits"), list):
+        sys.exit("quartet JSON must have integer n, D and a hits list")
+    if not d["hits"]:
+        sys.exit(f"{sys.argv[1]}: no quartet hits to verify")
+    if any(not isinstance(h, dict) or not isinstance(h.get("E"), dict)
+           for h in d["hits"]):
+        sys.exit("each hit must have an E map")
     n, D = d["n"], d["D"]
     for h in d["hits"]:
         r = analyse(n, D, h["E"])
