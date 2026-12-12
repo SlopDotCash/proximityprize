@@ -40,13 +40,16 @@ def late_support(cell):
     return (*LATE[:3], c, LATE[4])
 
 
-def late_loss(s, cell, A, *, grade=None, saving=0):
+def late_loss(s, cell, A, *, grade=None, saving=0, excess=0):
     m, W, v, c, C = s
     d, w, q = cell
     gamma = A - D + 4 - saving
     assert saving >= 0
     num, den = (23, 30) if not saving and cell in ((23, 11, 2), (12, 13, 2)) else (3, 4)
-    assert 0 < num * D <= den * gamma and gamma < D
+    if excess:
+        assert cell == (23, 11, 2) and excess > 0 and not saving
+        num, den = 8, 9
+    assert 0 < num * D <= den * (gamma + excess) and 0 < gamma < D
     mu = 20 if cell == (12, 13, 2) else d
     assert mu <= max(d, 5 * ((w - q + 2) // 3))
     if grade is not None:

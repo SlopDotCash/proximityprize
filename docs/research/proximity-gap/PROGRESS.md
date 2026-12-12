@@ -1,5 +1,32 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Projected coefficients at quarter rate.**
+At length $2^{30}$, the [written list first-failure floor](long-quarter.md)
+is **599,398,454** on all injective grids at every positive width
+over primes at least the BLS scalar prime. The joint replay includes
+6,190 [Newton calculations](newton-quarter.md) at lengths four
+through nine. [Graded site orders](graded-hit-orders.md) use a
+second moment of 0.1953 for the selected high-contact words.
+The exact list threshold is open.
+
+**2026-12-12 · Quarter-rate heights.**
+Changing the heights in [the joint interval proof](mca-quarter-intervals.md)
+adds 8,000 errors to the written lower bound, now **588,084,825**.
+For the degree-eleven corner the same note excludes every jet-degree cap
+and nonnegative integer slope at 485,655,000 agreements when the height is
+at least 185,665 and the other caps and offset stay fixed.
+
+**2026-12-12 · Leading coefficients and four Taylor graph caps.**
+At length $2^{30}$ over primes at least the BLS scalar prime, the
+[half-rate](height-half.md) and [quarter-rate](graph-quarter.md) written
+first-failure floors reach **350,492,500** and **599,397,699** on
+injective grids at every positive width. The former uses two slopes
+for extra interpolation orders. The latter keeps a quadratic of low
+graded degree. [A cubic coefficient](cubic-hit-moment.md) separately
+bounds solutions of high contact. [Coset moments](sixteenth-coset-moments.md)
+bound a single class at sixteenth rate under centre restrictions.
+The exact thresholds remain open.
+
 **2026-12-12 · Two interval caps at quarter rate.**
 The [joint Taylor calculation](mca-quarter-intervals.md) raises the
 written first-failure floor to **588,076,825** on injective grids of
@@ -188,6 +215,39 @@ whenever the budget is smaller than the field. At tolerance $2^{-128}$,
 also gives equivalence with scalar lists at every radius on every
 injective grid of redundancy at most $4\cdot2^{128}-3$. The sharper
 mixed-subset count beyond this range is a written argument.
+
+**2026-12-12 · Full locator sets on both named fields.**
+At $h=2^{30}$, [more than 99% of nonzero off-grid points](paley-locator-shifts.md)
+give **exactly $p-1$ bad scalars** for the unpadded prescribed-product
+MCA pair on both named primes. The good points work simultaneously
+for every prescribed product and $h/16\le t\le15h/16$. On every
+allowed point and every prime $p\ge h^2$ supporting this grid, there
+are at least **38,430,716,820,228,233** distinct locator values, even
+after one site deletion. The estimates are written with exact rational
+checks. Lean verifies the root comparison, collision and exceptional
+counts given their inputs, and final arithmetic. The first-failure
+intervals are unchanged.
+
+**2026-12-12 · Paley estimates for actual list and MCA families.**
+[Exchanging four agreement sites](paley-locator-exchange.md) gives
+a Paley operator saving between two prescribed-product families
+with distinct affine centers for grid order $h\ge p^{1/6+\epsilon}$.
+At $h=2^{30}$ and $p\ge h^2$, at every nonzero off-grid point the
+four rates give at least 245,302,447,788,691 distinct labels for
+$t=k+1$ list hits or $t=k+2$ MCA hits. This leaves first-failure
+intervals unchanged. Lean checks ten finite steps. Independent
+interpolation verifies 997 entire bad-scalar sets. The asymptotic
+and Fourier estimates are written.
+
+**2026-12-12 · Shifted geometric progressions below the cube root.**
+The [shifted-ratio bound](paley-ratio-compression.md) gives a power
+saving in the Paley mean between geometric progressions with distinct
+additive centers at lengths at least $p^{35/106+\epsilon}$, or
+$p^{5/16+\epsilon}$ for a common generator. One weight is arbitrary
+bounded and the other is a linear phase in the exponent. Lean checks
+four finite steps and a probe checks 24 examples. The incidence,
+spectral and asymptotic arguments are written. The unrestricted
+conjecture remains open.
 
 **2026-12-12 · Concentration in Paley projection averages.**
 For source dimension $D-1$, $2r>D$ and $r\ge D-2$, the
