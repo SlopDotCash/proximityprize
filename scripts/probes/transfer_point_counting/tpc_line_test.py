@@ -68,7 +68,17 @@ def analyse(v, dom, p, N):
     return ('genus1', P, S, S)  # chi = 2*1 - 2 + S = S
 
 def main():
-    N, p, samples, seed = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
+    if len(sys.argv) != 5:
+        sys.exit("usage: tpc_line_test.py N p samples seed")
+    try:
+        N, p, samples, seed = (int(sys.argv[1]), int(sys.argv[2]),
+                               int(sys.argv[3]), int(sys.argv[4]))
+    except ValueError:
+        sys.exit("N, p, samples and seed must be integers")
+    if N < 4 or N % 2 or p <= 1 or (p - 1) % N:
+        sys.exit("N must be even and at least 4, and p a prime congruent to 1 mod N")
+    if samples < 1:
+        sys.exit("samples must be positive: an empty sample tests nothing")
     random.seed(seed)
     z = T.root_of_unity(N, p); dom = [pow(z, i, p) for i in range(N)]
     pairs = list(itertools.combinations(range(N), 2))
