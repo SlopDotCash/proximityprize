@@ -364,6 +364,12 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [projection count](paley-projection-count.md) puts an upper bound on the sum of the Gram lower bounds supplied by one copy per coefficient. At small sizes this falls below the available moment budget even for bias one. Moreover, a restriction preserving the bias can have only $d$ full homogeneous directions in any sufficiently spread lift of dimension $d$. Allowing arbitrary offsets gives at most $d(p-1)+1+o(p)$ coefficient vectors.
 
+### 52. Use the opposite signed maximum on every prefix
+
+**Proposal.** Order the signed responses around the best binary input. The linear term of the chord bounding a squared row correlation can be integrated over the prefixes in this order. Each prefix is an input for the transposed matrix. Its energy is bounded by the smaller of the determinant estimate and the opposite full sign maximum.
+
+**Outcome.** The [joint estimate](paley-joint-trace.md) gives a normalized fourth trace at most $0.614092431+1/b+2/b^2$ for area at least $p$ and smaller side $b$. It also improves eight thresholds below area $p$. The calculation retains the cost of partially overlapping negative neighborhoods. Local signed interpolation still accepts every sign matrix at area at most $(p-1)/2$.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

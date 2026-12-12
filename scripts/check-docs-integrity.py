@@ -165,9 +165,12 @@ def markdown_files(root: Path) -> list[Path]:
     # GitHub renders `.MD`/`.markdown` (any case) as Markdown too, so a
     # case-sensitive `*.md` glob lets such a file escape both the docs link
     # check and the no-Markdown-under-ArkLib check.
+    # A directory (or FIFO/device) named `*.md` is not a document: it was
+    # reported as a missing doc under docs/ and as Markdown under ArkLib/.
     return sorted(
         p for p in root.rglob("*")
         if p.name.lower().endswith((".md", ".markdown"))
+        and (p.is_file() or (p.is_symlink() and not p.exists()))
     )
 
 
@@ -441,7 +444,14 @@ def check_markdown_links() -> list[str]:
                 rel_doc = doc_file.relative_to(REPO_ROOT).as_posix()
                 errors.append(f"Broken link in {rel_doc}: {raw_target}")
                 continue
-            if fragment and resolved.is_file() \
+            if fragment and resolved.suffix.lower() in (".md", ".markdown") \
+                    and not resolved.is_file():
+                # A directory named `*.md` exposes no headings; the
+                # fragment check below only ran for regular files, so
+                # `docs/foo.md#anchor` passed unchecked.
+                rel_doc = doc_file.relative_to(REPO_ROOT).as_posix()
+                errors.append(f"Broken anchor in {rel_doc}: {raw_target}")
+            elif fragment and resolved.is_file() \
                     and resolved.suffix.lower() in (".md", ".markdown"):
                 if resolved not in anchors_cache:
                     anchors_cache[resolved] = markdown_anchors(resolved)
