@@ -11,9 +11,11 @@ import argparse
 import itertools
 
 
-
 def solve(v: int) -> None:
-    import z3  # only the census needs z3; --construct does not
+    try:
+        import z3
+    except ModuleNotFoundError:
+        raise SystemExit("the edge census requires z3-solver") from None
     edges = list(itertools.combinations(range(v), 2))
     m = len(edges)
     adjacent = [[len(set(e) & set(f)) == 1 for f in edges] for e in edges]
@@ -37,7 +39,8 @@ def solve(v: int) -> None:
 
     total = z3.Sum([z3.If(x[i][j], 1, 0) for i in range(m) for j in range(m)])
     opt.maximize(total)
-    assert opt.check() == z3.sat
+    if opt.check() != z3.sat:
+        raise SystemExit("the solver did not certify a matching optimum")
     model = opt.model()
     selected = [
         (edges[i], edges[j])
@@ -50,7 +53,7 @@ def solve(v: int) -> None:
 
 
 def construct(m: int) -> None:
-    if m % 2 == 0:
+    if m < 1 or m % 2 == 0:
         raise ValueError("the a+b,a-b construction requires odd m")
     v = 2 * m
     selected = []
@@ -59,11 +62,13 @@ def construct(m: int) -> None:
             left = (a, m + b)
             right = ((a + b) % m, m + ((a - b) % m))
             selected.append((left, right))
-    assert len({left for left, _ in selected}) == m * m
-    assert len({right for _, right in selected}) == m * m
+    if (len({left for left, _ in selected}) != m * m
+            or len({right for _, right in selected}) != m * m):
+        raise ArithmeticError("matching repeats an edge")
     for i, (left, right) in enumerate(selected):
         for left2, right2 in selected[i + 1 :]:
-            assert not (set(left) & set(left2) and set(right) & set(right2))
+            if set(left) & set(left2) and set(right) & set(right2):
+                raise ArithmeticError("matched edges are adjacent on both sides")
     print(
         f"construction m={m} v={v} size={len(selected)} "
         f"target_4k={4 * (v - 1)} excess={len(selected) - 4 * (v - 1)}"

@@ -426,16 +426,19 @@ def profile(cap, d):
     return mx
 
 
-def trend(rate_denom, nexp=18, rounds=150, ms=(16, 32, 48, 64, 96), ds=(1, 2, 3, 4, 5)):
+TREND_GRID = (16, 32, 48, 64, 96)
+
+
+def trend(rate_denom, nexp=18, rounds=150, ms=TREND_GRID, ds=(1, 2, 3, 4, 5)):
     print(f"== d/m trend at rate 1/{rate_denom}, n=2^{nexp} (counting bound, downset search)")
     table = {}
     for m in ms:
         for d in ds:
-            try:
-                A, _ = scan(rate_denom, d, m, nexp=nexp, rounds=rounds)
-                table[(m, d)] = A
-            except AssertionError:
+            if m > (1 << nexp) // rate_denom - 1:
                 table[(m, d)] = None
+                continue
+            A, _ = scan(rate_denom, d, m, nexp=nexp, rounds=rounds)
+            table[(m, d)] = A
         print("  SUMMARY " + f"m={m:>3}  " +
               "  ".join(f"d{d}:{table[(m, d)]}" for d in ds), flush=True)
     print("== final table (A; ratio to sqrt(n(k-1)))")
@@ -448,16 +451,26 @@ def trend(rate_denom, nexp=18, rounds=150, ms=(16, 32, 48, 64, 96), ds=(1, 2, 3,
             for d in ds), flush=True)
 
 
-if __name__ == "__main__":
+def parse_args(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["selftest", "scan", "trend"])
     ap.add_argument("--rate", type=int, default=2)
-    ap.add_argument("--d", type=int, default=3)
-    ap.add_argument("--m", type=int, default=64)
+    ap.add_argument("--d", type=int)
+    ap.add_argument("--m", type=int)
     ap.add_argument("--nexp", type=int, default=18)
-    ap.add_argument("--rounds", type=int, default=200)
-    ap.add_argument("--seed", type=int, default=0)
-    args = ap.parse_args()
+    ap.add_argument("--rounds", type=int)
+    ap.add_argument("--seed", type=int)
+    args = ap.parse_args(argv)
+    if args.cmd == "trend" and any(x is not None for x in (args.d, args.m, args.seed)):
+        ap.error("--d/--m/--seed only apply to scan; trend scans a fixed grid")
+    if args.d is None:
+        args.d = 3
+    if args.m is None:
+        args.m = 64
+    if args.seed is None:
+        args.seed = 0
+    if args.rounds is None:
+        args.rounds = 150 if args.cmd == "trend" else 200
     if args.d < 1:
         ap.error("--d must be positive (derivative order)")
     if args.rate < 2 or args.rate & (args.rate - 1):
@@ -470,10 +483,13 @@ if __name__ == "__main__":
         ap.error("--rounds must be non-negative")
     if args.cmd == "scan" and args.m > (1 << args.nexp) // args.rate - 1:
         ap.error("--m must be at most k-1 for the given --nexp/--rate")
-    if args.cmd == "trend" and (args.d != 3 or args.m != 64 or args.seed != 0):
-        # trend scans its fixed d/m grid; these scan-only flags were
-        # silently ignored, as was --rounds.
-        ap.error("--d/--m/--seed only apply to scan; trend scans a fixed grid")
+    if args.cmd == "trend" and min(TREND_GRID) > (1 << args.nexp) // args.rate - 1:
+        ap.error("trend requires k-1 to fit at least one grid entry")
+    return args
+
+
+if __name__ == "__main__":
+    args = parse_args()
     if args.cmd == "selftest":
         sys.exit(1 if selftest() else 0)
     elif args.cmd == "scan":

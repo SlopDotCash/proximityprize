@@ -34,7 +34,8 @@ class EdgeMatchingArguments(unittest.TestCase):
                 self.assert_refused(*args)
 
     def test_construct_still_runs_without_z3(self):
-        result = self.run_probe("--construct", "3")
+        result = subprocess.run([sys.executable, "-S", "-O", str(PROBE), "--construct", "3"],
+                                capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("construction m=3", result.stdout)
 
