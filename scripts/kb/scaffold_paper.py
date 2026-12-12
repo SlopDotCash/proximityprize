@@ -128,11 +128,29 @@ def build_metadata_template(key: str, entry: dict[str, object]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _refuse_symlink_components(path: Path) -> None:
+    """Refuse ``path`` if it or any ancestor below the repo root is a symlink.
+
+    Check from the root down so a link at ``docs/`` or ``docs/kb/`` is
+    rejected before inspecting any of its children. A checkout accessed
+    through a symlink is legitimate. For paths outside the repository,
+    retain the file, parent and grandparent checks.
+    """
+
+    chain = [path, *path.parents]
+    if REPO_ROOT in chain:
+        chain = chain[:chain.index(REPO_ROOT)]
+    else:
+        chain = chain[:3]
+    for component in reversed(chain):
+        if component.is_symlink():
+            raise FileExistsError(f"Refusing to write through symlink: {path}")
+
+
 def _existing_spelling(default: Path) -> Path:
     """Use the actual spelling recognized by KB review, including on forced updates."""
     directory = default.parent
-    if directory.is_symlink() or directory.parent.is_symlink():
-        raise FileExistsError(f"Refusing to write through symlink: {directory}")
+    _refuse_symlink_components(directory)
     if default.suffix == ".md":
         if not directory.is_dir():
             return default
@@ -194,13 +212,12 @@ def scaffold_key(key: str, entry: dict[str, object], *, force: bool = False) -> 
         # writing either: a regular file squatting on sources/<key>
         # otherwise failed only after the paper stub was written,
         # leaving a half-scaffolded key behind.
+        _refuse_symlink_components(path)
         for ancestor in (path.parent, path.parent.parent):
             if ancestor.exists() and not ancestor.is_dir():
                 raise FileExistsError(
                     f"Refusing to scaffold through non-directory path: {ancestor}"
                 )
-        if path.is_symlink():
-            raise FileExistsError(f"Refusing to write through symlink: {path}")
         if path.exists() and not path.is_file():
             # A directory (or other non-file) squatting on the path is
             # not an existing page: exists() alone skipped it silently,
@@ -299,11 +316,10 @@ def write_if_allowed(path: Path, content: str, force: bool) -> None:
     """Write ``content`` to ``path`` unless the file exists and ``force`` is false."""
 
     # A dangling symlink reports exists() == False, yet write_text would
-    # follow it and create the target outside the KB tree. The parent (the
-    # per-key source directory) and grandparent (papers/ or sources/) are
-    # checked for the same reason.
-    if any(p.is_symlink() for p in (path, path.parent, path.parent.parent)):
-        raise FileExistsError(f"Refusing to write through symlink: {path}")
+    # follow it and create the target outside the KB tree. Every ancestor
+    # component below the repo root is checked for the same reason (see
+    # _refuse_symlink_components).
+    _refuse_symlink_components(path)
     if force and path.exists() and path.stat().st_nlink > 1:
         raise FileExistsError(f"Refusing to overwrite a linked file: {path}")
     if path.exists() and not force:

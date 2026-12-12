@@ -641,6 +641,8 @@ Wall time of an incremental build depends on how much the change invalidated, so
 comparable across PRs. The per-module comparison is. Lake prints `Built <module> (<time>)` exactly
 for the modules it rebuilt, and `scripts/module_times.py` keeps a table of the latest such time
 for every module in `.lake/build/arklib-module-times.json`, which travels with the build cache.
+The optional `update --commit` argument takes a 40-character lowercase hexadecimal Git SHA.
+The report displays an absent or null commit as `unknown` and ignores a cache with a malformed commit.
 The report compares each rebuilt module against that table, and the table's sum before and after
 the run estimates clean-build compile time without running a clean build. Module times are printed
 with the precision Lake reported (`22`, `3.5`, `0.770`); Lake emits whole seconds above 10s.
