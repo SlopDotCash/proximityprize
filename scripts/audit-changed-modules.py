@@ -211,16 +211,23 @@ def recorded_source_hash(trace: Path, source: str) -> str | None:
         inputs = json.loads(trace.read_text(encoding="utf-8")).get("inputs")
     except (OSError, ValueError, AttributeError):
         return None
+    # An exact path match is the module's own source; a mere suffix match
+    # (an absolute trace path) is only a fallback, since another checkout's
+    # or package's same-suffix file may also appear among the inputs and
+    # its hash must not be read as this module's.
+    suffix_match = None
     stack = [inputs]
     while stack:
         node = stack.pop()
         if not isinstance(node, list):
             continue
-        if (len(node) == 2 and isinstance(node[0], str) and isinstance(node[1], str)
-                and (node[0] == source or node[0].endswith("/" + source))):
-            return node[1]
-        stack.extend(node)
-    return None
+        if len(node) == 2 and isinstance(node[0], str) and isinstance(node[1], str):
+            if node[0] == source:
+                return node[1]
+            if suffix_match is None and node[0].endswith("/" + source):
+                suffix_match = node[1]
+        stack.extend(reversed(node))
+    return suffix_match
 
 
 def compiled_here(mirror: Path, source: str) -> bool:
