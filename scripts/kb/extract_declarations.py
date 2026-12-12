@@ -283,16 +283,42 @@ def parse_file(path: Path) -> list[dict]:
         """Return a declaration name wrapped onto the next source line, if any."""
         if kind not in WRAPPED_NAME_KINDS or line_index >= len(lines):
             return None
-        # Blank lines and `--` comment lines may sit between the kind and
+        # Blank lines and comment lines may sit between the kind and
         # its wrapped name; skip them instead of giving up on the name.
-        while line_index < len(lines) and (
-            not lines[line_index].strip()
-            or lines[line_index].strip().startswith("--")
-        ):
-            line_index += 1
+        # Block comments may span lines (and nest), so track depth.
+        comment_depth = 0
+        raw_override: str | None = None
+        while line_index < len(lines):
+            stripped_line = lines[line_index].strip()
+            if comment_depth:
+                comment_depth += stripped_line.count("/-")
+                comment_depth -= stripped_line.count("-/")
+                line_index += 1
+                continue
+            if not stripped_line or stripped_line.startswith("--"):
+                line_index += 1
+                continue
+            if stripped_line.startswith("/-"):
+                # A block comment may share the name's line
+                # (`/- note -/ foo : ...`); strip complete leading
+                # comment segments and re-examine what remains.
+                rest = stripped_line
+                while rest.startswith("/-"):
+                    close = rest.find("-/", 2)
+                    if close == -1:
+                        break
+                    rest = rest[close + 2:].strip()
+                if rest and not rest.startswith("/-"):
+                    raw_override = rest
+                    break
+                comment_depth = (
+                    stripped_line.count("/-") - stripped_line.count("-/"))
+                line_index += 1
+                continue
+            break
         if line_index >= len(lines):
             return None
-        raw_next = lines[line_index]
+        raw_next = raw_override if raw_override is not None else lines[line_index]
         # The wrapped name may sit at column 0 (`theorem\nfoo : ...` is
         # valid Lean); requiring indentation catalogued it as anonymous.
         # The header-starter checks below, plus the keyword guard, keep a
