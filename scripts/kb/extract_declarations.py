@@ -292,16 +292,15 @@ def parse_file(path: Path) -> list[dict]:
         """Return a declaration name wrapped onto the next source line, if any."""
         if kind not in WRAPPED_NAME_KINDS or line_index >= len(lines):
             return None
-        # Blank lines and `--` comment lines may sit between the kind and
-        # its wrapped name; skip them instead of giving up on the name.
-        while line_index < len(lines) and (
-            not lines[line_index].strip()
-            or lines[line_index].strip().startswith("--")
-        ):
+        # Consult the same lexer as the outer declaration loop, including
+        # nested and multiline comments closing just before the name.
+        while line_index < len(lines):
+            raw_next = uncommented(lines[line_index], line_starts[line_index])
+            if raw_next.strip():
+                break
             line_index += 1
-        if line_index >= len(lines):
+        else:
             return None
-        raw_next = lines[line_index]
         # The wrapped name may sit at column 0 (`theorem\nfoo : ...` is
         # valid Lean); requiring indentation catalogued it as anonymous.
         # The header-starter checks below, plus the keyword guard, keep a
