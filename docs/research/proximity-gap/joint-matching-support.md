@@ -2,7 +2,7 @@
 
 Mikhail Izhutkin (@mashingaan)
 
-The joint support needs at least **26,550 degrees before common gcd removal** and **24,835 afterwards**. The first table isolates the rank argument. The second includes the exponent interval constraint. These are necessary conditions only. [Exact arithmetic and profile checks](../../../scripts/probes/probe_joint_matching_support.py)
+The joint support needs at least **26,550 degrees before common gcd removal** and **24,835 afterwards** by the argument here. The [seven-column refinement](seven-columns.md) raises the latter bound to **25,707**. The first table isolates the rank argument. The second includes the exponent interval constraint. These are necessary conditions only. [Exact arithmetic and profile checks](../../../scripts/probes/probe_joint_matching_support.py)
 
 At the first named half-rate MCA candidate, n = 2^30 and t = n/4+1, the three punctured error profiles yield the following necessary lower bounds on the number of different exponents in the union of the six pair differences. The argument works on a multiplicative subgroup of order n in any field admitting the stated punctured profile.
 
