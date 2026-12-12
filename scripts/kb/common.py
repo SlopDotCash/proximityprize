@@ -19,6 +19,67 @@ DEFAULT_LEAN_ROOT = REPO_ROOT / "ArkLib"
 DEFAULT_LEAN_ROOTS = [DEFAULT_LEAN_ROOT]
 
 
+def _unwrap_latex_url(value: str) -> str:
+    """Strip LaTeX/BibTeX wrappers from a url or doi field value.
+
+    Exports spell the field ``\\url{https://...}``,
+    ``\\href{https://...}{text}``, or protect it with an extra brace
+    layer (``{{https://...}}``, preserved by the bib parser as a
+    leading ``{``); the wrapper is markup, not part of the reference.
+    """
+    value = value.strip()
+    while True:
+        href = re.match(r"^\\href\{([^{}]+)\}\{.*\}$", value, re.DOTALL)
+        if href:
+            value = href.group(1).strip()
+            continue
+        url = re.match(r"^\\url\{(.+)\}$", value, re.DOTALL)
+        if url:
+            value = url.group(1).strip()
+            continue
+        if value.startswith("{") and value.endswith("}"):
+            depth = 0
+            outer = True
+            for index, char in enumerate(value):
+                if char == "{":
+                    depth += 1
+                elif char == "}":
+                    depth -= 1
+                    if depth == 0 and index != len(value) - 1:
+                        outer = False
+                        break
+            if outer and depth == 0:
+                value = value[1:-1].strip()
+                continue
+        return value
+
+
+def resolve_bib_key(key: str, entries: dict) -> str | None:
+    """Prefer an exact key, then a single match under BibTeX ASCII case folding."""
+    if key in entries:
+        return key
+    folded = key.translate(_ASCII_LOWER)
+    matches = [name for name in entries if name.translate(_ASCII_LOWER) == folded]
+    if len(matches) > 1:
+        raise SystemExit(f"Ambiguous BibTeX key {key!r}: {', '.join(sorted(matches))}")
+    return matches[0] if matches else None
+
+
+def canonical_url(entry: dict[str, object]) -> str:
+    """Use the unwrapped URL or, when absent, the DOI resolver for the entry."""
+    url = _unwrap_latex_url(str(entry.get("url", "")))
+    if url:
+        return url
+    doi = _unwrap_latex_url(str(entry.get("doi", "")))
+    doi = re.sub(
+        r"^(?:https?://)?(?:dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
+        "",
+        doi,
+        flags=re.IGNORECASE,
+    )
+    return f"https://doi.org/{doi}" if doi else ""
+
+
 @dataclass(frozen=True)
 class BibEntry:
     """Structured view of one BibTeX entry."""
@@ -293,11 +354,28 @@ def parse_bib_fields(body: str, macros: dict[str, str] | None = None) -> dict[st
 
     fields: dict[str, str] = {}
     i = 0
+    expect_field = True
     while i < len(body):
-        while i < len(body) and (body[i].isspace() or body[i] == ","):
+        while i < len(body) and body[i].isspace():
             i += 1
         if i >= len(body):
             break
+        if body[i] == ",":
+            # A leading or doubled comma is a syntax error in BibTeX;
+            # skipping commas wherever they appeared catalogued it
+            # silently. A trailing comma (expect_field at the end of
+            # the body) stays valid.
+            if expect_field:
+                raise ValueError(
+                    "BibTeX field list contains a stray comma")
+            expect_field = True
+            i += 1
+            continue
+        if not expect_field:
+            raise ValueError(
+                "BibTeX fields must be comma-separated: "
+                f"{body[i:i + 20]!r}")
+        expect_field = False
 
         name_start = i
         while i < len(body) and (body[i].isalnum() or body[i] in "_-"):

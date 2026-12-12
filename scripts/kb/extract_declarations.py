@@ -157,16 +157,16 @@ WRAPPED_NAME_KINDS = {
 # dropped such a scope, so every declaration inside it was catalogued
 # under the wrong (empty) namespace.
 NAMESPACE_RE = re.compile(
-    r"^\s*namespace\s+(" + DECL_NAME_RE + r")(?:\s+--.*)?\s*$"
+    r"^\s*namespace\s+(" + DECL_NAME_RE + r")(?:\s*--.*)?\s*$"
 )
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`.
 SECTION_RE = re.compile(
     r"^\s*(?:" + _ATTRIBUTE_RE + r"\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
-    r"section(?:\s+(" + DECL_NAME_RE + r"))?(?:\s+--.*)?\s*$"
+    r"section(?:\s+(" + DECL_NAME_RE + r"))?(?:\s*--.*)?\s*$"
 )
 END_RE = re.compile(
-    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?(?:\s+--.*)?\s*$"
+    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?(?:\s*--.*)?\s*$"
 )
 
 
@@ -496,7 +496,10 @@ def parse_file(path: Path) -> list[dict]:
             kind = " ".join(m_decl.group("kind").split())
             name = m_decl.group("name")
             tail = m_decl.group("tail").strip()
-            if name is None and kind == "instance" and tail.startswith("(priority"):
+            tail_for_sig: str | None = None
+            if name is None and kind == "instance" and (
+                tail == "(" or re.match(r"\(\s*priority\b", tail)
+            ):
                 # `instance (priority := 100) myInst : Foo` names the
                 # instance after the priority clause; recording it as
                 # anonymous loses the name every reference uses.
@@ -504,33 +507,46 @@ def parse_file(path: Path) -> list[dict]:
                 # (`(priority := (100))`, `(priority := 100 + (2))`); a
                 # `[^)]*` scan stops at the inner `)` and the instance is
                 # then recorded as anonymous. Walk to the matching close.
+                # Whitespace may follow the opening paren
+                # (`( priority := 100 )`) and the clause may wrap
+                # across lines. Scan each line once until the parens balance.
+                clause = tail
+                clause_line = idx
                 depth = 0
                 close = -1
-                for pos, char in enumerate(tail):
-                    if char == "(":
-                        depth += 1
-                    elif char == ")":
-                        depth -= 1
-                        if depth == 0:
-                            close = pos
-                            break
+                while True:
+                    for pos, char in enumerate(clause.partition("--")[0]):
+                        if char == "(":
+                            depth += 1
+                        elif char == ")":
+                            depth -= 1
+                            if depth == 0:
+                                close = pos
+                                break
+                    if close != -1 or clause_line >= len(lines):
+                        break
+                    following = lines[clause_line]
+                    if not following.strip():
+                        break
+                    clause = following
+                    clause_line += 1
                 m_prio = (
-                    re.match(r"\s*(" + DECL_NAME_RE + r")", tail[close + 1:])
+                    re.match(r"\s*(" + DECL_NAME_RE + r")", clause[close + 1:])
                     if close != -1
                     else None
                 )
                 if m_prio:
                     name = _unquote_name(m_prio.group(1))
-                    rest = tail[close + 1 + m_prio.end():].strip()
+                    rest = clause[close + 1 + m_prio.end():].strip()
                     tail_for_sig = (name + " " + rest).strip()
                 elif close != -1 and (
-                    not tail[close + 1:].strip()
-                    or tail[close + 1:].strip().startswith("--")
+                    not clause[close + 1:].strip()
+                    or clause[close + 1:].strip().startswith("--")
                 ):
                     # The name may wrap to the next line after the priority
                     # clause alone on this one (a trailing comment after
                     # the clause does not end the declaration header).
-                    wrapped = wrapped_decl_name(idx, kind)
+                    wrapped = wrapped_decl_name(clause_line, kind)
                     if wrapped is not None:
                         name, wrapped_tail = wrapped
                         name = _unquote_name(name)
@@ -550,7 +566,7 @@ def parse_file(path: Path) -> list[dict]:
                     name, wrapped_tail = wrapped
                     name = _unquote_name(name)
                     tail_for_sig = (name + " " + wrapped_tail).strip()
-            elif not tail.startswith("(priority"):
+            elif tail_for_sig is None:
                 name = _unquote_name(name)
                 tail_for_sig = (name + " " + tail).strip()
             namespace = current_namespace()

@@ -9,7 +9,7 @@ import re
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote
 
-from common import DEFAULT_CITATIONS_JSON, DEFAULT_REFERENCES_JSON, REPO_ROOT
+from common import DEFAULT_CITATIONS_JSON, DEFAULT_REFERENCES_JSON, REPO_ROOT, canonical_url, resolve_bib_key
 
 
 def load_json(path: Path) -> dict[str, object]:
@@ -138,24 +138,7 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
         entry = entries.get(key, {})
         if not isinstance(entry, dict):
             continue
-        url = str(entry.get("url", "")).strip()
-        # BibTeX exports wrap the field as \url{https://...}; the
-        # wrapper is LaTeX markup, not part of the reference URL.
-        url = re.sub(r"^\\url\{(.+)\}$", r"\1", url)
-        if not url:
-            # Several committed entries carry a DOI but no URL; the DOI
-            # resolver is their external reference, not no reference.
-            doi = str(entry.get("doi", "")).strip()
-            # BibTeX exports also spell the field "doi:10.x/y" or as a full
-            # resolver URL; prefixing those again yields an unresolvable
-            # https://doi.org/https://doi.org/10.x/y reference.
-            doi = re.sub(
-                r"^(?:https?://)?(?:dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
-                "",
-                doi,
-                flags=re.IGNORECASE,
-            )
-            url = f"https://doi.org/{doi}" if doi else ""
+        url = canonical_url(entry)
         if url:
             refs.append(url)
     return refs
@@ -174,15 +157,32 @@ def unique_in_order(items: list[str]) -> list[str]:
     return result
 
 
-def validate_explicit_keys(keys: list[str], references_payload: dict[str, object]) -> None:
-    """Reject explicit keys that are not present in the bibliography export."""
+def validate_explicit_keys(
+    keys: list[str], references_payload: dict[str, object]
+) -> list[str]:
+    """Canonicalize explicit keys, rejecting ones absent from the export.
+
+    BibTeX matches citation keys case-insensitively (the bib loader
+    rejects keys differing only by case, and the citation extractor
+    folds case), so ``smith2020`` names the ``Smith2020`` entry and
+    resolves to its canonical spelling.
+    """
 
     entries = references_payload.get("entries", {})
     if not isinstance(entries, dict):
         raise SystemExit("references.json is missing an `entries` object")
-    unknown = sorted(key for key in keys if key not in entries)
+    canonical: list[str] = []
+    unknown: list[str] = []
+    for key in keys:
+        resolved = resolve_bib_key(key, entries)
+        if resolved is None:
+            unknown.append(key)
+        else:
+            canonical.append(resolved)
     if unknown:
-        raise SystemExit(f"Unknown BibTeX key(s): {', '.join(unknown)}")
+        raise SystemExit(
+            f"Unknown BibTeX key(s): {', '.join(sorted(unknown))}")
+    return canonical
 
 
 def parse_args() -> argparse.Namespace:
@@ -256,8 +256,8 @@ def main() -> int:
     citations_payload = load_json(args.citations_json.resolve())
     references_payload = load_json(args.references_json.resolve())
 
-    explicit_keys = parse_csv_items(args.keys)
-    validate_explicit_keys(explicit_keys, references_payload)
+    explicit_keys = validate_explicit_keys(
+        parse_csv_items(args.keys), references_payload)
     file_paths = parse_csv_items(args.files)
     inferred_keys = infer_keys_from_files(file_paths, citations_payload)
     keys = unique_in_order(explicit_keys + sorted(inferred_keys))

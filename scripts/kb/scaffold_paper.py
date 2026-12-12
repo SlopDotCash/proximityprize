@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, load_bib_entries
+from common import DEFAULT_BIB_PATH, DEFAULT_REFERENCES_JSON, REPO_ROOT, canonical_url, load_bib_entries, resolve_bib_key
 
 
 PAPERS_DIR = REPO_ROOT / "docs" / "kb" / "papers"
@@ -17,31 +17,6 @@ SOURCES_DIR = REPO_ROOT / "docs" / "kb" / "sources"
 # Keys become path components below; anything else (separators, "..",
 # absolute paths, controls) would scaffold files outside the KB tree.
 _SAFE_KEY = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.:-]*\Z")
-
-
-def canonical_url(entry: dict[str, object]) -> str:
-    """The entry URL, or its DOI resolver when it carries only a DOI.
-
-    Several bibliography entries have a DOI but no URL; scaffolding
-    them without a canonical_url loses the one external reference the
-    entry does have (review_context already synthesizes it the same
-    way).
-    """
-
-    url = str(entry.get("url", "")).strip()
-    # BibTeX exports wrap the field as \url{https://...}; the wrapper
-    # is LaTeX markup, not part of the canonical URL.
-    url = re.sub(r"^\\url\{(.+)\}$", r"\1", url)
-    if url:
-        return url
-    doi = str(entry.get("doi", "")).strip()
-    doi = re.sub(
-        r"^(?:https?://)?(?:dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
-        "",
-        doi,
-        flags=re.IGNORECASE,
-    )
-    return f"https://doi.org/{doi}" if doi else ""
 
 
 def yaml_quote(value: str) -> str:
@@ -194,6 +169,15 @@ def scaffold_key(key: str, entry: dict[str, object], *, force: bool = False) -> 
     written: list[Path] = []
 
     for path in (paper_path, metadata_path):
+        # Check both targets (and their parent directories) before
+        # writing either: a regular file squatting on sources/<key>
+        # otherwise failed only after the paper stub was written,
+        # leaving a half-scaffolded key behind.
+        for ancestor in (path.parent, path.parent.parent):
+            if ancestor.exists() and not ancestor.is_dir():
+                raise FileExistsError(
+                    f"Refusing to scaffold through non-directory path: {ancestor}"
+                )
         if path.is_symlink():
             raise FileExistsError(f"Refusing to write through symlink: {path}")
         if path.exists() and not path.is_file():
@@ -321,8 +305,13 @@ def main() -> int:
 
     key = args.key.strip()
     if key not in entries:
-        available = ", ".join(sorted(entries)[:10])
-        raise SystemExit(f"Unknown BibTeX key {key!r}. Example known keys: {available}")
+        # BibTeX keys match case-insensitively; resolve a case variant
+        # to the canonical spelling instead of rejecting it.
+        resolved = resolve_bib_key(key, entries)
+        if resolved is None:
+            available = ", ".join(sorted(entries)[:10])
+            raise SystemExit(f"Unknown BibTeX key {key!r}. Example known keys: {available}")
+        key = resolved
 
     written = scaffold_key(key, entries[key], force=args.force)
 

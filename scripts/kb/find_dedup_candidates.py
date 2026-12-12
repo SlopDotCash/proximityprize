@@ -76,7 +76,23 @@ def _file_link(fpath: str, line: object) -> str:
     wrong target) for exactly the files a reviewer needs to open.
     """
 
-    return f"[{fpath}:{line}](../../../{quote(fpath, safe='/')}#L{line})"
+    # The link text needs its own escaping: a `]` in the path would
+    # end the text early however well-quoted the destination is.
+    text = fpath.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
+    return f"[{text}:{line}](../../../{quote(fpath, safe='/')}#L{line})"
+
+
+def _code_span(text: str) -> str:
+    """A Markdown code span for ``text``, however many backticks it holds.
+
+    A quoted Lean name may contain a backtick (``«foo`bar»``); wrapping
+    it in single backticks broke out of the span. The fence is one
+    backtick longer than the longest run inside, per CommonMark.
+    """
+    longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
+    fence = "`" * (longest + 1)
+    pad = " " if text.startswith("`") or text.endswith("`") else ""
+    return f"{fence}{pad}{text}{pad}{fence}"
 
 
 def _doc_excerpt(doc: str) -> str:
@@ -147,13 +163,13 @@ def render_short_name_report(groups: dict[str, list[dict]], min_group: int) -> l
     )
     lines.append("")
     for short, ds in candidates:
-        lines.append(f"### `{short}` ({len(ds)} declarations, "
+        lines.append(f"### {_code_span(short)} ({len(ds)} declarations, "
                      f"{len({d['file'] for d in ds})} files)")
         lines.append("")
         for d in sorted(ds, key=lambda x: (x["file"], x["line"])):
             doc = _doc_excerpt(d["doc"]).replace("|", "\\|")
             lines.append(
-                f"- `{d['kind']} {d['name']}` "
+                f"- {_code_span(d['kind'] + ' ' + d['name'])} "
                 f"{_file_link(d['file'], d['line'])} "
                 f"— {doc or '(no docstring)'}"
             )
@@ -271,9 +287,9 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
     lines.append("")
     for s, a, b in hits[:DOC_SIMILARITY_CAP]:
         lines.append(
-            f"- **{s:.2f}** `{a['name']}` "
+            f"- **{s:.2f}** {_code_span(a['name'])} "
             f"{_file_link(a['file'], a['line'])} "
-            f"vs `{b['name']}` "
+            f"vs {_code_span(b['name'])} "
             f"{_file_link(b['file'], b['line'])}"
         )
         lines.append(f"    - a: {_doc_excerpt(a['doc'])}")
@@ -285,10 +301,52 @@ def render_doc_similarity_report(data: dict, threshold: float) -> list[str]:
 def render_stats(data: dict) -> list[str]:
     lines = ["## Stats", ""]
     for root, s in data["stats"].items():
-        lines.append(f"- `{root}` — {s['files']} files, {s['declarations']} declarations")
+        lines.append(f"- {_code_span(root)} — {s['files']} files, {s['declarations']} declarations")
     lines.append("")
     return lines
 
+
+
+def _validate_catalog(data: object) -> None:
+    """Reject a malformed declaration catalog with a named error.
+
+    Indexing straight into the payload crashed with a bare
+    ``KeyError``/``AttributeError`` on a truncated or wrong-shaped
+    catalog, naming neither the problem nor the remedy.
+    """
+    def fail(problem: str) -> None:
+        raise ValueError(
+            f"malformed declaration catalog: {problem}; "
+            "regenerate it with extract_declarations.py")
+
+    if not isinstance(data, dict):
+        fail("top level is not a JSON object")
+    files = data.get("files")
+    stats = data.get("stats")
+    if not isinstance(files, dict):
+        fail("missing `files` object")
+    if not isinstance(stats, dict):
+        fail("missing `stats` object")
+    for root, root_stats in stats.items():
+        if not isinstance(root_stats, dict) or not all(
+            isinstance(root_stats.get(field), int)
+            and not isinstance(root_stats.get(field), bool)
+            for field in ("files", "declarations")
+        ):
+            fail(f"stats for {root!r} lack file/declaration counts")
+    for fpath, entry in files.items():
+        if not isinstance(entry, dict) or not isinstance(
+            entry.get("declarations"), list
+        ):
+            fail(f"{fpath!r} lacks a `declarations` list")
+        for decl in entry["declarations"]:
+            if not isinstance(decl, dict) or not all(
+                isinstance(decl.get(field), str)
+                for field in ("short_name", "name", "kind", "namespace", "doc")
+            ) or not isinstance(decl.get("line"), int) or isinstance(
+                decl.get("line"), bool
+            ):
+                fail(f"declaration in {fpath!r} lacks catalog fields")
 
 def build_report(
     data: dict,
@@ -301,6 +359,7 @@ def build_report(
     Deterministic given ``data`` (which is itself deterministic), so it is
     safe to freshness-check the committed report against a fresh extraction.
     """
+    _validate_catalog(data)
     check_doc_threshold(doc_threshold)
     if min_group < 1:
         raise ValueError(f"min_group must be at least 1, got {min_group!r}")
@@ -359,12 +418,15 @@ def main() -> int:
     args = parse_args()
     inp = args.inp if args.inp.is_absolute() else REPO_ROOT / args.inp
     out = args.out if args.out.is_absolute() else REPO_ROOT / args.out
-    if inp.resolve() == out.resolve():
+    if inp.resolve() == out.resolve() or (inp.is_file() and out.is_file() and inp.samefile(out)):
         # Writing the markdown report over the catalog it was built from
         # destroys the input; the next run then fails on invalid JSON.
         raise SystemExit(f"Refusing to write dedup report over its input: {inp}")
-    data = json.loads(inp.read_text(encoding="utf-8"))
-    report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
+    try:
+        data = json.loads(inp.read_text(encoding="utf-8"))
+        report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
+    except (OSError, ValueError) as error:
+        raise SystemExit(f"Invalid declaration catalog {inp}: {error}") from error
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(report + "\n", encoding="utf-8")
     print(f"Wrote {display_path(out)}")
