@@ -73,7 +73,8 @@ def compare_payload(name: str, expected: dict[str, object], actual_path: Path) -
         # (including duplicate-key and deeply nested) generated JSON is
         # stale output to regenerate, not a traceback.
         actual = None
-    if actual == expected:
+    if actual == expected and json.dumps(actual, sort_keys=True) == \
+            json.dumps(expected, sort_keys=True):
         return []
     return [
         f"{actual_path.relative_to(REPO_ROOT)} is out of date; regenerate it with "
