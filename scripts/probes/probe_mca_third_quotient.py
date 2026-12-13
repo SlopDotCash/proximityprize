@@ -3,6 +3,11 @@
 Run python3 -B scripts/probes/probe_mca_third_quotient.py with a C++17 compiler.
 The geometric inputs and the interpretation of each count are in mca-third-quotient.md.
 """
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from math import comb
 from pathlib import Path
