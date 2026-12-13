@@ -19,6 +19,11 @@ the Gaussian model within fluctuation bands, the increment field is |η|-Euclide
 and the cocycle candidate has nothing to grab — survivor #1 dies (doctrine v4). Any
 anomalous shift class is the first non-|η| signal of the campaign.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import numpy as np, sys
 
 def isprime(m):
