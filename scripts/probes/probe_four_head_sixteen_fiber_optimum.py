@@ -3,6 +3,11 @@
 The slot bound uses exact rational dual weights. The remaining Hermite interpolation
 systems are tested over the first prize field. No numerical solver is used.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import Counter, defaultdict
 from fractions import Fraction
 from itertools import combinations, combinations_with_replacement
