@@ -7,6 +7,11 @@
    BOTH MOD = 101 and MOD = 103, certifying 0 non-antipodal ternary solutions (and at k=9,
    0 non-antipodal vectors in the ENTIRE Q-kernel across all 111 orbits!).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations, product
 import numpy as np
 
