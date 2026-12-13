@@ -87,7 +87,11 @@ def main() -> int:
         return isinstance(value, str) and all(
             part.replace("'", "_").isidentifier() for part in value.split("."))
 
-    if not isinstance(historical, dict) or not all(
+    # An empty mapping is as malformed as an empty canonical inventory
+    # (refused below): every downstream caller would be skipped by the
+    # substring filter, so --check passed and migration no-opped silently
+    # on a truncated downstream-extensions.json.
+    if not isinstance(historical, dict) or not historical or not all(
             module_name(source) and module_name(target)
             for source, target in historical.items()):
         raise SystemExit(
