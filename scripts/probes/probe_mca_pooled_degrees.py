@@ -98,7 +98,7 @@ def rank(m, H, V, W, L, U=None, F=None):
     return count(box, rows, [z.b() for z in small])
 
 
-def signed():
+def signed(minimum=29662):
     for d, b, slope in [
         (2, 3, 778),
         (3, 3, 758),
@@ -142,7 +142,7 @@ def signed():
                 assert val > 0
                 vals.append((val // (m * R), h, g))
         print("signed", w, d, slope, min(vals), flush=True)
-        assert min(vals)[0] >= 29662
+        assert min(vals)[0] >= minimum
 
 
 # Mixed, exact gains in terms of feasible splits v + y, rather than eliminated inequalities.
@@ -287,7 +287,7 @@ def check(a):
         assert net > max(losses)
 
 
-def second(a, m, W, L, H):
+def second(a, m, W, L, H, *, correction=0):
     x, j, t, c, r, q = [Form(int(d == u) for d in range(7)) for u in range(6)]
     V = (m * a - 1) // D
     # x,j,t,c,r,q. q=0 for source. r marks t for J.
@@ -319,7 +319,7 @@ def second(a, m, W, L, H):
     R = rows(0) - rows(1)
     surplus = m * a * N - D * J - n * R
     print("A,order2,m,W,L,H,V,N,J,R,surplus", a, m, W, L, H, V, N, J, R, surplus)
-    assert surplus > 0
+    assert surplus + correction > 0
     return surplus
 
 
