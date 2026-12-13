@@ -73,6 +73,24 @@ def _without_dot_slash(path: str) -> str:
     return root + "/".join(parts) + trailing
 
 
+def _object_without_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
+    """Build a JSON object, refusing a repeated key instead of last-wins.
+
+    ``json.loads`` silently keeps the last value, so an inventory spelled
+    ``{"files": ["ArkLib/Foo.lean"], "files": ["ArkLib/Other.lean"]}``
+    dropped the reviewed file and its warnings escaped the budget while
+    the gate reported no matching warnings. A duplicate key (including an
+    escaped spelling of the same key) makes the inventory ambiguous, so
+    it is malformed like the other shapes refused below.
+    """
+    obj: dict = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate key {key!r} in source inventory")
+        obj[key] = value
+    return obj
+
+
 def _load_source_inventory(path: Path) -> set[str] | None:
     """Read the reviewed upstream inventory, or None after a clean gate error.
 
@@ -85,11 +103,15 @@ def _load_source_inventory(path: Path) -> set[str] | None:
     instead of an actionable error.
     """
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        data = json.loads(
+            path.read_text(encoding="utf-8"),
+            object_pairs_hook=_object_without_duplicate_keys,
+        )
+    except (OSError, UnicodeDecodeError, ValueError) as error:
         # UnicodeDecodeError too: a stray non-UTF-8 byte raised it before
         # JSON parsing, crashing the gate with a traceback instead of
-        # this clean error.
+        # this clean error. ValueError covers JSONDecodeError and the
+        # duplicate-key refusal above.
         print(f"ERROR: cannot read source inventory {path}: {error}", file=sys.stderr)
         return None
     files = data.get("files") if isinstance(data, dict) else None
