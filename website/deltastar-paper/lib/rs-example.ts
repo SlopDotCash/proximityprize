@@ -4,7 +4,17 @@ export const DOMAIN = [1, 2, 4, 8, 16, 15, 13, 9];
 export const MESSAGE = [1, 2, 3, 1];
 
 export function encode(coefficients: number[]): number[] {
-  return DOMAIN.map((x) => coefficients.reduceRight((value, a) => (value * x + a) % FIELD, 0));
+  if (coefficients.some((a) => !Number.isInteger(a))) {
+    throw new RangeError("Coefficients must be integers");
+  }
+  // JavaScript % keeps the dividend's sign, so reduce into 0..FIELD-1
+  // explicitly: -1 and 16 are the same element of F_17. Reduce each
+  // coefficient before Horner evaluation: adding a coefficient near
+  // 2^53 to the accumulator first would round away its low bits and
+  // change its residue, while % on the coefficient itself is exact.
+  const reduce = (value: number) => ((value % FIELD) + FIELD) % FIELD;
+  const reduced = coefficients.map(reduce);
+  return DOMAIN.map((x) => reduced.reduceRight((value, a) => reduce(value * x + a), 0));
 }
 
 export const ORIGINAL = encode(MESSAGE);
