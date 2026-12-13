@@ -566,7 +566,12 @@ def module_components(module):
 # that does not itself start with `import`. _NEXT_COMMAND matches a
 # line that starts a new command (ending the list); _MODULE_TOKEN
 # matches one module name, allowing «quoted» components.
-_NEXT_COMMAND = re.compile(r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|opaque|abbrev|noncomputable|private|protected|instance|example|inductive|structure|class|mutual|variable|universe|prelude|module|set_option|#|attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|infixl|infixr|infix|prefix|postfix|initialize)\b)')
+_NEXT_COMMAND = re.compile(
+    r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|'
+    r'opaque|abbrev|noncomputable|private|protected|instance|example|inductive|'
+    r'structure|class|coinductive|mutual|variable|variables|universe|universes|prelude|module|set_option|#|'
+    r'attribute|export|deriving|syntax|macro_rules|scoped|local|notation|notation3|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|initialize|builtin_initialize|'
+    r'unsafe|partial|nonrec|alias|declare_syntax_cat|simproc|seal|unseal|include|omit|add_decl_doc)\b)')
 _MODULE_TOKEN = re.compile(r'(?:[^\s.«»]+|«[^»]*»)(?:\.(?:[^\s.«»]+|«[^»]*»))*')
 
 
