@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Certify the first-prime 64-site four-head-to-three-head decision and six-center controls."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations, product
