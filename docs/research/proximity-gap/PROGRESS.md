@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Recovering a labeled graph from one product.**
+On a restriction preserving the mean up to a power error,
+[the product of differences](paley-product-fibers.md) determines
+all labeled edges outside $O(m^{d-1})$ ordered injective samples
+of a fixed $d$-slot graph. This holds even with adaptive vertex
+scalars and corrections from a fixed polynomial-size dictionary.
+For a four-cycle it leaves a signed sum over $m^4/4+O(m^3)$
+distinct values. Two correction choices can prescribe all signs.
+Lean checks the finite sunflower, cover, recovery and numerical
+lemmas. The selection and counting theorem are written proofs.
+
 **2026-12-12 · Half-rate list floor at 350,691,825.**
 For every injective grid of size $2^{30}$, prime $p\ge P_{\rm BLS}$
 and positive interleaving width, [the written proof](combined-w-half.md)

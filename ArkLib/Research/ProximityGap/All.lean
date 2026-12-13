@@ -1054,6 +1054,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyPowerLists
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrefixOperator
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrescribedRectangle
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrincipalUnits
+import ArkLib.Research.ProximityGap.Frontier.PaleyProductFibers
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductRemoval
 import ArkLib.Research.ProximityGap.Frontier.PaleyProductStratumNorm
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionClosure

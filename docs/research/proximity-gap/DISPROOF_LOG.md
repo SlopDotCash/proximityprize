@@ -12,6 +12,21 @@ it is $-1175154033663660376089$. This rules out continuing with
 that test unchanged. It gives no large list. The
 [replacement support](primary-next-half.md) restores the exclusion
 at 723,050,000 agreements.
+## 2026-12-12 · Unique products can have arbitrary quadratic signs
+
+**Test.** Could reconstruction of labeled edges from products
+force a small fourth trace? On the same restriction take a fixed
+nonsquare $\nu$ and allow a correction from $\{1,\nu\}$ for each
+tuple. Switch exactly where the original sign differs from the
+desired one. All products can be squares while the
+[reconstruction bound](paley-product-fibers.md) still holds.
+One may even switch consistently on each labeled edge set so
+that every four-cycle still has its four equivalent orderings.
+
+**Scope.** With no corrections, a sign-selected half of the
+edges still satisfies the matching entropy estimate. Neither
+example is a counterexample for the full independent rectangle.
+A proof needs control of the actual quadratic coset weights.
 
 ## 2026-12-12 · Two failed bounds on the projected coefficients
 
