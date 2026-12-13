@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Transfer the second partial's contact to a lower bound on degree."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction as F
 from functools import lru_cache
 from itertools import product
