@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Reconstruct all the fresh witnesses for three heads with three pairwise intersections."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from fractions import Fraction as Q
 from math import comb, prod
 
