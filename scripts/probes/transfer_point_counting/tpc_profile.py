@@ -147,7 +147,12 @@ def profile(N, d, fibres):
 
 
 def main():
-    N, d = int(sys.argv[1]), int(sys.argv[2])
+    if len(sys.argv) != 4:
+        sys.exit("usage: tpc_profile.py N d file.jsonl")
+    try:
+        N, d = int(sys.argv[1]), int(sys.argv[2])
+    except ValueError:
+        sys.exit("usage: tpc_profile.py N d file.jsonl")
     for line in open(sys.argv[3]):
         rec = json.loads(line)
         if not rec['char0']:
