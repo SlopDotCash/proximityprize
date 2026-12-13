@@ -192,12 +192,18 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
         # the whole citation map; the declaration catalog and the probe
         # audit already read sources with errors="replace".
         text = lean_file.read_text(encoding="utf-8", errors="replace")
-        # Lexing every file is the expensive path; only files whose raw
-        # text mentions a bracketed key can lose a citation to masking.
-        citations = sorted(extract_bracket_keys(text, key_set))
-        if citations:
+        # Lexing every file is the expensive path, but the masked text is
+        # the authoritative one whenever a literal can occur: blanking a
+        # literal can also complete a bracket span the raw text broke
+        # (`[Smith2020, "[main]"]`), so gating the masked pass on raw
+        # citations made a file's map depend on its other citations.
+        # Without a quote character no literal exists and masking is a
+        # no-op, so those files keep the cheap raw pass.
+        if "[" in text and ('"' in text or "'" in text):
             citations = sorted(
                 extract_bracket_keys(mask_literals(text), key_set))
+        else:
+            citations = sorted(extract_bracket_keys(text, key_set))
         if not citations:
             continue
         rel_path = lean_file.relative_to(base).as_posix()
