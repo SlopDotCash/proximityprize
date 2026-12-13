@@ -261,9 +261,9 @@ class _Lexer:
             nested = text.find("/-", j, close + 1)
             if nested >= 0:
                 depth += 1
+                # Lean.Parser.finishCommentBlock consumes exactly /- at
+                # nested depth. Only a top-level doc opener gets a marker.
                 j = nested + 2
-                if j < n and text[j] in "-!":
-                    j += 1
             else:
                 depth -= 1
                 j = close + 2

@@ -227,10 +227,9 @@ class Tokens(unittest.TestCase):
         # Inside a comment body `/-/` nests; right after the opener it does not.
         self.assertEqual(self.kinds("/- /-/ a -/ -/x"), "C" * 14 + "c")
         self.assertEqual(self.kinds("/-/ a -/ -/x"), "C" * 8 + "cccc")
-        # A nested doc comment's body also starts after its opener, so the
-        # marker's `-` cannot close it: the inner `-/` closes the doc
-        # comment and the outer comment is left unterminated.
-        self.assertEqual(self.kinds("/- /--/ -/x"), "C" * 11)
+        # Inside a block comment /--/ closes at its second dash, so
+        # the next -/ closes the outer comment and x is live.
+        self.assertEqual(self.kinds("/- /--/ -/x"), "C" * 10 + "c")
         self.assertEqual(self.kinds("/- /-- x -/ -/y"), "C" * 14 + "c")
         self.assertEqual(self.kinds("/- /-! x -/ -/y"), "C" * 14 + "c")
 
@@ -285,6 +284,9 @@ class KernelChecked(unittest.TestCase):
         self.assertIn("[doubleFlipHidden]", out)
         self.assertIn("sorryAx", self.compile(MIXED_SORRY + "#print axioms t\n"))
         self.assertIn("_native", self.compile(NATIVE_IN_HOLE + "#print axioms s\n"))
+
+    def test_nested_doc_slash_keeps_following_command(self):
+        self.assertIn("123", self.compile("/- /--/ -/\n#eval 123\n"))
 
     def test_data_fixtures_compile(self):
         for name, source in DATA.items():
