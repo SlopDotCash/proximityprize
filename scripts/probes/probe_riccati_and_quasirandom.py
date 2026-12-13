@@ -5,6 +5,12 @@ ListQuasirandomConcentration (docs/research/proximity-gap/riccati-and-quasirando
 This checks the integer and rational arithmetic only. It does not test the Lean theorems, and the
 tables it checks are not list-size bounds for Reed-Solomon codes.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from math import comb
 
