@@ -137,9 +137,11 @@ import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.ZeroKnowledge.Eager
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.ZeroKnowledge.HonestFreshness
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.ZeroKnowledge.LazyTable
 import ArkLib.Extensions.Interactive.FiatShamir.Grind
+import ArkLib.Extensions.Interactive.FiatShamir.MeasuredKnowledgeSoundness
 import ArkLib.Extensions.Interactive.FiatShamir.Salt
 import ArkLib.Extensions.Interactive.NonInteractive.Composition.KnowledgeHelpers
 import ArkLib.Extensions.Interactive.NonInteractive.Composition.KnowledgeSoundness
+import ArkLib.Extensions.Interactive.NonInteractive.MeasuredSecurity
 import ArkLib.Extensions.Interactive.Oracle.PublicLoggedExecution
 import ArkLib.Extensions.Interactive.ProtocolSpec.Grind
 import ArkLib.Extensions.Interactive.ProtocolSpec.Insert
@@ -154,6 +156,8 @@ import ArkLib.Extensions.Interactive.Security.RoundByRound.SoundnessOfKnowledge
 import ArkLib.Extensions.Interactive.Security.RoundByRound.ToKnowledgeTree
 import ArkLib.Extensions.Interactive.Security.StateRestoration.Grind
 import ArkLib.Extensions.Interactive.Security.StateRestoration.Insert
+import ArkLib.Extensions.Interactive.Security.StateRestoration.Measured
+import ArkLib.Extensions.Interactive.Security.StateRestoration.MeasuredOfRoundByRound
 import ArkLib.Extensions.Interactive.Security.StateRestoration.Salt
 import ArkLib.Extensions.Interactive.Security.StatelessProduct
 import ArkLib.Extensions.OracleReduction.BCS.Basic
