@@ -127,7 +127,6 @@ import ArkLib.Extensions.Interaction.Oracle.Restoration.Replay
 import ArkLib.Extensions.Interaction.Oracle.Security.StateRestorationRandomized
 import ArkLib.Extensions.Interaction.Oracle.Security.StateRestorationRandomizedKnowledge
 import ArkLib.Extensions.Interactive.Choreo.CountdownKnowledge
-import ArkLib.Extensions.Interactive.Choreo.SamplingNotation
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Codec
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Compiler
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Completeness

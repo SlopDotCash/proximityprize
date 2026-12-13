@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/Verified-zkEVM/ArkLib",
-  "revision": "b5fb682d71cfdfa56111acf96b660c18bb6f2a17",
+  "revision": "b76e4cad781bee251b712e47fa6a8ee1a190c667",
   "files": [
     "ArkLib/Commitments/Functional/Basic.lean",
     "ArkLib/Commitments/Functional/BitZ/Bitification.lean",
