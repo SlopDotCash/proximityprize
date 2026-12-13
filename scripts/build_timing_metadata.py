@@ -211,9 +211,27 @@ def validate_metadata(value: Any) -> dict[str, Any]:
     return root
 
 
+def _no_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Build a JSON object, rejecting duplicate keys instead of keeping the last.
+
+    Plain `json.loads` keeps the last duplicate silently, so an artifact
+    carrying two `schema_version` or `git.head_sha` values validated (and
+    was attributed by the report) as whichever happened to come last.
+    The writer never emits duplicates; `scripts/kb/check_generated.py`
+    and the downstream-import remap reject them the same way.
+    """
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise MetadataError(f"duplicate key {key!r} in timing metadata")
+        result[key] = value
+    return result
+
+
 def load_metadata(path: pathlib.Path) -> dict[str, Any]:
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
+        value = json.loads(path.read_text(encoding="utf-8"),
+                           object_pairs_hook=_no_duplicate_keys)
     except (OSError, UnicodeDecodeError, ValueError, RecursionError) as error:
         # A non-UTF-8 artifact is malformed metadata like a JSON syntax
         # error: the report catches MetadataError to print its attribution
