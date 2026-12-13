@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact constants for near-constant characters and the balanced partition."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from fractions import Fraction as F
 from itertools import combinations, product
