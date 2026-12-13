@@ -1,5 +1,10 @@
 """Integer and rational certificates for short-syndrome-plane.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from fractions import Fraction as F
 from math import comb
