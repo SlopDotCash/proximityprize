@@ -81,7 +81,7 @@ jobs:
         run: |
           mkdir -p "$WORKDIR"
           gh pr view "$PR_NUMBER" --repo "$REPO" \
-            --json number,title,body,author,baseRefName,headRefName,isDraft,additions,deletions,changedFiles,mergeable,labels \
+            --json number,title,body,author,baseRefName,headRefName,headRefOid,isDraft,additions,deletions,changedFiles,mergeable,labels \
             > "$WORKDIR/metadata.json"
           gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)' \
             > "$WORKDIR/changed_files.txt"
@@ -108,6 +108,11 @@ jobs:
           fi
           rm -f "$WORKDIR/diff.full.patch"
           echo "AUTHOR=$(jq -r '.author.login' "$WORKDIR/metadata.json")" >> "$GITHUB_ENV"
+          HEAD_SHA=$(jq -r '.headRefOid // empty' "$WORKDIR/metadata.json")
+          if ! printf '%s' "$HEAD_SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            HEAD_SHA=invalid
+          fi
+          echo "HEAD_SHA=$HEAD_SHA" >> "$GITHUB_ENV"
 
       - name: Claude triage classification
         id: claude_triage
@@ -191,7 +196,9 @@ jobs:
           # Prefer the auto-merge queue (merges only once required checks pass);
           # fall back to a direct merge; otherwise leave it labeled for a human.
           gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --auto \
-            || gh pr merge "$PR_NUMBER" --repo "$REPO" --squash \
+            --match-head-commit "$HEAD_SHA" \
+            || gh pr merge "$PR_NUMBER" --repo "$REPO" --squash  \
+            --match-head-commit "$HEAD_SHA" \
             || { gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label claude-approved;
                  echo "::warning::Merge blocked (checks pending/failing or settings); labeled claude-approved"; }
 
@@ -250,7 +257,9 @@ jobs:
               echo "::warning::Research said merge, but the diff was truncated or protected paths are touched/unreadable; left for a human."
             else
               gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --auto \
-                || gh pr merge "$PR_NUMBER" --repo "$REPO" --squash \
+            --match-head-commit "$HEAD_SHA" \
+                || gh pr merge "$PR_NUMBER" --repo "$REPO" --squash  \
+            --match-head-commit "$HEAD_SHA" \
                 || { gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label claude-approved;
                      echo "::warning::Merge blocked; labeled claude-approved"; }
             fi
