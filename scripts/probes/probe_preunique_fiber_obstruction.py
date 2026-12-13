@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Verify two finite counterexamples to the all-rate MCA bound e+1 at slack ≥3."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 
 def verify(p: int, order: int, k: int, e: int, add_zero: bool) -> None:
     domain = {x for x in range(1, p) if pow(x, order, p) == 1}
