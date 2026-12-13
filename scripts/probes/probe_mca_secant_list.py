@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check the joint-list secant bound and the affine-family exception."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools as it
 import json
 import random
