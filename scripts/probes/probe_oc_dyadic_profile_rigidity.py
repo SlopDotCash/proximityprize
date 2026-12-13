@@ -25,6 +25,12 @@ Question this probe answers decisively:
       i.e. is sum_gamma S_gamma^2 provably < concentration bracket by a gap that
       SCALES (would move the wall) or is it O(1)/artifact (no-go)?
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools, math
 from collections import Counter
 
