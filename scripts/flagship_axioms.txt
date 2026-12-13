@@ -5,12 +5,12 @@
 # hard CI failure, not a skip (update this list in the same PR as the rename).
 
 # Salted and ground Fiat–Shamir transfers and the one-node nonce experiment
-ArkLib.Extensions.Interactive.FiatShamir.Salt Interactive.keyedChallenge_ne_of_salt_ne
-ArkLib.Extensions.Interactive.FiatShamir.Salt Interactive.Verifier.fiatShamir_soundness_ignoreSalt
-ArkLib.Extensions.Interactive.FiatShamir.Salt Interactive.Verifier.fiatShamir_knowledgeSoundness_ignoreSalt
-ArkLib.Extensions.Interactive.FiatShamir.Grind Interactive.Verifier.fiatShamir_soundness_withGrinding
-ArkLib.Extensions.Interactive.FiatShamir.Grind Interactive.Verifier.fiatShamir_knowledgeSoundness_withGrinding
-ArkLib.Extensions.Interactive.FiatShamir.Grind Interactive.FiatShamir.prEvent_searchNonce_eq_none
+ArkLib.Interactive.FiatShamir.Salt Interactive.keyedChallenge_ne_of_salt_ne
+ArkLib.Interactive.FiatShamir.Salt Interactive.Verifier.fiatShamir_soundness_ignoreSalt
+ArkLib.Interactive.FiatShamir.Salt Interactive.Verifier.fiatShamir_knowledgeSoundness_ignoreSalt
+ArkLib.Interactive.FiatShamir.Grind Interactive.Verifier.fiatShamir_soundness_withGrinding
+ArkLib.Interactive.FiatShamir.Grind Interactive.Verifier.fiatShamir_knowledgeSoundness_withGrinding
+ArkLib.Interactive.FiatShamir.Grind Interactive.FiatShamir.prEvent_searchNonce_eq_none
 
 # Finite-field rank criterion and robust jet recovery
 ArkLib.Research.ProximityGap.Frontier.SyndromeJetPackets ProximityGap.SyndromeDepth.lambda_exceeds_iff_short_of_width
