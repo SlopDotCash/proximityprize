@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact checks of mca-signed-hits.md. Requires Python 3.10+ with assertions."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 from math import comb
 
