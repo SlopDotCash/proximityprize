@@ -170,6 +170,15 @@ def main() -> None:
         # file inside that tree would destroy the evidence it lists.
         # A write through an unrelated hard link would also overwrite
         # the evidence even though resolving symlinks gives another path.
+        # A symlinked output is the same trap outside the evidence tree:
+        # stat() follows the link (a dangling link even passes as a new
+        # path), the resolved-path check below only refuses evidence
+        # targets, and write_text then overwrites -- or creates -- the
+        # link's target, e.g. a tracked non-evidence file. Refuse the
+        # link itself, like the other kb generators.
+        if args.output.is_symlink():
+            raise SystemExit(
+                f'Refusing symlinked inventory output: {args.output}')
         try:
             output_stat = args.output.stat()
         except FileNotFoundError:
