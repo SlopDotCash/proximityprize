@@ -57,6 +57,11 @@ justification; no universal kernel verification is claimed by this probe.
 """
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 
 def brute_force_depth4(m: int) -> tuple[int, tuple[int, int, int, int]]:
     """Brute-force max of a + 4b + 9c + 16d over (a,b,c,d) with
