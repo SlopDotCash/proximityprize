@@ -9,6 +9,12 @@ for every p, and equals it for all but finitely many p.
 
 Usage: python3 tpc_mobius.py N p [p ...]
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) < 2):
+    _sys.exit("usage: tpc_mobius.py N [P...]")
+
 import sys
 from collections import Counter
 
