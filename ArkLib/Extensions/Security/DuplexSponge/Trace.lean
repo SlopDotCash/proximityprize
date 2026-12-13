@@ -52,7 +52,7 @@ open OracleComp OracleSpec
 
 universe u
 
-namespace OracleSpec
+namespace InteractiveDSFS
 
 /-- One query and answer in the duplex-sponge oracle trace. -/
 abbrev duplexSpongeTraceEntry {StartType U : Type} [SpongeSize U] :=
@@ -75,10 +75,6 @@ def dsPermQuery {StartType U : Type} [SpongeSize U]
 def dsPermInvQuery {StartType U : Type} [SpongeSize U]
     (stateOut : CanonicalSpongeState U) : (duplexSpongeOracle StartType U).Domain :=
   .inr (.inr stateOut)
-
-end OracleSpec
-
-namespace DuplexSpongeFS
 
 /-- Three-valued outcome for the BackTrack and LookAhead algorithms. -/
 inductive ExperimentOutput (Out : Type u) : Type u where
@@ -774,14 +770,14 @@ end Trace
 
 end DSTraceStorage
 
-end DuplexSpongeFS
+end InteractiveDSFS
 
 /-! ## List-backed trace tables -/
 
 
 open OracleComp OracleSpec
 
-namespace DuplexSpongeFS
+namespace InteractiveDSFS
 
 namespace DSTraceStorage
 
@@ -985,8 +981,8 @@ structure for efficient storage and query complexity. -/
 abbrev DefaultTraceDelta (StmtIn U : Type) [SpongeUnit U] [SpongeSize U]
     [DecidableEq StmtIn] [DecidableEq U] :=
   TraceNabla
-    (DuplexSpongeFS.DSTraceStorage.ListBacked.ListTraceTable StmtIn (Vector U (SpongeSize.C U)))
-    (DuplexSpongeFS.DSTraceStorage.ListBacked.ListTraceTable
+    (InteractiveDSFS.DSTraceStorage.ListBacked.ListTraceTable StmtIn (Vector U (SpongeSize.C U)))
+    (InteractiveDSFS.DSTraceStorage.ListBacked.ListTraceTable
       (CanonicalSpongeState U) (CanonicalSpongeState U))
     StmtIn U
 
@@ -1234,4 +1230,4 @@ end Trace
 
 end DSTraceStorage
 
-end DuplexSpongeFS
+end InteractiveDSFS

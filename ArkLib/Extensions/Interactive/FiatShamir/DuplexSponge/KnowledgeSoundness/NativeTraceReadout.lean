@@ -32,7 +32,7 @@ query appears in both the prover and verifier phases.
 
 namespace Interactive.DuplexSponge.TraceTransform
 
-open OracleComp OracleSpec Interaction PFunctor FreeM D2SQuery DuplexSpongeFS DSTraceStorage
+open OracleComp OracleSpec Interaction PFunctor FreeM D2SQuery InteractiveDSFS DSTraceStorage
 
 variable {ι StmtIn U Tag : Type} {ambient : OracleSpec ι} [SpongeSize U] [SpongeUnit U]
   [DecidableEq StmtIn] [DecidableEq U] {δ : Nat} {protocol : ProtocolSpec}

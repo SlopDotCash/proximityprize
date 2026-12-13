@@ -39,7 +39,7 @@ failed LookAhead calls abort; entries without a parseable first squeeze boundary
 namespace Interactive.DuplexSponge.TraceTransform
 
 open OracleComp OracleSpec Interaction PFunctor FreeM Interaction.TwoParty.Lens
-open DuplexSpongeFS DSTraceStorage
+open InteractiveDSFS DSTraceStorage
 
 variable {ι StmtIn U Tag : Type} {ambient : OracleSpec ι} [SpongeSize U] [SpongeUnit U]
   [DecidableEq StmtIn] [DecidableEq U] {δ : Nat} {protocol : ProtocolSpec}

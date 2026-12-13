@@ -38,7 +38,7 @@ the exposed state and answers distributed as in the fresh-block simulator.
 
 namespace Interactive.DuplexSponge.D2SQuery
 
-open OracleComp OracleSpec Interaction PFunctor FreeM DuplexSpongeFS.ProverTransform
+open OracleComp OracleSpec Interaction PFunctor FreeM InteractiveDSFS.ProverTransform
 
 variable {StmtIn U : Type} [SpongeSize U] [DecidableEq StmtIn] [DecidableEq U]
   [∀ n, SampleableType (Vector U n)]

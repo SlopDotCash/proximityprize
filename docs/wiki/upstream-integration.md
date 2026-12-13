@@ -151,7 +151,11 @@ the generated umbrellas and the production boundary.
   `legacySrSoundnessGame`. A claim about one game requires an explicit transfer to the other.
 - The [duplex client](../../ArkLib/Tests/Compatibility/DuplexSponge.lean) imports the new
   type-indexed size and the original `LegacyDuplex.SpongeSize` together. It proves equality
-  of capacities when width and rate match.
+  of capacities when width and rate match. It also imports both trace implementations.
+  The original trace uses `DuplexSpongeFS.DSTraceStorage` and query helpers such as
+  `OracleSpec.dsHashQuery`. The interactive extension uses `InteractiveDSFS.DSTraceStorage`
+  and `InteractiveDSFS.dsHashQuery`. Its backtracking and lookahead helpers share the
+  `InteractiveDSFS` namespace. Canonical NARG declarations keep their existing names.
 - `ReedSolomon.exists_johnson_curve_exactPowerAgreement_closed` is the canonical weak upper
   bound. The extension's `exists_johnson_curve_exactPowerAgreement_lt_closed` gives the strict
   inequality with the positive curve-degree and agreement hypotheses.
