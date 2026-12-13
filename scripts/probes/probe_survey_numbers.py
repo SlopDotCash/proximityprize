@@ -1,3 +1,9 @@
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb, log2, sqrt, lgamma, log, ceil, floor, exp, isqrt
 def lg2comb(n,k):
     return (lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1))/log(2)
