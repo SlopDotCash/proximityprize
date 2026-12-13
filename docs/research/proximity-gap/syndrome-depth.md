@@ -161,6 +161,14 @@ result. Its input is extra observations of a lift. The bound $R$ counts
 damage to those observations separately from the $e$ errors on the
 original evaluation domain.
 
+The decoder identifies a label **given** a witness. Its existence
+alone gives no upper bound on list size. A wrong reading at index $j$
+costs at least $h_a-j$ lost readings, since the guaranteed correct
+part is a prefix. Also $v_{a,j}=0$ for $j\ge d$. For instance, one
+packet of length $d+2R$ meets the recovery inequality for dimension
+$d$, but losing its last $R$ entries cannot affect the informative
+prefix. To measure protection of actual data, use depths at most $d$.
+
 For example, take $q=n=17$, $k=8$, $e=6$, $B=6$ and $m=3$. The two
 scalar field-size tests would require $21\le17$ or $42\le17$.
 The width criterion applies since $3+9=12$. If a seven-word witness
@@ -169,6 +177,70 @@ length two even when any two packets are replaced arbitrarily. Four
 lost readings per candidate leave at least $12-8=4$ common readings,
 enough for dimension at most three. The example illustrates the
 criterion and leaves the actual list count undecided.
+
+### How many labels survive a reduction in width?
+
+The following is a **written argument**. Write $\Lambda_w$ for the
+largest closed list at $e<r$ errors and width $w$. For $1\le h\le m$,
+$$
+ \left\lceil\frac{q^h\Lambda_m}{q^h+\Lambda_m-1}\right\rceil
+ \le \Lambda_h\le\Lambda_m.
+$$
+Padding rows gives the upper inequality. For the lower one take any
+$L\ge2$ labels at width $m$ and the span $X$ of the row syndromes.
+It has $1\le d\le\min(m,2e-r)$ and distinct error lifts $E_i$.
+
+Choose $h$ vectors in $X$. Each lift gives an error matrix on its
+original support. They share the chosen syndromes, so subtracting them
+from any common preimage gives codewords within $e$ errors. If there
+are $N$ distinct matrices and $P$ coincident unordered pairs, the class
+sizes $n_i$ satisfy
+$$
+ L^2\le N\sum_i n_i^2=N(L+2P).
+$$
+A pair agrees on $h$ independent uniform draws with probability at
+most $q^{-h}$ since its coincidence space is proper. Thus some choice
+has $P\le\binom L2 q^{-h}$. Take $L=\Lambda_m$. The case $L=1$ is immediate.
+
+For $h\le d$, choosing a uniform $h$-dimensional subspace instead and
+reading its basis improves the probability bound to
+$(q^{d-h}-1)/(q^d-1)$. Indeed a collision requires containment in a
+fixed hyperplane. Each such subspace lies in $(q^{d-h}-1)/(q-1)$ of the
+$(q^d-1)/(q-1)$ hyperplanes and symmetry gives the ratio. At $h\ge d$ a
+basis with padding keeps all labels.
+
+There is also a deterministic way to attain the first pair bound.
+For each pair still tied, choose one nonzero coordinate functional of
+$E_i-E_j$. Group the functionals by their last nonzero coefficient in
+the basis. Choose the next vector's coefficients in increasing order.
+At step $j$ each functional in group $j$ vanishes at exactly one
+choice, regardless of later coefficients. Choose a least frequent
+value among all $q$ possibilities. At most $1/q$ of each group remains
+tied. Repeat for $h$ rows.
+
+**Fixed packets.** To use only the prescribed probes, take any $s>0$
+distinct field elements and try the first $h$ readings at each.
+Two lifts agree on at most
+$c=\lfloor(d-1)/h\rfloor$ full packets, by the initial-segment argument above.
+Averaging $P$ over these $s$ packets gives one retaining at least
+$$
+ \left\lceil\frac{sL}{s+(L-1)c}\right\rceil
+$$
+labels. Full separation follows for $s>c\min\{\binom L2,eL\}$.
+For the second term, each of at most $eL$ nonzero coordinate
+functionals vanishes throughout at most $c$ packets. Keeping all
+active coordinates preserves the distinct minimal supports.
+
+A [finite check](../../../scripts/probes/probe_syndrome_jet_packets.py)
+uses the smooth grid $\mathbb F_{17}^{\times}$, $k=2$, $e=13$ and three
+rows. Take seven words $v(X-1)$ where $v$ lists the three coefficients
+of zero or $(T-a)^2$ for $a\in\{0,1,2,3,8,12\}$. Set the centre to zero
+at 1 and cycle through the words at the remaining sites, starting
+with the zero word. The seven words have 12 or 13 errors. Every scalar
+packet merges labels, yet 11 of the 17 packets of length two keep
+all seven. The greedy scalar row $(0,1,1)$ also keeps all seven.
+These counts describe one witness. They do not determine the worst-case
+list size or change any sponsor threshold.
 
 ## A single polynomial direction forces a line
 
