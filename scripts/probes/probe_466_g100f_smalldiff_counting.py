@@ -13,6 +13,11 @@ Questions:
  (4) per-ratio distribution max N_d vs mean (cost of the (n-1)*max step)
  (5) multiplicative structure of lifted differences (Omega, gcds, ratio-in-H check)
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math, random, sys
 from bisect import bisect_right
 
