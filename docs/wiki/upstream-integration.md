@@ -79,6 +79,30 @@ The salt is part of the query key. The grinding estimates depend on the
 acceptance probability of the extra check and the query budget.
 These extensions import the tree game.
 
+### Extractor costs and challenge counts
+
+The [measured Fiat–Shamir extractor](../../ArkLib/Extensions/Interactive/FiatShamir/MeasuredKnowledgeSoundness.lean)
+from [#1809](https://github.com/Verified-zkEVM/ArkLib/pull/1809) adds at most
+`k • readCost` to the state-restoration budget for paths with at most `k`
+challenge nodes. The model charges a read at each such node. Searching the
+log to answer that read is outside this cost model.
+The [FRI extractor](../../ArkLib/Extensions/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean)
+from [#1810](https://github.com/Verified-zkEVM/ArkLib/pull/1810) bounds instructions along
+a straight-line extraction path. Its [test](../../ArkLib/Tests/ProofSystem/Fri/Knowledge.lean)
+covers two successful transcripts and a rejected leaf. A measured state-restoration
+result for the full FRI protocol remains open.
+
+For batching, the [coefficient bound](../../ArkLib/Extensions/Data/Polynomial/CoefficientAgreement.lean)
+from [#1811](https://github.com/Verified-zkEVM/ArkLib/pull/1811) allows at most `J - 1`
+bad challenges for a nonzero discrepancy vector of length `J` over a finite integral domain.
+The same port includes query counts and collision bounds for multilinear evaluations.
+The [integer affine count](../../ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/IntegerCount.lean)
+from [#1812](https://github.com/Verified-zkEVM/ArkLib/pull/1812) lets the caller choose the
+surplus threshold. The [checked steps](../../ArkLib/Extensions/Interactive/Choreo/CheckedSteps.lean)
+from [#1813](https://github.com/Verified-zkEVM/ArkLib/pull/1813) supply the corresponding
+interfaces for checked sends, decoding and challenge sampling. A checked send with
+the identity extractor still has to transport the witness through a passing check.
+
 ### Reviewing historical import mappings
 
 `python3 scripts/integration/remap_downstream_imports.py --check` lists possible

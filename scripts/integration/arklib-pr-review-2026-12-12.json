@@ -1192,15 +1192,15 @@
         "acceptance_clients": [
           {
             "module": "ArkLib.Tests.Interactive.Security",
-            "result": "pending"
+            "result": "passed"
           },
           {
             "module": "ArkLib.Tests.Interactive.Grinding",
-            "result": "pending"
+            "result": "passed"
           },
           {
             "module": "ArkLib.Tests.Interactive.Salt",
-            "result": "pending"
+            "result": "passed"
           }
         ]
       },
