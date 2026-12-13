@@ -220,6 +220,24 @@ class TrailingCommentScopeTests(unittest.TestCase):
             [("u", "A"), ("v", "A")],
         )
 
+    def test_private_section_is_tracked_like_other_sections(self):
+        # The module system lets `private` negate an enclosing
+        # `public section` for a whole block (`private section`), so the
+        # opener is a section like `public section`: leaving it untracked
+        # made its `end` pop the enclosing namespace instead.
+        decls = self.parse(
+            "namespace N\n"
+            "private section S\n"
+            "theorem u : True := trivial\n"
+            "end S\n"
+            "theorem v : True := trivial\n"
+            "end N\n"
+        )
+        self.assertEqual(
+            [(d["short_name"], d["namespace"]) for d in decls],
+            [("u", "N"), ("v", "N")],
+        )
+
     def test_namespace_with_trailing_comment_is_tracked(self):
         decls = self.parse(
             "namespace N -- the namespace\n"
