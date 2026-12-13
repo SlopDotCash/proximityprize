@@ -78,7 +78,10 @@ def _file_link(fpath: str, line: object) -> str:
 
     # The link text needs its own escaping: a `]` in the path would
     # end the text early however well-quoted the destination is.
-    text = fpath.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
+    # A line break in the path (the destination is already
+    # percent-quoted) would split the report bullet across lines.
+    text = (fpath.replace("\\", "\\\\").replace("[", "\\[")
+            .replace("]", "\\]").replace("\r", "\\r").replace("\n", "\\n"))
     return f"[{text}:{line}](../../../{quote(fpath, safe='/')}#L{line})"
 
 
@@ -89,6 +92,10 @@ def _code_span(text: str) -> str:
     it in single backticks broke out of the span. The fence is one
     backtick longer than the longest run inside, per CommonMark.
     """
+    # A quoted Lean name may contain a line break (``«foo\nbar»``);
+    # left literal it splits the heading or bullet it sits in, so
+    # spell it out. Every other character is shown as-is.
+    text = text.replace("\r", "\\r").replace("\n", "\\n")
     longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
     fence = "`" * (longest + 1)
     pad = " " if text.startswith("`") or text.endswith("`") else ""
