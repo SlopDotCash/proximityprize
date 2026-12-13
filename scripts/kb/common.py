@@ -171,11 +171,20 @@ def split_authors(authors_text: str) -> list[str]:
             depth += 1
         elif char == "}" and depth:
             depth -= 1
-        elif depth == 0 and authors_text.startswith(" and ", i):
-            authors.append(authors_text[start:i].strip())
-            i += len(" and ")
-            start = i
-            continue
+        elif depth == 0 and char in " \t\r\n\f\v":
+            # The BibTeX separator is whitespace + "and" + whitespace,
+            # and any ASCII whitespace counts: a wrapped author list
+            # ("Smith, John\nand Doe, Jane", tab- or CRLF-separated)
+            # is two authors, not one author whose name contains the
+            # separator. Only ASCII whitespace is BibTeX layout (see
+            # normalize_space), so a non-breaking space stays content.
+            separator = re.match(r"[ \t\r\n\f\v]+and[ \t\r\n\f\v]+",
+                                 authors_text[i:])
+            if separator:
+                authors.append(authors_text[start:i].strip())
+                i += separator.end()
+                start = i
+                continue
         i += 1
     authors.append(authors_text[start:].strip())
     # BibTeX's `and others` is an et-al marker, not an author named
