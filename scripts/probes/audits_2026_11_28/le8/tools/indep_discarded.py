@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Recompute discarded all-twos incidences with a size-parametrised counter (fixes global-size bug)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: indep_discarded.py")
+
 from functools import lru_cache
 from collections import defaultdict
 from itertools import combinations
