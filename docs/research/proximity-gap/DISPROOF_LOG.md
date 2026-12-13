@@ -19,6 +19,26 @@ piece. A second family forces full-support rank $2^{26}$, but one
 deletion can remove its private-site minor. These refute small
 uniform cover hypotheses. Neither list exceeds the BLS budget.
 
+## 2026-12-13 · Enough labels detect the chosen poles
+
+For any fixed $0<\beta<1/2$ and integer $d$ with $\beta d>1/2$,
+the [pole score](paley-sign-cell-limit.md) gives disjoint
+parents admitting no exact $d$-by-$d$ law at $n=2^km$ for
+$m=\lceil p^\beta\rceil$ and suitable $k$ of order $\log p$.
+Every sign-preserving restriction has score $k+o(1)$ while
+the parents have score $o(1)$. This rules out arbitrarily
+high moment transfer on one selection at a fixed exponent.
+
+## 2026-12-13 · Two-by-two sampling need not preserve the third moment
+
+In the [six-label example](paley-sign-cells.md#an-exact-finite-check)
+a change to the probability of a pair of transversals leaves
+all two-by-two inclusion masses unchanged. Each supported
+rectangle has two admissible sign-preserving inversions.
+The third raw moment of the edge sum changes by $-144/400$
+at 65537 and $240/400$ at 65539. The implied transfer to
+order three from order two alone is false.
+
 ## 2026-12-13 · Either fixed Taylor chart can miss a local test
 
 In the [half-rate comparison](mca-local-charts.md#5-summing-the-estimates)
@@ -41,6 +61,7 @@ factor from the multiplier cap. The least floor over all nine
 grades is 107523. At weight twelve the
 [original grade](higher-7224.md) already excludes retained degree
 22, since it would require at least 72 and the upper bound is 70.
+
 ## 2026-12-13 · Matching centers cannot be charged as distinct shifts
 
 The [translated union formula](paley-translated-unions.md)
