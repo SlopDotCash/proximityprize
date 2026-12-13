@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · One factor at 722 million agreements.**
+At half rate the [single-factor reduction](residual-synthesis.md)
+puts at least $146759943553630590310599705471681762236$ regular
+messages on one irreducible equation in any over-budget list. The
+[adjacent coefficient identity](adjacent-defect.md) helps remove
+the [weight-nine quadratic](mixed-quadratic-layers.md) and
+[weight-thirteen cubic](mixed-cubic-layers.md). Unequal powers of
+two factors in the same interpolation space remove the 148 remaining
+split tuples. Lean checks local order truncation and aggregation.
+The 268 single-factor cases are open at this agreement count.
+
 **2026-12-12 · Signed cancellation with nonzero rank-one shifts.**
 For any two parent sets of sizes at least $p^\epsilon$, the
 [progression estimate](paley-progression-shifts.md) gives a

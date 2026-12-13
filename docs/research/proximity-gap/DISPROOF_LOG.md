@@ -1,5 +1,16 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Separate factor bounds leave 148 pairs at half rate
+
+At 722 million hits, summing the individual regular population
+bounds leaves 27 possible total triples from 148 pairs. At the low
+end the moment test by itself misses the retained partition with
+four copies of multiplicity three and positive length three.
+[Charging unequal powers simultaneously](residual-synthesis.md#unequal-powers-in-the-same-space)
+forces larger minimum excesses at degrees 8, 12 and 15. With these
+lower endpoints the lighter factor fits three sections in every case.
+The count carries the full remaining population through the deletion.
+
 ## 2026-12-12 · A proposed length rule fails the row test
 
 To extrapolate [the higher-weight calculation](higher-weights.md),

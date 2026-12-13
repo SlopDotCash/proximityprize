@@ -909,6 +909,7 @@ import ArkLib.Research.ProximityGap.Frontier.NamedProductionLists
 import ArkLib.Research.ProximityGap.Frontier.NearRamanujanFromDCSaddle
 import ArkLib.Research.ProximityGap.Frontier.NearRamanujanFromSaddle
 import ArkLib.Research.ProximityGap.Frontier.NegSymCountDiagonalFloor
+import ArkLib.Research.ProximityGap.Frontier.NestedLayerOrders
 import ArkLib.Research.ProximityGap.Frontier.NewtonBudget
 import ArkLib.Research.ProximityGap.Frontier.NewtonFace
 import ArkLib.Research.ProximityGap.Frontier.NewtonHeight

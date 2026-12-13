@@ -200,6 +200,8 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
+At 722,000,000 agreements [unequal powers of two factors](residual-synthesis.md)
+reduce an overflow to one irreducible equation with 268 possible degree triples.
 At half rate [the 722,800,000-agreement proof](combined-7228.md)
 combines a [multiplicity-35 reduction](primary-7228.md) with individual counts at
 [weight eight](eight-middle.md), [weight nine](nine-ranges.md),
