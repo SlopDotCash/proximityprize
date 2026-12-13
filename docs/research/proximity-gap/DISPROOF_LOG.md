@@ -1,5 +1,17 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Two failed bounds on the projected coefficients
+
+At 723,060,000 agreements the original uniform spacing price in
+[the quadratic covariance calculation](short-tuples-half.md#the-range-of-a-perturbation)
+has floor $-10786$ at ordinate degree thirteen. Restricting the
+falling branch to orders it can reach gives $2968$ there.
+
+At 722,000,000 agreements the [degree-eighteen example](cubic-layers-half.md)
+meets the relaxed height, discriminant and marked evaluation inequalities
+with excess $168065832$. This defeats that particular moment test at
+the chosen threshold. It gives no actual differential factor or list.
+
 ## 2026-12-12 · One copy of the derivative saving is insufficient
 
 For the [order-two half-rate support](mca-infinity-determinant.md)

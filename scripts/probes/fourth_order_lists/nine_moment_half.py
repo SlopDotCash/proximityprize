@@ -95,10 +95,13 @@ BANDS = {
 }
 
 
-def bands():
+def bands(last=1):
     """Check each forbidden-row span with sponsor-safe rational pivots."""
+    assert last in (1, 2)
     terms = [
-        e for e in product(range(10), range(5), range(4), range(2)) if lm.weight(e) <= 9
+        e
+        for e in product(range(10), range(5), range(4), range(last + 1))
+        if lm.weight(e) <= 9
     ]
     columns = {e: lm.expand(e) for e in terms}
     for r, band in BANDS.items():
@@ -164,9 +167,9 @@ def local(r, m, lam, d, pairs, weights):
     return count
 
 
-def moment():
+def moment(agreements=A, last=1):
     """Exhaust the remaining multiplicity partitions and sum the dual costs."""
-    bands()
+    bands(last)
     rows = json.loads(Path(__file__).with_suffix(".json").read_text())
     data = {(r, tuple(part)): weights for r, part, weights in rows}
     assert len(rows) == len(data) == 189
@@ -190,7 +193,9 @@ def moment():
                 c, s, q, w = weights[:4]
                 us = weights[4 : 4 + len(pairs)]
                 vs = weights[4 + len(pairs) :]
-                cost = c * N + s * A + q * MOMENT * N + w * ((15 - r - m) * D + E)
+                cost = (
+                    c * N + s * agreements + q * MOMENT * N + w * ((15 - r - m) * D + E)
+                )
                 cost += sum(v * t * D for v, t in zip(vs, d, strict=True))
                 price = list(vs)
                 for (i, j), u in zip(pairs, us, strict=True):
@@ -198,11 +203,12 @@ def moment():
                     price[i] += u * (d[j] - (i == j))
                     price[j] += u * (d[i] - (i == j))
                 assert all(price[i] <= (M + w) * lam[i] for i in ix)
-                margin = M * ((r + m - 1) * D + A - 5 - U) - cost
+                margin = M * ((r + m - 1) * D + agreements - 5 - U) - cost
                 margins.append((margin // M, r, part))
                 count += local(r, m, lam, d, pairs, weights)
     assert not data and count == 251231 and len(margins) == 189
-    assert min(margins) == (47486037, 3, (3, 3, 3, 3))
+    target = {(A, 1): 47486037, (723060000, 2): 47145362}
+    assert min(margins) == (target[agreements, last], 3, (3, 3, 3, 3))
     print(
         "moment partitions, local states, minimum",
         len(margins),

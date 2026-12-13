@@ -1,5 +1,22 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate list floor up by another 15,000.**
+At $n=2^{30}$ for any injective grid over a prime field with
+$p\ge P_{\rm BLS}$ and any positive width, [short tuples](short-tuples-half.md)
+give a written first-failure floor of **350,681,825**.
+[One additional cofactor](primary-w-half.md) leaves a single
+irreducible factor in 31 possible degree triples. The common
+weight-nine certificate works at both last degrees. Lean checks the
+spacing lemmas from the order formula. The remaining comparisons,
+including [two linear families](linear-w-half.md), are written
+with exact arithmetic checks.
+
+At 722 million agreements [leading coefficients at misses](leading-misses.md)
+cover every derivative weight. For a weight-twelve cubic,
+[the separate discriminant calculation](cubic-layers-half.md)
+handles leading ordinate degree through seventeen. The full threshold
+remains open.
+
 **2026-12-12 · Half-rate MCA with reciprocal jets.**
 The [mixed graph calculation](mca-infinity-determinant.md) proves
 first failure at least **342,275,872** at length $2^{30}$ on every

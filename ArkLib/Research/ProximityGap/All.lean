@@ -1546,6 +1546,7 @@ import ArkLib.Research.ProximityGap.Frontier.ShawValueCapstone
 import ArkLib.Research.ProximityGap.Frontier.ShiftedPowerCurveCount
 import ArkLib.Research.ProximityGap.Frontier.ShiftedRankPrice
 import ArkLib.Research.ProximityGap.Frontier.ShortListExtension
+import ArkLib.Research.ProximityGap.Frontier.ShortTupleOrders
 import ArkLib.Research.ProximityGap.Frontier.ShortenedThreeHeadThreshold
 import ArkLib.Research.ProximityGap.Frontier.SiblingCensus
 import ArkLib.Research.ProximityGap.Frontier.SiblingCensusStronger
