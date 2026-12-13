@@ -425,6 +425,54 @@ def create_github_issue(title: str, body: str, repo_name: str, label: str, stabl
 
 
 
+def _qualified_decl_name(lines: list[str], decl_line_num: int, decl_name: str,
+                         raw_lines: list[str] | None = None) -> str:
+    if not decl_name:
+        return ""
+    if decl_name.startswith("_root_."):
+        return decl_name[len("_root_."):]
+    scopes: list[tuple[str, str]] = []
+    component = re.compile(r"«[^»]*»|[^.«»\s]+")
+    name_at = re.compile(lean_lexer.NAME)
+    for index, line in enumerate(lines[:max(decl_line_num - 1, 0)]):
+        raw = raw_lines[index] if raw_lines and index < len(raw_lines) else line
+        stripped = line.strip()
+        raw_stripped = raw.strip()
+        namespace = re.match(r"(?:(?:public|private|protected)\s+)?namespace\s+", stripped)
+        section = re.match(r"section(?:\s+|$)", stripped)
+        end = re.match(r"end(?:\s+|$)", stripped)
+        if namespace:
+            name = name_at.match(raw_stripped, namespace.end())
+            if name:
+                scopes.extend(("namespace", part)
+                              for part in component.findall(name.group(0)))
+        elif section:
+            name = name_at.match(raw_stripped, section.end())
+            if name:
+                scopes.extend(("section", part)
+                              for part in component.findall(name.group(0)))
+            else:
+                scopes.append(("section", ""))
+        elif re.match(r"mutual(?:\s|$)", stripped):
+            scopes.append(("mutual", ""))
+        elif end and scopes:
+            name = name_at.match(raw_stripped, end.end())
+            if not name:
+                scopes.pop()
+            else:
+                matching = [
+                    scope_index
+                    for scope_index, (scope, label) in enumerate(scopes)
+                    if label == name.group(0) or ".".join(
+                        part for kind, part in scopes[scope_index:] if kind == scope
+                    ) == name.group(0)
+                ]
+                if matching:
+                    del scopes[matching[-1]:]
+    prefix = [label for scope, label in scopes if scope == "namespace"]
+    return ".".join([*prefix, decl_name])
+
+
 def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) -> list[dict]:
     """Parses a git diff, finds newly added 'sorry's, and extracts their context."""
     sorries_to_process = []
@@ -543,10 +591,15 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             full_file_content = "".join(full_file_lines)
 
             imports_context = find_and_read_imports(full_file_content, repo_root, web_search)
+            qualified_name = _qualified_decl_name(
+                live_lines if live_lines else full_file_lines,
+                current_decl_linenum, decl_name_only, full_file_lines)
             sorries_to_process.append({
                 "file_path": current_file,
                 "line_num": sorry_line_num,
                 "decl_name": decl_name_only,
+                "stable_id": (f"{qualified_name}@{current_file}" if qualified_name
+                              else f"@{current_file}:{sorry_line_num}"),
                 "snippet": full_snippet,
                 "full_content": full_file_content,
                 "imports_context": imports_context
@@ -582,7 +635,8 @@ def process_sorries(sorries: list[dict], repo_name: str, reference_context: str,
                 )
                 
                 # Generate the stable ID
-                stable_id = f"{sorry_info['decl_name']}@{sorry_info['file_path']}"
+                stable_id = sorry_info.get("stable_id") or (
+                    f"{sorry_info['decl_name']}@{sorry_info['file_path']}")
                 
                 create_github_issue(title, body, repo_name, args.label, stable_id)
             except Exception as exc:
