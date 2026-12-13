@@ -169,7 +169,7 @@ since $\mathbb F_p(Z)$ is infinite. This preserves both multiplicities
 at zero and changes the discriminant by a nonzero constant. The leading
 coefficient is now a unit. For coefficients $A_i$ in ascending order,
 $\operatorname{ord} A_i\ge e-i$. In the indicated strict case $A_e$
-vanishes at the site and $1\le e<r$. If $e=0$ there is nothing to prove.
+vanishes at the site and $1\le e<r$. If $e=0$ the value of $P$ at the point is nonzero, so the strict case is impossible.
 
 Here is a direct assignment of costs to the Sylvester determinant of
 $P$ and its derivative. A nonzero term uses once each offset
@@ -214,7 +214,7 @@ $$
 $$
 Here $(2\rho-1)z-\min(1,z)/(2j)$ gives the last lower bound since
 $2\rho\ge1$. If $r=0$, $b=0$ and $\mathbb E g\le1+\deg C_0/n$, giving
-at least $3(\rho-1/2)$ by (1). In the positive degrees the indicated
+at least $\max(3\rho,zn/A)-z\ge3\rho(1-A/n)>3(\rho-1/2)$ by (1). In the positive degrees the indicated
 slopes in $x$ are nonnegative except at $r=4,j=2$. There use $j=2$
 up to the intersection $x=1/3$, then $j=3$. At this intersection (5)
 is $396887443/2194144800>.18$. The content penalty vanishes for both
@@ -230,7 +230,7 @@ $U\cap(f)=fU'$. Denote the counts, total jet degrees and total indices
 by $N,J,I$ and $N',J',I'$, now summed over the respective spaces.
 Put $B=N-N'$. Suppose there is no section in $U$ vanishing on the
 regular assigned witnesses except multiples of $f$. Then the evaluation
-kernel is $fU'$. Take $B$ independent evaluation rows. As in
+kernel is $fU'$. Fewer than $B$ witnesses would already give a larger kernel by rank-nullity. Take $B$ independent evaluation rows. As in
 [signed minors](mca-signed-minor.md), the maximal evaluation minors are
 one common nonzero ratio times the complementary multiplication minors
 up to sign, by the kernel identity over the function field. The ratio
@@ -278,7 +278,9 @@ difference of ranks is required.
 
 Use $m=20000,H=10^9$ and the exact local ranks from §1. Subtract the
 actual maxima of $f$ from each cap to obtain $U'$ from $U$.
-Additivity gives the kernel identity. The third exponent is one,
+Additivity gives the kernel identity. Apply the exact formula of
+[pooled degrees §2](mca-pooled-degrees.md#2-the-primary-equation-and-successive-divisions)
+at both the original and reduced caps. The third exponent is one,
 and when used the actual $j+2\ell$ maximum is two.
 
 | Case in order | $(V,W,L,U,F)$ in cap notation | $b_0$ | $\sigma$ |
@@ -360,9 +362,13 @@ nondecreasing in $\{0,1,2\}$. At fixed $t$, reversal gives
 $\sum u_1=\sum i$. The map $(j,u_1,p)\mapsto(j+p,u_1-p,p)$ for
 $1\le p\le d_1$ gives $\sum d_1=\sum j$, with inverse valid by
 monotonicity of $M_j$. The predicted orders therefore sum to the full
-determinant order, since the forward low chart is triangular on this
-block with diagonal $T^t$. Dividing the changed columns by their
-predicted powers leaves a unit determinant, giving equality.
+determinant order. The replacements are unitriangular over the local
+ring. At fixed $(c,t)$ the allowed monomials are closed under lowering
+the jet index, so the forward low chart is triangular on this block
+with diagonal $T^t$. The corresponding target monomials span a direct
+summand, since they are a subset of the monomial basis. Dividing the
+changed columns by their predicted powers leaves a unit determinant
+there, giving equality.
 
 Write $R_l,R'_l$ for the low ranks, numbering each family from zero.
 Use the upper and lower estimates respectively
