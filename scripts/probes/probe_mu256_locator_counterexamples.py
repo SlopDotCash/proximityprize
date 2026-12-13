@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Recheck the two literal Lean examples in the finite fields and in Z[X]/(X^128+1)."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 import re
 from math import prod
 from pathlib import Path
