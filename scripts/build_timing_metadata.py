@@ -22,7 +22,14 @@ class MetadataError(ValueError):
 
 
 def _optional_string(value: str | None) -> str | None:
-    return value if value else None
+    # A whitespace-only value (a blank CI variable padded with spaces) is
+    # the absent spelling too: keeping " " as a cache key or image name
+    # recorded an attribution value no writer produces and the report
+    # renders as a blank. Surrounding whitespace is likewise never part
+    # of these values, so strip it rather than recording it.
+    if not value:
+        return None
+    return value.strip() or None
 
 
 def _optional_sha(value: str | None, field: str) -> str | None:
@@ -75,7 +82,10 @@ def _positive_int(value: str | int | None, field: str, *, optional: bool = False
 def _string(value: Any, field: str, *, optional: bool = False) -> str | None:
     if value is None and optional:
         return None
-    if not isinstance(value, str) or not value:
+    # Whitespace-only is empty for these fields: " " as the event, ref or
+    # runner OS passed validation and rendered as a blank attribution,
+    # and a padded value (" push") is a spelling no writer produces.
+    if not isinstance(value, str) or not value or value != value.strip():
         raise MetadataError(f"{field} must be a non-empty string")
     return value
 
