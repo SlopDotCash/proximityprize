@@ -1,5 +1,10 @@
 """Integer certificate for the moving-center quarter-rate estimate."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb
 
 from probe_mca_uncovered import (
