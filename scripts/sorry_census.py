@@ -64,7 +64,8 @@ the file depends on the choice). A plain string like `"{sorry}"` is therefore
 a (rare, harmless) false positive. If a file has more combinations than the
 lexer's budget, every token in it counts as a hole (fail closed).
 The containing declaration is the nearest preceding `theorem|lemma|def|
-instance|example|abbrev|opaque` header.
+instance|example|abbrev|opaque|structure|class|class inductive|inductive|
+coinductive|axiom` header.
 
 Lake builds check the core `stop` tactic separately with StopTacticPlugin,
 using parsed Lean syntax to distinguish the tactic from ordinary names.
@@ -88,7 +89,7 @@ import lean_lexer
 # same-line name attributed those holes to the previous declaration.
 DECL_RE = re.compile(
     r"^[ \t]*(?:@\[[^\]]*\]\s*)?(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
-    r"(?:(theorem|lemma|def|abbrev|opaque)\s+([^\s({\[:]+)"
+    r"(?:(theorem|lemma|def|abbrev|opaque|structure|class\s+inductive|class|inductive|coinductive|axiom)\s+([^\s({\[:]+)"
     r"|(example|instance)" + lean_lexer.ID_END + ")",
     re.MULTILINE,
 )
@@ -523,7 +524,7 @@ def census(root: Path) -> list[dict]:
         mask = strip_comments_map(text)
         decls: list[tuple[int, str, str | None]] = []  # (line_no, kind, name)
         for m in DECL_RE.finditer(text):
-            kind = m.group(1) or m.group(3)
+            kind = " ".join((m.group(1) or m.group(3)).split())
             if mask[m.start(1) if m.group(1) else m.start(3)]:
                 continue  # a header inside a comment or literal declares nothing
             name = m.group(2) or _optional_decl_name(text, mask, m.end(), kind)
