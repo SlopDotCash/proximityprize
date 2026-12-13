@@ -1,7 +1,6 @@
 """taylor span rank probe argument validation.
 
 The probe takes no arguments but ignored any that were given: a typo'd flag ran the full probe and printed its verdict as if the requested run had happened."""
-import importlib.util
 import subprocess
 import sys
 import unittest
@@ -30,7 +29,6 @@ class TaylorSpanRankArguments(unittest.TestCase):
                 result = self.assert_refused(*args)
                 self.assertEqual(result.stdout, '')
 
-    @unittest.skipUnless(importlib.util.find_spec("separant_caps") is not None and importlib.util.find_spec("tangent_caps") is not None and importlib.util.find_spec("triangular_count") is not None, "requires separant_caps, tangent_caps, triangular_count")
     def test_valid_run_still_works(self):
         result = self.run_probe()
         self.assertEqual(result.returncode, 0, result.stderr)
