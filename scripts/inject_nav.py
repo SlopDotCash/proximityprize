@@ -49,8 +49,17 @@ class _InsertionPoints(HTMLParser):
     attribute names already lower-cased.
     """
 
+    # Elements whose contents are text (textarea/title are RCDATA) or
+    # inert (template) in a browser: markup quoted inside them is not a
+    # tag, exactly like the comment/script-string cases above. The
+    # parser only treats script/style as CDATA, so without this a
+    # sample `<body>` or nav id inside a textarea/template was taken
+    # for the real one and the nav landed where it never renders.
+    _INERT_CONTENT = frozenset({"textarea", "title", "template"})
+
     def __init__(self, content, css_href):
         super().__init__(convert_charrefs=False)
+        self._inert_stack = []
         # HTMLParser.getpos() only counts '\n' as a line break, so
         # str.splitlines() (which also breaks on \f, \u2028, ...) would
         # shift every later insertion offset into other markup -- the
@@ -70,10 +79,31 @@ class _InsertionPoints(HTMLParser):
         return self._line_starts[line - 1] + column
 
     def handle_endtag(self, tag):
+        if self._inert_stack:
+            if tag == self._inert_stack[-1]:
+                self._inert_stack.pop()
+            return
         if tag == "head" and self.head_close is None:
             self.head_close = self._offset()
 
+    def handle_startendtag(self, tag, attrs):
+        # In HTML the slash on <textarea/> or <template/> is ignored
+        # and the element stays open; the parser's default would
+        # report a matching end tag and end the inert region early.
+        if tag in self._INERT_CONTENT:
+            self.handle_starttag(tag, attrs)
+        else:
+            super().handle_startendtag(tag, attrs)
+
     def handle_starttag(self, tag, attrs):
+        if self._inert_stack:
+            if tag in self._INERT_CONTENT:
+                self._inert_stack.append(tag)
+            return
+        if tag in self._INERT_CONTENT:
+            # The inert element itself is not the nav/body/head either.
+            self._inert_stack.append(tag)
+            return
         attributes = _attributes(attrs)
         if attributes.get("id") == "arklib-global-nav":
             self.has_nav = True
@@ -91,6 +121,7 @@ def inject_nav(directory, root_dir):
         if Path(target).is_symlink():
             raise RuntimeError(f"Refusing symlinked directory: {target}")
     errors = []
+    pages = 0
     print(f"Injecting nav in {directory}...")
     css_path = os.path.join(root_dir, "global_nav.css")
     
@@ -131,17 +162,21 @@ def inject_nav(directory, root_dir):
                 try:
                     if not os.path.isfile(file_path) or os.stat(file_path).st_nlink > 1:
                         raise ValueError(f"Refusing non-regular or hard-linked page: {file_path}")
-                    with open(file_path, "r", encoding="utf-8") as f:
+                                        # newline="" keeps a CRLF page's endings: the default
+                    # universal-newline read rewrote every CRLF to LF on
+                    # write-back, though only the nav block changed.
+                    with open(file_path, "r", encoding="utf-8", newline="") as f:
                         content = f.read()
 
                     css_link = f'<link rel="stylesheet" href="{rel_css}">'
                     points = _InsertionPoints(content, rel_css)
                     has_nav = points.has_nav
                     has_css = points.has_css
-                    if has_nav and has_css:
-                        continue # Already injected
                     if points.body_open_end is None:
                         continue # Body-less fragment; nothing to inject into
+                    pages += 1
+                    if has_nav and has_css:
+                        continue # Already injected
 
                     # Inject the CSS link before the real </head> and the
                     # nav right after the real <body ...> tag; apply the
@@ -164,13 +199,14 @@ def inject_nav(directory, root_dir):
                     for offset, text in sorted(edits, reverse=True):
                         content = content[:offset] + text + content[offset:]
 
-                    with open(file_path, "w", encoding="utf-8") as f:
+                    with open(file_path, "w", encoding="utf-8", newline="") as f:
                         f.write(content)
                         
                 except Exception as e:
                     errors.append(f"Error processing {file_path}: {e}")
     if errors:
         raise RuntimeError("\n".join(errors))
+    return pages
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
@@ -194,9 +230,17 @@ if __name__ == "__main__":
     if not os.path.isdir(docs_dir) and not os.path.isdir(blueprint_dir):
         print(f"No docs or blueprint directory under {base_dir}")
         sys.exit(1)
+    pages = 0
     for directory in (docs_dir, blueprint_dir):
         if os.path.isdir(directory):
             try:
-                inject_nav(directory, base_dir)
+                pages += inject_nav(directory, base_dir)
             except RuntimeError as error:
                 sys.exit(str(error))
+    if pages == 0:
+        # Existing but page-less docs/blueprint directories (an emptied or
+        # mis-assembled site tree) walked cleanly and exited 0 having
+        # injected the nav into no page -- the same silent no-op the
+        # regular-file check above refuses.
+        print(f"No HTML pages with a <body> under {base_dir}", file=sys.stderr)
+        sys.exit(1)

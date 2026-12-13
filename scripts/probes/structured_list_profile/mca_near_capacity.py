@@ -9,6 +9,11 @@
     or of mu_s minus a point (reserved, k+2h-1).  Char-0 count = #realisable signed vectors.
     Unconditional modulo p when p > (2s)^(s/4) (AM-GM on the s/2 embeddings).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import comb, log2
 from staircase import count_reserved, count_unreserved, max_class
 n = 1 << 30

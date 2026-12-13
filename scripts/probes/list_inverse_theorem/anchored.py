@@ -4,9 +4,10 @@ w0 = X^k + c/X whose list at agreement k+1 is the product class {S : |S| = k+1, 
 Change w0 at a set of anchor sites y to values v_y.  A member S gains 1 at y if y not in S and
 c_S(y) = v_y, and loses 1 if y in S.  We greedily / exhaustively choose anchors and values to
 maximise the number of S reaching agreement k+1+g, then verify with the exact list evaluator."""
-import sys
+import os, sys
 from itertools import combinations
 from collections import Counter, defaultdict
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'structured_list_profile'))
 from smallq import Field, P1, word_list_fast
 
 def setup(s, k, p=P1):

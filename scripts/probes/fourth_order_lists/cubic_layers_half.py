@@ -1,5 +1,10 @@
 """Exact moment duals and cubic leading-coefficient exclusions at 722000000."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import json
 from collections import Counter
 from fractions import Fraction as F

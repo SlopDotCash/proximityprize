@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact elementary checks for mca-plane-population.md. Python 3.10+, no external packages."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from itertools import product
 from math import comb

@@ -6,6 +6,11 @@ Checks: p prime, g of order exactly 32; the locators are dependent over F_p
 not antipodally symmetric on the odd class (C is).  So Z_A/Z_C is constant on the 4 even points of B
 while the parity lemma's conclusion fails.  Standard library only.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import os
 import sys
 

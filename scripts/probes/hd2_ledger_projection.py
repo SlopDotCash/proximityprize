@@ -23,6 +23,12 @@ each exact d=2 line-rank evaluation at that scale takes minutes — budget hours
 
 Usage: python3 hd2_ledger_projection.py
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: hd2_ledger_projection.py")
+
 import math
 import sys
 import os

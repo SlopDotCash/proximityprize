@@ -26,6 +26,12 @@ import re
 import subprocess
 import sys
 
+# The shared Lean lexer lives in scripts/, one level above this module
+# (same convention as extract_declarations.py).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import lean_lexer  # noqa: E402
+
 
 PROVENANCE_HEADER = (
     "/-\n"
@@ -40,12 +46,14 @@ PROVENANCE_HEADER = (
 
 DECL_KINDS = {
     "theorem", "lemma", "def", "abbrev", "structure", "inductive", "class",
-    "instance", "opaque", "axiom", "alias",
+    "instance", "opaque", "axiom", "alias", "coinductive",
 }
 SEMANTIC_KINDS = DECL_KINDS | {
     "macro", "macro_rules", "syntax", "notation", "notation3", "infix",
     "infixl", "infixr", "prefix", "postfix", "elab", "elab_rules",
     "initialize", "builtin_initialize", "declare_syntax_cat", "simproc",
+    "deriving",
+    "add_decl_doc",
 }
 MODIFIERS = {
     "private", "protected", "public", "noncomputable", "nonrec", "partial",
@@ -55,12 +63,12 @@ NAME = r"(?:«[^»\n]+»|[\w][\w'!?]*)(?:\.(?:«[^»\n]+»|[\w][\w'!?]*))*"
 NAME_RE = re.compile(NAME, re.UNICODE)
 START_RE = re.compile(
     r"^(?:@\[|#\w+\b|(?:theorem|lemma|def|abbrev|structure|inductive|class|"
-    r"instance|opaque|axiom|alias|private|protected|public|noncomputable|nonrec|partial|"
+    r"instance|opaque|axiom|alias|coinductive|add_decl_doc|private|protected|public|noncomputable|nonrec|partial|"
     r"unsafe|meta|scoped|local|namespace|section|end|universe|universes|variable|"
     r"variables|include|omit|open|export|attribute|set_option|macro|macro_rules|"
     r"syntax|notation|notation3|infix|infixl|infixr|prefix|postfix|elab|elab_rules|"
     r"initialize|builtin_initialize|declare_syntax_cat|simproc|example|seal|unseal|"
-    r"mutual|module|import)(?=\s|:|$))"
+    r"mutual|module|prelude|import|deriving\s+instance)(?=\s|:|$))"
 )
 
 
@@ -116,11 +124,39 @@ class Command:
             ".".join(x for x in (self.namespace, self.name) if x))
 
 
+# Lean identifier continuation characters (`isIdRest` in
+# scripts/lean_lexer.py): letters, digits, `_`, `!`, `?` and `'`, plus
+# letter-like and subscript characters. A `'` after one of those is a prime
+# suffix of the identifier (`foo!'`, `x1'`), not a char-literal opener.
+_NAME_CONTINUATION = frozenset(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_'!?")
+# `numberFnAux` in scripts/lean_lexer.py: a numeric literal is one token, so
+# a `'` directly after it opens a char literal (`1'"'` is the number `1`
+# then the character `'"'`).
+_NUMBER_RE = re.compile(
+    r"(?:0[xX][0-9A-Fa-f_]*|0[bB][01_]*|0[oO][0-7_]*"
+    r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?)")
+
+
+def _continues_name(char: str) -> bool:
+    return char in _NAME_CONTINUATION or (not char.isascii() and char.isalnum())
+
+
+def _after_name(text: str, i: int) -> bool:
+    """Whether a `'` at `i` is a prime suffix of the preceding identifier."""
+    if not i:
+        return False
+    while i and text[i - 1] in "!?":
+        i -= 1
+    return i > 0 and _continues_name(text[i - 1])
+
+
 def lexical_mask(text: str) -> tuple[str, list[tuple[int, int, str]]]:
     """Mask nested comments and literals, keeping offsets and newlines stable."""
     chars = list(text)
     comments: list[tuple[int, int, str]] = []
     i = 0
+    number_end = -1
 
     def hide(start: int, end: int) -> None:
         for j in range(start, end):
@@ -129,7 +165,11 @@ def lexical_mask(text: str) -> tuple[str, list[tuple[int, int, str]]]:
 
     while i < len(text):
         raw_string = re.match(r'r(#+)?"', text[i:]) if text[i] == "r" else None
-        if raw_string and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'")):
+        if raw_string and (i == number_end or not i
+                           or (text[i - 1] not in ".`" and not _after_name(text, i))):
+            # A numeric literal directly before an `r` ends its token, so
+            # `1r#"..."#` opens a raw string; an identifier ending in `r`
+            # (`xr`, `x!r`) does not.
             start = i
             hashes = raw_string.group(1) or ""
             end_marker = '"' + hashes
@@ -185,9 +225,19 @@ def lexical_mask(text: str) -> tuple[str, list[tuple[int, int, str]]]:
             if not closed:
                 raise ValueError(f"unclosed string at byte {start}")
             hide(start, min(i, len(text)))
+        elif text[i] in "0123456789" and not _after_name(text, i):
+            # Read a whole numeric token. A digit inside an identifier
+            # (`x1`) does not start one; a digit after `.` does (`p.1`).
+            number_end = _NUMBER_RE.match(text, i).end()
+            i = number_end
         elif (text[i] == "'" and i + 2 < len(text)
-              and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'"))):
-            # A character literal has a closing quote; identifier primes do not.
+              and (i == number_end or not _after_name(text, i))):
+            # A character literal has a closing quote; identifier primes do
+            # not. A prime may follow `!` or `?` (`foo!'`), not only a
+            # letter: treating it as a char opener matched `' '` in
+            # `foo!' '"'` and left the `"` to open a phantom string that
+            # swallowed the following commands. After a numeric token the
+            # quote is a char literal instead (`1'"'`).
             end = i + 2
             if text[i + 1] == "\\":
                 end = i + 3
@@ -534,11 +584,46 @@ _NEXT_COMMAND = DECL_KINDS | SEMANTIC_KINDS | MODIFIERS | {
     "namespace", "section", "end", "open", "export", "attribute",
     "set_option", "variable", "variables", "universe", "universes",
     "include", "omit", "module", "prelude", "import", "example", "mutual",
+    # `seal`/`unseal` are command heads in START_RE, but were missing
+    # here: an all-name `seal ArkLib.Old` line after an import was
+    # read as an import-list continuation and its argument remapped
+    # to the extension module, corrupting the seal target.
+    "seal", "unseal",
 }
 
 
+def _remap_mask(text: str) -> str:
+    """`text` with every character that is not live code in all readings blanked.
+
+    `lexical_mask` reads every quote as a plain string, so the string
+    literal inside an interpolation hole leaks into the masked text:
+    in ``s!"a { f "import ArkLib.Old"} b"`` the mask ends the string at
+    the hole's inner quote and the import regex then rewrites the
+    module name inside the string literal. The shared lexer models
+    holes and ambiguous readings; keeping only the characters that
+    are code (outside every literal and comment) in *every* reading
+    means import-shaped text inside a literal is never rewritten,
+    while a real import command is code under all readings. When the
+    lexer's reading budget runs out, refuse rather than guess.
+    """
+    readings, exhausted = lean_lexer.explore(text)
+    if exhausted:
+        raise ValueError(
+            "ambiguous string readings exceed the lexer budget; "
+            "refusing to remap imports")
+    keep: bytes | None = None
+    for reading in readings:
+        mask = bytearray(reading.code_mask())
+        for start, end in reading.strings:
+            mask[start:end] = bytes(end - start)
+        keep = bytes(mask) if keep is None else bytes(
+            kept & seen for kept, seen in zip(keep, mask))
+    assert keep is not None
+    return lean_lexer.blank(text, keep)
+
+
 def remap_imports(text: str, mapping: dict[str, str]) -> str:
-    masked, _ = lexical_mask(text)
+    masked = _remap_mask(text)
     replacements = []
     pattern = re.compile(r"(?m)^[ \t]*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([^\n]+)")
     for match in pattern.finditer(masked):
@@ -752,6 +837,36 @@ end N
             raise AssertionError("uncertain command boundary did not fail closed")
 
 
+def require_json_report_outputs(output_root: Path, mapping: Path, audit: Path) -> None:
+    """Refuse --mapping/--audit paths that would clobber a Lean source.
+
+    Both are JSON reports joined onto the output root, so an absolute or
+    ``../`` path escapes it: pointing either at a Lean source (or at a
+    symlink or hard link to one) replaces that source with JSON at the
+    end of the run, and pointing both at one path loses the mapping to
+    the audit written after it. The extracted extension modules are
+    ``.lean`` by design; these two reports never are.
+    """
+    resolved_outputs = set()
+    for label, relative in (("--mapping", mapping), ("--audit", audit)):
+        target = output_root / relative
+        try:
+            resolved = target.resolve()
+            if (resolved.suffix.casefold() == ".lean"
+                    or target.is_symlink()
+                    or (resolved.exists() and (
+                        not resolved.is_file()
+                        or resolved.stat().st_nlink > 1))):
+                raise ValueError(
+                    f"{label} must be an unlinked JSON report file, "
+                    f"not {relative}")
+        except (OSError, RuntimeError) as error:
+            raise ValueError(f"cannot check {label} {relative}: {error}") from error
+        if resolved in resolved_outputs:
+            raise ValueError("--mapping and --audit must be different files")
+        resolved_outputs.add(resolved)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
@@ -773,6 +888,8 @@ def main() -> int:
         return 0
     root = args.root.resolve()
     output_root = args.output_dir.resolve() if args.output_dir else root
+    if not args.prune_exact:
+        require_json_report_outputs(output_root, args.mapping, args.audit)
     existing_mapping = (json.loads((root / args.mapping).read_text())
                         if (root / args.mapping).exists() else {})
     downstream_sha, downstream = git_sources(root, args.downstream_ref)

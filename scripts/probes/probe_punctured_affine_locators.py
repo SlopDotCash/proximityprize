@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Check the four explicit affine targets and their punctured list over F_17."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import prod
 
 PRIME = 17

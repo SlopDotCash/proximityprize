@@ -7,6 +7,11 @@ Wronskian of {u^lambda - 1 : lambda != 0} gives P <= n a (w1+w2)/M + (M-1) chi/2
 M = |Lambda| - 1 <= (w1+1)(w2+1) - 1.  Only w1 + w2 < M matters for a bound below 1, and
 (M-1) x / 2 >= target kills M >= 1 + 2 target / x, so the search below is exhaustive for x >= x_min.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction as F
 
 def best(x, target=F(3, 4)):

@@ -283,6 +283,8 @@ def extractorChecks : IO Unit := do
 
 end FriExtractorRuntime
 
-def main : IO Unit := do
-  FriExtractorRuntime.arithmeticChecks
-  FriExtractorRuntime.extractorChecks
+def main (args : List String) : IO Unit :=
+  match args with
+  | [] => do FriExtractorRuntime.arithmeticChecks; FriExtractorRuntime.extractorChecks
+  | _ => throw <| IO.userError
+      s!"usage: fri-extractor-runtime\nunknown or extra argument(s): {args}"

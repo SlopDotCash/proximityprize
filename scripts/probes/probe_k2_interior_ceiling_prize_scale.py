@@ -24,6 +24,12 @@ confirming q-independence of the A07/KKH26 r=3 pin at prize field scale.
 Pure integer arithmetic, stdlib only, no third-party imports, no float in any
 load-bearing value.  Hard SystemExit(1) on any check failure.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_k2_interior_ceiling_prize_scale.py")
+
 import sys
 
 OUT_PATH = "scripts/probes/_out_k2_interior_prize_scale.txt"

@@ -4,6 +4,11 @@ Run python3 scripts/probes/fourth_order_lists/kernel_common_factor.py.
 No finite-field library is needed. The first test uses integer minors.
 The second uses exact modular elimination at two primes.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import defaultdict
 from math import comb, gcd
 

@@ -167,5 +167,8 @@ def runChecks : IO Unit := do
 end SumcheckRuntime
 
 /-- Run every compiled Sum-check check. -/
-def main : IO Unit :=
-  SumcheckRuntime.runChecks
+def main (args : List String) : IO Unit :=
+  match args with
+  | [] => SumcheckRuntime.runChecks
+  | _ => throw <| IO.userError
+      s!"usage: sumcheck-runtime\nunknown or extra argument(s): {args}"

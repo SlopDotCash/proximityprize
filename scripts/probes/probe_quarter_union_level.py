@@ -1,5 +1,10 @@
 """Check the two-partition level on the ten F17 orbits from probe_quarter_split_trigonal."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 
 from probe_quarter_split_trigonal import (

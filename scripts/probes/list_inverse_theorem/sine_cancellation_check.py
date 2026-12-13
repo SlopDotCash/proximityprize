@@ -6,6 +6,11 @@
 (2) Three disjoint pairs {u_i, v_i} of mu_n lie on one Moebius involution iff
     sum_cyc cos(pi D_i/n) sin(pi (S_j - S_k)/n) = 0, with S = j1 + j2, D = j1 - j2 (exponents of zeta_n);
     compared with the exact determinant test of pnd_char0.c on all triples of disjoint pairs for n = 16."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import random, math
 from itertools import combinations
 def exact_zero_sines(ms, n):

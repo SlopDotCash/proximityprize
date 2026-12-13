@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Independent slopes for the quarter-rate bound in mca-quarter-slopes.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from fractions import Fraction as F
 from functools import partial

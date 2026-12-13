@@ -1,5 +1,10 @@
 """Exact checks for finite-field-punctures.md, with no field-size enumeration."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 from itertools import combinations, permutations, product
 from math import ceil, comb, factorial, prod

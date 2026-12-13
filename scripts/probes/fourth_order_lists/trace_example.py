@@ -1,5 +1,10 @@
 """Check the genuine (23,11,2) trace example by exact sparse arithmetic."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import defaultdict
 from fractions import Fraction as F
 from itertools import product

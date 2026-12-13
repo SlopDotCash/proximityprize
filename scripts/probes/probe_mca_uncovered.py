@@ -1,5 +1,10 @@
 """Exact finite comparisons for mca-uncovered.md. Run directly with Python 3."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from functools import lru_cache
 from math import comb
 

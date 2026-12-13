@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Exact constants for HalfListKernelFloors production theorems (n = 2^30, rate 1/2)."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 n = 2**30; w = 2**29 - 1
 P1 = 2**30*(2**128+192)+1; P2 = 2**30*(2*2**128+13)+1
 assert P1 == 365375409332725729550921208179070755120141565953

@@ -5,6 +5,11 @@ This also checks the supporting slope through the degree-six comparison and
 tests the subtraction pitfall in truncated local rings over the rationals.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 from functools import cache
 from math import ceil

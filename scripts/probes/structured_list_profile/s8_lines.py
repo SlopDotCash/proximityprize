@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Examine the maximal lists at s=8, k=2, t=3 (lines through >= 3 of 8 graph points over mu_8)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: s8_lines.py")
+
 from rich_hyperplanes import Rich
 from smallq import P1
 from collections import Counter

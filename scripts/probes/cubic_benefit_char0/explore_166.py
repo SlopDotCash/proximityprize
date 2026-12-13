@@ -1,3 +1,8 @@
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import numpy as np, cmath
 n=16
 z=cmath.exp(2j*cmath.pi/n)

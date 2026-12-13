@@ -73,12 +73,13 @@ class _NavSpans(HTMLParser):
                 self._nav_depth += 1
 
     def handle_startendtag(self, tag, attrs):
-        # A self-closing nav div is a complete (empty) block; other
-        # self-closing tags inside a block do not change its depth.
-        if (tag == "div" and self._nav_start is None
-                and _attributes(attrs).get("id") == "arklib-global-nav"):
-            start = self._offset()
-            self.spans.append((start, start + len(self.get_starttag_text())))
+        # HTML ignores the self-closing flag on a div: <div/> opens a
+        # div in the browser, so it starts (or nests inside) a nav
+        # block exactly like <div>, and only a later </div> closes it.
+        # Treating it as a complete empty block removed the nav only
+        # up to the first </div> and left the rest behind on success.
+        if tag == "div":
+            self.handle_starttag(tag, attrs)
         elif tag == "link":
             self.handle_starttag(tag, attrs)
 
@@ -133,7 +134,10 @@ def revert_nav(directory):
                 try:
                     if not os.path.isfile(file_path) or os.stat(file_path).st_nlink > 1:
                         raise ValueError(f"Refusing non-regular or hard-linked page: {file_path}")
-                    with open(file_path, "r", encoding="utf-8") as f:
+                                        # newline="" keeps a CRLF page's endings: the default
+                    # universal-newline read rewrote every CRLF to LF on
+                    # write-back, even for a page with no nav to remove.
+                    with open(file_path, "r", encoding="utf-8", newline="") as f:
                         content = f.read()
 
                     try:
@@ -143,7 +147,7 @@ def revert_nav(directory):
                             "unclosed arklib-global-nav block "
                             f"in {file_path}") from None
 
-                    with open(file_path, "w", encoding="utf-8") as f:
+                    with open(file_path, "w", encoding="utf-8", newline="") as f:
                         f.write(content)
 
                 except Exception as e:

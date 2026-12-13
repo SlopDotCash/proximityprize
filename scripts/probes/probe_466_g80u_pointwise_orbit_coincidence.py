@@ -6,6 +6,11 @@ Grand identity (G80V): sum_b C(b) = n * sum_d R(d).  Here we measure the MAX ove
 its location, and the ratio max/mean — the exact max-vs-mean gap the wall lives in.
 Also: is the argmax b related to H (e.g. b in H, or b in a small coset)?
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math, sys
 
 def order(a, p):

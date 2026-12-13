@@ -14,6 +14,12 @@ so m <= N*(w - lam) / (w^2 - N*lam).
 Companion Lean file:
 ArkLib/Research/ProximityGap/Frontier/_FSMA_SecondMomentPairPartition.lean
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 import math
 

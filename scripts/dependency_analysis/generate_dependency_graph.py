@@ -111,7 +111,12 @@ def strip_lean_comments(text: str) -> str:
             depth = 1
             while i < n and depth:
                 if text.startswith("/-", i):
-                    i += 3 if i + 2 < n and text[i + 2] in "-!" else 2
+                    # Only the opener above is a doc token: Lean's
+                    # finishCommentBlock advances a nested `/-` past
+                    # the `-` only, so a nested `/--/` still closes
+                    # on its `-/`. Skipping the marker here left the
+                    # outer comment unclosed and hid following imports.
+                    i += 2
                     depth += 1
                 elif text.startswith("-/", i):
                     depth -= 1

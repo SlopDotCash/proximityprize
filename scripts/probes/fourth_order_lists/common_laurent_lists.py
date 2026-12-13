@@ -1,5 +1,10 @@
 """Integer checks for common-laurent-lists.md. Run with assertions enabled."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb
 
 N = 2**30

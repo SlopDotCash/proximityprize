@@ -1,5 +1,10 @@
 """Exact comparisons and an independent cycle-type check for the degree-51 case."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 from math import gcd, prod
 

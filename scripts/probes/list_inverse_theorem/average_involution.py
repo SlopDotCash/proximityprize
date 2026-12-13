@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Exact arithmetic and small sampling controls for average-involution-list.md."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction as Q
 from itertools import combinations
 from math import comb, prod

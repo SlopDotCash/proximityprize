@@ -10,6 +10,11 @@ For each test centre Phi (functional on K[X]_{<=e}, e = N-1):
     -x pairs <-> antipodal with equal nu_T; level-set bounds for full / non-full members
   * the counting inequality  sum_{T exact} nu(T) <= 3 #{other R}  and the resulting bound
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import random, sys
 from itertools import combinations
 from collections import Counter, defaultdict
