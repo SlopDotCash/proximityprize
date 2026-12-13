@@ -1,3 +1,9 @@
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 # Corrected-accounting LP for SYZ23 directness lower bound.
 # span_dim >= sum_i (s_i - k) - sum_i max(0, o_i - k)
 # where o_i = |C_i ∩ union_{j<i} C_j|, with pairwise |C_i∩C_j| <= k-1.
