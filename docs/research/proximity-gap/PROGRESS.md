@@ -23,6 +23,109 @@ and 148 tensor comparisons. Lean checks the local determinant inequality
 and selected arithmetic. The geometry and production implication remain
 written.
 
+**2026-12-12 · Second-prime quarter-rate MCA floor of 536,020,001.**
+The [variance test for the surface correction](mca-quarter-variance.md)
+improves the previous floor by 70,000 errors. The largest upper
+charge is 2,145,525,669, below the second-prime budget by 1,957,979.
+The argument applies on arbitrary injective grids at the named
+parameters. The surface estimate is written and the integer checks
+are external to Lean.
+
+**2026-12-12 · A common list bound for both designated primes.**
+The [symmetric contact matrix](symmetric-all.md) and
+[repeated-factor charges](split-contact-weights.md) give first failure
+at least 323,411,038, 555,017,149, 713,716,191 and 822,217,802 in
+decreasing rate order. The leading derivative coefficient of a
+quadratic is split by multiplicity. A local derivative identity and
+division of the separant distinguish factors that divide the linear
+coefficient from those that do not. The two calculations cover 795
+quadratic cases including fifteen with site-dependent orders.
+The proof bounds list sizes by the length
+on every injective grid of size $2^{30}$ in characteristic zero or
+above $2^{157}$. Lean checks the constant cofactor rank from a
+factorization. The local construction of that factorization and the
+global proof are written. Two calculations check the finite inequalities.
+
+**2026-12-12 · Half-rate MCA fails by 369,098,752 errors on the second prime.**
+[Six degree-seven pairs](septic-half-mca.md) give 2,164,260,867 bad
+scalars, beating the budget by 16,777,219. This lowers the previous
+ceiling by 11,184,811 errors. [Lean verifies the failure](../../../ArkLib/Research/ProximityGap/Frontier/SepticHalfFailure.lean)
+on every smooth coset at every positive width in the second prime field.
+The [determinant bound](septic-substitutions.md)
+proves optimality for power substitutions and rational affine transforms
+of this particular sextuple by a written proof with exact checks.
+A [second proof](septic-six-heads.md) allows arbitrary pairs in
+two specified quotient directions. [Sampling the labels](septic-all-heads.md)
+removes the six-pair restriction. The two-term family has first
+failure exactly 369,098,752, even if the quotient polynomials change
+at every scalar. The unrestricted first failure is still open.
+
+**2026-12-12 · Restrictions on the remaining MCA witnesses.**
+At the first prime, [any number of scalar words](first-half-quotient16.md)
+in the indicated 16-site family gives the same half-rate optimum
+of 313,174,699. [Wronskians](first-prime-quotient-factors.md)
+restrict the possible rational substitutions at half and quarter
+rate. A [64-site rank transfer](pencil-rank64.md) treats three
+partial fibers. At the second prime, [four-head incidences](quartet-quotients.md)
+give a sharp quarter-rate bound and an eighth-rate bound one error
+from the known construction, under a condition on the projective
+triangle determinants. These are written arguments with finite checks.
+
+**2026-12-12 · Simultaneous list and MCA thresholds on 128 sites.**
+[Counting shared circuits](shared-circuit-price.md) bounds the number
+of bad scalars on any injective grid. A circuit fitting the direction
+belongs to at most $n-t+1$ witnesses at $t$ hits. A second bound
+rounds the population separately at each $k$-set. This enlarges two
+budget intervals where all eight first failures or all-safe outcomes
+can be determined on one smooth grid. At the 242-bit example the
+half-rate list and MCA crossings are 63 and 62 errors. At the 247-bit
+example they are 64 and 63. The other list crossings are 97, 113 and
+121, with all three remaining MCA rates safe through radius one.
+The two primes were chosen strictly below the previous packing tests.
+
+**2026-12-12 · Exact MCA counts for affine messages.**
+At lengths 16 and 32, [successive pair deletion](affine-pair-deletion.md)
+and explicit examples give exact first failures for budgets through
+47 and 135, respectively, on every smooth coset at the prize tolerance.
+At length 32 and twenty errors the maximum is 53 for fields of size
+above 4,950. This case uses three families related by rotation.
+Lean checks the pair recurrence, its application to the scalar bad
+set, the numerical upper tests and a separate exclusion of 54 labels
+in the rotation case. The [exact maximum of 107 at 24 errors](affine-core-prices.md)
+uses a written proof with a separate integer calculation. The general
+lower constructions are written.
+
+**2026-12-12 · Exactly 21 six-hit cubics on sixteen sites.**
+The [three-deletion census](six-hit-census.md) closes the interval from
+21 to 43. Complementary minors and two short rows per six-set give
+the exact maximum in characteristic zero or above $2^{80}$. This
+completes the quarter-rate list boundary at this length at tolerance
+$2^{-128}$ in that range. Lean checks
+the 21-word witness in every admissible characteristic, the deletion
+steps and the minimum size of the final union. The upper search and
+the characteristic transfer remain external.
+
+**2026-12-12 · Earlier list failures on both named primes.**
+At rate $1/16$, [eight pairs of adjacent anchors](adjacent-anchors.md)
+give 1,089,949,296 messages at 989,855,731 errors and 2,209,948,679
+at 989,855,740 errors. This lowers the first-prime ceiling by three
+errors and the second by one. Greedy coverage and a separate
+multiplicity count agree for both selections. Lean checks the signed
+labels and the lift from an integer census at every positive width.
+The enumeration is external. The gains are also
+[optimal in the larger dictionary](adjacent-anchor-limits.md) when
+arbitrary mixtures of allocated hits are permitted.
+
+**2026-12-12 · Bounds near capacity for arbitrary centres.**
+For $p>2^{n/4}$ the [locator argument](dyadic-locator-jets.tex)
+saves a factor $2^{\Omega(n^{1/7})}$ over the support count for lists
+at $k+2$ agreements and $2^{\Omega(n^{1/10})}$ for MCA at $k+3$.
+An alternative uses the degree of the primitive root over the prime field.
+The proofs give adjacent crossings on specified budget intervals.
+Lean checks the Wronskian estimates from their algebraic inputs.
+The global argument remains written and does not narrow the named
+length-$2^{30}$ intervals in the table.
+
 **2026-12-12 · Ordinary sums with one common geometric progression.**
 For any two fixed nonempty sets, [adding the first $H$ powers of
 the same generator of the squares](paley-geometric-sumsets.md)
