@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Verify the production three-head predecessor bounds on arbitrary injective domains."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb
 
 from probe_tangent_polar_windows import component_price
