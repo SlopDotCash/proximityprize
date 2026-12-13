@@ -2,6 +2,11 @@
 """Check new regimes using (index residual, last, second, zeroth, scalar, rank),
 marked jet moments, alternative Brion direction. Probe small cases by maximizing v."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 from fractions import Fraction as F
 from functools import cache
