@@ -120,6 +120,21 @@ def fromNative : String := s!"{native_decide}"
         )
         self.assertEqual(self.tokens('def m := "sorry"\n'), [])
 
+    def test_unmatched_brace_in_plain_string_does_not_swallow_code(self) -> None:
+        # A plain string holding an unmatched "{" is not an interpolation:
+        # reading it as a splice left the closing quote to open a phantom
+        # string that masked every admission after it.
+        source = 'def brace : String := "{"\nexample : True := by sorry\n'
+        self.assertEqual(
+            self.tokens(source),
+            [("example", "example"), ("admission", "sorry")],
+        )
+        source = 'def s := "{a} {"\nexample : True := by sorry\n'
+        self.assertEqual(
+            self.tokens(source),
+            [("example", "example"), ("admission", "sorry")],
+        )
+
     def test_nested_strings_and_braces_inside_a_splice(self) -> None:
         # A `}` inside a nested string must not close the splice early, and a
         # token inside a nested string literal stays literal text.

@@ -22,6 +22,9 @@ import subprocess
 import sys
 from typing import Iterable
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lean_lexer
+
 
 ZERO_SHA = "0" * 40
 
@@ -101,6 +104,21 @@ def _after_name(text: str, i: int) -> bool:
     return i > 0 and _continues_name(text[i - 1])
 
 
+def _brace_balances(text: str, start: int) -> bool:
+    depth = 0
+    for i in range(start, len(text)):
+        char = text[i]
+        if char == '"':
+            return False
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return True
+    return False
+
+
 def mask_noncode(text: str) -> str:
     """Replace comments, strings, and quoted identifiers with spaces, preserving lines.
 
@@ -159,16 +177,16 @@ def mask_noncode(text: str) -> str:
             continue
 
         if kind == "string":
-            if data:
+            if data[0]:
                 blank(i)
-                stack[-1][1] = False
+                data[0] = False
             elif char == "\\":
                 blank(i)
-                stack[-1][1] = True
+                data[0] = True
             elif char == '"':
                 blank(i)
                 stack.pop()
-            elif char == "{":
+            elif char == "{" and (data[1] or _brace_balances(text, i)):
                 # An interpolation splice: its contents are code.
                 stack.append(["splice", 1])
             else:
@@ -239,7 +257,7 @@ def mask_noncode(text: str) -> str:
                 i += 1
         elif char == '"':
             blank(i)
-            stack.append(["string", False])
+            stack.append(["string", [False, lean_lexer.guess_interpolated(text, i)]])
             i += 1
         elif char == "«":
             blank(i)
