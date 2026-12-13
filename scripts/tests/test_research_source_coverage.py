@@ -317,8 +317,8 @@ class ResearchCoverage(unittest.TestCase):
         # A production module that is a symlink to a research file (or a
         # production directory symlinked into Research) brings research code
         # into production without any `import ...Research...` line for the
-        # import scan to see. The production walk follows directory links,
-        # so report both the directory and the module visible through it.
+        # import scan to see. The walk follows directory links, so both
+        # the link itself and the source reached through it are aliases.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             secret = root / 'ArkLib/Research/Secret.lean'

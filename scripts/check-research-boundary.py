@@ -51,11 +51,10 @@ def production_sources(root: Path) -> list[Path]:
 def research_aliases(root: Path, sources: list[Path] | None = None) -> list[str]:
     """Production paths that alias research sources through a link.
 
-    A production module symlinked to a research file contains no research
-    import for the scan above to reject, and a production directory
-    symlinked into ``ArkLib/Research`` exposes the modules beneath it.
-    Check both the directory link and the sources found while following
-    it. A link to an empty research directory is still a boundary error.
+    A link can expose a research module without a research import.
+    The source walk follows directory links and checks file identities.
+    Also report the directory link itself, even when its target has been
+    visited through another path. An empty directory can still be an alias.
     """
     research = (root / 'ArkLib' / 'Research').resolve()
     root_resolved = root.resolve()
