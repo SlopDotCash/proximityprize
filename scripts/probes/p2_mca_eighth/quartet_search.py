@@ -172,7 +172,9 @@ def main():
     except ValueError:
         sys.exit("usage: quartet_search.py n D e1 e2 e3 census1.json [census2.json ...]")
     files = sys.argv[6:]
-    assert e1 + e2 + e3 == 2 * D and e1 >= e2 >= e3
+    if not (e1 + e2 + e3 == 2 * D and e1 >= e2 >= e3):
+        sys.exit("usage: quartet_search.py n D e1 e2 e3 census1.json [census2.json ...] "
+                 "(requires e1 + e2 + e3 == 2 * D and e1 >= e2 >= e3)")
     m = e2 + e3
     g = prim_root_of_unity(n)
     classes = load_classes(files, m, e1)

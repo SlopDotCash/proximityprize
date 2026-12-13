@@ -15,7 +15,9 @@ PROBE = ROOT / "scripts/probes/p2_mca_eighth/quartet_search.py"
 
 class P2QuartetSearchInvalidArguments(unittest.TestCase):
     def test_invalid_arguments_refused_with_usage(self):
-        for args in [('x', '1', '1', '1', '1', 'f.json'), ()]:
+        for args in [('x', '1', '1', '1', '1', 'f.json'), (),
+                     ('16', '2', '1', '1', '1', 'f.json'),
+                     ('16', '3', '1', '3', '2', 'f.json')]:
             with self.subTest(args=args):
                 result = subprocess.run(
                     [sys.executable, str(PROBE), *args],
