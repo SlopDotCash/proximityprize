@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Compute full 2-primary Smith factors from compressed subgroup products."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 from math import comb, gcd
 from random import Random
