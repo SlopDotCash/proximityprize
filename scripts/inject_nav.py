@@ -1,6 +1,7 @@
 import os
 import sys
 from html.parser import HTMLParser
+from pathlib import Path
 
 def get_relative_path(current_file, target_path):
     return os.path.relpath(target_path, os.path.dirname(current_file))
@@ -84,6 +85,11 @@ class _InsertionPoints(HTMLParser):
             self.body_open_end = self._offset() + len(self.get_starttag_text())
 
 def inject_nav(directory, root_dir):
+    # os.walk follows a linked starting directory. Path removes a trailing
+    # slash or /. without resolving the link to its target.
+    for target in (root_dir, directory):
+        if Path(target).is_symlink():
+            raise RuntimeError(f"Refusing symlinked directory: {target}")
     errors = []
     print(f"Injecting nav in {directory}...")
     css_path = os.path.join(root_dir, "global_nav.css")
@@ -106,6 +112,12 @@ def inject_nav(directory, root_dir):
                     continue
                 file_path = os.path.join(root, file)
                 if os.path.islink(file_path):
+                    # Skipping it silently left this page without nav
+                    # while the run still reported success. Refuse it,
+                    # as a symlinked directory already is, instead of
+                    # writing through the link.
+                    errors.append(
+                        f"Refusing symlinked page: {file_path}")
                     continue
                 
                 # Calculate relative paths
@@ -175,16 +187,16 @@ if __name__ == "__main__":
     # A docs/blueprint path left as a regular file counted as present
     # under exists(), os.walk yielded nothing, and the run exited 0
     # having injected into no page. Validate both before writing any.
-    for directory in (docs_dir, blueprint_dir):
-        if os.path.islink(directory) or (os.path.lexists(directory) and not os.path.isdir(directory)):
+    for directory in (base_dir, docs_dir, blueprint_dir):
+        if Path(directory).is_symlink() or (os.path.lexists(directory) and not os.path.isdir(directory)):
             print(f"Error: expected a directory without a symlink at {directory}", file=sys.stderr)
             sys.exit(1)
     if not os.path.isdir(docs_dir) and not os.path.isdir(blueprint_dir):
         print(f"No docs or blueprint directory under {base_dir}")
         sys.exit(1)
-    if os.path.isdir(docs_dir):
-        inject_nav(docs_dir, base_dir)
-
-    # Inject in blueprint
-    if os.path.isdir(blueprint_dir):
-        inject_nav(blueprint_dir, base_dir)
+    for directory in (docs_dir, blueprint_dir):
+        if os.path.isdir(directory):
+            try:
+                inject_nav(directory, base_dir)
+            except RuntimeError as error:
+                sys.exit(str(error))
