@@ -1,5 +1,10 @@
 """Multiplicity transfer and independent resultant prices in compressed-eliminant.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from types import SimpleNamespace
 
