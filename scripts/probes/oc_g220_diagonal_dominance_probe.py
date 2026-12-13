@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 # G220 opus-core FOLLOW-UP: is there a DIAGONAL-DOMINANCE decomposition of the
 # physical-space signed correlation A_signed = p*C - sumW*sumR that forces sign?
 #
