@@ -1,5 +1,11 @@
 """Check the period and Wronskian arithmetic in list-square-fifteen.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 if __package__:
     from . import list_square_classes as square
 else:
