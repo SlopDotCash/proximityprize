@@ -1,5 +1,28 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate list floor at 350,741,825.**
+At $n=2^{30}$, [the 723-million proof](combined-below-half.md)
+improves the written safety radius by 50,000 errors for every
+injective grid, prime $p\ge P_{\rm BLS}$ and positive width.
+A [frequency test](primary-below-half.md) covers the leading
+coefficients at all quadratic weights left by the first cut.
+[Four intervals and coefficient moments](terminal-below-half.md)
+and [the linear weight-eight estimate](eight-linear.md) finish
+the resulting 31 triples. The [squarefree layers](squarefree-layers-half.md)
+include arbitrary repeated factors. The exact arithmetic replay
+passed. This is a written proof, with the full Lean target still open.
+
+**2026-12-12 · Recovering a labeled graph from one product.**
+On a restriction preserving the mean up to a power error,
+[the product of differences](paley-product-fibers.md) determines
+all labeled edges outside $O(m^{d-1})$ ordered injective samples
+of a fixed $d$-slot graph. This holds even with adaptive vertex
+scalars and corrections from a fixed polynomial-size dictionary.
+For a four-cycle it leaves a signed sum over $m^4/4+O(m^3)$
+distinct values. Two correction choices can prescribe all signs.
+Lean checks the finite sunflower, cover, recovery and numerical
+lemmas. The selection and counting theorem are written proofs.
+
 **2026-12-12 · Half-rate list floor at 350,691,825.**
 For every injective grid of size $2^{30}$, prime $p\ge P_{\rm BLS}$
 and positive interleaving width, [the written proof](combined-w-half.md)

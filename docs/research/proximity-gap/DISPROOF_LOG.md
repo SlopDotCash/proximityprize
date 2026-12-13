@@ -1,5 +1,21 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Two numerical failures at 723 million agreements
+
+At $(q,w,d)=(1,10,11)$ and grade 33, transferring the previous
+degree-ten profile $(5008000,3100000,570000,23975000)$ with centre 8
+and scale 640 gives a normalized signed floor of $-2588$ at
+contact 9. This test cannot certify the new hit count.
+[The length-ten moment comparison](terminal-below-half.md) covers
+all grades without that constraint.
+
+At weight nine, keeping the gap at 13 million and raising the
+height allowance to 630 million gives minimum normalized margin
+$-3253574$ for length seven and seven simple roots. The combination
+of 12.5 million and 610 million gives $429929$ for this test and
+still leaves positive interpolation surpluses. Both failures concern
+the inequalities alone.
+
 ## 2026-12-12 · Where the old primary support stops
 
 In [the earlier primary test](primary-w-half.md) with support
@@ -12,6 +28,21 @@ it is $-1175154033663660376089$. This rules out continuing with
 that test unchanged. It gives no large list. The
 [replacement support](primary-next-half.md) restores the exclusion
 at 723,050,000 agreements.
+## 2026-12-12 · Unique products can have arbitrary quadratic signs
+
+**Test.** Could reconstruction of labeled edges from products
+force a small fourth trace? On the same restriction take a fixed
+nonsquare $\nu$ and allow a correction from $\{1,\nu\}$ for each
+tuple. Switch exactly where the original sign differs from the
+desired one. All products can be squares while the
+[reconstruction bound](paley-product-fibers.md) still holds.
+One may even switch consistently on each labeled edge set so
+that every four-cycle still has its four equivalent orderings.
+
+**Scope.** With no corrections, a sign-selected half of the
+edges still satisfies the matching entropy estimate. Neither
+example is a counterexample for the full independent rectangle.
+A proof needs control of the actual quadratic coset weights.
 
 ## 2026-12-12 · Two failed bounds on the projected coefficients
 

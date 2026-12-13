@@ -594,6 +594,20 @@ count for four distinct labels, even with independent slot
 functions. Both bounds are sharp in order. The height bound
 and the scale chosen before sampling are essential to the count.
 
+### 86. Recover the labels in the prime field
+
+**Proposal.** Compare two collision witnesses that use the same
+target but otherwise disjoint labels. A ratio eliminates an
+arbitrary vertex factor. When two unknowns always occur together,
+use interpolation in the other labels to recover them both.
+
+**Outcome.** [Product reconstruction](paley-product-fibers.md)
+bounds the number of samples sharing a product with a different
+labeled graph by $O(m^{d-1})$. It gives almost maximal entropy
+gain against small independent multipliers. A two-element
+dictionary can force every sign even with this bound. The exact
+entropy target for the uniform multiplier on squares remains open.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
