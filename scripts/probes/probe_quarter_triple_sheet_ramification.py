@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Verify the ordered-triple ramification arithmetic and finite permutation checks."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as Q
 from itertools import permutations, product
 from math import isqrt, lcm
