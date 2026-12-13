@@ -17,6 +17,11 @@ Deterministic. Certifies (in exact rational arithmetic):
      force a pair overlap >= K, 5 sets do not (convexity lower bound).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 import math
 
