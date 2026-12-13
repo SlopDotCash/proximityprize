@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib at 79e91d2a318931e638dcc2ba9a21ab9b498199af.
+Adapted from Verified-zkEVM/ArkLib at 5c613b0fe8f8c4cc1c512d436989d221afc8f6e4.
 -/
 module
 
@@ -35,8 +35,8 @@ and its stage bounds `budgetAtMost_friMeasuredStages`.
 * `Fri.friStraightLineMeasured`: the measured knowledge state function of `fri` with the output
   witness `Unit` and the output relation `True`.
 * `Fri.friStraightLineExtractor`: its straight-line extractor. It ignores the output witness.
-* `Fri.friStraightLineProgram`: the program that the extractor runs, over the arithmetic
-  instruction set.
+* `Fri.friStraightLineProgram`: the measured program over the arithmetic instruction set that
+  realizes the extractor: its run returns what the extractor returns.
 
 ## Main statements
 

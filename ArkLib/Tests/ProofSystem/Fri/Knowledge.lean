@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib at 79e91d2a318931e638dcc2ba9a21ab9b498199af.
+Adapted from Verified-zkEVM/ArkLib at 5c613b0fe8f8c4cc1c512d436989d221afc8f6e4.
 -/
 
 import ArkLib.Data.CodingTheory.ProximityGap.BCIKS20.EpsCa
@@ -53,11 +53,11 @@ eight-point coset `3 * ⟨2⟩`, with two binary folds, final degree bound `1`, 
    `MeasuredKnowledge.lean` depend only on the standard axioms.
 9. Knowledge soundness with a measured extractor (`MeasuredKnowledgeSoundness.lean`). The program
    `friStraightLineProgram` of the straight-line extractor returns `some p₀` on the transcripts of
-   item 8 whose guard passes, and `some 0` with no instruction when the guard fails. Its charge
-   fits the budget `extractCostBound 3 schedule 1 1` of
-   `fri_classicalKnowledgeSoundnessWithResources`, which instantiates on the fixture at the
-   parameters of item 7, with the closed-form error. The new statements depend only on the
-   standard axioms.
+   item 8 whose guard passes, charges exactly the instructions of `extractProgram` there, and
+   fits the budget `extractCostBound 3 schedule 1 1`. When the guard fails it returns `some 0`
+   with no instruction. `fri_classicalKnowledgeSoundnessWithResources_le` instantiates on the
+   fixture at the parameters of item 7, with the closed-form error. The new statements depend
+   only on the standard axioms.
 -/
 
 /--
@@ -415,6 +415,15 @@ private def straightLine (v : ZMod 17 → ZMod 17)
 #eval [word₀ 0, inputChangedAtOne].map fun v =>
   let P := straightLine v (friTranscript (finalWords 1) finalStmt.2 ![0, 5])
   (P.run () == some p₀, costKinds.all fun kind => runCharge P () kind ≤ budget kind)
+
+-- When the guard passes, the program of the straight-line extractor charges exactly the
+-- instructions of `extractProgram` on the words of the transcript: decoding and every other stage
+-- are free.
+/-- info: [true, true] -/
+#guard_msgs in
+#eval [(word₀ 0, finalWords), (inputChangedAtOne, changedAt [1])].map fun (v, w) =>
+  let P := straightLine v (friTranscript (finalWords 1) finalStmt.2 ![0, 5])
+  costKinds.map (runCharge P ()) == costKinds.map (extractRun w).2
 
 -- With the final polynomial `X` the guard fails: the program returns `some 0` with no instruction.
 /-- info: (true, true) -/

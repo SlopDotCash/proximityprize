@@ -52,6 +52,8 @@ import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.HiddenDerivative.RootFind
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.Interleaved.ReducedRate
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.ListDecoding.AgreementRecovery.ComponentScan
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.ListDecoding.HigherOrderProducer.BalancedClasses
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerCount
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerParams
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.Curve
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.CurveProbability
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.CurveSlots
@@ -73,6 +75,7 @@ import ArkLib.Extensions.Data.Fin.Sigma
 import ArkLib.Extensions.Data.Fin.Tuple.Lemmas
 import ArkLib.Extensions.Data.Fin.Tuple.Notation
 import ArkLib.Extensions.Data.FiniteField.Candidates
+import ArkLib.Extensions.Data.Finset.QueryCount
 import ArkLib.Extensions.Data.Finset.SumFiber
 import ArkLib.Extensions.Data.Fraction
 import ArkLib.Extensions.Data.GroupTheory.PrimeOrder
@@ -91,10 +94,12 @@ import ArkLib.Extensions.Data.MvPolynomial.Interpolation
 import ArkLib.Extensions.Data.MvPolynomial.LineRestriction
 import ArkLib.Extensions.Data.MvPolynomial.LinearMvExtension
 import ArkLib.Extensions.Data.MvPolynomial.Multilinear
+import ArkLib.Extensions.Data.MvPolynomial.MultilinearCollision
 import ArkLib.Extensions.Data.MvPolynomial.SchwartzZippelCounting
 import ArkLib.Extensions.Data.OracleComp.Vector
 import ArkLib.Extensions.Data.Polynomial.Avoidance
 import ArkLib.Extensions.Data.Polynomial.Bivariate
+import ArkLib.Extensions.Data.Polynomial.CoefficientAgreement
 import ArkLib.Extensions.Data.Polynomial.FrobeniusOrder
 import ArkLib.Extensions.Data.Polynomial.Indicator
 import ArkLib.Extensions.Data.Polynomial.Multivariate.HasseVanishing
@@ -121,6 +126,7 @@ import ArkLib.Extensions.Interaction.Oracle.Restoration.Path
 import ArkLib.Extensions.Interaction.Oracle.Restoration.Replay
 import ArkLib.Extensions.Interaction.Oracle.Security.StateRestorationRandomized
 import ArkLib.Extensions.Interaction.Oracle.Security.StateRestorationRandomizedKnowledge
+import ArkLib.Extensions.Interactive.Choreo.CheckedSteps
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Codec
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Compiler
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.DecoderBias
@@ -148,6 +154,7 @@ import ArkLib.Extensions.Interactive.ProtocolSpec.Insert
 import ArkLib.Extensions.Interactive.ProtocolSpec.Salt
 import ArkLib.Extensions.Interactive.Security.Implications.KnowledgeToSoundness
 import ArkLib.Extensions.Interactive.Security.Implications.RoundByRoundKnowledge
+import ArkLib.Extensions.Interactive.Security.RoundByRound.ChallengeBounds
 import ArkLib.Extensions.Interactive.Security.RoundByRound.DepthBudget
 import ArkLib.Extensions.Interactive.Security.RoundByRound.Grind
 import ArkLib.Extensions.Interactive.Security.RoundByRound.Insert
@@ -396,6 +403,8 @@ import ArkLib.Extensions.ProofSystem.Whir.Spec.SingleRound.Folding
 import ArkLib.Extensions.ProofSystem.Whir.Spec.WeightDegree
 import ArkLib.Extensions.Security.PermutationProgramming.PermutationTrace
 import ArkLib.Extensions.ToCompPoly.Fields.Binary.AdditiveNTT.GaoMateer
+import ArkLib.Extensions.ToCompPoly.Multilinear.Collision
+import ArkLib.Extensions.ToCompPoly.Multilinear.Weight
 import ArkLib.Extensions.ToCompPoly.Univariate.Basic
 import ArkLib.Extensions.ToCompPoly.Univariate.DegreeLE
 import ArkLib.Extensions.ToCompPoly.Univariate.Finite

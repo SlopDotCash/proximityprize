@@ -1065,9 +1065,13 @@
   },
   "evening_refresh": {
     "upstream": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
-    "scope": "All 22 open heads checked by a three-way merge against the new canonical pin. Nineteen have the same head as in canonical_refresh. Conflict counts here refer to the source branches, including stacked changes, before ports to the downstream layout.",
+    "scope": "All 26 open heads checked by a three-way merge against the new canonical pin. Nineteen have the same head as in canonical_refresh. Conflict counts here refer to the source branches, including stacked changes, before ports to the downstream layout.",
     "open_heads": {
-      "1809": "d4b2695e49320b5b1c4d152652243f76fe35e3e6",
+      "1813": "4d3570794ac91fb33ab0e336e2ec5137ec0a50f1",
+      "1812": "5f2c5728037f53673b97ab01af6c81e6c0bf53a7",
+      "1811": "729a9016727690ee7be2885b018b6e35a8c5ee33",
+      "1810": "5c613b0fe8f8c4cc1c512d436989d221afc8f6e4",
+      "1809": "4bbf83837bf62689b453b69db90276057ff092ba",
       "1807": "a981d7874c760f928f820d3d5f04e5a661fe0882",
       "1754": "d08747917a82e2407e9d4ce0e440f59d6a3152a8",
       "1726": "bfd82ac5d71fc1edaa50aa45331a121643e46cf0",
@@ -1180,8 +1184,8 @@
         "conflicts": [],
         "summary": "18 files changed, 3790 insertions(+), 10 deletions(-)",
         "source_checks": {
-          "IN_PROGRESS": 1,
-          "SUCCESS": 8
+          "SKIPPED": 2,
+          "SUCCESS": 9
         },
         "review": "REVIEW_REQUIRED",
         "assessment": "Port the thirteen new interaction modules under Extensions and the Salt, Grinding and shared Security clients under Tests. The verifier transfers round-by-round, state-restoration and Fiat–Shamir guarantees through message insertion. With T distinct fresh nonces the single-node search fails with probability (1 − δ)^T. This calculation does not prove completeness for an end-to-end grinding prover.",
@@ -1225,22 +1229,158 @@
         "draft": false,
         "repo": "Verified-zkEVM/ArkLib",
         "source_branch": "feat/sr-measured-knowledge",
-        "previous": null,
-        "head": "d4b2695e49320b5b1c4d152652243f76fe35e3e6",
+        "previous": "d4b2695e49320b5b1c4d152652243f76fe35e3e6",
+        "head": "4bbf83837bf62689b453b69db90276057ff092ba",
         "base_branch": "main",
         "base": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
         "common_ancestor": "4569d24ff59853e12cdd4c01b5eac8e620f86ddf",
         "conflicts": [],
-        "summary": "20 files changed, 1607 insertions(+), 43 deletions(-)",
+        "summary": "21 files changed, 1719 insertions(+), 45 deletions(-)",
         "source_checks": {
-          "IN_PROGRESS": 3,
+          "IN_PROGRESS": 1,
           "SUCCESS": 6
         },
         "review": "REVIEW_REQUIRED",
-        "assessment": "Port the four modules for measured extraction and D23. The same named extractor must serve all query budgets. A Fiat–Shamir transfer adds at most one charged log read for each challenge on the verifier path. These are bounds on declared operations. A bound on running time requires a cost model for the underlying implementation.",
+        "assessment": "Port the four measured security modules and D23. The Fiat–Shamir bound needs nonnegative read cost and a monotone budget nonnegative at zero. The updated source changes comments only in the four proofs and adds a measured Implications fixture. The original measured client passed five execution checks and three axiom checks at d4b2695e4. These operation counts leave the running time of the implementation open.",
         "acceptance_clients": [
           {
             "module": "ArkLib.Tests.Interactive.StateRestoration.Measured",
+            "result": "passed"
+          },
+          {
+            "module": "ArkLib.Tests.Interactive.Security.Implications",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1810,
+        "title": "feat(Fri): knowledge soundness of FRI with a measured straight-line extractor",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1810",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "quang/fri-measured-e2e-7a6525",
+        "previous": "79e91d2a318931e638dcc2ba9a21ab9b498199af",
+        "head": "5c613b0fe8f8c4cc1c512d436989d221afc8f6e4",
+        "base_branch": "main",
+        "base": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
+        "common_ancestor": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
+        "conflicts": [],
+        "summary": "10 files changed, 353 insertions(+), 37 deletions(-)",
+        "source_checks": {
+          "IN_PROGRESS": 2,
+          "SUCCESS": 6
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Port the straight-line FRI extractor, its pathwise instruction budget and the closed error formula. The revised client compares the actual charge against extractProgram on both success transcripts, and checks zero charge when the leaf guard fails. Measured Choreo state restoration for FRI remains open.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.ProofSystem.Fri.Knowledge",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1811,
+        "title": "feat(Data): query, coefficient and multilinear collision counts, ported from leanVM",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1811",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "leanvm/pr5-counts",
+        "previous": null,
+        "head": "729a9016727690ee7be2885b018b6e35a8c5ee33",
+        "base_branch": "main",
+        "base": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
+        "common_ancestor": "4569d24ff59853e12cdd4c01b5eac8e620f86ddf",
+        "conflicts": [],
+        "summary": "11 files changed, 1189 insertions(+)",
+        "source_checks": {
+          "IN_PROGRESS": 2,
+          "SUCCESS": 6
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Port all five query, coefficient, multilinear and CompPoly counting modules with their five test clients. These are finite collision estimates for sampling and evaluating message lists.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Data.Finset.QueryCount",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.Data.MvPolynomial.MultilinearCollision",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.Data.Polynomial.CoefficientAgreement",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.ToCompPoly.Multilinear.Collision",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.ToCompPoly.Multilinear.Weight",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1812,
+        "title": "feat(AffineCombiner): the integer affine count, ported from leanVM",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1812",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "leanvm/pr2-integer-count",
+        "previous": null,
+        "head": "5f2c5728037f53673b97ab01af6c81e6c0bf53a7",
+        "base_branch": "main",
+        "base": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
+        "common_ancestor": "4569d24ff59853e12cdd4c01b5eac8e620f86ddf",
+        "conflicts": [],
+        "summary": "6 files changed, 694 insertions(+), 32 deletions(-)",
+        "source_checks": {
+          "IN_PROGRESS": 2,
+          "SUCCESS": 4
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Port IntegerParams and IntegerCount with both clients. Extract the new free-threshold surplus theorem from the proposed change to Theorem.lean into IntegerCount. Keep the canonical threshold and probability interfaces at the upstream pin.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerCount",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerParams",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1813,
+        "title": "feat(Interactive): challenge bounds and checked steps, ported from leanVM",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1813",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "leanvm/pr8-challenge",
+        "previous": null,
+        "head": "4d3570794ac91fb33ab0e336e2ec5137ec0a50f1",
+        "base_branch": "main",
+        "base": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
+        "common_ancestor": "4569d24ff59853e12cdd4c01b5eac8e620f86ddf",
+        "conflicts": [],
+        "summary": "5 files changed, 1803 insertions(+)",
+        "source_checks": {
+          "IN_PROGRESS": 3,
+          "SUCCESS": 4
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Port ChallengeBounds and CheckedSteps with both clients. The checked and decoded sends and sampled challenge operations transfer local bounds to round-by-round knowledge soundness.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Interactive.Choreo.CheckedSteps",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.Interactive.Security.RoundByRound.ChallengeBounds",
             "result": "pending"
           }
         ]
