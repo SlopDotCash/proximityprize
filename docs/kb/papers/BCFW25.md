@@ -97,7 +97,7 @@ scheme or its compiler theorem has been formalized.
   transcript the composed extraction program costs at most `extractCostBound n s d d` for each
   kind of instruction
   ([FRI design record, section 8.7](../../design/interaction-rebuild/D17-fri.md#87-the-measured-state-function)).
-- [FRI knowledge soundness with a measured extractor](../../../ArkLib/Extensions/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean):
+- [FRI knowledge soundness with a measured extractor](../../../ArkLib/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean):
   `Fri.fri_classicalKnowledgeSoundnessWithResources` proves straight-line knowledge soundness
   of FRI with the extractor of that state function. A named program realizes the extractor, and
   every execution path of that program costs at most `extractCostBound n s d d` for each kind of

@@ -25,7 +25,7 @@ message at the same position.
 
 ## Main ArkLib Touchpoints
 
-[`ArkLib/ProofSystem/Whir/LaneCode.lean`](../../../ArkLib/ProofSystem/Whir/LaneCode.lean)
+[`ArkLib/ProofSystem/Whir/EvaluableCode.lean`](../../../ArkLib/ProofSystem/Whir/EvaluableCode.lean)
 
 ## Version Notes
 

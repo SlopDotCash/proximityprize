@@ -2,11 +2,9 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 729a9016727690ee7be2885b018b6e35a8c5ee33.
 -/
 
-import ArkLib.Extensions.ToCompPoly.Multilinear.Weight
+import ArkLib.ToCompPoly.Multilinear.Weight
 import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
@@ -15,7 +13,7 @@ import Mathlib.Tactic.FinCases
 /-!
 # Tests for the equality weight across a ring homomorphism
 
-This file tests `ArkLib.Extensions.ToCompPoly.Multilinear.Weight`.
+This file tests `ArkLib.ToCompPoly.Multilinear.Weight`.
 
 * Over `ZMod 7` it computes the extension of the equality weight `lagrangeBasis p` at a point and
   compares it with the product kernel.

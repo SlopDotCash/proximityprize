@@ -2,11 +2,9 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 729a9016727690ee7be2885b018b6e35a8c5ee33.
 -/
 
-import ArkLib.Extensions.Data.Polynomial.CoefficientAgreement
+import ArkLib.Data.Polynomial.CoefficientAgreement
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Fin.VecNotation
@@ -14,7 +12,7 @@ import Mathlib.Data.Fin.VecNotation
 /-!
 # Tests for agreement counts of coefficient vectors
 
-Tests for `ArkLib.Extensions.Data.Polynomial.CoefficientAgreement` over `ZMod 5`. Each count is
+This file tests `ArkLib.Data.Polynomial.CoefficientAgreement` over `ZMod 5`. Each count is
 computed and meets its bound with equality: a discrepancy `(1, 0, 4)` batches to zero at the two
 challenges `±1`, the lines `x` and `0` agree at one point, and the quadratics `x ^ 2 - 1` and `0`
 agree at two points. A zero discrepancy batches to zero at every challenge, which shows that the

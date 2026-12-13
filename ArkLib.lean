@@ -468,6 +468,10 @@ public import
 public import
   ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.FrobeniusFactor
 public import
+  ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerCount
+public import
+  ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerParams
+public import
   ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.Interleaved
 public import
   ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.InterleavedSampling
@@ -667,6 +671,7 @@ public import ArkLib.Data.Finset.CyclicProduct
 public import ArkLib.Data.Finset.Enumeration
 public import ArkLib.Data.Finset.PairwiseIntersection
 public import ArkLib.Data.Finset.PickSubset
+public import ArkLib.Data.Finset.QueryCount
 public import ArkLib.Data.Finset.SampleIncidence
 public import ArkLib.Data.Finset.Staircase
 public import ArkLib.Data.Finset.TupleIntersection
@@ -727,6 +732,7 @@ public import ArkLib.Data.MvPolynomial.JointDegree
 public import ArkLib.Data.MvPolynomial.LinearMvExtension
 public import ArkLib.Data.MvPolynomial.MapExponents
 public import ArkLib.Data.MvPolynomial.Multilinear
+public import ArkLib.Data.MvPolynomial.MultilinearCollision
 public import ArkLib.Data.MvPolynomial.NestedEvaluationTree
 public import ArkLib.Data.MvPolynomial.PrimeFingerprint
 public import ArkLib.Data.MvPolynomial.PrimeFingerprintProbability
@@ -747,6 +753,7 @@ public import ArkLib.Data.Polynomial.BinaryTraceQuotient
 public import ArkLib.Data.Polynomial.Bivariate
 public import ArkLib.Data.Polynomial.BivariateFactorDegrees
 public import ArkLib.Data.Polynomial.ClassicalWronskian
+public import ArkLib.Data.Polynomial.CoefficientAgreement
 public import ArkLib.Data.Polynomial.CosetChunks
 public import ArkLib.Data.Polynomial.CyclicAccumulator
 public import ArkLib.Data.Polynomial.Differential.BaseChange
@@ -839,6 +846,7 @@ public import ArkLib.Data.Probability.Uniform
 public import ArkLib.Interactive.Choreo.AttachWitness
 public import ArkLib.Interactive.Choreo.Basic
 public import ArkLib.Interactive.Choreo.BindLaws
+public import ArkLib.Interactive.Choreo.CheckedSteps
 public import ArkLib.Interactive.Choreo.Completeness
 public import ArkLib.Interactive.Choreo.CompletenessError
 public import ArkLib.Interactive.Choreo.Composition
@@ -862,7 +870,10 @@ public import ArkLib.Interactive.Execution
 public import ArkLib.Interactive.FiatShamir.Compiler
 public import ArkLib.Interactive.FiatShamir.Completeness
 public import ArkLib.Interactive.FiatShamir.Extractor
+public import ArkLib.Interactive.FiatShamir.Grind
 public import ArkLib.Interactive.FiatShamir.KnowledgeSoundness
+public import ArkLib.Interactive.FiatShamir.MeasuredKnowledgeSoundness
+public import ArkLib.Interactive.FiatShamir.Salt
 public import ArkLib.Interactive.FiatShamir.Soundness
 public import ArkLib.Interactive.Legacy.Execution
 public import ArkLib.Interactive.Legacy.LiftContext
@@ -893,6 +904,7 @@ public import ArkLib.Interactive.NonInteractive.Basic
 public import ArkLib.Interactive.NonInteractive.Composition
 public import ArkLib.Interactive.NonInteractive.LegacyZeroKnowledge
 public import ArkLib.Interactive.NonInteractive.Logged
+public import ArkLib.Interactive.NonInteractive.MeasuredSecurity
 public import ArkLib.Interactive.NonInteractive.Security
 public import ArkLib.Interactive.NonInteractive.ZeroKnowledge
 public import ArkLib.Interactive.Oracle.Accepts
@@ -911,6 +923,9 @@ public import ArkLib.Interactive.Oracle.SentOracles
 public import ArkLib.Interactive.Oracle.ToPlain
 public import ArkLib.Interactive.Oracle.Verifier
 public import ArkLib.Interactive.ProtocolSpec
+public import ArkLib.Interactive.ProtocolSpec.Grind
+public import ArkLib.Interactive.ProtocolSpec.Insert
+public import ArkLib.Interactive.ProtocolSpec.Salt
 public import ArkLib.Interactive.Prover
 public import ArkLib.Interactive.Reduction
 public import ArkLib.Interactive.Sampler
@@ -942,25 +957,36 @@ public import ArkLib.Interactive.Security.Model
 public import ArkLib.Interactive.Security.OutcomeCache
 public import ArkLib.Interactive.Security.ProgrammableOracle
 public import ArkLib.Interactive.Security.RoundByRound.BadEvents
+public import ArkLib.Interactive.Security.RoundByRound.ChallengeBounds
 public import ArkLib.Interactive.Security.RoundByRound.Extraction
+public import ArkLib.Interactive.Security.RoundByRound.Grind
+public import ArkLib.Interactive.Security.RoundByRound.Insert
 public import ArkLib.Interactive.Security.RoundByRound.KnowledgeBadEvents
 public import ArkLib.Interactive.Security.RoundByRound.KnowledgeOfSoundness
 public import ArkLib.Interactive.Security.RoundByRound.KnowledgeSoundness
 public import ArkLib.Interactive.Security.RoundByRound.KnowledgeTree
 public import ArkLib.Interactive.Security.RoundByRound.MeasuredExtraction
 public import ArkLib.Interactive.Security.RoundByRound.Prefix
+public import ArkLib.Interactive.Security.RoundByRound.Salt
 public import ArkLib.Interactive.Security.RoundByRound.Soundness
+public import ArkLib.Interactive.Security.RoundByRound.SoundnessOfKnowledge
+public import ArkLib.Interactive.Security.RoundByRound.ToKnowledgeTree
 public import ArkLib.Interactive.Security.RoundByRound.ToPlain
 public import ArkLib.Interactive.Security.RoundByRound.Tree
 public import ArkLib.Interactive.Security.Soundness
 public import ArkLib.Interactive.Security.StateRestoration.Completion
 public import ArkLib.Interactive.Security.StateRestoration.Game
+public import ArkLib.Interactive.Security.StateRestoration.Grind
 public import ArkLib.Interactive.Security.StateRestoration.Honest
+public import ArkLib.Interactive.Security.StateRestoration.Insert
+public import ArkLib.Interactive.Security.StateRestoration.Measured
+public import ArkLib.Interactive.Security.StateRestoration.MeasuredOfRoundByRound
 public import ArkLib.Interactive.Security.StateRestoration.Notions
 public import ArkLib.Interactive.Security.StateRestoration.OfRoundByRound
 public import ArkLib.Interactive.Security.StateRestoration.OfRoundByRound.BadKey
 public import ArkLib.Interactive.Security.StateRestoration.OfRoundByRound.Charge
 public import ArkLib.Interactive.Security.StateRestoration.OfRoundByRound.Trace
+public import ArkLib.Interactive.Security.StateRestoration.Salt
 public import ArkLib.Interactive.Security.ZeroKnowledge
 public import ArkLib.Interactive.Signature
 public import ArkLib.Interactive.StageChain
@@ -1184,6 +1210,7 @@ public import ArkLib.ProofSystem.Fri.ExtractionCost
 public import ArkLib.ProofSystem.Fri.FoldingSoundness
 public import ArkLib.ProofSystem.Fri.Knowledge
 public import ArkLib.ProofSystem.Fri.MeasuredKnowledge
+public import ArkLib.ProofSystem.Fri.MeasuredKnowledgeSoundness
 public import ArkLib.ProofSystem.Fri.Projection
 public import ArkLib.ProofSystem.Fri.Protocol
 public import ArkLib.ProofSystem.Fri.QueryCompleteness
@@ -1363,7 +1390,7 @@ public import ArkLib.ProofSystem.VanishingCheck.Univariate.Residual
 public import ArkLib.ProofSystem.VanishingCheck.Univariate.ZeroTest
 public import ArkLib.ProofSystem.Whir.Claim
 public import ArkLib.ProofSystem.Whir.Constrained
-public import ArkLib.ProofSystem.Whir.LaneCode
+public import ArkLib.ProofSystem.Whir.EvaluableCode
 public import ArkLib.ProofSystem.Whir.ProductEncoding
 public import ArkLib.ProofSystem.Whir.Weight
 public import ArkLib.Relation.Basic
@@ -1380,7 +1407,9 @@ public import ArkLib.Security.PermutationProgramming.Subdistribution
 public import ArkLib.Security.PermutationProgramming.UniformRestriction
 public import ArkLib.Security.PrivateCoins
 public import ArkLib.ToCompPoly.Multilinear.Basic
+public import ArkLib.ToCompPoly.Multilinear.Collision
 public import ArkLib.ToCompPoly.Multilinear.NestedEvaluationTree
+public import ArkLib.ToCompPoly.Multilinear.Weight
 public import ArkLib.ToCompPoly.Multivariate.Eq
 public import ArkLib.ToCompPoly.Univariate.Arithmetic
 public import ArkLib.ToCompPoly.Univariate.ArithmeticConvolutionCost
@@ -1543,6 +1572,7 @@ public import ArkLib.ToMathlib.RingTheory.Polynomial.GenericZeroPattern
 public import ArkLib.ToMathlib.RingTheory.PowerSeries.SimpleRoot
 public import ArkLib.ToMathlib.RingTheory.Radical.Representative
 public import ArkLib.ToMathlib.Set.Finite
+public import ArkLib.ToVCVio.AcceptedScan
 public import ArkLib.ToVCVio.PairingDLog
 public import ArkLib.ToVCVio.QueryBound
 

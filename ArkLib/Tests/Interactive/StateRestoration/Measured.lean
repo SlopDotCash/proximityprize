@@ -2,10 +2,8 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at d4b2695e49320b5b1c4d152652243f76fe35e3e6.
 -/
-import ArkLib.Extensions.Interactive.FiatShamir.MeasuredKnowledgeSoundness
+import ArkLib.Interactive.FiatShamir.MeasuredKnowledgeSoundness
 import VCVio.OracleComp.QueryTracking.MeasuredProgram
 
 /-! Execution tests for the measured Fiat–Shamir extractor program.
@@ -80,14 +78,5 @@ private def extractorProgram :
 /-- info: (none, 1) -/
 #guard_msgs in
 #eval recorded (extractorProgram () ⟨path, ()⟩) (true, [], [])
-
--- Check the dependencies of the measured transfers.
-run_cmd do
-  for decl in [``Interactive.Verifier.srKnowledgeSoundnessWithResources_of_rbrKnowledgeSoundness,
-      ``Interactive.Verifier.fiatShamir_knowledgeSoundnessWithResources_of_sr,
-      ``Interactive.Verifier.fiatShamir_knowledgeSoundnessWithResources_of_rbrKnowledgeSoundness] do
-    for ax in ← Lean.collectAxioms decl do
-      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
-        throwError "unexpected axiom {ax} in {decl}"
 
 end Interactive.Tests.SRMeasured

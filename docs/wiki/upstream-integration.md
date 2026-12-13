@@ -71,34 +71,39 @@ acceptances.
 
 ArkLib [#1798](https://github.com/Verified-zkEVM/ArkLib/pull/1798) and
 [#1799](https://github.com/Verified-zkEVM/ArkLib/pull/1799) retired the fixed-round
-interface and consolidated the tree game. The downstream ports of
+interface and consolidated the tree game. The changes in
 [#1807](https://github.com/Verified-zkEVM/ArkLib/pull/1807) add
-[salted challenges](../../ArkLib/Extensions/Interactive/FiatShamir/Salt.lean)
-and [grinding](../../ArkLib/Extensions/Interactive/FiatShamir/Grind.lean).
+[salted challenges](../../ArkLib/Interactive/FiatShamir/Salt.lean)
+and [grinding](../../ArkLib/Interactive/FiatShamir/Grind.lean).
 The salt is part of the query key. The grinding estimates depend on the
 acceptance probability of the extra check and the query budget.
-These extensions import the tree game.
+Both constructions import the tree game.
+
+At `b5fb682d7`, ArkLib merged #1807 and #1809 through #1813. All 27
+corresponding extension copies have been replaced by the upstream library
+and its tests. The [WHIR evaluation API](../../ArkLib/ProofSystem/Whir/EvaluableCode.lean)
+replaces the earlier lane names under [#1819](https://github.com/Verified-zkEVM/ArkLib/pull/1819).
 
 ### Extractor costs and challenge counts
 
-The [measured Fiat–Shamir extractor](../../ArkLib/Extensions/Interactive/FiatShamir/MeasuredKnowledgeSoundness.lean)
+The [measured Fiat–Shamir extractor](../../ArkLib/Interactive/FiatShamir/MeasuredKnowledgeSoundness.lean)
 from [#1809](https://github.com/Verified-zkEVM/ArkLib/pull/1809) adds at most
 `k • readCost` to the state-restoration budget for paths with at most `k`
 challenge nodes. The model charges a read at each such node. Searching the
 log to answer that read is outside this cost model.
-The [FRI extractor](../../ArkLib/Extensions/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean)
+The [FRI extractor](../../ArkLib/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean)
 from [#1810](https://github.com/Verified-zkEVM/ArkLib/pull/1810) bounds instructions along
 a straight-line extraction path. Its [test](../../ArkLib/Tests/ProofSystem/Fri/Knowledge.lean)
 covers two successful transcripts and a rejected leaf. A measured state-restoration
 result for the full FRI protocol remains open.
 
-For batching, the [coefficient bound](../../ArkLib/Extensions/Data/Polynomial/CoefficientAgreement.lean)
+For batching, the [coefficient bound](../../ArkLib/Data/Polynomial/CoefficientAgreement.lean)
 from [#1811](https://github.com/Verified-zkEVM/ArkLib/pull/1811) allows at most `J - 1`
 bad challenges for a nonzero discrepancy vector of length `J` over a finite integral domain.
 The same port includes query counts and collision bounds for multilinear evaluations.
-The [integer affine count](../../ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/IntegerCount.lean)
+The [integer affine count](../../ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/IntegerCount.lean)
 from [#1812](https://github.com/Verified-zkEVM/ArkLib/pull/1812) lets the caller choose the
-surplus threshold. The [checked steps](../../ArkLib/Extensions/Interactive/Choreo/CheckedSteps.lean)
+surplus threshold. The [checked steps](../../ArkLib/Interactive/Choreo/CheckedSteps.lean)
 from [#1813](https://github.com/Verified-zkEVM/ArkLib/pull/1813) supply the corresponding
 interfaces for checked sends, decoding and challenge sampling. A checked send with
 the identity extractor still has to transport the witness through a passing check.
@@ -138,7 +143,7 @@ kernel environment. The separate axiom sweep checks for proof admissions.
 
 ## Source ownership
 
-The December synchronization uses the [12 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/d7664fd40a3766200fcba0c508aa10362a3a5e2f) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
+The December synchronization uses the [13 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/b5fb682d71cfdfa56111acf96b660c18bb6f2a17) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
 
 The November synchronization pinned `31ff7ddf`, including the completed upstream Spartan and
 Plonk protocols, measured extraction, and updated coding-theory APIs. It retains the

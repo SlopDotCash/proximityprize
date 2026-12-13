@@ -2,15 +2,13 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 4d3570794ac91fb33ab0e336e2ec5137ec0a50f1.
 -/
-import ArkLib.Extensions.Interactive.Choreo.CheckedSteps
+import ArkLib.Interactive.Choreo.CheckedSteps
 
 /-!
 # Tests for the checked one-step scripts
 
-This file tests `ArkLib.Extensions.Interactive.Choreo.CheckedSteps`, ported from leanVM.
+This file tests `ArkLib.Interactive.Choreo.CheckedSteps`, ported from leanVM.
 
 1. **A checked square root.** The prover sends a square root `m` of the claim `s`, and the verifier
    checks `m * m = s`. The check fails on a wrong message. The step is complete, and knowledge
@@ -37,9 +35,15 @@ This file tests `ArkLib.Extensions.Interactive.Choreo.CheckedSteps`, ported from
    the statement and sends nothing (leanVM's `PassThrough`) and a query followed by a check
    (leanVM's `Commit`).
 
+Every script written out by hand in this file uses the `protocol` notation
+(`ArkLib.Interactive.Choreo.Notation`): the continuations `afterBit` and `andAfter` of the decoded
+scripts, the composition `sqrtThenChallenge` as two `run` lines, the pass-through `doubleStep` and
+the question `commitQuestion`. The other scripts are built from the library definitions, and
+`sendTrue` is a prover message function, not a script.
+
 ## References
 
-* `ArkLib.Extensions.Interactive.Choreo.CheckedSteps`, the statements under test.
+* `ArkLib.Interactive.Choreo.CheckedSteps`, the statements under test.
 -/
 
 open Interactive Interactive.Choreo Interaction OracleComp PFunctor
@@ -154,8 +158,8 @@ example : ((orStep false).eval () ⟨false, ⟨⟩⟩).2.1 = false := by decide
 example : Nat.card {c // sampleBadChallenge trueRel trueRel (fun s c => s || c) false () c} = 1 :=
   by simp [sampleBadChallenge, trueRel]
 
-/-- With the witness `Unit`, the count of bad challenges reduces to the count of challenges that
-carry the claim into the output relation. -/
+/-- With the witness `Unit`, the count of bad challenges equals the count of challenges that carry
+the claim into the output relation when `s = false`, and no challenge is bad when `s = true`. -/
 example (s : Bool) :
     Nat.card {c // sampleBadChallenge trueRel trueRel (fun s c => s || c) s () c} ≤ 1 :=
   card_sampleBadChallenge_le_of_unit (In := OracleBundle.empty) (relIn := trueRel)
@@ -239,12 +243,16 @@ def encBit (_ : Unit) (b : Bool) : ℕ := if b then 0 else 1
 def decBit (_ : Unit) (n : ℕ) : Bool := n % 2 == 0
 
 /-- After the bit `b`, the verifier checks that `b` is `true` and outputs it. -/
-def afterBit (_ : Unit) (b : Bool) :
-    Choreo .oracle (.base OracleBundle.empty) OracleBundle.empty Unit Unit Bool
+def afterBit (_ : Unit) :
+    Bool → Choreo .oracle (.base OracleBundle.empty) OracleBundle.empty Unit Unit Bool
       OracleProtocolSpec.done :=
-  .check "bit" b (.done b (OracleMap.id _))
+  protocol
+    input b, oracles o
+    verifier checks "bit" : b = true
+    output b, oracles o
 
-/-- The honest prover sends the bit `true`. -/
+/-- The honest prover sends the bit `true`. This is the prover's randomized message function
+`msg` of `sendDecoded`, not a script, so it is an ordinary term. -/
 def sendTrue (_ : Unit) (_ : Unit) (_ : OracleBundle.empty.Data) : ProbComp (Bool × Unit) :=
   pure (true, ())
 
@@ -262,12 +270,18 @@ example : (wireStep ()).eval () ⟨(0 : ℕ), ⟨⟩⟩ = (wireStep ()).eval () 
 /-- The wire message `1` decodes to `false`, and its check fails. -/
 example : ((wireStep ()).eval () ⟨(1 : ℕ), ⟨⟩⟩).1 = [⟨"bit", false⟩] := by decide
 
-/-- The decoded script is complete when the original is. -/
-example {relIn : Set ((Unit × OracleBundle.empty.Data) × Unit)}
-    {relOut : Set ((Bool × OracleBundle.empty.Data) × Unit)}
-    (h : PerfectlyComplete (sendFirst Bool sendTrue afterBit) relIn relOut) :
-    PerfectlyComplete wireStep relIn relOut :=
-  sendDecoded_perfectlyComplete (by decide) h
+/-- The decoded script is complete: the honest bit `true` passes the check, and the output claim
+is in `trueRel`. -/
+example : PerfectlyComplete wireStep Set.univ trueRel :=
+  sendDecoded_perfectlyComplete (by decide) fun _ _ _ obs hobs => by
+    simp only [jointRun, sendFirst, sendDecoded, sendTrue, jointRunAux_send, mem_support_bind_iff,
+      support_liftUnif, support_simulateQ_liftChalMessage, _root_.support_map, support_pure,
+      Set.mem_singleton_iff] at hobs
+    obtain ⟨_, ⟨_, rfl, rfl⟩, res, hres, rfl⟩ := hobs
+    simp only [afterBit, withInputOracles, jointRunAux_finish, support_pure,
+      Set.mem_singleton_iff] at hres
+    subst hres
+    exact ⟨rfl, rfl⟩
 
 /-- The decoded script is knowledge sound at the original's errors, though `decBit` is not
 injective. The protocol has no challenge, so the draws below every message agree. -/
@@ -359,10 +373,13 @@ example : (sendDecodedKnowledgeStateFunction (enc := encBit) (dec := decBit)
   rfl
 
 /-- After the bit `b`, the verifier draws a bit `c` and outputs `b && c`. -/
-def andAfter (_ : Unit) (b : Bool) :
-    Choreo .oracle (.base OracleBundle.empty) OracleBundle.empty Unit Unit Bool
+def andAfter (_ : Unit) :
+    Bool → Choreo .oracle (.base OracleBundle.empty) OracleBundle.empty Unit Unit Bool
       (OracleProtocolSpec.challenge Bool OracleProtocolSpec.done) :=
-  .challenge Bool fun c => .done (b && c) (OracleMap.id _)
+  protocol
+    input b, oracles o
+    verifier sends challenge c : Bool
+    output b && c, oracles o
 
 /-- The protocol of a first message of type `X` followed by a challenge bit. -/
 abbrev msgThenBit (X : Type) : OracleProtocolSpec :=
@@ -413,24 +430,28 @@ example : uniformDraw (OracleProtocolSpec.challenge Bool OracleProtocolSpec.done
     ($ᵗ Bool) :=
   rfl
 
-/-- leanVM's `Append`: the checked square root followed by a checked challenge on its output,
-by `Choreo.bind`. The checks of both steps appear in order. -/
+/-- leanVM's `Append`: the checked square root followed by a checked challenge on its output.
+The first `run` line expands to `Choreo.bind`. The checks of both steps appear in order. -/
 def sqrtThenChallenge : OracleScript ℕ OracleBundle.empty ℕ OracleBundle.empty
     (FreeM.append (OracleProtocolSpec.message ℕ fun _ => OracleProtocolSpec.done)
       fun _ => OracleProtocolSpec.challenge Bool OracleProtocolSpec.done) ℕ ℕ :=
-  fun s => (sqrtStep s).bind
-    (sampleChallenge Bool (fun t => t != 0) fun t c => if c then t else t + 1)
+  protocol
+    input s
+    run sqrtStep
+    run sampleChallenge Bool (fun t => t != 0) fun t c => if c then t else t + 1
 
 /-- The composed script checks the square root, then the output, and outputs by the challenge. -/
 example : (sqrtThenChallenge 9).eval () ⟨(3 : ℕ), ⟨false, ⟨⟩⟩⟩ =
     ([⟨"sendChecked", true⟩, ⟨"sampleChallenge", true⟩], 4, ()) := by
   decide
 
-/-- leanVM's `PassThrough`: a step that maps the statement and sends nothing is `Choreo.done`
-with `OracleMap.id`. -/
+/-- leanVM's `PassThrough`: a step that maps the statement, sends nothing and keeps the input
+oracles. -/
 def doubleStep : OracleScript ℕ OracleBundle.empty ℕ OracleBundle.empty OracleProtocolSpec.done
     ℕ ℕ :=
-  fun s => .done (2 * s) (OracleMap.id _)
+  protocol
+    input s, oracles o
+    output 2 * s, oracles o
 
 /-- The pass-through step makes no check and outputs the mapped statement. -/
 example : (doubleStep 5).eval () ⟨⟩ = ([], 10, ()) := by decide

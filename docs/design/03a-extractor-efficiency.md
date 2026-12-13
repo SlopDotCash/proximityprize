@@ -303,7 +303,7 @@ Statement-indexed bounds asserted neither a growth rate nor one uniform executab
 
 [sr-budget]: https://github.com/Verified-zkEVM/ArkLib/blob/3470fb8379b9e195829cf3c5fb5d632792a68811/ArkLib/Interactive/Security/StateRestoration/Budget.lean
 
-**Current tree version.** The [downstream extension](../../ArkLib/Extensions/Interactive/Security/StateRestoration/Measured.lean) defines the tree version for
+**Current tree version.** `Security/StateRestoration/Measured.lean` defines the tree version for
 `srGame`. An `SRExtractor.Program` gives a measured program at each statement, path and completed
 view, on the converted output witness and both query logs. The predicate
 `Verifier.srKnowledgeSoundnessWithResources` asks for three things:
@@ -363,12 +363,13 @@ program computes `extractAlong` (`Fri.run_friMeasuredStages`) and bounds its cos
 `extractCostBound n s d d` (`Fri.programAlong_budget_friMeasuredStages_le`).
 [`Fri/MeasuredKnowledgeSoundness.lean`][fri-measured-ks] proves end-to-end measured knowledge
 soundness of FRI with that program and budget (`Fri.fri_classicalKnowledgeSoundnessWithResources`).
-A measured state-restoration theorem for the FRI protocol remains open. The
+What remains open is to instantiate the measured state-restoration and Fiat–Shamir theorems for
+FRI. The
 [native composition priorities](05-roadmap.md#native-resource-composition) own the remaining
 client and resource-closure obligations.
 
 [fri-measured]: ../../ArkLib/ProofSystem/Fri/MeasuredKnowledge.lean
-[fri-measured-ks]: ../../ArkLib/Extensions/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean
+[fri-measured-ks]: ../../ArkLib/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean
 
 ## Complete execution
 
@@ -397,7 +398,7 @@ their own adapter: `ArkLib/Interactive/Security/RoundByRound/MeasuredExtraction.
 `KnowledgeStateFunction.MeasuredStages` and `MeasuredKnowledgeStateFunction`. The
 [state-restoration resource contract](#state-restoration-resource-contract) records the former
 fixed-round version as historical and its tree version in
-`Extensions/Interactive/Security/StateRestoration/Measured.lean`.
+`Interactive/Security/StateRestoration/Measured.lean`.
 `MeasuredStages.programAlong` in `MeasuredExtraction.lean` returns a budgeted program for the
 same `KnowledgeStateFunction.extractAlong` on each completed transcript and output witness. Its
 accounting boundary is stated above, rather than being an additional execution-time guarantee.

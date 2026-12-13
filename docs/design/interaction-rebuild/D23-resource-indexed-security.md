@@ -1,14 +1,15 @@
 # D23. Resource-indexed security notions
 
-[ArkLib proposal 1809](https://github.com/Verified-zkEVM/ArkLib/pull/1809)
-introduces the design at `4bbf83837bf62689b453b69db90276057ff092ba`.
-The downstream extension implements section 4. Sections 5 to 7 describe further work.
-The four new paths are relative to
-[`ArkLib/Extensions/Interactive/`](../../../ArkLib/Extensions/Interactive/).
-The [execution tests](../../../ArkLib/Tests/Interactive/StateRestoration/Measured.lean)
-use complete, missing and mismatched challenge logs.
-The [state-restoration example](../../../ArkLib/Tests/Interactive/Security/Implications.lean)
-charges one instruction to decode a witness.
+**Status:** Proposed: awaiting maintainer approval. Section 4 is implemented; sections 5 to 7 are
+later work.
+**Implemented by:** the PR that adds this record, for the state-restoration and Fiat–Shamir
+extractors of section 4. The follow-ups of section 9 cover the rest.
+**Scope:** Which security notions of the interaction layer carry a cost bound, the shape each one
+should take, and how the cost model enters as a parameter. The record covers extractors in full
+and adversary classes at the level of their interface.
+
+Lean blocks marked "intended, not existing" specify work. The other names are on the branch of
+the implementing PR, with their files.
 
 ## 1. Decision
 

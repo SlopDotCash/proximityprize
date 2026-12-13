@@ -2,17 +2,16 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 5f2c5728037f53673b97ab01af6c81e6c0bf53a7.
 -/
 
-import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerCount
+import
+  ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerCount
 
 /-!
 # Integer affine count acceptance cases
 
 This file tests the results of
-`AffineCombiner.IntegerCount`,
+`ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerCount`,
 ported from leanVM.
 
 The examples instantiate the counts at the worked example

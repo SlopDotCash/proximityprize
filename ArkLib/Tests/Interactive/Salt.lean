@@ -2,11 +2,9 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at a981d7874c760f928f820d3d5f04e5a661fe0882.
 -/
 
-import ArkLib.Extensions.Interactive.FiatShamir.Salt
+import ArkLib.Interactive.FiatShamir.Salt
 import ArkLib.Tests.Interactive.Security
 import VCVio.OracleComp.FinRatPMF
 
@@ -72,6 +70,34 @@ example (m s : Bool) : (saltedNode m s).salt = s := rfl
 example (m : Bool) : saltedNode m false ≠ saltedNode m true :=
   ChallengeNode.ne_of_salt_ne rfl (show false ≠ true by decide)
 
+/-! ### Two challenges: replacing a later salt keeps the earlier one
+
+The protocol `twoSpec` has two Boolean challenges, and salting puts a Boolean salt before each.
+Replacing the salt at the second challenge keeps the salt at the first. -/
+
+private abbrev twoSpec : ProtocolSpec := .challenge Bool (.challenge Bool .done)
+
+private abbrev twoSaltTy : ChallengeNode plainRoles twoSpec → Type := fun _ => Bool
+
+private abbrev twoSalted : ProtocolSpec := twoSpec.salt twoSaltTy
+
+private instance : DecidableEq (ChallengeNode plainRoles twoSalted) := by
+  letI : DecidableEq (Node twoSalted) := inferInstanceAs
+    (DecidableEq (PUnit ⊕ ((s : Bool) × (PUnit ⊕ ((_ : Unit) × (PUnit ⊕ ((s' : Bool) ×
+      (PUnit ⊕ ((_ : Unit) × PEmpty)))))))))
+  infer_instance
+
+/-- The second challenge node of `twoSalted`, after the salt `s₁` and then the salt `s₂`. -/
+private abbrev secondNode (s₁ s₂ : Bool) : ChallengeNode plainRoles twoSalted :=
+  ⟨.inr ⟨s₁, .inr ⟨(), .inr ⟨s₂, .inl ⟨⟩⟩⟩⟩, rfl⟩
+
+-- Replacing the salt at the second challenge writes the new salt and keeps the first one.
+example : (secondNode true false).replaceInserted true = secondNode true true := rfl
+example : (secondNode false false).replaceInserted true = secondNode false true := rfl
+
+-- The result differs from the node that has the other first salt.
+example : (secondNode true false).replaceInserted true ≠ secondNode false true := by decide
+
 /-! ### Fiat–Shamir security of the salted coin verifier
 
 `SecurityTests.coinVerifier` reads a shared counter and accepts a true statement or a true
@@ -136,9 +162,8 @@ theorem coin_fiatShamir_knowledgeSoundnessWith_ignoreSalt :
     NARG.Verifier.knowledgeSoundnessWith (coinVerifier.ignoreSalt coinSaltTy).fiatShamir
       (counterWorld.prod (.cached _)) (fun _ => True) boolRelation anyOutput 0
       (fun _ => coinSaltedDecoder)
-      ((coinKnowledge.ofInserted coinKnowledge_locallyBoundedOfNodes_uniform (fun _ x => x)
-        (fun _ _ => true) ProtocolSpec.InsertBound.salt).srExtractor
-        (WitOut := fun _ _ => Unit) fun _ _ _ => some ()).toNARG (1 / 2) := by
+      (coinKnowledge.srExtractorOfInserted (fun _ x => x) (WitOut := fun _ _ => Unit)
+        fun _ _ _ => some ()).toNARG (1 / 2) := by
   have h := coinVerifier.fiatShamir_knowledgeSoundnessWith_ignoreSalt (S := coinSaltTy)
     counterWorld (fun _ => True) (fun _ => coinSaltedDecoder) (inputRelation := boolRelation)
     (outputRelation := anyOutput) (W := fun _ _ => Unit) (relOut := fun _ _ _ _ => True)
@@ -172,5 +197,6 @@ end Coin
 #print axioms Verifier.fiatShamir_knowledgeSoundnessWith_ignoreSalt
 #print axioms coin_fiatShamir_soundness_ignoreSalt
 #print axioms coin_fiatShamir_knowledgeSoundnessWith_ignoreSalt
+#print axioms KnowledgeStateFunction.srExtractor_ofInserted
 
 end Interactive.Tests.Salt

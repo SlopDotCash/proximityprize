@@ -2,20 +2,18 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 729a9016727690ee7be2885b018b6e35a8c5ee33.
 -/
 
-import ArkLib.Extensions.Data.Finset.QueryCount
+import ArkLib.Data.Finset.QueryCount
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 
 /-!
 # Tests for the query and union-bound counts
 
-We test `ArkLib.Extensions.Data.Finset.QueryCount` by counting query maps landing in a set.
-The examples compare the formula with direct counts for zero queries, an empty set and
-repeated queries. We compute a union of bad sets that meets the union bound with equality, and one
+This file tests `ArkLib.Data.Finset.QueryCount`. It computes the number of query maps landing in a
+set, with zero queries, an empty set and repeated queries, and compares it with the count the
+statements give. It computes a union of bad sets that meets the union bound with equality, and one
 with overlapping bad sets that stays below it.
 -/
 

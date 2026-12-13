@@ -82,9 +82,8 @@ research umbrella. Use the shared build wrapper described in
   docstring is the folder overview), its soundness and knowledge-soundness notions
   (`Notions.lean`) and the theorems that round-by-round soundness and knowledge soundness imply
   them (`OfRoundByRound.lean`), with one file per proof step under `OfRoundByRound/`.
-  [Measured.lean](../../ArkLib/Extensions/Interactive/Security/StateRestoration/Measured.lean)
-  and [MeasuredOfRoundByRound.lean](../../ArkLib/Extensions/Interactive/Security/StateRestoration/MeasuredOfRoundByRound.lean)
-  extend the knowledge notion with cost bounds and prove it from a measured knowledge state function.
+  `Measured.lean` and `MeasuredOfRoundByRound.lean` hold the cost-indexed knowledge notion and its
+  proof from a measured knowledge state function.
   `StateRestoration/Completion.lean` and `StateRestoration/Honest.lean` hold the completion and
   honest-run lemmas that the Fiat–Shamir compiler and extractor use. `Adaptive.lean` defines the
   classical adaptive prover. `Implications/RoundByRound.lean` proves that round-by-round

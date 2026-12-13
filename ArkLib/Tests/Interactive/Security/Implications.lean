@@ -2,12 +2,10 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 4bbf83837bf62689b453b69db90276057ff092ba.
 -/
 
 import ArkLib.Interactive.Security.Implications.RoundByRound
-import ArkLib.Extensions.Interactive.Security.StateRestoration.MeasuredOfRoundByRound
+import ArkLib.Interactive.Security.StateRestoration.MeasuredOfRoundByRound
 import ArkLib.Interactive.Security.StateRestoration.OfRoundByRound
 import VCVio.OracleComp.QueryTracking.MeasuredProgram
 import ArkLib.Tests.Interactive.Security

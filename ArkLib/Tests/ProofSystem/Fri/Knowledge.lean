@@ -2,8 +2,6 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 5c613b0fe8f8c4cc1c512d436989d221afc8f6e4.
 -/
 
 import ArkLib.Data.CodingTheory.ProximityGap.BCIKS20.EpsCa
@@ -11,7 +9,7 @@ import ArkLib.Interactive.Choreo.Projection
 import ArkLib.ProofSystem.Fri.ExtractionCost
 import ArkLib.ProofSystem.Fri.Knowledge
 import ArkLib.ProofSystem.Fri.MeasuredKnowledge
-import ArkLib.Extensions.ProofSystem.Fri.MeasuredKnowledgeSoundness
+import ArkLib.ProofSystem.Fri.MeasuredKnowledgeSoundness
 import Mathlib.Algebra.Field.ZMod
 
 /-!

@@ -2,15 +2,13 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 4d3570794ac91fb33ab0e336e2ec5137ec0a50f1.
 -/
-import ArkLib.Extensions.Interactive.Choreo.CheckedSteps
+import ArkLib.Interactive.Choreo.CheckedSteps
 
 /-!
 # Tests for the challenge bounds of round-by-round knowledge soundness
 
-Tests for `ArkLib.Extensions.Interactive.Security.RoundByRound.ChallengeBounds`, ported from leanVM.
+This file tests `ArkLib.Interactive.Security.RoundByRound.ChallengeBounds`, ported from leanVM.
 
 1. **Challenge nodes on a path.** A transcript of one challenge passes one challenge node, and a
    transcript of one message passes none, so the hypothesis `challengeNodesOn … = ∅` of the
@@ -24,7 +22,7 @@ Tests for `ArkLib.Extensions.Interactive.Security.RoundByRound.ChallengeBounds`,
 
 ## References
 
-* `ArkLib.Extensions.Interactive.Security.RoundByRound.ChallengeBounds`, the statements under test.
+* `ArkLib.Interactive.Security.RoundByRound.ChallengeBounds`, the statements under test.
 -/
 
 open Interactive Interactive.Choreo Interaction OracleComp PFunctor

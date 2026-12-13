@@ -24,7 +24,7 @@ The whole protocol is one `protocol` block that calls its rounds. The files are 
 - `MeasuredKnowledge.lean`: a named knowledge state function for `fri` with a guarded leaf, and
   its stage programs over the arithmetic instruction set within the budget
   `extractCostBound n s d d` (section 8.7).
-- [`MeasuredKnowledgeSoundness.lean`](../../../ArkLib/Extensions/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean) proves straight-line knowledge soundness of `fri` with the
+- `MeasuredKnowledgeSoundness.lean`: straight-line knowledge soundness of `fri` with the
   extractor of that state function, its program and its budget (section 8.7).
 - `Batched/Protocol.lean`, `Batched/Completeness.lean`, `Batched/Soundness.lean` and
   `Batched/Knowledge.lean`: batched FRI, one block that runs the batching round and then `fri`,
@@ -831,7 +831,7 @@ instruction set, with costs in `CompPoly.ArithmeticCost`.
   `Choreo.bindProgramAlong_budget` for scripts). The measured form of `repeatUp` asks for zero
   root and leaf budgets in the rounds and a zero root budget in the tail, which makes every seam
   free. The seams of `fri` are free, and its budget is the same in both forms.
-- **Knowledge soundness.** `ArkLib/Extensions/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean` applies
+- **Knowledge soundness.** `ArkLib/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean` applies
   `OracleVerifier.classicalKnowledgeSoundnessWithResources_of_rbrKnowledgeSoundness` to the
   measured state function with the output witness `Unit` and the output relation `True`
   (`friStraightLineMeasured`). The verifier of `fri`, with every challenge drawn uniformly, is
@@ -844,7 +844,7 @@ instruction set, with costs in `CompPoly.ArithmeticCost`.
   for free and runs the stage programs (`run_friStraightLineProgram`). Every execution path of that
   program costs at most `extractCostBound n s d d`, independent of the input and the transcript,
   because the root and step budgets are `0`.
-- **The tests.** `ArkLib/Tests/ProofSystem/Fri/Knowledge.lean` runs the composed program on
+- **The tests.** `ArkLibTest/ProofSystem/Fri/Knowledge.lean` runs the composed program on
   the `ZMod 17` fixture. On the honest words, and with the input word changed at one point, it
   returns the extraction `p₀`, charges exactly the instructions of `extractProgram`, and fits the
   budget. With a final polynomial of two coefficients the guard fails, and it returns `0` with no
