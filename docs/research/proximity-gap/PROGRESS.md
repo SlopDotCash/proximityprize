@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Half-rate Grand MCA with two Taylor charts.**
+The [two-chart determinant](mca-local-charts.md) raises the written
+first-failure floor by **111,600** to **342,471,825** at length
+$2^{30}$ for $p$ at least the BLS scalar prime, every injective
+grid and every positive width at tolerance $2^{-128}$. A weaker
+local Taylor relation makes the third derivative independent exactly
+where the original equation loses an order. All surviving index-three
+degrees through thirteen use one section. Lean checks the free
+coefficient, the summed credit and the contradiction from the local
+inequalities. The geometric inputs and production bound remain written.
+
 **2026-12-13 · Exact sampling under several common inversions.**
 For disjoint $n$-sets with $n\asymp p^\alpha$, $\alpha<1/8$,
 the [sampling theorem](paley-pole-marginals.md) preserves

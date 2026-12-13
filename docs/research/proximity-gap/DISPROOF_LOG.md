@@ -1,5 +1,17 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-13 · Either fixed Taylor chart can miss a local test
+
+In the [half-rate comparison](mca-local-charts.md#5-summing-the-estimates)
+fix $s=r=a=7$, $b=c=0$ and $e=6$. If $g\le\mu$ the normalized
+floors for the original and free charts are $3087247,-335018$.
+If $g=\mu+1$ they are $-597515,64636$ using the discriminant
+bonus. Neither choice alone clears the same sufficient inequalities
+on both inputs. The two choices concern the same determinant and can
+be selected locally. This countercheck rules out the fixed profile
+comparison only. It does not assert realizability of either numerical
+input by a global bad family. [Exact control](../../../scripts/probes/probe_mca_local_chart_checks.py)
+
 ## 2026-12-12 · A uniform shift loses four weight-eleven rows
 
 For the 722,500,000 hit test, variance $1/10000$ and a 4,000,000
