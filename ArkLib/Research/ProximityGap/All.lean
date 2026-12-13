@@ -1108,6 +1108,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyReciprocalFiber
 import ArkLib.Research.ProximityGap.Frontier.PaleyReciprocalSwap
 import ArkLib.Research.ProximityGap.Frontier.PaleyRectangularTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyRegularCut
+import ArkLib.Research.ProximityGap.Frontier.PaleyRelationDeletion
 import ArkLib.Research.ProximityGap.Frontier.PaleyRelativeWeights
 import ArkLib.Research.ProximityGap.Frontier.PaleyResidualCertificates
 import ArkLib.Research.ProximityGap.Frontier.PaleyResidueWitness
@@ -1135,6 +1136,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleySingleSizeQuadratic
 import ArkLib.Research.ProximityGap.Frontier.PaleySliceSampling
 import ArkLib.Research.ProximityGap.Frontier.PaleySparseScales
 import ArkLib.Research.ProximityGap.Frontier.PaleySpectralCore
+import ArkLib.Research.ProximityGap.Frontier.PaleySquareCover
 import ArkLib.Research.ProximityGap.Frontier.PaleySquareFibers
 import ArkLib.Research.ProximityGap.Frontier.PaleySquareProductMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupHigherMoment

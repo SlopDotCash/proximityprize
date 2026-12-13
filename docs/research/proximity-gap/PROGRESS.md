@@ -1,5 +1,36 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Signed cancellation with nonzero rank-one shifts.**
+For any two parent sets of sizes at least $p^\epsilon$, the
+[progression estimate](paley-progression-shifts.md) gives a
+written power saving for almost every generator of the squares,
+simultaneously for all nonprincipal characters, common frequencies
+and nonvanishing row and column factors. It averages over the
+progression before taking absolute values on individual edges.
+A genuine grid has unshifted bias of order $\sqrt{(\log p)/m}$
+while satisfying the stronger shifted estimate. A weaker
+power saving on the unshifted signed average remains open.
+
+**2026-12-12 · An exact intersection test for Paley discrepancy.**
+[Two fixed progressions of squares](paley-square-cover.md)
+encode the squared sign sum by an ordinary intersection size.
+A common inversion and deletion of conflicting rows give a full
+rectangle of side $p^\beta$ for any $\beta<\min(\epsilon,1/6)$
+without decreasing the absolute bias. A linear test uses a fixed comparison
+set with adjustable length. Lean checks the finite intersection
+identity and the digit lemmas. The selection is written and the
+required one-sided intersection bound remains open.
+
+**2026-12-12 · Sharp list size for noisy Paley products.**
+For a connected $d$-slot pattern with $g$ side-preserving
+automorphisms and an independent nonzero multiplier supported
+on at most $m^D$ points, the [walk proof](paley-noisy-products.md)
+gives an optimal list of $g(\lfloor D/d\rfloor+1)$ tuples with
+power-small miss probability. There is a component formula for
+disconnected graphs. Lean checks the finite deletion, pruning
+and midpoint lemmas. The sharp theorem is written. Its constants
+can be attained even with all products corrected into the squares.
+
 **2026-12-12 · Sharing an equation raises the MCA floor by one.**
 [Paired factor removal](mca-paired-removal.md) covers 342,275,873
 errors at half rate and length $2^{30}$ on any injective prime-field

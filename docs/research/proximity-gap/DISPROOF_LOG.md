@@ -27,6 +27,53 @@ of 12.5 million and 610 million gives $429929$ for this test and
 still leaves positive interpolation surpluses. Both failures concern
 the inequalities alone.
 
+## 2026-12-12 · The unshifted bias can exceed the shifted scale
+
+For a polynomial-size genuine grid, select columns all having
+the same sign sum near $\frac12\sqrt{m\log p}$. The
+[block comparison](paley-progression-shifts.md#short-blocks-of-shifts-and-a-lower-bound-at-zero)
+then has normalized excess asymptotic to $(\log p)/(8m)$ at
+zero, for every tested block and every nonzero rank-one shift.
+This excludes a transfer with the same exponent. A weaker
+fixed-power estimate would still suffice.
+
+## 2026-12-12 · Shifted cancellation can coexist with constant sign
+
+In the [shifted progression proof](paley-progression-shifts.md)
+one can also exclude the finitely many powers of a chosen
+nonsquare as short products. Switch nonsquare differences by
+that factor. The short relation test and all shifted estimates
+still hold, while the unshifted character is constant. This
+excludes a comparison based only on the bounded multiplicative
+relations. The switched array need not be an additive grid.
+
+## 2026-12-12 · Two injective multiplication maps can give maximal bias
+
+Start with $8\ell$ rows for $\ell=\lfloor(\log_2 p)/16\rfloor$.
+Pigeonhole the column sign vectors and choose a monochromatic
+$4\ell$ by $4\ell$ rectangle. The [square cover](paley-square-cover.md)
+admits a balanced inversion pole without any conflicting pairs
+at this scale. Pass to a single sign block of size at least
+$\ell$ per side. Both multiplication maps are injective, but
+the common image has twice the unbiased size. This rules out
+an argument using just the two individual product-set sizes.
+The example has logarithmic sides.
+
+## 2026-12-12 · Even sharp list sizes permit a constant sign
+
+The [noisy product theorem](paley-noisy-products.md) is sharp
+with every edge corrected into the nonzero squares. Fix a
+nonsquare and multiply only nonsquare differences by it. All
+bounded edge-multiset distinctions survive generic restriction
+and the extremal component-counting example survives as well.
+The correction is a product of separate edge choices.
+
+One cannot extend the same fixed list size to an independent
+uniform square multiplier. Each output accounts for at most
+one multiplier per proposed tuple, so covering half the inputs
+requires at least a quarter of the entire tuple domain per list.
+This leaves the specific uncorrected quadratic coefficient open.
+
 ## 2026-12-12 · Where the old primary support stops
 
 In [the earlier primary test](primary-w-half.md) with support
@@ -39,6 +86,7 @@ it is $-1175154033663660376089$. This rules out continuing with
 that test unchanged. It gives no large list. The
 [replacement support](primary-next-half.md) restores the exclusion
 at 723,050,000 agreements.
+
 ## 2026-12-12 · Unique products can have arbitrary quadratic signs
 
 **Test.** Could reconstruction of labeled edges from products
