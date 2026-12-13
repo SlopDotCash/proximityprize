@@ -1,5 +1,11 @@
 """Exact degree, rank and population checks for list-deformation-line.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from math import comb
 
 if __package__:
