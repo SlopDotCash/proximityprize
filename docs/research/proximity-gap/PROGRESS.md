@@ -1,9 +1,21 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Second-prime quarter-rate MCA floor of 536,020,001.**
+The [variance test for the surface correction](mca-quarter-variance.md)
+improves the previous floor by 70,000 errors. The largest upper
+charge is 2,145,525,669, below the second-prime budget by 1,957,979.
+The argument applies on arbitrary injective grids at the named
+parameters. The surface estimate is written and the integer checks
+are external to Lean.
+
 **2026-12-12 · A common list bound for both designated primes.**
 The [symmetric contact matrix](symmetric-all.md) gives first failure
-at least 321,553,465, 551,108,729, 710,913,725 and 821,047,424 in
-decreasing rate order. The proof bounds list sizes by the length
+at least 323,196,290, 554,802,401, 712,212,952 and 821,949,367 in
+decreasing rate order. The leading derivative coefficient of a quadratic
+is split by factor multiplicity. Its discriminants and pairwise
+intersections give separate bounds on ordinary and vertical orders.
+Six remaining profiles use site-dependent secondary orders.
+The proof bounds list sizes by the length
 on every injective grid of size $2^{30}$ in characteristic zero or
 above $2^{157}$. Lean checks the constant cofactor rank from a
 factorization. The local construction of that factorization and the
@@ -12,10 +24,11 @@ global proof are written. Two calculations check the finite inequalities.
 **2026-12-12 · Half-rate MCA fails by 369,098,752 errors on the second prime.**
 [Six degree-seven pairs](septic-half-mca.md) give 2,164,260,867 bad
 scalars, beating the budget by 16,777,219. This lowers the previous
-ceiling by 11,184,811 errors. The construction works on every smooth
-coset at every positive width. The [determinant bound](septic-substitutions.md)
+ceiling by 11,184,811 errors. [Lean verifies the failure](../../../ArkLib/Research/ProximityGap/Frontier/SepticHalfFailure.lean)
+on every smooth coset at every positive width in the second prime field.
+The [determinant bound](septic-substitutions.md)
 proves optimality for power substitutions and rational affine transforms
-of this particular sextuple. Both proofs are written, with exact checks.
+of this particular sextuple by a written proof with exact checks.
 The unrestricted first failure is still open.
 
 **2026-12-12 · Simultaneous list and MCA thresholds on 128 sites.**

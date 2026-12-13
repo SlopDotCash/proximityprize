@@ -5,7 +5,7 @@ coset of size \(2^{30}\) yields **2,164,260,867 distinct bad scalars**
 at **369,098,752 errors**. The budget is \(2^{31}\). Thus the first
 failure at half rate is at most \(11n/32\), reducing the
 [earlier ceiling](mca-two-rank-drops.md) by **11,184,811 errors**.
-This is a written bound with exact integer checks. Matching safety
+Lean proves this failure at the actual second prime. Matching safety
 remains open. Within [rational transforms of this sextuple](septic-substitutions.md)
 using power substitutions the threshold is exact.
 
@@ -128,6 +128,22 @@ coset. Additional rows may be filled with zeros.
 
 ## Reproduction
 
+The [Lean seed](../../../ArkLib/Research/ProximityGap/Frontier/SepticHalfSeed.lean)
+uses the sixteenth root obtained by raising the repository's certified
+generator to the power \(2^{26}\). It subtracts the first pair and
+uses the two coordinates \(V,U-\rho V\). The kernel directly checks
+the six pairs on the sixteen quotient sites.
+The [physical grid](../../../ArkLib/Research/ProximityGap/Frontier/SepticHalfGrid.lean)
+uses one initial interval in each fiber for the roots. It checks all
+six core sizes and the cardinality of the fresh schedule. The
+[witness proof](../../../ArkLib/Research/ProximityGap/Frontier/SepticHalfWitness.lean)
+proves the literal nonjoint agreement event, using the coarser
+\(M^2<p\) comparison to separate labels.
+The [probability theorem](../../../ArkLib/Research/ProximityGap/Frontier/SepticHalfFailure.lean)
+gives the strict failure on every smooth coset and every positive
+width in this prime field. The general field statement above uses
+the separate written argument.
+
 The [verifier](../../../scripts/probes/probe_septic_half_mca.py)
 also interpolates directly at the named prime, independently of the
 moment argument. A full 64-site control over \(\mathbb F_{65537}\)
@@ -137,4 +153,5 @@ is 2,342,012,549,131,665,411, strictly below the second named prime.
 
 ~~~sh
 python3 -B scripts/probes/probe_septic_half_mca.py
+./scripts/lake-locked.sh build ArkLib.Research.ProximityGap.Frontier.SepticHalfFailure
 ~~~
