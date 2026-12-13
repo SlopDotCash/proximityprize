@@ -68,9 +68,14 @@ _CHAR_RE = re.compile(
 # prime suffix, not a char literal opener (mirrors the ID_REST notion in
 # scripts/lean_lexer.py, ASCII-only here as the audit's keyword patterns are).
 _IDENTIFIER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_'"
-# Lean's `isIdRest` also admits `!` and `?` (`get!'`), a quoted name part may be
-# primed (`«x»'`), and Unicode letter-like names are common (`α'`).
-_NAME_CONTINUATION = frozenset(_IDENTIFIER_CHARS + "!?»")
+# Lean's `isIdRest` also admits `!` and `?` (`get!'`), and Unicode
+# letter-like names are common (`α'`). A quoted name part is a complete
+# component (`identFnAux` continues a name after `»` only at a dot), so
+# `»` does not continue a name: in `«f»'"'`, `«f»1'"'` and `«f»r"…"`, the
+# quote, digit and `r` start new tokens, mirroring `COMP` in
+# scripts/lean_lexer.py. Treating `»` as a continuation made the `'` a
+# prime suffix and left its `"` to open a phantom string.
+_NAME_CONTINUATION = frozenset(_IDENTIFIER_CHARS + "!?")
 
 
 def _continues_name(char: str) -> bool:
