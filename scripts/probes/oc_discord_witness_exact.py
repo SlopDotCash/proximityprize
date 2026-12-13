@@ -7,6 +7,12 @@ constants (no floats). Both A_5>0 and A_6<0 with both |rho| bounded away
 from 0 -> refutes any single-rank sign reduction and any correlation-threshold
 concordance gate.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import math
 
 def factor(n):
