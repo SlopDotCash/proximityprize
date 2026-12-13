@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check all residual degree allocations at 529,940,000 quarter-rate errors."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import comb
 
 from probe_quarter_core_weighted_jets import jet_rows
