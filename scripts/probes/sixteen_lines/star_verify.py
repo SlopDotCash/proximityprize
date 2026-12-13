@@ -124,7 +124,7 @@ if __name__ == "__main__":
     _out = sys.argv[1]
     _protected = {os.path.realpath(__file__),
                   os.path.realpath(Path(__file__).with_name("line_verify.py"))}
-    if (not _out or _out.endswith(os.sep) or _out.endswith(".lean")
+    if (not _out or _out.endswith(os.sep) or _out.lower().endswith(".lean")
             or os.path.islink(_out)
             or os.path.realpath(_out) in _protected
             or (os.path.lexists(_out) and (not os.path.isfile(_out)
@@ -135,5 +135,17 @@ if __name__ == "__main__":
         raise SystemExit(f"output parent directory is not writable: {_parent}")
     if os.path.lexists(_out) and not os.access(_out, os.W_OK):
         raise SystemExit(f"output file is not writable: {_out}")
-    with Path(_out).open("w") as stream:
-        generate(stream)
+    # Check the file we actually opened before truncating it. Even on a
+    # case-insensitive volume, a spelling alias must not erase a probe.
+    import stat
+    flags = os.O_WRONLY | os.O_CREAT | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        with os.fdopen(os.open(_out, flags, 0o666), "w", encoding="utf-8") as stream:
+            info = os.fstat(stream.fileno())
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                    or any(os.path.samestat(info, os.stat(path)) for path in _protected)):
+                raise SystemExit(f"refusing unsafe seed output: {_out!r}")
+            stream.truncate()
+            generate(stream)
+    except OSError as error:
+        raise SystemExit(f"cannot write seed output {_out!r}: {error}") from error

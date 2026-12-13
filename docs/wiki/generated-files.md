@@ -137,6 +137,14 @@ files with `git status --porcelain --untracked-files=all`. A plain `git diff` mi
 new paper stubs and can incorrectly pass after regeneration. Ignored local catalogs
 are intentionally excluded from this commitment check.
 
+## Running research probes
+
+Run each probe with its documented arguments. Fixed-input probes reject stray
+arguments before computing a result. The Sum-check, toy-problem and FRI extractor
+runtime checks also take no arguments. Use a plain seed file for
+`scripts/probes/sixteen_lines/star_verify.py SEED_FILE`. Keep generated reports
+separate from Lean sources and use ordinary files for outputs.
+
 ## Research evidence retention
 
 Research evidence lives in `scripts/probes/` and `docs/research/`. The root

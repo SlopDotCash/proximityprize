@@ -34,11 +34,16 @@ class StarVerifyOutput(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             link = Path(tmp) / "seed.txt"
             link.symlink_to(Path(tmp) / "elsewhere.txt")
-            for out in [str(PROBE), str(PROBE.with_name("line_verify.py")),
+            original = Path(tmp) / "source.txt"
+            original.write_text("retain")
+            alias = Path(tmp) / "alias.txt"
+            alias.hardlink_to(original)
+            for out in [str(alias), str(Path(tmp) / "Source.LEAN"), str(PROBE), str(PROBE.with_name("line_verify.py")),
                         tmp, str(link), str(Path(tmp) / "seed.lean"),
                         str(Path(tmp) / "missing" / "seed.txt")]:
                 with self.subTest(out=out):
                     self.assert_refused(out)
+            self.assertEqual(original.read_text(), "retain")
 
 
 if __name__ == "__main__":

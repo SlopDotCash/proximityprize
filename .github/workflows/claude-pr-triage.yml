@@ -197,7 +197,7 @@ jobs:
           # fall back to a direct merge; otherwise leave it labeled for a human.
           gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --auto \
             --match-head-commit "$HEAD_SHA" \
-            || gh pr merge "$PR_NUMBER" --repo "$REPO" --squash  \
+            || gh pr merge "$PR_NUMBER" --repo "$REPO" --squash \
             --match-head-commit "$HEAD_SHA" \
             || { gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label claude-approved;
                  echo "::warning::Merge blocked (checks pending/failing or settings); labeled claude-approved"; }
@@ -258,7 +258,7 @@ jobs:
             else
               gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --auto \
             --match-head-commit "$HEAD_SHA" \
-                || gh pr merge "$PR_NUMBER" --repo "$REPO" --squash  \
+                || gh pr merge "$PR_NUMBER" --repo "$REPO" --squash \
             --match-head-commit "$HEAD_SHA" \
                 || { gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label claude-approved;
                      echo "::warning::Merge blocked; labeled claude-approved"; }

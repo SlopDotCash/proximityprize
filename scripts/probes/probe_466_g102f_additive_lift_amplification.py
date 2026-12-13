@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""G102F probe: additive lift amplification on the G80Q terminal object.
+r"""G102F probe: additive lift amplification on the G80Q terminal object.
 
 Measures, per cell (n, beta):
   - rho(c) = #(H cap (H+c)) statistics over c in (H-H)\{0}: rho_max, rho_mean, top counts
