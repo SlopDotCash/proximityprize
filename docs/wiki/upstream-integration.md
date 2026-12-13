@@ -28,10 +28,30 @@ extensions have been removed. Acceptance tests
 cover the canonical schemes and check the kernel dependencies of their bounds.
 
 The other imports include NARG replay, Henselian uniqueness, GKR wiring and
-WHIR folding. The duplex compiler, table simulations, capacity bound and codec
-tests check parts of the Fiat–Shamir argument. The full adaptive security
-statement requires more than those parts. The rank-2 and rank-3 MCA results
-already have downstream owners.
+WHIR folding. The rank-2 and rank-3 MCA results already have downstream owners.
+
+### Duplex-sponge and WHIR assumptions
+
+The duplex-sponge ports from [#1687](https://github.com/Verified-zkEVM/ArkLib/pull/1687)
+through [#1692](https://github.com/Verified-zkEVM/ArkLib/pull/1692) include
+the compiler, replay, simulation, backtracking analysis and security theorems.
+The [codec](../../ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/Codec.lean)
+must carry a parser satisfying both round trips. Completeness fixes the salt,
+hash and permutation. The zero-knowledge estimates add local allowances
+along a path. The knowledge-soundness transfer requires the stated
+state-restoration premises. The [kernel check](../../ArkLib/Tests/Interactive/DuplexSpongeSecurity.lean)
+audits all four declarations. Each application must supply its own
+codec, security hypotheses and quantitative bounds.
+
+The [WHIR stage proofs](../../ArkLib/Extensions/ProofSystem/Whir/Security.lean)
+from [#1826](https://github.com/Verified-zkEVM/ArkLib/pull/1826) track the
+candidate list through commitment, sampling and folding. A protocol-level
+application still has to connect the stages and discharge their local
+assumptions. The [stage tests](../../ArkLib/Tests/ProofSystem/Whir/Security.lean)
+exercise the stage interfaces. The upstream
+[Choreo syntax](../../ArkLib/Interactive/Choreo/Notation.lean) at
+`b76e4cad78` includes prover sampling and state updates from
+[#1822](https://github.com/Verified-zkEVM/ArkLib/pull/1822).
 
 The new measure API uses `Measure.statDist` for the supremum over measurable events.
 For probability measures, Mathlib's total variation is twice that quantity. The
