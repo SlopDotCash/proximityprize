@@ -1,6 +1,6 @@
 """transfer wall census small p probe missing-argument validation.
 
-The probe requires N D [P...] but indexing sys.argv without a length check
+The probe requires N D P [P...] but indexing sys.argv without a length check
 made a missing argument die with an IndexError traceback instead of a
 usage message.
 """
@@ -16,7 +16,7 @@ PROBE = ROOT / "scripts/probes/transfer_wall_referee/census_small_p.py"
 
 class TransferWallCensusSmallPMissingArguments(unittest.TestCase):
     def test_missing_arguments_refused_with_usage(self):
-        cases = [()] + ([("1",) * 1] if 1 else [])
+        cases = [(), ("16",), ("16", "3")]
         for args in cases:
             with self.subTest(args=args):
                 result = subprocess.run(

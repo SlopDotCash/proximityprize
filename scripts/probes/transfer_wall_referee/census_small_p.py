@@ -7,8 +7,8 @@ Usage: python3 census_small_p.py N d p [p ...]
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) < 3):
-    _sys.exit("usage: census_small_p.py N D [P...]")
+if __name__ == "__main__" and (len(_sys.argv) < 4):
+    _sys.exit("usage: census_small_p.py N D P [P...]")
 
 import sys
 from itertools import combinations
