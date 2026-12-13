@@ -25,6 +25,12 @@ prime P = 2^31 - 1, so they are exact ranks over F_P only; transporting a rank o
 another characteristic (or to Q, where the integer matrix's rank is >= its rank mod P) needs its
 own argument or a characteristic-independent certificate.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import math
 import sys
 import os
