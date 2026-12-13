@@ -22,6 +22,11 @@ mirrors scripts/probes/probe_w16_tz_prize_scale.py (n = 2^30, beta = 2, 60-bit) 
 beta = 4 (120-bit).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 _MR_BASES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
 _EXTRA_BASES = tuple(range(41, 200, 4))  # deterministic extra screen bases
 _MR12_DET_LIMIT = 318665857834031151167461  # least strong pseudoprime to bases 2..37
