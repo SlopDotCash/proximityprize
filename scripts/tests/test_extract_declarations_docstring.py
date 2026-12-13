@@ -46,6 +46,26 @@ class DocstringSameLine(unittest.TestCase):
             [("foo", "def", "a /- b -/ c"), ("bar", "def", "")],
         )
 
+    def test_docstring_body_starting_with_slash_keeps_its_text(self):
+        # /--/ does not close the docstring: the body starts after /--,
+        # so the / is body text and the docstring ends at the real -/.
+        # The old scan closed it at the marker dash plus that slash and
+        # catalogued the declaration with doc "/".
+        self.assertEqual(
+            decls("/--/foo -/ def foo := 1\n"),
+            [("foo", "def", "/foo")],
+        )
+        self.assertEqual(
+            decls("/--/foo\nbar -/ def foo := 1\n"),
+            [("foo", "def", "/foo bar")],
+        )
+        # A quoted /--/ inside a docstring nests the same way: the first
+        # -/ closes only the quoted comment, not the docstring.
+        self.assertEqual(
+            decls("/-- a /--/ b -/ c -/ def foo := 1\n"),
+            [("foo", "def", "a /--/ b -/ c")],
+        )
+
     def test_docstring_on_own_line_still_attaches(self):
         self.assertEqual(
             decls("/-- doc -/\ndef foo := 1\n"),
