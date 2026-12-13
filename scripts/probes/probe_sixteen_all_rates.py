@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Verify every coordinate of the four budget-three witnesses over a quartic extension."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from math import isqrt
 
 P = 5_700_000_067
