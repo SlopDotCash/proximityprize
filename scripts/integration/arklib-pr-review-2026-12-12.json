@@ -1062,5 +1062,161 @@
         ]
       }
     ]
+  },
+  "evening_refresh": {
+    "upstream": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
+    "scope": "All 21 open heads checked by a three-way merge against the new canonical pin. Nineteen have the same head as in canonical_refresh. Conflict counts here refer to the source branches, including stacked changes, before ports to the downstream layout.",
+    "open_heads": {
+      "1807": "a981d7874c760f928f820d3d5f04e5a661fe0882",
+      "1754": "d08747917a82e2407e9d4ce0e440f59d6a3152a8",
+      "1726": "bfd82ac5d71fc1edaa50aa45331a121643e46cf0",
+      "1723": "c102eaff3e1467db85611575802b84245082e6ec",
+      "1710": "ba0efefc75cbd365054a6ca132b9feb11447ad7a",
+      "1707": "944d126b1b54adb0dc178579238b99c7209097b4",
+      "1697": "073989cad52c4e2258247c76d23bad5ffccef15d",
+      "1692": "a8bac613a8a19eacb825c1868bf01f7ea3ed20fd",
+      "1691": "323c751897bb5eeab503f8074c7b66e72cfaf390",
+      "1690": "3c8ca3ada6a7c4df5ac75a1c379795941aa1afd4",
+      "1689": "21947d7a73a4bb5d3c27719ec32305c7b5313acc",
+      "1688": "36e26915db0dd307286cc70b0051c7c262b799f8",
+      "1687": "cab46ac194b14a7bba91b5be19d27f4fbce094e4",
+      "1669": "76df632cc57ba0b2f964d8375f110d4c783c2c73",
+      "1663": "90b8b89201b26236d0c90dbd7c42ff8f258d2264",
+      "1640": "ca7691c401c304af8093cd4ffe4a1ab290702277",
+      "1622": "8ef2c226f807f556b8ab5c2c4270e052a1013f7c",
+      "1608": "8767a20a63fe6625453066b8e008684520ca3d67",
+      "1568": "80f73930af8e1db644bfee50a6762f89c52d798b",
+      "1341": "6d6bf30e8e85aabb380c41680d97e7d22b734f0a",
+      "818": "4dc5142fdcca586ae499cd9d1b1d6dd4b48c8fce"
+    },
+    "source_conflict_counts": {
+      "1710": 3,
+      "1692": 2,
+      "1691": 2,
+      "1690": 2,
+      "1689": 2,
+      "1688": 2,
+      "1687": 2,
+      "1669": 14,
+      "1341": 29,
+      "818": 3
+    },
+    "merged": [
+      {
+        "number": 1800,
+        "commit": "f3040aa0fb06d044fcaaae343c5632a775871aad",
+        "head": "eb6d1cb20b309c258c044f4677ff00ea5d5ed6bf",
+        "assessment": "The canonical affine theorems now use the floor in the persistent pair count. This supersedes the separate extension and adds the finite-sum condition for the paper's interpolation parameters."
+      },
+      {
+        "number": 1802,
+        "commit": "7512b36bf7d872a3194670ec73fcb3e8c2c596ab",
+        "title": "feat(Whir): lane codes, product encodings and linear claims (D22 PR 1)"
+      },
+      {
+        "number": 1798,
+        "commit": "97f4231eab1088c7db5629bc4379de559d2f890c",
+        "head": "946045e1989ae67098b7af365d11a1ebc95897f4",
+        "assessment": "The original RoundSpec module and its clients are retired upstream."
+      },
+      {
+        "number": 1799,
+        "commit": "76f0d3636b797e2bfa5ed70b312e6cac12c970b9",
+        "head": "d72076693cae608ba1f41372a631594138d13ef4",
+        "assessment": "Use the tree game, the AnswerTable and badKey names and the query bound in ToVCVio. The intermediate draft at 4b5598f43318752bc0ea5517748e98a65879cdf2 moved 85 existing theorem bodies across ten modules. The final revision also updates the callers and the test layout."
+      },
+      {
+        "number": 1806,
+        "commit": "92b040910da54d905995255ea24142ca9dd4d801",
+        "title": "feat(Merkle): level equations for Merkle trees, ported from leanVM"
+      },
+      {
+        "number": 1801,
+        "commit": "41519ea3bdd883025ca1e8cb02efd4c8333289ee",
+        "head": "d89e925eef7b38499c2c2ec639e5465244640058",
+        "assessment": "The three batching and Sum-check modules and their two test clients now have canonical sources, superseding the pending extension run recorded in canonical_refresh."
+      },
+      {
+        "number": 1612,
+        "commit": "d5ac89234ec349e3e6c0a55f9b9f45820a549595",
+        "head": "8e1496c1753973411d83c65c334242629a555901",
+        "assessment": "Use the canonical joint binding module and chained opening test in place of the extension."
+      },
+      {
+        "number": 1803,
+        "commit": "ba4048739b87b8f7bb630b76c36ed39665580316",
+        "title": "feat(CodingTheory): the Johnson bound for interleaved codes, ported from leanVM"
+      },
+      {
+        "number": 1804,
+        "commit": "a7c8581b03b00934b4333058acfe3461cee655c0",
+        "title": "feat(AffineCombiner): general Hensel-numerator chart bounds, ported from leanVM"
+      },
+      {
+        "number": 1805,
+        "commit": "4569d24ff59853e12cdd4c01b5eac8e620f86ddf",
+        "title": "feat(Polynomial): the two-stage Frobenius map of ring switching, ported from leanVM"
+      },
+      {
+        "number": 1808,
+        "commit": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
+        "title": "chore(CodingTheory): apply the final review notes of the leanVM ports"
+      }
+    ],
+    "updated_heads": [
+      {
+        "number": 1807,
+        "title": "feat(interactive): salting and grinding as protocol transformations",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1807",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "feat/fs-salt-grind",
+        "previous": null,
+        "head": "a981d7874c760f928f820d3d5f04e5a661fe0882",
+        "base_branch": "main",
+        "base": "4569d24ff59853e12cdd4c01b5eac8e620f86ddf",
+        "common_ancestor": "4569d24ff59853e12cdd4c01b5eac8e620f86ddf",
+        "conflicts": [],
+        "summary": "18 files changed, 3790 insertions(+), 10 deletions(-)",
+        "source_checks": {
+          "IN_PROGRESS": 1,
+          "SUCCESS": 8
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Port the thirteen new interaction modules under Extensions and the Salt, Grinding and shared Security clients under Tests. The verifier transfers round-by-round, state-restoration and Fiat–Shamir guarantees through message insertion. With T distinct fresh nonces the single-node search fails with probability (1 − δ)^T. This calculation does not prove completeness for an end-to-end grinding prover.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Interactive.Security",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.Interactive.Grinding",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.Interactive.Salt",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1622,
+        "title": "chore(kb): refresh generated files",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1622",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "automation/kb-generated",
+        "previous": "7193e86a4bafcfa28c5cd221a358624f0792b769",
+        "head": "8ef2c226f807f556b8ab5c2c4270e052a1013f7c",
+        "base_branch": "main",
+        "base": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
+        "common_ancestor": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
+        "conflicts": [],
+        "summary": "18 files changed, 61612 insertions(+), 31493 deletions(-)",
+        "source_checks": {},
+        "review": "REVIEW_REQUIRED",
+        "assessment": "The new WHIR sources cite LCH14 and Ligerito. Seed both paper pages and carry over the bibliography metadata. The other five proposed stubs already have seeded pages. Use the downstream generator for the indexes."
+      }
+    ]
   }
 }

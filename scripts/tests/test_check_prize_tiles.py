@@ -16,9 +16,26 @@ import check_prize_tiles as tiles
 SYMBOLS = 1911342284634230
 FIRST = (36, 43, 3, 4, 1, 1, 1, 57)
 PRICE = 1658000000000
+BVP = (
+    "def bvpTerm (c0 c1 c2 c3 c4 : BJHCap) (w : ℕ) : ℕ :=\n"
+    "  cdivNat (82482 * bjhMixFast c0 c1 c2 c3 c4 + 46221 * bjhMixFast c0 c1 c2 c3 (4, 4, 1)) "
+    "(13824 * w * 46221)"
+)
 
 
 class TileArithmeticTests(unittest.TestCase):
+    def test_bvp_formula_refuses_inconsistent_weights_or_denominator(self):
+        self.assertEqual(tiles.bvp_weights(BVP), (82482, 46221))
+        malformed = (
+            BVP.replace("46221", "46230", 1),
+            BVP.replace("46221", "0"),
+            BVP.replace("13824", "13825"),
+            BVP.replace("(4, 4, 1)", "(4, 4, 0)"),
+        )
+        for text in malformed:
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "bvpTerm"):
+                tiles.bvp_weights(text)
+
     def test_closed_box_bound_matches_direct_sums(self):
         for b in range(10):
             for j in range(24):
@@ -75,6 +92,7 @@ class TileArithmeticTests(unittest.TestCase):
 class TileReplayTests(unittest.TestCase):
     def test_ng_replacement_skips_layers_and_covers_every_shape(self):
         source = {
+            "Subcase2bBudgets": BVP,
             "PrimaryRow4_24000": f"abbrev symCount24000 : ℕ := {SYMBOLS}",
             "PrimaryRow4_24000_6976": "abbrev layerNeed24000_6976 : ℕ := 699449443392357312",
             "Subcase2bPers24BDefs": "def maxPersistentB24B : ℕ → ℕ\n"
@@ -108,6 +126,19 @@ def p30R3NgTiles : List Pr0Tile := [
                 [r["cost"] for r in report["tiles"]], [52425533650582, 82500435394656]
             )
             self.assertTrue(all(r["layer_lhs"] is None for r in report["tiles"]))
+            for pr, base, scale, costs in [
+                (777, 82501, 46230, [52427388259121, 82503359389458]),
+                (778, 82492, 46231, [52420583848535, 82492631486095]),
+            ]:
+                with self.subTest(pr=pr):
+                    source["Subcase2bBudgets"] = BVP.replace("82482", str(base)).replace(
+                        "46221", str(scale)
+                    )
+                    report = tiles.replay(Path("ignored"), pr)
+                    self.assertEqual(report["bvp_weights"], (base, scale))
+                    self.assertEqual([r["cost"] for r in report["tiles"]], costs)
+                    self.assertTrue(report["passed"])
+            source["Subcase2bBudgets"] = BVP
             name = "Subcase2bAncillaryDefsD"
             source[name] = source[name].replace("24, 43", "24, 42")
             self.assertEqual(tiles.main(["ignored", "--pr", "770"]), 1)

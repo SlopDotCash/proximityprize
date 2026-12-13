@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Replay the p30R3 tile checks from eight KoalaBear lower submissions.
+"""Replay the p30R3 tile checks from nine KoalaBear lower submissions.
 
 Source: https://github.com/proximity-prize/proximity-prize, commits in HEADS,
 under ProximityPrize/SubmissionLower. Jet4_Subcase2bAncillaryDefsD.lean
@@ -35,9 +35,12 @@ HEADS = {
     775: "c109298498a435096982e80ea3a7ec3e61ae45d6",
     776: "6436eca2343b0ef947e2c96f313ab9cfc086a8d7",
     777: "2507c0a1a58bb4991860ab61d94fd3c1ff9f880e",
+    778: "f8d1d8fc337763cacb742b567d6cbec2592fdf39",
 }
 Cap = tuple[int, int, int]
 Tile = tuple[int, ...]
+BvpWeights = tuple[int, int]
+INITIAL_WEIGHTS = (82482, 46221)
 FULL_CAP = (32160, 13920, 0)
 SMALL_CAP = (308, 129, 0)
 
@@ -180,15 +183,29 @@ def ceil_div(a: int, d: int) -> int:
     return (a + d - 1) // d
 
 
-def bvp_term(caps: tuple[Cap, ...], last: Cap, weight: int) -> int:
+def bvp_weights(text: str) -> BvpWeights:
+    """Check the complete expression, including the repeated denominator weight."""
+    body = " ".join(definition(text, "bvpTerm").split())
+    match = re.fullmatch(
+        r"cdivNat \(([1-9]\d*) \* bjhMixFast c0 c1 c2 c3 c4 \+ "
+        r"([1-9]\d*) \* bjhMixFast c0 c1 c2 c3 \(4, 4, 1\)\) \(13824 \* w \* \2\)",
+        body,
+    )
+    if not match:
+        raise ValueError("Unsupported bvpTerm expression")
+    return int(match[1]), int(match[2])
+
+
+def bvp_term(caps: tuple[Cap, ...], last: Cap, weight: int, rates: BvpWeights) -> int:
     """Round the combined numerator once, following bvpTerm."""
-    numerator = 82482 * mixed_volume(*caps, last) + 46221 * mixed_volume(
+    base, scale = rates
+    numerator = base * mixed_volume(*caps, last) + scale * mixed_volume(
         *caps, (4, 4, 1)
     )
-    return ceil_div(numerator, 13824 * weight * 46221)
+    return ceil_div(numerator, 13824 * weight * scale)
 
 
-def tile_cost(b: int, j: int, t: int, length: int) -> int:
+def tile_cost(b: int, j: int, t: int, length: int, rates: BvpWeights) -> int:
     """g230BvpOutCost with output and singular lengths both fixed at two."""
     pb = max(b, j)
     bf, jf = max(pb, j + 1, 5), max(j, 4)
@@ -197,7 +214,7 @@ def tile_cost(b: int, j: int, t: int, length: int) -> int:
     c2 = (max(bf, jf + 1), jf + 1, 1)
     # Ng has length one. In Np, c1 equals the output cap.
     main_weight = 2 if length == 1 else length - 1
-    main = bvp_term((c0, c1, c2, FULL_CAP), lift(pb, j, t), main_weight)
+    main = bvp_term((c0, c1, c2, FULL_CAP), lift(pb, j, t), main_weight, rates)
     if length >= 2:
         main += ceil_div(mixed_volume(c0, c1, c2, c1, c1), 13824 * max(1, length - 2))
     main += ceil_div(mixed_volume(c0, c1, c2, FULL_CAP, FULL_CAP), 13824 * length)
@@ -210,20 +227,22 @@ def tile_cost(b: int, j: int, t: int, length: int) -> int:
     merged = tuple(map(max, zip(left, right)))
     return (
         main
-        + bvp_term(singular, merged, 2)
+        + bvp_term(singular, merged, 2, rates)
         + ceil_div(mixed_volume(*singular, c0), 13824 * 2)
         + ceil_div(mixed_volume(*singular, FULL_CAP), 13824)
     )
 
 
-def check_tile(row: Tile, need: int, symbols: int, multiplier: int) -> dict:
+def check_tile(
+    row: Tile, need: int, symbols: int, multiplier: int, rates: BvpWeights = INITIAL_WEIGHTS
+) -> dict:
     """The layer inequality is strict. Equality is allowed in the cost test."""
     b, B, j, J, t, T = row[:6]
     length = row[7] if len(row) == 8 else 1
     lhs = None
     if length > 1:
         lhs = (length - 1) * symbols + layer_tail(b, j, t, symbols)
-    payment = tile_cost(B, J, T, length)
+    payment = tile_cost(B, J, T, length, rates)
     limit = (b + 7 * j) * multiplier
     return {
         "tile": row,
@@ -254,7 +273,8 @@ def replay(repo: Path, pr: int) -> dict:
         definition(read_source(repo, pr, "PrimaryRow4_24000"), "symCount24000")
     )
     need = int(definition(primary, "layerNeed24000_6976"))
-    kind = "Ng" if pr in (770, 775, 776, 777) else "Np"
+    rates = bvp_weights(read_source(repo, pr, "Subcase2bBudgets"))
+    kind = "Ng" if pr in (770, 775, 776, 777, 778) else "Np"
     rows, multiplier = parse_table(source, kind)
     persistent = definition(
         read_source(repo, pr, "Subcase2bPers24BDefs"), "maxPersistentB24B"
@@ -274,7 +294,7 @@ def replay(repo: Path, pr: int) -> dict:
             for lo, hi, jl, jh, tl, th, *_ in rows
         )
     ]
-    checks = [check_tile(row, need, symbols, multiplier) for row in rows]
+    checks = [check_tile(row, need, symbols, multiplier, rates) for row in rows]
     layer_failures = [i for i, c in enumerate(checks) if not c["layer_ok"]]
     cost_failures = [i for i, c in enumerate(checks) if not c["cost_ok"]]
     groups = [
@@ -289,6 +309,7 @@ def replay(repo: Path, pr: int) -> dict:
         "layer_need": need,
         "symbols": symbols,
         "multiplier": multiplier,
+        "bvp_weights": rates,
         "groups": groups,
         "layer_failures": layer_failures,
         "cost_failures": cost_failures,
