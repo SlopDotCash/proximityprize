@@ -91,6 +91,13 @@ const assets = new Set([...attributes("src"), ...attributes("href")].filter((val
 // export, not a verified one with "0 assets".
 if (assets.size === 0) fail("Export references no _next assets");
 for (const asset of assets) {
+  // An absolute or protocol-relative asset URL loads from that origin,
+  // not from this export: checking only the local file with the same
+  // /_next/ suffix verified a namesake the page never requests.
+  if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(asset)
+      && !asset.startsWith("https://proximityprize.pages.dev/")) {
+    fail(`External exported asset: ${asset}`);
+  }
   const local = asset.slice(asset.indexOf("/_next/") + "/_next/".length);
   if (!contained(resolve(out, "_next"), local)) fail(`Missing exported asset: ${asset}`);
 }
