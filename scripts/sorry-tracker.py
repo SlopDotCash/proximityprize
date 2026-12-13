@@ -71,6 +71,37 @@ def _import_tokens(line: str) -> list[str]:
     return [token for token in tokens if MODULE_NAME.fullmatch(token)]
 
 
+def _is_import_continuation(line: str) -> bool:
+    """Whether `line` can still be part of an import list.
+
+    Only a line whose every token is a module name can continue the list
+    (the guard the sibling import walks in check-research-boundary.py and
+    check_consolidation.py apply). A command whose head is an ordinary
+    identifier -- `register_option foo : ArkLib.Data.Nat := true`,
+    `proof_wanted theorem t : ArkLib.Data.Nat := by sorry` -- starts with
+    no NEXT_COMMAND keyword, so without this guard the walk swallowed it
+    and read the module it names as a further import, pulling that file
+    into the issue context. Comments are trivia, and a quoted component
+    may hold a space (`«a b».Foo` is one module name).
+    """
+    text = re.sub(r"/-.*?-/", " ", line.split("--", 1)[0])
+    tokens = []
+    pending = ""
+    for token in text.split():
+        if pending:
+            token = f"{pending} {token}"
+            pending = ""
+        if "«" in token and "»" not in token.rsplit("«", 1)[1]:
+            pending = token
+            continue
+        tokens.append(token)
+    if pending:
+        tokens.append(pending)
+    if tokens and tokens[0] == "all":
+        tokens = tokens[1:]
+    return all(MODULE_NAME.fullmatch(token) for token in tokens)
+
+
 # --- Helper Functions ---
 
 def check_dependencies():
@@ -171,7 +202,7 @@ def find_and_read_imports(file_content: str, repo_root: str, web_search: bool) -
             if not stripped:
                 index += 1
                 continue
-            if NEXT_COMMAND.match(stripped):
+            if NEXT_COMMAND.match(stripped) or not _is_import_continuation(stripped):
                 break
             modules.extend(_import_tokens(stripped))
             index += 1
