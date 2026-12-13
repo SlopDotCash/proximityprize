@@ -1,5 +1,10 @@
 """Exact finite check of a supported pole transfer on the nonzero field elements."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 
 if not __debug__:
