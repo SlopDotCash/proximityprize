@@ -16,6 +16,11 @@ Consequences confirmed here:
 
 Also verifies the key algebraic input: the sum over any nontrivial subgroup of F_p^* is 0 mod p.
 """
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 
 
