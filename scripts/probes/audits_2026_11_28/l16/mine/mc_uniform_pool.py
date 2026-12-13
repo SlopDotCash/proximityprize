@@ -82,8 +82,14 @@ cache = {}
 def sc(v):
     if v not in cache: cache[v] = score(v)
     return cache[v]
-random.seed(int(sys.argv[1]) if len(sys.argv) > 1 else 1)
-samples = int(sys.argv[2]) if len(sys.argv) > 2 else 100000
+if len(sys.argv) > 3:
+    sys.exit("usage: mc_uniform_pool.py [SEED [SAMPLES]]")
+try:
+    seed = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    samples = int(sys.argv[2]) if len(sys.argv) > 2 else 100000
+except ValueError:
+    sys.exit("usage: mc_uniform_pool.py [SEED [SAMPLES]]")
+random.seed(seed)
 thr = 9504
 anchors = list(range(8, M, 8))
 hits = inc = got = 0
