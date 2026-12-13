@@ -20,6 +20,11 @@ Exact integer verification of:
         exhaustively on the multiplicative subgroups mu_4 in F_13 and mu_6 in F_31.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import math
 
 
