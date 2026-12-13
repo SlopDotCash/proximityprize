@@ -752,6 +752,36 @@ end N
             raise AssertionError("uncertain command boundary did not fail closed")
 
 
+def require_json_report_outputs(output_root: Path, mapping: Path, audit: Path) -> None:
+    """Refuse --mapping/--audit paths that would clobber a Lean source.
+
+    Both are JSON reports joined onto the output root, so an absolute or
+    ``../`` path escapes it: pointing either at a Lean source (or at a
+    symlink or hard link to one) replaces that source with JSON at the
+    end of the run, and pointing both at one path loses the mapping to
+    the audit written after it. The extracted extension modules are
+    ``.lean`` by design; these two reports never are.
+    """
+    resolved_outputs = set()
+    for label, relative in (("--mapping", mapping), ("--audit", audit)):
+        target = output_root / relative
+        try:
+            resolved = target.resolve()
+            if (resolved.suffix.casefold() == ".lean"
+                    or target.is_symlink()
+                    or (resolved.exists() and (
+                        not resolved.is_file()
+                        or resolved.stat().st_nlink > 1))):
+                raise ValueError(
+                    f"{label} must be an unlinked JSON report file, "
+                    f"not {relative}")
+        except (OSError, RuntimeError) as error:
+            raise ValueError(f"cannot check {label} {relative}: {error}") from error
+        if resolved in resolved_outputs:
+            raise ValueError("--mapping and --audit must be different files")
+        resolved_outputs.add(resolved)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
@@ -773,6 +803,8 @@ def main() -> int:
         return 0
     root = args.root.resolve()
     output_root = args.output_dir.resolve() if args.output_dir else root
+    if not args.prune_exact:
+        require_json_report_outputs(output_root, args.mapping, args.audit)
     existing_mapping = (json.loads((root / args.mapping).read_text())
                         if (root / args.mapping).exists() else {})
     downstream_sha, downstream = git_sources(root, args.downstream_ref)
