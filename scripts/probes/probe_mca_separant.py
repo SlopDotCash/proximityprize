@@ -1,5 +1,10 @@
 """Regular charts and proper auxiliary cuts for mca-separant.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import probe_mca_adaptive_contact as core
 from probe_mca_higher_variation import B, cost, n
 from probe_mca_hilbert_cuts import UNITS, direct5, mixed5
