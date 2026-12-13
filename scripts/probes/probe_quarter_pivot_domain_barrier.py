@@ -23,6 +23,11 @@ Verifies:
       Check finite Johnson radius J(k) = 1 - sqrt((k-1)/n)!).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import math
 import sys
 
