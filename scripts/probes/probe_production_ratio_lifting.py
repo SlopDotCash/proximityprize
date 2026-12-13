@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Verify the integer bounds and small-field tests in production-ratio-lifting.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 from math import isqrt
 
