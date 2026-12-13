@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import html
 import re
+import string
 import subprocess
 import unicodedata
 import sys
@@ -415,8 +416,8 @@ def check_claude_symlink() -> list[str]:
 def link_destination(raw_target: str) -> str | None:
     """The destination a raw link target names, or None when it is not local.
 
-    Strips an optional title and angle brackets and unescapes parentheses;
-    the result may still carry a `?query` and `#fragment`.
+    Strips an optional title and angle brackets and unescapes ASCII punctuation.
+    The result may still carry a `?query` and `#fragment`.
     """
     target = raw_target.strip().strip("`")
     # Split an optional title ("..." / '...' / (...)) from the destination, and
@@ -430,12 +431,9 @@ def link_destination(raw_target: str) -> str | None:
         target = match[1].strip() if match[1] is not None else match[2]
     else:
         target = target.strip("<>").strip()
-    # A backslash escape in a destination names the punctuation itself.
-    target = re.sub(
-        r"\\([!\"#$%&'()*+,\-./:;<=>?@\[\\\]^_`{|}~])",
-        lambda match: {"#": "%23", "?": "%3F", "%": "%25"}.get(
-            match[1], match[1]),
-        target)
+    # CommonMark removes escapes before URL parsing. Escaped # and ?
+    # still delimit a fragment and query, and \%23 still encodes a hash.
+    target = re.sub(r"\\([" + re.escape(string.punctuation) + r"])", r"\1", target)
     # Anything with a URI scheme (https:, mailto:, tel:, urn:, ...) or a
     # protocol-relative //host destination is external, not a repository
     # path.  Only "://" and two schemes were recognized before, so a valid
