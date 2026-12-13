@@ -1091,6 +1091,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyRowSampling
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreExtension
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreSampling
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreSmaller
+import ArkLib.Research.ProximityGap.Frontier.PaleySeedCompression
 import ArkLib.Research.ProximityGap.Frontier.PaleySharedSpan
 import ArkLib.Research.ProximityGap.Frontier.PaleyShiftFactorization
 import ArkLib.Research.ProximityGap.Frontier.PaleyShiftListRecovery
@@ -1563,6 +1564,7 @@ import ArkLib.Research.ProximityGap.Frontier.ShawValueCapstone
 import ArkLib.Research.ProximityGap.Frontier.ShiftedPowerCurveCount
 import ArkLib.Research.ProximityGap.Frontier.ShiftedRankPrice
 import ArkLib.Research.ProximityGap.Frontier.ShortListExtension
+import ArkLib.Research.ProximityGap.Frontier.ShortTupleOrders
 import ArkLib.Research.ProximityGap.Frontier.ShortenedThreeHeadThreshold
 import ArkLib.Research.ProximityGap.Frontier.SiblingCensus
 import ArkLib.Research.ProximityGap.Frontier.SiblingCensusStronger

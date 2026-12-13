@@ -1,5 +1,17 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Two failed bounds on the projected coefficients
+
+At 723,060,000 agreements the original uniform spacing price in
+[the quadratic covariance calculation](short-tuples-half.md#the-range-of-a-perturbation)
+has floor $-10786$ at ordinate degree thirteen. Restricting the
+falling branch to orders it can reach gives $2968$ there.
+
+At 722,000,000 agreements the [degree-eighteen example](cubic-layers-half.md)
+meets the relaxed height, discriminant and marked evaluation inequalities
+with excess $168065832$. This defeats that particular moment test at
+the chosen threshold. It gives no actual differential factor or list.
+
 ## 2026-12-12 · One copy of the derivative saving is insufficient
 
 For the [order-two half-rate support](mca-infinity-determinant.md)
@@ -18,6 +30,14 @@ is $30396211859690088380030962622$ at 723,074,696 agreements and
 $-57625713727122304229152484396$ at 723,074,695. The same comparison
 therefore cannot extend unchanged to 723,060,000. This is a limitation
 of one choice of parameters. It gives no list violating the bound.
+## 2026-12-12 · Bounded determinant graphs and the single-edge threshold
+
+In the [divisor approach](paley-seed-compression.md) a vertex of
+degree less than four gives negative degree on a moving fiber.
+For every fixed size cutoff there are graphs with $m^{3/2-o(1)}$
+edges avoiding every such bounded witness of minimum degree four.
+This limits proofs that only use exclusion of bounded configurations.
+The polynomial-height argument uses a growing number of labels.
 
 ## 2026-12-12 · Two regular factors at the same witness
 
