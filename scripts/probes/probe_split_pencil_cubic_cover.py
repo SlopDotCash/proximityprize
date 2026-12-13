@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Compare cyclic-cover Frobenius divisibility with all six-site split pencils in F17."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import combinations
 
