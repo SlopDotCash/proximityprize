@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Named quarter-rate interpolation, cofactor rank, and split-fiber bounds."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 
 from probe_linear_contact_quotient import rank, require, upper_sqrt
