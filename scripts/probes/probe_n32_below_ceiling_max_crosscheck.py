@@ -16,6 +16,12 @@ different algorithms:
 Stdlib only, exact integer arithmetic, no floats, hard asserts.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_n32_below_ceiling_max_crosscheck.py")
+
+
 import os
 import sys
 from itertools import combinations
