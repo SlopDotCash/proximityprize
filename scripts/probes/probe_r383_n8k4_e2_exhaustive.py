@@ -7,6 +7,12 @@ branch could inherit more than eight outside rich points after puncturing to
 an eight-coordinate complement.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from itertools import combinations
 
 from probe_r383_half_radius_n8k4_exhaustive import (
