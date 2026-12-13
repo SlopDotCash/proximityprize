@@ -4,6 +4,12 @@ Run python3 -B scripts/probes/probe_triangular_three.py.  Uses only the Python s
 This check uses independent integer arithmetic.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from fractions import Fraction
 from math import prod
 
