@@ -242,6 +242,60 @@ of generators **all** the shifted tests have normalized average
 absolute value at most $p^{-\epsilon/1200}$. The exceptional set
 of generators can depend on the parents.
 
+## A stronger exponent on the full sets
+
+We can bypass the small restriction for this application.
+Take arbitrary parents $A,B$ of sizes $m,n\ge p^\epsilon$,
+which can overlap. Fix an order $t\mid(p-1)$ with
+$t\ge p^{1/2+\sigma}$, for fixed $\sigma>0$. Sample $g$
+uniformly among elements of order $t$. For any fixed
+$$
+              0<\delta<\min(\epsilon/2,\sigma/5),
+$$
+outside a fraction $O(p^{-\delta})$ of choices we have
+$J_g(A,B)\le p^{-\delta}$ simultaneously for all tests.
+For generators of the squares one can take **any**
+$\delta<\min(\epsilon/2,1/10)$ by choosing $\sigma$ just
+below $1/2$.
+
+Ignore the diagonal, of normalized mass at most $p^{-\epsilon}$.
+Let $C_g$ be the fraction of ordered choices of two rows
+and two columns, out of $m^2n^2$, with all labels distinct and
+$$
+   \frac{(u-v)(u'-v')}{(u-v')(u'-v)}
+                  \in \{g^j:|j|\le4\sqrt p\}.
+$$
+The cross-ratio is never one on distinct labels.
+The generator argument for (2), with $t$ in place of $L$,
+gives $\mathbb E_g C_g\le p^{-\sigma+o(1)}$.
+
+For any fixed parameters let $\ell_{uu'}$ count columns where
+the two values $x_{uv},x_{u'v}$ are defined and close. For
+distinct rows, any two such distinct columns give a quadruple
+counted by $C_g$. The vertex scalars cancel and the two exponents
+differ by at most $2H$. Therefore
+$$
+ \sum_{u\ne u'}\ell_{uu'}(\ell_{uu'}-1)\le m^2n^2 C_g .
+$$
+Using $\ell\le1+\sqrt{\ell(\ell-1)}$ and Cauchy–Schwarz, the
+mean over columns of the close-pair count within that column,
+divided by $m^2$, is at most
+$$
+       \frac{\sum_{u,u'}\ell_{uu'}}{m^2 n}
+              \le \frac1m+\frac1n+\sqrt{C_g}.
+$$
+Apply the interval completion estimate separately in each
+column, then use Cauchy–Schwarz over columns. This is valid
+since $2H<t$ for large $p$. Uniformly over the parameters,
+$$
+ J_g(A,B)\ll\log p\, (p^{-\epsilon/2}+ C_g^{1/4}).
+$$
+Markov gives $C_g\le p^{-\sigma+\delta+o(1)}$ outside a
+fraction $O(p^{-\delta})$. This proves the stated exponents.
+The argument also allows a different common frequency in each
+column. The example with zero shift still applies for a generator
+of the squares.
+
 ## A signed count and its exceptional parameter
 
 Fix the quadratic character and take $\theta=0$. The estimate
