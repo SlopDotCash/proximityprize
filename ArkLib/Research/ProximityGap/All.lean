@@ -775,6 +775,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSamplingCapacity
 import ArkLib.Research.ProximityGap.Frontier.McaSecantList
 import ArkLib.Research.ProximityGap.Frontier.McaSphericalCompression
 import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
+import ArkLib.Research.ProximityGap.Frontier.McaSurfaceSections
 import ArkLib.Research.ProximityGap.Frontier.McaThreeSheets
 import ArkLib.Research.ProximityGap.Frontier.McaTransverseLine
 import ArkLib.Research.ProximityGap.Frontier.McaTwoMoments
