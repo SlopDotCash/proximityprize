@@ -389,13 +389,47 @@ def in_conclusion_position(live: str, position: int) -> bool:
 # vacuous, in binder, premise and forall positions alike.
 _VACUOUS_TYPE = r"(?:False|¬\s*True|Not\s+True|Empty|PEmpty|Fin\s+0)"
 FALSE_BINDER_RE = re.compile(
-    r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*" + _VACUOUS_TYPE
-    + r"\s*[\)\}\]⦄]"
+    r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*"
+    r"(?:[^()\{\}\[\]⦃⦄→∀∃,∨↔=≠;]*[∧×]\s*)?\(?\s*" + _VACUOUS_TYPE
+    + r"\s*\)?\s*(?:[∧×][^()\{\}\[\]⦃⦄→∀∃,∨↔=≠;]*)?[\)\}\]⦄]"
 )
 _VACUOUS_TYPE_RE = re.compile(r"^\(?\s*" + _VACUOUS_TYPE + r"\s*\)?$")
-_BINDER_TYPE_RE = re.compile(
-    r"^(?:[^\s:(){}[\]⦃⦄]+\s+)*:\s*\(?\s*" + _VACUOUS_TYPE + r"\s*\)?$"
-)
+
+
+def _is_vacuous_type(text: str) -> bool:
+    """Whether a hypothesis type is uninhabited by construction.
+
+    A conjunction or product with a vacuous conjunct/factor
+    (``False ∧ True``, ``Q ∧ ¬True``, ``Empty × Nat``) is the same
+    laundering as the bare vacuous type. A top-level comma, arrow,
+    disjunction, iff or equality changes the meaning
+    (``∀ x : Empty, True ∧ False`` is true, ``False ∨ True`` is
+    inhabited), so those shapes are never judged vacuous here.
+    """
+    text = text.strip()
+    if _VACUOUS_TYPE_RE.match(text):
+        return True
+    if text.startswith("(") and text.endswith(")"):
+        depth = 0
+        for index, char in enumerate(quoted_text_mask(text)):
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+        if index == len(text) - 1:
+            return _is_vacuous_type(text[1:-1])
+    if any(top_level_positions(text, token)
+           for token in (",", "→", "∨", "↔", "=", "≠")):
+        return False
+    separators = sorted(top_level_positions(text, "∧")
+                        + top_level_positions(text, "×"))
+    if not separators:
+        return False
+    bounds = [-1, *separators, len(text)]
+    return any(_is_vacuous_type(text[bounds[i] + 1:bounds[i + 1]])
+               for i in range(len(bounds) - 1))
 
 
 def _forall_vacuous_binder(text: str) -> bool:
@@ -428,7 +462,8 @@ def _forall_vacuous_binder(text: str) -> bool:
                             break
                     index += 1
                 content = text[start + 1:index].strip()
-                if _BINDER_TYPE_RE.match(content) or _VACUOUS_TYPE_RE.match(content):
+                if (_is_vacuous_type(content.rsplit(":", 1)[-1])
+                        or _is_vacuous_type(content)):
                     return True
                 index += 1
                 continue
@@ -444,12 +479,11 @@ def _forall_vacuous_binder(text: str) -> bool:
                     break
                 index += 1
             segment = text[start:index]
-            if ":" in segment and _VACUOUS_TYPE_RE.match(
-                    segment.split(":", 1)[1].strip()):
+            if ":" in segment and _is_vacuous_type(
+                    segment.split(":", 1)[1]):
                 return True
             break
     return False
-_VACUOUS_PREMISE_RE = re.compile(r"^\(*\s*" + _VACUOUS_TYPE + r"\s*\)*$")
 
 
 def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) -> bool:
@@ -472,7 +506,7 @@ def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) 
     starts = [0] + [arrow + 1 for arrow in arrows]
     ends = arrows + [len(premises)]
     return any(
-        _VACUOUS_PREMISE_RE.match(premises[start:end].strip())
+        _is_vacuous_type(premises[start:end])
         for start, end in zip(starts, ends[:-1] if arrows else [])
     )
 
