@@ -50561,3 +50561,16 @@ contradicting the two distinct messages. The
 [matrix check](../../../scripts/probes/fourth_order_lists/multiaffine_contact.py)
 also exhibits two new null directions on allowing the square of
 the value slot. The obstruction does not cover the latter support.
+
+## 2026-12-12 · Six planar pairs exceed the generic coincidence count
+
+The planar clause of SO in the [threshold survey](surveys/2026-11-28-mca-threshold-law.md)
+predicts at most $(j-1)(D+1)-2$ in the six-to-ten-head case.
+On the sixteen-site quotient the [six degree-seven pairs](septic-half-mca.md)
+have 60 joint hits, so the excess is at least $60-16=44$, above
+$5\cdot8-2=38$. At a site with three discrepancies their distinct
+directions from the common value imply the full family is noncollinear.
+The example allows collinear triples. Its physical lift also improves
+the predicted second-prime half-rate crossing. A
+[minor calculation](septic-substitutions.md) excludes another gain
+from this sextuple by changing the power and rational affine transform.

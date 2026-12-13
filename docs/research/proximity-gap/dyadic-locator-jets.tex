@@ -1,0 +1,1010 @@
+% SPDX-License-Identifier: MIT OR Apache-2.0
+% Build from the repository root with tectonic docs/research/proximity-gap/dyadic-locator-jets.tex
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.03in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,xcolor,fancyhdr}
+\usepackage{lmodern}
+\usepackage[unicode,colorlinks=true]{hyperref}
+\definecolor{ink}{HTML}{112D42}
+\definecolor{accent}{HTML}{05665F}
+\hypersetup{linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Two and three extra agreements on dyadic Reed--Solomon grids}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink} Reed--Solomon codes on dyadic grids}
+\fancyhead[R]{\small\color{accent} Research draft}
+\fancyfoot[L]{\footnotesize\color{ink} List decoding and mutual correlated agreement}
+\fancyfoot[R]{\thepage}
+\setlength{\parskip}{.34em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Wron}{\operatorname{Wr}}
+\newcommand{\fall}[2]{(#1)_{\underline{#2}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\pow}[1]{\mathcal P_{#1}}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+{\color{accent}\small\bfseries PROXIMITY PRIZE \quad / \quad RESEARCH DRAFT \quad / \quad DECEMBER 2026}
+\par\medskip
+{\color{ink}\LARGE\bfseries Two and three extra agreements on\\[3pt] dyadic Reed--Solomon grids\par}
+\medskip
+\textbf{Abstract.}
+At two agreements beyond the dimension, the maximum list on a smooth
+grid in characteristic $p>2^{n/4}$ is smaller than the number of
+candidate supports by a factor $2^{\Omega(n^{1/7})}$.
+This holds for every centre and every positive interleaving width.
+At three extra agreements the maximum number of bad folding scalars
+has a corresponding saving $2^{\Omega(n^{1/10})}$.
+We lift only the incidence constraints on short geometric progressions.
+Orders at zero control families of low rank. In higher rank we
+expand at roots of unity of many orders. A Wronskian forces many
+independent equations in the integer exponents at a positive fraction
+of those roots. A second bound uses only one expansion point.
+The results give adjacent threshold tests on explicit budget intervals.
+The characteristic growth in the asymptotic statement excludes the
+usual 256-bit primes at length $2^{30}$.
+
+\section{Counts and thresholds}
+
+Write $n=2^\nu$, $k=n/d_0$, $d_0\in\{2,4,8,16\}$ and $d_0\mid n$.
+The domain $G$ is a coset of the subgroup of order $n$ in
+$\F_q^\times$, of characteristic $p$. A message is a polynomial of
+degree $<k$. Let $L(t)$ be the largest number of distinct messages
+agreeing with one centre on at least $t$ coordinates. In the width-$w$
+version the same $t$ or more columns must agree in all $w$ rows.
+
+For two received words $u,v$, call $\gamma\in\F_q$ bad if on a set of
+at least $t$ sites the fold $u+\gamma v$ agrees with a message and
+the two words admit no joint message pair on that set. Let $M(t)$ be
+the maximum number of distinct bad scalars. The proof also applies
+to vector words with a common scalar and column agreements.
+These are the closed-ball conventions of the prize \cite{abf}.
+
+
+\begin{theorem}[Many expansion points]\label{thm:main}
+For $c=1$ put $F_c=L$ and for $c=2$ put $F_c=M$. Write
+$t=k+c+1$. For any integer $r\ge2$ put
+\[
+  m=32r,\qquad B_0=m^{c+1},\qquad s=2^{21} B_0,\qquad
+  \ell=2^{16}sr=2^{32}m^{c+2}.
+\]
+Suppose $n\ge 8 B_0\ell$ and $p>2^{16B_0^2\ell}$. Then
+\[
+                 F_c(t)\le\binom nt 2^{-r}.
+\]
+In particular for $p>2^{n/4}$ one obtains, uniformly at the four rates
+and every positive width as $n$ tends to infinity,
+\[
+ L(k+2)\le\binom n{k+2}2^{-\Omega(n^{1/7})},\qquad
+ M(k+3)\le\binom n{k+3}2^{-\Omega(n^{1/10})}.
+\]
+\end{theorem}
+
+Given $p>2^{n/4}$ the displayed hypotheses hold once
+$n\ge 2^{38}m^{3c+4}$. For extension fields, Corollary~\ref{cor:extension} gives an alternative
+test using the degree of a primitive root over the prime field. The one-point method in
+Section~\ref{sec:one} gives a different finite test, sometimes
+stronger for moderate lengths.
+
+\begin{theorem}[One expansion point]\label{thm:finite}
+Choose an integer $R\ge2$. Use one row of the table.
+\[
+\begin{array}{lccccc}
+\toprule
+\text{Count} & t & m & c & D & K\\
+\midrule
+L & k+2 & 2R^2 & 1 & m+2 & 2^{19}\lceil m^{3/2}\rceil\\
+M & k+3 & 64R^2 & 2 & \binom{m+3}2 & 2^{19}m^2\\
+\bottomrule
+\end{array}
+\]
+Set $e=n-t$. Choose an integer $L_0$ and a power of two $N$ satisfying
+\begin{align}
+ &m\le n/128,\qquad L_0\ge 16m^2/R,\qquad N\mid n,\qquad
+ cmD(L_0-1)<N/2, \label{eq:degree}\\
+ &p>\left(D!\,2^{cmD}\right)^{N/2}.\label{eq:norm}
+\end{align}
+Put $\eta=(32K/L_0)^R$. Then the first row gives
+$L(t)\le 1+\binom nt\eta$, and the second gives $M(t)\le\binom nt\eta$.
+\end{theorem}
+
+For an integer budget $B<q$ the first failing count is the smallest
+integer $e$ at which the corresponding maximum exceeds $B$. If this
+count is positive the safe real radii in $[0,1]$ are precisely
+$[0,e/n)$. The last safe grid point is $(e-1)/n$.
+
+\begin{corollary}[Adjacent crossings]\label{cor:crossing}
+For the list row of Theorem~\ref{thm:finite} the first failure is
+$n-k-1$ whenever
+\[
+ 1+\binom n{k+2}\eta\le B<\binom n{k+1}/n.
+\]
+For the MCA row set $A=\lceil\binom n{k+2}/n\rceil$. The first failure
+is $n-k-2$ whenever
+\[
+ \binom n{k+3}\eta\le B<
+ \frac{A(q-n)}{q-n+k(A-1)}.
+\]
+Each bound uses the parameters from its own row. With the hypotheses
+of Theorem~\ref{thm:main}, replace $\eta$ by $2^{-r}$ in the
+corresponding crossing test and omit the initial one in the list test.
+\end{corollary}
+
+\begin{proof}
+For the lower constructions rescale the domain to $\mu_n$.
+Group the $h$-subsets by the constant term $a$ of their monic vanisher
+$Z_S(X)=\prod_{x\in S}(X-x)$. There are at most $n$ groups. One
+group supplies at least $\lceil\binom nh/n\rceil$ distinct polynomials
+\[
+ f_S=(X^h+a-Z_S)/X
+\]
+of degree at most $h-2$, each matching $y(x)=x^{h-1}+a/x$ on $S$.
+With $h=k+1$ this gives the strict list failure. Repeat the row at
+larger widths.
+
+With $h=k+2$ retain $A$ polynomials of degree at most $k$. For a
+point $z$ off the grid take the received pair $(y(x)/(x-z),1/(x-z))$.
+At scalar $-f_S(z)$ the divided difference $(f_S(X)-f_S(z))/(X-z)$
+has degree below $k$ and matches the fold on $S$. A polynomial of degree
+below $k$ agreeing with $1/(X-z)$ on $S$ would, on multiplying by
+$X-z$, be identically one, impossible at $z$. Over all $q-n$ choices
+of $z$ each ordered pair of different polynomials collides at most $k$
+times. Averaging the sum of squared fibre sizes and applying
+Cauchy--Schwarz gives at least the stated number of distinct scalars
+at some $z$. These constructions use the product class and the
+exterior evaluation argument \cite{product,deep}. Apply the safety
+bound one error earlier and use monotonicity.
+\end{proof}
+
+For example, if $p>2^{n/4}$, any fixed $0<\beta<1/7$ gives the
+list answer $n-k-1$ for all sufficiently large $n$ in the interval
+\[
+ P\,2^{-n^\beta}\le B<P,\qquad P=\binom n{k+1}/n.
+\]
+This includes $B=\lfloor q/2^{128}\rfloor$ when it lies in the interval.
+The MCA interval has a separate upper condition depending on $q$ and $k$.
+For instance, when $q-n\ge k(A-1)$ it contains budgets from
+$A\,2^{-n^\beta}$ up to but excluding $A/2$, for any fixed
+$0<\beta<1/10$ and sufficiently large $n$. These are restricted
+determinations. Neither interval gives the general answer for smaller
+budgets. The earlier short annihilator estimate \cite{short} gives a
+larger saving on certain centres. Here no restriction on the shortest
+annihilator occurs.
+
+\section{From the code to local conditions}\label{sec:reduce}
+
+Write $\pow d$ for polynomials of degree at most $d$ over the field in
+use. Work over its algebraic closure when convenient. Set
+$V=Z_G$. For a row $y$ put
+\[
+ \lambda_y(P)=\sum_{x\in G}\frac{y(x)P(x)}{V'(x)}
+     \quad(P\in\pow{n-k-1}).
+\]
+This kills every degree-below-$k$ message by Lagrange interpolation
+in degree $n-1$. Its kernel on rows has dimension $k$ by Vandermonde
+rank. To test agreement off $E$ of size $e$, it is necessary and
+sufficient that $\lambda_y$ annihilate $Z_E\pow{n-k-1-e}$. Indeed
+the syndromes of words supported on $E$ are independent evaluations
+on $E$, spanning exactly the annihilator of this subspace.
+
+For vector words one can pack the symbols into a single element of
+a finite extension using a basis over $\F_q$. This identifies column
+equality with equality, and message interpolation on the grid works
+componentwise. In the MCA argument the labels still belong to the
+original field.
+
+For a list member, pad its actual error set to an $e$-set $E$. For
+each actual error $x\in E$ one has
+\begin{equation}\label{eq:tight}
+ \lambda_y(Z_E)=\lambda_y(XZ_E)=0,\qquad
+ \lambda_y(Z_E/(X-x))\ne0.
+\end{equation}
+The inequality follows by subtracting the message in the syndrome sum.
+Each padded set determines at most one message by interpolation.
+
+For MCA choose one $t$-set per bad scalar. This is possible even for
+a larger witness. Interpolate the second row on $k$ sites of the
+witness, keep a site where it fails, then complete the set to size
+$t$. If the second row fit on the original witness then so would the
+first. For the complement $E$ of the chosen set we have
+\begin{equation}\label{eq:pencil}
+ (\lambda_u+\gamma\lambda_v)(Z_E\pow 2)=0,\qquad
+ \lambda_v(Z_E\pow 2)\ne0,
+\end{equation}
+where a nonzero restriction means that some value is nonzero.
+Consequently no two chosen sets are equal.
+
+Fix $e-b$ sites and absorb their vanisher into each functional. The
+remaining $b$ sites are distinct elements of a progression
+\[
+             c_0\zeta^a,\qquad 0\le a<L_0,\qquad \ord(\zeta)=N
+\]
+with $c_0\ne0$. We may rescale $X$ to set $c_0=1$. Denote the monic
+vanisher of the $b$ remaining sites by $P$. For lists we use only actual
+errors as remaining sites. On $\pow{b+1}$ a common functional kills
+$P,XP$ and is nonzero on every single deletion of $P$.
+For MCA the contracted pair acts on $\pow{b+2}$. Whenever there are
+two distinct labels it is independent by \eqref{eq:pencil}.
+Its alternating form $B=\lambda_u\wedge\lambda_v$ is nonzero, and
+\[
+ Q(f,g)=B(f,Xg)-B(Xf,g),\qquad f,g\in\pow{b+1},
+\]
+is symmetric and nonzero. Otherwise the matrix of $B$ would be constant
+on antidiagonals, hence symmetric, which is impossible in odd
+characteristic. For every candidate $Q$ vanishes on
+$\spn(P,XP)\times\spn(P,XP)$ since the two restrictions to $P\pow 2$
+are proportional. The same alternatives hold after fixing any further
+sites, with a fresh contraction of the original pair.
+
+\section{Lifting a finite family and measuring its rank}
+
+\subsection{A common lift}
+
+Take any family of candidates on the progression, with $1\le b\le m$.
+For a list record the two linear equations per candidate on an unknown
+functional. For MCA with at least two labels record the three linear
+equations per candidate on an unknown symmetric form. In both cases
+the matrix has a nonzero kernel. Replace $\zeta$ by an indeterminate
+$Y$. A row entry is an integer polynomial of degree at most
+$cb(L_0-1)$ and coefficient $\ell^1$ norm at most $2^{cb}$.
+In the quadratic case this follows by multiplying the two coefficient
+vectors and collecting symmetric entries. The number of columns is
+at most $D$ from Theorem~\ref{thm:finite}.
+
+Under \eqref{eq:degree} and \eqref{eq:norm}, every square minor
+using all columns vanishes over $\Q(Y)$.
+Indeed the determinant $F(Y)$ has degree below $N/2$ by
+\eqref{eq:degree} and coefficient norm at most $H=D!2^{cmD}$.
+If nonzero it has nonzero resultant with $Y^{N/2}+1$, irreducible
+over $\Q$ by Eisenstein after translation by one. The absolute value
+of the resultant is at most $H^{N/2}$ by evaluating on the complex
+roots. A common root after reduction forces divisibility by $p$,
+contradicting \eqref{eq:norm}. If there are fewer rows than columns
+the kernel is automatic. This procedure transfers existence of a
+nonzero solution of a linear system. The coefficients of the original
+received word need no lift.
+
+Embed $\Q(Y)$ in $\Q((T))$ by $Y=\exp(T)$. This is injective, for
+example by the distinct lowest orders of powers of $\exp(T)-1$.
+Change the site variable by $X=1+TZ$ and work with the monic locator
+\[
+ P(Z)=\prod_{i=1}^b(Z-z_i),\qquad
+ z_i=\frac{\exp(a_i T)-1}{T}\equiv a_i\bmod T.
+\]
+The span of the old $P,XP$ becomes the span of $P,ZP$ after the
+invertible change and rescaling over $\Q((T))$.
+Scale the common functional or symmetric form by a power of $T$
+so that its entries belong to $\Q[[T]]$ and its constant term is
+nonzero. The same object works for the entire family. The lift may
+lose the nonzero deletion tests or the special alternating origin of
+the quadratic form. Below we use just the vanishing equations after
+lifting. Whenever we fix a site and repeat, we return to the
+finite-field family from Section~\ref{sec:reduce}.
+
+\subsection{Counting independent constraints}
+
+Write $\fall Ar=A(A-1)\cdots(A-r+1)$, including $\fall A0=1$.
+We use this elementary form of the isolated-root bound. For $u$
+polynomials of degree at most $D'$ in $u$ variables over $\mathbb C$,
+there are at most $(D'+1)^u$ common zeros with nonsingular Jacobian.
+Indeed, add $\epsilon X_i^{D'+1}$ to equation $i$. Any finite selection
+of nonsingular zeros persists in pairwise disjoint neighbourhoods for
+small nonzero $\epsilon$ by the implicit function theorem. The deformed
+quotient is spanned by monomials of individual degrees at most $D'$,
+by reduction of total degree. Distinct zeros give independent
+evaluation maps by interpolation. This proves the claim even if other
+components are positive dimensional.
+
+Consequently on an alphabet of $A$ exponents, ordered distinct
+$b$-tuples where a fixed polynomial system of degree $\le D'$ vanishes
+and has Jacobian rank at least $u$ number at most
+\begin{equation}\label{eq:count}
+ \binom bu(D'+1)^u\fall A{b-u}.
+\end{equation}
+Choose $u$ independent columns and fix the remaining coordinates.
+Generic constant linear combinations give $u$ equations retaining
+rank at all the finitely many qualifying tuples simultaneously.
+Each tuple excludes a proper determinant zero set, and a finite union
+of such sets cannot cover the coefficient space.
+
+
+\section{Many expansion points}\label{sec:many}
+
+Use the parameters of Theorem~\ref{thm:main}. Take $L_0=\ell$ and
+let $N$ be the least power of two strictly above $4B_0(\ell-1)$.
+Then $N\le8B_0\ell\le n$, hence $N\mid n$. With $b=m$ free sites
+the number $D$ of columns is $m+2$ for lists, $\binom{m+3}2$ for
+MCA. Thus $cmD\le2B_0$ and $D\log_2D\le B_0$ for $m\ge64$.
+The preceding lift applies since
+$(N/2)\log_2(D!2^{cmD})\le12B_0^2\ell$.
+
+\subsection{Retaining information at every selected site}
+
+Write $x_i=Y^{a_i}$, $P=\prod_i(X-x_i)$, $P_i=P/(X-x_i)$.
+First consider the equations over the original finite field, so
+$Y=\zeta$. The selection in the list case consists of genuine errors.
+In the MCA case we will discard at most one genuine error from the
+pool available for selection for each padded support.
+All expressions below scale by nonzero constants under a rescaling of
+the coordinate, with the subspaces of tests transformed accordingly.
+
+For lists, differentiate the two equations in the roots $x_i$ and
+multiply the derivatives by $x_i$. This gives
+\[
+   g_{0i}=-x_i\lambda(P_i),\qquad g_{1i}=x_i g_{0i}
+\]
+at a solution. Both entries are nonzero by \eqref{eq:tight}.
+For the quadratic case take the three equations
+$Q(P,P)/2,Q(P,XP),Q(XP,XP)/2$. Write $U=Q(P,-)$ and
+$V_1=Q(XP,-)$. The analogous entries are
+\begin{align*}
+  g_{0i}&=-x_i U(P_i),\\
+  g_{1i}&=-x_i\big(V_1(P_i)+x_i U(P_i)\big),\\
+  g_{2i}&=-x_i^2 V_1(P_i),\qquad
+  g_{2i}-x_i g_{1i}+x_i^2 g_{0i}=0 .
+\end{align*}
+These identities use $XP_i=P+x_i P_i$.
+
+Here is why an MCA column is nonzero with at most one exception.
+Use $B=(\lambda_u+\gamma\lambda_v)\wedge\lambda_v$ and write
+$\lambda=\lambda_u+\gamma\lambda_v$ after contraction. Then
+\begin{align*}
+ U(P_i)&=\lambda(P_i)
+       \big(\lambda_v(XP)-x_i\lambda_v(P)\big),\\
+ V_1(P_i)&=\lambda(P_i)
+       \big(\lambda_v(X^2P)-x_i\lambda_v(XP)\big).
+\end{align*}
+The first factor is nonzero at a genuine error. The two parentheses
+are affine in the site, and at least one is a nonzero polynomial by
+\eqref{eq:pencil}. Importantly, the three quantities in them are just
+the tests on the \emph{whole} padded support before contraction.
+Their common exceptional site, if any, can therefore be dropped before
+choosing the progression and the $m$ free sites.
+
+For each tuple and each site choose one nonzero gradient entry.
+This gives a linear inequation on the kernel vector in the lift,
+where the quadratic case uses the entries of the symmetric form as
+unknowns. The rank over $\Q(Y)$ of the equation matrix equals its
+rank at $\zeta$. The same minor argument applies at every size, and
+a minor nonzero at $\zeta$ is certainly a nonzero polynomial.
+Appending any one chosen gradient row increases the rank at $\zeta$,
+so it increases the rank over $\Q(Y)$ as well. If the original rank
+is $d$, solve against a nonsingular $d$-minor, multiplying through
+by its determinant. The resulting kernel basis consists of polynomial
+vectors of degrees at most $cm d(\ell-1)$ by Cramer's rule, also
+when $d=0$. A generic rational linear combination avoids all the
+finitely many forbidden hyperplanes. With this single lift, all
+$g_{li}$ are polynomials in $Y$ of degrees at most
+\[
+                     D_* = 2B_0\ell
+\]
+since $d+1\le D$. The equations and the displayed gradient identities
+hold as polynomial identities, and no selected column is identically
+zero. We need no estimate of the size of the coefficients of the lift.
+
+\subsection{Small span forces a short list of possible exponents}
+
+For an individual tuple, take the rational linear span of
+$\{g_{li}:1\le i\le m\}$ separately for each $l$. First suppose
+all $c+1$ dimensions are less than $2r$. Each space has fewer than
+$2r$ different orders at $Y=0$ among its nonzero elements. Vectors
+of distinct orders are linearly independent.
+
+In each nonzero column the minimum order among the nonzero terms of
+the gradient identity must occur at least twice. Thus $a_i$ is a
+difference of two of these orders, possibly divided by two, with
+the sign determined by the two positions. For each space record its
+orders as an increasing list padded to $2r$ with a special symbol.
+There are at most $(D_*+2)^{2r(c+1)}$ such records in total. Each
+record allows at most $12r^2$ choices per coordinate, counting all
+pairs of positions. This bounds the number of ordered tuples by
+\begin{equation}\label{eq:smallspan}
+             (D_*+2)^{2r(c+1)}(12r^2)^m .
+\end{equation}
+The record can depend on the tuple. The count has paid for every
+possible record.
+
+\subsection{Large span forces independent constraints}
+
+In the remaining tuples, choose $2r$ independent polynomials in a
+single family of gradients. Their ordinary Wronskian with respect
+to $Y$ is nonzero of degree at most $2rD_*$. Indeed one can take
+constant combinations to give distinct starting orders, whose
+initial Wronskian coefficient is a nonzero Vandermonde times the
+initial coefficients. This instance is also the one-block case
+of the determinant calculation in Section~\ref{sec:one}.
+
+Put $J=4r$ and consider the set $\mathcal Z$ of complex roots of
+unity of orders at most $s$. It has at least $s^2/8$ elements.
+Among ordered pairs in $[1,s]^2$, at most
+$s^2\sum_{d\ge2}1/d^2\le 3s^2/4$ share a prime factor, using the
+integral bound after the term $1/4$. At least half the coprime
+pairs are in the triangle with numerator at most denominator,
+and the corresponding fractions are distinct modulo one.
+
+Call $\xi\in\mathcal Z$ good for the tuple when the chosen polynomials
+modulo $(Y-\xi)^J$ have rank at least $r$. At a bad point at least
+$r+1$ independent combinations vanish to order $J$. Make these
+combinations part of a basis. The Wronskian has order at least
+\[
+             (r+1)J-\binom{2r}2>2r^2
+\]
+by the cost of differentiation. Thus the number of bad points is at most
+$D_*/r=2B_0\ell/r=s^2/16$. At least half the points are good for
+\emph{each} large-span tuple.
+
+Fix $\xi$ of order $h\le s$. Substitute $Y=\xi e^T$ in the common
+equations. With residue $b_i=a_i\bmod h$ fixed, write the root as
+$\xi^{b_i}e^{a_iT}$, treating $a_i$ as a variable in this expression.
+The coefficients through $T^J$ are polynomial equations of degree at
+most $J$ in the exponents. Differentiating at the tuple with respect
+to exponent $i$ gives the coefficients of $Tg_{li}(\xi e^T)$.
+The common lift only depends on $Y$ and stays fixed in this
+differentiation. Since $\xi e^T-\xi$ starts in order one, substitution
+preserves rank of the length-$J$ jets. Consequently the Jacobian of
+the equations through $T^J$ has rank at least $r$ at every tuple
+for which $\xi$ is good.
+
+Fix an alphabet of $A$ allowed exponents in the progression.
+In \eqref{eq:count}, fix the $m-r$ other exponents first. Only the
+$r$ remaining residues then need to be specified. For this $\xi$,
+the number of tuples it certifies is at most
+\[
+ \binom mr h^r(J+1)^r\fall A{m-r}
+ \le (96\cdot5sr)^r\fall A{m-r}
+ \le (\ell/128)^r\fall A{m-r}.
+\]
+Summing and dividing by $|\mathcal Z|/2$ costs a factor of two.
+No independence between the chosen point and the tuple was assumed.
+
+\subsection{Local and global conclusions}
+
+Together the two cases give at most
+\begin{equation}\label{eq:localstrong}
+                    (\ell/64)^r\fall A{m-r}
+\end{equation}
+ordered tuples. Indeed for $A\le\ell/64$ the trivial count suffices.
+For larger $A$ the right side is at least $(\ell/128)^m$.
+Use $D_*+2\le\ell^2$ and $12r^2\le m^2/64\le
+\ell^{2/(c+2)}/64$ in \eqref{eq:smallspan}.
+The ratio to $(\ell/128)^m$ is at most
+\[
+   2^m\ell^{4r(c+1)+2m/(c+2)-m}\le 2^{32r}\ell^{-8r/3}<1/2.
+\]
+The large-span count uses at most $2^{1-r}\le1/2$ of the allowance.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For every member choose its message and all its true hits.
+For MCA first choose one witnessing message for each label.
+There are at most $n$ members with fewer than $n/8$ errors.
+For lists even two would contradict minimum distance. For MCA
+any three such folds agree with their messages on a common set
+of at least $k$ sites. The first two messages determine an affine
+pair of polynomials in the label. Interpolating on that common set
+puts the third message on the same affine pair. If all are on
+one pair, each needs a discrepancy with the pair on its own hit
+set by badness. A discrepancy site works for just one label, giving
+the bound. The cases of at most two labels are immediate.
+
+Set $e=n-t$ and take a remaining member with $a\ge n/8$ actual
+errors. There are at least $\binom{n-a}k/\binom tk$ eligible
+$t$-subsets of its hits. Each $k$-subset extends to one, using the
+extra discrepancy site in the MCA case. Use their complements as
+paddings. Different members cannot give the same padded set.
+For each padding count ordered selections of $m$ genuine errors
+in each of the $n$ multiplicative shifts of the progression.
+Drop the possible exceptional site in the MCA case. Every eligible
+site belongs to $\ell$ shifts. Convexity of $(x-m)_+^m$ gives at
+least $n((a-1)\ell/n-m)^m$ selections per padding.
+
+For $j=e-a$ the number of paddings is at least $(17/16)^j$, by
+the product formula for $\binom{t+j}k/\binom tk$.
+Also $a-1-mn/\ell\ge n/16$ and
+\[
+ \left(\frac{(e-1)\ell/n-m}{(a-1)\ell/n-m}\right)^m
+ \le \exp(16mj/n)\le(17/16)^j .
+\]
+Thus each member contributes at least $n((e-1)\ell/n-m)^m$.
+
+For each shift and each fixed core of $e-m$ sites use
+\eqref{eq:localstrong} on the remaining alphabet. Summing its
+falling factorial by choosing $m-r$ ordered sites before the core
+gives an upper count
+\[
+                n(\ell/64)^r\fall{\ell}{m-r}
+                    \binom{n-m+r}{e-m}.
+\]
+As $\fall em/\fall nm\le(e/n)^m$ and $n-e\ge n/16$, the ratio of
+the last binomial to $\binom ne$ is at most $(e/n)^m16^r$.
+Dividing by the lower count, the number of remaining members is
+at most
+\[
+ \binom nt\,4^{-r}\left(1-\frac4n-\frac{4m}{\ell}\right)^{-m}
+ \le 2\binom nt\,4^{-r}\le\binom nt\,2^{-r-1}.
+\]
+The parenthesis estimate follows from $e\ge n/4$ and
+$8m/n+8m^2/\ell\le1/2$. Finally
+$\binom nt\ge\binom n{r+1}\ge(n/(r+1))^{r+1}\ge n2^{r+1}$
+since $n\ge16(r+1)$ and $r\ge2$. This absorbs the $n$ small-error
+exceptions and proves the finite result. Take
+$r=\lfloor (n/2^{38})^{1/(3c+4)}/32\rfloor$ for the asymptotic claim.
+\end{proof}
+
+
+\subsection{Extension fields and the degree of a primitive root}
+
+\begin{corollary}\label{cor:extension}
+Keep $c,r,m,B_0,\ell$ as in Theorem~\ref{thm:main}, and put
+$f=\operatorname{ord}_n(p)$. The same bound
+$F_c(k+c+1)\le\binom{n}{k+c+1}2^{-r}$ holds under the alternative test
+\[
+               \min\{p,f\}>2B_0\ell .
+\]
+In particular the exponent of the saving in this regime can be
+$\Omega(\min(p,f)^{1/(2c+3)})$ as the minimum tends to infinity.
+\end{corollary}
+
+\begin{proof}
+Use $N=n$ and a primitive $n$th root $\zeta$. Its degree over the prime
+field is $f$ since $p^f$ is the first power of $p$ with
+$\zeta^{p^f}=\zeta$. After extracting the coset scale, all matrix rows
+in the lift have coefficients over the prime field, independently of
+the field of definition of the original centre. Every minor used in
+the rank comparison has degree at most $2B_0(\ell-1)<f$. It vanishes
+at $\zeta$ exactly when it vanishes identically in $\F_p[Y]$. Thus
+perform the same linear lift with indeterminate $Y$ over the algebraic
+closure of $\F_p$.
+
+The Wronskian proof applies over this field. Each polynomial in the
+determinant has degree at most $D_*<p$, so distinct starting orders
+remain distinct in the initial Vandermonde. The determinant itself
+can have degree above $p$. Differentiation still lowers any order by
+at most one. All roots of unity used for expansion have orders at most
+$s<p$, and $1,\ldots,J$ are invertible for the exponential truncated
+through $T^J$. In particular differentiation of the polynomial in the
+variable exponent is legitimate through order $J$. The integer
+exponents are distinct in the field because $\ell<p$. The count in
+\eqref{eq:smallspan} compares integer orders and is unchanged.
+
+For clarity, the isolated-root argument in \eqref{eq:count} works
+here as well. Perturb by a formal parameter $\epsilon$. Every
+nonsingular zero lifts uniquely to a power series solution since,
+at each positive order, its new coefficient solves a linear system
+with the original invertible Jacobian. Distinct constant terms give
+distinct points over the Laurent series field. The same monomial
+dimension bound then applies. Finally $n\ge f>2B_0\ell$ suffices
+for all inequalities in the global count. The exponent follows
+by using $2B_0\ell=2^{33}m^{2c+3}$.
+\end{proof}
+
+\section{One expansion point}\label{sec:one}
+
+We now prove Theorem~\ref{thm:finite}. This version uses only one
+point of expansion, with a low-order rank test that can be useful
+even at lengths for which Theorem~\ref{thm:main} is vacuous.
+It needs only the vanishing equations of the common lift. This
+requires extra care in the singular case of the quadratic test.
+\subsection{A Wronskian estimate}
+
+For a series, its order is its first nonzero power of $T$, with
+order $+\infty$ for zero. Jets of length $J$ retain powers $0$ to
+$J-1$. We take all derivatives with respect to the exponent variables
+$a_i$ while keeping the common lifted equations fixed.
+
+\begin{lemma}\label{lem:wr}
+Let $a_i$ be distinct rational numbers. For $0\le l<j$ let $u_{li}$
+be jets of length $J$ over $\Q$. For each $l$, assume the jets as $i$
+varies span a space of dimension $d_l\le R-1$. Suppose
+\[
+       \sum_{l=0}^{j-1} e^{l a_i T}u_{li}=0\pmod {T^J}
+               \quad\text{for every } i.
+\]
+If $J\ge D_0+\binom{j(R-1)}2$, at most
+$\sum_{l<l'}d_l d_{l'}\le\binom j2(R-1)^2$ indices have some
+$u_{li}$ of order below $D_0$.
+\end{lemma}
+
+\begin{proof}
+In each space choose an echelon basis of polynomial representatives
+$f_{lh}$ with distinct starting orders $h$ within that space.
+Write $d=\sum_l d_l$, $H_0=\sum_{l,h}h$, and
+$E=\sum_{l<l'}d_ld_{l'}$. The empty case is immediate.
+Form the Wronskian of the $d$ functions $e^{lAT} f_{lh}(T)$ with a
+formal parameter $A$, stripping off the exponential of each column.
+Its entries in row $i=0,\ldots,d-1$ are
+$(\partial_T+lA)^i f_{lh}$. Its degree in $A$ is at most $E$.
+In fact, expanding columns in derivatives of $f_{lh}$, equal derivative
+orders in the same block give proportional coefficient columns. Thus
+block $l$ must spend at least $\binom{d_l}2$ derivative orders. At
+equality the orders are $0,\ldots,d_l-1$ in each block, giving leading
+coefficient
+\[
+ C\prod_l\Wron(f_{lh}:h),\qquad
+ C=\det\left[\binom i u l^{i-u}\right]_{0\le i<d,\ (l,0\le u<d_l)}
+ \ne 0
+\]
+up to sign, with entries zero for $u>i$. This determinant is the
+transpose of interpolation with prescribed Taylor coefficients at
+distinct integers $l$. A polynomial of degree $<d$ in its kernel is
+divisible by a product of degree $d$.
+Each block Wronskian has order $\sum_h h-\binom{d_l}2$ since its
+initial determinant is a Vandermonde in the distinct $h$ times the
+initial coefficients. In particular some coefficient of $T^v$ for
+$v\le H_0$ is a nonzero polynomial in $A$ of degree at most $E$.
+
+At an index in the assertion, the dependence modulo $T^J$ uses a basis
+column of starting order $h<D_0$ with nonzero coefficient. Specialize
+$A=a_i$ and replace that column of the unstripped Wronskian by the
+combination. The determinant changes by a nonzero scalar. Its order
+is at least $H_0-h+J-\binom d2>H_0$, by expanding along permutations
+and counting derivatives. Stripping the exponentials changes no order.
+Hence every such $a_i$ is a root of the fixed nonzero polynomial.
+\end{proof}
+
+\section{Two consecutive linear tests}\label{sec:linear}
+
+Let $\lambda$ be a functional on $\pow{b+1}$ over $\Q[[T]]$,
+nonzero modulo $T$. Suppose
+\[
+             \lambda(P)=\lambda(ZP)=0 \pmod {T^{J_2}},
+             \qquad J_2=2R^2 .
+\]
+All scalar coefficients of the tests through order $J_2-1$ are
+polynomials in the $a_i$ of degree at most $b+J_2-1$. This follows
+by expanding $z_i=\sum_{j\ge0}a_i^{j+1}T^j/(j+1)!$.
+For $P_i=P/(Z-z_i)$, put $w_i=-e^{a_iT}\lambda(P_i)$.
+The gradient entries of the two tests are $w_i,z_iw_i$ since
+$ZP_i=P+z_iP_i$. Thus the jets of $w_i$ and $e^{a_iT}w_i=w_i+Tz_iw_i$
+each span spaces of dimension at most the rank of the combined
+Jacobian. If this rank is below $R$, Lemma~\ref{lem:wr} with $j=2$
+and $D_0=1$ gives at most $(R-1)^2$ nonzero $w_i(0)$.
+
+Modulo $T$, the functional $\lambda_0$ kills
+$P_0=\prod_i(Z-a_i)$ and $ZP_0$. Thus it is a sum of evaluations at
+the $a_i$, with weights determined by the values on $P_i\bmod T$.
+Its support is nonempty. If $2(R-1)^2\le b+2$ all such sparse
+representations of this fixed functional coincide by Vandermonde
+independence on the union. Thus either \eqref{eq:count} applies with
+$u=R$, or every low-rank tuple contains one common fixed site.
+This reasoning only needs the indicated finite jet vanishing.
+
+\section{Three quadratic tests}\label{sec:quadratic}
+
+Here $m=64R^2$, $m-R+1\le b\le m$, and $Q$ is the lifted
+symmetric form. The equations are
+\[
+ Q(P,P)=Q(P,ZP)=Q(ZP,ZP)=0 .
+\]
+Use $J_3=7R^2$ coefficients, of total degrees at most $2b+J_3-1$.
+Put $U=Q(P,-)$, $V_1=Q(ZP,-)$, and $d_i=-e^{a_iT}$.
+After dividing the first and third equations by two, the three
+gradient entries in position $i$ are
+\[
+ A_i=d_iU(P_i),\quad
+ B_i=d_i(V_1(P_i)+z_iU(P_i)),\quad
+ C_i=d_i z_iV_1(P_i).
+\]
+They satisfy
+\[
+ (A_i+TB_i+T^2C_i)+e^{a_iT}(-2A_i-TB_i)+e^{2a_iT}A_i=0 .
+\]
+If the Jacobian of the jets has rank below $R$, each of the three
+families of coefficient jets here spans a space of dimension below
+$R$. Indeed each family is obtained by applying a fixed linear map
+to the columns of the combined Jacobian.
+
+If $U,V_1$ both vanish modulo $T^{J_2}$, choose a fixed input $g$
+with $Q(g,-)$ nonzero modulo $T$. The linear tests of
+Section~\ref{sec:linear} apply. Otherwise let $j<J_2$ be the first
+order at which $U$ or $V_1$ is nonzero. The two leading rows $U_j,V_{1,j}$
+annihilate $P_0,ZP_0$, by taking coefficients in the three equations.
+They are therefore sums of evaluations on the tuple. Let $S$ be
+the union of their supports, $s=|S|$. At each site of $S$, either
+$A_i$ has order $j$ or $B_i$ does. In the latter case $A_i$ may
+have higher order, but the last two exponential coefficients together
+detect the site by order $j+1$. Since
+$J_3\ge J_2+1+\binom{3(R-1)}2$, Lemma~\ref{lem:wr} gives
+\begin{equation}\label{eq:support}
+                  1\le s\le s_* =3(R-1)^2 .
+\end{equation}
+The following steps deal with the fact that the two leading rows
+can vary with the tuple.
+
+\subsection{A fixed flag of subspaces}
+
+Work in the monomial basis and write the matrix of the map
+$f\mapsto Q(f,-)$ as
+\[
+       B(T)\diag(T^{h_l})C(T),
+\]
+with $B,C$ invertible over $\Q[[T]]$, exponents nonnegative and
+$T^\infty=0$. To see this, take an entry of least order, divide by
+its unit, use row and column operations to clear its column and row,
+and repeat. Let $W_j$ be the span of the columns of $B(0)$ with
+$h_l\le j$. These spaces are nested. If $Q(f,-)$ has no term below
+order $j$, its coefficient at $j$ belongs to $W_j$. Its coordinates
+in columns with $h_l=j$ equal the corresponding entries of $C(0)f_0$,
+and all entries of $C(0)f_0$ with $h_l<j$ vanish. These claims follow
+on applying $B(T)^{-1}$.
+
+For a given $s$, first consider tuples with $\dim W_j\ge4(s+R)$.
+Take the earliest index $j_0$ at which this dimension is reached.
+It is independent of the tuple. At order $j_0$ the row $U$ is zero
+or supported on $S$. Hence the projection of $C(0)P_0$ onto the
+$\dim W_{j_0}$ coordinates of exponent at most $j_0$ belongs to a
+fixed space of dimension at most $s$ once the sites of $S$ are
+fixed. This imposes at least $\dim W_{j_0}-s$ linear conditions on
+$\pow{b+1}$. Restricting to monic degree $b$ polynomials containing
+the $s$ roots costs at most $s+2$ conditions. At least $u=s+R$
+independent conditions remain, since $4(s+R)-2s-2\ge u$.
+
+Choose the $s$ positions and their exponents. On the remaining
+$b-s$ distinct roots the coefficient map for the remaining monic
+factor has full rank. Its derivatives are independent by evaluation
+at these roots. In fact an affine subspace of monic polynomials of
+degree $d$ and codimension at least $u$ gives at most
+$d^u\fall A{d-u}$ ordered root tuples on an alphabet of size $A$.
+To check this, for each solution the differences in its affine space
+have degree $<d$. Evaluations on the $d$ distinct roots are injective
+on that difference space. Select $d-u$ of them retaining injectivity.
+After choosing their positions and values at most one polynomial
+remains, with at most $u!$ orders of the missing roots.
+The total in the case at hand, for each $s$, is at most
+\begin{equation}\label{eq:large}
+       \binom bs m^u\fall A{b-u}\le (m^2)^u\fall A{b-u}.
+\end{equation}
+
+\subsection{Sparse evaluations in a fixed space}
+
+It remains to handle $\dim W_j<4(s+R)$. If $s<2R$, both rows
+belong to a fixed space of dimension at most $12R$, the largest
+$W_j$ below that cutoff. In this space choose a basis of the span
+of its vectors supported on at most $2R$ alphabet sites, made of
+such vectors. Their supports use at most $24R^2$ sites. Every
+representation of a nonzero vector on at most $2R$ sites stays in
+this union, by independence of at most $24R^2+2R\le b+2$
+evaluations. Hence these tuples all meet a fixed set of at most
+$24R^2$ sites.
+
+For $2R\le s\le s_*$ take $W$ the largest space in the flag of
+dimension at most $12R^2$. It contains $W_j$ since
+$4(s_*+R)\le12R^2$. For a set $S$ of exponent values put
+\[
+  J(S)=\spn\{\ev_x,\ev'_x:x\in S\}\subseteq\pow{b+1}^* .
+\]
+Here $\ev'_x(f)=f'(x)$. Call $S$ heavy if
+$\dim(W\cap J(S))\ge |S|/2$.
+Take a maximal disjoint collection of heavy sets of sizes between
+$2R$ and $s_*$. Its union has at most $24R^2$ sites.
+Otherwise at the first excess it would have at most
+$24R^2+s_*$ sites. Twice this number is at most $b+2$, so the
+value and first derivative functionals on the union are independent
+by polynomial interpolation with double roots. The intersections
+would contribute more than $12R^2$ independent dimensions to $W$.
+Every heavy set under consideration therefore meets this fixed union.
+
+\subsection{Counting the remaining supports}
+
+Write $g(x)$ for the image of $\ev_x$ modulo $W$, in fixed coordinates.
+Its entries have degrees at most $b+1$. Some linear combination of
+$U_j,V_{1,j}$ uses all positions of $S$ with nonzero weights, since
+the coefficient field is infinite. Thus
+\[
+ \sum_{i\in S} c_i g(a_i)=0,\quad c_i\ne0,\qquad
+ \rank[\,g(a_i),g'(a_i):i\in S\,]>3s/2 .
+\]
+Here we also denote by $S$ the corresponding positions. The rank
+inequality is exactly the nonheavy condition using $2s\le b+2$.
+Let $l$ be the rank of the $g(a_i)$ alone. Choose basis columns
+among them and regard their $l$ coefficients as unknowns. Choose
+the other coefficients generically, once for all tuples with this
+basis. There is a unique completion at each tuple, and every completed
+coefficient is nonzero for a generic choice, by existence of a
+full-support relation. In the derivative columns $c_i g'(a_i)$ we can
+select $v=\lceil s/2\rceil$ independent columns modulo the basis.
+Fix all exponents except those $v$. In these $v$ variables and the
+$l$ unknown coefficients the equations have rank $v+l$.
+
+For these fixed choices the number of solutions needed is at most
+$2^{v+l}(b+2)^v$. Indeed take generic combinations as in
+\eqref{eq:count} and substitute $c_i=c_i^0+y_i^{b+2}$ in the
+unknown coefficients, choosing $c_i^0$ away from all the finitely
+many target values. Each selected solution lifts to $(b+2)^l$
+nonsingular solutions. The new degrees are at most $2b+3$, so the
+isolated-root bound gives the assertion. Counting choices of supports,
+basis columns and derivative columns now gives at most
+\begin{align}
+ \binom bs 2^s \binom sv 2^{s+v}(b+2)^v\fall A{b-v}
+ &\le (2^{16}m^2)^v\fall A{b-v}. \label{eq:light}
+\end{align}
+Indeed $\binom bs\le(3m/s)^s\le(12\sqrt m)^s$,
+$s\le 2v$ and $b+2\le2m$. There is no factor for the index $j$,
+since the single space $W$ works for every such index.
+
+\section{The local count and its global cost}
+
+\begin{lemma}\label{lem:local}
+Let $A$ be the number of allowed exponents in any subset of the
+progression. With $b=m$ the number of ordered distinct tuples
+from Section~\ref{sec:reduce} is at most
+\[
+                    K^R\fall A{m-R}.
+\]
+\end{lemma}
+
+\begin{proof}
+For $A<m$ the count is zero, and for $m\le A\le K$ the full
+falling factorial suffices. For $A>K$ put $\Gamma=K/8$ and
+recurse on fixing one site at a time. At stage $b=m-R+r$,
+$0\le r\le R$, keep the same original alphabet, excluding repeated
+sites in the counted tuples. We prove the bound
+$16\Gamma^r\fall A{b-r}$. It is immediate for $r=0$.
+In MCA a single remaining support contributes at most $b!$ orders,
+already bounded by $\Gamma^r\fall A{b-r}$ because $b\le\Gamma$.
+If there are more supports their distinct labels give the nonzero
+quadratic form. In the list case the actual-error condition supplies
+a nonzero functional whenever the family is nonempty.
+
+Both high Jacobian rank tests cost at most
+$\Gamma^R\fall A{b-R}$ apiece by \eqref{eq:count}, since
+$\binom bR\le(3m/R)^R$ and the degree plus one is at most
+$2b+7R^2$ for MCA and $b+2R^2$ for lists.
+All remaining counts except the fixed sites are of the form
+$\Gamma^u\fall A{b-u}$ with $u\ge R$, by
+\eqref{eq:large} and \eqref{eq:light}. Each $u$ occurs at most
+once in \eqref{eq:large} and twice in \eqref{eq:light}.
+Since $A-m\ge4\Gamma$, each term is bounded by
+$4^{r-u}\Gamma^r\fall A{b-r}$. In total these contributions,
+including the high rank tests, cost at most
+$6\Gamma^r\fall A{b-r}$.
+
+In the list case all remaining tuples contain one fixed site.
+In MCA the two fixed unions and the possible site from the linear
+test together have size at most $48R^2+1\le m$. Fix the position
+and value of one such site and contract afresh. The branching
+factor is at most $m$ for lists and $m^2$ for MCA, at most
+$\Gamma/16$ in either case. Applying the induction hypothesis at
+$b-1,r-1$ costs at most $\Gamma^r\fall A{b-r}$. This closes the
+induction. Finally $16\Gamma^R\le K^R$ for $R\ge2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+Use all $n$ multiplicative shifts of the progression on $G$, counted
+with their shifts even if a set repeats. Every site is in $L_0$ shifts.
+Count triples of a padded set $E$, a shift and an ordered selection
+of $m$ sites in their intersection. For lists only actual errors may
+be selected. For MCA take the chosen complements in
+\eqref{eq:pencil} and allow any site of $E$.
+
+In a fixed shift first fix $e-m$ sites outside the selection. Apply
+Lemma~\ref{lem:local} to the remaining allowed sites in the shift.
+To sum its falling factorial, first choose $m-R$ ordered sites in the
+shift, then choose the $e-m$ fixed sites disjoint from them. The total is
+at most
+\begin{equation}\label{eq:upper}
+         n K^R \fall{L_0}{m-R}\binom{n-m+R}{e-m}.
+\end{equation}
+
+For MCA each label contributes at least $n(eL_0/n-m)^m$ triples
+by convexity of $(x-m)_+^m$ and $\fall xm\ge(x-m)_+^m$ for
+nonnegative integers. The same lower bound holds for each list
+member with $a\ge n/4$ actual errors. Indeed there are
+$\binom{n-a}{e-a}$ paddings, each giving at least $n(aL_0/n-m)^m$.
+For $j=e-a$ we have $\binom{n-a}j\ge(1+1/16)^j$ by the product
+formula since $n-e\ge n/16$. Also $m/L_0\le1/8$ and
+\[
+ \left(\frac{eL_0/n-m}{aL_0/n-m}\right)^m
+ \le \exp(8jm/n)\le (1+1/16)^j
+\]
+if $8m/n\le\log(17/16)$. This last inequality follows from
+\eqref{eq:degree}: $n\ge N>2cmD(L_0-1)$, with $L_0\ge16m^2/R$
+and $m\ge8$. At most one list member has fewer than $n/4$ errors
+by the minimum distance $n-k+1$. No triple is charged twice,
+by the uniqueness for a padded set in Section~\ref{sec:reduce}.
+
+Divide \eqref{eq:upper} by the lower bound. With $\theta=e/n\ge1/4$,
+\[
+ \frac{\binom{n-m+R}{e-m}}{\binom ne}
+ =\frac{\fall em}{\fall n{m-R}(n-e+1)\cdots(n-e+R)}
+ \le \theta^m 16^R .
+\]
+Here $\fall em/\fall nm\le\theta^m$. The fraction of the
+$\binom ne$ sets left in the bound is at most
+\[
+ \left(\frac{16K}{L_0}\right)^R
+ (1-4m/L_0)^{-m}
+ \le \left(\frac{16K}{L_0}\right)^R\exp(8m^2/L_0)
+ \le \left(\frac{32K}{L_0}\right)^R .
+\]
+This proves both claims.
+\end{proof}
+
+\section{Scope and reproducibility}
+
+The argument is a written proof. The key distinction from a direct
+search over supports is the uniform estimate within each progression.
+The linear step only uses a functional of the contracted word.
+In the quadratic step the lifted form need not be decomposable.
+The proof uses a common lift before differentiating and repeats
+the finite-field contraction after fixing a site. Reversing either
+order would require a further justification.
+
+The accompanying program \texttt{probe\_dyadic\_locator\_jets.py}
+checks the finite arithmetic and small examples of the underlying
+identities. For clarity, the table gives proved lower bounds on the
+number of bits saved in the factor multiplying $\binom nt$,
+assuming $p>2^{n/4}$. The first and third numerical columns use the
+many-point test with a power-of-two choice of $r$. The other columns
+use the one-point test with the parameters recorded in the program.
+The one-point list bound has an additional one outside this product.
+These are sufficient estimates without any claim of optimality.
+\[
+\begin{array}{r|rr|rr}
+\toprule
+ &\multicolumn{2}{c|}{L(k+2)}&\multicolumn{2}{c}{M(k+3)}\\
+\log_2 n &\text{Many}&\text{One}&\text{Many}&\text{One}\\
+\midrule
+128 &128&2548&16&84\\
+160 &4096&19175&128&348\\
+224 &2097152&146370&8192&5625\\
+256 &67108864&211874&65536&22520\\
+\bottomrule
+\end{array}
+\]
+For instance, at $n=2^{224}$ and any of the four rates,
+$p>2^{n/4}$ and
+\[
+ \binom{n}{k+2}2^{-2097152}\ \le\ B\ <\ \binom n{k+1}/n
+\]
+give the exact list answer $n-k-1$ on every such grid and at every
+positive width. This follows directly from Theorem~\ref{thm:main}
+and Corollary~\ref{cor:crossing}. A similar MCA statement uses the
+field-dependent upper endpoint in that corollary.
+
+\paragraph{Machine checks.}
+The eight \texttt{LocatorJet} Lean modules verify the one-point
+Wronskian bound on echelon bases (\texttt{site\_bound}) and the
+multiplicity estimate for the set of bad expansion points
+(\texttt{bad\_points}) over characteristic zero. The inputs include
+pivot orders and the respective dependence or basis-change witnesses.
+The finite-field lift, Jacobian counts, positive-characteristic
+variant and global list and MCA conclusions are written proofs.
+The finite checks and the Lean lemmas do not certify the full argument.
+In particular, at $n=2^{30}$ with a 256-bit prime the displayed
+progression bounds give no useful saving. The corresponding general
+thresholds remain open.
+
+\begin{thebibliography}{9}
+\bibitem{abf}
+G. Arnon, D. Boneh and G. Fenzi,
+\emph{Open Problems in List Decoding and Correlated Agreement},
+\href{https://eprint.iacr.org/2026/680}{IACR ePrint 2026/680}.
+\bibitem{product}
+\emph{One exceptional deletion and the exact maximum at $k+1$ hits},
+\href{https://github.com/SlopDotCash/proximityprize/blob/0dbf64f633b322bb12d766aeac7dea03a38864fb/docs/research/proximity-gap/punctured-product-lists.md}
+{Proximity Prize research notes}. The elementary lower construction
+used here is included in the proof of Corollary~\ref{cor:crossing}.
+\bibitem{deep}
+\emph{An extra power fiber for mutual correlated agreement},
+\href{https://github.com/SlopDotCash/proximityprize/blob/0dbf64f633b322bb12d766aeac7dea03a38864fb/docs/research/proximity-gap/padded-deep-mca.md}
+{Proximity Prize research notes}. We use the exterior evaluation step
+without padding by power fibres.
+\bibitem{short}
+\emph{Polynomially growing apolar degree at two extra agreements},
+\href{https://github.com/SlopDotCash/proximityprize/blob/0dbf64f633b322bb12d766aeac7dea03a38864fb/docs/research/proximity-gap/short-apolar-resampling.md}
+{Proximity Prize research notes}. The restricted result uses resampling
+in the algebra of a short annihilator.
+\end{thebibliography}
+\end{document}
