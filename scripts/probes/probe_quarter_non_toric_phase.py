@@ -14,6 +14,11 @@ checks (tolerance 1e-9 or tighter); part 2 is an exact integer enumeration.
    const + min(2^{v_2(z - z0)}, M) for some (z0, M).  The last is a three-point consistency
    check of the nearest-point profile, not a verification of it.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import cmath
 import numpy as np
 
