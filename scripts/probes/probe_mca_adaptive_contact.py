@@ -5,6 +5,11 @@ largest auxiliary would be expensive to tabulate in full. Here all progressions
 are summed by integral finite differences on known polynomial pieces.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from functools import lru_cache
 from itertools import pairwise
