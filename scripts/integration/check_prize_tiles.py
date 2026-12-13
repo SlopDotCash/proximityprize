@@ -36,6 +36,15 @@ HEADS = {
     776: "6436eca2343b0ef947e2c96f313ab9cfc086a8d7",
     777: "2507c0a1a58bb4991860ab61d94fd3c1ff9f880e",
     778: "f8d1d8fc337763cacb742b567d6cbec2592fdf39",
+    780: "3df71e1ae8bd08a9fa1e9b6dc2c2daeab3e1cb82",
+    782: "95f5f4c28ff9f39b70ef3b2b9ec205225feae561",
+    784: "aa139af1f6192630a004d5fe1846c6067a280aaa",
+    785: "f95db2af0fcf578804f7e74a5f13be7367b7a988",
+    787: "e3cdf02171fe2d11c6ef3fce5801bd989d929b80",
+    789: "3d68bc716863ee57aab70f2840f801093ef4208e",
+    791: "768a429e9031ae9c453c3316879c011e3bfe7e29",
+    792: "b8ecdb5a186f0170265b73f3775e641465032e87",
+    795: "823a8228eb17f62c17f22baa05b6323a282a0ef2",
 }
 Cap = tuple[int, int, int]
 Tile = tuple[int, ...]
@@ -86,6 +95,13 @@ def parse_table(text: str, kind: str) -> tuple[list[Tile], int]:
     table = re.search(
         rf"^def {name} : List \w+ := \[\n(.*?)^\]", text, re.MULTILINE | re.DOTALL
     )
+    split = kind == "Ng" and definition(text, name) == f"{name}_part0"
+    if split:
+        table = re.search(
+            rf"^private def {name}_part0 : List Pr0Tile := \[\n([^\]]+)\]$",
+            text,
+            re.MULTILINE,
+        )
     if not table:
         raise ValueError(f"Missing table {name}")
     rows = []
@@ -102,7 +118,7 @@ def parse_table(text: str, kind: str) -> tuple[list[Tile], int]:
         if any(not 0 < lo <= hi for lo, hi in zip(row[:6:2], row[1:6:2])):
             raise ValueError(f"Invalid tile bounds in {name}")
         rows.append(row)
-    if len(rows) != (17 if kind == "Np" else 2):
+    if len(rows) != (17 if kind == "Np" else 3 if split else 2):
         raise ValueError(f"Wrong tile count in {name}")
 
     check = definition(text, f"checkP30R3{kind}Tile")
@@ -259,7 +275,7 @@ def required_shapes(max_b: list[int], persistent: dict[int, int]) -> list[Cap]:
     """Enumerate nonpersistent shapes from the cover and isPers24BShape2b."""
     return [
         (b, j, t)
-        for j in range(3, 14)
+        for j in range(3, len(max_b))
         for t in range(1, j // 3 + 1)
         for b in range(max(1, (j - t + 1) // 2), max_b[j] + 1)
         if not (t <= 3 and j <= 10 and b <= persistent[j])
@@ -274,7 +290,7 @@ def replay(repo: Path, pr: int) -> dict:
     )
     need = int(definition(primary, "layerNeed24000_6976"))
     rates = bvp_weights(read_source(repo, pr, "Subcase2bBudgets"))
-    kind = "Ng" if pr in (770, 775, 776, 777, 778) else "Np"
+    kind = "Ng" if pr == 770 or pr >= 775 else "Np"
     rows, multiplier = parse_table(source, kind)
     persistent = definition(
         read_source(repo, pr, "Subcase2bPers24BDefs"), "maxPersistentB24B"
@@ -283,7 +299,8 @@ def replay(repo: Path, pr: int) -> dict:
         int(k): int(v) for k, v in re.findall(r"\| (\d+) => (\d+)", persistent)
     }
     max_b = json.loads(definition(source, "p8k30MaxBList"))
-    if len(max_b) != 14 or set(thresholds) != set(range(3, 11)):
+    wide = pr in (787, 789, 795)
+    if len(max_b) != (15 if wide else 14) or set(thresholds) != set(range(3, 11)):
         raise ValueError(f"Unexpected shape bounds for #{pr}")
     shapes = required_shapes(max_b, thresholds)
     uncovered = [
@@ -318,7 +335,7 @@ def replay(repo: Path, pr: int) -> dict:
         "tiles": checks,
         "passed": all(groups) and not uncovered,
         "matches_expected": (
-            len(shapes) == 232
+            len(shapes) == (318 if wide else 232)
             and not uncovered
             and not cost_failures
             and layer_failures == expected_failures

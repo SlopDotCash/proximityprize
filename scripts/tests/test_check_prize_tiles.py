@@ -24,6 +24,23 @@ BVP = (
 
 
 class TileArithmeticTests(unittest.TestCase):
+    def test_split_table_checks_reference_and_last_shape_band(self):
+        source = """private def p30R3NgTiles_part0 : List Pr0Tile := [
+  ⟨24, 45, 3, 8, 1, 2⟩,
+  ⟨4, 32, 9, 11, 1, 3⟩,
+  ⟨4, 18, 12, 13, 1, 4⟩]
+def p30R3NgTiles : List Pr0Tile :=
+  p30R3NgTiles_part0
+def checkP30R3NgTile (T : Pr0Tile) : Bool :=
+  let w0 := T.b0 + 7 * T.j0
+  decide (g230BvpOutCost T.b1 T.j1 T.t1 (308, 129, 0) 1 (32160, 13920, 0) 2 (32160, 13920, 0) 2 ≤ 1273000000000 * w0)
+"""
+        rows, multiplier = tiles.parse_table(source, "Ng")
+        self.assertEqual((len(rows), multiplier), (3, 1273000000000))
+        with self.assertRaises(ValueError):
+            tiles.parse_table(source.replace("  p30R3NgTiles_part0", "  []"), "Ng")
+        self.assertIn((5, 14, 4), tiles.required_shapes([0] * 14 + [5], {}))
+
     def test_bvp_formula_refuses_inconsistent_weights_or_denominator(self):
         self.assertEqual(tiles.bvp_weights(BVP), (82482, 46221))
         malformed = (

@@ -6,6 +6,9 @@ proximity-prize/proximity-prize at b0b0f33b2fb52d8e24e53aef2c96e2d66b666e8e,
 ProximityPrize/SubmissionBinaryLower/AlphaDiscBreaker6418.lean,
 alpha_odd_order_exact and alpha_odd_order_min_le, and the even-root bound from
 NativeAlphaDerivativeCap6407.lean used by AlphaDiscBreakerTransportLossHasse6418.lean.
+The locator identity generalizes hasseD_pow_locator_identity in
+AlphaDiscBreakerHasse2Local6430.lean, same author, at
+438dfb11fad9e9a89a5a91c5953d5b9577ee1e6e (#779).
 This version supports arbitrary prime characteristic and additive valuations.
 -/
 
@@ -13,6 +16,8 @@ import ArkLib.Data.CodingTheory.ProximityGap.HasseSchmidt
 import ArkLib.ToMathlib.Polynomial.RootMultiplicity
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Algebra.Group.Torsion
+import Mathlib.Algebra.Polynomial.Expand
+import Mathlib.Algebra.Polynomial.Taylor
 import Mathlib.Tactic.Ring
 
 /-!
@@ -29,6 +34,77 @@ combinations of this component. We retain infinite values for zero terms.
 set_option autoImplicit false
 
 namespace ArkLib.FrobeniusOrder
+
+section Locator
+
+open Polynomial
+
+variable {R : Type*} [CommRing R] (p : ℕ) [ExpChar R p]
+
+/-- Frobenius stretches the Hasse derivative indices, including over finite rings. -/
+theorem hasse_pow (m n : ℕ) (f : R[X]) :
+    hasseDeriv n (f ^ p ^ m) =
+      if p ^ m ∣ n then (hasseDeriv (n / p ^ m) f) ^ p ^ m else 0 := by
+  have ht (g : R[X]) (i : ℕ) : (taylor X (g.map C)).coeff i = hasseDeriv i g := by
+    rw [taylor_coeff, hasseDeriv_map, eval_map, eval₂_C_X]
+  rw [← ht, Polynomial.map_pow, taylor_pow,
+    ← map_iterateFrobenius_expand p, coeff_map, coeff_expand (pow_pos (expChar_pos R p) m),
+    ht]
+  split
+  · exact iterateFrobenius_def _ _ _
+  · exact map_zero _
+
+/-- Leibniz's rule for a product whose second factor is a Frobenius power. -/
+theorem hasse_mul_pow (m i : ℕ) (M E : R[X]) :
+    hasseDeriv (i * p ^ m) (M * E ^ p ^ m) =
+      ∑ k ∈ Finset.range (i + 1),
+        hasseDeriv (k * p ^ m) M * (hasseDeriv (i - k) E) ^ p ^ m := by
+  let q := p ^ m
+  have hq : 0 < q := pow_pos (expChar_pos R p) m
+  let scale (k : ℕ) := (k * q, (i - k) * q)
+  have inj : Function.Injective scale := by
+    intro k l h
+    exact Nat.eq_of_mul_eq_mul_right hq (congrArg Prod.fst h)
+  have sub : (Finset.range (i + 1)).image scale ⊆ Finset.antidiagonal (i * q) := by
+    intro a ha
+    obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp ha
+    rw [Finset.mem_antidiagonal]
+    exact (Nat.add_mul k (i - k) q).symm.trans
+      (congrArg (· * q) (Nat.add_sub_of_le (Nat.le_of_lt_succ (Finset.mem_range.mp hk))))
+  rw [hasseDeriv_mul, ← Finset.sum_subset sub, Finset.sum_image inj.injOn]
+  · apply Finset.sum_congr rfl
+    intro k _
+    simp only [scale, hasse_pow p, q, dvd_mul_left, ite_true, Nat.mul_div_cancel _ hq]
+  · rintro ⟨a, b⟩ hab hout
+    have h : a + b = i * q := Finset.mem_antidiagonal.mp hab
+    have hn : ¬ q ∣ b := by
+      intro hd
+      have ha : q ∣ a := (Nat.dvd_add_iff_left hd).mpr (h.symm ▸ dvd_mul_left q i)
+      have he := Nat.div_mul_cancel ha
+      have hle := Nat.le_of_mul_le_mul_right (show a / q * q ≤ i * q by omega) hq
+      apply hout
+      refine Finset.mem_image.mpr ⟨a / q, Finset.mem_range.mpr (by omega), ?_⟩
+      simp only [scale, Nat.sub_mul, he, h.symm, Nat.add_sub_cancel_left]
+    rw [hasse_pow p, ite_eq_right hn, mul_zero]
+
+/-- The locator equation eliminates the undifferentiated multiplier from the
+Frobenius power of a Hasse determinant. No division by the locator is needed. -/
+theorem hasse_locator (m i : ℕ) (M J E S : R[X])
+    (h : J ^ p ^ m = M * E ^ p ^ m + S) :
+    let q := p ^ m
+    (E * hasseDeriv i J - J * hasseDeriv i E) ^ q =
+      E ^ q * hasseDeriv (i * q) S - S * (hasseDeriv i E) ^ q +
+      E ^ q * (∑ k ∈ Finset.range i,
+        hasseDeriv ((k + 1) * q) M * (hasseDeriv (i - (k + 1)) E) ^ q) := by
+  dsimp only
+  have hd := congrArg (hasseDeriv (i * p ^ m)) h
+  rw [hasse_pow p, ite_eq_left (dvd_mul_left _ _), Nat.mul_div_cancel _
+    (pow_pos (expChar_pos R p) m), map_add, hasse_mul_pow p, Finset.sum_range_succ',
+    zero_mul, hasseDeriv_zero, LinearMap.id_apply, Nat.sub_zero] at hd
+  rw [sub_pow_expChar_pow, mul_pow, mul_pow, hd, h]
+  ring
+
+end Locator
 
 section Additive
 

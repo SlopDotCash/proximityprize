@@ -51,6 +51,16 @@ example {K : Type*} [CommRing K] [IsDomain K] [CharP K 2] {f e : K[X]}
   refine le_trans (Finset.sum_le_sum fun x _ => ?_) (sum_derivative_order_le (p := 2) hne S)
   split <;> omega
 
+-- The binary locator equation from #779 has plus signs in both places.
+example {R : Type*} [CommRing R] [CharP R 2] (m i : ℕ) (M J E S : R[X])
+    (h : J ^ 2 ^ m = M * E ^ 2 ^ m + S) :
+    let q := 2 ^ m
+    (E * hasseDeriv i J + J * hasseDeriv i E) ^ q =
+      E ^ q * hasseDeriv (i * q) S + S * (hasseDeriv i E) ^ q +
+      E ^ q * (∑ k ∈ Finset.range i,
+        hasseDeriv ((k + 1) * q) M * (hasseDeriv (i - (k + 1)) E) ^ q) := by
+  simpa only [CharTwo.sub_eq_add] using hasse_locator 2 m i M J E S h
+
 end FrobeniusOrderTest
 
 /-- info: 'ArkLib.FrobeniusOrder.component_order' depends on axioms:
@@ -92,3 +102,18 @@ end FrobeniusOrderTest
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ArkLib.FrobeniusOrder.sum_derivative_order_le
+
+/-- info: 'ArkLib.FrobeniusOrder.hasse_pow' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ArkLib.FrobeniusOrder.hasse_pow
+
+/-- info: 'ArkLib.FrobeniusOrder.hasse_mul_pow' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ArkLib.FrobeniusOrder.hasse_mul_pow
+
+/-- info: 'ArkLib.FrobeniusOrder.hasse_locator' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ArkLib.FrobeniusOrder.hasse_locator
