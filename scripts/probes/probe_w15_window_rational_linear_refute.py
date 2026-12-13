@@ -36,6 +36,11 @@ The script verifies EVERYTHING faithfully against the Lean semantics:
 and prints the Lean-ready data.  Exits nonzero on any failure.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 
 P = 31
