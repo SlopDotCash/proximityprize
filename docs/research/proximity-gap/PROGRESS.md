@@ -1,5 +1,24 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Grand MCA at 730 million hits.**
+At length $2^{30}$ and half rate the [shared degree charge](mca-shared-price.md)
+raises the written first-failure lower bound to **343,741,825** errors
+for every injective grid over primes at least the BLS scalar prime,
+all positive widths and tolerance $2^{-128}$. Two adjacent rounds
+use disjoint parts of the primary degree. A variance estimate on
+squarefree factors gives the local contact bound at indices three
+and four. The geometry and rank calculations remain written inputs
+to the Lean estimates.
+
+**2026-12-13 · The characteristic can be forced at the BLS ceiling.**
+For half-rate MCA a [family of $B+1$ marked subsets](mca-characteristic.md)
+at 520,091,245 errors forces global codewords in every different
+characteristic. With exact hits over BLS the [minimum for forcing
+global rows](mca-forced-lift.md) over the complex numbers is
+$\lceil 2(n-k)/(n-e-k)\rceil$ throughout the current interval.
+The two-column and binary-prefix arguments have Lean lemmas.
+The realizations are written proofs and do not change either bound.
+
 **2026-12-13 · Half-rate Grand MCA with two Taylor charts.**
 The [two-chart determinant](mca-local-charts.md) raises the written
 first-failure floor by **111,600** to **342,471,825** at length

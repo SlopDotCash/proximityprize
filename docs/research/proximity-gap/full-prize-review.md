@@ -52,10 +52,17 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 342,471,825 | 520,093,677 | 520,093,638 |
+| 1/2 | 343,741,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,098,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,506,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 859,957,825 | 1,000,341,505 | 1,000,341,505 |
+
+The [shared degree charge](mca-shared-price.md) adds 1,270,000 safe
+errors at half rate on every injective grid. The large factors and
+the following interpolation round spend disjoint parts of the primary
+degree. For the remaining equation a discriminant estimate controls
+the variance of the root counts. The production implication uses
+written geometry and exact rank calculations.
 
 The [two-chart comparison](mca-local-charts.md) adds 111,600 safe
 errors at half rate. The same determinant permits different local
@@ -92,6 +99,13 @@ improves this to **520,092,587** outside fewer than $2^{120}$ primes.
 At quarter rate the [one-site interval](quarter-interval.md) extends
 the ceiling **792,723,456** up to a strict cutoff near
 $1.08116\cdot2^{255}$. These are written bounds with integer verifiers.
+
+At this BLS ceiling [one family of marked agreements](mca-characteristic.md)
+already forces both rows to be global codewords in any different
+characteristic, even with new labels. The [sharp small-family test](mca-forced-lift.md)
+also applies throughout the unresolved half-rate interval. These
+are obstructions to preserving specified supports. The numerical
+threshold bounds are unchanged.
 
 At the BLS scalar prime, [counting components on a surface](mca-surface-rows.md)
 gives a separate restriction at all four rates. Any equation through one

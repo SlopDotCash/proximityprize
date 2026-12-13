@@ -848,6 +848,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaConstantCover
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaFactorQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaForcedCount
+import ArkLib.Research.ProximityGap.Frontier.McaForcedLift
 import ArkLib.Research.ProximityGap.Frontier.McaForcedRank
 import ArkLib.Research.ProximityGap.Frontier.McaForcedStaircase
 import ArkLib.Research.ProximityGap.Frontier.McaForcedVandermonde
@@ -879,6 +880,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSeparant
 import ArkLib.Research.ProximityGap.Frontier.McaSeparantDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaSeventeenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaSharedClip
+import ArkLib.Research.ProximityGap.Frontier.McaSharedPrice
 import ArkLib.Research.ProximityGap.Frontier.McaSignedHits
 import ArkLib.Research.ProximityGap.Frontier.McaSparseJetLift
 import ArkLib.Research.ProximityGap.Frontier.McaSparseLift

@@ -1,5 +1,31 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-13 · A marked bound cannot replace a whole-grid sum
+
+In the [signed determinant](mca-shared-price.md#2-the-signed-comparisons),
+the upper bound on the sum of contact orders on a witness applies
+only at its marked sites. Fixing the cutoff and trying to use this
+bound to control the inner rank correction at all sites loses the
+marks. Even the abstract implication fails for orders zero at every
+mark and positive on the complement. The successful comparison uses
+$q=m+o-ug$ so the marked terms carry the contact cost, and tests the
+rank difference for every site order. At small indices testing only
+the extreme orders of the omitted copies is also insufficient when
+the supporting slope varies. The verifier checks every integer order.
+
+## 2026-12-13 · Preserving the agreement sets can force the characteristic
+
+At the [BLS ceiling](mca-characteristic.md), one pair has $B+1$
+nonjoint marks at 520,091,245 errors. On every corresponding smooth
+grid in a different characteristic all simultaneous fits force global
+rows, even after changing labels and allowing joint fits. A binary
+addition table on 1,029 sites forces $p(c_1-c_0)=0$ unless the anchor
+pairs coincide. The [small exact examples](mca-forced-lift.md) also
+block a support-by-support lift throughout the unresolved interval.
+This rules out a universal support-preserving transfer. It leaves
+open transferring existence alone, choosing different marks or using
+minimality at first failure.
+
 ## 2026-12-13 · Either fixed Taylor chart can miss a local test
 
 In the [half-rate comparison](mca-local-charts.md#5-summing-the-estimates)
