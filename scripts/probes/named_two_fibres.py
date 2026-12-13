@@ -1,5 +1,10 @@
 """Two disjoint collections for the half-rate named fields. See named-two-fibres.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: named_two_fibres.py")
+
 from collections import Counter
 from itertools import product
 
