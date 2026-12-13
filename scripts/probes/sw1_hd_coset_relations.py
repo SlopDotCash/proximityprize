@@ -34,6 +34,12 @@ Deterministic; prints PASS/FAIL and exits nonzero on FAIL.  Exact integer/ration
 everywhere except the complex-number identity checks (A), (B), (C), which use complex128 at
 relative tolerance 1e-9 on the natural scale.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: sw1_hd_coset_relations.py")
+
 import cmath
 import math
 import sys
