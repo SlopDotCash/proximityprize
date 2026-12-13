@@ -7,7 +7,7 @@ on:
       - 'ArkLib/Extensions/Interactive/**'
       - 'ArkLib/Extensions/Interaction/**'
       - 'ArkLib/Tests/Interactive/**'
-      - 'ArkLib/Extensions/ProofSystem/Batching/**'
+      - 'ArkLib/ProofSystem/Batching/**'
       - 'ArkLib/Extensions/ProofSystem/Sumcheck/**'
       - 'ArkLib/Tests/ProofSystem/Batching/**'
       - 'ArkLib/ProofSystem/Sumcheck/**'
@@ -95,7 +95,7 @@ jobs:
           git ls-files -z -- 'ArkLib/Interactive/*.lean' 'ArkLib/Tests/Interactive/*.lean' \
               'ArkLib/Extensions/Interactive/*.lean' \
               'ArkLib/Extensions/Interaction/*.lean' \
-              'ArkLib/Extensions/ProofSystem/Batching/*.lean' \
+              'ArkLib/ProofSystem/Batching/*.lean' \
               'ArkLib/Extensions/ProofSystem/Sumcheck/*.lean' \
               'ArkLib/Tests/ProofSystem/Batching/*.lean' \
               'ArkLib/ProofSystem/Sumcheck/*.lean' \

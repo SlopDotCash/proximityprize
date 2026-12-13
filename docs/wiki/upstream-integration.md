@@ -18,8 +18,13 @@ inventory names each source revision and the assumptions on its port.
 At `9863da872`, upstream integrated #1609, #1611 and #1628. We now use its
 functional commitment API, KZG reductions, Merkle birthday bound and block
 and tree finders, including its VCVio and PolyFun updates. The previous
-extension copies and single-block workaround have been removed. The chained
-joint binding construction from #1612 remains an extension. Acceptance tests
+extension copies and single-block workaround have been removed. At `d7664fd40`, ArkLib additionally integrated the chained
+joint binding construction, the integral Johnson factor, batched Sum-check,
+the tree-based state-restoration game, WHIR lane encodings, the mapped chart,
+the interleaved Johnson bound, Frobenius maps and Merkle level equations.
+We now use those modules and the corresponding upstream tests under
+`ArkLib/Tests/`. The older fixed-round interface and the five duplicate
+extensions have been removed. Acceptance tests
 cover the canonical schemes and check the kernel dependencies of their bounds.
 
 The other imports include NARG replay, Henselian uniqueness, GKR wiring and
@@ -102,7 +107,7 @@ kernel environment. The separate axiom sweep checks for proof admissions.
 
 ## Source ownership
 
-The December synchronization uses the [12 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/9863da872b31eb41affe0d0c65287e9b34d12b42) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
+The December synchronization uses the [12 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/d7664fd40a3766200fcba0c508aa10362a3a5e2f) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
 
 The November synchronization pinned `31ff7ddf`, including the completed upstream Spartan and
 Plonk protocols, measured extraction, and updated coding-theory APIs. It retains the
@@ -127,7 +132,7 @@ the admission baselines only after the kernel audit confirms the improvement.
 
 The November kernel baseline listed five solicited declarations with four source holes. The December
 [upstream kernel audit](https://github.com/Verified-zkEVM/ArkLib/actions/runs/48953118990/job/150564772377)
-passed on the pinned commit. The random linear, extension field and random domain results now
+passed on the earlier December snapshot at `82e165bb9`. The random linear, extension field and random domain results now
 have proofs. The near-capacity existence result changed its statement. The new `_of_prime` and
 `_of_primes` theorems require a supply of suitable primes. They leave the original unconditional
 existence question open. All three affected modules and their transitive imports match the audited

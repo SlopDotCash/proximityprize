@@ -2,10 +2,8 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at d89e925eef7b38499c2c2ec639e5465244640058.
 -/
-import ArkLib.Extensions.ProofSystem.Batching.Claims
+import ArkLib.ProofSystem.Batching.Claims
 import Mathlib.Algebra.Field.ZMod
 
 /-!

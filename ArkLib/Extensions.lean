@@ -6,7 +6,6 @@ import ArkLib.Extensions.Commitments.Functional.Hachi.InnerOuter.Correctness
 import ArkLib.Extensions.Commitments.Functional.Hachi.InnerOuter.Security
 import ArkLib.Extensions.Commitments.Functional.KZG.ConcreteTrapdoor
 import ArkLib.Extensions.Commitments.Functional.KZG.ConcreteVacuity
-import ArkLib.Extensions.Commitments.FunctionalCommitment.JointBinding
 import ArkLib.Extensions.Data.Classes.FunEquiv
 import ArkLib.Extensions.Data.Classes.Slice
 import ArkLib.Extensions.Data.CodingTheory.Basic.Distance
@@ -53,7 +52,6 @@ import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.HiddenDerivative.RootFind
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.Interleaved.ReducedRate
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.ListDecoding.AgreementRecovery.ComponentScan
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.ListDecoding.HigherOrderProducer.BalancedClasses
-import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.FlooredJohnson
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.Curve
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.CurveProbability
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.CurveSlots
@@ -171,7 +169,6 @@ import ArkLib.Extensions.OracleReduction.VectorIOR
 import ArkLib.Extensions.ProofSystem.BatchedFri.Security
 import ArkLib.Extensions.ProofSystem.BatchedFri.Spec.General
 import ArkLib.Extensions.ProofSystem.BatchedFri.Spec.SingleRound
-import ArkLib.Extensions.ProofSystem.Batching.Claims
 import ArkLib.Extensions.ProofSystem.Binius.BinaryBasefold.Basic
 import ArkLib.Extensions.ProofSystem.Binius.BinaryBasefold.Code
 import ArkLib.Extensions.ProofSystem.Binius.BinaryBasefold.Compliance
@@ -362,7 +359,6 @@ import ArkLib.Extensions.ProofSystem.Stir.Combine
 import ArkLib.Extensions.ProofSystem.Stir.MainThm
 import ArkLib.Extensions.ProofSystem.Stir.ProximityGap
 import ArkLib.Extensions.ProofSystem.Stir.Quotienting
-import ArkLib.Extensions.ProofSystem.Sumcheck.Batch
 import ArkLib.Extensions.ProofSystem.Sumcheck.Domain
 import ArkLib.Extensions.ProofSystem.Sumcheck.Impl.VerifierChecks
 import ArkLib.Extensions.ProofSystem.Sumcheck.Interaction.RestorationReplay
@@ -372,7 +368,6 @@ import ArkLib.Extensions.ProofSystem.Sumcheck.Interaction.StateRestorationSoundn
 import ArkLib.Extensions.ProofSystem.Sumcheck.Spec.SingleRound
 import ArkLib.Extensions.ProofSystem.Sumcheck.Structured
 import ArkLib.Extensions.ProofSystem.Sumcheck.Structured.SingleRound
-import ArkLib.Extensions.ProofSystem.Sumcheck.Sum
 import ArkLib.Extensions.ProofSystem.ToyProblem.Definitions
 import ArkLib.Extensions.ProofSystem.ToyProblem.Impl.IRS
 import ArkLib.Extensions.ProofSystem.ToyProblem.SoundnessBounds

@@ -2,10 +2,8 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at d89e925eef7b38499c2c2ec639e5465244640058.
 -/
-import ArkLib.Extensions.ProofSystem.Sumcheck.Batch
+import ArkLib.ProofSystem.Sumcheck.Batch
 import ArkLib.Tests.ProofSystem.Sumcheck.Checked
 
 /-!
@@ -14,7 +12,7 @@ import ArkLib.Tests.ProofSystem.Sumcheck.Checked
 These checks run the honest prover of `Sumcheck.Summand.batchedSumcheck` against its verifier over
 `ZMod 17` and the Boolean domain `{0, 1}`. The family has two members, both plain Sum-check with
 degree bound `1` (`oracleSummand F 1`), with the oracle polynomials of
-`ArkLib/Tests/ProofSystem/Sumcheck/FinalEval.lean`:
+`ArkLibTest/ProofSystem/Sumcheck/FinalEval.lean`:
 
 * member `0` holds `f = 1 + 2x₀ + 3x₁ + x₀x₁`, with values `1, 3, 4, 7` on the cube and sum `15`;
 * member `1` holds `h = 2 + x₀ + 4x₁`, with values `2, 3, 6, 7` on the cube and sum `18 = 1`.

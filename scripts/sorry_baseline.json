@@ -1,7 +1,7 @@
 {
-  "note": "No inherited source admissions at the December pin. Upstream kernel check 150564772377 passed. The near-capacity existence theorem now requires a prime supply hypothesis.",
+  "note": "No inherited source admissions at the December pin. Upstream kernel check 150564772377 passed at the earlier 82e165bb9 revision. The near-capacity existence theorem now requires a prime supply hypothesis.",
   "repository": "https://github.com/Verified-zkEVM/ArkLib",
-  "revision": "9863da872b31eb41affe0d0c65287e9b34d12b42",
+  "revision": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
   "issue": "https://github.com/Verified-zkEVM/ArkLib/issues/1352",
   "holes": []
 }
