@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Half-rate MCA proof arithmetic in mca-mixed-orders.md. Standard library only."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from fractions import Fraction as Q
 from functools import cache
