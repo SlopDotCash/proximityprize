@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact four-anchor rank certificate for the first quarter-rate production field."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from dataclasses import dataclass
 from fractions import Fraction as F
 from math import isqrt
