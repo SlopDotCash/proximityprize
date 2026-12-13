@@ -144,10 +144,14 @@ def inventory() -> dict:
         # too; scanning only md/lean/py/... reported such evidence
         # unreferenced.
         if Path(source).suffix.lower() not in {
-            '.md', '.lean', '.py', '.json', '.jsonl', '.txt', '.yml',
-            '.yaml', '.sh', '.tex', '.bib', '.toml', '.cfg', '.rst',
-            '.c', '.cpp', '.hpp', '.js', '.mjs', '.ts', '.tsx', '.css',
-            '.html', '.csv', '.patch', '.sty',
+            '.md', '.markdown', '.lean', '.py', '.json', '.jsonl', '.txt',
+            '.yml', '.yaml', '.sh', '.tex', '.bib', '.toml', '.cfg', '.rst',
+            # The C/C++ and JS/TS families in full: scanning .cpp/.hpp
+            # but not .h/.cc, or .tsx but not .jsx, left a reference in
+            # a header or JSX source counting for nothing.
+            '.c', '.h', '.cpp', '.cc', '.cxx', '.hpp', '.hh', '.hxx',
+            '.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx',
+            '.css', '.html', '.csv', '.patch', '.sty',
         }:
             continue
         if source.startswith('docs/kb/_generated/'):
