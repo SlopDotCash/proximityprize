@@ -132,7 +132,10 @@ def inject_nav(directory, root_dir):
                 try:
                     if not os.path.isfile(file_path) or os.stat(file_path).st_nlink > 1:
                         raise ValueError(f"Refusing non-regular or hard-linked page: {file_path}")
-                    with open(file_path, "r", encoding="utf-8") as f:
+                                        # newline="" keeps a CRLF page's endings: the default
+                    # universal-newline read rewrote every CRLF to LF on
+                    # write-back, though only the nav block changed.
+                    with open(file_path, "r", encoding="utf-8", newline="") as f:
                         content = f.read()
 
                     css_link = f'<link rel="stylesheet" href="{rel_css}">'
@@ -166,7 +169,7 @@ def inject_nav(directory, root_dir):
                     for offset, text in sorted(edits, reverse=True):
                         content = content[:offset] + text + content[offset:]
 
-                    with open(file_path, "w", encoding="utf-8") as f:
+                    with open(file_path, "w", encoding="utf-8", newline="") as f:
                         f.write(content)
                         
                 except Exception as e:

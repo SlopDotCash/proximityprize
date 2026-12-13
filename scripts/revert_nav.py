@@ -134,7 +134,10 @@ def revert_nav(directory):
                 try:
                     if not os.path.isfile(file_path) or os.stat(file_path).st_nlink > 1:
                         raise ValueError(f"Refusing non-regular or hard-linked page: {file_path}")
-                    with open(file_path, "r", encoding="utf-8") as f:
+                                        # newline="" keeps a CRLF page's endings: the default
+                    # universal-newline read rewrote every CRLF to LF on
+                    # write-back, even for a page with no nav to remove.
+                    with open(file_path, "r", encoding="utf-8", newline="") as f:
                         content = f.read()
 
                     try:
@@ -144,7 +147,7 @@ def revert_nav(directory):
                             "unclosed arklib-global-nav block "
                             f"in {file_path}") from None
 
-                    with open(file_path, "w", encoding="utf-8") as f:
+                    with open(file_path, "w", encoding="utf-8", newline="") as f:
                         f.write(content)
 
                 except Exception as e:
