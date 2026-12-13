@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate list floor at 350,691,825.**
+For every injective grid of size $2^{30}$, prime $p\ge P_{\rm BLS}$
+and positive interleaving width, [the written proof](combined-w-half.md)
+now covers 723,050,000 agreements. The [primary reduction](primary-next-half.md)
+leaves 32 triples. The [linear cases](linear-last-half.md),
+[weight-nine comparison](nine-both-half.md) and
+[quadratic leading factors](quadratic-factors-half.md) close them,
+including [eight contact ranges](seventeen-ranges.md) for degree 17.
+The exact replay checks the coverage and population charges.
+This gain of 10,000 errors is not yet formalized in Lean.
+
 **2026-12-12 · Unconditional square tests for polynomial-height lifts.**
 [Recovering labels from anchors](paley-seed-compression.md) gives
 $O(m)$ successful edges and $O(m^2)$ successful

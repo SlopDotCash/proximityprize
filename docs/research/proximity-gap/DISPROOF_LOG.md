@@ -1,5 +1,18 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Where the old primary support stops
+
+In [the earlier primary test](primary-w-half.md) with support
+$(2539,1879,3399,342,11958)$, the multiplicity-40 exclusion of
+the shift $(69,4,1)$ requires a positive numerator
+`limit * z - cost - bonus * first - G * total`.
+At 723,058,370 agreements it is $15863758226966556$.
+At 723,058,369 it is $-124511277116562926$, and at 723,050,000
+it is $-1175154033663660376089$. This rules out continuing with
+that test unchanged. It gives no large list. The
+[replacement support](primary-next-half.md) restores the exclusion
+at 723,050,000 agreements.
+
 ## 2026-12-12 · Two failed bounds on the projected coefficients
 
 At 723,060,000 agreements the original uniform spacing price in
