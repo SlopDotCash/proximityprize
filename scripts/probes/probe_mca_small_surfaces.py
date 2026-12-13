@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact counts and independent checks for mca-small-surfaces.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as Q
 from itertools import permutations, product
 from math import ceil, comb
