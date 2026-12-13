@@ -26,6 +26,7 @@ class InferredKeyTests(unittest.TestCase):
             citations.write_text(json.dumps(
                 {"files": {"ArkLib/Foo.lean": cited}}), encoding="utf-8")
             references.write_text(json.dumps({"entries": {
+                "bad,key": {}, "evil\nrepo_context_refs=spoofed": {},
                 "Smith2020": {"url": "https://example.com/paper"}}}),
                 encoding="utf-8")
             return subprocess.run(

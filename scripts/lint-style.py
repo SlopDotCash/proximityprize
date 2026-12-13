@@ -92,13 +92,13 @@ import lean_lexer
 with SCRIPTS_DIR.joinpath("style-exceptions.txt").open(encoding="utf-8") as f:
     for exline in f:
         match = re.match(
-            r"(.+) : line \d+ : ([A-Z_]+)(?: : (.*))?$", exline.rstrip("\n"))
+            r"(.+) : line \d+ : ([A-Z0-9_]+)(?: : (.*))?$", exline.rstrip("\n"))
         if match is None:
             print(f"Error: unexpected line in style-exceptions.txt: {exline!r}")
             sys.exit(1)
         filename, errno, extra = match.groups()
         path = ROOT_DIR / filename
-        if errno == "ERR_NUM_LIN" and extra:
+        if errno == "ERR_NUM_LIN" and extra and extra.strip() and extra.split()[0].isdecimal():
             exceptions += [(ERR_NUM_LIN, path, extra.split()[0])]
         elif errno in ERROR_CODES:
             exceptions += [(ERROR_CODES[errno], path, None)]
@@ -274,28 +274,32 @@ def _set_option_prefix(line):
 
 
 def _code_lines(lines):
-    kind = lean_lexer.lex("".join(line for _, line in lines)).kind
+    """Keep live code at its original offsets and preserve physical line boundaries."""
+    # Some callers pass splitlines() without terminators. A missing LF
+    # must not let a -- comment swallow the next row.
+    text = "".join(line if line.endswith("\n") else line + "\n" for _, line in lines)
+    reading = lean_lexer.lex(text)
+    kind = reading.kind
+    for a, b in reading.quoted:
+        kind[a:b] = bytes([lean_lexer.LITERAL]) * (b - a)
+    # A literal is an operand. Treating it as whitespace would misread
+    # 'by "s"' as an isolated 'by', or '"s";' as a spaced semicolon.
     offset = 0
-    masked = []
     for _, line in lines:
-        masked.append("".join(
-                char if kind[offset + i] == lean_lexer.CODE else " "
-            for i, char in enumerate(line)))
-    offset += len(line)
-        return masked
+        yield "".join(
+            char if k == lean_lexer.CODE else " " if k == lean_lexer.COMMENT else "_"
+            for char, k in zip(line, kind[offset:offset + len(line)]))
+        offset += len(line) + (not line.endswith("\n"))
 
 
 def set_option_check(lines, path):
     errors = []
     newlines = []
     rows = list(lines)
-    annotated = annotate_strings(annotate_comments(rows))
-    for (line_nr, line, in_comment, in_string), code in zip(
-            annotated, _code_lines(rows)):
-            stripped = code.lstrip()
-            if stripped.startswith('set_option') and not in_comment:
-                    option_prefix = _set_option_prefix(
-                            line[len(code) - len(stripped):])
+    for (line_nr, line), code in zip(rows, _code_lines(rows)):
+        stripped = code.lstrip()
+        if stripped.startswith("set_option"):
+            option_prefix = _set_option_prefix(line[len(code) - len(stripped):])
             # forbidden options: pp, profiler, trace
             if option_prefix in {'pp', 'profiler', 'trace'}:
                 errors += [(ERR_OPT, line_nr, path)]
@@ -664,12 +668,7 @@ def isolated_by_dot_semicolon_check(lines, path):
     errors = []
     newlines = []
     rows = list(lines)
-    annotated = annotate_strings(annotate_comments(rows))
-    for (line_nr, line, is_comment, in_string), code in zip(
-            annotated, _code_lines(rows)):
-        if is_comment:
-            newlines.append((line_nr, line))
-            continue
+    for (line_nr, line), code in zip(rows, _code_lines(rows)):
         if code.strip() == "by":
             # We excuse those "by"s following a comma or ", fun ... =>", since generally hanging "by"s
             # should not be used in the second or later arguments of a tuple/anonymous constructor
@@ -679,15 +678,19 @@ def isolated_by_dot_semicolon_check(lines, path):
             prev_line = rows[line_nr - 2][1].rstrip() if line_nr > 1 else ""
             if not prev_line.endswith(",") and not re.search(", fun [^,]* (=>|↦)$", prev_line):
                 errors += [(ERR_IBY, line_nr, path)]
-        if code.lstrip().startswith(". "):
-            errors += [(ERR_DOT, line_nr, path)]
-            line = line.replace(". ", "· ", 1)
         if code.strip() in (".", "·"):
             errors += [(ERR_DOT, line_nr, path)]
-            semicolon = code.find(" ;")
-        if semicolon >= 0:
+        elif code.lstrip().startswith(". "):
+            errors += [(ERR_DOT, line_nr, path)]
+            dot = len(code) - len(code.lstrip())
+            line = line[:dot] + "·" + line[dot + 1:]
+        # Only remove actual spaces before live semicolons. Blanked
+        # comments must not make a closing slash eligible for removal.
+        spaces = [m.start() for m in re.finditer(" ;", code) if line[m.start()] == " "]
+        if spaces:
             errors += [(ERR_SEM, line_nr, path)]
-            line = line[:semicolon] + ";" + line[semicolon + 2:]
+            for space in reversed(spaces):
+                line = line[:space] + line[space + 1:]
         if code.lstrip().startswith(":"):
             errors += [(ERR_CLN, line_nr, path)]
         newlines.append((line_nr, line))

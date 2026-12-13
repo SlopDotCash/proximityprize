@@ -8,9 +8,9 @@ import argparse
 from collections import defaultdict
 
 if __package__:
-    from .generate_dependency_graph import canonical_module_name, split_module_list
+    from .generate_dependency_graph import canonical_module_name, is_internal_module, split_module_list
 else:
-    from generate_dependency_graph import canonical_module_name, split_module_list
+    from generate_dependency_graph import canonical_module_name, is_internal_module, split_module_list
 
 
 def load_dependencies(json_file: str):
@@ -130,7 +130,8 @@ def show_top_dependencies(data, limit: int = 10):
         # A self-edge is not a dependency, and an edge endpoint missing
         # from `nodes` is not a module this graph can rank: counting
         # either put a phantom (or the module itself) in the top list.
-        if source != target and target in node_ids:
+        if (source != target and source in node_ids and target in node_ids
+                and is_internal_module(target)):
             dep_counts[target] += 1
 
     sorted_modules = sorted(dep_counts.items(), key=lambda x: (-x[1], x[0]))

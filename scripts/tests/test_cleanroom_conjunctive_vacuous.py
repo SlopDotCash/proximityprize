@@ -27,6 +27,9 @@ class ConjunctiveVacuousTest(unittest.TestCase):
     def test_conjunctive_vacuous_hypothesis_is_rejected_everywhere(self):
         for signature in (
             "(h : False ∧ True) : mcaPrize 0",
+            "(h : ((True ∧ False) ∧ True)) : mcaPrize 0",
+            "(n : Nat) (h : (n = n) ∧ False) : mcaPrize 0",
+            "(x : True) {h : (True ∧ True) ∧ (False ∧ True)} : mcaPrize 0",
             "(h : True ∧ False) : mcaPrize 0",
             "{h : True ∧ ¬True} : mcaPrize 0",
             "(h : Empty × Nat) : mcaPrize 0",
@@ -44,6 +47,9 @@ class ConjunctiveVacuousTest(unittest.TestCase):
     def test_inhabited_conjunctions_still_pass(self):
         for signature in (
             "(h : True ∧ True) : mcaPrize 0",
+            "(h : (False) → True) : mcaPrize 0",
+            "(h : (False ∧ True) ∨ True) : mcaPrize 0",
+            "(h : ∀ (n : Empty), False) : mcaPrize 0",
             "(h : False ∨ True) : mcaPrize 0",
             "(h : (False ∧ True) → True) : mcaPrize 0",
             "(h : True ∧ (False → True)) : mcaPrize 0",

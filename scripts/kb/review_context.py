@@ -190,7 +190,6 @@ def validate_explicit_keys(
     return canonical
 
 
-
 def canonicalize_inferred_keys(
     keys: set[str], references_payload: dict[str, object]
 ) -> set[str]:
@@ -210,7 +209,7 @@ def canonicalize_inferred_keys(
     canonical: set[str] = set()
     for key in keys:
         resolved = resolve_bib_key(key, entries)
-        if resolved is not None:
+        if resolved and not re.search(r"[,\r\n]", resolved):
             canonical.add(resolved)
     return canonical
 

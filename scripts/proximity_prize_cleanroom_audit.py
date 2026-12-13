@@ -388,12 +388,7 @@ def in_conclusion_position(live: str, position: int) -> bool:
 # / `Fin 0` are empty types: a hypothesis of any of these types is exactly as
 # vacuous, in binder, premise and forall positions alike.
 _VACUOUS_TYPE = r"(?:False|¬\s*True|Not\s+True|Empty|PEmpty|Fin\s+0)"
-FALSE_BINDER_RE = re.compile(
-    r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*"
-    r"(?:[^()\{\}\[\]⦃⦄→∀∃,∨↔=≠;]*[∧×]\s*)?\(?\s*" + _VACUOUS_TYPE
-    + r"\s*\)?\s*(?:[∧×][^()\{\}\[\]⦃⦄→∀∃,∨↔=≠;]*)?[\)\}\]⦄]"
-)
-_VACUOUS_TYPE_RE = re.compile(r"^\(?\s*" + _VACUOUS_TYPE + r"\s*\)?$")
+_VACUOUS_TYPE_RE = re.compile(_VACUOUS_TYPE)
 
 
 def _is_vacuous_type(text: str) -> bool:
@@ -407,7 +402,7 @@ def _is_vacuous_type(text: str) -> bool:
     inhabited), so those shapes are never judged vacuous here.
     """
     text = text.strip()
-    if _VACUOUS_TYPE_RE.match(text):
+    if _VACUOUS_TYPE_RE.fullmatch(text):
         return True
     if text.startswith("(") and text.endswith(")"):
         depth = 0
@@ -432,57 +427,35 @@ def _is_vacuous_type(text: str) -> bool:
                for i in range(len(bounds) - 1))
 
 
-def _forall_vacuous_binder(text: str) -> bool:
-    """Whether some ``∀`` in ``text`` binds a vacuous hypothesis.
-
-    Every binder before the comma counts, in any position and any bracket
-    flavour: ``∀ (h : Empty) (n : Nat), P``, ``∀ (n : Nat) (h : Empty), P``
-    and ``∀ {h : Empty}, P`` all follow vacuously, as does a bare typed
-    binder (``∀ h k : Empty, P``). A binder whose type merely mentions an
-    empty type, such as ``∀ (h : Empty → True), P``, stays allowed: the type
-    must be exactly the vacuous one.
-    """
+def _vacuous_binders(text: str) -> bool:
+    """Inspect complete declaration or forall binders, never a nested argument."""
     brackets = {"(": ")", "{": "}", "[": "]", "⦃": "⦄"}
-    for match in re.finditer("∀", text):
-        index = match.end()
-        while index < len(text):
-            while index < len(text) and text[index].isspace():
-                index += 1
-            if index >= len(text) or text[index] == ",":
-                break
-            if text[index] in brackets:
-                start, depth = index, 0
-                while index < len(text):
-                    char = text[index]
-                    if char in brackets:
-                        depth += 1
-                    elif char in brackets.values():
-                        depth -= 1
-                        if depth == 0:
-                            break
-                    index += 1
-                content = text[start + 1:index].strip()
-                if (_is_vacuous_type(content.rsplit(":", 1)[-1])
-                        or _is_vacuous_type(content)):
-                    return True
-                index += 1
-                continue
-            # Bare binders run to the comma: names, optionally `: type`.
-            start, depth = index, 0
-            while index < len(text):
-                char = text[index]
-                if char in brackets:
-                    depth += 1
-                elif char in brackets.values():
-                    depth -= 1
-                elif char == "," and depth == 0:
-                    break
-                index += 1
-            segment = text[start:index]
-            if ":" in segment and _is_vacuous_type(
-                    segment.split(":", 1)[1]):
-                return True
+    index = 0
+    while index < len(text):
+        if text[index].isspace():
+            index += 1
+            continue
+        if text[index] == ",":
             break
+        if text[index] not in brackets:
+            # Bare forall binder, including multiple names sharing a type.
+            rest = text[index:]
+            commas = top_level_positions(rest, ",")
+            segment = rest[:commas[0]] if commas else rest
+            colons = top_level_positions(segment, ":")
+            return bool(colons) and _is_vacuous_type(segment[colons[0] + 1:])
+        start, depth = index, 1
+        index += 1
+        while index < len(text) and depth:
+            if text[index] in brackets:
+                depth += 1
+            elif text[index] in brackets.values():
+                depth -= 1
+            index += 1
+        content = text[start + 1:index - 1]
+        colons = top_level_positions(content, ":")
+        if _is_vacuous_type(content[colons[0] + 1:] if colons else content):
+            return True
     return False
 
 
@@ -494,13 +467,14 @@ def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) 
     declaration. A binder whose type merely mentions False, such as
     ``(h : False → True)``, is not a False hypothesis and stays allowed.
     """
-    if FALSE_BINDER_RE.search(live_signature[:boundary]):
-        return True
-    if _forall_vacuous_binder(live_signature[boundary:conclusion_start]):
-        return True
     colons = top_level_positions(live_signature, ":")
     if not colons:
         return False
+    if _vacuous_binders(live_signature[:colons[0]]):
+        return True
+    result = live_signature[boundary:conclusion_start]
+    if any(_vacuous_binders(result[m.end():]) for m in re.finditer("∀", result)):
+        return True
     premises = live_signature[colons[0] + 1:boundary]
     arrows = top_level_positions(premises, "→")
     starts = [0] + [arrow + 1 for arrow in arrows]

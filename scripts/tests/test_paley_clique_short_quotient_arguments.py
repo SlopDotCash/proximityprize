@@ -1,6 +1,7 @@
 """Argument validation for the Paley clique short quotient probe.
 
 The probe takes no arguments but ignored any that were given: a typo'd flag ran the full probe and printed its verdict as if the requested run had happened."""
+import importlib.util
 import subprocess
 import sys
 import unittest
@@ -29,6 +30,7 @@ class PaleyCliqueShortQuotientArguments(unittest.TestCase):
                 result = self.assert_refused(*args)
                 self.assertEqual(result.stdout, '')
 
+    @unittest.skipUnless(importlib.util.find_spec("sympy") is not None, "requires sympy")
     def test_valid_run_still_works(self):
         result = self.run_probe()
         self.assertEqual(result.returncode, 0, result.stderr)

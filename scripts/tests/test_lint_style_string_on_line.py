@@ -73,6 +73,22 @@ class StringOnLineTests(unittest.TestCase):
         )
         self.assertEqual(errors, [])
 
+    def test_fixes_only_edit_live_punctuation(self):
+        lines = numbered(
+            '  /- . note -/ . exact "a ; b"; done ; done ; done\n'
+            'def «a ; b» := 0 /- note -/; done\n'
+        )
+        errors, fixed = lint_style.isolated_by_dot_semicolon_check(lines, PATH)
+        self.assertEqual(errors, [(lint_style.ERR_DOT, 1, PATH),
+                                  (lint_style.ERR_SEM, 1, PATH)])
+        self.assertEqual(fixed[0][1], '  /- . note -/ · exact "a ; b"; done; done; done\n')
+        self.assertEqual(fixed[1], lines[1])
+
+    def test_newline_free_input_preserves_line_comment_boundaries(self):
+        errors, _ = lint_style.set_option_check(
+            [(1, "-- note"), (2, "set_option pp.all true")], PATH)
+        self.assertEqual(errors, [(lint_style.ERR_OPT, 2, PATH)])
+
     def test_dot_line_with_string_is_flagged(self):
         errors, _ = lint_style.isolated_by_dot_semicolon_check(
             numbered('theorem t : True := by\n  . exact "x"\n'),
