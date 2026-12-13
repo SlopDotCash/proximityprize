@@ -1,4 +1,10 @@
 """Check homogeneous discriminant coranks and the quarter-rate parameter counts."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from itertools import product
 from probe_quarter_coset_lists import poly_mul, require
