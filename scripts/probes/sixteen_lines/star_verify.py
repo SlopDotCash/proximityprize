@@ -116,5 +116,24 @@ def generate(output):
 if __name__ == "__main__":
     if not __debug__ or len(sys.argv) != 2:
         raise SystemExit("usage: python3 -B star_verify.py SEED_FILE")
-    with Path(sys.argv[1]).open("w") as stream:
+    # Refuse an output that would overwrite this probe, its sibling
+    # line_verify.py, a Lean source, or an alias (symlink/hardlink/
+    # directory), and an unwritable parent, before generating --
+    # instead of truncating the named file or tracebacking in open().
+    import os
+    _out = sys.argv[1]
+    _protected = {os.path.realpath(__file__),
+                  os.path.realpath(Path(__file__).with_name("line_verify.py"))}
+    if (not _out or _out.endswith(os.sep) or _out.endswith(".lean")
+            or os.path.islink(_out)
+            or os.path.realpath(_out) in _protected
+            or (os.path.lexists(_out) and (not os.path.isfile(_out)
+                                           or os.stat(_out).st_nlink > 1))):
+        raise SystemExit(f"output path must be a plain seed file other than the source: {_out!r}")
+    _parent = os.path.dirname(_out) or "."
+    if not os.path.isdir(_parent) or not os.access(_parent, os.W_OK):
+        raise SystemExit(f"output parent directory is not writable: {_parent}")
+    if os.path.lexists(_out) and not os.access(_out, os.W_OK):
+        raise SystemExit(f"output file is not writable: {_out}")
+    with Path(_out).open("w") as stream:
         generate(stream)
