@@ -125,11 +125,10 @@ def production_sources(root: Path) -> list[Path]:
 def research_aliases(root: Path, sources: list[Path] | None = None) -> list[str]:
     """Production paths that alias research sources through a link.
 
-    A production module symlinked to a research file contains no research
-    import for the scan above to reject, and a production directory
-    symlinked into ``ArkLib/Research`` is not enumerated by
-    ``production_sources`` at all (``rglob`` does not descend into it), yet
-    Lean resolves both as ordinary production modules.
+    A link can expose a research module without a research import.
+    The source walk follows directory links and checks file identities.
+    Also report the directory link itself, even when its target has been
+    visited through another path.
     """
     research = (root / 'ArkLib' / 'Research').resolve()
     root_resolved = root.resolve()
