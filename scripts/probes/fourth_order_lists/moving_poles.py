@@ -1,5 +1,10 @@
 """Exact arithmetic for moving-poles.md. Run with assertions enabled."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import json
 from fractions import Fraction
 from math import comb, isqrt
