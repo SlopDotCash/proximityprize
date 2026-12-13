@@ -7,6 +7,11 @@
      p = 65537 bounds 56,829 & 142,536,640, skew-prime overlap improvement).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from cmath import exp, pi
 from itertools import combinations, permutations, product
 from math import comb, isqrt, sqrt

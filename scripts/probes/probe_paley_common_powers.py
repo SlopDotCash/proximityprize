@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check mixed differences and moving common powers, including wrapped boxes."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import product
 from math import prod
 

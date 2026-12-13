@@ -6,6 +6,11 @@
 4. Unconditional product-coset trace cancellation |sum L_m| <= q^((m+1)/2).
 5. Sharp Parseval crossover barrier for n = 2^30, q >= 2^158 across all r >= 2.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import cmath
 import itertools
 import math

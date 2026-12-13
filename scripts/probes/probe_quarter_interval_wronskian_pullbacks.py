@@ -2,6 +2,11 @@
 """Independent verification of the Kummer determinant height floor and uniform
 Wronskian pullback exclusions across [447,392,428, 480,946,858]."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from math import ceil
 

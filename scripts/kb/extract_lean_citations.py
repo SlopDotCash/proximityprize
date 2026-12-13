@@ -24,7 +24,24 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
     """Load known BibTeX keys from references.json, falling back to references.bib."""
 
     if references_json.exists():
-        payload = json.loads(references_json.read_text(encoding="utf-8"))
+        if not references_json.is_file():
+            # A FIFO/device squatting on the generated path would block
+            # read_text forever; refuse like a malformed export instead
+            # of hanging (or silently falling back to the .bib).
+            raise ValueError(
+                f"{references_json} is not a regular file; "
+                "regenerate it with sync_from_bib.py")
+        try:
+            payload = json.loads(references_json.read_text(encoding="utf-8"))
+        except (ValueError, RecursionError) as error:
+            # A deeply nested export makes the decoder raise
+            # RecursionError, which is not a ValueError, so it escaped
+            # main's named-refusal handler as a traceback; a plain syntax
+            # error likewise named no file. Both are a malformed export
+            # to regenerate, like the missing-entries case below.
+            raise ValueError(
+                f"{references_json} is not valid JSON ({error}); "
+                "regenerate it with sync_from_bib.py") from error
         entries = payload.get("entries") if isinstance(payload, dict) else None
         if not isinstance(entries, dict):
             # A malformed export must not degrade into char-by-char keys
@@ -90,7 +107,12 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
     for key in sorted(keys):
         folded.setdefault(key.lower(), key)
     for match in BRACKET_SPAN_RE.finditer(text):
-        for segment in re.split(r"[,;]|\s+(?:and|&)\s+", match.group(1)):
+        # `and` joins keys in any case (`[Smith2020 AND Jones2021]`):
+        # the leading-word check below already folds case for the
+        # comma spelling (`[Smith2020, AND Jones2021]`), so the bare
+        # spelling must not swallow the second key as locator text.
+        for segment in re.split(r"[,;]|\s+(?:and|&)\s+", match.group(1),
+                                flags=re.IGNORECASE):
             words = segment.strip().split(None, 1)
             if words and words[0].lower() in ('and', '&'):
                 words = words[1].split(None, 1) if len(words) > 1 else []
@@ -154,6 +176,12 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
     )
     seen_files: set[Path] = set()
     for lean_file, base in files:
+        # rglob also yields non-files named *.lean: a directory or
+        # broken symlink aborted the whole map on read, and a FIFO
+        # would block it forever. Only regular files (including
+        # symlinks to one) are sources.
+        if not lean_file.is_file():
+            continue
         # Overlapping roots (e.g. ArkLib and ArkLib/Research) reach the same
         # file twice under different relative paths; count it once.
         resolved = lean_file.resolve()

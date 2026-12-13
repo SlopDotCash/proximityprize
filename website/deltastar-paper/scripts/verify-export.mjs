@@ -91,7 +91,13 @@ const assets = new Set([...attributes("src"), ...attributes("href")].filter((val
 // export, not a verified one with "0 assets".
 if (assets.size === 0) fail("Export references no _next assets");
 for (const asset of assets) {
-  const local = asset.slice(asset.indexOf("/_next/") + "/_next/".length);
+  // Check the URL the browser will load, not just a local file with
+  // the same suffix. A query, fragment or another path may contain /_next/.
+  const origin = "https://proximityprize.pages.dev";
+  const url = URL.parse(asset, origin);
+  if (!url || url.origin !== origin) fail(`External exported asset: ${asset}`);
+  if (!url.pathname.startsWith("/_next/")) fail(`Missing exported asset: ${asset}`);
+  const local = url.pathname.slice("/_next/".length);
   if (!contained(resolve(out, "_next"), local)) fail(`Missing exported asset: ${asset}`);
 }
 const files = { "index.html": html };

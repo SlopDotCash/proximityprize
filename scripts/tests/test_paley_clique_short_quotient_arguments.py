@@ -1,0 +1,41 @@
+"""Argument validation for the Paley clique short quotient probe.
+
+The probe takes no arguments but ignored any that were given: a typo'd flag ran the full probe and printed its verdict as if the requested run had happened."""
+import importlib.util
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PROBE = ROOT / "scripts/probes/probe_paley_clique_short_quotient.py"
+
+
+class PaleyCliqueShortQuotientArguments(unittest.TestCase):
+    def run_probe(self, *args):
+        return subprocess.run([sys.executable, str(PROBE), *args],
+                              capture_output=True, text=True, timeout=120,
+                              cwd=PROBE.parent)
+
+    def assert_refused(self, *args):
+        result = self.run_probe(*args)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertIn("usage:", result.stderr)
+        return result
+
+    def test_unknown_arguments_refused(self):
+        for args in [("--bogus",), ("extra",)]:
+            with self.subTest(args=args):
+                result = self.assert_refused(*args)
+                self.assertEqual(result.stdout, '')
+
+    @unittest.skipUnless(importlib.util.find_spec("sympy") is not None, "requires sympy")
+    def test_valid_run_still_works(self):
+        result = self.run_probe()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('p=12097, n=78: F(n)=7468; the common root is 5971.', result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

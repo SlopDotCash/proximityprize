@@ -52,6 +52,13 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> set[str]:
     """Load the known bibliography keys."""
 
     if references_json.exists():
+        if not references_json.is_file():
+            # A FIFO/device squatting on the generated path would block
+            # read_text forever; refuse like a malformed export instead
+            # of hanging (or silently falling back to the .bib).
+            raise ValueError(
+                f"{references_json} is not a regular file; "
+                "regenerate it with sync_from_bib.py")
         payload = json.loads(references_json.read_text(encoding="utf-8"))
         entries = payload.get("entries") if isinstance(payload, dict) else None
         if not isinstance(entries, dict):
@@ -73,6 +80,12 @@ def load_cited_keys(citations_json: Path) -> set[str]:
 
     if not citations_json.exists():
         return set()
+    if not citations_json.is_file():
+        # As above: a FIFO would hang read_text, and treating it as
+        # absent would report every cited key as uncited.
+        raise ValueError(
+            f"{citations_json} is not a regular file; "
+            "regenerate it with extract_lean_citations.py")
     payload = json.loads(citations_json.read_text(encoding="utf-8"))
     keys = payload.get("keys") if isinstance(payload, dict) else None
     if not isinstance(keys, dict):

@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Test full MCA label sets by interpolation and exchange laws by exact counting."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter, defaultdict
 from itertools import combinations, product
 from math import prod

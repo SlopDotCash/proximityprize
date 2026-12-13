@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Independent finite checks for the Paley lattice and its parity characterization."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import product
 
 from probe_paley_signed_square_root import characters

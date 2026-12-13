@@ -1,5 +1,10 @@
 """Check constrained rank-one traces and fixed-row Paley moments over small tori."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations_with_replacement, permutations, product

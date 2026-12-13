@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Local weighted-degree checks and list sums over small prime fields."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from functools import cache
 from itertools import chain
 from math import factorial, floor, log, prod

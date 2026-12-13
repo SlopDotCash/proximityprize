@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check the first-prime quarter logarithmic bound and its local multiplicity argument."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 
 from probe_linear_contact_quotient import N, rank, require

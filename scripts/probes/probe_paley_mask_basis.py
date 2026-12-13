@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check common pivots, column bases and a balanced prime-field example."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, product
 from math import prod
 

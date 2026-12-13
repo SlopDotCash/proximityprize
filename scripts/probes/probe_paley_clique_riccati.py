@@ -4,6 +4,11 @@
 uv run --no-project --with sympy python scripts/probes/probe_paley_clique_riccati.py
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import sympy as sp
 
 
