@@ -31,7 +31,17 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
             raise ValueError(
                 f"{references_json} is not a regular file; "
                 "regenerate it with sync_from_bib.py")
-        payload = json.loads(references_json.read_text(encoding="utf-8"))
+        try:
+            payload = json.loads(references_json.read_text(encoding="utf-8"))
+        except (ValueError, RecursionError) as error:
+            # A deeply nested export makes the decoder raise
+            # RecursionError, which is not a ValueError, so it escaped
+            # main's named-refusal handler as a traceback; a plain syntax
+            # error likewise named no file. Both are a malformed export
+            # to regenerate, like the missing-entries case below.
+            raise ValueError(
+                f"{references_json} is not valid JSON ({error}); "
+                "regenerate it with sync_from_bib.py") from error
         entries = payload.get("entries") if isinstance(payload, dict) else None
         if not isinstance(entries, dict):
             # A malformed export must not degrade into char-by-char keys
