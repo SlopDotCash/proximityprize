@@ -1,5 +1,10 @@
 """Reuse the same clipping degree for graph and division. See mca-shared-clip.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from fractions import Fraction as Q
 from functools import cache
