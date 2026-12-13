@@ -1,5 +1,10 @@
 """Conditional charges for one equation, plus small Euler and coefficient checks."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import json
 from fractions import Fraction
 from math import ceil, comb, factorial, prod
