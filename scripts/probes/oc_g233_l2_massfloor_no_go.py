@@ -30,6 +30,12 @@ independent of any basis choice.  The load-bearing nontrivial fact is (A); (B) i
 This script verifies (A) [lambda_max(V^H V) <= n^2], (B) [||S||^2 >= n(m-n)], the identity S = V*1,
 and the exact sponsor half-recovery mass floor 2^96 / 2^97.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import math, numpy as np
 
 def build(n, p):
