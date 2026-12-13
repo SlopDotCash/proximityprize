@@ -227,6 +227,12 @@ class Tokens(unittest.TestCase):
         # Inside a comment body `/-/` nests; right after the opener it does not.
         self.assertEqual(self.kinds("/- /-/ a -/ -/x"), "C" * 14 + "c")
         self.assertEqual(self.kinds("/-/ a -/ -/x"), "C" * 8 + "cccc")
+        # A nested doc comment's body also starts after its opener, so the
+        # marker's `-` cannot close it: the inner `-/` closes the doc
+        # comment and the outer comment is left unterminated.
+        self.assertEqual(self.kinds("/- /--/ -/x"), "C" * 11)
+        self.assertEqual(self.kinds("/- /-- x -/ -/y"), "C" * 14 + "c")
+        self.assertEqual(self.kinds("/- /-! x -/ -/y"), "C" * 14 + "c")
 
     def test_gates_share_the_lexer(self):
         self.assertIs(forbidden_tokens.lean_lexer, lean_lexer)
