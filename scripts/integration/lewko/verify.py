@@ -27,13 +27,24 @@ IMPORT_RE = re.compile(
 _MODULE_RE = re.compile(r"(?:«[^»]+»|[\w']+)(?:\.(?:«[^»]+»|[\w']+))*")
 # A continuation line starting with one of these is the next command, not
 # another module in the import list.
+# Same command vocabulary as the sibling import walks in
+# scripts/check-research-boundary.py and
+# scripts/integration/check_consolidation.py: `coinductive
+# MathCollab.Client where`, `add_decl_doc MathCollab.Foo "..."` and
+# `alias MathCollab.Bar := ...` are all-name lines, so without their
+# heads the walk swallowed the named module as an import and the
+# verifier tried to compile a phantom MathCollab dependency.
 _NEXT_COMMAND = {
-    "abbrev", "attribute", "axiom", "class", "def", "deriving", "elab",
-    "end", "example", "export", "import", "inductive", "initialize",
-    "instance", "lemma", "macro", "meta", "module", "mutual", "namespace",
-    "noncomputable", "notation", "opaque", "open", "prelude", "private",
-    "protected", "public", "scoped", "section", "set_option", "structure",
-    "syntax", "theorem", "universe", "variable",
+    "abbrev", "add_decl_doc", "alias", "attribute", "axiom", "builtin_initialize",
+    "class", "coinductive", "declare_syntax_cat", "def", "deriving", "elab",
+    "elab_rules", "end", "example", "export", "import", "include", "inductive",
+    "infix", "infixl", "infixr", "initialize", "instance", "lemma", "local",
+    "macro", "macro_rules", "meta", "module", "mutual", "namespace",
+    "noncomputable", "nonrec", "notation", "notation3", "omit", "opaque",
+    "open", "partial", "postfix", "prefix", "prelude", "private", "protected",
+    "public", "scoped", "seal", "section", "set_option", "simproc", "structure",
+    "syntax", "theorem", "universe", "universes", "unseal", "unsafe",
+    "variable", "variables",
 }
 
 
