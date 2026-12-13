@@ -73,6 +73,8 @@ class LogicalResults(unittest.TestCase):
         for result, proof in (("True ∨ mcaPrize 0", "Or.inl trivial"),
                               ("mcaPrize 0 ↔ mcaPrize 0", "Iff.rfl"),
                               ("0 = 0 ∧ False → mcaPrize 0", "fun h => h.2.elim"),
+                              ("True → ∀ n : Nat, False ∧ True → mcaPrize n",
+                               "fun _ _ h => h.1.elim"),
                               ("mcaPrize 0 = mcaPrize 0", "rfl")):
             with self.subTest(result=result), tempfile.TemporaryDirectory() as folder:
                 source = Path(folder) / "Probe.lean"

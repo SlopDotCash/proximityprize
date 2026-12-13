@@ -482,10 +482,21 @@ def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) 
     arrows = top_level_positions(premises, "→")
     starts = [0] + [arrow + 1 for arrow in arrows]
     ends = arrows + [len(premises)]
-    return any(
-        _is_vacuous_type(premises[start:end])
-        for start, end in zip(starts, ends[:-1] if arrows else [])
-    )
+    for start, end in zip(starts, ends[:-1]):
+        premise = premises[start:end].strip()
+        # Lean can print P → ∀ (n : Nat), Q n → R n. Both the binder
+        # and Q n are assumptions. A quantified type in parentheses,
+        # e.g. (∀ n : Empty, False) → R, is itself the assumption.
+        while premise.startswith("∀"):
+            commas = top_level_positions(premise, ",")
+            if not commas:
+                break
+            if _vacuous_binders(premise[1:commas[0]]):
+                return True
+            premise = premise[commas[0] + 1:].lstrip()
+        if _is_vacuous_type(premise):
+            return True
+    return False
 
 
 def token_pattern(token: str) -> re.Pattern[str]:

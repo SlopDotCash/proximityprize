@@ -31,6 +31,10 @@ class ConjunctiveVacuousTest(unittest.TestCase):
             "(n : Nat) (h : n = 0 ∧ False) : mcaPrize n",
             "(n : Nat) (h : False ∧ n ≠ 0) : mcaPrize n",
             ": 0 = 0 ∧ False → mcaPrize 0",
+            ": True → ∀ (n : Nat), False ∧ True → mcaPrize n",
+            ": True → ∀ (h : Empty), True → mcaPrize 0",
+            ": True → ∀ (h : False), True → mcaPrize 0",
+            ": True → ∀ (n : Nat), ∀ (k : Nat), False → mcaPrize (n+k)",
             ": ∀ h : False ∧ True = False, mcaPrize 0",
             "(h : ((True ∧ False) ∧ True)) : mcaPrize 0",
             "(n : Nat) (h : (n = n) ∧ False) : mcaPrize 0",
@@ -63,6 +67,8 @@ class ConjunctiveVacuousTest(unittest.TestCase):
             "(h : True ∧ False = False) : mcaPrize 0",
             "(h : ∀ x : Empty, True ∧ False) : mcaPrize 0",
             ": (∀ x : Empty, True ∧ False) → mcaPrize 0",
+            ": True → ∀ (x : Nat), (False → True) → mcaPrize x",
+            ": True → (∀ (x : Empty), False) → mcaPrize 0",
         ):
             with self.subTest(signature=signature):
                 self.assertEqual(
