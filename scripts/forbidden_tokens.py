@@ -653,7 +653,14 @@ def load_manifest(path: Path) -> tuple[dict[str, Pin], list[str]]:
     errors: list[str] = []
     if not path.exists():
         return pins, errors
-    for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    # Split on "\n" only (stripping a CRLF "\r"): str.splitlines() also
+    # breaks on \f, \v, \x85, \u2028, ..., which a «…» quoted name
+    # component may contain, so such a pin could not be written at all --
+    # it arrived as two malformed fragments. axiom_audit's inventory
+    # reader splits the same way.
+    lines = [line.removesuffix("\r")
+             for line in path.read_text(encoding="utf-8").split("\n")]
+    for number, raw in enumerate(lines, 1):
         stripped = raw.strip()
         if not stripped or stripped.startswith("#"):
             continue
