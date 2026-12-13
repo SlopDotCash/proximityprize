@@ -316,8 +316,9 @@ view, on the converted output witness and both query logs. The predicate
 
 The cost type `ω` is a parameter: PolyFun's cost language and a change of cost model
 (`MeasuredProgram.mapCost`) instantiate it. `srGame_countedQueries_le` shows that the prover log of
-every supported outcome of a `Q`-bounded prover has at most `Q` counted queries. With it,
-`charge_le` bounds the cost by `budget Q stmt` on the game's outcomes.
+every supported outcome of a `Q`-bounded prover has at most `Q` counted queries. With it, for a
+budget monotone in the number of counted queries, `charge_le` bounds the cost by `budget Q stmt`
+on the game's outcomes.
 
 `Security/StateRestoration/MeasuredOfRoundByRound.lean` proves the predicate from a measured
 knowledge state function `M`:
@@ -335,8 +336,9 @@ challenge node, at `readCost` each, and then runs the state-restoration program.
 `Verifier.fiatShamir_knowledgeSoundnessWithResources_of_sr` concludes
 `NARG.Verifier.knowledgeSoundnessWithResources`
 (`NonInteractive/MeasuredSecurity.lean`) for `E.toNARG` with the same error and the budget
-`k • readCost + budget n stmt`, where `k` bounds the challenge nodes on every path. The answer to a
-read is the log's entry, found without charge. The per-entry charge therefore counts reads, not
+`k • readCost + budget n stmt`, where `k` bounds the challenge nodes on every path. It assumes
+that `budget` is monotone in `n` and nonnegative at `n = 0`, and that `0 ≤ readCost`. The answer
+to a read is the log's entry, found without charge. The per-entry charge therefore counts reads, not
 the search for an entry. The corollary
 `Verifier.fiatShamir_knowledgeSoundnessWithResources_of_rbrKnowledgeSoundness` combines both
 steps. [D23](interaction-rebuild/D23-resource-indexed-security.md) records the design.
@@ -358,11 +360,15 @@ Native contracts and path composition are implemented on `main` and validated by
 fixtures. FRI is a concrete client: [`Fri/MeasuredKnowledge.lean`][fri-measured] defines
 `Fri.friMeasuredStages` and `Fri.friMeasuredKnowledgeStateFunction`, proves that the composed
 program computes `extractAlong` (`Fri.run_friMeasuredStages`) and bounds its cost by
-`extractCostBound n s d d` (`Fri.programAlong_budget_friMeasuredStages_le`). What remains open is
-an end-to-end measured knowledge-soundness theorem for FRI. The [native composition priorities](05-roadmap.md#native-resource-composition) own the
-remaining client and resource-closure obligations.
+`extractCostBound n s d d` (`Fri.programAlong_budget_friMeasuredStages_le`).
+[`Fri/MeasuredKnowledgeSoundness.lean`][fri-measured-ks] proves end-to-end measured knowledge
+soundness of FRI with that program and budget (`Fri.fri_classicalKnowledgeSoundnessWithResources`).
+A measured state-restoration theorem for the FRI protocol remains open. The
+[native composition priorities](05-roadmap.md#native-resource-composition) own the remaining
+client and resource-closure obligations.
 
 [fri-measured]: ../../ArkLib/ProofSystem/Fri/MeasuredKnowledge.lean
+[fri-measured-ks]: ../../ArkLib/Extensions/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean
 
 ## Complete execution
 
