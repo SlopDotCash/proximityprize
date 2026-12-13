@@ -671,6 +671,24 @@ bounds the term where two common additive translates
 cancel exactly. Its coefficient before merging repeated
 representations is $1/H$.
 
+### 91. Preserve the law on four labels
+
+A bias-preserving choice of one square cover can distort a
+fourth moment. The [sampling argument](paley-pole-marginals.md)
+instead uses a real score on two rows and two columns and
+proves positivity for every separating functional. A second
+polynomial uses one pole for rows and one for columns. Its
+degree at each pole is at most two, which allows a fourth
+moment estimate using just eight labels at that pole. This
+leaves a square-root loss in the number of labels at each
+block. The exact inclusion law survives iteration.
+
+The [finite increment](paley-pole-marginals.md#the-exact-bias-gain)
+uses the variance forced by the diagonal of the sampling
+kernel. An upper bound on the original mean would require
+a larger increment or a separate arithmetic obstruction.
+The guaranteed increment vanishes at a monochromatic rectangle.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

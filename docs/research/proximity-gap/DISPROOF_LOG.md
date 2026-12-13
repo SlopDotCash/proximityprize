@@ -11,6 +11,16 @@ $d_0=23$ and at $d_0=22,r\ge8$. At degree 22 the remaining 174
 partitions use two intervals. The inherited weight-nine estimate
 needs up to 59 sections, including at retained degree 20.
 
+## 2026-12-13 · Simultaneous sign preservation has a limit
+
+A fixed sequence of poles puts all surviving rows in a single
+sign cell when every retained edge keeps its original sign.
+The [cell count](paley-pole-marginals.md#a-sharp-upper-limit-on-the-leading-constant)
+and a random parent rule out a larger leading constant than
+$\log_2(n/m)$, even for adaptive pole choices. Moreover every
+four-cycle product is unchanged by common inversion. The
+different charts do not give independent tests of that product.
+
 ## 2026-12-12 · Separate factor bounds leave 148 pairs at half rate
 
 At 722 million hits, summing the individual regular population
