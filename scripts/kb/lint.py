@@ -1096,6 +1096,9 @@ def without_fenced_blocks(text: str) -> str:
             if html_block == "" and not line.strip():
                 html_block = None
                 visible.append(line)
+            elif html_block in {"?>", "]]>", ">"}:
+                if html_block in line:
+                    html_block = None
             elif html_block and f"</{html_block}>" in line.lower():
                 html_block = None
             continue
@@ -1115,6 +1118,23 @@ def without_fenced_blocks(text: str) -> str:
                     "script", "pre", "style", "textarea"} else ""
                 if html_block and f"</{html_block}>" in line.lower():
                     html_block = None
+                continue
+            raw_start = re.match(r" {0,3}(<\?|<!\[CDATA\[|<![A-Z])", line)
+            if raw_start:
+                html_block = {"<?": "?>", "<![CDATA[": "]]>"}.get(
+                    raw_start.group(1), ">")
+                if html_block in line[raw_start.end():]:
+                    html_block = None
+                continue
+            previous_line = lines[line_index - 1] if line_index else ""
+            if (was_blank or re.match(
+                    r" {0,3}(?:#{1,6}(?:[ \t]|$)|(?:[-*_][ \t]*){3,}$)",
+                    previous_line)) and re.fullmatch(
+                    r" {0,3}(?:</[A-Za-z][A-Za-z0-9-]*[ \t]*>"
+                    r"|<[A-Za-z][A-Za-z0-9-]*"
+                    r"(?:[ \t]+(?:[^<>\"']|\"[^\"]*\"|'[^']*')*?)?/?>)[ \t]*",
+                    line):
+                html_block = ""
                 continue
         if fence is None and code_span_run:
             # Inside a code span opened on an earlier line: a `<!--`
