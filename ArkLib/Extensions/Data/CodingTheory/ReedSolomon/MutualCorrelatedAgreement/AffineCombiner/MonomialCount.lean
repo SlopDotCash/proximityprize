@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Coratger
 
-Adapted from Verified-zkEVM/ArkLib at 22e8fff9e4704312aacc3d6a2c2d4a4f0f78e4e7.
+Adapted from Verified-zkEVM/ArkLib at e32702394450174fa913288de792e4c727e143c1.
 -/
 module
 
