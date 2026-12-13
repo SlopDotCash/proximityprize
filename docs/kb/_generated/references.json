@@ -1,5 +1,5 @@
 {
-  "count": 120,
+  "count": 121,
   "entries": {
     "ABF26": {
       "authors": [
@@ -2250,6 +2250,27 @@
       "url": "",
       "venue": "",
       "year": "2002"
+    },
+    "Ligerito": {
+      "authors": [
+        "Andrija Novakovic",
+        "Guillermo Angeris"
+      ],
+      "authors_text": "Andrija Novakovic and Guillermo Angeris",
+      "doi": "",
+      "entry_type": "misc",
+      "fields": {
+        "author": "Andrija Novakovic and Guillermo Angeris",
+        "howpublished": "Cryptology {ePrint} Archive, Paper 2025/1187",
+        "title": "Ligerito: A Small and Concretely Fast Polynomial Commitment Scheme",
+        "url": "https://eprint.iacr.org/2025/1187",
+        "year": "2025"
+      },
+      "key": "Ligerito",
+      "title": "Ligerito: A Small and Concretely Fast Polynomial Commitment Scheme",
+      "url": "https://eprint.iacr.org/2025/1187",
+      "venue": "",
+      "year": "2025"
     },
     "Lov18": {
       "authors": [
