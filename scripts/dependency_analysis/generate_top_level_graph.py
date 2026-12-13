@@ -55,6 +55,15 @@ def category_of(module_id: str) -> str | None:
 
 def generate_top_level_graph(json_file: str, output_file: str):
     """Generate a simplified top-level dependency graph."""
+    # A .lean output is a Lean source, not a DOT graph: it is a plain,
+    # unlinked regular file (or does not exist yet), so the same-as-input
+    # and non-regular checks below let open(..., 'w') replace it with DOT
+    # text. Refuse it -- by the given name and by its resolved target, so
+    # a differently named symlink to a .lean source is refused too --
+    # before anything is read or written.
+    if output_file.casefold().endswith('.lean') \
+            or os.path.realpath(output_file).casefold().endswith('.lean'):
+        raise ValueError(f"output {output_file!r} is a Lean source file")
     with open(json_file, 'r', encoding='utf-8') as f:
         data = json.load(f)
     # Validate the shape the loops below index directly, as the explorer
