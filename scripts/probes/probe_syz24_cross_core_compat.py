@@ -19,6 +19,12 @@ We measure d for:
   (a) generic / "spread" covers,
   (b) the SYZ23 nested leak profile (cores nesting inside predecessors' union).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools, random
 
 def gf_setup(p):
