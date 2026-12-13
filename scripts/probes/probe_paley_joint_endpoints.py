@@ -1,5 +1,10 @@
 """Check the five-site normalization and the joint Legendre trace calculation."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 from fractions import Fraction
 from math import comb, isqrt
