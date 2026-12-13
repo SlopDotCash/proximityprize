@@ -171,8 +171,8 @@ alone does not certify a proof.
 The independent [tile check](../../scripts/integration/check_prize_tiles.py)
 recomputes the nonpersistent p30R3 cover and prices. The two tiles in #780,
 #782, #784, #785, #791 and #792 cover 232 shapes. In #787, #789 and #795
-the three tiles cover 318 shapes with minimum price slack 2,738,179,563,837,
-2,738,179,563,837 and 2,732,789,062,016 respectively. These local checks pass
+the three tiles cover 318 shapes with minimum price slack 2,730,873,076,144,
+2,730,873,076,144 and 2,729,941,834,974 respectively. The lift scales change from 133,437 to 133,455, 133,455 and 133,444. These local checks pass
 even for failed submissions. No global score follows from them.
 
 The [binary locator argument](https://github.com/proximity-prize/proximity-prize/blob/438dfb11fad9e9a89a5a91c5953d5b9577ee1e6e/ProximityPrize/SubmissionBinaryLower/AlphaDiscBreakerHasse2Local6430.lean#L216)

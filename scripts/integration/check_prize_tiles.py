@@ -188,9 +188,24 @@ def mixed_volume(*caps: Cap) -> int:
     return max(signed_sum, 0)
 
 
-def lift(b: int, j: int, t: int) -> Cap:
+def lift_scale(text: str) -> int:
+    """Read the main and both singular lifts, rejecting a mismatched scale."""
+    scales = []
+    for name in ("g230BvpOutCost", "pureSingCostGen"):
+        block = re.search(rf"^def {name}\b.*?(?=^\S|\Z)", text, re.MULTILINE | re.DOTALL)
+        if not block:
+            raise ValueError(f"Missing {name}")
+        values = re.findall(r"bjhLiftedCap ⟨[^⟩\n]+⟩ (\d+)\b", block[0])
+        if len(values) != (1 if name == "g230BvpOutCost" else 2):
+            raise ValueError(f"Unexpected lifts in {name}")
+        scales.extend(map(int, values))
+    if len(set(scales)) != 1 or scales[0] <= 0:
+        raise ValueError("Inconsistent lift scale")
+    return scales[0]
+
+
+def lift(b: int, j: int, t: int, k: int) -> Cap:
     """The bjhLiftedCap specialization used by all five BVP formulas."""
-    k = 133437
     J = 4 + k * max(0, j - 2)
     return max(1 + k * max(0, b - 1), J), J, min(1 + k, (2 + k * t) // 2, J // 4)
 
@@ -221,7 +236,7 @@ def bvp_term(caps: tuple[Cap, ...], last: Cap, weight: int, rates: BvpWeights) -
     return ceil_div(numerator, 13824 * weight * scale)
 
 
-def tile_cost(b: int, j: int, t: int, length: int, rates: BvpWeights) -> int:
+def tile_cost(b: int, j: int, t: int, length: int, rates: BvpWeights, k: int) -> int:
     """g230BvpOutCost with output and singular lengths both fixed at two."""
     pb = max(b, j)
     bf, jf = max(pb, j + 1, 5), max(j, 4)
@@ -230,7 +245,7 @@ def tile_cost(b: int, j: int, t: int, length: int, rates: BvpWeights) -> int:
     c2 = (max(bf, jf + 1), jf + 1, 1)
     # Ng has length one. In Np, c1 equals the output cap.
     main_weight = 2 if length == 1 else length - 1
-    main = bvp_term((c0, c1, c2, FULL_CAP), lift(pb, j, t), main_weight, rates)
+    main = bvp_term((c0, c1, c2, FULL_CAP), lift(pb, j, t, k), main_weight, rates)
     if length >= 2:
         main += ceil_div(mixed_volume(c0, c1, c2, c1, c1), 13824 * max(1, length - 2))
     main += ceil_div(mixed_volume(c0, c1, c2, FULL_CAP, FULL_CAP), 13824 * length)
@@ -238,8 +253,8 @@ def tile_cost(b: int, j: int, t: int, length: int, rates: BvpWeights) -> int:
     # pureSingCostGen with multW = 1 and l_cut = 2.
     sep = (max(pb - 1, j - 3, 4), max(j - 3, 4), 0)
     singular = (c0, sep, (max(bf, jf + 2), jf + 2, 1), FULL_CAP)
-    left = lift(sep[0], sep[1], t - 1) if t >= 2 else (4, 4, 1)
-    right = lift(max(pb, j + 1), j + 1, 1)
+    left = lift(sep[0], sep[1], t - 1, k) if t >= 2 else (4, 4, 1)
+    right = lift(max(pb, j + 1), j + 1, 1, k)
     merged = tuple(map(max, zip(left, right)))
     return (
         main
@@ -250,7 +265,8 @@ def tile_cost(b: int, j: int, t: int, length: int, rates: BvpWeights) -> int:
 
 
 def check_tile(
-    row: Tile, need: int, symbols: int, multiplier: int, rates: BvpWeights = INITIAL_WEIGHTS
+    row: Tile, need: int, symbols: int, multiplier: int, rates: BvpWeights = INITIAL_WEIGHTS,
+    k: int = 133437,
 ) -> dict:
     """The layer inequality is strict. Equality is allowed in the cost test."""
     b, B, j, J, t, T = row[:6]
@@ -258,7 +274,7 @@ def check_tile(
     lhs = None
     if length > 1:
         lhs = (length - 1) * symbols + layer_tail(b, j, t, symbols)
-    payment = tile_cost(B, J, T, length, rates)
+    payment = tile_cost(B, J, T, length, rates, k)
     limit = (b + 7 * j) * multiplier
     return {
         "tile": row,
@@ -290,6 +306,7 @@ def replay(repo: Path, pr: int) -> dict:
     )
     need = int(definition(primary, "layerNeed24000_6976"))
     rates = bvp_weights(read_source(repo, pr, "Subcase2bBudgets"))
+    k = lift_scale(read_source(repo, pr, "Subcase2bAncillaryDefs"))
     kind = "Ng" if pr == 770 or pr >= 775 else "Np"
     rows, multiplier = parse_table(source, kind)
     persistent = definition(
@@ -311,7 +328,7 @@ def replay(repo: Path, pr: int) -> dict:
             for lo, hi, jl, jh, tl, th, *_ in rows
         )
     ]
-    checks = [check_tile(row, need, symbols, multiplier, rates) for row in rows]
+    checks = [check_tile(row, need, symbols, multiplier, rates, k) for row in rows]
     layer_failures = [i for i, c in enumerate(checks) if not c["layer_ok"]]
     cost_failures = [i for i, c in enumerate(checks) if not c["cost_ok"]]
     groups = [
@@ -327,6 +344,7 @@ def replay(repo: Path, pr: int) -> dict:
         "symbols": symbols,
         "multiplier": multiplier,
         "bvp_weights": rates,
+        "lift_scale": k,
         "groups": groups,
         "layer_failures": layer_failures,
         "cost_failures": cost_failures,

@@ -106,10 +106,25 @@ def checkP30R3NgTile (T : Pr0Tile) : Bool :=
             tiles.parse_table(table, "Np")
 
 
+LIFTS = """def g230BvpOutCost :=
+  let c4B := bjhLiftedCap ⟨pb, pj, pt⟩ 133437
+def pureSingCostGen :=
+  let c4_s1 := bjhLiftedCap ⟨b, j, t⟩ 133437
+  let c4_s2 := bjhLiftedCap ⟨b, j, 1⟩ 133437
+"""
+
+
 class TileReplayTests(unittest.TestCase):
+    def test_changed_lift_scale(self):
+        self.assertEqual(tiles.tile_cost(45, 8, 2, 1, (82531, 46173), 133444), 54555058165026)
+        self.assertEqual(tiles.lift_scale(LIFTS.replace("133437", "133455")), 133455)
+        with self.assertRaisesRegex(ValueError, "Inconsistent"):
+            tiles.lift_scale(LIFTS.replace("133437", "133455", 1))
+
     def test_ng_replacement_skips_layers_and_covers_every_shape(self):
         source = {
             "Subcase2bBudgets": BVP,
+            "Subcase2bAncillaryDefs": LIFTS,
             "PrimaryRow4_24000": f"abbrev symCount24000 : ℕ := {SYMBOLS}",
             "PrimaryRow4_24000_6976": "abbrev layerNeed24000_6976 : ℕ := 699449443392357312",
             "Subcase2bPers24BDefs": "def maxPersistentB24B : ℕ → ℕ\n"
