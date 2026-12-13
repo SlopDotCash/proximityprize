@@ -1,5 +1,10 @@
 """Check the shared-label and incidence thresholds in taylor-span-rank.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb
 from types import SimpleNamespace
 
