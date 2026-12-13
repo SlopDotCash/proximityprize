@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Exact arithmetic for the linear quarter-rate MCA transfer to rational sections."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction as F
 from math import ceil
 
