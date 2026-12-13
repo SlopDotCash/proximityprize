@@ -1,5 +1,16 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · A uniform shift loses four weight-eleven rows
+
+For the 722,500,000 hit test, variance $1/10000$ and a 4,000,000
+deficit cutoff leave four length-six or length-eight partitions
+without the required moment inequality. A top coefficient with
+retained degree $d_0$ and length $r$ forces grade at least $3d_0+2r$.
+[Using this shift](eleven-middle.md) gives uniform sections at
+$d_0=23$ and at $d_0=22,r\ge8$. At degree 22 the remaining 174
+partitions use two intervals. The inherited weight-nine estimate
+needs up to 59 sections, including at retained degree 20.
+
 ## 2026-12-12 · Separate factor bounds leave 148 pairs at half rate
 
 At 722 million hits, summing the individual regular population

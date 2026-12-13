@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate first-failure floor of 351,241,825.**
+The [written proof at 722,500,000 hits](combined-7225.md)
+covers all injective grids of length $2^{30}$, primes at least
+the BLS scalar prime and positive interleaving widths. After the
+single-factor reduction, [one witness](primary-7225.md) gives
+degree cutoffs without shrinking the residual list. All 36 cases
+then fall below the necessary population. Lean checks simultaneous
+orders, the blocked degree filtration given quotient ranks and the
+three numerical inequalities in [the split exclusion](residual-synthesis.md).
+The population proof and the exact threshold remain open in Lean.
+
 **2026-12-12 · The discriminant of the separant at half rate.**
 The [third-derivative coefficient](mca-separant-discriminant.md) gives
 a written Grand MCA first-failure floor of **342,360,225** at length

@@ -1878,6 +1878,7 @@ import ArkLib.Research.ProximityGap.Frontier.UncertaintyTwoPowerJohnsonRefuted
 import ArkLib.Research.ProximityGap.Frontier.UncertaintyTwoPowerSparseFloor
 import ArkLib.Research.ProximityGap.Frontier.UncertaintyTwoPowerTrinomialFloor
 import ArkLib.Research.ProximityGap.Frontier.UnconditionalCubicPopulation
+import ArkLib.Research.ProximityGap.Frontier.UnequalPowers
 import ArkLib.Research.ProximityGap.Frontier.UniformCubicHahnBracket
 import ArkLib.Research.ProximityGap.Frontier.UniformQuarterSaturatedStep
 import ArkLib.Research.ProximityGap.Frontier.UniformThreeHeadExclusions
