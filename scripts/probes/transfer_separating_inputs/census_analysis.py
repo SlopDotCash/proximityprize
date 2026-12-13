@@ -10,6 +10,12 @@ fibres found by penum, record
 Usage: python3 census_analysis.py RAWDIR n d p [p ...]   -> prints one summary line per (n,d,p)
 and writes census_<n>_<d>.jsonl next to this script (one JSON record per accidental class).
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) < 4):
+    _sys.exit("usage: census_analysis.py RAWDIR N D [P...]")
+
 import json
 import math
 import os
