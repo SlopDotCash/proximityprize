@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib at d4b2695e49320b5b1c4d152652243f76fe35e3e6.
+Adapted from Verified-zkEVM/ArkLib at 4bbf83837bf62689b453b69db90276057ff092ba.
 -/
 module
 
@@ -42,8 +42,9 @@ log to the SR program as it is. The Fiat–Shamir budget is therefore
 k • readCost + budget n stmt
 ```
 
-for a budget monotone in `n` and nonnegative at `n = 0`. The second condition covers the run
-that stops at a missing entry.
+for a budget monotone in `n` and nonnegative at `n = 0`, and for `0 ≤ readCost`. The second
+condition covers the run that stops at a missing entry. That run is charged for every read up to
+and including the failed one.
 
 ## Main definitions
 
@@ -302,8 +303,8 @@ def srInputSize (counts : ℕ ⊕ (ι ⊕ (StmtIn × ChallengeNode plainRoles pr
   | some y => SRExtractor.countedQueries counts y.2.2.1
 
 omit [AddCommMonoid ω] [PartialOrder ω] [IsOrderedAddMonoid ω] in
-/-- The output of the reading program has as many counted prover queries as its input, because
-the program passes the prover's log on unchanged. -/
+/-- The output of the reading program has at most as many counted prover queries as its input.
+A present view comes with the prover's log unchanged, and an absent one has size `0`. -/
 theorem viewProgram_outputWithin
     (counts : ℕ ⊕ (ι ⊕ (StmtIn × ChallengeNode plainRoles protocol)) → Prop)
     [DecidablePred counts] (readCost : ω) (stmt : StmtIn) (path : Path protocol) :
@@ -335,7 +336,8 @@ local notation "Decoder" => StmtIn → Extractor.OutputDecoder (protocol := comp
 /-- **Measured state-restoration knowledge soundness gives measured Fiat–Shamir knowledge
 soundness.** Let `E` meet `Verifier.srKnowledgeSoundnessWithResources` with the translated
 decoder, error `error`, program `program` and budget `budget`, monotone in the number of counted
-queries and nonnegative at `0`. Let every path have at most `k` challenge nodes. Then `E.toNARG`
+queries and nonnegative at `0`. Let `0 ≤ readCost`, and let every path have at most `k` challenge
+nodes. Then `E.toNARG`
 makes the compiled verifier knowledge sound at every query budget `Q` with error `error Q`. It
 returns the run of `FiatShamir.extractorProgram readCost program`, and every completed path of
 that program costs at most `k • readCost + budget n stmt` on an input whose prover log has `n`

@@ -355,6 +355,7 @@ import ArkLib.Extensions.ProofSystem.Component.SendWitness
 import ArkLib.Extensions.ProofSystem.ConstraintSystem.MemoryChecking
 import ArkLib.Extensions.ProofSystem.ConstraintSystem.Plonk
 import ArkLib.Extensions.ProofSystem.Fri.LossyQuerySoundness
+import ArkLib.Extensions.ProofSystem.Fri.MeasuredKnowledgeSoundness
 import ArkLib.Extensions.ProofSystem.Fri.Spec.Completeness
 import ArkLib.Extensions.ProofSystem.Fri.Spec.General
 import ArkLib.Extensions.ProofSystem.Fri.Spec.SingleRound
