@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Second named quarter-rate budget from a quartic primary and pole degrees."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 
 from probe_joint_list_contact_boards import adaptive_interval, linear
