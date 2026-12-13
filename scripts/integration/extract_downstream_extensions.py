@@ -62,7 +62,7 @@ START_RE = re.compile(
     r"variables|include|omit|open|export|attribute|set_option|macro|macro_rules|"
     r"syntax|notation|notation3|infix|infixl|infixr|prefix|postfix|elab|elab_rules|"
     r"initialize|builtin_initialize|declare_syntax_cat|simproc|example|seal|unseal|"
-    r"mutual|module|import|deriving\s+instance)(?=\s|:|$))"
+    r"mutual|module|prelude|import|deriving\s+instance)(?=\s|:|$))"
 )
 
 
