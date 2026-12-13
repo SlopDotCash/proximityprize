@@ -23,6 +23,11 @@ DESCENDS toward (1−2/m)² as q ≫ m³ (the Gaussian value 2 is a small-q
 artifact); measure K₄ and K₈ vs q at fixed m.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import cmath, math
 
 def primitive_root(p):
