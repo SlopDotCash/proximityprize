@@ -81,6 +81,7 @@ private theorem raw_head_chart (A B : K[X]) :
   simp [rawHead, Bivariate.swap_Y, Bivariate.swap_C, Polynomial.map_map]
   exact mul_comm _ _
 
+set_option maxHeartbeats 1000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Descent from the generic affine section to every original scalar fiber. -/
 theorem selected_on_head (f : Surface K) (hi : Irreducible f) (hb : 0 < f.natDegree)
