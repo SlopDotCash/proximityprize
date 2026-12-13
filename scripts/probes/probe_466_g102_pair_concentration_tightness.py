@@ -28,6 +28,11 @@ TESTS
       whether "M(mu_n) = O(1)" (the only surviving (n,M) route) is empirically plausible.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import math
 import sys
 from collections import Counter
