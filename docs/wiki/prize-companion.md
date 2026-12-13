@@ -112,7 +112,10 @@ $274906527814426447-72254385898043-2130706433\lfloor(33911-w)/2\rfloor-33911-262
 The [affine bound](https://github.com/proximity-prize/proximity-prize/blob/f8d1d8fc337763cacb742b567d6cbec2592fdf39/ProximityPrize/SubmissionLower/NativeAffineShave6978.lean)
 keeps the exact side length before dividing by the cubed agreement gap.
 At agreement 179,652, degree 133,499 and width 66, this gives
-2,074,012,758,665,855 for each of the five helpers. The affine lemma,
+2,074,012,758,665,855 for each of the five helpers. The
+[arithmetic regression](../../scripts/tests/test_prize_windows.py) checks
+every endpoint through the final bridge window in both proposals and
+recomputes the 25 affine helper prices. The affine lemma,
 the order-two peel rank and the symbolic Euler rank have the same source
 as #769. The revised profile does not supply a stronger general rank bound.
 
@@ -194,6 +197,7 @@ uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /t
   92c55a61 a2a6e743 caa0db7f 6ae079ef c41bb693 2507c0a1 f8d1d8fc
 python3 scripts/integration/check_prize_tiles.py /tmp/prize
 uv run --no-project --python 3.12 python scripts/tests/test_check_prize_tiles.py
+uv run --no-project --python 3.12 python scripts/tests/test_prize_windows.py
 uv run --no-project --python 3.12 python scripts/tests/test_compare_prize.py
 ./scripts/pg-iterate.sh ArkLib/Extensions/Data/Polynomial/Multivariate/HasseVanishing.lean
 ```
