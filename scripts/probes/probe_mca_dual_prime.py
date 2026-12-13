@@ -1,5 +1,10 @@
 """Check the arithmetic after the common-phase and norm bounds."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 N = 23125839625857636375866681264198123520
 E = 23224916803846013329711220740532994048
 M = (3 * N - E + 511) // 512
