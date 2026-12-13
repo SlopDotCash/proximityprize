@@ -6,6 +6,11 @@ character trace, p-adic precision, and integer matrix multiplication proofs.
 Requires NumPy. Products use only exact integer arithmetic.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from math import comb
 
