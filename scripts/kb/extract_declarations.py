@@ -162,9 +162,11 @@ NAMESPACE_RE = re.compile(
     r"^\s*namespace\s+(" + DECL_NAME_RE + r")" + _SCOPE_TAIL_RE
 )
 # A section opener may carry attributes and module-system modifiers, as in
-# `@[expose] public section`.
+# `@[expose] public section`. `private` negates an enclosing public section
+# for the whole block (`private section`), so it opens a section too:
+# without it the opener was untracked and its `end` popped the namespace.
 SECTION_RE = re.compile(
-    r"^\s*(?:" + _ATTRIBUTE_RE + r"\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
+    r"^\s*(?:" + _ATTRIBUTE_RE + r"\s*)*(?:public\s+|private\s+|meta\s+|noncomputable\s+)*"
     r"section(?:\s+(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
 )
 END_RE = re.compile(
