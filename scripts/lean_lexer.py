@@ -262,6 +262,8 @@ class _Lexer:
             if nested >= 0:
                 depth += 1
                 j = nested + 2
+                if j < n and text[j] in "-!":
+                    j += 1
             else:
                 depth -= 1
                 j = close + 2
