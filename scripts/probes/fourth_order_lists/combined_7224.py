@@ -68,6 +68,8 @@ def verify(full=False):
         pr.N - pr.A + 1,
     )
 
+    return cover
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

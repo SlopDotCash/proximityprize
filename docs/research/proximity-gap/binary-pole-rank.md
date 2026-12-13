@@ -83,8 +83,10 @@ The [Lean rank argument](../../../ArkLib/Research/ProximityGap/Frontier/BinarySu
 proves this splitting bound and sums it over overlapping covers.
 Take the two linear maps for a pair to be restrictions to its
 fibres, and the subspace on each piece to be the span of its rows.
-The remaining input is a bound $L_m$ on the number of rows compatible
-with a given vector $u$. We derive it here.
+The theorem `one_omission` also proves the population bound when
+at most one chosen block can be absent, using injective labels
+and their residue modulo 256. For larger numbers of omissions we
+derive a bound $L_m$ on compatibility with any given vector $u$.
 
 Differences from $u$ are subsets of the 124 residues
 $(1-2u_w)w$ summing to a fixed residue $c$ modulo 256. No residue
@@ -145,7 +147,7 @@ The columns use distinct pairs, and the resulting minor of order
 115 is triangular. One more row avoiding all chosen columns is
 still nonzero on the projection and is independent of those rows.
 
-With full support the minimum rank lies between **122 and 123**
+With full support the minimum rank is **exactly 122**
 over the sponsor field. Start at the vector whose one bits are
 $4,5,6,10,20,40,80,124$, of sum 33 modulo 256. Write
 $\delta_w=(1-2b_w)w$. For each $w=4,\ldots,124$,
@@ -155,16 +157,29 @@ such a subset to obtain a new row. Process $w$ in descending order,
 taking a column in its flipped fibre. Every later row misses that
 column. Finish with the initial row and any hit, giving order 122.
 
-For the upper bound take the monic locator $C_T$ of the 124 omitted
-ordinary labels. Its values at 0 and 1 are fixed since $C_T L_T$
-is fixed. Each gives a linear constraint relating evaluation to
-the leading coefficient. These two independent constraints leave
-dimension 123. Evaluate $C_T$ on ordinary fibres and use its leading
-coefficient at the common hits. At $-1$ the value $C_T(-1)$
-distinguishes the two possible labels, so their indicators are
-linear combinations of that evaluation and the leading coefficient.
-Use these indicators on the reserved sites and zeros everywhere
-else. This gives the required full support.
+For the upper bound take the monic locator
+$C_T(Y)=\sum_{j=0}^{124} c_jY^j$ of the 124 omitted ordinary labels.
+Its values $a=C_T(0)\ne0$ and $b=C_T(1)$ are fixed since $C_T L_T$
+is fixed. A third relation comes from choosing one of two reciprocal
+roots at each weight. For the omitted root $r_w$ of pair $w$,
+the sum $S=\sum_w(r_w+r_w^{-1})$ is independent of all choices.
+The leading and trailing coefficients satisfy
+$c_{123}=-\sum_w r_w$ and $c_1=-a\sum_w r_w^{-1}$.
+Thus the three homogeneous linear conditions are
+$$
+ c_0-a c_{124}=0,\qquad
+ \sum_j c_j-b c_{124}=0,\qquad
+ c_1+a c_{123}+a S c_{124}=0.
+$$
+On columns $0,2,1$ their determinant is one. This leaves dimension
+122. Ordinary evaluations give the desired support, and the
+leading coefficient represents every common hit. The two possible
+values of $C_T(-1)$ are $d,-d$ for a fixed $d\ne0$ since the
+product $C_T(-1)L_T(-1)$ is fixed. The two linear forms
+$(d c_{124}\pm C_T(-1))/(2d)$ give complementary indicators on
+the reserved blocks. Fill all remaining sites with zeros.
+This full-support representation attains the lower bound, so the
+span of these coefficient vectors is also the entire common kernel.
 
 ## Private sites on 128 fibres over BLS
 
@@ -216,6 +231,7 @@ spaces and a common received word.
 
 These are written constructions with exact arithmetic checks. The
 [probe](../../../scripts/probes/probe_binary_pole_rank.py) runs the
-binary checks by default. Include the slower private-site check with
+binary checks by default, including the three linear equations
+and all 122 rows of the triangular minor over the BLS scalar field. Include the slower private-site check with
 
     python3 -B scripts/probes/probe_binary_pole_rank.py --private

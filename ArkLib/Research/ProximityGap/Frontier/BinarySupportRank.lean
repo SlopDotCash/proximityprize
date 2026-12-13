@@ -117,6 +117,85 @@ theorem shell {pieces : ℕ} (h : 2 ^ 116 + 1024 ≤ pieces * (2 ^ 20 * 1)) :
   have hsmall : 2 ^ 96 * (2 ^ 20 * 1) < (2 ^ 116 + 1024 : ℕ) := by decide
   exact lt_of_mul_lt_mul_right (hsmall.trans_le h) (Nat.zero_le _)
 
+
+/-- The weighted sum specifying the binary shell, before reduction modulo 256. -/
+def phase (s : Fin 124 → Bool) : ℤ :=
+  ∑ i, if s i then (i.val : ℤ) + 1 else 0
+
+/-- A compatible pattern and one missing bit determine the possible phase change. -/
+private theorem displacement (s p : Fin 124 → Bool)
+    (few : ∀ i j, s i ≠ p i → s j ≠ p j → i = j) :
+    s = p ∨ ∃ i, (∀ j, j ≠ i → s j = p j) ∧ s i ≠ p i ∧
+      phase s - phase p = (if p i then -((i.val : ℤ) + 1) else (i.val : ℤ) + 1) := by
+  classical
+  by_cases h : ∀ i, s i = p i
+  · exact Or.inl (funext h)
+  obtain ⟨i, hi⟩ := not_forall.mp h
+  have same (j) (hj : j ≠ i) : s j = p j := by
+    by_contra bad
+    exact hj (few j i bad hi)
+  refine Or.inr ⟨i, same, hi, ?_⟩
+  unfold phase
+  rw [← sum_sub_distrib, sum_eq_single i]
+  · cases hp : p i <;> cases hs : s i <;> simp [hp, hs] at hi ⊢
+  · intro j _ hj
+    simp [same j hj]
+  · simp
+
+/-- No two different labels of one residue can be within distance one of p. -/
+theorem unique_label (s t p : Fin 124 → Bool)
+    (hs : ∀ i j, s i ≠ p i → s j ≠ p j → i = j)
+    (ht : ∀ i j, t i ≠ p i → t j ≠ p j → i = j)
+    (eq : phase s % 256 = phase t % 256) : s = t := by
+  rcases displacement s p hs with rfl | ⟨i, si, ni, di⟩
+  · rcases displacement t s ht with h | ⟨j, _, _, dj⟩
+    · exact h.symm
+    · split at dj <;> omega
+  rcases displacement t p ht with rfl | ⟨j, tj, nj, dj⟩
+  · split at di <;> omega
+  have same : i = j := by
+    apply Fin.ext
+    split at di <;> split at dj <;> omega
+  subst j
+  funext k
+  by_cases hk : k = i
+  · subst k
+    cases hp : p i <;> cases a : s i <;> cases b : t i <;> simp_all
+  · exact (si k hk).trans (tj k hk).symm
+
+/-- On the binary shell at residue 33 a rank-(r+1) piece has at most 2^r
+rows when at most one selected block can be missing per row. -/
+theorem one_omission (read : Fin 124 → Bool → V →ₗ[K] W)
+    (row : X → V) (label : X → Fin 124 → Bool) (T : Finset X)
+    (P : Submodule K V) (r : ℕ)
+    (fit : ∀ x ∈ T, row x ∈ P) (nz : ∀ x ∈ T, row x ≠ 0)
+    (side : ∀ x ∈ T, Consistent read row x (label x))
+    (residue : ∀ x ∈ T, phase (label x) % 256 = 33)
+    (distinct : Set.InjOn label (T : Set X))
+    (erase : ∀ x ∈ T, ∀ i j,
+      read i (label x i) (row x) = 0 → read j (label x j) (row x) = 0 → i = j)
+    (dim : Module.finrank K P ≤ r + 1) : T.card ≤ 2 ^ r := by
+  classical
+  have cap (p : Fin 124 → Bool) :
+      (T.filter fun x => Consistent read row x p).card ≤ 1 := by
+    have few (x) (hx : x ∈ T) (hp : Consistent read row x p) (i j)
+        (hi : label x i ≠ p i) (hj : label x j ≠ p j) : i = j := by
+      apply erase x hx i j
+      · by_contra hn
+        exact hi (hp i (label x i) hn).symm
+      · by_contra hn
+        exact hj (hp j (label x j) hn).symm
+    apply card_le_one.mpr
+    intro x hx y hy
+    obtain ⟨xt, xp⟩ := mem_filter.mp hx
+    obtain ⟨yt, yp⟩ := mem_filter.mp hy
+    exact distinct xt yt (unique_label _ _ p (few x xt xp) (few y yt yp)
+      ((residue x xt).trans (residue y yt).symm))
+  simpa using bound read row label T P r 1 fit nz side cap dim
+
+#print axioms unique_label
+#print axioms one_omission
+
 #print axioms bound
 #print axioms cover
 #print axioms shell

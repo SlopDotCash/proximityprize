@@ -1,5 +1,15 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-13 · Independent witnesses avoid adding two cofactor costs
+
+At 722,394,512 agreements the two largest individual cofactor
+bounds sum to more than the required population. Subtracting
+both does not guarantee a common witness. [Testing each grade
+separately](focused-grades.md) gives a witness for each necessary
+condition on the same equation. The original signed rows for
+$(d,r)=(25,8),(26,6)$ at weight eleven also lose positivity.
+Doubling their support caps restores both strict comparisons.
+
 ## 2026-12-13 · Small rank covers fail one agreement above the BLS example
 
 At 549,453,955 hits an [explicit binary family](binary-pole-rank.md)

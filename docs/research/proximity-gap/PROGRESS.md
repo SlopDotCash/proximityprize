@@ -1,5 +1,22 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Written half-rate list floor of 351,347,313.**
+The [four grade tests](focused-grades.md) each use their own
+cofactor witness while constraining a single irreducible equation.
+The 55 remaining cases give safety through 351,347,312 errors on
+any injective length-$2^{30}$ grid over primes at least the BLS
+scalar prime, for any positive interleaving width. The exact first
+failure and end-to-end Lean proof remain open.
+
+**2026-12-13 · Lists after dividing out a common factor.**
+The [fifth-order calculation](shortened-five.md) works at half
+rate, any positive width, primes at least the BLS scalar prime,
+549,453,865 hits and residual degree through 1,040,000. The proof
+allows any affine dimension under this degree restriction.
+For the [binary pole example](binary-pole-rank.md), the minimum
+full-support rank is exactly 122 by a reciprocal coefficient
+identity and a matching triangular minor.
+
 **2026-12-13 · A smaller marking and a second MCA comparison.**
 At length $2^{30}$, for every prime at least the BLS scalar prime,
 all injective grids and all positive widths, the [list comparison](transfer-7224978.md)
@@ -34,8 +51,9 @@ even at 549,441,955 hits. This includes the known over-budget example
 at 549,453,954, so its messages must span a larger space.
 [Two explicit sublists](binary-pole-rank.md) at 549,453,955 hits
 obstruct low-rank covers. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/BinarySupportRank.lean)
-proves the rank recursion and cover bound given the compatibility cap.
-The plane theorem, Hamming ball bounds and constructions are written.
+proves the rank recursion, the cover inequality and uniqueness for
+one omitted block. The plane theorem, larger Hamming ball estimates
+and constructions are written.
 
 **2026-12-13 · Adaptive translated unions and exceptional generators.**
 For two multiplicative sets with small doubling of sizes at least
