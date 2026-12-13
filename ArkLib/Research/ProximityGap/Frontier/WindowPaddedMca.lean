@@ -37,15 +37,17 @@ theorem room {q h j : ℕ} (hj : j ≤ 64) (hh : h ≤ 256) (hq : h < q) (limit 
 
 /-- A quotient of length h contributes j+2 full fibers plus m−1 or m extra sites.
 The count `A` is a strict lower bound for a list before reserving one fiber. -/
-theorem failure_of_count [Nonempty I] (D : I ↪ F) [ReedSolomon.Smooth D]
-    {m h j A k extra : ℕ} (hextra : extra ≤ 1)
-    (hm : 0 < m) (hj : 0 < j) (hshort : j ≤ 64) (hh : h ≤ 256)
+theorem bad_of_count [Nonempty I] (D : I ↪ F) [ReedSolomon.Smooth D]
+    {m h j A B L k extra : ℕ} (hextra : extra ≤ 1)
+    (hm : 0 < m) (hj : 0 < j)
     (ht : j+2 < h) (hn : Fintype.card I = m*h) (hp : ∃ b : ℕ, h = 2^b)
-    (lo : j*m + extra ≤ k) (hi : k < (j+2)*m) (limit : Fintype.card F ≤ 2^244)
+    (lo : j*m + extra ≤ k) (hi : k < (j+2)*m)
     (count : h*A < h.choose (j+2))
-    (keep : h*(Fintype.card F / 2^128) < (A+1)*(h-(j+2)))
+    (keep : h*L < (A+1)*(h-(j+2)))
+    (separate : h < Fintype.card F →
+      j * (L+1).choose 2 < (Fintype.card F-h)*(L+1-B))
     (width : ℕ) [NeZero width] :
-    ((prizeThreshold : ℝ≥0) : ℝ≥0∞) < epsMCA (F := F)
+    ((B+1 : ℕ) : ℝ≥0∞) / Fintype.card F ≤ epsMCA (F := F)
       ((ReedSolomon.code D k : Set (I → F)) ^⋈ (Fin width))
       (gridPt (ι := I) ((h-(j+3))*m+1-extra)) := by
   classical
@@ -75,10 +77,24 @@ theorem failure_of_count [Nonempty I] (D : I ↪ F) [ReedSolomon.Smooth D]
       omega
     exact_mod_cast (show Fintype.card I - ((h-(j+3))*m+1-extra) ≤ (j+2)*m + (m - 1 + extra) by omega)
   rw [epsMCA_interleaved_eq]
-  refine (FourRateSmoothMca128.prize_band _ Fintype.card_pos).2.trans_le
-    (PaddedDeepMca.transfer_padded D E π hextra hm (j := j) (t := j+2) (L := Fintype.card F / 2^128)
+  exact PaddedDeepMca.transfer_padded D E π hextra hm (j := j) (t := j+2) (L := L)
       hj (by omega) (by omega) (fun _ => rfl) hf hlist (by rw [hV]; exact keep)
-      (room hshort (by omega) hq limit) lo hi _ hδ)
+      (by rw [hV]; exact separate (by rwa [hV] at hq)) lo hi _ hδ
+
+/-- Taking the retained list only one above the prize budget suffices for small fields. -/
+theorem failure_of_count [Nonempty I] (D : I ↪ F) [ReedSolomon.Smooth D]
+    {m h j A k extra : ℕ} (hextra : extra ≤ 1)
+    (hm : 0 < m) (hj : 0 < j) (hshort : j ≤ 64) (hh : h ≤ 256)
+    (ht : j+2 < h) (hn : Fintype.card I = m*h) (hp : ∃ b : ℕ, h = 2^b)
+    (lo : j*m + extra ≤ k) (hi : k < (j+2)*m) (limit : Fintype.card F ≤ 2^244)
+    (count : h*A < h.choose (j+2))
+    (keep : h*(Fintype.card F / 2^128) < (A+1)*(h-(j+2)))
+    (width : ℕ) [NeZero width] :
+    ((prizeThreshold : ℝ≥0) : ℝ≥0∞) < epsMCA (F := F)
+      ((ReedSolomon.code D k : Set (I → F)) ^⋈ (Fin width))
+      (gridPt (ι := I) ((h-(j+3))*m+1-extra)) := by
+  refine (FourRateSmoothMca128.prize_band _ Fintype.card_pos).2.trans_le
+    (bad_of_count D hextra hm hj ht hn hp lo hi count keep (fun hq => room hshort hh hq limit) width)
 
 /-- Quotient lengths in descending rate order. -/
 def base : Fin 4 → ℕ := ![64,128,128,256]
@@ -229,6 +245,7 @@ theorem sixteenth_168 (D : Fin (2^30) ↪ F) [ReedSolomon.Smooth D]
 #print axioms production_by_rate
 #print axioms production_band
 #print axioms room
+#print axioms bad_of_count
 #print axioms failure_of_count
 #print axioms production
 
