@@ -101,6 +101,7 @@ import bisect
 import hashlib
 import re
 import json
+import os
 import re
 import subprocess
 import sys
@@ -694,9 +695,24 @@ def scan_plan(args: list[str], root: Path = REPO_ROOT) -> tuple[list[Path], bool
     cwd-relative `ArkLib` silently scanned zero files (and reported
     clean) when the precheck was invoked from a subdirectory.
     """
+    def lean_sources(directory: Path, exclude_tests: bool = False) -> set[Path]:
+        tests = (directory / "Tests").resolve() if exclude_tests else None
+        sources: set[Path] = set()
+        visited: set[Path] = set()
+        for current, dirnames, filenames in os.walk(directory, followlinks=True):
+            resolved = Path(current).resolve()
+            if resolved in visited or resolved == tests:
+                dirnames[:] = []
+                continue
+            visited.add(resolved)
+            if exclude_tests and Path(current) == directory:
+                dirnames[:] = [name for name in dirnames if name != "Tests"]
+            sources.update(Path(current) / name for name in filenames
+                           if name.endswith(".lean"))
+        return sources
+
     def proof_sources(directory: Path) -> set[Path]:
-        return {file for file in directory.rglob("*.lean")
-                if not file.is_relative_to(directory / "Tests")}
+        return lean_sources(directory, exclude_tests=True)
 
     if not args:
         arklib = root / "ArkLib"
@@ -732,7 +748,7 @@ def scan_plan(args: list[str], root: Path = REPO_ROOT) -> tuple[list[Path], bool
                 files.update(proof_sources(path))
                 full_arklib_scan = True
             else:
-                files.update(path.rglob("*.lean"))
+                files.update(lean_sources(path))
 
     return sorted(files), full_arklib_scan, errors
 
