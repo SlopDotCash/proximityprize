@@ -10,10 +10,16 @@ ArkLib.Research.ProximityGap.Frontier.SyndromeJetPackets ProximityGap.SyndromeDe
 
 # Padded MCA failure on smooth domains and the inclusive-degree power-domain bound
 ArkLib.Research.ProximityGap.Frontier.PaddedDeepMca ProximityGap.PaddedDeepMca.transfer_band
+ArkLib.Research.ProximityGap.Frontier.PaddedDeepMca ProximityGap.PaddedDeepMca.transfer_padded
 ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca ProximityGap.WindowPaddedMca.production_band
+ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca ProximityGap.WindowPaddedMca.production_with_padding
+ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca ProximityGap.WindowPaddedMca.half_244
+ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca ProximityGap.WindowPaddedMca.quarter_173
+ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca ProximityGap.WindowPaddedMca.sixteenth_168
 ArkLib.Research.ProximityGap.Frontier.WindowPaddedMca ProximityGap.WindowPaddedMca.production
 ArkLib.Research.ProximityGap.Frontier.WindowEvalCode ProximityGap.WindowPaddedMca.evalCode_band
 ArkLib.Research.ProximityGap.Frontier.WindowEvalCode ProximityGap.WindowPaddedMca.evalCode_eighth_le
+ArkLib.Research.ProximityGap.Frontier.WindowEvalCode ProximityGap.WindowPaddedMca.evalCode_eighth_le_192
 
 # Unconditional exceptional-set bound for the signed construction
 ArkLib.Research.ProximityGap.Frontier.PrimeWindowTransfer ArkLib.ProximityGap.Frontier.PrimeWindowTransfer.exception_budget

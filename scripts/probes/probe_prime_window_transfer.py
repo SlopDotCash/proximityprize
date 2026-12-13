@@ -1,4 +1,4 @@
-"""Check rational inequalities for the prime window and four padded MCA bounds, without estimating primes."""
+"""Check rational inequalities for the prime window and seven padded MCA bounds, without estimating primes."""
 
 import argparse
 from fractions import Fraction
@@ -29,19 +29,30 @@ def require(condition: bool, detail: str) -> None:
 
 
 def padded_counts() -> tuple[int, ...]:
-    """Check the integer margins at the largest budget in the window."""
-    n, q = 2**30, 2**181
-    budget, count = q // 2**128, 20_000_000_000_000_000
+    """Verify the largest dyadic field size certified by each quotient count."""
+    n = 2**30
     failures = []
-    for rate, h in zip((2, 4, 8, 16), (64, 128, 128, 256), strict=True):
+    require(64 * (2**116 + 1) + 2 * 256 < 2 * 2**128, "uniform collision margin")
+    rows = ((2, 64, 181), (4, 128, 223), (8, 128, 192), (16, 256, 210),
+            (2, 128, 244), (4, 64, 173), (16, 128, 168))
+    for rate, h, exponent in rows:
+        q = 2**exponent
+        budget = q // 2**128
         j, m = h // rate, n // h
         t = j + 2
+        count = (comb(h, t) - 1) // h
+        max_budget = ((count + 1) * (h - t) - 1) // h
+        require(0 < j <= 64 and t < h <= 256 and h & (h - 1) == 0, "smooth quotient")
+        require(budget <= 2**116 and n == m * h, "uniform budget and fibers")
         require(j * m == n // rate, "quotient dimension")
         require(j * m + 1 < t * m, "degree-cap dimension")
-        require(h * count < comb(h, t), "common product count")
-        require(h * budget < (count + 1) * (h - t), "reserve fiber")
+        require(h * count < comb(h, t) <= h * (count + 1), "common product count")
+        require(budget <= max_budget < 2 * budget, "reserve fiber and next dyadic cutoff")
+        require(h * budget < (count + 1) * (h - t), "strict reserve inequality")
         require(j * comb(budget + 1, 2) < q - h, "off-domain collision budget")
         failures.append(n - t * m - (m - 1))
+        require(n - (t + 1) * m == failures[-1] - 1, "full reserved fiber")
+        print(f"Rate 1/{rate}, field size at most 2^{exponent}, maximum reserve budget {max_budget}")
     return tuple(failures)
 
 
@@ -69,7 +80,9 @@ def verify() -> None:
     require((r - 2) * (q >> mu) == 2**27, "degree cap")
     require(1 - Fraction(r, 2**mu) == Fraction(55, 64), "signed construction radius")
     ceilings = padded_counts()
-    require(ceilings == (486539265, 780140545, 914358273, 994050049), "failure counts")
+    require(ceilings[:4] == (486539265, 780140545, 914358273, 994050049), "failure counts")
+    require(ceilings[4:] == (511705089, 754974721, 981467137), "alternative quotients")
+    require(Fraction(ceilings[2] - 1, q) == Fraction(109, 128), "inclusive eighth-rate radius")
     print("Padded MCA failure counts", ceilings)
     print("Normalized analytic coefficient bound", envelope())
     print("Unconditional upper bound on exceptional primes", int(bad))

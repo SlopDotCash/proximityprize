@@ -2,48 +2,63 @@
 
 ## Direct failure at all four rates
 
-For every finite field of size $q\le 2^{181}$, every smooth evaluation
-domain of length $n=2^{30}$ in the field, and every positive interleaving
-width, the line MCA error exceeds $2^{-128}$ at the following numbers of
-errors. These are upper bounds on the first failing count. No prime
-distribution estimate enters this argument.
+At length $n=2^{30}$, the line MCA error exceeds $2^{-128}$ at the
+following numbers of errors. The result holds for every finite field of
+size $q$ in the indicated range, every smooth evaluation domain of length
+$n$ in that field and every positive interleaving width. The counts are
+upper bounds on the first failure at the **exact** dimensions $n/2$,
+$n/4$, $n/8$ and $n/16$. No estimate about primes is needed.
 
-| Rate | Quotient length $h$ | Quotient parameter $j$ | Earlier count | Padded count |
+| Rate | Quotient length $h$ | Parameter $j$ | Earlier count | Padded count | New field range |
+|---|---:|---:|---:|---:|---:|
+| 1/2 | 64 | 32 | 503,316,480 | 486,539,265 | $q\le 2^{181}$ |
+| 1/4 | 128 | 32 | 788,529,152 | 780,140,545 | $q\le 2^{223}$ |
+| 1/8 | 128 | 16 | 922,746,880 | 914,358,273 | $q\le 2^{192}$ |
+| 1/16 | 256 | 16 | 998,244,352 | 994,050,049 | $q\le 2^{210}$ |
+
+Three alternative quotient sizes trade the field range against the number of
+agreements. At half rate the longer quotient extends coverage up to $2^{244}$.
+At quarter and sixteenth rates shorter quotients improve the counts on smaller fields.
+
+| Rate | Quotient length $h$ | Parameter $j$ | Padded count | Field range |
 |---|---:|---:|---:|---:|
-| 1/2 | 64 | 32 | 503,316,480 | 486,539,265 |
-| 1/4 | 128 | 32 | 788,529,152 | 780,140,545 |
-| 1/8 | 128 | 16 | 922,746,880 | 914,358,273 |
-| 1/16 | 256 | 16 | 998,244,352 | 994,050,049 |
+| 1/2 | 128 | 64 | 511,705,089 | $q\le 2^{244}$ |
+| 1/4 | 64 | 16 | 754,974,721 | $q\le 2^{173}$ |
+| 1/16 | 128 | 8 | 981,467,137 | $q\le 2^{168}$ |
 
 The [earlier radii](../../../ArkLib/Research/ProximityGap/Frontier/CarbonMCAGenCurveIntervals.lean)
-use $q<2^{181}$. The [four new bounds](../../../ArkLib/Research/ProximityGap/Frontier/WindowPaddedMca.lean)
+use $q<2^{181}$. The [new bounds](../../../ArkLib/Research/ProximityGap/Frontier/WindowPaddedMca.lean)
 use the same power map with fibers of size $m=n/h$. Put $t=j+2$ and
-$B=\lfloor q/2^{128}\rfloor$. By the common-product construction we
-can take a quotient list longer than $A=20{,}000{,}000{,}000{,}000{,}000$,
-since $hA<\binom ht$. Averaging gives a coordinate absent from at least
-$B+1$ chosen supports because $hB<(A+1)(h-t)$. This last step is tightest
-at half rate. Doubling the budget here would lose the length-64 argument
-at the top of the window.
+$B=\lfloor q/2^{128}\rfloor$. The common-product construction gives a
+quotient list longer than $A=\lfloor(\binom ht-1)/h\rfloor$.
+Averaging gives a coordinate absent from at least $B+1$ chosen supports
+because $hB<(A+1)(h-t)$. Each row uses the largest power of two for
+which this last budget test succeeds with the given $h,j$.
 
 The $B+1$ retained polynomials have distinct values at some off-domain
 point, since $j\binom{B+1}2<q-h$. For $B>0$ this follows from
-$B2^{128}\le q$, $B\le 2^{53}$ and $j\le32$. For $B=0$ smoothness
-gives $q>h$. The [padded divided difference](padded-deep-mca.md)
-now has $tm+m-1$ agreements, gaining $m-1$ over the earlier count.
+$B2^{128}\le q$, $B\le 2^{116}$ and $j\le64$. For $B=0$ smoothness
+gives $q>h$. At the exact dimension $jm$ the [padded divided difference](padded-deep-mca.md)
+has $tm+m-1$ agreements, gaining $m-1$ over the earlier count.
 
 The [dimension interval](../../../ArkLib/Research/ProximityGap/Frontier/PaddedDeepMca.lean)
-matters for comparing the results. The constructed polynomials have
-degree below $jm$. For any dimension $jm\le k<tm$, a purported direction
-representative of degree below $k$ would, after clearing the denominator,
-give a polynomial identity on $tm+m-1\ge k+m$ points. The denominator
-has degree $m$ while the nonzero numerator has degree $m-1$, a contradiction.
-This uses the witness itself and requires no monotonicity of MCA in $k$.
+also covers larger codes. Let $s$ be 0 or 1 and take $jm+s\le k<tm$.
+Choose $m-1+s$ sites $Z$ in the reserved fiber and use their nodal polynomial
+$N_Z$ as padding. The resulting witness has degree below $jm+s$.
+If a polynomial $b$ of degree below $k$ represented the direction on the
+support, clearing the denominator would force $b(X)(X^m-z)=N_Z(X)$
+on at least $k+m$ points, hence identically. The denominator has no
+zeros at the sites in $Z$, so $b$ must vanish on all of $Z$. Yet $b$ is
+nonzero with degree strictly below $|Z|$, a contradiction. This works
+even for a whole reserved fiber and uses no monotonicity of MCA in $k$.
 
-The [power-domain corollary](../../../ArkLib/Research/ProximityGap/Frontier/WindowEvalCode.lean)
-therefore gives the eighth-rate bound for dimension $2^{27}+1$.
-It improves the threshold upper bound from $55/64$ to
-$914358273/1073741824$ throughout the splitting-prime window below,
-including primes exceptional for the signed construction. The two named
+At **inclusive** degree $2^{27}$ the dimension is $2^{27}+1$.
+Taking $s=1$ gives 914,358,272 errors, one fewer than at the exact
+eighth-rate dimension. The [power-domain corollary](../../../ArkLib/Research/ProximityGap/Frontier/WindowEvalCode.lean)
+gives an upper bound of $109/128$ for every prime $p\le 2^{192}$ and
+every element of order $2^{30}$. This improves $55/64$ throughout
+the splitting-prime window below, including primes exceptional for
+the signed construction. The two named
 primes $2^{30}(2^{128}+192)+1$ and $2^{30}(2^{129}+13)+1$ are both
 below $2^{160}$. They fall within the direct theorem's range, outside the
 signed window. Their [specialized MCA bounds](full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields)

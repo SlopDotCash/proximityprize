@@ -376,9 +376,10 @@ gives [four MCA failure counts](prime-window-transfer.md) at length $2^{30}$
 for every smooth domain, every positive interleaving width and every
 finite field of size at most $2^{181}$. In rate order from half through
 sixteenth they are 486,539,265, 780,140,545, 914,358,273 and 994,050,049.
-The dimension interval also covers the inclusive degree cap $2^{27}$
-in the signed construction below, without any exceptions or analytic
-input. The two named benchmarks are below the cutoff but already have
+The quarter, eighth and sixteenth bounds extend respectively to
+$2^{223}$, $2^{192}$ and $2^{210}$. At inclusive degree $2^{27}$ the
+extra dimension buys the final site of the reserved fiber. The resulting
+threshold bound is $109/128$ without any exceptions or analytic input. The two named benchmarks are below the cutoff but already have
 [stronger individual bounds](full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields).
 The BLS scalar field and larger sponsor fields exceed the cutoff.
 
