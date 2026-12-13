@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Independent exact-integer verifier for FirstPrimeHalfBlowupClimb.lean
 (e = 312,400,000 half-rate errors on the first designated prime, B_1 = 2^30)."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb
 
 N = 2**30
