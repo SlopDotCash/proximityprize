@@ -1,5 +1,10 @@
 """Verify compatible-exchanges.md using only integer and rational arithmetic."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import defaultdict
 from fractions import Fraction
 from itertools import combinations
