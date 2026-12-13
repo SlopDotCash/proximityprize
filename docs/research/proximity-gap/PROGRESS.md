@@ -9,12 +9,14 @@ parameters. The surface estimate is written and the integer checks
 are external to Lean.
 
 **2026-12-12 · A common list bound for both designated primes.**
-The [symmetric contact matrix](symmetric-all.md) gives first failure
-at least 323,196,290, 554,802,401, 712,212,952 and 821,949,367 in
-decreasing rate order. The leading derivative coefficient of a quadratic
-is split by factor multiplicity. Its discriminants and pairwise
-intersections give separate bounds on ordinary and vertical orders.
-Six remaining profiles use site-dependent secondary orders.
+The [symmetric contact matrix](symmetric-all.md) and
+[repeated-factor charges](split-contact-weights.md) give first failure
+at least 323,411,038, 555,017,149, 713,716,191 and 822,217,802 in
+decreasing rate order. The leading derivative coefficient of a
+quadratic is split by multiplicity. A local derivative identity and
+division of the separant distinguish factors that divide the linear
+coefficient from those that do not. The two calculations cover 795
+quadratic cases including fifteen with site-dependent orders.
 The proof bounds list sizes by the length
 on every injective grid of size $2^{30}$ in characteristic zero or
 above $2^{157}$. Lean checks the constant cofactor rank from a
@@ -29,7 +31,22 @@ on every smooth coset at every positive width in the second prime field.
 The [determinant bound](septic-substitutions.md)
 proves optimality for power substitutions and rational affine transforms
 of this particular sextuple by a written proof with exact checks.
-The unrestricted first failure is still open.
+A [second proof](septic-six-heads.md) allows arbitrary pairs in
+two specified quotient directions. [Sampling the labels](septic-all-heads.md)
+removes the six-pair restriction. The two-term family has first
+failure exactly 369,098,752, even if the quotient polynomials change
+at every scalar. The unrestricted first failure is still open.
+
+**2026-12-12 · Restrictions on the remaining MCA witnesses.**
+At the first prime, [any number of scalar words](first-half-quotient16.md)
+in the indicated 16-site family gives the same half-rate optimum
+of 313,174,699. [Wronskians](first-prime-quotient-factors.md)
+restrict the possible rational substitutions at half and quarter
+rate. A [64-site rank transfer](pencil-rank64.md) treats three
+partial fibers. At the second prime, [four-head incidences](quartet-quotients.md)
+give a sharp quarter-rate bound and an eighth-rate bound one error
+from the known construction, under a condition on the projective
+triangle determinants. These are written arguments with finite checks.
 
 **2026-12-12 · Simultaneous list and MCA thresholds on 128 sites.**
 [Counting shared circuits](shared-circuit-price.md) bounds the number

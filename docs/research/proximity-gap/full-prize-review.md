@@ -185,18 +185,18 @@ The table gives **first failing integer error counts** at length $2^{30}$ and to
 
 | Rate | First prime MCA | Second prime MCA | First prime list | Second prime list |
 |---|---:|---:|---:|---:|
-| $1/2$ | 268,435,457–313,174,699 | 314,030,001–369,098,752 | 323,196,290–494,925,579 | 323,196,290–494,927,053 |
-| $1/4$ | 447,392,428–480,946,859 | 536,020,001–553,648,128 | 554,802,401–763,363,329 | 554,802,401–771,741,023 |
-| $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 712,212,952–918,552,552 | 712,212,952–918,552,569 |
-| $1/16$ | **536,870,912** | **715,827,882** | 821,949,367–989,855,731 | 821,949,367–989,855,740 |
+| $1/2$ | 268,435,457–313,174,699 | 314,030,001–369,098,752 | 323,411,038–494,925,579 | 323,411,038–494,927,053 |
+| $1/4$ | 447,392,428–480,946,859 | 536,020,001–553,648,128 | 555,017,149–763,363,329 | 555,017,149–771,741,023 |
+| $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 713,716,191–918,552,552 | 713,716,191–918,552,569 |
+| $1/16$ | **536,870,912** | **715,827,882** | 822,217,802–989,855,731 | 822,217,802–989,855,740 |
 
-The [symmetric contact argument](symmetric-all.md) raises all eight list
-floors. It uses two order bounds on each polynomial separately, then a
-factorization of a symmetric matrix over the rational function field.
-The rank implication is checked in Lean. The proof of the local
-factorization and the final geometric argument are written. The two
-verifiers check 46 nonlinear and 119 linear weight intervals, plus
-547 comparisons involving the leading coefficient of a quadratic.
+The [symmetric contact argument](symmetric-all.md) and
+[separate charges for repeated factors](split-contact-weights.md)
+raise all eight list floors. The rank implication is checked in
+Lean. The local factorization and the final geometric argument are
+written. The new verifiers check 252 local coefficient relations,
+47 nonlinear and 126 linear weight intervals, plus 795 comparisons
+involving the leading coefficient of a quadratic.
 
 At rate $1/16$, [eight pairs of adjacent anchors](adjacent-anchors.md)
 give 1,089,949,296 messages at 989,855,731 errors for the first prime and
@@ -223,7 +223,26 @@ An [optimality calculation](septic-substitutions.md) covers rational
 affine transforms of these six pairs after any power substitution,
 with a free choice of receiver. [Lean checks the actual second-prime
 failure](../../../ArkLib/Research/ProximityGap/Frontier/SepticHalfFailure.lean).
-The exclusion is a written proof with exact checks. Other families remain possible.
+The exclusion is a written proof with exact checks. A
+[sampling argument](septic-all-heads.md) proves the same optimum
+for any number of folded messages using two fixed multipliers
+on the 16-site quotient, subject to the stated degree and
+multiplicity bounds. This includes both residues 0 and 1 modulo
+$2^{26}$ with an arbitrary common polynomial factor.
+
+At the first prime the [half-rate quotient bound](first-half-quotient16.md)
+gives 313,174,699 for any number of scalar quotient words with a
+common direction. [Rational factor restrictions](first-prime-quotient-factors.md)
+cover both half and quarter rate in the four-head allocation test.
+The [rank transfer](pencil-rank64.md) concerns three partial fibers
+on the 64-site quotient. It allows the interpolation degree to increase.
+
+For four heads at the second prime, if the projective tuple of
+triangle determinants descends to the indicated quotient,
+[the incidence bound](quartet-quotients.md) gives 553,648,128 at
+quarter rate and confines eighth rate to two consecutive
+possibilities. None of these restrictions on witnesses or
+quotients is assumed in the table.
 
 The earlier [two rank drops](mca-two-rank-drops.md) improved the
 second-prime half- and quarter-rate MCA ceilings by one error apiece.
