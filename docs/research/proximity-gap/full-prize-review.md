@@ -18,10 +18,16 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 342,360,225 | 520,093,677 | 520,093,638 |
+| 1/2 | 342,471,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,098,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,506,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 859,957,825 | 1,000,341,505 | 1,000,341,505 |
+
+The [two-chart comparison](mca-local-charts.md) adds 111,600 safe
+errors at half rate. The same determinant permits different local
+Taylor relations at different grid sites. Lean verifies selected
+coefficient and summation arguments. The production result uses
+written geometry and two numerical calculations.
 
 The [discriminant of the separant](mca-separant-discriminant.md)
 adds 84,351 safe errors at half rate on arbitrary injective grids. The
