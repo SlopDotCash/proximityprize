@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Certify the first-prime quarter-rate quotient exclusions and rational-height bound."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction as F
 
 from probe_linear_contact_quotient import N, rank, require, slots, upper_sqrt
