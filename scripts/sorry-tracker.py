@@ -34,11 +34,19 @@ USER_AGENT = "ArkLib-sorry-tracker/1.0"
 IMPORT = re.compile(
     r"^[ \t]*(?:(?:public|meta)[ \t]+)*import\b(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$")
 # A continuation line that starts with one of these is the next command, not
-# another module name. Same list as `scripts/audit-changed-modules.py`.
+# another module name. Same list as `scripts/check-research-boundary.py`:
+# `attribute`, `export`, `deriving`, `syntax` and `macro_rules` head commands
+# whose arguments may name a local module (e.g. `attribute [simp]
+# ArkLib.Foo`), a leading `@[...]` line is an attribute, and `seal`/`unseal`
+# and `include`/`omit` take bare-name argument lists; without them the walk
+# swallows those tokens as phantom imports and reads the named files into
+# the prompt.
 NEXT_COMMAND = re.compile(
-    r"(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
+    r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
     r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
-    r"structure|class|mutual|variable|universe|prelude|module|set_option|#)\b")
+    r"structure|class|coinductive|mutual|variable|variables|universe|universes|prelude|module|set_option|#|"
+    r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation|notation3|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|initialize|builtin_initialize|"
+    r"unsafe|partial|nonrec|alias|declare_syntax_cat|simproc|seal|unseal|include|omit|add_decl_doc)\b)")
 # One module-name component: a plain identifier or a `«…»` quoted one.
 _COMPONENT = r"(?:[A-Za-z_][A-Za-z0-9_'!?]*|«[^»]*»)"
 MODULE_NAME = re.compile(_COMPONENT + r"(?:\." + _COMPONENT + r")*")
