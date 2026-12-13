@@ -9,6 +9,11 @@ Measures, per cell (n, beta):
   - Capstone B: sdp(W)^2 <= n*sdp(W) + n^2*sdp(2W)      (valid 4W < p)
   - comparison of bound sqrt-forms vs trivial caps and vs truth.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math, random, sys
 from collections import Counter
 
