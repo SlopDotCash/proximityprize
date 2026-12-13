@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Replay the p30R3 tile checks from nine KoalaBear lower submissions.
+"""Replay the p30R3 tile checks from eighteen KoalaBear lower submissions.
 
 Source: https://github.com/proximity-prize/proximity-prize, commits in HEADS,
 under ProximityPrize/SubmissionLower. Jet4_Subcase2bAncillaryDefsD.lean
