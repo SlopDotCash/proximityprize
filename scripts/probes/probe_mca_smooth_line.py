@@ -1,5 +1,10 @@
 """Exact arithmetic for the smooth-grid line family. No field search needed."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb, isqrt
 
 assert 17**64 > 2 * 2**256
