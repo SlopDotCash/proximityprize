@@ -10,6 +10,12 @@ noninjectivity, or a universal obstruction.
 
 Run from scripts/probes so the sibling helper module can be loaded.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import numpy as np, math
 import importlib.util
 spec = importlib.util.spec_from_file_location("probe", "probe_g94_jacobi_cocycle_metric.py")
