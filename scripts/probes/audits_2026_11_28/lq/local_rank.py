@@ -1,6 +1,10 @@
 # Independent check of the local-rank formula C(r,h): dimension of the image of polynomials
 # U^i S^j V^k (k <= h) under (U,S,V) -> (u, u z, z + u z1), truncated mod u^r, as polynomials in z,z1.
 # Rank computed exactly modulo a large prime (and the formula from the notes is compared).
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import comb
 P = (1 << 61) - 1
 def C_formula(r, h):
