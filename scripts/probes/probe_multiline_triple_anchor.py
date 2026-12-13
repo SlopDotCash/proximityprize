@@ -6,6 +6,12 @@ All certificate guards go through `_require`, not bare `assert`: `assert`
 statements are compiled out by `python -O` / `-OO`, so a broken guard would
 otherwise print a wrong bound with exit 0.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 import json
 
