@@ -15,9 +15,9 @@ import Mathlib.Data.Fin.VecNotation
 /-!
 # Tests for collisions of multilinear extensions
 
-This file tests `ArkLib.Extensions.Data.MvPolynomial.MultilinearCollision` over `ZMod 5`. ArkLib's `MLE'` is
-not computable, so the counts are computed after rewriting each extension into CompPoly's
-evaluation with `CompPoly.CMlPolynomialEval.eval_ofFn_eq_MvPolynomial_MLE'`.
+Tests for `ArkLib.Extensions.Data.MvPolynomial.MultilinearCollision` over `ZMod 5`.
+ArkLib's `MLE'` is not computable, so the counts are computed by rewriting each extension
+using `CompPoly.CMlPolynomialEval.eval_ofFn_eq_MvPolynomial_MLE'`.
 
 * With `κ = 0` two distinct tables never collide, and the bound is `0`.
 * With `κ = 1` the lines `x`, `0` and `1 - x` collide pairwise at the three points `0`, `1` and

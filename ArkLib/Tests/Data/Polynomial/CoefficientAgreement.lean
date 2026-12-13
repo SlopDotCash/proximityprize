@@ -14,7 +14,7 @@ import Mathlib.Data.Fin.VecNotation
 /-!
 # Tests for agreement counts of coefficient vectors
 
-This file tests `ArkLib.Extensions.Data.Polynomial.CoefficientAgreement` over `ZMod 5`. Each count is
+Tests for `ArkLib.Extensions.Data.Polynomial.CoefficientAgreement` over `ZMod 5`. Each count is
 computed and meets its bound with equality: a discrepancy `(1, 0, 4)` batches to zero at the two
 challenges `±1`, the lines `x` and `0` agree at one point, and the quadratics `x ^ 2 - 1` and `0`
 agree at two points. A zero discrepancy batches to zero at every challenge, which shows that the

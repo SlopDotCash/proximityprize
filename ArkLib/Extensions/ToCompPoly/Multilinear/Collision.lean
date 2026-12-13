@@ -23,7 +23,7 @@ import ArkLib.Extensions.Data.MvPolynomial.MultilinearCollision
 /-!
 # Collisions of CompPoly multilinear tables
 
-This file states the collision counts of `ArkLib.Extensions.Data.MvPolynomial.MultilinearCollision` for
+We state the collision counts of `ArkLib.Extensions.Data.MvPolynomial.MultilinearCollision` for
 CompPoly's hypercube tables `CMlPolynomialEval F κ`, evaluated by `evalMle` at points
 `z : Vector F κ`. Here `F` is a finite integral domain with `q` elements. Points range over the
 finite type `Vector F κ` of VCVio (`instFintypeVector`), which has `q ^ κ` elements

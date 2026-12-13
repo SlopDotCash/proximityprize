@@ -13,9 +13,9 @@ import Mathlib.Tactic.FinCases
 /-!
 # Tests for the query and union-bound counts
 
-This file tests `ArkLib.Extensions.Data.Finset.QueryCount`. It computes the number of query maps landing in a
-set, with zero queries, an empty set and repeated queries, and compares it with the count the
-statements give. It computes a union of bad sets that meets the union bound with equality, and one
+We test `ArkLib.Extensions.Data.Finset.QueryCount` by counting query maps landing in a set.
+The examples compare the formula with direct counts for zero queries, an empty set and
+repeated queries. We compute a union of bad sets that meets the union bound with equality, and one
 with overlapping bad sets that stays below it.
 -/
 

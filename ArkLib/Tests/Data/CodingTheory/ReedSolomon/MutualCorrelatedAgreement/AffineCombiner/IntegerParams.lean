@@ -6,14 +6,13 @@ Authors: Quang Dao
 Adapted from Verified-zkEVM/ArkLib at 5f2c5728037f53673b97ab01af6c81e6c0bf53a7.
 -/
 
-import
-  ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerParams
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerParams
 
 /-!
 # Integer affine parameters acceptance cases
 
 This file tests the results of
-`ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerParams`,
+`AffineCombiner.IntegerParams`,
 ported from leanVM.
 
 The worked example takes `(n, d, A, m, D) = (2²⁰, 2¹⁸, 576717, 3, 49)` from Remark 5.3 of

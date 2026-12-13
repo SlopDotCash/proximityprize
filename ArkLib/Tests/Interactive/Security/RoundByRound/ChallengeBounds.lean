@@ -10,7 +10,7 @@ import ArkLib.Extensions.Interactive.Choreo.CheckedSteps
 /-!
 # Tests for the challenge bounds of round-by-round knowledge soundness
 
-This file tests `ArkLib.Extensions.Interactive.Security.RoundByRound.ChallengeBounds`, ported from leanVM.
+Tests for `ArkLib.Extensions.Interactive.Security.RoundByRound.ChallengeBounds`, ported from leanVM.
 
 1. **Challenge nodes on a path.** A transcript of one challenge passes one challenge node, and a
    transcript of one message passes none, so the hypothesis `challengeNodesOn … = ∅` of the

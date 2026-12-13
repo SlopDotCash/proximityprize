@@ -13,8 +13,8 @@ import Mathlib.Algebra.Field.ZMod
 /-!
 # Tests for collisions of CompPoly multilinear tables
 
-This file tests `ArkLib.Extensions.ToCompPoly.Multilinear.Collision` over `ZMod 5`. It computes collision
-counts with `evalMle` and compares them with the bounds.
+We test `ArkLib.Extensions.ToCompPoly.Multilinear.Collision` over `ZMod 5` by computing
+collision counts with `evalMle` and comparing them with the bounds.
 
 * With `κ = 0` two distinct tables never collide, and the bound is `0`.
 * With `κ = 1` the lines `x`, `0` and `1 - x` collide pairwise at the three points `0`, `1` and
