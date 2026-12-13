@@ -2,6 +2,11 @@
 """Independent verification of the large-characteristic Wronskian gcd bound,
 split-pencil subdegree/inner-degree/excess upgrades, and small-prime F_97 witness."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from math import ceil, floor
 
