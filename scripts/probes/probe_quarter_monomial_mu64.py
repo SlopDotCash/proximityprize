@@ -3,6 +3,11 @@
 
 Run with uv run --with python-flint python scripts/probes/probe_quarter_monomial_mu64.py.
 """
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter, defaultdict
 from itertools import combinations, product
 from math import gcd
