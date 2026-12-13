@@ -4,6 +4,11 @@ All production inequalities are verified with Python integers or Fractions.
 The small matrix check uses a prime field solely to test the rank code.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 
 from probe_sponsor_mca_shortened_jets import (
