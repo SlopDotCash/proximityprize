@@ -199,3 +199,66 @@ appropriate rank and loss comparison, the embedding of the coefficient
 kernel into the contact space and the specialization degree bound.
 They treat a branch of the interpolation proof. They do not establish
 an end-to-end list bound.
+
+## An equation outside the multiples of G
+
+The following Lean results apply to the **723,145,000** agreement
+calculation here. For comparison, [the later half-rate
+argument](combined-w-half.md) works at 723,050,000 agreements with
+different schedules.
+
+[GradedSynthesis](../../../ArkLib/Research/ProximityGap/Frontier/GradedSynthesis.lean)
+constructs a polynomial from a vector of coefficients. Simultaneous
+membership in the contact kernels becomes the actual local constraints.
+[GradedSource](../../../ArkLib/Research/ProximityGap/Frontier/GradedSource.lean)
+counts the columns by their parameter widths and
+[GradedLoss](../../../ArkLib/Research/ProximityGap/Frontier/GradedLoss.lean)
+bounds the losses on division by the intervening powers of $G$.
+[GradedTrajectory](../../../ArkLib/Research/ProximityGap/Frontier/GradedTrajectory.lean)
+controls the degree on each message after division. These results come
+together in [GradedInterpolation](../../../ArkLib/Research/ProximityGap/Frontier/GradedInterpolation.lean).
+A strict numerical margin and the stated contact and degree hypotheses
+give an auxiliary polynomial $Q$ which vanishes on the chosen messages
+and satisfies $G\nmid Q$.
+
+For the last-quadratic family,
+[GradedTop](../../../ArkLib/Research/ProximityGap/Frontier/GradedTop.lean)
+reads the entire coefficient of $Y_4^2$ as a bivariate polynomial $B$.
+Under the weight-eight and degree-sixteen constraints, $B\ne0$ and
+$\deg_{Y_0} B\le14$. [GradedTight](../../../ArkLib/Research/ProximityGap/Frontier/GradedTight.lean)
+applies the adaptive rank bound and the quotient argument. Either the
+family already has size at most $\deg_{Y_0}B$, or the construction gives
+$Q$ at some level $0\le i<9217$ after at most $\deg_{Y_0}B$ exceptions.
+
+Two inputs to this argument require particular care.
+
+* The separant is the partial derivative of $G$ in the highest jet.
+  [GradedSeparant](../../../ArkLib/Research/ProximityGap/Frontier/GradedSeparant.lean)
+  proves the upper bound $\sum_{i\in H_f} g_i + D-4\le \Delta+|H_f|$
+  from local contact and nonvanishing of the specialized separant.
+  Each hit gives a root of multiplicity at least $g_i-1$.
+* Reading a forward coefficient entails cancellations among distinct
+  input terms. [GradedChart](../../../ArkLib/Research/ProximityGap/Frontier/GradedChart.lean)
+  and [GradedBivar](../../../ArkLib/Research/ProximityGap/Frontier/GradedBivar.lean)
+  give the coordinate change, while [ForwardPicks](../../../ArkLib/Research/ProximityGap/Frontier/ForwardPicks.lean)
+  and [ForwardSum](../../../ArkLib/Research/ProximityGap/Frontier/ForwardSum.lean)
+  show that each fixed input block contributes at most one choice of
+  the four binomial indices to a given output coefficient.
+
+The [exact replay](../../../scripts/probes/fourth_order_lists/four_margins.py)
+uses the full source widths, the rank bound with curvature correction,
+and the loss at slope $1/3$. It finds 37,958,161,527,770,201 derivative
+tuples and 3,743,115,204,853,314,594,989 source jets. The table divides
+each surplus by $96000$ times the number of source jets and rounds down.
+
+| Degree of $B$ | Variance cap | Window cutoff | Surplus per order and jet |
+|---|---:|---:|---:|
+| 10 or 11 | 0.00061 | 69,471,432,703,754 | 46,762 |
+| 12 | 0.00047 | 69,459,903,164,696 | 60,968 |
+| 13 | 0.00038 | 69,452,491,318,158 | 59,562 |
+| 14 | 0.00031 | 69,446,726,548,629 | 66,673 |
+
+The large sums are evaluated outside Lean. The numerical margin is a
+hypothesis in Lean. To give a list bound one also needs the other
+factor cases, bounds on the number of solutions in proper sections,
+and the total population comparison.
