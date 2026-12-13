@@ -7,6 +7,12 @@ k symbols zero. Translation preserves every list size, so these representatives
 cover the entire space of received words.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from itertools import accumulate, product
 from math import comb
 
