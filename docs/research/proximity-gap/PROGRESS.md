@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate MCA via a colon ideal.**
+The [degree-six argument](mca-colon-ideal.md) gives a linear
+bound on bad labels for every fixed agreement fraction above
+$\sqrt{65/2}-5$, on arbitrary injective prime-field grids in every
+positive width. At length $2^{30}$ the written first-failure floors
+include **320,404,561** at $p\ge2^{181}$ and **321,174,971** at
+$p\ge2^{202}$. The ideal combines all ordinary denominator zeros
+with the two extra orders at a hit. Lean checks the local power
+identity, dimension inequalities and production prices. The
+geometric steps remain written. The larger BLS floor is unchanged.
+
 **2026-12-12 · A fourth degree cap for half-rate MCA.**
 [Carrying the cap through the solution count](mca-four-caps.md)
 raises the written first-failure floor to **342,275,873** at

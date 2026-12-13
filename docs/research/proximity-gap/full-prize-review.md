@@ -118,6 +118,15 @@ A [39-support reconstruction](mca-small-sample.md) gives a new written reduction
 
 At 268,435,455 errors in the half-rate code, [unlabeled reconstruction](mca-apolar-reconstruction.md) shows that any 89,478,488 of the error sets of a family exceeding 268,435,456 labels determine its syndrome line. With one marked syndrome given, 19 further supports suffice. When all supports are known, intersecting the spans of their pairwise unions recovers the line. The written result applies to arbitrary grids, and the control recovers all 18 hits on the 64-site example. Existence at production length on a smooth domain remains open.
 
+For each fixed agreement fraction above $\sqrt{65/2}-5$,
+[the colon ideal proof](mca-colon-ideal.md) gives a written
+half-rate bound linear in the length, on arbitrary injective
+prime-field grids in every positive width. Its nine explicit rows
+at length $2^{30}$ include first failure at least **321,174,971**
+for $p\ge2^{202}$ at tolerance $2^{-128}$. The bound uses both
+the denominator's zeros and the first-order contact at hits.
+Lean checks the local ideal identity and numerical implications.
+
 For varying lengths, [intersecting local images](mca-block-intersection.md)
 gives a written half-rate bound $M<2^{28}n$ at $\lceil0.70177n\rceil$
 agreements on every injective prime-field grid and every positive
