@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Reproduce the second-prime quarter-rate six-anchor list witness."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from functools import cache
 from math import comb
 from pathlib import Path
