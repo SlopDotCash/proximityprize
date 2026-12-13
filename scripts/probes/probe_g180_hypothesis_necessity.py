@@ -3,6 +3,12 @@ When does x^n=1, x^2 != 1 (n=2m) imply x^m = -1?
 NOT always: need x to have EVEN order that is a multiple giving x^m order 2.
 Counterexample search: x with x^n=1, x^2!=1, but x^m != -1.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import sys
 
 from sympy import isprime, primitive_root
