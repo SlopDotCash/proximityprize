@@ -6,6 +6,12 @@ Galois-closed case), norm size forces u = 1 only if
 We compute the left side exactly in floating point over all n/2 embeddings and report the
 ratio  [ (2/n) log2 prod (1+|sigma u|) ] / log2 p  for p ~ 2^158.  Ratio < 1 means norm size
 would work under full Galois closure; ratio > 1 means it cannot."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: unit_heights.py")
+
 import numpy as np, sys
 rng = np.random.default_rng(7)
 for nu in range(6, 17):
