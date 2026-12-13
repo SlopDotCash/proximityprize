@@ -124,9 +124,13 @@ def show_top_dependencies(data, limit: int = 10):
     dep_counts = defaultdict(int)
     # A duplicated edge is still one dependency, and ties break by name
     # so the list is stable regardless of edge order in the JSON.
+    node_ids = {node['id'] for node in data['nodes']}
     for source, target in {(edge['source'], edge['target'])
                            for edge in data['edges']}:
-        if target == 'ArkLib' or target.startswith('ArkLib.'):
+        # A self-edge is not a dependency, and an edge endpoint missing
+        # from `nodes` is not a module this graph can rank: counting
+        # either put a phantom (or the module itself) in the top list.
+        if source != target and target in node_ids:
             dep_counts[target] += 1
 
     sorted_modules = sorted(dep_counts.items(), key=lambda x: (-x[1], x[0]))
