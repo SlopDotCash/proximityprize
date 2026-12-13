@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""G90 follow-up: WHY is mult-by-g maximally scrambling, and can ANY multiplier fix it?
+r"""G90 follow-up: WHY is mult-by-g maximally scrambling, and can ANY multiplier fix it?
 
 For each cell: enumerate ALL elements h of mu_n; for each, the induced permutation on
 sorted b*mu_n; count adjacency-preserving pairs (pi(i+1)=pi(i)+1 cyclically) and
