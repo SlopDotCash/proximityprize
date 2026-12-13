@@ -263,6 +263,13 @@ def main() -> int:
     """Entry point."""
 
     args = parse_args()
+    if args.output.is_symlink():
+        # Resolving first and writing the resolved path followed the
+        # link and overwrote its target -- a file the caller never
+        # named -- or created the dangling target elsewhere. The
+        # sibling kb generators (sync_from_bib, extract_declarations,
+        # find_dedup_candidates) already refuse a linked output.
+        raise SystemExit(f"Refusing linked citation output: {args.output}")
     try:
         lean_roots = [root.resolve() for root in args.lean_root]
         references_json = args.references_json.resolve()
