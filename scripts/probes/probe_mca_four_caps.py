@@ -6,6 +6,7 @@ from fractions import Fraction as Q
 from math import ceil, comb
 from unittest.mock import patch
 
+import probe_mca_infinity_determinant as infinity
 import probe_mca_pooled_degrees as base
 from probe_mca_infinity_determinant import (
     B, D, UNITS, add, dot, graph, graph_vector, j5, k, n,
@@ -219,7 +220,8 @@ def main():
     ):
         new_rounds()
         second_order()
-        prices()
+        with patch.object(infinity, "A", A):
+            prices()
         base.check(A)
         base.signed(minimum=29650)
     print("first failure at least", n - A + 1)
