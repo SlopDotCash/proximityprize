@@ -117,11 +117,39 @@ class Command:
             ".".join(x for x in (self.namespace, self.name) if x))
 
 
+# Lean identifier continuation characters (`isIdRest` in
+# scripts/lean_lexer.py): letters, digits, `_`, `!`, `?` and `'`, plus
+# letter-like and subscript characters. A `'` after one of those is a prime
+# suffix of the identifier (`foo!'`, `x1'`), not a char-literal opener.
+_NAME_CONTINUATION = frozenset(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_'!?")
+# `numberFnAux` in scripts/lean_lexer.py: a numeric literal is one token, so
+# a `'` directly after it opens a char literal (`1'"'` is the number `1`
+# then the character `'"'`).
+_NUMBER_RE = re.compile(
+    r"(?:0[xX][0-9A-Fa-f_]*|0[bB][01_]*|0[oO][0-7_]*"
+    r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?)")
+
+
+def _continues_name(char: str) -> bool:
+    return char in _NAME_CONTINUATION or (not char.isascii() and char.isalnum())
+
+
+def _after_name(text: str, i: int) -> bool:
+    """Whether a `'` at `i` is a prime suffix of the preceding identifier."""
+    if not i:
+        return False
+    while i and text[i - 1] in "!?":
+        i -= 1
+    return i > 0 and _continues_name(text[i - 1])
+
+
 def lexical_mask(text: str) -> tuple[str, list[tuple[int, int, str]]]:
     """Mask nested comments and literals, keeping offsets and newlines stable."""
     chars = list(text)
     comments: list[tuple[int, int, str]] = []
     i = 0
+    number_end = -1
 
     def hide(start: int, end: int) -> None:
         for j in range(start, end):
@@ -130,7 +158,11 @@ def lexical_mask(text: str) -> tuple[str, list[tuple[int, int, str]]]:
 
     while i < len(text):
         raw_string = re.match(r'r(#+)?"', text[i:]) if text[i] == "r" else None
-        if raw_string and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'")):
+        if raw_string and (i == number_end or not i
+                           or (text[i - 1] not in ".`" and not _after_name(text, i))):
+            # A numeric literal directly before an `r` ends its token, so
+            # `1r#"..."#` opens a raw string; an identifier ending in `r`
+            # (`xr`, `x!r`) does not.
             start = i
             hashes = raw_string.group(1) or ""
             end_marker = '"' + hashes
@@ -186,9 +218,19 @@ def lexical_mask(text: str) -> tuple[str, list[tuple[int, int, str]]]:
             if not closed:
                 raise ValueError(f"unclosed string at byte {start}")
             hide(start, min(i, len(text)))
+        elif text[i] in "0123456789" and not _after_name(text, i):
+            # Read a whole numeric token. A digit inside an identifier
+            # (`x1`) does not start one; a digit after `.` does (`p.1`).
+            number_end = _NUMBER_RE.match(text, i).end()
+            i = number_end
         elif (text[i] == "'" and i + 2 < len(text)
-              and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'"))):
-            # A character literal has a closing quote; identifier primes do not.
+              and (i == number_end or not _after_name(text, i))):
+            # A character literal has a closing quote; identifier primes do
+            # not. A prime may follow `!` or `?` (`foo!'`), not only a
+            # letter: treating it as a char opener matched `' '` in
+            # `foo!' '"'` and left the `"` to open a phantom string that
+            # swallowed the following commands. After a numeric token the
+            # quote is a char literal instead (`1'"'`).
             end = i + 2
             if text[i + 1] == "\\":
                 end = i + 3
