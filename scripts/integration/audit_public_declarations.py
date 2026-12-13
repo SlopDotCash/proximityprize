@@ -198,6 +198,27 @@ def main() -> int:
             if args.output.is_symlink() or (resolved.exists() and (
                     not resolved.is_file() or resolved.stat().st_nlink > 1)):
                 parser.error(f"--output must be a regular file without aliases: {args.output}")
+            # The .lean/ArkLib check above only protects Lean sources:
+            # --output could still name any other tracked file (this
+            # script itself, lakefile.toml, a tracked JSON manifest)
+            # and the report would overwrite it after the audit. Refuse
+            # every tracked in-repo target except the documented
+            # snapshot this audit exists to refresh; new/untracked and
+            # out-of-repo outputs stay allowed.
+            root = ROOT.resolve()
+            snapshot = root / "scripts/integration/public-declaration-audit.json"
+            if resolved.is_relative_to(root) and resolved != snapshot:
+                relative = resolved.relative_to(root).as_posix()
+                tracked = subprocess.run(
+                    ["git", "ls-files", "--error-unmatch", "--", relative],
+                    cwd=ROOT, capture_output=True, check=False)
+                if tracked.returncode == 0:
+                    parser.error(
+                        f"--output must not overwrite a tracked file: {args.output}")
+                if tracked.returncode != 1:
+                    raise OSError(
+                        "cannot tell whether --output is tracked: "
+                        + tracked.stderr.decode(errors="replace").strip())
             if not (os.access(resolved, os.W_OK) if resolved.exists()
                     else os.access(resolved.parent, os.W_OK | os.X_OK)):
                 parser.error(f"--output is not writable: {args.output}")
