@@ -6,6 +6,11 @@ center them by subtracting n^m/p, and apply the ordinary distinguished-block
 partition cumulant recurrence.  The fourth connected coefficient is negative,
 so the center-first recurrence is not a positive packet census.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction
 from math import comb
 
