@@ -15,6 +15,11 @@ from common import DEFAULT_CITATIONS_JSON, DEFAULT_REFERENCES_JSON, REPO_ROOT, c
 def load_json(path: Path) -> dict[str, object]:
     """Load a JSON file, which must hold a top-level object."""
 
+    if not path.is_file():
+        # A FIFO/device at a generated-JSON path would block read_text
+        # forever; name it instead of hanging. (Missing paths land
+        # here too, as the wrapped OSError did before.)
+        raise ValueError(f"{path}: not a regular file")
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError, RecursionError) as error:
@@ -185,6 +190,30 @@ def validate_explicit_keys(
     return canonical
 
 
+def canonicalize_inferred_keys(
+    keys: set[str], references_payload: dict[str, object]
+) -> set[str]:
+    """Canonicalize inferred keys, dropping ones absent from the export.
+
+    Unlike explicit ``--keys``, inferred keys come from the generated
+    citation map and were never checked against the bibliography: a
+    case-variant (``smith2020``) missed its entry's refs entirely, and
+    a stale or malformed key was emitted verbatim -- a comma or newline
+    in one corrupts the shell format's ``keys=`` line. Resolve each
+    like an explicit key and drop the ones with no bibliography entry.
+    """
+
+    entries = references_payload.get("entries", {})
+    if not isinstance(entries, dict):
+        return set()
+    canonical: set[str] = set()
+    for key in keys:
+        resolved = resolve_bib_key(key, entries)
+        if resolved and not re.search(r"[,\r\n]", resolved):
+            canonical.add(resolved)
+    return canonical
+
+
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
@@ -271,7 +300,9 @@ def main() -> int:
     explicit_keys = validate_explicit_keys(
         parse_csv_items(args.keys), references_payload)
     file_paths = parse_csv_items(args.files)
-    inferred_keys = infer_keys_from_files(file_paths, citations_payload)
+    inferred_keys = canonicalize_inferred_keys(
+        infer_keys_from_files(file_paths, citations_payload),
+        references_payload)
     keys = unique_in_order(explicit_keys + sorted(inferred_keys))
 
     repo_refs = unique_in_order(build_repo_refs(keys))

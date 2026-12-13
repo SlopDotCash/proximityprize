@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Compute the space of ordered biforms subject to the Paley contact polygons."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 from math import comb
 

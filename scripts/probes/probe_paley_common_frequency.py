@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check progression blocks and the primitive displacement argument exactly."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter, defaultdict
 from itertools import product
 from math import gcd

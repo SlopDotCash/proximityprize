@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check the closure test on mod-two ranks of small two-level arrangements."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import combinations, product
 

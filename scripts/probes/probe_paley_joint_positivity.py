@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """An exact mixed Gram certificate on four selected sites of F_31."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations

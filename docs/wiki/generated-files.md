@@ -69,6 +69,17 @@ Edit the source of truth, not the output.
 - The read-only KB workflow checks regeneration on relevant pull requests and pushes to `main`
   and supports manual dispatch. When an index or scaffold is stale, regenerate it in the branch
   that changes its inputs.
+- Keep generated KB indexes and reports on regular files. Citation extraction ignores
+  non-file paths ending in `.lean`. The review context resolves inferred keys against
+  the current bibliography before printing links.
+- Use a separate, unlinked regular file for build timing metadata. The generator
+  refuses the Lake manifest itself, symlinks, hard links and special files.
+- A tracked Lean module name cannot contain a line break or a closing `»`.
+  Rename such files before regenerating the import lists.
+- Run navigation injection and reversion on real directories. Both commands report
+  symlinked subdirectories because a directory walk would skip their pages.
+- The research site export verifier checks that each referenced `/_next/` asset
+  resolves to that path on the canonical site and exists in the local export.
 - Generated site and blueprint output are for review and deployment, not authoring.
 - If a path looks derived, confirm its source of truth before editing it.
 

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check the four-site rank design and its fixed-size variance with the infinity site included."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction
 from itertools import combinations, permutations
 from math import comb, prod

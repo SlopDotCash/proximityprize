@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact checks for the two lower bounds on a set carrying many shifted ratios."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter, defaultdict
 from itertools import product
 

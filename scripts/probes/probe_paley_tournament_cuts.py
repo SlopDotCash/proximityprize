@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check the cyclic-cut proof for skew Paley matrices and its row-budget obstruction."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from itertools import combinations, permutations, product
 from math import comb, isqrt, prod

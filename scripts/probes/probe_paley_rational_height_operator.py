@@ -6,6 +6,11 @@ The analytic character estimate and the smooth Mellin majorant are external
 to these checks.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from functools import lru_cache
 from itertools import product

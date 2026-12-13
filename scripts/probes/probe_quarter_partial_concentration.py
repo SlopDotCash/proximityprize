@@ -1,5 +1,10 @@
 """Exact arithmetic for quarter-partial-concentration.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 
 K = 2**28

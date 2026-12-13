@@ -1,5 +1,10 @@
 """Exact checks for paired-product posteriors and the variable-partner example."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from fractions import Fraction as Q
 from itertools import combinations, permutations, product

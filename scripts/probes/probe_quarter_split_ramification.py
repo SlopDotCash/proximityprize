@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check the two-level norm bounds and all degree-two and three pencils through a fixed fiber in F17."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations, product
 
 

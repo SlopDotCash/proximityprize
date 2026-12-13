@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact affine pullback, two-image multiplicity and incidence walk checks."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter, defaultdict
 from itertools import combinations, product
 

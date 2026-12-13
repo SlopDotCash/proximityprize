@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check the projection count and sharpness examples over small prime fields."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import combinations, product
 from math import perm, prod

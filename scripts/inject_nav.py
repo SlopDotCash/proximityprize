@@ -89,6 +89,15 @@ def inject_nav(directory, root_dir):
     css_path = os.path.join(root_dir, "global_nav.css")
     
     for root, dirs, files in os.walk(directory):
+        for name in dirs:
+            if os.path.islink(os.path.join(root, name)):
+                # os.walk does not descend into a symlinked subdirectory,
+                # so every page under it was silently skipped while the
+                # run still reported success. Refuse it, as a symlinked
+                # docs/blueprint root already is, instead of writing
+                # through the link or pretending those pages were done.
+                errors.append(
+                    f"Refusing symlinked directory: {os.path.join(root, name)}")
         for file in files:
             # Static hosts serve PAGE.HTML like any page; a lowercase-only
             # suffix check skipped it and still reported success.
