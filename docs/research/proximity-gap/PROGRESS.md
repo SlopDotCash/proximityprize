@@ -11,6 +11,35 @@ with the two extra orders at a hit. Lean checks the local power
 identity, dimension inequalities and production prices. The
 geometric steps remain written. The larger BLS floor is unchanged.
 
+**2026-12-12 · A fourth degree cap for half-rate MCA.**
+[Carrying the cap through the solution count](mca-four-caps.md)
+raises the written first-failure floor to **342,275,873** at
+$n=2^{30}$ on any injective grid over a prime field of size at least
+the BLS scalar prime, for every positive width. Lean proves the finite
+count identity and the price comparison from the mixed coefficients.
+The geometric estimates and the final numerical evaluation remain written.
+
+**2026-12-12 · Half-rate list interpolation.**
+[Quotient interpolation](quadratic-adaptive.md#an-equation-outside-the-multiples-of-g)
+now produces an actual equation outside the multiples of the initial
+factor in Lean, subject to the margin and local hypotheses.
+At 723,050,000 agreements, [one weighted section](one-quadratic-half.md)
+reduces the residual weight-eight quadratic population bound by a factor
+over 182 after the same initial filtration. This is a separate written
+branch estimate. The [723-million proof](combined-below-half.md) gives
+the stronger overall radius.
+
+**2026-12-12 · Paley operator and fourth trace near the square-root scale.**
+At $\liminf mn/p\ge1$ with both sizes diverging, the limiting upper
+bounds are [0.7714635889 for the squared normalized operator norm](paley-two-profile.md)
+and [0.614056 for the normalized fourth trace](paley-integrated-mean.md).
+The latter uses [a signed-mean constraint](paley-prefix-mean.md).
+The [small-template reduction](paley-cubic-covariance.md) and
+[its independent version](paley-cubic-cross-gram.md) still require
+cancellation in one direction. [Two pencil energies](paley-pencil-energy.md)
+give a restricted result. Lean checks finite parts of these arguments.
+The arbitrary-set power saving below this scale remains open.
+
 **2026-12-12 · Half-rate list floor at 350,741,825.**
 At $n=2^{30}$, [the 723-million proof](combined-below-half.md)
 improves the written safety radius by 50,000 errors for every

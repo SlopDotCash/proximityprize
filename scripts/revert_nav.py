@@ -1,6 +1,7 @@
 import os
 import sys
 from html.parser import HTMLParser
+from pathlib import Path
 
 
 def _attributes(attrs):
@@ -99,6 +100,10 @@ def _without_nav(content):
 
 
 def revert_nav(directory):
+    # os.walk follows a linked starting directory. Path removes a trailing
+    # slash or /. without resolving the link to its target.
+    if Path(directory).is_symlink():
+        raise RuntimeError(f"Refusing symlinked directory: {directory}")
     print(f"Reverting nav in {directory}...")
 
     errors = []
@@ -118,10 +123,12 @@ def revert_nav(directory):
             if file.lower().endswith(".html"):
                 file_path = os.path.join(root, file)
                 if os.path.islink(file_path):
-                    # Do not rewrite through a symlink, but tell the
-                    # operator this page was not reverted here.
-                    print(f"Skipping symlinked page {file_path}",
-                          file=sys.stderr)
+                    # Do not rewrite through a symlink; a warning with
+                    # a success exit left this page carrying the nav
+                    # while the run reported it reverted. Refuse it,
+                    # as a symlinked directory already is.
+                    errors.append(
+                        f"Refusing symlinked page: {file_path}")
                     continue
                 try:
                     if not os.path.isfile(file_path) or os.stat(file_path).st_nlink > 1:
@@ -158,4 +165,7 @@ if __name__ == "__main__":
     if not os.path.isdir(target_dir):
         print(f"Error: {target_dir} is not a directory", file=sys.stderr)
         sys.exit(1)
-    revert_nav(target_dir)
+    try:
+        revert_nav(target_dir)
+    except RuntimeError as error:
+        sys.exit(str(error))
