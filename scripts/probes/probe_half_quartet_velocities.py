@@ -1,4 +1,10 @@
 """Production bounds and six finite controls for the moving binary quartic."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb,prod
 
 P=17
