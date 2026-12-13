@@ -1,5 +1,10 @@
 """Height adjustments using exact third-order MCA ranks. Requires C++17."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
