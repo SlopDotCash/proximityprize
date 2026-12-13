@@ -33,7 +33,12 @@ IMPORT = re.compile(
     r"[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$"
 )
 # A continuation line that starts with one of these is the next command, not
-# another module name. Same list as scripts/check-research-boundary.py.
+# another module name. Same list as scripts/check-research-boundary.py,
+# including `coinductive` and `add_decl_doc`: `coinductive
+# ArkLib.Research.Client where` and `add_decl_doc ArkLib.Research.Client
+# "..."` are all-name lines once the doc string is blanked, so without
+# them the walk swallowed those tokens as imports and reported a false
+# missing-import / canonical-imports-downstream error.
 # `attribute`, `export`, `deriving`, `syntax` and `macro_rules` head commands
 # whose arguments may name a local module (e.g. `attribute [simp]
 # ArkLib.Research.Foo`), and a leading `@[...]` line is an attribute, never
@@ -47,10 +52,10 @@ IMPORT = re.compile(
 NEXT_COMMAND = re.compile(
     r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
     r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
-    r"structure|class|mutual|variable|variables|universe|universes|prelude|module|set_option|#|"
+    r"structure|class|coinductive|mutual|variable|variables|universe|universes|prelude|module|set_option|#|"
     r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation3?|macro|elab|elab_rules|"
     r"infixl|infixr|infix|prefix|postfix|initialize|builtin_initialize|declare_syntax_cat|"
-    r"simproc|seal|unseal|include|omit|unsafe|partial|nonrec|alias)\b)")
+    r"simproc|seal|unseal|include|omit|unsafe|partial|nonrec|alias|add_decl_doc)\b)")
 # A continuation line is still part of the import list only when every token
 # on it is name-shaped (letters, digits, `_`, primes, `«»` quotes and dots).
 # A command whose head is an ordinary identifier -- `register_option foo :
