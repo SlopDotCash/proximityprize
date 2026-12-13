@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Exact sampling under several common inversions.**
+For disjoint $n$-sets with $n\asymp p^\alpha$, $\alpha<1/8$,
+the [sampling theorem](paley-pole-marginals.md) preserves
+all retained edge signs and the exact inclusion probabilities
+of up to two rows and two columns. It works through nearly
+$\log_2(n/m)$ distinct poles on the same final $m$-sets, with
+a sharp leading constant. Six [Lean lemmas](../../../ArkLib/Research/ProximityGap/Frontier/PaleyPoleMarginals.lean)
+prove the finite bias increment from the prescribed moments.
+Construction of the law is written. This does not bound the
+original bias from above.
+
 **2026-12-12 · Half-rate first-failure floor of 351,241,825.**
 The [written proof at 722,500,000 hits](combined-7225.md)
 covers all injective grids of length $2^{30}$, primes at least
