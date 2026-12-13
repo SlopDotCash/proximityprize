@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Alternate lattice coordinates and uniform obstructions for quarter-rate MCA."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import random
 from fractions import Fraction as F
 from functools import cache
