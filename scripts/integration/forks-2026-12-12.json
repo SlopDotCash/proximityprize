@@ -924,5 +924,34 @@
         "downstream_commit": "029ff8800aa7511c5bfadd28351dc1410ceec84c"
       }
     ]
+  },
+  "evening_refresh": {
+    "started_at": "2026-12-13T00:23:41Z",
+    "completed_at": "2026-12-13T00:23:56Z",
+    "upstream": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
+    "repositories": 143,
+    "heads": 6868,
+    "tags": 647,
+    "rows_including_peeled_tags": 7846,
+    "rows_sha256": "3d04783de455a68b9b6cb5fa32bd05a350c6a4d1a1231035dcd06b7ec9befbb2",
+    "distinct_tip_commits": 1547,
+    "recent_tip_commits": 467,
+    "changed_tags": 0,
+    "updated_heads": [
+      {
+        "repo": "emberian/ArkLib",
+        "ref": "refs/heads/cwyz26-floored-johnson",
+        "previous": "370f108738ec0cbf06ec4c561ce8e840f16d52dc",
+        "head": "eb6d1cb20b309c258c044f4677ff00ea5d5ed6bf",
+        "assessment": "All nine changed files equal the versions in canonical f3040aa0f (#1800). Use the canonical proof and clients."
+      },
+      {
+        "repo": "quangvdao/ArkLib",
+        "ref": "refs/heads/automation/kb-generated",
+        "previous": "bb91deda061226c3a3e54af4ae76c600f017ce81",
+        "head": "b94f39a593d1f541b3f6bab4021bba641c6ef56f",
+        "assessment": "No new Lean files. BKS18 and both metadata files match after relocating the bibliography. Keep the downstream mapped Hab25 page and regenerate indexes locally."
+      }
+    ]
   }
 }

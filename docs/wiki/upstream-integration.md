@@ -41,15 +41,16 @@ unequal total mass.
 
 ### Affine error bounds and batched Sum-check
 
-The [affine Johnson bounds](../../ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/FlooredJohnson.lean)
+The [affine Johnson bounds](../../ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/Theorem.lean)
 from [#1800](https://github.com/Verified-zkEVM/ArkLib/pull/1800) round down the number of
-rational pairs before multiplying by the fiber bound. The four stronger Reed–Solomon estimates
-end in `_floor`. The [examples](../../ArkLib/Tests/Data/CodingTheory/FlooredJohnson.lean) give
+rational pairs before multiplying by the fiber bound. The canonical estimates now use natural division directly.
+The [persistence tests](../../ArkLib/Tests/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/Persistent.lean)
+and [error tests](../../ArkLib/Tests/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/Theorem.lean) give
 at most six persistent challenges from the four-element subfield and an affine MCA error
 below `3 / 2^65` at degree 16 and length 100 over the field of size `2^64`.
 
-The [batched Sum-check block](../../ArkLib/Extensions/ProofSystem/Sumcheck/Batch.lean)
-from [draft #1801](https://github.com/Verified-zkEVM/ArkLib/pull/1801) combines claims of
+The [batched Sum-check block](../../ArkLib/ProofSystem/Sumcheck/Batch.lean)
+from [#1801](https://github.com/Verified-zkEVM/ArkLib/pull/1801) combines claims of
 the same arity, grid and degree bound with generator weights. Over a finite integral domain,
 suppose the weights annihilate each fixed nonzero error vector with probability at most
 `ε`. The error after `n` rounds is at most `ε + n · deg / |R|`. The caller must still check
@@ -68,9 +69,15 @@ supremum of the node errors plus the supremum of their sums along completion pat
 The knowledge version also requires a decoder that preserves the output relation on valid
 acceptances.
 
-Use the [fixed-round budget lemmas](../../ArkLib/Interactive/Security/StateRestoration/Budget.lean)
-for salted keys or measured extraction. [Draft #1799](https://github.com/Verified-zkEVM/ArkLib/pull/1799)
-proposes removing this game. The pinned revision retains both APIs.
+ArkLib [#1798](https://github.com/Verified-zkEVM/ArkLib/pull/1798) and
+[#1799](https://github.com/Verified-zkEVM/ArkLib/pull/1799) retired the fixed-round
+interface and consolidated the tree game. The downstream ports of
+[#1807](https://github.com/Verified-zkEVM/ArkLib/pull/1807) add
+[salted challenges](../../ArkLib/Extensions/Interactive/FiatShamir/Salt.lean)
+and [grinding](../../ArkLib/Extensions/Interactive/FiatShamir/Grind.lean).
+The salt is part of the query key. The grinding estimates depend on the
+acceptance probability of the extra check and the query budget.
+These extensions import the tree game.
 
 ### Reviewing historical import mappings
 

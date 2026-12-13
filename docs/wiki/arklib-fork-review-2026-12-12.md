@@ -66,6 +66,16 @@ imports the stronger integer Johnson bound alongside the existing estimates.
 The ledger records this addition in `fork_inventory_delta`. The original
 comparison below still covers the first 466 commits.
 
+The sixth pass finished at 19:23 Eastern on 12 December. All 143 forks
+responded. The branch, tag and recent commit counts stayed unchanged.
+Two references advanced. The nine changed files on
+[emberian’s branch](https://github.com/emberian/ArkLib/commit/eb6d1cb20b309c258c044f4677ff00ea5d5ed6bf)
+match the canonical #1800 merge. The downstream library now uses those versions.
+The [knowledge base refresh](https://github.com/quangvdao/ArkLib/commit/b94f39a593d1f541b3f6bab4021bba641c6ef56f)
+only adds generated indexes and paper stubs. The BKS18 files and Hab25
+metadata match existing downstream entries after adjusting the bibliography path.
+The [Hab25 page](../kb/papers/Hab25.md) already maps the paper to proofs.
+
 ## Findings
 
 - **Already accounted for.** 27 tips were upstream ancestors, 101 matched merged PR heads,

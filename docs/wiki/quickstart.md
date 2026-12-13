@@ -258,8 +258,8 @@ The focused Interaction workflow runs on pull requests, including stacks with a 
 branch as the base. It compiles the canonical `ArkLib/Interactive/` and
 `ArkLib/ProofSystem/Sumcheck/` modules and their counterparts under `ArkLib/Tests/`,
 rejecting warnings in those four trees. It also compiles both `Interaction/` and
-`Interactive/` under `ArkLib/Extensions/`, the downstream `ProofSystem/Batching/`
-and `ProofSystem/Sumcheck/` extensions, and the batching tests. Run the full validation
+`Interactive/` under `ArkLib/Extensions/`, the canonical `ProofSystem/Batching/`
+modules, the downstream `ProofSystem/Sumcheck/` extensions and the batching tests. Run the full validation
 and axiom checks before merging to `main`. The semantic acceptance requirements live in
 [`../design/01c-access-execution-contract.md`](../design/01c-access-execution-contract.md).
 
