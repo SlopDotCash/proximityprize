@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Check padded cubic witnesses and the exact three-word interval on the named domains."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 
 from probe_mu32_four_cubics import PAIRS, PRIVATE
