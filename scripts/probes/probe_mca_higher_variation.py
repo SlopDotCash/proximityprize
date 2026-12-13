@@ -4,6 +4,11 @@ See mca-higher-variation.md for the algebraic inputs. No floating point,
 sampled triples, cached external counts, or compiled dependencies.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 from math import ceil
 
