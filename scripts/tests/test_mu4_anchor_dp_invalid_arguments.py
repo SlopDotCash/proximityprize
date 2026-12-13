@@ -15,7 +15,7 @@ PROBE = ROOT / "scripts/probes/sponsor_ceilings/mu4_anchor_dp.py"
 
 class Mu4AnchorDpInvalidArguments(unittest.TestCase):
     def test_invalid_arguments_refused_with_usage(self):
-        for args in [('x', '1', '1'), (), ('check', 'extra'), ('1', '1')]:
+        for args in [('x', '1', '1'), (), ('check', 'extra'), ('1', '1'), ('-1', '1', '1'), ('1', '-1', '1')]:
             with self.subTest(args=args):
                 result = subprocess.run(
                     [sys.executable, str(PROBE), *args],

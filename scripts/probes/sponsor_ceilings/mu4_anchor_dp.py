@@ -285,6 +285,8 @@ if __name__ == "__main__":
             hi = int(sys.argv[5]) if len(sys.argv) > 5 else 2 * s
         except ValueError:
             sys.exit("usage: mu4_anchor_dp.py check | S T ANCHORS [LO [HI]]")
+        if s < 0 or t < 0:
+            sys.exit("usage: mu4_anchor_dp.py check | S T ANCHORS [LO [HI]]")
         M = 1 << s
         print(f"M={M} t={t} anchors(alpha)={anchors}: C(M-4,t)=2^{log2(comb(M - 4, t)):.2f}")
         best = (0, None)
