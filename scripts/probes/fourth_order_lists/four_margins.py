@@ -1,4 +1,4 @@
-"""Integer replay of the four explicit inequalities in GradedBands.lean."""
+"""Integer replay of the four explicit inequalities in QuadraticRegular.lean."""
 import argparse
 from fractions import Fraction as Q
 from types import SimpleNamespace

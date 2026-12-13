@@ -175,7 +175,7 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 351,241,825 | 524,287,967 |
+| 1/2 | 351,244,025 | 524,287,967 |
 | 1/4 | 599,660,971 | 794,820,609 |
 | 1/8 | 763,069,667 | 931,135,489 |
 | 1/16 | 869,444,372 | 1,002,438,657 |
@@ -202,6 +202,10 @@ preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
 At 722,000,000 agreements [unequal powers of two factors](residual-synthesis.md)
 reduce an overflow to one irreducible equation with 268 possible degree triples.
+[Lowering the marking to 722,497,800 hits](transfer-7224978.md)
+adds 2,200 safe errors. At 722 million hits the
+[uniform list ceiling](large-722.md) fits the budget for every prime
+above $2^{262}$, outside the field range of the table.
 The [722,500,000-agreement proof](combined-7225.md) uses that reduction
 and [a second marking](primary-7225.md) to retain 36 triples.
 [Affine orders](eight-ungraded.md), [signed comparisons](signed-7225.md)
