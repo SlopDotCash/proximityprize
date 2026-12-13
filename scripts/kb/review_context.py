@@ -15,6 +15,11 @@ from common import DEFAULT_CITATIONS_JSON, DEFAULT_REFERENCES_JSON, REPO_ROOT, c
 def load_json(path: Path) -> dict[str, object]:
     """Load a JSON file, which must hold a top-level object."""
 
+    if not path.is_file():
+        # A FIFO/device at a generated-JSON path would block read_text
+        # forever; name it instead of hanging. (Missing paths land
+        # here too, as the wrapped OSError did before.)
+        raise ValueError(f"{path}: not a regular file")
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError, RecursionError) as error:

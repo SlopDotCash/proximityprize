@@ -47,6 +47,13 @@ def load_entries(references_json: Path, bib_path: Path) -> dict[str, dict[str, o
     """Load bibliography entries keyed by BibTeX key."""
 
     if references_json.exists():
+        if not references_json.is_file():
+            # A FIFO/device squatting on the generated path would block
+            # read_text forever; refuse like a malformed export instead
+            # of hanging (or silently falling back to the .bib).
+            raise ValueError(
+                f"{references_json} is not a regular file; "
+                "regenerate it with sync_from_bib.py")
         payload = json.loads(references_json.read_text(encoding="utf-8"))
         entries = payload.get("entries") if isinstance(payload, dict) else None
         if not isinstance(entries, dict) or not all(

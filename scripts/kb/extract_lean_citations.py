@@ -24,6 +24,13 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
     """Load known BibTeX keys from references.json, falling back to references.bib."""
 
     if references_json.exists():
+        if not references_json.is_file():
+            # A FIFO/device squatting on the generated path would block
+            # read_text forever; refuse like a malformed export instead
+            # of hanging (or silently falling back to the .bib).
+            raise ValueError(
+                f"{references_json} is not a regular file; "
+                "regenerate it with sync_from_bib.py")
         payload = json.loads(references_json.read_text(encoding="utf-8"))
         entries = payload.get("entries") if isinstance(payload, dict) else None
         if not isinstance(entries, dict):
