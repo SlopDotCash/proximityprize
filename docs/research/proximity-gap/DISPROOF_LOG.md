@@ -1,5 +1,101 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Separate factor bounds leave 148 pairs at half rate
+
+At 722 million hits, summing the individual regular population
+bounds leaves 27 possible total triples from 148 pairs. At the low
+end the moment test by itself misses the retained partition with
+four copies of multiplicity three and positive length three.
+[Charging unequal powers simultaneously](residual-synthesis.md#unequal-powers-in-the-same-space)
+forces larger minimum excesses at degrees 8, 12 and 15. With these
+lower endpoints the lighter factor fits three sections in every case.
+The count carries the full remaining population through the deletion.
+
+## 2026-12-12 · The common translate is too sparse
+
+The ordinary [sumset estimate](paley-geometric-sumsets.md)
+allows the entire contribution from equal exponent indices.
+For singleton parents, selecting one row and matching its
+column signs already gives weighted discrepancy at least
+$(H-1)/H^2$ for $2\le H\le(p-1)/2$. Consequently even the
+best general estimate for bounded weights cannot give a
+power saving after a loss of $H$ by this argument. This
+rules out that normalization step alone.
+
+## 2026-12-12 · A proposed length rule fails the row test
+
+To extrapolate [the higher-weight calculation](higher-weights.md),
+try the formula $L_r(u)=\lceil r/(u+1)\rceil$. At $w=r=11$ and
+$u=4$ this asks for loss three. The weight-eleven row of length
+eleven is independent of the forced rows in the relaxed expansion
+with $V$-weights 9 through 11. The same test fails for proposed
+loss two at $u=7,8,9$. This refutes the direct span argument in
+the relaxed space. Using losses $2,1,1,1$ at these four positions
+gives the verified bands.
+
+## 2026-12-12 · Two numerical failures at 723 million agreements
+
+At $(q,w,d)=(1,10,11)$ and grade 33, transferring the previous
+degree-ten profile $(5008000,3100000,570000,23975000)$ with centre 8
+and scale 640 gives a normalized signed floor of $-2588$ at
+contact 9. This test cannot certify the new hit count.
+[The length-ten moment comparison](terminal-below-half.md) covers
+all grades without that constraint.
+
+At weight nine, keeping the gap at 13 million and raising the
+height allowance to 630 million gives minimum normalized margin
+$-3253574$ for length seven and seven simple roots. The combination
+of 12.5 million and 610 million gives $429929$ for this test and
+still leaves positive interpolation surpluses. Both failures concern
+the inequalities alone.
+
+## 2026-12-12 · The unshifted bias can exceed the shifted scale
+
+For a polynomial-size genuine grid, select columns all having
+the same sign sum near $\frac12\sqrt{m\log p}$. The
+[block comparison](paley-progression-shifts.md#short-blocks-of-shifts-and-a-lower-bound-at-zero)
+then has normalized excess asymptotic to $(\log p)/(8m)$ at
+zero, for every tested block and every nonzero rank-one shift.
+This excludes a transfer with the same exponent. A weaker
+fixed-power estimate would still suffice.
+
+## 2026-12-12 · Shifted cancellation can coexist with constant sign
+
+In the [shifted progression proof](paley-progression-shifts.md)
+one can also exclude the finitely many powers of a chosen
+nonsquare as short products. Switch nonsquare differences by
+that factor. The short relation test and all shifted estimates
+still hold, while the unshifted character is constant. This
+excludes a comparison based only on the bounded multiplicative
+relations. The switched array need not be an additive grid.
+
+## 2026-12-12 · Two injective multiplication maps can give maximal bias
+
+Start with $8\ell$ rows for $\ell=\lfloor(\log_2 p)/16\rfloor$.
+Pigeonhole the column sign vectors and choose a monochromatic
+$4\ell$ by $4\ell$ rectangle. The [square cover](paley-square-cover.md)
+admits a balanced inversion pole without any conflicting pairs
+at this scale. Pass to a single sign block of size at least
+$\ell$ per side. Both multiplication maps are injective, but
+the common image has twice the unbiased size. This rules out
+an argument using just the two individual product-set sizes.
+The example has logarithmic sides.
+
+## 2026-12-12 · Even sharp list sizes permit a constant sign
+
+The [noisy product theorem](paley-noisy-products.md) is sharp
+with every edge corrected into the nonzero squares. Fix a
+nonsquare and multiply only nonsquare differences by it. All
+bounded edge-multiset distinctions survive generic restriction
+and the extremal component-counting example survives as well.
+The correction is a product of separate edge choices.
+
+One cannot extend the same fixed list size to an independent
+uniform square multiplier. Each output accounts for at most
+one multiplier per proposed tuple, so covering half the inputs
+requires at least a quarter of the entire tuple domain per list.
+This leaves the specific uncorrected quadratic coefficient open.
+
 ## 2026-12-12 · Where the old primary support stops
 
 In [the earlier primary test](primary-w-half.md) with support
@@ -12,6 +108,22 @@ it is $-1175154033663660376089$. This rules out continuing with
 that test unchanged. It gives no large list. The
 [replacement support](primary-next-half.md) restores the exclusion
 at 723,050,000 agreements.
+
+## 2026-12-12 · Unique products can have arbitrary quadratic signs
+
+**Test.** Could reconstruction of labeled edges from products
+force a small fourth trace? On the same restriction take a fixed
+nonsquare $\nu$ and allow a correction from $\{1,\nu\}$ for each
+tuple. Switch exactly where the original sign differs from the
+desired one. All products can be squares while the
+[reconstruction bound](paley-product-fibers.md) still holds.
+One may even switch consistently on each labeled edge set so
+that every four-cycle still has its four equivalent orderings.
+
+**Scope.** With no corrections, a sign-selected half of the
+edges still satisfies the matching entropy estimate. Neither
+example is a counterexample for the full independent rectangle.
+A proof needs control of the actual quadratic coset weights.
 
 ## 2026-12-12 · Two failed bounds on the projected coefficients
 

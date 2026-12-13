@@ -55,6 +55,158 @@ Lean checks the Wronskian estimates from their algebraic inputs.
 The global argument remains written and does not narrow the named
 length-$2^{30}$ intervals in the table.
 
+**2026-12-12 · Ordinary sums with one common geometric progression.**
+For any two fixed nonempty sets, [adding the first $H$ powers of
+the same generator of the squares](paley-geometric-sumsets.md)
+gives power cancellation for bounded vertex weights, simultaneously
+for all $H\ge p^\epsilon$ outside a power-small fraction of
+generators. The exceptional set can depend on the parents. A
+[direct four-label count](paley-progression-shifts.md#a-stronger-exponent-on-the-full-sets)
+also improves the nonzero rank-one shift estimate on the full
+sets to any exponent below $\min(\epsilon/2,1/10)$. These are
+written proofs. No cancellation on the original arbitrary
+unshifted rectangle follows.
+
+**2026-12-12 · One factor at 722 million agreements.**
+At half rate the [single-factor reduction](residual-synthesis.md)
+puts at least $146759943553630590310599705471681762236$ regular
+messages on one irreducible equation in any over-budget list. The
+[adjacent coefficient identity](adjacent-defect.md) helps remove
+the [weight-nine quadratic](mixed-quadratic-layers.md) and
+[weight-thirteen cubic](mixed-cubic-layers.md). Unequal powers of
+two factors in the same interpolation space remove the 148 remaining
+split tuples. Lean checks local order truncation and aggregation.
+The 268 single-factor cases are open at this agreement count.
+
+**2026-12-12 · Signed cancellation with nonzero rank-one shifts.**
+For any two parent sets of sizes at least $p^\epsilon$, the
+[progression estimate](paley-progression-shifts.md) gives a
+written power saving for almost every generator of the squares,
+simultaneously for all nonprincipal characters, common frequencies
+and nonvanishing row and column factors. It averages over the
+progression before taking absolute values on individual edges.
+A genuine grid has unshifted bias of order $\sqrt{(\log p)/m}$
+while satisfying the stronger shifted estimate. A weaker
+power saving on the unshifted signed average remains open.
+
+**2026-12-12 · An exact intersection test for Paley discrepancy.**
+[Two fixed progressions of squares](paley-square-cover.md)
+encode the squared sign sum by an ordinary intersection size.
+A common inversion and deletion of conflicting rows give a full
+rectangle of side $p^\beta$ for any $\beta<\min(\epsilon,1/6)$
+without decreasing the absolute bias. A linear test uses a fixed comparison
+set with adjustable length. Lean checks the finite intersection
+identity and the digit lemmas. The selection is written and the
+required one-sided intersection bound remains open.
+
+**2026-12-12 · Sharp list size for noisy Paley products.**
+For a connected $d$-slot pattern with $g$ side-preserving
+automorphisms and an independent nonzero multiplier supported
+on at most $m^D$ points, the [walk proof](paley-noisy-products.md)
+gives an optimal list of $g(\lfloor D/d\rfloor+1)$ tuples with
+power-small miss probability. There is a component formula for
+disconnected graphs. Lean checks the finite deletion, pruning
+and midpoint lemmas. The sharp theorem is written. Its constants
+can be attained even with all products corrected into the squares.
+
+**2026-12-12 · Sharing an equation raises the MCA floor by one.**
+[Paired factor removal](mca-paired-removal.md) covers 342,275,873
+errors at half rate and length $2^{30}$ on any injective prime-field
+grid, at or above the BLS scalar prime and every positive width.
+The written first-failure floor is **342,275,874**. Lean checks the
+factor split and the four conditional cost bounds. Twelve signed
+tests and the other arithmetic checks pass in the replay.
+
+**2026-12-12 · One list support at 723 million agreements.**
+[One interpolation support](one-support-below.md) handles 55 degree
+triples. A single paired calculation now suffices to bring the
+worst-case charge down from $1.4536\cdot10^{38}$ to
+$1.1226\cdot10^{38}$. The [newer list bound](combined-7228.md) uses a different primary
+argument. Lean checks the three margin comparisons from the moment and loss inputs.
+
+**2026-12-12 · Paley fourth trace and projective representations.**
+[Retaining the signed deficit](paley-signed-deficit.md) lowers the
+limiting fourth trace to at most 0.613995 for $\liminf mn/p\ge1$
+with both sizes diverging. For $2mn\le p$ a hypothetical strongly
+biased rectangle must involve [many distinct representations](paley-active-pair-types.md)
+in its four-cycle sum. [Restricting the sets](paley-principal-signs.md)
+exhibits many positive and negative terms at once. Estimating the
+remaining signed sum is still necessary.
+
+**2026-12-12 · Half-rate list floor at 350,941,825.**
+With $n=2^{30}$, any injective grid, prime $p\ge P_{\rm BLS}$
+and positive width, [the written proof](combined-7228.md) now
+covers 722,800,000 agreements. The [multiplicity-35 reduction](primary-7228.md)
+leaves 61 triples. Only five use that exact hit count in the final
+comparison. [Lower weight-eight degrees](eight-ranges.md),
+[weight nine](nine-ranges.md), [weight ten](ten-ranges.md) and
+[weights eleven through fifteen](higher-weights.md) have reusable
+bounds at 722 million. This is a gain of 200,000 errors in the
+written estimate. The full Lean proof remains open.
+
+**2026-12-12 · Half-rate MCA via a colon ideal.**
+The [degree-six argument](mca-colon-ideal.md) gives a linear
+bound on bad labels for every fixed agreement fraction above
+$\sqrt{65/2}-5$, on arbitrary injective prime-field grids in every
+positive width. At length $2^{30}$ the written first-failure floors
+include **320,404,561** at $p\ge2^{181}$ and **321,174,971** at
+$p\ge2^{202}$. The ideal combines all ordinary denominator zeros
+with the two extra orders at a hit. Lean checks the local power
+identity, dimension inequalities and production prices. The
+geometric steps remain written. The larger BLS floor is unchanged.
+
+**2026-12-12 · A fourth degree cap for half-rate MCA.**
+[Carrying the cap through the solution count](mca-four-caps.md)
+raises the written first-failure floor to **342,275,873** at
+$n=2^{30}$ on any injective grid over a prime field of size at least
+the BLS scalar prime, for every positive width. Lean proves the finite
+count identity and the price comparison from the mixed coefficients.
+The geometric estimates and the final numerical evaluation remain written.
+
+**2026-12-12 · Half-rate list interpolation.**
+[Quotient interpolation](quadratic-adaptive.md#an-equation-outside-the-multiples-of-g)
+now produces an actual equation outside the multiples of the initial
+factor in Lean, subject to the margin and local hypotheses.
+At 723,050,000 agreements, [one weighted section](one-quadratic-half.md)
+reduces the residual weight-eight quadratic population bound by a factor
+over 182 after the same initial filtration. This is a separate written
+branch estimate. The [723-million proof](combined-below-half.md) gives
+the stronger overall radius.
+
+**2026-12-12 · Paley operator and fourth trace near the square-root scale.**
+At $\liminf mn/p\ge1$ with both sizes diverging, the limiting upper
+bounds are [0.7714635889 for the squared normalized operator norm](paley-two-profile.md)
+and [0.614056 for the normalized fourth trace](paley-integrated-mean.md).
+The latter uses [a signed-mean constraint](paley-prefix-mean.md).
+The [small-template reduction](paley-cubic-covariance.md) and
+[its independent version](paley-cubic-cross-gram.md) still require
+cancellation in one direction. [Two pencil energies](paley-pencil-energy.md)
+give a restricted result. Lean checks finite parts of these arguments.
+The arbitrary-set power saving below this scale remains open.
+
+**2026-12-12 · Half-rate list floor at 350,741,825.**
+At $n=2^{30}$, [the 723-million proof](combined-below-half.md)
+improves the written safety radius by 50,000 errors for every
+injective grid, prime $p\ge P_{\rm BLS}$ and positive width.
+A [frequency test](primary-below-half.md) covers the leading
+coefficients at all quadratic weights left by the first cut.
+[Four intervals and coefficient moments](terminal-below-half.md)
+and [the linear weight-eight estimate](eight-linear.md) finish
+the resulting 31 triples. The [squarefree layers](squarefree-layers-half.md)
+include arbitrary repeated factors. The exact arithmetic replay
+passed. This is a written proof, with the full Lean target still open.
+
+**2026-12-12 · Recovering a labeled graph from one product.**
+On a restriction preserving the mean up to a power error,
+[the product of differences](paley-product-fibers.md) determines
+all labeled edges outside $O(m^{d-1})$ ordered injective samples
+of a fixed $d$-slot graph. This holds even with adaptive vertex
+scalars and corrections from a fixed polynomial-size dictionary.
+For a four-cycle it leaves a signed sum over $m^4/4+O(m^3)$
+distinct values. Two correction choices can prescribe all signs.
+Lean checks the finite sunflower, cover, recovery and numerical
+lemmas. The selection and counting theorem are written proofs.
+
 **2026-12-12 · Half-rate list floor at 350,691,825.**
 For every injective grid of size $2^{30}$, prime $p\ge P_{\rm BLS}$
 and positive interleaving width, [the written proof](combined-w-half.md)
