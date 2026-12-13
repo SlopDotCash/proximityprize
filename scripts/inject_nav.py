@@ -49,8 +49,17 @@ class _InsertionPoints(HTMLParser):
     attribute names already lower-cased.
     """
 
+    # Elements whose contents are text (textarea/title are RCDATA) or
+    # inert (template) in a browser: markup quoted inside them is not a
+    # tag, exactly like the comment/script-string cases above. The
+    # parser only treats script/style as CDATA, so without this a
+    # sample `<body>` or nav id inside a textarea/template was taken
+    # for the real one and the nav landed where it never renders.
+    _INERT_CONTENT = frozenset({"textarea", "title", "template"})
+
     def __init__(self, content, css_href):
         super().__init__(convert_charrefs=False)
+        self._inert_stack = []
         # HTMLParser.getpos() only counts '\n' as a line break, so
         # str.splitlines() (which also breaks on \f, \u2028, ...) would
         # shift every later insertion offset into other markup -- the
@@ -70,10 +79,31 @@ class _InsertionPoints(HTMLParser):
         return self._line_starts[line - 1] + column
 
     def handle_endtag(self, tag):
+        if self._inert_stack:
+            if tag == self._inert_stack[-1]:
+                self._inert_stack.pop()
+            return
         if tag == "head" and self.head_close is None:
             self.head_close = self._offset()
 
+    def handle_startendtag(self, tag, attrs):
+        # In HTML the slash on <textarea/> or <template/> is ignored
+        # and the element stays open; the parser's default would
+        # report a matching end tag and end the inert region early.
+        if tag in self._INERT_CONTENT:
+            self.handle_starttag(tag, attrs)
+        else:
+            super().handle_startendtag(tag, attrs)
+
     def handle_starttag(self, tag, attrs):
+        if self._inert_stack:
+            if tag in self._INERT_CONTENT:
+                self._inert_stack.append(tag)
+            return
+        if tag in self._INERT_CONTENT:
+            # The inert element itself is not the nav/body/head either.
+            self._inert_stack.append(tag)
+            return
         attributes = _attributes(attrs)
         if attributes.get("id") == "arklib-global-nav":
             self.has_nav = True
