@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 SYZ49 -- the cyclotomic-GCD bedrock: max level set of R = W_BC/W_AC on mu_n.
 
 Context (#466, rate-1/2 proximity residual).  SYZ48 pinned the balanced-interior
@@ -81,7 +81,7 @@ def ratio_R(omega, S_AC, S_BC, mod):
 
 
 def max_level_set(pts, S_AC, S_BC, mod):
-    """max_lambda #{omega in pts \ (S_AC u S_BC): R(omega)=lambda}."""
+    r"""max_lambda #{omega in pts \ (S_AC u S_BC): R(omega)=lambda}."""
     excl = set(S_AC) | set(S_BC)
     counts = {}
     for omega in pts:
