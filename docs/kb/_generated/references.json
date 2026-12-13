@@ -1,5 +1,5 @@
 {
-  "count": 121,
+  "count": 122,
   "entries": {
     "ABF26": {
       "authors": [
@@ -2228,6 +2228,30 @@
       "url": "",
       "venue": "Advances in Cryptology -- EUROCRYPT 2018",
       "year": "2018"
+    },
+    "LXYYZ26": {
+      "authors": [
+        "Li, Zhe",
+        "Xing, Chaoping",
+        "Yao, Yizhou",
+        "Yuan, Chen",
+        "Zhu, Ruiqi"
+      ],
+      "authors_text": "Li, Zhe and Xing, Chaoping and Yao, Yizhou and Yuan, Chen and Zhu, Ruiqi",
+      "doi": "",
+      "entry_type": "misc",
+      "fields": {
+        "author": "Li, Zhe and Xing, Chaoping and Yao, Yizhou and Yuan, Chen and Zhu, Ruiqi",
+        "howpublished": "Cryptology {ePrint} Archive, Paper 2026/2133",
+        "title": "How to Fold Linear Error-Correcting Codes with Optimal Proximity Gaps",
+        "url": "https://eprint.iacr.org/2026/2133",
+        "year": "2026"
+      },
+      "key": "LXYYZ26",
+      "title": "How to Fold Linear Error-Correcting Codes with Optimal Proximity Gaps",
+      "url": "https://eprint.iacr.org/2026/2133",
+      "venue": "",
+      "year": "2026"
     },
     "Lan02": {
       "authors": [
