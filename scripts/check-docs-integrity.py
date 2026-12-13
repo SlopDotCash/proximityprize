@@ -430,8 +430,12 @@ def link_destination(raw_target: str) -> str | None:
         target = match[1].strip() if match[1] is not None else match[2]
     else:
         target = target.strip("<>").strip()
-    # A backslash-escaped paren in a destination names the paren itself.
-    target = target.replace("\\(", "(").replace("\\)", ")")
+    # A backslash escape in a destination names the punctuation itself.
+    target = re.sub(
+        r"\\([!\"#$%&'()*+,\-./:;<=>?@\[\\\]^_`{|}~])",
+        lambda match: {"#": "%23", "?": "%3F", "%": "%25"}.get(
+            match[1], match[1]),
+        target)
     # Anything with a URI scheme (https:, mailto:, tel:, urn:, ...) or a
     # protocol-relative //host destination is external, not a repository
     # path.  Only "://" and two schemes were recognized before, so a valid
