@@ -40,6 +40,12 @@ the prize.  The exponent-class observation is a description of the listed
 set, not a proved classification law.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_n32_t3_ceiling_profile.py")
+
+
 import os
 import sys
 from itertools import combinations

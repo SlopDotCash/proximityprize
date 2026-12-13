@@ -16,6 +16,11 @@ The asserted integers are identical to the main probe's.  Stdlib only, exact
 integer arithmetic, no floats, hard asserts.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_n16_below_ceiling_max_crosscheck.py")
+
 from itertools import combinations
 from math import isqrt
 

@@ -1,5 +1,10 @@
 """Exact flag and degree bounds in kernel-slicing.md, with both discounted profiles."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: kernel_slicing.py")
+
 from fractions import Fraction as F
 from math import comb
 

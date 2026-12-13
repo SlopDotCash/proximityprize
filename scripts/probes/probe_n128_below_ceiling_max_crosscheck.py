@@ -29,6 +29,11 @@ affine code, monomial pencils only, no production or ``delta*`` claim.
 Stdlib only, deterministic, integer arithmetic only.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_n128_below_ceiling_max_crosscheck.py")
+
 import sys
 from itertools import combinations
 from math import gcd

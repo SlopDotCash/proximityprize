@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Verify the four-head divisor counts and reconstruction at small lengths."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import product
 

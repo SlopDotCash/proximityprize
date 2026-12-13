@@ -22,6 +22,9 @@ import subprocess
 import sys
 from typing import Iterable
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lean_lexer
+
 
 ZERO_SHA = "0" * 40
 
@@ -68,9 +71,14 @@ _CHAR_RE = re.compile(
 # prime suffix, not a char literal opener (mirrors the ID_REST notion in
 # scripts/lean_lexer.py, ASCII-only here as the audit's keyword patterns are).
 _IDENTIFIER_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_'"
-# Lean's `isIdRest` also admits `!` and `?` (`get!'`), a quoted name part may be
-# primed (`«x»'`), and Unicode letter-like names are common (`α'`).
-_NAME_CONTINUATION = frozenset(_IDENTIFIER_CHARS + "!?»")
+# Lean's `isIdRest` also admits `!` and `?` (`get!'`), and Unicode
+# letter-like names are common (`α'`). A quoted name part is a complete
+# component (`identFnAux` continues a name after `»` only at a dot), so
+# `»` does not continue a name: in `«f»'"'`, `«f»1'"'` and `«f»r"…"`, the
+# quote, digit and `r` start new tokens, mirroring `COMP` in
+# scripts/lean_lexer.py. Treating `»` as a continuation made the `'` a
+# prime suffix and left its `"` to open a phantom string.
+_NAME_CONTINUATION = frozenset(_IDENTIFIER_CHARS + "!?")
 
 
 def _continues_name(char: str) -> bool:
@@ -94,6 +102,21 @@ def _after_name(text: str, i: int) -> bool:
     while i and text[i - 1] in "!?":
         i -= 1
     return i > 0 and _continues_name(text[i - 1])
+
+
+def _brace_balances(text: str, start: int) -> bool:
+    depth = 0
+    for i in range(start, len(text)):
+        char = text[i]
+        if char == '"':
+            return False
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return True
+    return False
 
 
 def mask_noncode(text: str) -> str:
@@ -154,16 +177,16 @@ def mask_noncode(text: str) -> str:
             continue
 
         if kind == "string":
-            if data:
+            if data[0]:
                 blank(i)
-                stack[-1][1] = False
+                data[0] = False
             elif char == "\\":
                 blank(i)
-                stack[-1][1] = True
+                data[0] = True
             elif char == '"':
                 blank(i)
                 stack.pop()
-            elif char == "{":
+            elif char == "{" and (data[1] or _brace_balances(text, i)):
                 # An interpolation splice: its contents are code.
                 stack.append(["splice", 1])
             else:
@@ -234,7 +257,7 @@ def mask_noncode(text: str) -> str:
                 i += 1
         elif char == '"':
             blank(i)
-            stack.append(["string", False])
+            stack.append(["string", [False, lean_lexer.guess_interpolated(text, i)]])
             i += 1
         elif char == "«":
             blank(i)

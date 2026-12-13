@@ -144,7 +144,17 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
         if not isinstance(entry, dict):
             continue
         url = canonical_url(entry)
-        if url:
+        if url and any(char.isspace() or ord(char) < 0x20
+                       or ord(char) == 0x7F for char in url):
+            # A URL cannot carry literal whitespace or control
+            # characters: one in the generated export (e.g. a newline
+            # followed by `repo_context_refs=spoofed`) is not a
+            # reference, and emitting it verbatim spoofs extra lines
+            # in the shell format and extra bullets in the review
+            # format. Fall back to the DOI, as when no URL is present.
+            url = canonical_url({"doi": entry.get("doi", "")})
+        if url and not any(char.isspace() or ord(char) < 0x20
+                           or ord(char) == 0x7F for char in url):
             refs.append(url)
     return refs
 
@@ -160,6 +170,21 @@ def unique_in_order(items: list[str]) -> list[str]:
         seen.add(item)
         result.append(item)
     return result
+
+
+def _unemittable_key(key: str) -> bool:
+    """True if a key cannot appear verbatim in the shell format.
+
+    Keys are emitted comma-joined on the ``keys=`` line, so a comma
+    splits one key into two and any whitespace (space/tab included,
+    not just CR/LF) ends the assignment and starts a new shell word;
+    control characters have no place in a BibTeX key either.
+    """
+
+    return any(
+        char == "," or char.isspace() or ord(char) < 0x20 or ord(char) == 0x7F
+        for char in key
+    )
 
 
 def validate_explicit_keys(
@@ -178,15 +203,26 @@ def validate_explicit_keys(
         raise SystemExit("references.json is missing an `entries` object")
     canonical: list[str] = []
     unknown: list[str] = []
+    unemittable: list[str] = []
     for key in keys:
         resolved = resolve_bib_key(key, entries)
         if resolved is None:
             unknown.append(key)
+        elif _unemittable_key(resolved):
+            # A bibliography entry whose key carries a space/tab (or a
+            # comma/control character) cannot be emitted on the shell
+            # format's ``keys=`` line without corrupting it; refuse
+            # instead of emitting it verbatim.
+            unemittable.append(resolved)
         else:
             canonical.append(resolved)
     if unknown:
         raise SystemExit(
             f"Unknown BibTeX key(s): {', '.join(sorted(unknown))}")
+    if unemittable:
+        raise SystemExit(
+            "BibTeX key(s) cannot be emitted in review context: "
+            + ", ".join(repr(key) for key in sorted(unemittable)))
     return canonical
 
 
@@ -199,8 +235,10 @@ def canonicalize_inferred_keys(
     citation map and were never checked against the bibliography: a
     case-variant (``smith2020``) missed its entry's refs entirely, and
     a stale or malformed key was emitted verbatim -- a comma or newline
-    in one corrupts the shell format's ``keys=`` line. Resolve each
-    like an explicit key and drop the ones with no bibliography entry.
+    in one corrupts the shell format's ``keys=`` line, and so does a
+    space or tab, which ends the assignment and starts a new shell
+    word. Resolve each like an explicit key and drop the ones with no
+    bibliography entry or an unemittable spelling.
     """
 
     entries = references_payload.get("entries", {})
@@ -209,7 +247,7 @@ def canonicalize_inferred_keys(
     canonical: set[str] = set()
     for key in keys:
         resolved = resolve_bib_key(key, entries)
-        if resolved and not re.search(r"[,\r\n]", resolved):
+        if resolved and not _unemittable_key(resolved):
             canonical.add(resolved)
     return canonical
 

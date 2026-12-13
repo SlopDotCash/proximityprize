@@ -1,5 +1,10 @@
 """Exact rational checks. Run python3 -B scripts/probes/entropy_jets.py with assertions enabled."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 from functools import lru_cache
 from itertools import product

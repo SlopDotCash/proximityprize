@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Checks for mca-surface-rows.md. Python 3.10+, standard library."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from itertools import combinations, product
 from math import comb, gcd, isqrt, prod

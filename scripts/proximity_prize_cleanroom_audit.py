@@ -289,8 +289,10 @@ def in_conclusion_position(live: str, position: int) -> bool:
     value, a binder default, a named argument, or a structure-instance field)
     is likewise not a conclusion: the token is used there, not proved. For
     example `True ∧ (P → True)` and `∀ (h : P), True` do not certify `P`. Nor
-    do a disjunction or a relation mentioning `P`, such as `True ∨ P` or the
-    tautology `P ↔ P`.
+    do a disjunction, a sum or a relation mentioning `P`, such as `True ∨ P`,
+    `True ⊕ P` or the tautology `P ↔ P`.
+    Nor does an occurrence under a head that is inhabited
+    without `P` (`Decidable P`, `Option P`, `List P`, `Array P`).
     """
     brackets = {"(": ")", "{": "}", "[": "]", "⦃": "⦄", "⟨": "⟩"}
     owner: list[int] = []
@@ -310,6 +312,12 @@ def in_conclusion_position(live: str, position: int) -> bool:
 
     group, anchor = owner[position], position
     while True:
+        if re.search(
+            r"(?<![\w'.])(?:_root_\.)?(?:Decidable|Option|List|Array)"
+            r"(?:\.\{[^}]*\})?\s*$",
+            live[:anchor],
+        ):
+            return False
         direct = [index for index, gid in enumerate(owner) if gid == group]
         if any(index > anchor and live.startswith("→", index) for index in direct):
             return False
@@ -321,7 +329,7 @@ def in_conclusion_position(live: str, position: int) -> bool:
         end = min((index for index in direct if index > anchor
                    and live[index] == ","), default=len(live))
         scope = [index for index in direct if start < index < end]
-        if any(live[index] in "∨↔" for index in scope):
+        if any(live[index] in "∨↔⊕" for index in scope):
             return False
         # An odd number of negations applying to this occurrence proves the
         # opposite of the prize predicate (`¬ P`, `True ∧ ¬ P`,

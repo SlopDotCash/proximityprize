@@ -1,5 +1,10 @@
 """Exact checks for dyadic-punctures.md. Run with assertions enabled."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import json
 from collections import defaultdict
 from fractions import Fraction

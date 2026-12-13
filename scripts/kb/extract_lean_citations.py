@@ -192,12 +192,18 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
         # the whole citation map; the declaration catalog and the probe
         # audit already read sources with errors="replace".
         text = lean_file.read_text(encoding="utf-8", errors="replace")
-        # Lexing every file is the expensive path; only files whose raw
-        # text mentions a bracketed key can lose a citation to masking.
-        citations = sorted(extract_bracket_keys(text, key_set))
-        if citations:
+        # Lexing every file is the expensive path, but the masked text is
+        # the authoritative one whenever a literal can occur: blanking a
+        # literal can also complete a bracket span the raw text broke
+        # (`[Smith2020, "[main]"]`), so gating the masked pass on raw
+        # citations made a file's map depend on its other citations.
+        # Without a quote character no literal exists and masking is a
+        # no-op, so those files keep the cheap raw pass.
+        if "[" in text and ('"' in text or "'" in text):
             citations = sorted(
                 extract_bracket_keys(mask_literals(text), key_set))
+        else:
+            citations = sorted(extract_bracket_keys(text, key_set))
         if not citations:
             continue
         rel_path = lean_file.relative_to(base).as_posix()
@@ -263,6 +269,13 @@ def main() -> int:
     """Entry point."""
 
     args = parse_args()
+    if args.output.is_symlink():
+        # Resolving first and writing the resolved path followed the
+        # link and overwrote its target -- a file the caller never
+        # named -- or created the dangling target elsewhere. The
+        # sibling kb generators (sync_from_bib, extract_declarations,
+        # find_dedup_candidates) already refuse a linked output.
+        raise SystemExit(f"Refusing linked citation output: {args.output}")
     try:
         lean_roots = [root.resolve() for root in args.lean_root]
         references_json = args.references_json.resolve()
@@ -286,19 +299,20 @@ def main() -> int:
                 f"Refusing to overwrite citation input: {input_path}")
     if output_path.exists() and (not output_path.is_file() or output_path.stat().st_nlink > 1):
         raise SystemExit(f"Refusing linked or non-regular citation output: {output_path}")
-    for lean_root in lean_roots:
-        if output_path.is_relative_to(lean_root) and (
-            output_path.suffix.lower() == ".lean"
-        ):
-            # The citation map is built from the Lean sources under
-            # each root; writing it over one of them destroys that
-            # source (output_path is resolved, so a symlink alias to
-            # a source lands here too), and a not-yet-existing *.lean
-            # output inside a root would be scanned as a source --
-            # JSON and all -- on the next run.
-            raise SystemExit(
-                f"Refusing to overwrite Lean source under {lean_root}: "
-                f"{output_path}")
+    if output_path.suffix.casefold() == ".lean":
+        # The citation map is JSON; writing it over a Lean source
+        # destroys that source, and a not-yet-existing *.lean output
+        # inside a scanned root would be scanned as a source -- JSON
+        # and all -- on the next run. Refusing only under a scanned
+        # root left the sources outside it unprotected: the default
+        # root is ArkLib/, so --output ArkLib.lean (the top-level
+        # module) or scripts/AxiomSweep.lean passed and was replaced
+        # with the map. output_path is resolved, so a symlink alias
+        # to a .lean file lands here too. This matches the sibling
+        # extract_declarations.py, which refuses any .lean output.
+        raise SystemExit(
+            f"Refusing to overwrite Lean source with citation map: "
+            f"{output_path}")
     try:
         keys = load_reference_keys(references_json, bib_path)
         payload = extract_citations(lean_roots, keys)

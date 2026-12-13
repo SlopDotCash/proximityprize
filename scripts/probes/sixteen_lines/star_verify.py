@@ -116,5 +116,36 @@ def generate(output):
 if __name__ == "__main__":
     if not __debug__ or len(sys.argv) != 2:
         raise SystemExit("usage: python3 -B star_verify.py SEED_FILE")
-    with Path(sys.argv[1]).open("w") as stream:
-        generate(stream)
+    # Refuse an output that would overwrite this probe, its sibling
+    # line_verify.py, a Lean source, or an alias (symlink/hardlink/
+    # directory), and an unwritable parent, before generating --
+    # instead of truncating the named file or tracebacking in open().
+    import os
+    _out = sys.argv[1]
+    _protected = {os.path.realpath(__file__),
+                  os.path.realpath(Path(__file__).with_name("line_verify.py"))}
+    if (not _out or _out.endswith(os.sep) or _out.lower().endswith(".lean")
+            or os.path.islink(_out)
+            or os.path.realpath(_out) in _protected
+            or (os.path.lexists(_out) and (not os.path.isfile(_out)
+                                           or os.stat(_out).st_nlink > 1))):
+        raise SystemExit(f"output path must be a plain seed file other than the source: {_out!r}")
+    _parent = os.path.dirname(_out) or "."
+    if not os.path.isdir(_parent) or not os.access(_parent, os.W_OK):
+        raise SystemExit(f"output parent directory is not writable: {_parent}")
+    if os.path.lexists(_out) and not os.access(_out, os.W_OK):
+        raise SystemExit(f"output file is not writable: {_out}")
+    # Check the file we actually opened before truncating it. Even on a
+    # case-insensitive volume, a spelling alias must not erase a probe.
+    import stat
+    flags = os.O_WRONLY | os.O_CREAT | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        with os.fdopen(os.open(_out, flags, 0o666), "w", encoding="utf-8") as stream:
+            info = os.fstat(stream.fileno())
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                    or any(os.path.samestat(info, os.stat(path)) for path in _protected)):
+                raise SystemExit(f"refusing unsafe seed output: {_out!r}")
+            stream.truncate()
+            generate(stream)
+    except OSError as error:
+        raise SystemExit(f"cannot write seed output {_out!r}: {error}") from error

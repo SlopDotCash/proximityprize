@@ -6,6 +6,11 @@ For d in mu_n, L_d = {(a,b): b = da mod p}. Measure:
 and test the weld: R(d) anomaly (R >> p/K) <=> lambda_1 <= K-ish.
 Also verify: small (a,b) with b=da => p | Norm(b - a*zeta^k) (norm certificate).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math
 
 def order(a, p):

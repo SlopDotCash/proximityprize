@@ -1,5 +1,10 @@
 """Integer checks for the necessary list conditions in list-power-classes.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import gcd
 
 N = 1 << 30

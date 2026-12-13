@@ -21,6 +21,11 @@ Stdlib only; exact integer arithmetic; every check raises explicitly, so the
 certificate gates stay active under ``python -O``/``PYTHONOPTIMIZE``.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 
 OK_SET = {2, 4, 8, 16, 18, 32, 34, 36, 50, 64, 68, 98, 144}

@@ -2,6 +2,12 @@
 #  (1) the relative signed mode (leaf vector v, high bit of e(R) mod 2M) determines prod(1-u^r) in F_p;
 #  (2) the odd-multiplier transport formula for the high bit;
 #  (3) the unsigned claim: v determines prod(1-u^r)^2 up to the fixed product (two values).
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(
+        description="Test the signed-mode claims for the P1 sixteenth-rate witness."
+    ).parse_args()
 import random
 from collections import defaultdict
 M = 128

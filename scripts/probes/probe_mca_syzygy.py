@@ -1,5 +1,10 @@
 """Exact bounds for the locator multiplication kernel."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 if not __debug__:
     raise RuntimeError("Run with assertions enabled")
 

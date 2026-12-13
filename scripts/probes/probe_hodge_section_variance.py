@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Exact arithmetic for the general-multiplicity Hodge bound at half rate."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations_with_replacement
 
 N = 2**30

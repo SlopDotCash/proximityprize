@@ -144,7 +144,7 @@ def main():
         D = r = 3
         e = 3
         y = pair(p, x, D, e)
-        profiles = [
+        profile_list = [
             [1] * 8,
             [2] * 8,
             [3] * 8,
@@ -152,8 +152,8 @@ def main():
             [1, 2, 1, 3, 2, 1, 3, 2],
             [2, 2, 2, 1, 2, 1, 1, 1],
         ]
-        ranks = [check(p, x, y, D, r, e, m) for m in profiles]
-        sharp_results = [sharp(p, x, D, r, m) for m in profiles[:3]]
+        ranks = [check(p, x, y, D, r, e, m) for m in profile_list]
+        sharp_results = [sharp(p, x, D, r, m) for m in profile_list[:3]]
         print(
             "p", p, "pair ranks", ranks, "sharp (L,rank,nullity at L+1)", sharp_results
         )

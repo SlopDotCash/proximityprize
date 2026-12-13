@@ -1,4 +1,10 @@
 """Exact interpolation, normalized pole and literal prime-field list bounds."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 
 from probe_first_order_integral_families import row_cost

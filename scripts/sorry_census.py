@@ -64,7 +64,8 @@ the file depends on the choice). A plain string like `"{sorry}"` is therefore
 a (rare, harmless) false positive. If a file has more combinations than the
 lexer's budget, every token in it counts as a hole (fail closed).
 The containing declaration is the nearest preceding `theorem|lemma|def|
-instance|example|abbrev|opaque` header.
+instance|example|abbrev|opaque|structure|class|class inductive|inductive|
+coinductive|axiom` header.
 
 Lake builds check the core `stop` tactic separately with StopTacticPlugin,
 using parsed Lean syntax to distinguish the tactic from ordinary names.
@@ -77,6 +78,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 import re
@@ -88,7 +90,7 @@ import lean_lexer
 # same-line name attributed those holes to the previous declaration.
 DECL_RE = re.compile(
     r"^[ \t]*(?:@\[[^\]]*\]\s*)?(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
-    r"(?:(theorem|lemma|def|abbrev|opaque)\s+([^\s({\[:]+)"
+    r"(?:(theorem|lemma|def|abbrev|opaque|structure|class\s+inductive|class|inductive|coinductive|axiom)\s+([^\s({\[:]+)"
     r"|(example|instance)" + lean_lexer.ID_END + ")",
     re.MULTILINE,
 )
@@ -382,7 +384,7 @@ def _config_may_enable_all(text: str, mask: list[bool], i: int) -> bool:
 # bare apply? policy to tactic starts, not references such as `exact apply?`.
 _TACTIC_START_RE = re.compile(r"(?<![\w.'])\bby\b|`\(\s*(?:tactic|tacticSeq)\s*\|")
 _TACTIC_WRAPPER = (
-    r"all_goals|any_goals|focus|try|repeat1'|repeat'|repeat|"
+    r"all_goals|any_goals|focus|try|repeat1'|repeat1|repeat'|repeat|"
     r"with_reducible_and_instances|with_reducible|with_unfolding_all|"
     r"with_unfolding_none|classical|unhygienic|show_term"
 )
@@ -458,6 +460,19 @@ def _apply_tactic_position(code: str, start: int) -> bool:
         opener = _TACTIC_MATCH_RE if match_branch else _TACTIC_ALT_RE
         if opener.match(body):
             alternative = False
+        if alternative:
+            for match in _TACTIC_START_RE.finditer(line):
+                rest = line[match.end():].strip()
+                while True:
+                    lead = _TACTIC_LEAD_RE.match(rest)
+                    rest = rest[lead.end():]
+                    scope = _TACTIC_SCOPE_RE.match(rest)
+                    if not scope:
+                        break
+                    rest = rest[scope.end():]
+                if (match_branch and _TACTIC_MATCH_RE.fullmatch(rest)) or (
+                        not match_branch and _TACTIC_ALT_RE.fullmatch(rest)):
+                    return True
         if parent_indent == indent:
             continue
         for match in _TACTIC_START_RE.finditer(line):
@@ -517,13 +532,27 @@ def census(root: Path) -> list[dict]:
             f"no ArkLib source tree under {root} (expected {root / 'ArkLib'})"
         )
     rows: list[dict] = []
-    for f in sorted(path for path in (root / "ArkLib").rglob("*.lean")
-                    if not path.is_relative_to(root / "ArkLib/Tests")):
+    files: list[Path] = []
+    visited: set[Path] = set()
+    for directory, dirnames, filenames in os.walk(
+            root / "ArkLib", followlinks=True):
+        resolved = Path(directory).resolve()
+        if resolved in visited:
+            dirnames[:] = []
+            continue
+        visited.add(resolved)
+        if Path(directory) == root / "ArkLib":
+            dirnames[:] = [name for name in dirnames if name != "Tests"]
+        dirnames.sort(
+            key=lambda name: (Path(directory, name).is_symlink(), name))
+        files.extend(Path(directory) / name for name in filenames
+                     if name.endswith(".lean"))
+    for f in sorted(files):
         text = f.read_text(encoding="utf-8", errors="replace")
         mask = strip_comments_map(text)
         decls: list[tuple[int, str, str | None]] = []  # (line_no, kind, name)
         for m in DECL_RE.finditer(text):
-            kind = m.group(1) or m.group(3)
+            kind = " ".join((m.group(1) or m.group(3)).split())
             if mask[m.start(1) if m.group(1) else m.start(3)]:
                 continue  # a header inside a comment or literal declares nothing
             name = m.group(2) or _optional_decl_name(text, mask, m.end(), kind)

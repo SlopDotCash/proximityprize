@@ -4,6 +4,11 @@ All computations are on integer dimensions. The saving already includes
 the number of sites, so it must be subtracted from n * R, not R.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 from math import comb
 

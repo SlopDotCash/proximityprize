@@ -297,9 +297,12 @@ def triangular():
 def check_kernel(executable):
     rows = triangular()
     data = "".join(" ".join(map(str, row)) + "\n" for row in rows)
-    process = subprocess.run(
-        [str(executable)], input=data, check=True, text=True, capture_output=True
-    )
+    try:
+        process = subprocess.run(
+            [str(executable)], input=data, check=True, text=True, capture_output=True
+        )
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise SystemExit(f"compiled checker failed to run: {error}") from error
     need(process.stdout == "29748996\n", "unexpected enumeration count")
     print(
         "verified BLS kernel, determinant, contraction and",
@@ -338,7 +341,14 @@ def prime_rows(lower):
 def main():
     if len(sys.argv) != 2:
         raise SystemExit("usage: python3 pole_derivative.py PATH_TO_COMPILED_CHECKER")
-    check_kernel(Path(sys.argv[1]).resolve(strict=True))
+    # Refuse a missing, non-regular or non-executable checker with a
+    # clean message instead of tracebacking in resolve(strict=True)
+    # or in subprocess after the triangular basis is built.
+    import os
+    checker = Path(sys.argv[1])
+    if not checker.is_file() or not os.access(checker, os.X_OK):
+        raise SystemExit(f"compiled checker is not an executable file: {sys.argv[1]}")
+    check_kernel(checker.resolve())
     tail = loss()
     print("rounded tail", tail, flush=True)
     n, e = collision_count(6)

@@ -5,6 +5,11 @@ primes, four auxiliary matrices where U=z^s, and exact rational jets.
 These controls alone cannot decide a production instance.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import defaultdict
 from fractions import Fraction as F
 from itertools import combinations, permutations, product

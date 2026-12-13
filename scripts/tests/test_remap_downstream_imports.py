@@ -50,6 +50,30 @@ class RemapDownstreamImportsTests(unittest.TestCase):
         source = "-- import ArkLib.Old\ndef text := \"import ArkLib.Old\"\n"
         self.assertEqual(remap.remap_imports(source, MAPPING), source)
 
+    def test_interpolated_string_import_is_preserved(self):
+        # The string literal inside the interpolation hole is data, not
+        # an import command: masking every quote as a plain string ended
+        # the literal at the hole's inner quote and rewrote the module
+        # name inside it. The real import above it still migrates.
+        source = (
+            "import ArkLib.Old\n"
+            'def text := s!"a {\n  f "import ArkLib.Old"} b"\n'
+        )
+        self.assertEqual(
+            remap.remap_imports(source, MAPPING),
+            "import ArkLib.Extensions.Old\n"
+            'def text := s!"a {\n  f "import ArkLib.Old"} b"\n',
+        )
+
+    def test_remap_refuses_when_lexer_budget_is_exhausted(self):
+        import extract_downstream_extensions as extractor
+        from unittest.mock import patch
+
+        with patch.object(extractor.lean_lexer, "explore",
+                          return_value=([], True)):
+            with self.assertRaises(ValueError):
+                remap.remap_imports("import ArkLib.Old\n", MAPPING)
+
     def test_check_reports_an_escaped_stale_caller(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

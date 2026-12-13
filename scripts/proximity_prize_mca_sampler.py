@@ -226,6 +226,13 @@ def main() -> int:
             ancestor = ancestor.parent
         if not ancestor.is_dir():
             ap.error(f"--out parent is not a directory: {args.out}")
+        if out_path.suffix.casefold() == ".lean":
+            # A Lean source is a regular, unlinked, writable file, so it
+            # passes every check below -- and the report write then
+            # overwrites the source with JSON. The sibling censuses
+            # (sorry_census.py, residual_census.py) refuse a .lean
+            # output for exactly this; refuse it before sampling.
+            ap.error(f"--out would overwrite a Lean source: {args.out}")
         if out_path.is_symlink() or (out_path.exists() and (
                 not out_path.is_file() or out_path.stat().st_nlink > 1)):
             ap.error(f"--out must be a regular file without aliases: {args.out}")

@@ -101,6 +101,7 @@ import bisect
 import hashlib
 import re
 import json
+import os
 import re
 import subprocess
 import sys
@@ -161,7 +162,7 @@ _NAME = lean_lexer.NAME
 UNSAFE_DECL_RE = re.compile(
     _ID_START + r"unsafe" + _ID_END + r"\s+"
     r"(?:(?:public|protected|private|scoped|noncomputable|partial|nonrec|meta|local)\s+)*"
-    r"(?:theorem|lemma|def|abbrev|opaque|constant|axiom|instance|structure|inductive|class|example)\b"
+    r"(?:theorem|lemma|def|abbrev|opaque|constant|axiom|instance|structure|inductive|coinductive|class|example)\b"
 )
 
 _ID_FIRST_RE = re.compile("[" + ID_FIRST + "]")
@@ -653,7 +654,14 @@ def load_manifest(path: Path) -> tuple[dict[str, Pin], list[str]]:
     errors: list[str] = []
     if not path.exists():
         return pins, errors
-    for number, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    # Split on "\n" only (stripping a CRLF "\r"): str.splitlines() also
+    # breaks on \f, \v, \x85, \u2028, ..., which a «…» quoted name
+    # component may contain, so such a pin could not be written at all --
+    # it arrived as two malformed fragments. axiom_audit's inventory
+    # reader splits the same way.
+    lines = [line.removesuffix("\r")
+             for line in path.read_text(encoding="utf-8").split("\n")]
+    for number, raw in enumerate(lines, 1):
         stripped = raw.strip()
         if not stripped or stripped.startswith("#"):
             continue
@@ -687,9 +695,24 @@ def scan_plan(args: list[str], root: Path = REPO_ROOT) -> tuple[list[Path], bool
     cwd-relative `ArkLib` silently scanned zero files (and reported
     clean) when the precheck was invoked from a subdirectory.
     """
+    def lean_sources(directory: Path, exclude_tests: bool = False) -> set[Path]:
+        tests = (directory / "Tests").resolve() if exclude_tests else None
+        sources: set[Path] = set()
+        visited: set[Path] = set()
+        for current, dirnames, filenames in os.walk(directory, followlinks=True):
+            resolved = Path(current).resolve()
+            if resolved in visited or resolved == tests:
+                dirnames[:] = []
+                continue
+            visited.add(resolved)
+            if exclude_tests and Path(current) == directory:
+                dirnames[:] = [name for name in dirnames if name != "Tests"]
+            sources.update(Path(current) / name for name in filenames
+                           if name.endswith(".lean"))
+        return sources
+
     def proof_sources(directory: Path) -> set[Path]:
-        return {file for file in directory.rglob("*.lean")
-                if not file.is_relative_to(directory / "Tests")}
+        return lean_sources(directory, exclude_tests=True)
 
     if not args:
         arklib = root / "ArkLib"
@@ -718,14 +741,18 @@ def scan_plan(args: list[str], root: Path = REPO_ROOT) -> tuple[list[Path], bool
 
         nested_arklib = path / "ArkLib"
         if nested_arklib.is_dir():
-            files.update(proof_sources(nested_arklib))
+            found = proof_sources(nested_arklib)
+            full_arklib_scan = True
+        elif is_library_root(path, root):
+            found = proof_sources(path)
             full_arklib_scan = True
         else:
-            if is_library_root(path, root):
-                files.update(proof_sources(path))
-                full_arklib_scan = True
-            else:
-                files.update(path.rglob("*.lean"))
+            found = lean_sources(path)
+        if not found:
+            errors.append(f"{path}: no Lean proof sources found under "
+                          "this directory; refusing to report a clean "
+                          "scan of nothing")
+        files.update(found)
 
     return sorted(files), full_arklib_scan, errors
 
@@ -1393,7 +1420,7 @@ _SCOPE_CMD_RE = re.compile(
 _TRUE_DECL_SCOPED_RE = re.compile(
     r"(?m)^[ \t]*(?:@\[[^\]]*\]\s*)*"
     r"((?:(?:public|private|protected|noncomputable|unsafe|partial|nonrec|meta)\s+)*)"
-    r"(?:def|abbrev|theorem|lemma|axiom|opaque|constant|structure|class|inductive|instance)"
+    r"(?:def|abbrev|theorem|lemma|axiom|opaque|constant|structure|class|inductive|coinductive|instance)"
     + _ID_END + r"\s*((?:" + _COMP + r"\.)*)(?:True|«True»)(?![" + ID_REST + r".])"
 )
 

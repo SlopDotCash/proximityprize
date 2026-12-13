@@ -1,4 +1,10 @@
 """Is any first-order squarefree MCA certificate beyond Johnson within B = 2^64 at n = 2^30?"""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: fo_mca_64.py")
+
 from fo_mca_opt import *
 from math import isqrt
 B = 2.0**64

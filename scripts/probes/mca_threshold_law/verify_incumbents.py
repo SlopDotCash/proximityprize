@@ -1,4 +1,9 @@
 """Check that the exact LP capacity model reproduces the five incumbent benchmark attacks."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from head_lp import first_failure_fast as first_failure, collinear_site, noncollinear_site_abstract, lp_capacity
 
 n = 2 ** 30

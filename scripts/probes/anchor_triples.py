@@ -1,5 +1,10 @@
 """Exact checks for anchor-triples.md, including the quadratic occupation inequality."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as Q
 from math import comb
 

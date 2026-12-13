@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Verify two quarter-rate list witnesses selected with pair-overlap penalties."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 from pathlib import Path
 from subprocess import PIPE, run
