@@ -154,8 +154,10 @@ Run `python3 scripts/kb/audit_probe_retention.py --output /tmp/probe-retention.j
 from a clean snapshot with every tracked file present (use a fresh worktree if
 local deletions are pending). Choose a new path or a regular file with a
 single hard link. Keep the output outside the retained evidence directories.
-The inventory command rejects directories and named pipes before scanning
-the tree. It reads working-tree contents and fails if a tracked file is missing.
+The inventory command rejects symlinked outputs, directories and named pipes
+before scanning the tree. It creates new output files exclusively and checks
+an existing file again before truncating it. It reads working-tree contents
+and fails if a tracked file is missing.
 It does not reconstruct deleted files from Git.
 It produces a tracked-file inventory with byte counts, SHA-256 fingerprints, and direct
 filename-reference pointers from the current tree. It does not run the probes or

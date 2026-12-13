@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import posixpath
 import re
 import stat
@@ -170,23 +171,17 @@ def main() -> None:
         # file inside that tree would destroy the evidence it lists.
         # A write through an unrelated hard link would also overwrite
         # the evidence even though resolving symlinks gives another path.
-        # A symlinked output is the same trap outside the evidence tree:
-        # stat() follows the link (a dangling link even passes as a new
-        # path), the resolved-path check below only refuses evidence
-        # targets, and write_text then overwrites -- or creates -- the
-        # link's target, e.g. a tracked non-evidence file. Refuse the
-        # link itself, like the other kb generators.
-        if args.output.is_symlink():
-            raise SystemExit(
-                f'Refusing symlinked inventory output: {args.output}')
+        # Inspect the link itself, including dangling links.
         try:
-            output_stat = args.output.stat()
+            output_stat = args.output.lstat()
         except FileNotFoundError:
-            pass  # A new path will be created below.
+            output_stat = None
         except OSError as error:
             raise SystemExit(
                 f'Cannot inspect inventory output {args.output}: {error}') from error
         else:
+            if stat.S_ISLNK(output_stat.st_mode):
+                raise SystemExit(f'Refusing symlinked inventory output: {args.output}')
             if not stat.S_ISREG(output_stat.st_mode):
                 raise SystemExit(f'Refusing non-regular inventory output: {args.output}')
             if output_stat.st_nlink > 1:
@@ -208,8 +203,20 @@ def main() -> None:
             # a directory squatting on the path is a clean refusal,
             # not a traceback after the inventory has run.
             args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(
-                json.dumps(result, indent=2) + '\n', encoding='utf-8')
+            data = json.dumps(result, indent=2) + '\n'
+            # The scan can take minutes. Create a new output exclusively,
+            # or check the opened file before truncating an existing one.
+            if output_stat is None:
+                with args.output.open('x', encoding='utf-8') as stream:
+                    stream.write(data)
+            else:
+                flags = os.O_WRONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+                with os.fdopen(os.open(args.output, flags), 'w', encoding='utf-8') as stream:
+                    current = os.fstat(stream.fileno())
+                    if current.st_nlink != 1 or not os.path.samestat(output_stat, current):
+                        raise SystemExit(f'Refusing changed inventory output: {args.output}')
+                    stream.truncate(0)
+                    stream.write(data)
         except OSError as error:
             raise SystemExit(
                 f'Cannot write inventory to {args.output}: {error}') from error

@@ -47,6 +47,36 @@ class SymlinkedOutputTests(unittest.TestCase):
             self.assertIn("symlinked inventory output", str(caught.exception))
             self.assertFalse(target.exists())
 
+    def test_link_substituted_during_inventory_is_refused(self):
+        for exists in (True, False):
+            for link in ("symlink_to", "hardlink_to"):
+                with self.subTest(exists=exists, link=link), \
+                        tempfile.TemporaryDirectory() as directory:
+                    victim = Path(directory) / "README.md"
+                    victim.write_text("original\n", encoding="utf-8")
+                    output = Path(directory) / "inventory.json"
+                    if exists:
+                        output.touch()
+
+                    def scan():
+                        output.unlink(missing_ok=True)
+                        getattr(output, link)(victim)
+                        return {"records": []}
+
+                    argv = ["audit_probe_retention.py", "--output", str(output)]
+                    with mock.patch.object(sys, "argv", argv), mock.patch.object(
+                        audit_probe_retention, "inventory", side_effect=scan
+                    ), self.assertRaises(SystemExit):
+                        audit_probe_retention.main()
+                    self.assertEqual(victim.read_text(encoding="utf-8"), "original\n")
+
+    def test_existing_regular_file_is_truncated(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "inventory.json"
+            output.write_text("x" * 1024, encoding="utf-8")
+            self.run_main(output)
+            self.assertEqual(output.read_text(encoding="utf-8"), '{\n  "records": []\n}\n')
+
     def test_plain_output_still_written(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "inventory.json"
