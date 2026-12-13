@@ -18,6 +18,11 @@ MEASUREMENTS (m ≤ 1200): K₈ flat at 24?  √(K₄K₈)/K₆ tightness; the
 composed absolute constant 3√(K₄K₈)+1215 (Lean consumer).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import cmath, math
 
 def primitive_root(p):
