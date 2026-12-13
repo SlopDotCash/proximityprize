@@ -32,6 +32,11 @@ Checks:
    count statement only.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import math
 
 
