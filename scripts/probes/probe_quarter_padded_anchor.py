@@ -4,6 +4,11 @@
 The proof, mode orbits, and overlap inequalities are in quarter-padded-anchor.md.
 Only Python standard-library integers are needed.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations, product
 
 N, T = 256, 66
