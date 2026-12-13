@@ -718,14 +718,18 @@ def scan_plan(args: list[str], root: Path = REPO_ROOT) -> tuple[list[Path], bool
 
         nested_arklib = path / "ArkLib"
         if nested_arklib.is_dir():
-            files.update(proof_sources(nested_arklib))
+            found = proof_sources(nested_arklib)
+            full_arklib_scan = True
+        elif is_library_root(path, root):
+            found = proof_sources(path)
             full_arklib_scan = True
         else:
-            if is_library_root(path, root):
-                files.update(proof_sources(path))
-                full_arklib_scan = True
-            else:
-                files.update(path.rglob("*.lean"))
+            found = set(path.rglob("*.lean"))
+        if not found:
+            errors.append(f"{path}: no Lean proof sources found under "
+                          "this directory; refusing to report a clean "
+                          "scan of nothing")
+        files.update(found)
 
     return sorted(files), full_arklib_scan, errors
 
