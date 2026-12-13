@@ -40,12 +40,13 @@ PROVENANCE_HEADER = (
 
 DECL_KINDS = {
     "theorem", "lemma", "def", "abbrev", "structure", "inductive", "class",
-    "instance", "opaque", "axiom", "alias",
+    "instance", "opaque", "axiom", "alias", "coinductive",
 }
 SEMANTIC_KINDS = DECL_KINDS | {
     "macro", "macro_rules", "syntax", "notation", "notation3", "infix",
     "infixl", "infixr", "prefix", "postfix", "elab", "elab_rules",
     "initialize", "builtin_initialize", "declare_syntax_cat", "simproc",
+    "add_decl_doc",
 }
 MODIFIERS = {
     "private", "protected", "public", "noncomputable", "nonrec", "partial",
@@ -55,7 +56,7 @@ NAME = r"(?:«[^»\n]+»|[\w][\w'!?]*)(?:\.(?:«[^»\n]+»|[\w][\w'!?]*))*"
 NAME_RE = re.compile(NAME, re.UNICODE)
 START_RE = re.compile(
     r"^(?:@\[|#\w+\b|(?:theorem|lemma|def|abbrev|structure|inductive|class|"
-    r"instance|opaque|axiom|alias|private|protected|public|noncomputable|nonrec|partial|"
+    r"instance|opaque|axiom|alias|coinductive|add_decl_doc|private|protected|public|noncomputable|nonrec|partial|"
     r"unsafe|meta|scoped|local|namespace|section|end|universe|universes|variable|"
     r"variables|include|omit|open|export|attribute|set_option|macro|macro_rules|"
     r"syntax|notation|notation3|infix|infixl|infixr|prefix|postfix|elab|elab_rules|"
