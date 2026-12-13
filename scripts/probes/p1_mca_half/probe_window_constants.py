@@ -5,6 +5,11 @@ Re-derives every numeral used by P1HalfFourHeadAllocationIff.lean and
 P1HalfAllocationDefect.lean (n = 2^30, k = 2^29, e = 268,435,457 + j).
 Exits non-zero on any mismatch.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import sys
 
 n = 2**30
