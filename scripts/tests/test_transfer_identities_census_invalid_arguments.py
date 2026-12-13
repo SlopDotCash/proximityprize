@@ -15,7 +15,7 @@ PROBE = ROOT / "scripts/probes/transfer_identities/census.py"
 
 class TransferIdentitiesCensusInvalidArguments(unittest.TestCase):
     def test_invalid_arguments_refused_with_usage(self):
-        for args in [('x', '1', '1', '1'), (), ('1', '1', '1', '1', '1', '1', '1')]:
+        for args in [('x', '1', '1', '1'), (), ('1', '1', '1', '1', '1', '1', '1'), ('1', '1', '1', '1', '-1'), ('1', '1', '1', '1', '1', '0')]:
             with self.subTest(args=args):
                 result = subprocess.run(
                     [sys.executable, str(PROBE), *args],

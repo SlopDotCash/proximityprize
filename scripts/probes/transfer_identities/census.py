@@ -16,6 +16,8 @@ try:
     th = int(sys.argv[6]) if len(sys.argv) > 6 else 8
 except ValueError:
     sys.exit("usage: census.py N d pmin pmax [maxprimes] [threads]")
+if maxp < 0 or th <= 0:
+    sys.exit("usage: census.py N d pmin pmax [maxprimes] [threads]")
 cache = {}
 res = []
 for p in primes_1_mod(N, lo, hi)[:maxp]:
