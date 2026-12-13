@@ -1,4 +1,10 @@
 """Exact interpolation ranks for two split-pencil tests."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import prod
 
 
