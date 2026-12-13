@@ -953,5 +953,34 @@
         "assessment": "No new Lean files. BKS18 and both metadata files match after relocating the bibliography. Keep the downstream mapped Hab25 page and regenerate indexes locally."
       }
     ]
+  },
+  "december_13_refresh": {
+    "started_at": "2026-12-13T23:23:25Z",
+    "completed_at": "2026-12-13T23:23:39Z",
+    "upstream": "b5fb682d71cfdfa56111acf96b660c18bb6f2a17",
+    "repositories": 143,
+    "heads": 6869,
+    "tags": 647,
+    "rows_including_peeled_tags": 7847,
+    "rows_sha256": "6e4ef1e613730d69c79b318128a0b557aa11fe255533443482edf524e0c6fb15",
+    "distinct_tip_commits": 1548,
+    "recent_tip_commits": 468,
+    "changed_tags": 0,
+    "updated_heads": [
+      {
+        "repo": "chung-thai-nguyen/ArkLib",
+        "ref": "refs/heads/automation/kb-generated",
+        "previous": "e0e4f4444108d4f2514d0f0740d24d689d48223c",
+        "head": "2d3ec19741a5cd2b0c4d60bc2ddb3dd103d4ab3a",
+        "assessment": "No Lean changes since the previous generation. Existing pages cover all four references. Preserve the more detailed ChiesaYogev2024 source mapping and regenerate the indexes locally."
+      },
+      {
+        "repo": "nambeethoven/ArkLib",
+        "ref": "refs/heads/jo26-curve-decodability",
+        "previous": null,
+        "head": "9643c28abca387e82b4c57b1816c68c75b63893c",
+        "assessment": "Same revision as #1820. Retain the proof of curve decodability and its MCA estimate, the private line helpers and the acceptance client."
+      }
+    ]
   }
 }

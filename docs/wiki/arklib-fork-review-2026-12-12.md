@@ -76,6 +76,17 @@ only adds generated indexes and paper stubs. The BKS18 files and Hab25
 metadata match existing downstream entries after adjusting the bibliography path.
 The [Hab25 page](../kb/papers/Hab25.md) already maps the paper to proofs.
 
+The seventh pass finished at 18:23 Eastern on 13 December. The same
+143 repositories advertised **6,869 heads, 647 tags and 468 recent tips**
+at the original September 12 cutoff. The [new curve-decoding branch](https://github.com/nambeethoven/ArkLib/commit/9643c28abca387e82b4c57b1816c68c75b63893c)
+is also [#1820](https://github.com/Verified-zkEVM/ArkLib/pull/1820).
+The [port](../../ArkLib/Extensions/Data/CodingTheory/ProximityGap/CurveDecoding.lean)
+includes the three line helpers and the MCA estimate under the curve-decoding
+hypothesis. Its [test](../../ArkLib/Tests/Data/CodingTheory/ProximityGap/CurveDecoding.lean)
+uses the downstream import path. The [generated index update](https://github.com/chung-thai-nguyen/ArkLib/commit/2d3ec19741a5cd2b0c4d60bc2ddb3dd103d4ab3a)
+added four stubs already covered here. We retain the more detailed
+[book entry](../kb/papers/ChiesaYogev2024.md) with references to its TeX source.
+
 ## Findings
 
 - **Already accounted for.** 27 tips were upstream ancestors, 101 matched merged PR heads,
