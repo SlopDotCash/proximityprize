@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import stat
 import sys
 from pathlib import Path
 
@@ -38,6 +40,27 @@ def parse_args() -> argparse.Namespace:
         help="Human-readable name for the warning class being checked.",
     )
     return parser.parse_args()
+
+
+def _read_regular_text(path: Path, errors: str | None = None) -> str:
+    """Read a regular file, refusing FIFOs/devices instead of blocking on them.
+
+    ``Path.read_text`` on a FIFO with no writer blocks forever, so a gate
+    pointed at one hangs until the CI timeout instead of failing cleanly,
+    and a character device such as ``/dev/null`` reads as an empty log or
+    inventory. Open non-blocking and check the opened descriptor itself
+    (not the path, which could be swapped after a stat) so only a regular
+    file is ever read; symlinks to regular files still work.
+    """
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError("not a regular file")
+    except BaseException:
+        os.close(fd)
+        raise
+    with os.fdopen(fd, encoding="utf-8", errors=errors) as handle:
+        return handle.read()
 
 
 def _without_dot_slash(path: str) -> str:
@@ -104,7 +127,7 @@ def _load_source_inventory(path: Path) -> set[str] | None:
     """
     try:
         data = json.loads(
-            path.read_text(encoding="utf-8"),
+            _read_regular_text(path),
             object_pairs_hook=_object_without_duplicate_keys,
         )
     except (OSError, UnicodeDecodeError, ValueError) as error:
@@ -175,7 +198,7 @@ def main() -> int:
     # byte from compiler output); decode leniently so the gate reports the
     # warnings instead of crashing on the first bad byte.
     try:
-        lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+        lines = _read_regular_text(log_path, errors="replace").splitlines()
     except OSError as error:
         # A missing log or a directory is a gate failure with a clean
         # error, like a malformed inventory, not a traceback.
