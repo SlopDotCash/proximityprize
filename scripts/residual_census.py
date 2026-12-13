@@ -145,7 +145,7 @@ INSTANCE_RE = re.compile(
 TYPE_DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*"
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|unsafe\s+|local\s+)*"
-    r"(class\s+inductive|class|structure|inductive)\s+" + DECL_NAME
+    r"(class\s+inductive|class|structure|inductive|coinductive)\s+" + DECL_NAME
 )
 # A trailing `--` comment after the name is common in the tree
 # (`end FoldRelayRound -- foldRound + relay`); requiring end-of-line right
@@ -181,7 +181,7 @@ PROVIDER_KINDS = {"theorem", "lemma", "def", "instance"}
 # Lean includes.  Theorems include section variables only through the header,
 # `include`, and instance dependencies.
 DEF_LIKE_KINDS = {"def", "abbrev", "instance", "opaque"}
-PROP_DECL_KINDS = {"def", "abbrev", "opaque", "structure", "class", "class inductive", "inductive"}
+PROP_DECL_KINDS = {"def", "abbrev", "opaque", "structure", "class", "class inductive", "inductive", "coinductive"}
 
 CAMPAIGN_ADDENDUM_PREFIX = "> **Campaign addendum"
 
@@ -1319,7 +1319,7 @@ def parse_file(path: Path, root: Path) -> list[dict]:
     for i, h in enumerate(headers):
         window_end = headers[i + 1]["start"] if i + 1 < len(headers) else len(code)
         window = code[h["sig_from"] : window_end]
-        if h["kind"] in {"structure", "class", "class inductive", "inductive"}:
+        if h["kind"] in {"structure", "class", "class inductive", "inductive", "coinductive"}:
             binders, result, body = "", type_declaration_result(window), ""
         else:
             binders, result, body = split_declaration(window)
