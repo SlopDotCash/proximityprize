@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact limit of the kernel-checked fourth-moment criterion (SupportDeficitMatrix.interleaved_at_errors)
 at rate 1/2, n = 2^30, budget 2n.  Finds the smallest agreement t for which hstrict holds."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction as Fr
 from math import isqrt
 n = 2**30
