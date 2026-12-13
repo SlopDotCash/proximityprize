@@ -8,6 +8,12 @@ Toric (deck transformation x -> -x or x -> c/x) iff all s = 0 or all p equal.
 Characteristic 0: exact in Z[zeta_N].  Characteristic p: arithmetic mod p.
 Usage: python3 tpc_deg2.py N [p ...]
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) < 2):
+    _sys.exit("usage: tpc_deg2.py N [P...]")
+
 import itertools
 import sys
 
