@@ -153,5 +153,13 @@ if __name__ == "__main__":
         if k < 1:
             raise SystemExit(
                 f"exponent k must be positive (n = 2^k), got {k}")
+        if k > 25:
+            # The window [n^3, 2 n^3] reaches 2^(3k+1); at k >= 26 it
+            # leaves the range where the twelve-base Miller-Rabin in
+            # is_prime is proven exact, so emit() tracebacked with
+            # that ValueError instead of refusing the exponent.
+            raise SystemExit(
+                f"exponent k must be at most 25 (window below the exact "
+                f"Miller-Rabin limit), got {k}")
     for (k, count) in targets:
         emit(k, count)
