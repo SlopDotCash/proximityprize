@@ -16,6 +16,12 @@ For phi = Z_A / Z_B over C (zeta = exp(2 pi i / N)) compute numerically:
   * the in-tree Wronskian bound  P' <= (2/3) N a' + chi'  is checked.
 Usage: python3 tpc_profile.py N d file.jsonl
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) < 4):
+    _sys.exit("usage: tpc_profile.py N D FILE")
+
 import json
 import sys
 from math import gcd
