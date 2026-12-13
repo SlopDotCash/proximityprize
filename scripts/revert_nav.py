@@ -118,10 +118,12 @@ def revert_nav(directory):
             if file.lower().endswith(".html"):
                 file_path = os.path.join(root, file)
                 if os.path.islink(file_path):
-                    # Do not rewrite through a symlink, but tell the
-                    # operator this page was not reverted here.
-                    print(f"Skipping symlinked page {file_path}",
-                          file=sys.stderr)
+                    # Do not rewrite through a symlink; a warning with
+                    # a success exit left this page carrying the nav
+                    # while the run reported it reverted. Refuse it,
+                    # as a symlinked directory already is.
+                    errors.append(
+                        f"Refusing symlinked page: {file_path}")
                     continue
                 try:
                     if not os.path.isfile(file_path) or os.stat(file_path).st_nlink > 1:
@@ -155,6 +157,13 @@ if __name__ == "__main__":
         sys.exit(2)
 
     target_dir = sys.argv[1]
+    if os.path.islink(target_dir):
+        # os.walk follows a symlinked root, so every page in the
+        # external tree would be rewritten through the link;
+        # inject_nav already refuses a symlinked docs/blueprint root.
+        print(f"Error: expected a directory without a symlink at {target_dir}",
+              file=sys.stderr)
+        sys.exit(1)
     if not os.path.isdir(target_dir):
         print(f"Error: {target_dir} is not a directory", file=sys.stderr)
         sys.exit(1)

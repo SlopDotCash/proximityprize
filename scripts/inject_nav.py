@@ -106,6 +106,12 @@ def inject_nav(directory, root_dir):
                     continue
                 file_path = os.path.join(root, file)
                 if os.path.islink(file_path):
+                    # Skipping it silently left this page without nav
+                    # while the run still reported success. Refuse it,
+                    # as a symlinked directory already is, instead of
+                    # writing through the link.
+                    errors.append(
+                        f"Refusing symlinked page: {file_path}")
                     continue
                 
                 # Calculate relative paths
