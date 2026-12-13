@@ -37,6 +37,11 @@ IDENTITIES TESTED (all exact; numeric to machine precision):
       flatness constant sup_a |S(a)|^2/(m q).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import cmath, math, sys
 
 def primitive_root(p):
