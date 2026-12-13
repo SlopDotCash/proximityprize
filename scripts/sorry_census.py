@@ -77,6 +77,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 import re
@@ -517,8 +518,22 @@ def census(root: Path) -> list[dict]:
             f"no ArkLib source tree under {root} (expected {root / 'ArkLib'})"
         )
     rows: list[dict] = []
-    for f in sorted(path for path in (root / "ArkLib").rglob("*.lean")
-                    if not path.is_relative_to(root / "ArkLib/Tests")):
+    files: list[Path] = []
+    visited: set[Path] = set()
+    for directory, dirnames, filenames in os.walk(
+            root / "ArkLib", followlinks=True):
+        resolved = Path(directory).resolve()
+        if resolved in visited:
+            dirnames[:] = []
+            continue
+        visited.add(resolved)
+        if Path(directory) == root / "ArkLib":
+            dirnames[:] = [name for name in dirnames if name != "Tests"]
+        dirnames.sort(
+            key=lambda name: (Path(directory, name).is_symlink(), name))
+        files.extend(Path(directory) / name for name in filenames
+                     if name.endswith(".lean"))
+    for f in sorted(files):
         text = f.read_text(encoding="utf-8", errors="replace")
         mask = strip_comments_map(text)
         decls: list[tuple[int, str, str | None]] = []  # (line_no, kind, name)
