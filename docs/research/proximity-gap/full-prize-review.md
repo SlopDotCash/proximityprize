@@ -29,6 +29,8 @@ argument separates repeated factors at marked sites from distinct factors
 on the whole grid. Lean checks the determinant cost and numerical
 implications assuming the geometric bounds.
 
+[Dividing the replacement by the surviving factor](mca-paired-removal.md)
+adds another safe error, including the cost of common zeros.
 The [fourth cap on the graph](mca-four-caps.md) adds one more safe
 error by accounting separately for the case with one remaining factor.
 The [reciprocal jet calculation](mca-infinity-determinant.md) adds six

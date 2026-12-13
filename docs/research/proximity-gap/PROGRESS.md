@@ -12,6 +12,83 @@ and 148 tensor comparisons. Lean checks the local determinant inequality
 and selected arithmetic. The geometry and production implication remain
 written.
 
+**2026-12-12 · One factor at 722 million agreements.**
+At half rate the [single-factor reduction](residual-synthesis.md)
+puts at least $146759943553630590310599705471681762236$ regular
+messages on one irreducible equation in any over-budget list. The
+[adjacent coefficient identity](adjacent-defect.md) helps remove
+the [weight-nine quadratic](mixed-quadratic-layers.md) and
+[weight-thirteen cubic](mixed-cubic-layers.md). Unequal powers of
+two factors in the same interpolation space remove the 148 remaining
+split tuples. Lean checks local order truncation and aggregation.
+The 268 single-factor cases are open at this agreement count.
+
+**2026-12-12 · Signed cancellation with nonzero rank-one shifts.**
+For any two parent sets of sizes at least $p^\epsilon$, the
+[progression estimate](paley-progression-shifts.md) gives a
+written power saving for almost every generator of the squares,
+simultaneously for all nonprincipal characters, common frequencies
+and nonvanishing row and column factors. It averages over the
+progression before taking absolute values on individual edges.
+A genuine grid has unshifted bias of order $\sqrt{(\log p)/m}$
+while satisfying the stronger shifted estimate. A weaker
+power saving on the unshifted signed average remains open.
+
+**2026-12-12 · An exact intersection test for Paley discrepancy.**
+[Two fixed progressions of squares](paley-square-cover.md)
+encode the squared sign sum by an ordinary intersection size.
+A common inversion and deletion of conflicting rows give a full
+rectangle of side $p^\beta$ for any $\beta<\min(\epsilon,1/6)$
+without decreasing the absolute bias. A linear test uses a fixed comparison
+set with adjustable length. Lean checks the finite intersection
+identity and the digit lemmas. The selection is written and the
+required one-sided intersection bound remains open.
+
+**2026-12-12 · Sharp list size for noisy Paley products.**
+For a connected $d$-slot pattern with $g$ side-preserving
+automorphisms and an independent nonzero multiplier supported
+on at most $m^D$ points, the [walk proof](paley-noisy-products.md)
+gives an optimal list of $g(\lfloor D/d\rfloor+1)$ tuples with
+power-small miss probability. There is a component formula for
+disconnected graphs. Lean checks the finite deletion, pruning
+and midpoint lemmas. The sharp theorem is written. Its constants
+can be attained even with all products corrected into the squares.
+
+**2026-12-12 · Sharing an equation raises the MCA floor by one.**
+[Paired factor removal](mca-paired-removal.md) covers 342,275,873
+errors at half rate and length $2^{30}$ on any injective prime-field
+grid, at or above the BLS scalar prime and every positive width.
+The written first-failure floor is **342,275,874**. Lean checks the
+factor split and the four conditional cost bounds. Twelve signed
+tests and the other arithmetic checks pass in the replay.
+
+**2026-12-12 · One list support at 723 million agreements.**
+[One interpolation support](one-support-below.md) handles 55 degree
+triples. A single paired calculation now suffices to bring the
+worst-case charge down from $1.4536\cdot10^{38}$ to
+$1.1226\cdot10^{38}$. The [newer list bound](combined-7228.md) uses a different primary
+argument. Lean checks the three margin comparisons from the moment and loss inputs.
+
+**2026-12-12 · Paley fourth trace and projective representations.**
+[Retaining the signed deficit](paley-signed-deficit.md) lowers the
+limiting fourth trace to at most 0.613995 for $\liminf mn/p\ge1$
+with both sizes diverging. For $2mn\le p$ a hypothetical strongly
+biased rectangle must involve [many distinct representations](paley-active-pair-types.md)
+in its four-cycle sum. [Restricting the sets](paley-principal-signs.md)
+exhibits many positive and negative terms at once. Estimating the
+remaining signed sum is still necessary.
+
+**2026-12-12 · Half-rate list floor at 350,941,825.**
+With $n=2^{30}$, any injective grid, prime $p\ge P_{\rm BLS}$
+and positive width, [the written proof](combined-7228.md) now
+covers 722,800,000 agreements. The [multiplicity-35 reduction](primary-7228.md)
+leaves 61 triples. Only five use that exact hit count in the final
+comparison. [Lower weight-eight degrees](eight-ranges.md),
+[weight nine](nine-ranges.md), [weight ten](ten-ranges.md) and
+[weights eleven through fifteen](higher-weights.md) have reusable
+bounds at 722 million. This is a gain of 200,000 errors in the
+written estimate. The full Lean proof remains open.
+
 **2026-12-12 · Half-rate MCA via a colon ideal.**
 The [degree-six argument](mca-colon-ideal.md) gives a linear
 bound on bad labels for every fixed agreement fraction above

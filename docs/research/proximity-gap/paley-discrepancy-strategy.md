@@ -608,6 +608,47 @@ gain against small independent multipliers. A two-element
 dictionary can force every sign even with this bound. The exact
 entropy target for the uniform multiplier on squares remains open.
 
+### 87. Identify the sharp loss under independent multiplication
+
+**Proposal.** Count paths of equal endpoints in the multiplication
+graph. Exclude short relations that change a labeled edge. Use the
+reversed walk to test whether a repeated label can exchange only
+part of its component.
+
+**Outcome.** The [sharp list theorem](paley-noisy-products.md)
+matches the example of multiplying by independent copies of
+whole components. It remains sharp after correcting every edge
+into the squares. The support size required for the exact
+index-two entropy test exceeds the range of a fixed list.
+
+### 88. Measure the leading error in recovery
+
+**Proposal.** Represent all square ratios by the quotients of
+two fixed progressions. Ensure both multiplication maps are
+injective by excluding only a small set of ratios after common
+inversion. Split by the two vertex signs to recover an unweighted
+rectangle.
+
+**Outcome.** The [square cover](paley-square-cover.md) gives an
+exact intersection identity, an entropy formula, and a linear
+test comparing one product set with a fixed progression. The
+individual product sets can have maximum size even in the
+monochromatic logarithmic example. A sharp upper bound on the
+intersection at polynomial sizes is still needed.
+
+### 89. Shift the progression on every edge
+
+**Proposal.** Add a nonzero product of a row and a column
+factor. Bound the concentration of relative shifts by following
+two projections of a walk. Complete the progression and use
+character orthogonality.
+
+**Outcome.** The [signed estimate](paley-progression-shifts.md)
+saves a power on arbitrary parent sets for almost every generator
+with simultaneous control over all allowed shifts. The same
+proof works for an array switched into the squares. Passing
+back to zero requires an extra property of the additive grid.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

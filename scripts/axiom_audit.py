@@ -84,11 +84,12 @@ def inventory_command(roots: tuple[str, ...] = AUDITED_ROOTS) -> str:
 # Joining verbatim imported a different (or unparseable) module in the
 # generated audit file and never matched the inventory's module field.
 _LEAN_KEYWORDS = {
-    "abbrev", "all", "axiom", "class", "def", "end", "example", "import",
-    "inductive", "instance", "lemma", "meta", "module", "mutual",
-    "namespace", "noncomputable", "opaque", "open", "prelude", "private",
-    "protected", "public", "section", "set_option", "structure", "theorem",
-    "universe", "variable",
+    "abbrev", "all", "axiom", "by", "class", "def", "do", "else", "end",
+    "example", "fun", "if", "import", "inductive", "instance", "lemma",
+    "let", "match", "meta", "module", "mutual", "namespace", "noncomputable",
+    "opaque", "open", "prelude", "private", "protected", "public",
+    "section", "set_option", "structure", "theorem", "then", "universe",
+    "variable", "where",
 }
 _PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
 
