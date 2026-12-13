@@ -134,12 +134,18 @@ def main(argv: Sequence[str] = ()) -> int:
         raise SystemExit(f"Cannot list tracked ArkLib files: {error}") from error
     if untracked:
         raise SystemExit("Stage new Lean files before generating imports:\n" + "\n".join(untracked))
-    unquotable = sorted(path for path in tracked if "»" in path)
+    # A line break in a component is the same trap as »: quoting it
+    # produced «Foo\nBar», which ends the generated import line inside
+    # the quoted name, so ArkLib.lean/Extensions.lean did not parse.
+    # update-research-lib.py already refuses both for the research
+    # umbrella; refuse them here too, by name, before writing.
+    unquotable = sorted(path for path in tracked
+                        if "»" in path or "\n" in path or "\r" in path)
     if unquotable:
         raise SystemExit(
-            "Tracked ArkLib files contain », which no quoted module "
-            "component can spell; rename them before generating imports:\n"
-            + "\n".join(unquotable))
+            "Tracked ArkLib files contain » or a line break, which no "
+            "quoted module component can spell; rename them before "
+            "generating imports:\n" + "\n".join(unquotable))
     try:
         inventory = json.loads(
             (ROOT / "scripts/arklib-upstream.json").read_text())
