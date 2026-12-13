@@ -26,6 +26,12 @@ import re
 import subprocess
 import sys
 
+# The shared Lean lexer lives in scripts/, one level above this module
+# (same convention as extract_declarations.py).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import lean_lexer  # noqa: E402
+
 
 PROVENANCE_HEADER = (
     "/-\n"
@@ -537,8 +543,38 @@ _NEXT_COMMAND = DECL_KINDS | SEMANTIC_KINDS | MODIFIERS | {
 }
 
 
+def _remap_mask(text: str) -> str:
+    """`text` with every character that is not live code in all readings blanked.
+
+    `lexical_mask` reads every quote as a plain string, so the string
+    literal inside an interpolation hole leaks into the masked text:
+    in ``s!"a { f "import ArkLib.Old"} b"`` the mask ends the string at
+    the hole's inner quote and the import regex then rewrites the
+    module name inside the string literal. The shared lexer models
+    holes and ambiguous readings; keeping only the characters that
+    are code (outside every literal and comment) in *every* reading
+    means import-shaped text inside a literal is never rewritten,
+    while a real import command is code under all readings. When the
+    lexer's reading budget runs out, refuse rather than guess.
+    """
+    readings, exhausted = lean_lexer.explore(text)
+    if exhausted:
+        raise ValueError(
+            "ambiguous string readings exceed the lexer budget; "
+            "refusing to remap imports")
+    keep: bytes | None = None
+    for reading in readings:
+        mask = bytearray(reading.code_mask())
+        for start, end in reading.strings:
+            mask[start:end] = bytes(end - start)
+        keep = bytes(mask) if keep is None else bytes(
+            kept & seen for kept, seen in zip(keep, mask))
+    assert keep is not None
+    return lean_lexer.blank(text, keep)
+
+
 def remap_imports(text: str, mapping: dict[str, str]) -> str:
-    masked, _ = lexical_mask(text)
+    masked = _remap_mask(text)
     replacements = []
     pattern = re.compile(r"(?m)^[ \t]*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([^\n]+)")
     for match in pattern.finditer(masked):
