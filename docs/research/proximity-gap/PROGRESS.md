@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Adaptive translated unions and exceptional generators.**
+For two multiplicative sets with small doubling of sizes at least
+$p^{3/8+\epsilon}$, the [matching-center formula](paley-translated-unions.md)
+gives the signed mean and bounded-weight discrepancy on arbitrary
+unions of translates up to a power error. For progressions of length
+at least $p^{1/2-\sigma}$, $0<\sigma<1/8$, at most
+$p^{(2+\tau)\sigma}$ generators need be excluded, uniformly
+over the translating sets, for each fixed $0<\tau\le1$.
+The [short progression count](paley-geometric-sumsets.md)
+also improves to the optimal $O(1/K)$ exceptional fraction
+of exponent quadruples. Written estimates with external inputs.
+
 **2026-12-13 · Half-rate first-failure floor of 351,341,825.**
 The [written proof at 722,400,000 agreements](combined-7224.md)
 works for any injective grid of length $2^{30}$, any prime at least

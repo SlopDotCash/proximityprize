@@ -22,6 +22,15 @@ factor from the multiplier cap. The least floor over all nine
 grades is 107523. At weight twelve the
 [original grade](higher-7224.md) already excludes retained degree
 22, since it would require at least 72 and the upper bound is 70.
+## 2026-12-13 · Matching centers cannot be charged as distinct shifts
+
+The [translated union formula](paley-translated-unions.md)
+makes the residual at equal centers explicit. With a single
+identical center on each side the residual coefficient is one.
+Thus counting the exceptional generators uniformly over the
+parents, even down to a subpolynomial number near the square-root
+length for logarithmic cancellation, does not justify a uniform
+claim for a prescribed generator.
 
 ## 2026-12-12 · A uniform shift loses four weight-eleven rows
 
