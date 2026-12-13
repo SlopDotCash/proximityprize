@@ -27,6 +27,11 @@ TESTS:
       C_interp = (3*K4^1.5 + 1215)*sqrt(m) vs measured C_D*(actual).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import cmath, math
 
 def primitive_root(p):
