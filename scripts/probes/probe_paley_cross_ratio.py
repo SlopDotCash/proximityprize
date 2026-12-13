@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check the signed cross-ratio, projective energy and chart moment formulas exactly."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import Counter
 from itertools import combinations, combinations_with_replacement, permutations
 from math import factorial, prod
