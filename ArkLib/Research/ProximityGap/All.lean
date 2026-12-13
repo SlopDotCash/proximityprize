@@ -816,6 +816,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaBlockIntersection
 import ArkLib.Research.ProximityGap.Frontier.McaCappedRank
 import ArkLib.Research.ProximityGap.Frontier.McaCenterLayers
 import ArkLib.Research.ProximityGap.Frontier.McaClippedVolume
+import ArkLib.Research.ProximityGap.Frontier.McaColonIdeal
 import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
 import ArkLib.Research.ProximityGap.Frontier.McaConstantCover
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
