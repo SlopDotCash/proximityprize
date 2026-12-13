@@ -1,5 +1,11 @@
 """Exact spot checks for saturated-dyadic-supplement.md. No dependencies."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from fractions import Fraction as R
 
 
