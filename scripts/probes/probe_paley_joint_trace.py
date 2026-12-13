@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Rational certificates for the joint signed-response trace bound."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 from itertools import product
 from math import isqrt
