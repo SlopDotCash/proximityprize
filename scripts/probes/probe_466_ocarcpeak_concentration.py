@@ -3,6 +3,11 @@ Sharper probe: is max_b S(b) a GENERIC concentration tail (=> controllable by un
 or a SUBGROUP-STRUCTURAL anomaly (=> genuine wall)?
 Test at SADDLE window K ~ sqrt(2 pi n / log p), thin 2-power subgroups, larger p.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math, random
 
 def is_prime(m):
