@@ -29,6 +29,11 @@ MEASUREMENTS (m up to 1200, several primes x characters each):
       convolution, machine precision) — the circularity record.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import cmath, math, sys
 
 def primitive_root(p):
