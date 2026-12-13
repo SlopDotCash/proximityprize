@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check the elliptic trace condition for every six-site union in the order-16 subgroup of F17."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations, product
 from math import comb
 
