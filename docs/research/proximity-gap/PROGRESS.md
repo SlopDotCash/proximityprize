@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Affine dimension at the BLS half-rate construction.**
+[Weighted plane incidences and repeated Taylor sections](weighted-plane-lists.md)
+put every packed affine flat of dimension at most 24 under budget
+even at 549,441,955 hits. This includes the known over-budget example
+at 549,453,954, so its messages must span a larger space.
+[Two explicit sublists](binary-pole-rank.md) at 549,453,955 hits
+obstruct low-rank covers. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/BinarySupportRank.lean)
+proves the rank recursion and cover bound given the compatibility cap.
+The plane theorem, Hamming ball bounds and constructions are written.
+
 **2026-12-13 · Adaptive translated unions and exceptional generators.**
 For two multiplicative sets with small doubling of sizes at least
 $p^{3/8+\epsilon}$, the [matching-center formula](paley-translated-unions.md)

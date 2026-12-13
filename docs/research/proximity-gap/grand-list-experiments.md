@@ -320,6 +320,11 @@ The quarter-rate upper endpoint has a
 with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
+At half rate, [weighted plane incidences](weighted-plane-lists.md)
+force packed affine dimension at least 25 for any over-budget list
+at 549,441,955 or more hits at the BLS scalar prime.
+[Binary choices of fibres](binary-pole-rank.md) obstruct a general
+reduction to a few low-rank families at 549,453,955 hits.
 In particular the BLS scalar half-rate interval is
 $[351341825,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous

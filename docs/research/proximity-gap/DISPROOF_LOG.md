@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-13 · Small rank covers fail one agreement above the BLS example
+
+At 549,453,955 hits an [explicit binary family](binary-pole-rank.md)
+needs at least $2^{96}+1$ pieces of rank at most 21, even allowing
+8,388,607 hit deletions per row and a separate representation per
+piece. A second family forces full-support rank $2^{26}$, but one
+deletion can remove its private-site minor. These refute small
+uniform cover hypotheses. Neither list exceeds the BLS budget.
+
 ## 2026-12-13 · Either fixed Taylor chart can miss a local test
 
 In the [half-rate comparison](mca-local-charts.md#5-summing-the-estimates)
