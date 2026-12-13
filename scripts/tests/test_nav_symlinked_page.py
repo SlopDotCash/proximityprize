@@ -74,6 +74,24 @@ class NavSymlinkedPageTest(unittest.TestCase):
             self.assertEqual(page.read_text(encoding="utf-8"),
                              NAV + "body")
 
+    def test_cli_roots_with_a_trailing_separator(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            site = base / "site"
+            docs = site / "docs"
+            docs.mkdir(parents=True)
+            page = docs / "index.html"
+            link = base / "link"
+            link.symlink_to(site, target_is_directory=True)
+            for script, original in (("inject_nav.py", PAGE),
+                                     ("revert_nav.py", NAV + "body")):
+                with self.subTest(script=script):
+                    page.write_text(original, encoding="utf-8")
+                    result = self.run_script(script, str(link) + "/")
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("symlink", result.stderr)
+                    self.assertEqual(page.read_text(encoding="utf-8"), original)
+
     def test_plain_page_still_processed(self):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)

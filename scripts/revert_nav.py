@@ -1,6 +1,7 @@
 import os
 import sys
 from html.parser import HTMLParser
+from pathlib import Path
 
 
 def _attributes(attrs):
@@ -99,6 +100,10 @@ def _without_nav(content):
 
 
 def revert_nav(directory):
+    # os.walk follows a linked starting directory. Path removes a trailing
+    # slash or /. without resolving the link to its target.
+    if Path(directory).is_symlink():
+        raise RuntimeError(f"Refusing symlinked directory: {directory}")
     print(f"Reverting nav in {directory}...")
 
     errors = []
@@ -157,14 +162,10 @@ if __name__ == "__main__":
         sys.exit(2)
 
     target_dir = sys.argv[1]
-    if os.path.islink(target_dir):
-        # os.walk follows a symlinked root, so every page in the
-        # external tree would be rewritten through the link;
-        # inject_nav already refuses a symlinked docs/blueprint root.
-        print(f"Error: expected a directory without a symlink at {target_dir}",
-              file=sys.stderr)
-        sys.exit(1)
     if not os.path.isdir(target_dir):
         print(f"Error: {target_dir} is not a directory", file=sys.stderr)
         sys.exit(1)
-    revert_nav(target_dir)
+    try:
+        revert_nav(target_dir)
+    except RuntimeError as error:
+        sys.exit(str(error))
