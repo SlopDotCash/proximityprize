@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Exact examples separating the repeated-entry tests from the full sixth moment."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from collections import Counter, defaultdict
 from itertools import combinations
 from math import isqrt
