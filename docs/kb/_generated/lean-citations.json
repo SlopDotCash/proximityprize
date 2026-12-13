@@ -1,8 +1,8 @@
 {
   "counts": {
-    "files_with_citations": 1669,
+    "files_with_citations": 1671,
     "keys_cited": 100,
-    "total_citation_edges": 2171
+    "total_citation_edges": 2174
   },
   "files": {
     "ArkLib/Commitments/Functional/Basic.lean": [
@@ -3255,6 +3255,9 @@
     "ArkLib/Extensions/Interactive/Security/StateRestoration/Grind.lean": [
       "ChiesaYogev2024"
     ],
+    "ArkLib/Extensions/Interactive/Security/StateRestoration/Measured.lean": [
+      "ChiesaYogev2024"
+    ],
     "ArkLib/Extensions/Interactive/Security/StateRestoration/Salt.lean": [
       "ChiesaYogev2024"
     ],
@@ -3285,6 +3288,10 @@
     ],
     "ArkLib/Extensions/ProofSystem/Binius/BinaryBasefold/Soundness/QueryPhaseSoundness.lean": [
       "DP24"
+    ],
+    "ArkLib/Extensions/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean": [
+      "BCFW25",
+      "ChiesaYogev2024"
     ],
     "ArkLib/Extensions/ProofSystem/Fri/Spec/SingleRound.lean": [
       "FRI1216"
@@ -6125,6 +6132,7 @@
     "BCFW25": [
       "ArkLib/Data/CodingTheory/ExtensionCodes.lean",
       "ArkLib/Extensions/Data/CodingTheory/ExtensionCodes.lean",
+      "ArkLib/Extensions/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean",
       "ArkLib/Interactive/Choreo/Knowledge.lean",
       "ArkLib/Interactive/Choreo/KnowledgeBadEvents.lean",
       "ArkLib/Interactive/Choreo/MeasuredKnowledge.lean",
@@ -6830,8 +6838,10 @@
       "ArkLib/Extensions/Interactive/Security/RoundByRound/Grind.lean",
       "ArkLib/Extensions/Interactive/Security/RoundByRound/Salt.lean",
       "ArkLib/Extensions/Interactive/Security/StateRestoration/Grind.lean",
+      "ArkLib/Extensions/Interactive/Security/StateRestoration/Measured.lean",
       "ArkLib/Extensions/Interactive/Security/StateRestoration/Salt.lean",
       "ArkLib/Extensions/OracleReduction/BCS/Basic.lean",
+      "ArkLib/Extensions/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean",
       "ArkLib/Interactive/Choreo/Extraction.lean",
       "ArkLib/Interactive/FiatShamir/Compiler.lean",
       "ArkLib/Interactive/FiatShamir/KnowledgeSoundness.lean",
