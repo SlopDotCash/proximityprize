@@ -91,6 +91,7 @@ def inject_nav(directory, root_dir):
         if Path(target).is_symlink():
             raise RuntimeError(f"Refusing symlinked directory: {target}")
     errors = []
+    pages = 0
     print(f"Injecting nav in {directory}...")
     css_path = os.path.join(root_dir, "global_nav.css")
     
@@ -138,10 +139,11 @@ def inject_nav(directory, root_dir):
                     points = _InsertionPoints(content, rel_css)
                     has_nav = points.has_nav
                     has_css = points.has_css
-                    if has_nav and has_css:
-                        continue # Already injected
                     if points.body_open_end is None:
                         continue # Body-less fragment; nothing to inject into
+                    pages += 1
+                    if has_nav and has_css:
+                        continue # Already injected
 
                     # Inject the CSS link before the real </head> and the
                     # nav right after the real <body ...> tag; apply the
@@ -171,6 +173,7 @@ def inject_nav(directory, root_dir):
                     errors.append(f"Error processing {file_path}: {e}")
     if errors:
         raise RuntimeError("\n".join(errors))
+    return pages
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
@@ -194,9 +197,17 @@ if __name__ == "__main__":
     if not os.path.isdir(docs_dir) and not os.path.isdir(blueprint_dir):
         print(f"No docs or blueprint directory under {base_dir}")
         sys.exit(1)
+    pages = 0
     for directory in (docs_dir, blueprint_dir):
         if os.path.isdir(directory):
             try:
-                inject_nav(directory, base_dir)
+                pages += inject_nav(directory, base_dir)
             except RuntimeError as error:
                 sys.exit(str(error))
+    if pages == 0:
+        # Existing but page-less docs/blueprint directories (an emptied or
+        # mis-assembled site tree) walked cleanly and exited 0 having
+        # injected the nav into no page -- the same silent no-op the
+        # regular-file check above refuses.
+        print(f"No HTML pages with a <body> under {base_dir}", file=sys.stderr)
+        sys.exit(1)
