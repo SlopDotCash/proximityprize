@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Verify the two lifted traces and reconstruct their product over quadratic fields."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from itertools import product
 
