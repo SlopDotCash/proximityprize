@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact finite fourth-moment bounds for any received word at budget twice the length."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from itertools import combinations
 from math import comb, isqrt
