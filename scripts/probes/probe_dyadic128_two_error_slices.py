@@ -6,6 +6,12 @@ Rotating the fixed pair reduces it to (1,z^d); interchanging its two endpoints
 replaces d by -d. The antipodal separation 64 is discarded by the proof.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from collections import Counter
 from itertools import combinations
 from math import comb
