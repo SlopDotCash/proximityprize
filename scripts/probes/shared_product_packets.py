@@ -1,5 +1,10 @@
 """Exact bounds and a quadratic finite control for shared-product-packets.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import defaultdict
 from fractions import Fraction as F
 from itertools import combinations, combinations_with_replacement, product, zip_longest
