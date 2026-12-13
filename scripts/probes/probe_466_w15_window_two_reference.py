@@ -21,6 +21,11 @@ Questions:
 Deterministic.  Exit 0 iff Q2's construction verifies (Lambda >= 2, safe, large-zero).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 import sys
 
