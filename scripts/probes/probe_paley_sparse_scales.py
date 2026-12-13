@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Count scaled triples and enumerate actual folded lists after sparse sign changes."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, product
 
 from probe_paley_folded_list import evaluate, locator
