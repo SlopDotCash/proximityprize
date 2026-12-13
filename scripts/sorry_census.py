@@ -383,7 +383,7 @@ def _config_may_enable_all(text: str, mask: list[bool], i: int) -> bool:
 # bare apply? policy to tactic starts, not references such as `exact apply?`.
 _TACTIC_START_RE = re.compile(r"(?<![\w.'])\bby\b|`\(\s*(?:tactic|tacticSeq)\s*\|")
 _TACTIC_WRAPPER = (
-    r"all_goals|any_goals|focus|try|repeat1'|repeat'|repeat|"
+    r"all_goals|any_goals|focus|try|repeat1'|repeat1|repeat'|repeat|"
     r"with_reducible_and_instances|with_reducible|with_unfolding_all|"
     r"with_unfolding_none|classical|unhygienic|show_term"
 )
@@ -459,6 +459,19 @@ def _apply_tactic_position(code: str, start: int) -> bool:
         opener = _TACTIC_MATCH_RE if match_branch else _TACTIC_ALT_RE
         if opener.match(body):
             alternative = False
+        if alternative:
+            for match in _TACTIC_START_RE.finditer(line):
+                rest = line[match.end():].strip()
+                while True:
+                    lead = _TACTIC_LEAD_RE.match(rest)
+                    rest = rest[lead.end():]
+                    scope = _TACTIC_SCOPE_RE.match(rest)
+                    if not scope:
+                        break
+                    rest = rest[scope.end():]
+                if (match_branch and _TACTIC_MATCH_RE.fullmatch(rest)) or (
+                        not match_branch and _TACTIC_ALT_RE.fullmatch(rest)):
+                    return True
         if parent_indent == indent:
             continue
         for match in _TACTIC_START_RE.finditer(line):
