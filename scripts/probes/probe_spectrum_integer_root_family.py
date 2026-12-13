@@ -12,6 +12,12 @@ Cases:
 Also verifies the integer spine 1+2-4=-1 and that the same deficiency appears for other
 generators of order 2h at h=16 (generator-independence spot check).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import sys
 from itertools import combinations
 from math import comb
