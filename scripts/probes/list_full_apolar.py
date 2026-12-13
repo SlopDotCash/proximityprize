@@ -1,5 +1,11 @@
 """Exact counts and simultaneous probability bounds for list-full-apolar.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from math import comb
 
 ORDER = 512
