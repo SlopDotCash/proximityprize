@@ -4,6 +4,11 @@
 uv run --no-project --with sympy python scripts/probes/probe_paley_rank_one_unequal.py
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from functools import cache
 from itertools import combinations, permutations
 from math import gcd, isqrt, prod
