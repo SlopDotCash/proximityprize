@@ -2,6 +2,12 @@
 """Exact G309 control: odd-cubic positivity does not transfer on arbitrary nonnegative rows."""
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 import importlib.util
 from pathlib import Path
 
