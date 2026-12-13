@@ -144,7 +144,17 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
         if not isinstance(entry, dict):
             continue
         url = canonical_url(entry)
-        if url:
+        if url and any(char.isspace() or ord(char) < 0x20
+                       or ord(char) == 0x7F for char in url):
+            # A URL cannot carry literal whitespace or control
+            # characters: one in the generated export (e.g. a newline
+            # followed by `repo_context_refs=spoofed`) is not a
+            # reference, and emitting it verbatim spoofs extra lines
+            # in the shell format and extra bullets in the review
+            # format. Fall back to the DOI, as when no URL is present.
+            url = canonical_url({"doi": entry.get("doi", "")})
+        if url and not any(char.isspace() or ord(char) < 0x20
+                           or ord(char) == 0x7F for char in url):
             refs.append(url)
     return refs
 
@@ -178,15 +188,28 @@ def validate_explicit_keys(
         raise SystemExit("references.json is missing an `entries` object")
     canonical: list[str] = []
     unknown: list[str] = []
+    unemittable: list[str] = []
     for key in keys:
         resolved = resolve_bib_key(key, entries)
         if resolved is None:
             unknown.append(key)
+        elif re.search(r"[,\r\n]", resolved):
+            # Inferred keys with a comma/newline are already dropped
+            # (canonicalize_inferred_keys) because they corrupt the
+            # shell format's `keys=` line and can spoof a following
+            # `repo_context_refs=` line; an explicit key resolving to
+            # such a spelling (impossible from a real .bib, whose keys
+            # carry no whitespace) must not emit it either.
+            unemittable.append(resolved)
         else:
             canonical.append(resolved)
     if unknown:
         raise SystemExit(
             f"Unknown BibTeX key(s): {', '.join(sorted(unknown))}")
+    if unemittable:
+        raise SystemExit(
+            "BibTeX key(s) cannot be emitted in review context: "
+            + ", ".join(repr(key) for key in sorted(unemittable)))
     return canonical
 
 
