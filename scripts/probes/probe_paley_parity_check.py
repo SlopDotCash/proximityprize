@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact projective Reed–Solomon sign moments, including infinity and all zero sites."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations_with_replacement, product
 from math import comb, factorial, perm, prod
 
