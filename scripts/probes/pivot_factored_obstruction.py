@@ -5,6 +5,12 @@ obstruction at BOTH second-prime Johnson pivots (half rate 314,491,699 and
 quarter rate 536,870,913).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 N = 1 << 30
 BUDGET = 2 * N
 
