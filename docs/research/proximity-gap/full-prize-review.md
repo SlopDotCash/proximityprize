@@ -24,9 +24,11 @@ have separate primality and order certificates.
 
 At dimension two, [successive pair deletion](affine-pair-deletion.md)
 determines the exact smooth MCA threshold through budget 47 at length
-16 and through budget 99 at length 32. At the latter length the
+16 and through budget 135 at length 32. At the latter length the
 maximum at 20 errors is 53 when the field size exceeds 4,950. A
 three-family construction attains it on the subgroup.
+At 24 errors the [maximum is 107](affine-core-prices.md). This
+uses a written counting proof and a finite integer verifier.
 
 On sixteen sites in characteristic zero or above $2^{80}$, the
 [six-hit census](six-hit-census.md) gives exactly 21 cubics at ten

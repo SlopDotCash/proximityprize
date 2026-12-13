@@ -16,11 +16,14 @@ columns use integer errors \(e=n-t\).
 | 32 | 20 | 53 |
 | 32 | 21 through 22 | \(3(e+1)\) |
 | 32 | 23 | 96 |
+| 32 | 24 | 107 |
 
 These are rates one eighth and one sixteenth, respectively. Every entry
-apart from the construction of 53 works on arbitrary injective domains.
+apart from the constructions of 53 and 107 works on arbitrary injective domains.
 There are at least 48 labels at eleven errors for length 16 and at
-least 100 at 24 errors for length 32. Thus for \(B=\lfloor q/2^{128}\rfloor\)
+least 136 at 25 errors for length 32. The
+[residual pair prices](affine-core-prices.md) prove the 107 entry and
+give the last lower bound. Thus for \(B=\lfloor q/2^{128}\rfloor\)
 the exact first failures are as follows.
 
 | Budget at length 16 | First failure | Budget at length 32 | First failure |
@@ -35,7 +38,8 @@ the exact first failures are as follows.
 | | | 53 through 65 | 21 |
 | | | 66 through 68 | 22 |
 | | | 69 through 95 | 23 |
-| | | 96 through 99 | 24 |
+| | | 96 through 106 | 24 |
+| | | 107 through 135 | 25 |
 
 Positive budgets force the field-size condition. At budget zero failure
 is immediate regardless of field size. For a positive first failure
@@ -89,7 +93,8 @@ No remaining pair becomes more popular. Continue with
 Stop permissively if there are no labels or fewer than two required
 hits. A nonempty population with \(N<s\) is impossible. Try every
 allowed \(r\). Starting from one more label than each proposed bound,
-every branch fails, except for the entry 53 handled separately below.
+every branch fails through the 23-error row, except for the entry 53
+handled separately below. At 24 errors we use the separate price calculation.
 
 The [Lean recurrence](../../../ArkLib/Research/ProximityGap/Frontier/PairDeletion.lean)
 proves the count from the incidence property and checks the failed
@@ -207,7 +212,7 @@ on which two resulting ratios coincide. This gives \(K\) different
 labels. The \(t-1\) core sites and one fresh site always give a
 nonjoint witness by uniqueness on the core. Taking
 \(h=\lfloor n/(t-1)\rfloor\) gives the asserted lower bounds,
-apart from the rotation case.
+apart from the rotation and aligned-family cases.
 
 ## A sufficient condition in higher dimension
 

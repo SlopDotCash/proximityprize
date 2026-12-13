@@ -15,12 +15,14 @@ The two primes were chosen strictly below the previous packing tests.
 **2026-12-12 · Exact MCA counts for affine messages.**
 At lengths 16 and 32, [successive pair deletion](affine-pair-deletion.md)
 and explicit examples give exact first failures for budgets through
-47 and 99, respectively, on every smooth coset at the prize tolerance.
+47 and 135, respectively, on every smooth coset at the prize tolerance.
 At length 32 and twenty errors the maximum is 53 for fields of size
 above 4,950. This case uses three families related by rotation.
 Lean checks the pair recurrence, its application to the scalar bad
 set, the numerical upper tests and a separate exclusion of 54 labels
-in the rotation case. The general lower constructions are written.
+in the rotation case. The [exact maximum of 107 at 24 errors](affine-core-prices.md)
+uses a written proof with a separate integer calculation. The general
+lower constructions are written.
 
 **2026-12-12 · Exactly 21 six-hit cubics on sixteen sites.**
 The [three-deletion census](six-hit-census.md) closes the interval from

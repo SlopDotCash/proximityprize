@@ -17,9 +17,9 @@ from random import Random
 P = 65537
 MAXIMA = {
     16: (*range(1, 8), 16, 18, 20, 33),
-    32: (*range(1, 16), 32, 34, 36, 38, 40, 53, 66, 69, 96),
+    32: (*range(1, 16), 32, 34, 36, 38, 40, 53, 66, 69, 96, 107),
 }
-NEXT_LOWER = {16: 48, 32: 100}
+NEXT_LOWER = {16: 48, 32: 136}
 
 
 def first_failure(n, budget):
@@ -44,19 +44,19 @@ def upper(n, t, cap):
     )
 
 
-def bad(sites, u, v, t):
+def bad(sites, u, v, t, prime=P):
     """All finite bad labels by interpolation on two positions."""
     result = set()
     for i, j in combinations(range(len(sites)), 2):
-        inverse = pow(sites[i] - sites[j], -1, P)
+        inverse = pow(sites[i] - sites[j], -1, prime)
         count = Counter()
         core = 0
         for h, x in enumerate(sites):
-            a = (x - sites[j]) * inverse % P
-            du = (u[h] - a * u[i] - (1 - a) * u[j]) % P
-            dv = (v[h] - a * v[i] - (1 - a) * v[j]) % P
+            a = (x - sites[j]) * inverse % prime
+            du = (u[h] - a * u[i] - (1 - a) * u[j]) % prime
+            dv = (v[h] - a * v[i] - (1 - a) * v[j]) % prime
             if dv:
-                count[-du * pow(dv, -1, P) % P] += 1
+                count[-du * pow(dv, -1, prime) % prime] += 1
             elif du == 0:
                 core += 1
         # The extra position giving a counted ratio proves nonjointness.
@@ -124,7 +124,12 @@ def rotation(sites):
 def run():
     assert all(P % x for x in range(2, isqrt(P) + 1))
     assert pow(3, (P - 1) // 2, P) == P - 1
-    for n, first, terminal in [(16, 6, 48), (32, 9, 100)]:
+    if __package__:
+        from .probe_affine_core_prices import aligned, verify_upper
+    else:
+        from probe_affine_core_prices import aligned, verify_upper
+    verify_upper()
+    for n, first, terminal in [(16, 6, 48), (32, 8, 136)]:
         z = pow(3, (P - 1) // n, P)
         sites = [pow(z, i, P) for i in range(n)]
         assert len(set(sites)) == n and pow(z, n, P) == 1
@@ -134,13 +139,21 @@ def run():
                 # This row uses the sharper three-pair argument in the note.
                 claimed = 53
                 labels, found = rotation(sites)
+            elif (n, t) == (32, 8):
+                claimed = 107
+                labels, u, v = aligned(sites, t, P)
+                found = bad(sites, u, v, t)
             else:
                 claimed = n // (t - 1) * (n - t + 1)
                 assert upper(n, t, n - t + 1) == claimed
                 labels, found = ordinary(sites, t)
             assert found == labels and len(found) == claimed
             counts.append(claimed)
-        labels, found = ordinary(sites, first - 1)
+        if n == 32:
+            labels, u, v = aligned(sites, 7, P)
+            found = bad(sites, u, v, 7)
+        else:
+            labels, found = ordinary(sites, first - 1)
         assert labels <= found and len(labels) == terminal
         assert counts == sorted(counts)
         assert tuple(counts) == MAXIMA[n] and terminal == NEXT_LOWER[n]
