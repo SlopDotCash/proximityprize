@@ -397,7 +397,7 @@ def _is_vacuous_type(text: str) -> bool:
     A conjunction or product with a vacuous conjunct/factor
     (``False ∧ True``, ``Q ∧ ¬True``, ``Empty × Nat``) is the same
     laundering as the bare vacuous type. A top-level comma, arrow,
-    disjunction, iff or equality changes the meaning
+    disjunction or iff changes the meaning
     (``∀ x : Empty, True ∧ False`` is true, ``False ∨ True`` is
     inhabited), so those shapes are never judged vacuous here.
     """
@@ -415,8 +415,11 @@ def _is_vacuous_type(text: str) -> bool:
                     break
         if index == len(text) - 1:
             return _is_vacuous_type(text[1:-1])
+    # Lean binds = and ≠ more tightly than ∧ and ×. In particular
+    # n = 0 ∧ False has a vacuous second conjunct. Grouped equalities
+    # such as (False ∧ True) = False have no top-level conjunction.
     if any(top_level_positions(text, token)
-           for token in (",", "→", "∨", "↔", "=", "≠")):
+           for token in (",", "→", "∨", "↔")):
         return False
     separators = sorted(top_level_positions(text, "∧")
                         + top_level_positions(text, "×"))
