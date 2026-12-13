@@ -1065,8 +1065,9 @@
   },
   "evening_refresh": {
     "upstream": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
-    "scope": "All 21 open heads checked by a three-way merge against the new canonical pin. Nineteen have the same head as in canonical_refresh. Conflict counts here refer to the source branches, including stacked changes, before ports to the downstream layout.",
+    "scope": "All 22 open heads checked by a three-way merge against the new canonical pin. Nineteen have the same head as in canonical_refresh. Conflict counts here refer to the source branches, including stacked changes, before ports to the downstream layout.",
     "open_heads": {
+      "1809": "d4b2695e49320b5b1c4d152652243f76fe35e3e6",
       "1807": "a981d7874c760f928f820d3d5f04e5a661fe0882",
       "1754": "d08747917a82e2407e9d4ce0e440f59d6a3152a8",
       "1726": "bfd82ac5d71fc1edaa50aa45331a121643e46cf0",
@@ -1216,6 +1217,33 @@
         "source_checks": {},
         "review": "REVIEW_REQUIRED",
         "assessment": "The new WHIR sources cite LCH14 and Ligerito. Seed both paper pages and carry over the bibliography metadata. The other five proposed stubs already have seeded pages. Use the downstream generator for the indexes."
+      },
+      {
+        "number": 1809,
+        "title": "feat(interactive): measured state-restoration and Fiat–Shamir knowledge soundness",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1809",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "feat/sr-measured-knowledge",
+        "previous": null,
+        "head": "d4b2695e49320b5b1c4d152652243f76fe35e3e6",
+        "base_branch": "main",
+        "base": "d7664fd40a3766200fcba0c508aa10362a3a5e2f",
+        "common_ancestor": "4569d24ff59853e12cdd4c01b5eac8e620f86ddf",
+        "conflicts": [],
+        "summary": "20 files changed, 1607 insertions(+), 43 deletions(-)",
+        "source_checks": {
+          "IN_PROGRESS": 3,
+          "SUCCESS": 6
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Port the four modules for measured extraction and D23. The same named extractor must serve all query budgets. A Fiat–Shamir transfer adds at most one charged log read for each challenge on the verifier path. These are bounds on declared operations. A bound on running time requires a cost model for the underlying implementation.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Interactive.StateRestoration.Measured",
+            "result": "pending"
+          }
+        ]
       }
     ]
   }
