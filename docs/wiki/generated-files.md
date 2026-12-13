@@ -76,8 +76,9 @@ Edit the source of truth, not the output.
   refuses the Lake manifest itself, symlinks, hard links and special files.
 - A tracked Lean module name cannot contain a line break or a closing `»`.
   Rename such files before regenerating the import lists.
-- Run navigation injection and reversion on real directories. Both commands report
-  symlinked subdirectories because a directory walk would skip their pages.
+- Run navigation injection and reversion on real directories and regular HTML
+  files. Both commands reject symlinked roots, subdirectories and pages. A failure
+  can leave other, valid pages updated. Correct the reported paths and rerun.
 - The research site export verifier checks that each referenced `/_next/` asset
   resolves to that path on the canonical site and exists in the local export.
 - Generated site and blueprint output are for review and deployment, not authoring.
