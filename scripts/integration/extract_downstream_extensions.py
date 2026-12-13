@@ -578,6 +578,11 @@ _NEXT_COMMAND = DECL_KINDS | SEMANTIC_KINDS | MODIFIERS | {
     "namespace", "section", "end", "open", "export", "attribute",
     "set_option", "variable", "variables", "universe", "universes",
     "include", "omit", "module", "prelude", "import", "example", "mutual",
+    # `seal`/`unseal` are command heads in START_RE, but were missing
+    # here: an all-name `seal ArkLib.Old` line after an import was
+    # read as an import-list continuation and its argument remapped
+    # to the extension module, corrupting the seal target.
+    "seal", "unseal",
 }
 
 
