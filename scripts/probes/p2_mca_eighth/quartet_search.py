@@ -165,7 +165,12 @@ def oriented(fib, m):
 
 
 def main():
-    n, D, e1, e2, e3 = map(int, sys.argv[1:6])
+    if len(sys.argv) < 7:
+        sys.exit("usage: quartet_search.py n D e1 e2 e3 census1.json [census2.json ...]")
+    try:
+        n, D, e1, e2, e3 = map(int, sys.argv[1:6])
+    except ValueError:
+        sys.exit("usage: quartet_search.py n D e1 e2 e3 census1.json [census2.json ...]")
     files = sys.argv[6:]
     assert e1 + e2 + e3 == 2 * D and e1 >= e2 >= e3
     m = e2 + e3
