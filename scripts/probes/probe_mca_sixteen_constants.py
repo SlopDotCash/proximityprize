@@ -3,6 +3,11 @@
 Run with Python 3, no dependencies. The projective checks use integer
 polynomial identities, including in the exceptional characteristic three.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import Counter
 from functools import lru_cache
 from itertools import combinations, combinations_with_replacement, permutations, product
