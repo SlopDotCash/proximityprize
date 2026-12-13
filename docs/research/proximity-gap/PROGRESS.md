@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Half-rate first-failure floor of 351,341,825.**
+The [written proof at 722,400,000 agreements](combined-7224.md)
+works for any injective grid of length $2^{30}$, any prime at least
+the BLS scalar prime and any positive interleaving width.
+It bounds the regular population for each of the
+[55 remaining triples](primary-7224.md). The largest case
+has weight nine and degree 24. The improvement is 100,000
+errors. The exact threshold and full Lean formalization are open.
+
 **2026-12-13 · Half-rate Grand MCA with two Taylor charts.**
 The [two-chart determinant](mca-local-charts.md) raises the written
 first-failure floor by **111,600** to **342,471,825** at length

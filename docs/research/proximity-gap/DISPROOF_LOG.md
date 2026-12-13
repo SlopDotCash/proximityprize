@@ -12,6 +12,17 @@ be selected locally. This countercheck rules out the fixed profile
 comparison only. It does not assert realizability of either numerical
 input by a global bad family. [Exact control](../../../scripts/probes/probe_mca_local_chart_checks.py)
 
+## 2026-12-13 · The ungraded order at weight eight loses degree 23
+
+Lowering the marking from 722500000 to 722400000 drops the
+previous degree-23 floor from 74367 to $-25633$. This refutes
+reuse of that row alone. The [graded replacement](eight-7224.md)
+caps $2t+x$ at 429000 and subtracts its actual maximum on the
+factor from the multiplier cap. The least floor over all nine
+grades is 107523. At weight twelve the
+[original grade](higher-7224.md) already excludes retained degree
+22, since it would require at least 72 and the upper bound is 70.
+
 ## 2026-12-12 · A uniform shift loses four weight-eleven rows
 
 For the 722,500,000 hit test, variance $1/10000$ and a 4,000,000
