@@ -3,6 +3,12 @@
 
 Standard library only. See docs/research/proximity-gap/list-quotients-transfer.md.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter, defaultdict
 from functools import lru_cache
 from itertools import combinations, product
