@@ -1,5 +1,10 @@
 """Integer verification for mca-hilbert-cuts.md. Run with assertions enabled."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import pairwise
 
 import probe_mca_adaptive_contact as core
