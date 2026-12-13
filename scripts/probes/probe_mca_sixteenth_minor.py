@@ -4,6 +4,11 @@
 Run python3 -B scripts/probes/probe_mca_sixteenth_minor.py from the checkout.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from probe_mca_signed_minor import ac, c, n, pop
 
 if not __debug__:
