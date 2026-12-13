@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Exact joint bucket discrepancy bound at the marked-child anchor."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from functools import cache
 
 TOP_MASS = 86764036582772168793392553041030091522908
