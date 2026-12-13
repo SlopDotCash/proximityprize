@@ -12,6 +12,11 @@ Verify exactly (Lambda, safety, large-zero) for every prime 17 <= p < 200.
 Exit 0 iff all pass.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 import sys
 
