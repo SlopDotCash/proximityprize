@@ -7,6 +7,12 @@ gap-preserving pairs. Prediction (rigidity dichotomy): gap preservation only for
 adjacency preservation ~ 0 for all h notin {1,-1}, regardless of val(h).
 Also: min val over mu_n \ {1, p-1} (the Cilleruelo-Garaev quantity) and K-sweep occupancy.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import math
 from probe_g90_spacing import is_prime, find_primes, subgroup, star_discrepancy_count
 
