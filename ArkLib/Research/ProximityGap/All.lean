@@ -744,6 +744,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaAllPencils
 import ArkLib.Research.ProximityGap.Frontier.McaChordMatching
 import ArkLib.Research.ProximityGap.Frontier.McaCombinedPrefixes
 import ArkLib.Research.ProximityGap.Frontier.McaCommonDenominator
+import ArkLib.Research.ProximityGap.Frontier.McaCommonMissCore
 import ArkLib.Research.ProximityGap.Frontier.McaCompensation
 import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
 import ArkLib.Research.ProximityGap.Frontier.McaConditioning

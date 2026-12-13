@@ -99,8 +99,8 @@ theorem packing {I J K E : Type*} [Fintype I] [LinearOrder I] [Fintype J] [Decid
       exists_max_image s Prod.fst ⟨p, mem_filter.mpr ⟨mem_univ _, hp⟩⟩
     have he := congrArg (ev i a) rel
     rw [map_zero, map_sum, sum_eq_single_of_mem (i, a) (mem_univ _)] at he
-    · simp [map_smul, diag] at he
-      exact (mem_filter.mp mem).2 he
+    · apply (mem_filter.mp mem).2
+      simpa [map_smul, diag] using he
     · rintro ⟨j, b⟩ _ hne
       by_cases hz : c (j, b) = 0
       · simp [hz]
