@@ -78,6 +78,9 @@ compatibility tree and `ArkLib.Data.Probability.Notation` have been removed.
 Run `./scripts/validate.sh --axioms` before committing. Validation runs
 `lake exe retiredsweep --require-empty`: every ArkLib declaration's type and body must avoid
 direct references to retired probability constants. This mode has no baseline exceptions.
+For diagnostic runs with `--check`, each entry in the baseline's `retired` array
+has both a `module` and a `name`. Two private declarations with the same display
+name in different modules need separate entries. An empty ledger stays valid.
 The source-policy plugin also rejects active retired notation, including uses hidden inside
 `#guard_msgs`; ordinary comments and strings remain allowed.
 

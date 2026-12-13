@@ -34,9 +34,13 @@ COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
 # log, overwrite) a sample for a build that never happened. Lake prints
 # the caption at line start, optionally after its status symbol and the
 # `[n/m]` progress marker.
+# ASCII digits and blanks only: ``\d`` and ``\s`` also match other
+# Unicode decimal digits and spaces, and ``float`` parses e.g. the
+# Arabic-Indic ``١٢`` as 12, so a quoted caption spelled with those
+# recorded a sample Lake never printed (it writes plain ASCII).
 TARGET_PATTERN = re.compile(
-    r"^\s*(?:[✔⚠✖ℹ]\s*)?(?:\[\d+/\d+\]\s*)?"
-    r"Built\s+(.+?)\s+\((\d+(?:\.\d+)?)(ms|s)\)"
+    r"^[ \t]*(?:[✔⚠✖ℹ][ \t]*)?(?:\[[0-9]+/[0-9]+\][ \t]*)?"
+    r"Built[ \t]+(.+?)[ \t]+\(([0-9]+(?:\.[0-9]+)?)(ms|s)\)"
 )
 
 
@@ -67,6 +71,30 @@ def _components(module: str) -> list[str]:
             current.append(char)
     parts.append("".join(current))
     return parts
+
+
+def canonical_module(module: str) -> str:
+    """One spelling per module, however its components were quoted.
+
+    A guillemet-quoted component with no dot or space is that component's
+    plain name (`«ArkLib».Foo` and `ArkLib.«Foo»` both name the module in
+    `ArkLib/Foo.lean`), matching `canonical_module_name` in the dependency
+    graph generator; a component containing a dot or space keeps its
+    quotes (`ArkLib.«Foo.Bar»` is `ArkLib/Foo.Bar.lean`, not the nested
+    `ArkLib.Foo.Bar`). Without this, the escaped-root caption failed the
+    prefix check in `is_module` and was dropped, while `ArkLib.«Foo»`
+    beside `ArkLib.Foo` kept two table entries for one source file and
+    double-counted its compile time in the total.
+    """
+    parts = []
+    for part in _components(module):
+        if len(part) > 1 and part.startswith("«") and part.endswith("»"):
+            inner = part[1:-1]
+            if inner and "." not in inner and not any(
+                    char.isspace() for char in inner):
+                part = inner
+        parts.append(part)
+    return ".".join(parts)
 
 
 def is_module(target: str) -> bool:
@@ -118,7 +146,7 @@ def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
             match = TARGET_PATTERN.search(line)
             if not match:
                 continue
-            target = match.group(1).strip()
+            target = canonical_module(match.group(1).strip())
             if not is_module(target):
                 continue
             # Later logs are later rebuilds (CI passes the library log
@@ -188,10 +216,16 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
         return None
     modules = table.get("modules")
     if not isinstance(modules, dict) or not all(
-        isinstance(module, str) and is_module(module) and _valid_entry(entry)
+        isinstance(module, str) and is_module(canonical_module(module))
+        and _valid_entry(entry)
         for module, entry in modules.items()
     ):
         return None
+    # Collapse quoted/plain spellings of one module to a single entry, so
+    # a cached table carrying both does not double-count it in the total.
+    table["modules"] = {
+        canonical_module(module): entry for module, entry in modules.items()
+    }
     # The report indexes this field even when the cache predates it.
     table["commit"] = commit
     return table
@@ -204,8 +238,12 @@ def total_seconds(table: dict[str, Any]) -> float:
 def update_table(
     table: dict[str, Any], built: dict[str, dict[str, Any]], commit: str | None, root: pathlib.Path
 ) -> dict[str, Any]:
-    modules = dict(table["modules"])
-    modules.update(built)
+    modules = {
+        canonical_module(module): entry
+        for module, entry in table["modules"].items()
+    }
+    modules.update(
+        {canonical_module(module): entry for module, entry in built.items()})
     modules = {
         module: entry
         for module, entry in sorted(modules.items())
@@ -240,10 +278,13 @@ def main() -> None:
         parser.error(f"module times root is not a directory: {args.root}")
 
     try:
-        # Do not truncate an input log or another file through a table alias.
-        if args.table.is_symlink() or (args.table.exists() and (
-                not args.table.is_file() or args.table.stat().st_nlink > 1
-                or any(args.table.samefile(log) for log in args.logs))):
+        # Do not truncate an input log or another file through a table alias,
+        # and never overwrite a Lean source with the JSON table: a source is
+        # a plain unlinked regular file, so it passes the alias checks.
+        if (args.table.suffix.casefold() == ".lean" or args.table.is_symlink()
+                or (args.table.exists() and (
+                    not args.table.is_file() or args.table.stat().st_nlink > 1
+                    or any(args.table.samefile(log) for log in args.logs)))):
             parser.error(f"module times table must be a separate regular file: {args.table}")
         table = load_table(args.table) or empty_table()
         built = parse_logs(args.logs)

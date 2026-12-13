@@ -1,5 +1,10 @@
 """Check the equality table, exceptional reductions and dual weights for lifted septics."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: lift.py")
+
 from itertools import combinations
 
 names = "0123456789ABC"

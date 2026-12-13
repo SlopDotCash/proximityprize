@@ -1,5 +1,10 @@
 """Exact checks for varying-secants.md. NumPy is used only for the half-rate census."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 from math import ceil, comb
 

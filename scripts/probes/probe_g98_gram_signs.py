@@ -4,6 +4,12 @@ G98 addendum: sign/cancellation structure of the large-values Gram matrix, align
 of extremal character vectors, difference-closure of the level set, and HM at the
 target-level set (the set GM would actually use).
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_g98_gram_signs.py")
+
 import numpy as np
 from math import log, sqrt
 from probe_g98_gram_bootstrap import is_prime, primitive_root, Dlog

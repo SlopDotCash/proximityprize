@@ -24,6 +24,11 @@ Windows:
   n = 64 -> [2^30, 2^31] = [1073741824, 2147483648]
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 # Deterministic Miller-Rabin witnesses: a proof of primality for all n < _MR12_DET_LIMIT
 # (the twelve-base bound; 3.317e24 is the thirteen-base bound).
 _MR_WITNESSES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]

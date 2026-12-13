@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import stat
 import sys
 from pathlib import Path
 
@@ -38,6 +40,27 @@ def parse_args() -> argparse.Namespace:
         help="Human-readable name for the warning class being checked.",
     )
     return parser.parse_args()
+
+
+def _read_regular_text(path: Path, errors: str | None = None) -> str:
+    """Read a regular file, refusing FIFOs/devices instead of blocking on them.
+
+    ``Path.read_text`` on a FIFO with no writer blocks forever, so a gate
+    pointed at one hangs until the CI timeout instead of failing cleanly,
+    and a character device such as ``/dev/null`` reads as an empty log or
+    inventory. Open non-blocking and check the opened descriptor itself
+    (not the path, which could be swapped after a stat) so only a regular
+    file is ever read; symlinks to regular files still work.
+    """
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError("not a regular file")
+    except BaseException:
+        os.close(fd)
+        raise
+    with os.fdopen(fd, encoding="utf-8", errors=errors) as handle:
+        return handle.read()
 
 
 def _without_dot_slash(path: str) -> str:
@@ -73,6 +96,24 @@ def _without_dot_slash(path: str) -> str:
     return root + "/".join(parts) + trailing
 
 
+def _object_without_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
+    """Build a JSON object, refusing a repeated key instead of last-wins.
+
+    ``json.loads`` silently keeps the last value, so an inventory spelled
+    ``{"files": ["ArkLib/Foo.lean"], "files": ["ArkLib/Other.lean"]}``
+    dropped the reviewed file and its warnings escaped the budget while
+    the gate reported no matching warnings. A duplicate key (including an
+    escaped spelling of the same key) makes the inventory ambiguous, so
+    it is malformed like the other shapes refused below.
+    """
+    obj: dict = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate key {key!r} in source inventory")
+        obj[key] = value
+    return obj
+
+
 def _load_source_inventory(path: Path) -> set[str] | None:
     """Read the reviewed upstream inventory, or None after a clean gate error.
 
@@ -85,11 +126,15 @@ def _load_source_inventory(path: Path) -> set[str] | None:
     instead of an actionable error.
     """
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        data = json.loads(
+            _read_regular_text(path),
+            object_pairs_hook=_object_without_duplicate_keys,
+        )
+    except (OSError, UnicodeDecodeError, ValueError) as error:
         # UnicodeDecodeError too: a stray non-UTF-8 byte raised it before
         # JSON parsing, crashing the gate with a traceback instead of
-        # this clean error.
+        # this clean error. ValueError covers JSONDecodeError and the
+        # duplicate-key refusal above.
         print(f"ERROR: cannot read source inventory {path}: {error}", file=sys.stderr)
         return None
     files = data.get("files") if isinstance(data, dict) else None
@@ -153,7 +198,7 @@ def main() -> int:
     # byte from compiler output); decode leniently so the gate reports the
     # warnings instead of crashing on the first bad byte.
     try:
-        lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+        lines = _read_regular_text(log_path, errors="replace").splitlines()
     except OSError as error:
         # A missing log or a directory is a gate failure with a clean
         # error, like a malformed inventory, not a traceback.

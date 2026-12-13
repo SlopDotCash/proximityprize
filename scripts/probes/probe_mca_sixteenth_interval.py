@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Arithmetic for mca-sixteenth-interval.md. Requires assertions."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 from math import comb
 

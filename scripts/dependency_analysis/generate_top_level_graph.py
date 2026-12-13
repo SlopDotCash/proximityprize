@@ -55,6 +55,15 @@ def category_of(module_id: str) -> str | None:
 
 def generate_top_level_graph(json_file: str, output_file: str):
     """Generate a simplified top-level dependency graph."""
+    # A .lean output is a Lean source, not a DOT graph: it is a plain,
+    # unlinked regular file (or does not exist yet), so the same-as-input
+    # and non-regular checks below let open(..., 'w') replace it with DOT
+    # text. Refuse it -- by the given name and by its resolved target, so
+    # a differently named symlink to a .lean source is refused too --
+    # before anything is read or written.
+    if output_file.casefold().endswith('.lean') \
+            or os.path.realpath(output_file).casefold().endswith('.lean'):
+        raise ValueError(f"output {output_file!r} is a Lean source file")
     with open(json_file, 'r', encoding='utf-8') as f:
         data = json.load(f)
     # Validate the shape the loops below index directly, as the explorer
@@ -107,6 +116,13 @@ def generate_top_level_graph(json_file: str, output_file: str):
     # The output must not be the input under another name (same path, a
     # symlink, or a hard link): writing the DOT graph there truncates the
     # dependency graph JSON this generator and the explorer both read.
+    # A link to some other file is refused for the same reason: stat()
+    # follows a symlink to a regular single-link target (and reports a
+    # dangling link as missing), so the checks below let open(..., 'w')
+    # overwrite -- or silently create -- a file the caller never named,
+    # and a hard link writes through to the file's other name.
+    if os.path.islink(output_file):
+        raise ValueError(f"output {output_file!r} is a symbolic link")
     try:
         destination = os.stat(output_file)
     except FileNotFoundError:
@@ -114,6 +130,8 @@ def generate_top_level_graph(json_file: str, output_file: str):
     else:
         if not stat.S_ISREG(destination.st_mode):
             raise ValueError(f"output {output_file!r} is not a regular file")
+        if destination.st_nlink > 1:
+            raise ValueError(f"output {output_file!r} is a hard link")
         if os.path.samestat(os.stat(json_file), destination):
             raise ValueError(
                 f"output {output_file!r} is the input graph {json_file!r}")

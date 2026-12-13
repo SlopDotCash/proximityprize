@@ -162,9 +162,11 @@ NAMESPACE_RE = re.compile(
     r"^\s*namespace\s+(" + DECL_NAME_RE + r")" + _SCOPE_TAIL_RE
 )
 # A section opener may carry attributes and module-system modifiers, as in
-# `@[expose] public section`.
+# `@[expose] public section`. `private` negates an enclosing public section
+# for the whole block (`private section`), so it opens a section too:
+# without it the opener was untracked and its `end` popped the namespace.
 SECTION_RE = re.compile(
-    r"^\s*(?:" + _ATTRIBUTE_RE + r"\s*)*(?:public\s+|meta\s+|noncomputable\s+)*"
+    r"^\s*(?:" + _ATTRIBUTE_RE + r"\s*)*(?:private\s+|public\s+|meta\s+|noncomputable\s+)*"
     r"section(?:\s+(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
 )
 END_RE = re.compile(
@@ -339,6 +341,23 @@ def parse_file(path: Path) -> list[dict]:
                 return None
         return name, tail
 
+    def wrapped_scope_name(line_index: int) -> str | None:
+        while line_index < len(lines):
+            candidate = uncommented(lines[line_index], line_starts[line_index])
+            if candidate.strip():
+                break
+            line_index += 1
+        else:
+            return None
+        match = re.fullmatch(r"\s*(" + DECL_NAME_RE + r")\s*", candidate)
+        if match is None or match.group(1) in DECL_KINDS or match.group(1) in {
+            "namespace", "section", "end", "mutual", "private", "protected",
+            "public", "noncomputable", "meta", "partial", "local", "scoped",
+            "unsafe", "nonrec",
+        }:
+            return None
+        return match.group(1)
+
     def code_after_comment(raw: str, abs_start: int) -> str | None:
         """Remainder of this line after a leading comment, if any.
 
@@ -452,6 +471,10 @@ def parse_file(path: Path) -> list[dict]:
         # Track namespace / section / end.
         scope = uncommented(raw, abs_start) if "/-" in raw or "--" in raw else raw
         m_ns = NAMESPACE_RE.match(scope)
+        if m_ns is None and re.fullmatch(r"\s*namespace\s*", scope):
+            wrapped = wrapped_scope_name(idx)
+            if wrapped is not None:
+                m_ns = NAMESPACE_RE.match(scope.rstrip() + " " + wrapped)
         if m_ns:
             # A compound namespace opens nested scopes: `namespace Foo.Bar`
             # can be closed by `end Bar` (leaving Foo) or by `end Foo.Bar`.
@@ -469,6 +492,8 @@ def parse_file(path: Path) -> list[dict]:
         m_sec = SECTION_RE.match(scope)
         if m_sec:
             label = m_sec.group(1)
+            if label is None:
+                label = wrapped_scope_name(idx)
             # Each component of a dotted section opens a scope. A dot
             # inside a quoted component stays part of that component.
             parts = _name_components(label) if label else [""]
@@ -483,6 +508,8 @@ def parse_file(path: Path) -> list[dict]:
         m_end = END_RE.match(scope)
         if m_end:
             label = m_end.group(1)
+            if label is None:
+                label = wrapped_scope_name(idx)
             if label:
                 # Pop entries until we drop the scope(s) named by `label`,
                 # regardless of kind. (Lean is permissive: `end Foo` will

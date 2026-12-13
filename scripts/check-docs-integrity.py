@@ -92,6 +92,33 @@ def link_targets(text: str) -> list[str]:
     return targets
 
 
+HTML_TAG_RE = re.compile(
+    r"<(a|img)(?=[\s/>])((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>", re.IGNORECASE)
+
+
+def html_link_targets(text: str) -> list[str]:
+    """Destinations of raw HTML links and images in ``text``.
+
+    Raw HTML is rendered Markdown, so ``<a href="guide.md">`` and
+    ``<img src="diagram.png">`` name local files exactly as their
+    Markdown spellings do; checking only the Markdown forms let a
+    broken HTML destination pass the gate. Attribute values are
+    entity-decoded, as a browser reads them.
+    """
+    targets: list[str] = []
+    for tag, attributes in HTML_TAG_RE.findall(text):
+        wanted = "href" if tag.lower() == "a" else "src"
+        match = re.search(
+            r"(?<![-\w])" + wanted
+            + r"""\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""",
+            attributes, re.IGNORECASE)
+        if match:
+            value = next(group for group in match.groups()
+                         if group is not None)
+            targets.append(html.unescape(value))
+    return targets
+
+
 FENCE_START_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 
 
@@ -601,7 +628,8 @@ def check_markdown_links() -> list[str]:
             if key and key not in seen_labels:
                 seen_labels.add(key)
                 reference_targets.append(destination)
-        targets = link_targets(text) + reference_targets
+        targets = link_targets(text) + reference_targets \
+            + html_link_targets(text)
         for raw_target in targets:
             target = link_destination(raw_target)
             if target is None:

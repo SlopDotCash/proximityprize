@@ -111,7 +111,12 @@ def strip_lean_comments(text: str) -> str:
             depth = 1
             while i < n and depth:
                 if text.startswith("/-", i):
-                    i += 3 if i + 2 < n and text[i + 2] in "-!" else 2
+                    # Only the opener above is a doc token: Lean's
+                    # finishCommentBlock advances a nested `/-` past
+                    # the `-` only, so a nested `/--/` still closes
+                    # on its `-/`. Skipping the marker here left the
+                    # outer comment unclosed and hid following imports.
+                    i += 2
                     depth += 1
                 elif text.startswith("-/", i):
                     depth -= 1
@@ -219,11 +224,11 @@ def parse_imports(file_path: str) -> List[str]:
     next_command = re.compile(
         r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|'
         r'opaque|abbrev|noncomputable|private|protected|instance|example|inductive|'
-        r'structure|class|mutual|variable|variables|universe|universes|prelude|module|'
+        r'structure|class|coinductive|mutual|variable|variables|universe|universes|prelude|module|'
         r'set_option|#|attribute|export|deriving|syntax|macro_rules|scoped|local|'
         r'notation3?|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|'
         r'initialize|builtin_initialize|unsafe|partial|nonrec|alias|'
-        r'declare_syntax_cat|simproc|seal|unseal|include|omit)\b)')
+        r'declare_syntax_cat|simproc|seal|unseal|include|omit|add_decl_doc)\b)')
     # One module name: plain or guillemet-quoted components joined by dots.
     module_token = re.compile(
         r"(?:«[^»]+»|[^\s.«»()\[\]{}:=;,]+)"

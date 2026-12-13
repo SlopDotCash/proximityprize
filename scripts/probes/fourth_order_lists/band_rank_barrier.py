@@ -1,4 +1,9 @@
 """Check the exact expansion and thresholds in band-rank-barrier.md."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import defaultdict
 from math import comb
 

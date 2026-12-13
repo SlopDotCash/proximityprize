@@ -7,6 +7,11 @@ computed bit by bit against a generator eta of the 2-Sylow subgroup.  v2(k) = j 
 2^j-th power but not a 2^(j+1)-th power (in the 2-Sylow quotient).
 Run: python3 production_primes_2adic.py  (writes production_primes_2adic.out)
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import os
 
 P1 = 2 ** 30 * (2 ** 128 + 192) + 1

@@ -16,6 +16,11 @@ SCOPE: deficiencies are computed over the single prime field F_65537 on a seeded
 exhaustive small cell; this is finite evidence only, not a proof of exactness or of
 field-independence.
 """
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import random
 from itertools import combinations
 

@@ -1,4 +1,9 @@
 """Exact higher-order tests in docs/research/proximity-gap/band-rank-orders.md."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import defaultdict
 from fractions import Fraction
 from math import comb, factorial

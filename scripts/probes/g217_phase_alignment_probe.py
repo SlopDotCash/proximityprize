@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g217_phase_alignment_probe.py")
+
 # G217 opus-core CORE probe: the phase-alignment hypothesis for the signed simultaneous covariance.
 #
 # CONTEXT (frontier tip 0ef0e6689f). The magnitude/support tower is maximally pinned

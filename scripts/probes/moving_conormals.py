@@ -1,5 +1,10 @@
 """Multiplicity bounds and conormal degree inequalities for moving-conormals.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: moving_conormals.py")
+
 from fractions import Fraction
 from functools import cache
 from math import comb

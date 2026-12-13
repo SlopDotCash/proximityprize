@@ -6,6 +6,11 @@ Exact arithmetic in Z[zeta_N] for the point counts; char-0 branching data are ce
 reduction modulo a large prime q = 1 mod 16 (squarefree / distinct mod q implies the same in
 characteristic 0, since reduction can only merge roots).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction
 from rt_lib import (Cyc, char0_dependent, is_prime, element_of_order, from_roots, pmul,
                     pderiv, psub, peval, pscale, ptrim)

@@ -24,6 +24,11 @@ Fable C1: bAC + bBC < degWAB  <=>  (k-1-mAC)+(k-1-mBC) < mAB - t
 We test BOTH: whether C1 holds on real interior covers, AND whether the exact
 Sylvester map is injective, AND whether rank flips with the prime.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import random
 
 def poly_mul(a,b,p):

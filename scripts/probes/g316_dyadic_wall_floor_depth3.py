@@ -26,6 +26,11 @@ is checked by brute-force enumeration AND by the closed form; the two
 agree.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g316_dyadic_wall_floor_depth3.py")
+
 def brute_force_depth3(m):
     """Brute-force max of a+4b+9c over (a,b,c) with a+2b+3c = n-1, a+b+c <= m, all >= 0.
     c range: 0..floor((2m-1)/3) (from b_max(c) = m-1 - floor(3c/2) >= 0)."""
