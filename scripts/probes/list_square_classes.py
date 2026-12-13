@@ -1,5 +1,10 @@
 """Integer certificates for square classes of transformed list messages."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: list_square_classes.py")
+
 from math import gcd, isqrt, prod
 
 if __package__:
