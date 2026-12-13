@@ -226,7 +226,15 @@ Averaging $P$ over these $s$ packets gives one retaining at least
 $$
  \left\lceil\frac{sL}{s+(L-1)c}\right\rceil
 $$
-labels. Full separation follows for $s>c\min\{\binom L2,eL\}$.
+labels. The [Lean comparison](../../../ArkLib/Research/ProximityGap/Frontier/SyndromePacketWidth.lean)
+proves this packet estimate in its integer form. For $L$ labels,
+`liftCount_packet` keeps more than $B$ when $B(s+(L-1)c)<sL$.
+Use the rank as the dimension bound for that statement.
+`lambda_exceeds_packet` uses the source width as an upper bound on the rank
+and transfers the resulting list overflow to the smaller width.
+The uniform subspace and greedy refinements above remain written arguments.
+
+Full separation follows for $s>c\min\{\binom L2,eL\}$.
 For the second term, each of at most $eL$ nonzero coordinate
 functionals vanishes throughout at most $c$ packets. Keeping all
 active coordinates preserves the distinct minimal supports.

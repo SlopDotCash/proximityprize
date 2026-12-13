@@ -1737,6 +1737,7 @@ import ArkLib.Research.ProximityGap.Frontier.SyndromeLiftImage
 import ArkLib.Research.ProximityGap.Frontier.SyndromeList
 import ArkLib.Research.ProximityGap.Frontier.SyndromeMDS
 import ArkLib.Research.ProximityGap.Frontier.SyndromeMotion
+import ArkLib.Research.ProximityGap.Frontier.SyndromePacketWidth
 import ArkLib.Research.ProximityGap.Frontier.TameBranchDerivative
 import ArkLib.Research.ProximityGap.Frontier.TameBranchPolarOrders
 import ArkLib.Research.ProximityGap.Frontier.TameConjugateSeparation

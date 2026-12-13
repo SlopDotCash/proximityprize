@@ -16,6 +16,10 @@ ArkLib.Extensions.Interactive.FiatShamir.Grind Interactive.FiatShamir.prEvent_se
 ArkLib.Research.ProximityGap.Frontier.SyndromeJetPackets ProximityGap.SyndromeDepth.lambda_exceeds_iff_short_of_width
 ArkLib.Research.ProximityGap.Frontier.SyndromeJetPackets ProximityGap.SyndromeDepth.lambda_exceeds_iff_jet_decoder
 
+ArkLib.Research.ProximityGap.Frontier.SyndromePacketWidth ProximityGap.SyndromeDepth.packet_image_gt
+ArkLib.Research.ProximityGap.Frontier.SyndromePacketWidth ProximityGap.SyndromeDepth.liftCount_packet
+ArkLib.Research.ProximityGap.Frontier.SyndromePacketWidth ProximityGap.SyndromeDepth.lambda_exceeds_packet
+
 # Padded MCA failure on smooth domains and the inclusive-degree power-domain bound
 ArkLib.Research.ProximityGap.Frontier.PaddedDeepMca ProximityGap.PaddedDeepMca.transfer_band
 ArkLib.Research.ProximityGap.Frontier.PaddedDeepMca ProximityGap.PaddedDeepMca.transfer_padded
