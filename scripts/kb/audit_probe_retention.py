@@ -97,9 +97,22 @@ def reference_targets(text: str, by_name: dict[str, list[str]], *,
                      for v in list(variants)}
         # Preserve raw filenames and decode the path after removing URL
         # suffixes so a literal encoded question mark survives.
-        variants |= {unquote(v) for v in variants if "%" in v}
+        decoded = {unquote(v) for v in variants if "%" in v}
+        variants |= decoded
         variants |= {posixpath.normpath(v) for v in list(variants)
                      if '/' in v}
+        # Decoding can also create the leading climb itself:
+        # `%2e%2e/a/foo.py` is `../a/foo.py` once decoded (URL
+        # normalization treats a %2e%2e segment as `..`), but the
+        # leading-`../` strip above ran on the encoded spelling, so
+        # the encoded mention matched nothing while the plain one
+        # counted. Strip the climb the decoding produced, keeping
+        # the rest of the path so the mention stays path-qualified.
+        variants |= {
+            re.sub(r'^(?:\.\./|\./)+', '', v)
+            for v in decoded
+            | {posixpath.normpath(v) for v in decoded if '/' in v}
+        }
         for mention in variants:
             basename = mention.rsplit('/', 1)[-1]
             for path in by_name.get(basename, []):
