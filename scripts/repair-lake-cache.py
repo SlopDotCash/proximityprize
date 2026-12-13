@@ -18,6 +18,13 @@ def git_output(package: Path, *args: str) -> str | None:
 def repair(root: Path) -> list[str]:
     manifest_path = root / 'lake-manifest.json'
     if not manifest_path.is_file():
+        # A missing manifest means there is no cache to repair, but a
+        # directory, FIFO, or dangling symlink at that path is a broken
+        # checkout, not an absent one: returning [] would report a clean
+        # repair and leave Lake to fail on the path (or block reading a
+        # FIFO). Fail closed like the packagesDir check below.
+        if manifest_path.exists() or manifest_path.is_symlink():
+            raise ValueError('Invalid lake-manifest.json: not a regular file')
         return []
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
