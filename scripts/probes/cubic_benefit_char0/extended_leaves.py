@@ -1,10 +1,10 @@
-"""Re-run the DFS of twofull_lattice5 (n, tmin) and, at every leaf whose kernel dimension exceeds
+"""Re-run the DFS of twofull_lattice6 (n, tmin) and, at every leaf whose kernel dimension exceeds
 maxdim, enumerate ALL {0,+-1} kernel vectors by a chunked exhaustive search (prefix of the free
 coordinates in Python, the rest vectorised), so that configurations with A3 = T exactly are not
 missed.  Prints the extended leaves and the configurations found there (any |A3|)."""
 import sys, itertools, time
 import numpy as np
-import twofull_lattice5 as L5
+import twofull_lattice6 as L5
 from twofull_lattice import setup, canon_config
 
 PR = L5.PR
