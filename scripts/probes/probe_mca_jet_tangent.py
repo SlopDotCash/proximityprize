@@ -1,5 +1,10 @@
 """Regular and boundary controls for the fixed-challenge tangent argument."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 P = 65537
 
 
