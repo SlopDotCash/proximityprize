@@ -748,6 +748,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaCompensation
 import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
 import ArkLib.Research.ProximityGap.Frontier.McaConditioning
 import ArkLib.Research.ProximityGap.Frontier.McaCubicSlopes
+import ArkLib.Research.ProximityGap.Frontier.McaDerivativeBudget
 import ArkLib.Research.ProximityGap.Frontier.McaDiagonal
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaFiberCompression
@@ -756,6 +757,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaFreeIntercept
 import ArkLib.Research.ProximityGap.Frontier.McaJetEntropy
 import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
 import ArkLib.Research.ProximityGap.Frontier.McaLabelFiltration
+import ArkLib.Research.ProximityGap.Frontier.McaMissProducts
 import ArkLib.Research.ProximityGap.Frontier.McaMissingTriples
 import ArkLib.Research.ProximityGap.Frontier.McaMixedProjections
 import ArkLib.Research.ProximityGap.Frontier.McaMovingLabels
