@@ -23,6 +23,8 @@ try:
     PMAX = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
 except ValueError:
     sys.exit("usage: probe_four_fiber_pencil_small.py [PMAX]")
+if PMAX < 0:
+    sys.exit("usage: probe_four_fiber_pencil_small.py [PMAX]")
 
 def primes_1mod(m, pmax):
     out = []

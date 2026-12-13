@@ -15,7 +15,7 @@ PROBE = ROOT / "scripts/probes/p1_mca_half/probe_four_fiber_pencil_small.py"
 
 class P1FourFiberPencilSmallInvalidArguments(unittest.TestCase):
     def test_invalid_arguments_refused_with_usage(self):
-        for args in [('x',), ('1', '2')]:
+        for args in [('x',), ('1', '2'), ('-5',)]:
             with self.subTest(args=args):
                 result = subprocess.run(
                     [sys.executable, str(PROBE), *args],
