@@ -260,19 +260,48 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             body_start = i
             depth = 0
             closed = False
+            # Scan the directive body the way the entry scan below scans
+            # an entry body: an escaped brace is literal text, and a
+            # brace inside a quoted value (depth 0) is content, not
+            # structure. Counting braces blindly ended @string at the
+            # "}" of "a}b" (cataloguing the macro truncated) and never
+            # closed @string{foo = {a \{ b}}, whose \{ it counted as
+            # an opener. @comment text is not a value, so its quotes
+            # stay literal; only its escaped braces are honoured.
+            in_quote = False
+            quote_depth = 0
             while i < len(text):
-                if text[i] == "{":
-                    depth += 1
-                elif text[i] == "}":
-                    if closer == "}" and depth == 0:
+                char = text[i]
+                if in_quote:
+                    if _is_escaped(text, i):
+                        pass
+                    elif char == "{":
+                        quote_depth += 1
+                    elif char == "}" and quote_depth:
+                        quote_depth -= 1
+                    elif char == '"' and not quote_depth:
+                        in_quote = False
+                elif (
+                    entry_type != "comment"
+                    and char == '"'
+                    and not _is_escaped(text, i)
+                    and depth == 0
+                ):
+                    in_quote = True
+                    quote_depth = 0
+                elif not _is_escaped(text, i):
+                    if char == "{":
+                        depth += 1
+                    elif char == "}":
+                        if closer == "}" and depth == 0:
+                            i += 1
+                            closed = True
+                            break
+                        depth = max(0, depth - 1)
+                    elif char == closer and depth == 0:
                         i += 1
                         closed = True
                         break
-                    depth = max(0, depth - 1)
-                elif text[i] == closer and depth == 0:
-                    i += 1
-                    closed = True
-                    break
                 i += 1
             if not closed:
                 # A truncated directive would otherwise swallow every
