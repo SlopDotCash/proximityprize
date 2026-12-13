@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check the mixed price, change lattice coordinates, and test Taylor ranks directly."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 from functools import cache
 from math import comb
