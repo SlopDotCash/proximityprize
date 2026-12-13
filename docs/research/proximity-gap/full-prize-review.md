@@ -185,10 +185,17 @@ The table gives **first failing integer error counts** at length $2^{30}$ and to
 
 | Rate | First prime MCA | Second prime MCA | First prime list | Second prime list |
 |---|---:|---:|---:|---:|
-| $1/2$ | 268,435,457–313,174,699 | 314,030,001–369,098,752 | 319,373,769–494,925,579 | 321,048,806–494,927,053 |
-| $1/4$ | 447,392,428–480,946,859 | 535,950,001–553,648,128 | 540,186,852–763,363,329 | 549,755,814–771,741,023 |
-| $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 707,327,427–918,552,552 | 709,206,475–918,552,569 |
-| $1/16$ | **536,870,912** | **715,827,882** | 819,801,883–989,855,731 | 820,050,001–989,855,740 |
+| $1/2$ | 268,435,457–313,174,699 | 314,030,001–369,098,752 | 321,553,465–494,925,579 | 321,553,465–494,927,053 |
+| $1/4$ | 447,392,428–480,946,859 | 535,950,001–553,648,128 | 551,108,729–763,363,329 | 551,108,729–771,741,023 |
+| $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 710,913,725–918,552,552 | 710,913,725–918,552,569 |
+| $1/16$ | **536,870,912** | **715,827,882** | 821,047,424–989,855,731 | 821,047,424–989,855,740 |
+
+The [symmetric contact argument](symmetric-all.md) raises all eight list
+floors. It uses two order bounds on each polynomial separately, then a
+factorization of a symmetric matrix over the rational function field.
+The rank implication is checked in Lean. The proof of the local
+factorization and the final geometric argument are written. The two
+verifiers check 46 nonlinear and 93 linear weight intervals.
 
 At rate $1/16$, [eight pairs of adjacent anchors](adjacent-anchors.md)
 give 1,089,949,296 messages at 989,855,731 errors for the first prime and

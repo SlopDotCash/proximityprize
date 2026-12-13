@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-12 · A common list bound for both designated primes.**
+The [symmetric contact matrix](symmetric-all.md) gives first failure
+at least 321,553,465, 551,108,729, 710,913,725 and 821,047,424 in
+decreasing rate order. The proof bounds list sizes by the length
+on every injective grid of size $2^{30}$ in characteristic zero or
+above $2^{157}$. Lean checks the constant cofactor rank from a
+factorization. The local construction of that factorization and the
+global proof are written. Two calculations check the finite inequalities.
+
 **2026-12-12 · Half-rate MCA fails by 369,098,752 errors on the second prime.**
 [Six degree-seven pairs](septic-half-mca.md) give 2,164,260,867 bad
 scalars, beating the budget by 16,777,219. This lowers the previous

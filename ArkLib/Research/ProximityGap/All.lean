@@ -1760,6 +1760,7 @@ import ArkLib.Research.ProximityGap.Frontier.Sweep_A48_GeneralRigidity
 import ArkLib.Research.ProximityGap.Frontier.Sweep_A49_DyadicRigidityEngine
 import ArkLib.Research.ProximityGap.Frontier.Sweep_A50_SpectrumGeneratingFunction
 import ArkLib.Research.ProximityGap.Frontier.SylvesterLocalMultiplicity
+import ArkLib.Research.ProximityGap.Frontier.SymmetricContact
 import ArkLib.Research.ProximityGap.Frontier.SymmetricTowerBracket
 import ArkLib.Research.ProximityGap.Frontier.SyndromeDepth
 import ArkLib.Research.ProximityGap.Frontier.SyndromeErrors
