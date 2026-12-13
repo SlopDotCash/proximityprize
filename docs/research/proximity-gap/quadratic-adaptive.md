@@ -262,3 +262,8 @@ The large sums are evaluated outside Lean. The numerical margin is a
 hypothesis in Lean. To give a list bound one also needs the other
 factor cases, bounds on the number of solutions in proper sections,
 and the total population comparison.
+
+[ForwardExpand](../../../ArkLib/Research/ProximityGap/Frontier/ForwardExpand.lean)
+expands an actual bivariate coefficient times the four positive jet
+powers into the monomials indexed by these choices. The product formula
+keeps the four binomial factors in the coefficient field.
