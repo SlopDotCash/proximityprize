@@ -756,6 +756,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaFiberValues
 import ArkLib.Research.ProximityGap.Frontier.McaFreeIntercept
 import ArkLib.Research.ProximityGap.Frontier.McaJetEntropy
 import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
+import ArkLib.Research.ProximityGap.Frontier.McaJointMoments
 import ArkLib.Research.ProximityGap.Frontier.McaLabelFiltration
 import ArkLib.Research.ProximityGap.Frontier.McaMissProducts
 import ArkLib.Research.ProximityGap.Frontier.McaMissingTriples
