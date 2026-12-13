@@ -1,5 +1,11 @@
 """Scan primes p = 1 mod 16: enumerate split pencils of degrees 2..5 on mu_16 in F_p,
 separate reductions of char-0 pencils from accidental ones, record invariants."""
+
+import sys as _sys
+
+if len(_sys.argv) != 5:
+    _sys.exit("usage: scan16.py LO HI DEGREES OUTNAME")
+
 import json, sys, time
 from common import *
 n = 16
