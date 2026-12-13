@@ -31,6 +31,11 @@ Computation: T_alpha in O(q) via the index table (no FFT needed);
 complex-float precision (sums of q unit terms; q ≤ ~60000 here).
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import cmath, math, sys
 
 def primitive_root(p):
