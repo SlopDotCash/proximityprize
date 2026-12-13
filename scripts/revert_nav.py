@@ -103,6 +103,15 @@ def revert_nav(directory):
 
     errors = []
     for root, dirs, files in os.walk(directory):
+        for name in dirs:
+            if os.path.islink(os.path.join(root, name)):
+                # os.walk does not descend into a symlinked subdirectory,
+                # so every page under it was silently skipped while the
+                # run still reported success. Refuse it, as a symlinked
+                # docs/blueprint root already is, instead of writing
+                # through the link or pretending those pages were done.
+                errors.append(
+                    f"Refusing symlinked directory: {os.path.join(root, name)}")
         for file in files:
             # Match inject_nav: an uppercase .HTML page carries the nav
             # too, and skipping it left the nav behind on a success exit.
