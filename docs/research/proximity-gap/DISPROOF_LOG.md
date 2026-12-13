@@ -1,5 +1,21 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · Two numerical failures at 723 million agreements
+
+At $(q,w,d)=(1,10,11)$ and grade 33, transferring the previous
+degree-ten profile $(5008000,3100000,570000,23975000)$ with centre 8
+and scale 640 gives a normalized signed floor of $-2588$ at
+contact 9. This test cannot certify the new hit count.
+[The length-ten moment comparison](terminal-below-half.md) covers
+all grades without that constraint.
+
+At weight nine, keeping the gap at 13 million and raising the
+height allowance to 630 million gives minimum normalized margin
+$-3253574$ for length seven and seven simple roots. The combination
+of 12.5 million and 610 million gives $429929$ for this test and
+still leaves positive interpolation surpluses. Both failures concern
+the inequalities alone.
+
 ## 2026-12-12 · Where the old primary support stops
 
 In [the earlier primary test](primary-w-half.md) with support

@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate list floor at 350,741,825.**
+At $n=2^{30}$, [the 723-million proof](combined-below-half.md)
+improves the written safety radius by 50,000 errors for every
+injective grid, prime $p\ge P_{\rm BLS}$ and positive width.
+A [frequency test](primary-below-half.md) covers the leading
+coefficients at all quadratic weights left by the first cut.
+[Four intervals and coefficient moments](terminal-below-half.md)
+and [the linear weight-eight estimate](eight-linear.md) finish
+the resulting 31 triples. The [squarefree layers](squarefree-layers-half.md)
+include arbitrary repeated factors. The exact arithmetic replay
+passed. This is a written proof, with the full Lean target still open.
+
 **2026-12-12 · Recovering a labeled graph from one product.**
 On a restriction preserving the mean up to a power error,
 [the product of differences](paley-product-fibers.md) determines
