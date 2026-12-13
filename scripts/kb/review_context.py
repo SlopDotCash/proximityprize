@@ -172,6 +172,21 @@ def unique_in_order(items: list[str]) -> list[str]:
     return result
 
 
+def _unemittable_key(key: str) -> bool:
+    """True if a key cannot appear verbatim in the shell format.
+
+    Keys are emitted comma-joined on the ``keys=`` line, so a comma
+    splits one key into two and any whitespace (space/tab included,
+    not just CR/LF) ends the assignment and starts a new shell word;
+    control characters have no place in a BibTeX key either.
+    """
+
+    return any(
+        char == "," or char.isspace() or ord(char) < 0x20 or ord(char) == 0x7F
+        for char in key
+    )
+
+
 def validate_explicit_keys(
     keys: list[str], references_payload: dict[str, object]
 ) -> list[str]:
@@ -193,13 +208,11 @@ def validate_explicit_keys(
         resolved = resolve_bib_key(key, entries)
         if resolved is None:
             unknown.append(key)
-        elif re.search(r"[,\r\n]", resolved):
-            # Inferred keys with a comma/newline are already dropped
-            # (canonicalize_inferred_keys) because they corrupt the
-            # shell format's `keys=` line and can spoof a following
-            # `repo_context_refs=` line; an explicit key resolving to
-            # such a spelling (impossible from a real .bib, whose keys
-            # carry no whitespace) must not emit it either.
+        elif _unemittable_key(resolved):
+            # A bibliography entry whose key carries a space/tab (or a
+            # comma/control character) cannot be emitted on the shell
+            # format's ``keys=`` line without corrupting it; refuse
+            # instead of emitting it verbatim.
             unemittable.append(resolved)
         else:
             canonical.append(resolved)
@@ -222,8 +235,10 @@ def canonicalize_inferred_keys(
     citation map and were never checked against the bibliography: a
     case-variant (``smith2020``) missed its entry's refs entirely, and
     a stale or malformed key was emitted verbatim -- a comma or newline
-    in one corrupts the shell format's ``keys=`` line. Resolve each
-    like an explicit key and drop the ones with no bibliography entry.
+    in one corrupts the shell format's ``keys=`` line, and so does a
+    space or tab, which ends the assignment and starts a new shell
+    word. Resolve each like an explicit key and drop the ones with no
+    bibliography entry or an unemittable spelling.
     """
 
     entries = references_payload.get("entries", {})
@@ -232,7 +247,7 @@ def canonicalize_inferred_keys(
     canonical: set[str] = set()
     for key in keys:
         resolved = resolve_bib_key(key, entries)
-        if resolved and not re.search(r"[,\r\n]", resolved):
+        if resolved and not _unemittable_key(resolved):
             canonical.add(resolved)
     return canonical
 
