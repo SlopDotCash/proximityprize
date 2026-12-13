@@ -220,6 +220,12 @@ def _docstring_close(text: str, depth: int) -> tuple[int, int]:
         if pair == "/-":
             depth += 1
             i += 2
+            # A doc opener's body starts after /-- or /-!, so the marker
+            # itself cannot close it: in /--/ the -/ formed by the marker
+            # dash and the body's first slash is body text, not a close
+            # (the shared lexer applies the same rule at the top level).
+            if i < len(text) and text[i] in "-!":
+                i += 1
         elif pair == "-/":
             depth -= 1
             if depth == 0:
