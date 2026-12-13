@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Unconditional square tests for polynomial-height lifts.**
+[Recovering labels from anchors](paley-seed-compression.md) gives
+$O(m)$ successful edges and $O(m^2)$ successful
+ordered injective four-cycles on a bias-preserving restriction.
+This uses Walsh's uniform rational-point theorem. The lifts, common
+polynomial-degree field and arbitrary slot factors can be chosen
+after selection. Lean checks the seed lemma and finite inequalities.
+A signed bound for the remaining samples at the prime is still missing.
+
 **2026-12-12 · Half-rate list floor up by another 15,000.**
 At $n=2^{30}$ for any injective grid over a prime field with
 $p\ge P_{\rm BLS}$ and any positive width, [short tuples](short-tuples-half.md)

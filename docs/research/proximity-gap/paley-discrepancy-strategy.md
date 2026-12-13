@@ -580,6 +580,20 @@ factors. The argument sees a bounded kernel of rational classes
 becoming squares in a single field. A modular square at the
 given prime carries no such constraint.
 
+### 85. Use many anchors to recover one label
+
+**Proposal.** With a fixed polynomial height bound, put the
+constraints on one site on a curve cut out by squaring coordinates.
+More independent anchors increase the degree exponentially. Use
+Walsh's bound to count possible sites. Encode the effect of all
+unknown field factors through a small basis of rational ratios.
+
+**Outcome.** The [anchor argument](paley-seed-compression.md)
+gives an unconditional linear single-edge bound and a quadratic
+count for four distinct labels, even with independent slot
+functions. Both bounds are sharp in order. The height bound
+and the scale chosen before sampling are essential to the count.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

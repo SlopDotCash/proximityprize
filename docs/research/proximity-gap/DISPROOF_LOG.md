@@ -30,6 +30,14 @@ is $30396211859690088380030962622$ at 723,074,696 agreements and
 $-57625713727122304229152484396$ at 723,074,695. The same comparison
 therefore cannot extend unchanged to 723,060,000. This is a limitation
 of one choice of parameters. It gives no list violating the bound.
+## 2026-12-12 · Bounded determinant graphs and the single-edge threshold
+
+In the [divisor approach](paley-seed-compression.md) a vertex of
+degree less than four gives negative degree on a moving fiber.
+For every fixed size cutoff there are graphs with $m^{3/2-o(1)}$
+edges avoiding every such bounded witness of minimum degree four.
+This limits proofs that only use exclusion of bounded configurations.
+The polynomial-height argument uses a growing number of labels.
 
 ## 2026-12-12 · Two regular factors at the same witness
 
