@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Exact construction checks for padded-deep-mca.md, without third-party packages."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from functools import lru_cache
 from itertools import combinations
 from math import comb, prod
