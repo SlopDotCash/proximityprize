@@ -90,7 +90,12 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
     for key in sorted(keys):
         folded.setdefault(key.lower(), key)
     for match in BRACKET_SPAN_RE.finditer(text):
-        for segment in re.split(r"[,;]|\s+(?:and|&)\s+", match.group(1)):
+        # `and` joins keys in any case (`[Smith2020 AND Jones2021]`):
+        # the leading-word check below already folds case for the
+        # comma spelling (`[Smith2020, AND Jones2021]`), so the bare
+        # spelling must not swallow the second key as locator text.
+        for segment in re.split(r"[,;]|\s+(?:and|&)\s+", match.group(1),
+                                flags=re.IGNORECASE):
             words = segment.strip().split(None, 1)
             if words and words[0].lower() in ('and', '&'):
                 words = words[1].split(None, 1) if len(words) > 1 else []
@@ -154,6 +159,12 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
     )
     seen_files: set[Path] = set()
     for lean_file, base in files:
+        # rglob also yields non-files named *.lean: a directory or
+        # broken symlink aborted the whole map on read, and a FIFO
+        # would block it forever. Only regular files (including
+        # symlinks to one) are sources.
+        if not lean_file.is_file():
+            continue
         # Overlapping roots (e.g. ArkLib and ArkLib/Research) reach the same
         # file twice under different relative paths; count it once.
         resolved = lean_file.resolve()
