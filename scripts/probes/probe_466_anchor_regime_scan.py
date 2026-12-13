@@ -17,6 +17,11 @@ Motivation: the (64, 16778497, 5) DCEnergy counterexample sits at n^4/q = 0.9999
 Usage: python3 probe_466_anchor_regime_scan.py
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from math import log
 
