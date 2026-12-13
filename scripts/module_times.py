@@ -73,6 +73,30 @@ def _components(module: str) -> list[str]:
     return parts
 
 
+def canonical_module(module: str) -> str:
+    """One spelling per module, however its components were quoted.
+
+    A guillemet-quoted component with no dot or space is that component's
+    plain name (`«ArkLib».Foo` and `ArkLib.«Foo»` both name the module in
+    `ArkLib/Foo.lean`), matching `canonical_module_name` in the dependency
+    graph generator; a component containing a dot or space keeps its
+    quotes (`ArkLib.«Foo.Bar»` is `ArkLib/Foo.Bar.lean`, not the nested
+    `ArkLib.Foo.Bar`). Without this, the escaped-root caption failed the
+    prefix check in `is_module` and was dropped, while `ArkLib.«Foo»`
+    beside `ArkLib.Foo` kept two table entries for one source file and
+    double-counted its compile time in the total.
+    """
+    parts = []
+    for part in _components(module):
+        if len(part) > 1 and part.startswith("«") and part.endswith("»"):
+            inner = part[1:-1]
+            if inner and "." not in inner and not any(
+                    char.isspace() for char in inner):
+                part = inner
+        parts.append(part)
+    return ".".join(parts)
+
+
 def is_module(target: str) -> bool:
     # Facet-qualified captions (`Mod:c.o`, `Mod:dynlib`) are native work, not elaboration.
     quoted = False
@@ -122,7 +146,7 @@ def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
             match = TARGET_PATTERN.search(line)
             if not match:
                 continue
-            target = match.group(1).strip()
+            target = canonical_module(match.group(1).strip())
             if not is_module(target):
                 continue
             # Later logs are later rebuilds (CI passes the library log
@@ -192,10 +216,16 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
         return None
     modules = table.get("modules")
     if not isinstance(modules, dict) or not all(
-        isinstance(module, str) and is_module(module) and _valid_entry(entry)
+        isinstance(module, str) and is_module(canonical_module(module))
+        and _valid_entry(entry)
         for module, entry in modules.items()
     ):
         return None
+    # Collapse quoted/plain spellings of one module to a single entry, so
+    # a cached table carrying both does not double-count it in the total.
+    table["modules"] = {
+        canonical_module(module): entry for module, entry in modules.items()
+    }
     # The report indexes this field even when the cache predates it.
     table["commit"] = commit
     return table
@@ -208,8 +238,12 @@ def total_seconds(table: dict[str, Any]) -> float:
 def update_table(
     table: dict[str, Any], built: dict[str, dict[str, Any]], commit: str | None, root: pathlib.Path
 ) -> dict[str, Any]:
-    modules = dict(table["modules"])
-    modules.update(built)
+    modules = {
+        canonical_module(module): entry
+        for module, entry in table["modules"].items()
+    }
+    modules.update(
+        {canonical_module(module): entry for module, entry in built.items()})
     modules = {
         module: entry
         for module, entry in sorted(modules.items())
