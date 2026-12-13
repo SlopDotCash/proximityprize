@@ -166,6 +166,15 @@ def main() -> None:
     parser.add_argument('--output', type=Path, help='Write the full JSON inventory to this local path')
     args = parser.parse_args()
     if args.output:
+        # A Lean source outside the evidence roots is a plain, unlinked,
+        # regular file, so it passes the checks below and the JSON
+        # inventory would replace it. Refuse a .lean output (including
+        # through a differently named symlink), like the other kb
+        # report writers.
+        if '.lean' in (args.output.suffix.casefold(),
+                       args.output.resolve().suffix.casefold()):
+            raise SystemExit(
+                f'Refusing to write inventory over a Lean source: {args.output}')
         # The inventory retains the evidence tree; writing it over a
         # file inside that tree would destroy the evidence it lists.
         # A write through an unrelated hard link would also overwrite
