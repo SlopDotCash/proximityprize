@@ -7,6 +7,12 @@ countBelow3cap t l c = sum_{b3 <= min(c,t)} countBelow (t-b3) (l-3 b3).  Rows ar
 
 Usage: order3_capped_search.py RATE BUDGET MLO MHI WLO WHI CLIST
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) < 8):
+    _sys.exit("usage: order3_capped_search.py DEN BKEY MLO MHI WLO WHI CAPS")
+
 import sys, time
 import numpy as np
 from fo4core import n, BUDGETS, tsub, Prefix
