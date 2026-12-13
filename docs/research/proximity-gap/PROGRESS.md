@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate list floor at 350,941,825.**
+With $n=2^{30}$, any injective grid, prime $p\ge P_{\rm BLS}$
+and positive width, [the written proof](combined-7228.md) now
+covers 722,800,000 agreements. The [multiplicity-35 reduction](primary-7228.md)
+leaves 61 triples. Only five use that exact hit count in the final
+comparison. [Lower weight-eight degrees](eight-ranges.md),
+[weight nine](nine-ranges.md), [weight ten](ten-ranges.md) and
+[weights eleven through fifteen](higher-weights.md) have reusable
+bounds at 722 million. This is a gain of 200,000 errors in the
+written estimate. The full Lean proof remains open.
+
 **2026-12-12 · Half-rate MCA via a colon ideal.**
 The [degree-six argument](mca-colon-ideal.md) gives a linear
 bound on bad labels for every fixed agreement fraction above

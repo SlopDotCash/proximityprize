@@ -1,5 +1,16 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-12 · A proposed length rule fails the row test
+
+To extrapolate [the higher-weight calculation](higher-weights.md),
+try the formula $L_r(u)=\lceil r/(u+1)\rceil$. At $w=r=11$ and
+$u=4$ this asks for loss three. The weight-eleven row of length
+eleven is independent of the forced rows in the relaxed expansion
+with $V$-weights 9 through 11. The same test fails for proposed
+loss two at $u=7,8,9$. This refutes the direct span argument in
+the relaxed space. Using losses $2,1,1,1$ at these four positions
+gives the verified bands.
+
 ## 2026-12-12 · Two numerical failures at 723 million agreements
 
 At $(q,w,d)=(1,10,11)$ and grade 33, transferring the previous
