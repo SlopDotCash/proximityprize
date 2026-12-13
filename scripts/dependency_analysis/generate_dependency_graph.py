@@ -224,11 +224,11 @@ def parse_imports(file_path: str) -> List[str]:
     next_command = re.compile(
         r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|'
         r'opaque|abbrev|noncomputable|private|protected|instance|example|inductive|'
-        r'structure|class|mutual|variable|variables|universe|universes|prelude|module|'
+        r'structure|class|coinductive|mutual|variable|variables|universe|universes|prelude|module|'
         r'set_option|#|attribute|export|deriving|syntax|macro_rules|scoped|local|'
         r'notation3?|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|'
         r'initialize|builtin_initialize|unsafe|partial|nonrec|alias|'
-        r'declare_syntax_cat|simproc|seal|unseal|include|omit)\b)')
+        r'declare_syntax_cat|simproc|seal|unseal|include|omit|add_decl_doc)\b)')
     # One module name: plain or guillemet-quoted components joined by dots.
     module_token = re.compile(
         r"(?:«[^»]+»|[^\s.«»()\[\]{}:=;,]+)"
