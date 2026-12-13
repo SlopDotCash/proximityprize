@@ -11,6 +11,17 @@ forces larger minimum excesses at degrees 8, 12 and 15. With these
 lower endpoints the lighter factor fits three sections in every case.
 The count carries the full remaining population through the deletion.
 
+## 2026-12-12 · The common translate is too sparse
+
+The ordinary [sumset estimate](paley-geometric-sumsets.md)
+allows the entire contribution from equal exponent indices.
+For singleton parents, selecting one row and matching its
+column signs already gives weighted discrepancy at least
+$(H-1)/H^2$ for $2\le H\le(p-1)/2$. Consequently even the
+best general estimate for bounded weights cannot give a
+power saving after a loss of $H$ by this argument. This
+rules out that normalization step alone.
+
 ## 2026-12-12 · A proposed length rule fails the row test
 
 To extrapolate [the higher-weight calculation](higher-weights.md),

@@ -649,6 +649,28 @@ with simultaneous control over all allowed shifts. The same
 proof works for an array switched into the squares. Passing
 back to zero requires an extra property of the additive grid.
 
+### 90. Distinguish the same translate from the same progression
+
+Adding an independent power on each side makes the two
+progressions depend on one generator. A signed average over
+that generator could hide large adapted cuts. The
+[nonnegative four-factor average](paley-geometric-sumsets.md)
+handles those cuts. A simple root belonging to only one
+factor prevents the product from being a square. The count
+uses the orders of roots over the algebraic closure, so the
+argument includes short progressions and both singleton
+parents. A separate collision estimate handles the passage
+to ordinary sets. For the longest lengths the two-center
+and torus estimates meet the short-length argument.
+
+In the [rank-one shift problem](paley-progression-shifts.md#a-stronger-exponent-on-the-full-sets)
+the same four labels have another use. The cross-ratio
+eliminates the adaptive vertex factors and controls the
+mean number of close pairs in a column. Neither method
+bounds the term where two common additive translates
+cancel exactly. Its coefficient before merging repeated
+representations is $1/H$.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

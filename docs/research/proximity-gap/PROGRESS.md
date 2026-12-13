@@ -12,6 +12,18 @@ and 148 tensor comparisons. Lean checks the local determinant inequality
 and selected arithmetic. The geometry and production implication remain
 written.
 
+**2026-12-12 · Ordinary sums with one common geometric progression.**
+For any two fixed nonempty sets, [adding the first $H$ powers of
+the same generator of the squares](paley-geometric-sumsets.md)
+gives power cancellation for bounded vertex weights, simultaneously
+for all $H\ge p^\epsilon$ outside a power-small fraction of
+generators. The exceptional set can depend on the parents. A
+[direct four-label count](paley-progression-shifts.md#a-stronger-exponent-on-the-full-sets)
+also improves the nonzero rank-one shift estimate on the full
+sets to any exponent below $\min(\epsilon/2,1/10)$. These are
+written proofs. No cancellation on the original arbitrary
+unshifted rectangle follows.
+
 **2026-12-12 · One factor at 722 million agreements.**
 At half rate the [single-factor reduction](residual-synthesis.md)
 puts at least $146759943553630590310599705471681762236$ regular
