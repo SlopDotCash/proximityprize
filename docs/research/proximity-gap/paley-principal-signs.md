@@ -95,3 +95,19 @@ Interpolation gives $\mathbb E |Y|\ge(\mathbb E Y^2)^{3/2}/(\mathbb E Y^4)^{1/2}
 The selected sizes are in the indicated range with probability $1-o(1)$ by binomial concentration. Conditional on those sizes the two sets are independent uniform subsets. The average of a bounded real array has its original expectation and variance $O(1/s)$ by sampling first rows and then columns. Thus the desired average and size tests fail with probability $o(1)$ and removing those outcomes costs $o(p)$ in the expected count. Choose one remaining realization with at least $2^{-232}p$ successes and use $\sqrt{\binom m2\binom n2}\le 2s^2$. This proves the first two claims.
 
 Finally the positive mass is at least $2^{-332}\sqrt p$ while the total signed mass has absolute value at most $mn=o(\sqrt p)$ by counting. The negative mass must have comparable magnitude. For retained bias at least $\delta/2$, the [four-cycle lower bound](paley-active-pair-types.md#positive-spectral-contributions) gives the stated net score. There is no upper estimate here forcing that net score to be small.
+
+## The discriminant calculation in Lean
+
+[PaleyPairJacobi](../../../ArkLib/Research/ProximityGap/Frontier/PaleyPairJacobi.lean)
+proves the double character sum for $\Delta=(1+t-u)^2-4t$ equals
+$J(\chi,\nu)^2$ given the square-fibre formula for $\chi$ and
+$\nu\ne1$. The change of variables uses invertibility of two.
+The proof separately removes the constant and both linear terms
+by character orthogonality. The representation argument and the
+asymptotic selection of types are written results.
+
+[PaleyOrderedProducts](../../../ArkLib/Research/ProximityGap/Frontier/PaleyOrderedProducts.lean)
+derives the fibre formula for the actual quadratic character over every
+odd finite field. It counts ordered pairs with a prescribed product and
+complementary product, and proves the sum of the two Jacobi squares
+before passage to a real part.

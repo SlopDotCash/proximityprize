@@ -267,3 +267,32 @@ and the total population comparison.
 expands an actual bivariate coefficient times the four positive jet
 powers into the monomials indexed by these choices. The product formula
 keeps the four binomial factors in the coefficient field.
+
+## The regular case directly from the differential equation
+
+[QuadraticRegular](../../../ArkLib/Research/ProximityGap/Frontier/QuadraticRegular.lean)
+combines the coefficient expansion and the rank argument. Its theorem
+`interpolate_four_bands` uses a finite family, an injective grid of
+$2^{30}$ sites, a received word, and 723,145,000 marked hits on each
+message of degree at most $D=536870911$. The characteristic must preserve
+the integers from 1 to 14. The initial equation $G$ has total jet
+degree at most 16, derivative weight at most eight and last degree at
+least two. Its top coefficient has ordinate degree at least ten.
+At every grid point $a$ the parameter factor $X-a$ must not divide $G$.
+
+On each message require regularity and local orders witnessing the
+chosen degree band's tightness estimate. The witnesses can differ
+between messages sharing a site. Primitivity gives contact at most 24,
+so choosing the greatest true contact up to 24 dominates all those
+witnesses. The separant bounds the total of these greatest orders on
+each marked message. In particular the theorem no longer needs a
+supplied coefficient decomposition, common contact orders, a separate
+rank estimate or an assumed upper budget for the orders.
+
+The remaining numerical hypothesis `FourMargins` is a conjunction of
+four specified inequalities involving finite sums. The positive
+external replay is recorded above. The theorem constructs an auxiliary
+equation outside the multiples of $G$ after at most 14 exceptions, or
+bounds the family by 14 immediately. This result concerns one regular
+branch. It still requires the input tightness witnesses and the separate
+arithmetic and population arguments.

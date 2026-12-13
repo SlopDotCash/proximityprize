@@ -29,7 +29,10 @@ possibly identical translates of the same short progression.
 The theorem requires no additive structure of the parents.
 They must be fixed independently of the generator. The argument
 uses averaging over generators and does not prove the estimate
-for a prescribed generator.
+for a prescribed generator. For longer lengths the
+[matching-center formula](paley-translated-unions.md)
+works with adaptive parents and isolates the exact term
+that could prevent cancellation at a prescribed generator.
 
 There are two difficulties. A typical generator must work
 for weights chosen after it, so an average of the signed sum
@@ -62,7 +65,7 @@ For uniform independent indices consider
 $$
            P(X)=\prod_{a,b=0}^1(d+X^{i_a}-X^{j_b}).
 $$
-Except for probability $O(\log(2K)/K)$, this polynomial has
+Except for probability $O(1/K)$, this polynomial has
 a simple root belonging to just one factor. Roots may be
 taken in the algebraic closure. This estimate separates the
 loss from repeated indices from the square-root error in the
@@ -85,28 +88,23 @@ Since $x\ne0$, there are at most $\gcd(i,j)\le r/3$ such
 roots. All are double, since the nonzero roots of $F'$ are
 simple and $p$ is odd. Thus at least $r/3$ roots are simple.
 
-For a simple root $x$ of order $t$, each other factor
-contains at least one fresh index. Exposing the remaining
-indices, the required power of $x$ is fixed. The probability
-that any other factor shares the root is at most
-$3(1/t+1/K)$. If no simple root is private, the fraction of
-simple roots shared is one. We bound its expectation.
-Orders $t>r$ cost $O(1/K)$ on average since
-$\mathbb E(1/r)\le2/K$.
+Write $W$ for the $s\ge r/3$ simple roots. For each other
+factor fix one endpoint exponent and vary a fresh exponent $k$.
+Let $W_k$ be the subset of $W$ shared by this factor. For
+$k\ne l$ we have $|W_k\cap W_l|\le|k-l|$ since the common
+nonzero roots satisfy $x^{k-l}=1$. In any exponent interval
+of diameter at most $s/20$ there can be at most three choices
+with $|W_k|\ge s/3$. Otherwise the union of four of these
+subsets has size at least $4s/3-6s/20>s$ by inclusion-exclusion.
+Partitioning $[1,K]$ into $O(K/s)$ such intervals gives
+probability $O(1/s)$ of sharing a third of the roots.
 
-For $t\le r$ group $r$ into dyadic intervals $(R/2,R]$.
-Fix a root of unity $x$ of order $t\le R$. Among $i,j\le R$
-at most $R(1+R/t)\le2R^2/t$ pairs satisfy $F(x)=0$, by
-fixing $i$ and counting $j$ in one residue class. Each such
-pair contributes $O(1/(Rt))$ to the expected shared fraction
-from this root before division by $K^2$. There are at most
-$t$ roots of order $t$. The total after division is
-$$
- \ll \frac1{K^2}\sum_R\sum_{t\le R}
-                    t\,\frac{R^2}t\,\frac1{Rt}
- \ll \frac{\log(2K)}K.
-$$
-This proves the claim.
+If none is private, one of the three other factors must share
+at least a third. For the opposite corner condition on one
+of its fresh indices before varying the other one. A union
+bound and $\mathbb E(1/r)\le2/K$ give failure probability
+$O(1/K)$. This order cannot improve since $i_0=i_1$ alone
+makes every factor occur twice.
 
 For a successful tuple $P$ has degree at most $4K$ and is
 not a constant times a square. The
@@ -117,7 +115,7 @@ the monic statement. The failed tuples cost at most one each.
 Consequently, uniformly for every prescribed $d$,
 $$
         \mathbb E_g J_{g,d}^4
-        \ll p^{o(1)}(K^{-1}\log(2K)+K/\sqrt p).                            \tag{3}
+        \ll p^{o(1)}(K^{-1}+K/\sqrt p).                            \tag{3}
 $$
 This estimate has no union bound over $p$ different shifts.
 

@@ -64,6 +64,13 @@ degree. For the remaining equation a discriminant estimate controls
 the variance of the root counts. The production implication uses
 written geometry and exact rank calculations.
 
+The [quarter-rate split construction](quarter-split-anchor.md) extends
+the smaller failure bound to more fields. At half rate,
+[159 field intervals](mca-pole-intervals.md) refine the two uniform
+ceilings for intermediate field orders. An alternative proof using
+[balanced discriminant weights](mca-balanced-discriminant.md)
+gives a weaker first-failure floor of 342,376,625.
+
 The [two-chart comparison](mca-local-charts.md) adds 111,600 safe
 errors at half rate. The same determinant permits different local
 Taylor relations at different grid sites. Lean verifies selected
@@ -100,7 +107,8 @@ At quarter rate the [one-site interval](quarter-interval.md) extends
 the ceiling **792,723,456** up to a strict cutoff near
 $1.08116\cdot2^{255}$. These are written bounds with integer verifiers.
 
-At this BLS ceiling [one family of marked agreements](mca-characteristic.md)
+At the half-rate BLS ceiling of 520,091,245 errors,
+[one family of marked agreements](mca-characteristic.md)
 already forces both rows to be global codewords in any different
 characteristic, even with new labels. The [sharp small-family test](mca-forced-lift.md)
 also applies throughout the unresolved half-rate interval. These

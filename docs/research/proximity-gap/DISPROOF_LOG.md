@@ -25,6 +25,44 @@ block a support-by-support lift throughout the unresolved interval.
 This rules out a universal support-preserving transfer. It leaves
 open transferring existence alone, choosing different marks or using
 minimality at first failure.
+## 2026-12-13 · Independent witnesses avoid adding two cofactor costs
+
+At 722,394,512 agreements the two largest individual cofactor
+bounds sum to more than the required population. Subtracting
+both does not guarantee a common witness. [Testing each grade
+separately](focused-grades.md) gives a witness for each necessary
+condition on the same equation. The original signed rows for
+$(d,r)=(25,8),(26,6)$ at weight eleven also lose positivity.
+Doubling their support caps restores both strict comparisons.
+
+## 2026-12-13 · Small rank covers fail one agreement above the BLS example
+
+At 549,453,955 hits an [explicit binary family](binary-pole-rank.md)
+needs at least $2^{96}+1$ pieces of rank at most 21, even allowing
+8,388,607 hit deletions per row and a separate representation per
+piece. A second family forces full-support rank $2^{26}$, but one
+deletion can remove its private-site minor. These refute small
+uniform cover hypotheses. Neither list exceeds the BLS budget.
+
+## 2026-12-13 · Enough labels detect the chosen poles
+
+For any fixed $0<\beta<1/2$ and integer $d$ with $\beta d>1/2$,
+the [pole score](paley-sign-cell-limit.md) gives disjoint
+parents admitting no exact $d$-by-$d$ law at $n=2^km$ for
+$m=\lceil p^\beta\rceil$ and suitable $k$ of order $\log p$.
+Every sign-preserving restriction has score $k+o(1)$ while
+the parents have score $o(1)$. This rules out arbitrarily
+high moment transfer on one selection at a fixed exponent.
+
+## 2026-12-13 · Two-by-two sampling need not preserve the third moment
+
+In the [six-label example](paley-sign-cells.md#an-exact-finite-check)
+a change to the probability of a pair of transversals leaves
+all two-by-two inclusion masses unchanged. Each supported
+rectangle has two admissible sign-preserving inversions.
+The third raw moment of the edge sum changes by $-144/400$
+at 65537 and $240/400$ at 65539. The implied transfer to
+order three from order two alone is false.
 
 ## 2026-12-13 · Either fixed Taylor chart can miss a local test
 
@@ -37,6 +75,27 @@ on both inputs. The two choices concern the same determinant and can
 be selected locally. This countercheck rules out the fixed profile
 comparison only. It does not assert realizability of either numerical
 input by a global bad family. [Exact control](../../../scripts/probes/probe_mca_local_chart_checks.py)
+
+## 2026-12-13 · The ungraded order at weight eight loses degree 23
+
+Lowering the marking from 722500000 to 722400000 drops the
+previous degree-23 floor from 74367 to $-25633$. This refutes
+reuse of that row alone. The [graded replacement](eight-7224.md)
+caps $2t+x$ at 429000 and subtracts its actual maximum on the
+factor from the multiplier cap. The least floor over all nine
+grades is 107523. At weight twelve the
+[original grade](higher-7224.md) already excludes retained degree
+22, since it would require at least 72 and the upper bound is 70.
+
+## 2026-12-13 · Matching centers cannot be charged as distinct shifts
+
+The [translated union formula](paley-translated-unions.md)
+makes the residual at equal centers explicit. With a single
+identical center on each side the residual coefficient is one.
+Thus counting the exceptional generators uniformly over the
+parents, even down to a subpolynomial number near the square-root
+length for logarithmic cancellation, does not justify a uniform
+claim for a prescribed generator.
 
 ## 2026-12-12 · A uniform shift loses four weight-eleven rows
 
