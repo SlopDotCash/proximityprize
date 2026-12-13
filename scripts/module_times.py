@@ -278,10 +278,13 @@ def main() -> None:
         parser.error(f"module times root is not a directory: {args.root}")
 
     try:
-        # Do not truncate an input log or another file through a table alias.
-        if args.table.is_symlink() or (args.table.exists() and (
-                not args.table.is_file() or args.table.stat().st_nlink > 1
-                or any(args.table.samefile(log) for log in args.logs))):
+        # Do not truncate an input log or another file through a table alias,
+        # and never overwrite a Lean source with the JSON table: a source is
+        # a plain unlinked regular file, so it passes the alias checks.
+        if (args.table.suffix.casefold() == ".lean" or args.table.is_symlink()
+                or (args.table.exists() and (
+                    not args.table.is_file() or args.table.stat().st_nlink > 1
+                    or any(args.table.samefile(log) for log in args.logs)))):
             parser.error(f"module times table must be a separate regular file: {args.table}")
         table = load_table(args.table) or empty_table()
         built = parse_logs(args.logs)
