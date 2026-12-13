@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exclude all saturated complex μ32 layouts using parity, valuation and face ratios."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from array import array
 from collections import defaultdict
 from functools import lru_cache
