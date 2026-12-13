@@ -291,6 +291,8 @@ def in_conclusion_position(live: str, position: int) -> bool:
     example `True ∧ (P → True)` and `∀ (h : P), True` do not certify `P`. Nor
     do a disjunction, a sum or a relation mentioning `P`, such as `True ∨ P`,
     `True ⊕ P` or the tautology `P ↔ P`.
+    Nor does an occurrence under a head that is inhabited
+    without `P` (`Decidable P`, `Option P`, `List P`, `Array P`).
     """
     brackets = {"(": ")", "{": "}", "[": "]", "⦃": "⦄", "⟨": "⟩"}
     owner: list[int] = []
@@ -310,6 +312,12 @@ def in_conclusion_position(live: str, position: int) -> bool:
 
     group, anchor = owner[position], position
     while True:
+        if re.search(
+            r"(?<![\w'.])(?:_root_\.)?(?:Decidable|Option|List|Array)"
+            r"(?:\.\{[^}]*\})?\s*$",
+            live[:anchor],
+        ):
+            return False
         direct = [index for index, gid in enumerate(owner) if gid == group]
         if any(index > anchor and live.startswith("→", index) for index in direct):
             return False
