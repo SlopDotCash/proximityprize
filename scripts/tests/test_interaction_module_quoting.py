@@ -48,7 +48,7 @@ class InteractionModuleQuotingTests(unittest.TestCase):
                 path.write_text("theorem ok : True := trivial\n", encoding="utf-8")
             scopes = ["Extensions/Interaction", "Extensions/Interactive",
                       "Tests/Interactive", "ProofSystem/Sumcheck",
-                      "Extensions/ProofSystem/Batching", "Extensions/ProofSystem/Sumcheck",
+                      "ProofSystem/Batching", "Extensions/ProofSystem/Sumcheck",
                       "Tests/ProofSystem/Batching", "Tests/ProofSystem/Sumcheck"]
             triggers = WORKFLOW.read_text(encoding="utf-8").split("permissions:", 1)[0]
             for scope in scopes:
