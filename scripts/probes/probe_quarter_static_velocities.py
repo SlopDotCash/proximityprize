@@ -1,5 +1,10 @@
 """Degree accounting and finite controls for the ordered-triple velocity formula."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import permutations
 from math import prod
 
