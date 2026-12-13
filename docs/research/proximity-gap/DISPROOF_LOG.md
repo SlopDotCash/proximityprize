@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-13 · Small rank covers fail one agreement above the BLS example
+
+At 549,453,955 hits an [explicit binary family](binary-pole-rank.md)
+needs at least $2^{96}+1$ pieces of rank at most 21, even allowing
+8,388,607 hit deletions per row and a separate representation per
+piece. A second family forces full-support rank $2^{26}$, but one
+deletion can remove its private-site minor. These refute small
+uniform cover hypotheses. Neither list exceeds the BLS budget.
+
 ## 2026-12-13 · Either fixed Taylor chart can miss a local test
 
 In the [half-rate comparison](mca-local-charts.md#5-summing-the-estimates)
@@ -11,6 +20,26 @@ on both inputs. The two choices concern the same determinant and can
 be selected locally. This countercheck rules out the fixed profile
 comparison only. It does not assert realizability of either numerical
 input by a global bad family. [Exact control](../../../scripts/probes/probe_mca_local_chart_checks.py)
+
+## 2026-12-13 · The ungraded order at weight eight loses degree 23
+
+Lowering the marking from 722500000 to 722400000 drops the
+previous degree-23 floor from 74367 to $-25633$. This refutes
+reuse of that row alone. The [graded replacement](eight-7224.md)
+caps $2t+x$ at 429000 and subtracts its actual maximum on the
+factor from the multiplier cap. The least floor over all nine
+grades is 107523. At weight twelve the
+[original grade](higher-7224.md) already excludes retained degree
+22, since it would require at least 72 and the upper bound is 70.
+## 2026-12-13 · Matching centers cannot be charged as distinct shifts
+
+The [translated union formula](paley-translated-unions.md)
+makes the residual at equal centers explicit. With a single
+identical center on each side the residual coefficient is one.
+Thus counting the exceptional generators uniformly over the
+parents, even down to a subpolynomial number near the square-root
+length for logarithmic cancellation, does not justify a uniform
+claim for a prescribed generator.
 
 ## 2026-12-12 · A uniform shift loses four weight-eleven rows
 

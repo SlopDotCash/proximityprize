@@ -6,6 +6,7 @@ interleaving width, the budget $\lfloor p/2^{128}\rfloor$ holds
 through **351,244,024 errors**. The first failure is at least
 **351,244,025**, improving the [722500000 comparison](combined-7225.md)
 by 2200. This is a written bound with exact arithmetic checks.
+The [55-case calculation](combined-7224.md) gives a stronger bound.
 The exact threshold and end-to-end Lean verification remain open.
 
 Set $A=722497800$, $D=k-1$, $\gamma=A-D+4$, $A_0=722500000$ and

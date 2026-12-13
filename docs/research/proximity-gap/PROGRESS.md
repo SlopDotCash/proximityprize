@@ -3,8 +3,9 @@
 **2026-12-13 · A smaller marking and a second MCA comparison.**
 At length $2^{30}$, for every prime at least the BLS scalar prime,
 all injective grids and all positive widths, the [list comparison](transfer-7224978.md)
-gives a written first-failure floor of **351,244,025** by adjusting
-the marking on the 36 cases. An alternative
+gives a written first-failure floor of 351,244,025 by adjusting the
+marking on 36 cases. The [55-case proof](combined-7224.md) reaches
+351,341,825. An alternative
 [balanced discriminant calculation](mca-balanced-discriminant.md)
 gives 342,376,625 for MCA. The [two-chart bound](mca-local-charts.md)
 below is stronger. Lean checks the chord inequalities,
@@ -25,6 +26,37 @@ a common group structure forced by failure of this estimate at one fifth.
 Lean proves the [square and convolution identities](paley-principal-square.md)
 and the scaled collinear encoding. The incidence argument is written.
 The contribution of all remaining frequencies together is unresolved.
+
+**2026-12-13 · Affine dimension at the BLS half-rate construction.**
+[Weighted plane incidences and repeated Taylor sections](weighted-plane-lists.md)
+put every packed affine flat of dimension at most 24 under budget
+even at 549,441,955 hits. This includes the known over-budget example
+at 549,453,954, so its messages must span a larger space.
+[Two explicit sublists](binary-pole-rank.md) at 549,453,955 hits
+obstruct low-rank covers. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/BinarySupportRank.lean)
+proves the rank recursion and cover bound given the compatibility cap.
+The plane theorem, Hamming ball bounds and constructions are written.
+
+**2026-12-13 · Adaptive translated unions and exceptional generators.**
+For two multiplicative sets with small doubling of sizes at least
+$p^{3/8+\epsilon}$, the [matching-center formula](paley-translated-unions.md)
+gives the signed mean and bounded-weight discrepancy on arbitrary
+unions of translates up to a power error. For progressions of length
+at least $p^{1/2-\sigma}$, $0<\sigma<1/8$, at most
+$p^{(2+\tau)\sigma}$ generators need be excluded, uniformly
+over the translating sets, for each fixed $0<\tau\le1$.
+The [short progression count](paley-geometric-sumsets.md)
+also improves to the optimal $O(1/K)$ exceptional fraction
+of exponent quadruples. Written estimates with external inputs.
+
+**2026-12-13 · Half-rate first-failure floor of 351,341,825.**
+The [written proof at 722,400,000 agreements](combined-7224.md)
+works for any injective grid of length $2^{30}$, any prime at least
+the BLS scalar prime and any positive interleaving width.
+It bounds the regular population for each of the
+[55 remaining triples](primary-7224.md). The largest case
+has weight nine and degree 24. The improvement is 100,000
+errors. The exact threshold and full Lean formalization are open.
 
 **2026-12-13 · Half-rate Grand MCA with two Taylor charts.**
 The [two-chart determinant](mca-local-charts.md) raises the written
