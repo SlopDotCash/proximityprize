@@ -72,6 +72,7 @@ on the main branch. That geometric result is a written input.
 |---:|---:|---:|---:|---:|
 | 1 | 1 | $10^{12}$ | $2\cdot10^{24}$ | 0.000806 |
 | 1 | $10^6$ | $10^{10}$ | $2\cdot10^{26}$ | 0.081 |
+| 1 | $10^6$ | $10^7$ | $2\cdot10^{21}$ | 57 |
 | 1 | $10^{12}$ | $10^8$ | $2\cdot10^{28}$ | 8.054 |
 | 1 | $10^{18}$ | $10^6$ | $2\cdot10^{30}$ | 806 |
 | 2 | 1 | $10^{12}$ | $2\cdot10^{24}$ | 0.002148 |
@@ -179,6 +180,14 @@ In fact at most $65(2\cdot10^{26}+1)(10^{10}+1)-1$ labels can fail
 this test, by applying the same proof to that subfamily. The formulas
 remain fixed when taking the subfamily. The conclusion permits the
 extra formulas to depend on the entire family.
+
+The exception bound here can exceed four fifths of the budget.
+To control the proportion of labels, use the smaller rectangle with
+$b=10^7$ and $a=2\cdot10^{21}$. Now $n(d+57)$ in place of
+$n(d+0.081)$ guarantees **541586** escapes, with fewer than
+$65(2\cdot10^{21}+1)(10^7+1)<(B+1)/10^8$ possible exceptions.
+Here $B=\lfloor p/2^{128}\rfloor$. Thus the second guarantee holds
+for more than $99.999999\%$ of the labels at once.
 
 For $K=2$ suppose the first edge marks the $A$ hits. At the next
 level try one affine derivative prediction per site. If it succeeds

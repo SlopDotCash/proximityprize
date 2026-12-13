@@ -775,6 +775,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaRepeatedSums
 import ArkLib.Research.ProximityGap.Frontier.McaReversedFibers
 import ArkLib.Research.ProximityGap.Frontier.McaSamplingCapacity
 import ArkLib.Research.ProximityGap.Frontier.McaSecantList
+import ArkLib.Research.ProximityGap.Frontier.McaShiftRank
 import ArkLib.Research.ProximityGap.Frontier.McaSphericalCompression
 import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
 import ArkLib.Research.ProximityGap.Frontier.McaSurfaceSections
