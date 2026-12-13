@@ -74,12 +74,20 @@ def show_module_info(data, module_name: str) -> bool:
     # this module's dependencies are the sources of edges targeting it.
     # A duplicated edge is still one dependency (as the top list already
     # counts it); listing it twice inflated both counts in this view.
+    # A self-edge is not a dependency and an endpoint missing from
+    # `nodes` is not a module this graph knows (the top list already
+    # excludes both); listing either inflated the counts here.
+    node_ids = {node['id'] for node in data['nodes']}
     dependencies = sorted({edge['source'] for edge in data['edges']
-                           if edge['target'] == module_name})
+                           if edge['target'] == module_name
+                           and edge['source'] != module_name
+                           and edge['source'] in node_ids})
 
     # Find dependents (what imports this module)
     dependents = sorted({edge['target'] for edge in data['edges']
-                         if edge['source'] == module_name})
+                         if edge['source'] == module_name
+                         and edge['target'] != module_name
+                         and edge['target'] in node_ids})
 
     print(f"\nModule: {module_name}")
     print(f"Type: {module_node['type']}")
@@ -96,6 +104,7 @@ def show_category_summary(data, category: str) -> bool:
     """Show summary for a specific category."""
     category = normalize_module_name(category)
 
+    node_ids = {node['id'] for node in data['nodes']}
     modules = []
     for node in data['nodes']:
         # A category is a whole name component: `Data` must not also list
@@ -113,7 +122,9 @@ def show_category_summary(data, category: str) -> bool:
     for module in sorted(modules):
         # Count dependencies
         deps = len({edge['source'] for edge in data['edges']
-                    if edge['target'] == module})
+                    if edge['target'] == module
+                    and edge['source'] != module
+                    and edge['source'] in node_ids})
         print(f"  {module} ({deps} dependencies)")
     return True
 
@@ -170,7 +181,9 @@ def show_dependency_path(data, source: str, target: str) -> bool:
         for edge in data['edges']:
             if edge['target'] == current:
                 next_module = edge['source']
-                if next_module not in visited:
+                # A path may only run through modules the graph lists;
+                # an endpoint missing from `nodes` is a phantom hop.
+                if next_module in node_ids and next_module not in visited:
                     queue.append((next_module, path + [next_module]))
 
     print(f"No dependency path found from {source} to {target}")
