@@ -21,6 +21,11 @@ Saturated-regime data (p ~ n^{2.3}, pigeonhole-forced collisions): c ~ 0.06-0.33
 consistent with forced collisions only; the unsaturated zero is the structural signal.
 Run: python probe_466_g105_primitive_relation_suppression.py
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import random
 from collections import defaultdict
 
