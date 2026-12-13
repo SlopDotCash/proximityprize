@@ -162,7 +162,7 @@ _NAME = lean_lexer.NAME
 UNSAFE_DECL_RE = re.compile(
     _ID_START + r"unsafe" + _ID_END + r"\s+"
     r"(?:(?:public|protected|private|scoped|noncomputable|partial|nonrec|meta|local)\s+)*"
-    r"(?:theorem|lemma|def|abbrev|opaque|constant|axiom|instance|structure|inductive|class|example)\b"
+    r"(?:theorem|lemma|def|abbrev|opaque|constant|axiom|instance|structure|inductive|coinductive|class|example)\b"
 )
 
 _ID_FIRST_RE = re.compile("[" + ID_FIRST + "]")
@@ -1416,7 +1416,7 @@ _SCOPE_CMD_RE = re.compile(
 _TRUE_DECL_SCOPED_RE = re.compile(
     r"(?m)^[ \t]*(?:@\[[^\]]*\]\s*)*"
     r"((?:(?:public|private|protected|noncomputable|unsafe|partial|nonrec|meta)\s+)*)"
-    r"(?:def|abbrev|theorem|lemma|axiom|opaque|constant|structure|class|inductive|instance)"
+    r"(?:def|abbrev|theorem|lemma|axiom|opaque|constant|structure|class|inductive|coinductive|instance)"
     + _ID_END + r"\s*((?:" + _COMP + r"\.)*)(?:True|«True»)(?![" + ID_REST + r".])"
 )
 
