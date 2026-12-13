@@ -4,6 +4,11 @@ Class counts: P = C(n,e)/n (1 + eps), P_1 <= C(n-1,e-1)/n (1+eps), P_2 <= C(n-2,
 with |eps| <= n^2 2^{-n/2}: the Ramanujan-sum terms with d >= 2 are at most sum_{d>=2} phi(d) C(n/d, e/d)
 <= n C(n/2, floor(e/2)), and C(n/2, e/2)/C(n,e) <= 2^{-n/2} n.  For n >= 128 eps < 1e-15, so the
 main-term ratios below are exact to that accuracy; for n <= 1024 they agree with inv_r1_bound2.out."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction
 def ratio_terms(n, k, c):
     e = n - k - 1
