@@ -1365,7 +1365,23 @@ def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
     # Relocated classic production declarations and their providers retain the
     # same census status after canonical ownership moves to ArkLib. Research is
     # deliberately outside this historical production-residual census.
-    for f in sorted((root / "ArkLib").rglob("*.lean")):
+    files: list[Path] = []
+    visited: set[Path] = set()
+    for directory, dirnames, filenames in os.walk(
+            root / "ArkLib", followlinks=True):
+        resolved = Path(directory).resolve()
+        if resolved in visited:
+            dirnames[:] = []
+            continue
+        visited.add(resolved)
+        if Path(directory) == root / "ArkLib":
+            dirnames[:] = [name for name in dirnames
+                           if name not in ("Research", "Tests")]
+        dirnames.sort(
+            key=lambda name: (Path(directory, name).is_symlink(), name))
+        files.extend(Path(directory) / name for name in filenames
+                     if name.endswith(".lean"))
+    for f in sorted(files):
         if ".lake" in f.parts or f.relative_to(root).parts[:2] in {
             ("ArkLib", "Research"), ("ArkLib", "Tests"),
         }:
