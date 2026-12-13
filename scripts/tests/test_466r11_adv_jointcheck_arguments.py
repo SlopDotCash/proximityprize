@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PROBE = ROOT / "scripts/probes/probe_466r11_adv_jointcheck.py"
 
 
-class 466r11AdvJointcheckArguments(unittest.TestCase):
+class Test466r11AdvJointcheckArguments(unittest.TestCase):
     def run_probe(self, *args):
         return subprocess.run([sys.executable, str(PROBE), *args],
                               capture_output=True, text=True, timeout=300,
