@@ -1,14 +1,14 @@
 /-
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Chung Thai Nguyen, Yuxi Zheng, Michele Orrù
+Authors: Quang Dao, Chung Thai Nguyen, Yuxi Zheng, Michele Orrù, Devon Tuma
 
-Adapted from Verified-zkEVM/ArkLib PR #1687 (cab46ac194b14a7bba91b5be19d27f4fbce094e4).
+Adapted from Verified-zkEVM/ArkLib at e2e5f070c8d1b91d8c2c0521a22b3799dc527228.
 -/
 module
 
 public import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Codec
-public import ArkLib.Interactive.Transcript
+public import ArkLib.Interactive.Security.StateRestoration.Completion
 public import ArkLib.OracleReduction.NARG.FiatShamir.DuplexSponge.Defs
 
 /-!

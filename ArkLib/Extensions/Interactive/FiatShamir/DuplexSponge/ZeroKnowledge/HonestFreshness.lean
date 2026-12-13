@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chung Thai Nguyen, Yuxi Zheng, Michele Orrù
 
-Adapted from Verified-zkEVM/ArkLib PR #1688 (7f2f277e5484f62aa038cbfbc9fc4d2573c16c01).
+Adapted from Verified-zkEVM/ArkLib at e2e5f070c8d1b91d8c2c0521a22b3799dc527228.
 -/
 module
 

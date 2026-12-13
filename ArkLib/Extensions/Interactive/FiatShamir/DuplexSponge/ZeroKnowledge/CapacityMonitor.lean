@@ -3,9 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chung Thai Nguyen, Yuxi Zheng, Michele Orrù
 
-Adapted from Verified-zkEVM/ArkLib PR #1689 (3670004910a3ab9d036264c279e87633e77f07b3).
-
-Adapted from Verified-zkEVM/ArkLib PR #1688 (7f2f277e5484f62aa038cbfbc9fc4d2573c16c01).
+Adapted from Verified-zkEVM/ArkLib at e2e5f070c8d1b91d8c2c0521a22b3799dc527228.
 -/
 module
 
@@ -371,7 +369,7 @@ open OracleComp PermutationConditioning
 variable {S : Type} [Fintype S] [DecidableEq S] [SampleableType S]
 
 /-- Add the separate programmer-target history to a conditional permutation trace. -/
-def toHistory (trace : PermutationTrace.Trace S) (programmed : List (S × S)) :
+def toHistory (trace : RandomPermutation.Trace S) (programmed : List (S × S)) :
     CapacityMonitor.History S :=
   ⟨trace.edges, trace.compatible, programmed⟩
 

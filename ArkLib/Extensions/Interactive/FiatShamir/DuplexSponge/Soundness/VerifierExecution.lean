@@ -9,6 +9,8 @@ module
 
 public import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Compiler
 public import ArkLib.Interactive.NonInteractive.Security
+public import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Soundness.DirectVerifier
+public import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Soundness.HybridGames
 
 /-!
 # Native duplex-sponge verifier execution
@@ -27,57 +29,6 @@ open OracleComp OracleSpec Interaction PFunctor FreeM Interaction.TwoParty.Lens
 
 variable {ι StmtIn U : Type} {ambient : OracleSpec ι} [SpongeSize U] [SpongeUnit U]
   {δ : Nat} {protocol : ProtocolSpec}
-
-/-- Route hash and forward queries to the full duplex-sponge oracle. -/
-def forwardSpongeToFull :
-    QueryImpl (duplexSpongeForwardOracle StmtIn U) (OracleComp (duplexSpongeOracle StmtIn U)) where
-  toFun
-  | .inl stmt => query (spec := duplexSpongeOracle StmtIn U) (.inl stmt)
-  | .inr input => query (spec := duplexSpongeOracle StmtIn U) (.inr (.inl input))
-
-/-- The DSFS decision completes the proof path through the sponge and then runs the source
-decision. -/
-theorem duplexSpongeFiatShamir_verify_run_eq_completeFromStart {StmtOut : Type}
-    (V : Interactive.Verifier ambient protocol StmtIn StmtOut)
-    (codec : Codec protocol U) (stmt : StmtIn) (proof : Proof U δ protocol) :
-    let tr : Transcript (ProtocolSpec.narg (Proof U δ protocol)) := ⟨proof, ()⟩
-    ((Verifier.duplexSpongeFiatShamir V codec δ).verify stmt tr).run =
-      (liftComp (simulateQ forwardSpongeToFull
-          (completeFromStart protocol codec stmt proof.1 proof.2))
-          (ambient + duplexSpongeOracle StmtIn U) >>= fun x =>
-        liftComp (V.verify stmt x.1.1).run (ambient + duplexSpongeOracle StmtIn U)) := by
-  intro tr
-  simp only [Interactive.DuplexSponge.Verifier.duplexSpongeFiatShamir,
-    Interactive.Verifier.liftWorld,
-    Interactive.DuplexSponge.Verifier.duplexSpongeFiatShamirForward, OptionT.run_mk,
-    liftComp_bind]
-  congr 1
-  · simp only [liftComp_def, ← QueryImpl.simulateQ_compose]
-    congr 1
-    apply QueryImpl.ext
-    rintro (q | q)
-    · rfl
-    · rfl
-  · funext x
-    simp only [liftComp_def, ← QueryImpl.simulateQ_compose]
-    congr 1
-
-/-- The DSFS soundness program: choose a statement and proof, then run the compiled verifier.
-It returns the statement with the accepted output, or `none` on rejection. -/
-def dsfsSoundnessCore {δ : Nat} {protocol : ProtocolSpec} {StmtOut : Type}
-    {ProverOut : Transcript (ProtocolSpec.narg (Proof U δ protocol)) → Type}
-    (V : Interactive.Verifier ambient protocol StmtIn StmtOut)
-    (codec : Codec protocol U)
-    (adv : AdaptiveProver (ambient + duplexSpongeOracle StmtIn U) StmtIn
-      (ProtocolSpec.narg (Proof U δ protocol)) ProverOut) :
-    OracleComp (unifSpec + (ambient + duplexSpongeOracle StmtIn U))
-      (Option (StmtIn × StmtOut)) := do
-  let (stmt, ⟨proof, _⟩) ← adv.nargProgram
-  let tr : Transcript (ProtocolSpec.narg (Proof U δ protocol)) := ⟨proof, ()⟩
-  let verdict ← liftComp
-    ((Interactive.DuplexSponge.Verifier.duplexSpongeFiatShamir V codec δ).verify stmt tr).run
-    (unifSpec + (ambient + duplexSpongeOracle StmtIn U))
-  pure (verdict.map (stmt, ·))
 
 variable {StmtOut : Type}
 

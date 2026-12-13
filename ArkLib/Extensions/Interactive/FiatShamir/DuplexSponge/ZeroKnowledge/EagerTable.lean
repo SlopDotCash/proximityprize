@@ -3,7 +3,7 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chung Thai Nguyen, Yuxi Zheng, Michele Orrù
 
-Adapted from Verified-zkEVM/ArkLib PR #1688 (7f2f277e5484f62aa038cbfbc9fc4d2573c16c01).
+Adapted from Verified-zkEVM/ArkLib at e2e5f070c8d1b91d8c2c0521a22b3799dc527228.
 -/
 module
 
@@ -145,7 +145,7 @@ uniform auxiliary draws. The log retains both kinds of observations for table re
 private theorem mixedJointLaw {β : Type}
     (auxImpl : QueryImpl aux ProbComp)
     (program : OracleComp (Source (aux := aux) (S := S)) β)
-    (trace : PermutationTrace.Trace S) :
+    (trace : RandomPermutation.Trace S) :
     (letI : MeasurableSpace
       (((β × QueryLog (Source (aux := aux) (S := S))) ×
         List (S × S)) × Equiv.Perm S) := ⊤;
@@ -177,7 +177,7 @@ def answers [SampleableType S] (auxImpl : QueryImpl aux ProbComp) (p : Equiv.Per
     QueryImpl (EagerTable.Source (aux := aux) (S := S)) ProbComp where
   toFun
   | .inl q => auxImpl q
-  | .inr (.inl q) => pure (PermutationTrace.reply p q)
+  | .inr (.inl q) => pure (permutationOracleImpl p q)
   | .inr (.inr _) => $ᵗ S
 
 /-- Append a chronological log fragment to the two tables. -/
@@ -227,7 +227,7 @@ private theorem eagerHybrid_table_from_log {β : Type}
           | inl q =>
               cases q <;>
                 simp [Endpoints.withAuxTotal, Endpoints.eagerHybridImpl, answers,
-                  EagerTable.tablesFromLog_normal, appendTables_normal, PermutationTrace.reply]
+                  EagerTable.tablesFromLog_normal, appendTables_normal]
           | inr x =>
               simp [Endpoints.withAuxTotal, Endpoints.eagerHybridImpl, answers,
                 EagerTable.tablesFromLog_program, appendTables_program]
@@ -254,8 +254,8 @@ def eagerMixed (auxImpl : QueryImpl aux ProbComp) (p : Equiv.Perm S) :
   toFun
   | .inl q => StateT.mk fun trace => (fun a => (a, trace)) <$> auxImpl q
   | .inr (.inl q) => StateT.mk fun trace =>
-      pure (PermutationTrace.reply p q,
-        RandomPermutation.edge q (PermutationTrace.reply p q) :: trace)
+      pure (permutationOracleImpl p q,
+        RandomPermutation.edge q (permutationOracleImpl p q) :: trace)
   | .inr (.inr _) => StateT.mk fun trace =>
       (fun y => (y, trace)) <$> ($ᵗ S)
 
@@ -275,7 +275,6 @@ private theorem eager_route (auxImpl : QueryImpl aux ProbComp) (p : Equiv.Perm S
     rcases q with q | q | q <;>
       simp [eagerMixed, EagerTable.traceRoute,
         EagerTable.traceAuxImpl, PermutationTrace.eagerImplWith]
-    cases q <;> rfl
   exact congrArg (StateT.run · trace) h
 
 private theorem eager_erase (auxImpl : QueryImpl aux ProbComp) (p : Equiv.Perm S)
@@ -364,7 +363,7 @@ theorem hybrid_table_eq_lazy (auxImpl : QueryImpl aux ProbComp)
     _ = 𝒟[($ᵗ (Equiv.Perm S)) >>= fun p =>
         (simulateQ (Endpoints.withAuxTotal auxImpl (Endpoints.eagerHybridImpl p)) program).run
           Endpoints.emptyTables] := by
-        have hu := PermutationTrace.uniformExtensions_empty_bind
+        have hu := RandomPermutation.uniformExtensions_empty_bind
           (α := S)
           (ht := by simpa only [PermutationTrace.emptyTrace] using
             (PermutationTrace.emptyTrace (α := S)).compatible)
