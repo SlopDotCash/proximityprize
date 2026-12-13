@@ -643,7 +643,7 @@ def own_entries(binders: str) -> list[dict]:
 # do not match.
 BARE_EQUAL_RE = re.compile(r"(?<![=:])=(?![=>])")
 COMPARISON_RE = re.compile(r"(?<=\s)[<>≤≥](?=\s)")
-PROPOSITION_MARKERS = ("≠", "∈", "∉", "↔", "∨", "∧")
+PROPOSITION_MARKERS = ("≠", "∈", "∉", "⊆", "⊂", "⊇", "⊃", "↔", "∨", "∧")
 
 
 def is_proposition_shaped(typ: str) -> bool:
