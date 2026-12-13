@@ -1,5 +1,10 @@
 """Half-rate mixed moments of arbitrary order. See higher-anchor-moments.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from functools import cache
 from math import log2
