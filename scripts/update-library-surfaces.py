@@ -156,10 +156,13 @@ def main(argv: Sequence[str] = ()) -> int:
     if not isinstance(files, list) or not files or not all(
             isinstance(path, str) and path.startswith("ArkLib/") and path.endswith(".lean")
             and Path(path).as_posix() == path and ".." not in Path(path).parts
-            and not specialized_path(path) for path in files) \
-            or len(set(files)) != len(files):
+            and not specialized_path(path) and path not in EXCLUDED
+            for path in files) or len(set(files)) != len(files):
         # A bare string here was iterated character by character and
-        # reported as dozens of missing one-letter canonical files.
+        # reported as dozens of missing one-letter canonical files. The
+        # performance-excluded source is refused the same way as the
+        # specialized ones: listing it as canonical would import it into
+        # ArkLib.lean, defeating the exclusion no surface may import.
         raise SystemExit(
             "scripts/arklib-upstream.json must hold a non-empty \"files\" "
             "list of distinct canonical ArkLib source paths")
