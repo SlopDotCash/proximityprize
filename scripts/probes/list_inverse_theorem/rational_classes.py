@@ -2,9 +2,10 @@
 """Rational-type lists on mu_s: classes of t-subsets S by (bottom a, top b) coefficients of Z_S,
 a + b = r + 1, r = t - k.  For the best class of each type, build the centre w = W~/X^a and compute
 its exact list (all codewords, all agreement sizes >= t)."""
-import sys
+import os, sys
 from itertools import combinations
 from collections import Counter
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'structured_list_profile'))
 from smallq import Field, P1, word_list_fast
 
 def key_of(F, Z, a, b, t):
