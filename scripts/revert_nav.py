@@ -73,12 +73,13 @@ class _NavSpans(HTMLParser):
                 self._nav_depth += 1
 
     def handle_startendtag(self, tag, attrs):
-        # A self-closing nav div is a complete (empty) block; other
-        # self-closing tags inside a block do not change its depth.
-        if (tag == "div" and self._nav_start is None
-                and _attributes(attrs).get("id") == "arklib-global-nav"):
-            start = self._offset()
-            self.spans.append((start, start + len(self.get_starttag_text())))
+        # HTML ignores the self-closing flag on a div: <div/> opens a
+        # div in the browser, so it starts (or nests inside) a nav
+        # block exactly like <div>, and only a later </div> closes it.
+        # Treating it as a complete empty block removed the nav only
+        # up to the first </div> and left the rest behind on success.
+        if tag == "div":
+            self.handle_starttag(tag, attrs)
         elif tag == "link":
             self.handle_starttag(tag, attrs)
 
