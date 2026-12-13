@@ -1,5 +1,11 @@
 """Exact normalized-fibre complement estimates at the second named prime."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from probe_weighted_hodge_windows import N, monomial_surplus
 
 # (rate denominator, safe errors, first interpolant, second interpolant)
