@@ -1,5 +1,10 @@
 """Joint message and locator dimensions. See shared-locator-rank.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, combinations_with_replacement, product
 from math import comb, prod
 
