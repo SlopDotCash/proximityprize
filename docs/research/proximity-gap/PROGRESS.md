@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Half-rate MCA fails by 369,098,752 errors on the second prime.**
+[Six degree-seven pairs](septic-half-mca.md) give 2,164,260,867 bad
+scalars, beating the budget by 16,777,219. This lowers the previous
+ceiling by 11,184,811 errors. The construction works on every smooth
+coset at every positive width. The [determinant bound](septic-substitutions.md)
+proves optimality for power substitutions and rational affine transforms
+of this particular sextuple. Both proofs are written, with exact checks.
+The unrestricted first failure is still open.
+
 **2026-12-12 · Simultaneous list and MCA thresholds on 128 sites.**
 [Counting shared circuits](shared-circuit-price.md) bounds the number
 of bad scalars on any injective grid. A circuit fitting the direction

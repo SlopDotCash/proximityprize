@@ -185,7 +185,7 @@ The table gives **first failing integer error counts** at length $2^{30}$ and to
 
 | Rate | First prime MCA | Second prime MCA | First prime list | Second prime list |
 |---|---:|---:|---:|---:|
-| $1/2$ | 268,435,457–313,174,699 | 314,030,001–380,283,563 | 319,373,769–494,925,579 | 321,048,806–494,927,053 |
+| $1/2$ | 268,435,457–313,174,699 | 314,030,001–369,098,752 | 319,373,769–494,925,579 | 321,048,806–494,927,053 |
 | $1/4$ | 447,392,428–480,946,859 | 535,950,001–553,648,128 | 540,186,852–763,363,329 | 549,755,814–771,741,023 |
 | $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 707,327,427–918,552,552 | 709,206,475–918,552,569 |
 | $1/16$ | **536,870,912** | **715,827,882** | 819,801,883–989,855,731 | 820,050,001–989,855,740 |
@@ -205,8 +205,16 @@ one factor](mca-factor-quotient.md) and [the negative curve test](mca-nef-altern
 raise the written half-rate lower bound to 314,030,001.
 The integer replay covers 367 intervals. The geometric proof remains external to Lean.
 
-[Two rank drops](mca-two-rank-drops.md) lower the second-prime half- and
-quarter-rate MCA ceilings by one error apiece. Both proofs use the
+At half rate [six vector septics](septic-half-mca.md) give
+2,164,260,867 bad scalars at 369,098,752 errors on the second prime.
+An [optimality calculation](septic-substitutions.md) covers rational
+affine transforms of these six pairs after any power substitution,
+with a free choice of receiver. The construction and the exclusion
+have written proofs and exact checks. Other families remain possible.
+
+The earlier [two rank drops](mca-two-rank-drops.md) improved the
+second-prime half- and quarter-rate MCA ceilings by one error apiece.
+Both proofs use the
 last available polynomial degree to obtain two extra incidences.
 Lean checks the collision estimates and the union arithmetic. The
 full construction and proof of nonjointness remain external.
