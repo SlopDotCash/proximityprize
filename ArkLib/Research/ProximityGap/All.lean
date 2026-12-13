@@ -578,6 +578,7 @@ import ArkLib.Research.ProximityGap.Frontier.FloorResonanceEnergyBridge
 import ArkLib.Research.ProximityGap.Frontier.FloorResonanceLowerBound
 import ArkLib.Research.ProximityGap.Frontier.FoldedRadialMCA
 import ArkLib.Research.ProximityGap.Frontier.FoldedSourceFiber
+import ArkLib.Research.ProximityGap.Frontier.ForwardExpand
 import ArkLib.Research.ProximityGap.Frontier.ForwardPicks
 import ArkLib.Research.ProximityGap.Frontier.ForwardSum
 import ArkLib.Research.ProximityGap.Frontier.FourBudgetProjection
@@ -849,6 +850,8 @@ import ArkLib.Research.ProximityGap.Frontier.McaHilbertCuts
 import ArkLib.Research.ProximityGap.Frontier.McaInfinityDeterminant
 import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
 import ArkLib.Research.ProximityGap.Frontier.McaPacketProjection
+import ArkLib.Research.ProximityGap.Frontier.McaPairedRemoval
+import ArkLib.Research.ProximityGap.Frontier.McaPairedRemovalPrice
 import ArkLib.Research.ProximityGap.Frontier.McaPoleFailure
 import ArkLib.Research.ProximityGap.Frontier.McaPoleMass
 import ArkLib.Research.ProximityGap.Frontier.McaPolePatterns
@@ -934,6 +937,7 @@ import ArkLib.Research.ProximityGap.Frontier.OddSmoothPrimeThreshold
 import ArkLib.Research.ProximityGap.Frontier.OneErasureDimensionDrop
 import ArkLib.Research.ProximityGap.Frontier.OnePunctureCubicThreshold
 import ArkLib.Research.ProximityGap.Frontier.OnePunctureRetention
+import ArkLib.Research.ProximityGap.Frontier.OneSupportBelow
 import ArkLib.Research.ProximityGap.Frontier.OptimalOverlapPacking
 import ArkLib.Research.ProximityGap.Frontier.OptimizedSupFromNonprincipalWick
 import ArkLib.Research.ProximityGap.Frontier.OptimizedSupFromWraparound
@@ -965,6 +969,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaddedDeepMca
 import ArkLib.Research.ProximityGap.Frontier.PaddedPowerSpecialization
 import ArkLib.Research.ProximityGap.Frontier.PairedSignatureBalance
 import ArkLib.Research.ProximityGap.Frontier.PaleyAbsoluteSlice
+import ArkLib.Research.ProximityGap.Frontier.PaleyActiveTypes
 import ArkLib.Research.ProximityGap.Frontier.PaleyAdaptiveTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineCollisions
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineEnergy
@@ -1119,6 +1124,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyShiftListRecovery
 import ArkLib.Research.ProximityGap.Frontier.PaleyShiftMultiplicityBudget
 import ArkLib.Research.ProximityGap.Frontier.PaleyShiftRank
 import ArkLib.Research.ProximityGap.Frontier.PaleyShiftedEnergy
+import ArkLib.Research.ProximityGap.Frontier.PaleySignedDeficit
 import ArkLib.Research.ProximityGap.Frontier.PaleySignedFactorization
 import ArkLib.Research.ProximityGap.Frontier.PaleySignedFiber
 import ArkLib.Research.ProximityGap.Frontier.PaleySignedHankelDegree

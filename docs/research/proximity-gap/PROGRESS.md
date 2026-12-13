@@ -1,5 +1,29 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Sharing an equation raises the MCA floor by one.**
+[Paired factor removal](mca-paired-removal.md) covers 342,275,873
+errors at half rate and length $2^{30}$ on any injective prime-field
+grid, at or above the BLS scalar prime and every positive width.
+The written first-failure floor is **342,275,874**. Lean checks the
+factor split and the four conditional cost bounds. Twelve signed
+tests and the other arithmetic checks pass in the replay.
+
+**2026-12-12 · One list support at 723 million agreements.**
+[One interpolation support](one-support-below.md) handles 55 degree
+triples. A single paired calculation now suffices to bring the
+worst-case charge down from $1.4536\cdot10^{38}$ to
+$1.1226\cdot10^{38}$. The [newer list bound](combined-7228.md) uses a different primary
+argument. Lean checks the three margin comparisons from the moment and loss inputs.
+
+**2026-12-12 · Paley fourth trace and projective representations.**
+[Retaining the signed deficit](paley-signed-deficit.md) lowers the
+limiting fourth trace to at most 0.613995 for $\liminf mn/p\ge1$
+with both sizes diverging. For $2mn\le p$ a hypothetical strongly
+biased rectangle must involve [many distinct representations](paley-active-pair-types.md)
+in its four-cycle sum. [Restricting the sets](paley-principal-signs.md)
+exhibits many positive and negative terms at once. Estimating the
+remaining signed sum is still necessary.
+
 **2026-12-12 · Half-rate list floor at 350,941,825.**
 With $n=2^{30}$, any injective grid, prime $p\ge P_{\rm BLS}$
 and positive width, [the written proof](combined-7228.md) now

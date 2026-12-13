@@ -18,11 +18,13 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 342,275,873 | 520,093,677 | 520,093,638 |
+| 1/2 | 342,275,874 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,098,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,506,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 859,957,825 | 1,000,341,505 | 1,000,341,505 |
 
+[Dividing the replacement by the surviving factor](mca-paired-removal.md)
+adds another safe error, including the cost of common zeros.
 The [fourth cap on the graph](mca-four-caps.md) adds one more safe
 error by accounting separately for the case with one remaining factor.
 The [reciprocal jet calculation](mca-infinity-determinant.md) adds six
