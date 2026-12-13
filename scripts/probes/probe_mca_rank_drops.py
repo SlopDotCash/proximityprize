@@ -4,6 +4,11 @@ No finite-field sampling. All inequalities signaled by nz survive reduction
 to any characteristic above the largest computed absolute norm.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import combinations
 from math import comb, gcd
