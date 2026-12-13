@@ -9,6 +9,11 @@ counterexamples by short three-term relations. None of the finite checks
 addresses an unspecified absolute constant.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations_with_replacement
