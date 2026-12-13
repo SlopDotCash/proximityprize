@@ -6,7 +6,39 @@ The [human-review manuscript](support-rank-thresholds.tex) proves the two rank c
 
 The sponsor gives the field and smooth evaluation domain as inputs. The two designated length-$2^{30}$ primes below are repository benchmarks. The finite formula covers them, while their concrete threshold values measure how much the proof says about cryptographic parameters without running the full search.
 
+### Two simultaneous threshold intervals at length 128
+
+The [shared-circuit count](shared-circuit-price.md) charges every
+circuit in each selected witness. This improves the universal
+detecting-circuit bound at more than $k+1$ hits. For every smooth
+128-site coset and every positive width, the two field intervals in
+the note give all four list and MCA cutoffs. At
+$17237\cdot2^{227}+1$ and $8943\cdot2^{233}+1$, respectively, the
+half-rate list first failures are 63 and 64 errors and the half-rate
+MCA first failures are 62 and 63. In both cases the other three list
+first failures are 97, 113 and 121 errors. The other MCA rates are
+safe through radius one. The [concrete fields and domains](../../../ArkLib/Research/ProximityGap/Frontier/SharedCircuitPrimes.lean)
+have separate primality and order certificates.
+
 ### Exact small-budget results
+
+At dimension two, [successive pair deletion](affine-pair-deletion.md)
+determines the exact smooth MCA threshold through budget 47 at length
+16 and through budget 99 at length 32. At the latter length the
+maximum at 20 errors is 53 when the field size exceeds 4,950. A
+three-family construction attains it on the subgroup.
+
+On sixteen sites in characteristic zero or above $2^{80}$, the
+[six-hit census](six-hit-census.md) gives exactly 21 cubics at ten
+errors, completing the quarter-rate list table at tolerance $2^{-128}$.
+Over those finite fields, budgets 8 through 20 first fail at ten
+errors and budgets 21 through 272 at eleven. Lean verifies the lower
+witness, which also works in small characteristic. The upper bound
+uses an exhaustive calculation.
+
+The [sixteen-site calculator](../../../scripts/probes/probe_sixteen_list_thresholds.py)
+combines the four exact list tables for prime fields at the prize
+tolerance. Use the integer budget $B=\lfloor q/2^{128}\rfloor$.
 
 At half rate for $n=4h$ with $h=3l+2$ and $l\ge4$, a [single zero of the syndrome section](apolar-degree-one.md) rules out an extra bad scalar at $h-1$ errors. This gives the exact first failure $\min(B,h)$ through budget $2h+1$ on any injective domain. The written argument covers every odd exponent $n=2^{2s+1}$ from $2^7$ onward. At $2^{30}$ the analogous section has no zero in the outstanding predecessor case.
 
@@ -141,7 +173,16 @@ The table gives **first failing integer error counts** at length $2^{30}$ and to
 | $1/2$ | 268,435,457–313,174,699 | 314,030,001–380,283,563 | 319,373,769–494,925,579 | 321,048,806–494,927,053 |
 | $1/4$ | 447,392,428–480,946,859 | 535,950,001–553,648,128 | 540,186,852–763,363,329 | 549,755,814–771,741,023 |
 | $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 707,327,427–918,552,552 | 709,206,475–918,552,569 |
-| $1/16$ | **536,870,912** | **715,827,882** | 819,801,883–989,855,734 | 820,050,001–989,855,741 |
+| $1/16$ | **536,870,912** | **715,827,882** | 819,801,883–989,855,731 | 820,050,001–989,855,740 |
+
+At rate $1/16$, [eight pairs of adjacent anchors](adjacent-anchors.md)
+give 1,089,949,296 messages at 989,855,731 errors for the first prime and
+2,209,948,679 messages at 989,855,740 errors for the second. Each row
+uses a single centre. Two counts of each union agree. Lean verifies
+the field identities and the lift from an integer census. The enumeration
+is external to the kernel. The gains are [optimal within the specified
+finite dictionary](adjacent-anchor-limits.md). The global safety
+endpoints remain separate.
 
 At the second prime [multiple ordinary orders](mca-half-layers.md),
 [two slope equations](mca-mixed-slopes.md), [interpolation modulo

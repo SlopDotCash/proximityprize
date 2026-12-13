@@ -1,5 +1,58 @@
 # Proximity Prize research progress
 
+**2026-12-12 · Simultaneous list and MCA thresholds on 128 sites.**
+[Counting shared circuits](shared-circuit-price.md) bounds the number
+of bad scalars on any injective grid. A circuit fitting the direction
+belongs to at most $n-t+1$ witnesses at $t$ hits. A second bound
+rounds the population separately at each $k$-set. This enlarges two
+budget intervals where all eight first failures or all-safe outcomes
+can be determined on one smooth grid. At the 242-bit example the
+half-rate list and MCA crossings are 63 and 62 errors. At the 247-bit
+example they are 64 and 63. The other list crossings are 97, 113 and
+121, with all three remaining MCA rates safe through radius one.
+The two primes were chosen strictly below the previous packing tests.
+
+**2026-12-12 · Exact MCA counts for affine messages.**
+At lengths 16 and 32, [successive pair deletion](affine-pair-deletion.md)
+and explicit examples give exact first failures for budgets through
+47 and 99, respectively, on every smooth coset at the prize tolerance.
+At length 32 and twenty errors the maximum is 53 for fields of size
+above 4,950. This case uses three families related by rotation.
+Lean checks the pair recurrence, its application to the scalar bad
+set, the numerical upper tests and a separate exclusion of 54 labels
+in the rotation case. The general lower constructions are written.
+
+**2026-12-12 · Exactly 21 six-hit cubics on sixteen sites.**
+The [three-deletion census](six-hit-census.md) closes the interval from
+21 to 43. Complementary minors and two short rows per six-set give
+the exact maximum in characteristic zero or above $2^{80}$. This
+completes the quarter-rate list boundary at this length at tolerance
+$2^{-128}$ in that range. Lean checks
+the 21-word witness in every admissible characteristic, the deletion
+steps and the minimum size of the final union. The upper search and
+the characteristic transfer remain external.
+
+**2026-12-12 · Earlier list failures on both named primes.**
+At rate $1/16$, [eight pairs of adjacent anchors](adjacent-anchors.md)
+give 1,089,949,296 messages at 989,855,731 errors and 2,209,948,679
+at 989,855,740 errors. This lowers the first-prime ceiling by three
+errors and the second by one. Greedy coverage and a separate
+multiplicity count agree for both selections. Lean checks the signed
+labels and the lift from an integer census at every positive width.
+The enumeration is external. The gains are also
+[optimal in the larger dictionary](adjacent-anchor-limits.md) when
+arbitrary mixtures of allocated hits are permitted.
+
+**2026-12-12 · Bounds near capacity for arbitrary centres.**
+For $p>2^{n/4}$ the [locator argument](dyadic-locator-jets.tex)
+saves a factor $2^{\Omega(n^{1/7})}$ over the support count for lists
+at $k+2$ agreements and $2^{\Omega(n^{1/10})}$ for MCA at $k+3$.
+An alternative uses the degree of the primitive root over the prime field.
+The proofs give adjacent crossings on specified budget intervals.
+Lean checks the Wronskian estimates from their algebraic inputs.
+The global argument remains written and does not narrow the named
+length-$2^{30}$ intervals in the table.
+
 **2026-12-12 · Half-rate list floor at 350,691,825.**
 For every injective grid of size $2^{30}$, prime $p\ge P_{\rm BLS}$
 and positive interleaving width, [the written proof](combined-w-half.md)
