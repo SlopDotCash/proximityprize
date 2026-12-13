@@ -57,6 +57,13 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | 1/8 | 751,506,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 859,957,825 | 1,000,341,505 | 1,000,341,505 |
 
+The [quarter-rate split construction](quarter-split-anchor.md) extends
+the smaller failure bound to more fields. At half rate,
+[159 field intervals](mca-pole-intervals.md) refine the two uniform
+ceilings for intermediate field orders. An alternative proof using
+[balanced discriminant weights](mca-balanced-discriminant.md)
+gives a weaker first-failure floor of 342,376,625.
+
 The [two-chart comparison](mca-local-charts.md) adds 111,600 safe
 errors at half rate. The same determinant permits different local
 Taylor relations at different grid sites. Lean verifies selected

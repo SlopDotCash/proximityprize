@@ -689,6 +689,22 @@ kernel. An upper bound on the original mean would require
 a larger increment or a separate arithmetic obstruction.
 The guaranteed increment vanishes at a monochromatic rectangle.
 
+### 92. Separate matching centers and count prime strides
+
+The [translated union formula](paley-translated-unions.md)
+uses a line incidence bound to control duplicate representations
+for small translating sets. Once a translating set exceeds
+$p^{1/8}$, a subset of that size already pushes one of the
+unions above the square-root threshold. The only terms that
+remain come from matching centers.
+
+For a square progression, one bad generator would force many
+large windows at prime strides. Reduced rational slopes make
+the corresponding pairs of field parameters distinct even
+across generators. The existing torus moment thus bounds
+the number of bad generators in absolute terms. It still
+allows exceptional generators.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.
