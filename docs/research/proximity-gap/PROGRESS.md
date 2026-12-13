@@ -1,5 +1,32 @@
 # Proximity Prize research progress
 
+**2026-12-13 · A smaller marking and a second MCA comparison.**
+At length $2^{30}$, for every prime at least the BLS scalar prime,
+all injective grids and all positive widths, the [list comparison](transfer-7224978.md)
+gives a written first-failure floor of 351,244,025 by adjusting the
+marking on 36 cases. The [55-case proof](combined-7224.md) reaches
+351,341,825. An alternative
+[balanced discriminant calculation](mca-balanced-discriminant.md)
+gives 342,376,625 for MCA. The [two-chart bound](mca-local-charts.md)
+below is stronger. Lean checks the chord inequalities,
+population comparisons and [268 ladder charges](large-722.md).
+The full geometric arguments and exact thresholds remain open in Lean.
+The [split quarter-rate construction](quarter-split-anchor.md) and
+[half-rate field intervals](mca-pole-intervals.md) refine failure
+bounds on parts of the field range.
+
+**2026-12-13 · Selected character sums on the original Paley rectangle.**
+The [six-site estimate](paley-six-site-spectrum.md) and
+[convolution of the row scalings](paley-scaling-convolution.md)
+give a power saving for any sufficiently small block of frequencies,
+including slightly more than the square root of the field size,
+on disjoint equal-size sets above the one-fifth exponent in the stated
+range. The [endpoint argument](paley-endpoint-symmetry.md) identifies
+a common group structure forced by failure of this estimate at one fifth.
+Lean proves the [square and convolution identities](paley-principal-square.md)
+and the scaled collinear encoding. The incidence argument is written.
+The contribution of all remaining frequencies together is unresolved.
+
 **2026-12-13 · Affine dimension at the BLS half-rate construction.**
 [Weighted plane incidences and repeated Taylor sections](weighted-plane-lists.md)
 put every packed affine flat of dimension at most 24 under budget

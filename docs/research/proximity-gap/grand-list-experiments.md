@@ -208,6 +208,10 @@ recovers the degree-23 comparison at weight eight.
 [Signed sections](signed-7224.md) and the
 [bound on retained degree](higher-7224.md) handle the new low-degree
 cases at larger weights.
+An [alternative calculation on 36 triples](transfer-7224978.md)
+works with 722,497,800 marked hits. At 722 million hits the
+[uniform list ceiling](large-722.md) fits the budget for every prime
+above $2^{262}$, outside the field range of the table.
 The [722,500,000-agreement proof](combined-7225.md) uses that reduction
 and [a second marking](primary-7225.md) to retain 36 triples.
 [Affine orders](eight-ungraded.md), [signed comparisons](signed-7225.md)

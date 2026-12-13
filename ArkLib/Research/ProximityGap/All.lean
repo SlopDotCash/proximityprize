@@ -769,6 +769,7 @@ import ArkLib.Research.ProximityGap.Frontier.Kappa6R3CharPSpurGate
 import ArkLib.Research.ProximityGap.Frontier.Kappa6R3DCWickRung
 import ArkLib.Research.ProximityGap.Frontier.Kappa6Rung
 import ArkLib.Research.ProximityGap.Frontier.Kappa8Kappa10DCWickRungs
+import ArkLib.Research.ProximityGap.Frontier.LadderCeiling
 import ArkLib.Research.ProximityGap.Frontier.LaneB_Q2_SparsityExclusive
 import ArkLib.Research.ProximityGap.Frontier.LargeSieveParsevalCollapse
 import ArkLib.Research.ProximityGap.Frontier.LastJetBls
@@ -793,9 +794,11 @@ import ArkLib.Research.ProximityGap.Frontier.ListCongruenceEighthR16
 import ArkLib.Research.ProximityGap.Frontier.ListInterpolationBoundary
 import ArkLib.Research.ProximityGap.Frontier.ListQuasirandomConcentration
 import ArkLib.Research.ProximityGap.Frontier.ListScalarExtension
+import ArkLib.Research.ProximityGap.Frontier.ListSingleFactorBudget
 import ArkLib.Research.ProximityGap.Frontier.ListSupportForcedPair
 import ArkLib.Research.ProximityGap.Frontier.ListSupportGaussian
 import ArkLib.Research.ProximityGap.Frontier.ListSupportRank
+import ArkLib.Research.ProximityGap.Frontier.ListTransferBudget
 import ArkLib.Research.ProximityGap.Frontier.LiuZhouSplitRecursion
 import ArkLib.Research.ProximityGap.Frontier.LocatorAgreementIncidence
 import ArkLib.Research.ProximityGap.Frontier.LocatorBinaryCubic
@@ -839,6 +842,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftPalette
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftPaletteFour
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftProduction
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftProductionFour
+import ArkLib.Research.ProximityGap.Frontier.McaBalancedDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaBlockIntersection
 import ArkLib.Research.ProximityGap.Frontier.McaCappedRank
 import ArkLib.Research.ProximityGap.Frontier.McaCenterLayers
@@ -892,6 +896,8 @@ import ArkLib.Research.ProximityGap.Frontier.McaThirdFlags
 import ArkLib.Research.ProximityGap.Frontier.McaThirdTangent
 import ArkLib.Research.ProximityGap.Frontier.McaUncovered
 import ArkLib.Research.ProximityGap.Frontier.McaVariationBudget
+import ArkLib.Research.ProximityGap.Frontier.McaVerticalBudget
+import ArkLib.Research.ProximityGap.Frontier.McaVerticalTangent
 import ArkLib.Research.ProximityGap.Frontier.MinimumNormHits
 import ArkLib.Research.ProximityGap.Frontier.MixedContactDefect
 import ArkLib.Research.ProximityGap.Frontier.MixedInclusionOmissionJohnson
@@ -1070,6 +1076,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyMaskBasis
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskedStrata
 import ArkLib.Research.ProximityGap.Frontier.PaleyMaskedSurface
 import ArkLib.Research.ProximityGap.Frontier.PaleyMellinJacobi
+import ArkLib.Research.ProximityGap.Frontier.PaleyMellinKernel
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedParticipation
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedProductTraces
 import ArkLib.Research.ProximityGap.Frontier.PaleyMixedSlopes
@@ -1078,9 +1085,11 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyMixedWronskian
 import ArkLib.Research.ProximityGap.Frontier.PaleyOddBoundary
 import ArkLib.Research.ProximityGap.Frontier.PaleyOddDirections
 import ArkLib.Research.ProximityGap.Frontier.PaleyOneRow
+import ArkLib.Research.ProximityGap.Frontier.PaleyOrderedProducts
 import ArkLib.Research.ProximityGap.Frontier.PaleyPackedFields
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairDeterminants
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairEnergy
+import ArkLib.Research.ProximityGap.Frontier.PaleyPairJacobi
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedArrangement
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedInvolutions
 import ArkLib.Research.ProximityGap.Frontier.PaleyPairedMarginals
@@ -1133,6 +1142,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyResidueWitness
 import ArkLib.Research.ProximityGap.Frontier.PaleyRichProjectivities
 import ArkLib.Research.ProximityGap.Frontier.PaleyRootCommutator
 import ArkLib.Research.ProximityGap.Frontier.PaleyRowSampling
+import ArkLib.Research.ProximityGap.Frontier.PaleyScaledTriples
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreExtension
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreSampling
 import ArkLib.Research.ProximityGap.Frontier.PaleyScoreSmaller
@@ -1156,6 +1166,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleySparseScales
 import ArkLib.Research.ProximityGap.Frontier.PaleySpectralCore
 import ArkLib.Research.ProximityGap.Frontier.PaleySquareCover
 import ArkLib.Research.ProximityGap.Frontier.PaleySquareFibers
+import ArkLib.Research.ProximityGap.Frontier.PaleySquarePencil
 import ArkLib.Research.ProximityGap.Frontier.PaleySquareProductMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupHigherMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleySubgroupSignedEnergy
@@ -1307,6 +1318,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuadraticMarks
 import ArkLib.Research.ProximityGap.Frontier.QuadraticPairObstruction
 import ArkLib.Research.ProximityGap.Frontier.QuadraticPrimePhase
 import ArkLib.Research.ProximityGap.Frontier.QuadraticPrimitive
+import ArkLib.Research.ProximityGap.Frontier.QuadraticRegular
 import ArkLib.Research.ProximityGap.Frontier.QuadraticTight
 import ArkLib.Research.ProximityGap.Frontier.QuadraticTwoHeadCount
 import ArkLib.Research.ProximityGap.Frontier.QuadraticTwoHeadThreshold
@@ -1356,6 +1368,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterRootScoreSymmetry
 import ArkLib.Research.ProximityGap.Frontier.QuarterSixAnchors
 import ArkLib.Research.ProximityGap.Frontier.QuarterSlopePowerBarrier
 import ArkLib.Research.ProximityGap.Frontier.QuarterSlopeReconstruction
+import ArkLib.Research.ProximityGap.Frontier.QuarterSplitAnchor
 import ArkLib.Research.ProximityGap.Frontier.QuarterSplitBranchOrders
 import ArkLib.Research.ProximityGap.Frontier.QuarterSplitFiberSymmetry
 import ArkLib.Research.ProximityGap.Frontier.QuarterSplitMonodromy
