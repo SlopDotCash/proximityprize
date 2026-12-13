@@ -1,5 +1,10 @@
 """Exact controls for mca-near-rigidity.md. Standard Python 3."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 
 if not __debug__:
