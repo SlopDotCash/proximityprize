@@ -17,6 +17,12 @@ Objects, for prime p, n | p-1, mu_n = order-n subgroup of F_p^*:
   or does the specific set escape it? Compare D over all dilate cosets vs random n-sets,
   and both vs sqrt(n log p) and vs the herdisc proxies.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import numpy as np
 from math import sqrt, log
 rng = np.random.default_rng(20260710)
