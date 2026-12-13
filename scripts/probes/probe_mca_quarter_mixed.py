@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact mixed jet rank, signed comparisons and budget for mca-quarter-mixed.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 from functools import cache
 from math import ceil
