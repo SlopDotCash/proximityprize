@@ -2,6 +2,14 @@
 
 ## 2026-12-12 · Grand MCA
 
+* **The shifted product has many more collisions than either derivative.**
+  Moving 2,452 common zeros onto unused pole sites would support a
+  [third group of challenges](mca-shifted-products.md) if enough
+  values remained. A sufficient ordered collision estimate of $4.02V$
+  fails already on 28 occupancy patterns. The shifted inverse-pair
+  tree gives more than $155V$ ordered collisions within phases, where
+  $V$ is the orientation count. This refutes the estimate alone.
+
 * **No universal correction for prescribed marks.** At 520,091,245 errors
   interchanging the two received rows brings a projective label into the
   affine chart. [One choice of its marks](mca-recovering-quotients.md)
