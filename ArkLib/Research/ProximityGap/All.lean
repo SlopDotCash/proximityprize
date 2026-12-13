@@ -860,6 +860,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaQuotientBudget
 import ArkLib.Research.ProximityGap.Frontier.McaResidualQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaSecantList
 import ArkLib.Research.ProximityGap.Frontier.McaSeparant
+import ArkLib.Research.ProximityGap.Frontier.McaSeparantDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaSeventeenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaSharedClip
 import ArkLib.Research.ProximityGap.Frontier.McaSignedHits

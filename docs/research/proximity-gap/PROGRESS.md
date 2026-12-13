@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-12 · The discriminant of the separant at half rate.**
+The [third-derivative coefficient](mca-separant-discriminant.md) gives
+a written Grand MCA first-failure floor of **342,360,225** at length
+$2^{30}$ for every prime at least the BLS scalar prime, any injective
+grid and all positive widths at tolerance $2^{-128}$. This adds 84,351
+safe errors. Distinct factors consume discriminant degree over the full
+grid. Extra copies are bounded at the marked sites of each message.
+The exact probes cover five interpolation stages, thirteen signed profiles
+and 148 tensor comparisons. Lean checks the local determinant inequality
+and selected arithmetic. The geometry and production implication remain
+written.
+
 **2026-12-12 · Half-rate MCA via a colon ideal.**
 The [degree-six argument](mca-colon-ideal.md) gives a linear
 bound on bad labels for every fixed agreement fraction above
