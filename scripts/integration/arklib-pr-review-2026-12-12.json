@@ -1249,7 +1249,7 @@
           },
           {
             "module": "ArkLib.Tests.Interactive.Security.Implications",
-            "result": "pending"
+            "result": "passed"
           }
         ]
       },
@@ -1272,7 +1272,7 @@
           "SUCCESS": 6
         },
         "review": "REVIEW_REQUIRED",
-        "assessment": "Port the straight-line FRI extractor, its pathwise instruction budget and the closed error formula. The revised client compares the actual charge against extractProgram on both success transcripts, and checks zero charge when the leaf guard fails. Measured Choreo state restoration for FRI remains open.",
+        "assessment": "Port the straight-line FRI extractor, its pathwise instruction budget and the closed error formula. The revised client compares the actual charge against extractProgram on both success transcripts, and checks zero charge when the leaf guard fails. Measured Choreo state restoration for FRI remains open. The isolated run stopped before the client because the FoldingContext object was absent.",
         "acceptance_clients": [
           {
             "module": "ArkLib.Tests.ProofSystem.Fri.Knowledge",
@@ -1303,23 +1303,23 @@
         "acceptance_clients": [
           {
             "module": "ArkLib.Tests.Data.Finset.QueryCount",
-            "result": "pending"
+            "result": "passed"
           },
           {
             "module": "ArkLib.Tests.Data.MvPolynomial.MultilinearCollision",
-            "result": "pending"
+            "result": "passed"
           },
           {
             "module": "ArkLib.Tests.Data.Polynomial.CoefficientAgreement",
-            "result": "pending"
+            "result": "passed"
           },
           {
             "module": "ArkLib.Tests.ToCompPoly.Multilinear.Collision",
-            "result": "pending"
+            "result": "passed"
           },
           {
             "module": "ArkLib.Tests.ToCompPoly.Multilinear.Weight",
-            "result": "pending"
+            "result": "passed"
           }
         ]
       },
@@ -1346,11 +1346,11 @@
         "acceptance_clients": [
           {
             "module": "ArkLib.Tests.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerCount",
-            "result": "pending"
+            "result": "passed"
           },
           {
             "module": "ArkLib.Tests.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerParams",
-            "result": "pending"
+            "result": "passed"
           }
         ]
       },
@@ -1377,13 +1377,639 @@
         "acceptance_clients": [
           {
             "module": "ArkLib.Tests.Interactive.Choreo.CheckedSteps",
-            "result": "pending"
+            "result": "passed"
           },
           {
             "module": "ArkLib.Tests.Interactive.Security.RoundByRound.ChallengeBounds",
+            "result": "passed"
+          }
+        ]
+      }
+    ]
+  },
+  "december_13_refresh": {
+    "as_of": "2026-12-13",
+    "upstream": "b76e4cad781bee251b712e47fa6a8ee1a190c667",
+    "scope": "All open heads including drafts. Each source merge uses the upstream pin above. Diff statistics include stacked work since the common ancestor. Source check counts and review decisions belong to GitHub, independent of downstream checks. The six duplex-sponge PRs are taken together at the #1692 tip. Pending clients require the combined downstream build. Earlier client results cover only the source versions recorded in their own snapshot.",
+    "open_heads": {
+      "1826": "6033c6ed22588c957ace45ae9a4baacb6e33022b",
+      "1825": "0a9ead42a137d973037892f96481ef504fbbde35",
+      "1824": "826472b3b07880c5c0c0c47d9d867c106af3ef7e",
+      "1823": "e32702394450174fa913288de792e4c727e143c1",
+      "1821": "ba319344ff1c1c2ae96aa1387e774d13c216f578",
+      "1820": "9643c28abca387e82b4c57b1816c68c75b63893c",
+      "1818": "d7811c6469f4692296144a1a3818d6d85a198cde",
+      "1817": "961142220fe440d9443c1f444bc95093f4bbd7ac",
+      "1816": "78fdc2b3c1acb33c730a7435d7de6be3b186b6ab",
+      "1815": "85c5441ce72f11140f958dddde33dc2f2b04fc5b",
+      "1814": "5be25a2d4fd5503493437e3813ad6c63ec0fa032",
+      "1754": "d08747917a82e2407e9d4ce0e440f59d6a3152a8",
+      "1726": "bfd82ac5d71fc1edaa50aa45331a121643e46cf0",
+      "1723": "c102eaff3e1467db85611575802b84245082e6ec",
+      "1710": "ba0efefc75cbd365054a6ca132b9feb11447ad7a",
+      "1707": "944d126b1b54adb0dc178579238b99c7209097b4",
+      "1697": "073989cad52c4e2258247c76d23bad5ffccef15d",
+      "1692": "e2e5f070c8d1b91d8c2c0521a22b3799dc527228",
+      "1691": "f5712f05b651bc7722845e17508085efba96a2df",
+      "1690": "08353c5de94c29d3018ed453537f70c038ec9fd7",
+      "1689": "aee8d42a50cee6da676c3c989914b81fe792b964",
+      "1688": "6835816af5e1f58a50647ca3c73d54bee4c3f317",
+      "1687": "4fefee8ed10ca78c9f94d59b37d6655a0204a66d",
+      "1669": "76df632cc57ba0b2f964d8375f110d4c783c2c73",
+      "1663": "90b8b89201b26236d0c90dbd7c42ff8f258d2264",
+      "1640": "ca7691c401c304af8093cd4ffe4a1ab290702277",
+      "1622": "5a919e40a6fc23b3b4827c77d5d41d17b127b9a4",
+      "1608": "8767a20a63fe6625453066b8e008684520ca3d67",
+      "1568": "80f73930af8e1db644bfee50a6762f89c52d798b",
+      "1341": "6d6bf30e8e85aabb380c41680d97e7d22b734f0a",
+      "818": "4dc5142fdcca586ae499cd9d1b1d6dd4b48c8fce"
+    },
+    "source_conflict_counts": {
+      "1826": 3,
+      "1824": 3,
+      "1710": 3,
+      "1669": 14,
+      "1341": 29,
+      "818": 3
+    },
+    "merged": [
+      {
+        "number": 1809,
+        "commit": "e4fbfd84198cbc6ae8bead726273efda85fc921c",
+        "title": "feat(interactive): measured state-restoration and Fiat–Shamir knowledge soundness",
+        "assessment": "Use the canonical source and acceptance clients in place of the extension."
+      },
+      {
+        "number": 1810,
+        "commit": "219d0e6e488479ddd0c2ad54bbba11b151078294",
+        "title": "feat(Fri): knowledge soundness of FRI with a measured straight-line extractor",
+        "assessment": "Use the canonical source and acceptance clients in place of the extension."
+      },
+      {
+        "number": 1811,
+        "commit": "c77f0072208e9d4e90bf50b70e5b5727786531c9",
+        "title": "feat(Data): query, coefficient and multilinear collision counts, ported from leanVM",
+        "assessment": "Use the canonical source and acceptance clients in place of the extension."
+      },
+      {
+        "number": 1812,
+        "commit": "4d197a930f4448a48ba56a82d9d31148d2282360",
+        "title": "feat(AffineCombiner): the integer affine count, ported from leanVM",
+        "assessment": "Use the canonical source and acceptance clients in place of the extension."
+      },
+      {
+        "number": 1813,
+        "commit": "470a6f5b18b675933a81f2353aad81fffc9824af",
+        "title": "feat(Interactive): challenge bounds and checked steps, ported from leanVM",
+        "assessment": "Use the canonical source and acceptance clients in place of the extension."
+      },
+      {
+        "number": 1807,
+        "commit": "bef7e584d598e1af4cd51a025afba76253807c18",
+        "title": "feat(interactive): salting and grinding as protocol transformations",
+        "assessment": "Use the canonical source and acceptance clients in place of the extension."
+      },
+      {
+        "number": 1819,
+        "commit": "b5fb682d71cfdfa56111acf96b660c18bb6f2a17",
+        "title": "refactor(Whir): standard names for the WHIR data layer",
+        "assessment": "WHIR ports use the new EvaluableCode names."
+      },
+      {
+        "number": 1822,
+        "commit": "b76e4cad781bee251b712e47fa6a8ee1a190c667",
+        "title": "feat(Interactive): add prover sampling and state updates to protocol notation",
+        "assessment": "Use the canonical prover sampling and witness-update notation and tests. This supersedes the temporary SamplingNotation extension."
+      }
+    ],
+    "updated_heads": [
+      {
+        "number": 1826,
+        "title": "feat(Whir): candidate-list invariant and round-by-round knowledge for fold, commit, and samples",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1826",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "whir/w5a-invariant",
+        "previous": null,
+        "head": "6033c6ed22588c957ace45ae9a4baacb6e33022b",
+        "base_branch": "whir/w3-stages",
+        "base": "826472b3b07880c5c0c0c47d9d867c106af3ef7e",
+        "common_ancestor": "470a6f5b18b675933a81f2353aad81fffc9824af",
+        "conflicts": [
+          "ArkLib.lean",
+          "ArkLib/Interactive/Choreo/Notation.lean",
+          "ArkLibTest/Interactive/Choreo/Notation.lean"
+        ],
+        "summary": "41 files changed, 12785 insertions(+), 314 deletions(-)",
+        "source_checks": {
+          "QUEUED": 7
+        },
+        "review": "",
+        "assessment": "Port the Johnson candidate-list bound and round-by-round knowledge for fold, commit and out-of-domain sampling. Extract the leaf-map identity into BadEventExtraction. These are stage guarantees, with no assembled WHIR soundness claim.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.ProofSystem.Whir.Security",
             "result": "pending"
           }
         ]
+      },
+      {
+        "number": 1825,
+        "title": "feat(Sumcheck): table-formula sumcheck and final values check",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1825",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "leanvm/a11-table-sumcheck",
+        "previous": null,
+        "head": "0a9ead42a137d973037892f96481ef504fbbde35",
+        "base_branch": "leanvm/a10-sumcheck-invariants",
+        "base": "ba319344ff1c1c2ae96aa1387e774d13c216f578",
+        "common_ancestor": "470a6f5b18b675933a81f2353aad81fffc9824af",
+        "conflicts": [],
+        "summary": "11 files changed, 5320 insertions(+), 13 deletions(-)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 7
+        },
+        "review": "",
+        "assessment": "Port table restrictions, table-formula Sum-check and the final values check. The knowledge theorem uses an individual-degree hypothesis on the summand.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.ProofSystem.Sumcheck.TableFormula",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.ProofSystem.Sumcheck.TableValues",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1824,
+        "title": "feat(Whir): stage library with evaluation lemmas and completeness",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1824",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "whir/w3-stages",
+        "previous": null,
+        "head": "826472b3b07880c5c0c0c47d9d867c106af3ef7e",
+        "base_branch": "whir/w2-fold-rules",
+        "base": "e50bb1895e735880cdbec385d7ba1db37bfd8771",
+        "common_ancestor": "470a6f5b18b675933a81f2353aad81fffc9824af",
+        "conflicts": [
+          "ArkLib.lean",
+          "ArkLib/Interactive/Choreo/Notation.lean",
+          "ArkLibTest/Interactive/Choreo/Notation.lean"
+        ],
+        "summary": "29 files changed, 7218 insertions(+), 301 deletions(-)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 7
+        },
+        "review": "",
+        "assessment": "Port the WHIR stage library and its evaluation and completeness checks on top of the samplers and fold rules. Security conditions for selected stages are in #1826.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.ProofSystem.Whir.Stage",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1823,
+        "title": "chore(ArkLib): apply nonblocking review notes from #1812 and #1813",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1823",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "interactive/c1-cleanup",
+        "previous": "22e8fff9e4704312aacc3d6a2c2d4a4f0f78e4e7",
+        "head": "e32702394450174fa913288de792e4c727e143c1",
+        "base_branch": "main",
+        "base": "b76e4cad781bee251b712e47fa6a8ee1a190c667",
+        "common_ancestor": "b76e4cad781bee251b712e47fa6a8ee1a190c667",
+        "conflicts": [],
+        "summary": "5 files changed, 56 insertions(+), 11 deletions(-)",
+        "source_checks": {
+          "IN_PROGRESS": 2,
+          "QUEUED": 2,
+          "SUCCESS": 3
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Extract the inclusive monomial support count and the proper-subset challenge test. With 13 challenges in the field of size 29 the test bounds exceptions by 121. Leave the canonical proof refactor and explanatory notation edits upstream.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.MonomialCount",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1821,
+        "title": "feat(Sumcheck): invariant rounds and omitted-coefficient field codecs",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1821",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "leanvm/a10-sumcheck-invariants",
+        "previous": null,
+        "head": "ba319344ff1c1c2ae96aa1387e774d13c216f578",
+        "base_branch": "main",
+        "base": "bef7e584d598e1af4cd51a025afba76253807c18",
+        "common_ancestor": "470a6f5b18b675933a81f2353aad81fffc9824af",
+        "conflicts": [],
+        "summary": "6 files changed, 2469 insertions(+), 13 deletions(-)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 7
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Port invariant rounds and field codecs. Extract the bind and countdown state-function lemmas into CountdownKnowledge. The omitted coefficient must be determined by the rule.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.ProofSystem.Sumcheck.CodecField",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.ProofSystem.Sumcheck.InvariantRound",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1820,
+        "title": "feat(ProximityGap): curve decodability and MCA bounds",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1820",
+        "draft": false,
+        "repo": "nambeethoven/ArkLib",
+        "source_branch": "jo26-curve-decodability",
+        "previous": null,
+        "head": "9643c28abca387e82b4c57b1816c68c75b63893c",
+        "base_branch": "main",
+        "base": "bef7e584d598e1af4cd51a025afba76253807c18",
+        "common_ancestor": "bef7e584d598e1af4cd51a025afba76253807c18",
+        "conflicts": [],
+        "summary": "9 files changed, 1116 insertions(+), 5 deletions(-)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 6
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Port curve decodability and the MCA bounds for powers generators. Extract three line-decoding helpers into the extension. The smaller threshold needs n < |F|. This implication does not establish curve decodability for an arbitrary code.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Data.CodingTheory.ProximityGap.CurveDecoding",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1818,
+        "title": "feat(AffineCombiner): affine MCA bound with free persistence threshold",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1818",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "whir/w8-affine-free-threshold",
+        "previous": null,
+        "head": "d7811c6469f4692296144a1a3818d6d85a198cde",
+        "base_branch": "leanvm/a3-relative-fold",
+        "base": "85c5441ce72f11140f958dddde33dc2f2b04fc5b",
+        "common_ancestor": "470a6f5b18b675933a81f2353aad81fffc9824af",
+        "conflicts": [],
+        "summary": "8 files changed, 2840 insertions(+)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 6
+        },
+        "review": "",
+        "assessment": "Port the free persistence threshold and its one-word and interleaved affine bounds, with relative folding from #1815. The caller still supplies the arithmetic surplus and threshold conditions.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.FreeThreshold",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1817,
+        "title": "feat(Whir): folding rounds (scalar, affine, equal-degree affine)",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1817",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "whir/w2-fold-rules",
+        "previous": null,
+        "head": "961142220fe440d9443c1f444bc95093f4bbd7ac",
+        "base_branch": "main",
+        "base": "b5fb682d71cfdfa56111acf96b660c18bb6f2a17",
+        "common_ancestor": "b5fb682d71cfdfa56111acf96b660c18bb6f2a17",
+        "conflicts": [],
+        "summary": "5 files changed, 2092 insertions(+)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 6
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Port scalar and affine folding, including equal-degree affine folding. Reuse the renamed canonical EvaluableCode and ProductEncoding.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.ProofSystem.Whir.FoldingRound",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1816,
+        "title": "feat(Whir): out-of-domain samples, position samplers and batching schedules",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1816",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "whir/w4-laws",
+        "previous": null,
+        "head": "78fdc2b3c1acb33c730a7435d7de6be3b186b6ab",
+        "base_branch": "main",
+        "base": "b5fb682d71cfdfa56111acf96b660c18bb6f2a17",
+        "common_ancestor": "b5fb682d71cfdfa56111acf96b660c18bb6f2a17",
+        "conflicts": [],
+        "summary": "6 files changed, 1396 insertions(+), 43 deletions(-)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 6
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Port out-of-domain samples, position sampling and batching schedules with the sampling and batching client.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.ProofSystem.Whir.SamplingAndBatching",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1815,
+        "title": "feat(AffineCombiner): relative fold bounds and deployed round checks",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1815",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "leanvm/a3-relative-fold",
+        "previous": null,
+        "head": "85c5441ce72f11140f958dddde33dc2f2b04fc5b",
+        "base_branch": "main",
+        "base": "bef7e584d598e1af4cd51a025afba76253807c18",
+        "common_ancestor": "470a6f5b18b675933a81f2353aad81fffc9824af",
+        "conflicts": [],
+        "summary": "6 files changed, 2049 insertions(+)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 6
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Port relative fold bounds, the integer round checker and its tests. The exported parameters for 60 ladders are data for kernel checks, which do not verify the parameter search or grinding.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.DeployedTable",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RelativeFold",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RoundCheck",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1814,
+        "title": "feat(Batching): knowledge soundness for generator batching",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1814",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "leanvm/a9-batch-knowledge",
+        "previous": "e0843cfabfd3d4366b66b1c2e15325e696f00421",
+        "head": "5be25a2d4fd5503493437e3813ad6c63ec0fa032",
+        "base_branch": "main",
+        "base": "bef7e584d598e1af4cd51a025afba76253807c18",
+        "common_ancestor": "470a6f5b18b675933a81f2353aad81fffc9824af",
+        "conflicts": [],
+        "summary": "3 files changed, 1034 insertions(+)",
+        "source_checks": {
+          "IN_PROGRESS": 3,
+          "QUEUED": 4,
+          "SUCCESS": 1
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Port round-by-round knowledge for generator batching. A reference vector fixed before the state and seed witnesses the collision argument. The updated tests include a relation with no reference vector.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.ProofSystem.Batching.Knowledge",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1692,
+        "title": "feat(dsfs): prove adaptive soundness and adaptive knowledge soundness",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1692",
+        "draft": true,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "mu/dsfs/08-knowledge-soundness",
+        "previous": "a8bac613a8a19eacb825c1868bf01f7ea3ed20fd",
+        "head": "e2e5f070c8d1b91d8c2c0521a22b3799dc527228",
+        "base_branch": "mu/dsfs/07-soundness",
+        "base": "f5712f05b651bc7722845e17508085efba96a2df",
+        "common_ancestor": "bef7e584d598e1af4cd51a025afba76253807c18",
+        "conflicts": [],
+        "summary": "130 files changed, 51588 insertions(+), 218 deletions(-)",
+        "source_checks": {
+          "CANCELLED": 7,
+          "SKIPPED": 2,
+          "SUCCESS": 11
+        },
+        "review": "CHANGES_REQUESTED",
+        "assessment": "Port adaptive soundness and knowledge soundness from the salted Fiat–Shamir and state-restoration premises. For a static codec the additional error includes Q times maximum decoder bias, total decoder bias and a capacity-collision term. Extraction additionally assumes positive challenge lengths. The client checks dependencies of four security theorems.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Interactive.DuplexSpongeFiatShamirSoundness",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.Interactive.DuplexSpongeSecurity",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1691,
+        "title": "feat(dsfs): bound the ideal world by the direct-verifier word game",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1691",
+        "draft": true,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "mu/dsfs/07-soundness",
+        "previous": "323c751897bb5eeab503f8074c7b66e72cfaf390",
+        "head": "f5712f05b651bc7722845e17508085efba96a2df",
+        "base_branch": "mu/dsfs/06-soundness-games",
+        "base": "08353c5de94c29d3018ed453537f70c038ec9fd7",
+        "common_ancestor": "bef7e584d598e1af4cd51a025afba76253807c18",
+        "conflicts": [],
+        "summary": "84 files changed, 23978 insertions(+), 216 deletions(-)",
+        "source_checks": {
+          "CANCELLED": 7,
+          "SKIPPED": 2,
+          "SUCCESS": 11
+        },
+        "review": "REVIEW_REQUIRED",
+        "assessment": "Port the hybrid comparison with the direct-verifier word game. The fixed-position codec now carries an explicit parser. Retain the sampler transport and total-versus-maximum lemmas for PositionBias.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Interactive.StaticCodec",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1690,
+        "title": "feat(dsfs): introduce auxiliary algorithms for DSFS's main lemma",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1690",
+        "draft": true,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "mu/dsfs/06-soundness-games",
+        "previous": "3c8ca3ada6a7c4df5ac75a1c379795941aa1afd4",
+        "head": "08353c5de94c29d3018ed453537f70c038ec9fd7",
+        "base_branch": "mu/dsfs/05-zero-knowledge",
+        "base": "aee8d42a50cee6da676c3c989914b81fe792b964",
+        "common_ancestor": "bef7e584d598e1af4cd51a025afba76253807c18",
+        "conflicts": [],
+        "summary": "75 files changed, 19350 insertions(+), 216 deletions(-)",
+        "source_checks": {
+          "CANCELLED": 7,
+          "SKIPPED": 2,
+          "SUCCESS": 11
+        },
+        "review": "CHANGES_REQUESTED",
+        "assessment": "Port the direct verifier, programming games and backtracking bounds. The hybrid game now owns dsfsSoundnessCore. The earlier verifier execution client keeps its public prefix identity.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Interactive.DuplexSpongeBacktrack",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1689,
+        "title": "feat(dsfs): prove adaptive zero knowledge",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1689",
+        "draft": true,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "mu/dsfs/05-zero-knowledge",
+        "previous": "21947d7a73a4bb5d3c27719ec32305c7b5313acc",
+        "head": "aee8d42a50cee6da676c3c989914b81fe792b964",
+        "base_branch": "mu/dsfs/04-zk-simulator",
+        "base": "6835816af5e1f58a50647ca3c73d54bee4c3f317",
+        "common_ancestor": "bef7e584d598e1af4cd51a025afba76253807c18",
+        "conflicts": [],
+        "summary": "55 files changed, 12514 insertions(+), 216 deletions(-)",
+        "source_checks": {
+          "CANCELLED": 7,
+          "SKIPPED": 2,
+          "SUCCESS": 11
+        },
+        "review": "CHANGES_REQUESTED",
+        "assessment": "Port adaptive zero knowledge, with the first-block, full-salt and first-message estimates. The allowances add along the path. Keep the older static nondegeneracy predicate as StaticNondegenerateRounds alongside the new tree predicate.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Interactive.AbsorbTrace",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.Interactive.CapacityMonitor",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.Interactive.CapacityForestBound",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1688,
+        "title": "feat(dsfs): construct executable zero-knowledge simulator",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1688",
+        "draft": true,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "mu/dsfs/04-zk-simulator",
+        "previous": "36e26915db0dd307286cc70b0051c7c262b799f8",
+        "head": "6835816af5e1f58a50647ca3c73d54bee4c3f317",
+        "base_branch": "mu/dsfs/03-compiler",
+        "base": "4fefee8ed10ca78c9f94d59b37d6655a0204a66d",
+        "common_ancestor": "bef7e584d598e1af4cd51a025afba76253807c18",
+        "conflicts": [],
+        "summary": "38 files changed, 6778 insertions(+), 206 deletions(-)",
+        "source_checks": {
+          "CANCELLED": 7,
+          "SKIPPED": 2,
+          "SUCCESS": 11
+        },
+        "review": "CHANGES_REQUESTED",
+        "assessment": "Port the executable simulator and hybrid tables. The lazy and eager tables now use the canonical RandomPermutation trace. Simulation alone gives no distinguishing bound.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Interactive.PermutationTrace",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.Interactive.HonestFreshness",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1687,
+        "title": "feat(fiat-shamir): add the duplex-sponge Fiat–Shamir compiler on the interaction layer",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1687",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "mu/dsfs/03-compiler",
+        "previous": "cab46ac194b14a7bba91b5be19d27f4fbce094e4",
+        "head": "4fefee8ed10ca78c9f94d59b37d6655a0204a66d",
+        "base_branch": "main",
+        "base": "bef7e584d598e1af4cd51a025afba76253807c18",
+        "common_ancestor": "bef7e584d598e1af4cd51a025afba76253807c18",
+        "conflicts": [],
+        "summary": "20 files changed, 1839 insertions(+), 206 deletions(-)",
+        "source_checks": {
+          "SKIPPED": 2,
+          "SUCCESS": 9
+        },
+        "review": "CHANGES_REQUESTED",
+        "assessment": "Update the compiler and require a parser with both round trips. Add deterministic replay and fixed-world completeness for an explicit salt, hash and permutation. Reuse the canonical NARG sponge and oracle definitions.",
+        "acceptance_clients": [
+          {
+            "module": "ArkLib.Tests.Interactive.DuplexSpongeFiatShamir",
+            "result": "pending"
+          },
+          {
+            "module": "ArkLib.Tests.Interactive.DuplexSpongeCompleteness",
+            "result": "pending"
+          }
+        ]
+      },
+      {
+        "number": 1622,
+        "title": "chore(kb): refresh generated files",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1622",
+        "draft": false,
+        "repo": "Verified-zkEVM/ArkLib",
+        "source_branch": "automation/kb-generated",
+        "previous": "8ef2c226f807f556b8ab5c2c4270e052a1013f7c",
+        "head": "5a919e40a6fc23b3b4827c77d5d41d17b127b9a4",
+        "base_branch": "main",
+        "base": "b5fb682d71cfdfa56111acf96b660c18bb6f2a17",
+        "common_ancestor": "b5fb682d71cfdfa56111acf96b660c18bb6f2a17",
+        "conflicts": [],
+        "summary": "18 files changed, 68220 insertions(+), 35319 deletions(-)",
+        "source_checks": {},
+        "review": "REVIEW_REQUIRED",
+        "assessment": "The rebase changes generated indexes. All seven paper pages and seven source metadata records match the preceding head. Retain the downstream pages and generate indexes locally.",
+        "acceptance_clients": []
       }
     ]
   }
