@@ -134,3 +134,15 @@ one lower the projection degrees. At 722 million half-rate agreements,
 [the count](eliminant-population.md) puts the lower-order alternative
 and other exceptions below 5% of the minimum list budget. The regular
 solutions off that equation remain the unresolved part of this test.
+
+## Comparing the two multiplicities
+
+At the same hit count, [blocking the degree filtration](residual-synthesis.md#unequal-powers-in-the-same-space)
+lets us keep different multiplicities at two factors. Each block
+pays for both factors in the same monomial count. Even after paying
+for one unshifted block, this forces the lighter factor to have high
+contact on every choice of hits. The remaining list must concentrate
+on one irreducible equation. At [722,500,000 hits](combined-7225.md)
+a new degree test on that equation suffices to finish the population
+bound. Neither the block argument nor the numerical comparisons use
+the arithmetic conclusions of the preprints.

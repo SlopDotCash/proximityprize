@@ -863,6 +863,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaQuotientBudget
 import ArkLib.Research.ProximityGap.Frontier.McaResidualQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaSecantList
 import ArkLib.Research.ProximityGap.Frontier.McaSeparant
+import ArkLib.Research.ProximityGap.Frontier.McaSeparantDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaSeventeenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaSharedClip
 import ArkLib.Research.ProximityGap.Frontier.McaSignedHits
@@ -1896,6 +1897,7 @@ import ArkLib.Research.ProximityGap.Frontier.UncertaintyTwoPowerJohnsonRefuted
 import ArkLib.Research.ProximityGap.Frontier.UncertaintyTwoPowerSparseFloor
 import ArkLib.Research.ProximityGap.Frontier.UncertaintyTwoPowerTrinomialFloor
 import ArkLib.Research.ProximityGap.Frontier.UnconditionalCubicPopulation
+import ArkLib.Research.ProximityGap.Frontier.UnequalPowers
 import ArkLib.Research.ProximityGap.Frontier.UniformCubicHahnBracket
 import ArkLib.Research.ProximityGap.Frontier.UniformQuarterSaturatedStep
 import ArkLib.Research.ProximityGap.Frontier.UniformThreeHeadExclusions

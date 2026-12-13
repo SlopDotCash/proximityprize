@@ -175,7 +175,7 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,941,825 | 524,287,967 |
+| 1/2 | 351,241,825 | 524,287,967 |
 | 1/4 | 599,660,971 | 794,820,609 |
 | 1/8 | 763,069,667 | 931,135,489 |
 | 1/16 | 869,444,372 | 1,002,438,657 |
@@ -202,7 +202,11 @@ preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
 At 722,000,000 agreements [unequal powers of two factors](residual-synthesis.md)
 reduce an overflow to one irreducible equation with 268 possible degree triples.
-At half rate [the 722,800,000-agreement proof](combined-7228.md)
+The [722,500,000-agreement proof](combined-7225.md) uses that reduction
+and [a second marking](primary-7225.md) to retain 36 triples.
+[Affine orders](eight-ungraded.md), [signed comparisons](signed-7225.md)
+and [the extra grade of long coefficients](eleven-middle.md) close them.
+The earlier [722,800,000-agreement proof](combined-7228.md)
 combines a [multiplicity-35 reduction](primary-7228.md) with individual counts at
 [weight eight](eight-middle.md), [weight nine](nine-ranges.md),
 [weight ten](ten-ranges.md) and [higher weights](higher-weights.md).
@@ -311,7 +315,7 @@ with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
 In particular the BLS scalar half-rate interval is
-$[350941825,524287870]$. A candidate first failure $e$ still requires
+$[351241825,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not

@@ -245,3 +245,9 @@ proves the truncation of decreasing nonnegative orders, the local
 price inequalities and their sum from the site hypotheses. The
 geometric arguments, numerical certificates and single-factor
 reduction above remain written results.
+
+[UnequalPowers.lean](../../../ArkLib/Research/ProximityGap/Frontier/UnequalPowers.lean)
+also proves the simultaneous power inequalities, the blocked sum
+and its strict converse given the quotient rank bounds, and the
+three numerical surplus comparisons given the shifted counts. The
+geometric rank input and the lattice counts are still external.

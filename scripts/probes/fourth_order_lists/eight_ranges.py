@@ -150,7 +150,9 @@ def intervals(d, curves):
             break
         V = F(j, 10**7)
         assert min(b - z * N * V / M for b, z in curves) > hi and 144 * V <= 1
-        gain = S + (int(N * ell * V) - A) * Z - N * (J * ell**2 * V / 2 + K * ell / 12)
+        gain = (
+            S + (int(N * ell * V) - A) * Z - N * (J * ell**2 * V / 2 + F(K * ell, 12))
+        )
         lo = max(0, gamma - int((gain - 1) // L))
         if lo >= hi:
             break
