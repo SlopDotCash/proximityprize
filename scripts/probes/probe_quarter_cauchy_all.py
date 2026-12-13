@@ -1,5 +1,10 @@
 """Cauchy test on a union supporting the actual incumbent quarter-rate attack."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 P = 2**158 + 192 * 2**30 + 1
 assert P == 365375409332725729550921208179070755120141565953 and P % 3 == 2
 R = 2**26
