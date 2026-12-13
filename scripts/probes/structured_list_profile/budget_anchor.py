@@ -41,4 +41,6 @@ if __name__ == "__main__":
         order, size, lo, hi, dev, limit, bl = map(int, sys.argv[1:8])
     except ValueError:
         sys.exit("usage: budget_anchor.py ORDER SIZE LO HI DEV LIMIT BL")
+    if bl < 0:
+        sys.exit("usage: budget_anchor.py ORDER SIZE LO HI DEV LIMIT BL (BL must be >= 0)")
     run(order, size, range(lo, hi), dev, limit, 1 << bl)
