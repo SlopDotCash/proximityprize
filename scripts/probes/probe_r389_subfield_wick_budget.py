@@ -23,6 +23,11 @@ C already fails at s=17, r=3.  This is an analytic argument about the explicit
 family, not a claim that this Python probe is a Lean proof of the quantifier.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 # Copyright (c) 2026 Hardyzyt. All rights reserved.
 # Released under the MIT and Apache 2.0 licenses. See LICENSE-MIT and LICENSE.
 
