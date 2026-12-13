@@ -32,6 +32,12 @@ Goals:
      antipodal formula is specific to the 2-power subgroup, but odd-n S0 is ALSO a
      field-independent constant at large p, given by a different relation family.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools, math
 from collections import Counter
 from math import comb, factorial
