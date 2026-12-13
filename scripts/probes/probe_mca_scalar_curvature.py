@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact field checks for mca-scalar-curvature.md. Python 3.10+, standard library."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import product
 
 
