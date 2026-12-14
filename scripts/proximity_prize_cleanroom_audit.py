@@ -135,12 +135,26 @@ def missing_local_modules(entries: list[Entry], root: Path = REPO_ROOT) -> list[
     """Catch moved repository modules before a dry run claims a valid manifest."""
     failures: list[str] = []
     for module in sorted({entry.module for entry in entries if entry.status == "active"}):
-        parts = [part[1:-1] if part.startswith("«") and part.endswith("»")
-                 else part
-                 for part in re.findall(r"«[^»]*»|[^.]+",
-                                        _canonical_name(module))]
+        canonical = _canonical_name(module)
+        parts = []
+        index = 0
+        while index < len(canonical):
+            if canonical[index] == "«":
+                end = canonical.find("»", index + 1)
+                if end < 0:
+                    parts = canonical.split(".")
+                    break
+                parts.append(canonical[index + 1:end])
+                index = end + 1
+            else:
+                end = canonical.find(".", index)
+                end = len(canonical) if end < 0 else end
+                parts.append(canonical[index:end])
+                index = end
+            if index < len(canonical) and canonical[index] == ".":
+                index += 1
         if parts and parts[0] in {"ArkLib", "Research"}:
-            source = root.joinpath(*parts).with_suffix(".lean")
+            source = root.joinpath(*parts[:-1], parts[-1] + ".lean")
             if not source.is_file():
                 failures.append(f"active module {module}: source file does not exist")
     return failures
