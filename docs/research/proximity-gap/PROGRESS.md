@@ -1,5 +1,46 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Grand MCA at 730 million hits.**
+At length $2^{30}$ and half rate the [shared degree charge](mca-shared-price.md)
+raises the written first-failure lower bound to **343,741,825** errors
+for every injective grid over primes at least the BLS scalar prime,
+all positive widths and tolerance $2^{-128}$. Two adjacent rounds
+use disjoint parts of the primary degree. A variance estimate on
+squarefree factors gives the local contact bound at indices three
+and four. The geometry and rank calculations remain written inputs
+to the Lean estimates.
+
+**2026-12-13 · The characteristic can be forced at the BLS ceiling.**
+For half-rate MCA a [family of $B+1$ marked subsets](mca-characteristic.md)
+at 520,091,245 errors forces global codewords in every different
+characteristic. With exact hits over BLS the [minimum for forcing
+global rows](mca-forced-lift.md) over the complex numbers is
+$\lceil 2(n-k)/(n-e-k)\rceil$ throughout the current interval.
+The two-column and binary-prefix arguments have Lean lemmas.
+The realizations are written proofs and do not change either bound.
+
+**2026-12-13 · Half-rate MCA safety through 342,491,324 errors.**
+The [revised local spaces](mca-universal-chart.md#improving-the-first-failure-floor)
+add 19,500 errors at length $2^{30}$ for all injective grids over
+prime fields at least as large as the BLS scalar field, at all positive
+widths and tolerance $2^{-128}$. This is a written proof with integer
+checks. The same note shows that changing the test alone cannot beat
+the exact full Taylor rank difference for fixed spaces and cutoff
+when the test must hold for every hit. Lean checks the linear algebra
+of this comparison. The exact first failure is open.
+
+**2026-12-13 · Two orientations of a Paley cross-ratio.**
+On four distinct labels from sets of sizes $m,n$ with
+$\sqrt{mn}\ge p^{1/6+\gamma}$, [choosing an orientation](paley-two-orientations.md)
+makes the mean absolute contribution of a prescribed block of at most
+$p^{1/2+\sigma}$ Jacobi terms $O_\gamma(p^{-\sigma})$ for some
+$\sigma>0$. The sets may intersect. The argument uses written
+incidence estimates. Lean checks the reciprocal identity, weighting,
+and collision bound for a mixture given the sampled estimates.
+[Adding a random column](paley-reanchoring-cost.md) keeps the original
+character as the dominant term. Cancellation in the remaining sum
+is open.
+
 **2026-12-13 · Exact higher moments above the expected sign-cell size.**
 The [sign-cell theorem](paley-sign-cells.md) gives exact
 inclusion probabilities on up to $d$ labels per side for
