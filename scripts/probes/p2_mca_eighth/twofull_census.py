@@ -127,13 +127,33 @@ def run(n, tmin, maxdim, degrees, nproc, pid):
 
 
 if __name__ == "__main__":
-    n = int(sys.argv[1])
-    tmin = int(sys.argv[2])
-    maxdim = int(sys.argv[3])
-    degrees = set(int(x) for x in sys.argv[4].split(","))
-    nproc, pid = int(sys.argv[5]), int(sys.argv[6])
+    # Refuse impossible parameters before enumerating: a pid outside
+    # [0, nproc) took no branch and still wrote a census file whose
+    # stats say extended == 0, an unusable degree set or tmin > n did
+    # the same, and non-numeric values tracebacked. An empty-but-
+    # complete census silently empties the quartet search built on it.
+    try:
+        n = int(sys.argv[1])
+        tmin = int(sys.argv[2])
+        maxdim = int(sys.argv[3])
+        degrees = set(int(x) for x in sys.argv[4].split(","))
+        nproc, pid = int(sys.argv[5]), int(sys.argv[6])
+    except ValueError:
+        sys.exit("usage: twofull_census.py N TMIN MAXDIM DEGREES NPROC PID "
+                 "(all integers; DEGREES is a comma list)")
+    if n < 8 or n & (n - 1):
+        sys.exit(f"n must be a power of two >= 8, got {n}")
+    if not 1 <= tmin <= n:
+        sys.exit(f"tmin must satisfy 1 <= tmin <= n, got tmin={tmin} n={n}")
+    if maxdim < 0:
+        sys.exit(f"maxdim must be non-negative, got {maxdim}")
+    if not degrees or any(not 1 <= d <= n // 2 for d in degrees):
+        sys.exit(f"degrees must be non-empty with 1 <= degree <= n//2, got {sorted(degrees)}")
+    if nproc < 1 or not 0 <= pid < nproc:
+        sys.exit(f"need nproc >= 1 and 0 <= pid < nproc, got nproc={nproc} pid={pid}")
     found, st = run(n, tmin, maxdim, degrees, nproc, pid)
-    out = {"n": n, "tmin": tmin, "maxdim": maxdim, "degrees": sorted(degrees), "stats": st,
+    out = {"n": n, "tmin": tmin, "maxdim": maxdim, "degrees": sorted(degrees),
+           "nproc": nproc, "pid": pid, "stats": st,
            "classes": [[list(map(list, k)), m, c] for k, (m, c) in found.items()]}
     tag = "-".join(str(x) for x in sorted(degrees))
     fn = f"census_n{n}_t{tmin}_m{tag}_p{pid}of{nproc}.json"
