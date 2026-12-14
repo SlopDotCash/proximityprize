@@ -6,7 +6,7 @@ representation.  Exhaustive over all (a, c, E) with l <= lmax.  Usage: file.json
 
 import sys as _sys
 
-if len(_sys.argv) < 6:
+if len(_sys.argv) < 6 or (__name__ == "__main__" and len(_sys.argv) > 6):
     _sys.exit("usage: inv_min_gsupport.py FN N K R LMAX")
 
 import sys, json

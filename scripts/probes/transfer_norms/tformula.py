@@ -3,7 +3,7 @@ and the char-0 vanishing pattern Z(E) = {i : E_i = 0 in Z[zeta]}, over all Case-
 
 import sys as _sys
 
-if len(_sys.argv) < 5:
+if len(_sys.argv) < 5 or (__name__ == "__main__" and len(_sys.argv) > 5):
     _sys.exit("usage: tformula.py N D P FN")
 
 import sys

@@ -5,7 +5,7 @@ Usage: python3 tpc_mobius_S.py N p"""
 
 import sys as _sys
 
-if len(_sys.argv) < 3:
+if len(_sys.argv) < 3 or (__name__ == "__main__" and len(_sys.argv) > 3):
     _sys.exit("usage: tpc_mobius_S.py N P")
 
 import sys

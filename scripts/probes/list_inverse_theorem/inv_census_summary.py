@@ -1,5 +1,15 @@
 #!/usr/bin/env python3
 """Summarise census jsonl files: per cell, the best list sizes found and the apolar type of each."""
+
+import argparse as _argparse
+
+if __name__ == "__main__":
+    _argparse.ArgumentParser(
+        allow_abbrev=False,
+        description="Summarise census jsonl files: per cell, the best list sizes and apolar types.",
+        epilog="Run without arguments from the directory containing the inv_census_n*_k*_r*.jsonl files.",
+    ).parse_args()
+
 import json, glob, re
 from collections import defaultdict
 rows = []

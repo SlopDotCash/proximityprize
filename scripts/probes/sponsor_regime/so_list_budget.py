@@ -3,7 +3,7 @@ surplus and list bound <= B (common-order sum, and separately the coarse bound).
 
 import sys as _sys
 
-if len(_sys.argv) < 7:
+if len(_sys.argv) < 7 or (__name__ == "__main__" and len(_sys.argv) > 7):
     _sys.exit("usage: so_list_budget.py D DEN LOGB WHICH MLO MHI")
 
 import sys, time

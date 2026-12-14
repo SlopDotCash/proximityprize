@@ -94,8 +94,11 @@ def analyse(rawdir, n, d, p, out):
 
 def main():
     rawdir = sys.argv[1]
-    n, d = int(sys.argv[2]), int(sys.argv[3])
-    ps = [int(x) for x in sys.argv[4:]]
+    try:
+        n, d = int(sys.argv[2]), int(sys.argv[3])
+        ps = [int(x) for x in sys.argv[4:]]
+    except ValueError:
+        sys.exit("usage: census_analysis.py RAWDIR N D [P...]")
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, "census_%d_%d.jsonl" % (n, d)), "a") as out:
         for p in ps:

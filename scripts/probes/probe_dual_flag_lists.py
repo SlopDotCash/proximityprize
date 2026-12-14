@@ -1,5 +1,10 @@
 """Exact dimension-24 certificate for dual-flag-lists.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_dual_flag_lists.py")
+
 from collections import Counter
 from fractions import Fraction as F
 from itertools import pairwise

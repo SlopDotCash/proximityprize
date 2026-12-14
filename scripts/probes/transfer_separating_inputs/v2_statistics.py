@@ -10,7 +10,7 @@ Usage: python3 v2_statistics.py RAWDIR n d   (writes v2_statistics_<n>_<d>.out)
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) < 4):
+if __name__ == "__main__" and (len(_sys.argv) != 4):
     _sys.exit("usage: v2_statistics.py RAWDIR N D")
 
 import math

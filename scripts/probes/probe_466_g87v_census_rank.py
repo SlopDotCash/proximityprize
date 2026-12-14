@@ -21,6 +21,15 @@ VERDICT semantics:
                     Matching ranks at two primes is not an upper-bound certificate.
 
 """
+import argparse as _argparse
+
+if __name__ == "__main__":
+    _argparse.ArgumentParser(
+        allow_abbrev=False,
+        description="G87V support-six census-rank probe.",
+        epilog="Run without arguments.",
+    ).parse_args()
+
 import itertools, sys
 import numpy as np
 

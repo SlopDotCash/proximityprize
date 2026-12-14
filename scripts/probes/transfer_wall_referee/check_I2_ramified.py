@@ -3,6 +3,12 @@
 j = 2e, where e = e_inf and g0 = leading coefficient of Z_A - Z_B.  Tested on ramified pencils:
 char-0 pullbacks phi(x^k) (e_inf = k) and ramified accidental pencils from the (32,5,97) census.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_I2_ramified.py")
+
 import sys
 from rt_lib import element_of_order, from_roots, pencil_alpha, psub, is_prime
 

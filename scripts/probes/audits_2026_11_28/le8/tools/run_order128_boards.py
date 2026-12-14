@@ -1,7 +1,7 @@
 
 import sys as _sys
 
-if len(_sys.argv) < 2:
+if len(_sys.argv) < 2 or (__name__ == "__main__" and len(_sys.argv) > 2):
     _sys.exit("usage: run_order128_boards.py PROBE_DIR")
 
 import sys, time

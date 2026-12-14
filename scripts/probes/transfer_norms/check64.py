@@ -3,7 +3,7 @@ verify pencil-ness with our own code, then compute invariants (ramification, cas
 
 import sys as _sys
 
-if len(_sys.argv) < 3:
+if len(_sys.argv) < 3 or (__name__ == "__main__" and len(_sys.argv) > 3):
     _sys.exit("usage: check64.py FN P")
 
 import sys
