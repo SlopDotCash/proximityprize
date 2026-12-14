@@ -1,5 +1,11 @@
 """Exact degree layers and simultaneous height in critical-product.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: critical_product.py")
+
+
 from functools import cache
 from types import SimpleNamespace
 
