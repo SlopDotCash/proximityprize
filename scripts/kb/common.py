@@ -53,37 +53,31 @@ def _unwrap_latex_url(value: str) -> str:
     """
     value = value.strip()
     while True:
-        if value.startswith("\\href{"):
-            # Brace-balanced scan: the URL itself may carry a braced
-            # segment (https://example.com/a{b}), which a [^{}]+
-            # pattern refused, emitting the whole \href literally.
-            close = _matching_brace(value, 5)
-            if close != -1 and value[close + 1:close + 2] == "{":
-                text_close = _matching_brace(value, close + 1)
-                if text_close == len(value) - 1:
-                    value = value[6:close].strip()
-                    continue
+        # Brace-balanced scan: the URL itself may carry a braced
+        # segment (https://example.com/a{b}), which a [^{}]+
+        # pattern refused, emitting the whole \href literally.
+        href = re.match(r"\\href\s*\{", value)
+        if href:
+            close = _matching_brace(value, href.end() - 1)
+            if close != -1:
+                rest = value[close + 1:].lstrip()
+                if rest.startswith("{"):
+                    text_close = _matching_brace(
+                        value, len(value) - len(rest))
+                    if text_close == len(value) - 1:
+                        value = value[href.end():close].strip()
+                        continue
             return value
-        if value.startswith("\\url{"):
-            close = _matching_brace(value, 4)
+        url = re.match(r"\\url\s*\{", value)
+        if url:
+            close = _matching_brace(value, url.end() - 1)
             if close == len(value) - 1:
-                value = value[5:close].strip()
+                value = value[url.end():close].strip()
                 continue
             return value
-        if value.startswith("{") and value.endswith("}"):
-            depth = 0
-            outer = True
-            for index, char in enumerate(value):
-                if char == "{":
-                    depth += 1
-                elif char == "}":
-                    depth -= 1
-                    if depth == 0 and index != len(value) - 1:
-                        outer = False
-                        break
-            if outer and depth == 0:
-                value = value[1:-1].strip()
-                continue
+        if value.startswith("{") and _matching_brace(value, 0) == len(value) - 1:
+            value = value[1:-1].strip()
+            continue
         return value
 
 
