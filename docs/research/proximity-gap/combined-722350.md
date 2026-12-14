@@ -98,6 +98,12 @@ from 268 to 68 and the population ceilings **after** the cofactor
 comparisons. The theorem `budget` uses a supplied residual
 decomposition, dimension increments under escape from each cofactor,
 and the geometric population estimates on those 68 triples.
+In the [summation lemma](../../../ArkLib/Research/ProximityGap/Frontier/FocusedMass.lean)
+$V(u)$ sums the dimensions for deficits $1$ through $u$, staying
+constant past the last deficit. Likewise $M(l)$ sums the monomial
+counts for shifts $1$ through $l$. The bound on the dimension at
+one deficit therefore compares increments of these two functions.
+
 The separate [four-observable argument](four-observables.md)
 is independent of this proof. No assumption about a Hankel
 determinant being nonzero is required for this bound.

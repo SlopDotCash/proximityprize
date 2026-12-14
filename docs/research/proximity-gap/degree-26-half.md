@@ -45,7 +45,7 @@ The resulting dimension comparison forces $S\le\gamma L$, where
 $L$ sums the shifted monomial counts below.
 
 Test $\mu\ge a$ and $3e\ge bD$ together. At positive deficit $j$
-each element of the deficit space is divisible by $H^l$ with
+each polynomial generator of the deficit space is divisible by $H^l$ with
 $l=\lceil j/\gamma\rceil$,
 so each $l$ occurs at most $\gamma$ times. For $L$ count nonnegative
 jet exponents and $l\ge1$ satisfying
@@ -59,6 +59,12 @@ The first four bounds follow by additivity of the maximum gradings,
 using $q\ge1$. The last follows from
 $Dt\le mA+W-j-l(\Delta+11)$, $j>(l-1)\gamma$,
 $3\gamma\ge D$ and $3e\ge bD$.
+Primitivity gives polynomial quotients, so their coefficients have
+nonnegative degree in $X$ whenever nonzero. Apply the degree estimate
+to each generator before taking the $F(X)$-span. Multiplication by a
+rational function may change coefficient degrees, but the allowed
+jet monomials still span all the quotients. Division by $H^l$ is
+injective, so their count bounds the dimension at this deficit.
 
 | $a$ | $b$ | $L$ | $\lceil S/L\rceil-\gamma$ |
 |---:|---:|---:|---:|

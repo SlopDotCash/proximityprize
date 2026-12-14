@@ -40,8 +40,12 @@ $$
 $$
 where $p$ denotes derivative weight and $s$ the last exponent.
 Indeed at positive deficit $j$ and $l=\lceil j/\gamma\rceil$
-the quotient satisfies $Dt+j+l(dD+e)\le mA+W$. Since
-$j+\gamma>l\gamma$, the last bound follows. With surplus $S$
+divide each polynomial generator by $H^l$. By primitivity the
+quotient is polynomial and each jet monomial in it satisfies
+$Dt+j+l(dD+e)\le mA+W$. Since $j+\gamma>l\gamma$, the last
+bound follows. Taking the $F(X)$-span preserves this restriction on
+jet support, which suffices to bound dimension even though the
+coefficient degrees can change. With surplus $S$
 and shifted mass $M$, the margin is $\lceil S/M\rceil-\gamma$.
 
 | $d$ | $g$ | $a/b$ | $(m,W,v,c,h)$ | Margin |

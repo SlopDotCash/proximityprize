@@ -46,6 +46,9 @@ The [shared tensor label](https://github.com/openai/math/blob/0a7d702ba75db81ba0
 suggests treating a message and its complementary locator as two
 ways of recovering the same index. On the grid this yields a
 [binomial rank bound with equality examples](shared-locator-rank.md).
+Applying it on [overlapping sublists](overlapping-sublists.md)
+raises the necessary sum of affine dimensions to 132 at the first
+agreement count above the BLS half-rate construction.
 For products at conjugate anchors, a single occupied site recovers
 a whole multiset. The [multiplicity comparison](shared-product-packets.md)
 and [cubic expansion](anchor-triples.md) keep track of how many
