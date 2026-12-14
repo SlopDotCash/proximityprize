@@ -1,5 +1,27 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Half-rate MCA safety through 342,491,324 errors.**
+The [revised local spaces](mca-universal-chart.md#improving-the-first-failure-floor)
+add 19,500 errors at length $2^{30}$ for all injective grids over
+prime fields at least as large as the BLS scalar field, at all positive
+widths and tolerance $2^{-128}$. This is a written proof with integer
+checks. The same note shows that changing the test alone cannot beat
+the exact full Taylor rank difference for fixed spaces and cutoff
+when the test must hold for every hit. Lean checks the linear algebra
+of this comparison. The exact first failure is open.
+
+**2026-12-13 · Two orientations of a Paley cross-ratio.**
+On four distinct labels from sets of sizes $m,n$ with
+$\sqrt{mn}\ge p^{1/6+\gamma}$, [choosing an orientation](paley-two-orientations.md)
+makes the mean absolute contribution of a prescribed block of at most
+$p^{1/2+\sigma}$ Jacobi terms $O_\gamma(p^{-\sigma})$ for some
+$\sigma>0$. The sets may intersect. The argument uses written
+incidence estimates. Lean checks the reciprocal identity, weighting,
+and collision bound for a mixture given the sampled estimates.
+[Adding a random column](paley-reanchoring-cost.md) keeps the original
+character as the dominant term. Cancellation in the remaining sum
+is open.
+
 **2026-12-13 · Exact higher moments above the expected sign-cell size.**
 The [sign-cell theorem](paley-sign-cells.md) gives exact
 inclusion probabilities on up to $d$ labels per side for
