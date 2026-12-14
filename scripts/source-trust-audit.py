@@ -50,7 +50,8 @@ class Occurrence:
 # Lean name (`isIdRest`), so `sorry!`, `example?` and `x!sorry` are ordinary
 # names, not the keyword or tactic they start with.
 KEYWORD_PATTERNS = {
-    "admission": re.compile(r"(?<![`.\w'])(?:sorryAx|sorry|admit)(?![\w'!?])"),
+    "admission": re.compile(
+        r"(?<![`.\w'])(?:_root_\.sorryAx|sorryAx|sorry|admit)(?![\w'!?])"),
     "example": re.compile(r"(?<![`.\w'])example(?![\w'!?])"),
     "explicit_axiom": re.compile(r"(?<![`.\w'])axiom(?![\w'!?])"),
 }
