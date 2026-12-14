@@ -172,7 +172,7 @@ def split_authors(authors_text: str) -> list[str]:
             # is two authors, not one author whose name contains the
             # separator. Only ASCII whitespace is BibTeX layout (see
             # normalize_space), so a non-breaking space stays content.
-            separator = re.match(r"[ \t\r\n\f\v]+and[ \t\r\n\f\v]+",
+            separator = re.match(r"[ \t\r\n\f\v]+(?i:and)[ \t\r\n\f\v]+",
                                  authors_text[i:])
             if separator:
                 authors.append(authors_text[start:i].strip())
@@ -184,7 +184,8 @@ def split_authors(authors_text: str) -> list[str]:
     # BibTeX's `and others` is an et-al marker, not an author named
     # "others" (the committed bibliography uses it for Guruswami et al.,
     # which references.json listed with a fictitious second author).
-    return [author for author in authors if author and author != "others"]
+    return [author for author in authors
+            if author and author.casefold() != "others"]
 
 
 def _is_escaped(text: str, index: int) -> bool:
