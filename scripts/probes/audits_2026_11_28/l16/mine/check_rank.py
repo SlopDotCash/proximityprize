@@ -1,3 +1,9 @@
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_rank.py")
+
 # Independent brute-force check of the local contact rank C(r,h):
 # dimension of span of images of (X-x)^i (Y-y)^j V^k under X=x+u, Y=y+u z, V=z+u w, mod u^r,
 # over all i,j>=0 and 0<=k<=h. Computed by exact Gaussian elimination mod a large prime.
