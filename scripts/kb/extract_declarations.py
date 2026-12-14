@@ -65,7 +65,7 @@ DECL_KINDS = (
     "theorem", "lemma", "def", "abbrev", "alias", "structure",
     "inductive", "coinductive", "instance", "class", "class inductive",
     "opaque", "axiom", "initialize", "builtin_initialize", "simproc",
-    "syntax", "elab", "macro",
+    "syntax", "elab", "macro", "declare_syntax_cat",
 )
 
 # Match a declaration opener, optionally preceded by attributes / modifiers.
@@ -103,7 +103,7 @@ DECL_RE = re.compile(
          |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
         (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
                  |coinductive|instance|class|opaque|axiom|builtin_initialize
-                 |initialize|simproc|syntax|elab|macro)
+                 |initialize|simproc|syntax|elab|macro|declare_syntax_cat)
         (?![A-Za-z0-9_'!?])
         (?:(?:\s+|(?=«))(?P<name>"""
     + DECL_NAME_RE
@@ -151,7 +151,7 @@ WRAPPED_NAME_KINDS = {
     "coinductive",
     "theorem", "lemma", "def", "abbrev", "alias", "structure", "inductive",
     "class", "class inductive", "instance", "opaque", "axiom",
-    "initialize", "builtin_initialize", "simproc",
+    "initialize", "builtin_initialize", "simproc", "declare_syntax_cat",
 }
 
 # Scope names are Lean names like declaration names: a component may be
