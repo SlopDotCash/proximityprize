@@ -1,5 +1,11 @@
 """Weight-eight quadratic comparisons for split-covariance-half.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: split_covariance_half.py")
+
+
 from fractions import Fraction as Q
 from functools import cache
 from unittest.mock import patch
