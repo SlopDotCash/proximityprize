@@ -368,25 +368,58 @@ def run(signatures=13, max_balanced_witnesses=2, timeout_ms=0,
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser()
+    parser = ArgumentParser(allow_abbrev=False)
     parser.add_argument("--signatures", type=int, default=13)
     parser.add_argument("--max-balanced-witnesses", type=int, default=2)
-    parser.add_argument("--timeout-ms", type=int, default=0)
+    parser.add_argument("--timeout-ms", type=int)
     parser.add_argument("--regular-only", action="store_true")
     parser.add_argument("--heuristic-restarts", type=int, default=0)
-    parser.add_argument("--heuristic-steps", type=int, default=20000)
-    parser.add_argument("--seed", type=int, default=466)
+    parser.add_argument("--heuristic-steps", type=int)
+    parser.add_argument("--seed", type=int)
     parser.add_argument("--second-root-intersection", type=int)
     parser.add_argument("--second-missed-intersection", type=int)
-    parser.add_argument("--engine", choices=("qffd", "smt"), default="qffd")
+    parser.add_argument("--engine", choices=("qffd", "smt"))
     parser.add_argument("--regular-balance-only", action="store_true")
     parser.add_argument("--pb-solver", choices=(
         "solver", "circuit", "sorting", "totalizer", "binary_merge",
-        "segmented"), default="solver")
-    parser.add_argument("--threads", type=int, default=1)
+        "segmented"))
+    parser.add_argument("--threads", type=int)
     parser.add_argument("--regular-count", type=int)
     parser.add_argument("--first-regular", action="store_true")
     args = parser.parse_args()
+    # The heuristic path never reaches the exact backend, so its
+    # solver knobs would be silently dropped (a --timeout-ms bound
+    # included); conversely --seed/--heuristic-steps mean nothing
+    # to the exact backend.  Refuse both directions instead of
+    # reporting a result for a different query than requested.
+    if args.heuristic_restarts:
+        orphaned = [name for name, value in (
+            ("--timeout-ms", args.timeout_ms),
+            ("--engine", args.engine),
+            ("--pb-solver", args.pb_solver),
+            ("--threads", args.threads),
+        ) if value is not None]
+        if orphaned:
+            parser.error("the regular heuristic does not support "
+                         + "/".join(orphaned)
+                         + "; omit --heuristic-restarts to use the "
+                           "exact backend")
+    elif args.seed is not None or args.heuristic_steps is not None:
+        parser.error("--seed/--heuristic-steps only apply with "
+                     "--heuristic-restarts; the exact backend does "
+                     "not use them")
+    if args.timeout_ms is None:
+        args.timeout_ms = 0
+    if args.heuristic_steps is None:
+        args.heuristic_steps = 20000
+    if args.seed is None:
+        args.seed = 466
+    if args.engine is None:
+        args.engine = "qffd"
+    if args.pb_solver is None:
+        args.pb_solver = "solver"
+    if args.threads is None:
+        args.threads = 1
     if args.signatures < 1:
         parser.error("--signatures must be positive")
     if args.max_balanced_witnesses < 0:
