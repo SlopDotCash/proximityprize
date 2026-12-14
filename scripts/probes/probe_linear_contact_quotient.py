@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Certify quotient interpolation for named list budgets using plane intersections."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_linear_contact_quotient.py")
+
 from fractions import Fraction
 from functools import cache
 from math import isqrt
