@@ -4,6 +4,12 @@ Each rate has one primary equation. All degree groups use the same
 deletion charge and terminal cases. No precomputed ranks are used.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: product_caps.py")
+
+
 import json
 from functools import lru_cache
 

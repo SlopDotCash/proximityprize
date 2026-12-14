@@ -1,5 +1,11 @@
 """Weight nine, both last degrees at 723050000. See nine-both-half.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: nine_both_half.py")
+
+
 import json
 from collections import Counter
 from fractions import Fraction as Q

@@ -1,5 +1,11 @@
 """Regular weight-eight linear cuts at 722400000 hits. See eight-7224.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: eight_7224.py")
+
+
 from fractions import Fraction as F
 from math import lcm
 from types import SimpleNamespace

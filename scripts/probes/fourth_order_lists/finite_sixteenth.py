@@ -3,6 +3,12 @@
 Run with assertions enabled. See docs/research/proximity-gap/finite-sixteenth.md.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: finite_sixteenth.py")
+
+
 import json
 from fractions import Fraction
 from functools import cache

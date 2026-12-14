@@ -140,7 +140,12 @@ are intentionally excluded from this commitment check.
 ## Running research probes
 
 Run each probe with its documented arguments. Fixed-input probes reject stray
-arguments before computing a result. The Sum-check, toy-problem and FRI extractor
+arguments before computing a result. For example, run
+`python3 scripts/probes/fourth_order_lists/repeated_derivatives.py` with no
+arguments. An extra flag or positional value prints usage on standard error
+and exits with a nonzero status before the computation starts.
+
+The Sum-check, toy-problem and FRI extractor
 runtime checks also take no arguments. Use a plain seed file for
 `scripts/probes/sixteen_lines/star_verify.py SEED_FILE`. Keep generated reports
 separate from Lean sources and use ordinary files for outputs.

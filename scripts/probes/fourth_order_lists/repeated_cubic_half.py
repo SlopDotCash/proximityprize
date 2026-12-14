@@ -1,5 +1,11 @@
 """Exact retained (16,8,1) comparisons using the extra cubic discriminant order."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: repeated_cubic_half.py")
+
+
 from collections import Counter
 from fractions import Fraction as Q
 from math import ceil

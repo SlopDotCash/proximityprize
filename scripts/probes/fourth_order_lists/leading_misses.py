@@ -1,5 +1,11 @@
 """Half-rate leading coefficients and missed high sites. See leading-misses.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: leading_misses.py")
+
+
 from math import ceil
 
 if __package__:

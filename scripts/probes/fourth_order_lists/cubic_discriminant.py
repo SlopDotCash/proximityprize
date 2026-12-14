@@ -4,6 +4,12 @@ Every multiplier in DUALS is an integer. Each row starts with the partition
 of nine indexing the multiplicity class of the cubic variation.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: cubic_discriminant.py")
+
+
 from collections import Counter
 from fractions import Fraction
 from itertools import product

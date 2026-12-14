@@ -1,5 +1,11 @@
 """Price all grades at degree ten. Run with python3 -B scripts/probes/fourth_order_lists/priced_half.py."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: priced_half.py")
+
+
 from fractions import Fraction as Q
 from unittest.mock import patch
 

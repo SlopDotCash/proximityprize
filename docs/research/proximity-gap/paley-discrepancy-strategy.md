@@ -742,6 +742,20 @@ prevents this estimate from saving a power. The formula
 for the surviving matching blocks also leaves the unshifted
 multiplicative case open.
 
+### 95. Use two poles to isolate the quadratic coefficient
+
+The [product comparison](paley-pole-spectrum.md) uses two
+complete character sums on independent poles. The square-root
+errors multiply, and the fourth-trace budget supplies the
+additional saving needed after summing over characters.
+The selected labels keep the exact joint marginals even
+though all these spectral conditions hold simultaneously.
+
+This works on arbitrary polynomial-size parents. It still
+leaves the quadratic term at the identity comparison. Moving
+the pair of zero and infinity as a set breaks the exceptional alignment and gives
+a different test, in which that term disappears.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

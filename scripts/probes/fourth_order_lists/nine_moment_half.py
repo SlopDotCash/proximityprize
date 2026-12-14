@@ -1,5 +1,11 @@
 """Half-rate deletion comparisons at 723075000. See nine-moment-half.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: nine_moment_half.py")
+
+
 import json
 from collections import Counter
 from fractions import Fraction as Q

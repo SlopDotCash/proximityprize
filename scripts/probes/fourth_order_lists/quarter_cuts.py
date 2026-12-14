@@ -1,5 +1,11 @@
 """Regenerate the differential-cut certificate in quarter-cuts.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: quarter_cuts.py")
+
+
 import json
 from fractions import Fraction
 from math import ceil

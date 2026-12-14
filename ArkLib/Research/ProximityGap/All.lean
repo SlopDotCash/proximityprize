@@ -533,6 +533,7 @@ import ArkLib.Research.ProximityGap.Frontier.ExchangeSubsets
 import ArkLib.Research.ProximityGap.Frontier.ExchangedColumns
 import ArkLib.Research.ProximityGap.Frontier.ExplainableAmalgamation
 import ArkLib.Research.ProximityGap.Frontier.ExplicitFirstOrderCutBudgets
+import ArkLib.Research.ProximityGap.Frontier.ExtendedGradeBudget
 import ArkLib.Research.ProximityGap.Frontier.F6CliffInstantiationJohnson
 import ArkLib.Research.ProximityGap.Frontier.Face1JohnsonRadiusCap
 import ArkLib.Research.ProximityGap.Frontier.FanoMaskRigidity
@@ -1111,6 +1112,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyPencilVariance
 import ArkLib.Research.ProximityGap.Frontier.PaleyPencilVertices
 import ArkLib.Research.ProximityGap.Frontier.PaleyPoleMarginals
 import ArkLib.Research.ProximityGap.Frontier.PaleyPolePacking
+import ArkLib.Research.ProximityGap.Frontier.PaleyPoleSpectrum
 import ArkLib.Research.ProximityGap.Frontier.PaleyPopular
 import ArkLib.Research.ProximityGap.Frontier.PaleyPosterior
 import ArkLib.Research.ProximityGap.Frontier.PaleyPowerLists

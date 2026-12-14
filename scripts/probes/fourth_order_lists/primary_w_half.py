@@ -1,5 +1,11 @@
 """Hermite primary and W cofactor reduction at 723060000. See primary-w-half.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: primary_w_half.py")
+
+
 from fractions import Fraction as F
 from functools import cache
 from math import ceil

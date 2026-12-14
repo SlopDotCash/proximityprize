@@ -1,5 +1,11 @@
 """Combined half-rate calculation for paired-prices-half.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: paired_prices_half.py")
+
+
 from fractions import Fraction as Q
 from math import ceil, comb
 from unittest.mock import patch

@@ -1,5 +1,11 @@
 """One excess threshold for the half-rate retained (16,8,1) cell."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: deep_cubic_half.py")
+
+
 from collections import Counter
 from fractions import Fraction as Q
 from math import ceil
