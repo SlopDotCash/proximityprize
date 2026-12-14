@@ -152,9 +152,18 @@ def main(argv: Sequence[str] = ()) -> int:
             "Tracked ArkLib files contain » or a line break, which no "
             "quoted module component can spell; rename them before "
             "generating imports:\n" + "\n".join(unquotable))
+    def no_duplicate_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate key {key!r}")
+            result[key] = value
+        return result
+
     try:
         inventory = json.loads(
-            (ROOT / "scripts/arklib-upstream.json").read_text())
+            (ROOT / "scripts/arklib-upstream.json").read_text(),
+            object_pairs_hook=no_duplicate_keys)
     except (OSError, ValueError, RecursionError) as error:
         raise SystemExit(
             f"Cannot read scripts/arklib-upstream.json: {error}")
