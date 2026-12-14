@@ -37,7 +37,7 @@ depending only on the fixed parameters such that every
 outcome has the following properties. Let $P_{ij}$ be the
 product of $r$ independent uniform edges evaluated at $D_{ij}$
 and take all comparisons with independent draws.
-All probabilities below are conditional on the outcome.
+The probabilities in (1) and (2) condition on the selected outcome.
 
 * For $i\ne j$, uniformly for $z\in\mathbb F_p^\times$,
   $$
@@ -78,7 +78,9 @@ We use two details of the [sign-cell proof](paley-sign-cells.md#a-positive-score
 
 1. We may exclude any additional event of probability
    $O(p^{-\nu})$ for fixed $\nu>0$ **uniformly after
-   prescribing any $2d$ or fewer complete sign words**.
+   prescribing any $2d$ or fewer complete binary sign words**.
+   As in that proof, record a pole at a label as a failed
+   sign at that label. No conditioning word prescribes a raw zero.
    Indeed (7) of that proof bounds the separating score's
    absolute expectation on the event by a power saving,
    using the decomposition into conditioned atoms. Add
@@ -86,9 +88,12 @@ We use two details of the [sign-cell proof](paley-sign-cells.md#a-positive-score
    $a$ sufficiently small in (12).
 2. Start with size-$n_0$ parents, $n_0=2^k m$, within $X,Y$.
    Use uniform independent sampling for the inclusion claim,
-   or the modified law below to preserve the original mean as well. Since $n_0>n/2$, the size ratio hypothesis
-   still holds with $\eta/2$. For these parents the expected
-   sign cell size on each side is exactly $m$. The proof uses
+   or the modified law below to preserve the original mean as well.
+   Since $n_0>n/2$, the size ratio hypothesis still holds
+   with $\eta/2$. The fair-sign reference size on each side
+   is $m$. The actual unconditioned expectation is
+   $m(1-1/p)^k$ because a pole at a label excludes it.
+   The proof uses
    exactly $k$ poles. We can require that the actual sizes
    lie in $[m,m+m^{2/3}]$ before thinning. The lower bound
    comes from the positive window. For the upper bound,
@@ -154,15 +159,16 @@ $$
 $$
 All exceptional probabilities in the construction will be
 power-small, uniformly conditional on the words at any
-bounded number of labels as above. The pole coordinates
-remain independent under this conditioning, each uniform
+bounded number of labels as above. This conditioning precedes all rejections, including
+rejection for repeated poles. The pole coordinates remain
+independent under this conditioning, each uniform
 on a set defined by its own bounded list of sign conditions,
 with point masses $O_d(1/p)$.
 
 **The first line.** Fix all poles except $t_i$. The
 intermediate eligible sets have sizes between $m$ and $4m$
 except on a power-small event by the same variance estimate
-with expected size $2m$. On these sets include both remaining
+with reference size $2m$. On these sets include both remaining
 sign masks in the summands but keep the intermediate sizes
 in the denominator. Call the resulting coefficients $G_i$.
 Write $r=2l$. By multiplicative orthogonality
