@@ -1,5 +1,11 @@
 """Certify production list populations with overlapping opposite serving fibers."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_paired_locator_lists.py")
+
+
 from collections import Counter, defaultdict
 from functools import lru_cache
 from itertools import combinations
