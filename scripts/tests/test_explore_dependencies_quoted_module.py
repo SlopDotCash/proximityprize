@@ -35,6 +35,7 @@ GRAPH = {
     ],
     "edges": [
         {"source": "«ArkLib».Data.Foo", "target": "ArkLib.«Data».Bar"},
+        {"source": "ArkLib.Data.Foo", "target": "ArkLib.Data.Bar"},
     ],
 }
 
@@ -45,6 +46,12 @@ class QuotedModuleExplorerTests(unittest.TestCase):
         self.assertEqual(
             sorted(node["id"] for node in data["nodes"]),
             ["ArkLib.Data.Bar", "ArkLib.Data.Foo"])
+
+    def test_duplicate_spellings_merge_into_one_edge(self):
+        data = load(GRAPH)
+        self.assertEqual(
+            data["edges"],
+            [{"source": "ArkLib.Data.Foo", "target": "ArkLib.Data.Bar"}])
 
     def test_info_and_category_find_quoted_modules(self):
         data = load(GRAPH)

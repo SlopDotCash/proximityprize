@@ -49,9 +49,16 @@ def load_dependencies(json_file: str):
         canonical = canonical_module_name(node['id'])
         nodes.setdefault(canonical,
                          {'id': canonical, 'type': node['type']})
-    edges = [{'source': canonical_module_name(edge['source']),
-              'target': canonical_module_name(edge['target'])}
-             for edge in data['edges']]
+    # Edges that differed only in quoting become one edge, as the
+    # nodes do above.
+    edges = []
+    seen = set()
+    for edge in data['edges']:
+        pair = (canonical_module_name(edge['source']),
+                canonical_module_name(edge['target']))
+        if pair not in seen:
+            seen.add(pair)
+            edges.append({'source': pair[0], 'target': pair[1]})
     return {'nodes': list(nodes.values()), 'edges': edges}
 
 def normalize_module_name(name: str) -> str:
