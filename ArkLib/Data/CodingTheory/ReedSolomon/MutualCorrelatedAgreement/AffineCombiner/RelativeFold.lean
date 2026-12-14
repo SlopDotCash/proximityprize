@@ -11,8 +11,6 @@ Modified for ArkLib: rows indexed by `Fin t`, stated over ArkLib's interleaved a
 pair lists and integer affine counts
 Source: https://github.com/leanEthereum/leanVM/tree/273ee9794677b73d2051d8882ae478e30afbd937
 formal/lean_vm/LeanVM/Protocol/ToArkLib/Whir/AffineCombinerLemma43.lean
-
-Adapted from Verified-zkEVM/ArkLib at 9019adaf3d6ce242512df94df78e66aef403aece.
 -/
 module
 

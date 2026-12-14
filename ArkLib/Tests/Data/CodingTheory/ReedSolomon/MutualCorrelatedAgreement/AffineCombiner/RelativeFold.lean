@@ -2,18 +2,16 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 9019adaf3d6ce242512df94df78e66aef403aece.
 -/
 
 import
-  ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RelativeFold
+  ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RelativeFold
 
 /-!
 # Relative fold count acceptance cases
 
 This file tests the results of
-`ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RelativeFold`,
+`ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RelativeFold`,
 ported from leanVM.
 
 * `ReedSolomon.AffineFoldClaimHolds` reduces at `α = 0` and `α = 1` to the claims on the two

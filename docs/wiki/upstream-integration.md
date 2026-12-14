@@ -62,8 +62,8 @@ The generator-batching knowledge proof from
 Its [test over the field of seven elements](../../ArkLib/Tests/ProofSystem/Batching/Knowledge.lean)
 imports that module directly.
 
-The updated [relative fold](https://github.com/Verified-zkEVM/ArkLib/pull/1815)
-and [free persistence threshold](https://github.com/Verified-zkEVM/ArkLib/pull/1818)
+The canonical [relative fold](https://github.com/Verified-zkEVM/ArkLib/pull/1815)
+and the downstream [free persistence threshold](https://github.com/Verified-zkEVM/ArkLib/pull/1818)
 use the coding-theory terminology of the revised statements. Use
 `checkAffineFoldRound_sound` for a single round and `checkAffineFoldLevel_round`
 for a round drawn from a checked level. The deployed field size and error
@@ -184,7 +184,7 @@ kernel environment. The separate axiom sweep checks for proof admissions.
 
 ## Source ownership
 
-The December synchronization uses the [13 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/f4c9fbce1cac81535ac7df924a9f96161cd8690b) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
+The December synchronization uses the [13 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/12f265258c0949e0195377631de66897ab46e581) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
 
 The November synchronization pinned `31ff7ddf`, including the completed upstream Spartan and
 Plonk protocols, measured extraction, and updated coding-theory APIs. It retains the

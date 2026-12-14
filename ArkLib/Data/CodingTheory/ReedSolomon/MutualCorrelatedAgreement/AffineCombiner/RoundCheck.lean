@@ -12,8 +12,6 @@ affine parameters and counts, with the level check and the fold budget in one mo
 Source: https://github.com/leanEthereum/leanVM/tree/273ee9794677b73d2051d8882ae478e30afbd937
 formal/lean_vm/LeanVM/Protocol/ToArkLib/Whir/AffineCombinerDeployed.lean
 formal/lean_vm/LeanVM/Protocol/ToArkLib/Whir/AffineCombinerDeployedTable.lean
-
-Adapted from Verified-zkEVM/ArkLib at 9019adaf3d6ce242512df94df78e66aef403aece.
 -/
 module
 

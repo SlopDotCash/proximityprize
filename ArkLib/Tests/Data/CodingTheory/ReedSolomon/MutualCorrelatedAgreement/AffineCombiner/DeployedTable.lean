@@ -2,18 +2,16 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 9019adaf3d6ce242512df94df78e66aef403aece.
 -/
 
 import
-  ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RoundCheck
+  ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RoundCheck
 
 /-!
 # Deployed fold rounds acceptance cases
 
 This file tests `ReedSolomon.checkAffineFoldLevel` of
-`ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RoundCheck`
+`ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RoundCheck`
 on the interpolation parameters of every deployed fold round.
 
 `foldTable`, indexed first by `R - 1` and then by `log_n - 16`, where the stack contains

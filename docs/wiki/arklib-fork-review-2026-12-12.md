@@ -94,6 +94,9 @@ keeps the same 35 proof rewrites and updates the cost notes. The
 has the same patch as the previous revision. Retain the canonical proofs
 and the local documentation. All head, tag and recent tip counts are unchanged.
 
+The ninth pass on 13 December at 19:33 Eastern compared the same 143 forks.
+All 6,869 branch references and 647 tag references were unchanged.
+
 ## Findings
 
 - **Already accounted for.** 27 tips were upstream ancestors, 101 matched merged PR heads,
