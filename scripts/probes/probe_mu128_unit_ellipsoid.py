@@ -227,7 +227,7 @@ def run_field(cert, shifts, bound, reverse=False, one_anchor=False):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--reverse-basis', action='store_true')
     parser.add_argument('--field', type=int, choices=(1,2))
     parser.add_argument('--data', type=Path, default=Path(__file__).with_name('mu128_unit_logs.json'))
