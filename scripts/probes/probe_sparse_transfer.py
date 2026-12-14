@@ -5,7 +5,7 @@ from fractions import Fraction
 from math import comb, factorial
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise RuntimeError("Run without -O to enable all arithmetic checks")
     n, P = 2**30, 2**128
