@@ -45,7 +45,17 @@ def _stylesheet_applies_on_screen(attributes):
         return True
     for query in media.lower().split(","):
         query = query.strip()
-        if query.startswith("(") or query.split(" ", 1)[0] in ("all", "screen"):
+        if query.startswith("("):
+            return True
+        tokens = query.split()
+        if not tokens:
+            continue
+        negated = tokens[0] == "not"
+        if tokens[0] in ("only", "not"):
+            tokens = tokens[1:]
+        if not tokens:
+            continue
+        if (tokens[0] in ("all", "screen")) != negated:
             return True
     return False
 

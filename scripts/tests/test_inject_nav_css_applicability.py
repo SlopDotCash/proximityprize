@@ -31,6 +31,8 @@ class InjectNavCssApplicabilityTests(unittest.TestCase):
             '<link rel="stylesheet" media="print" href="../global_nav.css">',
             '<link rel="stylesheet" disabled href="../global_nav.css">',
             '<link rel="alternate stylesheet" href="../global_nav.css">',
+            '<link rel="stylesheet" media="not screen" href="../global_nav.css">',
+            '<link rel="stylesheet" media="only print" href="../global_nav.css">',
         ):
             with self.subTest(link=link):
                 html = self._inject(
@@ -44,6 +46,12 @@ class InjectNavCssApplicabilityTests(unittest.TestCase):
             '<link rel="stylesheet" href="../global_nav.css">',
             '<link rel="stylesheet" media="screen" href="../global_nav.css">',
             '<link rel="stylesheet" media="print, screen" href="../global_nav.css">',
+            '<link rel="stylesheet" media="only screen" href="../global_nav.css">',
+            '<link rel="stylesheet" media="only screen and (max-width: 600px)" '
+            'href="../global_nav.css">',
+            '<link rel="stylesheet" media="not print" href="../global_nav.css">',
+            '<link rel="stylesheet" media="screen\tand (max-width: 600px)" '
+            'href="../global_nav.css">',
         ):
             with self.subTest(link=link):
                 html = self._inject(
