@@ -220,8 +220,10 @@ def main() -> int:
         if source_files is None:
             return 1
     offenders: list[str] = []
+    ansi = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\\\)|[@-Z\\-_])")
 
-    for line in lines:
+    for raw_line in lines:
+        line = ansi.sub("", raw_line)
         if not line.startswith("warning: "):
             continue
         # Lean prints the path as invoked, so a log captured from the repo
