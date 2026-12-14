@@ -86,7 +86,7 @@ def verify(full=False):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--full", action="store_true", help="Replay inherited probes too"
     )
