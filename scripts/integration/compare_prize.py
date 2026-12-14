@@ -48,8 +48,8 @@ def parse_claim(score, claim, n, lower):
     # A metadata file committed with CRLF endings carries the same
     # digits; stripping only "\n" left the "\r" to fail the digit
     # check below as an invalid score or claim.
-    score = score.removesuffix("\n").removesuffix("\r")
-    claim = claim.removesuffix("\n").removesuffix("\r")
+    score = score.removeprefix("\ufeff").removesuffix("\n").removesuffix("\r")
+    claim = claim.removeprefix("\ufeff").removesuffix("\n").removesuffix("\r")
     decimal = r"(?:0|[1-9][0-9]{0,79})"
     if not re.fullmatch(decimal, score) or int(score) > 100000:
         raise ValueError("invalid score")
