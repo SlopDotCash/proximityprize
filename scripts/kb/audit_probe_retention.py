@@ -227,7 +227,7 @@ def main() -> None:
         ):
             raise SystemExit(
                 f'Refusing to write inventory over retained evidence: {rel}')
-        if rel is not None:
+        if rel is not None and (REPO_ROOT / '.git').exists():
             tracked = subprocess.run(
                 # Literal pathspec magic: `a[1].json` must not glob-match
                 # `a1.json`, and `:foo.json` must not parse as magic.
