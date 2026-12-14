@@ -62,6 +62,14 @@ The generator-batching knowledge proof from
 Its [test over the field of seven elements](../../ArkLib/Tests/ProofSystem/Batching/Knowledge.lean)
 imports that module directly.
 
+The updated [relative fold](https://github.com/Verified-zkEVM/ArkLib/pull/1815)
+and [free persistence threshold](https://github.com/Verified-zkEVM/ArkLib/pull/1818)
+use the coding-theory terminology of the revised statements. Use
+`checkAffineFoldRound_sound` for a single round and `checkAffineFoldLevel_round`
+for a round drawn from a checked level. The deployed field size and error
+budget belong to the [table client](../../ArkLib/Tests/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/DeployedTable.lean).
+The relative bounds still require the exceptional-degree and count hypotheses.
+
 The new measure API uses `Measure.statDist` for the supremum over measurable events.
 For probability measures, Mathlib's total variation is twice that quantity. The
 [PMF compatibility proof](../../ArkLib/Compatibility/PMFTotalVariation.lean) derives
