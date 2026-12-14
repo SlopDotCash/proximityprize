@@ -118,7 +118,7 @@ def check(rank_bin):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("rank_bin", type=Path)
     parser.add_argument("--receipts", nargs=2, type=Path, metavar=("FIRST", "SECOND"))
     args = parser.parse_args()
