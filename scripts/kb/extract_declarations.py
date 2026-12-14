@@ -562,6 +562,22 @@ def parse_file(path: Path) -> list[dict]:
                     pending_doc = ""
                     continue
                 name = named.group(1)
+            # `alias ⟨foo, bar⟩ := foo_bar_iff` creates both `foo` and
+            # `bar` (a `_` direction creates nothing); the name group
+            # cannot match the `⟨`, so the command was catalogued as one
+            # anonymous alias and neither created declaration was in the
+            # catalog (`alias ⟨_, funext_heq⟩ := funext_heq_iff` in
+            # ArkLib/Data/Fin/Basic.lean). Record each named direction.
+            alias_names: list[str] = []
+            if kind == "alias" and name is None and tail.startswith("⟨"):
+                close_angle = tail.find("⟩")
+                if close_angle != -1:
+                    alias_names = [
+                        _unquote_name(part.strip())
+                        for part in tail[1:close_angle].split(",")
+                        if part.strip() not in ("", "_")
+                        and re.fullmatch(DECL_NAME_RE, part.strip())
+                    ]
             if name is None and kind == "instance" and (
                 tail == "(" or re.match(r"\(\s*priority\b", tail)
             ):
@@ -616,7 +632,10 @@ def parse_file(path: Path) -> list[dict]:
                         name, wrapped_tail = wrapped
                         name = _unquote_name(name)
                         tail_for_sig = (name + " " + wrapped_tail).strip()
-            if name is None:
+            if alias_names:
+                name = alias_names[0]
+                tail_for_sig = tail
+            elif name is None:
                 wrapped = (
                     wrapped_decl_name(idx, kind)
                     if not tail or tail.startswith("--")
@@ -634,28 +653,34 @@ def parse_file(path: Path) -> list[dict]:
             elif tail_for_sig is None:
                 name = _unquote_name(name)
                 tail_for_sig = (name + " " + tail).strip()
-            namespace = current_namespace()
-            if name.startswith("_root_."):
-                # A `_root_.`-prefixed declaration name escapes the enclosing
-                # namespace in Lean (`def _root_.Baz.qux` inside
-                # `namespace Foo` declares Baz.qux, not Foo._root_.Baz.qux).
-                full_name = name[len("_root_."):]
-                components = _name_components(full_name)
-                namespace = ".".join(components[:-1])
-            else:
-                full_name = f"{namespace}.{name}" if namespace else name
-                components = _name_components(name) if "." in name else [name]
-            # Dedup uses the last component. A quoted identifier such as
-            # «a.b» stays whole in both ordinary and root-qualified names.
-            decls.append({
-                "short_name": components[-1] if components else name,
-                "name": full_name,
-                "kind": kind,
-                "namespace": namespace,
-                "line": idx,
-                "signature": (kind + " " + tail_for_sig)[:200],
-                "doc": _docstring_head(pending_doc),
-            })
+            base_namespace = current_namespace()
+            for record_name in alias_names or [name]:
+                namespace = base_namespace
+                if record_name.startswith("_root_."):
+                    # A `_root_`-prefixed declaration name escapes the
+                    # enclosing namespace in Lean (`def _root_.Baz.qux`
+                    # inside `namespace Foo` declares Baz.qux, not
+                    # Foo._root_.Baz.qux).
+                    full_name = record_name[len("_root_."):]
+                    components = _name_components(full_name)
+                    namespace = ".".join(components[:-1])
+                else:
+                    full_name = (f"{namespace}.{record_name}"
+                                 if namespace else record_name)
+                    components = (_name_components(record_name)
+                                  if "." in record_name else [record_name])
+                # Dedup uses the last component. A quoted identifier such
+                # as «a.b» stays whole in both ordinary and
+                # root-qualified names.
+                decls.append({
+                    "short_name": components[-1] if components else record_name,
+                    "name": full_name,
+                    "kind": kind,
+                    "namespace": namespace,
+                    "line": idx,
+                    "signature": (kind + " " + tail_for_sig)[:200],
+                    "doc": _docstring_head(pending_doc),
+                })
             pending_doc = ""
         elif raw.strip() and not raw.lstrip().startswith("--"):
             # Non-blank, non-comment line that's not a decl drops pending doc.
