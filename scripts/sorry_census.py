@@ -89,7 +89,7 @@ import lean_lexer
 # declaration name may wrap to the line after its keyword; requiring a
 # same-line name attributed those holes to the previous declaration.
 DECL_RE = re.compile(
-    r"^[ \t]*(?:@\[[^\]]*\]\s*)*(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
+    r"^[ \t]*(?:@\[(?:[^\[\]]|\[(?:[^\[\]]|\[[^\]]*\])*\])*\]\s*)*(?:public\s+|private\s+|protected\s+|noncomputable\s+|partial\s+|scoped\s+|unsafe\s+|nonrec\s+|meta\s+|local\s+)*"
     r"(?:(theorem|lemma|def|abbrev|opaque|structure|class\s+inductive|class|inductive|coinductive|axiom)\s+(" + lean_lexer.NAME + r")"
     r"|(example|instance)" + lean_lexer.ID_END + ")",
     re.MULTILINE,
