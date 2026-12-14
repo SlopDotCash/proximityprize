@@ -536,6 +536,12 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             sorry_line_num = added_line_num
 
             full_file_path = os.path.join(repo_root, current_file)
+            repo_real = os.path.realpath(repo_root)
+            if os.path.commonpath(
+                    [os.path.realpath(full_file_path), repo_real]) != repo_real:
+                print(f"⚠️ Diff path escapes the repository: {current_file}",
+                      file=sys.stderr)
+                continue
             if not os.path.exists(full_file_path):
                 print(f"⚠️ Could not find file from diff: {full_file_path}", file=sys.stderr)
                 continue
