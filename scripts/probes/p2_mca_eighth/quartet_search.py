@@ -43,7 +43,7 @@ the pruning loses no characteristic-0 (or F_p) solution.
 
 usage: python3 quartet_search.py n D e1 e2 e3 census1.json [census2.json ...]
 """
-import sys, json, itertools, time
+import sys, json, itertools, re, time
 
 P = 2013265921  # 15 * 2^27 + 1, primitive root 31
 
@@ -132,14 +132,53 @@ def ratio_constant(gp, num, den, test):
     return all((a * b0 - a0 * b) % P == 0 for a, b in vals[1:])
 
 
-def load_classes(files, m, tmin):
+def load_classes(files, n, m, tmin):
     out = []
+    shards = {}
     for fn in files:
-        d = json.load(open(fn))
+        try:
+            with open(fn, encoding="utf-8") as handle:
+                d = json.load(handle)
+        except (OSError, ValueError) as error:
+            sys.exit(f"cannot read census JSON {fn}: {error}")
+        # The search is exhaustive only over a complete census of mu_n at
+        # this degree: refuse a census that is incomplete (a leaf exceeded
+        # the enumeration cap), for another board, enumerated only above
+        # the needed third-fibre size, or without this pencil degree,
+        # instead of silently searching the classes that happen to be present.
+        stats = d.get("stats") if isinstance(d, dict) else None
+        if (not isinstance(d, dict) or d.get("n") != n
+                or type(d.get("tmin")) is not int or d["tmin"] > tmin
+                or m not in d.get("degrees", [])
+                or not isinstance(stats, dict) or stats.get("extended") != 0
+                or not isinstance(d.get("classes"), list)):
+            sys.exit(f"{fn}: not a complete mu_{n} census at degree {m} with "
+                     f"|A3| >= {tmin} (need n={n}, tmin <= {tmin}, {m} in "
+                     f"degrees, stats.extended == 0)")
+        shard = re.search(r"_p(\d+)of(\d+)\.json$", fn)
+        if shard:
+            shards.setdefault(fn[:shard.start()], set()).add(
+                (int(shard.group(1)), int(shard.group(2))))
         for fib, mm, c in d["classes"]:
+            # Recompute the fibre sizes instead of trusting the recorded
+            # (mm, c): a mis-recorded c silently drops or admits a class.
+            if (not isinstance(fib, list) or len(fib) != 3
+                    or any(not isinstance(f, list)
+                           or any(type(x) is not int or not 0 <= x < n for x in f)
+                           for f in fib)):
+                sys.exit(f"{fn}: census class fibres must be three site lists in [0, {n})")
+            sites = [x for f in fib for x in f]
+            if (len(set(sites)) != len(sites)
+                    or sorted(len(f) for f in fib) != sorted([mm, mm, c])):
+                sys.exit(f"{fn}: census class fibres do not match recorded (m, c) = ({mm}, {c})")
             if mm != m or c < tmin:
                 continue
             out.append([tuple(f) for f in fib])
+    for prefix, parts in shards.items():
+        totals = {total for _, total in parts}
+        if len(totals) != 1 or {pid for pid, _ in parts} != set(range(totals.pop())):
+            sys.exit(f"{prefix}: census shards are incomplete: have "
+                     f"{sorted(parts)}, need every p<pid>of<nproc> shard")
     # dedupe
     seen = set()
     res = []
@@ -177,7 +216,7 @@ def main():
                  "(requires e1 + e2 + e3 == 2 * D and e1 >= e2 >= e3)")
     m = e2 + e3
     g = prim_root_of_unity(n)
-    classes = load_classes(files, m, e1)
+    classes = load_classes(files, n, m, e1)
     print(f"n={n} D={D} pattern=({e1},{e2},{e3}) pencil degree m={m}: {len(classes)} census classes with |A3|>={e1}")
     affine = [(t, b) for t in range(1, n, 2) for b in range(n)]
     # index of all explicit (F1,F2,A3) by union mask
