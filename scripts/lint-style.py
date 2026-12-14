@@ -673,14 +673,15 @@ def isolated_by_dot_semicolon_check(lines, path):
     errors = []
     newlines = []
     rows = list(lines)
-    for (line_nr, line), code in zip(rows, _code_lines(rows)):
+    code_rows = list(_code_lines(rows))
+    for index, ((line_nr, line), code) in enumerate(zip(rows, code_rows)):
         if code.strip() == "by":
             # We excuse those "by"s following a comma or ", fun ... =>", since generally hanging "by"s
             # should not be used in the second or later arguments of a tuple/anonymous constructor
             # See https://github.com/leanprover-community/mathlib4/pull/3825#discussion_r1186702599
             # A `by` on line 1 has no previous line: `lines[line_nr - 2]`
             # would wrap to the file's last line and wrongly excuse it.
-            prev_line = rows[line_nr - 2][1].rstrip() if line_nr > 1 else ""
+            prev_line = code_rows[index - 1].rstrip() if index else ""
             if not prev_line.endswith(",") and not re.search(", fun [^,]* (=>|↦)$", prev_line):
                 errors += [(ERR_IBY, line_nr, path)]
         if code.strip() in (".", "·"):
