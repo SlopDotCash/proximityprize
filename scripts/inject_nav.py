@@ -2,6 +2,7 @@ import os
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote
 
 def get_relative_path(current_file, target_path):
     return os.path.relpath(target_path, os.path.dirname(current_file))
@@ -107,8 +108,9 @@ class _InsertionPoints(HTMLParser):
         attributes = _attributes(attrs)
         if attributes.get("id") == "arklib-global-nav":
             self.has_nav = True
+        href = unquote((attributes.get("href") or "").replace("\\", "/"))
         if (tag == "link"
-                and attributes.get("href") == self._css_href
+                and href == self._css_href.replace("\\", "/")
                 and "stylesheet" in (attributes.get("rel") or "").lower().split()):
             self.has_css = True
         if tag == "body" and self.body_open_end is None:
