@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 import json
 import re
@@ -68,7 +69,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import lean_lexer  # noqa: E402
 
-BRACKET_SPAN_RE = re.compile(r"\[([^\[\]]*)\]")
+
+def _bracket_groups(text: str) -> Iterator[str]:
+    """Contents of every balanced ``[...]`` group, outermost included.
+
+    A locator may itself be bracketed (``[BCIKS20, Theorem [5]]``), so the
+    outer group is a citation group too; matching only bracket-free spans
+    saw ``[5]`` alone and dropped the key. An unbalanced ``[`` yields no
+    group, so it cannot swallow a later citation, and a stray ``]`` is
+    ignored. Groups nested deeper than a few levels are code structure,
+    not citations: only leaf groups are yielded there, which also keeps
+    the total yielded text linear in the input instead of quadratic in
+    the nesting depth.
+    """
+
+    stack: list[list] = []  # [open index, contains a nested group]
+    for index, char in enumerate(text):
+        if char == "[":
+            if stack:
+                stack[-1][1] = True
+            stack.append([index, False])
+        elif char == "]" and stack:
+            start, nested = stack.pop()
+            if len(stack) < 8 or not nested:
+                yield text[start + 1:index]
 
 
 def mask_literals(text: str) -> str:
@@ -93,9 +117,10 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
     segment inside a ``[...]`` group. Besides the bare ``[KEY]`` form this
     catches locator citations (``[KEY Thm 1.1]``, ``[KEY, Claim 5.4]``) and
     multi-key lists (``[KEY1, KEY2]``), which a bare-``[KEY]`` match misses.
-    Groups are matched without nested brackets, so an unbalanced ``[`` in prose
-    cannot swallow a later citation; unbracketed prose mentions of a key are
-    out of scope.
+    A locator may itself be bracketed (``[KEY, Theorem [5]]``): every
+    balanced group, outermost included, is scanned, while an unbalanced
+    ``[`` in prose yields no group and so cannot swallow a later citation.
+    Unbracketed prose mentions of a key are out of scope.
     """
 
     cited: set[str] = set()
@@ -106,12 +131,12 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
     folded: dict[str, str] = {}
     for key in sorted(keys):
         folded.setdefault(key.lower(), key)
-    for match in BRACKET_SPAN_RE.finditer(text):
+    for group in _bracket_groups(text):
         # `and` joins keys in any case (`[Smith2020 AND Jones2021]`):
         # the leading-word check below already folds case for the
         # comma spelling (`[Smith2020, AND Jones2021]`), so the bare
         # spelling must not swallow the second key as locator text.
-        for segment in re.split(r"[,;]|\s+(?:and|&)\s+", match.group(1),
+        for segment in re.split(r"[,;]|\s+(?:and|&)\s+", group,
                                 flags=re.IGNORECASE):
             words = segment.strip().split(None, 1)
             if words and words[0].lower() in ('and', '&'):
