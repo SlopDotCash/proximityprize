@@ -34,9 +34,16 @@ def census(**overrides):
 
 class P2QuartetSearchCensusValidation(unittest.TestCase):
     def run_probe(self, files, args=("16", "3", "3", "2", "1")):
-        return subprocess.run(
-            [sys.executable, str(PROBE), *args, *files],
-            capture_output=True, text=True, timeout=120, cwd=PROBE.parent)
+        # The probe writes quartets_n*_D*_*.json into its cwd on success; run
+        # it in a scratch directory so tests never overwrite tracked results.
+        with tempfile.TemporaryDirectory() as workdir:
+            result = subprocess.run(
+                [sys.executable, str(PROBE), *args, *files],
+                capture_output=True, text=True, timeout=120, cwd=workdir)
+            n, D, e1, e2, e3 = args
+            out = Path(workdir) / f"quartets_n{n}_D{D}_{e1}{e2}{e3}.json"
+            result.wrote_output = out.exists()
+        return result
 
     def write(self, directory, name, data):
         path = Path(directory) / name
@@ -105,6 +112,7 @@ class P2QuartetSearchCensusValidation(unittest.TestCase):
             result = self.run_probe([only])
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("1 census classes", result.stdout)
+            self.assertTrue(result.wrote_output)
 
     def test_missing_shard_refused(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -122,6 +130,7 @@ class P2QuartetSearchCensusValidation(unittest.TestCase):
         result = self.run_probe([str(COMMITTED)])
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("census classes", result.stdout)
+        self.assertTrue(result.wrote_output)
 
 
 if __name__ == "__main__":
