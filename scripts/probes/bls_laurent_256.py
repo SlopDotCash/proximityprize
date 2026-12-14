@@ -3,6 +3,12 @@
 Run with uv run --with python-flint python -B scripts/probes/bls_laurent_256.py.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: bls_laurent_256.py")
+
+
 import json
 from math import comb, isqrt, prod
 from pathlib import Path
