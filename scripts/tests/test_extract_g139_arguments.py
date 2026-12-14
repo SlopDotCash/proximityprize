@@ -36,6 +36,23 @@ class ExtractG139Arguments(unittest.TestCase):
             with self.subTest(args=args):
                 self.assert_refused(*args)
 
+    def test_modulus_above_mr_limit_refused_as_unverified_prime(self):
+        # 3317044064679887385961985 = 5 * 663408812935977477192397 is
+        # composite, exceeds DETERMINISTIC_MR_LIMIT
+        # (3317044064679887385961981), and satisfies 4 | p - 1, so it
+        # used to skip the primality gate entirely (is_prime raises
+        # at/above the limit) and fail later, if at all, on unrelated
+        # certificate checks instead of being refused as unverified.
+        result = subprocess.run(
+            [sys.executable, "-S", str(PROBE),
+             "--n", "4", "--p", "3317044064679887385961985",
+             "--r", "1", "--s", "2"],
+            capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("prime modulus", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
