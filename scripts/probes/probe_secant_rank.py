@@ -47,7 +47,7 @@ def paths(i, j):
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise SystemExit("Run with assertions enabled")
     assert MIN_HITS == D + D // 58 + 1 <= 549453955
