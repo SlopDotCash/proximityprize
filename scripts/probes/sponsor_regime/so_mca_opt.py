@@ -4,7 +4,7 @@ H >= n r0 v/(N - n r0), certificate n r0 < N.  Float screening, exact verificati
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) < 5):
+if __name__ == "__main__" and (len(_sys.argv) != 5):
     _sys.exit("usage: so_mca_opt.py D LOGB DENS MLIST")
 
 import sys

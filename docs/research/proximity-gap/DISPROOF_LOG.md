@@ -10,6 +10,20 @@ These failures concern those particular degree tests. The
 uses actual degree in the quotient, and bounds excess at grade
 96 to handle two coefficient patterns. The [four-block test](four-observables.md)
 has a separate obstruction when the leading symbols are dependent.
+## 2026-12-14 · Two failures when counting derivatives and labels
+
+In the [mixed graph calculation](mca-mixed-graph.md) giving R weight
+two in the bound on t+x fails to save one in the recurrence. For
+$M=U_3+U_0^{96}U_1^{34}+U_1^{55}$ the mixed degree is 164 and
+two shifts give the term $96·95 U_0^{94}U_1^{36}$ of degree 166.
+The R partial then saves only two. Weight three gives the needed
+saving and still bounds every single shift by one.
+
+Counting each removed ordinate root once also fails. The zero
+polynomial alone can explain $n-A+1$ different bad labels on
+different supports. Section 4 counts labels by a differential
+resultant or by the extra hits outside the common sites.
+
 ## 2026-12-13 · Changing the quotient mask cannot always rescue a lift
 
 For [one BLS choice of translations](mca-quotient-choice.md), even

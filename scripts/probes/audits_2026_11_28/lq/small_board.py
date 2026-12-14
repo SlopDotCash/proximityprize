@@ -1,7 +1,7 @@
 
 import sys as _sys
 
-if len(_sys.argv) < 2:
+if len(_sys.argv) < 2 or (__name__ == "__main__" and len(_sys.argv) > 2):
     _sys.exit("usage: small_board.py PROBE_DIR")
 
 # Driver: run only the repository's own small-board validation of the C++ pair counter.

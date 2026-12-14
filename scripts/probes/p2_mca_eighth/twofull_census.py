@@ -20,7 +20,7 @@ output: census_n{n}_t{tmin}_m{degrees}_p{pid}of{nproc}.json
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) < 7):
+if __name__ == "__main__" and (len(_sys.argv) != 7):
     _sys.exit("usage: twofull_census.py N TMIN MAXDIM DEGREES NPROC PID")
 
 import sys, json, time
