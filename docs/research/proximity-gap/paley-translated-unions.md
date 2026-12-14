@@ -34,6 +34,10 @@ for any fixed $\eta>0$, this gives a power saving. No generator
 is excluded. The two multiplicative sets may be different and
 can in particular be progressions with unrelated bases.
 
+A [stronger estimate](paley-translated-energy.md) gives (1)
+already at minimum size $p^{15/41+\epsilon}$. We keep the
+shorter proof for the range above.
+
 **Proof.** Take $\kappa<\epsilon/8$ small enough for the
 [two-center estimate](paley-shifted-energy.md) with size
 exponent $3/8$ and product exponent $1+1/8$. Its hypotheses
@@ -85,7 +89,7 @@ proves (1).
 
 Let $S=S_g(H)=\{g,\ldots,g^H\}$ for a generator of the
 squares. Set $N=\min(H,(p-1)/2)$. Take fixed
-$0<\sigma<1/8$ and $0<\tau\le1$. For some $\eta>0$ depending
+$0<\sigma<1/2-15/41$ and $0<\tau\le1$. For some $\eta>0$ depending
 only on them there is a set of at most
 $$
                               p^{(2+\tau)\sigma}                      \tag{4}
@@ -99,7 +103,8 @@ where some parents and some such length have discrepancy
 greater than $1/\log p$. Indeed take any fixed small $\sigma$
 in (4), then let the allowed exponent of the count tend to zero.
 
-It suffices by (1) to count generators with
+Using (1) with the [improved size range](paley-translated-energy.md)
+it suffices to count generators with
 $\Delta(S,S)>\delta=p^{-a^2}$, where $a=\sigma\tau/8$.
 The complete Paley spectral bound gives $N<p^{1/2+a^2}$
 for any such witness. This bound follows by multiplying the

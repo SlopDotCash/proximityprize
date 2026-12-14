@@ -145,3 +145,21 @@ to replay the residual census, all ten primary tests at two
 specializations and the terminal comparisons.
 
     python3 -B scripts/probes/fourth_order_lists/tight_7224.py --full
+
+## Lean coverage
+
+[FocusedGradeBudget](../../../ArkLib/Research/ProximityGap/Frontier/FocusedGradeBudget.lean)
+uses the [268-triple table](../../../ArkLib/Research/ProximityGap/Frontier/LadderCeiling.lean).
+Lean checks the ten numerical comparisons, the 55 surviving triples
+and their charge coverage, and derives the retained degree at weight
+twelve from the positive slots of a top monomial. The budget theorem
+uses a separate cofactor estimate for each test. Its inputs include
+the residual decomposition and the shifted mass and terminal
+inequalities. The numeric checks alone do not give these hypotheses.
+
+[FocusedHeight](../../../ArkLib/Research/ProximityGap/Frontier/FocusedHeight.lean)
+derives the last height inequality from the discounted additive
+inequality. [FocusedMass](../../../ArkLib/Research/ProximityGap/Frontier/FocusedMass.lean)
+sums the pointwise quotient bounds over complete blocks of deficits.
+The pointwise estimates themselves remain to be connected to the
+evaluation spaces in Lean.

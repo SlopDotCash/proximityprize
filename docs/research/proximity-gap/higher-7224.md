@@ -108,3 +108,63 @@ maximizes $\lceil Q_3\phi(d,w;4\cdot429120,4\cdot235968)\rceil+2d$
 at the allowed degrees.
 
     python3 -B scripts/probes/fourth_order_lists/higher_7224.py
+
+## Extension to 722,389,251 agreements
+
+At $A=722389251$ and $\gamma=185518344$ the same regular population
+bound holds for the opening degree ranges and both last degrees.
+Assume the following upper bounds on $\mu-3d$.
+
+| Weight | Degree | Upper increment |
+|---:|---:|---:|
+| 11 | 22, 23 | 22 |
+| 11 | 24 | 21 |
+| 11 | 25 | 17 |
+| 11 | 26 | 13 |
+| 12 | 22 | 10 |
+
+As before, retained degree $d_0\le21$ uses 722 million marked hits.
+At weight twelve the new grade cap permits $d_0=22$. In this case
+$12\le3r+q$ and $2r\le10$ give $r=4$ or $5$. For either length
+every retained partition also occurs in the weight-eleven enumeration
+at degree 22. None is sent to the separate signed calculation.
+The length losses are verified at both weights. The shifts
+$(22,11,1,66)$ are lower bounds at both weights. The only change
+needed in the moment inequality is the
+[weight correction](higher-weights.md#accounting-for-contact-and-width).
+Use $B_\pi-3-QnV_0>U$ for both weights since $w-9\le3$.
+
+Recompute the surplus at the new $A$ to obtain
+$S=1059648306503201262985806764367158892$. With the same mass
+bounds and curvature constants as above, the two intervals give
+the following strict comparisons.
+
+| $d_0$ | $U$ | $10^7V_0$ | Uniform floor | Second floor |
+|---:|---:|---:|---:|---:|
+| 22–23 | 12835297 | 2965 | 109 | 275 |
+| 24–26 | 8066004 | 1838 | 106 | 315 |
+
+At weight eleven add three retained partitions to the fourteen
+signed cases. They have $r=6$ and $\pi=1^{20-2j}2^j$ for
+$j=3,4,5$. Each has $d_0=26$, leaving no room for a singleton
+group. The remaining 1527 partitions use the moment estimate.
+
+For the signed cases restore singletons as above and enumerate
+all grades through $91$ in degree 26. Keep the two doubled supports
+from the [722,394,512 comparison](focused-grades.md#checking-the-regular-population).
+The relaxed cap admits six more full patterns from the original
+fourteen cases. Together with the three new retained partitions
+these account for nine additional rows in the
+[price file](../../../scripts/probes/fourth_order_lists/higher_7224.json).
+Six use the graded support $(100000,80000,134800,16000,474000)$
+with the actual grade subtracted on the multiplier. The other
+three use $(50000,42013,67994,8482)$. The numbers of signed
+comparisons at degrees 23 through 26 are $28,116,146,124$,
+respectively, and the least margin floor is $673521$.
+Every new support fits the same section allowance, so the
+population charge and the $2d$ exception allowance are unchanged.
+
+Replay both lowered agreement counts from the repository root.
+
+    PYTHONPATH=scripts/probes/fourth_order_lists python3 -B -c \
+      'import higher_7224 as h; h.verify(722389251); h.verify(722394512)'

@@ -8,6 +8,21 @@ In the [new construction](mca-exact-supports.md) every designated
 polynomial has exactly the required number of hits. Sharing all but
 four additional hits and moving 1388 zeros forces global target rows.
 Changing the source polynomials or the entire family remains open.
+## 2026-12-13 · Saturation does not make a Hankel section proper
+
+The [degree-27 example](contact-deficit.md#failure-of-nonvanishing-at-exact-saturation)
+has a nonconstant separant, zero contact deficit at a regular
+polynomial solution, and four independent Taylor tail differentials.
+Its second invariant vanishes identically on the entire equation.
+This refutes the proposed implication for a single trajectory.
+The [quadratic trace method](half-tilted-trace.md) counts certain
+equations even when all the chosen determinant tests fail.
+
+At 722,389,251 half-rate hits, the original affine charge on
+$(q,w,d)=(1,10,26)$ also fails with normalized floor $-1049$.
+[Doubling the support and the price](retained-722389.md#closing-all-55-cases)
+gives floor 705. At weight twelve, allowing grade increment ten
+requires including retained degree 22 in the moment calculation.
 
 ## 2026-12-13 · A marked bound cannot replace a whole-grid sum
 
@@ -34,6 +49,16 @@ block a support-by-support lift throughout the unresolved interval.
 This rules out a universal support-preserving transfer. It leaves
 open transferring existence alone, choosing different marks or using
 minimality at first failure.
+
+## 2026-12-13 · Identical copies at the cube-root length
+
+Even for a geometric progression and two distinct singleton
+parents, the [complete sixth moment and pair multiplicity](paley-translated-energy.md#a-limitation-at-the-cube-root-length)
+make the displayed Cauchy–Schwarz upper estimate at least a
+constant when the length is $\lceil p^{1/3}\rceil$. Removing
+all overlaps between different copies would still leave
+that contribution. This does not give a biased rectangle.
+
 ## 2026-12-13 · Independent witnesses avoid adding two cofactor costs
 
 At 722,394,512 agreements the two largest individual cofactor
