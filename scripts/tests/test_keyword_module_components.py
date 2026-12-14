@@ -24,7 +24,8 @@ def load(name):
 
 
 KEYWORDS = ("with", "in", "at", "return", "try", "catch", "for", "while",
-            "sorry", "admit", "extends", "forall")
+            "sorry", "admit", "extends", "forall", "have", "show", "calc",
+            "suffices")
 
 
 class KeywordModuleComponentsTest(unittest.TestCase):

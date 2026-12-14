@@ -49,6 +49,7 @@ _KEYWORD_COMPONENTS = {
     "admit", "at", "break", "catch", "continue", "extends", "finally",
     "for", "forall", "from", "in", "rec", "repeat", "return", "sorry",
     "throw", "try", "unless", "until", "while", "with",
+    "have", "show", "calc", "suffices",
 }
 
 

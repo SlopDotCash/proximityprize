@@ -53,6 +53,7 @@ _LEAN_KEYWORDS = {
     "admit", "at", "break", "catch", "continue", "extends", "finally",
     "for", "forall", "from", "in", "rec", "repeat", "return", "sorry",
     "throw", "try", "unless", "until", "while", "with",
+    "have", "show", "calc", "suffices",
 }
 _PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
 
