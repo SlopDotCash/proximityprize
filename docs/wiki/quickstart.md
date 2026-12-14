@@ -67,6 +67,13 @@ CI uses uv 0.13.6. The uv commands below select Python
 These checks use only the standard library. `--no-project` runs them without
 installing a Python package or creating a project environment.
 
+## Checking whitespace
+
+Run `bash scripts/lintWhitespace.sh` to check Lean sources under `ArkLib/`.
+When the tree contains symlinks, the check uses Python 3 to follow targets
+within the repository. It reports broken links, cycles and paths outside the
+repository. The `-i` fixer refuses a linked tree before editing any files.
+
 ## Dependency versions
 
 Before a large contribution or a forward-port, fetch the intended upstream remote and

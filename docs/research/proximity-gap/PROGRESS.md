@@ -1,5 +1,76 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Grand MCA at 730 million hits.**
+At length $2^{30}$ and half rate the [shared degree charge](mca-shared-price.md)
+raises the written first-failure lower bound to **343,741,825** errors
+for every injective grid over primes at least the BLS scalar prime,
+all positive widths and tolerance $2^{-128}$. Two adjacent rounds
+use disjoint parts of the primary degree. A variance estimate on
+squarefree factors gives the local contact bound at indices three
+and four. The geometry and rank calculations remain written inputs
+to the Lean estimates.
+
+**2026-12-13 · The characteristic can be forced at the BLS ceiling.**
+For half-rate MCA a [family of $B+1$ marked subsets](mca-characteristic.md)
+at 520,091,245 errors forces global codewords in every different
+characteristic. With exact hits over BLS the [minimum for forcing
+global rows](mca-forced-lift.md) over the complex numbers is
+$\lceil 2(n-k)/(n-e-k)\rceil$ throughout the current interval.
+The two-column and binary-prefix arguments have Lean lemmas.
+The realizations are written proofs and do not change either bound.
+
+**2026-12-13 · Half-rate MCA safety through 342,491,324 errors.**
+The [revised local spaces](mca-universal-chart.md#improving-the-first-failure-floor)
+add 19,500 errors at length $2^{30}$ for all injective grids over
+prime fields at least as large as the BLS scalar field, at all positive
+widths and tolerance $2^{-128}$. This is a written proof with integer
+checks. The same note shows that changing the test alone cannot beat
+the exact full Taylor rank difference for fixed spaces and cutoff
+when the test must hold for every hit. Lean checks the linear algebra
+of this comparison. The exact first failure is open.
+
+**2026-12-13 · Two orientations of a Paley cross-ratio.**
+On four distinct labels from sets of sizes $m,n$ with
+$\sqrt{mn}\ge p^{1/6+\gamma}$, [choosing an orientation](paley-two-orientations.md)
+makes the mean absolute contribution of a prescribed block of at most
+$p^{1/2+\sigma}$ Jacobi terms $O_\gamma(p^{-\sigma})$ for some
+$\sigma>0$. The sets may intersect. The argument uses written
+incidence estimates. Lean checks the reciprocal identity, weighting,
+and collision bound for a mixture given the sampled estimates.
+[Adding a random column](paley-reanchoring-cost.md) keeps the original
+character as the dominant term. Cancellation in the remaining sum
+is open.
+
+**2026-12-13 · Exact higher moments above the expected sign-cell size.**
+The [sign-cell theorem](paley-sign-cells.md) gives exact
+inclusion probabilities on up to $d$ labels per side for
+$m=\lceil p^\beta\rceil$, $\beta<1/(4d)$ and arbitrary
+disjoint $n$-sets with $n/m\ge p^\eta$. The original sets may
+occupy nearly the entire field. The $k$ sign-preserving poles
+need only avoid the retained labels. Expected cell size
+$n2^{-k}\ge m-c\sqrt{m\log p}$ suffices. The construction
+is written. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyCellMoments.lean)
+checks moment transfer given the joint law. A finite probe
+distinguishes the next moment. The arbitrary-set upper bound
+remains open.
+
+**2026-12-13 · Written half-rate list floor of 351,347,313.**
+The [four grade tests](focused-grades.md) each use their own
+cofactor witness while constraining a single irreducible equation.
+The 55 remaining cases give safety through 351,347,312 errors on
+any injective length-$2^{30}$ grid over primes at least the BLS
+scalar prime, for any positive interleaving width. The exact first
+failure and end-to-end Lean proof remain open.
+
+**2026-12-13 · Lists after dividing out a common factor.**
+The [fifth-order calculation](shortened-five.md) works at half
+rate, any positive width, primes at least the BLS scalar prime,
+549,453,865 hits and residual degree through 1,040,000. The proof
+allows any affine dimension under this degree restriction.
+For the [binary pole example](binary-pole-rank.md), the minimum
+full-support rank is exactly 122 by a reciprocal coefficient
+identity and a matching triangular minor.
+
 **2026-12-13 · A smaller marking and a second MCA comparison.**
 At length $2^{30}$, for every prime at least the BLS scalar prime,
 all injective grids and all positive widths, the [list comparison](transfer-7224978.md)
@@ -34,8 +105,9 @@ even at 549,441,955 hits. This includes the known over-budget example
 at 549,453,954, so its messages must span a larger space.
 [Two explicit sublists](binary-pole-rank.md) at 549,453,955 hits
 obstruct low-rank covers. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/BinarySupportRank.lean)
-proves the rank recursion and cover bound given the compatibility cap.
-The plane theorem, Hamming ball bounds and constructions are written.
+proves the rank recursion, the cover inequality and uniqueness for
+one omitted block. The plane theorem, larger Hamming ball estimates
+and constructions are written.
 
 **2026-12-13 · Adaptive translated unions and exceptional generators.**
 For two multiplicative sets with small doubling of sizes at least

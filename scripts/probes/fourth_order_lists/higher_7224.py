@@ -61,10 +61,11 @@ def compare(skip, rows):
     assert not rows
 
 
-def intervals(source):
+def intervals(source, A, variance):
+    G = A - pr.D + 4
     Z, S, J, K, ell = source
     V = {}
-    for d, x in [(22, 2800), (24, 1615)]:
+    for d, x in zip((22, 24), variance, strict=True):
         L = ep.mass(nr.SPEC, 1, d, 11, 1)[2]
         U = G - S // L + 10000
         v = F(x, 10**7)
@@ -121,12 +122,15 @@ def moments(choices, skip, extra):
     print("reused prices", used)
 
 
-def verify():
+def verify(A=A):
+    G = A - pr.D + 4
     if not __debug__:
         raise RuntimeError("Enable assertions")
-    assert (A, N, G) == (722400000, 2**30, 185529093)
+    assert N == 2**30 and A in (722400000, 722394512)
     assert (nr.A, nr.D) == (722000000, 2**29 - 1)
-    assert (pr.TOP[11], pr.TOP[12], pr.CAPS[12, 22]) == (26, 22, 4)
+    assert (pr.TOP[11], pr.TOP[12]) == (26, 22)
+    if A == pr.A:
+        assert pr.CAPS[12, 22] == 4
     assert max(4 * nr.v, 4 * nr.W) < pr.K - 2600
     assert 6 * A >= N and 10 * (A - pr.K) >= N
     for w in (11, 12):
@@ -136,6 +140,14 @@ def verify():
     rows = {(d, r, tuple(p)): row for d, r, p, row in data["signed"]}
     extra = {(r, tuple(p)): co for r, p, co in data["moment"]}
     assert (len(skip), len(rows), len(extra)) == (14, 33, 7)
+    variance = (2800, 1615)
+    if A == 722394512:
+        assert all(3 * r + q < 12 or 2 * r > 7 for q in (1, 2) for r in range(13))
+        variance = (2853, 1725)
+        for key in [(25, 8, (1,) * 9 + (2,) * 3), (26, 6, (1,) * 13 + (2,) * 3)]:
+            row = rows[key]
+            assert row[0] == [50000, 42013, 67994, 8482]
+            row[0] = [2 * a for a in row[0]]
     counter = signed.dp.cached_counter()
     for f in (signed.local_prices, signed.profile, signed.states):
         f.cache_clear()
@@ -146,7 +158,7 @@ def verify():
         ):
             Z, S, J, K, ell = nr.setup(nr.SPEC)
             source = Z, S + nr.m * (A - nr.A) * Z, J, K, ell
-            choices = intervals(source)
+            choices = intervals(source, A, variance)
             with (
                 patch.multiple(signed, A=A, G=G),
                 patch.object(signed.tr, "BANDS", hh.BANDS),

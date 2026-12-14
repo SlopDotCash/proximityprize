@@ -1,6 +1,7 @@
 """Exact checks for binary-pole-rank.md. Use --private for the BLS-only test."""
 
 import argparse
+from math import prod
 
 N = 2**30
 H = N // 256
@@ -45,6 +46,128 @@ def binary():
         omitted = (166 * 4513044 - 1) // (167 - j)
         assert omitted // H == (1 if j <= 77 else 2)
         print("Profile II depth", j, "omissions <=", omitted)
+
+
+def minimum_rank():
+    """Test the extremal representation on the 122 witnesses over BLS."""
+    p = P
+    z = pow(7, (p - 1) // 256, p)
+    assert pow(z, 128, p) == p - 1 and pow(z, 256, p) == 1
+    h = H
+    W = range(1, 125)
+    B = frozenset([4, 5, 6, 10, 20, 40, 80, 124])
+    assert sum(B) == 289
+
+    def root(e):
+        return pow(z, e % 256, p)
+
+    def selected(w, bit):
+        return root((128 - w) * (-1 if bit else 1))
+
+    def omitted(w, bit):
+        return selected(w, not bit)
+
+    def locator(U):
+        c = [1]
+        for u in U:
+            c = [(x - u * y) % p for x, y in zip([0] + c, c + [0])]
+        return c
+
+    def ev(c, x):
+        v = 0
+        for a in reversed(c):
+            v = (v * x + a) % p
+        return v
+
+    # Check all local factors independently. The product laws then apply to every word.
+    for w in W:
+        u, v = omitted(w, False), omitted(w, True)
+        assert u * v % p == 1
+        for x, e in [(0, -2 * w), (1, -w), (-1, 128 - w)]:
+            assert (x - v - (x - u) * root(e)) % p == 0
+    cempty = locator(omitted(w, False) for w in W)
+    a = cempty[0] * root(-66) % p
+    b = ev(cempty, 1) * root(-33) % p
+    d = ev(cempty, -1) * root(-33) % p
+    s = sum(omitted(w, False) + omitted(w, True) for w in W) % p
+    assert a == root(4) and b * d % p
+    # Constraints in coefficient order. Restrict to columns 0,2,1 to see det=1.
+    g0 = [1] + [0] * 123 + [-a]
+    g1 = [1] * 124 + [1 - b]
+    g2 = [0, 1] + [0] * 121 + [a, a * s % p]
+    G = [g0, g1, g2]
+    assert all(len(g) == 125 for g in G)
+    assert [[g[j] for j in (0, 2, 1)] for g in G] == [[1, 0, 0], [1, 1, 1], [0, 0, 1]]
+    print(
+        "local factors checked",
+        len(W),
+        "constraints",
+        len(G),
+        "upper bound",
+        125 - len(G),
+    )
+
+    # Exact signed subset-sum witnesses for the triangular minor.
+    subsets = {0: frozenset()}
+    witness = {}
+    for w in W:
+        delta = -w if w in B else w
+        if w >= 4:
+            witness[w] = B ^ (subsets[-delta] | {w})
+            assert sum(witness[w]) == sum(B) and max(B ^ witness[w]) == w
+        subsets.update({t + delta: U | {w} for t, U in subsets.items()})
+        assert len(subsets) == w * (w + 1) // 2 + 1
+    rows = [witness[w] for w in range(124, 3, -1)] + [B]
+    assert len(set(rows)) == 122
+    ordinary = [root(j) for j in range(256) if j not in (0, 128)]
+    assert len(set(ordinary)) == 254
+    common = {root(j) for j in (-3, -2, -1, 1, 2, 3)}
+    pivots = [omitted(w, w in B) for w in range(124, 3, -1)] + [root(1)]
+    assert len(set(pivots)) == 122
+    parities = set()
+    det = 1
+    for i, U in enumerate(rows):
+        chosen = {selected(w, w in U) for w in W} | common
+        missed = {omitted(w, w in U) for w in W}
+        assert len(chosen) == 130 and len(missed) == 124
+        assert not chosen & missed and chosen | missed == set(ordinary)
+        c = locator(missed)
+        assert c[-1] == 1 and c[0] == a and ev(c, 1) == b
+        assert all(sum(x * y for x, y in zip(c, g)) % p == 0 for g in G)
+        values = {v: ev(c, v) for v in ordinary}
+        assert {v for v in ordinary if values[v]} == chosen
+        assert all(values[v] == 0 for v in pivots[:i])
+        assert values[pivots[i]] != 0
+        det = det * values[pivots[i]] % p
+        # One column per reserved block, indexed by C(-1) = +/- d.
+        m = ev(c, -1)
+        parity = len(U) % 2
+        parities.add(parity)
+        assert m == (-1) ** parity * d % p
+        assert m * ev(locator(chosen), -1) % p == prod(-1 - v for v in ordinary) % p
+        indicators = [
+            ((d * c[-1] + sign * m) * pow(2 * d, -1, p)) % p for sign in (1, -1)
+        ]
+        assert indicators == ([0, 1] if parity else [1, 0])
+        hits = (
+            h * sum(x != 0 for x in values.values())
+            + (h - 1) * (c[-1] != 0)
+            + 132 * sum(indicators)
+        )
+        assert hits == A
+    assert parities == {0, 1} and det != 0
+    print(
+        "BLS rows",
+        len(rows),
+        "ordinary columns",
+        len(ordinary),
+        "reserved blocks",
+        len(parities),
+        "hits",
+        hits,
+    )
+    print("triangular determinant modulo p", det)
+    print("exact full-support minimum rank", len(rows))
 
 
 def products(ratios):
@@ -101,3 +224,4 @@ if __name__ == "__main__":
     if parser.parse_args().private:
         private()
     binary()
+    minimum_rank()

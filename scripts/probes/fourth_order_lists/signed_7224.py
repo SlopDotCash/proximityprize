@@ -24,10 +24,11 @@ def cost(d, w, q):
     return old.cost(d, w, q)
 
 
-def verify():
+def verify(A=A):
+    G = A - D + 4
     if not __debug__:
         raise RuntimeError("Enable assertions")
-    assert (A, N, D, G) == (722400000, 2**30, 2**29 - 1, 185529093)
+    assert (N, D) == (2**30, 2**29 - 1) and nr.A <= A <= pr.A
     assert (old.N, old.D, nr.A) == (N, D, 722000000)
     assert 6 * A >= N and 10 * (A - pr.K) >= N and nr.v < pr.K - 2600
     assert all((w, d) not in pr.CAPS for w in TOP for d in range(LOW[w], TOP[w] + 1))

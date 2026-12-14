@@ -1,7 +1,8 @@
 # Exact sampling through several Paley inversions
 
 Let $\chi$ be the quadratic character of the odd prime field.
-Fix the two progressions from the [square cover](paley-square-cover.md)
+Fix the two balanced progressions from the
+[square cover](paley-square-cover.md#the-test)
 before choosing any sets. Write $I_r(x)=1/(x-r)$.
 An inverted rectangle is **admissible** when all its differences
 are distinct and multiplication of those differences by either
@@ -15,6 +16,11 @@ sign under many distinct inversions. The selection can also
 preserve the exact sampling probabilities of every two rows
 and two columns, which is much stronger than finding one
 rectangle of large mean.
+
+The [larger-cell theorem](paley-sign-cells.md) extends the range
+of parent sizes, reaches the expected count and goes above it.
+It also preserves higher joint inclusion probabilities, with
+poles only required to avoid the final labels.
 
 ## Selection theorem
 

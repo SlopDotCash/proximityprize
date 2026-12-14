@@ -1,5 +1,40 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-13 · A marked bound cannot replace a whole-grid sum
+
+In the [signed determinant](mca-shared-price.md#2-the-signed-comparisons),
+the upper bound on the sum of contact orders on a witness applies
+only at its marked sites. Fixing the cutoff and trying to use this
+bound to control the inner rank correction at all sites loses the
+marks. Even the abstract implication fails for orders zero at every
+mark and positive on the complement. The successful comparison uses
+$q=m+o-ug$ so the marked terms carry the contact cost, and tests the
+rank difference for every site order. At small indices testing only
+the extreme orders of the omitted copies is also insufficient when
+the supporting slope varies. The verifier checks every integer order.
+
+## 2026-12-13 · Preserving the agreement sets can force the characteristic
+
+At the [BLS ceiling](mca-characteristic.md), one pair has $B+1$
+nonjoint marks at 520,091,245 errors. On every corresponding smooth
+grid in a different characteristic all simultaneous fits force global
+rows, even after changing labels and allowing joint fits. A binary
+addition table on 1,029 sites forces $p(c_1-c_0)=0$ unless the anchor
+pairs coincide. The [small exact examples](mca-forced-lift.md) also
+block a support-by-support lift throughout the unresolved interval.
+This rules out a universal support-preserving transfer. It leaves
+open transferring existence alone, choosing different marks or using
+minimality at first failure.
+## 2026-12-13 · Independent witnesses avoid adding two cofactor costs
+
+At 722,394,512 agreements the two largest individual cofactor
+bounds sum to more than the required population. Subtracting
+both does not guarantee a common witness. [Testing each grade
+separately](focused-grades.md) gives a witness for each necessary
+condition on the same equation. The original signed rows for
+$(d,r)=(25,8),(26,6)$ at weight eleven also lose positivity.
+Doubling their support caps restores both strict comparisons.
+
 ## 2026-12-13 · Small rank covers fail one agreement above the BLS example
 
 At 549,453,955 hits an [explicit binary family](binary-pole-rank.md)
@@ -8,6 +43,26 @@ needs at least $2^{96}+1$ pieces of rank at most 21, even allowing
 piece. A second family forces full-support rank $2^{26}$, but one
 deletion can remove its private-site minor. These refute small
 uniform cover hypotheses. Neither list exceeds the BLS budget.
+
+## 2026-12-13 · Enough labels detect the chosen poles
+
+For any fixed $0<\beta<1/2$ and integer $d$ with $\beta d>1/2$,
+the [pole score](paley-sign-cell-limit.md) gives disjoint
+parents admitting no exact $d$-by-$d$ law at $n=2^km$ for
+$m=\lceil p^\beta\rceil$ and suitable $k$ of order $\log p$.
+Every sign-preserving restriction has score $k+o(1)$ while
+the parents have score $o(1)$. This rules out arbitrarily
+high moment transfer on one selection at a fixed exponent.
+
+## 2026-12-13 · Two-by-two sampling need not preserve the third moment
+
+In the [six-label example](paley-sign-cells.md#an-exact-finite-check)
+a change to the probability of a pair of transversals leaves
+all two-by-two inclusion masses unchanged. Each supported
+rectangle has two admissible sign-preserving inversions.
+The third raw moment of the edge sum changes by $-144/400$
+at 65537 and $240/400$ at 65539. The implied transfer to
+order three from order two alone is false.
 
 ## 2026-12-13 · Either fixed Taylor chart can miss a local test
 
@@ -31,6 +86,7 @@ factor from the multiplier cap. The least floor over all nine
 grades is 107523. At weight twelve the
 [original grade](higher-7224.md) already excludes retained degree
 22, since it would require at least 72 and the upper bound is 70.
+
 ## 2026-12-13 · Matching centers cannot be charged as distinct shifts
 
 The [translated union formula](paley-translated-unions.md)

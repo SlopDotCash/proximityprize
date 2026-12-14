@@ -11,6 +11,7 @@ else:
     import primary_7224 as pr
 
 N, D, G, A = pr.N, pr.D, pr.G, pr.A
+MINIMUM = 9700
 ROWS = {
     (1, 9): (
         25,
@@ -80,7 +81,7 @@ def verify():
     ):
         minimum = min(affine(*key) for key in TABLE)
     maximum = max(cost(d, w, q) for q, w, d in TABLE)
-    assert maximum < pr.REMAINING
+    assert minimum == MINIMUM and maximum < pr.REMAINING
     print("minimum margin, maximum charge", minimum, maximum)
     return maximum
 
