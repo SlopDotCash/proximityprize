@@ -187,6 +187,13 @@ def split_authors(authors_text: str) -> list[str]:
                 continue
         i += 1
     authors.append(authors_text[start:].strip())
+    authors = [
+        "others"
+        if author.startswith("{") and author.endswith("}")
+        and author[1:-1].strip().casefold() == "others"
+        else author
+        for author in authors
+    ]
     # BibTeX's `and others` is an et-al marker, not an author named
     # "others" (the committed bibliography uses it for Guruswami et al.,
     # which references.json listed with a fictitious second author).
