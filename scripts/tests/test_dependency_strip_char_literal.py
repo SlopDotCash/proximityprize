@@ -29,6 +29,24 @@ class StripCharLiteralTest(unittest.TestCase):
         self.assertIn("'/'", stripped)
         self.assertNotIn("gone", stripped)
 
+    def test_quote_char_literal_after_a_number_does_not_swallow_comment(self):
+        text = "def q := 1'\"'\n-- import ArkLib.Hidden\nimport ArkLib.Real\n"
+        stripped = gdg.strip_lean_comments(text)
+        self.assertNotIn("ArkLib.Hidden", stripped)
+        self.assertIn("import ArkLib.Real", stripped)
+
+    def test_raw_string_after_a_number_does_not_swallow_comment(self):
+        text = 'def s := 1r"\\" \n-- import ArkLib.Hidden\nimport ArkLib.Real\n'
+        stripped = gdg.strip_lean_comments(text)
+        self.assertNotIn("ArkLib.Hidden", stripped)
+        self.assertIn("import ArkLib.Real", stripped)
+
+    def test_primed_identifier_ending_in_a_digit_is_not_a_char_literal(self):
+        text = 'def foo1\' := "x" -- gone\n'
+        stripped = gdg.strip_lean_comments(text)
+        self.assertIn("foo1'", stripped)
+        self.assertNotIn("gone", stripped)
+
     def test_primed_identifier_is_not_a_char_literal(self):
         text = "def foo' := 1 -- gone\n"
         stripped = gdg.strip_lean_comments(text)
