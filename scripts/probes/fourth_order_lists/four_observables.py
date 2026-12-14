@@ -1,5 +1,10 @@
 """Conditional arithmetic for four-observables.md. Run with assertions."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: four_observables.py")
+
 from fractions import Fraction
 from math import ceil
 
