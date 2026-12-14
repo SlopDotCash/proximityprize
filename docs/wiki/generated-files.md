@@ -145,6 +145,12 @@ runtime checks also take no arguments. Use a plain seed file for
 `scripts/probes/sixteen_lines/star_verify.py SEED_FILE`. Keep generated reports
 separate from Lean sources and use ordinary files for outputs.
 
+Run `python3 scripts/probes/g316_antipodal_closed_formula.py` without arguments
+to compare the antipodal formula with the brute-force model. The probe writes
+`arklib-reports/g316_antipodal_closed_formula.out` under the system temporary
+directory. Extra arguments stop the probe before it opens the report, so a
+previous report can remain after a failed invocation.
+
 ## Research evidence retention
 
 Research evidence lives in `scripts/probes/` and `docs/research/`. The root
