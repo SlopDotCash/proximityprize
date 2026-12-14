@@ -106,7 +106,7 @@ def check_sector(field, full_logs, order, width, sector, radius_squared, binary,
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--field', type=int, choices=(1, 2))
     parser.add_argument('--case', choices=('five-pairs', 'nine'))
     parser.add_argument('--block', type=int, default=None, help='BKZ block for the nine-site case (default 37, 0 uses exact LLL only)')
