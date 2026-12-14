@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Exact arithmetic for the second-prime eighth-rate projective minor cover obstruction."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import isqrt
 
 N = 2**30

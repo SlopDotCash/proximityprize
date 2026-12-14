@@ -183,6 +183,14 @@ for every fixed $r\ge1$ integral with $2h\delta<\epsilon$. For example $\epsilon
 
 ## A conditional extension to much larger heights
 
+For all fixed moments under weak Bombieri–Lang see the later
+[square-product bound](paley-square-fibers.md). It permits libraries
+of exponent $\lambda<1/2-\alpha$ in the height range below.
+
+The [uniform twist argument](paley-uniform-twist-grid.md) now permits
+degree six at every order. See the [arithmetic assessment](december-arithmetic-transfer.md)
+for the resulting bound over fields of bounded degree.
+
 Assume a constant bound for the number of rational points on any smooth projective geometrically integral genus-two curve over $\mathbb Q$. This is the relevant specialization of the Count part of UniformMordellCountSharp in the [statement archive](https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/). This point bound is an **additional assumption** here.
 
 For $H\le\exp(P^\alpha)$, $0<\alpha<1/2$, take $h=6$ for projective rational labels. Each fixed nonzero square class of $\prod_{i=1}^6[x_i,t]$ cuts out a quadratic twist of the double cover of the projective line branched at the six distinct $x_i$. In a rational affine chart avoiding those branch points at infinity the equation is $y^2=c\prod_i(z-z_i)$ for suitable $c\ne0$. Changing lifts scales the product in the column variable by a sixth power. Riemann–Hurwitz gives $2g-2=-4+6=2$. Every admissible rational column has a rational lift to the smooth model, and distinct columns have distinct images on the base. The assumed point bound thus gives $R=O(1)$.

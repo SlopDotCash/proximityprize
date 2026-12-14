@@ -1,5 +1,11 @@
 """Half-rate arithmetic for adaptive-order.md. Run with assertions enabled."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: adaptive_order.py")
+
+
 from copy import copy
 from fractions import Fraction
 from itertools import product

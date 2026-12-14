@@ -2,6 +2,10 @@
 """Exact-integer and finite-field verification for CarbonMCAP2EighthCovers.lean
 (birationality of near-saturated eighth-rate quartets across all 0 <= s <= 4).
 Runs in well under 1 second."""
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import random
 
 N = 2**30

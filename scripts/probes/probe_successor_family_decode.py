@@ -45,9 +45,12 @@ def _is_prime(p):
 def main():
     if len(sys.argv) != 9:
         sys.exit("usage: probe_successor_family_decode.py H P G Z0 Z1 Z2 L1 L2")
-    h, p, g = (int(x) for x in sys.argv[1:4])
-    z0, z1, z2 = (int(x, 16) for x in sys.argv[4:7])
-    l1, l2 = int(sys.argv[7]), int(sys.argv[8])
+    try:
+        h, p, g = (int(x) for x in sys.argv[1:4])
+        z0, z1, z2 = (int(x, 16) for x in sys.argv[4:7])
+        l1, l2 = int(sys.argv[7]), int(sys.argv[8])
+    except ValueError:
+        sys.exit("usage: probe_successor_family_decode.py H P G Z0 Z1 Z2 L1 L2")
     n, k, t, rich = 4 * h, 2 * h, 3 * h - 1, 3 * h - 2
     # The sites are the powers of g in F_p and the masks index those sites.
     # Without these checks a repeated-site domain (g of smaller order), a

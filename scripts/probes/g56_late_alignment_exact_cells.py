@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import importlib.util
 import os
 spec=importlib.util.spec_from_file_location('probe',os.path.join(os.path.dirname(os.path.abspath(__file__)),'g56_late_alignment_probe.py'))

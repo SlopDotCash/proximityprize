@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact tests for the Fourier packing and two label counts in Paley amplification."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations, product

@@ -18,23 +18,25 @@ This is the double-count ceiling: it certifies FINITENESS of the depth-3 stacked
 violator set in the tail, with an explicit poly(n)/log P cardinality bound.
 """
 
+import argparse
 import itertools
 import math
 import sys
 
-from sympy import Poly, resultant, symbols, isprime
-
-X = symbols("x")
-
 
 def norm_certificate(coeffs, m):
     """|Res(r, X^m + 1)| as an exact integer; coeffs indexed by exponent 0..m-1."""
+    from sympy import Poly, resultant, symbols
+
+    X = symbols("x")
     r = Poly(list(reversed(coeffs)), X)
     f = Poly([1] + [0] * (m - 1) + [1], X)  # X^m + 1
     return abs(int(resultant(r, f)))
 
 
 def main():
+    from sympy import isprime
+
     n, support = 16, 6
     m = n // 2
     M = 2 * m
@@ -119,4 +121,5 @@ def main():
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     sys.exit(main())

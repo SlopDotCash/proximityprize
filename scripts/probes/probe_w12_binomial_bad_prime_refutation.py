@@ -29,12 +29,11 @@ Exit 0 = refutation confirmed (law unsatisfiable in-window at n=32 and n=64).
 
 from __future__ import annotations
 
+import argparse
 import random
 import re
 import sys
 from pathlib import Path
-
-import sympy as sp
 
 HERE = Path(__file__).resolve().parent
 
@@ -85,15 +84,32 @@ def element_of_order(p: int, n: int) -> int:
 
 def census_primes() -> list[int]:
     row = re.compile(r"^(\d+)\s+\d+\s+[0-9.]+\s+\S+\s+\d+\s+\d+\s+(\d+)\s+")
-    primes = []
-    for line in (HERE / "_out_466_d4_structure.txt").read_text().splitlines():
-        match = row.match(line)
-        if match:
-            primes.append(int(match.group(1)))
+    path = HERE / "_out_466_d4_structure.txt"
+    if not path.is_file():
+        sys.exit(f"not a census primes file: {path}")
+    try:
+        primes = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            match = row.match(line)
+            if match:
+                primes.append(int(match.group(1)))
+    except (OSError, ValueError) as error:
+        sys.exit(f"cannot read census primes file {path}: {error}")
+    if len(primes) != 92 or len(set(primes)) != 92:
+        sys.exit(f"expected 92 distinct census K-bad primes in {path}, "
+                 f"found {len(primes)} entries and {len(set(primes))} distinct values")
+    from sympy import isprime
+
+    for p in primes:
+        if not (32**4 <= p <= 4 * 32**4 and p % 32 == 1 and isprime(p)):
+            sys.exit(f"invalid census prime in {path}: {p}")
     return primes
 
 
 def main() -> int:
+    primes = census_primes()
+    import sympy as sp
+
     rng = random.Random(466)
     x = sp.symbols("x")
     failures = 0
@@ -119,10 +135,6 @@ def main() -> int:
     print("## 2. n=32 (m=16) window [2^20, 2^22]: unsatisfiability certificate")
     n, m = 32, 16
     lo, hi = n**4, 4 * n**4
-    primes = census_primes()
-    assert len(primes) == 92, f"expected 92 census primes, got {len(primes)}"
-    for p in primes:
-        assert sp.isprime(p) and p % 32 == 1 and lo <= p <= hi, p
     # odd s: |Res| = a^16+b^16 with |a|>|b|>=1.
     #   |a|=2  -> value 65537 < 2^20 <= p, but realization forces p | Res -> p <= Res. dead.
     #   |a|>=3 -> value >= 3^16+1 > 8*hi >= 8p, but Res | 8p forces Res <= 8p. dead.
@@ -208,4 +220,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     sys.exit(main())

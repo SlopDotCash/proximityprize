@@ -74,6 +74,12 @@ inclusion does fail at small primes.  Nothing here is about another column, ``t 
 column maximum (``L-max`` stays open), global census maxima, ``delta*``, or the prize.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_t3_ceiling_column_zero_law.py")
+
+
 import hashlib
 import os
 import sys

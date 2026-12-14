@@ -167,8 +167,8 @@ private def emitMessageInr (i : pSpec₂.MessageIdx) (q : (Oₘ₂ i).Query) :
 input oracle statements `[OStmt₁]ₒ` pass through unchanged; `pSpec₁`-message queries are emitted at
 `MessageIdx.inl`. -/
 def router₁ : QueryImpl (oSpec + ([OStmt₁]ₒ + [pSpec₁.Message]ₒ))
-    (OracleComp (oSpec + ([OStmt₁]ₒ + [(pSpec₁ ++ₚ pSpec₂).Message]ₒ))) :=
-  fun q => match q with
+    (OracleComp (oSpec + ([OStmt₁]ₒ + [(pSpec₁ ++ₚ pSpec₂).Message]ₒ))) where
+  toFun q := match q with
     | Sum.inl t =>
         query (spec := oSpec + ([OStmt₁]ₒ + [(pSpec₁ ++ₚ pSpec₂).Message]ₒ)) (Sum.inl t)
     | Sum.inr (Sum.inl t) =>
@@ -272,7 +272,8 @@ theorem simulateQ_emitMessageInl (oStmt : ∀ i, OStmt₁ i)
 lemma router1_collapse (oStmt : ∀ i, OStmt₁ i) (tr : FullTranscript (pSpec₁ ++ₚ pSpec₂)) :
     (OracleInterface.simOracle2 oSpec oStmt tr.messages) ∘ₛ router₁
       = OracleInterface.simOracle2 oSpec oStmt tr.fst.messages := by
-  funext q
+  apply QueryImpl.ext
+  intro q
   rw [QueryImpl.apply_compose]
   rcases q with t | (t | ⟨i, q⟩) <;> dsimp only [router₁]
   · rfl

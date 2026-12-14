@@ -1,3 +1,9 @@
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: texception3.py")
+
 import math
 from common import *
 from invariants import nu_plus, vp

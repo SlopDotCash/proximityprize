@@ -6,6 +6,7 @@ Checks:
 2. Local markdown links and images in maintained documentation resolve, including
    `#anchor` fragments naming a heading in the target document
 3. No Markdown files remain under ArkLib
+4. The documentation toolchain matches Lean
 
 Exit code 0 if all checks pass, 1 otherwise.
 """
@@ -14,9 +15,11 @@ from __future__ import annotations
 
 import html
 import re
+import string
 import subprocess
 import unicodedata
 import sys
+import tomllib
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -26,9 +29,12 @@ AGENTS_PATH = REPO_ROOT / "AGENTS.md"
 
 # Images are links with a `!` prefix; their local targets must resolve too.
 # Link text may be empty (`[](target)`); the target is still checked.
-# Link text may hold one level of balanced brackets (`[see [1]](target)`);
-# a plain `[^\]]+` stops at the inner `]` and the link escapes the check.
-LINK_OPEN_RE = re.compile(r"!?\[(?:[^\[\]]|\[[^\[\]]*\])*\]\(")
+# Link text may hold balanced brackets (`[see [1]](target)`), and a badge
+# nests a whole image link inside a link (`[![alt](img)](target)`), whose
+# outer destination is the one readers follow. `link_targets` therefore
+# scans bracket balance instead of matching one regex level: the regex
+# could not cross the inner `](`, so only the image was checked and a
+# broken badge target passed the gate.
 # Reference-style definitions (`[label]: destination "optional title"`), whose
 # destination may sit on the next line. Footnote definitions (`[^label]: ...`)
 # are not links, so their first word is not a destination.
@@ -52,9 +58,27 @@ def link_targets(text: str) -> list[str]:
     an optional link title, which `resolve_link` strips.
     """
     targets: list[str] = []
-    for m in LINK_OPEN_RE.finditer(text):
+    # Every `](` that closes an open bracket starts a destination: the
+    # inner image of a badge and the badge's outer link both qualify,
+    # while a `](` with no unmatched `[` before it is plain text.
+    opens: list[int] = []
+    starts: list[int] = []
+    i = 0
+    while i < len(text):
+        c = text[i]
+        if c == "\\":
+            i += 2
+            continue
+        if c == "[":
+            opens.append(i)
+        elif c == "]" and opens:
+            opens.pop()
+            if text[i + 1:i + 2] == "(":
+                starts.append(i + 2)
+        i += 1
+    for start in starts:
         depth = 1
-        i = m.end()
+        i = start
         while i < len(text) and depth:
             c = text[i]
             if c == "\\":
@@ -66,7 +90,34 @@ def link_targets(text: str) -> list[str]:
                 depth -= 1
             i += 1
         if depth == 0:
-            targets.append(text[m.end():i - 1])
+            targets.append(text[start:i - 1])
+    return targets
+
+
+HTML_TAG_RE = re.compile(
+    r"<(a|img)(?=[\s/>])((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>", re.IGNORECASE)
+
+
+def html_link_targets(text: str) -> list[str]:
+    """Destinations of raw HTML links and images in ``text``.
+
+    Raw HTML is rendered Markdown, so ``<a href="guide.md">`` and
+    ``<img src="diagram.png">`` name local files exactly as their
+    Markdown spellings do; checking only the Markdown forms let a
+    broken HTML destination pass the gate. Attribute values are
+    entity-decoded, as a browser reads them.
+    """
+    targets: list[str] = []
+    for tag, attributes in HTML_TAG_RE.findall(text):
+        wanted = "href" if tag.lower() == "a" else "src"
+        match = re.search(
+            r"(?<![-\w])" + wanted
+            + r"""\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""",
+            attributes, re.IGNORECASE)
+        if match:
+            value = next(group for group in match.groups()
+                         if group is not None)
+            targets.append(html.unescape(value))
     return targets
 
 
@@ -394,8 +445,8 @@ def check_claude_symlink() -> list[str]:
 def link_destination(raw_target: str) -> str | None:
     """The destination a raw link target names, or None when it is not local.
 
-    Strips an optional title and angle brackets and unescapes parentheses;
-    the result may still carry a `?query` and `#fragment`.
+    Strips an optional title and angle brackets and unescapes ASCII punctuation.
+    The result may still carry a `?query` and `#fragment`.
     """
     target = raw_target.strip().strip("`")
     # Split an optional title ("..." / '...' / (...)) from the destination, and
@@ -409,8 +460,9 @@ def link_destination(raw_target: str) -> str | None:
         target = match[1].strip() if match[1] is not None else match[2]
     else:
         target = target.strip("<>").strip()
-    # A backslash-escaped paren in a destination names the paren itself.
-    target = target.replace("\\(", "(").replace("\\)", ")")
+    # CommonMark removes escapes before URL parsing. Escaped # and ?
+    # still delimit a fragment and query, and \%23 still encodes a hash.
+    target = re.sub(r"\\([" + re.escape(string.punctuation) + r"])", r"\1", target)
     # Anything with a URI scheme (https:, mailto:, tel:, urn:, ...) or a
     # protocol-relative //host destination is external, not a repository
     # path.  Only "://" and two schemes were recognized before, so a valid
@@ -549,6 +601,17 @@ def check_markdown_links() -> list[str]:
                 f"{doc_file.relative_to(REPO_ROOT).as_posix()}"
             )
             continue
+        except OSError as exc:
+            # is_file() above does not guarantee readability: a chmod-000
+            # file (or one removed mid-run) raised PermissionError /
+            # FileNotFoundError here and crashed the whole check with a
+            # traceback, so later files were never checked. Report it
+            # like the non-UTF-8 case and keep going.
+            errors.append(
+                f"Unreadable documentation file ({exc.strerror or exc}): "
+                f"{doc_file.relative_to(REPO_ROOT).as_posix()}"
+            )
+            continue
         # Links in comments and fenced examples are not active Markdown links.
         text = visible_markdown(text)
         # Blank inline code in place: deleting it would pull later text to the
@@ -567,7 +630,8 @@ def check_markdown_links() -> list[str]:
             if key and key not in seen_labels:
                 seen_labels.add(key)
                 reference_targets.append(destination)
-        targets = link_targets(text) + reference_targets
+        targets = link_targets(text) + reference_targets \
+            + html_link_targets(text)
         for raw_target in targets:
             target = link_destination(raw_target)
             if target is None:
@@ -618,6 +682,28 @@ def check_markdown_links() -> list[str]:
     return errors
 
 
+def check_docbuild_toolchain() -> list[str]:
+    """`docbuild/` inherits the root toolchain, but its doc-gen4 tag is pinned by hand. `lake update`
+    writes the newest toolchain among the docbuild package's dependencies, so a mismatched tag would
+    build the docs, and the shared ArkLib build, under a different Lean."""
+    try:
+        toolchain = (REPO_ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeError) as exc:
+        return [f"Cannot read lean-toolchain: {exc}"]
+    revision = toolchain.split(":", 1)[-1]
+    lakefile = REPO_ROOT / "docbuild" / "lakefile.toml"
+    try:
+        requires = tomllib.loads(lakefile.read_text(encoding="utf-8")).get("require", [])
+    except (OSError, UnicodeError, tomllib.TOMLDecodeError) as exc:
+        return [f"Cannot read docbuild/lakefile.toml: {exc}"]
+    if not isinstance(requires, list) or not all(isinstance(r, dict) for r in requires):
+        return ["Expected [[require]] tables in docbuild/lakefile.toml"]
+    tags = [r.get("rev") for r in requires if r.get("name") in ("doc-gen4", "«doc-gen4»")]
+    if not revision or tags != [revision]:
+        return [f"docbuild/lakefile.toml pins doc-gen4 at {tags}, but lean-toolchain is {toolchain}"]
+    return []
+
+
 def check_lean_tree_markdown() -> list[str]:
     return [f"Markdown belongs outside ArkLib: {p.relative_to(REPO_ROOT).as_posix()}"
             for p in markdown_files(REPO_ROOT / "ArkLib")]
@@ -637,6 +723,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print("Checking tracked markdown links...")
     all_errors.extend(check_markdown_links())
+    all_errors.extend(check_docbuild_toolchain())
 
     if all_errors:
         print(f"\n{len(all_errors)} issue(s) found:\n")

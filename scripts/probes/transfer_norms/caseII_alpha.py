@@ -1,5 +1,11 @@
 """alpha (Z_C = alpha Z_A + (1-alpha) Z_B) for characteristic-0 pencils on mu_16, by case:
 is it a small rational?  is it real?  (computed at the big reference prime, exact via Z[zeta])."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: caseII_alpha.py")
+
 import json
 from collections import Counter
 from common import *

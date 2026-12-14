@@ -63,7 +63,29 @@ def reconstruct(imgs, n, p, g):
 
 if __name__ == "__main__":
     n, m = 32, 5
-    cfgs = json.loads(sys.argv[1]) if len(sys.argv) > 1 else None
+    # Refuse a missing, extra, malformed or misshapen CONFIGS_JSON
+    # instead of tracebacking (no argument iterated None after the
+    # prime search; a bogus argument died in json.loads) or silently
+    # dropping extra arguments.  Shape rules mirror symm.py.
+    if len(sys.argv) != 2:
+        sys.exit("usage: beta_exact.py CONFIGS_JSON")
+    try:
+        cfgs = json.loads(sys.argv[1])
+    except (ValueError, RecursionError) as e:
+        sys.exit(f"invalid argument: {e}")
+    if not isinstance(cfgs, list) or not cfgs:
+        sys.exit("configs must be a non-empty JSON list")
+    for c in cfgs:
+        if not isinstance(c, list) or len(c) != 3:
+            sys.exit("each configuration must have exactly three fibres")
+        for fibre in c:
+            if (not isinstance(fibre, list)
+                    or any(not isinstance(i, int) or isinstance(i, bool)
+                           or not 0 <= i < n for i in fibre)
+                    or len(set(fibre)) != len(fibre)):
+                sys.exit(f"fibre must be distinct exponents in [0, {n}): {fibre!r}")
+        if len(set(map(frozenset, c))) != 3:
+            sys.exit("the three fibres must be distinct")
     p = prime_1_mod(n, 2 ** 120); g = primitive_nth_root(n, p)
     p2 = prime_1_mod(n, 2 ** 100); g2 = primitive_nth_root(n, p2)
     for (S1, S2, S3) in cfgs:

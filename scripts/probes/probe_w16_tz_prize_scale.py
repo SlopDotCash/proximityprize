@@ -24,6 +24,12 @@ Verification is fully deterministic: Miller-Rabin with the 13-base set
 Output: per-rung witness tables + generated Lean code blocks (stdout + scratch files).
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_w16_tz_prize_scale.py")
+
+
 import sys
 import tempfile
 

@@ -28,6 +28,11 @@ a symbolic argument (e.g. integer minors / characteristic hypotheses) is require
 d-values are used as field-independent facts. For D > 7 the ordering search is a heuristic and
 its failures are reported as UNKNOWN, never as "no ordering exists".
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import random
 
 

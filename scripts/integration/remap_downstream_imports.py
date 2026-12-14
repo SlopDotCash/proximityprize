@@ -76,7 +76,7 @@ def strip_comment_suffix(token: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Report stale callers without writing")
+    parser.add_argument("--check", action="store_true", help="Report candidates from the historical map without writing")
     args = parser.parse_args()
     historical = load_json_no_duplicates(ROOT / "scripts/integration/downstream-extensions.json")
     # Validate the shapes before trusting them: a "files" string passed to
@@ -87,7 +87,11 @@ def main() -> int:
         return isinstance(value, str) and all(
             part.replace("'", "_").isidentifier() for part in value.split("."))
 
-    if not isinstance(historical, dict) or not all(
+    # An empty mapping is as malformed as an empty canonical inventory
+    # (refused below): every downstream caller would be skipped by the
+    # substring filter, so --check passed and migration no-opped silently
+    # on a truncated downstream-extensions.json.
+    if not isinstance(historical, dict) or not historical or not all(
             module_name(source) and module_name(target)
             for source, target in historical.items()):
         raise SystemExit(
@@ -125,7 +129,11 @@ def main() -> int:
         # text in comments or literals cannot change source.
         if not may_contain_mapped_import(original, mapping):
             continue
-        rewritten = remap_imports(original, mapping)
+        # An extension imports its canonical counterpart for the shared API.
+        # Redirecting that edge to the extension itself creates a cycle.
+        module = relative.removesuffix(".lean").replace("/", ".")
+        allowed = {src: dst for src, dst in mapping.items() if dst != module}
+        rewritten = remap_imports(original, allowed)
         if rewritten != original:
             # A downstream path that is a symlink or hard link writes
             # through to its target, which may be a canonical module this
@@ -141,7 +149,7 @@ def main() -> int:
         for relative, _, _ in changed:
             print(relative)
         if changed:
-            print(f"{len(changed)} downstream callers need import migration.")
+            print(f"{len(changed)} downstream callers match the historical import map. Review their API usage.")
             return 1
     else:
         for _, path, rewritten in changed:

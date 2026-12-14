@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Certify the second jet interpolation with site-dependent contact multiplicities."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_sixteenth_list_adaptive_quotient.py")
+
 from fractions import Fraction as F
 
 from probe_quarter_coset_lists import require

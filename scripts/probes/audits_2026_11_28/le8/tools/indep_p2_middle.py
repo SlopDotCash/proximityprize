@@ -2,6 +2,12 @@
 """Independent re-evaluation of the P2 middle-weight LP certificate of
 eighth-list-quadratic-coefficient-contacts.md, using my own N(w,h), C(r,h) and residual maximisation,
 with the dual multipliers published in the repository verifier (certificate data)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: indep_p2_middle.py")
+
 from fractions import Fraction as F
 from functools import lru_cache
 from math import isqrt

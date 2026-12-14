@@ -36,6 +36,11 @@ monomial-pencil ``t = 3`` census on ``mu_n``.  Nothing here is a theorem in ``n`
 or prize claim.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_t3_ceiling_column_coset_completion_crosscheck.py")
+
 import hashlib
 from math import gcd, isqrt
 

@@ -27,6 +27,12 @@ the recorded expectation.
 
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_w4_clique_pencil_structure.py")
+
+
 import itertools
 import random
 

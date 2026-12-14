@@ -4,6 +4,12 @@ Run with assertions, python-flint, fpylll, cysignals and a C++17 compiler.
 All logarithms are verified by powering and both lattices rebuilt from the rows.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: named_cubic_stabilizer.py")
+
+
 import os
 import subprocess
 import tempfile

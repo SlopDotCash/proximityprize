@@ -4,6 +4,11 @@ The rank, geometry and tangent argument are in the note. This script checks
 the hypotheses and the final allocation, including every integer flat rank.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb
 
 N = 1 << 30

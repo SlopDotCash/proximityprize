@@ -4,6 +4,11 @@ production fields F_P1, F_P2 (n = 2^30), with mu_8, mu_16 inside mu_{2^30}: the 
 linearly dependent (all 3x3 minors of the coefficient matrix vanish).  Pulling back by x^(2^27),
 resp. x^(2^26), gives split pencils of degree exactly 2^28 = n/4 with three full fibres in mu_{2^30}.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import itertools
 
 P1 = 2**30 * (2**128 + 192) + 1

@@ -79,7 +79,7 @@ theorem RS_exists_bivariate_AB_of_goodCoeffsCurve_card_gt
   have hcoeffA0 : ∀ n : ℕ, ∀ hn : n < e + 1, A0.coeff n = a ⟨n, hn⟩ := by
     intro n hn
     classical
-    simp [A0, Polynomial.coeff_monomial]
+    simp only [A0, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial_apply]
     have hsum :
         (∑ t : Fin (e + 1), (if t = ⟨n, hn⟩ then a t else (0 : F[X]))) = a ⟨n, hn⟩ := by
       simp
@@ -87,7 +87,7 @@ theorem RS_exists_bivariate_AB_of_goodCoeffsCurve_card_gt
   have hcoeffB0 : ∀ n : ℕ, ∀ hn : n < e + deg, B0.coeff n = b ⟨n, hn⟩ := by
     intro n hn
     classical
-    simp [B0, Polynomial.coeff_monomial]
+    simp only [B0, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial_apply]
     have hsum :
         (∑ t : Fin (e + deg), (if t = ⟨n, hn⟩ then b t else (0 : F[X]))) = b ⟨n, hn⟩ := by
       simp
@@ -215,12 +215,12 @@ theorem RS_exists_bivariate_AB_of_goodCoeffsCurve_card_gt
         Polynomial.Bivariate.evalY (domain i) A0 =
           ∑ t : Fin (e + 1), a t * (Polynomial.C (domain i) : F[X]) ^ t.1 := by
       classical
-      simp [Polynomial.Bivariate.evalY, A0, Polynomial.eval_finset_sum]
+      simp [Polynomial.Bivariate.evalY, A0, Polynomial.eval_finsetSum]
     have hEvalB :
         Polynomial.Bivariate.evalY (domain i) B0 =
           ∑ s : Fin (e + deg), b s * (Polynomial.C (domain i) : F[X]) ^ s.1 := by
       classical
-      simp [Polynomial.Bivariate.evalY, B0, Polynomial.eval_finset_sum]
+      simp [Polynomial.Bivariate.evalY, B0, Polynomial.eval_finsetSum]
     have hEq_eval :
         Polynomial.Bivariate.evalY (domain i) A0 *
             (∑ t : Fin (k + 1), Polynomial.C (u t i) * Polynomial.X ^ (t : ℕ))
@@ -373,7 +373,7 @@ theorem RS_jointAgreement_of_goodCoeffsCurve_card_gt {k deg : ℕ} {domain : ι 
                     (Polynomial.Bivariate.evalX (domain i) A).eval z := by
                     rw [Polynomial.eval_mul]
                     congr 1
-                    simp only [Polynomial.eval_finset_sum, Polynomial.eval_mul,
+                    simp only [Polynomial.eval_finsetSum, Polynomial.eval_mul,
                       Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
                     exact Finset.sum_congr rfl fun t _ => mul_comm _ _
               _ = Pz.eval (domain i) * (Polynomial.Bivariate.evalX (domain i) A).eval z := by
@@ -544,7 +544,7 @@ theorem RS_jointAgreement_of_goodCoeffsCurve_card_gt {k deg : ℕ} {domain : ι 
       have hEval : Polynomial.Bivariate.evalX (domain i) P = quot_y (domain i) := hQx_eval _ hiQ
       have hcoeff := congrArg (fun p : F[X] => p.coeff (t : ℕ)) hEval
       simp only [quot_y, Function.leftInverse_invFun domain.injective i,
-        Polynomial.finset_sum_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow] at hcoeff
+        Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow] at hcoeff
       rw [Finset.sum_eq_single t (fun b _ hb => by
             have hbt : ¬ ((t : ℕ) = (b : ℕ)) := fun h => hb (Fin.ext h.symm)
             simp [hbt])
@@ -552,7 +552,7 @@ theorem RS_jointAgreement_of_goodCoeffsCurve_card_gt {k deg : ℕ} {domain : ι 
       apply Finset.mem_filter.mpr
       refine ⟨Finset.mem_univ i, ?_⟩
       change (P.coeff (t : ℕ)).eval (domain i) = u t i
-      simpa [Polynomial.Bivariate.evalX, Polynomial.coeff] using hcoeff
+      simpa [Polynomial.Bivariate.evalX] using hcoeff
   · have hdeg_gt : n < deg := Nat.lt_of_not_ge hdeg_le
     have hp_mem (p : F[X]) (w : ι → F)
         (hp_eval : ∀ i, p.eval (domain i) = w i)

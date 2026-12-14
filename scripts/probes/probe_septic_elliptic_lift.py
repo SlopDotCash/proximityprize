@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Exhaust the rational elliptic order-seven kernels over F_127 and their relabelings on mu_128."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from functools import cache
 from itertools import combinations

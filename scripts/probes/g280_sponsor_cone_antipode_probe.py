@@ -39,6 +39,12 @@ Conventions match G269 EXACTLY (double-shift sponsor, dp_r*dp_{r-1}).  Pure int,
 SystemExit(1) on any internal inconsistency.
 """
 from __future__ import annotations
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g280_sponsor_cone_antipode_probe.py")
+
 from math import comb
 
 

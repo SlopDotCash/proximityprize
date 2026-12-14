@@ -1,5 +1,11 @@
 """Exact half-rate certificate for reduced-half.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: reduced_half.py")
+
+
 from fractions import Fraction as F
 from itertools import combinations
 from math import ceil

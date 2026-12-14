@@ -79,7 +79,7 @@ theorem foldedSum_eval_field {L : Type*} [Field L] {m : ℕ} (hm : 1 ≤ m) {ζ 
   have hhalf : ζ ^ (2 ^ (m - 1)) = -1 := pow_half_eq_neg_one_field hm hζ
   have hLHS : ((foldedSum m S e w).map (Int.castRingHom L)).eval ζ
       = ∑ t ∈ range (2 ^ (m - 1)), ((foldedCoeff m S e w t : L)) * ζ ^ t := by
-    rw [foldedSum, Polynomial.map_sum, Polynomial.eval_finset_sum]
+    rw [foldedSum, Polynomial.map_sum, Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [Polynomial.map_mul, Polynomial.map_pow, map_C, map_X, eval_mul, eval_pow, eval_C,
       eval_X]

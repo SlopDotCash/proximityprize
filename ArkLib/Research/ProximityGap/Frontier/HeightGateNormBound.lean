@@ -96,7 +96,7 @@ theorem indicatorPoly_eval_nnnorm_le {n : ℕ} (hn : n ≠ 0) (S : Finset ℕ) {
   have hnormω : ‖ω‖ = 1 := Complex.norm_eq_one_of_pow_eq_one hω hn
   have heval : ((indicatorPoly S).map (Int.castRingHom ℂ)).eval ω = ∑ i ∈ S, ω ^ i := by
     simp only [indicatorPoly, Polynomial.map_sum, Polynomial.map_pow, Polynomial.map_X,
-      Polynomial.eval_finset_sum, Polynomial.eval_pow, Polynomial.eval_X]
+      Polynomial.eval_finsetSum, Polynomial.eval_pow, Polynomial.eval_X]
   have hreal : ‖((indicatorPoly S).map (Int.castRingHom ℂ)).eval ω‖ ≤ (S.card : ℝ) := by
     rw [heval]
     calc ‖∑ i ∈ S, ω ^ i‖

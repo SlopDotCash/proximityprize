@@ -1,4 +1,9 @@
 """Exact incidence comparisons for the second-prime rate-sixteenth bounds."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction
 
 

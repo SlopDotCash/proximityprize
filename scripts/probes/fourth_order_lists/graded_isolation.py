@@ -1,5 +1,11 @@
 """Recompute the graded half-rate isolation certificate in graded-isolation.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: graded_isolation.py")
+
+
 import json
 from fractions import Fraction
 from functools import cache

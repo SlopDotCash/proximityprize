@@ -1,5 +1,11 @@
 """Two isolated linear cells of the half-rate proof in graded-cells.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: graded_cells.py")
+
+
 from fractions import Fraction as F
 from itertools import pairwise
 from math import ceil, prod

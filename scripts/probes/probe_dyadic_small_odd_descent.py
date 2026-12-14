@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Exact controls for the dyadic signed norm, four-center coefficients and the degree-seven algebra."""
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations, product
 
 from probe_linear_contact_quotient import require

@@ -73,7 +73,7 @@ theorem smooth237_prize {I : Type} [Fintype I] [Nonempty I] [DecidableEq I]
     (D : I ↪ ZMod P) [ReedSolomon.Smooth D] (hn : Fintype.card I=128)
     (cert : TwoErrorSlice.PenaltyBound domain237) (m : ℕ) (hm : 0<m) :
     listDecodingPrize D m := by
-  refine ⟨hm,PrizeDomainAdmissible.of_smooth D (by rw [hn]; decide),?_⟩
+  refine ⟨hm, ⟨inferInstance⟩, PrizeDomainAdmissible.of_smooth D (by rw [hn]; decide), ?_⟩
   intro j
   apply GrandListResolution.to_challenge
   refine ⟨FourRateList128.firstBad j - 1,?_,?_,?_⟩

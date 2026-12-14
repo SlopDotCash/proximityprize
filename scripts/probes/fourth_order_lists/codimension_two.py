@@ -4,6 +4,12 @@ These bounds exclude the solutions of common factors of multiplicity l
 or higher. See docs/research/proximity-gap/codimension-two-jets.md.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: codimension_two.py")
+
+
 from fractions import Fraction
 from math import prod
 

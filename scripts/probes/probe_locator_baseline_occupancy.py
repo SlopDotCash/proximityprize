@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Bound locator lists from a fixed product and per-coordinate fresh-match cap."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_locator_baseline_occupancy.py")
+
+
 from collections import Counter
 from functools import cache
 from itertools import combinations

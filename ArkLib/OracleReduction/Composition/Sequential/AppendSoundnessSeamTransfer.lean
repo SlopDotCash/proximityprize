@@ -47,12 +47,12 @@ whose reconstructed `MonadLift` instances diverge between the goal and the lemma
 `simulateQ` form the seam refold actually produces. The per-query coherence (`oSpec` queries route
 identically either way) closes by `rfl` inside the `OracleComp` induction. -/
 theorem simulateQ_lift_trans {γ : Type} (X : OracleComp oSpec γ) :
-    simulateQ ((fun t => liftM (OracleSpec.query t)) :
+    simulateQ (⟨fun t => liftM (OracleSpec.query t)⟩ :
         QueryImpl oSpec (OracleComp (oSpec + [(pSpec₁ ++ₚ pSpec₂).Challenge]ₒ))) X
-    = simulateQ ((fun t => liftM (OracleSpec.query t)) :
+    = simulateQ (⟨fun t => liftM (OracleSpec.query t)⟩ :
         QueryImpl (oSpec + [pSpec₁.Challenge]ₒ)
           (OracleComp (oSpec + [(pSpec₁ ++ₚ pSpec₂).Challenge]ₒ)))
-        (simulateQ ((fun t => liftM (OracleSpec.query t)) :
+        (simulateQ (⟨fun t => liftM (OracleSpec.query t)⟩ :
           QueryImpl oSpec (OracleComp (oSpec + [pSpec₁.Challenge]ₒ))) X) := by
   rw [← QueryImpl.simulateQ_compose]
   induction X using OracleComp.inductionOn with
@@ -77,12 +77,12 @@ theorem hcoh {α : Type} (oa : OptionT (OracleComp oSpec) α) :
     (liftM oa : OptionT (OracleComp (oSpec + [(pSpec₁ ++ₚ pSpec₂).Challenge]ₒ)) α)
     = liftM (liftM oa : OptionT (OracleComp (oSpec + [pSpec₁.Challenge]ₒ)) α) := by
   apply OptionT.ext
-  change simulateQ (fun t => liftM (OracleSpec.query t) :
+  change simulateQ (⟨fun t => liftM (OracleSpec.query t)⟩ :
       QueryImpl oSpec (OracleComp (oSpec + [(pSpec₁ ++ₚ pSpec₂).Challenge]ₒ))) oa.run =
-    simulateQ (fun t => liftM (OracleSpec.query t) :
+    simulateQ (⟨fun t => liftM (OracleSpec.query t)⟩ :
       QueryImpl (oSpec + [pSpec₁.Challenge]ₒ)
         (OracleComp (oSpec + [(pSpec₁ ++ₚ pSpec₂).Challenge]ₒ)))
-      (simulateQ (fun t => liftM (OracleSpec.query t) :
+      (simulateQ (⟨fun t => liftM (OracleSpec.query t)⟩ :
         QueryImpl oSpec (OracleComp (oSpec + [pSpec₁.Challenge]ₒ))) oa.run)
   exact simulateQ_lift_trans oa.run
 

@@ -1,5 +1,11 @@
 """Generate kernel-checkable tables for the 64-root two-anchor list certificate."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: generate_quotient_signature_tables.py")
+
+
 from functools import cache
 from pathlib import Path
 

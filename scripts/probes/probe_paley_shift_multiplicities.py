@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Compare character sums with a polynomial determinant and its local ranks over F_p."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 from math import comb, isqrt, prod
 from random import Random

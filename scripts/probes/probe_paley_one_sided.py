@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check signed affine chart identities for the one-sided Paley reduction."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, product
 
 from probe_paley_shift_multiplicities import require

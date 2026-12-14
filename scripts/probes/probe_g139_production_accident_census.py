@@ -25,6 +25,7 @@ independent sum-count cross-check, and the G173 retained accident witness) use
 
 from __future__ import annotations
 
+import argparse
 from collections import Counter
 from dataclasses import dataclass
 from math import log
@@ -272,4 +273,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
     main()

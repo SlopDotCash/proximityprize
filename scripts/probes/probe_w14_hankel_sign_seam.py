@@ -50,6 +50,12 @@ Float64 Lanczos with two-pass full reorthogonalization (the r1-validated procedu
 round-trip self-test printed per instance.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_w14_hankel_sign_seam.py")
+
+
 import math
 import time
 

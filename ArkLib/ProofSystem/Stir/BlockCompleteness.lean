@@ -29,8 +29,7 @@ block of the full STIR chain: `S = Unit` (chain input), `S = F` (post-init / int
 `S = F × F` (post-final). -/
 noncomputable def stirOStmtRel (S : Type) (φ : ι ↪ F) (deg : ℕ) (δ : ℝ≥0) :
     Set ((S × ∀ i, OStmt ι F i) × Unit) :=
-  fun ⟨⟨_, oracle⟩, _⟩ =>
-    Code.relDistFromCode (oracle ()) (ReedSolomon.code φ deg) ≤ (δ : ENNReal)
+  {x | Code.relDistFromCode (x.1.2 ()) (ReedSolomon.code φ deg) ≤ (δ : ENNReal)}
 
 private noncomputable local instance stirBlockUniformAnswers
     {κ : Type} {spec : OracleSpec κ}
