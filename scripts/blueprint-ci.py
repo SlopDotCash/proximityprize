@@ -160,6 +160,8 @@ def render_blueprint(project, run=subprocess.run):
                      blueprint / "src/web.bbl", blueprint / "lean_decls",
                      site, site / "blueprint", site / "blueprint.pdf"):
         require_plain_path(project, relative)
+    drop_stale_tree(project, site / "blueprint")
+    (project / site / "blueprint.pdf").unlink(missing_ok=True)
     if (project / blueprint / "web").is_dir():
         # Pre-render this only rejects symlinked/cache paths before the tools
         # write into the tree; a stale or empty tree is regenerated below, so
