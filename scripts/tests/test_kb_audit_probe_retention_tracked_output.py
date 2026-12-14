@@ -27,6 +27,8 @@ class TrackedOutputTests(unittest.TestCase):
         (self.root / "README.md").write_text("original\n", encoding="utf-8")
         (self.root / "scripts").mkdir()
         (self.root / "scripts" / "tool.py").write_text("x = 1\n", encoding="utf-8")
+        (self.root / "a1.json").write_text("{}\n", encoding="utf-8")
+        (self.root / ":foo.json").write_text("{}\n", encoding="utf-8")
         subprocess.run(["git", "add", "-A"], cwd=self.root, check=True)
 
     def run_main(self, output):
@@ -38,7 +40,7 @@ class TrackedOutputTests(unittest.TestCase):
             audit_probe_retention.main()
 
     def test_tracked_files_are_refused(self):
-        for relative in ("README.md", "scripts/tool.py"):
+        for relative in ("README.md", "scripts/tool.py", ":foo.json"):
             with self.subTest(relative=relative):
                 target = self.root / relative
                 before = target.read_bytes()
@@ -49,6 +51,13 @@ class TrackedOutputTests(unittest.TestCase):
 
     def test_untracked_output_still_written(self):
         output = self.root / "inventory.json"
+        self.run_main(output)
+        self.assertIn('"records": []', output.read_text(encoding="utf-8"))
+
+    def test_glob_characters_match_literally(self):
+        # A tracked `a1.json` must not make an untracked `a[1].json` look
+        # tracked through pathspec globbing.
+        output = self.root / "a[1].json"
         self.run_main(output)
         self.assertIn('"records": []', output.read_text(encoding="utf-8"))
 
