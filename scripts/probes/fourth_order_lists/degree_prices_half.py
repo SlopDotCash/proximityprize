@@ -1,5 +1,11 @@
 """Half-rate comparison with contact prices chosen by degree and excess."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: degree_prices_half.py")
+
+
 from fractions import Fraction as Q
 from functools import cache
 from itertools import product
