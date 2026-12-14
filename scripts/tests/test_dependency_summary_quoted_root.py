@@ -20,7 +20,7 @@ import generate_dependency_graph as gdg
 class QuotedRootSummaryTests(unittest.TestCase):
     def test_quoted_spellings_share_the_plain_category(self):
         graph = {
-            "«ArkLib».Data.Foo": ["ArkLib.Data.Bar"],
+            "«ArkLib».Data.Foo": ["ArkLib.«Data».Bar"],
             "ArkLib.«Data».Bar": [],
             "ArkLib.Data.Baz": [],
         }
