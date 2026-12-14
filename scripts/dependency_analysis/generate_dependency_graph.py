@@ -68,14 +68,22 @@ def find_lean_files(root_dir: str) -> List[str]:
     """Find all .lean files in the given directory."""
     lean_files = []
     skip_dirs = {'.lake', '.git', '.cursor', '.claude', '.vscode'}
-    for root, dirs, files in os.walk(root_dir):
-        # Prune build/tool directories by exact name, so a directory such
-        # as .github or x.git, or a checkout under a .lake-* ancestor, is
-        # still scanned.
-        dirs[:] = [name for name in dirs if name not in skip_dirs]
-        for file in files:
-            if file.endswith('.lean'):
-                lean_files.append(os.path.join(root, file))
+    # Prune build/tool directories by exact name, so a directory such
+    # as .github or x.git, or a checkout under a .lake-* ancestor, is
+    # still scanned.
+    stack = [(root_dir, frozenset({os.path.realpath(root_dir)}))]
+    while stack:
+        current, ancestors = stack.pop()
+        for entry in sorted(os.scandir(current), key=lambda e: e.name):
+            if entry.is_dir(follow_symlinks=True):
+                if entry.name in skip_dirs:
+                    continue
+                real = os.path.realpath(entry.path)
+                if real in ancestors:
+                    continue
+                stack.append((entry.path, ancestors | {real}))
+            elif entry.name.endswith('.lean'):
+                lean_files.append(entry.path)
     return sorted(lean_files)
 
 def strip_lean_comments(text: str) -> str:
