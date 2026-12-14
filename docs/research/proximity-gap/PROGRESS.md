@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-13 · A lower threshold for adaptive translated unions.**
+The [intersection and Gram estimates](paley-translated-energy.md)
+give the matching-center formula down to $p^{15/41+\epsilon}$
+for two sets of small multiplicative doubling. The result is
+uniform over both translating sets and bounded complex vertex
+weights. The [exceptional generator count](paley-translated-unions.md)
+now allows $\sigma<1/2-15/41$.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyTranslateGram.lean)
+checks the incidence injection and relative-map identities.
+The threshold is written. The common-center term and
+unrestricted Paley discrepancy remain open.
+
 **2026-12-13 · Lean checks for the 55-case list bound.**
 The [formal arithmetic](focused-grades.md#lean-coverage) checks all
 ten primary comparisons at 722,394,512 agreements and the passage

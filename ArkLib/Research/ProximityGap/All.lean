@@ -1188,6 +1188,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyTournamentSlice
 import ArkLib.Research.ProximityGap.Frontier.PaleyTournamentSum
 import ArkLib.Research.ProximityGap.Frontier.PaleyTournamentTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleyTraceEndpoints
+import ArkLib.Research.ProximityGap.Frontier.PaleyTranslateGram
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslateInterpolation
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslatedArrays
 import ArkLib.Research.ProximityGap.Frontier.PaleyTranslationEnergy

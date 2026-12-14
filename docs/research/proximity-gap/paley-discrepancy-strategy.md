@@ -724,6 +724,24 @@ sizes. The same method preserves the unknown four-cycle
 statistic. An independent upper bound on that statistic
 would be needed for unrestricted discrepancy.
 
+### 94. Use all the translating centers in the Gram estimate
+
+The [intersection matrix](paley-translated-energy.md) bounds
+the loss from keeping only one representation per label.
+For large losses on both sides, rescale the chosen slices
+into a single column set and count the row pairs they share.
+When a map between copies has only one representation on
+the centers, compare pairs of maps and keep two of their
+slope restrictions. This lowers the sufficient exponent
+from $3/8$ to $150/409$. Removing the repeated column
+pairs spectrally improves it to $15/41$, with the limiting
+case now coming from (8) in the note.
+
+At the cube-root length even the diagonal of the copy count
+prevents this estimate from saving a power. The formula
+for the surviving matching blocks also leaves the unshifted
+multiplicative case open.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

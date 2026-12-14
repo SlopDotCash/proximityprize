@@ -25,6 +25,16 @@ block a support-by-support lift throughout the unresolved interval.
 This rules out a universal support-preserving transfer. It leaves
 open transferring existence alone, choosing different marks or using
 minimality at first failure.
+
+## 2026-12-13 · Identical copies at the cube-root length
+
+Even for a geometric progression and two distinct singleton
+parents, the [complete sixth moment and pair multiplicity](paley-translated-energy.md#a-limitation-at-the-cube-root-length)
+make the displayed Cauchy–Schwarz upper estimate at least a
+constant when the length is $\lceil p^{1/3}\rceil$. Removing
+all overlaps between different copies would still leave
+that contribution. This does not give a biased rectangle.
+
 ## 2026-12-13 · Independent witnesses avoid adding two cofactor costs
 
 At 722,394,512 agreements the two largest individual cofactor
