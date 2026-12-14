@@ -29,6 +29,20 @@ class Adapted36ProbeArguments(unittest.TestCase):
                 result = self.assert_refused(*args)
                 self.assertEqual(result.stdout, '')
 
+    def test_abbreviated_help_refused(self):
+        for args in [("--h",), ("--he",), ("--hel",)]:
+            with self.subTest(args=args):
+                result = self.assert_refused(*args)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, '')
+
+    def test_exact_help_still_works(self):
+        for args in [("--help",), ("-h",)]:
+            with self.subTest(args=args):
+                result = self.run_probe(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("usage:", result.stdout)
+
     def test_valid_run_still_works(self):
         result = self.run_probe()
         self.assertEqual(result.returncode, 0, result.stderr)
