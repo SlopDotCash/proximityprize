@@ -23,6 +23,10 @@ def build_payload(bib_path: Path) -> dict[str, object]:
     """Build the JSON payload written to ``references.json``."""
 
     entries = sorted(load_bib_entries(bib_path), key=lambda entry: entry.key)
+    if not entries:
+        raise ValueError(
+            f"{bib_path} contains no bibliography entries; "
+            "refusing to write an empty bibliography export")
     seen: set[str] = set()
     duplicates: list[str] = []
     for entry in entries:
