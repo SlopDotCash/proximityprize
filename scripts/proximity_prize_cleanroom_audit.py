@@ -427,8 +427,14 @@ def _is_vacuous_type(text: str) -> bool:
     # n = 0 ∧ False has a vacuous second conjunct. Grouped equalities
     # such as (False ∧ True) = False have no top-level conjunction.
     if any(top_level_positions(text, token)
-           for token in (",", "→", "∨", "↔")):
+           for token in (",", "→", "↔")):
         return False
+    for token in ("⊕", "∨"):
+        separators = top_level_positions(text, token)
+        if separators:
+            bounds = [-1, *separators, len(text)]
+            return all(_is_vacuous_type(text[bounds[i] + 1:bounds[i + 1]])
+                       for i in range(len(bounds) - 1))
     separators = sorted(top_level_positions(text, "∧")
                         + top_level_positions(text, "×"))
     if not separators:
