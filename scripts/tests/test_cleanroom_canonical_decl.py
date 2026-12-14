@@ -39,6 +39,19 @@ class CanonicalDeclTest(unittest.TestCase):
                             "«ProximityGap».other", "mcaPrize", (), 1)
         self.assertTrue(audit.check_signature(entry, OUTPUT))
 
+    def test_keyword_component_decl_and_conclusion_match(self):
+        # Lean always prints a keyword component quoted, so the canonical
+        # (unquoted) spelling must still match `Ns.«sorry»` and `«with»`.
+        output = ("Ns.«sorry» : Ns.«with» 0\n"
+                  "'Ns.«sorry»' depends on axioms: [propext]\n")
+        for decl, conclusion in (("Ns.«sorry»", "Ns.«with»"),
+                                 ("Ns.sorry", "Ns.with")):
+            entry = audit.Entry("active", "ArkLib.Foo", decl, conclusion, (), 1)
+            self.assertEqual(audit.check_signature(entry, output), [], decl)
+        self.assertEqual(audit.parse_axioms(output), {"Ns.sorry": {"propext"}})
+        entry = audit.Entry("active", "ArkLib.Foo", "Ns.«sorry»", "Ns.«other»", (), 1)
+        self.assertTrue(audit.check_signature(entry, output))
+
     def test_quoted_axiom_names_are_canonical(self):
         reported = audit.parse_axioms(
             "'x' depends on axioms: [«sorryAx», _root_.propext]\n")
