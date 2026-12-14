@@ -88,7 +88,8 @@ def compare(repository, refs):
             "supply at least two refs: the promoted commit and a candidate")
 
     def git(*args):
-        return subprocess.check_output(["git", "-C", str(repository), *args], text=True)
+        return subprocess.check_output(
+            ["git", "-C", str(repository), *args]).decode(errors="backslashreplace")
 
     def tree(revision, directory):
         listing = git("ls-tree", "-r", "-z", revision, "--", directory).split("\0")
