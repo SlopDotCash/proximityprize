@@ -1,0 +1,85 @@
+"""p2 quartet search census-input validation.
+
+The exhaustive negative the eighth-window result rests on is only as
+complete as the two-full census it searches. An incomplete census
+(stats.extended > 0), a census for another board, one enumerated only
+above the needed third-fibre size, one without the pencil degree, a
+class whose recorded (m, c) disagrees with its fibres, or a missing
+shard used to be searched silently, producing a "0 planar hits" file
+indistinguishable from the exhaustive negative.
+"""
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PROBE = ROOT / "scripts/probes/p2_mca_eighth/quartet_search.py"
+COMMITTED = (ROOT / "scripts/probes/p2_mca_eighth"
+             / "census_n16_t3_m3-4-5_p0of1.json")
+
+
+def census(**overrides):
+    data = {"n": 16, "tmin": 3, "maxdim": 13, "degrees": [3, 4, 5],
+            "stats": {"extended": 0},
+            "classes": [[[0, 1, 2], [3, 4, 5], [6, 7, 8]], 3, 3]}
+    data.update(overrides)
+    return data
+
+
+class P2QuartetSearchCensusValidation(unittest.TestCase):
+    def run_probe(self, files, args=("16", "3", "3", "2", "1")):
+        return subprocess.run(
+            [sys.executable, str(PROBE), *args, *files],
+            capture_output=True, text=True, timeout=120, cwd=PROBE.parent)
+
+    def write(self, directory, name, data):
+        path = Path(directory) / name
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return str(path)
+
+    def assert_refused(self, files, args=("16", "3", "3", "2", "1")):
+        result = self.run_probe(files, args)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_incomplete_or_mismatched_census_refused(self):
+        cases = [
+            census(stats={"extended": 5}),
+            census(n=32),
+            census(tmin=6),
+            census(degrees=[4, 5]),
+            census(classes=[[[0, 1, 2], [3, 4, 5], [6, 7, 8, 9]], 3, 3]),
+            census(classes=[[[0, 1, 2], [2, 4, 5], [6, 7, 8]], 3, 3]),
+            census(classes="not-a-list"),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            for index, data in enumerate(cases):
+                with self.subTest(case=index):
+                    self.assert_refused(
+                        [self.write(directory, f"census_{index}.json", data)])
+
+    def test_missing_shard_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            only = self.write(directory, "census_n16_t3_m3-4-5_p0of3.json",
+                              census())
+            self.assert_refused([only])
+
+    def test_malformed_json_refused_without_traceback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "census.json"
+            path.write_text("{not json", encoding="utf-8")
+            self.assert_refused([str(path)])
+
+    def test_committed_census_still_searches(self):
+        result = self.run_probe([str(COMMITTED)])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("census classes", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
