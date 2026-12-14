@@ -12,6 +12,12 @@ Families (all valid over every field containing mu_n, characteristic arbitrary):
         Lean: Frontier/SmoothReservedProductList.smooth_list_exceeds (hyp. s*B < C(s-1, m+1)).
 Exact class counts use the Ramanujan-sum formula, checked against a direct DP for s <= 64.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: staircase.py")
+
 from math import comb, log2
 import sys
 
