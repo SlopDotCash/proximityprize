@@ -3,6 +3,12 @@
 Run python3 scripts/probes/fourth_order_lists/weighted_separant.py.
 The singular intersection proof is in weighted-separant-lists.md.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: weighted_separant.py")
+
 from fractions import Fraction
 from math import prod
 
