@@ -334,6 +334,12 @@ def _validate_catalog(data: object) -> None:
             f"malformed declaration catalog: {problem}; "
             "regenerate it with extract_declarations.py")
 
+    def check_text(value: str, where: str) -> None:
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError:
+            fail(f"{where} is not valid UTF-8 text")
+
     if not isinstance(data, dict):
         fail("top level is not a JSON object")
     files = data.get("files")
@@ -343,6 +349,7 @@ def _validate_catalog(data: object) -> None:
     if not isinstance(stats, dict):
         fail("missing `stats` object")
     for root, root_stats in stats.items():
+        check_text(root, f"stats root {root!r}")
         if not isinstance(root_stats, dict) or not all(
             isinstance(root_stats.get(field), int)
             and not isinstance(root_stats.get(field), bool)
@@ -351,6 +358,7 @@ def _validate_catalog(data: object) -> None:
         ):
             fail(f"stats for {root!r} lack file/declaration counts")
     for fpath, entry in files.items():
+        check_text(fpath, f"file path {fpath!r}")
         if not isinstance(entry, dict) or not isinstance(
             entry.get("declarations"), list
         ):
@@ -363,6 +371,8 @@ def _validate_catalog(data: object) -> None:
                 decl.get("line"), bool
             ) or decl.get("line") < 1:
                 fail(f"declaration in {fpath!r} lacks catalog fields")
+            for field in ("short_name", "name", "kind", "namespace", "doc"):
+                check_text(decl[field], f"declaration {field} in {fpath!r}")
 
 def build_report(
     data: dict,
