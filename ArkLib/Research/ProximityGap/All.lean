@@ -1475,6 +1475,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyAffineEnergy
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineHelper
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffinePoles
 import ArkLib.Research.ProximityGap.Frontier.PaleyAffineSecondMoment
+import ArkLib.Research.ProximityGap.Frontier.PaleyAffineWords
 import ArkLib.Research.ProximityGap.Frontier.PaleyAgreementTrace
 import ArkLib.Research.ProximityGap.Frontier.PaleyAllGenusMellinJacobi
 import ArkLib.Research.ProximityGap.Frontier.PaleyAllMapGain

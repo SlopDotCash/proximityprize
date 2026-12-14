@@ -774,6 +774,25 @@ denominators. This suffices for a power saving when the
 product of the two sizes exceeds $p^{1/4}$ by a fixed power.
 The moment budget alone permits all the labels at equality.
 
+### 97. Compare the same responding rows in two directions
+
+The [image bound](paley-response-images.md) tests every
+restriction of a set of large responses. Repeatedly keeping
+the labels that occur often gives a target whose size pays
+for the maps retained. The [two-direction comparison](paley-direction-mixing.md)
+uses a second such target on rows that still have many
+first hits. A quotient of maps determines both of them
+when the directions differ. This makes the incidence count
+effective already for $r^2M^3\ge p^{2+\epsilon}$.
+Near the square-root length one can instead use expansion,
+including an [affine word calculation](paley-affine-words.md)
+when the directions share a fixed point.
+
+The gain is simultaneous control across independently
+chosen column sets. Concentration in just one direction
+remains possible in the estimates, and an arbitrary set
+need not admit the required transformations.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

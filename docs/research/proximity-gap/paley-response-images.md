@@ -53,12 +53,22 @@ $|Y_0Y_0|\le p^\delta|Y_0|$. Indeed dilations about $b$
 by any $r$ elements of $Y_0$ work. Thus (2) bounds the sum
 over exceptional **centers**, even with a different
 multiplicative set at every center. An individual center
-can still take the whole budget.
+can still take the whole budget. The [two-direction
+estimate](paley-direction-mixing.md) below the square-root
+length improves the sufficient condition to
+$r^2M^3\ge p^{2+\epsilon}$ for polynomial $M$. Near the
+square-root length it also permits any fixed positive
+exponent for $r$.
 
 This is a written proof. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyResponseImages.lean)
 proves the concentration inequalities below, including
 fractional incidences. The complete character estimate and
 the incidence application are separate inputs.
+The [finite probe](../../../scripts/probes/probe_paley_response_images.py)
+checks 6,561 fractional incidence patterns, quotient
+injectivity and point multiplicities on 2,139 pairs of
+directions, and 2,204,160 conditional affine products.
+The field tests use $p=3,5,7$.
 
 ## Images of large responses
 

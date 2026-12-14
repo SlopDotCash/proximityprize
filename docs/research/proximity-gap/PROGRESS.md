@@ -2264,6 +2264,20 @@ checks 15,294 terminal comparisons and 220 combinations with a
 survivor. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaDerivativeProducts.lean)
 checks arithmetic from supplied geometric and rank inputs.
 
+**2026-12-14 · Large Paley responses in different projective directions.**
+For an arbitrary row set of size $M\le\sqrt p$, the
+[two-direction bound](paley-direction-mixing.md) limits
+the sum of squared large normalized operator norms to
+$1+O(p^{-2\delta})$. Each direction may choose a different
+polynomial-size column set whose $r$ images together have
+small enlargement. For polynomial $M$ it suffices that
+$r^2M^3\ge p^{2+\epsilon}$. Near $\sqrt p$, any fixed
+positive exponent for $r$ suffices. Lean checks the
+[image inequalities](../../../ArkLib/Research/ProximityGap/Frontier/PaleyResponseImages.lean)
+and [affine product identities](../../../ArkLib/Research/ProximityGap/Frontier/PaleyAffineWords.lean).
+The incidence and expansion arguments are written.
+One aligned direction and arbitrary column sets remain open.
+
 **2026-12-14 · A mixed graph for the fourth derivative.**
 For every prime at least the BLS scalar prime, all positive widths
 and every injective grid of length $2^{30}$, the [half-rate proof](mca-mixed-graph.md)
