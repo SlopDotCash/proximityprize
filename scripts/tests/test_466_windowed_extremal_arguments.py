@@ -32,6 +32,19 @@ class WindowedExtremalArguments(unittest.TestCase):
                 self.assertNotIn("n=8 primes", result.stdout)
                 self.assertNotIn("SETTING", result.stdout)
 
+    def test_abbreviated_long_options_refused(self):
+        for args in [("--st", "n8"), ("--s", "n8"),
+                     ("--q", "65617"), ("--q1", "65617")]:
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, str(PROBE), *args],
+                    capture_output=True, text=True, timeout=30,
+                )
+                self.assertNotEqual(result.returncode, 0, f"args={args}")
+                self.assertIn("unrecognized arguments", result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
