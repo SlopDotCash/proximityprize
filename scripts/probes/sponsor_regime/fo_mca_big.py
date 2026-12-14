@@ -1,7 +1,7 @@
 
 import sys as _sys
 
-if len(_sys.argv) < 4:
+if len(_sys.argv) < 4 or (__name__ == "__main__" and len(_sys.argv) > 4):
     _sys.exit("usage: fo_mca_big.py LOGB DEN MS")
 
 import sys
