@@ -1,3 +1,9 @@
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: local_quotient_test.py")
+
 # Brute-force test of the local quotient count used by the site-adapted secondary:
 # for a polynomial g(X,Y,V) of V-degree v with local order o at (x,y)=(0,0),
 # dim( span of local images of g*G, deg_V G <= h-v, mod u^q ) == C(q-o, h-v),
