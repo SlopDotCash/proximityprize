@@ -133,9 +133,10 @@ def restore_generated(base: str) -> None:
 def working_files(base: str) -> list[tuple[str, str]]:
     """Return the Markdown files outside the curated documentation, with their state."""
     found = []
+    states = {"A": "added", "R": "renamed", "C": "copied"}
     for change in changes(base):
-        if change.status == "A" and change.path.endswith(".md"):
-            found.append((change.path, "added"))
+        if change.status in states and change.path.endswith(".md"):
+            found.append((change.path, states[change.status]))
     untracked = git("ls-files", "-z", "--others", "--exclude-standard", "--", "*.md").stdout.split("\0")
     found.extend((path, "untracked") for path in untracked if path)
     return [(path, state) for path, state in sorted(set(found))
