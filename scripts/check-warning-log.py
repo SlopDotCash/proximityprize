@@ -156,7 +156,11 @@ def _load_source_inventory(path: Path) -> set[str] | None:
     # silently escape the budget. An entry that is only ``./`` names no
     # file at all, so it is malformed like an empty entry.
     normalized = [_without_dot_slash(f) for f in files]
-    if not all(normalized):
+    if (
+        not all(normalized)
+        or any(f != f.strip() for f in files)
+        or any(entry.endswith("/") for entry in normalized)
+    ):
         print(
             f"ERROR: source inventory {path} must be an object with a "
             f'non-empty "files" list of strings',
