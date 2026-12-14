@@ -424,15 +424,31 @@ def _unquote_yaml_scalar(value: str) -> str:
     return "".join(out)
 
 
+def _heading_plain_text(value: str) -> str:
+    value = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", value)
+    value = re.sub(r"\[([^\]]*)\]\[[^\]]*\]", r"\1", value)
+    value = re.sub(r"`+([^`]*)`+", r"\1", value)
+    value = re.sub(r"<[^>]+>", "", value)
+    for pattern in (r"\*\*([^*]+)\*\*", r"__([^_]+)__", r"~~([^~]+)~~",
+                    r"\*([^*]+)\*", r"(?<!\w)_([^_]+)_(?!\w)"):
+        value = re.sub(pattern, r"\1", value)
+    return " ".join(value.split())
+
+
 def has_required_heading(text: str, heading: str) -> bool:
     """True only for a line that is the heading itself.
 
     A substring search also accepts "## At A GlanceXYZ" and a prose mention
     of the heading, neither of which is the required section. A Markdown
-    ATX closing sequence ("## At A Glance ##") still counts.
+    ATX closing sequence ("## At A Glance ##") still counts, as do the
+    rendered forms of the same heading: inline emphasis, a link or code
+    span around its words, and a Setext underline at the same level.
     """
 
-    for line in text.splitlines():
+    hashes, _, title = heading.partition(" ")
+    target = _heading_plain_text(title)
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
         # Four or more columns of indent make an indented code block in
         # CommonMark, not a heading, however the stripped text reads. A
         # tab advances to the next multiple of four columns, so
@@ -442,18 +458,25 @@ def has_required_heading(text: str, heading: str) -> bool:
         if len(indent.expandtabs(4)) >= 4:
             continue
         stripped = line.strip()
-        # CommonMark allows any run of spaces/tabs between the opening
-        # hashes and the heading text (and before an ATX closing
-        # sequence); `##  At A Glance` and `##\tAt A Glance` render as
-        # the required heading but exact-string matching missed them.
-        hashes, _, text = heading.partition(" ")
-        pattern = (
-            re.escape(hashes)
-            + r"[ \t]+"
-            + r"[ \t]+".join(re.escape(word) for word in text.split())
-            + r"(?:[ \t]+#+)?"
-        )
-        if re.fullmatch(pattern, stripped):
+        atx = re.fullmatch(r"(#{1,6})[ \t]+(.+)", stripped)
+        if atx and len(atx.group(1)) == len(hashes):
+            content = re.sub(r"[ \t]+#+$", "", atx.group(2).strip())
+            if _heading_plain_text(content) == target:
+                return True
+        if _heading_plain_text(stripped) != target:
+            continue
+        if index and lines[index - 1].strip() and not re.fullmatch(
+                r"#{1,6}[ \t]+.+", lines[index - 1].strip()):
+            continue
+        if index + 1 >= len(lines):
+            continue
+        underline = lines[index + 1]
+        indent = underline[: len(underline) - len(underline.lstrip(" \t"))]
+        if len(indent.expandtabs(4)) >= 4:
+            continue
+        marker = "=" if len(hashes) == 1 else "-"
+        if len(hashes) <= 2 and re.fullmatch(
+                re.escape(marker) + r"+", underline.strip()):
             return True
     return False
 
