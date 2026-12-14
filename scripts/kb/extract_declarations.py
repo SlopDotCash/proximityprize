@@ -222,6 +222,10 @@ def _docstring_close(text: str, depth: int) -> tuple[int, int]:
         if pair == "/-":
             depth += 1
             i += 2
+            # Lean consumes the doc marker only at the outermost opener.
+            # At nested depth /--/ is an empty block comment.
+            if depth == 1 and i < len(text) and text[i] in "-!":
+                i += 1
         elif pair == "-/":
             depth -= 1
             if depth == 0:
