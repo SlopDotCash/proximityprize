@@ -43,7 +43,7 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
                 f"{references_json} is not valid JSON ({error}); "
                 "regenerate it with sync_from_bib.py") from error
         entries = payload.get("entries") if isinstance(payload, dict) else None
-        if not isinstance(entries, dict):
+        if not isinstance(entries, dict) or not entries:
             # A malformed export must not degrade into char-by-char keys
             # (entries="abc") or an empty key set that writes an empty
             # citation map over the good one.
@@ -51,7 +51,12 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
                 f"{references_json} is missing an `entries` object; "
                 "regenerate it with sync_from_bib.py")
         return sorted(entries)
-    return sorted(entry.key for entry in load_bib_entries(bib_path))
+    keys = sorted(entry.key for entry in load_bib_entries(bib_path))
+    if not keys:
+        raise ValueError(
+            f"{bib_path} contains no bibliography entries; "
+            "regenerate it with sync_from_bib.py")
+    return keys
 
 
 def reference_source(path: Path) -> str:
