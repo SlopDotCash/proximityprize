@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-14 · Two products on the fourth derivative graph.**
+At half rate and length $2^{30}$, the [written proof](mca-derivative-products.md)
+raises the MCA first-failure floor to **344,548,886** for every prime
+at least the BLS scalar prime, injective grid and positive width.
+The [verifier](../../../scripts/probes/probe_mca_derivative_products.py)
+checks 15,294 terminal comparisons and 220 combinations with a
+survivor. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaDerivativeProducts.lean)
+checks arithmetic from supplied geometric and rank inputs.
+
 **2026-12-14 · A mixed graph for the fourth derivative.**
 For every prime at least the BLS scalar prime, all positive widths
 and every injective grid of length $2^{30}$, the [half-rate proof](mca-mixed-graph.md)

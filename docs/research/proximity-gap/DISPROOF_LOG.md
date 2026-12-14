@@ -1,5 +1,20 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-14 · Two limits of the derivative product estimate
+
+In the [projected volume formula](mca-derivative-products.md) §3
+each successive product in the telescoping series has strictly
+higher minimum degree. Only the quadratic contributes after the
+first graph and two base directions. A third product of the same
+form gives no further saving when the residual caps stay in the
+same closed chamber. This is specific to the displayed allocation
+of weights.
+
+One fewer agreement (729,192,938) forces the primary height up
+by one in the same interpolation profile. Its index-62 count
+then exceeds the budget by 28,322,015,478,054,258,637,078,608,829,881,232.
+The failed estimate gives no example of unsafe MCA.
+
 ## 2026-12-13 · The old degree cutoffs fail at five weights
 
 With $722350000$ half-rate hits and the [previous supports](extended-722382.md),
