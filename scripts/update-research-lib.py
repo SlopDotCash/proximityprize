@@ -50,6 +50,10 @@ _LEAN_KEYWORDS = {
     "builtin_initialize", "unsafe", "partial", "nonrec", "alias",
     "declare_syntax_cat", "simproc", "seal", "unseal", "include", "omit",
     "add_decl_doc", "coinductive", "variables", "universes",
+    "admit", "at", "break", "catch", "continue", "extends", "finally",
+    "for", "forall", "from", "in", "rec", "repeat", "return", "sorry",
+    "throw", "try", "unless", "until", "while", "with",
+    "have", "show", "calc", "suffices",
 }
 _PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
 
