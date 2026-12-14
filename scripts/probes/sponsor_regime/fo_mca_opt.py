@@ -63,10 +63,19 @@ def best_m(k, m, B, Mw=None, mustep=None):
     return A, m, M, mu
 
 if __name__ == "__main__":
-    logB = int(sys.argv[1]); B = 2.0**logB
-    spec = sys.argv[2:]
+    if len(sys.argv) != 6:
+        sys.exit("usage: fo_mca_opt.py LOGB SPEC1 SPEC2 SPEC3 SPEC4")
+    try:
+        logB = int(sys.argv[1]); B = 2.0**logB
+        specs = [[int(x) for x in spec.split(':')] for spec in sys.argv[2:]]
+        if any(len(spec) != 3 for spec in specs):
+            raise ValueError
+        if any(lo < 1 or lo > hi or st < 1 for lo, hi, st in specs):
+            raise ValueError
+    except ValueError:
+        sys.exit("usage: fo_mca_opt.py LOGB SPEC1 SPEC2 SPEC3 SPEC4")
     for i, (den, k) in enumerate(RATES):
-        lo, hi, st = [int(x) for x in spec[i].split(':')]
+        lo, hi, st = specs[i]
         best = None
         for m in range(lo, hi+1, st):
             r = best_m(k, m, B)
