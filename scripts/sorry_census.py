@@ -96,8 +96,13 @@ DECL_RE = re.compile(
 )
 # Lean identifiers may continue with `'`/`!`/`?` and friends (ID_REST), so
 # `sorry'` is a different name, not a hole; a trailing `\b` would match inside
-# it. The leading `\b` stays, so qualified or quoted `sorryAx` still counts.
-TOKEN_RE = re.compile(r"\b(sorry|admit|sorryAx)" + lean_lexer.ID_END)
+# it. The leading guard is Lean's identifier characters, not `\b`: `'`/`!`/`?`
+# continue a name (`x'sorry` is one identifier), while a preceding `.` or `«`
+# still matches, so qualified or quoted `sorryAx` still counts.
+TOKEN_RE = re.compile(
+    "(?<![" + lean_lexer.ID_REST + r"])(sorry|admit|sorryAx)"
+    + lean_lexer.ID_END
+)
 # Keywords that a `«...»` quote turns into an ordinary identifier. Every other
 # hole target (`sorryAx`, the SORRY_API_RE names) is already an identifier, so
 # quoting it changes nothing and it stays a hole.
@@ -106,7 +111,8 @@ QUOTABLE_KEYWORDS = frozenset({"sorry", "admit"})
 # `sorry` token, e.g. `elab "t" : tactic => do (← getMainGoal).assign (← mkSorry ..)`.
 # (`sorryAx` itself is already in TOKEN_RE.)
 SORRY_API_RE = re.compile(
-    r"\b(mkSorry|mkLabeledSorry|mkSyntheticSorry\w*|admitGoal|elabSorry|evalSorry)"
+    "(?<![" + lean_lexer.ID_REST
+    + r"])(mkSorry|mkLabeledSorry|mkSyntheticSorry\w*|admitGoal|elabSorry|evalSorry)"
     + lean_lexer.ID_END
 )
 # `exact?` / `apply?` are tactics, not identifiers, but `?` is an identifier
