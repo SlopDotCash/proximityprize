@@ -1538,7 +1538,9 @@ import ArkLib.Research.ProximityGap.Frontier.ScaledSecondOrderPrimeCuts
 import ArkLib.Research.ProximityGap.Frontier.ScaledSquarefreeSafety
 import ArkLib.Research.ProximityGap.Frontier.SchurMinorStaircase
 import ArkLib.Research.ProximityGap.Frontier.SchurRatioRotationEquivariance
+import ArkLib.Research.ProximityGap.Frontier.SecantBudget
 import ArkLib.Research.ProximityGap.Frontier.SecantGraphIncidence
+import ArkLib.Research.ProximityGap.Frontier.SecantRank
 import ArkLib.Research.ProximityGap.Frontier.SecondBudgetCharacteristic
 import ArkLib.Research.ProximityGap.Frontier.SecondOrderAllWidthLists
 import ArkLib.Research.ProximityGap.Frontier.SecondOrderBlockCounts

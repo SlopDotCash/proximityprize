@@ -1,5 +1,29 @@
 # Proximity Prize research progress
 
+**2026-12-14 · A dimension obstruction at the BLS predecessor.**
+With 549,453,955 agreements, any list above the BLS scalar budget
+needs [combined affine dimension at least 133](secant-rank.md)
+for its messages and complementary locators. This holds on every
+injective grid at length $2^{30}$ and half rate, for all positive
+widths and every marking. The proof projects the two polynomial
+spaces at independently chosen points. Lean checks the rank
+implication, the contraction at dimensions three and four and the
+numerical reduction from geometric inputs. The [iterated overlap
+estimate](iterated-sublists.md) also treats dimension caps 133 and
+134 at larger agreement counts. No upper bound on the dimensions
+of arbitrary lists follows.
+
+The [uniform jet estimate](jet-rectangle.md) improves seven local
+order-four entries. Separate written exclusions cover
+[affine third derivatives](affine-third.md) at 722,236,260 agreements,
+[movable branches](movable-branches.md),
+[first-derivative denominators](linear-denominator.md),
+[a logarithmic change of variable](logarithmic-jet.md), and
+[squarefree second-derivative poles](jet-pole-resonances.md)
+under the hypotheses of those notes. These exclude individual
+types of equation. The [68-case bound](combined-722350.md)
+still requires 722,350,000 agreements for arbitrary lists.
+
 **2026-12-14 · A mixed graph for the fourth derivative.**
 For every prime at least the BLS scalar prime, all positive widths
 and every injective grid of length $2^{30}$, the [half-rate proof](mca-mixed-graph.md)

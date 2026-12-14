@@ -1,5 +1,23 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-14 · Two failed estimates at combined dimension 132
+
+For a message linear series of degree $d_U=r+2$, the two multiples
+of the received word add up to two further dimensions. The plane
+estimate has upper binomial index $s+d_U+3=r+s+5$. Using $r+s+4$
+there loses one dimension. The correct expression exceeds the BLS
+budget at $(r,s)=(64,68)$. Passing that degree to the pencil
+argument leaves only four residual points on the message side.
+The old recurrence then gives
+$158373771541557517359297260966894256600$ at $(66,66)$, again
+too large. The [two concavity arguments](secant-rank.md#two-applications-of-concavity)
+remove one unit from the tensor count at $(3,4)$ and close the gap.
+
+A separate failure in the first iterated overlap calculation came
+from evaluating slopes per grid tick at unscaled coordinates.
+The [corrected check](iterated-sublists.md) verifies the interpolants
+at their defining vertices. Only the corrected thresholds are used.
+
 ## 2026-12-13 · The old degree cutoffs fail at five weights
 
 With $722350000$ half-rate hits and the [previous supports](extended-722382.md),
@@ -10,6 +28,7 @@ These failures concern those particular degree tests. The
 uses actual degree in the quotient, and bounds excess at grade
 96 to handle two coefficient patterns. The [four-block test](four-observables.md)
 has a separate obstruction when the leading symbols are dependent.
+
 ## 2026-12-14 · Two failures when counting derivatives and labels
 
 In the [mixed graph calculation](mca-mixed-graph.md) giving R weight

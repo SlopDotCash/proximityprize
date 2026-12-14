@@ -49,6 +49,16 @@ ways of recovering the same index. On the grid this yields a
 Applying it on [overlapping sublists](overlapping-sublists.md)
 raises the necessary sum of affine dimensions to 132 at the first
 agreement count above the BLS half-rate construction.
+There is also a simultaneous version of the divisibility idea.
+Keep the same label in every factor of a tensor. The received
+word then forces [vanishing on all the diagonals](locator-product-rank.md)
+after passing to the next degree. The [secant argument](secant-rank.md)
+uses independent evaluation points to count those tensors and
+raises the required dimension to 133. For the local polynomial
+calculation, retaining both parameter degrees gives a
+[rectangular determinant](jet-rectangle.md) whose polarizations
+control every direction.
+
 For products at conjugate anchors, a single occupied site recovers
 a whole multiset. The [multiplicity comparison](shared-product-packets.md)
 and [cubic expansion](anchor-triples.md) keep track of how many
