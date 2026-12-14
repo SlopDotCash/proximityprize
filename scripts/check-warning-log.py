@@ -14,7 +14,8 @@ from pathlib import Path
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Check a build log for warnings under selected path prefixes."
+        description="Check a build log for warnings under selected path prefixes.",
+        allow_abbrev=False,
     )
     parser.add_argument("log_file", help="Path to the captured build log.")
     parser.add_argument(
