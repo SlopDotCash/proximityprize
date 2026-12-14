@@ -52,3 +52,9 @@ The [finite probe](../../../scripts/probes/probe_paley_reanchoring_cost.py)
 tests the identity and the norm bound on 7,474 ratios using
 floating-point complex arithmetic. The [two-orientation estimate](paley-two-orientations.md)
 keeps the four original labels.
+
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyAuxiliaryColumn.lean)
+checks the unnormalized projection formula over any commutative ring,
+given orthogonality, and the squared Cauchy bound over the reals.
+The Jacobi coefficients, complex norm estimate and application to
+the auxiliary site are written arguments.

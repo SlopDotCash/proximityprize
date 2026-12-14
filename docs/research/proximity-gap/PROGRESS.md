@@ -1,5 +1,21 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Lean checks for the 55-case list bound.**
+The [formal arithmetic](focused-grades.md#lean-coverage) checks all
+ten primary comparisons at 722,394,512 agreements and the passage
+from 268 cases to 55. The budget theorem needs the residual,
+cofactor and terminal estimates. The half-rate first-failure floor
+of 351,347,313 remains a written result.
+
+**2026-12-13 · One quarter of the Paley directions.**
+For disjoint balanced sets of size $N\ge p^{3/16+\gamma}$ and
+$4N^2\le p$, [the triangle estimate](paley-fixed-triangles.md)
+and the two-orientation bound put the mean absolute value of a
+fixed block of at most $\sqrt p$ normalized Jacobi terms below
+$1/4+o(1)$. Lean checks the graph inequality and the
+[auxiliary projection identity](paley-reanchoring-cost.md).
+The incidence estimate is written. The full signed sum remains open.
+
 **2026-12-13 · Grand MCA at 730 million hits.**
 At length $2^{30}$ and half rate the [shared degree charge](mca-shared-price.md)
 raises the written first-failure lower bound to **343,741,825** errors
