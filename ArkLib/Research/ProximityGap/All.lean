@@ -1628,6 +1628,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyRelationDeletion
 import ArkLib.Research.ProximityGap.Frontier.PaleyRelativeWeights
 import ArkLib.Research.ProximityGap.Frontier.PaleyResidualCertificates
 import ArkLib.Research.ProximityGap.Frontier.PaleyResidueWitness
+import ArkLib.Research.ProximityGap.Frontier.PaleyResponseImages
 import ArkLib.Research.ProximityGap.Frontier.PaleyRichProjectivities
 import ArkLib.Research.ProximityGap.Frontier.PaleyRootCommutator
 import ArkLib.Research.ProximityGap.Frontier.PaleyRowSampling
