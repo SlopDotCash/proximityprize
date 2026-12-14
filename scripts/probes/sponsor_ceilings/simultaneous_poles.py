@@ -5,6 +5,12 @@ See docs/research/proximity-gap/simultaneous-pole-lists.md for the general proof
 The finite-field checks below use no discrete logarithms or random samples.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: simultaneous_poles.py")
+
+
 from collections import Counter, defaultdict
 from functools import lru_cache
 from itertools import combinations, product
