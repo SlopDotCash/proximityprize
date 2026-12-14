@@ -111,7 +111,7 @@ def canonical_url(entry: dict[str, object]) -> str:
     raw_doi = entry.get("doi", "")
     doi = _unwrap_latex_url(raw_doi) if isinstance(raw_doi, str) else ""
     doi = re.sub(
-        r"^(?:https?://)?(?:dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
+        r"^(?:https?://)?(?:www\.|dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
         "",
         doi,
         flags=re.IGNORECASE,
