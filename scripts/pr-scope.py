@@ -143,10 +143,49 @@ def working_files(base: str) -> list[tuple[str, str]]:
             and Path(path).name != "README.md"]
 
 
-def module_name(path: str) -> str | None:
+# A path component that is not a plain Lean identifier (a hyphen, a dot, a
+# leading digit) or that spells a keyword is one quoted module component:
+# `ArkLib/Foo.Bar.lean` is the module `ArkLib.«Foo.Bar»`, not the nested
+# `ArkLib.Foo.Bar`, and `ArkLib/match.lean` is `ArkLib.«match»`.
+LEAN_KEYWORDS = {
+    "abbrev", "all", "axiom", "by", "class", "def", "do", "else", "end",
+    "example", "fun", "if", "import", "inductive", "instance", "lemma",
+    "let", "match", "meta", "module", "mutual", "namespace", "noncomputable",
+    "opaque", "open", "prelude", "private", "protected", "public",
+    "section", "set_option", "structure", "theorem", "then", "universe",
+    "variable", "where",
+    "attribute", "export", "deriving", "syntax", "macro_rules", "scoped",
+    "local", "notation", "notation3", "macro", "elab", "elab_rules",
+    "infixl", "infixr", "infix", "prefix", "postfix", "initialize",
+    "builtin_initialize", "unsafe", "partial", "nonrec", "alias",
+    "declare_syntax_cat", "simproc", "seal", "unseal", "include", "omit",
+    "add_decl_doc", "coinductive", "variables", "universes",
+}
+PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
+
+
+def module_pattern(path: str) -> str | None:
+    """Regex matching references to the module a deleted path defined.
+
+    Each component matches its plain spelling and, for a plain component,
+    its quoted spelling too (`ArkLib.Foo` and `«ArkLib».«Foo»` name the
+    same module); a component that must be quoted matches only quoted, so
+    deleting `ArkLib/Foo.Bar.lean` neither misses `import
+    ArkLib.«Foo.Bar»` nor flags the live nested module `ArkLib.Foo.Bar`.
+    Both ends are anchored outside identifier characters, so `MyArkLib.Foo`
+    and `ArkLib.Foo'` are not references to `ArkLib.Foo`.
+    """
     if not path.endswith(".lean"):
         return None
-    return path[: -len(".lean")].replace("/", ".")
+    components = []
+    for part in path[: -len(".lean")].split("/"):
+        quoted = "«" + re.escape(part) + "»"
+        if PLAIN_COMPONENT.match(part) and part not in LEAN_KEYWORDS:
+            components.append(f"({re.escape(part)}|{quoted})")
+        else:
+            components.append(quoted)
+    return (r"(^|[^.A-Za-z0-9_'!?«])" + r"\.".join(components)
+            + r"($|[^.A-Za-z0-9_'!?])")
 
 
 def stale_references(base: str) -> list[tuple[str, str, str]]:
@@ -164,10 +203,9 @@ def stale_references(base: str) -> list[tuple[str, str, str]]:
             namesakes = [other for other in tracked if Path(other).name == name]
             kind = f"basename, also the name of {namesakes[0]}" if namesakes else "basename"
             patterns.append((kind, ["-F", "-e", name]))
-        module = module_name(path)
+        module = module_pattern(path)
         if module is not None:
-            # Anchor the end, so that `A.B` does not match the live module `A.B.C`.
-            patterns.append(("module", ["-E", "-e", re.escape(module) + r"($|[^.A-Za-z0-9_])"]))
+            patterns.append(("module", ["-E", "-e", module]))
         seen = set()
         for kind, arguments in patterns:
             result = git("grep", "-n", *arguments, "--", ".", *SWEEP_EXCLUDES, check=False)
