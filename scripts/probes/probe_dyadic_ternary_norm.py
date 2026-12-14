@@ -47,7 +47,7 @@ def check(n):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--max-exponent", type=int, default=10)
     args = parser.parse_args()
     if args.max_exponent < 2:
