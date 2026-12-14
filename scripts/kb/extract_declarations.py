@@ -64,6 +64,7 @@ import re
 DECL_KINDS = (
     "theorem", "lemma", "def", "abbrev", "alias", "structure",
     "inductive", "coinductive", "instance", "class", "class inductive",
+    "class abbrev",
     "opaque", "axiom",
 )
 
@@ -100,7 +101,7 @@ DECL_RE = re.compile(
          (?:""" + _ATTRIBUTE_RE + r"""\s*)*)?
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
          |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
-        (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
+        (?P<kind>class\s+inductive|class\s+abbrev|theorem|lemma|def|abbrev|alias|structure|inductive
                  |coinductive|instance|class|opaque|axiom)
         (?![A-Za-z0-9_'!?])
         (?:\s+(?P<name>"""
@@ -148,7 +149,7 @@ def _unquote_name(name: str) -> str:
 WRAPPED_NAME_KINDS = {
     "coinductive",
     "theorem", "lemma", "def", "abbrev", "alias", "structure", "inductive",
-    "class", "class inductive", "instance", "opaque", "axiom",
+    "class", "class inductive", "class abbrev", "instance", "opaque", "axiom",
 }
 
 # Scope names are Lean names like declaration names: a component may be
