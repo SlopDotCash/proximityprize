@@ -126,9 +126,10 @@ list construction and the diagonal embedding then give the claimed bounds.
 The separate padded proof in the same module gives error $>1/(2h)$
 at $(h-j-3)b+1-u$ errors when $4\le j\le h/2$, $u\in\{0,1\}$,
 $jb+u\le k<(j+2)b$, and $\binom h{j+2}>4q$. Here $h$ is any
-power-of-two divisor of $n$. Retaining twice the budget
+power-of-two divisor of $n$ with $h\ge8$. Retaining twice the budget
 $\lfloor q/(2h)\rfloor$ when positive permits collisions among the
-labels. This gains agreements in exchange for a weaker density bound.
+labels. When $q<2h$, the budget is zero. The same proof supplies at least
+one bad label and $1/q>1/(2h)$. This gains agreements in exchange for a weaker density bound.
 
 ### Exact quotients through 256 bits
 
@@ -158,6 +159,7 @@ q-M \le \frac{q(q-1)}{C+q-1}\le\frac{Q^2}C.
 $$
 In [InverseBudget.lean](../../../ArkLib/Research/ProximityGap/Frontier/InverseBudget.lean),
 `quotient_density` and `quotient_list` prove the general transfer tests.
+The formal miss estimate uses the weaker bound $q^2/C$.
 The Lean theorem `half_256` verifies the first row including the list
 exponent and a sharper error bound. The remaining rows use the numerical
 tests in the script. **At most 28 challenges escape** on the first half-rate
@@ -172,8 +174,8 @@ error and long lists. They do not locate either first failure.
 
 ### Refinements for a range of dimensions
 
-The following are written consequences with the arithmetic checked by
-the same script. Suppose $k,n-k\ge n/d$ for $d\ge2$. For $m=\lfloor
+The following are written consequences for $q\le Q=2^{256}$, with the
+arithmetic checked by the same script. Suppose $k,n-k\ge n/d$ for $d\ge2$. For $m=\lfloor
 n/(cd)\rfloor\ge1$, let $h$ be the least power of two at least
 $\max(H,ad)$. Then $h\le\max(H,2ad)\le cd\le n$ in the rows below.
 Smoothness implies $h\mid n$, so $b=n/h\ge m$. With $j=\lceil k/b\rceil$,
@@ -237,6 +239,10 @@ $2^{-128}<L/p$ even at the upper endpoint. The upstream
 then gives $1-r/2^\mu=55/64$ at degree $(r-2)m=2^{27}$.
 
 ## Counting splitting primes
+
+The proportion of good primes is conditional on the stated supply.
+The analytic derivations below require external estimates. Only the
+exception count and the direct finite-field construction are unconditional.
 
 Write $\theta(x;q,1)$ for the sum of $\log p$ over primes $p\le x$ in
 the class $1\bmod q$. Write $\psi(x;q,1)$ for the corresponding sum of
