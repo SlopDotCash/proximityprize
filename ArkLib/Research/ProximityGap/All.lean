@@ -581,6 +581,9 @@ import ArkLib.Research.ProximityGap.Frontier.FloorLevelDepthPrimeScaleGate
 import ArkLib.Research.ProximityGap.Frontier.FloorNecessaryNotSufficient
 import ArkLib.Research.ProximityGap.Frontier.FloorResonanceEnergyBridge
 import ArkLib.Research.ProximityGap.Frontier.FloorResonanceLowerBound
+import ArkLib.Research.ProximityGap.Frontier.FocusedGradeBudget
+import ArkLib.Research.ProximityGap.Frontier.FocusedHeight
+import ArkLib.Research.ProximityGap.Frontier.FocusedMass
 import ArkLib.Research.ProximityGap.Frontier.FoldedRadialMCA
 import ArkLib.Research.ProximityGap.Frontier.FoldedSourceFiber
 import ArkLib.Research.ProximityGap.Frontier.ForwardExpand
@@ -1007,6 +1010,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyAllGenusMellinJacobi
 import ArkLib.Research.ProximityGap.Frontier.PaleyAllMapGain
 import ArkLib.Research.ProximityGap.Frontier.PaleyAnchoredMellin
 import ArkLib.Research.ProximityGap.Frontier.PaleyApex
+import ArkLib.Research.ProximityGap.Frontier.PaleyAuxiliaryColumn
 import ArkLib.Research.ProximityGap.Frontier.PaleyBalancedLimit
 import ArkLib.Research.ProximityGap.Frontier.PaleyBilinearDiscrepancy
 import ArkLib.Research.ProximityGap.Frontier.PaleyBipartiteCrossRatio
@@ -1119,6 +1123,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyProjectionCount
 import ArkLib.Research.ProximityGap.Frontier.PaleyProjectiveMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyPrune
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuadraticFrame
+import ArkLib.Research.ProximityGap.Frontier.PaleyQuarterDensity
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticCertificate
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticSlice
 import ArkLib.Research.ProximityGap.Frontier.PaleyQuarticSliceContractions
