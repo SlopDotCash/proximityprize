@@ -76,7 +76,8 @@ class _NavSpans(HTMLParser):
             # The injected link's file name is exactly global_nav.css; a
             # suffix match also deletes a page's own stylesheet whose name
             # merely ends with it (foo-global_nav.css).
-            if (href.rsplit("/", 1)[-1] == "global_nav.css"
+            if (href.split("?", 1)[0].split("#", 1)[0]
+                    .rsplit("/", 1)[-1] == "global_nav.css"
                     and "stylesheet" in
                     (attributes.get("rel") or "").lower().split()):
                 start = self._offset()
