@@ -43,7 +43,7 @@ def check():
 
 
 if __name__ == '__main__':
-    ArgumentParser(description=__doc__).parse_args()
+    ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise RuntimeError('run with assertions enabled')
     check()
