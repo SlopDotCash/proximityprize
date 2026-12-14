@@ -89,7 +89,8 @@ def repair(root: Path) -> list[str]:
         own_git = (package / '.git').exists()
         top = git_output(package, 'rev-parse', '--show-toplevel') if own_git else None
         head = git_output(package, 'rev-parse', '--verify', 'HEAD^{commit}') if top else None
-        if top and Path(top).resolve() == package.resolve() and head:
+        if not package.is_symlink() and top \
+                and Path(top).resolve() == package.resolve() and head:
             continue
         if quarantine is None:
             quarantine = Path(tempfile.mkdtemp(prefix='lake-cache-quarantine-'))
