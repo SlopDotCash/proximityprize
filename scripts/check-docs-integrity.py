@@ -110,14 +110,15 @@ def html_link_targets(text: str) -> list[str]:
     targets: list[str] = []
     for tag, attributes in HTML_TAG_RE.findall(text):
         wanted = "href" if tag.lower() == "a" else "src"
-        match = re.search(
-            r"(?<![-\w])" + wanted
-            + r"""\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""",
-            attributes, re.IGNORECASE)
-        if match:
-            value = next(group for group in match.groups()
-                         if group is not None)
-            targets.append(html.unescape(value))
+        for match in re.finditer(
+                r"(?<![-\w])([A-Za-z][-\w]*)\s*=\s*"
+                r'(?:"([^"]*)"|' + "'([^']*)'" + r'|([^\s>]+))',
+                attributes, re.IGNORECASE):
+            if match[1].lower() == wanted:
+                value = next(group for group in match.groups()[1:]
+                             if group is not None)
+                targets.append(html.unescape(value))
+                break
     return targets
 
 
