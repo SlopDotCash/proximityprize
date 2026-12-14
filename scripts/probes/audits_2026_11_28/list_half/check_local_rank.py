@@ -9,6 +9,12 @@ Compare with
   (b) the verifier's closed form rank(order,cap) in probe_sixteenth_list_adaptive_quotient.py
 Also computes the rank of the jets of multiples g*R for sample g, to test the quotient count.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_local_rank.py")
+
 import sys
 from math import comb
 
