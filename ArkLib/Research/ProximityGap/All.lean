@@ -773,6 +773,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaPolePairs
 import ArkLib.Research.ProximityGap.Frontier.McaPrefixEnergy
 import ArkLib.Research.ProximityGap.Frontier.McaPrimitive
 import ArkLib.Research.ProximityGap.Frontier.McaPrivateSubsets
+import ArkLib.Research.ProximityGap.Frontier.McaProfileConcentration
 import ArkLib.Research.ProximityGap.Frontier.McaProjectedJets
 import ArkLib.Research.ProximityGap.Frontier.McaProjectedList
 import ArkLib.Research.ProximityGap.Frontier.McaQuarticFibers
