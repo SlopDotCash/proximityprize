@@ -1,4 +1,4 @@
-"""Refuse unknown arguments to the fourth_order_lists final_eighth probe."""
+"""Refuse unknown and abbreviated arguments to the fourth_order_lists final_eighth probe."""
 
 import subprocess
 import sys
@@ -25,6 +25,11 @@ class FinalEighthArguments(unittest.TestCase):
 
     def test_unknown_arguments_refused(self):
         for args in [("--bogus",), ("extra",), ("--bogus", "extra")]:
+            with self.subTest(args=args):
+                self.assert_refused(*args)
+
+    def test_abbreviated_help_arguments_refused(self):
+        for args in [("--h",), ("--he",), ("--hel",)]:
             with self.subTest(args=args):
                 self.assert_refused(*args)
 
