@@ -76,7 +76,7 @@ summary, which follows the addenda.
 - **Instance-only:** 9
 - **Discharged (syntactic candidates):** 23
 - **Refuted:** 16
-- **Residual-like near misses:** 62 (listed below and in `scripts/residual_census.json`)
+- **Residual-like near misses:** 63 (listed below and in `scripts/residual_census.json`)
 
 | top-level directory | total | open | instance-only | discharged | refuted |
 |---|---:|---:|---:|---:|---:|
@@ -175,6 +175,7 @@ drift.
 - `Logup.groupResidual` — `ArkLib/Extensions/ProofSystem/Logup/Algebra/Grouped.lean:56` — `def`; result type is `R`, not `Prop`
 - `Logup.residualPolynomial` — `ArkLib/Extensions/ProofSystem/Logup/Algebra/Grouped.lean:121` — `def`; name does not end in `Residual`
 - `Spartan.Spec.r1csResidualAt` — `ArkLib/Extensions/ProofSystem/Spartan/Basic.lean:502` — `def`; name does not end in `Residual`
+- `Spartan.residualFinalEval` — `ArkLib/Extensions/ProofSystem/Spartan/ResidualEval.lean:93` — `def`; name does not end in `Residual`
 - `DuplexSpongeFS.KeyLemmaSalted.Hyb01StepResidualS` — `ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaSalted.lean:635` — `def`; name does not end in `Residual`
 - `DuplexSpongeFS.KeyLemmaSalted.Hyb12StepResidualS` — `ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaSalted.lean:657` — `def`; name does not end in `Residual`
 - `DuplexSpongeFS.KeyLemmaSalted.Hyb23StepResidualS` — `ArkLib/OracleReduction/FiatShamir/DuplexSponge/Security/KeyLemmaSalted.lean:680` — `def`; name does not end in `Residual`
