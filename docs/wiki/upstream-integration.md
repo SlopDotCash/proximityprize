@@ -9,7 +9,7 @@ this project belong to `SlopDotCash/proximityprize`.
 
 The [open pull request review](../../scripts/integration/arklib-pr-review-2026-12-12.json)
 records source heads, merge bases and dependencies. The [fork review](arklib-fork-review-2026-12-12.md)
-links all 143 repositories to their recent work. These ledgers distinguish the port candidates
+links all 144 repositories to their recent work. These ledgers distinguish the port candidates
 from other branches, including drafts with unsupported assumptions or mismatched dependency pins.
 A source branch check only covers the listed source revision.
 
