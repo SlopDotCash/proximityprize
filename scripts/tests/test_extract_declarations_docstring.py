@@ -59,11 +59,17 @@ class DocstringSameLine(unittest.TestCase):
             decls("/--/foo\nbar -/ def foo := 1\n"),
             [("foo", "def", "/foo bar")],
         )
-        # A quoted /--/ inside a docstring nests the same way: the first
-        # -/ closes only the quoted comment, not the docstring.
+
+    def test_nested_opener_consumes_just_the_block_delimiter(self):
+        # Lean.Parser.finishCommentBlock consumes /- at nested depth,
+        # so the next -/ in /--/ closes that inner block.
         self.assertEqual(
-            decls("/-- a /--/ b -/ c -/ def foo := 1\n"),
-            [("foo", "def", "a /--/ b -/ c")],
+            decls("/-- a /--/ b -/ def foo := 1\n"),
+            [("foo", "def", "a /--/ b")],
+        )
+        self.assertEqual(
+            decls("/-- a\n /--/ b -/ def foo := 1\n"),
+            [("foo", "def", "a /--/ b")],
         )
 
     def test_docstring_on_own_line_still_attaches(self):
