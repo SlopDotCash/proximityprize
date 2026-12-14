@@ -27,14 +27,29 @@ if __name__ == "__main__":
         masks = None if sys.argv[2] == "--file" else [int(x, 16) for x in sys.argv[2:5]]
     except ValueError:
         sys.exit("usage: symmetry.py N MASKA MASKB MASKC | N --file RAW")
+    if N < 1 or (masks is not None and any(m < 0 or m.bit_length() > N for m in masks)):
+        sys.exit("usage: symmetry.py N MASKA MASKB MASKC | N --file RAW")
     if sys.argv[2] == "--file":
-        for ln in open(sys.argv[3]):
+        entries = []
+        try:
+            with open(sys.argv[3]) as fh:
+                lines = fh.readlines()
+        except OSError:
+            sys.exit("usage: symmetry.py N MASKA MASKB MASKC | N --file RAW")
+        for ln in lines:
             if ln.startswith("#") or not ln.strip():
                 continue
             parts = ln.split()
             if parts[0] == "SOL":
                 parts = parts[1:4]
-            masks = [int(x, 16) for x in parts[:3]]
-            print(" ".join(parts[:3]), stab(N, masks))
+            try:
+                masks = [int(x, 16) for x in parts[:3]]
+            except ValueError:
+                sys.exit("usage: symmetry.py N MASKA MASKB MASKC | N --file RAW")
+            if len(masks) != 3 or any(m < 0 or m.bit_length() > N for m in masks):
+                sys.exit("usage: symmetry.py N MASKA MASKB MASKC | N --file RAW")
+            entries.append((parts[:3], masks))
+        for parts, masks in entries:
+            print(" ".join(parts), stab(N, masks))
     else:
         print(stab(N, masks))

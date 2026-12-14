@@ -21,7 +21,7 @@ class TestSymmetryInvalidArguments(unittest.TestCase):
         self.assertIn("usage:", result.stderr, f"args={args}")
 
     def test_invalid_arguments_refused(self):
-        for args in [('x', '1', '2', '3'), ('8', 'zz', '2', '3'), ('8', '1', '2', '3', 'extra'), ('x', '--file', 'raw'), ('8', '--file', 'raw', 'extra')]:
+        for args in [('x', '1', '2', '3'), ('8', 'zz', '2', '3'), ('8', '1', '2', '3', 'extra'), ('x', '--file', 'raw'), ('8', '--file', 'raw', 'extra'), ('4', '-1', '1', '2'), ('4', '1F', '1', '2'), ('4', '10', '1', '2'), ('0', '0', '0', '0')]:
             with self.subTest(args=args):
                 self.assert_refused(*args)
 
