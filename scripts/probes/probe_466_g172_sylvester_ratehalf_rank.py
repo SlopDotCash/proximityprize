@@ -28,7 +28,7 @@ Sylvester map is injective, AND whether rank flips with the prime.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import random
 
 def poly_mul(a,b,p):
