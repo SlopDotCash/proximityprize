@@ -1,6 +1,6 @@
 # Companion challenge review, 14 December 2026
 
-The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code 26c6d073](https://github.com/proximity-prize/proximity-prize/tree/26c6d073d738677eb8e5153916914e9453bd6ffc), the five PRs still open through #795 plus the historical comparisons below, and SlopDotCash main through `b3c559ada89052306dd3c608ae56b8942fb93a6f`.
+The [leaderboard](https://better.codes/) scores certified IRS reduction thresholds separately from the [two grand challenges](https://proximityprize.org/). The comparison below uses [promoted code 26c6d073](https://github.com/proximity-prize/proximity-prize/tree/26c6d073d738677eb8e5153916914e9453bd6ffc), the five PRs still open through #796 plus the historical comparisons below, and SlopDotCash main through `d68fcf4a238bf479db8febc1a23c70043e7aeb1f`.
 
 | Profile | Lower, maximize | Upper, minimize | Next centibit requires |
 |---|---|---|---|
@@ -144,9 +144,9 @@ original attribution, separately from the numerical profiles.
   is equivalent to divisibility by the factor to power $r$ through $r=p$.
   Increasing the order by testing a derivative requires $r<p$.
 
-### Promotions and proposals through #795
+### Promotions and proposals through #796
 
-The 784 PR heads through #795 matched the GitHub inventory. The first-parent
+The 785 PR heads through #796 matched the GitHub inventory. The first-parent
 changes from 92c55a61 to 8a52ffa4 were the following three promotions.
 The benchmark scored [#778](https://github.com/proximity-prize/proximity-prize/pull/778#issuecomment-7667803335)
 at 69.78, [#779](https://github.com/proximity-prize/proximity-prize/pull/779#issuecomment-7667894883)
@@ -159,7 +159,7 @@ at 64.36. Neither upper bound changed. The benchmark failed on #772, #774,
 On 14 December UTC, the [benchmark scored #790 at 64.38](https://github.com/proximity-prize/proximity-prize/pull/790#issuecomment-7684233347).
 The promoted head matches the previously reviewed commit. All 191 changed paths
 belong to the binary lower track. [The #789 run was cancelled](https://github.com/proximity-prize/proximity-prize/pull/789#issuecomment-7685050314).
-The open PRs are #748, #756, #792, #793 and #795. Scores for unpromoted
+The open PRs are #748, #756, #793, #795 and #796. Scores for unpromoted
 proposals below follow from the claimed radii alone.
 
 | PR | Head | Radius | Score | Agreements | Main change reviewed |
@@ -169,10 +169,21 @@ proposals below follow from the claimed radii alone.
 | [#792](https://github.com/proximity-prize/proximity-prize/pull/792) | `b8ecdb5a` | 1843/5856 | 69.79 | 179,643 | Only Band2429_NearModel and Jet4_Subcase2bRoute differ from #791 |
 | [#793](https://github.com/proximity-prize/proximity-prize/pull/793) | `51a6f768` | 79,054,142/2²⁸ | 64.42 | 1,479,542 | Binary alpha prices and tilted degree plans |
 | [#795](https://github.com/proximity-prize/proximity-prize/pull/795) | `823a8228` | 295/937 | 69.82 | 179,613 | Revised jet descent and band tables |
+| [#796](https://github.com/proximity-prize/proximity-prize/pull/796) | `3a002a1d` | 1843/5856 | 69.79 | 179,643 | Same KoalaBear lower tree as #792 |
+
+After [the #792 run was cancelled](https://github.com/proximity-prize/proximity-prize/pull/792#issuecomment-7688913242),
+[#796 entered the benchmark queue](https://github.com/proximity-prize/proximity-prize/pull/796#issuecomment-7689018305).
+Its parent is the promoted commit `26c6d073`. All 588 files under
+`ProximityPrize/SubmissionLower` match #792 exactly (Git tree
+`cfafaeecbb4127dffbd406c6d71e69c6379bfa72`). The binary changes between
+the two heads came from #790. The repeated radius clears 69.79 by arithmetic,
+with 69.80 requiring at most 179,633 agreements. The benchmark has yet to
+certify the 69.79 proposal.
 
 The independent [tile check](../../scripts/integration/check_prize_tiles.py)
 recomputes the nonpersistent p30R3 cover and prices. The two tiles in #780,
-#782, #784, #785, #791 and #792 cover 232 shapes. In #787, #789 and #795
+#782, #784, #785, #791, #792 and #796 cover 232 shapes. The minimum price slack for #792
+and #796 is 2,784,089,982,077. In #787, #789 and #795
 the three tiles cover 318 shapes with minimum price slack 2,730,873,076,144,
 2,730,873,076,144 and 2,729,941,834,974 respectively. The lift scales change from 133,437 to 133,455, 133,455 and 133,444. These local checks pass
 even for failed submissions. No global score follows from them.
@@ -220,6 +231,16 @@ reduces the size of a witness for list overflow. The [prime-window result](../re
 controls an MCA upper bound in a separate family of prime fields. None
 of these is an eligible improvement to a companion `ProtocolClaim`.
 
+At [downstream main d68fcf4a](https://github.com/SlopDotCash/proximityprize/commit/d68fcf4a238bf479db8febc1a23c70043e7aeb1f),
+the written half-rate first-failure floors are [351,391,825 for lists](https://github.com/SlopDotCash/proximityprize/blob/d68fcf4a238bf479db8febc1a23c70043e7aeb1f/docs/research/proximity-gap/combined-722350.md)
+and [344,548,886 for line MCA](https://github.com/SlopDotCash/proximityprize/blob/d68fcf4a238bf479db8febc1a23c70043e7aeb1f/docs/research/proximity-gap/mca-derivative-products.md).
+Both cover injective grids of length 2³⁰ over primes at least the BLS scalar prime
+and every positive width. Lean checks numerical implications with geometric
+inputs. At 549,453,955 agreements, [secant projections](https://github.com/SlopDotCash/proximityprize/blob/d68fcf4a238bf479db8febc1a23c70043e7aeb1f/docs/research/proximity-gap/secant-rank.md)
+force a list exceeding the BLS budget to have combined affine dimension at
+least 133 for messages and complementary locators. Larger dimensions remain
+open. These results do not supply a companion certificate for either fixed profile.
+
 ## Reproduction
 
 Use a local clone including pull-request refs. The Lean check assumes the downstream HasseDerivative module has been built. The [comparison script](../../scripts/integration/compare_prize.py) reads Git trees and checks exact score inequalities. It reports a null next target if the score would require an inadmissible radius. The unique blob count covers modified Lean contents under submission roots, excluding contents found elsewhere in the baseline ProximityPrize tree or among other PR changes. It neither executes candidate files nor verifies Lean proofs.
@@ -245,7 +266,7 @@ uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /t
   8a52ffa4 823a8228 51a6f768 b8ecdb5a 768a429e 26c6d073 3d68bc71 1acdd93d e3cdf021 \
   1e9a187b f95db2af aa139af1 6e044f5e 95f5f4c2 3df71e1a 438dfb11 caa0db7f a2a6e743
 uv run --no-project --python 3.12 python scripts/integration/compare_prize.py /tmp/prize \
-  26c6d073 a2a6e743 caa0db7f b8ecdb5a 51a6f768 823a8228
+  26c6d073 a2a6e743 caa0db7f b8ecdb5a 51a6f768 823a8228 3a002a1d
 python3 scripts/integration/check_prize_tiles.py /tmp/prize
 uv run --no-project --python 3.12 python scripts/tests/test_check_prize_tiles.py
 uv run --no-project --python 3.12 python scripts/tests/test_prize_windows.py
