@@ -183,7 +183,7 @@ theorem lineList_le_succ_agreement (dom : Fin n ↪ F) (k a : ℕ) (hkn : k < n)
     have hcoeffk : (P₁ - P₂).coeff k = 0 :=
       Polynomial.coeff_eq_zero_of_degree_lt hPdiffdeg
     have hsceq : sc c₁ - sc c₂ = 0 := by
-      have hkk := congrArg (fun p => Polynomial.coeff p k) hPeq
+      have hkk := congrArg (fun p => AddMonoidAlgebra.coeff p k) hPeq
       simp only [Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
         if_true, mul_one] at hkk
       have hz : P₁.coeff k - P₂.coeff k = 0 := by

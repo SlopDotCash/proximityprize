@@ -7,6 +7,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Hyb34LogShapeFalse
 import ArkLib.OracleReduction.FiatShamir.HVZKPerStateClose
 
+open LegacyDuplex
+
 /-!
 # R3 discharged: every `Hyb₄` output carries a challenge-oracle entry (issue #316)
 
@@ -159,9 +161,7 @@ theorem deriveTranscriptSRAux_logged_right_entry
             rw [hV] at hDir
             simp at hDir
         have hpure : lb = [] := by
-          revert hlb
-          intro hlb
-          simp only [WriterT.run, support_pure, Set.mem_singleton_iff] at hlb
+          simp only [simulateQ_pure, WriterT.run_pure', support_pure, Set.mem_singleton_iff] at hlb
           exact congrArg Prod.snd hlb
         subst hpure
         obtain ⟨e, he, hright⟩ := ih ⟨i₀, hlt⟩ (prev, la) hla
@@ -200,7 +200,7 @@ theorem fiatShamir_verifier_run_peeled
       = Messages.deriveTranscriptFS (oSpec := oSpec) stmtIn messages >>= fun T =>
           ((V.verify stmtIn T).run.liftComp
             (oSpec + fsChallengeOracle StmtIn pSpec) >>= fun v => pure v) := by
-  simp only [Verifier.run, Verifier.fiatShamir, OptionT.run_bind, OptionT.run_monadLift,
+  simp only [Verifier.run, Verifier.verifyFiatShamir, OptionT.run_bind, OptionT.run_monadLift,
     monadLift_self, Option.elimM, OptionT.run_pure, bind_assoc, pure_bind,
     Option.elim_some, OptionT.run_liftM_run, Reduction.optionT_run_getM,
     Reduction.option_elim_pure_pure_some, bind_map_left]
@@ -235,7 +235,7 @@ variable {n : ℕ} {pSpec : ProtocolSpec n} {ι : Type} {oSpec : OracleSpec ι}
   {StmtIn StmtOut : Type} {U : Type} [SpongeUnit U] [SpongeSize]
   [VCVCompatible StmtIn] [∀ i, VCVCompatible (pSpec.Challenge i)]
   [DecidableEq StmtIn] [DecidableEq U] [Fintype U]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)] [∀ i, DecidableEq (pSpec.Message i)]
   [∀ i, Fintype (pSpec.Challenge i)] [∀ i, DecidableEq (pSpec.Challenge i)]
 

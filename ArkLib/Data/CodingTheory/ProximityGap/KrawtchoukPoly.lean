@@ -31,7 +31,7 @@ def krawtchouk (q n x k : ℕ) : ℤ :=
 /-- Binomial coefficient extraction: `coeff a of (1 + c·X)^m = C(m,a)·c^a`. -/
 theorem coeff_one_add_C_mul_X_pow {R : Type*} [CommRing R] (c : R) (m a : ℕ) :
     ((1 + C c * X) ^ m).coeff a = (m.choose a : R) * c ^ a := by
-  rw [add_comm, add_pow, finset_sum_coeff]
+  rw [add_comm, add_pow, finsetSum_coeff]
   have hterm : ∀ b ∈ Finset.range (m + 1),
       ((C c * X) ^ b * (1 : R[X]) ^ (m - b) * (m.choose b : R[X])).coeff a
         = if a = b then (m.choose b : R) * c ^ b else 0 := by

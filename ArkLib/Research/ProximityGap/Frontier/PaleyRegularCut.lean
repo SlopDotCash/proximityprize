@@ -111,23 +111,26 @@ theorem regular (K : I → J → ℝ) (s : ℝ) (hs : 0 < s) (ht : s < 1)
   obtain ⟨hu,hv⟩ := mem_product.mp hm
   have hU : U ⊆ A := mem_powerset.mp hu
   have hV : V ⊆ B := mem_powerset.mp hv
-  have hp : 0 < score (U,V) := lt_of_lt_of_le
-    (div_pos hK (Real.rpow_pos_of_pos hA _)) (hbest _ hR)
+  have best (X : Finset I) (Y : Finset J) (h : (X,Y) ∈ R) :
+      |mass K X Y| / area X Y ^ (1-s) ≤ |mass K U V| / area U V ^ (1-s) := by
+    simpa only [score] using hbest (X,Y) h
+  have hp := lt_of_lt_of_le
+    (div_pos hK (Real.rpow_pos_of_pos hA (1-s))) (best A B hR)
   have harea : 0 < area U V := by
     by_contra! hn
     have hz := le_antisymm hn (show 0 ≤ area U V by unfold area; positivity)
-    simp [score,hz,Real.zero_rpow (sub_pos.mpr ht).ne'] at hp
+    simp [hz,Real.zero_rpow (sub_pos.mpr ht).ne'] at hp
   have bound (X : Finset I) (hX : X ⊆ U) (Y : Finset J) (hY : Y ⊆ V) :
       |mass K X Y| ≤ |mass K U V| / area U V ^ (1-s) * area X Y ^ (1-s) := by
     by_cases hw : 0 < area X Y
-    · exact (div_le_iff₀ (Real.rpow_pos_of_pos hw _)).mp
-        (hbest (X,Y) (mem_product.mpr ⟨mem_powerset.mpr (hX.trans hU),
+    · exact (div_le_iff₀ (Real.rpow_pos_of_pos hw (1-s))).mp
+        (best X Y (mem_product.mpr ⟨mem_powerset.mpr (hX.trans hU),
           mem_powerset.mpr (hY.trans hV)⟩))
     have hz : X = ∅ ∨ Y = ∅ := by
       have he := le_antisymm (not_lt.mp hw) (show 0 ≤ area X Y by unfold area; positivity)
       simpa [area] using he
     rcases hz with rfl | rfl <;> simp [area,mass,Real.zero_rpow (sub_pos.mpr ht).ne']
-  exact ⟨U,hU,V,hV,harea,hbest _ hR,fun X hX Y hY =>
+  exact ⟨U,hU,V,hV,harea,best A B hR,fun X hX Y hY =>
     ⟨bound X hX Y hY, control K s hs ht U V harea bound X hX Y hY⟩⟩
 
 #print axioms regular

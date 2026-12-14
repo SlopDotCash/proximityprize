@@ -1010,7 +1010,7 @@ def finalSumcheckStepLogic :
 
   completeness_relIn := fun ((stmt, oStmt), wit) =>
     ((stmt, oStmt), wit) ∈ strictRoundRelation 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)
-      (𝓑 := 𝓑) (multpoly := multiplier) (Fin.last ℓ)
+      (𝓑 := 𝓑) (multpoly := evalMultiplier.polynomial) (Fin.last ℓ)
 
   completeness_relOut := fun ((stmtOut, oStmtOut), witOut) =>
     -- For strict relations, we need t from the input witness
@@ -1027,7 +1027,6 @@ def finalSumcheckStepLogic :
   verifierOut := fun stmtIn transcript =>
     let c : L := transcript.messages ⟨0, rfl⟩
     {
-      ctx := stmtIn.ctx,
       sumcheck_target := stmtIn.sumcheck_target,
       challenges := stmtIn.challenges,
       finalConstant := c
@@ -1041,7 +1040,6 @@ def finalSumcheckStepLogic :
   proverOut := fun stmtIn witIn oStmtIn transcript =>
     let c : L := transcript.messages ⟨0, rfl⟩
     let stmtOut : FinalSumcheckStatementOut (L := L) (ℓ := ℓ) := {
-      ctx := stmtIn.ctx,
       sumcheck_target := stmtIn.sumcheck_target,
       challenges := stmtIn.challenges,
       finalConstant := c
@@ -1196,7 +1194,7 @@ lemma finalSumcheckStep_is_logic_complete :
     (finalSumcheckStepLogic 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)
       (𝓑 := 𝓑)).IsStronglyComplete := by
   intro stmt wit oracles chals hIn
-  have h := Binius.BinaryBasefold.finalSumcheckStepLogic_isStronglyComplete 𝔽q β
+  have h := Binius.BinaryBasefold.finalSumcheckStepLogic_isStronglyComplete 𝔽q β evalMultiplier
     (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑)
     stmt wit oracles chals hIn
   have hout : OracleVerifier.mkVerifierOStmtOut
@@ -1209,7 +1207,7 @@ lemma finalSumcheckStep_is_logic_complete :
     rfl
   dsimp only [finalSumcheckStepLogic] at hout ⊢
   rw [hout]
-  simpa [Binius.BinaryBasefold.finalSumcheckStepLogic,
+  simpa [Binius.BinaryBasefold.finalSumcheckStepLogic, evalMultiplier,
     OracleReduction.LogicStep.materializeOutput, OracleVerifier.materializeOutputOracle,
     Function.Embedding.inl] using h
 

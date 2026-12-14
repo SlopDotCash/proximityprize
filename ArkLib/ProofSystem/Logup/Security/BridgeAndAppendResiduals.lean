@@ -33,12 +33,12 @@ one explicit deep hypothesis from which the full `seqCompose` fusion follows.
 It is phrased as a universally-quantified `Prop` so that the `seqCompose` induction can instantiate it
 on the head verifier against the (re-typed) `seqCompose`d tail at each step. -/
 def BinaryVerifierFusion (oSpec : OracleSpec ι) : Prop :=
-  ∀ {Stmt₁ : Type} {ιₛ₁ : Type} {OStmt₁ : ιₛ₁ → Type} [Oₛ₁ : ∀ i, OracleInterface.{0, 0} (OStmt₁ i)]
-    {Stmt₂ : Type} {ιₛ₂ : Type} {OStmt₂ : ιₛ₂ → Type} [Oₛ₂ : ∀ i, OracleInterface.{0, 0} (OStmt₂ i)]
-    {Stmt₃ : Type} {ιₛ₃ : Type} {OStmt₃ : ιₛ₃ → Type} [_Oₛ₃ : ∀ i, OracleInterface.{0, 0} (OStmt₃ i)]
+  ∀ {Stmt₁ : Type} {ιₛ₁ : Type} {OStmt₁ : ιₛ₁ → Type} [Oₛ₁ : ∀ i, OracleInterface (OStmt₁ i)]
+    {Stmt₂ : Type} {ιₛ₂ : Type} {OStmt₂ : ιₛ₂ → Type} [Oₛ₂ : ∀ i, OracleInterface (OStmt₂ i)]
+    {Stmt₃ : Type} {ιₛ₃ : Type} {OStmt₃ : ιₛ₃ → Type} [_Oₛ₃ : ∀ i, OracleInterface (OStmt₃ i)]
     {p q : ℕ} {pSpec₁ : ProtocolSpec p} {pSpec₂ : ProtocolSpec q}
-    [Oₘ₁ : ∀ i, OracleInterface.{0, 0} (pSpec₁.Message i)]
-    [_Oₘ₂ : ∀ i, OracleInterface.{0, 0} (pSpec₂.Message i)]
+    [Oₘ₁ : ∀ i, OracleInterface (pSpec₁.Message i)]
+    [_Oₘ₂ : ∀ i, OracleInterface (pSpec₂.Message i)]
     (V₁ : OracleVerifier oSpec Stmt₁ OStmt₁ Stmt₂ OStmt₂ pSpec₁)
 
     (V₂ : OracleVerifier oSpec Stmt₂ OStmt₂ Stmt₃ OStmt₃ pSpec₂),
@@ -56,14 +56,14 @@ vacuous nor stronger than the upstream-isolated deep core — it is the universa
 theorem binaryVerifierFusion_of_verify (oSpec : OracleSpec ι)
     (hVerify :
       ∀ {Stmt₁ : Type} {ιₛ₁ : Type} {OStmt₁ : ιₛ₁ → Type}
-        [Oₛ₁ : ∀ i, OracleInterface.{0, 0} (OStmt₁ i)]
+        [Oₛ₁ : ∀ i, OracleInterface (OStmt₁ i)]
         {Stmt₂ : Type} {ιₛ₂ : Type} {OStmt₂ : ιₛ₂ → Type}
-        [Oₛ₂ : ∀ i, OracleInterface.{0, 0} (OStmt₂ i)]
+        [Oₛ₂ : ∀ i, OracleInterface (OStmt₂ i)]
         {Stmt₃ : Type} {ιₛ₃ : Type} {OStmt₃ : ιₛ₃ → Type}
-        [_Oₛ₃ : ∀ i, OracleInterface.{0, 0} (OStmt₃ i)]
+        [_Oₛ₃ : ∀ i, OracleInterface (OStmt₃ i)]
         {p q : ℕ} {pSpec₁ : ProtocolSpec p} {pSpec₂ : ProtocolSpec q}
-        [Oₘ₁ : ∀ i, OracleInterface.{0, 0} (pSpec₁.Message i)]
-        [_Oₘ₂ : ∀ i, OracleInterface.{0, 0} (pSpec₂.Message i)]
+        [Oₘ₁ : ∀ i, OracleInterface (pSpec₁.Message i)]
+        [_Oₘ₂ : ∀ i, OracleInterface (pSpec₂.Message i)]
         (V₁ : OracleVerifier oSpec Stmt₁ OStmt₁ Stmt₂ OStmt₂ pSpec₁)
 
         (V₂ : OracleVerifier oSpec Stmt₂ OStmt₂ Stmt₃ OStmt₃ pSpec₂)
@@ -85,9 +85,9 @@ instance of `hBinaryFusion`) with the induction hypothesis applied to the tail. 
 theorem seqCompose_toVerifier_of_binary (_hBinaryFusion : BinaryVerifierFusion oSpec) {m : ℕ}
     (Stmt : Fin (m + 1) → Type)
     {ιₛ : Fin (m + 1) → Type} (OStmt : (i : Fin (m + 1)) → ιₛ i → Type)
-    (Oₛ : ∀ i, ∀ j, OracleInterface.{0, 0} (OStmt i j))
+    (Oₛ : ∀ i, ∀ j, OracleInterface (OStmt i j))
     {n : Fin m → ℕ} {pSpec : ∀ i, ProtocolSpec (n i)}
-    (Oₘ : ∀ i, ∀ j, OracleInterface.{0, 0} ((pSpec i).Message j))
+    (Oₘ : ∀ i, ∀ j, OracleInterface ((pSpec i).Message j))
     (V : (i : Fin m) →
       OracleVerifier oSpec (Stmt i.castSucc) (OStmt i.castSucc) (Stmt i.succ) (OStmt i.succ)
         (pSpec i))

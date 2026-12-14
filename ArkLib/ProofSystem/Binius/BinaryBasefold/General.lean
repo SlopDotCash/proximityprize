@@ -20,17 +20,16 @@ Sequential composition of:
 
 ## Error ledger
 
-The core-and-query challenge sum is bounded by
-`2ℓ/|L| + 2^(ℓ+𝓡)/|L| + (1/2 + 1/(2·2^𝓡))^γ`; it excludes ring-switching batching.
-This is the corresponding part of DP24 §5.2, equation (43). The middle term bounds the folding
-loss and the final term bounds repeated query acceptance. The exports prove perfect completeness
-on exact encodings and round-by-round knowledge soundness for
-unique-decoding-radius compatibility.
+`fullRbrKnowledgeError_sum_le_concrete` bounds the core-and-query challenge sum by
+`2ℓ/|L| + (ϑ/(2^ϑ-1)) · 2^(ℓ+𝓡)/|L| + (1/2 + 1/(2·2^𝓡))^γ`, without ring-switching
+batching. Ordinary knowledge soundness and soundness hold at the challenge-error sum and hence
+at this closed-form bound.
 
 ## References
 
 * [Diamond, B.E. and Posen, J., *Polylogarithmic proofs for multilinears over binary towers*][DP24]
-  Statement numbering follows the archived revision of [DP24].
+  The folding coefficient in §5.2, equation (42), comes from the geometric sum in the
+  proof of Proposition 4.23.
 * [Zeilberger, H., Chen, B. and Fisch, B., *BaseFold: Efficient Field-Agnostic Polynomial
   Commitment Schemes from Foldable Codes*][ZCF24]
 
@@ -58,7 +57,9 @@ variable [Fintype 𝔽q] [DecidableEq 𝔽q]
 variable [Algebra 𝔽q L]
 variable (β : Fin r → L) [hβ_lin_indep : Fact (LinearIndependent 𝔽q β)]
   [h_β₀_eq_1 : Fact (β 0 = 1)]
-variable {ℓ 𝓡 ϑ : ℕ} (γ_repetitions : ℕ) [NeZero ℓ] [NeZero 𝓡] [NeZero ϑ]
+variable {ℓ 𝓡 ϑ : ℕ}
+variable {Context : Type} (multiplier : Multiplier Context L ℓ)
+variable (γ_repetitions : ℕ) [NeZero ℓ] [NeZero 𝓡] [NeZero ϑ]
 variable {h_ℓ_add_R_rate : ℓ + 𝓡 < r} -- ℓ ∈ {1, ..., r-1}
 variable [hdiv : Fact (ϑ ∣ ℓ)]
 variable {𝓑 : Fin 2 ↪ L}
@@ -69,11 +70,11 @@ open CoreInteraction QueryPhase
 @[reducible]
 noncomputable def fullOracleVerifier :
   OracleProofVerifier (oSpec:=[]ₒ)
-    (Statement := Statement (L := L) (ℓ:=ℓ) (SumcheckBaseContext L ℓ) 0)
+    (Statement := Statement (L := L) (ℓ:=ℓ) Context 0)
     (OStatement:= OracleStatement 𝔽q β (h_ℓ_add_R_rate := h_ℓ_add_R_rate) ϑ 0)
     (pSpec := fullPSpec 𝔽q β γ_repetitions (ϑ:=ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)) :=
   OracleVerifier.append (oSpec:=[]ₒ)
-    (Stmt₁ := Statement (L := L) (SumcheckBaseContext L ℓ) 0)
+    (Stmt₁ := Statement (L := L) Context 0)
     (Stmt₂ := FinalSumcheckStatementOut (L:=L) (ℓ:=ℓ))
     (Stmt₃ := Bool)
     (OStmt₁ := OracleStatement 𝔽q β (h_ℓ_add_R_rate := h_ℓ_add_R_rate) ϑ 0)
@@ -82,7 +83,7 @@ noncomputable def fullOracleVerifier :
     (pSpec₁ := pSpecCoreInteraction 𝔽q β (ϑ:=ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
     (pSpec₂ := pSpecQuery 𝔽q β γ_repetitions (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
     (Oₛ₃ := fun i : Empty => nomatch i)
-    (V₁ := CoreInteraction.coreInteractionOracleVerifier 𝔽q β
+    (V₁ := CoreInteraction.coreInteractionOracleVerifier 𝔽q β multiplier
       (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (ϑ:=ϑ) (𝓑 := 𝓑))
     (V₂ := QueryPhase.queryOracleVerifier 𝔽q β γ_repetitions
       (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (ϑ:=ϑ))
@@ -91,12 +92,12 @@ noncomputable def fullOracleVerifier :
 @[reducible]
 noncomputable def fullOracleReduction :
   OracleProof (oSpec:=[]ₒ)
-    (Statement := Statement (L := L) (ℓ:=ℓ) (SumcheckBaseContext L ℓ) 0)
+    (Statement := Statement (L := L) (ℓ:=ℓ) Context 0)
     (OStatement:= OracleStatement 𝔽q β (h_ℓ_add_R_rate := h_ℓ_add_R_rate) ϑ 0)
     (Witness := Witness (L := L) 𝔽q β (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (ℓ:=ℓ) 0)
     (pSpec := fullPSpec 𝔽q β γ_repetitions (ϑ:=ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)) :=
   OracleReduction.append (oSpec:=[]ₒ)
-    (Stmt₁ := Statement (L := L) (ℓ:=ℓ) (SumcheckBaseContext L ℓ) 0)
+    (Stmt₁ := Statement (L := L) (ℓ:=ℓ) Context 0)
     (Stmt₂ := FinalSumcheckStatementOut (L:=L) (ℓ:=ℓ))
     (Stmt₃ := Bool)
     (Wit₁ := Witness (L := L) 𝔽q β (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (ℓ:=ℓ) 0)
@@ -108,7 +109,7 @@ noncomputable def fullOracleReduction :
     (pSpec₁ := pSpecCoreInteraction 𝔽q β (ϑ:=ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
     (pSpec₂ := pSpecQuery 𝔽q β γ_repetitions (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
     (Oₛ₃ := fun i : Empty => nomatch i)
-    (R₁ := CoreInteraction.coreInteractionOracleReduction 𝔽q β
+    (R₁ := CoreInteraction.coreInteractionOracleReduction 𝔽q β multiplier
       (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (ϑ:=ϑ) (𝓑 := 𝓑))
     (R₂ := QueryPhase.queryOracleReduction 𝔽q β γ_repetitions
       (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (ϑ:=ϑ))
@@ -124,10 +125,10 @@ set_option backward.isDefEq.respectTransparency false in
 omit [SampleableType L] [DecidableEq 𝔽q] in
 /-- At the initial frontier, strict completeness inputs satisfy the relaxed relation used by
 round-by-round knowledge soundness. -/
-theorem strictRoundRelation_subset_roundRelation_zero :
-    strictRoundRelation (multpoly := multiplier) 𝔽q β (ϑ := ϑ)
+theorem strictRoundRelation_subset_roundRelation_zero {multpoly : Context → MultilinearPoly L ℓ} :
+    strictRoundRelation (multpoly := multpoly) 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0
-      ⊆ roundRelation (multpoly := multiplier) 𝔽q β (ϑ := ϑ)
+      ⊆ roundRelation (multpoly := multpoly) 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0 := by
   rintro ⟨⟨stmt, oStmt⟩, wit⟩ h_strict
   simp only [strictRoundRelation, StrictRoundRelated, Set.mem_ofPred_eq,
@@ -162,27 +163,27 @@ theorem strictRoundRelation_subset_roundRelation_zero :
 -/
 theorem fullOracleReduction_perfectCompleteness :
     OracleProof.perfectCompleteness
-      (oracleProof := fullOracleReduction 𝔽q β γ_repetitions (ϑ:=ϑ)
+      (oracleProof := fullOracleReduction 𝔽q β multiplier γ_repetitions (ϑ:=ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑))
-      (relation := strictRoundRelation (multpoly := multiplier) 𝔽q β (ϑ:=ϑ)
+      (relation := strictRoundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ:=ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0)
       (init := init)
       (impl := impl) :=
   OracleReduction.append_perfectCompleteness_of_guarded_verifiers
-    (R₁ := CoreInteraction.coreInteractionOracleReduction 𝔽q β
+    (R₁ := CoreInteraction.coreInteractionOracleReduction 𝔽q β multiplier
       (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (ϑ:=ϑ) )
     (R₂ := QueryPhase.queryOracleReduction 𝔽q β γ_repetitions
       (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (ϑ:=ϑ))
     (Oₛ₃ := fun i : Empty => nomatch i)
-      (rel₁ := strictRoundRelation (multpoly := multiplier) 𝔽q β (ϑ:=ϑ)
+      (rel₁ := strictRoundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ:=ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0)
     (rel₂ := strictFinalSumcheckRelOut 𝔽q β (ϑ:=ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
     (rel₃ := acceptRejectOracleRel)
-    (V₁ := Verifier.GuardedForm.ofEmpty _ (fun input =>
-      (⟨⟨0, fun _ => 0, input.1.ctx⟩, 0⟩, fun _ _ => 0)))
+    (V₁ := Verifier.GuardedForm.ofEmpty _ (fun _ =>
+      (⟨0, fun _ => 0, 0⟩, fun _ _ => 0)))
     (V₂ := Verifier.GuardedForm.ofEmpty _ (fun _ => (false, fun i => nomatch i)))
     (hSeam := fun _ => Or.inl inferInstance)
-    (h₁ := CoreInteraction.coreInteractionOracleReduction_perfectCompleteness 𝔽q β
+    (h₁ := CoreInteraction.coreInteractionOracleReduction_perfectCompleteness 𝔽q β multiplier
       (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (ϑ := ϑ)
       (init := init) (impl := impl))
     (h₂ := fun s => QueryPhase.queryOracleReduction_perfectCompleteness 𝔽q β γ_repetitions
@@ -202,11 +203,11 @@ variable {σ : Type} {init : ProbComp σ} {impl : QueryImpl []ₒ (StateT σ Pro
 
 /-- Round-by-round knowledge soundness for the core-and-query protocol. -/
 theorem fullOracleVerifier_rbrKnowledgeSoundness :
-    ((fullOracleVerifier 𝔽q β γ_repetitions (ϑ := ϑ)
+    ((fullOracleVerifier 𝔽q β multiplier γ_repetitions (ϑ := ϑ)
       (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑)).toVerifier
       (Oₛₒ := fun i : Empty => nomatch i)).rbrKnowledgeSoundness
       init impl
-      (relIn := roundRelation (multpoly := multiplier) 𝔽q β (ϑ := ϑ)
+      (relIn := roundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0)
       (relOut := acceptRejectOracleRel)
       (rbrKnowledgeError := fullRbrKnowledgeError 𝔽q β γ_repetitions (ϑ := ϑ)
@@ -214,25 +215,24 @@ theorem fullOracleVerifier_rbrKnowledgeSoundness :
   unfold fullOracleVerifier fullRbrKnowledgeError fullPSpec
   exact OracleVerifier.append_rbrKnowledgeSoundness_of_guarded_first
     (Oₛ₃ := fun i : Empty => nomatch i) _ _
-    (Verifier.GuardedForm.ofEmpty _ (fun input =>
-      (⟨⟨0, fun _ => 0, input.1.ctx⟩, 0⟩, fun _ _ => 0)))
-    (CoreInteraction.coreInteractionOracleVerifier_rbrKnowledgeSoundness 𝔽q β)
+    (Verifier.GuardedForm.ofEmpty _ (fun _ =>
+      (⟨0, fun _ => 0, 0⟩, fun _ _ => 0)))
+    (CoreInteraction.coreInteractionOracleVerifier_rbrKnowledgeSoundness 𝔽q β multiplier)
     (QueryPhase.queryOracleVerifier_rbrKnowledgeSoundness 𝔽q β γ_repetitions init impl)
 
-/-- Upper bound `2ℓ/|L| + 2^(ℓ+𝓡)/|L| + (1/2 + 1/(2·2^𝓡))^γ_rep` for the core-and-query
-RBR error sum, excluding batching. -/
-noncomputable def concreteBinaryBasefoldKnowledgeError (L : Type) [Fintype L] (ℓ 𝓡 γ_rep : ℕ) :
-    ℝ≥0 :=
+/-- Bound on the core-and-query challenge-error sum, excluding ring-switching batching. -/
+noncomputable def concreteBinaryBasefoldKnowledgeError
+    (L : Type) [Fintype L] (ℓ 𝓡 ϑ γ_rep : ℕ) : ℝ≥0 :=
   2 * (ℓ : ℝ≥0) / (Fintype.card L : ℝ≥0)
-    + (2 ^ (ℓ + 𝓡) : ℝ≥0) / (Fintype.card L : ℝ≥0)
+    + foldingBlockFactor ϑ * ((2 ^ (ℓ + 𝓡) : ℝ≥0) / (Fintype.card L : ℝ≥0))
     + ((1 / 2 : ℝ≥0) + 1 / (2 * 2 ^ 𝓡)) ^ γ_rep
 
 omit [DecidableEq 𝔽q] h_β₀_eq_1 [SampleableType L] in
-/-- The challenge-index RBR error sum is at most the core-and-query closed-form bound. -/
+/-- The core-and-query challenge-error sum is at most the bound retaining the block size. -/
 theorem fullRbrKnowledgeError_sum_le_concrete :
     (∑ i : (fullPSpec 𝔽q β γ_repetitions (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)).ChallengeIdx,
         fullRbrKnowledgeError 𝔽q β γ_repetitions (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) i)
-      ≤ concreteBinaryBasefoldKnowledgeError L ℓ 𝓡 γ_repetitions := by
+      ≤ concreteBinaryBasefoldKnowledgeError L ℓ 𝓡 ϑ γ_repetitions := by
   classical
   have h_full :
       (∑ i : (fullPSpec 𝔽q β γ_repetitions (ϑ := ϑ)
@@ -275,7 +275,7 @@ theorem fullRbrKnowledgeError_sum_le_concrete :
         CoreInteraction.coreInteractionOracleRbrKnowledgeError 𝔽q β (ϑ := ϑ)
           (h_ℓ_add_R_rate := h_ℓ_add_R_rate) i)
       ≤ 2 * (ℓ : ℝ≥0) / (Fintype.card L : ℝ≥0)
-          + (2 ^ (ℓ + 𝓡) : ℝ≥0) / (Fintype.card L : ℝ≥0) := by
+          + foldingBlockFactor ϑ * ((2 ^ (ℓ + 𝓡) : ℝ≥0) / (Fintype.card L : ℝ≥0)) := by
     unfold CoreInteraction.coreInteractionOracleRbrKnowledgeError
     simp only [Function.comp_apply]
     rw [Equiv.sum_comp (Equiv.symm ChallengeIdx.sumEquiv)]
@@ -294,49 +294,76 @@ theorem fullRbrKnowledgeError_sum_le_concrete :
       = ((1 / 2 : ℝ≥0) + 1 / (2 * 2 ^ 𝓡)) ^ γ_repetitions := by
     simp [QueryPhase.queryRbrKnowledgeError, QueryPhase.queryRbrKnowledgeErrorSingleRepetition,
       pSpecQuery, ChallengeIdx]
-  have h_mid :
-      (∑ i : (pSpecCoreInteraction 𝔽q β (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)).ChallengeIdx,
-        CoreInteraction.coreInteractionOracleRbrKnowledgeError 𝔽q β (ϑ := ϑ)
-          (h_ℓ_add_R_rate := h_ℓ_add_R_rate) i)
-      +
-      (∑ i : (pSpecQuery 𝔽q β γ_repetitions (h_ℓ_add_R_rate := h_ℓ_add_R_rate)).ChallengeIdx,
-        QueryPhase.queryRbrKnowledgeError 𝔽q β γ_repetitions (h_ℓ_add_R_rate := h_ℓ_add_R_rate) i)
-      ≤ concreteBinaryBasefoldKnowledgeError L ℓ 𝓡 γ_repetitions := by
-    rw [concreteBinaryBasefoldKnowledgeError, ← h_query]
-    exact add_le_add h_core_le (le_refl _)
-  exact h_mid
+  rw [h_query, concreteBinaryBasefoldKnowledgeError]
+  exact add_le_add h_core_le le_rfl
 
 /-- Ordinary knowledge soundness of full Binary Basefold, with the sum of its challenge errors. -/
 theorem fullOracleVerifier_knowledgeSoundness :
     OracleProof.knowledgeSoundness init impl
-      (roundRelation (multpoly := multiplier) 𝔽q β (ϑ := ϑ)
+      (roundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0)
-      (fullOracleVerifier 𝔽q β γ_repetitions (ϑ := ϑ)
+      (fullOracleVerifier 𝔽q β multiplier γ_repetitions (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑))
       (∑ i, fullRbrKnowledgeError 𝔽q β γ_repetitions (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) i) :=
   Verifier.GuardedForm.knowledgeSoundness_of_rbrKnowledgeSoundness
     (Verifier.GuardedForm.ofEmpty _ (fun _ => (false, fun i : Empty => nomatch i)))
-    (fullOracleVerifier_rbrKnowledgeSoundness 𝔽q β γ_repetitions)
+    (fullOracleVerifier_rbrKnowledgeSoundness 𝔽q β multiplier γ_repetitions)
+
+/-- Ordinary soundness for the input language at the sum of the challenge errors. -/
+theorem fullOracleVerifier_soundness :
+    OracleProof.soundness init impl
+      (roundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ := ϑ)
+        (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0).language
+      (fullOracleVerifier 𝔽q β multiplier γ_repetitions (ϑ := ϑ)
+        (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑))
+      (∑ i, fullRbrKnowledgeError 𝔽q β γ_repetitions (ϑ := ϑ)
+        (h_ℓ_add_R_rate := h_ℓ_add_R_rate) i) :=
+  Verifier.GuardedForm.soundness_of_rbrSoundness
+    (Verifier.GuardedForm.ofEmpty _ (fun _ => (false, fun i => nomatch i)))
+    (Verifier.rbrSoundness_of_rbrKnowledgeSoundness
+      (fullOracleVerifier_rbrKnowledgeSoundness 𝔽q β multiplier γ_repetitions))
+
+/-- Ordinary knowledge soundness with the block-size coefficient on the folding term. -/
+theorem fullOracleVerifier_knowledgeSoundness_concrete :
+    OracleProof.knowledgeSoundness init impl
+      (roundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ := ϑ)
+        (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0)
+      (fullOracleVerifier 𝔽q β multiplier γ_repetitions (ϑ := ϑ)
+        (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑))
+      (concreteBinaryBasefoldKnowledgeError L ℓ 𝓡 ϑ γ_repetitions) :=
+  Verifier.knowledgeSoundness_error_mono init impl
+    (fullRbrKnowledgeError_sum_le_concrete 𝔽q β γ_repetitions)
+    (fullOracleVerifier_knowledgeSoundness 𝔽q β multiplier γ_repetitions)
+
+/-- Ordinary soundness for the language of the initial round relation at the same bound. -/
+theorem fullOracleVerifier_soundness_concrete :
+    OracleProof.soundness init impl
+      (roundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ := ϑ)
+        (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0).language
+      (fullOracleVerifier 𝔽q β multiplier γ_repetitions (ϑ := ϑ)
+        (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑))
+      (concreteBinaryBasefoldKnowledgeError L ℓ 𝓡 ϑ γ_repetitions) :=
+  Verifier.soundness_error_mono init impl
+    (fullRbrKnowledgeError_sum_le_concrete 𝔽q β γ_repetitions)
+    (fullOracleVerifier_soundness 𝔽q β multiplier γ_repetitions)
 
 /-- Full Binary Basefold is perfectly complete on exact encodings and ordinarily
-knowledge sound for unique-radius compatibility, with the concrete core-and-query error. -/
+knowledge sound for unique-radius compatibility, retaining the block-size coefficient. -/
 theorem fullOracleReduction_perfectCompleteness_and_knowledgeSoundness :
     OracleProof.perfectCompleteness
-      (oracleProof := fullOracleReduction 𝔽q β γ_repetitions (ϑ := ϑ)
+      (oracleProof := fullOracleReduction 𝔽q β multiplier γ_repetitions (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑))
-      (relation := strictRoundRelation (multpoly := multiplier) 𝔽q β (ϑ := ϑ)
+      (relation := strictRoundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0)
       (init := init) (impl := impl) ∧
     OracleProof.knowledgeSoundness init impl
-      (roundRelation (multpoly := multiplier) 𝔽q β (ϑ := ϑ)
+      (roundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑) 0)
-      (fullOracleVerifier 𝔽q β γ_repetitions (ϑ := ϑ)
+      (fullOracleVerifier 𝔽q β multiplier γ_repetitions (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑 := 𝓑))
-      (concreteBinaryBasefoldKnowledgeError L ℓ 𝓡 γ_repetitions) :=
-  ⟨fullOracleReduction_perfectCompleteness 𝔽q β γ_repetitions,
-    Verifier.knowledgeSoundness_error_mono init impl
-      (fullRbrKnowledgeError_sum_le_concrete 𝔽q β γ_repetitions)
-      (fullOracleVerifier_knowledgeSoundness 𝔽q β γ_repetitions)⟩
+      (concreteBinaryBasefoldKnowledgeError L ℓ 𝓡 ϑ γ_repetitions) :=
+  ⟨fullOracleReduction_perfectCompleteness 𝔽q β multiplier γ_repetitions,
+    fullOracleVerifier_knowledgeSoundness_concrete 𝔽q β multiplier γ_repetitions⟩
 
 end Binius.BinaryBasefold.FullBinaryBasefold

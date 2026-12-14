@@ -60,7 +60,9 @@ theorem production_badSet_gated_on_open_core (dom : Fin n ↪ F) {k : ℕ}
             * (Fintype.card F) ^ 0 * (L * A.choose (k + 0 + 1)))
       ∧ ¬ n * (k - 1) < (k + 0 + 1) ^ 2 := by
   have hk : 1 ≤ k := by omega
-  refine ⟨?_, firstBand_aboveJohnson_vacuous_sharp hk5 hn⟩
-  exact deep_band_badSet_card_of_supply dom hk hhi (explainableCoreSupply_of_listBound dom hLB)
+  have hs := explainableCoreSupply_of_listBound dom (k := k) (m := 0) (L := L) (A := A) hLB
+  have hc := deep_band_badSet_card_of_supply dom (k := k) (m := 0) (δ := δ)
+    (B := L * A.choose (k + 0 + 1)) hk hhi hs
+  exact ⟨hc, firstBand_aboveJohnson_vacuous_sharp hk5 hn⟩
 
 end ProximityGap.Ownership

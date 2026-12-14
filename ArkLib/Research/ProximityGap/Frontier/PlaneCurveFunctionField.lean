@@ -687,7 +687,7 @@ theorem derivation_eq_zero_of_finrank_lt_char {B E : Type*} [Field B] [Field E] 
         have hle : μ.natDegree ≤ q.natDegree := Polynomial.natDegree_le_of_dvd hdvd hne
         omega
       have hcoeff := congrArg (fun p : B[X] => p.coeff i.val) hq0
-      simp only [q, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Polynomial.coeff_zero] at hcoeff
+      simp only [q, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial_apply, Polynomial.coeff_zero] at hcoeff
       rw [Finset.sum_eq_single i] at hcoeff
       · simpa using hcoeff
       · intro j _ hji; simp [Fin.val_ne_of_ne hji]

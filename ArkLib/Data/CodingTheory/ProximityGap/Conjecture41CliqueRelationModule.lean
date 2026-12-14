@@ -101,7 +101,7 @@ theorem relation_eval_zero {W : Finset F} (u : F → F[X])
     ∀ α ∈ W, (u α).eval α = 0 := by
   intro α₀ hα₀
   have heval := congrArg (Polynomial.eval α₀) hrel
-  rw [Polynomial.eval_finset_sum, Polynomial.eval_zero] at heval
+  rw [Polynomial.eval_finsetSum, Polynomial.eval_zero] at heval
   rw [Finset.sum_eq_single α₀] at heval
   · rw [Polynomial.eval_mul] at heval
     rcases mul_eq_zero.mp heval with h | h

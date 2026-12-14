@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lemma512PaperCascade
 import Batteries.Tactic.OpenPrivate
 
+open LegacyDuplex
+
 open private DuplexSpongeFS.Sponge316.forwardEntryP DuplexSpongeFS.Sponge316.inverseEntryP
   from ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lemma512HonestPaper
 open private DuplexSpongeFS.Sponge316.forwardEntryC

@@ -62,7 +62,7 @@ theorem normalize_dvd (dom : I ↪ F) (u v₁ : I → F) (hT : 0 < T)
       (∀ z : F, (surface b).map (evalRingHom (C z)) ≠ 0) ∧ surface b ∣ surface c := by
   classical
   induction s using Nat.strong_induction_on with
-  | h s ih =>
+  | ind s ih =>
     by_cases hgood : ∀ z : F, (surface c).map (evalRingHom (C z)) ≠ 0
     · exact ⟨s,c,le_rfl,hc,hjets,hgood,dvd_rfl⟩
     push Not at hgood

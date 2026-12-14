@@ -116,7 +116,7 @@ private lemma sum_basis_eval_mul_pow {B : Finset F} {k : ℕ} (hk : k < B.card) 
   have h := Lagrange.eq_interpolate (v := id) hinj hdeg
   have hev := congrArg (Polynomial.eval γ) h
   rw [Lagrange.interpolate_apply] at hev
-  simp only [Polynomial.eval_finset_sum, Polynomial.eval_mul, Polynomial.eval_C,
+  simp only [Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
     Polynomial.eval_pow, Polynomial.eval_X, id_eq] at hev
   -- hev : γ ^ k = ∑ α ∈ B, α ^ k * (basis B id α).eval γ
   calc ∑ α ∈ B, (Lagrange.basis B id α).eval γ * α ^ k

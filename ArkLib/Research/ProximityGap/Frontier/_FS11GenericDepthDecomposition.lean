@@ -78,7 +78,7 @@ theorem patternPolyG_coeff_abs_le (m : ℕ) {r : ℕ} (a b : Fin r → ℕ) (j :
   rw [coeff_sub]
   have hs : ∀ (c : Fin r → ℕ), |(∑ i, monomF m (c i)).coeff j| ≤ r := by
     intro c
-    rw [Polynomial.finset_sum_coeff]
+    rw [Polynomial.finsetSum_coeff]
     calc |∑ i, (monomF m (c i)).coeff j|
         ≤ ∑ i, |(monomF m (c i)).coeff j| := Finset.abs_sum_le_sum_abs _ _
       _ ≤ ∑ _i : Fin r, (1 : ℤ) := Finset.sum_le_sum (fun i _ => monomF_coeff_abs_le m _ j)

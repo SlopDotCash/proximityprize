@@ -58,7 +58,7 @@ theorem sv11Gen_hasseDeriv_eval_mul (c y : F) {t : ℕ} (a b i : ℕ) (h : (y - 
           (a.choose p.1 : F) * ((t * b).choose p.2 : F) * y ^ (a - p.1) * (y - c) ^ p.1 := by
   have hpow : (y - c) ^ (t * b) = 1 := by rw [pow_mul, h, one_pow]
   unfold sv11Gen
-  rw [hasseDeriv_mul, eval_finset_sum, Finset.sum_mul]
+  rw [hasseDeriv_mul, eval_finsetSum, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro p hp
   rw [Finset.mem_antidiagonal] at hp
@@ -92,9 +92,9 @@ theorem sv11_combination_hasseDeriv_eval_zero {D B M : ℕ} (c y : F) (t : ℕ) 
         Polynomial.C (coef a b) * sv11Gen c t (a, b))).eval y
       = ∑ a ∈ Finset.range D, ∑ b ∈ Finset.range B,
           coef a b * (hasseDeriv i (sv11Gen c t (a, b))).eval y := by
-    rw [map_sum, eval_finset_sum]
+    rw [map_sum, eval_finsetSum]
     refine Finset.sum_congr rfl (fun a _ => ?_)
-    rw [map_sum, eval_finset_sum]
+    rw [map_sum, eval_finsetSum]
     refine Finset.sum_congr rfl (fun b _ => ?_)
     rw [← smul_eq_C_mul, map_smul, smul_eq_C_mul, eval_C_mul]
   rw [hlin, Finset.sum_mul]
@@ -133,9 +133,9 @@ theorem sv11_combination_hasseDeriv_eval_zero_exp {D B M : ℕ} (c y : F) (t : �
         Polynomial.C (coef a b) * sv11Gen c t (m a, b))).eval y
       = ∑ a ∈ Finset.range D, ∑ b ∈ Finset.range B,
           coef a b * (hasseDeriv i (sv11Gen c t (m a, b))).eval y := by
-    rw [map_sum, eval_finset_sum]
+    rw [map_sum, eval_finsetSum]
     refine Finset.sum_congr rfl (fun a _ => ?_)
-    rw [map_sum, eval_finset_sum]
+    rw [map_sum, eval_finsetSum]
     refine Finset.sum_congr rfl (fun b _ => ?_)
     rw [← smul_eq_C_mul, map_smul, smul_eq_C_mul, eval_C_mul]
   rw [hlin, Finset.sum_mul]
