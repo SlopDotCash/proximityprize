@@ -211,7 +211,12 @@ def main() -> int:
         return 2
     entries: list[tuple[str, str]] = []
     try:
-        manifest_text = MANIFEST.read_text(encoding="utf-8")
+        # utf-8-sig: a BOM saved by an editor is not part of the
+        # first module name; read as plain utf-8 it prefixed that
+        # module (or hid the first comment line's "#"), so the
+        # generated audit imported a module that does not exist
+        # and failed as a compile error instead of auditing.
+        manifest_text = MANIFEST.read_text(encoding="utf-8-sig")
     except (OSError, ValueError) as error:
         # ValueError covers UnicodeDecodeError: a missing or non-UTF-8
         # manifest is a clean audit failure, not a traceback.
