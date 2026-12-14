@@ -1,5 +1,20 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Adaptive Paley rows against geometric progressions.**
+The [arbitrary row theorem](paley-geometric-adaptive.md)
+gives an operator norm saving for most generators with
+arbitrary weights on both sides. The row set may be chosen
+after seeing the generator. Each size must be at least
+$p^\epsilon$ and their product at least $p^{1/4+\epsilon}$.
+The written proof covers split and nonsplit tori and
+generators of the squares. It combines an [off-diagonal
+Gram moment](paley-geometric-gram.md) with walks whose
+steps have distinct prime denominators.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyGeometricInertia.lean)
+checks the distance-operator argument. The algebraic geometry
+and the final bound are written. Exceptional generators
+and unrestricted discrepancy remain open.
+
 **2026-12-13 · Reserving the remaining derivative index.**
 At length $2^{30}$ and half rate the [three-unit reservation](mca-reserved-degree.md)
 raises the written MCA first-failure floor to **344,191,825** errors

@@ -12,6 +12,14 @@ subtracts two from the slope. At index six the proof uses two
 height intervals. A negative test concerns a chosen section and
 slope, leaving the MCA statement open at smaller agreement counts.
 
+## 2026-12-13 · Small orders survive in the three-parameter moment
+
+In the [geometric Gram calculation](paley-geometric-gram.md#two-additional-moments)
+the order restriction in (5) is essential. At $u=1$ alone,
+$(p-1)^2$ parameter choices give normalized norm one. For
+$H=\lfloor p^{1/4}\rfloor$ and $r>4$ this exceeds the
+proposed bound for the whole moment without the restriction.
+
 ## 2026-12-13 · Choosing a subset of the hits need not allow a lift
 
 The earlier characteristic obstruction allowed some extra hits, so a
