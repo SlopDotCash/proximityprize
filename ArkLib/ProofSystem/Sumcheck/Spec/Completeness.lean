@@ -9,12 +9,12 @@ import ArkLib.OracleReduction.Composition.Sequential.SeqComposeMsgCompleteness
 /-!
 # Full multi-round sum-check perfect completeness
 
-`Sumcheck.Spec.reduction_perfectCompleteness` assembles the multi-round sum-check perfect
+`reduction_perfectCompleteness_of_supportFaithful` assembles multi-round sum-check perfect
 completeness from the per-round `SingleRound.reduction_perfectCompleteness` through the
 fully-discharged message-seam n-ary keystone `Reduction.seqCompose_perfectCompleteness_msg`.
 
 The per-round challenge spec `Fintype`/`Inhabited` (each challenge is a field element) are built
-explicitly from `[Fintype R]`/`[Inhabited R]` (`SingleRound.chalFintype`/`chalInhab`), since the
+explicitly using a local enumeration (`SingleRound.chalFintype`/`chalInhab`), since the
 base-case singleton/empty challenge instances are not otherwise available.
 
 This is the `h_inner` consumed by the Spartan sum-check phase completeness theorems.
@@ -41,18 +41,22 @@ namespace Sumcheck.Spec.SingleRound
     (α₁ := p₁.dir) (β₁ := p₂.dir) (α₂ := p₁.Type) (β₂ := p₂.Type)
     (fun i h => h₁ ⟨i, h⟩) (fun i h => h₂ ⟨i, h⟩) i h
 
-@[instance_reducible] def chalBaseFintypeP {Msg : Type} : ∀ i, Fintype (Challenge ⟨!v[.P_to_V], !v[Msg]⟩ i) :=
+@[instance_reducible] def chalBaseFintypeP {Msg : Type} :
+    ∀ i, Fintype (Challenge ⟨!v[.P_to_V], !v[Msg]⟩ i) :=
   fun i => isEmptyElim i
 @[instance_reducible] def chalBaseFintypeV {Chal : Type} [Fintype Chal] :
     ∀ i, Fintype (Challenge ⟨!v[.V_to_P], !v[Chal]⟩ i) :=
   fun i => Unique.uniq inferInstance i ▸ (inferInstanceAs (Fintype Chal))
-@[instance_reducible] def chalBaseFintypeE : ∀ i, Fintype (Challenge (!p[] : ProtocolSpec 0) i) := fun ⟨i, _⟩ => Fin.elim0 i
-@[instance_reducible] def chalBaseInhabP {Msg : Type} : ∀ i, Inhabited (Challenge ⟨!v[.P_to_V], !v[Msg]⟩ i) :=
+@[instance_reducible] def chalBaseFintypeE :
+    ∀ i, Fintype (Challenge (!p[] : ProtocolSpec 0) i) := fun ⟨i, _⟩ => Fin.elim0 i
+@[instance_reducible] def chalBaseInhabP {Msg : Type} :
+    ∀ i, Inhabited (Challenge ⟨!v[.P_to_V], !v[Msg]⟩ i) :=
   fun i => isEmptyElim i
 @[instance_reducible] def chalBaseInhabV {Chal : Type} [Inhabited Chal] :
     ∀ i, Inhabited (Challenge ⟨!v[.V_to_P], !v[Chal]⟩ i) :=
   fun i => Unique.uniq inferInstance i ▸ (inferInstanceAs (Inhabited Chal))
-@[instance_reducible] def chalBaseInhabE : ∀ i, Inhabited (Challenge (!p[] : ProtocolSpec 0) i) := fun ⟨i, _⟩ => Fin.elim0 i
+@[instance_reducible] def chalBaseInhabE :
+    ∀ i, Inhabited (Challenge (!p[] : ProtocolSpec 0) i) := fun ⟨i, _⟩ => Fin.elim0 i
 
 /-- The per-round sum-check challenge spec is finite when the ring is. -/
 @[instance_reducible] def chalFintype {R : Type} [CommSemiring R] [Fintype R] {deg : ℕ} :
@@ -75,22 +79,25 @@ end Sumcheck.Spec.SingleRound
 namespace Sumcheck.Spec
 open Reduction
 
-variable {R : Type} [CommSemiring R] [SampleableType R] [DecidableEq R] [Fintype R] [Inhabited R]
+variable {R : Type} [CommSemiring R] [SampleableType R] [DecidableEq R] [Finite R] [Inhabited R]
   {n : ℕ} {deg : ℕ} {m : ℕ} {D : Fin m ↪ R}
-  {ι : Type} {oSpec : OracleSpec ι} [∀ q, Fintype (oSpec.Range q)] [∀ q, Inhabited (oSpec.Range q)]
+  {ι : Type} {oSpec : OracleSpec ι} [∀ q, Finite (oSpec.Range q)] [∀ q, Inhabited (oSpec.Range q)]
   {σ : Type} {init : ProbComp σ} {impl : QueryImpl oSpec (StateT σ ProbComp)}
 
 set_option maxHeartbeats 1000000 in
+-- Unifying the dependent challenge instances across the composition exceeds the default budget.
 /-- **Full multi-round sum-check perfect completeness (`Reduction` level).** Assembled from the
-per-round `SingleRound.reduction_perfectCompleteness_of_supportFaithful` through the fully-discharged message-seam
+per-round `SingleRound.reduction_perfectCompleteness_of_supportFaithful` through the
 n-ary keystone `Reduction.seqCompose_perfectCompleteness_msg`. -/
 theorem reduction_perfectCompleteness_of_supportFaithful (hInit : NeverFail init)
     (hImplSupp : ∀ {β} (q : OracleQuery oSpec β) s,
       Prod.fst <$> support ((QueryImpl.mapQuery impl q).run s)
         = support (liftM q : OracleComp oSpec β)) :
     (reduction R deg D n oSpec).perfectCompleteness init impl
-      (relationRound R n deg D 0) (relationRound R n deg D (Fin.last n)) :=
-  Reduction.seqCompose_pc_msg'
+      (relationRound R n deg D 0) (relationRound R n deg D (Fin.last n)) := by
+  let : Fintype R := Fintype.ofFinite R
+  let : ∀ q, Fintype (oSpec.Range q) := fun q => Fintype.ofFinite (oSpec.Range q)
+  exact Reduction.seqCompose_pc_msg'
     (Stmt := fun i => StatementRound R n i × (∀ j, OracleStatement R n deg j))
     (Wit := fun _ => Unit)
     (R := SingleRound.reduction R n deg D oSpec)

@@ -330,7 +330,7 @@ theorem RS_BW_homMatrix_det_submatrix_eq_zero_of_goodCoeffsCurve_card_gt
         have hgeval : (fun i => (g i).eval z)
             = fun i => ∑ t : Fin (k + 1), z ^ (t : ℕ) * u t i := by
           funext i
-          simp only [g, Polynomial.eval_finset_sum, Polynomial.eval_mul, Polynomial.eval_C,
+          simp only [g, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
             Polynomial.eval_pow, Polynomial.eval_X]
           exact Finset.sum_congr rfl fun t _ => mul_comm _ _
         rw [hgeval]

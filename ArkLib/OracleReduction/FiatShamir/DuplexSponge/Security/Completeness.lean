@@ -7,6 +7,8 @@ Authors: Quang Dao
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Defs
 import ArkLib.Extensions.OracleReduction.Security.Basic
 
+open LegacyDuplex
+
 /-!
 # Completeness of Duplex-Sponge Fiat-Shamir (partial bridge)
 
@@ -66,10 +68,10 @@ messages via the duplex sponge. -/
 theorem duplexSpongeFiatShamir_verify_eq
     (V : Verifier oSpec StmtIn StmtOut pSpec) (stmtIn : StmtIn)
     (proof : DuplexSpongeProofTranscript (pSpec := pSpec)) :
-    (V.duplexSpongeFiatShamir (U := U)).verify stmtIn proof =
+    (V.legacyDuplexSpongeFiatShamir (U := U)).verify stmtIn proof =
       (do
       let messages : pSpec.Messages := proof 0
-      let ⟨_, transcript⟩ ← messages.deriveTranscriptDSFS (oSpec := oSpec) (U := U) stmtIn
+      let ⟨_, transcript⟩ ← messages.deriveTranscriptLegacyDSFS (oSpec := oSpec) (U := U) stmtIn
       let v ← (V.verify stmtIn transcript).run
       v.getM) := by
   rfl
@@ -115,11 +117,11 @@ def duplexSpongeFiatShamirHonestRun
       (Verifier.DuplexSpongeProofTranscript (pSpec := pSpec) ×
         (StmtOut × WitOut) × Option StmtOut) := do
   let state := R.prover.input (stmtIn, witIn)
-  let ⟨messages, _, state⟩ ← R.prover.runToRoundDSFS (U := U) (Fin.last n) stmtIn state
+  let ⟨messages, _, state⟩ ← R.prover.runToRoundLegacyDSFS (U := U) (Fin.last n) stmtIn state
   let ctxOut ← (R.prover.output state).liftComp _
   let proof : Verifier.DuplexSpongeProofTranscript (pSpec := pSpec) := fun
     | ⟨0, _⟩ => messages
-  let stmtOut ← ((R.verifier.duplexSpongeFiatShamir (U := U)).run stmtIn proof).run
+  let stmtOut ← ((R.verifier.legacyDuplexSpongeFiatShamir (U := U)).run stmtIn proof).run
   return ⟨proof, ctxOut, stmtOut⟩
 
 /-- The explicit honest execution underlying the salted DSFS transform. -/
@@ -193,7 +195,7 @@ def duplexSpongeFiatShamir_run_eq_honestExecution
     (R : Reduction oSpec StmtIn WitIn StmtOut WitOut pSpec)
     (stmtIn : StmtIn) (witIn : WitIn) :
     Prop :=
-    (R.duplexSpongeFiatShamir (U := U)).run stmtIn witIn =
+    (R.legacyDuplexSpongeFiatShamir (U := U)).run stmtIn witIn =
       liftM (R.duplexSpongeFiatShamirHonestExecution (U := U) stmtIn witIn)
 
 /-- The transformed salted DSFS run is the lifted explicit honest execution. -/
@@ -216,7 +218,7 @@ def duplexSpongeFiatShamir_runCollapseResidual
     (stmtIn : StmtIn) (witIn : WitIn) :
     Prop :=
     simulateQ (QueryImpl.addLift impl challengeQueryImpl)
-        ((R.duplexSpongeFiatShamir (U := U)).run stmtIn witIn).run =
+        ((R.legacyDuplexSpongeFiatShamir (U := U)).run stmtIn witIn).run =
       simulateQ impl
         (R.duplexSpongeFiatShamirHonestExecution (U := U) stmtIn witIn).run
 
@@ -245,7 +247,7 @@ def duplexSpongeFiatShamir_completeness_unroll
     (completenessError : ℝ≥0)
     (R : Reduction oSpec StmtIn WitIn StmtOut WitOut pSpec) :
     Prop :=
-    (R.duplexSpongeFiatShamir (U := U)).completeness init impl relIn relOut completenessError ↔
+    (R.legacyDuplexSpongeFiatShamir (U := U)).completeness init impl relIn relOut completenessError ↔
       Reduction.completenessFromRun init impl relIn relOut
         (R.duplexSpongeFiatShamirHonestExecution (U := U)) completenessError
 
@@ -296,7 +298,7 @@ theorem duplexSpongeFiatShamir_completeness_unroll_of_runCollapse
   refine imp_congr_right fun _ => ?_
   have hcollapse :
       simulateQ (QueryImpl.addLift impl challengeQueryImpl)
-          ((R.duplexSpongeFiatShamir (U := U)).run stmtIn witIn).run =
+          ((R.legacyDuplexSpongeFiatShamir (U := U)).run stmtIn witIn).run =
         simulateQ impl
           (R.duplexSpongeFiatShamirHonestExecution (U := U) stmtIn witIn).run :=
     hCollapse stmtIn witIn

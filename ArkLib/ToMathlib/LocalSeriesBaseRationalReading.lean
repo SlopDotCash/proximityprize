@@ -149,7 +149,7 @@ noncomputable def transposedCurveCoeffs (x₀ : F) (n : ℕ) (c : ℕ → F[X]) 
 theorem coeff_sum_C_mul_X_pow (n : ℕ) (g : ℕ → F) (j : ℕ) :
     (∑ t ∈ Finset.range n, Polynomial.C (g t) * Polynomial.X ^ t).coeff j
       = if j < n then g j else 0 := by
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   by_cases hj : j < n
   · rw [if_pos hj, Finset.sum_eq_single j
       (fun t _ htj => by

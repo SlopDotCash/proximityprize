@@ -756,6 +756,24 @@ leaves the quadratic term at the identity comparison. Moving
 the pair of zero and infinity as a set breaks the exceptional alignment and gives
 a different test, in which that term disappears.
 
+### 96. Cancel the row diagonal before summing over generators
+
+The [geometric Gram moment](paley-geometric-gram.md) uses the
+branch points associated to the exponents of odd multiplicity.
+On asymmetric supports, the divided inertia operators detect
+every distance. Their invariant spaces would force incompatible
+conditions on the first and last nonzero coordinates. The
+resulting trace main term cancels the row diagonal.
+
+For [arbitrary adaptive rows](paley-geometric-adaptive.md)
+the same generator may give many representations of a pair.
+First rule out clustering in short multiplicative intervals.
+Then count walks in which each exponent increment has a
+different prime denominator. The endpoints recover those
+denominators. This suffices for a power saving when the
+product of the two sizes exceeds $p^{1/4}$ by a fixed power.
+The moment budget alone permits all the labels at equality.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

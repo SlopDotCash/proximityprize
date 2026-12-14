@@ -55,7 +55,7 @@ theorem bound [Algebra ℚ K] [Normal ℚ K] {d m n : ℕ} {z : K}
     n≤12*d := by
   classical
   induction d using Nat.strong_induction_on generalizing P Q n with
-  | h d ih =>
+  | ind d ih =>
     have hd : 0<d := by
       by_contra! ed
       have constant (T : K[X]) (le : T.natDegree≤d) : Single T := by

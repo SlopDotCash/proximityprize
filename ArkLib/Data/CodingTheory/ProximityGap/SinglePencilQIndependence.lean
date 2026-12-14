@@ -227,7 +227,7 @@ theorem mca_badscalar_card_le (Q0 : F[X]) (μ : Finset F) (k a : ℕ) (hka : k <
       omega
     -- compare Xᵏ coefficients ⟹ γ = γ'
     have hcoeff : (γ - γ') = (Wpick γ hγb - Wpick γ' hγb').coeff k := by
-      have h : P.coeff k = (0 : F[X]).coeff k := congrArg (fun q => Polynomial.coeff q k) hP0
+      have h : P.coeff k = (0 : F[X]).coeff k := congrArg (fun q => AddMonoidAlgebra.coeff q k) hP0
       rw [hP, Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
         if_pos rfl, mul_one, Polynomial.coeff_zero] at h
       exact sub_eq_zero.mp h

@@ -20,7 +20,7 @@ open IntegralSectionChart
 variable {K : Type} [Field K]
 
 private theorem orient_invol (f : Surface K) : orient (orient f) = f := by
-  ext j : 1
+  ext j : 2
   simp only [orient, coeff_map]
   exact Bivariate.swap_swap_apply _
 
@@ -32,11 +32,11 @@ theorem orient_surfaceChart [Infinite K] (r : K) (W d : ℕ) (f : Surface K) :
     orient (SecondPrimeMobiusSections.surfaceChart r W d f) = chart r W d (orient f) := by
   have h (z : K) : fiber (orient (SecondPrimeMobiusSections.surfaceChart r W d f)) z =
       fiber (chart r W d (orient f)) z := by
-    ext j : 1
+    ext j : 2
     rw [fiber_orient, SecondPrimeMobiusSections.surface_fiber,
       SecondPrimeMobiusSections.plane_coeff, fiber_chart_coeff, fiber_orient, Nat.mul_comm d j]
     rfl
-  ext j i : 2
+  ext j i : 4
   apply Polynomial.funext
   intro z
   simpa only [fiber, coeff_map, coe_mapRingHom, coe_evalRingHom] using
@@ -105,7 +105,7 @@ private theorem reflect_product (A B d : ℕ) (f g : Surface K)
     (hf : bound d A f) (hg : bound d B g) :
     chart 0 (A+B) d (f*g) = chart 0 A d f * chart 0 B d g := by
   classical
-  ext j : 1
+  ext j : 2
   rw [coeff_chart, C_0, taylor_zero, coeff_mul, coeff_mul]
   change reflAdd _ (∑ p ∈ antidiagonal j, f.coeff p.1 * g.coeff p.2) = _
   rw [map_sum]
@@ -127,7 +127,7 @@ private theorem reflect_product (A B d : ℕ) (f g : Surface K)
   omega
 
 private theorem reflect_zero_weight (d : ℕ) (f : Surface K) : chart 0 0 d f = f := by
-  ext j i : 2
+  ext j i : 4
   rw [coeff_chart, C_0, taylor_zero, Nat.zero_sub, coeff_reflect]
   by_cases hi : i = 0
   · simp [hi]
@@ -150,7 +150,7 @@ private theorem unit_of_reflect_unit (A d : ℕ) (f : Surface K) (hb : bound d A
   obtain ⟨j, hj⟩ : ∃ j, ((f.coeff j).coeff 0) ≠ 0 := by
     by_contra! h
     apply h0
-    ext j : 1
+    ext j : 2
     simpa only [atOrigin, coe_mapRingHom, coeff_map, coe_evalRingHom,
       ← coeff_zero_eq_eval_zero, coeff_zero]
       using h j
@@ -173,7 +173,7 @@ theorem irreducible_chart (r : K) (d : ℕ) (f : Surface K) (hi : Irreducible f)
   let g := chart r W d f
   let e := Polynomial.mapEquiv (taylorEquiv (C r)).toRingEquiv
   have hback : chart 0 W d g = e f := by
-    ext j : 1
+    ext j : 2
     simp only [g, coeff_chart, C_0, taylor_zero, reflect_reflect]
     change _ = (f.map (taylorEquiv (C r)).toRingEquiv.toRingHom).coeff j
     rw [coeff_map]

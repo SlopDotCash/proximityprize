@@ -120,7 +120,7 @@ theorem isAlgebraic_of_low_coordinate_degree {k L : Type*} [Field k] [Field L]
     exact (mul_eq_zero.mp h.symm).resolve_right hx
   change aeval x P = 0 at hroot
   induction h : P.natDegree using Nat.strong_induction_on generalizing P with
-  | h n ih =>
+  | ind n ih =>
       by_cases hz : P.natDegree = 0
       · refine ⟨P.coeff 0, ?_, ?_⟩
         · intro ha

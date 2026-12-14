@@ -24,7 +24,7 @@ def topExponent (a j : ℕ) : JetVariable 4 →₀ ℕ :=
   | some i => ![j,0,0,0,2] i
 
 /-- Extract the polynomial in X,Y₀ multiplying exactly Y₄². -/
-def topBlock : K[X][X] :=
+def topBlock : Polynomial (Polynomial K) :=
   ∑ e ∈ G.support, if e = topExponent (e none) (e (some 0)) then
     Polynomial.monomial (e (some 0)) (Polynomial.monomial (e none) (G.coeff e)) else 0
 
@@ -38,9 +38,9 @@ theorem top_coeff (j a : ℕ) :
     simp [ht,hj]
   · intro e _ hne
     by_cases h : e = topExponent (e none) (e (some 0))
-    · rw [ite_eq_left h, Polynomial.coeff_monomial]
+    · rw [ite_eq_left h, Polynomial.coeff_monomial_apply]
       split_ifs with hj
-      · rw [Polynomial.coeff_monomial,ite_eq_right]
+      · rw [Polynomial.coeff_monomial_apply,ite_eq_right]
         intro ha
         exact hne (by rwa [ha,hj] at h)
       · exact Polynomial.coeff_zero _

@@ -405,7 +405,7 @@ def _is_vacuous_type(text: str) -> bool:
     A conjunction or product with a vacuous conjunct/factor
     (``False ∧ True``, ``Q ∧ ¬True``, ``Empty × Nat``) is the same
     laundering as the bare vacuous type. A top-level comma, arrow,
-    disjunction, iff or equality changes the meaning
+    disjunction or iff changes the meaning
     (``∀ x : Empty, True ∧ False`` is true, ``False ∨ True`` is
     inhabited), so those shapes are never judged vacuous here.
     """
@@ -423,8 +423,11 @@ def _is_vacuous_type(text: str) -> bool:
                     break
         if index == len(text) - 1:
             return _is_vacuous_type(text[1:-1])
+    # Lean binds = and ≠ more tightly than ∧ and ×. In particular
+    # n = 0 ∧ False has a vacuous second conjunct. Grouped equalities
+    # such as (False ∧ True) = False have no top-level conjunction.
     if any(top_level_positions(text, token)
-           for token in (",", "→", "∨", "↔", "=", "≠")):
+           for token in (",", "→", "∨", "↔")):
         return False
     separators = sorted(top_level_positions(text, "∧")
                         + top_level_positions(text, "×"))
@@ -487,10 +490,21 @@ def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) 
     arrows = top_level_positions(premises, "→")
     starts = [0] + [arrow + 1 for arrow in arrows]
     ends = arrows + [len(premises)]
-    return any(
-        _is_vacuous_type(premises[start:end])
-        for start, end in zip(starts, ends[:-1] if arrows else [])
-    )
+    for start, end in zip(starts, ends[:-1]):
+        premise = premises[start:end].strip()
+        # Lean can print P → ∀ (n : Nat), Q n → R n. Both the binder
+        # and Q n are assumptions. A quantified type in parentheses,
+        # e.g. (∀ n : Empty, False) → R, is itself the assumption.
+        while premise.startswith("∀"):
+            commas = top_level_positions(premise, ",")
+            if not commas:
+                break
+            if _vacuous_binders(premise[1:commas[0]]):
+                return True
+            premise = premise[commas[0] + 1:].lstrip()
+        if _is_vacuous_type(premise):
+            return True
+    return False
 
 
 def token_pattern(token: str) -> re.Pattern[str]:

@@ -36,6 +36,7 @@ namespace ProximityGap
 open scoped NNReal ENNReal
 open ListDecodable
 
+set_option maxRecDepth 4096 in
 /-- **Concrete strict bracket at rate `1/2`.** For `RS[F, α, 128]` (`n = 256`), `m = 1`,
 `ε* = 2^{-128}`, any field with `263·2^128 ≤ |F| ≤ 2^256`: the lattice threshold satisfies
 `75 ≤ δ*-index < 128` — Johnson radius up to, but strictly below, the capacity radius. -/
@@ -49,7 +50,7 @@ theorem rs_ld_threshold_strict_rate12
         ∧ GrandChallenges.listLatticeThreshold
           (ReedSolomon.code α 128 : Set (Fin 256 → F)) 1 ((1 : ℝ≥0) / 2 ^ 128) hne < 128 := by
   classical
-  haveI : NeZero (128 : ℕ) := ⟨by norm_num⟩
+  have : NeZero (128 : ℕ) := ⟨by norm_num⟩
   -- capacity overflow from the negative-side capstone
   have hq1 : (2 : ℝ) ^ 128 ≤ (Fintype.card F : ℝ) := by
     have h : (2 : ℕ) ^ 128 ≤ Fintype.card F :=

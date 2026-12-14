@@ -155,7 +155,7 @@ noncomputable def resolution (j : Fin 4) (m : ℕ) (hm : 0 < m) :
 /-- The complete four-rate grand list prize for every subgroup in the stated interval. -/
 theorem listDecodingPrize_all_rates [ReedSolomon.Smooth (domain H)] (m : ℕ) (hm : 0 < m) :
     listDecodingPrize (domain H) m :=
-  ⟨hm, PrizeDomainAdmissible.of_smooth (domain H) (by rw [card_H]; decide),
+  ⟨hm, ⟨inferInstance⟩, PrizeDomainAdmissible.of_smooth (domain H) (by rw [card_H]; decide),
     fun j ↦ (resolution H card_H window j m hm).to_challenge⟩
 
 end ProximityGap.FourRateList128

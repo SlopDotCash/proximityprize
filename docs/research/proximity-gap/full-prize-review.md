@@ -125,7 +125,9 @@ At the half-rate BLS ceiling of 520,091,245 errors,
 already forces both rows to be global codewords in any different
 characteristic, even with new labels. A [second construction](mca-exact-supports.md)
 forces the same conclusion with exactly 553,650,579 hits for each of
-the B+1 designated polynomials. The [sharp small-family test](mca-forced-lift.md)
+the B+1 designated polynomials. With a suitable choice of translations,
+[arbitrary replacements within the quotient family](mca-quotient-choice.md)
+still force global target rows. The [sharp small-family test](mca-forced-lift.md)
 also applies throughout the unresolved half-rate interval. These
 are obstructions to preserving specified supports. The numerical
 threshold bounds are unchanged.

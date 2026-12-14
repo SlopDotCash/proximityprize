@@ -41,11 +41,9 @@ flip probability, round by round.  This is the proven core
 `rbrSoundness` quantifies over **arbitrary** prover witness types `WitIn'`/`WitOut'`, whereas
 `rbrKnowledgeSoundness` fixes the prover witness types to those of the input/output *relations*.  A
 `WitIn'`-prover and a `WitIn`-prover induce different transcript distributions in general, so the
-plain→knowledge probability bound transfers only for matching witness types.  The faithful generic
-weakening therefore takes the per-round knowledge-flip bound **for every prover witness type** as the
-named hypothesis `hKnowFlip` (which is exactly what an all-witness-type RBR knowledge soundness
-supplies), and the proven content is the event-implication core plus its assembly into
-`rbrSoundness`.
+probability comparison applies directly only for matching witness types.
+The hypothesis `hKnowFlip` supplies the per-round knowledge-flip bound for every
+prover witness type. The proof uses the event implication to obtain `rbrSoundness`.
 
 No `sorry`/`admit`; the only residual is the named hypothesis `hKnowFlip` (universal-witness-type
 per-round knowledge-flip bound).
@@ -145,10 +143,10 @@ probability (over the no-log `runToRound` block, with the induced plain state fu
 `kSF.toStateFunction`) is bounded by the `rbrKnowledgeSoundness` flip probability (over the with-log
 `runWithLogToRound` block, with `kSF`).
 
-The proof rewrites the no-log block as `proj <$> (with-log block)`
-(`noLogBlock_eq_proj_map_withLogBlock`), hoists the `Functor.map` out through `simulateQ`/`run'`, and
-applies `probEvent_map` to land on the with-log distribution; there the pointwise event implication
-`toStateFunctionFlip_imp_knowledgeFlip` plus `probEvent_mono` finishes. -/
+The proof uses `noLogBlock_eq_proj_map_withLogBlock` to write the no-log block as
+`proj <$> (with-log block)`. It moves `Functor.map` through `simulateQ` and `run'`,
+then applies `probEvent_map`. The implication `toStateFunctionFlip_imp_knowledgeFlip`
+and `probEvent_mono` finish the comparison on the with-log distribution. -/
 theorem plainFlipProb_le_knowledgeFlipProb
     {StmtOut PWitIn PWitOut : Type}
     {relIn : Set (StmtIn × WitIn)} {relOut : Set (StmtOut × WitOut)}
@@ -196,17 +194,14 @@ theorem plainFlipProb_le_knowledgeFlipProb
 
 /-- **Generic weakening: RBR knowledge soundness ⟹ RBR (plain) soundness.**
 
-`Verifier.rbrSoundness` quantifies over *arbitrary* prover witness types `WitIn'`/`WitOut'`, while a
-`KnowledgeStateFunction` `kSF` is tied to the fixed relation witness types.  The honest bridge takes,
-as the named hypothesis `hKnowFlip`, the per-round knowledge-flip bound *for every prover witness
-type* — exactly the all-witness-type form of the `rbrKnowledgeSoundness` per-round bound (the
-knowledge-flip event references only `kSF`/`extractor`, so it is well-typed against any prover witness
-type).  Given that, this theorem assembles plain `rbrSoundness` with state function
-`kSF.toStateFunction`: for every prover witness type the plain flip probability is `≤` the knowledge
-flip probability (`plainFlipProb_le_knowledgeFlipProb`), which `hKnowFlip` bounds by the error.
+`Verifier.rbrSoundness` quantifies over arbitrary prover witness types.
+The knowledge state function `kSF` uses the fixed witness types of the relations.
+The event depends only on `kSF` and `extractor`, so `hKnowFlip` can supply the
+per-round knowledge-flip bound for every prover witness type.
 
-This is the generic `rbrKnowledgeSoundness → rbrSoundness` weakening, with the only residual being the
-universal-witness-type per-round bound `hKnowFlip`. -/
+With state function `kSF.toStateFunction`, `plainFlipProb_le_knowledgeFlipProb`
+bounds the plain flip probability by the knowledge-flip probability. The hypothesis
+`hKnowFlip` bounds the latter by the error. -/
 theorem rbrSoundness_of_knowledgeFlip
     {StmtOut : Type}
     {relIn : Set (StmtIn × WitIn)} {relOut : Set (StmtOut × WitOut)}

@@ -103,7 +103,7 @@ In a plain `Reduction`, the verifier sees the entire transcript in the clear. In
 
 ### Oracle access via `OracleInterface`
 
-The `OracleInterface` class (`ArkLib/OracleReduction/OracleInterface.lean`) equips a type with a
+The `OracleInterface` class (`ArkLib/Relation/OracleInterface.lean`) equips a type with a
 query type and an answering computation. The oracle verifier `OracleVerifier`
 (`ArkLib/OracleReduction/Basic.lean`) takes instances `OracleInterface (OStmtIn i)` for each input
 oracle statement and `OracleInterface (pSpec.Message i)` for each prover message, and its `verify`
@@ -214,7 +214,7 @@ polynomial-commitment pattern.
 | Protocol schedule, messages, challenges, transcripts | [`../../../ArkLib/OracleReduction/ProtocolSpec/Basic.lean`](../../../ArkLib/OracleReduction/ProtocolSpec/Basic.lean) |
 | Prover, verifier, oracle verifier, reduction types; `embed` | [`../../../ArkLib/OracleReduction/Basic.lean`](../../../ArkLib/OracleReduction/Basic.lean) |
 | `Direction` and shared prelude | [`../../../ArkLib/OracleReduction/Prelude.lean`](../../../ArkLib/OracleReduction/Prelude.lean) |
-| `OracleInterface` class and query simulation | [`../../../ArkLib/OracleReduction/OracleInterface.lean`](../../../ArkLib/OracleReduction/OracleInterface.lean) |
+| `OracleInterface` class and query simulation | [`../../../ArkLib/Relation/OracleInterface.lean`](../../../ArkLib/Relation/OracleInterface.lean) |
 | Execution semantics (`run`, `processRound`, ...) | [`../../../ArkLib/OracleReduction/Execution.lean`](../../../ArkLib/OracleReduction/Execution.lean) |
 | Completeness, soundness, knowledge soundness | [`../../../ArkLib/OracleReduction/Security/Basic.lean`](../../../ArkLib/OracleReduction/Security/Basic.lean) |
 | State functions, round-by-round (knowledge) soundness | [`../../../ArkLib/OracleReduction/Security/RoundByRound.lean`](../../../ArkLib/OracleReduction/Security/RoundByRound.lean) |
@@ -230,7 +230,7 @@ polynomial-commitment pattern.
 - `ChiesaYogev2024` — *Building Cryptographic Proofs from Hash Functions* (Chiesa, Yogev): the
   textbook ArkLib's formalization mostly follows; recorded in
   [`../../../website/blueprint/src/references.bib`](../../../website/blueprint/src/references.bib) and referenced in
-  the Fiat-Shamir layer ([`../../../ArkLib/OracleReduction/FiatShamir/Basic.lean`](../../../ArkLib/OracleReduction/FiatShamir/Basic.lean)).
+  the Fiat-Shamir layer ([`../../../ArkLib/OracleReduction/NARG/FiatShamir/Canonical/Construction.lean`](../../../ArkLib/OracleReduction/NARG/FiatShamir/Canonical/Construction.lean)).
 
 ## Notes
 

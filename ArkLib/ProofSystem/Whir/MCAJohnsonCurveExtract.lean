@@ -46,7 +46,7 @@ theorem curve_mutual_extract {parℓ : ℕ} {deg : ℕ}
     -- eval distributes over the finite F-linear combination
     have hpe : (∑ i, V⁻¹ j i • c i).eval (domain x)
         = ∑ i, V⁻¹ j i * (c i).eval (domain x) := by
-      rw [Polynomial.eval_finset_sum]
+      rw [Polynomial.eval_finsetSum]
       exact Finset.sum_congr rfl (fun i _ => by rw [Polynomial.eval_smul, smul_eq_mul])
     rw [hpe]
     -- the Vandermonde system: c·eval = V *ᵥ (f · x), so V⁻¹ *ᵥ (c·eval) = f · x

@@ -131,7 +131,7 @@ theorem explanation_mem (c : F) (hk_lo : n - 3 * g < k) :
     have h3g : 3 * g ≤ (v + 1) * g := Nat.mul_le_mul_right g (by omega)
     omega
   · intro i
-    simp only [Polynomial.eval_neg, Polynomial.eval_finset_sum, Polynomial.eval_mul,
+    simp only [Polynomial.eval_neg, Polynomial.eval_finsetSum, Polynomial.eval_mul,
       Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
 
 /-- The fiber `{i : dom i ^ g = c}` has at most `g` elements (roots of `X^g − c`). -/
