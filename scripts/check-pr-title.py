@@ -42,7 +42,7 @@ def is_name(word: str) -> bool:
 
 def problems(title: str, types: list[str]) -> list[str]:
     """Return the format problems of `title`. An empty list means that the title is valid."""
-    match = re.fullmatch(r"([a-z]+)(\([^()\s][^()]*\))?(!)?: (.*)", title)
+    match = re.fullmatch(r"([a-z]+)(\([^()\s]+\))?(!)?: (.*)", title)
     if match is None:
         return ["The title must have the form `<type>(<optional-scope>): <subject>`."]
     found = []
