@@ -42,7 +42,10 @@ def build_payload(bib_path: Path) -> dict[str, object]:
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --b/--o must not be silently accepted as
+    # --bib/--output, or a truncated flag quietly reads or writes a
+    # different file than the caller spelled.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--bib",
         type=Path,
