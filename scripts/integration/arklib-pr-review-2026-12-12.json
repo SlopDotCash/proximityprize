@@ -2084,5 +2084,75 @@
         "acceptance_clients": []
       }
     ]
+  },
+  "after_generator_batching": {
+    "as_of": "2026-12-13",
+    "upstream": "f4c9fbce1cac81535ac7df924a9f96161cd8690b",
+    "scope": "All open heads including drafts after #1814. Rechecked all source merges against this pin. Earlier assessments apply to unchanged heads.",
+    "open_heads": {
+      "1826": "6033c6ed22588c957ace45ae9a4baacb6e33022b",
+      "1825": "0a9ead42a137d973037892f96481ef504fbbde35",
+      "1824": "826472b3b07880c5c0c0c47d9d867c106af3ef7e",
+      "1821": "ba319344ff1c1c2ae96aa1387e774d13c216f578",
+      "1820": "9643c28abca387e82b4c57b1816c68c75b63893c",
+      "1818": "d7811c6469f4692296144a1a3818d6d85a198cde",
+      "1817": "961142220fe440d9443c1f444bc95093f4bbd7ac",
+      "1816": "78fdc2b3c1acb33c730a7435d7de6be3b186b6ab",
+      "1815": "85c5441ce72f11140f958dddde33dc2f2b04fc5b",
+      "1754": "d08747917a82e2407e9d4ce0e440f59d6a3152a8",
+      "1726": "bfd82ac5d71fc1edaa50aa45331a121643e46cf0",
+      "1723": "c102eaff3e1467db85611575802b84245082e6ec",
+      "1710": "760dfae56c817f0eec1ea5498816969171e91e4e",
+      "1707": "944d126b1b54adb0dc178579238b99c7209097b4",
+      "1697": "073989cad52c4e2258247c76d23bad5ffccef15d",
+      "1692": "e2e5f070c8d1b91d8c2c0521a22b3799dc527228",
+      "1691": "f5712f05b651bc7722845e17508085efba96a2df",
+      "1690": "08353c5de94c29d3018ed453537f70c038ec9fd7",
+      "1689": "aee8d42a50cee6da676c3c989914b81fe792b964",
+      "1688": "6835816af5e1f58a50647ca3c73d54bee4c3f317",
+      "1687": "4fefee8ed10ca78c9f94d59b37d6655a0204a66d",
+      "1669": "76df632cc57ba0b2f964d8375f110d4c783c2c73",
+      "1663": "90b8b89201b26236d0c90dbd7c42ff8f258d2264",
+      "1640": "ca7691c401c304af8093cd4ffe4a1ab290702277",
+      "1622": "3ab33e7d39e71e423f41c21218bcff8c092acf09",
+      "1608": "8767a20a63fe6625453066b8e008684520ca3d67",
+      "1568": "80f73930af8e1db644bfee50a6762f89c52d798b",
+      "1341": "6d6bf30e8e85aabb380c41680d97e7d22b734f0a",
+      "818": "4dc5142fdcca586ae499cd9d1b1d6dd4b48c8fce"
+    },
+    "source_conflict_counts": {
+      "1826": 4,
+      "1824": 4,
+      "1669": 14,
+      "1341": 29,
+      "818": 3
+    },
+    "merged": [
+      {
+        "number": 1814,
+        "commit": "f4c9fbce1cac81535ac7df924a9f96161cd8690b",
+        "title": "feat(Batching): knowledge soundness for generator batching",
+        "assessment": "The canonical proof matches our extension apart from attribution. Retire the extension and switch its test to the upstream implementation."
+      }
+    ],
+    "updated_heads": [
+      {
+        "number": 1710,
+        "title": "refactor: close program-logic proofs with pvcgen",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1710",
+        "draft": false,
+        "repo": "dtumad/ArkLib",
+        "source_branch": "dtumad/pvcgen-demo",
+        "previous": "ba0efefc75cbd365054a6ca132b9feb11447ad7a",
+        "head": "760dfae56c817f0eec1ea5498816969171e91e4e",
+        "base_branch": "main",
+        "base": "f4c9fbce1cac81535ac7df924a9f96161cd8690b",
+        "common_ancestor": "bef7e584d598e1af4cd51a025afba76253807c18",
+        "conflicts": [],
+        "summary": "30 files changed, 86 insertions(+), 306 deletions(-)",
+        "assessment": "Reviewed all 35 rewrites after the rebase. The source patch is unchanged. It adds no result and reports 86,144 heartbeats in place of 42,571. Keep the canonical proofs.",
+        "acceptance_clients": []
+      }
+    ]
   }
 }

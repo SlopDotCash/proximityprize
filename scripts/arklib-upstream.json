@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/Verified-zkEVM/ArkLib",
-  "revision": "26a2618d9456025cf529c30519f37bdffff75f0e",
+  "revision": "f4c9fbce1cac81535ac7df924a9f96161cd8690b",
   "files": [
     "ArkLib/Commitments/Functional/Basic.lean",
     "ArkLib/Commitments/Functional/BitZ/Bitification.lean",
@@ -1039,6 +1039,7 @@
     "ArkLib/ProofSystem/BatchedFri/Spec/SingleRound.lean",
     "ArkLib/ProofSystem/Batching/Claims.lean",
     "ArkLib/ProofSystem/Batching/Generator.lean",
+    "ArkLib/ProofSystem/Batching/Knowledge.lean",
     "ArkLib/ProofSystem/Binius/BinaryBasefold/Algebra.lean",
     "ArkLib/ProofSystem/Binius/BinaryBasefold/Basic.lean",
     "ArkLib/ProofSystem/Binius/BinaryBasefold/Basic/IndexAndSumcheck.lean",

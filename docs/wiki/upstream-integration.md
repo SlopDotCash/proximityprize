@@ -56,6 +56,11 @@ The subsequent [#1823](https://github.com/Verified-zkEVM/ArkLib/pull/1823)
 documents how the decoded message determines the continuation. It also supplies
 the inclusive support count and the [13-challenge test](../../ArkLib/Tests/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/IntegerCount.lean).
 Use the canonical theorem and test. The separate MonomialCount port has been retired.
+The generator-batching knowledge proof from
+[#1814](https://github.com/Verified-zkEVM/ArkLib/pull/1814) now lives in
+[canonical Batching.Knowledge](../../ArkLib/ProofSystem/Batching/Knowledge.lean).
+Its [test over the field of seven elements](../../ArkLib/Tests/ProofSystem/Batching/Knowledge.lean)
+imports that module directly.
 
 The new measure API uses `Measure.statDist` for the supremum over measurable events.
 For probability measures, Mathlib's total variation is twice that quantity. The
@@ -171,7 +176,7 @@ kernel environment. The separate axiom sweep checks for proof admissions.
 
 ## Source ownership
 
-The December synchronization uses the [13 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/26a2618d9456025cf529c30519f37bdffff75f0e) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
+The December synchronization uses the [13 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/f4c9fbce1cac81535ac7df924a9f96161cd8690b) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
 
 The November synchronization pinned `31ff7ddf`, including the completed upstream Spartan and
 Plonk protocols, measured extraction, and updated coding-theory APIs. It retains the

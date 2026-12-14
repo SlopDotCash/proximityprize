@@ -267,7 +267,6 @@ import ArkLib.Extensions.OracleReduction.VectorIOR
 import ArkLib.Extensions.ProofSystem.BatchedFri.Security
 import ArkLib.Extensions.ProofSystem.BatchedFri.Spec.General
 import ArkLib.Extensions.ProofSystem.BatchedFri.Spec.SingleRound
-import ArkLib.Extensions.ProofSystem.Batching.Knowledge
 import ArkLib.Extensions.ProofSystem.Binius.BinaryBasefold.Basic
 import ArkLib.Extensions.ProofSystem.Binius.BinaryBasefold.Code
 import ArkLib.Extensions.ProofSystem.Binius.BinaryBasefold.Compliance

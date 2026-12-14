@@ -10,8 +10,6 @@ Authors: Tom Wambsgans
 Modified for ArkLib: generalized batching to any generator and named the identity extractor.
 Source: https://github.com/leanEthereum/leanVM/tree/273ee9794677b73d2051d8882ae478e30afbd937
 formal/lean_vm/LeanVM/Protocol/ToArkLib/Typed/Batch.lean
-
-Adapted from Verified-zkEVM/ArkLib at 5be25a2d4fd5503493437e3813ad6c63ec0fa032.
 -/
 module
 

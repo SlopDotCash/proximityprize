@@ -982,5 +982,34 @@
         "assessment": "Same revision as #1820. Retain the proof of curve decodability and its MCA estimate, the private line helpers and the acceptance client."
       }
     ]
+  },
+  "after_generator_batching": {
+    "started_at": "2026-12-14T00:08:57Z",
+    "completed_at": "2026-12-14T00:09:10Z",
+    "upstream": "f4c9fbce1cac81535ac7df924a9f96161cd8690b",
+    "repositories": 143,
+    "heads": 6869,
+    "tags": 647,
+    "rows_including_peeled_tags": 7847,
+    "rows_sha256": "0a66601c1fbc436724f3b7b1386052056fdff6fe3f29f0097f226d86c6246ce6",
+    "distinct_tip_commits": 1548,
+    "recent_tip_commits": 468,
+    "changed_tags": 0,
+    "updated_heads": [
+      {
+        "repo": "dtumad/ArkLib",
+        "ref": "refs/heads/dtumad/pvcgen-demo",
+        "previous": "ba0efefc75cbd365054a6ca132b9feb11447ad7a",
+        "head": "760dfae56c817f0eec1ea5498816969171e91e4e",
+        "assessment": "The rebased #1710 leaves all 35 proof rewrites unchanged. Retain the lower-cost canonical proofs."
+      },
+      {
+        "repo": "quangvdao/ArkLib",
+        "ref": "refs/heads/automation/kb-generated",
+        "previous": "b94f39a593d1f541b3f6bab4021bba641c6ef56f",
+        "head": "1779bc0b1d2933bb62e933a0d33b2418906d2d29",
+        "assessment": "Generated knowledge-base patch is identical to the previous tip. The local bibliography paths and the curated Hab25 page remain authoritative."
+      }
+    ]
   }
 }

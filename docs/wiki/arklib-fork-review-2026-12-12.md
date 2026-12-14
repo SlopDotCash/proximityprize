@@ -87,6 +87,13 @@ uses the downstream import path. The [generated index update](https://github.com
 added four stubs already covered here. We retain the more detailed
 [book entry](../kb/papers/ChiesaYogev2024.md) with references to its TeX source.
 
+The eighth pass on 13 December at 19:09 Eastern covered all 143 forks
+again. Two branch tips changed. The [pvcgen rebase](https://github.com/dtumad/ArkLib/commit/760dfae56c817f0eec1ea5498816969171e91e4e)
+keeps the same 35 proof rewrites and updates the cost notes. The
+[knowledge-base update](https://github.com/quangvdao/ArkLib/commit/1779bc0b1d2933bb62e933a0d33b2418906d2d29)
+has the same patch as the previous revision. Retain the canonical proofs
+and the local documentation. All head, tag and recent tip counts are unchanged.
+
 ## Findings
 
 - **Already accounted for.** 27 tips were upstream ancestors, 101 matched merged PR heads,
