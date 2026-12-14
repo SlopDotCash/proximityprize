@@ -15,6 +15,7 @@ import posixpath
 import re
 import stat
 import subprocess
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 from urllib.parse import unquote
@@ -113,6 +114,9 @@ def reference_targets(text: str, by_name: dict[str, list[str]], *,
             for v in decoded
             | {posixpath.normpath(v) for v in decoded if '/' in v}
         }
+        variants |= {unicodedata.normalize(form, variant)
+                     for variant in list(variants)
+                     for form in ('NFC', 'NFD')}
         for mention in variants:
             basename = mention.rsplit('/', 1)[-1]
             for path in by_name.get(basename, []):
