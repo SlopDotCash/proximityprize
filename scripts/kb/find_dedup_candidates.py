@@ -64,8 +64,19 @@ TRIVIAL_NAMES = frozenset({
 DOC_WORD_RE = re.compile(r"[^\W\d_][\w-]+")
 
 
+_CONTRACTION_STEMS = {"ca": "can", "sha": "shall", "wo": "will"}
+
+
 def _doc_words(doc: str) -> set[str]:
-    return {w.lower() for w in DOC_WORD_RE.findall(doc) if len(w) >= 4}
+    text = doc.replace("\u2019", "'").replace("\u2018", "'")
+    text = re.sub(
+        r"\b([^\W\d_]+)n't\b",
+        lambda match: _CONTRACTION_STEMS.get(match.group(1).lower(), match.group(1)),
+        text,
+        flags=re.IGNORECASE,
+    )
+    text = re.sub(r"\bcannot\b", "can not", text, flags=re.IGNORECASE)
+    return {w.lower() for w in DOC_WORD_RE.findall(text) if len(w) >= 4}
 
 
 def _file_link(fpath: str, line: object) -> str:
