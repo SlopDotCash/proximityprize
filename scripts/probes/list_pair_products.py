@@ -1,5 +1,11 @@
 """Rational interval and population checks for list-pair-products.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: list_pair_products.py")
+
+
 from fractions import Fraction as F
 from math import comb, isqrt
 
