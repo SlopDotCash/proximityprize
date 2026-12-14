@@ -643,7 +643,14 @@ def parse_file(path: Path) -> list[dict]:
             # Non-blank, non-comment line that's not a decl drops pending doc.
             # (Real-world: a doc-comment immediately preceding the decl pairs;
             # intervening blank lines are OK, but other content breaks the link.)
-            if not raw.lstrip().startswith(("open ", "set_option", "variable")):
+            if not raw.lstrip().startswith(
+                    ("open ", "set_option", "variable", "include ", "omit ")) \
+                    and not re.fullmatch(
+                        r"\s*(?:private|public|protected|noncomputable|meta|"
+                        r"partial|local|scoped|unsafe|nonrec)"
+                        r"(?:\s+(?:private|public|protected|noncomputable|meta|"
+                        r"partial|local|scoped|unsafe|nonrec))*\s*",
+                        scope):
                 pending_doc = ""
 
     return decls
