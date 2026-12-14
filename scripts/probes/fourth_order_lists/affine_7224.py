@@ -37,15 +37,17 @@ TABLE = {
 }
 
 
-def cost(d, w, q):
+def cost(d, w, q, scale=1):
     assert (q, w, d) in TABLE
     _, W, v, _ = eight.COMMON
-    return ceil(q * (pr.K + 80) ** 3 * eight.ep.phi(d, w, v, W))
+    return ceil(q * (pr.K + 80) ** 3 * eight.ep.phi(d, w, scale * v, scale * W))
 
 
-def affine(q, w, d):
-    m, W, v, c = eight.COMMON
+def affine(q, w, d, *, hits=A, scale=1):
+    m, W, v, c = (value * scale for value in eight.COMMON)
     j, rho = TABLE[q, w, d]
+    rho *= scale
+    gamma = hits - D + 4
     b = m + rho * j
     assert 4 * c <= W <= v and 4 * (c - q) <= W - w <= v - d
     assert (rho + 1) * (d + w) < b < pr.B
@@ -55,7 +57,13 @@ def affine(q, w, d):
     Y, t, u = eight.er.dim(mult)
     z = Z - Y
     assert 0 < rho * z < Y
-    L = (A * b - rho * (d * D - w + G)) * z - D * (T - t) + U - u + (d * D - w) * Y
+    L = (
+        (hits * b - rho * (d * D - w + gamma)) * z
+        - D * (T - t)
+        + U
+        - u
+        + (d * D - w) * Y
+    )
 
     def debit(g):
         order = b - rho * g
@@ -68,20 +76,29 @@ def affine(q, w, d):
     return floor
 
 
-def verify():
+def verify(hits=A):
     if not __debug__:
         raise RuntimeError("Enable assertions")
     assert (N, D, G, A) == (2**30, 2**29 - 1, 185529093, 722400000)
     assert len(TABLE) == 19 and TABLE.keys() <= pr.TERMINAL
-    assert 6 * A >= N and 10 * (A - pr.K) >= N and max(eight.COMMON) < pr.K - 2600
+    assert hits in (A, 722389251)
+    assert (
+        6 * hits >= N
+        and 10 * (hits - pr.K) >= N
+        and 2 * max(eight.COMMON) < pr.K - 2600
+    )
+
+    def scale(q, w, d):
+        return 2 if hits == 722389251 and (q, w, d) == (1, 10, 26) else 1
+
     counter = eight.er.prior.prior.sh.prices.cached_counter()
     with (
         patch.object(eight.wc.h.tc, "count", counter),
         patch.object(eight.er.prior.prior.sh.triangular_profiles, "count", counter),
     ):
-        minimum = min(affine(*key) for key in TABLE)
-    maximum = max(cost(d, w, q) for q, w, d in TABLE)
-    assert minimum == MINIMUM and maximum < pr.REMAINING
+        minimum = min(affine(*key, hits=hits, scale=scale(*key)) for key in TABLE)
+    maximum = max(cost(d, w, q, scale(q, w, d)) for q, w, d in TABLE)
+    assert minimum == (MINIMUM if hits == A else 703) and maximum < pr.REMAINING
     print("minimum margin, maximum charge", minimum, maximum)
     return maximum
 

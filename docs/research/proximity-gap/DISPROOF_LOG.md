@@ -1,5 +1,21 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-13 · Saturation does not make a Hankel section proper
+
+The [degree-27 example](contact-deficit.md#failure-of-nonvanishing-at-exact-saturation)
+has a nonconstant separant, zero contact deficit at a regular
+polynomial solution, and four independent Taylor tail differentials.
+Its second invariant vanishes identically on the entire equation.
+This refutes the proposed implication for a single trajectory.
+The [quadratic trace method](half-tilted-trace.md) counts certain
+equations even when all the chosen determinant tests fail.
+
+At 722,389,251 half-rate hits, the original affine charge on
+$(q,w,d)=(1,10,26)$ also fails with normalized floor $-1049$.
+[Doubling the support and the price](retained-722389.md#closing-all-55-cases)
+gives floor 705. At weight twelve, allowing grade increment ten
+requires including retained degree 22 in the moment calculation.
+
 ## 2026-12-13 · A marked bound cannot replace a whole-grid sum
 
 In the [signed determinant](mca-shared-price.md#2-the-signed-comparisons),

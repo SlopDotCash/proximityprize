@@ -1,5 +1,25 @@
 # Proximity Prize research progress
 
+**2026-12-13 · A shared moment comparison at half rate.**
+The [retained-degree argument](retained-722389.md) gives a written
+first-failure floor of **351,352,574** on every length-$2^{30}$
+injective grid over primes at least the BLS scalar prime and every
+positive width. [Three consecutive partials](contact-deficit.md)
+give a rational expression whose height bound has a Lean proof.
+An explicit example defeats unconditional determinant nonvanishing.
+The [quadratic argument](half-tilted-trace.md) avoids that hypothesis
+for six cases at 722,375,000 hits. The unrestricted exact threshold
+and end-to-end formal proof are open.
+
+**2026-12-13 · What would have to beat the pole construction?**
+For the BLS scalar prime at half rate, [arbitrary received words](arbitrary-pole-centres.md)
+cannot improve the overflow at 524,287,870 errors within three
+specified simple-locator models, fixing one presentation at a time.
+At one fewer error, [dual flags](dual-flag-lists.md) force affine
+dimension at least 25 in any over-budget list, and a [seventh-order
+bound](shortened-seven.md) forces residual degree above 1,281,958
+through dimension 100. These are written results with arithmetic checks.
+
 **2026-12-13 · A lower threshold for adaptive translated unions.**
 The [intersection and Gram estimates](paley-translated-energy.md)
 give the matching-center formula down to $p^{15/41+\epsilon}$

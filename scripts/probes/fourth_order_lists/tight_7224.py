@@ -43,18 +43,19 @@ EIGHT_CAP = 182568899566693091476070331610453347
 
 
 @cache
-def surplus(spec):
+def surplus(spec, hits):
     m, W, v, c, h = spec
     assert 4 * c <= W <= v < pr.K - 2600 and h >= 3 * v and m * N + 5 < pr.B
     z, p, u, rank, cost = pr.prior.source(spec)
     assert cost == D * p - u + N * rank
-    return m * A * z - cost
+    return m * hits * z - cost
 
 
-def margin(w, d, extra, spec, a, b):
+def margin(w, d, extra, spec, a, b, *, hits=A):
     """A separate regular cofactor section witnesses each necessary inequality."""
     m, W, v, c, h = spec
-    assert 0 < a * D <= b * G
+    gamma = hits - D + 4
+    assert 0 < a * D <= b * gamma
     cases = {
         (ww, dd)
         for _, ww, dd in ref.rs.TERMINAL
@@ -73,11 +74,11 @@ def margin(w, d, extra, spec, a, b):
         i + 2 * j + 3 * k + 4 * r + w * l - W,
         r + l - c,
         3 * t + 2 * x + (3 * d + extra) * l - h,
-        b * t + (b * d + a) * l - (b * (m * A + W + G) // D),
+        b * t + (b * d + a) * l - (b * (m * hits + W + gamma) // D),
     ]
     mass = pr.hl.count(box, cuts)
     assert mass == pr.hl.count(box, cuts, k=100003) > 0
-    floor = (surplus(spec) + mass - 1) // mass - G
+    floor = (surplus(spec, hits) + mass - 1) // mass - gamma
     print(
         "weight, degree, shift, margin, charge", w, d, extra, floor, charge, flush=True
     )
