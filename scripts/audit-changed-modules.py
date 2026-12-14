@@ -174,6 +174,7 @@ def recorded_source_hash(trace: Path, source: str) -> str | None:
     # (an absolute trace path) is only a fallback, since another checkout's
     # or package's same-suffix file may also appear among the inputs and
     # its hash must not be read as this module's.
+    exact_hashes: set[str] = set()
     suffix_hashes: set[str] = set()
     stack = [inputs]
     while stack:
@@ -182,10 +183,12 @@ def recorded_source_hash(trace: Path, source: str) -> str | None:
             continue
         if len(node) == 2 and isinstance(node[0], str) and isinstance(node[1], str):
             if node[0] == source:
-                return node[1]
-            if node[0].endswith("/" + source):
+                exact_hashes.add(node[1])
+            elif node[0].endswith("/" + source):
                 suffix_hashes.add(node[1])
         stack.extend(reversed(node))
+    if exact_hashes:
+        return exact_hashes.pop() if len(exact_hashes) == 1 else None
     # Conflicting suffix matches cannot establish freshness. Rebuild.
     return suffix_hashes.pop() if len(suffix_hashes) == 1 else None
 
