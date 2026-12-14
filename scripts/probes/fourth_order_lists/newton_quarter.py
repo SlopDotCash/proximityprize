@@ -1,5 +1,11 @@
 """Exact projection and Newton profile checks for newton-quarter.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: newton_quarter.py")
+
+
 import json
 from collections import Counter
 from fractions import Fraction as F
