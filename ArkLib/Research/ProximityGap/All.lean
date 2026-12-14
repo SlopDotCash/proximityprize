@@ -747,6 +747,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaCommonDenominator
 import ArkLib.Research.ProximityGap.Frontier.McaCommonMissCore
 import ArkLib.Research.ProximityGap.Frontier.McaCompensation
 import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
+import ArkLib.Research.ProximityGap.Frontier.McaConcurrentLines
 import ArkLib.Research.ProximityGap.Frontier.McaConditioning
 import ArkLib.Research.ProximityGap.Frontier.McaCubicSlopes
 import ArkLib.Research.ProximityGap.Frontier.McaDerivativeBudget
@@ -756,6 +757,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaEvaluationDirections
 import ArkLib.Research.ProximityGap.Frontier.McaFiberCompression
 import ArkLib.Research.ProximityGap.Frontier.McaFiberValues
 import ArkLib.Research.ProximityGap.Frontier.McaFreeIntercept
+import ArkLib.Research.ProximityGap.Frontier.McaHalfTurn
 import ArkLib.Research.ProximityGap.Frontier.McaJetEntropy
 import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
 import ArkLib.Research.ProximityGap.Frontier.McaJointMoments
@@ -785,6 +787,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaReciprocal
 import ArkLib.Research.ProximityGap.Frontier.McaRepeatedSums
 import ArkLib.Research.ProximityGap.Frontier.McaReversedFibers
 import ArkLib.Research.ProximityGap.Frontier.McaSamplingCapacity
+import ArkLib.Research.ProximityGap.Frontier.McaScorePotential
 import ArkLib.Research.ProximityGap.Frontier.McaSecantList
 import ArkLib.Research.ProximityGap.Frontier.McaShiftRank
 import ArkLib.Research.ProximityGap.Frontier.McaSphericalCompression
