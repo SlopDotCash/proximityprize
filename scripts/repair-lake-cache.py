@@ -45,13 +45,19 @@ def repair(root: Path) -> list[str]:
                 isinstance(entry.get(key), str) and entry[key] for key in ('type', 'name')):
             raise ValueError('Invalid lake-manifest.json: packages need a type and name')
         if entry['type'] == 'git':
-            name = entry['name'].removeprefix('«').removesuffix('»')
-            if not name or '\x00' in name or Path(name).name != name or name in ('.', '..'):
-                raise ValueError(f'Invalid package name: {name!r}')
+            raw_name = entry['name']
+            name = raw_name.removeprefix('«').removesuffix('»')
+            if (raw_name.startswith('«') != raw_name.endswith('»')
+                    or '«' in name or '»' in name or not name
+                    or '\x00' in name or Path(name).name != name
+                    or name in ('.', '..')):
+                raise ValueError(f'Invalid package name: {raw_name!r}')
             git_names.append(name)
     packages_dir = manifest.get('packagesDir', '.lake/packages')
     parts = Path(packages_dir).parts if isinstance(packages_dir, str) else ()
-    if not parts or Path(packages_dir).is_absolute() or '..' in parts or set(parts) == {'.'}:
+    if (not parts or '\x00' in packages_dir
+            or Path(packages_dir).is_absolute() or '..' in parts
+            or set(parts) == {'.'}):
         raise ValueError(f'Invalid packagesDir: {packages_dir!r}')
     packages = root / packages_dir
     # A missing packages directory is just an unpopulated cache, but a
