@@ -33,6 +33,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from urllib.parse import urlsplit
 
 CANONICAL_REMOTE = "Verified-zkEVM/ArkLib"
 GENERATED = "docs/kb/_generated/"
@@ -54,12 +55,14 @@ class Change:
 def repository_root() -> Path:
     """Return the repository root even when the caller is in a subdirectory."""
     result = subprocess.run(["git", "rev-parse", "--show-toplevel"], check=True,
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="surrogateescape")
     return Path(result.stdout.strip())
 
 
 def git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", *args], check=check, capture_output=True, text=True,
+                          encoding="utf-8", errors="surrogateescape",
                           cwd=repository_root())
 
 
@@ -130,23 +133,68 @@ def restore_generated(base: str) -> None:
     git("restore", f"--source={merge_base(base)}", "--staged", "--worktree", "--", GENERATED)
 
 
+def is_markdown(path: str) -> bool:
+    return path.lower().endswith((".md", ".markdown"))
+
+
 def working_files(base: str) -> list[tuple[str, str]]:
     """Return the Markdown files outside the curated documentation, with their state."""
     found = []
+    states = {"A": "added", "R": "renamed", "C": "copied"}
     for change in changes(base):
-        if change.status == "A" and change.path.endswith(".md"):
-            found.append((change.path, "added"))
-    untracked = git("ls-files", "-z", "--others", "--exclude-standard", "--", "*.md").stdout.split("\0")
-    found.extend((path, "untracked") for path in untracked if path)
+        if change.status in states and is_markdown(change.path):
+            found.append((change.path, states[change.status]))
+    untracked = git("ls-files", "-z", "--others", "--exclude-standard").stdout.split("\0")
+    found.extend((path, "untracked") for path in untracked
+                 if path and is_markdown(path))
     return [(path, state) for path, state in sorted(set(found))
             if not path.startswith(CURATED_PREFIXES) and path not in CURATED_FILES
-            and Path(path).name != "README.md"]
+            and Path(path).name.lower() not in ("readme.md", "readme.markdown")]
 
 
-def module_name(path: str) -> str | None:
+# A path component that is not a plain Lean identifier (a hyphen, a dot, a
+# leading digit) or that spells a keyword is one quoted module component:
+# `ArkLib/Foo.Bar.lean` is the module `ArkLib.«Foo.Bar»`, not the nested
+# `ArkLib.Foo.Bar`, and `ArkLib/match.lean` is `ArkLib.«match»`.
+LEAN_KEYWORDS = {
+    "abbrev", "all", "axiom", "by", "class", "def", "do", "else", "end",
+    "example", "fun", "if", "import", "inductive", "instance", "lemma",
+    "let", "match", "meta", "module", "mutual", "namespace", "noncomputable",
+    "opaque", "open", "prelude", "private", "protected", "public",
+    "section", "set_option", "structure", "theorem", "then", "universe",
+    "variable", "where",
+    "attribute", "export", "deriving", "syntax", "macro_rules", "scoped",
+    "local", "notation", "notation3", "macro", "elab", "elab_rules",
+    "infixl", "infixr", "infix", "prefix", "postfix", "initialize",
+    "builtin_initialize", "unsafe", "partial", "nonrec", "alias",
+    "declare_syntax_cat", "simproc", "seal", "unseal", "include", "omit",
+    "add_decl_doc", "coinductive", "variables", "universes",
+}
+PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
+
+
+def module_pattern(path: str) -> str | None:
+    """Regex matching references to the module a deleted path defined.
+
+    Each component matches its plain spelling and, for a plain component,
+    its quoted spelling too (`ArkLib.Foo` and `«ArkLib».«Foo»` name the
+    same module); a component that must be quoted matches only quoted, so
+    deleting `ArkLib/Foo.Bar.lean` neither misses `import
+    ArkLib.«Foo.Bar»` nor flags the live nested module `ArkLib.Foo.Bar`.
+    Both ends are anchored outside identifier characters, so `MyArkLib.Foo`
+    and `ArkLib.Foo'` are not references to `ArkLib.Foo`.
+    """
     if not path.endswith(".lean"):
         return None
-    return path[: -len(".lean")].replace("/", ".")
+    components = []
+    for part in path[: -len(".lean")].split("/"):
+        quoted = "«" + re.escape(part) + "»"
+        if PLAIN_COMPONENT.match(part) and part not in LEAN_KEYWORDS:
+            components.append(f"({re.escape(part)}|{quoted})")
+        else:
+            components.append(quoted)
+    return (r"(^|[^.A-Za-z0-9_'!?«])" + r"\.".join(components)
+            + r"($|[^.A-Za-z0-9_'!?])")
 
 
 def stale_references(base: str) -> list[tuple[str, str, str]]:
@@ -164,10 +212,9 @@ def stale_references(base: str) -> list[tuple[str, str, str]]:
             namesakes = [other for other in tracked if Path(other).name == name]
             kind = f"basename, also the name of {namesakes[0]}" if namesakes else "basename"
             patterns.append((kind, ["-F", "-e", name]))
-        module = module_name(path)
+        module = module_pattern(path)
         if module is not None:
-            # Anchor the end, so that `A.B` does not match the live module `A.B.C`.
-            patterns.append(("module", ["-E", "-e", re.escape(module) + r"($|[^.A-Za-z0-9_])"]))
+            patterns.append(("module", ["-E", "-e", module]))
         seen = set()
         for kind, arguments in patterns:
             result = git("grep", "-n", *arguments, "--", ".", *SWEEP_EXCLUDES, check=False)
@@ -178,13 +225,51 @@ def stale_references(base: str) -> list[tuple[str, str, str]]:
     return found
 
 
+def is_canonical_remote(url: str) -> bool:
+    """Whether a remote URL names the canonical repository itself.
+
+    A substring test is not enough: ``https://evil.example/Verified-zkEVM/ArkLib``
+    and ``https://github.com/Verified-zkEVM/ArkLib.evil`` both contain the
+    canonical ``owner/repo`` text without pointing at it, so a fork (or any
+    other host) wearing that path would skip the stale-base warning. Compare
+    the host and the whole path instead. GitHub owner and repository names
+    are case-insensitive, and the ``.git`` suffix and a trailing slash are
+    optional spellings of the same repository.
+    """
+    url = url.strip()
+    if "://" in url:
+        try:
+            parts = urlsplit(url)
+            hostname = parts.hostname
+        except ValueError:
+            return False
+        if parts.scheme.lower() not in ("https", "http", "git", "ssh"):
+            return False
+        if (hostname or "").lower() != "github.com":
+            return False
+        if parts.query or parts.fragment:
+            return False
+        path = parts.path
+    else:
+        # The scp-like spelling git accepts for SSH remotes:
+        # ``git@github.com:Verified-zkEVM/ArkLib.git``.
+        match = re.fullmatch(r"(?:[^@/]+@)?github\.com:(.+)", url, re.IGNORECASE)
+        if match is None:
+            return False
+        path = match.group(1)
+    path = path.strip("/")
+    if path.lower().endswith(".git"):
+        path = path[: -len(".git")].rstrip("/")
+    return path.lower() == CANONICAL_REMOTE.lower()
+
+
 def check_base(base: str) -> list[str]:
     warnings = []
     if git("rev-parse", "--verify", "-q", base, check=False).returncode != 0:
         raise SystemExit(f"The base {base!r} does not exist. Fetch it first.")
     remote = base.split("/", 1)[0]
     url = git("remote", "get-url", remote, check=False).stdout.strip()
-    if url and CANONICAL_REMOTE not in url:
+    if url and not is_canonical_remote(url):
         warnings.append(f"The remote {remote!r} is {url}, not {CANONICAL_REMOTE}. A fork can "
                         "have an old main branch. Fetch the canonical base and use it.")
     if merge_in_progress():
@@ -216,11 +301,15 @@ def summary(base: str) -> None:
     untracked = git("ls-files", "-z", "--others", "--exclude-standard").stdout.split("\0")
     print("\n# Other untracked files (a commit does not include them until you stage them)")
     for path in untracked:
-        if path and not path.endswith(".md"):
+        if path and not is_markdown(path):
             print(path)
 
 
 def main(argv: list[str]) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(errors="surrogateescape")
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("command", choices=["summary", "files", "deleted", "stale-refs",
                                             "restore-generated"],

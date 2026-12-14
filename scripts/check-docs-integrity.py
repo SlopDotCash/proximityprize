@@ -77,9 +77,41 @@ def link_targets(text: str) -> list[str]:
                 starts.append(i + 2)
         i += 1
     for start in starts:
-        depth = 1
-        i = start
-        while i < len(text) and depth:
+        end = _link_destination_end(text, start)
+        if end is None:
+            depth = 1
+            i = start
+            while i < len(text) and depth:
+                c = text[i]
+                if c == "\\":
+                    i += 2
+                    continue
+                if c == "(":
+                    depth += 1
+                elif c == ")":
+                    depth -= 1
+                i += 1
+            if depth == 0:
+                targets.append(text[start:i - 1])
+        else:
+            targets.append(text[start:end])
+    return targets
+
+
+def _link_destination_end(text: str, start: int) -> int | None:
+    i = start
+    while i < len(text) and text[i] in " \t\n":
+        i += 1
+    if i < len(text) and text[i] == "<":
+        i += 1
+        while i < len(text) and text[i] not in ">\n":
+            i += 2 if text[i] == "\\" else 1
+        if i >= len(text) or text[i] != ">":
+            return None
+        i += 1
+    elif i < len(text) and text[i] not in "\"'":
+        depth = 0
+        while i < len(text) and text[i] not in " \t\n":
             c = text[i]
             if c == "\\":
                 i += 2
@@ -87,37 +119,112 @@ def link_targets(text: str) -> list[str]:
             if c == "(":
                 depth += 1
             elif c == ")":
+                if depth == 0:
+                    break
                 depth -= 1
             i += 1
-        if depth == 0:
-            targets.append(text[start:i - 1])
+        if depth:
+            return None
+    while i < len(text) and text[i] in " \t\n":
+        i += 1
+    if i < len(text) and text[i] in "\"'(":
+        closer = ")" if text[i] == "(" else text[i]
+        i += 1
+        while i < len(text) and text[i] != closer:
+            if closer == ")" and text[i] == "(":
+                return None
+            i += 2 if text[i] == "\\" else 1
+        if i >= len(text):
+            return None
+        i += 1
+        while i < len(text) and text[i] in " \t\n":
+            i += 1
+    if i < len(text) and text[i] == ")":
+        return i
+    return None
+
+
+HTML_URL_ATTRIBUTES = {
+    "a": ("href",),
+    "area": ("href",),
+    "audio": ("src",),
+    "blockquote": ("cite",),
+    "del": ("cite",),
+    "embed": ("src",),
+    "iframe": ("src",),
+    "image": ("href", "xlink:href"),
+    "img": ("src", "srcset"),
+    "input": ("src",),
+    "ins": ("cite",),
+    "link": ("href",),
+    "object": ("data",),
+    "q": ("cite",),
+    "script": ("src",),
+    "source": ("src", "srcset"),
+    "track": ("src",),
+    "use": ("href", "xlink:href"),
+    "video": ("src", "poster"),
+}
+HTML_TAG_RE = re.compile(
+    r"<(" + "|".join(HTML_URL_ATTRIBUTES) + r")(?=[\s/>])"
+    r"((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>", re.IGNORECASE)
+HTML_ATTRIBUTE_RE = re.compile(
+    r"""([^\s/>=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")
+
+
+def _srcset_targets(value: str) -> list[str]:
+    targets: list[str] = []
+    index = 0
+    while index < len(value):
+        while index < len(value) and value[index] in " \t\r\n,":
+            index += 1
+        if index >= len(value):
+            break
+        start = index
+        while index < len(value) and value[index] not in " \t\r\n":
+            index += 1
+        url = value[start:index]
+        if url.endswith(","):
+            url = url.rstrip(",")
+            if url:
+                targets.append(url)
+            continue
+        while index < len(value) and value[index] != ",":
+            index += 1
+        if url:
+            targets.append(url)
     return targets
 
 
-HTML_TAG_RE = re.compile(
-    r"<(a|img)(?=[\s/>])((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>", re.IGNORECASE)
-
-
 def html_link_targets(text: str) -> list[str]:
-    """Destinations of raw HTML links and images in ``text``.
+    """Destinations of raw HTML links and embedded assets in ``text``.
 
-    Raw HTML is rendered Markdown, so ``<a href="guide.md">`` and
-    ``<img src="diagram.png">`` name local files exactly as their
-    Markdown spellings do; checking only the Markdown forms let a
-    broken HTML destination pass the gate. Attribute values are
-    entity-decoded, as a browser reads them.
+    Raw HTML is rendered Markdown, so ``<a href="guide.md">``,
+    ``<img src="diagram.png">``, ``<script src="app.js">`` and
+    ``<source srcset="wide.png 2x">`` name local files exactly as
+    their Markdown spellings do; checking only the Markdown forms
+    (or only ``a``/``img``) let a broken HTML destination pass the
+    gate. Attribute values are entity-decoded, as a browser reads
+    them, and a repeated attribute keeps its first value.
     """
     targets: list[str] = []
     for tag, attributes in HTML_TAG_RE.findall(text):
-        wanted = "href" if tag.lower() == "a" else "src"
-        match = re.search(
-            r"(?<![-\w])" + wanted
-            + r"""\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""",
-            attributes, re.IGNORECASE)
-        if match:
-            value = next(group for group in match.groups()
-                         if group is not None)
-            targets.append(html.unescape(value))
+        wanted = HTML_URL_ATTRIBUTES[tag.lower()]
+        seen: set[str] = set()
+        for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+            name = match[1].lower()
+            if name not in wanted or name in seen:
+                continue
+            seen.add(name)
+            value = next((group for group in match.groups()[1:]
+                          if group is not None), None)
+            if value is None:
+                continue
+            value = html.unescape(value)
+            if name == "srcset":
+                targets.extend(_srcset_targets(value))
+            else:
+                targets.append(value)
     return targets
 
 
@@ -453,7 +560,9 @@ def link_destination(raw_target: str) -> str | None:
     # unwrap an angle-bracketed destination: CommonMark's way to write a
     # destination holding spaces or parentheses.
     match = re.fullmatch(
-        r"""(?:<([^<>]*)>|(\S+))(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?""",
+        r"""(?:<((?:[^<>\\]|\\.)*)>|(\S+))"""
+        r"""(?:\s+(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'"""
+        r"""|\((?:[^()\\]|\\.)*\)))?""",
         target,
     )
     if match:
@@ -501,10 +610,26 @@ SETEXT_RE = re.compile(r"^ {0,3}(=+|-+)[ \t]*$")
 # different attribute) from counting, and the lookahead after `<a` keeps
 # `<abbr name=...>` / `<article name=...>` (different elements whose tag
 # name merely starts with `a`) from counting as named anchors.
-HTML_ANCHOR_RE = re.compile(
-    r"""<[^>]+?(?<![-\w])id\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))"""
-    r"""|<a(?=[\s/>])[^>]*?(?<![-\w])name\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))""",
-    re.IGNORECASE)
+HTML_TAG_WITH_ATTRS_RE = re.compile(
+    r"<([A-Za-z][^\s/>]*)((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>")
+
+
+def html_anchors(text: str) -> set[str]:
+    anchors: set[str] = set()
+    for tag, attributes in HTML_TAG_WITH_ATTRS_RE.findall(text):
+        seen: set[str] = set()
+        for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+            name = match[1].lower()
+            if name in seen:
+                continue
+            seen.add(name)
+            if name != "id" and not (name == "name" and tag.lower() == "a"):
+                continue
+            value = next((group for group in match.groups()[1:]
+                          if group is not None), "")
+            if value:
+                anchors.add(html.unescape(value))
+    return anchors
 
 
 def heading_slug(text: str) -> str:
@@ -518,7 +643,15 @@ def heading_slug(text: str) -> str:
     Entities are decoded after real tags are stripped, so ``&lt;Bar&gt;``
     renders as the text ``<Bar>`` and slugs to ``bar``, not to nothing.
     """
-    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    def rendered(segment: str) -> str:
+        segment = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", segment)
+        segment = re.sub(r"!?\[([^\]]*)\]\[[^\]]*\]", r"\1", segment)
+        return re.sub(r"(?<![A-Za-z0-9_])(_{1,3})(.+?)\1(?![A-Za-z0-9_])",
+                      r"\2", segment)
+
+    text = "".join(
+        part if index % 2 else rendered(part)
+        for index, part in enumerate(re.split(r"(`+[^`]*`+)", text)))
     text = re.sub(r"<[^>]+>", "", text)
     text = html.unescape(text)
     text = re.sub(r"\s+", " ", text.strip().rstrip("#").strip()).lower()
@@ -537,8 +670,7 @@ def markdown_anchors(path: Path) -> set[str]:
         text = visible_markdown(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return set()
-    anchors = {next(group for group in match if group)
-               for match in HTML_ANCHOR_RE.findall(text)}
+    anchors = html_anchors(blank_inline_code(text))
     seen: dict[str, int] = {}
     lines = [quote_body(line) for line in text.splitlines()]
 
