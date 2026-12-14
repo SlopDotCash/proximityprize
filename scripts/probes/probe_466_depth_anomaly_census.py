@@ -123,7 +123,7 @@ def depth_census(p: int, H: list, r: int):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--nmax", type=int, default=16)
     ap.add_argument("--rmax", type=int, default=6)
     ap.add_argument("--random", type=int, default=0,
