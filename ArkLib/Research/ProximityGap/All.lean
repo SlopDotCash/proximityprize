@@ -888,6 +888,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaPooledDegrees
 import ArkLib.Research.ProximityGap.Frontier.McaQuarticFibers
 import ArkLib.Research.ProximityGap.Frontier.McaQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaQuotientBudget
+import ArkLib.Research.ProximityGap.Frontier.McaQuotientChoice
 import ArkLib.Research.ProximityGap.Frontier.McaReservedDegree
 import ArkLib.Research.ProximityGap.Frontier.McaResidualQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaSecantList
@@ -1059,6 +1060,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyFourRowTransfer
 import ArkLib.Research.ProximityGap.Frontier.PaleyFourSiteRankAndOverlap
 import ArkLib.Research.ProximityGap.Frontier.PaleyFourTraces
 import ArkLib.Research.ProximityGap.Frontier.PaleyGenericRestriction
+import ArkLib.Research.ProximityGap.Frontier.PaleyGeometricInertia
 import ArkLib.Research.ProximityGap.Frontier.PaleyGramFourthMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyGramHigherMoment
 import ArkLib.Research.ProximityGap.Frontier.PaleyGramTangent
