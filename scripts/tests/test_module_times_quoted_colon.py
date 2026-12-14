@@ -47,7 +47,7 @@ class ModuleTimesQuotedColonTests(unittest.TestCase):
                            encoding="utf-8")
             built = module_times.parse_logs([log])
             self.assertEqual(sorted(built),
-                             ["ArkLib.«Foo«Bar»", "ArkLib.«Foo:bar»"])
+                             ["ArkLib.«Foo:bar»", "ArkLib.«Foo«Bar»"])
             self.assertEqual(built["ArkLib.«Foo:bar»"]["seconds"], 2.0)
 
     def test_cached_quoted_colon_entry_is_retained(self):
