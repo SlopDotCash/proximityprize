@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Keeping degree 27 in the half-rate count.**
+The [58-case proof](extended-722382.md) gives a written first-failure
+floor of **351,359,325** at length $2^{30}$ on every injective grid
+over primes at least the BLS scalar prime, for every positive width.
+Using both units of [quadratic last degree](extended-higher.md)
+lets the same retained-degree count cover the two degree-27 cases.
+Lean checks the arithmetic and case reduction from explicit geometric
+hypotheses. The full formalization and exact first failure remain open.
+
 **2026-12-13 · Isolating quadratic bias at two selected poles.**
 For arbitrary disjoint polynomial-size parents, the
 [two-pole comparison](paley-pole-spectrum.md) retains exact
