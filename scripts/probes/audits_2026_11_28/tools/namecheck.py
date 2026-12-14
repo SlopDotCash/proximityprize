@@ -13,22 +13,44 @@ if not 2 <= len(sys.argv) <= 3:
     sys.exit("usage: namecheck.py FILE [ARKLIB_DIR]")
 _repo = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                      "..", "..", "..", ".."))
+_named_roots = []
 if os.environ.get("NAMECHECK_ROOTS"):
     roots = os.environ["NAMECHECK_ROOTS"].split(os.pathsep)
+    _named_roots = list(roots)
 else:
     roots = [os.path.join(_repo, ".lake", "packages", "mathlib", "Mathlib"),
-             os.path.join(_repo, ".lake", "packages", "batteries", "Batteries")]
+    os.path.join(_repo, ".lake", "packages", "batteries", "Batteries")]
     for _tc in sorted(glob.glob(os.path.expanduser(
             os.path.join("~", ".elan", "toolchains", "*", "src", "lean")))):
         roots += [os.path.join(_tc, d) for d in ("Init", "Std", "Lean")]
     roots.append(sys.argv[2] if len(sys.argv) > 2 else os.path.join(_repo, "ArkLib"))
-_existing = [r for r in roots if os.path.isdir(r)]
+    if len(sys.argv) > 2:
+        _named_roots.append(sys.argv[2])
+# A root the caller named (ARKLIB_DIR or NAMECHECK_ROOTS) that is not a
+# directory must refuse, not silently drop out of the scan: a typo'd path
+# otherwise reports every ArkLib declaration as missing (or, for a stale
+# cache key, builds a cache without it) and still exits 0, which reads as
+# a completed check. Roots discovered from the checkout/toolchains may
+# legitimately be absent and stay optional.
+_missing_named = [r for r in _named_roots if not os.path.isdir(r)]
+if _missing_named:
+    sys.exit("namecheck: named declaration root is not a directory: "
+                      + ", ".join(_missing_named))
+    _existing = [r for r in roots if os.path.isdir(r)]
 _key = hashlib.sha256("\n".join(
     f"{r}\t{os.path.isdir(r)}\t{os.path.getmtime(r) if os.path.isdir(r) else ''}"
     for r in roots).encode()).hexdigest()[:16]
 cache = os.environ.get("NAMECHECK_CACHE") or os.path.join(
     tempfile.gettempdir(), f"proximityprize-declnames-{_key}.txt")
-if not os.path.exists(cache):
+def _cache_usable(path):
+    # An empty cache (a crashed or interrupted write) is not an
+    # authoritative empty name set: reading it reports every identifier
+    # as missing. Rebuild instead.
+    try:
+        return os.path.getsize(path) > 0
+    except OSError:
+        return False
+if not _cache_usable(cache):
     if not _existing:
         sys.exit("namecheck: no declaration roots found (fetch the .lake "
                  "dependencies or install an elan toolchain first); "
@@ -54,7 +76,12 @@ if not os.path.exists(cache):
                         if m3: names.add(m3.group(1))
                 except Exception:
                     pass
-    open(cache, 'w').write('\n'.join(sorted(names)))
+    # Write through a sibling temp file and rename, so a concurrent run
+    # never reads a half-written cache.
+    _tmp_cache = cache + f".tmp{os.getpid()}"
+    with open(_tmp_cache, 'w') as _fh:
+        _fh.write('\n'.join(sorted(names)))
+    os.replace(_tmp_cache, cache)
 names = set(open(cache).read().split('\n'))
 src = open(sys.argv[1]).read()
 # strip comments roughly
