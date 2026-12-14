@@ -51,7 +51,7 @@ divided jets Y₀,…,Y₃. At each site use T=X−y and the backward Taylor cha
 Write ν for its T-order and Δ for maximum X-degree plus D times jet degree, taken
 termwise. Both add. For monomials with exponents (c,s,i,j,l) on the scalar and the
 four jets set x=i+j+l, t=s+x, I=i+2j+3l. Basic caps (H,V,W,L) apply to (c+t,t,I,l).
-Actual first three maxima are (h,d,w). Use primitive representatives. N,J are
+Actual first three maxima are (h,d,w). Use primitive representatives of the divisors. N,J are
 population and summed t, and R(q) is the rank of the chart with free site
 coefficients modulo T^q, zero at q≤0. These are the exact local ranks of [the pooled
 degree argument](mca-pooled-degrees.md) §2, also used in [the two-chart
@@ -79,9 +79,11 @@ the ordinary population for
     (H−a h₀, floor((mA−1−a D d₀−(a−1)γ)/D), W−a w₀, L−a l₀).
 
 Ignore all extra caps for these debits. Negative caps give zero and V can be clipped
-at the remaining H. Use the largest sum of debits among applicable corners. Indeed
-the primitive quotient before retightening loses at most γ coefficients per
-remaining monomial. Its chart orders are bounded below by the original orders minus
+at the remaining H. Use the largest sum of debits among applicable corners.
+Division by the primitive divisor gives a polynomial quotient by Gauss's
+lemma. Keep all its X-content, so division is linear and injective on the
+space of multiples. Retightening loses at most γ coefficients per remaining
+monomial. The chart orders are bounded below by the original orders minus
 the orders of the divisor, truncated at zero. A strict primary assignment f with
 δ=Δ(f)<Σ_marks ν(f) exists for each witness by additivity, including site content,
 which cannot itself be strict. It vanishes identically there. Separate scalar and
