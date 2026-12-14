@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Max number of 2-cycles inside mu_s of a Moebius involution g, split by type:
  dihedral c/x (c in mu_s), x -> -x, and all others ("non-dihedral").  Exact mod P1 (and P2)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: mobius_cycles.py")
+
 import os, sys
 from itertools import combinations
 from collections import Counter
