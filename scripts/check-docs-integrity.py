@@ -537,7 +537,7 @@ def markdown_anchors(path: Path) -> set[str]:
         text = visible_markdown(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return set()
-    anchors = {next(group for group in match if group)
+    anchors = {html.unescape(next(group for group in match if group))
                for match in HTML_ANCHOR_RE.findall(blank_inline_code(text))}
     seen: dict[str, int] = {}
     lines = [quote_body(line) for line in text.splitlines()]
