@@ -816,6 +816,18 @@ private theorem prizeDimension_8192 :
       prizeDimension (ι := Fin (2 ^ 30)) 3 = 2 ^ 17 * 512 := by
   refine ⟨?_, ?_, ?_⟩ <;> rw [prizeDimension, Fintype.card_fin] <;> rfl
 
+-- Eliminate the four indices before specializing to a code of length 2^30.
+-- In particular the kernel need never compare two presentations of the
+-- dimension by unfolding the cardinality of the whole domain.
+private theorem four_rates (P : Fin 4 → Prop) (h0 : P 0) (h1 : P 1) (h2 : P 2)
+    (h3 : P 3) (j : Fin 4) : P j := by
+  fin_cases j
+  · exact h0
+  · exact h1
+  · exact h2
+  · exact h3
+
+set_option maxHeartbeats 800000 in
 set_option maxRecDepth 8192 in
 /-- **Sharper `BudgetWindow` two-sided intervals at `n = 2 ^ 30` (`N = 8192` lower endpoints).**
 Sharper than `FineGridProductionMcaIntervals.endpoints` at rates `1/4` and `1/16`.
@@ -837,8 +849,13 @@ theorem budgetWindow_8192_endpoints
     _ ≤ lowerBudget * 2 ^ 128 := by decide
     _ ≤ p := (Nat.le_div_iff_mul_le (by decide)).mp hlo
   have h := rates_8192_wide (b := 2 ^ 17) (by decide) hp52 dom
-  rcases j with ⟨_ | _ | _ | _ | _, hj⟩
-  · exact (FineGridProductionMcaIntervals.endpoints dom hw 0 width).1
+  refine four_rates (fun r => epsMCA (F := ZMod p)
+    ((ReedSolomon.code dom (prizeDimension (ι := Fin (2 ^ 30)) r) :
+      Set (Fin (2 ^ 30) → ZMod p)) ^⋈ (Fin width))
+    (safeRadius8192Wide r) ≤ ((prizeThreshold : ℝ≥0) : ℝ≥0∞)) ?_ ?_ ?_ ?_ j
+  · rw [show safeRadius8192Wide 0 = FineGridProductionMcaIntervals.safeRadius 0 by
+      norm_num [safeRadius8192Wide, FineGridProductionMcaIntervals.safeRadius]]
+    exact (FineGridProductionMcaIntervals.endpoints dom hw 0 width).1
   · change epsMCA (F := ZMod p)
         ((ReedSolomon.code dom (prizeDimension (ι := Fin (2 ^ 30)) 1) :
           Set (Fin (2 ^ 30) → ZMod p)) ^⋈ (Fin width))
@@ -848,7 +865,9 @@ theorem budgetWindow_8192_endpoints
       norm_num [safeRadius8192Wide]
     rw [hrad, prizeDimension_8192.2.1]
     exact h.1
-  · exact (FineGridProductionMcaIntervals.endpoints dom hw 2 width).1
+  · rw [show safeRadius8192Wide 2 = FineGridProductionMcaIntervals.safeRadius 2 by
+      norm_num [safeRadius8192Wide, FineGridProductionMcaIntervals.safeRadius]]
+    exact (FineGridProductionMcaIntervals.endpoints dom hw 2 width).1
   · change epsMCA (F := ZMod p)
         ((ReedSolomon.code dom (prizeDimension (ι := Fin (2 ^ 30)) 3) :
           Set (Fin (2 ^ 30) → ZMod p)) ^⋈ (Fin width))
@@ -858,8 +877,9 @@ theorem budgetWindow_8192_endpoints
       norm_num [safeRadius8192Wide]
     rw [hrad, prizeDimension_8192.2.2]
     exact h.2
-  · omega
 
+set_option maxHeartbeats 800000 in
+set_option maxRecDepth 8192 in
 private theorem endpoints_8192_p55
     {p : ℕ} [Fact p.Prime] (dom : Fin (2 ^ 30) ↪ ZMod p) [ReedSolomon.Smooth dom]
     (hw : BudgetWindow (Fintype.card (ZMod p)))
@@ -873,7 +893,10 @@ private theorem endpoints_8192_p55
   dsimp only
   refine ⟨?_, (FineGridProductionMcaIntervals.endpoints dom hw j width).2⟩
   have h := rates_8192_p55 (b := 2 ^ 17) (by decide) hp55 dom
-  rcases j with ⟨_ | _ | _ | _ | _, hj⟩
+  refine four_rates (fun r => epsMCA (F := ZMod p)
+    ((ReedSolomon.code dom (prizeDimension (ι := Fin (2 ^ 30)) r) :
+      Set (Fin (2 ^ 30) → ZMod p)) ^⋈ (Fin width))
+    (safeRadius8192Prime246 r) ≤ ((prizeThreshold : ℝ≥0) : ℝ≥0∞)) ?_ ?_ ?_ ?_ j
   · change epsMCA (F := ZMod p)
         ((ReedSolomon.code dom (prizeDimension (ι := Fin (2 ^ 30)) 0) :
           Set (Fin (2 ^ 30) → ZMod p)) ^⋈ (Fin width))
@@ -906,7 +929,6 @@ private theorem endpoints_8192_p55
     rw [show safeRadius8192Prime246 3 = safeRadius8192Wide 3 by
       norm_num [safeRadius8192Prime246, safeRadius8192Wide]]
     exact (budgetWindow_8192_endpoints dom hw 3 width).1
-  · omega
 
 /-- **Sharper `FourRateListPrime246.K` two-sided operational intervals at `n = 2 ^ 30`.**
 Sharper than `FineGridProductionMcaIntervals.prime246_intervals` at rates `1/2`, `1/4` and `1/16`.

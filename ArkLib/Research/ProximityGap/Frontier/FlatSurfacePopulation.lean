@@ -106,25 +106,20 @@ theorem selected_on_head (f : Surface K) (hi : Irreducible f) (hb : 0 < f.natDeg
           (AdjoinRoot.of g RatFunc.X) := by
     change AdjoinRoot.of g (algebraMap (RatFunc K)[X] (RatFunc (RatFunc K))
       ((mapRingHom (algebraMap K[X] (RatFunc K))) (Bivariate.swap (rawHead A B)))) = _
-    rw [raw_head_chart, map_add, map_mul, map_add, map_mul]
-    simp only [eval_add, eval_mul]
-    have hh (P : K[X]) :
-        (AdjoinRoot.of g) (algebraMap (RatFunc K)[X] (RatFunc (RatFunc K)) (P.map RatFunc.C)) =
-        (P.map ((algebraMap (RatFunc K) L).comp RatFunc.C)).eval ((AdjoinRoot.of g) RatFunc.X) := by
-      have Hφ : (AdjoinRoot.of g).comp (algebraMap (RatFunc K)[X] (RatFunc (RatFunc K))) =
-          eval₂RingHom (algebraMap (RatFunc K) L) ((AdjoinRoot.of g) RatFunc.X) := by
-        ext a
-        · simp [RatFunc.algebraMap_C]
-          rfl
-        · change (AdjoinRoot.of g) RatFunc.X = Polynomial.eval₂ _ _ Polynomial.X
-          rw [eval₂_X]
-      change ((AdjoinRoot.of g).comp
-        (algebraMap (RatFunc K)[X] (RatFunc (RatFunc K)))) (P.map RatFunc.C) = _
-      rw [Hφ, coe_eval₂RingHom, eval₂_map, eval_map]
-    rw [hh A, hh B, RatFunc.algebraMap_C]
-    change _ = _ + (Polynomial.C _ : L[X]).eval _ * _
-    rw [eval_C]
-    rfl
+    -- Treat the composite as evaluation, avoiding a search for an additive
+    -- map instance on the nested polynomial and rational function rings.
+    rw [raw_head_chart]
+    have Hφ : (AdjoinRoot.of g).comp (algebraMap (RatFunc K)[X] (RatFunc (RatFunc K))) =
+        eval₂RingHom (algebraMap (RatFunc K) L) ((AdjoinRoot.of g) RatFunc.X) := by
+      ext a
+      · simp [RatFunc.algebraMap_C]
+        rfl
+      · change (AdjoinRoot.of g) RatFunc.X = Polynomial.eval₂ _ _ Polynomial.X
+        rw [eval₂_X]
+    change ((AdjoinRoot.of g).comp (algebraMap (RatFunc K)[X] (RatFunc (RatFunc K))))
+      (A.map RatFunc.C + C RatFunc.X * B.map RatFunc.C) = _
+    rw [Hφ, coe_eval₂RingHom]
+    simp only [eval₂_add, eval₂_mul, eval₂_C, eval₂_map, eval_add, eval_mul, eval_C, eval_map]
   have hdvd : f.map σ ∣ H.map σ := by
     have heq : f.map σ = g := by
       change _ = ((f.map _).map _).map _
