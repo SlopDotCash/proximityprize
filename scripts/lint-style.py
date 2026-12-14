@@ -394,7 +394,7 @@ def long_lines_check(lines, path):
     for line_nr, line in lines:
         if "http" in line or "#align" in line:
             continue
-        if len(line) > 101:
+        if len(line.rstrip("\r\n")) > 100:
             errors += [(ERR_LIN, line_nr, path)]
     return errors, lines
 
