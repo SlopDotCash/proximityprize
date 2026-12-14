@@ -1,5 +1,11 @@
 """Exact rank and coefficient checks for reciprocal-top.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: reciprocal_top.py")
+
+
 from collections import Counter
 from fractions import Fraction as F
 from functools import cache
