@@ -321,6 +321,22 @@ def line_endings_check(lines, path):
         newlines.append((line_nr, line))
     return errors, newlines
 
+
+def _has_top_level_assign(line):
+    code = next(_code_lines([(1, line)]))
+    depth = 0
+    index = 0
+    while index < len(code):
+        if code[index] in "([{":
+            depth += 1
+        elif code[index] in ")]}":
+            depth = max(0, depth - 1)
+        elif depth == 0 and code.startswith(":=", index):
+            return True
+        index += 1
+    return False
+
+
 def four_spaces_in_second_line(lines, path):
     # the first line break
     errors = []
@@ -334,8 +350,8 @@ def four_spaces_in_second_line(lines, path):
                                                                    annotated_lines[1:]):
         # Check if the current line matches "(lemma|theorem) .* :"
         new_next_line = next_line
-        if (not is_comment) and re.search(r"^(protected )?(def|lemma|theorem) (?!.*:=).*(where)?$",
-                                          line):
+        if ((not is_comment) and not _has_top_level_assign(line)
+                and re.search(r"^(protected )?(def|lemma|theorem) .*(where)?$", line)):
             # Calculate the number of spaces before the first non-space character in the next line
             stripped_next_line = next_line.lstrip()
             if not (next_line == '\n' or next_line.startswith("#") or stripped_next_line.startswith("--")):
