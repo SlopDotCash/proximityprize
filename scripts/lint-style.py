@@ -500,12 +500,25 @@ def regular_check(lines, path):
                     (" and " in line) or
                     (line[-2] == '.')):
                     errors += [(ERR_AUT, line_nr, path)]
-            if line == "-/\n":
+            close = line.find("-/")
+            if close != -1 and "/-" not in line[:close]:
                 if ((not "Copyright" in copy_lines) or
                     (not "Apache" in copy_lines) or
                     (not "Authors: " in copy_lines)):
                     errors += [(ERR_COP, copy_start_line_nr, path)]
                 copy_done = True
+                remainder = line[close + 2:].strip()
+                if remainder.startswith("/-!"):
+                    break
+                if remainder and not remainder.startswith("--"):
+                    words = remainder.split()
+                    while words and words[0] in ("public", "meta"):
+                        words = words[1:]
+                    if words and words[0] not in (
+                            "import", "#align_import", "module"):
+                        errors += [(ERR_MOD, line_nr, path)]
+                        break
+                continue
             continue
         if copy_done and line == "\n":
             continue
