@@ -65,7 +65,8 @@ DOC_WORD_RE = re.compile(r"[^\W\d_][\w-]+")
 
 
 def _doc_words(doc: str) -> set[str]:
-    return {w.lower() for w in DOC_WORD_RE.findall(doc) if len(w) >= 4}
+    return {w.lower() for w in DOC_WORD_RE.findall(doc.replace("_", " "))
+            if len(w) >= 4}
 
 
 def _file_link(fpath: str, line: object) -> str:
