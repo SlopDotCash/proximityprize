@@ -1,5 +1,11 @@
 """Exact tests for low graded degree in vertical-quarter.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: vertical_quarter.py")
+
+
 from fractions import Fraction as F
 
 if __package__:
