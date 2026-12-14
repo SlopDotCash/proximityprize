@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-13 · Changing the quotient mask cannot always rescue a lift
+
+For [one BLS choice of translations](mca-quotient-choice.md), even
+replacing all source polynomials within the quotient family forces
+global target rows in every other admissible characteristic. Merely
+changing the locator mask to one outside the retained palette does
+not bypass the restriction. Competing polynomials outside this
+family with dispersed hit sets are still possible in principle.
+
 ## 2026-12-13 · A wider cap need not help both signed comparisons
 
 At 729,550,000 agreements the direct signed comparison for index

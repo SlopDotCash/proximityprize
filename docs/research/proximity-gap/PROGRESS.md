@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Replacing the BLS source approximants.**
+At 520,091,245 errors the [characteristic obstruction](mca-quotient-choice.md)
+survives arbitrary choices of quotient polynomials on all labels.
+Two lattice certificates force every candidate into the tree family.
+For the 1116 designated labels, a different polynomial with enough
+hits must miss at least 196,608 sites in every selection of 127
+ordinary fibres and Z. The unrestricted case remains open.
+
 **2026-12-13 · Reserving the remaining derivative index.**
 At length $2^{30}$ and half rate the [three-unit reservation](mca-reserved-degree.md)
 raises the written MCA first-failure floor to **344,191,825** errors
