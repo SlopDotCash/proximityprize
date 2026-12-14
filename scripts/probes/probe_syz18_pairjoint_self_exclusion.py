@@ -62,6 +62,12 @@ the blanket over-budget => self-exclusion conclusion.  This is a diagnostic test
 --------------------------------------------------------------------------------
 """
 from __future__ import annotations
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz18_pairjoint_self_exclusion.py")
+
 import itertools, sys, json, time
 from typing import List, Tuple
 
