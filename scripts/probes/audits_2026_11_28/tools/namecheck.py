@@ -8,9 +8,15 @@ Declaration roots are resolved from this checkout (.lake/packages) and the
 user's elan toolchains (override with NAMECHECK_ROOTS, os.pathsep-separated);
 the declaration-name cache lives in the system temp directory, keyed to the
 resolved roots and which of them exist (override with NAMECHECK_CACHE)."""
-import glob, hashlib, os, re, sys, subprocess, tempfile
+import glob, hashlib, os, re, sys, tempfile
 if not 2 <= len(sys.argv) <= 3:
     sys.exit("usage: namecheck.py FILE [ARKLIB_DIR]")
+try:
+    with open(sys.argv[1], encoding="utf-8") as source:
+        src = source.read()
+except (OSError, UnicodeError) as error:
+    sys.exit(f"namecheck: cannot read {sys.argv[1]}: {error}")
+
 _repo = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                      "..", "..", "..", ".."))
 _named_roots = []
@@ -34,8 +40,9 @@ else:
 # legitimately be absent and stay optional.
 _missing_named = [r for r in _named_roots if not os.path.isdir(r)]
 if _missing_named:
-    sys.exit("namecheck: named declaration root is not a directory: "
-                      + ", ".join(_missing_named))
+    reason = "no declaration roots found; " if len(_missing_named) == len(roots) else ""
+    sys.exit(f"namecheck: {reason}named declaration root is not a directory: "
+             + ", ".join(_missing_named))
 _existing = [r for r in roots if os.path.isdir(r)]
 _key = hashlib.sha256("\n".join(
     f"{r}\t{os.path.isdir(r)}\t{os.path.getmtime(r) if os.path.isdir(r) else ''}"
@@ -47,7 +54,7 @@ def _cache_usable(path):
     # authoritative empty name set: reading it reports every identifier
     # as missing. Rebuild instead.
     try:
-        return os.path.getsize(path) > 0
+        return os.path.isfile(path) and os.path.getsize(path) > 0
     except OSError:
         return False
 if not _cache_usable(cache):
@@ -78,12 +85,29 @@ if not _cache_usable(cache):
                     pass
     # Write through a sibling temp file and rename, so a concurrent run
     # never reads a half-written cache.
-    _tmp_cache = cache + f".tmp{os.getpid()}"
-    with open(_tmp_cache, 'w') as _fh:
-        _fh.write('\n'.join(sorted(names)))
-    os.replace(_tmp_cache, cache)
-names = set(open(cache).read().split('\n'))
-src = open(sys.argv[1]).read()
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=os.path.dirname(os.path.abspath(cache)),
+            prefix=".namecheck-", delete=False,
+        ) as tmp:
+            tmp_path = tmp.name
+            tmp.write('\n'.join(sorted(names)))
+        os.replace(tmp_path, cache)
+        tmp_path = None
+    except OSError as error:
+        sys.exit(f"namecheck: cannot write cache {cache}: {error}")
+    finally:
+        if tmp_path is not None:
+            try:
+                os.unlink(tmp_path)
+            except FileNotFoundError:
+                pass
+try:
+    with open(cache, encoding="utf-8") as cached:
+        names = set(cached.read().splitlines())
+except (OSError, UnicodeError) as error:
+    sys.exit(f"namecheck: cannot read cache {cache}: {error}")
 # strip comments roughly
 src_nc = re.sub(r'/-.*?-/', '', src, flags=re.S)
 src_nc = re.sub(r'--[^\n]*', '', src_nc)
