@@ -19,7 +19,7 @@ if os.environ.get("NAMECHECK_ROOTS"):
     _named_roots = list(roots)
 else:
     roots = [os.path.join(_repo, ".lake", "packages", "mathlib", "Mathlib"),
-    os.path.join(_repo, ".lake", "packages", "batteries", "Batteries")]
+             os.path.join(_repo, ".lake", "packages", "batteries", "Batteries")]
     for _tc in sorted(glob.glob(os.path.expanduser(
             os.path.join("~", ".elan", "toolchains", "*", "src", "lean")))):
         roots += [os.path.join(_tc, d) for d in ("Init", "Std", "Lean")]
@@ -36,7 +36,7 @@ _missing_named = [r for r in _named_roots if not os.path.isdir(r)]
 if _missing_named:
     sys.exit("namecheck: named declaration root is not a directory: "
                       + ", ".join(_missing_named))
-    _existing = [r for r in roots if os.path.isdir(r)]
+_existing = [r for r in roots if os.path.isdir(r)]
 _key = hashlib.sha256("\n".join(
     f"{r}\t{os.path.isdir(r)}\t{os.path.getmtime(r) if os.path.isdir(r) else ''}"
     for r in roots).encode()).hexdigest()[:16]
