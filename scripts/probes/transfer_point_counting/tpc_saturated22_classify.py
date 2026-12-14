@@ -8,7 +8,7 @@ Usage: python3 tpc_saturated22_classify.py N p
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) < 3):
+if __name__ == "__main__" and (len(_sys.argv) != 3):
     _sys.exit("usage: tpc_saturated22_classify.py N P")
 
 import sys
