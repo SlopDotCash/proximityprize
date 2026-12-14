@@ -28,6 +28,7 @@ import argparse
 import json
 import math
 import re
+import unicodedata
 from collections import Counter, defaultdict
 from urllib.parse import quote
 from pathlib import Path
@@ -65,7 +66,13 @@ DOC_WORD_RE = re.compile(r"[^\W\d_][\w-]+")
 
 
 def _doc_words(doc: str) -> set[str]:
-    return {w.lower() for w in DOC_WORD_RE.findall(doc) if len(w) >= 4}
+    normalized = (
+        unicodedata.normalize("NFC", doc)
+        .casefold()
+        .replace("-", " ")
+        .replace("_", " ")
+    )
+    return {w for w in DOC_WORD_RE.findall(normalized) if len(w) >= 4}
 
 
 def _file_link(fpath: str, line: object) -> str:
@@ -98,7 +105,9 @@ def _code_span(text: str) -> str:
     text = text.replace("\r", "\\r").replace("\n", "\\n")
     longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
     fence = "`" * (longest + 1)
-    pad = " " if text.startswith("`") or text.endswith("`") else ""
+    pad = " " if (text.startswith("`") or text.endswith("`")
+                  or (text.startswith(" ") and text.endswith(" ")
+                      and text.strip())) else ""
     return f"{fence}{pad}{text}{pad}{fence}"
 
 
@@ -330,6 +339,12 @@ def _validate_catalog(data: object) -> None:
             f"malformed declaration catalog: {problem}; "
             "regenerate it with extract_declarations.py")
 
+    def check_text(value: str, where: str) -> None:
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError:
+            fail(f"{where} is not valid UTF-8 text")
+
     if not isinstance(data, dict):
         fail("top level is not a JSON object")
     files = data.get("files")
@@ -339,6 +354,7 @@ def _validate_catalog(data: object) -> None:
     if not isinstance(stats, dict):
         fail("missing `stats` object")
     for root, root_stats in stats.items():
+        check_text(root, f"stats root {root!r}")
         if not isinstance(root_stats, dict) or not all(
             isinstance(root_stats.get(field), int)
             and not isinstance(root_stats.get(field), bool)
@@ -347,6 +363,7 @@ def _validate_catalog(data: object) -> None:
         ):
             fail(f"stats for {root!r} lack file/declaration counts")
     for fpath, entry in files.items():
+        check_text(fpath, f"file path {fpath!r}")
         if not isinstance(entry, dict) or not isinstance(
             entry.get("declarations"), list
         ):
@@ -359,6 +376,8 @@ def _validate_catalog(data: object) -> None:
                 decl.get("line"), bool
             ) or decl.get("line") < 1:
                 fail(f"declaration in {fpath!r} lacks catalog fields")
+            for field in ("short_name", "name", "kind", "namespace", "doc"):
+                check_text(decl[field], f"declaration {field} in {fpath!r}")
 
 def build_report(
     data: dict,
@@ -402,7 +421,8 @@ def _min_group_arg(value: str) -> int:
 
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
-    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0], allow_abbrev=False)
     p.add_argument("--in", dest="inp", type=Path, default=DEFAULT_DECLARATIONS_JSON,
                    help="Catalog JSON from extract_declarations.py "
                         "(default: docs/kb/_generated/declarations.json)")
