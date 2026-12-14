@@ -72,7 +72,7 @@ if __name__ == "__main__":
             raise ValueError
         if any(lo < 1 or lo > hi or st < 1 for lo, hi, st in specs):
             raise ValueError
-    except ValueError:
+    except (ValueError, OverflowError):
         sys.exit("usage: fo_mca_opt.py LOGB SPEC1 SPEC2 SPEC3 SPEC4")
     for i, (den, k) in enumerate(RATES):
         lo, hi, st = specs[i]

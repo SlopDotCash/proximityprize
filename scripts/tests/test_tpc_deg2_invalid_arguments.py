@@ -21,7 +21,7 @@ class TestTpcDeg2InvalidArguments(unittest.TestCase):
         self.assertIn("usage:", result.stderr, f"args={args}")
 
     def test_invalid_arguments_refused(self):
-        for args in [('x',), ('8', 'x'), ('8', '17', 'x'), (), ('12',), ('6',), ('20',), ('9',), ('0',), ('-8',)]:
+        for args in [('8', '17', '7'), ('8', '1'), ('x',), ('8', 'x'), ('8', '17', 'x'), (), ('12',), ('6',), ('20',), ('9',), ('0',), ('-8',)]:
             with self.subTest(args=args):
                 self.assert_refused(*args)
 

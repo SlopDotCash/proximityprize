@@ -153,7 +153,10 @@ def build():
 def main():
     import argparse
 
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser = argparse.ArgumentParser(
+        description="Check the m=10 three-line construction with a sampled GS census.",
+        allow_abbrev=False,
+    )
     parser.add_argument(
         "--full", action="store_true",
         help="run the complete 641-gamma GS census instead of the sampled check")

@@ -75,6 +75,9 @@ if __name__ == '__main__':
         ps = [int(x) for x in sys.argv[3:]]
     except ValueError:
         sys.exit("usage: census_small_p.py N D P [P...]")
+    if (N < 2 or N & (N - 1) or d < 1
+            or any((p - 1) % N or not is_prime(p) for p in ps)):
+        sys.exit("usage: census_small_p.py N D P [P...]")
     for p in ps:
         tot, c0, ram, cases = run(N, d, p)
         print(f'(N,d,p)=({N},{d},{p}): dihedral classes {tot}, char-0 {c0}, modp-only {tot - c0};'

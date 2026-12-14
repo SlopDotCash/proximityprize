@@ -163,6 +163,33 @@ The cross-check `python3 cmp16.py` requires `./penc` for a full run.
 Use `python3 cmp16.py --help` to check its invocation without launching the enumerator.
 Abbreviated help flags such as `--he` are rejected.
 
+Use the exact number of positional arguments shown by each probe. For
+example, `transfer_norms/scan16.py LO HI DEGREES OUTNAME` takes a
+comma-separated list of distinct degrees from 2 through 5. Both this scan
+and `transfer_norms/verify_lemmas.py` read `char0_pencils16.json` from the
+working directory. Use `verify_lemmas.py --help` without the data file.
+
+From the repository root, try these small runs.
+
+```bash
+python3 scripts/probes/fourth_order_lists/order2_search.py 2 246 common 10
+python3 scripts/probes/transfer_point_counting/tpc_deg2.py 8 17
+python3 scripts/probes/transfer_wall_referee/census_small_p.py 8 2 17
+python3 scripts/probes/probe_fsmf_predecessor_m10_threeline.py --help
+```
+
+The order-2 search accepts `common` and `tiered` modes. For the two
+finite-field examples, supply a power of two N and primes congruent to
+1 modulo N. The m=10 probe samples by default. Pass `--full` to run the
+complete census.
+
+Under `scripts/probes/audits_2026_11_28/`, both `ctx.py` tools take a regular
+expression, a nonnegative context width and optional file paths.
+Run `python3 l16/closure16.py ROOT START [START...]` with the repository
+root and at least one existing dotted Lean module name. The scanner follows
+local ArkLib imports including `import all`. Its text matches are a review
+aid. Use Lean to check actual theorem dependencies.
+
 ## Research evidence retention
 
 Research evidence lives in `scripts/probes/` and `docs/research/`. The root

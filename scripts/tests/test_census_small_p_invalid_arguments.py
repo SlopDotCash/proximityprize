@@ -21,7 +21,7 @@ class TestCensusSmallPInvalidArguments(unittest.TestCase):
         self.assertIn("usage:", result.stderr, f"args={args}")
 
     def test_invalid_arguments_refused(self):
-        for args in [('x', '3', '17'), ('16', 'x', '17'), ('16', '3', 'x'), ('16', '3', '17', 'x'), ()]:
+        for args in [('8', '2', '17', '7'), ('8', '2', '9'), ('8', '0', '17'), ('x', '3', '17'), ('16', 'x', '17'), ('16', '3', 'x'), ('16', '3', '17', 'x'), ()]:
             with self.subTest(args=args):
                 self.assert_refused(*args)
 

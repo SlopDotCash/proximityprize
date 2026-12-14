@@ -34,7 +34,7 @@ if __name__ == "__main__":
         try:
             with open(sys.argv[3]) as fh:
                 lines = fh.readlines()
-        except OSError:
+        except (OSError, UnicodeError):
             sys.exit("usage: symmetry.py N MASKA MASKB MASKC | N --file RAW")
         for ln in lines:
             if ln.startswith("#") or not ln.strip():
