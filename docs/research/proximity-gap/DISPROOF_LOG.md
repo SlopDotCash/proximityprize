@@ -24,6 +24,15 @@ $(q,w,d)=(1,10,26)$ also fails with normalized floor $-1049$.
 gives floor 705. At weight twelve, allowing grade increment ten
 requires including retained degree 22 in the moment calculation.
 
+## 2026-12-13 · Prescribing a sign-preserving pole before sampling
+
+Every individual edge has positive probability under exact
+marginals. Thus a fixed pole must already preserve every
+parent sign. At zero, one square and one nonsquare on the row
+side contradict this for any nonzero column. A two-edge
+conflict also has positive probability under the two-by-two
+law. See the [selection order](paley-pole-spectrum.md#why-fixing-the-poles-first-can-fail).
+
 ## 2026-12-13 · A marked bound cannot replace a whole-grid sum
 
 In the [signed determinant](mca-shared-price.md#2-the-signed-comparisons),

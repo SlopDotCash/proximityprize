@@ -1109,6 +1109,7 @@ import ArkLib.Research.ProximityGap.Frontier.PaleyPencilVariance
 import ArkLib.Research.ProximityGap.Frontier.PaleyPencilVertices
 import ArkLib.Research.ProximityGap.Frontier.PaleyPoleMarginals
 import ArkLib.Research.ProximityGap.Frontier.PaleyPolePacking
+import ArkLib.Research.ProximityGap.Frontier.PaleyPoleSpectrum
 import ArkLib.Research.ProximityGap.Frontier.PaleyPopular
 import ArkLib.Research.ProximityGap.Frontier.PaleyPosterior
 import ArkLib.Research.ProximityGap.Frontier.PaleyPowerLists

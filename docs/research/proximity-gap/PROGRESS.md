@@ -1,5 +1,18 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Isolating quadratic bias at two selected poles.**
+For arbitrary disjoint polynomial-size parents, the
+[two-pole comparison](paley-pole-spectrum.md) retains exact
+joint marginals and all selected edge signs. For independent
+products in two distinct inverted charts, every projectivity
+moving the pair of zero and infinity gives a power-small
+relative error from uniformity. Dilations and scaled inversions
+keep an explicit power of the quadratic bias. The written proof
+also treats a single chart above $p^{1/5+\gamma}$.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyPoleSpectrum.lean)
+checks the character budget and product comparison identities.
+The identity comparison still needs an upper bound.
+
 **2026-12-13 · Exact hit sets can force the characteristic.**
 At the BLS half-rate ceiling an [exact construction](mca-exact-supports.md)
 gives B+1 nonjoint supports of 553,650,579 hits each. Every site belongs
