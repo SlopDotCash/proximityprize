@@ -22,7 +22,7 @@ class TestP1mcahalfCtxInvalidArguments(unittest.TestCase):
         self.assertIn("usage:", result.stderr, f"args={args}")
 
     def test_invalid_arguments_refused(self):
-        for args in [('x', 'wide'), ('x', '1.5'), ()]:
+        for args in [('x', 'wide'), ('x', '1.5'), (), ('[', '2'), ('import', '-5')]:
             with self.subTest(args=args):
                 self.assert_refused(*args)
 

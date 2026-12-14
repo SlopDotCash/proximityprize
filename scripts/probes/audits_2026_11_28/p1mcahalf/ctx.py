@@ -6,10 +6,15 @@ if len(_sys.argv) < 3:
 
 import sys, re, os
 # usage: ctx.py PATTERN WIDTH FILE...
-pat = re.compile(sys.argv[1])
+try:
+    pat = re.compile(sys.argv[1])
+except re.error:
+    _sys.exit("usage: ctx.py PATTERN WIDTH [FILE...]")
 try:
     w = int(sys.argv[2])
 except ValueError:
+    _sys.exit("usage: ctx.py PATTERN WIDTH [FILE...]")
+if w < 0:
     _sys.exit("usage: ctx.py PATTERN WIDTH [FILE...]")
 for f in sys.argv[3:]:
     if os.path.isdir(f):
