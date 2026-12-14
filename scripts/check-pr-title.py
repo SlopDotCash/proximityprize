@@ -84,7 +84,9 @@ def escape(message: str) -> str:
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --str/--st must not be silently accepted as
+    # --strict, or a typo'd flag changes the exit code unnoticed.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("title", nargs="?", default=os.environ.get("PR_TITLE", ""))
     parser.add_argument("--strict", action="store_true", help="Exit with 1 for an invalid format.")
     options = parser.parse_args(argv[1:])
