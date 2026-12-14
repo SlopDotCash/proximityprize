@@ -59,10 +59,10 @@ def mathcollab_imports(text):
     found = []
     for header in IMPORT_RE.finditer(text):
         cursor = header.end()
-        if "\n" in header.group(0) and text[cursor:cursor + 1] == "\n":
+        if "\n" in header.group(0) and text[cursor:].startswith(("\n", "\r\n")):
             continue  # blank line: the import continuation already ended
         while cursor < len(text):
-            while cursor < len(text) and text[cursor] in " \t":
+            while cursor < len(text) and text[cursor] in " \t\r":
                 cursor += 1
             if cursor < len(text) and text[cursor] == "\n":
                 # Continuation line: blank lines and command keywords end
