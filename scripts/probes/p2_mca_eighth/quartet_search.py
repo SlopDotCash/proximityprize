@@ -149,7 +149,8 @@ def load_classes(files, n, m, tmin):
         stats = d.get("stats") if isinstance(d, dict) else None
         if (not isinstance(d, dict) or d.get("n") != n
                 or type(d.get("tmin")) is not int or d["tmin"] > tmin
-                or m not in d.get("degrees", [])
+                or not isinstance(d.get("degrees"), list)
+                or m not in d["degrees"]
                 or not isinstance(stats, dict) or stats.get("extended") != 0
                 or not isinstance(d.get("classes"), list)):
             sys.exit(f"{fn}: not a complete mu_{n} census at degree {m} with "
@@ -159,7 +160,17 @@ def load_classes(files, n, m, tmin):
         if shard:
             shards.setdefault(fn[:shard.start()], set()).add(
                 (int(shard.group(1)), int(shard.group(2))))
-        for fib, mm, c in d["classes"]:
+        for entry in d["classes"]:
+            # A parseable census can still hold entries that are not
+            # [fibres, m, c] triples or whose recorded sizes are not
+            # integers; refuse those cleanly instead of tracebacking on
+            # the unpack or the size comparison below.
+            if not isinstance(entry, (list, tuple)) or len(entry) != 3:
+                sys.exit(f"{fn}: census class entries must be [fibres, m, c] triples")
+            fib, mm, c = entry
+            if type(mm) is not int or type(c) is not int:
+                sys.exit(f"{fn}: census class recorded (m, c) must be integers, "
+                         f"got ({mm!r}, {c!r})")
             # Recompute the fibre sizes instead of trusting the recorded
             # (mm, c): a mis-recorded c silently drops or admits a class.
             if (not isinstance(fib, list) or len(fib) != 3
