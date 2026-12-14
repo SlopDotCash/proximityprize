@@ -34,6 +34,32 @@ def _attributes(attrs):
     return result
 
 
+def _stylesheet_applies_on_screen(attributes):
+    rel = (attributes.get("rel") or "").lower().split()
+    if "stylesheet" not in rel or "alternate" in rel:
+        return False
+    if "disabled" in attributes:
+        return False
+    media = attributes.get("media")
+    if media is None or not media.strip():
+        return True
+    for query in media.lower().split(","):
+        query = query.strip()
+        if query.startswith("("):
+            return True
+        tokens = query.split()
+        if not tokens:
+            continue
+        negated = tokens[0] == "not"
+        if tokens[0] in ("only", "not"):
+            tokens = tokens[1:]
+        if not tokens:
+            continue
+        if (tokens[0] in ("all", "screen")) != negated:
+            return True
+    return False
+
+
 class _InsertionPoints(HTMLParser):
     """Locate the real </head> and <body ...> tags, and detect an
     already-injected nav / stylesheet link.
@@ -109,7 +135,7 @@ class _InsertionPoints(HTMLParser):
             self.has_nav = True
         if (tag == "link"
                 and attributes.get("href") == self._css_href
-                and "stylesheet" in (attributes.get("rel") or "").lower().split()):
+                and _stylesheet_applies_on_screen(attributes)):
             self.has_css = True
         if tag == "body" and self.body_open_end is None:
             self.body_open_end = self._offset() + len(self.get_starttag_text())
