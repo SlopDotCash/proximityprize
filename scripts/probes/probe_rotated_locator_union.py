@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Verify the quarter- and eighth-rate list witnesses on both named primes."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_rotated_locator_union.py")
+
+
 from collections import Counter
 from itertools import combinations
 from pathlib import Path
