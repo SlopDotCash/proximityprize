@@ -59,4 +59,4 @@ univariate multiplicity codes and refines the proximity-gap analysis of `GG25` f
 ## Source Access
 
 - Source metadata: [`../sources/LXYYZ26/metadata.yml`](../sources/LXYYZ26/metadata.yml)
-- Public reference: [`blueprint/src/references.bib`](../../../blueprint/src/references.bib)
+- Public reference: [`website/blueprint/src/references.bib`](../../../website/blueprint/src/references.bib)
