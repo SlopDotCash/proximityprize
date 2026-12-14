@@ -66,7 +66,12 @@ DOC_WORD_RE = re.compile(r"[^\W\d_][\w-]+")
 
 
 def _doc_words(doc: str) -> set[str]:
-    normalized = unicodedata.normalize("NFC", doc).casefold().replace("-", " ")
+    normalized = (
+        unicodedata.normalize("NFC", doc)
+        .casefold()
+        .replace("-", " ")
+        .replace("_", " ")
+    )
     return {w for w in DOC_WORD_RE.findall(normalized) if len(w) >= 4}
 
 
