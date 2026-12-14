@@ -165,7 +165,7 @@ echo "# Checking PLONK, universe rules and interpreter clients"
 ./scripts/lake-locked.sh exe universe-rule
 client_count=0
 while IFS= read -r -d '' client; do
-  if grep -Eq '^def main([[:space:]]|:|$)' "$client"; then
+  if grep -Eq '^([[:space:]]*((public|protected|unsafe|noncomputable|meta|partial|scoped|local)[[:space:]]+)*def[[:space:]]+main([[:space:]]|:|$))' "$client"; then
     client_count=$((client_count + 1))
     echo "Running $client"
     lake env lean --run "$client"
