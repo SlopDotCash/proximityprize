@@ -378,7 +378,7 @@ def nonterminal_simp_check(lines, path):
             # Calculate the number of spaces before the first non-space character in the next line
             stripped_next_line = next_line.lstrip()
 
-            if not (next_line == '\n' or next_line.startswith("#") or stripped_next_line.startswith("--") or any(f in next_line for f in flexible_tactics)):
+            if not (next_line == '\n' or next_line.startswith("#") or stripped_next_line.startswith("--") or re.search(r"(?<![\w'])(?:" + "|".join(flexible_tactics) + r")(?![\w'])", next_line)):
                 num_next_spaces = len(next_line) - len(stripped_next_line)
                 # Check if the number of leading spaces is the same
                 if num_spaces == num_next_spaces:
