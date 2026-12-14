@@ -44,6 +44,8 @@ def best_m(k, m, B, Mw=None, mustep=None):
         for mu in range(M+1, tmax+1, ms):
             A = feas_A(k, m, M, mu, ar, B)
             if A is not None and (best is None or A < best[0]): best = (A, M, mu)
+    if best is None:
+        return None
     # local refinement in (M, mu)
     A, M, mu = best
     improved = True

@@ -25,7 +25,8 @@ class TestFoMcaBigInvalidArguments(unittest.TestCase):
                      ('7', '2', 'x'), ('7', '2', ''), ('7', '2', '0'),
                      ('7', '2', '-5'), ('-1', '2', '10'), ('99999', '2', '10'),
                      ('9' * 5000, '2', '10'), ('7', '2'), (),
-                     ('7', '2', '10', 'extra')]:
+                     ('7', '2', '10', 'extra'), ('7', '2147483648', '10'),
+                     ('0', '2', '10')]:
             with self.subTest(args=args):
                 self.assert_refused(*args)
 
