@@ -52,10 +52,17 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 343,741,825 | 520,093,677 | 520,093,638 |
+| 1/2 | 344,191,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,098,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,506,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 859,957,825 | 1,000,341,505 | 1,000,341,505 |
+
+At half rate [reserving three units of derivative index](mca-reserved-degree.md)
+adds 450,000 safe errors on all injective grids. The proof uses
+different auxiliary sections for three separate degree tests and
+a fourth weight interval for fifth powers of the first derivative.
+Lean checks the budget comparison and the net dimensions with the
+calculated ranks as inputs. The geometric argument remains written.
 
 The [shared degree charge](mca-shared-price.md) adds 1,250,500 safe
 errors beyond the revised local spaces at half rate on every injective grid. The large factors and

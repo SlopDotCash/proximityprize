@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Reserving the remaining derivative index.**
+At length $2^{30}$ and half rate the [three-unit reservation](mca-reserved-degree.md)
+raises the written MCA first-failure floor to **344,191,825** errors
+for all injective grids over primes at least the BLS scalar prime
+and every positive width. If a third-order factor survives, the
+other factors spend at most 52 of the 55 index units. Lean checks
+the two budgets and net dimensions given the rank inputs.
+The interpolation and geometric application remain written.
+
 **2026-12-13 · Exact hit sets can force the characteristic.**
 At the BLS half-rate ceiling an [exact construction](mca-exact-supports.md)
 gives B+1 nonjoint supports of 553,650,579 hits each. Every site belongs
