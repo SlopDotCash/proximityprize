@@ -32,7 +32,8 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from lean_lexer import ID_REST
+from forbidden_tokens import canonical_name
+from lean_lexer import COMP, ID_REST
 
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 DEFAULT_MANIFEST = Path(__file__).resolve().parent / "proximity_prize_cleanroom_targets.txt"
@@ -134,8 +135,11 @@ def missing_local_modules(entries: list[Entry], root: Path = REPO_ROOT) -> list[
     """Catch moved repository modules before a dry run claims a valid manifest."""
     failures: list[str] = []
     for module in sorted({entry.module for entry in entries if entry.status == "active"}):
-        parts = module.split(".")
-        if parts[0] in {"ArkLib", "Research"}:
+        parts = [part[1:-1] if part.startswith("«") and part.endswith("»")
+                 else part
+                 for part in re.findall(r"«[^»]*»|[^.]+",
+                                        _canonical_name(module))]
+        if parts and parts[0] in {"ArkLib", "Research"}:
             source = root.joinpath(*parts).with_suffix(".lean")
             if not source.is_file():
                 failures.append(f"active module {module}: source file does not exist")
@@ -159,23 +163,45 @@ def run_lean(src: str, timeout: int) -> tuple[int, str]:
         tmp.unlink(missing_ok=True)
 
 
+def _canonical_name(name: str) -> str:
+    return canonical_name(name).removeprefix("_root_.")
+
+
+def _name_regex(name: str) -> str:
+    """Regex for `name` that matches each component with or without guillemets.
+
+    `_canonical_name` drops redundant guillemets, but Lean prints a keyword
+    component quoted (`Ns.«sorry»`, `«with»`), so the canonical spelling alone
+    would not match the printed name.
+    """
+    parts = []
+    for component in re.findall(COMP, _canonical_name(name)):
+        escaped = re.escape(component)
+        parts.append(escaped if component.startswith("«")
+                     else f"(?:«{escaped}»|{escaped})")
+    return r"\.".join(parts)
+
+
 def parse_axioms(output: str) -> dict[str, set[str]]:
     reported: dict[str, set[str]] = {}
     for match in DEP_RE.finditer(output):
-        axioms = split_axiom_list(match.group(2))
+        axioms = {_canonical_name(axiom)
+                  for axiom in split_axiom_list(match.group(2))}
         # Retain every observed dependency when imported diagnostics repeat a
         # report; a clean line must not overwrite a forbidden dependency.
-        reported.setdefault(match.group(1), set()).update(axioms)
+        reported.setdefault(_canonical_name(match.group(1)), set()).update(axioms)
     for match in NODEP_RE.finditer(output):
-        reported.setdefault(match.group(1), set())
+        reported.setdefault(_canonical_name(match.group(1)), set())
     return reported
 
 
-def quoted_text_mask(text: str) -> str:
+def quoted_text_mask(text: str, keep_identifiers: bool = False) -> str:
     """Blank quoted identifier and string contents, preserving character offsets.
 
     Lean prints strings, character literals and guillemet identifiers in signatures.
     Their contents do not carry binder delimiters; identifier primes remain live.
+    With `keep_identifiers`, guillemet identifiers are kept so they can be matched
+    as names; string and character literals are still blanked.
     """
     chars = list(text)
     index = 0
@@ -184,6 +210,8 @@ def quoted_text_mask(text: str) -> str:
         if text[index] == "«":
             end = text.find("»", index + 1)
             index = len(text) if end < 0 else end + 1
+            if keep_identifiers:
+                continue
         elif text[index] == "'" and (
             index == 0 or not (text[index - 1].isalnum() or text[index - 1] in "_'")
         ):
@@ -519,12 +547,13 @@ def token_pattern(token: str) -> re.Pattern[str]:
     The probe prints full names and the manifest pins the intended constants.
     A dot is part of a name: neither `Other.P` nor `P.Other` certifies `P`.
     """
-    return re.compile(rf"(?<![.{ID_REST}]){re.escape(token)}(?![.{ID_REST}])")
+    return re.compile(
+        rf"(?<![.«{ID_REST}]){_name_regex(token)}(?![.»{ID_REST}])")
 
 
 def check_signature(entry: Entry, output: str) -> list[str]:
     pattern = re.compile(
-        rf"(?m)^{re.escape(entry.decl)}(?![.{ID_REST}])\s*(.*?)"
+        rf"(?m)^{_name_regex(entry.decl)}(?![.{ID_REST}])\s*(.*?)"
         # The report terminating the signature may itself be wrapped
         # (and a primed name prints as `'foo''`), so allow arbitrary
         # whitespace before `depends` / `does not`.
@@ -540,11 +569,13 @@ def check_signature(entry: Entry, output: str) -> list[str]:
     if boundary is None:
         return [f"{entry.decl}: no declaration result type found in #check signature"]
     live_signature = quoted_text_mask(signature)
+    # Same offsets as `live_signature`, but guillemet names stay matchable.
+    name_signature = quoted_text_mask(signature, keep_identifiers=True)
     live_result = live_signature[boundary:]
     conclusion_match = next(
         (
             found
-            for found in token_pattern(entry.conclusion).finditer(live_signature, boundary)
+            for found in token_pattern(entry.conclusion).finditer(name_signature, boundary)
             if in_conclusion_position(live_result, found.start() - boundary)
         ),
         None,
@@ -555,14 +586,13 @@ def check_signature(entry: Entry, output: str) -> list[str]:
             "conclusion position of the result type"
         ]
 
-    prefix = live_signature[:boundary]
     before_predicate = live_signature[:conclusion_match.start()]
     failures: list[str] = []
     if false_hypothesis(live_signature, boundary, conclusion_match.start()):
         failures.append(
             f"{entry.decl}: conclusion follows from a False hypothesis"
         )
-    if token_pattern(entry.conclusion).search(prefix):
+    if token_pattern(entry.conclusion).search(name_signature[:boundary]):
         failures.append(
             f"{entry.decl}: conclusion token {entry.conclusion!r} appears in hypotheses"
         )
@@ -576,7 +606,7 @@ def check_signature(entry: Entry, output: str) -> list[str]:
             )
 
     for token in entry.extra_forbidden:
-        if token_pattern(token).search(before_predicate):
+        if token_pattern(token).search(name_signature[:conclusion_match.start()]):
             failures.append(f"{entry.decl}: forbidden manifest token {token!r} in hypotheses")
     return failures
 
@@ -641,10 +671,10 @@ def main() -> int:
     reported = parse_axioms(output)
     failures: list[str] = []
     for entry in active:
-        if entry.decl not in reported:
+        if _canonical_name(entry.decl) not in reported:
             failures.append(f"{entry.decl}: no axiom report produced")
         else:
-            extra_axioms = reported[entry.decl] - ALLOWED_AXIOMS
+            extra_axioms = reported[_canonical_name(entry.decl)] - ALLOWED_AXIOMS
             if extra_axioms:
                 failures.append(f"{entry.decl}: forbidden axioms {sorted(extra_axioms)}")
         failures.extend(check_signature(entry, output))
@@ -655,7 +685,7 @@ def main() -> int:
         return 1
 
     for entry in active:
-        axioms = sorted(reported.get(entry.decl, set())) or ["<none>"]
+        axioms = sorted(reported.get(_canonical_name(entry.decl), set())) or ["<none>"]
         print(f"OK {entry.decl}: axioms={axioms}, conclusion={entry.conclusion}")
     if pending:
         print(f"clean-room audit: skipped {len(pending)} pending future target(s)")
