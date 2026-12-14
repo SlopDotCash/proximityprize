@@ -11,7 +11,7 @@ the best words are re-verified modulo P1 by the caller if needed.
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) < 5):
+if __name__ == "__main__" and (len(_sys.argv) != 5):
     _sys.exit("usage: closure_search.py S K R TRIALS")
 
 import random, sys

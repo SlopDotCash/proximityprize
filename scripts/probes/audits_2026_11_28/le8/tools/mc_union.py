@@ -5,7 +5,7 @@ from a 7-node top / 8-block decomposition). Independent of the repository's C++ 
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) < 3):
+if __name__ == "__main__" and (len(_sys.argv) != 3):
     _sys.exit("usage: mc_union.py WHICH NS")
 
 import sys, time

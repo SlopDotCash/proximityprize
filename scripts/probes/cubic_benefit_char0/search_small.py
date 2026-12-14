@@ -23,7 +23,7 @@ and the list of extremal configurations up to symmetry.
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) < 2):
+if __name__ == "__main__" and (len(_sys.argv) != 2):
     _sys.exit("usage: search_small.py N")
 
 import sys, itertools, json, time
