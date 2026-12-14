@@ -1,5 +1,11 @@
 """Exact certificate for vertical-half.md, including the adjacent Linear test."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: vertical_half.py")
+
+
 from copy import copy
 from fractions import Fraction as F
 from functools import cache
