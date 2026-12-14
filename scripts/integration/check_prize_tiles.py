@@ -26,6 +26,9 @@ from itertools import combinations
 from math import comb
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import lean_lexer  # noqa: E402
+
 HEADS = {
     768: "68a9cdeb72795002b39968f0247c51170da4edac",
     769: "5076f4f44b0f2b5243ec4e39eeef26d7ead61bd3",
@@ -80,10 +83,17 @@ def read_source(repo: Path, pr: int, stem: str) -> str:
     return result.stdout
 
 
+def _live(text: str) -> str:
+    live, exhausted = lean_lexer.live_text(text)
+    if exhausted:
+        raise ValueError("Cannot lex pinned source unambiguously")
+    return live
+
+
 def definition(text: str, name: str) -> str:
     """Extract a single unindented definition in the pinned sources."""
     pattern = rf"^(?:def|abbrev) {re.escape(name)}\b[^\n]*?(?:\s*:=|(?=\n +\|))([^\n]*(?:\n +[^\n]*)*)"
-    match = re.search(pattern, text, re.MULTILINE)
+    match = re.search(pattern, _live(text), re.MULTILINE)
     if not match:
         raise ValueError(f"Missing definition {name}")
     return match[1].strip()
@@ -91,6 +101,7 @@ def definition(text: str, name: str) -> str:
 
 def parse_table(text: str, kind: str) -> tuple[list[Tile], int]:
     """The Np table uses only its m=1 branch. Ng has no layer condition."""
+    text = _live(text)
     name = f"p30R3{kind}Tiles"
     table = re.search(
         rf"^def {name} : List \w+ := \[\n(.*?)^\]", text, re.MULTILINE | re.DOTALL
@@ -190,6 +201,7 @@ def mixed_volume(*caps: Cap) -> int:
 
 def lift_scale(text: str) -> int:
     """Read the main and both singular lifts, rejecting a mismatched scale."""
+    text = _live(text)
     scales = []
     for name in ("g230BvpOutCost", "pureSingCostGen"):
         block = re.search(rf"^def {name}\b.*?(?=^\S|\Z)", text, re.MULTILINE | re.DOTALL)
