@@ -609,7 +609,10 @@ def summarize(rows: list[dict]) -> dict:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    # allow_abbrev=False: --f/--fail must not be silently accepted as
+    # --fail-on-holes (nor --o as --out), or a typo'd flag quietly
+    # turns on the CI gate / writes a report unnoticed.
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--root", type=Path, default=Path("."), help="ArkLib checkout root")
     ap.add_argument("--out", type=Path, help="write census JSON here")
     ap.add_argument(
