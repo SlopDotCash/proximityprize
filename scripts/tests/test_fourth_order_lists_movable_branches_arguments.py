@@ -20,6 +20,9 @@ class MovableBranchesArguments(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
         self.assertIn("usage:", result.stderr, f"args={args}")
 
+    def test_probe_parses(self):
+        compile(PROBE.read_text(encoding="utf-8"), str(PROBE), "exec")
+
     def test_unknown_arguments_refused(self):
         for args in [("--bogus",), ("extra",), ("--bogus", "extra")]:
             with self.subTest(args=args):
