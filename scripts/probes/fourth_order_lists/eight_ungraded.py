@@ -1,5 +1,11 @@
 """Weight-eight linear cuts at 722500000 hits. See eight-ungraded.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: eight_ungraded.py")
+
+
 import json
 from collections import Counter
 from fractions import Fraction as F
