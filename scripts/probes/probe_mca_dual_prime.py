@@ -3,7 +3,7 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 N = 23125839625857636375866681264198123520
 E = 23224916803846013329711220740532994048
