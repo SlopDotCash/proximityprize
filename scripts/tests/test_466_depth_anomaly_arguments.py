@@ -32,6 +32,22 @@ class DepthAnomalyArguments(unittest.TestCase):
             with self.subTest(args=args):
                 self.assert_refused(*args)
 
+    def test_abbreviated_long_options_refused(self):
+        for args in [("--nm", "4", "--rmax", "2"),
+                     ("--n", "4", "--rmax", "2"),
+                     ("--nmax", "4", "--rm", "2"),
+                     ("--nmax", "4", "--rmax", "2", "--ra", "0")]:
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, str(PROBE), *args],
+                    capture_output=True, text=True, timeout=60,
+                )
+                self.assertNotEqual(result.returncode, 0, f"args={args}")
+                self.assertIn("unrecognized arguments", result.stderr,
+                              f"args={args}")
+                self.assertEqual(result.stdout, "", f"args={args}")
+                self.assertNotIn("Traceback", result.stderr, f"args={args}")
+
 
 if __name__ == "__main__":
     unittest.main()
