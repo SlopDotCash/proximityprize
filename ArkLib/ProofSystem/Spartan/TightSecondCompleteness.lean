@@ -41,7 +41,7 @@ noncomputable def secondSumcheckVirtualOracle
 /-- The honest carried-second input relation: the inner round-0 claim (the prepended target is
 the cube sum of the second virtual polynomial — the `tightRelG` content, in pulled-back form),
 restricted to the fiber of a fixed virtual polynomial `P`. -/
-def secondSumcheckWithTargetRelInAt (P : R⦃≤ 2⦄[X Fin pp.ℓ_n]) :
+noncomputable def secondSumcheckWithTargetRelInAt (P : R⦃≤ 2⦄[X Fin pp.ℓ_n]) :
     Set (((R × Statement.AfterLinearCombinationWithTarget R pp) ×
       (∀ i, OracleStatement.AfterLinearCombination R pp i)) × Unit) :=
   secondSumcheckWithTargetRbrRelIn (R := R) pp oSpec ∩
