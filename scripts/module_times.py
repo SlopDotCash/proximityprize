@@ -81,7 +81,13 @@ def canonical_module(module: str) -> str:
     `ArkLib/Foo.lean`), matching `canonical_module_name` in the dependency
     graph generator; a component containing a dot or space keeps its
     quotes (`ArkLib.«Foo.Bar»` is `ArkLib/Foo.Bar.lean`, not the nested
-    `ArkLib.Foo.Bar`). Without this, the escaped-root caption failed the
+    `ArkLib.Foo.Bar`), and so does one containing a colon or a
+    guillemet: stripping `ArkLib.«Foo:bar»` (the module in
+    `ArkLib/Foo:bar.lean`) yields `ArkLib.Foo:bar`, which `is_module`
+    reads as a facet caption and drops, and stripping
+    `ArkLib.«Foo«Bar»` leaves a bare `«` that `is_module` likewise
+    rejects -- although both quoted spellings pass `is_module` as
+    printed. Without this, the escaped-root caption failed the
     prefix check in `is_module` and was dropped, while `ArkLib.«Foo»`
     beside `ArkLib.Foo` kept two table entries for one source file and
     double-counted its compile time in the total.
@@ -91,7 +97,7 @@ def canonical_module(module: str) -> str:
         if len(part) > 1 and part.startswith("«") and part.endswith("»"):
             inner = part[1:-1]
             if inner and "." not in inner and not any(
-                    char.isspace() for char in inner):
+                    char.isspace() or char in ":«»" for char in inner):
                 part = inner
         parts.append(part)
     return ".".join(parts)
