@@ -364,13 +364,17 @@ def nonterminal_simp_check(lines, path):
     if not lines:
         return errors, newlines
     annotated_lines = list(annotate_comments(lines))
-    for (line_nr, line, is_comment), (_, next_line, _) in zip(annotated_lines,
-                                                              annotated_lines[1:]):
+    for index, (line_nr, line, is_comment) in enumerate(annotated_lines[:-1]):
+        next_line = '\n'
+        for _, following, following_is_comment in annotated_lines[index + 1:]:
+            if not following_is_comment:
+                next_line = following
+                break
         # Check if the current line matches whitespace followed by "simp"
         new_line = line
         # catch all possible simp invocations. Adding this will require more initial cleanup or
         # nolint.
-        if (not is_comment) and re.search(r"^\s*simp$", line):
+        if (not is_comment) and re.search(r"^\s*simp\s*(--.*)?$", line):
             # Calculate the number of spaces before the first non-space character in the line
             num_spaces = len(line) - len(line.lstrip())
             # Calculate the number of spaces before the first non-space character in the next line
