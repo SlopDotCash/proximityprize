@@ -34,7 +34,22 @@ class CubicBenefitChar0Explore166Arguments(unittest.TestCase):
     def test_valid_run_still_works(self):
         result = self.run_probe()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('(0.5877180185970319-0.8090658382458069j) order None', result.stdout)
+        # NumPy's eigensolver can permute the roots and round the last
+        # few digits differently across LAPACK implementations.
+        roots = []
+        for line in result.stdout.splitlines():
+            if " order " in line:
+                value, order = line.split(" order ", 1)
+                self.assertEqual(order, "None")
+                roots.append(complex(value))
+        expected = [
+            -0.9299745768889331 - 0.36762383810118815j,
+            0.4212651318511626 + 0.9069375329571624j,
+            0.5877180185970319 - 0.8090658382458069j,
+        ]
+        self.assertEqual(len(roots), len(expected))
+        for actual, target in zip(sorted(roots, key=lambda z: z.real), expected):
+            self.assertLess(abs(actual - target), 1e-12, (actual, target))
 
 
 if __name__ == "__main__":
