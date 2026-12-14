@@ -30,6 +30,12 @@ primality is checked by Pocklington from the included factorization of p-1.
 
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_g139_phi_certificate.py")
+
+
 from dataclasses import dataclass
 import hashlib
 import json

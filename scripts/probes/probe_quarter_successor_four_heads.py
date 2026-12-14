@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Enumerate the small occupancy signatures left by a four-head successor failure."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, combinations_with_replacement
 from math import prod
 

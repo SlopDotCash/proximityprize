@@ -149,9 +149,9 @@ protected def id :
   toLens := PFunctor.Lens.id _
   projStmt := id
   liftStmt := fun _ s => s
-  simOStmt := fun q => ReaderT.mk fun _ =>
+  simOStmt := ⟨fun q => ReaderT.mk fun _ =>
     (OracleComp.lift <| OracleSpec.query (spec := [OuterOStmtIn]ₒ) q :
-      OracleComp (oSpec + [OuterOStmtIn]ₒ) _)
+      OracleComp (oSpec + [OuterOStmtIn]ₒ) _)⟩
   embedOStmt := Function.Embedding.inl
   hEqOStmt := fun _ => rfl
   outputInterface_heq := fun _ => HEq.rfl

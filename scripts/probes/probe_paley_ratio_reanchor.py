@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Reconstruct cross-ratio charts and check exact marked-point averages."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import combinations, permutations
 from math import comb, isqrt

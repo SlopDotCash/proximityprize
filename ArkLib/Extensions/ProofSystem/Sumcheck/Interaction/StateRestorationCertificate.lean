@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 -/
 
-import ArkLib.Interaction.Oracle.Security.StateRestorationOracle
-import ArkLib.ProofSystem.Sumcheck.Interaction.ProtocolSoundness
+import ArkLib.Extensions.Interaction.Oracle.Restoration.Replay
+import ArkLib.Extensions.ProofSystem.Sumcheck.Interaction.RestorationReplay
 
 /-!
 # Ordinary Sumcheck certificates for fixed field-valued restoration rounds

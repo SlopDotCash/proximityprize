@@ -5,6 +5,11 @@ The local variables are i,j,l,s,g,c. Globally g counts the positive
 width over a jet monomial. Both calculations retain the extra j+2l cap.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 from functools import cache
 

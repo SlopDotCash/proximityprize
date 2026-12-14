@@ -156,6 +156,7 @@ theorem vacuityCriterion_of_log {n q : ℝ} (hn : 1 < n) (hq : 0 < q) (r : ℕ) 
   have := hlog
   nlinarith [hlog]
 
+set_option maxRecDepth 4096 in
 /-- **The concrete prize instance: vacuous already at the FOURTH moment.**  At the prize point
 `n = 2³⁰`, `q = 2¹⁵⁸` (so `β = log q / log n ≈ 5.27`), the vacuity criterion holds at `r = 4`:
 `n^3 = 2⁹⁰ > (2·4−1)‼·√q = 105·2⁷⁹ ≈ 2^{85.7}`.  Hence the honest-rank effective conductor bound

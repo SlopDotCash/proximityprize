@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check five disjoint cubic fibers on mu_16 in every odd characteristic."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import Counter, defaultdict
 from functools import lru_cache
 from itertools import combinations

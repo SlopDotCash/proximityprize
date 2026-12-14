@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Check the normalized Hessian and multiplier jet certificate over the second prime."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from probe_second_prime_intrinsic_quartic import require
 
 

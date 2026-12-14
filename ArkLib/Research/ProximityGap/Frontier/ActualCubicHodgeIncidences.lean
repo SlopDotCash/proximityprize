@@ -191,6 +191,7 @@ fraction field. -/
 noncomputable def genericFiber (f : Factor K) (z : K) : Polynomial (FractionRing K[X]) :=
   f.map ((algebraMap K[X] (FractionRing K[X])).comp (evalRingHom (C z)))
 
+set_option maxRecDepth 8192 in
 /-- A retained scalar has a full-degree separable generic fiber. -/
 theorem regular_fiber (f : Factor K) (hd : f.natDegree = 3) (z : K)
     (hz : (cubicResultant f).eval (C z) ≠ 0) :

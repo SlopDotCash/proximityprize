@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check signed Paley row budgets, determinant multiplicities, and ternary rank ceilings."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, permutations, product
 from math import comb, prod
 

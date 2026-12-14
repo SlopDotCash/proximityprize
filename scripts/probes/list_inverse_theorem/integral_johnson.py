@@ -5,6 +5,11 @@ Minimising sum C(s_x,2) under sum s_x = S over n integer terms gives the balance
 balanced(n, tL) > (k-1) C(L,2) (and then every larger L is impossible too, since a larger list contains an L-list).
 For k = 2 also the point-degree bound: the members through a graph point meet pairwise only there, so at most
 floor((n-1)/(t-1)) members pass through it, and L <= n floor((n-1)/(t-1)) / t."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import comb
 def balanced(n, S):
     q, r = divmod(S, n)

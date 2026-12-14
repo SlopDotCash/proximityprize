@@ -40,6 +40,12 @@ nothing about delta* or the prize.  The n = 32 numbers are new finite data; the
 n = 8 and n = 16 integers are reproductions through a different algorithm.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_n32_below_ceiling_max.py")
+
+
 from itertools import combinations
 from math import isqrt
 

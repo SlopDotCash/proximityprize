@@ -893,7 +893,7 @@ on the honest run every transcript message is the packed genuine fold of the inp
 full-read low-degree check sees exactly the input codeword, which the `δ = 0` input relation
 forces into the code. -/
 theorem stirCheckingIOP_perfectCompleteness (M : ℕ) (φ : ι ↪ F) (deg : ℕ) :
-    OracleReduction.perfectCompleteness (Oₛₒ := fun i : Empty => nomatch i) (pure ()) isEmptyElim
+    OracleReduction.perfectCompleteness (Oₛₒ := fun i : Empty => nomatch i) (pure ()) ⟨isEmptyElim⟩
       (stirRelation deg φ 0) acceptRejectOracleRel (stirCheckingIOP M φ deg) := by
   letI : Inhabited F := ⟨0⟩
   letI : ∀ q, Fintype (([((stirMultiVSpec M ι).toProtocolSpec F).Challenge]ₒ' ProtocolSpec.challengeOracleInterface).Range q) :=
@@ -910,7 +910,7 @@ theorem stirCheckingIOP_perfectCompleteness (M : ℕ) (φ : ι ↪ F) (deg : ℕ
   rw [@OracleReduction.unroll_n_message_reduction_perfectCompleteness
     _ _ _ _ _ _ _ _ _ Empty _ (fun _ : Empty => Unit) _ (fun i => nomatch i)
     _ _ _ _ _ (stirCheckingIOP M φ deg) (stirRelation deg φ 0) acceptRejectOracleRel
-    (pure ()) isEmptyElim (OracleComp.prFail_eq_zero _)
+    (pure ()) ⟨isEmptyElim⟩ (OracleComp.prFail_eq_zero _)
     (by simp only [Set.fmap_eq_image, IsEmpty.forall_iff, implies_true])]
   intro stmtIn oStmtIn witIn h_relIn
   -- the δ = 0 input relation is genuine code membership
@@ -977,7 +977,7 @@ whose final message is not a codeword, and bounding its flip probability is exac
 per-round proximity-gap analysis. NOT proven here; consumed as a hypothesis. -/
 def stirCheckingRbrSoundnessResidual (M : ℕ) (φ : ι ↪ F) (deg : ℕ) (δ : ℝ≥0)
     (ε_rbr : (stirMultiVSpec M ι).ChallengeIdx → ℝ≥0) : Prop :=
-  OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) isEmptyElim
+  OracleProof.rbrKnowledgeSoundnessAveraged (pure ()) ⟨isEmptyElim⟩
     (stirRelation deg φ δ) (stirCheckingIOP M φ deg).toOracleVerifier ε_rbr
 
 /-- **The CA bridge residual**: the implication from the EXISTING Johnson-regime
@@ -1238,7 +1238,7 @@ theorem stirCheckingCABridge_of_small_field
 /-- The fixed-prefix soundness obligation for the checking IOPP's secure-with-gap package. -/
 def stirCheckingRbrSoundnessFixedPrefix (M : ℕ) (φ : ι ↪ F) (deg : ℕ) (δ : ℝ≥0)
     (ε_rbr : (stirMultiVSpec M ι).ChallengeIdx → ℝ≥0) : Prop :=
-  OracleProof.rbrKnowledgeSoundness (pure ()) isEmptyElim
+  OracleProof.rbrKnowledgeSoundness (pure ()) ⟨isEmptyElim⟩
     (stirRelation deg φ δ) (stirCheckingIOP M φ deg).toOracleVerifier ε_rbr
 
 /-- The protocol-level CA bridge for security packages that need a bound at each fixed prefix. -/

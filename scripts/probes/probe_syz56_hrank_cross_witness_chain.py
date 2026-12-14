@@ -26,6 +26,11 @@ VERDICT (this probe): (a) TRUE, (b) NO-GO in the strip.
 Random families DO exhibit large overlaps (average pairwise ~ t^2/n ~ k near t=3n/4), but the
 hrank obligation is over an ADVERSARIAL/existential configuration, so the worst case governs.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz56_hrank_cross_witness_chain.py")
 import itertools, random
 
 

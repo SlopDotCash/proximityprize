@@ -1,5 +1,11 @@
 """Exact interpolation and proper cut checks for third-moment-orders.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: third_moment_orders.py")
+
+
 from fractions import Fraction
 from math import ceil
 

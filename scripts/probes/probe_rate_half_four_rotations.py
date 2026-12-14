@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Enumerate the two generalized Vandermonde obstructions for four 32-fibre rotations."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, product
 
 from probe_rate_half_mobius_seams import G, N, P, require

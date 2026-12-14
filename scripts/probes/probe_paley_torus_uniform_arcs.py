@@ -1,5 +1,10 @@
 """Exact two-parameter Paley trace, branch-chain and window controls."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import product
 from math import gcd, prod

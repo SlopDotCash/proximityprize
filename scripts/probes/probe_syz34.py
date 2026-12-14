@@ -13,6 +13,12 @@ Generation (deficiency 0) needs  dim(A+B+C) = |union| - k, i.e.
     dim((A+B) cap C) = Sum_pair |Ci cap Cj| - |triple| - 2k        (target law)
 The gate is the '<=' direction: dim((A+B) cap C) <= max(0, that).
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz34.py")
+
 import random, itertools
 
 def rref_dim(rows, ncol, p):

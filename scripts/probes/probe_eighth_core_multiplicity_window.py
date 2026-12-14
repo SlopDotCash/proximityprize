@@ -7,6 +7,10 @@ exhaustive (j, c, b, m) dual pricing over every integer m in [b, s2], shared-fac
 allocations, characteristic guards over p2, and the sharpened 671,088,640 quartet/cover floors.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from dataclasses import dataclass
 from math import comb
 

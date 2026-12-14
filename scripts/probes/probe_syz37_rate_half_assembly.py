@@ -30,6 +30,12 @@ pairwise overlaps in [2s-n, k-1], and for EACH:
 
 Deterministic; stdlib only.  Fields GF(p).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 
 def inv(a, p): return pow(a % p, p - 2, p)

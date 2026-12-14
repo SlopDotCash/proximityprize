@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Check marked-fiber attack sizes and reconstruct a 72-label witness on 34 field sites."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, count
 
 from probe_four_head_extension_sharpness import heads

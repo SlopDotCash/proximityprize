@@ -317,8 +317,8 @@ class ResearchCoverage(unittest.TestCase):
         # A production module that is a symlink to a research file (or a
         # production directory symlinked into Research) brings research code
         # into production without any `import ...Research...` line for the
-        # import scan to see; the directory form is not even enumerated by
-        # production_sources, since rglob does not descend into it.
+        # import scan to see. The walk follows directory links, so both
+        # the link itself and the source reached through it are aliases.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             secret = root / 'ArkLib/Research/Secret.lean'
@@ -337,7 +337,8 @@ class ResearchCoverage(unittest.TestCase):
             aliases = boundary.research_aliases(root)
             self.assertEqual(
                 {alias.split(':', 1)[0] for alias in aliases},
-                {'ArkLib/Data/Alias.lean', 'ArkLib/AliasDir'})
+                {'ArkLib/Data/Alias.lean', 'ArkLib/AliasDir',
+                 'ArkLib/AliasDir/Secret.lean'})
 
     def test_boundary_alias_report_survives_research_root_outside_repo(self):
         # ArkLib/Research may itself be a symlink to a tree outside the repo.

@@ -1,4 +1,9 @@
 """Check the Fourier-width pencil bound and the support thresholds at the quarter successor."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations, product

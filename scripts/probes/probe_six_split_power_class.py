@@ -5,6 +5,11 @@ The candidate generator fixes two points in the coefficient plane. Slopes are
 sixteenth roots. The splitting ansatz and reductions are justified in
 docs/research/proximity-gap/saturated-list-pencils.md. Arithmetic is exact.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_six_split_power_class.py")
 from collections import Counter
 from itertools import combinations, count
 

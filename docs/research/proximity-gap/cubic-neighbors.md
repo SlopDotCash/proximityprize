@@ -1,5 +1,9 @@
 # Triple intersections of cubics on sixteen sites
 
+**Update.** The [three-deletion census](six-hit-census.md) gives the exact
+maximum of 21 in the characteristic range below. This page records
+the earlier bound of 43 and the method used to obtain it.
+
 Let $L(6)$ be the maximum number of distinct messages of degree below
 four that agree with one received word on at least six sites of a
 multiplicative coset of order sixteen. At every positive interleaving

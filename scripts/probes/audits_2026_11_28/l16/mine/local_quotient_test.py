@@ -1,10 +1,16 @@
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: local_quotient_test.py")
+
 # Brute-force test of the local quotient count used by the site-adapted secondary:
 # for a polynomial g(X,Y,V) of V-degree v with local order o at (x,y)=(0,0),
 # dim( span of local images of g*G, deg_V G <= h-v, mod u^q ) == C(q-o, h-v),
 # and the order bound o <= j + v (j = Y-degree of some nonzero coefficient of g(0,Y,V)).
-import random, sys
+import os, random, sys
 from math import comb
-sys.path.insert(0, '/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/audit/l16/probes')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 from probe_sixteenth_list_adaptive_quotient import rank as Crank
 p = 1000003
 random.seed(7)

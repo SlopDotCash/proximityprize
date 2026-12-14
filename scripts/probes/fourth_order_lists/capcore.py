@@ -193,5 +193,7 @@ def selftest(verbose=True):
 
 if __name__ == "__main__":
     import sys
-    print("command: python3 capcore.py " + " ".join(sys.argv[1:]))
+    if len(sys.argv) > 1:
+        sys.exit("usage: capcore.py")
+    print("command: python3 capcore.py")
     selftest()

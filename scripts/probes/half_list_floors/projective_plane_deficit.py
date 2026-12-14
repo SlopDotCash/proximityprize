@@ -6,6 +6,11 @@ zero-diagonal, has entries <= cap = 1/sqrt(q), spectrum {+-1, +-(q+1)/sqrt(q)}, 
 x^T D x <= |x|^2 + eps (sum x)^2 with eps = ((q+1)/sqrt(q) - 1)/m.  Its rank(I - D) is m/2 + 1, one more than
 the criterion's hypothesis 2 rank(I - D) <= m allows.  We print both sides of
 m (1 - cap^2) <= 2 L (L-1) (L+1)^2, L = 1 + m eps.  (Heuristic evidence only; not a set system.)"""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import numpy as np, itertools, math
 def pg2(q):
     pts = []

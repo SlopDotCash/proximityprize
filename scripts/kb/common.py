@@ -19,6 +19,24 @@ DEFAULT_LEAN_ROOT = REPO_ROOT / "ArkLib"
 DEFAULT_LEAN_ROOTS = [DEFAULT_LEAN_ROOT]
 
 
+def _matching_brace(value: str, open_index: int) -> int:
+    """Index of the unescaped ``}`` matching the ``{`` at ``open_index``.
+
+    Returns -1 when the braces never balance.
+    """
+    depth = 0
+    for index in range(open_index, len(value)):
+        if _is_escaped(value, index):
+            continue
+        if value[index] == "{":
+            depth += 1
+        elif value[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return index
+    return -1
+
+
 def _unwrap_latex_url(value: str) -> str:
     """Strip LaTeX/BibTeX wrappers from a url or doi field value.
 
@@ -26,6 +44,12 @@ def _unwrap_latex_url(value: str) -> str:
     ``\\href{https://...}{text}``, or protect it with an extra brace
     layer (``{{https://...}}``, preserved by the bib parser as a
     leading ``{``); the wrapper is markup, not part of the reference.
+    Only a wrapper spanning the whole value is stripped: a trailing
+    braced group after ``\\url{...}`` / ``\\href{...}{...}`` is not
+    part of the wrapper, and folding it into the reference (the old
+    greedy ``\\url`` match emitted ``https://...} {mirror``) invents
+    a URL that resolves nowhere, where the same field with unbraced
+    trailing text was already left literal.
     """
     value = value.strip()
     while True:
@@ -33,25 +57,19 @@ def _unwrap_latex_url(value: str) -> str:
             # Brace-balanced scan: the URL itself may carry a braced
             # segment (https://example.com/a{b}), which a [^{}]+
             # pattern refused, emitting the whole \href literally.
-            depth = 0
-            close = -1
-            for index in range(5, len(value)):
-                if value[index] == "{" and not _is_escaped(value, index):
-                    depth += 1
-                elif value[index] == "}" and not _is_escaped(value, index):
-                    depth -= 1
-                    if depth == 0:
-                        close = index
-                        break
-            if close != -1 and value[close + 1:close + 2] == "{" \
-                    and value.endswith("}"):
-                value = value[6:close].strip()
+            close = _matching_brace(value, 5)
+            if close != -1 and value[close + 1:close + 2] == "{":
+                text_close = _matching_brace(value, close + 1)
+                if text_close == len(value) - 1:
+                    value = value[6:close].strip()
+                    continue
+            return value
+        if value.startswith("\\url{"):
+            close = _matching_brace(value, 4)
+            if close == len(value) - 1:
+                value = value[5:close].strip()
                 continue
             return value
-        url = re.match(r"^\\url\{(.+)\}$", value, re.DOTALL)
-        if url:
-            value = url.group(1).strip()
-            continue
         if value.startswith("{") and value.endswith("}"):
             depth = 0
             outer = True
@@ -153,11 +171,20 @@ def split_authors(authors_text: str) -> list[str]:
             depth += 1
         elif char == "}" and depth:
             depth -= 1
-        elif depth == 0 and authors_text.startswith(" and ", i):
-            authors.append(authors_text[start:i].strip())
-            i += len(" and ")
-            start = i
-            continue
+        elif depth == 0 and char in " \t\r\n\f\v":
+            # The BibTeX separator is whitespace + "and" + whitespace,
+            # and any ASCII whitespace counts: a wrapped author list
+            # ("Smith, John\nand Doe, Jane", tab- or CRLF-separated)
+            # is two authors, not one author whose name contains the
+            # separator. Only ASCII whitespace is BibTeX layout (see
+            # normalize_space), so a non-breaking space stays content.
+            separator = re.match(r"[ \t\r\n\f\v]+and[ \t\r\n\f\v]+",
+                                 authors_text[i:])
+            if separator:
+                authors.append(authors_text[start:i].strip())
+                i += separator.end()
+                start = i
+                continue
         i += 1
     authors.append(authors_text[start:].strip())
     # BibTeX's `and others` is an et-al marker, not an author named
@@ -242,19 +269,48 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             body_start = i
             depth = 0
             closed = False
+            # Scan the directive body the way the entry scan below scans
+            # an entry body: an escaped brace is literal text, and a
+            # brace inside a quoted value (depth 0) is content, not
+            # structure. Counting braces blindly ended @string at the
+            # "}" of "a}b" (cataloguing the macro truncated) and never
+            # closed @string{foo = {a \{ b}}, whose \{ it counted as
+            # an opener. @comment text is not a value, so its quotes
+            # stay literal; only its escaped braces are honoured.
+            in_quote = False
+            quote_depth = 0
             while i < len(text):
-                if text[i] == "{":
-                    depth += 1
-                elif text[i] == "}":
-                    if closer == "}" and depth == 0:
+                char = text[i]
+                if in_quote:
+                    if _is_escaped(text, i):
+                        pass
+                    elif char == "{":
+                        quote_depth += 1
+                    elif char == "}" and quote_depth:
+                        quote_depth -= 1
+                    elif char == '"' and not quote_depth:
+                        in_quote = False
+                elif (
+                    entry_type != "comment"
+                    and char == '"'
+                    and not _is_escaped(text, i)
+                    and depth == 0
+                ):
+                    in_quote = True
+                    quote_depth = 0
+                elif not _is_escaped(text, i):
+                    if char == "{":
+                        depth += 1
+                    elif char == "}":
+                        if closer == "}" and depth == 0:
+                            i += 1
+                            closed = True
+                            break
+                        depth = max(0, depth - 1)
+                    elif char == closer and depth == 0:
                         i += 1
                         closed = True
                         break
-                    depth = max(0, depth - 1)
-                elif text[i] == closer and depth == 0:
-                    i += 1
-                    closed = True
-                    break
                 i += 1
             if not closed:
                 # A truncated directive would otherwise swallow every

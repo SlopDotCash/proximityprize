@@ -4,6 +4,11 @@ See docs/research/proximity-gap/cubic-graphs.md. Python 3.10 or later.
 Vertices are words. Edges indicate three common selected hits.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import combinations
 

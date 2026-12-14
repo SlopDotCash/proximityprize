@@ -196,7 +196,7 @@ theorem curve_pin_of_node_agreement {n L k : ℕ} (hk : 0 < k) {domain : Fin n �
         (fun t => ∑ j : Fin L, γ ^ (j : ℕ) • u j t) := by
     refine Lagrange.eq_interpolate_of_eval_eq _ hvs hqdeg ?_
     intro t ht
-    rw [Polynomial.eval_finset_sum]
+    rw [Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Polynomial.eval_mul, Polynomial.eval_C, smul_eq_mul]
     congr 1
@@ -379,7 +379,7 @@ lemma branchOfCurveTuple_coeff_natDegree_lt {L : ℕ} (hL : 0 < L) (a : Fin L �
     (i : ℕ) :
     ((branchOfCurveTuple a).coeff i).natDegree < L := by
   have hle : ((branchOfCurveTuple a).coeff i).natDegree ≤ L - 1 := by
-    rw [branchOfCurveTuple, Polynomial.finset_sum_coeff]
+    rw [branchOfCurveTuple, Polynomial.finsetSum_coeff]
     refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun j _ => ?_
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_map]
     refine le_trans Polynomial.natDegree_mul_le ?_

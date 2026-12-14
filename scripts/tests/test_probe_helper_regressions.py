@@ -131,6 +131,8 @@ from pathlib import Path
 import sys
 
 path = Path(sys.argv[1])
+# The path is an input to this harness. Run the probe as a no-argument script.
+sys.argv = [str(path)]
 tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
 main = next(node for node in tree.body
             if isinstance(node, ast.FunctionDef) and node.name == "main")

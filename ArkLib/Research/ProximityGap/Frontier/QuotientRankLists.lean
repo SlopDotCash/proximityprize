@@ -216,7 +216,7 @@ theorem fibre_prod (a : I → F) (D : I × J ↪ F)
   have hP : P.IsMonicOfDegree (Fintype.card J) :=
     ⟨by simp [P], monic_prod_X_sub_C _ _⟩
   have hQ : Q.IsMonicOfDegree (Fintype.card J) :=
-    ⟨natDegree_X_pow_sub_C, monic_X_pow_sub_C _ hh.ne'⟩
+    ⟨natDegree_X_pow_sub_C _, monic_X_pow_sub_C _ hh.ne'⟩
   have eq : P = Q := by
     apply sub_eq_zero.mp
     apply eq_zero_of_natDegree_lt_card_of_eval_eq_zero _ (f := fun z : J => D (t,z))

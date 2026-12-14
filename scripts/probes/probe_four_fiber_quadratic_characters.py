@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Verify the production binary convolution ranks and sample four-fiber filters."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 from math import prod
 

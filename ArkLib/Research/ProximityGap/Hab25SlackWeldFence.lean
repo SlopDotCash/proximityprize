@@ -107,7 +107,7 @@ lemma squareBranchR_budget : ∀ b a : ℕ,
 /-- The `Y`-degree of `Y² − Z` is `2`. -/
 lemma squareBranchR_natDegree : squareBranchR.natDegree = 2 := by
   unfold squareBranchR
-  exact Polynomial.natDegree_X_pow_sub_C
+  exact Polynomial.natDegree_X_pow_sub_C _
 
 /-- **No global branch exists for `Y² − Z`**: `(Y − C pHat) ∣ R` would force `pHat² = Z`,
 impossible by `Z`-degree parity. -/

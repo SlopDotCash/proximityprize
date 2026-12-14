@@ -120,6 +120,21 @@ def fromNative : String := s!"{native_decide}"
         )
         self.assertEqual(self.tokens('def m := "sorry"\n'), [])
 
+    def test_unmatched_brace_in_plain_string_does_not_swallow_code(self) -> None:
+        # A plain string holding an unmatched "{" is not an interpolation:
+        # reading it as a splice left the closing quote to open a phantom
+        # string that masked every admission after it.
+        source = 'def brace : String := "{"\nexample : True := by sorry\n'
+        self.assertEqual(
+            self.tokens(source),
+            [("example", "example"), ("admission", "sorry")],
+        )
+        source = 'def s := "{a} {"\nexample : True := by sorry\n'
+        self.assertEqual(
+            self.tokens(source),
+            [("example", "example"), ("admission", "sorry")],
+        )
+
     def test_nested_strings_and_braces_inside_a_splice(self) -> None:
         # A `}` inside a nested string must not close the splice early, and a
         # token inside a nested string literal stays literal text.
@@ -190,13 +205,20 @@ example : True := by sorry
         self.assertEqual(tokens.count(("admission", "sorry")), 1)
 
     def test_unicode_and_bang_primed_names_do_not_open_char_literals(self) -> None:
-        # `α'`, `get!'` and `«x»'` are primed names (Lean `isIdRest`), so the
+        # `α'` and `get!'` are primed names (Lean `isIdRest`), so the
         # `'` after them must not pair with a later `'` into a char literal.
-        for name in ["α'", "get!'", "«x»'"]:
+        # A quoted part is different: Lean's `identFnAux` continues a
+        # `«...»` component only at a dot (scripts/lean_lexer.py's COMP
+        # is likewise a complete component), so in `«x»'"'` the quote
+        # opens the char literal `'"'` and the sorry after it counts.
+        for name in ["α'", "get!'"]:
             with self.subTest(name=name):
                 source = f"def x := {name} '\"'\nexample : True := by sorry\n"
                 tokens = self.tokens(source)
                 self.assertEqual(tokens.count(("admission", "sorry")), 1)
+        source = "def x := «x»'\"'\nexample : True := by sorry\n"
+        tokens = self.tokens(source)
+        self.assertEqual(tokens.count(("admission", "sorry")), 1)
 
     def test_char_literal_after_a_number_does_not_open_a_phantom_string(self) -> None:
         # A numeric token ends before `'`, so `1'"'` is the number `1` and

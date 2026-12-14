@@ -6,6 +6,11 @@ linearization ranks over two finite fields. Large-n certificates use only
 integer degree/contact formulas, not arrays of length 2^30.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 if not __debug__:
     raise SystemExit("Run with assertions enabled")
 from math import comb

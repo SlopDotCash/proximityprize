@@ -11,6 +11,12 @@ target = |CA cap CB| + |CA cap CC| + |CB cap CC| - |triple| - 2k.
 Confirms SYZ35's claims: (1),(2),(3) hold; the sharp upper bound obj<=max(0,target) is EQUIVALENT
 to union-generation (the residual), not a separable fact.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import random, importlib.util, os
 spec = importlib.util.spec_from_file_location(
     "p34", os.path.join(os.path.dirname(__file__), "probe_syz34.py"))

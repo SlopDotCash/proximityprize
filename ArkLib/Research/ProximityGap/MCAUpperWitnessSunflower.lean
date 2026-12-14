@@ -34,6 +34,7 @@ open scoped NNReal ENNReal
 variable {F : Type} [Field F] [Fintype F] [DecidableEq F]
 variable {n : ℕ}
 
+set_option maxRecDepth 4096 in
 /-- **An `MCAUpperWitness` for Reed–Solomon from the sunflower MCA refutation.** For `1 ≤ k ≤ n`
 and a field with `|F| < (n−k)·2^128`, the near-capacity radius `δ = 1 − (k+1)/n` certifies
 `ε_mca(RS, δ) > ε*`, so the MCA threshold satisfies `δ* ≤ δ`. -/

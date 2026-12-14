@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact check in Z[zeta_8] that E5: F(x,Y) = (1 + z x^2) Y^2 - (z + z^3) x Y + (z^3 - x^2) is saturated
 on mu_8^2: for each x = z^k there are exponents a != b with F(z^k, Y) = (1 + z^(1+2k))(Y - z^a)(Y - z^b)."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import sys
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 from tpc_cyclo import Cyc

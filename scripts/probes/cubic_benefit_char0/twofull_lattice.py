@@ -233,9 +233,14 @@ def canon_config(S1, S2, S3, n):
 
 
 if __name__ == "__main__":
-    n = int(sys.argv[1])
-    tmax = int(sys.argv[2])
-    maxdim = int(sys.argv[3]) if len(sys.argv) > 3 else 16
+    if not 3 <= len(sys.argv) <= 4:
+        sys.exit("usage: twofull_lattice.py n tmax [maxdim]")
+    try:
+        n = int(sys.argv[1])
+        tmax = int(sys.argv[2])
+        maxdim = int(sys.argv[3]) if len(sys.argv) > 3 else 16
+    except ValueError:
+        sys.exit("usage: twofull_lattice.py n tmax [maxdim]")
     found = census(n, tmax, maxdim)
     bym = {}
     for key, (m, c) in found.items():

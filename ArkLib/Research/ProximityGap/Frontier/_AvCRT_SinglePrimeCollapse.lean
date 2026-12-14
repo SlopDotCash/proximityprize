@@ -68,7 +68,7 @@ factored `N(α) = ∏_{ω∈s} α(ω)`, a prime `p` divides the norm iff it divi
 vanishing mod at least one of the `d` split primes. This is the condition `W_r` counts. -/
 theorem spur_iff_single_prime {ι : Type*} (s : Finset ι) (residue : ι → ℤ) {p : ℤ} (hp : Prime p) :
     p ∣ (∏ ω ∈ s, residue ω) ↔ ∃ ω ∈ s, p ∣ residue ω :=
-  hp.dvd_finset_prod_iff residue
+  hp.dvd_finsetProd_iff residue
 
 /-- **The full-orbit ideal divisibility is the `∀` condition.** MECHANISM 1's rationality-forcing
 requires `α` to vanish mod EVERY split prime, i.e. `p` divides every residue. We state it as the

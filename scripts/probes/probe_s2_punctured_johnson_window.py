@@ -25,6 +25,11 @@ l = 0 when c0 > 0 (unique-decoding-like regime), else the z-value is OPEN.
 Deterministic; stdlib only. Run: python3 scripts/probes/probe_s2_punctured_johnson_window.py
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 import math
 

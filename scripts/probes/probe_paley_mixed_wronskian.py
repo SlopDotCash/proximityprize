@@ -1,5 +1,10 @@
 """Exact mixed Wronskian example on eight sites in the prime field of order 43."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import permutations
 from math import comb
 

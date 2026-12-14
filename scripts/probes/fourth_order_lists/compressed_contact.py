@@ -4,6 +4,12 @@ Uses exact rational arithmetic and the hypotheses in compressed-contact.md.
 Run with Python 3 and assertions enabled.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: compressed_contact.py")
+
+
 import json
 from functools import lru_cache
 

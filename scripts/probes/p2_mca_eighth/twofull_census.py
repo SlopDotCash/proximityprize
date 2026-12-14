@@ -17,6 +17,12 @@ the requested set is canonicalised (not only the extremal ones), and the output 
 usage: python3 twofull_census.py n tmin maxdim degrees(comma list) nproc pid
 output: census_n{n}_t{tmin}_m{degrees}_p{pid}of{nproc}.json
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) < 7):
+    _sys.exit("usage: twofull_census.py N TMIN MAXDIM DEGREES NPROC PID")
+
 import sys, json, time
 import numpy as np
 import twofull_lattice6 as L6

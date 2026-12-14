@@ -78,6 +78,11 @@ global maxima, about the production regime ``n = 2^30 / 2^32``, about ``delta*``
 the prize.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_t3_zero_membership_locus.py")
+
 import hashlib
 from itertools import combinations
 from math import comb, isqrt

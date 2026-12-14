@@ -90,7 +90,7 @@ noncomputable def secondSumcheckOracleLensWithTarget :
   toLens := secondSumcheckStmtLensWithTarget pp
   projStmt := fun ⟨t, _stmt⟩ => ⟨t, Fin.elim0⟩
   liftStmt := fun ⟨_t, stmt⟩ ⟨t', r_y⟩ => ((t', r_y), stmt)
-  simOStmt := fun q => match q with
+  simOStmt := .mk fun q => match q with
     | ⟨_, point⟩ => ReaderT.mk fun ⟨_t, stmt⟩ =>
         secondSumcheckEvalFromOracles pp oSpec (dropFirstTarget pp stmt) point
   embedOStmt := Function.Embedding.inl
@@ -157,7 +157,7 @@ theorem secondSumcheckCoherentWithTarget :
 /-- Honest local input relation for the target-preserving second sum-check RBR-KS leaf: the
 inner round-0 sum-check claim (`T` = cube sum of the second virtual polynomial), pulled back
 through the carried lens. -/
-abbrev secondSumcheckWithTargetRbrRelIn :
+noncomputable abbrev secondSumcheckWithTargetRbrRelIn :
     Set (((R × Statement.AfterLinearCombinationWithTarget R pp) ×
         (∀ i, OracleStatement.AfterLinearCombination R pp i)) × Unit) :=
   Extractor.Lens.Honest.pullbackRelIn (secondSumcheckOracleLensWithTarget pp oSpec).toLens
@@ -166,7 +166,7 @@ abbrev secondSumcheckWithTargetRbrRelIn :
 /-- Honest local output relation for the target-preserving second sum-check RBR-KS leaf: the
 inner terminal claim transported back through the carried lens. Because the lift **keeps** the
 terminal target `e₂`, this relation genuinely pins it (`secondSumcheckWithTargetRbrRelOut_pins_target`). -/
-abbrev secondSumcheckWithTargetRbrRelOut :
+noncomputable abbrev secondSumcheckWithTargetRbrRelOut :
     Set ((Statement.AfterSecondSumcheckWithTarget R pp ×
         (∀ i, OracleStatement.AfterLinearCombination R pp i)) × Unit) :=
   Extractor.Lens.Honest.transportedRelOut (secondSumcheckOracleLensWithTarget pp oSpec).toLens

@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Integer-only profile and obstruction checks for paley-prefix-operator.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from math import comb, isqrt
 

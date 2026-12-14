@@ -13,6 +13,12 @@ single stack realizing all thirteen nonjoint witnesses would exist.  Thus the
 test is exhaustive for deformations of this packing support pattern.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from itertools import combinations
 
 import numpy as np

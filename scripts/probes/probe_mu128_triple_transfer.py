@@ -4,6 +4,12 @@
 NumPy batches exact fixed-width integer interval operations. All table entries,
 exceptional norms and divisibility checks use unbounded Python integers.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_mu128_triple_transfer.py")
+
 from itertools import combinations_with_replacement
 from math import gcd, isqrt
 

@@ -1,5 +1,10 @@
 """Exact population tests for occupied-sites.md. Use assertions."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import json
 from fractions import Fraction
 from itertools import combinations

@@ -8,6 +8,11 @@ Verifies:
    across omega_f in [5.00, 6.00] and k_cap in {160, 1024, 20000}.
 3. Exact Bezout coprimality identity in BiPoly and Derivative-Pell identity mod p.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import random
 
 P = (1 << 31) - 1  # 2^31 - 1

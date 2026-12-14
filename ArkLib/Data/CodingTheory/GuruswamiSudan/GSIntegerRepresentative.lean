@@ -95,8 +95,8 @@ theorem exists_integer_representative (Q : (RatFunc F)[X][Y]) :
   have h1 : ∀ i, Q₀.coeff i =
       ∑ j ∈ (Q.coeff i).support, Polynomial.monomial j (cf i j) := by
     intro i
-    rw [hQ₀, Polynomial.finset_sum_coeff]
-    simp only [Polynomial.coeff_monomial]
+    rw [hQ₀, Polynomial.finsetSum_coeff]
+    simp only [Polynomial.coeff_monomial_apply]
     rw [Finset.sum_ite_eq' Q.support i]
     split_ifs with hi
     · rfl
@@ -108,8 +108,8 @@ theorem exists_integer_representative (Q : (RatFunc F)[X][Y]) :
   -- the inner coefficients of `Q₀`
   have h2 : ∀ i j, (Q₀.coeff i).coeff j = cf i j := by
     intro i j
-    rw [h1, Polynomial.finset_sum_coeff]
-    simp only [Polynomial.coeff_monomial]
+    rw [h1, Polynomial.finsetSum_coeff]
+    simp only [Polynomial.coeff_monomial_apply]
     rw [Finset.sum_ite_eq' (Q.coeff i).support j]
     split_ifs with hj
     · rfl

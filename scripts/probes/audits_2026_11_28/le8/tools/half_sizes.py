@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Count half-tree configurations (size<=17) for each selected mode, to size an exact enumerator."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: half_sizes.py")
+
 import sys
 sys.path.insert(0, '/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/audit/le8/tools')
 from functools import lru_cache

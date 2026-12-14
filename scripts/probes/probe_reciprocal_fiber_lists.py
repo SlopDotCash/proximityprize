@@ -5,6 +5,12 @@ The large checks count quotient subsets using integer arithmetic. Small
 checks enumerate all relevant subsets and evaluate actual RS codewords.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_reciprocal_fiber_lists.py")
+
+
 from collections import Counter, defaultdict
 from functools import lru_cache
 from itertools import combinations, product

@@ -10,6 +10,8 @@ import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.ForkPaper
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.HashPaper
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.EagerLazyDS
 
+open LegacyDuplex
+
 /-!
 # #314 wave-5 — the CO25 §5.6 → §5.8 channel over the paper-faithful event
 

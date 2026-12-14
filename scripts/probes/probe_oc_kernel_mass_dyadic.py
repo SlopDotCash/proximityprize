@@ -21,6 +21,12 @@ purely from the 2-power (antipodal) structure. Let's measure it exactly and see:
   - does it match S0 at production-ish p (q large) or is S0 strictly larger?
   - how does it compare to the generic-subgroup expectation n^r / q ?
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools, math
 from collections import Counter
 

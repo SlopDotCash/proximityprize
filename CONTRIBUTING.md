@@ -60,6 +60,7 @@ The title should follow the format:
 * `feat`: New feature
 * `fix`: Bug fix
 * `doc`: Documentation changes
+* `docs`: Alternative spelling of `doc`
 * `style`: Formatting, missing semicolons, etc.
 * `refactor`: Code refactoring
 * `test`: Adding missing tests
@@ -78,6 +79,41 @@ The description should include:
 * Contrast with previous behavior.
 * References to issues (e.g., `Closes #123`).
 
+### Writing
+
+The [writing guide](docs/wiki/writing.md) offers advice for documentation, docstrings, comments,
+commit messages, PR and issue text, and review comments. Use it to improve clarity and precision.
+Leave clear, correct text alone, even if it does not follow a rule or the checker reports it.
+
+Use the [writing workflow](docs/skills/write-technical-prose.md) when drafting or revising prose.
+Keep claims, hypotheses, uncertainty, requirement strength, and established technical terminology
+intact. Compare a revised paragraph with the original in context. The vocabulary helps resolve
+ambiguity; it does not prohibit other meanings when their context is clear.
+
+### Statement Correctness
+
+A build cannot find a wrong statement, and a proof of a wrong statement has no value. Before you
+request a merge, do these checks on each headline definition and theorem:
+
+1. Compare the statement with its source. Record each difference in the description and in the
+   paper page of the [knowledge base](docs/kb/README.md).
+2. Make sure that the hypotheses can all be true at the same time. An acceptance test in
+   `ArkLib/Tests/` gives the evidence.
+3. Check that the conclusion expresses the intended restriction. For an error bound, give permitted
+   parameters where it is below one. If a predicate must reject some inputs, include a rejected
+   case.
+4. Make sure that a definition has no degenerate case that hides an error. Examples are an
+   `else True` branch and an empty relation.
+5. Make sure that each hypothesis is necessary, or say in the docstring why it stays.
+6. Try `trivial`, `simp`, `decide`, `aesop`, and `exact?` on each headline theorem, and read each
+   proof that you get. A proof by the theorem itself, or by a lemma that the pull request adds for
+   it, gives no evidence. If a proof does not use the main hypotheses or lemmas, the statement is
+   probably too weak. A proof by an existing library theorem shows a possible reuse, not a weak
+   statement.
+
+An admitted statement must be true. A false admitted statement lets a proof derive any claim. Before
+you admit a statement, check small cases or try to find a counterexample.
+
 ### Review and Merge Readiness
 
 A PR may be opened for review with unfinished proofs, provided its remaining admissions and
@@ -91,17 +127,13 @@ pinned source from any newly introduced debt. Preserve their provenance and audi
 never use a baseline update to hide a new downstream admission. The
 [integration guide](docs/wiki/upstream-integration.md) defines the source boundary.
 
-The baseline's `sorry` list is empty. Its only admitted entries are *solicited proofs*: true,
-faithfully stated external results whose research-sized proofs are left open for contributors.
-A solicited entry is added only after review, names a tracking issue that its docstring links,
-and must stay a leaf: no declaration outside the solicited list may depend on it. A PR that proves
-one removes its entry. [`scripts/README.md`](scripts/README.md) states the exact rules that
-`lake exe axiomsweep --check` enforces.
+The December pin leaves all three baseline lists empty. Track open proof obligations
+in an issue and merge the result after the proof passes the kernel audit.
+[`scripts/README.md`](scripts/README.md) describes the axiom checks.
 
 New declarations may depend only on a subset of Lean's three standard axioms:
 `propext`, `Classical.choice`, and `Quot.sound`. Do not introduce custom axioms, `sorryAx`,
-or native-compiler trust dependencies. Solicited proofs are not an exception for new
-declarations.
+or native-compiler trust dependencies.
 
 Merge readiness also requires `./scripts/validate.sh` to pass: resolve all linter/style issues,
 all production non-`sorry` warnings, and all test warnings. Fix the source rather than suppressing
@@ -132,6 +164,18 @@ source-style policy and build-time lint plugin. See [docs/testing/README.md](doc
 Use acceptance examples with satisfiable hypotheses that exercise the claimed behavior. When an
 error bound is intended to be nontrivial, include an instance with error below one. Exercise a
 boundary or a necessary hypothesis when that distinguishes the intended statement from a weaker one.
+
+### Algorithmic Implementations
+
+Trace an algorithm through its helpers and instances. Specify how it parses messages,
+chooses branches, samples data, calls oracles and updates state. A proof of unique existence
+can specify the right output without supplying a way to find it. For each operation supplied
+as a parameter, identify its contract and the access allowed by the protocol model.
+
+Review the correctness theorem, code generation and any cost bound separately. A proof
+can characterize the output relation or distribution even when different implementations
+select different witnesses. An explicit finite search may generate correct code while
+exceeding a claimed runtime bound.
 
 ### Computability
 
