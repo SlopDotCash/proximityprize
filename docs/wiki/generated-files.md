@@ -190,6 +190,15 @@ root and at least one existing dotted Lean module name. The scanner follows
 local ArkLib imports including `import all`. Its text matches are a review
 aid. Use Lean to check actual theorem dependencies.
 
+Run `python3 scripts/probes/audits_2026_11_28/tools/namecheck.py FILE [ARKLIB_DIR]`
+to list possibly missing Lean names. A nonempty `NAMECHECK_ROOTS` overrides
+all discovery and the positional directory. Separate directories with the
+platform path separator. Every explicitly selected root must be a directory,
+even with a warm cache. An absent or empty cache is rebuilt and replaced
+atomically. Use a separate `NAMECHECK_CACHE` file for each set of roots,
+and remove it after editing declarations to force a fresh scan. The output
+is heuristic. Verify findings with Lean.
+
 ## Research evidence retention
 
 Research evidence lives in `scripts/probes/` and `docs/research/`. The root
