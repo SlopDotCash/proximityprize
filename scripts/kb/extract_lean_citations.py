@@ -151,6 +151,12 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
                             for part in parts)
                 ):
                     candidates = parts
+            if len(words) > 1 and (token.lower() in folded
+                                   or token.rstrip(':.').lower() in folded):
+                for extra in words[1].split():
+                    if extra.rstrip(':.').lower() not in folded:
+                        break
+                    candidates.append(extra)
             for candidate in candidates:
                 for spelling in (candidate, candidate.rstrip(':.')):
                     if spelling in keys:
