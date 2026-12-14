@@ -4,7 +4,7 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 P = 680564733906249808969588989158290882561
 GENERATOR = 249631592359537775319900728087975376651
