@@ -13,7 +13,7 @@ Usage: python3 census_32_8_char0.py RAWDIR    (writes census_32_8_char0.out)
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) < 2):
+if __name__ == "__main__" and (len(_sys.argv) != 2):
     _sys.exit("usage: census_32_8_char0.py RAWDIR")
 
 import os
