@@ -144,7 +144,7 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
         if not isinstance(entry, dict):
             continue
         url = canonical_url(entry)
-        if url and any(char.isspace() or ord(char) < 0x20
+        if url and any(char == "," or char.isspace() or ord(char) < 0x20
                        or ord(char) == 0x7F for char in url):
             # A URL cannot carry literal whitespace or control
             # characters: one in the generated export (e.g. a newline
@@ -153,7 +153,7 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
             # in the shell format and extra bullets in the review
             # format. Fall back to the DOI, as when no URL is present.
             url = canonical_url({"doi": entry.get("doi", "")})
-        if url and not any(char.isspace() or ord(char) < 0x20
+        if url and not any(char == "," or char.isspace() or ord(char) < 0x20
                            or ord(char) == 0x7F for char in url):
             refs.append(url)
     return refs
