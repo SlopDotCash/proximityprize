@@ -119,15 +119,17 @@ theorem selected_on_head (f : Surface K) (hi : Irreducible f) (hb : 0 < f.natDeg
     change ((AdjoinRoot.of g).comp (algebraMap (RatFunc K)[X] (RatFunc (RatFunc K))))
       (A.map RatFunc.C + C RatFunc.X * B.map RatFunc.C) = _
     rw [Hφ, coe_eval₂RingHom]
-    simp only [eval₂_add, eval₂_mul, eval₂_C, eval₂_map, eval_add, eval_mul, eval_C, eval_map]
+    simp only [eval₂_add, eval₂_mul, eval₂_C, eval₂_map, eval_add, eval_mul, eval_map]
+    change _ = _ + (Polynomial.C _ : L[X]).eval _ * _
+    rw [Polynomial.eval_C]
   have hdvd : f.map σ ∣ H.map σ := by
     have heq : f.map σ = g := by
       change _ = ((f.map _).map _).map _
       rw [Polynomial.map_map, Polynomial.map_map]
     rw [heq]
-    apply AdjoinRoot.mk_eq_zero.mp
-    simp only [H, Polynomial.map_sub, map_X, map_C, map_sub]
-    exact sub_eq_zero.mpr (hhead.trans hv.symm)
+    simp only [H, Polynomial.map_sub, map_X, map_C]
+    exact AdjoinRoot.mk_eq_mk.mp (show AdjoinRoot.mk g Polynomial.X =
+      AdjoinRoot.mk g (C (σ (rawHead A B))) from hhead.trans hv.symm)
   have hraw := SecondPrimeReverseChart.descends σ hσ f H hi hb hdvd
   obtain ⟨T,hT⟩ := hraw
   have Hq := congrArg (fun P : Surface K => P.eval₂ (evalRingHom (C z)) q) hT
