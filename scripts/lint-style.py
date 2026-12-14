@@ -408,15 +408,26 @@ def is_module_line(line):
     return "".join(c for c, masked in zip(line, comment) if not masked).strip() == "module"
 
 
+def _header_words(line):
+    words = []
+    for word in line.split():
+        for keyword in ("import", "all"):
+            if word.startswith(keyword + "«"):
+                words.append(keyword)
+                word = word[len(keyword):]
+                break
+        words.append(word)
+    while words and words[0] in ("module", "prelude", "public", "meta"):
+        words = words[1:]
+    return words
+
 def import_only_check(lines, path):
     for _, line, is_comment in annotate_comments(lines):
         if is_comment:
             continue
-        imports = line.split()
+        imports = _header_words(line)
         if not imports or is_module_line(line):
             continue
-        while imports and imports[0] in ("public", "meta"):
-            imports = imports[1:]
         if imports and imports[0] == "#align_import":
             continue
         if not imports or imports[0] != "import":
@@ -519,25 +530,21 @@ def regular_check(lines, path):
                 " " if char_kind == lean_lexer.COMMENT else char
                 for char, char_kind in zip(
                     line[:doc_offset - start], kind[start:doc_offset]))
-            words = prefix.split()
-            while words and words[0] in ("public", "meta"):
-                words = words[1:]
+            words = _header_words(prefix)
             if words and words[0] not in ("import", "#align_import", "module"):
                 errors += [(ERR_MOD, line_nr, path)]
             break
         live = "".join(
             " " if char_kind == lean_lexer.COMMENT else char
             for char, char_kind in zip(line, kind[start:start + len(line)]))
-        words = live.split()
+        words = _header_words(live)
         if not words or is_module_line(line):
             continue
         # Module-system headers spell imports `public import` /
         # `meta import` (as banned_import_check already knows); only a
         # bare `import` was accepted here, so the `module` line itself
         # read as a missing module docstring.
-        while words and words[0] in ("public", "meta"):
-            words = words[1:]
-        if not words or (words[0] != "import" and words[0] != "#align_import"):
+        if words[0] != "import" and words[0] != "#align_import":
             errors += [(ERR_MOD, line_nr, path)]
             break
     return errors, lines
@@ -586,9 +593,9 @@ def banned_import_check(lines, path):
         imports = line.split()
         if not imports or is_module_line(line):
             continue
-        stripped = imports
-        while stripped and stripped[0] in ("public", "meta"):
-            stripped = stripped[1:]
+        stripped = _header_words(line)
+        if not stripped:
+            continue
         if stripped and stripped[0] == "import":
             in_import = True
             modules = stripped[1:]
