@@ -1,5 +1,11 @@
 """Verify active-products.md by exact support counts and the regular section budget."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: active_products.py")
+
+
 from fractions import Fraction as F
 from functools import cache
 from math import ceil
