@@ -186,7 +186,12 @@ def sample_pair(family: str, C: np.ndarray, q: int, n: int, radius: int, rng: ra
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    # Exact option spellings only: argparse otherwise accepts any
+    # unambiguous prefix, so a truncated --pairs or --o silently runs
+    # the sampler (and writes its report) instead of refusing the
+    # mistyped command line; a prefix can also change meaning or
+    # turn ambiguous when a later option is added.
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--q", type=int, default=101)
     ap.add_argument("--n", type=int, default=12)
     ap.add_argument("--k", type=int, default=2)
