@@ -2,6 +2,7 @@ import os
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote
 
 
 def _attributes(attrs):
@@ -55,7 +56,7 @@ class _NavSpans(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attributes = _attributes(attrs)
         if tag == "link" and self._nav_start is None:
-            href = attributes.get("href") or ""
+            href = unquote((attributes.get("href") or "").replace("\\", "/"))
             # The injected link's file name is exactly global_nav.css; a
             # suffix match also deletes a page's own stylesheet whose name
             # merely ends with it (foo-global_nav.css).
