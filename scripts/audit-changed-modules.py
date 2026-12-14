@@ -304,11 +304,18 @@ def sweep_roots(imports: dict[str, list[str]]) -> list[str]:
     # ArkLib/Foo.Bar.lean is ArkLib.«Foo.Bar», not ArkLib.Foo.Bar (which
     # names ArkLib/Foo/Bar.lean), and ArkLib/3Fold.lean is ArkLib.«3Fold».
     keywords = {
-        "abbrev", "all", "axiom", "class", "def", "end", "example", "import",
-        "inductive", "instance", "lemma", "meta", "module", "mutual",
-        "namespace", "noncomputable", "opaque", "open", "prelude", "private",
-        "protected", "public", "section", "set_option", "structure",
-        "theorem", "universe", "variable",
+        "abbrev", "add_decl_doc", "alias", "all", "attribute", "axiom", "by",
+        "builtin_initialize", "class", "coinductive", "declare_syntax_cat",
+        "def", "deriving", "do", "elab", "elab_rules", "else", "end", "example",
+        "export", "fun", "if", "import", "include", "inductive", "infix",
+        "infixl", "infixr", "initialize", "instance", "lemma", "let", "local",
+        "macro", "macro_rules", "match", "meta", "module", "mutual",
+        "namespace", "noncomputable", "nonrec", "notation", "notation3",
+        "omit", "opaque", "open", "partial", "postfix", "prefix", "prelude",
+        "private", "protected", "public", "scoped", "seal", "section",
+        "set_option", "simproc", "structure", "syntax", "theorem", "then",
+        "universe", "universes", "unseal", "unsafe", "variable", "variables",
+        "where",
     }
     plain = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
 
