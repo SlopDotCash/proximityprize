@@ -3,6 +3,12 @@
 See docs/research/proximity-gap/quadratic-trace.md. Run with assertions enabled.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: quadratic_trace.py")
+
+
 from fractions import Fraction as F
 from math import ceil
 
