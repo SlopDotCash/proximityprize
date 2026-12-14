@@ -1386,6 +1386,8 @@ def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
             ("ArkLib", "Research"), ("ArkLib", "Tests"),
         }:
             continue
+        if not f.is_file():
+            raise ValueError(f"{f.relative_to(root).as_posix()}: not a regular file")
         # A non-UTF-8 filename arrives with surrogate escapes; it cannot be
         # written to the JSON/wiki outputs, so fail before any output is
         # truncated instead of crashing in the writer.
