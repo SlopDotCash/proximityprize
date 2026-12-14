@@ -125,6 +125,10 @@ def _unescape_field(field: str) -> str:
     return "".join(out)
 
 
+def _canonical_name(name: str) -> str:
+    return forbidden_tokens.canonical_name(name).removeprefix("_root_.")
+
+
 def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
     """Failures and warnings from the inventory lines in Lean's `output`."""
     # Key by (name, module), not name alone: private names are printed
@@ -153,14 +157,15 @@ def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
         # The module is the final field; rejoining the rest also keeps a
         # verbatim tab inside a quoted name component from dropping the row.
         name = _unescape_field("\t".join(parts[1:-1]))
-        found.add((forbidden_tokens.canonical_name(name),
-                   forbidden_tokens.canonical_name(_unescape_field(parts[-1]))))
+        found.add((_canonical_name(name),
+                   _canonical_name(_unescape_field(parts[-1]))))
+    pins = {_canonical_name(fqn): pin for fqn, pin in pins.items()}
     for fqn, module in sorted(found):
         pin = pins.get(fqn)
         if pin is None:
             failures.append(f"{fqn}: axiom declared in {module} is not a residual pinned in "
                             f"scripts/residual_axioms.txt")
-        elif forbidden_tokens.canonical_name(module_of(pin.file)) != module:
+        elif _canonical_name(module_of(pin.file)) != module:
             failures.append(f"{fqn}: axiom declared in {module}, but its pin names {pin.file}")
     warnings = [f"{fqn}: pinned residual is not an axiom of {module_of(pin.file)} in the "
                 f"built environment (discharged? remove its entry)"
@@ -297,19 +302,19 @@ def main() -> int:
 
     reported: dict[str, set[str]] = {}
     for m in DEP_RE.finditer(out):
-        axioms = split_axiom_list(m.group(2))
+        axioms = {_canonical_name(axiom) for axiom in split_axiom_list(m.group(2))}
         # Imported diagnostics can repeat a declaration's report. No later
         # report, including a no-dependency line, may erase a forbidden axiom.
-        reported.setdefault(m.group(1), set()).update(axioms)
+        reported.setdefault(_canonical_name(m.group(1)), set()).update(axioms)
     for m in NODEP_RE.finditer(out):
-        reported.setdefault(m.group(1), set())
+        reported.setdefault(_canonical_name(m.group(1)), set())
 
     failures: list[str] = []
     for _, decl in entries:
-        if decl not in reported:
+        if _canonical_name(decl) not in reported:
             failures.append(f"{decl}: no axiom report produced")
             continue
-        extra = reported[decl] - ALLOWED
+        extra = reported[_canonical_name(decl)] - ALLOWED
         if extra:
             failures.append(f"{decl}: forbidden axioms {sorted(extra)}")
     inventory_failures, inventory_warnings = check_inventory(out, pins)
@@ -322,7 +327,7 @@ def main() -> int:
         print(f"\nAXIOM AUDIT FAILED: {len(failures)} violation(s)", file=sys.stderr)
         return 1
     for _, decl in entries:
-        axs = sorted(reported[decl]) or ["<none>"]
+        axs = sorted(reported[_canonical_name(decl)]) or ["<none>"]
         print(f"OK {decl}: {axs}")
     print(f"axiom audit: all {len(entries)} flagship declarations clean; every axiom of the "
           f"audited modules is one of the {len(pins)} pinned residual(s)")
