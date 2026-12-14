@@ -21,6 +21,12 @@ numerical LOWER estimate of the relaxation sup that is always >= M; feasible isl
 than the grid spacing above it can be missed, so it is not a certified upper bound on the
 house.  Rows where the numerical test rejected the true period measure are flagged.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_g96_extremal.py")
+
 import numpy as np
 from numpy.polynomial import polynomial as npp
 

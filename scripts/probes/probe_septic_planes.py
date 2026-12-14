@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Exhaust the possible seven-word locator planes at the second prize prime."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_septic_planes.py")
+
 # SPDX-License-Identifier: MIT OR Apache-2.0
 from collections import Counter
 from functools import cache, reduce

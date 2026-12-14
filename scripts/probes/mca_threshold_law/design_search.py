@@ -6,6 +6,12 @@ t = X^{n/M} and twisted (a J U + b X J V, J V) so that labels at distinct sites 
 Exact head values over a 64-bit prime with 2^32-th roots of unity give the exact coincidence
 partition and foreign-direction counts at every quotient site; head_lp gives the threshold.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: design_search.py")
+
 import random, itertools, sys
 from head_lp import first_failure, noncollinear_site_from_points, lp_capacity
 

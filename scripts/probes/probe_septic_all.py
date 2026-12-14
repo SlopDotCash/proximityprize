@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Sample, collinearity, and seven-point incidence tests for the half-rate bound."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_septic_all.py")
+
 # SPDX-License-Identifier: MIT OR Apache-2.0
 from collections import Counter
 from fractions import Fraction as F
