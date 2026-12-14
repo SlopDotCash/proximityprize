@@ -19,6 +19,7 @@ PROBE = ROOT / "scripts/probes/audits_2026_11_28/tools/namecheck.py"
 class AuditsNamecheckPath(unittest.TestCase):
     def run_probe(self, *args, cache, roots=None):
         env = dict(os.environ, NAMECHECK_CACHE=str(cache))
+        env.pop("NAMECHECK_ROOTS", None)
         if roots is not None:
             env["NAMECHECK_ROOTS"] = str(roots)
         return subprocess.run(
