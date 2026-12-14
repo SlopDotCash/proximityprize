@@ -55,12 +55,14 @@ class Change:
 def repository_root() -> Path:
     """Return the repository root even when the caller is in a subdirectory."""
     result = subprocess.run(["git", "rev-parse", "--show-toplevel"], check=True,
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="surrogateescape")
     return Path(result.stdout.strip())
 
 
 def git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["git", *args], check=check, capture_output=True, text=True,
+                          encoding="utf-8", errors="surrogateescape",
                           cwd=repository_root())
 
 
@@ -304,6 +306,10 @@ def summary(base: str) -> None:
 
 
 def main(argv: list[str]) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(errors="surrogateescape")
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("command", choices=["summary", "files", "deleted", "stale-refs",
                                             "restore-generated"],
