@@ -4,7 +4,7 @@ usage: python3 symmetry.py N maskA maskB maskC   (hex masks)  or  python3 symmet
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) < 5 and not (len(_sys.argv) == 4 and _sys.argv[2] == "--file")):
+if __name__ == "__main__" and not ((len(_sys.argv) == 5 and _sys.argv[2] != "--file") or (len(_sys.argv) == 4 and _sys.argv[2] == "--file")):
     _sys.exit("usage: symmetry.py N MASKA MASKB MASKC | N --file RAW")
 
 import sys
@@ -22,7 +22,11 @@ def stab(N, masks):
     return out
 
 if __name__ == "__main__":
-    N = int(sys.argv[1])
+    try:
+        N = int(sys.argv[1])
+        masks = None if sys.argv[2] == "--file" else [int(x, 16) for x in sys.argv[2:5]]
+    except ValueError:
+        sys.exit("usage: symmetry.py N MASKA MASKB MASKC | N --file RAW")
     if sys.argv[2] == "--file":
         for ln in open(sys.argv[3]):
             if ln.startswith("#") or not ln.strip():
@@ -33,4 +37,4 @@ if __name__ == "__main__":
             masks = [int(x, 16) for x in parts[:3]]
             print(" ".join(parts[:3]), stab(N, masks))
     else:
-        print(stab(N, [int(x, 16) for x in sys.argv[2:5]]))
+        print(stab(N, masks))
