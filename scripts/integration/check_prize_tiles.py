@@ -298,6 +298,27 @@ def required_shapes(max_b: list[int], persistent: dict[int, int]) -> list[Cap]:
     ]
 
 
+def persistent_thresholds(body: str) -> dict[int, int]:
+    body = re.sub(r"--[^\n]*", "", body)
+    thresholds: dict[int, int] = {}
+    wildcard = False
+    pos = 0
+    for match in re.finditer(r"\|\s*(\d+|_)\s*=>\s*(\d+)", body):
+        if body[pos:match.start()].strip() or wildcard:
+            raise ValueError("Unsupported persistent shape thresholds")
+        if match[1] == "_":
+            wildcard = True
+        else:
+            key = int(match[1])
+            if key in thresholds:
+                raise ValueError("Unsupported persistent shape thresholds")
+            thresholds[key] = int(match[2])
+        pos = match.end()
+    if body[pos:].strip() or not thresholds:
+        raise ValueError("Unsupported persistent shape thresholds")
+    return thresholds
+
+
 def replay(repo: Path, pr: int) -> dict:
     source = read_source(repo, pr, "Subcase2bAncillaryDefsD")
     primary = read_source(repo, pr, "PrimaryRow4_24000_6976")
@@ -312,9 +333,7 @@ def replay(repo: Path, pr: int) -> dict:
     persistent = definition(
         read_source(repo, pr, "Subcase2bPers24BDefs"), "maxPersistentB24B"
     )
-    thresholds = {
-        int(k): int(v) for k, v in re.findall(r"\| (\d+) => (\d+)", persistent)
-    }
+    thresholds = persistent_thresholds(persistent)
     max_b = json.loads(definition(source, "p8k30MaxBList"))
     wide = pr in (787, 789, 795)
     if len(max_b) != (15 if wide else 14) or set(thresholds) != set(range(3, 11)):
