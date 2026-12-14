@@ -103,7 +103,7 @@ DECL_RE = re.compile(
         (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
                  |coinductive|instance|class|opaque|axiom)
         (?![A-Za-z0-9_'!?])
-        (?:\s+(?P<name>"""
+        (?:(?:\s+|(?=«))(?P<name>"""
     + DECL_NAME_RE
     + r"""))?
         (?P<tail>.*)$
@@ -159,7 +159,7 @@ WRAPPED_NAME_KINDS = {
 # The shared lexer removes line and block comments before matching.
 _SCOPE_TAIL_RE = r"\s*$"
 NAMESPACE_RE = re.compile(
-    r"^\s*namespace\s+(" + DECL_NAME_RE + r")" + _SCOPE_TAIL_RE
+    r"^\s*namespace(?:\s+|(?=«))(" + DECL_NAME_RE + r")" + _SCOPE_TAIL_RE
 )
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`. `private` negates an enclosing public section
@@ -167,10 +167,10 @@ NAMESPACE_RE = re.compile(
 # without it the opener was untracked and its `end` popped the namespace.
 SECTION_RE = re.compile(
     r"^\s*(?:" + _ATTRIBUTE_RE + r"\s*)*(?:private\s+|public\s+|meta\s+|noncomputable\s+)*"
-    r"section(?:\s+(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
+    r"section(?:(?:\s+|(?=«))(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
 )
 END_RE = re.compile(
-    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
+    r"^\s*end(?:(?:\s+|(?=«))(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
 )
 
 
