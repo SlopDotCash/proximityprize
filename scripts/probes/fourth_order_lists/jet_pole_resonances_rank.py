@@ -1,6 +1,6 @@
 """Square-root obstruction in jet-pole-resonances.md. Exact Laurent-log tests."""
 
-if __name__ == "__main__:
+if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: jet_pole_resonances_rank.py")
