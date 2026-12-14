@@ -1,5 +1,11 @@
 """Exact arithmetic for retained-sixteenth.md. Run with assertions enabled."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: retained_sixteenth.py")
+
+
 from fractions import Fraction as F
 from itertools import product
 from math import ceil, factorial, prod
