@@ -143,6 +143,7 @@ def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
         if not path.exists():
             continue
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", line)
             match = TARGET_PATTERN.search(line)
             if not match:
                 continue
