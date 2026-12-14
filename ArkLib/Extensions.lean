@@ -456,6 +456,7 @@ import ArkLib.Extensions.ProofSystem.Stir.ProximityGap
 import ArkLib.Extensions.ProofSystem.Stir.Quotienting
 import ArkLib.Extensions.ProofSystem.Sumcheck.CodecField
 import ArkLib.Extensions.ProofSystem.Sumcheck.Domain
+import ArkLib.Extensions.ProofSystem.Sumcheck.Frame
 import ArkLib.Extensions.ProofSystem.Sumcheck.Impl.VerifierChecks
 import ArkLib.Extensions.ProofSystem.Sumcheck.Interaction.RestorationReplay
 import ArkLib.Extensions.ProofSystem.Sumcheck.Interaction.StateRestorationCertificate

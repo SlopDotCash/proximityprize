@@ -113,8 +113,11 @@ The canonical version retains the three soundness and completeness endpoints,
 all 37 named test helpers and the four evaluated examples. Keep the later
 knowledge and joint-distance checks. The Sum-check branches through
 `c0fbaf2075e` include frames that carry unrelated public data and an extra
-oracle unchanged. Their exponential residual evaluator is superseded by
-the second Sum-check in Spartan. The ledger lists all new tips and the
+oracle unchanged. The downstream [frame module](../../ArkLib/Extensions/ProofSystem/Sumcheck/Frame.lean)
+and [client](../../ArkLib/Tests/ProofSystem/Sumcheck/Frame.lean) adapt these
+operations to the current protocol API. The direct residual evaluator
+has an exponential query count and a smaller soundness term. Spartan's
+batched second Sum-check uses three matrix queries and one witness query. The ledger lists all new tips and the
 exact references of the additional fork.
 
 ## Findings
