@@ -29,24 +29,26 @@ class ProbeMcaDualPrimeArguments(unittest.TestCase):
                 result = self.assert_refused(*args)
                 self.assertEqual(result.stdout, '')
 
-    def test_valid_run_still_works(self):
-        result = self.run_probe()
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertNotEqual(result.stdout.strip(), '')
-
-    def test_abbreviated_arguments_refused(self):
-        for args in [("--h",), ("--he",), ("--hel",)]:
-            with self.subTest(args=args):
-                result = self.assert_refused(*args)
+    def test_abbreviated_help_refused(self):
+        # --h/--he/--hel must not be silently accepted as --help
+        # (argparse's default allow_abbrev=True).
+        for flag in ("--h", "--he", "--hel"):
+            with self.subTest(flag=flag):
+                result = self.assert_refused(flag)
                 self.assertEqual(result.returncode, 2)
                 self.assertEqual(result.stdout, '')
 
     def test_help_still_works(self):
-        for args in [("--help",), ("-h",)]:
-            with self.subTest(args=args):
-                result = self.run_probe(*args)
+        for flag in ("--help", "-h"):
+            with self.subTest(flag=flag):
+                result = self.run_probe(flag)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("usage:", result.stdout)
+
+    def test_valid_run_still_works(self):
+        result = self.run_probe()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotEqual(result.stdout.strip(), '')
 
 
 if __name__ == "__main__":
