@@ -70,8 +70,12 @@ def run(N, d, p):
     return len(classes), nchar0, ram, cases
 
 if __name__ == '__main__':
-    N, d = int(sys.argv[1]), int(sys.argv[2])
-    for p in map(int, sys.argv[3:]):
+    try:
+        N, d = int(sys.argv[1]), int(sys.argv[2])
+        ps = [int(x) for x in sys.argv[3:]]
+    except ValueError:
+        sys.exit("usage: census_small_p.py N D P [P...]")
+    for p in ps:
         tot, c0, ram, cases = run(N, d, p)
         print(f'(N,d,p)=({N},{d},{p}): dihedral classes {tot}, char-0 {c0}, modp-only {tot - c0};'
               f' accidental (e0,einf): {ram}; Case: {cases}', flush=True)
