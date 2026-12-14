@@ -14,6 +14,11 @@ marginal masses, chance-level sign agreement, and both mismatch polarities.
 """
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g302_common_order7_normal_nogo.py")
+
 from math import comb, gcd
 
 
