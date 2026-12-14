@@ -64,7 +64,7 @@ import re
 DECL_KINDS = (
     "theorem", "lemma", "def", "abbrev", "alias", "structure",
     "inductive", "coinductive", "instance", "class", "class inductive",
-    "opaque", "axiom",
+    "opaque", "axiom", "syntax", "elab", "macro",
 )
 
 # Match a declaration opener, optionally preceded by attributes / modifiers.
@@ -101,7 +101,7 @@ DECL_RE = re.compile(
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
          |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
         (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
-                 |coinductive|instance|class|opaque|axiom)
+                 |coinductive|instance|class|opaque|axiom|syntax|elab|macro)
         (?![A-Za-z0-9_'!?])
         (?:\s+(?P<name>"""
     + DECL_NAME_RE
@@ -544,6 +544,13 @@ def parse_file(path: Path) -> list[dict]:
             name = m_decl.group("name")
             tail = m_decl.group("tail").strip()
             tail_for_sig: str | None = None
+            if kind in {"syntax", "elab", "macro"}:
+                named = re.match(
+                    r"\(\s*name\s*:=\s*(" + DECL_NAME_RE + r")\s*\)", tail)
+                if named is None:
+                    pending_doc = ""
+                    continue
+                name = named.group(1)
             if name is None and kind == "instance" and (
                 tail == "(" or re.match(r"\(\s*priority\b", tail)
             ):
