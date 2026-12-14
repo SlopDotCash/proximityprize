@@ -175,7 +175,7 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 351,359,325 | 524,287,967 |
+| 1/2 | 351,391,825 | 524,287,967 |
 | 1/4 | 599,660,971 | 794,820,609 |
 | 1/8 | 763,069,667 | 931,135,489 |
 | 1/16 | 869,444,372 | 1,002,438,657 |
@@ -202,6 +202,11 @@ preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
 At 722,000,000 agreements [unequal powers of two factors](residual-synthesis.md)
 reduce an overflow to one irreducible equation with 268 possible degree triples.
+At [722,350,000 agreements](combined-722350.md), 68 triples survive
+the degree tests. Joint tests on grade and height control two hard
+coefficient patterns in [degree 26](degree-26-half.md) and
+[degree 27](late-eleven.md). The [shared Hankel recurrence](four-observables.md)
+gives a separate approach to individual cases below this marking.
 The [722,382,500-agreement proof](extended-722382.md) keeps 58 triples.
 A [quadratic grade estimate](extended-higher.md) bounds the retained
 degree in the two degree-27 cases at weight eleven.
@@ -343,13 +348,17 @@ residual degree above 1,281,958 through affine dimension 100.
 A [fifth-order test](shortened-five.md) also excludes any affine
 dimension if the differences after division by a common factor
 have degree at most 1,040,000, even at 549,453,865 agreements.
+With 549,453,955 agreements, the [separant ladder](shortened-ladder.md)
+raises this threshold to 1,066,275 in every dimension.
 [Binary choices of fibres](binary-pole-rank.md) obstruct a general
 reduction to a few low-rank families at 549,453,955 hits.
 For [three simple locator models](arbitrary-pole-centres.md), optimizing
 over arbitrary centres within one presentation gives the exact
-first failure 524,287,870. For unrestricted lists the BLS scalar
+first failure 524,287,870. The same conclusion holds for
+[unions of 7,000 rational centres](multiple-pole-centres.md)
+under the stated presentation restrictions. For unrestricted lists the BLS scalar
 half-rate interval is
-$[351359325,524287870]$. A candidate first failure $e$ still requires
+$[351391825,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not

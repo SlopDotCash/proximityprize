@@ -1,5 +1,38 @@
 # Proximity Prize research progress
 
+**2026-12-14 · A dimension obstruction at the BLS predecessor.**
+With 549,453,955 agreements, any list above the BLS scalar budget
+needs [combined affine dimension at least 133](secant-rank.md)
+for its messages and complementary locators. This holds on every
+injective grid at length $2^{30}$ and half rate, for all positive
+widths and every marking. The proof projects the two polynomial
+spaces at independently chosen points. Lean checks the rank
+implication, the contraction at dimensions three and four and the
+numerical reduction from geometric inputs. The [iterated overlap
+estimate](iterated-sublists.md) also treats dimension caps 133 and
+134 at larger agreement counts. No upper bound on the dimensions
+of arbitrary lists follows.
+
+The [uniform jet estimate](jet-rectangle.md) improves seven local
+order-four entries. Separate written exclusions cover
+[affine third derivatives](affine-third.md) at 722,236,260 agreements,
+[movable branches](movable-branches.md),
+[first-derivative denominators](linear-denominator.md),
+[a logarithmic change of variable](logarithmic-jet.md), and
+[squarefree second-derivative poles](jet-pole-resonances.md)
+under the hypotheses of those notes. These exclude individual
+types of equation. The [68-case bound](combined-722350.md)
+still requires 722,350,000 agreements for arbitrary lists.
+
+**2026-12-14 · Two products on the fourth derivative graph.**
+At half rate and length $2^{30}$, the [written proof](mca-derivative-products.md)
+raises the MCA first-failure floor to **344,548,886** for every prime
+at least the BLS scalar prime, injective grid and positive width.
+The [verifier](../../../scripts/probes/probe_mca_derivative_products.py)
+checks 15,294 terminal comparisons and 220 combinations with a
+survivor. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaDerivativeProducts.lean)
+checks arithmetic from supplied geometric and rank inputs.
+
 **2026-12-14 · A mixed graph for the fourth derivative.**
 For every prime at least the BLS scalar prime, all positive widths
 and every injective grid of length $2^{30}$, the [half-rate proof](mca-mixed-graph.md)
@@ -8,6 +41,21 @@ The worst case uses all 58 derivative-index units on one factor.
 The [verifier](../../../scripts/probes/probe_mca_mixed_graph.py)
 checks 15,294 final comparisons and 204 combinations with a survivor.
 The numerical Lean checks rely on written geometric and rank arguments.
+
+**2026-12-13 · Joint height and grade at half rate.**
+The [68-case proof](combined-722350.md) reaches a written
+first-failure floor of **351,391,825** on injective grids at
+length $2^{30}$, prime at least the BLS scalar prime and every
+positive width. Lean verifies the height cutoff and numerical
+reduction from explicit geometric inputs. A separate
+[four-block determinant](four-observables.md) uses a common
+recurrence, with nonvanishing proved in certain classes.
+At 549,453,955 agreements the [shortened estimate](shortened-ladder.md)
+covers residual degree through 1,066,275 in every dimension.
+The [restricted first failure](multiple-pole-centres.md) of
+524,287,870 at BLS survives unions of 7,000 rational centres
+under the stated presentation hypotheses. The unrestricted
+first failure remains open.
 
 **2026-12-13 · Replacing the BLS source approximants.**
 At 520,091,245 errors the [characteristic obstruction](mca-quotient-choice.md)
