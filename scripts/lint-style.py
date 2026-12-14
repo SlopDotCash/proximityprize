@@ -296,10 +296,24 @@ def set_option_check(lines, path):
     errors = []
     newlines = []
     rows = list(lines)
-    for (line_nr, line), code in zip(rows, _code_lines(rows)):
+    code_rows = list(_code_lines(rows))
+    for index, ((line_nr, line), code) in enumerate(zip(rows, code_rows)):
         stripped = code.lstrip()
         if stripped.startswith("set_option"):
             option_prefix = _set_option_prefix(line[len(code) - len(stripped):])
+            if not option_prefix and stripped.strip() == "set_option":
+                for offset, following in enumerate(code_rows[index + 1:]):
+                    following = following.strip()
+                    if not following:
+                        continue
+                    quoted = re.search(
+                        r"«([^»]+)»", rows[index + 1 + offset][1])
+                    if following.startswith("_") and quoted:
+                        option_prefix = quoted.group(1)
+                    else:
+                        match = re.match(r"[^\s.]+", following)
+                        option_prefix = match.group(0) if match else ""
+                    break
             # forbidden options: pp, profiler, trace
             if option_prefix in {'pp', 'profiler', 'trace'}:
                 errors += [(ERR_OPT, line_nr, path)]
