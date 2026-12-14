@@ -331,8 +331,10 @@ def parse_file(path: Path) -> list[dict]:
         # universe binder (`foo.{u}`). Accepting only the first group
         # catalogued a wrapped `structure\nFoo extends Bar` (and its
         # kin) as anonymous.
+        alias_eq = r"|=(?!=)" if kind == "alias" else ""
         header_start = re.compile(
-            r"(?:[(\[{:\u2983]|:=|\|\s|\.\{|(?:where|extends|deriving)\b)"
+            r"(?:[(\[{:\u2983]|:=|\|\s|\.\{|(?:where|extends|deriving)\b"
+            + alias_eq + r")"
         )
         if tail:
             if not header_start.match(tail):
