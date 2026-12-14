@@ -71,7 +71,14 @@ def find_lean_files(root_dir: str) -> List[str]:
     # Prune build/tool directories by exact name, so a directory such
     # as .github or x.git, or a checkout under a .lake-* ancestor, is
     # still scanned.
-    stack = [(root_dir, frozenset({os.path.realpath(root_dir)}))]
+    # A symlink is judged by its target too, so a link such as
+    # ArkLib/Vendor -> ../.lake/build cannot re-admit a skipped tree.
+    # Each real directory is scanned at most max_visits times, so diamond
+    # links cannot multiply the scan exponentially.
+    real_root = os.path.realpath(root_dir)
+    max_visits = 4
+    visits = {real_root: 1}
+    stack = [(root_dir, frozenset({real_root}))]
     while stack:
         current, ancestors = stack.pop()
         for entry in sorted(os.scandir(current), key=lambda e: e.name):
@@ -81,6 +88,14 @@ def find_lean_files(root_dir: str) -> List[str]:
                 real = os.path.realpath(entry.path)
                 if real in ancestors:
                     continue
+                if entry.is_symlink():
+                    parts = set(os.path.relpath(real, real_root).split(os.sep))
+                    parts.add(os.path.basename(real))
+                    if parts & skip_dirs:
+                        continue
+                if visits.get(real, 0) >= max_visits:
+                    continue
+                visits[real] = visits.get(real, 0) + 1
                 stack.append((entry.path, ancestors | {real}))
             elif entry.name.endswith('.lean'):
                 lean_files.append(entry.path)

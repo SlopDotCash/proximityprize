@@ -3,7 +3,8 @@
 find_lean_files used os.walk without followlinks, so ArkLib/Linked ->
 ArkLib/Data hid ArkLib.Linked.Foo from the graph entirely: no node, and
 no edge for anything importing it, while the same file under its real
-directory was scanned. A link back to an ancestor must still terminate.
+directory was scanned. A link back to an ancestor must still terminate,
+and a link into a skipped tree such as .lake must not re-admit it.
 """
 import json
 import subprocess
@@ -28,6 +29,12 @@ class SymlinkedDirectoriesTest(unittest.TestCase):
                 data, target_is_directory=True)
             (root / "ArkLib" / "Loop").symlink_to(
                 root / "ArkLib", target_is_directory=True)
+            build = root / ".lake" / "build"
+            build.mkdir(parents=True)
+            (build / "Gen.lean").write_text(
+                "theorem g : True := trivial\n", encoding="utf-8")
+            (root / "ArkLib" / "Vendor").symlink_to(
+                build, target_is_directory=True)
             out = Path(directory) / "graphs"
             result = subprocess.run(
                 [sys.executable, str(SCRIPT), "--root", str(root),
