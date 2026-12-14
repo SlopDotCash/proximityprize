@@ -1,5 +1,11 @@
 """Quarter-rate stopped comparisons. See grade-refund-quarter.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: grade_refund_quarter.py")
+
+
 from fractions import Fraction as F
 from functools import cache
 from math import ceil, prod
