@@ -496,9 +496,9 @@ def regular_check(lines, path):
                 # so we just look for the two common variations:
                 # using ' and ' between names, and a '.' at the end of line.
                 if ((not line.startswith("Authors: ")) or
-                    ("  " in line) or
-                    (" and " in line) or
-                    (line[-2] == '.')):
+                    re.search(r"\s\s|\t", line.rstrip("\n")) or
+                    re.search(r"\s+and\s+", line) or
+                    line.rstrip().endswith('.')):
                     errors += [(ERR_AUT, line_nr, path)]
             if line == "-/\n":
                 if ((not "Copyright" in copy_lines) or
