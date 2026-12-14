@@ -8,7 +8,7 @@ unless D < 1/m: one complete row has m bad points out of m^2.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 from math import log2
 
