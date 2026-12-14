@@ -1,5 +1,11 @@
 """Simultaneous orders and grade comparisons for priced-quarter.md. Run with assertions."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: priced_quarter.py")
+
+
 from fractions import Fraction as F
 from functools import cache
 from math import ceil, prod

@@ -4,6 +4,12 @@ See docs/research/proximity-gap/named-cubic-inverse.md. Requires python-flint,
 fpylll, cysignals and a C++17 compiler. Use assertions.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: named_cubic_inverse.py")
+
+
 import json
 import os
 import subprocess

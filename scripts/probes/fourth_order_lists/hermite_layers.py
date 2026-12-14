@@ -1,5 +1,11 @@
 """Check the bounded-height derivative filtration in hermite-layers.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: hermite_layers.py")
+
+
 from functools import cache
 from types import SimpleNamespace
 

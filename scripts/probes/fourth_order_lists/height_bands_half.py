@@ -1,5 +1,11 @@
 """Weight-nine linear comparisons by grade and height. See height-bands-half.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: height_bands_half.py")
+
+
 from fractions import Fraction as Q
 from functools import cache
 from math import ceil

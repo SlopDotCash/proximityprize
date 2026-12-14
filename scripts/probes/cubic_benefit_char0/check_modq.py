@@ -16,6 +16,12 @@ conjugates modulo a 120-bit prime and verified modulo a second prime; norms are 
 determinants over Q; (iv) is an exact rank computation over F_q for each of the 16 primes above q.
 usage: python3 check_modq.py
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_modq.py")
+
 import json, os
 from fractions import Fraction
 from cb_lib import prime_1_mod, primitive_nth_root, config_rows, kernel_mod, pdivexact, ptrim, rank_mod

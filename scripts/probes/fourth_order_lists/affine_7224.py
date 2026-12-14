@@ -1,5 +1,11 @@
 """Exact affine-order tests for weights nine and ten at 722400000 hits."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: affine_7224.py")
+
+
 from math import ceil
 from unittest.mock import patch
 

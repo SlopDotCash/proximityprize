@@ -1,5 +1,11 @@
 """Weight-eight and weight-ten linear terminals after primary_w_half."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: linear_w_half.py")
+
+
 from unittest.mock import patch
 
 if __package__:

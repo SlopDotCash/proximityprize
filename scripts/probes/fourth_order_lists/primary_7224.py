@@ -1,5 +1,11 @@
 """Degree and grade bounds at 722400000 agreements. See primary-7224.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: primary_7224.py")
+
+
 from fractions import Fraction
 from functools import cache
 from math import ceil

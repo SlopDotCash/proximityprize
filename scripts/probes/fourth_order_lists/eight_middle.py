@@ -1,5 +1,11 @@
 """Regular linear factors of weight eight at 722800000 hits. See eight-middle.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: eight_middle.py")
+
+
 from unittest.mock import patch
 
 if __package__:

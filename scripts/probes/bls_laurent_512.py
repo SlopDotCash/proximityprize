@@ -1,5 +1,11 @@
 """Verify the BLS order-512 Laurent cutoff with python-flint and a C++17 compiler."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: bls_laurent_512.py")
+
+
 import json
 import os
 import subprocess

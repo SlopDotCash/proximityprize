@@ -1,5 +1,11 @@
 """Weighted base-point subtraction in the multiplicity-29 quarter-rate schedule."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: base_point_quarter.py")
+
+
 from fractions import Fraction as F
 from math import ceil, prod
 from unittest.mock import patch

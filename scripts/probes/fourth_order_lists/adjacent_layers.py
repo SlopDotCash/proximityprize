@@ -1,5 +1,11 @@
 """Top length q+1 at weight 4q+1 for q=2,3. See adjacent-layers.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: adjacent_layers.py")
+
+
 from fractions import Fraction as F
 from functools import cache
 from math import ceil, isqrt
