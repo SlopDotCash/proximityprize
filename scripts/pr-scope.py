@@ -130,17 +130,22 @@ def restore_generated(base: str) -> None:
     git("restore", f"--source={merge_base(base)}", "--staged", "--worktree", "--", GENERATED)
 
 
+def is_markdown(path: str) -> bool:
+    return path.lower().endswith((".md", ".markdown"))
+
+
 def working_files(base: str) -> list[tuple[str, str]]:
     """Return the Markdown files outside the curated documentation, with their state."""
     found = []
     for change in changes(base):
-        if change.status == "A" and change.path.endswith(".md"):
+        if change.status == "A" and is_markdown(change.path):
             found.append((change.path, "added"))
-    untracked = git("ls-files", "-z", "--others", "--exclude-standard", "--", "*.md").stdout.split("\0")
-    found.extend((path, "untracked") for path in untracked if path)
+    untracked = git("ls-files", "-z", "--others", "--exclude-standard").stdout.split("\0")
+    found.extend((path, "untracked") for path in untracked
+                 if path and is_markdown(path))
     return [(path, state) for path, state in sorted(set(found))
             if not path.startswith(CURATED_PREFIXES) and path not in CURATED_FILES
-            and Path(path).name != "README.md"]
+            and Path(path).name.lower() not in ("readme.md", "readme.markdown")]
 
 
 def module_name(path: str) -> str | None:
@@ -216,7 +221,7 @@ def summary(base: str) -> None:
     untracked = git("ls-files", "-z", "--others", "--exclude-standard").stdout.split("\0")
     print("\n# Other untracked files (a commit does not include them until you stage them)")
     for path in untracked:
-        if path and not path.endswith(".md"):
+        if path and not is_markdown(path):
             print(path)
 
 
