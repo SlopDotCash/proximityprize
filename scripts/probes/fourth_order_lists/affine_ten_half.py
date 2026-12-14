@@ -1,5 +1,11 @@
 """Affine tail certificate for the degree-ten comparison in affine-ten-half.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: affine_ten_half.py")
+
+
 from fractions import Fraction as Q
 from itertools import product
 from types import SimpleNamespace
