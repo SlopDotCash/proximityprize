@@ -1,5 +1,11 @@
 """Exact half-rate comparisons with weighted hit orders at two terminal cells."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: stronger_linear_half.py")
+
+
 from collections import Counter
 from fractions import Fraction as Q
 from math import ceil
