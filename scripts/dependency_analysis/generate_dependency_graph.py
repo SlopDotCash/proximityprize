@@ -15,7 +15,7 @@ import argparse
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from lean_lexer import import_tokens, live_text
+from lean_lexer import guess_interpolated, import_tokens, live_text
 
 def canonical_module_name(name: str) -> str:
     """One spelling per module, however its components were quoted.
@@ -97,8 +97,9 @@ def strip_lean_comments(text: str) -> str:
 
     Block comments nest; `/--` and `/-!` open a comment like `/-` does
     (mirroring `scripts/integration/extract_downstream_extensions.py`).
-    Character, string and raw-string literals are skipped so a comment marker inside
-    one does not start or end a comment. An unclosed block comment runs to
+    Character, string, interpolated-string and raw-string literals are
+    skipped so a comment marker inside one does not start or end a comment.
+    An unclosed block comment runs to
     the end of the file instead of raising, so callers keep their own
     error handling for unreadable input.
     """
@@ -109,6 +110,89 @@ def strip_lean_comments(text: str) -> str:
         for j in range(start, end):
             if chars[j] != "\n":
                 chars[j] = " "
+
+    def scan_plain_string(start):
+        j = start + 1
+        while j < n:
+            if text[j] == "\\":
+                j += 2
+            elif text[j] == '"':
+                return j + 1
+            else:
+                j += 1
+        return n
+
+    def scan_interpolated_string(start):
+        j = start + 1
+        while j < n:
+            if text[j] == "\\":
+                j += 2
+            elif text[j] == '"':
+                return j + 1
+            elif text[j] == "{":
+                j = scan_hole(j + 1)
+                if j >= n:
+                    return n
+                j += 1
+            else:
+                j += 1
+        return n
+
+    def scan_hole(j):
+        depth = 0
+        while j < n:
+            if text.startswith("--", j):
+                end = text.find("\n", j)
+                end = n if end < 0 else end
+                hide(j, end)
+                j = end
+            elif text.startswith("/-", j):
+                start = j
+                j += 3 if j + 2 < n and text[j + 2] in "-!" else 2
+                comment_depth = 1
+                while j < n and comment_depth:
+                    if text.startswith("/-", j):
+                        j += 2
+                        comment_depth += 1
+                    elif text.startswith("-/", j):
+                        comment_depth -= 1
+                        j += 2
+                    else:
+                        j += 1
+                hide(start, j)
+            elif text[j] == '"':
+                if guess_interpolated(text, j):
+                    j = scan_interpolated_string(j)
+                else:
+                    j = scan_plain_string(j)
+            elif text[j] == "'" and (not (text[j - 1].isalnum()
+                                          or text[j - 1] in "_'")
+                                     or _number_before(text, j)):
+                char = re.match(r"'(?:\\.|[^'\\\n])'", text[j:j + 4])
+                j += len(char.group(0)) if char else 1
+            elif text[j] == "r" and (not (text[j - 1].isalnum()
+                                          or text[j - 1] in "_'")
+                                     or _number_before(text, j)):
+                raw = re.match(r'r(#+)?"', text[j:])
+                if raw:
+                    hashes = raw.group(1) or ""
+                    end = text.find('"' + hashes, j + len(raw.group(0)))
+                    if end < 0:
+                        return n
+                    j = end + len(hashes) + 1
+                else:
+                    j += 1
+            elif text[j] == "{":
+                depth += 1
+                j += 1
+            elif text[j] == "}":
+                if depth == 0:
+                    return j
+                depth -= 1
+                j += 1
+            else:
+                j += 1
+        return n
 
     i = 0
     while i < n:
@@ -147,15 +231,10 @@ def strip_lean_comments(text: str) -> str:
             char = re.match(r"'(?:\\.|[^'\\\n])'", text[i:i + 4])
             i += len(char.group(0)) if char else 1
         elif text[i] == '"':
-            i += 1
-            while i < n:
-                if text[i] == "\\":
-                    i += 2
-                elif text[i] == '"':
-                    i += 1
-                    break
-                else:
-                    i += 1
+            if guess_interpolated(text, i):
+                i = scan_interpolated_string(i)
+            else:
+                i = scan_plain_string(i)
         elif text[i] == "r" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'")
                                      or _number_before(text, i)):
             raw = re.match(r'r(#+)?"', text[i:])
