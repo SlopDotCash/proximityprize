@@ -359,7 +359,7 @@ def check_cartier_pullbacks():
 
 
 def main():
-    parser = ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--full", action="store_true",
                         help="also run the critical resultant on every cubic orbit representative")
     full = parser.parse_args().full
