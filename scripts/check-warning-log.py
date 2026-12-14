@@ -79,6 +79,7 @@ def _without_dot_slash(path: str) -> str:
     # and left unresolved it matched neither the prefix nor the inventory
     # and its warning escaped the budget. A leading ".." (one that would
     # climb out of the tree) is kept, so it still matches nothing here.
+    path = path.replace("\\", "/")
     parts: list[str] = []
     for part in path.split("/"):
         if part in ("", "."):
