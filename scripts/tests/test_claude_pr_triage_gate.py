@@ -21,7 +21,9 @@ WORKFLOW = ROOT / ".github" / "workflows" / "claude-pr-triage.yml"
 
 def gate_patterns():
     text = WORKFLOW.read_text()
-    return re.findall(r"grep -Eq '([^']+)'", text)
+    # The head SHA has a separate grep guard. Select the checks that
+    # actually consume the changed-file list on each merge path.
+    return re.findall(r"grep -Eq '([^']+)'\s+\"\$WORKDIR/changed_files\.txt\"", text)
 
 
 def changed_files_filter():
