@@ -23,9 +23,11 @@ COMMITTED = (ROOT / "scripts/probes/p2_mca_eighth"
 
 
 def census(**overrides):
+    # A real census entry is [fibres, m, c] inside the outer classes list,
+    # as in the committed census files: [[[[0, 1, 2], ...], 3, 3]].
     data = {"n": 16, "tmin": 3, "maxdim": 13, "degrees": [3, 4, 5],
             "stats": {"extended": 0},
-            "classes": [[[0, 1, 2], [3, 4, 5], [6, 7, 8]], 3, 3]}
+            "classes": [[[[0, 1, 2], [3, 4, 5], [6, 7, 8]], 3, 3]]}
     data.update(overrides)
     return data
 
@@ -41,11 +43,14 @@ class P2QuartetSearchCensusValidation(unittest.TestCase):
         path.write_text(json.dumps(data), encoding="utf-8")
         return str(path)
 
-    def assert_refused(self, files, args=("16", "3", "3", "2", "1")):
+    def assert_refused(self, files, args=("16", "3", "3", "2", "1"),
+                       needle=None):
         result = self.run_probe(files, args)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
         self.assertNotIn("Traceback", result.stderr)
+        if needle is not None:
+            self.assertIn(needle, result.stderr)
 
     def test_incomplete_or_mismatched_census_refused(self):
         cases = [
@@ -53,8 +58,6 @@ class P2QuartetSearchCensusValidation(unittest.TestCase):
             census(n=32),
             census(tmin=6),
             census(degrees=[4, 5]),
-            census(classes=[[[0, 1, 2], [3, 4, 5], [6, 7, 8, 9]], 3, 3]),
-            census(classes=[[[0, 1, 2], [2, 4, 5], [6, 7, 8]], 3, 3]),
             census(classes="not-a-list"),
         ]
         with tempfile.TemporaryDirectory() as directory:
@@ -63,11 +66,51 @@ class P2QuartetSearchCensusValidation(unittest.TestCase):
                     self.assert_refused(
                         [self.write(directory, f"census_{index}.json", data)])
 
+    def test_fibre_mismatch_refused_for_the_recorded_sizes(self):
+        # Correctly nested entries whose fibres disagree with the recorded
+        # (m, c), or overlap, must reach the recomputed-size comparison.
+        cases = [
+            census(classes=[[[[0, 1, 2], [3, 4, 5], [6, 7, 8, 9]], 3, 3]]),
+            census(classes=[[[[0, 1, 2], [2, 4, 5], [6, 7, 8]], 3, 3]]),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            for index, data in enumerate(cases):
+                with self.subTest(case=index):
+                    self.assert_refused(
+                        [self.write(directory, f"census_{index}.json", data)],
+                        needle="do not match recorded")
+
+    def test_malformed_but_parseable_census_refused_without_traceback(self):
+        cases = [
+            census(degrees=None),
+            census(degrees=3),
+            census(classes=[3]),
+            census(classes=[[[0, 1, 2]]]),
+            census(classes=[[[[0, 1, 2], [3, 4, 5], [6, 7, 8]], "3", 3]]),
+            census(classes=[[[[0, 1, 2], [3, 4, 5], [6, 7, 8]], 3, None]]),
+            census(classes=[[[[0, 1, 2], [3, 4, 5], [6, 7, 8]], True, 3]]),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            for index, data in enumerate(cases):
+                with self.subTest(case=index):
+                    self.assert_refused(
+                        [self.write(directory, f"census_{index}.json", data)])
+
+    def test_synthetic_valid_census_is_accepted(self):
+        # Pins the fixture shape: a correctly nested synthetic census with
+        # a complete (single) shard set searches instead of refusing.
+        with tempfile.TemporaryDirectory() as directory:
+            only = self.write(directory, "census_n16_t3_m3-4-5_p0of1.json",
+                              census())
+            result = self.run_probe([only])
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("1 census classes", result.stdout)
+
     def test_missing_shard_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             only = self.write(directory, "census_n16_t3_m3-4-5_p0of3.json",
                               census())
-            self.assert_refused([only])
+            self.assert_refused([only], needle="shards are incomplete")
 
     def test_malformed_json_refused_without_traceback(self):
         with tempfile.TemporaryDirectory() as directory:
