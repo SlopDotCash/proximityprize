@@ -34,6 +34,16 @@ class ScaffoldCliTests(unittest.TestCase):
                 parse(["--all-missing", "--force"])
         self.assertEqual(ctx.exception.code, 2)
 
+    def test_abbreviated_arguments_are_rejected(self):
+        # argparse abbreviates long options by default, so --f used to
+        # mean --force (overwrite) and --all meant --all-missing.
+        for argv in (["SomeKey2024", "--f"], ["--all"], ["--ref", "x.json"],
+                     ["--b", "x.bib"]):
+            with contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as ctx:
+                    parse(argv)
+            self.assertEqual(ctx.exception.code, 2, argv)
+
     def test_supported_combinations_still_parse(self):
         args = parse(["--all-missing"])
         self.assertTrue(args.all_missing)
