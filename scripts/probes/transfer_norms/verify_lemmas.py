@@ -1,5 +1,11 @@
 """Exact checks of Lemma 1 (Case I/II, cyclotomic cross ratio), Lemma 2 (nu_+ / theta),
 and Lemma 3 (generic linear shadow: no forced linear relation at frequencies 2..d-1)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: verify_lemmas.py")
+
 import json, random
 from common import *
 from invariants import nu_plus, theta_elt
