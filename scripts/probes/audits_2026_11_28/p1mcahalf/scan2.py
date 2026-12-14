@@ -1,7 +1,7 @@
 
 import sys as _sys
 
-if len(_sys.argv) < 2:
+if len(_sys.argv) < 2 or (__name__ == "__main__" and len(_sys.argv) > 2):
     _sys.exit("usage: scan2.py LISTFILE")
 
 import sys, re

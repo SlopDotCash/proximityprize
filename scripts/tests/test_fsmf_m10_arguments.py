@@ -28,6 +28,18 @@ class FsmfM10Arguments(unittest.TestCase):
                 self.assertIn("usage:", result.stderr)
                 self.assertNotIn("witness-level", result.stdout)
 
+    def test_help_is_accepted(self):
+        for args in [("--help",), ("-h",)]:
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, str(PROBE), *args],
+                    capture_output=True, text=True, timeout=30,
+                )
+                self.assertEqual(result.returncode, 0, f"args={args}")
+                self.assertIn("usage:", result.stdout)
+                self.assertIn("--full", result.stdout)
+                self.assertNotIn("witness-level", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

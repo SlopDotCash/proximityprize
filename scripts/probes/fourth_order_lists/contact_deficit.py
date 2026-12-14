@@ -1,5 +1,10 @@
 """Numerical comparisons for contact-deficit.md, assuming a proper Hankel section."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: contact_deficit.py")
+
 from math import ceil
 
 if __package__:

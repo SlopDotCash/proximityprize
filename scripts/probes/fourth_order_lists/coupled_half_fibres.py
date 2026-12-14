@@ -1,5 +1,11 @@
 """Exact BLS exchange charges and half-fibre population bounds. Requires C++17 and GMP."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: coupled_half_fibres.py")
+
+
 import os
 import subprocess
 from fractions import Fraction as F

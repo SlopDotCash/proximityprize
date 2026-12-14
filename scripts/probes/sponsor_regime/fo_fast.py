@@ -8,7 +8,7 @@ MCA : minimise A s.t. exists h with slot surplus at height h and squarefree char
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) < 4):
+if __name__ == "__main__" and (len(_sys.argv) != 4):
     _sys.exit("usage: fo_fast.py MODE CMAX MS")
 
 import sys

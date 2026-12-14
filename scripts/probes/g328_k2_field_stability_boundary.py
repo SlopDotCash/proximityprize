@@ -15,6 +15,11 @@ Certificate checks raise explicitly, so they stay active under ``python -O`` /
 ``PYTHONOPTIMIZE``.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g328_k2_field_stability_boundary.py")
+
 from itertools import combinations
 from math import isqrt
 

@@ -101,4 +101,12 @@ def main(n, tmin, maxdim):
     print("(m, |A3|) -> raw count at extended leaves, |A3| >=", tmin, ":", dict(sorted(found.items())))
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]))  # optional argv[4]: max dimension to enumerate
+    if len(sys.argv) not in (4, 5):
+        sys.exit("usage: extended_leaves.py n tmin maxdim [maxenum]")
+    try:
+        _args = [int(x) for x in sys.argv[1:]]
+    except ValueError:
+        sys.exit("usage: extended_leaves.py n tmin maxdim [maxenum]")
+    if _args[0] < 4 or _args[0] & (_args[0] - 1):
+        sys.exit("usage: extended_leaves.py n tmin maxdim [maxenum]")
+    main(_args[0], _args[1], _args[2])  # optional argv[4]: max dimension to enumerate
