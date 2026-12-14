@@ -86,7 +86,7 @@ private theorem explicit_fixed_run [VCVCompatible StmtIn] [VCVCompatible U] [Dec
       have hbridge := idealWorld_fixed_query world hash p s q
       dsimp only [StatefulOracle.withImports, idealWorldWith, ambientWorld,
         ProgrammableOracle.prod, idealWorld, StatefulOracle.prod] at hbridge
-      rw [hbridge]
+      erw [hbridge]
       simp only [bind_map_left, map_bind]
       apply bind_congr
       intro z
