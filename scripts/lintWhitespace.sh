@@ -17,7 +17,7 @@ fi
 list_lean_files() {
     local list_file
     list_file="$(mktemp)" || return 1
-    if ! find ArkLib -type f -name '*.lean' -print0 > "$list_file"; then
+    if ! find -L ArkLib -type f -name '*.lean' -print0 > "$list_file"; then
         echo "Failed to enumerate ArkLib/*.lean files; cannot check whitespace." >&2
         rm -f "$list_file"
         return 1
