@@ -4,7 +4,7 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 from probe_mu32_four_cubics import ZERO, multiply, root, subtract, value
 
