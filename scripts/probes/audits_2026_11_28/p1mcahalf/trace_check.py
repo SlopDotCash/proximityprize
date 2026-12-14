@@ -1,7 +1,7 @@
 
 import sys as _sys
 
-if len(_sys.argv) < 4:
+if len(_sys.argv) < 4 or (__name__ == "__main__" and len(_sys.argv) > 4):
     _sys.exit("usage: trace_check.py REF BUILD LISTFILE")
 
 # For every local module in a closure, compare the Lake trace source hash (from a prior build in
