@@ -1,4 +1,8 @@
 """Exact checks for overlapping-sublists.md."""
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_overlapping_sublists.py")
 
 from math import comb
 
