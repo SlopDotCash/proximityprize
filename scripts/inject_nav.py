@@ -107,8 +107,11 @@ class _InsertionPoints(HTMLParser):
         attributes = _attributes(attrs)
         if attributes.get("id") == "arklib-global-nav":
             self.has_nav = True
+        href = (attributes.get("href") or "").split("?", 1)[0].split("#", 1)[0]
+        while href.startswith("./"):
+            href = href[2:]
         if (tag == "link"
-                and attributes.get("href") == self._css_href
+                and href == self._css_href
                 and "stylesheet" in (attributes.get("rel") or "").lower().split()):
             self.has_css = True
         if tag == "body" and self.body_open_end is None:
