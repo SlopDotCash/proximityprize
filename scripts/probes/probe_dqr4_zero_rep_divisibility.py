@@ -17,7 +17,7 @@ MulAction.card_modEq_card_fixedPoints for the shift, plus dilation orbits.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import sys; sys.path.insert(0, __file__.rsplit('/',1)[0])
 from probe_bgk_depth9_wick_ratio import subgroup
