@@ -1,4 +1,12 @@
 # cross-check C enumerator against Python enumerator at n=16
+
+import argparse as _argparse
+
+if __name__ == "__main__":
+    _argparse.ArgumentParser(
+        description="Cross-check C enumerator against Python enumerator at n=16."
+    ).parse_args()
+
 from common import *
 import sys
 n=16
