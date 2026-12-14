@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Exact positive-slope certificates for the uniform three-head theorem."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_uniform_three_head_threshold.py")
+
+
 from fractions import Fraction as Q
 
 N_MIN = 2**30

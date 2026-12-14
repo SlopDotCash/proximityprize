@@ -1,5 +1,11 @@
 """Check the dimension-24 bound in weighted-plane-lists.md using exact arithmetic."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_weighted_plane_lists.py")
+
+
 from fractions import Fraction as F
 from functools import lru_cache
 from itertools import pairwise

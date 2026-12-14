@@ -156,6 +156,13 @@ to compare the antipodal formula with the brute-force model. The probe writes
 directory. Extra arguments stop the probe before it opens the report, so a
 previous report can remain after a failed invocation.
 
+Some fixed-input probes read from the working directory. In
+`scripts/probes/transfer_norms/`, run `python3 theta_norms.py` from a directory
+containing the scan data, including `scan16_a.json` and `scan16_b.json`.
+The cross-check `python3 cmp16.py` requires `./penc` for a full run.
+Use `python3 cmp16.py --help` to check its invocation without launching the enumerator.
+Abbreviated help flags such as `--he` are rejected.
+
 ## Research evidence retention
 
 Research evidence lives in `scripts/probes/` and `docs/research/`. The root

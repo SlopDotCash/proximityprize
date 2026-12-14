@@ -2,6 +2,12 @@
 See docs/research/proximity-gap/thirteen-septics.md for the proof.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: transfer.py")
+
+
 from functools import reduce
 from itertools import combinations
 

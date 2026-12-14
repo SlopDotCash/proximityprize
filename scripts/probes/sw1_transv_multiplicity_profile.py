@@ -37,6 +37,12 @@ share of sum(mult) carried by mult >= 2, M_tri, M_amgm := floor(d ln(2r)/(2 ln p
 cap/req := 2 p M_tri / n  (the height-model cap on W divided by the requirement T/p) and
 2p/n (the perfect-transversality cap divided by the requirement).
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: sw1_transv_multiplicity_profile.py")
+
 import sys
 import math
 from math import comb

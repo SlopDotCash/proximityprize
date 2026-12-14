@@ -35,6 +35,12 @@ This probe measures the max-level-set law:
       constant on A, where L = discrete log.  This is the additive-combinatorics /
       character-sum shape of the ORIGINAL BGK wall.  Numeric confirmation.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz49_cyclotomic_gcd.py")
+
 import random
 from itertools import combinations
 
