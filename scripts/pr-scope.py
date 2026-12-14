@@ -138,9 +138,10 @@ def is_markdown(path: str) -> bool:
 def working_files(base: str) -> list[tuple[str, str]]:
     """Return the Markdown files outside the curated documentation, with their state."""
     found = []
+    states = {"A": "added", "R": "renamed", "C": "copied"}
     for change in changes(base):
-        if change.status == "A" and is_markdown(change.path):
-            found.append((change.path, "added"))
+        if change.status in states and is_markdown(change.path):
+            found.append((change.path, states[change.status]))
     untracked = git("ls-files", "-z", "--others", "--exclude-standard").stdout.split("\0")
     found.extend((path, "untracked") for path in untracked
                  if path and is_markdown(path))
