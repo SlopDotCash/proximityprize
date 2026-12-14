@@ -21,7 +21,7 @@ class TestExtendedLeavesInvalidArguments(unittest.TestCase):
         self.assertIn("usage:", result.stderr, f"args={args}")
 
     def test_invalid_arguments_refused(self):
-        for args in [('x', '3', '0'), ('8', 'x', '0'), ('8', '3', 'x'), ('8', '3', '0', 'x'), (), ('8', '3'), ('8', '3', '0', '1', 'extra')]:
+        for args in [('x', '3', '0'), ('8', 'x', '0'), ('8', '3', 'x'), ('8', '3', '0', 'x'), (), ('8', '3'), ('8', '3', '0', '1', 'extra'), ('6', '3', '5'), ('12', '3', '5'), ('0', '3', '5'), ('-8', '3', '5'), ('2', '3', '5')]:
             with self.subTest(args=args):
                 self.assert_refused(*args)
 
