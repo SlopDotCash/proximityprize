@@ -33,6 +33,12 @@ Scope (read before citing (2) as an "empty middle" census):
     inputs; a uniform cofactor bound does not (see scripts/tests/test_syz_generator_gap.py).
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz59_empty_middle.py")
+
+
 from itertools import combinations
 from fractions import Fraction
 

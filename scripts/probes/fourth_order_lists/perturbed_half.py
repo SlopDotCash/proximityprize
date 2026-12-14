@@ -4,6 +4,12 @@ Run with assertions enabled. The discriminant estimate and deformation
 are written arguments. The rank, quotient and charge checks are exact.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: perturbed_half.py")
+
+
 import json
 from fractions import Fraction
 from math import ceil

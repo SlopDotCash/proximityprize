@@ -1,4 +1,10 @@
 """First-order squarefree MCA optimum at n = 2^30 under bad-scalar budget B (float screen + exact)."""
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) < 6):
+    _sys.exit("usage: fo_mca_opt.py LOGB SPEC1 SPEC2 SPEC3 SPEC4")
+
 import sys
 import numpy as np
 from fo_fast import arrays, exact_mca, a1, beta1, RATES, n

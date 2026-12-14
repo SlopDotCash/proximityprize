@@ -41,7 +41,7 @@ attribute [local instance] Classical.propDecidable
 
 local notation "δsat" => P1RateQuarterCommonFactorArithmetic.delta
 
-abbrev certificateCode : Set (Coord → F) :=
+noncomputable abbrev certificateCode : Set (Coord → F) :=
   ((ReedSolomon.code domain k : Submodule F (Coord → F)) : Set (Coord → F))
 
 /-! ## Structural safe-coordinate count -/

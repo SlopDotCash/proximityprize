@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Verify two all-pair MCA bounds from conditioned surfaces and global multiplicities."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from dataclasses import dataclass
 from itertools import product
 from math import comb

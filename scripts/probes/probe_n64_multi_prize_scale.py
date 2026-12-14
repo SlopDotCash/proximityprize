@@ -42,6 +42,12 @@ statement (``n = 2^30/2^32``), a ``delta*`` claim, or a step toward the prize.
 Stdlib only, integer arithmetic only, deterministic.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_n64_multi_prize_scale.py")
+
+
 import os
 import sys
 from itertools import combinations

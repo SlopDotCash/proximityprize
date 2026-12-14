@@ -145,7 +145,7 @@ INSTANCE_RE = re.compile(
 TYPE_DECL_RE = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*"
     r"(?:public\s+|private\s+|protected\s+|noncomputable\s+|unsafe\s+|local\s+)*"
-    r"(class\s+inductive|class|structure|inductive)\s+" + DECL_NAME
+    r"(class\s+inductive|class|structure|inductive|coinductive)\s+" + DECL_NAME
 )
 # A trailing `--` comment after the name is common in the tree
 # (`end FoldRelayRound -- foldRound + relay`); requiring end-of-line right
@@ -181,7 +181,7 @@ PROVIDER_KINDS = {"theorem", "lemma", "def", "instance"}
 # Lean includes.  Theorems include section variables only through the header,
 # `include`, and instance dependencies.
 DEF_LIKE_KINDS = {"def", "abbrev", "instance", "opaque"}
-PROP_DECL_KINDS = {"def", "abbrev", "opaque", "structure", "class", "class inductive", "inductive"}
+PROP_DECL_KINDS = {"def", "abbrev", "opaque", "structure", "class", "class inductive", "inductive", "coinductive"}
 
 CAMPAIGN_ADDENDUM_PREFIX = "> **Campaign addendum"
 
@@ -643,7 +643,7 @@ def own_entries(binders: str) -> list[dict]:
 # do not match.
 BARE_EQUAL_RE = re.compile(r"(?<![=:])=(?![=>])")
 COMPARISON_RE = re.compile(r"(?<=\s)[<>≤≥](?=\s)")
-PROPOSITION_MARKERS = ("≠", "∈", "∉", "↔", "∨", "∧")
+PROPOSITION_MARKERS = ("≠", "∈", "∉", "⊆", "⊂", "⊇", "⊃", "↔", "∨", "∧")
 
 
 def is_proposition_shaped(typ: str) -> bool:
@@ -1233,7 +1233,8 @@ def parse_file(path: Path, root: Path) -> list[dict]:
         ln = raw.rstrip("\n")
         m = NAMESPACE_RE.match(ln)
         if m:
-            ns_stack.append(new_frame("namespace", m.group(1)))
+            for part in re.findall(_NAME_COMPONENT, m.group(1)):
+                ns_stack.append(new_frame("namespace", part))
             continue
         if SECTION_RE.match(ln):
             ns_stack.append(new_frame("section", None))
@@ -1241,9 +1242,15 @@ def parse_file(path: Path, root: Path) -> list[dict]:
         if MUTUAL_RE.match(ln):
             ns_stack.append(new_frame("mutual", None))
             continue
-        if END_RE.match(ln):
-            if ns_stack:
-                ns_stack.pop()
+        m = END_RE.match(ln)
+        if m:
+            parts = re.findall(_NAME_COMPONENT, m.group(1)) if m.group(1) else []
+            count = len(parts) if parts and len(parts) <= len(ns_stack) and all(
+                frame["kind"] == "namespace" and unquote_name(frame["name"]) == unquote_name(part)
+                for frame, part in zip(ns_stack[-len(parts):], parts)) else 1
+            for _ in range(count):
+                if ns_stack:
+                    ns_stack.pop()
             continue
         frame = ns_stack[-1] if ns_stack else file_frame
         m = VARIABLE_RE.match(ln)
@@ -1312,7 +1319,7 @@ def parse_file(path: Path, root: Path) -> list[dict]:
     for i, h in enumerate(headers):
         window_end = headers[i + 1]["start"] if i + 1 < len(headers) else len(code)
         window = code[h["sig_from"] : window_end]
-        if h["kind"] in {"structure", "class", "class inductive", "inductive"}:
+        if h["kind"] in {"structure", "class", "class inductive", "inductive", "coinductive"}:
             binders, result, body = "", type_declaration_result(window), ""
         else:
             binders, result, body = split_declaration(window)
@@ -1358,7 +1365,23 @@ def collect(root: Path) -> tuple[list[dict], list[dict], list[dict]]:
     # Relocated classic production declarations and their providers retain the
     # same census status after canonical ownership moves to ArkLib. Research is
     # deliberately outside this historical production-residual census.
-    for f in sorted((root / "ArkLib").rglob("*.lean")):
+    files: list[Path] = []
+    visited: set[Path] = set()
+    for directory, dirnames, filenames in os.walk(
+            root / "ArkLib", followlinks=True):
+        resolved = Path(directory).resolve()
+        if resolved in visited:
+            dirnames[:] = []
+            continue
+        visited.add(resolved)
+        if Path(directory) == root / "ArkLib":
+            dirnames[:] = [name for name in dirnames
+                           if name not in ("Research", "Tests")]
+        dirnames.sort(
+            key=lambda name: (Path(directory, name).is_symlink(), name))
+        files.extend(Path(directory) / name for name in filenames
+                     if name.endswith(".lean"))
+    for f in sorted(files):
         if ".lake" in f.parts or f.relative_to(root).parts[:2] in {
             ("ArkLib", "Research"), ("ArkLib", "Tests"),
         }:

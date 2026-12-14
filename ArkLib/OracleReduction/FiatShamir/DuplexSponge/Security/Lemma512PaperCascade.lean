@@ -5,6 +5,8 @@ Authors: ArkLib Contributors
 -/
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lemma512HonestPaper
 
+open LegacyDuplex
+
 /-!
 # CO25 Lemmas 5.12 and 5.16 under paper semantics — DISCHARGED
 

@@ -177,6 +177,10 @@ theorem evalDistEq_challengeSeam_bridge_left (oa : OracleComp (oSpec + [pSpec₁
   | inr t =>
       have h : (pSpec₁ ++ₚ pSpec₂).Challenge (ChallengeIdx.inl t.fst) = pSpec₁.Challenge t.fst := by
         simp [ChallengeIdx.inl, ProtocolSpec.append]
+      change ((simulateQ (impl.addLift (challengeQueryImpl (pSpec := pSpec₁ ++ₚ pSpec₂)) :
+          QueryImpl _ (StateT σ ProbComp))
+        (liftM (OracleSpec.query (spec := oSpec + [pSpec₁.Challenge]ₒ) (Sum.inr t))
+          : OracleComp (oSpec + [(pSpec₁ ++ₚ pSpec₂).Challenge]ₒ) _)).run s') =ᵈ _
       rw [show (liftM (OracleSpec.query (spec := oSpec + [pSpec₁.Challenge]ₒ) (Sum.inr t))
             : OracleComp (oSpec + [(pSpec₁ ++ₚ pSpec₂).Challenge]ₒ) _)
           = liftM (liftM (OracleSpec.query (spec := oSpec + [pSpec₁.Challenge]ₒ) (Sum.inr t))
@@ -241,6 +245,10 @@ theorem evalDistEq_challengeSeam_bridge_right (oa : OracleComp (oSpec + [pSpec�
   | inr t =>
       have h : (pSpec₁ ++ₚ pSpec₂).Challenge (ChallengeIdx.inr t.fst) = pSpec₂.Challenge t.fst := by
         simp [ChallengeIdx.inr, ProtocolSpec.append]
+      change ((simulateQ (impl.addLift (challengeQueryImpl (pSpec := pSpec₁ ++ₚ pSpec₂)) :
+          QueryImpl _ (StateT σ ProbComp))
+        (liftM (OracleSpec.query (spec := oSpec + [pSpec₂.Challenge]ₒ) (Sum.inr t))
+          : OracleComp (oSpec + [(pSpec₁ ++ₚ pSpec₂).Challenge]ₒ) _)).run s') =ᵈ _
       rw [show (liftM (OracleSpec.query (spec := oSpec + [pSpec₂.Challenge]ₒ) (Sum.inr t))
             : OracleComp (oSpec + [(pSpec₁ ++ₚ pSpec₂).Challenge]ₒ) _)
           = liftM (liftM (OracleSpec.query (spec := oSpec + [pSpec₂.Challenge]ₒ) (Sum.inr t))
@@ -320,11 +328,10 @@ theorem addLift_challenge_support_faithful {N : ℕ} {pSpec : ProtocolSpec N}
   cases t with
   | inl t =>
       have hh := hImplSupp (⟨t, f⟩ : OracleQuery oSpec β) s
-      simp only [QueryImpl.mapQuery, OracleQuery.input,
-        QueryImpl.addLift_def, QueryImpl.add_apply_inl, QueryImpl.liftTarget_apply,
-        liftM, monadLift, MonadLift.monadLift, mem_support_liftM_iff] at hh ⊢
+      rw [QueryImpl.addLift_def, QueryImpl.liftTarget_self]
       refine hh.trans ?_
-      ext u; constructor <;> rintro ⟨x, hx⟩ <;> exact ⟨x, hx⟩
+      rw [OracleComp.support_liftM, OracleComp.support_liftM]
+      rfl
   | inr t =>
       have hc := support_challengeQueryImpl_run_eq (pSpec := pSpec)
         (⟨t, f⟩ : OracleQuery [pSpec.Challenge]ₒ β) s

@@ -4,6 +4,12 @@ Here t is total jet degree and x counts factors of positive derivative order.
 Run python3 -B clipped_rank.py for direct small-support comparisons.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: clipped_rank.py")
+
+
 if __package__:
     from . import brion_bands
     from . import telescoping_quotient as tq

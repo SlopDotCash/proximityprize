@@ -42,7 +42,11 @@ def compare_text(name: str, expected: str, actual_path: Path) -> list[str]:
     """Return a human-readable error if a generated text file is stale."""
 
     try:
-        actual = actual_path.read_text(encoding="utf-8")
+        # Only a regular file is read: a FIFO squatting on the path
+        # would block read_text forever waiting for a writer, instead
+        # of reporting stale output like a missing file or directory.
+        actual = actual_path.read_text(encoding="utf-8") \
+            if actual_path.is_file() else None
     except (OSError, UnicodeDecodeError):
         # Missing, or a directory squatting on the path: stale output
         # to regenerate, not a traceback.
@@ -67,13 +71,16 @@ def compare_payload(name: str, expected: dict[str, object], actual_path: Path) -
     """Return a human-readable error if a generated file is stale."""
 
     try:
-        actual = load_json(actual_path)
-    except (OSError, ValueError):
+        # As in compare_text: never open a non-regular generated path,
+        # whose read could block (FIFO) instead of reporting stale.
+        actual = load_json(actual_path) if actual_path.is_file() else None
+    except (OSError, ValueError, RecursionError):
         # Missing, a directory squatting on the path, or malformed
-        # (including duplicate-key) generated JSON is stale output to
-        # regenerate, not a traceback.
+        # (including duplicate-key and deeply nested) generated JSON is
+        # stale output to regenerate, not a traceback.
         actual = None
-    if actual == expected:
+    if actual == expected and json.dumps(actual, sort_keys=True) == \
+            json.dumps(expected, sort_keys=True):
         return []
     return [
         f"{actual_path.relative_to(REPO_ROOT)} is out of date; regenerate it with "

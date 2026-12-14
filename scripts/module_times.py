@@ -23,6 +23,9 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 MODULE_PREFIXES = ("ArkLib", "ArkLibTest")
+# The report embeds the cached GitHub commit ID in a Markdown link.
+# Accept only the full hexadecimal spelling written by CI.
+COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
 
 # Lake's own formatter (`Lake/Build/Run.lean`) prints `NNNms` below 1s, one decimal between 1s
 # and 10s, and whole seconds above 10s. Keep the precision Lake reported.
@@ -31,9 +34,13 @@ MODULE_PREFIXES = ("ArkLib", "ArkLibTest")
 # log, overwrite) a sample for a build that never happened. Lake prints
 # the caption at line start, optionally after its status symbol and the
 # `[n/m]` progress marker.
+# ASCII digits and blanks only: ``\d`` and ``\s`` also match other
+# Unicode decimal digits and spaces, and ``float`` parses e.g. the
+# Arabic-Indic ``١٢`` as 12, so a quoted caption spelled with those
+# recorded a sample Lake never printed (it writes plain ASCII).
 TARGET_PATTERN = re.compile(
-    r"^\s*(?:[✔⚠✖ℹ]\s*)?(?:\[\d+/\d+\]\s*)?"
-    r"Built\s+(.+?)\s+\((\d+(?:\.\d+)?)(ms|s)\)"
+    r"^[ \t]*(?:[✔⚠✖ℹ][ \t]*)?(?:\[[0-9]+/[0-9]+\][ \t]*)?"
+    r"Built[ \t]+(.+?)[ \t]+\(([0-9]+(?:\.[0-9]+)?)(ms|s)\)"
 )
 
 
@@ -64,6 +71,30 @@ def _components(module: str) -> list[str]:
             current.append(char)
     parts.append("".join(current))
     return parts
+
+
+def canonical_module(module: str) -> str:
+    """One spelling per module, however its components were quoted.
+
+    A guillemet-quoted component with no dot or space is that component's
+    plain name (`«ArkLib».Foo` and `ArkLib.«Foo»` both name the module in
+    `ArkLib/Foo.lean`), matching `canonical_module_name` in the dependency
+    graph generator; a component containing a dot or space keeps its
+    quotes (`ArkLib.«Foo.Bar»` is `ArkLib/Foo.Bar.lean`, not the nested
+    `ArkLib.Foo.Bar`). Without this, the escaped-root caption failed the
+    prefix check in `is_module` and was dropped, while `ArkLib.«Foo»`
+    beside `ArkLib.Foo` kept two table entries for one source file and
+    double-counted its compile time in the total.
+    """
+    parts = []
+    for part in _components(module):
+        if len(part) > 1 and part.startswith("«") and part.endswith("»"):
+            inner = part[1:-1]
+            if inner and "." not in inner and not any(
+                    char.isspace() for char in inner):
+                part = inner
+        parts.append(part)
+    return ".".join(parts)
 
 
 def is_module(target: str) -> bool:
@@ -115,7 +146,7 @@ def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
             match = TARGET_PATTERN.search(line)
             if not match:
                 continue
-            target = match.group(1).strip()
+            target = canonical_module(match.group(1).strip())
             if not is_module(target):
                 continue
             # Later logs are later rebuilds (CI passes the library log
@@ -179,14 +210,24 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
     if not isinstance(table, dict) or type(table.get("schema_version")) is not int \
             or table.get("schema_version") != SCHEMA_VERSION:
         return None
-    if table.get("commit") is not None and not isinstance(table.get("commit"), str):
+    commit = table.get("commit")
+    if commit is not None and not (
+            isinstance(commit, str) and COMMIT_PATTERN.fullmatch(commit)):
         return None
     modules = table.get("modules")
     if not isinstance(modules, dict) or not all(
-        isinstance(module, str) and is_module(module) and _valid_entry(entry)
+        isinstance(module, str) and is_module(canonical_module(module))
+        and _valid_entry(entry)
         for module, entry in modules.items()
     ):
         return None
+    # Collapse quoted/plain spellings of one module to a single entry, so
+    # a cached table carrying both does not double-count it in the total.
+    table["modules"] = {
+        canonical_module(module): entry for module, entry in modules.items()
+    }
+    # The report indexes this field even when the cache predates it.
+    table["commit"] = commit
     return table
 
 
@@ -197,8 +238,12 @@ def total_seconds(table: dict[str, Any]) -> float:
 def update_table(
     table: dict[str, Any], built: dict[str, dict[str, Any]], commit: str | None, root: pathlib.Path
 ) -> dict[str, Any]:
-    modules = dict(table["modules"])
-    modules.update(built)
+    modules = {
+        canonical_module(module): entry
+        for module, entry in table["modules"].items()
+    }
+    modules.update(
+        {canonical_module(module): entry for module, entry in built.items()})
     modules = {
         module: entry
         for module, entry in sorted(modules.items())
@@ -213,9 +258,14 @@ def main() -> None:
     update = subparsers.add_parser("update", help="overlay build-log samples onto a table")
     update.add_argument("table", type=pathlib.Path)
     update.add_argument("logs", type=pathlib.Path, nargs="+")
-    update.add_argument("--commit", help="commit whose build the updated table describes")
+    update.add_argument("--commit", help="40-character lowercase Git SHA for this build")
     update.add_argument("--root", type=pathlib.Path, default=pathlib.Path("."))
     args = parser.parse_args()
+    if args.commit is not None and not COMMIT_PATTERN.fullmatch(args.commit):
+        # Writing a non-SHA commit would poison the table: load_table
+        # rejects it as corrupt, so the next run would silently drop the
+        # whole baseline this update just recorded.
+        parser.error("--commit must be a 40-character lowercase Git SHA")
     # is_file, not exists: a directory passed as a log otherwise crashes
     # parse_logs with an IsADirectoryError traceback.
     missing = [str(path) for path in getattr(args, "logs", []) if not path.is_file()]
@@ -228,10 +278,13 @@ def main() -> None:
         parser.error(f"module times root is not a directory: {args.root}")
 
     try:
-        # Do not truncate an input log or another file through a table alias.
-        if args.table.is_symlink() or (args.table.exists() and (
-                not args.table.is_file() or args.table.stat().st_nlink > 1
-                or any(args.table.samefile(log) for log in args.logs))):
+        # Do not truncate an input log or another file through a table alias,
+        # and never overwrite a Lean source with the JSON table: a source is
+        # a plain unlinked regular file, so it passes the alias checks.
+        if (args.table.suffix.casefold() == ".lean" or args.table.is_symlink()
+                or (args.table.exists() and (
+                    not args.table.is_file() or args.table.stat().st_nlink > 1
+                    or any(args.table.samefile(log) for log in args.logs)))):
             parser.error(f"module times table must be a separate regular file: {args.table}")
         table = load_table(args.table) or empty_table()
         built = parse_logs(args.logs)

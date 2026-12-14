@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check the integral cubic fiber and the named-field quarter-rate allocation."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations_with_replacement
 from probe_mu32_four_cubics import multiply, value
 

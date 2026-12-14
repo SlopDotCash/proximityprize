@@ -171,7 +171,7 @@ lemma powAlgHom_coeff_encode_mem (q : MvPolynomial (Fin m) F)
     (powAlgHom q).coeff (∑ j : Fin m, 2 ^ (j : ℕ) * d₀ j) = q.coeff d₀ := by
   classical
   have hbound := restrictDegree_support_le_one hq
-  rw [powAlgHom_eq_sum_support, Polynomial.finset_sum_coeff, Finset.sum_eq_single d₀]
+  rw [powAlgHom_eq_sum_support, Polynomial.finsetSum_coeff, Finset.sum_eq_single d₀]
   · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
   · intro d hd hne
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]

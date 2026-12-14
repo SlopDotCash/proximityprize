@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Compare two support-rank tests with exhaustive decoding on small prime-field RS codes."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, combinations_with_replacement, product
 from math import prod
 

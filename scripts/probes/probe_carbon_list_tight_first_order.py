@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Exact arithmetic verifier for CarbonListTightFirstOrder.lean (<0.5s, -O safe)."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 
 def check(cond: bool, msg: str) -> None:
     if not cond:

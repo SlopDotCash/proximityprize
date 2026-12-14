@@ -455,6 +455,30 @@ class DependencyAnalysisTests(unittest.TestCase):
                 outputs.append(dot_file.read_text(encoding="utf-8"))
         self.assertEqual(outputs[0], outputs[1])
 
+    def test_top_dependencies_ignores_self_edges_and_missing_modules(self):
+        data = {
+            "nodes": [
+                {"id": "ArkLib.A", "type": "internal"},
+                {"id": "ArkLib.B", "type": "internal"},
+                {"id": "Mathlib.Other", "type": "external"},
+            ],
+            "edges": [
+                {"source": "ArkLib.A", "target": "ArkLib.A"},
+                {"source": "ArkLib.A", "target": "ArkLib.Missing"},
+                {"source": "ArkLib.A", "target": "ArkLib.B"},
+                {"source": "ArkLib.Missing", "target": "ArkLib.B"},
+                {"source": "ArkLib.A", "target": "Mathlib.Other"},
+            ],
+        }
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            explore.show_top_dependencies(data, 10)
+        text = output.getvalue()
+        self.assertIn("ArkLib.B: 1 dependencies", text)
+        self.assertNotIn("ArkLib.A:", text)
+        self.assertNotIn("ArkLib.Missing:", text)
+        self.assertNotIn("Mathlib.Other:", text)
+
     def test_top_zero_is_honoured_and_negative_limits_are_rejected(self):
         data = {"nodes": [{"id": "ArkLib.A", "type": "internal"}],
                 "edges": [{"source": "ArkLib.A", "target": "ArkLib.B"}]}

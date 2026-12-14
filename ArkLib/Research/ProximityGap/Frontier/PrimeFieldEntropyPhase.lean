@@ -128,6 +128,7 @@ theorem radius_one {p n k : ℕ} [Fact p.Prime] (dom : Fin n ↪ ZMod p)
   rw [eq]
   rfl
 
+set_option maxRecDepth 4096 in
 /-- Above the entropy exponent, the 128-bit security test eventually holds
 at every radius, and the operational radius is exactly one. -/
 theorem above_entropy (p n k : ℕ → ℕ) [∀ i, Fact (p i).Prime]

@@ -4,6 +4,12 @@ Run python3 scripts/probes/fourth_order_lists/repeated_derivatives.py.
 All computations use unbounded integers or fractions. See
 docs/research/proximity-gap/repeated-derivative-lists.md for the proof.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: repeated_derivatives.py")
+
 from fractions import Fraction
 from math import prod
 

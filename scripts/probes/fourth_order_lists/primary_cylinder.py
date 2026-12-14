@@ -4,6 +4,12 @@ Regenerate both interpolation supports and all component costs.
 See docs/research/proximity-gap/primary-cylinder.md.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: primary_cylinder.py")
+
+
 import json
 from fractions import Fraction
 from functools import cache

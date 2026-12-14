@@ -25,6 +25,49 @@ its occupants. The algebraic census and the weighted count have separate
 verification steps. [Requiring a compatible third hit](compatible-exchanges.md)
 lowers both minimum budgets.
 
+## New tests from simultaneous interpolation
+
+[Hermite trajectory rank](hermite-trajectory-rank.md) controls the degrees
+of independent equations that retain contact at every site. Counting
+[successive degree layers](hermite-layers.md) constrains common factors
+with multiplicity. At 722 million half-rate agreements the
+[critical product](critical-product.md) and [lower-order eliminant](compressed-eliminant.md)
+leave [a large regular population](eliminant-population.md) necessary
+for any overflow. [All multiplicities alone](hermite-hilbert-obstruction.md)
+can miss compatibility with a single centre, which motivates retaining
+[the polynomial of the marked hits](hit-polynomial-rank.md). The
+[kernel obstruction](kernel-slicing.md) limits the reach of this method
+at low derivative order. The [tangent frame](normal-frame.md) treats
+the half-rate phase-one word through order 40. [Dividing out the
+hits](moving-conormals.md) and [varying interpolation nodes](moving-secants.md)
+exclude all supports through orders 51, 90, 126 and 279 on suitable
+words. [Projecting the tangent directions](varying-secants.md) extends
+those exclusions to orders 52, 92, 127 and 280. A separate [fibre rank bound](fibre-difference-rank.md) counts
+actual solutions when enough projections have low rank. [Pairing half-fibres](coupled-half-fibres.md)
+strengthens the BLS conclusion to 47 fibres. At 722 million agreements,
+[active-product bounds](active-products.md) can be followed by
+[high-site tests](mixed-contact-defect.md). A separate [deletion schedule](residual-deletions.md)
+leaves weights 7 through 15. [Taylor generator pairs](sixteen-base.md)
+reduce several isolated counts.
+[Higher anchor moments](higher-anchor-moments.md)
+give a separate necessary condition for a list exceeding the budget.
+
+The [December 12 review](december-list-transfer.md) separates the
+ingredients usable in the given finite field. The [shared-label
+bound](shared-locator-rank.md) relates message and complementary
+locator dimensions. [Taylor reconstruction](taylor-span-rank.md)
+turns this into a stronger tradeoff on a common equation and
+safety on affine subspaces. For over-budget lists the
+[quadratic and cubic product bounds](anchor-triples.md) constrain
+every translation. [Individual products](shared-product-packets.md)
+have limited multiplicity and [mixed moments](mixed-anchor-moments.md)
+give almost the maximum possible quadratic expansion at half rate.
+
+The [full phase](named-pole-transport.md) preserves an extra bit
+at a pole. [Using two fibres](named-two-fibres.md) lowers the
+half-rate first-failure ceilings on the first and second named
+primes to 494,925,579 and 494,927,053 respectively.
+
 ## What the tests changed
 
 1. **Can the large list always be recognized from a short syndrome?**
@@ -111,19 +154,41 @@ limits lifting to characteristic zero. A [trajectory obstruction](trajectory-obs
 explains why polynomiality without hit information cannot remove
 an entire power of $k$ from the regular count.
 
+## Smaller witnesses for a failing list
+
+[Short intersections](syndrome-depth.md) replace the search over one
+support per message by a dimension bound and a count of distinct linear
+lifts. [Lean now checks the minimal-support criterion](syndrome-depth.md#what-lean-proves)
+directly for the library list size. At 350,504,916 half-rate errors, [greedy selection](shift-half.md)
+cut the bound to 3,376. The stronger [joint estimate](simultaneous-half.md)
+now proves safety at that count. [Compatible deformations](list-deformation-line.md)
+and [the terminal plane](short-syndrome-plane.md) identify ranges where
+one-dimensional intersections suffice. Searching these intersections
+still exceeds the available computations at the designated length.
+
 ## What still needs a proof
 
 For every smooth length-$2^{30}$ domain over a prime field
 $P_{\rm BLS}\le p<2^{256}$, the resulting **written** first-failure
 intervals are below. The upper endpoints at the last two rates and
-the earlier fully formal intervals are in [the bracket theorem](../../../ArkLib/Research/ProximityGap/Frontier/SponsorRegimeBracketV4.lean).
+the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 350,471,933 | 524,287,967 |
-| 1/4 | 599,397,269 | 794,820,609 |
-| 1/8 | 763,031,255 | 931,135,489 |
-| 1/16 | 869,432,576 | 1,002,438,657 |
+| 1/2 | 351,359,325 | 524,287,967 |
+| 1/4 | 599,660,971 | 794,820,609 |
+| 1/8 | 763,069,667 | 931,135,489 |
+| 1/16 | 869,444,372 | 1,002,438,657 |
+
+The [independent half-rate argument](newton-prices-half.md) uses two comparisons
+for seven linear cases. The [length bands](trace-bands.md) now follow
+in Lean from the [explicit forward coefficient equations](newton-half.md#formal-boundary)
+at weight eight. The global estimates remain written.
+[Trace reconstruction](trace-half.md) gives an independent argument.
+For comparison the [two orientations with revised scores](oriented-stronger.md)
+give the formal half-rate ceiling 524,287,996.
+The [weighted quadratic bound](quadratic-adaptive.md) controls actual
+local ranks from contact and factor hypotheses.
 
 All four lower endpoints use [cancellation of local ranks](telescoping-quotient.md),
 [contact at hits and misses](hit-miss-contact.md) and
@@ -135,33 +200,133 @@ The new common step is [differentiation on each component](differential-cuts.md)
 A proper derivative cuts down the dimension. If all derivatives
 preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
-At [half rate](vertical-half.md) the [joint discriminant bound](mixed-half.md)
-controls two multiplicities and a fixed set forces a common factor
-in the site variable.
+At 722,000,000 agreements [unequal powers of two factors](residual-synthesis.md)
+reduce an overflow to one irreducible equation with 268 possible degree triples.
+The [722,382,500-agreement proof](extended-722382.md) keeps 58 triples.
+A [quadratic grade estimate](extended-higher.md) bounds the retained
+degree in the two degree-27 cases at weight eleven.
+The [722,389,251-agreement proof](retained-722389.md) allows two
+additional lengths at retained degree 22, using the same moment
+calculation at weights eleven and twelve. A [polynomial cancellation](contact-deficit.md)
+controls a rational function on each trajectory at lower hit counts.
+The [722,394,512-agreement proof](focused-grades.md) uses
+a separate witness for each of four grade restrictions. This keeps
+the same 55 triples as the next larger marking.
+The [722,400,000-agreement proof](combined-7224.md) leaves
+[55 possibilities](primary-7224.md). A [different grade](eight-7224.md)
+recovers the degree-23 comparison at weight eight.
+[Signed sections](signed-7224.md) and the
+[bound on retained degree](higher-7224.md) handle the new low-degree
+cases at larger weights.
+An [alternative calculation on 36 triples](transfer-7224978.md)
+works with 722,497,800 marked hits. At 722 million hits the
+[uniform list ceiling](large-722.md) fits the budget for every prime
+above $2^{262}$, outside the field range of the table.
+The [722,500,000-agreement proof](combined-7225.md) uses that reduction
+and [a second marking](primary-7225.md) to retain 36 triples.
+[Affine orders](eight-ungraded.md), [signed comparisons](signed-7225.md)
+and [the extra grade of long coefficients](eleven-middle.md) close them.
+The earlier [722,800,000-agreement proof](combined-7228.md)
+combines a [multiplicity-35 reduction](primary-7228.md) with individual counts at
+[weight eight](eight-middle.md), [weight nine](nine-ranges.md),
+[weight ten](ten-ranges.md) and [higher weights](higher-weights.md).
+The earlier [723-million proof](combined-below-half.md) covers 31
+triples by [a quadratic frequency test](primary-below-half.md),
+[local moments](terminal-below-half.md) and [linear weight-eight cuts](eight-linear.md).
+The previous [combined comparison](combined-w-half.md) covers 32
+triples, using [eight contact ranges](seventeen-ranges.md) in degree 17.
+In the preceding bound [restricting to the occupied range of orders](short-tuples-half.md)
+finishes the 31 triples from [the W reduction](primary-w-half.md)
+together with [two linear families](linear-w-half.md). The earlier
+[larger primary family](paired-prices-half.md) uses a
+[weight-nine moment estimate](nine-moment-half.md). The earlier
+[repriced schedule](repriced-half.md) combines the
+[degree-seventeen estimate](seventeen-linear.md) with [signed quotient cuts](signed-half.md)
+and the [weighted curvature estimate](weighted-curvature.md).
+Earlier [Hermite interpolation and separate population charges](hermite-half.md)
+combine with [degree-specific prices](degree-prices-half.md).
+[Direct contact prices](priced-half.md) remove every
+degree-ten case at weight nine. [Simultaneous site orders](simultaneous-half.md)
+use the first two derivatives on the same hits. [Grade intervals](banded-half.md)
+reduce the loss from using different terminal support bounds.
+[Averaging punctures](shift-half.md) on a fixed irreducible
+branch limits the population loss. A [tighter contact allowance](short-half.md) pays for a
+larger height threshold. [Stopping three quotient chains early](stopped-half.md)
+improves the [weighted comparison](stronger-linear-half.md) and
+[leading coefficient bound](height-half.md) for linear equations. For quadratics the [joint discriminant bound](mixed-half.md)
+controls two multiplicities and a [fixed set](vertical-half.md) forces a
+common factor in the site variable.
 The [population estimate](tight-quadratics.md) for solutions nearly
 exhausting their contact allowance and [the linear-factor estimate](linear-hit-moment.md)
-are separate. At [quarter rate](vertical-quarter.md) an order-three
-equation bounds the population close to the maximum contact at
-weight eleven. The [shifted](shifted-quarter.md) and
+are separate. At quarter rate a [grade-specific count](grade-refund-quarter.md)
+recovers width in the degree-24 quadratic. The earlier
+[third-derivative orders](priced-quarter.md) handle 46
+terminal triples. The [base-point correction](base-point-quarter.md) reduces
+the Hankel charge. A [cubic denominator](twenty-nine-quarter.md) in a
+fourth differential invariant allows primary multiplicity 29. The
+[previous schedule](thirty-quarter.md) used multiplicity thirty. The [missed-site argument](leading-cubic-hit.md),
+[stopped cubic](stopped-cubic.md) and [second coefficient](second-trace.md)
+strengthen [the trace bound](quadratic-trace.md). The
+[Hankel determinant](amplified-hankel.md) gives high multiplicity.
+When all three determinants vanish, counting poles on the two
+branches separately controls the Taylor graph. The [previous proof](long-quarter.md)
+uses [Newton polygons](newton-quarter.md), [common graded orders](graded-hit-orders.md)
+and [a cubic coefficient](cubic-hit-moment.md).
+The [four-cap calculation](four-cap-graph.md) gives a separate
+direct count at low graded degree. The [shifted](shifted-quarter.md) and
 [weighted discriminant](weighted-quarter.md) estimates handle
 weights twelve and thirteen. [Reciprocal series](reciprocal-top.md) describe the local
 column relations in every order.
-At [eighth rate](final-eighth.md) a separate bound on reducible
+The [eighth-rate Hermite proof](hermite-eighth.md) uses multiplicity
+31 on the trajectories outside the common factors.
+In the [previous calculation](refined-eighth.md) the initial site order depends
+on contact. The [earlier stopped comparisons](stopped-eighth.md)
+preserve the cap on positive factors. In the [prior calculation](final-eighth.md)
+a separate bound on reducible
 cubics leaves room for a larger support in the [last quotient](decreasing-cap.md).
 The [strict graph calculation](strict-graph.md) supplies the small-degree case.
 The [occupied-site inequality](occupied-sites.md) bounds the population
 of a single equation under additional hypotheses on its separant.
-At [sixteenth rate](graph-sixteenth.md) two quartic equations
+The [tilted support at sixteenth rate](tilted-sixteenth.md) distinguishes
+the remaining three grades and gives a polynomial lift of the signed
+quotient comparison. The [Hermite proof](hermite-sixteenth.md) chooses the
+shift separately for each retained factor. In the [prior bound](dual-sixteenth.md),
+four remaining equations use
+contact-dependent orders and the derivative discount. A [last-slot
+degree cap](retained-sixteenth.md) controls two earlier quartics. In the [earlier proof](graph-sixteenth.md)
+two quartic equations
 use a third cap for small positive degree and a proper intersection
 on the [separant ladder](separant-ladder.md) for larger degree. The [earlier multiplicity](primary-multiplicity.md)
 and [indicial bounds](indicial-list.md) give additional estimates
 under different hypotheses.
 The [multiaffine obstruction](multiaffine-contact.md) rules out
 one proposed higher-order interpolation space even for two words.
+The [stopped quotient](stopped-quotient.md) retains a final rank
+and [a content estimate](top-cubic-hit.md) handles two cubic cases.
 [Third-order interpolation](third-moment-orders.md) supplies a conditional
 quarter-rate count when every distribution has concentrated hits.
+At sixteenth rate, an [explicit list with maximum apolar degree](list-full-apolar.md)
+shows that a short annihilator is unnecessary for overflow.
 A [common set of Laurent patterns](common-laurent-lists.md) across
 31 primes cannot improve any of these four upper endpoints.
+At sixteenth rate, [four coset moments](sixteenth-coset-moments.md)
+constrain witnesses under additional centre and separation assumptions.
+[Punctured fibres](separated-cosets.md) show why periodic pairs are
+hard to force. A different [sparse ratio restriction](moving-poles.md)
+applies to sublists at larger agreement counts.
+The BLS scalar prime admits [a field-specific Laurent bound](bls-laurent-256.md)
+for one fixed order-256 family per size at eighth rate and
+[an opposite-value bound](bls-opposite-separation.md) for the fixed
+half-rate pole profile. [Quotient rigidity](quotient-escape.md) gives
+exact optima in an enlarged family at three primes. These results
+concern restricted constructions. At sixteenth rate
+[the order-512 calculation](bls-laurent-512.md) gives a separate
+restricted cutoff. [Square classes](list-square-classes.md) strengthen the
+[power-class bounds](list-power-classes.md) that constrain
+arbitrary lists at one more agreement than each common construction.
+[A fourth-moment estimate](list-pair-products.md) gives quadratic
+product growth even at the construction counts. [Shared roots and jets at infinity](list-pair-tails.md)
+strengthen it and bound the number of exceptional translations.
 The upper endpoints at half and quarter rate use the
 [partial fibre](pole-palette.md) and the [cubic divisor](new-quotient.md) respectively.
 The quarter-rate upper endpoint has a
@@ -169,8 +334,22 @@ The quarter-rate upper endpoint has a
 with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
-In particular the BLS scalar half-rate interval is
-$[350471933,524287870]$. A candidate first failure $e$ still requires
+At half rate, [dual flags](dual-flag-lists.md) strengthen the
+[weighted plane argument](weighted-plane-lists.md). Any over-budget
+list at the BLS scalar prime with at least 549,320,000 agreements
+has packed affine dimension at least 25. At 549,453,955 agreements
+a [seventh-order comparison](shortened-seven.md) also forces the
+residual degree above 1,281,958 through affine dimension 100.
+A [fifth-order test](shortened-five.md) also excludes any affine
+dimension if the differences after division by a common factor
+have degree at most 1,040,000, even at 549,453,865 agreements.
+[Binary choices of fibres](binary-pole-rank.md) obstruct a general
+reduction to a few low-rank families at 549,453,955 hits.
+For [three simple locator models](arbitrary-pole-centres.md), optimizing
+over arbitrary centres within one presentation gives the exact
+first failure 524,287,870. For unrestricted lists the BLS scalar
+half-rate interval is
+$[351359325,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not
@@ -371,7 +550,11 @@ There is also a limit to increasing the Taylor order alone.
 The [binomial minor test](band-rank-orders.md) excludes every order
 through 40 for the specified exact-rank interpolation test at the
 last error count before the known half-rate witnesses. It makes no
-prediction about feasibility at order 41.
+prediction about feasibility at order 41. A separate
+[entropy obstruction](entropy-jets.md) now treats all undiscounted
+orders through $D$, including finite widths. The
+[discounted test](discounted-jets.md) succeeds at very high order,
+leaving the number of solutions uncontrolled.
 
 ## A different way to identify locators
 

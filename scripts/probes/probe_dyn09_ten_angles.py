@@ -6,6 +6,11 @@ production prime; it is to test whether the proposed dynamical mechanism has
 enough information even in its abstract finite model.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from itertools import product
 

@@ -31,6 +31,11 @@ This is an executable exact certificate over a prime field, not a Lean proof.
 
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import random
 from dataclasses import dataclass
 

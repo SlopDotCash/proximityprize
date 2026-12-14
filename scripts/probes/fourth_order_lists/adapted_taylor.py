@@ -249,12 +249,33 @@ def selftest():
 
 
 def main(args):
-    print("command: python3 adapted_taylor.py", *args)
     if args:
+        # Refuse invalid profile arguments before printing the
+        # command line: a bogus integer tracebacked in int(), and an
+        # unknown budget, unsupported rate or impossible m/W/v/c
+        # tracebacked as a ValueError from verify_profile/rank_bound.
         if len(args) not in (6, 7):
             raise SystemExit("usage: adapted_taylor.py [budget r m W v c [agreement]]")
-        print(verify_profile(args[0], *map(int, args[1:])))
+        try:
+            r, m, W, v, c = map(int, args[1:6])
+            agreement = int(args[6]) if len(args) == 7 else None
+        except ValueError:
+            raise SystemExit("r, m, W, v, c and agreement must be integers") from None
+        if args[0] != "bls" and (not args[0].isdecimal() or int(args[0]) < 128):
+            raise SystemExit(f"budget must be 'bls' or an integer exponent >= 128, got {args[0]!r}")
+        if r not in (2, 4, 8, 16):
+            raise SystemExit(f"r must be one of 2, 4, 8, 16, got {r}")
+        if m < 1 or min(W, v, c) < 0:
+            raise SystemExit(f"need m >= 1 and W, v, c >= 0, got m={m} W={W} v={v} c={c}")
+        if agreement is not None and agreement < 1:
+            raise SystemExit(f"agreement must be positive, got {agreement}")
+        print("command: python3 adapted_taylor.py", *args)
+        try:
+            print(verify_profile(args[0], r, m, W, v, c, agreement))
+        except ValueError as error:
+            raise SystemExit(str(error)) from error
         return
+    print("command: python3 adapted_taylor.py")
     selftest()
     print("Moves, gain formula, and small origin blocks checked")
     for key, profiles in PROFILES.items():

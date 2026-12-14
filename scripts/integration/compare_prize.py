@@ -45,8 +45,11 @@ def next_grid(n, bits, lower):
 
 def parse_claim(score, claim, n, lower):
     """Read the two challenge text files and compute the next centibit boundary."""
-    score = score.removesuffix("\n")
-    claim = claim.removesuffix("\n")
+    # A metadata file committed with CRLF endings carries the same
+    # digits; stripping only "\n" left the "\r" to fail the digit
+    # check below as an invalid score or claim.
+    score = score.removesuffix("\n").removesuffix("\r")
+    claim = claim.removesuffix("\n").removesuffix("\r")
     decimal = r"(?:0|[1-9][0-9]{0,79})"
     if not re.fullmatch(decimal, score) or int(score) > 100000:
         raise ValueError("invalid score")
@@ -89,7 +92,8 @@ def compare(repository, refs):
 
     def tree(revision, directory):
         listing = git("ls-tree", "-r", "-z", revision, "--", directory).split("\0")
-        return {name: info.split()[2] for item in listing if item
+        return {name: (info.split()[0], info.split()[2])
+                for item in listing if item
                 for info, name in [item.split("\t", 1)]}
 
     def claim_at(rev, track, files):
@@ -97,14 +101,19 @@ def compare(repository, refs):
         folder = f"ProximityPrize/{track}/"
 
         def read(filename):
-            oid = files[folder + filename]
+            mode, oid = files[folder + filename]
+            if mode not in ("100644", "100755"):
+                raise ValueError(f"metadata file {filename} is not a regular file")
             if int(git("cat-file", "-s", oid)) > 256:
                 raise ValueError(f"oversized metadata file {filename}")
             return git("cat-file", "blob", oid)
 
         result = parse_claim(read("score.txt"), read("radius.txt" if lower else "unsafe-index.txt"),
                              TRACKS[track], lower)
-        result["solution_blob"] = files[folder + "Solution.lean"]
+        solution_mode, solution_oid = files[folder + "Solution.lean"]
+        if solution_mode not in ("100644", "100755"):
+            raise ValueError("Solution.lean is not a regular file")
+        result["solution_blob"] = solution_oid
         result["tree"] = git("rev-parse", rev + ":" + folder.rstrip("/")).strip()
         return result
 
@@ -132,13 +141,15 @@ def compare(repository, refs):
             delta = candidate["centibits"] - promoted[track]["centibits"]
             candidate["gain"] = delta if track.endswith("Lower") else -delta
             tracks[track] = candidate
-            modules.update(oid for file, oid in files.items()
-                           if file in paths and file.endswith(".lean"))
+            modules.update(oid for file, (mode, oid) in files.items()
+                           if file in paths and file.endswith(".lean")
+                           and mode in ("100644", "100755"))
         changes.append(modules)
         rows.append({"ref": ref, "revision": rev, "merge_base": ancestor,
                      "changed_paths": len(paths), "claims": tracks,
                      "outside_tracks": sorted(f for f in paths if not f.startswith(tuple(roots)))})
-    existing = set(baseline.values())
+    existing = {oid for mode, oid in baseline.values()
+                if mode in ("100644", "100755")}
     freq = Counter(oid for group in changes for oid in group)
     for row, group in zip(rows, changes):
         row["unique_lean_blobs"] = sum(freq[oid] == 1 for oid in group - existing)

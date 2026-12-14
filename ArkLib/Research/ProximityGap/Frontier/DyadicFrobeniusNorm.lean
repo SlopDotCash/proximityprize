@@ -228,8 +228,6 @@ theorem inverse_value {n : ℕ} [NeZero n] (f : ℤ[X]) (z : primitiveRoots n �
   rw [Complex.inv_eq_conj (Complex.norm_eq_one_of_pow_eq_one hr.pow_eq_one (NeZero.ne _))] at hinv
   rw [valAt, eval₂_comp, eval₂_pow, eval₂_X, hinv, valAt, hom_eval₂]
   congr 1
-  ext
-  simp
 
 /-- An arbitrary relation at a generator that survives at its inverse forces the actual
 integer resultant to exceed the Frobenius threshold. -/

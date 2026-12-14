@@ -4,6 +4,12 @@ The geometric argument and the transfer to large characteristic are in
 docs/research/proximity-gap/six-cubic-agreements.md. Only integers are used.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: six.py")
+
+
 from collections import Counter
 from itertools import combinations, pairwise, product
 from math import comb

@@ -241,6 +241,10 @@ if __name__ == "__main__":
     if len(sys.argv) == 1:
         verify()
     elif len(sys.argv) == 5:
-        print(H(*map(int, sys.argv[1:])))
+        try:
+            values = list(map(int, sys.argv[1:]))
+        except ValueError:
+            raise SystemExit("Usage: brion_bands.py [m W V c]")
+        print(H(*values))
     else:
         raise SystemExit("Usage: brion_bands.py [m W V c]")

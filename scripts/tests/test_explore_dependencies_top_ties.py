@@ -27,7 +27,9 @@ def top_lines(data, limit=10):
 
 class TopDependenciesTest(unittest.TestCase):
     def test_duplicate_edge_counts_once_and_ties_sort_by_name(self):
-        data = {"nodes": [], "edges": [
+        data = {"nodes": [{"id": f"ArkLib.{name}", "type": "internal"}
+                          for name in ("Core", "Util", "Zeta", "Alpha", "Mid")],
+                "edges": [
             {"source": "ArkLib.Core", "target": "ArkLib.Zeta"},
             {"source": "ArkLib.Core", "target": "ArkLib.Zeta"},
             {"source": "ArkLib.Core", "target": "ArkLib.Alpha"},

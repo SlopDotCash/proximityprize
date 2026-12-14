@@ -9,6 +9,11 @@ For each configuration (S1, S2, S3) on mu_n at degree m:
   (c) the configuration is not valid at degree m-1 (so m is the exact degree).
 Run:  python3 -I certificates_cbb.py   (from this directory)
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import cmath, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cb_lib import char0_rank

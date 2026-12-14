@@ -1,5 +1,11 @@
 """Verify signed list populations with three or seven serving quotient fibers."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_serving_subgroup_lists.py")
+
+
 from collections import Counter, defaultdict
 from itertools import combinations
 from math import gcd

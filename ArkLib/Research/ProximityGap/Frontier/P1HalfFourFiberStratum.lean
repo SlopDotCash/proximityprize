@@ -161,6 +161,7 @@ theorem loc_natDegree (dom : I ↪ F) (S : Finset I) : (loc dom S).natDegree = S
   rw [natDegree_prod_of_monic _ _ fun x _ => monic_X_sub_C (dom x)]
   simp
 
+set_option maxHeartbeats 800000 in
 /-- **The four-fiber stratum at `268,435,458` errors.** Four pairwise disjoint sets of
 `268,435,455` coordinates whose locators lie in one pencil give a received pair with at least
 `2^30 + 12` bad scalars at `268,435,458` errors. -/

@@ -1,4 +1,10 @@
 """Check the quarter-rate matching, rational-center error count and pencil identities."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from itertools import combinations, product
 

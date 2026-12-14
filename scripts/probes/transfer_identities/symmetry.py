@@ -1,6 +1,12 @@
 """Dihedral stabiliser of a pencil (as a set of three fibres) and of each fibre.
 usage: python3 symmetry.py N maskA maskB maskC   (hex masks)  or  python3 symmetry.py N --file raw
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) < 5 and not (len(_sys.argv) == 4 and _sys.argv[2] == "--file")):
+    _sys.exit("usage: symmetry.py N MASKA MASKB MASKC | N --file RAW")
+
 import sys
 from pencil_lib import mask_to_set
 

@@ -4,6 +4,12 @@ Run with Python 3 and a C++17 compiler. The positive bands use exact tail counts
 See docs/research/proximity-gap/monge-planes.md for the rank and list arguments.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: monge_planes.py")
+
+
 import json
 import os
 import subprocess

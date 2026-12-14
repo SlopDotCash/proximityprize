@@ -67,6 +67,11 @@ about ``t >= 4``, about global maximizers, about other pencils' counts, about th
 production regime ``n = 2^30 / 2^32``, about ``delta*``, or about the prize.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import hashlib
 import time
 from collections import defaultdict

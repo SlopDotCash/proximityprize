@@ -1,16 +1,38 @@
 #!/usr/bin/env python3
 """Heuristic static check: list qualified identifiers (Ns.name) used in a Lean file whose last
 component is not declared (theorem/lemma/def/abbrev/alias/instance/structure field) anywhere in
-Mathlib, Lean core, Batteries or ArkLib sources.  Only a hint list; Lean is the judge."""
-import os, re, sys, subprocess
-roots = ['/home/shaw/Work/proximityprize/.lake/packages/mathlib/Mathlib',
-         '/home/shaw/Work/proximityprize/.lake/packages/batteries/Batteries',
-         '/home/shaw/.elan/toolchains/leanprover--lean4---v4.35.0/src/lean/Init',
-         '/home/shaw/.elan/toolchains/leanprover--lean4---v4.35.0/src/lean/Std',
-         '/home/shaw/.elan/toolchains/leanprover--lean4---v4.35.0/src/lean/Lean',
-         sys.argv[2] if len(sys.argv) > 2 else '/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/wt/ArkLib']
-cache = '/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/audit/tools/declnames.txt'
+Mathlib, Lean core, Batteries or ArkLib sources.  Only a hint list; Lean is the judge.
+
+Usage: namecheck.py FILE [ARKLIB_DIR]
+Declaration roots are resolved from this checkout (.lake/packages) and the
+user's elan toolchains (override with NAMECHECK_ROOTS, os.pathsep-separated);
+the declaration-name cache lives in the system temp directory, keyed to the
+resolved roots and which of them exist (override with NAMECHECK_CACHE)."""
+import glob, hashlib, os, re, sys, subprocess, tempfile
+if not 2 <= len(sys.argv) <= 3:
+    sys.exit("usage: namecheck.py FILE [ARKLIB_DIR]")
+_repo = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                     "..", "..", "..", ".."))
+if os.environ.get("NAMECHECK_ROOTS"):
+    roots = os.environ["NAMECHECK_ROOTS"].split(os.pathsep)
+else:
+    roots = [os.path.join(_repo, ".lake", "packages", "mathlib", "Mathlib"),
+             os.path.join(_repo, ".lake", "packages", "batteries", "Batteries")]
+    for _tc in sorted(glob.glob(os.path.expanduser(
+            os.path.join("~", ".elan", "toolchains", "*", "src", "lean")))):
+        roots += [os.path.join(_tc, d) for d in ("Init", "Std", "Lean")]
+    roots.append(sys.argv[2] if len(sys.argv) > 2 else os.path.join(_repo, "ArkLib"))
+_existing = [r for r in roots if os.path.isdir(r)]
+_key = hashlib.sha256("\n".join(
+    f"{r}\t{os.path.isdir(r)}\t{os.path.getmtime(r) if os.path.isdir(r) else ''}"
+    for r in roots).encode()).hexdigest()[:16]
+cache = os.environ.get("NAMECHECK_CACHE") or os.path.join(
+    tempfile.gettempdir(), f"proximityprize-declnames-{_key}.txt")
 if not os.path.exists(cache):
+    if not _existing:
+        sys.exit("namecheck: no declaration roots found (fetch the .lake "
+                 "dependencies or install an elan toolchain first); "
+                 "refusing to build an empty cache")
     names = set()
     decl = re.compile(r'^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|nonrec|public|scoped|local|partial|unsafe)\s+)*'
                       r'(?:theorem|lemma|def|abbrev|alias|instance|structure|class|inductive|opaque|axiom|irreducible_def)\s+([^\s:({\[]+)')

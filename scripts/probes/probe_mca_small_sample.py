@@ -1,5 +1,10 @@
 """Verify the sample estimates and reconstruct F73 syndrome lines without their labels."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as Q
 from itertools import combinations
 

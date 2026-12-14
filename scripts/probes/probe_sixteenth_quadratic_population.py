@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Certify the second named list budget using the population of its quadratic component."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 
 from probe_joint_list_contact_boards import linear

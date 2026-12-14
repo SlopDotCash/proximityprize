@@ -1,5 +1,11 @@
-import sys, random
-sys.path.insert(0, '/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/audit/probes_copy')
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_source.py")
+
+import os, sys, random
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 from fractions import Fraction as F
 from probe_half_list_uniform_length import source
 from probe_linear_contact_quotient import slots

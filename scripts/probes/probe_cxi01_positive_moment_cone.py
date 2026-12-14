@@ -12,6 +12,12 @@ positive-moment LP, SOS polynomial with zero constant term, or rational dual
 combination sees added mass at the fully-disjoint atom.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from fractions import Fraction
 from math import factorial, log
 

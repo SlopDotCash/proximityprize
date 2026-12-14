@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Exact cancellation search over all complex dyadic roots for the quintic pencil theorem."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from dataclasses import dataclass
 from functools import cache, reduce
 from itertools import combinations, product

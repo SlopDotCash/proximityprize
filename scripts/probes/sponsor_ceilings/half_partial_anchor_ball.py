@@ -17,6 +17,11 @@ For each m the script prints
     g       = floor(2^22 / K), and the resulting list error count 125 h + 1 - g.
 All integers are exact (Python big integers).
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import log2
 from functools import lru_cache
 

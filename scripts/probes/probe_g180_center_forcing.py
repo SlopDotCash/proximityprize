@@ -13,6 +13,12 @@ So 2a is within 2V of 0 => a is a near-2-torsion point (a ≈ 0 or a ≈ p/2 wit
 Verify empirically: for intervals NOT centered near {0, p/2}, orbit never fits even for
 V well above √(p/2). And for centered ones, √(p/2) is the true threshold.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from sympy import isprime, primitive_root
 import math
 

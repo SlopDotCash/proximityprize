@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lemma58Freshness
 
+open LegacyDuplex
+
 /-!
 # Item (v) infrastructure: positional anchoring + certificate-freshness (issue #316)
 

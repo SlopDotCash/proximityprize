@@ -169,7 +169,9 @@ private theorem orbit :
     990*(P:ℤ)^2 < ∑ i ∈ range 1024, PlasticDyadicPeriod.scaledLower (b*binaryPow g i) := by decide
 
 theorem period_re : 990 < (eta ZMod.stdAddChar (sgFinset H) b).re := by
-  apply PlasticDyadicPeriod.period_re_of_scaled_sum (by decide : g≠0) primitive 990
+  rw [PlasticDyadicPeriod.sgFinset_ofFinite H]
+  let _ : Fintype H := Fintype.ofFinite H
+  apply PlasticDyadicPeriod.period_re_of_scaled_sum_named H (by decide : g ≠ 0) rfl primitive 990
   simpa only [binaryPow_eq_pow,Nat.cast_ofNat] using orbit
 
 theorem period_gt_logarithmic :

@@ -31,6 +31,12 @@ This probe:
       with d>0  -> a counterexample to the "over-budget ⟹ generation" corollary.
   (4) Field-independence: recomputes d over two primes (is d a combinatorial invariant?).
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz25_mds_generation.py")
+
 import itertools
 
 def rref_rank_nullbasis(rows, ncols, p):

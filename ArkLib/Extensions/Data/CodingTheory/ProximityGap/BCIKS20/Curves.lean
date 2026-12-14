@@ -19,7 +19,7 @@ import ArkLib.Data.CodingTheory.ProximityGap.BCIKS20.Curves.UniqueDecoding
 import ArkLib.Extensions.Data.CodingTheory.ProximityGap.BCIKS20.WeightedAgreement
 import ArkLib.Extensions.Data.CodingTheory.DivergenceOfSets
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon
-import ArkLib.ToMathlib.Polynomial.EvalExt
+import ArkLib.Compatibility.PolynomialEvalExt
 import ArkLib.ToMathlib.Polynomial.NatDegreeOfSum
 import ArkLib.Compatibility.UniformProbability
 
@@ -599,7 +599,7 @@ theorem decoded_family_coefficients_assemble_codeword_curve {l deg : ℕ}
   · intro z hz
     funext x
     rw [hPcoeff z hz]
-    simp [v, Curve.polynomialCurveEval, Polynomial.eval_finset_sum,
+    simp [v, Curve.polynomialCurveEval, Polynomial.eval_finsetSum,
       Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
 
 omit [Nonempty ι] [DecidableEq ι] [Fintype F] in
@@ -746,7 +746,7 @@ theorem decoded_family_coefficients_of_coeff_polys_core {l deg : ℕ} [NeZero de
       have hnat := hBdeg j hj
       rw [Polynomial.eval_eq_sum_range' hnat]
       rw [← Fin.sum_univ_eq_sum_range (fun i => (B j).coeff i * z ^ i)]
-    rw [hBsum, Polynomial.finset_sum_coeff]
+    rw [hBsum, Polynomial.finsetSum_coeff]
     refine Finset.sum_congr rfl ?_
     intro i _
     rw [Polynomial.coeff_C_mul]
@@ -754,7 +754,7 @@ theorem decoded_family_coefficients_of_coeff_polys_core {l deg : ℕ} [NeZero de
       change (∑ x ∈ Finset.range deg,
         Polynomial.C ((B x).coeff (i : ℕ)) * Polynomial.X ^ x).coeff j =
           (B j).coeff (i : ℕ)
-      rw [Polynomial.finset_sum_coeff]
+      rw [Polynomial.finsetSum_coeff]
       calc
         (∑ x ∈ Finset.range deg,
             (Polynomial.C ((B x).coeff (i : ℕ)) * Polynomial.X ^ x).coeff j)
@@ -775,7 +775,7 @@ theorem decoded_family_coefficients_of_coeff_polys_core {l deg : ℕ} [NeZero de
     simp [hcoeffX, mul_comm]
   · have hjge : deg ≤ j := Nat.le_of_not_gt hj
     have hPj : (P z).coeff j = 0 := coeff_zero_of_natDegree_lt (hPdeg z hz) hjge
-    rw [hPj, Polynomial.finset_sum_coeff]
+    rw [hPj, Polynomial.finsetSum_coeff]
     symm
     refine Finset.sum_eq_zero ?_
     intro i _
@@ -898,7 +898,7 @@ theorem coeff_polys_of_eval_polys_on_domain {k deg : ℕ}
       _ = ∑ x : ι,
             (P z).eval (domain x) *
               (Lagrange.basis (Finset.univ : Finset ι) domain x).coeff j := by
-              rw [Polynomial.finset_sum_coeff]
+              rw [Polynomial.finsetSum_coeff]
               simp [Polynomial.coeff_C_mul]
       _ = ∑ x : ι,
             (E x).eval z *
@@ -907,7 +907,7 @@ theorem coeff_polys_of_eval_polys_on_domain {k deg : ℕ}
               intro x _hx
               rw [hEval z hz x]
       _ = (B j).eval z := by
-              simp [B, Polynomial.eval_finset_sum, Polynomial.eval_mul, Polynomial.eval_C,
+              simp [B, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
                 mul_comm]
 
 omit [Fintype ι] [Nonempty ι] [Fintype F] in
@@ -960,7 +960,7 @@ theorem coeff_polys_of_eval_polys_on_finset_domain {k deg : ℕ}
       _ = ∑ x ∈ D,
             (P z).eval (domain x) *
               (Lagrange.basis D domain x).coeff j := by
-              rw [Polynomial.finset_sum_coeff]
+              rw [Polynomial.finsetSum_coeff]
               simp [Polynomial.coeff_C_mul]
       _ = ∑ x : D,
             (E x).eval z *
@@ -971,7 +971,7 @@ theorem coeff_polys_of_eval_polys_on_finset_domain {k deg : ℕ}
               intro x _hx
               rw [hEval z hz x]
       _ = (B j).eval z := by
-              simp [B, Polynomial.eval_finset_sum, Polynomial.eval_mul, Polynomial.eval_C,
+              simp [B, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
                 mul_comm]
 
 omit [Fintype ι] [Nonempty ι] [DecidableEq ι] [Fintype F] in
@@ -1008,7 +1008,7 @@ theorem eval_polys_of_coeff_polys_on_domain {k deg : ℕ}
               intro j hj
               rw [hCoeff z hz j (Finset.mem_range.mp hj)]
       _ = (E x).eval z := by
-              simp [E, Polynomial.eval_finset_sum, Polynomial.eval_mul, Polynomial.eval_C,
+              simp [E, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
                 mul_comm]
 
 omit [Nonempty ι] [DecidableEq ι] [Fintype F] in
@@ -2836,7 +2836,7 @@ private lemma polynomialCurveEval_coord_eq_of_agree {n l : ℕ} {F : Type} [Fiel
       (∑ i : Fin l, Polynomial.C (a i x) * Polynomial.X ^ (i : ℕ)).eval w
         = Curve.polynomialCurveEval (F := F) (A := F) a w x := by
     intro a w
-    rw [Polynomial.eval_finset_sum]
+    rw [Polynomial.eval_finsetSum]
     simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X,
       Curve.polynomialCurveEval, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     exact Finset.sum_congr rfl fun i _ => mul_comm _ _

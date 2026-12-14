@@ -29,8 +29,13 @@ AXIOM_REPORT_SEPARATOR = re.compile(r"«[^»]*»|[,\]]")
 # Anything report-shaped that is not a well-formed `... axioms: [` opening
 # (missing colon or brackets, e.g. a truncated report) must fail closed
 # instead of matching nothing and passing unaudited.
+# The name alternatives mirror AXIOM_REPORT_START: without the prime
+# alternative, a malformed report for a declaration whose name ends in
+# a prime (`'foo'' depends on axioms [sorryAx]`) matched neither
+# pattern and passed unaudited.
 AXIOM_REPORT_LIKE = re.compile(
-    r"'(?:«[^»]*»|[^\n'])+'\s+depends\s+on\s+axioms(?!\s*:\s*\[)"
+    r"'(?:«[^»]*»|[^\n']|'(?!\s+depends\s+on\s+axioms\s*:))+'"
+    r"\s+depends\s+on\s+axioms(?!\s*:\s*\[)"
 )
 AXIOM_NAME = re.compile(NAME)
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
@@ -46,7 +51,16 @@ def main(argv: list[str] | None = None) -> int:
         print("Usage: python3 scripts/check-iteration-output.py < output.log",
               file=sys.stderr)
         return 2
-    output = sys.stdin.read()
+    # Build output can carry non-UTF-8 bytes (a stray byte from compiler
+    # output); decoding stdin strictly crashed the audit with a
+    # UnicodeDecodeError traceback before it classified anything, so a
+    # sorry warning or unapproved axiom later in the same output went
+    # unreported. Decode leniently, like check-warning-log.py: the
+    # replacement character cannot hide a sorry warning or an axiom
+    # report (a corrupted axiom name simply fails as unapproved).
+    buffer = getattr(sys.stdin, "buffer", None)
+    output = (buffer.read().decode("utf-8", errors="replace")
+              if buffer is not None else sys.stdin.read())
     residuals, manifest_errors = load_manifest(ALLOWLIST_PATH)
     if manifest_errors:
         print("\n".join(manifest_errors))

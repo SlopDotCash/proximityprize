@@ -33,9 +33,8 @@ theorem section_identity (f : Surface K) (z : K) (q : K[X]) :
     (mapPlane (evalRingHom z) (f.map Bivariate.swap.toRingHom)).eval q =
       f.eval₂ (evalRingHom (C z)) q := by
   rw [← eval_map]
-  congr 1
-  apply Polynomial.ext
-  intro i
+  apply congrArg (Polynomial.eval q)
+  ext i : 2
   simp only [mapPlane, coeff_map, coe_mapRingHom, coe_evalRingHom]
   rw [← Bivariate.evalX_eq_map]
   exact (Bivariate.evalY_eq_evalX_swap z (f.coeff i)).symm

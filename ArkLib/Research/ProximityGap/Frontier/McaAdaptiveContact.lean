@@ -30,17 +30,17 @@ theorem total_contact {ι : Type*} (I : Finset ι) (g : ι → ℕ) (m i b A δ 
   have hi := Nat.mul_le_mul_left i bound
   omega
 
-/-- A nonmultiple satisfying every site constraint. The maps G express
-multiplication inside the local images with their respective truncations. -/
-theorem adaptive_step {F : Type*} [Field F] {ι : Type*} [Fintype ι]
+/-- A nonmultiple satisfying all site constraints exists whenever the sum of the
+local codimensions fits in the available dimension. The sites can have different costs. -/
+theorem adaptive_step_sum {F : Type*} [Field F] {ι : Type*} [Fintype ι]
     {V : Type*} [AddCommGroup V] [Module F V] [FiniteDimensional F V]
     (W U : ι → Type*)
     [∀ x, AddCommGroup (W x)] [∀ x, Module F (W x)] [∀ x, FiniteDimensional F (W x)]
     [∀ x, AddCommGroup (U x)] [∀ x, Module F (U x)] [∀ x, FiniteDimensional F (U x)]
     (E : ∀ x, V →ₗ[F] W x) (G : ∀ x, U x →ₗ[F] W x)
     (B : Submodule F V) (inj : ∀ x, Function.Injective (G x))
-    (C : ℕ) (localCost : ∀ x, finrank F (W x) ≤ C + finrank F (U x))
-    (surplus : finrank F B + Fintype.card ι * C < finrank F V) :
+    (surplus : finrank F B + ∑ x, finrank F (W x) <
+      finrank F V + ∑ x, finrank F (U x)) :
     ∃ v : V, v ∉ B ∧ ∀ x, E x v ∈ LinearMap.range (G x) := by
   classical
   by_contra bad
@@ -55,6 +55,46 @@ theorem adaptive_step {F : Type*} [Field F] {ι : Type*} [Fintype ι]
     exact inj x (congrFun hab x)
   have hs := McaQuotient.step (LinearMap.pi E) (LinearMap.piMap G) hj B all
   rw [finrank_pi_fintype, finrank_pi_fintype] at hs
+  omega
+
+/-- Budget a common cost plus signed corrections on classes of sites. Corrections
+can overlap when the pointwise inequality holds. The global budget only needs the
+class sizes. This abstracts the local cost grouping in the companion binary proof
+at 2101c2cec, PowerTotalProfileBudget6407.lean, to arbitrary finite families. -/
+theorem adaptive_step_grouped {κ : Type*} [Fintype κ]
+    {F : Type*} [Field F] {ι : Type*} [Fintype ι]
+    [DecidableEq ι]
+    {V : Type*} [AddCommGroup V] [Module F V] [FiniteDimensional F V]
+    (W U : ι → Type*)
+    [∀ x, AddCommGroup (W x)] [∀ x, Module F (W x)] [∀ x, FiniteDimensional F (W x)]
+    [∀ x, AddCommGroup (U x)] [∀ x, Module F (U x)] [∀ x, FiniteDimensional F (U x)]
+    (E : ∀ x, V →ₗ[F] W x) (G : ∀ x, U x →ₗ[F] W x)
+    (B : Submodule F V) (inj : ∀ x, Function.Injective (G x))
+    (base : ℤ) (sites : κ → Finset ι) (adjustment : κ → ℤ)
+    (localCost : ∀ x, (finrank F (W x) : ℤ) - finrank F (U x) ≤
+      base + ∑ j, if x ∈ sites j then adjustment j else 0)
+    (surplus : (finrank F B : ℤ) + Fintype.card ι * base +
+      ∑ j, ((sites j).card : ℤ) * adjustment j < finrank F V) :
+    ∃ v : V, v ∉ B ∧ ∀ x, E x v ∈ LinearMap.range (G x) := by
+  apply adaptive_step_sum W U E G B inj
+  have hc := sum_le_sum (s := univ) (fun x _ => localCost x)
+  rw [sum_sub_distrib, ← Nat.cast_sum, ← Nat.cast_sum, sum_add_distrib, sum_comm] at hc
+  simp only [← sum_filter, filter_mem_eq_inter, univ_inter, sum_const, card_univ,
+    nsmul_eq_mul] at hc
+  omega
+
+/-- Uniform per-site costs specialize the aggregate rank bound. -/
+theorem adaptive_step {F : Type*} [Field F] {ι : Type*} [Fintype ι]
+    {V : Type*} [AddCommGroup V] [Module F V] [FiniteDimensional F V]
+    (W U : ι → Type*)
+    [∀ x, AddCommGroup (W x)] [∀ x, Module F (W x)] [∀ x, FiniteDimensional F (W x)]
+    [∀ x, AddCommGroup (U x)] [∀ x, Module F (U x)] [∀ x, FiniteDimensional F (U x)]
+    (E : ∀ x, V →ₗ[F] W x) (G : ∀ x, U x →ₗ[F] W x)
+    (B : Submodule F V) (inj : ∀ x, Function.Injective (G x))
+    (C : ℕ) (localCost : ∀ x, finrank F (W x) ≤ C + finrank F (U x))
+    (surplus : finrank F B + Fintype.card ι * C < finrank F V) :
+    ∃ v : V, v ∉ B ∧ ∀ x, E x v ∈ LinearMap.range (G x) := by
+  apply adaptive_step_sum W U E G B inj
   have hc := sum_le_sum (s := univ) (fun x _ => localCost x)
   rw [sum_add_distrib, sum_const, smul_eq_mul, card_univ] at hc
   omega
@@ -76,6 +116,8 @@ theorem budgets :
     2^30 - 214811215 + 1 = (858930610 : ℕ) := by decide
 
 #print axioms total_contact
+#print axioms adaptive_step_sum
+#print axioms adaptive_step_grouped
 #print axioms adaptive_step
 #print axioms budgets
 

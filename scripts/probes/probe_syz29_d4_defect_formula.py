@@ -19,6 +19,12 @@ This probe:
   (3) the arithmetic reduction target: over-budget + band + full-cover => envelope_count(P) >= n-k
       for EVERY partition P.  We check this per-partition and find the tightest slack.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz29_d4_defect_formula.py")
+
 import itertools, random
 from probe_syz28_d3_coplanar_crack import (deficiency, sum_excess, band_sizes)
 

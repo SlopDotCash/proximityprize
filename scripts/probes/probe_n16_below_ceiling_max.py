@@ -25,6 +25,12 @@ over all stacks, not a production n = 2^30/2^32 statement, and not a claim
 about delta* or the prize.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_n16_below_ceiling_max.py")
+
+
 from itertools import combinations
 from math import isqrt
 

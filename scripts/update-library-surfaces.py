@@ -40,6 +40,12 @@ _KEYWORD_COMPONENTS = {
     "opaque", "open", "prelude", "private", "protected", "public",
     "section", "set_option", "structure", "theorem", "then", "universe",
     "variable", "where",
+    "attribute", "export", "deriving", "syntax", "macro_rules", "scoped",
+    "local", "notation", "notation3", "macro", "elab", "elab_rules",
+    "infixl", "infixr", "infix", "prefix", "postfix", "initialize",
+    "builtin_initialize", "unsafe", "partial", "nonrec", "alias",
+    "declare_syntax_cat", "simproc", "seal", "unseal", "include", "omit",
+    "add_decl_doc", "coinductive", "variables", "universes",
 }
 
 
@@ -134,6 +140,18 @@ def main(argv: Sequence[str] = ()) -> int:
         raise SystemExit(f"Cannot list tracked ArkLib files: {error}") from error
     if untracked:
         raise SystemExit("Stage new Lean files before generating imports:\n" + "\n".join(untracked))
+    # A line break in a component is the same trap as »: quoting it
+    # produced «Foo\nBar», which ends the generated import line inside
+    # the quoted name, so ArkLib.lean/Extensions.lean did not parse.
+    # update-research-lib.py already refuses both for the research
+    # umbrella; refuse them here too, by name, before writing.
+    unquotable = sorted(path for path in tracked
+                        if "»" in path or "\n" in path or "\r" in path)
+    if unquotable:
+        raise SystemExit(
+            "Tracked ArkLib files contain » or a line break, which no "
+            "quoted module component can spell; rename them before "
+            "generating imports:\n" + "\n".join(unquotable))
     try:
         inventory = json.loads(
             (ROOT / "scripts/arklib-upstream.json").read_text())
@@ -144,10 +162,13 @@ def main(argv: Sequence[str] = ()) -> int:
     if not isinstance(files, list) or not files or not all(
             isinstance(path, str) and path.startswith("ArkLib/") and path.endswith(".lean")
             and Path(path).as_posix() == path and ".." not in Path(path).parts
-            and not specialized_path(path) for path in files) \
-            or len(set(files)) != len(files):
+            and not specialized_path(path) and path not in EXCLUDED
+            for path in files) or len(set(files)) != len(files):
         # A bare string here was iterated character by character and
-        # reported as dozens of missing one-letter canonical files.
+        # reported as dozens of missing one-letter canonical files. The
+        # performance-excluded source is refused the same way as the
+        # specialized ones: listing it as canonical would import it into
+        # ArkLib.lean, defeating the exclusion no surface may import.
         raise SystemExit(
             "scripts/arklib-upstream.json must hold a non-empty \"files\" "
             "list of distinct canonical ArkLib source paths")
@@ -188,6 +209,9 @@ def main(argv: Sequence[str] = ()) -> int:
     for module in sorted(canonical):
         lines.extend(["public import", "  " + module] if len(module) + 14 > 100
                      else ["public import " + module])
+
+    lines.extend(["", "-- Like `Mathlib.lean`, this umbrella imports every module and has no length limit.",
+                  "set_option linter.style.longFile 0"])
 
     # Never compress across another library's ownership or the performance exclusion.
     blockers = canonical | {module_name(path) for path in EXCLUDED | specialized}

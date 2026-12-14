@@ -82,7 +82,7 @@ theorem eq_zero_of_sum_monomial_eq_zero {e : Fin n → ℕ} (he : Function.Injec
     {c : Fin n → R} (h : ∑ j, C (c j) * X ^ (e j) = 0) : c = 0 := by
   funext j
   have hco := congrArg (fun p : R[X] => p.coeff (e j)) h
-  simp only [Polynomial.finset_sum_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
+  simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
     Polynomial.coeff_zero] at hco
   rw [Finset.sum_eq_single j] at hco
   · simpa using hco

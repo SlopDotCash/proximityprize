@@ -31,7 +31,7 @@ theorem flat_relation_eq_zero (x : L) (hx : x′ ≠ 0) (P : L[X])
     (hdeg : P.natDegree < p) (hflat : Differential.mapCoeffs P = 0)
     (hroot : P.eval x = 0) : P = 0 := by
   induction n : P.natDegree using Nat.strong_induction_on generalizing P with
-  | h n ih =>
+  | ind n ih =>
     by_cases hzero : P.natDegree = 0
     · rw [eq_C_of_natDegree_eq_zero hzero] at hroot ⊢
       simpa using congrArg C hroot

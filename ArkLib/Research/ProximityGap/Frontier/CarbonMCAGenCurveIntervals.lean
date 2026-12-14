@@ -816,6 +816,7 @@ private theorem prizeDimension_8192 :
       prizeDimension (ι := Fin (2 ^ 30)) 3 = 2 ^ 17 * 512 := by
   refine ⟨?_, ?_, ?_⟩ <;> rw [prizeDimension, Fintype.card_fin] <;> rfl
 
+set_option maxRecDepth 8192 in
 /-- **Sharper `BudgetWindow` two-sided intervals at `n = 2 ^ 30` (`N = 8192` lower endpoints).**
 Sharper than `FineGridProductionMcaIntervals.endpoints` at rates `1/4` and `1/16`.
 `ScaledSquarefreeSafety.uniform_security` already gives larger safe radii at those two rates on

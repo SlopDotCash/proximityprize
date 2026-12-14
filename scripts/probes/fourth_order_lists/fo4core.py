@@ -195,5 +195,7 @@ def selftest():
 
 
 if __name__ == "__main__":
-    print("command: python3 " + " ".join([__import__("os").path.basename(sys.argv[0])] + sys.argv[1:]))
+    if len(sys.argv) > 1:
+        sys.exit("usage: fo4core.py")
+    print("command: python3 fo4core.py")
     selftest()

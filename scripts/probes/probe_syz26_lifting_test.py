@@ -43,6 +43,12 @@ Steps:
 
 Uses the exact dual-code linear algebra of probe_syz25_mds_generation.py.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz26_lifting_test.py")
+
 import itertools, random
 
 # ---------- linear algebra over GF(p) (verbatim style from probe_syz25) ----------

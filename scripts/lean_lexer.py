@@ -39,6 +39,7 @@ corresponding keyword appearing in the source.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterator
 import re
 
 CODE, COMMENT, LITERAL = 0, 1, 2
@@ -261,6 +262,8 @@ class _Lexer:
             nested = text.find("/-", j, close + 1)
             if nested >= 0:
                 depth += 1
+                # Lean.Parser.finishCommentBlock consumes exactly /- at
+                # nested depth. Only a top-level doc opener gets a marker.
                 j = nested + 2
             else:
                 depth -= 1
@@ -402,3 +405,56 @@ def live_text(text: str, budget: int = DEFAULT_BUDGET) -> tuple[str, bool]:
     if exhausted:
         return text, True
     return blank(text, live_mask(readings)), False
+
+
+# Lean allows `module prelude public import Foo` on a single line. It also
+# accepts an escaped root immediately after the keyword, as in `import«Foo»`.
+_IMPORT_LINE = re.compile(
+    r'[ \t]*(?:module[ \t]+)?(?:prelude[ \t]+)?(?:(?:public|meta)[ \t]+)*'
+    r'import(?=$|[ \t«])[ \t]*(.*)$')
+# Whitespace and punctuation within «…» belong to the same name component.
+_IMPORT_TOKEN = re.compile(r"(?:«[^»\n]*»|\S)+")
+_JOINED_QUALIFIER = re.compile(r"^(?:import|all)(?=«)")
+# Stop at a command even if all its arguments look like module names, as in
+# `seal ArkLib.Foo` and `add_decl_doc ArkLib.Research.Client "docs"`.
+_NEXT_COMMAND = re.compile(
+    r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|'
+    r'opaque|abbrev|noncomputable|private|protected|instance|example|inductive|'
+    r'structure|class|coinductive|mutual|variable|variables|universe|universes|prelude|module|set_option|#|'
+    r'attribute|export|deriving|syntax|macro_rules|scoped|local|notation3?|macro|elab|elab_rules|'
+    r'infixl|infixr|infix|prefix|postfix|initialize|builtin_initialize|'
+    r'unsafe|partial|nonrec|alias|declare_syntax_cat|simproc|seal|unseal|include|omit|add_decl_doc)\b)')
+
+
+def import_tokens(
+    masked: str, is_module: Callable[[str], re.Match[str] | None] = _IDENT_RE.fullmatch,
+) -> Iterator[tuple[int, str]]:
+    """Yield (one-based line, imported name) pairs from a lexical mask.
+
+    The caller blanks comments and literals, retaining newlines. The list can
+    continue past blank lines, with `all` on a line by itself. Always inspect
+    the header line, including malformed local names. A continuation line must
+    consist wholly of module names. Callers can keep their own validation
+    policy, e.g. the consolidation gate also collects malformed dotted names
+    so that its local source lookup reports them.
+    """
+    continuing = False
+    for number, line in enumerate(masked.splitlines(), 1):
+        header = _IMPORT_LINE.match(line)
+        if header:
+            continuing = True
+            line = header.group(1)
+        elif not continuing:
+            continue
+        elif _NEXT_COMMAND.match(line.lstrip()):
+            continuing = False
+            continue
+        # `all«Foo»` and `import A import«Foo»` are accepted by Lean.
+        tokens = [_JOINED_QUALIFIER.sub("", token) for token in _IMPORT_TOKEN.findall(line)]
+        if not header and not all(is_module(token) for token in tokens):
+            continuing = False
+            continue
+        for token in tokens:
+            # Another import can start on the same line.
+            if token not in {"public", "meta", "import", "all"}:
+                yield number, token

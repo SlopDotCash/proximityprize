@@ -4,6 +4,12 @@ Run python3 -B scripts/probes/fourth_order_lists/taylor_base_points.py.
 The geometric argument is in docs/research/proximity-gap/taylor-base-points.md.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: taylor_base_points.py")
+
+
 import itertools
 import json
 from fractions import Fraction

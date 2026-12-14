@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Alexander Hicks, Aleph
+Authors: Alexander Hicks
 -/
 module
 
@@ -11,6 +11,8 @@ public import ArkLib.Data.CodingTheory.ProximityGap.CapacityBounds.Frs.LineDecod
 # Pinning induction for the folded Reed--Solomon capacity bound
 
 Internal pinning and rank-drop infrastructure used by the public FRS capacity theorem.
+
+Parts of this file were produced with Aleph (Logical Intelligence).
 -/
 
 @[expose] public section
@@ -21,7 +23,7 @@ open scoped NNReal
 open CoreDefinitions ProximityGap
 
 theorem pinnedSubspace_empty
-    {ι : Type} [Fintype ι]
+    {ι : Type}
     {F : Type} [Field F] {s : ℕ}
     (H : Submodule F (ι → Fin s → F)) :
     pinnedSubspace H (∅ : Finset ι) = H := by
@@ -148,7 +150,7 @@ private theorem pinningActiveCoordinates_disjoint_inactive
 
 open scoped BigOperators in
 private theorem pinning_tau_nonneg
-    {ι : Type} [Fintype ι] [DecidableEq ι]
+    {ι : Type} [Fintype ι]
     {F : Type} [Field F] [Fintype F] [DecidableEq F]
     {s r : ℕ} (τ : ℕ → ℝ) (C : Submodule F (ι → Fin s → F))
     (hdesign : IsSubspaceDesign s τ C)
@@ -224,7 +226,7 @@ private theorem vanishOnCoordinates_insert
       simpa [vanishOnCoordinates] using hj
 
 private theorem pinnedSubspace_insert_le
-    {ι : Type} [Fintype ι] [DecidableEq ι]
+    {ι : Type} [DecidableEq ι]
     {F : Type} [Field F] {s : ℕ}
     (H : Submodule F (ι → Fin s → F)) (S : Finset ι) (i : ι) :
     pinnedSubspace H (insert i S) ≤ pinnedSubspace H S := by
@@ -590,7 +592,7 @@ theorem exists_terminal_line_pinning
               ((d : ℝ) + ε) := by
       intro d
       induction d using Nat.strong_induction_on with
-      | h d ih =>
+      | ind d ih =>
           intro S hd
           by_cases hbot : pinnedSubspace H S = ⊥
           · refine ⟨S, hbot, ?_⟩

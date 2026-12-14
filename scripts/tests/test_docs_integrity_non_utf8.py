@@ -20,6 +20,10 @@ SCRIPT = REPO_ROOT / "scripts" / "check-docs-integrity.py"
 def build_fixture(root: Path) -> None:
     (root / "scripts").mkdir(parents=True)
     (root / "docs").mkdir()
+    (root / "docbuild").mkdir()
+    (root / "lean-toolchain").write_text("leanprover/lean4:v4.36.0", encoding="utf-8")
+    (root / "docbuild/lakefile.toml").write_text(
+        '[[require]]\nname = "doc-gen4"\nrev = "v4.36.0"\n', encoding="utf-8")
     (root / "ArkLib").mkdir()
     (root / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
     (root / "CLAUDE.md").symlink_to("AGENTS.md")

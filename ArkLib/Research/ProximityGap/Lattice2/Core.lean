@@ -435,7 +435,7 @@ theorem interpolate_univ_erase_eq_full_sub_topCoeff_mul_nodal
     by_cases hm_top : m = Fintype.card ι - 1
     · subst hm_top
       dsimp [R]
-      rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, hZtop]
+      rw [Polynomial.coeff_C_mul, hZtop]
       ring
     · have hmW : W.card < m :=
         lt_of_le_of_ne hm (fun h => hm_top (h.symm.trans hWcard))
@@ -451,7 +451,7 @@ theorem interpolate_univ_erase_eq_full_sub_topCoeff_mul_nodal
         rw [hZdeg]
         exact_mod_cast hmW
       dsimp [R]
-      rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, hPzero, hZzero, mul_zero, sub_zero]
+      rw [Polynomial.coeff_C_mul, hPzero, hZzero, mul_zero, sub_zero]
   have hReval : ∀ a ∈ W, R.eval (domain a) = u a := by
     intro a ha
     have hPeval : P.eval (domain a) = u a := by

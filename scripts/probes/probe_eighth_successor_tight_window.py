@@ -20,6 +20,11 @@ Verifies:
    - e = 679,477,247 (one error below the 679,477,248 attack): all j<=3, all j>=6
      (collinear), collinear j=4,5, and all j=4 noncollinear with D3>=2 or D4>=7 fit <= 2n.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import comb
 
 N = 2**30

@@ -1,5 +1,11 @@
 """Check the eighth-rate finite Taylor graph certificate and weighted jets."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: finite_taylor_graph.py")
+
+
 from fractions import Fraction as F
 from functools import cache
 from itertools import product

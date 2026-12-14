@@ -4,6 +4,12 @@ Run python3 -B clipped_terminal.py with assertions enabled. The clipped
 counts feed the terminal-caps degree alternatives and deletion charges.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: clipped_terminal.py")
+
+
 import json
 from fractions import Fraction
 from math import ceil
