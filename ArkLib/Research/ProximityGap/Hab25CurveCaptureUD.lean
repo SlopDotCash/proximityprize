@@ -140,7 +140,7 @@ lemma lagrange_monomial_reproduction {L : ℕ} (ν : Fin L → F₀)
   have h := Lagrange.eq_interpolate (f := (Polynomial.X : F₀[X]) ^ (j : ℕ)) hinj hdeg
   have heval := congrArg (Polynomial.eval γ) h
   rw [Lagrange.interpolate_apply, Polynomial.eval_pow, Polynomial.eval_X,
-    Polynomial.eval_finset_sum] at heval
+    Polynomial.eval_finsetSum] at heval
   refine Eq.trans (Finset.sum_congr rfl fun t _ => ?_) heval.symm
   rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
   ring
@@ -218,7 +218,7 @@ theorem exists_curve_tuple_of_decode_family_window {n L : ℕ} [NeZero n]
     -- the curve evaluates to the fold at `γ`
     have hcurve : (∑ j : Fin L, Polynomial.C (γ ^ (j : ℕ)) *
         lagrangeCurve ν V j).eval (domain i) = ∑ j : Fin L, γ ^ (j : ℕ) * u j i := by
-      rw [lagrangeCurve_eval ν hνinj V γ, Polynomial.eval_finset_sum]
+      rw [lagrangeCurve_eval ν hνinj V γ, Polynomial.eval_finsetSum]
       calc ∑ t : Fin L,
             (Polynomial.C ((Lagrange.basis Finset.univ ν t).eval γ) * V t).eval
               (domain i)

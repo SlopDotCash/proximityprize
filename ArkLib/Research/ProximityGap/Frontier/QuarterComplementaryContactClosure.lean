@@ -359,7 +359,7 @@ theorem pow_dvd_ratPullback_of_biMultGE {R : Type*} [CommRing R]
   set Δ : R[X] := B.comp (Polynomial.C x₀ + Polynomial.X) - Polynomial.C y₀ * At
   have hΔ0 : Δ.coeff 0 = 0 := by
     dsimp [Δ, At]
-    rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, coeff_zero_comp_C_add_X,
+    rw [Polynomial.coeff_C_mul, coeff_zero_comp_C_add_X,
       coeff_zero_comp_C_add_X, hval, sub_self]
   have hXdvdΔ : Polynomial.X ∣ Δ := Polynomial.X_dvd_iff.mpr hΔ0
   unfold ratPullback
@@ -435,15 +435,15 @@ theorem biMultGE_quotient_of_linear_factor {R : Type*} [CommRing R] [IsDomain R]
   have hÃ0 : Ã.coeff 0 ≠ 0 := by rwa [coeff_zero_comp_C_add_X]
   have hΔ0 : Δ.coeff 0 = 0 := by
     dsimp [Δ, Ã]
-    rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, coeff_zero_comp_C_add_X,
+    rw [Polynomial.coeff_C_mul, coeff_zero_comp_C_add_X,
       coeff_zero_comp_C_add_X, hval, sub_self]
   have hmain : ∀ n < m - 1, ∀ p q, p + q = n → shiftCoeff x₀ y₀ C_f p q = 0 := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ihn =>
+    | ind n ihn =>
       intro hn p
       induction p using Nat.strong_induction_on with
-      | h p ihp =>
+      | ind p ihp =>
         intro q hpq
         have hB0 : shiftCoeff x₀ y₀ ((Polynomial.C A * Polynomial.X - Polynomial.C B) * C_f)
             p (q + 1) = 0 := hmult p (q + 1) (by omega)
@@ -489,7 +489,7 @@ lemma shiftCoeff_linear_mul_homog {R : Type*} [CommRing R]
   have hÃ0 : Ã.coeff 0 = A.eval x₀ := coeff_zero_comp_C_add_X x₀ A
   have hΔ0 : Δ.coeff 0 = 0 := by
     dsimp [Δ, Ã]
-    rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, coeff_zero_comp_C_add_X,
+    rw [Polynomial.coeff_C_mul, coeff_zero_comp_C_add_X,
       coeff_zero_comp_C_add_X, hval, sub_self]
   rw [shiftCoeff_linear_mul]
   congr 1
@@ -583,13 +583,13 @@ theorem pow_dvd_ratPullback_A_of_contact {R : Type*} [CommRing R] [IsDomain R]
     have hÃ0 : Ã.coeff 0 = α₀ := coeff_zero_comp_C_add_X x₀ A
     have hΔ0 : Δ.coeff 0 = 0 := by
       dsimp [Δ, Ã]
-      rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, coeff_zero_comp_C_add_X,
+      rw [Polynomial.coeff_C_mul, coeff_zero_comp_C_add_X,
         coeff_zero_comp_C_add_X, hval, sub_self]
     -- Show `α₀ * δ₁ = (B' A - A' B)(x₀) ≠ 0`, so BOTH `α₀ ≠ 0` and `δ₁ ≠ 0`.
     have hW_eq : α₀ * δ₁ = (B.derivative * A - A.derivative * B).eval x₀ := by
       have hδ1 : δ₁ = B.derivative.eval x₀ - y₀ * A.derivative.eval x₀ := by
         dsimp [δ₁, Δ, Ã]
-        rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, coeff_one_comp_C_add_X,
+        rw [Polynomial.coeff_C_mul, coeff_one_comp_C_add_X,
           coeff_one_comp_C_add_X]
       rw [hδ1, Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_mul]
       dsimp [α₀]
@@ -765,8 +765,8 @@ theorem pow_dvd_ratPullback_A_of_contact {R : Type*} [CommRing R] [IsDomain R]
             rw [hTq1, ite_eq_left_iff.mpr (fun h => absurd (show 1 ≤ m' - q by omega) h)]
             have hsub_eq : m' - q - 1 = m' - (q + 1) := by omega
             rw [hsub_eq, pow_succ]
-            dsimp [α₀, δ₁] at hα_exp ⊢
-            linear_combination -shiftCoeff x₀ y₀ C_f (m' - q) q * δ₁ ^ q * hα_exp
+            rw [← hα_exp]
+            ring
           · have hTq1 : T (q + 1) = 0 := by dsimp [T]; simp [hq1M]
             rw [hTq1, zero_sub]
             have hsecond0 : (if 1 ≤ m' - q then

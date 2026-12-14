@@ -79,7 +79,7 @@ theorem rank_le_origin (m : ℕ) (hD : 0 < D) (c y : F) :
 /-- Bounding the origin over the base field suffices for every symbolic curve.
 The total rank is at most the number of sites times the origin rank. -/
 theorem certificate_of_origin_rank {n A k ℓ ν r : ℕ} (hD : 0 < D) (hL : L ≤ (m*A : ℕ))
-    (hkD : k ≤ D+1) (dom : Fin n ↪ F) (received : Fin n → F[X])
+    (hkD : k ≤ D+1) (dom : Fin n ↪ F) (received : Fin n → Polynomial F)
     (hw : ∀ i, (received i).natDegree ≤ ℓ)
     (hν : ∀ u, PartitionSupportEligible D d W L u → totalJetDegree u ≤ ν)
     (hr : (pointMatrix (d := d) (W := W) (L := L) m hD (0 : F) 0).rank ≤ r)
@@ -89,7 +89,7 @@ theorem certificate_of_origin_rank {n A k ℓ ν r : ℕ} (hD : 0 < D) (hL : L �
   classical
   let S := partitionSupportExponents D d W L hD
   let cols (j : S) := SourceColumn.ofExponent j.val
-  let φ := algebraMap F[X] (RatFunc F)
+  let φ := algebraMap (Polynomial F) (RatFunc F)
   have hi : Function.Injective cols := fun a b eq => Subtype.ext (by
     simpa [cols] using congrArg SourceColumn.exponent eq)
   have hdeg (j : S) : totalJetDegree (cols j).exponent ≤ ν := by
@@ -137,7 +137,7 @@ theorem exact_line_of_origin_rank {n A k ν r H : ℕ} {g : ℝ}
     (hchar : ringChar F = 0 ∨ max (k-1) ν < ringChar F)
     (dom : Fin n ↪ F) (f w : Fin n → F) :
     ∃ E : Finset F, (E.card : ℝ) ≤ polynomialCurveProductAgreementConstant g ν H d * (n : ℝ)^(d+1) ∧
-      ∀ z ∉ E, ∀ P : F[X], P.degree < k →
+      ∀ z ∉ E, ∀ P : Polynomial F, P.degree < k →
         A ≤ (polynomialAgreementSet dom (fun i => f i + z*w i) P).card →
         HasExactCorrelatedPair dom f w (RingHom.id F) k z P := by
   classical

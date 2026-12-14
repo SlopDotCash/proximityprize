@@ -58,6 +58,12 @@ anything about ``t >= 4``, about the global maximum at any rung, about the produ
 regime ``n = 2^30 / 2^32``, about ``delta*``, or about the prize.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_x2_xnm1_bad_set_mu_n.py")
+
+
 import hashlib
 import time
 from math import gcd, isqrt

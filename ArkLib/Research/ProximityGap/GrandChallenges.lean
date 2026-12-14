@@ -461,8 +461,7 @@ def MCALowerWitness.ofJohnsonBCHKS25
             + (m + 1/2) / ρ_plus ^ ((1 : ℝ) / 2))
              / (Fintype.card F : ℝ)) ≤ (ε_star : ENNReal)) :
     MCALowerWitness (ReedSolomon.code domain k : Set (ι → F)) ε_star :=
-  MCALowerWitness.ofLe hδ_le_one
-    (le_trans hBCHKS25 hle)
+  ⟨δ, hδ_le_one, le_trans hBCHKS25 hle⟩
 
 
 

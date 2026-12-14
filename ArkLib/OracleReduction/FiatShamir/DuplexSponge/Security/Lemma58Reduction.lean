@@ -8,6 +8,8 @@ import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.BirthdayBoundPape
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lemma58Correspondence
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lemma58Extraction
 
+open LegacyDuplex
+
 /-!
 # The eager side of CO25 Lemma 5.8: the repaired residual is a theorem (issue #316)
 

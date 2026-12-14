@@ -10,6 +10,34 @@ These failures concern those particular degree tests. The
 uses actual degree in the quotient, and bounds excess at grade
 96 to handle two coefficient patterns. The [four-block test](four-observables.md)
 has a separate obstruction when the leading symbols are dependent.
+## 2026-12-13 · Changing the quotient mask cannot always rescue a lift
+
+For [one BLS choice of translations](mca-quotient-choice.md), even
+replacing all source polynomials within the quotient family forces
+global target rows in every other admissible characteristic. Merely
+changing the locator mask to one outside the retained palette does
+not bypass the restriction. Competing polynomials outside this
+family with dispersed hit sets are still possible in principle.
+
+## 2026-12-13 · A wider cap need not help both signed comparisons
+
+At 729,550,000 agreements the direct signed comparison for index
+three, degree 14 with caps (4000,100000000,5440,2720,720) and the
+standard offset from [the reservation argument](mca-reserved-degree.md)
+has minimum normalized floor −94,875. Raising the index cap to 2960
+gives 691,280. At index four the same enlargement fails with the
+unadjusted slope. The successful comparison there keeps 2720 and
+subtracts two from the slope. At index six the proof uses two
+height intervals. A negative test concerns a chosen section and
+slope, leaving the MCA statement open at smaller agreement counts.
+
+## 2026-12-13 · Small orders survive in the three-parameter moment
+
+In the [geometric Gram calculation](paley-geometric-gram.md#two-additional-moments)
+the order restriction in (5) is essential. At $u=1$ alone,
+$(p-1)^2$ parameter choices give normalized norm one. For
+$H=\lfloor p^{1/4}\rfloor$ and $r>4$ this exceeds the
+proposed bound for the whole moment without the restriction.
 
 ## 2026-12-13 · Choosing a subset of the hits need not allow a lift
 

@@ -290,7 +290,7 @@ theorem card_pair_coherent_eq (dom : Fin n ↪ F) {k m : ℕ}
     have hAcoeffs : ∀ j : Fin m, A.coeff (k + 1 + (j : ℕ)) = s j := by
       intro j
       rw [hA, coeff_add, coeff_C_mul, coeff_X_pow, if_neg (by omega),
-        mul_zero, zero_add, Polynomial.finset_sum_coeff]
+        mul_zero, zero_add, Polynomial.finsetSum_coeff]
       calc ∑ i : Fin m, (C (s i) * X ^ (k + 1 + (i : ℕ))).coeff
             (k + 1 + (j : ℕ))
           = ∑ i : Fin m, (if i = j then s i else 0) := by
@@ -307,7 +307,7 @@ theorem card_pair_coherent_eq (dom : Fin n ↪ F) {k m : ℕ}
             simp
     have hB₀coeffs : ∀ j : Fin m, B₀.coeff (k + 1 + (j : ℕ)) = t j := by
       intro j
-      rw [hB₀, Polynomial.finset_sum_coeff]
+      rw [hB₀, Polynomial.finsetSum_coeff]
       calc ∑ i : Fin m, (C (t i) * X ^ (k + 1 + (i : ℕ))).coeff
             (k + 1 + (j : ℕ))
           = ∑ i : Fin m, (if i = j then t i else 0) := by
@@ -330,13 +330,13 @@ theorem card_pair_coherent_eq (dom : Fin n ↪ F) {k m : ℕ}
       rw [hA, coeff_add, coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one]
       have hsum0 : (∑ j : Fin m, C (s j) * X ^ (k + 1 + (j : ℕ))).coeff k
           = 0 := by
-        rw [Polynomial.finset_sum_coeff]
+        rw [Polynomial.finsetSum_coeff]
         refine Finset.sum_eq_zero fun i _ => ?_
         rw [coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero]
       rw [hsum0, add_zero]
     have hBk : B.coeff k = 0 := by
       rw [hB, coeff_add, hWhigh k le_rfl, add_zero, hB₀,
-        Polynomial.finset_sum_coeff]
+        Polynomial.finsetSum_coeff]
       refine Finset.sum_eq_zero fun i _ => ?_
       rw [coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero]
     refine Prod.ext ?_ (Prod.ext ?_ ?_)

@@ -5,9 +5,167 @@
 Upstream code is read-only as a publishing destination: all branches and pull requests from
 this project belong to `SlopDotCash/proximityprize`.
 
+## December intake
+
+The [open pull request review](../../scripts/integration/arklib-pr-review-2026-12-12.json)
+records source heads, merge bases and dependencies. The [fork review](arklib-fork-review-2026-12-12.md)
+links all 143 repositories to their recent work. These ledgers distinguish the port candidates
+from other branches, including drafts with unsupported assumptions or mismatched dependency pins.
+A source branch check only covers the listed source revision.
+
+The initial 25 open ArkLib PRs contributed code from 18 heads. The linked
+inventory names each source revision and the assumptions on its port.
+At `9863da872`, upstream integrated #1609, #1611 and #1628. We now use its
+functional commitment API, KZG reductions, Merkle birthday bound and block
+and tree finders, including its VCVio and PolyFun updates. The previous
+extension copies and single-block workaround have been removed. At `d7664fd40`, ArkLib additionally integrated the chained
+joint binding construction, the integral Johnson factor, batched Sum-check,
+the tree-based state-restoration game, WHIR lane encodings, the mapped chart,
+the interleaved Johnson bound, Frobenius maps and Merkle level equations.
+We now use those modules and the corresponding upstream tests under
+`ArkLib/Tests/`. The older fixed-round interface and the five duplicate
+extensions have been removed. Acceptance tests
+cover the canonical schemes and check the kernel dependencies of their bounds.
+
+The other imports include NARG replay, Henselian uniqueness, GKR wiring and
+WHIR folding. The rank-2 and rank-3 MCA results already have downstream owners.
+
+### Duplex-sponge and WHIR assumptions
+
+The duplex-sponge ports from [#1687](https://github.com/Verified-zkEVM/ArkLib/pull/1687)
+through [#1692](https://github.com/Verified-zkEVM/ArkLib/pull/1692) include
+the compiler, replay, simulation, backtracking analysis and security theorems.
+The [codec](../../ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/Codec.lean)
+must carry a parser satisfying both round trips. Completeness fixes the salt,
+hash and permutation. The zero-knowledge estimates add local allowances
+along a path. The knowledge-soundness transfer requires the stated
+state-restoration premises. The [kernel check](../../ArkLib/Tests/Interactive/DuplexSpongeSecurity.lean)
+audits all four declarations. Each application must supply its own
+codec, security hypotheses and quantitative bounds.
+
+The [WHIR stage proofs](../../ArkLib/Extensions/ProofSystem/Whir/Security.lean)
+from [#1826](https://github.com/Verified-zkEVM/ArkLib/pull/1826) track the
+candidate list through commitment, sampling and folding. A protocol-level
+application still has to connect the stages and discharge their local
+assumptions. The [stage tests](../../ArkLib/Tests/ProofSystem/Whir/Security.lean)
+exercise the stage interfaces. The upstream
+[Choreo syntax](../../ArkLib/Interactive/Choreo/Notation.lean) at
+`b76e4cad78` includes prover sampling and state updates from
+[#1822](https://github.com/Verified-zkEVM/ArkLib/pull/1822).
+
+The new measure API uses `Measure.statDist` for the supremum over measurable events.
+For probability measures, Mathlib's total variation is twice that quantity. The
+[PMF compatibility proof](../../ArkLib/Compatibility/PMFTotalVariation.lean) derives
+the half-L1 formula for this case. Keep the event-based distance for games with
+unequal total mass.
+
+### Affine error bounds and batched Sum-check
+
+The [affine Johnson bounds](../../ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/Theorem.lean)
+from [#1800](https://github.com/Verified-zkEVM/ArkLib/pull/1800) round down the number of
+rational pairs before multiplying by the fiber bound. The canonical estimates now use natural division directly.
+The [persistence tests](../../ArkLib/Tests/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/Persistent.lean)
+and [error tests](../../ArkLib/Tests/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/Theorem.lean) give
+at most six persistent challenges from the four-element subfield and an affine MCA error
+below `3 / 2^65` at degree 16 and length 100 over the field of size `2^64`.
+
+The [batched Sum-check block](../../ArkLib/ProofSystem/Sumcheck/Batch.lean)
+from [#1801](https://github.com/Verified-zkEVM/ArkLib/pull/1801) combines claims of
+the same arity, grid and degree bound with generator weights. Over a finite integral domain,
+suppose the weights annihilate each fixed nonzero error vector with probability at most
+`ε`. The error after `n` rounds is at most `ε + n · deg / |R|`. The caller must still check
+the final claim. The round-by-round knowledge theorem uses a `Unit` witness.
+The [generator tests](../../ArkLib/Tests/ProofSystem/Batching/Claims.lean) exercise three
+weight distributions. The [protocol tests](../../ArkLib/Tests/ProofSystem/Sumcheck/Batch.lean)
+show that one false claim survives at exactly one of the 17 seeds.
+
+### Choosing a state-restoration game
+
+For a protocol tree, use [OfRoundByRound.lean](../../ArkLib/Interactive/Security/StateRestoration/OfRoundByRound.lean).
+The cache keys pair an input statement with a challenge node. The query budget `Q` must count
+every keyed challenge query. Round-by-round soundness gives an error bound of `Q` times the
+supremum of the node errors plus the supremum of their sums along completion paths. With at most
+`k` challenges per path and error at most `e` per node, this is at most `(Q + k) * e`.
+The knowledge version also requires a decoder that preserves the output relation on valid
+acceptances.
+
+ArkLib [#1798](https://github.com/Verified-zkEVM/ArkLib/pull/1798) and
+[#1799](https://github.com/Verified-zkEVM/ArkLib/pull/1799) retired the fixed-round
+interface and consolidated the tree game. The changes in
+[#1807](https://github.com/Verified-zkEVM/ArkLib/pull/1807) add
+[salted challenges](../../ArkLib/Interactive/FiatShamir/Salt.lean)
+and [grinding](../../ArkLib/Interactive/FiatShamir/Grind.lean).
+The salt is part of the query key. The grinding estimates depend on the
+acceptance probability of the extra check and the query budget.
+Both constructions import the tree game.
+
+At `b5fb682d7`, ArkLib merged #1807 and #1809 through #1813. All 27
+corresponding extension copies have been replaced by the upstream library
+and its tests. The [WHIR evaluation API](../../ArkLib/ProofSystem/Whir/EvaluableCode.lean)
+replaces the earlier lane names under [#1819](https://github.com/Verified-zkEVM/ArkLib/pull/1819).
+
+### Extractor costs and challenge counts
+
+The [measured Fiat–Shamir extractor](../../ArkLib/Interactive/FiatShamir/MeasuredKnowledgeSoundness.lean)
+from [#1809](https://github.com/Verified-zkEVM/ArkLib/pull/1809) adds at most
+`k • readCost` to the state-restoration budget for paths with at most `k`
+challenge nodes. The model charges a read at each such node. Searching the
+log to answer that read is outside this cost model.
+The [FRI extractor](../../ArkLib/ProofSystem/Fri/MeasuredKnowledgeSoundness.lean)
+from [#1810](https://github.com/Verified-zkEVM/ArkLib/pull/1810) bounds instructions along
+a straight-line extraction path. Its [test](../../ArkLib/Tests/ProofSystem/Fri/Knowledge.lean)
+covers two successful transcripts and a rejected leaf. A measured state-restoration
+result for the full FRI protocol remains open.
+
+For batching, the [coefficient bound](../../ArkLib/Data/Polynomial/CoefficientAgreement.lean)
+from [#1811](https://github.com/Verified-zkEVM/ArkLib/pull/1811) allows at most `J - 1`
+bad challenges for a nonzero discrepancy vector of length `J` over a finite integral domain.
+The same port includes query counts and collision bounds for multilinear evaluations.
+The [integer affine count](../../ArkLib/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner/IntegerCount.lean)
+from [#1812](https://github.com/Verified-zkEVM/ArkLib/pull/1812) lets the caller choose the
+surplus threshold. The [checked steps](../../ArkLib/Interactive/Choreo/CheckedSteps.lean)
+from [#1813](https://github.com/Verified-zkEVM/ArkLib/pull/1813) supply the corresponding
+interfaces for checked sends, decoding and challenge sampling. A checked send with
+the identity extractor still has to transport the witness through a passing check.
+
+### Reviewing historical import mappings
+
+`python3 scripts/integration/remap_downstream_imports.py --check` lists possible
+rewrites from the historical extraction receipt. The receipt predates current
+canonical proofs. A matching name alone cannot determine which declarations a
+caller uses. Review the diff and build the affected callers before keeping a
+rewrite. In particular, an extension imports its canonical counterpart to get
+the shared API. Both scan and write modes preserve that edge to avoid a
+self-import. Use `./scripts/check-imports.sh` for the current library graph,
+the generated umbrellas and the production boundary.
+
+### Coexisting declarations
+
+- The [state-restoration client](../../ArkLib/Tests/Compatibility/StateRestorationGames.lean)
+  imports the current salted game with private coins and the previous transcript game.
+  The latter uses `Prover.LegacyStateRestoration`, `Verifier.LegacyStateRestoration` and
+  `legacySrSoundnessGame`. A claim about one game requires an explicit transfer to the other.
+- The [duplex client](../../ArkLib/Tests/Compatibility/DuplexSponge.lean) imports the new
+  type-indexed size and the original `LegacyDuplex.SpongeSize` together. It proves equality
+  of capacities when width and rate match.
+- `ReedSolomon.exists_johnson_curve_exactPowerAgreement_closed` is the canonical weak upper
+  bound. The extension's `exists_johnson_curve_exactPowerAgreement_lt_closed` gives the strict
+  inequality with the positive curve-degree and agreement hypotheses.
+- Shared bitwise, array, polynomial basis, Frobenius, Finsupp and multivariate declarations
+  come from the pinned CompPoly package. The previous raw-array adapter is
+  `Polynomial.toUniPoly`. The name `Polynomial.toImpl` belongs to CompPoly.
+
+### Kernel validation
+
+Scheduled and manually dispatched CI builds run `lake env leanchecker --fresh ArkLib`
+after compiling the canonical library. This replays its declarations and imports in a fresh
+kernel environment. The separate axiom sweep checks for proof admissions.
+
 ## Source ownership
 
-The November synchronization pins `31ff7ddf`, including the completed upstream Spartan and
+The December synchronization uses the [13 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/b76e4cad781bee251b712e47fa6a8ee1a190c667) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
+
+The November synchronization pinned `31ff7ddf`, including the completed upstream Spartan and
 Plonk protocols, measured extraction, and updated coding-theory APIs. It retains the
 coefficient-universe adaptation in `SplitFold`. Upstream now supplies the bivariate universe
 generalization and the Plonk wiring permutation. The intake ledger records the previous
@@ -28,8 +186,15 @@ downstream provenance, and reviewed content hash in the inventory's `downstream_
 The source checker accepts only those exact reviewed contents. Remove discharged debt from
 the admission baselines only after the kernel audit confirms the improvement.
 
-The upstream kernel baseline lists five solicited declarations. The source census pins the four
-written proof holes underlying them to the exact upstream blobs. Upstream also proved the tuple
+The November kernel baseline listed five solicited declarations with four source holes. The December
+[upstream kernel audit](https://github.com/Verified-zkEVM/ArkLib/actions/runs/48953118990/job/150564772377)
+passed on the earlier December snapshot at `82e165bb9`. The random linear, extension field and random domain results now
+have proofs. The near-capacity existence result changed its statement. The new `_of_prime` and
+`_of_primes` theorems require a supply of suitable primes. They leave the original unconditional
+existence question open. All three affected modules and their transitive imports match the audited
+upstream sources. The local kernel sweep checks the merged package separately.
+
+Upstream also proved the tuple
 identities that previously had byte-pinned `True` stubs.
 
 The [higher-universe polynomial client](../../ArkLib/Tests/Compatibility/PolynomialUniverses.lean)
@@ -374,8 +539,8 @@ are therefore unsatisfiable for an error below one at those parameters. At error
 above, a success-probability bound follows from the ordinary upper bound of one. The
 formal results concern unrestricted concrete-group functions. Efficient adversaries and
 generic-group encodings require separate hardness arguments.
-[Evaluation binding](../../ArkLib/Commitments/Functional/KZG/Binding.lean) ·
-[Function binding](../../ArkLib/Commitments/Functional/KZG/FunctionBinding/Basic.lean)
+[Evaluation binding](../../ArkLib/Commitments/Functional/KZG/EvaluationBinding.lean) ·
+[Function binding](../../ArkLib/Commitments/Functional/KZG/FunctionBinding/Reduction.lean)
 
 ## Integrating another upstream snapshot
 
@@ -408,6 +573,13 @@ at their original parameters ([migration audit](../../scripts/integration/full17
    of downstream `main`. Squashing or rebasing the integration would discard that shared-history
    relationship and make later synchronizations repeat the same upstream changes. Verify the
    pinned revision with `git merge-base --is-ancestor` on the resulting downstream head.
+
+The research boundary check, changed-module audit, consolidation check and
+dependency graph use the shared `import_tokens` scanner in
+[`lean_lexer.py`](../../scripts/lean_lexer.py). Keep their regression cases in
+[the cross-check suite](../../scripts/tests/test_import_gate_agreement.py) in sync
+when changing the handling of quoted components, wrapped headers or multiple imports
+on one line. Each consumer still decides how to handle malformed module names.
 
 Check migrated modules through their actual import boundaries: combining source files can hide
 private-instance and typeclass differences. Individual Lean checks are separate from a complete

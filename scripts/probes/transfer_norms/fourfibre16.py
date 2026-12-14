@@ -3,6 +3,12 @@ For every split pencil (A,B,C) (char-0 and accidental, all scanned primes) compu
 partition of the holes by the value of phi = Z_A/Z_B; a 4th full fibre = a hole class of size d.
 For four-fibre pencils check the r = 4 Lagrange relations (I2): sum_i w_i p_j(A_i) = 0 for j < 3 e_inf,
 with weights w_i = 1/prod_{l != i}(tau_i - tau_l), tau_i = prod(A_i) (Case I normalisation)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: fourfibre16.py")
+
 import json
 from collections import Counter
 from common import *

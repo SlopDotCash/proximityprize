@@ -73,7 +73,7 @@ theorem natDegree_coeff_recentreHom_le (x₀ : F) {p : Polynomial (Polynomial F)
     ((recentreHom x₀ p).coeff j).natDegree ≤ D := by
   rw [recentreHom]
   simp only [Polynomial.coe_eval₂RingHom]
-  rw [Polynomial.eval₂_eq_sum_range, Polynomial.finset_sum_coeff]
+  rw [Polynomial.eval₂_eq_sum_range, Polynomial.finsetSum_coeff]
   apply Polynomial.natDegree_sum_le_of_forall_le
   intro m _
   rw [Polynomial.coeff_C_mul, X_add_C_C_eq_map, ← Polynomial.map_pow, Polynomial.coeff_map]

@@ -358,6 +358,7 @@ theorem not_grandListDecodingChallengeRS_of_pos
       _ = (Fintype.card F : ENNReal) := mul_one _
   exact absurd (lt_of_le_of_lt hq_le hlt) (lt_irrefl _)
 
+set_option maxRecDepth 4096 in
 /-- **The formal §1 list-decoding prize predicate is FALSE** for every evaluation domain
 with at least two points and every positive interleaving parameter: instantiating at the
 rate `ρ = 1/2` gives `k = ⌊|ι|/2⌋ ≥ 1`, and `not_grandListDecodingChallengeRS_of_pos`

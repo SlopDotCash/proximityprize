@@ -63,7 +63,8 @@ theorem verifier_rbrKnowledgeSoundness_of_perRound [Subsingleton σ]
       Set ((StatementRound R n i × (∀ j, OracleStatement R n deg j)) × Wit i))
     (rbrKnowledgeError : ∀ _ : Fin n, (SingleRound.pSpec R deg).ChallengeIdx → ℝ≥0)
     (hInit : ∃ s, s ∈ support init) (hInitNF : prFail init = 0)
-    (h : ∀ i : Fin n, (SingleRound.verifier (R := R) (n := n) (deg := deg) D oSpec i).rbrKnowledgeSoundnessAveraged
+    (h : ∀ i : Fin n,
+      (SingleRound.verifier (R := R) (n := n) (deg := deg) D oSpec i).rbrKnowledgeSoundnessAveraged
       init impl (rel i.castSucc) (rel i.succ) (rbrKnowledgeError i)) :
     (verifier (R := R) (n := n) (deg := deg) (D := D) oSpec).rbrKnowledgeSoundnessAveraged init impl
       (rel 0) (rel (Fin.last n))

@@ -6,7 +6,7 @@ Authors: ArkLib Contributors
 import ArkLib.Extensions.ProofSystem.Sumcheck.Spec.SingleRound
 
 /-!
-# The single-round sum-check **round-polynomial faithfulness** identity (`hRoundFaithful`, issue #13)
+# Round-polynomial faithfulness for a single round of sum-check (issue #13)
 
 `Sumcheck.Spec.SingleRound.coh_of` (`SimpleRoundCoherent.lean`) reduces the whole per-round
 `LiftContextCoherent` routing coherence `(★)` — the last structural residual of issue #13's
@@ -30,10 +30,10 @@ the file then proves:
   `SimpleRoundCoherent.simOStmt_run_simOracle`).
 * The inner round univariate oracle answer is, definitionally, `Polynomial.eval pt` of the round
   polynomial `oStmtLens.toFunA`. In the genuine `n = n' + 1` round shape, that round polynomial is
-  `∑ x ∈ (univ.map D) ^ᶠ (n' - i), poly ⸨X ⦃i⦄, challenges, x⸩`, so by `Polynomial.eval_finset_sum`
+  `∑ x ∈ (univ.map D) ^ᶠ (n' - i), poly ⸨X ⦃i⦄, challenges, x⸩`, so by `Polynomial.eval_finsetSum`
   and the `finSuccEquivNth` partial-evaluation bridge `eval_eq_eval_mv_eval_finSuccEquivNth`, its
-  evaluation at `pt` equals
-  `∑ x ∈ (univ.map D) ^ᶠ (n' - i), eval (Fin.insertNth i pt (Fin.append challenges x ∘ Fin.cast _)) poly`.
+  evaluation at `pt` sums the evaluations of `poly` at
+  `Fin.insertNth i pt (Fin.append challenges x ∘ Fin.cast _)` over the survivor cube.
 
 The remaining content is the equality of the two cube summations — the `|D|^(n-1-i)`-fold
 `sumPoint` sum over the survivor cube `Fin (n-1-i) → R` versus the `|D|^(n'-i)`-fold
@@ -52,14 +52,12 @@ multiplicity arise.)
 
 open OracleComp OracleSpec OracleInterface ProtocolSpec Finset Polynomial MvPolynomial
 
-set_option linter.unusedSectionVars false
-
 namespace Sumcheck.Spec.SingleRound
 
 noncomputable section
 
 variable {R : Type} [CommSemiring R] {n : ℕ} {deg : ℕ} {m : ℕ} {D : Fin m ↪ R}
-  {ι : Type} {oSpec : OracleSpec ι} [DecidableEq R] [SampleableType R]
+  {ι : Type} {oSpec : OracleSpec ι}
 
 /-- A left fold that accumulates `acc + g y` over a list equals `acc` plus the list sum of `g`.
 (Local copy of `SimpleRoundCoherent.foldl_add_eq_sum`, restated to avoid importing the coherence
@@ -102,7 +100,7 @@ theorem answer_proj_eq_eval (i : Fin n) (os : StatementRound R n i.castSucc)
 
 For a real round (`n = n' + 1`), the inner round univariate oracle answer at `pt` unfolds, via the
 `finSuccEquivNth` partial-evaluation bridge `eval_eq_eval_mv_eval_finSuccEquivNth` and
-`Polynomial.eval_finset_sum`, to the survivor-cube sum
+`Polynomial.eval_finsetSum`, to the survivor-cube sum
 
   `∑ x ∈ (univ.map D) ^ᶠ (n' - i),
       eval (Fin.insertNth i pt (Fin.append os.challenges x ∘ Fin.cast _)) (oos ()).val`.
@@ -121,10 +119,10 @@ theorem answer_proj_eval_succ {n' : ℕ} (i : Fin (n' + 1))
             (oos ()).val := by
   rw [answer_proj_eq_eval]
   -- `oStmtLens.toFunA`'s oracle component in the `n' + 1` branch is the survivor-sum round poly.
-  show Polynomial.eval pt
+  change Polynomial.eval pt
       (∑ x ∈ (univ.map D) ^ᶠ (n' - i),
         (oos ()).val ⸨X ⦃i⦄, os.challenges, x⸩'(by simp; omega)) = _
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun x _ => ?_
   -- Each summand is `Polynomial.eval pt (Polynomial.map (eval _) (finSuccEquivNth _ i poly))`,
   -- which by the bridge lemma is the multivariate evaluation at the `insertNth` point.
@@ -148,10 +146,11 @@ abbrev CubeFiber (i : Fin n) : Prop :=
 
 /-- **Round-polynomial faithfulness from the cube-fiber residual.** Combining the structural
 fold-collapse (`foldl_sumPoint_eq_finsetSum`), the definitional answer-as-eval identity
-(`answer_proj_eq_eval`), and the named combinatorial residual `hCubeFiber`, the fold value equals the
+(`answer_proj_eq_eval`), and the hypothesis `hCubeFiber`, the fold value equals the
 inner round univariate oracle answer — exactly the `hRoundFaithful` hypothesis consumed by
 `SimpleRoundCoherent.coh_of`. -/
-theorem roundFaithful_of_cubeFiber (i : Fin n) (hCubeFiber : CubeFiber (R := R) (deg := deg) (D := D) i)
+theorem roundFaithful_of_cubeFiber (i : Fin n)
+    (hCubeFiber : CubeFiber (R := R) (deg := deg) (D := D) i)
     (os : StatementRound R n i.castSucc) (oos : ∀ i, OracleStatement R n deg i) (pt : R) :
     (((univ.map D) ^ᶠ (n - 1 - i)).toList).foldl
         (fun (acc : R) y => acc + (oos ()).1.eval (sumPoint R n i pt os y)) (0 : R)
@@ -173,27 +172,28 @@ theorem coh_of_cubeFiber
   roundFaithful_of_cubeFiber (oSpec := oSpec) i (hCubeFiber i) os oos pt
 
 /-- The `Fin.cast` / `succAbove` commutation needed to evaluate `sumPoint` at `i.succAbove k`. -/
-theorem cast_succAbove_comm (n' : ℕ) (i : Fin (n'+1)) (k : Fin n')
+theorem cast_succAbove_comm (n' : ℕ) (i : Fin (n' + 1)) (k : Fin n')
     (h : n' + 1 = (n' + 1 - 1) + 1) (hk : n' = (n' + 1 - 1)) :
     Fin.cast h (i.succAbove k) = (Fin.cast h i).succAbove (Fin.cast hk k) := by
   by_cases hlt : k.castSucc < i
   · have hlt' : (Fin.cast hk k).castSucc < Fin.cast h i := by
-      rw [Fin.lt_def] at hlt ⊢; simpa [Fin.coe_cast, Fin.val_castSucc] using hlt
+      rw [Fin.lt_def] at hlt ⊢; simpa [Fin.val_cast, Fin.val_castSucc] using hlt
     rw [Fin.succAbove_of_castSucc_lt _ _ hlt, Fin.succAbove_of_castSucc_lt _ _ hlt']
-    apply Fin.ext; simp [Fin.coe_cast, Fin.val_castSucc]
+    apply Fin.ext; simp [Fin.val_castSucc]
   · have hle : i ≤ k.castSucc := not_lt.mp hlt
     have hle' : Fin.cast h i ≤ (Fin.cast hk k).castSucc := by
-      rw [Fin.le_def] at hle ⊢; simpa [Fin.coe_cast, Fin.val_castSucc] using hle
+      rw [Fin.le_def] at hle ⊢; simpa [Fin.val_cast, Fin.val_castSucc] using hle
     rw [Fin.succAbove_of_le_castSucc _ _ hle, Fin.succAbove_of_le_castSucc _ _ hle']
-    apply Fin.ext; simp [Fin.coe_cast, Fin.val_succ]
+    apply Fin.ext; simp [Fin.val_succ]
 
+omit [CommSemiring R] in
 /-- **`sumPoint` is exactly the `insertNth`-`append` evaluation point** used by the round
 polynomial: prior `challenges` in the `k < i` slots, `pt` at slot `i`, the survivor index `y` in the
 `k > i` slots. (This is what makes `CubeFiber` true now that the lens sums over the `n-1-i` survivor
 cube.) -/
-theorem sumPoint_eq_insertNth (n' : ℕ) (i : Fin (n'+1)) (pt : R)
-    (os : StatementRound R (n'+1) i.castSucc) (y : Fin (n' + 1 - 1 - i) → R) :
-    sumPoint R (n'+1) i pt os y
+theorem sumPoint_eq_insertNth (n' : ℕ) (i : Fin (n' + 1)) (pt : R)
+    (os : StatementRound R (n' + 1) i.castSucc) (y : Fin (n' + 1 - 1 - i) → R) :
+    sumPoint R (n' + 1) i pt os y
       = Fin.insertNth i pt (Fin.append os.challenges y ∘ Fin.cast (by simp; omega)) := by
   funext j
   by_cases hj : j = i
@@ -201,41 +201,42 @@ theorem sumPoint_eq_insertNth (n' : ℕ) (i : Fin (n'+1)) (pt : R)
   · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hj
     simp only [sumPoint, Function.comp_apply, Fin.insertNth_apply_succAbove]
     rw [cast_succAbove_comm n' i k (by omega) (by omega), Fin.insertNth_apply_succAbove]
-    simp only [Fin.coe_cast]
-    by_cases hc : (k:ℕ) < (i:ℕ)
-    · rw [dif_pos hc]
+    simp only [Fin.val_cast]
+    by_cases hc : (k : ℕ) < (i : ℕ)
+    · rw [dite_eq_left hc]
       have he : (Fin.cast (by simp; omega) k : Fin (↑(i.castSucc) + (n' + 1 - 1 - ↑i)))
           = Fin.castAdd _ ⟨k, by simp [Fin.val_castSucc]; omega⟩ := by
-        apply Fin.ext; simp [Fin.coe_cast]
+        apply Fin.ext; simp
       rw [he, Fin.append_left]
-    · rw [dif_neg hc]
+    · rw [dite_eq_right hc]
       have he : (Fin.cast (by simp; omega) k : Fin (↑(i.castSucc) + (n' + 1 - 1 - ↑i)))
-          = Fin.natAdd _ ⟨(k:ℕ) - ↑i, by simp [Fin.val_castSucc]; omega⟩ := by
-        apply Fin.ext; simp only [Fin.coe_cast, Fin.val_natAdd, Fin.val_castSucc]; omega
+          = Fin.natAdd _ ⟨(k : ℕ) - ↑i, by simp; omega⟩ := by
+        apply Fin.ext; simp only [Fin.val_cast, Fin.val_natAdd, Fin.val_castSucc]; omega
       rw [he, Fin.append_right]
 
 /-- **`CubeFiber` is PROVEN** — no longer a hypothesis. The `|D|^{n-1-i}`-fold `sumPoint` sum equals
 `Polynomial.eval pt` of the round polynomial `oStmtLens.toFunA`, because (after the survivor-cube
 fix) each `sumPoint i pt os y` is exactly the `insertNth`-`append` point at which the round
 polynomial's survivor sum is evaluated (`sumPoint_eq_insertNth`). This discharges the last
-combinatorial residual `hCubeFiber`. The proof is `oSpec`-free (works directly on `oStmtLens.toFunA`,
-mirroring `answer_proj_eval_succ`'s internals without the oracle wrapper). -/
+combinatorial residual `hCubeFiber`. The proof works directly on `oStmtLens.toFunA`,
+mirroring `answer_proj_eval_succ` without the oracle wrapper. -/
 theorem cubeFiber_holds (i : Fin n) : CubeFiber (R := R) (deg := deg) (D := D) i := by
   cases n with
   | zero => exact i.elim0
   | succ n' =>
     intro os oos pt
-    show (∑ y ∈ (univ.map D) ^ᶠ (n' + 1 - 1 - i), (oos ()).1.eval (sumPoint R (n'+1) i pt os y))
+    change (∑ y ∈ (univ.map D) ^ᶠ (n' + 1 - 1 - i),
+        (oos ()).1.eval (sumPoint R (n' + 1) i pt os y))
       = Polynomial.eval pt (∑ x ∈ (univ.map D) ^ᶠ (n' - i),
           (oos ()).val ⸨X ⦃i⦄, os.challenges, x⸩'(by simp; omega))
-    rw [Polynomial.eval_finset_sum]
+    rw [Polynomial.eval_finsetSum]
     refine Finset.sum_congr rfl (fun y _ => ?_)
     rw [← eval_eq_eval_mv_eval_finSuccEquivNth]
     exact congrArg (fun p => (MvPolynomial.eval p) ((oos ()).val))
       (sumPoint_eq_insertNth n' i pt os y)
 
 /-- **Per-round round-polynomial faithfulness, UNCONDITIONALLY** — `coh_of_cubeFiber` with the
-now-proven `cubeFiber_holds`. This is exactly the `hRoundFaithful` shape `SimpleRoundCoherent.coh_of`
+proved `cubeFiber_holds`. This gives the `hRoundFaithful` shape `SimpleRoundCoherent.coh_of`
 consumes, with NO residual hypothesis, making the per-round routing coherence
 `LiftContextCoherent` unconditional (`SingleRoundCohWired.coh_proven_inst`). By itself it does
 **not** discharge `hPerRound` or the multi-round oracle-to-plain bridge of issue #13:

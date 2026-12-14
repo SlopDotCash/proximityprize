@@ -10,6 +10,12 @@ List bound (upstream DirectJetList): common-order sum  sum_{j<=v} P_d(n,A,k) j (
 MCA bound (StratifiedSecondOrderProduction.exact_of_degree_charges, any d):
    H + C * sum_{t=1}^v t^(d+1),  C >= max_{r<=d} stageUnit(r,n,k,L,A,H),  H >= n r0 v/(N - n r0).
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: so_opt.py")
+
 import sys
 import numpy as np
 from fractions import Fraction as Fr

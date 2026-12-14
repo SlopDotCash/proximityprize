@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lemma58Correspondence
 
+open LegacyDuplex
+
 /-!
 # Cache provenance for the Lemma 5.8 dedup reduction (issue #316)
 

@@ -29,6 +29,12 @@ set of every stack is EXACT at any prime.
 """
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: sw1_f1_middle_slot_lift.py")
+
+
 import itertools
 import os
 import random

@@ -162,6 +162,7 @@ theorem badPrime_le_n_sq_div_four {ι : Type*} (s : Finset ι) (a : ι → ℝ)
     _ ≤ (n / 2) ^ 2 := hb2
     _ = n ^ 2 / 4 := by ring
 
+set_option maxRecDepth 4096 in
 /-- **Prize-safety, instantiated.** At the canonical prize instance the headline is concrete: if
 `n ≤ 2^40` (the prize cap `a ≤ 40`) then `n²/4 ≤ 2^79`, but the prize prime is
 `p ≈ n·2^128 ≥ 2^128 > 2^79`. So no prize prime can be bad: the gate is clean unconditionally.

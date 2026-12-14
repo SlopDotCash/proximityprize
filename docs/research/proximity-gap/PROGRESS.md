@@ -15,6 +15,38 @@ The [restricted first failure](multiple-pole-centres.md) of
 under the stated presentation hypotheses. The unrestricted
 first failure remains open.
 
+**2026-12-13 · Replacing the BLS source approximants.**
+At 520,091,245 errors the [characteristic obstruction](mca-quotient-choice.md)
+survives arbitrary choices of quotient polynomials on all labels.
+Two lattice certificates force every candidate into the tree family.
+For the 1116 designated labels, a different polynomial with enough
+hits must miss at least 196,608 sites in every selection of 127
+ordinary fibres and Z. The unrestricted case remains open.
+
+**2026-12-13 · Adaptive Paley rows against geometric progressions.**
+The [arbitrary row theorem](paley-geometric-adaptive.md)
+gives an operator norm saving for most generators with
+arbitrary weights on both sides. The row set may be chosen
+after seeing the generator. Each size must be at least
+$p^\epsilon$ and their product at least $p^{1/4+\epsilon}$.
+The written proof covers split and nonsplit tori and
+generators of the squares. It combines an [off-diagonal
+Gram moment](paley-geometric-gram.md) with walks whose
+steps have distinct prime denominators.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyGeometricInertia.lean)
+checks the distance-operator argument. The algebraic geometry
+and the final bound are written. Exceptional generators
+and unrestricted discrepancy remain open.
+
+**2026-12-13 · Reserving the remaining derivative index.**
+At length $2^{30}$ and half rate the [three-unit reservation](mca-reserved-degree.md)
+raises the written MCA first-failure floor to **344,191,825** errors
+for all injective grids over primes at least the BLS scalar prime
+and every positive width. If a third-order factor survives, the
+other factors spend at most 52 of the 55 index units. Lean checks
+the two budgets and net dimensions given the rank inputs.
+The interpolation and geometric application remain written.
+
 **2026-12-13 · Keeping degree 27 in the half-rate count.**
 The [58-case proof](extended-722382.md) gives a written first-failure
 floor of **351,359,325** at length $2^{30}$ on every injective grid
@@ -937,6 +969,30 @@ a fixed proportion of the modular square products into one number
 field requires degree $\gg m^t$. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyOddBoundary.lean)
 checks seven finite steps. The geometric argument is conditional.
 Cancellation for the specified quadratic character remains open.
+
+**2026-12-12 · Direct failure throughout the prime window.**
+Using one more polynomial than the budget in the padded divided difference
+gives [four MCA failure counts](prime-window-transfer.md) at length $2^{30}$
+for every smooth domain, every positive interleaving width and every
+finite field of size at most $2^{181}$. In rate order from half through
+sixteenth they are 486,539,265, 780,140,545, 914,358,273 and 994,050,049.
+The quarter, eighth and sixteenth bounds extend respectively to
+$2^{223}$, $2^{192}$ and $2^{210}$. At inclusive degree $2^{27}$ the
+extra dimension buys the final site of the reserved fiber. The resulting
+threshold bound is $109/128$ without any exceptions or analytic input. The two named benchmarks are below the cutoff but already have
+[stronger individual bounds](full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields).
+The BLS scalar field and larger sponsor fields exceed the cutoff.
+
+**2026-12-12 · Counting exceptional primes and correcting jet packets.**
+[Prime windows](prime-window-transfer.md) gives an unconditional Lean
+bound on exceptional primes. With two explicit theta estimates, over 90%
+of splitting primes in $[2^{180},2^{181}]$ have MCA threshold at most
+$55/64$ for degree at most $2^{27}$ and tolerance $2^{-128}$. A uniform
+psi estimate also suffices for the near-capacity family. Both analytic
+routes remain external. Separately, the [syndrome test](syndrome-depth.md#exact-width-and-robustness-over-any-finite-field)
+works over all finite fields when $m+n-k\ge2e$, for positive list budget
+and $e<n-k$. The new Lean decoder tolerates unknown packet damage under
+its dimension and depth conditions.
 
 **2026-12-12 · Half-rate MCA with more local multiples.**
 [Enlarging the multiplier space](mca-packet-projection.md) before

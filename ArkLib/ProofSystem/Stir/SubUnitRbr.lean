@@ -865,7 +865,7 @@ theorem stirCheckingRbrSoundness_genuine :
     stirCheckingRbrSoundnessResidual M φ deg δ (stirEpsStar (F := F) (ι := ι) M δ) := by
   have hcardF : (Fintype.card F : ℝ≥0) ≠ 0 := by
     exact_mod_cast Fintype.card_ne_zero (α := F)
-  refine ThresholdKSF.rbrKnowledgeSoundness_of_flipBounds (pure ()) isEmptyElim
+  refine ThresholdKSF.rbrKnowledgeSoundness_of_flipBounds (pure ()) ⟨isEmptyElim⟩
     ((stirCheckingIOP M φ deg).toOracleVerifier.toVerifier
       (Oₛₒ := fun i : Empty => nomatch i))
     (stirRelation deg φ δ) acceptRejectOracleRel
@@ -888,7 +888,7 @@ theorem stirCheckingRbrSoundness_genuine :
         checkingVerifier_toVerifier_verify M φ deg stmtIn tr
       simp only [Verifier.run] at hx
       erw [hrun, simulateQ_optionT_pure_run'] at hx
-      cases (Option.some.inj hx)
+      cases (Option.some.inj (_root_.eq_of_mem_support_pure hx))
       refine stirCheckingPred_full_of_accept M φ deg δ stmtIn tr ?_
       have hb := congrArg (fun p : (Bool × (Empty → Unit)) × Unit => p.1.1)
         (Set.mem_singleton_iff.mp hrel)
@@ -896,7 +896,7 @@ theorem stirCheckingRbrSoundness_genuine :
     (fun i stmtIn witIn prover => by
       by_cases h2 : (i.1 : ℕ) = 2
       · refine le_trans
-          (stirFlip_le_round2 M φ deg δ (pure ()) isEmptyElim i h2 stmtIn witIn prover) ?_
+          (stirFlip_le_round2 M φ deg δ (pure ()) ⟨isEmptyElim⟩ i h2 stmtIn witIn prover) ?_
         rw [stirEpsStar, if_pos h2, ENNReal.coe_div hcardF]
         simp only [ENNReal.coe_natCast]
         exact le_refl _
@@ -904,7 +904,7 @@ theorem stirCheckingRbrSoundness_genuine :
         · obtain ⟨j, hj⟩ : ∃ j, (i.1 : ℕ) = 3 * j + 5 := ⟨((i.1 : ℕ) - 5) / 3, by omega⟩
           have hjM : j < M := by have := i.1.isLt; omega
           refine le_trans
-            (stirFlip_le_out M φ deg δ (pure ()) isEmptyElim i j hjM hj stmtIn witIn prover) ?_
+            (stirFlip_le_out M φ deg δ (pure ()) ⟨isEmptyElim⟩ i j hjM hj stmtIn witIn prover) ?_
           rw [stirEpsStar, if_neg h2, if_pos hmod2, ENNReal.coe_div hcardF]
           simp only [ENNReal.coe_natCast]
           exact le_refl _
@@ -914,7 +914,7 @@ theorem stirCheckingRbrSoundness_genuine :
             stirVSpec_dir_eq_chal_iff] at hdir
           have h0 : (i.1 : ℕ) % 3 = 0 := by omega
           refine le_trans
-            (stirFlip_le_zero M φ deg δ (pure ()) isEmptyElim i h0 stmtIn witIn prover) ?_
+            (stirFlip_le_zero M φ deg δ (pure ()) ⟨isEmptyElim⟩ i h0 stmtIn witIn prover) ?_
           rw [stirEpsStar, if_neg h2, if_neg hmod2]
           simp)
 

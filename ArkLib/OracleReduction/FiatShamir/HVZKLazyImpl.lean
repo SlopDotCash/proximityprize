@@ -5,6 +5,7 @@ Authors: ArkLib Contributors
 -/
 
 import ArkLib.OracleReduction.FiatShamir.HVZKCoupling
+import VCVio.OracleComp.QueryTracking.CachingOracle
 
 /-!
 # Lazy caching Fiat-Shamir challenge impl + prover-run message coupling (#116)
@@ -134,7 +135,7 @@ theorem simulateQ_lazyProd_query_run_miss
   rw [show (fsLazyProd (StmtIn := StmtIn) (σ := σ) pSpec q).run (s, cache)
       = ((fsChallengeLazyImpl (StmtIn := StmtIn) (pSpec := pSpec) q).run cache >>=
         fun p => pure (p.1, (s, p.2))) from rfl]
-  simp only [fsChallengeLazy_run_miss q cache hmiss, map_bind, _root_.map_pure, bind_pure_comp,
+  simp only [fsChallengeLazy_run_miss q cache hmiss, map_bind, LawfulApplicative.map_pure, bind_pure_comp,
     Function.comp, Functor.map_map, id_eq]
 
 /-- The uniform-product FS query atom: a fresh uniform draw, leaving both state components
@@ -223,7 +224,7 @@ theorem simulateQ_ambientProd_run (impl : QueryImpl oSpec (StateT σ ProbComp))
     (fun t s x hx => ambientProd_cache_inv impl t s c₀ x hx) oa s
   rw [h]
   have hfix : QueryImpl.fixSndStateT (ambientProd (StmtIn := StmtIn) pSpec impl) c₀ = impl := by
-    funext t
+    refine QueryImpl.ext fun t => ?_
     apply StateT.ext
     intro s'
     show Prod.map id Prod.fst <$>
@@ -437,7 +438,7 @@ theorem processRoundFS_uniform_cache_irrelevant_program_eq (impl : QueryImpl oSp
     simp only [simulateQ_bind, simulateQ_map, StateT.run_bind, StateT.run_map, map_bind,
       ← OracleComp.liftComp_eq_liftM, QueryImpl.simulateQ_add_liftComp_left,
       simulateQ_ambientProd_run impl _ σ' cache, simulateQ_ambientProd_run impl _ σ' ∅,
-      simulateQ_pure, StateT.run_pure, Function.comp, map_bind, _root_.map_pure, bind_map_left]
+      simulateQ_pure, StateT.run_pure, Function.comp, map_bind, LawfulApplicative.map_pure, bind_map_left]
 
 /-- **Run-level lazy↔uniform message coupling.** The lazy-product `runToRoundFS j` run, projected to
 its messages, prover state, and ambient `σ` (dropping the cache), has the same `evalDist` as the
@@ -459,7 +460,7 @@ theorem runToRoundFS_lazy_uniform_coupling_program_eq (impl : QueryImpl oSpec (S
   induction j using Fin.induction with
   | zero =>
     simp only [Prover.runToRoundFS, Fin.induction_zero, simulateQ_pure, StateT.run_pure,
-      _root_.map_pure]
+      LawfulApplicative.map_pure]
   | succ j ih =>
     -- Peel one round. The common per-round continuation `G` depends only on `(messages, prvState,
     -- σ)`; the lazy round (from a `CacheBelow j.castSucc` cache — always a miss) and the uniform
@@ -665,7 +666,7 @@ theorem coupling_run_lazy (impl : QueryImpl oSpec (StateT σ ProbComp))
     intro s
     simp only [QueryImpl.addLift_def, QueryImpl.add_apply_inr, QueryImpl.liftTarget_apply,
       liftM, monadLift, MonadLift.monadLift, StateT.lift, StateT.run_bind, StateT.run_monadLift,
-      bind_pure_comp, map_bind, _root_.map_pure, Functor.map_map, Function.comp]
+      bind_pure_comp, map_bind, LawfulApplicative.map_pure, Functor.map_map, Function.comp]
     change ((fun a => (a, s)) <$> challengeQueryImpl t) =
       (do let a ← challengeQueryImpl t; pure (a, s))
     rw [map_eq_bind_pure_comp]

@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.EagerLazyDS
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.BirthdayBound
 
+open LegacyDuplex
+
 /-!
 # The ghost-flagged lazy oracle (CO25 Lemma 5.8, the answer-anchored accounting carrier)
 
@@ -73,7 +75,7 @@ def collisionStep (t : (duplexSpongeChallengeOracle StmtIn U).Domain)
 noncomputable def lazyDSImplFlagged :
     QueryImpl (duplexSpongeChallengeOracle StmtIn U)
       (StateT (DSCache StmtIn U × Prop) ProbComp) :=
-  fun t s =>
+  .mk fun t s =>
     (fun (p : _ × DSCache StmtIn U) =>
       (p.1, (p.2, s.2 ∨ collisionStep t s.1 p.1))) <$> (lazyDSImpl t).run s.1
 

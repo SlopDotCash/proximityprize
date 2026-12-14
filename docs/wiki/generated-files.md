@@ -87,7 +87,7 @@ Edit the source of truth, not the output.
 ## Reusing local documentation caches
 
 The pinned local doc-gen4 backend stores collected module data in
-`.lake/build/api-docs.db`; its `.lake/build/doc-data/` files include completion markers and
+`docbuild/.lake/build/api-docs.db`. The `docbuild/.lake/build/doc-data/` files include completion markers and
 build traces. A bibliography change can invalidate dependency `docInfo` facets as well as
 ArkLib's own docs, so a warm Lean build can still need substantial documentation regeneration.
 When reusing a completed documentation cache between matching dependency/bibliography snapshots,
@@ -155,6 +155,13 @@ to compare the antipodal formula with the brute-force model. The probe writes
 `arklib-reports/g316_antipodal_closed_formula.out` under the system temporary
 directory. Extra arguments stop the probe before it opens the report, so a
 previous report can remain after a failed invocation.
+
+Some fixed-input probes read from the working directory. In
+`scripts/probes/transfer_norms/`, run `python3 theta_norms.py` from a directory
+containing the scan data, including `scan16_a.json` and `scan16_b.json`.
+The cross-check `python3 cmp16.py` requires `./penc` for a full run.
+Use `python3 cmp16.py --help` to check its invocation without launching the enumerator.
+Abbreviated help flags such as `--he` are rejected.
 
 ## Research evidence retention
 
