@@ -452,17 +452,26 @@ def trend(rate_denom, nexp=18, rounds=150, ms=TREND_GRID, ds=(1, 2, 3, 4, 5)):
 
 
 def parse_args(argv=None):
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("cmd", choices=["selftest", "scan", "trend"])
-    ap.add_argument("--rate", type=int, default=2)
+    ap.add_argument("--rate", type=int)
     ap.add_argument("--d", type=int)
     ap.add_argument("--m", type=int)
-    ap.add_argument("--nexp", type=int, default=18)
+    ap.add_argument("--nexp", type=int)
     ap.add_argument("--rounds", type=int)
     ap.add_argument("--seed", type=int)
     args = ap.parse_args(argv)
+    if args.cmd == "selftest" and any(
+            x is not None for x in (args.rate, args.d, args.m, args.nexp,
+                                    args.rounds, args.seed)):
+        ap.error("--rate/--d/--m/--nexp/--rounds/--seed only apply to "
+                 "scan/trend; selftest runs a fixed grid")
     if args.cmd == "trend" and any(x is not None for x in (args.d, args.m, args.seed)):
         ap.error("--d/--m/--seed only apply to scan; trend scans a fixed grid")
+    if args.rate is None:
+        args.rate = 2
+    if args.nexp is None:
+        args.nexp = 18
     if args.d is None:
         args.d = 3
     if args.m is None:
