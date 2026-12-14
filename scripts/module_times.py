@@ -253,9 +253,16 @@ def update_table(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    # Exact option spellings only: argparse otherwise accepts any
+    # unambiguous prefix, so a truncated --com or --ro silently
+    # updates (and overwrites) the cached table instead of refusing
+    # the mistyped command line.
+    parser = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0], allow_abbrev=False)
     subparsers = parser.add_subparsers(dest="command", required=True)
-    update = subparsers.add_parser("update", help="overlay build-log samples onto a table")
+    update = subparsers.add_parser(
+        "update", help="overlay build-log samples onto a table",
+        allow_abbrev=False)
     update.add_argument("table", type=pathlib.Path)
     update.add_argument("logs", type=pathlib.Path, nargs="+")
     update.add_argument("--commit", help="40-character lowercase Git SHA for this build")
