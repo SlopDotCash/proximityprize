@@ -81,7 +81,13 @@ def canonical_module(module: str) -> str:
     `ArkLib/Foo.lean`), matching `canonical_module_name` in the dependency
     graph generator; a component containing a dot or space keeps its
     quotes (`ArkLib.«Foo.Bar»` is `ArkLib/Foo.Bar.lean`, not the nested
-    `ArkLib.Foo.Bar`). Without this, the escaped-root caption failed the
+    `ArkLib.Foo.Bar`), and so does one containing a colon or a
+    guillemet: stripping `ArkLib.«Foo:bar»` (the module in
+    `ArkLib/Foo:bar.lean`) yields `ArkLib.Foo:bar`, which `is_module`
+    reads as a facet caption and drops, and stripping
+    `ArkLib.«Foo«Bar»` leaves a bare `«` that `is_module` likewise
+    rejects -- although both quoted spellings pass `is_module` as
+    printed. Without this, the escaped-root caption failed the
     prefix check in `is_module` and was dropped, while `ArkLib.«Foo»`
     beside `ArkLib.Foo` kept two table entries for one source file and
     double-counted its compile time in the total.
@@ -91,7 +97,7 @@ def canonical_module(module: str) -> str:
         if len(part) > 1 and part.startswith("«") and part.endswith("»"):
             inner = part[1:-1]
             if inner and "." not in inner and not any(
-                    char.isspace() for char in inner):
+                    char.isspace() or char in ":«»" for char in inner):
                 part = inner
         parts.append(part)
     return ".".join(parts)
@@ -143,6 +149,7 @@ def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
         if not path.exists():
             continue
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", line)
             match = TARGET_PATTERN.search(line)
             if not match:
                 continue
@@ -194,6 +201,15 @@ def _valid_entry(entry: Any) -> bool:
     )
 
 
+def _no_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def load_table(path: pathlib.Path) -> dict[str, Any] | None:
     """Load a table, or return None when it is absent or unreadable (treated as no baseline).
 
@@ -202,7 +218,8 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
     not just the envelope, before callers sum or format the seconds.
     """
     try:
-        table = json.loads(path.read_text(encoding="utf-8"))
+        table = json.loads(path.read_text(encoding="utf-8"),
+                           object_pairs_hook=_no_duplicate_keys)
     except (OSError, ValueError, RecursionError):
         # ValueError covers JSONDecodeError and UnicodeDecodeError (invalid
         # UTF-8 in the cache); deeply nested JSON raises RecursionError.
@@ -249,13 +266,22 @@ def update_table(
         for module, entry in sorted(modules.items())
         if is_module(module) and (root / source_path(module)).is_file()
     }
-    return {"schema_version": SCHEMA_VERSION, "commit": commit, "modules": modules}
+    return {"schema_version": SCHEMA_VERSION,
+            "commit": commit if commit is not None else table.get("commit"),
+            "modules": modules}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    # Exact option spellings only: argparse otherwise accepts any
+    # unambiguous prefix, so a truncated --com or --ro silently
+    # updates (and overwrites) the cached table instead of refusing
+    # the mistyped command line.
+    parser = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0], allow_abbrev=False)
     subparsers = parser.add_subparsers(dest="command", required=True)
-    update = subparsers.add_parser("update", help="overlay build-log samples onto a table")
+    update = subparsers.add_parser(
+        "update", help="overlay build-log samples onto a table",
+        allow_abbrev=False)
     update.add_argument("table", type=pathlib.Path)
     update.add_argument("logs", type=pathlib.Path, nargs="+")
     update.add_argument("--commit", help="40-character lowercase Git SHA for this build")

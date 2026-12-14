@@ -15,7 +15,7 @@ import argparse
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from lean_lexer import import_tokens, live_text
+from lean_lexer import guess_interpolated, import_tokens, live_text
 
 def canonical_module_name(name: str) -> str:
     """One spelling per module, however its components were quoted.
@@ -68,23 +68,61 @@ def find_lean_files(root_dir: str) -> List[str]:
     """Find all .lean files in the given directory."""
     lean_files = []
     skip_dirs = {'.lake', '.git', '.cursor', '.claude', '.vscode'}
-    for root, dirs, files in os.walk(root_dir):
-        # Prune build/tool directories by exact name, so a directory such
-        # as .github or x.git, or a checkout under a .lake-* ancestor, is
-        # still scanned.
-        dirs[:] = [name for name in dirs if name not in skip_dirs]
-        for file in files:
-            if file.endswith('.lean'):
-                lean_files.append(os.path.join(root, file))
+    # Prune build/tool directories by exact name, so a directory such
+    # as .github or x.git, or a checkout under a .lake-* ancestor, is
+    # still scanned.
+    # A symlink is judged by its target too, so a link such as
+    # ArkLib/Vendor -> ../.lake/build cannot re-admit a skipped tree.
+    # Each real directory is scanned at most max_visits times, so diamond
+    # links cannot multiply the scan exponentially.
+    real_root = os.path.realpath(root_dir)
+    max_visits = 4
+    visits = {real_root: 1}
+    stack = [(root_dir, frozenset({real_root}))]
+    while stack:
+        current, ancestors = stack.pop()
+        for entry in sorted(os.scandir(current), key=lambda e: e.name):
+            if entry.is_dir(follow_symlinks=True):
+                if entry.name in skip_dirs:
+                    continue
+                real = os.path.realpath(entry.path)
+                if real in ancestors:
+                    continue
+                if entry.is_symlink():
+                    parts = set(os.path.relpath(real, real_root).split(os.sep))
+                    parts.add(os.path.basename(real))
+                    if parts & skip_dirs:
+                        continue
+                if visits.get(real, 0) >= max_visits:
+                    continue
+                visits[real] = visits.get(real, 0) + 1
+                stack.append((entry.path, ancestors | {real}))
+            elif entry.name.endswith('.lean'):
+                lean_files.append(entry.path)
     return sorted(lean_files)
+
+_NUMBER_BEFORE_RE = re.compile(
+    r"(?:0[xX][0-9A-Fa-f_]*|0[bB][01_]*|0[oO][0-7_]*"
+    r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?)$")
+
+
+def _number_before(text: str, i: int) -> bool:
+    match = _NUMBER_BEFORE_RE.search(text, max(0, i - 128), i)
+    if match is None:
+        return False
+    start = match.start()
+    return start == 0 or not (text[start - 1].isalnum()
+                              or text[start - 1] in "_'.\u00ab")
+
 
 def strip_lean_comments(text: str) -> str:
     """Replace Lean comments with spaces, keeping offsets and newlines stable.
 
     Block comments nest; `/--` and `/-!` open a comment like `/-` does
     (mirroring `scripts/integration/extract_downstream_extensions.py`).
-    Character, string and raw-string literals are skipped so a comment marker inside
-    one does not start or end a comment. An unclosed block comment runs to
+    Character, string, interpolated-string and raw-string literals are
+    skipped so a comment marker inside one does not start or end a comment.
+    An unclosed block comment runs to
     the end of the file instead of raising, so callers keep their own
     error handling for unreadable input.
     """
@@ -95,6 +133,89 @@ def strip_lean_comments(text: str) -> str:
         for j in range(start, end):
             if chars[j] != "\n":
                 chars[j] = " "
+
+    def scan_plain_string(start):
+        j = start + 1
+        while j < n:
+            if text[j] == "\\":
+                j += 2
+            elif text[j] == '"':
+                return j + 1
+            else:
+                j += 1
+        return n
+
+    def scan_interpolated_string(start):
+        j = start + 1
+        while j < n:
+            if text[j] == "\\":
+                j += 2
+            elif text[j] == '"':
+                return j + 1
+            elif text[j] == "{":
+                j = scan_hole(j + 1)
+                if j >= n:
+                    return n
+                j += 1
+            else:
+                j += 1
+        return n
+
+    def scan_hole(j):
+        depth = 0
+        while j < n:
+            if text.startswith("--", j):
+                end = text.find("\n", j)
+                end = n if end < 0 else end
+                hide(j, end)
+                j = end
+            elif text.startswith("/-", j):
+                start = j
+                j += 3 if j + 2 < n and text[j + 2] in "-!" else 2
+                comment_depth = 1
+                while j < n and comment_depth:
+                    if text.startswith("/-", j):
+                        j += 2
+                        comment_depth += 1
+                    elif text.startswith("-/", j):
+                        comment_depth -= 1
+                        j += 2
+                    else:
+                        j += 1
+                hide(start, j)
+            elif text[j] == '"':
+                if guess_interpolated(text, j):
+                    j = scan_interpolated_string(j)
+                else:
+                    j = scan_plain_string(j)
+            elif text[j] == "'" and (not (text[j - 1].isalnum()
+                                          or text[j - 1] in "_'")
+                                     or _number_before(text, j)):
+                char = re.match(r"'(?:\\.|[^'\\\n])'", text[j:j + 4])
+                j += len(char.group(0)) if char else 1
+            elif text[j] == "r" and (not (text[j - 1].isalnum()
+                                          or text[j - 1] in "_'")
+                                     or _number_before(text, j)):
+                raw = re.match(r'r(#+)?"', text[j:])
+                if raw:
+                    hashes = raw.group(1) or ""
+                    end = text.find('"' + hashes, j + len(raw.group(0)))
+                    if end < 0:
+                        return n
+                    j = end + len(hashes) + 1
+                else:
+                    j += 1
+            elif text[j] == "{":
+                depth += 1
+                j += 1
+            elif text[j] == "}":
+                if depth == 0:
+                    return j
+                depth -= 1
+                j += 1
+            else:
+                j += 1
+        return n
 
     i = 0
     while i < n:
@@ -125,23 +246,20 @@ def strip_lean_comments(text: str) -> str:
                     i += 1
             hide(start, i)
         elif text[i] == "'" and (i == 0 or not (text[i - 1].isalnum()
-                                                 or text[i - 1] in "_'")):
+                                                 or text[i - 1] in "_'")
+                                     or _number_before(text, i)):
             # A char literal ('"', '-', '\\n'): its contents are not a
             # string opener or comment marker. A prime ending an
             # identifier (foo') fails the lookbehind and falls through.
             char = re.match(r"'(?:\\.|[^'\\\n])'", text[i:i + 4])
             i += len(char.group(0)) if char else 1
         elif text[i] == '"':
-            i += 1
-            while i < n:
-                if text[i] == "\\":
-                    i += 2
-                elif text[i] == '"':
-                    i += 1
-                    break
-                else:
-                    i += 1
-        elif text[i] == "r" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'")):
+            if guess_interpolated(text, i):
+                i = scan_interpolated_string(i)
+            else:
+                i = scan_plain_string(i)
+        elif text[i] == "r" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'")
+                                     or _number_before(text, i)):
             raw = re.match(r'r(#+)?"', text[i:])
             if raw:
                 hashes = raw.group(1) or ""
@@ -386,8 +504,9 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
         # Group by top-level modules
         top_level = defaultdict(list)
         for module in all_modules:
-            if module.startswith('ArkLib.'):
-                parts = module_components(module)
+            canonical = canonical_module_name(module)
+            if canonical.startswith('ArkLib.'):
+                parts = module_components(canonical)
                 if len(parts) >= 2:
                     top_level[parts[1]].append(module)
 
