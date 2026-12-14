@@ -38,6 +38,14 @@ MUTABLE_REGISTRY_NAMES = {"RECORDS", "RECORDS_LOOSE"}
 def _aliases_registry(node):
     if isinstance(node, ast.Name):
         return node.id in MUTABLE_REGISTRY_NAMES
+    if isinstance(node, ast.Subscript):
+        # A row taken out of the registry aliases it just as the list
+        # itself does: `row = RECORDS[0]` then `row[5] = ...` mutates
+        # the registry the literal reader already read.
+        base = node
+        while isinstance(base, ast.Subscript):
+            base = base.value
+        return isinstance(base, ast.Name) and base.id in MUTABLE_REGISTRY_NAMES
     if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
         return any(_aliases_registry(elt) for elt in node.elts)
     if isinstance(node, ast.Dict):
@@ -162,9 +170,17 @@ for stmt in statements:
     elif isinstance(stmt, ast.AugAssign) and (
             not isinstance(stmt.op, ast.Add) or isinstance(stmt.target, ast.Subscript)):
         mutated = [stmt.target]
+    def registry_root(target):
+        # Walk the whole subscript chain: `RECORDS[0][5] = ...` roots at
+        # RECORDS just as `RECORDS[0] = ...` does, and checking only the
+        # first level let the nested store publish the stale row.
+        while isinstance(target, ast.Subscript):
+            target = target.value
+        return target
+
     if any(isinstance(t, (ast.Name, ast.Subscript))
-           and isinstance(getattr(t, "value", t), ast.Name)
-           and getattr(t, "value", t).id in {"NEXP", "RECORDS", "RECORDS_LOOSE"}
+           and isinstance(registry_root(t), ast.Name)
+           and registry_root(t).id in {"NEXP", "RECORDS", "RECORDS_LOOSE"}
            for t in mutated):
         raise SystemExit(
             "Unsupported certificate registry mutation: use a literal "
