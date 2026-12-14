@@ -127,6 +127,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     failures = research_aliases(root, sources)
     for path in sources:
+        if not path.is_file():
+            failures.append(
+                f'{path.relative_to(root).as_posix()}: production source '
+                'is not a regular file')
+            continue
         failures.extend(f'{path.relative_to(root).as_posix()}:{line}: forbidden import {module}'
                         for line, module in research_imports(path.read_text(encoding="utf-8")))
     if failures:
