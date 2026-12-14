@@ -1,4 +1,8 @@
 """Check the separate cofactor charge in movable-branches.md."""
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: movable_branches_population.py")
 
 from fractions import Fraction
 from math import ceil
