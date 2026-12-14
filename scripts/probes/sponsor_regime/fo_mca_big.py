@@ -4,11 +4,20 @@ import sys as _sys
 if len(_sys.argv) < 4 or (__name__ == "__main__" and len(_sys.argv) > 4):
     _sys.exit("usage: fo_mca_big.py LOGB DEN MS")
 
+try:
+    _logB = int(_sys.argv[1])
+    _den = int(_sys.argv[2])
+    _ms = [int(x) for x in _sys.argv[3].split(',')]
+    if not 0 <= _logB <= 1023 or _den < 1 or not _ms or any(m < 1 for m in _ms):
+        raise ValueError
+except (ValueError, OverflowError):
+    _sys.exit("usage: fo_mca_big.py LOGB DEN MS")
+
 import sys
 from fo_mca_opt import *
-logB = int(sys.argv[1]); B = 2.0**logB
-den = int(sys.argv[2]); k = n//den
-for m in [int(x) for x in sys.argv[3].split(',')]:
+logB = _logB; B = 2.0**logB
+den = _den; k = n//den
+for m in _ms:
     r = best_m(k, m, B, Mw=max(6, m//40))
     A, m, M, mu = r
     Ae, h, ch = exact_mca(k, A, m, M, mu, 2**logB)
