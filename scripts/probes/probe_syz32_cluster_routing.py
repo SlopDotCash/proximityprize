@@ -43,6 +43,12 @@ This probe:
       agreement on {0..10}, yet z=1 is MCA-bad via prod_(a=0..6)(X-a) on {0..6,11..15}.
       Sampled counts are evidence about the sampled stacks only, not a certificate for the strip.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz32_cluster_routing.py")
+
 import itertools, random
 from probe_syz28_d3_coplanar_crack import (rref_rank_nullbasis, dual_basis_cached, A_C_basis,
     deficiency, sum_excess)
