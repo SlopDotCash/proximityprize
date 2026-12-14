@@ -4,6 +4,12 @@ Every quotient cut uses ordinary contact, including the separate cut
 covering all remaining products of last degree at least three.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: discriminant_caps.py")
+
+
 import json
 from fractions import Fraction
 from math import ceil

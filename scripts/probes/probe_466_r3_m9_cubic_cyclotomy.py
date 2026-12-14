@@ -26,6 +26,11 @@ L == 1 mod 3):
   (c) C_D(9) statistics.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import cmath, math, sys
 from probe_466_r3_hasse_davenport_coset import primitive_root, build
 

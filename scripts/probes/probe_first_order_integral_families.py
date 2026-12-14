@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check the first-order slot counts, plane-curve degree bounds and prime examples."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_first_order_integral_families.py")
 from fractions import Fraction
 from math import comb
 

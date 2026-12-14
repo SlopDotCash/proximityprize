@@ -14,6 +14,12 @@ statement and not a prize closure.
 """
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g311_dilation_anchor_scale_audit.py")
+
+
 from collections import defaultdict
 from itertools import combinations
 from math import comb

@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact checks for paley-surface-transfer.md. Standard library, single process."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, product
 from math import comb, factorial, prod
 

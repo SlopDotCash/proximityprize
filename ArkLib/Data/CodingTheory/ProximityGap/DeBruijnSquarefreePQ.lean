@@ -91,7 +91,7 @@ lemma vanishing_combination_const {p : ℕ} (hp : p.Prime) {ξ : L}
   set P : ℚ[X] := ∑ j ∈ Finset.range p, C (a j) * X ^ j with hP
   have hcoeff : ∀ j < p, P.coeff j = a j := by
     intro j hj
-    rw [hP, finset_sum_coeff]
+    rw [hP, finsetSum_coeff]
     simp only [coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero]
     rw [Finset.sum_ite_eq (Finset.range p) j a]
     simp [hj]
@@ -123,7 +123,7 @@ lemma vanishing_combination_const {p : ℕ} (hp : p.Prime) {ξ : L}
     obtain ⟨u, hu⟩ : ∃ u : ℚ, Q = C u := ⟨Q.coeff 0, eq_C_of_natDegree_eq_zero hdegQ⟩
     refine ⟨u, fun j hj => ?_⟩
     have h1 : P.coeff j = u := by
-      rw [hQ, hu, cyclotomic_prime ℚ p, coeff_mul_C, finset_sum_coeff]
+      rw [hQ, hu, cyclotomic_prime ℚ p, coeff_mul_C, finsetSum_coeff]
       simp only [coeff_X_pow]
       rw [Finset.sum_ite_eq (Finset.range p) j (fun _ => (1 : ℚ))]
       simp [hj]

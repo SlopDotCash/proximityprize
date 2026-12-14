@@ -33,7 +33,7 @@ local instance localInstance_P1RateQuarterScaleFinalConsumer_1 : Fact (Nat.Prime
 attribute [local instance] Classical.propDecidable
 
 /-- The concrete rate-quarter Reed--Solomon code as a set. -/
-abbrev certificateCode : Set (Coord → F) :=
+noncomputable abbrev certificateCode : Set (Coord → F) :=
   (ReedSolomon.code domain k : Submodule F (Coord → F))
 
 /-- The `N - 1` safe labels and three unsafe hole labels as one finite set. -/

@@ -518,8 +518,8 @@ theorem window_jzero_pinned (hk : 1 ≤ k) (hw : 1 ≤ w)
       _ ≤ m * w := Nat.mul_le_mul_right w hm1
       _ = n := hnm.symm
   have hub := window_jzero_solved dom hk (by omega) hwn
-    (le_of_eq natDegree_X_pow_sub_C)
-    (le_of_eq natDegree_X_pow_sub_C)
+    (le_of_eq (natDegree_X_pow_sub_C _))
+    (le_of_eq (natDegree_X_pow_sub_C _))
     (by rw [natDegree_one]; omega) (by rw [natDegree_one]; omega)
     hℓ₀v hℓ₁v hcop (hgen e₀) (hgen e₁) hδn
   have hlb := coset_family_card_ge dom hk hw hkn hnm hord hne he₀ he₁ hδw

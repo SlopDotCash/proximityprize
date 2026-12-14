@@ -6,6 +6,11 @@ Only the finite identities are tested here. The probability bounds as the
 field size grows require the separate arguments in the research notes.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import combinations
 from math import comb

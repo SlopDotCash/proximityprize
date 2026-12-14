@@ -3,6 +3,10 @@
 
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import cmath
 import itertools
 import math
@@ -73,7 +77,7 @@ def check_m5() -> None:
             check(abs(lhs_ng - rhs_ng) < 1e-9, f"Newton-Girard mismatch at r={r}, b={b}")
 
     # 3. Check relative links in markdown note:
-    md_path = Path("docs/research/proximity-gap/carbon-bgk-m5-depth-seven-orbit-and-newton.md")
+    md_path = Path(__file__).resolve().parents[2] / "docs/research/proximity-gap/carbon-bgk-m5-depth-seven-orbit-and-newton.md"
     text = md_path.read_text(encoding="utf-8")
     for match in re.finditer(r"\]\(([^)]+)\)", text):
         link = match.group(1)

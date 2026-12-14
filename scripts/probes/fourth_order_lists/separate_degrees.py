@@ -1,5 +1,11 @@
 """Exact production tests for separate-degrees.md. Python 3, assertions enabled."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: separate_degrees.py")
+
+
 from fractions import Fraction
 from math import ceil, prod
 

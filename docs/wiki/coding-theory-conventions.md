@@ -87,8 +87,9 @@ Most friction in this subtree comes from picking the wrong numeric type, so chec
 | Proximity radius `δ` for paper-facing errors | `ℝ≥0` | `epsPg`, `epsCa`, `epsMca` |
 | Proximity radius `δ` as a *quantifier on an error bound* | `I` (`= [0,1]`) | `IsMCAGenerator`'s `∀ δ : I` — this is the one place the sources' `[0,1]` binds |
 | Real-valued bounds | `ℝ`, then wrapped | right-hand sides of capacity bounds, `JohnsonBound.Jqℓ`, `Jcap` |
-| ε-errors (`ε_pg`, `ε_ca`, `ε_mca`) — value | `ENNReal` | it is a supremum of probabilities |
+| ε-errors (`ε_pg`, `ε_ca`, `ε_mca`) — value | `ENNReal` | supremum of probabilities, including finite counting definitions with proved sampling characterizations |
 | ε-errors — *bound*, compared with `↑` not `ENNReal.ofReal` | `I → ℝ≥0` | `IsMCAGenerator`'s `ε_mca` |
+| ε-errors — exact computable value (combiner errors) | `ℚ≥0` | `affineMcaErrorRat`, `scalarMcaErrorRat`, `equalDegreeMcaErrorRat`, related to the `ENNReal` errors by the matching `ofReal_*McaErrorRat` theorems |
 | Probabilities | `ENNReal` | the `Pr{let x ← mx}[p x]` notation ([probability conventions](probability-conventions.md)) |
 | List sizes | `ℕ∞`, cast to `ENNReal` for real-valued bounds | `Lambda`, built from `closeCodewordsRel`'s `.encard` |
 | List-size *bounds* in a predicate | `ℝ≥0` | `Code.IsListDecodable`'s `ℓ` — see below for why, and why it is not `ℕ∞` |
@@ -297,11 +298,6 @@ Each such `sorry` should correspond to a row in
 [`../kb/audits/open-problems-list-decoding-and-correlated-agreement.md`](../kb/audits/open-problems-list-decoding-and-correlated-agreement.md);
 if an admit decomposes into sub-goals, record the decomposition there.
 
-The axiom baseline's `sorry` list is empty. The remaining admitted external results in
-`ArkLib/Data/CodingTheory/` are *solicited proofs*: true, faithfully stated results listed in the
-`solicited` array of `scripts/axiom_baseline.json`, currently all tied to
-[issue #1352](https://github.com/Verified-zkEVM/ArkLib/issues/1352). A solicited declaration's
-docstring must contain its issue URL, it must still depend on `sorryAx`, and no declaration outside
-the solicited list may depend on it; [`scripts/README.md`](../../scripts/README.md) states the full
-rules. New or changed admissions must use this comment form, be reviewed into that list, and pass
-the exhaustive axiom sweep.
+`main` has no such `sorry`: the axiom sweep rejects every declaration that depends on `sorryAx`
+([`scripts/README.md`](../../scripts/README.md)). The comment form is for working branches. An
+external result whose proof stays open is tracked as an issue rather than merged.

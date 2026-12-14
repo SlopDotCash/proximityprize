@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Deterministic countermodel to multi-overlap-only rate-half proofs."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 
 MASKS = [

@@ -1,5 +1,11 @@
 """Exact simultaneous filtration and width correction for joint-quarter.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: joint_quarter.py")
+
+
 import json
 from fractions import Fraction
 from functools import cache

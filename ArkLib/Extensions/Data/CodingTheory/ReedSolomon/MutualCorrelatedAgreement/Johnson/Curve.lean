@@ -60,7 +60,7 @@ challenge height `ℓ (h + 1) - 1` instead of `ℓ h`.
 * `ReedSolomon.exists_johnson_curve_equation`: the interpolated equation for a received curve.
 * `ReedSolomon.exists_johnson_curve_exactPowerAgreement_line_mul`: the exceptional-set bound
   `ℓ · johnsonExceptionCount n D A η`.
-* `ReedSolomon.exists_johnson_curve_exactPowerAgreement_closed`: the closed bound
+* `ReedSolomon.exists_johnson_curve_exactPowerAgreement_lt_closed`: the closed bound
   `ℓ · (8/3) n t³ / ρ₋`.
 
 ## References
@@ -96,10 +96,10 @@ theorem exists_johnson_curve_equation
     (domain : Fin n ↪ F) (values : Fin (ℓ + 1) → Fin n → F)
     (hD : 1 ≤ D) (hDn : D ≤ n - 2) (heta : 0 < eta) (hℓ : 0 < ℓ)
     (hthreshold : johnsonAgreement n D eta * n ≤ A) (hAn : A ≤ n) :
-    ∃ Q : DifferentialPolynomial F[X] 0, Q ≠ 0 ∧
+    ∃ Q : DifferentialPolynomial (Polynomial F) 0, Q ≠ 0 ∧
       CoeffNatDegreeLE Q (ℓ * johnsonH n D eta) ∧
       Q.degreeOf (some 0) ≤ johnsonMu n D eta ∧
-      ∀ z : F, ∀ P : F[X], P.degree < D + 1 →
+      ∀ z : F, ∀ P : Polynomial F, P.degree < D + 1 →
         A ≤ (polynomialAgreementSet domain (powerBatchedWord values z) P).card →
           differentialSpecialization (challengeSpecialization Q z) P = 0 := by
   classical
@@ -112,7 +112,7 @@ theorem exists_johnson_curve_equation
   let h := johnsonH n D eta
   let Xc := johnsonXCutoff n D eta
   let columns := johnsonColumns Xc D μ
-  let w : Fin n → F[X] := fun i ↦ powerBatchedCoordinate fun t ↦ values t i
+  let w : Fin n → Polynomial F := fun i ↦ powerBatchedCoordinate fun t ↦ values t i
   have hw : ∀ i, (w i).natDegree ≤ ℓ := fun i ↦ powerBatchedCoordinate_natDegree_le _
   have hcut : Xc ≤ m * A := johnsonXCutoff_le_mul_agreement heta hthreshold
   have hbudget : 0 < m * A := by
@@ -138,7 +138,7 @@ theorem exists_johnson_curve_equation
         simp only [columns, johnsonColumns_totalJetDegree]
         rw [sum_johnsonFinRowWeight_curveSlots, sum_johnsonColumns_curveSlots]
         exact johnson_curve_interpolation_slot_surplus hD hDlt heta ha hℓ)
-  let Q : DifferentialPolynomial F[X] 0 := SourceColumn.interpolant columns v
+  let Q : DifferentialPolynomial (Polynomial F) 0 := SourceColumn.interpolant columns v
   have hvheight : ∀ j, (v j).natDegree ≤ ℓ * h := by
     intro j
     by_cases hz : v j = 0
@@ -187,7 +187,7 @@ theorem exists_johnson_curve_exactPowerAgreement_line_mul
     (hthreshold : johnsonAgreement n D eta * n ≤ A) (hAn : A ≤ n) :
     ∃ exceptional : Finset F,
       (exceptional.card : ℝ) ≤ ℓ * johnsonExceptionCount n D A eta ∧
-      ∀ z ∉ exceptional, ∀ P : F[X], P.degree < D + 1 →
+      ∀ z ∉ exceptional, ∀ P : Polynomial F, P.degree < D + 1 →
         A ≤ (polynomialAgreementSet domain (powerBatchedWord values z) P).card →
         HasExactPowerAgreement domain values (RingHom.id F) (D + 1) z P := by
   classical
@@ -219,7 +219,7 @@ open Classical in
 /-- **Johnson exact power agreement, closed bound.** Under the hypotheses of
 `exists_johnson_curve_exactPowerAgreement_line_mul`, fewer than `ℓ · (8/3) n t³ / ρ₋`
 challenges are exceptional, with `t = johnsonT n D η` and `ρ₋ = D / n`. -/
-theorem exists_johnson_curve_exactPowerAgreement_closed
+theorem exists_johnson_curve_exactPowerAgreement_lt_closed
     {F : Type*} [Field F] {n D A ℓ : ℕ} {eta : ℝ}
     (domain : Fin n ↪ F) (values : Fin (ℓ + 1) → Fin n → F)
     (hD : 1 ≤ D) (hDn : D ≤ n - 2) (heta : 0 < eta) (hℓ : 0 < ℓ)
@@ -227,7 +227,7 @@ theorem exists_johnson_curve_exactPowerAgreement_closed
     ∃ exceptional : Finset F,
       (exceptional.card : ℝ) <
         ℓ * ((8 / 3 : ℝ) * n * johnsonT n D eta ^ 3 / johnsonRhoMinus n D) ∧
-      ∀ z ∉ exceptional, ∀ P : F[X], P.degree < D + 1 →
+      ∀ z ∉ exceptional, ∀ P : Polynomial F, P.degree < D + 1 →
         A ≤ (polynomialAgreementSet domain (powerBatchedWord values z) P).card →
         HasExactPowerAgreement domain values (RingHom.id F) (D + 1) z P := by
   obtain ⟨ex, hcard, hgood⟩ :=
@@ -241,4 +241,4 @@ end ReedSolomon
 #print axioms ReedSolomon.johnsonAgreement_le_one_of_threshold
 #print axioms ReedSolomon.exists_johnson_curve_equation
 #print axioms ReedSolomon.exists_johnson_curve_exactPowerAgreement_line_mul
-#print axioms ReedSolomon.exists_johnson_curve_exactPowerAgreement_closed
+#print axioms ReedSolomon.exists_johnson_curve_exactPowerAgreement_lt_closed

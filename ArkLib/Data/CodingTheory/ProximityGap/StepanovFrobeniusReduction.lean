@@ -72,9 +72,9 @@ theorem natDegree_reduceFrob_lt (Ψ : F[X]) : (reduceFrob Ψ).natDegree < Fintyp
   have hmonic : (X ^ Fintype.card F - X : F[X]).Monic :=
     monic_X_pow_sub (by rw [degree_X]; exact_mod_cast hcard)
   have hne : (X ^ Fintype.card F - X : F[X]) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero F hcard
+    Polynomial.X_pow_sub_X_ne_zero (R := F) hcard
   have hdeg_eq : (X ^ Fintype.card F - X : F[X]).degree = (Fintype.card F : WithBot ℕ) := by
-    rw [degree_eq_natDegree hne, FiniteField.X_pow_card_sub_X_natDegree_eq F hcard]
+    rw [degree_eq_natDegree hne, Polynomial.natDegree_X_pow_sub_X (R := F) hcard]
   by_cases hr : reduceFrob Ψ = 0
   · rw [hr, natDegree_zero]; omega
   · have hd : (reduceFrob Ψ).degree < (Fintype.card F : WithBot ℕ) := by

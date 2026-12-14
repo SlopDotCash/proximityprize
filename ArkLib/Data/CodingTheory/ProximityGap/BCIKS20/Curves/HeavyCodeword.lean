@@ -28,8 +28,8 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι]
 private lemma sumMonomial_coeff {k : ℕ} (a : Fin (k + 1) → F) (t : Fin (k + 1)) :
     (∑ t' : Fin (k + 1), Polynomial.monomial (t' : ℕ) (a t')).coeff (t : ℕ) = a t := by
   classical
-  rw [Polynomial.finset_sum_coeff]
-  simp only [Polynomial.coeff_monomial]
+  rw [Polynomial.finsetSum_coeff]
+  simp only [Polynomial.coeff_monomial_apply]
   rw [Finset.sum_eq_single t
       (fun b _ hb => if_neg (fun h => hb (Fin.val_injective h)))
       (fun h => absurd (Finset.mem_univ t) h)]
@@ -67,7 +67,7 @@ theorem jointAgreement_of_heavy_codeword {k : ℕ} {C : Set (ι → F)} {δ : �
       (∑ t : Fin (k + 1), Polynomial.monomial (t : ℕ) (u t j)) - Polynomial.C (c j) with hpjdef
     have hpjeval : ∀ z : F, pj.eval z = 0 := by
       intro z
-      rw [hpjdef, Polynomial.eval_sub, Polynomial.eval_C, Polynomial.eval_finset_sum]
+      rw [hpjdef, Polynomial.eval_sub, Polynomial.eval_C, Polynomial.eval_finsetSum]
       have : (∑ t : Fin (k + 1), (Polynomial.monomial (t : ℕ) (u t j)).eval z)
           = ∑ t : Fin (k + 1), z ^ (t : ℕ) * u t j := by
         refine Finset.sum_congr rfl (fun t _ => ?_)

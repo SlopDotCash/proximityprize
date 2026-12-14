@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2024-2025 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Julian Sutherland, Ilia Vlasov, Aristotle (Harmonic)
+Authors: Julian Sutherland, Ilia Vlasov
 -/
 module
 
@@ -29,6 +29,7 @@ When `n = 2`, this recovers the even/odd splitting: `splitNth f 2 0` gives the e
 coefficients and `splitNth f 2 1` gives the odd coefficients (after appropriate
 reindexing).
 
+Parts of this file were produced with Aristotle (Harmonic).
 -/
 
 @[expose] public section
@@ -48,7 +49,7 @@ Formally: `splitNth f n i = ∑_{j ≡ i (mod n)} aⱼ X^(j/n)`.
 -/
 def splitNth (f : 𝔽[X]) (n : ℕ) (i : Fin n) : 𝔽[X] :=
   if hn : n = 0 then f else -- unreachable: `Fin 0` is uninhabited
-  Polynomial.ofFinsupp
+  AddMonoidAlgebra.ofCoeff
     ⟨
       Finset.filterMap (fun x ↦ if x % n = i.1 then .some (x / n) else .none)
       f.support
@@ -96,7 +97,7 @@ lemma splitNth_coeff {n : ℕ} {f : 𝔽[X]} (i : Fin n) (m : ℕ) :
     (splitNth f n i).coeff m = f.coeff (m * n + i.1) := by
   aesop
     (add unsafe [cases Fin])
-    (add simp [splitNth, Polynomial.coeff_ofFinsupp])
+    (add simp splitNth)
 
 @[simp]
 private lemma splitNthNoncomputable_coeff {n : ℕ} {f : 𝔽[X]} (i : Fin n) (m : ℕ) :

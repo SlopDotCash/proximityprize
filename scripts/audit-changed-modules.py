@@ -20,8 +20,8 @@ of the cache, so later modules see the fresh ones. The shared `.lake` is only re
 
 `--work DIR` gives every run a new subdirectory of DIR. `--keep DIR` uses DIR itself and
 keeps it for the next run, one run at a time. A later run there skips a changed module it
-already compiled from the current source text, compiles again every module that failed,
-and finishes an interrupted run.
+already compiled from the current source text with matching cache inputs, compiles again
+every module that failed, and finishes an interrupted run.
 
 `--axioms` then runs the repository's axiom sweep, `scripts/AxiomSweep.lean`, on the
 covered modules through the same mirror. It fails when a declaration there depends on
@@ -45,6 +45,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as futures
 import fcntl
+import hashlib
 import importlib.util
 import json
 import os
@@ -60,29 +61,6 @@ import lean_lexer
 
 SCRIPTS = Path(__file__).resolve().parent
 DEFAULT_TREES = ("ArkLib/Research/", "ArkLib/Tests/ProximityPrize/")
-# An `import` line: optional `public`/`meta` modifiers, the `import` keyword,
-# an optional `all`, then the module names on that line (possibly none: the
-# list may continue on the following lines). Mirrors the `_IMPORT_LINE` in
-# scripts/check-research-boundary.py.
-IMPORT = re.compile(
-    r"[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$")
-# A continuation line that starts with one of these is the next command, not
-# another module name. `attribute`, `export`, `deriving`, `syntax` and
-# `macro_rules` head commands whose arguments may name a local module
-# (e.g. `attribute [simp] ArkLib.Foo.bar`), and a leading `@[...]` line is
-# an attribute, never a module name; without them the walk swallows those
-# tokens as imports. Same list as scripts/check-research-boundary.py.
-NEXT_COMMAND = re.compile(
-    r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
-    r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
-    r"structure|class|mutual|variable|variables|universe|universes|prelude|module|"
-    r"set_option|#|attribute|export|deriving|syntax|macro_rules|scoped|local|"
-    r"notation3?|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|"
-    r"initialize|builtin_initialize|unsafe|partial|nonrec|alias|"
-    r"declare_syntax_cat|simproc|seal|unseal|include|omit)\b)")
-# A line is still part of an import list only when every token on it is a
-# Lean name (a possibly qualified module name); anything else ends the list.
-MODULE_TOKEN = re.compile(lean_lexer.NAME)
 MASK = (1 << 64) - 1
 MURMUR = 0xC6A4A7935BD1E995
 SIDECAR = ".source-hash"
@@ -151,31 +129,7 @@ def parse_imports(text: str) -> list[str]:
     until a line starting with a command keyword.
     """
     live, _ = lean_lexer.live_text(text)
-    lines = live.splitlines()
-    found: list[str] = []
-    for index, line in enumerate(lines):
-        match = IMPORT.match(line)
-        if not match:
-            continue
-        tokens = match.group(1).split()
-        if tokens and tokens[0] == "all":
-            tokens = tokens[1:]
-        found.extend(tokens)
-        cursor = index + 1
-        while cursor < len(lines):
-            stripped = lines[cursor].strip()
-            if not stripped:
-                cursor += 1
-                continue
-            if NEXT_COMMAND.match(stripped):
-                break
-            tokens = stripped.split()
-            if tokens and tokens[0] == "all":
-                tokens = tokens[1:]
-            if not all(MODULE_TOKEN.fullmatch(token) for token in tokens):
-                break
-            found.extend(tokens)
-            cursor += 1
+    found = (module for _, module in lean_lexer.import_tokens(live))
     # A dot-free quoted component is that component's plain name, so an
     # escaped root (`«ArkLib».Foo`) imports the same module as `ArkLib.Foo`;
     # `«ArkLib.Foo».Bar` is one atomic component and is not a local import.
@@ -242,7 +196,42 @@ def compiled_here(mirror: Path, source: str) -> bool:
     return private.is_file() and not private.is_symlink()
 
 
-def cached_source_hash(library: Path, mirror: Path, source: str) -> str | None:
+def cache_inputs(root: Path, lake: Path, imports: dict[str, list[str]]) -> dict[str, str]:
+    """Bind private outputs to the cache and pins used to compile their imports.
+
+    Check the direct ArkLib cache files once per dependency, without reading
+    large oleans. A replaced file invalidates its private clients, and select()
+    propagates that change to their importers. Checking the shared file even
+    for a private override can cause an extra rebuild, never extra trust.
+    """
+    context = hashlib.sha256(os.fsencode(lake.resolve()))
+    for name in ("lean-toolchain", "lake-manifest.json"):
+        path = root / name
+        pin = hashlib.sha256(path.read_bytes()).digest() if path.is_file() else b"missing"
+        context.update(b"\0" + pin)
+    library = lake / "build" / "lib" / "lean"
+    versions = {}
+    for dep in {dep for deps in imports.values() for dep in deps}:
+        files = []
+        for suffix in (".olean", ".olean.private", ".ir", ".ir.sig"):
+            try:
+                stat = (library / (dep[:-5] + suffix)).stat()
+            except FileNotFoundError:
+                files.append(None)
+            else:
+                files.append((stat.st_dev, stat.st_ino, stat.st_size,
+                              stat.st_mtime_ns, stat.st_ctime_ns))
+        versions[dep] = files
+    stamps = {}
+    for source, deps in imports.items():
+        stamp = context.copy()
+        stamp.update(json.dumps([(dep, versions[dep]) for dep in deps]).encode())
+        stamps[source] = stamp.hexdigest()
+    return stamps
+
+
+def cached_source_hash(library: Path, mirror: Path, source: str,
+                       inputs: str | None = None) -> str | None:
     """Hash of the source text the usable compiled module was built from.
 
     A module this tool compiled earlier into the mirror carries a sidecar file; a module
@@ -252,8 +241,12 @@ def cached_source_hash(library: Path, mirror: Path, source: str) -> str | None:
     stem = source[:-5]
     if compiled_here(mirror, source):
         try:
-            return (mirror / (stem + SIDECAR)).read_text(encoding="utf-8").strip() or None
-        except OSError:
+            record = (mirror / (stem + SIDECAR)).read_text(encoding="utf-8").splitlines()
+            # Old single-line sidecars have no evidence about the imports.
+            if inputs is not None and record[1:] != [inputs]:
+                return None
+            return record[0] if record else None
+        except (OSError, UnicodeError):
             return None
     if not (library / (stem + ".olean")).exists():
         return None
@@ -427,7 +420,21 @@ def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
     pruned and restored) cannot compile against the previous cache's oleans.
     """
 
+    # Relinking files present in both caches cannot remove old-only modules
+    # or sidecars such as .ir.sig. Record the links we manage, leaving private
+    # files alone. A link is current only when this pass visits it again.
+    stale: set[Path] = set()
+    for directory, folders, files in os.walk(mirror):
+        parent = Path(directory)
+        if parent == mirror:
+            folders[:] = [name for name in folders if name == "ArkLib"]
+        for name in files:
+            path = parent / name
+            if path.is_symlink():
+                stale.add(path)
+
     def mirror_link(link: Path, target: Path) -> None:
+        stale.discard(link)
         if link.is_symlink():
             if os.readlink(link) != str(target):
                 link.unlink()
@@ -458,14 +465,18 @@ def mirror_cache(library: Path, mirror: Path, rebuilding: set[str]) -> None:
                 continue
             mirror_link(mirror / relative / name, Path(directory) / name)
     for entry in library.iterdir():
-        if source_of(Path(), entry.name) in rebuilding:
+        source = source_of(Path(), entry.name)
+        if source in rebuilding or compiled_here(mirror, source):
             continue
         if entry.is_file():
             mirror_link(mirror / entry.name, entry)
+    for link in stale:
+        if link.is_symlink():
+            link.unlink()
 
 
 def compile_module(root: Path, source: str, mirror: Path, logs: Path, env: dict[str, str],
-                   timeout: int) -> tuple[str, int, float, list[str]]:
+                   timeout: int, inputs: str | None = None) -> tuple[str, int, float, list[str]]:
     target = mirror / source[:-5]
     target.parent.mkdir(parents=True, exist_ok=True)
     # Clear only this module's own outputs, by known suffix: a `Foo.Bar.*`
@@ -491,6 +502,8 @@ def compile_module(root: Path, source: str, mirror: Path, logs: Path, env: dict[
         partial = b"".join(value for value in (expired.stdout, expired.stderr) if value)
         code, output = 124, partial.decode(errors="replace") + "\naudit: timed out"
     if text_hash is not None:
+        if code == 0 and inputs is not None:
+            text_hash += "\n" + inputs
         Path(str(target) + (SIDECAR if code == 0 else FAILED)).write_text(
             text_hash + "\n", encoding="utf-8")
     # Mirror the source tree: flattening "/" to "." made the dotted stem
@@ -521,6 +534,22 @@ def outside_mismatches(root: Path, library: Path, covered: set[str]) -> list[str
 
 def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[str, ...],
         timeout: int, keep: bool = False, axioms: bool = False) -> int:
+    work.mkdir(parents=True, exist_ok=True)
+    if keep:
+        with (work / ".lock").open("a", encoding="utf-8") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                print(f"ERROR: another audit is using {work}", file=sys.stderr)
+                return 2
+            return _run(root, base, lake, work, jobs, trees, timeout, axioms, keep=True)
+    # Every run owns its output, including when two audits share --work.
+    work = Path(tempfile.mkdtemp(prefix="run-", dir=work))
+    return _run(root, base, lake, work, jobs, trees, timeout, axioms)
+
+
+def _run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[str, ...],
+         timeout: int, axioms: bool, keep: bool = False) -> int:
     excluded = research_exclusions()
     imports = {path: parse_imports((root / path).read_text(encoding="utf-8"))
                for path in git_paths(root, "ls-files", "-z", "--", *trees)
@@ -550,23 +579,13 @@ def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[s
               f"sources, for example {outside[0]}")
 
     library = lake / "build" / "lib" / "lean"
-    work.mkdir(parents=True, exist_ok=True)
-    if keep:
-        lock = open(work / ".lock", "w", encoding="utf-8")   # held until the process exits
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            print(f"ERROR: another audit is using {work}", file=sys.stderr)
-            return 2
-    else:
-        # Every run owns its output, including when two audits share --work.
-        work = Path(tempfile.mkdtemp(prefix="run-", dir=work))
     mirror, logs = work / "mirror", work / "logs"
     mirror.mkdir(parents=True, exist_ok=True)
     logs.mkdir(parents=True, exist_ok=True)
 
     current = {path: lake_text_hash((root / path).read_bytes()) for path in tracked}
-    origin = {path: cached_source_hash(library, mirror, path) for path in tracked}
+    inputs = cache_inputs(root, lake, imports) if keep else {}
+    origin = {path: cached_source_hash(library, mirror, path, inputs.get(path)) for path in tracked}
     present = {path for path in tracked if compiled_here(mirror, path)
                or (library / (path[:-5] + ".olean")).exists()}
     mismatched = {path for path in present if origin[path] != current[path]}
@@ -579,11 +598,12 @@ def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[s
     sourceless = {path: missing for path, missing in sourceless.items() if missing}
     todo = select(imports, (changed - set(here)) | mismatched | failed_before
                   | set(sourceless) | outdated(imports, here), compiled)
-    if todo:
+    # Even an empty compile queue can run a sweep through a kept mirror.
+    if todo or axioms:
         mirror_cache(library, mirror, todo)
     print(f"{len(changed)} sources changed since {base} "
           f"({len((changed & set(here)) - todo)} already compiled in this work directory), "
-          f"{len(mismatched)} compiled modules built from another source text, "
+          f"{len(mismatched)} compiled modules with different source or cache inputs, "
           f"{len(failed_before)} failed here before, {len(todo)} modules to compile, "
           f"logs in {logs}", flush=True)
     foreign = outside_mismatches(root, library, covered)
@@ -622,7 +642,7 @@ def run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[s
             for source in [s for s, deps in waiting.items()
                            if all(status.get(d) == "ok" for d in deps)]:
                 running[pool.submit(compile_module, root, source, mirror, logs, env,
-                                    timeout)] = source
+                                    timeout, inputs.get(source))] = source
                 del waiting[source]
             if not running:
                 if waiting and not any(

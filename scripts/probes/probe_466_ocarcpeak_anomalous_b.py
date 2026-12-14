@@ -11,6 +11,11 @@ We examine:
    coset of a SUBGROUP of H (a sub-2-power)? i.e. does b*mu_n concentrate a coset of mu_m, m|n
    into one arc = an arithmetic-progression / GP resonance.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math
 
 def is_prime(m):

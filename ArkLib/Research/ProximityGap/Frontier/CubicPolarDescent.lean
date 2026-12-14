@@ -24,9 +24,11 @@ private theorem shift_map (φ : K →+* L) (F : K[X][X]) (x y : K) :
     (ReceivedJetContact.shifted F x y).map (mapRingHom φ) =
       ReceivedJetContact.shifted (F.map (mapRingHom φ)) (φ x) (φ y) := by
   unfold ReceivedJetContact.shifted
-  rw [map_taylor, coe_mapRingHom, map_C, Polynomial.map_map, Polynomial.map_map]
-  congr 2
-  exact RingHom.ext fun q => map_taylor q x φ
+  rw [map_taylor, coe_mapRingHom, map_C]
+  apply congrArg (taylor (C (φ y)))
+  ext i : 2
+  simp only [coeff_map, coe_mapRingHom, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
+    taylorAlgHom_apply, map_taylor]
 
 private theorem leader_map (φ : K →+* L) {F : K[X][X]} {x y : K} {r i : ℕ}
     (h : TruncatedJetMultipliers.Leader (ReceivedJetContact.shifted F x y) r i) :
@@ -39,7 +41,7 @@ private theorem leader_map (φ : K →+* L) {F : K[X][X]} {x y : K} {r i : ℕ}
 
 private theorem dx_map (φ : K →+* L) (F : K[X][X]) :
     (dx F).map (mapRingHom φ) = dx (F.map (mapRingHom φ)) := by
-  ext j : 1
+  ext j : 2
   simp only [coeff_map, coe_mapRingHom, ReceivedPolarContacts.coeff_dx, derivative_map]
 
 private theorem polar_map (φ : K →+* L) (U V : K[X][X]) (c : K) :
@@ -87,7 +89,7 @@ private theorem budget_of_extension [DecidableEq K] [IsSepClosed L] [Infinite L]
     rw [show G = F.map m from rfl, contentIdeal_map_eq_map_contentIdeal,
       (isPrimitive_iff_contentIdeal_eq_top F).mp hprim, Ideal.map_top]
   have hder (q : K[X]) : m q′ = (m q)′ := by
-    ext j : 1
+    ext j : 2
     change ((Differential.mapCoeffs q).map φ).coeff j = (Differential.mapCoeffs (q.map φ)).coeff j
     simp only [coeff_map, Differential.coeff_mapCoeffs]
     exact (hd _).symm

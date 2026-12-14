@@ -32,6 +32,12 @@ probe_rate_quarter_p1_dimension_deficit.py).  Questions:
 
 All exact; deterministic.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import numpy as np
 
 P = 365375409332725729550921208179070755120141565953

@@ -181,7 +181,7 @@ theorem recMatrixPoly_eval (j w : ℕ) (γ : F) (r : Fin (2 * w))
       congr 1
       rw [smul_eq_C_mul]
       ring
-    rw [hlin, coeff_add, coeff_smul, smul_eq_mul]
+    rw [hlin, coeff_add, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
 
 /-- The square sub-pencil of a row assignment, over polynomials. -/
 noncomputable def recSquarePoly (j w : ℕ)
@@ -228,7 +228,7 @@ theorem recSquare_eval_kernel (j w : ℕ)
     (recSquarePoly_mulVec_adjugate dom ℓ₀ ℓ₁ R₀ R₁ j w τ hdeg0 c) a
   have heval := congrArg (Polynomial.eval γ) hker
   rw [Matrix.mulVec, dotProduct] at heval ⊢
-  rw [eval_finset_sum] at heval
+  rw [eval_finsetSum] at heval
   rw [Pi.zero_apply, eval_zero] at heval
   rw [Pi.zero_apply]
   rw [← heval]
@@ -623,8 +623,8 @@ theorem window_degenerate_count (hk : 1 ≤ k)
     -- detU(γ) · ZT(x) = u cs · family(x)(γ)
     have hcomb : detU.eval γ * ZT.eval (dom i)
         = u cs * (kernelFamilyAt dom ℓ₀ ℓ₁ R₀ R₁ j w τ c₀ cs (dom i)).eval γ := by
-      rw [← hrecZ, recZ, eval_finset_sum, Finset.mul_sum]
-      rw [kernelFamilyAt, eval_finset_sum, Finset.mul_sum]
+      rw [← hrecZ, recZ, eval_finsetSum, Finset.mul_sum]
+      rw [kernelFamilyAt, eval_finsetSum, Finset.mul_sum]
       refine Finset.sum_congr rfl fun s _ => ?_
       rw [eval_mul, eval_C, eval_pow, eval_X, eval_mul, eval_C]
       have := hspan (Sum.inr s)

@@ -297,7 +297,7 @@ theorem mixed_vanish {d m j : ℕ} {s : Finset F} {y : F → Polynomial F}
     aux (j * d) l hl hj (by omega)
   intro t
   induction t using Nat.strong_induction_on with
-  | h t ih =>
+  | ind t ih =>
     intro r hr hlen ht
     by_cases h0 : eval f (mixed r Q) = 0
     · exact h0

@@ -65,7 +65,7 @@ private lemma triv_comp_add_C_eq_zero_iff (p : S[X]) (a : S) :
   refine ⟨?_, fun h => Or.inl h⟩
   rintro (h | ⟨_, h2⟩)
   · exact h
-  · exfalso; have := congrArg (fun q => Polynomial.coeff q 1) h2; simp at this
+  · exfalso; have := congrArg (fun q => AddMonoidAlgebra.coeff q 1) h2; simp at this
 
 private lemma triv_compRingHom_addC_injective (a : S) :
     Function.Injective
@@ -343,9 +343,9 @@ lemma D_YZ_triMonomial (i j t : ℕ) :
   rw [Polynomial.support_monomial _
     (by simp : (Polynomial.monomial i (Polynomial.monomial t (1 : F))) ≠ 0)]
   simp only [Finset.image_singleton, Finset.max_singleton]
-  rw [Polynomial.coeff_monomial, if_pos rfl]
+  rw [Polynomial.coeff_monomial_apply, if_pos rfl]
   rw [Polynomial.support_monomial _ (by simp : (Polynomial.monomial t (1 : F)) ≠ 0)]
-  simp [Polynomial.Bivariate.coeff, Polynomial.coeff_monomial,
+  simp [Polynomial.Bivariate.coeff, Polynomial.coeff_monomial_apply,
     Polynomial.natDegree_monomial]
   rfl
 
@@ -370,10 +370,10 @@ lemma natWeightedDegree_triMonC_le (i j t u v : ℕ) (a : F) :
   refine Finset.sup_le fun b hb ↦ ?_
   have hbj : b = j := by
     by_contra hbj
-    rw [Polynomial.mem_support_iff, Polynomial.coeff_monomial, if_neg (Ne.symm hbj)] at hb
+    rw [Polynomial.mem_support_iff, Polynomial.coeff_monomial_apply, if_neg (Ne.symm hbj)] at hb
     exact hb rfl
   subst hbj
-  rw [Polynomial.coeff_monomial, if_pos rfl]
+  rw [Polynomial.coeff_monomial_apply, if_pos rfl]
   refine add_le_add (Nat.mul_le_mul_left u ?_) le_rfl
   exact Polynomial.natDegree_monomial_le _
 
@@ -398,13 +398,13 @@ lemma coeff_triMonC (i j t i' j' t' : ℕ) (a : F) :
     (((triMonC (F := F) i' j' t' a).coeff j).coeff i).coeff t
       = if (i', j', t') = (i, j, t) then a else 0 := by
   unfold triMonC
-  rw [Polynomial.coeff_monomial]
+  rw [Polynomial.coeff_monomial_apply]
   by_cases hj : j' = j
   · subst hj
-    rw [if_pos rfl, Polynomial.coeff_monomial]
+    rw [if_pos rfl, Polynomial.coeff_monomial_apply]
     by_cases hi : i' = i
     · subst hi
-      rw [if_pos rfl, Polynomial.coeff_monomial]
+      rw [if_pos rfl, Polynomial.coeff_monomial_apply]
       by_cases ht : t' = t
       · subst ht; rw [if_pos rfl, if_pos rfl]
       · rw [if_neg ht, if_neg (by simp [ht])]
@@ -417,7 +417,7 @@ omit [DecidableEq F] [DecidableEq (RatFunc F)] in
 lemma coeff_triCoeffsToPoly (box : Finset (ℕ × ℕ × ℕ)) (c : box → F) (p : box) :
     (((triCoeffsToPoly box c).coeff p.1.2.1).coeff p.1.1).coeff p.1.2.2 = c p := by
   unfold triCoeffsToPoly
-  rw [Polynomial.finset_sum_coeff, Polynomial.finset_sum_coeff, Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single p]
   · rw [coeff_triMonC, if_pos rfl]
   · intro q _ hq
@@ -636,7 +636,7 @@ lemma ZdegLE.mul {f g : F[Z][X][Y]} {d e : ℕ} (hf : ZdegLE f d) (hg : ZdegLE g
   classical
   intro i j
   rw [Polynomial.coeff_mul]
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   refine Polynomial.natDegree_sum_le_of_forall_le _ _ (fun p hp ↦ ?_)
   rw [Polynomial.coeff_mul]
   refine Polynomial.natDegree_sum_le_of_forall_le _ _ (fun q hq ↦ ?_)
@@ -833,9 +833,9 @@ omit [DecidableEq F] [DecidableEq (RatFunc F)] in
 lemma ZdegLE_triMonC (i j t : ℕ) (a : F) : ZdegLE (triMonC (F := F) i j t a) t := by
   intro i' j'
   unfold triMonC
-  rw [Polynomial.coeff_monomial]
+  rw [Polynomial.coeff_monomial_apply]
   by_cases hj : j = j'
-  · subst hj; rw [if_pos rfl, Polynomial.coeff_monomial]
+  · subst hj; rw [if_pos rfl, Polynomial.coeff_monomial_apply]
     by_cases hi : i = i'
     · subst hi; rw [if_pos rfl]; exact Polynomial.natDegree_monomial_le _
     · rw [if_neg hi]; simp

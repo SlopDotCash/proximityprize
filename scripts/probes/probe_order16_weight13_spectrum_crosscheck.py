@@ -20,6 +20,11 @@ Scope.  Same finite-field scope as the main probe: n=16, weights {1,3}, primes
 ``p = 1 (mod 16)`` up to ``LIMIT``.  No production-regime, maximality, or delta* claim.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, product
 
 LIMIT = 20_000

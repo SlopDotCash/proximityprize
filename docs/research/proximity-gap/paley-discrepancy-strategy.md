@@ -418,6 +418,362 @@ A stronger version asks whether every obstruction is caused by accidental algebr
 
 **Outcome.** The [two-pass estimate](paley-projection-closure.md) changes $p^{t-1}\rho^{r-1}$ to $p^{t-1}\rho^r$ in the projection moment when $r\ge D-2$ and $2r>D$. For two columns the example with a long line factor has this order. An exceptional coefficient can still include the identity.
 
+### 61. Compare the same popular ratios in two different grids
+
+**Proposal.** If the generators have few powers in common, count simultaneous ratio conditions on a narrow rectangular grid. If they have many powers in common, multiply by an element of the first progression and count the resulting ordinary differences. Both arguments have to control a set of labels carrying substantial mass, since a support bound alone allows a few popular labels to carry nearly all the character bias.
+
+**Outcome.** The [two counts](paley-ratio-compression.md) give at least $N^{53/35-o(1)}$ labels at mass $N^{-o(1)}$. For shifted geometric progressions of length at least $p^{35/106+\epsilon}$ this gives a power saving with bounded weights on the first progression and a linear phase in the second exponent. For a common generator the threshold becomes $p^{5/16+\epsilon}$. The phase permits separation of the two product factors at logarithmic cost. Arbitrary column weights remain a problem below the cube-root threshold.
+
+### 62. Resample a locator without changing its class
+
+**Proposal.** The prescribed-product lists already give many possible messages. To handle their evaluation collisions, replace four agreement sites by four others with the same product. The ratio of locator evaluations is a product of four fractional-linear expressions. The paired-product incidence argument can bound its largest atom before we check whether the swap is valid.
+
+**Outcome.** [Reversible exchanges](paley-locator-exchange.md) supply independent factors with both the uniform support law and the uniform distinct-label law. They imply a Paley operator saving at distinct centers for these families when the original grid has size at least $p^{1/6+\epsilon}$. The coding family is essential. Its labels can be much more numerous than the grid points. An unrestricted rectangle may have too few multiplicative factorizations.
+
+### 63. Use the forced root in an average over evaluation points
+
+**Proposal.** The joint character of a site and its shifted value controls the Fourier coefficient of the whole subset. A coefficient close to one forces many powers close to one. In a high moment, equal grid products mean that the difference of two locators already vanishes at zero.
+
+**Outcome.** The [shift average](paley-locator-shifts.md) gives a nearly uniform law on all nonzero values outside a fraction $h^{-1/2+o(1)}$ of shifts for every polynomial grid size $h$. At length $2^{30}$ the exact bad-scalar count is $p-1$ at more than 99% of allowed shifts for both named primes. This gives operator cancellation there even at a common center. A small prescribed set of shifts can lie wholly inside the exceptional set.
+
+### 64. Use every slope and exclude equal triples
+
+**Proposal.** Keep a rectangular trace of the differences. Its smaller side has just the shared multipliers. Before counting incidences, average the difference multiplicities over all the original denominators. The pairs of equal triples already contribute a large term to the second moment, so separate them before applying Cauchy–Schwarz.
+
+**Outcome.** The [weighted trace](paley-rectangular-trace.md) gives the progression threshold $17/52+\epsilon$ with one column phase. Applied to locator values at distinct centers it gives the ordinary mean threshold $17/104+\epsilon$ in the grid order. If the label laws have no small period, the operator bound improves too. This still relies on actual products and swaps in the support families.
+
+### 65. Split the grid before conditioning on the product
+
+**Proposal.** A valid exchange need only have positive probability in the asymptotic proof. At the named primes this can be prohibitively small. Instead sample the support through two independent random subsets of complementary halves of the grid. Average their absolute Fourier coefficients first, and isolate partitions on which conditioning on the grid product has high cost.
+
+**Outcome.** The [partition argument](paley-grid-partition.md) gives an explicit normalized norm below $3/4$ on both named primes, for every allowed pair of shifts and distinct centers, under the uniform support law. A large set of nearly constant characters would force a multiplicative power matrix with few errors per row. Its Wronskian bounds the size of the set. Multiplicities remain essential to the partition law.
+
+### 66. Move the centers while preserving each sign
+
+**Proposal.** Replace $(x,y)$ by $(xr,t+y/r)$ where $x(r-1/r)=t$. This preserves the original quadratic sign after a row correction. If two independent multiplier choices retained comparable bias, the independent-factor argument might apply to a general rectangle.
+
+**Outcome.** The [reciprocal swap](paley-reciprocal-swap.md) retains the original bias at typical centers only with a large cost in dependence. For balanced sets of polynomial size $m$ and hypothetical bias $p^{-o(1)}$, the squared density of the joint law relative to the independent choices must be at least $m^{1-o(1)}$ at almost every center. A four-site example over the prime field of order 43 loses all mean bias under independent recombination.
+
+### 67. Isolate the pairs that can carry the signal
+
+**Proposal.** Average a high even moment over all centers before choosing the joint law on lifts. Each unpinned value then costs at most twice the corresponding term of a complete character sum.
+
+**Outcome.** The [higher moment bound](paley-reciprocal-swap.md#where-the-bias-must-come-from) saves a power outside identical and simultaneously negated pairs, even with a joint law chosen after seeing the center. This works for polynomial sizes $m\le p^{1/2-\epsilon}$ with one uniform marginal and for $m\le p^{1/4-\epsilon}$ without a marginal restriction. On the identical pairs the original rectangle survives unchanged.
+
+### 68. Transfer a norm gap without factoring the distinct-label law
+
+**Proposal.** Split off a multiple of the uniform support law from the uniform distinct-label law. The squared gain deteriorates with the number of labels, while the full-field estimate improves with that number.
+
+**Outcome.** [Eliminating the two unknown sizes](paley-distinct-transfer.md) gives strict gaps above $2^{-40}$ and $2^{-41}$ at the named primes, allowing either convention on each side. The calculation also improves the support estimate to $0.68$ and permits $2^{16}$ arbitrary deletions. It requires an actual dispersed law on each set with a joint norm bound. That requirement remains unresolved on a general Paley rectangle.
+
+### 69. Keep every pair marginal when moving the columns
+
+**Proposal.** Apply one affine map to all transformed columns for each auxiliary label. Allow the law of the auxiliary label to depend on both tested labels, but insist that every pair remain independent and uniform. The separated matrices have power-saving operator norm at typical centers.
+
+**Outcome.** [Alternating corrections on cubes](paley-affine-helper.md) allow exact recovery of any prescribed sign table with density at most $2+o(1)$, for arbitrary disjoint sets of size $n\to\infty$ with $n^{20}\le p$. Keeping just the pair marginals gives too much freedom. A reconstruction using a sum of products of bounded functions of pairs would need total absolute coefficient at least of order $n^{1/16}$.
+
+### 70. Project one target onto two consecutive moments
+
+**Proposal.** Distinct-index character products of consecutive lengths have small complete inner product compared with their two norms at the changeover between moment estimates. The same positive part of the target must have large projections onto both if the signed sum is large.
+
+**Outcome.** The [joint estimate](paley-consecutive-moments.md) gives $\Delta\le(\sqrt{\sqrt3-1}+o(1))p^{-1/12}$ at sizes $p^{1/3}$ and $p^{5/6}$ and an analogous improvement for each consecutive pair of orders. At $(0.1\sqrt p,50\sqrt p)$ the signed determinant also forces energy outside the target and gives $\limsup\Delta<0.3973$. These improve constants in the specified regimes. The complete higher moment still costs order $\sqrt p$, which is too large for two smaller sets.
+
+### 71. Use the same grid for anchors and partners
+
+**Proposal.** At a deleted evaluation point, both anchor and partner pairs run over the same incidence configuration. Compare the squared masses and the removed masses in a single calculation, keeping the nearly constant characters and their products.
+
+**Outcome.** [The overlapping-grid estimate](paley-deleted-center.md) extends the bounds to deleted sites. Uniform supersets still dominate a component of the support law, so the estimate now covers entire bad-scalar sets for the specified padded family despite possible extra labels. The argument still needs distinct affine centers.
+
+### 72. Fill the last site by pairing reciprocal roots
+
+**Proposal.** Choose the support from the orbits of $x\mapsto z^2/x$. Each pair contributes a fixed logarithmic derivative to the locator at $z$, so the same scalar also predicts the missing value on the pole fiber.
+
+**Outcome.** The [reciprocal family](paley-reciprocal-fiber.md) fills the last site. Its label characters reduce to the deleted-site characters by squaring one frequency, with at most two preimages. On both named primes the construction has at least $0.49h^2$ distinct bad scalars, and comparison at different affine centers has normalized operator norm below $0.81$ for uniform paired supports. This does not address arbitrary sparse sets.
+
+### 73. Move the additive shift by every shared power
+
+**Proposal.** Let common multipliers vary the relative additive shift. Then both original progressions contribute to the difference count at full size. A mixed trace can use separate doubling estimates on the two sets. If common multipliers are scarce, the earlier shifted ratio estimate already suffices.
+
+**Outcome.** [Common powers](paley-common-powers.md) give the threshold $p^{5/16+\epsilon}$ for two proper generalized geometric progressions of bounded rank with independent linear phases, and for multiplicative convolutions of two sets of bounded multiplicative doubling with separated weights. The ordinary mean on the locator families now has grid threshold $p^{5/32+\epsilon}$ for unrelated shifts. Control of the Fourier costs is still needed for arbitrary subsets.
+
+### 74. Count extreme elliptic traces before averaging over signs
+
+**Proposal.** A nearly sharp fourth moment requires a great many distinct four-site traces near a Hasse endpoint. Quantify the available parameters by expanding an even power of the normalized trace in symmetric powers. Compare this with how widely the labels spread under inversion at each of the four sites.
+
+**Outcome.** [The endpoint estimate](paley-trace-endpoints.md) excludes full signed bias at $(\sqrt p/5,2\sqrt p)$ up to rounding. The gain over the Hasse coefficient there is of order $(\log p)^{-2/3}$. The repeated labels cost $O(p/m^2)$ in the fourth moment and the distinct labels still cost order $\sqrt p$. Thus taking absolute traces loses too much information for balanced small sets.
+
+### 75. Count the rich projectivities without fixing an incidence
+
+**Proposal.** Fixing one of four labels makes the collision estimate lose a logarithm. Interpolate directly on the space of matrices with an auxiliary evaluation point. A curve of solutions with high contact requires special treatment because zero differential in characteristic $p$ allows nonconstant functions.
+
+**Outcome.** [The full incidence argument](paley-rich-projectivities.md) uses Frobenius and the first two derivatives of a fractional linear map. It gives at most $4375N^3/k^5$ projectivities with at least $k$ incidences among $N\le p$ points for $140<k\le\sqrt N$. The four-label estimate loses no logarithm. Five labels give a bound with a single logarithm. The absolute elliptic trace argument yields a fixed gap for every fixed $m/\sqrt p\in(0,1]$ at $n\sim2\sqrt p$ but still allows full bias for $n=o(\sqrt p)$.
+
+### 76. Count rational square products by projection dimension
+
+**Proposal.** The abc paper's moving binary forms bound a single dominant height. To handle comparable heights, pull the marked points back to a double cover carrying the entire square relation. At a divisor, total contact is even. Use several choices of independent coordinate differentials to turn this parity into positivity of the canonical divisor.
+
+**Outcome.** [The square-product bound](paley-square-fibers.md) uses weak Bombieri–Lang and a fibered power to get uniformity in the form and twist. For $s$ coordinates from $b$ rational points and squarefree even degree $h>2s+2$ there are $O_{s,h}(b^{\lfloor s/2\rfloor})$ nonzero square products, with any fixed twist. With the external Dirichlet input this extends the Paley library argument to exponential heights. The remaining gap is the transition from rational squares to square residues at a single specified prime.
+
+### 77. Count the odd boundary components of a whole rectangle
+
+**Proposal.** Use the truncated Vojta inequality on the space of labeled configurations. At a collision involving both colors, only an odd number of labels of each color can change the square class. After a generic restriction, every fixed exceptional locus can be excluded even for lifts of unrestricted height.
+
+**Outcome.** [The odd valuation bound](paley-odd-boundary.md) gives conditional concentration $O(m^{-t})$ for the product over $2t$ sampled rows and $2t$ sampled columns, $t\ge2$. It covers every rational twist and a prescribed polynomial range of squarefree parts after shrinking the restriction. The estimate is sharp by pairing. At the original prime the labels never collide, so this does not detect splitting there.
+
+### 78. Use a shared Fourier variable for different steps
+
+**Proposal.** Split the index intervals into residue classes so that both steps become the same. Control the sum of squared Fourier symbols over all residues on each short frequency interval. A long difference fiber forces the short integer steps that make this estimate useful.
+
+**Outcome.** [The local Mellin estimate](paley-common-frequency.md) combines with the large difference-set estimate to give conditional cancellation for intersecting progressions at all slopes above length $p^{1/6+\epsilon}$. Fixed-degree polynomial phase weights reach $p^{1/8+\epsilon}$ by a rank-two energy argument. Arbitrary starting points can leave a large offset after the normalization.
+
+### 79. Force four-site concentration through a sparse graph
+
+**Proposal.** At density of order $1/m$ in the graph of pairs, extract four neighboring row pairs with enough pairwise common neighbors. Use a new column pair on each of the six links. Some columns then have degree four, so the divisor estimate gives height only on the ten central labels.
+
+**Outcome.** [Choosing the heaviest surviving cross-ratio](paley-four-odd.md) bounds the remaining heights as well. Under truncated Vojta, the four-site small-squarefree-part probability is at most $46/m$ after any common twist on the selected restriction. Repetitions show the order is optimal. The squarefree restriction does not imply cancellation after reduction at the original prime.
+
+### 80. Charge corrections across a full grid
+
+**Proposal.** Work with the original sets. In a bounded-height chart, almost every determinant on a fixed large grid has a large part supported on primes dividing no other pair. Apply truncated Vojta to the whole grid to count repeated valuations. At high heights, separate ranges using the dimension of the field kernel, then test collisions of independent products within a range.
+
+**Outcome.** [The correction threshold](paley-correction-budget.md) is sharp at $C=hk$ for all fixed even sample lengths $h,k\ge2$. The conditional obstruction applies without generic restriction or height bound. A field extension of polynomial degree cannot explain a positive proportion below this threshold. It does not force the original prime to distinguish different rational classes.
+
+### 81. Keep the common residue until after choosing the phase
+
+**Proposal.** At denominator $v$ the required symbols all use the same class modulo $v$. Approximate $v$ times their common frequency and absorb the extra rational phase into a character on principal units before applying multiplicative Parseval.
+
+**Outcome.** [The improved estimate](paley-principal-units.md) removes a factor $v^{1/4}$ for arbitrary complex weights under Dirichlet nonvanishing. Its exact arithmetic test still covers at most $O(H^3)$ offsets at slope one in the short-length regime.
+
+### 82. Divide out the repeated factors before summing characters
+
+**Proposal.** Use a single list of popular divisors on the entire grid. Expand the correction test by finite differences on full prime powers. For the edge tested by a character, divide its determinant inside a projective residue class. Combine the Fourier symbols for different short coordinates at one frequency. Cells with unusually many shifted fractions force collinear integer points.
+
+**Outcome.** [The conditional signed bound](paley-divisor-lists.md) passes the counting threshold at four sites and reaches every fixed exponent below $24/5$. It applies to arbitrary fixed lifts by covering low configurations with a small number of charts and partitioning the vertex sets. Controlling the signed contribution from the complementary large corrections would still be necessary.
+
+### 83. Pack relations before counting the exceptional labels
+
+**Proposal.** Avoid summing one bound per kernel class. Apply the
+truncated height inequality to the product of disjoint witnesses.
+One prime can then pay for only one crossing, even on this product.
+Use the resulting restriction on short relations to find a small
+set of labels meeting all witnesses. Control the cost of deleting
+these labels by counting pairs of successful tests.
+
+**Outcome.** [Packing](paley-packed-fields.md) removes the degree
+factor for any fixed polynomial bound on the degree. Ordering common
+neighbors by cross-ratio height gives a [24-label configuration](paley-marked-paths.md)
+that separates genuine four-site events from repetitions. A large
+bias would survive both exclusions.
+
+### 84. Let the paths get longer
+
+**Proposal.** Pick a time scale where a stationary random walk
+gains little conditional entropy. This makes the interior of a path
+unlikely to meet a short list chosen from its endpoints. Route a
+subdivision through disjoint labels and place its core at a window
+of maximum cross-ratio height.
+
+**Outcome.** The [routed witness](paley-walk-witness.md) nearly
+squares the saving on four distinct labels. It also rules out a
+large class of explanations with arbitrary multiplicative vertex
+factors. The argument sees a bounded kernel of rational classes
+becoming squares in a single field. A modular square at the
+given prime carries no such constraint.
+
+### 85. Use many anchors to recover one label
+
+**Proposal.** With a fixed polynomial height bound, put the
+constraints on one site on a curve cut out by squaring coordinates.
+More independent anchors increase the degree exponentially. Use
+Walsh's bound to count possible sites. Encode the effect of all
+unknown field factors through a small basis of rational ratios.
+
+**Outcome.** The [anchor argument](paley-seed-compression.md)
+gives an unconditional linear single-edge bound and a quadratic
+count for four distinct labels, even with independent slot
+functions. Both bounds are sharp in order. The height bound
+and the scale chosen before sampling are essential to the count.
+
+### 86. Recover the labels in the prime field
+
+**Proposal.** Compare two collision witnesses that use the same
+target but otherwise disjoint labels. A ratio eliminates an
+arbitrary vertex factor. When two unknowns always occur together,
+use interpolation in the other labels to recover them both.
+
+**Outcome.** [Product reconstruction](paley-product-fibers.md)
+bounds the number of samples sharing a product with a different
+labeled graph by $O(m^{d-1})$. It gives almost maximal entropy
+gain against small independent multipliers. A two-element
+dictionary can force every sign even with this bound. The exact
+entropy target for the uniform multiplier on squares remains open.
+
+### 87. Identify the sharp loss under independent multiplication
+
+**Proposal.** Count paths of equal endpoints in the multiplication
+graph. Exclude short relations that change a labeled edge. Use the
+reversed walk to test whether a repeated label can exchange only
+part of its component.
+
+**Outcome.** The [sharp list theorem](paley-noisy-products.md)
+matches the example of multiplying by independent copies of
+whole components. It remains sharp after correcting every edge
+into the squares. The support size required for the exact
+index-two entropy test exceeds the range of a fixed list.
+
+### 88. Measure the leading error in recovery
+
+**Proposal.** Represent all square ratios by the quotients of
+two fixed progressions. Ensure both multiplication maps are
+injective by excluding only a small set of ratios after common
+inversion. Split by the two vertex signs to recover an unweighted
+rectangle.
+
+**Outcome.** The [square cover](paley-square-cover.md) gives an
+exact intersection identity, an entropy formula, and a linear
+test comparing one product set with a fixed progression. The
+individual product sets can have maximum size even in the
+monochromatic logarithmic example. A sharp upper bound on the
+intersection at polynomial sizes is still needed.
+
+### 89. Shift the progression on every edge
+
+**Proposal.** Add a nonzero product of a row and a column
+factor. Bound the concentration of relative shifts by following
+two projections of a walk. Complete the progression and use
+character orthogonality.
+
+**Outcome.** The [signed estimate](paley-progression-shifts.md)
+saves a power on arbitrary parent sets for almost every generator
+with simultaneous control over all allowed shifts. The same
+proof works for an array switched into the squares. Passing
+back to zero requires an extra property of the additive grid.
+
+### 90. Distinguish the same translate from the same progression
+
+Adding an independent power on each side makes the two
+progressions depend on one generator. A signed average over
+that generator could hide large adapted cuts. The
+[nonnegative four-factor average](paley-geometric-sumsets.md)
+handles those cuts. A simple root belonging to only one
+factor prevents the product from being a square. The count
+uses the orders of roots over the algebraic closure, so the
+argument includes short progressions and both singleton
+parents. A separate collision estimate handles the passage
+to ordinary sets. For the longest lengths the two-center
+and torus estimates meet the short-length argument.
+
+In the [rank-one shift problem](paley-progression-shifts.md#a-stronger-exponent-on-the-full-sets)
+the same four labels have another use. The cross-ratio
+eliminates the adaptive vertex factors and controls the
+mean number of close pairs in a column. Neither method
+bounds the term where two common additive translates
+cancel exactly. Its coefficient before merging repeated
+representations is $1/H$.
+
+### 91. Preserve the law on four labels
+
+A bias-preserving choice of one square cover can distort a
+fourth moment. The [sampling argument](paley-pole-marginals.md)
+instead uses a real score on two rows and two columns and
+proves positivity for every separating functional. A second
+polynomial uses one pole for rows and one for columns. Its
+degree at each pole is at most two, which allows a fourth
+moment estimate using just eight labels at that pole. This
+leaves a square-root loss in the number of labels at each
+block. The exact inclusion law survives iteration.
+
+The [finite increment](paley-pole-marginals.md#the-exact-bias-gain)
+uses the variance forced by the diagonal of the sampling
+kernel. An upper bound on the original mean would require
+a larger increment or a separate arithmetic obstruction.
+The guaranteed increment vanishes at a monochromatic rectangle.
+
+### 92. Separate matching centers and count prime strides
+
+The [translated union formula](paley-translated-unions.md)
+uses a line incidence bound to control duplicate representations
+for small translating sets. Once a translating set exceeds
+$p^{1/8}$, a subset of that size already pushes one of the
+unions above the square-root threshold. The only terms that
+remain come from matching centers.
+
+For a square progression, one bad generator would force many
+large windows at prime strides. Reduced rational slopes make
+the corresponding pairs of field parameters distinct even
+across generators. The existing torus moment thus bounds
+the number of bad generators in absolute terms. It still
+allows exceptional generators.
+
+### 93. Separate rare label choices from the total number retained
+
+For a long word of prescribed pole signs a single label can
+be retained very rarely. Ordinary mean-square normalization
+of the separating score then need not give a useful positive
+margin. The [sign-cell proof](paley-sign-cells.md) conditions
+on the labels carrying large coefficients and uses the dual
+inequality to control the fourth moment of a test polynomial.
+Keeping only sign products involving many poles makes the
+singleton terms small enough to compare both retained counts
+through logarithmic moment order.
+
+The resulting distribution preserves all fixed moments through
+a prescribed degree at sufficiently small polynomial sizes.
+It can even be supported on outcomes above both expected
+sizes. The same method preserves the unknown four-cycle
+statistic. An independent upper bound on that statistic
+would be needed for unrestricted discrepancy.
+
+### 94. Use all the translating centers in the Gram estimate
+
+The [intersection matrix](paley-translated-energy.md) bounds
+the loss from keeping only one representation per label.
+For large losses on both sides, rescale the chosen slices
+into a single column set and count the row pairs they share.
+When a map between copies has only one representation on
+the centers, compare pairs of maps and keep two of their
+slope restrictions. This lowers the sufficient exponent
+from $3/8$ to $150/409$. Removing the repeated column
+pairs spectrally improves it to $15/41$, with the limiting
+case now coming from (8) in the note.
+
+At the cube-root length even the diagonal of the copy count
+prevents this estimate from saving a power. The formula
+for the surviving matching blocks also leaves the unshifted
+multiplicative case open.
+
+### 95. Use two poles to isolate the quadratic coefficient
+
+The [product comparison](paley-pole-spectrum.md) uses two
+complete character sums on independent poles. The square-root
+errors multiply, and the fourth-trace budget supplies the
+additional saving needed after summing over characters.
+The selected labels keep the exact joint marginals even
+though all these spectral conditions hold simultaneously.
+
+This works on arbitrary polynomial-size parents. It still
+leaves the quadratic term at the identity comparison. Moving
+the pair of zero and infinity as a set breaks the exceptional alignment and gives
+a different test, in which that term disappears.
+
+### 96. Cancel the row diagonal before summing over generators
+
+The [geometric Gram moment](paley-geometric-gram.md) uses the
+branch points associated to the exponents of odd multiplicity.
+On asymmetric supports, the divided inertia operators detect
+every distance. Their invariant spaces would force incompatible
+conditions on the first and last nonzero coordinates. The
+resulting trace main term cancels the row diagonal.
+
+For [arbitrary adaptive rows](paley-geometric-adaptive.md)
+the same generator may give many representations of a pair.
+First rule out clustering in short multiplicative intervals.
+Then count walks in which each exponent increment has a
+different prime denominator. The endpoints recover those
+denominators. This suffices for a power saving when the
+product of the two sizes exceeds $p^{1/4}$ by a fixed power.
+The moment budget alone permits all the labels at equality.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

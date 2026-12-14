@@ -3,6 +3,12 @@
 See docs/research/proximity-gap/lifted-cubics.md. Run with python3 -B.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: lift.py")
+
+
 import sys
 from collections import Counter
 from functools import reduce

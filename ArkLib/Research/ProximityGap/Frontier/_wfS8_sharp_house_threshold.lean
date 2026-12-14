@@ -126,7 +126,7 @@ theorem prod_le_pow_of_mean_le {ι : Type*} (s : Finset ι) (m : ι → ℝ) (w 
   -- hge : ∏ k, m k ^ (1/N) ≤ ∑ k, (1/N) * m k
   -- combine the uniform-exponent product into a single rpow.
   have hcombine : (∏ k ∈ s, m k) ^ ((1:ℝ) / N) = ∏ k ∈ s, (m k) ^ ((1:ℝ) / N) :=
-    (Real.finset_prod_rpow s m hm (1 / N)).symm
+    (Real.finsetProd_rpow s m hm (1 / N)).symm
   -- RHS = (1/N) * ∑ m ≤ (1/N) * (N*w) = w
   have hrhs : (∑ k ∈ s, (1 / N) * m k) ≤ w := by
     rw [← Finset.mul_sum]

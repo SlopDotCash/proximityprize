@@ -4,6 +4,11 @@ Use exact arithmetic throughout. Combine all charges at each fixed pair of
 terminal product and initial exceptional weight before maximizing.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import json
 from fractions import Fraction
 from functools import cache

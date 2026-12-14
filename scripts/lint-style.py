@@ -91,10 +91,15 @@ import lean_lexer
 
 with SCRIPTS_DIR.joinpath("style-exceptions.txt").open(encoding="utf-8") as f:
     for exline in f:
-        filename, _, _, _, _, errno, *extra = exline.split()
+        match = re.match(
+            r"(.+) : line \d+ : ([A-Z0-9_]+)(?: : (.*))?$", exline.rstrip("\n"))
+        if match is None:
+            print(f"Error: unexpected line in style-exceptions.txt: {exline!r}")
+            sys.exit(1)
+        filename, errno, extra = match.groups()
         path = ROOT_DIR / filename
-        if errno == "ERR_NUM_LIN":
-            exceptions += [(ERR_NUM_LIN, path, extra[1])]
+        if errno == "ERR_NUM_LIN" and extra and extra.strip() and extra.split()[0].isdecimal():
+            exceptions += [(ERR_NUM_LIN, path, extra.split()[0])]
         elif errno in ERROR_CODES:
             exceptions += [(ERROR_CODES[errno], path, None)]
         else:
@@ -268,12 +273,33 @@ def _set_option_prefix(line):
     return match.group(0) if match else ''
 
 
+def _code_lines(lines):
+    """Keep live code at its original offsets and preserve physical line boundaries."""
+    # Some callers pass splitlines() without terminators. A missing LF
+    # must not let a -- comment swallow the next row.
+    text = "".join(line if line.endswith("\n") else line + "\n" for _, line in lines)
+    reading = lean_lexer.lex(text)
+    kind = reading.kind
+    for a, b in reading.quoted:
+        kind[a:b] = bytes([lean_lexer.LITERAL]) * (b - a)
+    # A literal is an operand. Treating it as whitespace would misread
+    # 'by "s"' as an isolated 'by', or '"s";' as a spaced semicolon.
+    offset = 0
+    for _, line in lines:
+        yield "".join(
+            char if k == lean_lexer.CODE else " " if k == lean_lexer.COMMENT else "_"
+            for char, k in zip(line, kind[offset:offset + len(line)]))
+        offset += len(line) + (not line.endswith("\n"))
+
+
 def set_option_check(lines, path):
     errors = []
     newlines = []
-    for line_nr, line, in_comment, in_string in annotate_strings(annotate_comments(lines)):
-        if line.strip().startswith('set_option') and not in_comment and not in_string:
-            option_prefix = _set_option_prefix(line)
+    rows = list(lines)
+    for (line_nr, line), code in zip(rows, _code_lines(rows)):
+        stripped = code.lstrip()
+        if stripped.startswith("set_option"):
+            option_prefix = _set_option_prefix(line[len(code) - len(stripped):])
             # forbidden options: pp, profiler, trace
             if option_prefix in {'pp', 'profiler', 'trace'}:
                 errors += [(ERR_OPT, line_nr, path)]
@@ -395,13 +421,65 @@ def import_only_check(lines, path):
             return False
     return True
 
+def _module_docstring_offset(text, kind):
+    """Offset of the first real ``/-!`` opener, or None.
+
+    The opener may be glued to its body (``/-!Doc -/`` is a module
+    docstring), but a ``/-!`` inside a block comment or a string is
+    not one: the lexer's per-character kind excludes string text, and
+    tracking comment depth excludes nested openers. A declaration
+    docstring (``/--``) opens a comment whose body starts after the
+    extra ``-``, so an overlapping ``-/`` does not close it.
+    """
+    depth = 0
+    i = 0
+    while i < len(text) - 1:
+        if kind[i] != lean_lexer.COMMENT:
+            i += 1
+            continue
+        pair = text[i:i + 2]
+        if depth == 0 and pair == "--":
+            newline = text.find("\n", i)
+            if newline == -1:
+                break
+            i = newline + 1
+        elif pair == "/-":
+            if depth == 0 and text[i + 2:i + 3] == "!":
+                return i
+            depth += 1
+            i += 2
+            if text[i:i + 1] in ("-", "!"):
+                i += 1
+        elif pair == "-/" and depth:
+            depth -= 1
+            i += 2
+        else:
+            i += 1
+    return None
+
+
 def regular_check(lines, path):
+    lines = list(lines)
+    # Judge the header on live code (comment text blanked by the
+    # shared lexer), not raw whitespace tokens: a glued line comment
+    # (``--note``), a plain block comment, or a glued module
+    # docstring (``/-!Doc -/``) between the imports and the docstring
+    # read as code, so a present docstring was reported ERR_MOD
+    # ("missing, or too late") before the check ever reached it.
+    text = "".join(line for _, line in lines)
+    kind = lean_lexer.lex(text).kind
+    doc_offset = _module_docstring_offset(text, kind)
+    line_starts = []
+    offset = 0
+    for _, line in lines:
+        line_starts.append(offset)
+        offset += len(line)
     errors = []
     copy_started = False
     copy_done = False
     copy_start_line_nr = 1
     copy_lines = ""
-    for line_nr, line in lines:
+    for index, (line_nr, line) in enumerate(lines):
         if not copy_started and line == "\n":
             errors += [(ERR_COP, copy_start_line_nr, path)]
             continue
@@ -431,7 +509,24 @@ def regular_check(lines, path):
             continue
         if copy_done and line == "\n":
             continue
-        words = line.split()
+        start = line_starts[index]
+        if doc_offset is not None and start <= doc_offset < start + len(line):
+            # The docstring is present; it is only "too late" when
+            # live code other than imports precedes it on its line.
+            prefix = "".join(
+                " " if char_kind == lean_lexer.COMMENT else char
+                for char, char_kind in zip(
+                    line[:doc_offset - start], kind[start:doc_offset]))
+            words = prefix.split()
+            while words and words[0] in ("public", "meta"):
+                words = words[1:]
+            if words and words[0] not in ("import", "#align_import", "module"):
+                errors += [(ERR_MOD, line_nr, path)]
+            break
+        live = "".join(
+            " " if char_kind == lean_lexer.COMMENT else char
+            for char, char_kind in zip(line, kind[start:start + len(line)]))
+        words = live.split()
         if not words or is_module_line(line):
             continue
         # Module-system headers spell imports `public import` /
@@ -440,10 +535,8 @@ def regular_check(lines, path):
         # read as a missing module docstring.
         while words and words[0] in ("public", "meta"):
             words = words[1:]
-        if not words or (words[0] != "import" and words[0] != "--" and words[0] != "/-!" and words[0] != "#align_import"):
+        if not words or (words[0] != "import" and words[0] != "#align_import"):
             errors += [(ERR_MOD, line_nr, path)]
-            break
-        if words[0] == "/-!":
             break
     return errors, lines
 
@@ -473,7 +566,12 @@ def module_components(module):
 # that does not itself start with `import`. _NEXT_COMMAND matches a
 # line that starts a new command (ending the list); _MODULE_TOKEN
 # matches one module name, allowing «quoted» components.
-_NEXT_COMMAND = re.compile(r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|opaque|abbrev|noncomputable|private|protected|instance|example|inductive|structure|class|mutual|variable|universe|prelude|module|set_option|#|attribute|export|deriving|syntax|macro_rules|scoped|local|notation|macro|elab|infixl|infixr|infix|prefix|postfix|initialize)\b)')
+_NEXT_COMMAND = re.compile(
+    r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|'
+    r'opaque|abbrev|noncomputable|private|protected|instance|example|inductive|'
+    r'structure|class|coinductive|mutual|variable|variables|universe|universes|prelude|module|set_option|#|'
+    r'attribute|export|deriving|syntax|macro_rules|scoped|local|notation|notation3|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|initialize|builtin_initialize|'
+    r'unsafe|partial|nonrec|alias|declare_syntax_cat|simproc|seal|unseal|include|omit|add_decl_doc)\b)')
 _MODULE_TOKEN = re.compile(r'(?:[^\s.«»]+|«[^»]*»)(?:\.(?:[^\s.«»]+|«[^»]*»))*')
 
 
@@ -574,28 +672,31 @@ def banned_import_check(lines, path):
 def isolated_by_dot_semicolon_check(lines, path):
     errors = []
     newlines = []
-    for line_nr, line, is_comment, in_string in annotate_strings(annotate_comments(lines)):
-        if is_comment or in_string:
-            newlines.append((line_nr, line))
-            continue
-        if line.strip() == "by":
+    rows = list(lines)
+    for (line_nr, line), code in zip(rows, _code_lines(rows)):
+        if code.strip() == "by":
             # We excuse those "by"s following a comma or ", fun ... =>", since generally hanging "by"s
             # should not be used in the second or later arguments of a tuple/anonymous constructor
             # See https://github.com/leanprover-community/mathlib4/pull/3825#discussion_r1186702599
             # A `by` on line 1 has no previous line: `lines[line_nr - 2]`
             # would wrap to the file's last line and wrongly excuse it.
-            prev_line = lines[line_nr - 2][1].rstrip() if line_nr > 1 else ""
+            prev_line = rows[line_nr - 2][1].rstrip() if line_nr > 1 else ""
             if not prev_line.endswith(",") and not re.search(", fun [^,]* (=>|↦)$", prev_line):
                 errors += [(ERR_IBY, line_nr, path)]
-        if line.lstrip().startswith(". "):
+        if code.strip() in (".", "·"):
             errors += [(ERR_DOT, line_nr, path)]
-            line = line.replace(". ", "· ", 1)
-        if line.strip() in (".", "·"):
+        elif code.lstrip().startswith(". "):
             errors += [(ERR_DOT, line_nr, path)]
-        if " ;" in line:
+            dot = len(code) - len(code.lstrip())
+            line = line[:dot] + "·" + line[dot + 1:]
+        # Only remove actual spaces before live semicolons. Blanked
+        # comments must not make a closing slash eligible for removal.
+        spaces = [m.start() for m in re.finditer(" ;", code) if line[m.start()] == " "]
+        if spaces:
             errors += [(ERR_SEM, line_nr, path)]
-            line = line.replace(" ;", ";")
-        if line.lstrip().startswith(":"):
+            for space in reversed(spaces):
+                line = line[:space] + line[space + 1:]
+        if code.lstrip().startswith(":"):
             errors += [(ERR_CLN, line_nr, path)]
         newlines.append((line_nr, line))
     return errors, newlines

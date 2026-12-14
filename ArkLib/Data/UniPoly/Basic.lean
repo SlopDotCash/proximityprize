@@ -7,6 +7,7 @@ Authors: Quang Dao
 import Mathlib.Algebra.Tropical.Basic
 import Mathlib.RingTheory.Polynomial.Basic
 import ArkLib.Data.Array.Lemmas
+import CompPoly.Univariate.ToPoly.Core
 
 /-!
   # Computable Univariate Polynomials
@@ -26,11 +27,9 @@ the same polynomial via zero-padding, for example `#[1,2,3] = #[1,2,3,0,0,0,...]
 @[reducible, inline, specialize]
 def UniPoly (R : Type*) := Array R
 
-/-- Convert a `Polynomial` to a `UniPoly`. -/
-def Polynomial.toImpl {R : Type*} [Semiring R] (p : R[X]) : UniPoly R :=
-  match p.degree with
-  | ⊥ => #[]
-  | some d  => .ofFn (fun i : Fin (d + 1) => p.coeff i)
+/-- View CompPoly’s coefficient array through the downstream `UniPoly` API. -/
+abbrev Polynomial.toUniPoly {R : Type*} [Semiring R] (p : R[X]) : UniPoly R :=
+  p.toImpl
 
 namespace UniPoly
 
@@ -846,7 +845,7 @@ noncomputable def toPoly' (p : UniPoly R) : Polynomial R :=
 
 noncomputable def UniPolyC.toPoly (p : UniPolyC R) : Polynomial R := p.val.toPoly
 
-alias ofPoly := Polynomial.toImpl
+alias ofPoly := Polynomial.toUniPoly
 
 /-- evaluation stays the same after converting to mathlib -/
 theorem eval_toPoly_eq_eval (x : Q) (p : UniPoly Q) : p.toPoly.eval x = p.eval x := by
@@ -854,7 +853,7 @@ theorem eval_toPoly_eq_eval (x : Q) (p : UniPoly Q) : p.toPoly.eval x = p.eval x
   rw [← Array.foldl_hom (Polynomial.eval x)
     (g₁ := fun acc (t : Q × ℕ) ↦ acc + Polynomial.C t.1 * Polynomial.X ^ t.2)
     (g₂ := fun acc (a, i) ↦ acc + a * x ^ i) ]
-  · congr; exact Polynomial.eval_zero
+  · congr
   simp
 
 /-- characterize `p.toPoly` by showing that its coefficients are exactly the coefficients of `p` -/
@@ -895,11 +894,11 @@ lemma coeff_toPoly {p : UniPoly Q} {n : ℕ} : p.toPoly.coeff n = p.coeff n := b
     have h2 : n < i + 1 := by linarith
     simp [hgt, h1, h2]
 
-/-- helper lemma, to argue about `toImpl` by cases -/
+/-- helper lemma, to argue about `toUniPoly` by cases -/
 lemma toImpl_elim (p : Q[X]) :
-    (p = 0 ∧ p.toImpl = #[])
-  ∨ (p ≠ 0 ∧ p.toImpl = .ofFn (fun i : Fin (p.natDegree + 1) => p.coeff i)) := by
-  unfold toImpl
+    (p = 0 ∧ p.toUniPoly = #[])
+  ∨ (p ≠ 0 ∧ p.toUniPoly = .ofFn (fun i : Fin (p.natDegree + 1) => p.coeff i)) := by
+  unfold toUniPoly Polynomial.toImpl
   by_cases hbot : p.degree = ⊥
   · left
     use degree_eq_bot.mp hbot
@@ -909,10 +908,10 @@ lemma toImpl_elim (p : Q[X]) :
   have hnat : p.degree = p.natDegree := degree_eq_natDegree (degree_ne_bot.mp hbot)
   simp [hnat]
 
-/-- `toImpl` is a right-inverse of `toPoly`.
+/-- `toUniPoly` is a right-inverse of `toPoly`.
   that is, the round-trip starting from a mathlib polynomial gets us back to where we were.
-  in particular, `toPoly` is surjective and `toImpl` is injective. -/
-theorem toPoly_toImpl {p : Q[X]} : p.toImpl.toPoly = p := by
+  in particular, `toPoly` is surjective and `toUniPoly` is injective. -/
+theorem toPoly_toImpl {p : Q[X]} : p.toUniPoly.toPoly = p := by
   ext n
   rw [coeff_toPoly]
   rcases toImpl_elim p with ⟨rfl, h⟩ | ⟨_, h⟩
@@ -937,21 +936,21 @@ lemma toPoly_trim [LawfulBEq R] {p : UniPoly R} : p.trim.toPoly = p.toPoly := by
   rw [coeff_toPoly, coeff_toPoly, Trim.coeff_eq_coeff]
 
 /-- helper lemma to be able to state the next lemma -/
-lemma toImpl_nonzero {p : Q[X]} (hp : p ≠ 0) : p.toImpl.size > 0 := by
+lemma toImpl_nonzero {p : Q[X]} (hp : p ≠ 0) : p.toUniPoly.size > 0 := by
   rcases toImpl_elim p with ⟨rfl, _⟩ | ⟨_, h⟩
   · contradiction
-  suffices h : p.toImpl ≠ #[] from Array.size_pos_iff.mpr h
+  suffices h : p.toUniPoly ≠ #[] from Array.size_pos_iff.mpr h
   simp [h]
 
-/-- helper lemma: the last entry of the `UniPoly` obtained by `toImpl` is just the `leadingCoeff` -/
-lemma getLast_toImpl {p : Q[X]} (hp : p ≠ 0) : let h : p.toImpl.size > 0 := toImpl_nonzero hp;
-    p.toImpl[p.toImpl.size - 1] = p.leadingCoeff := by
+/-- helper lemma: the last entry of the `UniPoly` obtained by `toUniPoly` is just the `leadingCoeff` -/
+lemma getLast_toImpl {p : Q[X]} (hp : p ≠ 0) : let h : p.toUniPoly.size > 0 := toImpl_nonzero hp;
+    p.toUniPoly[p.toUniPoly.size - 1] = p.leadingCoeff := by
   rcases toImpl_elim p with ⟨rfl, _⟩ | ⟨_, h⟩
   · contradiction
   simp [h]
 
-/-- `toImpl` maps to canonical `UniPoly`s -/
-theorem trim_toImpl [LawfulBEq R] (p : R[X]) : p.toImpl.trim = p.toImpl := by
+/-- `toUniPoly` maps to canonical `UniPoly`s -/
+theorem trim_toImpl [LawfulBEq R] (p : R[X]) : p.toUniPoly.trim = p.toUniPoly := by
   rcases toImpl_elim p with ⟨rfl, h⟩ | ⟨h_nz, _⟩
   · rw [h, Trim.canonical_empty]
   rw [Trim.canonical_iff]
@@ -960,13 +959,13 @@ theorem trim_toImpl [LawfulBEq R] (p : R[X]) : p.toImpl.trim = p.toImpl := by
   rw [getLast_toImpl h_nz]
   exact Polynomial.leadingCoeff_ne_zero.mpr h_nz
 
-/-- on canonical `UniPoly`s, `toImpl` is also a left-inverse of `toPoly`.
+/-- on canonical `UniPoly`s, `toUniPoly` is also a left-inverse of `toPoly`.
   in particular, `toPoly` is a bijection from `UniPolyC` to `Polynomial`. -/
-lemma toImpl_toPoly_of_canonical [LawfulBEq R] (p : UniPolyC R) : p.toPoly.toImpl = p := by
+lemma toImpl_toPoly_of_canonical [LawfulBEq R] (p : UniPolyC R) : p.toPoly.toUniPoly = p := by
   -- we will change something slightly more general: `toPoly` is injective on canonical polynomials
   suffices h_inj : ∀ q : UniPolyC R, p.toPoly = q.toPoly → p = q by
-    have : p.toPoly = p.toPoly.toImpl.toPoly := by rw [toPoly_toImpl]
-    exact h_inj ⟨ p.toPoly.toImpl, trim_toImpl p.toPoly ⟩ this |> congrArg Subtype.val |>.symm
+    have : p.toPoly = p.toPoly.toUniPoly.toPoly := by rw [toPoly_toImpl]
+    exact h_inj ⟨ p.toPoly.toUniPoly, trim_toImpl p.toPoly ⟩ this |> congrArg Subtype.val |>.symm
   intro q hpq
   apply UniPolyC.ext
   apply Trim.canonical_ext p.property q.property
@@ -975,12 +974,12 @@ lemma toImpl_toPoly_of_canonical [LawfulBEq R] (p : UniPolyC R) : p.toPoly.toImp
   exact hpq |> congrArg (fun p => p.coeff i)
 
 /-- the roundtrip to and from mathlib maps a `UniPoly` to its trimmed/canonical representative -/
-theorem toImpl_toPoly [LawfulBEq R] (p : UniPoly R) : p.toPoly.toImpl = p.trim := by
+theorem toImpl_toPoly [LawfulBEq R] (p : UniPoly R) : p.toPoly.toUniPoly = p.trim := by
   rw [← toPoly_trim]
   exact toImpl_toPoly_of_canonical ⟨ p.trim, Trim.trim_twice p⟩
 
 /-- evaluation stays the same after converting a mathlib `Polynomial` to a `UniPoly` -/
-theorem eval_toImpl_eq_eval [LawfulBEq R] (x : R) (p : R[X]) : p.toImpl.eval x = p.eval x := by
+theorem eval_toImpl_eq_eval [LawfulBEq R] (x : R) (p : R[X]) : p.toUniPoly.eval x = p.eval x := by
   rw [← toPoly_toImpl (p := p), toImpl_toPoly, ← toPoly_trim, eval_toPoly_eq_eval]
 
 /-- corollary: evaluation stays the same after trimming -/
@@ -1187,7 +1186,7 @@ namespace Lagrange
 -- Polynomial with roots at `ω^i` for `i = 0, 1, ..., n-1`.
 noncomputable def nodal {R : Type*} [Ring R] (n : ℕ) (ω : R) : UniPoly R :=
   ((List.range n).foldl
-    (fun acc i => acc * ((Polynomial.X : R[X]) - Polynomial.C (ω ^ i))) 1).toImpl
+    (fun acc i => acc * ((Polynomial.X : R[X]) - Polynomial.C (ω ^ i))) 1).toUniPoly
 
 /-- The `i`-th Lagrange basis polynomial for the nodes `ω ^ 0, …, ω ^ (n - 1)`:
 `∏_{j ≠ i} (X - ω ^ j) / (ω ^ i - ω ^ j)`. It takes the value `1` at `ω ^ i` and `0` at the other

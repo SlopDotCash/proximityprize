@@ -1,5 +1,10 @@
 """Rational verification of a globally disjoint rectangle at the BLS half-rate point."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 
 if not __debug__:

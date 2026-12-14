@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Verify the integer inequalities excluding the second-prime quartic factor."""
 
+import argparse
 
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 def capacity(total_degree, strict_weight, d):
     return sum(
         (total_degree - j + 1) * max(strict_weight - j * d, 0)

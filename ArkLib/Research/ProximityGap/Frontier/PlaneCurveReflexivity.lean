@@ -339,7 +339,7 @@ private theorem isTranscendental_of_not_mem_range [IsAlgClosed K] {E : Type*} [F
     ∀ r : K[X], r ≠ 0 → Polynomial.aeval x r ≠ 0 := by
   intro r
   induction hdeg : r.natDegree using Nat.strong_induction_on generalizing r with
-  | h n ih =>
+  | ind n ih =>
     intro hr hr0
     rcases eq_or_ne n 0 with rfl | hn
     · have hrC : r = Polynomial.C (r.coeff 0) := Polynomial.eq_C_of_natDegree_eq_zero hdeg
@@ -1220,7 +1220,7 @@ theorem pardini_reflexivity [IsAlgClosed K] {F : MvPolynomial (Fin 3) K} {m : �
     hchar k hk1 (hk2.trans (Nat.le_mul_of_pos_right m (by omega)))
   intro s
   induction s using Nat.strong_induction_on with
-  | h s ih =>
+  | ind s ih =>
     intro P hP_hom hP_ne hdvd
     rcases eq_or_ne s 0 with rfl | hs0
     · exfalso

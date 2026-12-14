@@ -4,6 +4,12 @@ Run python3 -B scripts/probes/fourth_order_lists/graded_bases.py.
 Both rank calculations use the rational cone routines in brion_bands.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: graded_bases.py")
+
+
 import json
 from fractions import Fraction
 from functools import cache

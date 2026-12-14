@@ -22,6 +22,11 @@ a common locator of R = k - 2 - D n/M sites (PlanarQuartetMass.mass): excess
 
 usage: python3 window_table.py
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 n = 2**30
 k = 2**27
 d = k - 1

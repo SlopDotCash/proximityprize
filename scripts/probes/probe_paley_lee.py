@@ -5,6 +5,11 @@ The only computation needed in the proofs is the four exceptional primes in
 exclude_six. All calculations use integers and no third-party dependencies.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import combinations, product
 from math import isqrt

@@ -69,7 +69,7 @@ noncomputable def foldSectionAt {n L : ℕ} (u : WordStack F₀ (Fin L) (Fin n))
 lemma foldSectionAt_eval {n L : ℕ} (u : WordStack F₀ (Fin L) (Fin n)) (t : Fin n)
     (γ : F₀) :
     (foldSectionAt u t).eval γ = ∑ j : Fin L, γ ^ (j : ℕ) • u j t := by
-  rw [foldSectionAt, Polynomial.eval_finset_sum]
+  rw [foldSectionAt, Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X,
     smul_eq_mul, mul_comm]

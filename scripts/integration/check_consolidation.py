@@ -19,38 +19,15 @@ import sys
 
 from extract_downstream_extensions import lexical_mask
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from lean_lexer import import_tokens
+
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_ROOTS = ("ArkLib",)
 # Keep recognizing obsolete local roots so a stale import fails rather than being
 # mistaken for an external dependency after the source directories disappear.
 LOCAL_IMPORT_ROOTS = SOURCE_ROOTS + ("ArkLibTest", "Research", "ProximityPrize")
-# An `import` line: optional `public`/`meta` modifiers, the `import` keyword,
-# an optional `all`, then the module names on that line (possibly none: the
-# list may continue on the following lines). Mirrors the `IMPORT` in
-# scripts/audit-changed-modules.py (open PR #873).
-IMPORT = re.compile(
-    r"[ \t]*(?:(?:public|meta)[ \t]+)*import(?:[ \t]+all(?=\s|$))?[ \t]*(.*)$"
-)
-# A continuation line that starts with one of these is the next command, not
-# another module name. Same list as scripts/check-research-boundary.py.
-# `attribute`, `export`, `deriving`, `syntax` and `macro_rules` head commands
-# whose arguments may name a local module (e.g. `attribute [simp]
-# ArkLib.Research.Foo`), and a leading `@[...]` line is an attribute, never
-# a module name; without them the walk swallows those tokens as imports.
-# The declaration modifiers `unsafe`/`partial`/`nonrec` and the `alias`
-# command (both in extract_downstream_extensions' own vocabulary, and both
-# present in the corpus: `private partial def`, `alias UDR := ...`) were
-# missing, so `unsafe def foo : ArkLib.Research.Foo := ...` right after an
-# import was swallowed whole and ArkLib.Research.Foo was reported as an
-# import -- a false canonical-imports-downstream / missing-import error.
-NEXT_COMMAND = re.compile(
-    r"(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|"
-    r"opaque|abbrev|noncomputable|private|protected|instance|example|inductive|"
-    r"structure|class|mutual|variable|variables|universe|universes|prelude|module|set_option|#|"
-    r"attribute|export|deriving|syntax|macro_rules|scoped|local|notation3?|macro|elab|elab_rules|"
-    r"infixl|infixr|infix|prefix|postfix|initialize|builtin_initialize|declare_syntax_cat|"
-    r"simproc|seal|unseal|include|omit|unsafe|partial|nonrec|alias)\b)")
 # A continuation line is still part of the import list only when every token
 # on it is name-shaped (letters, digits, `_`, primes, `«»` quotes and dots).
 # A command whose head is an ordinary identifier -- `register_option foo :
@@ -58,14 +35,8 @@ NEXT_COMMAND = re.compile(
 # -- starts with no keyword above, so without this guard the walk swallowed
 # it whole and reported the module it names as an import. Ill-formed local
 # names (`ArkLib..Foo`) stay name-shaped, so they are still collected and
-# the lookup below fails closed on them. Same guard as the sibling import
-# walks in scripts/check-research-boundary.py and
-# scripts/audit-changed-modules.py.
+# the lookup below fails closed on them.
 NAME_SHAPED = re.compile(r"[\w'!?«».]+")
-
-
-# Whitespace and punctuation within «…» are part of the same component.
-IMPORT_TOKEN = re.compile(r"(?:«[^»\n]*»|\S)+")
 QUOTED_PART = re.compile(r"«[^»\n]*»")
 
 
@@ -89,32 +60,8 @@ def imports(text: str) -> list[str]:
     lines until a line starting with a command keyword.
     """
     masked, _ = lexical_mask(text)
-    lines = masked.splitlines()
-    found: list[str] = []
-    for index, line in enumerate(lines):
-        match = IMPORT.match(line)
-        if not match:
-            continue
-        tokens = IMPORT_TOKEN.findall(match.group(1))
-        if tokens and tokens[0] == "all":
-            tokens = tokens[1:]
-        found.extend(tokens)
-        cursor = index + 1
-        while cursor < len(lines):
-            stripped = lines[cursor].strip()
-            if not stripped:
-                cursor += 1
-                continue
-            if NEXT_COMMAND.match(stripped):
-                break
-            tokens = IMPORT_TOKEN.findall(stripped)
-            if tokens and tokens[0] == "all":
-                tokens = tokens[1:]
-            if not all(NAME_SHAPED.fullmatch(QUOTED_PART.sub("Q", token)) for token in tokens):
-                break
-            found.extend(tokens)
-            cursor += 1
-    return found
+    return [module for _, module in import_tokens(
+        masked, lambda token: NAME_SHAPED.fullmatch(QUOTED_PART.sub("Q", token)))]
 
 
 def local_import_target(token: str) -> str | None:

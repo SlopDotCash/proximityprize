@@ -2,6 +2,12 @@
 (sigma_{-1} u = u exactly), so delta = Z_A(z^x)Z_B(z^y) - Z_A(z^y)Z_B(z^x) in P_g implies delta in P_{g^{-1}}
 for ANY configuration (not only pencils).  Exact check in Z[zeta_n] on random configurations, and
 p^2 | N(delta) on accidental pencils."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: real_unit_check.py")
+
 import random, json
 from common import *
 from invariants import vp

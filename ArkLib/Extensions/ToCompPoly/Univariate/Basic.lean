@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tobias Rothmann
 -/
 
-import ArkLib.ToCompPoly.Univariate.Basic
+import CompPoly.Univariate.Basic
 import CompPoly.Univariate.ToPoly
 
 /-!

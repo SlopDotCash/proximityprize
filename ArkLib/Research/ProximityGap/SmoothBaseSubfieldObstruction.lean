@@ -30,7 +30,7 @@ private theorem preimage_of_frobenius (f : K →+* F) {x : F} (hx : x ^ Fintype.
     exact h w e
   have count : S.card = Fintype.card K + 1 := by
     simp [S, fresh, card_image_of_injective _ f.injective]
-  apply FiniteField.X_pow_card_sub_X_ne_zero F (Fintype.one_lt_card (α := K))
+  apply Polynomial.X_pow_sub_X_ne_zero (R := F) (Fintype.one_lt_card (α := K))
   apply eq_zero_of_natDegree_lt_card_of_eval_eq_zero P (f := fun i : S => i.val)
     Subtype.val_injective
   · intro i
@@ -40,7 +40,7 @@ private theorem preimage_of_frobenius (f : K →+* F) {x : F} (hx : x ^ Fintype.
     · obtain ⟨w, _, ew⟩ := mem_image.mp hi
       simp [P, ← ew, ← map_pow, FiniteField.pow_card]
   · rw [Fintype.card_coe, count]
-    exact Nat.lt_succ_of_le (FiniteField.X_pow_card_sub_X_natDegree_eq F
+    exact Nat.lt_succ_of_le (Polynomial.natDegree_X_pow_sub_X (R := F)
       (Fintype.one_lt_card (α := K))).le
 
 omit [Fintype F] in

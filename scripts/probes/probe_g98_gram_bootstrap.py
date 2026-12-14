@@ -18,6 +18,12 @@ Probe questions:
  (iii) bootstrap fixed point M <= f(M), f(V)^2 = n^2/r + n*M'(V): where does it sit
        vs sqrt(n log(p/n)) vs trivial n?
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_g98_gram_bootstrap.py")
+
 import numpy as np
 from math import log, sqrt, isqrt
 

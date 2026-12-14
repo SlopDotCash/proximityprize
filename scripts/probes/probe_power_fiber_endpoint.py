@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Check actual small-domain bad-scalar sets and the production power-fiber certificate."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_power_fiber_endpoint.py")
+
 from itertools import combinations
 
 

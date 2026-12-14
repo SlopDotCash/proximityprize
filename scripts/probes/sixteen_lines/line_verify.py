@@ -1,5 +1,11 @@
 """Exact checks for docs/research/proximity-gap/three-line-agreements.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: line_verify.py")
+
+
 import sys
 from collections import Counter
 from functools import reduce

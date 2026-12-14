@@ -7,6 +7,11 @@ closes the "sub-2-power resonance reopens the averaging route" hope.
 We also record: peak fraction (largest arc / n), and whether the peak set, sorted by additive
 lift value, is an INTERVAL/contiguous run (short-interval signature) rather than algebraic.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math
 
 def is_prime(m):

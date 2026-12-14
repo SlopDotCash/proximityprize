@@ -265,7 +265,7 @@ theorem eval_add_eval_neg {K' : ℕ} (hK' : 1 ≤ K') {Q : Polynomial F}
           rw [hodd]
           ring
     _ = 2 * (evenComp Q K').eval (x ^ 2) := by
-        rw [add_zero, evenComp, Polynomial.eval_finset_sum, Finset.mul_sum]
+        rw [add_zero, evenComp, Polynomial.eval_finsetSum, Finset.mul_sum]
         refine Finset.sum_congr rfl fun i _ => ?_
         simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
           Polynomial.eval_X]

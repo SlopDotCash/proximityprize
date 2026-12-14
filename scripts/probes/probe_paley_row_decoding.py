@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exhaust the binary Paley row decoding inequalities over the four odd prime fields through 11."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 
 

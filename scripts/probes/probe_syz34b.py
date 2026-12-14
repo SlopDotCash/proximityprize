@@ -10,6 +10,12 @@ the whole interior band s in (2n/3, 3n/4) and multiple fields.  Confirms:
 Also drives the SYZ25 coplanar mode (C subset A+B) to check it never occurs
 post-merge.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import random
 from probe_syz34 import dual_basis_on_support, rref_dim, intersect_dim
 

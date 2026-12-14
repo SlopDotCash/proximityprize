@@ -2,6 +2,11 @@
 """Exact rational verifier for CubicHahnJohnson, MixedInclusionOmissionJohnson,
 and HintBoundaryShell theorems (production length n = 2^30 and uniform n >= 256)."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 import math
 

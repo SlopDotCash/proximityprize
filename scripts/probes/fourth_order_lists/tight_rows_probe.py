@@ -8,6 +8,8 @@ Brute-force check of the tight count against an enumeration of target monomials 
 then the block budget with tight rows at in-tree profiles.
 """
 import itertools, sys
+if __name__ == "__main__" and len(sys.argv) > 1:
+    sys.exit("usage: tight_rows_probe.py")
 from fo4core import tsub, countBelowD, blockBudget, n
 
 def tight_rows(t, z, m, W):
@@ -42,7 +44,7 @@ for (m, W) in [(6, 4), (8, 5), (10, 7), (9, 9)]:
     for t in range(7):
         for z in range(W + m):
             assert tight_rows(t, z, m, W) == brute_rows(t, z, m, W), (m, W, t, z)
-print("command: python3 " + " ".join([__import__("os").path.basename(sys.argv[0])] + sys.argv[1:]))
+print("command: python3 tight_rows_probe.py")
 print("tight row count = brute-force enumeration of target monomials (small cases)")
 
 def tight_block(m, W, v):

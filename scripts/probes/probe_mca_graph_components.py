@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Common graph verification for mca-graph-components.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as Q
 from math import ceil
 

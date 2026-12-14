@@ -7,6 +7,8 @@ Authors: Quang Dao
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.ProverTransform
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.TraceTransform
 
+open LegacyDuplex
+
 /-!
 # Bad Events for Duplex-Sponge Fiat-Shamir Security Analysis
 

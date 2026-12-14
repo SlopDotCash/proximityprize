@@ -7,6 +7,11 @@ where pairs = ordered equal pairs of distinct heads, defect = 3,2,4,0,3 for pair
 val = #distinct values at a hole and [some head differs] at an occupied site, and mult = number
 of heads equal to the chosen head (0 at a hole). Also prints the slack table per equality type.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import itertools
 TYPES = {0: "all distinct", 2: "2+1+1", 4: "2+2", 6: "3+1", 12: "all equal"}
 def pairs(v):

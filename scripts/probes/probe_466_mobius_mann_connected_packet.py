@@ -19,6 +19,11 @@ The probe checks two obstructions:
 Pure Python, exact integer/rational arithmetic, no third-party dependencies.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction
 from math import comb, log2
 

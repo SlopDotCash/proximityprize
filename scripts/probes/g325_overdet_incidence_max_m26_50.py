@@ -44,6 +44,11 @@ that the closed form holds at every m in the full sweep m = 2 .. 50.
 """
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import sys
 
 

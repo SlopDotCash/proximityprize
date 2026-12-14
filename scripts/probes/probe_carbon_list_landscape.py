@@ -9,6 +9,10 @@ hard-coded in `check_production_gaps` are a snapshot taken when the script was w
 are NOT kept in sync with the table in docs/research/proximity-gap/full-prize-review.md,
 which is the source of truth (several endpoints there have since moved).
 """
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import math
 
 def check_base_lengths():

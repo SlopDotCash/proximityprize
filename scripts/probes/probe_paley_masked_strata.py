@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Compare independent stratum selections with literal quadratic-character rectangles."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import isqrt
 from random import Random
 

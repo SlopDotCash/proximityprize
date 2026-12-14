@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lemma516HashHalf
 
+open LegacyDuplex
+
 /-!
 # #316 — `Lemma5_16HonestFalseAsStated` is FALSE as stated: a machine-checked countermodel
 
