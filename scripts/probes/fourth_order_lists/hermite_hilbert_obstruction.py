@@ -1,5 +1,11 @@
 """Raw Hermite rank checks for hermite-hilbert-obstruction.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: hermite_hilbert_obstruction.py")
+
+
 from math import comb, isqrt
 from types import SimpleNamespace
 
