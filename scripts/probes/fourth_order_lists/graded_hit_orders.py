@@ -1,5 +1,11 @@
 """Common graded orders and quarter-rate proper charges in graded-hit-orders.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: graded_hit_orders.py")
+
+
 from fractions import Fraction
 from functools import cache
 from itertools import product
