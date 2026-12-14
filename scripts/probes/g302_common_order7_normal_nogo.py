@@ -14,6 +14,15 @@ marginal masses, chance-level sign agreement, and both mismatch polarities.
 """
 from __future__ import annotations
 
+import argparse as _argparse
+
+if __name__ == "__main__":
+    _argparse.ArgumentParser(
+        allow_abbrev=False,
+        description="Exact G302 sponsor-common order-seven weighted-kernel no-go.",
+        epilog="Run without arguments.",
+    ).parse_args()
+
 from math import comb, gcd
 
 
