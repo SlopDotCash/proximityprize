@@ -75,7 +75,7 @@ theorem evenHalf_degree_lt (k : ℕ) (p : F[X]) :
 `(evenHalf k p).eval (x²) = ∑_{i<k} p.coeff (2*i) * x^(2*i)` — the even-degree slice of `p.eval x`. -/
 theorem evenHalf_eval_sq (k : ℕ) (p : F[X]) (x : F) :
     (evenHalf k p).eval (x ^ 2) = ∑ i ∈ Finset.range k, p.coeff (2 * i) * x ^ (2 * i) := by
-  rw [evenHalf, Polynomial.eval_finset_sum]
+  rw [evenHalf, Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X,
     ← pow_mul]

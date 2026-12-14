@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact checks of mixed replacements and split and nonsplit Gram moments."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import combinations, product
 from math import prod

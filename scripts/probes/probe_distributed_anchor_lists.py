@@ -1,5 +1,11 @@
 """Check production list witnesses with common roots spread across all reserved fibers."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_distributed_anchor_lists.py")
+
+
 from collections import Counter
 from functools import lru_cache
 from itertools import combinations

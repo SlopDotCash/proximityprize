@@ -3,6 +3,12 @@
 See docs/research/proximity-gap/hilbert-slices.md for the formulas and
 characteristic assumption. Run this script for small independent controls.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: capped_hilbert_slices.py")
+
 if __package__:
     from .hilbert_slices import (
         count, omitted, omitted_sum, partials, progression, tables as base_tables,

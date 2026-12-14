@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exhaustive fibers of A(x)=r1(x)/H(x) for [16,4] support triples over F17."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 from collections import Counter
 

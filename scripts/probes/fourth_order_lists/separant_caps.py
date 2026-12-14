@@ -5,6 +5,12 @@ includes all interpolation tests, the maximizing cell and an adjacent
 agreement control. All ranks are recomputed on the specified supports.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: separant_caps.py")
+
+
 import json
 from fractions import Fraction
 from functools import cache

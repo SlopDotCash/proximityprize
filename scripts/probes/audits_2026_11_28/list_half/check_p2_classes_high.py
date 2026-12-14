@@ -1,3 +1,9 @@
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_p2_classes_high.py")
+
 # Independent recomputation (own N, C) of the P2 exceptional-class bound J(b) and the cofactor nullity.
 import sys
 sys.path.insert(0,'/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/audit')

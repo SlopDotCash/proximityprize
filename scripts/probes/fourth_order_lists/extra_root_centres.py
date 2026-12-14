@@ -1,5 +1,10 @@
 """Integer checks for the restricted rational-centre theorem in extra-root-centres.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import combinations
 from math import comb

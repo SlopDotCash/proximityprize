@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Certify a first-prime eighth-rate over-budget list with antipodal backups."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_antipodal_locator_backup.py")
+
+
 from collections import defaultdict
 from functools import lru_cache
 from itertools import combinations

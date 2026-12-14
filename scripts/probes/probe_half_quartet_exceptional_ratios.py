@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Test paired locator reconstruction over F_17 and production arithmetic."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from collections import defaultdict
 from itertools import combinations, product
 from math import prod

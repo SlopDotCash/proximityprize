@@ -75,7 +75,9 @@ def best_order4(k, vmax, emin_frac):
 
 
 if __name__ == "__main__":
-    print("command: python3 " + " ".join([__import__("os").path.basename(sys.argv[0])] + sys.argv[1:]))
+    if len(sys.argv) > 1:
+        sys.exit("usage: order4_obstruction.py")
+    print("command: python3 order4_obstruction.py")
     out = []
     for label, B in [("bls", B_BLS), ("2^118 (p>=2^246)", B_246), ("2^127 (p>=2^255)", B_255)]:
         for den in RATES:

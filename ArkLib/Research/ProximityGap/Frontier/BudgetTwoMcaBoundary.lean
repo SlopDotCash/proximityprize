@@ -87,7 +87,7 @@ def resolution [SampleableType F] (D : I ↪ F) {k : ℕ} (room : k + 3 ≤ Fint
 all four prize dimensions have last safe step one and first unsafe step two. -/
 theorem mcaPrize_sixteen [SampleableType F] (D : I ↪ F) [ReedSolomon.Smooth D]
     (size : Fintype.card I = 16) (budget : Fintype.card F / 2^128 = 2) : mcaPrize D := by
-  refine ⟨PrizeDomainAdmissible.of_smooth D (by omega), fun j => ?_⟩
+  refine ⟨⟨inferInstance⟩, PrizeDomainAdmissible.of_smooth D (by omega), fun j => ?_⟩
   apply (resolution D (k := prizeDimension (ι := I) j) ?_ budget).to_challenge
   fin_cases j <;> norm_num [prizeDimension, prizeDenominator, size]
 

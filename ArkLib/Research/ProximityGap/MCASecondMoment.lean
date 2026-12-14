@@ -339,7 +339,9 @@ lemma epsStar_lt_second_moment_value {M' q : ℕ} (hq : 0 < q)
     rw [ProximityGap.epsStar]; push_cast; rw [one_div]
   rw [hepsStar]
   have hpow_ne_zero : (2 ^ (128 : ℕ) : ℝ≥0∞) ≠ 0 := by positivity
-  have hpow_ne_top : (2 ^ (128 : ℕ) : ℝ≥0∞) ≠ ⊤ := by finiteness
+  have hpow_ne_top : (2 ^ (128 : ℕ) : ℝ≥0∞) ≠ ⊤ := by
+    apply ENNReal.pow_ne_top
+    norm_num
   -- clear both `/Q` denominators in turn.
   rw [ENNReal.lt_div_iff_mul_lt (by left; exact hQne) (by left; exact hQtop)]
   rw [ENNReal.lt_div_iff_mul_lt (by left; exact hQne) (by left; exact hQtop)]

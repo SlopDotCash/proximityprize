@@ -1,3 +1,9 @@
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 # Filter-free brute force at lengths 8 and 16; expected output 19, 23, 7, 37 (matches the character filters).
 import itertools
 from probe_mu32_split_pencil_verify import P, gen, poly

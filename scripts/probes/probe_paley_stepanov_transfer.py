@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Exact coupled Paley Wronskians and exterior cancellations. Stdlib, one process."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import defaultdict
 from itertools import combinations, permutations, product
 from math import comb, prod

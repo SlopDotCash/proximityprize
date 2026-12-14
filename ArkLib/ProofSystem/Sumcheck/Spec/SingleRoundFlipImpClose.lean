@@ -8,5 +8,5 @@ import ArkLib.ProofSystem.Sumcheck.Spec.SingleRoundFlipImp
 The former input-only rejection and zero-error closure in this compatibility module was retired
 when the canonical sumcheck verifier began checking the prover message polynomial. Genuine
 conditional and mathematical APIs remain in the imported owner. Exact former commands and the
-canonical regression are recorded in `scripts/integration/sumcheck-message-semantics-retirements.json`.
+canonical regression appear in `scripts/integration/sumcheck-message-semantics-retirements.json`.
 -/

@@ -131,7 +131,7 @@ theorem threshold (j : Fin 4) (m : ℕ) [NeZero m] :
 /-- All four canonical affine-line MCA prize instances, with the half-rate crossing at
 62 errors and the other three dimensions safe through the radius-one grid point. -/
 theorem mcaPrize_all_rates [SampleableType F] : mcaPrize D := by
-  refine ⟨PrizeDomainAdmissible.of_smooth D (hn ▸ by decide), ?_⟩
+  refine ⟨⟨inferInstance⟩, PrizeDomainAdmissible.of_smooth D (hn ▸ by decide), ?_⟩
   intro j
   fin_cases j
   · left

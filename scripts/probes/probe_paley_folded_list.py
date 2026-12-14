@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Enumerate k+1 agreement supports, construct their scalar messages and count lists."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 from math import isqrt
 

@@ -75,7 +75,7 @@ noncomputable def permExp (σ : Equiv.Perm (Fin h)) : Fin h →₀ ℕ :=
 @[simp]
 lemma permExp_apply (σ : Equiv.Perm (Fin h)) (k : Fin h) :
     permExp σ k = (σ.symm k : ℕ) := by
-  rw [permExp, Finsupp.finset_sum_apply]
+  rw [permExp, Finsupp.finsetSum_apply]
   rw [Finset.sum_eq_single (σ.symm k)]
   · rw [Equiv.apply_symm_apply, Finsupp.single_eq_same]
   · intro b _ hb
@@ -114,12 +114,12 @@ lemma totalDegree_vdmX_le (h : ℕ) :
     (vdmX (F := F) h).totalDegree ≤ h.choose 2 := by
   classical
   rw [vdmX_eq_prod]
-  refine (totalDegree_finset_prod _ _).trans ?_
+  refine (totalDegree_finsetProd _ _).trans ?_
   have hstep : ∀ i : Fin h,
       (∏ j ∈ Finset.Ioi i, (X j - X i : MvPolynomial (Fin h) F)).totalDegree
         ≤ (Finset.Ioi i).card := by
     intro i
-    refine (totalDegree_finset_prod _ _).trans ?_
+    refine (totalDegree_finsetProd _ _).trans ?_
     calc ∑ j ∈ Finset.Ioi i, (X j - X i : MvPolynomial (Fin h) F).totalDegree
         ≤ ∑ _j ∈ Finset.Ioi i, 1 := by
           apply Finset.sum_le_sum
@@ -228,7 +228,7 @@ noncomputable def ehTarget (h n : ℕ) : Fin h →₀ ℕ :=
 
 @[simp]
 lemma ehTarget_apply (h n : ℕ) (k : Fin h) : ehTarget h n k = n - 1 - (k : ℕ) := by
-  rw [ehTarget, Finsupp.finset_sum_apply]
+  rw [ehTarget, Finsupp.finsetSum_apply]
   rw [Finset.sum_eq_single k]
   · rw [Finsupp.single_eq_same]
   · intro b _ hb; rw [Finsupp.single_eq_of_ne (Ne.symm hb)]
@@ -312,7 +312,7 @@ lemma totalDegree_ehQ_le (Cset : Finset F) :
   rw [ehQ]
   refine (totalDegree_mul _ _).trans ?_
   have h2 : (∏ c ∈ Cset, (ehY h - C c) : MvPolynomial (Fin h) F).totalDegree ≤ Cset.card := by
-    refine (totalDegree_finset_prod _ _).trans ?_
+    refine (totalDegree_finsetProd _ _).trans ?_
     calc ∑ c ∈ Cset, (ehY h - C c : MvPolynomial (Fin h) F).totalDegree
         ≤ ∑ _c ∈ Cset, 1 := by
           apply Finset.sum_le_sum

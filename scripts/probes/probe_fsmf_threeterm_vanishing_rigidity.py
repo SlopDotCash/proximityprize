@@ -19,6 +19,12 @@ and the limits of the archived histogram.
 
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_fsmf_threeterm_vanishing_rigidity.py")
+
+
 import random
 from collections import Counter
 

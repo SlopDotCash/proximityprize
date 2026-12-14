@@ -62,7 +62,7 @@ noncomputable def cpoly (n : ℕ) (c : Fin n → F) : F[X] :=
 theorem charSum_eq_eval (n : ℕ) (ω : F) (c : Fin n → F) (i : Fin n) :
     charSum n ω c i = (cpoly n c).eval (ω ^ i.val) := by
   unfold charSum cpoly
-  rw [eval_finset_sum]
+  rw [eval_finsetSum]
   refine Finset.sum_congr rfl (fun j _ => ?_)
   rw [eval_mul, eval_C, eval_pow, eval_X, pow_mul]
 

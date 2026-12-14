@@ -3,6 +3,12 @@
 n = 16..1024, across beta = log_n p in {2,3,4}. Extends G102F's rho<=6 data; measures the
 truth-vs-classical gap (classical Stepanov/HBK bound ~ 4(2n)^{2/3}; formalized parametric
 bound 4B^2 for any B with 2B <= n <= B^3/2, nB <= p)."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import sys
 from collections import Counter
 

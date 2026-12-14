@@ -58,7 +58,7 @@ private noncomputable def ofFin {R : Type*} [Semiring R] {w : ℕ} (c : Fin w �
 private lemma coeff_ofFin {R : Type*} [Semiring R] {w : ℕ} (c : Fin w → R) (i : Fin w) :
     (ofFin c).coeff i.val = c i := by
   classical
-  simp [ofFin, finsetSum_coeff, coeff_monomial, Fin.val_inj]
+  simp [ofFin, Finsupp.single_apply, Fin.val_inj]
 
 private lemma coeff_ofFin_outside {R : Type*} [Semiring R] {w : ℕ} (c : Fin w → R)
     {i : ℕ} (hi : w ≤ i) : (ofFin c).coeff i = 0 := by
@@ -66,7 +66,7 @@ private lemma coeff_ofFin_outside {R : Type*} [Semiring R] {w : ℕ} (c : Fin w 
   simp only [ofFin, finsetSum_coeff]
   apply Finset.sum_eq_zero
   intro j _
-  rw [coeff_monomial, ite_eq_right (by omega)]
+  rw [coeff_monomial_apply, ite_eq_right (by omega)]
 
 /-- The genuine trivariate polynomial, with the value variable outermost, then the
 scalar variable, then the evaluation coordinate. -/

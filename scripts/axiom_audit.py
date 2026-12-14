@@ -84,11 +84,18 @@ def inventory_command(roots: tuple[str, ...] = AUDITED_ROOTS) -> str:
 # Joining verbatim imported a different (or unparseable) module in the
 # generated audit file and never matched the inventory's module field.
 _LEAN_KEYWORDS = {
-    "abbrev", "all", "axiom", "class", "def", "end", "example", "import",
-    "inductive", "instance", "lemma", "meta", "module", "mutual",
-    "namespace", "noncomputable", "opaque", "open", "prelude", "private",
-    "protected", "public", "section", "set_option", "structure", "theorem",
-    "universe", "variable",
+    "abbrev", "all", "axiom", "by", "class", "def", "do", "else", "end",
+    "example", "fun", "if", "import", "inductive", "instance", "lemma",
+    "let", "match", "meta", "module", "mutual", "namespace", "noncomputable",
+    "opaque", "open", "prelude", "private", "protected", "public",
+    "section", "set_option", "structure", "theorem", "then", "universe",
+    "variable", "where",
+    "attribute", "export", "deriving", "syntax", "macro_rules", "scoped",
+    "local", "notation", "notation3", "macro", "elab", "elab_rules",
+    "infixl", "infixr", "infix", "prefix", "postfix", "initialize",
+    "builtin_initialize", "unsafe", "partial", "nonrec", "alias",
+    "declare_syntax_cat", "simproc", "seal", "unseal", "include", "omit",
+    "add_decl_doc", "coinductive", "variables", "universes",
 }
 _PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
 
@@ -126,7 +133,15 @@ def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
     # module's axiom from the audit.
     found: set[tuple[str, str]] = set()
     failures: list[str] = []
-    for line in output.splitlines():
+    # Split on "\n" only: IO.println terminates rows with it, while
+    # str.splitlines() also breaks on \f, \v, \x85, \u2028, ... -- all of
+    # which a «…» quoted name component may contain and `esc` prints
+    # verbatim, so splitlines() cut such a row in two and the axiom
+    # vanished behind a malformed-line failure (the trap inject_nav and
+    # revert_nav already document). A trailing "\r" is CRLF transport,
+    # never part of a field (a real one is escaped as \\r).
+    for line in output.split("\n"):
+        line = line.removesuffix("\r")
         parts = line.split("\t")
         if parts[0] != INVENTORY_TAG:
             continue
@@ -203,7 +218,9 @@ def main() -> int:
         print(f"axiom audit: cannot read manifest {MANIFEST}: {error}",
               file=sys.stderr)
         return 1
-    for raw in manifest_text.splitlines():
+    # "\n" only, as in check_inventory: a quoted component may contain
+    # \u2028/\f, which splitlines() would treat as a line break.
+    for raw in manifest_text.split("\n"):
         line = raw.strip()
         if not line or line.startswith("#"):
             continue

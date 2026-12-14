@@ -33,6 +33,12 @@ For the live ranks, coefficient extraction simplifies further:
 """
 from __future__ import annotations
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g316_antipodal_closed_formula.py")
+
+
 from collections import defaultdict
 from math import comb
 from pathlib import Path

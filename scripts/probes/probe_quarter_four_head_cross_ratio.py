@@ -6,6 +6,11 @@
 4. Exact 4-head cross-ratio dichotomy vertices & slack across [469,762,049, 480,946,858];
 5. Cyclic mu_M exclusions (M <= 64 general, M <= 128 const-CR) and Depth-3 4-fiber tower.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import itertools
 
 N = 2**30

@@ -27,6 +27,12 @@ exists by counting.
 All arithmetic is exact.  Checks are explicit calls, so they also run under
 `python3 -O`.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as Fr
 from itertools import combinations
 

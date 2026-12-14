@@ -44,9 +44,8 @@ randomness, which the proximity relation ignores). The vector-payload mirror of
 vectorised STIR chain: `S = F` (post-first-block / inter-block), `S = F × F` (post-final). -/
 noncomputable def stirVOStmtRel (S : Type) (φ : ι ↪ F) (deg : ℕ) (δ : ℝ≥0) :
     Set ((S × ∀ i, VOStmt ι F i) × Unit) :=
-  fun ⟨⟨_, oracle⟩, _⟩ =>
-    Code.relDistFromCode (unpackFiniteFunction ι (oracle ())) (ReedSolomon.code φ deg)
-      ≤ (δ : ENNReal)
+  {x | Code.relDistFromCode (unpackFiniteFunction ι (x.1.2 ())) (ReedSolomon.code φ deg)
+    ≤ (δ : ENNReal)}
 
 /-! ### Per-challenge instances for the vector specs (every challenge payload is a
 `Vector F len`), plus the challenge oracle-spec instances in the *pinned*

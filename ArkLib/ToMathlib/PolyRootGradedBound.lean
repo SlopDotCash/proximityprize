@@ -77,7 +77,7 @@ theorem natDegree_le_of_eval_monic_graded {A : Type*} [CommRing A] [IsDomain A]
     rw [← Polynomial.eval_eq_sum_range]
     exact hroot
   have hcoeff0 : ∑ c ∈ Finset.range (d + 1), (P.coeff c * g ^ c).coeff (m * d) = 0 := by
-    rw [← Polynomial.finset_sum_coeff, h0, Polynomial.coeff_zero]
+    rw [← Polynomial.finsetSum_coeff, h0, Polynomial.coeff_zero]
   have hzero : ∀ c ∈ Finset.range d, (P.coeff c * g ^ c).coeff (m * d) = 0 := by
     intro c hc
     rw [Finset.mem_range] at hc
@@ -118,8 +118,8 @@ theorem polySwap_coeff_coeff (g : R[X][Y]) (n i : ℕ) :
     ((polySwap g).coeff n).coeff i = (g.coeff i).coeff n := by
   classical
   rw [polySwap, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_eq_sum, Polynomial.sum_def]
-  rw [Polynomial.finset_sum_coeff]
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   have hterm : ∀ j ∈ g.support,
       (((Polynomial.mapRingHom (Polynomial.C : R →+* R[X])) (g.coeff j) *
         Polynomial.C Polynomial.X ^ j).coeff n).coeff i

@@ -227,11 +227,16 @@ def census(n, tmin, maxdim=13, verbose=True):
 
 
 if __name__ == "__main__":
-    n = int(sys.argv[1])
-    tmin = int(sys.argv[2])
-    maxdim = int(sys.argv[3]) if len(sys.argv) > 3 else 13
-    if len(sys.argv) > 5:
-        NPROC, PID = int(sys.argv[4]), int(sys.argv[5])
+    if len(sys.argv) not in (3, 4, 6):
+        sys.exit("usage: twofull_lattice6.py n tmin [maxdim [nproc pid]]")
+    try:
+        n = int(sys.argv[1])
+        tmin = int(sys.argv[2])
+        maxdim = int(sys.argv[3]) if len(sys.argv) > 3 else 13
+        if len(sys.argv) > 5:
+            NPROC, PID = int(sys.argv[4]), int(sys.argv[5])
+    except ValueError:
+        sys.exit("usage: twofull_lattice6.py n tmin [maxdim [nproc pid]]")
     found, st = census(n, tmin, maxdim)
     bym = {}
     for key, (m, c) in found.items():

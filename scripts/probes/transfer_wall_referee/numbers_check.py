@@ -1,4 +1,9 @@
 """Referee re-computation of the numerical claims of the three reports (exact where possible)."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import lgamma, log, log2, comb, ceil, floor, exp
 from fractions import Fraction
 

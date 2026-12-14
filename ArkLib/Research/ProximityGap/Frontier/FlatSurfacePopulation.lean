@@ -81,6 +81,7 @@ private theorem raw_head_chart (A B : K[X]) :
   simp [rawHead, Bivariate.swap_Y, Bivariate.swap_C, Polynomial.map_map]
   exact mul_comm _ _
 
+set_option maxHeartbeats 1000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Descent from the generic affine section to every original scalar fiber. -/
 theorem selected_on_head (f : Surface K) (hi : Irreducible f) (hb : 0 < f.natDegree)
@@ -103,7 +104,8 @@ theorem selected_on_head (f : Surface K) (hi : Irreducible f) (hb : 0 < f.natDeg
       (A.map ((algebraMap (RatFunc K) L).comp RatFunc.C) +
         C (algebraMap (RatFunc K) L RatFunc.X) * B.map ((algebraMap (RatFunc K) L).comp RatFunc.C)).eval
           (AdjoinRoot.of g RatFunc.X) := by
-    change AdjoinRoot.of g (algebraMap (RatFunc K)[X] _ ((mapRingHom _) (Bivariate.swap _))) = _
+    change AdjoinRoot.of g (algebraMap (RatFunc K)[X] (RatFunc (RatFunc K))
+      ((mapRingHom (algebraMap K[X] (RatFunc K))) (Bivariate.swap (rawHead A B)))) = _
     rw [raw_head_chart, map_add, map_mul, map_add, map_mul]
     simp only [eval_add, eval_mul]
     have hh (P : K[X]) :
@@ -116,7 +118,8 @@ theorem selected_on_head (f : Surface K) (hi : Irreducible f) (hb : 0 < f.natDeg
           rfl
         · change (AdjoinRoot.of g) RatFunc.X = Polynomial.eval₂ _ _ Polynomial.X
           rw [eval₂_X]
-      change ((AdjoinRoot.of g).comp _) _ = _
+      change ((AdjoinRoot.of g).comp
+        (algebraMap (RatFunc K)[X] (RatFunc (RatFunc K)))) (P.map RatFunc.C) = _
       rw [Hφ, coe_eval₂RingHom, eval₂_map, eval_map]
     rw [hh A, hh B, RatFunc.algebraMap_C]
     change _ = _ + (Polynomial.C _ : L[X]).eval _ * _

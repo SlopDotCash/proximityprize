@@ -1,3 +1,9 @@
+
+import sys as _sys
+
+if len(_sys.argv) < 4:
+    _sys.exit("usage: fo_mca_big.py LOGB DEN MS")
+
 import sys
 from fo_mca_opt import *
 logB = int(sys.argv[1]); B = 2.0**logB

@@ -11,7 +11,13 @@ exactly.  It then lists X(b) = {x in mu_32 : x - b lies in the coset of the S-un
 containing the test points}, i.e. the x with  x pi - zeta^k conj(pi)  an S-unit (norm +-2^e).
 usage: python3 explore_pi.py
 """
-import json
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: explore_pi.py")
+
+import json, os
 from fractions import Fraction
 from check_modq import exact_elements, norm, den_lcm, roots_mod, N_, H
 
@@ -87,7 +93,7 @@ def is_two_power(x):
     return v & (v - 1) == 0
 
 def main():
-    cfgs = json.load(open('sel544.json'))
+    cfgs = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sel544.json')))
     for S1, S2, S3 in cfgs:
         b, g, lam, mu = exact_elements(S1, S2, S3)
         print(f"config {S1} {S2} {S3}")

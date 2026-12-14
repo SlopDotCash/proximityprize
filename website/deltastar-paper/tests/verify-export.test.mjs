@@ -90,6 +90,27 @@ test("verify-export accepts symlinks that stay inside the repository and _next",
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
+test("verify-export rejects an external _next asset with a local namesake", (t) => {
+  const result = fixture(t, {
+    blobPath: "docs/plain.md",
+    asset: "https://evil.example/_next/static/chunk.js",
+  });
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /External exported asset/);
+});
+
+test("verify-export resolves the served asset origin and pathname", (t) => {
+  for (const asset of ["//evil.example/_next/static/chunk.js", "  https://evil.example/_next/static/chunk.js",
+                       "/other?path=/_next/static/chunk.js", "/other/_next/static/chunk.js"]) {
+    const result = fixture(t, { blobPath: "docs/plain.md", asset });
+    assert.notEqual(result.status, 0, asset);
+    assert.match(result.stderr, /(External|Missing) exported asset/);
+  }
+  const result = fixture(t, { blobPath: "docs/plain.md",
+    asset: "https://proximityprize.pages.dev/_next/static/chunk.js" });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
 test("verify-export rejects an empty research records list", (t) => {
   const result = fixture(t, { blobPath: "docs/plain.md", records: [] });
   assert.notEqual(result.status, 0, result.stdout + result.stderr);

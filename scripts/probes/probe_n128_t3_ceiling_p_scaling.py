@@ -57,6 +57,11 @@ about ``t >= 4``, not a global-maximum statement, not the production regime
 or is not attained at primes beyond ``7000000``.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_n128_t3_ceiling_p_scaling.py")
+
 import hashlib
 from itertools import combinations
 from math import isqrt

@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Bound fixed projective locator families on the named order-64 and order-128 grids."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_projective_locator_information.py")
+
+
 from collections import Counter, deque
 from itertools import combinations
 from math import comb, prod

@@ -3,6 +3,12 @@
 See pinned-incidence.md. The same rank formulas are used before and after
 this improvement. The previous charge fails on every profile tested here.
 """
+
+if __name__ == "__main__":
+    import argparse
+
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from functools import lru_cache
 
 if __package__:

@@ -146,7 +146,7 @@ theorem rootMultiplicity_le_support_card_sub_one {f : (ZMod p)[X]} (hf : f ≠ 0
     · obtain ⟨e, he⟩ := Finset.card_eq_one.mp hcard
       have hf_eq : f = Polynomial.monomial e (f.coeff e) := by
         ext k
-        rw [Polynomial.coeff_monomial]
+        rw [Polynomial.coeff_monomial_apply]
         by_cases hk : e = k
         · subst hk; simp
         · simp only [hk, ↓reduceIte]
@@ -170,13 +170,13 @@ theorem rootMultiplicity_le_support_card_sub_one {f : (ZMod p)[X]} (hf : f ≠ 0
         · rw [Finset.sum_eq_single (k + e₀)]
           · rw [Nat.add_sub_cancel, Polynomial.coeff_monomial_same]
           · intro e he hne_e
-            rw [Polynomial.coeff_monomial]
+            rw [Polynomial.coeff_monomial_apply]
             have := he₀_le e he
             simp [show e - e₀ ≠ k by omega]
           · intro h; exact absurd hk h
         · rw [Polynomial.notMem_support_iff.mp hk]
           refine Finset.sum_eq_zero fun e he => ?_
-          rw [Polynomial.coeff_monomial]
+          rw [Polynomial.coeff_monomial_apply]
           have := he₀_le e he
           have hneq : e - e₀ ≠ k := fun heq => hk (by rwa [show k + e₀ = e by omega])
           simp [hneq]

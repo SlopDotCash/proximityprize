@@ -52,6 +52,13 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> set[str]:
     """Load the known bibliography keys."""
 
     if references_json.exists():
+        if not references_json.is_file():
+            # A FIFO/device squatting on the generated path would block
+            # read_text forever; refuse like a malformed export instead
+            # of hanging (or silently falling back to the .bib).
+            raise ValueError(
+                f"{references_json} is not a regular file; "
+                "regenerate it with sync_from_bib.py")
         payload = json.loads(references_json.read_text(encoding="utf-8"))
         entries = payload.get("entries") if isinstance(payload, dict) else None
         if not isinstance(entries, dict):
@@ -73,6 +80,12 @@ def load_cited_keys(citations_json: Path) -> set[str]:
 
     if not citations_json.exists():
         return set()
+    if not citations_json.is_file():
+        # As above: a FIFO would hang read_text, and treating it as
+        # absent would report every cited key as uncited.
+        raise ValueError(
+            f"{citations_json} is not a regular file; "
+            "regenerate it with extract_lean_citations.py")
     payload = json.loads(citations_json.read_text(encoding="utf-8"))
     keys = payload.get("keys") if isinstance(payload, dict) else None
     if not isinstance(keys, dict):
@@ -445,53 +458,482 @@ def has_required_heading(text: str, heading: str) -> bool:
     return False
 
 
+def _is_flow_prefix_token(token: str) -> bool:
+    """Whether *token* is a well-formed anchor/tag before a flow value.
+
+    A bare ``&`` (anchor without a name) and an unclosed verbatim tag
+    (``!<x``) start with the right character but are not valid YAML
+    prefixes, so checking only the first character let ``[& [1]]`` and
+    ``[!<x [1]]`` lint clean.  ``!`` alone (the non-specific tag), a
+    closed ``!<...>``, local/handle tags with a suffix, and ``&name``
+    anchors stay valid.
+    """
+    if token.startswith("&"):
+        return len(token) > 1 and not any(c in ",[]{}" for c in token[1:])
+    if token == "!":
+        return True
+    if token.startswith("!<"):
+        return token.endswith(">") and len(token) > 3
+    if token.startswith("!"):
+        # Local tag (!foo) or handle tag (!!str, !h!suffix); a handle
+        # with no suffix (!!, !h!) is not a complete tag property.
+        return re.fullmatch(r"!(?:!|[A-Za-z0-9_-]+!)?[^\s,\[\]{}!][^\s,\[\]{}!]*", token) is not None
+    return False
+
+
+class _FlowCollection:
+    """Track delimiters, quotes and mapping colons across YAML flow lines.
+
+    A comma begins another item, so two items need one between them
+    (`[{a: 1} {b: 2}]` and `["a" "b"]` are not two items) and an entry
+    may not be empty (`[a,, b]`), though a trailing comma may. A segment
+    may contain one mapping colon (`{title: Foo}`), but not two
+    (`{title: Foo: Bar}`), and a flow mapping may not repeat a key
+    (`{title: Foo, title: Bar}`), matching the duplicate-key error
+    block frontmatter already gets. Consume the original
+    text so a # inside a quoted item cannot hide the closing bracket or
+    the rest of the mapping.
+    """
+
+    def __init__(self, first_line: int) -> None:
+        self.first_line = first_line
+        self.stack: list[str] = []
+        self.quote: str | None = None
+        self.segment = ""
+        self.mapping_colon = False
+        # A closed nested collection or quoted scalar is a complete
+        # value: only a comma, a closer, or a mapping colon may follow.
+        self.after_value = False
+        # No item has started since the last opener or comma, so a
+        # comma here would leave an empty entry.
+        self.item_start = True
+        # Scalar keys seen per open collection, parallel to ``stack``;
+        # only ``{`` frames collect, so ``[a: 1, a: 2]`` (a sequence of
+        # one-pair mappings) and nested mappings stay independent.
+        self.keys: list[set[str]] = []
+        self.quoted_key: str | None = None
+        self.quote_text = ""
+
+    def _flow_key(self) -> str | None:
+        """Normalized scalar key in the current segment, or None.
+
+        A closed nested collection as key (``{[a]: 1}``) leaves no
+        scalar text to compare, so it is skipped rather than read as
+        the empty (null) key ``{ : 1}`` spells. Quoted and plain
+        spellings of one key (``{"a": 1, a: 2}``) normalize alike, as
+        do explicit-key, anchor, and tag prefixes (``{? a: 1}``).
+        """
+        segment = self.segment.strip()
+        if self.quoted_key is not None and segment.endswith(("'", '"')):
+            return self.quoted_key
+        # Remove properties without folding spaces inside a plain key.
+        while segment and (segment[0] in "&!" or segment == "?" or
+                           (segment.startswith("?") and segment[1].isspace())):
+            parts = segment.split(None, 1)
+            segment = parts[1] if len(parts) > 1 else ""
+        if not segment and self.after_value:
+            return None
+        return segment
+
+    def _record_key(self) -> str | None:
+        """Record the segment as a key of the innermost ``{``, if any."""
+        if not self.stack or self.stack[-1] != "{":
+            return None
+        key = self._flow_key()
+        if key is None:
+            return None
+        if key in self.keys[-1]:
+            return f"Duplicate YAML flow mapping key {key!r}"
+        self.keys[-1].add(key)
+        return None
+
+    def scan(self, text: str) -> str | None:
+        """Read one line and return the first lint error, if any."""
+        malformed = "Malformed YAML flow collection"
+        if self.quote is not None:
+            # Preserve the physical break until scalar decoding, including
+            # escaped breaks which contribute no space.
+            self.quote_text += "\n"
+        if self.quote is None and text.strip() in ("---", "..."):
+            return malformed
+        index = 0
+        while index < len(text):
+            char = text[index]
+            following = text[index + 1 : index + 2]
+            if self.quote is not None:
+                if self.quote == '"' and char == "\\":
+                    self.quote_text += char + following
+                    index += 2
+                    continue
+                if char == self.quote:
+                    if char == "'" and following == "'":
+                        self.quote_text += "''"
+                        index += 2
+                        continue
+                    self.quoted_key = _unquote_yaml_scalar(char + self.quote_text + char)
+                    self.quote = None
+                    self.after_value = True
+                    self.item_start = False
+                else:
+                    self.quote_text += char
+                index += 1
+                continue
+            if char == "#" and (index == 0 or text[index - 1] in " \t[{,"):
+                break
+            if self.after_value and char not in " \t,]}:":
+                return malformed
+            if (
+                char in ("@", "`")
+                and (not self.segment or self.segment[-1].isspace())
+                and all(token == "?" or _is_flow_prefix_token(token)
+                        for token in self.segment.split())
+            ):
+                return f"Unquoted YAML scalar starts with reserved indicator {char!r}"
+            if char in "'\"":
+                prefix = self.segment.split()
+                # A broken property before a quoted item must fail just
+                # as it would before a nested collection. A quote inside
+                # a plain scalar, as in It's, remains ordinary text.
+                for token in prefix:
+                    if token == "?":
+                        continue
+                    if token[:1] not in "&!":
+                        break
+                    if not _is_flow_prefix_token(token):
+                        return malformed
+                else:
+                    self.quote = char
+                    self.quote_text = ""
+                    self.quoted_key = None
+                    self.segment += char
+                    self.item_start = False
+                    index += 1
+                    continue
+            if char in "[{,]}":
+                if char in "[{" and any(
+                    token != "?" and not _is_flow_prefix_token(token)
+                    for token in self.segment.split()
+                ):
+                    # A plain scalar cannot run into a collection
+                    # (`[a [b]]`); anchors, tags, and an explicit-key
+                    # marker may precede one.
+                    return malformed
+                if char == "," and self.item_start:
+                    return malformed
+                if char in ",]}" and not self.mapping_colon and not self.item_start:
+                    # A key with no value (`{a, a}`) ends at the comma
+                    # or closer; after a colon the segment is a value.
+                    duplicate = self._record_key()
+                    if duplicate:
+                        return duplicate
+                self.segment = ""
+                self.mapping_colon = False
+                self.quoted_key = None
+                if char in "[{":
+                    self.stack.append(char)
+                    self.keys.append(set())
+                    self.item_start = True
+                elif char == ",":
+                    self.after_value = False
+                    self.item_start = True
+                elif char in "]}":
+                    if not self.stack or self.stack.pop() != ("[" if char == "]" else "{"):
+                        return malformed
+                    self.keys.pop()
+                    if not self.stack:
+                        rest = text[index + 1 :].strip()
+                        return malformed if rest and not rest.startswith("#") else None
+                    self.after_value = True
+                    self.item_start = False
+            elif char == ":" and (
+                following in (" ", "\t", "", ",", "}", "]", "{", "[")
+                or self.segment.strip() in ('"', "'")
+            ):
+                # JSON-style quoted keys also allow an adjacent value
+                # (`{"title":"x"}`). URLs, times and Foo:Bar are plain text.
+                if self.mapping_colon:
+                    return "Unquoted YAML scalar with ': ' or trailing ':'"
+                duplicate = self._record_key()
+                if duplicate:
+                    return duplicate
+                self.mapping_colon = True
+                self.segment = ""
+                self.quoted_key = None
+                self.after_value = False
+                self.item_start = False
+            else:
+                self.segment += char
+                if char not in " \t":
+                    self.item_start = False
+                    if char == ":":
+                        # A colon after a closed key whose value is
+                        # glued to it (`{[a]:1}`) is still a mapping
+                        # colon, not a missing comma.
+                        self.after_value = False
+            index += 1
+        return None
+
+
+def _yaml_tab_outside_quotes(
+    line: str,
+    quote: str | None,
+    flow: _FlowCollection | None,
+    plain: bool,
+) -> bool:
+    """Find tabs that PyYAML rejects as token separators.
+
+    A quote can start a scalar after a key, item marker or property, but
+    never partway through a plain scalar, even after a space. A comment
+    can start after a complete token or a space, not in a URL fragment.
+    """
+    in_flow = flow is not None
+    if flow is not None:
+        # A plain item may continue on a new line. A property on its
+        # own still permits a quoted item on the following line.
+        plain = not flow.after_value and any(
+            token != "?" and not _is_flow_prefix_token(token)
+            for token in flow.segment.split()
+        )
+    index = 0
+    while index < len(line):
+        if quote is not None:
+            closing = _quote_close_index(line, quote, index)
+            if closing == -1:
+                return False
+            index = closing + 1
+            quote = None
+            plain = False
+            continue
+        char = line[index]
+        following = line[index + 1 : index + 2]
+        if char == "\t":
+            return True
+        if char == "#" and (not plain or index == 0 or line[index - 1] == " "):
+            return False
+        if in_flow and char in "[],{}":
+            plain = False
+        elif char == ":" and (following == " " or (in_flow and not plain)):
+            plain = False
+        elif not plain and char != " ":
+            if char in "\"'":
+                quote = char
+            elif char in "[{":
+                in_flow = True
+            elif char in "&!":
+                # Skip the tag or anchor, stopping before any separator.
+                while index + 1 < len(line) and not line[index + 1].isspace():
+                    index += 1
+            elif char not in "-?" or following != " ":
+                plain = True
+        index += 1
+    return False
+
+
+def _block_content_indent(
+    lines: list[str], index: int, parent: int, indicators: str
+) -> int:
+    """Find the first column where a tab is literal block-scalar content."""
+    for char in indicators:
+        if char.isdigit():
+            return parent + int(char)
+    # Without an explicit width, the first nonempty line fixes the indent.
+    # Only spaces count here, since a tab can itself start the content.
+    minimum = parent + 1
+    while index < len(lines):
+        line = lines[index]
+        text = line.lstrip(" ")
+        minimum = max(minimum, len(line) - len(text))
+        if text:
+            break
+        index += 1
+    return minimum
+
+
 def lint_plain_yaml_scalars(path: Path, lines: list[str]) -> list[str]:
     """Catch plain scalar values that are likely invalid YAML."""
 
     errors: list[str] = []
     quote: str | None = None
+    block_indent: int | None = None
+    pending_indent: int | None = None
+    plain_indent: int | None = None
+    flow: _FlowCollection | None = None
+    tab_error: str | None = None
+
+    def scan_flow(text: str, number: int) -> None:
+        nonlocal flow
+        if flow is None:
+            flow = _FlowCollection(number)
+        error = flow.scan(text)
+        # A tab after a second mapping colon triggers both checks. Keep
+        # scanning to update the nesting state, but report the line once.
+        if error and not tab_error:
+            errors.append(f"{error} in {path.relative_to(REPO_ROOT)}:{number}")
+        if error or not flow.stack:
+            flow = None
+
+    def reserved_error(scalar: str, number: int) -> bool:
+        # ``@`` and backtick are YAML reserved indicators: a plain
+        # scalar may not start with either (``title: @foo`` is a scanner
+        # error, not the string "@foo"), though both are ordinary text
+        # later in a scalar (``a@b``) or inside quotes.
+        if scalar[:1] not in ("@", "`"):
+            return False
+        rel_path = path.relative_to(REPO_ROOT)
+        errors.append(
+            f"Unquoted YAML scalar starts with reserved indicator "
+            f"{scalar[0]!r} in {rel_path}:{number}"
+        )
+        return True
+
     for line_number, line in enumerate(lines, 1):
+        text = line.lstrip(" ")
+        indent = len(line) - len(text)
+        if block_indent is not None:
+            if not text or indent >= block_indent:
+                continue
+            block_indent = None
+        tab_error = None
+        if "\t" in line:
+            active_quote = flow.quote if flow is not None else quote
+            plain = plain_indent is not None and indent > plain_indent
+            if text.startswith("\t") and active_quote is None:
+                tab_error = "Tab indentation"
+            elif _yaml_tab_outside_quotes(line, active_quote, flow, plain):
+                tab_error = "Tab character"
+            if tab_error:
+                rel_path = path.relative_to(REPO_ROOT)
+                errors.append(f"{tab_error} in YAML in {rel_path}:{line_number}")
         if quote is not None:
             # Continuation of a multi-line quoted scalar: scalar
             # content, not a plain scalar field, however it reads.
             if _quote_close_index(line, quote, 0) != -1:
                 quote = None
             continue
+        if flow is not None:
+            scan_flow(line, line_number)
+            continue
         stripped = line.strip()
-        if (
-            not stripped
-            or stripped == "---"
-            or stripped.startswith("#")
-            or line.startswith(" ")
-            or line.startswith("-")
-        ):
+        if not stripped or stripped.startswith("#"):
             # A YAML comment line is not a field, however many colons its
-            # prose carries ("# note: see: this").
+            # prose carries ("# note: see: this"). Blank/comment lines do
+            # not end a plain scalar either: an indented continuation may
+            # still follow them.
+            continue
+        # A block header on its own line is relative to its key or dash.
+        parent_indent, pending_indent = pending_indent, None
+        if stripped == "---":
+            plain_indent = None
+            continue
+        if plain_indent is not None:
+            if indent > plain_indent:
+                # A line indented past a plain scalar's key folds into
+                # that scalar, so a field-shaped continuation
+                # ("title: Foo" then "  bar: baz") is the same
+                # "mapping values are not allowed here" error as the
+                # one-line spelling, not a nested field. A sibling key
+                # at the key's own indent (including one aligned under
+                # a sequence item's first key) ends the scalar instead.
+                continuation = strip_yaml_comment(stripped)
+                if not tab_error and (": " in continuation or continuation.endswith(":")):
+                    rel_path = path.relative_to(REPO_ROOT)
+                    errors.append(
+                        f"Unquoted YAML scalar with ': ' or trailing ':' "
+                        f"in {rel_path}:{line_number}"
+                    )
+                continue
+            plain_indent = None
+        # A nested mapping field or a sequence item's mapping field is
+        # still a plain scalar field: `  title: Foo: Bar` and
+        # `- name: Foo: Bar` are the same invalid YAML as the top-level
+        # spelling, so strip sequence markers instead of skipping every
+        # indented or dash-led line (which also hid block-scalar state).
+        content = stripped
+        item_indent = indent
+        while content == "-" or content.startswith(("- ", "-\t")):
+            item_indent = indent + len(stripped) - len(content)
+            content = content[1:].lstrip(" \t")
+        if not content or content.startswith("#"):
+            pending_indent = item_indent
+            continue
+        # A sequence item may itself be an anchored or tagged collection.
+        flow_text = re.sub(r"^(?:[&!]\S+(?:\s+|$))+", "", content)
+        if flow_text.startswith(("[", "{")):
+            scan_flow(flow_text, line_number)
+            continue
+        quote = _open_quote(flow_text)
+        if quote is not None:
+            # A quoted list item may wrap across several lines, just
+            # like a quoted field value.
+            continue
+        if block := _BLOCK_HEADER.fullmatch(flow_text):
+            if content == stripped and parent_indent is not None:
+                item_indent = parent_indent
+            block_indent = _block_content_indent(lines, line_number, item_indent, block[2])
             continue
         # Split like the frontmatter parser: a quoted key may itself
         # contain ': ' (`"a: b": "c: d"`), and splitting on the first
         # colon read the value as `b": "c: d` and flagged a quoted field.
-        split = _split_yaml_field(line)
+        split = _split_yaml_field(content)
         if split is None:
+            # Plain sequence items and values starting on their own
+            # line can also fold over subsequent lines. Only their first
+            # token can start with a reserved indicator.
+            scalar = re.sub(r"^\?\s+", "", flow_text)
+            scalar = re.sub(r"^(?:[&!]\S+\s+)+", "", scalar)
+            scalar = strip_yaml_comment(scalar).strip()
+            if scalar and not is_quoted_yaml_scalar(scalar):
+                reserved_error(scalar, line_number)
+                plain_indent = indent if content != stripped else max(0, indent - 1)
             continue
         key, value = split
+        # A quoted key is unquoted by the split, so only a plain key
+        # (after any explicit-key marker or anchor/tag) can start with
+        # a reserved indicator. Report it without skipping the value
+        # handling below, which owns block-scalar and quote state.
+        if content[:1] not in ("'", '"'):
+            plain_key = re.sub(r"^\?\s+", "", key.strip())
+            plain_key = re.sub(r"^(?:[&!]\S+\s+)+", "", plain_key)
+            reserved_error(plain_key, line_number)
+        # Anchors and tags may precede either a scalar or a nested
+        # mapping. On their own they do not start a plain scalar.
+        value = re.sub(r"^(?:[&!]\S+(?:\s+|$))+", "", value.strip())
+        key_indent = indent + len(stripped) - len(content)
+        if block := _BLOCK_HEADER.fullmatch(value):
+            # Content must out-indent the key itself, which for a
+            # sequence item (`- notes: |`) sits past the dash, so a
+            # sibling key aligned under it ends the block.
+            block_indent = _block_content_indent(lines, line_number, key_indent, block[2])
+            continue
         quote = _open_quote(value)
         if quote is not None:
             continue
-        value = strip_yaml_comment(value)
-        # A flow collection (``committed_artifacts: ["notes: draft.pdf"]``)
-        # is not a plain scalar: ': ' inside its quoted items or nested
-        # mapping is valid YAML, not an unquoted-scalar error.
-        if (
-            not key.strip()
-            or not value
-            or is_quoted_yaml_scalar(value)
-            or value[:1] in "[{"
-        ):
+        if value.startswith(("[", "{")):
+            scan_flow(value, line_number)
             continue
-        if ": " in value:
+        value = strip_yaml_comment(value)
+        if not value:
+            pending_indent = key_indent
+            continue
+        if not key.strip() or is_quoted_yaml_scalar(value):
+            continue
+        plain_indent = key_indent
+        if reserved_error(value, line_number):
+            continue
+        # A plain scalar cannot end in ':' or contain a colon followed
+        # by whitespace. Foo:Bar, URLs and times remain plain scalars.
+        # A colon followed by a tab is already reported as a tab error.
+        if not tab_error and (": " in value or value.endswith(":")):
             rel_path = path.relative_to(REPO_ROOT)
-            errors.append(f"Unquoted YAML scalar with ': ' in {rel_path}:{line_number}")
+            errors.append(
+                f"Unquoted YAML scalar with ': ' or trailing ':' "
+                f"in {rel_path}:{line_number}"
+            )
+    if flow is not None:
+        rel_path = path.relative_to(REPO_ROOT)
+        errors.append(
+            f"Malformed YAML flow collection in {rel_path}:{flow.first_line}"
+        )
     return errors
 
 
@@ -654,6 +1096,9 @@ def without_fenced_blocks(text: str) -> str:
             if html_block == "" and not line.strip():
                 html_block = None
                 visible.append(line)
+            elif html_block in {"?>", "]]>", ">"}:
+                if html_block in line:
+                    html_block = None
             elif html_block and f"</{html_block}>" in line.lower():
                 html_block = None
             continue
@@ -673,6 +1118,23 @@ def without_fenced_blocks(text: str) -> str:
                     "script", "pre", "style", "textarea"} else ""
                 if html_block and f"</{html_block}>" in line.lower():
                     html_block = None
+                continue
+            raw_start = re.match(r" {0,3}(<\?|<!\[CDATA\[|<![A-Z])", line)
+            if raw_start:
+                html_block = {"<?": "?>", "<![CDATA[": "]]>"}.get(
+                    raw_start.group(1), ">")
+                if html_block in line[raw_start.end():]:
+                    html_block = None
+                continue
+            previous_line = lines[line_index - 1] if line_index else ""
+            if (was_blank or re.match(
+                    r" {0,3}(?:#{1,6}(?:[ \t]|$)|(?:[-*_][ \t]*){3,}$)",
+                    previous_line)) and re.fullmatch(
+                    r" {0,3}(?:</[A-Za-z][A-Za-z0-9-]*[ \t]*>"
+                    r"|<[A-Za-z][A-Za-z0-9-]*"
+                    r"(?:[ \t]+(?:[^<>\"']|\"[^\"]*\"|'[^']*')*?)?/?>)[ \t]*",
+                    line):
+                html_block = ""
                 continue
         if fence is None and code_span_run:
             # Inside a code span opened on an earlier line: a `<!--`

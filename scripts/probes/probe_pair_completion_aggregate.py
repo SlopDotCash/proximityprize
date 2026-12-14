@@ -13,6 +13,12 @@ statements are compiled out by `python -O` / `-OO`, so a broken guard would
 otherwise print a negative slack with exit 0.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 from fractions import Fraction as Q
 
 

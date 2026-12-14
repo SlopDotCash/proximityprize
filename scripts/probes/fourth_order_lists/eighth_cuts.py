@@ -4,6 +4,12 @@ The last support uses Newton sums by residue for moments and quotient loss.
 Run with assertions enabled. The direct small controls are included.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: eighth_cuts.py")
+
+
 import itertools
 from fractions import Fraction as F
 from functools import cache

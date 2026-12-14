@@ -110,7 +110,7 @@ theorem eval_coeff_natDegree_le {R : F[X][X][Y]} {w : F[X][Y]} {DZ b : ℕ}
     (hR : ∀ j i, ((R.coeff j).coeff i).natDegree ≤ DZ)
     (hw : ∀ i, (w.coeff i).natDegree ≤ b) (i : ℕ) :
     ((R.eval w).coeff i).natDegree ≤ DZ + R.natDegree * b := by
-  rw [Polynomial.eval_eq_sum_range, Polynomial.finset_sum_coeff]
+  rw [Polynomial.eval_eq_sum_range, Polynomial.finsetSum_coeff]
   refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun j hj => ?_
   have h1 := coeff_mul_natDegree_le (hR j) (coeff_pow_natDegree_le hw j) i
   have hjle : j ≤ R.natDegree := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)

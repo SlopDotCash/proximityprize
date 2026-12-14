@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-DIRECTORIES = {".codex", ".github", "ArkLib", "docs", "external", "scripts", "website"}
+DIRECTORIES = {".codex", ".github", "ArkLib", "docbuild", "docs", "external", "scripts", "website"}
 FILES = {".gitattributes", ".gitignore", ".gitmodules", "AGENTS.md", "CLAUDE.md",
          "AUTHORS", "PROGRESS.md", "ArkLib.lean", "CONTRIBUTING.md", "LICENSE", "LICENSE-MIT",
          "README.md", "lake-manifest.json", "lakefile.toml", "lean-toolchain"}

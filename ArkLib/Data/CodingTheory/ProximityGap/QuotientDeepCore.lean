@@ -48,7 +48,7 @@ theorem farness_card_le {m : ℕ} (D : Finset F) (w : F)
   set P : F[X] := c * (X ^ m - C w) - 1 with hP
   have hXmne : (X ^ m - C w : F[X]) ≠ 0 := by
     intro h0
-    have hdeg := natDegree_X_pow_sub_C (n := m) (r := w)
+    have hdeg := natDegree_X_pow_sub_C (n := m) (a := w)
     rw [h0] at hdeg
     simp only [natDegree_zero] at hdeg
     omega
@@ -134,7 +134,7 @@ theorem quotient_natDegree_le {p q : F[X]} {w : F} {m r : ℕ}
   · simp [h0]
   have hXmne : (X ^ m - C w : F[X]) ≠ 0 := by
     intro hz
-    have hdeg := natDegree_X_pow_sub_C (n := m) (r := w)
+    have hdeg := natDegree_X_pow_sub_C (n := m) (a := w)
     rw [hz] at hdeg
     simp only [natDegree_zero] at hdeg
     omega

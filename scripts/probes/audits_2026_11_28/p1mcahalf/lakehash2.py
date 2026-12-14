@@ -22,9 +22,21 @@ def mixB(h, k):
 def mixC(h1, h2):
     h2 = (h2 - h1) & MASK; h2 ^= (h1 << 8) & MASK; return h2
 targets = {'FirstPrimeSepticCores.lean': 0xe50b090024318752, 'ApolarHalfBreakpoint.lean': 0x4ce4b82173996cdc}
+# Refuse a run that hashes nothing (no file exited 0 silently),
+# a missing/unreadable file (tracebacked in open()), and a file
+# with no known target hash (tracebacked formatting target None).
+if len(sys.argv) < 2:
+    sys.exit("usage: lakehash2.py FILE [FILE ...]")
 for f in sys.argv[1:]:
-    raw = open(f,'rb').read(); b = raw.replace(b'\r\n', b'\n')
     name = f.split('/')[-1]; t = targets.get(name)
+    if t is None:
+        sys.exit(f"no target hash for {name}: expected one of {sorted(targets)}")
+    try:
+        with open(f, 'rb') as _source:
+            raw = _source.read()
+    except OSError as _error:
+        sys.exit(f"cannot read {f}: {_error}")
+    b = raw.replace(b'\r\n', b'\n')
     cands = {}
     for seed in (11, 7, 0, 1723):
         s = murmur(b, seed)

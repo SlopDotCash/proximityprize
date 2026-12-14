@@ -21,6 +21,7 @@ private theorem weight_union_le (A B : Finset ℕ) : weight (A∪B) ≤ weight A
   have hz : 0 ≤ weight (A∩B) := Finset.sum_nonneg fun p _ => Real.log_natCast_nonneg p
   linarith
 
+set_option maxRecDepth 4096 in
 /-- Combine the three exceptional masses. The parameter q is the reciprocal of the
 allowed eighth-moment excess in units of n⁴. -/
 theorem combined_weight (A B C : Finset ℕ) {q : ℝ} (hq : 0 ≤ q)
@@ -40,6 +41,7 @@ theorem combined_weight (A B C : Finset ℕ) {q : ℝ} (hq : 0 ≤ q)
   have hC' := hC.trans (mul_le_mul_of_nonneg_left h8 (by positivity))
   linarith [weight_union_le A B, weight_union_le (A∪B) C]
 
+set_option maxRecDepth 4096 in
 /-- Full-band cardinality tradeoffs at extra eighth allowances n⁴ and n⁴/200. -/
 theorem band_fractions {P U : Finset ℕ} (hsub : U ⊆ P)
     (hp : ∀ p ∈ P, 2^158 ≤ p ∧ p ≤ 2^159)
@@ -52,6 +54,7 @@ theorem band_fractions {P U : Finset ℕ} (hsub : U ⊆ P)
   · exact_mod_cast (show 470*(U.card:ℝ)<P.card by linarith)
   · exact_mod_cast (show 12*(U.card:ℝ)<5*P.card by linarith)
 
+set_option maxRecDepth 4096 in
 /-- On any short production window, doubling the eighth Wick allowance
 leaves more than 2^103 simultaneous successes. -/
 theorem short_count {P U : Finset ℕ} (hsub : U ⊆ P)

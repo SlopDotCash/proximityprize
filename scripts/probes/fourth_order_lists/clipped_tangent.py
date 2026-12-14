@@ -1,5 +1,11 @@
 """Quarter-rate clipped tangent certificate. Run python3 -B clipped_tangent.py."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: clipped_tangent.py")
+
+
 import json
 from copy import copy
 from fractions import Fraction

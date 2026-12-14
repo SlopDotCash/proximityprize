@@ -1,3 +1,9 @@
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(
+        description="Independent primary-order surplus check for the le8 audit (n=2^30, d=n/8-1)."
+    ).parse_args()
 from math import comb
 n = 2**30; d = n//8 - 1
 def N(w, h):

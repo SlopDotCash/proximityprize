@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Exact upper bounds on the odd part of a nonzero two-locator comparison norm on μ32."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from functools import cache
 from math import isqrt, prod
 

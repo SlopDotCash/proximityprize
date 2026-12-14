@@ -1,5 +1,10 @@
 """Exact eighth-rate checks after separating reducible cubics in final-eighth.md."""
 
+if __name__ == "__main__":
+    import argparse
+
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import ceil
 
 if __package__:

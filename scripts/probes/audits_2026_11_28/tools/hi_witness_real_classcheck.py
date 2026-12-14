@@ -6,6 +6,12 @@ _P1RateQuarterScaleConstruction / _P1RateQuarterCommonFactor* (not from the repo
 Everything that depends on a domain point x only through its residue a = (index mod 16)
 (i.e. through x^m = z^a) is checked on the 16 residues; the counting is done by classes.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: hi_witness_real_classcheck.py")
+
 P = 2**30 * (2**128 + 192) + 1
 N = 2**30; m = 2**26; k = 2**28; r = (m - 1) // 3; d = (m - 2) // 2
 assert 3 * r + 1 == m and 2 * d == m - 2

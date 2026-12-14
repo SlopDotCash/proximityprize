@@ -31,6 +31,11 @@ is deterministic and the assertions are exact.
 
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 
 def require(condition: bool, message: str) -> None:
     """Keep the exact G320 rank certificate active under Python optimization."""

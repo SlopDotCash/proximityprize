@@ -148,7 +148,7 @@ theorem X_pow_card_sub_X_eq_prod :
   have hroots : (X ^ Fintype.card F - X : F[X]).roots = (Finset.univ : Finset F).val :=
     FiniteField.roots_X_pow_card_sub_X F
   have hdeg : (X ^ Fintype.card F - X : F[X]).natDegree = Fintype.card F :=
-    FiniteField.X_pow_card_sub_X_natDegree_eq F hcard
+    Polynomial.natDegree_X_pow_sub_X (R := F) hcard
   have hcardeq : Multiset.card (X ^ Fintype.card F - X : F[X]).roots
       = (X ^ Fintype.card F - X : F[X]).natDegree := by
     rw [hroots, hdeg]; simp

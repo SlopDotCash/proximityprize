@@ -15,6 +15,11 @@ d-values, cost(+-1) = 1, cost(+-2) = 2).  N(D_m) = sum_{c <= m} [u^128 z^c] Q^9 
 Slots.  Each d-field and each parity of #{j < 128} gives one locator value at -1 inside a label
 class r = sum j mod 512 (only even r occur), so K = 2 |D_m| and the gain is g = floor(2^22/K).
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: flat_partial_anchor.py")
 from math import log2
 from itertools import product
 
