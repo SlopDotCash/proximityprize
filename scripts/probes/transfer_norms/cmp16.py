@@ -1,3 +1,9 @@
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: cmp16.py")
+
 # cross-check C enumerator against Python enumerator at n=16
 from common import *
 import sys
