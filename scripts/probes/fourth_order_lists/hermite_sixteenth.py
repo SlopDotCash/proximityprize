@@ -1,5 +1,11 @@
 """Exact checks for hermite-sixteenth.md, including all terminal positive degrees."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: hermite_sixteenth.py")
+
+
 from fractions import Fraction as F
 from functools import cache
 from math import ceil
