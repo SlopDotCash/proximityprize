@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-14 · A mixed graph for the fourth derivative.**
+For every prime at least the BLS scalar prime, all positive widths
+and every injective grid of length $2^{30}$, the [half-rate proof](mca-mixed-graph.md)
+raises the written MCA first-failure floor to **344,347,825**.
+The worst case uses all 58 derivative-index units on one factor.
+The [verifier](../../../scripts/probes/probe_mca_mixed_graph.py)
+checks 15,294 final comparisons and 204 combinations with a survivor.
+The numerical Lean checks rely on written geometric and rank arguments.
+
 **2026-12-13 · Replacing the BLS source approximants.**
 At 520,091,245 errors the [characteristic obstruction](mca-quotient-choice.md)
 survives arbitrary choices of quotient polynomials on all labels.
