@@ -1,5 +1,11 @@
 """Quarter rate with primary multiplicity thirty and stopped quadratic comparisons."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: thirty_quarter.py")
+
+
 from math import ceil
 from types import SimpleNamespace
 
