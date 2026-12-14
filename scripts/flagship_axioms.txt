@@ -33,6 +33,15 @@ ArkLib.Research.ProximityGap.Frontier.WindowEvalCode ProximityGap.WindowPaddedMc
 ArkLib.Research.ProximityGap.Frontier.WindowEvalCode ProximityGap.WindowPaddedMca.evalCode_eighth_le
 ArkLib.Research.ProximityGap.Frontier.WindowEvalCode ProximityGap.WindowPaddedMca.evalCode_eighth_le_192
 
+# Uniform circuit, list and padded obstructions for smooth fields
+ArkLib.Research.ProximityGap.Frontier.SponsorPaddedDeepMca ProximityGap.SponsorPaddedDeepMca.production_density
+ArkLib.Research.ProximityGap.Frontier.CircuitInterior ProximityGap.WindowPaddedMca.half_all_rates_central
+ArkLib.Research.ProximityGap.Frontier.CircuitInterior ProximityGap.WindowPaddedMca.full_all_rates_central
+ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.inverse_of_choose
+ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.inverse_interior
+ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.simultaneous
+ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.simultaneous_full
+
 # Unconditional exceptional-set bound for the signed construction
 ArkLib.Research.ProximityGap.Frontier.PrimeWindowTransfer ArkLib.ProximityGap.Frontier.PrimeWindowTransfer.exception_budget
 

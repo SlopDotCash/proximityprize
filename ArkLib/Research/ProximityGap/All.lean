@@ -251,6 +251,7 @@ import ArkLib.Research.ProximityGap.Frontier.CharZeroStepLawSlackHigh
 import ArkLib.Research.ProximityGap.Frontier.ChartFiberHessian
 import ArkLib.Research.ProximityGap.Frontier.CircuitBudgetRadius
 import ArkLib.Research.ProximityGap.Frontier.CircuitDensity
+import ArkLib.Research.ProximityGap.Frontier.CircuitInterior
 import ArkLib.Research.ProximityGap.Frontier.ClassInjectiveCount
 import ArkLib.Research.ProximityGap.Frontier.ClippedTerminal
 import ArkLib.Research.ProximityGap.Frontier.CliqueDecayPigeonholeVacuous
@@ -733,6 +734,7 @@ import ArkLib.Research.ProximityGap.Frontier.IntrinsicCubicQuotientWindow
 import ArkLib.Research.ProximityGap.Frontier.IntrinsicCubicWindowCount
 import ArkLib.Research.ProximityGap.Frontier.IntrinsicQuarticSectionCap
 import ArkLib.Research.ProximityGap.Frontier.IntrinsicReceivedSections
+import ArkLib.Research.ProximityGap.Frontier.InverseBudget
 import ArkLib.Research.ProximityGap.Frontier.InverseTaylorFlat
 import ArkLib.Research.ProximityGap.Frontier.InverseTaylorNumeratorHeight
 import ArkLib.Research.ProximityGap.Frontier.IsSidonSetProperties

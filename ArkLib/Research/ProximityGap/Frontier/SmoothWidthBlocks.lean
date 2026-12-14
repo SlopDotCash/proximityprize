@@ -13,7 +13,8 @@ namespace ProximityGap.SmoothWidthBlocks
 
 open Finset
 
-private theorem block_pow (a b m : ℕ) :
+/-- Independent choices in disjoint blocks give distinct subsets of the union. -/
+theorem block_pow (a b m : ℕ) :
     (a.choose b) ^ m ≤ (a * m).choose (b * m) := by
   induction m with
   | zero => simp

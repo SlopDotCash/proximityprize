@@ -67,6 +67,67 @@ and the larger sponsor fields exceed this range. The signed calculation below st
 controls its specific resultants, and the analytic transfer also works
 with growing moduli.
 
+## Simultaneous list and line obstructions at interior rates
+
+The result here uses an arbitrary finite field of order $q$, an arbitrary
+smooth domain of length $n$, and any positive width. Choose $d$ so that
+both $k$ and $n-k$ are at least $n/d$. For a positive integer $s$ put
+$$
+  T=d(2s+2),\quad m=\lfloor n/T\rfloor,\quad e=n-k-m .
+$$
+Suppose $n\ge T$. At **the same error count** $e$, the
+[simultaneous bounds](../../../ArkLib/Research/ProximityGap/Frontier/InverseBudget.lean)
+give the following worst-case outcomes.
+
+| Hypothesis | Line MCA error | Maximum list size |
+|---|---:|---:|
+| $q < \binom{2s}{s}$ | $>1/2$ | $>q^m$ |
+| $q^2 < \binom{2s}{s}$ | $1$ | $>q^{3m}$ |
+
+The received words witnessing these two columns may differ. Error one means
+that on some line **every** scalar challenge fails. Neither result asserts
+that this is the first failing integer count. These estimates apply also
+above half rate and when the dimension is between multiples of a fiber size.
+
+For $q\le 2^{256}$, take $s=131$ for the first row or $s=259$ for
+the second. Here are the resulting error counts at $n=2^{30}$.
+The smaller sponsor-specific counts above and in the [padded construction](padded-deep-mca.md)
+address a much smaller error tolerance.
+
+| Rate $1/d$ | MCA error $>1/2$ | List exponent $m$ | MCA error $1$ | List exponent $3m$ |
+|---|---:|---:|---:|---:|
+| 1/2 | 534,837,311 | 2,033,601 | 535,838,468 | 3,097,332 |
+| 1/4 | 804,289,568 | 1,016,800 | 804,790,146 | 1,548,666 |
+| 1/8 | 939,015,696 | 508,400 | 939,265,985 | 774,333 |
+| 1/16 | 1,006,378,760 | 254,200 | 1,006,503,905 | 387,165 |
+
+### Why both bounds hold
+
+For the [line proof](../../../ArkLib/Research/ProximityGap/Frontier/CircuitInterior.lean),
+round $d(s+1)$ up to a power of two $h$. Smoothness gives a quotient of
+length $h$ with fiber size $b=n/h\ge m$. Round the dimension up to
+$j=\lceil k/b\rceil$. Both $j+1$ and $h-j-1$ are at least $s$, so there are
+$N=\binom h{j+1}\ge\binom{2s}s$ minimal detecting supports on the quotient.
+The existing second-moment argument supplies a pair with $M$ bad labels
+satisfying $Nq\le M(q+N-1)$. Thus $N\ge q$ forces $M>q/2$, and
+$N>(q-1)^2$ forces $M=q$. The full-fiber lift works throughout
+$(j-1)b<k\le jb$. It wins at least $(j+1)b\ge k+m$ agreements.
+
+For the list proof, choose $k+m$ marked sites. Both that number and
+the size of its complement are at least $2sm$. There are at least
+$\binom{2s}s^{2m}$ choices, by selecting $s$ sites independently in each
+of $2m$ disjoint blocks of size $2s$ and fixing the remaining marked sites.
+Fixing the product of the selected points and the top $m-1$ additional
+locator coefficients costs at most $nq^{m-1}\le q^m$. The prescribed-product
+list construction and the diagonal embedding then give the claimed bounds.
+
+The separate padded proof in the same module gives error $>1/(2h)$
+at $(h-j-3)b+1-u$ errors when $4\le j\le h/2$, $u\in\{0,1\}$,
+$jb+u\le k<(j+2)b$, and $\binom h{j+2}>4q$. Here $h$ is any
+power-of-two divisor of $n$. Retaining twice the budget
+$\lfloor q/(2h)\rfloor$ when positive permits collisions among the
+labels. This gains agreements in exchange for a weaker density bound.
+
 ## How many primes support the signed construction?
 
 Fix $n=2^{30}$, degree **at most** $2^{27}$ and tolerance $2^{-128}$.
