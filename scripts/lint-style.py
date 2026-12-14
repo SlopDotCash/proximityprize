@@ -407,10 +407,9 @@ def is_module_line(line):
 
 
 def import_only_check(lines, path):
-    for _, line, is_comment in annotate_comments(lines):
-        if is_comment:
-            continue
-        imports = line.split()
+    rows = list(lines)
+    for (_, line), code in zip(rows, _code_lines(rows)):
+        imports = code.split()
         if not imports or is_module_line(line):
             continue
         while imports and imports[0] in ("public", "meta"):
