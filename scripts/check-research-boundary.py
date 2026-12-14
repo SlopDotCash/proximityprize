@@ -127,6 +127,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     failures = research_aliases(root, sources)
     for path in sources:
+        if not path.is_file():
+            failures.append(
+                f'{path.relative_to(root).as_posix()}: production source '
+                'is not a regular file')
+            continue
         try:
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as error:
