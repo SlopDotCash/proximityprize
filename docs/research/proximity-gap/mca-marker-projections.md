@@ -32,7 +32,8 @@ For either example, replace the two received rows and all the
 challenges and messages arbitrarily. Require distinct challenges
 and genuine agreement on at least the required number of **old**
 hits of each retained witness. If the new code has dimension
-at most $k-1$, less than **4.31%** of the witnesses can remain.
+at most $k-1$, less than **4.297%** of the witnesses can remain.
+Genuineness may even come from new hits outside the retained sites.
 In particular the second example reaches more than 99.9927% of
 the needed population with an obstruction to saving even one degree.
 It is **short** by $11218633827868833010990626849380952$ labels.
@@ -68,7 +69,8 @@ At $a$ receive $(0,H(a))$. The target score is $132m-1+g$.
 Genuineness holds because on the ordinary core the direction
 vanishes, and on the group it is nonzero.
 
-For each group select one mask per amplitude for
+For each pole select one mask per amplitude, the same in every
+group on that pole, for
 $K_0=45080154765398123930898526594514963$ amplitudes, possible
 by the per-phase lower bound. Require all the certificate masks
 below to be selected in every group. Truncate the population to
@@ -279,6 +281,47 @@ $1884552779532503855847631445470773$. The verifier counts
 occupancy patterns by the [binary recurrence](mca-rigid-projections.md#how-many-occupancies)
 with the top block restricted to zero or one and one free root sign.
 This gives the claimed bound in both rows.
+
+### Even if the shortened code acquires new hits
+
+There is a stronger argument when extra sites are allowed to
+restore genuineness. Continue to charge the two oversized groups
+and puncture labels separately. The unrepeated cores cost at most
+$2K_0$, since the same representatives are used across all groups
+on each pole.
+
+In each occupancy pattern group the repeated cores by their
+joint polynomial pair in the shortened code. Each class determines
+a face of the orientation cube by fixing every sign on which it
+is constant. Its common pair interpolates on every core in that
+face, because the union of the class contains both choices at
+each varying sign. Faces from different classes have distance at
+least five. Otherwise two cores in those faces intersect in at
+least $k-1$ sites and the pairs are identical.
+
+Put $b'=b-2$. Count the points of the required parity within
+distance two of each face. These neighborhoods are disjoint. A
+singleton face takes $V_0=1+\binom f2$ points and supplies at
+most $b'$ labels. A positive-dimensional face has dimension
+$t\ge4$ by the original minimum distance, and takes
+$$
+     V_t=2^{t-1}\left(1+f-t+\binom{f-t}2\right)
+$$
+points. It supplies at most
+$\min(n,b'\lfloor 2^{t-1}/t\rfloor)$ labels. The second term
+counts one-flip neighborhoods within the face. The first holds
+because the new messages are all on the affine line of the
+common pair, by their old core hits. Each genuine label needs
+a hit where that pair disagrees with the new received rows.
+Each such site determines at most one label, even allowing new hits.
+
+For every occurring $f\ge64$ the verifier checks that this
+minimum times $V_0$ is at most $b'V_t$. Hence the whole
+pattern costs at most $\lfloor b'2^{f-1}/V_0\rfloor$. For
+$f<64$ charge $b'2^f$. Including the separate exclusions, the
+two bounds in score order are
+$6620872141253402600760645904658204996$ and
+$6617103532989978487182508363309997822$.
 
 ## Verification boundary
 

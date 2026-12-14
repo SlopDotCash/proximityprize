@@ -175,6 +175,20 @@ def shortening(certs):
         print(g, groups, population, M - population, cap)
         check(10000 * cap < 431 * population, "shortening")
         check(1000000 * population > 999927 * M, "population")
+        faces = 4 * K0 + len(MARKED) + 2
+        b = groups - 2
+        for f, x in counts.items():
+            if f < 64:
+                faces += x * b * 2**f
+                continue
+            unit = 1 + comb(f, 2)
+            for t in range(4, f + 1):
+                volume = 2 ** (t - 1) * (1 + f - t + comb(f - t, 2))
+                labels = min(2**30, b * (2 ** (t - 1) // t))
+                check(unit * labels <= b * volume, "face density")
+            faces += x * (b * 2 ** (f - 1) // unit)
+        check(100000 * faces < 4297 * population, "new hits allowed")
+        print("With additional hits", faces)
 
 
 if __name__ == "__main__":
