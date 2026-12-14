@@ -8,10 +8,12 @@ import ArkLib.Research.ProximityGap.Frontier.SmoothWidthBlocks
 import ArkLib.Data.CodingTheory.ListDecodability.SymbolMap
 
 /-!
-# Padded failures with error inversely proportional to the quotient length
+# Padded lower bounds and simultaneous MCA and list failures
 
 Take twice the bad-label budget before estimating collisions. This permits a
 field-dependent quotient length and no absolute cutoff on field size.
+The central-count bounds combine the full-fiber circuit argument with
+independent choices of marked subsets in disjoint blocks.
 -/
 set_option autoImplicit false
 
@@ -168,6 +170,7 @@ theorem inverse_interior (D : I ↪ F) [ReedSolomon.Smooth D]
     rw [Nat.mul_comm]
     exact Nat.lt_mul_div_succ q hd)
 
+omit [Nonempty I] in
 /-- Repeat the central subset choice independently in 2m blocks. At the
 common radius n−k−m the cost of fixing coefficients and a product is at
 most q^m, so q^r below the central coefficient gives a list over q^((2r−1)m). -/
@@ -251,6 +254,40 @@ theorem simultaneous_full (D : I ↪ F) [ReedSolomon.Smooth D]
     ((Nat.mul_le_mul_left d (by omega : s+1 ≤ 2*s+2)).trans hl) lo hi width, ?_⟩
   exact list_central D hd (by decide : 0 < 2) hq hl lo hi width
 
+
+set_option maxRecDepth 8192 in
+/-- Central counts for strict majorities and full error through 256-bit fields. -/
+theorem margins_256 :
+    2^256 < (2*131 : ℕ).choose 131 ∧ 2^512 < (2*259 : ℕ).choose 259 := by
+  constructor
+  · rw [Nat.choose_eq_factorial_div_factorial (by decide : 131 ≤ 2*131)]
+    decide +kernel
+  · rw [Nat.choose_eq_factorial_div_factorial (by decide : 259 ≤ 2*259)]
+    decide +kernel
+
+/-- Uniform 256-bit version at two radii, with a strict list obstruction at
+each radius. No special prime or generator is required. -/
+theorem both_256 (D : I ↪ F) [ReedSolomon.Smooth D]
+    {d k : ℕ} (hd : 0 < d) (hq : Fintype.card F ≤ 2^256)
+    (hl : d*520 ≤ Fintype.card I)
+    (lo : Fintype.card I ≤ d*k) (hi : Fintype.card I ≤ d*(Fintype.card I-k))
+    (width : ℕ) [NeZero width] :
+    let a := Fintype.card I / (d*264)
+    let b := Fintype.card I / (d*520)
+    let e := fun m => Fintype.card I - k - m
+    let C := (ReedSolomon.code D k : Set (I → F)) ^⋈ (Fin width)
+    (1/2 < epsMCA (F := F) C (gridPt (ι := I) (e a)) ∧
+      ((Fintype.card F ^ a : ℕ) : ℕ∞) < Lambda C (((e a : ℕ) : ℝ) / (Fintype.card I : ℝ))) ∧
+    (epsMCA (F := F) C (gridPt (ι := I) (e b)) = 1 ∧
+      ((Fintype.card F ^ (3*b) : ℕ) : ℕ∞) < Lambda C (((e b : ℕ) : ℝ) / (Fintype.card I : ℝ))) := by
+  have hsq : Fintype.card F ^ 2 ≤ 2^512 := by
+    rw [show 512 = 256*2 by decide, pow_mul]
+    exact Nat.pow_le_pow_left hq _
+  exact ⟨simultaneous D hd (by decide : 0 < 131) (hq.trans_lt margins_256.1)
+    ((Nat.mul_le_mul_left d (by decide : 264 ≤ 520)).trans hl) lo hi width,
+    simultaneous_full D hd (by decide : 0 < 259) (hsq.trans_lt margins_256.2) hl lo hi width⟩
+
+#print axioms both_256
 #print axioms list_central
 #print axioms simultaneous
 #print axioms simultaneous_full

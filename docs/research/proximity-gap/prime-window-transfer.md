@@ -90,7 +90,9 @@ that this is the first failing integer count. These estimates apply also
 above half rate and when the dimension is between multiples of a fiber size.
 
 For $q\le 2^{256}$, take $s=131$ for the first row or $s=259$ for
-the second. Here are the resulting error counts at $n=2^{30}$.
+the second. The theorem `both_256` verifies both binomial cutoffs and
+the resulting pair of conclusions when $520d\le n$. Here are the resulting
+error counts at $n=2^{30}$.
 The smaller sponsor-specific counts above and in the [padded construction](padded-deep-mca.md)
 address a much smaller error tolerance.
 

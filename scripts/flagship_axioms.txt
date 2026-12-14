@@ -41,6 +41,7 @@ ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca
 ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.inverse_interior
 ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.simultaneous
 ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.simultaneous_full
+ArkLib.Research.ProximityGap.Frontier.InverseBudget ProximityGap.WindowPaddedMca.both_256
 
 # Unconditional exceptional-set bound for the signed construction
 ArkLib.Research.ProximityGap.Frontier.PrimeWindowTransfer ArkLib.ProximityGap.Frontier.PrimeWindowTransfer.exception_budget
