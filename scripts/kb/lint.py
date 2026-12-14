@@ -1413,6 +1413,13 @@ def _normalize_percent(text: str) -> str:
     return re.sub(r"%([0-9A-Fa-f]{2})", replace, text)
 
 
+def _percent_encode_non_ascii(text: str) -> str:
+    return "".join(
+        char if ord(char) < 128 else "".join(
+            f"%{byte:02X}" for byte in char.encode("utf-8"))
+        for char in text)
+
+
 def _remove_dot_segments(path: str) -> str:
     """RFC 3986 dot-segment removal: ``/a/./b`` and ``/a/c/../b`` are ``/a/b``."""
     output: list[str] = []
@@ -1462,15 +1469,16 @@ def _canonical_url_key(url: str) -> str:
     default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())
     netloc = host if port in (None, default_port) else f"{host}:{port}"
     if parts.username:
-        auth = _normalize_percent(parts.username)
+        auth = _normalize_percent(_percent_encode_non_ascii(parts.username))
         if parts.password:
-            auth += f":{_normalize_percent(parts.password)}"
+            auth += f":{_normalize_percent(_percent_encode_non_ascii(parts.password))}"
         netloc = f"{auth}@{netloc}"
-    path = _remove_dot_segments(_normalize_percent(parts.path))
+    path = _remove_dot_segments(
+        _normalize_percent(_percent_encode_non_ascii(parts.path)))
     return urlunsplit((
         parts.scheme.lower(), netloc, path.rstrip("/"),
-        _normalize_percent(parts.query),
-        _normalize_percent(parts.fragment),
+        _normalize_percent(_percent_encode_non_ascii(parts.query)),
+        _normalize_percent(_percent_encode_non_ascii(parts.fragment)),
     ))
 
 
