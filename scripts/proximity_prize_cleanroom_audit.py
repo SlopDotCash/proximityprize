@@ -32,6 +32,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from forbidden_tokens import canonical_name
 from lean_lexer import ID_REST
 
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
@@ -134,8 +135,11 @@ def missing_local_modules(entries: list[Entry], root: Path = REPO_ROOT) -> list[
     """Catch moved repository modules before a dry run claims a valid manifest."""
     failures: list[str] = []
     for module in sorted({entry.module for entry in entries if entry.status == "active"}):
-        parts = module.split(".")
-        if parts[0] in {"ArkLib", "Research"}:
+        parts = [part[1:-1] if part.startswith("«") and part.endswith("»")
+                 else part
+                 for part in re.findall(r"«[^»]*»|[^.]+",
+                                        _canonical_name(module))]
+        if parts and parts[0] in {"ArkLib", "Research"}:
             source = root.joinpath(*parts).with_suffix(".lean")
             if not source.is_file():
                 failures.append(f"active module {module}: source file does not exist")
@@ -159,15 +163,20 @@ def run_lean(src: str, timeout: int) -> tuple[int, str]:
         tmp.unlink(missing_ok=True)
 
 
+def _canonical_name(name: str) -> str:
+    return canonical_name(name).removeprefix("_root_.")
+
+
 def parse_axioms(output: str) -> dict[str, set[str]]:
     reported: dict[str, set[str]] = {}
     for match in DEP_RE.finditer(output):
-        axioms = split_axiom_list(match.group(2))
+        axioms = {_canonical_name(axiom)
+                  for axiom in split_axiom_list(match.group(2))}
         # Retain every observed dependency when imported diagnostics repeat a
         # report; a clean line must not overwrite a forbidden dependency.
-        reported.setdefault(match.group(1), set()).update(axioms)
+        reported.setdefault(_canonical_name(match.group(1)), set()).update(axioms)
     for match in NODEP_RE.finditer(output):
-        reported.setdefault(match.group(1), set())
+        reported.setdefault(_canonical_name(match.group(1)), set())
     return reported
 
 
@@ -518,7 +527,7 @@ def token_pattern(token: str) -> re.Pattern[str]:
 
 def check_signature(entry: Entry, output: str) -> list[str]:
     pattern = re.compile(
-        rf"(?m)^{re.escape(entry.decl)}(?![.{ID_REST}])\s*(.*?)"
+        rf"(?m)^{re.escape(_canonical_name(entry.decl))}(?![.{ID_REST}])\s*(.*?)"
         # The report terminating the signature may itself be wrapped
         # (and a primed name prints as `'foo''`), so allow arbitrary
         # whitespace before `depends` / `does not`.
@@ -538,7 +547,8 @@ def check_signature(entry: Entry, output: str) -> list[str]:
     conclusion_match = next(
         (
             found
-            for found in token_pattern(entry.conclusion).finditer(live_signature, boundary)
+            for found in token_pattern(
+                _canonical_name(entry.conclusion)).finditer(live_signature, boundary)
             if in_conclusion_position(live_result, found.start() - boundary)
         ),
         None,
@@ -556,7 +566,7 @@ def check_signature(entry: Entry, output: str) -> list[str]:
         failures.append(
             f"{entry.decl}: conclusion follows from a False hypothesis"
         )
-    if token_pattern(entry.conclusion).search(prefix):
+    if token_pattern(_canonical_name(entry.conclusion)).search(prefix):
         failures.append(
             f"{entry.decl}: conclusion token {entry.conclusion!r} appears in hypotheses"
         )
@@ -570,7 +580,7 @@ def check_signature(entry: Entry, output: str) -> list[str]:
             )
 
     for token in entry.extra_forbidden:
-        if token_pattern(token).search(before_predicate):
+        if token_pattern(_canonical_name(token)).search(before_predicate):
             failures.append(f"{entry.decl}: forbidden manifest token {token!r} in hypotheses")
     return failures
 
@@ -635,10 +645,10 @@ def main() -> int:
     reported = parse_axioms(output)
     failures: list[str] = []
     for entry in active:
-        if entry.decl not in reported:
+        if _canonical_name(entry.decl) not in reported:
             failures.append(f"{entry.decl}: no axiom report produced")
         else:
-            extra_axioms = reported[entry.decl] - ALLOWED_AXIOMS
+            extra_axioms = reported[_canonical_name(entry.decl)] - ALLOWED_AXIOMS
             if extra_axioms:
                 failures.append(f"{entry.decl}: forbidden axioms {sorted(extra_axioms)}")
         failures.extend(check_signature(entry, output))
@@ -649,7 +659,7 @@ def main() -> int:
         return 1
 
     for entry in active:
-        axioms = sorted(reported.get(entry.decl, set())) or ["<none>"]
+        axioms = sorted(reported.get(_canonical_name(entry.decl), set())) or ["<none>"]
         print(f"OK {entry.decl}: axioms={axioms}, conclusion={entry.conclusion}")
     if pending:
         print(f"clean-room audit: skipped {len(pending)} pending future target(s)")
