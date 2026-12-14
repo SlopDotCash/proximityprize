@@ -315,9 +315,11 @@ def line_endings_check(lines, path):
         if "\r\n" in line:
             errors += [(ERR_WIN, line_nr, path)]
             line = line.replace("\r\n", "\n")
-        if line.endswith(" \n"):
+        terminator = "\n" if line.endswith("\n") else "\r" if line.endswith("\r") else ""
+        body = line[:-len(terminator)] if terminator else line
+        if body.endswith((" ", "\t")):
             errors += [(ERR_TWS, line_nr, path)]
-            line = line.rstrip() + "\n"
+            line = body.rstrip(" \t") + terminator
         newlines.append((line_nr, line))
     return errors, newlines
 
