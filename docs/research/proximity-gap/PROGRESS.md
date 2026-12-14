@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Exact hit sets can force the characteristic.**
+At the BLS half-rate ceiling an [exact construction](mca-exact-supports.md)
+gives B+1 nonjoint supports of 553,650,579 hits each. Every site belongs
+to at least two supports. As few as 8657 specified supports in that
+family force global codewords on any corresponding grid of different
+characteristic. Lean checks the local algebra and arithmetic.
+The construction uses the written pole count and separation bound.
+
 **2026-12-13 · Grand MCA at 730 million hits.**
 At length $2^{30}$ and half rate the [shared degree charge](mca-shared-price.md)
 raises the written first-failure lower bound to **343,741,825** errors

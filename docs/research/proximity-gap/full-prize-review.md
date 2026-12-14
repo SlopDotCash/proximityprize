@@ -116,7 +116,9 @@ $1.08116\cdot2^{255}$. These are written bounds with integer verifiers.
 At the half-rate BLS ceiling of 520,091,245 errors,
 [one family of marked agreements](mca-characteristic.md)
 already forces both rows to be global codewords in any different
-characteristic, even with new labels. The [sharp small-family test](mca-forced-lift.md)
+characteristic, even with new labels. A [second construction](mca-exact-supports.md)
+forces the same conclusion with exactly 553,650,579 hits for each of
+the B+1 designated polynomials. The [sharp small-family test](mca-forced-lift.md)
 also applies throughout the unresolved half-rate interval. These
 are obstructions to preserving specified supports. The numerical
 threshold bounds are unchanged.

@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-13 · Choosing a subset of the hits need not allow a lift
+
+The earlier characteristic obstruction allowed some extra hits, so a
+different subset of the same size could discard the addition table.
+In the [new construction](mca-exact-supports.md) every designated
+polynomial has exactly the required number of hits. Sharing all but
+four additional hits and moving 1388 zeros forces global target rows.
+Changing the source polynomials or the entire family remains open.
+
 ## 2026-12-13 · A marked bound cannot replace a whole-grid sum
 
 In the [signed determinant](mca-shared-price.md#2-the-signed-comparisons),
