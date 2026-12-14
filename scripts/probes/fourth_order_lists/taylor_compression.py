@@ -4,6 +4,11 @@ These functions count only the evaluation part of the local Taylor rank.
 All arithmetic uses Python integers.
 """
 
+if __name__ == "__main__:
+    import sys as _sys
+    if len(_sys.argv) > 1:
+            _sys.exit("usage: taylor_compression.py")
+
 import itertools
 
 
