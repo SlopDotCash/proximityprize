@@ -175,7 +175,7 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 351,347,313 | 524,287,967 |
+| 1/2 | 351,352,574 | 524,287,967 |
 | 1/4 | 599,660,971 | 794,820,609 |
 | 1/8 | 763,069,667 | 931,135,489 |
 | 1/16 | 869,444,372 | 1,002,438,657 |
@@ -202,6 +202,10 @@ preserve the component and its Taylor tail vanishes, the coefficient
 image has a cheap slice at the variable Taylor centre.
 At 722,000,000 agreements [unequal powers of two factors](residual-synthesis.md)
 reduce an overflow to one irreducible equation with 268 possible degree triples.
+The [722,389,251-agreement proof](retained-722389.md) allows two
+additional lengths at retained degree 22, using the same moment
+calculation at weights eleven and twelve. A [polynomial cancellation](contact-deficit.md)
+controls a rational function on each trajectory at lower hit counts.
 The [722,394,512-agreement proof](focused-grades.md) uses
 a separate witness for each of four grade restrictions. This keeps
 the same 55 triples as the next larger marking.
@@ -327,16 +331,22 @@ The quarter-rate upper endpoint has a
 with all the degree, cardinality and joint distance bounds. The
 [prize inequality](../../../ArkLib/Research/ProximityGap/Frontier/CubicPrizeFailure.lean)
 is proved using the canonical interleaved list size.
-At half rate, [weighted plane incidences](weighted-plane-lists.md)
-force packed affine dimension at least 25 for any over-budget list
-at 549,441,955 or more hits at the BLS scalar prime.
+At half rate, [dual flags](dual-flag-lists.md) strengthen the
+[weighted plane argument](weighted-plane-lists.md). Any over-budget
+list at the BLS scalar prime with at least 549,320,000 agreements
+has packed affine dimension at least 25. At 549,453,955 agreements
+a [seventh-order comparison](shortened-seven.md) also forces the
+residual degree above 1,281,958 through affine dimension 100.
 A [fifth-order test](shortened-five.md) also excludes any affine
 dimension if the differences after division by a common factor
 have degree at most 1,040,000, even at 549,453,865 agreements.
 [Binary choices of fibres](binary-pole-rank.md) obstruct a general
 reduction to a few low-rank families at 549,453,955 hits.
-In particular the BLS scalar half-rate interval is
-$[351347313,524287870]$. A candidate first failure $e$ still requires
+For [three simple locator models](arbitrary-pole-centres.md), optimizing
+over arbitrary centres within one presentation gives the exact
+first failure 524,287,870. For unrestricted lists the BLS scalar
+half-rate interval is
+$[351352574,524287870]$. A candidate first failure $e$ still requires
 a universal upper bound at $n-e+1$ agreements and a simultaneous
 over-budget list at $n-e$ agreements. The [two named benchmark fields](full-prize-review.md)
 have substantially smaller budgets, so the new safety profiles do not

@@ -1,5 +1,61 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Exact hit sets can force the characteristic.**
+At the BLS half-rate ceiling an [exact construction](mca-exact-supports.md)
+gives B+1 nonjoint supports of 553,650,579 hits each. Every site belongs
+to at least two supports. As few as 8657 specified supports in that
+family force global codewords on any corresponding grid of different
+characteristic. Lean checks the local algebra and arithmetic.
+The construction uses the written pole count and separation bound.
+
+**2026-12-13 · A shared moment comparison at half rate.**
+The [retained-degree argument](retained-722389.md) gives a written
+first-failure floor of **351,352,574** on every length-$2^{30}$
+injective grid over primes at least the BLS scalar prime and every
+positive width. [Three consecutive partials](contact-deficit.md)
+give a rational expression whose height bound has a Lean proof.
+An explicit example defeats unconditional determinant nonvanishing.
+The [quadratic argument](half-tilted-trace.md) avoids that hypothesis
+for six cases at 722,375,000 hits. The unrestricted exact threshold
+and end-to-end formal proof are open.
+
+**2026-12-13 · What would have to beat the pole construction?**
+For the BLS scalar prime at half rate, [arbitrary received words](arbitrary-pole-centres.md)
+cannot improve the overflow at 524,287,870 errors within three
+specified simple-locator models, fixing one presentation at a time.
+At one fewer error, [dual flags](dual-flag-lists.md) force affine
+dimension at least 25 in any over-budget list, and a [seventh-order
+bound](shortened-seven.md) forces residual degree above 1,281,958
+through dimension 100. These are written results with arithmetic checks.
+
+**2026-12-13 · A lower threshold for adaptive translated unions.**
+The [intersection and Gram estimates](paley-translated-energy.md)
+give the matching-center formula down to $p^{15/41+\epsilon}$
+for two sets of small multiplicative doubling. The result is
+uniform over both translating sets and bounded complex vertex
+weights. The [exceptional generator count](paley-translated-unions.md)
+now allows $\sigma<1/2-15/41$.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyTranslateGram.lean)
+checks the incidence injection and relative-map identities.
+The threshold is written. The common-center term and
+unrestricted Paley discrepancy remain open.
+
+**2026-12-13 · Lean checks for the 55-case list bound.**
+The [formal arithmetic](focused-grades.md#lean-coverage) checks all
+ten primary comparisons at 722,394,512 agreements and the passage
+from 268 cases to 55. The budget theorem needs the residual,
+cofactor and terminal estimates. The half-rate first-failure floor
+of 351,347,313 remains a written result.
+
+**2026-12-13 · One quarter of the Paley directions.**
+For disjoint balanced sets of size $N\ge p^{3/16+\gamma}$ and
+$4N^2\le p$, [the triangle estimate](paley-fixed-triangles.md)
+and the two-orientation bound put the mean absolute value of a
+fixed block of at most $\sqrt p$ normalized Jacobi terms below
+$1/4+o(1)$. Lean checks the graph inequality and the
+[auxiliary projection identity](paley-reanchoring-cost.md).
+The incidence estimate is written. The full signed sum remains open.
+
 **2026-12-13 · Grand MCA at 730 million hits.**
 At length $2^{30}$ and half rate the [shared degree charge](mca-shared-price.md)
 raises the written first-failure lower bound to **343,741,825** errors

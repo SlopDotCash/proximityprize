@@ -1,4 +1,4 @@
-"""Weight eleven and twelve terminal calculations at 722400000 agreements."""
+"""Weight eleven and twelve terminal calculations for higher-7224.md."""
 
 import json
 from fractions import Fraction as F
@@ -26,14 +26,15 @@ def cost(d, w):
     return ceil(ep.GRAPH * ep.phi(d, w, 4 * nr.v, 4 * nr.W)) + 2 * d
 
 
-def grades(d, r, p):
+def grades(d, r, p, cap26):
     if d < r + sum(p):
         return range(0)
     low = max(3 * d, 3 * (r + sum(p)) + 2 * r)
-    return range(low, 3 * d + pr.CAPS.get((11, d), 22) + 1)
+    cap = cap26 if d == 26 else pr.CAPS.get((11, d), 22)
+    return range(low, 3 * d + cap + 1)
 
 
-def compare(skip, rows):
+def compare(skip, rows, cap26):
     for d in DEGREES:
         floors = []
         for r, p in sorted(skip):
@@ -42,7 +43,7 @@ def compare(skip, rows):
             for t in range(len(missing) + 1):
                 for extra in combinations(missing, t):
                     full = tuple(sorted(p + extra))
-                    choices = grades(d, r, full)
+                    choices = grades(d, r, full, cap26)
                     if not choices:
                         continue
                     row = rows.pop((d, r, full))
@@ -85,7 +86,7 @@ def intervals(source, A, variance):
     return V
 
 
-def moments(choices, skip, extra):
+def moments(choices, skip, extra, cap26):
     prices = json.loads(Path(signed.__file__).with_suffix(".json").read_text())
     bank = {(r, tuple(p)): co for r, p, co in prices["moment"]}
     used = count = checks = 0
@@ -93,7 +94,7 @@ def moments(choices, skip, extra):
     for d in DEGREES:
         U, v = choices[22 if d < 24 else 24]
         for r in range(3, 12):
-            if not any(grades(t, r, (d - r,)) for t in DEGREES):
+            if not any(grades(t, r, (d - r,), cap26) for t in DEGREES):
                 continue
             for p in nr.parts(d - r):
                 if (r, p) in skip:
@@ -105,7 +106,7 @@ def moments(choices, skip, extra):
                     co = bank.get((r, p))
                     used += int(co is not None)
                 B, Q, c = nr.row(r, p, co or nr.default(p, ss), ss)
-                gap = (B - 2 - N * Q * v - U) // 1
+                gap = (B - (3 if cap26 == 13 else 2) - N * Q * v - U) // 1
                 assert gap > 0, (r, p, gap)
                 low = min(low, gap)
                 checks += c
@@ -118,7 +119,9 @@ def moments(choices, skip, extra):
             low,
             flush=True,
         )
-    assert not skip and not extra and (count, checks) == (1459, 722544)
+    assert not skip and not extra
+    if cap26 == 11:
+        assert (count, checks) == (1459, 722544)
     print("reused prices", used)
 
 
@@ -126,7 +129,7 @@ def verify(A=A):
     G = A - pr.D + 4
     if not __debug__:
         raise RuntimeError("Enable assertions")
-    assert N == 2**30 and A in (722400000, 722394512)
+    assert N == 2**30 and A in (722400000, 722394512, 722389251)
     assert (nr.A, nr.D) == (722000000, 2**29 - 1)
     assert (pr.TOP[11], pr.TOP[12]) == (26, 22)
     if A == pr.A:
@@ -140,10 +143,27 @@ def verify(A=A):
     rows = {(d, r, tuple(p)): row for d, r, p, row in data["signed"]}
     extra = {(r, tuple(p)): co for r, p, co in data["moment"]}
     assert (len(skip), len(rows), len(extra)) == (14, 33, 7)
+    cap26 = 13 if A == 722389251 else pr.CAPS[11, 26]
     variance = (2800, 1615)
-    if A == 722394512:
+    if A == 722389251:
+        # At weight twelve and retained degree 22, only lengths 4,5 remain.
+        assert all(
+            3 * r + q < 12 or 2 * r > 10 or r in (4, 5)
+            for q in (1, 2)
+            for r in range(13)
+        )
+        assert all(r > 5 for r, _ in skip)
+        variance = (2965, 1838)
+        for d, r, p, row in data["additional_signed"]:
+            assert (d, r, tuple(p)) not in rows
+            rows[d, r, tuple(p)] = row
+        assert len(rows) == 42
+        # These additional retained partitions already have full degree 26.
+        skip.update((6, (1,) * (20 - 2 * t) + (2,) * t) for t in (3, 4, 5))
+    elif A == 722394512:
         assert all(3 * r + q < 12 or 2 * r > 7 for q in (1, 2) for r in range(13))
         variance = (2853, 1725)
+    if A < pr.A:
         for key in [(25, 8, (1,) * 9 + (2,) * 3), (26, 6, (1,) * 13 + (2,) * 3)]:
             row = rows[key]
             assert row[0] == [50000, 42013, 67994, 8482]
@@ -164,8 +184,8 @@ def verify(A=A):
                 patch.object(signed.tr, "BANDS", hh.BANDS),
                 patch.multiple(nr, A=A, G=G, alpha=F(A, N), BANDS=hh.BANDS),
             ):
-                compare(skip, rows)
-                moments(choices, skip, extra)
+                compare(skip, rows, cap26)
+                moments(choices, skip, extra, cap26)
     finally:
         for f in (signed.local_prices, signed.profile, signed.states):
             f.cache_clear()
