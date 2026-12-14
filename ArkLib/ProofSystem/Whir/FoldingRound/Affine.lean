@@ -12,12 +12,10 @@ Source: https://github.com/leanEthereum/leanVM/tree/273ee9794677b73d2051d8882ae4
 formal/lean_vm/LeanVM/Protocol/Whir/Sound/Tuple.lean
 formal/lean_vm/LeanVM/Protocol/Whir/Sound/FoldRound.lean
 formal/lean_vm/LeanVM/Protocol/ToArkLib/Whir/AffineCombinerLemma43.lean
-
-Adapted from Verified-zkEVM/ArkLib at 961142220fe440d9443c1f444bc95093f4bbd7ac.
 -/
 module
 
-public import ArkLib.Extensions.ProofSystem.Whir.FoldingRound
+public import ArkLib.ProofSystem.Whir.FoldingRound
 public import
   ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.FoldingRound
 import ArkLib.Data.Polynomial.CoefficientAgreement

@@ -5,7 +5,7 @@ Authors: Quang Dao
 
 Adapted from Verified-zkEVM/ArkLib at 6033c6ed22588c957ace45ae9a4baacb6e33022b.
 -/
-import ArkLib.Extensions.ProofSystem.Whir.FoldingRound.Scalar
+import ArkLib.ProofSystem.Whir.FoldingRound.Scalar
 import ArkLib.Extensions.ProofSystem.Whir.Security
 import Mathlib.Algebra.Field.ZMod
 

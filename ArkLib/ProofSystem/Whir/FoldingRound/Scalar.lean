@@ -2,12 +2,10 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 961142220fe440d9443c1f444bc95093f4bbd7ac.
 -/
 module
 
-public import ArkLib.Extensions.ProofSystem.Whir.FoldingRound
+public import ArkLib.ProofSystem.Whir.FoldingRound
 public import
   ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.Interleaved
 import ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.FullAgreement

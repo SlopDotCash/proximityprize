@@ -2,11 +2,9 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 961142220fe440d9443c1f444bc95093f4bbd7ac.
 -/
-import ArkLib.Extensions.ProofSystem.Whir.FoldingRound.Scalar
-import ArkLib.Extensions.ProofSystem.Whir.FoldingRound.Affine
+import ArkLib.ProofSystem.Whir.FoldingRound.Scalar
+import ArkLib.ProofSystem.Whir.FoldingRound.Affine
 import Mathlib.Algebra.Field.ZMod
 
 /-!
@@ -32,9 +30,9 @@ small examples over `ZMod 17` distinguish the exceptional challenges of the thre
 
 ## References
 
-* `ArkLib.Extensions.ProofSystem.Whir.FoldingRound`: the interface and its security properties.
-* `ArkLib.Extensions.ProofSystem.Whir.FoldingRound.Scalar`: the scalar folding round.
-* `ArkLib.Extensions.ProofSystem.Whir.FoldingRound.Affine`: the deployed and equal-degree affine folding
+* `ArkLib.ProofSystem.Whir.FoldingRound`: the interface and its security properties.
+* `ArkLib.ProofSystem.Whir.FoldingRound.Scalar`: the scalar folding round.
+* `ArkLib.ProofSystem.Whir.FoldingRound.Affine`: the deployed and equal-degree affine folding
   rounds.
 -/
 

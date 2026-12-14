@@ -2,20 +2,16 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 31763d5e7f6da2009b956257b892c2ec60b01af6.
 -/
 
-import ArkLib.Extensions.Interactive.Choreo.ProverNotation
-import ArkLib.Interactive.Choreo.CheckedSteps
+import ArkLib.Interactive.Choreo.Notation
 import ArkLib.Tests.Interactive.Choreo.Notation
 
 /-!
 # Tests for the prover lines of the protocol notation
 
 Tests for the `prover runs` and `prover updates witness` lines and the `, witness w'` clause of
-the `prover_protocol` notation of `ArkLib.Extensions.Interactive.Choreo.ProverNotation`.
-The expansion tests use `rfl` to
+the `protocol` notation of `ArkLib.Interactive.Choreo.Notation`. The expansion tests use `rfl` to
 compare scripts with their documented `Choreo` terms.
 
 1. A `prover runs` line above a `prover sends` or `prover sends oracle` line, with and without a
@@ -29,21 +25,28 @@ compare scripts with their documented `Choreo` terms.
    challenge, before the verifier's final queries, with a new witness type.
 4. A stack above a `prover updates witness` line or an `output` line with a `witness` clause.
 5. Rejected stacks: a stack without a `witness` clause on the `output` line below it, or with
-   another line below it, a variable of the stack that a later line, the output statement or the
-   `oracles` clause of the `output` line mentions, a stale name in the type of a pattern, and a
-   `prover updates witness` line at the end of a block.
+   another line below it, a variable of the stack that a later line, the message type, the `using`
+   interface, the output statement or the `oracles` clause mentions, stale capture inside a later
+   private expression with an ambient variable in scope, a stale name in the type of a pattern, and
+   a `prover updates witness` line at the end of a block.
+6. Queries before private moves: `prover updates witness` (deterministic and monadic) and a
+   `prover runs` stack above `output` move earlier queries into `Choreo.verifierRun` so `outputMap`
+   replays them, while a bare `output ..., witness ...` leaves them in `Choreo.finish`.
+7. Loop counters: rejecting witness collisions with an upward or downward `repeat` counter,
+   rejecting a stale `prover runs` variable as a loop counter, and allowing the counter name in the
+   loop tail.
 
 ## References
 
-* `ArkLib.Extensions.Interactive.Choreo.ProverNotation`: the syntax under test.
+* `ArkLib.Interactive.Choreo.Notation`: the syntax under test.
 -/
 
 open Interactive Interactive.Choreo Interaction OracleComp
-open scoped Interactive.Choreo.ProverNotation
+open scoped Interactive.Choreo.ProtocolNotation
 
 namespace Choreo.NotationProverTests
 
-open Choreo.NotationTests (natSlot oneMessageProtocolSpec oneOracleProtocolSpec)
+open Choreo.NotationTests
 
 /-! ### 1. A `prover runs` line above a `prover sends` line -/
 
@@ -63,7 +66,7 @@ abbrev twoMsgSpec : ProtocolSpec := ProtocolSpec.message ℕ fun _ => oneMessage
 
 /-- A message from a `prover runs` line with a witness of a new type `ℕ × Bool`, as the raw
 `Choreo.send`. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover sends a : ℕ := if b then w else t, witness (w, b)
@@ -75,7 +78,7 @@ example : (prover_protocol
 
 /-- Without a `witness` clause, the state after a message from a `prover runs` line is the state
 before. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover sends a : ℕ := if b then w else t
@@ -86,7 +89,7 @@ example : (prover_protocol
 
 /-- A `witness` clause without a `prover runs` line is `Choreo.send` with the pure message
 `⟨e, w'⟩`. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover sends a : ℕ := w + 1, witness (w, t)
     output a, witness (w.1 + w.2, w.2) : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ (ℕ × ℕ)) =
@@ -96,7 +99,7 @@ example : (prover_protocol
 
 /-- An oracle message after a `prover runs` line that reads `f`, with a new witness type, as
 `sendOracle`. -/
-example : (prover_protocol
+example : (protocol
     input t, oracles f : natSlot.bundle, witness w : ℕ
     prover runs r ← (fun b => if b then f t else w) <$> ($ᵗ Bool : ProbComp Bool)
     prover sends oracle g : ℕ → ℕ := fun z => f z + r, witness (w, r == w)
@@ -112,7 +115,7 @@ example : (prover_protocol
   rfl
 
 /-- A deterministic update after an oracle message is `Choreo.sendOracle` with `pure`. -/
-example : (prover_protocol
+example : (protocol
     input t, oracles f : natSlot.bundle, witness w : ℕ
     prover sends oracle g : ℕ → ℕ := fun z => f z + w, witness (w, t)
     verifier queries v : ℕ := g t
@@ -126,7 +129,7 @@ example : (prover_protocol
 
 /-- Two `prover runs` lines, each with its own message. The message `m` reuses a variable name, and
 the second line reads it. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover runs (m, p') ← (fun b => (if b then w else t, w + 1)) <$> ($ᵗ Bool : ProbComp Bool)
     prover sends m : ℕ := m, witness p'
@@ -145,7 +148,7 @@ example : (prover_protocol
 line, a `prover updates witness` line or an `output` line with a `witness` clause -/
 #guard_msgs (error, drop warning) in
 def runsThenChallenge : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     verifier sends challenge r : ℕ
@@ -156,13 +159,13 @@ def runsThenChallenge : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
 line, a `prover updates witness` line or an `output` line with a `witness` clause -/
 #guard_msgs (error, drop warning) in
 def runsThenOutput : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     output t
 
 stale_error def runStaleCheckAfter : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover sends a : ℕ := if b then w else t
@@ -170,7 +173,7 @@ stale_error def runStaleCheckAfter : PlainScript ℕ ℕ oneMessageProtocolSpec 
     output a
 
 stale_error def runStaleCheckBefore : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover sends a : ℕ := if b then w else t
@@ -179,7 +182,7 @@ stale_error def runStaleCheckBefore : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
     output c
 
 stale_error def runStaleProver : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover sends a : ℕ := if b then w else t
@@ -187,7 +190,7 @@ stale_error def runStaleProver : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
     output c
 
 stale_error def runStaleOutput : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ Bool :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover sends a : ℕ := if b then w else t
@@ -197,14 +200,14 @@ stale_error def runStaleOutput : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ 
 name of an oracle or of the witness. -/
 #guard_msgs (error, drop warning) in
 def runReusesWitness : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs w ← ($ᵗ Bool : ProbComp Bool)
     prover sends a : ℕ := t
     output a
 
 stale_error def runStaleAnnotation : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover sends a : ℕ := b
@@ -216,12 +219,12 @@ stale_error def runStaleAnnotation : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
 abbrev natBoolSpec : ProtocolSpec := .message ℕ fun _ => .message Bool fun _ => .done
 
 /-- Only the pattern binds: the type `Bool` of `(b : Bool)` is no variable of the pattern. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover runs (b : Bool) ← ($ᵗ Bool : ProbComp Bool)
     prover sends a : ℕ := if b then w else t
     prover sends c : Bool := true
-    output if c then a else 0 : PlainScript ℕ ℕ natBoolSpec ℕ ℕ) = (prover_protocol
+    output if c then a else 0 : PlainScript ℕ ℕ natBoolSpec ℕ ℕ) = (protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover sends a : ℕ := if b then w else t
@@ -229,7 +232,7 @@ example : (prover_protocol
     output if c then a else 0 : PlainScript ℕ ℕ natBoolSpec ℕ ℕ) := rfl
 
 stale_error def staleAfterBare : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover sends a : ℕ := b
@@ -238,7 +241,7 @@ stale_error def staleAfterBare : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ 
     output x.val + a
 
 stale_error def staleBareStruct : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover sends a : ℕ := b
@@ -247,7 +250,7 @@ stale_error def staleBareStruct : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ
     output x.val + y + a
 
 stale_error def staleAfterLoop : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover sends a : ℕ := b
@@ -257,7 +260,7 @@ stale_error def staleAfterLoop : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ 
     output x.val + y + a
 
 stale_error def staleInLoopBody : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover sends a : ℕ := b
@@ -267,7 +270,7 @@ stale_error def staleInLoopBody : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ
     output a
 
 stale_error def loopTail : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t
     repeat _i < 1, statement ℕ, witness ℕ
       input _x, witness w
@@ -279,7 +282,7 @@ stale_error def loopTail : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
     output b
 
 stale_error def loopTailNested : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t
     repeat _i < 1, statement ℕ, witness ℕ
       input _x, witness w
@@ -292,7 +295,7 @@ stale_error def loopTailNested : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ 
     output b
 
 stale_error def loopShadow : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t
     repeat _i < 1, statement ℕ, witness ℕ
       input _x, witness w
@@ -302,7 +305,7 @@ stale_error def loopShadow : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ 
     output b
 
 stale_error def shadowRun : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover sends _a : ℕ := b
@@ -310,7 +313,7 @@ stale_error def shadowRun : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :
     output b, witness b + 1
 
 stale_error def shadowInputWitness : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover sends _a : ℕ := b
@@ -319,7 +322,7 @@ stale_error def shadowInputWitness : PlainScript ℕ ℕ oneMessageProtocolSpec 
     output 0
 
 stale_error def shadowInputOracles : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover sends _a : ℕ := b
@@ -331,7 +334,7 @@ stale_error def shadowInputOracles : PlainScript ℕ ℕ oneMessageProtocolSpec 
 through `weaken`. -/
 def useOracleType : OracleScript ℕ natSlot.bundle ℕ .empty
     (OracleProtocolSpec.message ℕ fun _ => OracleProtocolSpec.done) ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, oracles f : natSlot.bundle, witness w : ℕ
     prover runs (i : Fin (f t + 1)) ← pure 0
     prover sends a : ℕ := i.val + w
@@ -349,7 +352,7 @@ example : useOracleType = (fun t => withInputOracles (In := natSlot.bundle) (P :
 ascriptions -/
 #guard_msgs (error, drop warning) in
 def runStructPattern : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover sends a : ℕ := b
@@ -361,14 +364,17 @@ def runStructPattern : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
 ascriptions -/
 #guard_msgs (error, drop warning) in
 def runCtorPattern : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs (Prod.mk x y) ← (pure (w, t) : ProbComp (ℕ × ℕ))
     prover sends a : ℕ := x + y
     output a
 
-stale_error def runStaleSendType : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
-  prover_protocol
+/-- error: `b` is bound by the `prover runs` stack above. Only the payload and `witness` clause of
+this `prover sends` line can use it, not its message type. -/
+#guard_msgs (error, drop warning) in
+def runStaleSendType : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover sends a : ℕ := b
@@ -376,16 +382,34 @@ stale_error def runStaleSendType : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
     prover sends c : Fin (b + 1) := 0, witness b
     output a + c.val
 
-stale_error def runSendTypeOuter : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+/-- error: `b` is bound by the `prover runs` stack above. Only the payload and `witness` clause of
+this `prover sends` line can use it, not its message type. -/
+#guard_msgs (error, drop warning) in
+def runSendTypeOuter : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover sends a : Fin (b + 1) := 0
     output a.val
 
-stale_error def runStaleInterface (I : OracleInterface ℕ) :
+/-- error: `b` is bound by the `prover runs` stack above. Only the payload and `witness` clause of
+this `prover sends oracle` line can use it, not its message type. -/
+#guard_msgs (error, drop warning) in
+def runOracleSendType (I : (k : ℕ) → OracleInterface (Fin (k + 1))) :
+    OracleScript ℕ natSlot.bundle ℕ (.of (Fin (b + 1)) (I b))
+      (OracleProtocolSpec.oracle (Fin (b + 1)) (I b) .done) ℕ ℕ :=
+  protocol
+    input t, witness w
+    prover runs b ← (pure w : ProbComp ℕ)
+    prover sends oracle g : Fin (b + 1) using I 0 := 0
+    output t
+
+/-- error: `b` is bound by the `prover runs` stack above. Only the payload and `witness` clause of
+this `prover sends oracle` line can use it, not its `using` interface. -/
+#guard_msgs (error, drop warning) in
+def runStaleInterface (I : OracleInterface ℕ) :
     OracleScript ℕ natSlot.bundle ℕ (.of ℕ I) (OracleProtocolSpec.oracle ℕ I .done) ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover sends oracle g : ℕ using (if b = 0 then I else I) := b
@@ -393,7 +417,7 @@ stale_error def runStaleInterface (I : OracleInterface ℕ) :
 
 /-- Every supported pattern: `_`, `⟨…⟩`, tuples and ascriptions. The input `fst` is free. -/
 def runShapesPP : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input fst, witness w
     prover runs ⟨(x : ℕ), _⟩ ← (pure (w, true) : ProbComp (ℕ × Bool))
     prover sends a : ℕ := x
@@ -409,7 +433,7 @@ section Stacks
 
 /-- Two lines. The second reads the variable of the first. The message line reads both, and its
 `witness` clause reads the first. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover runs c ← (pure (if b then w else t) : ProbComp ℕ)
@@ -422,7 +446,7 @@ example : (prover_protocol
 
 /-- Three lines above an oracle message. The first line is the only one that reads the oracle `f`,
 and the message line does not read it. The expansion reads `f` once, above all three lines. -/
-example : (prover_protocol
+example : (protocol
     input t, oracles f : natSlot.bundle, witness w : ℕ
     prover runs x ← (pure (f t) : ProbComp ℕ)
     prover runs y ← (pure (x + w) : ProbComp ℕ)
@@ -442,7 +466,7 @@ example : (prover_protocol
 
 /-- A name bound twice in a stack. The second line reads the first value, and the message line
 reads the second. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover runs b ← (pure (b + t) : ProbComp ℕ)
@@ -454,7 +478,7 @@ example : (prover_protocol
       fun a => Choreo.finish (OracleMap.toEmpty _) (pure a) := rfl
 
 /-- The message of the line below a stack may reuse the name of a variable of the stack. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover runs c ← (pure (b + t) : ProbComp ℕ)
@@ -466,7 +490,7 @@ example : (prover_protocol
       fun b => Choreo.finish (OracleMap.toEmpty _) (pure b) := rfl
 
 /-- A stack above a send, then a second stack with the same names above the next send. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover runs c ← (pure (b + t) : ProbComp ℕ)
@@ -491,7 +515,7 @@ section Updates
 
 /-- A deterministic update before a challenge, with a new witness type. The lines below keep the
 name `w` for the new state. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover updates witness := (w, t)
     verifier sends challenge r : ℕ
@@ -503,7 +527,7 @@ example : (prover_protocol
         fun a => Choreo.finish (OracleMap.toEmpty _) (pure a)) := rfl
 
 /-- A probabilistic update is the step itself, with no `pure` and no `<$>`. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover updates witness ← (fun b => (w, b)) <$> ($ᵗ Bool : ProbComp Bool)
     verifier sends challenge r : ℕ
@@ -517,7 +541,7 @@ example : (prover_protocol
 
 /-- An update reads the oracles in scope, and the verifier's queries after it stay inside
 `Choreo.finish`. -/
-example : (prover_protocol
+example : (protocol
     input t, oracles f : natSlot.bundle, witness w : ℕ
     prover updates witness := (f t, w)
     verifier queries v : ℕ := f t
@@ -527,7 +551,7 @@ example : (prover_protocol
         (Choreo.finish (OracleMap.toEmpty _) (VerifierComp.query f t >>= fun v => pure v)) := rfl
 
 /-- Two updates in a row, the second reading the type that the first gave the state. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover updates witness := (w, t)
     prover updates witness ← (pure (w.1 + w.2) : ProbComp ℕ)
@@ -545,7 +569,7 @@ end Updates
 section StackUpdates
 
 /-- A stack of two lines above a deterministic update. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover runs c ← (pure (if b then w else t) : ProbComp ℕ)
@@ -559,7 +583,7 @@ example : (prover_protocol
         fun a => Choreo.finish (OracleMap.toEmpty _) (pure a)) := rfl
 
 /-- A stack of two lines above a probabilistic update: the update ends the bind chain. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover runs c ← (pure (if b then w else t) : ProbComp ℕ)
@@ -574,7 +598,7 @@ example : (prover_protocol
         fun a => Choreo.finish (OracleMap.toEmpty _) (pure a)) := rfl
 
 /-- One line above a probabilistic update. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover updates witness ← (pure (b, w) : ProbComp (Bool × ℕ))
@@ -586,7 +610,7 @@ example : (prover_protocol
         fun a => Choreo.finish (OracleMap.toEmpty _) (pure a)) := rfl
 
 /-- A stack above an `output` line with `oracles` and `witness` clauses. -/
-example : (prover_protocol
+example : (protocol
     input t, oracles f : natSlot.bundle, witness w : ℕ
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover runs c ← (pure (f t + w) : ProbComp ℕ)
@@ -600,7 +624,7 @@ example : (prover_protocol
         (Choreo.finish (OracleMap.weaken f) (pure t)) := rfl
 
 /-- A stack of one line above an `output` line with a `witness` clause only. -/
-example : (prover_protocol
+example : (protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     output t, witness (b, w) : PlainScript ℕ ℕ ProtocolSpec.done ℕ (Bool × ℕ)) =
@@ -626,7 +650,7 @@ variable (b : ℕ) (k : PlainScript ℕ ℕ .done ℕ ℕ)
 line, a `prover updates witness` line or an `output` line with a `witness` clause -/
 #guard_msgs (error, drop warning) in
 def stackThenOutput : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover runs c ← ($ᵗ Bool : ProbComp Bool)
@@ -636,7 +660,7 @@ def stackThenOutput : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
 line, a `prover updates witness` line or an `output` line with a `witness` clause -/
 #guard_msgs (error, drop warning) in
 def stackThenCheck : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover runs c ← ($ᵗ Bool : ProbComp Bool)
@@ -647,7 +671,7 @@ def stackThenCheck : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
 line, a `prover updates witness` line or an `output` line with a `witness` clause -/
 #guard_msgs (error, drop warning) in
 def stackThenChallenge : PlainScript ℕ ℕ (ProtocolSpec.challenge ℕ .done) ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     prover runs c ← ($ᵗ Bool : ProbComp Bool)
@@ -658,7 +682,7 @@ def stackThenChallenge : PlainScript ℕ ℕ (ProtocolSpec.challenge ℕ .done) 
 line, a `prover updates witness` line or an `output` line with a `witness` clause -/
 #guard_msgs (error, drop warning) in
 def stackThenRun : PlainScript ℕ ℕ .done ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
     run k
@@ -667,7 +691,7 @@ def stackThenRun : PlainScript ℕ ℕ .done ℕ ℕ :=
 line, a `prover updates witness` line or an `output` line with a `witness` clause -/
 #guard_msgs (error, drop warning) in
 def stackThenInput : PlainScript ℕ ℕ .done ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     input x
@@ -677,12 +701,12 @@ def stackThenInput : PlainScript ℕ ℕ .done ℕ ℕ :=
 line, a `prover updates witness` line or an `output` line with a `witness` clause -/
 #guard_msgs (error, drop warning) in
 def stackAtEnd : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← ($ᵗ Bool : ProbComp Bool)
 
 stale_error def stackLeakAfterSend : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover runs c ← (pure (b + t) : ProbComp ℕ)
@@ -691,7 +715,7 @@ stale_error def stackLeakAfterSend : PlainScript ℕ ℕ oneMessageProtocolSpec 
     output a
 
 stale_error def stackLeakAfterUpdate : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover runs c ← (pure (b + t) : ProbComp ℕ)
@@ -700,37 +724,105 @@ stale_error def stackLeakAfterUpdate : PlainScript ℕ ℕ ProtocolSpec.done ℕ
     output t
 
 stale_error def stackLeakAfterUpdateComp : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover runs c ← (pure (b + t) : ProbComp ℕ)
     prover updates witness ← (pure (b + c) : ProbComp ℕ)
     output b
 
-stale_error def stackLeakIntoOutput : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
-  prover_protocol
+/-- error: `b` is bound by the `prover runs` stack above. Only the `witness` clause of this
+`output` line can use it, not its output statement. -/
+#guard_msgs (error, drop warning) in
+def stackLeakIntoOutput : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover runs c ← (pure (b + t) : ProbComp ℕ)
     output b, witness c
 
-stale_error def stackLeakIntoOutputOracles :
+/-- error: `b` is bound by the `prover runs` stack above. Only the `witness` clause of this
+`output` line can use it, not its `oracles` clause. -/
+#guard_msgs (error, drop warning) in
+def stackLeakIntoOutputOracles :
     OracleScript ℕ natSlot.bundle ℕ natSlot.bundle OracleProtocolSpec.done ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, oracles f : natSlot.bundle, witness w : ℕ
     prover runs b ← (pure w : ProbComp ℕ)
     output t, oracles (if b = 0 then f else f), witness b
 
-stale_error def stackLeakIntoSendType : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+/-- error: `b` is bound by the `prover runs` stack above. Only the payload and `witness` clause of
+this `prover sends` line can use it, not its message type. -/
+#guard_msgs (error, drop warning) in
+def stackLeakIntoSendType : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover runs c ← (pure (b + t) : ProbComp ℕ)
     prover sends a : Fin (b + 1) := 0
     output a.val
 
+stale_error def staleOuterInRunsOutput : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
+  protocol
+    input t, witness w
+    prover runs b ← (pure w : ProbComp ℕ)
+    prover updates witness := b
+    prover runs c ← (pure t : ProbComp ℕ)
+    output b, witness c
+
+stale_error def staleOuterInSendType : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
+  protocol
+    input t, witness w
+    prover runs b ← (pure w : ProbComp ℕ)
+    prover sends a : ℕ := b
+    prover runs c ← (pure t : ProbComp ℕ)
+    prover sends d : Fin (b + 1) := 0, witness c
+    output a + d.val
+
+stale_error def staleCaptureInUpdate : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
+  protocol
+    input t, witness w
+    prover runs b ← (pure w : ProbComp ℕ)
+    prover updates witness := b
+    prover runs c ← (pure t : ProbComp ℕ)
+    prover updates witness := b + c
+    output t
+
+stale_error def staleCaptureInUpdateComp : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
+  protocol
+    input t, witness w
+    prover runs b ← (pure w : ProbComp ℕ)
+    prover updates witness := b
+    prover runs c ← (pure t : ProbComp ℕ)
+    prover updates witness ← (pure (b + c) : ProbComp ℕ)
+    output t
+
+stale_error def staleCaptureInRunsOutput : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
+  protocol
+    input t, witness w
+    prover runs b ← (pure w : ProbComp ℕ)
+    prover updates witness := b
+    prover runs c ← (pure t : ProbComp ℕ)
+    output t, witness b + c
+
+/-- Positive control: rebinding an expired `prover runs` name in a second stack succeeds even with
+an ambient `b : ℕ` in scope, and refers to the new binding rather than the ambient parameter. -/
+example (b : ℕ) : (fun _ : ℕ => (protocol
+    input t, witness w
+    prover runs b ← (pure w : ProbComp ℕ)
+    prover updates witness := b
+    prover runs b ← (pure (w + 1) : ProbComp ℕ)
+    prover runs c ← (pure t : ProbComp ℕ)
+    output t, witness b + c : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ)) b =
+    fun t =>
+      Choreo.proverUpdate (fun w _ => (fun b => b) <$> (pure w : ProbComp ℕ))
+        (Choreo.proverUpdate
+          (fun w _ => (pure (w + 1) : ProbComp ℕ) >>= fun b =>
+            (fun c => b + c) <$> (pure t : ProbComp ℕ))
+          (Choreo.finish (OracleMap.toEmpty _) (pure t))) := rfl
+
 stale_error def stackLeakAfterLoop : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t
     repeat _i < 1, statement ℕ, witness ℕ
       input _x, witness w
@@ -741,7 +833,7 @@ stale_error def stackLeakAfterLoop : PlainScript ℕ ℕ oneMessageProtocolSpec 
     output b
 
 stale_error def stackStaleAnnotation : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure w : ProbComp ℕ)
     prover sends a : ℕ := b
@@ -754,7 +846,7 @@ stale_error def stackStaleAnnotation : PlainScript ℕ ℕ twoMsgSpec ℕ ℕ :=
 name of an oracle or of the witness. -/
 #guard_msgs (error, drop warning) in
 def stackReusesWitness : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs c ← (pure t : ProbComp ℕ)
     prover runs w ← (pure c : ProbComp ℕ)
@@ -765,7 +857,7 @@ def stackReusesWitness : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
 ascriptions -/
 #guard_msgs (error, drop warning) in
 def stackCtorPattern : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs c ← (pure t : ProbComp ℕ)
     prover runs (Prod.mk x y) ← (pure (c, t) : ProbComp (ℕ × ℕ))
@@ -776,7 +868,7 @@ def stackCtorPattern : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
 ascriptions -/
 #guard_msgs (error, drop warning) in
 def stackStructPattern : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs c ← (pure t : ProbComp ℕ)
     prover runs {fst := x, snd := y : ℕ × ℕ} ← (pure (c, t) : ProbComp (ℕ × ℕ))
@@ -786,61 +878,178 @@ def stackStructPattern : PlainScript ℕ ℕ oneMessageProtocolSpec ℕ ℕ :=
 /-- error: a protocol ends with an `output` line or a `run` line -/
 #guard_msgs (error, drop warning) in
 def updateAtEnd : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover updates witness := t
 
 /-- error: a protocol ends with an `output` line or a `run` line -/
 #guard_msgs (error, drop warning) in
 def updateCompAtEnd : PlainScript ℕ ℕ ProtocolSpec.done ℕ ℕ :=
-  prover_protocol
+  protocol
     input t, witness w
     prover runs b ← (pure t : ProbComp ℕ)
     prover updates witness ← (pure b : ProbComp ℕ)
 
 end RejectedRuns
 
-/-! ### The two scoped notations can be used together -/
+/-! ### 6. Queries before private moves -/
 
-section Compatibility
+section QueryBeforePrivateMove
 
-open scoped Interactive.Choreo.ProtocolNotation
+/-- An oracle script with no messages, used to observe whether queries become `Choreo.verifierRun`
+or stay in `Choreo.finish`. -/
+abbrev QueryMoveScript :=
+  OracleScript ℕ natSlot.bundle ℕ natSlot.bundle OracleProtocolSpec.done ℕ ℕ
 
-variable {In Out : OracleBundle} {StmtIn StmtOut P P' Q M : Type} {rest : OracleProtocolSpec}
-    (msg : StmtIn → P → In.Data → ProbComp (M × P'))
-    (k : StmtIn → M → Choreo .oracle (.base In) Out P' Q StmtOut rest)
+/-- Run the verifier and the output oracle map at key `3` independently against `loggingOracle`,
+returning each output with its recorded query log. -/
+def traceQ (s : QueryMoveScript) (x : ℕ := 11) : (Option ℕ × List ℕ) × (ℕ × List ℕ) :=
+  let v : VerifierComp (.base natSlot.bundle) ℕ :=
+    (s x).toPublic.compile ⟨⟩ (OracleMap.id natSlot.bundle) (OracleMap.toEmpty natSlot.bundle)
+  let m : OracleMap natSlot.bundle natSlot.bundle :=
+    (s x).toPublic.outputMap ⟨⟩ (OracleMap.id natSlot.bundle) (OracleMap.toEmpty natSlot.bundle)
+  ((simulateQ loggingOracle (v.run (OracleMap.id natSlot.bundle)).run).run [],
+    (simulateQ loggingOracle (m.impl (3 : ℕ))).run [])
 
-private def firstLegacy :
-    OracleScript StmtIn In StmtOut Out (OracleProtocolSpec.message M fun _ => rest) P Q :=
+/-- A deterministic identity update after a query moves that query into `Choreo.verifierRun`, so
+`outputMap` replays query `1` before answering `3`. -/
+def queryBeforeDetUpdate : QueryMoveScript :=
   protocol
-    input s, oracles o, witness p
-    prover samples (m, p') ← msg s p o
-    prover sends m : M := m, witness p'
-    run fun s => k s m
+    input t, oracles f : natSlot.bundle, witness w : ℕ
+    verifier queries a : ℕ := f (1 : ℕ)
+    verifier checks "before" : a = t
+    prover updates witness := w
+    verifier queries b : ℕ := f (2 : ℕ)
+    verifier checks "after" : b = 12
+    output a + b, oracles f
 
-private def firstRun :
-    OracleScript StmtIn In StmtOut Out (OracleProtocolSpec.message M fun _ => rest) P Q :=
-  prover_protocol
-    input s, oracles o, witness p
-    prover runs (m, p') ← msg s p o
-    prover sends m : M := m, witness p'
-    run fun s => k s m
+/-- A monadic update after a query also moves that query into `Choreo.verifierRun`. -/
+def queryBeforeCompUpdate : QueryMoveScript :=
+  protocol
+    input t, oracles f : natSlot.bundle, witness w : ℕ
+    verifier queries a : ℕ := f (1 : ℕ)
+    verifier checks "before" : a = t
+    prover updates witness ← (pure (w + a) : ProbComp ℕ)
+    verifier queries b : ℕ := f (2 : ℕ)
+    verifier checks "after" : b = 12
+    output a + b, oracles f
 
-private def decodedRun (M' : Type) (enc : StmtIn → M → M') (dec : StmtIn → M' → M) :
-    OracleScript StmtIn In StmtOut Out (OracleProtocolSpec.message M' fun _ => rest) P Q :=
-  prover_protocol
-    input s, oracles o, witness p
-    prover runs (m, p') ← msg s p o
-    prover sends m' : M' := enc s m, witness p'
-    run fun s => k s (dec s m')
+/-- A two-line `prover runs` stack ending in `output ..., witness ...` is a move, so the query
+before it becomes `Choreo.verifierRun` and is replayed by `outputMap`. -/
+def queryBeforeRunsOutput : QueryMoveScript :=
+  protocol
+    input t, oracles f : natSlot.bundle, witness w : ℕ
+    verifier queries a : ℕ := f (1 : ℕ)
+    verifier checks "before" : a = t
+    prover runs u ← (pure (w + a) : ProbComp ℕ)
+    prover runs v ← (pure (u + 1) : ProbComp ℕ)
+    output a, oracles f, witness v
 
-example : firstLegacy msg k = firstRun msg k := rfl
+/-- Control: a bare `output ..., witness ...` with no preceding private move leaves both queries
+inside `Choreo.finish`, so `outputMap` does not replay query `1`. -/
+def queryBeforeBareOutput : QueryMoveScript :=
+  protocol
+    input t, oracles f : natSlot.bundle, witness w : ℕ
+    verifier queries a : ℕ := f (1 : ℕ)
+    verifier checks "before" : a = t
+    verifier queries b : ℕ := f (2 : ℕ)
+    verifier checks "after" : b = 12
+    output a + b, oracles f, witness w
 
-example : firstRun msg k = Choreo.sendFirst M msg k := rfl
+/-- info: ((some 23, [1, 2]), 13, [1, 3]) -/
+#guard_msgs in
+#eval traceQ queryBeforeDetUpdate 11
 
-example (M' : Type) (enc : StmtIn → M → M') (dec : StmtIn → M' → M) :
-    decodedRun msg k M' enc dec = Choreo.sendDecoded M' enc dec msg k := rfl
+/-- info: ((none, [1]), 13, [1, 3]) -/
+#guard_msgs in
+#eval traceQ queryBeforeDetUpdate 0
 
-end Compatibility
+/-- info: ((some 23, [1, 2]), 13, [1, 3]) -/
+#guard_msgs in
+#eval traceQ queryBeforeCompUpdate 11
+
+/-- info: ((none, [1]), 13, [1, 3]) -/
+#guard_msgs in
+#eval traceQ queryBeforeCompUpdate 0
+
+/-- info: ((some 11, [1]), 13, [1, 3]) -/
+#guard_msgs in
+#eval traceQ queryBeforeRunsOutput 11
+
+/-- info: ((none, [1]), 13, [1, 3]) -/
+#guard_msgs in
+#eval traceQ queryBeforeRunsOutput 0
+
+/-- info: ((some 23, [1, 2]), 13, [3]) -/
+#guard_msgs in
+#eval traceQ queryBeforeBareOutput 11
+
+/-- info: ((none, [1]), 13, [3]) -/
+#guard_msgs in
+#eval traceQ queryBeforeBareOutput 0
+
+end QueryBeforePrivateMove
+
+/-! ### 7. Loop counter collisions and stale loop counters -/
+
+section LoopCounters
+
+/-- error: `i` already names a value of this script. An oracle or the witness needs a name of its
+own, because prover expressions and verifier lines read it differently. -/
+#guard_msgs (error, drop warning) in
+def repeatUpCounterWitnessCollision : PlainScript (Fin 2) (Fin 2) .done (Fin 2) (Fin 2) :=
+  protocol
+    input t
+    repeat i < 2, statement Fin 2, witness Fin 2, protocol ProtocolSpec.done
+      input _x, witness i
+      prover runs z ← (pure i : ProbComp (Fin 2))
+      output i, witness z
+    input y
+    output y
+
+/-- error: `i` already names a value of this script. An oracle or the witness needs a name of its
+own, because prover expressions and verifier lines read it differently. -/
+#guard_msgs (error, drop warning) in
+def repeatDownCounterWitnessCollision : PlainScript (Fin 2) (Fin 2) .done (Fin 2) (Fin 2) :=
+  protocol
+    input t
+    repeat downward i < 2, statement Fin 2, witness Fin 2, protocol ProtocolSpec.done
+      input _x, witness i
+      prover runs z ← (pure i : ProbComp (Fin 2))
+      output i, witness z
+    input y
+    output y
+
+/-- error: `b` is bound by a `prover runs` line. Only the later `prover runs` lines of its stack and
+the line right below the stack can use it. -/
+#guard_msgs (error, drop warning) in
+def repeatStaleCounter : PlainScript ℕ ℕ .done ℕ ℕ :=
+  protocol
+    input t, witness w
+    prover runs b ← (pure w : ProbComp ℕ)
+    prover updates witness := b
+    repeat b < 2, statement ℕ, witness ℕ, protocol ProtocolSpec.done
+      input x, witness v
+      output x, witness v
+    input y
+    output y
+
+/-- Positive control: the loop counter `i` is scoped to the loop body only, so the tail after the
+loop may still use `i` as its witness name. -/
+example : (protocol
+    input t
+    repeat i < 2, statement ℕ, witness ℕ, protocol ProtocolSpec.done
+      input x, witness w
+      output x + i.val, witness w + i.val
+    input y, witness i
+    output y, witness i + 1 : PlainScript ℕ ℕ .done ℕ ℕ) =
+    fun t => Choreo.repeatUp (T := fun _ => ℕ) (B := Function.const ℕ _)
+      (W := fun _ => ℕ) (p := fun _ => ProtocolSpec.done) 2
+      (fun (i : Fin 2) x => Choreo.proverUpdate (fun w _ => pure (w + i.val))
+        (Choreo.finish (OracleMap.toEmpty _) (pure (x + i.val))))
+      (fun y => Choreo.proverUpdate (fun i _ => pure (i + 1))
+        (Choreo.finish (OracleMap.toEmpty _) (pure y))) t := rfl
+
+end LoopCounters
 
 end Choreo.NotationProverTests

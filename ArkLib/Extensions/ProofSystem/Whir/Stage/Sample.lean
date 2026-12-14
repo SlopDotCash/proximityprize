@@ -8,9 +8,9 @@ Adapted from Verified-zkEVM/ArkLib at 826472b3b07880c5c0c0c47d9d867c106af3ef7e.
 module
 
 public import ArkLib.Interactive.Choreo.Completeness
-public import ArkLib.Extensions.ProofSystem.Whir.BatchSchedule
-public import ArkLib.Extensions.ProofSystem.Whir.OutOfDomainSample
-public import ArkLib.Extensions.ProofSystem.Whir.PositionSampler
+public import ArkLib.ProofSystem.Whir.BatchSchedule
+public import ArkLib.ProofSystem.Whir.OutOfDomainSample
+public import ArkLib.ProofSystem.Whir.PositionSampler
 public import ArkLib.Extensions.ProofSystem.Whir.Stage.State
 
 /-!

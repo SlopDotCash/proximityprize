@@ -355,6 +355,7 @@ public import ArkLib.Data.CodingTheory.ProximityGap.CapacityBounds.Subfield.Mome
 public import ArkLib.Data.CodingTheory.ProximityGap.CapacityBounds.SubspaceDesign
 public import ArkLib.Data.CodingTheory.ProximityGap.CapacityBounds.UniqueDecoding
 public import ArkLib.Data.CodingTheory.ProximityGap.CapacityBounds.UniqueDecoding.Internal
+public import ArkLib.Data.CodingTheory.ProximityGap.CurveDecoding
 public import ArkLib.Data.CodingTheory.ProximityGap.DG25.Basic
 public import ArkLib.Data.CodingTheory.ProximityGap.DG25.MainResults
 public import ArkLib.Data.CodingTheory.ProximityGap.DG25.ReedSolomon
@@ -465,6 +466,8 @@ public import
   ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.FoldingRound
 public import
   ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.FoldingSampling
+public import
+  ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.FreeThreshold
 public import
   ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.FrobeniusFactor
 public import
@@ -1393,9 +1396,15 @@ public import ArkLib.ProofSystem.VanishingCheck.Univariate.GeneratorBatch
 public import ArkLib.ProofSystem.VanishingCheck.Univariate.GrandProduct
 public import ArkLib.ProofSystem.VanishingCheck.Univariate.Residual
 public import ArkLib.ProofSystem.VanishingCheck.Univariate.ZeroTest
+public import ArkLib.ProofSystem.Whir.BatchSchedule
 public import ArkLib.ProofSystem.Whir.Claim
 public import ArkLib.ProofSystem.Whir.Constrained
 public import ArkLib.ProofSystem.Whir.EvaluableCode
+public import ArkLib.ProofSystem.Whir.FoldingRound
+public import ArkLib.ProofSystem.Whir.FoldingRound.Affine
+public import ArkLib.ProofSystem.Whir.FoldingRound.Scalar
+public import ArkLib.ProofSystem.Whir.OutOfDomainSample
+public import ArkLib.ProofSystem.Whir.PositionSampler
 public import ArkLib.ProofSystem.Whir.ProductEncoding
 public import ArkLib.ProofSystem.Whir.Weight
 public import ArkLib.Relation.Basic

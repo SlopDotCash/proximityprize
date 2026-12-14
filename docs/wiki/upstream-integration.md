@@ -68,20 +68,23 @@ The generator-batching knowledge proof from
 Its [test over the field of seven elements](../../ArkLib/Tests/ProofSystem/Batching/Knowledge.lean)
 imports that module directly.
 
-The [private prover notation](../../ArkLib/Extensions/Interactive/Choreo/ProverNotation.lean)
-adapts [#1827](https://github.com/Verified-zkEVM/ArkLib/pull/1827) at
-`31763d5e7f6da2009b956257b892c2ec60b01af6`. Use
-`open scoped Interactive.Choreo.ProverNotation` and start the block with
-`prover_protocol` for stacked `prover runs` and standalone `prover updates witness`.
-Its line grammar is separate from the canonical `protocol` grammar, which still
-accepts `prover samples`. The
-[acceptance tests](../../ArkLib/Tests/Interactive/Choreo/NotationProver.lean)
-use both scopes together and compare single-run sends with `sendFirst` and
-`sendDecoded`. Retire this parallel parser once the canonical pin provides the
-new syntax and its callers have migrated.
+The [prover syntax](../../ArkLib/Interactive/Choreo/Notation.lean)
+from [#1827](https://github.com/Verified-zkEVM/ArkLib/pull/1827) is now canonical.
+Use `protocol` with `prover runs` in place of the original `prover samples`.
+Stacked computations can feed a message, an output with a witness or a
+`prover updates witness` step. See the [prover notation tests](../../ArkLib/Tests/Interactive/Choreo/NotationProver.lean).
+The interim downstream grammar has been retired.
+
+The canonical WHIR library now includes [sampling and batching](https://github.com/Verified-zkEVM/ArkLib/pull/1816)
+and [folding rounds](https://github.com/Verified-zkEVM/ArkLib/pull/1817).
+The stage library and the security proofs build on these implementations.
+[Curve decoding](../../ArkLib/Data/CodingTheory/ProximityGap/CurveDecoding.lean)
+from [#1820](https://github.com/Verified-zkEVM/ArkLib/pull/1820) is canonical as well.
+The [multiset product polynomial](../../ArkLib/Extensions/Data/Polynomial/MultisetProd.lean)
+from [#1829](https://github.com/Verified-zkEVM/ArkLib/pull/1829) stays in the extension library.
 
 The canonical [relative fold](https://github.com/Verified-zkEVM/ArkLib/pull/1815)
-and the downstream [free persistence threshold](https://github.com/Verified-zkEVM/ArkLib/pull/1818)
+and [free persistence threshold](https://github.com/Verified-zkEVM/ArkLib/pull/1818)
 use the coding-theory terminology of the revised statements. Use
 `checkAffineFoldRound_sound` for a single round and `checkAffineFoldLevel_round`
 for a round drawn from a checked level. The deployed field size and error
@@ -202,7 +205,7 @@ kernel environment. The separate axiom sweep checks for proof admissions.
 
 ## Source ownership
 
-The December synchronization uses the [13 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/12f265258c0949e0195377631de66897ab46e581) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
+The December synchronization uses the [14 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/171c84cb39d1a5922e408a19459e8fb54a74de44) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
 
 The November synchronization pinned `31ff7ddf`, including the completed upstream Spartan and
 Plonk protocols, measured extraction, and updated coding-theory APIs. It retains the

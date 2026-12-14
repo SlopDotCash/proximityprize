@@ -8,7 +8,7 @@ Adapted from Verified-zkEVM/ArkLib at 826472b3b07880c5c0c0c47d9d867c106af3ef7e.
 module
 
 public import ArkLib.Interactive.Choreo.Notation
-public import ArkLib.Extensions.ProofSystem.Whir.FoldingRound
+public import ArkLib.ProofSystem.Whir.FoldingRound
 
 /-!
 # Statements, oracles and relations shared by the WHIR stages

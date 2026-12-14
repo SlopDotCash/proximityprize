@@ -6,8 +6,8 @@ Authors: Quang Dao
 Adapted from Verified-zkEVM/ArkLib at 826472b3b07880c5c0c0c47d9d867c106af3ef7e.
 -/
 import ArkLib.Extensions.ProofSystem.Whir.Stage
-import ArkLib.Extensions.ProofSystem.Whir.FoldingRound.Scalar
-import ArkLib.Extensions.ProofSystem.Whir.FoldingRound.Affine
+import ArkLib.ProofSystem.Whir.FoldingRound.Scalar
+import ArkLib.ProofSystem.Whir.FoldingRound.Affine
 import Mathlib.Algebra.Field.ZMod
 
 /-!

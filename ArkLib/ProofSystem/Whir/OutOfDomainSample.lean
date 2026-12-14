@@ -10,8 +10,6 @@ Authors: Tom Wambsgans, scaraven
 Modified for ArkLib: generalizes multilinear collisions to arbitrary out-of-domain sample weights
 Source: https://github.com/leanEthereum/leanVM/tree/273ee9794677b73d2051d8882ae478e30afbd937
 formal/lean_vm/LeanVM/Protocol/ToArkLib/Whir/Ood.lean
-
-Adapted from Verified-zkEVM/ArkLib at 78fdc2b3c1acb33c730a7435d7de6be3b186b6ab.
 -/
 module
 

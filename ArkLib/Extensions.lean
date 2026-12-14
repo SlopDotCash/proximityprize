@@ -37,7 +37,6 @@ import ArkLib.Extensions.Data.CodingTheory.ProximityGap.BCIKS20.WeightedAgreemen
 import ArkLib.Extensions.Data.CodingTheory.ProximityGap.Basic
 import ArkLib.Extensions.Data.CodingTheory.ProximityGap.CapacityBounds.UniqueDecoding.Curves
 import ArkLib.Extensions.Data.CodingTheory.ProximityGap.CapacityBounds.UniqueDecoding.LossyCurves
-import ArkLib.Extensions.Data.CodingTheory.ProximityGap.CurveDecoding
 import ArkLib.Extensions.Data.CodingTheory.ProximityGap.DG25.MainResults
 import ArkLib.Extensions.Data.CodingTheory.ProximityGap.Errors
 import ArkLib.Extensions.Data.CodingTheory.ProximityGap.Folding
@@ -53,7 +52,6 @@ import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.HiddenDerivative.RootFind
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.Interleaved.ReducedRate
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.ListDecoding.AgreementRecovery.ComponentScan
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.ListDecoding.HigherOrderProducer.BalancedClasses
-import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.FreeThreshold
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.Curve
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.CurveProbability
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.CurveSlots
@@ -99,6 +97,7 @@ import ArkLib.Extensions.Data.Polynomial.Avoidance
 import ArkLib.Extensions.Data.Polynomial.Bivariate
 import ArkLib.Extensions.Data.Polynomial.FrobeniusOrder
 import ArkLib.Extensions.Data.Polynomial.Indicator
+import ArkLib.Extensions.Data.Polynomial.MultisetProd
 import ArkLib.Extensions.Data.Polynomial.Multivariate.HasseVanishing
 import ArkLib.Extensions.Data.Polynomial.Multivariate.TransverseDirections
 import ArkLib.Extensions.Data.Polynomial.NilpotentInverse
@@ -125,7 +124,6 @@ import ArkLib.Extensions.Interaction.Oracle.Security.StateRestorationRandomized
 import ArkLib.Extensions.Interaction.Oracle.Security.StateRestorationRandomizedKnowledge
 import ArkLib.Extensions.Interactive.Choreo.BadEventExtraction
 import ArkLib.Extensions.Interactive.Choreo.CountdownKnowledge
-import ArkLib.Extensions.Interactive.Choreo.ProverNotation
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Codec
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Compiler
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Completeness
@@ -474,13 +472,7 @@ import ArkLib.Extensions.ProofSystem.ToyProblem.Impl.IRS
 import ArkLib.Extensions.ProofSystem.ToyProblem.SoundnessBounds
 import ArkLib.Extensions.ProofSystem.ToyProblem.Spec.General
 import ArkLib.Extensions.ProofSystem.ToyProblem.Spec.SimplifiedIOR
-import ArkLib.Extensions.ProofSystem.Whir.BatchSchedule
 import ArkLib.Extensions.ProofSystem.Whir.FoldAlgebra
-import ArkLib.Extensions.ProofSystem.Whir.FoldingRound
-import ArkLib.Extensions.ProofSystem.Whir.FoldingRound.Affine
-import ArkLib.Extensions.ProofSystem.Whir.FoldingRound.Scalar
-import ArkLib.Extensions.ProofSystem.Whir.OutOfDomainSample
-import ArkLib.Extensions.ProofSystem.Whir.PositionSampler
 import ArkLib.Extensions.ProofSystem.Whir.Security
 import ArkLib.Extensions.ProofSystem.Whir.Security.Batch
 import ArkLib.Extensions.ProofSystem.Whir.Security.Candidates

@@ -2,18 +2,16 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 6f2e0c767c2f20cb1fff1066f9d244868fd83f59.
 -/
 
 import
-  ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.FreeThreshold
+  ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.FreeThreshold
 
 /-!
 # Free persistence threshold acceptance cases
 
 This file tests the results of
-`ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.FreeThreshold`.
+`ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.FreeThreshold`.
 
 The examples use the worked example `(n, d, A, m, D) = (2²⁰, 2¹⁸, 576717, 3, 49)` of Remark 5.3
 of [CWYZ26], with `Z`-degree budget `M = 6`, over a field of `2⁶⁴` elements. The persistence
