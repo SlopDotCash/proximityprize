@@ -1489,7 +1489,11 @@ def _canonical_url_key(url: str) -> str:
             pass
     if ":" in host:
         host = f"[{host}]"
-    default_port = {"http": 80, "https": 443}.get(parts.scheme.lower())
+    scheme = parts.scheme.lower()
+    default_port = {"http": 80, "https": 443}.get(scheme)
+    if scheme in {"http", "https"} and port in (None, default_port):
+        scheme = "https"
+        port = None
     netloc = host if port in (None, default_port) else f"{host}:{port}"
     if parts.username:
         auth = _normalize_percent(_percent_encode_non_ascii(parts.username))
@@ -1499,7 +1503,7 @@ def _canonical_url_key(url: str) -> str:
     path = _remove_dot_segments(
         _normalize_percent(_percent_encode_non_ascii(parts.path)))
     return urlunsplit((
-        parts.scheme.lower(), netloc, path.rstrip("/"),
+        scheme, netloc, path.rstrip("/"),
         _normalize_percent(_percent_encode_non_ascii(parts.query)),
         _normalize_percent(_percent_encode_non_ascii(parts.fragment)),
     ))
