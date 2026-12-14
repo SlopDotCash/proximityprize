@@ -1,5 +1,11 @@
 """Check the strict three-cap Taylor graph and the eighth-rate list bound."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: strict_graph.py")
+
+
 from fractions import Fraction as F
 from functools import cache
 from itertools import product

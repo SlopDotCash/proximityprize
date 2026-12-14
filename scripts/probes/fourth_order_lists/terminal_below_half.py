@@ -1,5 +1,11 @@
 """Two leading-coefficient tests at 723000000. See terminal-below-half.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: terminal_below_half.py")
+
+
 from fractions import Fraction as F
 from itertools import pairwise, product
 from unittest.mock import patch

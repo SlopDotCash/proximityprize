@@ -4,6 +4,12 @@ Run with assertions enabled. This checks the numerical implications of the
 variation inequality, retaining the terminal base-point counts of half_cuts.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: variation_half.py")
+
+
 import json
 from fractions import Fraction
 from math import ceil

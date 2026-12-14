@@ -1,5 +1,11 @@
 """Check the minimal-weight deletions in squarefree-layers-half.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: squarefree_layers_half.py")
+
+
 import itertools
 from fractions import Fraction as F
 from math import ceil

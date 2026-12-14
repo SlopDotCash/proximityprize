@@ -1,5 +1,11 @@
 """Exact stopped-rank comparisons and half-rate population in stopped-half.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: stopped_half.py")
+
+
 from collections import Counter
 from fractions import Fraction as Q
 from itertools import product
