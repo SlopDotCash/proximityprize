@@ -106,6 +106,16 @@ def canonical_url(entry: dict[str, object]) -> str:
     # falling through to the other field or to no reference at all.
     raw_url = entry.get("url", "")
     url = _unwrap_latex_url(raw_url) if isinstance(raw_url, str) else ""
+    doi_prefix = re.match(
+        r"(?:(?:urn:)?doi:\s*|(?:https?://)?(?:www\.|dx\.)?doi\.org/)+",
+        url,
+        flags=re.IGNORECASE,
+    )
+    if doi_prefix:
+        doi_rest = url[doi_prefix.end():]
+        if doi_rest:
+            return f"https://doi.org/{doi_rest}"
+        url = ""
     if url:
         return url
     raw_doi = entry.get("doi", "")
