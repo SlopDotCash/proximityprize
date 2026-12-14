@@ -100,7 +100,9 @@ def _code_span(text: str) -> str:
     text = text.replace("\r", "\\r").replace("\n", "\\n")
     longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
     fence = "`" * (longest + 1)
-    pad = " " if text.startswith("`") or text.endswith("`") else ""
+    pad = " " if (text.startswith("`") or text.endswith("`")
+                  or (text.startswith(" ") and text.endswith(" ")
+                      and text.strip())) else ""
     return f"{fence}{pad}{text}{pad}{fence}"
 
 
