@@ -1,5 +1,11 @@
 """Weight-seven linear factors at 722 million agreements. See seven-linear.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: seven_linear.py")
+
+
 from fractions import Fraction as F
 from functools import cache
 from itertools import combinations, combinations_with_replacement, pairwise, product
