@@ -255,7 +255,9 @@ def update_table(
         for module, entry in sorted(modules.items())
         if is_module(module) and (root / source_path(module)).is_file()
     }
-    return {"schema_version": SCHEMA_VERSION, "commit": commit, "modules": modules}
+    return {"schema_version": SCHEMA_VERSION,
+            "commit": commit if commit is not None else table.get("commit"),
+            "modules": modules}
 
 
 def main() -> None:
