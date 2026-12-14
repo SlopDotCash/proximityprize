@@ -17,7 +17,7 @@ subset of the resonant probe used as an independent cross-check.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 def odd_double_factorial(r: int) -> int:
     """(2r-1)!! = 1*3*5*...*(2r-1), with (2*0-1)!! := 1 (empty product)."""
