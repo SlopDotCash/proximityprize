@@ -1,5 +1,11 @@
 """Eighth-rate proper cuts and population. See refined-eighth.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: refined_eighth.py")
+
+
 from fractions import Fraction as F
 from functools import cache
 from itertools import pairwise
