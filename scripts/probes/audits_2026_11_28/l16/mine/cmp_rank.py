@@ -1,3 +1,9 @@
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: cmp_rank.py")
+
 import os, sys
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'indep_lower.py')).read().split('# 2. site-adapted')[0]
 exec(src)
