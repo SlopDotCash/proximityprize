@@ -37,6 +37,21 @@ class Support3HillclimbArguments(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(result.stdout, "")
 
+    def test_abbreviated_long_options_refused(self):
+        cases = [
+            ("--re", "1", "--steps", "1"),
+            ("--r", "1", "--steps", "1"),
+            ("--st", "1", "--restarts", "1"),
+            ("--se", "1", "--restarts", "1", "--steps", "1"),
+        ]
+        for args in cases:
+            with self.subTest(args=args):
+                result = self.run_probe(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("unrecognized arguments", result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
