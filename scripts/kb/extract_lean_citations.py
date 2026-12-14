@@ -21,6 +21,15 @@ from common import (
 )
 
 
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
     """Load known BibTeX keys from references.json, falling back to references.bib."""
 
@@ -33,7 +42,8 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
                 f"{references_json} is not a regular file; "
                 "regenerate it with sync_from_bib.py")
         try:
-            payload = json.loads(references_json.read_text(encoding="utf-8"))
+            payload = json.loads(references_json.read_text(encoding="utf-8"),
+                                 object_pairs_hook=_no_duplicate_keys)
         except (ValueError, RecursionError) as error:
             # A deeply nested export makes the decoder raise
             # RecursionError, which is not a ValueError, so it escaped
