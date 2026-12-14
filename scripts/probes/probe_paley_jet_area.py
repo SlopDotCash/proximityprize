@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Test two-block Hasse contacts over F_p and F_(p^2), including the point at infinity."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 from math import comb, prod
 

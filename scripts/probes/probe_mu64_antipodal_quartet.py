@@ -1,4 +1,9 @@
 """Check whether the two even sextics of the antipodal septic quartet can split on μ64."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_mu64_antipodal_quartet.py")
 from collections import Counter, defaultdict
 from math import comb
 from probe_many_head_locator_attack import require

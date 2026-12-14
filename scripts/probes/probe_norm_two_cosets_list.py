@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Build and evaluate the four actual words on all 16,384 sites of the 8191^10 grid."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import combinations
 

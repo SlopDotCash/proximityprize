@@ -15,7 +15,7 @@ import argparse
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from lean_lexer import live_text
+from lean_lexer import import_tokens, live_text
 
 def canonical_module_name(name: str) -> str:
     """One spelling per module, however its components were quoted.
@@ -111,7 +111,12 @@ def strip_lean_comments(text: str) -> str:
             depth = 1
             while i < n and depth:
                 if text.startswith("/-", i):
-                    i += 3 if i + 2 < n and text[i + 2] in "-!" else 2
+                    # Only the opener above is a doc token: Lean's
+                    # finishCommentBlock advances a nested `/-` past
+                    # the `-` only, so a nested `/--/` still closes
+                    # on its `-/`. Skipping the marker here left the
+                    # outer comment unclosed and hid following imports.
+                    i += 2
                     depth += 1
                 elif text.startswith("-/", i):
                     depth -= 1
@@ -180,7 +185,6 @@ def split_module_list(text: str, *, strip_qualifier: bool = True) -> List[str]:
 
 def parse_imports(file_path: str) -> List[str]:
     """Parse import statements from a Lean file."""
-    imports = []
     # An unreadable or non-UTF-8 source must fail the run, not shrink
     # the graph: warning-and-[] dropped every import edge of that file
     # while the generator still exited 0 with a smaller graph.
@@ -196,79 +200,12 @@ def parse_imports(file_path: str) -> List[str]:
     live, exhausted = live_text(content)
     content = strip_lean_comments(content) if exhausted else live
 
-    # Find import statements. Under the module system an import may carry
-    # `public` and/or `meta` modifiers and an `all` qualifier, so match the
-    # full grammar rather than a bare `import` prefix. The module name may
-    # also sit on the following line, as in a `public import` header that
-    # wraps before a long module name; take it from the next non-blank,
-    # non-comment line instead of dropping the import. A comment line
-    # between the header and the name (a `--` line comment or a
-    # `/- ... -/` block comment, possibly spanning lines) is skipped the
-    # same way; otherwise the name below it is never reached and the
-    # import is silently dropped. One import command takes a module
-    # list, so every name on the line and on its continuation lines is an
-    # edge, not only the first; a guillemet-quoted component such as
-    # `«a b»` is one name even if it contains spaces.
-    # A bare `import all` line is a wrapped header, not an import of a
-    # module named `all`.
-    import_pattern = r'^(?:(?:public|meta)\s+)*import\s+(?:all\s+)?(?!all$)([^\s]+)'
-    bare_pattern = r'^(?:(?:public|meta)\s+)*import(?:\s+all)?\s*$'
-    # A continuation line starting with one of these is the next command,
-    # not another module in the list (same vocabulary as
-    # scripts/check-research-boundary.py).
-    next_command = re.compile(
-        r'(?:@\[|(?:public|meta|import|open|namespace|end|section|theorem|lemma|def|axiom|'
-        r'opaque|abbrev|noncomputable|private|protected|instance|example|inductive|'
-        r'structure|class|mutual|variable|variables|universe|universes|prelude|module|'
-        r'set_option|#|attribute|export|deriving|syntax|macro_rules|scoped|local|'
-        r'notation3?|macro|elab|elab_rules|infixl|infixr|infix|prefix|postfix|'
-        r'initialize|builtin_initialize|unsafe|partial|nonrec|alias|'
-        r'declare_syntax_cat|simproc|seal|unseal|include|omit)\b)')
     # One module name: plain or guillemet-quoted components joined by dots.
     module_token = re.compile(
         r"(?:«[^»]+»|[^\s.«»()\[\]{}:=;,]+)"
         r"(?:\.(?:«[^»]+»|[^\s.«»()\[\]{}:=;,]+))*")
-    lines = content.split('\n')
+    return [name for _, name in import_tokens(content, module_token.fullmatch)]
 
-    def collect_continuation(index: int) -> int:
-        """Add module names on the lines after an import header.
-
-        The list may continue past blank and comment-only lines (comments
-        are already blanked above); it ends at the next command or at a
-        line that is not a list of module names. Returns the first line
-        not consumed.
-        """
-        while index < len(lines):
-            stripped = lines[index].strip()
-            # An `all`-only line is a qualifier, not the end of the list.
-            if not stripped or stripped.split() == ['all']:
-                index += 1
-                continue
-            if next_command.match(stripped):
-                break
-            tokens = split_module_list(stripped)
-            if not tokens or not all(module_token.fullmatch(t) for t in tokens):
-                break
-            imports.extend(tokens)
-            index += 1
-        return index
-
-    index = 0
-    while index < len(lines):
-        line = lines[index].strip()
-        match = re.match(import_pattern, line)
-        if match:
-            imports.extend(split_module_list(line[match.start(1):]))
-            # Names may continue on the following lines; reading only the
-            # header line dropped every continuation edge from the graph.
-            index = collect_continuation(index + 1)
-            continue
-        if re.match(bare_pattern, line):
-            index = collect_continuation(index + 1)
-            continue
-        index += 1
-
-    return imports
 
 def normalize_module_name(file_path: str, root_dir: str) -> str:
     """Convert file path to normalized module name."""
@@ -471,11 +408,11 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
         # reshuffled tied modules between runs (and across the top-20
         # cutoff), producing spurious diffs in the generated summary.
         sorted_modules = sorted(
-            ((module, deps_of.get(module, [])) for module in all_modules),
+            ((module, deps_of.get(module, [])) for module in all_modules
+             if is_internal_module(module)),
             key=lambda x: (-len(x[1]), x[0]))
         for module, deps in sorted_modules[:20]:
-            if is_internal_module(module):
-                f.write(f"{module}: {len(deps)} dependencies\n")
+            f.write(f"{module}: {len(deps)} dependencies\n")
 
 def main():
     parser = argparse.ArgumentParser(description='Generate dependency graph for ArkLib')

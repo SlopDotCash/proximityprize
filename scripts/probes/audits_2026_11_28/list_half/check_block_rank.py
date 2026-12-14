@@ -1,3 +1,9 @@
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_block_rank.py")
+
 # Block-sum derivation of the local rank: blocks (b,a) with b=i+j < r, a=j+k;
 # columns k in [max(0,a-b), min(h,a)], rows l in [0, min(r-b-1, a)];
 # rank(block) = min(#cols, #rows) (Pascal/Vandermonde, valid for p > h).

@@ -72,7 +72,7 @@ theorem coeff_sum_monomF {m N : ℕ} (c : Fin N → ℕ) (hc : ∀ i, c i < 2 * 
     (∑ i, monomF m (c i)).coeff res
       = ((univ.filter (fun i => c i = res)).card : ℤ)
         - ((univ.filter (fun i => c i = res + m)).card : ℤ) := by
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   have hpt : ∀ i : Fin N, (monomF m (c i)).coeff res
       = (if c i = res then (1 : ℤ) else 0) - (if c i = res + m then (1 : ℤ) else 0) :=
     fun i => monomF_coeff_eq (hc i) hres

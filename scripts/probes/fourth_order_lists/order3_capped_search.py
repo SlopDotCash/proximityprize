@@ -7,6 +7,12 @@ countBelow3cap t l c = sum_{b3 <= min(c,t)} countBelow (t-b3) (l-3 b3).  Rows ar
 
 Usage: order3_capped_search.py RATE BUDGET MLO MHI WLO WHI CLIST
 """
+
+import sys as _sys
+
+if __name__ == "__main__" and (len(_sys.argv) < 8):
+    _sys.exit("usage: order3_capped_search.py DEN BKEY MLO MHI WLO WHI CAPS")
+
 import sys, time
 import numpy as np
 from fo4core import n, BUDGETS, tsub, Prefix
@@ -70,10 +76,22 @@ def least_A_cap(k, m, W, c, fits, CP, vmax):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) != 8:
+        sys.exit("usage: order3_capped_search.py RATE BUDGET MLO MHI WLO WHI CLIST")
+    try:
+        den = int(sys.argv[1]); bkey = sys.argv[2]
+        mlo, mhi, wlo, whi = map(int, sys.argv[3:7])
+        caps = [int(x) for x in sys.argv[7].split(',')]
+    except ValueError:
+        sys.exit("usage: order3_capped_search.py RATE BUDGET MLO MHI WLO WHI CLIST")
+    if den not in (2, 4, 8, 16):
+        sys.exit(f"RATE must be one of 2, 4, 8, 16, got {den}")
+    if bkey not in BUDGETS:
+        sys.exit(f"BUDGET must be one of {sorted(BUDGETS)}, got {bkey!r}")
+    if mlo < 1 or mlo > mhi or wlo < 0 or wlo > whi or not caps or min(caps) < 0:
+        sys.exit(f"need 1 <= MLO <= MHI, 0 <= WLO <= WHI and caps >= 0, "
+                 f"got m=[{mlo},{mhi}] W=[{wlo},{whi}] caps={caps}")
     print("command: python3 " + " ".join([__import__("os").path.basename(sys.argv[0])] + sys.argv[1:]))
-    den = int(sys.argv[1]); bkey = sys.argv[2]
-    mlo, mhi, wlo, whi = map(int, sys.argv[3:7])
-    caps = [int(x) for x in sys.argv[7].split(',')]
     print(f"windows: m in [{mlo},{mhi}], W in [{wlo},{whi}], natural jet cap only (no truncation)")
     k = n // den
     afrac = {2: 0.70, 4: 0.48, 8: 0.33, 16: 0.23}[den]

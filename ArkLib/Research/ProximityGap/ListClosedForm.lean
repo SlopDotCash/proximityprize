@@ -216,6 +216,7 @@ theorem not_grandListDecodingChallengeRS_of_pos_closedForm (domain : ι ↪ F) {
       _ = (Fintype.card F : ENNReal) := mul_one _
   exact absurd (le_trans hq_le_pow hbound) (not_le.mpr hlt)
 
+set_option maxRecDepth 4096 in
 /-- **Re-proof of `not_listDecodingPrize` from the closed form.** The formal §1 list-decoding
 prize predicate is false for every domain with `2 ≤ |ι|` and every `0 < m`: at the rate
 `ρ = 1/2` the degree `k = ⌊|ι|/2⌋` satisfies `1 ≤ k` and `k ≤ n`, and

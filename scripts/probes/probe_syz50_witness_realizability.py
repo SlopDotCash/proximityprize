@@ -37,6 +37,12 @@ Question B: the specific SYZ49 μ12 witness (a=b=c=4) — realizable at n=12?
 
 Question C: given realizable configs, do actual on-domain ι=2 witnesses exist?
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz50_witness_realizability.py")
+
 from itertools import combinations
 
 

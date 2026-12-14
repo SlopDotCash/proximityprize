@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Independent population counts and failed comparisons for mca-sixteenth-interval.md."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import itertools
 import random
 from math import comb

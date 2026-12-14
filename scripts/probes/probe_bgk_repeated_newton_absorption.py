@@ -13,6 +13,10 @@ human-readable rendering of already checked inequalities.
 
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import defaultdict
 from decimal import Decimal, getcontext
 from fractions import Fraction

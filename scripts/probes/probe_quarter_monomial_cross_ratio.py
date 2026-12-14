@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check the named quarter-rate cyclic cross-ratio exponent and valuation bounds."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import combinations, product
 from math import gcd
 

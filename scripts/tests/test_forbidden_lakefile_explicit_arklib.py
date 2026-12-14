@@ -21,6 +21,8 @@ class ExplicitArkLibLakefileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "ArkLib").mkdir()
+            (root / "ArkLib" / "A.lean").write_text(
+                "theorem ok : True := trivial\n", encoding="utf-8")
             (root / "lakefile.toml").write_text(
                 '[leanOptions]\n"debug.skipKernelTC" = true\n', encoding="utf-8"
             )

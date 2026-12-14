@@ -42,8 +42,15 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # primes, so take the shortest same-line name before the closing quote. A quoted
 # axiom component may itself contain "]" or "," (e.g. «custom]axiom»,
 # «custom,axiom»); stopping or splitting there would hide or invent axioms.
-DEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' depends on axioms: \[((?:«[^»]*»|[^\]])*)\]")
-NODEP_RE = re.compile(r"(?<!\S)'([^\n]+?)' does not depend on any axioms")
+# Lean wraps long reports (as scripts/axiom_audit.py already handles): the
+# break can fall inside `depends on axioms:` or before the `[`, so the tokens
+# are joined by arbitrary whitespace, not single spaces. Matching only the
+# unwrapped spelling dropped a wrapped report entirely and failed the audit
+# with "no axiom report produced" for a declaration Lean had reported on.
+DEP_RE = re.compile(
+    r"(?<!\S)'([^\n]+?)'\s+depends\s+on\s+axioms\s*:\s*\[((?:«[^»]*»|[^\]])*)\]")
+NODEP_RE = re.compile(
+    r"(?<!\S)'([^\n]+?)'\s+does\s+not\s+depend\s+on\s+any\s+axioms")
 
 
 def split_axiom_list(text: str) -> set[str]:
@@ -282,8 +289,10 @@ def in_conclusion_position(live: str, position: int) -> bool:
     value, a binder default, a named argument, or a structure-instance field)
     is likewise not a conclusion: the token is used there, not proved. For
     example `True ∧ (P → True)` and `∀ (h : P), True` do not certify `P`. Nor
-    do a disjunction or a relation mentioning `P`, such as `True ∨ P` or the
-    tautology `P ↔ P`.
+    do a disjunction, a sum or a relation mentioning `P`, such as `True ∨ P`,
+    `True ⊕ P` or the tautology `P ↔ P`.
+    Nor does an occurrence under a head that is inhabited
+    without `P` (`Decidable P`, `Option P`, `List P`, `Array P`).
     """
     brackets = {"(": ")", "{": "}", "[": "]", "⦃": "⦄", "⟨": "⟩"}
     owner: list[int] = []
@@ -303,6 +312,12 @@ def in_conclusion_position(live: str, position: int) -> bool:
 
     group, anchor = owner[position], position
     while True:
+        if re.search(
+            r"(?<![\w'.])(?:_root_\.)?(?:Decidable|Option|List|Array)"
+            r"(?:\.\{[^}]*\})?\s*$",
+            live[:anchor],
+        ):
+            return False
         direct = [index for index, gid in enumerate(owner) if gid == group]
         if any(index > anchor and live.startswith("→", index) for index in direct):
             return False
@@ -314,7 +329,7 @@ def in_conclusion_position(live: str, position: int) -> bool:
         end = min((index for index in direct if index > anchor
                    and live[index] == ","), default=len(live))
         scope = [index for index in direct if start < index < end]
-        if any(live[index] in "∨↔" for index in scope):
+        if any(live[index] in "∨↔⊕" for index in scope):
             return False
         # An odd number of negations applying to this occurrence proves the
         # opposite of the prize predicate (`¬ P`, `True ∧ ¬ P`,
@@ -381,68 +396,78 @@ def in_conclusion_position(live: str, position: int) -> bool:
 # / `Fin 0` are empty types: a hypothesis of any of these types is exactly as
 # vacuous, in binder, premise and forall positions alike.
 _VACUOUS_TYPE = r"(?:False|¬\s*True|Not\s+True|Empty|PEmpty|Fin\s+0)"
-FALSE_BINDER_RE = re.compile(
-    r"[\(\{\[⦃]\s*(?:[^\s:()\{\}\[\]⦃⦄]+\s+)*:\s*" + _VACUOUS_TYPE
-    + r"\s*[\)\}\]⦄]"
-)
-_VACUOUS_TYPE_RE = re.compile(r"^\(?\s*" + _VACUOUS_TYPE + r"\s*\)?$")
-_BINDER_TYPE_RE = re.compile(
-    r"^(?:[^\s:(){}[\]⦃⦄]+\s+)*:\s*\(?\s*" + _VACUOUS_TYPE + r"\s*\)?$"
-)
+_VACUOUS_TYPE_RE = re.compile(_VACUOUS_TYPE)
 
 
-def _forall_vacuous_binder(text: str) -> bool:
-    """Whether some ``∀`` in ``text`` binds a vacuous hypothesis.
+def _is_vacuous_type(text: str) -> bool:
+    """Whether a hypothesis type is uninhabited by construction.
 
-    Every binder before the comma counts, in any position and any bracket
-    flavour: ``∀ (h : Empty) (n : Nat), P``, ``∀ (n : Nat) (h : Empty), P``
-    and ``∀ {h : Empty}, P`` all follow vacuously, as does a bare typed
-    binder (``∀ h k : Empty, P``). A binder whose type merely mentions an
-    empty type, such as ``∀ (h : Empty → True), P``, stays allowed: the type
-    must be exactly the vacuous one.
+    A conjunction or product with a vacuous conjunct/factor
+    (``False ∧ True``, ``Q ∧ ¬True``, ``Empty × Nat``) is the same
+    laundering as the bare vacuous type. A top-level comma, arrow,
+    disjunction or iff changes the meaning
+    (``∀ x : Empty, True ∧ False`` is true, ``False ∨ True`` is
+    inhabited), so those shapes are never judged vacuous here.
     """
-    brackets = {"(": ")", "{": "}", "[": "]", "⦃": "⦄"}
-    for match in re.finditer("∀", text):
-        index = match.end()
-        while index < len(text):
-            while index < len(text) and text[index].isspace():
-                index += 1
-            if index >= len(text) or text[index] == ",":
-                break
-            if text[index] in brackets:
-                start, depth = index, 0
-                while index < len(text):
-                    char = text[index]
-                    if char in brackets:
-                        depth += 1
-                    elif char in brackets.values():
-                        depth -= 1
-                        if depth == 0:
-                            break
-                    index += 1
-                content = text[start + 1:index].strip()
-                if _BINDER_TYPE_RE.match(content) or _VACUOUS_TYPE_RE.match(content):
-                    return True
-                index += 1
-                continue
-            # Bare binders run to the comma: names, optionally `: type`.
-            start, depth = index, 0
-            while index < len(text):
-                char = text[index]
-                if char in brackets:
-                    depth += 1
-                elif char in brackets.values():
-                    depth -= 1
-                elif char == "," and depth == 0:
+    text = text.strip()
+    if _VACUOUS_TYPE_RE.fullmatch(text):
+        return True
+    if text.startswith("(") and text.endswith(")"):
+        depth = 0
+        for index, char in enumerate(quoted_text_mask(text)):
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+                if depth == 0:
                     break
-                index += 1
-            segment = text[start:index]
-            if ":" in segment and _VACUOUS_TYPE_RE.match(
-                    segment.split(":", 1)[1].strip()):
-                return True
+        if index == len(text) - 1:
+            return _is_vacuous_type(text[1:-1])
+    # Lean binds = and ≠ more tightly than ∧ and ×. In particular
+    # n = 0 ∧ False has a vacuous second conjunct. Grouped equalities
+    # such as (False ∧ True) = False have no top-level conjunction.
+    if any(top_level_positions(text, token)
+           for token in (",", "→", "∨", "↔")):
+        return False
+    separators = sorted(top_level_positions(text, "∧")
+                        + top_level_positions(text, "×"))
+    if not separators:
+        return False
+    bounds = [-1, *separators, len(text)]
+    return any(_is_vacuous_type(text[bounds[i] + 1:bounds[i + 1]])
+               for i in range(len(bounds) - 1))
+
+
+def _vacuous_binders(text: str) -> bool:
+    """Inspect complete declaration or forall binders, never a nested argument."""
+    brackets = {"(": ")", "{": "}", "[": "]", "⦃": "⦄"}
+    index = 0
+    while index < len(text):
+        if text[index].isspace():
+            index += 1
+            continue
+        if text[index] == ",":
             break
+        if text[index] not in brackets:
+            # Bare forall binder, including multiple names sharing a type.
+            rest = text[index:]
+            commas = top_level_positions(rest, ",")
+            segment = rest[:commas[0]] if commas else rest
+            colons = top_level_positions(segment, ":")
+            return bool(colons) and _is_vacuous_type(segment[colons[0] + 1:])
+        start, depth = index, 1
+        index += 1
+        while index < len(text) and depth:
+            if text[index] in brackets:
+                depth += 1
+            elif text[index] in brackets.values():
+                depth -= 1
+            index += 1
+        content = text[start + 1:index - 1]
+        colons = top_level_positions(content, ":")
+        if _is_vacuous_type(content[colons[0] + 1:] if colons else content):
+            return True
     return False
-_VACUOUS_PREMISE_RE = re.compile(r"^\(*\s*" + _VACUOUS_TYPE + r"\s*\)*$")
 
 
 def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) -> bool:
@@ -453,21 +478,33 @@ def false_hypothesis(live_signature: str, boundary: int, conclusion_start: int) 
     declaration. A binder whose type merely mentions False, such as
     ``(h : False → True)``, is not a False hypothesis and stays allowed.
     """
-    if FALSE_BINDER_RE.search(live_signature[:boundary]):
-        return True
-    if _forall_vacuous_binder(live_signature[boundary:conclusion_start]):
-        return True
     colons = top_level_positions(live_signature, ":")
     if not colons:
         return False
+    if _vacuous_binders(live_signature[:colons[0]]):
+        return True
+    result = live_signature[boundary:conclusion_start]
+    if any(_vacuous_binders(result[m.end():]) for m in re.finditer("∀", result)):
+        return True
     premises = live_signature[colons[0] + 1:boundary]
     arrows = top_level_positions(premises, "→")
     starts = [0] + [arrow + 1 for arrow in arrows]
     ends = arrows + [len(premises)]
-    return any(
-        _VACUOUS_PREMISE_RE.match(premises[start:end].strip())
-        for start, end in zip(starts, ends[:-1] if arrows else [])
-    )
+    for start, end in zip(starts, ends[:-1]):
+        premise = premises[start:end].strip()
+        # Lean can print P → ∀ (n : Nat), Q n → R n. Both the binder
+        # and Q n are assumptions. A quantified type in parentheses,
+        # e.g. (∀ n : Empty, False) → R, is itself the assumption.
+        while premise.startswith("∀"):
+            commas = top_level_positions(premise, ",")
+            if not commas:
+                break
+            if _vacuous_binders(premise[1:commas[0]]):
+                return True
+            premise = premise[commas[0] + 1:].lstrip()
+        if _is_vacuous_type(premise):
+            return True
+    return False
 
 
 def token_pattern(token: str) -> re.Pattern[str]:
@@ -482,7 +519,10 @@ def token_pattern(token: str) -> re.Pattern[str]:
 def check_signature(entry: Entry, output: str) -> list[str]:
     pattern = re.compile(
         rf"(?m)^{re.escape(entry.decl)}(?![.{ID_REST}])\s*(.*?)"
-        rf"(?=\n'[^']+' (?:depends|does not)|\Z)",
+        # The report terminating the signature may itself be wrapped
+        # (and a primed name prints as `'foo''`), so allow arbitrary
+        # whitespace before `depends` / `does not`.
+        rf"(?=\n'[^\n]+?'\s+(?:depends|does\s+not)|\Z)",
         re.S,
     )
     match = pattern.search(output)

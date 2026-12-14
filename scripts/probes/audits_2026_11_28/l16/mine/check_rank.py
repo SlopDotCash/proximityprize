@@ -1,8 +1,14 @@
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: check_rank.py")
+
 # Independent brute-force check of the local contact rank C(r,h):
 # dimension of span of images of (X-x)^i (Y-y)^j V^k under X=x+u, Y=y+u z, V=z+u w, mod u^r,
 # over all i,j>=0 and 0<=k<=h. Computed by exact Gaussian elimination mod a large prime.
-import sys
-sys.path.insert(0, '/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/audit/l16/probes')
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
 from math import comb
 from probe_sixteenth_list_adaptive_quotient import rank as rank_closed
 from probe_sixteenth_list_quotient_jets import local as rank_sum

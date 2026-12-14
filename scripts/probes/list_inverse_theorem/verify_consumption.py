@@ -3,6 +3,12 @@
 S-in-G (Phi_R singular with root in G \\ R) there is exactly one list member S0 with |S0| <= e-1 and |S0 \\ R| <= 1, and
 for every member S0 of size <= e-1 the number of such R is C(n-|S0|, e-2-|S0|) + |S0| C(n-|S0|, e-1-|S0|).
 Centres: sparse centres (codeword + few errors) and product + anchors tuned to have members at agreement k+2."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: verify_consumption.py")
+
 import random
 from itertools import combinations
 from math import comb as _comb

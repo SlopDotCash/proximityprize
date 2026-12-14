@@ -1,5 +1,11 @@
 """Exact quotient losses and hit frequencies. See hit-miss-contact.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: hit_miss_contact.py")
+
+
 from fractions import Fraction
 from math import ceil
 from itertools import product

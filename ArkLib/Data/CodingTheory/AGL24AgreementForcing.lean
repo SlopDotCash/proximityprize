@@ -57,7 +57,7 @@ theorem coeff_eq_of_agree {k : ℕ} (α : ι → F) (hα : Function.Injective α
   have hroot : ∀ i, (∑ m : Fin k, f m * (α i) ^ (m : ℕ)
       = ∑ m : Fin k, g m * (α i) ^ (m : ℕ)) → p.eval (α i) = 0 := by
     intro i hi
-    rw [hp, Polynomial.eval_finset_sum]
+    rw [hp, Polynomial.eval_finsetSum]
     have : ∀ m : Fin k, ((Polynomial.C (f m - g m) * Polynomial.X ^ (m : ℕ)).eval (α i))
         = (f m - g m) * (α i) ^ (m : ℕ) := fun m => by
       rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
@@ -92,9 +92,9 @@ theorem coeff_eq_of_agree {k : ℕ} (α : ι → F) (hα : Function.Injective α
     omega
   -- Zero polynomial: coefficients agree.
   funext m₀
-  have hcoeff := congrArg (fun q => Polynomial.coeff q (m₀ : ℕ)) hp0
+  have hcoeff := congrArg (fun q => AddMonoidAlgebra.coeff q (m₀ : ℕ)) hp0
   rw [hp] at hcoeff
-  simp only [Polynomial.finset_sum_coeff, Polynomial.coeff_C_mul,
+  simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul,
     Polynomial.coeff_X_pow, Polynomial.coeff_zero] at hcoeff
   rw [Finset.sum_eq_single m₀ (fun m _ hne => by
       rw [if_neg (fun h => hne (Fin.ext (by exact_mod_cast h.symm))), mul_zero])

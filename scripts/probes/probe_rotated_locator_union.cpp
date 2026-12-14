@@ -1,5 +1,6 @@
 // Count intersections of signed locator modes at two arbitrary reserved anchors.
 // The Python driver supplies one palette per anchor and checks the field construction.
+#include "locator_norm_tree.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -10,61 +11,17 @@
 #include <numeric>
 #include <set>
 #include <stdexcept>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
 namespace {
-using Count = std::uint64_t;
-using Signature = std::vector<int>;
-using Palette = std::map<Signature, unsigned>;
-
-struct Occupancy {
-    Count present;
-    Count doubled;
-    int size;
-};
-
-class NormTree {
-    int order_, size_, step_;
-    std::map<std::pair<int, Signature>, std::vector<Occupancy>> cache_;
-
-    const std::vector<Occupancy>& visit(int node, const Signature& signature) {
-        auto [entry, inserted] = cache_.try_emplace({node, signature});
-        auto& out = entry->second;
-        if (!inserted) return out;
-        const int maximum = node % step_ ? std::min(2, *std::min_element(signature.begin(), signature.end())) : 0;
-        const Count bit = Count{1} << (node - 1);
-        for (int used = 0; used <= maximum; ++used) {
-            const Occupancy current{used ? bit : 0, used == 2 ? bit : 0, used};
-            if (signature.size() == 1) {
-                if (signature.front() == used) out.push_back(current);
-                continue;
-            }
-            const auto middle = signature.begin() + signature.size() / 2;
-            Signature left(signature.begin(), middle), right(middle, signature.end());
-            for (auto& x : left) x -= used;
-            for (auto& x : right) x -= used;
-            const auto& lhs = visit(node / 2, left);
-            const auto& rhs = visit((order_ - node) / 2, right);
-            for (const auto& a : lhs) {
-                for (const auto& b : rhs) {
-                    const int weight = used + a.size + b.size;
-                    if (weight > size_ || (node == order_ / 4 && weight != size_)) continue;
-                    out.push_back({current.present | a.present | b.present,
-                                   current.doubled | a.doubled | b.doubled, weight});
-                }
-            }
-        }
-        return out;
-    }
-
-public:
-    NormTree(int order, int size, int step) : order_(order), size_(size), step_(step) {}
-    const std::vector<Occupancy>& choices(const Signature& signature) {
-        return visit(order_ / 4, signature);
-    }
-};
+using locator::Count;
+using locator::NormTree;
+using locator::Occupancy;
+using locator::Palette;
+using locator::Signature;
 
 struct Exponents {
     int left;
@@ -124,9 +81,12 @@ struct Orbit {
     }
 };
 
+using Incidences = std::map<Signature, std::array<Count, 2>>;
+
 struct Record {
     std::array<std::uint8_t, 64> local{};
     unsigned signs{};
+    std::array<Count, 2>* totals{};
 };
 using Bins = std::unordered_map<Count, std::vector<Record>>;
 
@@ -165,8 +125,12 @@ class Reflections {
                 sum.left += sign * diff.left;
                 sum.right += sign * diff.right;
             }
-            count += accepted(sum.left, left, a.signs, order_) &&
-                     accepted(sum.right, right, b.signs, order_);
+            if (accepted(sum.left, left, a.signs, order_) &&
+                accepted(sum.right, right, b.signs, order_)) {
+                ++count;
+                if (a.totals) ++(*a.totals)[(sum.left & order_) != 0];
+                if (b.totals) ++(*b.totals)[(sum.right & order_) != 0];
+            }
             previous = gray;
         }
         return count;
@@ -191,13 +155,15 @@ public:
         }
     }
 
-    Bins group(const Palette& palette, NormTree& tree, int side) const {
+    Bins group(const Palette& palette, NormTree& tree, int side, Incidences* incident) const {
         Bins bins;
         for (const auto& [signature, signs] : palette) {
+            auto* totals = incident ? &(*incident)[signature] : nullptr;
             const int total = std::accumulate(signature.begin(), signature.end(), 0);
             for (const auto& occ : tree.choices(signature)) {
                 Record record;
                 record.signs = signs;
+                record.totals = totals;
                 Count key = total;
                 for (std::size_t i = 0; i < orbits_.size(); ++i) {
                     const auto& orbit = orbits_[i];
@@ -227,7 +193,9 @@ public:
 };
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    bool detail = argc == 2 && std::string_view(argv[1]) == "--incidences";
+    if (argc > 1 && !detail) throw std::invalid_argument("expected --incidences");
     int order, reserved, size, product;
     if (!(std::cin >> order >> reserved >> size >> product) ||
         order < 8 || order > 128 || !std::has_single_bit(unsigned(order)) ||
@@ -252,12 +220,24 @@ int main() {
         signs |= bit;
     }
     NormTree tree(order, size, step);
+    std::vector<Incidences> totals(reserved);
     for (int gap = 1; gap < reserved; ++gap) {
         Reflections pair(order, step, gap * step);
         for (int a = 0, b = gap; b < reserved; ++a, ++b) {
-            const auto first = pair.group(palettes[a], tree, 0);
-            const auto second = pair.group(palettes[b], tree, 1);
+            const auto first = pair.group(palettes[a], tree, 0, detail ? &totals[a] : nullptr);
+            const auto second = pair.group(palettes[b], tree, 1, detail ? &totals[b] : nullptr);
             std::cout << a << ' ' << b << ' ' << pair.count(first, second, residue(a), residue(b)) << '\n';
+        }
+    }
+    if (detail) {
+        for (int a = 0; a < reserved; ++a) {
+            for (const auto& [v, signs] : palettes[a]) {
+                for (int b : {0,1}) if (signs & (1u << b)) {
+                    std::cout << a << ' ' << residue(a) + b*order << ' ' << totals[a].at(v)[b];
+                    for (int x : v) std::cout << ' ' << x;
+                    std::cout << '\n';
+                }
+            }
         }
     }
 }

@@ -10,6 +10,12 @@ set. The count is 23 = n + 3: all 19 covered sites and four scalars at the uncov
 
     python3 probe_successor_converse_check.py     # about a minute, needs numpy
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_successor_converse_check.py")
+
 from itertools import combinations
 import sys
 

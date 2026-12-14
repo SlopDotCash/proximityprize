@@ -3,6 +3,12 @@
 Use Python 3. See cross-order-lists.md. Both large rank estimates are
 recomputed from their support data. All comparisons use integers.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: cross_order.py")
+
 from fractions import Fraction
 from math import prod
 

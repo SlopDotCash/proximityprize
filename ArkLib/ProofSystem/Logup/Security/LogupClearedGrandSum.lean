@@ -57,7 +57,7 @@ theorem eval_clearedGrandSumPoly (oStmt : ∀ i, OStmtIn F n M i)
           - (lookupMultiplicityCount oStmt a : F)) *
           ∏ b ∈ Finset.univ.erase a, (v + b) := by
   unfold clearedGrandSumPoly
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl (fun a _ => ?_)
   rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_prod]
   congr 1
@@ -163,7 +163,7 @@ theorem clearedGrandSumPolyOn_ne_zero_of_bad_lookup (V : Finset F)
   intro hzero
   have heval : (clearedGrandSumPolyOn V oStmt mult).eval (-a₀) = 0 := by rw [hzero]; simp
   unfold clearedGrandSumPolyOn at heval
-  rw [Polynomial.eval_finset_sum] at heval
+  rw [Polynomial.eval_finsetSum] at heval
   have hterms : ∀ a ∈ V, a ≠ a₀ →
       (Polynomial.C
         ((∑ u ∈ (Finset.univ : Finset (Hypercube n)).filter
@@ -239,7 +239,7 @@ theorem residue_sum_eq_zero_iff_clearedGrandSumPolyOn_eval (V : Finset F)
       (clearedGrandSumPolyOn V oStmt mult).eval x = 0 := by
   rw [sum_div_eq_zero_iff_cleared V _ x hden]
   unfold clearedGrandSumPolyOn
-  rw [Polynomial.eval_finset_sum]
+  rw [Polynomial.eval_finsetSum]
   constructor <;> intro h <;> [skip; skip] <;>
   · rw [← h]
     refine Finset.sum_congr rfl (fun a ha => ?_)

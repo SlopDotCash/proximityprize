@@ -1,6 +1,7 @@
 import os
 import sys
 from html.parser import HTMLParser
+from pathlib import Path
 
 
 def _attributes(attrs):
@@ -72,12 +73,13 @@ class _NavSpans(HTMLParser):
                 self._nav_depth += 1
 
     def handle_startendtag(self, tag, attrs):
-        # A self-closing nav div is a complete (empty) block; other
-        # self-closing tags inside a block do not change its depth.
-        if (tag == "div" and self._nav_start is None
-                and _attributes(attrs).get("id") == "arklib-global-nav"):
-            start = self._offset()
-            self.spans.append((start, start + len(self.get_starttag_text())))
+        # HTML ignores the self-closing flag on a div: <div/> opens a
+        # div in the browser, so it starts (or nests inside) a nav
+        # block exactly like <div>, and only a later </div> closes it.
+        # Treating it as a complete empty block removed the nav only
+        # up to the first </div> and left the rest behind on success.
+        if tag == "div":
+            self.handle_starttag(tag, attrs)
         elif tag == "link":
             self.handle_starttag(tag, attrs)
 
@@ -99,25 +101,43 @@ def _without_nav(content):
 
 
 def revert_nav(directory):
+    # os.walk follows a linked starting directory. Path removes a trailing
+    # slash or /. without resolving the link to its target.
+    if Path(directory).is_symlink():
+        raise RuntimeError(f"Refusing symlinked directory: {directory}")
     print(f"Reverting nav in {directory}...")
 
     errors = []
     for root, dirs, files in os.walk(directory):
+        for name in dirs:
+            if os.path.islink(os.path.join(root, name)):
+                # os.walk does not descend into a symlinked subdirectory,
+                # so every page under it was silently skipped while the
+                # run still reported success. Refuse it, as a symlinked
+                # docs/blueprint root already is, instead of writing
+                # through the link or pretending those pages were done.
+                errors.append(
+                    f"Refusing symlinked directory: {os.path.join(root, name)}")
         for file in files:
             # Match inject_nav: an uppercase .HTML page carries the nav
             # too, and skipping it left the nav behind on a success exit.
             if file.lower().endswith(".html"):
                 file_path = os.path.join(root, file)
                 if os.path.islink(file_path):
-                    # Do not rewrite through a symlink, but tell the
-                    # operator this page was not reverted here.
-                    print(f"Skipping symlinked page {file_path}",
-                          file=sys.stderr)
+                    # Do not rewrite through a symlink; a warning with
+                    # a success exit left this page carrying the nav
+                    # while the run reported it reverted. Refuse it,
+                    # as a symlinked directory already is.
+                    errors.append(
+                        f"Refusing symlinked page: {file_path}")
                     continue
                 try:
                     if not os.path.isfile(file_path) or os.stat(file_path).st_nlink > 1:
                         raise ValueError(f"Refusing non-regular or hard-linked page: {file_path}")
-                    with open(file_path, "r", encoding="utf-8") as f:
+                                        # newline="" keeps a CRLF page's endings: the default
+                    # universal-newline read rewrote every CRLF to LF on
+                    # write-back, even for a page with no nav to remove.
+                    with open(file_path, "r", encoding="utf-8", newline="") as f:
                         content = f.read()
 
                     try:
@@ -127,7 +147,7 @@ def revert_nav(directory):
                             "unclosed arklib-global-nav block "
                             f"in {file_path}") from None
 
-                    with open(file_path, "w", encoding="utf-8") as f:
+                    with open(file_path, "w", encoding="utf-8", newline="") as f:
                         f.write(content)
 
                 except Exception as e:
@@ -149,4 +169,7 @@ if __name__ == "__main__":
     if not os.path.isdir(target_dir):
         print(f"Error: {target_dir} is not a directory", file=sys.stderr)
         sys.exit(1)
-    revert_nav(target_dir)
+    try:
+        revert_nav(target_dir)
+    except RuntimeError as error:
+        sys.exit(str(error))

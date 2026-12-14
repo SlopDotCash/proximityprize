@@ -90,7 +90,7 @@ theorem weight_Λ_mul (f g H : F[X][Y]) (D : ℕ) (hf : f ≠ 0) (hg : g ≠ 0) 
   have hgc_ne : g.coeff i_g ≠ 0 := Polynomial.mem_support_iff.mp hig_sup
   have hkey : ((f * g).coeff (i_f + i_g)).coeff (af + ag)
       = (f.coeff i_f).leadingCoeff * (g.coeff i_g).leadingCoeff := by
-    rw [Polynomial.coeff_mul, Polynomial.finset_sum_coeff]
+    rw [Polynomial.coeff_mul, Polynomial.finsetSum_coeff]
     rw [Finset.sum_eq_single (i_f, i_g)]
     · dsimp only
       rw [Polynomial.coeff_mul, Finset.sum_eq_single (af, ag)]

@@ -1,5 +1,11 @@
 """Test involution-equivariant septic tetrahedron quotients on the named second prime."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_septic_tetrahedron_symmetry.py")
+
+
 from collections import Counter
 from itertools import combinations, product
 from math import prod

@@ -89,7 +89,7 @@ theorem genPoly_smul {M : ℕ} (r : F) (x : Fin M → F) :
 theorem genPoly_coeff_self {M : ℕ} (c : Fin M → F) (i : Fin M) :
     (genPoly c).coeff (i : ℕ) = c i := by
   simp only [genPoly]
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   rw [Finset.sum_eq_single i]
   · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
   · intro j _ hne
@@ -339,7 +339,7 @@ theorem upper_window_surjective (dom : Fin n ↪ F) {k m : ℕ}
   have hpcoeff : ∀ d : ℕ, p.coeff d
       = ∑ j : Fin m, if k + 1 + (j : ℕ) = d then t (Sum.inl j) else 0 := by
     intro d
-    rw [hp, Polynomial.finset_sum_coeff]
+    rw [hp, Polynomial.finsetSum_coeff]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]
     rcases eq_or_ne d (k + 1 + (j : ℕ)) with h | h

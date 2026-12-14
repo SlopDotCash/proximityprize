@@ -997,7 +997,7 @@ private theorem exists_index_of_pow_eq_one_aux {m : ℕ} (hm : m ≠ 0)
   have hHcard : H.card = m := by rw [card_image_of_injective _ dom.injective, card_univ, hn]
   have hzH : z ∉ H := fun hmem => by obtain ⟨i, _, hi⟩ := mem_image.mp hmem; exact hno i hi
   let P : K[X] := X ^ m - C 1
-  have hPdeg : P.natDegree = m := natDegree_X_pow_sub_C
+  have hPdeg : P.natDegree = m := natDegree_X_pow_sub_C _
   have hPne : P ≠ 0 := fun h0 => hm (by simpa [h0] using hPdeg.symm)
   have hroots : (insert z H).card ≤ P.natDegree := by
     apply Polynomial.card_le_natDegree_of_injOn_of_eval_eq_zero hPne Function.injective_id.injOn
@@ -1372,7 +1372,7 @@ theorem no_quadratic_cover {p : ℕ} [CharP K p]
           dom.injective (by rw [hτ_dom, hτ_dom, div_div_cancel₀ hlam_ne])
         have hfix2 : (univ.filter fun i : I => τ i = i).card ≤ 2 := by
           let Fpoly : K[X] := X ^ 2 - C lam
-          have hFdeg : Fpoly.natDegree = 2 := natDegree_X_pow_sub_C
+          have hFdeg : Fpoly.natDegree = 2 := natDegree_X_pow_sub_C _
           have hFne : Fpoly ≠ 0 := fun h0 => by simp [h0] at hFdeg
           refine (Polynomial.card_le_natDegree_of_injOn_of_eval_eq_zero hFne
             dom.injective.injOn ?_).trans hFdeg.le

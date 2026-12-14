@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check the named-field four-head allocation, Möbius maps and collision budget."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import Counter
 from itertools import combinations
 from math import prod

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """Check the four-head order-32 occupation and first-prime endpoint arithmetic."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from itertools import product
 from math import comb
 

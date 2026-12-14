@@ -110,8 +110,13 @@ def realise(sets, n, k, t, Q, rng, target=None):
     return best
 
 if __name__ == "__main__":
-    fn, n, k, r = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
-    nrec = int(sys.argv[5]) if len(sys.argv) > 5 else 3
+    if not 5 <= len(sys.argv) <= 6:
+        sys.exit("usage: inv_census_verify.py file.jsonl n k r [records]")
+    try:
+        fn, n, k, r = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
+        nrec = int(sys.argv[5]) if len(sys.argv) > 5 else 3
+    except ValueError:
+        sys.exit("usage: inv_census_verify.py file.jsonl n k r [records]")
     t = k + r
     rng = random.Random(5)
     Q61 = find_prime(61, 1024)

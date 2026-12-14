@@ -38,6 +38,12 @@ SCOPE CORRECTIONS (audit 2026-10-28, L103):
     uses that, and separately records the trivial identity eta_{hb}(mu_n) = eta_b(mu_n).
   * In T3, b -> h*b maps C1 to C2, i.e. it pairs two different quarter cosets.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import numpy as np
 
 def isprime(m):

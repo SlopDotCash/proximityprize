@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact fixtures for the dispersed and concentrated parts of affine amplification."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations, product

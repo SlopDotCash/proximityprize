@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Test the cancellation at singular slope parameters by nonexceptional Taylor evaluations."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from probe_quarter_coset_lists import poly_mul, require
 
 

@@ -4,6 +4,11 @@ W = ZA' ZB - ZA ZB' is squarefree of degree 6 and the critical-value polynomial
 D(t) = Res_x(ZA - t ZB, W) (degree 6) is squarefree, so phi = ZA/ZB has six simple branch points,
 monodromy S_4 and an irreducible genus-4 fibre correspondence.  Also checks phi(0) != phi(inf),
 phi unramified at 0 and inf (so |S| = 12).  Usage: python3 tpc_E2_exact.py"""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import sys
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 from tpc_verify import padd, pscale, pmul, pdivmod, pder, ev, locator, trim, root_of_unity

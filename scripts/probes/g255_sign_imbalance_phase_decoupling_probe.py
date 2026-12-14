@@ -20,6 +20,12 @@ discrepancy k/(2k) = 1/2. This refutes the "one-atom phase-histogram" admissibil
 marginal phase-discrepancy route (G252-G254 chain).
 """
 from __future__ import annotations
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import numpy as np
 
 

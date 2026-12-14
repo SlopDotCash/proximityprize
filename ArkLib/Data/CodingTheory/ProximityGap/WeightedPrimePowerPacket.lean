@@ -81,7 +81,7 @@ lemma weightPoly_natDegree_lt {n : ℕ} [NeZero n] (w : ZMod n → ℕ) :
 lemma weightPoly_coeff {n : ℕ} [NeZero n] (w : ZMod n → ℕ) (m : ℕ) :
     (weightPoly w).coeff m = if m < n then ((w ((m : ℕ) : ZMod n) : ℚ)) else 0 := by
   classical
-  rw [weightPoly, finset_sum_coeff]
+  rw [weightPoly, finsetSum_coeff]
   by_cases hm : m < n
   · rw [if_pos hm]
     rw [Finset.sum_eq_single_of_mem ((m : ℕ) : ZMod n) (Finset.mem_univ _)]
@@ -320,10 +320,10 @@ theorem total_weight_eq_p_mul {L : Type*} [Field L] [CharZero L]
   haveI : Fact p.Prime := ⟨hp⟩
   have hcomb := vanishing_weight_eq_packet_combination hp hζ hsum
   have heval := congrArg (Polynomial.eval (1 : ℚ)) hcomb
-  rw [eval_finset_sum] at heval
+  rw [eval_finsetSum] at heval
   have hL : Polynomial.eval (1 : ℚ) (weightPoly w)
       = ((∑ e : ZMod (p ^ (a + 1)), w e : ℕ) : ℚ) := by
-    rw [weightPoly, eval_finset_sum, Nat.cast_sum]
+    rw [weightPoly, eval_finsetSum, Nat.cast_sum]
     exact Finset.sum_congr rfl fun e _ => by simp
   have hR : ∀ s ∈ Finset.range (p ^ a),
       Polynomial.eval (1 : ℚ)

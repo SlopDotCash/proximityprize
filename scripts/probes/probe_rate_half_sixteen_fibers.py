@@ -1,5 +1,10 @@
 """Verify the first-prime rate-half MCA ceiling 19/64."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 from math import prod
 

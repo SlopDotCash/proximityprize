@@ -4,6 +4,12 @@ All five rank tables are regenerated. Run with assertions enabled.
 See docs/research/proximity-gap/isolated-low.md for the geometric inputs.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: isolated_low.py")
+
+
 import json
 from fractions import Fraction
 from functools import cache

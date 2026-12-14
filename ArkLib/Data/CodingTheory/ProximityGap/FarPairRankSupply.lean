@@ -187,7 +187,7 @@ theorem card_pair_coherent_high_eq (dom : Fin n ↪ F) {k m : ℕ}
       calc Q.degree ≤ (Q.natDegree : WithBot ℕ) :=
             Polynomial.degree_le_natDegree
         _ < ((k + 1 + d : ℕ) : WithBot ℕ) := by exact_mod_cast by omega)]
-    rw [hQ, Polynomial.finset_sum_coeff]
+    rw [hQ, Polynomial.finsetSum_coeff]
     calc ∑ i : Fin d, (C (t i) * X ^ (k + 1 + (i : ℕ))).coeff (k + 1 + (j : ℕ))
         = ∑ i : Fin d, (if i = j then t i else 0) := by
           refine Finset.sum_congr rfl fun i _ => ?_

@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lemma516TimePFalse
 
+open LegacyDuplex
+
 /-!
 # `Lemma5_14HonestFalseStatement` is FALSE as stated: a machine-checked fork countermodel
 

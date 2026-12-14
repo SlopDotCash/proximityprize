@@ -4,6 +4,12 @@ Recompute the ranks at both supports and test the improved sixteenth-rate
 profile. See graded-primary.md for the geometric argument.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: graded_primary.py")
+
+
 import json
 from fractions import Fraction as Q
 from math import ceil, comb, factorial

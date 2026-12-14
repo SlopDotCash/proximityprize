@@ -4,6 +4,12 @@ Run with Python 3 and a C++17 compiler. Regenerates all eight rank bounds.
 The proof and scope are given in shared-contact.md.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: shared_contact.py")
+
+
 import json
 from math import ceil
 

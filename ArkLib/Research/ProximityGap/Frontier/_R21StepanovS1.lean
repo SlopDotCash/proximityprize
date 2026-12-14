@@ -235,9 +235,9 @@ theorem one_and_cubic_pow_independent
   obtain ⟨h0, h1⟩ := cubic_stepanov_independence hq_odd hu hv huv hD
     (Polynomial.C a) (Polynomial.C b) hCa hCb hR
   constructor
-  · have := congrArg (fun p => Polynomial.coeff p 0) h0
+  · have := congrArg (fun p => AddMonoidAlgebra.coeff p 0) h0
     simpa using this
-  · have := congrArg (fun p => Polynomial.coeff p 0) h1
+  · have := congrArg (fun p => AddMonoidAlgebra.coeff p 0) h1
     simpa using this
 
 end ArkLib.ProximityGap.Frontier.R21StepanovS1

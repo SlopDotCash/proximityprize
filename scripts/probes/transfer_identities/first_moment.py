@@ -7,6 +7,11 @@ E_inv(n,d,p)  = (expected inversion-symmetric solutions per C) * (#C)   [odd d],
 Asymptotics: with theta = d/n, log T ~ n H(theta), H = -3t ln t - (1-3t) ln(1-3t), so accidents are
 expected iff p < p_crit(theta) ~ exp(H(theta)/theta), a constant independent of n.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from math import lgamma, log, exp, comb
 import sys
 sys.path.insert(0, __import__('os').path.dirname(__file__))

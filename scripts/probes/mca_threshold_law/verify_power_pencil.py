@@ -1,5 +1,10 @@
 """Rate 1/2: three collinear heads on the power pencil X^{n/4} (fibres = three cosets of mu_{n/4}).
 Quotient mu_4 (t = X^{n/4}), quotient degree 1, locator on <= n/4 - 2 sites of the fourth coset."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from head_lp import first_failure_fast, collinear_site, lp_capacity
 n = 2 ** 30; k = n // 2; h = n // 4
 sites = [collinear_site((0, 0, 'a')),      # t = 1  : heads 0,1 equal (P = 0)

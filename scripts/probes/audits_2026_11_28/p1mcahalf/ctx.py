@@ -1,3 +1,9 @@
+
+import sys as _sys
+
+if len(_sys.argv) < 3:
+    _sys.exit("usage: ctx.py PATTERN WIDTH [FILE...]")
+
 import sys, re, os
 # usage: ctx.py PATTERN WIDTH FILE...
 pat = re.compile(sys.argv[1])

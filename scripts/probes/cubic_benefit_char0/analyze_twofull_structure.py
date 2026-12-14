@@ -9,6 +9,12 @@ For each class (A1, A2, A3) (A1, A2 full of size m, A3 = grid part of the third 
 Exact combinatorics only (the classes themselves were certified in the census runs).
 usage: python3 analyze_twofull_structure.py
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: analyze_twofull_structure.py")
+
 import json, glob
 from collections import Counter
 

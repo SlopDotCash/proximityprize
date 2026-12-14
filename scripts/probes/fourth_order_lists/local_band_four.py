@@ -4,6 +4,12 @@ Use python3 local_band_four.py to replay direct elimination controls.
 Production profile checks run in separate_degrees.py.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: local_band_four.py")
+
+
 import random
 
 if __package__:

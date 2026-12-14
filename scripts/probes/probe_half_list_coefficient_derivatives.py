@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
 """Certify half-rate decoding via derivatives of a linear equation's denominator."""
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 from math import isqrt
 

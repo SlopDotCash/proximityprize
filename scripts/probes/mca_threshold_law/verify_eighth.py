@@ -1,4 +1,10 @@
 """P2 rate 1/8: the 3+1 transverse attack and the planar cubic quartet on a 32-site quotient."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: verify_eighth.py")
+
 from head_lp import first_failure_fast as first_failure, noncollinear_site_abstract
 
 n = 2 ** 30

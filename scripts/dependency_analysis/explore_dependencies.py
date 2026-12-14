@@ -8,9 +8,9 @@ import argparse
 from collections import defaultdict
 
 if __package__:
-    from .generate_dependency_graph import canonical_module_name, split_module_list
+    from .generate_dependency_graph import canonical_module_name, is_internal_module, split_module_list
 else:
-    from generate_dependency_graph import canonical_module_name, split_module_list
+    from generate_dependency_graph import canonical_module_name, is_internal_module, split_module_list
 
 
 def load_dependencies(json_file: str):
@@ -74,12 +74,20 @@ def show_module_info(data, module_name: str) -> bool:
     # this module's dependencies are the sources of edges targeting it.
     # A duplicated edge is still one dependency (as the top list already
     # counts it); listing it twice inflated both counts in this view.
+    # A self-edge is not a dependency and an endpoint missing from
+    # `nodes` is not a module this graph knows (the top list already
+    # excludes both); listing either inflated the counts here.
+    node_ids = {node['id'] for node in data['nodes']}
     dependencies = sorted({edge['source'] for edge in data['edges']
-                           if edge['target'] == module_name})
+                           if edge['target'] == module_name
+                           and edge['source'] != module_name
+                           and edge['source'] in node_ids})
 
     # Find dependents (what imports this module)
     dependents = sorted({edge['target'] for edge in data['edges']
-                         if edge['source'] == module_name})
+                         if edge['source'] == module_name
+                         and edge['target'] != module_name
+                         and edge['target'] in node_ids})
 
     print(f"\nModule: {module_name}")
     print(f"Type: {module_node['type']}")
@@ -96,6 +104,7 @@ def show_category_summary(data, category: str) -> bool:
     """Show summary for a specific category."""
     category = normalize_module_name(category)
 
+    node_ids = {node['id'] for node in data['nodes']}
     modules = []
     for node in data['nodes']:
         # A category is a whole name component: `Data` must not also list
@@ -113,7 +122,9 @@ def show_category_summary(data, category: str) -> bool:
     for module in sorted(modules):
         # Count dependencies
         deps = len({edge['source'] for edge in data['edges']
-                    if edge['target'] == module})
+                    if edge['target'] == module
+                    and edge['source'] != module
+                    and edge['source'] in node_ids})
         print(f"  {module} ({deps} dependencies)")
     return True
 
@@ -124,9 +135,14 @@ def show_top_dependencies(data, limit: int = 10):
     dep_counts = defaultdict(int)
     # A duplicated edge is still one dependency, and ties break by name
     # so the list is stable regardless of edge order in the JSON.
+    node_ids = {node['id'] for node in data['nodes']}
     for source, target in {(edge['source'], edge['target'])
                            for edge in data['edges']}:
-        if target == 'ArkLib' or target.startswith('ArkLib.'):
+        # A self-edge is not a dependency, and an edge endpoint missing
+        # from `nodes` is not a module this graph can rank: counting
+        # either put a phantom (or the module itself) in the top list.
+        if (source != target and source in node_ids and target in node_ids
+                and is_internal_module(target)):
             dep_counts[target] += 1
 
     sorted_modules = sorted(dep_counts.items(), key=lambda x: (-x[1], x[0]))
@@ -165,7 +181,9 @@ def show_dependency_path(data, source: str, target: str) -> bool:
         for edge in data['edges']:
             if edge['target'] == current:
                 next_module = edge['source']
-                if next_module not in visited:
+                # A path may only run through modules the graph lists;
+                # an endpoint missing from `nodes` is a phantom hop.
+                if next_module in node_ids and next_module not in visited:
                     queue.append((next_module, path + [next_module]))
 
     print(f"No dependency path found from {source} to {target}")
@@ -189,16 +207,20 @@ def interactive_mode(data):
             if not cmd:
                 continue
 
-            if cmd[0] == 'quit':
+            # Exact arity per command: a trailing token was silently
+            # dropped, so `info ArkLib.Foo ArkLib.Bar` reported only
+            # the first module and `quit now` quit -- the interactive
+            # twin of the combined-flag drop the CLI dispatch refuses.
+            if cmd[0] == 'quit' and len(cmd) == 1:
                 break
-            elif cmd[0] == 'info' and len(cmd) > 1:
+            elif cmd[0] == 'info' and len(cmd) == 2:
                 show_module_info(data, cmd[1])
-            elif cmd[0] == 'category' and len(cmd) > 1:
+            elif cmd[0] == 'category' and len(cmd) == 2:
                 show_category_summary(data, cmd[1])
-            elif cmd[0] == 'top':
+            elif cmd[0] == 'top' and len(cmd) <= 2:
                 limit = nonnegative_int(cmd[1]) if len(cmd) > 1 else 10
                 show_top_dependencies(data, limit)
-            elif cmd[0] == 'path' and len(cmd) > 2:
+            elif cmd[0] == 'path' and len(cmd) == 3:
                 show_dependency_path(data, cmd[1], cmd[2])
             else:
                 print("Invalid command. Type 'quit' to exit.")

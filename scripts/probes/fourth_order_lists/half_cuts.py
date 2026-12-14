@@ -1,5 +1,11 @@
 """Recompute the half-rate certificate in half-cuts.md, with assertions enabled."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: half_cuts.py")
+
+
 import json
 from fractions import Fraction
 from math import ceil

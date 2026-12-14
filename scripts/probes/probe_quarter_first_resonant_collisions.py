@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """First-prime quarter-rate list safety at 9939/20000 agreement."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 
 from probe_joint_list_contact_boards import linear

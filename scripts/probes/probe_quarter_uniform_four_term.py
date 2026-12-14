@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Verify the length-independent 249/500 quarter-rate agreement certificate."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from fractions import Fraction as F
 
 from probe_half_list_uniform_length import source as half_source
