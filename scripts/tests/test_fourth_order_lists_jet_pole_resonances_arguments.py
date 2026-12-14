@@ -25,6 +25,14 @@ class JetPoleResonancesArguments(unittest.TestCase):
             with self.subTest(args=args):
                 self.assert_refused(*args)
 
+    def test_import_does_not_read_arguments(self):
+        result = subprocess.run(
+            [sys.executable, "-c", "import jet_pole_resonances", "--bogus"],
+            capture_output=True, text=True, timeout=60, cwd=PROBE.parent,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
