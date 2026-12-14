@@ -20,7 +20,7 @@ Usage: python3 probe_466_anchor_regime_scan.py
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 from collections import Counter
 from math import log
