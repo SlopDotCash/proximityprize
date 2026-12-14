@@ -156,7 +156,11 @@ For the line, the second moment gives
 $$
 q-M \le \frac{q(q-1)}{C+q-1}\le\frac{Q^2}C.
 $$
-In particular, **at most 28 challenges escape** on the first half-rate
+In [InverseBudget.lean](../../../ArkLib/Research/ProximityGap/Frontier/InverseBudget.lean),
+`quotient_density` and `quotient_list` prove the general transfer tests.
+The Lean theorem `half_256` verifies the first row including the list
+exponent and a sharper error bound. The remaining rows use the numerical
+tests in the script. **At most 28 challenges escape** on the first half-rate
 line, since $29\binom{512}{257}>2^{512}$. The bound leaves open whether
 the error is already one there. For the list, independently choose $j+1$
 marked sites in each of $b$ disjoint blocks of size $h$. This gives

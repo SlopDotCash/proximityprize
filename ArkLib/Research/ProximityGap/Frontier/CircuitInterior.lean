@@ -49,6 +49,54 @@ theorem half_of_count {n j : ℕ} [NeZero n] (x : Fin n ↪ F) (hj : 0 < j)
       _ / (Fintype.card F : ℝ≥0∞) ≤ 1 / ((2 : ℕ) : ℝ≥0∞))
   exact (not_le_of_gt (more_than_half Fintype.card_pos hc hQ)) hcount
 
+/-- Lift a monotone boundary obstruction from any power-of-two quotient of a
+smooth grid. The requested radius can include a partially used last fiber. -/
+theorem transfer_quotient (D : I ↪ F) [ReedSolomon.Smooth D]
+    {h m j k e : ℕ} (hp : ∃ b : ℕ, h = 2^b) (hm : 0 < m) (hn : Fintype.card I = m*h)
+    (hj : 0 < j) (hju : j+1 ≤ h) (lower : (j-1)*m < k) (upper : k ≤ j*m)
+    (agree : Fintype.card I ≤ e + (j*m+m))
+    (width : ℕ) [NeZero width] (P : ℝ≥0∞ → Prop)
+    (mono : ∀ {a b}, a ≤ b → P a → P b)
+    (base : ∀ [NeZero h] (x : Fin h ↪ F) (δ : ℝ≥0),
+      (1-δ)*(Fintype.card (Fin h) : ℝ≥0) = ((j+1 : ℕ) : ℝ≥0) →
+      P (epsMCA (F := F) (ReedSolomon.code x j : Set (Fin h → F)) δ)) :
+    P (epsMCA (F := F) ((ReedSolomon.code D k : Set (I → F)) ^⋈ (Fin width))
+      (gridPt (ι := I) e)) := by
+  classical
+  let δ : ℝ≥0 := 1 - ((j+1 : ℕ) : ℝ≥0) / h
+  have hh' : 0 < (h : ℝ≥0) := by exact_mod_cast (show 0 < h by omega)
+  have hδ : (1-δ)*(Fintype.card (Fin h) : ℝ≥0) = ((j+1 : ℕ) : ℝ≥0) := by
+    have hr := (div_le_one hh').mpr (show ((j+1 : ℕ) : ℝ≥0) ≤ h by
+      exact_mod_cast (show j+1 ≤ h by omega))
+    unfold δ
+    rw [Fintype.card_fin, tsub_tsub_cancel_of_le hr, div_mul_cancel₀ _ hh'.ne']
+  have hg : δ ≤ gridPt (ι := I) e := by
+    apply tsub_le_iff_right.mpr
+    have hn' : 0 < (Fintype.card I : ℝ≥0) := by exact_mod_cast Fintype.card_pos
+    apply (mul_le_mul_iff_left₀ hn').mp
+    rw [one_mul, add_mul, gridPt_mul_card]
+    have heq : ((j+1 : ℕ) : ℝ≥0) / h * Fintype.card I = (((j+1)*m : ℕ) : ℝ≥0) := by
+      rw [hn, Nat.mul_comm m, Nat.cast_mul, ← mul_assoc, div_mul_cancel₀ _ hh'.ne', Nat.cast_mul]
+    rw [heq]
+    rw [Nat.succ_mul j m]
+    exact_mod_cast agree
+  obtain ⟨V,size,mem,fib,_,_⟩ := SmoothPowerMcaDescent.exists_smooth_base D hm hn hp
+  have hV : Fintype.card V = h := (Fintype.card_coe _).trans size
+  let _ : Nonempty V := Fintype.card_pos_iff.mp (by rw [hV]; omega)
+  let _ : NeZero h := ⟨by omega⟩
+  let E := Function.Embedding.subtype (· ∈ V)
+  let π (x : I) : V := ⟨D x ^ m, mem x⟩
+  have hf (v : V) : (univ.filter fun x => π x = v).card = m := by
+    simpa [π,Subtype.ext_iff] using fib v v.property
+  let e := (Fintype.equivFinOfCardEq hV).symm
+  let x := e.toEmbedding.trans E
+  rw [epsMCA_interleaved_eq]
+  have lift := FullFiberMcaLift.epsMCA_le_band D E π (X^m) hm hj lower upper
+    (by simp) (fun i => by simp [π,E]) hf δ
+  rw [ArkLib.ProximityGap.Frontier.MCAReindexThresholdEquiv.epsMCA_reindex_reedSolomon_eq
+    e x E (fun _ => rfl)] at lift
+  exact mono (lift.trans (epsMCA_mono _ hg)) (base x δ hδ)
+
 private theorem transfer (D : I ↪ F) [ReedSolomon.Smooth D]
     {d k s : ℕ} (hd : 0 < d) (hs : 0 < s) (hl : d*(s+1) ≤ Fintype.card I)
     (lo : Fintype.card I ≤ d*k) (hi : Fintype.card I ≤ d*(Fintype.card I-k))
@@ -113,40 +161,10 @@ private theorem transfer (D : I ↪ F) [ReedSolomon.Smooth D]
     rw [show d*(2*s+2) = 2*T by unfold T; ring]
     apply Nat.le_of_mul_le_mul_right _ (by omega : 0 < 2*T)
     exact ((Nat.div_mul_le_self _ _).trans_eq hn).trans (Nat.mul_le_mul_left _ hh)
-  let δ : ℝ≥0 := 1 - ((j+1 : ℕ) : ℝ≥0) / h
-  have hh' : 0 < (h : ℝ≥0) := by exact_mod_cast (show 0 < h by omega)
-  have hδ : (1-δ)*(Fintype.card (Fin h) : ℝ≥0) = ((j+1 : ℕ) : ℝ≥0) := by
-    have hr := (div_le_one hh').mpr (show ((j+1 : ℕ) : ℝ≥0) ≤ h by
-      exact_mod_cast (show j+1 ≤ h by omega))
-    unfold δ
-    rw [Fintype.card_fin, tsub_tsub_cancel_of_le hr, div_mul_cancel₀ _ hh'.ne']
-  have hg : δ ≤ gridPt (ι := I) (Fintype.card I - k - Fintype.card I / (d*(2*s+2))) := by
-    apply tsub_le_iff_right.mpr
-    have hn' : 0 < (Fintype.card I : ℝ≥0) := by exact_mod_cast Fintype.card_pos
-    apply (mul_le_mul_iff_left₀ hn').mp
-    rw [one_mul, add_mul, gridPt_mul_card]
-    have heq : ((j+1 : ℕ) : ℝ≥0) / h * Fintype.card I = (((j+1)*m : ℕ) : ℝ≥0) := by
-      rw [hn, Nat.mul_comm m, Nat.cast_mul, ← mul_assoc, div_mul_cancel₀ _ hh'.ne', Nat.cast_mul]
-    rw [heq]
-    rw [Nat.succ_mul j m]
-    exact_mod_cast (show Fintype.card I ≤
-      Fintype.card I - k - Fintype.card I / (d*(2*s+2)) + (j*m+m) by omega)
-  obtain ⟨V,size,mem,fib,_,_⟩ := SmoothPowerMcaDescent.exists_smooth_base D hm hn ⟨b,rfl⟩
-  have hV : Fintype.card V = h := (Fintype.card_coe _).trans size
-  let _ : Nonempty V := Fintype.card_pos_iff.mp (by rw [hV]; omega)
-  let _ : NeZero h := ⟨by omega⟩
-  let E := Function.Embedding.subtype (· ∈ V)
-  let π (x : I) : V := ⟨D x ^ m, mem x⟩
-  have hf (v : V) : (univ.filter fun x => π x = v).card = m := by
-    simpa [π,Subtype.ext_iff] using fib v v.property
-  let e := (Fintype.equivFinOfCardEq hV).symm
-  let x := e.toEmbedding.trans E
-  rw [epsMCA_interleaved_eq]
-  have lift := FullFiberMcaLift.epsMCA_le_band D E π (X^m) hm hj lower upper
-    (by simp) (fun i => by simp [π,E]) hf δ
-  rw [ArkLib.ProximityGap.Frontier.MCAReindexThresholdEquiv.epsMCA_reindex_reedSolomon_eq
-    e x E (fun _ => rfl)] at lift
-  exact mono (lift.trans (epsMCA_mono _ hg)) (base x hj (by omega) (by omega) δ hδ)
+  refine transfer_quotient D ⟨b,rfl⟩ hm hn hj (by omega) lower upper
+    (by omega) width P mono ?_
+  intro _ x δ hδ
+  exact base x hj (by omega) (by omega) δ hδ
 
 /-- When the selected and omitted parts both have size at least s, one
 can fix all but 2s sites and choose any s sites among the remaining 2s. -/

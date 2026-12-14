@@ -287,6 +287,115 @@ theorem both_256 (D : I ↪ F) [ReedSolomon.Smooth D]
     ((Nat.mul_le_mul_left d (by decide : 264 ≤ 520)).trans hl) lo hi width,
     simultaneous_full D hd (by decide : 0 < 259) (hsq.trans_lt margins_256.2) hl lo hi width⟩
 
+private theorem few_misses {q N M r : ℕ} (hr : q^2 < N*(r+1))
+    (hm : N*q ≤ M*(q+N-1)) : q-r ≤ M := by
+  by_contra! h
+  have hsmall : M + (r+1) ≤ q := by omega
+  have ha := Nat.mul_le_mul_left N hsmall
+  have hb := Nat.mul_le_mul_right q (show M ≤ q by omega)
+  have hc := hm.trans (Nat.mul_le_mul_left M (Nat.sub_le (q+N) 1))
+  nlinarith
+
+/-- The second moment bounds the number of missing challenges, with no
+rounding of the field size. A miss budget of zero gives full error. -/
+theorem quotient_density (D : I ↪ F) [ReedSolomon.Smooth D]
+    {h m j k e r : ℕ} (hp : ∃ b : ℕ, h = 2^b) (hm : 0 < m) (hn : Fintype.card I = m*h)
+    (hj : 0 < j) (hju : j+1 ≤ h) (lower : (j-1)*m < k) (upper : k ≤ j*m)
+    (agree : Fintype.card I ≤ e + (j*m+m))
+    (hr : Fintype.card F ^ 2 < h.choose (j+1) * (r+1)) (width : ℕ) [NeZero width] :
+    ((Fintype.card F - r : ℕ) : ℝ≥0∞) / Fintype.card F ≤
+      epsMCA (F := F) ((ReedSolomon.code D k : Set (I → F)) ^⋈ (Fin width))
+        (gridPt (ι := I) e) := by
+  classical
+  refine transfer_quotient D hp hm hn hj hju lower upper agree width
+    (fun v => ((Fintype.card F - r : ℕ) : ℝ≥0∞) / Fintype.card F ≤ v)
+    (fun h hp => hp.trans h) ?_
+  intro _ x δ hs
+  let _ : SampleableType F := SampleableType.ofFintype _
+  rw [← BoundarySecurityBudget.rsCode_eq_code]
+  obtain ⟨Q,hQ⟩ := Ownership.boundary_production_failure x hj
+    (by rw [hs]; exact_mod_cast Nat.lt_succ_self j) hs.le
+  let u := finMapTwoWords (fun i => Q.eval (x i)) (fun i => x i ^ j)
+  have hu := mcaEvent_prob_le_epsMCA (F := F) (SpikeFloor.rsCode x j : Set (Fin h → F)) δ u
+  rw [prob_uniform_eq_card_filter_div_card] at hu
+  simp only [ENNReal.coe_natCast] at hu
+  exact (ENNReal.div_le_div_right (Nat.cast_le.mpr (few_misses hr hQ)) _).trans hu
+
+omit [Nonempty I] in
+/-- The same quotient supplies a list at the exact multiple k = jm.
+There are at least C^m supports when C is the number of quotient circuits.
+Fixing their product and the other m-1 leading coefficients costs at most q^m. -/
+theorem quotient_list (D : I ↪ F) [ReedSolomon.Smooth D]
+    {h m j x y L : ℕ} (hm : 0 < m) (hn : Fintype.card I = m*h) (hj : 0 < j)
+    (hq : Fintype.card F ≤ 2^x) (hc : 2^y < h.choose (j+1))
+    (hexp : x*(m+L) ≤ y*m) (width : ℕ) [NeZero width] :
+    ((Fintype.card F ^ L : ℕ) : ℕ∞) <
+      Lambda ((ReedSolomon.code D (j*m) : Set (I → F)) ^⋈ (Fin width))
+        (((Fintype.card I - j*m - m : ℕ) : ℝ) / (Fintype.card I : ℝ)) := by
+  classical
+  let q := Fintype.card F
+  let n := Fintype.card I
+  have hs : n * q^(m-1) * q^L < n.choose (j*m+1+(m-1)) := by
+    have hsize : n ≤ q := Fintype.card_le_of_injective D D.injective
+    calc
+      _ ≤ q * q^(m-1) * q^L := Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hsize)
+      _ = q^(m+L) := by rw [← pow_succ', Nat.sub_add_cancel hm, ← pow_add]
+      _ ≤ (2^x)^(m+L) := Nat.pow_le_pow_left hq _
+      _ = 2^(x*(m+L)) := (pow_mul _ _ _).symm
+      _ ≤ 2^(y*m) := Nat.pow_le_pow_right (by decide) hexp
+      _ = (2^y)^m := pow_mul _ _ _
+      _ < (h.choose (j+1))^m := Nat.pow_lt_pow_left hc hm.ne'
+      _ ≤ (h*m).choose ((j+1)*m) := SmoothWidthBlocks.block_pow _ _ _
+      _ = _ := by
+        unfold n
+        rw [hn, Nat.mul_comm h m, Nat.succ_mul, show j*m+1+(m-1) = j*m+m by omega]
+  have hw := SmoothDeepMcaThreshold.smooth_list_lower D (a := m-1)
+    (L := q^L) (Nat.mul_pos hj hm) hs
+  rw [show j*m+1+(m-1) = j*m+m by omega, ← Nat.sub_sub] at hw
+  apply hw.trans_le
+  apply Lambda_le_of_injective_comp (e := fun x : F => fun _ : Fin width => x)
+  · exact fun _ _ he => congrFun he 0
+  · exact fun _ hx _ => hx
+
+#print axioms quotient_list
+#print axioms quotient_density
+
+set_option maxRecDepth 8192 in
+private theorem half_margins :
+    2^507 < (512 : ℕ).choose 257 ∧ 2^512 < (512 : ℕ).choose 257 * 29 := by
+  rw [Nat.choose_eq_factorial_div_factorial (by decide : 257 ≤ 512)]
+  decide +kernel
+
+set_option maxRecDepth 8192 in
+/-- At half rate a line misses at most 28 challenges at 255/512 errors,
+and a (possibly different) center has a list exceeding q^2056192.
+The domain may be any smooth grid, including a shifted one. -/
+theorem half_256 (D : I ↪ F) [ReedSolomon.Smooth D]
+    (hn : Fintype.card I = 2^30) (hq : Fintype.card F ≤ 2^256)
+    (width : ℕ) [NeZero width] :
+    let C := (ReedSolomon.code D (2^29) : Set (I → F)) ^⋈ (Fin width)
+    ((Fintype.card F - 28 : ℕ) : ℝ≥0∞) / Fintype.card F ≤
+      epsMCA (F := F) C (gridPt (ι := I) 534773760) ∧
+    ((Fintype.card F ^ 2056192 : ℕ) : ℕ∞) <
+      Lambda C ((534773760 : ℝ) / (Fintype.card I : ℝ)) := by
+  have hsize : Fintype.card I = 2097152 * 512 := hn.trans (by decide)
+  have hsq : Fintype.card F ^ 2 ≤ 2^512 := by
+    rw [show 512 = 256*2 by decide, pow_mul]
+    exact Nat.pow_le_pow_left hq _
+  constructor
+  · exact quotient_density D (h := 512) (j := 256) (m := 2097152) (r := 28)
+      (k := 2^29) (e := 534773760) ⟨9,by decide⟩ (by decide) hsize (by decide) (by decide) (by decide) (by decide)
+      (by rw [hn]; decide) (by
+        rw [show 256+1 = (257 : ℕ) by decide, show 28+1 = (29 : ℕ) by decide]
+        exact hsq.trans_lt half_margins.2) width
+  · have ht := quotient_list D (j := 256) (L := 2056192) (m := 2097152)
+      (by decide) hsize (by decide) hq half_margins.1 (by decide) width
+    rw [show Fintype.card I - 256*2097152 - 2097152 = 534773760 by rw [hn]; decide,
+      Nat.cast_ofNat] at ht
+    exact ht
+
+#print axioms half_256
+
 #print axioms both_256
 #print axioms list_central
 #print axioms simultaneous
