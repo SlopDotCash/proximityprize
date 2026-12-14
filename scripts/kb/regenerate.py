@@ -33,7 +33,7 @@ from sync_from_bib import build_payload
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--no-paper-stubs",
         action="store_true",
