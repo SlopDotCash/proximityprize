@@ -1,5 +1,11 @@
 """Half-rate quotient-message ceilings and order-512 obstruction. See quotient-escape.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: quotient_escape.py")
+
+
 import json
 import os
 import subprocess

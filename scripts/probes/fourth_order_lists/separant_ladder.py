@@ -3,6 +3,12 @@
 See docs/research/proximity-gap/separant-ladder.md. Run with assertions.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: separant_ladder.py")
+
+
 import json
 from fractions import Fraction
 from functools import cache

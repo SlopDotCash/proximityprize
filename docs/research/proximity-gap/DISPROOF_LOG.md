@@ -20,6 +20,17 @@ In the [new construction](mca-exact-supports.md) every designated
 polynomial has exactly the required number of hits. Sharing all but
 four additional hits and moving 1388 zeros forces global target rows.
 Changing the source polynomials or the entire family remains open.
+## 2026-12-13 · Keeping one last derivative per shift can lose a grade
+
+At 722,382,500 agreements with the [degree-27 support](extended-higher.md#the-quadratic-degree-27-test),
+replacing $b_4+2l\le c$ by $b_4+l\le c$ in the grade-87 test
+at slope $1/3$ increases the shifted mass to
+$1656955289761507962539006770084087575978$. The same surplus
+then gives margin $-15235$ instead of $376865$.
+This fails for that particular relaxation. With slope $19/55$
+even the relaxed test has margin $11434$. The [58-case proof](extended-722382.md)
+uses slope $1/3$ and the actual last degree where needed.
+
 ## 2026-12-13 · Saturation does not make a Hankel section proper
 
 The [degree-27 example](contact-deficit.md#failure-of-nonvanishing-at-exact-saturation)
@@ -35,6 +46,15 @@ $(q,w,d)=(1,10,26)$ also fails with normalized floor $-1049$.
 [Doubling the support and the price](retained-722389.md#closing-all-55-cases)
 gives floor 705. At weight twelve, allowing grade increment ten
 requires including retained degree 22 in the moment calculation.
+
+## 2026-12-13 · Prescribing a sign-preserving pole before sampling
+
+Every individual edge has positive probability under exact
+marginals. Thus a fixed pole must already preserve every
+parent sign. At zero, one square and one nonsquare on the row
+side contradict this for any nonzero column. A two-edge
+conflict also has positive probability under the two-by-two
+law. See the [selection order](paley-pole-spectrum.md#why-fixing-the-poles-first-can-fail).
 
 ## 2026-12-13 · A marked bound cannot replace a whole-grid sum
 

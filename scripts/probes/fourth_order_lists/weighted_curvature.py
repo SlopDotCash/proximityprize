@@ -1,5 +1,11 @@
 """Spaced triangular orders for the two half-rate weight-eight branches."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: weighted_curvature.py")
+
+
 from contextlib import contextmanager
 from fractions import Fraction as Q
 from unittest.mock import patch

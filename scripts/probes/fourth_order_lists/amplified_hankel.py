@@ -1,5 +1,11 @@
 """Exact arithmetic for a conditional multiplicity bound on the quarter quadratic."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: amplified_hankel.py")
+
+
 from fractions import Fraction as F
 from math import ceil, factorial, prod
 

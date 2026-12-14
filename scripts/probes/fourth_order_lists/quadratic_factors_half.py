@@ -1,5 +1,11 @@
 """Weight-eight quadratic factors at half rate. See quadratic-factors-half.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: quadratic_factors_half.py")
+
+
 from fractions import Fraction as Q
 from math import ceil
 from types import SimpleNamespace

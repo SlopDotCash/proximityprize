@@ -1,5 +1,11 @@
 """Quarter-rate quotient with graded hit orders and projections through length nine."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: long_quarter.py")
+
+
 import json
 from pathlib import Path
 

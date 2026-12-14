@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Test the integral cubic's fibers, simultaneous rows and literal four-head witnesses."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_smooth_four_head_attack.py")
+
+
 from math import prod
 from random import Random
 

@@ -1,5 +1,11 @@
 """Quarter-rate deletion after shifting part of each discriminant charge to hits."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: shifted_quarter.py")
+
+
 from fractions import Fraction as F
 from functools import cache
 from math import ceil

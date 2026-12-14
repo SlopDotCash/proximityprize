@@ -1,5 +1,11 @@
 """Two proper cuts at weight thirteen. See top-cubic-hit.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: top_cubic_hit.py")
+
+
 from fractions import Fraction
 from math import ceil
 

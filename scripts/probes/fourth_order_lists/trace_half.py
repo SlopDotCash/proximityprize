@@ -1,4 +1,10 @@
 """Exact half-rate replay with the trace of the degree-nine factor."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: trace_half.py")
+
 from fractions import Fraction as Q
 from unittest.mock import patch
 

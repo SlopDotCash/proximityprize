@@ -1,5 +1,11 @@
 """Replay the Hermite primary and half-rate comparisons at 723170000 hits."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: hermite_half.py")
+
+
 from fractions import Fraction as Q
 from math import ceil
 from types import SimpleNamespace

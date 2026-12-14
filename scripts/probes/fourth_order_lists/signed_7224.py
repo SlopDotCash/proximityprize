@@ -1,5 +1,11 @@
 """Exact moment and signed comparisons for signed-7224.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: signed_7224.py")
+
+
 import json
 from fractions import Fraction
 from functools import cache

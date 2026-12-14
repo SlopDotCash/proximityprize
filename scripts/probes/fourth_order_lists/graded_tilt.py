@@ -5,6 +5,12 @@ The ranks use the original clipped supports. Only the quotient step sees
 the stronger graded bound. See graded-tilt.md for the coefficient split.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: graded_tilt.py")
+
+
 import json
 from copy import copy
 from fractions import Fraction

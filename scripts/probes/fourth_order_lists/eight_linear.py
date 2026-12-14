@@ -1,5 +1,11 @@
 """Weight-eight regular linear cuts at 723000000 agreements. See eight-linear.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: eight_linear.py")
+
+
 from collections import Counter
 from fractions import Fraction as F
 from functools import cache

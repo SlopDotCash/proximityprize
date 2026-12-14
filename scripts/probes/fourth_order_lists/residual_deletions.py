@@ -1,5 +1,11 @@
 """Half-rate residual deletion tests at 722 million agreements. See residual-deletions.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: residual_deletions.py")
+
+
 from fractions import Fraction
 from math import ceil
 from unittest.mock import patch

@@ -1,5 +1,11 @@
 """Exact fourth-moment calculations for sixteenth-coset-moments.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: sixteenth_coset_moments.py")
+
+
 from collections import Counter
 from fractions import Fraction
 from itertools import product

@@ -1,5 +1,11 @@
 """Exact moment and signed tests for signed-7225.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: signed_7225.py")
+
+
 import itertools
 import json
 from fractions import Fraction as F

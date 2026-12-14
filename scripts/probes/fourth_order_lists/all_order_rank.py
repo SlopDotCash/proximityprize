@@ -1,5 +1,11 @@
 """Exact local Taylor ranks at arbitrary order. See all-order-taylor.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: all_order_rank.py")
+
+
 from collections import Counter
 from itertools import combinations_with_replacement, permutations, product
 from math import comb, prod

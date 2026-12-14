@@ -1,5 +1,11 @@
 """Population bounds for eliminant-population.md. Run with assertions enabled."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: eliminant_population.py")
+
+
 from fractions import Fraction as F
 from math import ceil
 from types import SimpleNamespace

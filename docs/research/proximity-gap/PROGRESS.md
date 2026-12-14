@@ -9,6 +9,28 @@ other factors spend at most 52 of the 55 index units. Lean checks
 the two budgets and net dimensions given the rank inputs.
 The interpolation and geometric application remain written.
 
+**2026-12-13 · Keeping degree 27 in the half-rate count.**
+The [58-case proof](extended-722382.md) gives a written first-failure
+floor of **351,359,325** at length $2^{30}$ on every injective grid
+over primes at least the BLS scalar prime, for every positive width.
+Using both units of [quadratic last degree](extended-higher.md)
+lets the same retained-degree count cover the two degree-27 cases.
+Lean checks the arithmetic and case reduction from explicit geometric
+hypotheses. The full formalization and exact first failure remain open.
+
+**2026-12-13 · Isolating quadratic bias at two selected poles.**
+For arbitrary disjoint polynomial-size parents, the
+[two-pole comparison](paley-pole-spectrum.md) retains exact
+joint marginals and all selected edge signs. For independent
+products in two distinct inverted charts, every projectivity
+moving the pair of zero and infinity gives a power-small
+relative error from uniformity. Dilations and scaled inversions
+keep an explicit power of the quadratic bias. The written proof
+also treats a single chart above $p^{1/5+\gamma}$.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyPoleSpectrum.lean)
+checks the character budget and product comparison identities.
+The identity comparison still needs an upper bound.
+
 **2026-12-13 · Exact hit sets can force the characteristic.**
 At the BLS half-rate ceiling an [exact construction](mca-exact-supports.md)
 gives B+1 nonjoint supports of 553,650,579 hits each. Every site belongs

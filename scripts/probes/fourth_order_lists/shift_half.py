@@ -1,5 +1,11 @@
 """Puncture averaging, a degree discount and greedy line certificates at half rate."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: shift_half.py")
+
+
 from fractions import Fraction as Q
 from math import ceil, comb
 from types import SimpleNamespace

@@ -1,5 +1,11 @@
 """Signed quotient cuts and population at half rate. See signed-half.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: signed_half.py")
+
+
 from fractions import Fraction as Q
 from math import ceil
 from unittest.mock import patch

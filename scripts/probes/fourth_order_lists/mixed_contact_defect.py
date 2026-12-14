@@ -1,5 +1,11 @@
 """Two site orders and the exact integer loss in mixed-contact-defect.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: mixed_contact_defect.py")
+
+
 from math import ceil
 from types import SimpleNamespace
 

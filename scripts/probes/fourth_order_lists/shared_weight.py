@@ -4,6 +4,12 @@ Run with assertions enabled. The three ranks, quotient boundaries, joint
 factor inequalities and terminal partition maxima are all regenerated.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: shared_weight.py")
+
+
 import json
 from fractions import Fraction
 from functools import cache
