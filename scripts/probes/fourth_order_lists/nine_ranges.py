@@ -1,5 +1,11 @@
 """Exact checks for the weight-nine comparison in nine-ranges.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: nine_ranges.py")
+
+
 import itertools
 import json
 import math
