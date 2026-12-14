@@ -21,6 +21,12 @@ tr(K_t) 2.7e-12 (1615.1 s); F2 triangles identical across p at fixed n
 (exact rationals, blind PASS). All four F1/F2 cells are now covered.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_w13_wavekernel_trace.py")
+
+
 import sys
 import time
 from fractions import Fraction

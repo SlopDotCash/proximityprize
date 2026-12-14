@@ -1,4 +1,10 @@
 """Summary tables for the report: n = 16 scans and n = 32 runs."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: summary_tables.py")
+
 import json, glob, math
 from collections import Counter, defaultdict
 from common import *

@@ -1,4 +1,10 @@
 """v_p(N(theta)) for accidental Case-II pencils (n = 16 scans and n = 32 runs)."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: theta_norms.py")
+
 import json, glob
 from collections import Counter
 from common import *

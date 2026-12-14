@@ -1,6 +1,12 @@
 """Check (I1) on accidental and char-0 pencils: with P = Z_B, Q = Z_A - Z_B (member through infinity),
 F_c = P - c Q gives c_A = -1, c_B = 0, c_C = -alpha (Z_C = alpha Z_A + (1-alpha) Z_B), X^n - 1 = Z_A Z_B Z_C S.
 Claim: for every root x of F_i, x W(x) Q(x)^{r-2} S(x) = -n / prod_{l != i}(c_i - c_l), W = P Q' - P' Q."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: verify_I1.py")
+
 import json
 from common import *
 from invariants import pencil_coeffs, solve_alpha
