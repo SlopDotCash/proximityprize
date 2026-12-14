@@ -70,6 +70,8 @@ if __name__ == "__main__":
         specs = [[int(x) for x in spec.split(':')] for spec in sys.argv[2:]]
         if any(len(spec) != 3 for spec in specs):
             raise ValueError
+        if any(lo < 1 or lo > hi or st < 1 for lo, hi, st in specs):
+            raise ValueError
     except ValueError:
         sys.exit("usage: fo_mca_opt.py LOGB SPEC1 SPEC2 SPEC3 SPEC4")
     for i, (den, k) in enumerate(RATES):
