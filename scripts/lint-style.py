@@ -720,7 +720,7 @@ def adaptation_note_check(lines, path):
     errors = []
     for line_nr, line in lines:
         # We make this shorter to catch "Adaptation note", "adaptation note" and a missing colon.
-        if "daptation note" in line:
+        if re.search(r"adaptation[\s-]+note", line, re.IGNORECASE):
             errors += [(ERR_ADN, line_nr, path)]
     return errors, lines
 
