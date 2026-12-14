@@ -518,7 +518,15 @@ def heading_slug(text: str) -> str:
     Entities are decoded after real tags are stripped, so ``&lt;Bar&gt;``
     renders as the text ``<Bar>`` and slugs to ``bar``, not to nothing.
     """
-    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    def rendered(segment: str) -> str:
+        segment = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", segment)
+        segment = re.sub(r"!?\[([^\]]*)\]\[[^\]]*\]", r"\1", segment)
+        return re.sub(r"(?<![A-Za-z0-9_])(_{1,3})(.+?)\1(?![A-Za-z0-9_])",
+                      r"\2", segment)
+
+    text = "".join(
+        part if index % 2 else rendered(part)
+        for index, part in enumerate(re.split(r"(`+[^`]*`+)", text)))
     text = re.sub(r"<[^>]+>", "", text)
     text = html.unescape(text)
     text = re.sub(r"\s+", " ", text.strip().rstrip("#").strip()).lower()
