@@ -1,5 +1,16 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-13 · The old degree cutoffs fail at five weights
+
+With $722350000$ half-rate hits and the [previous supports](extended-722382.md),
+the margins for $(w,d)=(8,37),(9,34),(10,31),(11,28),(12,24)$
+at slope $1/3$ are $-262171,-1963604,-2373808,-1194243,-655644$.
+These failures concern those particular degree tests. The
+[68-case proof](combined-722350.md) retains extra triples,
+uses actual degree in the quotient, and bounds excess at grade
+96 to handle two coefficient patterns. The [four-block test](four-observables.md)
+has a separate obstruction when the leading symbols are dependent.
+
 ## 2026-12-13 · Choosing a subset of the hits need not allow a lift
 
 The earlier characteristic obstruction allowed some extra hits, so a

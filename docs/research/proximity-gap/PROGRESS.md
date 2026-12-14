@@ -1,5 +1,20 @@
 # Proximity Prize research progress
 
+**2026-12-13 · Joint height and grade at half rate.**
+The [68-case proof](combined-722350.md) reaches a written
+first-failure floor of **351,391,825** on injective grids at
+length $2^{30}$, prime at least the BLS scalar prime and every
+positive width. Lean verifies the height cutoff and numerical
+reduction from explicit geometric inputs. A separate
+[four-block determinant](four-observables.md) uses a common
+recurrence, with nonvanishing proved in certain classes.
+At 549,453,955 agreements the [shortened estimate](shortened-ladder.md)
+covers residual degree through 1,066,275 in every dimension.
+The [restricted first failure](multiple-pole-centres.md) of
+524,287,870 at BLS survives unions of 7,000 rational centres
+under the stated presentation hypotheses. The unrestricted
+first failure remains open.
+
 **2026-12-13 · Keeping degree 27 in the half-rate count.**
 The [58-case proof](extended-722382.md) gives a written first-failure
 floor of **351,359,325** at length $2^{30}$ on every injective grid
