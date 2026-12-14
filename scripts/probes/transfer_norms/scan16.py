@@ -15,6 +15,8 @@ try:
     degs = [int(x) for x in sys.argv[3].split(",")]
 except ValueError:
     sys.exit("usage: scan16.py LO HI DEGREES OUTNAME")
+if any(d not in (2, 3, 4, 5) for d in degs) or len(set(degs)) != len(degs):
+    sys.exit("usage: scan16.py LO HI DEGREES OUTNAME")
 outname = sys.argv[4]
 char0 = {int(d): set(tuple(tuple(S) for S in tr) for tr in v) for d, v in json.load(open("char0_pencils16.json")).items()}
 res = []

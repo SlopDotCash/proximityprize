@@ -21,7 +21,7 @@ class TestScan16InvalidArguments(unittest.TestCase):
         self.assertIn("usage:", result.stderr, f"args={args}")
 
     def test_invalid_arguments_refused(self):
-        for args in [('x', '6000', '2,3', 'out.json'), ('33', 'x', '2,3', 'out.json'), ('33', '6000', '2,x', 'out.json'), ()]:
+        for args in [('x', '6000', '2,3', 'out.json'), ('33', 'x', '2,3', 'out.json'), ('33', '6000', '2,x', 'out.json'), (), ('100', '200', '6', 'out.json'), ('100', '200', '2,6', 'out.json'), ('100', '200', '0', 'out.json'), ('100', '200', '-2', 'out.json'), ('100', '200', '2,2', 'out.json')]:
             with self.subTest(args=args):
                 self.assert_refused(*args)
 
