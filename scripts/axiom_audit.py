@@ -153,8 +153,13 @@ def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
         # The module is the final field; rejoining the rest also keeps a
         # verbatim tab inside a quoted name component from dropping the row.
         name = _unescape_field("\t".join(parts[1:-1]))
-        found.add((forbidden_tokens.canonical_name(name),
-                   forbidden_tokens.canonical_name(_unescape_field(parts[-1]))))
+        row = (forbidden_tokens.canonical_name(name),
+               forbidden_tokens.canonical_name(_unescape_field(parts[-1])))
+        if row in found:
+            failures.append(
+                f"{row[0]}: duplicate axiom inventory row for {row[1]}; "
+                "a same-named private axiom is not the pinned residual")
+        found.add(row)
     for fqn, module in sorted(found):
         pin = pins.get(fqn)
         if pin is None:
