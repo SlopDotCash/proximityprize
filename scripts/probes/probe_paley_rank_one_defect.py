@@ -4,6 +4,11 @@
 uv run --no-project --with sympy python scripts/probes/probe_paley_rank_one_defect.py
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from math import comb, prod
 
 import sympy as sp

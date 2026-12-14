@@ -1,5 +1,11 @@
 """Regenerate the ordinary volume half-rate profile in volume-half.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: volume_half.py")
+
+
 import json
 from fractions import Fraction
 from math import ceil, isqrt

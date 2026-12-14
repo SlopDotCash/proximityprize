@@ -119,7 +119,7 @@ theorem structured_line_forces_coeff_zero (dom : Fin n ↪ F) {k m : ℕ}
     Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
   have hxk : (Polynomial.C γ * Polynomial.X ^ k).coeff j = 0 := by
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg (by omega), mul_zero]
-  have := congrArg (fun p => Polynomial.coeff p j) hid
+  have := congrArg (fun p => AddMonoidAlgebra.coeff p j) hid
   simp only [Polynomial.coeff_add, hPcj, hxk, add_zero] at this
   exact this.symm
 
@@ -133,7 +133,7 @@ theorem structured_line_forces_scalar (dom : Fin n ↪ F) {k m : ℕ}
   have hPck : Pc.coeff k = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt hPc
   have hxk : (Polynomial.C γ * Polynomial.X ^ k).coeff k = γ := by
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
-  have hcoeff := congrArg (fun p => Polynomial.coeff p k) hid
+  have hcoeff := congrArg (fun p => AddMonoidAlgebra.coeff p k) hid
   simp only [Polynomial.coeff_add, hPck, hxk] at hcoeff
   linear_combination -hcoeff
 

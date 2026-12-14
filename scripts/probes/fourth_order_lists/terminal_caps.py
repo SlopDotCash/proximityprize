@@ -4,6 +4,12 @@ Run python3 -B terminal_caps.py for one JSON record per rate. All ranks,
 moments, losses and charges are recomputed. See terminal-caps.md.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: terminal_caps.py")
+
+
 import json
 from fractions import Fraction
 from math import ceil

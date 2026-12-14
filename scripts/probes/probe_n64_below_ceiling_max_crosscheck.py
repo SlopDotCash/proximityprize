@@ -38,6 +38,12 @@ Scope: same as the main probe -- finite fields, fixed rungs, monomial pencils
 only, no production statement, no delta* claim.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_n64_below_ceiling_max_crosscheck.py")
+
+
 from itertools import combinations
 from math import gcd
 

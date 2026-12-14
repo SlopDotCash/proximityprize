@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Joint interval caps for mca-quarter-intervals.md. Run with assertions enabled."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from fractions import Fraction as F
 from functools import cache, partial
@@ -19,24 +24,24 @@ def trans(h, d, w):
     return [(h + 1, 1, 3, 4), (d + 1, d + 1, 3, d + 1), (t, t, w + 1, max(t, 4))]
 
 
-A = 485665000
-g0, g1, g2 = (2100, 121, 52), (1450, 80, 23), (625, 36, 11)
+A = 485657000
+g0, g1, g2 = (2120, 121, 52), (1450, 80, 23), (625, 36, 11)
 a = F(31, 5)
 uniform = [
-    ("Primary", 67, 52, 14, 2100, 28, []),
+    ("Primary", 67, 52, 14, 2120, 28, []),
     ("Bridge", 80, 62, 16, 2300, 34, trans(*g1)),
     ("Early", 150, 117, 33, 4000, 63, trans(*g2)),
     ("Middle", 1500, 1170, 345, 180000, 690, [(2, 2, 6, a), (2, 2, 6, 4, 11 * D // 15)]),
     (
         "Short",
-        24000,
-        19648,
-        5264,
-        344000,
-        10600,
+        36000,
+        29472,
+        7896,
+        516000,
+        15900,
         [(241, 9, 3, 9), (232, 2, 4, 4), (221, 7, 4, 7), (217, 8, 4, 8), (213, 9, 4, 9)],
     ),
-    ("Tall", 6000, 4644, 1361, 16000000, 2700, [(2, 2, 5, 9), (2, 2, 4, 14), (2, 2, 3, 17)]),
+    ("Tall", 12000, 9288, 2722, 29000000, 5400, [(2, 2, 5, 9), (2, 2, 4, 14), (2, 2, 3, 17)]),
 ]
 rows = [
     (5, 2, 7, 2, 625, 4, 9, 70000, 21000, 100000000, 70000, 181100, 4020, 4),
@@ -44,16 +49,13 @@ rows = [
     (4, 9, 10, 182, 190, 9, 11, 85500, 23355, 210000, 46500, 181340, 646, 6),
     (4, 9, 10, 191, 212, 9, 11, 85500, 23355, 210000, 46500, 181340, 600, 6),
     (4, 9, 10, 182, 212, 11, 14, 83500, 23800, 100000000, 83500, 181760, 4500, 6),
-    (4, 11, 11, 165, 180, 11, 14, 85500, 25100, 100000000, 49100, 176500, 4584, 6),
-    (4, 11, 11, 181, 212, 11, 14, 85500, 25100, 100000000, 49100, 176500, 4580, 6),
+    (4, 11, 11, 165, 180, 11, 14, 85500, 25100, 1200000000, 49100, 176500, 4615, 6),
+    (4, 11, 11, 181, 212, 11, 14, 85500, 25100, 1400000000, 49100, 176500, 4615, 6),
     (4, 11, 11, 165, 212, 11, 14, 85500, 25100, 100000000, 48500, 176500, 4535, 6),
     (4, 12, 12, 12, 212, 12, 14, 83500, 23800, 100000000, 83500, 172000, 4200, 6),
     (4, 13, 13, 13, 212, 13, 14, 83500, 23800, 100000000, 83500, 168000, 4050, 6),
 ]
 joint = {5: (40200, 1), 6: (40200, 1), 7: (35500, 2)}
-
-mixed = partial(mix, agreements=A)
-G = A - D
 
 
 # encode in order i,j,l,s,g
@@ -122,16 +124,15 @@ def pop(W, L, V, H, U, K, T):
     return N, ((2 * V + 1) * N - X) // 2
 
 
-def filtered(a, b):
+def filtered(a, b, A=A):
     z = (28 * b - 23) * a - 14 * b * b + 11
     assert a >= b >= 3 and (k + 4 - ceil(F(k - 1, 3))) * a >= n - A + 1
     return ceil(vol(a, b, 2) * (k + 4) ** 4 - F(z * (k - 1) ** 4, 6))
 
 
-u = {name: (H, (m * A - 1) // D, W) for name, m, W, L, H, U, corners in uniform}
-
-
-def prefix():
+def prefix(A=A, uniform=uniform):
+    mixed = partial(mix, agreements=A)
+    u = {name: (H, (m * A - 1) // D, W) for name, m, W, L, H, U, corners in uniform}
     a, b, w = g0
     c = 54
     assert g0 == u["Primary"] and w + 2 == c and w // 3 + 4 <= 24
@@ -152,10 +153,15 @@ def prefix():
     return e + f + s
 
 
-def coverage():
-    pre = prefix()
+def coverage(A=A, uniform=uniform, rows=rows, joint=joint, *, degree8=215, cleared=None):
+    pre = prefix(A, uniform)
+    mixed = partial(mix, agreements=A)
+    u = {name: (H, (m * A - 1) // D, W) for name, m, W, L, H, U, corners in uniform}
     fees = [ceil(4 * k**3 * mixed(g2, g2, u[r])) for r in ["Short", "Tall"]]
-    for w, dl, du, hl, hu, lo, hi, W, L, H, U, V, i, b in rows:
+    for idx, (w, dl, du, hl, hu, lo, hi, W, L, H, U, V, i, b) in enumerate(rows):
+        if cleared and idx in cleared:
+            fees.append(cleared[idx](rows[idx]))
+            continue
         g = (hu, max(du, w + 3), w)
         fees.append(ceil(4 * k**3 * mixed(g, g, (H, V, W))))
     print("aux fees", fees)
@@ -193,9 +199,9 @@ def coverage():
                 assert w in (3, 4)
                 if w == 4 and d >= 8:
                     key = d
-                    a = {8: 215, 9: 181, 10: 181, 11: 163}[d]
+                    a = {8: degree8, 9: 181, 10: 181, 11: 163}[d]
                     assert h <= a + 1
-                    price = filtered(a, d - 1)
+                    price = filtered(a, d - 1, A)
                 else:
                     key = (w, "plain")
                     price = ceil(
@@ -207,7 +213,8 @@ def coverage():
     print("coverage", triples, counts, top)
     total = pre + max(fees + [x[0] for x in top.values()])
     print("total, slack", total, B - total, flush=True)
-    assert total == 153441138390853691571174358927449741633 <= B and triples == 64360
+    assert total <= B and triples == 64360
+    return total
 
 
 def signed():
@@ -217,9 +224,9 @@ def signed():
     assert total_orders == 578
 
 
-def check_row(j, w, dl, du, hl, hu, lo, hi, W, L, H, U, V, i, b):
+def check_row(j, w, dl, du, hl, hu, lo, hi, W, L, H, U, V, i, b, *, A=A, m=100000, joint=joint):
     assert w in (4, 5) and (w == 4 or U == W)
-    m = 100000
+    G = A - D
     assert H - hu >= max(V, m + i * b + W) and 0 < (m + i * b) * A - i * (hi * D + G) < P
     K, kap = joint.get(j, (None, 0))
 
@@ -272,7 +279,8 @@ def check_row(j, w, dl, du, hl, hu, lo, hi, W, L, H, U, V, i, b):
     return len(gs)
 
 
-def checks():
+def checks(A=A, uniform=uniform):
+    G = A - D
     for name, m, W, L, H, U, ts in uniform:
         V = (m * A - 1) // D
         N, J = popz(W, L, V, H, U)
@@ -316,7 +324,7 @@ def checks():
 
 
 if __name__ == "__main__":
-    coverage()
+    assert coverage() == 153514922546947558691356141737379397071
     checks()
     signed()
     print("A, safe, first", A, n - A, n - A + 1)

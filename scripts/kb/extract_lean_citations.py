@@ -24,7 +24,24 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> list[str]:
     """Load known BibTeX keys from references.json, falling back to references.bib."""
 
     if references_json.exists():
-        payload = json.loads(references_json.read_text(encoding="utf-8"))
+        if not references_json.is_file():
+            # A FIFO/device squatting on the generated path would block
+            # read_text forever; refuse like a malformed export instead
+            # of hanging (or silently falling back to the .bib).
+            raise ValueError(
+                f"{references_json} is not a regular file; "
+                "regenerate it with sync_from_bib.py")
+        try:
+            payload = json.loads(references_json.read_text(encoding="utf-8"))
+        except (ValueError, RecursionError) as error:
+            # A deeply nested export makes the decoder raise
+            # RecursionError, which is not a ValueError, so it escaped
+            # main's named-refusal handler as a traceback; a plain syntax
+            # error likewise named no file. Both are a malformed export
+            # to regenerate, like the missing-entries case below.
+            raise ValueError(
+                f"{references_json} is not valid JSON ({error}); "
+                "regenerate it with sync_from_bib.py") from error
         entries = payload.get("entries") if isinstance(payload, dict) else None
         if not isinstance(entries, dict):
             # A malformed export must not degrade into char-by-char keys
@@ -90,17 +107,36 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
     for key in sorted(keys):
         folded.setdefault(key.lower(), key)
     for match in BRACKET_SPAN_RE.finditer(text):
-        for segment in re.split(r"[,;]|\s+(?:and|&)\s+", match.group(1)):
+        # `and` joins keys in any case (`[Smith2020 AND Jones2021]`):
+        # the leading-word check below already folds case for the
+        # comma spelling (`[Smith2020, AND Jones2021]`), so the bare
+        # spelling must not swallow the second key as locator text.
+        for segment in re.split(r"[,;]|\s+(?:and|&)\s+", match.group(1),
+                                flags=re.IGNORECASE):
             words = segment.strip().split(None, 1)
             if words and words[0].lower() in ('and', '&'):
                 words = words[1].split(None, 1) if len(words) > 1 else []
-            token = words[0].rstrip(':.') if words else ''
+            # Keep the raw token: a BibTeX key may itself end in ':' or
+            # '.' (the scaffold's safe-key pattern allows both), so
+            # stripping here made [a:] match no key -- or the different
+            # key `a` when both exist. The locator spelling
+            # ([Smith2020: Thm 1.1]) is tried as a fallback below.
+            token = words[0] if words else ''
             # A slash-separated pair ([GW13/KSY14], as committed
             # sources cite them) names both keys; an exact match wins
             # first, since a BibTeX key may itself contain a slash.
             candidates = [token]
-            if token not in keys and token.lower() not in folded and '/' in token:
+            if token.lower() not in folded and '/' in token:
+                # Try the whole citation key, including a literal slash,
+                # before interpreting either spelling as a pair. Keep
+                # punctuation on an exact key in the final position.
+                stripped = token.rstrip(':.')
+                if stripped.lower() in folded:
+                    cited.add(stripped if stripped in keys else folded[stripped.lower()])
+                    continue
                 parts = token.split('/')
+                if parts[-1].lower() not in folded:
+                    parts[-1] = parts[-1].rstrip(':.')
                 # A bracketed path ([`ArkLib/Data/CodingTheory/...`])
                 # also contains slashes, and a path component may fold
                 # to a key (CodingTheory/codingtheory): only split a
@@ -116,11 +152,13 @@ def extract_bracket_keys(text: str, keys: set[str]) -> set[str]:
                 ):
                     candidates = parts
             for candidate in candidates:
-                candidate = candidate.rstrip(':.')
-                if candidate in keys:
-                    cited.add(candidate)
-                elif candidate.lower() in folded:
-                    cited.add(folded[candidate.lower()])
+                for spelling in (candidate, candidate.rstrip(':.')):
+                    if spelling in keys:
+                        cited.add(spelling)
+                        break
+                    if spelling.lower() in folded:
+                        cited.add(folded[spelling.lower()])
+                        break
     return cited
 
 
@@ -138,6 +176,12 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
     )
     seen_files: set[Path] = set()
     for lean_file, base in files:
+        # rglob also yields non-files named *.lean: a directory or
+        # broken symlink aborted the whole map on read, and a FIFO
+        # would block it forever. Only regular files (including
+        # symlinks to one) are sources.
+        if not lean_file.is_file():
+            continue
         # Overlapping roots (e.g. ArkLib and ArkLib/Research) reach the same
         # file twice under different relative paths; count it once.
         resolved = lean_file.resolve()
@@ -148,12 +192,18 @@ def extract_citations(lean_roots: Path | list[Path], keys: list[str]) -> dict[st
         # the whole citation map; the declaration catalog and the probe
         # audit already read sources with errors="replace".
         text = lean_file.read_text(encoding="utf-8", errors="replace")
-        # Lexing every file is the expensive path; only files whose raw
-        # text mentions a bracketed key can lose a citation to masking.
-        citations = sorted(extract_bracket_keys(text, key_set))
-        if citations:
+        # Lexing every file is the expensive path, but the masked text is
+        # the authoritative one whenever a literal can occur: blanking a
+        # literal can also complete a bracket span the raw text broke
+        # (`[Smith2020, "[main]"]`), so gating the masked pass on raw
+        # citations made a file's map depend on its other citations.
+        # Without a quote character no literal exists and masking is a
+        # no-op, so those files keep the cheap raw pass.
+        if "[" in text and ('"' in text or "'" in text):
             citations = sorted(
                 extract_bracket_keys(mask_literals(text), key_set))
+        else:
+            citations = sorted(extract_bracket_keys(text, key_set))
         if not citations:
             continue
         rel_path = lean_file.relative_to(base).as_posix()
@@ -219,6 +269,13 @@ def main() -> int:
     """Entry point."""
 
     args = parse_args()
+    if args.output.is_symlink():
+        # Resolving first and writing the resolved path followed the
+        # link and overwrote its target -- a file the caller never
+        # named -- or created the dangling target elsewhere. The
+        # sibling kb generators (sync_from_bib, extract_declarations,
+        # find_dedup_candidates) already refuse a linked output.
+        raise SystemExit(f"Refusing linked citation output: {args.output}")
     try:
         lean_roots = [root.resolve() for root in args.lean_root]
         references_json = args.references_json.resolve()
@@ -242,19 +299,20 @@ def main() -> int:
                 f"Refusing to overwrite citation input: {input_path}")
     if output_path.exists() and (not output_path.is_file() or output_path.stat().st_nlink > 1):
         raise SystemExit(f"Refusing linked or non-regular citation output: {output_path}")
-    for lean_root in lean_roots:
-        if output_path.is_relative_to(lean_root) and (
-            output_path.suffix.lower() == ".lean"
-        ):
-            # The citation map is built from the Lean sources under
-            # each root; writing it over one of them destroys that
-            # source (output_path is resolved, so a symlink alias to
-            # a source lands here too), and a not-yet-existing *.lean
-            # output inside a root would be scanned as a source --
-            # JSON and all -- on the next run.
-            raise SystemExit(
-                f"Refusing to overwrite Lean source under {lean_root}: "
-                f"{output_path}")
+    if output_path.suffix.casefold() == ".lean":
+        # The citation map is JSON; writing it over a Lean source
+        # destroys that source, and a not-yet-existing *.lean output
+        # inside a scanned root would be scanned as a source -- JSON
+        # and all -- on the next run. Refusing only under a scanned
+        # root left the sources outside it unprotected: the default
+        # root is ArkLib/, so --output ArkLib.lean (the top-level
+        # module) or scripts/AxiomSweep.lean passed and was replaced
+        # with the map. output_path is resolved, so a symlink alias
+        # to a .lean file lands here too. This matches the sibling
+        # extract_declarations.py, which refuses any .lean output.
+        raise SystemExit(
+            f"Refusing to overwrite Lean source with citation map: "
+            f"{output_path}")
     try:
         keys = load_reference_keys(references_json, bib_path)
         payload = extract_citations(lean_roots, keys)

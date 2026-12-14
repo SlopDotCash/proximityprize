@@ -1,5 +1,11 @@
 """Exact arithmetic for the weighted discriminant quarter-rate comparison."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: weighted_quarter.py")
+
+
 from fractions import Fraction as F
 from itertools import product
 from math import ceil, comb, prod

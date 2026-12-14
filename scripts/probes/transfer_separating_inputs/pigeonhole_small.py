@@ -6,6 +6,11 @@ normalised locator values on T give, after cancelling common sites, disjoint non
 A, B of equal size whose ratio is constant on T: a PL(s) counterexample.  The script finds such a
 collision for the largest s it can and verifies the counterexample.  Standard library only.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 import itertools
 import os
 import sys

@@ -110,7 +110,7 @@ theorem g_isRoot_relation : (1 + X + X ^ 4 : (ZMod 17)[X]).IsRoot 3 := by
 non-coprimality, not a vacuous `0`-polynomial). -/
 theorem relation_ne_zero : (1 + X + X ^ 4 : (ZMod 17)[X]) ≠ 0 := by
   intro h
-  have hc := congrArg (fun p => Polynomial.coeff p 4) h
+  have hc := congrArg (fun p => AddMonoidAlgebra.coeff p 4) h
   simp only [coeff_add, coeff_one, coeff_X, coeff_X_pow, coeff_zero] at hc
   exact absurd hc (by decide)
 

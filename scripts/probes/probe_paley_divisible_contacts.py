@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check Boolean restrictions and an exact prime-field obstruction to the moment test."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, product
 
 from probe_paley_shift_multiplicities import require

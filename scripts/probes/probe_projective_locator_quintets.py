@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Check the four- and five-site projective locator bounds at order 128; needs python-flint."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_projective_locator_quintets.py")
+
+
 from collections import Counter
 from itertools import combinations
 from random import Random

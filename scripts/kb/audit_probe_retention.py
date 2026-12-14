@@ -10,8 +10,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import posixpath
 import re
+import stat
 import subprocess
 from collections import defaultdict
 from pathlib import Path
@@ -95,9 +97,22 @@ def reference_targets(text: str, by_name: dict[str, list[str]], *,
                      for v in list(variants)}
         # Preserve raw filenames and decode the path after removing URL
         # suffixes so a literal encoded question mark survives.
-        variants |= {unquote(v) for v in variants if "%" in v}
+        decoded = {unquote(v) for v in variants if "%" in v}
+        variants |= decoded
         variants |= {posixpath.normpath(v) for v in list(variants)
                      if '/' in v}
+        # Decoding can also create the leading climb itself:
+        # `%2e%2e/a/foo.py` is `../a/foo.py` once decoded (URL
+        # normalization treats a %2e%2e segment as `..`), but the
+        # leading-`../` strip above ran on the encoded spelling, so
+        # the encoded mention matched nothing while the plain one
+        # counted. Strip the climb the decoding produced, keeping
+        # the rest of the path so the mention stays path-qualified.
+        variants |= {
+            re.sub(r'^(?:\.\./|\./)+', '', v)
+            for v in decoded
+            | {posixpath.normpath(v) for v in decoded if '/' in v}
+        }
         for mention in variants:
             basename = mention.rsplit('/', 1)[-1]
             for path in by_name.get(basename, []):
@@ -129,10 +144,14 @@ def inventory() -> dict:
         # too; scanning only md/lean/py/... reported such evidence
         # unreferenced.
         if Path(source).suffix.lower() not in {
-            '.md', '.lean', '.py', '.json', '.jsonl', '.txt', '.yml',
-            '.yaml', '.sh', '.tex', '.bib', '.toml', '.cfg', '.rst',
-            '.c', '.cpp', '.hpp', '.js', '.mjs', '.ts', '.tsx', '.css',
-            '.html', '.csv', '.patch', '.sty',
+            '.md', '.markdown', '.lean', '.py', '.json', '.jsonl', '.txt',
+            '.yml', '.yaml', '.sh', '.tex', '.bib', '.toml', '.cfg', '.rst',
+            # The C/C++ and JS/TS families in full: scanning .cpp/.hpp
+            # but not .h/.cc, or .tsx but not .jsx, left a reference in
+            # a header or JSX source counting for nothing.
+            '.c', '.h', '.cpp', '.cc', '.cxx', '.hpp', '.hh', '.hxx',
+            '.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx',
+            '.css', '.html', '.csv', '.patch', '.sty',
         }:
             continue
         if source.startswith('docs/kb/_generated/'):
@@ -165,12 +184,34 @@ def main() -> None:
     parser.add_argument('--output', type=Path, help='Write the full JSON inventory to this local path')
     args = parser.parse_args()
     if args.output:
+        # A Lean source outside the evidence roots is a plain, unlinked,
+        # regular file, so it passes the checks below and the JSON
+        # inventory would replace it. Refuse a .lean output (including
+        # through a differently named symlink), like the other kb
+        # report writers.
+        if '.lean' in (args.output.suffix.casefold(),
+                       args.output.resolve().suffix.casefold()):
+            raise SystemExit(
+                f'Refusing to write inventory over a Lean source: {args.output}')
         # The inventory retains the evidence tree; writing it over a
         # file inside that tree would destroy the evidence it lists.
         # A write through an unrelated hard link would also overwrite
         # the evidence even though resolving symlinks gives another path.
-        if args.output.is_file() and args.output.stat().st_nlink > 1:
-            raise SystemExit(f'Refusing to overwrite a hard-linked file: {args.output}')
+        # Inspect the link itself, including dangling links.
+        try:
+            output_stat = args.output.lstat()
+        except FileNotFoundError:
+            output_stat = None
+        except OSError as error:
+            raise SystemExit(
+                f'Cannot inspect inventory output {args.output}: {error}') from error
+        else:
+            if stat.S_ISLNK(output_stat.st_mode):
+                raise SystemExit(f'Refusing symlinked inventory output: {args.output}')
+            if not stat.S_ISREG(output_stat.st_mode):
+                raise SystemExit(f'Refusing non-regular inventory output: {args.output}')
+            if output_stat.st_nlink > 1:
+                raise SystemExit(f'Refusing to overwrite a hard-linked file: {args.output}')
         try:
             rel = args.output.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
         except ValueError:
@@ -188,8 +229,20 @@ def main() -> None:
             # a directory squatting on the path is a clean refusal,
             # not a traceback after the inventory has run.
             args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(
-                json.dumps(result, indent=2) + '\n', encoding='utf-8')
+            data = json.dumps(result, indent=2) + '\n'
+            # The scan can take minutes. Create a new output exclusively,
+            # or check the opened file before truncating an existing one.
+            if output_stat is None:
+                with args.output.open('x', encoding='utf-8') as stream:
+                    stream.write(data)
+            else:
+                flags = os.O_WRONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+                with os.fdopen(os.open(args.output, flags), 'w', encoding='utf-8') as stream:
+                    current = os.fstat(stream.fileno())
+                    if current.st_nlink != 1 or not os.path.samestat(output_stat, current):
+                        raise SystemExit(f'Refusing changed inventory output: {args.output}')
+                    stream.truncate(0)
+                    stream.write(data)
         except OSError as error:
             raise SystemExit(
                 f'Cannot write inventory to {args.output}: {error}') from error

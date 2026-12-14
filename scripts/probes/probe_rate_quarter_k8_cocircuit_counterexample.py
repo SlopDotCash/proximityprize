@@ -8,6 +8,11 @@ also checks an explicit affine chart whose gamma coordinate separates all 36
 normal directions.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 
 P = 59

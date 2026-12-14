@@ -13,6 +13,11 @@ characteristic-specific coincidences while retaining universal identities.
 
 from __future__ import annotations
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations
 
 

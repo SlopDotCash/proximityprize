@@ -15,6 +15,12 @@ D>=4 over-budget band full cover, |U0 & U1| >= k.  This probe:
 
 Companion to ArkLib/.../Frontier/_SYZ31SetGeometryFacts.lean.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz31_two_block_floor_refutation.py")
+
 import itertools, random
 from probe_syz28_d3_coplanar_crack import deficiency, sum_excess, band_sizes
 from probe_syz29_d4_defect_formula import set_partitions

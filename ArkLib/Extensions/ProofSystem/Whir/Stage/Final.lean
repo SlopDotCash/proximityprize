@@ -1,0 +1,355 @@
+/-
+Copyright (c) 2026 ArkLib Contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Quang Dao
+
+Adapted from Verified-zkEVM/ArkLib at 826472b3b07880c5c0c0c47d9d867c106af3ef7e.
+-/
+module
+
+public import ArkLib.Interactive.Choreo.Completeness
+public import ArkLib.ProofSystem.Sumcheck.CodecLoop
+public import ArkLib.Extensions.ProofSystem.Whir.Stage.Sample
+
+/-!
+# The closing stages of WHIR
+
+The last level of WHIR ends differently from the others. The prover sends its final message in the
+clear, the verifier checks the pending claims against it, the remaining variables are handled by a
+Sum-check, and a final claim on the message is evaluated or handed to the caller.
+
+* `finalMessage` sends the message of `c` bits in the clear.
+* `finalCheck` checks every pending claim on the message, one by one. `finalCheckBatched B` draws
+  a batching seed and checks the combination of exactly `t` claims, one for each coefficient of the
+  schedule `B`. `finalCheckBatchedOfList B` takes a list of at most `t` claims and pads it with
+  zero claims. `finalCheckBatchedFor B cls` takes the schedule `B cls.length` for the length of
+  `cls`, so no claim is dropped or padded.
+* `tail S D C n W` is the Sum-check loop `Sumcheck.Summand.sumcheckWith` of the summand `S` with
+  the codec `C`.
+* `terminal mode` ends with a final claim on the message. In the direct mode the verifier computes
+  the weighted sum itself. In the deferred mode it skips the evaluation of the weight and records
+  a passing check, and the caller evaluates the weight.
+
+## Main definitions
+
+* `Whir.finalMessage`: the prover sends its message.
+* `Whir.finalCheck`, `Whir.finalCheckBatched`, `Whir.finalCheckBatchedOfList`,
+  `Whir.finalCheckBatchedFor`: the verifier checks the pending claims on the message.
+* `Whir.tail`: the Sum-check tail.
+* `Whir.TerminalMode`, `Whir.terminal`: the final claim, checked or returned.
+
+## Main statements
+
+* `Whir.finalMessage_perfectlyComplete`, `Whir.finalCheck_perfectlyComplete`,
+  `Whir.finalCheckBatched_perfectlyComplete`, `Whir.finalCheckBatchedOfList_perfectlyComplete`,
+  `Whir.finalCheckBatchedFor_perfectlyComplete`, `Whir.terminal_perfectlyComplete`: honest runs
+  accept.
+* `Whir.tail_eq_sumcheckWith`: the tail is the Sum-check loop, by definition.
+* `Whir.eval_tail`: the tail evaluates as the Sum-check loop on the decoded transcript.
+* `Whir.tail_perfectlyComplete`: the tail is perfectly complete when the codec is lawful.
+
+## References
+
+* [Arnon, G., Chiesa, A., Fenzi, G., and Yogev, E., *WHIR: Reed–Solomon Proximity Testing
+    with Super-Fast Verification*][ACFY24]
+-/
+
+@[expose] public section
+
+namespace Whir
+
+open Interactive Interactive.Choreo OracleComp
+open scoped Interactive.Choreo.ProtocolNotation
+
+variable {F : Type} [Field F] {c : ℕ}
+
+/-! ## The final message -/
+
+/-- **The protocol spec of `finalMessage`**: the prover sends its message in the clear. -/
+abbrev finalMessageSpec (F : Type) (c : ℕ) : OracleProtocolSpec :=
+  OracleProtocolSpec.message (Fin (2 ^ c) → F) fun _ => OracleProtocolSpec.done
+
+/-- **The final message.** The prover sends its message of `c` bits in the clear. The statement
+grows by the message, and the oracles pass through. -/
+def finalMessage {X : Type} {B : OracleBundle} :
+    Choreo.OracleScript X B (X × (Fin (2 ^ c) → F)) B (finalMessageSpec F c)
+      (Fin (2 ^ c) → F) (Fin (2 ^ c) → F) :=
+  protocol
+    input x, oracles o, witness m
+    prover sends msg : Fin (2 ^ c) → F := m
+    output (x, msg), oracles o
+
+omit [Field F] in
+/-- On the message `msg`, `finalMessage` makes no check and outputs the statement with the
+message. -/
+@[simp]
+theorem eval_finalMessage {X : Type} {B : OracleBundle} (x : X) (o : B.Data)
+    (msg : Fin (2 ^ c) → F) :
+    (finalMessage (c := c) (F := F) (B := B) x).eval o ⟨msg, ⟨⟩⟩ = ([], (x, msg), o) :=
+  rfl
+
+omit [Field F] in
+/-- **Perfect completeness of `finalMessage`**, for every invariant `inv` of the statement, the
+oracle data and the message. The sent message is the prover's message. -/
+theorem finalMessage_perfectlyComplete {X : Type} {B : OracleBundle}
+    (inv : X → B.Data → (Fin (2 ^ c) → F) → Prop) :
+    Choreo.PerfectlyComplete (finalMessage (c := c) (F := F) (B := B) (X := X))
+      {x | inv x.1.1 x.1.2 x.2} {x | inv x.1.1.1 x.1.2 x.2 ∧ x.1.1.2 = x.2} := by
+  rintro ⟨x, o⟩ m hin obs hobs
+  simp only [jointRun, finalMessage, withInputOracles, jointRunAux_send, liftUnif_pure,
+    pure_bind, jointRunAux_finish, simulateQ_pure, mem_support_pure_iff] at hobs
+  subst obs
+  exact ⟨rfl, hin, rfl⟩
+
+/-! ## The final checks -/
+
+/-- **The protocol spec of the closing checks that draw no challenge.** -/
+abbrev finalCheckSpec : OracleProtocolSpec :=
+  OracleProtocolSpec.done
+
+/-- **The final check, claim by claim.** The verifier checks that every pending claim holds on the
+message that the prover sent. The output is the message. -/
+def finalCheck [DecidableEq F] {B : OracleBundle} {W : Type} :
+    Choreo.OracleScript (List (LinearClaim F c) × (Fin (2 ^ c) → F)) B (Fin (2 ^ c) → F) B
+      finalCheckSpec W W :=
+  protocol
+    input (cls, msg), oracles o
+    verifier checks "final claims" : AllHold cls msg
+    output msg, oracles o
+
+/-- `finalCheck` makes one check, that every pending claim holds on the message, and outputs the
+message. -/
+@[simp]
+theorem eval_finalCheck [DecidableEq F] {B : OracleBundle} {W : Type}
+    (cls : List (LinearClaim F c)) (msg : Fin (2 ^ c) → F) (o : B.Data) :
+    (finalCheck (B := B) (W := W) (cls, msg)).eval o ⟨⟩ =
+      ([⟨"final claims", decide (AllHold cls msg)⟩], msg, o) :=
+  rfl
+
+/-- **Perfect completeness of `finalCheck`.** If every pending claim holds on the message that the
+prover sent, the check passes. The invariant `inv` on the message, the oracle data and the prover's
+state passes through. -/
+theorem finalCheck_perfectlyComplete [DecidableEq F] {B : OracleBundle} {W : Type}
+    (inv : (Fin (2 ^ c) → F) → B.Data → W → Prop) :
+    Choreo.PerfectlyComplete (finalCheck (c := c) (F := F) (B := B) (W := W))
+      {x | AllHold x.1.1.1 x.1.1.2 ∧ inv x.1.1.2 x.1.2 x.2} {x | inv x.1.1 x.1.2 x.2} := by
+  rintro ⟨⟨cls, msg⟩, o⟩ w ⟨hcls, hi⟩ obs hobs
+  simp only [jointRun, finalCheck, withInputOracles, jointRunAux_finish,
+    mem_support_pure_iff] at hobs
+  subst obs
+  exact ⟨by rw [decide_eq_true hcls]; rfl, hi⟩
+
+/-- **The final check with a batching seed.** The input is exactly `t` pending claims, one for each
+coefficient of the schedule `B`, and the message. The verifier draws the seed `ρ` and checks that
+the combination of all the claims with the coefficients `B.coeffs ρ` holds on the message. The
+output is the message. -/
+def finalCheckBatched [DecidableEq F] {O : OracleBundle} {W : Type} {C : Type} {t : ℕ}
+    (B : BatchSchedule F C t) :
+    Choreo.OracleScript ((Fin t → LinearClaim F c) × (Fin (2 ^ c) → F)) O (Fin (2 ^ c) → F) O
+      (batchSeedSpec C) W W :=
+  protocol
+    input (cls, msg), oracles o
+    verifier sends challenge ρ : C
+    verifier checks "combined claim" : (LinearClaim.combine (B.coeffs ρ) cls).Holds msg
+    output msg, oracles o
+
+/-- On the seed `ρ`, `finalCheckBatched` makes one check, that the combined claim holds on the
+message, and outputs the message. -/
+@[simp]
+theorem eval_finalCheckBatched [DecidableEq F] {O : OracleBundle} {W : Type} {C : Type} {t : ℕ}
+    (B : BatchSchedule F C t) (cls : Fin t → LinearClaim F c) (msg : Fin (2 ^ c) → F)
+    (o : O.Data) (ρ : C) :
+    (finalCheckBatched (O := O) (W := W) B (cls, msg)).eval o ⟨ρ, ⟨⟩⟩ =
+      ([⟨"combined claim", decide ((LinearClaim.combine (B.coeffs ρ) cls).Holds msg)⟩], msg, o) :=
+  rfl
+
+/-- **Perfect completeness of `finalCheckBatched`.** If every one of the `t` claims holds on the
+message, the combined check passes at every seed. The invariant `inv` on the message, the oracle
+data and the prover's state passes through. -/
+theorem finalCheckBatched_perfectlyComplete [DecidableEq F] {O : OracleBundle} {W : Type}
+    {C : Type} {t : ℕ} (B : BatchSchedule F C t)
+    (inv : (Fin (2 ^ c) → F) → O.Data → W → Prop) :
+    Choreo.PerfectlyComplete (finalCheckBatched (c := c) (O := O) (W := W) B)
+      {x | (∀ i, (x.1.1.1 i).Holds x.1.1.2) ∧ inv x.1.1.2 x.1.2 x.2}
+      {x | inv x.1.1 x.1.2 x.2} := by
+  rintro ⟨⟨cls, msg⟩, o⟩ w ⟨hcls, hi⟩ obs hobs
+  simp only [jointRun, finalCheckBatched, withInputOracles, jointRunAux_challenge,
+    jointRunAux_finish, simulateQ_pure, pure_bind, mem_support_bind_iff,
+    mem_support_pure_iff] at hobs
+  obtain ⟨ρ, -, rfl⟩ := hobs
+  exact ⟨by rw [decide_eq_true (LinearClaim.holds_combine _ _ _ hcls)]; rfl, hi⟩
+
+/-- **The batched final check on a list of claims.** The input is a list of at most `t` claims and
+the message. The claims at indices from `cls.val.length` to `t - 1` are zero claims
+(`LinearClaim.nth`), so the combination uses every claim of the list and adds only claims that
+hold on every message. -/
+def finalCheckBatchedOfList [DecidableEq F] {O : OracleBundle} {W : Type} {C : Type} {t : ℕ}
+    (B : BatchSchedule F C t) :
+    Choreo.OracleScript ({ cls : List (LinearClaim F c) // cls.length ≤ t } × (Fin (2 ^ c) → F))
+      O (Fin (2 ^ c) → F) O (batchSeedSpec C) W W :=
+  protocol
+    input (cls, msg), oracles o
+    verifier sends challenge ρ : C
+    verifier checks "combined claim" :
+      (LinearClaim.combine (B.coeffs ρ) (fun i => LinearClaim.nth cls.val i)).Holds msg
+    output msg, oracles o
+
+/-- On the seed `ρ`, `finalCheckBatchedOfList` makes one check, that the combined claim of the list
+padded with zero claims holds on the message, and outputs the message. -/
+@[simp]
+theorem eval_finalCheckBatchedOfList [DecidableEq F] {O : OracleBundle} {W : Type} {C : Type}
+    {t : ℕ} (B : BatchSchedule F C t) (cls : { cls : List (LinearClaim F c) // cls.length ≤ t })
+    (msg : Fin (2 ^ c) → F) (o : O.Data) (ρ : C) :
+    (finalCheckBatchedOfList (O := O) (W := W) B (cls, msg)).eval o ⟨ρ, ⟨⟩⟩ =
+      ([⟨"combined claim", decide ((LinearClaim.combine (B.coeffs ρ)
+        (fun i => LinearClaim.nth cls.val i)).Holds msg)⟩], msg, o) :=
+  rfl
+
+/-- **Perfect completeness of `finalCheckBatchedOfList`.** If every claim of the list holds on the
+message, the combined check passes at every seed. The invariant `inv` on the message, the oracle
+data and the prover's state passes through. -/
+theorem finalCheckBatchedOfList_perfectlyComplete [DecidableEq F] {O : OracleBundle} {W : Type}
+    {C : Type} {t : ℕ} (B : BatchSchedule F C t)
+    (inv : (Fin (2 ^ c) → F) → O.Data → W → Prop) :
+    Choreo.PerfectlyComplete (finalCheckBatchedOfList (c := c) (O := O) (W := W) B)
+      {x | AllHold x.1.1.1.val x.1.1.2 ∧ inv x.1.1.2 x.1.2 x.2}
+      {x | inv x.1.1 x.1.2 x.2} := by
+  rintro ⟨⟨cls, msg⟩, o⟩ w ⟨hcls, hi⟩ obs hobs
+  simp only [jointRun, finalCheckBatchedOfList, withInputOracles, jointRunAux_challenge,
+    jointRunAux_finish, simulateQ_pure, pure_bind, mem_support_bind_iff,
+    mem_support_pure_iff] at hobs
+  obtain ⟨ρ, -, rfl⟩ := hobs
+  exact ⟨by rw [decide_eq_true (AllHold.combine_nth hcls (B.coeffs ρ))]; rfl, hi⟩
+
+/-- **The batched final check for a given list of claims.** The input is the message. The check
+selects the schedule `B cls.length` for the length of `cls` before it builds the script, so the
+protocol spec is `batchSeedSpec (C cls.length)`, and the combination uses every claim of `cls`. -/
+def finalCheckBatchedFor [DecidableEq F] {O : OracleBundle} {W : Type} {C : ℕ → Type}
+    (B : ∀ t, BatchSchedule F (C t) t) (cls : List (LinearClaim F c)) :
+    Choreo.OracleScript (Fin (2 ^ c) → F) O (Fin (2 ^ c) → F) O
+      (batchSeedSpec (C cls.length)) W W :=
+  protocol
+    input msg, oracles o
+    verifier sends challenge ρ : C cls.length
+    verifier checks "combined claim" :
+      (LinearClaim.combine ((B cls.length).coeffs ρ) cls.get).Holds msg
+    output msg, oracles o
+
+/-- On the seed `ρ`, `finalCheckBatchedFor` makes one check, that the combined claim of all the
+claims of the list holds on the message, and outputs the message. -/
+@[simp]
+theorem eval_finalCheckBatchedFor [DecidableEq F] {O : OracleBundle} {W : Type} {C : ℕ → Type}
+    (B : ∀ t, BatchSchedule F (C t) t) (cls : List (LinearClaim F c)) (msg : Fin (2 ^ c) → F)
+    (o : O.Data) (ρ : C cls.length) :
+    (finalCheckBatchedFor (O := O) (W := W) B cls msg).eval o ⟨ρ, ⟨⟩⟩ =
+      ([⟨"combined claim", decide ((LinearClaim.combine ((B cls.length).coeffs ρ)
+        cls.get).Holds msg)⟩], msg, o) :=
+  rfl
+
+/-- **Perfect completeness of `finalCheckBatchedFor`.** If every claim of the list holds on the
+message, the combined check passes at every seed. The invariant `inv` on the message, the oracle
+data and the prover's state passes through. -/
+theorem finalCheckBatchedFor_perfectlyComplete [DecidableEq F] {O : OracleBundle} {W : Type}
+    {C : ℕ → Type} (B : ∀ t, BatchSchedule F (C t) t) (cls : List (LinearClaim F c))
+    (inv : (Fin (2 ^ c) → F) → O.Data → W → Prop) :
+    Choreo.PerfectlyComplete (finalCheckBatchedFor (c := c) (O := O) (W := W) B cls)
+      {x | AllHold cls x.1.1 ∧ inv x.1.1 x.1.2 x.2} {x | inv x.1.1 x.1.2 x.2} := by
+  rintro ⟨msg, o⟩ w ⟨hcls, hi⟩ obs hobs
+  simp only [jointRun, finalCheckBatchedFor, withInputOracles, jointRunAux_challenge,
+    jointRunAux_finish, simulateQ_pure, pure_bind, mem_support_bind_iff,
+    mem_support_pure_iff] at hobs
+  obtain ⟨ρ, -, rfl⟩ := hobs
+  exact ⟨by
+    rw [decide_eq_true (LinearClaim.holds_combine _ _ _ fun i => hcls _ (List.get_mem _ i))]
+    rfl, hi⟩
+
+/-! ## The Sum-check tail -/
+
+section Tail
+
+open Sumcheck
+
+variable {R : Type} [CommSemiring R] [DecidableEq R] [Nontrivial R] {deg d : ℕ}
+
+/-- **The Sum-check tail.** The remaining `n` variables of the claim are handled by the Sum-check
+loop of the summand `S` over the grid `D`, with every round polynomial sent through the codec `C`
+(D21). The prover's private state has type `W`. -/
+def tail (S : Summand R deg) (D : Fin d → R) (C : Codec R deg) (n : ℕ) (W : Type := Unit) :
+    Choreo.OracleScript (R × S.Stmt n) (S.Oracle n) (R × S.Stmt 0) (S.Oracle 0)
+      (C.sumcheckProtocolSpec n) W W :=
+  protocol
+    input t
+    run S.sumcheckWith D C n W
+
+/-- **The tail is the Sum-check loop with the codec**, by definition. -/
+theorem tail_eq_sumcheckWith (S : Summand R deg) (D : Fin d → R) (C : Codec R deg) (n : ℕ)
+    (W : Type) : tail S D C n W = S.sumcheckWith D C n W :=
+  rfl
+
+/-- **The tail on a transcript.** It evaluates as the Sum-check loop on the transcript that the
+codec decodes. It is `Summand.eval_sumcheckWith`. -/
+theorem eval_tail (S : Summand R deg) (D : Fin d → R) (C : Codec R deg) (n : ℕ) {W : Type}
+    (c : R × S.Stmt n) (o : (S.Oracle n).Data) (tr : OracleTranscript (C.sumcheckProtocolSpec n)) :
+    (tail S D C n W c).eval o tr = (S.sumcheck D n W c).eval o (C.decodeTranscript D n c.1 tr) := by
+  rw [tail_eq_sumcheckWith, S.eval_sumcheckWith]
+
+/-- **Perfect completeness of the tail**, when the codec is lawful for the grid rule, for every
+invariant that fixing a variable keeps. It is `Summand.sumcheckWith_perfectlyComplete`. -/
+theorem tail_perfectlyComplete (S : Summand R deg) (D : Fin d → R) (C : Codec R deg)
+    (hC : C.Lawful (Rule.grid D)) (n : ℕ) {W : Type}
+    (inv : (k : ℕ) → S.Stmt k → (S.Oracle k).Data → W → Prop) (hinv : S.IsFixInvariant inv) :
+    Choreo.PerfectlyComplete (tail S D C n W) (S.relation D inv n) (S.relation D inv 0) :=
+  S.sumcheckWith_perfectlyComplete D C hC n inv hinv
+
+end Tail
+
+/-! ## The terminal stage -/
+
+/-- How the verifier ends. In the `direct` mode it computes the weighted sum of the final claim
+itself. In the `deferred` mode it returns the claim and the message, and the caller evaluates the
+weight. -/
+inductive TerminalMode : Type
+  /-- The verifier computes the weighted sum and checks it against the claimed value. -/
+  | direct
+  /-- The verifier returns the final claim without evaluating its weight. -/
+  | deferred
+  deriving DecidableEq
+
+/-- **The terminal stage.** The input is the final claim and the message. In the direct mode the
+verifier checks that the claim holds on the message, by the weighted sum of the table of the
+weight. In the deferred mode it skips the evaluation of the weight and records a passing check. The
+output is the claim and the message in both modes, so a caller of the deferred mode evaluates the
+weight itself. -/
+def terminal [DecidableEq F] (mode : TerminalMode) {B : OracleBundle} {W : Type} :
+    Choreo.OracleScript (LinearClaim F c × (Fin (2 ^ c) → F)) B
+      (LinearClaim F c × (Fin (2 ^ c) → F)) B finalCheckSpec W W :=
+  protocol
+    input (cl, msg), oracles o
+    verifier checks "direct sum" : mode = TerminalMode.deferred ∨ cl.Holds msg
+    output (cl, msg), oracles o
+
+/-- `terminal` makes one check, which always passes in the deferred mode, and forwards the claim
+and the message. -/
+@[simp]
+theorem eval_terminal [DecidableEq F] (mode : TerminalMode) {B : OracleBundle} {W : Type}
+    (cl : LinearClaim F c) (msg : Fin (2 ^ c) → F) (o : B.Data) :
+    (terminal (B := B) (W := W) mode (cl, msg)).eval o ⟨⟩ =
+      ([⟨"direct sum", decide (mode = TerminalMode.deferred ∨ cl.Holds msg)⟩], (cl, msg), o) :=
+  rfl
+
+/-- **Perfect completeness of `terminal`.** If the final claim holds on the message, the check
+passes in both modes. The invariant `inv` on the claim, the message, the oracle data and the
+prover's state is preserved. -/
+theorem terminal_perfectlyComplete [DecidableEq F] (mode : TerminalMode) {B : OracleBundle}
+    {W : Type} (inv : LinearClaim F c → (Fin (2 ^ c) → F) → B.Data → W → Prop) :
+    Choreo.PerfectlyComplete (terminal (c := c) (F := F) (B := B) (W := W) mode)
+      {x | x.1.1.1.Holds x.1.1.2 ∧ inv x.1.1.1 x.1.1.2 x.1.2 x.2}
+      {x | x.1.1.1.Holds x.1.1.2 ∧ inv x.1.1.1 x.1.1.2 x.1.2 x.2} := by
+  rintro ⟨⟨cl, msg⟩, o⟩ w ⟨hcl, hi⟩ obs hobs
+  have hok : mode = TerminalMode.deferred ∨ cl.Holds msg := Or.inr hcl
+  simp only [jointRun, terminal, withInputOracles, jointRunAux_finish,
+    mem_support_pure_iff] at hobs
+  subst obs
+  exact ⟨by rw [decide_eq_true hok]; rfl, hcl, hi⟩
+
+end Whir

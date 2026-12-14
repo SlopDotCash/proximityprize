@@ -1,5 +1,11 @@
 """Replay the half-rate terminal linear population proof in linear-hit-moment.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: linear_hit_moment.py")
+
+
 from collections import Counter
 from fractions import Fraction
 from itertools import product

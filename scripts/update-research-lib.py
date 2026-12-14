@@ -44,6 +44,12 @@ _LEAN_KEYWORDS = {
     'opaque', 'open', 'prelude', 'private', 'protected', 'public', 'section',
     'set_option', 'structure', 'theorem', 'then', 'universe', 'variable',
     'where',
+    "attribute", "export", "deriving", "syntax", "macro_rules", "scoped",
+    "local", "notation", "notation3", "macro", "elab", "elab_rules",
+    "infixl", "infixr", "infix", "prefix", "postfix", "initialize",
+    "builtin_initialize", "unsafe", "partial", "nonrec", "alias",
+    "declare_syntax_cat", "simproc", "seal", "unseal", "include", "omit",
+    "add_decl_doc", "coinductive", "variables", "universes",
 }
 _PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
 
@@ -99,12 +105,15 @@ def unquotable_research_lean(root: Path) -> list[str]:
     A component containing ``»`` cannot be guillemet-quoted (the quote ends
     at the first ``»``), so quoting it produced ``«Foo»Bar»`` -- an
     umbrella that does not parse -- instead of refusing the file by name,
-    as a non-UTF-8 name already is.
+    as a non-UTF-8 name already is. A line break in a component is the
+    same trap: ``«Foo\nBar»`` ends the import line inside the quoted
+    name, so the umbrella does not parse either.
     """
     paths = git_bytes(root, 'ls-files', '-z', '--', RESEARCH_LEAN).split(b'\0')
     tracked = sorted({path.decode(errors='replace') for path in paths if path}
                      - EXCLUDED)
-    return [path for path in tracked if '»' in path]
+    return [path for path in tracked
+            if '»' in path or '\n' in path or '\r' in path]
 
 
 def update(root: Path = ROOT) -> int:
@@ -119,8 +128,9 @@ def update(root: Path = ROOT) -> int:
     unquotable = unquotable_research_lean(root)
     if unquotable:
         print('ERROR: Lean files under ArkLib/Research/ProximityGap/ have '
-              'names containing », which no quoted module component can '
-              'spell, so All.lean cannot import them. Rename them first:',
+              'names containing » or a line break, which no quoted module '
+              'component can spell, so All.lean cannot import them. '
+              'Rename them first:',
               file=sys.stderr)
         for path in unquotable:
             print(f'  {path}', file=sys.stderr)

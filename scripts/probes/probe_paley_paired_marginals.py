@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Exact paired samples, their involution densities and the local marginal identity."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from collections import Counter
 from itertools import permutations, product
 from math import prod

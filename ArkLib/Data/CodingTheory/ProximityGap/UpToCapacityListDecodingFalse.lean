@@ -100,6 +100,7 @@ theorem hover_core_n256 (q : ℝ) (hq1 : (2:ℝ)^128 ≤ q) (hq2 : q ≤ (2:ℝ)
   rw [hsplit]
   nlinarith [hlog257, hlogq, hcorr, hlog2]
 
+set_option maxRecDepth 4096 in
 /-- **The up-to-capacity list-decoding bound fails at capacity (`n = 256`).** A rate-`1/2`
 Reed–Solomon code on a size-`256` domain over a field with `2^128 ≤ |F| ≤ 2^256` has, at the
 Singleton radius `δ = 1/2`, list size strictly exceeding `ε*·|F|` (`ε* = 2^{-128}`). Hence the

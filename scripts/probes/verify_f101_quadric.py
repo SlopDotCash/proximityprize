@@ -11,6 +11,12 @@ and that over F_101 there are 196 admissible points, with (g,h)=(2,33)
 one end-to-end witness.
 """
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
+
 P = 101
 
 

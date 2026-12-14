@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Verify dimensions and strict resultant bounds for the cubic incidence floor."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from probe_second_prime_intrinsic_quartic import require
 
 

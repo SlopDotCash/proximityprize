@@ -1,5 +1,9 @@
 """Verify the two-moment cap for 19 roots on the named order-256 quotients."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from collections import Counter
 from itertools import combinations, combinations_with_replacement
 from math import comb

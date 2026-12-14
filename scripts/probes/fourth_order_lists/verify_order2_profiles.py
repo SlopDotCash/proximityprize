@@ -46,7 +46,9 @@ PROFILES = [(2 ** 29, 733064518, 300, 131), (2 ** 28, 490015177, 256, 161),
 INTREE = [338952192, 581959680, 743964672, 850657280]  # SecondOrderAllWidthLists floors
 
 if __name__ == "__main__":
-    print("command: python3 " + " ".join([__import__("os").path.basename(sys.argv[0])] + sys.argv[1:]))
+    if len(sys.argv) > 1:
+        sys.exit("usage: verify_order2_profiles.py")
+    print("command: python3 verify_order2_profiles.py")
     for (k, A, m, W), old in zip(PROFILES, INTREE):
         D = k - 1
         v = (m * A - 1) // D

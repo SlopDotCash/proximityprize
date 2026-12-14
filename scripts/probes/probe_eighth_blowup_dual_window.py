@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Independent verification probe for EighthBlowupDualWindow.lean."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 n = 1 << 30
 k = 1 << 27
 d = k - 1

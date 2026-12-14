@@ -23,6 +23,10 @@ Default checks:
   - ./scripts/lake-locked.sh exe hachi-runtime
   - ./scripts/lake-locked.sh exe sumcheck-runtime
   - ./scripts/lake-locked.sh exe fri-extractor-runtime
+  - ./scripts/lake-locked.sh exe plonk-runtime
+  - ./scripts/lake-locked.sh exe binius64-runtime scripts/binius64/smoke.jsonl
+  - PLONK, universe rule and interpreter acceptance checks
+  - python3 scripts/check-kernel-bypass.py
   - fail on non-`sorry` warnings in the canonical ArkLib inventory
   - ./scripts/test-retiredsweep.sh and ./scripts/lake-locked.sh exe retiredsweep --require-empty
   - ./scripts/check-imports.sh
@@ -33,7 +37,7 @@ Default checks:
 
 Optional checks:
   --lint    Also check the maintained style baseline for classic downstream modules
-  --docs    Run DISABLE_EQUATIONS=1 ./scripts/lake-locked.sh build ArkLib:docs
+  --docs    Prepare docbuild and run DISABLE_EQUATIONS=1 ./scripts/lake-locked.sh -d docbuild build ArkLib:docs
   --site    Run ./scripts/build-web.sh (implies --docs)
   --axioms  Test the axiomsweep tool, then run the axiom/sorry regression gate
 EOF
@@ -100,6 +104,9 @@ if [ -e .lake/packages/VCVio/.git ]; then
 fi
 
 echo ""
+echo "# Checking kernel bypasses"
+python3 scripts/check-kernel-bypass.py
+
 echo "# Building compile-time acceptance clients"
 ./scripts/lake-locked.sh test 2>&1 | tee -a "$build_log"
 
@@ -150,6 +157,24 @@ echo "# Running computable Sumcheck runtime checks"
 echo ""
 echo "# Running measured FRI extractor runtime checks"
 ./scripts/lake-locked.sh exe fri-extractor-runtime
+echo "# Replaying Binius64 batched openings"
+./scripts/lake-locked.sh exe binius64-runtime scripts/binius64/smoke.jsonl
+echo "# Checking PLONK, universe rules and interpreter clients"
+./scripts/lake-locked.sh exe plonk-runtime
+./scripts/test-universe-rule.sh
+./scripts/lake-locked.sh exe universe-rule
+client_count=0
+while IFS= read -r -d '' client; do
+  if grep -Eq '^def main([[:space:]]|:|$)' "$client"; then
+    client_count=$((client_count + 1))
+    echo "Running $client"
+    lake env lean --run "$client"
+  fi
+done < <(git ls-files -z 'ArkLib/Tests/*.lean')
+if (( client_count == 0 )); then
+  echo "ERROR: no interpreter acceptance clients found in ArkLib/Tests" >&2
+  exit 1
+fi
 
 # CI gate 3: flagship theorems depend only on the standard axioms, and every
 # axiom of an audited library or research module is a pinned residual. Build every
@@ -207,7 +232,8 @@ fi
 if (( run_docs )); then
   echo ""
   echo "# Building API docs"
-  DISABLE_EQUATIONS=1 ./scripts/lake-locked.sh build ArkLib:docs
+  ./scripts/prepare-docbuild.sh
+  DISABLE_EQUATIONS=1 ./scripts/lake-locked.sh -d docbuild build ArkLib:docs
 fi
 
 if (( run_site )); then

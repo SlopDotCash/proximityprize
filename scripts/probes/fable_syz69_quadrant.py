@@ -1,3 +1,9 @@
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 # Fable referee 2026-07-11: G56 reports the A5/A6 sign sweep over 68 primes
 # p==1 mod 32, n=32, found ZERO (A5<0, A6>0) cells. Question: is
 #   H_impl:   A5 < 0  =>  A6 < 0

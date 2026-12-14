@@ -97,7 +97,9 @@ P255 = [(2 ** 29, 729497339, 106, 59), (2 ** 28, 483308326, 101, 80),
         (2 ** 27, 320662563, 97, 93), (2 ** 26, 214174343, 94, 104)]
 
 if __name__ == "__main__":
-    print("command: python3 " + " ".join([__import__("os").path.basename(sys.argv[0])] + sys.argv[1:]))
+    if len(sys.argv) > 1:
+        sys.exit("usage: verify_tiered_profiles.py")
+    print("command: python3 verify_tiered_profiles.py")
     # the countBelow3 = fastBelow3 range needed by the kernel replay
     tmax = max(certificate(*p[1:3], 0)[0] if False else (p[2] * p[1] - 1) // (p[0] - 1)
                for p in BLS + P255)

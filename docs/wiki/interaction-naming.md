@@ -1,8 +1,13 @@
 # Typed interaction names
 
-The typed interaction API names describe the mathematical data and its interpretation. The source
-layer lives in [`Source.lean`](../../ArkLib/Interaction/Oracle/Source.lean); named contexts and their
-models live in [`Resource.lean`](../../ArkLib/Interaction/Oracle/Resource.lean).
+The typed interaction API names describe the mathematical data and its interpretation. The
+naming conventions in the first section still apply. Most later sections name declarations of the
+old generic interaction layer: its source layer in `Oracle/Source.lean`, its named contexts and
+models in `Oracle/Resource.lean`, and the rest of `ArkLib/Interactive/Oracle/`. That layer has
+been deleted, and these sections stay as a record of its names. The interaction core under
+`ArkLib/Interactive/` replaces it, and the
+[migration list](../design/interaction-layer/migration-list.md) maps each deleted module to its
+core counterpart.
 
 ## Public names and explanations
 
@@ -12,8 +17,7 @@ composition. Define a less familiar term where the distinction first matters.
 
 A public theorem's docstring should first state its mathematical conclusion and assumptions.
 Then explain implementation details and restrictions. For example, say "the prover's remaining
-strategy, including its private memory" before referring to a continuation. Say "the output
-satisfies the next protocol's input assumptions" when explaining admissibility. Say "interpret
+strategy, including its private memory" before referring to a continuation. Say "interpret
 the output oracles using this execution's inputs and messages" when explaining closing.
 
 Names such as `execute_append` or `soundness_append` are good choices when the namespace and
@@ -76,10 +80,10 @@ the interpreted sources.
 
 ## Virtual interfaces and substitution
 
-`OracleFamily` is an indexed family of realization types with explicit `interface` data. Its
-`behaviorOfRealizations` interprets those values as answers; its `asBehaviorSource` instead admits
-all deterministic handlers, including ones no realization represents. Neither injectivity nor
-surjectivity of the interpretation is assumed. Reindexing a family copies interface types and
+`OracleBundle.ofIndexed A O` bundles an indexed family of realization types with an interface at
+each index. Its `answer` interprets the bundle's `Data` as answers, and `OracleBundle.Behavior`
+admits all deterministic handlers, including ones no data represents. Neither injectivity nor
+surjectivity of the interpretation is assumed. `OracleMap.reindex` copies interface types and
 allows independently supplied values at repeated indices. It does not create a shared-realization
 view.
 
@@ -107,10 +111,11 @@ membership or proves that its inputs came from a protocol execution.
 representation tags and different programs can disappear under interpretation. In particular,
 concrete realizations need not be honest, and an open claim need not be accepted.
 
-`ClaimFamily` is a dependent family of claim types over a public context. `closedOracle` specializes
-it to closed oracle claims. `Problem` adds claim-dependent witnesses, admissibility, and a relation
-that entails admissibility. `language` existentially quantifies the witness. `Relation` removes the
-admissibility restriction; it does not assert that every claim has a witness.
+A relation between statements of type `S` and witnesses of type `W` is a set `Set (S × W)`.
+Its language `R.language` (`Set.language`) existentially quantifies the witness. A relation whose
+witness type varies with the statement takes the tagged witness type `(s : S) × W s` and requires
+the tag to equal the statement. A family of relations indexed by a public context is a function
+`(ctx : Ctx) → Set (T ctx × W ctx)`.
 
 ## Verifier strategies and fragments
 
@@ -163,6 +168,10 @@ messages for unvisited branches or assert that arbitrary structural paths are in
 
 ## Sumcheck oracle roles
 
+This section and the next two describe the deleted Sumcheck interaction layer. The Sumcheck core
+that replaced it was removed in turn; the Sumcheck in
+`ArkLib/ProofSystem/Sumcheck/` is now the interaction-layer Sumcheck.
+
 The single-round verifier checks the sent polynomial and evaluates it for the next target. Its
 `outputOracle` instead retains the input oracle. This distinction allows a dishonest message to
 pass the local sum check while the closed output relation fails; it is essential for soundness.
@@ -195,7 +204,7 @@ Verifier execution and completeness keep the commutative-semiring generality.
 
 ## Consecutive multivariate rounds
 
-`MultivariateRound.polynomialFamily` declares the persistent multivariate evaluation interface.
+`Spec.polynomialFamily` declares the persistent multivariate evaluation interface.
 Its `outputOracle` retains the supplied input behavior, while each round's newly sent univariate
 polynomial supplies the sum check and next target. The two-round executor passes the first actual
 closed claim to the second and skips the second after rejection. Sampled equations preserve the
@@ -286,6 +295,32 @@ not yet linked to `availableContext`; these equations establish neither permitte
 cost bound. Handler-internal work is outside this surface log. Runtime `GeneratedBy` or support
 hypotheses remain necessary when a theorem asserts that a record came from execution.
 
+## Oracle protocols as plain protocols
+
+`OracleProtocolSpec.toPlain` sends each oracle message as a public message of the same type whose
+value does not select the rest of the protocol. `toPlainTranscript` and `ofPlainTranscript` are
+the two directions of `transcriptEquiv`. `focalToPlain` and `focalOfPlain` translate prover
+strategies, and `classicalProverToPlain` and `classicalProverOfPlain` translate classical provers
+over `unifSpec`. `OracleVerifier.toPlain` is the plain verifier over the empty ambient spec `[]ₒ`
+that makes the oracle verifier's decision on a statement paired with its input oracle data;
+`decisionOn` is that decision on one full transcript. `ChallengeNode.erase` and `eraseNode` give
+the node of the oracle protocol that a plain node comes from: they forget the values of earlier
+oracle messages. `plainDraw`, `plainDrawImpl`, and `routeChallenges` draw or route a plain
+challenge at its erased node. For partial transcripts, `prefixToPlain` and `prefixOfPlain` match
+oracle and plain prefixes, and `prefixDrawToPlain` moves a prefix draw or a prefix error.
+`OracleProtocolSpec.ofPlainOutcome` reads a plain outcome as an oracle outcome, and
+`Extractor.OutputDecoder.toPlain` and `Extractor.OracleStraightLine.toPlain` read an oracle
+decoder or extractor on plain transcripts. Classical soundness, classical knowledge soundness, and
+the round-by-round notions of an oracle verifier are defined through `OracleVerifier.toPlain`.
+`OracleVerifier.validAcceptance` reads `V.decisionOn` directly as a value
+(`validAcceptance_iff_verifyWith`), and `toPlain_validAcceptance_iff` equates it to
+`Verifier.validAcceptance` for `V.toPlain`. Lemmas that state the oracle notions directly end in
+`_iff` (`soundness_iff_classicalModel`, `rbrSoundness_iff`, `classicalKnowledgeSoundness_iff`).
+Lemmas that compare the conditions on the two protocols end in `_toPlain_iff`
+(`OracleProtocolSpec.rbrSoundness_toPlain_iff`).
+[Implementation notes, entries 28 and 29](../design/interaction-rebuild/IMPLEMENTATION-NOTES.md#28-oracle-security-through-toplain)
+list the definitions and `_iff` lemmas.
+
 ## Other interaction names
 
 `RoleDecoration.toExplicitRoles` fills the implicit sender role at oracle nodes while retaining
@@ -326,7 +361,7 @@ unchanged. For named contexts and their views, replace old `tensor` uses by `dis
 | `tensorSourceEquiv` | `disjointUnionSourceEquiv` |
 | `RoleDecoration.toRuntimeRoles` | `RoleDecoration.toExplicitRoles` |
 | `Verifier.readImpl` | `Verifier.liftAccessImpl` |
-| `Interaction.Reduction.comp`, `execute_comp` | `Interaction.Reduction.then`, `execute_then` |
+| `Interactive.Reduction.comp`, `execute_comp` | `Interactive.Reduction.then`, `execute_then` |
 | `OracleFamily.ι`, `Obj`, `oracle` | `Index`, `Realization`, `interface` |
 | `OracleFamily.answerData`, `asSource` | `behaviorOfRealizations`, `asBehaviorSource` |
 | `VirtualOracle.mapSource` (program argument) | `VirtualOracle.substSource` |
@@ -351,18 +386,29 @@ unchanged. For named contexts and their views, replace old `tensor` uses by `dis
 | Logged `deltaTrace` | `sourceLog` |
 | `Verifier.loggedReadImpl`, `loggedReadImpl_erase` | `loggedLiftAccessImpl`, `loggedLiftAccessImpl_erase` |
 | `ProverOutputRealizes`, `proverOutputRealizes_iff` | `ConcreteClaim.closesTo`, `closesTo_iff` |
-| `ClaimSchema`, `ClaimSchema.oracle` | `ClaimFamily`, `ClaimFamily.closedOracle` |
+| `ClaimSchema`, `ClaimSchema.oracle` | Removed; a relation takes a statement type |
+| `Problem`, `StatementProblem` | `Set (S × W)` |
+| `PathProblem s T` | `(path : Path s) → Set (T path × W path)` |
+| `Problem.toPathProblem` | Removed; pass the plain relation to verifier security, or `fun _ => R` where a caller still needs a constant family |
+| Promise-free subtype `Relation`, `Relation.ofPredicate` | `Set (S × W)` |
 | Claim `rebase`, `closeWith_rebase` | `mapSource`, `closeWith_mapSource` |
 | Claim `substWith`, `closeWith_substWith` | `substWithSuffix`, `closeWith_substWithSuffix` |
 | `ExecutionInterface.Idx`, `ExecutionInterface.Obj` | `ExecutionInterface.Index`, `ExecutionInterface.Realization` |
 | `ExecutionInterface.Out` | `ExecutionInterface.oracles` |
+| Unfolding `OracleVerifier.validAcceptance` | `OracleVerifier.validAcceptance_iff_verify` |
+| Unfolding `OracleVerifier.soundness` | `OracleVerifier.soundness_iff_classicalModel` |
+| Unfolding `OracleVerifier.rbrSoundness` | `OracleVerifier.rbrSoundness_iff` |
+| Unfolding `OracleVerifier.rbrKnowledgeSoundness`, `rbrKnowledgeSoundnessOfNodes` | `rbrKnowledgeSoundness_iff`, `rbrKnowledgeSoundnessOfNodes_iff_nodes` |
+| Unfolding `OracleVerifier.classicalKnowledgeSoundnessWith`, `classicalKnowledgeSoundness` | `classicalKnowledgeSoundnessWith_iff`, `classicalKnowledgeSoundness_iff` |
 
 For virtual oracles, rename old `mapSource` uses to `substSource` before renaming `rebase` to
 `mapSource`. Apply the same substitutions to associated theorem names and explicit `Tree` named arguments
 (previously `Context`) in the plain reduction API. The legacy `Reduction` API outside
 `Interaction` is unchanged. File and import paths remain unchanged.
 
-After migration, run `lake build` and `lake test`. The
-[source examples](../../ArkLib/Tests/Interaction/Oracle/SourceExample.lean) distinguish query sums
-from paired queries; the [context examples](../../ArkLib/Tests/Interaction/Oracle/ResourceExample.lean)
-exercise disjointness, aliasing, dependent interpretation, and promise preservation.
+After migration, run `lake build` and `lake test`. The deleted source examples
+(`ArkLib/Tests/Interactive/Oracle/SourceExample.lean`) distinguished query sums from paired queries,
+and the deleted context examples (`ArkLib/Tests/Interactive/Oracle/ResourceExample.lean`) exercised
+disjointness, aliasing, dependent interpretation, and promise preservation. Their core ports are
+`ArkLib/Tests/Interactive/Oracle/OracleMaps.lean` and
+`ArkLib/Tests/Interactive/Oracle/BundleFamilies.lean`.

@@ -4,25 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: ArkLib Contributors
 -/
 import ArkLib.Extensions.OracleReduction.FiatShamir.Basic
-import ArkLib.OracleReduction.RunUnroll
-import ArkLib.ToVCVio.Simulation
-open OracleComp OracleSpec ProtocolSpec OptionTStateT
+
+open OracleComp OracleSpec ProtocolSpec
 
 /-!
-# The basic Fiat-Shamir transformed run IS the honest execution (syntactically)
+# The transformed Fiat–Shamir run and the honest execution
 
-`fiatShamir_run_eq_honestExecution_holds` discharges the named run-equality residual: the
-basic Fiat-Shamir transformed reduction's run equals the lifted explicit honest execution on
-the nose. The proof unrolls the one-message run shell, then crosses the OptionT
-lift-coherence wall (the two-step associativity-routed lift chosen by `run` vs the direct
-lift): every coherence square is closed by `OracleComp.inductionOn` with per-`Sum`-branch
-defeq (`rcases t <;> bind_congr`) — the instance paths differ syntactically but agree on
-each routed query. The `simulateQ`-of-query-routing collapses (`hsim`/`hsimGen`), the
-OptionT-level path bridge (`hLHS`), and a four-path coherence square on the verifier leg are
-all proven inline by the same recipe.
-
-This feeds `fiatShamir_runCollapseResidual_holds` (below) and through it the entire basic-FS
-completeness consumer chain (`fiatShamir_completeness_of_runEq` etc., `Basic.lean`).
+Specialize the canonical compiler to deterministic unit salt. Both programs send the same
+proof message, compute the same prover output and reconstruct the same verifier transcript.
+The one-message protocol has no challenge queries.
 -/
 
 namespace Reduction
@@ -32,18 +22,23 @@ variable {n : ℕ} {ι : Type} {oSpec : OracleSpec ι} {StmtIn WitIn StmtOut Wit
 
 attribute [local instance] fiatShamirChallengeOracleInterface
 
-/-- Cross-instance lift coherence: lifting a query's own-spec computation into a sum spec
-agrees with the direct query lift. -/
-private lemma liftM_liftM_query {ι₁ ι₂ : Type} {s₁ : OracleSpec ι₁} {s₂ : OracleSpec ι₂}
-    (t : s₁.Domain) :
-    (liftM (liftM (OracleSpec.query t) : OracleComp s₁ _) : OracleComp (s₁ + s₂) _)
-      = liftM (OracleSpec.query t) := by
-  show liftComp ((OracleSpec.query t : OracleQuery s₁ _) : OracleComp s₁ _) (s₁ + s₂)
-    = liftM (OracleSpec.query t)
-  rw [liftComp_query]
-  simp [OracleQuery.cont_query, OracleQuery.input_query, id_map]
+/-- Lift a possibly failing verifier into a larger signature, preserving its rejection branch. -/
+private theorem lift_run_getM_bind {ι τ : Type} {spec : OracleSpec ι}
+    {superSpec : OracleSpec τ} [MonadLift (OracleQuery spec) (OracleQuery superSpec)]
+    {α β : Type} (V : OptionT (OracleComp spec) α)
+    (k : α → OptionT (OracleComp superSpec) β) :
+    ((liftM V.run : OptionT (OracleComp superSpec) (Option α)) >>= fun o =>
+      o.getM >>= k) = ((liftM V : OptionT (OracleComp superSpec) α) >>= k) := by
+  apply OptionT.ext
+  rw [OptionT.run_bind, OptionT.run_bind, Option.elimM, Option.elimM]
+  change (liftComp (V.run >>= fun o => pure (some o)) superSpec >>= _) =
+    (liftComp V.run superSpec >>= _)
+  rw [liftComp_bind, bind_assoc]
+  apply bind_congr
+  intro o
+  cases o <;> simp [Option.getM]
 
-set_option maxHeartbeats 6000000 in
+set_option maxHeartbeats 1000000 in
 theorem fiatShamir_run_eq_honestExecution_holds
     (R : Reduction oSpec StmtIn WitIn StmtOut WitOut pSpec)
     (stmtIn : StmtIn) (witIn : WitIn) :
@@ -51,104 +46,15 @@ theorem fiatShamir_run_eq_honestExecution_holds
   unfold fiatShamir_run_eq_honestExecution
   rw [fiatShamir_run_eq_oneMessage]
   unfold fiatShamirHonestExecution
-  simp only [Reduction.fiatShamir, Prover.fiatShamir, Verifier.fiatShamir, Verifier.run,
-    fiatShamir_sendMessage_eq_raw, Verifier.fiatShamir_verify_eq,
-    liftM_bind, liftM_pure, bind_assoc, pure_bind, OptionT.run_bind]
-  simp only [OptionT.liftM_run_getM_bind, lift_run_elim, Option.elimM, liftM_bind,
-    liftM_pure, bind_assoc, pure_bind, map_bind, bind_map_left]
-  apply OptionT.ext
-  simp only [OptionT.run_bind, OptionT.run_lift, OptionT.run_liftM_run,
-    OracleComp.liftM_OptionT_eq, OptionT.run_pure, map_eq_bind_pure_comp,
-    liftM_bind, liftM_pure, bind_assoc, pure_bind]
-  have hsim : ∀ {α : Type} (X : OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) α),
-      simulateQ (fun t => (liftM (OracleSpec.query t) :
-        OracleComp ((oSpec + fsChallengeOracle StmtIn pSpec) +
-          [(FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ) _)) X
-        = liftM X := by
-    intro α X
-    induction X using OracleComp.inductionOn with
-    | pure a => exact (liftM_pure _).symm
-    | query_bind t oa ih =>
-      simp only [simulateQ_bind, simulateQ_query, OracleQuery.input_query,
-        OracleQuery.cont_query, id_map, liftM_bind]
-      rcases t with t₁ | t₂
-      · exact bind_congr fun a => ih a
-      · exact bind_congr fun a => ih a
-  have hsimGen : ∀ (impl : QueryImpl oSpec
-        (OracleComp (oSpec + fsChallengeOracle StmtIn pSpec)))
-      (himpl : ∀ t, impl t = liftM (OracleSpec.query t))
-      {α : Type} (X : OracleComp oSpec α),
-      simulateQ impl X = liftM X := by
-    intro impl himpl α X
-    induction X using OracleComp.inductionOn with
-    | pure a => exact (liftM_pure _).symm
-    | query_bind t oa ih =>
-      simp only [simulateQ_bind, simulateQ_query, OracleQuery.input_query,
-        OracleQuery.cont_query, id_map, himpl]
-      first
-      | exact bind_congr fun a => ih a
-      | (rw [show (liftM (liftM (OracleSpec.query t) : OracleComp oSpec _) :
-            OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) _)
-            = liftM (OracleSpec.query t) from rfl]
-         exact bind_congr fun a => ih a)
-  have hll : ∀ {α : Type} (X : OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) α),
-      (liftM (liftM X : OptionT (OracleComp (oSpec + fsChallengeOracle StmtIn pSpec)) α) :
-          OptionT (OracleComp ((oSpec + fsChallengeOracle StmtIn pSpec) +
-            [(FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)) α)
-        = liftM X := fun X => rfl
-  have hLHS : ∀ {α : Type} (X : OracleComp (oSpec + fsChallengeOracle StmtIn pSpec) α),
-      (@liftM (OracleComp (oSpec + fsChallengeOracle StmtIn pSpec))
-        (OptionT (OracleComp ((oSpec + fsChallengeOracle StmtIn pSpec) +
-          [(FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)))
-        (instMonadLiftTOfMonadLift
-          (OracleComp (oSpec + fsChallengeOracle StmtIn pSpec))
-          (OptionT (OracleComp (oSpec + fsChallengeOracle StmtIn pSpec)))
-          (OptionT (OracleComp ((oSpec + fsChallengeOracle StmtIn pSpec) +
-            [(FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ))))
-        α X)
-      = (liftM X : OptionT (OracleComp ((oSpec + fsChallengeOracle StmtIn pSpec) +
-          [(FiatShamirProtocolSpec (pSpec := pSpec)).Challenge]ₒ)) α) := by
-    intro α X
-    apply OptionT.ext
-    induction X using OracleComp.inductionOn with
-    | pure a => rfl
-    | query_bind t oa ih =>
-      rcases t with t₁ | t₂ <;>
-        (simp only [liftM_bind]; exact bind_congr fun a => ih a)
-  simp only [hsim, hll, hLHS, Function.comp, liftM_pure, pure_bind, Option.elimM,
-    OptionT.run_pure, OptionT.run_bind, bind_assoc]
-  apply bind_congr; intro d
-  rcases d with _ | d
-  · rfl
-  apply bind_congr; intro e
-  rcases e with _ | e
-  · rfl
-  apply bind_congr; intro f
-  rcases f with _ | f
-  · rfl
-  simp only [Option.elim]
-  refine Eq.trans
-    (congrArg₂ (· >>= ·) (congrArg (fun Y => OptionT.run (liftM Y))
-      (hsimGen _ (fun t => by with_unfolding_all rfl) _)) rfl) ?_
-  beta_reduce
-  congr 1
-  · induction (R.verifier.verify stmtIn f).run using OracleComp.inductionOn with
-    | pure a =>
-      first
-      | rfl
-      | with_unfolding_all rfl
-    | query_bind t oa ih =>
-      simp only [liftM_bind]
-      first
-      | exact bind_congr fun a => ih a
-      | (congr 1
-         · with_unfolding_all rfl
-         all_goals funext a
-         all_goals exact ih a)
-  all_goals funext g
-  rcases g with _ | g
-  · rfl
-  rcases g with _ | s <;> rfl
+  simp only [Reduction.fiatShamir_eq_components, Prover.fiatShamir,
+    Prover.fiatShamirWithContext, Prover.compileFiatShamirWith, CanonicalFS.compileProof,
+    ProtocolSpec.MessagesUpTo.toMessages, id_eq, Verifier.run, liftM_bind, liftM_pure,
+    bind_assoc, pure_bind]
+  apply bind_congr
+  intro x
+  apply bind_congr
+  intro y
+  exact lift_run_getM_bind (R.verifier.verifyFiatShamir stmtIn stmtIn x.1) _
 
 /-- **The basic Fiat-Shamir challenge-collapse residual is DISCHARGED**: the syntactic
 run-equality above feeds the named constructor. -/

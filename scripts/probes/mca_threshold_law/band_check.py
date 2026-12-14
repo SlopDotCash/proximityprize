@@ -1,4 +1,10 @@
 """Analytic DHCL bands at n = 2^30, 0 <= B <= 2n, checked against dhcl_lp at band interiors."""
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: band_check.py")
+
 from dhcl import dhcl_lp
 n = 2 ** 30; h = n // 4
 bands = {

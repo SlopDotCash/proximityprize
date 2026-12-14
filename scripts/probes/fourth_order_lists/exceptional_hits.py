@@ -3,6 +3,12 @@
 See exceptional-hits.md. The comparison combines the off-factor estimate,
 small-degree factors and all other factors with many regular hits.
 """
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: exceptional_hits.py")
+
 from fractions import Fraction
 from math import prod
 

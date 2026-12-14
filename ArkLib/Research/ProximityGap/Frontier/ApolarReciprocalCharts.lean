@@ -24,7 +24,7 @@ local notation "Biv" => Polynomial (Polynomial K)
 
 /-- Reverse all coefficient polynomials to a common degree for comparison of charts. -/
 noncomputable def reverseCoeffs (m : ℕ) (A : Biv) : Biv :=
-  ⟨.ofCoeff (A.coeff.mapRange (reflect m) reflect_zero)⟩
+  ⟨A.coeff.mapRange (reflect m) reflect_zero⟩
 
 @[simp] theorem coeff_reverseCoeffs (m : ℕ) (A : Biv) (j : ℕ) :
     (reverseCoeffs m A).coeff j = reflect m (A.coeff j) := rfl
@@ -82,7 +82,8 @@ theorem negative_twist {m k : ℕ} (hk : 0 < k) {A B f : Biv}
     have hr := (natDegree_reflect_le (N := m) (p := B.coeff j)).trans (max_le le_rfl (hm j))
     rw [eq,natDegree_mul (pow_ne_zero _ X_ne_zero) hz,natDegree_X_pow] at hr
     omega
-  refine ⟨Polynomial.ext fun j => by simp [hzero], Polynomial.ext fun j => ?_⟩
+  refine ⟨AddMonoidAlgebra.ext <| Finsupp.ext fun j => by simp [hzero],
+    AddMonoidAlgebra.ext <| Finsupp.ext fun j => ?_⟩
   have eq := compare_coefficients ha hb hc j
   simpa [hzero] using eq
 
@@ -93,7 +94,7 @@ theorem zero_twist {m : ℕ} {A B f : Biv}
     (hm : ∀ j, (B.coeff j).natDegree ≤ m)
     (hc : f ∣ C 1 * reverseCoeffs m B - C (X^m) * A) :
     ∃ P : Polynomial K, A = P.map C := by
-  refine ⟨A.map (evalRingHom 0), Polynomial.ext fun j => ?_⟩
+  refine ⟨A.map (evalRingHom 0), AddMonoidAlgebra.ext <| Finsupp.ext fun j => ?_⟩
   have hc' := chart_degree (b := 0) ha hb hm (by simpa using hc) j
   have eq := eq_C_of_natDegree_le_zero hc'
   simpa only [coeff_map,coe_evalRingHom,coeff_zero_eq_eval_zero] using eq
@@ -106,8 +107,8 @@ theorem swap_coeff (A : Biv) (j k : ℕ) :
   | monomial i c =>
     induction c using Polynomial.induction_on' with
     | add c d hc hd => simp only [map_add,coeff_add,hc,hd]
-    | monomial h c => simp only [Bivariate.swap_monomial_monomial,coeff_monomial]
-                      split <;> split <;> simp_all [coeff_monomial]
+    | monomial h c => simp only [Bivariate.swap_monomial_monomial,coeff_monomial_apply]
+                      split <;> split <;> simp_all
 
 /-- The upper degree found in the first pair of charts is the strict outer-degree
 bound required to compare the second pair of charts after exchanging coordinates. -/

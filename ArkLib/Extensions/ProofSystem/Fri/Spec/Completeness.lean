@@ -64,8 +64,8 @@ def queryRoundPerfectCompletenessFalseAsStated
     [hQueryChallenge : ∀ i, SampleableType ((QueryRound.pSpec l (ω := ω)).Challenge i)]
     (hInit : NeverFail init) (δ : ℝ≥0) : Prop :=
   OracleReduction.perfectCompleteness init impl
-    (QueryRound.outputRelation s (ω := ω) d (round_bound dom_size_cond) δ)
-    (QueryRound.outputRelation s (ω := ω) d (round_bound dom_size_cond) δ)
+    (QueryRound.outputRelation s (ω := ω) d δ)
+    (QueryRound.outputRelation s (ω := ω) d δ)
     (QueryRound.queryOracleReduction s d dom_size_cond l)
 
 /-- **Brick — query round** (reduction to the historical false-as-stated surface). -/
@@ -76,8 +76,8 @@ theorem queryRound_perfectCompleteness
     (hFalseStatement : queryRoundPerfectCompletenessFalseAsStated (k := k)
       (hQueryChallenge := hQueryChallenge) init impl dom_size_cond l hInit δ) :
     OracleReduction.perfectCompleteness init impl
-      (QueryRound.outputRelation s (ω := ω) d (round_bound dom_size_cond) δ)
-      (QueryRound.outputRelation s (ω := ω) d (round_bound dom_size_cond) δ)
+      (QueryRound.outputRelation s (ω := ω) d δ)
+      (QueryRound.outputRelation s (ω := ω) d δ)
       (QueryRound.queryOracleReduction s d dom_size_cond l) :=
   hFalseStatement
 
@@ -97,8 +97,8 @@ def foldPhasePerfectCompletenessStatement
       finalFoldRoundPerfectCompletenessResidual (d := d) (ω := ω) init impl hInit
         (round_bound dom_size_cond) δ) : Prop :=
   OracleReduction.perfectCompleteness init impl
-    (inputRelation k s d dom_size_cond δ)
-    (FinalFoldPhase.outputRelation s (ω := ω) d (round_bound dom_size_cond) δ)
+    (inputRelation k s d (ω := ω) δ)
+    (FinalFoldPhase.outputRelation s (ω := ω) d δ)
     (reductionFold k s d (ω := ω))
 
 /-- **Brick D — folding phase completeness.** -/
@@ -120,8 +120,8 @@ theorem foldPhase_perfectCompleteness
     (hResidual : foldPhasePerfectCompletenessStatement
       (hFoldChallenge := hFoldChallenge) init impl dom_size_cond hInit δ hRounds hFinal) :
     OracleReduction.perfectCompleteness init impl
-      (inputRelation k s d dom_size_cond δ)
-      (FinalFoldPhase.outputRelation s (ω := ω) d (round_bound dom_size_cond) δ)
+      (inputRelation k s d (ω := ω) δ)
+      (FinalFoldPhase.outputRelation s (ω := ω) d δ)
       (reductionFold k s d (ω := ω)) :=
   hResidual
 
@@ -159,8 +159,8 @@ theorem reduction_perfectCompleteness
           QueryRound.pSpec l (ω := ω)).Challenge i) :=
       @ProtocolSpec.instSampleableTypeChallengeAppend _ _ _ _ hFoldChallenge hQueryChallenge
     OracleReduction.perfectCompleteness init impl
-      (inputRelation k s d dom_size_cond δ)
-      (QueryRound.outputRelation s (ω := ω) d (round_bound dom_size_cond) δ)
+      (inputRelation k s d (ω := ω) δ)
+      (QueryRound.outputRelation s (ω := ω) d δ)
       ((reductionFold k s d (ω := ω)).append
         (QueryRound.queryOracleReduction s d dom_size_cond l)) := by
   exact reduction_perfectCompleteness_of_phases init impl dom_size_cond l hInit

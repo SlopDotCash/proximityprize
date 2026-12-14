@@ -10,6 +10,12 @@ Checks:
    and p2 eighth-rate 1D collinear H >= 2 (>= 683,871,281).
 3. Exhaustive check of second_prime_half_full_rank_optimal across K = 4..200, H = 4..200.
 """
+
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 import random
 
 N = 1 << 30

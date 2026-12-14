@@ -333,10 +333,10 @@ def whirKnowledgeStateFunction
     (sm : ∀ i : Fin (M + 1), ReedSolomon.Smooth (P.φ i))
     (ne : ∀ i : Fin (M + 1), Nonempty (ιs i)) (δ : ℝ≥0) :
     ((OracleProof.toOracleVerifier (whirVectorIOP P d)).toVerifier
-      (Oₛₒ := fun i : Empty => nomatch i)).KnowledgeStateFunction (pure ()) isEmptyElim
+      (Oₛₒ := fun i : Empty => nomatch i)).KnowledgeStateFunction (pure ()) ⟨isEmptyElim⟩
       (whirRelation m0 (P.φ 0) δ) acceptRejectOracleRel
       (unitExtractor (WitOut := Unit)) :=
-  thresholdKSF (pure ()) isEmptyElim _ _ _
+  thresholdKSF (pure ()) ⟨isEmptyElim⟩ _ _ _
     (whirFoldedClosePred P d (m0 := m0) sm ne δ)
     (finalRandomnessChallengeIdx P d)
     (fun stmtIn w => by
@@ -354,7 +354,7 @@ theorem whirVectorIOP_rbrKnowledgeSoundness_indicator (δ : ℝ≥0) :
       (fun i => if i = finalRandomnessChallengeIdx P d then 1 else 0) (m0 := m0) := by
   unfold whirVectorIOP_rbrKnowledgeSoundness OracleProof.rbrKnowledgeSoundnessAveraged
     OracleVerifier.rbrKnowledgeSoundnessAveraged
-  exact ThresholdKSF.rbrKnowledgeSoundness_indicator (pure ()) isEmptyElim
+  exact ThresholdKSF.rbrKnowledgeSoundness_indicator (pure ()) ⟨isEmptyElim⟩
     ((OracleProof.toOracleVerifier (whirVectorIOP P d)).toVerifier
       (Oₛₒ := fun i : Empty => nomatch i))
     (whirRelation m0 (P.φ 0) δ) acceptRejectOracleRel
@@ -374,7 +374,7 @@ theorem whirVectorIOP_rbrKnowledgeSoundness_indicator_folded
       (fun i => if i = finalRandomnessChallengeIdx P d then 1 else 0) (m0 := m0) := by
   unfold whirVectorIOP_rbrKnowledgeSoundness OracleProof.rbrKnowledgeSoundnessAveraged
     OracleVerifier.rbrKnowledgeSoundnessAveraged
-  exact ThresholdKSF.rbrKnowledgeSoundness_indicator (pure ()) isEmptyElim
+  exact ThresholdKSF.rbrKnowledgeSoundness_indicator (pure ()) ⟨isEmptyElim⟩
     ((OracleProof.toOracleVerifier (whirVectorIOP P d)).toVerifier
       (Oₛₒ := fun i : Empty => nomatch i))
     (whirRelation m0 (P.φ 0) δ) acceptRejectOracleRel
@@ -401,7 +401,7 @@ theorem paperTranscriptVectorIOP_pureTrue_perfectCompleteness (P : Params ιs F)
     (mk : (Unit × (∀ u : Unit, OracleStatement (ιs 0) F u)) × Unit → PaperTranscriptData P d)
     (relation : Set ((Unit × ∀ u : Unit, OracleStatement (ιs 0) F u) × Unit)) :
     (paperTranscriptVectorIOP P d mk (fun _ _ => pure true)).perfectCompleteness
-      (pure ()) isEmptyElim relation :=
+      (pure ()) ⟨isEmptyElim⟩ relation :=
   Whir302.paperTranscriptVectorIOP_pureTrue_perfectCompleteness P d mk relation
 
 /-- The perfect-completeness residual of the concrete WHIR `VectorIOP`. -/

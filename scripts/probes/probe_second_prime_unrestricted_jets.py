@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Integer and rational checks for the ordinary-polar cubic elimination."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
 from fractions import Fraction
 
 from probe_second_prime_intrinsic_quartic import require

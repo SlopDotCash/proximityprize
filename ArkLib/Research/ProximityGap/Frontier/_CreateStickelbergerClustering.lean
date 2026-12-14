@@ -293,6 +293,7 @@ theorem clustering_sparsity_bounds_fluctuation
   ⟨le_trans H.injection (coincidence_le_bulk N pf hpf hN),
    top_stratum_sparse f d H.decay⟩
 
+set_option maxRecDepth 4096 in
 /-- **The clustering ratio is `o(1)` at prize scale.** With `d = p-1` and `p ≈ 2^158`, the per-stratum decay
 ratio `1/(p-1)` is astronomically small: the clustering stratum is a `2^{-158}`-fraction of the generic one.
 We record `(1 : ℝ) / (2^158 - 1) < 2^(-150)` to pin the *no-clustering* magnitude. -/
@@ -307,6 +308,7 @@ theorem clustering_ratio_vanishes : (1 : ℝ) / (2 ^ 158 - 1) < 2 ^ (-(150 : ℤ
 
 /-! ### Part 7 — the consolidated CREATION verdict -/
 
+set_option maxRecDepth 4096 in
 /-- **F3 CREATION verdict (theorem form).** The Stickelberger Clustering Stratification is a genuinely-new
 `𝔭`-adic-combinatorial object: simultaneously
 (1) the valuation-stratified wraparound histogram **partitions** the off-diagonal pairs

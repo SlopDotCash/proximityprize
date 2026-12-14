@@ -1,14 +1,15 @@
 /-
 Copyright (c) 2024 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Quang Dao, Chung Thai Nguyen, Katerina Hristova,
-  Ilia Vlasov, Aristotle (Harmonic), Alexander Hicks
+Authors: Quang Dao, Chung Thai Nguyen, Katerina Hristova, Ilia Vlasov, Alexander Hicks
 -/
 module
 
+public import ArkLib.Data.Probability.SubsetAgreement
 public import ArkLib.Data.Probability.Uniform
 public import ArkLib.Data.MvPolynomial.Degrees
-public import ArkLib.Data.MvPolynomial.SchwartzZippelCounting
+public import ArkLib.ToMathlib.MvPolynomial.SchwartzZippel
+public import VCVio.OracleComp.Constructions.SampleableType.SchwartzZippel
 public import CompPoly.Data.Fin.BigOperators
 
 /-! # Probability bounds for finite uniform samples
@@ -16,6 +17,8 @@ public import CompPoly.Data.Fin.BigOperators
 ArkLib's specialized counting arguments are exposed here over VCVio's native `ProbComp`
 uniform sampler. Generic event algebra, counting formulas, transport along equivalences, and product
 sampling are provided by `SampleableType.Measure`.
+
+Parts of this file were produced with Aristotle (Harmonic).
 -/
 
 @[expose] public section
@@ -26,30 +29,6 @@ open scoped BigOperators ProbabilityTheory ENNReal NNReal
 namespace Probability
 
 /-! ## Polynomial identity bounds -/
-
-/-- **Schwartz-Zippel**, in probability form at an arbitrary degree bound: for a nonzero
-`n`-variate polynomial `P` of total degree at most `d` over a finite domain `R`,
-
-  `Pr{let r ← $ᵗ R^n}[eval r P = 0] ≤ d / |R|`.
--/
-lemma prob_schwartz_zippel_mv_polynomial_of_totalDegree_le
-    {R : Type} [CommRing R] [IsDomain R] [Fintype R] [SampleableType R]
-    {n d : ℕ}
-    (P : MvPolynomial (Fin n) R) (h_nonzero : P ≠ 0) (h_deg : P.totalDegree ≤ d) :
-    Pr{let r ← $ᵗ (Fin n → R)}[MvPolynomial.eval r P = 0] ≤
-      (d : ℝ≥0∞) / Fintype.card R := open scoped Classical in by
-  let : Field R := @Fintype.fieldOfDomain R _ _ (Classical.decEq R) _
-  exact prob_eval_zero_univ_le_div P h_nonzero h_deg
-
-/-- The `d := n` specialization of
-`prob_schwartz_zippel_mv_polynomial_of_totalDegree_le`. -/
-lemma prob_schwartz_zippel_mv_polynomial
-    {R : Type} [CommRing R] [IsDomain R] [Fintype R] [SampleableType R]
-    {n : ℕ}
-    (P : MvPolynomial (Fin n) R) (h_nonzero : P ≠ 0) (h_deg : P.totalDegree ≤ n) :
-    Pr{let r ← $ᵗ (Fin n → R)}[MvPolynomial.eval r P = 0] ≤
-      (n : ℝ≥0∞) / Fintype.card R :=
-  prob_schwartz_zippel_mv_polynomial_of_totalDegree_le P h_nonzero h_deg
 
 /-- Scalar-challenge form of the polynomial root bound for one variable. -/
 lemma prob_schwartz_zippel_single_variable
@@ -64,27 +43,21 @@ lemma prob_schwartz_zippel_single_variable
   have : IsDomain R := NoZeroDivisors.to_isDomain R
   exact (SampleableType.prEvent_uniformSample_equiv (Equiv.funUnique (Fin 1) R).symm
     (fun r => MvPolynomial.eval r p = 0)).trans_le
-      (prob_schwartz_zippel_mv_polynomial_of_totalDegree_le p hne hdeg)
+      (prEvent_eval_eq_zero_univ_le_div p hne hdeg)
 
 /-- Two distinct univariate polynomials of degree at most `d` agree at a uniform point with
-probability at most `d / |R|`: their difference has at most `d` roots. -/
+probability at most `d / |R|`: their difference has at most `d` roots. It is
+`prob_degreeLE_eval_embedding_eq_le` at the identity injection of `R`. -/
 lemma prob_polynomial_eval_eq_le
     {R : Type} [CommRing R] [NoZeroDivisors R] [Fintype R] [SampleableType R]
     {d : ℕ} {p q : Polynomial R} (hne : p ≠ q) (hp : p.natDegree ≤ d) (hq : q.natDegree ≤ d) :
     Pr{let γ ← $ᵗ R}[p.eval γ = q.eval γ] ≤ (d : ℝ≥0∞) / Fintype.card R := by
-  classical
-  have : Nontrivial R := by
-    by_contra h
-    have : Subsingleton R := not_nontrivial_iff_subsingleton.mp h
-    exact hne (Subsingleton.elim _ _)
-  have : IsDomain R := NoZeroDivisors.to_isDomain R
-  rw [SampleableType.prEvent_uniformSample]
-  gcongr
-  have hr : p - q ≠ 0 := sub_ne_zero.mpr hne
-  refine (Polynomial.card_le_degree_of_subset_roots (p := p - q) fun γ hγ => ?_).trans
-    ((Polynomial.natDegree_sub_le _ _).trans (max_le hp hq))
-  exact (Polynomial.mem_roots hr).mpr (by
-    simpa [sub_eq_zero] using (Finset.mem_filter.mp hγ).2)
+  have h := prob_degreeLE_eval_embedding_eq_le (Function.Embedding.refl R)
+    (p := ⟨p, Polynomial.mem_degreeLE.mpr (Polynomial.degree_le_of_natDegree_le hp)⟩)
+    (q := ⟨q, Polynomial.mem_degreeLE.mpr (Polynomial.degree_le_of_natDegree_le hq)⟩)
+    (fun h => hne (congrArg Subtype.val h))
+  rw [ENNReal.coe_div (by simp), ENNReal.coe_natCast, ENNReal.coe_natCast] at h
+  exact h
 
 /-- Distinct degree-bounded polynomials agree with probability at most `d / |R|`.
 The NNReal presentation is convenient for protocol error bounds. -/
@@ -99,90 +72,15 @@ lemma prob_degreeLE_eval_eq_le
     (Polynomial.natDegree_le_of_degree_le (Polynomial.mem_degreeLE.mp q.property))
 
 /-- Degree-bounded polynomials with unequal sums on a finite set agree at a uniform point
-with probability at most `d / |R|`, including over finite semiring domains. -/
+with probability at most `d / |R|`, including over finite semiring domains. It is
+`prob_agreement_embedding_of_sum_ne` at the identity injection of `R`. -/
 lemma prob_agreement_of_sum_ne
     {R : Type} [CommSemiring R] [IsDomain R] [Fintype R] [SampleableType R]
     {d : ℕ} (S : Finset R) (p q : Polynomial.degreeLE R d)
     (hne : (∑ x ∈ S, p.val.eval x) ≠ ∑ x ∈ S, q.val.eval x) :
     Pr{let r ← $ᵗ R}[p.val.eval r = q.val.eval r] ≤
-      (((d : ℝ≥0) / Fintype.card R : ℝ≥0) : ℝ≥0∞) := by
-  classical
-  have hex : ∃ r : R, p.val.eval r ≠ q.val.eval r := by
-    by_contra h
-    push Not at h
-    exact hne (Finset.sum_congr rfl (fun x _ => h x))
-  have hsplit : (∃ a : R, a + 1 = 0) ∨ ∀ a : R, a = 0 ∨ a = 1 := by
-    let s : R := ∑ x : R, x
-    have hs (a : R) (ha : a ≠ 0) : a * s = s := by
-      rw [show a * s = ∑ x : R, a * x by simp [s, mul_sum]]
-      exact Fintype.sum_bijective (a * ·)
-        ⟨fun _ _ h => mul_left_cancel₀ ha h,
-          Finite.surjective_of_injective (fun _ _ h => mul_left_cancel₀ ha h)⟩
-        (a * ·) id (fun _ => rfl)
-    by_cases hz : s = 0
-    · left
-      refine ⟨∑ x ∈ (univ : Finset R).erase 1, x, ?_⟩
-      rw [sum_erase_add _ _ (mem_univ 1)]
-      exact hz
-    · right
-      intro a
-      by_cases ha : a = 0
-      · exact Or.inl ha
-      · exact Or.inr (mul_right_cancel₀ hz (by simpa using hs a ha))
-  rcases hsplit with ⟨a, ha⟩ | hb
-  · let : CommRing R :=
-      { (inferInstance : CommSemiring R) with
-        neg x := a * x
-        zsmul := @zsmulRec R _ _ ⟨fun x => a * x⟩ (fun n x => n • x)
-        zsmul_zero' x := zero_nsmul x
-        zsmul_succ' n x := by
-          change (n + 1) • x = n • x + x
-          simpa only [add_comm] using succ_nsmul' x n
-        neg_add_cancel x := by
-          change a * x + x = 0
-          calc
-            a * x + x = (a + 1) * x := by rw [add_mul, one_mul]
-            _ = 0 := by rw [ha, zero_mul] }
-    apply prob_degreeLE_eval_eq_le
-    intro h
-    subst q
-    exact hne rfl
-  · by_cases hd : d = 0
-    · subst d
-      have hp : p.val = Polynomial.C (p.val.coeff 0) :=
-        Polynomial.eq_C_of_degree_le_zero (Polynomial.mem_degreeLE.mp p.property)
-      have hq : q.val = Polynomial.C (q.val.coeff 0) :=
-        Polynomial.eq_C_of_degree_le_zero (Polynomial.mem_degreeLE.mp q.property)
-      have hz : Pr{let r ← $ᵗ R}[p.val.eval r = q.val.eval r] = 0 := by
-        apply prEvent_eq_zero_of_forall_not
-        intro r hr
-        obtain ⟨s, hs⟩ := hex
-        apply hs
-        rw [hp, hq, Polynomial.eval_C, Polynomial.eval_C] at hr ⊢
-        exact hr
-      exact hz.le.trans zero_le
-    · have hu : (univ : Finset R) = {0, 1} := by
-        ext x
-        simp only [mem_univ, mem_insert, mem_singleton, true_iff]
-        exact hb x
-      have hc : Fintype.card R = 2 := by
-        rw [← card_univ, hu]
-        simp [zero_ne_one]
-      obtain ⟨r, hr⟩ := hex
-      have hsub : univ.filter (fun x => p.val.eval x = q.val.eval x) ⊆ univ.erase r := by
-        intro x hx
-        refine mem_erase.mpr ⟨?_, mem_univ _⟩
-        intro hxr
-        subst x
-        exact hr (mem_filter.mp hx).2
-      have hcard : (univ.filter (fun x => p.val.eval x = q.val.eval x)).card ≤ d := by
-        calc
-          _ ≤ (univ.erase r).card := card_le_card hsub
-          _ = Fintype.card R - 1 := by rw [card_erase_of_mem (mem_univ r), card_univ]
-          _ ≤ d := by omega
-      rw [SampleableType.prEvent_uniformSample]
-      rw [ENNReal.coe_div (by simp), ENNReal.coe_natCast, ENNReal.coe_natCast]
-      gcongr
+      (((d : ℝ≥0) / Fintype.card R : ℝ≥0) : ℝ≥0∞) :=
+  prob_agreement_embedding_of_sum_ne (Function.Embedding.refl R) S p q hne
 
 /-- The polynomial identity lemma in individual-degree form. -/
 lemma prob_polynomial_identity_le
@@ -193,7 +91,34 @@ lemma prob_polynomial_identity_le
       (m * (d - 1) : ℕ) / (Fintype.card R : ℝ≥0∞) := by
   have h_total_deg : P.totalDegree ≤ m * (d - 1) :=
     MvPolynomial.totalDegree_le_of_degreeOf_lt P h_indiv_deg
-  exact prob_schwartz_zippel_mv_polynomial_of_totalDegree_le P h_nonzero h_total_deg
+  exact prEvent_eval_eq_zero_univ_le_div P h_nonzero h_total_deg
+
+/-- Probability that a nonzero polynomial vanishes at a uniformly random tuple of pairwise-distinct
+elements of a finite domain `F`: at most `d / (|F| - s + 1)`, where `d` bounds the total degree.
+This is `MvPolynomial.card_filter_injective_eval_eq_zero_le` for `S = univ`. -/
+lemma prob_eval_zero_embedding_le_div
+    {F : Type} [CommRing F] [IsDomain F] [Fintype F] {s d : ℕ} [SampleableType (Fin s ↪ F)]
+    (f : MvPolynomial (Fin s) F) (hf : f ≠ 0) (hd : f.totalDegree ≤ d) :
+    Pr{let x ← $ᵗ (Fin s ↪ F)}[MvPolynomial.eval x f = 0] ≤
+      (d : ℝ≥0∞) / (Fintype.card F - s + 1 : ℕ) := by
+  classical
+  rw [@SampleableType.prEvent_uniformSample _ _ _ (fun x : Fin s ↪ F => MvPolynomial.eval x f = 0)
+    (fun _ => Classical.propDecidable _), Fintype.card_embedding_eq, Fintype.card_fin]
+  have hcard : (Finset.univ.filter fun x : Fin s ↪ F => MvPolynomial.eval x f = 0).card =
+      (Finset.filter (fun x => Function.Injective x ∧ MvPolynomial.eval x f = 0)
+        (Fintype.piFinset fun _ => Finset.univ)).card := by
+    refine Finset.card_bij (fun x _ => ⇑x) (fun x hx => ?_)
+      (fun _ _ _ _ h => DFunLike.coe_injective h) (fun y hy => ?_)
+    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
+      simpa using ⟨x.injective, hx⟩
+    · simp only [Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_univ, implies_true,
+        true_and] at hy
+      exact ⟨⟨y, hy.1⟩, by simpa using hy.2, rfl⟩
+  rw [hcard]
+  refine ENNReal.div_le_div_of_mul_le (Nat.succ_pos _) ?_
+  have h := MvPolynomial.card_filter_injective_eval_eq_zero_le hf (Finset.univ : Finset F)
+  rw [Finset.card_univ] at h
+  exact h.trans (Nat.mul_le_mul_right _ hd)
 
 /-! ## Linear collision bounds -/
 
@@ -290,37 +215,5 @@ theorem prob_uniform_pi_mem_finset_le
     Pr{let xs ← $ᵗ (Fin t → ι)}[∀ i, xs i ∈ A] ≤
       ((A.card : ℝ≥0∞) / Fintype.card ι) ^ t :=
   le_of_eq (prob_uniform_pi_mem_finset_eq A t)
-
-/-! ## Double counting -/
-
-open Classical in
-/-- **Double counting for uniform events.** Let `t` be a finite set and `k` a natural number.
-If every sample `x` with `bad x` satisfies `rel l x` for at least `k` elements `l ∈ t`, then
-`k · Pr[bad] ≤ ∑ l ∈ t, Pr[rel l]` for a uniformly random sample. -/
-theorem natCast_mul_prob_le_sum_prob_of_le_card_filter
-    {S L : Type} [SampleableType S]
-    (t : Finset L) (bad : S → Prop) (rel : L → S → Prop) (k : ℕ)
-    (h : ∀ x, bad x → k ≤ (t.filter fun l ↦ rel l x).card) :
-    (k : ℝ≥0∞) * Pr{let x ← $ᵗ S}[bad x] ≤
-      ∑ l ∈ t, Pr{let x ← $ᵗ S}[rel l x] := by
-  classical
-  have := Fintype.ofFinite S
-  have hc : k * (Finset.univ.filter bad).card ≤
-      ∑ l ∈ t, (Finset.univ.filter (rel l)).card := by
-    calc
-      k * (Finset.univ.filter bad).card =
-          ∑ x ∈ Finset.univ.filter bad, k := by simp [Nat.mul_comm]
-      _ ≤ ∑ x ∈ Finset.univ.filter bad, (t.filter fun l ↦ rel l x).card :=
-        Finset.sum_le_sum fun x hx ↦ h x (Finset.mem_filter.mp hx).2
-      _ ≤ ∑ x : S, (t.filter fun l ↦ rel l x).card :=
-        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (by intros; omega)
-      _ = ∑ l ∈ t, (Finset.univ.filter (rel l)).card := by
-        simp only [Finset.card_filter]
-        exact Finset.sum_comm
-  simp_rw [SampleableType.prEvent_uniformSample]
-  simp only [div_eq_mul_inv]
-  rw [← Finset.sum_mul, ← mul_assoc]
-  gcongr
-  exact_mod_cast hc
 
 end Probability

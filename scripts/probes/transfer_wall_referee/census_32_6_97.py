@@ -15,6 +15,12 @@ from collections import Counter
 from rt_lib import Cyc, from_roots, pencil_alpha, is_pencil_exps, char0_dependent, factor_small
 
 N, d, p, g = 32, 6, 97, 28
+# Refuse extra arguments (silently dropped), a missing census file
+# (tracebacked in open()), and malformed or empty census data (a
+# short/non-hex line tracebacked; an empty file printed empty
+# counts and exited 0 as if the referee check had run).
+if len(sys.argv) > 2:
+    sys.exit("usage: census_32_6_97.py [RAWFILE]")
 path = sys.argv[1] if len(sys.argv) > 1 else '../raw_32_6_97.txt'
 
 
@@ -24,12 +30,28 @@ def bits(h):
 
 
 classes = []
-with open(path) as f:
-    for line in f:
-        if line.startswith('#') or not line.strip():
-            continue
-        a, b, c = line.split()[:3]
-        classes.append((bits(a), bits(b), bits(c)))
+try:
+    with open(path, encoding="utf-8") as f:
+        _lines = f.readlines()
+except (OSError, UnicodeError) as error:
+    sys.exit(f"cannot read {path}: {error}")
+for line in _lines:
+    if line.startswith('#') or not line.strip():
+        continue
+    _parts = line.split()
+    try:
+        _masks = tuple(int(x, 16) for x in _parts[:3])
+    except ValueError:
+        sys.exit(f"{path}: malformed census line: {line.strip()!r}")
+    if (len(_parts) < 3
+            or any(m < 0 or m.bit_length() > N or m.bit_count() != d
+                   for m in _masks)
+            or _masks[0] & _masks[1] or _masks[0] & _masks[2]
+            or _masks[1] & _masks[2]):
+        sys.exit(f"{path}: masks must be three disjoint d-subsets of mu_{N}: {line.strip()!r}")
+    classes.append(tuple(bits(x) for x in _parts[:3]))
+if not classes:
+    sys.exit(f"{path}: no census classes to referee")
 print('classes read:', len(classes))
 
 cy = Cyc(N)

@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.BirthdayBound
 
+open LegacyDuplex
+
 /-!
 # #314 — `Lemma5_8EagerBirthdayFalseStatement` is FALSE as stated: a machine-checked countermodel
 

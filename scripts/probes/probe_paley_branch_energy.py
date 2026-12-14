@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Check the joint trace and prescribed energy inequalities by exact arithmetic."""
 
+import argparse
+
+if __name__ == "__main__":
+    argparse.ArgumentParser(description=__doc__).parse_args()
+
 from itertools import combinations, product
 from math import prod
 from random import Random
