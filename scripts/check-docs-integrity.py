@@ -77,9 +77,41 @@ def link_targets(text: str) -> list[str]:
                 starts.append(i + 2)
         i += 1
     for start in starts:
-        depth = 1
-        i = start
-        while i < len(text) and depth:
+        end = _link_destination_end(text, start)
+        if end is None:
+            depth = 1
+            i = start
+            while i < len(text) and depth:
+                c = text[i]
+                if c == "\\":
+                    i += 2
+                    continue
+                if c == "(":
+                    depth += 1
+                elif c == ")":
+                    depth -= 1
+                i += 1
+            if depth == 0:
+                targets.append(text[start:i - 1])
+        else:
+            targets.append(text[start:end])
+    return targets
+
+
+def _link_destination_end(text: str, start: int) -> int | None:
+    i = start
+    while i < len(text) and text[i] in " \t\n":
+        i += 1
+    if i < len(text) and text[i] == "<":
+        i += 1
+        while i < len(text) and text[i] not in ">\n":
+            i += 2 if text[i] == "\\" else 1
+        if i >= len(text) or text[i] != ">":
+            return None
+        i += 1
+    elif i < len(text) and text[i] not in "\"'":
+        depth = 0
+        while i < len(text) and text[i] not in " \t\n":
             c = text[i]
             if c == "\\":
                 i += 2
@@ -87,11 +119,29 @@ def link_targets(text: str) -> list[str]:
             if c == "(":
                 depth += 1
             elif c == ")":
+                if depth == 0:
+                    break
                 depth -= 1
             i += 1
-        if depth == 0:
-            targets.append(text[start:i - 1])
-    return targets
+        if depth:
+            return None
+    while i < len(text) and text[i] in " \t\n":
+        i += 1
+    if i < len(text) and text[i] in "\"'(":
+        closer = ")" if text[i] == "(" else text[i]
+        i += 1
+        while i < len(text) and text[i] != closer:
+            if closer == ")" and text[i] == "(":
+                return None
+            i += 2 if text[i] == "\\" else 1
+        if i >= len(text):
+            return None
+        i += 1
+        while i < len(text) and text[i] in " \t\n":
+            i += 1
+    if i < len(text) and text[i] == ")":
+        return i
+    return None
 
 
 HTML_TAG_RE = re.compile(
