@@ -386,8 +386,9 @@ def generate_text_summary(graph: Dict[str, List[str]], output_file: str):
         # Group by top-level modules
         top_level = defaultdict(list)
         for module in all_modules:
-            if module.startswith('ArkLib.'):
-                parts = module_components(module)
+            canonical = canonical_module_name(module)
+            if canonical.startswith('ArkLib.'):
+                parts = module_components(canonical)
                 if len(parts) >= 2:
                     top_level[parts[1]].append(module)
 
