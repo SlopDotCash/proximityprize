@@ -128,20 +128,23 @@ def verify_sextics(hits):
 
 
 def main():
-    args = argparse.ArgumentParser(description=__doc__)
-    args.add_argument("--workers", type=int, default=1)
-    args.add_argument("--anchor", type=int, nargs=2)
-    args.add_argument("--degree", type=int, choices=(6,7), default=7)
-    args.add_argument("--minimum-fiber", type=int, choices=(6,7))
-    args = args.parse_args()
-    require(args.workers > 0, "positive worker count")
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--anchor", type=int, nargs=2)
+    parser.add_argument("--degree", type=int, choices=(6,7), default=7)
+    parser.add_argument("--minimum-fiber", type=int, choices=(6,7))
+    args = parser.parse_args()
+    if args.workers <= 0:
+        parser.error("--workers must be positive")
     require(pow(GENERATOR, ORDER//2, PRIME)==PRIME-1 and SITES[32]==PRIME-1,
             "named generator and μ64")
     minimum = args.minimum_fiber or args.degree
-    require(minimum <= args.degree, "fiber size at most polynomial degree")
+    if minimum > args.degree:
+        parser.error("--minimum-fiber must not exceed --degree")
     all_anchors = anchors_for(minimum)
     anchors = [tuple(args.anchor)] if args.anchor else all_anchors
-    require(all(t in all_anchors for t in anchors), "valid anchor")
+    if not all(t in all_anchors for t in anchors):
+        parser.error("--anchor must name a valid anchor pair")
     source = Path(__file__).with_suffix(".cpp")
     combined = sha256()
     total_screened = total_exact = maximum = 0
