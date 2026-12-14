@@ -28,6 +28,11 @@ class Cmp16Arguments(unittest.TestCase):
             with self.subTest(args=args):
                 self.assert_refused(*args)
 
+    def test_abbreviated_flags_are_not_help(self):
+        for flag in ("--h", "--he", "--hel"):
+            with self.subTest(flag=flag):
+                self.assert_refused(flag)
+
     def test_help_still_works(self):
         # --help is answered by the guard before the common import and
         # the ./penc subprocess cross-check, so it stays fast and
