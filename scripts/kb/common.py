@@ -101,6 +101,8 @@ def canonical_url(entry: dict[str, object]) -> str:
     raw_url = entry.get("url", "")
     url = _unwrap_latex_url(raw_url) if isinstance(raw_url, str) else ""
     if url:
+        if re.match(r"www\.", url, flags=re.IGNORECASE):
+            return f"https://{url}"
         return url
     raw_doi = entry.get("doi", "")
     doi = _unwrap_latex_url(raw_doi) if isinstance(raw_doi, str) else ""
