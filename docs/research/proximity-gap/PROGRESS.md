@@ -22,6 +22,19 @@ and collision bound for a mixture given the sampled estimates.
 character as the dominant term. Cancellation in the remaining sum
 is open.
 
+**2026-12-13 · Exact higher moments above the expected sign-cell size.**
+The [sign-cell theorem](paley-sign-cells.md) gives exact
+inclusion probabilities on up to $d$ labels per side for
+$m=\lceil p^\beta\rceil$, $\beta<1/(4d)$ and arbitrary
+disjoint $n$-sets with $n/m\ge p^\eta$. The original sets may
+occupy nearly the entire field. The $k$ sign-preserving poles
+need only avoid the retained labels. Expected cell size
+$n2^{-k}\ge m-c\sqrt{m\log p}$ suffices. The construction
+is written. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/PaleyCellMoments.lean)
+checks moment transfer given the joint law. A finite probe
+distinguishes the next moment. The arbitrary-set upper bound
+remains open.
+
 **2026-12-13 · Written half-rate list floor of 351,347,313.**
 The [four grade tests](focused-grades.md) each use their own
 cofactor witness while constraining a single irreducible equation.
