@@ -95,7 +95,24 @@ def parse_manifest(path: Path) -> list[Entry]:
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        parts = line.split()
+        parts = []
+        current = []
+        quoted = False
+        for char in line:
+            if char == "\u00ab":
+                quoted = True
+            elif char == "\u00bb":
+                quoted = False
+            if char.isspace() and not quoted:
+                if current:
+                    parts.append("".join(current))
+                    current = []
+            else:
+                current.append(char)
+        if quoted:
+            raise ValueError(f"{path}:{idx}: unterminated quoted component")
+        if current:
+            parts.append("".join(current))
         if len(parts) < 4:
             raise ValueError(f"{path}:{idx}: expected at least 4 fields")
         status, module, decl, conclusion, *extra = parts
