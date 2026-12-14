@@ -1,5 +1,11 @@
 """Verify stronger-half.md, including all ten adaptive ranges."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: stronger_half.py")
+
+
 from copy import copy
 from fractions import Fraction
 from itertools import product
