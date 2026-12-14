@@ -17,7 +17,17 @@ ROOT = Path(__file__).resolve().parent.parent
 def polyfun_scripts():
     """Import PolyFun's `polyfun_scripts.py` from ArkLib's copy of PolyFun."""
     manifest = json.loads((ROOT / "lake-manifest.json").read_text(encoding="utf-8"))
-    scripts = ROOT / manifest.get("packagesDir", ".lake/packages") / "PolyFun" / "scripts"
+    packages_dir = manifest.get("packagesDir", ".lake/packages") \
+        if isinstance(manifest, dict) else None
+    if not isinstance(packages_dir, str) or not packages_dir \
+            or Path(packages_dir).is_absolute() \
+            or ".." in Path(packages_dir).parts:
+        sys.exit(f"check-kernel-bypass.py: invalid packagesDir in lake-manifest.json: "
+                 f"{packages_dir!r}")
+    scripts = ROOT / packages_dir / "PolyFun" / "scripts"
+    if not scripts.resolve().is_relative_to(ROOT.resolve()):
+        sys.exit(f"check-kernel-bypass.py: packagesDir resolves outside the repository: "
+                 f"{packages_dir!r}")
     if not (scripts / "polyfun_scripts.py").is_file():
         sys.exit(f"check-kernel-bypass.py: {scripts / 'polyfun_scripts.py'} does not exist. Run "
                  "`lake env true` to fetch the PolyFun revision that lake-manifest.json pins.")
