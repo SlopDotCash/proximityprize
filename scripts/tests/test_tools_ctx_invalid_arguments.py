@@ -2,6 +2,7 @@
 
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -25,6 +26,20 @@ class TestToolsCtxInvalidArguments(unittest.TestCase):
             with self.subTest(args=args):
                 self.assert_refused(*args)
 
+    def test_missing_file_after_readable_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            good = Path(tmp) / "good.txt"
+            good.write_text("needle here\n", encoding="utf-8")
+            missing = str(Path(tmp) / "missing.txt")
+            result = subprocess.run(
+                [sys.executable, str(PROBE), "needle", "2", str(good), missing],
+                capture_output=True, text=True, timeout=60, cwd=PROBE.parent,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, "")
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertIn("missing.txt", result.stderr)
+            self.assertIn("usage:", result.stderr)
 
 if __name__ == "__main__":
     unittest.main()
