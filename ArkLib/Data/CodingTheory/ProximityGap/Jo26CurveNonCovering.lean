@@ -116,7 +116,7 @@ theorem exists_far_codeword_of_curveDecodable_jo26 {M : Submodule F (ι → A)} 
       rw [map_sum]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [map_smul, smul_eq_mul, mul_comm]
-    simp only [hp, eval_sub, eval_pow, eval_X, eval_finset_sum, eval_mul, eval_C]
+    simp only [hp, eval_sub, eval_pow, eval_X, eval_finsetSum, eval_mul, eval_C]
     rw [sub_eq_zero]
     rw [hlhs] at hφeq
     rw [hrhs] at hφeq

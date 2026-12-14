@@ -95,7 +95,8 @@ on the finite cross-ratio histogram for its own evaluation sites. -/
 theorem prize237 (cert : TwoErrorSlice.PenaltyBound domain237) (m : ℕ) (hm : 0<m) :
     listDecodingPrize domain237 m := by
   have threshold := thresholds237 cert
-  refine ⟨hm,PrizeDomainAdmissible.of_smooth domain237 (by rw [Fintype.card_fin]; decide),?_⟩
+  refine ⟨hm, ⟨inferInstance⟩,
+    PrizeDomainAdmissible.of_smooth domain237 (by rw [Fintype.card_fin]; decide), ?_⟩
   intro j
   apply GrandListResolution.to_challenge
   refine ⟨FourRateList128.firstBad j - 1,?_,?_,?_⟩

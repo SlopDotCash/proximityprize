@@ -31,10 +31,10 @@ theorem reverseFinalChallenges_finalConstant {L : Type} {ℓ : ℕ}
     (stmt : FinalSumcheckStatementOut (L := L) (ℓ := ℓ)) :
     (reverseFinalChallenges stmt).finalConstant = stmt.finalConstant := rfl
 
-/-- Reversing twice restores the original statement, including its target and context. -/
+/-- Reversing twice restores the original statement, including its target and final constant. -/
 theorem reverseFinalChallenges_involutive {L : Type} {ℓ : ℕ} :
     Function.Involutive (reverseFinalChallenges (L := L) (ℓ := ℓ)) := by
-  rintro ⟨⟨target, challenges, ctx⟩, finalConstant⟩
+  rintro ⟨target, challenges, finalConstant⟩
   simp only [reverseFinalChallenges, Fin.rev_rev]
 
 

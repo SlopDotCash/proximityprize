@@ -219,7 +219,9 @@ theorem epsStar_lt_epsMCA_one_of_subsetSums (domain : ι ↪ F) {k : ℕ}
   rw [ENNReal.lt_div_iff_mul_lt (Or.inl hqne) (Or.inl hqtop)]
   -- goal: `(2^128)⁻¹ * q < m`
   have hpow_ne_zero : (2 ^ (128 : ℕ) : ENNReal) ≠ 0 := by positivity
-  have hpow_ne_top : (2 ^ (128 : ℕ) : ENNReal) ≠ ⊤ := by finiteness
+  have hpow_ne_top : (2 ^ (128 : ℕ) : ENNReal) ≠ ⊤ := by
+    apply ENNReal.pow_ne_top
+    norm_num
   rw [← ENNReal.div_eq_inv_mul,
     ENNReal.div_lt_iff (Or.inl hpow_ne_zero) (Or.inl hpow_ne_top)]
   -- goal: `q < m * 2^128`

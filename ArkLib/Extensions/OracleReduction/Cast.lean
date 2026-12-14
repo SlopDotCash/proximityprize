@@ -82,7 +82,7 @@ interfaces `hOₘ`, query the corresponding `pSpec₂` message, and transport th
 def castMessageImpl
     (hOₘ : ∀ i, Oₘ₁ i = dcast (Message.cast_idx hSpec) (Oₘ₂ (i.cast hn hSpec))) :
     QueryImpl [pSpec₁.Message]ₒ (OracleComp (oSpec + ([OStmtIn]ₒ + [pSpec₂.Message]ₒ))) :=
-  fun q =>
+  .mk fun q =>
     castMessageQuery (oSpec := oSpec) (OStmtIn := OStmtIn) (Oₘ₂ := Oₘ₂)
       (Oₘ₁ q.1) (q.1.cast hn hSpec) (Message.cast_idx hSpec)
       (by rw [hOₘ q.1, dcast_eq_root_cast]) q.2

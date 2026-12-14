@@ -70,7 +70,7 @@ example {n : ℕ} (f : 𝔽[X]) [inst : NeZero n] :
         (Polynomial.X ^ i.1) *
           Polynomial.eval₂ Polynomial.C (Polynomial.X ^ n) (split f n i) := by
   ext e
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   have h₀ {b e : ℕ} {f : 𝔽[X]} : (X ^ b * f).coeff e = if e < b then 0 else f.coeff (e - b) := by
     rw [Polynomial.coeff_X_pow_mul' f b e]
     aesop
@@ -129,7 +129,9 @@ example {n : ℕ} (f : 𝔽[X]) [inst : NeZero n] :
       · simp at h ⊢
         exact Nat.mod_le e n
     have h₂ : (e - e % n) % n = 0 := Nat.sub_mod_eq_zero_of_mod_eq (by simp)
-    simp only [h₁, h₂, Eq.symm Nat.div_eq_sub_mod_div, Nat.div_add_mod' e n, ↓reduceIte]
+    simp only [h₁, h₂, Eq.symm Nat.div_eq_sub_mod_div, ↓reduceIte]
+    change f.coeff e = f.coeff (e / n * n + e % n)
+    rw [Nat.div_add_mod']
   · rintro ⟨b, h⟩ _
     simp only [ne_eq, Fin.mk.injEq, ite_eq_left_iff, not_lt, ite_eq_right_iff]
     intros h₀ h₁ h₂

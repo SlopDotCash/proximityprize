@@ -178,7 +178,7 @@ lemma mem_support_queryFiberPoints
       let step := queryPhaseLogicStep 𝔽q β (ℓ := ℓ) (𝓡 := 𝓡) (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) γ_repetitions
       let transcript := step.honestProverTranscript stmtIn witIn oStmtIn challenges
-      let so := OracleInterface.simOracle2.{0, 0, 0, 0, 0} []ₒ oStmtIn transcript.messages
+      let so := OracleInterface.simOracle2 []ₒ oStmtIn transcript.messages
       some (f_i_on_fiber) ∈
       support (simulateQ.{0, 0, 0} so
         ((queryFiberPoints 𝔽q β (γ_repetitions := γ_repetitions) (ϑ := ϑ)
@@ -329,7 +329,7 @@ lemma query_phase_consistency_guard_safe
       let step := queryPhaseLogicStep 𝔽q β (ℓ := ℓ) (𝓡 := 𝓡) (ϑ := ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) γ_repetitions
       let transcript := step.honestProverTranscript stmtIn witIn oStmtIn challenges
-      let so := OracleInterface.simOracle2.{0, 0, 0, 0, 0} []ₒ oStmtIn transcript.messages
+      let so := OracleInterface.simOracle2 []ₒ oStmtIn transcript.messages
       some (f_i_on_fiber) ∈
       support (simulateQ.{0, 0, 0} so
         ((queryFiberPoints 𝔽q β (γ_repetitions := γ_repetitions) (ϑ := ϑ)

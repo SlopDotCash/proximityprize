@@ -30,17 +30,17 @@ noncomputable def innerCoeff (w : F[X][X]) (j : ℕ) : F[X] :=
 theorem innerCoeff_coeff (w : F[X][X]) (j i : ℕ) :
     (innerCoeff w j).coeff i = (w.coeff i).coeff j := by
   classical
-  rw [innerCoeff, Polynomial.finset_sum_coeff]
+  rw [innerCoeff, Polynomial.finsetSum_coeff]
   by_cases hi : i ∈ w.support
   · rw [Finset.sum_eq_single i]
-    · rw [Polynomial.coeff_monomial, if_pos rfl]
+    · rw [Polynomial.coeff_monomial_apply, if_pos rfl]
     · intro b _ hb
-      rw [Polynomial.coeff_monomial, if_neg hb]
+      rw [Polynomial.coeff_monomial_apply, if_neg hb]
     · intro habs
       exact absurd hi habs
   · rw [Finset.sum_eq_zero, Polynomial.notMem_support_iff.mp hi, Polynomial.coeff_zero]
     intro b hb
-    rw [Polynomial.coeff_monomial, if_neg]
+    rw [Polynomial.coeff_monomial_apply, if_neg]
     intro hbi
     rw [hbi] at hb
     exact hi hb

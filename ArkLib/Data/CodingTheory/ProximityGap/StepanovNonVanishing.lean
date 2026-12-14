@@ -175,7 +175,7 @@ theorem subq_C_mul [CommRing F] (q : ℕ) (G : Polynomial F) (A : Polynomial (Po
 theorem coeff_subq_digit [CommRing F] (q : ℕ) (A : Polynomial (Polynomial F))
     (hdig : ∀ j, (A.coeff j).natDegree < q) (j0 i : ℕ) (hi : i < q) :
     (subq q A).coeff (q * j0 + i) = (A.coeff j0).coeff i := by
-  rw [subq_eq_sum, finset_sum_coeff]
+  rw [subq_eq_sum, finsetSum_coeff]
   have hq : 0 < q := lt_of_le_of_lt (Nat.zero_le i) hi
   have hvanish : ∀ j ∈ Finset.range (A.natDegree + 1), j ≠ j0 →
       ((A.coeff j) * X ^ (q * j)).coeff (q * j0 + i) = 0 := by

@@ -83,7 +83,8 @@ namespace BCSTransparentEndToEnd
 /-! ## The ambient data and the source protocol spec -/
 
 variable {ι : Type} [DecidableEq ι] {oSpec : OracleSpec ι} [∀ q, Fintype (oSpec.Range q)] [∀ q, Inhabited (oSpec.Range q)]
-    {Data : Type} [O : OracleInterface Data] [∀ q : O.Query, DecidableEq (O.Response q)]
+    {Data : Type} [O : OracleInterface Data]
+    [responseEq : ∀ q : O.Query, DecidableEq (O.Response q)]
 
 /-- The source interactive (oracle) protocol spec: a single prover message of type `Data`. -/
 abbrev srcPSpec : ProtocolSpec 1 := ⟨!v[.P_to_V], !v[Data]⟩
@@ -286,9 +287,11 @@ theorem openingRed_perfectCompleteness :
     -- `Option.elim` on `some` selects the continuation. The verifier's verdict is
     -- `decide (answer cm q = y) = true` by `hans`.
     simp only [Commitment.Transparent.transparentScheme, OptionT.run_pure,
-      liftM_pure, pure_bind, Option.getM_some, hans] at hz
-    subst hz
-    exact ⟨_, rfl, by simp [acceptRejectRel], rfl⟩
+      liftM_pure, pure_bind, Option.getM_some] at hz
+    have hval := _root_.eq_of_mem_support_pure hz
+    have hdec := @decide_eq_true (O.answer cm q = y) (responseEq q _ _) hans
+    subst z
+    exact ⟨_, rfl, by simp [acceptRejectRel, hdec], hdec.symm⟩
   -- Now lift the support fact through `init`-bind, `simulateQ`, and `OptionT`.
   rw [probEvent_eq_one_iff]
   refine ⟨?_, ?_⟩
@@ -353,12 +356,12 @@ theorem openingRed_soundness :
         simp only [openingRed, Commitment.Transparent.transparentScheme, OptionT.run_pure,
           liftM_pure, support_pure, Set.mem_singleton_iff] at hstmtOut
         subst hstmtOut
-        simp only [Option.getM_some, Option.elim_some] at hz
+        simp only [Option.getM_some, Option.elim_some, OptionT.run_pure, pure_bind,
+          support_pure, Set.mem_singleton_iff] at hz
         subst hz
         simp only [Option.some.injEq] at hza
         subst hza
-        simp only [decide_eq_false_iff_not]
-        exact hstmtIn
+        exact @decide_eq_false (O.answer cm q = y) (responseEq q _ _) hstmtIn
     exact key (some x) (_root_.support_simulateQ_run'_subset _ _ s hx) x rfl
   rw [hverdict] at hev
   simp only [langOut, Set.mem_ofPred_eq] at hev
@@ -383,7 +386,8 @@ theorem interactionRed_perfectCompleteness :
     rw [Reduction.run_of_prover_first stmt wit
       (interactionRed (oSpec := oSpec) (Data := Data))] at hz
     simp only [interactionRed, interactionProver, interactionVerifier,
-      OptionT.run_pure, liftM_pure, pure_bind, Option.getM_some] at hz
+      OptionT.run_pure, liftM_pure, pure_bind, Option.getM_some,
+      support_pure, Set.mem_singleton_iff] at hz
     subst hz
     exact ⟨_, rfl, hmem, rfl⟩
   rw [probEvent_eq_one_iff]
@@ -442,7 +446,8 @@ theorem interactionRed_soundness :
         simp only [interactionRed, interactionVerifier, OptionT.run_pure, liftM_pure,
           support_pure, Set.mem_singleton_iff] at hstmtOut
         subst hstmtOut
-        simp only [Option.getM_some, Option.elim_some] at hz
+        simp only [Option.getM_some, Option.elim_some, OptionT.run_pure, pure_bind,
+          support_pure, Set.mem_singleton_iff] at hz
         subst hz
         simp only [Option.some.injEq] at hza
         subst hza
@@ -543,7 +548,7 @@ def openingRealizesQueryLog : Prop :=
     (tr : ((srcPSpec (Data := Data)).BCSOpeningPhase (pSpecCom (Data := Data))
       (e (Data := Data))).FullTranscript),
     (openingRed (oSpec := oSpec) (Data := Data)).verifier.verify (cm, ⟨q, y⟩) tr
-      = (pure (decide (O.answer cm q = y)) : OptionT (OracleComp oSpec) Bool)
+      = (pure (@decide (O.answer cm q = y) (responseEq q _ _)) : OptionT (OracleComp oSpec) Bool)
 
 omit [DecidableEq ι] [(q : ι) → Fintype (oSpec.Range q)] [(q : ι) → Inhabited (oSpec.Range q)] in
 theorem openingRealizesQueryLog_holds :

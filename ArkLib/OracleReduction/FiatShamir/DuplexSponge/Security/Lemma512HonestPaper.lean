@@ -6,6 +6,8 @@ Authors: ArkLib Contributors
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.BadEventsPaper
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.Lemma512Honest
 
+open LegacyDuplex
+
 /-!
 # Lemma 5.12 migration to paper semantics — inversion bricks (statement repair, step 3a)
 

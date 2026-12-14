@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: ArkLib Contributors
 -/
 import ArkLib.Compatibility.DiscreteProbability
+import VCVio.OracleComp.Coercions.SubSpec.Measure
+import VCVio.OracleComp.ProbComp.Basic
 
 /-!
 # Auxiliary lemmas for VCV-io oracle computations
@@ -394,12 +396,12 @@ lemma probFailure_simulateQ_liftQuery_eq
     [MonadLift (OracleQuery spec) (OracleQuery superSpec)]
     {α : Type} (oa : OptionT (OracleComp spec) α) :
     prFail ((liftM oa : OptionT (OracleComp superSpec) α)) =
-      prFail (simulateQ (fun t ↦
-        (liftM (spec.query t) : OracleComp superSpec _)) oa.run) +
-      Pr{let value ← simulateQ (fun t ↦
-        (liftM (spec.query t) : OracleComp superSpec _)) oa.run}[value = none] := by
-  change prFail (OptionT.mk (simulateQ (fun t =>
-    (liftM (spec.query t) : OracleComp superSpec _)) oa.run) :
+      prFail (simulateQ ⟨fun t ↦
+        (liftM (spec.query t) : OracleComp superSpec _)⟩ oa.run) +
+      Pr{let value ← simulateQ ⟨fun t ↦
+        (liftM (spec.query t) : OracleComp superSpec _)⟩ oa.run}[value = none] := by
+  change prFail (OptionT.mk (simulateQ ⟨fun t =>
+    (liftM (spec.query t) : OracleComp superSpec _)⟩ oa.run) :
       OptionT (OracleComp superSpec) α) = _
   exact ProximityPrize.Compatibility.prFail_mk _
 
@@ -411,10 +413,10 @@ lemma probFailure_simulateQ_liftQuery_add_none_eq
     [OracleSpec.UniformAnswerMeasure superSpec]
     [MonadLift (OracleQuery spec) (OracleQuery superSpec)]
     {α : Type} (oa : OptionT (OracleComp spec) α) :
-    prFail (simulateQ (fun t ↦
-      (liftM (spec.query t) : OracleComp superSpec _)) oa.run) +
-    Pr{let value ← simulateQ (fun t ↦
-      (liftM (spec.query t) : OracleComp superSpec _)) oa.run}[value = none] =
+    prFail (simulateQ ⟨fun t ↦
+      (liftM (spec.query t) : OracleComp superSpec _)⟩ oa.run) +
+    Pr{let value ← simulateQ ⟨fun t ↦
+      (liftM (spec.query t) : OracleComp superSpec _)⟩ oa.run}[value = none] =
     prFail ((liftM oa : OptionT (OracleComp superSpec) α)) := by
   simpa [add_comm] using
     (probFailure_simulateQ_liftQuery_eq (spec := spec)
@@ -429,10 +431,10 @@ lemma probFailure_simulateQ_liftQuery_eq_zero_iff
     [MonadLift (OracleQuery spec) (OracleQuery superSpec)]
     {α : Type} (oa : OptionT (OracleComp spec) α) :
       prFail ((liftM oa : OptionT (OracleComp superSpec) α)) = 0 ↔
-      prFail (simulateQ (fun t ↦
-        (liftM (spec.query t) : OracleComp superSpec _)) oa.run) = 0 ∧
-      Pr{let value ← simulateQ (fun t ↦
-        (liftM (spec.query t) : OracleComp superSpec _)) oa.run}[value = none] = 0 := by
+      prFail (simulateQ ⟨fun t ↦
+        (liftM (spec.query t) : OracleComp superSpec _)⟩ oa.run) = 0 ∧
+      Pr{let value ← simulateQ ⟨fun t ↦
+        (liftM (spec.query t) : OracleComp superSpec _)⟩ oa.run}[value = none] = 0 := by
   rw [probFailure_simulateQ_liftQuery_eq (oa := oa), add_eq_zero]
 
 /-- Run-level failure-probability bridge for `simulateQ ...` vs `liftM` on
@@ -444,8 +446,8 @@ lemma probFailure_run_simulateQ_liftQuery_eq
     [OracleSpec.UniformAnswerMeasure superSpec]
     [MonadLift (OracleQuery spec) (OracleQuery superSpec)]
     {α : Type} (oa : OptionT (OracleComp spec) α) :
-    prFail (simulateQ (fun t ↦
-      (liftM (spec.query t) : OracleComp superSpec _)) oa.run) =
+    prFail (simulateQ ⟨fun t ↦
+      (liftM (spec.query t) : OracleComp superSpec _)⟩ oa.run) =
     prFail (OptionT.run (liftM oa : OptionT (OracleComp superSpec) α)) := by
   simp only [OracleComp.prFail_eq_zero]
 
@@ -457,8 +459,8 @@ lemma probFailure_run_simulateQ_liftQuery_eq_zero_iff
     [OracleSpec.UniformAnswerMeasure superSpec]
     [MonadLift (OracleQuery spec) (OracleQuery superSpec)]
     {α : Type} (oa : OptionT (OracleComp spec) α) :
-    prFail (simulateQ (fun t ↦
-      (liftM (spec.query t) : OracleComp superSpec _)) oa.run) = 0 ↔
+    prFail (simulateQ ⟨fun t ↦
+      (liftM (spec.query t) : OracleComp superSpec _)⟩ oa.run) = 0 ↔
     prFail (OptionT.run (liftM oa : OptionT (OracleComp superSpec) α)) = 0 := by
   simp only [OracleComp.prFail_eq_zero]
 
@@ -469,13 +471,13 @@ lemma mem_support_simulateQ_liftQuery_iff
     [MonadLift (OracleQuery spec) (OracleQuery superSpec)]
     {α : Type} (oa : OptionT (OracleComp spec) α) (x : Option α) :
     x ∈ support (m := OracleComp superSpec) (α := Option α)
-      (simulateQ (fun t ↦ (liftM (spec.query t) : OracleComp superSpec _)) oa.run) ↔
+      (simulateQ ⟨fun t ↦ (liftM (spec.query t) : OracleComp superSpec _)⟩ oa.run) ↔
     x ∈ support (m := OracleComp superSpec) (α := Option α)
       ((liftM oa : OptionT (OracleComp superSpec) α)) := by
   change x ∈ support (m := OracleComp superSpec) (α := Option α)
-      (simulateQ (fun t ↦ (liftM (spec.query t) : OracleComp superSpec _)) oa.run) ↔
+      (simulateQ ⟨fun t ↦ (liftM (spec.query t) : OracleComp superSpec _)⟩ oa.run) ↔
     x ∈ support (m := OracleComp superSpec) (α := Option α)
-      (simulateQ (fun t ↦ (liftM (spec.query t) : OracleComp superSpec _)) oa.run)
+      (simulateQ ⟨fun t ↦ (liftM (spec.query t) : OracleComp superSpec _)⟩ oa.run)
   exact Iff.rfl
 
 /-- Specialized `some` form of `mem_support_simulateQ_liftQuery_iff`. -/
@@ -485,25 +487,25 @@ lemma mem_support_simulateQ_liftQuery_some_iff
     [MonadLift (OracleQuery spec) (OracleQuery superSpec)]
     {α : Type} (oa : OptionT (OracleComp spec) α) (x : α) :
     some x ∈ support (m := OracleComp superSpec) (α := Option α)
-      (simulateQ (fun t ↦ (liftM (spec.query t) : OracleComp superSpec _)) oa.run) ↔
+      (simulateQ ⟨fun t ↦ (liftM (spec.query t) : OracleComp superSpec _)⟩ oa.run) ↔
     some x ∈ support (m := OracleComp superSpec) (α := Option α)
       ((liftM oa : OptionT (OracleComp superSpec) α)) := by
   exact mem_support_simulateQ_liftQuery_iff (spec := spec) (superSpec := superSpec)
     (oa := oa) (x := some x)
 
 /-- **Generic**: any element of the range of a query is in the support of
-  `simulateQ (fun t => liftM (query t)) (liftM (query t))` (identity simulation).
+  `simulateQ ⟨fun t => liftM (query t)⟩ (liftM (query t))` (identity simulation).
   Simplifies goals like
-  `x ∈ support (simulateQ (fun t => liftM (query t)) (liftM (getChallenge i)))`. -/
+  `x ∈ support (simulateQ ⟨fun t => liftM (query t)⟩ (liftM (getChallenge i)))`. -/
 @[simp]
 lemma mem_support_simulateQ_id'_liftM_query {ι : Type*} {spec : OracleSpec ι}
     (t : spec.Domain) (x : spec.Range t) :
     x ∈ support
-      (simulateQ (fun s => liftM (spec.query s))
+      (simulateQ ⟨fun s => liftM (spec.query s)⟩
         (liftM (spec.query t)) : OracleComp spec (spec.Range t)) := by
-  have heq : (fun s => liftM (spec.query s)) = QueryImpl.id' spec := by
-    ext s; exact QueryImpl.id'_apply s
-  rw [heq, simulateQ_id', OracleComp.support_query]
+  change x ∈ support (simulateQ (QueryImpl.id' spec)
+    (liftM (spec.query t) : OracleComp spec (spec.Range t)))
+  rw [simulateQ_id', OracleComp.support_query]
   exact Set.mem_univ x
 
 /-! Run-level form of oracle signature lifting. -/
@@ -521,13 +523,13 @@ lemma run_liftM_run {α} {ι₁ ι₂ : Type} {spec₁ : OracleSpec ι₁}
     {spec₂ : OracleSpec ι₂} [MonadLift (OracleQuery spec₁) (OracleQuery spec₂)]
     (x : OptionT (OracleComp spec₁) α) :
     (liftM x.run : OptionT (OracleComp spec₂) (Option α)).run =
-      some <$> (simulateQ (fun t => liftM (spec₁.query t)) x.run) := by
+      some <$> (simulateQ ⟨fun t => liftM (spec₁.query t)⟩ x.run) := by
   change
     (liftM (monadLift x.run : OptionT (OracleComp spec₁) (Option α)) :
       OptionT (OracleComp spec₂) (Option α)).run = _
   rw [OracleComp.liftM_OptionT_eq]
   change
-    simulateQ (fun t => liftM (spec₁.query t))
+    simulateQ ⟨fun t => liftM (spec₁.query t)⟩
       ((monadLift x.run : OptionT (OracleComp spec₁) (Option α)).run) = _
   rw [OptionT.run_monadLift (m := OracleComp spec₁) (n := OracleComp spec₁) (x := x.run)]
   erw [simulateQ_map]
@@ -616,12 +618,7 @@ alias liftComp_support := _root_.support_liftComp
 @[simp]
 lemma liftComp_id
     (oa : OracleComp spec α) : liftComp oa spec = oa := by
-  change simulateQ (fun t => (liftM (spec.query t) : OracleComp spec _)) oa = oa
-  have heq :
-      (fun t => (liftM (spec.query t) : OracleComp spec _)) = QueryImpl.id' spec := by
-    funext t
-    rfl
-  rw [heq, simulateQ_id']
+  exact simulateQ_id' oa
 
 abbrev liftComp_self
     [OracleSpec.UniformAnswerMeasure spec]

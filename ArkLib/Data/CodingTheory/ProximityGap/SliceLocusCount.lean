@@ -39,7 +39,7 @@ noncomputable def polysDegLT (d : ℕ) : Finset F[X] :=
 omit [Fintype F] [DecidableEq F] in
 theorem coeff_tuple_sum (d : ℕ) (c : Fin d → F) (j : Fin d) :
     (∑ i : Fin d, C (c i) * X ^ (i : ℕ)).coeff j = c j := by
-  rw [finset_sum_coeff]
+  rw [finsetSum_coeff]
   rw [Finset.sum_congr rfl fun i _ => coeff_C_mul_X_pow (c i) i j]
   simp only [Fin.val_inj]
   rw [Finset.sum_ite_eq Finset.univ j fun i => c i]

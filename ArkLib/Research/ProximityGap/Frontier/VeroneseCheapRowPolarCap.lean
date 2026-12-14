@@ -45,6 +45,9 @@ open ArkLib.ProximityGap.Frontier.EighthCollinearOutlier
 
 namespace ArkLib.ProximityGap.Frontier.VeroneseCheapRowPolarCap
 
+-- Keep univariate notation distinct from CompPoly’s scoped multivariate notation.
+local notation:9000 R "[X]" => Polynomial R
+
 section Combinatorics
 
 /-- Membership characterization for `TangentVeronesePacking.monomials`. -/

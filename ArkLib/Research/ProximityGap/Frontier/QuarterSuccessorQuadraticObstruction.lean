@@ -139,12 +139,15 @@ theorem kernel_of_coordinate_test {s : ℕ} (D : Fin 1073741824 ↪ F)
   obtain ⟨h₀, h₁, h₂⟩ := htest (v 0) (v 1) (v 2) (by simpa using hdeg 0 (by decide))
     (by simpa using hdeg 1 (by decide)) (hdeg 2 (by decide)) hfit
   apply hQ
-  ext1 j
+  ext j : 2
   rw [coeff_zero]
   by_cases hj : j ≤ 2
   · apply Bivariate.swap.injective
     rw [map_zero]
-    interval_cases j <;> assumption
+    interval_cases j
+    · exact h₀
+    · exact h₁
+    · exact h₂
   · exact coeff_eq_zero_of_natDegree_lt (by omega)
 
 /-- The actual simple interpolation operator in `QuarterRateRichSecants.shared_equations`

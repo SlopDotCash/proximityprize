@@ -86,7 +86,7 @@ theorem vanishing_exponent_set_neg_symmetric {μ : ℕ} (hμ : 1 ≤ μ) (ζ : �
   -- coefficients of the indicator polynomial
   have hcoeff : ∀ k, g.coeff k = if k ∈ S then 1 else 0 := by
     intro k
-    rw [hg, finset_sum_coeff]
+    rw [hg, finsetSum_coeff]
     simp_rw [coeff_X_pow]
     rw [Finset.sum_ite_eq S k (fun _ => (1 : ℚ))]
   -- degree bound: every exponent is `< 2^μ`

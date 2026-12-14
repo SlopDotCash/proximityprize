@@ -72,10 +72,10 @@ class IsSecureWithGapAveraged
     (ε_rbr : vPSpec.ChallengeIdx → ℝ≥0)
     (vectorIOP : VectorIOP Statement OStatement Witness vPSpec A) : Prop where
   /-- Perfect completeness for `completeRelation`. -/
-  is_complete : vectorIOP.perfectCompleteness (pure ()) isEmptyElim completeRelation
+  is_complete : vectorIOP.perfectCompleteness (pure ()) ⟨isEmptyElim⟩ completeRelation
   /-- Prover-averaged knowledge soundness for `soundRelation`. -/
   is_rbr_knowledge_sound : OracleProof.rbrKnowledgeSoundnessAveraged
-    (pure ()) isEmptyElim soundRelation vectorIOP.toOracleVerifier ε_rbr
+    (pure ()) ⟨isEmptyElim⟩ soundRelation vectorIOP.toOracleVerifier ε_rbr
 
 -- `VectorIOP.IsSecure` (gap-free completeness + rbr knowledge soundness bundle) was deleted in
 -- the 2026-06-10 proof-debt audit: zero instances and zero consumers anywhere in the tree.

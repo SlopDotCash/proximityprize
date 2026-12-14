@@ -121,10 +121,10 @@ theorem liftToFunctionField_add_T_mul_eq_zero_iff
   constructor
   · intro hP0
     have hc₀ : univPolyHom (F := F) c₀ = 0 := by
-      have := congrArg (fun q => Polynomial.coeff q 0) hP0
+      have := congrArg (fun q => AddMonoidAlgebra.coeff q 0) hP0
       simpa [hP_def, Polynomial.coeff_add, Polynomial.coeff_C, Polynomial.coeff_X_mul] using this
     have hc₁ : univPolyHom (F := F) c₁ = 0 := by
-      have := congrArg (fun q => Polynomial.coeff q 1) hP0
+      have := congrArg (fun q => AddMonoidAlgebra.coeff q 1) hP0
       simpa [hP_def, Polynomial.coeff_add, Polynomial.coeff_C, Polynomial.coeff_X_mul,
         Polynomial.coeff_C_zero] using this
     refine ⟨?_, ?_⟩

@@ -54,7 +54,9 @@ variable (𝔽q : Type) [Field 𝔽q] [Fintype 𝔽q] [DecidableEq 𝔽q]
 variable [Algebra 𝔽q L]
 variable (β : Fin r → L) [hβ_lin_indep : Fact (LinearIndependent 𝔽q β)]
   [h_β₀_eq_1 : Fact (β 0 = 1)]
-variable {ℓ 𝓡 ϑ : ℕ} (γ_repetitions : ℕ) [NeZero ℓ] [NeZero 𝓡] [NeZero ϑ] -- Should we allow ℓ = 0?
+variable {ℓ 𝓡 ϑ : ℕ}
+variable {Context : Type} (multiplier : Multiplier Context L ℓ)
+variable (γ_repetitions : ℕ) [NeZero ℓ] [NeZero 𝓡] [NeZero ϑ] -- Should we allow ℓ = 0?
 variable {h_ℓ_add_R_rate : ℓ + 𝓡 < r} -- ℓ ∈ {1, ..., r-1}
 variable {𝓑 : Fin 2 ↪ L}
 variable [hdiv : Fact (ϑ ∣ ℓ)]
@@ -65,11 +67,11 @@ open CoreInteraction QueryPhase
 @[reducible]
 noncomputable def fullOracleProof :
   OracleProof []ₒ
-    (Statement := Statement (L := L) (ℓ:=ℓ) (SumcheckBaseContext L ℓ) 0)
+    (Statement := Statement (L := L) (ℓ:=ℓ) Context 0)
     (OStatement := OracleStatement 𝔽q β (h_ℓ_add_R_rate := h_ℓ_add_R_rate) ϑ 0)
     (Witness := Witness (L := L) 𝔽q β (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (ℓ:=ℓ) 0)
     (pSpec:=fullPSpec 𝔽q β γ_repetitions (ϑ:=ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)) :=
-  fullOracleReduction 𝔽q β γ_repetitions (ϑ:=ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑:=𝓑)
+  fullOracleReduction 𝔽q β multiplier γ_repetitions (ϑ:=ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑:=𝓑)
 
 /-!
 ## Security Properties
@@ -96,16 +98,16 @@ theorem fullOracleReduction_perfectCompleteness_wired
     (hCoreInteractionPerfectCompleteness :
       OracleReduction.perfectCompleteness
         (pSpec := pSpecCoreInteraction 𝔽q β (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
-        (relIn := strictRoundRelation (multpoly := multiplier) 𝔽q β (ϑ:=ϑ)
+        (relIn := strictRoundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ:=ϑ)
           (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑:=𝓑) 0)
         (relOut := strictFinalSumcheckRelOut 𝔽q β (ϑ:=ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
-        (oracleReduction := coreInteractionOracleReduction 𝔽q β (ϑ:=ϑ) (𝓑:=𝓑))
+        (oracleReduction := coreInteractionOracleReduction 𝔽q β multiplier (ϑ:=ϑ) (𝓑:=𝓑))
         (init := init)
         (impl := impl)) :
     OracleReduction.perfectCompleteness (Oₛₒ := fun i : Empty => nomatch i)
-      (oracleReduction := fullOracleReduction 𝔽q β γ_repetitions (ϑ:=ϑ)
+      (oracleReduction := fullOracleReduction 𝔽q β multiplier γ_repetitions (ϑ:=ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑:=𝓑))
-      (relIn := strictRoundRelation (multpoly := multiplier) 𝔽q β (ϑ:=ϑ)
+      (relIn := strictRoundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ:=ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑:=𝓑) 0)
       (relOut := acceptRejectOracleRel)
       (init := init)
@@ -114,7 +116,7 @@ theorem fullOracleReduction_perfectCompleteness_wired
     (ϑ := ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate) init hInit impl
   exact OracleReduction.append_perfectCompleteness_challenge_keystone
     (Oₛ₃ := fun i : Empty => nomatch i)
-    (R₁ := coreInteractionOracleReduction 𝔽q β (ϑ:=ϑ)
+    (R₁ := coreInteractionOracleReduction 𝔽q β multiplier (ϑ:=ϑ)
       (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑:=𝓑))
     (R₂ := queryOracleReduction 𝔽q β γ_repetitions (ϑ:=ϑ)
       (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
@@ -139,25 +141,25 @@ theorem fullOracleVerifier_rbrKnowledgeSoundness_wired [Subsingleton σ]
     [Inhabited (FinalSumcheckStatementOut (L := L) (ℓ := ℓ) ×
       ∀ j, OracleStatement 𝔽q β (h_ℓ_add_R_rate := h_ℓ_add_R_rate) ϑ (Fin.last ℓ) j)]
     (hInit : ∃ s, s ∈ support init) (hInitNF : prFail init = 0)
-    (verify? : (Statement (L := L) (SumcheckBaseContext L ℓ) 0 ×
+    (verify? : (Statement (L := L) (ℓ := ℓ) Context 0 ×
         ∀ j, OracleStatement 𝔽q β (h_ℓ_add_R_rate := h_ℓ_add_R_rate) ϑ 0 j) →
       (pSpecCoreInteraction 𝔽q β (ϑ:=ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate)).FullTranscript →
       Option (FinalSumcheckStatementOut (L := L) (ℓ := ℓ) ×
         ∀ j, OracleStatement 𝔽q β (h_ℓ_add_R_rate := h_ℓ_add_R_rate) ϑ (Fin.last ℓ) j))
-    (hVerify : (coreInteractionOracleVerifier 𝔽q β (ϑ:=ϑ)
+    (hVerify : (coreInteractionOracleVerifier 𝔽q β multiplier (ϑ:=ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑:=𝓑)).toVerifier
       = ⟨fun p tr => OptionT.mk (pure (verify? p tr))⟩)
     (hCoreInteractionRbrKnowledgeSoundness :
-      (coreInteractionOracleVerifier 𝔽q β (𝓑 := 𝓑)).rbrKnowledgeSoundnessAveraged init impl
+      (coreInteractionOracleVerifier 𝔽q β multiplier (𝓑 := 𝓑)).rbrKnowledgeSoundnessAveraged init impl
         (pSpec := pSpecCoreInteraction 𝔽q β (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
-        (relIn := roundRelation (multpoly := multiplier) 𝔽q β (ϑ:=ϑ)
+        (relIn := roundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ:=ϑ)
           (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑:=𝓑) 0)
         (relOut := finalSumcheckRelOut 𝔽q β (ϑ:=ϑ) (h_ℓ_add_R_rate := h_ℓ_add_R_rate))
         (rbrKnowledgeError := coreInteractionOracleRbrKnowledgeError 𝔽q β (ϑ:=ϑ)
           (h_ℓ_add_R_rate := h_ℓ_add_R_rate))) :
-    (fullOracleVerifier 𝔽q β γ_repetitions (ϑ:=ϑ) (𝓑 := 𝓑)
+    (fullOracleVerifier 𝔽q β multiplier γ_repetitions (ϑ:=ϑ) (𝓑 := 𝓑)
       (h_ℓ_add_R_rate := h_ℓ_add_R_rate)).rbrKnowledgeSoundnessAveraged init impl (Oₛₒ := fun i : Empty => nomatch i)
-      (relIn := roundRelation (multpoly := multiplier) 𝔽q β (ϑ:=ϑ)
+      (relIn := roundRelation (multpoly := multiplier.polynomial) 𝔽q β (ϑ:=ϑ)
         (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑:=𝓑) 0)
       (relOut := acceptRejectOracleRel)
       (rbrKnowledgeError := fullRbrKnowledgeError 𝔽q β γ_repetitions (ϑ:=ϑ)
@@ -165,7 +167,7 @@ theorem fullOracleVerifier_rbrKnowledgeSoundness_wired [Subsingleton σ]
   have hKey := OracleVerifier.append_rbrKnowledgeSoundness_failingDet_subsingleton_challenge
     (Oₛ₃ := fun i : Empty => nomatch i)
     (init := init) (impl := impl)
-    (V₁ := coreInteractionOracleVerifier 𝔽q β (ϑ:=ϑ)
+    (V₁ := coreInteractionOracleVerifier 𝔽q β multiplier (ϑ:=ϑ)
       (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (𝓑:=𝓑))
     (V₂ := queryOracleVerifier 𝔽q β γ_repetitions (ϑ:=ϑ)
       (h_ℓ_add_R_rate := h_ℓ_add_R_rate))

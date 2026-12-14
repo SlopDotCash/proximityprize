@@ -146,7 +146,7 @@ theorem lv_add (d : Fin 3 → ℕ) (D : ℕ) (w w' : Fin 3 → K[X]) :
 /-- `lv` is homogeneous under the base-field scaling. -/
 theorem lv_smulK (d : Fin 3 → ℕ) (D : ℕ) (c : K) (w : Fin 3 → K[X]) :
     lv d D (c • w) = c • lv d D w := by
-  funext i; simp [lv, Pi.smul_apply, coeff_smul]
+  funext i; simp [lv, Pi.smul_apply, AddMonoidAlgebra.coeff_smul_apply]
 
 /-- **The leading vector detects the product-degree.**  If `w`'s product-degree is strictly below
 the target `D`, its leading vector vanishes: every slot coefficient sits above the slot degree. -/

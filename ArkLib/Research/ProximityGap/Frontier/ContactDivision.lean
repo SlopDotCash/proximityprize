@@ -40,7 +40,7 @@ theorem zero_allowance {A : ℕ → Poly}
   have : Module.Finite F (Polynomial.degreeLT F (D + 1)) :=
     Module.Finite.equiv (Polynomial.degreeLTEquiv F (D + 1)).symm
   have pos : 0 < Module.finrank F (LinearMap.ker (variation A d (D + 1))) :=
-    Module.finrank_pos_iff.mpr (Submodule.nontrivial_iff_ne_bot.mpr nonzero)
+    Nat.pos_of_ne_zero (mt Submodule.finrank_eq_zero.mp nonzero)
   constructor <;> omega
 
 /-- Truncated subtractions allow even a site where the removed contact exceeds m. -/
@@ -88,7 +88,7 @@ theorem reduced_vanish {R : Eqn}
     aux (l.length * d) l valid rfl (by omega)
   intro t
   induction t using Nat.strong_induction_on with
-  | h t ih =>
+  | ind t ih =>
     intro r hr he ht
     by_contra nz
     refine root_test nz charge ?_ ((support.derivatives r).degree jd nz) (he.le.trans len) cutoff
