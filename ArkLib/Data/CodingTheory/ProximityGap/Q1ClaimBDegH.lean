@@ -73,14 +73,14 @@ theorem coeff_evenPart (P : F[X]) (j : ℕ) : (evenPart P).coeff j = P.coeff (2 
   classical
   by_cases hj : j ≤ P.natDegree
   · unfold evenPart
-    rw [finset_sum_coeff, Finset.sum_eq_single j]
+    rw [finsetSum_coeff, Finset.sum_eq_single j]
     · simp
     · intro i _ hij
       rw [coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero]
     · intro h; exact absurd (mem_range.mpr (by omega)) h
   · rw [coeff_eq_zero_of_natDegree_lt (n := 2 * j) (by omega)]
     unfold evenPart
-    rw [finset_sum_coeff]
+    rw [finsetSum_coeff]
     apply Finset.sum_eq_zero
     intro i hi
     rw [mem_range] at hi
@@ -92,14 +92,14 @@ theorem coeff_oddPart (P : F[X]) (j : ℕ) : (oddPart P).coeff j = P.coeff (2 * 
   classical
   by_cases hj : j ≤ P.natDegree
   · unfold oddPart
-    rw [finset_sum_coeff, Finset.sum_eq_single j]
+    rw [finsetSum_coeff, Finset.sum_eq_single j]
     · simp
     · intro i _ hij
       rw [coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero]
     · intro h; exact absurd (mem_range.mpr (by omega)) h
   · rw [coeff_eq_zero_of_natDegree_lt (n := 2 * j + 1) (by omega)]
     unfold oddPart
-    rw [finset_sum_coeff]
+    rw [finsetSum_coeff]
     apply Finset.sum_eq_zero
     intro i hi
     rw [mem_range] at hi
@@ -138,7 +138,7 @@ theorem evenPart_oddPart_decomposition (P : F[X]) :
 /-- `σ_S` has degree `S.card`. -/
 @[simp] theorem natDegree_sigma (S : Finset F) : (sigma S).natDegree = S.card := by
   unfold sigma
-  simpa using natDegree_finset_prod_X_sub_C_eq_card S (fun x => x)
+  simpa using natDegree_finsetProd_X_sub_C_eq_card S (fun x => x)
 
 /-- The second-from-top coefficient of `σ_S` is `−e_1(S)` (Vieta / `nextCoeff`). -/
 theorem coeff_sigma_card_pred (S : Finset F) (hS : 0 < S.card) :

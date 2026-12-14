@@ -84,16 +84,13 @@ theorem generic_local (f : Surface K) (a u v : K) :
   have hcoord (q : K[X][X][X]) :
       generic (q.map (taylorAlgHom (C a)).toRingHom) =
         (generic q).map (taylorAlgHom (RatFunc.C a)).toRingHom := by
-    apply Polynomial.ext
-    intro i
+    ext i : 2
     simp only [generic, coeff_map, coe_mapRingHom, AlgHom.toRingHom_eq_coe,
       RingHom.coe_coe, taylorAlgHom_apply, map_taylor, RatFunc.algebraMap_C]
   have hval : generic ((f.map Bivariate.swap.toRingHom).taylor (C (affine u v))) =
       (scalarChart f).taylor (C (RatFunc.C u + RatFunc.X * RatFunc.C v)) := by
     unfold generic scalarChart
-    rw [map_taylor]
-    congr 1
-    rw [coe_mapRingHom, Polynomial.map_C]
+    rw [map_taylor, coe_mapRingHom, Polynomial.map_C]
     simp only [affine, map_add, map_mul, RatFunc.algebraMap_X, RatFunc.algebraMap_C]
   unfold localPolynomial
   rw [hcoord, hval]

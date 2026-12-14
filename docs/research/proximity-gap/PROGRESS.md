@@ -955,6 +955,30 @@ field requires degree $\gg m^t$. [Lean](../../../ArkLib/Research/ProximityGap/Fr
 checks seven finite steps. The geometric argument is conditional.
 Cancellation for the specified quadratic character remains open.
 
+**2026-12-12 · Direct failure throughout the prime window.**
+Using one more polynomial than the budget in the padded divided difference
+gives [four MCA failure counts](prime-window-transfer.md) at length $2^{30}$
+for every smooth domain, every positive interleaving width and every
+finite field of size at most $2^{181}$. In rate order from half through
+sixteenth they are 486,539,265, 780,140,545, 914,358,273 and 994,050,049.
+The quarter, eighth and sixteenth bounds extend respectively to
+$2^{223}$, $2^{192}$ and $2^{210}$. At inclusive degree $2^{27}$ the
+extra dimension buys the final site of the reserved fiber. The resulting
+threshold bound is $109/128$ without any exceptions or analytic input. The two named benchmarks are below the cutoff but already have
+[stronger individual bounds](full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields).
+The BLS scalar field and larger sponsor fields exceed the cutoff.
+
+**2026-12-12 · Counting exceptional primes and correcting jet packets.**
+[Prime windows](prime-window-transfer.md) gives an unconditional Lean
+bound on exceptional primes. With two explicit theta estimates, over 90%
+of splitting primes in $[2^{180},2^{181}]$ have MCA threshold at most
+$55/64$ for degree at most $2^{27}$ and tolerance $2^{-128}$. A uniform
+psi estimate also suffices for the near-capacity family. Both analytic
+routes remain external. Separately, the [syndrome test](syndrome-depth.md#exact-width-and-robustness-over-any-finite-field)
+works over all finite fields when $m+n-k\ge2e$, for positive list budget
+and $e<n-k$. The new Lean decoder tolerates unknown packet damage under
+its dimension and depth conditions.
+
 **2026-12-12 · Half-rate MCA with more local multiples.**
 [Enlarging the multiplier space](mca-packet-projection.md) before
 projection gives $M<2^{35}n$ at 70.2444% agreement on every injective

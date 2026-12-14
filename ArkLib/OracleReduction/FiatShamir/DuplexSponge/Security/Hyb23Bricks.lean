@@ -5,6 +5,8 @@ Authors: ArkLib Contributors
 -/
 import ArkLib.OracleReduction.FiatShamir.DuplexSponge.Security.ProverTransform
 
+open LegacyDuplex
+
 /-!
 # Foundation bricks for Claim 5.23 (`Hyb23StepResidual`, Δ(Hyb₂, Hyb₃) = 0)
 
@@ -46,7 +48,7 @@ open Backtrack TraceTransform ProverTransform
 
 variable {StmtIn : Type} {n : ℕ} {pSpec : ProtocolSpec n}
   {U : Type} [SpongeUnit U] [SpongeSize] [DecidableEq U]
-  [codec : Codec pSpec U]
+  [codec : LegacyCodec pSpec U]
   [∀ i, Fintype (pSpec.Message i)]
   {δ : Nat}
 
@@ -427,7 +429,7 @@ lemma hybEncodedMessagesBefore?_serialize_eq
 /-! ## H23-4 — `φ⁻¹` is injective on its success domain -/
 
 /-- **H23-4.** Two encoded prefixes decoding (via `hybEncodedMessagesBefore?`) to the same
-message prefix are equal. No `Codec` message-roundtrip law is needed: `φ⁻¹` is preimage
+message prefix are equal. No `LegacyCodec` message-roundtrip law is needed: `φ⁻¹` is preimage
 search, so both inputs equal the re-serialization of the common output. -/
 lemma hybEncodedMessagesBefore?_injOn
     (i : pSpec.ChallengeIdx) {em em' : pSpec.EncodedMessagesBefore U i.1.castSucc}

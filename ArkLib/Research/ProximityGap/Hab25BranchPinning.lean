@@ -74,7 +74,7 @@ lemma specializedBranchCurve_coeff (pHat : (F₀[X])[X]) (j i : ℕ) :
     (specializedBranchCurve pHat j).coeff i =
       if i ∈ Finset.range (pHat.natDegree + 1) then (pHat.coeff i).coeff j else 0 := by
   unfold specializedBranchCurve
-  rw [Polynomial.finset_sum_coeff]
+  rw [Polynomial.finsetSum_coeff]
   by_cases hmem : i ∈ Finset.range (pHat.natDegree + 1)
   · rw [if_pos hmem, Finset.sum_eq_single i]
     · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
@@ -108,7 +108,7 @@ lemma map_eval_eq_curve_sum {L : ℕ} (pHat : (F₀[X])[X])
     pHat.map (Polynomial.evalRingHom γ) =
       ∑ j : Fin L, Polynomial.C (γ ^ (j : ℕ)) * specializedBranchCurve pHat (j : ℕ) := by
   ext i
-  rw [Polynomial.coeff_map, Polynomial.coe_evalRingHom, Polynomial.finset_sum_coeff]
+  rw [Polynomial.coeff_map, Polynomial.coe_evalRingHom, Polynomial.finsetSum_coeff]
   have hRHS : ∀ j : Fin L,
       (Polynomial.C (γ ^ (j : ℕ)) * specializedBranchCurve pHat (j : ℕ)).coeff i =
       γ ^ (j : ℕ) * (specializedBranchCurve pHat (j : ℕ)).coeff i := fun j =>

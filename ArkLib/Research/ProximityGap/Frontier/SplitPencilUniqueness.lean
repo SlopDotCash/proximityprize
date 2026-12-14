@@ -92,7 +92,7 @@ theorem rigid [NeZero (3 : K)] {D A B : Finset K} {m g : ℕ} {L T : K[X]}
 def part (D : Finset K) (P : K[X]) : Finset K := D.filter (fun x => P.eval x = 0)
 
 /-- The three parts, with no order chosen. -/
-def pieces (D : Finset K) (P Q : K[X]) : Set (Finset K) :=
+noncomputable def pieces (D : Finset K) (P Q : K[X]) : Set (Finset K) :=
   {part D P, part D Q, part D (P-Q)}
 
 /-- A factorization of the union locator and a common factor T

@@ -20,31 +20,31 @@ namespace ArkLib.ProximityGap.Frontier.SmoothCubicCharacteristic
 /-- A high power of two dividing the multiplicative group forces the
 characteristic close to a multiple of a high power of two. -/
 private theorem base_dvd {p e a v : ℕ} (hp : 2 ≤ p) (ho : ¬2 ∣ p) (he : 0 < e)
-    (hd : 2 ^ 30 ∣ p ^ e - 1) (hv : padicValNat 2 (e + e) ≤ v) (ha : a + v ≤ 30) :
+    (hd : 2 ^ 30 ∣ p ^ e - 1) (hv : multiplicity 2 (e + e) ≤ v) (ha : a + v ≤ 30) :
     2 ^ a ∣ p - 1 ∨ 2 ^ a ∣ p + 1 := by
   have hdouble : e ∣ e + e := dvd_add dvd_rfl dvd_rfl
   have hd' := hd.trans (Nat.pow_sub_one_dvd_pow_sub_one p hdouble)
   have hn : p ^ (e + e) - 1 ≠ 0 := by
     have hx := Nat.one_lt_pow (show e + e ≠ 0 by omega) (show 1 < p by omega)
     omega
-  have hbig := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hn).mp hd'
-  have hLTE := padicValNat.pow_two_sub_one (by omega : 1 < p) ho
+  have hbig := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hn).mp hd'
+  have hLTE := Nat.multiplicity_pow_two_sub_one (by omega : 1 < p) ho
     (by omega : e + e ≠ 0) (show Even (e + e) from ⟨e, rfl⟩)
   have hm : p - 1 ≠ 0 := by omega
   have hs : p + 1 ≠ 0 := by omega
-  have hlow : padicValNat 2 (p - 1) ≤ 1 ∨ padicValNat 2 (p + 1) ≤ 1 := by
+  have hlow : multiplicity 2 (p - 1) ≤ 1 ∨ multiplicity 2 (p + 1) ≤ 1 := by
     by_contra! h
-    have h1 := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hm).mpr h.1
-    have h2 := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hs).mpr h.2
+    have h1 := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hm).mpr h.1
+    have h2 := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hs).mpr h.2
     change 4 ∣ p - 1 at h1
     change 4 ∣ p + 1 at h2
     omega
   rcases hlow with h | h
-  · exact Or.inr ((Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hs).mpr (by omega))
-  · exact Or.inl ((Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) hm).mpr (by omega))
+  · exact Or.inr ((Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hs).mpr (by omega))
+  · exact Or.inl ((Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) hm).mpr (by omega))
 
 private theorem base_bound {p e a v : ℕ} (hp : 2 ≤ p) (ho : ¬2 ∣ p) (he : 0 < e)
-    (hd : 2 ^ 30 ∣ p ^ e - 1) (hv : padicValNat 2 (e + e) ≤ v) (ha : a + v ≤ 30) :
+    (hd : 2 ^ 30 ∣ p ^ e - 1) (hv : multiplicity 2 (e + e) ≤ v) (ha : a + v ≤ 30) :
     2 ^ a ≤ p + 1 := by
   rcases base_dvd hp ho he hd hv ha with h | h
   · exact (Nat.le_of_dvd (by omega) h).trans (by omega)
@@ -74,16 +74,16 @@ theorem degree_le_five {p e : ℕ} (hp : p.Prime) (he : 0 < e) (hd : 2 ^ 30 ∣ 
   by_cases h : e = 6
   · subst e
     have hlarge := base_bound hp2 ho (by decide : 0 < 6) hd
-      (show padicValNat 2 (6 + 6) ≤ 2 by
+      (show multiplicity 2 (6 + 6) ≤ 2 by
         by_contra! hval
         exact (by decide : ¬2 ^ 3 ∣ 6 + 6)
-          ((Nat.pow_dvd_iff_le_padicValNat (by decide) (by decide)).mpr hval))
+          ((Nat.pow_dvd_iff_le_multiplicity (by decide) (by decide)).mpr hval))
       (by decide : 28 + 2 ≤ 30)
     have : (2 ^ 28 - 1) ^ 6 ≤ p ^ 6 := Nat.pow_le_pow_left (by omega) 6
     omega
-  · have hv : padicValNat 2 (e + e) ≤ 7 := by
+  · have hv : multiplicity 2 (e + e) ≤ 7 := by
       by_contra! hh
-      have hdvd := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1)
+      have hdvd := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1)
         (by omega : e + e ≠ 0)).mpr hh
       have := Nat.le_of_dvd (by omega : 0 < e + e) hdvd
       omega
@@ -106,9 +106,9 @@ theorem degree_le_eight {p e : ℕ} (hp : p.Prime) (he : 0 < e) (hd : 2 ^ 30 ∣
     omega
   by_contra! h9
   by_cases h12 : 12 ≤ e
-  · have hv : padicValNat 2 (e + e) ≤ 8 := by
+  · have hv : multiplicity 2 (e + e) ≤ 8 := by
       by_contra! hh
-      have hdvd := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1)
+      have hdvd := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1)
         (by omega : e + e ≠ 0)).mpr hh
       have := Nat.le_of_dvd (by omega : 0 < e + e) hdvd
       omega
@@ -118,16 +118,16 @@ theorem degree_le_eight {p e : ℕ} (hp : p.Prime) (he : 0 < e) (hd : 2 ^ 30 ∣
     omega
   · by_cases h10 : e = 10
     · subst e
-      have hv : padicValNat 2 (10 + 10) ≤ 2 := by
+      have hv : multiplicity 2 (10 + 10) ≤ 2 := by
         by_contra! hh
         exact (by decide : ¬2 ^ 3 ∣ 10 + 10)
-          ((Nat.pow_dvd_iff_le_padicValNat (by decide) (by decide)).mpr hh)
+          ((Nat.pow_dvd_iff_le_multiplicity (by decide) (by decide)).mpr hh)
       have hlarge := base_bound hp2 ho he hd hv (by decide : 28 + 2 ≤ 30)
       have : (2 ^ 28 - 1) ^ 10 ≤ p ^ 10 := Nat.pow_le_pow_left (by omega) 10
       omega
-    · have hv : padicValNat 2 (e + e) ≤ 1 := by
+    · have hv : multiplicity 2 (e + e) ≤ 1 := by
         by_contra! hh
-        have h := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1)
+        have h := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1)
           (by omega : e + e ≠ 0)).mpr hh
         change 4 ∣ e + e at h
         omega
@@ -161,9 +161,9 @@ theorem base_lower_bound {p e : ℕ} (hp : p.Prime) (he : 0 < e) (hd : 2 ^ 30 �
   have h8 := degree_le_eight hp he hd hq
   have hn := odd_characteristic hp he hd
   have ho : ¬2 ∣ p := fun h => hn (hp.eq_one_or_self_of_dvd 2 h |>.resolve_left (by decide)).symm
-  have hv : padicValNat 2 (e + e) ≤ 4 := by
+  have hv : multiplicity 2 (e + e) ≤ 4 := by
     by_contra! hlarge
-    have h := (Nat.pow_dvd_iff_le_padicValNat (by decide : 2 ≠ 1) (by omega : e + e ≠ 0)).mpr
+    have h := (Nat.pow_dvd_iff_le_multiplicity (by decide : 2 ≠ 1) (by omega : e + e ≠ 0)).mpr
       hlarge
     have := Nat.le_of_dvd (by omega : 0 < e + e) h
     omega

@@ -61,7 +61,7 @@ frequency `k` is the coefficient polynomial evaluated at the `N`-th root of unit
 `ζ_k = stdAddChar (-k)`, since `stdAddChar(-(j·k)) = (stdAddChar (-k)) ^ (j.val)`. -/
 theorem dft_eq_eval_coeffPoly (c : ZMod N → ℂ) (k : ZMod N) :
     (𝓕 c) k = (coeffPoly c).eval (stdAddChar (-k)) := by
-  rw [dft_apply, coeffPoly, eval_finset_sum]
+  rw [dft_apply, coeffPoly, eval_finsetSum]
   refine Finset.sum_congr rfl (fun j _ => ?_)
   rw [eval_mul, eval_C, eval_pow, eval_X]
   -- `stdAddChar (-(j * k)) = stdAddChar (-k) ^ j.val`

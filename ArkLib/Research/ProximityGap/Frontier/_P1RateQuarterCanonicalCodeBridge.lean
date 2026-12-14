@@ -63,7 +63,7 @@ theorem domain_eq_canonicalDomain (e : Coord) :
     domain e = canonicalDomain (coordEquiv e) := rfl
 
 /-- The literal prize Reed--Solomon code on `Fin N`. -/
-abbrev canonicalCode : Set (Fin N → F) :=
+noncomputable abbrev canonicalCode : Set (Fin N → F) :=
   (ReedSolomon.code canonicalDomain k : Submodule F (Fin N → F))
 
 /-- The KKH degree-`k-1` surface is exactly the canonical degree-`<k`

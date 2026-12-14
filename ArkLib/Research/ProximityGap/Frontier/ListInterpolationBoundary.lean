@@ -24,7 +24,7 @@ variable {ι F : Type} [Fintype ι] [Nonempty ι] [Field F] [DecidableEq F] [Fin
     (D : ι ↪ F) {k m : ℕ} (hk : 0 < k) (hkn : k ≤ Fintype.card ι) (hm : 0 < m)
 
 /-- Interleaved Reed–Solomon codewords on the supplied domain. -/
-abbrev words (D : ι ↪ F) (k m : ℕ) :=
+noncomputable abbrev words (D : ι ↪ F) (k m : ℕ) :=
   interleavedCodeSet (κ := Fin m) (ReedSolomon.code D k : Set (ι → F))
 
 include hm in

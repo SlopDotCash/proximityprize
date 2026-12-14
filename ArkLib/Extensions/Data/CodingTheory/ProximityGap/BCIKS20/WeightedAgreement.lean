@@ -100,7 +100,7 @@ lemma diffPoly_eval {l : ℕ} (u v : Fin (l + 2) → ι → F) (x : ι) (z : F) 
     (∑ i : Fin (l + 2), Polynomial.C (u i x - v i x) * Polynomial.X ^ (i : ℕ)).eval z
       = Curve.polynomialCurveEval (F := F) (A := F) u z x
         - Curve.polynomialCurveEval (F := F) (A := F) v z x := by
-  rw [polynomialCurveEval_apply, polynomialCurveEval_apply, Polynomial.eval_finset_sum,
+  rw [polynomialCurveEval_apply, polynomialCurveEval_apply, Polynomial.eval_finsetSum,
     ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl (fun i _ => by
     simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
@@ -116,7 +116,7 @@ lemma diffPoly_ne_zero {l : ℕ} (u v : Fin (l + 2) → ι → F) (x : ι)
   have hcoeff :
       (∑ j : Fin (l + 2), Polynomial.C (u j x - v j x) * Polynomial.X ^ (j : ℕ)).coeff (i : ℕ)
         = u i x - v i x := by
-    rw [Polynomial.finset_sum_coeff, Finset.sum_eq_single i]
+    rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single i]
     · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]; simp
     · intro j _ hji
       rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow]

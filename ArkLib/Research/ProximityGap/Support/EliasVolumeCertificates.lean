@@ -47,10 +47,7 @@ lemma epsStar_real_eq : ((epsStar : ℝ≥0) : ℝ) = (2 ^ (128 : ℕ) : ℝ)⁻
 lemma epsStar_mul_card_eq_ofReal {F : Type*} [Fintype F] :
     (epsStar : ℝ≥0∞) * (Fintype.card F : ℝ≥0∞)
       = ENNReal.ofReal (((epsStar : ℝ≥0) : ℝ) * (Fintype.card F : ℝ)) := by
-  rw [ENNReal.ofReal_mul (by positivity)]
-  congr 1
-  · rw [← ENNReal.ofReal_coe_nnreal]
-  · rw [ENNReal.ofReal_natCast]
+  rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_natCast]
 
 /-- **Reusable Elias-volume certificate reduction.**  The ENNReal `hvol_next`/upper-core
 inequality follows from the single real inequality `(ε* : ℝ) · q < Vol_q(δ,n) / q^(n-k)`,
@@ -96,10 +93,8 @@ prize-rate floor indices.  Over `q = n = 8` the prize rates `{1/2, 1/4, 1/8, 1/1
 
 section Concrete
 
-variable {F ι : Type} [Field F] [Fintype F] [DecidableEq F]
-  [Fintype ι] [Nonempty ι] [DecidableEq ι]
+variable {F ι : Type} [Field F] [Fintype F] [Fintype ι]
 
-omit [Nonempty ι] [DecidableEq ι] in
 /-- The four prize-rate degrees at block length `8` are `⌊prizeRates r · 8⌋ = [4, 2, 1, 0]`. -/
 lemma prizeRate_floor_card8 (hn : Fintype.card ι = 8) (r : Fin 4) :
     ⌊prizeRates r * (Fintype.card ι : ℝ≥0)⌋₊ = [4, 2, 1, 0].get r := by
@@ -109,6 +104,7 @@ lemma prizeRate_floor_card8 (hn : Fintype.card ι = 8) (r : Fin 4) :
       rw [show ((8 : ℕ) : ℝ≥0) = 8 by norm_num]
       norm_num [Nat.floor_eq_iff]
 
+omit [Fintype F] in
 /-- `finrank` of the rate-`r` Reed-Solomon code at block length `8` equals its degree
 `⌊prizeRates r · 8⌋`, since every prize degree is `≤ 8 = |ι|`. -/
 lemma finrank_rs_prizeRate_card8 (domain : ι ↪ F) (hn : Fintype.card ι = 8) (r : Fin 4) :

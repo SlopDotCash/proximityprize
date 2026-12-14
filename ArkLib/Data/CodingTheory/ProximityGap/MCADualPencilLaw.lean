@@ -460,21 +460,21 @@ theorem dependent_iff_collinear (h6 : Distinct6 a a' b b' c c') :
     rw [hform α β γ] at hpoly
     -- coefficient extraction
     have hc2 : α + β + γ = 0 := by
-      have h := congrArg (fun p => Polynomial.coeff p 2) hpoly
+      have h := congrArg (fun p => AddMonoidAlgebra.coeff p 2) hpoly
       simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
         Polynomial.coeff_C, Polynomial.coeff_X, Polynomial.coeff_zero] at h
       norm_num at h
       linear_combination h
     have hc1 : α * (domain c + domain c') + β * (domain b + domain b')
         + γ * (domain a + domain a') = 0 := by
-      have h := congrArg (fun p => Polynomial.coeff p 1) hpoly
+      have h := congrArg (fun p => AddMonoidAlgebra.coeff p 1) hpoly
       simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
         Polynomial.coeff_C, Polynomial.coeff_X, Polynomial.coeff_zero] at h
       norm_num at h
       linear_combination -h
     have hc0 : α * (domain c * domain c') + β * (domain b * domain b')
         + γ * (domain a * domain a') = 0 := by
-      have h := congrArg (fun p => Polynomial.coeff p 0) hpoly
+      have h := congrArg (fun p => AddMonoidAlgebra.coeff p 0) hpoly
       simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
         Polynomial.coeff_C, Polynomial.coeff_X, Polynomial.coeff_zero] at h
       norm_num at h

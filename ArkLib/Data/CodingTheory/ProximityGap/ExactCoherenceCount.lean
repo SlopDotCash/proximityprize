@@ -44,7 +44,7 @@ noncomputable def coeffFamily (M : ℕ) (c : Fin M → F) : F[X] :=
 omit [Fintype F] [NeZero n] in
 theorem coeffFamily_coeff_nat (M : ℕ) (c : Fin M → F) (jj : ℕ) :
     (coeffFamily M c).coeff jj = if h : jj < M then c ⟨jj, h⟩ else 0 := by
-  rw [coeffFamily, Polynomial.finset_sum_coeff]
+  rw [coeffFamily, Polynomial.finsetSum_coeff]
   by_cases h : jj < M
   · rw [dif_pos h]
     calc ∑ i : Fin M, (C (c i) * X ^ (i : ℕ)).coeff jj
@@ -221,7 +221,7 @@ theorem card_coherent_eq (dom : Fin n ↪ F) {k m : ℕ} {T : Finset (Fin n)}
       calc Q.degree ≤ (Q.natDegree : WithBot ℕ) := Polynomial.degree_le_natDegree
         _ < ((k + m + 1 : ℕ) : WithBot ℕ) := by exact_mod_cast by omega)]
     -- the coefficient of the shifted monomial sum
-    rw [hQ, Polynomial.finset_sum_coeff]
+    rw [hQ, Polynomial.finsetSum_coeff]
     calc ∑ i : Fin m, (C (t i) * X ^ (k + 1 + (i : ℕ))).coeff (k + 1 + (j : ℕ))
         = ∑ i : Fin m, (if i = j then t i else 0) := by
           refine Finset.sum_congr rfl fun i _ => ?_

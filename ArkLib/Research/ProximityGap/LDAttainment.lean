@@ -76,7 +76,7 @@ lemma relHammingBall_eq_of_grid (y : ι → A) {r r' : ℝ}
   classical
   have hn : (0 : ℝ) < (Fintype.card ι : ℝ) := by exact_mod_cast Fintype.card_pos
   ext x
-  simp only [relHammingBall, Set.mem_setOf_eq]
+  simp only [relHammingBall, Set.mem_ofPred_eq]
   constructor
   · intro h
     obtain ⟨d, _hdn, hdeq⟩ :=
@@ -164,7 +164,6 @@ lemma exists_gt_Lambda_eq (δstar : ℝ≥0) (hδ : δstar < 1) :
     have hgcoe : (δstar : ℝ) < (g : ℝ) := by exact_mod_cast hlt_g
     refine Lambda_eq_of_grid C δstar.coe_nonneg ?_ ?_
     · -- δ* ≤ midpoint
-      change (δstar : ℝ) ≤ (((δstar + g) / 2 : ℝ≥0) : ℝ)
       push_cast
       linarith
     · -- midpoint · n < ⌊δ* · n⌋ + 1
@@ -297,6 +296,7 @@ theorem not_grandListDecodingChallengeRS
       _ ≤ _ := by exact_mod_cast h1
   exact absurd h (not_le.mpr (lt_of_lt_of_le h2 h1'))
 
+set_option maxRecDepth 4096 in
 /-- **The formalized list-decoding prize statement is false for every domain** (with at
 least two evaluation points) and every interleaving parameter `m ≥ 1`: already the rate
 `1/2` instance of the challenge fails. -/
@@ -322,7 +322,7 @@ theorem not_listDecodingPrize_of_two_le_card
   · -- ε* = 2⁻¹²⁸ < 1
     rw [epsStar]
     rw [div_lt_one]
-    · exact_mod_cast (Nat.one_lt_pow (n := 128) (a := 2) (by norm_num) (by norm_num))
+    · exact one_lt_pow₀ one_lt_two (by norm_num)
     · positivity
 
 end ReedSolomon

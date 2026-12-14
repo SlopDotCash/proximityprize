@@ -140,7 +140,7 @@ variable (β : Fin r → L) [hβ_lin_indep : Fact (LinearIndependent 𝔽q β)]
 /-- Reconstructing a low-degree polynomial from its monomial→novel converted
 coefficients gives back the polynomial. -/
 lemma polynomialFromNovelCoeffs_monomialToNovelCoeffs (m : ℕ) (h : m ≤ r)
-    (P : L[X]) (hdeg : P.natDegree < 2 ^ m) :
+    (P : Polynomial L) (hdeg : P.natDegree < 2 ^ m) :
     polynomialFromNovelCoeffs 𝔽q β m h
       (monomialToNovelCoeffs 𝔽q β m h (fun i => P.coeff i.val)) = P := by
   set a := monomialToNovelCoeffs 𝔽q β m h (fun i => P.coeff i.val) with ha
@@ -270,7 +270,7 @@ variable {ℓ 𝓡 : ℕ} [NeZero ℓ] [NeZero 𝓡]
 variable {h_ℓ_add_R_rate : ℓ + 𝓡 < r}
 
 /-- The MLE reconstruction step of `extractMLP` at level `0`. -/
-def buildMLP (P : L[X]) : MultilinearPoly L ℓ :=
+def buildMLP (P : Polynomial L) : MultilinearPoly L ℓ :=
   have h_ℓ_le_r : ℓ ≤ r := by omega
   ⟨MLE (fun w : Fin ℓ → Fin 2 =>
       AdditiveNTT.monomialToNovelCoeffs 𝔽q β ℓ h_ℓ_le_r (fun i => P.coeff i.val)
@@ -328,7 +328,7 @@ section Core
 variable {N : ℕ} [NeZero N]
 
 /-- The codeword of a low-degree polynomial belongs to `BBF_Code` at level `0`. -/
-lemma polyEval_mem_BBF_Code₀ (P : L[X]) (hdeg : P.natDegree < 2 ^ ℓ) :
+lemma polyEval_mem_BBF_Code₀ (P : Polynomial L) (hdeg : P.natDegree < 2 ^ ℓ) :
     (fun x : sDomain 𝔽q β h_ℓ_add_R_rate (0 : Fin r) => P.eval x.val) ∈
       BBF_Code 𝔽q β (h_ℓ_add_R_rate := h_ℓ_add_R_rate) (0 : Fin r) := by
   unfold BBF_Code code
@@ -341,7 +341,7 @@ lemma polyEval_mem_BBF_Code₀ (P : L[X]) (hdeg : P.natDegree < 2 ^ ℓ) :
 
 /-- Distance transport along the pipeline enumeration. -/
 lemma pipeline_dist_transport (E : sDomain 𝔽q β h_ℓ_add_R_rate (0 : Fin r) ≃ Fin N)
-    (u : sDomain 𝔽q β h_ℓ_add_R_rate (0 : Fin r) → L) (P : L[X]) :
+    (u : sDomain 𝔽q β h_ℓ_add_R_rate (0 : Fin r) → L) (P : Polynomial L) :
     hammingDist (fun j => u (E.symm j)) (P.eval ∘ fun j => (E.symm j).val) =
       hammingDist u (fun x : sDomain 𝔽q β h_ℓ_add_R_rate (0 : Fin r) => P.eval x.val) :=
   hammingDist_comp_equiv E.symm u
