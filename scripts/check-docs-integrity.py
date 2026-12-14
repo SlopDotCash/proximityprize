@@ -94,30 +94,87 @@ def link_targets(text: str) -> list[str]:
     return targets
 
 
+HTML_URL_ATTRIBUTES = {
+    "a": ("href",),
+    "area": ("href",),
+    "audio": ("src",),
+    "blockquote": ("cite",),
+    "del": ("cite",),
+    "embed": ("src",),
+    "iframe": ("src",),
+    "image": ("href", "xlink:href"),
+    "img": ("src", "srcset"),
+    "input": ("src",),
+    "ins": ("cite",),
+    "link": ("href",),
+    "object": ("data",),
+    "q": ("cite",),
+    "script": ("src",),
+    "source": ("src", "srcset"),
+    "track": ("src",),
+    "use": ("href", "xlink:href"),
+    "video": ("src", "poster"),
+}
 HTML_TAG_RE = re.compile(
-    r"<(a|img)(?=[\s/>])((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>", re.IGNORECASE)
+    r"<(" + "|".join(HTML_URL_ATTRIBUTES) + r")(?=[\s/>])"
+    r"((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>", re.IGNORECASE)
+HTML_ATTRIBUTE_RE = re.compile(
+    r"""([^\s/>=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")
+
+
+def _srcset_targets(value: str) -> list[str]:
+    targets: list[str] = []
+    index = 0
+    while index < len(value):
+        while index < len(value) and value[index] in " \t\r\n,":
+            index += 1
+        if index >= len(value):
+            break
+        start = index
+        while index < len(value) and value[index] not in " \t\r\n":
+            index += 1
+        url = value[start:index]
+        if url.endswith(","):
+            url = url.rstrip(",")
+            if url:
+                targets.append(url)
+            continue
+        while index < len(value) and value[index] != ",":
+            index += 1
+        if url:
+            targets.append(url)
+    return targets
 
 
 def html_link_targets(text: str) -> list[str]:
-    """Destinations of raw HTML links and images in ``text``.
+    """Destinations of raw HTML links and embedded assets in ``text``.
 
-    Raw HTML is rendered Markdown, so ``<a href="guide.md">`` and
-    ``<img src="diagram.png">`` name local files exactly as their
-    Markdown spellings do; checking only the Markdown forms let a
-    broken HTML destination pass the gate. Attribute values are
-    entity-decoded, as a browser reads them.
+    Raw HTML is rendered Markdown, so ``<a href="guide.md">``,
+    ``<img src="diagram.png">``, ``<script src="app.js">`` and
+    ``<source srcset="wide.png 2x">`` name local files exactly as
+    their Markdown spellings do; checking only the Markdown forms
+    (or only ``a``/``img``) let a broken HTML destination pass the
+    gate. Attribute values are entity-decoded, as a browser reads
+    them, and a repeated attribute keeps its first value.
     """
     targets: list[str] = []
     for tag, attributes in HTML_TAG_RE.findall(text):
-        wanted = "href" if tag.lower() == "a" else "src"
-        match = re.search(
-            r"(?<![-\w])" + wanted
-            + r"""\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""",
-            attributes, re.IGNORECASE)
-        if match:
-            value = next(group for group in match.groups()
-                         if group is not None)
-            targets.append(html.unescape(value))
+        wanted = HTML_URL_ATTRIBUTES[tag.lower()]
+        seen: set[str] = set()
+        for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+            name = match[1].lower()
+            if name not in wanted or name in seen:
+                continue
+            seen.add(name)
+            value = next((group for group in match.groups()[1:]
+                          if group is not None), None)
+            if value is None:
+                continue
+            value = html.unescape(value)
+            if name == "srcset":
+                targets.extend(_srcset_targets(value))
+            else:
+                targets.append(value)
     return targets
 
 
