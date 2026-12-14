@@ -3,6 +3,12 @@
 See docs/research/proximity-gap/cubic-path-maximum.md. Use assertions.
 """
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: cubic_path_maximum.py")
+
+
 import json
 from collections import Counter, defaultdict
 from functools import cache
