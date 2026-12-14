@@ -130,6 +130,67 @@ power-of-two divisor of $n$. Retaining twice the budget
 $\lfloor q/(2h)\rfloor$ when positive permits collisions among the
 labels. This gains agreements in exchange for a weaker density bound.
 
+### Exact quotients through 256 bits
+
+We can improve the radii for the four exact dimensions by using the
+actual quotient count instead of a common lower bound. Put $Q=2^{256}$,
+$n=2^{30}$, $k=n/d$. At these dimensions the first qualifying power of two
+$h$ gives $b=n/h$ and $k=jb$ exactly. Put $C=\binom h{j+1}$ and
+$y=\lfloor\log_2 C\rfloor$. The
+[integer checker](../../../scripts/probes/probe_prime_window_transfer.py)
+searches in ascending order for $C\ge Q$ or $C>(Q-1)^2$. In all eight
+cases $2^y<C$. The full-error rows also satisfy $C>Q^2$.
+
+| Rate | Line error | $h$ | $j$ | $y$ | Errors $n-k-b$ | List exponent $L$ |
+|---|---|---:|---:|---:|---:|---:|
+| 1/2 | $>1/2$ | 512 | 256 | 507 | 534,773,760 | 2,056,192 |
+| 1/2 | $1$ | 1024 | 512 | 1018 | 535,822,336 | 3,121,152 |
+| 1/4 | $>1/2$ | 512 | 128 | 412 | 803,209,216 | 1,277,952 |
+| 1/4 | $1$ | 1024 | 256 | 827 | 804,257,792 | 2,338,816 |
+| 1/8 | $>1/2$ | 512 | 64 | 276 | 937,426,944 | 163,840 |
+| 1/8 | $1$ | 1024 | 128 | 554 | 938,475,520 | 1,220,608 |
+| 1/16 | $>1/2$ | 1024 | 64 | 344 | 1,005,584,384 | 360,448 |
+| 1/16 | $1$ | 2048 | 128 | 689 | 1,006,108,672 | 886,784 |
+
+For the line, the second moment gives
+$$
+q-M \le \frac{q(q-1)}{C+q-1}\le\frac{Q^2}C.
+$$
+In particular, **at most 28 challenges escape** on the first half-rate
+line, since $29\binom{512}{257}>2^{512}$. The bound leaves open whether
+the error is already one there. For the list, independently choose $j+1$
+marked sites in each of $b$ disjoint blocks of size $h$. This gives
+$C^b>2^{yb}\ge q^{b+L}$ supports for $L=\lfloor yb/256\rfloor-b$.
+After fixing the product and $b-1$ further coefficients the list
+exceeds $q^L$. Taking the earliest radius in this search can reduce the
+list exponent, as at rate $1/8$. These are sufficient tests for large
+error and long lists. They do not locate either first failure.
+
+### Refinements for a range of dimensions
+
+The following are written consequences with the arithmetic checked by
+the same script. Suppose $k,n-k\ge n/d$ for $d\ge2$. For $m=\lfloor
+n/(cd)\rfloor\ge1$, let $h$ be the least power of two at least
+$\max(H,ad)$. Then $h\le\max(H,2ad)\le cd\le n$ in the rows below.
+Smoothness implies $h\mid n$, so $b=n/h\ge m$. With $j=\lceil k/b\rceil$,
+both $j+1$ and $h-j-1$ are at least $a-1$. Symmetry and monotonicity to
+the center give $C\ge\binom{H}{a-1}$. Thus at $e=n-k-m$ we obtain
+
+| $d$ | $c$ | $H$ | $a$ | Line error | List size |
+|---|---:|---:|---:|---|---|
+| $\ge 2$ | 259 | 512 | 128 | $>1/2$ | $>q^m$ |
+| $\ge 2$ | 515 | 1024 | 256 | $1$ | $>q^{3m}$ |
+| $\ge 4$ | 256 | 1024 | 128 | $1$ | $>q^{2m}$ |
+| $\ge 8$ | 256 | 1024 | 128 | $1$ | $>q^{3m}$ |
+
+For each row with minimum denominator $d_0$ and claimed exponent $pm$,
+$n\ge d_0cm$, and both $k+m$ and $n-k-m$ are at least $(c-1)m$.
+Hence $\binom{n}{k+m}\ge\binom{d_0c}{c-1}^m>Q^{(p+1)m}$ by monotonicity
+and the block argument. The cost of fixing coefficients is at most $q^m$.
+For $d\ge4$ the full-error line persists at the original, slightly later
+majority radius $n-k-\lfloor n/(264d)\rfloor$. This implication runs
+toward larger error counts only.
+
 ## How many primes support the signed construction?
 
 Fix $n=2^{30}$, degree **at most** $2^{27}$ and tolerance $2^{-128}$.

@@ -1,4 +1,4 @@
-"""Check rational inequalities for the prime window and seven padded MCA bounds, without estimating primes."""
+"""Check rational inequalities for prime windows, padded MCA and line/list bounds, without estimating primes."""
 
 import argparse
 from fractions import Fraction
@@ -56,6 +56,47 @@ def padded_counts() -> tuple[int, ...]:
     return tuple(failures)
 
 
+def line_list_quotients() -> tuple[tuple[int, ...], ...]:
+    """Find the first dyadic quotient meeting each uniform 256-bit count test."""
+    n, q = 2**30, 2**256
+    for s, r in ((131, 1), (259, 2)):
+        require(comb(2*s - 2, s - 1) <= q**r < comb(2*s, s), "central cutoff")
+    rows = []
+    for d in (2, 4, 8, 16):
+        k = n // d
+        for target in (q, (q - 1)**2 + 1):
+            for i in range(1, 12):
+                h = 1 << i
+                b = n // h
+                j = (k + b - 1) // b
+                count = comb(h, j + 1)
+                if count < target:
+                    continue
+                require(j*b == k and h*b == n and j + 1 <= h, "exact quota")
+                bits = count.bit_length() - 1
+                exponent = bits*b // 256 - b
+                require(2**bits < count and 256*(exponent + b) <= bits*b, "list exponent")
+                if target == q:
+                    require(2*count > count + q - 1, "majority")
+                else:
+                    require(count > q**2, "all challenges")
+                rows.append((d, h, j, b, bits, n - k - b, exponent))
+                break
+            else:
+                raise ArithmeticError(f"no qualifying quotient for d={d}, target={target}")
+    misses = q**2 // comb(512, 257)
+    require(misses == 28, "half-rate missing challenges")
+    require(comb(1024, 131) > 2**560, "d >= 4 full error")
+    require(comb(1056, 263) > q**3 and comb(2112, 263) > q**4, "list blocks")
+    for c, h, scale, power in ((259, 512, 128, 1), (515, 1024, 256, 3)):
+        require(h <= 2*c and 2*scale <= c and h & (h - 1) == 0, "rounding")
+        require(comb(h, scale - 1) > (q if power == 1 else q**2), "circuit count")
+        require(comb(2*c, c - 1) > q**(power + 1) > comb(2*c - 2, c - 2), "block count")
+    require(comb(1024, 127) > q**2, "smaller quotient for d >= 4")
+    require(comb(1024, 255) > q**3 and comb(2048, 255) > q**4, "smaller blocks")
+    return tuple(rows)
+
+
 def verify() -> None:
     q = 2**30
     low = q**6
@@ -83,6 +124,8 @@ def verify() -> None:
     require(ceilings[:4] == (486539265, 780140545, 914358273, 994050049), "failure counts")
     require(ceilings[4:] == (511705089, 754974721, 981467137), "alternative quotients")
     require(Fraction(ceilings[2] - 1, q) == Fraction(109, 128), "inclusive eighth-rate radius")
+    for row in line_list_quotients():
+        print("Line/list (d, h, j, b, bits, errors, exponent)", row)
     print("Padded MCA failure counts", ceilings)
     print("Normalized analytic coefficient bound", envelope())
     print("Unconditional upper bound on exceptional primes", int(bad))
