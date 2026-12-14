@@ -64,7 +64,8 @@ import re
 DECL_KINDS = (
     "theorem", "lemma", "def", "abbrev", "alias", "structure",
     "inductive", "coinductive", "instance", "class", "class inductive",
-    "opaque", "axiom",
+    "opaque", "axiom", "initialize", "builtin_initialize", "simproc",
+    "syntax", "elab", "macro",
 )
 
 # Match a declaration opener, optionally preceded by attributes / modifiers.
@@ -101,9 +102,10 @@ DECL_RE = re.compile(
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
          |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
         (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
-                 |coinductive|instance|class|opaque|axiom)
+                 |coinductive|instance|class|opaque|axiom|builtin_initialize
+                 |initialize|simproc|syntax|elab|macro)
         (?![A-Za-z0-9_'!?])
-        (?:\s+(?P<name>"""
+        (?:(?:\s+|(?=«))(?P<name>"""
     + DECL_NAME_RE
     + r"""))?
         (?P<tail>.*)$
@@ -149,6 +151,7 @@ WRAPPED_NAME_KINDS = {
     "coinductive",
     "theorem", "lemma", "def", "abbrev", "alias", "structure", "inductive",
     "class", "class inductive", "instance", "opaque", "axiom",
+    "initialize", "builtin_initialize", "simproc",
 }
 
 # Scope names are Lean names like declaration names: a component may be
@@ -159,7 +162,7 @@ WRAPPED_NAME_KINDS = {
 # The shared lexer removes line and block comments before matching.
 _SCOPE_TAIL_RE = r"\s*$"
 NAMESPACE_RE = re.compile(
-    r"^\s*namespace\s+(" + DECL_NAME_RE + r")" + _SCOPE_TAIL_RE
+    r"^\s*namespace(?:\s+|(?=«))(" + DECL_NAME_RE + r")" + _SCOPE_TAIL_RE
 )
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`. `private` negates an enclosing public section
@@ -167,10 +170,10 @@ NAMESPACE_RE = re.compile(
 # without it the opener was untracked and its `end` popped the namespace.
 SECTION_RE = re.compile(
     r"^\s*(?:" + _ATTRIBUTE_RE + r"\s*)*(?:private\s+|public\s+|meta\s+|noncomputable\s+)*"
-    r"section(?:\s+(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
+    r"section(?:(?:\s+|(?=«))(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
 )
 END_RE = re.compile(
-    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
+    r"^\s*end(?:(?:\s+|(?=«))(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
 )
 
 
@@ -543,7 +546,22 @@ def parse_file(path: Path) -> list[dict]:
             kind = " ".join(m_decl.group("kind").split())
             name = m_decl.group("name")
             tail = m_decl.group("tail").strip()
+            if kind in {"initialize", "builtin_initialize"} and name is not None \
+                    and not tail.startswith(":"):
+                pending_doc = ""
+                continue
+            if kind == "simproc" and name is not None \
+                    and not tail.startswith(("(", ":=")):
+                pending_doc = ""
+                continue
             tail_for_sig: str | None = None
+            if kind in {"syntax", "elab", "macro"}:
+                named = re.match(
+                    r"\(\s*name\s*:=\s*(" + DECL_NAME_RE + r")\s*\)", tail)
+                if named is None:
+                    pending_doc = ""
+                    continue
+                name = named.group(1)
             if name is None and kind == "instance" and (
                 tail == "(" or re.match(r"\(\s*priority\b", tail)
             ):
@@ -643,7 +661,14 @@ def parse_file(path: Path) -> list[dict]:
             # Non-blank, non-comment line that's not a decl drops pending doc.
             # (Real-world: a doc-comment immediately preceding the decl pairs;
             # intervening blank lines are OK, but other content breaks the link.)
-            if not raw.lstrip().startswith(("open ", "set_option", "variable")):
+            if not raw.lstrip().startswith(
+                    ("open ", "set_option", "variable", "include ", "omit ")) \
+                    and not re.fullmatch(
+                        r"\s*(?:private|public|protected|noncomputable|meta|"
+                        r"partial|local|scoped|unsafe|nonrec)"
+                        r"(?:\s+(?:private|public|protected|noncomputable|meta|"
+                        r"partial|local|scoped|unsafe|nonrec))*\s*",
+                        scope):
                 pending_doc = ""
 
     return decls
