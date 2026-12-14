@@ -826,6 +826,16 @@ def lint(path, fix=False):
 if __name__ == "__main__":
     fix = "--fix" in sys.argv
     argv = [arg for arg in sys.argv[1:] if arg != "--fix"]
+    unknown = [arg for arg in argv if arg.startswith("--")]
+    if unknown:
+        # --fix is the only option; an unknown one (a mistyped --fixx,
+        # or --help) was treated as a filename, so the run crashed
+        # linting a path that does not exist (exit 3, the crash code)
+        # instead of refusing the argument. Refuse it up front.
+        print(f"lint-style.py: unknown argument(s): {' '.join(unknown)}",
+              file=sys.stderr)
+        print("Usage: lint-style.py [--fix] <file.lean>...", file=sys.stderr)
+        exit(2)
     if not argv:
         # The wrappers pipe the selected files through xargs, which runs
         # this once even for an empty selection; exiting 0 there linted
