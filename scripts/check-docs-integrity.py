@@ -501,10 +501,28 @@ SETEXT_RE = re.compile(r"^ {0,3}(=+|-+)[ \t]*$")
 # different attribute) from counting, and the lookahead after `<a` keeps
 # `<abbr name=...>` / `<article name=...>` (different elements whose tag
 # name merely starts with `a`) from counting as named anchors.
-HTML_ANCHOR_RE = re.compile(
-    r"""<[^>]+?(?<![-\w])id\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))"""
-    r"""|<a(?=[\s/>])[^>]*?(?<![-\w])name\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))""",
-    re.IGNORECASE)
+HTML_TAG_WITH_ATTRS_RE = re.compile(
+    r"<([A-Za-z][^\s/>]*)((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>")
+HTML_ATTRIBUTE_RE = re.compile(
+    r"""([^\s/>=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?""")
+
+
+def html_anchors(text: str) -> set[str]:
+    anchors: set[str] = set()
+    for tag, attributes in HTML_TAG_WITH_ATTRS_RE.findall(text):
+        seen: set[str] = set()
+        for match in HTML_ATTRIBUTE_RE.finditer(attributes):
+            name = match[1].lower()
+            if name in seen:
+                continue
+            seen.add(name)
+            if name != "id" and not (name == "name" and tag.lower() == "a"):
+                continue
+            value = next((group for group in match.groups()[1:]
+                          if group is not None), "")
+            if value:
+                anchors.add(value)
+    return anchors
 
 
 def heading_slug(text: str) -> str:
@@ -537,8 +555,7 @@ def markdown_anchors(path: Path) -> set[str]:
         text = visible_markdown(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return set()
-    anchors = {next(group for group in match if group)
-               for match in HTML_ANCHOR_RE.findall(text)}
+    anchors = html_anchors(text)
     seen: dict[str, int] = {}
     lines = [quote_body(line) for line in text.splitlines()]
 
