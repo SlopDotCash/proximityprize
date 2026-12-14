@@ -321,8 +321,12 @@ Here r must be the actual triple of the assigned factor. The second direction on
 needs to bound a proper section of that factor. The two Hilbert differences of [the
 Hilbert difference bounds](mca-hilbert-cuts.md) §2 apply because coprimality bounds
 the overlap by the doubly shifted space. Each nonempty reduced affine component has
-dimension three. This use of the section does not require it to fit the base
-embedding.
+dimension three. To see why an oversized section causes no loss here, write E for
+the base triple enlarged by two index units. At large dilation b use the
+entire space with caps bE. The kernel contains the images of both shifts
+bE−r and bE−U. If fB=QC for the section Q, then C=fT by coprimality.
+Since C fits bE−U and r is exact, T fits bE−U−r. This is the required
+upper bound on the overlap even when U exceeds E.
 
 Apply [the quarter-rate minor](mca-quarter-minor.md) §3 and [the higher variation
 argument](mca-higher-variation.md) §§1–2 to that individual equation. On each

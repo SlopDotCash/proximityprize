@@ -57,8 +57,8 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | 1/8 | 751,506,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 859,957,825 | 1,000,341,505 | 1,000,341,505 |
 
-The [shared degree charge](mca-shared-price.md) adds 1,270,000 safe
-errors at half rate on every injective grid. The large factors and
+The [shared degree charge](mca-shared-price.md) adds 1,250,500 safe
+errors beyond the revised local spaces at half rate on every injective grid. The large factors and
 the following interpolation round spend disjoint parts of the primary
 degree. For the remaining equation a discriminant estimate controls
 the variance of the root counts. The production implication uses
@@ -70,6 +70,12 @@ the smaller failure bound to more fields. At half rate,
 ceilings for intermediate field orders. An alternative proof using
 [balanced discriminant weights](mca-balanced-discriminant.md)
 gives a weaker first-failure floor of 342,376,625.
+
+The [revised local spaces](mca-universal-chart.md#improving-the-first-failure-floor)
+add 19,500 safe errors to the two-chart bound at half rate. The proof changes the
+cutoffs and the monomial spaces for two interpolation rounds and
+the index-four argument. The arithmetic is executable. The geometric
+argument remains a written proof.
 
 The [two-chart comparison](mca-local-charts.md) adds 111,600 safe
 errors at half rate. The same determinant permits different local
