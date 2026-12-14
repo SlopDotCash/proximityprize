@@ -19,7 +19,7 @@ family generation in mixed_tower_probe.py):
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import os, sys, time
 import numpy as np
 from collections import defaultdict
