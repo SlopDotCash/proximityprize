@@ -1,5 +1,11 @@
 """Product census after the simultaneous active and regular cuts at half rate."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: residual_synthesis.py")
+
+
 from collections import Counter
 from functools import cache
 from itertools import combinations_with_replacement
