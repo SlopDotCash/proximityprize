@@ -685,17 +685,23 @@ def isolated_by_dot_semicolon_check(lines, path):
                 errors += [(ERR_IBY, line_nr, path)]
         if code.strip() in (".", "·"):
             errors += [(ERR_DOT, line_nr, path)]
-        elif code.lstrip().startswith(". "):
+        elif code.lstrip().startswith((". ", ".\t")):
             errors += [(ERR_DOT, line_nr, path)]
             dot = len(code) - len(code.lstrip())
             line = line[:dot] + "·" + line[dot + 1:]
         # Only remove actual spaces before live semicolons. Blanked
         # comments must not make a closing slash eligible for removal.
-        spaces = [m.start() for m in re.finditer(" ;", code) if line[m.start()] == " "]
+        spaces = []
+        for match in re.finditer(r"[ \t]+;", code):
+            start = match.end() - 1
+            while start > match.start() and line[start - 1] in " \t":
+                start -= 1
+            if start < match.end() - 1:
+                spaces.append((start, match.end() - 1))
         if spaces:
             errors += [(ERR_SEM, line_nr, path)]
-            for space in reversed(spaces):
-                line = line[:space] + line[space + 1:]
+            for start, end in reversed(spaces):
+                line = line[:start] + line[end:]
         if code.lstrip().startswith(":"):
             errors += [(ERR_CLN, line_nr, path)]
         newlines.append((line_nr, line))
