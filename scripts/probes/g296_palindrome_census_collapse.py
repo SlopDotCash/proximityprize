@@ -16,7 +16,7 @@ import argparse
 import sys
 from itertools import combinations
 
-argparse.ArgumentParser(description=__doc__).parse_args()
+argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 def subgroup(p, n):
     # order-n multiplicative subgroup of F_p^*, requires n | p-1
