@@ -33,6 +33,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from urllib.parse import urlsplit
 
 CANONICAL_REMOTE = "Verified-zkEVM/ArkLib"
 GENERATED = "docs/kb/_generated/"
@@ -216,13 +217,51 @@ def stale_references(base: str) -> list[tuple[str, str, str]]:
     return found
 
 
+def is_canonical_remote(url: str) -> bool:
+    """Whether a remote URL names the canonical repository itself.
+
+    A substring test is not enough: ``https://evil.example/Verified-zkEVM/ArkLib``
+    and ``https://github.com/Verified-zkEVM/ArkLib.evil`` both contain the
+    canonical ``owner/repo`` text without pointing at it, so a fork (or any
+    other host) wearing that path would skip the stale-base warning. Compare
+    the host and the whole path instead. GitHub owner and repository names
+    are case-insensitive, and the ``.git`` suffix and a trailing slash are
+    optional spellings of the same repository.
+    """
+    url = url.strip()
+    if "://" in url:
+        try:
+            parts = urlsplit(url)
+            hostname = parts.hostname
+        except ValueError:
+            return False
+        if parts.scheme.lower() not in ("https", "http", "git", "ssh"):
+            return False
+        if (hostname or "").lower() != "github.com":
+            return False
+        if parts.query or parts.fragment:
+            return False
+        path = parts.path
+    else:
+        # The scp-like spelling git accepts for SSH remotes:
+        # ``git@github.com:Verified-zkEVM/ArkLib.git``.
+        match = re.fullmatch(r"(?:[^@/]+@)?github\.com:(.+)", url, re.IGNORECASE)
+        if match is None:
+            return False
+        path = match.group(1)
+    path = path.strip("/")
+    if path.lower().endswith(".git"):
+        path = path[: -len(".git")].rstrip("/")
+    return path.lower() == CANONICAL_REMOTE.lower()
+
+
 def check_base(base: str) -> list[str]:
     warnings = []
     if git("rev-parse", "--verify", "-q", base, check=False).returncode != 0:
         raise SystemExit(f"The base {base!r} does not exist. Fetch it first.")
     remote = base.split("/", 1)[0]
     url = git("remote", "get-url", remote, check=False).stdout.strip()
-    if url and CANONICAL_REMOTE not in url:
+    if url and not is_canonical_remote(url):
         warnings.append(f"The remote {remote!r} is {url}, not {CANONICAL_REMOTE}. A fork can "
                         "have an old main branch. Fetch the canonical base and use it.")
     if merge_in_progress():
