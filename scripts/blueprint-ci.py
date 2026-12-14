@@ -80,9 +80,13 @@ def wait_for_job(name, fetch=fetch_run_jobs, timeout=2700, interval=15, sleep=ti
             # permanent, so it propagates instead of polling to the timeout.
             print(f"Could not read the run's jobs yet: {error}", file=sys.stderr)
             jobs = []
-        for job in jobs:
-            if job.get("name") == name and job.get("status") == "completed":
+        matching = [job for job in jobs if job.get("name") == name]
+        for job in matching:
+            if job.get("status") == "completed" \
+                    and (job.get("conclusion") or "") != "success":
                 return job.get("conclusion") or ""
+        if matching and all(job.get("status") == "completed" for job in matching):
+            return "success"
         remaining = deadline - clock()
         if remaining <= 0:
             return ""
