@@ -65,7 +65,16 @@ DOC_WORD_RE = re.compile(r"[^\W\d_][\w-]+")
 
 
 def _doc_words(doc: str) -> set[str]:
-    return {w.lower() for w in DOC_WORD_RE.findall(doc) if len(w) >= 4}
+    expanded = re.sub(
+        r"(\w)['\u2019](ll|ve|re|d|m)\b",
+        lambda match: match.group(1) + " " + {
+            "ll": "will", "ve": "have", "re": "are",
+            "d": "would", "m": "am",
+        }[match.group(2).lower()],
+        doc,
+        flags=re.IGNORECASE,
+    )
+    return {w.lower() for w in DOC_WORD_RE.findall(expanded) if len(w) >= 4}
 
 
 def _file_link(fpath: str, line: object) -> str:
