@@ -450,6 +450,7 @@ import ArkLib.Extensions.ProofSystem.Plonk.Basic
 import ArkLib.Extensions.ProofSystem.RingSwitching.Packing.ProductSumcheck.Table
 import ArkLib.Extensions.ProofSystem.RingSwitching.Packing.TensorPrefix.Table
 import ArkLib.Extensions.ProofSystem.Spartan.Basic
+import ArkLib.Extensions.ProofSystem.Spartan.ResidualEval
 import ArkLib.Extensions.ProofSystem.Stir.Combine
 import ArkLib.Extensions.ProofSystem.Stir.MainThm
 import ArkLib.Extensions.ProofSystem.Stir.ProximityGap

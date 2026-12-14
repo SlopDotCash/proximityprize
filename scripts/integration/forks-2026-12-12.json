@@ -1459,6 +1459,6 @@
         "assessment": "Canonical curve sources and clients match the reviewed branch."
       }
     ],
-    "frame_review": "The stack culminating in c0fbaf2075e includes summand and final-evaluation frames that carry arbitrary public data and an additional unchanged oracle. The later Spartan proof replaces exponential residual evaluation with a second Sum-check."
+    "frame_review": "The stack culminating in c0fbaf2075e includes summand and final-evaluation frames that carry arbitrary public data and an additional unchanged oracle. Port the direct residual check and client to Spartan/ResidualEval alongside the canonical second Sum-check. For fixed indexed matrices and a witness fixed before the first challenge the direct check bounds error by 4ℓ_m/|R| with 3·2^ℓ_n + 2^ℓ_w queries. The canonical bound is (4ℓ_m+2ℓ_n+1)/|R| with four queries."
   }
 }

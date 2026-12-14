@@ -115,10 +115,19 @@ knowledge and joint-distance checks. The Sum-check branches through
 `c0fbaf2075e` include frames that carry unrelated public data and an extra
 oracle unchanged. The downstream [frame module](../../ArkLib/Extensions/ProofSystem/Sumcheck/Frame.lean)
 and [client](../../ArkLib/Tests/ProofSystem/Sumcheck/Frame.lean) adapt these
-operations to the current protocol API. The direct residual evaluator
-has an exponential query count and a smaller soundness term. Spartan's
-batched second Sum-check uses three matrix queries and one witness query. The ledger lists all new tips and the
-exact references of the additional fork.
+operations to the current protocol API.
+
+The [direct Spartan check](../../ArkLib/Extensions/ProofSystem/Spartan/ResidualEval.lean)
+from the same branch evaluates the residual after the first Sum-check.
+For matrix tables fixed by the index and a witness fixed before the first
+challenge, it has soundness error at most `4ℓ_m / |R|`. It reads
+`3 · 2^ℓ_n + 2^ℓ_w` entries. Its [test](../../ArkLib/Tests/ProofSystem/Spartan/ResidualEval.lean)
+checks rejection of a forged transcript, the full 14-query trace and an
+error bound of 8/17. The [canonical verifier](../../ArkLib/ProofSystem/Spartan/Security.lean)
+uses a second Sum-check with three matrix queries and one witness query.
+Its bound is `(4ℓ_m + 2ℓ_n + 1) / |R|`. Both are available so callers
+can choose between fewer queries and a smaller bound. The ledger lists
+all new tips and the exact references of the additional fork.
 
 ## Findings
 
