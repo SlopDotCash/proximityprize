@@ -312,9 +312,9 @@ def line_endings_check(lines, path):
     errors = []
     newlines = []
     for line_nr, line in lines:
-        if "\r\n" in line:
+        if "\r" in line:
             errors += [(ERR_WIN, line_nr, path)]
-            line = line.replace("\r\n", "\n")
+            line = line.replace("\r\n", "\n").replace("\r", "\n")
         if line.endswith(" \n"):
             errors += [(ERR_TWS, line_nr, path)]
             line = line.rstrip() + "\n"
