@@ -560,7 +560,9 @@ def link_destination(raw_target: str) -> str | None:
     # unwrap an angle-bracketed destination: CommonMark's way to write a
     # destination holding spaces or parentheses.
     match = re.fullmatch(
-        r"""(?:<([^<>]*)>|(\S+))(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?""",
+        r"""(?:<((?:[^<>\\]|\\.)*)>|(\S+))"""
+        r"""(?:\s+(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'"""
+        r"""|\((?:[^()\\]|\\.)*\)))?""",
         target,
     )
     if match:
