@@ -120,4 +120,7 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("agreements", type=int, nargs="?", default=A)
-    verify(parser.parse_args().agreements)
+    agreements = parser.parse_args().agreements
+    if not A <= agreements <= N:
+        parser.error(f"agreements must be between {A} and {N}")
+    verify(agreements)
