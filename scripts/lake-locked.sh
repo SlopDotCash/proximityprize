@@ -77,21 +77,26 @@ now_s() { date +%s; }
 
 # Heartbeat age of a lock dir; prints a huge number if unreadable.
 lock_age() {
-  local hb
+  local hb now
   hb="$(cat "$1/heartbeat" 2>/dev/null || true)"
-  if [[ -z "$hb" ]]; then
+  if [[ ! "$hb" =~ ^[0-9]+$ ]]; then
     # mkdir happened but heartbeat not written yet (or holder died mid-setup):
     # fall back to the dir's own mtime so a fresh lock is not insta-stolen.
     hb="$(stat -c %Y "$1" 2>/dev/null || stat -f %m "$1" 2>/dev/null || echo 0)"
   fi
-  echo $(( $(now_s) - hb ))
+  now="$(now_s)"
+  if (( ${#hb} > 12 || hb > now )); then
+    echo $(( STALE + 1 ))
+    return
+  fi
+  echo $(( now - hb ))
 }
 
 # A delayed heartbeat is not evidence that its local owner has exited.
 owner_alive() {
   local owner_pid
   owner_pid="$(awk 'NR == 1 { print $1 }' "$1/owner" 2>/dev/null || true)"
-  [[ "$owner_pid" =~ ^[0-9]+$ ]] && (( owner_pid > 0 )) && kill -0 "$owner_pid" 2>/dev/null
+  [[ "$owner_pid" =~ ^[0-9]+$ ]] && (( ${#owner_pid} <= 10 && 10#$owner_pid > 0 )) && kill -0 "$owner_pid" 2>/dev/null
 }
 
 # Steal claims held by this process, removed by release_all if it is

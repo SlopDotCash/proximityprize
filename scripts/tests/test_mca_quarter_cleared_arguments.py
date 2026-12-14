@@ -29,6 +29,22 @@ class ProbeMcaQuarterClearedArguments(unittest.TestCase):
                 result = self.assert_refused(*args)
                 self.assertEqual(result.stdout, '')
 
+    def test_abbreviated_help_refused(self):
+        # --h/--he/--hel must not be silently accepted as --help
+        # (argparse's default allow_abbrev=True).
+        for flag in ("--h", "--he", "--hel"):
+            with self.subTest(flag=flag):
+                result = self.assert_refused(flag)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, '')
+
+    def test_help_still_works(self):
+        for flag in ("--help", "-h"):
+            with self.subTest(flag=flag):
+                result = self.run_probe(flag)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("usage:", result.stdout)
+
     def test_valid_run_still_works(self):
         result = self.run_probe()
         self.assertEqual(result.returncode, 0, result.stderr)

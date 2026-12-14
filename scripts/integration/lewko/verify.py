@@ -6,9 +6,12 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "scripts"))
+import lean_lexer
 SOURCE = "https://github.com/mrklwk/szemeredi-trotter-lean"
 REVISION = "844228bc6c042e59373888d1b69f4e215d1c00e4"
 FRONTIER = "ArkLib.Research.ProximityGap.Frontier"
@@ -55,14 +58,22 @@ def mathcollab_imports(text):
     MathCollab.B`, possibly continuing on following lines); capturing only
     the first name dropped the rest from the compile order, so the verifier
     then failed on a missing olean for a legitimately imported module.
+    Import-shaped text inside a comment or string literal names no
+    dependency, so a header counts only where the shared lexer
+    reads live code; the list itself is scanned in the original
+    text, where comment lines do not end it.
     """
+    readings, exhausted = lean_lexer.explore(text)
+    live = None if exhausted else lean_lexer.live_mask(readings)
     found = []
     for header in IMPORT_RE.finditer(text):
+        if live is not None and not live[header.start()]:
+            continue
         cursor = header.end()
-        if "\n" in header.group(0) and text[cursor:cursor + 1] == "\n":
+        if "\n" in header.group(0) and text[cursor:].startswith(("\n", "\r\n")):
             continue  # blank line: the import continuation already ended
         while cursor < len(text):
-            while cursor < len(text) and text[cursor] in " \t":
+            while cursor < len(text) and text[cursor] in " \t\r":
                 cursor += 1
             if cursor < len(text) and text[cursor] == "\n":
                 # Continuation line: blank lines and command keywords end

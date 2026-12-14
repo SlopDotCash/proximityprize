@@ -26,6 +26,9 @@ from itertools import combinations
 from math import comb
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import lean_lexer  # noqa: E402
+
 HEADS = {
     768: "68a9cdeb72795002b39968f0247c51170da4edac",
     769: "5076f4f44b0f2b5243ec4e39eeef26d7ead61bd3",
@@ -80,10 +83,17 @@ def read_source(repo: Path, pr: int, stem: str) -> str:
     return result.stdout
 
 
+def _live(text: str) -> str:
+    live, exhausted = lean_lexer.live_text(text)
+    if exhausted:
+        raise ValueError("Cannot lex pinned source unambiguously")
+    return live
+
+
 def definition(text: str, name: str) -> str:
     """Extract a single unindented definition in the pinned sources."""
     pattern = rf"^(?:def|abbrev) {re.escape(name)}\b[^\n]*?(?:\s*:=|(?=\n +\|))([^\n]*(?:\n +[^\n]*)*)"
-    match = re.search(pattern, text, re.MULTILINE)
+    match = re.search(pattern, _live(text), re.MULTILINE)
     if not match:
         raise ValueError(f"Missing definition {name}")
     return match[1].strip()
@@ -91,6 +101,7 @@ def definition(text: str, name: str) -> str:
 
 def parse_table(text: str, kind: str) -> tuple[list[Tile], int]:
     """The Np table uses only its m=1 branch. Ng has no layer condition."""
+    text = _live(text)
     name = f"p30R3{kind}Tiles"
     table = re.search(
         rf"^def {name} : List \w+ := \[\n(.*?)^\]", text, re.MULTILINE | re.DOTALL
@@ -190,6 +201,7 @@ def mixed_volume(*caps: Cap) -> int:
 
 def lift_scale(text: str) -> int:
     """Read the main and both singular lifts, rejecting a mismatched scale."""
+    text = _live(text)
     scales = []
     for name in ("g230BvpOutCost", "pureSingCostGen"):
         block = re.search(rf"^def {name}\b.*?(?=^\S|\Z)", text, re.MULTILINE | re.DOTALL)
@@ -298,6 +310,27 @@ def required_shapes(max_b: list[int], persistent: dict[int, int]) -> list[Cap]:
     ]
 
 
+def persistent_thresholds(body: str) -> dict[int, int]:
+    body = re.sub(r"--[^\n]*", "", body)
+    thresholds: dict[int, int] = {}
+    wildcard = False
+    pos = 0
+    for match in re.finditer(r"\|\s*(\d+|_)\s*=>\s*(\d+)", body):
+        if body[pos:match.start()].strip() or wildcard:
+            raise ValueError("Unsupported persistent shape thresholds")
+        if match[1] == "_":
+            wildcard = True
+        else:
+            key = int(match[1])
+            if key in thresholds:
+                raise ValueError("Unsupported persistent shape thresholds")
+            thresholds[key] = int(match[2])
+        pos = match.end()
+    if body[pos:].strip() or not thresholds:
+        raise ValueError("Unsupported persistent shape thresholds")
+    return thresholds
+
+
 def replay(repo: Path, pr: int) -> dict:
     source = read_source(repo, pr, "Subcase2bAncillaryDefsD")
     primary = read_source(repo, pr, "PrimaryRow4_24000_6976")
@@ -312,9 +345,7 @@ def replay(repo: Path, pr: int) -> dict:
     persistent = definition(
         read_source(repo, pr, "Subcase2bPers24BDefs"), "maxPersistentB24B"
     )
-    thresholds = {
-        int(k): int(v) for k, v in re.findall(r"\| (\d+) => (\d+)", persistent)
-    }
+    thresholds = persistent_thresholds(persistent)
     max_b = json.loads(definition(source, "p8k30MaxBList"))
     wide = pr in (787, 789, 795)
     if len(max_b) != (15 if wide else 14) or set(thresholds) != set(range(3, 11)):
