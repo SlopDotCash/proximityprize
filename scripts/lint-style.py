@@ -390,7 +390,7 @@ def nonterminal_simp_check(lines, path):
 def long_lines_check(lines, path):
     errors = []
     for line_nr, line in lines:
-        if "http" in line or "#align" in line:
+        if "http://" in line or "https://" in line or "#align" in line:
             continue
         if len(line) > 101:
             errors += [(ERR_LIN, line_nr, path)]
