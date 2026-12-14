@@ -1,5 +1,17 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-13 · A wider cap need not help both signed comparisons
+
+At 729,550,000 agreements the direct signed comparison for index
+three, degree 14 with caps (4000,100000000,5440,2720,720) and the
+standard offset from [the reservation argument](mca-reserved-degree.md)
+has minimum normalized floor −94,875. Raising the index cap to 2960
+gives 691,280. At index four the same enlargement fails with the
+unadjusted slope. The successful comparison there keeps 2720 and
+subtracts two from the slope. At index six the proof uses two
+height intervals. A negative test concerns a chosen section and
+slope, leaving the MCA statement open at smaller agreement counts.
+
 ## 2026-12-13 · Choosing a subset of the hits need not allow a lift
 
 The earlier characteristic obstruction allowed some extra hits, so a
