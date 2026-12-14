@@ -64,7 +64,7 @@ import re
 DECL_KINDS = (
     "theorem", "lemma", "def", "abbrev", "alias", "structure",
     "inductive", "coinductive", "instance", "class", "class inductive",
-    "opaque", "axiom",
+    "opaque", "axiom", "initialize", "builtin_initialize", "simproc",
 )
 
 # Match a declaration opener, optionally preceded by attributes / modifiers.
@@ -101,7 +101,8 @@ DECL_RE = re.compile(
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
          |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
         (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
-                 |coinductive|instance|class|opaque|axiom)
+                 |coinductive|instance|class|opaque|axiom|builtin_initialize
+                 |initialize|simproc)
         (?![A-Za-z0-9_'!?])
         (?:(?:\s+|(?=«))(?P<name>"""
     + DECL_NAME_RE
@@ -149,6 +150,7 @@ WRAPPED_NAME_KINDS = {
     "coinductive",
     "theorem", "lemma", "def", "abbrev", "alias", "structure", "inductive",
     "class", "class inductive", "instance", "opaque", "axiom",
+    "initialize", "builtin_initialize", "simproc",
 }
 
 # Scope names are Lean names like declaration names: a component may be
@@ -543,6 +545,14 @@ def parse_file(path: Path) -> list[dict]:
             kind = " ".join(m_decl.group("kind").split())
             name = m_decl.group("name")
             tail = m_decl.group("tail").strip()
+            if kind in {"initialize", "builtin_initialize"} and name is not None \
+                    and not tail.startswith(":"):
+                pending_doc = ""
+                continue
+            if kind == "simproc" and name is not None \
+                    and not tail.startswith(("(", ":=")):
+                pending_doc = ""
+                continue
             tail_for_sig: str | None = None
             if name is None and kind == "instance" and (
                 tail == "(" or re.match(r"\(\s*priority\b", tail)
