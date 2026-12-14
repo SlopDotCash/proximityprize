@@ -468,7 +468,7 @@ def run_setting(n, k, q, a_list, interior_as, rng, cfg):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--stage', choices=['n8', 'n16', 'all'], default='all')
     ap.add_argument('--q16', type=int, default=None,
                     help='prime for the n16 stage (default 65537 = Fermat; use generic '
