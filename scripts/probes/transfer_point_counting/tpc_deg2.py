@@ -78,6 +78,8 @@ if __name__ == "__main__":
         ps = [int(x) for x in sys.argv[2:]]
     except ValueError:
         sys.exit("usage: tpc_deg2.py N [P...]")
+    if N < 2 or N & (N - 1):
+        sys.exit("usage: tpc_deg2.py N [P...]")
     r, ex = char0(N)
     print(f"N={N} char 0: {r}; nontoric examples (exponent pairs): {ex}")
     for p in ps:
