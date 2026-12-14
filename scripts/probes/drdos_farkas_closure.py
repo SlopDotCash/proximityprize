@@ -668,7 +668,7 @@ def format_lean_cert(c) -> str:
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--emit-lean", type=str, default=None)
     ap.add_argument("--emit-json", type=str, default=None)
     args = ap.parse_args()
