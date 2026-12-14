@@ -546,7 +546,8 @@ def census(root: Path) -> list[dict]:
         dirnames.sort(
             key=lambda name: (Path(directory, name).is_symlink(), name))
         files.extend(Path(directory) / name for name in filenames
-                     if name.endswith(".lean"))
+                     if name.endswith(".lean")
+                     and (Path(directory) / name).is_file())
     for f in sorted(files):
         text = f.read_text(encoding="utf-8", errors="replace")
         mask = strip_comments_map(text)
