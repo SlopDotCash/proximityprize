@@ -178,7 +178,7 @@ def audit(root: Path = ROOT, limit: int = 50) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--output", type=Path, help="Write the bounded JSON report to this path.")
     parser.add_argument("--limit", type=int, default=50, help="Maximum reported names/failures (default: 50).")
     args = parser.parse_args()
