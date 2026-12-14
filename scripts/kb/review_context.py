@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import re
 from pathlib import Path, PurePosixPath
@@ -37,7 +38,11 @@ def parse_csv_items(raw_items: list[str]) -> list[str]:
 
     items: list[str] = []
     for raw in raw_items:
-        items.extend(part.strip() for part in raw.split(",") if part.strip())
+        try:
+            parts = next(csv.reader([raw], skipinitialspace=True, strict=True))
+        except (csv.Error, StopIteration):
+            parts = raw.split(",")
+        items.extend(part.strip() for part in parts if part.strip())
     return items
 
 
@@ -59,7 +64,10 @@ def normalize_repo_path(raw_path: str) -> str | None:
     # (`Foo%20Bar.lean`); decode after stripping the suffixes above
     # so an encoded `#`/`:` in a filename survives, and before the
     # `..` check so an encoded escape is still rejected.
-    raw_path = unquote(raw_path)
+    raw_path = "/".join(
+        unquote(segment).replace("/", "%2F").replace("\\", "%5C")
+        for segment in raw_path.replace("\\", "/").split("/")
+    )
     path = Path(raw_path)
     if path.is_absolute():
         try:
