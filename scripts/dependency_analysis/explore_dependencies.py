@@ -20,6 +20,11 @@ def load_dependencies(json_file: str):
     every mode below indexes nodes/edges and their id/type/source/target
     fields directly, so a malformed graph otherwise crashed with a
     KeyError/TypeError traceback instead of a clean error.
+
+    Quoted spellings of one module (`«ArkLib».Foo`, `ArkLib.«Foo»`)
+    are canonicalised the way the generator canonicalises its graph
+    nodes, so a lookup by either spelling finds the module and
+    duplicate spellings merge into one node.
     """
     with open(json_file, 'r', encoding='utf-8') as f:
         data = json.load(f)
@@ -39,7 +44,15 @@ def load_dependencies(json_file: str):
         # a duplicated id listed the module twice in the category view
         # with an inflated count.
         raise ValueError(f"malformed dependency graph: {json_file!r}")
-    return data
+    nodes = {}
+    for node in data['nodes']:
+        canonical = canonical_module_name(node['id'])
+        nodes.setdefault(canonical,
+                         {'id': canonical, 'type': node['type']})
+    edges = [{'source': canonical_module_name(edge['source']),
+              'target': canonical_module_name(edge['target'])}
+             for edge in data['edges']]
+    return {'nodes': list(nodes.values()), 'edges': edges}
 
 def normalize_module_name(name: str) -> str:
     """Prefix short names with ArkLib., keeping the root module as-is.
