@@ -48,7 +48,13 @@ from [#1826](https://github.com/Verified-zkEVM/ArkLib/pull/1826) track the
 candidate list through commitment, sampling and folding. A protocol-level
 application still has to connect the stages and discharge their local
 assumptions. The [stage tests](../../ArkLib/Tests/ProofSystem/Whir/Security.lean)
-exercise the stage interfaces. The upstream
+exercise the stage interfaces. [#1828](https://github.com/Verified-zkEVM/ArkLib/pull/1828)
+extends the argument to positions, replies, reads, the batching seed and the
+closing checks. The [stage clients](../../ArkLib/Tests/ProofSystem/Whir/SecurityStages.lean)
+exercise these features under their stated bounds on candidate lists and
+the zero-evasion and compatibility assumptions for batching.
+
+The upstream
 [Choreo syntax](../../ArkLib/Interactive/Choreo/Notation.lean) at
 `b76e4cad78` includes prover sampling and state updates from
 [#1822](https://github.com/Verified-zkEVM/ArkLib/pull/1822).
@@ -61,6 +67,18 @@ The generator-batching knowledge proof from
 [canonical Batching.Knowledge](../../ArkLib/ProofSystem/Batching/Knowledge.lean).
 Its [test over the field of seven elements](../../ArkLib/Tests/ProofSystem/Batching/Knowledge.lean)
 imports that module directly.
+
+The [private prover notation](../../ArkLib/Extensions/Interactive/Choreo/ProverNotation.lean)
+adapts [#1827](https://github.com/Verified-zkEVM/ArkLib/pull/1827) at
+`31763d5e7f6da2009b956257b892c2ec60b01af6`. Use
+`open scoped Interactive.Choreo.ProverNotation` and start the block with
+`prover_protocol` for stacked `prover runs` and standalone `prover updates witness`.
+Its line grammar is separate from the canonical `protocol` grammar, which still
+accepts `prover samples`. The
+[acceptance tests](../../ArkLib/Tests/Interactive/Choreo/NotationProver.lean)
+use both scopes together and compare single-run sends with `sendFirst` and
+`sendDecoded`. Retire this parallel parser once the canonical pin provides the
+new syntax and its callers have migrated.
 
 The canonical [relative fold](https://github.com/Verified-zkEVM/ArkLib/pull/1815)
 and the downstream [free persistence threshold](https://github.com/Verified-zkEVM/ArkLib/pull/1818)

@@ -125,6 +125,7 @@ import ArkLib.Extensions.Interaction.Oracle.Security.StateRestorationRandomized
 import ArkLib.Extensions.Interaction.Oracle.Security.StateRestorationRandomizedKnowledge
 import ArkLib.Extensions.Interactive.Choreo.BadEventExtraction
 import ArkLib.Extensions.Interactive.Choreo.CountdownKnowledge
+import ArkLib.Extensions.Interactive.Choreo.ProverNotation
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Codec
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Compiler
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Completeness
@@ -481,9 +482,13 @@ import ArkLib.Extensions.ProofSystem.Whir.FoldingRound.Scalar
 import ArkLib.Extensions.ProofSystem.Whir.OutOfDomainSample
 import ArkLib.Extensions.ProofSystem.Whir.PositionSampler
 import ArkLib.Extensions.ProofSystem.Whir.Security
+import ArkLib.Extensions.ProofSystem.Whir.Security.Batch
 import ArkLib.Extensions.ProofSystem.Whir.Security.Candidates
 import ArkLib.Extensions.ProofSystem.Whir.Security.Commit
+import ArkLib.Extensions.ProofSystem.Whir.Security.Final
 import ArkLib.Extensions.ProofSystem.Whir.Security.Fold
+import ArkLib.Extensions.ProofSystem.Whir.Security.Positions
+import ArkLib.Extensions.ProofSystem.Whir.Security.Read
 import ArkLib.Extensions.ProofSystem.Whir.Security.Sample
 import ArkLib.Extensions.ProofSystem.Whir.Spec.SingleRound.Folding
 import ArkLib.Extensions.ProofSystem.Whir.Spec.WeightDegree

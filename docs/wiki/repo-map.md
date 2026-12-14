@@ -170,6 +170,10 @@ research umbrella. Use the shared build wrapper described in
 
 ## Navigation Notes
 
+- The [dependency explorer](../../scripts/dependency_analysis/README.md)
+  accepts `info MODULE`, `category NAME`, `path FROM TO`, `top [COUNT]` and `quit`.
+  Extra words make a command invalid. For example, `quit now` leaves the session open.
+
 - `ProofSystem/Spartan/` keeps its polynomial mathematics independent of both interaction layers.
   `Algebra/Layout.lean` embeds arbitrary R1CS sizes and recovers witnesses by restriction;
   `Context.lean` owns the retained public records. `Algebra/Identities.lean` defines the virtual
