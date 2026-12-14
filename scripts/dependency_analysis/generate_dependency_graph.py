@@ -78,6 +78,20 @@ def find_lean_files(root_dir: str) -> List[str]:
                 lean_files.append(os.path.join(root, file))
     return sorted(lean_files)
 
+_NUMBER_BEFORE_RE = re.compile(
+    r"(?:0[xX][0-9A-Fa-f_]*|0[bB][01_]*|0[oO][0-7_]*"
+    r"|[0-9][0-9_]*(?:\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?)$")
+
+
+def _number_before(text: str, i: int) -> bool:
+    match = _NUMBER_BEFORE_RE.search(text, max(0, i - 128), i)
+    if match is None:
+        return False
+    start = match.start()
+    return start == 0 or not (text[start - 1].isalnum()
+                              or text[start - 1] in "_'.\u00ab")
+
+
 def strip_lean_comments(text: str) -> str:
     """Replace Lean comments with spaces, keeping offsets and newlines stable.
 
@@ -125,7 +139,8 @@ def strip_lean_comments(text: str) -> str:
                     i += 1
             hide(start, i)
         elif text[i] == "'" and (i == 0 or not (text[i - 1].isalnum()
-                                                 or text[i - 1] in "_'")):
+                                                 or text[i - 1] in "_'")
+                                     or _number_before(text, i)):
             # A char literal ('"', '-', '\\n'): its contents are not a
             # string opener or comment marker. A prime ending an
             # identifier (foo') fails the lookbehind and falls through.
@@ -141,7 +156,8 @@ def strip_lean_comments(text: str) -> str:
                     break
                 else:
                     i += 1
-        elif text[i] == "r" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'")):
+        elif text[i] == "r" and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'")
+                                     or _number_before(text, i)):
             raw = re.match(r'r(#+)?"', text[i:])
             if raw:
                 hashes = raw.group(1) or ""
