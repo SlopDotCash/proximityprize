@@ -28,6 +28,7 @@ import argparse
 import json
 import math
 import re
+import unicodedata
 from collections import Counter, defaultdict
 from urllib.parse import quote
 from pathlib import Path
@@ -65,7 +66,8 @@ DOC_WORD_RE = re.compile(r"[^\W\d_][\w-]+")
 
 
 def _doc_words(doc: str) -> set[str]:
-    return {w.lower() for w in DOC_WORD_RE.findall(doc) if len(w) >= 4}
+    normalized = unicodedata.normalize("NFC", doc).casefold()
+    return {w for w in DOC_WORD_RE.findall(normalized) if len(w) >= 4}
 
 
 def _file_link(fpath: str, line: object) -> str:
