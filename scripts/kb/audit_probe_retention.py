@@ -31,7 +31,7 @@ def is_evidence_path(path: str) -> bool:
     return path == EVIDENCE_ROOTS[2] or path.startswith(EVIDENCE_ROOTS[:2])
 
 
-_TOKEN_CHAR = r"[^\s\\'\"()\[\]{}<>|`]"
+_TOKEN_CHAR = r"[^\s'\"()\[\]{}<>|`]"
 _TOKEN = re.compile(_TOKEN_CHAR + "+")
 
 
@@ -79,6 +79,7 @@ def reference_targets(text: str, by_name: dict[str, list[str]], *,
         # punctuation is still found. Keep each path intact to avoid
         # counting its basename again as a bare mention.
         variants = {token, token.rstrip('.-,;:!?')}
+        variants |= {v.replace('\\', '/') for v in list(variants)}
         # A GitHub-style mention may carry a query string
         # (`a/foo.py?plain=1#L7`), and a relative mention may climb
         # with `../` (`../probes/a/foo.py` from a sibling directory):
