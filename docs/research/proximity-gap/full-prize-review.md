@@ -52,10 +52,19 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 344,191,825 | 520,093,677 | 520,093,638 |
+| 1/2 | 344,347,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,098,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,506,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 859,957,825 | 1,000,341,505 | 1,000,341,505 |
+
+The latest half-rate [mixed graph argument](mca-mixed-graph.md)
+adds 156,000 safe errors. Keeping the fourth derivative in the same
+degree bounds as the lower jets reduces the cost at the largest index.
+The last factor is treated by retaining entire Newton edges and
+counting the labels lost when removing factors of a coefficient.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaMixedGraph.lean)
+checks the resulting numerical bounds from rank and mixed-volume inputs.
+The geometry and the use of those inputs for MCA remain written.
 
 At half rate [reserving three units of derivative index](mca-reserved-degree.md)
 adds 450,000 safe errors on all injective grids. The proof uses

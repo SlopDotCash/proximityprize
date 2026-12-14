@@ -33,10 +33,8 @@ profiles = {
 
 
 @cache
-def costs(W=55, L=15, a=30, b=25, c=50):
+def costs(W=55, L=15, a=30, b=25, c=50, *, m=96, V=130, Fcap=164):
     # infer slope by local direct tuples
-    m = 96
-    V = 130
     S = J = R = S1 = J1 = R1 = 0
     for l in range(L + 1):
         for j in range(1 + min((W - 3 * l) // 2, a - 2 * l, b - l, (c - 3 * l) // 2)):
@@ -70,8 +68,8 @@ def costs(W=55, L=15, a=30, b=25, c=50):
                             ),
                         )
                     )
-                for t in range(x, min(V, 164 - x) + 1):
-                    g = 2 * ((164 - t) // 2) - x
+                for t in range(x, min(V, Fcap - x) + 1):
+                    g = 2 * ((Fcap - t) // 2) - x
                     if g < 0:
                         continue
                     r = max(0, m - t + x - G[min(g, e, t - x)])
@@ -84,12 +82,12 @@ def costs(W=55, L=15, a=30, b=25, c=50):
     return (S, J, R), (S1, J1, R1)
 
 
-def debit(tup, corner):
+def debit(tup, corner, marks=A):
     m, H, _, W, L, _ = tup
     h, d, w, l = corner
     loss = 0
     for a in range(1, min(H // h, W // w, L // l) + 1):
-        v = min(H - a * h, (m * A - 1 - a * d * D - (a - 1) * (A - D)) // D)
+        v = min(H - a * h, (m * marks - 1 - a * d * D - (a - 1) * (marks - D)) // D)
         if v < 0:
             break
         P = H - a * h, v, W - a * w, L - a * l
@@ -147,26 +145,28 @@ def block_rank(rows):
     return len(pivots)
 
 
-def check(w, j, a, basis):
-    # In the u=1 basis v=1+W-B+J. In the v=1 basis multiply
-    # by u^(w-N), giving u^(w-i-k-l), u=1-W+B-J.
-    cap = {
-        1: [0, 1, 1, 1],
-        2: [0, 1, 2, 2, 2, 2],
-        3: [0, 2, 2, 3, 3, 3],
-        4: [0, 2, 3, 3, 4, 4],
-        5: [0, 3, 4, 4, 4, 5],
-    }[j][a]
-    assert cap <= j
-    if j <= 2:
-        assert cap <= a
-    if j in (3, 4):
-        assert cap <= 2 * a and 2 * cap <= a + j
-    if j == 5:
-        assert 3 * cap <= a + 10
+def check(w, j, a, basis, cutoff=None):
+    if cutoff is not None:
+        cap = cutoff
+        assert min(a, j) <= cap <= j
+    else:
+        cap = {
+            1: [0, 1, 1, 1],
+            2: [0, 1, 2, 2, 2, 2],
+            3: [0, 2, 2, 3, 3, 3],
+            4: [0, 2, 3, 3, 4, 4],
+            5: [0, 3, 4, 4, 4, 5],
+        }[j][a]
+        assert cap <= j
+        if j <= 2:
+            assert cap <= a
+        if j in (3, 4):
+            assert cap <= 2 * a and 2 * cap <= a + j
+        if j == 5:
+            assert 3 * cap <= a + 10
     cols = [
         (i, k, l)
-        for i, k, l in product(range(w + 1), range(w // 2 + 1), range(2))
+        for i, k, l in product(range(w + 1), range(w // 2 + 1), range(w // 3 + 1))
         if w - a <= i + 2 * k + 3 * l <= w and (i + 2 * k + 3 * l < w or i + k + l >= j)
     ]
     target = [
