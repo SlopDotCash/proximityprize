@@ -1,5 +1,11 @@
 """Weight eleven at 722500000, see eleven-middle.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: eleven_middle.py")
+
+
 import json
 from fractions import Fraction as F
 from math import ceil
