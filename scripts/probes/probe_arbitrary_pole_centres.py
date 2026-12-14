@@ -1,5 +1,10 @@
 """Arithmetic for arbitrary-pole-centres.md. Uses the BLS exclusions in quotient-escape.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_arbitrary_pole_centres.py")
+
 from collections import Counter, defaultdict
 from fractions import Fraction
 from itertools import product
