@@ -7,7 +7,7 @@ Usage: verify_theoremA2.py k"""
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) < 2):
+if __name__ == "__main__" and (len(_sys.argv) != 2):
     _sys.exit("usage: verify_theoremA2.py K")
 
 import sys, random
