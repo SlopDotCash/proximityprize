@@ -56,7 +56,7 @@ convention. It is a route no-go, not a Jacobi covariance estimate and not a priz
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 def cov(W, R, m):
     s = m * sum(w * r for w, r in zip(W, R)) - sum(W) * sum(R)
