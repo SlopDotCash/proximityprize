@@ -859,6 +859,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaClippedVolume
 import ArkLib.Research.ProximityGap.Frontier.McaColonIdeal
 import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
 import ArkLib.Research.ProximityGap.Frontier.McaConstantCover
+import ArkLib.Research.ProximityGap.Frontier.McaDerivativeProducts
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaExactSupports
 import ArkLib.Research.ProximityGap.Frontier.McaFactorQuotient

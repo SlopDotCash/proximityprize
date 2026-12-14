@@ -52,12 +52,20 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 344,347,825 | 520,093,677 | 520,093,638 |
+| 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,098,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,506,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 859,957,825 | 1,000,341,505 | 1,000,341,505 |
 
-The latest half-rate [mixed graph argument](mca-mixed-graph.md)
+At half rate [two products of derivatives](mca-derivative-products.md)
+add 201,061 safe errors on every injective grid. Keeping two products
+of the fourth derivative with partials of the active equation bounds
+its surviving powers. A volume calculation includes the cost of both
+defining equations. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaDerivativeProducts.lean)
+checks the numerical implication given the rank, volume and counting
+inputs. The proof of those inputs remains written.
+
+The preceding half-rate [mixed graph argument](mca-mixed-graph.md)
 adds 156,000 safe errors. Keeping the fourth derivative in the same
 degree bounds as the lower jets reduces the cost at the largest index.
 The last factor is treated by retaining entire Newton edges and
