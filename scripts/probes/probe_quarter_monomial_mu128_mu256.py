@@ -107,7 +107,7 @@ def check_grid(grid, jobs):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--jobs", type=int, default=1)
     parser.add_argument("--grid", type=int, choices=(128, 256))
     args = parser.parse_args()
