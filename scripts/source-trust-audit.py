@@ -325,7 +325,8 @@ def scan_source(path: str, text: str) -> list[Occurrence]:
 
 def git(*args: str) -> str:
     result = subprocess.run(
-        ["git", *args], check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        ["git", *args], check=False, text=True, encoding="utf-8",
+        errors="surrogateescape", stdout=subprocess.PIPE, stderr=subprocess.PIPE
     )
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or f"git {' '.join(args)} failed")
@@ -355,7 +356,8 @@ def tracked_sources(ref: str | None = None) -> list[tuple[str, str]]:
             for path in git_paths("ls-files", "-z", "--", *SOURCE_ROOTS)
             if path.endswith(".lean")
         ]
-        return [(path, Path(path).read_text(encoding="utf-8")) for path in sorted(paths)]
+        return [(path, Path(path).read_text(encoding="utf-8", errors="surrogateescape"))
+                for path in sorted(paths)]
 
     paths = [
         path
@@ -459,6 +461,10 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(errors="surrogateescape")
     args = parse_args()
     if args.json is not None and (
             args.json.suffix.casefold() == ".lean"
