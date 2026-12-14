@@ -10,9 +10,9 @@ import ArkLib.OracleReduction.SimOracleFoldlM
 /-!
 # `LiftContextCoherent` for the single-round Simple sum-check lens (`hPerRound`'s `coh`, issue #13)
 
-`Sumcheck.Spec.SingleRound.perRound_of` (`SingleRoundBridge.lean`, the `G-perRound` keystone)
-reduces the whole multi-round `oracleReduction.toReduction = reduction` bridge to two named per-round
-residuals: the simple-level base bridge `hSimpleBridge`, and the per-round **routing coherence**
+The historical `Sumcheck.Spec.SingleRound.perRound_of` interface in `SingleRoundBridge.lean`
+accepts the simple-level equality `hSimpleBridge` and the following per-round routing coherence
+hypothesis.
 
   `coh : ∀ i, OracleVerifier.LiftContextCoherent (sumcheckOracleLens R n deg D oSpec i)
                 (Simple.oracleReduction R deg D oSpec).verifier`.                              (★)
@@ -41,15 +41,15 @@ We build the per-round `LiftContextCoherent` instance via the generic framework 
 * `hlift` — the output-side routing: the single output oracle is the unchanged input oracle
   (`sumcheckOracleLens.embedOStmt = Function.Embedding.inl`, `hEqOStmt = rfl`), matching the inner
   `Simple.oracleVerifier`'s `embed = .inl`, so `Prod.ext rfl …` collapses by `rfl`;
-* `hfaith` — the genuinely hard per-inner-query **faithfulness**: under the honest outer oracles, the
+* `hfaith` expresses faithfulness for each query. Under the honest outer oracles, the
   lens' virtual-oracle reconstruction `sumcheckOracleLens.simOStmt ⟨(), pt⟩` (a `|D|^(n-1-i)`-fold
   `foldlM` of evaluation queries to the *outer* multivariate polynomial at `sumPoint`) simulates to
   the honest *inner* round-polynomial oracle answer `(roundPoly).eval pt`.
 
 ## What is structural (proven here, unconditionally)
 
-`simulateQ_simOracle_query_sumcheck` — a single honest outer-oracle evaluation query simulates to the
-genuine point evaluation `(oos ()).1.eval pt` (`simulateQ_spec_query`).
+`simulateQ_simOracle_query_sumcheck` reduces one honest outer-oracle query to the
+point evaluation `(oos ()).1.eval pt` via `simulateQ_spec_query`.
 
 `simOStmt_run_simOracle` — the whole `simOStmt ⟨(), pt⟩` reconstruction, run at the outer input
 statement and simulated under the honest outer oracle, collapses to the deterministic `pure` of the
@@ -78,14 +78,12 @@ coherence is unconditional (`SingleRoundCohWired.coh_proven_inst`).
 open OracleComp OracleSpec OracleInterface ProtocolSpec Finset
 open OracleVerifier.LiftContext
 
-set_option linter.unusedSectionVars false
-
 namespace Sumcheck.Spec.SingleRound
 
 noncomputable section
 
 variable {R : Type} [CommSemiring R] {n : ℕ} {deg : ℕ} {m : ℕ} {D : Fin m ↪ R}
-  {ι : Type} {oSpec : OracleSpec ι} [DecidableEq R] [SampleableType R]
+  {ι : Type} {oSpec : OracleSpec ι}
 
 /-- A left fold that accumulates `acc + g y` over a list equals `acc` plus the list sum of `g`. -/
 private theorem foldl_add_eq_sum {S : Type} [AddCommMonoid S] {β : Type} (g : β → S) :
@@ -136,7 +134,7 @@ theorem simOStmt_run_simOracle (i : Fin n)
         = pure (acc + (oos ()).1.eval (sumPoint R n i pt os y)) := by
     intro acc y
     rw [simulateQ_bind, simulateQ_simOracle_query_sumcheck, pure_bind, simulateQ_pure]
-  show simulateQ (simOracle oSpec oos)
+  change simulateQ (simOracle oSpec oos)
       ((((univ.map D) ^ᶠ (n - 1 - i)).toList).foldlM
         (fun (acc : R) y =>
           (do
@@ -149,6 +147,8 @@ theorem simOStmt_run_simOracle (i : Fin n)
     = _
   rw [simulateQ_simOracle_foldlM oos _
     (fun (acc : R) y => acc + (oos ()).1.eval (sumPoint R n i pt os y)) _ _ hstep]
+
+variable [DecidableEq R]
 
 /-- **`LiftContextCoherent` for the single-round Simple sum-check lens (issue #13, design note
 #433).** The virtual-oracle reconstruction `sumcheckOracleLens.simOStmt` is coherent with the inner
@@ -170,7 +170,7 @@ This is routing coherence only. It does not by itself relate the oracle verifier
 The value-level core `hRoundFaithful` — that the `|D|^(n-1-i)`-fold summation of the outer
 multivariate polynomial equals the round univariate polynomial evaluated at `pt` — is carried here
 as the explicit named hypothesis (no `sorry`). It is proved as `SingleRoundFaithful.coh_proven`. -/
-@[reducible] def simpleRound_liftContextCoherent (i : Fin n)
+theorem simpleRound_liftContextCoherent (i : Fin n)
     (hRoundFaithful : ∀ (os : StatementRound R n i.castSucc)
         (oos : ∀ i, OracleStatement R n deg i) (pt : R),
       (((univ.map D) ^ᶠ (n - 1 - i)).toList).foldl
@@ -187,21 +187,17 @@ as the explicit named hypothesis (no `sorry`). It is proved as `SingleRoundFaith
     (fun os oos transcript q => by
       obtain ⟨⟨⟩, pt⟩ := q
       rw [simulateQ_simOracle2_liftComp, simOStmt_run_simOracle]
-      show pure _ = simOracle2 oSpec ((sumcheckOracleLens R n deg D oSpec i).toLens.proj (os, oos)).2
+      change pure _ = simOracle2 oSpec
+        ((sumcheckOracleLens R n deg D oSpec i).toLens.proj (os, oos)).2
         transcript.messages (Sum.inr (Sum.inl ⟨(), pt⟩))
       rw [hRoundFaithful os oos pt]
       rfl)
     -- hlift: the output-side routing matches definitionally
     (fun _ _ _ _ => rfl)
 
-/-- **The `∀ i`-form `coh`, modulo the named hypothesis `hRoundFaithful`.**
-
-This is the shape consumed by `Sumcheck.Spec.SingleRound.perRound_of` (`SingleRoundBridge.lean`).
-The structural plumbing is fully discharged; the input is exactly the per-round round-polynomial
-faithfulness `hRoundFaithful`, which `SingleRoundFaithful.coh_proven` proves. Coherence does not
-supply `perRound_of`'s other premise `hSimpleBridge`; canonical ArkLib proves that separately as
-`Simple.oracleReduction_eq_reduction`. -/
-@[reducible] def coh_of
+/-- The per-round coherence family for the historical `perRound_of` interface.
+`SingleRoundFaithful.coh_proven` supplies the round-polynomial faithfulness premise. -/
+theorem coh_of
     (hRoundFaithful : ∀ (i : Fin n) (os : StatementRound R n i.castSucc)
         (oos : ∀ i, OracleStatement R n deg i) (pt : R),
       (((univ.map D) ^ᶠ (n - 1 - i)).toList).foldl

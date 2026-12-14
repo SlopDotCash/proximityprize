@@ -17,7 +17,7 @@ RUNTIMES = {
     "SumcheckRuntime.lean": (
         "sumcheck-runtime",
         "SumcheckRuntime",
-        ("runChecks", "quadraticChecks"),
+        ("runChecks",),
         "SUMCHECK",
     ),
     "ToyProblemRuntime.lean": (

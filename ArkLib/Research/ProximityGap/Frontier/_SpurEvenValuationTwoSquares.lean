@@ -95,7 +95,7 @@ theorem padicValNat_even_of_isSumTwoSq {N p : ℕ} (hN : IsSumTwoSq N) (hp : p.P
     (h3 : p % 4 = 3) : Even (padicValNat p N) := by
   -- N = 0: `padicValNat p 0 = 0` is even.
   rcases N.eq_zero_or_pos with rfl | hN0
-  · simp
+  · simp [Nat.padicValNat_def]
   -- N > 0: `Nat.eq_sq_add_sq_iff` gives the parity over `N.primeFactors`; extend to all `p ≡ 3 mod 4`.
   have hchar := (Nat.eq_sq_add_sq_iff (n := N)).mp hN
   by_cases hmem : p ∈ N.primeFactors
@@ -105,8 +105,8 @@ theorem padicValNat_even_of_isSumTwoSq {N p : ℕ} (hN : IsSumTwoSq N) (hp : p.P
       intro hd
       exact hmem (Nat.mem_primeFactors.mpr ⟨hp, hd, hN0.ne'⟩)
     have hval0 : padicValNat p N = 0 := by
-      haveI : Fact p.Prime := ⟨hp⟩
-      exact padicValNat.eq_zero_of_not_dvd hdvd
+      rw [Nat.padicValNat_def]
+      exact multiplicity_eq_zero_of_not_dvd hdvd
     rw [hval0]; exact Even.zero
 
 /-- **Contrapositive: an odd-multiplicity prime of a sum of two squares is `≢ 3 mod 4`.**
@@ -125,12 +125,13 @@ theorem sq_dvd_of_dvd_of_isSumTwoSq {N p : ℕ} (hN : IsSumTwoSq N) (hp : p.Prim
   haveI : Fact p.Prime := ⟨hp⟩
   -- `padicValNat p N` is even and `≥ 1` (since `p ∣ N`), hence `≥ 2`, so `p² ∣ N`.
   have heven : Even (padicValNat p N) := padicValNat_even_of_isSumTwoSq hN hp h3
-  have h1 : 1 ≤ padicValNat p N := one_le_padicValNat_of_dvd hN0 hdvd
-  have h2 : 2 ≤ padicValNat p N := by
+  rw [Nat.padicValNat_def] at heven
+  have h1 : 1 ≤ multiplicity p N := one_le_multiplicity_of_dvd hN0 hdvd
+  have h2 : 2 ≤ multiplicity p N := by
     rcases heven with ⟨t, ht⟩
     omega
   -- `p ^ 2 ∣ N ↔ 2 ≤ padicValNat p N`.
-  exact (padicValNat_dvd_iff_le hN0).mpr h2
+  exact (multiplicity_dvd_iff_le hN0).mpr h2
 
 /-- **The bad-prime support cut (packaged).** For a relation norm `N` that is a sum of two squares,
 the set of `p ≡ 3 mod 4` primes dividing `N` to ODD multiplicity is EMPTY. Equivalently: every

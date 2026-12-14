@@ -210,7 +210,7 @@ theorem not_X_pow_card_sub_X_dvd_of_natDegree_lt
     ¬ (X ^ q - X : F[X]) ∣ Ψ := by
   intro hdvd
   have h := Polynomial.natDegree_le_of_dvd hdvd hΨ
-  rw [FiniteField.X_pow_card_sub_X_natDegree_eq F Fintype.one_lt_card] at h
+  rw [Polynomial.natDegree_X_pow_sub_X (R := F) Fintype.one_lt_card] at h
   exact absurd h (not_le.mpr hdeg)
 
 set_option linter.unusedSectionVars false in

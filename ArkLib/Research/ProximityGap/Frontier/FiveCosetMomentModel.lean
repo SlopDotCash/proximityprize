@@ -170,6 +170,7 @@ theorem model_of_feasible (n p : ℝ) (N J rem : ℕ) (hJ : 0<J) (hlt : J<N)
       hz _ (by decide : 4≠0),hz _ (by decide : 5≠0), add_zero, true_and]
     exact ⟨by linarith, by linarith, trivial⟩
 
+set_option maxRecDepth 4096 in
 /-- The first five moment equalities permit a large coordinate in every production-band index. -/
 theorem production_model (k : ℕ) (hk : 2^128 ≤ k) :
     let n : ℝ := 2^30

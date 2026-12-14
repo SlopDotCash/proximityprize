@@ -81,7 +81,7 @@ lemma hξG : ClaimA2.ξ 0 myRG myH myHypG
 /-- `weight_Λ (monomial 1 (−1)) = 1` (Y-degree 1, X-degree 0, with `D = d = 2`). -/
 lemma hwtG : weight_Λ (Polynomial.monomial 1 (-1 : K[X])) myH 2 = WithBot.some 1 := by
   rw [weight_Λ, Polynomial.support_monomial 1 (by simp : (-1 : K[X]) ≠ 0),
-    Finset.sup_singleton, Polynomial.coeff_monomial]
+    Finset.sup_singleton, Polynomial.coeff_monomial_apply]
   simp only [if_pos rfl]
   have hnd : (Bivariate.natDegreeY myH) = 2 := myH_natDegree
   rw [hnd]
@@ -110,7 +110,7 @@ theorem weight_holds (hH : 0 < myH.natDegree) :
     rw [myH, add_mul]
     refine Polynomial.ext fun n => ?_
     simp only [Polynomial.coeff_sub, Polynomial.coeff_neg, Polynomial.coeff_C,
-      Polynomial.coeff_monomial, Polynomial.coeff_add, Polynomial.coeff_mul_C]
+      Polynomial.coeff_monomial_apply, Polynomial.coeff_add, Polynomial.coeff_mul_C]
     rcases n with _ | _ | _ | n <;> simp <;>
       first | linear_combination -h3KXG | linear_combination h3KXG
   · have hdeg : (Polynomial.monomial 1 (-1 : K[X])).degree < (H_tilde' myH).degree := by

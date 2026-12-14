@@ -11,6 +11,12 @@ The root `PROGRESS.md` symlink opens the shared campaign ledger at
 
 ## Source organization
 
+The documentation-only Lake package in `docbuild/` owns doc-gen4 and checkdecls.
+Run `./scripts/prepare-docbuild.sh` before using its targets. This refreshes its
+ignored manifest and bibliography against the pins at the repository root.
+The ordinary library build has no documentation dependencies.
+
+
 | Previous path | Current path |
 | --- | --- |
 | `Research/ProximityPrize/` Lean files | `ArkLib/Research/ProximityGap/` |

@@ -41,6 +41,7 @@ open ProximityGap
 variable {F : Type} [Field F] [Fintype F] [DecidableEq F]
 
 omit [DecidableEq F] in
+set_option maxRecDepth 4096 in
 /-- **Concrete two-sided bracket on the MCA threshold.** In the unique-decoding regime and the field
 window `2(n−t)·2^128 ≤ |F| < (n−k)·2^128`, the faithful MCA threshold satisfies
 `δ ≤ mcaDeltaStar(RS, 2^{-128}) ≤ 1 − (k+1)/n`. -/

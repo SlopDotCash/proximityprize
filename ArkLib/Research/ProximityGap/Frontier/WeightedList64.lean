@@ -177,7 +177,7 @@ theorem thresholds {I : Type} [Fintype I] [Nonempty I] [DecidableEq I] {p : ℕ}
 theorem prize {I : Type} [Fintype I] [Nonempty I] [DecidableEq I] {p : ℕ} [Fact p.Prime]
     (band : InBand p) (D : I ↪ ZMod p) [ReedSolomon.Smooth D] (hn : Fintype.card I=64)
     (m : ℕ) (hm : 0 < m) : listDecodingPrize D m := by
-  refine ⟨hm,PrizeDomainAdmissible.of_smooth D (by rw [hn]; decide),?_⟩
+  refine ⟨hm, ⟨inferInstance⟩, PrizeDomainAdmissible.of_smooth D (by rw [hn]; decide), ?_⟩
   intro j
   have endpoint := thresholds band D hn j m hm
   apply GrandListResolution.to_challenge

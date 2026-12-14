@@ -1640,7 +1640,7 @@ omit [CharP L 2] [NeZero ℓ] in
 theorem fold_advances_evaluation_poly_legacy
     (i : Fin (ℓ)) (h_i_succ_lt : i + 1 < ℓ + 𝓡)
   (coeffs : Fin (2 ^ (ℓ - ↑i)) → L) (r_chal : L) :
-  let P_i : L[X] := intermediateEvaluationPoly 𝔽q β h_ℓ_add_R_rate (i := ⟨i, by
+  let P_i : Polynomial L := intermediateEvaluationPoly 𝔽q β h_ℓ_add_R_rate (i := ⟨i, by
     omega
   ⟩) (h_i := by change i.val ≤ ℓ; omega) coeffs
   let f_i := fun (x : (sDomain 𝔽q β h_ℓ_add_R_rate)

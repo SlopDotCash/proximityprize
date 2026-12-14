@@ -139,7 +139,7 @@ lemma map_intPointYCurve {n L : ℕ} (f : Fin L → Fin n → F) (i : Fin n) :
 `∑ⱼ zʲ·fⱼ i`. -/
 lemma eval_intPointYCurve {n L : ℕ} (f : Fin L → Fin n → F) (i : Fin n) (z : F) :
     Polynomial.evalRingHom z (intPointYCurve f i) = ∑ j : Fin L, z ^ (j : ℕ) * f j i := by
-  rw [intPointYCurve, Polynomial.coe_evalRingHom, Polynomial.eval_finset_sum]
+  rw [intPointYCurve, Polynomial.coe_evalRingHom, Polynomial.eval_finsetSum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C]
 

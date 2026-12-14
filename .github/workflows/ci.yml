@@ -172,7 +172,7 @@ jobs:
           echo "BUILD_TIMING_TEST_NAME=Validation wrapper" >> "$GITHUB_ENV"
           echo "BUILD_TIMING_TEST_COMMAND=./scripts/validate.sh" >> "$GITHUB_ENV"
           echo "BUILD_TIMING_NATIVE_NAME=Native build" >> "$GITHUB_ENV"
-          echo "BUILD_TIMING_NATIVE_COMMAND=lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime lint-style" >> "$GITHUB_ENV"
+          echo "BUILD_TIMING_NATIVE_COMMAND=lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime plonk-runtime binius64-runtime lint-style" >> "$GITHUB_ENV"
           # A subject is a single line, so name=value carries it verbatim; a
           # fixed heredoc delimiter breaks when the subject is exactly that
           # delimiter (e.g. a commit whose subject is "EOF").
@@ -248,6 +248,11 @@ jobs:
           cat "$bundle/"{canonical,extensions}.log "$log" > "$log.combined"
           mv "$log.combined" "$log"
 
+      # Adapted from Verified-zkEVM/ArkLib#1663. The checker ships with Lean 4.36.
+      - name: Replay canonical ArkLib in a fresh kernel
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: lake env leanchecker --fresh ArkLib
+
       # VCVio's FFI C sources live in git submodules that Lake does not fetch, and every
       # root-package executable links them. Without them VCVio falls back to empty stub archives,
       # so this has to run before anything native is built or timed: otherwise the native build
@@ -268,7 +273,7 @@ jobs:
       - name: Time native build
         run: |
           bash scripts/build_timing_report.sh run native_build "$BUILD_TIMING_RESULTS" -- \
-            bash -eo pipefail -c 'lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime lint-style'
+            bash -eo pipefail -c 'lake build toyproblem-runtime hachi-runtime sumcheck-runtime fri-extractor-runtime plonk-runtime binius64-runtime lint-style'
 
       # The fixture matrix is enforcing: it certifies the sweep tool itself (gate
       # directions, native-trust floor, exit-code contract), independent of any
@@ -325,41 +330,24 @@ jobs:
           path: .
 
       - name: Check generated blueprint declarations
-        run: lake exe checkdecls website/blueprint/lean_decls
+        run: |
+          ./scripts/prepare-docbuild.sh
+          ./scripts/lake-locked.sh -d docbuild build BlueprintDecls
+          ./scripts/lake-locked.sh -d docbuild exe checkdecls "$PWD/website/blueprint/lean_decls"
 
       - name: Prepare authored library site assets
         run: |
           mkdir -p build/site
           cp -a website/library/. build/site/
 
-      # Reuse the existing project build for API documentation on trusted main pushes.
-      # The blueprint was rendered separately; this action cannot publish from the read-only job.
       - name: Build API documentation
-        uses: leanprover-community/docgen-action@10db47458f91456d87804787d3dfcd914b9a19e3 # 2026-06-07
-        env:
-          DISABLE_EQUATIONS: 1
-        with:
-          blueprint: false
-          homepage: build/site
-          build-page: false
-          deploy: false
-          references: website/blueprint/src/references.bib
-
-      # The action selects API facets from defaultTargets. Add the nondefault blueprint root
-      # in its existing docbuild project so the abstract declaration links have published pages.
-      - name: Add blueprint dependency API documentation
-        if: github.event_name == 'push'
         env:
           DISABLE_EQUATIONS: 1
         run: |
-          cd docbuild
-          lake build ArkLibBlueprint:docs
-          cp -a .lake/build/doc/. ../build/site/docs/
+          ./scripts/lake-locked.sh -d docbuild build ArkLib:docs ArkLibExtensions:docs ResearchProximityPrize:docs ProximityPrizeExtensions:docs ArkLibBlueprint:docs
+          mkdir -p build/site/docs
+          cp -a docbuild/.lake/build/doc/. build/site/docs/
 
-      # The pinned docgen action writes API output under `homepage` and, with
-      # build-page false, its own deploy path is exactly `${homepage}/`. Transfer that directory
-      # instead of recompiling the project in the privileged publisher. This artifact contains
-      # no credentials and is only deployed after a main push.
       - name: Upload Pages site for publication
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v7

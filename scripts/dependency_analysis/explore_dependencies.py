@@ -207,16 +207,20 @@ def interactive_mode(data):
             if not cmd:
                 continue
 
-            if cmd[0] == 'quit':
+            # Exact arity per command: a trailing token was silently
+            # dropped, so `info ArkLib.Foo ArkLib.Bar` reported only
+            # the first module and `quit now` quit -- the interactive
+            # twin of the combined-flag drop the CLI dispatch refuses.
+            if cmd[0] == 'quit' and len(cmd) == 1:
                 break
-            elif cmd[0] == 'info' and len(cmd) > 1:
+            elif cmd[0] == 'info' and len(cmd) == 2:
                 show_module_info(data, cmd[1])
-            elif cmd[0] == 'category' and len(cmd) > 1:
+            elif cmd[0] == 'category' and len(cmd) == 2:
                 show_category_summary(data, cmd[1])
-            elif cmd[0] == 'top':
+            elif cmd[0] == 'top' and len(cmd) <= 2:
                 limit = nonnegative_int(cmd[1]) if len(cmd) > 1 else 10
                 show_top_dependencies(data, limit)
-            elif cmd[0] == 'path' and len(cmd) > 2:
+            elif cmd[0] == 'path' and len(cmd) == 3:
                 show_dependency_path(data, cmd[1], cmd[2])
             else:
                 print("Invalid command. Type 'quit' to exit.")

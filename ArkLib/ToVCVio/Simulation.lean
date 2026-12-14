@@ -166,9 +166,9 @@ variable {ι ι₁ ι₂ : Type*} {spec : OracleSpec ι}
 def QueryImpl.lift {ι₁ ι₂ : Type u} {spec₁ : OracleSpec ι₁} {spec₂ : OracleSpec ι₂}
     [MonadLift (OracleQuery spec₁) (OracleQuery spec₂)] (so : QueryImpl spec₂ m) :
     QueryImpl spec₁ m :=
-    fun (q : spec₁.Domain) => so.mapQuery
+    ⟨fun (q : spec₁.Domain) => so.mapQuery
       (liftM (OracleSpec.query (spec := spec₁) q : OracleQuery spec₁ (spec₁.Range q)) :
-        OracleQuery spec₂ (spec₁.Range q))
+        OracleQuery spec₂ (spec₁.Range q))⟩
 
 /-- Commute simulation with spec-lifting: simulating a lifted computation
 is the same vec simulating the original computation with the lifted implementation. -/
@@ -179,8 +179,8 @@ lemma simulateQ_liftComp
     (so : QueryImpl spec₂ (OracleComp spec))
     (oa : OracleComp spec₁ α) :
     simulateQ so (liftComp oa spec₂) =
-      simulateQ (fun t ↦ simulateQ so
-        (liftM (OracleSpec.query (spec := spec₁) t) : OracleComp spec₂ _)) oa := by
+      simulateQ ⟨fun t ↦ simulateQ so
+        (liftM (OracleSpec.query (spec := spec₁) t) : OracleComp spec₂ _)⟩ oa := by
   rw [OracleComp.liftComp_def]
   induction oa using OracleComp.inductionOn with
   | pure x =>
@@ -196,8 +196,8 @@ lemma OptionT.simulateQ_liftComp
     (so : QueryImpl spec₂ (OracleComp spec))
     {δ : Type v} (oa : OptionT (OracleComp spec₁) δ) :
     simulateQ so (liftComp oa spec₂ : OptionT (OracleComp spec₂) δ) =
-      (simulateQ (fun t ↦ simulateQ so
-        (liftM (OracleSpec.query (spec := spec₁) t) : OracleComp spec₂ _)) oa :
+      (simulateQ ⟨fun t ↦ simulateQ so
+        (liftM (OracleSpec.query (spec := spec₁) t) : OracleComp spec₂ _)⟩ oa :
         OptionT (OracleComp spec) δ) := by
   simpa using (_root_.simulateQ_liftComp (spec₁ := spec₁) (spec₂ := spec₂)
     (so := so) (oa := (oa : OracleComp spec₁ (Option δ))))
@@ -219,14 +219,11 @@ lemma bind_pure_simulateQ_comp
 lemma mem_support_simulateQ_id'_liftM_query {ι : Type*} {spec : OracleSpec ι}
     (t : spec.Domain) (x : spec.Range t) :
     x ∈ support (simulateQ
-      (fun s => (liftM (OracleSpec.query (spec := spec) s) : OracleComp spec (spec.Range s)))
+      ⟨fun s => (liftM (OracleSpec.query (spec := spec) s) : OracleComp spec (spec.Range s))⟩
       (liftM (OracleSpec.query (spec := spec) t)) : OracleComp spec (spec.Range t)) := by
-  have heq :
-      (fun s => (liftM (OracleSpec.query (spec := spec) s) :
-        OracleComp spec (spec.Range s))) = QueryImpl.id' spec := by
-    ext s
-    exact QueryImpl.id'_apply s
-  rw [heq, simulateQ_id', OracleComp.support_query]
+  change x ∈ support (simulateQ (QueryImpl.id' spec)
+    (liftM (spec.query t) : OracleComp spec (spec.Range t)))
+  rw [simulateQ_id', OracleComp.support_query]
   exact Set.mem_univ x
 
 @[simp]
@@ -331,7 +328,7 @@ lemma OptionT.support_failure_run
     {ι : Type*} {spec : OracleSpec ι} :
     support (m := OracleComp spec) (α := Option α)
       ((failure : OptionT (OracleComp spec) α)) = {(none : Option α)} := by
-  rfl
+  exact support_pure (m := OracleComp spec) (none : Option α)
 
 end SimulationLemmas
 
@@ -946,8 +943,8 @@ section SimOracle2Lemmas
 open OracleInterface OracleComp OracleSpec OracleQuery SimOracle
 
 variable {ι : Type} {oSpec : OracleSpec ι} [OracleSpec.UniformAnswerMeasure oSpec]
-  {ι₁ : Type} {T₁ : ι₁ → Type w} [∀ i, OracleInterface (T₁ i)]
-  {ι₂ : Type} {T₂ : ι₂ → Type w} [∀ i, OracleInterface (T₂ i)]
+  {ι₁ : Type} {T₁ : ι₁ → Type} [∀ i, OracleInterface (T₁ i)]
+  {ι₂ : Type} {T₂ : ι₂ → Type} [∀ i, OracleInterface (T₂ i)]
 
 /-- **Weak Safety Preservation for simOracle2** when `oa` is pure computation
   (no oracle queries). -/
@@ -974,10 +971,10 @@ is generic or unknown at the moment.
 @[simp]
 lemma simulateQ_simOracle2_liftM
     {ι : Type u} {oSpec : OracleSpec ι} [∀ t : oSpec.Domain, Fintype (oSpec.Range t)]
-    {ι₁ : Type v} {T₁ : ι₁ → Type w} [∀ i, OracleInterface (T₁ i)]
-    {ι₂ : Type v} {T₂ : ι₂ → Type w} [∀ i, OracleInterface (T₂ i)]
+    {ι₁ : Type v} {T₁ : ι₁ → Type} [∀ i, OracleInterface (T₁ i)]
+    {ι₂ : Type v} {T₂ : ι₂ → Type} [∀ i, OracleInterface (T₂ i)]
     (t₁ : ∀ i, T₁ i) (t₂ : ∀ i, T₂ i)
-    {α : Type w} (q : OracleQuery (oSpec + ([T₁]ₒ + [T₂]ₒ)) α) :
+    {α : Type} (q : OracleQuery (oSpec + ([T₁]ₒ + [T₂]ₒ)) α) :
     simulateQ (OracleInterface.simOracle2 oSpec t₁ t₂) (liftM q) =
     QueryImpl.mapQuery ((OracleInterface.simOracle2 oSpec t₁ t₂)) q := by
   -- This follows directly from the definition of simulateQ on a single query
@@ -987,8 +984,8 @@ lemma simulateQ_simOracle2_liftM
 @[simp]
 lemma simOracle2_impl_inr_inl
     {ι : Type u} {oSpec : OracleSpec ι} [∀ t : oSpec.Domain, Fintype (oSpec.Range t)]
-    {ι₁ : Type v} {T₁ : ι₁ → Type w} [∀ i, OracleInterface (T₁ i)]
-    {ι₂ : Type v} {T₂ : ι₂ → Type w} [∀ i, OracleInterface (T₂ i)]
+    {ι₁ : Type v} {T₁ : ι₁ → Type} [∀ i, OracleInterface (T₁ i)]
+    {ι₂ : Type v} {T₂ : ι₂ → Type} [∀ i, OracleInterface (T₂ i)]
     (t₁ : ∀ i, T₁ i) (t₂ : ∀ i, T₂ i)
     (i : ι₁) (t : OracleInterface.Query (T₁ i)) :
     QueryImpl.mapQuery ((OracleInterface.simOracle2 oSpec t₁ t₂))
@@ -1000,8 +997,8 @@ by rfl
 @[simp]
 lemma simOracle2_impl_inr_inr
     {ι : Type u} {oSpec : OracleSpec ι} [∀ t : oSpec.Domain, Fintype (oSpec.Range t)]
-    {ι₁ : Type v} {T₁ : ι₁ → Type w} [∀ i, OracleInterface (T₁ i)]
-    {ι₂ : Type v} {T₂ : ι₂ → Type w} [∀ i, OracleInterface (T₂ i)]
+    {ι₁ : Type v} {T₁ : ι₁ → Type} [∀ i, OracleInterface (T₁ i)]
+    {ι₂ : Type v} {T₂ : ι₂ → Type} [∀ i, OracleInterface (T₂ i)]
     (t₁ : ∀ i, T₁ i) (t₂ : ∀ i, T₂ i)
     (i : ι₂) (t : OracleInterface.Query (T₂ i)) :
     QueryImpl.mapQuery ((OracleInterface.simOracle2 oSpec t₁ t₂))
@@ -1013,8 +1010,8 @@ by rfl
 @[simp]
 lemma simOracle2_impl_inl
     {ι : Type u} {oSpec : OracleSpec ι} [∀ t : oSpec.Domain, Fintype (oSpec.Range t)]
-    {ι₁ : Type v} {T₁ : ι₁ → Type w} [∀ i, OracleInterface (T₁ i)]
-    {ι₂ : Type v} {T₂ : ι₂ → Type w} [∀ i, OracleInterface (T₂ i)]
+    {ι₁ : Type v} {T₁ : ι₁ → Type} [∀ i, OracleInterface (T₁ i)]
+    {ι₂ : Type v} {T₂ : ι₂ → Type} [∀ i, OracleInterface (T₂ i)]
     (t₁ : ∀ i, T₁ i) (t₂ : ∀ i, T₂ i)
     (i : ι) :
     QueryImpl.mapQuery ((OracleInterface.simOracle2 oSpec t₁ t₂))
@@ -2517,7 +2514,7 @@ theorem OracleComp.simulateQ_simulateQ
     {spec₃ : OracleSpec ι₃}
     (i₁ : QueryImpl spec₁ (OracleComp spec₂)) (i₂ : QueryImpl spec₂ (OracleComp spec₃))
     {α : Type} (X : OracleComp spec₁ α) :
-    simulateQ i₂ (simulateQ i₁ X) = simulateQ (fun t => simulateQ i₂ (i₁ t)) X := by
+    simulateQ i₂ (simulateQ i₁ X) = simulateQ ⟨fun t => simulateQ i₂ (i₁ t)⟩ X := by
   induction X using OracleComp.inductionOn with
   | pure a => simp
   | query_bind t oa ih =>

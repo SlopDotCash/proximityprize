@@ -48,7 +48,7 @@ lemma fₑ_def :
 @[simp]
 lemma fₑ_by_2 :
     2 * (fₑ f) = f + f.comp (-X) := by
-  simp [fₑ_def, ext_iff]
+  simp [fₑ_def, Polynomial.ext_iff]
 
 lemma fₒ_def :
     fₒ f =
@@ -59,7 +59,7 @@ lemma fₒ_def :
 lemma fₒ_by_2 :
     2 * (fₒ f) = (f - f.comp (-X)) /ₘ X
  := by
-  simp [fₒ_def, ext_iff]
+  simp [fₒ_def, Polynomial.ext_iff]
   by_cases heq : f - f.comp (-X) = 0
   · simp [heq]
   · intro n

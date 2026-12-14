@@ -149,7 +149,7 @@ surviving term — this is the scalar form `Σᵢ Λ_{Eᵢ}(aⱼ)/Λ_S′(aᵢ) 
 theorem clique_partialFraction_eval (hvs : Set.InjOn v s) (hs : s.Nonempty) (j : ι) :
     ∑ i ∈ s, (derivAtNode s v i)⁻¹ * eval (v j) (cofactor s v i) = 1 := by
   have h := congrArg (eval (v j)) (clique_partialFraction_poly s v hvs hs)
-  rw [eval_finset_sum, eval_one] at h
+  rw [eval_finsetSum, eval_one] at h
   rw [← h]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [eval_mul, eval_C]

@@ -9,7 +9,7 @@ import ArkLib.OracleReduction.Composition.Sequential.AppendOracleAdapters
 /-!
 # Discharging the seqCompose verifier-fusion `hBridge` of multi-round sum-check (#13)
 
-`Sumcheck.Spec.oracleReduction_perfectCompleteness_of_bridge` (in `OracleCompleteness.lean`) proves the full
+`Sumcheck.Spec.oracleReduction_perfectCompleteness_of_bridge` proves the full
 multi-round sum-check perfect completeness at the **oracle** reduction level *modulo* the single
 named bridge
 
@@ -21,7 +21,7 @@ That bridge was shown in `BridgeAndAppendResiduals.lean` to factor (via
 
 1. the deep, **unbounded-round** verifier-side `seqCompose` fusion, fed by the binary fusion law
    `OracleVerifier.BinaryVerifierFusion oSpec`
-     `(OracleVerifier.append V₁ V₂).toVerifier = Verifier.append V₁.toVerifier V₂.toVerifier`     (★)
+     `(OracleVerifier.append V₁ V₂).toVerifier = Verifier.append V₁.toVerifier V₂.toVerifier` (★)
    (the verifier analogue of `Prover.append_run`, instantiated at every round); and
 
 2. the orthogonal, **single-round** `liftContext`-commutation fact
@@ -57,9 +57,9 @@ open scoped NNReal
 
 namespace Sumcheck.Spec
 
-variable {R : Type} [CommSemiring R] [SampleableType R] [DecidableEq R] [Fintype R] [Inhabited R]
+variable {R : Type} [CommSemiring R] [SampleableType R] [DecidableEq R]
   {n : ℕ} {deg : ℕ} {m : ℕ} {D : Fin m ↪ R}
-  {ι : Type} {oSpec : OracleSpec ι} [∀ q, Fintype (oSpec.Range q)] [∀ q, Inhabited (oSpec.Range q)]
+  {ι : Type} {oSpec : OracleSpec ι}
   {σ : Type} {init : ProbComp σ} {impl : QueryImpl oSpec (StateT σ ProbComp)}
 
 /-- **The binary verifier-fusion named residual is discharged for every oracle spec.**
@@ -76,7 +76,6 @@ theorem binaryVerifierFusion_proof (oSpec : OracleSpec ι) :
   exact OracleReduction.oracleVerifier_append_toVerifier
     (Oₛ₁ := Oₛ₁) (Oₛ₂ := Oₛ₂) (Oₘ₁ := Oₘ₁) V₁ V₂
 
-set_option linter.unusedSectionVars false in
 /-- **The Sumcheck `hBridge` from the per-round bridge alone.**
 
 `oracleReductionToReductionResidual_of_binary` reduces the bridge `hBridge` to the two ingredients
@@ -96,7 +95,6 @@ theorem oracleReductionToReduction_of_perRound
     oracleReductionToReductionResidual R deg D n oSpec :=
   oracleReductionToReductionResidual_of_binary (binaryVerifierFusion_proof oSpec) hPerRound
 
-set_option linter.unusedSectionVars false in
 /-- **The multi-round sum-check oracle-to-plain bridge holds.** The binary fusion is
 `binaryVerifierFusion_proof` and the per-round bridge is
 `SingleRound.oracleReduction_toReduction_eq_reduction`. -/
@@ -105,9 +103,11 @@ theorem oracleReductionToReductionResidual_holds :
   oracleReductionToReduction_of_perRound
     (fun i => SingleRound.oracleReduction_toReduction_eq_reduction i)
 
+variable [Finite R] [Inhabited R] [∀ q, Finite (oSpec.Range q)] [∀ q, Inhabited (oSpec.Range q)]
+
 /-- **Full multi-round sum-check perfect completeness (oracle level) — no `hBridge`.**
 
-The seqCompose verifier-fusion bridge `hBridge` of `oracleReduction_perfectCompleteness_of_bridge` is now
+The verifier-fusion bridge `hBridge` of `oracleReduction_perfectCompleteness_of_bridge` is
 discharged internally from the per-round single-round bridge `hPerRound` (via the proven binary
 verifier-fusion `OracleReduction.oracleVerifier_append_toVerifier` lifted along the seqCompose
 induction `seqCompose_toVerifier_of_binary`). The remaining hypotheses are exactly:

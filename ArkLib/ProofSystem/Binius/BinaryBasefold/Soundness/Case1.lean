@@ -750,7 +750,7 @@ lemma prop_4_21_case_1_fiberwise_close (i : Fin ℓ) (steps : ℕ) [NeZero steps
       -- Bound degree of eqPolynomial (product of linear terms)
       unfold eqPolynomial
       -- deg(∏ f) ≤ ∑ deg(f)
-      apply le_trans (MvPolynomial.totalDegree_finset_prod _ _)
+      apply le_trans (MvPolynomial.totalDegree_finsetProd _ _)
       -- The sum of `steps` terms, each of degree ≤ 1
       trans ∑ (i : Fin steps), 1
       · apply Finset.sum_le_sum

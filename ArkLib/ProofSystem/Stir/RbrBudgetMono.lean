@@ -83,7 +83,7 @@ theorem stirCheckingRepRbrSoundnessStatement_mono (t : ℕ)
     stirCheckingRepRbrSoundnessStatement M φ deg δ t ε' := by
   unfold stirCheckingRepRbrSoundnessStatement OracleProof.rbrKnowledgeSoundnessAveraged
     OracleVerifier.rbrKnowledgeSoundnessAveraged at h ⊢
-  exact ThresholdKSF.rbrKnowledgeSoundness_mono (pure ()) isEmptyElim
+  exact ThresholdKSF.rbrKnowledgeSoundness_mono (pure ()) ⟨isEmptyElim⟩
     ((stirCheckingIOPRep M φ deg t).toOracleVerifier.toVerifier
       (Oₛₒ := fun i : Empty => nomatch i))
     (stirRelation deg φ δ) acceptRejectOracleRel h hle

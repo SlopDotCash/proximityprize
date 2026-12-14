@@ -73,7 +73,8 @@ lemma simulateQ_simOracle2_liftComp
       = simulateQ (simOracle oSpec oos) Y := by
   rw [OracleComp.liftComp_def, ← QueryImpl.simulateQ_compose]
   congr 1
-  funext t
+  apply QueryImpl.ext
+  intro t
   rw [QueryImpl.apply_compose]
   rcases t with q | q <;> rfl
 
@@ -86,7 +87,7 @@ noncomputable def combinedRouter
       (ReaderT OuterStmtIn (OracleComp (oSpec + [OuterOStmtIn]ₒ))))
     (outerOStmt : ∀ i, OuterOStmtIn i) (msgs : ∀ i, pSpec.Message i) (s : OuterStmtIn) :
     QueryImpl (oSpec + ([InnerOStmtIn]ₒ + [pSpec.Message]ₒ)) (OracleComp oSpec) :=
-  fun t => simulateQ (simOracle2 oSpec outerOStmt msgs)
+  .mk fun t => simulateQ (simOracle2 oSpec outerOStmt msgs)
     ((fullRouter (OuterOStmtIn := OuterOStmtIn) simOStmt t).run s)
 
 /-- The composite `simulateQ simOracle2-outer ∘ (·.run s) ∘ simulateQ (fullRouter simOStmt)` is a
@@ -139,7 +140,8 @@ theorem combinedRouter_eq_simOracle2
             (oSpec + ([OuterOStmtIn]ₒ + [pSpec.Message]ₒ)))
         = simOracle2 oSpec innerOStmt msgs (Sum.inr (Sum.inl q))) :
     combinedRouter simOStmt outerOStmt msgs s = simOracle2 oSpec innerOStmt msgs := by
-  funext t
+  apply QueryImpl.ext
+  intro t
   rcases t with q | q | q
   · simp [combinedRouter, fullRouter, routeOSpec, simOracle2, QueryImpl.addLift]
   · simpa [combinedRouter, fullRouter, routeInnerO] using hfaith q

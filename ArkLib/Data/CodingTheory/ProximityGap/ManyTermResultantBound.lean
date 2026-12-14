@@ -47,7 +47,7 @@ theorem norm_manyTerm_eval_le {n : ℕ} (hn : n ≠ 0) {ζ : ℂ} (hζ : ζ ^ n 
     ‖(manyTerm r a b).eval₂ (algebraMap ℤ ℂ) ζ‖ ≤ 2 * r := by
   have hz : ‖ζ‖ = 1 := AdditiveEnergyRepBound.norm_eq_one_of_primitiveRoot hn hζ
   have hzi : ∀ m : ℕ, ‖ζ ^ m‖ = 1 := fun m => by rw [norm_pow, hz, one_pow]
-  simp only [manyTerm, eval₂_finset_sum, eval₂_sub, eval₂_pow, eval₂_X]
+  simp only [manyTerm, eval₂_finsetSum, eval₂_sub, eval₂_pow, eval₂_X]
   calc ‖∑ s ∈ Finset.range r, (ζ ^ (a s) - ζ ^ (b s))‖
       ≤ ∑ s ∈ Finset.range r, ‖ζ ^ (a s) - ζ ^ (b s)‖ := norm_sum_le _ _
     _ ≤ ∑ _s ∈ Finset.range r, (2 : ℝ) := by

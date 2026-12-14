@@ -142,7 +142,7 @@ theorem prod_le_of_sum_le {ι : Type*} (s : Finset ι) (x : ι → ℝ) (hx : �
   have hAMGM : ∏ i ∈ s, (x i) ^ (w i) ≤ ∑ i ∈ s, w i * x i :=
     Real.geom_mean_le_arith_mean_weighted s w x hw hwsum hx
   have hLHS : ∏ i ∈ s, (x i) ^ (w i) = (∏ i ∈ s, x i) ^ ((k : ℝ)⁻¹) := by
-    rw [hw_def]; exact Real.finset_prod_rpow s x hx _
+    rw [hw_def]; exact Real.finsetProd_rpow s x hx _
   have hRHS : ∑ i ∈ s, w i * x i ≤ B := by
     have hsplit : ∑ i ∈ s, w i * x i = (k : ℝ)⁻¹ * ∑ i ∈ s, x i := by
       rw [hw_def, Finset.mul_sum]

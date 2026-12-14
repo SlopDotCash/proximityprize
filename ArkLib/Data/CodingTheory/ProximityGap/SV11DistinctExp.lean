@@ -62,7 +62,7 @@ theorem distinct_exp_dvd_eq_zero {l : ℕ} (c : F) (hc : c ≠ 0) (m : Fin l →
       (hasseDeriv (k : ℕ) P).eval c
         = ∑ i, coef i * ((m i).choose (k : ℕ) : F) * c ^ (m i - (k : ℕ)) := by
     intro k
-    rw [hP, map_sum, eval_finset_sum]
+    rw [hP, map_sum, eval_finsetSum]
     refine Finset.sum_congr rfl (fun i _ => ?_)
     rw [← smul_eq_C_mul, map_smul, smul_eq_C_mul, eval_C_mul, hasseDeriv_X_pow_eval]
     ring

@@ -555,7 +555,7 @@ theorem rank_le_budget (s : Caps) (m : ℕ) (q : Chart R) (f : R →+ M)
   let S := Submodule.span F (Set.range vec)
   have red (e : Jet) (he : Fits s e) (n : ℕ) : f (q.T^n * col q e) ∈ S := by
     induction hn : remaining s e using Nat.strong_induction_on generalizing e n with
-    | h d ih =>
+    | ind d ih =>
       by_cases h : n < m - depth s m e
       · exact Submodule.subset_span (show f (q.T^n * col q e) ∈ Set.range vec from
           ⟨⟨⟨e,mem_jets.mpr he⟩,⟨n,h⟩⟩, rfl⟩)
