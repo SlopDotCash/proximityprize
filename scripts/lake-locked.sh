@@ -96,7 +96,7 @@ lock_age() {
 owner_alive() {
   local owner_pid
   owner_pid="$(awk 'NR == 1 { print $1 }' "$1/owner" 2>/dev/null || true)"
-  [[ "$owner_pid" =~ ^[0-9]+$ ]] && (( owner_pid > 0 )) && kill -0 "$owner_pid" 2>/dev/null
+  [[ "$owner_pid" =~ ^[0-9]+$ ]] && (( ${#owner_pid} <= 10 && 10#$owner_pid > 0 )) && kill -0 "$owner_pid" 2>/dev/null
 }
 
 # Steal claims held by this process, removed by release_all if it is
