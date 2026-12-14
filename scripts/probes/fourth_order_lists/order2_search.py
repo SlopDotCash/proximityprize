@@ -37,7 +37,9 @@ if __name__ == "__main__":
         whi = float(sys.argv[6]) if len(sys.argv) > 6 else 0.60
     except ValueError:
         sys.exit("usage: order2_search.py RATE BUDGET MODE M1,M2,... [WFRAC_LO WFRAC_HI]")
-    if den not in (2, 4, 8, 16) or bkey not in BUDGETS:
+    if (den not in (2, 4, 8, 16) or bkey not in BUDGETS or any(m < 1 for m in ms)
+            or not (0 <= wlo <= whi < float("inf"))
+            or any(int(whi * m) < max(1, int(wlo * m)) for m in ms)):
         sys.exit("usage: order2_search.py RATE BUDGET MODE M1,M2,... [WFRAC_LO WFRAC_HI]")
     print("command: python3 " + " ".join([__import__("os").path.basename(sys.argv[0])] + sys.argv[1:]))
     k = n // den; B = BUDGETS[bkey]

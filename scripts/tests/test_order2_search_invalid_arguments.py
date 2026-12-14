@@ -21,7 +21,7 @@ class TestOrder2SearchInvalidArguments(unittest.TestCase):
         self.assertIn("usage:", result.stderr, f"args={args}")
 
     def test_invalid_arguments_refused(self):
-        for args in [('x', 'bls', 'common', '10'), ('3', 'bls', 'common', '10'), ('2', 'bogus', 'common', '10'), ('2', 'bls', 'common', 'x'), ('2', 'bls', 'common', '10', 'x'), ('2', 'bls', 'common', '10', '0.3', 'x'), ()]:
+        for args in [('x', 'bls', 'common', '10'), ('3', 'bls', 'common', '10'), ('2', 'bogus', 'common', '10'), ('2', 'bls', 'common', 'x'), ('2', 'bls', 'common', '10', 'x'), ('2', 'bls', 'common', '10', '0.3', 'x'), (), ('2', 'bls', 'common', '0'), ('2', 'bls', 'common', '-1'), ('2', 'bls', 'common', '1'), ('2', 'bls', 'common', '10', '0.9', '0.1'), ('2', 'bls', 'common', '10', 'nan', '0.6')]:
             with self.subTest(args=args):
                 self.assert_refused(*args)
 
