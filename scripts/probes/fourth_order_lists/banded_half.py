@@ -1,5 +1,11 @@
 """Combined half-rate comparisons with grade and excess intervals."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: banded_half.py")
+
+
 from fractions import Fraction as Q
 from math import ceil
 from unittest.mock import patch
