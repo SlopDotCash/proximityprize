@@ -282,7 +282,9 @@ def scaffold_missing(keys: list[str], entries: dict[str, dict[str, object]]) -> 
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --f must not quietly mean --force (the
+    # overwrite flag), nor --all mean --all-missing.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("key", nargs="?", help="BibTeX key to scaffold")
     parser.add_argument(
         "--references-json",
