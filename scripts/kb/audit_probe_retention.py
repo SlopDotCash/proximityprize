@@ -222,6 +222,17 @@ def main() -> None:
         ):
             raise SystemExit(
                 f'Refusing to write inventory over retained evidence: {rel}')
+        if rel is not None:
+            tracked = subprocess.run(
+                ['git', 'ls-files', '--error-unmatch', '--', rel],
+                cwd=REPO_ROOT, capture_output=True, check=False)
+            if tracked.returncode == 0:
+                raise SystemExit(
+                    f'Refusing to write inventory over tracked file: {rel}')
+            if tracked.returncode != 1:
+                raise SystemExit(
+                    'Cannot tell whether inventory output is tracked: '
+                    + tracked.stderr.decode(errors='replace').strip())
     result = inventory()
     if args.output:
         try:
