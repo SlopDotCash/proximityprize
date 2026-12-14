@@ -547,7 +547,7 @@ def parse_bib_value(
                 part = MONTH_MACROS[part.lower()]
             elif (
                 macros is not None
-                and re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", part)
+                and not re.fullmatch(r"[+-]?[0-9][0-9A-Za-z_.\-]*", part)
             ):
                 # A bare identifier is a macro reference in BibTeX; an
                 # undefined one (typo, or defined only later in the file)
