@@ -1,5 +1,11 @@
 """Regular half-rate deletion for degree 17, weight 8 and last degree 1."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: seventeen_linear.py")
+
+
 import json
 from collections import Counter
 from fractions import Fraction as Q

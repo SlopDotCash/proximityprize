@@ -1,5 +1,11 @@
 """Exact Taylor numerator gradings and paired base volumes for sixteen-base.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: sixteen_base.py")
+
+
 from fractions import Fraction as F
 from functools import cache
 from itertools import combinations, product

@@ -1,5 +1,11 @@
 """Half-rate height refinement, punctures and certificate sizes."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: short_half.py")
+
+
 from fractions import Fraction as Q
 from unittest.mock import patch
 

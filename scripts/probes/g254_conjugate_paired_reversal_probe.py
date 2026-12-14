@@ -14,6 +14,12 @@ minimum flips half the PAIRS with largest real contribution. This tests whether
 conjugation symmetry repairs the G252/G253 global-discrepancy no-go.
 """
 from __future__ import annotations
+
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: g254_conjugate_paired_reversal_probe.py")
+
 import importlib.util, math
 import numpy as np
 

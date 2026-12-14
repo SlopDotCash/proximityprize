@@ -1,5 +1,11 @@
 """Quarter-rate finite graph certificate. See tilted-quarter.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: tilted_quarter.py")
+
+
 import json
 from fractions import Fraction
 from functools import cache

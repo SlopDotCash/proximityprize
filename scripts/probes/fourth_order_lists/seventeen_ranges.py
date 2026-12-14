@@ -1,5 +1,11 @@
 """Verify the degree-17 regular population in seventeen-ranges.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: seventeen_ranges.py")
+
+
 from collections import Counter
 from fractions import Fraction as F
 from math import floor, lcm
