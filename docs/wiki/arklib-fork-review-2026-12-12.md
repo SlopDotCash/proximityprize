@@ -97,6 +97,26 @@ and the local documentation. All head, tag and recent tip counts are unchanged.
 The ninth pass on 13 December at 19:33 Eastern compared the same 143 forks.
 All 6,869 branch references and 647 tag references were unchanged.
 
+The tenth pass on 14 December covered **144 repositories, 7,082 branch
+heads and 665 tags**. Using the original inclusive cutoff, 47 active
+forks account for 3,466 heads and 298 tags. Across the network there are
+1,574 distinct tips, with 494 in the review window. The
+[additional fork](https://github.com/meerlinconrad-ops/ArkLib) copied 213
+branches and 18 tags. Of the 27 tips newly represented, one replaces the
+[former curve branch](https://github.com/nambeethoven/ArkLib/commit/1cea1f7a648b2a387fe8abe9d38afa338ed1e9d1).
+Its curve sources and tests match canonical [#1820](https://github.com/Verified-zkEVM/ArkLib/pull/1820).
+
+The [batched FRI branch](https://github.com/meerlinconrad-ops/ArkLib/commit/b91088489b8ccf70c66de6ee2171a9a8e319f855)
+predates the protocol rewrite in [#1737](https://github.com/Verified-zkEVM/ArkLib/pull/1737)
+and the move in [#1795](https://github.com/Verified-zkEVM/ArkLib/pull/1795).
+The canonical version retains the three soundness and completeness endpoints,
+all 37 named test helpers and the four evaluated examples. Keep the later
+knowledge and joint-distance checks. The Sum-check branches through
+`c0fbaf2075e` include frames that carry unrelated public data and an extra
+oracle unchanged. Their exponential residual evaluator is superseded by
+the second Sum-check in Spartan. The ledger lists all new tips and the
+exact references of the additional fork.
+
 ## Findings
 
 - **Already accounted for.** 27 tips were upstream ancestors, 101 matched merged PR heads,

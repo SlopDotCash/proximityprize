@@ -2253,5 +2253,139 @@
         "assessment": "Add round-by-round knowledge for positions, reading, batching and final stages on top of #1826. Retain zero-evasion, list and compatibility conditions. This does not close protocol composition."
       }
     ]
+  },
+  "december_14_refresh": {
+    "as_of": "2026-12-14",
+    "upstream": "171c84cb39d1a5922e408a19459e8fb54a74de44",
+    "scope": "All 26 open heads including drafts after the curve-decoding merge. Earlier assessments apply to unchanged heads.",
+    "open_heads": {
+      "1829": "59546049bf09d2a5984d0896853ac1f35381ac7a",
+      "1828": "2b78fb66d00409a5a7ef384dc19b01dd38593d3b",
+      "1826": "6033c6ed22588c957ace45ae9a4baacb6e33022b",
+      "1825": "0a9ead42a137d973037892f96481ef504fbbde35",
+      "1824": "748dcddf877a4fe2b99959813750cd65772cd924",
+      "1821": "ba319344ff1c1c2ae96aa1387e774d13c216f578",
+      "1754": "d08747917a82e2407e9d4ce0e440f59d6a3152a8",
+      "1726": "bfd82ac5d71fc1edaa50aa45331a121643e46cf0",
+      "1723": "c102eaff3e1467db85611575802b84245082e6ec",
+      "1710": "760dfae56c817f0eec1ea5498816969171e91e4e",
+      "1707": "944d126b1b54adb0dc178579238b99c7209097b4",
+      "1697": "073989cad52c4e2258247c76d23bad5ffccef15d",
+      "1692": "e2e5f070c8d1b91d8c2c0521a22b3799dc527228",
+      "1691": "f5712f05b651bc7722845e17508085efba96a2df",
+      "1690": "08353c5de94c29d3018ed453537f70c038ec9fd7",
+      "1689": "aee8d42a50cee6da676c3c989914b81fe792b964",
+      "1688": "6835816af5e1f58a50647ca3c73d54bee4c3f317",
+      "1687": "4fefee8ed10ca78c9f94d59b37d6655a0204a66d",
+      "1669": "76df632cc57ba0b2f964d8375f110d4c783c2c73",
+      "1663": "90b8b89201b26236d0c90dbd7c42ff8f258d2264",
+      "1640": "ca7691c401c304af8093cd4ffe4a1ab290702277",
+      "1622": "d76ec12ae383afd84d6ddd958dd243cc955c08a9",
+      "1608": "8767a20a63fe6625453066b8e008684520ca3d67",
+      "1568": "80f73930af8e1db644bfee50a6762f89c52d798b",
+      "1341": "6d6bf30e8e85aabb380c41680d97e7d22b734f0a",
+      "818": "4dc5142fdcca586ae499cd9d1b1d6dd4b48c8fce"
+    },
+    "source_conflict_counts": {
+      "1828": 3,
+      "1826": 3,
+      "1669": 14,
+      "1341": 29,
+      "818": 3
+    },
+    "merged": [
+      {
+        "number": 1818,
+        "commit": "0a4c017bd09f5ee4ded876e4bddd0dda0273d93b",
+        "title": "feat(AffineCombiner): affine MCA bound with free persistence threshold (#1818)",
+        "assessment": "Use the canonical free affine threshold with the relative fold."
+      },
+      {
+        "number": 1827,
+        "commit": "daf9f48791a0d02b8e138984f02084b09ca21c80",
+        "title": "feat(Interactive): rename prover samples to prover runs and add prover updates witness (#1827)",
+        "assessment": "Use canonical prover runs and witness updates, including loop-counter and final-move checks. Retire the alternate grammar."
+      },
+      {
+        "number": 1816,
+        "commit": "f890afdcea98f6c38d9f247b94484a90170578b3",
+        "title": "feat(Whir): out-of-domain samples, position samplers and batching schedules (#1816)",
+        "assessment": "Adopt canonical sampling and batching definitions for the stage and security proofs."
+      },
+      {
+        "number": 1817,
+        "commit": "2e562c94283c937793ac75c497c03b1e6de02a32",
+        "title": "feat(Whir): folding rounds (scalar, affine, equal-degree affine) (#1817)",
+        "assessment": "Use canonical scalar and affine folding modules throughout the WHIR stack."
+      },
+      {
+        "number": 1820,
+        "commit": "171c84cb39d1a5922e408a19459e8fb54a74de44",
+        "title": "feat(ProximityGap): curve decodability and MCA bounds (#1820)",
+        "assessment": "Adopt canonical curve decoding and MCA bounds with the positive-degree and distance hypotheses."
+      }
+    ],
+    "updated_heads": [
+      {
+        "number": 1622,
+        "title": "chore(kb): refresh generated files",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1622",
+        "head": "d76ec12ae383afd84d6ddd958dd243cc955c08a9",
+        "base": "171c84cb39d1a5922e408a19459e8fb54a74de44",
+        "paths": [
+          "docs/kb/_generated/declarations.json",
+          "docs/kb/_generated/dedup-report.md",
+          "docs/kb/_generated/lean-citations.json",
+          "docs/kb/_generated/references.json",
+          "docs/kb/papers/CHY07.md",
+          "docs/kb/papers/CMP21.md",
+          "docs/kb/papers/Gruen24.md",
+          "docs/kb/papers/LCH14.md",
+          "docs/kb/papers/Ligerito.md",
+          "docs/kb/papers/Mon23.md",
+          "docs/kb/papers/spartan.md",
+          "docs/kb/sources/CHY07/metadata.yml",
+          "docs/kb/sources/CMP21/metadata.yml",
+          "docs/kb/sources/Gruen24/metadata.yml",
+          "docs/kb/sources/LCH14/metadata.yml",
+          "docs/kb/sources/Ligerito/metadata.yml",
+          "docs/kb/sources/Mon23/metadata.yml",
+          "docs/kb/sources/spartan/metadata.yml"
+        ],
+        "assessment": "Regenerate local indexes. Keep local metadata with canonical URLs. Changed paper pages and LXYYZ26 follow #1820 with local bibliography paths."
+      },
+      {
+        "number": 1824,
+        "title": "feat(Whir): stage library with evaluation lemmas and completeness",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1824",
+        "head": "748dcddf877a4fe2b99959813750cd65772cd924",
+        "base": "2e562c94283c937793ac75c497c03b1e6de02a32",
+        "paths": [
+          "ArkLib.lean",
+          "ArkLib/ProofSystem/Whir/Stage.lean",
+          "ArkLib/ProofSystem/Whir/Stage/Commit.lean",
+          "ArkLib/ProofSystem/Whir/Stage/Final.lean",
+          "ArkLib/ProofSystem/Whir/Stage/Fold.lean",
+          "ArkLib/ProofSystem/Whir/Stage/Read.lean",
+          "ArkLib/ProofSystem/Whir/Stage/Sample.lean",
+          "ArkLib/ProofSystem/Whir/Stage/State.lean",
+          "ArkLibTest/ProofSystem/Whir/Stage.lean"
+        ],
+        "assessment": "Stage and test sources match the 826472b3 port. Migrate imports to canonical WHIR modules."
+      },
+      {
+        "number": 1829,
+        "title": "feat(Polynomial): add univariate multiset product polynomial",
+        "url": "https://github.com/Verified-zkEVM/ArkLib/pull/1829",
+        "head": "59546049bf09d2a5984d0896853ac1f35381ac7a",
+        "base": "0a4c017bd09f5ee4ded876e4bddd0dda0273d93b",
+        "paths": [
+          "ArkLib.lean",
+          "ArkLib/Data/Polynomial/MultisetProd.lean",
+          "ArkLibTest/Data/Polynomial/MultisetProd.lean"
+        ],
+        "assessment": "Port multiset product polynomials, root recovery, injectivity and the upstream client. The two main results passed Lean 4.36 with the three standard axioms."
+      }
+    ]
   }
 }
