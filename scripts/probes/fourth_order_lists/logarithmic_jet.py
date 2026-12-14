@@ -1,4 +1,8 @@
 """Exact checks for logarithmic-jet.md. Run with python3 -B."""
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: logarithmic_jet.py")
 
 from fractions import Fraction as Q
 from itertools import product
