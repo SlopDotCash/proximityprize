@@ -8,7 +8,19 @@ if [ "$#" -ne 0 ]; then
   echo "Usage: ./scripts/check-imports.sh" >&2
   exit 2
 fi
-cd "$(git rev-parse --show-toplevel)"
+# Resolve this script's own directory, following symlinks, and check that
+# checkout: `git rev-parse --show-toplevel` resolves the caller's tree, so
+# invoking this script by path (or through a symlink) from inside another
+# checkout checked -- and regenerated/restored -- the caller's umbrellas
+# and reported a verdict for a tree it never looked at.
+script_path="${BASH_SOURCE[0]}"
+while [[ -L "$script_path" ]]; do
+  script_dir="$(cd "$(dirname "$script_path")" && pwd -P)"
+  script_path="$(readlink "$script_path")"
+  [[ "$script_path" != /* ]] && script_path="$script_dir/$script_path"
+done
+SCRIPT_DIR="$(cd "$(dirname "$script_path")" && pwd -P)"
+cd "$SCRIPT_DIR/.."
 python3 scripts/integration/check_consolidation.py
 python3 scripts/check-research-boundary.py
 backup_dir="$(mktemp -d "${TMPDIR:-/tmp}/proximity-imports.XXXXXX")"
