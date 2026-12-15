@@ -5,7 +5,7 @@ at rate 1/2, n = 2^30, budget 2n.  Finds the smallest agreement t for which hstr
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from fractions import Fraction as Fr
 from math import isqrt
 n = 2**30
