@@ -4,8 +4,13 @@ export const DOMAIN = [1, 2, 4, 8, 16, 15, 13, 9];
 export const MESSAGE = [1, 2, 3, 1];
 
 export function encode(coefficients: number[]): number[] {
-  if (coefficients.some((a) => !Number.isInteger(a))) {
-    throw new RangeError("Coefficients must be integers");
+  // Exactly four coefficients: the message is degree < 4, and a
+  // sparse array's holes are skipped by some/map/reduceRight, so
+  // a holey or short list would otherwise encode as if the
+  // missing coefficients were zero instead of being refused.
+  if (coefficients.length !== 4
+      || ![0, 1, 2, 3].every((i) => Number.isInteger(coefficients[i]))) {
+    throw new RangeError("Coefficients must be four integers");
   }
   // JavaScript % keeps the dividend's sign, so reduce into 0..FIELD-1
   // explicitly: -1 and 16 are the same element of F_17. Reduce each
