@@ -45,7 +45,7 @@ def check(p):
 
 if __name__ == '__main__':
     from argparse import ArgumentParser
-    ArgumentParser(description=__doc__).parse_args()
+    ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise RuntimeError('run with assertions enabled')
     primes = [p for p in range(3, 102, 2) if all(p % j for j in range(2, p))]
