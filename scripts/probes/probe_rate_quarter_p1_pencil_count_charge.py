@@ -40,7 +40,7 @@ from __future__ import annotations
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 P_SMALL = 257
 N_SMALL = 256
