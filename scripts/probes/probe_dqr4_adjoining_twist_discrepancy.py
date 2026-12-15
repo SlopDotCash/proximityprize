@@ -252,7 +252,7 @@ def abstract_mean_symmetry_falsifier(m: int) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--primes", nargs="+", type=int, default=[257, 12289, 65537])
     parser.add_argument("--max-n", type=int, default=256)
     parser.add_argument("--falsifier-m", type=int, default=PRODUCTION_M)
