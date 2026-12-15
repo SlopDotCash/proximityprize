@@ -38,3 +38,23 @@ test('whitespace-only values count as missing, not as credentials', () => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID/);
 });
+
+test('a malformed account id or token is refused before any request', () => {
+  // The account id goes into the request URL path: punctuation in it
+  // retargets the check at a different path instead of failing as bad
+  // configuration. Each value must be refused by name, with no fetch.
+  for (const account of ['a/b', 'a?x=1', 'a#frag', 'a b', '../other']) {
+    const result = run({
+      CLOUDFLARE_API_TOKEN: 'dummy',
+      CLOUDFLARE_ACCOUNT_ID: account,
+    });
+    assert.notEqual(result.status, 0, account);
+    assert.match(result.stderr, /CLOUDFLARE_ACCOUNT_ID must be a single account id/);
+  }
+  const spaced = run({
+    CLOUDFLARE_API_TOKEN: 'two tokens',
+    CLOUDFLARE_ACCOUNT_ID: 'abc123',
+  });
+  assert.notEqual(spaced.status, 0);
+  assert.match(spaced.stderr, /CLOUDFLARE_API_TOKEN a single token/);
+});
