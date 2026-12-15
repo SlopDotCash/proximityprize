@@ -10,7 +10,14 @@ import sys
 from collections import Counter
 from common import *
 from invariants import pencil_coeffs, ram_inf, ram_0, nu_plus, is_pencil_p
-n, d, p, fn = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+try:
+    n, d, p = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
+except ValueError:
+    sys.exit("usage: analyze_T.py N D P FN")
+fn = sys.argv[4]
+if (n < 4 or n & (n - 1) or d < 1 or 3 * d > n
+        or (p - 1) % n or not is_probable_prime(p)):
+    sys.exit("usage: analyze_T.py N D P FN")
 g = None
 for h in range(2, p):
     gg = pow(h, (p-1)//n, p)
@@ -18,11 +25,18 @@ for h in range(2, p):
         g = gg; break
 cyc = Cyc(n)
 classes = set()
-for line in open(fn):
+try:
+    with open(fn) as source:
+        lines = source.readlines()
+except OSError as error:
+    sys.exit(f"cannot read {fn}: {error}")
+for line in lines:
     if not line.strip(): continue
     ms = [int(x, 16) for x in line.split()]
     tr = tuple(tuple(e for e in range(n) if m >> e & 1) for m in ms)
     classes.add(dihedral_canon(tr, n))
+if not classes:
+    sys.exit(f"no classes in {fn}: nothing to analyse")
 stats = Counter()
 for cl in sorted(classes):
     A, B, C = cl
