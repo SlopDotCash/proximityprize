@@ -6,7 +6,7 @@ Production output is an exact algebraic certificate, not a Lean theorem.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 from fractions import Fraction
 import json
