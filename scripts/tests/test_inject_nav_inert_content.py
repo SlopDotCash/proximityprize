@@ -43,6 +43,24 @@ class InjectNavInertContentTests(unittest.TestCase):
         self.assertIn("<body>\n<div id=\"arklib-global-nav\">", html)
         self.assertEqual(html.count('id="arklib-global-nav"'), 2)
 
+    def test_nav_id_inside_noscript_does_not_count_as_injected(self):
+        # With scripting on, a browser reads noscript contents as text:
+        # a nav quoted there never renders, so the page still needs the
+        # real one instead of being skipped as already injected.
+        html = self._inject(
+            "<html><head></head><body>"
+            '<noscript><div id="arklib-global-nav"></div></noscript>'
+            "API</body></html>")
+        self.assertIn("<body>\n<div id=\"arklib-global-nav\">", html)
+        self.assertEqual(html.count('id="arklib-global-nav"'), 2)
+
+    def test_body_quoted_in_noscript_is_not_the_real_body(self):
+        html = self._inject(
+            "<html><head><noscript><body></noscript></head>"
+            "<body>API</body></html>")
+        self.assertIn("<body>\n<div id=\"arklib-global-nav\">", html)
+        self.assertEqual(html.count('id="arklib-global-nav"'), 1)
+
     def test_self_closing_textarea_stays_open_until_its_end_tag(self):
         html = self._inject(
             "<html><head></head><textarea/><body></textarea>"
