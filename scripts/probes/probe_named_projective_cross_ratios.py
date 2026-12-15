@@ -104,7 +104,7 @@ def six_matches(n, p, root):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--order', type=int, choices=(256, 512), default=512)
     args = parser.parse_args()
     accident, _ = first_accident(16, 17)
