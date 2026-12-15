@@ -307,7 +307,7 @@ def certify(den, A, primary, small, phase, large, one, two, refine):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--baseline", action="store_true", help="replay the unclipped support profiles"
     )
