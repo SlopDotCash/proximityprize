@@ -75,7 +75,7 @@ def strip_comment_suffix(token: str) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--check", action="store_true", help="Report candidates from the historical map without writing")
     args = parser.parse_args()
     historical = load_json_no_duplicates(ROOT / "scripts/integration/downstream-extensions.json")
