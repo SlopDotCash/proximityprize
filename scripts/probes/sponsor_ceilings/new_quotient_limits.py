@@ -4,7 +4,7 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from math import comb
 
 BLS = 52435875175126190479447740508185965837690552500527637822603658699938581184513
