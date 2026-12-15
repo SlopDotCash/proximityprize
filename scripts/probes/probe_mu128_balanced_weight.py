@@ -81,7 +81,7 @@ def verify(enumerate_coordinates, reverse, selected, shifts):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--rational',action='store_true',help='use exact rational branches throughout')
     parser.add_argument('--reverse-basis',action='store_true')
     parser.add_argument('--field',type=int,choices=(1,2))

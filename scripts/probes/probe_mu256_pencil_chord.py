@@ -130,7 +130,7 @@ def check(data, source, index, duals, binary, reverse):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--reverse-basis',action='store_true')
     args = parser.parse_args()
     fields = json.loads((HERE/'mu128_unit_logs.json').read_text())
