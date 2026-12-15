@@ -24,7 +24,7 @@ Deterministic.  Exit 0 iff Q2's construction verifies (Lambda >= 2, safe, large-
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import itertools
 import sys
