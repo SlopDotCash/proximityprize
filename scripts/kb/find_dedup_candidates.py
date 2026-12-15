@@ -436,8 +436,8 @@ def main() -> int:
         if out.is_symlink() or (out.exists() and (
                 not out.is_file() or out.stat().st_nlink > 1)):
             raise SystemExit(f"Refusing to write dedup report to a linked or non-file path: {out}")
-        if target.suffix.casefold() == ".lean" or target.is_relative_to(REPO_ROOT / "ArkLib"):
-            raise SystemExit(f"Refusing to write dedup report over Lean sources: {out}")
+        if target.suffix.casefold() not in (".md", ".markdown") or target.is_relative_to(REPO_ROOT / "ArkLib"):
+            raise SystemExit(f"Refusing to write dedup report to a non-Markdown output: {out}")
     except (OSError, RuntimeError) as error:
         raise SystemExit(f"Cannot check dedup paths {inp}, {out}: {error}") from error
     if same:
