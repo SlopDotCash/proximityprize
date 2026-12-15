@@ -140,7 +140,7 @@ def run(args):
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser()
+    parser = ArgumentParser(allow_abbrev=False)
     parser.add_argument("--signatures", type=int, default=13)
     parser.add_argument("--max-balanced-witnesses", type=int, default=2)
     parser.add_argument("--regular-only", action="store_true")
