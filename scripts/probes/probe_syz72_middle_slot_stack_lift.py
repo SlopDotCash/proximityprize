@@ -69,7 +69,7 @@ def replay(witness: dict, seed: int, trials: int) -> dict:
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--trials", type=int, default=1500)
     args = parser.parse_args(argv)
     if args.trials < 1:
