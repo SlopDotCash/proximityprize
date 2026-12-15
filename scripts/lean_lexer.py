@@ -383,8 +383,13 @@ def live_mask(readings: list[Reading]) -> bytes:
 def blank(text: str, keep: bytes | bytearray) -> str:
     """`text` with every character whose `keep` byte is 0 replaced by a space.
 
-    Newlines are kept, so offsets and line numbers are unchanged.
+    Newlines are kept, so offsets and line numbers are unchanged. `keep`
+    is one byte per character of `text`; a mask of any other length is
+    refused rather than applied, since a short mask would leave the tail
+    of `text` unblanked for the gates that read the result as live code.
     """
+    if len(keep) != len(text):
+        raise ValueError(f"keep mask has {len(keep)} bytes for {len(text)} characters")
     parts: list[str] = []
     last = 0
     for m in re.finditer(rb"\x00+", bytes(keep)):
