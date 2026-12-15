@@ -370,9 +370,14 @@ def generate_ai_analysis(code_snippet: str, full_file_content: str, model_name: 
         return ""
 
 
-def create_github_issue(title: str, body: str, repo_name: str, label: str, stable_id: str):
+def create_github_issue(title: str, body: str, repo_name: str, label: str, stable_id: str) -> bool:
     """
     Uses the GitHub CLI to create an issue, checking for duplicates using a targeted search for a stable ID.
+
+    Returns True when the issue was created or already exists, False
+    when a `gh` failure means nothing was created: the caller must be
+    able to fail the run instead of reporting success over issues
+    that were never filed.
     """
     # 1. Check if an issue with our stable ID already exists.
     id_comment = f"<!-- sorry-tracker-id: {stable_id} -->"
@@ -396,17 +401,17 @@ def create_github_issue(title: str, body: str, repo_name: str, label: str, stabl
             # We can even parse the JSON to get the issue number for a more informative message.
             issue_number = json.loads(existing_issues)[0]["number"]
             print(f"⚠️  Issue #{issue_number} already exists for '{stable_id}'. Skipping.")
-            return
+            return True
 
     except subprocess.CalledProcessError as e:
         print(f"❌ Error checking for existing issues: {e.stderr}", file=sys.stderr)
-        return  # Do not proceed if the check failed.
+        return False  # Do not proceed if the check failed.
     except (ValueError, KeyError, IndexError, TypeError) as e:
         # Unparseable `gh` output: fail closed rather than creating a
         # possible duplicate.
         print(f"❌ Error checking for existing issues: unexpected output: {e}",
               file=sys.stderr)
-        return
+        return False
 
     # 2. If no duplicates were found, create the new issue.
     full_body = f"{body}\n\n{id_comment}"
@@ -419,8 +424,10 @@ def create_github_issue(title: str, body: str, repo_name: str, label: str, stabl
     try:
         subprocess.run(command, check=True, capture_output=True, text=True, encoding='utf-8')
         print(f"✅ Successfully created issue: '{title}'")
+        return True
     except subprocess.CalledProcessError as e:
         print(f"❌ Failed to create GitHub issue.\nTitle: {title}\nError: {e.stderr}", file=sys.stderr)
+        return False
 
 
 
@@ -607,8 +614,14 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
 
     return sorries_to_process
 
-def process_sorries(sorries: list[dict], repo_name: str, reference_context: str, args):
-    """Processes a list of sorries, generating AI analysis and creating GitHub issues."""
+def process_sorries(sorries: list[dict], repo_name: str, reference_context: str, args) -> int:
+    """Processes a list of sorries, generating AI analysis and creating GitHub issues.
+
+    Returns how many sorries could not be tracked: one failed issue
+    must not stop the others, but the run as a whole has failed and
+    ``main`` exits nonzero instead of claiming every issue exists.
+    """
+    failures = 0
     with concurrent.futures.ThreadPoolExecutor() as executor:
         future_to_sorry = {
             executor.submit(generate_ai_analysis, s['snippet'], s['full_content'], args.model, s['imports_context'], reference_context): s 
@@ -638,9 +651,12 @@ def process_sorries(sorries: list[dict], repo_name: str, reference_context: str,
                 stable_id = sorry_info.get("stable_id") or (
                     f"{sorry_info['decl_name']}@{sorry_info['file_path']}")
                 
-                create_github_issue(title, body, repo_name, args.label, stable_id)
+                if not create_github_issue(title, body, repo_name, args.label, stable_id):
+                    failures += 1
             except Exception as exc:
+                failures += 1
                 print(f"❌ Error processing {sorry_info['file_path']}: {exc}", file=sys.stderr)
+    return failures
 
 # --- Main Logic ---
 
@@ -697,18 +713,23 @@ def main():
 
     if not sorries_to_process:
         print("✅ No new 'sorry' statements found in the diff.")
-        return
+        return 0
 
     if args.dry_run:
         print("DRY RUN: Would process the following new sorries:")
         for sorry in sorries_to_process:
             print(f"  - {sorry['file_path']}:{sorry['line_num']} ({sorry['decl_name'] or 'task'})")
-        return
-    
-    process_sorries(sorries_to_process, repo_name, reference_context, args)
+        return 0
+
+    failures = process_sorries(sorries_to_process, repo_name, reference_context, args)
 
     print("----------------------------------------------------")
+    if failures:
+        print(f"❌ {failures} of {len(sorries_to_process)} sorries could not be tracked; "
+              "see the errors above.", file=sys.stderr)
+        return 1
     print("🎉 All done! Named issues have been created.")
+    return 0
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
