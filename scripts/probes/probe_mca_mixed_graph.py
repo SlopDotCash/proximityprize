@@ -505,7 +505,7 @@ def main():
     if not __debug__:
         raise RuntimeError("run with assertions enabled")
     parts = (initial, blocks, terminal, recurrence, prices)
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--only", choices=[p.__name__ for p in parts])
     args = parser.parse_args()
     for part in parts:
