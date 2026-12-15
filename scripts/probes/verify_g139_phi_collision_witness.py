@@ -242,7 +242,7 @@ def load_witnesses(path: Path) -> list[dict[str, object]]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--witness-json", type=Path, default=None)
     parser.add_argument("--n", type=int, help="Subgroup order for a custom witness.")
     parser.add_argument("--p", type=int, help="Prime modulus for a custom witness.")
