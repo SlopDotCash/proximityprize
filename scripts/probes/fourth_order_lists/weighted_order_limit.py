@@ -7,7 +7,7 @@ the fourth exponent. It does not assume that this rank estimate is tight.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from fractions import Fraction
 from math import prod
 
