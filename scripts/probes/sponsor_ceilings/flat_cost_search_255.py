@@ -5,7 +5,7 @@ saddle-point costs per block-pair triple, count N(D) and |D| exactly, report the
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import sys
 from math import log2, floor
 from itertools import product
