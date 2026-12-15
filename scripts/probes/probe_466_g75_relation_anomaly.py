@@ -94,7 +94,7 @@ def analyze(n: int, p: int, max_r: int) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--beta4", action="store_true", help="include the 16.8M-point beta-4 FFT")
     args = parser.parse_args()
     cells = [(32, 1048609), (64, 264961), (64, 355009), (64, 4017089)]
