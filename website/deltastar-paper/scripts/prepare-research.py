@@ -12,6 +12,16 @@ registry = root / "scripts/probes/hdd_certificates.py"
 # registry they are read from must be exactly the committed one; an
 # uncommitted edit would publish numbers HEAD does not contain.
 registry_rel = registry.relative_to(root).as_posix()
+# A committed symlink at the registry path is tracked and clean however
+# its target changes, so the dirty check below cannot see the rows move:
+# read_text would follow the link and stamp numbers HEAD does not contain
+# with HEAD, exactly what the dirty check exists to prevent. Refuse the
+# link itself, as copy-mine refuses a symlinked onboarding source.
+if registry.is_symlink():
+    raise SystemExit(
+        "Refusing to read the certificate registry through a symlink: "
+        "sourceCommit must describe the registry the rows are read from. "
+        "Replace scripts/probes/hdd_certificates.py with a regular file.")
 tracked = subprocess.run(
     ["git", "ls-files", "--error-unmatch", "--", registry_rel],
     cwd=root, capture_output=True,
