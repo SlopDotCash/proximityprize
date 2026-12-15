@@ -46,7 +46,7 @@ if (typeof research.sourceCommit !== "string" || !research.sourceCommit.trim()) 
 // Read attributes only on opening tags. Skip each raw-text body before
 // scanning the next tag so a quoted comment opener or a different closing
 // tag inside a script cannot hide or invent later links.
-const values = new Map([["id", []], ["src", []], ["href", []]]);
+const values = new Map([["id", []], ["src", []], ["href", []], ["srcset", []], ["imagesrcset", []]]);
 const tags = /<!--[\s\S]*?(?:-->|$)|<([a-z][\w:.-]*)(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
 for (let tag; (tag = tags.exec(html));) {
   if (!tag[1]) continue;
@@ -87,7 +87,33 @@ for (const href of attributes("href")) {
   const source = parts.join("/");
   if (!contained(root, source)) fail(`Missing research source: ${source}`);
 }
-const assets = new Set([...attributes("src"), ...attributes("href")].filter((value) => value.includes("/_next/")));
+// Responsive candidates live in srcset/imagesrcset, not src/href: Next/Image
+// emits the real asset URLs there, so scanning only src/href verified an
+// export whose responsive image candidate was missing. A candidate URL runs
+// to the next whitespace (a data: URL's comma is part of the URL, not a
+// separator); descriptors then run to the next comma.
+const srcsetUrls = (value) => {
+  const urls = [];
+  let index = 0;
+  while (index < value.length) {
+    while (index < value.length && /[\s,]/.test(value[index])) index++;
+    if (index >= value.length) break;
+    const start = index;
+    while (index < value.length && !/\s/.test(value[index])) index++;
+    const url = value.slice(start, index);
+    if (url.endsWith(",")) {
+      if (url.replace(/,+$/, "")) urls.push(url.replace(/,+$/, ""));
+      continue;
+    }
+    urls.push(url);
+    while (index < value.length && value[index] !== ",") index++;
+  }
+  return urls;
+};
+const assets = new Set([...attributes("src"), ...attributes("href"),
+  ...attributes("srcset").flatMap(srcsetUrls),
+  ...attributes("imagesrcset").flatMap(srcsetUrls)]
+  .filter((value) => value.includes("/_next/")));
 // Likewise, an export referencing no _next assets at all is a broken
 // export, not a verified one with "0 assets".
 if (assets.size === 0) fail("Export references no _next assets");
