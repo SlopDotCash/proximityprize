@@ -335,7 +335,7 @@ def run(result_json: Path | None, verify_json: Path | None) -> ContractResult:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument(
         "--result-json",
         type=Path,
