@@ -175,7 +175,7 @@ def run(free_pivot=False, timeout_ms=0):
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser()
+    parser = ArgumentParser(allow_abbrev=False)
     parser.add_argument("--free-pivot", action="store_true")
     parser.add_argument("--timeout-ms", type=int, default=0)
     args = parser.parse_args()
