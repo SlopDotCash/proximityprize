@@ -7,7 +7,7 @@ bound 4B^2 for any B with 2B <= n <= B^3/2, nB <= p)."""
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import sys
 from collections import Counter
