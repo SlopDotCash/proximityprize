@@ -93,7 +93,7 @@ def rank(m, W, V, c, tilts=(), k=101):
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     for params, expect in [
