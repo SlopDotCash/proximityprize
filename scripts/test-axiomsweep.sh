@@ -9,6 +9,10 @@
 # `neverAllowlistable`.
 
 set -euo pipefail
+if [ "$#" -ne 0 ]; then
+  echo "Usage: test-axiomsweep.sh" >&2
+  exit 2
+fi
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
