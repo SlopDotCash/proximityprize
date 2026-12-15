@@ -2,7 +2,7 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 # Block-scale profile audit for the SYZ51 assembly-bypass conjecture.
 # Question: at spread parameters (m>=4 blocks, each union U_j > 2n/3, rate 1/2 n=2k),
