@@ -13,7 +13,7 @@ that the formula block sum equals blockBudget_d.  Also report the exact block-mi
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import itertools
 from hdcore import Cd, tsub, blockBudget_d
 
