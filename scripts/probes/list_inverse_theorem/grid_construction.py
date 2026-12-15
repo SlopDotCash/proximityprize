@@ -7,7 +7,7 @@ in two primes; plus a few variants (other block partitions)."""
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from itertools import combinations
 from pgtools import Fld, P62, P61, structure
 from analyze_k2_configs import exact_list_lines
