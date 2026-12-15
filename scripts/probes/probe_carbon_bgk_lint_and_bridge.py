@@ -160,6 +160,9 @@ def verify_bridge_arithmetic() -> None:
 
 
 def main() -> int:
+    if len(set(sys.argv[1:])) != len(sys.argv[1:]):
+        print("usage: probe_carbon_bgk_lint_and_bridge.py [FILE ...] (each file at most once)", file=sys.stderr)
+        return 2
     verify_bridge_arithmetic()
     failed = False
     for arg in sys.argv[1:]:
