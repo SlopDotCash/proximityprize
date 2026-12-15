@@ -70,7 +70,7 @@ def run(p, n, rng, mixed, k):
 if __name__ == '__main__':
     import argparse
 
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise RuntimeError("Enable assertions to verify this calculation")
     rng = Random(91111)
