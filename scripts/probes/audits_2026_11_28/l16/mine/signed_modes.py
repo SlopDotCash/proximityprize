@@ -7,7 +7,7 @@ import argparse
 if __name__ == "__main__":
     argparse.ArgumentParser(
         description="Test the signed-mode claims for the P1 sixteenth-rate witness."
-    ).parse_args()
+    , allow_abbrev=False).parse_args()
 import random
 from collections import defaultdict
 M = 128
