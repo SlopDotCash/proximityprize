@@ -10,7 +10,7 @@ which is d - 1 conditions. Prints log2 of the count at production size and the s
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from math import lgamma, log, log2, factorial
 
 def log2_multinomial_triples(n, d):
