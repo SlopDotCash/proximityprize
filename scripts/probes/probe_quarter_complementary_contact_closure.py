@@ -12,7 +12,7 @@ Verifies:
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import random
 
 P = (1 << 31) - 1  # 2^31 - 1
