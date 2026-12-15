@@ -62,8 +62,68 @@ def _aliases_registry(node):
     return False
 
 
+_MUTATING_METHODS = {
+    "add", "append", "clear", "discard", "extend", "insert", "pop",
+    "remove", "reverse", "setdefault", "sort", "update",
+    "__delitem__", "__setitem__",
+}
+
+
 def check_nested_mutations(stmt):
     """The literal reader handles only direct top-level stores and calls."""
+    # A loop variable bound from the registry aliases a row (or the list
+    # itself) just as `alias = RECORDS` does: `for row in RECORDS:
+    # row[5] = 999` and `[row.__setitem__(5, 999) for row in RECORDS]`
+    # mutate the registry the literal reader already read, so the rows
+    # published under HEAD were the pre-mutation ones. Refuse a store,
+    # a mutating method call, or a fresh alias rooted at such a variable.
+    # Read-only loops (the registry's own validation unpacks rows) and
+    # passing unpacked scalars to helpers stay allowed.
+    bound = set()
+    for node in ast.walk(stmt):
+        if isinstance(node, (ast.For, ast.AsyncFor)) \
+                and _aliases_registry(node.iter):
+            bound.update(n.id for n in ast.walk(node.target)
+                         if isinstance(n, ast.Name))
+        elif isinstance(node, ast.comprehension) \
+                and _aliases_registry(node.iter):
+            bound.update(n.id for n in ast.walk(node.target)
+                         if isinstance(n, ast.Name))
+    if bound:
+        def root_name(node):
+            while isinstance(node, (ast.Subscript, ast.Attribute)):
+                node = node.value
+            return node.id if isinstance(node, ast.Name) else None
+
+        # A fresh alias of a loop variable (`alias = row`) carries the
+        # same reach; merely reading a field (`agreement = row[5]`)
+        # binds a scalar and stays allowed, so only an alias that is
+        # itself mutated below is refused.
+        for node in ast.walk(stmt):
+            if isinstance(node, (ast.Assign, ast.AnnAssign)) \
+                    and node.value is not None \
+                    and isinstance(node.value, ast.Name) \
+                    and node.value.id in bound:
+                targets = (node.targets if isinstance(node, ast.Assign)
+                           else [node.target])
+                bound.update(n.id for t in targets
+                             for n in ast.walk(t)
+                             if isinstance(n, ast.Name))
+        for node in ast.walk(stmt):
+            mutated = (
+                isinstance(node, ast.Subscript)
+                and isinstance(node.ctx, (ast.Store, ast.Del))
+                and root_name(node) in bound
+            ) or (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr in _MUTATING_METHODS
+                and root_name(node.func.value) in bound
+            )
+            if mutated:
+                raise SystemExit(
+                    "Unsupported nested certificate registry mutation: "
+                    "use a top-level literal assignment, +=, append or extend.")
     direct = []
     if isinstance(stmt, ast.Assign):
         direct = stmt.targets
