@@ -12,9 +12,6 @@
 # Implements requirement (2) of issue #47.
 set -euo pipefail
 
-REPO_ROOT="$(git rev-parse --show-toplevel)"
-cd "$REPO_ROOT"
-
 JSON_OUT=""
 while (( $# )); do
   case "$1" in
@@ -33,6 +30,31 @@ while (( $# )); do
     *) echo "Unknown arg: $1" >&2; exit 1 ;;
   esac
 done
+
+# Resolve this script's own checkout, following symlinks, instead of
+# `git rev-parse --show-toplevel` in the caller's cwd: invoked by path
+# (or through a symlink) while standing in another checkout, that
+# scanned the caller's ArkLib/ with the caller's lean_lexer.py and
+# wrote --json there, so a clean foreign tree reported 0 holes and
+# exited 0 while this checkout's live sorry/admit tokens were never
+# scanned -- the same wrong-checkout trap scripts/pg-warm.sh already
+# resolves its own directory to avoid. Argument refusal above still
+# happens first, and a failed resolution exits before any scan or
+# write. A relative --json path stays relative to the scanned root,
+# as it was when the root came from the caller's checkout.
+script_path="${BASH_SOURCE[0]}"
+case "$script_path" in
+  */*) ;;
+  *) script_path="$(command -v -- "$script_path")" || exit 1 ;;
+esac
+while [[ -L "$script_path" ]]; do
+  script_dir="$(cd "$(dirname "$script_path")" && pwd -P)" || exit 1
+  script_path="$(readlink "$script_path")" || exit 1
+  [[ "$script_path" != /* ]] && script_path="$script_dir/$script_path"
+done
+script_dir="$(cd "$(dirname "$script_path")" && pwd -P)" || exit 1
+REPO_ROOT="$(cd "$script_dir/.." && pwd -P)" || exit 1
+cd "$REPO_ROOT" || exit 1
 
 # The JSON report is written with a plain open(..., "w") below, so refuse
 # an output that is not an unlinked report file of its own, exactly as
