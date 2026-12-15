@@ -49,13 +49,14 @@ class _InsertionPoints(HTMLParser):
     attribute names already lower-cased.
     """
 
-    # Elements whose contents are text (textarea/title are RCDATA) or
-    # inert (template) in a browser: markup quoted inside them is not a
+    # Elements whose contents are text (textarea/title are RCDATA),
+    # inert (template), or text while scripting runs (noscript) in a
+    # browser: markup quoted inside them is not a
     # tag, exactly like the comment/script-string cases above. The
     # parser only treats script/style as CDATA, so without this a
     # sample `<body>` or nav id inside a textarea/template was taken
     # for the real one and the nav landed where it never renders.
-    _INERT_CONTENT = frozenset({"textarea", "title", "template"})
+    _INERT_CONTENT = frozenset({"textarea", "title", "template", "noscript"})
 
     def __init__(self, content, css_href):
         super().__init__(convert_charrefs=False)
@@ -87,7 +88,7 @@ class _InsertionPoints(HTMLParser):
             self.head_close = self._offset()
 
     def handle_startendtag(self, tag, attrs):
-        # In HTML the slash on <textarea/> or <template/> is ignored
+        # In HTML the slash on <textarea/>, <template/> or <noscript/> is ignored
         # and the element stays open; the parser's default would
         # report a matching end tag and end the inert region early.
         if tag in self._INERT_CONTENT:
