@@ -94,7 +94,7 @@ def census(n: int, p: int, s: int) -> dict[str, int | float]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--cell", action="append", default=[], help="n,p pair")
     ap.add_argument("--depth", type=int, default=5)
     args = ap.parse_args()
