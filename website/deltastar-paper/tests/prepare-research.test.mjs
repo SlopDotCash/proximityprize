@@ -68,3 +68,30 @@ test('prepare-research refuses an uncommitted certificate registry', () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+// An unknown argument such as --dry-run must not be silently ignored:
+// the script takes no arguments, so it must refuse before writing
+// data/research.json instead of publishing anyway.
+test('prepare-research refuses unknown arguments instead of publishing', () => {
+  const root = mkdtempSync(join(tmpdir(), 'prepare-research-args-'));
+  try {
+    const site = join(root, 'website', 'deltastar-paper');
+    const scripts = join(site, 'scripts');
+    mkdirSync(scripts, { recursive: true });
+    copyFileSync(
+      fileURLToPath(new URL('../scripts/prepare-research.py', import.meta.url)),
+      join(scripts, 'prepare-research.py'),
+    );
+    for (const args of [['--dry-run'], ['--help'], ['extra']]) {
+      const result = spawnSync(
+        'python3', [join(scripts, 'prepare-research.py'), ...args],
+        { cwd: root, encoding: 'utf8' },
+      );
+      assert.notEqual(result.status, 0, result.stdout + result.stderr);
+      assert.match(result.stdout + result.stderr, /expected no arguments/);
+      assert.equal(existsSync(join(site, 'data', 'research.json')), false);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
