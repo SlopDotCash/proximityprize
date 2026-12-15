@@ -557,7 +557,7 @@ def fmt_poly(c: list[int], p: int) -> str:
 # main
 # ----------------------------------------------------------------------------
 def main() -> None:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--trials", type=int, default=20000)
     ap.add_argument("--demo-false-positive", action="store_true")
     ap.add_argument("--no-structured", action="store_true")
