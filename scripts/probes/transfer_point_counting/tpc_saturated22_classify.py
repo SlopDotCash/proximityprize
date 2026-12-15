@@ -15,6 +15,7 @@ import sys
 from collections import Counter
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 import tpc_saturated22 as T
+from tpc_cyclo import valid_field
 
 def run(N, p):
     z = T.root_of_unity(N, p)
@@ -116,7 +117,12 @@ def run(N, p):
     return examples
 
 if __name__ == '__main__':
-    N, p = int(sys.argv[1]), int(sys.argv[2])
+    try:
+        N, p = int(sys.argv[1]), int(sys.argv[2])
+    except ValueError:
+        sys.exit("usage: tpc_saturated22_classify.py N P")
+    if N < 4 or not valid_field(N, p):
+        sys.exit("usage: tpc_saturated22_classify.py N P")
     ex = run(N, p)
     for k, v in ex.items():
         if k.startswith('irreducible'):
