@@ -10,9 +10,15 @@ if len(_sys.argv) < 3 or (__name__ == "__main__" and len(_sys.argv) > 3):
 
 import sys
 sys.path.insert(0, __import__('os').path.dirname(__file__))
+from tpc_cyclo import valid_field
 from tpc_mobius import root_of_unity, mobius_through
 
-N, p = int(sys.argv[1]), int(sys.argv[2])
+try:
+    N, p = int(sys.argv[1]), int(sys.argv[2])
+except ValueError:
+    sys.exit("usage: tpc_mobius_S.py N P")
+if N < 4 or not valid_field(N, p):
+    sys.exit("usage: tpc_mobius_S.py N P")
 z = root_of_unity(N, p)
 dom = [pow(z, i, p) for i in range(N)]
 idx = {v: i for i, v in enumerate(dom)}
