@@ -221,7 +221,8 @@ def summary(base: str) -> None:
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0], allow_abbrev=False)
     parser.add_argument("command", choices=["summary", "files", "deleted", "stale-refs",
                                             "restore-generated"],
                         nargs="?", default="summary")
