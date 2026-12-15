@@ -255,7 +255,8 @@ def canonicalize_inferred_keys(
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        allow_abbrev=False, description=__doc__)
     parser.add_argument(
         "--keys",
         action="append",
