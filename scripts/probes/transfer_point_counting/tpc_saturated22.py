@@ -19,7 +19,11 @@ if __name__ == "__main__" and (len(_sys.argv) != 3):
     _sys.exit("usage: tpc_saturated22.py N P")
 
 import itertools
+import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tpc_cyclo import valid_field
 
 
 def root_of_unity(N, p):
@@ -59,7 +63,12 @@ def nullspace(rows, ncols, p):
 
 
 def main():
-    N, p = int(sys.argv[1]), int(sys.argv[2])
+    try:
+        N, p = int(sys.argv[1]), int(sys.argv[2])
+    except ValueError:
+        sys.exit("usage: tpc_saturated22.py N P")
+    if N < 4 or not valid_field(N, p):
+        sys.exit("usage: tpc_saturated22.py N P")
     z = root_of_unity(N, p)
     dom = [pow(z, i, p) for i in range(N)]
     mus = set(dom)
