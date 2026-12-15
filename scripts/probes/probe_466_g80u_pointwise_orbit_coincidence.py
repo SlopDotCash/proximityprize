@@ -10,7 +10,7 @@ Also: is the argmax b related to H (e.g. b in H, or b in a small coset)?
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import math, sys
 
 def order(a, p):
