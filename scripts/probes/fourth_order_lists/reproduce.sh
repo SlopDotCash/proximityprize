@@ -4,6 +4,17 @@
 # Usage: reproduce.sh [legacy|capped|all]   (default all).  At most 3 worker processes.
 set -u
 what=${1:-all}
+if [ "$#" -gt 1 ]; then
+  echo "Usage: reproduce.sh [legacy|capped|all]" >&2
+  exit 2
+fi
+case "$what" in
+  legacy|capped|all) ;;
+  *)
+    echo "Usage: reproduce.sh [legacy|capped|all]" >&2
+    exit 2
+    ;;
+esac
 py() { out=$1; shift; echo "[$(date +%T)] $out"; systemd-run --user --scope --quiet -p MemoryMax=4G nice -n 10 python3 "$@" > "$out" 2>&1; }
 if [[ $what == legacy || $what == all ]]; then
   py fo4core_selftest.out fo4core.py
