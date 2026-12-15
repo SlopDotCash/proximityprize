@@ -3,7 +3,7 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 # G220 opus-core probe.  NON-OVERLAPPING SEAM: physical-space signed correlation.
 #
 # Every prior lane worked in MELLIN/character space (G214/G216/G217/G218/G219),
