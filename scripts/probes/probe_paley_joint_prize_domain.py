@@ -6,7 +6,7 @@ Run with Python 3. All checks use integers and stay active under python -O.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 from math import gcd
 
