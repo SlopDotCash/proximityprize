@@ -40,7 +40,7 @@ def cos_lower(upper):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--certificate", type=Path, default=Path(__file__).resolve().parent
                         / "certificates" / "phi36960-primo.cert", help="PRIMO certificate to bind")
     args = parser.parse_args()
