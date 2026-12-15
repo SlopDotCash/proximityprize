@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -241,6 +242,15 @@ def main(argv: Sequence[str] = ()) -> int:
                     not output.is_file() or output.stat().st_nlink > 1))):
             raise SystemExit(
                 "Generated output path is not an unlinked regular file: "
+                + output.relative_to(ROOT).as_posix())
+        # A read-only output (or a read-only parent for a missing one)
+        # is the same mid-write trap: ArkLib.lean was already rewritten
+        # before the lakefile write raised PermissionError, leaving the
+        # surfaces disagreeing.  Refuse before writing any of them.
+        if not (os.access(output, os.W_OK) if output.exists()
+                else os.access(output.parent, os.W_OK | os.X_OK)):
+            raise SystemExit(
+                "Generated output path is not writable: "
                 + output.relative_to(ROOT).as_posix())
     try:
         config = config_path.read_text(encoding="utf-8")
