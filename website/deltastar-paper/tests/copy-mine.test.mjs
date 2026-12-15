@@ -32,7 +32,7 @@ function layout(t) {
   }
   const pub = join(root, 'website', 'deltastar-paper', 'public');
   mkdirSync(pub, { recursive: true });
-  return { root, pub, run: () => spawnSync(process.execPath, [join(scripts, 'copy-mine.mjs')], { encoding: 'utf8' }) };
+  return { root, pub, run: (...args) => spawnSync(process.execPath, [join(scripts, 'copy-mine.mjs'), ...args], { encoding: 'utf8' }) };
 }
 
 test('publishes the three onboarding files', (t) => {
@@ -152,5 +152,15 @@ test('all onboarding sources are published together', (t) => {
   assert.equal(result.status, 0, result.stderr);
   for (const name of destinations) {
     assert.equal(readFileSync(join(pub, name), 'utf8'), `new ${name}\n`);
+  }
+});
+
+test('refuses unknown arguments instead of publishing anyway', (t) => {
+  const { pub, run } = layout(t);
+  for (const arg of ['--dry-run', '--help', 'mission.md']) {
+    const result = run(arg);
+    assert.notEqual(result.status, 0, result.stdout);
+    assert.match(result.stderr, /copy-mine: usage/);
+    assert.equal(existsSync(join(pub, 'mission.md')), false);
   }
 });
