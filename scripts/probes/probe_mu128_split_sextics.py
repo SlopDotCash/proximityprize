@@ -113,7 +113,7 @@ def inspect_cubics(prime, generator, anchored):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--reverse-pivots', action='store_true')
     args = parser.parse_args()
     rows = candidates(args.reverse_pivots)
