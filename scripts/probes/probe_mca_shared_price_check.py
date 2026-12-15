@@ -288,7 +288,7 @@ def layers(m, V, W, L, U, K, M, F):
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     tight()
