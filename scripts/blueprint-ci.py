@@ -19,6 +19,15 @@ def require_success(result):
         raise ValueError(f"Blueprint rendering did not succeed: {result or 'missing result'}")
 
 
+def _no_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def fetch_run_jobs():
     """The jobs of this workflow run attempt, from the GitHub REST API."""
     api = os.environ.get("GITHUB_API_URL", "https://api.github.com")
@@ -33,7 +42,7 @@ def fetch_run_jobs():
             "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
         })
         with urllib.request.urlopen(request, timeout=30) as response:
-            payload = json.load(response)
+            payload = json.load(response, object_pairs_hook=_no_duplicate_keys)
         # A malformed payload is a transient API failure the caller retries;
         # report it as ValueError so a KeyError from a missing environment
         # variable above is not mistaken for one and polled for 45 minutes.
