@@ -23,7 +23,7 @@ Run with: timeout 600 nice -n 10 python3 scripts/probes/probe_anchored_half_rate
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import random
 from functools import lru_cache
