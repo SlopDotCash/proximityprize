@@ -127,8 +127,18 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     failures = research_aliases(root, sources)
     for path in sources:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            failures.append(
+                f'{path.relative_to(root).as_posix()}: unreadable production source (not UTF-8)')
+            continue
+        except OSError as error:
+            failures.append(
+                f'{path.relative_to(root).as_posix()}: unreadable production source ({error.strerror or error})')
+            continue
         failures.extend(f'{path.relative_to(root).as_posix()}:{line}: forbidden import {module}'
-                        for line, module in research_imports(path.read_text(encoding="utf-8")))
+                        for line, module in research_imports(text))
     if failures:
         print('\n'.join(failures))
         return 1
