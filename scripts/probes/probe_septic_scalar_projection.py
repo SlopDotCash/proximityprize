@@ -112,7 +112,7 @@ def count_contacts(layout, p):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     primes = {'control': 65537, 'first': P1, 'second': P2, 'lift': LIFT_PRIME}
     parser.add_argument('--fields', nargs='+', choices=primes, default=list(primes))
     args = parser.parse_args()
