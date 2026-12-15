@@ -204,6 +204,15 @@ def main() -> int:
         # error, like a malformed inventory, not a traceback.
         print(f"ERROR: cannot read build log {log_path}: {error}", file=sys.stderr)
         return 2
+    if not any(line.strip() for line in lines):
+        # An empty log (or one holding only blank lines, as a
+        # truncated capture leaves) contains no build output to
+        # check; passing it reports a warning budget that was never
+        # measured against a build.
+        print(f"ERROR: build log {log_path} is empty; "
+              "refusing to pass the warning gate on no build output.",
+              file=sys.stderr)
+        return 2
 
     # A ``--path-prefix ./ArkLib/`` spelling must match the same warnings
     # as ``ArkLib/``: the log path is stripped of ``./`` below, so an
