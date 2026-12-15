@@ -1,3 +1,11 @@
+// No arguments are defined; the check is configured only through the
+// environment below. Refuse a stray argument (a mistyped flag, --help, or
+// --dry-run) instead of silently ignoring it and running the live
+// Cloudflare check anyway, which would report success for a command the
+// caller never asked to execute.
+if (process.argv.length > 2) {
+  throw new Error("Usage: check-cloudflare.mjs -- no arguments are accepted; configure CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in the environment.");
+}
 const token = process.env.CLOUDFLARE_API_TOKEN?.trim();
 const account = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
 // The workflow maps the PROXIMITYPRIZE_CLOUDFLARE_API_TOKEN secret and the
