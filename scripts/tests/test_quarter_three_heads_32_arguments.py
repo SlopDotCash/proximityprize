@@ -1,6 +1,7 @@
 """Argument validation for the Quarter three heads 32 probe.
 
-The probe takes no arguments but ignored any that were given: a typo'd flag ran the full probe and printed its verdict as if the requested run had happened."""
+The probe takes no arguments but ignored any that were given: a typo'd flag ran the full probe and printed its verdict as if the requested run had happened. Abbreviated --hel was also
+silently accepted as --help."""
 import subprocess
 import sys
 import unittest
@@ -28,6 +29,18 @@ class QuarterThreeHeads32Arguments(unittest.TestCase):
             with self.subTest(args=args):
                 result = self.assert_refused(*args)
                 self.assertEqual(result.stdout, '')
+
+    def test_abbreviated_help_refused(self):
+        for args in [("--hel",), ("--he",)]:
+            with self.subTest(args=args):
+                result = self.assert_refused(*args)
+                self.assertEqual(result.stdout, '')
+                self.assertIn("unrecognized arguments", result.stderr)
+
+    def test_help_still_works(self):
+        result = self.run_probe("--help")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("usage:", result.stdout)
 
     def test_valid_run_still_works(self):
         result = self.run_probe()
