@@ -12,7 +12,7 @@ Z[zeta_n] dependence; no fibre antipodal; fibres not in one coset of mu_{n/2}.  
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import math
 import os
 import sys
