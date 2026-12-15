@@ -58,6 +58,13 @@ test('an empty or partial deployment manifest cannot verify production', async (
     'an unexpected extra file': manifest({ ...full, 'extra.md': hash('extra') }),
     'a malformed hash': manifest({ ...full, 'codex.md': 'not-a-sha256' }),
     'no commit': { files: full },
+    // The commit prepare-research stamps is a full `git rev-parse HEAD`
+    // SHA; anything else is not the provenance the success line claims.
+    'a branch name as commit': { commit: 'main', files: full },
+    'a short commit': { commit: COMMIT.slice(0, 12), files: full },
+    'a padded commit': { commit: ` ${COMMIT} `, files: full },
+    'an uppercase commit': { commit: COMMIT.toUpperCase(), files: full },
+    'a whitespace commit': { commit: '   ', files: full },
   };
   for (const [name, payload] of Object.entries(cases)) {
     await t.test(name, async (t) => {
