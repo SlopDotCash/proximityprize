@@ -23,7 +23,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pencil_tools import (mask_to_set, canon_triple, fp_pencil, char0_pencil, antipodal,
-                          pl_violation, ramification, v2, gen_mu)
+                          is_prime, pl_violation, ramification, v2, gen_mu)
 
 
 def two_adic_ok(T, n):
@@ -98,7 +98,11 @@ def main():
         n, d = int(sys.argv[2]), int(sys.argv[3])
         ps = [int(x) for x in sys.argv[4:]]
     except ValueError:
-        sys.exit("usage: census_analysis.py RAWDIR N D [P...]")
+        sys.exit("usage: census_analysis.py RAWDIR N D P [P...]")
+    if (not ps or len(set(ps)) != len(ps) or n < 2 or n & (n - 1)
+            or d < 1 or 3 * d > n or not os.path.isdir(rawdir)
+            or any(p <= 2 or (p - 1) % n or not is_prime(p) for p in ps)):
+        sys.exit("usage: census_analysis.py RAWDIR N D P [P...]")
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, "census_%d_%d.jsonl" % (n, d)), "a") as out:
         for p in ps:
