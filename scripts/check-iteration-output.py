@@ -64,6 +64,14 @@ def main(argv: list[str] | None = None) -> int:
     output = (buffer.read().decode("utf-8", errors="replace")
               if buffer is not None else sys.stdin.read())
     output = ANSI_RE.sub("", output)
+    # Progress output overwrites its line with a bare carriage return, so a
+    # report or warning printed after it sits mid-"line" as far as the
+    # line-anchored patterns above are concerned: `building\r'foo' depends
+    # on axioms: [sorryAx]` matched neither the report pattern nor the
+    # malformed-report guard and passed unaudited, and a sorry warning
+    # after a carriage return was likewise invisible. Treat CR (and CRLF)
+    # as the line break it renders as.
+    output = output.replace("\r\n", "\n").replace("\r", "\n")
     residuals, manifest_errors = load_manifest(ALLOWLIST_PATH)
     if manifest_errors:
         print("\n".join(manifest_errors))
