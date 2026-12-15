@@ -108,6 +108,6 @@ def run(p):
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     for prime in (65537, 65539):
         run(prime)
