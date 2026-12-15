@@ -38,6 +38,9 @@ def verify_core_orbit_period_arithmetic() -> None:
 
 
 def main() -> int:
+    if len(set(sys.argv[1:])) != len(sys.argv[1:]):
+        print("usage: probe_carbon_bgk_core_orbit_period.py [FILE ...] (each file at most once)", file=sys.stderr)
+        return 2
     verify_core_orbit_period_arithmetic()
     failed = False
     for arg in sys.argv[1:]:
