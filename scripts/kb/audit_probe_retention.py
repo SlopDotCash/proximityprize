@@ -180,7 +180,7 @@ def inventory() -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument('--output', type=Path, help='Write the full JSON inventory to this local path')
     args = parser.parse_args()
     if args.output:
