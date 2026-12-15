@@ -264,7 +264,7 @@ def exact_excess(p: int, n: int, keys: np.ndarray, cnts: np.ndarray, e3_char0: i
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--n", type=int, default=32)
     args = ap.parse_args()
     n = args.n
