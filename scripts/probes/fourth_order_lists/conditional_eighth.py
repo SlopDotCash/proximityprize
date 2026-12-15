@@ -7,7 +7,7 @@ terminal product and initial exceptional weight before maximizing.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import json
 from fractions import Fraction
