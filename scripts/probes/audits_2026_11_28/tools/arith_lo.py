@@ -3,7 +3,7 @@
 if __name__ == "__main__":
     import argparse
 
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 n=2**30; k=2**28; d=k-1; e=447392427; t=n-e
 print("t",t, t==626349397)
