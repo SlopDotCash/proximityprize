@@ -20,7 +20,7 @@ for product sets D = prod D_P, with an optional reserved exponent rho for the co
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import sys
 from math import log2
 from functools import lru_cache
