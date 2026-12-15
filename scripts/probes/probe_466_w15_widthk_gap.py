@@ -23,7 +23,7 @@ Deterministic.  Exit 0 iff the secant pair verifies at (17,16,4,11).
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import itertools
 import sys
