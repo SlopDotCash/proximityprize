@@ -6,7 +6,7 @@ import argparse
 if __name__ == "__main__":
     argparse.ArgumentParser(
         description="Independent exact check of the sixteenth-list factor contact orders (n=2^30, k=n/16)."
-    ).parse_args()
+    , allow_abbrev=False).parse_args()
 from fractions import Fraction as Fr
 from math import comb
 import sys
