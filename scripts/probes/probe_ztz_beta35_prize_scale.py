@@ -14,7 +14,7 @@ Provenance: mirrors scripts/probes/probe_ztz_beta4_prize_scale.py (β = 4, [2^12
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 
 _MR_BASES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
