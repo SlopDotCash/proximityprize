@@ -165,3 +165,23 @@ test("verify-export accepts branch blob links to an existing source", (t) => {
     assert.equal(result.status, 0, blobRef + result.stdout + result.stderr);
   }
 });
+
+test("verify-export checks _next assets named only by srcset", (t) => {
+  // Next/Image puts the responsive candidates in srcset, not src: a missing
+  // candidate verified as a good export because only src/href were scanned.
+  for (const extraHtml of [
+    '<img src="/_next/static/chunk.js" srcset="/_next/static/missing.png 1x, /_next/static/chunk.js 2x">',
+    '<link rel="preload" as="image" imagesrcset="/_next/static/missing.png 1x">',
+  ]) {
+    const result = fixture(t, { blobPath: "docs/plain.md", extraHtml });
+    assert.notEqual(result.status, 0, extraHtml + result.stdout + result.stderr);
+    assert.match(result.stderr, /Missing exported asset/);
+  }
+  // A data: candidate contains a comma that is not a candidate separator,
+  // and a present _next candidate after it must still verify.
+  const ok = fixture(t, {
+    blobPath: "docs/plain.md",
+    extraHtml: '<img srcset="data:image/png;base64,iVBORw0KGgo= 1x, /_next/static/chunk.js 2x">',
+  });
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+});
