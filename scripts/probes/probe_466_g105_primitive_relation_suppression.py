@@ -25,7 +25,7 @@ Run: python probe_466_g105_primitive_relation_suppression.py
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import random
 from collections import defaultdict
 
