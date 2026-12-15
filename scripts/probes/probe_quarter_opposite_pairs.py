@@ -144,7 +144,7 @@ def census(p, generator, visit=None):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--fields', nargs='+', default=['97', '65537'],
                         choices=['97', '65537', 'first', 'second'])
     args = parser.parse_args()
