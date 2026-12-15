@@ -6,7 +6,7 @@ stage units r = 0,1,2 <= C (integer), total H + C*sum_{t<=v} t^3 <= B."""
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from hdcore import blockBudget2, sourceBudget2, stageUnit
 n = 2**30
 cases = [  # den, m, W, v, A, L, logB
