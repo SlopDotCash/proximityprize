@@ -6,7 +6,7 @@ See mca-third-flags.md and mca-two-stage.md. Python 3 and a C++17 compiler.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from fractions import Fraction
 from pathlib import Path
 import subprocess
