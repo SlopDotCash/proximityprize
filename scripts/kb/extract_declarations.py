@@ -754,14 +754,15 @@ def main() -> int:
         output_path = args.out.resolve()
     except (RuntimeError, OSError) as error:
         raise SystemExit(f"Cannot check catalog path {args.out}: {error}") from error
-    if output_path.suffix.casefold() == ".lean" or (
+    if output_path.suffix.casefold() != ".json" or (
         output_path.is_file() and output_path.stat().st_nlink > 1
     ):
-        # The catalog is built from the Lean tree; writing it over a
-        # source file destroys that input, and a not-yet-existing
-        # `*.lean` output would be scanned as a source on the next run.
+        # The catalog is JSON, so any other suffix names a file of
+        # another kind (a Lean source, notes, a script): writing it
+        # there destroys that file, and a not-yet-existing `*.lean`
+        # output would be scanned as a source on the next run.
         raise SystemExit(
-            f"Refusing to overwrite Lean source or linked file with catalog: {output_path}")
+            f"Refusing to write catalog to a non-JSON or linked output: {output_path}")
     if output_path.exists() and not output_path.is_file():
         raise SystemExit(
             f"Refusing non-regular catalog output: {output_path}")
