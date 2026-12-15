@@ -29,7 +29,7 @@ Small-ball rigidity (Part 2): no dilate b*mu_n inside any circular interval of
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import numpy as np, math
 
