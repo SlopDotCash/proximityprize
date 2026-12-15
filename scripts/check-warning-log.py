@@ -174,13 +174,16 @@ def _warning_path_in_inventory(rest: str, source_files: set[str]) -> bool:
     The path is the text before the ``:line:col:`` suffix, but a file name
     may itself contain a colon, so splitting at the first colon truncates
     such a path and its warning silently escapes the budget. Any
-    colon-delimited prefix that is exactly an inventoried file counts.
+    colon-delimited prefix that is exactly an inventoried file counts,
+    provided the ``:line:col:`` suffix follows it -- otherwise a longer
+    uninventoried colon name that merely starts with an inventoried file
+    (``ArkLib/Foo.lean:Bar.lean`` vs ``ArkLib/Foo.lean``) would count.
     """
     if rest in source_files:
         return True
     start = 0
     while (colon := rest.find(":", start)) != -1:
-        if rest[:colon] in source_files:
+        if rest[:colon] in source_files and re.match(r":\d+:\d+:", rest[colon:]):
             return True
         start = colon + 1
     return False
