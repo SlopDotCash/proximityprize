@@ -451,7 +451,10 @@ def markdown_report(
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+    # Exact option spellings only: argparse otherwise accepts any
+    # unambiguous prefix, so --base ran as --base-ref and --jso
+    # wrote the inventory to a path given to a mistyped flag.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--base-ref", help="Git ref to compare against")
     parser.add_argument("--json", type=Path, help="Write the full deterministic inventory")
     return parser.parse_args()
