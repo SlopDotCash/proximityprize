@@ -242,7 +242,7 @@ def run_cells(cells: Iterable[tuple[str, int, int]], show_exact: bool) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--heavy", action="store_true",
                         help="include the 8,001,281-prime direct-crossover cell")
     parser.add_argument("--exact", action="store_true",
