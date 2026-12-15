@@ -67,9 +67,31 @@ for (let tag; (tag = tags.exec(html));) {
 const attributes = (name) => values.get(name);
 const ids = attributes("id").filter(Boolean);
 if (new Set(ids).size !== ids.length) fail("Duplicate section IDs");
+// A browser percent-decodes the fragment as UTF-8 before matching it
+// against element ids, so `#caf%C3%A9` targets id="café" and `#%FF`
+// (an invalid UTF-8 byte, decoded to U+FFFD) does not target a literal
+// id="%FF". Comparing the raw fragment text got both cases backwards.
+const fragmentTarget = (href) => {
+  const raw = href.slice(1);
+  const bytes = [];
+  const encoder = new TextEncoder();
+  for (let i = 0; i < raw.length;) {
+    const hex = raw.slice(i + 1, i + 3);
+    if (raw[i] === "%" && /^[0-9a-f]{2}$/i.test(hex)) {
+      bytes.push(parseInt(hex, 16));
+      i += 3;
+    } else {
+      const char = String.fromCodePoint(raw.codePointAt(i));
+      bytes.push(...encoder.encode(char));
+      i += char.length;
+    }
+  }
+  return new TextDecoder().decode(new Uint8Array(bytes));
+};
 for (const href of attributes("href")) {
-  if (href.startsWith("#") && href.length > 1 && !ids.includes(href.slice(1))) {
-    fail(`Broken anchor ${href.slice(1)}`);
+  if (href.startsWith("#") && href.length > 1) {
+    const target = fragmentTarget(href);
+    if (!ids.includes(target)) fail(`Broken anchor ${target}`);
   }
 }
 for (const href of attributes("href")) {
