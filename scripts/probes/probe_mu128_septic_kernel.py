@@ -116,7 +116,7 @@ def check_quartet():
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--reverse-pivots', action='store_true')
     args = parser.parse_args()
     candidates = check_kernels(args.reverse_pivots)
