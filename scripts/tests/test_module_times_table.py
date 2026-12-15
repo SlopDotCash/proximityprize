@@ -67,6 +67,24 @@ class LoadTableTests(unittest.TestCase):
                     path.write_bytes(raw)
                     self.assertIsNone(module_times.load_table(path))
 
+    def test_duplicate_keys_are_no_baseline(self):
+        # json.loads keeps the last duplicate, so a corrupt first
+        # `modules` overwritten by a valid second one loaded as a
+        # baseline; the same held for a duplicated entry field.
+        for raw in (
+            '{"schema_version": 1, "commit": null,'
+            ' "modules": {"ArkLib.Foo": {"seconds": "fast", "decimals": 1}},'
+            ' "modules": {"ArkLib.Foo": {"seconds": 1.5, "decimals": 1}}}',
+            '{"schema_version": 1, "commit": null,'
+            ' "modules": {"ArkLib.Foo": {"seconds": "fast",'
+            ' "seconds": 1.5, "decimals": 1}}}',
+        ):
+            with self.subTest(raw=raw), \
+                    tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "module-times.json"
+                path.write_text(raw, encoding="utf-8")
+                self.assertIsNone(module_times.load_table(path))
+
     def test_malformed_envelope_is_no_baseline(self):
         self.assertIsNone(load(table({}, schema_version=True)))
         self.assertIsNone(load(table({}, commit=123)))
