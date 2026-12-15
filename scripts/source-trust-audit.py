@@ -460,13 +460,13 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     if args.json is not None and (
-            args.json.suffix.casefold() == ".lean"
+            args.json.suffix.casefold() != ".json"
             or args.json.is_symlink()
             or (args.json.exists() and (
                 not args.json.is_file() or args.json.stat().st_nlink > 1))):
-        # The inventory is built from the Lean sources; writing it over
-        # one destroys that input, and a squatted path tracebacked only
-        # after the report had printed.
+        # The inventory is JSON built from the Lean sources; writing it
+        # over a file of another kind destroys that file, and a squatted
+        # path tracebacked only after the report had printed.
         print(f"source-trust-audit: --json must be an unlinked report "
               f"file: {args.json}", file=sys.stderr)
         return 2
