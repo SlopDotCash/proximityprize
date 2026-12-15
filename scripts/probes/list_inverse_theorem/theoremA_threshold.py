@@ -5,7 +5,7 @@ centre for every list at exact agreement k+1 larger than theta_far), per rate; e
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from fractions import Fraction
 from theoremA_constants import PC, theta_far
 for den in [2, 4, 8, 16]:
