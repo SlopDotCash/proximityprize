@@ -608,6 +608,15 @@ def summarize(rows: list[dict]) -> dict:
     }
 
 
+def _no_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", type=Path, default=Path("."), help="ArkLib checkout root")
@@ -635,7 +644,8 @@ def main() -> int:
         ap.error(f"sorry baseline must be a regular file: {args.baseline}")
     if args.baseline.is_file():
         try:
-            data = json.loads(args.baseline.read_text())
+            data = json.loads(args.baseline.read_text(),
+                              object_pairs_hook=_no_duplicate_keys)
         except (OSError, ValueError, RecursionError) as error:
             ap.error(f"cannot read sorry baseline {args.baseline}: {error}")
         entries = data.get("holes") if isinstance(data, dict) else None
