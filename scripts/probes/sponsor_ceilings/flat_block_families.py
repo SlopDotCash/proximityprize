@@ -14,7 +14,7 @@ The top pair-node has weights TOP = (1, 1, 0) (64 reserved for the common roots)
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from math import log2, comb
 from functools import lru_cache
 from itertools import product
