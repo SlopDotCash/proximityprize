@@ -18,7 +18,7 @@ from __future__ import annotations
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import probe_rate_quarter_smooth_next_lattice_gs as base
 
