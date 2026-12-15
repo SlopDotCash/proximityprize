@@ -14,7 +14,7 @@ Run from scripts/probes so the sibling helper module can be loaded.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import numpy as np, math
 import importlib.util
