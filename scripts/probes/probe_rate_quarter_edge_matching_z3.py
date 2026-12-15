@@ -76,7 +76,7 @@ def construct(m: int) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("v", type=int, nargs="?")
     parser.add_argument("--construct", type=int, metavar="ODD_M")
     args = parser.parse_args()
