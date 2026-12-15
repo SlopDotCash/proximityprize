@@ -5,6 +5,14 @@ import { isAbsolute, relative, resolve, sep } from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
+// No arguments are defined; refuse them instead of silently dropping a
+// mistyped flag (including --dry-run/--help) and verifying anyway --
+// this script also writes out/deployment.json, so a caller who asked
+// for a dry run or help must not stamp a deployment manifest.
+if (process.argv.length > 2) {
+  throw new Error("verify-export: usage: node scripts/verify-export.mjs (no arguments)");
+}
+
 const site = fileURLToPath(new URL("../", import.meta.url));
 const root = resolve(site, "../..");
 const out = resolve(site, "out");
