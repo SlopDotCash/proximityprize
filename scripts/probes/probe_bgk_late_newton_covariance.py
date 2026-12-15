@@ -329,7 +329,7 @@ def run_cell(label: str, order: int, prime: int, show_exact: bool) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--extended", action="store_true", help="add five exact n=64 stress cells"
     )
