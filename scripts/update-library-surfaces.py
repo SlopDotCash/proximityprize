@@ -27,6 +27,15 @@ SPECIALIZED_PREFIXES = (
 SPECIALIZED_ROOTS = {"ArkLib/Extensions.lean", "ArkLib/Downstream.lean"}
 
 
+def _no_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def specialized_path(path: str) -> bool:
     """Sources owned by the dedicated classic downstream/research/test libraries."""
     return path in SPECIALIZED_ROOTS or path.startswith(SPECIALIZED_PREFIXES)
@@ -154,7 +163,8 @@ def main(argv: Sequence[str] = ()) -> int:
             "generating imports:\n" + "\n".join(unquotable))
     try:
         inventory = json.loads(
-            (ROOT / "scripts/arklib-upstream.json").read_text())
+            (ROOT / "scripts/arklib-upstream.json").read_text(),
+            object_pairs_hook=_no_duplicate_keys)
     except (OSError, ValueError, RecursionError) as error:
         raise SystemExit(
             f"Cannot read scripts/arklib-upstream.json: {error}")
