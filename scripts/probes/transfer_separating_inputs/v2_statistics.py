@@ -26,10 +26,20 @@ def triples(n, d):
 
 
 def main():
-    rawdir, n, d = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+    rawdir = sys.argv[1]
+    try:
+        n, d = int(sys.argv[2]), int(sys.argv[3])
+    except ValueError:
+        sys.exit("usage: v2_statistics.py RAWDIR N D")
+    if (n < 2 or n & (n - 1) or d < 1 or 3 * d > n
+            or not os.path.isdir(rawdir)):
+        sys.exit("usage: v2_statistics.py RAWDIR N D")
     nu = n.bit_length() - 1
     files = sorted((int(f.split("_")[3].split(".")[0]), f) for f in os.listdir(rawdir)
                    if f.startswith("raw_%d_%d_" % (n, d)) and f.endswith(".txt"))
+    if not files:
+        sys.exit(f"no census files raw_{n}_{d}_<p>.txt in {rawdir}: "
+                 "nothing to compare")
     T = triples(n, d)
     c0cache = {}
     rows = []
