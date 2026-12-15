@@ -10,7 +10,7 @@ odd costs included), g = floor(2^22 / (2 |D_m|)), list/MCA requirement checks.""
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from math import log2
 from itertools import product
 from flat_partial_anchor import block_states
