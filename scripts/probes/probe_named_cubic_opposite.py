@@ -279,7 +279,7 @@ def phase32():
 def main():
     if not __debug__:
         raise RuntimeError("Keep assertions enabled.")
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--phase32", action="store_true", help="run only the finer half-rate census"
     )
