@@ -45,7 +45,7 @@ def run(n, p):
           f"uniform={uni:.1f} mean={mean:.1f} max={mx} "
           f"max/uni={mx/uni:.2f} (max-uni)/n={((mx-uni)/n):.2f} n*log(q)={n*logq:.0f}")
 
-argparse.ArgumentParser(description=__doc__).parse_args()
+argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 for (n, p) in [(16, 257), (16, 769), (16, 65537), (32, 1153), (32, 40961), (64, 264961+2880*0)]:
     # 264961 is the canonical r369 cell (n=64)
