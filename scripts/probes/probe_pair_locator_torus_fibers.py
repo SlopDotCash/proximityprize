@@ -115,7 +115,7 @@ def run(p, n, generator, trials, seed):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("p", type=int)
     parser.add_argument("n", type=int)
     parser.add_argument("generator", type=int)
