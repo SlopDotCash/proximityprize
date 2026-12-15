@@ -109,7 +109,7 @@ def sextic_patterns():
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--reverse-pivots', action='store_true')
     parser.add_argument('--direct-search', action='store_true',
                         help='independent ordinary ternary depth-first traversal (slower)')
