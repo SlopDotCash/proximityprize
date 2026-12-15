@@ -28,7 +28,7 @@ Usage:  python3 probe_order64_engine_caveats.py
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 from probe_order16_weight13_spectrum import is_prime, signed_data, spectrum_image
 
