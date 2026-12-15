@@ -169,6 +169,6 @@ def main(prime):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--rank-prime', type=int, choices=(101, 103), default=101)
     main(parser.parse_args().rank_prime)
