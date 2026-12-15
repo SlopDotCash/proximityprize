@@ -15,7 +15,7 @@ pair {64, 192} contributes 192 only.  Checks on random members:
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import random
 
 p = 12289

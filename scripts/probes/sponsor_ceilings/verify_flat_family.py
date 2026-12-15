@@ -15,7 +15,7 @@ for every node of multiplicity 1.  The member also contains 192.  Checks, on ran
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import random
 p = 12289
 # primitive 512th root of unity
