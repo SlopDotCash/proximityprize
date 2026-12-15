@@ -22,7 +22,7 @@ the note to the fourth digit):
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 # rank/m^3 -> IR(beta,sigma) = int_0^1 dx int_0^{min(beta, x+sigma)} dy  min( min(1-x, y), min(x,y) - max(0, y-sigma) )
 # dim/(w m^3) -> IQ(beta,sigma) = int_0^beta min(y,sigma) (beta - y) dy
