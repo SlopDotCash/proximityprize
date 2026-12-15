@@ -130,7 +130,7 @@ def run(*args, **kwargs):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--source", default=SOURCE, help="upstream URL or local Git clone")
     args = parser.parse_args()
     run("./scripts/lake-locked.sh", "build", f"{FRONTIER}.QuadraticListIncidences",
