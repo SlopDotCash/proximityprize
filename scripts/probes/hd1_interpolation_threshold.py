@@ -414,7 +414,7 @@ def line_min_agreement(n, k, m, s, L, A_lo=None, A_hi=None, cache=None):
 
 # ----------------------------------------------------------------------------------------
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--quick", action="store_true")
     args = ap.parse_args()
     fails = 0
