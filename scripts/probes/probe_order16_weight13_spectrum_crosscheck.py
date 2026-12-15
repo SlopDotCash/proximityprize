@@ -23,7 +23,7 @@ Scope.  Same finite-field scope as the main probe: n=16, weights {1,3}, primes
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 from itertools import combinations, product
 
