@@ -11,7 +11,7 @@ of heads equal to the chosen head (0 at a hole). Also prints the slack table per
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import itertools
 TYPES = {0: "all distinct", 2: "2+1+1", 4: "2+2", 6: "3+1", 12: "all equal"}
 def pairs(v):

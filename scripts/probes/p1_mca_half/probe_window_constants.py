@@ -9,7 +9,7 @@ Exits non-zero on any mismatch.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import sys
 
 n = 2**30
