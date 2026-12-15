@@ -125,6 +125,19 @@ def module_components(name):
     return parts
 
 
+def module_path(name, suffix):
+    """Relative source/artifact path for module `name` with `suffix` appended.
+
+    Append, never `Path.with_suffix`: a quoted component may itself
+    contain a dot (`MathCollab.«Foo.Bar»` is the single component
+    `Foo.Bar`, living in `MathCollab/Foo.Bar.lean`), and `with_suffix`
+    would replace that dot's tail, pointing the verifier at
+    `MathCollab/Foo.lean` -- a different module, or no file at all.
+    """
+    relative = Path(*module_components(name))
+    return relative.parent / (relative.name + suffix)
+
+
 def run(*args, **kwargs):
     return subprocess.run(args, check=True, cwd=ROOT, text=True, **kwargs)
 
@@ -150,11 +163,10 @@ def main():
         def compile_module(name):
             if name in compiled:
                 return
-            relative = Path(*module_components(name))
-            src = source / relative.with_suffix(".lean")
+            src = source / module_path(name, ".lean")
             for dep in mathcollab_imports(src.read_text()):
                 compile_module(dep)
-            artifact = output / relative.with_suffix(".olean")
+            artifact = output / module_path(name, ".olean")
             artifact.parent.mkdir(exist_ok=True)
             run(lean, "-R", source, "-o", artifact, src, env=env, stdout=subprocess.DEVNULL)
             compiled.add(name)
