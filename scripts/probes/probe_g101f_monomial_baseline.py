@@ -464,7 +464,7 @@ def stage3():
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--stage", default="all",
                     choices=["all", "s1", "s2", "s2s", "s3"])
     args = ap.parse_args()
