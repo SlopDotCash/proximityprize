@@ -5,7 +5,7 @@ marked jet moments, alternative Brion direction. Probe small cases by maximizing
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import itertools
 from fractions import Fraction as F
