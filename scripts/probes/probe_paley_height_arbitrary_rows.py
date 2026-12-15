@@ -8,7 +8,7 @@ No character sum estimate or analytic bound is inferred from these tests.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 from collections import Counter
 from math import gcd, isqrt
