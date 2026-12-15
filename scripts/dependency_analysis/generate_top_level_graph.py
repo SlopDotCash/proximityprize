@@ -66,6 +66,43 @@ def category_of(module_id: str) -> str | None:
     return category
 
 
+def canonical_module_id(module_id: str) -> str:
+    """One spelling per module, however its components were quoted.
+
+    ``category_of`` already files ``«ArkLib».«Data».«Foo»`` and
+    ``ArkLib.Data.Foo`` under the same category, but the category sets
+    below stored the raw ids, so that one module counted twice in the
+    DOT label. Unquote a component with no dot or space, as
+    ``generate_dependency_graph.canonical_module_name`` does; a dotted
+    or spaced component keeps its quotes, so
+    ``ArkLib.«Data.Science».Foo`` stays distinct from the nested
+    ``ArkLib.Data.Science.Foo``.
+    """
+    parts = []
+    current = []
+    in_quoted = False
+    for char in module_id:
+        if char == '«':
+            in_quoted = True
+        elif char == '»':
+            in_quoted = False
+        if char == '.' and not in_quoted:
+            parts.append(''.join(current))
+            current = []
+        else:
+            current.append(char)
+    parts.append(''.join(current))
+    canonical = []
+    for part in parts:
+        if part.startswith('«') and part.endswith('»'):
+            inner = part[1:-1]
+            if inner and '.' not in inner \
+                    and not any(c.isspace() for c in inner):
+                part = inner
+        canonical.append(part)
+    return '.'.join(canonical)
+
+
 def generate_top_level_graph(json_file: str, output_file: str):
     """Generate a simplified top-level dependency graph."""
     # A .lean output is a Lean source, not a DOT graph: it is a plain,
@@ -99,7 +136,7 @@ def generate_top_level_graph(json_file: str, output_file: str):
     for node in data['nodes']:
         category = category_of(node['id'])
         if category is not None:
-            categories[category].add(node['id'])
+            categories[category].add(canonical_module_id(node['id']))
 
     # Create simplified graph
     top_level_graph = defaultdict(set)
@@ -115,9 +152,9 @@ def generate_top_level_graph(json_file: str, output_file: str):
         # implicit DOT node with no module count, and under-reported the
         # category total.
         if source_cat is not None:
-            categories[source_cat].add(source)
+            categories[source_cat].add(canonical_module_id(source))
         if target_cat is not None:
-            categories[target_cat].add(target)
+            categories[target_cat].add(canonical_module_id(target))
         if source_cat is not None and target_cat is not None:
             # Generator edges run imported -> importer, so the importer
             # (target) depends on the imported module (source): the edge
