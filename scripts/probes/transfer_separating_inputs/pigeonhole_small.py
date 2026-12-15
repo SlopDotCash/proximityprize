@@ -10,7 +10,7 @@ collision for the largest s it can and verifies the counterexample.  Standard li
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import itertools
 import os
 import sys
