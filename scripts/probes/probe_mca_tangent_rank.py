@@ -7,7 +7,7 @@ the hypotheses and the final allocation, including every integer flat rank.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 from math import comb
 
