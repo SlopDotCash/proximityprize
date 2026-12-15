@@ -25,7 +25,7 @@ purely from the 2-power (antipodal) structure. Let's measure it exactly and see:
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import itertools, math
 from collections import Counter
