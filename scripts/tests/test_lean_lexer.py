@@ -187,6 +187,19 @@ class StringReadings(unittest.TestCase):
         self.assertEqual(census_gate(source), (1, 1))
 
 
+class BlankMask(unittest.TestCase):
+    def test_a_mask_that_is_not_one_byte_per_character_is_refused(self):
+        # A short mask used to blank only its own span and return the
+        # rest of the text untouched, so a gate reading the result as
+        # live code saw the tail whatever it held.
+        self.assertEqual(lean_lexer.blank("axiom x\n", bytes([0] * 8)), "       \n")
+        self.assertEqual(lean_lexer.blank("axiom x", bytes([1] * 7)), "axiom x")
+        for keep in (b"", bytes([0] * 6), bytes([0] * 8)):
+            with self.subTest(keep=len(keep)):
+                with self.assertRaises(ValueError):
+                    lean_lexer.blank("axiom x", keep)
+
+
 class DataOnly(unittest.TestCase):
     def test_words_in_strings_and_comments_pass_both_gates(self):
         for name, source in DATA.items():
