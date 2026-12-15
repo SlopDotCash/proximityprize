@@ -33,7 +33,7 @@ def feasible(rate, e, a, order, verbose=True):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('rate', type=int)
     ap.add_argument('lo', type=int)
     ap.add_argument('hi', type=int)
