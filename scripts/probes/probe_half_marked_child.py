@@ -180,7 +180,7 @@ def upper(c):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--all-costs", action="store_true")
     args = parser.parse_args()
     control()
