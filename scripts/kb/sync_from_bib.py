@@ -84,6 +84,13 @@ def main() -> int:
         output_path.is_file() and output_path.stat().st_nlink > 1
     ):
         raise SystemExit(f"Refusing linked bibliography export output: {args.output}")
+    if output_path.suffix.casefold() == ".bib":
+        # A different bibliography is a plain, unlinked, regular file,
+        # so it passes the checks above and write_json would replace
+        # it with the export, the same loss the .lean refusal below
+        # and the source-.bib refusal above exist to prevent.
+        raise SystemExit(
+            f"Refusing to write bibliography export over a bibliography: {args.output}")
     if output_path.suffix.casefold() == ".lean":
         # A Lean source is a plain, unlinked, regular file, so it passes
         # the checks above and write_json would replace it with the
