@@ -15,6 +15,15 @@ def git_output(package: Path, *args: str) -> str | None:
     return result.stdout.strip() if result.returncode == 0 else None
 
 
+def _no_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def repair(root: Path) -> list[str]:
     manifest_path = root / 'lake-manifest.json'
     if not manifest_path.is_file():
@@ -27,7 +36,8 @@ def repair(root: Path) -> list[str]:
             raise ValueError('Invalid lake-manifest.json: not a regular file')
         return []
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"),
+                              object_pairs_hook=_no_duplicate_keys)
     except (OSError, ValueError, RecursionError) as error:
         # ValueError covers JSONDecodeError and UnicodeDecodeError.
         # A deeply nested manifest raises RecursionError from the JSON
