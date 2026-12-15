@@ -146,7 +146,7 @@ def run(p):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('primes', type=int, nargs='*', help='default: all four tested fields')
     primes = parser.parse_args().primes or list(EXPECTED)
     # Only the EXPECTED fields can pass (the census is asserted
