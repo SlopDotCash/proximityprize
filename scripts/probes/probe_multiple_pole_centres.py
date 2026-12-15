@@ -98,7 +98,7 @@ def near(lo, hi):
 def verify():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--replay",
         action="store_true",
