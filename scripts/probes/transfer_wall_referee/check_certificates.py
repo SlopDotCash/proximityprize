@@ -7,7 +7,7 @@ Run: timeout 1200 nice -n 10 python3 check_certificates.py
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import sys
 from rt_lib import (is_prime, order_mod, from_roots, peval, pderiv, psub, pmul, pscale,
                     pencil_alpha, is_pencil_exps, Cyc, char0_dependent, vp, factor_small)
