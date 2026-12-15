@@ -10,7 +10,7 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import random, math
 from itertools import combinations
 def exact_zero_sines(ms, n):
