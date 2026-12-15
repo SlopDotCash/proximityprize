@@ -132,7 +132,7 @@ def check_projective(p):
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     checked = 0
     for size in range(4, 15, 2):
         for tail in combinations(range(1, 14), size-1):
