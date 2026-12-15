@@ -699,7 +699,7 @@ def run_global_five_orbit(data, orbit_index):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--fixed-triangle", action="store_true")
     mode.add_argument("--global-triangles", action="store_true")
