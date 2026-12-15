@@ -253,7 +253,7 @@ def parse_range(sp):
 
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('rate', type=int)
     ap.add_argument('e', type=str, help='comma-separated error counts')
     ap.add_argument('p', type=str, help='comma-separated levels, or all')
