@@ -6,6 +6,14 @@
 
 set -euo pipefail
 
+# This fixture check takes no arguments; refuse them instead of silently
+# dropping a mistyped flag (including --help) and running the build and
+# fixture checks anyway, as the sibling wrapper scripts already do.
+if [ "$#" -ne 0 ]; then
+  echo "Usage: ./scripts/test-universe-rule.sh" >&2
+  exit 2
+fi
+
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
 
