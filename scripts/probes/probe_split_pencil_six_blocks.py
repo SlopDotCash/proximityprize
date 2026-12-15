@@ -84,6 +84,6 @@ def check(full):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--all-layouts', action='store_true', help='also visit the affine copies')
     check(parser.parse_args().all_layouts)
