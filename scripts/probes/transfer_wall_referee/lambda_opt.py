@@ -5,7 +5,7 @@ At y = 3/4 the forced lower bound on x = chi/(na) is 2 (y - (w1+w2)/M)/(M-1); ma
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from fractions import Fraction
 best = []
 y = Fraction(3, 4)
