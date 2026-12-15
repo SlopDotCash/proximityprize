@@ -40,6 +40,19 @@ class CheckWarningLogColonPathTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("No matching warnings found.", result.stdout)
 
+    def test_uninventoried_colon_name_starting_with_inventoried_file_passes(self):
+        result = self.run_checker(
+            "warning: ArkLib/Foo.lean:Bar.lean:1:1: unused variable\n",
+            ["ArkLib/Foo.lean"])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("No matching warnings found.", result.stdout)
+
+    def test_colon_name_reported_when_itself_inventoried(self):
+        result = self.run_checker(
+            "warning: ArkLib/Foo.lean:Bar.lean:1:1: unused variable\n",
+            ["ArkLib/Foo.lean", "ArkLib/Foo.lean:Bar.lean"])
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+
     def test_plain_inventoried_path_still_reported(self):
         result = self.run_checker(
             "warning: ArkLib/Foo.lean:1:1: unused variable\n",
