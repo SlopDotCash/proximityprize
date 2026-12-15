@@ -11,7 +11,7 @@ M = |Lambda| - 1 <= (w1+1)(w2+1) - 1.  Only w1 + w2 < M matters for a bound belo
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from fractions import Fraction as F
 
 def best(x, target=F(3, 4)):

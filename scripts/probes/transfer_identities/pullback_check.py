@@ -8,7 +8,7 @@ and is re-checked directly for n = 128.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from certificates import locator_p, char0_dependent
 p = 257
 A = [1, 11, 15, 28, 39, 40, 43, 44, 47, 51, 52]
