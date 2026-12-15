@@ -17,7 +17,7 @@ V well above √(p/2). And for centered ones, √(p/2) is the true threshold.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 from sympy import isprime, primitive_root
 import math
