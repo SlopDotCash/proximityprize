@@ -7,7 +7,7 @@ uv run --no-project --with sympy python scripts/probes/probe_paley_rank_one_mome
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 from math import comb, gcd, prod
 
