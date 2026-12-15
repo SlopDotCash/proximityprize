@@ -20,7 +20,7 @@ on the support, since W = 2G - G translate count is real-symmetric-ish.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import math
 from collections import Counter
