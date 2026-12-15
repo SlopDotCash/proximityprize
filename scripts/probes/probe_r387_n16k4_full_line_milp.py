@@ -205,7 +205,7 @@ def run(pivots, time_limit=None, monomial=None):
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser()
+    parser = ArgumentParser(allow_abbrev=False)
     parser.add_argument("--pivot", type=int, action="append")
     parser.add_argument("--time-limit", type=float)
     parser.add_argument("--monomial", type=int)
