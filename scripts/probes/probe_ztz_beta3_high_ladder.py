@@ -22,7 +22,7 @@ Output is paste-ready Lean certificate lines for
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 # Twelve-base Miller-Rabin is exact only below _MR12_DET_LIMIT, not below 3.3e24.
 _MR_WITNESSES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
