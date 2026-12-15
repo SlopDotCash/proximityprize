@@ -72,8 +72,25 @@ done
 
 # Resolve the checkout only after parsing: --help and unknown flags must
 # answer even outside a git repository instead of dying in `git rev-parse`.
-REPO_ROOT="$(git rev-parse --show-toplevel)"
-cd "$REPO_ROOT"
+# The checkout is this script's own, not the caller's: resolving it from
+# the cwd (`git rev-parse --show-toplevel`) validated whatever repository
+# the caller happened to stand in when this script was invoked by path or
+# through a symlink from another checkout, and reported that tree's
+# result for this one. Follow the symlink chain and take the physical
+# script directory, the same way scripts/pg-warm.sh already finds
+# its own checkout.
+script_path="${BASH_SOURCE[0]}"
+case "$script_path" in
+  */*) ;;
+  *) script_path="$(command -v -- "$script_path")" || exit 1 ;;
+esac
+while [[ -L "$script_path" ]]; do
+  script_dir="$(cd "$(dirname "$script_path")" && pwd -P)" || exit 1
+  script_path="$(readlink "$script_path")" || exit 1
+  [[ "$script_path" != /* ]] && script_path="$script_dir/$script_path"
+done
+script_dir="$(cd "$(dirname "$script_path")" && pwd -P)" || exit 1
+cd "$script_dir/.." || exit 1
 
 build_log="$(mktemp "${TMPDIR:-/tmp}/arklib-validate-build.XXXXXX")"
 cleanup() {
