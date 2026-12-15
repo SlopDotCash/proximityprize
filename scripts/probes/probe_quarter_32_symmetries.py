@@ -173,7 +173,7 @@ def _is_composite(n):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('primes', nargs='*', type=int, help='default: 65537 and both named primes')
     primes = parser.parse_args().primes or list(PRIMES)
     # Validate every prime before any screen runs: the screen needs
