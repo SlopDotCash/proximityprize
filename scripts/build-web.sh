@@ -19,6 +19,21 @@ if [ -L build ] || [ -L "$DEST" ]; then
     echo "Error: $DEST must not be a symlink." >&2
     exit 1
 fi
+# cp -a below preserves symlinks, so a linked asset under website/library
+# would land in the assembled site as a link out of the repository: a
+# linked docs/ or blueprint/ directory is then written through when the
+# generated pages are copied/rendered into it, and a linked page or
+# stylesheet at the site root is deployed as-is (inject_nav only walks
+# docs/ and blueprint/). Refuse linked assets before clearing $DEST.
+if [ -L website ] || [ -L website/library ] || [ ! -d website/library ]; then
+    echo "Error: website/library must be a directory without a symlink." >&2
+    exit 1
+fi
+symlinked_asset="$(find website/library -type l -print -quit)"
+if [ -n "$symlinked_asset" ]; then
+    echo "Error: website asset must not be a symlink: $symlinked_asset" >&2
+    exit 1
+fi
 # Clear the previous build so deleted or renamed pages do not survive into
 # the assembled site (and get the global nav injected and deployed).
 rm -rf -- "$DEST"
