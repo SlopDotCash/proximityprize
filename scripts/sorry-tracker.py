@@ -646,7 +646,11 @@ def process_sorries(sorries: list[dict], repo_name: str, reference_context: str,
 
 def main():
     check_dependencies()
+    # Exact option spellings only: argparse otherwise accepts any
+    # unambiguous prefix, so --diff ran as --diff-file and --dry as
+    # --dry-run instead of failing at the command line.
     parser = argparse.ArgumentParser(
+        allow_abbrev=False,
         description="Find new 'sorry' statements in a git diff and create GitHub issues."
     )
     parser.add_argument(
