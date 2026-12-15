@@ -24,7 +24,7 @@ crossover and swarm-floor arithmetic incl. the no-fully-foreign-rider constant.
 
 import argparse
 
-argparse.ArgumentParser(description=__doc__).parse_args()
+argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import numpy as np
 
