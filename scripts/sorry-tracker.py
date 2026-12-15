@@ -370,6 +370,15 @@ def generate_ai_analysis(code_snippet: str, full_file_content: str, model_name: 
         return ""
 
 
+def _no_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def create_github_issue(title: str, body: str, repo_name: str, label: str, stable_id: str):
     """
     Uses the GitHub CLI to create an issue, checking for duplicates using a targeted search for a stable ID.
@@ -394,7 +403,8 @@ def create_github_issue(title: str, body: str, repo_name: str, label: str, stabl
         # If the command returned anything, it means an issue was found.
         if existing_issues and existing_issues != "[]":
             # We can even parse the JSON to get the issue number for a more informative message.
-            issue_number = json.loads(existing_issues)[0]["number"]
+            issue_number = json.loads(
+                existing_issues, object_pairs_hook=_no_duplicate_keys)[0]["number"]
             print(f"⚠️  Issue #{issue_number} already exists for '{stable_id}'. Skipping.")
             return
 
