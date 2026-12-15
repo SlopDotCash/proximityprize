@@ -42,7 +42,7 @@ from __future__ import annotations
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 # literal P1 constants (from _PrizeShapePrimeP30.lean / the predecessor files)
 P = 365375409332725729550921208179070755120141565953
