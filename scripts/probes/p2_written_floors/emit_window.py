@@ -20,7 +20,7 @@ def lean_list(lv):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('rate', type=int)
     ap.add_argument('e', type=int)
     ap.add_argument('hdiv', type=int)
