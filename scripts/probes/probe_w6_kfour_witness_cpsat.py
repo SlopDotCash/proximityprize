@@ -159,7 +159,7 @@ def verify(sigs, mode):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("pop", type=int, nargs="?", default=13)
     parser.add_argument("mode", nargs="?", default="maxw",
                         choices=("maxw", "zero"))
