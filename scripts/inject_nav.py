@@ -49,13 +49,22 @@ class _InsertionPoints(HTMLParser):
     attribute names already lower-cased.
     """
 
-    # Elements whose contents are text (textarea/title are RCDATA) or
-    # inert (template) in a browser: markup quoted inside them is not a
-    # tag, exactly like the comment/script-string cases above. The
-    # parser only treats script/style as CDATA, so without this a
-    # sample `<body>` or nav id inside a textarea/template was taken
-    # for the real one and the nav landed where it never renders.
-    _INERT_CONTENT = frozenset({"textarea", "title", "template"})
+    # Elements whose contents are text (textarea/title are RCDATA;
+    # xmp/noembed/noframes are raw text; plaintext turns the rest of
+    # the document into text) or inert (template) in a browser:
+    # markup quoted inside them is not a tag, exactly like the
+    # comment/script-string cases above. The parser only treats
+    # script/style as CDATA, so without this a sample `<body>` or nav
+    # id inside a textarea/template was taken for the real one and
+    # the nav landed where it never renders -- and the same held for
+    # a sample quoted in an <xmp> block, the element whose whole
+    # purpose is showing markup as text: its `<body>` captured the
+    # injection (or its quoted nav/CSS made the page count as
+    # already injected) while the run still reported success.
+    _INERT_CONTENT = frozenset({
+        "textarea", "title", "template",
+        "xmp", "noembed", "noframes", "plaintext",
+    })
 
     def __init__(self, content, css_href):
         super().__init__(convert_charrefs=False)
@@ -80,16 +89,20 @@ class _InsertionPoints(HTMLParser):
 
     def handle_endtag(self, tag):
         if self._inert_stack:
-            if tag == self._inert_stack[-1]:
+            # <plaintext> has no end tag in a browser: everything
+            # after it, a literal </plaintext> included, is text, so
+            # it never pops and no later tag is real.
+            if tag == self._inert_stack[-1] and tag != "plaintext":
                 self._inert_stack.pop()
             return
         if tag == "head" and self.head_close is None:
             self.head_close = self._offset()
 
     def handle_startendtag(self, tag, attrs):
-        # In HTML the slash on <textarea/> or <template/> is ignored
-        # and the element stays open; the parser's default would
-        # report a matching end tag and end the inert region early.
+        # In HTML the slash on <textarea/> or <template/> (and on the
+        # raw-text elements above) is ignored and the element stays
+        # open; the parser's default would report a matching end tag
+        # and end the inert region early.
         if tag in self._INERT_CONTENT:
             self.handle_starttag(tag, attrs)
         else:
@@ -97,7 +110,13 @@ class _InsertionPoints(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         if self._inert_stack:
-            if tag in self._INERT_CONTENT:
+            # Only template content is parsed markup, so only there
+            # can an inert element really nest. Inside RCDATA/raw
+            # text/plaintext a nested inert start tag is itself
+            # text: pushing it would keep the region inert past the
+            # first real end tag (e.g. <xmp><xmp></xmp> then <body>).
+            if (self._inert_stack[-1] == "template"
+                    and tag in self._INERT_CONTENT):
                 self._inert_stack.append(tag)
             return
         if tag in self._INERT_CONTENT:
