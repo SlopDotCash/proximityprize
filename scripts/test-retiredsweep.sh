@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if [ "$#" -ne 0 ]; then
+  echo "Usage: test-retiredsweep.sh" >&2
+  exit 2
+fi
 cd "$(git rev-parse --show-toplevel)"
 fixture_tmp="$(mktemp -d)"
 trap 'rm -rf "$fixture_tmp"' EXIT
