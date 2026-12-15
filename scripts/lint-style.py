@@ -498,7 +498,9 @@ def regular_check(lines, path):
                 if ((not line.startswith("Authors: ")) or
                     ("  " in line) or
                     (" and " in line) or
-                    (line[-2] == '.')):
+                    (line[-2] == '.') or
+                    any(not name.strip()
+                        for name in line[len("Authors: "):].split(","))):
                     errors += [(ERR_AUT, line_nr, path)]
             if line == "-/\n":
                 if ((not "Copyright" in copy_lines) or
