@@ -14,7 +14,7 @@ of every full nontrivial subcoset. The latter has no decoded-family certificate.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 # Copyright (c) 2026 Hardyzyt. All rights reserved.
 # Released under the MIT and Apache 2.0 licenses. See LICENSE-MIT and LICENSE.
 
