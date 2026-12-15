@@ -74,7 +74,7 @@ def negative_counts():
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--reverse-basis',action='store_true')
     args = parser.parse_args()
     data = json.loads(Path(__file__).with_name('mu128_unit_logs.json').read_text())
