@@ -110,7 +110,7 @@ def witness(p, U, L, A, B):
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise RuntimeError("Run without -O so all field checks execute")
     A = [0, 1, 2, 3]
