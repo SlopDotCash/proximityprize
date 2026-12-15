@@ -299,19 +299,15 @@ def main() -> int:
                 f"Refusing to overwrite citation input: {input_path}")
     if output_path.exists() and (not output_path.is_file() or output_path.stat().st_nlink > 1):
         raise SystemExit(f"Refusing linked or non-regular citation output: {output_path}")
-    if output_path.suffix.casefold() == ".lean":
-        # The citation map is JSON; writing it over a Lean source
-        # destroys that source, and a not-yet-existing *.lean output
-        # inside a scanned root would be scanned as a source -- JSON
-        # and all -- on the next run. Refusing only under a scanned
-        # root left the sources outside it unprotected: the default
-        # root is ArkLib/, so --output ArkLib.lean (the top-level
-        # module) or scripts/AxiomSweep.lean passed and was replaced
-        # with the map. output_path is resolved, so a symlink alias
-        # to a .lean file lands here too. This matches the sibling
-        # extract_declarations.py, which refuses any .lean output.
+    if output_path.suffix.casefold() != ".json":
+        # The citation map is JSON, so any other suffix names a file of
+        # another kind (a Lean source, notes, a script): writing it
+        # there destroys that file, and a not-yet-existing *.lean
+        # output inside a scanned root would be scanned as a source --
+        # JSON and all -- on the next run. output_path is resolved, so
+        # a symlink alias to such a file lands here too.
         raise SystemExit(
-            f"Refusing to overwrite Lean source with citation map: "
+            f"Refusing to write citation map to a non-JSON output: "
             f"{output_path}")
     try:
         keys = load_reference_keys(references_json, bib_path)
