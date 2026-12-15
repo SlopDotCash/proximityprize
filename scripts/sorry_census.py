@@ -657,7 +657,7 @@ def main() -> int:
         try:
             if args.out.resolve() == args.baseline.resolve():
                 ap.error("--out would overwrite the sorry baseline")
-            if (args.out.is_symlink() or args.out.suffix.casefold() == ".lean"
+            if (args.out.is_symlink() or args.out.suffix.casefold() != ".json"
                     or (args.out.exists() and (
                         not args.out.is_file() or args.out.stat().st_nlink > 1))):
                 ap.error(f"--out must be an unlinked report file: {args.out}")
