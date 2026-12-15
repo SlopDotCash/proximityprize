@@ -609,7 +609,7 @@ def run_cell(amb, a, rng, budget, n_spread_search, forced_pairs, cvals,
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--stage", default="all",
                     choices=["all", "n8", "n16", "n32"])
     args = ap.parse_args()
