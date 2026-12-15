@@ -565,7 +565,10 @@ class BlueprintCITests(unittest.TestCase):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    # Exact option spellings only: argparse otherwise accepts any
+    # unambiguous prefix, so --hel printed the help and exited 0
+    # instead of failing as an unknown argument.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "command", choices=("render", "wait-for-success", "stage-artifact", "self-test"))
     parser.add_argument("output", nargs="?", type=Path)
