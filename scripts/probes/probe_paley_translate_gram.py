@@ -127,7 +127,7 @@ def check_powers():
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     check_powers()
     total = hits = 0
     for prime in (7, 11, 13, 17, 19):
