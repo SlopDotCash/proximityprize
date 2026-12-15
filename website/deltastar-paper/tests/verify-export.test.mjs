@@ -165,3 +165,26 @@ test("verify-export accepts branch blob links to an existing source", (t) => {
     assert.equal(result.status, 0, blobRef + result.stdout + result.stderr);
   }
 });
+
+test("verify-export resolves percent-encoded anchor fragments like a browser", (t) => {
+  // The fragment is percent-decoded as UTF-8 before id matching, so both
+  // spellings below land on a real section even though neither raw
+  // fragment text equals an id in the export.
+  const result = fixture(t, {
+    blobPath: "docs/plain.md",
+    extraHtml: '<section id="problem"></section><a href="#prob%6Cem">x</a>' +
+      '<section id="caf\u00e9"></section><a href="#caf%C3%A9">y</a>',
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test("verify-export does not match an invalid percent fragment to a literal id", (t) => {
+  // #%FF decodes (with replacement) to U+FFFD, not to the text "%FF", so
+  // an element whose id is literally "%FF" is not this link's target.
+  const result = fixture(t, {
+    blobPath: "docs/plain.md",
+    extraHtml: '<section id="%FF"></section><a href="#%FF">x</a>',
+  });
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /Broken anchor/);
+});
