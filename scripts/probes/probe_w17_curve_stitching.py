@@ -25,7 +25,7 @@ Adversarial search: random + planted-error instances, trying to refute the const
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import itertools
 import random
