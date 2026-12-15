@@ -26,7 +26,8 @@ class PlaneMarginArguments(unittest.TestCase):
     def test_bad_arguments_refused_before_certifying(self):
         with tempfile.TemporaryDirectory() as directory:
             plain = Path(directory) / "plain"; plain.write_text("x")
-            for args in [("--rates", "2", "2"),
+            for args in [("--rat", "2"), ("--coun", "x"), ("--hel",),
+                         ("--rates", "2", "2"),
                          ("--counter", str(Path(directory) / "absent")),
                          ("--counter", str(plain)),
                          ("--counter", directory)]:
