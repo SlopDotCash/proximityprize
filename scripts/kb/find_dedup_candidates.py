@@ -392,6 +392,15 @@ def build_report(
     return "\n".join(lines)
 
 
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def _min_group_arg(value: str) -> int:
     min_group = int(value)
     if min_group < 1:
@@ -445,7 +454,8 @@ def main() -> int:
         # destroys the input; the next run then fails on invalid JSON.
         raise SystemExit(f"Refusing to write dedup report over its input: {inp}")
     try:
-        data = json.loads(inp.read_text(encoding="utf-8"))
+        data = json.loads(inp.read_text(encoding="utf-8"),
+                          object_pairs_hook=_no_duplicate_keys)
         report = build_report(data, min_group=args.min_group, doc_threshold=args.doc_threshold)
     except (OSError, ValueError, RecursionError) as error:
         raise SystemExit(f"Invalid declaration catalog {inp}: {error}") from error
