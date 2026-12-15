@@ -3,7 +3,7 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import probe_mca_adaptive_contact as core
 from probe_mca_higher_variation import B, cost, n
