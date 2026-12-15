@@ -462,7 +462,7 @@ def main():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     parts = (initial, blocks, layers, signed, prices)
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--only", choices=[f.__name__ for f in parts])
     args = parser.parse_args()
     for f in parts:
