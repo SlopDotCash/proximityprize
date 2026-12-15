@@ -487,7 +487,7 @@ def stage_n32(rng, heavy_baseline=True):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument('--stage', choices=['n16', 'n32', 'all'], default='all')
     args = ap.parse_args()
     rng = np.random.default_rng(46711)
