@@ -14,7 +14,7 @@ post-merge.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import random
 from probe_syz34 import dual_basis_on_support, rref_dim, intersect_dim
