@@ -139,7 +139,7 @@ def run(overlap_size=2, timeout_ms=0):
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser()
+    parser = ArgumentParser(allow_abbrev=False)
     parser.add_argument("--overlap-size", type=int, choices=(0, 1, 2), default=2)
     parser.add_argument("--timeout-ms", type=int, default=0)
     args = parser.parse_args()
