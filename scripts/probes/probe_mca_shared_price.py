@@ -483,7 +483,7 @@ def blocks():
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     jobs = {
         "initial": initial,
         "blocks": blocks,
