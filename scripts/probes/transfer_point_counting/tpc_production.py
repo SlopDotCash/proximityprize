@@ -8,7 +8,7 @@ resp. x^(2^26), gives split pencils of degree exactly 2^28 = n/4 with three full
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import itertools
 
 P1 = 2**30 * (2**128 + 192) + 1
