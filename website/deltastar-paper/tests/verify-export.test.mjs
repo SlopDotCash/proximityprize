@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("../scripts/verify-export.mjs", import.meta.url));
 
-function fixture(t, { blobPath, blobRef = "abc123", asset = "/_next/static/chunk.js", linkSource, linkAsset, records, omitAsset, extraHtml = "" }) {
+function fixture(t, { blobPath, blobRef = "abc123", asset = "/_next/static/chunk.js", linkSource, linkAsset, records, omitAsset, extraHtml = "", args = [] }) {
   const parent = mkdtempSync(join(tmpdir(), "verify-export-"));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
   const root = join(parent, "repo");
@@ -43,7 +43,9 @@ function fixture(t, { blobPath, blobRef = "abc123", asset = "/_next/static/chunk
       `<a href="https://github.com/SlopDotCash/proximityprize/blob/${blobRef}/${blobPath}">source</a>` +
       `${omitAsset ? "" : `<script src="${asset}"></script>`}${extraHtml}</body></html>`,
   );
-  return spawnSync(process.execPath, [join(site, "scripts/verify-export.mjs")], { encoding: "utf8" });
+  const result = spawnSync(process.execPath, [join(site, "scripts/verify-export.mjs"), ...args], { encoding: "utf8" });
+  result.deploymentManifestExists = existsSync(join(site, "out/deployment.json"));
+  return result;
 }
 
 test("verify-export rejects a research source link that escapes the repository", (t) => {
@@ -163,5 +165,14 @@ test("verify-export accepts branch blob links to an existing source", (t) => {
   for (const blobRef of ["main", "feature/foo"]) {
     const result = fixture(t, { blobRef, blobPath: "docs/plain.md" });
     assert.equal(result.status, 0, blobRef + result.stdout + result.stderr);
+  }
+});
+
+test("verify-export refuses unknown arguments instead of verifying anyway", (t) => {
+  for (const arg of ["--dry-run", "--help", "out"]) {
+    const result = fixture(t, { blobPath: "docs/plain.md", args: [arg] });
+    assert.notEqual(result.status, 0, arg + result.stdout);
+    assert.match(result.stderr, /verify-export: usage/);
+    assert.equal(result.deploymentManifestExists, false);
   }
 });
