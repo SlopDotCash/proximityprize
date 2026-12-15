@@ -160,6 +160,25 @@ def parse_logs(paths: list[pathlib.Path]) -> dict[str, dict[str, Any]]:
             # then rejected the whole baseline as corrupt.
             if not math.isfinite(seconds) or decimals > 3:
                 continue
+            # Lake's formatter (above) prints whole milliseconds below
+            # 1s, one decimal from 1s to 10s, and whole seconds above
+            # 10s, never with a leading zero. A caption in any other
+            # spelling (`1500ms`, `0.5s`, `5s`, `5.55s`, `15.5s`,
+            # `01.5s`) is not a sample Lake printed, yet it was recorded
+            # -- and, later in the log, overwrote the real sample for
+            # that module, the same forgery the anchored caption and
+            # the impossible-duration check exist to refuse.
+            value, unit = match.group(2), match.group(3)
+            integer = value.partition(".")[0]
+            if len(integer) > 1 and integer.startswith("0"):
+                continue
+            if unit == "ms":
+                if "." in value or len(integer) > 3:
+                    continue
+            elif seconds < 1 or (seconds < 10 and decimals != 1) \
+                    or (seconds > 10 and decimals != 0) \
+                    or (seconds == 10 and decimals > 1):
+                continue
             built[target] = {"seconds": seconds, "decimals": decimals}
     return built
 
