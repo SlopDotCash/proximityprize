@@ -159,10 +159,18 @@ def main():
         N, d = int(sys.argv[1]), int(sys.argv[2])
     except ValueError:
         sys.exit("usage: tpc_profile.py N d file.jsonl")
-    for line in open(sys.argv[3]):
-        rec = json.loads(line)
-        if not rec['char0']:
-            continue
+    if N < 4 or N & (N - 1) or d < 3 or 3 * d > N:
+        sys.exit("usage: tpc_profile.py N d file.jsonl")
+    try:
+        with open(sys.argv[3]) as source:
+            records = [json.loads(line) for line in source if line.strip()]
+    except (OSError, ValueError) as error:
+        sys.exit(f"cannot read {sys.argv[3]}: {error}")
+    records = [rec for rec in records
+               if isinstance(rec, dict) and rec.get('char0')]
+    if not records:
+        sys.exit(f"no char0 records in {sys.argv[3]}: nothing to profile")
+    for rec in records:
         pr = profile(N, d, rec['fibres'])
         tor = len(rec['rot_decks']) + len(rec['refl_decks'])
         a1 = d - 1 - tor
