@@ -14,7 +14,7 @@ For each test centre Phi (functional on K[X]_{<=e}, e = N-1):
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import random, sys
 from itertools import combinations
 from collections import Counter, defaultdict
