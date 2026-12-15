@@ -266,7 +266,7 @@ class Certificate:
 def main():
     if not __debug__:
         raise RuntimeError("Assertions must be enabled")
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument(
         "--rates", nargs="+", type=int, choices=(2, 4, 8, 16), default=[2, 4, 8, 16]
     )
