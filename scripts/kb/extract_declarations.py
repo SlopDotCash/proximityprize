@@ -261,6 +261,7 @@ def parse_file(path: Path) -> list[dict]:
     stack: list[tuple[str, str]] = []
     decls: list[dict] = []
     pending_doc: str = ""
+    doc_intervening = False
     attr_depth = 0
     in_doc = False
     doc_depth = 0
@@ -492,6 +493,7 @@ def parse_file(path: Path) -> list[dict]:
                 parts = parts[1:]
             stack.extend(("ns", part) for part in parts)
             pending_doc = ""
+            doc_intervening = False
             continue
         m_sec = SECTION_RE.match(scope)
         if m_sec:
@@ -503,11 +505,13 @@ def parse_file(path: Path) -> list[dict]:
             parts = _name_components(label) if label else [""]
             stack.extend(("section", part) for part in parts)
             pending_doc = ""
+            doc_intervening = False
             continue
         m_mut = MUTUAL_RE.match(scope)
         if m_mut:
             stack.append(("mutual", ""))
             pending_doc = ""
+            doc_intervening = False
             continue
         m_end = END_RE.match(scope)
         if m_end:
@@ -529,6 +533,7 @@ def parse_file(path: Path) -> list[dict]:
             elif stack:
                 stack.pop()
             pending_doc = ""
+            doc_intervening = False
             continue
 
         # Match the declaration against the comment-blanked line, like the
@@ -639,12 +644,18 @@ def parse_file(path: Path) -> list[dict]:
                 "doc": _docstring_head(pending_doc),
             })
             pending_doc = ""
+            doc_intervening = False
         elif raw.strip() and not raw.lstrip().startswith("--"):
             # Non-blank, non-comment line that's not a decl drops pending doc.
             # (Real-world: a doc-comment immediately preceding the decl pairs;
             # intervening blank lines are OK, but other content breaks the link.)
-            if not raw.lstrip().startswith(("open ", "set_option", "variable")):
+            if re.match(r"(?:open|set_option|variable)\b", raw.lstrip()):
+                doc_intervening = True
+            elif doc_intervening and pending_doc and raw[:1] in " \t":
+                pass
+            else:
                 pending_doc = ""
+                doc_intervening = False
 
     return decls
 
