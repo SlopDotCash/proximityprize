@@ -3,6 +3,10 @@
 # Run from this directory.  Uses at most 3 threads; total machine time a few hours on a loaded machine.
 #   gcc -O3 -march=native -pthread -o penum penum.c
 #   gcc -O3 -march=native -pthread -o plcheck plcheck.c
+if [ "$#" -ne 0 ]; then
+  echo "Usage: run_batch.sh" >&2
+  exit 2
+fi
 set -u
 cd "$(dirname "$0")"
 mkdir -p raw outputs
