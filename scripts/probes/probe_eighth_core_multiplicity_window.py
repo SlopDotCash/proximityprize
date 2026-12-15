@@ -10,7 +10,7 @@ allocations, characteristic guards over p2, and the sharpened 671,088,640 quarte
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from dataclasses import dataclass
 from math import comb
 
