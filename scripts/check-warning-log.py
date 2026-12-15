@@ -130,11 +130,15 @@ def _load_source_inventory(path: Path) -> set[str] | None:
             _read_regular_text(path),
             object_pairs_hook=_object_without_duplicate_keys,
         )
-    except (OSError, UnicodeDecodeError, ValueError) as error:
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError) as error:
         # UnicodeDecodeError too: a stray non-UTF-8 byte raised it before
         # JSON parsing, crashing the gate with a traceback instead of
         # this clean error. ValueError covers JSONDecodeError and the
-        # duplicate-key refusal above.
+        # duplicate-key refusal above. A deeply nested inventory raises
+        # RecursionError from the JSON decoder instead; it is the same
+        # malformed-inventory failure and must fail closed cleanly, not
+        # as a traceback (repair-lake-cache.py treats its manifest the
+        # same way).
         print(f"ERROR: cannot read source inventory {path}: {error}", file=sys.stderr)
         return None
     files = data.get("files") if isinstance(data, dict) else None
