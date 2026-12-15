@@ -191,7 +191,7 @@ def energy_and_tests(p):
 
 
 def main():
-    parser = ArgumentParser(description=__doc__)
+    parser = ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--check-conjugates", action="store_true",
                         help="check each integer norm by CRT over two auxiliary fields")
     args = parser.parse_args()
