@@ -138,6 +138,15 @@ def parse_imports(text: str) -> list[str]:
             or name.startswith(("ArkLib.", "«ArkLib»."))]
 
 
+def _no_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 def lake_text_hash(data: bytes) -> str:
     """Lake's hash of a source file, in the form its trace files record.
 
@@ -167,7 +176,8 @@ def lake_text_hash(data: bytes) -> str:
 def recorded_source_hash(trace: Path, source: str) -> str | None:
     """The hash a Lake trace file records for the module's own source, if any."""
     try:
-        inputs = json.loads(trace.read_text(encoding="utf-8")).get("inputs")
+        inputs = json.loads(trace.read_text(encoding="utf-8"),
+                            object_pairs_hook=_no_duplicate_keys).get("inputs")
     except (OSError, ValueError, AttributeError):
         return None
     # An exact path match is the module's own source; a mere suffix match
@@ -373,7 +383,8 @@ def axiom_sweep(root: Path, env: dict[str, str], modules: list[str],
         print(f"axiom sweep: cannot start: {error}", flush=True)
         return None
     try:
-        report = json.loads(out.read_text(encoding="utf-8"))
+        report = json.loads(out.read_text(encoding="utf-8"),
+                            object_pairs_hook=_no_duplicate_keys)
     except (OSError, ValueError):
         report = None
     if done.returncode != 0 or not isinstance(report, dict):
