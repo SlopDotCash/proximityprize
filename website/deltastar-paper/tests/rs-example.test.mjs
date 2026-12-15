@@ -43,3 +43,13 @@ test('Horner evaluation agrees with exact integer arithmetic near 2^53', () => {
     assert.deepEqual(encode(coefficients), expected);
   }
 });
+
+test('encode refuses a sparse or wrong-length coefficient list', () => {
+  // Holes are skipped by some/map/reduceRight: without the length
+  // and per-index check these encode as the zero polynomial (or a
+  // shorter message) instead of being refused.
+  for (const coefficients of [[], [1, 2, 3], [1, 2, 3, 4, 5],
+                              [, , ,], [1, , 3, 4]]) {
+    assert.throws(() => encode(coefficients), RangeError);
+  }
+});
