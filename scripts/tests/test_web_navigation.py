@@ -130,6 +130,46 @@ class WebNavigationTests(unittest.TestCase):
             NAV.inject_nav(str(docs), str(site))
             self.assertEqual(document.read_text(), html)
 
+    def test_xmp_sample_markup_does_not_capture_or_skip_the_nav(self):
+        # <xmp> shows markup as raw text: a sample <body>, nav block
+        # and CSS link quoted inside it are not tags. Treating them
+        # as real captured the injection into the sample (or counted
+        # the page as already injected) and left the real page
+        # without a nav on a success exit.
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory) / "site"
+            docs = site / "docs"
+            docs.mkdir(parents=True)
+            document = docs / "page.html"
+            sample = ('<xmp><body><div id="arklib-global-nav"></div>'
+                      '<link rel="stylesheet" href="../global_nav.css">'
+                      '</body></xmp>')
+            document.write_text(
+                sample + "<html><head></head><body>real</body></html>")
+            NAV.inject_nav(str(docs), str(site))
+            html = document.read_text()
+            self.assertTrue(html.startswith(sample))
+            self.assertGreater(html.rindex('id="arklib-global-nav"'),
+                               html.rindex("<body>"))
+            self.assertGreater(html.rindex("global_nav.css"), len(sample))
+            self.assertLess(html.rindex("global_nav.css"),
+                            html.index("</head>"))
+            NAV.inject_nav(str(docs), str(site))
+            self.assertEqual(document.read_text(), html)
+
+    def test_body_only_after_plaintext_is_left_unchanged(self):
+        # <plaintext> turns the rest of the document into text, so a
+        # <body> after it (even after a literal </plaintext>) is not
+        # a tag and there is nothing to inject into.
+        with tempfile.TemporaryDirectory() as directory:
+            site = self.fixture(directory)
+            document = site / "docs/plain.html"
+            original = ("<html><head></head><plaintext>sample "
+                        "</plaintext><body>x</body></html>")
+            document.write_text(original)
+            NAV.inject_nav(str(site), str(site))
+            self.assertEqual(document.read_text(), original)
+
     def test_real_nav_and_css_with_other_quoting_are_not_duplicated(self):
         # A real nav/CSS link written with single quotes or reordered
         # attributes missed the exact-substring checks and was duplicated.
