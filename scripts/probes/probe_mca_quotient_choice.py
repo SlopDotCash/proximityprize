@@ -321,7 +321,7 @@ def windows():
 def main():
     if not __debug__:
         raise RuntimeError("Enable assertions")
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.parse_args()
     certificates()
     budget()
