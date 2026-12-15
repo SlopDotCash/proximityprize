@@ -108,6 +108,7 @@ def revert_nav(directory):
     print(f"Reverting nav in {directory}...")
 
     errors = []
+    pages = 0
     for root, dirs, files in os.walk(directory):
         for name in dirs:
             if os.path.islink(os.path.join(root, name)):
@@ -149,6 +150,7 @@ def revert_nav(directory):
 
                     with open(file_path, "w", encoding="utf-8", newline="") as f:
                         f.write(content)
+                    pages += 1
 
                 except Exception as e:
                     # Keep reverting the remaining pages, but do not let
@@ -156,6 +158,11 @@ def revert_nav(directory):
                     errors.append(f"Error processing {file_path}: {e}")
     if errors:
         raise RuntimeError("\n".join(errors))
+    if pages == 0:
+        # An existing but page-less directory (an emptied or wrong
+        # site tree) walked cleanly and exited 0 having reverted the
+        # nav on no page -- the same silent no-op inject_nav refuses.
+        raise RuntimeError(f"No HTML pages under {directory}")
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
