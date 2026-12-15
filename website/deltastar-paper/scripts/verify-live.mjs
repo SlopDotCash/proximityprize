@@ -7,14 +7,21 @@ const expected = JSON.parse(readFileSync(new URL("../out/deployment.json", impor
 // empty or partial manifest above all) must fail here, before any fetch,
 // instead of verifying whatever subset it happens to list -- an empty
 // `files` object would otherwise pass without contacting production at all.
+// The commit is held to the same exactness as the hashes: prepare-research
+// stamps it from `git rev-parse HEAD`, so it is a full lowercase hex SHA.
+// Any other non-empty string (a branch name, a short or padded SHA, plain
+// whitespace) used to pass, was sent as the `revision` cache-buster, and
+// was echoed in the success line as the commit production was verified
+// for -- a provenance claim nothing had actually checked.
 const EXPECTED_FILES = ["index.html", "mission.md", "skill.md", "codex.md"];
 const manifestFiles = expected?.files;
-if (typeof expected?.commit !== "string" || !expected.commit
+if (typeof expected?.commit !== "string"
+    || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(expected.commit)
     || !manifestFiles || typeof manifestFiles !== "object" || Array.isArray(manifestFiles)
     || Object.keys(manifestFiles).sort().join("\n") !== [...EXPECTED_FILES].sort().join("\n")
     || EXPECTED_FILES.some((name) => !/^[0-9a-f]{64}$/.test(manifestFiles[name]))) {
   throw new Error(
-    "Invalid deployment manifest: expected a commit and SHA-256 hashes for exactly "
+    "Invalid deployment manifest: expected a full commit SHA and SHA-256 hashes for exactly "
     + `${EXPECTED_FILES.join(", ")}; rebuild the site to regenerate out/deployment.json.`);
 }
 // Validate the origin before the retry loop: an unparseable origin, a
