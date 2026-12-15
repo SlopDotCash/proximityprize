@@ -21,7 +21,7 @@ composed absolute constant 3√(K₄K₈)+1215 (Lean consumer).
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import cmath, math
 
