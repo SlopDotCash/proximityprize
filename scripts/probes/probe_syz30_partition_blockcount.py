@@ -17,7 +17,7 @@ The D=3 crack is the m=2 near-duplicate-pair case where |U0 & U1| = k-1 (slack -
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import random
 from probe_syz28_d3_coplanar_crack import sum_excess, band_sizes
