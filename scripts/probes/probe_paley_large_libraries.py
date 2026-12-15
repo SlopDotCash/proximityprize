@@ -8,7 +8,7 @@ The cases with two, four and six rows use the same labelled matrices, including 
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from collections import Counter
 from itertools import combinations, product
 from math import comb, factorial, prod
