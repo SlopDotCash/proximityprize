@@ -84,13 +84,13 @@ def main() -> int:
         output_path.is_file() and output_path.stat().st_nlink > 1
     ):
         raise SystemExit(f"Refusing linked bibliography export output: {args.output}")
-    if output_path.suffix.casefold() == ".lean":
-        # A Lean source is a plain, unlinked, regular file, so it passes
-        # the checks above and write_json would replace it with the
-        # bibliography export. The sibling report writers (sorry_census,
-        # extract_declarations) already refuse a .lean output.
+    if output_path.suffix.casefold() != ".json":
+        # The export is JSON, so any other suffix names a file of another
+        # kind (a Lean source, the .bib, notes, a script): a plain,
+        # unlinked, regular file passes the checks above and write_json
+        # would replace it with the bibliography export.
         raise SystemExit(
-            f"Refusing to write bibliography export over a Lean source: {args.output}")
+            f"Refusing to write bibliography export to a non-JSON output: {args.output}")
     try:
         payload = build_payload(bib_path)
     except (OSError, ValueError) as error:
