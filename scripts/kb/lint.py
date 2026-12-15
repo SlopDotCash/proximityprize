@@ -1552,7 +1552,7 @@ def lint_duplicate_canonical_urls() -> list[str]:
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(allow_abbrev=False, description=__doc__)
     parser.add_argument(
         "--references-json",
         type=Path,
