@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Runs every capped/truncated order-three search of the follow-up (3 worker processes each).
 # Usage: run_capped_trunc.sh  (from scripts/probes/fourth_order_lists)
+if [ "$#" -ne 0 ]; then
+  echo "Usage: run_capped_trunc.sh" >&2
+  exit 2
+fi
 set -u
 run() { out=$1; shift; echo "[$(date +%T)] $out"; systemd-run --user --scope --quiet -p MemoryMax=4G nice -n 10 python3 order3_capped_trunc_search.py "$@" > "$out" 2>&1; }
 run capped_trunc_r2_bls.out  2 bls 75 145 30 95 0 31 230 3
