@@ -52,7 +52,7 @@ def v2(m):
     return c
 
 
-argparse.ArgumentParser(description=__doc__).parse_args()
+argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 cells = [(8, 257), (16, 257), (16, 65537), (32, 257), (32, 193), (32, 577)]
 print("  n      p  v2    n      M   n>=M?  K(tol)  |  "
