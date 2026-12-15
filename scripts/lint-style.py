@@ -480,18 +480,25 @@ def regular_check(lines, path):
     copy_start_line_nr = 1
     copy_lines = ""
     for index, (line_nr, line) in enumerate(lines):
-        if not copy_started and line == "\n":
+        probe = line[1:] if index == 0 and line.startswith("\ufeff") else line
+        if not copy_started and probe == "\n":
             errors += [(ERR_COP, copy_start_line_nr, path)]
             continue
-        if not copy_started and line == "/-\n":
-            copy_started = True
-            copy_start_line_nr = line_nr
-            continue
         if not copy_started:
-            errors += [(ERR_COP, line_nr, path)]
+            stripped = probe.strip()
+            if stripped.startswith("/-") and not stripped.startswith(
+                    ("/--", "/-!")):
+                copy_started = True
+                copy_start_line_nr = line_nr
+            else:
+                errors += [(ERR_COP, line_nr, path)]
         if copy_started and not copy_done:
-            copy_lines += line
-            if "Author" in line:
+            copy_lines += probe
+            author_line = probe.strip()
+            if author_line.startswith("/-"):
+                author_line = author_line[2:].strip()
+            if "Author" in author_line:
+                line = author_line + "\n"
                 # Validating names is not a reasonable thing to do,
                 # so we just look for the two common variations:
                 # using ' and ' between names, and a '.' at the end of line.
@@ -500,7 +507,7 @@ def regular_check(lines, path):
                     (" and " in line) or
                     (line[-2] == '.')):
                     errors += [(ERR_AUT, line_nr, path)]
-            if line == "-/\n":
+            if probe.strip().endswith("-/"):
                 if ((not "Copyright" in copy_lines) or
                     (not "Apache" in copy_lines) or
                     (not "Authors: " in copy_lines)):
