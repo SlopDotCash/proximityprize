@@ -68,7 +68,7 @@ re-verified witness-by-witness with an independent second interpolation path.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import math
 import random
