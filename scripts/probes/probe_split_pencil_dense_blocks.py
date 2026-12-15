@@ -110,7 +110,7 @@ def check(size, reverse):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--reverse', action='store_true', help='eliminate equations in reverse order')
     flags = parser.parse_args()
     for size in (3,2):
