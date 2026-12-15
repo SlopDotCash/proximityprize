@@ -28,7 +28,7 @@ Saddle window: K ~ round(sqrt(2*pi*n/log q)), q = p here (single instance). Also
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import math
 
 def is_prime(m):
