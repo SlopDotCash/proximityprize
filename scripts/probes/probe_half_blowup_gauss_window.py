@@ -5,7 +5,7 @@ at e = 313,215,000 errors (second designated prime, n = 2^30, rate 1/2)."""
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from math import comb
 
 N = 2**30
