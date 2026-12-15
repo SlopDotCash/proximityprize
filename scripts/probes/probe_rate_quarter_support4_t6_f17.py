@@ -346,7 +346,7 @@ def search(seed: int, restarts: int, steps: int, objective: str, threshold: int)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--seed", type=int, default=466406)
     parser.add_argument("--restarts", type=int, default=40)
     parser.add_argument("--steps", type=int, default=500)
