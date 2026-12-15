@@ -29,6 +29,18 @@ class ShortSyndromePlaneArguments(unittest.TestCase):
                 result = self.assert_refused(*args)
                 self.assertEqual(result.stdout, '')
 
+    def test_abbreviated_help_arguments_refused(self):
+        for args in [("--h",), ("--he",), ("--hel",)]:
+            with self.subTest(args=args):
+                result = self.assert_refused(*args)
+                self.assertEqual(result.stdout, '')
+
+    def test_help_still_works(self):
+        result = self.run_probe("--help")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("usage:", result.stdout)
+        self.assertIn("Integer and rational certificates for", result.stdout)
+
     def test_valid_run_still_works(self):
         result = self.run_probe()
         self.assertEqual(result.returncode, 0, result.stderr)
