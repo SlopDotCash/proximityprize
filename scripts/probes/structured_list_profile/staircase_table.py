@@ -4,7 +4,7 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from staircase import count_unreserved, count_reserved, max_class, n
 from math import comb, log2, pi
 RATES = [(1, 2), (1, 4), (1, 8), (1, 16)]

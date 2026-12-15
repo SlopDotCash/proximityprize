@@ -8,7 +8,7 @@ We test via gcd(disc, disc') degree (squarefree part) over a large prime p = 1 m
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from pencil_lib import gen_mu, locator_p
 p = 1000000033  # prime, = 1 mod 16
 N = 16
