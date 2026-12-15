@@ -258,12 +258,13 @@ def write_metadata(path: pathlib.Path) -> None:
     # Refuse an output that is not a plain file of its own: a FIFO blocks
     # write_text forever, a symlink or hard link writes through to some
     # other file, and the manifest path itself would replace
-    # lake-manifest.json with the metadata that merely hashes it. A Lean
-    # source is a plain unlinked file, so it needs its own refusal: the
-    # metadata JSON would overwrite the source it merely times.
+    # lake-manifest.json with the metadata that merely hashes it. The
+    # metadata is JSON, so any other suffix names a file of another
+    # kind (a Lean source, notes, a script) that is a plain unlinked
+    # file and needs its own refusal.
     manifest_path = pathlib.Path(
         os.environ.get("BUILD_TIMING_MANIFEST", "lake-manifest.json"))
-    if path.suffix.casefold() == ".lean" or path.is_symlink() or (
+    if path.suffix.casefold() != ".json" or path.is_symlink() or (
             path.exists() and (
                 not path.is_file() or path.stat().st_nlink > 1
                 or (manifest_path.exists()
