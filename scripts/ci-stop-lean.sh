@@ -16,17 +16,29 @@ fi
 pkill -KILL -x lake || [[ $? == 1 ]]
 pkill -TERM -x lean || [[ $? == 1 ]]
 for ((attempt = 0; attempt < 20; attempt++)); do
-  if ! pgrep -x lean >/dev/null; then
+  # pgrep exit 1 means no worker; exit 2/3 means pgrep itself failed and the
+  # worker state is unknown, so refuse instead of reporting success.
+  pgrep_status=0
+  pgrep -x lean >/dev/null || pgrep_status=$?
+  if [[ $pgrep_status == 1 ]]; then
     echo "Lean workers stopped; cache files are no longer being written."
     exit 0
+  elif [[ $pgrep_status != 0 ]]; then
+    echo "pgrep failed (exit $pgrep_status); refusing to archive a possibly changing build tree." >&2
+    exit 1
   fi
   sleep 1
 done
 pkill -KILL -x lean || [[ $? == 1 ]]
 for ((attempt = 0; attempt < 10; attempt++)); do
-  if ! pgrep -x lean >/dev/null; then
+  pgrep_status=0
+  pgrep -x lean >/dev/null || pgrep_status=$?
+  if [[ $pgrep_status == 1 ]]; then
     echo "Lean workers stopped after forced termination."
     exit 0
+  elif [[ $pgrep_status != 0 ]]; then
+    echo "pgrep failed (exit $pgrep_status); refusing to archive a possibly changing build tree." >&2
+    exit 1
   fi
   sleep 1
 done
