@@ -169,7 +169,7 @@ def prices():
 if __name__ == "__main__":
     import argparse
 
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise RuntimeError("Enable assertions to check these certificates")
     with patch.multiple(cert, A=A, ETA=ETA, scale=scale):
