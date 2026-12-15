@@ -2271,9 +2271,14 @@ def main() -> int:
             entry = output.parent.resolve() / output.name
             target = output.resolve()
             resolved.append(entry)
-            if any(path.suffix.casefold() == ".lean" or path.is_relative_to(root / "ArkLib")
+            if any(path.is_relative_to(root / "ArkLib")
                    for path in (entry, target)):
                 ap.error(f"{flag} would overwrite a Lean source: {output}")
+            allowed = (".json",) if flag == "--out" else (".md", ".markdown")
+            if any(path.suffix.casefold() not in allowed
+                   for path in (entry, target)):
+                kind = "JSON" if flag == "--out" else "Markdown"
+                ap.error(f"{flag} must be a {kind} output: {output}")
             if output.exists() and not output.is_file():
                 ap.error(f"{flag} must be a regular file: {output}")
             parent = output.absolute().parent
