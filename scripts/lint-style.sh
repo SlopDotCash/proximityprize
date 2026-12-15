@@ -96,8 +96,28 @@ fi
 
 # 2.2 Check that there are no filenames with the same lower-case reduction
 
-# `uniq -D`: print all duplicate lines
-ignore_case_clashes="$(git ls-files | sort --ignore-case | uniq -D --ignore-case)"
+# Print every path whose lower-case form is shared. A `sort --ignore-case |
+# uniq -D --ignore-case` pipeline misses non-ASCII folds: git quotes such
+# paths as octal escapes (`"ArkLib/\303\204.lean"` for Ä), whose spellings
+# differ from the ä form, and sort/uniq fold ASCII only in the C locale CI
+# runs in -- so `ArkLib/Ä.lean` beside `ArkLib/ä.lean`, which collide on a
+# case-insensitive filesystem, passed. Read NUL-delimited paths as bytes
+# (like the executable-bit check above) and lower-case them in Python.
+ignore_case_clashes="$(git ls-files -z | python3 -c '
+import sys
+from collections import defaultdict
+
+groups = defaultdict(list)
+for raw in sys.stdin.buffer.read().split(b"\0"):
+    if raw:
+        path = raw.decode(errors="surrogateescape")
+        groups[path.lower()].append(path)
+for key in sorted(groups):
+    if len(groups[key]) > 1:
+        for path in sorted(groups[key]):
+            sys.stdout.buffer.write(
+                path.encode(errors="surrogateescape") + b"\n")
+')"
 
 if [ -n "${ignore_case_clashes}" ]; then
 	printf $'The following files have the same lower-case form:\n\n%s\n
