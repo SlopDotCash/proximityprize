@@ -183,7 +183,7 @@ def comparison(row):
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise SystemExit("Run with assertions enabled")
     for p in (2, 17, 2147483647):
