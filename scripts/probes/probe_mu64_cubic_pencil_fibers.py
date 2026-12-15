@@ -62,7 +62,7 @@ def largest_fiber_count(prime):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--field", choices=FIELDS, default="screen")
     args = parser.parse_args()
     prime = FIELDS[args.field]
