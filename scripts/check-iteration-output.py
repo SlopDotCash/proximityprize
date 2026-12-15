@@ -37,6 +37,16 @@ AXIOM_REPORT_LIKE = re.compile(
     r"'(?:«[^»]*»|[^\n']|'(?!\s+depends\s+on\s+axioms\s*:))+'"
     r"\s+depends\s+on\s+axioms(?!\s*:\s*\[)"
 )
+# Lean's empty report is `'name' does not depend on any axioms` with no
+# list.  The same claim carrying a list (`... any axioms: [sorryAx]`)
+# matched neither pattern above -- it has no `depends on axioms` -- so
+# the listed axioms passed unaudited.  A no-axioms claim that goes on
+# to list axioms is report-shaped and contradictory; fail closed.
+AXIOM_NO_DEPEND_LIKE = re.compile(
+    r"'(?:«[^»]*»|[^\n']|"
+    r"'(?!\s+does\s+not\s+depend\s+on\s+(?:any\s+)?axioms\b))+'"
+    r"\s+does\s+not\s+depend\s+on\s+(?:any\s+)?axioms\s*(?::|\[)"
+)
 AXIOM_NAME = re.compile(NAME)
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 ANSI_RE = re.compile(
@@ -71,6 +81,10 @@ def main(argv: list[str] | None = None) -> int:
     if AXIOM_REPORT_LIKE.search(output):
         print("A reported axiom list is malformed (expected "
               "'name' depends on axioms: [...]).")
+        return 2
+    if AXIOM_NO_DEPEND_LIKE.search(output):
+        print("A reported axiom list is malformed (a 'does not depend "
+              "on any axioms' report cannot list axioms).")
         return 2
     starts = list(AXIOM_REPORT_START.finditer(output))
     unapproved: set[str] = set()
