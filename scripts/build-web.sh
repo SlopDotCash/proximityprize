@@ -8,8 +8,18 @@ if [ "$#" -ne 0 ]; then
   exit 2
 fi
 
-repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$repo_dir"
+# Resolve this script's own directory, following symlinks, and build that
+# checkout: `dirname "${BASH_SOURCE[0]}"` names the link's directory, so
+# invoking this script through a symlink placed in another checkout cleared
+# that checkout's build/site, copied its website/library, and ran its lake
+# wrapper, reporting success for a tree it never looked at.
+script_path="${BASH_SOURCE[0]}"
+while [[ -L "$script_path" ]]; do
+  script_dir="$(cd "$(dirname "$script_path")" && pwd -P)"
+  script_path="$(readlink "$script_path")"
+  [[ "$script_path" != /* ]] && script_path="$script_dir/$script_path"
+done
+cd "$(cd "$(dirname "$script_path")/.." && pwd -P)"
 
 # Authored assets and generated output have separate homes.
 DEST="build/site"
