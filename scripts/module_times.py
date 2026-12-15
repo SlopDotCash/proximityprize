@@ -194,6 +194,19 @@ def _valid_entry(entry: Any) -> bool:
     )
 
 
+def _no_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """One spelling per key in the cached table: json.loads otherwise
+    keeps the last duplicate, so a corrupt first `modules` (or entry)
+    was silently overwritten by a later one and the table loaded as a
+    baseline its own bytes contradict."""
+    table: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in table:
+            raise ValueError(f"duplicate key in module times table: {key}")
+        table[key] = value
+    return table
+
+
 def load_table(path: pathlib.Path) -> dict[str, Any] | None:
     """Load a table, or return None when it is absent or unreadable (treated as no baseline).
 
@@ -202,7 +215,8 @@ def load_table(path: pathlib.Path) -> dict[str, Any] | None:
     not just the envelope, before callers sum or format the seconds.
     """
     try:
-        table = json.loads(path.read_text(encoding="utf-8"))
+        table = json.loads(path.read_text(encoding="utf-8"),
+                           object_pairs_hook=_no_duplicate_keys)
     except (OSError, ValueError, RecursionError):
         # ValueError covers JSONDecodeError and UnicodeDecodeError (invalid
         # UTF-8 in the cache); deeply nested JSON raises RecursionError.
