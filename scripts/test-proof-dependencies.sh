@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Compile a local fixture without loading any project or Mathlib modules.
 set -eu
+if [ "$#" -ne 0 ]; then
+  echo "Usage: test-proof-dependencies.sh" >&2
+  exit 2
+fi
 repo=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
