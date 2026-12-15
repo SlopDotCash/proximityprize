@@ -209,7 +209,7 @@ def replay():
 
 
 if __name__=="__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise SystemExit("Run with assertions enabled")
     assert replay()<=2*N
