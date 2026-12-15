@@ -97,7 +97,7 @@ def is_prime(p: int) -> bool:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--cell", action="append", default=[], help="n,p (repeatable)")
     args = parser.parse_args()
     raw = args.cell or ["8,97", "16,257", "16,1153", "32,1153"]
