@@ -20,7 +20,7 @@ with the field-power envelope q^(k-t).
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import itertools, random
 from math import comb
