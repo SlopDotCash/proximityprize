@@ -40,7 +40,11 @@ COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
 # recorded a sample Lake never printed (it writes plain ASCII).
 TARGET_PATTERN = re.compile(
     r"^[ \t]*(?:[✔⚠✖ℹ][ \t]*)?(?:\[[0-9]+/[0-9]+\][ \t]*)?"
-    r"Built[ \t]+(.+?)[ \t]+\(([0-9]+(?:\.[0-9]+)?)(ms|s)\)"
+    # Anchored at the end too: Lake's caption ends at the duration, so a
+    # line quoting `Built ArkLib.Foo (999s) ...` with trailing text is
+    # prose about a build, not a sample of one, and must not overwrite
+    # the real sample earlier in the log.
+    r"Built[ \t]+(.+?)[ \t]+\(([0-9]+(?:\.[0-9]+)?)(ms|s)\)[ \t]*$"
 )
 
 
