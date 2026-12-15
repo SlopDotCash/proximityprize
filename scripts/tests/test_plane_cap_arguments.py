@@ -2,6 +2,8 @@
 
 Duplicate --rates repeated the certification for that rate, and a
 missing/non-executable --counter was only discovered inside it.
+Abbreviated long options (--rat, --coun, --hel) were also silently
+accepted as the documented spellings.
 """
 
 import subprocess
@@ -22,6 +24,27 @@ class PlaneCapArguments(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, f"args={args}")
         self.assertEqual(result.stdout, "", f"args={args}")
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
+
+    def test_abbreviated_arguments_refused(self):
+        for args in [("--rat", "2"), ("--coun", "/tmp"), ("--hel",)]:
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, str(PROBE), *args],
+                    capture_output=True, text=True, timeout=120,
+                    cwd=PROBE.parent)
+                self.assertNotEqual(result.returncode, 0, f"args={args}")
+                self.assertEqual(result.stdout, "", f"args={args}")
+                self.assertIn("unrecognized arguments", result.stderr,
+                              f"args={args}")
+                self.assertNotIn("Traceback", result.stderr, f"args={args}")
+
+    def test_help_still_works(self):
+        result = subprocess.run([sys.executable, str(PROBE), "--help"],
+                                capture_output=True, text=True, timeout=120,
+                                cwd=PROBE.parent)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("--counter", result.stdout)
+        self.assertIn("--rates", result.stdout)
 
     def test_bad_arguments_refused_before_certifying(self):
         with tempfile.TemporaryDirectory() as directory:
