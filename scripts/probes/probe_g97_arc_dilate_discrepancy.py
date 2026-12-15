@@ -21,7 +21,7 @@ Objects, for prime p, n | p-1, mu_n = order-n subgroup of F_p^*:
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import numpy as np
 from math import sqrt, log
