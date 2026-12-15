@@ -3,8 +3,16 @@ import ast
 import json
 import math
 import subprocess
+import sys
 from pathlib import Path
 
+# This script takes no arguments: an unknown flag such as --dry-run was
+# silently ignored and the run still wrote data/research.json, so refuse
+# it before any git check or write instead of publishing anyway.
+if len(sys.argv) > 1:
+    raise SystemExit(
+        "Usage: prepare-research.py -- expected no arguments, got: "
+        + " ".join(sys.argv[1:]))
 site = Path(__file__).resolve().parents[1]
 root = site.parents[1]
 registry = root / "scripts/probes/hdd_certificates.py"
