@@ -147,7 +147,7 @@ def antipodal(s, n):
 
 
 def main():
-    args_parser = argparse.ArgumentParser(description="Verify a complete finite-pencil candidate scan")
+    args_parser = argparse.ArgumentParser(description="Verify a complete finite-pencil candidate scan", allow_abbrev=False)
     modes = args_parser.add_subparsers(dest="mode", required=True)
     pencil = modes.add_parser("pencil")
     pencil.add_argument("n", type=int, choices=(8, 16, 32))
