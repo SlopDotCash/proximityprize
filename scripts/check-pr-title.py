@@ -53,7 +53,7 @@ def problems(title: str, types: list[str]) -> list[str]:
         found.append("The subject is empty.")
     elif subject != subject.strip():
         found.append("The subject starts or ends with a space.")
-    if subject.endswith("."):
+    if subject.rstrip("\"'\u2019\u201d)]}").endswith("."):
         found.append("The subject must not end with a period.")
     return found
 
