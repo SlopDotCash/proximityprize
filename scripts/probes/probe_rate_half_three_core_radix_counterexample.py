@@ -9,7 +9,7 @@ radix Vandermonde family, producing 93*m directions at length 64*m.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 P = 365375409332725729550921208179070755120141565953
 G = 303645430271030343624574566109998498685964493478
