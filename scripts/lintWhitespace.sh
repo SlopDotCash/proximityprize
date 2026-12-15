@@ -4,7 +4,19 @@ set -u
 
 # ArkLib/ is relative to the repository root, not the caller's cwd: run
 # from anywhere else, find matched nothing and the check passed vacuously.
-cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
+# Resolve this script's own directory, following symlinks: invoked through
+# a symlink in another checkout (or through a symlinked scripts directory),
+# `dirname "${BASH_SOURCE[0]}"` points at that other tree, so the check
+# scanned -- and with -i rewrote -- its ArkLib instead of this checkout's,
+# and reported success for files it never looked at.
+script_path="${BASH_SOURCE[0]}"
+while [[ -L "$script_path" ]]; do
+    script_dir="$(cd "$(dirname "$script_path")" && pwd -P)" || exit 1
+    script_path="$(readlink "$script_path")" || exit 1
+    [[ "$script_path" != /* ]] && script_path="$script_dir/$script_path"
+done
+script_dir="$(cd "$(dirname "$script_path")" && pwd -P)" || exit 1
+cd "$script_dir/.." || exit 1
 if [ ! -d ArkLib ]; then
     echo "ArkLib directory not found; cannot check whitespace." >&2
     exit 1
