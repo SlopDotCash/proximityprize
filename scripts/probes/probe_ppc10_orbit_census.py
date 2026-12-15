@@ -304,7 +304,7 @@ def parse_cell(raw: str) -> tuple[int, int]:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument(
         "--cell",
         type=parse_cell,
