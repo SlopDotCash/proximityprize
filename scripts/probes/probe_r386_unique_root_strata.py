@@ -38,7 +38,7 @@ def evaluate(row, powers, p):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--n", type=int, required=True)
     ap.add_argument("--p", type=int, required=True)
     ap.add_argument("--top", type=int, default=20)
