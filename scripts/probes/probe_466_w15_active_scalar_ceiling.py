@@ -23,7 +23,7 @@ Deterministic (seeded).  Exit 0 iff Q1's 3-block construction verifies at (11,10
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 import itertools
 import sys
