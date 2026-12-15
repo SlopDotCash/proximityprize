@@ -8,7 +8,7 @@ has size s-1 when h+1 > s. See docs/research/proximity-gap/PROGRESS.md for the a
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 
 from itertools import combinations
