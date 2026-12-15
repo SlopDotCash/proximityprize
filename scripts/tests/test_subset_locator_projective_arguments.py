@@ -43,5 +43,19 @@ class SubsetLocatorProjectiveArguments(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
 
 
+    def test_abbreviated_long_options_refused(self):
+        cases = [
+            ("97", "16", "5", "--tr", "1"),
+            ("97", "16", "5", "--se", "1"),
+        ]
+        for args in cases:
+            with self.subTest(args=args):
+                result = self.run_probe(*args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("unrecognized arguments", result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertNotIn("Traceback", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
