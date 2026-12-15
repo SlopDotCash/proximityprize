@@ -18,7 +18,7 @@ checks (tolerance 1e-9 or tighter); part 2 is an exact integer enumeration.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import cmath
 import numpy as np
 
