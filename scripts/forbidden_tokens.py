@@ -471,6 +471,15 @@ ALLOWLIST_PATH = Path(__file__).resolve().parent / "residual_axioms.txt"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
+def _no_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
 class InheritedSourcePolicy:
     """Recognize only explicitly reviewed, byte-identical upstream True stubs.
 
@@ -485,8 +494,12 @@ class InheritedSourcePolicy:
         self.root = root.resolve()
         baseline = self.root / "scripts/upstream-source-policy.json"
         inventory = self.root / "scripts/arklib-upstream.json"
-        self.data = json.loads(baseline.read_text()) if baseline.is_file() else {}
-        self.inventory = json.loads(inventory.read_text()) if inventory.is_file() else {}
+        self.data = (json.loads(baseline.read_text(),
+                                object_pairs_hook=_no_duplicate_keys)
+                     if baseline.is_file() else {})
+        self.inventory = (json.loads(inventory.read_text(),
+                                     object_pairs_hook=_no_duplicate_keys)
+                          if inventory.is_file() else {})
         self.blob_hashes: dict[str, str | None] = {}
         self.blob_contents: dict[str, bytes | None] = {}
 
