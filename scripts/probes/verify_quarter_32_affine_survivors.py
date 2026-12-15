@@ -116,7 +116,7 @@ def verify(file):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('census', type=Path, help='output of the affine probe with --nonfaithful')
     census = parser.parse_args().census
     try:
