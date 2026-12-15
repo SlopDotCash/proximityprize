@@ -135,7 +135,7 @@ def verify(agreements=A):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("agreements", type=int, nargs="?", default=A)
     agreements = parser.parse_args().agreements
     if not A <= agreements <= N:
