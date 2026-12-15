@@ -7,7 +7,7 @@ from random import Random
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise SystemExit("Run with assertions enabled")
     rng = Random(7106)
