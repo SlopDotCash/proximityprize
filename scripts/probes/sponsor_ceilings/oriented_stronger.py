@@ -56,7 +56,7 @@ def case(tag, q, gain):
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     case("full", 2**256 - 1, 5)
