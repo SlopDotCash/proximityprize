@@ -7,7 +7,7 @@ checks the extra savings at the next error. See contact-relations.md.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 if __package__:
     from .cross_order import BLS, N, PROFILES, charge, fourth
 else:
