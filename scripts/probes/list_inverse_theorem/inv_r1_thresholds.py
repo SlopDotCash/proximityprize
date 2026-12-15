@@ -8,7 +8,7 @@ main-term ratios below are exact to that accuracy; for n <= 1024 they agree with
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from fractions import Fraction
 def ratio_terms(n, k, c):
     e = n - k - 1
