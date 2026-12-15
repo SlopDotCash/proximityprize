@@ -14,7 +14,7 @@ It also checks the endpoints quoted for n = 2^30 and the closed forms of J.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 
 def is_probable_prime(m):
