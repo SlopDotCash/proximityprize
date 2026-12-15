@@ -13,7 +13,7 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 from math import comb, log2
 from staircase import count_reserved, count_unreserved, max_class
 n = 1 << 30
