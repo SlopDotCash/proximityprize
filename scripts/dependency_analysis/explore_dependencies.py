@@ -239,7 +239,7 @@ def nonnegative_int(value: str) -> int:
     return limit
 
 def main():
-    parser = argparse.ArgumentParser(description='Explore ArkLib dependencies')
+    parser = argparse.ArgumentParser(description='Explore ArkLib dependencies', allow_abbrev=False)
     parser.add_argument('json_file', help='JSON dependency file')
     # The dispatch below runs exactly one mode; without mutual exclusion a
     # second mode flag was silently dropped and the run exited 0, even when
