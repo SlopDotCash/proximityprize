@@ -27,7 +27,7 @@ Windows:
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 # Deterministic Miller-Rabin witnesses: a proof of primality for all n < _MR12_DET_LIMIT
 # (the twelve-base bound; 3.317e24 is the thirteen-base bound).
