@@ -147,13 +147,13 @@ def antipodal(s, n):
 
 
 def main():
-    args_parser = argparse.ArgumentParser(description="Verify a complete finite-pencil candidate scan")
+    args_parser = argparse.ArgumentParser(description="Verify a complete finite-pencil candidate scan", allow_abbrev=False)
     modes = args_parser.add_subparsers(dest="mode", required=True)
-    pencil = modes.add_parser("pencil")
+    pencil = modes.add_parser("pencil", allow_abbrev=False)
     pencil.add_argument("n", type=int, choices=(8, 16, 32))
     pencil.add_argument("m", type=int, choices=range(2, 9))
     pencil.add_argument("path")
-    cycle = modes.add_parser("cycle")
+    cycle = modes.add_parser("cycle", allow_abbrev=False)
     cycle.add_argument("n", type=int, choices=(16, 32))
     cycle.add_argument("path")
     args = args_parser.parse_args()
