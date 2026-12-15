@@ -8,7 +8,7 @@ phi unramified at 0 and inf (so |S| = 12).  Usage: python3 tpc_E2_exact.py"""
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import sys
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 from tpc_verify import padd, pscale, pmul, pdivmod, pder, ev, locator, trim, root_of_unity
