@@ -13,7 +13,7 @@ Run:  python3 -I certificates_cbb.py   (from this directory)
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import cmath, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cb_lib import char0_rank
