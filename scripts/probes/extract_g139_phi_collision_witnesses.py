@@ -185,7 +185,7 @@ def custom_row(args: argparse.Namespace) -> tuple[phi.PhiRow, tuple[tuple[int, i
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--n", type=int, help="Subgroup order for a custom cell.")
     parser.add_argument("--p", type=int, help="Prime modulus for a custom cell.")
     parser.add_argument("--r", type=int, help="First half-window exponent for a custom collision.")
