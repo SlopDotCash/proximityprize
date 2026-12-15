@@ -150,7 +150,7 @@ def frontier(lo: int = 223512374, hi: int = 223620000) -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--frontier",
         action="store_true",
