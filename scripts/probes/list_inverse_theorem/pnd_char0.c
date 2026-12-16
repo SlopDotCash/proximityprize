@@ -37,6 +37,7 @@ static int dzero(int a,int b,int c,int d,int x,int y){
 
 static int parse_int(const char *arg, long *value){
   if(!arg || !*arg) return 0;
+  for(const char *q=arg;*q;q++) if(*q<'0'||*q>'9') return 0;
   char *end=NULL; errno=0;
   long v=strtol(arg,&end,10);
   if(errno || end==arg || *end!='\0') return 0;
