@@ -515,6 +515,16 @@ def _alt_carried_walk(segment: str) -> tuple[bool, str | None]:
         body = _alt_seg_strip_leads(seg[arrow + 2:].strip())
         if re.match(r"(?:exact|refine)\b", body):
             return False, None
+        if _TACTIC_ALT_RE.fullmatch(body) and not last:
+            # A branch body that is itself an alt-carried chain
+            # (`| _ => first | match h with | _ => simp`) carries the
+            # remaining bars as its own alternatives, so the chain
+            # continues at that nested level instead of ending here.
+            nested = body + "|" + "|".join(segments[index + 1:])
+            n_chain, n_body = _alt_carried_walk(nested)
+            if not n_chain:
+                return False, None
+            return True, n_body
         last_body = body
         in_pattern = bool(_TACTIC_MATCH_RE.fullmatch(body))
     if last_body is None:
@@ -723,6 +733,19 @@ def _plain_match_kind(segment: str) -> str | None:
         body = _alt_seg_strip_leads(seg[arrow + 2:].strip())
         if re.match(r"(?:exact|refine)\b", body):
             return None
+        if _TACTIC_ALT_RE.fullmatch(body) and not last:
+            # A branch body that is itself an alt-carried chain
+            # (`| _ => first | match h with | _ => simp`) carries the
+            # remaining bars as its own alternatives, so the chain
+            # continues at that nested level instead of ending here.
+            nested = body + "|" + "|".join(segments[index + 1:])
+            n_chain, n_body = _alt_carried_walk(nested)
+            if not n_chain:
+                return None
+            if n_body is None:
+                return "opener"
+            last_body = n_body
+            break
         last_body = body
         in_pattern = bool(_TACTIC_MATCH_RE.fullmatch(body))
     if last_body is None:
@@ -761,6 +784,17 @@ def _plain_match_branch_open_body(segment: str) -> str | None:
         body = _alt_seg_strip_leads(seg[arrow + 2:].strip())
         if re.match(r"(?:exact|refine)\b", body):
             return None
+        if _TACTIC_ALT_RE.fullmatch(body) and not last:
+            # A branch body that is itself an alt-carried chain
+            # (`| _ => first | match h with | _ => simp`) carries the
+            # remaining bars as its own alternatives, so the chain
+            # continues at that nested level instead of ending here.
+            nested = body + "|" + "|".join(segments[index + 1:])
+            n_chain, n_body = _alt_carried_walk(nested)
+            if not n_chain:
+                return None
+            last_body = n_body
+            break
         last_body = body
         in_pattern = bool(_TACTIC_MATCH_RE.fullmatch(body))
     if not last_body or not _plain_tactic_segment(last_body):
@@ -773,6 +807,24 @@ def _branch_open_body(segment: str) -> str | None:
     return (_alt_carried_branch_open_body(segment)
             or _plain_match_branch_open_body(segment))
 
+
+def _branch_line_open_body(segment: str) -> str | None:
+    """Branch body of a segment line whose body is a branch-open chain.
+
+    `_ => first | match h with | _ => simp` is a match branch whose
+    body is itself an alt-carried chain sequencing onward. The
+    pattern head carries no tactic start of its own, so the segment
+    opens a branch exactly when the body after the arrow does.
+    """
+    arrow = _top_level_arrow(segment)
+    if arrow < 0:
+        return None
+    head = segment[:arrow].strip()
+    if not head or _TACTIC_ALT_RE.match(head) \
+            or _TACTIC_MATCH_RE.match(head) \
+            or re.match(r"(?:exact|refine)\b", head):
+        return None
+    return _branch_open_body(segment[arrow + 2:].strip())
 
 def _level_kind(segment: str) -> str | None:
     """Kind of one match level: alt/match branch or opener."""
@@ -880,7 +932,8 @@ def _pending_kind(core: str) -> str | None:
     for part in parts:
         if _plain_tactic_segment(part):
             continue
-        if _branch_open_body(part) is None:
+        if _branch_open_body(part) is None \
+                and _branch_line_open_body(part) is None:
             return None
         branch_open = True
     return "pending" if branch_open else None
@@ -904,6 +957,10 @@ def _wrapper_pending_kind(core: str) -> str | None:
         return None
     if _level_kind(trimmed) in ("alt-branch", "match-branch"):
         return "branch"
+    arrow = _top_level_arrow(trimmed)
+    if arrow >= 0 and _level_kind(trimmed[arrow + 2:].strip()) in (
+            "alt-branch", "match-branch"):
+        return "branch"
     parts = _split_top_level_seq(trimmed)
     if parts is None:
         dropped = _drop_pending_final_opener(trimmed)
@@ -921,7 +978,8 @@ def _wrapper_pending_kind(core: str) -> str | None:
         for part in parts:
             if _plain_tactic_segment(part):
                 continue
-            if _branch_open_body(part) is None:
+            if _branch_open_body(part) is None \
+                    and _branch_line_open_body(part) is None:
                 return None
             branch_open = True
         if branch_open:
