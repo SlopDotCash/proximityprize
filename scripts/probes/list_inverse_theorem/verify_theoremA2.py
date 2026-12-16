@@ -7,8 +7,14 @@ Usage: verify_theoremA2.py k"""
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) != 2):
-    _sys.exit("usage: verify_theoremA2.py K")
+if __name__ == "__main__":
+    if len(_sys.argv) != 2:
+        _sys.exit("usage: verify_theoremA2.py K")
+    try:
+        if not 1 <= int(_sys.argv[1]) < 16:
+            raise ValueError
+    except ValueError:
+        _sys.exit("usage: verify_theoremA2.py K")
 
 import sys, random
 from itertools import combinations
