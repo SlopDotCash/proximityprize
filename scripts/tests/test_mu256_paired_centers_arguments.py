@@ -30,6 +30,8 @@ class Mu256PairedCentersArguments(unittest.TestCase):
                      ("--j", "2"), ("--job", "2"),
                      ("--h",), ("--he",), ("--hel",),
                      ("--jobs", "0"), ("--jobs", "-1"),
+                     ("--jobs", "1_0"), ("--jobs", "+1"),
+                     ("--jobs", " 1"), ("--field", "١"),
                      ("--field", "3"), ("--case", "bogus")]:
             with self.subTest(args=args):
                 result = self.run_probe(*args)
