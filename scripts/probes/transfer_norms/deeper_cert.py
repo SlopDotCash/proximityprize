@@ -11,7 +11,13 @@ import json
 from common import *
 from invariants import invariants, vp
 n = 16; cyc = Cyc(n)
-rows = json.load(open('scan16_a.json'))
+try:
+    with open('scan16_a.json', encoding="utf-8") as _source:
+        rows = json.load(_source)
+except (OSError, ValueError) as _error:
+    _sys.exit(f"usage: deeper_cert.py (run from the directory containing scan16_a.json: {_error})")
+if not isinstance(rows, list) or not rows:
+    _sys.exit("usage: deeper_cert.py (scan16_a.json must be a non-empty list of scan rows)")
 def esym(cyc, X, i):
     coeffs = poly_from_roots_cyc(cyc, X)   # low->high, monic degree d: coefficient of X^{d-i} is (-1)^i e_i
     d = len(X)
