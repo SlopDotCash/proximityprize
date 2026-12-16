@@ -11,6 +11,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: hi_witness_real_classcheck.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 P = 2**30 * (2**128 + 192) + 1
 N = 2**30; m = 2**26; k = 2**28; r = (m - 1) // 3; d = (m - 2) // 2
