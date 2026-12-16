@@ -10,7 +10,19 @@ from collections import Counter, defaultdict
 from common import *
 from invariants import invariants
 n = 16; cyc = Cyc(n)
-rows = json.load(open('scan16_a.json')) + json.load(open('scan16_b.json'))
+try:
+    with open('scan16_a.json', encoding="utf-8") as _source:
+        _scan_a = json.load(_source)
+    with open('scan16_b.json', encoding="utf-8") as _source:
+        _scan_b = json.load(_source)
+except (OSError, ValueError) as _error:
+    _sys.exit(f"usage: summary_tables.py (run from the directory containing scan16_a.json and scan16_b.json: {_error})")
+if not isinstance(_scan_a, list) or not isinstance(_scan_b, list) or not (_scan_a or _scan_b):
+    _sys.exit("usage: summary_tables.py (scan16_a.json and scan16_b.json must be lists with rows between them)")
+_inv_files = sorted(glob.glob('out32/p*_d5_inv.json'))
+if not _inv_files:
+    _sys.exit("usage: summary_tables.py (no out32/p*_d5_inv.json files: nothing to summarise for n=32)")
+rows = _scan_a + _scan_b
 print("n=16 accidental classes (mod dihedral):")
 print("p d classes caseI caseII ramified J(nu)={+-1}&vp=2 (caseI) theta: J={+-1} / theta=0 (caseII) T={+-1}")
 for r in rows:
@@ -30,7 +42,7 @@ for r in rows:
     print(p, d, len(r['acc_classes']), c['I'], c['II'], c['ram'], c['nuok'], f"{c['thok']}/{c['th0']}", c['Tok'])
 print()
 print("n=32 runs:")
-for fn in sorted(glob.glob('out32/p*_d5_inv.json')):
+for fn in _inv_files:
     rr = json.load(open(fn))
     c = Counter()
     for x in rr:
