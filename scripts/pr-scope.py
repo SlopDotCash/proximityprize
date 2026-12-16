@@ -166,8 +166,14 @@ def stale_references(base: str) -> list[tuple[str, str, str]]:
             patterns.append((kind, ["-F", "-e", name]))
         module = module_name(path)
         if module is not None:
-            # Anchor the end, so that `A.B` does not match the live module `A.B.C`.
-            patterns.append(("module", ["-E", "-e", re.escape(module) + r"($|[^.A-Za-z0-9_])"]))
+            # Anchor both ends, so that `A.B` matches neither the live
+            # submodule `A.B.C`, a sibling whose last component continues
+            # with a Lean identifier character (`A.B'`, `A.B!`, `A.B?` are
+            # different modules), nor a longer name that merely ends with
+            # this one (`X.A.B`, `XA.B`).
+            patterns.append(("module", ["-E", "-e",
+                                        r"(^|[^.A-Za-z0-9_'!?])" + re.escape(module)
+                                        + r"($|[^.A-Za-z0-9_'!?])"]))
         seen = set()
         for kind, arguments in patterns:
             result = git("grep", "-n", *arguments, "--", ".", *SWEEP_EXCLUDES, check=False)
