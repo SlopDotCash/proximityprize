@@ -42,6 +42,9 @@ if __name__ == "__main__":
     if any(m < 0 for m in ms) or len(set(ms)) != len(ms):
         sys.exit(f"degrees must be non-negative and distinct, got {ms}")
     pref = sys.argv[2]
+    if not pref or pref in (".", "..") or "/" in pref or "\\" in pref:
+        print("usage: byfull.py n pref m1[,m2,...] (pref is a run-file name prefix under runs/, without path separators)", file=sys.stderr)
+        sys.exit(2)
     for m in ms:
         path = f"runs/{pref}{m}.txt"
         if not os.path.isfile(path) or not os.path.getsize(path):
