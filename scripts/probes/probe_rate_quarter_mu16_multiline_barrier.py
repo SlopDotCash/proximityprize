@@ -38,6 +38,16 @@ import numpy as np
 from scipy.optimize import linprog
 
 
+def _plain_int(value: str) -> int:
+    """argparse type: plain decimal spelling only (optional '-', ASCII digits)."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(
+            f"expected plain decimal integer, got {value!r}"
+        )
+    return int(value)
+
+
 PRIMES = (97, 193, 257, 353)
 ORDER = 16
 DEGREE = 3
@@ -705,13 +715,13 @@ def main() -> None:
     mode.add_argument("--global-triangles", action="store_true")
     mode.add_argument(
         "--global-four-orbit",
-        type=int,
+        type=_plain_int,
         choices=range(len(ORBIT_REPRESENTATIVES)),
         metavar="I",
     )
     mode.add_argument(
         "--global-five-orbit",
-        type=int,
+        type=_plain_int,
         choices=range(len(ORBIT_REPRESENTATIVES)),
         metavar="I",
     )
