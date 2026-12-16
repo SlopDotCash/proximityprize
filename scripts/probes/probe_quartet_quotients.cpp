@@ -389,7 +389,10 @@ void envelope() {
 }
 
 int main(int argc, char**) {
-    if (argc != 1) return 2;
+    if (argc != 1) {
+        std::cerr << "usage: probe_quartet_quotients (no arguments)\n";
+        return 2;
+    }
     std::cout << std::unitbuf;
     setup();
     census();
