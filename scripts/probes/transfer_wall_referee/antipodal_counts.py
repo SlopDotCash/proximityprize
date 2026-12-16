@@ -5,6 +5,14 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: antipodal_counts.py")
+    for _path in ('../raw_32_6_97.txt', '../raw_32_6_193.txt'):
+        try:
+            with open(_path, encoding="utf-8") as _source:
+                _rows = [_line for _line in _source if _line.strip() and not _line.startswith('#')]
+        except OSError as _error:
+            _sys.exit(f"usage: antipodal_counts.py (run from the directory whose parent contains raw_32_6_97.txt and raw_32_6_193.txt: {_error})")
+        if not _rows:
+            _sys.exit(f"usage: antipodal_counts.py ({_path} contains no class rows)")
 
 import sys
 from rt_lib import Cyc, is_pencil_exps, char0_dependent
