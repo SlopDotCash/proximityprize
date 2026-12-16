@@ -21,6 +21,8 @@ for r in rows:
         sys.exit(f"g must have order {n} modulo p")
     for cls in r["acc_classes"]:
         check_class(cls, n, d, p, g)
+if not any(r["acc_classes"] for r in rows):
+    sys.exit("no acc_classes in the given rows: nothing to analyse")
 for r in rows:
     if not r['acc_classes']:
         continue
