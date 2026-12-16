@@ -567,6 +567,24 @@ def _alt_carried_branch_open_body(segment: str) -> str | None:
     return last_body
 
 
+def _drop_unmatched_final_opener(text: str) -> str | None:
+    """Drop a lone unmatched `(`/`{` opening the final alt-carried level."""
+    stack: list[tuple[str, int]] = []
+    for i, ch in enumerate(text):
+        if ch in _OPEN_BRACKETS:
+            stack.append((ch, i))
+        elif ch in _CLOSE_BRACKETS:
+            if not stack or stack[-1][0] != _CLOSE_BRACKETS[ch]:
+                return None
+            stack.pop()
+    if len(stack) != 1 or stack[0][0] not in "({":
+        return None
+    at = stack[0][1]
+    if _alt_carried_match_kind(text[at + 1:]) is None:
+        return None
+    return text[:at] + text[at + 1:]
+
+
 def _branch_seq_alt_carried_kind(text: str) -> str | None:
     """Kind of a sequenced alt-carried match with a sequenced branch.
 
@@ -581,7 +599,17 @@ def _branch_seq_alt_carried_kind(text: str) -> str | None:
     follow, else None.
     """
     parts = _split_top_level_seq(text.strip())
-    if parts is None or len(parts) < 3:
+    if parts is None:
+        # A parenthesized or braced final level (`simp; (first | match h
+        # with | _ =>`) leaves its opener unmatched before the `apply?`;
+        # drop that one opener and split again.
+        trimmed = _drop_unmatched_final_opener(text.strip())
+        if trimmed is None:
+            return None
+        parts = _split_top_level_seq(trimmed)
+        if parts is None:
+            return None
+    if len(parts) < 3:
         return None
     first = _alt_seg_strip_leads(parts[0].strip())
     head = _TACTIC_ALT_RE.match(first)

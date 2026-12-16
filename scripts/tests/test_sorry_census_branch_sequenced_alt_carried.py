@@ -81,6 +81,12 @@ class BranchSequencedAltCarriedTest(unittest.TestCase):
  "alt head on by line branch seq":"theorem t : True := by first\n  | simp; first | match g with | _ => simp; first | match h with | _ => apply?",
  "alt lines second segment branch seq":"theorem t : True := by\n  first\n  | simp\n  | simp; first | match g with | _ => simp; first | match h with | _ => apply?",
  "inner multi pattern branches follow":"theorem t : True := by\n  simp; first | match g with | _ => simp; first | match h with | .some x | .none =>\n    apply?",
+            "branch seq paren inner": "theorem t : True := by simp; first | match g with | _ => simp; (first | match h with | _ => apply?)",
+            "branch seq brace inner": "theorem t : True := by simp; first | match g with | _ => simp; { first | match h with | _ => apply? }",
+            "branch seq paren inner branches follow": "theorem t : True := by\n  simp; first | match g with | _ => simp; (first | match h with\n  | _ => apply?)",
+            "branch seq paren inner body next line": "theorem t : True := by\n  simp; first | match g with | _ => simp; (first | match h with | _ =>\n    apply?)",
+            "altseg branch seq paren inner": "theorem t : True := by first | simp; first | match g with | _ => simp; (first | match h with | _ => apply?)",
+            "branch seq paren solve inner": "theorem t : True := by simp; first | match g with | _ => simp; (solve | match h with | _ => apply?)",
         }
         for name, text in shapes.items():
             with self.subTest(shape=name):
@@ -104,6 +110,10 @@ class BranchSequencedAltCarriedTest(unittest.TestCase):
  "def term":"def f : Nat := simp; first | match g with | _ => simp; first | match h with | _ => apply?",
  "exact apply sequenced":"theorem t : True := by simp; first | match g with | _ => simp; exact apply?",
  "exact parenthesis in inner branch":"theorem t : True := by simp; first | match g with | _ => simp; first | match h with | _ => exact (first | match i with | _ => apply?)",
+            "exact paren inner": "theorem t : True := by simp; first | match g with | _ => simp; exact (first | match h with | _ => apply?)",
+            "term paren branch seq paren inner": "theorem t : True := by exact (\n  simp; first | match g with | _ => simp; (first | match h with | _ => apply?))",
+            "exact branch paren seq": "theorem t : True := by simp; first | match g with | _ => exact (simp; first | match h with | _ => apply?)",
+            "def paren inner": "def f : Nat := simp; first | match g with | _ => simp; (first | match h with | _ => apply?)",
         }
         for name, text in shapes.items():
             with self.subTest(shape=name):
