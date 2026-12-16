@@ -45,12 +45,26 @@ for (let attempt = 0; attempt < 12; attempt++) {
       url.searchParams.set("revision", expected.commit);
       const response = await fetch(url, { signal: AbortSignal.timeout(20000), cache: "no-store" });
       if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+      // fetch follows redirects by default, so matching hashes alone do
+      // not prove production served them: a redirect to another origin
+      // serving copies of the same bytes would pass. The final URL must
+      // still be on the origin being verified. Retrying cannot turn a
+      // different origin into production, so fail at once instead of
+      // burning the readback attempts.
+      if (new URL(response.url).origin !== originUrl.origin) {
+        const error = new Error(
+          `${path}: redirected to a different origin (${new URL(response.url).origin}); `
+          + `expected ${originUrl.origin} to serve the deployed bytes itself.`);
+        error.fatal = true;
+        throw error;
+      }
       const bytes = new Uint8Array(await response.arrayBuffer());
       if (createHash("sha256").update(bytes).digest("hex") !== hash) throw new Error(`${path}: deployed bytes differ`);
     }
     console.log(`Verified production HTML and onboarding files at ${origin} for ${expected.commit}`);
     process.exit(0);
   } catch (error) {
+    if (error.fatal) throw error;
     console.log(`Readback ${attempt + 1}/12: ${error.message}`);
     if (attempt === 11) process.exit(1);
     await new Promise((resolve) => setTimeout(resolve, 10000));
