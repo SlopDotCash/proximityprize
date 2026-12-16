@@ -193,6 +193,13 @@ def main() -> None:
                        args.output.resolve().suffix.casefold()):
             raise SystemExit(
                 f'Refusing to write inventory over a Lean source: {args.output}')
+        if args.output.suffix.casefold() != '.json':
+            # The inventory is JSON. Without a .json suffix requirement the
+            # output could name an existing source file outside the evidence
+            # roots (for example scripts/kb/common.py) and the inventory
+            # would silently replace it, like the sibling kb writers refuse.
+            raise SystemExit(
+                f'Refusing non-JSON inventory output: {args.output}')
         # The inventory retains the evidence tree; writing it over a
         # file inside that tree would destroy the evidence it lists.
         # A write through an unrelated hard link would also overwrite
