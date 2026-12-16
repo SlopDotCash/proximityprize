@@ -191,6 +191,8 @@ def run_penum(n, d, p, threads=3, exe=None, cache_dir=None):
     for ln in lines[1:]:
         if ln.startswith("#") or not ln.strip():
             continue
+        if any(not x or any(ch not in "0123456789abcdefABCDEF" for ch in x) for x in ln.split()):
+            raise ValueError(f"malformed census line: {ln!r}")
         a, b, c = (int(x, 16) for x in ln.split())
         T = (mask_to_set(a, n), mask_to_set(b, n), mask_to_set(c, n))
         classes.add(canon_triple(T, n))
