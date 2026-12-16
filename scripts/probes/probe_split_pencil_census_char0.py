@@ -146,6 +146,8 @@ def symmetries(fibers, n):
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         sys.exit("usage: probe_split_pencil_census_char0.py N M [M ...]")
+    if not all(a.isascii() and a.isdigit() for a in sys.argv[1:]):
+        sys.exit("usage: probe_split_pencil_census_char0.py N M [M ...]")
     try:
         n = int(sys.argv[1])
         ms = [int(a) for a in sys.argv[2:]]
