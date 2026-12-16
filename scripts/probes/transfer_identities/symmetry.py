@@ -49,6 +49,8 @@ if __name__ == "__main__":
             if len(masks) != 3 or any(m < 0 or m.bit_length() > N for m in masks):
                 sys.exit("usage: symmetry.py N MASKA MASKB MASKC | N --file RAW")
             entries.append((parts[:3], masks))
+        if not entries:
+            sys.exit("usage: symmetry.py N MASKA MASKB MASKC | N --file RAW")
         for parts, masks in entries:
             print(" ".join(parts), stab(N, masks))
     else:
