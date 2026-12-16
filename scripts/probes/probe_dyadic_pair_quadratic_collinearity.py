@@ -88,11 +88,19 @@ def run(p: int, n: int, generator: int) -> None:
     print(f"max_nonstar={max_nonstar} witness={witness}")
 
 
+def _plain_int(value: str) -> int:
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("p", type=int)
-    parser.add_argument("n", type=int)
-    parser.add_argument("generator", type=int)
+    parser.add_argument("p", type=_plain_int)
+    parser.add_argument("n", type=_plain_int)
+    parser.add_argument("generator", type=_plain_int)
     args = parser.parse_args()
     try:
         run(args.p, args.n, args.generator)
