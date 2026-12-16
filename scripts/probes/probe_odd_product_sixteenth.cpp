@@ -1,6 +1,7 @@
 // Count all prefix palettes of odd-product modes under an anchor-transitive affine group.
 #define SIXTEENTH_LOCATOR_CENSUS_LIBRARY
 #include "probe_sixteenth_locator_union.cpp"
+#include <cstdlib>
 
 namespace {
 struct Entry {
@@ -143,7 +144,15 @@ void run_census(const std::string &pool, unsigned order, unsigned degree, unsign
 
 int main(int argc, char **argv) try {
     require(argc >= 7, "usage: census POOL ORDER DEGREE SPARE WORKERS PALETTE_SIZE...");
-    auto number = [](const char *s) { return static_cast<unsigned>(std::stoul(s)); };
+    auto number = [](const char *s) {
+        bool plain = s[0] != '\0';
+        for (const char *q = s; *q; ++q) plain = plain && *q >= '0' && *q <= '9';
+        if (!plain) {
+            std::cerr << "usage: census POOL ORDER DEGREE SPARE WORKERS PALETTE_SIZE... (plain decimal digits only)\n";
+            std::exit(2);
+        }
+        return static_cast<unsigned>(std::stoul(s));
+    };
     std::vector<unsigned> cutoffs;
     for (int i = 6; i < argc; i++) cutoffs.push_back(number(argv[i]));
     run_census(argv[1], number(argv[2]), number(argv[3]), number(argv[4]), number(argv[5]), cutoffs);
