@@ -61,6 +61,8 @@ def parse_args(argv: list[str]) -> tuple[int, int]:
     usage = "usage: probe_rate_quarter_mu16_locator_sizes.py [P [ORDER]]"
     if len(argv) > 2:
         raise SystemExit(usage)
+    if not all(x.isascii() and x.isdigit() for x in argv):
+        raise SystemExit(usage)
     try:
         p = int(argv[0]) if argv else 97
         order = int(argv[1]) if len(argv) > 1 else 16
