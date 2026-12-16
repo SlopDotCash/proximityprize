@@ -30,8 +30,21 @@ def phi_classes(p, g, A, B, C):
     return vals
 def psum(p, g, S, j):
     return sum(pow(g, (j * s) % n, p) for s in S) % p
-rows = json.load(open('scan16_a.json')) + json.load(open('scan16_b.json'))
-char0 = {int(d): [tuple(tuple(S) for S in tr) for tr in v] for d, v in json.load(open("char0_pencils16.json")).items()}
+try:
+    with open('scan16_a.json', encoding="utf-8") as _source:
+        _scan_a = json.load(_source)
+    with open('scan16_b.json', encoding="utf-8") as _source:
+        _scan_b = json.load(_source)
+    with open("char0_pencils16.json", encoding="utf-8") as _source:
+        _raw = json.load(_source)
+except (OSError, ValueError) as _error:
+    _sys.exit(f"usage: fourfibre16.py (run from the directory containing scan16_a.json, scan16_b.json and char0_pencils16.json: {_error})")
+if (not isinstance(_scan_a, list) or not isinstance(_scan_b, list) or not (_scan_a or _scan_b)
+        or not isinstance(_raw, dict)
+        or not isinstance(_raw.get("4"), list) or not _raw["4"]):
+    _sys.exit("usage: fourfibre16.py (scan fixtures must be lists with rows and char0_pencils16.json must map d=4 to a non-empty list)")
+rows = _scan_a + _scan_b
+char0 = {int(d): [tuple(tuple(S) for S in tr) for tr in v] for d, v in _raw.items()}
 P = 618970019642690137449562817  # the char-0 reference prime
 gP = element_of_order(n, P)
 def report(tag, p, g, d, triples):
