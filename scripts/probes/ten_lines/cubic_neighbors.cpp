@@ -280,7 +280,12 @@ void recount(const V &v) {
   cout << endl;
 }
 
-int main() {
+int main(int argc, char** argv) {
+  (void)argv;
+  if (argc != 1) {
+    std::cerr << "usage: cubic_neighbors (no arguments)\n";
+    return 2;
+  }
   for (F d = 2; d * d <= p; d++)
     assert(p % d);
   b[10] = 3 * target;
