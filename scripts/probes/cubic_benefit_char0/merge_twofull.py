@@ -137,6 +137,8 @@ def main(n, tmin, nproc):
 if __name__ == "__main__":
     if len(sys.argv) != 4:
         sys.exit("usage: merge_twofull.py n tmin nproc")
+    if not all(x.isascii() and x.isdigit() for x in sys.argv[1:4]):
+        sys.exit("usage: merge_twofull.py n tmin nproc")
     try:
         args = [int(x) for x in sys.argv[1:4]]
     except ValueError:
