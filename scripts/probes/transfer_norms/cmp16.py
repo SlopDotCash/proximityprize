@@ -10,12 +10,18 @@ if __name__ == "__main__":
     ).parse_args()
 
 from common import *
+import os as _os
 import sys
+if not _os.path.isfile("./penc") or not _os.access("./penc", _os.X_OK):
+    sys.exit("usage: cmp16.py (run from the directory containing the executable ./penc)")
 n=16
 for p in [97, 113, 337]:
   for d in [2,3,4,5]:
     import subprocess
-    out = subprocess.run(["./penc", str(n), str(d), str(p)], capture_output=True, text=True).stdout.split("\n")
+    _run = subprocess.run(["./penc", str(n), str(d), str(p)], capture_output=True, text=True)
+    if _run.returncode != 0:
+        sys.exit(f"usage: cmp16.py (./penc {n} {d} {p} failed with exit {_run.returncode}: {_run.stderr.strip()})")
+    out = _run.stdout.split("\n")
     cl_c = set()
     for line in out:
         if not line.strip(): continue
