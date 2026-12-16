@@ -46,6 +46,8 @@ def verify(n, p):
 
 if __name__ == "__main__":
     if len(sys.argv) == 3:
+        if not all(value.isascii() and value.isdigit() for value in sys.argv[1:]):
+            raise SystemExit("usage: probe_five_coset_moments.py [n p]")
         try:
             n, p = (int(value, 0) for value in sys.argv[1:])
         except ValueError:
