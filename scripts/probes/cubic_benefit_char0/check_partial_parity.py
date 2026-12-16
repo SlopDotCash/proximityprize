@@ -38,6 +38,8 @@ def check(n, m, files):
 if __name__ == "__main__":
     if len(sys.argv) < 4:
         sys.exit("usage: check_partial_parity.py n m FILE [FILE ...]")
+    if not all(x.isascii() and x.isdigit() for x in sys.argv[1:3]):
+        sys.exit("usage: check_partial_parity.py n m FILE [FILE ...]")
     try:
         n, m = int(sys.argv[1]), int(sys.argv[2])
     except ValueError:
