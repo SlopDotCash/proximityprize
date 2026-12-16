@@ -185,7 +185,12 @@ public:
     }
 };
 
-int main() {
+int main(int argc, char **argv) {
+    (void)argv;
+    if (argc != 1) {
+        std::cerr << "usage: probe_mu64_seven_centers (no arguments)\n";
+        return 2;
+    }
     Census(101, false).run();
     Census(103, true).run();
 }
