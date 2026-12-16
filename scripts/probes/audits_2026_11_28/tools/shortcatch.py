@@ -66,6 +66,8 @@ if os.path.realpath(src) == os.path.realpath(dst):
 if os.path.lexists(dst) and (
         os.path.islink(dst) or not os.path.isfile(dst) or os.stat(dst).st_nlink > 1):
     sys.exit(f"DST must be an unlinked regular file: {dst}")
+if not dst or not os.path.isdir(os.path.dirname(dst) or "."):
+    sys.exit("usage: shortcatch.py SRC DST")
 try:
     with open(src, encoding="utf-8") as source:
         lines = source.read().split('\n')
