@@ -412,10 +412,18 @@ def _tactic_prefix(prefix: str) -> bool:
         tail = tail[scope.end():]
     if not tail or _TACTIC_CASE_RE.fullmatch(tail):
         return True
-    if _TACTIC_MATCH_RE.match(tail) and tail.rstrip().endswith("=>"):
-        return True
-    if _TACTIC_ALT_RE.match(tail) and tail.rstrip().endswith("|"):
-        return True
+    if tail.rstrip().endswith("=>"):
+        if _TACTIC_MATCH_RE.match(tail):
+            return True
+        bar = tail.rfind("|")
+        if bar >= 0 and _sequenced_opener(tail[:bar], True):
+            return True
+    if tail.rstrip().endswith("|"):
+        if _TACTIC_ALT_RE.match(tail):
+            return True
+        bar = tail.rstrip().rfind("|")
+        if bar >= 0 and _sequenced_opener(tail[:bar], False):
+            return True
     # A separator inside a term (e.g. `exact (let x := y; apply?)`)
     # is not a tactic separator.
     if not tail.rstrip().endswith((";", "<;>")):
@@ -429,6 +437,71 @@ def _tactic_prefix(prefix: str) -> bool:
         elif brackets and ch == brackets[-1]:
             brackets.pop()
     return not brackets
+
+
+def _opener_tail(tail: str, match_branch: bool) -> bool:
+    """Whether text is exactly a branch opener, past tactic leads and scopes."""
+    while True:
+        lead = _TACTIC_LEAD_RE.match(tail)
+        tail = tail[lead.end():]
+        scope = _TACTIC_SCOPE_RE.match(tail)
+        if not scope:
+            break
+        tail = tail[scope.end():]
+    tail = tail.strip()
+    if match_branch:
+        return bool(_TACTIC_MATCH_RE.fullmatch(tail))
+    return bool(_TACTIC_ALT_RE.fullmatch(tail))
+
+
+def _sequenced_opener(text: str, match_branch: bool,
+                      require_sequence: bool = False) -> bool:
+    """Whether a line opens branches after tactic text on the same line.
+
+    `simp; match g with`, `simp <;> first`, and `try match g with` open the
+    branches on the following lines just as a lone opener does, so a bare
+    `apply?` in those branches is in tactic position. The text before the
+    separator must itself read as a tactic sequence prefix (the
+    `_tactic_prefix` test), which keeps term separators such as
+    `exact (let x := y; match g with` and term matches such as
+    `simp; exact match g with` exempt.
+    """
+    if not require_sequence and _opener_tail(text, match_branch):
+        return True
+    for sep in reversed(list(re.finditer(r"<;>|;", text))):
+        if not _opener_tail(text[sep.end():], match_branch):
+            continue
+        return _tactic_prefix(text[:sep.end()])
+    return False
+
+
+def _branch_sequenced_opener(body: str) -> str | None:
+    """How a branch line carrying a sequenced opener crosses in the walk.
+
+    `| _ => simp; match h with` carries the inner opener after a tactic
+    sequence; the walk crosses it into the outer branch (`"branch"`), a
+    `case` line crosses as a plain tactic body (`"case"`), and a `first`
+    alternative carrying one keeps the alternative context (`"alt"`). A
+    plain or wrapper-only carried opener is not claimed here.
+    """
+    if body.startswith("|"):
+        if "=>" in body:
+            segment = body.rsplit("=>", 1)[1]
+            kind = "branch"
+        else:
+            segment = body[1:]
+            kind = "alt"
+        if (_sequenced_opener(segment, True, require_sequence=True)
+                or _sequenced_opener(segment, False, require_sequence=True)):
+            return kind
+        return None
+    case = _TACTIC_CASE_RE.match(body)
+    if case:
+        segment = body[case.end():]
+        if (_sequenced_opener(segment, True, require_sequence=True)
+                or _sequenced_opener(segment, False, require_sequence=True)):
+            return "case"
+    return None
 
 
 def _apply_tactic_position(code: str, start: int) -> bool:
@@ -458,7 +531,11 @@ def _apply_tactic_position(code: str, start: int) -> bool:
         if parent_indent > indent:
             continue
         opener = _TACTIC_MATCH_RE if match_branch else _TACTIC_ALT_RE
-        if opener.match(body):
+        # A line carrying its own tactic start (`... := by simp; match g
+        # with`) is judged by the start-relative checks below, not as a
+        # sequenced opener line.
+        if opener.match(body) or (not _TACTIC_START_RE.search(body)
+                                  and _sequenced_opener(body, match_branch)):
             alternative = False
         if alternative:
             for match in _TACTIC_START_RE.finditer(line):
@@ -470,8 +547,10 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                     if not scope:
                         break
                     rest = rest[scope.end():]
-                if (match_branch and _TACTIC_MATCH_RE.fullmatch(rest)) or (
-                        not match_branch and _TACTIC_ALT_RE.fullmatch(rest)):
+                if (match_branch and (_TACTIC_MATCH_RE.fullmatch(rest)
+                                      or _sequenced_opener(rest, True))) or (
+                        not match_branch and (_TACTIC_ALT_RE.fullmatch(rest)
+                                              or _sequenced_opener(rest, False))):
                     return True
         if parent_indent == indent:
             continue
@@ -483,8 +562,18 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 return True
         if body.startswith("|") and body.endswith("=>"):
             alternative = match_branch = True
+        elif _branch_sequenced_opener(body) == "branch":
+            match_branch = True
+        elif _branch_sequenced_opener(body) == "case":
+            alternative = False
+            match_branch = True
+        elif _branch_sequenced_opener(body) == "alt":
+            match_branch = False
         elif not (_TACTIC_BODY_RE.fullmatch(body) or _TACTIC_CASE_RE.fullmatch(body)
-                  or _TACTIC_SCOPE_RE.fullmatch(body) or _TACTIC_MATCH_RE.fullmatch(body)):
+                  or _TACTIC_SCOPE_RE.fullmatch(body) or _TACTIC_MATCH_RE.fullmatch(body)
+                  or (not _TACTIC_START_RE.search(body)
+                      and (_sequenced_opener(body, True)
+                           or _sequenced_opener(body, False)))):
             return False
         indent = parent_indent
     return False
