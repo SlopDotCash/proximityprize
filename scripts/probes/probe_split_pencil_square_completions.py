@@ -360,9 +360,12 @@ def check_cartier_pullbacks():
 
 def main():
     parser = ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--full", action="store_true",
+    parser.add_argument("--full", action="count",
                         help="also run the critical resultant on every cubic orbit representative")
     full = parser.parse_args().full
+    if full and full > 1:
+        parser.error("--full may be given at most once")
+    full = bool(full)
     check_elliptic_trace()
     check_cartier_pullbacks()
     for p, seed in [(17, 3), (P1, 3), (P2, 37)]:
