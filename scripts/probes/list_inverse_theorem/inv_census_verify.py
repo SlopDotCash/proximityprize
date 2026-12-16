@@ -117,6 +117,14 @@ if __name__ == "__main__":
         nrec = int(sys.argv[5]) if len(sys.argv) > 5 else 3
     except ValueError:
         sys.exit("usage: inv_census_verify.py file.jsonl n k r [records]")
+    if n < 2 or not 1 <= k < n or r < 1 or k + r > n or nrec < 1:
+        sys.exit("usage: inv_census_verify.py file.jsonl n k r [records]")
+    try:
+        with open(fn, encoding="utf-8") as _source:
+            if not any(line.strip() for line in _source):
+                sys.exit("usage: inv_census_verify.py file.jsonl n k r [records] (file contains no census records)")
+    except OSError as _error:
+        sys.exit(f"usage: inv_census_verify.py file.jsonl n k r [records] (cannot read {fn}: {_error})")
     t = k + r
     rng = random.Random(5)
     Q61 = find_prime(61, 1024)
