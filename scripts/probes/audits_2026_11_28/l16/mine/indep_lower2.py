@@ -4,7 +4,17 @@
 #  (c) residual budgets (normalized-curve formula, linear list count, no-large-factor case);
 #  (d) monotone increments of C used by the uniform-order cost bound.
 from fractions import Fraction as Fr
-exec(open('/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/audit/l16/mine/indep_lower.py').read().split('# 2. site-adapted')[0])
+import sys as _sys
+if len(_sys.argv) > 1:
+    _sys.exit("usage: indep_lower2.py")
+try:
+    with open('/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/audit/l16/mine/indep_lower.py', encoding="utf-8") as _source:
+        _base = _source.read().split('# 2. site-adapted')[0]
+except OSError as _error:
+    _sys.exit(f"usage: indep_lower2.py (requires the indep_lower.py audit scratch file it execs: {_error})")
+if not _base.strip():
+    _sys.exit("usage: indep_lower2.py (the indep_lower.py audit scratch file is empty)")
+exec(_base)
 
 s = Fr(t, n); R = Fr(d, n)
 
