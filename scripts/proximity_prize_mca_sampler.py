@@ -50,6 +50,20 @@ MAX_CODEWORDS = 1 << 18
 MAX_CODEBOOK_ENTRIES = 1 << 25
 
 
+def _plain_int(value: str) -> int:
+    """Argparse type: plain signed decimal digits only.
+
+    ``int()`` also accepts ``1_0``, ``+5``, surrounding whitespace, and
+    non-ASCII digits, so a mistyped ``--q 10_1`` silently sampled a
+    different field instead of refusing the command line.
+    """
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(
+            f"expected plain decimal digits, got {value!r}")
+    return int(value)
+
+
 def validate_parameters(q: int, n: int, k: int, pairs_per_family: int | None = None) -> None:
     """Require the prime-field RS model before allocating or reporting samples."""
     if not 1 <= k <= n <= q:
@@ -192,11 +206,11 @@ def main() -> int:
     # mistyped command line; a prefix can also change meaning or
     # turn ambiguous when a later option is added.
     ap = argparse.ArgumentParser(allow_abbrev=False)
-    ap.add_argument("--q", type=int, default=101)
-    ap.add_argument("--n", type=int, default=12)
-    ap.add_argument("--k", type=int, default=2)
-    ap.add_argument("--pairs-per-family", type=int, default=40)
-    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--q", type=_plain_int, default=101)
+    ap.add_argument("--n", type=_plain_int, default=12)
+    ap.add_argument("--k", type=_plain_int, default=2)
+    ap.add_argument("--pairs-per-family", type=_plain_int, default=40)
+    ap.add_argument("--seed", type=_plain_int, default=0)
     ap.add_argument("--out", default="reports/proximity-prize-mca-sampled.json")
     args = ap.parse_args()
 
