@@ -399,6 +399,20 @@ _TACTIC_CASE_RE = re.compile(r"(?:case'?|next)\b[^\n]*=>\s*")
 _TACTIC_MATCH_RE = re.compile(r"(?:match|induction|cases|fun_induction)\b[^\n]*\bwith\b")
 _TACTIC_SCOPE_RE = re.compile(r"set_option\s+\S+\s+.+?\s+in\b\s*")
 _TACTIC_BODY_RE = re.compile(rf"(?:{_TACTIC_WRAPPER}|first|solve|[{{(·.]|\|)")
+# A branch or alternative line can carry the nested opener itself:
+# `| _ => match g with` opens the inner branches on the following lines,
+# and `| match g with` opens them as a `first`/`solve` alternative, so the
+# parent walk must cross those lines as openers rather than reading them
+# as term lines and refusing the inner `apply?`.
+_TACTIC_OPENER_TAIL = (
+    rf"(?:(?:{_TACTIC_WRAPPER})\s+|set_option\s+\S+\s+.+?\s+in\s+)*"
+    r"(?:(?:match|induction|cases|fun_induction)\b[^\n]*\bwith\b|(?:first|solve)\b)\s*"
+)
+_TACTIC_BRANCH_OPENER_RE = re.compile(rf"\|[^\n]*=>\s*{_TACTIC_OPENER_TAIL}")
+_TACTIC_CASE_OPENER_RE = re.compile(
+    rf"(?:case'?|next)\b[^\n]*=>\s*{_TACTIC_OPENER_TAIL}"
+)
+_TACTIC_ALT_OPENER_RE = re.compile(rf"\|\s*{_TACTIC_OPENER_TAIL}")
 
 
 def _tactic_prefix(prefix: str) -> bool:
@@ -483,6 +497,18 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 return True
         if body.startswith("|") and body.endswith("=>"):
             alternative = match_branch = True
+        elif _TACTIC_BRANCH_OPENER_RE.fullmatch(body):
+            # Cross into the outer branch: lines above are read as the
+            # outer opener's context, so a `match ... with` above clears
+            # the alternative state and a term opener above still refuses.
+            match_branch = True
+        elif _TACTIC_CASE_OPENER_RE.fullmatch(body):
+            # A `case` line is itself the tactic entry, so the walk
+            # continues as a plain tactic body above it.
+            alternative = False
+            match_branch = True
+        elif _TACTIC_ALT_OPENER_RE.fullmatch(body):
+            match_branch = False
         elif not (_TACTIC_BODY_RE.fullmatch(body) or _TACTIC_CASE_RE.fullmatch(body)
                   or _TACTIC_SCOPE_RE.fullmatch(body) or _TACTIC_MATCH_RE.fullmatch(body)):
             return False
