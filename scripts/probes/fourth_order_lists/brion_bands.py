@@ -245,6 +245,8 @@ if __name__ == "__main__":
             values = list(map(int, sys.argv[1:]))
         except ValueError:
             raise SystemExit("Usage: brion_bands.py [m W V c]")
+        if values[0] < 0 or values[1] < 1 or values[2] < 0 or values[3] < 0:
+            raise SystemExit("Usage: brion_bands.py [m W V c]")
         print(H(*values))
     else:
         raise SystemExit("Usage: brion_bands.py [m W V c]")
