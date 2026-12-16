@@ -241,16 +241,25 @@ def load_witnesses(path: Path) -> list[dict[str, object]]:
     return records
 
 
+
+def _plain_int(value: str) -> int:
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--witness-json", type=Path, default=None)
-    parser.add_argument("--n", type=int, help="Subgroup order for a custom witness.")
-    parser.add_argument("--p", type=int, help="Prime modulus for a custom witness.")
-    parser.add_argument("--g", type=int, help="Order-n generator for a custom witness.")
-    parser.add_argument("--r", type=int, help="First half-window exponent.")
-    parser.add_argument("--s", type=int, help="Second half-window exponent.")
-    parser.add_argument("--u", type=int, help="Root multiplier value.")
-    parser.add_argument("--u-exp", type=int, help="Exponent k with u = g^k.")
+    parser.add_argument("--n", type=_plain_int, help="Subgroup order for a custom witness.")
+    parser.add_argument("--p", type=_plain_int, help="Prime modulus for a custom witness.")
+    parser.add_argument("--g", type=_plain_int, help="Order-n generator for a custom witness.")
+    parser.add_argument("--r", type=_plain_int, help="First half-window exponent.")
+    parser.add_argument("--s", type=_plain_int, help="Second half-window exponent.")
+    parser.add_argument("--u", type=_plain_int, help="Root multiplier value.")
+    parser.add_argument("--u-exp", type=_plain_int, help="Exponent k with u = g^k.")
     parser.add_argument("--label", default=None)
     args = parser.parse_args()
 
