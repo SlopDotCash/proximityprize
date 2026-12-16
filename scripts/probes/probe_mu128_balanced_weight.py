@@ -15,6 +15,14 @@ from probe_mu64_unit_lattice import lattice_coordinates, require
 
 HERE = Path(__file__).resolve().parent
 
+def _plain_int(value: str) -> int:
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 
 def enclosure_parameters(mu, lengths, radius, affine):
     """Integer outer bounds and overflow checks for a centered or translated lattice."""
@@ -84,8 +92,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--rational',action='store_true',help='use exact rational branches throughout')
     parser.add_argument('--reverse-basis',action='store_true')
-    parser.add_argument('--field',type=int,choices=(1,2))
-    parser.add_argument('--shifts',nargs='+',type=int,choices=range(1,65))
+    parser.add_argument('--field',type=_plain_int,choices=(1,2))
+    parser.add_argument('--shifts',nargs='+',type=_plain_int,choices=range(1,65))
     args = parser.parse_args()
     selected = [args.field-1] if args.field else [0,1]
     shifts = sorted(set(args.shifts)) if args.shifts else range(1,65)
