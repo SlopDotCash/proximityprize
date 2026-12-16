@@ -295,9 +295,9 @@ void verify(std::istream &in) {
 } // namespace
 
 int main(int argc, char **argv) {
-    assert(argc == 2);
+    if (argc != 2) { std::cerr << "usage: star_search <input-file>\n"; return 2; }
     std::ifstream in(argv[1]);
-    assert(in);
+    if (!in) { std::cerr << "usage: star_search <input-file> (cannot open " << argv[1] << ")\n"; return 2; }
     F z = power(5, (p - 1) / 16);
     assert(power(z, 8) == p - 1);
     for (int i = 0; i < 16; ++i)
