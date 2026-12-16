@@ -71,6 +71,8 @@ def analyse(v, dom, p, N):
 def main():
     if len(sys.argv) != 5:
         sys.exit("usage: tpc_line_test.py N p samples seed")
+    if not all(x.isascii() and x.isdigit() for x in sys.argv[1:]):
+        sys.exit("usage: tpc_line_test.py N p samples seed")
     try:
         N, p, samples, seed = (int(sys.argv[1]), int(sys.argv[2]),
                                int(sys.argv[3]), int(sys.argv[4]))
