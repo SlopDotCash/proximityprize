@@ -9,6 +9,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: verify_one_anchor.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 import sys
 from pathlib import Path
