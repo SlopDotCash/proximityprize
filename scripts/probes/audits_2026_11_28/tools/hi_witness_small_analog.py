@@ -14,7 +14,8 @@ try:
 except ValueError:
     sys.exit("usage: hi_witness_small_analog.py m p [sample]")
 N = 16 * m; k = 4 * m; r = (m - 1) // 3; d = (m - 2) // 2
-assert 3 * r + 1 == m and (p - 1) % N == 0
+if m < 4 or m & (m - 1) or (m.bit_length() - 1) % 2 or sample < 0 or p <= N or (p - 1) % N:
+    sys.exit("usage: hi_witness_small_analog.py m p [sample]")
 inv = lambda a: pow(a % p, p - 2, p)
 # generator of order N
 def order_N_elem():
