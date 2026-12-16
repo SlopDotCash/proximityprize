@@ -61,7 +61,11 @@ function requireCanonicalSource(src) {
   }
   const srcPath = resolve(repoRoot, src);
   const srcStat = lstatOrNull(srcPath);
-  if (!srcStat || srcStat.isSymbolicLink() || !srcStat.isFile()) {
+  if (!srcStat || srcStat.isSymbolicLink() || !srcStat.isFile() || srcStat.nlink > 1) {
+    // A hard-linked source is the same inode as another file: publishing it
+    // would serve that file's contents under the onboarding name, the same
+    // aliasing the symlinked-source refusal above exists to prevent (and
+    // the destination side already refuses hard links).
     throw new Error(`copy-mine: refusing to publish ${src}: not a regular file`);
   }
   return srcPath;
@@ -83,6 +87,9 @@ const plan = files.map(([src, dst]) => {
 const contents = plan.map(([, , srcPath]) => {
   const srcFd = openSync(srcPath, constants.O_RDONLY | constants.O_NOFOLLOW);
   try {
+    if (fstatSync(srcFd).nlink > 1) {
+      throw new Error("copy-mine: refusing to publish a hard-linked source");
+    }
     return readFileSync(srcFd);
   } finally {
     closeSync(srcFd);
