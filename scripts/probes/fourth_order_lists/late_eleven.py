@@ -1,6 +1,18 @@
 """Weight eleven, actual degrees 27 and 28. See late-eleven.md."""
 
 import argparse
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument(
+        "--full", action="store_true", help="recompute geometric certificate arithmetic"
+    )
+    parser.add_argument(
+        "--part", choices=("primary", "moments", "signed", "all"), default="all"
+    )
+    args = parser.parse_args()
+    if args.part != "all" and not args.full:
+        parser.error("--part only applies with --full")
 import json
 from fractions import Fraction as F
 from itertools import combinations
@@ -227,12 +239,4 @@ def verify(full=False, part="all"):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument(
-        "--full", action="store_true", help="recompute geometric certificate arithmetic"
-    )
-    parser.add_argument(
-        "--part", choices=("primary", "moments", "signed", "all"), default="all"
-    )
-    args = parser.parse_args()
     verify(args.full, args.part)
