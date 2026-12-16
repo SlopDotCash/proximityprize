@@ -12,7 +12,15 @@ from common import *
 from invariants import pencil_coeffs, solve_alpha
 n = 16; cyc = Cyc(n)
 P = 618970019642690137449562817; g = element_of_order(n, P)
-char0 = {int(d): [tuple(tuple(S) for S in tr) for tr in v] for d, v in json.load(open("char0_pencils16.json")).items()}
+try:
+    with open("char0_pencils16.json", encoding="utf-8") as _source:
+        _raw = json.load(_source)
+except (OSError, ValueError) as _error:
+    _sys.exit(f"usage: caseII_alpha.py (run from the directory containing char0_pencils16.json: {_error})")
+if not isinstance(_raw, dict) or any(
+        not isinstance(_raw.get(str(_d)), list) or not _raw[str(_d)] for _d in (2, 3, 4)):
+    _sys.exit("usage: caseII_alpha.py (char0_pencils16.json must map d=2, 3 and 4 to non-empty lists)")
+char0 = {int(d): [tuple(tuple(S) for S in tr) for tr in v] for d, v in _raw.items()}
 for d in [2, 3, 4]:
     cnt = Counter()
     for (A, B, C) in char0[d]:
