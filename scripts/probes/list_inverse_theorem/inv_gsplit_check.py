@@ -12,10 +12,23 @@ if __name__ == "__main__":
     ).parse_args()
 
 import json, glob, re
-for fn in sorted(glob.glob("inv_census_n*_k*_r*.jsonl")):
+import sys as _sys
+_files = sorted(glob.glob("inv_census_n*_k*_r*.jsonl"))
+if not _files:
+    _sys.exit("usage: inv_gsplit_check.py (run from the directory containing the inv_census_n*_k*_r*.jsonl files)")
+_loaded = []
+for fn in _files:
+    try:
+        with open(fn, encoding="utf-8") as _source:
+            _recs = [json.loads(_line) for _line in _source if _line.strip()]
+    except (OSError, ValueError) as _error:
+        _sys.exit(f"usage: inv_gsplit_check.py (cannot read census file {fn}: {_error})")
+    if not _recs:
+        _sys.exit(f"usage: inv_gsplit_check.py (census file {fn} contains no records)")
+    _loaded.append((fn, _recs))
+for fn, recs in _loaded:
     n, k, r = map(int, re.findall(r"n(\d+)_k(\d+)_r(\d+)", fn)[0])
     N = n - k; gen = (N + 1) // 2
-    recs = [json.loads(l) for l in open(fn)]
     below = [x for x in recs if x['apolar']['d1'] < gen]
     bad = [x for x in below if not x['apolar']['G_split']]
     Ls = [x['L'] for x in below]
