@@ -23,6 +23,8 @@ def _validate_rates(argv):
         sys.exit("usage: order4_truncated.py [RATES]")
     if not argv:
         return None
+    if not all(x.isascii() and x.isdigit() for x in argv[0].split(",")):
+        sys.exit("usage: order4_truncated.py [RATES]")
     try:
         rates = [int(x) for x in argv[0].split(",")]
     except ValueError:
