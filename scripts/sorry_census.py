@@ -397,6 +397,11 @@ _TACTIC_CASE_RE = re.compile(r"(?:case'?|next)\b[^\n]*=>\s*")
 # branches with `with`; a bare `apply?` in one of those branches is in tactic
 # position and can admit, so the branch opener must be recognized here.
 _TACTIC_MATCH_RE = re.compile(r"(?:match|induction|cases|fun_induction)\b[^\n]*\bwith\b")
+# The `with` may sit on a later line than the opener (`match h` / `with`, or a
+# scrutinee split across lines ending in `with`); the opener keyword alone
+# then identifies the branch opener once that `with` line has been seen.
+_TACTIC_MATCH_OPEN_RE = re.compile(r"(?:match|induction|cases|fun_induction)\b")
+_TACTIC_WITH_END_RE = re.compile(r"\bwith\s*$")
 _TACTIC_SCOPE_RE = re.compile(r"set_option\s+\S+\s+.+?\s+in\b\s*")
 _TACTIC_BODY_RE = re.compile(rf"(?:{_TACTIC_WRAPPER}|first|solve|[{{(·.]|\|)")
 
@@ -447,6 +452,7 @@ def _apply_tactic_position(code: str, start: int) -> bool:
     if not _tactic_prefix(prefix):
         return False
     line_end = line_start - 1
+    seen_with = False
     while line_end >= 0:
         line_start = code.rfind("\n", 0, line_end) + 1
         line = code[line_start:line_end]
@@ -455,10 +461,13 @@ def _apply_tactic_position(code: str, start: int) -> bool:
         if not body:
             continue
         parent_indent = len(line) - len(line.lstrip())
+        if match_branch and _TACTIC_WITH_END_RE.search(body):
+            seen_with = True
         if parent_indent > indent:
             continue
         opener = _TACTIC_MATCH_RE if match_branch else _TACTIC_ALT_RE
-        if opener.match(body):
+        if opener.match(body) or (match_branch and seen_with
+                                  and _TACTIC_MATCH_OPEN_RE.match(body)):
             alternative = False
         if alternative:
             for match in _TACTIC_START_RE.finditer(line):
@@ -470,7 +479,9 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                     if not scope:
                         break
                     rest = rest[scope.end():]
-                if (match_branch and _TACTIC_MATCH_RE.fullmatch(rest)) or (
+                if (match_branch and (_TACTIC_MATCH_RE.fullmatch(rest)
+                                      or (seen_with
+                                          and _TACTIC_MATCH_OPEN_RE.match(rest)))) or (
                         not match_branch and _TACTIC_ALT_RE.fullmatch(rest)):
                     return True
         if parent_indent == indent:
