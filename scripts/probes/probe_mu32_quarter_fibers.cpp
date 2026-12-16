@@ -139,7 +139,12 @@ void search(Mask t) {
     i = e;
   }
 }
-int main() {
+int main(int argc, char** argv) {
+  (void)argv;
+  if (argc != 1) {
+    std::fprintf(stderr, "usage: probe_mu32_quarter_fibers (no arguments)\n");
+    return 2;
+  }
   prepare();
   if (modular_power(sites[1], 16) != prime - 1)
     return 2;
