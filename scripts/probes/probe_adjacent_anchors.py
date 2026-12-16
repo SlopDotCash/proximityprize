@@ -238,6 +238,8 @@ def main():
     mode.add_argument("--controls-only", action="store_true")
     mode.add_argument("--selection", type=Path, help="Verify saved selection bytes directly")
     args = parser.parse_args()
+    if args.selection is not None and not args.selection.is_file():
+        parser.error(f"--selection file does not exist: {args.selection}")
     controls(args.prime)
     _, _, _, cutoff, sizes, _, stride, _, _, _, digest = CASES[args.prime]
     if args.controls_only:
