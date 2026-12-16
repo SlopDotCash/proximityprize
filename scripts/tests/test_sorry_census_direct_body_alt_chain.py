@@ -11,9 +11,9 @@ The sequenced form of the same parent (`... | _ => simp; first |
 match h with | _ => simp;`) already counted.
 
 Term references stay exempt: a nested body opening with
-`exact`/`refine` elaborates a term, and a nested `first` whose
-alternatives carry no match level stays with the plain-alternative
-shapes this walk refuses.
+`exact`/`refine` elaborates a term. A nested `first` whose
+alternatives carry no match level is covered by
+test_sorry_census_plain_alt_pending.py.
 """
 from pathlib import Path
 import sys
@@ -53,7 +53,6 @@ class DirectBodyAltChainTest(unittest.TestCase):
             'exact paren term': 'theorem t : True := by\n  first\n  | first | match g with | _ => exact (first | match h with | _ => try\n    apply?',
             'refine paren term': 'theorem t : True := by\n  first\n  | first | match g with | _ => refine (first | match h with | _ => simp;\n    apply?',
             'nested exact body': 'theorem t : True := by\n  first\n  | first | match g with | _ => first | match h with | _ => exact foo;\n    apply?',
-            'plain alternatives only': 'theorem t : True := by\n  first\n  | first | match g with | _ => first | simp;\n    apply?',
         }
         for name, text in shapes.items():
             with self.subTest(name=name):

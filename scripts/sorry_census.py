@@ -477,6 +477,88 @@ def _plain_tactic_segment(segment: str) -> bool:
     return "|" not in stripped
 
 
+def _split_top_level_bars(text: str) -> list[str] | None:
+    """Split on bracket-depth-0 alternative bars, or None if unbalanced."""
+    parts: list[str] = []
+    depth = 0
+    start = 0
+    for i, ch in enumerate(text):
+        if ch in _OPEN_BRACKETS:
+            depth += 1
+        elif ch in _CLOSE_BRACKETS:
+            depth -= 1
+            if depth < 0:
+                return None
+        elif depth == 0 and ch == "|":
+            parts.append(text[start:i])
+            start = i + 1
+    if depth != 0:
+        return None
+    parts.append(text[start:])
+    return parts
+
+
+def _plain_alt_walk(segment: str) -> tuple[bool, str | None]:
+    """Walk a match-free alternative chain: `first | simp | omega`.
+
+    Returns (True, final) for an alternative chain whose alternatives
+    are plain tactic segments, where final is the last alternative
+    when it is a plain tactic sequencing onward, or "" when the chain
+    ends at a bare alternative bar or a wrapper head whose tactic
+    body follows. A match-family alternative, a branch arrow, or an
+    `exact`/`refine` alternative makes it a different (alt-carried or
+    term) shape, so the chain is refused there.
+    """
+    rest = _alt_seg_strip_leads(segment.strip())
+    head = _TACTIC_ALT_RE.match(rest)
+    if not head:
+        return False, None
+    rest = rest[head.end():].lstrip()
+    if not rest.startswith("|"):
+        return False, None
+    alternatives = _split_top_level_bars(rest[1:])
+    if alternatives is None:
+        return False, None
+    final = ""
+    for index, alternative in enumerate(alternatives):
+        last = index == len(alternatives) - 1
+        stripped = _alt_seg_strip_leads(alternative.strip())
+        if not stripped:
+            if last:
+                return True, ""
+            return False, None
+        if re.fullmatch(rf"(?:{_TACTIC_WRAPPER})(?:\s+(?:{_TACTIC_WRAPPER}))*",
+                        alternative.strip()):
+            # A wrapper head alone as the final alternative leaves its
+            # tactic body to what follows (`first | try`); anywhere
+            # else it carries no tactic of its own.
+            return (True, "") if last else (False, None)
+        seq = _split_top_level_seq(stripped)
+        if seq is None or any(_top_level_arrow(part) >= 0 for part in seq):
+            return False, None
+        if all(_plain_tactic_segment(part) for part in seq):
+            final = alternative.strip()
+            continue
+        return False, None
+    return True, final
+
+
+def _plain_alt_onward(segment: str) -> bool:
+    """Whether a segment is a plain alternative chain sequencing onward."""
+    is_alt, final = _plain_alt_walk(segment)
+    return is_alt and bool(final)
+
+
+def _branch_body_onward(body: str) -> bool:
+    """Whether a branch body continues the surrounding tactic sequence.
+
+    A plain tactic segment, or a match-free alternative chain whose
+    last alternative is a plain tactic (`first | simp`), sequences
+    onward exactly as a plain body does.
+    """
+    return _plain_tactic_segment(body) or _plain_alt_onward(body)
+
+
 def _alt_carried_walk(segment: str) -> tuple[bool, str | None]:
     """Walk an alt-carried match chain: `first | match g with | _ =>`.
 
@@ -523,7 +605,14 @@ def _alt_carried_walk(segment: str) -> tuple[bool, str | None]:
             nested = body + "|" + "|".join(segments[index + 1:])
             n_chain, n_body = _alt_carried_walk(nested)
             if not n_chain:
-                return False, None
+                # A branch body that is a match-free alternative chain
+                # (`| _ => first | simp`) carries the remaining bars
+                # as its own alternatives, so the chain continues at
+                # that nested level instead of ending here.
+                is_alt, final = _plain_alt_walk(nested)
+                if not is_alt:
+                    return False, None
+                return True, nested if final else ""
             return True, n_body
         last_body = body
         in_pattern = bool(_TACTIC_MATCH_RE.fullmatch(body))
@@ -559,7 +648,7 @@ def _alt_carried_branch_open_body(segment: str) -> str | None:
     Returns that body when it is a plain tactic segment, else None.
     """
     is_chain, last_body = _alt_carried_walk(segment)
-    if not is_chain or not last_body or not _plain_tactic_segment(last_body):
+    if not is_chain or not last_body or not _branch_body_onward(last_body):
         return None
     return last_body
 
@@ -605,8 +694,15 @@ def _drop_pending_final_opener(text: str) -> str | None:
         return None
     at = stack[0][1]
     rest = text[at + 1:]
+    pending_rest = rest.rstrip()
+    if pending_rest.endswith("<;>"):
+        pending_rest = pending_rest[:-3]
+    elif pending_rest.endswith(";"):
+        pending_rest = pending_rest[:-1]
     if _level_kind(rest) not in ("alt-branch", "match-branch") \
-            and _branch_open_body(rest) is None:
+            and _branch_open_body(rest) is None \
+            and not _plain_alt_onward(pending_rest) \
+            and _plain_alt_walk(pending_rest) != (True, ""):
         return None
     return text[:at] + rest
 
@@ -648,7 +744,7 @@ def _branch_seq_alt_carried_kind(text: str) -> str | None:
     levels = 0
     sequenced_branch = False
     for part in parts[1:-1]:
-        if _plain_tactic_segment(part):
+        if _plain_tactic_segment(part) or _plain_alt_onward(part):
             continue
         if _alt_carried_branch_open_body(part) is None:
             return None
@@ -741,7 +837,14 @@ def _plain_match_kind(segment: str) -> str | None:
             nested = body + "|" + "|".join(segments[index + 1:])
             n_chain, n_body = _alt_carried_walk(nested)
             if not n_chain:
-                return None
+                # A branch body that is a match-free alternative chain
+                # (`| _ => first | simp`) carries the remaining bars
+                # as its own alternatives at that nested level.
+                is_alt, final = _plain_alt_walk(nested)
+                if not is_alt:
+                    return None
+                last_body = nested if final else ""
+                break
             if n_body is None:
                 return "opener"
             last_body = n_body
@@ -792,12 +895,19 @@ def _plain_match_branch_open_body(segment: str) -> str | None:
             nested = body + "|" + "|".join(segments[index + 1:])
             n_chain, n_body = _alt_carried_walk(nested)
             if not n_chain:
-                return None
+                # A branch body that is a match-free alternative chain
+                # (`| _ => first | simp`) carries the remaining bars
+                # as its own alternatives at that nested level.
+                is_alt, final = _plain_alt_walk(nested)
+                if not is_alt:
+                    return None
+                last_body = nested if final else ""
+                break
             last_body = n_body
             break
         last_body = body
         in_pattern = bool(_TACTIC_MATCH_RE.fullmatch(body))
-    if not last_body or not _plain_tactic_segment(last_body):
+    if not last_body or not _branch_body_onward(last_body):
         return None
     return last_body
 
@@ -824,7 +934,14 @@ def _branch_line_open_body(segment: str) -> str | None:
             or _TACTIC_MATCH_RE.match(head) \
             or re.match(r"(?:exact|refine)\b", head):
         return None
-    return _branch_open_body(segment[arrow + 2:].strip())
+    body = segment[arrow + 2:].strip()
+    body, _case = _strip_case_prefix(body)
+    opened = _branch_open_body(body)
+    if opened is not None:
+        return opened
+    # A branch body that is a match-free alternative chain
+    # (`| _ => first | simp`) sequences onward as a plain body does.
+    return body if _plain_alt_onward(body) else None
 
 def _level_kind(segment: str) -> str | None:
     """Kind of one match level: alt/match branch or opener."""
@@ -854,7 +971,7 @@ def _prefix_parts_kind(parts: list[str]) -> str | None:
         return None
     branch_open = False
     for part in parts[:-1]:
-        if _plain_tactic_segment(part):
+        if _plain_tactic_segment(part) or _plain_alt_onward(part):
             continue
         if _branch_open_body(part) is None:
             return None
@@ -930,7 +1047,7 @@ def _pending_kind(core: str) -> str | None:
         return None
     branch_open = False
     for part in parts:
-        if _plain_tactic_segment(part):
+        if _plain_tactic_segment(part) or _plain_alt_onward(part):
             continue
         if _branch_open_body(part) is None \
                 and _branch_line_open_body(part) is None:
@@ -953,7 +1070,7 @@ def _wrapper_pending_kind(core: str) -> str | None:
         if not match:
             break
         trimmed = trimmed[:match.start()].rstrip()
-    if trimmed == stripped or not trimmed.endswith("=>"):
+    if trimmed == stripped:
         return None
     if _level_kind(trimmed) in ("alt-branch", "match-branch"):
         return "branch"
@@ -961,22 +1078,38 @@ def _wrapper_pending_kind(core: str) -> str | None:
     if arrow >= 0 and _level_kind(trimmed[arrow + 2:].strip()) in (
             "alt-branch", "match-branch"):
         return "branch"
+    if arrow >= 0 and _plain_alt_walk(trimmed[arrow + 2:].strip()) == (True, ""):
+        # A branch body that is a match-free alternative chain ending
+        # at its wrapper alternative (`| _ => first | try`) leaves
+        # the wrapper's tactic body to the following line.
+        return "branch"
+    if _pending_kind(trimmed):
+        # A branch body sequenced with its separator pending under
+        # the wrapper (`| _ => first | simp; try`) leaves the
+        # wrapper's tactic body to the following line.
+        return "branch"
     parts = _split_top_level_seq(trimmed)
+    dropped = None
     if parts is None:
         dropped = _drop_pending_final_opener(trimmed)
         if dropped is not None:
             if _level_kind(dropped) in ("alt-branch", "match-branch"):
                 return "branch"
             parts = _split_top_level_seq(dropped)
-    if parts and len(parts) >= 2 and _level_kind(parts[-1]) in (
-            "alt-branch", "match-branch") and all(
-            _plain_tactic_segment(part) or _branch_open_body(part) is not None
+    if not trimmed.endswith("=>") and dropped is None \
+            and not trimmed.rstrip().endswith("|"):
+        return None
+    if parts and len(parts) >= 2 and (
+            _level_kind(parts[-1]) in ("alt-branch", "match-branch")
+            or _plain_alt_walk(parts[-1]) == (True, "")) and all(
+            _plain_tactic_segment(part) or _plain_alt_onward(part)
+            or _branch_open_body(part) is not None
             for part in parts[:-1]):
         return "branch"
     if parts:
         branch_open = False
         for part in parts:
-            if _plain_tactic_segment(part):
+            if _plain_tactic_segment(part) or _plain_alt_onward(part):
                 continue
             if _branch_open_body(part) is None \
                     and _branch_line_open_body(part) is None:
@@ -1072,18 +1205,23 @@ def _parent_line_info(body: str) -> tuple[str | None, str | None, dict]:
     parts = _split_top_level_seq(core)
     if parts and len(parts) >= 2:
         last = _level_kind(parts[-1])
+        if any(_plain_alt_onward(part) for part in parts[:-1]):
+            info["plain_alt_part"] = True
         if last in ("alt-branch", "match-branch") and all(
-                _plain_tactic_segment(part) for part in parts[:-1]):
+                _plain_tactic_segment(part) or _plain_alt_onward(part)
+                for part in parts[:-1]):
             return "seq-branch-parent", last, info
         if last == "alt-opener" and all(
-                _plain_tactic_segment(part) for part in parts[:-1]):
+                _plain_tactic_segment(part) or _plain_alt_onward(part)
+                for part in parts[:-1]):
             return "outer-opener", last, info
     head = _TACTIC_ALT_RE.match(core)
     if head and core[head.end():].lstrip().startswith("|"):
         segbody = core[head.end():].lstrip()[1:]
         parts = _split_top_level_seq(segbody)
         if parts and _level_kind(parts[-1]) == "alt-opener" and all(
-                _plain_tactic_segment(part) for part in parts[:-1]):
+                _plain_tactic_segment(part) or _plain_alt_onward(part)
+                for part in parts[:-1]):
             return "outer-opener", "altseg-alt-opener", info
     return None, None, info
 
@@ -1101,6 +1239,10 @@ def _tactic_prefix(prefix: str) -> bool:
     if _TACTIC_MATCH_RE.match(tail) and tail.rstrip().endswith("=>"):
         return True
     if _TACTIC_ALT_RE.match(tail) and tail.rstrip().endswith("|"):
+        return True
+    if _plain_alt_walk(tail) == (True, ""):
+        # An alternative chain ending at a wrapper head (`first |
+        # try`) leaves its tactic body to the `apply?` itself.
         return True
     # A sequenced alt-carried match whose branch body sequences into
     # another alt-carried match (`simp; first | match g with | _ =>
@@ -1142,6 +1284,14 @@ def _apply_tactic_position(code: str, start: int) -> bool:
         owed_alt_head = (
             _branch_seq_segment_body_kind(prefix.lstrip()[1:]) == "branch")
         if not owed_alt_head and (
+                _pending_kind(prefix.lstrip()[1:])
+                or _wrapper_pending_kind(prefix.lstrip()[1:])):
+            # An alternative segment whose branch body sequences with
+            # its separator or wrapper pending (`| first | match g
+            # with | _ => first | simp;`) owes the enclosing
+            # alternative head above it.
+            owed_alt_head = True
+        if not owed_alt_head and (
                 _alt_branch_prefix_kind(prefix.lstrip()[1:]) == "alt-branch"):
             # A plain alt-carried segment branch carrying the
             # `apply?` owes the alternative head above it.
@@ -1158,6 +1308,7 @@ def _apply_tactic_position(code: str, start: int) -> bool:
         branch_body = seg[arrow + 2:] if arrow >= 0 else ""
         if branch_body.strip() and (
                 _branch_seq_segment_body_kind(seg) != "branch") and (
+                _alt_branch_prefix_kind(seg) != "alt-branch") and (
                 _alt_branch_prefix_kind(branch_body) is not None
                 or _level_kind(branch_body.strip()) == "match-branch"):
             owed_outer_opener = True
@@ -1344,6 +1495,8 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 crossed_new = True
             if psub == "alt-opener":
                 crossed_plain_opener = True
+            if pinfo.get("plain_alt_part"):
+                crossed_new = True
         if alternative:
             for match in _TACTIC_START_RE.finditer(line):
                 rest = line[match.end():].strip()
@@ -1376,7 +1529,14 @@ def _apply_tactic_position(code: str, start: int) -> bool:
             # A prefix admitted only by the alt-branch gate discharges
             # here only after crossing a new parent; without one it
             # stays with the sibling sequenced walks.
-            old_discharge_ok = (new_gate_kind is None or crossed_new) \
+            # A sequenced branch prefix (`simp; first | match g with
+            # | _ => first | match h with | _ =>`) discharges at the
+            # tactic start on its own branch structure, unless a
+            # provisional parent above it still owes a new parent.
+            seq_gate = new_gate_kind in (
+                "seq-alt-branch", "seq-match-branch", "branchseq-match-branch")
+            old_discharge_ok = (new_gate_kind is None or crossed_new
+                                or seq_gate) \
                 and not owed_outer_opener and (
                 crossed_new or not crossed_provisional)
             if not alternative and old_discharge_ok and (
