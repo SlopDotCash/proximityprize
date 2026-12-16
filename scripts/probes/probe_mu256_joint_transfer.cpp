@@ -47,20 +47,31 @@ bool has_nonzero(int i, Integer remaining, Integer error, bool active) {
 }
 }
 
-int main() {
+int main(int argc, char **argv) {
+    (void)argv;
     Integer budget;
-    if (!(std::cin >> dimension >> budget >> unit) || dimension < 1 || dimension > max_dimension ||
-        budget < 0 || budget > (Integer{1} << 46) || unit < 1 || unit > (Integer{1} << 18))
+    if (argc != 1 || !(std::cin >> dimension >> budget >> unit) || dimension < 1 || dimension > max_dimension ||
+        budget < 0 || budget > (Integer{1} << 46) || unit < 1 || unit > (Integer{1} << 18)) {
+        std::cerr << "usage: probe_mu256_joint_transfer (no arguments) with stdin 'dimension budget unit' then weights, caps and coefficients\n";
         return 2;
+    }
     for (int i = 0; i < dimension; ++i)
-        if (!(std::cin >> weights[i]) || weights[i] < 1) return 2;
+        if (!(std::cin >> weights[i]) || weights[i] < 1) {
+            std::cerr << "usage: probe_mu256_joint_transfer with stdin weights (each >= 1)\n";
+            return 2;
+        }
     for (int i = 0; i < dimension; ++i)
-        if (!(std::cin >> caps[i]) || caps[i] < 0 || caps[i] > (Integer{1} << 16)) return 2;
+        if (!(std::cin >> caps[i]) || caps[i] < 0 || caps[i] > (Integer{1} << 16)) {
+            std::cerr << "usage: probe_mu256_joint_transfer with stdin caps (0 <= cap <= 65536)\n";
+            return 2;
+        }
     for (int i = 0; i < dimension; ++i)
         for (int j = 0; j < dimension; ++j)
             if (!(std::cin >> coefficients[i][j]) ||
-                coefficients[i][j] < -(Integer{1} << 22) || coefficients[i][j] > (Integer{1} << 22))
+                coefficients[i][j] < -(Integer{1} << 22) || coefficients[i][j] > (Integer{1} << 22)) {
+                std::cerr << "usage: probe_mu256_joint_transfer with stdin coefficients (each within 2^22)\n";
                 return 2;
+            }
     // The input limits keep every centre at most 2^45 and error at most 2^23.
     // By the closed coordinate interval, 0 <= cost <= remaining <= 2^46.
     const bool hit = has_nonzero(dimension - 1, budget, 0, false);
