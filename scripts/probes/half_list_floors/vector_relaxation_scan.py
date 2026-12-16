@@ -4,6 +4,8 @@ Minimise the largest inner product gamma.  This is the vector relaxation of the 
 list problem at budget 2n (D = n+1).  Used only to judge how far a purely combinatorial
 (spectral) argument could possibly reach."""
 import sys
+if not all(a.isascii() and a.isdigit() for a in sys.argv[1:]):
+    sys.exit("usage: vector_relaxation_scan.py D [D ...]")
 try:
     _dimensions = [int(a) for a in sys.argv[1:]]
 except ValueError:
