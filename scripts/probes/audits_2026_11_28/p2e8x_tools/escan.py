@@ -43,6 +43,8 @@ def path_of(m):
 # exited 0, indistinguishable from a clean audit.  Imported modules
 # may still be external; only the named targets must exist.  A target
 # with empty or dot-dot segments would also escape ROOT.
+if len(set(mods)) != len(mods):
+    sys.exit("usage: escan.py ROOT Module [Module ...]")
 if not os.path.isdir(root):
     sys.exit(f"ROOT is not a directory: {root}")
 for m in mods:
