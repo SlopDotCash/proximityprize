@@ -323,8 +323,11 @@ def check(q, smt):
 
 def main():
     parser = ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--smt", action="store_true", help="also exclude real counterexamples with Z3")
+    parser.add_argument("--smt", action="count", help="also exclude real counterexamples with Z3")
     args = parser.parse_args()
+    if args.smt and args.smt > 1:
+        parser.error("--smt may be given at most once")
+    args.smt = bool(args.smt)
     if not __debug__:
         raise SystemExit("Use Python without -O")
     for m in range(1, 18):
