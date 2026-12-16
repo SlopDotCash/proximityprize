@@ -22,6 +22,8 @@ if sol:
     args = args[1:]
 if len(args) != 4:
     sys.exit("usage: cyclotomic_weights.py [--sol] N d p file")
+if not all(x.isascii() and x.isdigit() for x in args[:3]):
+    sys.exit("usage: cyclotomic_weights.py [--sol] N d p file")
 try:
     N, d, p = map(int, args[:3])
 except ValueError:
