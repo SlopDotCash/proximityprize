@@ -12,6 +12,8 @@ if len(_sys.argv) < 2:
 import sys, re, os
 root = sys.argv[1]
 starts = sys.argv[2:]
+if not os.path.isdir(root) or not starts or len(set(starts)) != len(starts) or any(not os.path.isfile(os.path.join(root, m.replace(".", "/") + ".lean")) for m in starts):
+    _sys.exit("usage: closure_check.py ROOT [START...]")
 seen = {}
 stack = list(starts)
 imp = re.compile(r'^\s*(?:public\s+)?(?:meta\s+)?import\s+([A-Za-z0-9_.]+)', re.M)
