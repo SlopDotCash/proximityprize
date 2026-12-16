@@ -97,6 +97,8 @@ if __name__ == '__main__':
         sys.exit('usage: optimize.py [RATE [E [PMAX]]]')
     if pmax < 0:
         sys.exit('PMAX must be non-negative: a negative value searches no levels')
+    if rate < 2 or rate & (rate - 1) or rate > N // 2 or not 0 < e < N:
+        sys.exit('usage: optimize.py [RATE [E [PMAX]]]')
     H = e // 256 + 1
     d = N // rate - 1
     levels_list = [[(1, 1), (16, 14)], [(1, 1), (4, 3), (8, 7), (16, 14)],
