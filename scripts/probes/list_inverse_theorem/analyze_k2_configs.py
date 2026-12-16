@@ -60,6 +60,14 @@ def main():
         mx = int(sys.argv[3]) if len(sys.argv) > 3 else 10 ** 9
     except ValueError:
         sys.exit("usage: analyze_k2_configs.py file t [max]")
+    if not 1 <= T <= S or mx < 1:
+        sys.exit("usage: analyze_k2_configs.py file t [max]")
+    try:
+        with open(fn, encoding="utf-8") as _source:
+            if not any(line.startswith("FEAS") for line in _source):
+                sys.exit("usage: analyze_k2_configs.py file t [max] (file contains no FEAS configurations)")
+    except OSError as _error:
+        sys.exit(f"usage: analyze_k2_configs.py file t [max] (cannot read {fn}: {_error})")
     F = Fld(P62, S)
     p = F.p
     k = 2
