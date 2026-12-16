@@ -266,11 +266,35 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
             key_probe = text[i:probe]
             while probe < len(text) and text[probe] in " \t":
                 probe += 1
-            if (entry_type and i > type_end and key_probe
-                    and probe < len(text)
-                    and (text[probe] == ","
-                         or (entry_type in {"string", "preamble"}
-                             and text[probe] == "="))):
+            truncated = False
+            if entry_type and i > type_end and key_probe:
+                tail = probe
+                while tail < len(text) and text[tail].isspace():
+                    tail += 1
+                if tail >= len(text):
+                    # EOF after `@type key`: the header was cut a few
+                    # characters later than EOF after `@type`, and the
+                    # entry dropped just as silently.
+                    truncated = True
+                elif probe < len(text) and (text[probe] == ","
+                        or (entry_type in {"string", "preamble"}
+                            and text[probe] == "=")):
+                    truncated = True
+                elif probe < len(text):
+                    # `@type key title = {...}` lost the comma with the
+                    # brace: a field assignment right after the key is a
+                    # header, not prose (prose words are not followed
+                    # by `=`).
+                    assign = probe
+                    while assign < len(text) and (text[assign].isalnum()
+                            or text[assign] in "_-"):
+                        assign += 1
+                    equals = assign
+                    while equals < len(text) and text[equals] in " \t":
+                        equals += 1
+                    truncated = (assign > probe and equals < len(text)
+                                 and text[equals] == "=")
+            if truncated:
                 raise ValueError(
                     f"BibTeX entry missing opening brace: @{entry_type} {key_probe}")
             continue

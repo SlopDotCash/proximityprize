@@ -40,6 +40,24 @@ class TruncatedHeaderTests(unittest.TestCase):
             load("@article{ok2020, title = {T}}\n\n"
                  "@article lost2021, title = {Lost}}\n")
 
+    def test_eof_after_entry_key_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "missing opening brace: @article lost2021"):
+            load("@article{ok2020, title = {T}}\n\n@article lost2021")
+
+    def test_eof_after_entry_key_and_whitespace_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "missing opening brace: @article lost2021"):
+            load("@article{ok2020, title = {T}}\n\n@article lost2021  \n")
+
+    def test_field_assignment_without_brace_or_comma_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "missing opening brace: @article lost2021"):
+            load("@article{ok2020, title = {T}}\n\n"
+                 "@article lost2021 title = {Lost}}\n")
+
+    def test_prose_words_after_at_type_still_load(self):
+        entries = load("see @article for the entry format\n"
+                       "@article{ok2020, title = {T}}\n")
+        self.assertEqual([entry.key for entry in entries], ["ok2020"])
+
     def test_email_in_comment_still_loads(self):
         entries = load("% contact foo@bar.example for details\n"
                        "@article{ok2020, title = {T}}\n")
