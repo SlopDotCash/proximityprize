@@ -49,6 +49,9 @@ def main() -> None:
     if len(sys.argv) > 2:
         raise SystemExit(
             "usage: probe_rate_quarter_common_factor_trade.py [d]")
+    if len(sys.argv) > 1 and not (sys.argv[1].isascii() and sys.argv[1].isdigit()):
+        raise SystemExit(
+            "usage: probe_rate_quarter_common_factor_trade.py [d]")
     try:
         d = int(sys.argv[1]) if len(sys.argv) > 1 else 1
     except ValueError:
