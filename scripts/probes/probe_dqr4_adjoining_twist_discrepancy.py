@@ -251,11 +251,21 @@ def abstract_mean_symmetry_falsifier(m: int) -> None:
     )
 
 
+
+def _plain_int(value):
+    """argparse type: plain decimal spelling only (optional '-', ASCII digits)."""
+    text = value[1:] if value.startswith("-") else value
+    if not text or not text.isascii() or not text.isdigit():
+        raise argparse.ArgumentTypeError(
+            f"expected plain decimal integer, got {value!r}")
+    return int(value)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--primes", nargs="+", type=int, default=[257, 12289, 65537])
-    parser.add_argument("--max-n", type=int, default=256)
-    parser.add_argument("--falsifier-m", type=int, default=PRODUCTION_M)
+    parser.add_argument("--primes", nargs="+", type=_plain_int, default=[257, 12289, 65537])
+    parser.add_argument("--max-n", type=_plain_int, default=256)
+    parser.add_argument("--falsifier-m", type=_plain_int, default=PRODUCTION_M)
     args = parser.parse_args()
     # The levels are dyadic steps mu_n < mu_2n in F_p.  A composite "prime"
     # or a prime with v2(p - 1) < 2 has no such level and printed only the
