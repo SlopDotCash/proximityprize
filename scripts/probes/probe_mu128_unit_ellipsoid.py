@@ -15,6 +15,14 @@ if __package__:
 else:
     from probe_mu64_unit_lattice import PRIMES, lattice_coordinates, orthogonal_lengths, require
 
+def _plain_int(value: str) -> int:
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 ORDER = 128
 FACTOR_TABLE = {
     10455338053: {2:2, 3:2, 223:1, 829:1, 1571:1},
@@ -229,13 +237,13 @@ def run_field(cert, shifts, bound, reverse=False, one_anchor=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--reverse-basis', action='store_true')
-    parser.add_argument('--field', type=int, choices=(1,2))
+    parser.add_argument('--field', type=_plain_int, choices=(1,2))
     parser.add_argument('--data', type=Path, default=Path(__file__).with_name('mu128_unit_logs.json'))
     comparison = parser.add_mutually_exclusive_group()
-    comparison.add_argument('--shifts', type=int, nargs='+', choices=range(1,65))
+    comparison.add_argument('--shifts', type=_plain_int, nargs='+', choices=range(1,65))
     comparison.add_argument('--single-anchor', action='store_true',
                             help='check all single-site subset-locator values at order 128')
-    parser.add_argument('--bound', type=int, help='squared source radius (default 127 for one anchor, 126 for two)')
+    parser.add_argument('--bound', type=_plain_int, help='squared source radius (default 127 for one anchor, 126 for two)')
     args = parser.parse_args()
     if args.shifts and len(set(args.shifts)) != len(args.shifts):
         parser.error("--shifts must not repeat an earlier displacement")
