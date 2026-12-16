@@ -30,8 +30,11 @@ set of every stack is EXACT at any prime.
 from __future__ import annotations
 
 if __name__ == "__main__":
+    import os as _os
     import sys as _sys
     if len(_sys.argv) > 1:
+        _sys.exit("usage: sw1_f1_middle_slot_lift.py")
+    if any(not (_os.environ[k].isascii() and _os.environ[k].isdigit()) for k in ("SW1_B_TRIALS", "SW1_C_PAIRS", "SW1_C_TRIALS", "SW1_D_TRIALS") if k in _os.environ):
         _sys.exit("usage: sw1_f1_middle_slot_lift.py")
 
 
