@@ -33,3 +33,28 @@ class G281CarryShapeAmplificationNogoArguments(unittest.TestCase):
         result = self.run_probe()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotEqual(result.stdout.strip(), '')
+
+
+class G281CarryShapeAmplificationNogoAssertionsArgumentsTests(unittest.TestCase):
+    def test_invalid_arguments_refused(self):
+        import os
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        script = Path(__file__).resolve().parents[2] / "scripts/probes/g281_carry_shape_amplification_nogo.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            args = [a.replace("{tmp}", tmp) for a in []]
+            result = subprocess.run(
+                [sys.executable, *['-O'], str(script), *args],
+                capture_output=True, text=True, timeout=60,
+                env={**os.environ, **{}},
+            )
+            self.assertFalse(Path(tmp, "table.txt").exists())
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('assertions', result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
