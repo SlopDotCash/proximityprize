@@ -24,7 +24,15 @@ def sub(P, Q, p):
     L = max(len(P), len(Q)); P = P + [0] * (L - len(P)); Q = Q + [0] * (L - len(Q))
     return [(a - b) % p for a, b in zip(P, Q)]
 n = 16; ok = 0; tot = 0
-rows = json.load(open('scan16_a.json'))
+import sys as _sys
+try:
+    with open('scan16_a.json', encoding="utf-8") as _source:
+        rows = json.load(_source)
+except (OSError, ValueError) as _error:
+    _sys.exit(f"usage: verify_I1.py (run from the directory containing scan16_a.json: {_error})")
+if not isinstance(rows, list) or not any(
+        isinstance(_r, dict) and _r.get('acc_classes') for _r in rows):
+    _sys.exit("usage: verify_I1.py (scan16_a.json must be a list of rows with acc_classes)")
 for r in rows:
     p, g = r['p'], r['g']
     for cl in r['acc_classes']:
