@@ -197,5 +197,7 @@ def selftest():
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         sys.exit("usage: fo4core.py")
+    if not __debug__:
+        sys.exit("Run with assertions enabled")
     print("command: python3 fo4core.py")
     selftest()
