@@ -19,20 +19,28 @@ def lean_list(lv):
     return '[' + ', '.join(f'({s}, {a})' for s, a in lv) + ']'
 
 
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('rate', type=int)
-    ap.add_argument('e', type=int)
-    ap.add_argument('hdiv', type=int)
+    ap.add_argument('rate', type=_plain_int)
+    ap.add_argument('e', type=_plain_int)
+    ap.add_argument('hdiv', type=_plain_int)
     ap.add_argument('prefix')
     ap.add_argument('--anchor', action='store_true')
     ap.add_argument('--r1', default='19,20')
     ap.add_argument('--u1', default='1')
-    ap.add_argument('--dv1', type=int, default=2)
+    ap.add_argument('--dv1', type=_plain_int, default=2)
     ap.add_argument('--r2', default='24:50')
     ap.add_argument('--u2', default='0,1,2,3,4')
-    ap.add_argument('--dv2', type=int, default=8)
-    ap.add_argument('--pmax', type=int, default=6)
+    ap.add_argument('--dv2', type=_plain_int, default=8)
+    ap.add_argument('--pmax', type=_plain_int, default=6)
     a = ap.parse_args()
     if a.rate < 1:
         ap.error('RATE must be positive: rate 0 divides by zero and a negative rate has no J bound')
