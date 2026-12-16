@@ -652,7 +652,12 @@ void eight_triples() {
     assert(selections == 632599 && centers == 1034137 && !results[8]);
 }
 } // namespace
-int main() {
+int main(int argc, char **argv) {
+    (void)argv;
+    if (argc != 1) {
+        std::fprintf(stderr, "usage: probe_mca_eleven (no arguments)\n");
+        return 2;
+    }
     prepare();
     five_sites();
     projected_pair();
