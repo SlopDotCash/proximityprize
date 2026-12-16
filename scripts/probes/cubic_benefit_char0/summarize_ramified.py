@@ -8,6 +8,8 @@ from collections import defaultdict
 
 if len(sys.argv) != 4:
     sys.exit("usage: summarize_ramified.py n tmin nproc")
+if not all(x.isascii() and x.isdigit() for x in sys.argv[1:4]):
+    sys.exit("usage: summarize_ramified.py n tmin nproc")
 try:
     n, tmin, nproc = map(int, sys.argv[1:4])
 except ValueError:
