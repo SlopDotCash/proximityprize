@@ -10,6 +10,8 @@ import re, sys
 from pathlib import Path
 ROOT = Path(sys.argv[1])
 mods = sys.argv[2:]
+if not ROOT.is_dir() or not mods or any(not _module.startswith('ArkLib') for _module in mods):
+    _sys.exit("usage: closure_scan.py ROOT [MODULE...] (ROOT must be a directory and modules must be ArkLib modules)")
 seen = set()
 stack = list(mods)
 hits = []
