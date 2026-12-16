@@ -49,7 +49,12 @@ static bool narrow_pair_sums(int n, int a, int b) {
     return false;
 }
 
-int main() {
+int main(int argc, char **argv) {
+    (void)argv;
+    if (argc != 1) {
+        std::fprintf(stderr, "usage: probe_monomial_pair_sum_widths (no arguments)\n");
+        return 2;
+    }
     const auto exceptional = exceptional_spectrum();
     std::vector<bool> previous;
     for (int n = 8; n <= 4096; n *= 2) {
