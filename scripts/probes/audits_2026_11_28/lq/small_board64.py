@@ -10,6 +10,8 @@ import sys
 from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
+if not Path(sys.argv[1]).is_dir():
+    _sys.exit("usage: small_board64.py PROBE_DIR")
 sys.path.insert(0, sys.argv[1])
 import probe_rotated_locator_union as m
 with TemporaryDirectory() as t:
