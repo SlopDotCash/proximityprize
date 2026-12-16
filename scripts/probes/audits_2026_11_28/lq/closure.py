@@ -11,6 +11,8 @@ targets = sys.argv[3:]
 def path_of(mod):
     return os.path.join(root, *mod.split('.')) + '.lean'
 imp_re = re.compile(r'^\s*(?:public\s+)?import\s+(\S+)', re.M)
+if not os.path.isdir(root) or not os.path.isfile(path_of(start)) or len(set(targets)) != len(targets):
+    _sys.exit("usage: closure.py ROOT START [TARGET...]")
 seen = set(); stack = [start]
 while stack:
     m = stack.pop()
