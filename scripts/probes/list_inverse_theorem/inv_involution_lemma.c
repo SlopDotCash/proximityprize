@@ -24,7 +24,10 @@ static int isprime(u64 n){ if(n<2) return 0; u64 d=n-1; int s=0; while(!(d&1)){d
   for(int i=0;i<12&&ok;i++){ u64 a=bases[i]%n; if(!a) continue; u64 x=powm(a,d); if(x==1||x==n-1) continue; int f=0; for(int r=1;r<s;r++){ x=mulm(x,x); if(x==n-1){f=1;break;} } if(!f) ok=0; }
   P=saveP; return ok; }
 int main(int argc,char**argv){
-  int nu=atoi(argv[1]); int n=1<<nu;
+  char *end=NULL;
+  long nu_in = argc==2 ? strtol(argv[1],&end,10) : 0;
+  if(argc!=2 || end==argv[1] || *end!='\0' || nu_in<2 || nu_in>7){ fprintf(stderr,"usage: inv_involution_lemma nu (2 <= nu <= 7)\n"); return 2; }
+  int nu=(int)nu_in; int n=1<<nu;
   u64 cand=((1ULL<<61)/n+1)*n+1; while(!isprime(cand)) cand+=n; P=cand;
   /* primitive n-th root */
   u64 z=0; for(u64 g=2;;g++){ z=powm(g,(P-1)/n); if(powm(z,n/2)!=1) break; }
