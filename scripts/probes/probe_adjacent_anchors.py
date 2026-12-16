@@ -7,7 +7,7 @@ every incidence. --selection replays a saved selection without the optimizer.
 """
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
-from argparse import ArgumentParser
+from argparse import ArgumentParser, ArgumentTypeError
 from collections import Counter, defaultdict
 from functools import lru_cache
 from hashlib import sha256
@@ -228,12 +228,20 @@ def controls(case):
     print(f"{case.capitalize()} prime, signed factors, capacity and {len(words)} full words on {n} sites passed.")
 
 
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Use Python without -O for the certificate checks.")
     parser = ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--prime", choices=tuple(CASES), default="first")
-    parser.add_argument("--workers", type=int, default=3, choices=range(1, 5))
+    parser.add_argument("--workers", type=_plain_int, default=3, choices=range(1, 5))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--controls-only", action="store_true")
     mode.add_argument("--selection", type=Path, help="Verify saved selection bytes directly")
