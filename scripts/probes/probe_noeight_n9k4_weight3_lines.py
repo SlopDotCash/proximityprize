@@ -390,14 +390,23 @@ def run(samples, batch_size, seed, domain_indices):
     return True
 
 
+def _plain_int(value):
+    """argparse type: plain decimal spelling only (optional '-', ASCII digits)."""
+    text = value[1:] if value.startswith("-") else value
+    if not text or not text.isascii() or not text.isdigit():
+        raise argparse.ArgumentTypeError(
+            f"expected plain decimal integer, got {value!r}")
+    return int(value)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--samples", type=int, default=1_000_000)
-    parser.add_argument("--batch-size", type=int, default=50_000)
-    parser.add_argument("--seed", type=int, default=20260710)
+    parser.add_argument("--samples", type=_plain_int, default=1_000_000)
+    parser.add_argument("--batch-size", type=_plain_int, default=50_000)
+    parser.add_argument("--seed", type=_plain_int, default=20260710)
     parser.add_argument(
         "--domain-indices",
-        type=int,
+        type=_plain_int,
         nargs=N,
         default=tuple(range(N)),
         help="nine distinct exponent indices in the order-sixteen F_17 domain",
