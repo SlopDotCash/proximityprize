@@ -70,6 +70,8 @@ def run(N, d, p):
     return len(classes), nchar0, ram, cases
 
 if __name__ == '__main__':
+    if not all(x.isascii() and x.isdigit() for x in sys.argv[1:]):
+        sys.exit("usage: census_small_p.py N D P [P...]")
     try:
         N, d = int(sys.argv[1]), int(sys.argv[2])
         ps = [int(x) for x in sys.argv[3:]]
