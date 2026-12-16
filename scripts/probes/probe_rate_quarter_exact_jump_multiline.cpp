@@ -351,6 +351,16 @@ int main(int argc, char** argv) {
               << " <prime> <n> <agreement> [fixed|all]\n";
     return 2;
   }
+  for (int i = 1; i < argc && i <= 3; ++i) {
+    const char* text = argv[i];
+    bool plain = text[0] != '\0';
+    for (const char* q = text; *q; ++q) plain = plain && *q >= '0' && *q <= '9';
+    if (!plain) {
+      std::cerr << "usage: " << argv[0]
+                << " <prime> <n> <agreement> [fixed|all] (plain decimal digits only)\n";
+      return 2;
+    }
+  }
   auto parse = [](const char* text) {
     std::size_t consumed = 0;
     const int value = std::stoi(text, &consumed);
