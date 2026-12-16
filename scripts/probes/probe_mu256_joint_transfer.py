@@ -140,10 +140,18 @@ def verify_shift(h, rows, fields, binary, block):
     return nodes
 
 
+def _plain_int(value: str) -> int:
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('--block', type=int, default=36, help='BKZ block, 0 uses exact LLL only')
-    parser.add_argument('--shifts', nargs='+', type=int, choices=range(1, 129))
+    parser.add_argument('--block', type=_plain_int, default=36, help='BKZ block, 0 uses exact LLL only')
+    parser.add_argument('--shifts', nargs='+', type=_plain_int, choices=range(1, 129))
     args = parser.parse_args()
     if args.block < 0 or args.block == 1:
         parser.error('--block must be 0 (exact LLL only) or at least 2')
