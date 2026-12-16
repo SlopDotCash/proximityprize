@@ -23,8 +23,14 @@ and the list of extremal configurations up to symmetry.
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) != 2):
-    _sys.exit("usage: search_small.py N")
+if __name__ == "__main__":
+    if len(_sys.argv) != 2:
+        _sys.exit("usage: search_small.py N")
+    try:
+        if int(_sys.argv[1]) not in (8, 16):
+            raise ValueError
+    except ValueError:
+        _sys.exit("usage: search_small.py N")
 
 import sys, itertools, json, time
 from cb_lib import *
