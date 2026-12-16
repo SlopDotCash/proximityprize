@@ -195,13 +195,17 @@ public:
 
 int main(int argc, char** argv) {
     bool detail = argc == 2 && std::string_view(argv[1]) == "--incidences";
-    if (argc > 1 && !detail) throw std::invalid_argument("expected --incidences");
+    if (argc > 1 && !detail) {
+        std::cerr << "usage: probe_rotated_locator_union [--incidences] with stdin 'order reserved size product' then palette rows\n";
+        return 2;
+    }
     int order, reserved, size, product;
     if (!(std::cin >> order >> reserved >> size >> product) ||
         order < 8 || order > 128 || !std::has_single_bit(unsigned(order)) ||
         reserved < 2 || reserved > 8 || !std::has_single_bit(unsigned(reserved)) ||
         reserved >= order || size < 1 || size > order - reserved || product < 0 || product >= order) {
-        throw std::invalid_argument("invalid quotient board");
+        std::cerr << "usage: probe_rotated_locator_union [--incidences] with stdin 'order reserved size product' (order and reserved powers of two, 8 <= order <= 128, 2 <= reserved <= 8, reserved < order, 1 <= size <= order - reserved, 0 <= product < order)\n";
+        return 2;
     }
     const int step = order / reserved;
     const auto residue = [&](int anchor) {
