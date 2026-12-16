@@ -60,6 +60,8 @@ def main(n, m):
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         sys.exit("usage: probe_split_pencil_two_adic_sieve.py N M [M ...]")
+    if not all(a.isascii() and a.isdigit() for a in sys.argv[1:]):
+        sys.exit("usage: probe_split_pencil_two_adic_sieve.py N M [M ...]")
     try:
         n = int(sys.argv[1])
         ms = [int(m) for m in sys.argv[2:]]
