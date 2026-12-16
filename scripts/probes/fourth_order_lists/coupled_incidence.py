@@ -263,15 +263,25 @@ class Certificate:
         return result
 
 
+
+def _plain_int(value):
+    """argparse type: plain decimal spelling only (optional '-', ASCII digits)."""
+    text = value[1:] if value.startswith("-") else value
+    if not text or not text.isascii() or not text.isdigit():
+        raise argparse.ArgumentTypeError(
+            f"expected plain decimal integer, got {value!r}")
+    return int(value)
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Assertions must be enabled")
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
-        "--rates", nargs="+", type=int, choices=(2, 4, 8, 16), default=[2, 4, 8, 16]
+        "--rates", nargs="+", type=_plain_int, choices=(2, 4, 8, 16), default=[2, 4, 8, 16]
     )
-    p.add_argument("--primary-stride", type=int, default=8)
-    p.add_argument("--auxiliary-stride", type=int, default=32)
+    p.add_argument("--primary-stride", type=_plain_int, default=8)
+    p.add_argument("--auxiliary-stride", type=_plain_int, default=32)
     p.add_argument("--work-dir", type=Path, default=None)
     p.add_argument("--output", type=Path)
     args = p.parse_args()
