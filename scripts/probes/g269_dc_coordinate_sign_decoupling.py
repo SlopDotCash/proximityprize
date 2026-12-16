@@ -34,6 +34,8 @@ if __name__ == "__main__":
   import sys as _sys
   if len(_sys.argv) > 1:
     _sys.exit("usage: g269_dc_coordinate_sign_decoupling.py")
+  if not __debug__:
+    _sys.exit("Run with assertions enabled")
 
 
 def is_prime(x: int) -> bool:
