@@ -164,11 +164,14 @@ public:
 };
 } // namespace
 
-int main() {
+int main(int argc, char **argv) {
+    (void)argv;
     int n, k, p;
-    if (!(std::cin >> n >> k >> p) || n < 8 || n > 64 ||
-        !std::has_single_bit(unsigned(n)) || k < 1 || k > n-4 || p < 0 || p >= n)
-        throw std::invalid_argument("invalid quarter board");
+    if (argc != 1 || !(std::cin >> n >> k >> p) || n < 8 || n > 64 ||
+        !std::has_single_bit(unsigned(n)) || k < 1 || k > n-4 || p < 0 || p >= n) {
+        std::cerr << "usage: probe_quarter_exact_union (no arguments) with stdin 'n k p' (n a power of two, 8 <= n <= 64, 1 <= k <= n - 4, 0 <= p < n) then palette rows\n";
+        return 2;
+    }
     Census census(n,k,p);
     census.read();
     for (int a : {0,1}) {
