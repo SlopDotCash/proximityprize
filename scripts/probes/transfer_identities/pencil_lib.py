@@ -53,6 +53,8 @@ def read_fibre_census(path, N, d, p, *, sol=False):
                 if tokens.pop(0) != "SOL":
                     raise ValueError(f"{path}:{number}: malformed SOL tag")
             try:
+                if any(not x or any(ch not in "0123456789abcdefABCDEF" for ch in x) for x in tokens):
+                    raise ValueError
                 a, b, c = masks = tuple(int(x, 16) for x in tokens)
             except ValueError as error:
                 raise ValueError(f"{path}:{number}: need three hex masks") from error
