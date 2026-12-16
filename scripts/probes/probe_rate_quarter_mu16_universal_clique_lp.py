@@ -273,6 +273,9 @@ def _parse_args(argv):
         print(f"empty clique slice [{start}, {stop})\n{usage}",
               file=sys.stderr)
         raise SystemExit(2)
+    if worker is not None and (not worker or len(set(worker)) != len(worker) or any(v < 0 for v in worker) or use_all or start or stop is not None):
+        print(f"--worker needs distinct non-negative indices and cannot combine with --all/--start/--stop\n{usage}", file=sys.stderr)
+        raise SystemExit(2)
     return worker, use_all, start, stop
 
 
