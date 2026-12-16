@@ -398,6 +398,8 @@ if __name__ == "__main__":
             ("--engine", args.engine),
             ("--pb-solver", args.pb_solver),
             ("--threads", args.threads),
+            ("--regular-only", True if args.regular_only else None),
+            ("--first-regular", True if args.first_regular else None),
         ) if value is not None]
         if orphaned:
             parser.error("the regular heuristic does not support "
