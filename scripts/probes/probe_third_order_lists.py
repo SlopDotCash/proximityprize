@@ -187,6 +187,8 @@ if __name__ == "__main__":
         # e.g. --search 2 84 95 44 60 bls : rate, m range, W range, budget (bls or 127)
         if len(sys.argv) != 8:
             sys.exit("usage: probe_third_order_lists.py --search RATE MLO MHI WLO WHI (bls|LOG2BUDGET)")
+        if not all(a.isascii() and a.isdigit() for a in sys.argv[2:7]) or (sys.argv[7] != "bls" and not (sys.argv[7].isascii() and sys.argv[7].isdigit())):
+            sys.exit("usage: probe_third_order_lists.py --search RATE MLO MHI WLO WHI (bls|LOG2BUDGET)")
         try:
             rate, mlo, mhi, wlo, whi = map(int, sys.argv[2:7])
         except ValueError:
