@@ -28,6 +28,11 @@ def lakehash(path):
     b = open(path, 'rb').read().replace(b'\r\n', b'\n')
     return mix(1723, murmur(b))
 ref, build, listfile = sys.argv[1], sys.argv[2], sys.argv[3]
+if not os.path.isdir(ref) or not os.path.isdir(build) or not os.path.isfile(listfile):
+    _sys.exit("usage: trace_check.py REF BUILD LISTFILE (REF and BUILD must be directories and LISTFILE a file)")
+with open(listfile, encoding='utf-8') as _listing:
+    if not any(_line.strip() for _line in _listing):
+        _sys.exit("usage: trace_check.py REF BUILD LISTFILE (LISTFILE contains no modules)")
 ok = bad = missing = 0; badlist = []; misslist = []; axiom_msgs = []
 for line in open(listfile):
     rel = line.strip().lstrip('./')
