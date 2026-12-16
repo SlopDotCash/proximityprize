@@ -75,6 +75,8 @@ if __name__ == "__main__":
     # dropped, and an empty census file looked like a clean run.
     if len(sys.argv) not in (5, 6):
         sys.exit("usage: inv_structure_detect.py n k r file.jsonl [records]")
+    if not all(x.isascii() and x.isdigit() for x in sys.argv[1:4] + sys.argv[5:]):
+        sys.exit("usage: inv_structure_detect.py n k r file.jsonl [records]")
     try:
         n, k, r = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
         nrec = int(sys.argv[5]) if len(sys.argv) > 5 else 5
