@@ -505,6 +505,8 @@ def main():
             parser.error("--length-log must be at least 4")
         if args.r is not None and args.r < 2:
             parser.error("--r must be at least 2")
+        if args.characteristic_log is not None and args.characteristic_log < 0:
+            parser.error("--characteristic-log must be non-negative")
         result = finite_test(args.length_log, 2 if args.r is None else args.r,
                              args.mca, args.characteristic_log)
         if result:
