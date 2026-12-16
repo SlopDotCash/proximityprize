@@ -7,6 +7,13 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: dshape_all.py")
+    try:
+        with open('k2_t5_L6_p62.out', encoding="utf-8") as _source:
+            _rows = [_line for _line in _source if _line.startswith('FEAS')]
+    except OSError as _error:
+        _sys.exit(f"usage: dshape_all.py (run from the directory containing k2_t5_L6_p62.out: {_error})")
+    if not _rows:
+        _sys.exit("usage: dshape_all.py (k2_t5_L6_p62.out contains no FEAS census rows)")
 
 from pgtools import Fld, P62, exact_list
 import torus_anchored_test as TAT
