@@ -9,8 +9,8 @@ root, A, B = sys.argv[1:4]
 if not os.path.isdir(root):
     sys.exit(f"root is not a directory: {root}")
 A, B = module_name(A), module_name(B)
-if not source_path(root, A).is_file():
-    sys.exit(f"source module not found under root: {A}")
+if not source_path(root, A).is_file() or not source_path(root, B).is_file():
+    sys.exit("usage: importpath.py ROOT A B (both modules must exist under ROOT)")
 prev = {A: None}
 q = deque([A])
 while q:
