@@ -3,6 +3,14 @@ import sys as _sys
 
 if len(_sys.argv) < 7 or (__name__ == "__main__" and len(_sys.argv) > 7):
     _sys.exit("usage: brute_gf.py P M N K E MODE")
+try:
+    _p, _m, _n, _k, _e = (int(_sys.argv[i]) for i in range(1, 6))
+    if (_p, _m) not in {(2, 4), (3, 2), (5, 2), (2, 3), (7, 2)} or _n - _k != 4:
+        raise ValueError
+    if _sys.argv[6] != "smooth":
+        int(_sys.argv[6])
+except ValueError:
+    _sys.exit("usage: brute_gf.py P M N K E MODE")
 
 # Same exhaustive count as brute_secant.py but over GF(p^m) via tables (char 2, 3, 5 tests).
 import itertools, sys, random
