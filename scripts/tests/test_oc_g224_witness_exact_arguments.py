@@ -20,6 +20,15 @@ class OcG224WitnessExactArguments(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
         self.assertIn("usage:", result.stderr, f"args={args}")
 
+    def test_assertions_disabled_refused(self):
+        result = subprocess.run(
+            [sys.executable, "-O", str(PROBE)],
+            capture_output=True, text=True, timeout=60, cwd=PROBE.parent,
+        )
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("assertions", result.stderr)
+
     def test_unknown_arguments_refused(self):
         for args in [("--bogus",), ("extra",), ("--bogus", "extra")]:
             with self.subTest(args=args):
