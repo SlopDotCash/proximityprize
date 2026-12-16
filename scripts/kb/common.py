@@ -243,11 +243,36 @@ def load_bib_entries(path: Path = DEFAULT_BIB_PATH) -> list[BibEntry]:
                 newline = text.find("\n", i)
                 i = len(text) if newline == -1 else newline + 1
                 continue
+        type_end = i
         while i < len(text) and text[i].isspace():
             i += 1
+        if i >= len(text):
+            # EOF right after `@type` is a truncated entry header:
+            # truncation one character later, inside the braces,
+            # already raises as an unterminated entry below, while
+            # ending here silently dropped the entry from the export.
+            raise ValueError(f"Unterminated BibTeX entry: @{entry_type}")
         # BibTeX entries may be delimited by parentheses instead of braces:
         # @article(key, ...). Requiring "{" silently dropped such entries.
-        if i >= len(text) or text[i] not in "{(":
+        if text[i] not in "{(":
+            # `@type key, ...}` is an entry header missing its opening
+            # brace; skipping it dropped the entry silently. Free text
+            # mentioning `@` does not have that shape: an email address
+            # has no whitespace between the type and what follows, and
+            # prose after `@type` is not a key followed by a comma.
+            probe = i
+            while probe < len(text) and text[probe] not in ",{}()#%~\\\"'= \t\r\n":
+                probe += 1
+            key_probe = text[i:probe]
+            while probe < len(text) and text[probe] in " \t":
+                probe += 1
+            if (entry_type and i > type_end and key_probe
+                    and probe < len(text)
+                    and (text[probe] == ","
+                         or (entry_type in {"string", "preamble"}
+                             and text[probe] == "="))):
+                raise ValueError(
+                    f"BibTeX entry missing opening brace: @{entry_type} {key_probe}")
             continue
         if not entry_type or not entry_type[0].isalpha():
             # `@{k, ...}` / `@123{k, ...}` is not a BibTeX entry; it was
