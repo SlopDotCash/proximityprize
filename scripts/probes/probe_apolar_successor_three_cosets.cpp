@@ -55,7 +55,12 @@ void subsets(int pos, int need, const Coeff& g) {
 }
 }  // namespace
 
-int main() {
+int main(int argc, char **argv) {
+    (void)argv;
+    if (argc != 1) {
+        std::cerr << "usage: probe_apolar_successor_three_cosets (no arguments)\n";
+        return 2;
+    }
     for (int i = 1; i < p; ++i) inverse[i] = power(i, p-2);
     const int g = power(5, (p-1)/n);
     for (int i = 0; i < n; ++i) domain[i] = power(g, i);
