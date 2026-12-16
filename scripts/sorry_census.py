@@ -401,6 +401,173 @@ _TACTIC_SCOPE_RE = re.compile(r"set_option\s+\S+\s+.+?\s+in\b\s*")
 _TACTIC_BODY_RE = re.compile(rf"(?:{_TACTIC_WRAPPER}|first|solve|[{{(·.]|\|)")
 
 
+def _strip_leads(tail: str) -> str:
+    while True:
+        lead = _TACTIC_LEAD_RE.match(tail)
+        tail = tail[lead.end():]
+        scope = _TACTIC_SCOPE_RE.match(tail)
+        if not scope:
+            return tail
+        tail = tail[scope.end():]
+
+
+def _seq_split(text: str):
+    """Top-level `;` / `<;>` separators as (before, after) pairs, last first."""
+    seps: list[tuple[int, int]] = []
+    depth = 0
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch in _OPEN_BRACKETS:
+            depth += 1
+        elif ch in _CLOSE_BRACKETS and depth:
+            depth -= 1
+        elif depth == 0 and text.startswith("<;>", i):
+            seps.append((i, i + 3))
+            i += 2
+        elif depth == 0 and ch == ";":
+            seps.append((i, i + 1))
+        i += 1
+    for start, end in reversed(seps):
+        yield text[:end], text[end:]
+
+
+def _seq_prefix_ok(pre: str) -> bool:
+    """Whether text before a separator is a tactic sequence at tactic level.
+
+    The `_tactic_prefix` test keeps term separators out; a top-level `|` or
+    `=>` before the separator means the sequence sits inside an alternative
+    or a term match branch (`exact match g with | _ => simp; ...`), unless
+    the text itself opens with a tactic match or `case`/`next` entry.
+    """
+    if not _tactic_prefix(pre):
+        return False
+    body = _strip_leads(pre.lstrip())
+    if _TACTIC_MATCH_RE.match(body) or _TACTIC_CASE_RE.match(body):
+        return True
+    depth = 0
+    i = 0
+    while i < len(body):
+        ch = body[i]
+        if ch in _OPEN_BRACKETS:
+            depth += 1
+        elif ch in _CLOSE_BRACKETS and depth:
+            depth -= 1
+        elif depth == 0 and (ch == "|" or body.startswith("=>", i)):
+            return False
+        i += 1
+    return True
+
+
+def _alt_chain_kind(post: str) -> str | None:
+    """Branch opener carried by a `first`/`solve` alternative chain.
+
+    `post` is the text after a sequence separator, e.g.
+    `first | match g with | _ =>`. Returns "match" when the chain ends at a
+    match-family branch (at its opener or at a branch `=>`), "alt" when it
+    ends at a nested `first`/`solve` alternative bar, else None. A branch
+    body opening with `exact`/`refine` puts the following text in term
+    position, so the chain is refused there.
+    """
+    rest = _strip_leads(post.lstrip())
+    head = _TACTIC_ALT_RE.match(rest)
+    if not head:
+        return None
+    rest = rest[head.end():].lstrip()
+    if not rest.startswith("|"):
+        return None
+    segments = rest.split("|")[1:]
+    state = "alt"
+    opened = False
+    for index, segment in enumerate(segments):
+        last = index == len(segments) - 1
+        stripped = _strip_leads(segment.strip())
+        if state == "alt":
+            if _TACTIC_MATCH_RE.fullmatch(stripped):
+                state = "match"
+                opened = True
+            elif _TACTIC_ALT_RE.fullmatch(stripped):
+                opened = True
+            elif "=>" in segment:
+                return None
+            elif not stripped and not last:
+                return None
+        else:
+            if "=>" not in segment:
+                return None
+            body = _strip_leads(segment.rsplit("=>", 1)[1].strip())
+            if re.match(r"(?:exact|refine)\b", body):
+                return None
+            if _TACTIC_ALT_RE.fullmatch(body):
+                state = "alt"
+                opened = True
+    if not opened:
+        return None
+    if state == "alt":
+        last_segment = segments[-1]
+        if not last_segment.strip():
+            return "alt"
+        if _TACTIC_ALT_RE.fullmatch(_strip_leads(last_segment.strip())):
+            return "alt"
+        if "=>" in last_segment and _TACTIC_ALT_RE.fullmatch(
+                _strip_leads(last_segment.rsplit("=>", 1)[1].strip())):
+            return "alt"
+        return None
+    last_segment = segments[-1]
+    if _TACTIC_MATCH_RE.fullmatch(_strip_leads(last_segment.strip())):
+        return "match"
+    if "=>" in last_segment:
+        body = _strip_leads(last_segment.rsplit("=>", 1)[1].strip())
+        if not body or _TACTIC_MATCH_RE.fullmatch(body):
+            return "match"
+    return None
+
+
+def _seq_alt_carried(text: str) -> str | None:
+    """Kind of opener a sequenced `first`/`solve` alternative carries inline.
+
+    `simp; first | match g with | _ =>` sequences into a `first` whose
+    alternative carries the match opener, so a bare `apply?` in that branch
+    is in tactic position even though neither the sequenced-opener nor the
+    alt-carried-opener shape alone describes the line.
+    """
+    for pre, post in _seq_split(text):
+        kind = _alt_chain_kind(post)
+        if kind and _seq_prefix_ok(pre):
+            return kind
+    return None
+
+
+def _seq_alt_line(text: str) -> bool:
+    """A `first`/`solve` opener sequenced after tactic text (`simp; first`)."""
+    for pre, post in _seq_split(text):
+        rest = _strip_leads(post.lstrip())
+        head = _TACTIC_ALT_RE.match(rest)
+        if not head:
+            continue
+        tail = rest[head.end():].strip()
+        if tail and not tail.startswith("|"):
+            continue
+        if "=>" in tail:
+            continue
+        if _seq_prefix_ok(pre):
+            return True
+    return False
+
+
+def _bare_alt_carried(text: str) -> bool:
+    """An alternative line carrying a match opener (`| match g with | _ =>`)."""
+    rest = text.lstrip()
+    if not rest.startswith("|"):
+        return False
+    segments = rest.split("|")[1:]
+    if not segments:
+        return False
+    if not _TACTIC_MATCH_RE.fullmatch(_strip_leads(segments[0].strip())):
+        return False
+    return all("=>" in segment for segment in segments[1:])
+
+
 def _tactic_prefix(prefix: str) -> bool:
     tail = prefix.lstrip()
     while True:
@@ -415,6 +582,11 @@ def _tactic_prefix(prefix: str) -> bool:
     if _TACTIC_MATCH_RE.match(tail) and tail.rstrip().endswith("=>"):
         return True
     if _TACTIC_ALT_RE.match(tail) and tail.rstrip().endswith("|"):
+        return True
+    kind = _seq_alt_carried(tail)
+    if kind == "match" and tail.rstrip().endswith("=>"):
+        return True
+    if kind == "alt" and tail.rstrip().endswith("|"):
         return True
     # A separator inside a term (e.g. `exact (let x := y; apply?)`)
     # is not a tactic separator.
@@ -440,9 +612,17 @@ def _apply_tactic_position(code: str, start: int) -> bool:
     indent = len(prefix) - len(prefix.lstrip())
     alternative = prefix.lstrip().startswith("|")
     match_branch = alternative and "=>" in prefix
+    alt_carried = False
     if alternative:
+        if match_branch and _bare_alt_carried(prefix.lstrip()):
+            # The alternative line itself carries the match opener inline
+            # (`| match g with | _ => apply?`); the parent walk only owes
+            # the enclosing alternative context, and only a sequenced
+            # `first`/`solve` opener discharges it here.
+            alt_carried = True
+            match_branch = False
         prefix = prefix.lstrip()[1:]
-        if match_branch:
+        if "=>" in prefix:
             prefix = prefix.rsplit("=>", 1)[1]
     if not _tactic_prefix(prefix):
         return False
@@ -458,7 +638,21 @@ def _apply_tactic_position(code: str, start: int) -> bool:
         if parent_indent > indent:
             continue
         opener = _TACTIC_MATCH_RE if match_branch else _TACTIC_ALT_RE
-        if opener.match(body):
+        if alt_carried and not match_branch and _TACTIC_ALT_RE.match(body):
+            # A plain `first`/`solve` above an alt-carried opener is the
+            # non-sequenced shape; only a sequenced alt opener discharges
+            # the alt-carried context here.
+            return False
+        # A line carrying its own tactic start (`... := by simp; first`) is
+        # judged by the start-relative checks below, not as a sequenced
+        # opener line.
+        sequenced = not _TACTIC_START_RE.search(body)
+        if opener.match(body) or (sequenced and match_branch
+                                  and _seq_alt_carried(body) == "match") or (
+                sequenced and not match_branch
+                and _seq_alt_carried(body) == "alt") or (
+                alt_carried and ((sequenced and _seq_alt_line(body))
+                                 or _TACTIC_MATCH_RE.fullmatch(body))):
             alternative = False
         if alternative:
             for match in _TACTIC_START_RE.finditer(line):
@@ -470,8 +664,13 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                     if not scope:
                         break
                     rest = rest[scope.end():]
-                if (match_branch and _TACTIC_MATCH_RE.fullmatch(rest)) or (
-                        not match_branch and _TACTIC_ALT_RE.fullmatch(rest)):
+                if (match_branch and (_TACTIC_MATCH_RE.fullmatch(rest)
+                                      or _seq_alt_carried(rest) == "match")) or (
+                        not match_branch and (
+                            (not alt_carried and _TACTIC_ALT_RE.fullmatch(rest))
+                            or _seq_alt_carried(rest) == "alt"
+                            or (alt_carried and (_seq_alt_line(rest)
+                                                 or _TACTIC_MATCH_RE.fullmatch(rest))))):
                     return True
         if parent_indent == indent:
             continue
@@ -481,10 +680,18 @@ def _apply_tactic_position(code: str, start: int) -> bool:
             if not alternative and (not rest.strip() or first_tactic <= indent
                                     or _TACTIC_BODY_RE.fullmatch(rest.strip())):
                 return True
-        if body.startswith("|") and body.endswith("=>"):
+        if body.startswith("|") and _bare_alt_carried(body):
+            # The alternative line carries the match opener itself; cross it
+            # owing only the alternative context, discharged above only by a
+            # sequenced `first`/`solve` opener.
+            alternative = True
+            match_branch = False
+            alt_carried = True
+        elif body.startswith("|") and body.endswith("=>"):
             alternative = match_branch = True
         elif not (_TACTIC_BODY_RE.fullmatch(body) or _TACTIC_CASE_RE.fullmatch(body)
-                  or _TACTIC_SCOPE_RE.fullmatch(body) or _TACTIC_MATCH_RE.fullmatch(body)):
+                  or _TACTIC_SCOPE_RE.fullmatch(body) or _TACTIC_MATCH_RE.fullmatch(body)
+                  or _seq_alt_carried(body) is not None or _seq_alt_line(body)):
             return False
         indent = parent_indent
     return False
