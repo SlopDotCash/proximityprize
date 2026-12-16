@@ -144,6 +144,21 @@ void check_case(const std::string& prefix, Counts& counts) {
 }  // namespace
 
 int main(int argc, char** argv) {
+    std::unordered_set<std::string> seen;
+    for (int i = 1; i < argc; ++i) {
+        std::string prefix = argv[i];
+        std::ifstream meta(prefix + ".txt");
+        std::ifstream left(prefix + "-L.bin", std::ios::binary);
+        std::ifstream right(prefix + "-R.bin", std::ios::binary);
+        if (!seen.insert(prefix).second || !meta || !left || !right) {
+            std::cerr << "usage: probe_quarter_32_parity_faces <case-prefix> [case-prefix ...] (distinct prefixes with readable .txt, -L.bin and -R.bin files)\n";
+            return 2;
+        }
+    }
+    if (argc < 2) {
+        std::cerr << "usage: probe_quarter_32_parity_faces <case-prefix> [case-prefix ...] (distinct prefixes with readable .txt, -L.bin and -R.bin files)\n";
+        return 2;
+    }
     initialize();
     Counts counts;
     for (int i = 1; i < argc; ++i) check_case(argv[i], counts);
