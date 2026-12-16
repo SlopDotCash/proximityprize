@@ -82,7 +82,12 @@ void generate(int next, int left, uint32_t mask,
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+  (void)argv;
+  if (argc != 1) {
+    std::cerr << "usage: probe_rate_quarter_mu32_e1_e6_collision (no arguments)\n";
+    return 2;
+  }
   std::vector<Entry> entries;
   entries.reserve(EXPECTED_SETS);
   std::array<int, DEGREE> subset{};
