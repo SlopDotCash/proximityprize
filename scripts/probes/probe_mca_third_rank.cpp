@@ -74,7 +74,18 @@ static void profile(int m, int w, int v) {
     std::cout.flush();
 }
 
-int main() {
+int main(int argc, char **argv) {
+    (void)argv;
     int m, w, v;
-    while (std::cin >> m >> w >> v) profile(m, w, v);
+    if (argc != 1) {
+        std::cerr << "usage: probe_mca_third_rank (no arguments) with stdin lines 'm W V' (1 <= m <= 6000, 1 <= W <= 6000, 0 <= V <= 20000)\n";
+        return 2;
+    }
+    while (std::cin >> m >> w >> v) {
+        if (m < 1 || m > 6000 || w < 1 || w > 6000 || v < 0 || v > 20000) {
+            std::cerr << "usage: probe_mca_third_rank with stdin lines 'm W V' (1 <= m <= 6000, 1 <= W <= 6000, 0 <= V <= 20000)\n";
+            return 2;
+        }
+        profile(m, w, v);
+    }
 }
