@@ -1590,10 +1590,13 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--root", type=Path, default=REPO_ROOT,
                         help="directory the manifest's file paths are relative to "
                              "(default: the repository root)")
-    parser.add_argument("--print-residual-manifest", action="store_true",
+    parser.add_argument("--print-residual-manifest", action="count",
                         help="print the pin line of every live axiom in the scanned files "
                              "(for a reviewed manifest update) and exit")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.print_residual_manifest and args.print_residual_manifest > 1:
+        parser.error("--print-residual-manifest may be given at most once")
+    return args
 
 
 def ambiguity_failure(path: Path, text: str, offset: int) -> str:
