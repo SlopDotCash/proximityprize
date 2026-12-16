@@ -69,8 +69,9 @@ class ByfullPrefSeparatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             Path(tmp, "runs").mkdir()
             Path(tmp, "outside0.txt").write_text("not a certified run", encoding="utf-8")
+            script = Path(__file__).resolve().parents[2] / "scripts/probes/cubic_benefit_char0/byfull.py"
             result = subprocess.run(
-                [sys.executable, str(SCRIPT), "2", "../outside", "0"],
+                [sys.executable, str(script), "2", "../outside", "0"],
                 capture_output=True, text=True, cwd=tmp, timeout=60,
             )
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
