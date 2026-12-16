@@ -25,6 +25,8 @@ def _is_prime(n):
     return True
 if len(sys.argv) != 2:
     sys.exit("usage: probe_mu32_radius_ten_four_list.py P")
+if not (sys.argv[1].isascii() and sys.argv[1].isdigit()):
+    sys.exit("usage: probe_mu32_radius_ten_four_list.py P")
 try:
     p = int(sys.argv[1])
 except ValueError:
