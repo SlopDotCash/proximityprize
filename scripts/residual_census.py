@@ -470,11 +470,19 @@ def split_top_level(text: str, sep: str) -> list[str]:
 
 
 def strip_forall_prefix(result: str) -> str:
-    """Strip leading `∀ ...,` binders from a result type."""
+    """Strip leading `∀ ...,` binders from a result type.
+
+    Every leading group is stripped, however many there are: stopping after a
+    fixed count returned the ninth `∀ ...` group as if it were the result
+    head, so a result quantified in nine or more separate groups lost its
+    head (`result_head` reported `∀`, `type_head_last` reported no head, and
+    a `Prop` codomain behind nine groups was not proposition-valued). Each
+    pass consumes one binder group through its depth-0 comma, so the loop
+    still terminates, and a group with no depth-0 comma keeps failing
+    closed with `""`.
+    """
     s = result.strip()
-    for _ in range(8):
-        if not s.startswith("∀"):
-            break
+    while s.startswith("∀"):
         comma = depth0_index(s, ",")
         if comma is None:
             return ""
