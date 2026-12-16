@@ -12,6 +12,8 @@ import sys as _sys
 
 if __name__ == "__main__" and (len(_sys.argv) < 8):
     _sys.exit("usage: order3_capped_search.py DEN BKEY MLO MHI WLO WHI CAPS")
+if __name__ == "__main__" and len(_sys.argv) == 8 and not all(x.isascii() and x.isdigit() for x in [_sys.argv[1]] + _sys.argv[3:7] + _sys.argv[7].split(",")):
+    _sys.exit("usage: order3_capped_search.py RATE BUDGET MLO MHI WLO WHI CLIST")
 
 import sys, time
 import numpy as np
