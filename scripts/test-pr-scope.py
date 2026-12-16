@@ -249,6 +249,21 @@ class StaleReferenceTests(unittest.TestCase):
                                      ("module",
                                       "docs/other.md:1:The module ArkLib.Foo.Gadget is gone.")])
 
+    def test_module_match_needs_name_boundaries(self) -> None:
+        files = {"ArkLib/Foo.lean": "def f := 1\n",
+                 "docs/page.md": "ArkLib.Foo is gone.\n"}
+        with repository(files):
+            run("rm", "-q", "ArkLib/Foo.lean")
+            write("docs/page.md",
+                  "ArkLib.Foo is gone.\n"
+                  "ArkLib.Foo' ArkLib.Foo! ArkLib.Foo? ArkLib.Foo.Bar\n"
+                  "XArkLib.Foo My.ArkLib.Foo\n")
+            commit()
+            hits = SCOPE.stale_references("origin/main")
+            lines = sorted((kind.split(",")[0], line) for _, kind, line in hits)
+            self.assertEqual(lines, [("module",
+                                      "docs/page.md:1:ArkLib.Foo is gone.")])
+
     def test_common_basename_and_namesake(self) -> None:
         files = {"docs/a/README.md": "a\n", "docs/b/README.md": "b\n",
                  "docs/index.md": "[a](a/README.md) and [b](b/README.md)\n",
