@@ -40,6 +40,8 @@ for line in _lines:
         continue
     _parts = line.split()
     try:
+        if any(not x or any(ch not in "0123456789abcdefABCDEF" for ch in x) for x in _parts[:3]):
+            raise ValueError
         _masks = tuple(int(x, 16) for x in _parts[:3])
     except ValueError:
         sys.exit(f"{path}: malformed census line: {line.strip()!r}")
