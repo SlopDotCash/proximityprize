@@ -261,6 +261,7 @@ void print_set(uint64_t mask) {
 
 bool parse_int(const char* arg, long* value) {
   if (!arg || !*arg) return false;
+  for (const char* q = arg; *q; ++q) if (*q < '0' || *q > '9') return false;
   char* end = nullptr;
   errno = 0;
   const long v = std::strtol(arg, &end, 10);
