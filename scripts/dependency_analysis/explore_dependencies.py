@@ -233,10 +233,11 @@ def interactive_mode(data):
             print(f"Error: {e}")
 
 def nonnegative_int(value: str) -> int:
-    limit = int(value)
-    if limit < 0:
+    # int() also accepts "+5", " 5 ", "1_0", and non-ASCII digits such as
+    # "\u0665"; only the plain decimal spelling names a top-list limit.
+    if not value or not value.isascii() or not value.isdigit():
         raise argparse.ArgumentTypeError("limit must be non-negative")
-    return limit
+    return int(value)
 
 def main():
     parser = argparse.ArgumentParser(description='Explore ArkLib dependencies')
