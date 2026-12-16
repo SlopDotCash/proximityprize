@@ -3,6 +3,15 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: analyze_m5.py")
+    try:
+        with open('g32.txt', encoding="utf-8") as _source:
+            _g = int(_source.read())
+        with open('runs/f32_m5_r13.txt', encoding="utf-8") as _source:
+            _rows = [_line for _line in _source if _line.strip()]
+    except (OSError, ValueError) as _error:
+        _sys.exit(f"usage: analyze_m5.py (run from the directory containing g32.txt and runs/f32_m5_r13.txt: {_error})")
+    if not _rows:
+        _sys.exit("usage: analyze_m5.py (runs/f32_m5_r13.txt contains no census rows)")
 
 import sys, json, collections
 from cb_lib import *
