@@ -64,6 +64,8 @@ def bounds(s, m, c, P2_pairs=None):
     return PD, P1, P2, best, argj
 
 if __name__ == "__main__":
+    if not all(a.isascii() and a.isdigit() for a in sys.argv[1:]):
+        sys.exit("usage: inv_r1_punctured.py [S ...]")
     try:
         sizes = [int(a) for a in sys.argv[1:]] or [32, 64]
     except ValueError:
