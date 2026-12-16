@@ -45,6 +45,8 @@ def _is_prime(p):
 def main():
     if len(sys.argv) != 9:
         sys.exit("usage: probe_successor_family_decode.py H P G Z0 Z1 Z2 L1 L2")
+    if not all(x.isascii() and x.isdigit() for x in sys.argv[1:4] + sys.argv[7:9]):
+        sys.exit("usage: probe_successor_family_decode.py H P G Z0 Z1 Z2 L1 L2")
     try:
         h, p, g = (int(x) for x in sys.argv[1:4])
         z0, z1, z2 = (int(x, 16) for x in sys.argv[4:7])
