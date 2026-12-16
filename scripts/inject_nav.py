@@ -114,11 +114,31 @@ class _InsertionPoints(HTMLParser):
         if tag == "body" and self.body_open_end is None:
             self.body_open_end = self._offset() + len(self.get_starttag_text())
 
+
+def _is_symlinked_directory(directory):
+    """Whether `directory` is a symlink or reaches one through `..`.
+
+    A final-component check alone is bypassed by ``link/sub/..``: that
+    spelling denotes the link target itself, yet its final component is
+    ``..`` and ``Path(...).is_symlink()`` is False, so the walk wrote
+    through the link the guard exists to refuse. A ``..`` after any
+    symlinked component resolves in the target's parent, not the lexical
+    parent, so refuse that spelling too.
+    """
+    parts = Path(directory).parts
+    for index, part in enumerate(parts):
+        if part == ".." and any(
+                Path(*parts[:prefix + 1]).is_symlink()
+                for prefix in range(index)):
+            return True
+    return Path(directory).is_symlink()
+
+
 def inject_nav(directory, root_dir):
     # os.walk follows a linked starting directory. Path removes a trailing
     # slash or /. without resolving the link to its target.
     for target in (root_dir, directory):
-        if Path(target).is_symlink():
+        if _is_symlinked_directory(target):
             raise RuntimeError(f"Refusing symlinked directory: {target}")
     errors = []
     pages = 0
@@ -224,7 +244,7 @@ if __name__ == "__main__":
     # under exists(), os.walk yielded nothing, and the run exited 0
     # having injected into no page. Validate both before writing any.
     for directory in (base_dir, docs_dir, blueprint_dir):
-        if Path(directory).is_symlink() or (os.path.lexists(directory) and not os.path.isdir(directory)):
+        if _is_symlinked_directory(directory) or (os.path.lexists(directory) and not os.path.isdir(directory)):
             print(f"Error: expected a directory without a symlink at {directory}", file=sys.stderr)
             sys.exit(1)
     if not os.path.isdir(docs_dir) and not os.path.isdir(blueprint_dir):
