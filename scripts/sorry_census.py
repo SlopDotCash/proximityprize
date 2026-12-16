@@ -527,8 +527,9 @@ def _plain_alt_walk(segment: str) -> tuple[bool, str | None]:
             if last:
                 return True, ""
             return False, None
-        case_body, is_case = _strip_case_prefix(stripped)
+        case_body, is_case = _strip_case_chain(stripped)
         if is_case:
+            case_body = _alt_seg_strip_leads(case_body)
             # A `case`/`next` alternative (`first | case h => apply?`)
             # carries its body in tactic position exactly as a plain
             # alternative does; an empty body leaves the tactic to
@@ -614,8 +615,9 @@ def _alt_carried_walk(segment: str) -> tuple[bool, str | None]:
     match_at = None
     for index, seg in enumerate(segments):
         stripped = _alt_seg_strip_leads(seg.strip())
-        case_body, is_case = _strip_case_prefix(stripped)
+        case_body, is_case = _strip_case_chain(stripped)
         if is_case:
+            case_body = _alt_seg_strip_leads(case_body)
             # A `case`/`next` alternative before the match alternative
             # (`first | case h => match g with | _ =>`) carries its
             # body at this level: a match body opens the chain, a
@@ -664,7 +666,7 @@ def _alt_carried_walk(segment: str) -> tuple[bool, str | None]:
                 continue
             return False, None
         body = _alt_seg_strip_leads(seg[arrow + 2:].strip())
-        body, _case = _strip_case_prefix(body)
+        body, _case = _strip_case_chain(body)
         if re.match(r"(?:exact|refine)\b", body):
             return False, None
         if _TACTIC_ALT_RE.fullmatch(body) and not last:
@@ -875,14 +877,43 @@ def _strip_leads_info(text: str) -> tuple[str, bool, bool]:
 
 
 def _strip_case_prefix(text: str) -> tuple[str, bool]:
-    """Drop a leading `case ... =>`/`next =>` header, if present."""
+    """Drop a leading `case ... =>`/`next =>` header, if present.
+
+    The header arrow is the bracket-depth-0 `=>`: a binder carrying
+    its own arrow (`case h : (fun x => x) = id =>`) keeps the
+    header open until the depth-0 arrow. Text whose brackets never
+    balance back to depth 0 falls back to the first arrow, as
+    before.
+    """
     head = re.match(r"(?:case'?|next)\b", text)
     if not head:
         return text, False
+    at = _top_level_arrow(text[head.end():])
+    if at >= 0:
+        return text[head.end() + at + 2:].strip(), True
     at = text.find("=>", head.end())
     if at < 0:
         return text, False
     return text[at + 2:].strip(), True
+
+
+def _strip_case_chain(text: str) -> tuple[str, bool]:
+    """Drop chained leading `case`/`next` headers, if present.
+
+    A body behind chained headers (`case h => case k => apply?`,
+    `case h => next => apply?`) sits in tactic position exactly as
+    a body behind one header does; bullet or wrapper leads between
+    headers do not break the chain.
+    """
+    body, is_case = _strip_case_prefix(text)
+    if not is_case:
+        return text, False
+    while body:
+        nxt, chained = _strip_case_prefix(_alt_seg_strip_leads(body))
+        if not chained:
+            break
+        body = nxt
+    return body, True
 
 
 def _plain_match_kind(segment: str) -> str | None:
@@ -1021,7 +1052,7 @@ def _branch_line_open_body(segment: str) -> str | None:
             or re.match(r"(?:exact|refine)\b", head):
         return None
     body = segment[arrow + 2:].strip()
-    body, _case = _strip_case_prefix(body)
+    body, _case = _strip_case_chain(body)
     opened = _branch_open_body(body)
     if opened is not None:
         return opened
@@ -1240,7 +1271,7 @@ def _alt_head_line(text: str) -> bool:
     segment on the same line (`first | simp`).
     """
     rest, _bullet, _wrapper = _strip_leads_info(text.strip())
-    core, _case = _strip_case_prefix(rest)
+    core, _case = _strip_case_chain(rest)
     parts = _split_top_level_seq(core)
     if not parts:
         return False
@@ -1294,8 +1325,9 @@ def _parent_line_info(body: str) -> tuple[str | None, str | None, dict]:
                     any(part.strip() for part in body_parts)
                     or wrapper_last):
                 return "segment-pending", "plain-pending", {}
-        case_body, is_case = _strip_case_prefix(_alt_seg_strip_leads(seg.strip()))
+        case_body, is_case = _strip_case_chain(_alt_seg_strip_leads(seg.strip()))
         if is_case:
+            case_body = _alt_seg_strip_leads(case_body)
             # A segment carrying a `case`/`next` header owes the
             # enclosing alternative head as a segment branch does:
             # an empty or pending body continues on the following
@@ -1337,8 +1369,9 @@ def _parent_line_info(body: str) -> tuple[str | None, str | None, dict]:
         arrow = _top_level_arrow(seg)
         if arrow >= 0:
             after = seg[arrow + 2:].strip()
-            after_body, after_case = _strip_case_prefix(
+            after_body, after_case = _strip_case_chain(
                 _alt_seg_strip_leads(after))
+            after_body = _alt_seg_strip_leads(after_body)
             if after_case and after_body:
                 # A branch body behind a `case`/`next` header whose
                 # separator is pending (`| _ => case h => simp;`)
@@ -1370,8 +1403,9 @@ def _parent_line_info(body: str) -> tuple[str | None, str | None, dict]:
         level = _level_kind(seg)
         if level in ("match-opener", "alt-opener"):
             return "segment-opener", level, {}
-        if _TACTIC_ALT_RE.fullmatch(seg.strip()) or _plain_alt_walk(
-                seg.strip()) == (True, ""):
+        seg_core = _alt_seg_strip_leads(seg.strip())
+        if _TACTIC_ALT_RE.fullmatch(seg_core) or _plain_alt_walk(
+                seg_core) == (True, ""):
             # A segment that is a bare alternative head or a chain
             # ending at a bare bar (`| first`, `| first | omega |`)
             # opens its alternatives on the following lines and owes
@@ -1379,10 +1413,14 @@ def _parent_line_info(body: str) -> tuple[str | None, str | None, dict]:
             return "segment-opener", "alt-opener", {}
         return None, None, {}
     rest, bullet, wrapper = _strip_leads_info(text)
-    core, case = _strip_case_prefix(rest)
+    core, case = _strip_case_chain(rest)
     info = {"bullet": bullet, "wrapper": wrapper, "case": case}
-    if case and not core:
-        if bullet or wrapper:
+    if case and not _alt_seg_strip_leads(core):
+        # A case header whose body is still only bullet or wrapper
+        # leads (`case h => ·`, `case h => try`) leaves its tactic
+        # to the following line, as an empty wrapper-led case body
+        # does.
+        if bullet or wrapper or core.strip():
             return "wrapper-case", None, info
         return None, None, info
     pending = _pending_kind(core)
@@ -1432,6 +1470,12 @@ def _tactic_prefix(prefix: str) -> bool:
             break
         tail = tail[scope.end():]
     if not tail or _TACTIC_CASE_RE.fullmatch(tail):
+        return True
+    case_body, is_case = _strip_case_chain(tail)
+    if is_case and not _alt_seg_strip_leads(case_body):
+        # A case header leaving only bullet or wrapper leads
+        # (`case h => ·`) puts the `apply?` itself in tactic
+        # position.
         return True
     if _TACTIC_MATCH_RE.match(tail) and tail.rstrip().endswith("=>"):
         return True
@@ -1518,8 +1562,9 @@ def _apply_tactic_position(code: str, start: int) -> bool:
             owed_alt_head = True
             seg_branch_provisional = True
         if not owed_alt_head:
-            case_body, is_case = _strip_case_prefix(
+            case_body, is_case = _strip_case_chain(
                 _alt_seg_strip_leads(prefix.lstrip()[1:].strip()))
+            case_body = _alt_seg_strip_leads(case_body)
             if is_case and not re.match(
                     r"(?:exact|refine)\b", case_body) and not re.search(
                     r"\blet\b", case_body):
@@ -1621,7 +1666,7 @@ def _apply_tactic_position(code: str, start: int) -> bool:
         if parent_indent > indent:
             continue
         opener = _TACTIC_MATCH_RE if match_branch else _TACTIC_ALT_RE
-        if opener.match(body):
+        if opener.match(_alt_seg_strip_leads(body)):
             alternative = False
             if owed_alt_head and crossed_provisional and match_branch:
                 # A plain match opener discharges the segment branch
