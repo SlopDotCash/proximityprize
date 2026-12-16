@@ -550,6 +550,8 @@ def band_triples(n, k, cap=200):
 
 def main():
     import sys, random
+    if not all(x.isascii() and x.isdigit() for x in sys.argv[1:]):
+        raise SystemExit("usage: probe_syz39_sylvester_badprime_structure.py [N ...]")
     try:
         ns = [int(x) for x in sys.argv[1:]] or [13,14,15,16]
     except ValueError:
