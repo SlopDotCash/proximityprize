@@ -256,6 +256,8 @@ def main(args):
         # tracebacked as a ValueError from verify_profile/rank_bound.
         if len(args) not in (6, 7):
             raise SystemExit("usage: adapted_taylor.py [budget r m W v c [agreement]]")
+        if not all(x.isascii() and x.isdigit() for x in args[1:]):
+            raise SystemExit("usage: adapted_taylor.py [budget r m W v c [agreement]]")
         try:
             r, m, W, v, c = map(int, args[1:6])
             agreement = int(args[6]) if len(args) == 7 else None
