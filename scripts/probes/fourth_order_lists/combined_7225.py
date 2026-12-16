@@ -105,7 +105,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
         "--full",
-        action="store_true",
+        action="count",
         help="rerun the primary, residual census and terminal checks",
     )
-    verify(parser.parse_args().full)
+    full = parser.parse_args().full
+    if full and full > 1:
+        parser.error("--full may be given at most once")
+    verify(bool(full))
