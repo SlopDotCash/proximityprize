@@ -17,10 +17,13 @@ Every feasible solution is independently checked by enumerating all 9-subset
 witnesses and testing the nonjoint clause.
 """
 
+import argparse
 from argparse import ArgumentParser
-from math import isfinite
 import importlib.util
+import math
+from math import isfinite
 from pathlib import Path
+import re
 
 
 
@@ -30,6 +33,27 @@ K = 4
 T = 9
 GENERATOR = 3
 BIG_M = 16
+
+
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
+_PLAIN_FLOAT = re.compile(r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
+def _plain_float(value):
+    """Parse only a plain finite decimal float spelling."""
+    if _PLAIN_FLOAT.fullmatch(value) is None:
+        raise argparse.ArgumentTypeError(f"invalid plain float value: {value!r}")
+    result = float(value)
+    if not math.isfinite(result):
+        raise argparse.ArgumentTypeError(f"invalid plain float value: {value!r}")
+    return result
 
 
 def load_checker():
@@ -206,9 +230,9 @@ def run(pivots, time_limit=None, monomial=None):
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("--pivot", type=int, action="append")
-    parser.add_argument("--time-limit", type=float)
-    parser.add_argument("--monomial", type=int)
+    parser.add_argument("--pivot", type=_plain_int, action="append")
+    parser.add_argument("--time-limit", type=_plain_float)
+    parser.add_argument("--monomial", type=_plain_int)
     args = parser.parse_args()
     pivots = args.pivot if args.pivot else (
         [None] if args.monomial is not None else list(range(K, N)))
