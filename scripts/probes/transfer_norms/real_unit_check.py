@@ -9,6 +9,15 @@ if __name__ == "__main__":
         _sys.exit("usage: real_unit_check.py")
 
 import random, json
+import sys as _sys
+try:
+    with open('scan16_a.json', encoding="utf-8") as _source:
+        _rows = json.load(_source)
+except (OSError, ValueError) as _error:
+    _sys.exit(f"usage: real_unit_check.py (run from the directory containing scan16_a.json: {_error})")
+if not isinstance(_rows, list) or not any(
+        isinstance(_r, dict) and _r.get('acc_classes') for _r in _rows):
+    _sys.exit("usage: real_unit_check.py (scan16_a.json must be a list of rows with acc_classes)")
 from common import *
 from invariants import vp
 random.seed(3)
@@ -28,7 +37,7 @@ for n in [16, 32]:
     print(f"n={n}: sigma_-1(u) = u exactly for 200 random equal-size configurations")
 # p^2 | N(delta) on the accidental n=16 pencils
 cyc = Cyc(16); cnt = 0
-for r in json.load(open('scan16_a.json')):
+for r in _rows:
     for cl in r['acc_classes']:
         A, B, C = [tuple(S) for S in cl]; x, y = C[0], C[1]
         def Z(S, t):
