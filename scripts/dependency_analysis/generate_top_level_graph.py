@@ -66,6 +66,24 @@ def category_of(module_id: str) -> str | None:
     return category
 
 
+def _no_duplicate_keys(pairs):
+    """Build a JSON object, rejecting duplicate keys instead of keeping the last.
+
+    Plain ``json.load`` keeps the last duplicate silently, so a graph
+    spelled ``{"nodes": [...], "nodes": [], "edges": []}`` dropped the
+    first node list and every view reported on the smaller graph as if
+    it were the whole one. The generator never emits duplicates;
+    ``scripts/check-warning-log.py`` and ``scripts/build_timing_metadata.py``
+    reject them the same way.
+    """
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r} in dependency graph")
+        result[key] = value
+    return result
+
+
 def generate_top_level_graph(json_file: str, output_file: str):
     """Generate a simplified top-level dependency graph."""
     # A .lean output is a Lean source, not a DOT graph: it is a plain,
@@ -78,7 +96,7 @@ def generate_top_level_graph(json_file: str, output_file: str):
             or os.path.realpath(output_file).casefold().endswith('.lean'):
         raise ValueError(f"output {output_file!r} is a Lean source file")
     with open(json_file, 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = json.load(f, object_pairs_hook=_no_duplicate_keys)
     # Validate the shape the loops below index directly, as the explorer
     # does: a wrong-shape graph otherwise crashed with a KeyError/
     # TypeError/AttributeError traceback instead of a clean error.
