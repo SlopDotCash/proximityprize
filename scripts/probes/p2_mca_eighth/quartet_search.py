@@ -225,6 +225,8 @@ def main():
     if not (e1 + e2 + e3 == 2 * D and e1 >= e2 >= e3):
         sys.exit("usage: quartet_search.py n D e1 e2 e3 census1.json [census2.json ...] "
                  "(requires e1 + e2 + e3 == 2 * D and e1 >= e2 >= e3)")
+    if n < 2 or (P - 1) % n or D < 1 or e3 < 0 or e1 > n or len(set(files)) != len(files):
+        sys.exit("usage: quartet_search.py n D e1 e2 e3 census1.json [census2.json ...]")
     m = e2 + e3
     g = prim_root_of_unity(n)
     classes = load_classes(files, n, m, e1)
