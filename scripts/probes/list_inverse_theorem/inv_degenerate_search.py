@@ -11,6 +11,8 @@ from inv_census_lib import Census
 # max(2, k+1) >= e = n-k-1 tracebacked inside randrange.
 if len(sys.argv) != 5:
     sys.exit("usage: inv_degenerate_search.py n k restarts seed")
+if not all(x.isascii() and x.isdigit() for x in sys.argv[1:5]):
+    sys.exit("usage: inv_degenerate_search.py n k restarts seed")
 try:
     n, k, restarts, seed = map(int, sys.argv[1:5])
 except ValueError:
