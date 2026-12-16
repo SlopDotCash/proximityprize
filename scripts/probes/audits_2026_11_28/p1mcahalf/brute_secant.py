@@ -10,6 +10,8 @@ import itertools, sys, random
 # int(mode), and extra arguments were silently dropped.
 if len(sys.argv) not in (5, 6):
     sys.exit("usage: brute_secant.py q n k e [smooth|seed]")
+if not all(x.isascii() and x.isdigit() for x in sys.argv[1:5]):
+    sys.exit("usage: brute_secant.py q n k e [smooth|seed]")
 try:
     q, n, k, e = map(int, sys.argv[1:5])
 except ValueError:
