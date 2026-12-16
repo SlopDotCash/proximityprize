@@ -8,6 +8,13 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: check_I2_ramified.py")
+    try:
+        with open('../raw_32_5_97.txt', encoding="utf-8") as _source:
+            _rows = [_line for _line in _source if _line.strip() and not _line.startswith('#')]
+    except OSError as _error:
+        _sys.exit(f"usage: check_I2_ramified.py (run from the directory whose parent contains raw_32_5_97.txt: {_error})")
+    if not _rows:
+        _sys.exit("usage: check_I2_ramified.py (../raw_32_5_97.txt contains no census rows)")
 
 import sys
 from rt_lib import element_of_order, from_roots, pencil_alpha, psub, is_prime
