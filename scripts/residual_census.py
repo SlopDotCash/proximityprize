@@ -861,27 +861,37 @@ def conclusion_atoms(result: str) -> list[dict]:
     """
     out: list[dict] = []
 
-    def walk(s: str, premises: list[str], binders: list[dict], depth: int,
-             nested_binders: bool = False) -> None:
+    # An explicit stack instead of recursion with a depth cap: every pushed
+    # item is a strict substring of its parent (an arrow tail or a conjunct),
+    # and the `∀` loop shrinks its text each pass, so the walk terminates
+    # without dropping conclusions nested past an arbitrary depth to "other".
+    # `under_connective` records that the item sits beneath a `→` or `∧`,
+    # which is what makes a `∀` there a nested binder.
+    stack: list[tuple[str, list[str], list[dict], bool, bool]] = [
+        (result.strip(), [], [], False, False)
+    ]
+    while stack:
+        s, premises, binders, under_connective, nested_binders = stack.pop()
         s = strip_outer_parens(s)
-        if depth > 32:
-            out.append({"kind": "other", "text": s, "premises": premises, "binders": binders})
-            return
+        closed = False
         while s.startswith("∀"):
             comma = depth0_index(s, ",")
             if comma is None:
                 out.append({"kind": "other", "text": s, "premises": premises, "binders": binders})
-                return
+                closed = True
+                break
             entries, bounded = forall_binders(s[1:comma])
             binders = binders + entries
             premises = premises + bounded
             # A universal beneath a connective can be vacuous over an empty
             # user-defined domain, even when its variable occurs in the residual.
-            nested_binders = nested_binders or depth > 0
+            nested_binders = nested_binders or under_connective
             s = strip_outer_parens(s[comma + 1 :])
+        if closed:
+            continue
         if has_top_level(s, "↔"):
             out.append({"kind": "iff", "text": s, "premises": premises, "binders": binders})
-            return
+            continue
         parts = split_top_level(s, "→")
         if len(parts) > 1:
             new_premises: list[str] = []
@@ -892,37 +902,39 @@ def conclusion_atoms(result: str) -> list[dict]:
                     new_binders.extend(dependent)
                 else:
                     new_premises.append(norm_space(part))
-            walk(parts[-1], premises + new_premises, binders + new_binders, depth + 1,
-                 nested_binders)
-            return
+            stack.append((parts[-1], premises + new_premises, binders + new_binders,
+                          True, nested_binders))
+            continue
         if has_top_level(s, "∨"):
             out.append({"kind": "or", "text": s, "premises": premises, "binders": binders})
-            return
+            continue
         conjuncts = split_top_level(s, "∧")
         if len(conjuncts) > 1:
-            for c in conjuncts:
-                walk(c, premises, binders, depth + 1, nested_binders)
-            return
+            for c in reversed(conjuncts):
+                stack.append((c, premises, binders, True, nested_binders))
+            continue
         if s.startswith("¬"):
             out.append({"kind": "negation", "text": s, "premises": premises, "binders": binders,
                         "nested_binders": nested_binders})
-            return
+            continue
         if _has_relation(s):
             out.append({"kind": "relation", "text": s, "premises": premises, "binders": binders})
-            return
+            continue
         if not atom_head(s) or s.startswith(("∃", "fun", "λ", "Σ", "∑", "∏")):
             out.append({"kind": "other", "text": s, "premises": premises, "binders": binders})
-            return
+            continue
         out.append({"kind": "atom", "text": s, "premises": premises, "binders": binders})
 
-    walk(result.strip(), [], [], 0)
     return out
 
 
-def negated_atoms(text: str, fuel: int = 16) -> list[tuple[str, list[dict]]]:
-    """Return the residual applications whose universal closures `¬ text` refutes."""
-    if fuel == 0:
-        return []
+def negated_atoms(text: str) -> list[tuple[str, list[dict]]]:
+    """Return the residual applications whose universal closures `¬ text` refutes.
+
+    Every recursive call is on a strict substring (a `∀` body, an arrow
+    tail, or a disjunct), so the walk terminates without a fuel cap that
+    silently dropped refutations nested past sixteen layers.
+    """
     s = strip_outer_parens(text)
     if s.startswith(("∃", "¬")) or not s:
         return []
@@ -931,17 +943,17 @@ def negated_atoms(text: str, fuel: int = 16) -> list[tuple[str, list[dict]]]:
         if comma is None:
             return []
         entries, _bounded = forall_binders(s[1:comma])
-        return [(atom, entries + binders) for atom, binders in negated_atoms(s[comma + 1 :], fuel - 1)]
+        return [(atom, entries + binders) for atom, binders in negated_atoms(s[comma + 1 :])]
     if has_top_level(s, "↔"):
         return []
     arrow = depth0_index(s, "→", scoped=True)
     if arrow is not None:
         # ¬(P → Q) implies ¬Q. The antecedent is not a proof premise.
         entries = arrow_binder(s[:arrow]) or []
-        return [(atom, entries + binders) for atom, binders in negated_atoms(s[arrow + 1 :], fuel - 1)]
+        return [(atom, entries + binders) for atom, binders in negated_atoms(s[arrow + 1 :])]
     disjuncts = split_top_level(s, "∨")
     if len(disjuncts) > 1:
-        return [target for part in disjuncts for target in negated_atoms(part, fuel - 1)]
+        return [target for part in disjuncts for target in negated_atoms(part)]
     if has_top_level(s, "∧") or _has_relation(s) or not atom_head(s):
         return []
     return [(s, [])]
