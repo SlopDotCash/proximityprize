@@ -142,6 +142,8 @@ if __name__ == "__main__":
     # default: n = 512, 1024, 2048, 4096; 12 primes each
     targets = [(9, 12), (10, 12), (11, 12), (12, 12)]
     if len(sys.argv) > 1:
+        if not all(arg.isascii() and arg.isdigit() for arg in sys.argv[1:]):
+            raise SystemExit("usage: probe_ztz_beta3_ladder.py [K...]")
         try:
             exponents = [int(arg) for arg in sys.argv[1:]]
         except ValueError:
