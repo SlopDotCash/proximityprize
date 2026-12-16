@@ -55,6 +55,8 @@ def main():
             m, canonA = int(mm.group(1)), int(mm.group(2))
             if "hist PL:" not in line:
                 sys.exit(f"{f}: histogram line without a 'hist PL:' field: {line!r}")
+            if not all(x.isascii() and x.isdigit() for x in line.split("hist PL:")[1].split("|")[0].split()):
+                sys.exit(f"{f}: malformed histogram counts: {line!r}")
             try:
                 hist = [int(x) for x in line.split("hist PL:")[1].split("|")[0].split()]
             except ValueError:
