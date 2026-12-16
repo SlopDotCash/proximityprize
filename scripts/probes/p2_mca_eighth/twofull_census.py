@@ -132,6 +132,8 @@ if __name__ == "__main__":
     # stats say extended == 0, an unusable degree set or tmin > n did
     # the same, and non-numeric values tracebacked. An empty-but-
     # complete census silently empties the quartet search built on it.
+    if not all(x.isascii() and x.isdigit() for x in sys.argv[1:4] + sys.argv[5:7]) or not all(x.isascii() and x.isdigit() for x in sys.argv[4].split(",")):
+        sys.exit("usage: twofull_census.py N TMIN MAXDIM DEGREES NPROC PID")
     try:
         n = int(sys.argv[1])
         tmin = int(sys.argv[2])
