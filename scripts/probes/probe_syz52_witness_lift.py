@@ -44,8 +44,11 @@ maximum or a refutation of any published theorem or prize instance.
 """
 
 if __name__ == "__main__":
+    import os as _os
     import sys as _sys
     if len(_sys.argv) > 1:
+        _sys.exit("usage: probe_syz52_witness_lift.py")
+    if any(not (_os.environ[k].isascii() and _os.environ[k].isdigit()) for k in ("SYZ52_SAMPLE", "SYZ52_SCALE_KMAX") if k in _os.environ):
         _sys.exit("usage: probe_syz52_witness_lift.py")
 
 import itertools, random, sys, os
