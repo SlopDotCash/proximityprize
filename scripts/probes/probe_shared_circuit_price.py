@@ -2,7 +2,7 @@
 """Check shared-circuit counts, product classes and both length-128 prime examples."""
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
-from argparse import ArgumentParser
+from argparse import ArgumentParser, ArgumentTypeError
 from itertools import combinations, product
 from math import comb, gcd, isqrt, prod
 
@@ -247,9 +247,17 @@ def show_budget(budget):
     print("MCA ", *("all-safe" if e is None else e for e in ans[1]))
 
 
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 def main():
     parser = ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--budget", type=int, help="look up a length-128 result at 128-bit tolerance")
+    parser.add_argument("--budget", type=_plain_int, help="look up a length-128 result at 128-bit tolerance")
     args = parser.parse_args()
     if args.budget is not None:
         if args.budget < 0:
