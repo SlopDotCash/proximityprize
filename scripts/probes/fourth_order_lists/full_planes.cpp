@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <initializer_list>
 #include <iostream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -27,24 +28,38 @@ static Table counts(int n, std::initializer_list<int> weights) {
 static Count at(const Table &a, int i) { return i <= 0 ? 0 : a.at(i); }
 
 int main(int argc, char **argv) {
-    if (argc > 2)
-        return 2;
-    int stride = 32;
-    try {
-        if (argc == 2)
-            stride = std::stoi(argv[1]);
-    } catch (...) {
+    if (argc > 2) {
+        std::cerr << "usage: full_planes [stride] with stdin 'm W c'\n";
         return 2;
     }
-    if (stride <= 0)
+    int stride = 32;
+    try {
+        if (argc == 2) {
+            std::size_t used = 0;
+            stride = std::stoi(argv[1], &used);
+            if (used != std::string(argv[1]).size())
+                throw std::invalid_argument("stride");
+        }
+    } catch (...) {
+        std::cerr << "usage: full_planes [stride] with stdin 'm W c' (stride a positive integer)\n";
         return 2;
+    }
+    if (stride <= 0) {
+        std::cerr << "usage: full_planes [stride] with stdin 'm W c' (stride a positive integer)\n";
+        return 2;
+    }
 
     int m, W, c;
-    if (!(std::cin >> m >> W >> c))
-        return 1;
+    if (!(std::cin >> m >> W >> c)) {
+        std::cerr << "usage: full_planes [stride] with stdin 'm W c'\n";
+        return 2;
+    }
     // A single table is bounded by binom(4W+12,4). Each charge for
     // W planes is at most W*binom(W+3,3). Aggregate rows in Python.
-    assert(1 <= m && m <= 20000 && 1 <= W && W <= 12000 && 0 <= c && c <= W);
+    if (!(1 <= m && m <= 20000 && 1 <= W && W <= 12000 && 0 <= c && c <= W)) {
+        std::cerr << "usage: full_planes [stride] with stdin 'm W c' (1 <= m <= 20000, 1 <= W <= 12000, 0 <= c <= W)\n";
+        return 2;
+    }
     const auto F = counts(W, {1, 2, 3, 4});
     const auto J = counts(W, {1, 2, 3, 2});
     const auto T = counts(W, {2, 3, 4});
