@@ -103,9 +103,17 @@ def six_matches(n, p, root):
     return matches
 
 
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--order', type=int, choices=(256, 512), default=512)
+    parser.add_argument('--order', type=_plain_int, choices=(256, 512), default=512)
     args = parser.parse_args()
     accident, _ = first_accident(16, 17)
     assert accident == (12, (0, 4, 1, 2), (0, 1, 2, 5))
