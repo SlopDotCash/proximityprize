@@ -9,6 +9,8 @@ if __name__ == "__main__":
         description="Exact allocation for two mixed-Hasse surfaces with shared residual degrees.",
         epilog="Run without arguments.",
     ).parse_args()
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
 
 from dataclasses import dataclass
 from math import comb
