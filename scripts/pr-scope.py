@@ -110,7 +110,11 @@ def deleted_paths(base: str) -> list[str]:
         elif change.old_path is not None:
             paths.add(change.old_path)
     root = repository_root()
-    return sorted(path for path in paths if not (root / path).exists())
+    # exists() follows links, so a restored path that is now a dangling
+    # symlink read as still deleted (and stale-refs then searched for a
+    # path that is present). The link itself is the restored path.
+    return sorted(path for path in paths
+                  if not (root / path).exists() and not (root / path).is_symlink())
 
 
 def generated_drift(base: str) -> tuple[list[str], list[str]]:
