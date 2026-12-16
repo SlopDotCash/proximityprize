@@ -931,32 +931,47 @@ def conclusion_atoms(result: str) -> list[dict]:
 def negated_atoms(text: str) -> list[tuple[str, list[dict]]]:
     """Return the residual applications whose universal closures `¬ text` refutes.
 
-    Every recursive call is on a strict substring (a `∀` body, an arrow
-    tail, or a disjunct), so the walk terminates without a fuel cap that
-    silently dropped refutations nested past sixteen layers.
+    The walk runs on an explicit stack over strict substrings (a `∀`
+    body, an arrow tail, or a disjunct), so it terminates without a fuel
+    cap that silently dropped refutations nested past sixteen layers and
+    without a RecursionError past Python's recursion limit.
     """
-    s = strip_outer_parens(text)
-    if s.startswith(("∃", "¬")) or not s:
-        return []
-    if s.startswith("∀"):
-        comma = depth0_index(s, ",")
-        if comma is None:
-            return []
-        entries, _bounded = forall_binders(s[1:comma])
-        return [(atom, entries + binders) for atom, binders in negated_atoms(s[comma + 1 :])]
-    if has_top_level(s, "↔"):
-        return []
-    arrow = depth0_index(s, "→", scoped=True)
-    if arrow is not None:
-        # ¬(P → Q) implies ¬Q. The antecedent is not a proof premise.
-        entries = arrow_binder(s[:arrow]) or []
-        return [(atom, entries + binders) for atom, binders in negated_atoms(s[arrow + 1 :])]
-    disjuncts = split_top_level(s, "∨")
-    if len(disjuncts) > 1:
-        return [target for part in disjuncts for target in negated_atoms(part)]
-    if has_top_level(s, "∧") or _has_relation(s) or not atom_head(s):
-        return []
-    return [(s, [])]
+    # An explicit stack instead of recursion: a conclusion nested past
+    # Python's recursion limit (~1000 `∀`/arrow layers) would otherwise
+    # raise RecursionError where the capped walk at least returned [].
+    # Every pushed item is a strict substring of its parent (a `∀` body,
+    # an arrow tail, or a disjunct), so the walk terminates; reversed
+    # disjuncts keep the left-to-right target order of the recursive walk.
+    out: list[tuple[str, list[dict]]] = []
+    stack: list[tuple[str, list[dict]]] = [(text, [])]
+    while stack:
+        s, prefix = stack.pop()
+        s = strip_outer_parens(s)
+        if s.startswith(("∃", "¬")) or not s:
+            continue
+        if s.startswith("∀"):
+            comma = depth0_index(s, ",")
+            if comma is None:
+                continue
+            entries, _bounded = forall_binders(s[1:comma])
+            stack.append((s[comma + 1 :], prefix + entries))
+            continue
+        if has_top_level(s, "↔"):
+            continue
+        arrow = depth0_index(s, "→", scoped=True)
+        if arrow is not None:
+            # ¬(P → Q) implies ¬Q. The antecedent is not a proof premise.
+            entries = arrow_binder(s[:arrow]) or []
+            stack.append((s[arrow + 1 :], prefix + entries))
+            continue
+        disjuncts = split_top_level(s, "∨")
+        if len(disjuncts) > 1:
+            stack.extend((part, prefix) for part in reversed(disjuncts))
+            continue
+        if has_top_level(s, "∧") or _has_relation(s) or not atom_head(s):
+            continue
+        out.append((s, prefix))
+    return out
 
 
 def residual_arguments(atom: str) -> list[tuple[str | None, str]]:

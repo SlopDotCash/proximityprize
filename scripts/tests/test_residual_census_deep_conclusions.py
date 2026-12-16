@@ -71,6 +71,15 @@ class DeepConclusionTest(unittest.TestCase):
             quantified(20, "FooResidual x1"))
         self.assertEqual([atom for atom, _ in targets], ["FooResidual x1"])
 
+
+    def test_negated_target_past_recursion_limit(self):
+        # 1200 `∀` layers: the recursive walk raised RecursionError here
+        # instead of returning the target.
+        targets = residual_census.negated_atoms(
+            quantified(1200, "FooResidual x1"))
+        self.assertEqual([atom for atom, _ in targets], ["FooResidual x1"])
+        self.assertEqual(len(targets[0][1]), 1200)
+
     def test_negated_shallow_targets_unchanged(self):
         self.assertEqual(
             residual_census.negated_atoms("FooResidual x"), [("FooResidual x", [])])
