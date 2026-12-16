@@ -874,9 +874,47 @@ def _wrapper_pending_kind(core: str) -> str | None:
     parts = _split_top_level_seq(trimmed)
     if parts and len(parts) >= 2 and _level_kind(parts[-1]) in (
             "alt-branch", "match-branch") and all(
-            _plain_tactic_segment(part) for part in parts[:-1]):
+            _plain_tactic_segment(part) or _branch_open_body(part) is not None
+            for part in parts[:-1]):
         return "branch"
+    if parts:
+        branch_open = False
+        for part in parts:
+            if _plain_tactic_segment(part):
+                continue
+            if _branch_open_body(part) is None:
+                return None
+            branch_open = True
+        if branch_open:
+            return "branch"
     return None
+
+
+def _alt_head_line(text: str) -> bool:
+    """Whether a line carries the alternative head a segment owes.
+
+    The head may sit behind bullet or wrapper leads, a `case`/`next`
+    header, or a plain tactic sequence (`case h => first`,
+    `simp; first`, `\u00b7 first`), and may carry a first plain
+    segment on the same line (`first | simp`).
+    """
+    rest, _bullet, _wrapper = _strip_leads_info(text.strip())
+    core, _case = _strip_case_prefix(rest)
+    parts = _split_top_level_seq(core)
+    if not parts:
+        return False
+    if not all(_plain_tactic_segment(part) for part in parts[:-1]):
+        return False
+    tail = parts[-1].strip()
+    head = _TACTIC_ALT_RE.match(tail)
+    if not head:
+        return False
+    after = tail[head.end():].strip()
+    if not after:
+        return True
+    if not after.startswith("|"):
+        return False
+    return all(_plain_tactic_segment(seg) for seg in after[1:].split("|"))
 
 
 def _parent_line_info(body: str) -> tuple[str | None, str | None, dict]:
@@ -893,7 +931,7 @@ def _parent_line_info(body: str) -> tuple[str | None, str | None, dict]:
     text = body.strip()
     if text.startswith("|"):
         seg = text[1:].strip()
-        if _pending_kind(seg):
+        if _pending_kind(seg) or _wrapper_pending_kind(seg):
             return "segment-pending", "pending", {}
         arrow = _top_level_arrow(seg)
         if arrow >= 0:
@@ -998,6 +1036,7 @@ def _apply_tactic_position(code: str, start: int) -> bool:
     alternative = prefix.lstrip().startswith("|")
     match_branch = alternative and "=>" in prefix
     owed_alt_head = False
+    seg_branch_provisional = False
     if alternative and match_branch:
         # An alternative line whose segment sequences through a
         # branch-sequenced alt-carried chain (`| simp; first | match g
@@ -1005,6 +1044,12 @@ def _apply_tactic_position(code: str, start: int) -> bool:
         # enclosing alternative head above it.
         owed_alt_head = (
             _branch_seq_segment_body_kind(prefix.lstrip()[1:]) == "branch")
+        if not owed_alt_head and (
+                _alt_branch_prefix_kind(prefix.lstrip()[1:]) == "alt-branch"):
+            # A plain alt-carried segment branch carrying the
+            # `apply?` owes the alternative head above it.
+            owed_alt_head = True
+            seg_branch_provisional = True
     # A branch line whose body is itself a match branch (`| _ => simp;
     # first | match h with | _ => apply?`) owes the opener of the
     # branch it sits in, above it.
@@ -1040,9 +1085,10 @@ def _apply_tactic_position(code: str, start: int) -> bool:
     crossed_new = False
     crossed_outer = False
     crossed_plain_opener = False
-    crossed_provisional = False
+    crossed_provisional = seg_branch_provisional
     crossed_seq_branch_parent = False
     owed_segment_opener = False
+    owed_outer_equal = False
     apply_alone = not prefix.strip()
     while line_end >= 0:
         line_start = code.rfind("\n", 0, line_end) + 1
@@ -1074,9 +1120,11 @@ def _apply_tactic_position(code: str, start: int) -> bool:
             owed_alt_head = True
         if not alternative and not match_branch and chain_kind == "branch":
             crossed_chain_branch = True
-        if owed_alt_head and _TACTIC_ALT_RE.fullmatch(body):
+        if owed_alt_head and _alt_head_line(body):
             owed_alt_head = False
             crossed_chain_opener = True
+            if crossed_provisional:
+                crossed_new = True
             alternative = False
             if owed_segment_opener:
                 owed_segment_opener = False
@@ -1109,6 +1157,11 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                     or crossed_new:
                 owed_alt_head = True
                 crossed_new = True
+            elif psub == "alt-branch":
+                # A plain alt-carried segment branch owes the
+                # alternative head above it.
+                owed_alt_head = True
+                crossed_provisional = True
         elif pcat == "plain-alt-branch":
             # A plain alt-carried branch parent (`first | match g
             # with | _ =>`) is new under a bullet or wrapper lead, or
@@ -1132,13 +1185,22 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 owed_outer_source = None
                 crossed_outer = True
         elif pcat == "plain-match-opener":
-            # A plain match opener discharges only the opener owed
-            # by the `apply?` branch line itself; under a
-            # branch-carrying line it stays with the alt-segment
-            # sibling walk.
-            if owed_outer_opener and owed_outer_source == "apply":
+            # A plain match opener discharges the opener owed by
+            # the `apply?` branch line itself, and the opener a
+            # branch-carrying line at the inner branch's own indent
+            # owes it; a case-led opener discharging a
+            # branch-carrying line is new. A branch-carrying line
+            # above a deeper inner branch under a plain opener
+            # stays with the alt-segment sibling walk.
+            if owed_outer_opener and (
+                    owed_outer_source == "apply"
+                    or (owed_outer_source == "branch" and (
+                        owed_outer_equal or pinfo["case"]))):
+                if owed_outer_source == "branch" and pinfo["case"]:
+                    crossed_new = True
                 owed_outer_opener = False
                 owed_outer_source = None
+                owed_outer_equal = False
                 crossed_outer = True
         elif pcat == "seq-branch-parent":
             crossed_seq_branch_parent = True
@@ -1168,6 +1230,7 @@ def _apply_tactic_position(code: str, start: int) -> bool:
             # walk already crosses it.
             owed_outer_opener = True
             owed_outer_source = "branch"
+            owed_outer_equal = parent_indent == indent
             if parent_indent < indent:
                 crossed_new = True
         elif pcat == "outer-opener":
@@ -1182,6 +1245,8 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                 crossed_outer = True
             if pinfo["bullet"] or pinfo["wrapper"]:
                 crossed_new = True
+            if psub == "alt-opener":
+                crossed_plain_opener = True
         if alternative:
             for match in _TACTIC_START_RE.finditer(line):
                 rest = line[match.end():].strip()
@@ -1200,7 +1265,7 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                         or (crossed_chain_opener and not owed_alt_head
                             and not rest)
                         or (owed_alt_head
-                            and _TACTIC_ALT_RE.fullmatch(rest))):
+                            and _alt_head_line(rest))):
                     return True
                 if match_branch and crossed_new and not owed_outer_opener \
                         and not owed_alt_head and not rest and (
@@ -1272,6 +1337,11 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                     crossed_seq_branch_parent = True
                 pass
             elif pcat == "plain-alt-opener" and crossed_plain_opener:
+                pass
+            elif pcat == "plain-match-opener" and crossed_outer:
+                pass
+            elif crossed_provisional and body.startswith("|") and \
+                    _plain_tactic_segment(body[1:]):
                 pass
             elif pcat == "outer-opener" and crossed_outer:
                 pass
