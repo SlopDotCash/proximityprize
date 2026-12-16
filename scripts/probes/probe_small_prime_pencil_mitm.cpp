@@ -15,7 +15,7 @@
 #include <fstream>
 #include <string>
 typedef uint64_t u64;
-static bool parseIntArg(const char*s,int&out){ if(!*s)return false; char*e; long v=strtol(s,&e,10); if(*e||v<INT_MIN||v>INT_MAX)return false; out=(int)v; return true; }
+static bool parseIntArg(const char*s,int&out){ if(!*s)return false; for(const char*q=s;*q;q++) if(*q<'0'||*q>'9')return false; char*e; long v=strtol(s,&e,10); if(*e||v<INT_MIN||v>INT_MAX)return false; out=(int)v; return true; }
 static bool parseU64Tok(const std::string&tok,u64&out){ if(tok.empty())return false; u64 x=0; for(char c:tok){ if(c<'0'||c>'9')return false; int d=c-'0'; if(x>(~0ull-(u64)d)/10)return false; x=x*10+(u64)d; } out=x; return true; }
 static int fail(const char*msg){ fprintf(stderr,"error: %s\n",msg); return 1; }
 static int N,Mdeg,DS; static u64 MOD; static u64 ell[64][64];
@@ -54,7 +54,7 @@ struct W{ int R[64],b[64],nr; u64 d[16][64]; u64 tot[16]; uint32_t par[64]; uint
 };
 int main(int argc,char**argv){
   if(argc!=4)return fail("usage: probe_small_prime_pencil_mitm TABLE DEGREE THREADS");
-  int nth; if(!parseIntArg(argv[2],Mdeg)||!parseIntArg(argv[3],nth))return fail("arguments must be integers");
+  int nth; if(!parseIntArg(argv[2],Mdeg)||!parseIntArg(argv[3],nth))return fail("usage: probe_small_prime_pencil_mitm TABLE DEGREE THREADS (plain decimal digits only)");
   // check() enumerates on coordinate 1 and d has 16 rows, so a degree outside
   // 2..16 reads uninitialized d[1] or writes past d.
   if(Mdeg<2||Mdeg>16)return fail("degree must be between 2 and 16");
