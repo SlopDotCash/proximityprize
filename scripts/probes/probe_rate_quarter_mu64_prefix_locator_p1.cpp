@@ -337,6 +337,12 @@ int main(int argc, char** argv) {
     return 2;
   }
   if (argc == 2) {
+    for (const char* s = argv[1]; *s != '\0'; ++s) {
+      if (*s < '0' || *s > '9') {
+        std::cerr << "usage: mu64_prefix_p1 [workers]  (1 <= workers <= 1024)\n";
+        return 2;
+      }
+    }
     char* end = nullptr;
     const long parsed = std::strtol(argv[1], &end, 10);
     if (end == argv[1] || *end != '\0' || parsed < 1 || parsed > 1024) {
