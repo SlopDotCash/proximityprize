@@ -149,6 +149,13 @@ class ScopeTests(unittest.TestCase):
             run("rm", "-q", "tmp.lean")
             self.assertEqual(SCOPE.deleted_paths("origin/main"), ["gone.lean", "old.lean"])
 
+    def test_deleted_path_restored_as_dangling_symlink_is_not_deleted(self) -> None:
+        with repository({"old.lean": "o\n", "gone.lean": "g\n"}):
+            run("rm", "-q", "old.lean", "gone.lean")
+            commit()
+            Path("old.lean").symlink_to("missing-target.lean")
+            self.assertEqual(SCOPE.deleted_paths("origin/main"), ["gone.lean"])
+
     def test_generated_drift_and_its_restoration(self) -> None:
         with repository({"docs/kb/_generated/refs.json": "{}\n"}):
             write("docs/kb/_generated/refs.json", '{"a": 1}\n')
