@@ -43,6 +43,8 @@ def main():
     # were silently dropped.
     if not 2 <= len(sys.argv) <= 3:
         sys.exit("usage: brute_n8.py q [smooth|SEED]")
+    if not (sys.argv[1].isascii() and sys.argv[1].isdigit()):
+        sys.exit("usage: brute_n8.py q [smooth|SEED]")
     try:
         q = int(sys.argv[1])
     except ValueError:
