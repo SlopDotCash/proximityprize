@@ -48,6 +48,8 @@ INTREE = [338952192, 581959680, 743964672, 850657280]  # SecondOrderAllWidthList
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         sys.exit("usage: verify_order2_profiles.py")
+    if not __debug__:
+        sys.exit("Run with assertions enabled")
     print("command: python3 verify_order2_profiles.py")
     for (k, A, m, W), old in zip(PROFILES, INTREE):
         D = k - 1
