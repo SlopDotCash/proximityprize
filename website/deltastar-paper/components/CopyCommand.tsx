@@ -9,10 +9,23 @@ import { useEffect, useRef, useState } from "react";
 export function CopyCommand({ command }: { command: string }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+  // The clipboard answer can arrive after this block has left the page
+  // (a slow permission prompt, then a navigation): flashing then would
+  // set state on an unmounted component and arm a timer nobody clears,
+  // and the fallback would append its textarea to a page this block is
+  // no longer on. Only a mounted block answers a copy.
+  const mounted = useRef(true);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      window.clearTimeout(timer.current);
+    };
+  }, []);
 
   function flash() {
+    if (!mounted.current) return;
     setCopied(true);
     // The latest copy owns the feedback window: without cancelling the
     // previous timer, a second copy inside 1.5s is cut short when the
@@ -22,6 +35,7 @@ export function CopyCommand({ command }: { command: string }) {
   }
 
   function fallback() {
+    if (!mounted.current) return;
     const ta = document.createElement("textarea");
     try {
       ta.value = command;
