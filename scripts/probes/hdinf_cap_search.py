@@ -451,15 +451,22 @@ def trend(rate_denom, nexp=18, rounds=150, ms=TREND_GRID, ds=(1, 2, 3, 4, 5)):
             for d in ds), flush=True)
 
 
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("cmd", choices=["selftest", "scan", "trend"])
-    ap.add_argument("--rate", type=int)
-    ap.add_argument("--d", type=int)
-    ap.add_argument("--m", type=int)
-    ap.add_argument("--nexp", type=int)
-    ap.add_argument("--rounds", type=int)
-    ap.add_argument("--seed", type=int)
+    ap.add_argument("--rate", type=_plain_int)
+    ap.add_argument("--d", type=_plain_int)
+    ap.add_argument("--m", type=_plain_int)
+    ap.add_argument("--nexp", type=_plain_int)
+    ap.add_argument("--rounds", type=_plain_int)
+    ap.add_argument("--seed", type=_plain_int)
     args = ap.parse_args(argv)
     if args.cmd == "selftest" and any(
             x is not None for x in (args.rate, args.d, args.m, args.nexp,
