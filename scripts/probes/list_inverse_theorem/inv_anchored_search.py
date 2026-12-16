@@ -11,6 +11,8 @@ try:
     n, k, r, restarts, seed = map(int, sys.argv[1:6])
 except ValueError:
     sys.exit("usage: inv_anchored_search.py n k r restarts seed")
+if n < 2 or not 1 <= k < n or r < 1 or k + r > n or restarts < 1:
+    sys.exit("usage: inv_anchored_search.py n k r restarts seed")
 C = Census(n, k); P = C.p; t = k + r
 rng = random.Random(seed)
 # product centres for every product value; keep the class-maximising one(s)
