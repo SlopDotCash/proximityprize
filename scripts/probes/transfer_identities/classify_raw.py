@@ -6,6 +6,8 @@ from collections import Counter
 from pencil_lib import read_fibre_census, mask_to_set, char0_pencil, antipodal, same_parity
 if len(sys.argv) != 5:
     sys.exit("usage: classify_raw.py N d p rawfile")
+if not all(x.isascii() and x.isdigit() for x in sys.argv[1:4]):
+    sys.exit("usage: classify_raw.py N d p rawfile")
 try:
     N, d, p = map(int, sys.argv[1:4])
 except ValueError:
