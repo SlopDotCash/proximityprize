@@ -13,7 +13,16 @@ import json, random
 from common import *
 from invariants import nu_plus, theta_elt
 n = 16; cyc = Cyc(n)
-char0 = {int(d): [tuple(tuple(S) for S in tr) for tr in v] for d, v in json.load(open("char0_pencils16.json")).items()}
+import sys as _sys
+try:
+    with open("char0_pencils16.json", encoding="utf-8") as _source:
+        _raw = json.load(_source)
+except (OSError, ValueError) as _error:
+    _sys.exit(f"usage: verify_lemmas.py (run from the directory containing char0_pencils16.json: {_error})")
+if not isinstance(_raw, dict) or not _raw or any(
+        not isinstance(_v, list) or not _v for _v in _raw.values()):
+    _sys.exit("usage: verify_lemmas.py (char0_pencils16.json must map each d to a non-empty list)")
+char0 = {int(d): [tuple(tuple(S) for S in tr) for tr in v] for d, v in _raw.items()}
 # ---- Lemma 1 and 2 on all characteristic-0 pencils of mu_16
 for d, L in char0.items():
     cnt = {'I': 0, 'II': 0}
