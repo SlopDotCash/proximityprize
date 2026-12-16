@@ -87,6 +87,12 @@ def _string(value: Any, field: str, *, optional: bool = False) -> str | None:
     # and a padded value (" push") is a spelling no writer produces.
     if not isinstance(value, str) or not value or value != value.strip():
         raise MetadataError(f"{field} must be a non-empty string")
+    # A lone surrogate (JSON "\ud800") survives json.loads/dumps but is not
+    # UTF-8 text: the timing report prints these fields, so accepting one
+    # here defers a UnicodeEncodeError crash to the report instead of the
+    # designed MetadataError attribution note for a bad artifact.
+    if any(0xD800 <= ord(char) <= 0xDFFF for char in value):
+        raise MetadataError(f"{field} must be valid UTF-8 text")
     return value
 
 
