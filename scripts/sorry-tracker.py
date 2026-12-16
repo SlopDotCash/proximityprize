@@ -645,7 +645,6 @@ def process_sorries(sorries: list[dict], repo_name: str, reference_context: str,
 # --- Main Logic ---
 
 def main():
-    check_dependencies()
     parser = argparse.ArgumentParser(
         description="Find new 'sorry' statements in a git diff and create GitHub issues."
     )
@@ -682,6 +681,12 @@ def main():
     )
     args = parser.parse_args()
 
+    # Runtime dependencies are only needed once the arguments are
+    # known to be well-formed: checking for `gh` first made
+    # `--help` (and every argparse usage error) fail with the
+    # missing-`gh` message on machines without the GitHub CLI.
+    check_dependencies()
+
     repo_root = os.getcwd()
     
     repo_name = run_command(["gh", "repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"])
@@ -693,7 +698,14 @@ def main():
     print(f"🔎 Scanning for new 'sorry' statements in '{args.diff_file}'...")
     print("----------------------------------------------------")
 
-    sorries_to_process = find_sorries_in_diff(args.diff_file, repo_root, args.web_search)
+    try:
+        sorries_to_process = find_sorries_in_diff(args.diff_file, repo_root, args.web_search)
+    except OSError as e:
+        # A mistyped or stale --diff-file path is an operator error,
+        # not a crash: report it the way the other startup failures
+        # in this script are reported instead of a traceback.
+        print(f"❌ Error: cannot read diff file '{args.diff_file}': {e}", file=sys.stderr)
+        sys.exit(1)
 
     if not sorries_to_process:
         print("✅ No new 'sorry' statements found in the diff.")
