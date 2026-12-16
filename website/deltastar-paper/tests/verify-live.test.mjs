@@ -92,3 +92,36 @@ test('a complete manifest verifies the served HTML and onboarding files', async 
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, /Verified production HTML and onboarding files/);
 });
+
+test('a redirect to a different origin cannot verify production', async (t) => {
+  // The other origin serves byte-identical copies, so only the final-URL
+  // origin check can tell this apart from production serving the deploy.
+  const other = createServer((request, response) => {
+    const path = new URL(request.url, 'http://127.0.0.1').pathname;
+    const name = path === '/' ? 'index.html' : path.slice(1);
+    if (!(name in CONTENTS)) {
+      response.writeHead(404).end();
+      return;
+    }
+    response.writeHead(200, { 'content-type': 'text/plain' }).end(CONTENTS[name]);
+  });
+  await new Promise((resolve) => other.listen(0, '127.0.0.1', resolve));
+  t.after(() => other.close());
+  const redirecting = createServer((request, response) => {
+    response.writeHead(302, {
+      location: `http://127.0.0.1:${other.address().port}${request.url}`,
+    }).end();
+  });
+  await new Promise((resolve) => redirecting.listen(0, '127.0.0.1', resolve));
+  t.after(() => redirecting.close());
+  const files = Object.fromEntries(
+    Object.entries(CONTENTS).map(([name, value]) => [name, hash(value)]),
+  );
+  const result = await run(
+    fixture(t, manifest(files)),
+    `http://127.0.0.1:${redirecting.address().port}`,
+  );
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stdout, /Verified production/);
+  assert.match(result.stderr, /different origin/);
+});
