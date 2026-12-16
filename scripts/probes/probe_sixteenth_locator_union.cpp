@@ -438,9 +438,12 @@ int main(int argc, char **argv) try {
             "or census {--product-scores|--signed-scores} POOL ORDER DEGREE SPARE CAP1 "
             "CAP2 ROUNDS WORKERS or census --gain-five-cap POOL ORDER DEGREE SPARE SITES WORKERS");
     auto param = [](const char *arg) {
+        bool plain = arg[0] != '\0';
+        for (const char *q = arg; *q; ++q) plain = plain && *q >= '0' && *q <= '9';
+        require(plain, "usage: census integer arguments read plain decimal digits only");
         std::size_t n = 0;
         const auto value = std::stoul(arg, &n);
-        require(arg[0] != '-' && arg[n] == '\0' && value <= std::numeric_limits<unsigned>::max(),
+        require(arg[n] == '\0' && value <= std::numeric_limits<unsigned>::max(),
                 "invalid unsigned argument");
         return static_cast<unsigned>(value);
     };
