@@ -10,6 +10,14 @@ from itertools import combinations
 from math import gcd
 from multiprocessing import Pool
 
+def _plain_int(value: str) -> int:
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 def canonical_spectrum(exponents, grid):
     from probe_quarter_monomial_mu64 import PAIRINGS
     pairs = [(exponents[i]+exponents[j], exponents[k]+exponents[l])
@@ -108,8 +116,8 @@ def check_grid(grid, jobs):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--jobs", type=int, default=1)
-    parser.add_argument("--grid", type=int, choices=(128, 256))
+    parser.add_argument("--jobs", type=_plain_int, default=1)
+    parser.add_argument("--grid", type=_plain_int, choices=(128, 256))
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
