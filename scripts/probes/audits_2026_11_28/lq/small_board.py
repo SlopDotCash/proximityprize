@@ -3,6 +3,9 @@ import sys as _sys
 
 if len(_sys.argv) < 2 or (__name__ == "__main__" and len(_sys.argv) > 2):
     _sys.exit("usage: small_board.py PROBE_DIR")
+import os as _os
+if __name__ == "__main__" and not _os.path.isfile(_os.path.join(_sys.argv[1], "probe_rotated_locator_union.py")):
+    _sys.exit("usage: small_board.py PROBE_DIR (directory must contain probe_rotated_locator_union.py)")
 
 # Driver: run only the repository's own small-board validation of the C++ pair counter.
 import sys
