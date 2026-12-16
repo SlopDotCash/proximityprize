@@ -19,6 +19,8 @@ if sol:
     args = args[1:]
 if len(args) < 4:
     sys.exit("usage: galois_stab_census.py [--sol] N d p file [file ...]")
+if not all(x.isascii() and x.isdigit() for x in args[:3]):
+    sys.exit("usage: galois_stab_census.py [--sol] N d p file [file ...]")
 try:
     N, d, p = map(int, args[:3])
 except ValueError:
