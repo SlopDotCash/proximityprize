@@ -12,11 +12,10 @@ bars carried another match level, and a same-line sequenced branch
 prefix discharged only after crossing a further parent.
 
 Term references stay exempt: an alternative opening with
-`exact`/`refine` elaborates a term, an alternative chain mixing a
-match alternative after plain ones stays with the shapes this walk
-refuses, and a plain pending parent with no branch structure
-(`| _ => simp;`) stays with the continuation shapes this walk
-refuses.
+`exact`/`refine` elaborates a term, and a plain pending parent with
+no branch structure (`| _ => simp;`) stays with the continuation
+shapes this walk refuses. An alternative chain mixing a match
+alternative after plain ones is covered by the mixed-alt shapes.
 """
 from pathlib import Path
 import sys
@@ -78,7 +77,6 @@ class PlainAltPendingTest(unittest.TestCase):
             'exact paren alternative': 'theorem t : True := by\n  first\n  | first | match g with | _ => first | exact (simp;\n    apply?',
             'exact paren plain alt': 'theorem t : True := by\n  first\n  | first | match g with | _ => exact (first | simp;\n    apply?',
             'exact sequenced alternative': 'theorem t : True := by\n  first\n  | first | match g with | _ => first | simp; exact foo;\n    apply?',
-            'mixed match alternative': 'theorem t : True := by\n  first\n  | first | match g with | _ => first | simp | match h with | _ => omega;\n    apply?',
             'let alternative': 'theorem t : True := by\n  first\n  | first | match g with | _ => first | let x := 1;\n    apply?',
             'plain pending no branch': 'theorem t : True := by\n  match g with\n  | _ => simp;\n    apply?',
             'single alternative pending': 'theorem t : True := by\n  first\n  | simp;\n    apply?',
