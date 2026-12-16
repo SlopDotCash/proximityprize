@@ -15,6 +15,14 @@ import math
 from probe_r305_complete_census import build_n3
 
 
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 def validate_field(n: int, p: int) -> None:
     """Check the dyadic prime-field hypotheses before allocating census data."""
     if n <= 1 or n & (n - 1):
@@ -39,9 +47,9 @@ def evaluate(row, powers, p):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--n", type=int, required=True)
-    ap.add_argument("--p", type=int, required=True)
-    ap.add_argument("--top", type=int, default=20)
+    ap.add_argument("--n", type=_plain_int, required=True)
+    ap.add_argument("--p", type=_plain_int, required=True)
+    ap.add_argument("--top", type=_plain_int, default=20)
     args = ap.parse_args()
     if args.top < 1:
         ap.error("--top must be positive")
