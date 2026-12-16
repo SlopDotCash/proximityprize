@@ -16,6 +16,8 @@ Prints the five best (A, m, W, v) and the error counts.
 import sys
 import time
 from fractions import Fraction as Fr
+if __name__ == "__main__" and len(sys.argv) == 8 and not all(x.isascii() and x.isdigit() for x in [sys.argv[1]] + sys.argv[4:8]):
+    sys.exit("usage: order3_tiered_search.py RATE BUDGET MODE MLO MHI WLO WHI")
 from fo4core import n, BUDGETS, tsub, Prefix, block_rows, dsip
 
 
