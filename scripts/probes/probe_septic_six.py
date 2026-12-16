@@ -109,8 +109,11 @@ def solver_check():
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--smt", action="store_true", help="check integer contradictions with Z3")
+    parser.add_argument("--smt", action="count", help="check integer contradictions with Z3")
     args = parser.parse_args()
+    if args.smt and args.smt > 1:
+        parser.error("--smt may be given at most once")
+    args.smt = bool(args.smt)
     if not __debug__:
         raise SystemExit("Use Python without -O")
     check()
