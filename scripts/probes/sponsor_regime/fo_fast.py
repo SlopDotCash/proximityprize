@@ -10,6 +10,14 @@ import sys as _sys
 
 if __name__ == "__main__" and (len(_sys.argv) != 4):
     _sys.exit("usage: fo_fast.py MODE CMAX MS")
+if __name__ == "__main__":
+    try:
+        _cmax = int(_sys.argv[2])
+        _ms = [int(x) for x in _sys.argv[3].split(",")]
+    except ValueError:
+        _sys.exit("usage: fo_fast.py MODE CMAX MS")
+    if _sys.argv[1] != "list" or _cmax < 0 or not _ms or any(_m < 1 for _m in _ms) or len(set(_ms)) != len(_ms):
+        _sys.exit("usage: fo_fast.py MODE CMAX MS")
 
 import sys
 import numpy as np
