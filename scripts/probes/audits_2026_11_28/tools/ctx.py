@@ -10,6 +10,8 @@ try:
     pat = re.compile(sys.argv[1])
 except re.error:
     _sys.exit("usage: ctx.py PATTERN WIDTH [FILE...]")
+if not all(x.isascii() and x.isdigit() for x in sys.argv[2:2+1]):
+    _sys.exit("usage: ctx.py PATTERN WIDTH [FILE...]")
 try:
     w = int(sys.argv[2])
 except ValueError:
