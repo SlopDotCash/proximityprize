@@ -8,6 +8,8 @@ Usage: order2_search.py RATE BUDGET MODE M1,M2,... [WFRAC_LO WFRAC_HI]
 import sys
 if __name__ == "__main__" and len(sys.argv) not in (5, 6, 7):
     sys.exit("usage: order2_search.py RATE BUDGET MODE M1,M2,... [WFRAC_LO WFRAC_HI]")
+if __name__ == "__main__" and not all(x.isascii() and x.isdigit() for x in [sys.argv[1]] + sys.argv[4].split(",")):
+    sys.exit("usage: order2_search.py RATE BUDGET MODE M1,M2,... [WFRAC_LO WFRAC_HI]")
 import time
 from fractions import Fraction as Fr
 from fo4core import n, BUDGETS, tsub, Prefix, block_rows, dsip, common, tiered
