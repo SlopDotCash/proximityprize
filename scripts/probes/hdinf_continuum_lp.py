@@ -287,11 +287,17 @@ def sweep(rho, ds_list, hs=(0.02, 0.01, 0.005), jmax=None):
     return out
 
 
+def _plain_int(value):
+    if not (value.isascii() and value.isdigit()):
+        raise ValueError("integer options read plain decimal digits only")
+    return int(value)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("cmd", choices=["validate", "solve", "sweep"])
     ap.add_argument("--rho", type=float, default=None)
-    ap.add_argument("--d", type=int, default=None)
+    ap.add_argument("--d", type=_plain_int, default=None)
     ap.add_argument("--ds", type=str, default=None)
     ap.add_argument("--jmax", type=float, default=None)
     ap.add_argument("--hs", type=str, default=None)
@@ -317,7 +323,7 @@ if __name__ == "__main__":
         args.hs = "0.02,0.01,0.005"
     try:
         hs = tuple(float(x) for x in args.hs.split(","))
-        ds = [int(x) for x in args.ds.split(",")]
+        ds = [_plain_int(x) for x in args.ds.split(",")]
     except ValueError:
         ap.error("--ds and --hs must be comma-separated numbers")
     if not 0 < args.rho < 1:
