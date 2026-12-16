@@ -8,7 +8,7 @@ a primality test. See docs/research/proximity-gap/six-hit-census.md.
 """
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
-from argparse import ArgumentParser
+from argparse import ArgumentParser, ArgumentTypeError
 from fractions import Fraction
 from math import comb
 
@@ -52,10 +52,18 @@ def verify():
     return 4 * 12872
 
 
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 def main():
     parser = ArgumentParser(description=__doc__, allow_abbrev=False)
     choice = parser.add_mutually_exclusive_group(required=True)
-    choice.add_argument("--budget", type=int, help="nonnegative list budget below the field size")
+    choice.add_argument("--budget", type=_plain_int, help="nonnegative list budget below the field size")
     choice.add_argument("--self-test", action="store_true", help="check every transition")
     args = parser.parse_args()
     if args.self_test:
