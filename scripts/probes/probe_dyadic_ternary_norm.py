@@ -5,6 +5,14 @@ import argparse
 from math import log
 
 
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 def exact_norm(n, exponent):
     """Norm of 1+zeta+zeta^exponent, where zeta has dyadic order n."""
     from flint import fmpz_poly  # deferred so argument errors need no flint
@@ -48,7 +56,7 @@ def check(n):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--max-exponent", type=int, default=10)
+    parser.add_argument("--max-exponent", type=_plain_int, default=10)
     args = parser.parse_args()
     if args.max_exponent < 2:
         parser.error("--max-exponent must be at least 2")
