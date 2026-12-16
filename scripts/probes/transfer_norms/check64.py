@@ -10,9 +10,20 @@ import sys
 from common import *
 from invariants import invariants, is_pencil_p
 n = 64; cyc = Cyc(n)
-fn, p = sys.argv[1], int(sys.argv[2])
+fn = sys.argv[1]
+try:
+    p = int(sys.argv[2])
+except ValueError:
+    sys.exit("usage: check64.py FN P")
+if (p - 1) % 64 or not is_probable_prime(p):
+    sys.exit("usage: check64.py FN P")
 seen = set()
-for line in open(fn):
+try:
+    with open(fn) as source:
+        lines = source.readlines()
+except OSError as error:
+    sys.exit(f"cannot read {fn}: {error}")
+for line in lines:
     if not line.startswith("SOL"): continue
     ms = [int(x, 16) for x in line.split()[1:4]]
     tr = tuple(tuple(e for e in range(n) if m >> e & 1) for m in ms)
@@ -33,3 +44,5 @@ for line in open(fn):
     inv = invariants(p, n, g0, A, B, C, cyc, want_T=True)
     print(f"p={p} d={len(A)} sizes={[len(A),len(B),len(C)]} e0={inv['e0']} einf={inv['einf']} case={inv['case']} "
           f"J(nu)={inv['J_nu']} vp(N(nu))={inv['vp_N_nu']} T={inv['T']} lam_cyc={inv['lam_cyclotomic']} char0_nu0={inv['nu_zero_char0']}")
+if not seen:
+    sys.exit(f"no SOL records in {fn}: nothing to check")
