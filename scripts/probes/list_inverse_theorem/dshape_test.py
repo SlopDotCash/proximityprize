@@ -8,6 +8,13 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: dshape_test.py")
+    try:
+        with open('k2_t5_L6_p62.out', encoding="utf-8") as _source:
+            _rows = [_line for _line in _source if _line.startswith('FEAS')]
+    except OSError as _error:
+        _sys.exit(f"usage: dshape_test.py (run from the directory containing k2_t5_L6_p62.out: {_error})")
+    if not _rows:
+        _sys.exit("usage: dshape_test.py (k2_t5_L6_p62.out contains no FEAS census rows)")
 
 import sys
 sys.path.insert(0, '/tmp/claude-1000/-home-shaw-Work-proximityprize/9f99de5c-9ef9-41ce-a1ab-8576d47d5ad2/scratchpad/research')
