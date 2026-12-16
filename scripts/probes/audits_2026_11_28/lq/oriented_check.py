@@ -3,6 +3,9 @@ import sys as _sys
 
 if len(_sys.argv) < 2 or (__name__ == "__main__" and len(_sys.argv) > 2):
     _sys.exit("usage: oriented_check.py PROBE_DIR")
+import os as _os
+if __name__ == "__main__" and not all(_os.path.isfile(_os.path.join(_sys.argv[1], _module)) for _module in ("probe_oriented_fiber_lists.py", "probe_reciprocal_fiber_lists.py")):
+    _sys.exit("usage: oriented_check.py PROBE_DIR (directory must contain probe_oriented_fiber_lists.py and probe_reciprocal_fiber_lists.py)")
 
 # Independent brute-force validation of the repository's oriented_counter with the production
 # omitted set (reserved relative exponents 0,16,32,48) at quotient order 64, small subset sizes.
