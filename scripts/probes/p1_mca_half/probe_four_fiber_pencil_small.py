@@ -19,6 +19,8 @@ import itertools, sys
 N, H, K = 16, 4, 8
 if len(sys.argv) > 2:
     sys.exit("usage: probe_four_fiber_pencil_small.py [PMAX]")
+if len(sys.argv) > 1 and not (sys.argv[1].isascii() and sys.argv[1].isdigit()):
+    sys.exit("usage: probe_four_fiber_pencil_small.py [PMAX]")
 try:
     PMAX = int(sys.argv[1]) if len(sys.argv) > 1 else 3000
 except ValueError:
