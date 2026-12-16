@@ -5,7 +5,9 @@ the nav into every page anyway, because the entry point only checked
 that at least one argument was present. It is the writer-script twin of
 the stray-argv guards already applied to the other scripts.
 """
+import shutil
 import subprocess
+import tempfile
 import sys
 import tempfile
 import unittest
@@ -49,3 +51,18 @@ class InjectNavArgumentTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class InjectNavEmptyTargetTests(unittest.TestCase):
+    def test_empty_target_refused_and_cwd_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            docs = Path(tmp, "docs")
+            docs.mkdir()
+            page = docs / "index.html"
+            page.write_text(PAGE, encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), ""],
+                capture_output=True, text=True, cwd=tmp, timeout=60,
+            )
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertEqual(page.read_text(encoding="utf-8"), PAGE)
