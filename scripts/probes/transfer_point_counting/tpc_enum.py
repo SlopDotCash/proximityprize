@@ -62,6 +62,8 @@ def canon(fibres, N):
 def main():
     if len(sys.argv) != 5:
         sys.exit("usage: tpc_enum.py N d p out.jsonl")
+    if not all(x.isascii() and x.isdigit() for x in sys.argv[1:4]):
+        sys.exit("usage: tpc_enum.py N d p out.jsonl")
     try:
         N, d, p = map(int, sys.argv[1:4])
     except ValueError:
