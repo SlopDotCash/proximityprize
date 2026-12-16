@@ -166,7 +166,9 @@ int main(int argc, char **argv) {
     bool detail = argc == 2 && string(argv[1]) == "--detail";
     int m, W, v, c;
     if ((argc != 1 && !detail) || !(cin >> m >> W >> v >> c) || m < 1 || m > 100000 || W < 1 ||
-        W > 10600 || v < 0 || v > 100000 || c < 0 || c > W)
+        W > 10600 || v < 0 || v > 100000 || c < 0 || c > W) {
+        cerr << "usage: monge_planes [--detail] with stdin 'm W v c' (1 <= m <= 100000, 1 <= W <= 10600, 0 <= v <= 100000, 0 <= c <= W)\n";
         return 2;
+    }
     Board(m, W, v, c, detail).run();
 }
