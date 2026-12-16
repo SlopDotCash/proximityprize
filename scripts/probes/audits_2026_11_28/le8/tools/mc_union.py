@@ -5,8 +5,14 @@ from a 7-node top / 8-block decomposition). Independent of the repository's C++ 
 
 import sys as _sys
 
-if __name__ == "__main__" and (len(_sys.argv) != 3):
-    _sys.exit("usage: mc_union.py WHICH NS")
+if __name__ == "__main__":
+    if len(_sys.argv) != 3 or _sys.argv[1] not in ("P1", "P2"):
+        _sys.exit("usage: mc_union.py WHICH NS")
+    try:
+        if int(_sys.argv[2]) < 1:
+            raise ValueError
+    except ValueError:
+        _sys.exit("usage: mc_union.py WHICH NS")
 
 import sys, time
 import numpy as np
