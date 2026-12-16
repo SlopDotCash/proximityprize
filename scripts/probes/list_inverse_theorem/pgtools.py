@@ -13,6 +13,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: pgtools.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 from itertools import combinations
 import random
