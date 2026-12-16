@@ -20,6 +20,14 @@ def main():
         T0 = int(sys.argv[3]) if len(sys.argv) > 3 else 5   # agreement used to build the base centre
     except ValueError:
         sys.exit("usage: extend_k2.py file t [t0]")
+    if not 1 <= T <= S or not 1 <= T0 <= S:
+        sys.exit("usage: extend_k2.py file t [t0]")
+    try:
+        with open(fn, encoding="utf-8") as _source:
+            if not any(line.startswith("FEAS") for line in _source):
+                sys.exit("usage: extend_k2.py file t [t0] (file contains no FEAS configurations)")
+    except OSError as _error:
+        sys.exit(f"usage: extend_k2.py file t [t0] (cannot read {fn}: {_error})")
     F = Fld(P62, S); p = F.p
     best = 0; bestinfo = None; hist = Counter()
     for line in open(fn):
