@@ -477,31 +477,32 @@ def _plain_tactic_segment(segment: str) -> bool:
     return "|" not in stripped
 
 
-def _alt_carried_match_kind(segment: str) -> str | None:
-    """Kind of an alt-carried match chain: `first | match g with | _ =>`.
+def _alt_carried_walk(segment: str) -> tuple[bool, str | None]:
+    """Walk an alt-carried match chain: `first | match g with | _ =>`.
 
-    Returns "branch" when the chain ends at a branch `=>` with an empty
-    body, "opener" when it ends at a match-family opener whose branches
-    follow, else None. A branch body opening with `exact`/`refine` puts
-    the following text in term position, so the chain is refused there.
-    Multi-pattern branches (`| .some x | .none =>`) keep the pattern open
-    across bars until the branch arrow.
+    Returns (True, last_body) when the segment is an alt-carried chain,
+    where last_body is the final branch body (None when the chain is a
+    bare opener whose branches follow), and (False, None) when it is
+    not. A branch body opening with `exact`/`refine` puts the following
+    text in term position, so the chain is refused there. Multi-pattern
+    branches (`| .some x | .none =>`) keep the pattern open across bars
+    until the branch arrow.
     """
     rest = _alt_seg_strip_leads(segment.strip())
     head = _TACTIC_ALT_RE.match(rest)
     if not head:
-        return None
+        return False, None
     rest = rest[head.end():].lstrip()
     if not rest.startswith("|"):
-        return None
+        return False, None
     inner = _alt_seg_strip_leads(rest[1:].lstrip())
     if not _TACTIC_MATCH_RE.match(inner):
-        return None
+        return False, None
     segments = inner.split("|")
     if not _TACTIC_MATCH_RE.fullmatch(_alt_seg_strip_leads(segments[0].strip())):
-        return None
+        return False, None
     if len(segments) == 1:
-        return "opener"
+        return True, None
     in_pattern = True
     last_body: str | None = None
     for index, seg in enumerate(segments[1:], start=1):
@@ -510,59 +511,45 @@ def _alt_carried_match_kind(segment: str) -> str | None:
         if arrow < 0:
             if in_pattern and not last and seg.strip():
                 continue
-            return None
+            return False, None
         body = _alt_seg_strip_leads(seg[arrow + 2:].strip())
         if re.match(r"(?:exact|refine)\b", body):
-            return None
+            return False, None
         last_body = body
         in_pattern = bool(_TACTIC_MATCH_RE.fullmatch(body))
     if last_body is None:
+        return False, None
+    return True, last_body
+
+
+def _alt_carried_match_kind(segment: str) -> str | None:
+    """Kind of an alt-carried match chain: `first | match g with | _ =>`.
+
+    Returns "branch" when the chain ends at a branch `=>` with an empty
+    body, "opener" when it ends at a match-family opener whose branches
+    follow, else None.
+    """
+    is_chain, last_body = _alt_carried_walk(segment)
+    if not is_chain:
         return None
+    if last_body is None:
+        return "opener"
     if not last_body:
         return "branch"
     if _TACTIC_MATCH_RE.fullmatch(last_body):
         return "opener"
     return None
 
+
 def _alt_carried_branch_open_body(segment: str) -> str | None:
     """Branch body of an alt-carried match that sequences onward.
 
     `first | match g with | _ => simp` opens an alt-carried match whose
     last branch body (`simp`) continues the surrounding tactic sequence.
-    Returns that body when it is a plain tactic segment, else None. A
-    branch body opening with `exact`/`refine` puts the following text in
-    term position, so the chain is refused there.
+    Returns that body when it is a plain tactic segment, else None.
     """
-    rest = _alt_seg_strip_leads(segment.strip())
-    head = _TACTIC_ALT_RE.match(rest)
-    if not head:
-        return None
-    rest = rest[head.end():].lstrip()
-    if not rest.startswith("|"):
-        return None
-    inner = _alt_seg_strip_leads(rest[1:].lstrip())
-    if not _TACTIC_MATCH_RE.match(inner):
-        return None
-    segments = inner.split("|")
-    if not _TACTIC_MATCH_RE.fullmatch(_alt_seg_strip_leads(segments[0].strip())):
-        return None
-    if len(segments) == 1:
-        return None
-    in_pattern = True
-    last_body: str | None = None
-    for index, seg in enumerate(segments[1:], start=1):
-        last = index == len(segments) - 1
-        arrow = _top_level_arrow(seg)
-        if arrow < 0:
-            if in_pattern and not last and seg.strip():
-                continue
-            return None
-        body = _alt_seg_strip_leads(seg[arrow + 2:].strip())
-        if re.match(r"(?:exact|refine)\b", body):
-            return None
-        last_body = body
-        in_pattern = bool(_TACTIC_MATCH_RE.fullmatch(body))
-    if not last_body or not _plain_tactic_segment(last_body):
+    is_chain, last_body = _alt_carried_walk(segment)
+    if not is_chain or not last_body or not _plain_tactic_segment(last_body):
         return None
     return last_body
 
