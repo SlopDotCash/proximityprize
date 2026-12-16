@@ -190,6 +190,9 @@ def main():
         if len(sys.argv) == 2:
             raise SystemExit(
                 "usage: probe_johnson_budget_ladder.py [--search BETA...]")
+        if not all(beta.isascii() and beta.isdigit() for beta in sys.argv[2:]):
+            raise SystemExit(
+                "usage: probe_johnson_budget_ladder.py [--search BETA...]")
         try:
             betas = [int(beta) for beta in sys.argv[2:]]
         except ValueError:
