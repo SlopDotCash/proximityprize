@@ -46,11 +46,16 @@ def _text_field(entry: dict[str, object], field: str) -> str:
 def load_entries(references_json: Path, bib_path: Path) -> dict[str, dict[str, object]]:
     """Load bibliography entries keyed by BibTeX key."""
 
-    if references_json.exists():
+    if references_json.exists() or references_json.is_symlink():
         if not references_json.is_file():
             # A FIFO/device squatting on the generated path would block
             # read_text forever; refuse like a malformed export instead
-            # of hanging (or silently falling back to the .bib).
+            # of hanging (or silently falling back to the .bib). A
+            # dangling symlink reports exists() == False, yet the
+            # generated path is occupied by a broken export, not
+            # absent: falling back to the .bib would scaffold from the
+            # fallback while the broken references.json stays in place
+            # unreported.
             raise ValueError(
                 f"{references_json} is not a regular file; "
                 "regenerate it with sync_from_bib.py")
