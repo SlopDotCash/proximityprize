@@ -158,6 +158,7 @@ static void dfs(int start, int depth, uint64_t A2mask) {
 
 static int parse_ll(const char *arg, long long *value) {
     if (!arg || !*arg) return 0;
+    for (const char *q = arg; *q; q++) if (*q < '0' || *q > '9') return 0;
     char *end = NULL;
     errno = 0;
     long long v = strtoll(arg, &end, 10);
