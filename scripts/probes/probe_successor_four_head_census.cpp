@@ -142,6 +142,7 @@ static void finish(int a, int b, int c, u64 l1, u64 l2) {
 
 static bool parse_ll(const char *arg, long long &value) {
   if (!arg || !*arg) return false;
+  for (const char *q = arg; *q; q++) if (*q < '0' || *q > '9') return false;
   char *end = nullptr;
   errno = 0;
   long long v = std::strtoll(arg, &end, 10);
