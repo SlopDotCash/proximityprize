@@ -4,6 +4,8 @@ Usage: order3_dfree_probe.py RATE BUDGET LAMLIST MLO MHI WLO WHI
 """
 import sys, time
 from fractions import Fraction as Fr
+if len(sys.argv) == 8 and not all(x.isascii() and x.isdigit() for x in [sys.argv[1]] + sys.argv[4:8]):
+    sys.exit("usage: order3_dfree_probe.py RATE BUDGET LAMLIST MLO MHI WLO WHI")
 from fo4core import n, BUDGETS, Prefix, block_rows
 from order3_tiered_search import make_budget
 
