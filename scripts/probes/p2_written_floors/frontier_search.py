@@ -233,14 +233,22 @@ def search(rate, e, p, r1s, u1s, dv1max, r2s, u2s, dv2max, anchored=False, hdiv=
     return best, caps[p], J
 
 
+def _plain_int(value: str) -> int:
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 def parse_range(sp):
     try:
         if ':' in sp:
             a, b = sp.split(':')
-            values = range(int(a), int(b))
+            values = range(_plain_int(a), _plain_int(b))
         else:
-            values = [int(x) for x in sp.split(',')]
-    except ValueError:
+            values = [_plain_int(x) for x in sp.split(',')]
+    except (ValueError, argparse.ArgumentTypeError):
         raise ValueError(f'invalid range {sp!r}: expected comma-separated '
                          'integers or a lo:hi range') from None
     if not values:
@@ -254,18 +262,18 @@ def parse_range(sp):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('rate', type=int)
+    ap.add_argument('rate', type=_plain_int)
     ap.add_argument('e', type=str, help='comma-separated error counts')
     ap.add_argument('p', type=str, help='comma-separated levels, or all')
     ap.add_argument('--anchor', action='store_true')
     ap.add_argument('--r1', default=None)
     ap.add_argument('--u1', default='1')
-    ap.add_argument('--dv1', type=int, default=2)
+    ap.add_argument('--dv1', type=_plain_int, default=2)
     ap.add_argument('--r2', default=None)
     ap.add_argument('--u2', default='0,1,2,3,4')
-    ap.add_argument('--dv2', type=int, default=8)
-    ap.add_argument('--hdiv', type=int, default=256)
-    ap.add_argument('--pmax', type=int, default=6)
+    ap.add_argument('--dv2', type=_plain_int, default=8)
+    ap.add_argument('--hdiv', type=_plain_int, default=256)
+    ap.add_argument('--pmax', type=_plain_int, default=6)
     ap.add_argument('-v', action='store_true')
     a = ap.parse_args()
     if a.rate < 1:
@@ -282,9 +290,9 @@ if __name__ == '__main__':
         for values in explicit:
             if values is not None and 0 in values:
                 ap.error('orders --r1/--r2 must be positive')
-        errors = [int(x) for x in a.e.split(',')]
-        levels = None if a.p == 'all' else [int(x) for x in a.p.split(',')]
-    except ValueError as error:
+        errors = [_plain_int(x) for x in a.e.split(',')]
+        levels = None if a.p == 'all' else [_plain_int(x) for x in a.p.split(',')]
+    except (ValueError, argparse.ArgumentTypeError) as error:
         ap.error(str(error))
     if not errors or any(e < 0 for e in errors):
         ap.error('error counts must be non-negative')
@@ -297,7 +305,7 @@ if __name__ == '__main__':
             ap.error('levels must not repeat an earlier level')
     try:
         windows = [window_geometry(a.rate, e, a.hdiv) for e in errors]
-    except ValueError as error:
+    except (ValueError, argparse.ArgumentTypeError) as error:
         ap.error(str(error))
     for e, (n, d, t, _, _, _) in zip(errors, windows):
         rstar = Fraction(e * d, t * t - n * d)
