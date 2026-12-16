@@ -31,6 +31,16 @@ from collections import defaultdict
 import numpy as np
 
 
+def _plain_int(value: str) -> int:
+    """argparse type: plain decimal spelling only (optional '-', ASCII digits)."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(
+            f"expected plain decimal integer, got {value!r}"
+        )
+    return int(value)
+
+
 def build_n3(n: int) -> tuple[np.ndarray, np.ndarray]:
     m = n // 2
     N3: dict[tuple[int, ...], int] = defaultdict(int)
@@ -265,7 +275,7 @@ def exact_excess(p: int, n: int, keys: np.ndarray, cnts: np.ndarray, e3_char0: i
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--n", type=int, default=32)
+    ap.add_argument("--n", type=_plain_int, default=32)
     args = ap.parse_args()
     n = args.n
     try:
