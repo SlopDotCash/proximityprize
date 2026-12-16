@@ -146,15 +146,25 @@ def antipodal(s, n):
     return all((x + n // 2) % n in s for x in s)
 
 
+
+def _plain_int(value):
+    """argparse type: plain decimal spelling only (optional '-', ASCII digits)."""
+    text = value[1:] if value.startswith("-") else value
+    if not text or not text.isascii() or not text.isdigit():
+        raise argparse.ArgumentTypeError(
+            f"expected plain decimal integer, got {value!r}")
+    return int(value)
+
+
 def main():
     args_parser = argparse.ArgumentParser(description="Verify a complete finite-pencil candidate scan")
     modes = args_parser.add_subparsers(dest="mode", required=True)
     pencil = modes.add_parser("pencil")
-    pencil.add_argument("n", type=int, choices=(8, 16, 32))
-    pencil.add_argument("m", type=int, choices=range(2, 9))
+    pencil.add_argument("n", type=_plain_int, choices=(8, 16, 32))
+    pencil.add_argument("m", type=_plain_int, choices=range(2, 9))
     pencil.add_argument("path")
     cycle = modes.add_parser("cycle")
-    cycle.add_argument("n", type=int, choices=(16, 32))
+    cycle.add_argument("n", type=_plain_int, choices=(16, 32))
     cycle.add_argument("path")
     args = args_parser.parse_args()
     mode, n = args.mode, args.n
