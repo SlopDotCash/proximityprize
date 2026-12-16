@@ -6,10 +6,13 @@
 #include <stdlib.h>
 #include <gmp.h>
 int main(int argc, char **argv){
-  int nu = atoi(argv[1]); int n = 1 << nu;
+  char *end = NULL;
+  long nu_in = argc == 3 ? strtol(argv[1], &end, 10) : 0;
+  if (argc != 3 || end == argv[1] || *end != '\0' || nu_in < 2 || nu_in > 7) { fprintf(stderr, "usage: inv_involution_lemma_gmp nu P_decimal (2 <= nu <= 7)\n"); return 2; }
+  int nu = (int)nu_in; int n = 1 << nu;
   mpz_t P, z, g, t, e, A, B, C, Bp, s1, p1, s2, p2, m1, m2, num, den, x, tmp, tmp2;
   mpz_inits(P, z, g, t, e, A, B, C, Bp, s1, p1, s2, p2, m1, m2, num, den, x, tmp, tmp2, NULL);
-  mpz_set_str(P, argv[2], 10);
+  if (mpz_set_str(P, argv[2], 10) != 0 || mpz_cmp_ui(P, 1) <= 0) { fprintf(stderr, "usage: inv_involution_lemma_gmp nu P_decimal (2 <= nu <= 7, P > 1)\n"); return 2; }
   mpz_sub_ui(e, P, 1); mpz_tdiv_r_ui(t, e, n); if (mpz_sgn(t)) { printf("P != 1 mod n\n"); return 1; }
   mpz_divexact_ui(e, e, n);
   for (unsigned long gg = 2;; gg++) { mpz_set_ui(g, gg); mpz_powm(z, g, e, P); mpz_powm_ui(t, z, n/2, P); if (mpz_cmp_ui(t, 1)) break; }
