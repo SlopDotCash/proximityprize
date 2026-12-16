@@ -2,6 +2,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: check_quarter_witness.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 P=730750818665451459101842416358141509841924915201
 g=192152681249815148642741928588691886362054863855
