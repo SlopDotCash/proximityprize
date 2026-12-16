@@ -982,19 +982,25 @@ def write_witness(n, k, a, p, rng, path, max_pairs=None):
     return res
 
 
+def _plain_int(value):
+    if not (value.isascii() and value.isdigit()):
+        raise ValueError("integer options read plain decimal digits only")
+    return int(value)
+
+
 def main():
     ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("stage", choices=["selftest", "cell", "sweep", "hill", "witness"])
-    ap.add_argument("--n", type=int)
-    ap.add_argument("--k", type=int)
-    ap.add_argument("--a", type=int)
-    ap.add_argument("--p", type=int)
-    ap.add_argument("--pmin", type=int, default=None, help="min octave exponent")
-    ap.add_argument("--pmax", type=int, default=None, help="max octave exponent")
-    ap.add_argument("--per", type=int, default=None, help="primes per octave")
-    ap.add_argument("--max-pairs", type=int, default=None)
-    ap.add_argument("--hill-evals", type=int, default=None)
-    ap.add_argument("--seed", type=int)
+    ap.add_argument("--n", type=_plain_int)
+    ap.add_argument("--k", type=_plain_int)
+    ap.add_argument("--a", type=_plain_int)
+    ap.add_argument("--p", type=_plain_int)
+    ap.add_argument("--pmin", type=_plain_int, default=None, help="min octave exponent")
+    ap.add_argument("--pmax", type=_plain_int, default=None, help="max octave exponent")
+    ap.add_argument("--per", type=_plain_int, default=None, help="primes per octave")
+    ap.add_argument("--max-pairs", type=_plain_int, default=None)
+    ap.add_argument("--hill-evals", type=_plain_int, default=None)
+    ap.add_argument("--seed", type=_plain_int)
     ap.add_argument("--out", type=str, default=None)
     args = ap.parse_args()
     # Refuse bogus or silently-ignored arguments before any stage
