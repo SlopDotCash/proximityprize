@@ -36,6 +36,8 @@ if __name__ == "__main__":
     # in primitive_nth_root.
     if len(sys.argv) < 4:
         sys.exit("usage: check_twist.py n m file1 [file2 ...]")
+    if not all(x.isascii() and x.isdigit() for x in sys.argv[1:3]):
+        sys.exit("usage: check_twist.py n m file1 [file2 ...]")
     try:
         n = int(sys.argv[1]); m = int(sys.argv[2])
     except ValueError:
