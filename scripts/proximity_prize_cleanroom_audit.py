@@ -580,6 +580,12 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
 
     def positive_timeout(value: str) -> int:
+        # int() also accepts underscores ("1_0"), a leading "+", surrounding
+        # whitespace, and non-ASCII digits; only plain decimal digits name
+        # the timeout the command line plainly spells.
+        if not value.isascii() or not value.isdigit():
+            raise argparse.ArgumentTypeError(
+                "timeout must be plain decimal digits")
         timeout = int(value)
         if timeout <= 0:
             raise argparse.ArgumentTypeError("timeout must be positive")
