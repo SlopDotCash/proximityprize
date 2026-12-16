@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("../scripts/verify-export.mjs", import.meta.url));
 
-function fixture(t, { blobPath, blobRef = "abc123", asset = "/_next/static/chunk.js", linkSource, linkAsset, records, omitAsset, extraHtml = "" }) {
+function fixture(t, { blobPath, blobRef = "abc123", asset = "/_next/static/chunk.js", linkSource, linkAsset, linkManifest, records, omitAsset, extraHtml = "" }) {
   const parent = mkdtempSync(join(tmpdir(), "verify-export-"));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
   const root = join(parent, "repo");
@@ -43,7 +43,10 @@ function fixture(t, { blobPath, blobRef = "abc123", asset = "/_next/static/chunk
       `<a href="https://github.com/SlopDotCash/proximityprize/blob/${blobRef}/${blobPath}">source</a>` +
       `${omitAsset ? "" : `<script src="${asset}"></script>`}${extraHtml}</body></html>`,
   );
-  return spawnSync(process.execPath, [join(site, "scripts/verify-export.mjs")], { encoding: "utf8" });
+  if (linkManifest) symlinkSync(join(parent, "outside-secret.txt"), join(site, "out/deployment.json"));
+  const result = spawnSync(process.execPath, [join(site, "scripts/verify-export.mjs")], { encoding: "utf8" });
+  result.outside = readFileSync(join(parent, "outside-secret.txt"), "utf8");
+  return result;
 }
 
 test("verify-export rejects a research source link that escapes the repository", (t) => {
@@ -164,4 +167,13 @@ test("verify-export accepts branch blob links to an existing source", (t) => {
     const result = fixture(t, { blobRef, blobPath: "docs/plain.md" });
     assert.equal(result.status, 0, blobRef + result.stdout + result.stderr);
   }
+});
+
+test("verify-export refuses to write deployment.json through a symlink", (t) => {
+  // writeFileSync follows the link, so a planted deployment.json symlink
+  // overwrote its target outside the export instead of writing a manifest.
+  const result = fixture(t, { blobPath: "docs/plain.md", linkManifest: true });
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stderr, /deployment\.json/);
+  assert.equal(result.outside, "outside the repository\n");
 });
