@@ -22,6 +22,42 @@ def _dot_escape(value: str) -> str:
     )
 
 
+def _components(rest: str) -> list[str] | None:
+    """Split a module id tail into components, or None if it is malformed.
+
+    Every component must be a whole plain name (no whitespace or
+    guillemets) or a whole ``«quoted»`` name. An empty component
+    (``ArkLib.Data.``, ``ArkLib.Data..Foo``) or a later component with a
+    space (``ArkLib.Data.Foo Bar``) is not a module id at all; accepting
+    it counted a phantom module in the category total.
+    """
+    components = []
+    index = 0
+    while index < len(rest):
+        if rest[index] == '«':
+            end = rest.find('»', index)
+            if end == -1 or end == index + 1:
+                return None
+            components.append(rest[index:end + 1])
+            index = end + 1
+        else:
+            end = rest.find('.', index)
+            if end == -1:
+                end = len(rest)
+            component = rest[index:end]
+            if not component or any(c.isspace() or c in '«»' for c in component):
+                return None
+            components.append(component)
+            index = end
+        if index < len(rest):
+            if rest[index] != '.':
+                return None
+            index += 1
+            if index == len(rest):
+                return None
+    return components or None
+
+
 def category_of(module_id: str) -> str | None:
     """Top-level category of an ArkLib module id.
 
@@ -40,29 +76,15 @@ def category_of(module_id: str) -> str | None:
             break
     else:
         return None
-    if rest.startswith('«'):
-        end = rest.find('»')
-        if end == -1:
-            return None
-        # The quoted spelling must be the whole component: an empty
-        # ``«»`` names no category, and text glued after the closing
-        # guillemet (``ArkLib.«Data»Foo``) is not a module id at all.
-        # Counting either invented a phantom category node (labelled
-        # ``«»`` or ``Data``) with a module count in the DOT output,
-        # for a node the dependency generator never emitted.
-        if end == 1 or (end + 1 < len(rest) and rest[end + 1] != '.'):
-            return None
-        category = rest[:end + 1]
+    components = _components(rest)
+    if components is None:
+        return None
+    category = components[0]
+    if category.startswith('«'):
         inner = category[1:-1]
         if inner and '.' not in inner and not any(c.isspace() for c in inner):
             return inner
         return category
-    category = rest.split('.', 1)[0]
-    # A plain component cannot contain whitespace or guillemets; either
-    # means the id is malformed (``ArkLib.Data Foo.Bar``), not a
-    # category spelled with a space.
-    if not category or any(c.isspace() or c in '«»' for c in category):
-        return None
     return category
 
 
