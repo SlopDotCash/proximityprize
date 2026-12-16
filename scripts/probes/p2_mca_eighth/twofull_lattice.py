@@ -241,6 +241,8 @@ if __name__ == "__main__":
         maxdim = int(sys.argv[3]) if len(sys.argv) > 3 else 16
     except ValueError:
         sys.exit("usage: twofull_lattice.py n tmax [maxdim]")
+    if n < 8 or n & (n - 1) or tmax < 1 or maxdim < 0:
+        sys.exit("usage: twofull_lattice.py n tmax [maxdim]")
     found = census(n, tmax, maxdim)
     bym = {}
     for key, (m, c) in found.items():
