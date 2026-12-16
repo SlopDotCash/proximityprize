@@ -18,6 +18,8 @@ except ValueError:
     sys.exit(f"LO and HI must be integers, got {sys.argv[3:]!r}")
 if lo < 1 or lo > hi:
     sys.exit(f"need 1 <= LO <= HI, got LO={lo} HI={hi}")
+if not dst or not os.path.isdir(os.path.dirname(dst) or "."):
+    sys.exit("usage: axiomize.py SRC DST LO HI")
 if os.path.realpath(src) == os.path.realpath(dst):
     sys.exit(f"DST must differ from SRC, refusing to overwrite {src}")
 if os.path.lexists(dst) and (
