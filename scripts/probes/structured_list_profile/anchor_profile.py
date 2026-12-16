@@ -52,6 +52,8 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
     if not 2 <= len(sys.argv) <= 3 or sys.argv[1] not in _PROFILES:
         sys.exit("usage: anchor_profile.py {half|eighth|sixteenth|quarter} [LIMIT]")
+    if len(sys.argv) > 2 and not (sys.argv[2].isascii() and sys.argv[2].isdigit()):
+        sys.exit("usage: anchor_profile.py {half|eighth|sixteenth|quarter} [LIMIT]")
     try:
         _limit = int(sys.argv[2]) if len(sys.argv) > 2 else _PROFILES[sys.argv[1]]
     except ValueError:
