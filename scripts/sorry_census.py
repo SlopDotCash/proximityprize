@@ -572,6 +572,35 @@ def _drop_unmatched_final_opener(text: str) -> str | None:
     return text[:at] + text[at + 1:]
 
 
+def _drop_pending_final_opener(text: str) -> str | None:
+    """Drop a lone unmatched `(`/`{` opening a pending final level.
+
+    A pending parent whose final level is parenthesized or braced
+    (`simp; first | match g with | _ => simp; (first | match h with
+    | _ => try`) leaves the opener unmatched before the `apply?`
+    line, so the top-level sequence split refuses the line. The
+    remainder after the opener must itself be a branch level or a
+    branch body sequencing onward, so a term parenthesis after
+    `exact`/`refine` or a plain tactic remainder stays refused.
+    """
+    stack: list[tuple[str, int]] = []
+    for i, ch in enumerate(text):
+        if ch in _OPEN_BRACKETS:
+            stack.append((ch, i))
+        elif ch in _CLOSE_BRACKETS:
+            if not stack or stack[-1][0] != _CLOSE_BRACKETS[ch]:
+                return None
+            stack.pop()
+    if len(stack) != 1 or stack[0][0] not in "({":
+        return None
+    at = stack[0][1]
+    rest = text[at + 1:]
+    if _level_kind(rest) not in ("alt-branch", "match-branch") \
+            and _branch_open_body(rest) is None:
+        return None
+    return text[:at] + rest
+
+
 def _branch_seq_alt_carried_kind(text: str) -> str | None:
     """Kind of a sequenced alt-carried match with a sequenced branch.
 
@@ -841,6 +870,10 @@ def _pending_kind(core: str) -> str | None:
     else:
         return None
     parts = _split_top_level_seq(stripped)
+    if parts is None:
+        dropped = _drop_pending_final_opener(stripped)
+        if dropped is not None:
+            parts = _split_top_level_seq(dropped)
     if not parts:
         return None
     branch_open = False
@@ -872,6 +905,12 @@ def _wrapper_pending_kind(core: str) -> str | None:
     if _level_kind(trimmed) in ("alt-branch", "match-branch"):
         return "branch"
     parts = _split_top_level_seq(trimmed)
+    if parts is None:
+        dropped = _drop_pending_final_opener(trimmed)
+        if dropped is not None:
+            if _level_kind(dropped) in ("alt-branch", "match-branch"):
+                return "branch"
+            parts = _split_top_level_seq(dropped)
     if parts and len(parts) >= 2 and _level_kind(parts[-1]) in (
             "alt-branch", "match-branch") and all(
             _plain_tactic_segment(part) or _branch_open_body(part) is not None
