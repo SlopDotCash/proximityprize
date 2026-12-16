@@ -167,9 +167,15 @@ def run():
     print("All pair bounds, rotation labels and nonjoint hits passed.")
 
 
+def _plain_int(value):
+    if not (value.isascii() and value.isdigit()):
+        raise ValueError("integer options read plain decimal digits only")
+    return int(value)
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--budget", type=int, help="look up the first failure at 128-bit tolerance")
+    parser.add_argument("--budget", type=_plain_int, help="look up the first failure at 128-bit tolerance")
     args = parser.parse_args()
     if args.budget is not None:
         if args.budget < 0:
