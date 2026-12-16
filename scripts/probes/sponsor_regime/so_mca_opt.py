@@ -6,6 +6,15 @@ import sys as _sys
 
 if __name__ == "__main__" and (len(_sys.argv) != 5):
     _sys.exit("usage: so_mca_opt.py D LOGB DENS MLIST")
+if __name__ == "__main__":
+    try:
+        _d, _logb = int(_sys.argv[1]), int(_sys.argv[2])
+        _dens = [int(x) for x in _sys.argv[3].split(",")]
+        _mlist = [int(x) for x in _sys.argv[4].split(",")]
+    except ValueError:
+        _sys.exit("usage: so_mca_opt.py D LOGB DENS MLIST")
+    if _d < 1 or _logb < 0 or not _dens or any(_den not in (2, 4, 8, 16) for _den in _dens) or len(set(_dens)) != len(_dens) or not _mlist or any(_m < 1 for _m in _mlist) or len(set(_mlist)) != len(_mlist):
+        _sys.exit("usage: so_mca_opt.py D LOGB DENS MLIST")
 
 import sys
 import numpy as np
