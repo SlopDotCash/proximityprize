@@ -41,6 +41,14 @@ from pathlib import Path
 import numpy as np
 
 
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 # The sampler materializes all q^k codewords; cap the codebook so a valid
 # prime field cannot request an unbounded allocation. The allocation is
 # q^k by n int64 entries, so the entry count needs its own cap: bounding
@@ -192,11 +200,11 @@ def main() -> int:
     # mistyped command line; a prefix can also change meaning or
     # turn ambiguous when a later option is added.
     ap = argparse.ArgumentParser(allow_abbrev=False)
-    ap.add_argument("--q", type=int, default=101)
-    ap.add_argument("--n", type=int, default=12)
-    ap.add_argument("--k", type=int, default=2)
-    ap.add_argument("--pairs-per-family", type=int, default=40)
-    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--q", type=_plain_int, default=101)
+    ap.add_argument("--n", type=_plain_int, default=12)
+    ap.add_argument("--k", type=_plain_int, default=2)
+    ap.add_argument("--pairs-per-family", type=_plain_int, default=40)
+    ap.add_argument("--seed", type=_plain_int, default=0)
     ap.add_argument("--out", default="reports/proximity-prize-mca-sampled.json")
     args = ap.parse_args()
 
