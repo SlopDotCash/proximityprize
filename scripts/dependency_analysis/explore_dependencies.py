@@ -13,6 +13,24 @@ else:
     from generate_dependency_graph import canonical_module_name, is_internal_module, split_module_list
 
 
+def _no_duplicate_keys(pairs):
+    """Build a JSON object, rejecting duplicate keys instead of keeping the last.
+
+    Plain ``json.load`` keeps the last duplicate silently, so a graph
+    spelled ``{"nodes": [...], "nodes": [], "edges": []}`` dropped the
+    first node list and every view reported on the smaller graph as if
+    it were the whole one. The generator never emits duplicates;
+    ``scripts/check-warning-log.py`` and ``scripts/build_timing_metadata.py``
+    reject them the same way.
+    """
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r} in dependency graph")
+        result[key] = value
+    return result
+
+
 def load_dependencies(json_file: str):
     """Load dependency data from JSON file.
 
@@ -22,7 +40,7 @@ def load_dependencies(json_file: str):
     KeyError/TypeError traceback instead of a clean error.
     """
     with open(json_file, 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        data = json.load(f, object_pairs_hook=_no_duplicate_keys)
     if not isinstance(data, dict) \
             or not isinstance(data.get('nodes'), list) \
             or not isinstance(data.get('edges'), list) \
