@@ -15,6 +15,21 @@ def git_output(package: Path, *args: str) -> str | None:
     return result.stdout.strip() if result.returncode == 0 else None
 
 
+def _reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
+    # json.loads keeps only the last spelling of a repeated key, so a
+    # manifest carrying "packages" twice -- the git packages first, an
+    # empty list second -- silently dropped every package it was meant
+    # to check and reported a clean repair while the broken cached
+    # package stayed in place. A repeated key is a malformed manifest,
+    # at any level, and must fail closed like the other shape checks.
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f'duplicate key {key!r}')
+        result[key] = value
+    return result
+
+
 def repair(root: Path) -> list[str]:
     manifest_path = root / 'lake-manifest.json'
     if not manifest_path.is_file():
@@ -27,7 +42,8 @@ def repair(root: Path) -> list[str]:
             raise ValueError('Invalid lake-manifest.json: not a regular file')
         return []
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"),
+                              object_pairs_hook=_reject_duplicate_keys)
     except (OSError, ValueError, RecursionError) as error:
         # ValueError covers JSONDecodeError and UnicodeDecodeError.
         # A deeply nested manifest raises RecursionError from the JSON
