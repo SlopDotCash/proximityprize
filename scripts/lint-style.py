@@ -578,10 +578,27 @@ _MODULE_TOKEN = re.compile(r'(?:[^\s.«»]+|«[^»]*»)(?:\.(?:[^\s.«»]+|«[^�
 def banned_import_check(lines, path):
     in_import = False
     errors = []
-    for line_nr, line, is_comment in annotate_comments(lines):
+    rows = list(annotate_comments(lines))
+    # Judge import tokens on comment-blanked text, lexed over the whole
+    # file so block-comment state carries across lines. Splitting the
+    # raw line made a continuation line's trailing comment part of the
+    # token test: a prose token that is not module-shaped (``notes.``,
+    # ``e.g.``) failed _MODULE_TOKEN, ended the import scan, and hid
+    # the banned module on that line and every import after it.
+    # Blanking comments (not literals or «…» name parts, which the
+    # lexer keeps as code) leaves exactly the tokens Lean reads.
+    comment = lean_lexer.lex("".join(line for _, line, _ in rows)).comment_mask()
+    code_lines = []
+    offset = 0
+    for _, line, _ in rows:
+        code_lines.append("".join(
+            " " if masked else char
+            for char, masked in zip(line, comment[offset:offset + len(line)])))
+        offset += len(line)
+    for (line_nr, line, is_comment), code in zip(rows, code_lines):
         if is_comment:
             continue
-        imports = line.split()
+        imports = code.split()
         if not imports or is_module_line(line):
             continue
         stripped = imports
@@ -590,7 +607,7 @@ def banned_import_check(lines, path):
         if stripped and stripped[0] == "import":
             in_import = True
             modules = stripped[1:]
-        elif (in_import and not _NEXT_COMMAND.match(line.lstrip())
+        elif (in_import and not _NEXT_COMMAND.match(code.lstrip())
                 and all(_MODULE_TOKEN.fullmatch(token)
                         for token in imports)):
             modules = imports
