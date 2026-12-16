@@ -215,7 +215,12 @@ void compare() {
 }
 } // namespace
 
-int main() {
+int main(int argc, char **argv) {
+    (void)argv;
+    if (argc != 1) {
+        std::fprintf(stderr, "usage: probe_mca_quartic_triangles (no arguments)\n");
+        return 2;
+    }
     prepare();
     std::vector<Quartic> all;
     for (int i=0; i<32; ++i) for (int j=0; j<i; ++j)
