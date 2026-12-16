@@ -182,7 +182,21 @@ void print_set(const std::vector<int>& set) {
 }  // namespace
 
 int main(int argc, char** argv) {
-  const int trials = argc > 1 ? std::stoi(argv[1]) : 64;
+  if (argc > 2 || (argc > 1 && (!*argv[1] || std::string(argv[1]).find_first_not_of("0123456789") != std::string::npos))) {
+    std::cerr << "usage: probe_rate_quarter_mu32_locator_triples [trials] (plain decimal digits only)\n";
+    return 2;
+  }
+  int trials = 64;
+  try {
+    if (argc > 1) trials = std::stoi(argv[1]);
+  } catch (...) {
+    std::cerr << "usage: probe_rate_quarter_mu32_locator_triples [trials] (plain decimal digits only)\n";
+    return 2;
+  }
+  if (trials < 1) {
+    std::cerr << "usage: probe_rate_quarter_mu32_locator_triples [trials] (plain decimal digits only)\n";
+    return 2;
+  }
   const auto mu = subgroup();
   std::array<int, P> inverse{};
   for (int x = 1; x < P; ++x) inverse[x] = power(x, P - 2);
