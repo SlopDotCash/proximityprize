@@ -186,7 +186,12 @@ static void print_mask(uint32_t mask) {
   std::cout << "}";
 }
 
-int main() {
+int main(int argc, char** argv) {
+  (void)argv;
+  if (argc != 1) {
+    std::cerr << "usage: probe_rate_quarter_mu32_boundary_direction_lines (no arguments)\n";
+    return 2;
+  }
   constexpr int p = 193;
   auto roots = roots32(p);
   auto masks7 = masks_of_weight(32, 7);
