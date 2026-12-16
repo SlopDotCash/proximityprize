@@ -93,10 +93,18 @@ def census(n: int, p: int, s: int) -> dict[str, int | float]:
     }
 
 
+
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cell", action="append", default=[], help="n,p pair")
-    ap.add_argument("--depth", type=int, default=5)
+    ap.add_argument("--depth", type=_plain_int, default=5)
     args = ap.parse_args()
     if args.depth < 1:
         ap.error("--depth must be positive (endpoint multisets of that size)")
