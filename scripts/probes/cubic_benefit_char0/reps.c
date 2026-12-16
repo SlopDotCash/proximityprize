@@ -10,6 +10,7 @@ static u32 full;
 static u32 tab[32][4][256];
 static inline u32 rot(u32 x, int b) { return b == 0 ? x : (((x << b) | (x >> (n - b))) & full); }
 static int parse_int(const char *s, int *out) {
+    for (const char *q = s; *q; q++) if (*q < '0' || *q > '9') return 0;
     char *end;
     long v = strtol(s, &end, 10);
     if (end == s || *end != '\0' || v < -1000 || v > 1000) return 0;
