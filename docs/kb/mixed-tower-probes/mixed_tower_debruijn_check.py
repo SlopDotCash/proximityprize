@@ -64,6 +64,11 @@ def make_decomposer(n):
     return dec
 
 def main():
+    # A check that only prints its verdict exits 0 even when it finds a
+    # violation, so a caller (CI, a shell `&&` chain) reads a failed
+    # verification as a pass. Count every failed verdict below and
+    # return nonzero if any of them fired.
+    failures = 0
     p = find_prime_1mod(72, 10**9)
     rng = np.random.default_rng(232)
     for n in (24, 36):
@@ -72,6 +77,8 @@ def main():
         log(f"n={n}: |e1-fiber| = {len(mem)} (exhaustive census)")
         dec = make_decomposer(n)
         bad = [int(m) for m in mem if not dec(int(m))]
+        if bad:
+            failures += 1
         log(f"n={n}: members NOT decomposable into disjoint prime packets: "
             f"{len(bad)}  {'<-- VIOLATION' if bad else '(de Bruijn holds, all members)'}")
         if bad[:3]: log("   examples:", [hex(b) for b in bad[:3]])
@@ -90,6 +97,8 @@ def main():
                 if mm & 1: s += zpow[i]
                 mm >>= 1; i += 1
             if s % p != 0: fails += 1
+        if fails:
+            failures += 1
         log(f"n={n}: converse sample (20000 random packet unions, p_1=0): "
             f"{'OK' if fails == 0 else f'{fails} FAILURES'}")
 
@@ -108,6 +117,11 @@ def main():
             c9 = set((u + 4*i) % 36 for i in range(9))
             if not (c4 & c9): inter_ok = False
     log(f"every mu_4-coset meets every mu_9-coset in mu_36: {inter_ok}")
+    if w13 or w19:
+        failures += 1
+    if not inter_ok:
+        failures += 1
+    return 1 if failures else 0
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
