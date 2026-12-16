@@ -646,6 +646,325 @@ def _branch_seq_segment_body_kind(text: str) -> str | None:
     """
     return _branch_seq_alt_carried_kind(text)
 
+
+def _strip_leads_info(text: str) -> tuple[str, bool, bool]:
+    """Strip tactic leads, reporting a bullet or wrapper lead seen."""
+    bullet = False
+    wrapper = False
+    rest = text.strip()
+    while True:
+        lead = _TACTIC_LEAD_RE.match(rest)
+        matched = rest[:lead.end()]
+        if "·" in matched:
+            bullet = True
+        if re.search(rf"\b(?:{_TACTIC_WRAPPER})\b", matched):
+            wrapper = True
+        rest = rest[lead.end():]
+        scope = _TACTIC_SCOPE_RE.match(rest)
+        if not scope:
+            return rest, bullet, wrapper
+        rest = rest[scope.end():]
+
+
+def _strip_case_prefix(text: str) -> tuple[str, bool]:
+    """Drop a leading `case ... =>`/`next =>` header, if present."""
+    head = re.match(r"(?:case'?|next)\b", text)
+    if not head:
+        return text, False
+    at = text.find("=>", head.end())
+    if at < 0:
+        return text, False
+    return text[at + 2:].strip(), True
+
+
+def _plain_match_kind(segment: str) -> str | None:
+    """Kind of a plain match-family chain: `match g with | _ =>`.
+
+    Returns "branch" when the chain ends at a branch `=>` with an
+    empty body, "opener" when it ends at the opener whose branches
+    follow, else None. A branch body opening with `exact`/`refine`
+    puts the following text in term position, so the chain is refused
+    there. Multi-pattern branches keep the pattern open across bars
+    until the branch arrow.
+    """
+    rest = _alt_seg_strip_leads(segment.strip())
+    if not _TACTIC_MATCH_RE.match(rest):
+        return None
+    segments = rest.split("|")
+    if not _TACTIC_MATCH_RE.fullmatch(_alt_seg_strip_leads(segments[0].strip())):
+        return None
+    if len(segments) == 1:
+        return "opener"
+    in_pattern = True
+    last_body: str | None = None
+    for index, seg in enumerate(segments[1:], start=1):
+        last = index == len(segments) - 1
+        arrow = _top_level_arrow(seg)
+        if arrow < 0:
+            if in_pattern and not last and seg.strip():
+                continue
+            return None
+        body = _alt_seg_strip_leads(seg[arrow + 2:].strip())
+        if re.match(r"(?:exact|refine)\b", body):
+            return None
+        last_body = body
+        in_pattern = bool(_TACTIC_MATCH_RE.fullmatch(body))
+    if last_body is None:
+        return None
+    if not last_body:
+        return "branch"
+    if _TACTIC_MATCH_RE.fullmatch(last_body):
+        return "opener"
+    return None
+
+
+def _plain_match_branch_open_body(segment: str) -> str | None:
+    """Branch body of a plain match that sequences onward.
+
+    `match g with | _ => simp` opens a match whose last branch body
+    (`simp`) continues the surrounding tactic sequence. Returns that
+    body when it is a plain tactic segment, else None.
+    """
+    rest = _alt_seg_strip_leads(segment.strip())
+    if not _TACTIC_MATCH_RE.match(rest):
+        return None
+    segments = rest.split("|")
+    if not _TACTIC_MATCH_RE.fullmatch(_alt_seg_strip_leads(segments[0].strip())):
+        return None
+    if len(segments) == 1:
+        return None
+    in_pattern = True
+    last_body: str | None = None
+    for index, seg in enumerate(segments[1:], start=1):
+        last = index == len(segments) - 1
+        arrow = _top_level_arrow(seg)
+        if arrow < 0:
+            if in_pattern and not last and seg.strip():
+                continue
+            return None
+        body = _alt_seg_strip_leads(seg[arrow + 2:].strip())
+        if re.match(r"(?:exact|refine)\b", body):
+            return None
+        last_body = body
+        in_pattern = bool(_TACTIC_MATCH_RE.fullmatch(body))
+    if not last_body or not _plain_tactic_segment(last_body):
+        return None
+    return last_body
+
+
+def _branch_open_body(segment: str) -> str | None:
+    """Branch body of an alt-carried or plain match sequencing onward."""
+    return (_alt_carried_branch_open_body(segment)
+            or _plain_match_branch_open_body(segment))
+
+
+def _level_kind(segment: str) -> str | None:
+    """Kind of one match level: alt/match branch or opener."""
+    kind = _alt_carried_match_kind(segment)
+    if kind:
+        return "alt-" + kind
+    kind = _plain_match_kind(segment)
+    if kind:
+        return "match-" + kind
+    return None
+
+
+def _prefix_parts_kind(parts: list[str]) -> str | None:
+    """Kind of sequenced parts ending at a match branch.
+
+    A single alt-carried branch, a sequence ending at an alt-carried
+    or plain match branch whose earlier parts are plain tactic
+    segments, or a sequence whose branch body sequences into a plain
+    match branch. A branch body sequencing into another alt-carried
+    branch is the branch-sequenced chain handled above, so it is
+    refused here.
+    """
+    if len(parts) == 1:
+        return "alt-branch" if _level_kind(parts[0]) == "alt-branch" else None
+    last = _level_kind(parts[-1])
+    if last not in ("alt-branch", "match-branch"):
+        return None
+    branch_open = False
+    for part in parts[:-1]:
+        if _plain_tactic_segment(part):
+            continue
+        if _branch_open_body(part) is None:
+            return None
+        branch_open = True
+    if last == "alt-branch":
+        return None if branch_open else "seq-alt-branch"
+    return "branchseq-match-branch" if branch_open else "seq-match-branch"
+
+
+def _alt_branch_prefix_kind(text: str) -> str | None:
+    """Kind of an `apply?` line prefix ending at a match branch.
+
+    The prefix carries no tactic start of its own; the parent walk
+    still has to discharge it at the tactic start that opened the
+    block, crossing a parent the older walks refuse. A lone
+    unmatched `(`/`{` opening the prefix is dropped, as for the
+    branch-sequenced final level.
+    """
+    if _TACTIC_START_RE.search(text) or ":=" in text:
+        return None
+    stripped = text.strip()
+    parts = _split_top_level_seq(stripped)
+    if parts is None:
+        stack: list[tuple[str, int]] = []
+        for i, ch in enumerate(stripped):
+            if ch in _OPEN_BRACKETS:
+                stack.append((ch, i))
+            elif ch in _CLOSE_BRACKETS:
+                if not stack or stack[-1][0] != _CLOSE_BRACKETS[ch]:
+                    return None
+                stack.pop()
+        if len(stack) != 1 or stack[0][0] not in "({":
+            return None
+        at = stack[0][1]
+        parts = _split_top_level_seq(stripped[at + 1:])
+        if parts is None:
+            return None
+    return _prefix_parts_kind(parts)
+
+
+def _opener_seq_kind(text: str) -> str | None:
+    """Kind of a sequence ending at an alt-carried opener."""
+    parts = _split_top_level_seq(text.strip())
+    if not parts or _level_kind(parts[-1]) != "alt-opener":
+        return None
+    if not all(_plain_tactic_segment(part) for part in parts[:-1]):
+        return None
+    return "alt-opener" if len(parts) == 1 else "seq-alt-opener"
+
+
+def _pending_kind(core: str) -> str | None:
+    """Kind of a line ending at a sequence separator inside a branch.
+
+    `simp; first | match g with | _ => simp;` leaves the branch body
+    sequenced with its separator pending: the following line
+    continues that branch body. Every part before the separator must
+    be a plain tactic segment or a branch body sequencing onward,
+    with at least one branch body among them.
+    """
+    stripped = core.rstrip()
+    if stripped.endswith("<;>"):
+        stripped = stripped[:-3]
+    elif stripped.endswith(";"):
+        stripped = stripped[:-1]
+    else:
+        return None
+    parts = _split_top_level_seq(stripped)
+    if not parts:
+        return None
+    branch_open = False
+    for part in parts:
+        if _plain_tactic_segment(part):
+            continue
+        if _branch_open_body(part) is None:
+            return None
+        branch_open = True
+    return "pending" if branch_open else None
+
+
+def _wrapper_pending_kind(core: str) -> str | None:
+    """Kind of a branch parent line ending at a wrapper head.
+
+    `simp; first | match g with | _ => try` leaves the wrapper's
+    tactic body to the following line. Returns the branch parent
+    kind under the trailing wrapper, else None.
+    """
+    stripped = core.rstrip()
+    trimmed = stripped
+    while True:
+        match = re.search(rf"\s+(?:{_TACTIC_WRAPPER})\s*$", trimmed)
+        if not match:
+            break
+        trimmed = trimmed[:match.start()].rstrip()
+    if trimmed == stripped or not trimmed.endswith("=>"):
+        return None
+    if _level_kind(trimmed) in ("alt-branch", "match-branch"):
+        return "branch"
+    parts = _split_top_level_seq(trimmed)
+    if parts and len(parts) >= 2 and _level_kind(parts[-1]) in (
+            "alt-branch", "match-branch") and all(
+            _plain_tactic_segment(part) for part in parts[:-1]):
+        return "branch"
+    return None
+
+
+def _parent_line_info(body: str) -> tuple[str | None, str | None, dict]:
+    """Classify a parent line the older walks refuse to cross.
+
+    Returns the parent category, a subkind, and lead facts (bullet,
+    wrapper, case). Categories: a plain alt-carried branch or opener
+    parent, a sequenced branch parent, a plain match branch parent,
+    an alternative segment opener or branch parent, a branch line
+    carrying an alt-carried opener, an outer alt-carried opener, a
+    sequence separator or wrapper pending inside a branch, and a
+    wrapper-led case header.
+    """
+    text = body.strip()
+    if text.startswith("|"):
+        seg = text[1:].strip()
+        if _pending_kind(seg):
+            return "segment-pending", "pending", {}
+        arrow = _top_level_arrow(seg)
+        if arrow >= 0:
+            after = seg[arrow + 2:].strip()
+            if after:
+                opener = _opener_seq_kind(after)
+                if opener:
+                    return "branch-carrying-opener", opener, {}
+            kind = _alt_branch_prefix_kind(seg)
+            if kind:
+                return "segment-branch", kind, {}
+            level = _level_kind(seg)
+            if level in ("match-branch", "alt-branch"):
+                return "segment-branch", level, {}
+            return None, None, {}
+        level = _level_kind(seg)
+        if level in ("match-opener", "alt-opener"):
+            return "segment-opener", level, {}
+        return None, None, {}
+    rest, bullet, wrapper = _strip_leads_info(text)
+    core, case = _strip_case_prefix(rest)
+    info = {"bullet": bullet, "wrapper": wrapper, "case": case}
+    if case and not core:
+        if bullet or wrapper:
+            return "wrapper-case", None, info
+        return None, None, info
+    pending = _pending_kind(core)
+    if pending:
+        return "seq-pending", pending, info
+    if _wrapper_pending_kind(core):
+        return "wrapper-pending", "branch", info
+    level = _level_kind(core)
+    if level == "alt-branch":
+        return "plain-alt-branch", level, info
+    if level == "alt-opener":
+        return "plain-alt-opener", level, info
+    if level == "match-branch":
+        return "plain-match-branch", level, info
+    if level == "match-opener":
+        return "plain-match-opener", level, info
+    parts = _split_top_level_seq(core)
+    if parts and len(parts) >= 2:
+        last = _level_kind(parts[-1])
+        if last in ("alt-branch", "match-branch") and all(
+                _plain_tactic_segment(part) for part in parts[:-1]):
+            return "seq-branch-parent", last, info
+        if last == "alt-opener" and all(
+                _plain_tactic_segment(part) for part in parts[:-1]):
+            return "outer-opener", last, info
+    head = _TACTIC_ALT_RE.match(core)
+    if head and core[head.end():].lstrip().startswith("|"):
+        segbody = core[head.end():].lstrip()[1:]
+        parts = _split_top_level_seq(segbody)
+        if parts and _level_kind(parts[-1]) == "alt-opener" and all(
+                _plain_tactic_segment(part) for part in parts[:-1]):
+            return "outer-opener", "altseg-alt-opener", info
+    return None, None, info
+
 def _tactic_prefix(prefix: str) -> bool:
     tail = prefix.lstrip()
     while True:
@@ -699,15 +1018,45 @@ def _apply_tactic_position(code: str, start: int) -> bool:
         # enclosing alternative head above it.
         owed_alt_head = (
             _branch_seq_segment_body_kind(prefix.lstrip()[1:]) == "branch")
+    # A branch line whose body is itself a match branch (`| _ => simp;
+    # first | match h with | _ => apply?`) owes the opener of the
+    # branch it sits in, above it.
+    owed_outer_opener = False
+    owed_outer_source = None
+    if alternative and match_branch:
+        seg = prefix.lstrip()[1:]
+        arrow = _top_level_arrow(seg)
+        branch_body = seg[arrow + 2:] if arrow >= 0 else ""
+        if branch_body.strip() and (
+                _branch_seq_segment_body_kind(seg) != "branch") and (
+                _alt_branch_prefix_kind(branch_body) is not None
+                or _level_kind(branch_body.strip()) == "match-branch"):
+            owed_outer_opener = True
+            owed_outer_source = "apply"
     if alternative:
         prefix = prefix.lstrip()[1:]
         if match_branch:
             prefix = prefix.rsplit("=>", 1)[1]
+    new_gate_kind = None
     if not _tactic_prefix(prefix):
-        return False
+        # A prefix ending at an alt-carried or sequenced match branch
+        # (`first | match h with | _ =>`, `simp; first | match h
+        # with | _ =>`) is in tactic position only when the walk
+        # crosses a parent the older walks refuse, so the walk below
+        # discharges it only after crossing such a parent.
+        new_gate_kind = _alt_branch_prefix_kind(prefix)
+        if new_gate_kind is None:
+            return False
     line_end = line_start - 1
     crossed_chain_opener = False
     crossed_chain_branch = False
+    crossed_new = False
+    crossed_outer = False
+    crossed_plain_opener = False
+    crossed_provisional = False
+    crossed_seq_branch_parent = False
+    owed_segment_opener = False
+    apply_alone = not prefix.strip()
     while line_end >= 0:
         line_start = code.rfind("\n", 0, line_end) + 1
         line = code[line_start:line_end]
@@ -742,6 +1091,110 @@ def _apply_tactic_position(code: str, start: int) -> bool:
             owed_alt_head = False
             crossed_chain_opener = True
             alternative = False
+            if owed_segment_opener:
+                owed_segment_opener = False
+                crossed_outer = True
+                owed_outer_opener = False
+                owed_outer_source = None
+        pcat, psub, pinfo = _parent_line_info(body)
+        if pcat == "segment-opener":
+            # An alternative segment carrying a match opener (`|
+            # match g with`) owes the enclosing alternative head. A
+            # segment opener under a branch-carrying line or
+            # discharging the opener owed by the `apply?` branch
+            # line stays with the alt-segment sibling walk.
+            if match_branch and owed_outer_source != "branch":
+                if owed_outer_source is None:
+                    crossed_new = True
+                else:
+                    crossed_provisional = True
+                owed_segment_opener = True
+                owed_alt_head = True
+        elif pcat == "segment-pending":
+            # An alternative segment whose branch body sequences
+            # with its separator pending owes the enclosing
+            # alternative head.
+            owed_alt_head = True
+            crossed_new = True
+        elif pcat == "segment-branch":
+            if psub in ("seq-alt-branch", "seq-match-branch",
+                        "branchseq-match-branch") or new_gate_kind is not None \
+                    or crossed_new:
+                owed_alt_head = True
+                crossed_new = True
+        elif pcat == "plain-alt-branch":
+            # A plain alt-carried branch parent (`first | match g
+            # with | _ =>`) is new under a bullet or wrapper lead, or
+            # under a sequenced inner prefix; a case-led parent stays
+            # with the sequenced alt-carried sibling walk.
+            if pinfo["bullet"] or pinfo["wrapper"] or (
+                    not pinfo["case"] and new_gate_kind is not None) or (
+                    crossed_seq_branch_parent and apply_alone):
+                crossed_new = True
+        elif pcat == "plain-alt-opener":
+            crossed_plain_opener = True
+            if pinfo["bullet"] or pinfo["wrapper"]:
+                crossed_new = True
+            # A case-led opener discharging an owed outer opener is
+            # new; on its own it stays with the plain alt-carried
+            # sibling walk.
+            if pinfo["case"] and owed_outer_opener:
+                crossed_new = True
+            if owed_outer_opener:
+                owed_outer_opener = False
+                owed_outer_source = None
+                crossed_outer = True
+        elif pcat == "plain-match-opener":
+            # A plain match opener discharges only the opener owed
+            # by the `apply?` branch line itself; under a
+            # branch-carrying line it stays with the alt-segment
+            # sibling walk.
+            if owed_outer_opener and owed_outer_source == "apply":
+                owed_outer_opener = False
+                owed_outer_source = None
+                crossed_outer = True
+        elif pcat == "seq-branch-parent":
+            crossed_seq_branch_parent = True
+            # A sequenced plain match branch parent is new only
+            # against a sequenced alt-carried inner prefix or an
+            # inner branch line. A sequenced alt-carried branch
+            # parent is new only against a plain alt-carried or
+            # sequenced plain match inner prefix; against a
+            # sequenced alt-carried inner prefix it stays with its
+            # sibling walk.
+            if psub == "match-branch" and (
+                    new_gate_kind == "seq-alt-branch" or alternative):
+                crossed_new = True
+            if psub == "alt-branch" and not pinfo["case"] and (
+                    new_gate_kind in ("alt-branch", "seq-match-branch",
+                                      "branchseq-match-branch")):
+                crossed_new = True
+        elif pcat == "plain-match-branch":
+            if new_gate_kind is not None:
+                crossed_new = True
+        elif pcat in ("seq-pending", "wrapper-pending", "wrapper-case"):
+            crossed_new = True
+        elif pcat == "branch-carrying-opener":
+            # A branch line carrying an alt-carried opener (`| _ =>
+            # simp; first | match h with`) owes its outer opener;
+            # at the inner branch's own indent the sequenced sibling
+            # walk already crosses it.
+            owed_outer_opener = True
+            owed_outer_source = "branch"
+            if parent_indent < indent:
+                crossed_new = True
+        elif pcat == "outer-opener":
+            # An alt-segment outer opener discharging the opener
+            # owed by the `apply?` branch line is new; a sequenced
+            # outer opener there stays with its sibling walk.
+            if psub == "altseg-alt-opener" and owed_outer_source == "apply":
+                crossed_new = True
+            if owed_outer_opener:
+                owed_outer_opener = False
+                owed_outer_source = None
+                crossed_outer = True
+            if pinfo["bullet"] or pinfo["wrapper"]:
+                crossed_new = True
         if alternative:
             for match in _TACTIC_START_RE.finditer(line):
                 rest = line[match.end():].strip()
@@ -762,13 +1215,24 @@ def _apply_tactic_position(code: str, start: int) -> bool:
                         or (owed_alt_head
                             and _TACTIC_ALT_RE.fullmatch(rest))):
                     return True
+                if match_branch and crossed_new and not owed_outer_opener \
+                        and not owed_alt_head and not rest and (
+                        crossed_outer or crossed_plain_opener):
+                    return True
         if parent_indent == indent:
             continue
         for match in _TACTIC_START_RE.finditer(line):
             rest = line[match.end():]
             first_tactic = match.end() + len(rest) - len(rest.lstrip())
-            if not alternative and (not rest.strip() or first_tactic <= indent
-                                    or _TACTIC_BODY_RE.fullmatch(rest.strip())):
+            # A prefix admitted only by the alt-branch gate discharges
+            # here only after crossing a new parent; without one it
+            # stays with the sibling sequenced walks.
+            old_discharge_ok = (new_gate_kind is None or crossed_new) \
+                and not owed_outer_opener and (
+                crossed_new or not crossed_provisional)
+            if not alternative and old_discharge_ok and (
+                    not rest.strip() or first_tactic <= indent
+                    or _TACTIC_BODY_RE.fullmatch(rest.strip())):
                 return True
             if not alternative and (
                     _branch_seq_alt_carried_kind(rest.strip()) == "branch"):
@@ -776,6 +1240,24 @@ def _apply_tactic_position(code: str, start: int) -> bool:
             if not alternative and crossed_chain_opener and (
                     _TACTIC_ALT_RE.fullmatch(rest.strip())
                     or _branch_seq_alt_carried_kind(rest.strip()) == "opener"):
+                return True
+            if not alternative and crossed_new and not owed_outer_opener \
+                    and not owed_alt_head and not rest.strip():
+                return True
+            if not alternative and crossed_new and not owed_outer_opener \
+                    and _TACTIC_ALT_RE.fullmatch(rest.strip()):
+                return True
+            if not alternative and new_gate_kind is not None \
+                    and "tactic" in match.group(0) and _level_kind(
+                    rest.strip()) == "alt-branch":
+                # A tactic quotation opening a plain alt-carried
+                # branch parent discharges a sequenced inner prefix.
+                return True
+            if not alternative and new_gate_kind is not None \
+                    and "tactic" in match.group(0) and _pending_kind(
+                    rest.strip()):
+                # A tactic quotation leaving a branch separator
+                # pending discharges the continuing inner prefix.
                 return True
         if body.startswith("|") and body.endswith("=>"):
             alternative = match_branch = True
@@ -786,6 +1268,25 @@ def _apply_tactic_position(code: str, start: int) -> bool:
             elif crossed_chain_opener and (
                     chain_kind == "opener" or segment_kind == "opener"
                     or _TACTIC_ALT_RE.fullmatch(body)):
+                pass
+            elif crossed_new and pcat in (
+                    "plain-alt-branch", "plain-alt-opener", "segment-opener",
+                    "segment-branch", "segment-pending", "seq-pending",
+                    "wrapper-pending", "branch-carrying-opener",
+                    "outer-opener", "wrapper-case", "plain-match-branch",
+                    "seq-branch-parent"):
+                pass
+            elif pcat in ("plain-alt-branch", "seq-branch-parent",
+                          "plain-match-branch"):
+                # A provisional branch parent passes, but discharge
+                # still requires a new parent above it.
+                crossed_provisional = True
+                if pcat == "seq-branch-parent":
+                    crossed_seq_branch_parent = True
+                pass
+            elif pcat == "plain-alt-opener" and crossed_plain_opener:
+                pass
+            elif pcat == "outer-opener" and crossed_outer:
                 pass
             else:
                 return False
