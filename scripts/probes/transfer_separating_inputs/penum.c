@@ -217,10 +217,17 @@ static void *worker(void *arg) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 5) { fprintf(stderr, "usage: n d p threads\n"); return 1; }
-    n = atoi(argv[1]); d = atoi(argv[2]); p = strtoull(argv[3], 0, 10); int th = atoi(argv[4]);
-    if (argc > 5 && !strcmp(argv[5], "affine")) affine_mode = 1;
-    if (n > 32 || 3 * d > n || (p - 1) % n) { fprintf(stderr, "bad parameters\n"); return 1; }
+    char *end = NULL;
+    long n_in = 0, d_in = 0, th_in = 0;
+    unsigned long long p_in = 0;
+    int ok = argc == 5 || (argc == 6 && !strcmp(argv[5], "affine"));
+    if (ok) { n_in = strtol(argv[1], &end, 10); ok = end != argv[1] && *end == '\0'; }
+    if (ok) { d_in = strtol(argv[2], &end, 10); ok = end != argv[2] && *end == '\0'; }
+    if (ok) { p_in = strtoull(argv[3], &end, 10); ok = end != argv[3] && *end == '\0' && argv[3][0] != '-'; }
+    if (ok) { th_in = strtol(argv[4], &end, 10); ok = end != argv[4] && *end == '\0'; }
+    if (!ok || n_in < 2 || n_in > 32 || d_in < 1 || 3 * d_in > n_in || p_in < 3 || p_in >= (1ULL << 31) || th_in < 1 || th_in > 64 || (p_in - 1) % (unsigned long long)n_in) { fprintf(stderr, "usage: penum n d p threads [affine] (2 <= n <= 32, 1 <= d, 3d <= n, n | p-1, 3 <= p < 2^31, 1 <= threads <= 64)\n"); return 2; }
+    n = (int)n_in; d = (int)d_in; p = p_in; int th = (int)th_in;
+    if (argc == 6) affine_mode = 1;
     pm1 = p - 1;
     factor(pm1);
     /* generator of mu_n: same choice as transfer_identities/pencil_lib.gen_mu */
