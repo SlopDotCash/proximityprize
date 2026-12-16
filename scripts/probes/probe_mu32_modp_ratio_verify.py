@@ -2,6 +2,8 @@ import re
 import sys
 if len(sys.argv)!=5:
     sys.exit("usage: probe_mu32_modp_ratio_verify.py P N (cycle|pencil) FILE")
+if not all(a.isascii() and a.isdigit() for a in sys.argv[1:3]):
+    sys.exit("usage: probe_mu32_modp_ratio_verify.py P N (cycle|pencil) FILE")
 try:
     p=int(sys.argv[1]); N=int(sys.argv[2])
 except ValueError:
