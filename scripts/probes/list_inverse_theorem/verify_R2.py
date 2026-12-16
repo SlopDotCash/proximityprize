@@ -6,6 +6,13 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: verify_R2.py")
+    try:
+        with open('k2_t5_L6_p62.out', encoding="utf-8") as _source:
+            _rows = [_line for _line in _source if _line.startswith('FEAS')]
+    except OSError as _error:
+        _sys.exit(f"usage: verify_R2.py (run from the directory containing k2_t5_L6_p62.out: {_error})")
+    if not _rows:
+        _sys.exit("usage: verify_R2.py (k2_t5_L6_p62.out contains no FEAS census rows)")
 
 import random
 from itertools import combinations
