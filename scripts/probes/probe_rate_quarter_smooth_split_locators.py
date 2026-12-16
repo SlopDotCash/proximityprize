@@ -87,6 +87,8 @@ def main() -> None:
     global P
     if len(sys.argv) > 2:
         sys.exit("usage: probe_rate_quarter_smooth_split_locators.py [P]")
+    if len(sys.argv) > 1 and not (sys.argv[1].isascii() and sys.argv[1].isdigit()):
+        sys.exit("usage: probe_rate_quarter_smooth_split_locators.py [P]")
     try:
         P = int(sys.argv[1]) if len(sys.argv) > 1 else 97
     except ValueError:
