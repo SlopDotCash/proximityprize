@@ -49,11 +49,18 @@ static Int kernel(Int t, Int lo, Int w, Int cap, Int order) {
     return std::max(Int(0), count(t,w+1,cap)-count(t,lo,cap)-count(t,order,t));
 }
 
-int main() {
+int main(int argc, char **argv) {
+    (void)argv;
     Int m, w, a, v;
+    if (argc != 1) {
+        std::cerr << "usage: probe_mca_quotient_rank (no arguments) with stdin lines 'm W a V' (1 <= m <= 60000, 0 <= W <= 60000, 0 <= a <= W, 0 <= V <= 60000)\n";
+        return 2;
+    }
     while (std::cin >> m >> w >> a >> v) {
-        assert(0 < m && m <= 60000 && 0 <= w && w <= 60000);
-        assert(0 <= a && a <= w && 0 <= v && v <= 60000);
+        if (m < 1 || m > 60000 || w < 0 || w > 60000 || a < 0 || a > w || v < 0 || v > 60000) {
+            std::cerr << "usage: probe_mca_quotient_rank with stdin lines 'm W a V' (1 <= m <= 60000, 0 <= W <= 60000, 0 <= a <= W, 0 <= V <= 60000)\n";
+            return 2;
+        }
         for (Int t = 0; t <= v; ++t) {
             const Int source = count(t, w+1, a);
             Int rank = 0;
