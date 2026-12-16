@@ -1,4 +1,6 @@
 import os, sys, random
+if len(sys.argv) > 1:
+    sys.exit("usage: cmp_score.py")
 sys.argv = ['x', '1', '0']
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mc_uniform_pool.py')).read().split('random.seed(')[0]
 exec(src)
