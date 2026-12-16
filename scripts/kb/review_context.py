@@ -155,7 +155,13 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
             url = canonical_url({"doi": entry.get("doi", "")})
         if url and not any(char.isspace() or ord(char) < 0x20
                            or ord(char) == 0x7F for char in url):
-            refs.append(url)
+            # The shell format comma-joins external_refs (emit_shell),
+            # and keys are already refused a comma for exactly that
+            # reason (_unemittable_key): a URL carrying a literal comma
+            # (a query such as ?a=1,b=2, or a DOI suffix) split into
+            # two refs on that line, the second a bogus fragment.
+            # Percent-encode it; %2C names the same resource.
+            refs.append(url.replace(",", "%2C"))
     return refs
 
 
