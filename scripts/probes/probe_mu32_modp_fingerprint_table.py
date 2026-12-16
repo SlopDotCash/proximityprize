@@ -4,6 +4,8 @@ import os
 import sys
 if len(sys.argv) != 4:
     sys.exit("usage: probe_mu32_modp_fingerprint_table.py P N OUTPUT")
+if not all(a.isascii() and a.isdigit() for a in sys.argv[1:3]):
+    sys.exit("usage: probe_mu32_modp_fingerprint_table.py P N OUTPUT")
 try:
     p=int(sys.argv[1]); N=int(sys.argv[2])
 except ValueError:
