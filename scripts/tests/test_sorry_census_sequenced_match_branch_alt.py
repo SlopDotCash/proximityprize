@@ -168,6 +168,27 @@ class SequencedMatchBranchAltTest(unittest.TestCase):
                 "  simp; match g with | _ =>\n"
                 "    first | first | apply?\n"
             ),
+            "sequenced match branch alternative after parenthesized term match": (
+                "theorem t : True := by\n"
+                "  simp; match g with | _ => first | exact (match h with | _ => 1) | apply?\n"
+            ),
+            "sequenced match branch alternative after nested parenthesized term match": (
+                "theorem t : True := by\n"
+                "  simp; match g with | _ => first | exact (match h with | _ => 1 | _ => 2) | apply?\n"
+            ),
+            "sequenced match multi-pattern branch first": (
+                "theorem t : True := by\n"
+                "  simp; match g with | .some x | .none => first | apply?\n"
+            ),
+            "sequenced match multi-pattern branch alternatives follow": (
+                "theorem t : True := by\n"
+                "  simp; match g with | .some x | .none => first\n"
+                "  | apply?\n"
+            ),
+            "sequenced match branch parenthesized alternative": (
+                "theorem t : True := by\n"
+                "  simp; match g with | _ => first | (first | apply?)\n"
+            ),
         }
         for name, text in shapes.items():
             with self.subTest(shape=name):
@@ -207,10 +228,31 @@ class SequencedMatchBranchAltTest(unittest.TestCase):
                 "theorem t : True := by\n"
                 "  exact (let x := 1; apply?)\n"
             ),
+            "sequenced match multi-pattern branch plain body": (
+                "theorem t : True := by\n"
+                "  simp; match g with | .some x | .none => simp | apply?\n"
+            ),
+            "sequenced match branch exact parenthesized bar term": (
+                "theorem t : True := by\n"
+                "  simp; match g with | _ => exact (a | apply?)\n"
+            ),
         }
         for name, text in shapes.items():
             with self.subTest(shape=name):
                 self.assertEqual(hits(text), [])
+
+    def test_string_bar_stays_masked(self) -> None:
+        # A `|` inside a string literal is masked out before position
+        # checks, so it cannot open an alternative for the `apply?`
+        # spelling inside the same string.
+        text = (
+            "theorem t : True := by\n"
+            "  simp; match g with | _ => first | simp [foo \"a | apply?\"]\n"
+        )
+        mask = sorry_census.strip_comments_map(text)
+        found = [tactic for _, tactic in
+                 sorry_census.library_search_admit_tokens(text, mask)]
+        self.assertEqual(found, [])
 
 
 if __name__ == "__main__":

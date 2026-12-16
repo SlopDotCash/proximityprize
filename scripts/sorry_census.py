@@ -460,6 +460,49 @@ def _seq_prefix_ok(pre: str) -> bool:
     return True
 
 
+def _alt_segments(text: str) -> list[tuple[str, int]]:
+    """`|`-separated segments with the bracket depth at each segment start.
+
+    A bar inside brackets still separates segments (a parenthesised
+    alternative chain `(first | apply?)` counts), but the depth tells a
+    bracketed term match's branch arrow (`exact (match h with | _ => 1)`)
+    apart from a top-level branch arrow: only an arrow at depth 0 ends a
+    pattern. String literals never reach this split: the census masks
+    them out before position checks.
+    """
+    parts: list[tuple[str, int]] = []
+    depth = 0
+    start = 0
+    start_depth = 0
+    for i, ch in enumerate(text):
+        if ch in _OPEN_BRACKETS:
+            depth += 1
+        elif ch in _CLOSE_BRACKETS and depth:
+            depth -= 1
+        elif ch == "|":
+            parts.append((text[start:i], start_depth))
+            start = i + 1
+            start_depth = depth
+    parts.append((text[start:], start_depth))
+    return parts
+
+
+def _branch_arrow(segment: str, base_depth: int) -> int:
+    """Index of the segment's top-level `=>`, or -1 (bracketed arrows are term text)."""
+    depth = base_depth
+    i = 0
+    while i < len(segment):
+        ch = segment[i]
+        if ch in _OPEN_BRACKETS:
+            depth += 1
+        elif ch in _CLOSE_BRACKETS and depth:
+            depth -= 1
+        elif depth == 0 and segment.startswith("=>", i):
+            return i
+        i += 1
+    return -1
+
+
 def _match_branch_alt_kind(post: str) -> str | None:
     """Opener chain a match-family branch body carries after a separator.
 
@@ -476,8 +519,8 @@ def _match_branch_alt_kind(post: str) -> str | None:
     rest = _strip_leads(post.lstrip())
     if not _TACTIC_MATCH_RE.match(rest):
         return None
-    segments = rest.split("|")
-    if not _TACTIC_MATCH_RE.fullmatch(_strip_leads(segments[0].strip())):
+    segments = _alt_segments(rest)
+    if not _TACTIC_MATCH_RE.fullmatch(_strip_leads(segments[0][0].strip())):
         return None
     if len(segments) < 2:
         return None
@@ -485,13 +528,18 @@ def _match_branch_alt_kind(post: str) -> str | None:
     alt_seen = False
     plain_seen = False
     last_body = None
-    for index, segment in enumerate(segments[1:], start=1):
+    for index, (segment, seg_depth) in enumerate(segments[1:], start=1):
         last = index == len(segments) - 1
         stripped = _strip_leads(segment.strip())
         if state == "match":
-            if "=>" not in segment:
+            arrow = _branch_arrow(segment, seg_depth)
+            if arrow < 0:
+                # A further pattern of the same branch (`| .some x | .none
+                # => ...`): the branch arrow sits in a later segment.
+                if stripped and seg_depth == 0 and not last:
+                    continue
                 return None
-            body = _strip_leads(segment.rsplit("=>", 1)[1].strip())
+            body = _strip_leads(segment[arrow + 2:].strip())
             last_body = body
             if re.match(r"(?:exact|refine)\b", body):
                 return None
@@ -508,14 +556,14 @@ def _match_branch_alt_kind(post: str) -> str | None:
                 last_body = None
             elif _TACTIC_ALT_RE.fullmatch(stripped):
                 last_body = stripped
-            elif "=>" in segment:
+            elif _branch_arrow(segment, seg_depth) >= 0:
                 return None
             elif not stripped and not last:
                 return None
             elif stripped:
                 last_body = stripped
     if state == "alt":
-        if not segments[-1].strip():
+        if not segments[-1][0].strip():
             return "alt"
         if last_body is not None and _TACTIC_ALT_RE.fullmatch(last_body):
             return "alt-head"
@@ -567,9 +615,9 @@ def _alt_head_chain(text: str) -> bool:
     rest = rest[head.end():].lstrip()
     if not rest.startswith("|"):
         return False
-    segments = rest.split("|")[1:]
+    segments = _alt_segments(rest)[1:]
     state = "alt"
-    for index, segment in enumerate(segments):
+    for index, (segment, seg_depth) in enumerate(segments):
         last = index == len(segments) - 1
         stripped = _strip_leads(segment.strip())
         if state == "alt":
@@ -577,22 +625,25 @@ def _alt_head_chain(text: str) -> bool:
                 state = "match"
             elif _TACTIC_ALT_RE.fullmatch(stripped):
                 pass
-            elif "=>" in segment:
+            elif _branch_arrow(segment, seg_depth) >= 0:
                 return False
             elif not stripped and not last:
                 return False
         else:
-            if "=>" not in segment:
+            arrow = _branch_arrow(segment, seg_depth)
+            if arrow < 0:
+                if stripped and seg_depth == 0 and not last:
+                    continue
                 return False
-            body = _strip_leads(segment.rsplit("=>", 1)[1].strip())
+            body = _strip_leads(segment[arrow + 2:].strip())
             if re.match(r"(?:exact|refine)\b", body):
                 return False
             if _TACTIC_ALT_RE.fullmatch(body):
                 state = "alt"
     if state == "alt":
-        return not segments[-1].strip() or bool(
-            _TACTIC_ALT_RE.fullmatch(_strip_leads(segments[-1].strip())))
-    return "=>" in segments[-1]
+        return not segments[-1][0].strip() or bool(
+            _TACTIC_ALT_RE.fullmatch(_strip_leads(segments[-1][0].strip())))
+    return _branch_arrow(segments[-1][0], segments[-1][1]) >= 0
 
 
 def _tactic_prefix(prefix: str) -> bool:
