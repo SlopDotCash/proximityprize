@@ -120,6 +120,23 @@ def check_nested_mutations(stmt):
                 and node.target.id not in MUTABLE_REGISTRY_NAMES:
             raise SystemExit("Unsupported nested certificate registry mutation: "
                              "use a top-level literal assignment, +=, append or extend.")
+        # A match capture or an except-handler name rebinds a registry
+        # name without a plain store: `case [RECORDS]:` and
+        # `except E as RECORDS:` replace (or delete) the registry the
+        # literal reader already read, so the published rows would be
+        # the pre-rebinding ones.
+        if isinstance(node, (ast.MatchAs, ast.MatchStar)) \
+                and node.name in REGISTRY_NAMES:
+            raise SystemExit("Unsupported nested certificate registry mutation: "
+                             "use a top-level literal assignment.")
+        if isinstance(node, ast.MatchMapping) \
+                and node.rest in REGISTRY_NAMES:
+            raise SystemExit("Unsupported nested certificate registry mutation: "
+                             "use a top-level literal assignment.")
+        if isinstance(node, ast.ExceptHandler) \
+                and node.name in REGISTRY_NAMES:
+            raise SystemExit("Unsupported nested certificate registry mutation: "
+                             "use a top-level literal assignment.")
         if isinstance(node, (ast.Return, ast.Yield, ast.YieldFrom, ast.Lambda)) \
                 and _aliases_registry(
                     node.body if isinstance(node, ast.Lambda) else node.value):
