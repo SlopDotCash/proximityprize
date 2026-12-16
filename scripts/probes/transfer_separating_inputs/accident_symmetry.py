@@ -16,6 +16,8 @@ here = os.path.dirname(os.path.abspath(__file__))
 # tracebacked; refuse both before reading the census.
 if len(sys.argv) > 2:
     sys.exit("usage: accident_symmetry.py [pmin]")
+if len(sys.argv) > 1 and not (sys.argv[1].isascii() and sys.argv[1].isdigit()):
+    sys.exit("usage: accident_symmetry.py [pmin]")
 try:
     pmin = int(sys.argv[1]) if len(sys.argv) > 1 else 577
 except ValueError:
