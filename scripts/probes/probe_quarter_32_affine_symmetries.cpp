@@ -316,11 +316,14 @@ bool geometric(Affine g) {
 
 int main(int argc, char** argv) {
     int mode = named_field ? 2 : 1;
-    if (argc < mode) return 2;
-    std::string name = named_field ? argv[1] : "";
-    if (named_field && name != "first" && name != "second") return 2;
+    std::string name = named_field && argc > 1 ? argv[1] : "";
     bool nonfaithful = argc == mode+1 && std::string(argv[mode]) == "--nonfaithful";
-    if (argc != mode && !nonfaithful) return 2;
+    if (argc < mode || (named_field && name != "first" && name != "second") ||
+        (argc != mode && !nonfaithful)) {
+        std::cerr << "usage: probe_quarter_32_affine_symmetries"
+                  << (named_field ? " first|second" : "") << " [--nonfaithful]\n";
+        return 2;
+    }
     SplineField field(name);
     int cyclic_classes = 0, klein_classes = 0;
     for (auto group : subgroup_classes()) {
