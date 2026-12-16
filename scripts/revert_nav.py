@@ -100,10 +100,29 @@ def _without_nav(content):
     return content
 
 
+def _is_symlinked_directory(directory):
+    """Whether `directory` is a symlink or reaches one through `..`.
+
+    A final-component check alone is bypassed by ``link/sub/..``: that
+    spelling denotes the link target itself, yet its final component is
+    ``..`` and ``Path(...).is_symlink()`` is False, so the walk wrote
+    through the link the guard exists to refuse. A ``..`` after any
+    symlinked component resolves in the target's parent, not the lexical
+    parent, so refuse that spelling too.
+    """
+    parts = Path(directory).parts
+    for index, part in enumerate(parts):
+        if part == ".." and any(
+                Path(*parts[:prefix + 1]).is_symlink()
+                for prefix in range(index)):
+            return True
+    return Path(directory).is_symlink()
+
+
 def revert_nav(directory):
     # os.walk follows a linked starting directory. Path removes a trailing
     # slash or /. without resolving the link to its target.
-    if Path(directory).is_symlink():
+    if _is_symlinked_directory(directory):
         raise RuntimeError(f"Refusing symlinked directory: {directory}")
     print(f"Reverting nav in {directory}...")
 
