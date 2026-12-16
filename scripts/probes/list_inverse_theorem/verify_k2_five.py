@@ -96,6 +96,8 @@ def char0_check(ch):
 if __name__ == "__main__":
     if not 2 <= len(sys.argv) <= 3:
         sys.exit("usage: verify_k2_five.py CFGFILE [NMAX]")
+    if not all(x.isascii() and x.isdigit() for x in sys.argv[2:]):
+        sys.exit("usage: verify_k2_five.py CFGFILE [NMAX]")
     try:
         with open(sys.argv[1], encoding="utf-8") as source:
             lines = [line.split() for line in source if line.startswith("CFG")]
