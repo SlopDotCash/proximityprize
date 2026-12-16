@@ -27,6 +27,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: oc_g224_witness_exact.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 import math,json,os,tempfile
 from collections import Counter
