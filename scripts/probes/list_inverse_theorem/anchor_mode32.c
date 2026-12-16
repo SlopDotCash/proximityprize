@@ -43,6 +43,7 @@ static int cmp(const void*a,const void*b){ u64 x=*(const u64*)a,y=*(const u64*)b
 int main(int argc,char**argv){
   char *end;
   if(argc!=3){ fprintf(stderr,"usage: anchor_mode32 p r   (p prime, p == 1 mod 32, 0 <= r < 32)\n"); return 1; }
+  for(int i=1;i<argc;i++){ int plain=argv[i][0]!=0; for(const char *q=argv[i];*q;q++) plain=plain&&*q>='0'&&*q<='9'; if(!plain){ fprintf(stderr,"usage: anchor_mode32 p r (plain decimal digits only)\n"); return 1; } }
   errno=0; P=strtoull(argv[1],&end,10);
   if(errno||end==argv[1]||*end!='\0'||argv[1][0]=='-'){ fprintf(stderr,"anchor_mode32: bad prime '%s'\n",argv[1]); return 1; }
   errno=0; long r=strtol(argv[2],&end,10);
