@@ -4,7 +4,7 @@ import sys as _sys
 if len(_sys.argv) < 2 or (__name__ == "__main__" and len(_sys.argv) > 2):
     _sys.exit("usage: scan2.py LISTFILE")
 
-import sys, re
+import sys, re, os
 TOK = re.compile(r'\b(sorry|admit|axiom|native_decide|stop|exact\?|apply\?|decide +native|Lean\.Elab\.Tactic\.evalNativeDecide|implemented_by|extern|skipKernelTC|ofReduceBool|reduceBool|trustCompiler|addDecl|addDeclCore|sorryAx|debug\.skipKernelTC|Lean\.ofReduceBool|unsafe)\b')
 def strip(src):
     out = []; i = 0; n = len(src); depth = 0
@@ -26,7 +26,13 @@ def strip(src):
             out.append('""'); i = j + 1; continue
         out.append(src[i]); i += 1
     return ''.join(out)
-files = [l.strip() for l in open(sys.argv[1]) if l.strip()]
+try:
+    with open(sys.argv[1], encoding='utf-8') as _listing:
+        files = [l.strip() for l in _listing if l.strip()]
+except OSError as _error:
+    sys.exit(f"usage: scan2.py LISTFILE (cannot read {sys.argv[1]}: {_error})")
+if not files or any(not os.path.isfile(_listed) for _listed in files):
+    sys.exit("usage: scan2.py LISTFILE (list must name existing files)")
 hits = {}
 for f in files:
     s = strip(open(f, encoding='utf-8').read())
