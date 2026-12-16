@@ -102,6 +102,9 @@ def verify(full=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
-        "--full", action="store_true", help="rerun each underlying certificate too"
+        "--full", action="count", help="rerun each underlying certificate too"
     )
-    verify(parser.parse_args().full)
+    full = parser.parse_args().full
+    if full and full > 1:
+        parser.error("--full may be given at most once")
+    verify(bool(full))
