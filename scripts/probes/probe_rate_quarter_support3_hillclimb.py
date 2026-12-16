@@ -81,11 +81,19 @@ def run(restarts, steps, seed):
     print(f"final_best={global_best[0]} data={global_best[1]}")
 
 
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--restarts", type=int, default=20)
-    parser.add_argument("--steps", type=int, default=2000)
-    parser.add_argument("--seed", type=int, default=400)
+    parser.add_argument("--restarts", type=_plain_int, default=20)
+    parser.add_argument("--steps", type=_plain_int, default=2000)
+    parser.add_argument("--seed", type=_plain_int, default=400)
     args = parser.parse_args()
     # With no restarts, or no steps (the initial score is only recorded
     # inside the step loop), the search evaluated nothing yet printed
