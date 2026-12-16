@@ -115,11 +115,20 @@ def verify(agreements=A):
     return kept
 
 
+
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise ValueError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("agreements", type=int, nargs="?", default=A)
+    parser.add_argument("agreements", type=_plain_int, nargs="?", default=A)
     agreements = parser.parse_args().agreements
     if not A <= agreements <= N:
         parser.error(f"agreements must be between {A} and {N}")
