@@ -320,7 +320,12 @@ void block() {
     process(0, 0, 0, 0);
   }
 }
-int main() {
+int main(int argc, char** argv) {
+  (void)argv;
+  if (argc != 1) {
+    std::cerr << "usage: disjoint (no arguments)\n";
+    return 2;
+  }
   u z = pw(7, (P - 1) / 16);
   assert(pw(z, 8) == P - 1);
   for (int i = 0; i < 16; i++)
