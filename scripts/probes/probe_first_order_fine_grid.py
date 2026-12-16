@@ -198,6 +198,9 @@ def main():
         if len(sys.argv) != 8 or sys.argv[1] != "--search":
             sys.exit("usage: probe_first_order_fine_grid.py "
                      "[--search DEN LOW HIGH MLOW MHIGH MSTEP]")
+        if not all(x.isascii() and x.isdigit() for x in sys.argv[2:]):
+            sys.exit("usage: probe_first_order_fine_grid.py "
+                     "[--search DEN LOW HIGH MLOW MHIGH MSTEP]")
         try:
             search(*(int(x) for x in sys.argv[2:]))
         except ValueError as error:
