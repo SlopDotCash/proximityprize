@@ -177,10 +177,18 @@ def audit(root: Path = ROOT, limit: int = 50) -> dict:
     }
 
 
+def _plain_int(value: str) -> int:
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="Write the bounded JSON report to this path.")
-    parser.add_argument("--limit", type=int, default=50, help="Maximum reported names/failures (default: 50).")
+    parser.add_argument("--limit", type=_plain_int, default=50, help="Maximum reported names/failures (default: 50).")
     args = parser.parse_args()
     if args.limit < 1:
         parser.error("--limit must be positive")
