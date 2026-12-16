@@ -33,6 +33,8 @@ if __name__ == "__main__":
     # header alone and exited 0.  Extra arguments were dropped.
     if len(sys.argv) > 2:
         sys.exit("usage: inv_r1_bound2.py [NMAX]")
+    if len(sys.argv) > 1 and not (sys.argv[1].isascii() and sys.argv[1].isdigit()):
+        sys.exit("usage: inv_r1_bound2.py [NMAX]")
     try:
         nmax = int(sys.argv[1]) if len(sys.argv) > 1 else 1024
     except ValueError:
