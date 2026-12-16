@@ -158,9 +158,12 @@ def main():
         allow_abbrev=False,
     )
     parser.add_argument(
-        "--full", action="store_true",
+        "--full", action="count",
         help="run the complete 641-gamma GS census instead of the sampled check")
-    full = parser.parse_args().full
+    full_count = parser.parse_args().full
+    if full_count and full_count > 1:
+        parser.error("--full may be given at most once")
+    full = bool(full_count)
     xs, u0, u1, lines, cores = build()
     wit, _ = witness_census(P, xs, T, lines, cores, u0, u1, k=K)
     print(f"[m10] witness-level badCount = {len(wit)} "
