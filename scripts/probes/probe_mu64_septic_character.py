@@ -127,12 +127,20 @@ def verify_sextics(hits):
     print(f"{len(orbits)} cubic orbits, SHA-256 {digest}; every split sextic descends through X^2")
 
 
+def _plain_int(value: str) -> int:
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--workers", type=int, default=1)
-    parser.add_argument("--anchor", type=int, nargs=2)
-    parser.add_argument("--degree", type=int, choices=(6,7), default=7)
-    parser.add_argument("--minimum-fiber", type=int, choices=(6,7))
+    parser.add_argument("--workers", type=_plain_int, default=1)
+    parser.add_argument("--anchor", type=_plain_int, nargs=2)
+    parser.add_argument("--degree", type=_plain_int, choices=(6,7), default=7)
+    parser.add_argument("--minimum-fiber", type=_plain_int, choices=(6,7))
     args = parser.parse_args()
     if args.workers <= 0:
         parser.error("--workers must be positive")
