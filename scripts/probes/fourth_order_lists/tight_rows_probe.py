@@ -10,6 +10,8 @@ then the block budget with tight rows at in-tree profiles.
 import itertools, sys
 if __name__ == "__main__" and len(sys.argv) > 1:
     sys.exit("usage: tight_rows_probe.py")
+if __name__ == "__main__" and not __debug__:
+    sys.exit("Run with assertions enabled")
 from fo4core import tsub, countBelowD, blockBudget, n
 
 def tight_rows(t, z, m, W):
