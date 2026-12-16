@@ -183,6 +183,8 @@ if __name__ == "__main__":
     elif mode == "lemma":
         if len(sys.argv) != 4:
             sys.exit("usage: probe_dyadic_pencil_parity_lemma.py lemma N FILE")
+        if not (sys.argv[2].isascii() and sys.argv[2].isdigit()):
+            sys.exit("usage: probe_dyadic_pencil_parity_lemma.py lemma N FILE")
         try:
             n = int(sys.argv[2])
         except ValueError:
