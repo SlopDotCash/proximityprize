@@ -105,6 +105,8 @@ if __name__ == '__main__':
         sys.exit('PMAX must be non-negative: a negative value searches no levels')
     if not ps or any(not 0 <= p <= pmax for p in ps):
         sys.exit('PS entries must be levels in 0..PMAX')
+    if rate < 2 or rate & (rate - 1) or rate > N // 2 or not 0 < e < N or hdiv < 1:
+        sys.exit('usage: optimize_mirror.py RATE E PMAX [HDIV [PS|all [anchor]]]')
     if len(sys.argv) > 6 and sys.argv[6] == 'anchor':
         ANCHOR = True
     n = N
