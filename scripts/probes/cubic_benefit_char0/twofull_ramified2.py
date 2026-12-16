@@ -281,6 +281,8 @@ if __name__ == "__main__":
             NPROC, PID = int(sys.argv[4]), int(sys.argv[5])
     except ValueError:
         sys.exit("usage: twofull_ramified2.py n tmin [maxdim [nproc pid]]")
+    if n < 8 or n & (n - 1) or tmin < 1 or maxdim < 0 or NPROC < 1 or not 0 <= PID < NPROC:
+        sys.exit("usage: twofull_ramified2.py n tmin [maxdim [nproc pid]]")
     found, st = census(n, tmin, maxdim)
     bym = {}
     for key, (m, c) in found.items():
