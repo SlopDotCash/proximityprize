@@ -21,12 +21,34 @@ Usage: probe_w6_kfour_sourcesix_cpsat.py [pop] [timeout_s]
 import argparse
 import itertools
 import math
+import re
 
 
 def require(condition, message):
     """Keep the independent SAT-model verifier active under Python optimization."""
     if not condition:
         raise AssertionError(message)
+
+
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
+_PLAIN_FLOAT = re.compile(r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
+def _plain_float(value):
+    """Parse only a plain finite decimal float spelling."""
+    if _PLAIN_FLOAT.fullmatch(value) is None:
+        raise argparse.ArgumentTypeError(f"invalid plain float value: {value!r}")
+    result = float(value)
+    if not math.isfinite(result):
+        raise argparse.ArgumentTypeError(f"invalid plain float value: {value!r}")
+    return result
 
 
 def build(pop, timeout_s):
@@ -140,8 +162,8 @@ def verify(sigs):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("pop", type=int, nargs="?", default=14)
-    parser.add_argument("timeout", type=float, nargs="?", default=1800.0)
+    parser.add_argument("pop", type=_plain_int, nargs="?", default=14)
+    parser.add_argument("timeout", type=_plain_float, nargs="?", default=1800.0)
     args = parser.parse_args()
     if args.pop < 1:
         parser.error("pop must be positive (number of signatures)")
