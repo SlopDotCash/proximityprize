@@ -43,4 +43,6 @@ if __name__ == "__main__":
         sys.exit("usage: budget_anchor.py ORDER SIZE LO HI DEV LIMIT BL")
     if bl < 0:
         sys.exit("usage: budget_anchor.py ORDER SIZE LO HI DEV LIMIT BL (BL must be >= 0)")
+    if order < 4 or order & (order - 1) or not 1 <= size < order or not 0 <= lo < hi or dev < 0 or limit < 1:
+        sys.exit("usage: budget_anchor.py ORDER SIZE LO HI DEV LIMIT BL")
     run(order, size, range(lo, hi), dev, limit, 1 << bl)
