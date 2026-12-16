@@ -96,6 +96,22 @@ def _mapping(value: Any, field: str) -> dict[str, Any]:
     return value
 
 
+def _reject_unknown_keys(
+        mapping: dict[str, Any], section: str, keys: tuple[str, ...]) -> None:
+    """Reject keys the schema-version-1 builder never writes.
+
+    An unknown key is how a misspelled field hides: ``cache.exact_hitt``
+    alongside a null ``exact_hit`` validated as "cache result unknown"
+    while the recorded value sat under a name no reader looks at. The
+    schema version already gates format changes, so a key outside the
+    version-1 set is malformed metadata, not a future extension.
+    """
+    unknown = sorted(set(mapping) - set(keys))
+    if unknown:
+        raise MetadataError(
+            f"{section} has unknown key(s): {', '.join(unknown)}")
+
+
 def _require_keys(mapping: dict[str, Any], section: str, keys: tuple[str, ...]) -> None:
     """Require every key the builder writes to be present (a null value is fine).
 
@@ -183,6 +199,20 @@ def validate_metadata(value: Any) -> dict[str, Any]:
     dependencies = _mapping(root.get("dependencies"), "dependencies")
     cache = _mapping(root.get("cache"), "cache")
     runner = _mapping(root.get("runner"), "runner")
+
+    _reject_unknown_keys(
+        root, "metadata",
+        ("schema_version", "run", "git", "dependencies", "cache", "runner"))
+    _reject_unknown_keys(run, "run", ("id", "attempt", "event"))
+    _reject_unknown_keys(
+        git, "git", ("head_sha", "checkout_sha", "base_sha", "ref"))
+    _reject_unknown_keys(
+        dependencies, "dependencies", ("lake_manifest_sha256",))
+    _reject_unknown_keys(
+        cache, "cache", ("primary_key", "matched_key", "exact_hit"))
+    _reject_unknown_keys(
+        runner, "runner",
+        ("os", "arch", "image_os", "image_version", "cores"))
 
     _require_keys(git, "git", ("head_sha", "checkout_sha", "base_sha"))
     _require_keys(cache, "cache", ("primary_key", "matched_key", "exact_hit"))
