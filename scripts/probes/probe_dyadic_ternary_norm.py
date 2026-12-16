@@ -46,9 +46,17 @@ def check(n):
     print(f"n={n} minimum log(D)/d={log(norm)/d:.6f} at c={exponent}", flush=True)
 
 
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--max-exponent", type=int, default=10)
+    parser.add_argument("--max-exponent", type=_plain_int, default=10)
     args = parser.parse_args()
     if args.max_exponent < 2:
         parser.error("--max-exponent must be at least 2")
