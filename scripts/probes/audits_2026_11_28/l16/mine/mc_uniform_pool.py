@@ -89,6 +89,8 @@ try:
     samples = int(sys.argv[2]) if len(sys.argv) > 2 else 100000
 except ValueError:
     sys.exit("usage: mc_uniform_pool.py [SEED [SAMPLES]]")
+if samples < 1:
+    sys.exit("usage: mc_uniform_pool.py [SEED [SAMPLES]]")
 random.seed(seed)
 thr = 9504
 anchors = list(range(8, M, 8))
