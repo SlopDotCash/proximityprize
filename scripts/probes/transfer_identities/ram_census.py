@@ -5,6 +5,8 @@ from collections import Counter
 from pencil_lib import read_fibre_census, gen_mu, locator_p, mask_to_set
 if len(sys.argv) != 5:
     sys.exit("usage: ram_census.py N d p rawfile")
+if not all(x.isascii() and x.isdigit() for x in sys.argv[1:4]):
+    sys.exit("usage: ram_census.py N d p rawfile")
 try:
     N, d, p = map(int, sys.argv[1:4])
 except ValueError:
