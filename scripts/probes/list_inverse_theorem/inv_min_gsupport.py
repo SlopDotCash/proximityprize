@@ -8,6 +8,14 @@ import sys as _sys
 
 if len(_sys.argv) < 6 or (__name__ == "__main__" and len(_sys.argv) > 6):
     _sys.exit("usage: inv_min_gsupport.py FN N K R LMAX")
+if __name__ == "__main__":
+    import os as _os
+    try:
+        _n, _k, _r, _lmax = map(int, _sys.argv[2:6])
+    except ValueError:
+        _sys.exit("usage: inv_min_gsupport.py FN N K R LMAX")
+    if not _os.path.isfile(_sys.argv[1]) or _n < 2 or _n & (_n - 1) or not 1 <= _k < _n or _r < 1 or _lmax < 1:
+        _sys.exit("usage: inv_min_gsupport.py FN N K R LMAX")
 
 import sys, json
 from itertools import combinations
