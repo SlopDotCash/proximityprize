@@ -638,17 +638,25 @@ def trend(rate_denom, d, ms, nexp=18, rounds=300):
     print("== trend " + "  ".join(f"m{m}:{A}({A / s:.5f})" for m, A in out), flush=True)
 
 
+def _plain_int(value: str) -> int:
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("cmd", choices=["selftest", "scan", "trend", "paramtrend", "param2"])
     # Defaults stay None until after the per-command check below, so an
     # explicitly passed option is distinguishable from an omitted one.
-    ap.add_argument("--rate", type=int, default=None)
-    ap.add_argument("--d", type=int, default=None)
-    ap.add_argument("--m", type=int, default=None)
+    ap.add_argument("--rate", type=_plain_int, default=None)
+    ap.add_argument("--d", type=_plain_int, default=None)
+    ap.add_argument("--m", type=_plain_int, default=None)
     ap.add_argument("--ms", type=str, default=None)
-    ap.add_argument("--nexp", type=int, default=None)
-    ap.add_argument("--rounds", type=int, default=None)
+    ap.add_argument("--nexp", type=_plain_int, default=None)
+    ap.add_argument("--rounds", type=_plain_int, default=None)
     args = ap.parse_args()
     # Refuse options the chosen command never reads instead of silently
     # dropping them: `scan --ms 999` used to run the scan and exit 0
@@ -683,8 +691,8 @@ if __name__ == "__main__":
     if args.m < 1:
         ap.error("--m must be positive")
     try:
-        ms = [int(x) for x in args.ms.split(",")]
-    except ValueError:
+        ms = [_plain_int(x) for x in args.ms.split(",")]
+    except (ValueError, argparse.ArgumentTypeError):
         ap.error("--ms must be a comma-separated list of integers")
     if any(m < 1 for m in ms):
         ap.error("--ms entries must be positive")
