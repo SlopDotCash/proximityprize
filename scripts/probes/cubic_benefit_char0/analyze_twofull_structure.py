@@ -20,11 +20,15 @@ from collections import Counter
 
 
 def load(n):
+    import os as _os
+    import sys as _sys
     out = []
     if n == 32:
         files = ['twofull3_n32_t4.json']
     else:
         files = sorted(glob.glob('twofull3_n64_t6_p*of8.json'))
+    if not files or any(not _os.path.isfile(_f) for _f in files):
+        _sys.exit("usage: analyze_twofull_structure.py (run from the directory containing twofull3_n32_t4.json and the twofull3_n64_t6_p*of8.json census files)")
     seen = set()
     for f in files:
         d = json.load(open(f))
@@ -37,6 +41,8 @@ def load(n):
                     continue
                 seen.add(key)
                 out.append((int(m), [list(s) for s in cfg]))
+    if not out:
+        _sys.exit(f"usage: analyze_twofull_structure.py (the n={n} census files contain no classes)")
     return out
 
 
