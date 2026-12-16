@@ -21,6 +21,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: check_modq.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 import json, os
 from fractions import Fraction
