@@ -122,11 +122,18 @@ def depth_census(p: int, H: list, r: int):
     return eq_fiber, pop_fiber
 
 
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--nmax", type=int, default=16)
-    ap.add_argument("--rmax", type=int, default=6)
-    ap.add_argument("--random", type=int, default=0,
+    ap.add_argument("--nmax", type=_plain_int, default=16)
+    ap.add_argument("--rmax", type=_plain_int, default=6)
+    ap.add_argument("--random", type=_plain_int, default=0,
                     help="also test K random n-subsets of ZMod p per cell (control)")
     args = ap.parse_args()
     if args.nmax < 4:
