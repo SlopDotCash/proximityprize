@@ -431,6 +431,35 @@ def _tactic_prefix(prefix: str) -> bool:
     return not brackets
 
 
+
+def _tactic_continuation(rest: str) -> bool:
+    """Whether text after a tactic start leaves the next line in tactic position.
+
+    A parent line such as `by trivial;`, `by first | trivial |`, or
+    `by cases h with | intro =>` continues its tactic sequence, alternative,
+    or branch on the following line, so a bare `apply?` there is a tactic.
+    A `;` inside a `let` term stays a term separator, mirroring
+    `_tactic_prefix`.
+    """
+    tail = rest.strip()
+    while True:
+        lead = _TACTIC_LEAD_RE.match(tail)
+        tail = tail[lead.end():]
+        scope = _TACTIC_SCOPE_RE.match(tail)
+        if not scope:
+            break
+        tail = tail[scope.end():]
+    if not tail or _TACTIC_BODY_RE.fullmatch(tail) or _TACTIC_CASE_RE.fullmatch(tail):
+        return True
+    if _TACTIC_ALT_RE.match(tail) and tail.rstrip().endswith("|"):
+        return True
+    if tail.rstrip().endswith("=>") and (
+            _TACTIC_MATCH_RE.search(tail) or _TACTIC_CASE_RE.search(tail)):
+        return True
+    if tail.rstrip().endswith((";", "<;>")) and not re.search(r"\blet\b", tail):
+        return True
+    return False
+
 def _apply_tactic_position(code: str, start: int) -> bool:
     """Recognize inline and indented entries in proofs and tactic quotations."""
     line_start = code.rfind("\n", 0, start) + 1
@@ -479,12 +508,14 @@ def _apply_tactic_position(code: str, start: int) -> bool:
             rest = line[match.end():]
             first_tactic = match.end() + len(rest) - len(rest.lstrip())
             if not alternative and (not rest.strip() or first_tactic <= indent
-                                    or _TACTIC_BODY_RE.fullmatch(rest.strip())):
+                                    or _TACTIC_BODY_RE.fullmatch(rest.strip())
+                                    or _tactic_continuation(rest)):
                 return True
         if body.startswith("|") and body.endswith("=>"):
             alternative = match_branch = True
         elif not (_TACTIC_BODY_RE.fullmatch(body) or _TACTIC_CASE_RE.fullmatch(body)
-                  or _TACTIC_SCOPE_RE.fullmatch(body) or _TACTIC_MATCH_RE.fullmatch(body)):
+                  or _TACTIC_SCOPE_RE.fullmatch(body) or _TACTIC_MATCH_RE.fullmatch(body)
+                  or _tactic_continuation(body)):
             return False
         indent = parent_indent
     return False
