@@ -18,6 +18,8 @@ from itertools import permutations
 import sys
 
 
+if len(sys.argv) > 1 and not (sys.argv[1].isascii() and sys.argv[1].isdigit()):
+    sys.exit("usage: probe_rate_quarter_locator_doubling_extension.py [P]")
 try:
     P = int(sys.argv[1]) if len(sys.argv) > 1 else 193
 except ValueError:
