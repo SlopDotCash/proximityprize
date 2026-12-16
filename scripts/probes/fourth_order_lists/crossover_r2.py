@@ -25,6 +25,8 @@ WIN = {2: (10, 110, 4, 70, 0, 23, 160), 4: (10, 110, 4, 85, 0, 28, 220),
 def main():
     if len(sys.argv) > 2:
         sys.exit("usage: crossover_r2.py [JOBS]")
+    if len(sys.argv) > 1 and not (sys.argv[1].isascii() and sys.argv[1].isdigit()):
+        sys.exit("usage: crossover_r2.py [JOBS]")
     try:
         jobs = int(sys.argv[1]) if len(sys.argv) > 1 else 3
     except ValueError:
