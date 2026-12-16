@@ -10,20 +10,34 @@ import sys
 from collections import Counter
 from common import *
 from invariants import is_pencil_p
-n, d, p, fn = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+try:
+    n, d, p = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
+except ValueError:
+    sys.exit("usage: tformula.py N D P FN")
+fn = sys.argv[4]
+if (n < 4 or n & (n - 1) or d < 1 or 3 * d > n
+        or (p - 1) % n or not is_probable_prime(p)):
+    sys.exit("usage: tformula.py N D P FN")
 g = None
 for h in range(2, p):
     gg = pow(h, (p-1)//n, p)
     if pow(gg, n//2, p) != 1: g = gg; break
 cyc = Cyc(n)
 classes = set()
-for line in open(fn):
+try:
+    with open(fn) as source:
+        lines = source.readlines()
+except OSError as error:
+    sys.exit(f"cannot read {fn}: {error}")
+for line in lines:
     if not line.strip(): continue
     ms = [int(x, 16) for x in line.split()]
     classes.add(dihedral_canon(tuple(tuple(e for e in range(n) if m >> e & 1) for m in ms), n))
 def esym(coeffs, d, i):
     c = coeffs[d - i]
     return c if i % 2 == 0 else cyc.scal(-1, c)
+if not classes:
+    sys.exit(f"no classes in {fn}: nothing to analyse")
 pat = Counter(); mism = 0; checked = 0
 for (A, B, C) in sorted(classes):
     sA, sB, sC = sum(A) % n, sum(B) % n, sum(C) % n
