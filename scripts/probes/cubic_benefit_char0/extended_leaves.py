@@ -107,6 +107,6 @@ if __name__ == "__main__":
         _args = [int(x) for x in sys.argv[1:]]
     except ValueError:
         sys.exit("usage: extended_leaves.py n tmin maxdim [maxenum]")
-    if _args[0] < 4 or _args[0] & (_args[0] - 1):
+    if _args[0] < 4 or _args[0] & (_args[0] - 1) or not 1 <= _args[1] <= _args[0] or _args[2] < 0 or (len(_args) > 3 and _args[3] < 0):
         sys.exit("usage: extended_leaves.py n tmin maxdim [maxenum]")
     main(_args[0], _args[1], _args[2])  # optional argv[4]: max dimension to enumerate
