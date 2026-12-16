@@ -25,12 +25,19 @@ static Table counts(int n, std::initializer_list<int> weights) {
 
 static Count at(const Table &a, int i) { return i <= 0 ? 0 : a.at(i); }
 
-int main() {
+int main(int argc, char **argv) {
+    (void)argv;
     int m, W, c;
-    if (!(std::cin >> m >> W >> c)) return 1;
+    if (argc != 1 || !(std::cin >> m >> W >> c)) {
+        std::cerr << "usage: adaptive_planes with stdin 'm W c' then 't first end' triples\n";
+        return 2;
+    }
     // A single table is bounded by binom(4W+12,4). Each charge for
     // W planes is at most W*binom(W+3,3). Aggregate rows in Python.
-    assert(1 <= m && m <= 20000 && 1 <= W && W <= 12000 && 0 <= c && c <= W);
+    if (!(1 <= m && m <= 20000 && 1 <= W && W <= 12000 && 0 <= c && c <= W)) {
+        std::cerr << "usage: adaptive_planes with stdin 'm W c' (1 <= m <= 20000, 1 <= W <= 12000, 0 <= c <= W)\n";
+        return 2;
+    }
     const auto F = counts(W, {1, 2, 3, 4});
     const auto J = counts(W, {1, 2, 3, 2});
     const auto T = counts(W, {2, 3, 4});
@@ -49,11 +56,17 @@ int main() {
 
     int t, first, end;
     while (std::cin >> t >> first >> end) {
-        assert(0 <= t && t <= 40000);
+        if (!(0 <= t && t <= 40000)) {
+            std::cerr << "usage: adaptive_planes with stdin 't first end' triples (0 <= t <= 40000)\n";
+            return 2;
+        }
         std::uint64_t total = 0;
         for (int y = first; y < end; ++y) {
             const int M = m + y - t;
-            assert(1 <= y && y <= W && 1 <= M && M <= W);
+            if (!(1 <= y && y <= W && 1 <= M && M <= W)) {
+                std::cerr << "usage: adaptive_planes with stdin 't first end' triples (1 <= first, 1 <= m + y - t <= W)\n";
+                return 2;
+            }
             if (M > 4 * t) continue;
             const int z = W + 1 - M, q = min(z, c + 1), h0 = z + c;
             const int A = max((M + 3) / 4, (M - c + 2) / 3), B = min(t, W);
