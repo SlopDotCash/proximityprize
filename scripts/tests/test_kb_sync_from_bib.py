@@ -63,6 +63,18 @@ class ExternalBib(unittest.TestCase):
             self.assertEqual(payload["source_bib"], bib.resolve().as_posix())
             self.assertEqual(payload["entries"]["doe2020"]["title"], "A Title")
 
+    def test_abbreviated_long_options_are_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bib = Path(directory) / "refs.bib"
+            bib.write_text(CLI_BIB, encoding="utf-8")
+            output = Path(directory) / "references.json"
+            result = subprocess.run(
+                [sys.executable, str(KB / "sync_from_bib.py"),
+                 "--bi", str(bib), "--out", str(output)],
+                capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertFalse(output.exists())
+
     def test_in_repo_bib_keeps_its_relative_source_path(self):
         payload = sync_from_bib.build_payload(sync_from_bib.DEFAULT_BIB_PATH)
         self.assertEqual(
