@@ -135,6 +135,8 @@ if __name__ == "__main__":
     # prime 1 mod N and three disjoint d-fibres must fit in mu_N.
     if not 5 <= len(sys.argv) <= 6:
         sys.exit("usage: verify_identities.py N d p rawfile [max]")
+    if not all(x.isascii() and x.isdigit() for x in sys.argv[1:4] + sys.argv[5:]):
+        sys.exit("usage: verify_identities.py N d p rawfile [max]")
     try:
         N, d, p = map(int, sys.argv[1:4])
         mx = int(sys.argv[5]) if len(sys.argv) > 5 else 10**9
