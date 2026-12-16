@@ -3,6 +3,8 @@ import argparse
 
 if __name__ == "__main__":
     argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
 
 # G242 probe: verify the CARRIER-CORRECT fiber large-sieve for the quotient-Jacobi object.
 # Fable G241 showed G240's l2_mass_floor_of_quotient_fibers has a carrier bug: fiber map is over G
