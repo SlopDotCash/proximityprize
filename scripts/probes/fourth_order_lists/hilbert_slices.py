@@ -168,4 +168,6 @@ def small_control():
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
     small_control()
