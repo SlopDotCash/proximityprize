@@ -14,8 +14,8 @@ except ValueError:
 fn = sys.argv[4]
 if n < 2 or n & (n - 1):
     sys.exit("n must be a power of two >= 2")
-if d < 2:
-    sys.exit("d must be at least 2: levels i = 1..d-1 are empty otherwise")
+if d < 2 or 3 * d > n:
+    sys.exit("d must satisfy 2 <= d and 3d <= n: levels i = 1..d-1 are empty otherwise and three disjoint fibres cannot fit")
 if p < 3 or not is_probable_prime(p):
     sys.exit("p must be an odd prime")
 if (p - 1) % n:
@@ -36,6 +36,8 @@ for row in rows:
         if len({sum(fibre) % n for fibre in row["cls"]}) != 3:
             sys.exit("case I requires three distinct products")
 
+if not any(row["case"] == "I" for row in rows):
+    sys.exit(f"no Case-I rows in {fn}: nothing to check")
 
 def esym(X, i):
     coeffs = poly_from_roots_cyc(cyc, X); c = coeffs[len(X) - i]
