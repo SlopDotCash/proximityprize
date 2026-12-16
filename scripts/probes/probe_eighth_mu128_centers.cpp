@@ -197,7 +197,12 @@ struct Search {
 };
 } // namespace
 
-int main() {
+int main(int argc, char **argv) {
+    (void)argv;
+    if (argc != 1) {
+        std::cerr << "usage: probe_eighth_mu128_centers (no arguments)\n";
+        return 2;
+    }
     Search(false).run();
     Search(true).run();
 }
