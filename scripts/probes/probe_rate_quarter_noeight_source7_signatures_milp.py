@@ -10,9 +10,32 @@ UNSAT certificate. Returned binary assignments are checked against every
 model constraint before decoding signatures.
 """
 
+import argparse
+import re
 from argparse import ArgumentParser
 from itertools import combinations
 from math import inf, isfinite
+
+
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
+_PLAIN_FLOAT = re.compile(r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
+def _plain_float(value):
+    """Parse only a plain finite decimal float spelling."""
+    if _PLAIN_FLOAT.fullmatch(value) is None:
+        raise argparse.ArgumentTypeError(f"invalid plain float value: {value!r}")
+    result = float(value)
+    if not isfinite(result):
+        raise argparse.ArgumentTypeError(f"invalid plain float value: {value!r}")
+    return result
 
 
 SOURCE_SIZE = 7
@@ -249,10 +272,10 @@ def run(signatures=13, maximum=2, regular_only=False, timeout=300,
 
 if __name__ == "__main__":
     parser = ArgumentParser()
-    parser.add_argument("--signatures", type=int, default=13)
-    parser.add_argument("--max-balanced-witnesses", type=int, default=2)
+    parser.add_argument("--signatures", type=_plain_int, default=13)
+    parser.add_argument("--max-balanced-witnesses", type=_plain_int, default=2)
     parser.add_argument("--regular-only", action="store_true")
-    parser.add_argument("--timeout", type=float, default=300)
+    parser.add_argument("--timeout", type=_plain_float, default=300)
     parser.add_argument("--regular-balance-only", action="store_true")
     args = parser.parse_args()
     if args.signatures < 1:
