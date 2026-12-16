@@ -209,7 +209,7 @@ def inject_nav(directory, root_dir):
     return pages
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 2 or not sys.argv[1]:
         # Exactly one argument is defined; refuse extras instead of silently
         # dropping a mistyped flag (e.g. --dry-run) and writing anyway.
         print("Usage: uv run --no-project --python 3.12 python inject_nav.py <target_directory_base>")
