@@ -367,24 +367,30 @@ def run(signatures=13, max_balanced_witnesses=2, timeout_ms=0,
     return status
 
 
+def _plain_int(value):
+    if not (value.isascii() and value.isdigit()):
+        raise ValueError("integer options read plain decimal digits only")
+    return int(value)
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(allow_abbrev=False)
-    parser.add_argument("--signatures", type=int, default=13)
-    parser.add_argument("--max-balanced-witnesses", type=int, default=2)
-    parser.add_argument("--timeout-ms", type=int)
+    parser.add_argument("--signatures", type=_plain_int, default=13)
+    parser.add_argument("--max-balanced-witnesses", type=_plain_int, default=2)
+    parser.add_argument("--timeout-ms", type=_plain_int)
     parser.add_argument("--regular-only", action="store_true")
-    parser.add_argument("--heuristic-restarts", type=int, default=0)
-    parser.add_argument("--heuristic-steps", type=int)
-    parser.add_argument("--seed", type=int)
-    parser.add_argument("--second-root-intersection", type=int)
-    parser.add_argument("--second-missed-intersection", type=int)
+    parser.add_argument("--heuristic-restarts", type=_plain_int, default=0)
+    parser.add_argument("--heuristic-steps", type=_plain_int)
+    parser.add_argument("--seed", type=_plain_int)
+    parser.add_argument("--second-root-intersection", type=_plain_int)
+    parser.add_argument("--second-missed-intersection", type=_plain_int)
     parser.add_argument("--engine", choices=("qffd", "smt"))
     parser.add_argument("--regular-balance-only", action="store_true")
     parser.add_argument("--pb-solver", choices=(
         "solver", "circuit", "sorting", "totalizer", "binary_merge",
         "segmented"))
-    parser.add_argument("--threads", type=int)
-    parser.add_argument("--regular-count", type=int)
+    parser.add_argument("--threads", type=_plain_int)
+    parser.add_argument("--regular-count", type=_plain_int)
     parser.add_argument("--first-regular", action="store_true")
     args = parser.parse_args()
     # The heuristic path never reaches the exact backend, so its
