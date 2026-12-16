@@ -42,9 +42,31 @@ counting bound equals the exact rank at d=1.
 """
 import argparse
 import math
+import re
 import sys
 
 import numpy as np
+
+
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
+_PLAIN_FLOAT = re.compile(r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
+def _plain_float(value):
+    """Parse only a plain finite decimal float spelling."""
+    if _PLAIN_FLOAT.fullmatch(value) is None:
+        raise argparse.ArgumentTypeError(f"invalid plain float value: {value!r}")
+    result = float(value)
+    if not math.isfinite(result):
+        raise argparse.ArgumentTypeError(f"invalid plain float value: {value!r}")
+    return result
 
 
 class Grid:
@@ -290,10 +312,10 @@ def sweep(rho, ds_list, hs=(0.02, 0.01, 0.005), jmax=None):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("cmd", choices=["validate", "solve", "sweep"])
-    ap.add_argument("--rho", type=float, default=None)
-    ap.add_argument("--d", type=int, default=None)
+    ap.add_argument("--rho", type=_plain_float, default=None)
+    ap.add_argument("--d", type=_plain_int, default=None)
     ap.add_argument("--ds", type=str, default=None)
-    ap.add_argument("--jmax", type=float, default=None)
+    ap.add_argument("--jmax", type=_plain_float, default=None)
     ap.add_argument("--hs", type=str, default=None)
     args = ap.parse_args()
     # Options a command does not use were silently dropped: sweep
@@ -316,9 +338,9 @@ if __name__ == "__main__":
     if args.hs is None:
         args.hs = "0.02,0.01,0.005"
     try:
-        hs = tuple(float(x) for x in args.hs.split(","))
-        ds = [int(x) for x in args.ds.split(",")]
-    except ValueError:
+        hs = tuple(_plain_float(x) for x in args.hs.split(","))
+        ds = [_plain_int(x) for x in args.ds.split(",")]
+    except (ValueError, argparse.ArgumentTypeError):
         ap.error("--ds and --hs must be comma-separated numbers")
     if not 0 < args.rho < 1:
         ap.error("--rho must be a code rate in (0, 1)")
