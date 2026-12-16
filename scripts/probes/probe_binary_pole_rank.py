@@ -219,9 +219,12 @@ if __name__ == "__main__":
         raise RuntimeError("Run with assertions enabled")
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
-        "--private", action="store_true", help="check eight BLS anchors"
+        "--private", action="count", help="check eight BLS anchors"
     )
-    if parser.parse_args().private:
+    private = parser.parse_args().private
+    if private and private > 1:
+        parser.error("--private may be given at most once")
+    if private:
         private()
     binary()
     minimum_rank()
