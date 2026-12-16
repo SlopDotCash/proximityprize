@@ -76,21 +76,36 @@ public:
 
 int main(int argc, char **argv) {
     std::ios::sync_with_stdio(false);
+    if (argc != 1 && !(argc == 2 && std::string_view(argv[1]) == "--affine")) {
+        std::cerr << "usage: lattice_enclosure [--affine] with stdin 'dimension scale budget' then the enclosure rows\n";
+        return 2;
+    }
     int dimension;
     Integer scale, budget;
     if (!(std::cin >> dimension >> scale >> budget) || dimension < 1 ||
-        dimension > 100 || scale <= 0 || budget < 0) return 1;
+        dimension > 100 || scale <= 0 || budget < 0) {
+        std::cerr << "usage: lattice_enclosure [--affine] with stdin 'dimension scale budget' (1 <= dimension <= 100, scale > 0, budget >= 0)\n";
+        return 2;
+    }
     Enclosure enclosure(dimension, scale);
-    if (!enclosure.read()) return 1;
+    if (!enclosure.read()) {
+        std::cerr << "usage: lattice_enclosure [--affine] with stdin 'dimension scale budget' then the enclosure rows\n";
+        return 2;
+    }
     if (argc == 1) {
         enclosure.visit(dimension - 1, 0, budget);
     } else {
-        if (argc != 2 || std::string_view(argv[1]) != "--affine") return 1;
         int count;
         Integer error;
-        if (!(std::cin >> count >> error) || count < 0 || error < 0) return 1;
+        if (!(std::cin >> count >> error) || count < 0 || error < 0) {
+            std::cerr << "usage: lattice_enclosure --affine with stdin 'count error' then count targets (count >= 0, error >= 0)\n";
+            return 2;
+        }
         for (int i = 0; i < count; ++i) {
-            if (!enclosure.read_target(i)) return 1;
+            if (!enclosure.read_target(i)) {
+                std::cerr << "usage: lattice_enclosure --affine with stdin 'count error' then count targets\n";
+                return 2;
+            }
             enclosure.visit(dimension - 1, error, budget);
         }
     }
