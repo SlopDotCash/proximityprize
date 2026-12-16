@@ -125,6 +125,8 @@ if __name__ == '__main__':
     parsed = parse_args(sys.argv[1:])
     if parsed is None:
         sys.exit('usage: improved_model.py <rate: 2|4> <e[,e...]>')
+    if not __debug__:
+        sys.exit("Run with assertions enabled")
     rate, es = parsed
     levels_list = [[(1, 1), (6, 5), (12, 10), (24, 20)], [(1, 1), (4, 3), (8, 7), (16, 14)],
                    [(1, 1), (8, 7), (16, 14), (32, 28)]]
