@@ -75,10 +75,18 @@ def construct(m: int) -> None:
     )
 
 
+def _plain_int(value: str) -> int:
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("v", type=int, nargs="?")
-    parser.add_argument("--construct", type=int, metavar="ODD_M")
+    parser.add_argument("v", type=_plain_int, nargs="?")
+    parser.add_argument("--construct", type=_plain_int, metavar="ODD_M")
     args = parser.parse_args()
     if args.construct is not None and args.v is not None:
         parser.error("provide v or --construct ODD_M, not both")
