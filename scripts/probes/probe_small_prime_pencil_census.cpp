@@ -15,7 +15,7 @@
 #include <fstream>
 #include <string>
 typedef uint64_t u64; typedef unsigned __int128 u128; static u128 MASK; static u64 MOD;
-static bool parseIntArg(const char*s,int&out){ if(!*s)return false; char*e; long v=strtol(s,&e,10); if(*e||v<INT_MIN||v>INT_MAX)return false; out=(int)v; return true; }
+static bool parseIntArg(const char*s,int&out){ if(!*s)return false; for(const char*q=s;*q;q++) if(*q<'0'||*q>'9')return false; char*e; long v=strtol(s,&e,10); if(*e||v<INT_MIN||v>INT_MAX)return false; out=(int)v; return true; }
 static bool parseU128Tok(const std::string&tok,u128&out){ if(tok.empty())return false; u128 x=0; for(char c:tok){ if(c<'0'||c>'9')return false; int d=c-'0'; if(x>((~(u128)0)-(u128)d)/10)return false; x=x*10+(u128)d; } out=x; return true; }
 static int fail(const char*msg){ fprintf(stderr,"error: %s\n",msg); return 1; }
 static int N,TS,SS; static u128 ell[64][64];
@@ -42,7 +42,7 @@ struct W{ std::vector<E> v; int R[64],t[64],nr,nt; u128 d[16][64]; u64 T;
 };
 int main(int argc,char**argv){
   if(argc!=5)return fail("usage: probe_small_prime_pencil_census TABLE |T| SIZE THREADS");
-  int nth; if(!parseIntArg(argv[2],TS)||!parseIntArg(argv[3],SS)||!parseIntArg(argv[4],nth))return fail("arguments must be integers");
+  int nth; if(!parseIntArg(argv[2],TS)||!parseIntArg(argv[3],SS)||!parseIntArg(argv[4],nth))return fail("usage: probe_small_prime_pencil_census TABLE |T| SIZE THREADS (plain decimal digits only)");
   // dfs sorts on fingerprint coordinates 1 and 2 and d has 16 rows, so |T| outside 3..16
   // reads uninitialized d[1]/d[2] or writes past d; the subset mask is 32 bits wide.
   if(TS<3||TS>16)return fail("|T| must be between 3 and 16");
