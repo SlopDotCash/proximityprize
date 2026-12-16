@@ -13,6 +13,13 @@ import sys as _sys
 
 if __name__ == "__main__" and (len(_sys.argv) != 5):
     _sys.exit("usage: closure_search.py S K R TRIALS")
+if __name__ == "__main__":
+    try:
+        _s, _k, _r, _trials = map(int, _sys.argv[1:5])
+    except ValueError:
+        _sys.exit("usage: closure_search.py S K R TRIALS")
+    if _s < 2 or not 1 <= _k < _s or _r < 1 or _k + _r > _s or _trials < 1:
+        _sys.exit("usage: closure_search.py S K R TRIALS")
 
 import random, sys
 from itertools import combinations
