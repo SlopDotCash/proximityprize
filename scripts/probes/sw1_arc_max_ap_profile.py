@@ -37,7 +37,7 @@ import sys
 
 
 def _validate_arguments(argv):
-    if not set(argv) <= {"--fast"}:
+    if len(argv) > 1 or not set(argv) <= {"--fast"}:
         print("usage: sw1_arc_max_ap_profile.py [--fast]", file=sys.stderr)
         sys.exit(2)
 
