@@ -4,6 +4,8 @@
 #include <iostream>
 #include <random>
 #include <set>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
 // Search for a degree-seven analogue of the mu_16 cubic-locator identity used
@@ -182,7 +184,22 @@ void print_set(const std::vector<int>& set) {
 }  // namespace
 
 int main(int argc, char** argv) {
-  const int trials = argc > 1 ? std::stoi(argv[1]) : 64;
+  int trials = 64;
+  try {
+    if (argc > 2) throw std::invalid_argument("trials");
+    if (argc == 2) {
+      std::size_t used = 0;
+      trials = std::stoi(argv[1], &used);
+      if (used != std::string(argv[1]).size()) throw std::invalid_argument("trials");
+    }
+  } catch (...) {
+    std::cerr << "usage: probe_rate_quarter_mu32_locator_triples [trials] (trials a positive integer)\n";
+    return 2;
+  }
+  if (trials < 1) {
+    std::cerr << "usage: probe_rate_quarter_mu32_locator_triples [trials] (trials a positive integer)\n";
+    return 2;
+  }
   const auto mu = subgroup();
   std::array<int, P> inverse{};
   for (int x = 1; x < P; ++x) inverse[x] = power(x, P - 2);
