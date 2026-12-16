@@ -4,6 +4,8 @@ import os
 import sys
 if len(sys.argv)!=4:
     sys.exit("usage: probe_small_prime_dlog_table.py P N FILE")
+if not all(a.isascii() and a.isdigit() for a in sys.argv[1:3]):
+    sys.exit("usage: probe_small_prime_dlog_table.py P N FILE")
 try:
     p=int(sys.argv[1]); N=int(sys.argv[2])
 except ValueError:
