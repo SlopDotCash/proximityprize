@@ -63,5 +63,19 @@ class ByfullArguments(unittest.TestCase):
             self.assertIn("best r by number of full fibres", result.stdout)
 
 
+
+class ByfullPrefSeparatorTests(unittest.TestCase):
+    def test_pref_path_separator_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "runs").mkdir()
+            Path(tmp, "outside0.txt").write_text("not a certified run", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), "2", "../outside", "0"],
+                capture_output=True, text=True, cwd=tmp, timeout=60,
+            )
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("usage:", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
