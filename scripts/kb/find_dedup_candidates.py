@@ -402,7 +402,12 @@ def _min_group_arg(value: str) -> int:
 
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
-    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    # Exact option spellings only: argparse otherwise accepts any
+    # unambiguous prefix, so a truncated --o/--min/--doc silently
+    # writes the report with unintended settings instead of refusing
+    # the mistyped command line.
+    p = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0], allow_abbrev=False)
     p.add_argument("--in", dest="inp", type=Path, default=DEFAULT_DECLARATIONS_JSON,
                    help="Catalog JSON from extract_declarations.py "
                         "(default: docs/kb/_generated/declarations.json)")
