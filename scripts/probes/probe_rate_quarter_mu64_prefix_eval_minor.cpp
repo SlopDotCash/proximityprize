@@ -147,8 +147,13 @@ void print_set(uint64_t mask) {
 }  // namespace
 
 int main(int argc, char** argv) {
-  const uint64_t samples = argc > 1 ? std::strtoull(argv[1], nullptr, 10) :
+  char* end = nullptr;
+  const uint64_t samples = argc == 2 ? std::strtoull(argv[1], &end, 10) :
     1000000;
+  if (argc > 2 || (argc == 2 && (end == argv[1] || *end != '\0' || argv[1][0] == '-' || samples < 1))) {
+    std::cerr << "usage: probe_rate_quarter_mu64_prefix_eval_minor [samples] (samples a positive integer)\n";
+    return 2;
+  }
   const auto sets = structured_sets();
   uint64_t state = 0xd1b54a32d192ed03ULL;
   uint64_t accepted = 0;
