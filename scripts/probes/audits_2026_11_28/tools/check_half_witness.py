@@ -2,6 +2,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: check_half_witness.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 # Independent re-check of the decide +kernel facts in SecondPrimeCyclicCubics.lean
 P=730750818665451459101842416358141509841924915201
