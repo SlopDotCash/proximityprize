@@ -69,6 +69,8 @@ if __name__ == "__main__":
     # dropping extra arguments.  Shape rules mirror symm.py.
     if len(sys.argv) != 2:
         sys.exit("usage: beta_exact.py CONFIGS_JSON")
+    if not __debug__:
+        sys.exit("Run with assertions enabled")
     try:
         cfgs = json.loads(sys.argv[1])
     except (ValueError, RecursionError) as e:
