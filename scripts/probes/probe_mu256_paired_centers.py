@@ -89,11 +89,19 @@ def shapes(case):
     return product(range(1,64),(0,),(1,))
 
 
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('--field', type=int, choices=(1,2))
+    parser.add_argument('--field', type=_plain_int, choices=(1,2))
     parser.add_argument('--case', choices=('rectangle','centered','midpoint'))
-    parser.add_argument('--jobs', type=int, default=1)
+    parser.add_argument('--jobs', type=_plain_int, default=1)
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error('--jobs must be positive')
