@@ -168,7 +168,15 @@ def main(prime):
         raise ArithmeticError("unexpected final layout count")
 
 
+
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--rank-prime', type=int, choices=(101, 103), default=101)
+    parser.add_argument('--rank-prime', type=_plain_int, choices=(101, 103), default=101)
     main(parser.parse_args().rank_prime)
