@@ -28,7 +28,13 @@ def main():
     rawdir = sys.argv[1]
     n, d, p = 32, 8, 1000033
     f = os.path.join(rawdir, "aff_32_8_1000033.txt")
-    lines = open(f).read().strip().split("\n")
+    try:
+        with open(f) as source:
+            lines = source.read().strip().split("\n")
+    except OSError:
+        sys.exit("usage: census_32_8_char0.py RAWDIR")
+    if len(lines) < 2 or not lines[0].strip():
+        sys.exit("usage: census_32_8_char0.py RAWDIR")
     assert lines[-1].startswith("# done") and "mode=affine" in lines[0]
     g = int(lines[0].split("g=")[1].split()[0])
     assert g == gen_mu(n, p)
