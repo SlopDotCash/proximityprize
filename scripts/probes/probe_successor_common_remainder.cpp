@@ -143,6 +143,7 @@ static void choose3(int start, int depth) {
 
 static bool parse_ll(const char *arg, long long &value) {
   if (!arg || !*arg) return false;
+  for (const char *q = arg; *q; ++q) if (*q < '0' || *q > '9') return false;
   char *end = nullptr;
   errno = 0;
   long long v = std::strtoll(arg, &end, 10);
