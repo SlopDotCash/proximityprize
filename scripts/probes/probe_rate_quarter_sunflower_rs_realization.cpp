@@ -101,7 +101,12 @@ bool restricted_degree_six(const std::vector<int>& agreement,
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+  (void)argv;
+  if (argc != 1) {
+    std::cerr << "usage: probe_rate_quarter_sunflower_rs_realization (no arguments)\n";
+    return 2;
+  }
   std::array<int, P> inv{};
   for (int x = 1; x < P; ++x) inv[x] = power(x, P - 2);
 
