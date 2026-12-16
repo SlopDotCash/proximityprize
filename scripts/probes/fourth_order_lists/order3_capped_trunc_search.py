@@ -158,6 +158,8 @@ def main():
     argv = sys.argv[1:]
     if len(argv) not in (9, 10):
         sys.exit("usage: order3_capped_trunc_search.py RATE BUDGET MLO MHI WLO WHI CLO CHI VMAX [JOBS]")
+    if not all(x.isascii() and x.isdigit() for x in [argv[0]] + argv[2:]):
+        sys.exit("usage: order3_capped_trunc_search.py RATE BUDGET MLO MHI WLO WHI CLO CHI VMAX [JOBS]")
     try:
         den, bkey = int(argv[0]), argv[1]
         if bkey != "bls" and (not bkey.isdecimal() or int(bkey) < 128):
