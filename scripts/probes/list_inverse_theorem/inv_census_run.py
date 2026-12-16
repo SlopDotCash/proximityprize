@@ -69,6 +69,8 @@ def main():
         n, k, r, restarts, seed = map(int, sys.argv[1:6])
     except ValueError:
         sys.exit("usage: inv_census_run.py n k r restarts seed")
+    if n < 2 or n & (n - 1) or not 1 <= k < n or r < 1 or k + r > n or restarts < 0:
+        sys.exit("usage: inv_census_run.py n k r restarts seed")
     rng = random.Random(seed)
     C = Census(n, k)
     P = C.p
