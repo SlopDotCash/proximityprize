@@ -13,6 +13,8 @@ from math import comb
 # designs: 0" and exited 0, and extra arguments were silently dropped.
 if len(sys.argv) > 2:
     sys.exit("usage: design_sweep.py [BUDGET]")
+if len(sys.argv) > 1 and not (sys.argv[1].isascii() and sys.argv[1].isdigit()):
+    sys.exit("usage: design_sweep.py [BUDGET]")
 try:
     budget_designs = int(sys.argv[1]) if len(sys.argv) > 1 else 400
 except ValueError:
