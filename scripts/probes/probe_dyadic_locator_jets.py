@@ -7,6 +7,7 @@ rely on the asymptotic bound being numerically useful on a small grid.
 """
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
+import argparse
 from argparse import ArgumentParser
 from collections import Counter
 from fractions import Fraction as Q
@@ -486,14 +487,23 @@ def many_point_controls():
     print(f"{checks} expansion-point tests, including {bad_count} rank drops, passed")
 
 
+def _plain_int(value):
+    """argparse type: plain decimal spelling only (optional '-', ASCII digits)."""
+    text = value[1:] if value.startswith("-") else value
+    if not text or not text.isascii() or not text.isdigit():
+        raise argparse.ArgumentTypeError(
+            f"expected plain decimal integer, got {value!r}")
+    return int(value)
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Assertions are required. Run Python without -O.")
     parser = ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--length-log", type=int)
-    parser.add_argument("--r", type=int)
+    parser.add_argument("--length-log", type=_plain_int)
+    parser.add_argument("--r", type=_plain_int)
     parser.add_argument("--mca", action="store_true")
-    parser.add_argument("--characteristic-log", type=int,
+    parser.add_argument("--characteristic-log", type=_plain_int,
                         help="Supply a guaranteed strict lower bound p > 2^this_number")
     args = parser.parse_args()
     if args.length_log is None:
