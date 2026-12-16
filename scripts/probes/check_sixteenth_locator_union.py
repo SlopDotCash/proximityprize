@@ -323,9 +323,15 @@ def small_board(program, directory, order, spare, degree, workers, check_cap=Fal
         explicit_words(order, spare, degree, selected[1], len(b_pool))
 
 
+def _plain_int(value):
+    if not (value.isascii() and value.isdigit()):
+        raise ValueError("integer options read plain decimal digits only")
+    return int(value)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('--workers', type=int, choices=(1,2,3), default=2)
+    parser.add_argument('--workers', type=_plain_int, choices=(1,2,3), default=2)
     parser.add_argument('--controls-only', action='store_true')
     parser.add_argument('--gain-five-cap', action='store_true',
                         help='verify the allocation upper bound on the product-one signed dictionary')
