@@ -5,6 +5,13 @@ import sys as _sys
 
 if len(_sys.argv) < 7 or (__name__ == "__main__" and len(_sys.argv) > 7):
     _sys.exit("usage: so_list_budget.py D DEN LOGB WHICH MLO MHI")
+if __name__ == "__main__":
+    try:
+        _d, _den, _logb, _mlo, _mhi = int(_sys.argv[1]), int(_sys.argv[2]), int(_sys.argv[3]), int(_sys.argv[5]), int(_sys.argv[6])
+    except ValueError:
+        _sys.exit("usage: so_list_budget.py D DEN LOGB WHICH MLO MHI")
+    if _d not in (2, 3, 4) or _den not in (2, 4, 8, 16) or _logb < 0 or _sys.argv[4] not in ("common", "coarse") or not 1 <= _mlo <= _mhi:
+        _sys.exit("usage: so_list_budget.py D DEN LOGB WHICH MLO MHI")
 
 import sys, time
 from so_opt import *
