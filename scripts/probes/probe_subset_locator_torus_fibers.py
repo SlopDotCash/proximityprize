@@ -208,13 +208,21 @@ def run(p, n, generator, trials, seed, collinear, identity):
     print(f"final_best={best[0]} sample={best[5]}")
 
 
+
+def _plain_int(value):
+    """Parse only a plain signed decimal integer spelling."""
+    digits = value[1:] if value.startswith("-") else value
+    if not digits or not digits.isascii() or not digits.isdigit():
+        raise argparse.ArgumentTypeError(f"invalid plain integer value: {value!r}")
+    return int(value)
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("p", type=int)
-    parser.add_argument("n", type=int)
-    parser.add_argument("generator", type=int)
-    parser.add_argument("--trials", type=int, default=20)
-    parser.add_argument("--seed", type=int, default=398)
+    parser.add_argument("p", type=_plain_int)
+    parser.add_argument("n", type=_plain_int)
+    parser.add_argument("generator", type=_plain_int)
+    parser.add_argument("--trials", type=_plain_int, default=20)
+    parser.add_argument("--seed", type=_plain_int, default=398)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--collinear", action="store_true")
     modes.add_argument("--identity", action="store_true")
