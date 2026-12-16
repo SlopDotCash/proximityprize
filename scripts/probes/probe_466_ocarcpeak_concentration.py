@@ -7,7 +7,7 @@ Test at SADDLE window K ~ sqrt(2 pi n / log p), thin 2-power subgroups, larger p
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 import math, random
 
 def is_prime(m):
