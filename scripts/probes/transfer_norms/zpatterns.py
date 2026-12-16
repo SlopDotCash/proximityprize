@@ -15,7 +15,15 @@ for h in range(2, p):
     if pow(gg, n//2, p) != 1: g = gg; break
 cyc = Cyc(n)
 classes = set()
-for line in open('out32/p97_d6.txt'):
+import sys as _sys
+try:
+    with open('out32/p97_d6.txt', encoding="utf-8") as _source:
+        _lines = _source.readlines()
+except OSError as _error:
+    _sys.exit(f"usage: zpatterns.py (run from the directory containing out32/p97_d6.txt: {_error})")
+if not any(_line.strip() for _line in _lines):
+    _sys.exit("usage: zpatterns.py (out32/p97_d6.txt must contain class rows)")
+for line in _lines:
     if not line.strip(): continue
     ms = [int(x, 16) for x in line.split()]
     classes.add(dihedral_canon(tuple(tuple(e for e in range(n) if m >> e & 1) for m in ms), n))
