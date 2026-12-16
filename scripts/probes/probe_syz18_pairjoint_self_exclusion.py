@@ -69,6 +69,9 @@ if __name__ == "__main__":
         _sys.exit("usage: probe_syz18_pairjoint_self_exclusion.py")
 
 import itertools, sys, json, time
+from pathlib import Path
+
+RESULTS_PATH = Path(__file__).resolve().parent / "syz18_results.json"
 from typing import List, Tuple
 
 # ---------------------------------------------------------------- GF(p) linear algebra
@@ -392,7 +395,7 @@ def main():
     results.append(run(Cell(12, 6, 61, 4), "S4-strip n12k6p61e4"))
     # n=16,k=8,e=5: delta=0.3125. p:16|p-1 -> p=17,97,113
     results.append(run(Cell(16, 8, 17, 5), "S5-strip n16k8p17e5"))
-    with open("scripts/probes/syz18_results.json", "w") as f:
+    with open(RESULTS_PATH, "w") as f:
         json.dump(results, f, indent=1)
     print("\nDONE. Summary (violation = some tested stack has true-bad > budget):")
     for r in results:
