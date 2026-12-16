@@ -148,7 +148,12 @@ static void run_mod(int MOD) {
          << " consistent=" << consistent << endl;
 }
 
-int main() {
+int main(int argc, char **argv) {
+    (void)argv;
+    if (argc != 1) {
+        std::cerr << "usage: probe_quarter_mu64_anti_deg15 (no arguments)\n";
+        return 2;
+    }
     init_exps();
     run_mod(101);
     run_mod(103);
