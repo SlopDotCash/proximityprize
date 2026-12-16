@@ -382,7 +382,12 @@ void step8(int c, const Word &y, const vector<int> &h) {
             }
     }
 }
-int main() {
+int main(int argc, char **argv) {
+    (void)argv;
+    if (argc != 1) {
+        std::cerr << "usage: mca_seven (no arguments)\n";
+        return 2;
+    }
     // Check the characteristic cutoff. If p^d is in [2^132,18*2^128),
     // then d<=132. For odd primes below 449 this loop never lands there.
     for (int p = 3; p < 449; p += 2) {
