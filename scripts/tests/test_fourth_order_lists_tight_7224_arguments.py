@@ -52,3 +52,28 @@ class TestTight7224Arguments(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Tight7224ArgumentsTests(unittest.TestCase):
+    def test_invalid_arguments_refused(self):
+        import os
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        script = Path(__file__).resolve().parents[2] / "scripts/probes/fourth_order_lists/tight_7224.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            args = [a.replace("{tmp}", tmp) for a in ['--full', '--full']]
+            result = subprocess.run(
+                [sys.executable, *[], str(script), *args],
+                capture_output=True, text=True, timeout=60,
+                env={**os.environ, **{}},
+            )
+            self.assertFalse(Path(tmp, "table.txt").exists())
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn('usage:', result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
