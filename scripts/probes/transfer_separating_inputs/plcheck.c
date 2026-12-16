@@ -101,9 +101,16 @@ static void *worker(void *arg) {
 }
 
 int main(int argc, char **argv) {
-    if (argc < 5) { fprintf(stderr, "usage: n p mmax threads\n"); return 1; }
-    n = atoi(argv[1]); p = strtoull(argv[2], 0, 10); mmax = atoi(argv[3]); int th = atoi(argv[4]);
-    if (n > 32 || (p - 1) % n) { fprintf(stderr, "bad\n"); return 1; }
+    char *end = NULL;
+    long n_in = 0, mmax_in = 0, th_in = 0;
+    unsigned long long p_in = 0;
+    int ok = argc == 5;
+    if (ok) { n_in = strtol(argv[1], &end, 10); ok = end != argv[1] && *end == '\0'; }
+    if (ok) { p_in = strtoull(argv[2], &end, 10); ok = end != argv[2] && *end == '\0' && argv[2][0] != '-'; }
+    if (ok) { mmax_in = strtol(argv[3], &end, 10); ok = end != argv[3] && *end == '\0'; }
+    if (ok) { th_in = strtol(argv[4], &end, 10); ok = end != argv[4] && *end == '\0'; }
+    if (!ok || n_in < 2 || n_in > 32 || p_in < 3 || p_in >= (1ULL << 31) || mmax_in < 1 || mmax_in > 2147483647L || th_in < 1 || th_in > 64 || (p_in - 1) % (unsigned long long)n_in) { fprintf(stderr, "usage: plcheck n p mmax threads (2 <= n <= 32, n | p-1, 3 <= p < 2^31, mmax >= 1, 1 <= threads <= 64)\n"); return 2; }
+    n = (int)n_in; p = p_in; mmax = (int)mmax_in; int th = (int)th_in;
     pm1 = p - 1; factor(pm1); FULL = (n == 32) ? 0xFFFFFFFFu : ((1u << n) - 1);
     EVEN = 0; for (int i = 0; i < n; i += 2) EVEN |= 1u << i; ODD = FULL & ~EVEN;
     uint64_t g = 0; for (uint64_t a = 2; a < p; a++) { uint64_t x = powmod(a, pm1 / n, p); if (powmod(x, n / 2, p) != 1) { g = x; break; } }
