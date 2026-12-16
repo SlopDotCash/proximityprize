@@ -39,6 +39,21 @@ def build_payload(bib_path: Path) -> dict[str, object]:
     }
 
 
+class _SingleValueAction(argparse.Action):
+    """Store one value, refusing a repeated option.
+
+    Plain argparse keeps the last ``--bib``/``--output`` silently, so a
+    command line naming two bibliographies (or two export paths) exports
+    from whichever came last with no sign the first was dropped.
+    """
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            parser.error(
+                f"argument {option_string}: may only be given once")
+        setattr(namespace, self.dest, values)
+
+
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments."""
 
@@ -46,16 +61,23 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--bib",
         type=Path,
-        default=DEFAULT_BIB_PATH,
+        action=_SingleValueAction,
+        default=None,
         help="Path to references.bib",
     )
     parser.add_argument(
         "--output",
         type=Path,
-        default=DEFAULT_REFERENCES_JSON,
+        action=_SingleValueAction,
+        default=None,
         help="Output path for the generated references.json",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.bib is None:
+        args.bib = DEFAULT_BIB_PATH
+    if args.output is None:
+        args.output = DEFAULT_REFERENCES_JSON
+    return args
 
 
 def main() -> int:
