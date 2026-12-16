@@ -72,9 +72,13 @@ n=20/22/26 not run; per-trial cost grows as C(n, s)):
 """
 
 if __name__ == "__main__":
+    import os as _os
     import sys as _sys
-    if len(_sys.argv) > 1:
-        _sys.exit("usage: probe_syz53_p_scaling.py")
+    if len(_sys.argv) > 1 or any(
+            _os.environ.get(k, "0") not in ("0", "1")
+            for k in ("SYZ53_QUICK", "SYZ53_SKIP14", "SYZ53_MU16_LIGHT")):
+        _sys.exit("usage: probe_syz53_p_scaling.py (SYZ53_QUICK, SYZ53_SKIP14 "
+                  "and SYZ53_MU16_LIGHT must be 0 or 1)")
 
 import itertools, random, sys, os
 import numpy as np
