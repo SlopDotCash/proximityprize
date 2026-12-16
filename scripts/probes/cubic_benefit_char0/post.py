@@ -110,6 +110,8 @@ if __name__ == "__main__":
     # exactly n makes the grid points repeat.
     if len(sys.argv) < 6:
         sys.exit("usage: post.py n m p g file1 [file2 ...]")
+    if not all(x.isascii() and x.isdigit() for x in sys.argv[1:5]):
+        sys.exit("usage: post.py n m p g file1 [file2 ...]")
     try:
         n, m, p, g = map(int, sys.argv[1:5])
     except ValueError:
