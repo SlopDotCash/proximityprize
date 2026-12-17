@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Pinned Taylor cuts improve all four operational list bounds.**
+[Four end-to-end Lean certificates](pinned-list-floors.md) prove first
+failure at least **347,262,784**, **594,075,857**, **756,446,319** and
+**862,745,374** at rates $1/2$, $1/4$, $1/8$ and $1/16$ for the BLS
+scalar prime through primes below $2^{256}$, on every smooth length-$2^{30}$
+grid at positive width and tolerance $2^{-128}$. The proof gains between
+**433,212** and **700,252** safe errors by shortening the regular cuts
+throughout elimination. The fixed support fails its surplus test at one
+fewer agreement. The exact list thresholds remain open.
+
 **2026-12-17 · Half-rate list safety through 351,443,841 errors.**
 [An exact partition of 268 equation triples](combined-722298.md) raises
 the written lower bound on first list failure by **51,017**, to

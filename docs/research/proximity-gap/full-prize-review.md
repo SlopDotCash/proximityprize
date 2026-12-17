@@ -251,7 +251,8 @@ at that agreement count remains open.
 The [resultant list proof](resultant-list-floors.md), its
 [stabilized quarter-rate extension](mixed-resultant-quarter.md),
 [repeated elimination](recursive-resultants.md#production-certificates),
-[unrestricted source counts](unrestricted-resultant-floors.md) and the
+[unrestricted source counts](unrestricted-resultant-floors.md),
+[pinned Taylor cuts](pinned-list-floors.md) and the
 [cubic MCA proof](cubic-parent-mca.md), together with the
 failure witnesses below, bound both operational answers on **each**
 smooth domain of length $2^{30}$,
@@ -262,16 +263,16 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 334,673,872 | 520,093,680 | 346,562,532 | 524,287,996 |
-| 1/4 | 576,695,678 | 792,723,457 | 593,416,493 | 794,820,609 |
-| 1/8 | 739,421,221 | 926,941,185 | 755,903,577 | 931,135,489 |
-| 1/16 | 848,161,506 | 1,000,341,505 | 862,312,162 | 1,002,438,657 |
+| 1/2 | 334,673,872 | 520,093,680 | 347,262,784 | 524,287,996 |
+| 1/4 | 576,695,678 | 792,723,457 | 594,075,857 | 794,820,609 |
+| 1/8 | 739,421,221 | 926,941,185 | 756,446,319 | 931,135,489 |
+| 1/16 | 848,161,506 | 1,000,341,505 | 862,745,374 | 1,002,438,657 |
 
 The list lower bounds exceed the earlier [adaptive half-rate](staircase-half-adaptive.md)
 and [coupled lower-rate](lower-rate-exchange.md) estimates even in the
-upper part of the field band. The new argument eliminates the highest
-derivative on singular solutions. At half and quarter rates, elimination
-continues to an ordinary root count.
+upper part of the field band. The pinned agreement argument shortens the
+Taylor prefix of each cut by the number of shared sites. At all four rates,
+elimination continues on singular solutions to an ordinary root count.
 For $p<2^{255}$ the half-rate list ceiling becomes **524,287,975** and
 the MCA ceiling becomes **520,093,656**. At the BLS scalar prime the
 half-rate ceilings drop further to **520,093,649** for MCA and
