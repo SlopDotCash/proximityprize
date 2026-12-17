@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Eight reserved fibres lower both eighth-rate ceilings.**
+[Binomial products](eighth-root-palettes.md) make a single value work
+for many different split trees. At gains 45 and 14 the lower bounds
+on list size exceed the two budgets by 4,849,746 and 23,288,715.
+The ceilings are **918,552,532** and **918,552,563**. Lean checks the
+product identities and the necessary symmetry of duplicate trees.
+The construction uses written arguments and exact external counts.
+
 **2026-12-17 · Fixed-bit queries and a wider review.**
 The [paper index](surveys/2026-12-17-opencryptology.md) now retains
 28 papers, with 1,360 indexed page matches after a wider search.

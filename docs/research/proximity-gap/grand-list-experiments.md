@@ -7,7 +7,10 @@ Research log begun 2026-12-11 on `6845b5d`. This concerns only the [grand list c
 [Four serving fibres](fourth-root-palettes.md) lower the eighth-rate P1
 ceiling to **918,552,539**. The class budget is 110,376 per full fibre.
 The two fourth-root rows use 71,812 and 38,564 classes, so the common
-vanisher still fits. On the converse side, [contact branches](contact-branches.md),
+vanisher still fits. With [eight reserved fibres](eighth-root-palettes.md),
+a common phase works for both fields. After counting the six additional
+populations without duplication, the ceilings fall to **918,552,532**
+and **918,552,563**. On the converse side, [contact branches](contact-branches.md),
 [component populations](contact-components.md), the [half-rate comparison](contact-half-limit.md)
 and [reducing the discriminant](contact-discriminant.md) improve the
 written floors at both list budgets. [Controlling hits on each

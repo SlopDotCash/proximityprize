@@ -547,7 +547,7 @@ The table gives **first failing integer error counts** at length $2^{30}$ and to
 |---|---:|---:|---:|---:|
 | $1/2$ | 268,435,457–313,174,699 | 314,070,001–369,098,752 | 324,049,862–494,925,579 | 324,049,862–494,927,053 |
 | $1/4$ | 447,392,428–480,946,859 | 536,080,001–553,648,128 | 555,064,643–763,363,329 | 555,064,644–771,741,023 |
-| $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 714,302,916–918,552,539 | 714,302,916–918,552,565 |
+| $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 714,302,916–918,552,532 | 714,302,916–918,552,563 |
 | $1/16$ | **536,870,912** | **715,827,882** | 823,352,014–989,855,731 | 823,352,015–989,855,740 |
 
 At P2, [charging the losses of tangents on the head line](mca-covered-hits.md)
@@ -655,7 +655,10 @@ zeros. [Subtracting the overlap](pole-overlap-refinement.md) then lowers
 the previous ceilings by **11** and **4** errors overall, to **918,552,540**
 and **918,552,565**. The [fourth-root palettes](fourth-root-palettes.md)
 then lower the first-prime ceiling to **918,552,539** by serving both
-orientations around the common zeros. Lean checks the lift under its finite family hypotheses
+orientations around the common zeros. [Eight reserved fibres](eighth-root-palettes.md)
+give **918,552,532** and **918,552,563**, respectively, by combining
+values at the six additional roots and removing duplicate trees.
+Lean checks the lift under its finite family hypotheses
 and the allocation and overlap arithmetic. The support counts come from
 an exact external census. The [negative-doubling construction](new-quotient.md#the-two-named-prime-fields)
 gives the first-prime quarter-rate ceiling. The

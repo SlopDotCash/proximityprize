@@ -15,6 +15,9 @@ preserves a fourth-root value up to a sign. The sign is determined
 by the number of unpaired splits. The two orientations can be used
 together by excluding supports with a specific symmetry.
 
+The [eight-fibre extension](eighth-root-palettes.md) now improves
+both primes by combining products before assigning agreement sites.
+
 ## Capacity and a single received word
 
 Keep the [negative-doubling supports](named-cubic-opposite.md#two-trees-on-the-same-support)

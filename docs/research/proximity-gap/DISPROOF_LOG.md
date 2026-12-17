@@ -1,5 +1,13 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Limits of the six additional populations
+
+With paired depth-five splits and the [specified greedy allocation](eighth-root-palettes.md#counting-the-six-populations),
+the lower-bound calculation at gains 46 and 15 misses by 9,078,521
+and 65,438,633 against the first and second budgets. These are limits
+of that calculation only. Ignoring small classes **before** combining
+equal product keys can also lose the useful gains.
+
 ## 2026-12-17 · Expansion after dropping derivative coordinates
 
 An [ordinary RS pencil](deep-fold-queries.md#why-ordinary-symbols-need-a-worst-case-set-bound)

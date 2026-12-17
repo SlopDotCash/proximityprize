@@ -29,10 +29,12 @@ ideas. The papers do not claim these finite endpoints.
   to the largest certified safe integer. The bounds are written, with
   exact arithmetic, solver checks and selected Lean lemmas.
 * **List failure.** Al Kindi's subgroup lift suggested testing whether
-  both fourth-root fibres could contribute. [Paired splits](../fourth-root-palettes.md)
-  give 1,074,901,042 messages and lower the P1 eighth-rate failure
-  ceiling to **918,552,539**. Lean checks the scalar lift conditional
-  on the finite family. The construction and census are external.
+  several reserved fibres could contribute. After the [fourth roots](../fourth-root-palettes.md),
+  [eight reserved fibres](../eighth-root-palettes.md) give 1,078,591,570
+  and 2,170,772,363 messages. The P1 and P2 eighth-rate first-failure
+  ceilings fall to **918,552,532** and **918,552,563**. Lean checks
+  the algebraic identities and the scalar lift conditional on the
+  finite family. The construction and census are external.
 * **Ordinary MCA at P2.** Combining BEEP's affine graphs with the
   incidence counting suggested by Huang and Zhang gives
   [two stronger first-failure floors](../mca-covered-hits.md),
@@ -261,8 +263,9 @@ python3 -B -m unittest discover -s scripts/tests -p 'test_opencryptology_transfe
 ```
 
 The tests replay extraction, contact, first-order rank, pair and
-modified-fold probes. They run the short controls for the
-[fourth-root census](../fourth-root-palettes.md#verification-boundary). For the longer computations use the [16-site sieve and
+modified-fold probes. They run the short controls for both the
+[fourth-root](../fourth-root-palettes.md#verification-boundary) and
+[eighth-root](../eighth-root-palettes.md#reproduction-and-proof-boundary) censuses. For the longer computations use the [16-site sieve and
 independent lift check](../shifted-pair-specialization.md#reproduce),
 [allocation search](../two-fibre-limit.md), [interval verification](../short-contact-profiles.md)
 the [full MCA replays](../mca-covered-hits.md#reproducing-the-integer-bill)

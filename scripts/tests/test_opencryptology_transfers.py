@@ -17,7 +17,7 @@ PROBES = (
     "shifted-pair-specialization", "shifted-pair-erasure", "shifted-coset-cubic",
     "shifted-marked-list", "contact_branches", "contact_components", "contact_half_limit", "contact_discriminant",
     "deep_flat_moments", "deep_quartic_projection", "deep_paired_projection",
-    "mca_covered_hits", "fourth_root_palettes", "deep_weighted_stages",
+    "mca_covered_hits", "fourth_root_palettes", "eighth_root_palettes", "deep_weighted_stages",
     "contact_support", "deep_listfold", "shifted-check-distance", "deep_power_sums", "deep_fold_queries",
 )
 
@@ -223,6 +223,13 @@ class OpenCryptologyReview(unittest.TestCase):
         self.assertIn("2 fields, 24 words, 8192 sites, 4 simultaneous fibres", text)
         self.assertNotIn("list at least", text)
 
+    def test_eighth_root_controls(self):
+        text = self.replay("eighth_root_palettes", "--controls")
+        self.assertIn("two fields, 56 words, 8192 sites, eight simultaneous fibres", text)
+        self.assertIn("direct joint census comparisons 324", text)
+        self.assertIn("small census comparisons 138", text)
+        self.assertNotIn("budget excess", text)
+
     def test_weighted_stages(self):
         text = self.replay("deep_weighted_stages")
         rows = [line.split(" | ") for line in text.splitlines() if line.startswith("1/")]
@@ -310,8 +317,8 @@ class OpenCryptologyReview(unittest.TestCase):
                      (714302915, 714302915), (823352013, 823352014)]:
             self.assertIn(f"| {a+1:,} | {b+1:,} |", text)
             self.assertRegex(prize, f"{a+1:,}–[0-9,]+ [|] {b+1:,}–")
-        self.assertIn("714,302,916–918,552,539", prize)
-        self.assertIn("714,302,916–918,552,565", prize)
+        self.assertIn("714,302,916–918,552,532", prize)
+        self.assertIn("714,302,916–918,552,563", prize)
 
     def test_mca_covered_hit_credits(self):
         for rate, intervals, heads, tight, line in [

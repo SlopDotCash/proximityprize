@@ -608,6 +608,7 @@ import ArkLib.Research.ProximityGap.Frontier.EighthRatePrime159
 import ArkLib.Research.ProximityGap.Frontier.EighthRationalCoverObstructions
 import ArkLib.Research.ProximityGap.Frontier.EighthRichDeficits
 import ArkLib.Research.ProximityGap.Frontier.EighthRichHeadSafety
+import ArkLib.Research.ProximityGap.Frontier.EighthRootPalettes
 import ArkLib.Research.ProximityGap.Frontier.EighthSaturatedOppositeDirections
 import ArkLib.Research.ProximityGap.Frontier.EighthSuccessorTightWindow
 import ArkLib.Research.ProximityGap.Frontier.EighthThreePlusOne
