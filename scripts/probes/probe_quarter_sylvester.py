@@ -11,8 +11,12 @@ from fractions import Fraction as F
 from math import lcm
 from unittest.mock import patch
 
-import probe_quarter_high_tail as tail
-from probe_quarter_eighth_contact import independent_rows, add_scaled
+if __package__:
+    from . import probe_quarter_high_tail as tail
+    from .probe_quarter_eighth_contact import independent_rows, add_scaled
+else:
+    import probe_quarter_high_tail as tail
+    from probe_quarter_eighth_contact import independent_rows, add_scaled
 
 if not __debug__:
     raise SystemExit("Run with assertions enabled")
@@ -109,21 +113,22 @@ def parameters():
 
 
 @contextmanager
-def configured():
+def configured(*, gain=GAIN, primary=2264, bridge_entry=1512, plan=parameters):
+    agreements = tail.old.A - gain
     with (
         patch.multiple(
             p,
-            GAIN=GAIN,
-            A=A,
-            PRIMARY_HEIGHT=2264,
+            GAIN=gain,
+            A=agreements,
+            PRIMARY_HEIGHT=primary,
             MIXED={0: 49, 1: 58, 2: 114},
-            parameters=parameters,
+            parameters=plan,
         ),
         p.configured(),
-        patch.object(tail.previous, "A", A),
+        patch.object(tail.previous, "A", agreements),
         patch.multiple(
             r,
-            ENTRIES=((2264, 121, 52), (1512, 80, 23), (625, 36, 11)),
+            ENTRIES=((primary, 121, 52), (bridge_entry, 80, 23), (625, 36, 11)),
             LO=170,
             JOINT={**r.JOINT, 7: (TWO[4], 2)},
             W=855000,
@@ -144,10 +149,10 @@ def canonical(rows):
     return sorted(tuple(sorted(row.items())) for row in rows)
 
 
-def prove_targets(g, grade, targets):
+def prove_targets(g, grade, targets, *, joint_two=False, omit=()):
     """Produce combinations and check their integer images in the second expansion."""
-    rows = list(contact.chart_rows(g, grade, set()))
-    other = independent_rows(g, grade)
+    rows = list(contact.chart_rows(g, grade, omit, joint_two=joint_two))
+    other = independent_rows(g, grade, joint_two=joint_two, omit=omit)
     assert canonical(rows) == canonical(other)
     pivots = {}
     for index, source in enumerate(rows):
@@ -249,13 +254,14 @@ def determinants():
         print("Sylvester orders", g, orders, flush=True)
 
 
-def ranks(audit_mode):
+def ranks(audit_mode, *, agreements=A, profiles=(BASE, TILT, TWO)):
     for h in (170, 214):
-        for data in (BASE, TILT, TWO):
-            v, beta, value = tail.rank_profile(h, data, audit_mode, A)
+        for data in profiles:
+            v, beta, value = tail.rank_profile(h, data, audit_mode, agreements)
             if data == BASE:
                 assert min(v) > 0 and n * beta >= 2200000
-                assert min(v[:4]) >= 10700000 and min(v[:6] + v[8:]) >= 1700000
+                assert min(v[:4]) >= 10840000 and min(v[4:6]) >= 1840000
+                assert min(v[8:]) >= 1700000
                 # Charge the whole discounted rank, not only the improvement.
                 assert min(v[:5] + v[9:]) > 3800000
                 assert min(value(g, 10000) for g in range(5, 9)) > 3800000

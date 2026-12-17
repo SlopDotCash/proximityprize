@@ -1813,6 +1813,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterLabelInterval
 import ArkLib.Research.ProximityGap.Frontier.QuarterMu64DihedralExclusion
 import ArkLib.Research.ProximityGap.Frontier.QuarterMu64Mu128CyclicExclusion
 import ArkLib.Research.ProximityGap.Frontier.QuarterMultiHitStaircase
+import ArkLib.Research.ProximityGap.Frontier.QuarterMultiplicityContact
 import ArkLib.Research.ProximityGap.Frontier.QuarterMultiplicityGroups
 import ArkLib.Research.ProximityGap.Frontier.QuarterNinthBand
 import ArkLib.Research.ProximityGap.Frontier.QuarterNonToricConjugatePhase
@@ -1823,6 +1824,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterPartialConcentration
 import ArkLib.Research.ProximityGap.Frontier.QuarterPartialMonodromy
 import ArkLib.Research.ProximityGap.Frontier.QuarterPivotDomainIndependentBarrier
 import ArkLib.Research.ProximityGap.Frontier.QuarterProjectedPacking
+import ArkLib.Research.ProximityGap.Frontier.QuarterQuarticProducts
 import ArkLib.Research.ProximityGap.Frontier.QuarterQuarticPrym
 import ArkLib.Research.ProximityGap.Frontier.QuarterRateApolarBracket
 import ArkLib.Research.ProximityGap.Frontier.QuarterRateCommonPopulation

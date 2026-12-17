@@ -26,10 +26,13 @@ SLOPE = 42100
 DISCOUNT = 10000
 
 
-def chart_rows(g, t, omit):
+def chart_rows(g, t, omit, *, joint_two=False):
     """Integer substitution matrix, centred at one site in jet grade t."""
     rows = defaultdict(dict)
-    for j, ell in ((0, 0), (1, 0), (0, 1)):
+    indices = [(0, 0), (1, 0), (0, 1)]
+    if joint_two:
+        indices.append((2, 0))
+    for j, ell in indices:
         for i in range(5 - 2 * j - 3 * ell):
             s = t - i - j - ell
             if s < 0 or (i, j, ell) in omit:

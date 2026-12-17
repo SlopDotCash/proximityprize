@@ -398,6 +398,12 @@ at $(114,16,4)$. Even adding the identity cost there gives
 \]
 The proof provides no matching witness for first failure.
 
+The current Lean aggregation also supports the larger reserve in the
+[exact-multiplicity proof](quarter-multiplicity.md#1-where-the-previous-test-stops).
+It uses the two separate Base floors at orders four and five and at
+eight or more. Both are available in the table above. The numerical
+test here retains the original reserve and the original inequalities.
+
 ## Reproduction
 
 Use Python with assertions enabled. The independent audit also needs SymPy.
