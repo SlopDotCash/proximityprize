@@ -78,7 +78,15 @@ def generate_top_level_graph(json_file: str, output_file: str):
             or os.path.realpath(output_file).casefold().endswith('.lean'):
         raise ValueError(f"output {output_file!r} is a Lean source file")
     with open(json_file, 'r', encoding='utf-8') as f:
-        data = json.load(f)
+        try:
+            data = json.load(f)
+        except RecursionError:
+            # A deeply nested graph raises RecursionError from the JSON
+            # decoder, not JSONDecodeError; main() catches OSError and
+            # ValueError only, so it crashed with a traceback instead of
+            # the clean malformed-graph error below.
+            raise ValueError(
+                f"malformed dependency graph: {json_file!r}") from None
     # Validate the shape the loops below index directly, as the explorer
     # does: a wrong-shape graph otherwise crashed with a KeyError/
     # TypeError/AttributeError traceback instead of a clean error.
