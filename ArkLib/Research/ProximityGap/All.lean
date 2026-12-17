@@ -758,6 +758,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaEvaluationDirections
 import ArkLib.Research.ProximityGap.Frontier.McaExcessRigidity
 import ArkLib.Research.ProximityGap.Frontier.McaFiberCompression
 import ArkLib.Research.ProximityGap.Frontier.McaFiberDefects
+import ArkLib.Research.ProximityGap.Frontier.McaFiberReplacement
 import ArkLib.Research.ProximityGap.Frontier.McaFiberValues
 import ArkLib.Research.ProximityGap.Frontier.McaFreeIntercept
 import ArkLib.Research.ProximityGap.Frontier.McaHalfTurn
