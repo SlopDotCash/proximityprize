@@ -27,6 +27,11 @@ keeps the checks in Lean separate from the written arguments.
   site from a six-column computation. [Specialization](../shifted-pair-specialization.md)
   isolates the three splitting primes where the punctured four-word
   example exists at length 16. This census cannot decide length $2^{30}$.
+* [Optimized first-order products](../short-first-order.md) add
+  between 4,794,901 and 6,453,541 safe errors to the initial method.
+  The first-order rank test has a sharp ceiling at every rate. Even
+  perfect residual counting in this setup would fall short of the
+  existing higher-order BLS results.
 * [Charging pairs of labels](../pair-excess.md) gives a new conversion
   from joint lists to ordinary MCA. Lean checks the conditional implication
   for every linear code. At BLS the direct RS bounds remain stronger.
@@ -91,11 +96,11 @@ subgroup construction suggested by Al Kindi.
 | Paper | Useful test and its boundary |
 |---|---|
 | [2019 · Wang and Xiang, The Geometry of Zero Knowledge, Proposition B.3](https://opencryptology.org/2026/2019.pdf#page=50) · Sep | A minimax kernel bound limits how well a fixed number of linear checks can filter a list. With the BEEP estimate two outputs fall short. A [quartic extension construction](../deep-linear-checks.md) with three simultaneous outputs passes at all pinned BLS radii. |
-| [3151 · Kudo and Yokoyama, Gröbner specialization, Thm 3.1](https://opencryptology.org/2026/3151.pdf#page=9) · Dec | Before transporting a homogeneous ideal calculation, compare the two Hilbert functions through the degree used and verify the required initial segment condition. The [sporadic pencil census](../half-three-fiber-sporadic-census.md) illustrates why a characteristic-zero exclusion needs a separate prime check. |
-| [3123 · Huang and Zhang, expand-accumulate-accumulate codes, Lemma 20 and §8](https://opencryptology.org/2026/3123.pdf) · Nov | For three words, total agreements with one center are bounded by $n$ plus the three pair equality counts minus the triple equality count. Retain that subtraction in small list searches. The random encoder estimates do not transfer to a fixed grid. |
+| [3151 · Kudo and Yokoyama, Gröbner specialization, Thm 3.1](https://opencryptology.org/2026/3151.pdf#page=9) · Dec | Before transporting a homogeneous ideal calculation, compare the two Hilbert functions through the degree used and verify the required initial segment condition. The [punctured four-word census](../shifted-pair-specialization.md) demonstrates this distinction over all splitting primes at length 16. |
+| [3123 · Huang and Zhang, expand-accumulate-accumulate codes, Lemma 20 and §8](https://opencryptology.org/2026/3123.pdf) · Nov | For three words, total agreements with one center are bounded by $n$ plus the three pair equality counts minus the triple equality count. For an application of the pair term see [joint list charges](../pair-excess.md). The random encoder estimates do not transfer to a fixed grid. |
 | [2454 · Nguyen, Shamir leakage, §6.1](https://opencryptology.org/2026/2454.pdf) · Oct | Zeros on the complement of a dual support already count as agreements to zero. Grouping by support size before charging the remaining hits is useful. Leakage distance averages over a distribution, whereas the prize maximizes over received words. |
 | [2806 · Gurkan, Novakovic and Rothblum, expander codes, Thm 8 and Lemma 11](https://opencryptology.org/2026/2806.pdf) · Nov | After puncturing, a distance guarantee on the relaxed code can force an identity. The key check is whether the restricted constraints still have that distance. RS parity checks lack the sparse checks assumed there. |
-| [3043 · Cho, Jung and Kim, TB-IOPP, Lemma 4](https://opencryptology.org/2026/3043.pdf) · Nov | Distinguish distance on whole fibres from symbol Hamming distance. When local dimension fills a fibre of size $m$, one wrong symbol can spoil that fibre, losing a factor $m$. This matters for any quotient-grid argument. |
+| [3043 · Cho, Jung and Kim, TB-IOPP, Lemma 4](https://opencryptology.org/2026/3043.pdf) · Nov | Distinguish distance on whole fibres from symbol Hamming distance. When local dimension fills a fibre of size $m$, one wrong symbol can spoil that fibre, losing a factor $m$. The [two-fibre allocation bound](../two-fibre-limit.md) counts individual sites. |
 
 ## Seven applications and adjacent settings
 
@@ -179,8 +184,8 @@ python3 -B scripts/probes/probe_deep_list_budget.py
 python3 -B -m unittest discover -s scripts/tests -p 'test_opencryptology_transfers.py'
 ```
 
-The tests also replay the extraction, contact, pair and modified-fold
-probes. For the longer computations use the [16-site sieve and
+The tests also replay the extraction, contact, first-order rank, pair
+and modified-fold probes. For the longer computations use the [16-site sieve and
 independent lift check](../shifted-pair-specialization.md#reproduce),
 [allocation search](../two-fibre-limit.md), [interval verification](../short-contact-profiles.md)
 and [affine fold recount](../deep-batch-directions.md). These notes

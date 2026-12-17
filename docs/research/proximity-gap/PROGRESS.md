@@ -148,6 +148,13 @@ joint lists](pair-excess.md). For a modified fold, [three simultaneous
 replies](deep-linear-checks.md) suffice at all four pinned BLS list
 radii. The ordinary MCA intervals remain unchanged.
 
+[Optimizing the residual products](short-first-order.md) adds
+4,794,901 to 6,453,541 safe errors to the original four calculations.
+The proof also determines where the first-order interpolation test
+stops for every multiplicity and degree cap in that family. Lean
+checks the [leading signs and positive predecessor margins](../../../ArkLib/Research/ProximityGap/Frontier/FirstOrderRankSigns.lean).
+Existing higher-order bounds on ordinary MCA at BLS remain stronger.
+
 **2026-12-17 · Three applications from the four-month literature review.**
 The [OpenCryptology survey](surveys/2026-12-17-opencryptology.md)
 originally retained 25 papers. At 268,435,457 errors and half rate on the first

@@ -630,6 +630,7 @@ import ArkLib.Research.ProximityGap.Frontier.FirstInteriorLevelDirectionBlind
 import ArkLib.Research.ProximityGap.Frontier.FirstOrderChargeFloor
 import ArkLib.Research.ProximityGap.Frontier.FirstOrderDegreeOneBoundary
 import ArkLib.Research.ProximityGap.Frontier.FirstOrderIntegralFamilyCounts
+import ArkLib.Research.ProximityGap.Frontier.FirstOrderRankSigns
 import ArkLib.Research.ProximityGap.Frontier.FirstOrderZeroCapJohnson
 import ArkLib.Research.ProximityGap.Frontier.FirstPrimeHalfBlowupClimb
 import ArkLib.Research.ProximityGap.Frontier.FirstPrimeHyperbolaGrid

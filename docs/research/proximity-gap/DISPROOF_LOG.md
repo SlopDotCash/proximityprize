@@ -12,6 +12,11 @@
   site in the two formal label families leaves the best counts short
   of the two budgets by 57,400 and 327,724 messages. Coincidences
   between different labels in the field are outside the model.
+* The [first-order local rank test](short-first-order.md) fails from
+  332,969,544, 570,379,882, 731,154,483 and 839,549,999 errors in rate
+  order. Even an exact residual count cannot repair the missing
+  equation in this dimension comparison. The result concerns a
+  certificate and does not produce a single failing pair.
 * [Reusing samples](deep-batch-directions.md) permits an adaptive
   polynomial difference vanishing on the samples. The conditional
   triple estimate needs fresh randomness. [Simultaneous linear

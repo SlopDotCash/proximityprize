@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SURVEY = ROOT / "docs/research/proximity-gap/surveys/2026-12-17-opencryptology"
 PROBES = (
     "shifted_pair_rank", "short_residual_products", "deep_list_budget",
-    "short_contact_profiles", "pair_excess", "deep_batch_directions",
+    "short_contact_profiles", "short_first_order", "pair_excess", "deep_batch_directions",
     "deep_linear_checks", "two_fibre_limit", "shifted-pair-extraction",
     "shifted-pair-specialization",
 )
@@ -103,6 +103,13 @@ class OpenCryptologyReview(unittest.TestCase):
         for rate, errors, *_ in rows:
             floor = int(errors.replace(",", "")) + 1
             self.assertIn(f"| {errors} | {floor:,} |", profiles, rate)
+
+    def test_first_order_products(self):
+        text = self.replay("short_first_order")
+        self.assertEqual(re.findall(r"safe ([\d,]+)", text),
+                         ["332,938,915", "570,341,442", "731,117,861", "839,518,741"])
+        self.assertEqual(re.findall(r"rank barrier at (\d{3}(?:,\d{3}){2}),", text),
+                         ["332,969,544", "570,379,882", "731,154,483", "839,549,999"])
 
     def test_pair_excess(self):
         text = self.replay("pair_excess")

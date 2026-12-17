@@ -40,6 +40,13 @@ already certifies larger safe radii in Lean. The new calculation is
 useful when one has an equation and residuals but no sharper way to
 count its solutions. It does not improve a prize endpoint.
 
+A [second pass with a tilted scalar degree](short-first-order.md)
+reaches 332,938,915, 570,341,442, 731,117,861 and 839,518,741 errors,
+respectively. It also determines the exact limit of the independent
+local rank test used to construct the first-order equation. A different
+route [charges pairs of labels](pair-excess.md) against a joint list
+cap and works for arbitrary linear codes.
+
 ## Separating the witnesses
 
 Consider a linear evaluation code in which two distinct messages agree
