@@ -1,5 +1,132 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Written half-rate MCA safety through 346,091,824 errors.**
+[Deleting regular assignments](mca-polar-deletion.md) leaves forced
+powers in every interpolation level. The [terminal comparison](mca-deletion-terminal.md)
+uses the resulting larger allowance and verifies all 414 triples.
+Lean checks supporting rank and chart lemmas. The full proof uses
+written geometry and exact arithmetic.
+
+**2026-12-17 · End-to-end MCA improvements at all four rates.**
+[Three parent coordinates and nested supports](mca-cubic-parents.md)
+raise the Lean safety counts by 565,329, 762,062, 507,355 and 379,673
+errors. The new `Cubic18.production` includes the half-rate pole
+ceiling 520,093,677. The stronger written safety bounds remain separate.
+A [three-group example](mca-dual-obstruction.md) rules out counting
+unmarked rows as marked in a proposed dual dimension estimate.
+
+The [grand list research guide](list-structure.md) connects the
+locator constructions, sparse-error tests and rational rank bounds.
+
+**2026-12-17 · Pole components, compressed products and weighted agreements.**
+[Equal-sized fibres](list-pole-components.md) explain how the rank
+of a family of completing pairs can fall. [Compressed chord products](list-compressed-chords.md)
+use reflected query values and a determinant on distinct products.
+[Counting surplus hits](list-plurality.md) excludes up to 20 changed
+labels in the eighth-rate scalar palette problem and 18 with complete
+physical selectors. A common multiplier permits a separate conclusion
+without complete fibres. The general prize bound remains open.
+
+**2026-12-17 · Three changed labels and a quintic.**
+The [projective argument](list-three-defects.md) bounds the
+number of collinear points from reciprocal evaluations with three
+specified defects by five. Counting independent triples excludes
+a physical overflow on 33 complete selected fibres when a common
+auxiliary Laurent word has up to eight arbitrary changes. The
+scalar prediction bound at 254 labels with $2^{22}$ permitted
+values is below $0.873B$ through thirteen changes.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/ListThreeDefects.lean)
+checks the algebraic obstructions and triple charges. The proof
+also uses the written anchor and direction estimates. The
+[replay](../../../scripts/probes/probe_list_three_defects.py)
+checks exact prices and all nonzero coefficient tuples on a
+small plane. Neither conclusion covers arbitrary words.
+
+**2026-12-17 · A locator from two changed labels.**
+[Comparing two exceptional labels](list-two-defects.md) allows
+the products of 33 selected labels to vary. At eighth rate a
+common auxiliary Laurent word with up to five arbitrary changes
+still excludes a physical overflow with 33 selected whole fibres.
+In the scalar problem on 254 labels with a query palette of size
+$2^{22}$, up to nine changes give a count below $0.943507B$.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/ListTwoDefects.lean)
+checks the slope dichotomy and counting steps. The assembly and
+the [arithmetic replay](../../../scripts/probes/probe_list_two_defects.py)
+are separate. General words remain open.
+
+**2026-12-17 · A fixed product with arbitrary physical data.**
+At eighth rate the [auxiliary coordinate proof](list-auxiliary-product.md)
+bounds messages with $34h$ hits and 33 complete fibres of one
+prescribed product below $0.975304B$ on all 256 labels. If the
+complete fibres refer to a separate arbitrary word the bound is
+$0.986748B$. Here $h=2^{22}$ and $B$ is the minimum budget.
+An overflow under the whole-fibre hypothesis also excludes a
+common auxiliary word of coprime homogeneous degrees 33 and 2
+on the selected labels.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/ListAuxiliaryProduct.lean)
+verifies six steps, including the last charge from two estimates
+proved in writing. The [replay](../../../scripts/probes/probe_list_auxiliary_product.py)
+checks the constants. Varying products and dispersed hits remain open.
+
+**2026-12-17 · Arbitrary references for rotated windows.**
+The [window theorem](list-window-masks.md) forces a separated
+sublist at all four production rates without a rationality
+assumption. At eighth rate the lower bound is 567157193 for
+orders at least $2^{23}$. The [counterexample](list-separated-marks.md)
+has more than $2^{128}$ rows passing these tests. The
+[six-label proof](list-six-chords.md) forces 9388744 predictions
+per product, giving the sharp $2^{22}+1$ threshold for the
+specific question of choosing rows before the last sites.
+After assigning the sites on the full class allowing one
+antipodal pair, [five rows suffice](list-five-rows.md) to witness
+failure. The choice of rows can then depend on the assignment.
+Each note identifies the Lean lemmas and the remaining written steps.
+
+**2026-12-17 · Counting changes of hits under rotation.**
+At eighth rate and $r=2^{21}$, the
+[rotation boundary theorem](list-rotation-boundary.md) bounds
+the population passing the test by less than $0.058B$. It requires
+one scalar projection with a rational description. Each message
+may select its own rotation of any order at least $r$. Without any
+loss test, an overflow for such a word forces at least 9175179
+messages with mutually separated changes for *all* these rotations
+and all markings at once. A second
+bound allows a pole at zero of order up to $4r$ for rotations of
+order at least $2r$. The example has 3872894697 messages and no
+complete hit fibre. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/ListRotationBoundary.lean)
+checks the determinant argument and two numerical identities.
+The orbit count is written with an [exact replay](../../../scripts/probes/probe_list_rotation_boundary.py).
+Words and hit sets outside these conditions remain open.
+
+**2026-12-17 · A four-moment bound at 512 labels.**
+At eighth rate, [counting each half from the other](list-octet-moments.md)
+bounds sets of up to 68 labels with four prescribed power sums and
+fixed size by **16794788232242491803203531620447**. Even $2^{23}$
+such targets fit below $0.915$ times the minimum sponsor budget.
+A rotation argument applies the count to physical selectors with
+missing sites, allowing arbitrary odd perturbations of a monic even
+word of degree $68\cdot2^{21}$ with up to 1048575 selected misses
+per message. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/ListOctetMoments.lean)
+verifies separation, the counting and pricing inequalities, the
+polynomial comparison and the final degree inequalities. The assembly
+and sharper split are written with an [exact replay](../../../scripts/probes/probe_list_octet_moments.py).
+No change to the unrestricted first-failure interval.
+
+**2026-12-17 · Three reconstructions for the grand list problem.**
+At all four proposed thresholds and any positive width, [local
+error counts on $t+128$ sites](list-error-moments.md) decide
+whether a fixed word exceeds the sponsor budget.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/ListErrorMoments.lean)
+verifies the double count, the local-decoder budget equivalence,
+the separating subset lemma and the four associated integer cuts.
+A [second formula](list-product-gradients.md) gives the list
+size as a joint derivative kernel. One symmetric polynomial
+removes all extra-hit multiplicities at once. For a different size of
+restriction the [shortest forms](list-erased-syndrome.md)
+recover a projective syndrome even after losing the deletion
+indices and multiplicities, under a lower bound on its shortest
+degree. The last two arguments are written with finite checks.
+The worst-case first-failure intervals have not changed.
 **2026-12-17 · Eighth-rate MCA safety through 752,141,824 errors.**
 [Leading coefficients and specialized multiplicity](mca-eighth-top.md)
 add 100,000 errors. The replay covers 183,828 shapes and all 401 new
@@ -2068,6 +2195,18 @@ equality of the full maximum list sizes at every positive width.
 The proof uses a collision's union of agreement sites to certify a bad
 scalar. It requires no budget or upper bound on the field size.
 
+**2026-12-14 · Reconstructing labels and query values from cubic omissions.**
+In the [254-label scalar problem](list-structure.md#5-the-remaining-mathematical-question)
+an overflow forces [overlapping cubic tests](list-triple-exchange.md).
+In a marked sample with four extra labels, more than 1.56% of samples
+have four deletions with independent cubic omissions. On such sets
+one can recover all the predicted values up to one affine change.
+The [exact replay](../../../scripts/probes/probe_list_triple_exchange.py)
+checks the counts. The [exchange](../../../ArkLib/Research/ProximityGap/Frontier/ListTripleExchange.lean)
+and [graph](../../../ArkLib/Research/ProximityGap/Frontier/ListWindowGraph.lean)
+files address parts of the written proof. The number of distinct
+predictions and the unrestricted list endpoint remain open.
+
 **2026-12-14 · A dimension obstruction at the BLS predecessor.**
 With 549,453,955 agreements, any list above the BLS scalar budget
 needs [combined affine dimension at least 133](secant-rank.md)
@@ -2109,6 +2248,72 @@ The worst case uses all 58 derivative-index units on one factor.
 The [verifier](../../../scripts/probes/probe_mca_mixed_graph.py)
 checks 15,294 final comparisons and 204 combinations with a survivor.
 The numerical Lean checks rely on written geometric and rank arguments.
+
+**2026-12-13 · A reduction at all four proposed list thresholds.**
+For $2^{254}<p<2^{256}$, [the exact-pattern argument](list-generic-filling.md#5-at-all-four-candidate-thresholds-and-the-actual-budget)
+applies to all $\lfloor p/2^{128}\rfloor+1$ rows simultaneously,
+starting in any positive width. At each threshold, existence
+of an overflow is equivalent to existence of a scalar overflow
+with only affine compatible rational maps through degree
+$2^{59}$. This is a written reduction. [The replay](../../../scripts/probes/probe_list_power_height.py)
+checks both the height comparisons and field-size margins.
+At eighth rate, [implicit differential equations](list-power-height.md#7-what-if-the-derivative-is-only-known-implicitly)
+of order three and total degree through 42 would exclude such
+a population. No construction of that equation for an
+arbitrary list is known here.
+
+**2026-12-13 · Counting polynomial solutions without a word.**
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/ListDifferentialSections.lean)
+proves that $B(X)f'=A(X,f)$ with $Y$-degree $j\ge2$ has at most
+$1+k(j-1)$ distinct solutions of degree below $k$ in characteristic
+$p\ge1+k(j-1)$. At dimension $2^{27}$, a family of at least
+$2^{126}$ solutions over a prize field requires $j>2^{99}$.
+The equation has to hold identically on every section. Deriving
+such an equation for an arbitrary received word is open.
+
+**2026-12-13 · A choice with no rational second coordinate.**
+An eighth-rate overflow at $17k/16$ would allow a
+[choice of filling](list-generic-filling.md) over the same
+prime field on $2^{126}+1$ rows preserving every hit and miss,
+with every compatible rational map through degree $2^{59}$
+affine in the message. One can make this change by a single
+map of degree at most 31. On the original list, [interpolating
+the derivative](list-power-height.md#6-an-intrinsic-consequence-for-the-derivative)
+on any $M\ge2^{26}$ members requires polynomial degree above
+$M/2048$. Both are written consequences of the height bounds,
+with [numerical checks](../../../scripts/probes/probe_list_power_height.py).
+The scalar population problem remains open.
+
+**2026-12-13 · Measuring a scalar list one place at a time.**
+For $m\ge2^{126}$ messages at the eighth-rate candidate $17k/16$,
+[power heights](list-power-height.md) forbid polynomial operations
+of degree 1760 through $m/2048$ returning messages below degree $k$.
+With a second word on every original hit the forbidden interval
+begins at 29. [Rational operations](list-rational-height.md) have
+an obstruction from 32 through $2^{59}$, with explicit charges
+for missed hits and poles. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/ListPowerHeight.lean)
+checks nine arithmetic lemmas. The tree and resultant arguments
+are written proofs. At $9k/4$ the [moving-line theorem](list-moving-plane.md)
+forces all members of any vector list above $2^{126}$ onto one
+rational line. [Quadratic operations](list-quadratic-collapse.md)
+already fail on nineteen messages there. These restrictions
+leave the scalar population open.
+
+**2026-12-13 · How much do the short relations save?**
+The [two ranks of the complementary locators](list-locator-rank.md)
+give a population bound using the whole degree profile. At eighth
+rate an overflow at $34h$ needs constant rank at least 32, a loss
+of at least 14 dimensions and fractional savings above 13.86.
+[Independent site movements](list-moving-sites.md) face at least
+37957 constraints at some cutoff. A
+[binary incidence construction](list-binary-hyperplanes.md)
+shows that rank two can carry more than the budget on an additive
+grid of characteristic two. The natural dyadic labeling fails
+in odd characteristic. Any other realization over a prize field
+would need a correction degree between 4701 and 2796202 on a
+block. Lean checks the [averaging repair](../../../ArkLib/Research/ProximityGap/Frontier/ListLocatorRank.lean)
+and [cubic sign obstruction](../../../ArkLib/Research/ProximityGap/Frontier/ListBinaryHyperplanes.lean).
+The unrestricted extremal bound remains open.
 
 **2026-12-13 · Joint height and grade at half rate.**
 The [68-case proof](combined-722350.md) reaches a written
@@ -2386,6 +2591,381 @@ a sharp leading constant. Six [Lean lemmas](../../../ArkLib/Research/ProximityGa
 prove the finite bias increment from the prescribed moments.
 Construction of the law is written. This does not bound the
 original bias from above.
+
+**2026-12-12 · A criterion on the physical hit sets.**
+The [complementary locator relations](list-relation-degrees.md)
+give a simultaneous parametrization of the fillings and a test
+for every pair forced equal. On the original domain no quotient
+or concentration is assumed. At the four candidate hit counts
+there are at most 41, 75, 110 and 238 active polynomial parameters
+respectively. [Direct interpolation comparisons](../../../scripts/probes/probe_list_relation_degrees.py)
+check 1144 small families. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/ListRelationDegrees.lean)
+covers short relations, nested classes and degree bookkeeping.
+The extremal size of a family passing the test is still unknown.
+
+**2026-12-12 · Changing witnesses can defeat every local test.**
+A [binary pattern](list-local-witnesses.md) of $B$ rows with $34h$
+hits each is exactly realizable on every 20 rows or after retaining
+any 78 percent of sites. Every 113 rows need over 400000 edits
+on the full domain. The [integer bounds](../../../scripts/probes/probe_list_local_witnesses.py)
+cover all eligible primes. This is a sampling obstruction, with
+no global list witnessing it.
+
+**2026-12-12 · Two kinds of recovery on incomplete fibres.**
+At eighth rate, 35 chosen fibres with at most 1906501 misses
+per message give a list below $0.959B$ at all widths and eligible
+primes. With 34 chosen fibres and at most 699050 misses,
+[local comparisons](list-two-fibre-recovery.md) instead force
+short expansions on 23 further labels for more than $0.083B$
+members of any list of size at least $B$. At most 92182 selected
+misses allow [one common set](list-dense-checks.md) of fewer than
+$h$ sites for the entire list. Under this last condition at most
+two stacks of rows with the same missing label have no degree-31
+fit through 219 sites. If two fail even at 201 sites,
+[shortening at both](list-hole-anchors.md) gives a scalar family
+of more than $0.30B$ members on at least 244 labels. The last
+physical hit excludes all Laurent explanations within seven edits.
+These are written results with arithmetic replays and separate Lean
+lemmas. General dispersed hits and arbitrary query values remain open.
+
+**2026-12-12 · Reconstructing a word from its agreements.**
+At 33 hits on 254, 255 or 256 labels, a list at the minimum prize
+budget forces an affine scalar family on at least 227, 223 or
+211 labels respectively. The [comparison of two origins](list-coupled-directions.md)
+also applies to the space of all scalar words interpolating on
+the same selectors. See the [replay](../../../scripts/probes/probe_list_coupled_directions.py)
+and [Lean lemmas](../../../ArkLib/Research/ProximityGap/Frontier/ListCoupledDirections.lean).
+The bound leaves the scalar prediction problem open.
+
+**2026-12-12 · A reciprocal alphabet in every coordinate.**
+For any eligible prime, at 33 agreements on 254 labels a prediction
+in an affine copy of the reciprocal grid gives a scalar list below
+$0.769B$. A coordinatewise restriction gives $<0.931B$ at every
+positive width. [Counting the slopes together](list-palette-stars.md)
+uses uniform transfer of cross ratios, including antipodal labels.
+For linear images of product alphabets the same approach applies
+when the projection preserves the required equalities in reverse.
+See the [integer tests](../../../scripts/probes/probe_list_palette_stars.py)
+and [Lean inequalities](../../../ArkLib/Research/ProximityGap/Frontier/ListPaletteStars.lean).
+This does not cover general query alphabets.
+
+**2026-12-12 · Restricting the common prediction set.**
+In the 254-site scalar problem at BLS, an arithmetic progression of
+length at most $2^{22}$ allows fewer than $0.351B$ messages.
+For grids of volume at most $2^{22}$, two generators give $<0.331B$
+outside fewer than $2^{121}$ possible exceptional primes, and
+three give $<0.913B$ outside fewer than $2^{166}$ possible exceptions.
+The [two projections](list-palette-planes.md) also force four
+prediction differences with no short integer relation at three
+marks, on a subpopulation outside a larger exceptional set.
+The [finite tests](../../../scripts/probes/probe_list_palette_planes.py)
+and [Lean inequalities](../../../ArkLib/Research/ProximityGap/Frontier/ListPalettePlanes.lean)
+verify separate inputs. Arbitrary prediction sets remain open.
+
+**2026-12-12 · Short cycles that lift simultaneously with their edge labels.**
+For any prize prime, a 254-site scalar palette overflow would force
+more than 105 independent cycles of length at most four per message
+on average with exact cyclotomic product one after identifying
+equal residual levels. More than 22 remain after removing antipodal
+duplicates. The [two-step packing argument](list-lifted-paths.md)
+counts both directions of an exchange and uses smaller samples of
+Laurent supports. The [replay](../../../scripts/probes/probe_list_lifted_paths.py)
+and [Lean inequalities](../../../ArkLib/Research/ProximityGap/Frontier/ListLiftedPaths.lean)
+check separate parts. Independence in the edge space does not give
+independence of the arithmetic equations.
+
+**2026-12-12 · Finite tests from the December tensor papers.**
+At 33 agreements for dimension 32, the same ranks across every
+coordinate cut coexist with a list below $0.903B$ for typical
+256 sites and above $3\cdot2^{128}$ for the power grid.
+The [interpolation basis argument](list-local-heights.md) also
+lifts products of up to five nonantipodal chords with matching
+phase at every prize prime. See the
+[integer verification](../../../scripts/probes/probe_list_local_heights.py)
+and [Lean lemmas](../../../ArkLib/Research/ProximityGap/Frontier/ListLocalHeights.lean).
+The typical-site estimate does not apply to the smooth grid.
+
+**2026-12-12 · Comparing selectors of different products.**
+At every eligible prime, a 254-label scalar palette list of size
+at least the minimum budget would need over 1043 ordinary exchanges
+per message and over 291 independent short cycles on average in the
+labelled multigraphs. The [two-anchor argument](list-ratio-samples.md)
+uses moments through degree six to bound a 34-site sample.
+See the [replay](../../../scripts/probes/probe_list_ratio_samples.py)
+and [Lean inequalities](../../../ArkLib/Research/ProximityGap/Frontier/ListRatioSamples.lean).
+Independence is in the binary cycle space. The resulting equations
+can still be dependent.
+
+**2026-12-12 · Sparse product families at all eligible primes.**
+For eighth-rate scalar data, 33 agreements of one prescribed product
+and a palette of at most $2^{22}$ predictions at a missing power label
+give fewer than $0.8701B$ messages on 254 labels and $0.9871B$ on
+255. Without a palette, reaching $B$ forces a Laurent reference on at
+least 227 or 213 labels respectively. See the
+[proof by overlapping samples](list-product-samples.md),
+[exact moments](../../../scripts/probes/probe_list_product_samples.py)
+and [Lean counts](../../../ArkLib/Research/ProximityGap/Frontier/ListProductSamples.lean).
+A [triangle argument](list-sum-triangles.md) first recovers the
+ordinary product for complete abelian sum classes of order at most
+379 on the power or reflection grids, with
+[finite checks](../../../scripts/probes/probe_list_sum_triangles.py)
+and [Lean lemmas](../../../ArkLib/Research/ProximityGap/Frontier/ListSumTriangles.lean).
+Arbitrary selectors can have different products.
+
+**2026-12-12 · Recovering a dominant parameter from samples or noisy comparisons.**
+At eighth rate with $34h-1$ hits, the [sample theorem](list-unequal-rows.md#7-a-test-on-1536-messages-without-a-supplied-partition)
+shows that a passing probability of at least $2^{-128}$ on 1,536
+messages forces over 94.387 percent of the full list onto one
+power or reflection line. The [comparison theorem](list-row-errors.md)
+gives 99.99 percent recovery at mean error mass $1/400$ with
+arbitrary sizes of the 256 classes, even from sufficiently good
+pairwise fits along sparse graphs. See the
+[arithmetic check](../../../scripts/probes/probe_list_row_errors.py).
+
+**2026-12-12 · Arbitrary sizes of row classes.**
+For a scalar list of at least $43\cdot10^{36}$ at eighth rate
+with $34h-1$ hits, at most 256 distinct nonconstant evaluation
+rows up to fractional linear transformations force a single
+power or reflection parameter. The class sizes can be arbitrary.
+The proof stops shortening when the sum of squared remaining
+class sizes exceeds the possible accidental pair count.
+See the [theorem](list-unequal-rows.md), [rational certificate](../../../scripts/probes/probe_list_unequal_rows.py)
+and [Lean comparisons](../../../ArkLib/Research/ProximityGap/Frontier/ListUnequalRows.lean).
+
+**2026-12-12 · Repeated rows up to fractional linear transformations.**
+At eighth rate and $34h$ hits, groups of equivalent evaluation
+rows of size at least $0.95h$, covering all but at most $0.1h$
+sites, force the power or reflection parameter even with another
+20,971 exceptions per message. The word is
+arbitrary. [Three extra messages](list-mobius-rows.md#6-three-extra-messages-can-destroy-the-pattern)
+can destroy all equivalences one hit below this target.
+See the [proof](list-mobius-rows.md),
+[exact replay](../../../scripts/probes/probe_list_mobius_rows.py)
+and [Lean comparisons](../../../ArkLib/Research/ProximityGap/Frontier/ListMobiusRows.lean).
+
+**2026-12-12 · Cross-ratios and the moving pole.**
+At eighth rate for arbitrary received words on any $256h$ distinct
+field elements, a list above $2^{126}$ at $34h$ hits cannot use
+a nonaffine change of coordinates to descend to a parameter of
+degree at least 2,130,441 and below the characteristic. If the
+ordinary ratios generate the full field, the cross-ratio field
+has index at most 3,260. The corresponding index caps at half,
+quarter and sixteenth rates are 6,581, 4,627 and 2,457 at the
+specified hit counts. The finite signed subset bound including
+parity is now checked in Lean. See the [subset argument](list-projective-descent.md),
+[conjugate poles](list-pole-conjugates.md),
+[exact replay](../../../scripts/probes/probe_list_projective_descent.py)
+and [Lean lemmas](../../../ArkLib/Research/ProximityGap/Frontier/ListProjectiveDescent.lean).
+
+**2026-12-12 · Robust sevenfold reconstruction.**
+If intersections of up to seven marked hit sets of size $34h$ are
+within two sites of multiples of $h$, their nearest multiples are
+realized by one system of 34-subsets of 256 labels. A single
+physical partition realizes every selector with at most 1,422,444
+misses. For an overflow under this hypothesis there would also
+be 55 independent polynomial relations with coefficients of degree
+at most one, and a rational identity around every cycle of the
+pair exchanges at a fixed gained label.
+See the [proof](list-rounded-intersections.md) and
+[integer recurrence](../../../scripts/probes/probe_list_rounded_intersections.py).
+
+**2026-12-12 · Rotating moving targets.**
+At $34h$ hits with $h+1$ sites per selected block and $h-33$
+common sites, the [rotation test](list-moving-rotations.md)
+forces eleven nonconstant targets among 118. At rotation order
+at least 65,536 the normalized sum of squared overlap counts
+must be below 0.50812. Above 0.36121 a quadratic correspondence
+allows at most two entries over 9,614 per row or column. See
+the [arithmetic replay](../../../scripts/probes/probe_list_block_pencils.py)
+and [Lean module](../../../ArkLib/Research/ProximityGap/Frontier/ListMovingRotations.lean).
+
+**2026-12-12 · From seven intersections to arbitrary blocks.**
+At eighth rate a [block theorem](list-block-pencils.md) excludes
+overflow with $g=32h-1-31m$ common sites and 33 fully hit disjoint
+blocks per message of size $m>h$, with arbitrary partition and
+positive width. With small degree slack and misses, an overflow
+forces 118 blocks in a pencil with polynomial coefficients. At
+$34h$ hits, 136 sufficiently large overlaps with distinct fibres
+of one map exclude overflow for full blocks. Sevenfold intersection
+sizes can recover the partition. See the
+[exact replay](../../../scripts/probes/probe_list_block_pencils.py),
+[reciprocal lemmas](../../../ArkLib/Research/ProximityGap/Frontier/ListBlockPencils.lean)
+and [intersection module](../../../ArkLib/Research/ProximityGap/Frontier/ListSevenIntersections.lean).
+
+**2026-12-12 · Dispersion under replacement.**
+For an arbitrary scalar list of size at least $B$ at eighth rate,
+[retaining dispersed sublists](list-persistent-dispersion.md)
+is possible above $2^{69}$ on 32 prescribed hits or on more than
+$2^{402}$ sets of 17 hits, unless the whole list has the degree-$h$
+classification. The [overlap result](list-overlap.md) also identifies
+the only possible nonpolynomial meeting point for two distinct
+degree-31 families. These are written results with [arithmetic
+checks](../../../scripts/probes/probe_list_overlap.py).
+
+**2026-12-12 · Overlap and seven prescribed hits.**
+At eighth rate, families of size at least $B/3$ with ratio-field
+index at least $h$ all lie on a single affine line over $K(X^{h/2})$
+or their lines meet in a rational function with more than $158h$
+physical agreements. In the second case the function descends
+to each parameter with pole degree at most three. For any arbitrary
+list of size at least $B$, either the degree-$h$ classification
+holds or genuine low index persists in a seven-hit slice of size
+above $2^{68}$. Here $B$ is the minimum production budget.
+[Written proof](list-overlap.md), [rational replay](../../../scripts/probes/probe_list_overlap.py)
+and [Lean lemmas](../../../ArkLib/Research/ProximityGap/Frontier/ListOverlap.lean).
+
+**2026-12-12 · Two scales from the time to interpolate.**
+At eighth rate the [clock argument](list-fibre-clocks.md) excludes
+ratio-field indices strictly between $32h/37$ and $h$ for a scalar
+list at the minimum budget. With up to 512 projective directions
+after removing $20h$ sites, only power and reflection parameters at
+degree $h$ or $h/2$ survive. See the
+[exact bounds](../../../scripts/probes/probe_list_fibre_clocks.py)
+and [arrival density](../../../ArkLib/Research/ProximityGap/Frontier/ListFibreClocks.lean).
+The classification is written and leaves the quotient lists open.
+
+**2026-12-12 · The power and reflection alternatives.**
+At eighth rate a scalar overflow whose ratio field has index at
+least $h$ forces the power map or a reflection quotient of degree
+$h$. The same [written classification](list-projective-blocks.md)
+follows under a bound of 256 projective evaluation classes outside
+$20h$ exceptional sites. See the
+[weighted interpolation replay](../../../scripts/probes/probe_list_projective_blocks.py)
+and [Lean inequalities](../../../ArkLib/Research/ProximityGap/Frontier/ListProjectiveBlocks.lean).
+Independently, [common support](list-common-misses.md) holds for
+selectors with up to 18641 scattered misses across 34 fibres.
+A family of size at least the smallest budget forces a projection
+agreeing on at least 215 labels. At one physical site more than
+a fifth of the list misses within its selectors for every possible
+choice of received symbol there. See the
+[bin checks](../../../scripts/probes/probe_list_common_misses.py)
+and [Lean support lemma](../../../ArkLib/Research/ProximityGap/Frontier/ListCommonMisses.lean).
+These hypotheses are not known for arbitrary overflow, and the two
+surviving scalar grids still require list bounds.
+
+**2026-12-12 · Uniform prime bounds at eighth rate.**
+The [signed logarithm argument](list-uniform-anchor.md) gives first
+failure $931135489$ within the reserved-fibre construction at every
+eligible prime. At $34h$ hits it also bounds messages with up to
+$h/2$ misses on 33 fibres against one Laurent reference by less
+than 90.6% of the minimum budget. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/ListUniformAnchor.lean)
+checks the signed positive kernel, degree-five log bound and variance
+cancellation. The [rational replay](../../../scripts/probes/probe_list_uniform_anchor.py)
+checks the arithmetic and the tree estimate. A
+[separate transfer argument](list-ratio-height.md) and
+[determinant replay](../../../scripts/probes/probe_list_ratio_height.py)
+extend the physical descent, complete and sparse direction bounds,
+and rational scalar results below to every eligible prime. The
+exchange-cycle result still uses the BLS lattice. These are written
+proofs with partial formalization. The unrestricted endpoint is open.
+
+**2026-12-12 · From two physical directions to one scalar direction.**
+At eighth rate over BLS, for arbitrary interleaving width and $34h$
+hits with $h=2^{22}$, a list of at least $B$ messages with rational
+affine rank at most two over $\mathbb F_p(X^{2h})$ must have the form
+$F_0+C(X)f(X^h)$ with $\deg C<h$. The multiplier has more than
+$0.9076h$ physical zeros and more than 63.04% of the messages have
+33 labels of one majority word with fewer than $h/2$ total misses.
+The [written proof](list-physical-descent.md) combines rotations,
+sampling and pair and triple exchanges. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/ListPhysicalDescent.lean)
+checks the sampling, deletion and final numerical inequalities for
+the 31-coefficient case. The [arithmetic replay](../../../scripts/probes/probe_list_physical_descent.py)
+includes a [triple-ratio enumeration](../../../scripts/probes/probe_list_triple_ratios.cpp).
+The residual scalar problem and higher ranks remain open.
+
+**2026-12-12 · Disjoint exchanges on the scalar BLS grid.**
+For 33 agreements on 254 labels and a palette at a missing label,
+the [quotient reconstruction argument](list-reciprocal-matching.md)
+excludes all coprime rational words with homogeneous pole degree
+through seven. Degrees three through seven require no palette.
+For arbitrary scalar data with the palette, an overflow forces
+[more than 2172 ordinary exchanges per message on average](list-exchange-cycles.md).
+Lean checks for [reciprocal charging](../../../ArkLib/Research/ProximityGap/Frontier/ListReciprocalMatching.lean)
+and [product weights](../../../ArkLib/Research/ProximityGap/Frontier/ListExchangeCycles.lean) accompany the written proofs and the
+[rational](../../../scripts/probes/probe_list_reciprocal_matching.py)
+and [arbitrary-word](../../../scripts/probes/probe_list_exchange_cycles.py)
+checks. The general scalar case, dispersed physical messages and the
+production endpoints remain open.
+
+**2026-12-12 · Common zeros of different hit constraints.** At
+sixteenth rate and 71,303,168 hits, every sublist of rational affine
+rank at most three over any rational map of degree at least $2^{23}$
+has fewer than 10.44% of the minimum production budget. The same
+argument controls any family with 36 disjoint blocks of that size
+on each of which it has restriction rank at most three. The
+[proof and scope](list-fibre-modes.md) include an all-rate lower
+bound on shared correct predictions inside nonidentical fibres,
+and [exact arithmetic](../../../scripts/probes/probe_list_fibre_modes.py).
+Lean checks [modal counting](../../../ArkLib/Research/ProximityGap/Frontier/ListFibreModes.lean)
+and [the hyperplane grouping and rank-three recurrence](../../../ArkLib/Research/ProximityGap/Frontier/ListRationalCuts.lean).
+The rational function and list deductions are written proofs.
+The unrestricted first-failure intervals remain open.
+
+**2026-12-12 · Three errors on 36 fibres.** On the BLS eighth-rate
+grid, for each received word the combined number of messages with at
+least 34 complete fibres or exactly 33 and no error direction of
+multiplicity above 26 falls below 99.4% of the budget. A
+[weighted window argument](list-fibre-directions.md) uses a finite
+[enumeration of split pencils](../../../scripts/probes/probe_list_cubic_pencils.cpp)
+and [integer replay](../../../scripts/probes/probe_list_fibre_directions.py).
+The [sparse version](list-fibre-directions.md#5-erasing-the-missed-sites-together)
+allows up to $d<h/3$ physical misses across 33 selected fibres, even
+if none is complete. It requires a mean of at most 2752 pairs of
+exterior residuals with a relation on at most $3d$ sites.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/ListSparseWindows.lean)
+checks the projection identities and the counting implication given
+the incidence counts and window budget. The unrestricted interval
+remains unchanged.
+
+**2026-12-12 · Price of changing an agreement path.** On the BLS
+order-256 grid, fixed size, product and nonzero evaluation determine
+the inverse-pair path vector through size 68. At all sizes there are
+at most five vectors per label. The [certificate and proof](list-bls-chords.md)
+combine the Haar metric of the tree with signed orientation counts and
+rational reconstruction. On $2^{30}$ sites this bounds the concentrated
+part of any list one hit beyond the quarter- and eighth-rate examples.
+At eighth rate it also pins the first failure **within the reserved-fibre
+family**. A separate [average over primes](list-anchor-energy.md)
+leaves fewer than $2^{36}$ possible exceptional primes for the
+eighth-rate concentration bound. These are written deductions with
+exact computational certificates. Lean checks the
+[path metric](../../../ArkLib/Research/ProximityGap/Frontier/ListPathMetric.lean),
+[polynomial reconstruction](../../../ArkLib/Research/ProximityGap/Frontier/ListFiberRecovery.lean)
+and [counting inequalities](../../../ArkLib/Research/ProximityGap/Frontier/ListExceptionalPairs.lean).
+No universal first-failure bound changes.
+
+**2026-12-12 · Why the signed branching is forced.** A
+[characteristic-zero inverse theorem](list-cyclic-inverse.md) identifies
+the forest for every full cyclic period with nontrivial odd part. The
+first return of doubling up to sign gives the branching. Dyadic factors
+and extra leading or trailing coefficients force whole cosets. Evaluation
+of a logarithmic derivative at a nontrivial odd-order root determines
+the selected set at fixed cardinality. These are written proofs.
+[Lean checks the dyadic permutation calculation](../../../ArkLib/Research/ProximityGap/Frontier/ListDyadicSample.lean).
+
+**2026-12-12 · Strict local maxima in grand list decoding.** On
+$2^{30}$ sites and $2^{40}<p<2^{256}$, for every agreement surplus
+from 2 through 32, each attainable saturated Laurent centre loses
+messages under every single-symbol edit. A construction with distinct
+poles strictly beats all these local maxima. [Proof and verification
+boundary](list-pole-separation.md) · [Lean list
+construction](../../../ArkLib/Research/ProximityGap/Frontier/ListSplitPoles.lean)
+· [Lean product
+collisions](../../../ArkLib/Research/ProximityGap/Frontier/ListPoleSeparation.lean).
+The strict comparisons are written proofs. The first-failure intervals
+are unchanged.
+
+**2026-12-12 · List centres and leftover roots.** On every smooth coset of
+length $2^{30}$ over a prime field of size below $2^{256}$, the first
+32 power sums on uniform $t$-subsets have pointwise relative error
+below $2^{-2000}$ from uniform for $n/16\le t\le15n/16$. Thus at
+$k+5$ hits every monic degree-$k+6$ centre admits every off-grid
+leftover root. In characteristic zero the off-grid roots are fixed
+throughout such a list. [Proof and exact scope](list-power-descent.md)
+and [finite checks](../../../scripts/probes/probe_list_power_descent.py).
+The distribution and list conclusions are written results. Lean verifies
+the power descent, the block norm estimate and the Bernoulli product bound.
+The first-failure intervals are unchanged.
 
 **2026-12-12 · Half-rate first-failure floor of 351,241,825.**
 The [written proof at 722,500,000 hits](combined-7225.md)

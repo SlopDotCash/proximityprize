@@ -568,12 +568,12 @@ def controls():
 
 
 @cache
-def bill(w, d, l, P, height=None):
+def terminal_cost(w, d, l, P, height=None, *, agreements=A):
     H, V, W, L, _F, _U, _Z = P
     h = height or HEIGHTS[w - 3]
     assert d <= h <= HEIGHTS[w - 3]
     ordinary((H, V, W))
-    assert H >= V + h and 7 * h < k and (k + 4) * (h - 1) > n - A
+    assert H >= V + h and 7 * h < k and (k + 4) * (h - 1) > n - agreements
     assert (H + (h - 1) * L) * (k + 4) < 2**100
     if w < 5:
         a, b, c = h - 1, max(6, d) - 1, w - 2
@@ -604,6 +604,11 @@ def bill(w, d, l, P, height=None):
             ordinary(i, r, (h - 2, b - 2, c - 5), (3 * h - 4, 3 * b - 4, 3 * c - 10))
             v += mix(o, i, e) / 2 + mix(o, i, g) / 4 + mix(o, i, r) / 6
     cost = ceil((k + 4) ** 3 * v) + 2 * (2 * k - 1) * HEIGHTS[w - 3] * max(d, 16)
+    return cost
+
+
+def bill(w, d, l, P, height=None):
+    cost = terminal_cost(w, d, l, P, height)
     assert 0 < 31 * cost < w * B, (w, d, l, cost, P)
     return cost
 
@@ -706,7 +711,7 @@ def corners(tr, t, u, z, P, band=None):
     return result
 
 
-def evaluate(key, parts, choice, dims=None, band=None):
+def evaluate(key, parts, choice, dims=None, band=None, *, agreements=A):
     w, d, l, t, j, a = key
     P, b, r, nest, we, e = choice
     assert b > r > 0 and 0 <= e <= r and nest in (0, 1)
@@ -723,13 +728,19 @@ def evaluate(key, parts, choice, dims=None, band=None):
         for C, K, M, loss in corners(key[:3], t, u, z, P, band):
             assert 0 < M * r <= K
             if not j:
-                base = M * (b * A - r * (A - D)) + (K - r * M) * max(d, 4) * D - loss
+                base = (
+                    M * (b * agreements - r * (agreements - D))
+                    + (K - r * M) * max(d, 4) * D
+                    - loss
+                )
                 for g in range(d + w + 1):
                     q = b - r * g
                     assert q > g
                     yield (base + n * (total(C, q - g) - total(P, q))) // (M * (b - r))
                 continue
-            base = M * (b * A - e * (A - D)) + (K - r * M) * a * D - loss
+            base = (
+                M * (b * agreements - e * (agreements - D)) + (K - r * M) * a * D - loss
+            )
             for i in range(a + 1):
                 if e:
                     for g in range(d + w + 1):
