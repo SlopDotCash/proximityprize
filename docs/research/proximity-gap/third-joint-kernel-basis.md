@@ -1,5 +1,10 @@
 # Independent third-contact kernels with a joint high-jet cap
 
+[The product construction](third-joint-product-rank.md) extends the kernel
+calculation to an arbitrary homogeneous band with a joint cap. The
+[graded interpolation theorem](third-joint-grade-interpolation.md)
+then counts the constraints of the actual received-curve matrix.
+
 Lean proves that the third-order block `(t,L,W,H;c)=(16,10,18,5;16)`
 has rank at most **156 over every field**, improving the previous
 common-parent bound of 158. It also proves a twelve-dimensional kernel

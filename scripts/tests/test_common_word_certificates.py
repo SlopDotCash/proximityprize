@@ -65,12 +65,49 @@ class CommonWordCertificates(unittest.TestCase):
         self.assertIn("persistent [0]\n", result.stdout)
         self.assertIn("joint []\n", result.stdout)
 
+    def test_weighted_labels_and_persistent_fits(self):
+        result = self.run_script("import probe_locator_weights as w\nw.main()")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("local weights 300 55 (395, 0, 30, 715)", result.stdout)
+        self.assertIn("full capacity 43 84 165", result.stdout)
+        self.assertIn("persistent (1285, 0, 2, 1287)", result.stdout)
+        self.assertIn("persistent (0, 1285, 2, 1287)", result.stdout)
+
+    def test_pencil_discrepancies_and_rank_drops(self):
+        result = self.run_script(
+            "import probe_locator_pencil as pencil\n"
+            "pencil.controls()\n"
+            "pencil.budget_tests()"
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("six-site line 7 (2, 3, 2, 3, 5, 3)", result.stdout)
+        self.assertIn("product quotient (2, 3, 1, 3, 6, 3)", result.stdout)
+        self.assertIn("prices (1287, 630, 630)", result.stdout)
+        self.assertIn("prices (10, 9, 7)", result.stdout)
+        self.assertIn("core deduction 2 weight/cap (33, 33)", result.stdout)
+        self.assertIn("rank cap 6291456 necessary sum 109", result.stdout)
+
+    def test_fourth_and_fifth_power_obstructions(self):
+        result = self.run_script(
+            "import probe_mca_taylor_dual as dual\ndual.partitions()"
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("E3 former (1,5) gap -", result.stdout)
+        self.assertIn("E3 former (1,1,1,4) at 321877579 -", result.stdout)
+        self.assertIn("E2d (1, 1, 1, 4) vertical price gap ", result.stdout)
+        self.assertIn("new partition comparisons 182", result.stdout)
+
     def test_verifiers_require_assertions(self):
         for module in (
             "probe_fixed_word",
             "probe_common_word_inverse",
             "probe_locator_annihilator",
             "probe_opposite_jet_split",
+            "probe_locator_weights",
+            "probe_locator_pencil",
+            "probe_mca_taylor_offcore",
+            "probe_mca_taylor_weighted",
+            "probe_mca_taylor_dual",
         ):
             with self.subTest(module=module):
                 result = self.run_script(
@@ -78,7 +115,11 @@ class CommonWordCertificates(unittest.TestCase):
                     "-O",
                 )
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn("assertions must be enabled", result.stderr)
+                # A dependency can reject optimized mode during import.
+                self.assertRegex(
+                    result.stderr,
+                    r"assertions must be enabled|the checks require assertions|[Rr]un with assertions enabled",
+                )
 
 
 if __name__ == "__main__":

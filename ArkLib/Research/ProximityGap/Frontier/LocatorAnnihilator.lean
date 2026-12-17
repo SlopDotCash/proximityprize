@@ -6,6 +6,7 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.Tactic.Ring
+import Mathlib.Data.Nat.Choose.Basic
 
 /-!
 # Squarefree annihilators of locator checks
@@ -226,6 +227,57 @@ def fromParity (t : D → R) (z : R) (weights : J → I → K)
     rw [add_sub_add_left_eq_sub] at hd
     rw [sub_smul, IsScalarTower.algebraMap_smul]
     exact hd
+
+/-- For threshold `A = k + g`, a support on `h` sites has this many
+degree-`k+1` locator monomials. It contributes zero below threshold. -/
+def weight (g k h : ℕ) : ℕ := (h + 1 - g).choose (k + 1)
+
+theorem weight_below {g k h : ℕ} (hh : h < k + g) : weight g k h = 0 :=
+  Nat.choose_eq_zero_of_lt (by omega : h + 1 - g < k + 1)
+
+/-- Deleting a site and contracting through it preserves the full
+price, even when a support crosses the threshold. -/
+theorem weight_succ (g k h : ℕ) :
+    weight g (k + 1) (h + 1) = weight g (k + 1) h + weight g k h := by
+  by_cases he : g ≤ h + 1
+  · unfold weight
+    rw [show h + 1 + 1 - g = h + 1 - g + 1 by omega, Nat.choose_succ_succ, add_comm]
+  · rw [weight_below (by omega : h + 1 < k + 1 + g),
+      weight_below (by omega : h < k + 1 + g), weight_below (by omega : h < k + g)]
+
+/-- The lower bound on detecting forms in one deletion-contraction step.
+Here `n j` is the size of a head after removing the site. `through j`
+says whether that head used the site. Only those heads contribute to
+the contracted problem. All sums are finite, even over infinite fields. -/
+theorem weight_step {g k h a b c : ℕ} (s : Finset I) (n : I → ℕ) (through : I → Bool)
+    (del : weight g (k + 1) h ≤ a + ∑ j ∈ s, weight g (k + 1) (n j))
+    (con : weight g k h ≤ b + ∑ j ∈ s, if through j then weight g k (n j) else 0)
+    (hc : a + b ≤ c) :
+    weight g (k + 1) (h + 1) ≤
+      c + ∑ j ∈ s, weight g (k + 1) (n j + if through j then 1 else 0) := by
+  have e : (∑ j ∈ s, weight g (k + 1) (n j + if through j then 1 else 0)) =
+      (∑ j ∈ s, weight g (k + 1) (n j)) +
+      ∑ j ∈ s, if through j then weight g k (n j) else 0 := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro j _
+    cases ht : through j <;> simp [weight_succ]
+  rw [e, weight_succ]
+  omega
+
+/-- Counts of nonzero detecting blocks control the degree of a squarefree
+annihilator. The pricing assumption can include blocks from infinity. -/
+theorem weighted_count {u : Finset I} (f : I → J) (cost : I → ℕ)
+    [DecidableEq J] (g k n extra : ℕ)
+    (pos : ∀ i ∈ u, 0 < cost i)
+    (charge : (∑ i ∈ u, cost i) + extra ≤ weight g k n) :
+    (u.image f).card + extra ≤ weight g k n := by
+  have h : u.card ≤ ∑ i ∈ u, cost i := by
+    simpa using Finset.sum_le_sum (s := u) (f := fun _ => 1) (g := cost) pos
+  exact le_trans (Nat.add_le_add_right (le_trans Finset.card_image_le h) _) charge
+
+#print axioms weight_step
+#print axioms weighted_count
 
 #print axioms ProximityGap.LocatorAnnihilator.kills_iff_product_dvd
 #print axioms ProximityGap.LocatorAnnihilator.fromParity

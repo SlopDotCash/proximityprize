@@ -1,5 +1,21 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Rank calculations for the four joint-cap supports.**
+[Splitting rows into arithmetic progressions](third-joint-prefix-evaluation.md)
+gives Lean identities for the rank sum. The
+[full arithmetic replay](third-joint-tapered-comparison.md) gains **4,533**,
+**15,678**, **4,542** and **5,268** safe errors over the corresponding tapered
+schedules. These comparisons include singular charges. The stronger written
+list bounds remain ahead. The production rank sums still require kernel evaluation.
+
+**2026-12-17 · A rank bound for the actual joint-cap interpolation matrix.**
+[Seven Taylor products](third-joint-contact-density.md) give a
+[constructive rank proof](third-joint-product-rank.md) over every field.
+[The interpolation theorem](third-joint-grade-interpolation.md) handles
+degree-dependent caps and charges both regular and singular list members.
+The proof retains the joint cap during translation. The numerical example
+has an executable check and leaves the best written list bound unchanged.
+
 **2026-12-17 · Quarter-rate MCA safety reaches 588,198,622 errors.**
 [A mixed resultant](quarter-sylvester.md) adds **30,000** safe errors
 for all injective grids and all positive widths at the production
@@ -17,6 +33,11 @@ widths and budgets 1,370 through 4,959. An exact replay reduces 218,604
 local profiles to four global alternatives and excludes 1,015 flag
 allocations in the last case. Lean checks the new charge and incidence
 arithmetic. The geometric argument is written.
+
+**2026-12-17 · All four joint-cap column counts are verified in Lean.**
+The [eighth- and sixteenth-rate certificates](joint-column-count.md)
+complete the production dimension checks. Each calculation counts the
+actual tapered support. No operational threshold follows from dimensions alone.
 
 **2026-12-17 · Two improved Lean bounds on the second prime.**
 [Reallocating companion degree and counting how many cores meet at each
@@ -228,11 +249,20 @@ now forces combined affine dimension **at least 135** for an overflow.
 The geometry is written. Lean checks the conditional path prices.
 [Switching sections](switching-contact.md) give **351,459,876** safe
 errors at half rate for joint LIST. [Taylor base conditions and revised
-profiles](mca-taylor-base-loci.md) give **751,800,719** at eighth rate
-and **860,153,504** at sixteenth rate for MCA. The independent
-[off-core proof](off-core-eighth.md) gives a stronger eighth-rate
-bound. These are written results with exact replays and partial
-Lean certificates.
+profiles](mca-taylor-base-loci.md) give **860,153,504** at sixteenth
+rate for MCA. At eighth rate [charging mixed fourth and fifth
+powers](mca-taylor-dual.md) adds **12,819** safe errors to the
+[two-root comparison](dual-contact-eighth.md), reaching **751,864,643**.
+The geometry is written. Exact replays cover all 183,828 shapes
+at eighth rate. Lean checks the two new exclusions given the chart,
+degree and interpolation bounds.
+A [weighted locator bound](locator-annihilator.md#a-weighted-degree-bound-with-persistent-fits-removed)
+counts extra hits while subtracting fits that persist on the line.
+The [locator pencil](locator-pencil.md) forces the sum of affine pair
+dimension and generic kernel dimension to be at least **108** at the
+first three BLS test points and **109** at the last. At combined
+affine pair and locator dimension 131, the residual words can add
+only one dimension to the product space.
 The [cubic test](cubic-anchor-shortening.md) now gives at most **66**
 labels on every injective 16-site grid and **65** on smooth cosets under
 the stated characteristic guard.

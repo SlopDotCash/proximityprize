@@ -89,7 +89,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 |---|---:|---:|---:|
 | 1/2 | 345,621,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,198,623 | 792,723,457 | 792,723,456 |
-| 1/8 | 751,851,825 | 926,941,185 | 926,941,185 |
+| 1/8 | 751,864,644 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,153,505 | 1,000,341,505 | 1,000,341,505 |
 
 At half rate [sharing one moving intersection](mca-clipped-rank.md)
@@ -109,11 +109,17 @@ assembly remain written.
 profiles add **1,680** safe errors at sixteenth rate. Separating
 the index-ten case already gives the gain with the earlier sections.
 The Taylor charge removes the need for four extra splits there. At
-eighth rate the same approach covers a failed direct test, reaching
-751,800,719 safe errors independently of the stronger
-[off-core schedule](off-core-eighth.md). Exact replays check 183,828
-and 801,151 shapes at eighth and sixteenth rates respectively. The
-geometric proof is written.
+eighth rate the [revised height comparison](mca-taylor-base-loci.md#eighth-with-off-core-coefficients)
+adds **133** safe errors to the [off-core schedule](off-core-eighth.md)
+or **125** to the [weighted schedule](mca-taylor-base-loci.md#eighth-with-weighted-contacts).
+The latter reaches 751,836,996. These are separate comparisons.
+Starting from the [two-root estimate](dual-contact-eighth.md), a
+[Taylor price and a bound on the remaining primitive factor](mca-taylor-dual.md)
+give **12,819** additional safe errors, reaching **751,864,643**.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaTaylorBaseLoci.lean)
+verifies the mixed fourth- and fifth-power exclusions given the
+geometric inputs. Exact replays cover 183,828 and 801,151 shapes at
+eighth and sixteenth rates respectively. The geometric argument is written.
 
 At half rate [two signed comparisons in degree sixteen](mca-degree-sixteen.md)
 add 3,405 safe errors to partial restoration. The larger primary
