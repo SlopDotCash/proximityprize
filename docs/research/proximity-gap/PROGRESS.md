@@ -1,5 +1,31 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Quarter-rate MCA safety reaches 588,198,622 errors.**
+[A mixed resultant](quarter-sylvester.md) adds **30,000** safe errors
+for all injective grids and all positive widths at the production
+length over primes at least the BLS scalar prime. Two coefficient
+polynomials share a factor. A second discriminant argument bounds
+the sites where their quotient fails to recover the received line.
+Lean verifies local identities, determinant orders and numerical
+implications. The [replay](../../../scripts/probes/probe_quarter_sylvester.py)
+checks the ranks and case partition. The global proof remains written.
+
+**2026-12-17 · The smooth 32-site plane bound reaches 1,370.**
+[Counting Pasch incidences](plane-pasch-flags.md) gives first failures
+at 29 errors for MCA and 31 for lists, dimension two, all positive
+widths and budgets 1,370 through 4,959. An exact replay reduces 218,604
+local profiles to four global alternatives and excludes 1,015 flag
+allocations in the last case. Lean checks the new charge and incidence
+arithmetic. The geometric argument is written.
+
+**2026-12-17 · Two improved Lean bounds on the second prime.**
+[Reallocating companion degree and counting how many cores meet at each
+site](received-line-integer-occupancy-reserve.md) proves safety through
+**311,950,000** half-rate MCA errors (+1,660,099) and **531,935,000**
+quarter-rate errors (+69,750) at every positive width. The scalar budgets
+have 19,150,299 and 440,864 to spare. On a smooth domain the quarter-rate
+first failure lies in **[531,935,001, 553,648,129]**.
+
 **2026-12-17 · Nested discriminants with roots at infinity.**
 [The grid theorem](../../../ArkLib/Research/ProximityGap/Frontier/McaGridDiscriminant.lean)
 now derives the total credit from coefficient weights, local splittings

@@ -96,21 +96,25 @@ def accounting():
     assert tested == 64360
     assert prefix_other((0, 0, 0)) == main.prefix((0, 0, 0))
     # Check that the envelope actually is the sharp LP bound for each coordinate.
-    for shape in ((0, 0, 0), (170, 11, 4), (171, 11, 4), (214, 11, 4), (625, 36, 5), (625, 36, 3)):
+    boundary = main.LO - 1
+    for shape in (
+        (0, 0, 0), (boundary, 11, 4), (main.LO, 11, 4),
+        (main.HI, 11, 4), (625, 36, 5), (625, 36, 3),
+    ):
         vectors, residuals = main.prices(shape)
         optimum = sum(
             simplex_max([v[j] for v in vectors], [g[j] for g in residuals]) for j in range(3)
         )
         assert main.exceptional()[0] + ceil(optimum) == main.prefix(shape)
     # Direct formula, independently expanded at the adjacent heights.
-    for h in (170, 171):
+    for h in (boundary, main.LO):
         a, b = h - 1, 10
         P4 = 24 * a * b - 12 * b * b - 24 * a + 14
         zeros = (28 * b - 23) * a - 14 * b * b + 11
         fee = ceil(F(P4 * (main.k + 4) ** 4) - F(zeros * (main.k - 1) ** 4, 6))
         assert fee == main.direct(h, 11, 4)
         total = fee + prefix_other((h, 11, 4))
-        assert (total <= main.B) == (h == 170)
+        assert (total <= main.B) == (h == boundary)
         print("independent direct boundary", h, total, "spare", main.B - total, flush=True)
     print("independent prefix profiles", tested, "LP coordinates", 18, flush=True)
 

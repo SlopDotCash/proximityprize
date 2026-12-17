@@ -15,7 +15,6 @@ from unittest.mock import patch
 if __package__:
     import sys
     from pathlib import Path
-    from .fourth_order_lists.worker_limit import cap_address_space
 
     # Older arithmetic dependencies use sibling imports.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -24,12 +23,11 @@ if __package__:
     finally:
         sys.path.pop(0)
 else:
-    from fourth_order_lists.worker_limit import cap_address_space
     import probe_quarter_filtration_extension as prior
 
 if not __debug__:
     raise SystemExit("Run without -O or -OO")
-cap_address_space(8)
+# The imported reserved calculation sets the worker limit once.
 contact, audit = prior.contact, prior.audit
 r, old, q = prior.r, prior.old, prior.q
 n, D, k = prior.n, prior.D, prior.k
