@@ -19,6 +19,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: g254_conjugate_paired_reversal_probe.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 import importlib.util, math
 import numpy as np
