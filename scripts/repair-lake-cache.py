@@ -26,8 +26,22 @@ def repair(root: Path) -> list[str]:
         if manifest_path.exists() or manifest_path.is_symlink():
             raise ValueError('Invalid lake-manifest.json: not a regular file')
         return []
+
+    def no_duplicate_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f'duplicate key {key!r}')
+            result[key] = value
+        return result
+
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        # Plain json.loads keeps the last duplicate silently, so a manifest
+        # spelling "packages" (or "packagesDir") twice repaired only the
+        # second list/tree and reported a clean cache while the first
+        # list's broken packages stayed in place.
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"),
+                              object_pairs_hook=no_duplicate_keys)
     except (OSError, ValueError, RecursionError) as error:
         # ValueError covers JSONDecodeError and UnicodeDecodeError.
         # A deeply nested manifest raises RecursionError from the JSON
