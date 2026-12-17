@@ -1,0 +1,7 @@
+n = 16: primes 2147483489 2147483249 2147483137 2147482817 2147482801
+quadruples of pairwise disjoint 3-subsets with linearly dependent cubics: 15744 (filter false positives removed: 0)
+  with a dihedral symmetry (all classes): 256
+  containing three dependent cubics: 2240
+  support cd  : 5744 quadruples, 80 with a dihedral symmetry
+  support ab  : 80 quadruples, 16 with a dihedral symmetry
+  support abcd: 7680 quadruples, 64 with a dihedral symmetry

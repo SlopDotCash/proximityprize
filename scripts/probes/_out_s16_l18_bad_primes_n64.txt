@@ -1,0 +1,258 @@
+b1 = 1: 1673535 triples, 551 char-0 concurrent, distinct norms so far 11503  [37s]
+b1 = 2: 1673535 triples, 515 char-0 concurrent, distinct norms so far 11906  [73s]
+b1 = 4: 1673535 triples, 515 char-0 concurrent, distinct norms so far 11936  [108s]
+b1 = 8: 1673535 triples, 515 char-0 concurrent, distinct norms so far 11940  [139s]
+b1 = 16: 1673535 triples, 519 char-0 concurrent, distinct norms so far 11940  [174s]
+b1 = 32: 1673535 triples, 1800 char-0 concurrent, distinct norms so far 11940  [209s]
+n = 64: triples examined 10041210 (Galois representatives), char-0 concurrent among them 4415; max sum c_j^2 = 46; max |N(D)| = 36539993586348786372837376 (46^(n/4) = 401906756202069927458308096, 12^(n/2) = 34182189187166852111368841966125056)
+range        primes=1mod64   bad   fraction   heuristic min(1, n^5/(96 p))
+[2^7,2^8)             1      1   1.00e+00   1.00e+00
+[2^8,2^9)             2      2   1.00e+00   1.00e+00
+[2^9,2^10)             3      3   1.00e+00   1.00e+00
+[2^10,2^11)             4      4   1.00e+00   1.00e+00
+[2^11,2^12)             6      6   1.00e+00   1.00e+00
+[2^12,2^13)            16     16   1.00e+00   1.00e+00
+[2^13,2^14)            33     33   1.00e+00   1.00e+00
+[2^14,2^15)            47     47   1.00e+00   1.00e+00
+[2^15,2^16)            97     97   1.00e+00   1.00e+00
+[2^16,2^17)           169    167   9.88e-01   1.00e+00
+[2^17,2^18)           331    280   8.46e-01   1.00e+00
+[2^18,2^19)           630    313   4.97e-01   1.00e+00
+[2^19,2^20)          1232    312   2.53e-01   1.00e+00
+[2^20,2^21)          2304    272   1.18e-01   1.00e+00
+[2^21,2^22)          4360    197   4.52e-02   1.00e+00
+[2^22,2^23)          8357    125   1.50e-02   1.00e+00
+[2^23,2^24)         16022     85   5.31e-03   8.89e-01
+[2^24,2^25)         30801     59   1.92e-03   4.44e-01
+[2^25,2^26)         59054     40   6.77e-04   2.22e-01
+[2^26,2^27)        114052     31   2.72e-04   1.11e-01
+[2^27,2^28)        219470      8   3.65e-05   5.56e-02
+[2^28,2^29)     ~4.25e+05      9   2.12e-05   2.78e-02
+[2^29,2^30)     ~8.21e+05      4   4.87e-06   1.39e-02
+[2^30,2^31)     ~1.59e+06      2   1.26e-06   6.94e-03
+[2^31,2^32)     ~3.07e+06      0   0.00e+00   3.47e-03
+[2^32,2^33)     ~5.96e+06      0   0.00e+00   1.74e-03
+[2^33,2^34)     ~1.16e+07      2   1.73e-07   8.68e-04
+[2^34,2^35)     ~2.25e+07      1   4.45e-08   4.34e-04
+[2^35,2^36)     ~4.36e+07      0   0.00e+00   2.17e-04
+[2^36,2^37)     ~8.49e+07      1   1.18e-08   1.09e-04
+n = 64: distinct nonzero norms 11940; primes p = 1 mod 64 dividing some norm (accidental triples exist): 2117; other odd primes: 2098
+  smallest: [193, 257, 449, 577, 641, 769, 1153, 1217, 1409, 1601, 2113, 2689, 2753, 3137, 3329, 3457, 4289, 4481, 4673, 4801, 4993, 5441, 5569, 5953, 6337, 6529, 6977, 7297, 7489, 7681]
+  largest: [415945729, 525088897, 555336961, 708158977, 774024577, 934985473, 1362944257, 1598318081, 12853240321, 14128199297, 17270850049, 76615939073]
+  count by size: <2^16: 209  <2^31: 2113  >=2^31: 4
+  checking the 2117 bad primes in [0, 10000000000000000000000000000000000000000)
+  IL fails at p = 193: constant 16, histogram {6: 780, 7: 2184, 8: 6048, 9: 13536, 10: 20520, 11: 26400, 12: 17160, 13: 21840, 14: 6552, 15: 1680, 16: 480}
+  IL fails at p = 257: constant 13, histogram {3: 48, 4: 864, 5: 3200, 6: 7560, 7: 18228, 8: 23184, 9: 23328, 10: 18720, 11: 12760, 12: 5544, 13: 3744}
+  IL fails at p = 449: constant 11, histogram {2: 1132, 3: 6396, 4: 18408, 5: 25520, 6: 25320, 7: 20916, 8: 11984, 9: 4464, 10: 2160, 11: 880}
+  IL fails at p = 577: constant 9, histogram {2: 3916, 3: 14988, 4: 26184, 5: 32000, 6: 22500, 7: 11256, 8: 5040, 9: 1296}
+  IL fails at p = 641: constant 11, histogram {2: 5548, 3: 19980, 4: 32064, 5: 28640, 6: 15120, 7: 10500, 8: 3920, 9: 1008, 10: 180, 11: 220}
+  IL fails at p = 769: constant 9, histogram {2: 9804, 3: 27024, 4: 33960, 5: 27560, 6: 12300, 7: 5124, 8: 1120, 9: 288}
+  IL fails at p = 1153: constant 8, histogram {2: 24080, 3: 39792, 4: 30240, 5: 16080, 6: 5280, 7: 924, 8: 784}
+  IL fails at p = 1217: constant 8, histogram {2: 26428, 3: 43152, 4: 27360, 5: 13640, 6: 4080, 7: 1848, 8: 672}
+  IL fails at p = 1409: constant 9, histogram {2: 32000, 3: 44772, 4: 25704, 5: 9640, 6: 2640, 7: 1848, 9: 576}
+  IL fails at p = 1601: constant 8, histogram {2: 38108, 3: 44916, 4: 20112, 5: 8560, 6: 2880, 7: 1596, 8: 1008}
+  IL fails at p = 2113: constant 7, histogram {2: 48496, 3: 44604, 4: 16608, 5: 5960, 6: 1260, 7: 252}
+  IL fails at p = 2689: constant 6, histogram {2: 58532, 3: 44232, 4: 11856, 5: 2440, 6: 120}
+  IL fails at p = 2753: constant 8, histogram {2: 59444, 3: 38160, 4: 13176, 5: 5000, 6: 420, 7: 756, 8: 224}
+  IL fails at p = 3137: constant 7, histogram {2: 64636, 3: 41328, 4: 9048, 5: 2000, 7: 168}
+  IL fails at p = 3329: constant 7, histogram {2: 66288, 3: 37584, 4: 9600, 5: 3240, 6: 300, 7: 168}
+  IL fails at p = 3457: constant 7, histogram {2: 67248, 3: 39336, 4: 8448, 5: 1800, 6: 180, 7: 168}
+  IL fails at p = 4289: constant 7, histogram {2: 74756, 3: 34776, 4: 5760, 5: 1600, 6: 120, 7: 168}
+  IL fails at p = 4481: constant 5, histogram {2: 75632, 3: 33900, 4: 5808, 5: 1840}
+  IL fails at p = 4673: constant 6, histogram {2: 73084, 3: 32760, 4: 7416, 5: 3320, 6: 600}
+  IL fails at p = 4801: constant 7, histogram {2: 72988, 3: 29688, 4: 8688, 5: 4400, 6: 240, 7: 1176}
+  IL fails at p = 4993: constant 9, histogram {2: 75308, 3: 28500, 4: 6672, 5: 4000, 6: 1200, 7: 924, 9: 576}
+  IL fails at p = 5441: constant 7, histogram {2: 78604, 3: 30192, 4: 6336, 5: 1760, 6: 120, 7: 168}
+  IL fails at p = 5569: constant 5, histogram {2: 79572, 3: 31680, 4: 4968, 5: 960}
+  IL fails at p = 5953: constant 5, histogram {2: 82524, 3: 29448, 4: 4008, 5: 1200}
+  IL fails at p = 6337: constant 7, histogram {2: 81328, 3: 26880, 4: 6168, 5: 2120, 6: 180, 7: 504}
+  IL fails at p = 6529: constant 5, histogram {2: 85308, 3: 27216, 4: 3696, 5: 960}
+  IL fails at p = 6977: constant 4, histogram {2: 89388, 3: 26544, 4: 1248}
+  IL fails at p = 7297: constant 5, histogram {2: 83756, 3: 27312, 4: 4752, 5: 1360}
+  IL fails at p = 7489: constant 6, histogram {2: 84692, 3: 25224, 4: 4704, 5: 2080, 6: 480}
+  IL fails at p = 7681: constant 5, histogram {2: 88388, 3: 26136, 4: 2496, 5: 160}
+  IL fails at p = 7873: constant 5, histogram {2: 89028, 3: 25800, 4: 1992, 5: 360}
+  IL fails at p = 7937: constant 7, histogram {2: 84308, 3: 25416, 4: 4920, 5: 1960, 6: 240, 7: 336}
+  IL fails at p = 8513: constant 8, histogram {2: 84512, 3: 24492, 4: 4248, 5: 2480, 6: 720, 7: 504, 8: 224}
+  IL fails at p = 8641: constant 4, histogram {2: 90972, 3: 25824, 4: 384}
+  IL fails at p = 9281: constant 5, histogram {2: 92564, 3: 22200, 4: 1536, 5: 880}
+  IL fails at p = 9473: constant 4, histogram {2: 93036, 3: 23616, 4: 528}
+  IL fails at p = 9601: constant 5, histogram {2: 92364, 3: 23136, 4: 1440, 5: 240}
+  IL fails at p = 9857: constant 4, histogram {2: 94260, 3: 21912, 4: 1008}
+  IL fails at p = 10177: constant 5, histogram {2: 90564, 3: 24984, 4: 1392, 5: 240}
+  IL fails at p = 10369: constant 7, histogram {2: 90132, 3: 22200, 4: 3384, 5: 1080, 6: 300, 7: 84}
+  IL fails at p = 10433: constant 5, histogram {2: 91724, 3: 23088, 4: 1968, 5: 400}
+  IL fails at p = 10753: constant 5, histogram {2: 94588, 3: 22104, 4: 408, 5: 80}
+  IL fails at p = 11329: constant 5, histogram {2: 93772, 3: 21672, 4: 1416, 5: 320}
+  IL fails at p = 11393: constant 4, histogram {2: 96156, 3: 19968, 4: 1056}
+  IL fails at p = 11777: constant 5, histogram {2: 93444, 3: 20712, 4: 2064, 5: 960}
+  IL fails at p = 11969: constant 5, histogram {2: 89692, 3: 21816, 4: 3192, 5: 2480}
+  IL fails at p = 12097: constant 5, histogram {2: 95804, 3: 20328, 4: 1008, 5: 40}
+  IL fails at p = 12161: constant 5, histogram {2: 96004, 3: 20544, 4: 552, 5: 80}
+  IL fails at p = 12289: constant 4, histogram {2: 95268, 3: 20952, 4: 960}
+  IL fails at p = 13121: constant 4, histogram {2: 96324, 3: 19368, 4: 1488}
+  IL fails at p = 13249: constant 4, histogram {2: 95940, 3: 19752, 4: 1488}
+  IL fails at p = 13313: constant 4, histogram {2: 95916, 3: 20976, 4: 288}
+  IL fails at p = 13441: constant 4, histogram {2: 97380, 3: 19752, 4: 48}
+  IL fails at p = 13633: constant 6, histogram {2: 90684, 3: 21480, 4: 3816, 5: 840, 6: 360}
+  IL fails at p = 14081: constant 7, histogram {2: 89944, 3: 21156, 4: 3408, 5: 1640, 6: 780, 7: 252}
+  IL fails at p = 14593: constant 5, histogram {2: 96140, 3: 19392, 4: 1248, 5: 400}
+  IL fails at p = 15233: constant 5, histogram {2: 93356, 3: 19992, 4: 2472, 5: 1360}
+  IL fails at p = 15361: constant 5, histogram {2: 96324, 3: 19752, 4: 864, 5: 240}
+  IL fails at p = 15809: constant 4, histogram {2: 97884, 3: 19248, 4: 48}
+  IL fails at p = 15937: constant 5, histogram {2: 96564, 3: 18648, 4: 1488, 5: 480}
+  IL fails at p = 16001: constant 4, histogram {2: 98052, 3: 18072, 4: 1056}
+  IL fails at p = 16193: constant 5, histogram {2: 98636, 3: 17904, 4: 480, 5: 160}
+  IL fails at p = 18049: constant 5, histogram {2: 98820, 3: 17328, 4: 912, 5: 120}
+  IL fails at p = 18433: constant 5, histogram {2: 96484, 3: 18216, 4: 1920, 5: 560}
+  IL fails at p = 19073: constant 4, histogram {2: 100020, 3: 17088, 4: 72}
+  IL fails at p = 19457: constant 5, histogram {2: 94020, 3: 19440, 4: 2520, 5: 1200}
+  IL fails at p = 19777: constant 4, histogram {2: 100020, 3: 17064, 4: 96}
+  IL fails at p = 19841: constant 5, histogram {2: 100652, 3: 16488, 5: 40}
+  IL fails at p = 20929: constant 5, histogram {2: 98484, 3: 17448, 4: 1008, 5: 240}
+  IL fails at p = 21121: constant 4, histogram {2: 99108, 3: 17976, 4: 96}
+  IL fails at p = 21313: constant 5, histogram {2: 95780, 3: 18840, 4: 1680, 5: 880}
+  IL fails at p = 21377: constant 4, histogram {2: 100404, 3: 16728, 4: 48}
+  IL fails at p = 22273: constant 5, histogram {2: 97140, 3: 18144, 4: 1176, 5: 720}
+  IL fails at p = 23041: constant 5, histogram {2: 98316, 3: 17520, 4: 1224, 5: 120}
+  IL fails at p = 25153: constant 5, histogram {2: 101228, 3: 15912, 5: 40}
+  IL fails at p = 25409: constant 4, histogram {2: 100812, 3: 15408, 4: 960}
+  IL fails at p = 26113: constant 4, histogram {2: 101148, 3: 15984, 4: 48}
+  IL fails at p = 26177: constant 4, histogram {2: 102180, 3: 14928, 4: 72}
+  IL fails at p = 26497: constant 6, histogram {2: 96440, 3: 19152, 4: 1248, 5: 280, 6: 60}
+  IL fails at p = 26561: constant 5, histogram {2: 100044, 3: 15888, 4: 1008, 5: 240}
+  IL fails at p = 26881: constant 5, histogram {2: 99612, 3: 16272, 4: 1056, 5: 240}
+  IL fails at p = 27073: constant 4, histogram {2: 100884, 3: 15912, 4: 384}
+  IL fails at p = 28097: constant 5, histogram {2: 97268, 3: 17352, 4: 1680, 5: 880}
+  IL fails at p = 28289: constant 4, histogram {2: 99252, 3: 16872, 4: 1056}
+  IL fails at p = 29569: constant 5, histogram {2: 99724, 3: 16536, 4: 840, 5: 80}
+  IL fails at p = 29633: constant 5, histogram {2: 100820, 3: 15504, 4: 696, 5: 160}
+  IL fails at p = 30529: constant 4, histogram {2: 101196, 3: 14952, 4: 1032}
+  IL fails at p = 30977: constant 4, histogram {2: 101316, 3: 15768, 4: 96}
+  IL fails at p = 31489: constant 6, histogram {2: 92404, 3: 20112, 4: 3144, 5: 1160, 6: 360}
+  IL fails at p = 31873: constant 5, histogram {2: 98924, 3: 16608, 4: 1248, 5: 400}
+  IL fails at p = 32257: constant 4, histogram {2: 102132, 3: 14904, 4: 144}
+  IL fails at p = 33857: constant 5, histogram {2: 100108, 3: 15504, 4: 1248, 5: 320}
+  IL fails at p = 35393: constant 5, histogram {2: 99876, 3: 15888, 4: 1296, 5: 120}
+  IL fails at p = 35521: constant 5, histogram {2: 100164, 3: 15768, 4: 1008, 5: 240}
+  IL fails at p = 35969: constant 4, histogram {2: 101844, 3: 15240, 4: 96}
+  IL fails at p = 36161: constant 5, histogram {2: 97684, 3: 17184, 4: 1992, 5: 320}
+  IL fails at p = 36353: constant 5, histogram {2: 100428, 3: 15504, 4: 1008, 5: 240}
+  IL fails at p = 36929: constant 5, histogram {2: 102836, 3: 14304, 5: 40}
+  IL fails at p = 37633: constant 5, histogram {2: 100660, 3: 15096, 4: 1104, 5: 320}
+  IL fails at p = 37889: constant 4, histogram {2: 101652, 3: 15192, 4: 336}
+  IL fails at p = 38273: constant 4, histogram {2: 102084, 3: 14616, 4: 480}
+  IL fails at p = 39233: constant 5, histogram {2: 101212, 3: 14904, 4: 744, 5: 320}
+  IL fails at p = 40129: constant 5, histogram {2: 100116, 3: 15768, 4: 1056, 5: 240}
+  IL fails at p = 40897: constant 4, histogram {2: 100596, 3: 15576, 4: 1008}
+  IL fails at p = 40961: constant 5, histogram {2: 96452, 3: 17856, 4: 1752, 5: 1120}
+  IL fails at p = 41281: constant 5, histogram {2: 101388, 3: 14928, 4: 624, 5: 240}
+  IL fails at p = 43649: constant 5, histogram {2: 102404, 3: 13968, 4: 648, 5: 160}
+  IL fails at p = 43777: constant 5, histogram {2: 101692, 3: 14424, 4: 744, 5: 320}
+  IL fails at p = 43969: constant 5, histogram {2: 102316, 3: 14472, 4: 312, 5: 80}
+  IL fails at p = 44417: constant 5, histogram {2: 101316, 3: 14808, 4: 816, 5: 240}
+  IL fails at p = 47041: constant 5, histogram {2: 97956, 3: 17184, 4: 1320, 5: 720}
+  IL fails at p = 47297: constant 5, histogram {2: 102076, 3: 14664, 4: 360, 5: 80}
+  IL fails at p = 47681: constant 5, histogram {2: 100812, 3: 15336, 4: 912, 5: 120}
+  IL fails at p = 48449: constant 5, histogram {2: 98748, 3: 16344, 4: 1368, 5: 720}
+  IL fails at p = 50497: constant 4, histogram {2: 101004, 3: 15168, 4: 1008}
+  IL fails at p = 54401: constant 5, histogram {2: 101292, 3: 14640, 4: 1008, 5: 240}
+  IL fails at p = 57089: constant 5, histogram {2: 100352, 3: 15180, 4: 1008, 5: 640}
+  IL fails at p = 57793: constant 5, histogram {2: 101324, 3: 15048, 4: 648, 5: 160}
+  IL fails at p = 58049: constant 5, histogram {2: 98228, 3: 16488, 4: 1824, 5: 640}
+  IL fails at p = 58369: constant 5, histogram {2: 98952, 3: 15732, 4: 1536, 5: 960}
+  IL fails at p = 60161: constant 5, histogram {2: 100828, 3: 14928, 4: 1104, 5: 320}
+  IL fails at p = 60289: constant 4, histogram {2: 103620, 3: 13488, 4: 72}
+  IL fails at p = 65089: constant 4, histogram {2: 102036, 3: 14712, 4: 432}
+  IL fails at p = 65537: constant 5, histogram {2: 101428, 3: 14232, 4: 1200, 5: 320}
+  IL fails at p = 65729: constant 5, histogram {2: 102796, 3: 13944, 4: 360, 5: 80}
+  IL fails at p = 68993: constant 4, histogram {2: 100932, 3: 15240, 4: 1008}
+  IL fails at p = 70529: constant 5, histogram {2: 100340, 3: 14976, 4: 1464, 5: 400}
+  IL fails at p = 72577: constant 4, histogram {2: 103140, 3: 13656, 4: 384}
+  IL fails at p = 76801: constant 5, histogram {2: 101076, 3: 14856, 4: 1008, 5: 240}
+  IL fails at p = 77249: constant 5, histogram {2: 101436, 3: 14496, 4: 1008, 5: 240}
+  IL fails at p = 80897: constant 4, histogram {2: 103236, 3: 13560, 4: 384}
+  IL fails at p = 81281: constant 4, histogram {2: 103548, 3: 13584, 4: 48}
+  IL fails at p = 83009: constant 5, histogram {2: 102820, 3: 13824, 4: 456, 5: 80}
+  IL fails at p = 85121: constant 6, histogram {2: 99968, 3: 14952, 4: 1200, 5: 1000, 6: 60}
+  IL fails at p = 88321: constant 5, histogram {2: 99804, 3: 15528, 4: 1128, 5: 720}
+  IL fails at p = 91009: constant 4, histogram {2: 104364, 3: 12792, 4: 24}
+  IL fails at p = 91841: constant 6, histogram {2: 100016, 3: 15216, 4: 1368, 5: 520, 6: 60}
+  IL fails at p = 92801: constant 4, histogram {2: 102948, 3: 13848, 4: 384}
+  IL fails at p = 95233: constant 5, histogram {2: 101428, 3: 14784, 4: 648, 5: 320}
+  IL fails at p = 101377: constant 5, histogram {2: 100652, 3: 14544, 4: 1344, 5: 640}
+  IL fails at p = 105601: constant 4, histogram {2: 102204, 3: 14016, 4: 960}
+  IL fails at p = 110273: constant 7, histogram {2: 99876, 3: 14712, 4: 1344, 5: 1080, 7: 168}
+  IL fails at p = 112129: constant 5, histogram {2: 102364, 3: 14424, 4: 312, 5: 80}
+  IL fails at p = 112577: constant 5, histogram {2: 101324, 3: 14904, 4: 552, 5: 400}
+  IL fails at p = 114689: constant 5, histogram {2: 102292, 3: 14448, 4: 360, 5: 80}
+  IL fails at p = 118081: constant 5, histogram {2: 102772, 3: 13824, 4: 504, 5: 80}
+  IL fails at p = 120833: constant 4, histogram {2: 103692, 3: 13104, 4: 384}
+  IL fails at p = 131009: constant 5, histogram {2: 102988, 3: 13704, 4: 408, 5: 80}
+  IL fails at p = 142657: constant 4, histogram {2: 103164, 3: 13680, 4: 336}
+  IL fails at p = 149249: constant 4, histogram {2: 103740, 3: 13056, 4: 384}
+  IL fails at p = 154753: constant 4, histogram {2: 103548, 3: 13248, 4: 384}
+  IL fails at p = 177409: constant 5, histogram {2: 101188, 3: 14568, 4: 1104, 5: 320}
+  IL fails at p = 180161: constant 5, histogram {2: 103060, 3: 13536, 4: 504, 5: 80}
+  IL fails at p = 181889: constant 5, histogram {2: 102620, 3: 14016, 4: 384, 5: 160}
+  IL fails at p = 183041: constant 4, histogram {2: 103692, 3: 13104, 4: 384}
+  IL fails at p = 187393: constant 5, histogram {2: 102964, 3: 13824, 4: 312, 5: 80}
+  IL fails at p = 188801: constant 5, histogram {2: 102940, 3: 13800, 4: 360, 5: 80}
+  IL fails at p = 198337: constant 5, histogram {2: 103348, 3: 13248, 4: 504, 5: 80}
+  IL fails at p = 204353: constant 5, histogram {2: 101844, 3: 14352, 4: 864, 5: 120}
+  IL fails at p = 212161: constant 4, histogram {2: 104028, 3: 12816, 4: 336}
+  IL fails at p = 230273: constant 5, histogram {2: 102212, 3: 14472, 4: 336, 5: 160}
+  IL fails at p = 236993: constant 5, histogram {2: 102372, 3: 14328, 4: 240, 5: 240}
+  IL fails at p = 255617: constant 4, histogram {2: 103596, 3: 13200, 4: 384}
+  IL fails at p = 257281: constant 5, histogram {2: 101464, 3: 14652, 4: 744, 5: 320}
+  IL fails at p = 257473: constant 4, histogram {2: 104700, 3: 12408, 4: 72}
+  IL fails at p = 269761: constant 5, histogram {2: 102980, 3: 13560, 4: 480, 5: 160}
+  IL fails at p = 272449: constant 5, histogram {2: 101604, 3: 14376, 4: 960, 5: 240}
+  IL fails at p = 280513: constant 4, histogram {2: 103596, 3: 13200, 4: 384}
+  IL fails at p = 285121: constant 4, histogram {2: 103332, 3: 13464, 4: 384}
+  IL fails at p = 287233: constant 6, histogram {2: 100064, 3: 15576, 4: 960, 5: 520, 6: 60}
+  IL fails at p = 291457: constant 5, histogram {2: 103228, 3: 13512, 4: 360, 5: 80}
+  IL fails at p = 311041: constant 5, histogram {2: 103204, 3: 13392, 4: 504, 5: 80}
+  IL fails at p = 316033: constant 5, histogram {2: 102512, 3: 14028, 4: 480, 5: 160}
+  IL fails at p = 338497: constant 5, histogram {2: 103300, 3: 13440, 4: 360, 5: 80}
+  IL fails at p = 379073: constant 5, histogram {2: 102588, 3: 13920, 4: 432, 5: 240}
+  IL fails at p = 419329: constant 5, histogram {2: 101988, 3: 13920, 4: 1152, 5: 120}
+  IL fails at p = 473729: constant 5, histogram {2: 101860, 3: 13944, 4: 1056, 5: 320}
+  IL fails at p = 508033: constant 4, histogram {2: 104796, 3: 12360, 4: 24}
+  IL fails at p = 583169: constant 4, histogram {2: 103812, 3: 12984, 4: 384}
+  IL fails at p = 621697: constant 4, histogram {2: 104796, 3: 12360, 4: 24}
+  IL fails at p = 624961: constant 5, histogram {2: 103348, 3: 13248, 4: 504, 5: 80}
+  IL fails at p = 656833: constant 5, histogram {2: 102884, 3: 13488, 4: 648, 5: 160}
+  IL fails at p = 665857: constant 6, histogram {2: 101840, 3: 13632, 4: 1008, 5: 640, 6: 60}
+  IL fails at p = 697601: constant 5, histogram {2: 102876, 3: 13344, 4: 720, 5: 240}
+  IL fails at p = 781633: constant 5, histogram {2: 103492, 3: 13200, 4: 408, 5: 80}
+  IL fails at p = 816961: constant 5, histogram {2: 103612, 3: 13176, 4: 312, 5: 80}
+  IL fails at p = 888257: constant 5, histogram {2: 103516, 3: 13272, 4: 312, 5: 80}
+  IL fails at p = 1225153: constant 4, histogram {2: 104700, 3: 12408, 4: 72}
+  IL fails at p = 1242817: constant 5, histogram {2: 103516, 3: 13272, 4: 312, 5: 80}
+  IL fails at p = 1257409: constant 4, histogram {2: 104844, 3: 12288, 4: 48}
+  IL fails at p = 1274113: constant 5, histogram {2: 103492, 3: 13104, 4: 504, 5: 80}
+  IL fails at p = 1302017: constant 5, histogram {2: 103612, 3: 13176, 4: 312, 5: 80}
+  IL fails at p = 1324481: constant 4, histogram {2: 103884, 3: 12960, 4: 336}
+  IL fails at p = 1602113: constant 5, histogram {2: 103300, 3: 13440, 4: 360, 5: 80}
+  IL fails at p = 2155393: constant 5, histogram {2: 103100, 3: 13632, 4: 288, 5: 160}
+  IL fails at p = 2159041: constant 4, histogram {2: 103596, 3: 13200, 4: 384}
+  IL fails at p = 2323777: constant 5, histogram {2: 103324, 3: 13464, 4: 312, 5: 80}
+  IL fails at p = 2362433: constant 5, histogram {2: 102844, 3: 13704, 4: 312, 5: 320}
+  IL fails at p = 3032321: constant 4, histogram {2: 104700, 3: 12408, 4: 72}
+  IL fails at p = 3607361: constant 4, histogram {2: 104676, 3: 12432, 4: 72}
+  IL fails at p = 3889217: constant 5, histogram {2: 103612, 3: 13176, 4: 312, 5: 80}
+  IL fails at p = 4953601: constant 4, histogram {2: 104676, 3: 12432, 4: 72}
+  IL fails at p = 6409217: constant 4, histogram {2: 104244, 3: 12600, 4: 336}
+  IL fails at p = 8019073: constant 4, histogram {2: 104676, 3: 12432, 4: 72}
+  IL fails at p = 10782529: constant 4, histogram {2: 104964, 3: 12168, 4: 48}
+  IL fails at p = 25491457: constant 4, histogram {2: 104820, 3: 12312, 4: 48}
+  IL fails at p = 47001601: constant 4, histogram {2: 104796, 3: 12360, 4: 24}
+  IL fails at p = 65456257: constant 4, histogram {2: 104796, 3: 12360, 4: 24}
+  IL fails at p = 66158273: constant 4, histogram {2: 104700, 3: 12408, 4: 72}
+  IL fails at p = 85507969: constant 4, histogram {2: 104796, 3: 12360, 4: 24}
+  IL fails at p = 109345793: constant 4, histogram {2: 104796, 3: 12360, 4: 24}
+  IL fails at p = 110128129: constant 4, histogram {2: 104796, 3: 12360, 4: 24}
+  IL fails at p = 708158977: constant 4, histogram {2: 104820, 3: 12312, 4: 48}
+IL_p computed at the 2117 smallest of the 2117 bad primes (up to 76615939073); IL_3 fails at 213; largest failing prime 708158977  [1472s]
+all failing primes: [(193, 16), (257, 13), (449, 11), (577, 9), (641, 11), (769, 9), (1153, 8), (1217, 8), (1409, 9), (1601, 8), (2113, 7), (2689, 6), (2753, 8), (3137, 7), (3329, 7), (3457, 7), (4289, 7), (4481, 5), (4673, 6), (4801, 7), (4993, 9), (5441, 7), (5569, 5), (5953, 5), (6337, 7), (6529, 5), (6977, 4), (7297, 5), (7489, 6), (7681, 5), (7873, 5), (7937, 7), (8513, 8), (8641, 4), (9281, 5), (9473, 4), (9601, 5), (9857, 4), (10177, 5), (10369, 7), (10433, 5), (10753, 5), (11329, 5), (11393, 4), (11777, 5), (11969, 5), (12097, 5), (12161, 5), (12289, 4), (13121, 4), (13249, 4), (13313, 4), (13441, 4), (13633, 6), (14081, 7), (14593, 5), (15233, 5), (15361, 5), (15809, 4), (15937, 5), (16001, 4), (16193, 5), (18049, 5), (18433, 5), (19073, 4), (19457, 5), (19777, 4), (19841, 5), (20929, 5), (21121, 4), (21313, 5), (21377, 4), (22273, 5), (23041, 5), (25153, 5), (25409, 4), (26113, 4), (26177, 4), (26497, 6), (26561, 5), (26881, 5), (27073, 4), (28097, 5), (28289, 4), (29569, 5), (29633, 5), (30529, 4), (30977, 4), (31489, 6), (31873, 5), (32257, 4), (33857, 5), (35393, 5), (35521, 5), (35969, 4), (36161, 5), (36353, 5), (36929, 5), (37633, 5), (37889, 4), (38273, 4), (39233, 5), (40129, 5), (40897, 4), (40961, 5), (41281, 5), (43649, 5), (43777, 5), (43969, 5), (44417, 5), (47041, 5), (47297, 5), (47681, 5), (48449, 5), (50497, 4), (54401, 5), (57089, 5), (57793, 5), (58049, 5), (58369, 5), (60161, 5), (60289, 4), (65089, 4), (65537, 5), (65729, 5), (68993, 4), (70529, 5), (72577, 4), (76801, 5), (77249, 5), (80897, 4), (81281, 4), (83009, 5), (85121, 6), (88321, 5), (91009, 4), (91841, 6), (92801, 4), (95233, 5), (101377, 5), (105601, 4), (110273, 7), (112129, 5), (112577, 5), (114689, 5), (118081, 5), (120833, 4), (131009, 5), (142657, 4), (149249, 4), (154753, 4), (177409, 5), (180161, 5), (181889, 5), (183041, 4), (187393, 5), (188801, 5), (198337, 5), (204353, 5), (212161, 4), (230273, 5), (236993, 5), (255617, 4), (257281, 5), (257473, 4), (269761, 5), (272449, 5), (280513, 4), (285121, 4), (287233, 6), (291457, 5), (311041, 5), (316033, 5), (338497, 5), (379073, 5), (419329, 5), (473729, 5), (508033, 4), (583169, 4), (621697, 4), (624961, 5), (656833, 5), (665857, 6), (697601, 5), (781633, 5), (816961, 5), (888257, 5), (1225153, 4), (1242817, 5), (1257409, 4), (1274113, 5), (1302017, 5), (1324481, 4), (1602113, 5), (2155393, 5), (2159041, 4), (2323777, 5), (2362433, 5), (3032321, 4), (3607361, 4), (3889217, 5), (4953601, 4), (6409217, 4), (8019073, 4), (10782529, 4), (25491457, 4), (47001601, 4), (65456257, 4), (66158273, 4), (85507969, 4), (109345793, 4), (110128129, 4), (708158977, 4)]

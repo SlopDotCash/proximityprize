@@ -1,0 +1,4 @@
+n = 8: O(n) = 16 (closed form 16), N_pairs = 168, formula = 145, direct count = 145, OEIS A146212 = 145, match = True
+n = 16: O(n) = 544 (closed form 544), N_pairs = 5040, formula = 3969, direct count = 3969, OEIS A146212 = 3969, match = True
+n = 32: O(n) = 6720 (closed form 6720), N_pairs = 104160, formula = 90753, direct count = 90753, OEIS A146212 = 90753, match = True
+n = 64: O(n) = 64640 (closed form 64640), N_pairs = 1874880, formula = 1745665, direct count = None, OEIS A146212 = 1745665, match = True

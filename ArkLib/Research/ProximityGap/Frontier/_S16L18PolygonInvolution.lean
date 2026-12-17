@@ -22,11 +22,23 @@ Lemma 2.5).  For a dimension-three Reed–Solomon code this is exactly an MDS(3)
   `involutionDet_commonProd` (**P**: equal products, chords of one parallel class),
   `involutionDet_antipodal` (**D**: three diameters),
   `involutionDet_mirror` (**M**: a diameter and two chords exchanged by the reflection in it),
-  `involutionDet_doubling` (**T**: `{c, cSU}, {cS, cU²}, {cS², -cU}`, the family produced by
-  using `x² - y² = (x - y)(x + y)` once on each side).
-  The exact probe `scripts/probes/s16_l18_polygon_concurrency.py` shows that for the group of
-  `2^ν`-th roots of unity in characteristic `0` these four families are **all** the triples of
-  pairwise disjoint pairs in involution; that completeness statement is *not* formalized here.
+  `involutionDet_doubling` (**T**: `{c, cSU}, {cS, cU²}, {cS², -cU}`; on the unit circle, the
+  chords joining the points at angles `0, 2α+β`, `α, 2α+2β`, `2α, 2α+2β+γ` with `α+β+γ = π`).
+  Prior art: the members of **D**, **M**, **T** whose concurrency point lies *inside* the circle
+  are exactly the "trivial solutions" (arcs `U,X,V,Y,W,Z` in cyclic order, `U+V+W = 1/2`,
+  `(X,Y,Z)` a permutation of `(U,V,W)`) of B. Poonen and M. Rubinstein, *The number of
+  intersection points made by the diagonals of a regular polygon*, SIAM J. Discrete Math. 11
+  (1998) 135–156, arXiv:math/9508209, Theorem 4(1): **D** is the arc pattern `U,W,V,U,W,V`,
+  **M** is `U,U,V,W,W,V`, **T** is `U,U,V,V,W,W` (their Figure 3, "a surprising trivial solution
+  for the 16-gon", is a member of **T**).  For `n = 2^ν` their nontrivial families and sporadic
+  solutions need `6 ∣ n` and do not occur.  **P** (parallel classes) is classical.  Their paper
+  treats interior points only: the members of **M** and **T** meeting *outside* the circle (e.g.
+  the 16-gon chords `{1, ζ}, {ζ², ζ¹³}, {ζ³, ζ⁷}`) and the completeness statement below for
+  exterior points and parallel triples are not covered there.
+  For the group of `2^ν`-th roots of unity in characteristic `0` these four families are **all**
+  the triples of pairwise disjoint pairs in involution (including concurrency outside the circle
+  and parallel triples): exact probe `scripts/probes/s16_l18_polygon_concurrency.py`, and
+  kernel-checked for `ν ≥ 4` as `triple_in_coset` in `_S16L18InvolutionLemmaThree.lean`.
 * `reedSolomonFrame_not_isHigherMDS_three_of_involution` — three pairwise disjoint pairs of
   evaluation points in involution make the dimension-three Reed–Solomon frame fail order-3
   higher MDS.  This subsumes the in-tree `…_of_commonPairSum` criterion.
@@ -50,8 +62,8 @@ Lemma 2.5).  For a dimension-three Reed–Solomon code this is exactly an MDS(3)
 
 Nothing in this file bounds a list size or a proximity threshold.  The classification of all
 triples in involution on `μ_{2^ν}` and the bound "at most three chords through a non-dihedral
-point" (the involution lemma IL₃ of `surveys/2026-11-29-list-inverse-theorem.md`) are exact-probe
-results (see the lane report), not kernel-checked theorems.
+point" (the involution lemma IL₃ of `surveys/2026-11-29-list-inverse-theorem.md`) are not proved
+in this file; they are kernel-checked in the companion file `_S16L18InvolutionLemmaThree.lean`.
 -/
 
 set_option autoImplicit false
