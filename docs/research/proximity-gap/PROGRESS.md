@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Surplus three excluded at combined dimension 134.**
+[A Schwarzian fourth-order test](schwarzian-fibres.md) forces a rational
+map with sufficiently many complete grid fibres to have degree at most
+three after dividing out its rotation and reflection symmetries.
+At the half-rate BLS predecessor, a hypothetical over-budget list of
+dimension sum 134 has parameter height at most **4,194,304** and at least
+**156** active sites. At the top height the remaining degree is at most
+two. Lean checks algebraic and counting steps. The geometric argument
+is written. Surplus four and the unrestricted threshold remain open.
+
 **2026-12-17 · At most twelve four-site full cores on any fourteen sites.**
 [A formal indeterminate separates the two received rows](affine-four-directions.md#a-kernel-proof-directly-for-arbitrary-received-pairs).
 Lean proves the whole bound for the actual dimension-two full agreement
