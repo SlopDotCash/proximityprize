@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · At most eleven components in the saturated predecessor.**
+If $e+3$ bad parameters occur at the half-rate predecessor on either
+designated production subgroup, every locator component has first
+degree at least 7,456,542. [Inactive coordinates](apolar-saturated-wronskian.md)
+rule out a Möbius relation between powers on the collision curve.
+Lean checks the differential identity and the consequences of the
+ramification inequality. The geometry is written. One irreducible
+component of sufficiently high genus still satisfies the estimate.
+
 **2026-12-17 · Three higher bounds at production length.**
 For every injective grid of length $2^{30}$, every prime at least
 the BLS scalar prime and every positive width, the following written
