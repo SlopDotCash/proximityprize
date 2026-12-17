@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Characteristic dependence on sixteen sites.**
+[Minor norms and six-core ratios](sixteen-cubic-rank-ideals.md)
+replace a height test with finite exceptional sets. The local cubic cap
+of seven holds outside characteristic three. The written MCA cap of 68
+holds outside 3, 7, 17 and 31. Lean checks the prime-power gap at all
+84 candidate collision primes, which excludes budgets 62 through 70
+in those characteristics. The interval itself is an arithmetic fact,
+separate from any bound on bad labels.
+
 **2026-12-17 · At most 1,367 planes when the large planes are disjoint.**
 [The disjoint case](plane-eight-disjoint.md) at deficit eight now
 covers all 147 profiles from the first sieve. With two exceptional
