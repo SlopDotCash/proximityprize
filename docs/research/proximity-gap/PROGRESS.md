@@ -1,5 +1,25 @@
 # Proximity Prize research progress
 
+**2026-12-16 · Higher Lean MCA bounds at all four rates.**
+At length $2^{30}$ and tolerance $2^{-128}$, the first failures on each
+smooth sponsor-regime domain are at least **332,964,311**, **574,559,976**,
+**737,647,589** and **846,334,973**, in decreasing rate order.
+[Retaining the location-degree slots](half-mca-degree-slots.md) adds one
+error at half rate. [Truncating the interpolation columns](truncated-column-mca.md)
+adds 6,945, 31,118 and 30,718 at the other rates. The safety results hold
+on arbitrary injective grids and at every positive width. The stronger
+written bounds and the [remaining intervals](full-prize-review.md#specific-domain-bounds)
+are separate.
+
+**2026-12-16 · A single projection for a whole list.**
+For a linear code of distance at least $D$, assume the MCA error at $L$
+errors is strictly below one. At $E<D$ with $2E\le D+L$, every received
+array has one linear projection that preserves all distinct codewords
+in its radius-$E$ list. [Lean proves](../../../ArkLib/Research/ProximityGap/Frontier/McaListProjection.lean)
+equality of the full maximum list sizes at every positive width.
+The proof uses a collision's union of agreement sites to certify a bad
+scalar. It requires no budget or upper bound on the field size.
+
 **2026-12-14 · A dimension obstruction at the BLS predecessor.**
 With 549,453,955 agreements, any list above the BLS scalar budget
 needs [combined affine dimension at least 133](secant-rank.md)

@@ -169,7 +169,7 @@ at that agreement count remains open.
 ### Specific domain bounds
 
 The [operational list bounds for `RankReview.listAnswer`](../../../ArkLib/Research/ProximityGap/Frontier/StaircaseListBracket.lean)
-and the [MCA proof](../../../ArkLib/Research/ProximityGap/Frontier/ColumnBudgetMca.lean),
+and the [half-rate](half-mca-degree-slots.md) and [lower-rate](truncated-column-mca.md) MCA proofs,
 with the sharper failure witnesses below, bound both answers on **each** smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
 $P_{\rm BLS}\le p<2^{256}$. The entries are inclusive bounds on the
@@ -178,10 +178,10 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 332,964,310 | 520,093,680 | 344,871,287 | 524,287,996 |
-| 1/4 | 574,553,031 | 792,723,457 | 591,291,302 | 794,820,609 |
-| 1/8 | 737,616,471 | 926,941,185 | 753,992,956 | 931,135,489 |
-| 1/16 | 846,304,255 | 1,000,341,505 | 860,761,349 | 1,002,438,657 |
+| 1/2 | 332,964,311 | 520,093,680 | 344,871,287 | 524,287,996 |
+| 1/4 | 574,559,976 | 792,723,457 | 591,291,302 | 794,820,609 |
+| 1/8 | 737,647,589 | 926,941,185 | 753,992,956 | 931,135,489 |
+| 1/16 | 846,334,973 | 1,000,341,505 | 860,761,349 | 1,002,438,657 |
 
 For $p\ge2^{255}$ the [stronger list lower bounds](../../../ArkLib/Research/ProximityGap/Frontier/StaircaseUpper.lean) are
 **344,938,524**, **591,366,766**, **754,062,227** and **860,825,113**.
@@ -190,11 +190,10 @@ the MCA ceiling becomes **520,093,656**. At the BLS scalar prime the
 half-rate ceilings drop further to **520,093,649** for MCA and
 **524,287,964** for list decoding.
 
-The MCA safety proof uses the [exact half-rate budget](../../../ArkLib/Research/ProximityGap/Frontier/ExactHalfSlots.lean)
-and [column-dependent scalar degrees](column-budget-mca.md) at the other
-rates. The increases in the four lower bounds relative to
+The MCA safety proofs retain the full location-degree count at half rate
+and truncate the [column-dependent supports](column-budget-mca.md) at the other rates. The increases in the four lower bounds relative to
 [the previous tiered proof](../../../ArkLib/Research/ProximityGap/Frontier/SponsorTieredMca.lean)
-are **838**, **2,398,864**, **2,077,375**, **1,607,817** errors in rate order.
+are **839**, **2,405,809**, **2,108,493**, **1,638,535** errors in rate order.
 The [padded transfer](padded-deep-mca.md) supplies the MCA failures, with
 [weighted masks at half rate](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean).
 The list proof combines [a decreasing degree cap](staircase-lists.md),

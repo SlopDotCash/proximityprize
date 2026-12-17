@@ -668,6 +668,7 @@ import ArkLib.Research.ProximityGap.Frontier.HalfFourFiberParity
 import ArkLib.Research.ProximityGap.Frontier.HalfListContactBudget
 import ArkLib.Research.ProximityGap.Frontier.HalfListKernelFloors
 import ArkLib.Research.ProximityGap.Frontier.HalfListSplitDifferences
+import ArkLib.Research.ProximityGap.Frontier.HalfMcaDegreeSlots
 import ArkLib.Research.ProximityGap.Frontier.HalfMcaSlots
 import ArkLib.Research.ProximityGap.Frontier.HalfPrivateCritical
 import ArkLib.Research.ProximityGap.Frontier.HalfQuartetCubicUniqueness
@@ -878,6 +879,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaHigherVariation
 import ArkLib.Research.ProximityGap.Frontier.McaHilbertCuts
 import ArkLib.Research.ProximityGap.Frontier.McaInfinityDeterminant
 import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
+import ArkLib.Research.ProximityGap.Frontier.McaListProjection
 import ArkLib.Research.ProximityGap.Frontier.McaLocalCharts
 import ArkLib.Research.ProximityGap.Frontier.McaMixedGraph
 import ArkLib.Research.ProximityGap.Frontier.McaPacketProjection
@@ -1926,6 +1928,7 @@ import ArkLib.Research.ProximityGap.Frontier.TriangularThreeLarge
 import ArkLib.Research.ProximityGap.Frontier.TriangularThreeList
 import ArkLib.Research.ProximityGap.Frontier.TriangularThreeRank
 import ArkLib.Research.ProximityGap.Frontier.TriangularThreeUpper
+import ArkLib.Research.ProximityGap.Frontier.TruncatedColumnMca
 import ArkLib.Research.ProximityGap.Frontier.TruncatedJetMultipliers
 import ArkLib.Research.ProximityGap.Frontier.TwelveSeptics
 import ArkLib.Research.ProximityGap.Frontier.TwistedLineCollisionParseval
