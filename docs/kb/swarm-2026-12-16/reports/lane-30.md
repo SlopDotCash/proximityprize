@@ -1,4 +1,4 @@
-STATUS: PARTIAL — 1b + 1c production on large Lean profiles at 338,165,785 / 580,540,356 / 742,834,877 / 850,690,764 (+2.21M / +2.49M / +2.15M / +1.37M); the note's own §5 profiles are worse than the old Lean floors without 1d, so 1d (parked: factorization coverage) is now worth +1.1M to +1.6M more on large profiles
+STATUS: PARTIAL — step 1d formalised (one cubic top charge, no factorization hypothesis); production at 339,297,731 / 582,159,338 / 744,433,326 / 852,074,255 (+1.13M / +1.62M / +1.60M / +1.38M over the large-profile floors), all axiom-clean
 
 # Lane 30 — steps 1b and 1e of the shortened-jet MCA chain (monomial-region-embedding)
 
@@ -261,3 +261,78 @@ note's §6 split cover and quadratic kernel would lower the ranks further.
    need a new block-cost function and its rank theorem; the enumeration side is the same.
 3. 1e (multi-interpolant) on top of 1d: needs the §6 second profiles (`W + m` up to 430, depth-9
    `balanced`) and the gcd/coprime-combination argument.
+
+## Update (fourth pass) — step 1d: one cubic charge for all top stages
+
+**What is proved [L].** No factorization or coprimality hypothesis is needed; the squarefree split
+of the parked plan is replaced by a classification of minimal primes, so nothing about `gcd(F, ∂F)`
+or the characteristic beyond the existing chain hypothesis is assumed.
+
+`_S16L30OneCubicTop.lean` (commit 090ff0c962):
+- `jointInitialJetEquation_separant`: the joint equation of a separant is the partial derivative of
+  the joint equation (`Γ (j+1) = ∂Γ j / ∂Y_2`), via `pderiv_optionEquivRight(_symm)` and
+  `pderiv_initialJetEquation`.
+- `top_card_le`: for iterated top separants `G (j+1) = separant (G j) last` and finite sets
+  `S i ⊆ topBad … i` (a witness solves `G 0 … G i` but not `separant (G i) last`, and has no exact
+  agreement), `Σ_{i<e} |S i| ≤ D R³ + (e − 1) D R²` with `D = stageDegree v h W` and `R` the price.
+  Proof: one centre `ξ` avoiding every chosen separant value and the domain points; `Γ_j` lifted to
+  `region (max 1 (2h)) (unitCost v) (2 max 1 (W−1))` with total degree ≤ 1; `I₀ = comap (Γ 0)`; `c p` =
+  least `j` with `g_j ∉ p` (capped at `e + 1`). A stage-`i` point lies on a minimal prime `p` of `I₀`
+  with `1 ≤ c p ≤ i + 1`. If `c p = i + 1` it is counted on `p` (`d = 3`; the families
+  `{p : c p = i+1}` are disjoint, so all stages together pay `Σ_p deg p ≤ D` once). Otherwise it lies
+  on a minimal prime of `p ⊔ (g_{c p})` with `g_{c p} ∉ p` (`d = 2`, `natDegree_twoCut`;
+  degree ≤ `deg p` by `principalCut_sum_affineDegree_minimalPrimes_le`), at most `D` per stage, and
+  empty at stage 0. `Γ 0 ≠ 0` follows from the commutation lemma, since `Γ (i+1)` is nonzero at a
+  stage-`i` point. Each count is `fixed_center_on` at the single centre.
+
+`_S16L30OneCubicChain.lean` (same commit):
+- `topSep Q i` (iterated top separant), `exists_regular_stage_prefix`: the regular stage reached by a
+  witness, and if it is a top stage it is `topSep Q i` and the witness solves `topSep Q j` for all
+  `j ≤ i` (the chain's jets never increase, `pairwise_stages`, so top stages are a prefix);
+  `lt_of_topSep_mem`: `i < jetDegree Q last ≤ e`.
+- `certificate_exceptional_onecubic`: exceptional set of size
+  `h + topCharge + Σ_{lower stages} stageBound(r, jetTotalDegree, h)`; top stages through
+  `top_card_le` (each `topBad i` finite by lane 27's `regular_exceptional`), lower stages as before.
+- `chain_bound_low`, `pcostOne Rc H W v e = H + D Rc³ + (e−1) D Rc² + Σ_{t≤v}(D(0,t,H) Rc + D(1,t,H) Rc²)`,
+  `line_onecubic` (hypotheses: certificate, `jetDegree Q last ≤ e`, `IndexStays Q W 0`,
+  `RegionOK v W`, escape at height `H`, `price ≤ Rc`).
+
+All declarations `[propext, Classical.choice, Quot.sound]`. Soundness check of the plan: no step
+needed an extra hypothesis. The parked plan's squarefree split (`F = ΠF_r`, `gcd(F_r, ∂F_r) = 1`)
+turned out unnecessary: classifying minimal primes by the first lifted separant outside them gives
+coverage of every bad witness and discharges `g′ ∉ P` directly.
+
+**Constants [L].** The descent under `pcostOne` (`scripts/probes/s16_l30_onecubic_lean_scan.py`,
+output `_out_s16_l30_onecubic_lean_scan.txt`) stopped at the starting profiles. One file per rate,
+same chunked template as the third pass, now ending in `line_onecubic`:
+
+| Rate | file | (m, W, e, v) | A | H | chunks | pg-iterate | peak RSS | safe | gain over `S16L30LargeProduction.safe` |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 1/2 | `_S16L30OneCubicHalf.lean` | (151, 66, 30, 206) | 734444093 | 9033 | 21 | 179 s | 8.45 GB | 339,297,731 | +1,131,946 |
+| 1/4 | `_S16L30OneCubicQuarter.lean` | (137, 85, 37, 250) | 491582486 | 10775 | 26 | 255 s | 8.75 GB | 582,159,338 | +1,618,982 |
+| 1/8 | `_S16L30OneCubicEighth.lean` | (131, 100, 41, 320) | 329308498 | 14421 | 33 | 371 s | 8.98 GB | 744,433,326 | +1,598,449 |
+| 1/16 | `_S16L30OneCubicSixteenth.lean` | (121, 112, 43, 399) | 221667569 | 22039 | 40 | 490 s | 9.11 GB | 852,074,255 | +1,383,491 |
+
+Each file proves `rows_eq_sum`, `chunk0…`, `rows_total`, `counts`, `price_le`, `escape` (at
+height `H`), `payment` (`pcostOne ≤ ⌊P_BLS/2¹²⁸⌋`), `region_ok`, `recover`, `safety`. At 1/8 and
+1/16 the jet cap exceeds 255, so `counts` uses a local `slots9` (depth-nine `balanced` in `t`)
+instead of `CubicParentMca.slots_eq`. Commits 7f89ba40b5 (half), 09d36bb553 (quarter), b9e1bdcf98
+(eighth), a6305f075a (sixteenth). Each file is checked alone (pg-iterate), peak RSS ≤ 9.1 GB.
+`_S16L30OneCubicProduction.lean` (ad03008fa9): `safe = ![339297731, 582159338, 744433326,
+852074255]`, `gain` (by value against `S16L30LargeProduction.safe`: +1,131,946 / +1,618,982 /
++1,598,449 / +1,383,491), `safety`, `all_width`, `production` (`safe j + 1 ≤ e ≤
+CubicParentMca.ceiling j` for every prime `P_BLS ≤ p < 2^256` and smooth `D`), all
+`[propext, Classical.choice, Quot.sound]`.
+
+These are still floors: the note's headline (340,291,878 / …) also needs 1e and the §6 covers.
+
+## Ranked open leads (fourth pass)
+
+1. §6 block cover and quadratic kernel as Lean rank bounds (`split_rank`, `conic_kernel`): the
+   interpolation side is again binding; same chunked enumeration.
+2. 1e (several interpolants, gcd and coprime combination) on top of `top_card_le`: the two-cut
+   degree input exists (`sum_affineDegree_twoCut_region_le`); needs the §6 second profiles
+   (`W + m` up to 430, depth-9 `balanced`).
+3. The quadratic term `(e − 1) D R²` is about `e/R ≈ 10⁻⁷` of the cubic term at these profiles, so
+   1d is now tight in its own terms; further gains come only from the interpolation side (lead 1)
+   or from 1e.
