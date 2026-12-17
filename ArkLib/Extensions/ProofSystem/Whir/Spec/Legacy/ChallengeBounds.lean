@@ -29,6 +29,60 @@ variable {ι : Type} {oSpec : OracleSpec ι} {σ : Type}
   {F : Type} [Field F] [DecidableEq F] [SampleableType F]
   {log_order num_vars degZ degX : ℕ}
 
+open MvPolynomial in
+omit [DecidableEq F] [SampleableType F] in
+private theorem foldWeight_zero (ω : MvPolynomial (Fin (num_vars + 1)) F)
+    (α : Fin 0 → F) : Utils.foldWeight ω α = ω := by
+  unfold Utils.foldWeight
+  refine Eq.trans ?_ (eval₂_eta ω)
+  congr 1
+  funext i
+  cases i using Fin.cases with
+  | zero => rfl
+  | succ i => simp only [Fin.cases_succ, Nat.not_lt_zero, ↓reduceDIte]; rfl
+
+omit [SampleableType F] in
+/-- Before any sumcheck challenge, the legacy proximity condition agrees with
+the interaction language on the same codeword. -/
+theorem relationPre_iff_roundLanguage (domain : Domain.SmoothCosetFftDomain log_order F)
+    (δ : ℝ≥0) (stmt : Statement F num_vars degZ degX)
+    (o : ∀ i, OracleStatementPre domain i) :
+    (stmt, o) ∈ (relationPre domain num_vars δ).language ↔
+      ((stmt, Fin.elim0), OracleStatement.codewordWord domain (o .CodeWord)) ∈
+        roundLanguage domain δ 0 := by
+  simp only [Set.mem_language_iff, relationPre, Set.mem_ofPred_eq, roundLanguage,
+    ProximityGap.iteratedFoldWord_zero, Domain.CosetFftDomain.subdomain_zero_eq_self,
+    foldWeight_zero]
+  exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨⟨0⟩, h⟩⟩
+
+omit [SampleableType F] in
+/-- After the sumcheck challenges the updated target, together with the original
+weight polynomial and oracle word, determines the same language in both models. -/
+theorem relationMid_iff_roundLanguage (domain : Domain.SmoothCosetFftDomain log_order F)
+    (k : Fin (num_vars + 1)) (δ : ℝ≥0) (stmt : Statement F num_vars degZ degX)
+    (sc : Sumcheck.Spec.StatementRound F num_vars k) (o : ∀ i, OracleStatementPre domain i) :
+    ((stmt, sc), o) ∈ (relationMid domain num_vars k δ).language ↔
+      (({ stmt with target := sc.target }, sc.challenges),
+        OracleStatement.codewordWord domain (o .CodeWord)) ∈ roundLanguage domain δ k := by
+  rw [Set.mem_language_iff]
+  exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨⟨0⟩, h⟩⟩
+
+/-- A bound on shift challenges in the interaction model also controls the
+legacy verifier, by using the current sumcheck target as the interaction target. -/
+theorem shiftBound_of_interaction [Fintype F] [NeZero degZ] [NeZero degX]
+    (h : ShiftChallengeBound F degZ degX)
+    (domain : Domain.SmoothCosetFftDomain log_order F)
+    (k : Fin (num_vars + 1)) (t : ℕ) (δ δ' ℓ : ℝ≥0) :
+    ShiftBound (degZ := degZ) (degX := degX) domain k t δ δ' ℓ := by
+  intro hd hl stmt sc o o' z y hs ho
+  refine le_trans (prEvent_mono _ _ _ ?_)
+    (h domain k t δ δ' ℓ hd hl { stmt with target := sc.target } sc.challenges
+      (OracleStatement.codewordWord domain (o .CodeWord))
+      (OracleStatement.codewordWord (domain.subdomain k) (o' .CodeWord)) z y
+      (mt (relationMid_iff_roundLanguage domain k δ stmt sc o).mpr hs) ho)
+  intro c hc
+  exact (relationPre_iff_roundLanguage _ _ _ _).mp hc
+
 /-- The collision count and verifier simulation discharge the out-of-domain
 challenge and deterministic checks. -/
 theorem foldReduction_rbrSoundness_of_shift_bound
@@ -63,7 +117,7 @@ theorem finalBound (domain : Domain.SmoothCosetFftDomain log_order F)
   exact final_challenge_spec (degZ := degZ) (degX := degX)
     domain k t δ h_domain { stmt with target := sc.target }
     sc.challenges (OracleStatement.codewordWord domain (o .CodeWord)) f_hat
-    (fun h => h_state ⟨(((stmt, sc), o), ⟨0⟩), h, rfl⟩)
+    (mt (relationMid_iff_roundLanguage domain k δ stmt sc o).mpr h_state)
 
 /-- Soundness of the final verifier with the scheduled number of queries. -/
 theorem reductionFinal_rbrSoundness
