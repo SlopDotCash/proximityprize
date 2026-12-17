@@ -1,0 +1,129 @@
+=== n=16 k=2 e=1: Johnson agreement sqrt(n e) = 4.000, generic Seshadri ratio sqrt(n/e) = 4.000
+-- m=1: counting bound C_m=5 (C_m/m=5.000; n m/C_m=3.200)
+   random words p=17: D_m = [5, 5, 5, 5, 5, 5] (superabundant: 0)
+   random words p=97: D_m = [5, 5, 5, 5, 5, 5] (superabundant: 0)
+   random words p=113: D_m = [5, 5, 5, 5, 5, 5] (superabundant: 0)
+   random words p=193: D_m = [5, 5, 5, 5, 5, 5] (superabundant: 0)
+   random words p=1009: D_m = [5, 5, 5, 5, 5, 5] (superabundant: 0)
+   random words p=1000033: D_m = [5, 5, 5, 5, 5, 5] (superabundant: 0)
+   random words p=2146483681: D_m = [5, 5, 5, 5, 5, 5] (superabundant: 0)
+   monomials x^a p=97: (a, D_m, m*binomial-curve degree, submaximal?) = [(2, 2, 2, 'SUB'), (3, 3, 3, 'SUB'), (4, 4, 4, '-'), (5, 4, 4, '-'), (6, 3, 3, 'SUB'), (7, 4, 4, '-'), (8, 2, 2, 'SUB'), (9, 2, 2, 'SUB'), (10, 4, 4, '-'), (11, 3, 3, 'SUB'), (12, 4, 4, '-'), (13, 4, 4, '-'), (14, 3, 3, 'SUB'), (15, 2, 2, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [2, 3, 6, 8, 9, 11, 14, 15]; words with binomial curve degree < sqrt(n e): [2, 3, 6, 8, 9, 11, 14, 15]
+   monomials x^a p=1000033: (a, D_m, m*binomial-curve degree, submaximal?) = [(2, 2, 2, 'SUB'), (3, 3, 3, 'SUB'), (4, 4, 4, '-'), (5, 4, 4, '-'), (6, 3, 3, 'SUB'), (7, 4, 4, '-'), (8, 2, 2, 'SUB'), (9, 2, 2, 'SUB'), (10, 4, 4, '-'), (11, 3, 3, 'SUB'), (12, 4, 4, '-'), (13, 4, 4, '-'), (14, 3, 3, 'SUB'), (15, 2, 2, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [2, 3, 6, 8, 9, 11, 14, 15]; words with binomial curve degree < sqrt(n e): [2, 3, 6, 8, 9, 11, 14, 15]
+   monomials x^a p=2146483681: (a, D_m, m*binomial-curve degree, submaximal?) = [(2, 2, 2, 'SUB'), (3, 3, 3, 'SUB'), (4, 4, 4, '-'), (5, 4, 4, '-'), (6, 3, 3, 'SUB'), (7, 4, 4, '-'), (8, 2, 2, 'SUB'), (9, 2, 2, 'SUB'), (10, 4, 4, '-'), (11, 3, 3, 'SUB'), (12, 4, 4, '-'), (13, 4, 4, '-'), (14, 3, 3, 'SUB'), (15, 2, 2, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [2, 3, 6, 8, 9, 11, 14, 15]; words with binomial curve degree < sqrt(n e): [2, 3, 6, 8, 9, 11, 14, 15]
+-- m=2: counting bound C_m=9 (C_m/m=4.500; n m/C_m=3.556)
+   random words p=17: D_m = [9, 9, 9, 9, 9, 8] (superabundant: 1)
+   random words p=97: D_m = [9, 9, 9, 9, 9, 9] (superabundant: 0)
+   random words p=113: D_m = [9, 9, 9, 9, 9, 9] (superabundant: 0)
+   random words p=193: D_m = [9, 9, 9, 9, 9, 9] (superabundant: 0)
+   random words p=1009: D_m = [9, 9, 9, 9, 9, 9] (superabundant: 0)
+   random words p=1000033: D_m = [9, 9, 9, 9, 9, 9] (superabundant: 0)
+   random words p=2146483681: D_m = [9, 9, 9, 9, 9, 9] (superabundant: 0)
+   monomials x^a p=97: (a, D_m, m*binomial-curve degree, submaximal?) = [(2, 4, 4, 'SUB'), (3, 6, 6, 'SUB'), (4, 8, 8, '-'), (5, 8, 8, '-'), (6, 6, 6, 'SUB'), (7, 8, 8, '-'), (8, 4, 4, 'SUB'), (9, 4, 4, 'SUB'), (10, 8, 8, '-'), (11, 6, 6, 'SUB'), (12, 8, 8, '-'), (13, 8, 8, '-'), (14, 6, 6, 'SUB'), (15, 4, 4, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [2, 3, 6, 8, 9, 11, 14, 15]; words with binomial curve degree < sqrt(n e): [2, 3, 6, 8, 9, 11, 14, 15]
+   monomials x^a p=1000033: (a, D_m, m*binomial-curve degree, submaximal?) = [(2, 4, 4, 'SUB'), (3, 6, 6, 'SUB'), (4, 8, 8, '-'), (5, 8, 8, '-'), (6, 6, 6, 'SUB'), (7, 8, 8, '-'), (8, 4, 4, 'SUB'), (9, 4, 4, 'SUB'), (10, 8, 8, '-'), (11, 6, 6, 'SUB'), (12, 8, 8, '-'), (13, 8, 8, '-'), (14, 6, 6, 'SUB'), (15, 4, 4, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [2, 3, 6, 8, 9, 11, 14, 15]; words with binomial curve degree < sqrt(n e): [2, 3, 6, 8, 9, 11, 14, 15]
+   monomials x^a p=2146483681: (a, D_m, m*binomial-curve degree, submaximal?) = [(2, 4, 4, 'SUB'), (3, 6, 6, 'SUB'), (4, 8, 8, '-'), (5, 8, 8, '-'), (6, 6, 6, 'SUB'), (7, 8, 8, '-'), (8, 4, 4, 'SUB'), (9, 4, 4, 'SUB'), (10, 8, 8, '-'), (11, 6, 6, 'SUB'), (12, 8, 8, '-'), (13, 8, 8, '-'), (14, 6, 6, 'SUB'), (15, 4, 4, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [2, 3, 6, 8, 9, 11, 14, 15]; words with binomial curve degree < sqrt(n e): [2, 3, 6, 8, 9, 11, 14, 15]
+-- m=3: counting bound C_m=13 (C_m/m=4.333; n m/C_m=3.692)
+   random words p=17: D_m = [13, 13, 13] (superabundant: 0)
+   random words p=97: D_m = [13, 13, 13] (superabundant: 0)
+   random words p=113: D_m = [13, 13, 13] (superabundant: 0)
+   random words p=193: D_m = [13, 13, 13] (superabundant: 0)
+   random words p=1009: D_m = [13, 13, 13] (superabundant: 0)
+   random words p=1000033: D_m = [13, 13, 13] (superabundant: 0)
+   random words p=2146483681: D_m = [13, 13, 13] (superabundant: 0)
+   monomials x^a p=97: (a, D_m, m*binomial-curve degree, submaximal?) = [(2, 6, 6, 'SUB'), (3, 9, 9, 'SUB'), (4, 12, 12, '-'), (5, 12, 12, '-'), (6, 9, 9, 'SUB'), (7, 12, 12, '-'), (8, 6, 6, 'SUB'), (9, 6, 6, 'SUB'), (10, 12, 12, '-'), (11, 9, 9, 'SUB'), (12, 12, 12, '-'), (13, 12, 12, '-'), (14, 9, 9, 'SUB'), (15, 6, 6, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [2, 3, 6, 8, 9, 11, 14, 15]; words with binomial curve degree < sqrt(n e): [2, 3, 6, 8, 9, 11, 14, 15]
+   monomials x^a p=1000033: (a, D_m, m*binomial-curve degree, submaximal?) = [(2, 6, 6, 'SUB'), (3, 9, 9, 'SUB'), (4, 12, 12, '-'), (5, 12, 12, '-'), (6, 9, 9, 'SUB'), (7, 12, 12, '-'), (8, 6, 6, 'SUB'), (9, 6, 6, 'SUB'), (10, 12, 12, '-'), (11, 9, 9, 'SUB'), (12, 12, 12, '-'), (13, 12, 12, '-'), (14, 9, 9, 'SUB'), (15, 6, 6, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [2, 3, 6, 8, 9, 11, 14, 15]; words with binomial curve degree < sqrt(n e): [2, 3, 6, 8, 9, 11, 14, 15]
+   monomials x^a p=2146483681: (a, D_m, m*binomial-curve degree, submaximal?) = [(2, 6, 6, 'SUB'), (3, 9, 9, 'SUB'), (4, 12, 12, '-'), (5, 12, 12, '-'), (6, 9, 9, 'SUB'), (7, 12, 12, '-'), (8, 6, 6, 'SUB'), (9, 6, 6, 'SUB'), (10, 12, 12, '-'), (11, 9, 9, 'SUB'), (12, 12, 12, '-'), (13, 12, 12, '-'), (14, 9, 9, 'SUB'), (15, 6, 6, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [2, 3, 6, 8, 9, 11, 14, 15]; words with binomial curve degree < sqrt(n e): [2, 3, 6, 8, 9, 11, 14, 15]
+=== n=16 k=4 e=3: Johnson agreement sqrt(n e) = 6.928, generic Seshadri ratio sqrt(n/e) = 2.309
+-- m=1: counting bound C_m=8 (C_m/m=8.000; n m/C_m=2.000)
+   random words p=17: D_m = [8, 8, 8, 8, 8, 8] (superabundant: 0)
+   random words p=97: D_m = [8, 8, 8, 8, 8, 8] (superabundant: 0)
+   random words p=113: D_m = [8, 8, 8, 8, 8, 8] (superabundant: 0)
+   random words p=193: D_m = [8, 8, 8, 8, 8, 8] (superabundant: 0)
+   random words p=1009: D_m = [8, 8, 8, 8, 8, 8] (superabundant: 0)
+   random words p=1000033: D_m = [8, 8, 8, 8, 8, 8] (superabundant: 0)
+   random words p=2146483681: D_m = [8, 8, 8, 8, 8, 8] (superabundant: 0)
+   monomials x^a p=97: (a, D_m, m*binomial-curve degree, submaximal?) = [(4, 4, 4, 'SUB'), (5, 5, 5, 'SUB'), (6, 6, 6, 'SUB'), (7, 7, 7, '-'), (8, 6, 6, 'SUB'), (9, 6, 6, 'SUB'), (10, 6, 6, 'SUB'), (11, 6, 6, 'SUB'), (12, 7, 7, '-'), (13, 6, 6, 'SUB'), (14, 5, 5, 'SUB'), (15, 4, 4, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]
+   monomials x^a p=1000033: (a, D_m, m*binomial-curve degree, submaximal?) = [(4, 4, 4, 'SUB'), (5, 5, 5, 'SUB'), (6, 6, 6, 'SUB'), (7, 7, 7, '-'), (8, 6, 6, 'SUB'), (9, 6, 6, 'SUB'), (10, 6, 6, 'SUB'), (11, 6, 6, 'SUB'), (12, 7, 7, '-'), (13, 6, 6, 'SUB'), (14, 5, 5, 'SUB'), (15, 4, 4, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]
+   monomials x^a p=2146483681: (a, D_m, m*binomial-curve degree, submaximal?) = [(4, 4, 4, 'SUB'), (5, 5, 5, 'SUB'), (6, 6, 6, 'SUB'), (7, 7, 7, '-'), (8, 6, 6, 'SUB'), (9, 6, 6, 'SUB'), (10, 6, 6, 'SUB'), (11, 6, 6, 'SUB'), (12, 7, 7, '-'), (13, 6, 6, 'SUB'), (14, 5, 5, 'SUB'), (15, 4, 4, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]
+-- m=2: counting bound C_m=15 (C_m/m=7.500; n m/C_m=2.133)
+   random words p=17: D_m = [15, 15, 15, 15, 15, 15] (superabundant: 0)
+   random words p=97: D_m = [15, 15, 15, 15, 15, 15] (superabundant: 0)
+   random words p=113: D_m = [15, 15, 15, 15, 15, 15] (superabundant: 0)
+   random words p=193: D_m = [15, 15, 15, 15, 15, 15] (superabundant: 0)
+   random words p=1009: D_m = [15, 15, 15, 15, 15, 15] (superabundant: 0)
+   random words p=1000033: D_m = [15, 15, 15, 15, 15, 15] (superabundant: 0)
+   random words p=2146483681: D_m = [15, 15, 15, 15, 15, 15] (superabundant: 0)
+   monomials x^a p=97: (a, D_m, m*binomial-curve degree, submaximal?) = [(4, 8, 8, 'SUB'), (5, 10, 10, 'SUB'), (6, 12, 12, 'SUB'), (7, 14, 14, '-'), (8, 12, 12, 'SUB'), (9, 12, 12, 'SUB'), (10, 12, 12, 'SUB'), (11, 12, 12, 'SUB'), (12, 14, 14, '-'), (13, 12, 12, 'SUB'), (14, 10, 10, 'SUB'), (15, 8, 8, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]
+   monomials x^a p=1000033: (a, D_m, m*binomial-curve degree, submaximal?) = [(4, 8, 8, 'SUB'), (5, 10, 10, 'SUB'), (6, 12, 12, 'SUB'), (7, 14, 14, '-'), (8, 12, 12, 'SUB'), (9, 12, 12, 'SUB'), (10, 12, 12, 'SUB'), (11, 12, 12, 'SUB'), (12, 14, 14, '-'), (13, 12, 12, 'SUB'), (14, 10, 10, 'SUB'), (15, 8, 8, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]
+   monomials x^a p=2146483681: (a, D_m, m*binomial-curve degree, submaximal?) = [(4, 8, 8, 'SUB'), (5, 10, 10, 'SUB'), (6, 12, 12, 'SUB'), (7, 14, 14, '-'), (8, 12, 12, 'SUB'), (9, 12, 12, 'SUB'), (10, 12, 12, 'SUB'), (11, 12, 12, 'SUB'), (12, 14, 14, '-'), (13, 12, 12, 'SUB'), (14, 10, 10, 'SUB'), (15, 8, 8, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]
+-- m=3: counting bound C_m=22 (C_m/m=7.333; n m/C_m=2.182)
+   random words p=17: D_m = [22, 22, 22] (superabundant: 0)
+   random words p=97: D_m = [22, 22, 22] (superabundant: 0)
+   random words p=113: D_m = [22, 22, 22] (superabundant: 0)
+   random words p=193: D_m = [22, 22, 22] (superabundant: 0)
+   random words p=1009: D_m = [22, 22, 22] (superabundant: 0)
+   random words p=1000033: D_m = [22, 22, 22] (superabundant: 0)
+   random words p=2146483681: D_m = [22, 22, 22] (superabundant: 0)
+   monomials x^a p=97: (a, D_m, m*binomial-curve degree, submaximal?) = [(4, 12, 12, 'SUB'), (5, 15, 15, 'SUB'), (6, 18, 18, 'SUB'), (7, 21, 21, '-'), (8, 18, 18, 'SUB'), (9, 18, 18, 'SUB'), (10, 18, 18, 'SUB'), (11, 18, 18, 'SUB'), (12, 21, 21, '-'), (13, 18, 18, 'SUB'), (14, 15, 15, 'SUB'), (15, 12, 12, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]
+   monomials x^a p=1000033: (a, D_m, m*binomial-curve degree, submaximal?) = [(4, 12, 12, 'SUB'), (5, 15, 15, 'SUB'), (6, 18, 18, 'SUB'), (7, 21, 21, '-'), (8, 18, 18, 'SUB'), (9, 18, 18, 'SUB'), (10, 18, 18, 'SUB'), (11, 18, 18, 'SUB'), (12, 21, 21, '-'), (13, 18, 18, 'SUB'), (14, 15, 15, 'SUB'), (15, 12, 12, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]
+   monomials x^a p=2146483681: (a, D_m, m*binomial-curve degree, submaximal?) = [(4, 12, 12, 'SUB'), (5, 15, 15, 'SUB'), (6, 18, 18, 'SUB'), (7, 21, 21, '-'), (8, 18, 18, 'SUB'), (9, 18, 18, 'SUB'), (10, 18, 18, 'SUB'), (11, 18, 18, 'SUB'), (12, 21, 21, '-'), (13, 18, 18, 'SUB'), (14, 15, 15, 'SUB'), (15, 12, 12, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [4, 5, 6, 8, 9, 10, 11, 13, 14, 15]
+=== n=16 k=5 e=4: Johnson agreement sqrt(n e) = 8.000, generic Seshadri ratio sqrt(n/e) = 2.000
+-- m=1: counting bound C_m=9 (C_m/m=9.000; n m/C_m=1.778)
+   random words p=17: D_m = [9, 9, 9, 9, 9, 9] (superabundant: 0)
+   random words p=97: D_m = [9, 9, 9, 9, 9, 9] (superabundant: 0)
+   random words p=113: D_m = [9, 9, 9, 9, 9, 9] (superabundant: 0)
+   random words p=193: D_m = [9, 9, 9, 9, 9, 9] (superabundant: 0)
+   random words p=1009: D_m = [9, 9, 9, 9, 9, 9] (superabundant: 0)
+   random words p=1000033: D_m = [9, 9, 9, 9, 9, 9] (superabundant: 0)
+   random words p=2146483681: D_m = [9, 9, 9, 9, 9, 9] (superabundant: 0)
+   monomials x^a p=97: (a, D_m, m*binomial-curve degree, submaximal?) = [(5, 5, 5, 'SUB'), (6, 6, 6, 'SUB'), (7, 7, 7, 'SUB'), (8, 8, 8, '-'), (9, 8, 8, '-'), (10, 8, 8, '-'), (11, 8, 8, '-'), (12, 8, 8, '-'), (13, 7, 7, 'SUB'), (14, 6, 6, 'SUB'), (15, 5, 5, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [5, 6, 7, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [5, 6, 7, 13, 14, 15]
+   monomials x^a p=1000033: (a, D_m, m*binomial-curve degree, submaximal?) = [(5, 5, 5, 'SUB'), (6, 6, 6, 'SUB'), (7, 7, 7, 'SUB'), (8, 8, 8, '-'), (9, 8, 8, '-'), (10, 8, 8, '-'), (11, 8, 8, '-'), (12, 8, 8, '-'), (13, 7, 7, 'SUB'), (14, 6, 6, 'SUB'), (15, 5, 5, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [5, 6, 7, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [5, 6, 7, 13, 14, 15]
+   monomials x^a p=2146483681: (a, D_m, m*binomial-curve degree, submaximal?) = [(5, 5, 5, 'SUB'), (6, 6, 6, 'SUB'), (7, 7, 7, 'SUB'), (8, 8, 8, '-'), (9, 8, 8, '-'), (10, 8, 8, '-'), (11, 8, 8, '-'), (12, 8, 8, '-'), (13, 7, 7, 'SUB'), (14, 6, 6, 'SUB'), (15, 5, 5, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [5, 6, 7, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [5, 6, 7, 13, 14, 15]
+-- m=2: counting bound C_m=17 (C_m/m=8.500; n m/C_m=1.882)
+   random words p=17: D_m = [17, 17, 17, 17, 17, 17] (superabundant: 0)
+   random words p=97: D_m = [17, 17, 17, 17, 17, 17] (superabundant: 0)
+   random words p=113: D_m = [17, 17, 17, 17, 17, 17] (superabundant: 0)
+   random words p=193: D_m = [17, 17, 17, 17, 17, 17] (superabundant: 0)
+   random words p=1009: D_m = [17, 17, 17, 17, 17, 17] (superabundant: 0)
+   random words p=1000033: D_m = [17, 17, 17, 17, 17, 17] (superabundant: 0)
+   random words p=2146483681: D_m = [17, 17, 17, 17, 17, 17] (superabundant: 0)
+   monomials x^a p=97: (a, D_m, m*binomial-curve degree, submaximal?) = [(5, 10, 10, 'SUB'), (6, 12, 12, 'SUB'), (7, 14, 14, 'SUB'), (8, 16, 16, '-'), (9, 16, 16, '-'), (10, 16, 16, '-'), (11, 16, 16, '-'), (12, 16, 16, '-'), (13, 14, 14, 'SUB'), (14, 12, 12, 'SUB'), (15, 10, 10, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [5, 6, 7, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [5, 6, 7, 13, 14, 15]
+   monomials x^a p=1000033: (a, D_m, m*binomial-curve degree, submaximal?) = [(5, 10, 10, 'SUB'), (6, 12, 12, 'SUB'), (7, 14, 14, 'SUB'), (8, 16, 16, '-'), (9, 16, 16, '-'), (10, 16, 16, '-'), (11, 16, 16, '-'), (12, 16, 16, '-'), (13, 14, 14, 'SUB'), (14, 12, 12, 'SUB'), (15, 10, 10, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [5, 6, 7, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [5, 6, 7, 13, 14, 15]
+   monomials x^a p=2146483681: (a, D_m, m*binomial-curve degree, submaximal?) = [(5, 10, 10, 'SUB'), (6, 12, 12, 'SUB'), (7, 14, 14, 'SUB'), (8, 16, 16, '-'), (9, 16, 16, '-'), (10, 16, 16, '-'), (11, 16, 16, '-'), (12, 16, 16, '-'), (13, 14, 14, 'SUB'), (14, 12, 12, 'SUB'), (15, 10, 10, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [5, 6, 7, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [5, 6, 7, 13, 14, 15]
+-- m=3: counting bound C_m=25 (C_m/m=8.333; n m/C_m=1.920)
+   random words p=17: D_m = [25, 25, 25] (superabundant: 0)
+   random words p=97: D_m = [25, 25, 25] (superabundant: 0)
+   random words p=113: D_m = [25, 25, 25] (superabundant: 0)
+   random words p=193: D_m = [25, 25, 25] (superabundant: 0)
+   random words p=1009: D_m = [25, 25, 25] (superabundant: 0)
+   random words p=1000033: D_m = [25, 25, 25] (superabundant: 0)
+   random words p=2146483681: D_m = [25, 25, 25] (superabundant: 0)
+   monomials x^a p=97: (a, D_m, m*binomial-curve degree, submaximal?) = [(5, 15, 15, 'SUB'), (6, 18, 18, 'SUB'), (7, 21, 21, 'SUB'), (8, 24, 24, '-'), (9, 24, 24, '-'), (10, 24, 24, '-'), (11, 24, 24, '-'), (12, 24, 24, '-'), (13, 21, 21, 'SUB'), (14, 18, 18, 'SUB'), (15, 15, 15, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [5, 6, 7, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [5, 6, 7, 13, 14, 15]
+   monomials x^a p=1000033: (a, D_m, m*binomial-curve degree, submaximal?) = [(5, 15, 15, 'SUB'), (6, 18, 18, 'SUB'), (7, 21, 21, 'SUB'), (8, 24, 24, '-'), (9, 24, 24, '-'), (10, 24, 24, '-'), (11, 24, 24, '-'), (12, 24, 24, '-'), (13, 21, 21, 'SUB'), (14, 18, 18, 'SUB'), (15, 15, 15, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [5, 6, 7, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [5, 6, 7, 13, 14, 15]
+   monomials x^a p=2146483681: (a, D_m, m*binomial-curve degree, submaximal?) = [(5, 15, 15, 'SUB'), (6, 18, 18, 'SUB'), (7, 21, 21, 'SUB'), (8, 24, 24, '-'), (9, 24, 24, '-'), (10, 24, 24, '-'), (11, 24, 24, '-'), (12, 24, 24, '-'), (13, 21, 21, 'SUB'), (14, 18, 18, 'SUB'), (15, 15, 15, 'SUB')]
+   D_m <= m * (binomial curve degree) for all a: True; submaximal words: [5, 6, 7, 13, 14, 15]; words with binomial curve degree < sqrt(n e): [5, 6, 7, 13, 14, 15]

@@ -1,0 +1,7 @@
+LOWER p=97: agreements=[11, 11, 11, 11, 11] OK
+LOWER p=193: agreements=[11, 11, 11, 11, 11] OK
+LOWER p=65537: agreements=[11, 11, 11, 11, 11] OK
+LOWER p=786433: agreements=[11, 11, 11, 11, 11] OK
+LOWER p=1361129467683753857321486315584468549633: agreements=[11, 11, 11, 11, 11] OK
+UPPER p=65537: rotation reps=155 disjoint full triangles=360 retained fourth heads=1352 pairs scored=2056 best score=56 OK (<60)
+UPPER p=786433: rotation reps=155 disjoint full triangles=360 retained fourth heads=1352 pairs scored=2056 best score=56 OK (<60)

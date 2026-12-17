@@ -1,0 +1,94 @@
+== arithmetic side: accidental additive relations on mu_16 (E_r(p) > E_r(char 0)) ==
+primes swept: 1242 (all p = 1 mod 16 below 100000: 1188; log-spaced sample above: 54)
+  depth r=2:    6 accident primes, largest 337   all: 17 97 113 193 257 337
+  depth r=3:   57 accident primes, largest 41521
+  depth r=4:  280 accident primes, largest 94529
+  depth r=5:  837 accident primes, largest 141601
+
+== n=16 k=8  e=5 (rate 1/2, agreement k+3) ==
+primes done: 1242 (largest 974198593).  Large-p (characteristic-zero) values: L=3, W=77184, degenerate=29
+  L=3 at 1239 primes
+  L=4 at 2 primes: 97 337
+  L=6 at 1 primes: 17
+  W != W(char 0) at 27 primes, largest 2593
+  degenerate != char-0 value at 4 primes, largest 337
+  coding event = configuration accident (W excess); arithmetic event = E_r excess.  Table rows: [both, coding only, arith only, neither]
+    p in [0,400):    8 primes, coding events   8 | r=2 [6,2,0,0] Fisher p=1.000 | r=3 [8,0,0,0] Fisher p=1.000 | r=4 [8,0,0,0] Fisher p=1.000
+    p in [400,1000):   11 primes, coding events  10 | r=2 [0,10,0,1] Fisher p=1.000 | r=3 [10,0,1,0] Fisher p=1.000 | r=4 [10,0,1,0] Fisher p=1.000
+    p in [1000,3000):   30 primes, coding events   9 | r=2 [0,9,0,21] Fisher p=1.000 | r=3 [6,3,11,10] Fisher p=0.691 | r=4 [9,0,21,0] Fisher p=1.000
+    p in [3000,10000):   95 primes, coding events   0 | r=2 [0,0,0,95] Fisher p=1.000 | r=3 [0,0,16,79] Fisher p=1.000 | r=4 [0,0,91,4] Fisher p=1.000
+    p in [10000,100000): 1044 primes, coding events   0 | r=2 [0,0,0,1044] Fisher p=1.000 | r=3 [0,0,5,1039] Fisher p=1.000 | r=4 [0,0,140,904] Fisher p=1.000
+    p in [100000,1073741824):   54 primes, coding events   0 | r=2 [0,0,0,54] Fisher p=1.000 | r=3 [0,0,0,54] Fisher p=1.000 | r=4 [0,0,0,54] Fisher p=1.000
+  list-size exceptions (L != 3): 17(L=6; E2x=3136 E3x=936336) 97(L=4; E2x=384 E3x=141120) 337(L=4; E2x=192 E3x=48960)
+  primes with an E_2 accident: 17 97 113 193 257 337  -> list-size exceptional among them: 17 97 337
+  primes with an E_3 accident: 57, of which list-size exceptional: 3
+  witnesses: coding accident with E_2 = E_3 = char-0 value: 1201 1553 2593
+  witnesses: E_2 or E_3 accident with no coding accident: 33 primes, e.g. 641 1153 1249 1361 1489 1601 1777 2113 2273 2689 2753 2833
+
+== n=16 k=10 e=4 (rate 5/8, agreement k+2) ==
+primes done: 1242 (largest 974198593).  Large-p (characteristic-zero) values: L=5, W=4616256, degenerate=71
+  L=5 at 1241 primes
+  L=11 at 1 primes: 17
+  W != W(char 0) at 998 primes, largest 237857
+  degenerate != char-0 value at 7 primes, largest 449
+  coding event = configuration accident (W excess); arithmetic event = E_r excess.  Table rows: [both, coding only, arith only, neither]
+    p in [0,400):    8 primes, coding events   8 | r=2 [6,2,0,0] Fisher p=1.000 | r=3 [8,0,0,0] Fisher p=1.000 | r=4 [8,0,0,0] Fisher p=1.000
+    p in [400,1000):   11 primes, coding events  11 | r=2 [0,11,0,0] Fisher p=1.000 | r=3 [11,0,0,0] Fisher p=1.000 | r=4 [11,0,0,0] Fisher p=1.000
+    p in [1000,3000):   30 primes, coding events  30 | r=2 [0,30,0,0] Fisher p=1.000 | r=3 [17,13,0,0] Fisher p=1.000 | r=4 [30,0,0,0] Fisher p=1.000
+    p in [3000,10000):   95 primes, coding events  95 | r=2 [0,95,0,0] Fisher p=1.000 | r=3 [16,79,0,0] Fisher p=1.000 | r=4 [91,4,0,0] Fisher p=1.000
+    p in [10000,100000): 1044 primes, coding events 852 | r=2 [0,852,0,192] Fisher p=1.000 | r=3 [5,847,0,192] Fisher p=0.591 | r=4 [132,720,8,184] Fisher p=0.000
+    p in [100000,1073741824):   54 primes, coding events   2 | r=2 [0,2,0,52] Fisher p=1.000 | r=3 [0,2,0,52] Fisher p=1.000 | r=4 [0,2,0,52] Fisher p=1.000
+  list-size exceptions (L != 5): 17(L=11; E2x=3136 E3x=936336)
+  primes with an E_2 accident: 17 97 113 193 257 337  -> list-size exceptional among them: 17
+  primes with an E_3 accident: 57, of which list-size exceptional: 1
+  witnesses: coding accident with E_2 = E_3 = char-0 value: 1201 1553 1873 1889 2017 2081 2161 2417 2593 2609 2657 2801
+  witnesses: E_2 or E_3 accident with no coding accident: 0 primes, e.g. none
+
+== n=16 k=6  e=6 (rate 3/8, agreement k+4) ==
+primes done: 1242 (largest 974198593).  Large-p (characteristic-zero) values: L=3, W=5184, degenerate=0
+  L=3 at 1242 primes
+  W != W(char 0) at 4 primes, largest 337
+  degenerate != char-0 value at 1 primes, largest 17
+  coding event = configuration accident (W excess); arithmetic event = E_r excess.  Table rows: [both, coding only, arith only, neither]
+    p in [0,400):    8 primes, coding events   4 | r=2 [4,0,2,2] Fisher p=0.429 | r=3 [4,0,4,0] Fisher p=1.000 | r=4 [4,0,4,0] Fisher p=1.000
+    p in [400,1000):   11 primes, coding events   0 | r=2 [0,0,0,11] Fisher p=1.000 | r=3 [0,0,11,0] Fisher p=1.000 | r=4 [0,0,11,0] Fisher p=1.000
+    p in [1000,3000):   30 primes, coding events   0 | r=2 [0,0,0,30] Fisher p=1.000 | r=3 [0,0,17,13] Fisher p=1.000 | r=4 [0,0,30,0] Fisher p=1.000
+    p in [3000,10000):   95 primes, coding events   0 | r=2 [0,0,0,95] Fisher p=1.000 | r=3 [0,0,16,79] Fisher p=1.000 | r=4 [0,0,91,4] Fisher p=1.000
+    p in [10000,100000): 1044 primes, coding events   0 | r=2 [0,0,0,1044] Fisher p=1.000 | r=3 [0,0,5,1039] Fisher p=1.000 | r=4 [0,0,140,904] Fisher p=1.000
+    p in [100000,1073741824):   54 primes, coding events   0 | r=2 [0,0,0,54] Fisher p=1.000 | r=3 [0,0,0,54] Fisher p=1.000 | r=4 [0,0,0,54] Fisher p=1.000
+  no list-size exception at any prime (L is constant)
+  witnesses: coding accident with E_2 = E_3 = char-0 value: none
+  witnesses: E_2 or E_3 accident with no coding accident: 53 primes, e.g. 193 241 257 353 401 433 449 577 593 641 673 769
+
+== n=16 k=12 e=3 (rate 3/4, agreement k+1) ==
+primes done: 1242 (largest 974198593).  Large-p (characteristic-zero) values: L=35, W=0, degenerate=1500
+  L=35 at 1242 primes
+  W != W(char 0) at 0 primes, largest 0
+  degenerate != char-0 value at 7 primes, largest 449
+  coding event = degenerate-count accident; arithmetic event = E_r excess.  Table rows: [both, coding only, arith only, neither]
+    p in [0,400):    8 primes, coding events   6 | r=2 [5,1,1,1] Fisher p=0.464 | r=3 [6,0,2,0] Fisher p=1.000 | r=4 [6,0,2,0] Fisher p=1.000
+    p in [400,1000):   11 primes, coding events   1 | r=2 [0,1,0,10] Fisher p=1.000 | r=3 [1,0,10,0] Fisher p=1.000 | r=4 [1,0,10,0] Fisher p=1.000
+    p in [1000,3000):   30 primes, coding events   0 | r=2 [0,0,0,30] Fisher p=1.000 | r=3 [0,0,17,13] Fisher p=1.000 | r=4 [0,0,30,0] Fisher p=1.000
+    p in [3000,10000):   95 primes, coding events   0 | r=2 [0,0,0,95] Fisher p=1.000 | r=3 [0,0,16,79] Fisher p=1.000 | r=4 [0,0,91,4] Fisher p=1.000
+    p in [10000,100000): 1044 primes, coding events   0 | r=2 [0,0,0,1044] Fisher p=1.000 | r=3 [0,0,5,1039] Fisher p=1.000 | r=4 [0,0,140,904] Fisher p=1.000
+    p in [100000,1073741824):   54 primes, coding events   0 | r=2 [0,0,0,54] Fisher p=1.000 | r=3 [0,0,0,54] Fisher p=1.000 | r=4 [0,0,0,54] Fisher p=1.000
+  no list-size exception at any prime (L is constant)
+  witnesses: coding accident with E_2 = E_3 = char-0 value: none
+  witnesses: E_2 or E_3 accident with no coding accident: 50 primes, e.g. 241 257 401 433 577 593 641 673 769 881 929 977
+
+== Gauss periods: max_b |eta_b| / sqrt(n) on mu_16 (exact, all frequencies) against the list size (k=8, e=5) ==
+  p in [0,100):    2 primes  max|eta|/sqrt(n): min 0.250 mean 0.991 max 1.732   list sizes seen: [4, 6]
+  p in [100,400):    6 primes  max|eta|/sqrt(n): min 1.729 mean 2.051 max 2.380   list sizes seen: [3, 4]
+  p in [400,1000):   11 primes  max|eta|/sqrt(n): min 1.988 mean 2.270 max 2.541   list sizes seen: [3]
+  p in [1000,3000):   30 primes  max|eta|/sqrt(n): min 2.166 mean 2.617 max 2.864   list sizes seen: [3]
+  p in [3000,10000):   95 primes  max|eta|/sqrt(n): min 2.550 mean 2.920 max 3.241   list sizes seen: [3]
+  p in [10000,30000):  255 primes  max|eta|/sqrt(n): min 2.873 mean 3.152 max 3.396   list sizes seen: [3]
+  p in [30000,100000):  789 primes  max|eta|/sqrt(n): min 3.105 mean 3.353 max 3.549   list sizes seen: [3]
+  p in [100000,1000000):   14 primes  max|eta|/sqrt(n): min 3.386 mean 3.555 max 3.665   list sizes seen: [3]
+  p in [1000000,20000000):   17 primes  max|eta|/sqrt(n): min 3.684 mean 3.772 max 3.847   list sizes seen: [3]
+  (trivial bound: |eta| <= n, i.e. ratio <= sqrt(n) = 4.  For fixed n the ratio tends to 4 as p grows,
+   while the list size falls to its characteristic-zero value: the two sides move in opposite directions.)
+
+== base change: the same codes over F_{p^2} (argument "px"), list data against the prime-field rows ==
+  rows with mu_16 inside F_p compared with the prime-field sweep: 36, identical (L, W, degenerate): 36
+  rows over F_{p^2} with max|eta| = n exactly (no cancellation at all): 36

@@ -1,0 +1,48 @@
+=== Part 0: the depth-five budget ===
+log2 Wick                 = 3997.7526
+log2 (C(110,5)^2 105! n^105) = 3761.9307
+ALLOWED T5 (full Wick)    = 2^235.8219 = n^7.86073
+ALLOWED / n^7             = 2^25.8219
+(the residual after depths 0-4 is 0.933 of Wick; all verdicts below use the FULL Wick,
+ so every deficit reported is a lower bound on the true deficit)
+
+=== Part A: pair-max chain T5 <= (M+1) n^8 ===
+G103F in-tree Stepanov M=2^24     : U = 2^264.000, deficit 2^28.178
+4 n^(2/3) = 2^22                  : U = 2^262.000, deficit 2^26.178
+
+=== Part B: HBK transport T5 <= n^6 E2, E2 <= c n^(5/2) ===
+c = 1    : U = 2^255.000, deficit 2^19.178
+c = 16/3 : U = 2^257.415, deficit 2^21.593
+
+=== Part C: SzT iteration exponent 2k-2+2^(1-k) at k=5 (constant 1, no logs) ===
+U = n^8.0625 = 2^241.875, deficit 2^6.053
+
+=== Part D: bilinear ST chain  T5^4 <= K^6 n^24 E2^3 ===
+K=1, E2 = 1 n^(5/2): (bound)^(1/4) = 2^236.250, deficit 2^0.428
+K=1, E2 = 16/3 n^(5/2): (bound)^(1/4) = 2^238.061, deficit 2^2.239
+threshold (K=1): E2 <= 2^74.429 = n^2.48097
+threshold (K=3^(3/2), Lewko constant, no logs): E2 <= 2^69.674 = n^2.32248
+E2 = n^(32/13) (const 1), K=1: T5 bound 2^235.385, margin 2^0.437
+   ... the margin is consumed once K^(3/2) c^(3/4) > 2^0.437, e.g. K = 3^(3/2) alone costs 2^3.566
+S2 threshold (K=1): S2 <= 2^67.215 = n^2.24049; HBK-level S2 <= n*E2^(1/2) = 2^68.708 (n^2.25 scale)
+truth-level E2 = 3n^2 with K=3^(3/2): T5 bound 2^229.755, margin 2^6.067
+
+=== Part E: Zhi pointwise transfer specialised to mu_n ===
+transfer bound >= 2^104.000 vs trivial E2 <= n^3 = 2^90: vacuous by 2^14.000
+
+=== Part F: near-Sidon hybrid witnesses (G102 construction, small M) ===
+b=33554393, M=32: |S|=2^30.0000, pairCount<=2M=2^6, E2<=2^66.00 (=|S|^2*2^6), tau^3*tail<=2^77.32, J5>=2^239.356, excess over ALLOWED 2^3.534
+b=16777213, M=64: |S|=2^30.0000, pairCount<=2M=2^7, E2<=2^67.00 (=|S|^2*2^7), tau^3*tail<=2^79.32, J5>=2^240.356, excess over ALLOWED 2^4.534
+b=32749, M=32768: |S|=2^29.9992, pairCount<=2M=2^16, E2<=2^76.00 (=|S|^2*2^16), tau^3*tail<=2^97.32, J5>=2^249.349, excess over ALLOWED 2^13.528
+
+=== Part G: constant ceiling of the bilinear chain (main branch T5^4 <= C^3 n^24 T2^3) ===
+allowed C*T2 <= 2^74.429
+ceiling with T2 >= n^2 (always): C < 2^14.429   [Lean: C >= 2^15 always fails]
+ceiling with T2 = 3n^2-3n (true value at prize primes, heuristically): C < 2^12.844
+Lewko log-free main constant K=3 -> C=27: needs T2 < 2^69.674 = n^2.3225
+  [Lean: C >= 27 and T2 >= 2^70 fails]
+  T2 = n^2.5000: C must be < 2^-0.571
+  T2 = n^2.4444: C must be < 2^1.096
+  T2 = n^2.4615: C must be < 2^0.583
+dyadically logged Lewko transfer at production: a=84, b=114, C = 1728ab = 2^23.980 -> exceeds the absolute ceiling by 2^9.551
+all assertions passed

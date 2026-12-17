@@ -1,0 +1,62 @@
+S16 lane 12: power-sum (moment) identities for the Phi half-window table
+=========================================================================
+
+Identity (n even, mu_n the n-th roots of unity in a field where n is invertible, k >= 0):
+
+    sum_{t in mu_n} (1 - t)^(n k)  =  n * sum_{i=0}^{k} C(n k, n i)            (*)
+
+Proof: expand (1 - t)^(nk) = sum_j C(nk, j) (-t)^j and use sum_{t in mu_n} t^j = n if n | j,
+else 0; n even gives (-1)^(ni) = 1.  The right side is an integer that does not depend on the
+field.  With Phi(r) = (g^r - 1)^n, Phi(n - r) = Phi(r), Phi(n/2) = 2^n, Phi(0) = 0:
+
+    M1 := sum_{r=1}^{n/2} Phi(r)    =  n + 2^(n-1)
+    M2 := sum_{r=1}^{n/2} Phi(r)^2  =  n + n*C(2n, n)/2 + 2^(2n-1)             (mod p)
+
+This is the factorial-moment / "intersections of injective images" computation of
+arXiv 2611.26174 specialised to the blocks u -> (1 - t) u on mu_n; it is the only part of that
+toolkit that evaluates exactly at n = 2^30.  It does NOT decide injectivity: the power sums
+M_1..M_{n/2} determine the multiset of Phi values, but only M1 and M2 are computable here
+(C(nk, ni) mod p needs O(nk) work per term), and two moments do not separate a table with a
+collision from one without.  Here the two moments are used the other way round: as an
+independent arithmetic check of the tables of _out_s16_l12_phi_window.txt.
+
+Program: scripts/probes/s16_l12_phi_moments.c
+  build:  gcc -O2 -pthread -o phimom scripts/probes/s16_l12_phi_moments.c
+  run:    ./phimom K P G THREADS
+M*_table is summed from the recomputed table; M*_closed is the closed form above, with
+C(2n, n) mod p computed as a product over 1..n.
+
+Small-case validation (also checked against an independent Python computation, k = 1, 2, 3,
+for (n, p) = (8,17), (8,41), (16,97), (32,65537), (64,17318209)):
+  K=6  P=17318209  G=9133071   M1=8087828  M2=1423683  C(2n,n) mod p=10657428
+       M1_match=true M2_match=true
+  K=20 P=51108469604461341804533103198209 G=29764259699423872041002825428936
+       M1_match=true M2_match=true
+
+Production (K = 30, 4 threads)
+------------------------------
+[G139]  P = 365375409332725729550921208179070755196377235457
+  M1_table =154402179332349461851428206588022349399910173684
+  M1_closed=154402179332349461851428206588022349399910173684
+  M2_table =260607270545878010237526004185407911130901564918
+  M2_closed=260607270545878010237526004185407911130901564918
+  binom_2n_n_mod_p=301387524830662041869347088874447410428618940074
+  M1_match=true M2_match=true     wall 3m32s
+
+[P1]    P = 365375409332725729550921208179070755120141565953
+  M1_table =19559732419412632376957525193991056450568224958
+  M1_closed=19559732419412632376957525193991056450568224958
+  M2_table =323038768752260621599460773329911837509469561886
+  M2_closed=323038768752260621599460773329911837509469561886
+  binom_2n_n_mod_p=222631557088457904228765040910639482578623959756
+  M1_match=true M2_match=true     wall 3m38s
+
+[P2]    P = 730750818665451459101842416358141509841924915201
+  M1_table =422987670352051898644796759459863541571963848261
+  M1_closed=422987670352051898644796759459863541571963848261
+  M2_table =406833537128593375700211028879715426014559499966
+  M2_closed=406833537128593375700211028879715426014559499966
+  binom_2n_n_mod_p=58174560520199427107160599169238455960910841793
+  M1_match=true M2_match=true     wall 3m54s
+
+PASS: both moments of all three recomputed tables equal the field-independent closed forms.

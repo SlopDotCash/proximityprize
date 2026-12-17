@@ -1,0 +1,8 @@
+cubic-parent 1/2: one-cubic A=737772916 H=385814 safe=335968908 vs_current=9055 interpolation_alone_safe=335972418
+cubic-parent 1/4: one-cubic A=495670910 H=438832 safe=578070914 vs_current=15905 interpolation_alone_safe=578075352
+cubic-parent 1/8: one-cubic A=333050348 H=519559 safe=740691476 vs_current=6408 interpolation_alone_safe=740696086
+cubic-parent 1/16: one-cubic A=224416141 H=600297 safe=849325683 vs_current=4855 interpolation_alone_safe=849329990
+shaped 1/2: one-cubic A=737772916 H=385814 safe=335968908 vs_current=9055 interpolation_alone_safe=335972418
+shaped 1/4: one-cubic A=495678213 H=438834 safe=578063611 vs_current=8602 interpolation_alone_safe=578068055
+shaped 1/8: one-cubic A=333036785 H=519503 safe=740705039 vs_current=19971 interpolation_alone_safe=740709664
+shaped 1/16: one-cubic A=224399872 H=600081 safe=849341952 vs_current=21124 interpolation_alone_safe=849346304
