@@ -49,6 +49,20 @@ class RevertNavInertContentTests(unittest.TestCase):
         html = self._revert(f"<html><body>{sample}API</body></html>")
         self.assertEqual(html, f"<html><body>{sample}API</body></html>")
 
+    def test_real_nav_after_template_quoted_in_textarea_is_removed(self):
+        # RCDATA: the <template> inside the textarea is quoted text,
+        # so </textarea> ends the region and the nav after it is real.
+        sample = "<textarea><template></textarea>"
+        html = self._revert(f"<html><body>{sample}{REAL_NAV}API</body></html>")
+        self.assertEqual(html, f"<html><body>{sample}API</body></html>")
+
+    def test_real_nav_after_textarea_quoted_in_title_is_removed(self):
+        sample = "<title>About <textarea> elements</title>"
+        html = self._revert(
+            f"<html><head>{sample}</head><body>{REAL_NAV}API</body></html>")
+        self.assertEqual(
+            html, f"<html><head>{sample}</head><body>API</body></html>")
+
     def test_template_inside_real_nav_does_not_end_it_early(self):
         nav = ('<div id="arklib-global-nav"><template><div>sample</div>'
                '</template><div class="container">links</div></div>')
