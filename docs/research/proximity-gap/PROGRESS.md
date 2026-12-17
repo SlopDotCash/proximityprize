@@ -8,6 +8,14 @@ first list failure is 31 for budgets 1,367 through 4,959 at every
 positive width. The proof combines exact checks with written incidence
 and parity arguments. The maximum plane count is still open.
 
+**2026-12-17 · Half-rate list safety reaches 351,491,824 errors.**
+The [retained-coefficient bound](retained-boundary-list.md) adds 29,157
+safe errors over the high-site comparison on every injective grid at
+length $2^{30}$ over a prime field at least as large as the BLS scalar
+field, at every positive width. The written proof uses exact rank increments
+and 268 terminal cases. Lean verifies local estimates and the tabulated
+arithmetic. The full geometric argument remains written.
+
 **2026-12-17 · Total intersection dimension along a finite orbit.**
 [Invariant subspaces](pp26-torus.md) give a sharp algebraic proof
 of the dyadic ratio count, including intersection multiplicities.
