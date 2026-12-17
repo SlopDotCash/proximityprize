@@ -793,6 +793,27 @@ chosen column sets. Concentration in just one direction
 remains possible in the estimates, and an arbitrary set
 need not admit the required transformations.
 
+### 98. Keep the signs when lifting each column to all its representations
+
+If many maps send the columns into a small union, we can
+exchange the number of maps and the number of columns.
+The [comparison of different directions](paley-transverse-orbits.md)
+uses this to enlarge the set of positions tested against
+one template. At equal lengths above $p^{2/5+\epsilon}$
+the simultaneous spectral bound now needs only a polynomial
+number of transformations.
+
+Inside one direction, the [signed average](paley-orbit-energy.md#keeping-the-phases)
+retains the correlations of the two singular vectors.
+Near the square-root length a large norm forces a large
+output for a single character input. Applying the inequality
+again to this input and its full output forces a character
+on the row side too, even for arbitrary rows. The ratio
+of the two characters is in the large spectrum of the columns.
+For cosets in one subgroup these conditions are compatible
+with a single large shifted character sum. Proving cancellation
+in that sum requires more than the count of surviving twists.
+
 ## The remaining mathematical question
 
 Take $h$ fixed but as large as needed before choosing a tiny fixed exponent $\beta>0$. Put $m=\lceil p^\beta\rceil$. Can the exact fourth trace on **every** good $2m$-set from the selection theorem be bounded by $O(m^4p^{-\eta})$ for some $\eta>0$? A proof for arbitrarily small such $\beta$ would close the original problem. Counting short multiplicative relations controls the average over characters, and localized positivity controls small conditional distributions. Both allow the designated quadratic coefficient to stay large in the estimates proved so far. A successful extension must use a further property of the joint distribution of the actual field labels.

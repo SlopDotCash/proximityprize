@@ -434,6 +434,16 @@ These failures concern those particular degree tests. The
 uses actual degree in the quotient, and bounds excess at grade
 96 to handle two coefficient patterns. The [four-block test](four-observables.md)
 has a separate obstruction when the leading symbols are dependent.
+## 2026-12-14 · Many surviving character pairs can represent the same exception
+
+The [signed orbit inequality](paley-orbit-energy.md#how-many-twists-must-survive)
+forces many common twists when one character pair survives.
+For two cosets of the same subgroup, every character trivial
+on that subgroup preserves the test magnitude. At subgroup
+size $p^{1/2+o(1)}$ this already gives the required count.
+Also, for unequal lengths the [interval example](paley-orbit-energy.md#one-input-character-for-unequal-sizes)
+shows why large local row correlations alone need not give
+a large global Fourier coefficient with uniform normalization.
 
 ## 2026-12-14 · Two failures when counting derivatives and labels
 

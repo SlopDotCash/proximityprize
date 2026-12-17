@@ -2264,6 +2264,20 @@ checks 15,294 terminal comparisons and 220 combinations with a
 survivor. [Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaDerivativeProducts.lean)
 checks arithmetic from supplied geometric and rank inputs.
 
+**2026-12-14 · Paley norms from character tests on both sets.**
+At lengths $p^{1/2+o(1)}$, small enlargement by any
+polynomial number of maps in one direction on the column
+side alone lets us [reduce arbitrary weights to character pairs](paley-orbit-energy.md#reduction-to-tests-by-individual-characters).
+The signed bound also gives a local test at unequal lengths.
+For [two different directions](paley-transverse-orbits.md),
+counting the columns strengthens the simultaneous bound to
+$n^2M^3\ge p^{2+\epsilon}$, even with few maps. Lean checks
+[eight finite identities and inequalities](../../../ArkLib/Research/ProximityGap/Frontier/PaleyOrbitEnergy.lean).
+The reductions are written and the
+[numerical probe](../../../scripts/probes/probe_paley_orbit_energy.py)
+checks 2,304 examples. Uniform cancellation on aligned
+subgroup cosets and unrestricted discrepancy remain open.
+
 **2026-12-14 · Large Paley responses in different projective directions.**
 For an arbitrary row set of size $M\le\sqrt p$, the
 [two-direction bound](paley-direction-mixing.md) limits
