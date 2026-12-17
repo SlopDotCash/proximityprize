@@ -28,7 +28,8 @@ field, where Lewko's theorem itself does not apply.
 * `vinoCount_le_card_pow_mul` : dropping the equations of `D'` costs at most `q^{|D'|}`:
   `J_s^D(G) ≤ q^{|D'|} · J_s^{D ∪ D'}(G)` (Cauchy–Schwarz on the fibres of the extra power sums).
   In particular `rEnergy_le_card_pow_mul_vinoCount` : `E_s(G) ≤ q^{k-1} · J_{s,k}(G)`.
-  This is the only general transfer from a bound on the Vinogradov system to the linear energy.
+  Since `J_s^{D ∪ D'} ≤ J_s^D` in the other direction, a bound on the Vinogradov system reaches
+  the linear energy only through this inequality.
 * `lewko_exponent_never_beats_trivial` : for `k ≥ 2`, `ρ > 1/(k+1)` and a saving `η ≤ 1/4`,
   the exponent `k/2 - 1 - η` obtained by feeding `J_{s,k} ≤ |G|^{2s} q^{-k/2-η}` into the
   transfer is larger than `-ρ`, the exponent of the trivial
