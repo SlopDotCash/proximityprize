@@ -100,7 +100,22 @@ located them at `97, 193, 257` and found none at the tested primes `4,001`–`2�
 
 In every case the gcd of the minor norms is `2^a · p^2` with `p` the **unique** admitting prime
 `≡ 1 (mod 32)` — the admitting prime appears to the **second power**, and no other odd prime
-divides it. So a configuration admits at `p` exactly when `p` divides this defect norm, and at
+divides it.
+
+The second power is explained `[P]`. Since `p ≡ 1 (mod 32)`, `p` splits completely in
+`Z[ζ_32]`: `(p) = ∏_{a ∈ (Z/32)^×} P_a`, where `P_a` is the prime for the embedding
+`ζ_32 ↦ g^a` (`g` a chosen primitive root in `F_p`). A configuration admits for the generator
+`g^a` iff `P_a` divides every minor `δ_{ij}`. The inversion `x ↦ x^{-1}` is a Möbius map of
+`P^1`, so it carries three complete fibres of a degree-`m` map to three complete fibres of another
+— it preserves the pencil property (confirmed: the `p=97` witness stays a pencil under `t=-1`, and
+is broken by `t = 3,5,7,9,15`). Hence a configuration admitting for `g^a` also admits for
+`g^{-a}`, so **both** `P_a` and `P_{-a}` divide every `δ_{ij}`, giving `p^2 | N(δ_{ij})` and
+`p^2 | gcd`. It is *exactly* `p^2` (not higher) precisely because the power maps `t ≠ ±1` destroy
+the pencil `[C]`, so no third prime `P_{ta}` divides — the admitting embeddings are exactly the
+dihedral pair `{a, -a}`. Verified directly for the `p=97` witness: the configuration is a pencil
+at exactly the two embeddings `ζ ↦ 19^{13}` and `ζ ↦ 19^{19}`, and `19 ≡ -13 (mod 32)` — a single
+`{a,-a}` pair. (The "`2^a·`" factor is the ramified prime `2`, irrelevant to admission since
+`2 ≢ 1 (mod 32)`.) So a configuration admits at `p` exactly when `p` divides this defect norm, and at
 `n = 32` those norms are small (`≈ 2^{17}`–`2^{27}`) with a single odd prime factor. This is the
 concrete object a transfer argument to `P1` must control: a configuration would fail at `P1` only
 if its degree-`2^28-1` defect norm were divisible by `P1 ≈ 2^158`. Whether every such norm avoids
