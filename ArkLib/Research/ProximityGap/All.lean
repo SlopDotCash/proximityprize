@@ -2388,6 +2388,7 @@ import ArkLib.Research.ProximityGap.Frontier.StratifiedJetCount
 import ArkLib.Research.ProximityGap.Frontier.StratifiedListStep
 import ArkLib.Research.ProximityGap.Frontier.StratifiedPolarIncidence
 import ArkLib.Research.ProximityGap.Frontier.StratifiedSecondOrderProduction
+import ArkLib.Research.ProximityGap.Frontier.StrictWeightHeadMoments
 import ArkLib.Research.ProximityGap.Frontier.StructuredUncertaintySharpFloor
 import ArkLib.Research.ProximityGap.Frontier.SubexpMomentToConvergenceHub
 import ArkLib.Research.ProximityGap.Frontier.SubfieldQuarterListThreshold
@@ -2698,6 +2699,7 @@ import ArkLib.Research.ProximityGap.Frontier.WeightedBlsHalf
 import ArkLib.Research.ProximityGap.Frontier.WeightedBlsQuarter
 import ArkLib.Research.ProximityGap.Frontier.WeightedBlsSixteenth
 import ArkLib.Research.ProximityGap.Frontier.WeightedCappedList
+import ArkLib.Research.ProximityGap.Frontier.WeightedClippedMoment
 import ArkLib.Research.ProximityGap.Frontier.WeightedFiberPricing
 import ArkLib.Research.ProximityGap.Frontier.WeightedFibreJohnson
 import ArkLib.Research.ProximityGap.Frontier.WeightedHessianResultant

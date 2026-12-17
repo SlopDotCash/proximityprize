@@ -14,6 +14,14 @@ can give a common nonzero value, even with different coefficients
 in the two boxes. The proof assumes separated digits and negation
 at the half-period. It includes both halves and the case $i=0$.
 
+**2026-12-17 · Second-prime quarter-rate MCA is safe through 536,043,000 errors.**
+[Strict weights and height](strict-weight-head-moments.md) add 5,000,
+then [coupled quotient moments](coupled-quotient-moments.md) add 8,000.
+The largest bill is 2,147,398,114, leaving 85,534 labels in the budget.
+The written interval for the first failure is **[536,043,001, 553,648,128]**.
+Lean proves the local inequalities. The [operational Lean proof](received-line-integer-occupancy-reserve.md)
+ends 4,108,000 errors below the new written safety bound.
+
 **2026-12-17 · Eight integral identities recover two coefficients at any degree.**
 [Homogeneous rescaling](mca-eighth-integral-rows.md) removes the
 degree limit on the weighted order comparison for Q and R. Lean

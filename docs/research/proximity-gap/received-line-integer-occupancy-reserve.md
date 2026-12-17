@@ -217,8 +217,8 @@ remaining degree l', with weight cap W-(l-l')d and the original loss cap T(l).
 Replacing T(l) by T(l') without paying for removed contacts would be unjustified.
 The current certificate deliberately retains the uniform r=p-1 reserve.
 
-The written P2 safety endpoints [536,030,000](integer-head-occupancy.md) at quarter rate
+The written P2 safety endpoints [536,043,000](coupled-quotient-moments.md) at quarter rate
 and [314,030,000](mca-nef-alternative.md) at half rate remain
-stronger by 4,095,000 and 2,080,000 errors. The new results close part of the
+stronger by 4,108,000 and 2,080,000 errors. The new results close part of the
 formalization gap. Both exact prize cells remain open. Recent stronger BLS MCA results require the larger BLS
 field regime and do not supersede these P2 gains.
