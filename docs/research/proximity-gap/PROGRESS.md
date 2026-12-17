@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Eighth-rate MCA safety reaches 751,891,824 errors.**
+[Ordinary and weighted coefficient orders](mca-eighth-ordinary.md)
+raise the written first-failure floor to **751,891,825** on every
+injective length-$2^{30}$ grid at every positive width over primes
+at least the BLS scalar prime. At tolerance $2^{-128}$ this adds
+27,181 errors. The exact checks include all 183,828 singleton shapes
+and 56,377 local coefficient states. The exact threshold remains open.
+
 **2026-12-17 · A finite-dimensional proof of the signed comparison.**
 [Counting polynomial coefficients](mca-signed-dimension.md) gives the
 summed degree inequality by projecting onto marked Taylor coefficients.

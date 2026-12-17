@@ -138,6 +138,9 @@ give **12,819** additional safe errors, reaching **751,864,643**.
 verifies the mixed fourth- and fifth-power exclusions given the
 geometric inputs. Exact replays cover 183,828 and 801,151 shapes at
 eighth and sixteenth rates respectively. The geometric argument is written.
+At eighth rate, [ordinary and weighted coefficient orders](mca-eighth-ordinary.md)
+add **27,181** further errors and reach **751,891,824**. The new
+estimates cover 374 multiplicity partitions of the coefficient.
 
 At half rate [two signed comparisons in degree sixteen](mca-degree-sixteen.md)
 add 3,405 safe errors to partial restoration. The larger primary
