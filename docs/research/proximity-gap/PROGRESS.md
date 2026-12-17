@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · At eighth rate 752,041,824 errors are MCA safe.**
+[The early degree split](mca-eighth-split.md) gives 150,000 more
+safe errors on any injective length-$2^{30}$ grid in a prime field at
+least as large as the BLS scalar field, at every positive width and
+tolerance $2^{-128}$. The written first-failure floor is **752,041,825**.
+The arithmetic covers 21 uniform estimates, 17,316 signed comparisons
+or alternatives, and all 183,828 singleton shapes.
+
 **2026-12-17 · The smooth 32-site plane count is at most 1,367.**
 [The meeting-site argument](plane-eight-overlaps.md) and the
 [disjoint case](plane-eight-disjoint.md) exclude eight units of
