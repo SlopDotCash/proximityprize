@@ -1,5 +1,23 @@
 # Proximity Prize research progress
 
+
+**2026-12-17 · Target D05 (the coset dichotomy for the subspace-design minor on
+mu_n) is refuted.** [D05-coset-dichotomy-refuted](d05-coset-dichotomy-refuted.md)
+instantiates the in-tree over-budget list construction (all `(k+1)`-subsets of
+`mu_n` sharing `e_1`) exactly on `mu_n` and verifies end to end — building the
+received word and codewords and checking agreement — that the largest
+beyond-Johnson closed-ball list has non-coset agreement sets, robustly across a
+prime sweep to saturation (`n=16`: `L` stabilises at 35 >> 16, all 35 agreement
+sets non-coset, up to `p = 61441`; `n=32,64`: `L = 574, 504`, all non-coset).
+This refutes D05(ii) literally; the rectangle `n`-core (`RectNCore`) is nonempty
+for every such list yet does not imply coset agreement sets, so D05(ii)'s claimed
+equivalence is false; and the lists are `L >> n` and super-polynomial, beyond any
+single `n x n` GM-MDS / `n`-core shape, so D05(i) fails too. The regular-stage list
+question is not a coset dichotomy on a minor but the open bound on the `F_p`
+codeword list itself (`SubJohnsonListBound`'s `L`), which the `n`-core enumeration
+does not control. Probe `scripts/probes/regular_stage/d05_coset_dichotomy.py`
+(`--cases`, PASS).
+
 **2026-12-17 · Eleven more exact smooth budgets at length 32.**
 [Four projections, a dual configuration and parity](affine-direction-prices.md)
 lower the five-agreement plane bound from 642 to **631**. At dimension

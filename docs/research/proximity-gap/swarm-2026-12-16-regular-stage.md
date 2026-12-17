@@ -33,6 +33,25 @@ Evidence classes: [L] Lean, [P] written proof, [C] exact computation, [H] heuris
   is governed by counting n-core-nonempty configs with per-stage cost = corank, not
   `(2kj)^r`.
 
+- **[C/P] Target D05 REFUTED (this run, 2026-12-17).** The coset dichotomy for
+  the subspace-design minor on `mu_n`, proposed last run as the next step, is
+  false. Instantiating the in-tree over-budget list construction
+  (`list-volume-obstruction.md` Sec. 1: all `(k+1)`-subsets of `mu_n` with a fixed
+  `e_1`) exactly on `mu_n` and verifying end to end (actual received word +
+  codewords, agreement checked): the largest beyond-Johnson closed-ball list has
+  **non-coset** agreement sets, robustly across a prime sweep to saturation
+  (`n=16`: `L=35 >> 16`, all non-coset, up to `p=61441`; `n=32`: `L=574`; `n=64`:
+  `L=504`). Refutes D05(ii) literally. The rectangle `n`-core (`RectNCore`) is
+  nonempty for every such list yet does not imply coset agreement sets, so
+  D05(ii)'s "equivalently" is false (R2); the lists are `L >> n` and
+  super-polynomial, beyond any single `n x n` GM-MDS / `n`-core shape, so D05(i)
+  fails too (R3). Both horns fail. Note
+  [`d05-coset-dichotomy-refuted.md`](d05-coset-dichotomy-refuted.md); probe
+  [`scripts/probes/regular_stage/d05_coset_dichotomy.py`](../../../scripts/probes/regular_stage/d05_coset_dichotomy.py)
+  (`--cases` PASS). The real regular-stage quantity is the open `F_p` codeword-list
+  bound `SubJohnsonListBound`'s `L`; the `n`-core enumeration counts supports, not
+  that list.
+
 - **[open] Target D05** (most promising next step): the coset dichotomy for the
   Yuan-Zhu subspace-design minor `F` of an over-budget list on `mu_n` — either
   `sum_i min{r,ord} <= C D log_p n` (poly-log loss, feeds a list bound `n^{O(1)}`
