@@ -93,6 +93,9 @@ and `p` admits the configuration iff a prime above `p` divides every `δ_{ij}`, 
 | `p = 193` | `2^12 · 193^2` |
 | `p = 257` | `2^6 · 257^2` |
 
+(Three further `p = 97` triples give `2^3 · 97^2` each — seven witnesses computed in all, every one
+`2^a · p^2`.)
+
 A complementary sample (`sample_defect.py`, 150 random disjoint triples at `n = 32`): **every one
 has defect-norm gcd a pure power of 2** — odd part `1`, so a generic triple admits a three-fibre
 pencil at **no** odd prime. Pencil-admitting triples are therefore rare and special; the census
@@ -111,11 +114,14 @@ The second power is explained `[P]`. Since `p ≡ 1 (mod 32)`, `p` splits comple
 is broken by `t = 3,5,7,9,15`). Hence a configuration admitting for `g^a` also admits for
 `g^{-a}`, so **both** `P_a` and `P_{-a}` divide every `δ_{ij}`, giving `p^2 | N(δ_{ij})` and
 `p^2 | gcd`. It is *exactly* `p^2` (not higher) precisely because the power maps `t ≠ ±1` destroy
-the pencil `[C]`, so no third prime `P_{ta}` divides — the admitting embeddings are exactly the
-dihedral pair `{a, -a}`. Verified directly for the `p=97` witness: the configuration is a pencil
-at exactly the two embeddings `ζ ↦ 19^{13}` and `ζ ↦ 19^{19}`, and `19 ≡ -13 (mod 32)` — a single
-`{a,-a}` pair. (The "`2^a·`" factor is the ramified prime `2`, irrelevant to admission since
-`2 ≢ 1 (mod 32)`.) So a configuration admits at `p` exactly when `p` divides this defect norm, and at
+the pencil `[C]`, so no third prime `P_{ta}` above the *same* `p` divides — the admitting embeddings of a given
+prime are exactly the dihedral pair `{a, -a}`. Verified directly for the `p=97` witness: the
+configuration is a pencil at exactly the two embeddings `ζ ↦ 19^{13}` and `ζ ↦ 19^{19}`, and
+`19 ≡ -13 (mod 32)` — a single `{a,-a}` pair. This argument fixes the exponent of `p` at exactly
+`2` **[P]**; that the odd part involves only the *single* prime `p` (and not a second unrelated
+admitting prime `p'`) is an `[C]` observation over all seven witnesses, not proved here — ruling it
+out is the open structural question (`§Interpretation`). (The "`2^a·`" factor is the ramified prime
+`2`, irrelevant to admission since `2 ≢ 1 (mod 32)`.) So a configuration admits at `p` exactly when `p` divides this defect norm, and at
 `n = 32` those norms are small (`≈ 2^{17}`–`2^{27}`) with a single odd prime factor. This is the
 concrete object a transfer argument to `P1` must control: a configuration would fail at `P1` only
 if its degree-`2^28-1` defect norm were divisible by `P1 ≈ 2^158`. Whether every such norm avoids
