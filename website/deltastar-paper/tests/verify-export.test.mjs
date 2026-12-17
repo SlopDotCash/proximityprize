@@ -165,3 +165,16 @@ test("verify-export accepts branch blob links to an existing source", (t) => {
     assert.equal(result.status, 0, blobRef + result.stdout + result.stderr);
   }
 });
+
+test("verify-export rejects a directory as an exported asset or research source", (t) => {
+  // contained() only checked existence inside the base, so a directory
+  // (/_next/static, docs/) verified as a served asset / linked source file.
+  for (const options of [
+    { blobPath: "docs/plain.md", asset: "/_next/static" },
+    { blobPath: "docs" },
+  ]) {
+    const result = fixture(t, options);
+    assert.notEqual(result.status, 0, JSON.stringify(options) + result.stdout + result.stderr);
+    assert.match(result.stderr, /Missing (exported asset|research source)/);
+  }
+});
