@@ -585,6 +585,7 @@ import ArkLib.Extensions.ProofSystem.Whir.Spec.Interaction.Sumcheck
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.ChallengeBounds
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.Composition
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.HonestStates
+import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.ProtocolSoundness
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.RoundSoundness
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.SumcheckSoundness
 import ArkLib.Extensions.ProofSystem.Whir.Spec.Legacy.VerifierCorrectness

@@ -16,8 +16,8 @@ public import ArkLib.Extensions.ProofSystem.Whir.Spec.Shared.Soundness
 
 The fold and final rounds reduce to local bounds on challenge probabilities and to
 specifications of the two verifiers. The reduction proofs take these as explicit hypotheses.
-The error schedule covers the sumcheck rounds as well. A sumcheck proof and a composition
-proof for the entire protocol remain open.
+The error schedule covers the sumcheck rounds as well. The complete composition
+proof in `Legacy.ProtocolSoundness` discharges these local hypotheses.
 -/
 
 @[expose]

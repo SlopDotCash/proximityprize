@@ -214,13 +214,20 @@ extension ports use the canonical dependencies and add no admissions.
   contributes at most `degZ + degX` roots of a nonzero difference polynomial.
   The [shift proof](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Interaction/Shift.lean)
   uses uniqueness outside the collision event and a polynomial root bound.
-  The [legacy results](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Legacy/ChallengeBounds.lean)
-  transport the shift estimate and discharge the final query. The interaction
-  theorem covers the Choreo script, with the legacy protocol treated separately.
+  The [legacy proof](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Legacy/ProtocolSoundness.lean)
+  establishes `reductionFinalFull_rbrSoundness` for the oracle reduction under
+  the domain, list-decoding, MCA and rate hypotheses stated there. Its
+  [Sum-check proof](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Legacy/SumcheckSoundness.lean)
+  fixes the received word and original WHIR statement through all challenges.
+  The [fold and final checks](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Legacy/ChallengeBounds.lean)
+  then use the same distance conditions as the interaction proof. Guarded
+  composition preserves the error assigned to each challenge in `fullError`.
 
 Replay the [interaction](../../ArkLib/Tests/ProofSystem/Whir/Interaction.lean),
 [collision](../../ArkLib/Tests/ProofSystem/Whir/SpecCollision.lean),
-[legacy](../../ArkLib/Tests/ProofSystem/Whir/LegacyVerifiers.lean) and mask
+[legacy verifier](../../ArkLib/Tests/ProofSystem/Whir/LegacyVerifiers.lean),
+[partial Sum-check](../../ArkLib/Tests/ProofSystem/Whir/LegacySumcheck.lean),
+[full schedule](../../ArkLib/Tests/ProofSystem/Whir/LegacyProtocol.lean) and mask
 clients with `./scripts/lake-locked.sh test`. Their axiom checks complement
 the isolated elaboration of the changed files.
 
