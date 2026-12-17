@@ -4714,6 +4714,8 @@ import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedMcaIncidence
 import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedMcaProduction
 import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedMcaStage
 import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedMcaTests
+import ArkLib.Research.ProximityGap.Frontier._S16L28PencilLemma
+import ArkLib.Research.ProximityGap.Frontier._S16L28RealStructure
 import ArkLib.Research.ProximityGap.Frontier._S2NonSymTower
 import ArkLib.Research.ProximityGap.Frontier._S2PuncturedJohnsonDischarge
 import ArkLib.Research.ProximityGap.Frontier._SAC01SignedPunctureSupportNoGo
