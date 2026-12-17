@@ -136,6 +136,20 @@ def module_components(name):
     return parts
 
 
+def module_file(name, suffix):
+    """Relative source or artifact path for module `name` with `suffix` appended.
+
+    Appending, not `Path.with_suffix`: a quoted component may itself
+    contain a dot (`MathCollab.«Foo.Bar»` is the module in
+    `MathCollab/Foo.Bar.lean`, the convention `scripts/module_times.py`
+    documents), and `with_suffix(".lean")` replaced that dot's tail,
+    mapping the import to `MathCollab/Foo.lean` -- a different module's
+    source, compiled and counted as this one.
+    """
+    parts = module_components(name)
+    return Path(*parts[:-1], parts[-1] + suffix)
+
+
 def run(*args, **kwargs):
     return subprocess.run(args, check=True, cwd=ROOT, text=True, **kwargs)
 
@@ -161,12 +175,14 @@ def main():
         def compile_module(name):
             if name in compiled:
                 return
-            relative = Path(*module_components(name))
-            src = source / relative.with_suffix(".lean")
+            src = source / module_file(name, ".lean")
             for dep in mathcollab_imports(src.read_text()):
                 compile_module(dep)
-            artifact = output / relative.with_suffix(".olean")
-            artifact.parent.mkdir(exist_ok=True)
+            artifact = output / module_file(name, ".olean")
+            # parents=True: a nested module (`MathCollab.A.B`) is compiled
+            # before any shallower one creates `output/MathCollab/A`, so a
+            # plain mkdir raised FileNotFoundError on its artifact path.
+            artifact.parent.mkdir(parents=True, exist_ok=True)
             run(lean, "-R", source, "-o", artifact, src, env=env, stdout=subprocess.DEVNULL)
             compiled.add(name)
 
