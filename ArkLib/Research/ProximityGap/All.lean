@@ -762,6 +762,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaFiberReplacement
 import ArkLib.Research.ProximityGap.Frontier.McaFiberValues
 import ArkLib.Research.ProximityGap.Frontier.McaFreeIntercept
 import ArkLib.Research.ProximityGap.Frontier.McaHalfTurn
+import ArkLib.Research.ProximityGap.Frontier.McaHoleThreshold
 import ArkLib.Research.ProximityGap.Frontier.McaJetEntropy
 import ArkLib.Research.ProximityGap.Frontier.McaJetTangent
 import ArkLib.Research.ProximityGap.Frontier.McaJointMoments
