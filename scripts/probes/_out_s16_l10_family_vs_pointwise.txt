@@ -1,0 +1,217 @@
+# s16_l10 family vs pointwise probe
+
+== n=16 beta=3 p=4129 (log_n p=3.003)
+[1] M0=11.140  M0/sqrt(n ln p)=0.9652  trivial n=16
+[2] best moment certificate depth r*=60 cert=11.401 cert/M0=1.0234 ln p=8.33
+    r= 1 cert=  256.531 cert/n=16.0332 W_r=0.9964
+    r= 2 cert=   41.293 cert/n= 2.5808 W_r=0.9171
+    r= 3 cert=   24.018 cert/n= 1.5012 W_r=0.757
+    r= 4 cert=   18.809 cert/n= 1.1755 W_r=0.5514
+    r= 6 cert=   15.126 cert/n= 0.9454 W_r=0.1992
+    r= 8 cert=   13.745 cert/n= 0.8591 W_r=0.04517
+    r=12 cert=   12.641 cert/n= 0.7901 W_r=0.0007541
+    r=16 cert=   12.192 cert/n= 0.7620 W_r=3.89e-06
+    r=24 cert=   11.808 cert/n= 0.7380 W_r=7.48e-12
+    r=32 cert=   11.634 cert/n= 0.7271 W_r=1.022e-18
+    r=48 cert=   11.467 cert/n= 0.7167 W_r=6.913e-35
+    r=60 cert=   11.401 cert/n= 0.7125 W_r=1.334e-48
+[3] E_b R^2/n=1.3540  max R=11.140 maxR/sqrt(n ln p)=0.9652  maxR/M0=1.0000
+    #{b: R(b)>=l sqrt n} : l=2:202 l=3:0 l=4:0 l=5:0 l=6:0
+    #{b:|eta|>=l sqrt n} : l=2:176 l=3:0 l=4:0 l=5:0 l=6:0
+[4] max_(a,b!=0)|S_ab|=11.381  /sqrt(n ln(np))=0.8541  (eta-wall /sqrt(n ln(np))=0.8360)
+[5] b=1: (1/n)sum_a|S|^4=292.942383  sum_c|T_c|^2=292.942383  diff=5.68e-14
+[5] b=2: (1/n)sum_a|S|^4=697.749387  sum_c|T_c|^2=697.749387  diff=4.55e-13
+[5] b=3: (1/n)sum_a|S|^4=422.182354  sum_c|T_c|^2=422.182354  diff=5.68e-14
+[5] b=5: (1/n)sum_a|S|^4=1214.488615  sum_c|T_c|^2=1214.488615  diff=2.27e-13
+[5] b=7: (1/n)sum_a|S|^4=929.374690  sum_c|T_c|^2=929.374690  diff=5.68e-13
+[5] max_c,b(sampled)|T_c(b)|=14.710  /sqrt(n ln p)=1.2745
+
+== n=16 beta=4 p=65617 (log_n p=4.000)
+[1] M0=13.295  M0/sqrt(n ln p)=0.9980  trivial n=16
+[2] best moment certificate depth r*=60 cert=13.613 cert/M0=1.0239 ln p=11.09
+    r= 1 cert= 1024.508 cert/n=64.0317 W_r=0.9998
+    r= 2 cert=   82.877 cert/n= 5.1798 W_r=0.9362
+    r= 3 cert=   38.587 cert/n= 2.4117 W_r=0.8188
+    r= 4 cert=   27.214 cert/n= 1.7008 W_r=0.6662
+    r= 6 cert=   19.958 cert/n= 1.2473 W_r=0.3489
+    r= 8 cert=   17.468 cert/n= 1.0918 W_r=0.1316
+    r=12 cert=   15.587 cert/n= 0.9742 W_r=0.007245
+    r=16 cert=   14.843 cert/n= 0.9277 W_r=0.0001326
+    r=24 cert=   14.214 cert/n= 0.8884 W_r=3.451e-09
+    r=32 cert=   13.942 cert/n= 0.8714 W_r=6.886e-15
+    r=48 cert=   13.701 cert/n= 0.8563 W_r=1.147e-28
+    r=60 cert=   13.613 cert/n= 0.8508 W_r=1.464e-40
+[3] E_b R^2/n=1.3508  max R=13.295 maxR/sqrt(n ln p)=0.9980  maxR/M0=1.0000
+    #{b: R(b)>=l sqrt n} : l=2:3172 l=3:82 l=4:0 l=5:0 l=6:0
+    #{b:|eta|>=l sqrt n} : l=2:2832 l=3:80 l=4:0 l=5:0 l=6:0
+[4] max_(a,b!=0)|S_ab|=13.589  /sqrt(n ln(np))=0.9124  (eta-wall /sqrt(n ln(np))=0.8926)
+[5] b=1: (1/n)sum_a|S|^4=428.665279  sum_c|T_c|^2=428.665279  diff=1.14e-13
+[5] b=2: (1/n)sum_a|S|^4=408.876695  sum_c|T_c|^2=408.876695  diff=0.00e+00
+[5] b=3: (1/n)sum_a|S|^4=839.957108  sum_c|T_c|^2=839.957108  diff=2.27e-13
+[5] b=5: (1/n)sum_a|S|^4=409.022661  sum_c|T_c|^2=409.022661  diff=5.68e-14
+[5] b=7: (1/n)sum_a|S|^4=473.659805  sum_c|T_c|^2=473.659805  diff=5.68e-14
+[5] max_c,b(sampled)|T_c(b)|=13.388  /sqrt(n ln p)=1.0050
+
+== n=16 beta=5 p=1048609 (log_n p=5.000)
+[1] M0=14.512  M0/sqrt(n ln p)=0.9744  trivial n=16
+[2] best moment certificate depth r*=60 cert=14.936 cert/M0=1.0292 ln p=13.86
+    r= 1 cert= 4096.033 cert/n=256.0021 W_r=1
+    r= 2 cert=  165.759 cert/n=10.3599 W_r=0.9374
+    r= 3 cert=   61.289 cert/n= 3.8305 W_r=0.8227
+    r= 4 cert=   38.544 cert/n= 2.4090 W_r=0.6751
+    r= 6 cert=   25.270 cert/n= 1.5794 W_r=0.3708
+    r= 8 cert=   20.988 cert/n= 1.3117 W_r=0.1553
+    r=12 cert=   17.894 cert/n= 1.1184 W_r=0.01244
+    r=16 cert=   16.736 cert/n= 1.0460 W_r=0.0003866
+    r=24 cert=   15.809 cert/n= 0.9880 W_r=3.554e-08
+    r=32 cert=   15.418 cert/n= 0.9636 W_r=2.694e-13
+    r=48 cert=   15.066 cert/n= 0.9416 W_r=6.542e-26
+    r=60 cert=   14.936 cert/n= 0.9335 W_r=6.248e-37
+[3] E_b R^2/n=1.3511  max R=14.512 maxR/sqrt(n ln p)=0.9744  maxR/M0=1.0000
+    #{b: R(b)>=l sqrt n} : l=2:50784 l=3:1562 l=4:0 l=5:0 l=6:0
+    #{b:|eta|>=l sqrt n} : l=2:45136 l=3:1536 l=4:0 l=5:0 l=6:0
+[4] max_(a,b!=0)|S_ab|=15.098  /sqrt(n ln(np))=0.9254  (eta-wall /sqrt(n ln(np))=0.8895)
+[5] b=1: (1/n)sum_a|S|^4=325.584510  sum_c|T_c|^2=325.584510  diff=2.27e-13
+[5] b=2: (1/n)sum_a|S|^4=460.575354  sum_c|T_c|^2=460.575354  diff=5.68e-14
+[5] b=3: (1/n)sum_a|S|^4=330.267659  sum_c|T_c|^2=330.267659  diff=1.14e-13
+[5] b=5: (1/n)sum_a|S|^4=505.099777  sum_c|T_c|^2=505.099777  diff=1.71e-13
+[5] b=7: (1/n)sum_a|S|^4=411.415685  sum_c|T_c|^2=411.415685  diff=1.14e-13
+[5] max_c,b(sampled)|T_c(b)|=13.957  /sqrt(n ln p)=0.9371
+
+== n=32 beta=3 p=32801 (log_n p=3.000)
+[1] M0=16.965  M0/sqrt(n ln p)=0.9300  trivial n=32
+[2] best moment certificate depth r*=60 cert=17.511 cert/M0=1.0322 ln p=10.40
+    r= 1 cert= 1024.016 cert/n=32.0005 W_r=0.9991
+    r= 2 cert=   99.131 cert/n= 3.0978 W_r=0.9584
+    r= 3 cert=   48.882 cert/n= 1.5276 W_r=0.8462
+    r= 4 cert=   35.350 cert/n= 1.1047 W_r=0.6752
+    r= 6 cert=   26.369 cert/n= 0.8240 W_r=0.3087
+    r= 8 cert=   23.134 cert/n= 0.7229 W_r=0.09205
+    r=12 cert=   20.561 cert/n= 0.6425 W_r=0.002725
+    r=16 cert=   19.485 cert/n= 0.6089 W_r=2.448e-05
+    r=24 cert=   18.524 cert/n= 0.5789 W_r=1.366e-10
+    r=32 cert=   18.082 cert/n= 0.5651 W_r=5.403e-17
+    r=48 cert=   17.667 cert/n= 0.5521 W_r=3.249e-32
+    r=60 cert=   17.511 cert/n= 0.5472 W_r=3.375e-45
+[3] E_b R^2/n=1.4017  max R=17.578 maxR/sqrt(n ln p)=0.9636  maxR/M0=1.0361
+    #{b: R(b)>=l sqrt n} : l=2:1754 l=3:22 l=4:0 l=5:0 l=6:0
+    #{b:|eta|>=l sqrt n} : l=2:1440 l=3:0 l=4:0 l=5:0 l=6:0
+[4] max_(a,b!=0)|S_ab|=19.956  /sqrt(n ln(np))=0.9475  (eta-wall /sqrt(n ln(np))=0.8054)
+[5] b=1: (1/n)sum_a|S|^4=1528.687689  sum_c|T_c|^2=1528.687689  diff=2.27e-13
+[5] b=2: (1/n)sum_a|S|^4=1714.864860  sum_c|T_c|^2=1714.864860  diff=0.00e+00
+[5] b=3: (1/n)sum_a|S|^4=2506.149133  sum_c|T_c|^2=2506.149133  diff=4.55e-13
+[5] b=5: (1/n)sum_a|S|^4=2651.651086  sum_c|T_c|^2=2651.651086  diff=0.00e+00
+[5] b=7: (1/n)sum_a|S|^4=1879.323806  sum_c|T_c|^2=1879.323806  diff=2.27e-13
+[5] max_c,b(sampled)|T_c(b)|=18.007  /sqrt(n ln p)=0.9871
+
+== n=32 beta=4 p=1048609 (log_n p=4.000)
+[1] M0=22.983  M0/sqrt(n ln p)=1.0912  trivial n=32
+[2] best moment certificate depth r*=60 cert=23.658 cert/M0=1.0293 ln p=13.86
+    r= 1 cert= 5792.622 cert/n=181.0194 W_r=1
+    r= 2 cert=  236.333 cert/n= 7.3854 W_r=0.9684
+    r= 3 cert=   88.093 cert/n= 2.7529 W_r=0.9068
+    r= 4 cert=   55.866 cert/n= 1.7458 W_r=0.8218
+    r= 6 cert=   37.265 cert/n= 1.1645 W_r=0.6127
+    r= 8 cert=   31.458 cert/n= 0.9830 W_r=0.3935
+    r=12 cert=   27.461 cert/n= 0.8581 W_r=0.08843
+    r=16 cert=   26.005 cert/n= 0.8127 W_r=0.007869
+    r=24 cert=   24.812 cert/n= 0.7754 W_r=5.284e-06
+    r=32 cert=   24.297 cert/n= 0.7593 W_r=2.754e-10
+    r=48 cert=   23.833 cert/n= 0.7448 W_r=3.075e-21
+    r=60 cert=   23.658 cert/n= 0.7393 W_r=5.059e-31
+[3] E_b R^2/n=1.4010  max R=23.160 maxR/sqrt(n ln p)=1.0996  maxR/M0=1.0077
+    #{b: R(b)>=l sqrt n} : l=2:56452 l=3:2592 l=4:32 l=5:0 l=6:0
+    #{b:|eta|>=l sqrt n} : l=2:48000 l=3:2368 l=4:32 l=5:0 l=6:0
+[4] max_(a,b!=0)|S_ab|=22.983  /sqrt(n ln(np))=0.9760  (eta-wall /sqrt(n ln(np))=0.9760)
+[5] b=1: (1/n)sum_a|S|^4=1880.641678  sum_c|T_c|^2=1880.641678  diff=2.27e-13
+[5] b=2: (1/n)sum_a|S|^4=2053.548275  sum_c|T_c|^2=2053.548275  diff=4.55e-13
+[5] b=3: (1/n)sum_a|S|^4=2244.511266  sum_c|T_c|^2=2244.511266  diff=0.00e+00
+[5] b=5: (1/n)sum_a|S|^4=3230.653285  sum_c|T_c|^2=3230.653285  diff=9.09e-13
+[5] b=7: (1/n)sum_a|S|^4=2539.761132  sum_c|T_c|^2=2539.761132  diff=0.00e+00
+[5] max_c,b(sampled)|T_c(b)|=24.953  /sqrt(n ln p)=1.1847
+
+== n=32 beta=5 p=33554593 (log_n p=5.000)
+[1] M0=25.588  M0/sqrt(n ln p)=1.0866  trivial n=32
+[2] best moment certificate depth r*=60 cert=26.361 cert/M0=1.0302 ln p=17.33
+    r= 1 cert=32768.063 cert/n=1024.0020 W_r=1
+    r= 2 cert=  562.141 cert/n=17.5669 W_r=0.9687
+    r= 3 cert=  157.022 cert/n= 4.9069 W_r=0.9088
+    r= 4 cert=   86.201 cert/n= 2.6938 W_r=0.8252
+    r= 6 cert=   49.756 cert/n= 1.5549 W_r=0.6147
+    r= 8 cert=   39.081 cert/n= 1.2213 W_r=0.396
+    r=12 cert=   31.927 cert/n= 0.9977 W_r=0.1029
+    r=16 cert=   29.512 cert/n= 0.9223 W_r=0.01409
+    r=24 cert=   27.799 cert/n= 0.8687 W_r=3.866e-05
+    r=32 cert=   27.145 cert/n= 0.8483 W_r=1.035e-08
+    r=48 cert=   26.573 cert/n= 0.8304 W_r=3.315e-18
+    r=60 cert=   26.361 cert/n= 0.8238 W_r=6.861e-27
+[3] E_b R^2/n=1.4008  max R=26.240 maxR/sqrt(n ln p)=1.1143  maxR/M0=1.0255
+    #{b: R(b)>=l sqrt n} : l=2:1775278 l=3:75978 l=4:572 l=5:0 l=6:0
+    #{b:|eta|>=l sqrt n} : l=2:1497920 l=3:67936 l=4:544 l=5:0 l=6:0
+
+== n=64 beta=3 p=262337 (log_n p=3.000)
+[1] M0=26.728  M0/sqrt(n ln p)=0.9458  trivial n=64
+[2] best moment certificate depth r*=60 cert=27.673 cert/M0=1.0354 ln p=12.48
+    r= 1 cert= 4097.008 cert/n=64.0157 W_r=0.9998
+    r= 2 cert=  237.028 cert/n= 3.7036 W_r=0.9792
+    r= 3 cert=   99.173 cert/n= 1.5496 W_r=0.9223
+    r= 4 cert=   66.329 cert/n= 1.0364 W_r=0.8107
+    r= 6 cert=   45.978 cert/n= 0.7184 W_r=0.4763
+    r= 8 cert=   38.980 cert/n= 0.6091 W_r=0.1898
+    r=12 cert=   33.546 cert/n= 0.5242 W_r=0.01053
+    r=16 cert=   31.324 cert/n= 0.4894 W_r=0.0001851
+    r=24 cert=   29.424 cert/n= 0.4598 W_r=4.51e-09
+    r=32 cert=   28.617 cert/n= 0.4471 W_r=9.062e-15
+    r=48 cert=   27.923 cert/n= 0.4363 W_r=1.756e-28
+    r=60 cert=   27.673 cert/n= 0.4324 W_r=2.594e-40
+[3] E_b R^2/n=1.4377  max R=28.079 maxR/sqrt(n ln p)=0.9937  maxR/M0=1.0506
+    #{b: R(b)>=l sqrt n} : l=2:14902 l=3:764 l=4:0 l=5:0 l=6:0
+    #{b:|eta|>=l sqrt n} : l=2:12288 l=3:704 l=4:0 l=5:0 l=6:0
+[4] max_(a,b!=0)|S_ab|=33.841  /sqrt(n ln(np))=1.0371  (eta-wall /sqrt(n ln(np))=0.8191)
+[5] b=1: (1/n)sum_a|S|^4=9037.781518  sum_c|T_c|^2=9037.781518  diff=1.82e-12
+[5] b=2: (1/n)sum_a|S|^4=6801.000239  sum_c|T_c|^2=6801.000239  diff=2.73e-12
+[5] b=3: (1/n)sum_a|S|^4=7111.918229  sum_c|T_c|^2=7111.918229  diff=0.00e+00
+[5] b=5: (1/n)sum_a|S|^4=7365.257879  sum_c|T_c|^2=7365.257879  diff=5.46e-12
+[5] b=7: (1/n)sum_a|S|^4=12469.098768  sum_c|T_c|^2=12469.098768  diff=5.46e-12
+[5] max_c,b(sampled)|T_c(b)|=35.433  /sqrt(n ln p)=1.2539
+
+== n=64 beta=4 p=16777601 (log_n p=4.000)
+[1] M0=38.529  M0/sqrt(n ln p)=1.1808  trivial n=64
+[2] best moment certificate depth r*=60 cert=39.888 cert/M0=1.0353 ln p=16.64
+    r= 1 cert=32768.313 cert/n=512.0049 W_r=1
+    r= 2 cert=  671.172 cert/n=10.4871 W_r=0.9843
+    r= 3 cert=  199.399 cert/n= 3.1156 W_r=0.9527
+    r= 4 cert=  113.129 cert/n= 1.7676 W_r=0.9077
+    r= 6 cert=   67.895 cert/n= 1.0609 W_r=0.8006
+    r= 8 cert=   54.892 cert/n= 0.8577 W_r=0.7097
+    r=12 cert=   46.829 cert/n= 0.7317 W_r=0.4937
+    r=16 cert=   44.194 cert/n= 0.6905 W_r=0.1757
+    r=24 cert=   42.076 cert/n= 0.6574 W_r=0.002013
+    r=32 cert=   41.131 cert/n= 0.6427 W_r=1.715e-06
+    r=48 cert=   40.236 cert/n= 0.6287 W_r=4.662e-15
+    r=60 cert=   39.888 cert/n= 0.6232 W_r=4.588e-23
+[3] E_b R^2/n=1.4376  max R=39.217 maxR/sqrt(n ln p)=1.2019  maxR/M0=1.0179
+    #{b: R(b)>=l sqrt n} : l=2:926926 l=3:47776 l=4:658 l=5:0 l=6:0
+    #{b:|eta|>=l sqrt n} : l=2:748480 l=3:41024 l=4:576 l=5:0 l=6:0
+
+[6] function-field bookkeeping: mu_{2^k} subset F_{q^e}, e=ord_{2^k}(q), beta=log Q/log N
+  N=2^7: small q (q,e,beta)=(3,32,7.25), (5,32,10.6), (7,16,6.42), (17,8,4.67), (257,1,1.14)
+          min beta over primes q<2e4 with e>=2: q=127 e=2 beta=1.997
+  N=2^10: small q (q,e,beta)=(3,256,40.6), (5,256,59.4), (7,128,35.9), (17,64,26.2), (257,4,3.2)
+          min beta over primes q<2e4 with e>=2: q=3583 e=2 beta=2.361
+  N=2^20: small q (q,e,beta)=(3,262144,2.08e+04), (5,262144,3.04e+04), (7,131072,1.84e+04), (17,65536,1.34e+04), (257,4096,1.64e+03)
+          min beta over primes q<2e4 with e>=2: q=8191 e=128 beta=83.199
+  N=2^30: small q (q,e,beta)=(3,268435456,1.42e+07), (5,268435456,2.08e+07), (7,134217728,1.26e+07), (17,67108864,9.14e+06), (257,4194304,1.12e+06)
+          min beta over primes q<2e4 with e>=2: q=8191 e=131072 beta=56797.097
+
+[7] function-field instances (mu_{2^k} in F_{q^e}):
+  q=3 N=2^4 e=4 Q=81 beta=1.585 max|eta|=7.000 /sqrt(N ln Q)=0.8348
+  q=3 N=2^5 e=8 Q=6561 beta=2.536 max|eta|=23.000 /sqrt(N ln Q)=1.3715
+  q=3 N=2^6 e=16 Q=43046721 beta=4.227 max|eta|=55.000 /sqrt(N ln Q)=1.6398
+  q=5 N=2^5 e=8 Q=390625 beta=3.715 max|eta|=27.000 /sqrt(N ln Q)=1.3302
+  q=7 N=2^5 e=4 Q=2401 beta=2.246 max|eta|=20.296 /sqrt(N ln Q)=1.2860
+  q=7 N=2^6 e=8 Q=5764801 beta=3.743 max|eta|=52.296 /sqrt(N ln Q)=1.6568
+  q=17 N=2^6 e=4 Q=83521 beta=2.725 max|eta|=47.000 /sqrt(N ln Q)=1.7452
+  q=31 N=2^6 e=2 Q=961 beta=1.651 max|eta|=15.821 /sqrt(N ln Q)=0.7546
+  q=31 N=2^7 e=4 Q=923521 beta=2.831 max|eta|=77.065 /sqrt(N ln Q)=1.8379
+  q=127 N=2^8 e=2 Q=16129 beta=1.747 max|eta|=35.657 /sqrt(N ln Q)=0.7160

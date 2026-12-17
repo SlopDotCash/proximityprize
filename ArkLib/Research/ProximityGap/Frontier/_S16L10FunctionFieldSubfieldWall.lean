@@ -49,6 +49,17 @@ three exact facts used in the lane-10 report
    with the trivial bound; a moment route must reach depth `r ≳ log p` with Wick constants,
    which is the repo's DC-energy wall.
 
+5. **Partial-subfield lower bound (`kerTr_sum_eta_re_ge`, `exists_ne_zero_period_re_ge`).**
+   For any finite `G ⊆ L`: `Re ∑_{b ∈ ker Tr_{L/K}} η_b(G) ≥ |ker Tr| · |G ∩ K|`, hence some
+   `b ≠ 0` has `Re η_b(G) ≥ (|S|·|G∩K| − |G|)/(|S| − 1)`, `S = ker Tr_{L/K}`. For `G = μ_N`,
+   `N = 2^k`, `q` odd and `e = ord_N(q) ≥ 4`, the index-2 subfield `𝔽_{q^{e/2}}` contains
+   `μ_{N/2}` (2-adic valuation count), so `max_{b≠0} |η_b(μ_N)| ≥ (N/2)(|S|−2)/(|S|−1)`: the
+   function-field analogue of the square-root wall is **false** for every fixed odd `q` and every
+   `N = 2^k ∤ q² − 1` (probe: `scripts/probes/s16_l10_family_vs_pointwise.py`, section [7]:
+   `q = 3, N = 64, Q = 3^16`: `max |η| = 55 ≥ 32`). The prime field has no proper subfield, so
+   this refutes the *analogue*, not the production statement; it shows any proof of the
+   production statement must use primality of the field.
+
 All statements are unconditional and axiom-clean.
 -/
 
@@ -129,6 +140,141 @@ theorem salem_constant_ge_of_subfield [FiniteDimensional K L] [Fintype K] [Decid
 
 end TraceReduction
 
+section PartialSubfield
+
+/-! ### A subgroup that meets a proper subfield has a large period
+
+For `L/K` and `S = ker Tr_{L/K}`, summing the period `η_b(G) = ∑_{x∈G} ψ(Tr(b x))` over `b ∈ S`
+gives, for each `x`, a character sum over the additive group `S`, which is `0` or `|S|`; it is
+`|S|` whenever `x ∈ K`. Hence `Re ∑_{b∈S} η_b(G) ≥ |S| · |G ∩ K|`, and some nonzero `b ∈ S` has
+`Re η_b(G) ≥ (|S|·|G∩K| − |G|)/(|S| − 1)`. For `G = μ_N` with `N = 2^k`, `q` odd fixed and
+`ord_N(q) = e ≥ 4`, one has `μ_N ∩ 𝔽_{q^{e/2}} = μ_{N/2}`, so the function-field analogue of the
+square-root wall fails by a factor `≥ √N` (`max_b |η_b| ≥ (N/2)(|S|−2)/(|S|−1)`). -/
+
+variable {K L : Type*} [Field K] [Field L] [Algebra K L] [Fintype L] [DecidableEq K]
+
+/-- The additive subgroup `ker Tr_{L/K}`, as a finset. -/
+noncomputable def kerTr (K L : Type*) [Field K] [Field L] [Algebra K L] [Fintype L]
+    [DecidableEq K] : Finset L :=
+  univ.filter (fun b => Algebra.trace K L b = 0)
+
+theorem mem_kerTr {b : L} : b ∈ kerTr K L ↔ Algebra.trace K L b = 0 := by
+  simp [kerTr]
+
+/-- Translation invariance: `s = ψ(Tr(b₀ x)) · s` for `b₀ ∈ ker Tr`. -/
+theorem kerTr_sum_translate (ψ : AddChar K ℂ) (x b0 : L) (hb0 : b0 ∈ kerTr K L) :
+    (∑ b ∈ kerTr K L, ψ (Algebra.trace K L (b * x)))
+      = ψ (Algebra.trace K L (b0 * x)) * ∑ b ∈ kerTr K L, ψ (Algebra.trace K L (b * x)) := by
+  rw [Finset.mul_sum]
+  have hb0' := (mem_kerTr (K := K)).mp hb0
+  refine Finset.sum_nbij' (fun b => b - b0) (fun b => b + b0) ?_ ?_ ?_ ?_ ?_
+  · intro b hb
+    simp only [mem_coe, mem_kerTr] at hb ⊢
+    rw [map_sub, hb, hb0', sub_zero]
+  · intro b hb
+    simp only [mem_coe, mem_kerTr] at hb ⊢
+    rw [map_add, hb, hb0', add_zero]
+  · intro b _; simp
+  · intro b _; simp
+  · intro b _
+    rw [← AddChar.map_add_eq_mul, ← map_add]
+    congr 2
+    ring
+
+/-- Each inner character sum over `ker Tr` is `0` or `|ker Tr|`. -/
+theorem kerTr_sum_cases (ψ : AddChar K ℂ) (x : L) :
+    (∑ b ∈ kerTr K L, ψ (Algebra.trace K L (b * x))) = 0 ∨
+      (∑ b ∈ kerTr K L, ψ (Algebra.trace K L (b * x))) = ((kerTr K L).card : ℂ) := by
+  by_cases hs : (∑ b ∈ kerTr K L, ψ (Algebra.trace K L (b * x))) = 0
+  · exact Or.inl hs
+  · right
+    have h1 : ∀ b0 ∈ kerTr K L, ψ (Algebra.trace K L (b0 * x)) = 1 := by
+      intro b0 hb0
+      have h := kerTr_sum_translate ψ x b0 hb0
+      have : (ψ (Algebra.trace K L (b0 * x)) - 1)
+          * (∑ b ∈ kerTr K L, ψ (Algebra.trace K L (b * x))) = 0 := by
+        rw [sub_mul, one_mul, ← h, sub_self]
+      rcases mul_eq_zero.mp this with h' | h'
+      · exact sub_eq_zero.mp h'
+      · exact absurd h' hs
+    rw [Finset.sum_congr rfl h1]
+    simp
+
+theorem kerTr_sum_re_nonneg (ψ : AddChar K ℂ) (x : L) :
+    0 ≤ (∑ b ∈ kerTr K L, ψ (Algebra.trace K L (b * x))).re := by
+  rcases kerTr_sum_cases ψ x with h | h <;> rw [h] <;> simp
+
+theorem kerTr_sum_of_mem_base (ψ : AddChar K ℂ) (c : K) :
+    (∑ b ∈ kerTr K L, ψ (Algebra.trace K L (b * algebraMap K L c)))
+      = ((kerTr K L).card : ℂ) := by
+  have h1 : ∀ b ∈ kerTr K L, ψ (Algebra.trace K L (b * algebraMap K L c)) = 1 := by
+    intro b hb
+    have hb' := (mem_kerTr (K := K)).mp hb
+    have : b * algebraMap K L c = c • b := by rw [Algebra.smul_def, mul_comm]
+    rw [this, LinearMap.map_smul, hb', smul_zero, AddChar.map_zero_eq_one]
+  rw [Finset.sum_congr rfl h1]
+  simp
+
+open Classical in
+/-- **Averaged lower bound.** `Re ∑_{b ∈ ker Tr} η_b(G) ≥ |ker Tr| · |G ∩ K|`. -/
+theorem kerTr_sum_eta_re_ge (ψ : AddChar K ℂ) (G : Finset L) :
+    ((kerTr K L).card : ℝ) * (G.filter (fun x => x ∈ Set.range (algebraMap K L))).card
+      ≤ (∑ b ∈ kerTr K L, ∑ x ∈ G, ψ (Algebra.trace K L (b * x))).re := by
+  classical
+  rw [Finset.sum_comm, Complex.re_sum]
+  rw [← Finset.sum_filter_add_sum_filter_not G (fun x => x ∈ Set.range (algebraMap K L))]
+  have hA : ∑ x ∈ G.filter (fun x => x ∈ Set.range (algebraMap K L)),
+      (∑ b ∈ kerTr K L, ψ (Algebra.trace K L (b * x))).re
+        = ((kerTr K L).card : ℝ) * (G.filter (fun x => x ∈ Set.range (algebraMap K L))).card := by
+    rw [mul_comm, ← nsmul_eq_mul, ← Finset.sum_const]
+    refine Finset.sum_congr rfl (fun x hx => ?_)
+    obtain ⟨c, rfl⟩ := (Finset.mem_filter.mp hx).2
+    rw [kerTr_sum_of_mem_base]
+    simp
+  have hB : 0 ≤ ∑ x ∈ G.filter (fun x => x ∉ Set.range (algebraMap K L)),
+      (∑ b ∈ kerTr K L, ψ (Algebra.trace K L (b * x))).re :=
+    Finset.sum_nonneg (fun x _ => kerTr_sum_re_nonneg ψ x)
+  linarith
+
+open Classical in
+/-- **A subgroup meeting a proper subfield has a large period at some nonzero frequency.**
+If `ker Tr_{L/K}` has at least two elements, some `b ≠ 0` with `Tr b = 0` satisfies
+`(|S| · |G ∩ K| − |G|) / (|S| − 1) ≤ Re η_b(G)`, `S = ker Tr`. -/
+theorem exists_ne_zero_period_re_ge (ψ : AddChar K ℂ) (G : Finset L)
+    (hS : 2 ≤ (kerTr K L).card) :
+    ∃ b ∈ kerTr K L, b ≠ 0 ∧
+      (((kerTr K L).card : ℝ) * (G.filter (fun x => x ∈ Set.range (algebraMap K L))).card
+          - G.card) / (((kerTr K L).card : ℝ) - 1)
+        ≤ (∑ x ∈ G, ψ (Algebra.trace K L (b * x))).re := by
+  classical
+  set S := kerTr K L with hSdef
+  set gK : ℝ := ((G.filter (fun x => x ∈ Set.range (algebraMap K L))).card : ℝ)
+  have h0 : (0 : L) ∈ S := by rw [hSdef, mem_kerTr]; simp
+  have htot := kerTr_sum_eta_re_ge ψ G
+  rw [← Finset.add_sum_erase S _ h0] at htot
+  have hη0 : (∑ x ∈ G, ψ (Algebra.trace K L (0 * x))).re = G.card := by
+    simp
+  rw [Complex.add_re, hη0, Complex.re_sum] at htot
+  set T := S.erase 0
+  have hTcard : (T.card : ℝ) = (S.card : ℝ) - 1 := by
+    rw [Finset.card_erase_of_mem h0]; push_cast [show 1 ≤ S.card by omega]; ring
+  have hTpos : (0 : ℝ) < (S.card : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ S.card := by exact_mod_cast hS
+    linarith
+  by_contra hcon
+  push Not at hcon
+  have hlt : ∑ b ∈ T, (∑ x ∈ G, ψ (Algebra.trace K L (b * x))).re
+      < ∑ _b ∈ T, ((S.card : ℝ) * gK - G.card) / ((S.card : ℝ) - 1) := by
+    apply Finset.sum_lt_sum_of_nonempty
+    · have : 1 ≤ T.card := by rw [Finset.card_erase_of_mem h0]; omega
+      exact Finset.card_pos.mp this
+    · intro b hb
+      exact hcon b (Finset.mem_of_mem_erase hb) (Finset.ne_of_mem_erase hb)
+  rw [Finset.sum_const, nsmul_eq_mul, hTcard, mul_div_cancel₀ _ hTpos.ne'] at hlt
+  linarith
+
+end PartialSubfield
+
 section TwoAdicOrder
 
 /-- **Fixed-`q` function fields are thin.** If `q` is odd and `2^k ∣ q^e − 1` then
@@ -205,5 +351,7 @@ end FixedDepth
 #print axioms salem_constant_ge_of_subfield
 #print axioms two_pow_le_of_dvd_pow_sub_one
 #print axioms fixedDepth_moment_compatible_trivial
+#print axioms kerTr_sum_eta_re_ge
+#print axioms exists_ne_zero_period_re_ge
 
 end ArkLib.ProximityGap.S16L10
