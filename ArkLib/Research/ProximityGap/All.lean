@@ -1627,6 +1627,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeSmallNext
 import ArkLib.Research.ProximityGap.Frontier.PrizeSquares
 import ArkLib.Research.ProximityGap.Frontier.PrizeStability
 import ArkLib.Research.ProximityGap.Frontier.ProductCaps
+import ArkLib.Research.ProximityGap.Frontier.ProductCircuitTransfer
 import ArkLib.Research.ProximityGap.Frontier.ProductionBeyondJohnsonListMca
 import ArkLib.Research.ProximityGap.Frontier.ProductionHalfSubsetRelations
 import ArkLib.Research.ProximityGap.Frontier.ProductionMcaIntervals

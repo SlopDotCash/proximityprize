@@ -1,5 +1,15 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Singleton lists on one line can give every boundary label
+
+The [explicit eight-site grid](pp26-lines.md) has list size three at
+three errors and a received line with 56 bad scalars. Each successful
+fold has a singleton list and no five sites have a joint explanation.
+Even a cover by arbitrary affine codeword lines needs exactly 14 lines.
+At half rate generic grids can separate the two counts exponentially
+at gap $1/n$. The factor-of-length bound at this gap holds for smooth
+cosets.
+
 ## 2026-12-17 · Three restored derivative powers can be too few
 
 In [partial restoration](mca-partial-restoration.md) with 20 delayed

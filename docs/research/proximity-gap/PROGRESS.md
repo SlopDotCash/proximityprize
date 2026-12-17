@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Sharp transfer at one agreement above dimension.**
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/ProductCircuitTransfer.lean)
+bounds bad scalars by length times list size on smooth cosets at
+$k+1$ agreements and every larger error radius, for independently
+chosen positive widths. The [comparison](pp26-lines.md) gives
+equality on a smooth octagon. On a different grid the worst list
+has size three while 56 labels occur. The [verifier](../../../scripts/probes/probe_pp26_lines.py)
+checks 46,200 support families, 280 two-error tests, 1,540 label
+comparisons and a prime where the two first failures differ.
+The arbitrary-grid separation is written.
+
 **2026-12-17 · Lean proves 531,865,250 safe quarter-rate MCA errors on the second prime.**
 [Accounting for missed contacts](received-line-compatibility-reserve.md)
 adds **1,250** safe errors at every positive width. The worst charge is
