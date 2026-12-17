@@ -299,6 +299,7 @@ import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorCode
 import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorGeometry
 import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorOperational
 import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorSharpness
+import ArkLib.Research.ProximityGap.Frontier.ConstantFlagRank
 import ArkLib.Research.ProximityGap.Frontier.ConstantIndexGaussBarrier
 import ArkLib.Research.ProximityGap.Frontier.ContactBox
 import ArkLib.Research.ProximityGap.Frontier.ContactDeficit
@@ -604,8 +605,10 @@ import ArkLib.Research.ProximityGap.Frontier.FixedHasseRows
 import ArkLib.Research.ProximityGap.Frontier.FixedHasseSectionCap
 import ArkLib.Research.ProximityGap.Frontier.FixedHasseTranslation
 import ArkLib.Research.ProximityGap.Frontier.FixedHitFrequency
+import ArkLib.Research.ProximityGap.Frontier.FlagBlsEighth
 import ArkLib.Research.ProximityGap.Frontier.FlagBlsHalf
 import ArkLib.Research.ProximityGap.Frontier.FlagBlsHalf104
+import ArkLib.Research.ProximityGap.Frontier.FlagBlsSixteenth
 import ArkLib.Research.ProximityGap.Frontier.FlagRankEvaluation
 import ArkLib.Research.ProximityGap.Frontier.FlagRankShift
 import ArkLib.Research.ProximityGap.Frontier.FlagStaircaseList

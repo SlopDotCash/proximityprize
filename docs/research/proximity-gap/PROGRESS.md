@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Stronger list floors at the two lower rates.**
+At length $2^{30}$ the [constant jet-factor caps](flag-lower-rates.md)
+give first failure at least **753,993,936** and **860,761,853** errors
+at rates one eighth and one sixteenth respectively. The gains are
+676 and 442 errors for the full band from the BLS prime to $2^{256}$
+exclusive. Lean checks the two operational brackets on every smooth
+domain at every positive width. An independent exact replay also
+checks the preceding agreements against the fixed profiles.
+
 **2026-12-17 · Lean raises all four large-prime MCA floors.**
 [Separate covers for each jet displacement](positive-jet-covers.md)
 give first failure at least **334,447,657**, **576,430,942**,

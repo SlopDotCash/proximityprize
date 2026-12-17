@@ -214,7 +214,7 @@ at that agreement count remains open.
 ### Specific domain bounds
 
 The [operational list bounds for `RankReview.listAnswer`](../../../ArkLib/Research/ProximityGap/Frontier/StaircaseListBracket.lean)
-with the [new half-rate proof](flag-bls-half104.md)
+with the [half-rate proof](flag-bls-half104.md), [eighth- and sixteenth-rate caps](flag-lower-rates.md)
 and the [four-rate MCA proof](positive-jet-covers.md),
 with the sharper failure witnesses below, bound both answers on **each** smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
@@ -226,8 +226,8 @@ unresolved tests are $a$ through $b-1$.
 |---|---:|---:|---:|---:|
 | 1/2 | 334,447,657 | 520,093,680 | 345,008,792 | 524,287,996 |
 | 1/4 | 576,430,942 | 792,723,457 | 591,291,769 | 794,820,609 |
-| 1/8 | 739,320,307 | 926,941,185 | 753,993,260 | 931,135,489 |
-| 1/16 | 847,967,371 | 1,000,341,505 | 860,761,411 | 1,002,438,657 |
+| 1/8 | 739,320,307 | 926,941,185 | 753,993,936 | 931,135,489 |
+| 1/16 | 847,967,371 | 1,000,341,505 | 860,761,853 | 1,002,438,657 |
 
 For $p\ge2^{255}$ the list lower bounds are **345,008,792**, **591,367,086**,
 **754,062,350** and **860,825,294**. The [half-rate profiles](staircase-half-adaptive.md)
