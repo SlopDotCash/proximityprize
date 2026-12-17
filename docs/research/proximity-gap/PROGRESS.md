@@ -1,5 +1,57 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Four sites on a line force a plane count of at most 1,361.**
+[Parallel matchings](plane-long-matchings.md) exclude every normalized
+charge through fourteen units in the smooth 32-site budget band.
+Lean checks both coordinate obstructions. The reduction to the
+matching diagrams and the exact incidence inventory are separate.
+This strengthens the long-line case of the 1,367 bound.
+
+**2026-12-17 · Kernel proof of the short-relation bound.**
+[Lean now counts the exceptional powers](dyadic-boxes.md#2-count-bad-extensions-of-a-tuple)
+for actual boxes of integer combinations. At most $24i^2$ exponents
+can give a common nonzero value, even with different coefficients
+in the two boxes. The proof assumes separated digits and negation
+at the half-period. It includes both halves and the case $i=0$.
+
+**2026-12-17 · Second-prime quarter-rate MCA is safe through 536,043,000 errors.**
+[Strict weights and height](strict-weight-head-moments.md) add 5,000,
+then [coupled quotient moments](coupled-quotient-moments.md) add 8,000.
+The largest bill is 2,147,398,114, leaving 85,534 labels in the budget.
+The written interval for the first failure is **[536,043,001, 553,648,128]**.
+Lean proves the local inequalities. The [operational Lean proof](received-line-integer-occupancy-reserve.md)
+ends 4,108,000 errors below the new written safety bound.
+
+**2026-12-17 · Eight integral identities recover two coefficients at any degree.**
+[Homogeneous rescaling](mca-eighth-integral-rows.md) removes the
+degree limit on the weighted order comparison for Q and R. Lean
+checks the eight recovery forms, extends them by linearity over
+arbitrary commutative rings, and verifies two shorter ordinary
+identities. The change of variables and geometric application are
+written. The numerical eighth-rate bound is unchanged.
+
+**2026-12-17 · Half-rate safety through 346,051,824 errors.**
+[Successive interpolation spaces](mca-polar-compression.md) and
+[one regular estimate per factor](mca-polar-terminal.md) raise the
+written first-failure floor by 200,000 to 346,051,825 on every
+injective sponsor grid at positive width. The rank proof assigns the
+spare budget only after bounding the product of all factors above
+their original limits. Ten exceptional terminal comparisons use
+[additional resultants](mca-polar-resultants.md), a quadratic mark
+or a finer split. Lean verifies the allocation implication, arbitrary
+degree mean estimate, index-five block identities and cancellation
+at two fractional slopes given the local data. The full half-rate
+interval in the [review](full-prize-review.md) remains open.
+
+**2026-12-17 · Fifth-root exponent at two extra agreements.**
+[Pairing finite coefficient boxes](dyadic-boxes.md) replaces the
+large determinant used to lift short relations by a scalar norm.
+The saving in the list bound improves from an exponent of order
+$J^{1/6}$ to $J^{1/5}$ for $J=\min(n,\log_2 p)$. This enlarges
+the exact large-field interval with first failure $n-k-1$ at
+every prize rate and width. Lean proves the central product
+inequality from digit separation. The list bound is written.
+
 **2026-12-17 · At eighth rate 752,041,824 errors are MCA safe.**
 [The early degree split](mca-eighth-split.md) gives 150,000 more
 safe errors on any injective length-$2^{30}$ grid in a prime field at
@@ -23,6 +75,19 @@ length $2^{30}$ over a prime field at least as large as the BLS scalar
 field, at every positive width. The written proof uses exact rank increments
 and 268 terminal cases. Lean verifies local estimates and the tabulated
 arithmetic. The full geometric argument remains written.
+
+**2026-12-17 · An independent list count and two field-specific ceilings.**
+[Using the actual grade in the source count](graded-source-half.md)
+gives **351,463,824** safe errors, 28,000 below the retained-coefficient
+bound. The audit covers all 268 triples. Lean checks
+all 1,702 contact costs and the resulting sum at weight eleven and
+degree 25, given the rank inputs. The geometric proof remains written.
+
+[Two derivative exclusions](mca-derivative-fields.md) give half-rate
+MCA failure by **520,092,586** and **520,091,249** for two individual
+primes. Lean verifies the packing of the shifts from the two sets of
+labels. The construction uses the recorded lattice searches and census.
+The uniform MCA ceiling remains 520,093,677.
 
 **2026-12-17 · Total intersection dimension along a finite orbit.**
 [Invariant subspaces](pp26-torus.md) give a sharp algebraic proof

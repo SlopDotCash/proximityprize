@@ -17,7 +17,7 @@ from probe_prize_comparison import N, dkt, read_snapshot
 ROOT = Path(__file__).resolve().parents[2]
 CHART = ROOT / "docs/research/proximity-gap/prize-gaps-2026-12-17.svg"
 START = "ba61d48da9204a869ffad3d4d20d8e8d58d082c0"
-END = "4754c0d849c7675639f658610dd4e9ea554090f0"
+END = "278c9380dee009a882b67124dddc95d3d516b366"
 RATES = (2, 4, 8, 16)
 WIDTHS = [N * (math.sqrt(1 / d) - 1 / d) for d in RATES]
 
