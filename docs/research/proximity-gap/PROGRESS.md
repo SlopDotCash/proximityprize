@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Third-order recovery and a larger half-rate width comparison.**
+[Graded interpolation and a direct stage count](third-graded-bridge.md)
+prove full scalar and interleaved list equality through **440,709,899**
+errors at half rate, up by **5,050,615**. Every generator preserves its
+own error through **344,548,885**. These Lean theorems cover all injective
+grids of length $2^{30}$ over primes at least the BLS scalar prime. The
+affine-line bound gives 77 bits at BLS. The separate 128-bit argument
+at this radius still depends on written geometry.
+
 **2026-12-17 · A common parameter is necessary at combined dimension 134.**
 At 549,453,955 half-rate agreements,
 [a two-coordinate projection and determinant argument](pp26-fieldrigidity.md)

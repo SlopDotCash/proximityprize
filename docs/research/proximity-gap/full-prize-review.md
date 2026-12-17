@@ -267,6 +267,11 @@ agree at all positive widths through **435,659,284**, **690,868,655**,
 every injective grid of length $2^{30}$ over [any finite field](field-size-projection.md)
 of characteristic at least the dimension and order above
 $\lfloor P_{\rm BLS}/2^{128}\rfloor$, including both named primes.
+At half rate, the [graded third-order proof](third-graded-bridge.md)
+extends the comparison to **440,709,899** errors for all primes at
+least the BLS scalar prime. Its line charge gives 77 bits through
+344,548,885 errors. The written 128-bit result at that radius needs
+additional geometry.
 These radii concern equality across widths. The value of the common maximum
 can still exceed the list budget.
 

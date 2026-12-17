@@ -19,7 +19,12 @@ interleaving width. Each entry is an inclusive error count.
 | 1/8 | 739,320,306 | 839,422,201 |
 | 1/16 | 847,967,370 | 927,300,165 |
 
-The hypotheses include both named primes and every prime at least
+The [third-order estimate](third-graded-bridge.md) separately extends
+the half-rate entries to **344,548,885** and **440,709,899** on fields
+of characteristic at least the dimension and order above
+$176050406148209811637536270370096070653843242300121251$.
+
+The hypotheses of the table include both named primes and every prime at least
 $2^{127}$. They allow extensions whose characteristic is much smaller
 than this order threshold. No upper bound on the field order or
 smoothness assumption is used.
