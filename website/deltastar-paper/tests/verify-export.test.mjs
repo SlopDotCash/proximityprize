@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("../scripts/verify-export.mjs", import.meta.url));
 
-function fixture(t, { blobPath, blobRef = "abc123", asset = "/_next/static/chunk.js", linkSource, linkAsset, records, omitAsset, extraHtml = "" }) {
+function fixture(t, { blobPath, blobRef = "abc123", asset = "/_next/static/chunk.js", linkSource, linkAsset, records, researchText, omitAsset, extraHtml = "" }) {
   const parent = mkdtempSync(join(tmpdir(), "verify-export-"));
   t.after(() => rmSync(parent, { recursive: true, force: true }));
   const root = join(parent, "repo");
@@ -22,7 +22,7 @@ function fixture(t, { blobPath, blobRef = "abc123", asset = "/_next/static/chunk
   write(join(parent, "outside-secret.txt"), "outside the repository\n");
   write(join(root, "docs/my file.md"), "in the repository\n");
   write(join(root, "docs/plain.md"), "in the repository\n");
-  write(join(site, "data/research.json"), JSON.stringify({ sourceCommit: "abc123", records: records ?? [{ radius: "0.12345" }] }));
+  write(join(site, "data/research.json"), researchText ?? JSON.stringify({ sourceCommit: "abc123", records: records ?? [{ radius: "0.12345" }] }));
   write(join(site, "out/_next/static/chunk.js"), "chunk\n");
   write(join(site, "out/_next/static/my chunk.js"), "chunk\n");
   const onboarding = [
@@ -163,5 +163,18 @@ test("verify-export accepts branch blob links to an existing source", (t) => {
   for (const blobRef of ["main", "feature/foo"]) {
     const result = fixture(t, { blobRef, blobPath: "docs/plain.md" });
     assert.equal(result.status, 0, blobRef + result.stdout + result.stderr);
+  }
+});
+
+test("verify-export rejects duplicate keys in research.json", (t) => {
+  // JSON.parse keeps the last duplicate silently, so the manifest would
+  // be stamped with whichever sourceCommit (or radius) came last.
+  for (const researchText of [
+    '{"sourceCommit":"bad","sourceCommit":"abc123","records":[{"radius":"0.12345"}]}',
+    '{"sourceCommit":"abc123","records":[{"radius":"9.99999","radius":"0.12345"}]}',
+  ]) {
+    const result = fixture(t, { blobPath: "docs/plain.md", researchText });
+    assert.notEqual(result.status, 0, researchText + result.stdout + result.stderr);
+    assert.match(result.stderr, /duplicate key/);
   }
 });
