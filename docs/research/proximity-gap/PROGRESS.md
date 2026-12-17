@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Quarter-rate MCA safety reaches 588,148,622 errors in the written proof.**
+[A separate interpolation space for joint degree two](quarter-joint-two-extension.md)
+adds **11,800** safe errors at every positive width on injective grids
+over primes at least the BLS scalar prime. Independent lattice counts
+agree across all 64,360 allocations. Five Lean lemmas verify local
+inequalities and the final budget comparison. The end-to-end Lean
+MCA lower bound remains separate.
+
 **2026-12-17 · Two further smooth 32-site budgets by charging outside sites.**
 [One quarter per outside site](plane-site-debits.md) gives the cap
 **1,371** at four agreements. At dimension two the first MCA failure

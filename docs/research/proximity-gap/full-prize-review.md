@@ -82,7 +82,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,136,823 | 792,723,457 | 792,723,456 |
+| 1/4 | 588,148,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,799,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
 
@@ -109,6 +109,12 @@ safe errors to the [two-contact bound](quadratic-contact-rebates.md).
 This holds on all injective grids. Lean checks the terminal comparisons
 and budget subtraction. The geometry remains written and the finite
 case split uses an exact integer and rational replay.
+
+The [enlarged joint-degree-two comparison](quarter-joint-two-extension.md)
+adds another **11,800** safe errors at quarter rate. The full written
+argument checks all 64,360 allocations, including 58 endpoint comparisons
+for the larger source. The local inequalities and the final budget
+comparison are in Lean.
 
 At rate $1/4$, the [order-eight contact argument](quarter-eighth-contact.md)
 adds **3,400** safe errors to the filtration estimate. When the fourth-jet
