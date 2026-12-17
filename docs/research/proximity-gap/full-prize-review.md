@@ -549,11 +549,13 @@ gave the cap 71. On smooth grids in characteristic zero or with
 $p^b>2^{160}$, [matching prices](sixteen-cubic-matching-prices.md)
 and [joint matching charges](sixteen-cubic-joint-matchings.md)
 gave 68 and 67 respectively. [Shortening at pairs and triples](cubic-anchor-shortening.md)
-gives **66** on every injective sixteen-site grid over any field.
-This leaves **29 ≤ M₈ ≤ 66** on smooth grids in characteristic zero
-or above 113. Under the matching guard the new estimate is
-**29 ≤ M₈ ≤ 65**. At budgets **66–279** the first failure is nine
-or ten, also at 65 under that guard. For **266–279** it is exactly ten when
+then gave 66 uniformly and 65 under the matching guard.
+[Closing common pairs](cubic-pair-closure.md) gives **63** on every
+injective sixteen-site grid, with **62** when a head has seven or
+more joint hits. This leaves **29 ≤ M₈ ≤ 63** on smooth grids in
+characteristic zero or above 113. The local bound of 15 through one
+pair is [attained](saturated-cubic-pair.md). At budgets **63–279**
+the first failure is nine or ten. For **266–279** it is exactly ten when
 $p^b>2^{160}$ with $b=|⟨p,-1⟩ \bmod 16|$, by the
 [nine-error bound](sixteen-cubic-all-directions.md). The upper bounds
 are written proofs with exact arithmetic checks and Lean lemmas for

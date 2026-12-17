@@ -1,7 +1,8 @@
 # Fifteen cubic labels through a fixed pair
 
 Three full six-site heads can simultaneously carry five sections each.
-The fifteen supports share two fixed sites. Every head on the grid has
+The fifteen supports share two fixed sites, attaining the
+[local upper bound](cubic-pair-closure.md#pair-closure). Every head on the grid has
 at most six hits, so this is a weak family in the sense of the
 [shortening argument](cubic-anchor-shortening.md). The example tests
 [the common-pair constraint](locator-annihilator.md) on an attained
