@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The 32-site smooth Lean interval starts at budget 635.**
+[Mixed incidences](affine-mixed-envelope-07i.md) bound the number of
+five-site or larger full nonjoint planes by 635 for arbitrary injective
+grids in characteristic zero or above seven. On smooth grids with
+budgets 635 through 1,127 this gives exact first failures of **28 for
+MCA and 31 for lists** in dimension two at every positive width.
+The kernel also verifies the left endpoint on a subgroup over the
+prime $81299 \cdot 2^{121}+1$. Budgets 631 through 634 retain written
+proofs.
+
 **2026-12-17 · Half-rate MCA safety through 344,781,824 errors.**
 The [full Taylor variation](mca-full-variations.md) increases the
 written first-failure floor by **212,631** for every injective grid
