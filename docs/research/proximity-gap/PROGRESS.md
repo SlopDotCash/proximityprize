@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The reverse count excludes 159 active sites.**
+A [second count using the locator relations](dual-shift-growth.md)
+raises the half-rate minimum at combined affine dimension 134 to **160**.
+Of 360,050 profile pairs, one pattern needed an additional rank loss.
+Lean verifies the strict two-step shift inequality used to exclude it.
+The profile exhaustion is a separate integer calculation and the reduction
+is written. Larger quotients and the unrestricted threshold remain open.
+
 **2026-12-17 · Half-rate written list floor rises to 351,445,312.**
 [Marking one trajectory](marked-contact-half.md) saves **1,470** errors
 over the previous comparison on every injective grid for primes at least
