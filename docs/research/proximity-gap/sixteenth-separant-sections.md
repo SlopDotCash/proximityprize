@@ -4,7 +4,7 @@ At length `n=2^30`, exclusive degree bound `k=2^26`, and tolerance
 `2^-128`, **860,030,824 errors are MCA safe** on every injective grid
 over every prime at least the BLS12-381 scalar prime, at every positive
 finite interleaving width. First failure is at least **860,030,825**.
-This improves the [previous floor](pp26-clips.md) by 673. The [two-contact argument](quadratic-contact-rebates.md) adds 11,000 more. Both use written geometry and exact arithmetic.
+This improves the [previous floor](pp26-clips.md) by 673. The [two-contact argument](quadratic-contact-rebates.md) adds 15,000 more. Both use written geometry and exact arithmetic.
 
 Keep the scalar projection, original full nonjoint supports, strict
 assignment, singular allowance, uniform cuts and survivor-conditioned

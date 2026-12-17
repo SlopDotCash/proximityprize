@@ -1446,7 +1446,7 @@ def main():
     global_agreement = (
         args.agreement
         if args.agreement is not None
-        else (213700000 if args.profile == "contact" else A)
+        else (213696000 if args.profile == "contact" else A)
     )
     require(k < global_agreement <= n, "agreement range")
     globals()["A"] = global_agreement
@@ -1537,10 +1537,20 @@ def configure_contact():
     CONTACT_MODE = True
     LOW_START = 459
     heights = {"primary": 6160, "early": 9271, "ten": 55456031, "nine2": 178972108}
+    if A < 213700000:
+        LOW_START = 460
+        heights = {
+            "primary": 6210,
+            "early": 9340,
+            "ten": 100000000,
+            "quadratic": 60000000,
+            "seven": 70000000,
+            "nine2": 600000000,
+        }
     for j, row in enumerate(UNIFORM):
         name, m, W, H, L, U, corners = row
         UNIFORM[j] = (name, m, W, heights.get(name, H), L, U, corners)
-    g0 = (6160, (75 * A - 1) // D, 88)
+    g0 = (heights["primary"], (75 * A - 1) // D, 88)
     for idx, body in enumerate(SIGNED_BODIES):
         if idx == 16:
             old = body

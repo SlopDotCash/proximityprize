@@ -79,7 +79,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,118,973 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,767,825 | 926,941,185 | 926,941,185 |
-| 1/16 | 860,041,825 | 1,000,341,505 | 1,000,341,505 |
+| 1/16 | 860,045,825 | 1,000,341,505 | 1,000,341,505 |
 
 At rate $1/4$, [weighted contact and a local order reduction](quarter-contact-discriminant.md)
 add 15,911 safe errors. Two discriminant bounds force a rational graph
@@ -99,7 +99,7 @@ Lean checks the alignment and witness identities. The complete argument
 uses written geometry and an exact arithmetic replay.
 
 At rate $1/16$, [two contact bounds on quadratic equations](quadratic-contact-rebates.md)
-add 11,673 safe errors. A [proper section on the separant graph](separant-graph-sections.md)
+add 15,673 safe errors. A [proper section on the separant graph](separant-graph-sections.md)
 reduces the cost of the degree-thirteen case. The written proof and exact
 replay include the leading coefficient's zero locus. Lean checks the algebra
 of the two contact bounds.

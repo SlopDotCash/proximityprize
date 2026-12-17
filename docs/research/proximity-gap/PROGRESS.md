@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Another 4,000 safe errors at rate one sixteenth.**
+[Moving the direct degree-twenty calculation through height 459](quadratic-contact-rebates.md#complete-sixteenth-rate-instance)
+and adjusting six source heights raises the written first-failure floor
+to **860,045,825** for all injective grids at length $2^{30}$ over primes
+at least the BLS scalar prime, with any positive finite width. Two runs
+agree on the maximum bill over 801,151 shapes and on all 119 signed
+intervals. Lean checks the budget conversion and the contact arithmetic
+for general highest-jet degree. The geometric argument remains written.
+
 **2026-12-17 · Shorter tests on finite families.**
 [Local incidence and pinned Taylor cuts](local-pinned-jet-cuts.md)
 allow the equations to change at each step of the dimension induction.
