@@ -22,11 +22,15 @@ certificates. Lean proves local inequalities in each argument.
 | MCA | 1/8 | 751,741,825 | 199,888 | [Sparse derivatives](pp26-cascade.md) |
 | MCA | 1/16 | 860,030,152 | 48,327 | [Entry-specific charges](pp26-clips.md) |
 
-**2026-12-17 · Another half-rate dimension pair excluded.**
+**2026-12-17 · Both outer half-rate dimension pairs excluded.**
 At 549,453,955 agreements, [bounds on rational pencil chains](pp26-curvature.md)
-exclude message and locator dimensions $(61,72)$ at every positive width
-for a list above the BLS budget. At combined dimension 133 the remaining
-message dimensions are among 62 through 72. A separate [fibre proof](pp26-fiberrank.md)
+exclude $(61,72)$ for a list above the BLS budget. [Component ranks
+and the restrictions of actual locators](pp26-nextsplit.md) exclude
+$(72,61)$ too. At combined dimension 133 the remaining message dimensions
+are among 62 through 71. The [locator degree and common quotient bounds](pp26-pencilaudit.md#7-combining-the-newly-published-degree-and-quotient-bounds)
+together force total intrinsic degree at least 138. These conclusions
+apply at every positive width in characteristic zero or greater than
+$2^{30}$. A separate [fibre proof](pp26-fiberrank.md)
 rules out growth at most two in every characteristic at combined dimension
 133 down to 548,055,722 agreements. Lean verifies the local rank,
 common-zero and counting steps. The global separation remains written.
