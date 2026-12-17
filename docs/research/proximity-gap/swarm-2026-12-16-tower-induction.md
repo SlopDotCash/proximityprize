@@ -55,6 +55,30 @@ Result note: [tower-one-fold-conjugate-collinearity.md](tower-one-fold-conjugate
   density `2τ - 1` is below the rate once `τ < (1 + ρ)/2`. This is the precise form of the
   obstruction to a cross-level paired induction (O14').
 
+## First-moment comparison for pulled-back words [H]
+
+For a word `g ∘ sq` the expected number of excess explaining polynomials with no double fibre is
+`E_1 = C(h, t) 2^t / q^{t - 2κ}` (choose the base set and the section; `t - 2κ` conditions). The
+expected base list at agreement `t/2` is `B_1 = C(h, t/2) / q^{t/2 - κ}`. Since
+`2H(x/2) ≥ H(x) + x` on `[0, 1]`, `E_1 ≤ B_1²` to first order, and at the radius where `B_1`
+reaches a budget of size `q^{o(1)}·poly` one has `E_1 ≤ B_1`. So the pigeonhole counts are
+consistent with a list fold law `L_n(g ∘ sq, t) ≤ 2·L_h(g, t/2)` near the first-failure radius,
+and with "lifted lists dominate on lifted words". This is a heuristic about first moments, not a
+bound; proving it beyond the band of Proposition 3.3 is a list-decoding statement for the
+punctured codes `RS[μ_n, 2κ]|_{σ(μ_h)}` over all sections `σ`, which has no fold structure.
+
+## Depth `m = 2^r` [P sketch, not written out]
+
+For `g ∘ (x ↦ x^m)` the argument of Proposition 3.3 gives: two explaining polynomials whose base
+witness sets meet in more than `m(mκ - 1)` points are equal up to `X ↦ ωX`, `ω ∈ μ_m` (take the
+product over `ω` of the norms of `P_1(X) - P_2(ωX)`). The band requires `ρ < 1/m²` roughly and
+is empty for the benchmark rates once `m ≥ 4`. Not pursued.
+
+## Commits on `origin/main`
+
+- `785cd88e76`: `EvenDirectionCollapseUniqueBand.lean`, `EvenLineConjugateCollinear.lean`, both
+  probes, the fold note, this log.
+
 ## Notes for other lanes
 
 - Lane 04 (mca-from-lists), lane 11: for a pulled-back line, excess bad scalars in the band come
