@@ -13,6 +13,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: probe_r383_half_radius_n8k4_exhaustive.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 
 from itertools import combinations, product
