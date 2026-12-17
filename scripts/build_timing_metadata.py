@@ -67,9 +67,10 @@ def _positive_int(value: str | int | None, field: str, *, optional: bool = False
     if isinstance(value, bool) or isinstance(value, float):
         raise MetadataError(f"{field} must be a positive integer")
     # `int()` also accepts spellings no writer here produces -- underscore
-    # separators (`1_000`), a leading `+`, surrounding whitespace, and
-    # non-ASCII decimal digits -- silently rewriting the recorded value.
-    if isinstance(value, str) and not re.fullmatch(r"[0-9]+", value):
+    # separators (`1_000`), a leading `+`, surrounding whitespace,
+    # non-ASCII decimal digits, and leading zeros (`01`) -- silently
+    # rewriting the recorded value.
+    if isinstance(value, str) and not re.fullmatch(r"[1-9][0-9]*", value):
         raise MetadataError(f"{field} must be a positive integer")
     try:
         parsed = int(value)  # type: ignore[arg-type]
