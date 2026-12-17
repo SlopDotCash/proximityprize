@@ -4731,10 +4731,13 @@ import ArkLib.Research.ProximityGap.Frontier._S16L29ClassCountChar
 import ArkLib.Research.ProximityGap.Frontier._S16L29ClassCountDP
 import ArkLib.Research.ProximityGap.Frontier._S16L29FpTransfer
 import ArkLib.Research.ProximityGap.Frontier._S16L29FpTransferGen
+import ArkLib.Research.ProximityGap.Frontier._S16L29NumericGen
 import ArkLib.Research.ProximityGap.Frontier._S16L29R1Core
 import ArkLib.Research.ProximityGap.Frontier._S16L29R1InTreeBridge
+import ArkLib.Research.ProximityGap.Frontier._S16L29R1InTreeBridgeGen
 import ArkLib.Research.ProximityGap.Frontier._S16L29R1Rate12N128
 import ArkLib.Research.ProximityGap.Frontier._S16L29R1Rate12N64
+import ArkLib.Research.ProximityGap.Frontier._S16L29R1Rate12Pow2
 import ArkLib.Research.ProximityGap.Frontier._S2NonSymTower
 import ArkLib.Research.ProximityGap.Frontier._S2PuncturedJohnsonDischarge
 import ArkLib.Research.ProximityGap.Frontier._SAC01SignedPunctureSupportNoGo
