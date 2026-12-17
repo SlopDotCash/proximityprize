@@ -1,5 +1,26 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Dropping arbitrary coefficient heights invalidates the pivot count
+
+For first jets at order three with cap one, allowing only $H^2$ at
+height one gives rank one. A termwise truncation would give zero because
+it assumes the missing $HY$ column. The
+[interval formula](finite-jet-heights.md) handles holes. Its compatible
+height condition restores the triangular calculation. At the
+[new half-rate marking](combined-722349.md), the initial site is already
+saturated, and changing only the height slope still leaves a negative
+margin of 47,401. Changing the support as well is essential to this proof.
+
+## 2026-12-17 · Generator equality can fail with $q+1$ seeds
+
+The [projective-line example](conic-generator.md) refutes exact
+interleaving invariance for arbitrary generators, even over a scalar
+alphabet. Using the three differences in each block requires two
+distinct linear factors per difference. A square side in block $i$
+would witness the missing point of $W_i$ using just two erased sites
+and make the scalar error one as well. Checking only full blocks misses
+this obstruction. The example leaves the positive affine theorem intact.
+
 ## 2026-12-14 · Two failed estimates at combined dimension 132
 
 For a message linear series of degree $d_U=r+2$, the two multiples

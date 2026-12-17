@@ -65,7 +65,8 @@ $$
  b_0((m+\iota b)A-\iota(\delta+\eta))
  +N'\delta-D(J-J')-n\lambda_g>0 .
 $$
-Take $\eta=A-D$ except in E6, where
+For $b\ne4$ take $\eta=A-D$. In both $b=4$ rows, E6 and Q1, apply
+the [single-factor contact bound](mca-eighth-minor.md) to take
 $\eta=\min(A-D,(\delta-4D)/3)$. This is the [signed minor](mca-signed-minor.md)
 at ordinary evaluation order. In detail the complementary determinant
 has degree at most $D(J-J')-N'\delta$ by the primitive multiplication
