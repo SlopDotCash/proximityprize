@@ -164,7 +164,8 @@ theorem prime_pow_card_dvd_patternResultant {k : ℕ} (hp2 : p ≠ 2) (g : ℤ[X
   set s : Multiset ℤ_[p] := (range m).val.map w with hs
   have hsnodup : s.Nodup := by
     rw [hs]
-    exact Multiset.Nodup.map_on (fun i hi j hj hij => hwinj (by simpa using hi) (by simpa using hj) hij)
+    exact Multiset.Nodup.map_on
+      (fun i hi j hj hij => hwinj (by simpa using hi) (by simpa using hj) hij)
       (range m).nodup
   have hssub : s ⊆ fP.roots := by
     intro y hy

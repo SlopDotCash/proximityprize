@@ -28,6 +28,11 @@ form: `c · s · T · #{p ∈ P : T ≤ excAt k r ζ_p} ≤ d · n^{2r}`.
 
 ## Relation to the in-tree FS ledger
 
+The tree already has almost-all-primes statements of this kind: FS10
+(`_FS10ExactEnergyAlmostAllPrimes.lean`) proves that the depth-3 excess is zero outside at
+most `n⁶·((k+4)·n/s)` primes of any finite family of primes `≥ 2^s`, and FS14 is the Markov
+ledger at every depth.  This file does not re-derive them; it sharpens the count.
+
 FS14's `badPrime_capG` bounds `∑_p #{patterns vanishing at some root of p}` by
 `n^{2r} · (k+1+b) · n / s`.  The statement here is smaller by the factor
 `n · (k+1+b) / log₂(2r)` (about `2^33` at `n = 2^30`, `r = 5`), from two inputs:
@@ -154,7 +159,8 @@ theorem two_pow_incidences_le {k s B : ℕ} (g : ℤ[X])
     exact prime_pow_card_dvd_patternResultant (hP p hp).2.2 g (x₀ p) (hx₀ p hp) (T p)
       (hT p hp) (hroot p hp)
   -- distinct primes: pairwise coprime powers
-  have hcop : (P : Set ℕ).Pairwise (Function.onFun IsCoprime fun p : ℕ => ((p : ℤ) ^ (T p).card)) := by
+  have hcop : (P : Set ℕ).Pairwise
+      (Function.onFun IsCoprime fun p : ℕ => ((p : ℤ) ^ (T p).card)) := by
     intro p hp q hq hpq
     show IsCoprime ((p : ℤ) ^ (T p).card) ((q : ℤ) ^ (T q).card)
     have h := Nat.coprime_pow_primes (T p).card (T q).card (hP p hp).1 (hP q hq).1 hpq

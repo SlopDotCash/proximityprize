@@ -354,18 +354,13 @@ theorem production_ladder_from_seven_outside_small_set (P : Finset ℕ)
   exact production_dcEnergyBound_of_centered_bounds_from_seven' (hζ p hpP) hp41
     hnot5 hnot6 cap hdeep hcap
 
-end ArkLib.ProximityGap.Frontier.S16L20DepthFiveSixAlmostAllPrimes
+-- Axiom audit (expected: [propext, Classical.choice, Quot.sound], no sorryAx)
+#print axioms depthFiber_muSet_le
+#print axioms production_depths_le_six_le_tenth_wick
+#print axioms production_dcEnergyBound_of_centered_bounds_from_seven
+#print axioms production_dcEnergyBound_of_centered_bounds_from_seven'
+#print axioms production_badPrimes_card_le
+#print axioms production_badPrimes_proportion
+#print axioms production_ladder_from_seven_outside_small_set
 
-/-! ## Axiom audit -/
-#print axioms
-  ArkLib.ProximityGap.Frontier.S16L20DepthFiveSixAlmostAllPrimes.depthFiber_muSet_le
-#print axioms
-  ArkLib.ProximityGap.Frontier.S16L20DepthFiveSixAlmostAllPrimes.production_depths_le_six_le_tenth_wick
-#print axioms
-  ArkLib.ProximityGap.Frontier.S16L20DepthFiveSixAlmostAllPrimes.production_dcEnergyBound_of_centered_bounds_from_seven
-#print axioms
-  ArkLib.ProximityGap.Frontier.S16L20DepthFiveSixAlmostAllPrimes.production_badPrimes_card_le
-#print axioms
-  ArkLib.ProximityGap.Frontier.S16L20DepthFiveSixAlmostAllPrimes.production_badPrimes_proportion
-#print axioms
-  ArkLib.ProximityGap.Frontier.S16L20DepthFiveSixAlmostAllPrimes.production_ladder_from_seven_outside_small_set
+end ArkLib.ProximityGap.Frontier.S16L20DepthFiveSixAlmostAllPrimes
