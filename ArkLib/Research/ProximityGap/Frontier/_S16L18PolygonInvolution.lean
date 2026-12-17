@@ -33,6 +33,13 @@ Lemma 2.5).  For a dimension-three Reed–Solomon code this is exactly an MDS(3)
 * Corollaries: `…_of_commonPairProd` (three disjoint pairs with a common product: every
   multiplicative subgroup with three disjoint pairs `{x, c/x}`, including subgroups of odd order,
   which have no antipodal pairs), and `…_of_doubling` (family **T**).
+* `lift_sub`, `dickson_fold`, `involutionDet_lift`, `involutionDet_lift_of_involution`,
+  `involutionDet_lift_antipodal` — the Dickson pencil `L_θ = {y + θ/y}` of foldable domains
+  (the hyperbola lift of 2612.07795): closed form of the determinant on the lift, and the
+  persistence of family **D** for every `θ`.
+* `fold_three_codewords` — a domain-free form of the in-tree coset counterexample: any fold map
+  `g` produces three polynomials of degree `≤ deg V + deg g` agreeing with one word on two fibres
+  of `g` plus the zeros of `V` each.
 * `weaklyPartitionConnected3_iff` — the three-vertex case of the weak-partition-connectivity
   condition of the agreement-hypergraph literature (Guo–Zhang, Alrabiah–Guruswami–Li) is, in the
   notation of the SYZ arc (`SYZ36.koszul_in_budget`, `SYZ37.koszul_out_of_budget_rate_half`),
@@ -69,7 +76,7 @@ theorem involutionDet_eq_det (a₁ b₁ a₂ b₂ a₃ b₃ : R) :
     involutionDet a₁ b₁ a₂ b₂ a₃ b₃ =
       Matrix.det !![1, a₁ + b₁, a₁ * b₁; 1, a₂ + b₂, a₂ * b₂; 1, a₃ + b₃, a₃ * b₃] := by
   rw [Matrix.det_fin_three]
-  simp [involutionDet, Matrix.vecHead, Matrix.vecTail]
+  simp [involutionDet]
   ring
 
 /-- **Family P.**  Three pairs with a common product are in involution (the pairs exchanged by
@@ -284,7 +291,76 @@ theorem reedSolomonFrame_not_isHigherMDS_three_of_doubling
 
 end Frame
 
-/-! ## 3. Dictionary arithmetic: weak partition connectivity = Koszul out of budget -/
+/-! ## 3. The Dickson pencil of domains `L_θ = {y + θ / y}` (the hyperbola lift of 2612.07795)
+
+`μ_n` is the fibre `θ = 0` of the pencil.  Every member is two-to-one foldable (`dickson_fold`),
+every member keeps the antipodal failures (`involutionDet_lift_antipodal`), and on the lift each
+chord difference acquires the factor `1 - θ / (a b)` (`lift_sub`), which is what separates the
+families P, M, T (singular only at `θ = 0` and at most one further `θ`) from D. -/
+
+section Lift
+
+variable {K : Type*} [Field K]
+
+/-- On the lift a difference of two points factors through the difference on the base. -/
+theorem lift_sub {a b : K} (ha : a ≠ 0) (hb : b ≠ 0) (θ : K) :
+    (a + θ / a) - (b + θ / b) = (a - b) * (1 - θ / (a * b)) := by
+  field_simp
+  ring
+
+/-- The lift commutes with negation, so `L_θ = -L_θ` whenever the base set is symmetric. -/
+theorem lift_neg (y θ : K) : -y + θ / -y = -(y + θ / y) := by
+  rw [div_neg]; ring
+
+/-- **Folding.**  `x ↦ x² - 2θ` (the Dickson polynomial `D₂(x, θ)`) maps `L_θ` onto `L_{θ²}`
+over `y ↦ y²`: the lifted domains form a two-to-one folding tower exactly like `μ_{2^ν}`. -/
+theorem dickson_fold {y : K} (hy : y ≠ 0) (θ : K) :
+    (y + θ / y) ^ 2 - 2 * θ = y ^ 2 + θ ^ 2 / y ^ 2 := by
+  field_simp
+  ring
+
+/-- **The involution determinant on the lift.**  With `L = (a₁-b₂)(a₂-b₃)(a₃-b₁)` and
+`R = (a₁-b₃)(a₂-b₁)(a₃-b₂)` the determinant of the lifted pairs is
+`L ∏ (1 - θ/(uv)) - R ∏ (1 - θ/(uv))`, the products over the three cross pairs of each side. -/
+theorem involutionDet_lift {a₁ b₁ a₂ b₂ a₃ b₃ : K} (ha₁ : a₁ ≠ 0) (hb₁ : b₁ ≠ 0)
+    (ha₂ : a₂ ≠ 0) (hb₂ : b₂ ≠ 0) (ha₃ : a₃ ≠ 0) (hb₃ : b₃ ≠ 0) (θ : K) :
+    involutionDet (a₁ + θ / a₁) (b₁ + θ / b₁) (a₂ + θ / a₂) (b₂ + θ / b₂) (a₃ + θ / a₃)
+        (b₃ + θ / b₃)
+      = (a₁ - b₂) * (a₂ - b₃) * (a₃ - b₁)
+            * ((1 - θ / (a₁ * b₂)) * (1 - θ / (a₂ * b₃)) * (1 - θ / (a₃ * b₁)))
+          - (a₁ - b₃) * (a₂ - b₁) * (a₃ - b₂)
+            * ((1 - θ / (a₁ * b₃)) * (1 - θ / (a₂ * b₁)) * (1 - θ / (a₃ * b₂))) := by
+  unfold involutionDet
+  rw [lift_sub ha₁ hb₂, lift_sub ha₂ hb₃, lift_sub ha₃ hb₁, lift_sub ha₁ hb₃, lift_sub ha₂ hb₁,
+    lift_sub ha₃ hb₂]
+  ring
+
+/-- For pairs in involution on the base the lifted determinant is `L` times the difference of the
+two cross-pair products: the lift stays singular at `θ` iff those two cubics in `θ` agree. -/
+theorem involutionDet_lift_of_involution {a₁ b₁ a₂ b₂ a₃ b₃ : K} (ha₁ : a₁ ≠ 0) (hb₁ : b₁ ≠ 0)
+    (ha₂ : a₂ ≠ 0) (hb₂ : b₂ ≠ 0) (ha₃ : a₃ ≠ 0) (hb₃ : b₃ ≠ 0) (θ : K)
+    (h : involutionDet a₁ b₁ a₂ b₂ a₃ b₃ = 0) :
+    involutionDet (a₁ + θ / a₁) (b₁ + θ / b₁) (a₂ + θ / a₂) (b₂ + θ / b₂) (a₃ + θ / a₃)
+        (b₃ + θ / b₃)
+      = (a₁ - b₂) * (a₂ - b₃) * (a₃ - b₁)
+          * ((1 - θ / (a₁ * b₂)) * (1 - θ / (a₂ * b₃)) * (1 - θ / (a₃ * b₁))
+            - (1 - θ / (a₁ * b₃)) * (1 - θ / (a₂ * b₁)) * (1 - θ / (a₃ * b₂))) := by
+  rw [involutionDet_lift ha₁ hb₁ ha₂ hb₂ ha₃ hb₃]
+  unfold involutionDet at h
+  linear_combination
+    ((1 - θ / (a₁ * b₃)) * (1 - θ / (a₂ * b₁)) * (1 - θ / (a₃ * b₂))) * h
+
+/-- **Family D survives every lift.**  Three antipodal pairs stay in involution on `L_θ` for
+every `θ`: this failure belongs to the folding symmetry `x ↦ -x`, not to the group law. -/
+theorem involutionDet_lift_antipodal (a₁ a₂ a₃ θ : K) :
+    involutionDet (a₁ + θ / a₁) (-a₁ + θ / -a₁) (a₂ + θ / a₂) (-a₂ + θ / -a₂) (a₃ + θ / a₃)
+      (-a₃ + θ / -a₃) = 0 := by
+  rw [lift_neg, lift_neg, lift_neg]
+  exact involutionDet_antipodal _ _ _
+
+end Lift
+
+/-! ## 4. Dictionary arithmetic: weak partition connectivity = Koszul out of budget -/
 
 /-- Weak partition connectivity, for dimension `k`, of the agreement hypergraph of **three**
 codewords `A, B, C` around a received word (Guo–Zhang 2304.01403, Alrabiah–Guruswami–Li
@@ -324,6 +400,94 @@ theorem tight_mds3_iff_balanced (δ₁ δ₂ S budget : ℕ) (hsum : δ₁ + δ�
     budget < δ₁ ↔ δ₁ = δ₂ := by
   omega
 
+/-! ## 5. Folding alone forces three close codewords (domain-free form of the coset family) -/
+
+section Fold
+
+open Polynomial
+
+variable {K : Type*} [Field K]
+
+/-- **Three codewords from one fold map.**  Let `g` be any nonconstant polynomial (the fold map),
+`V ≠ 0` any polynomial and `c₁, c₂, c₃` three distinct values.  Then there are a word `w` and two
+distinct nonzero polynomials `pB, pC` of degree exactly `deg V + deg g` such that
+
+* `w` agrees with the zero polynomial off the fibre `g = c₃`,
+* `w` agrees with `pB` on the fibres `g = c₃`, `g = c₁` and on the zeros of `V`,
+* `w` agrees with `pC` on the fibres `g = c₃`, `g = c₂` and on the zeros of `V`.
+
+Consequence (not formalized, pure counting): if an evaluation domain of size `4d` is the union of
+four `d`-point fibres of a degree-`d` polynomial `g` (every smooth multiplicative coset with
+`g = X^d`, every Dickson domain `L_θ` with `g = D_d(X, θ)`, every FRI-foldable domain) and `V` is
+the locator of `d - 1` points of the fourth fibre, the three codewords `0, pB, pC` of
+`RS[domain, 2d]` agree with `w` on `3d`, `3d - 1`, `3d - 1` points: three codewords at relative
+distance `≤ 1/4 + 1/n` from one word, total agreement `9d - 2 > n + 2k = 8d` for `d ≥ 3`.  So the
+rate-`1/2` failure of the generalized Singleton bound for list size two (in-tree, for cosets of
+`μ_d` in `μ_{4d}`: `_SW1_F1_UniformSylvesterRefuted`) uses nothing about the group law: it is forced
+by foldability. -/
+theorem fold_three_codewords (g V : K[X]) (hg : 0 < g.natDegree) (hV : V ≠ 0)
+    {c₁ c₂ c₃ : K} (h12 : c₁ ≠ c₂) (h13 : c₁ ≠ c₃) (h23 : c₂ ≠ c₃) :
+    ∃ (w : K → K) (pB pC : K[X]),
+      pB ≠ 0 ∧ pC ≠ 0 ∧ pB ≠ pC ∧
+      pB.natDegree = V.natDegree + g.natDegree ∧ pC.natDegree = V.natDegree + g.natDegree ∧
+      (∀ x, g.eval x ≠ c₃ → w x = (0 : K[X]).eval x) ∧
+      (∀ x, g.eval x = c₃ ∨ g.eval x = c₁ ∨ V.eval x = 0 → w x = pB.eval x) ∧
+      (∀ x, g.eval x = c₃ ∨ g.eval x = c₂ ∨ V.eval x = 0 → w x = pC.eval x) := by
+  classical
+  have h32 : c₃ - c₂ ≠ 0 := sub_ne_zero.mpr (Ne.symm h23)
+  have h31 : c₃ - c₁ ≠ 0 := sub_ne_zero.mpr (Ne.symm h13)
+  set α : K := (c₃ - c₁) / (c₃ - c₂) with hα
+  have hα0 : α ≠ 0 := div_ne_zero h31 h32
+  have hα1 : 1 - α ≠ 0 := by
+    intro h
+    have : c₃ - c₂ = c₃ - c₁ := by
+      have h' : α = 1 := by linear_combination -h
+      rw [hα, div_eq_one_iff_eq h32] at h'
+      exact h'.symm
+    exact h12 (by linear_combination this)
+  have hdeg : ∀ c : K, (g - C c).natDegree = g.natDegree := fun c => natDegree_sub_C
+  have hne : ∀ c : K, g - C c ≠ 0 := by
+    intro c h
+    have := hdeg c
+    rw [h, natDegree_zero] at this
+    omega
+  have hCV : C α * V ≠ 0 := mul_ne_zero (C_ne_zero.mpr hα0) hV
+  refine ⟨fun x => if g.eval x = c₃ then (V * (g - C c₁)).eval x else 0,
+    V * (g - C c₁), C α * V * (g - C c₂), mul_ne_zero hV (hne c₁), mul_ne_zero hCV (hne c₂),
+    ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro hEq
+    have hcancel : g - C c₁ = C α * (g - C c₂) := by
+      apply mul_left_cancel₀ hV
+      rw [hEq]; ring
+    have hlin : g * C (1 - α) = C (c₁ - α * c₂) := by
+      simp only [C_sub, C_mul, C_1]
+      linear_combination hcancel
+    have h1 : (g * C (1 - α)).natDegree = g.natDegree := natDegree_mul_C hα1
+    rw [hlin, natDegree_C] at h1
+    omega
+  · rw [natDegree_mul hV (hne c₁), hdeg]
+  · rw [natDegree_mul hCV (hne c₂), hdeg, natDegree_C_mul hα0]
+  · intro x hx
+    simp [hx]
+  · intro x hx
+    by_cases h3 : g.eval x = c₃
+    · simp [h3]
+    · simp only [h3, ite_false, false_or] at hx ⊢
+      rcases hx with hx | hx
+      · simp [hx]
+      · simp [hx]
+  · intro x hx
+    by_cases h3 : g.eval x = c₃
+    · simp only [h3, ite_true, eval_mul, eval_sub, eval_C]
+      rw [hα]
+      field_simp
+    · simp only [h3, ite_false, false_or] at hx ⊢
+      rcases hx with hx | hx
+      · simp [hx]
+      · simp [hx]
+
+end Fold
+
 end ArkLib.ProximityGap.Frontier.S16L18
 
 #print axioms ArkLib.ProximityGap.Frontier.S16L18.involutionDet_eq_det
@@ -335,5 +499,10 @@ end ArkLib.ProximityGap.Frontier.S16L18
 #print axioms ArkLib.ProximityGap.Frontier.S16L18.reedSolomonFrame_not_isHigherMDS_three_of_involution
 #print axioms ArkLib.ProximityGap.Frontier.S16L18.reedSolomonFrame_not_isHigherMDS_three_of_commonPairProd
 #print axioms ArkLib.ProximityGap.Frontier.S16L18.reedSolomonFrame_not_isHigherMDS_three_of_doubling
+#print axioms ArkLib.ProximityGap.Frontier.S16L18.dickson_fold
+#print axioms ArkLib.ProximityGap.Frontier.S16L18.involutionDet_lift
+#print axioms ArkLib.ProximityGap.Frontier.S16L18.involutionDet_lift_of_involution
+#print axioms ArkLib.ProximityGap.Frontier.S16L18.involutionDet_lift_antipodal
 #print axioms ArkLib.ProximityGap.Frontier.S16L18.weaklyPartitionConnected3_iff
 #print axioms ArkLib.ProximityGap.Frontier.S16L18.tight_mds3_iff_balanced
+#print axioms ArkLib.ProximityGap.Frontier.S16L18.fold_three_codewords
