@@ -1,4 +1,4 @@
-STATUS: IN PROGRESS
+STATUS: PARTIAL — pinned MCA stage engine and chain charge proved in Lean [L]; no new production floor yet
 
 # Lane 27 — formalise one written prime-field floor (written-floor-formalisation)
 
@@ -77,3 +77,24 @@ Probe (analysis only, arithmetic): `scripts/probes/s16_l27_pinned_mca_scan.py` k
 | 1/16 | 225,580,319 | 0.386 | 224,858,781 | 848,883,043 | 721,538 |
 
 These are targets, not results, until the Lean count exists.
+
+### Proved so far (Lean, axioms `propext, Classical.choice, Quot.sound` only)
+
+All files are new leaves under `ArkLib/Research/ProximityGap/Frontier/`.
+
+| Theorem | File | Commit | Content |
+|---|---|---|---|
+| `exists_lift`, `card_le_escape` | `_S16L27PinnedMcaIncidence.lean` | `639e4eff04` | scaled bidegree lift; local incidence where small subfamilies are paid for by linear slices |
+| `jointCut_mem`, `aeval_jointCut`, `card_le_of_private_hits` | `_S16L27PinnedMcaTests.lean` | `91242ef1ed`, `9cfda3df5d` | shortened cut in joint (challenge, jet) coordinates; affine-pair escape |
+| `fixed_center` | `_S16L27PinnedMcaCount.lean` | `9cfda3df5d` | fixed-centre count of regular bad line challenges ≤ `embeddedDegree r v h * (kn/A)^(r+1)` |
+| `finite_bad_card_le`, `regular_exceptional`, `certificate_exceptional`, `line_of_stage_budget` | `_S16L27PinnedMcaStage.lean` | `adaf16a668` | one exceptional set per stage, per certificate, and the base-field line statement for a supplied cap |
+| `chain_bound` | `_S16L27PinnedMcaChain.lean` | `541a1b9905` | pinned charge of a second-order separant chain with class caps, integer price `Rc ≥ kn/A` |
+
+All are **conditional** on numeric hypotheses (`k ≤ A ≤ n`, char bound, the escape condition
+`(n-k)/max 1 (2h) + 2 ≤ kn/A`, and a cap on the chain sum). They formalise step 1c only.
+
+Probe [P] `scripts/probes/s16_l27_pinned_mca_production.py` (output
+`_out_s16_l27_pinned_mca_production.txt`) gives integer constants for the exact Lean formula
+`pcost`: the A values in the table above, with heights 6876 / 6674 / 6453 / 5857 and all checks
+passing. The production theorem (re-deciding `counts` at the new `(A, H)` and the payment
+inequality) is **not written**; the floors in the table remain targets.
