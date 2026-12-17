@@ -195,15 +195,15 @@ to `256`, on `mu_n` and on Dickson domains): if a domain of size `n = 4d` is the
 `d`-point fibres of a degree-`d` polynomial `g`, then `RS[domain, 2d]` has three codewords agreeing
 with one word on `3d, 3d-1, 3d-1` points, i.e. within relative distance `1/4 + 1/n`, with total
 agreement `9d - 2 > n + 2k` for `d >= 3`. This is the in-tree coset family
-(`_SW1_F1_UniformSylvesterRefuted`), now seen to use only the fold map, not the group law. The same
-construction with `m` fibres violates the list-size-2 Singleton bound for rates in
-`((m-3)/m, (m-2)/m]`; for 2-power `m` this covers `(1/4, 1/2]`, `(5/8, 3/4]`, ... and not rates
-`<= 1/4`.
+(`_SW1_F1_UniformSylvesterRefuted`), now seen to use only the fold map, not the group law. By the
+same counting (paper computation, probed only for `m = 4`) the construction with `m` fibres and
+`deg V = k - d - 1` violates the list-size-2 Singleton bound for `(m-3)d + 3 < k <= (m-2)d + 1`;
+for 2-power `m` this covers rates in `(1/4, 1/2]`, `(5/8, 3/4]`, ... and no rate `<= 1/4`.
 
 What this means at constant rate, stated carefully: the `k = 3` classification (Theorem A) is a
 fixed-dimension result and says nothing at constant rate. The fold family is a constant-rate
-statement, but only about list size 2 at radius `1/4`, far inside the Johnson radius regime for
-larger lists, and it is harmless for the prize budget.
+statement, but only about list size 2, at radius `1/4 + 1/n`, which is below the Johnson radius
+`1 - sqrt(1/2) = 0.293` at rate 1/2. It is harmless for the prize budget.
 
 ## 5. The genericity step in GM-MDS inductions, tested on roots of unity
 
@@ -293,4 +293,10 @@ difference that here one coset family (T) is not explained by any symmetry of th
   `s16_l18_census_match.py` (reproduces the in-repo `mu_32` census),
   `s16_l18_mds3_psweep.py` (`sweep`, `dense`, `char0` modes),
   `s16_l18_mds3_normone.py`, `s16_l18_conic_lift.py`, `s16_l18_fold_family.py`.
+* Commits on `claude/pp1216-l18-hypergraph-mds-roots-of-unity`: `fed208c607` (Lean file, classification
+  and p-sweep probes), `2261a1b446` (Dickson pencil, fold family, `n = 64` check), `5fbbdc1e6e`
+  (report, norm-one sweep, census reconciliation), and the commit carrying this line.
+* The Lean module also builds as a module:
+  `./scripts/lake-locked.sh build ArkLib.Research.ProximityGap.Frontier._S16L18PolygonInvolution`
+  completed successfully. It is a leaf and is not imported by any aggregate file.
 * Papers were read outside the checkout. No existing file was modified.
