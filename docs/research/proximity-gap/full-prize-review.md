@@ -22,6 +22,12 @@ have separate primality and order certificates.
 
 ### Exact small-budget results
 
+At length 32 and rate $1/16$, [five and eight affine messages](pp26-smallnext.md)
+give exact list cutoffs for budgets four through seven. On every smooth
+coset and at every positive width, Lean proves first failure at 24 errors
+for budget four and 25 errors for budgets five through seven. It also
+proves that the maximum list at eight agreements is exactly five.
+
 At length 32 and rate $1/8$, [five cubics](pp26-small.md) first fit
 in a ball at **21 errors** in characteristic zero or above $2^{104}$.
 The budget-four result holds at every positive width. A written
