@@ -12,7 +12,7 @@ no-go map). Evidence labels: [L] Lean, [P] written proof, [C] computation, [H] h
 | Digest of arXiv 2609.05870 (Jeronimo) | pushed | `docs/kb/lit-digest-2609.05870-jeronimo-2026-12-16.md` |
 | Digest of arXiv 2612.20746 (Yuan-Zhu) | pushed | `docs/kb/lit-digest-2612.20746-yuan-zhu-2026-12-16.md` |
 | Triage check of the 88 arXiv ids, new-literature sweep | in progress | this file, Section 2 |
-| Contract note with Lean statements | in progress | (to come) |
+| Contract note with Lean statements | pushed 2026-12-17 | `sponsor-contract-final-statements.md`, `Frontier/ContractFormulations.lean` |
 | Characteristic-0 table | not started | (to come) |
 
 ## 1. Headline papers: one-paragraph answers for the other lanes
@@ -46,7 +46,22 @@ no-go map). Evidence labels: [L] Lean, [P] written proof, [C] computation, [H] h
 
 ## 3. Contract
 
-(in progress)
+Done 2026-12-17: [sponsor-contract-final-statements.md](sponsor-contract-final-statements.md).
+
+- The sponsor's two challenge statements on proximityprize.org are unchanged on 2026-12-17; the
+  page is still "Preliminary version"; no award or accepted partial result is announced.
+- [L] `ContractFormulations.lean`: with first failing count `e`, the supremum of the safe radii
+  is `e/n` and is not safe, no largest safe real radius exists, the last safe grid point is
+  `(e-1)/n`, and `mcaDeltaStar = e/n`. The PR #27 mismatch is a difference of `1/n` between two
+  encodings of one integer.
+- `mcaPrize` / `listDecodingPrize` as propositions are equivalent to safety at radius 0
+  (`2^128 <= |F|`); only an explicit answer function has content. `SponsorDetermination` is the
+  closed proposition a full solution proves: all finite fields with `2^128 <= |F| < 2^256`, all
+  smooth domains, `k <= 2^40`, four rates, tolerance `2^-128`, all widths, answers depending
+  only on `(|F|, n, k)`; uniqueness of the answers is proved.
+- For the other lanes: the sponsor's stated question is the regime `eps* |F| >> n` (is `delta*`
+  above Johnson: yes, already kernel-checked; how close to capacity: open). The benchmark primes
+  P1, P2 are repository choices; an exact integer there is one instance of the literal contract.
 
 ## 4. Characteristic-0 table
 

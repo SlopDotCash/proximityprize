@@ -327,5 +327,7 @@ checks the contraction recurrence, the dimension splits, the
 height comparisons and the final population and dimension bounds.
 Its `Inputs` require the shared-label estimate, the two plane
 estimates when their height tests hold, and the tensor inequalities
-in the remaining case. Establishing these inputs for the actual
-polynomial spaces is part of the written argument.
+in the remaining case. For scalar lists the shared-label estimate
+is now the Lean theorem `SharedLabelBound.list_card_le_choose`.
+Establishing the other two inputs for the actual polynomial spaces
+is part of the written argument.

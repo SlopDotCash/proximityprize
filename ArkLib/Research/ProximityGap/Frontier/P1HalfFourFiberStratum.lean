@@ -82,9 +82,9 @@ theorem holes_identity (dom : I ↪ F) (f : Fin 4 → F[X]) (choice : I → Opti
   have hlocal (x : I) : m x ^ 2 + 6 = 5 * m x + 6 * (if x ∈ holes choice then 1 else 0) +
       2 * (if m x = 1 then 1 else 0) + 2 * (if m x = 4 then 1 else 0) := by
     by_cases hx : x ∈ holes choice
-    · rw [hm0 x hx, ite_eq_left hx]
+    · rw [hm0 x hx, if_pos hx]
       norm_num
-    · rw [ite_eq_right hx]
+    · rw [if_neg hx]
       have h1 := hm1 x hx
       have h4 := hm4 x
       have key : ∀ v : ℕ, 1 ≤ v → v ≤ 4 → v ^ 2 + 6 = 5 * v + 6 * 0 +
@@ -161,29 +161,20 @@ theorem loc_natDegree (dom : I ↪ F) (S : Finset I) : (loc dom S).natDegree = S
   rw [natDegree_prod_of_monic _ _ fun x _ => monic_X_sub_C (dom x)]
   simp
 
-/-- Keep the finite case split independent of polynomial evaluation. -/
-private theorem injective_of_six_ne {α : Type*} (g : Fin 4 → α)
-    (d01 : g 0 ≠ g 1) (d02 : g 0 ≠ g 2) (d03 : g 0 ≠ g 3)
-    (d12 : g 1 ≠ g 2) (d13 : g 1 ≠ g 3) (d23 : g 2 ≠ g 3) :
-    Function.Injective g := by
+private theorem injective_four {α : Type*} (v : Fin 4 → α)
+    (d01 : v 0 ≠ v 1) (d02 : v 0 ≠ v 2) (d03 : v 0 ≠ v 3)
+    (d12 : v 1 ≠ v 2) (d13 : v 1 ≠ v 3) (d23 : v 2 ≠ v 3) :
+    Function.Injective v := by
   intro i j hij
-  fin_cases i <;> fin_cases j
-  · rfl
-  · exact (d01 hij).elim
-  · exact (d02 hij).elim
-  · exact (d03 hij).elim
-  · exact (d01 hij.symm).elim
-  · rfl
-  · exact (d12 hij).elim
-  · exact (d13 hij).elim
-  · exact (d02 hij.symm).elim
-  · exact (d12 hij.symm).elim
-  · rfl
-  · exact (d23 hij).elim
-  · exact (d03 hij.symm).elim
-  · exact (d13 hij.symm).elim
-  · exact (d23 hij.symm).elim
-  · rfl
+  fin_cases i <;> fin_cases j <;>
+    first
+    | rfl
+    | (exfalso
+       first
+       | exact d01 hij | exact d02 hij | exact d03 hij
+       | exact d12 hij | exact d13 hij | exact d23 hij
+       | exact d01 hij.symm | exact d02 hij.symm | exact d03 hij.symm
+       | exact d12 hij.symm | exact d13 hij.symm | exact d23 hij.symm)
 
 set_option maxHeartbeats 800000 in
 /-- **The four-fiber stratum at `268,435,458` errors.** Four pairwise disjoint sets of
@@ -350,7 +341,7 @@ theorem over_budget_of_four_fiber_pencil (dom : I ↪ F) (hn : Fintype.card I = 
       have : (β * γ - α * δ) * ((L 0).eval (dom x) * (L 1).eval (dom x)) = 0 := by
         linear_combination h
       exact mul_ne_zero hdet (mul_ne_zero n0 n1) this
-    exact injective_of_six_ne (fun i => (f i).eval (dom x)) d01 d02 d03 d12 d13 d23
+    exact injective_four _ d01 d02 d03 d12 d13 d23
   -- the allocation: every fiber coordinate is assigned to a head outside its own fiber
   let choice : I → Option (Fin 4) := fun x =>
     if x ∈ S 0 then some 1 else if x ∈ S 1 ∨ x ∈ S 2 ∨ x ∈ S 3 then some 0 else none
@@ -617,9 +608,9 @@ theorem four_fiber_pencil_of_four_holes (dom : I ↪ F) (hn : Fintype.card I = 1
       (if m x = 2 then 1 else 0) + (if m x = 3 then 1 else 0) +
         (if x ∈ holes choice then 1 else 0) = 1 := by
     by_cases hx : x ∈ holes choice
-    · rw [hm0 x hx, ite_eq_left hx]
+    · rw [hm0 x hx, if_pos hx]
       simp
-    · rw [ite_eq_right hx]
+    · rw [if_neg hx]
       have a1 := hm1 x hx
       have a4 := hm4 x
       have b1 := hne1 x

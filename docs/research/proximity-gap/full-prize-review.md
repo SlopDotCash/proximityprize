@@ -47,7 +47,7 @@ maximum at 20 errors is 53 when the field size exceeds 4,950. A
 three-family construction attains it on the subgroup.
 At 24 errors the [maximum is 107](affine-core-prices.md). This
 uses a written counting proof and a finite integer verifier.
-For budgets 672 through 1,127, [repeated four-site lines](affine-four-core-defect.md)
+For budgets 642 through 1,127, [mixed line intersections](mixed-line-pair-prices.md)
 give first MCA failure at 28 errors. For budgets 1,413 through 4,959,
 [intersecting three-site lines](affine-plane-defect.md)
 give first MCA failure at 29 errors. First list failure occurs at 31
@@ -77,15 +77,26 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,103,005 | 792,723,457 | 792,723,456 |
+| 1/4 | 588,103,062 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,767,825 | 926,941,185 | 926,941,185 |
-| 1/16 | 860,030,152 | 1,000,341,505 | 1,000,341,505 |
+| 1/16 | 860,041,825 | 1,000,341,505 | 1,000,341,505 |
+
+At rate $1/4$, [reserving the final factor](quarter-mca-reserved.md)
+through three rounds and [applying the fourth-power argument](quarter-fourth-reserved.md)
+adds 57 more safe errors. Lean proves the optimal price under the three
+nested allowances. The geometric application remains written.
 
 At rate $1/4$, [two slopes and the fourth power of the first jet](pp26-fourth.md)
 add 4,382 safe errors on every injective grid. Failure of both slope
 tests forces a low-degree rational description or a smaller support.
 Lean checks the alignment and witness identities. The complete argument
 uses written geometry and an exact arithmetic replay.
+
+At rate $1/16$, [two contact bounds on quadratic equations](quadratic-contact-rebates.md)
+add 11,673 safe errors. A [proper section on the separant graph](separant-graph-sections.md)
+reduces the cost of the degree-thirteen case. The written proof and exact
+replay include the leading coefficient's zero locus. Lean checks the algebra
+of the two contact bounds.
 
 At rate $1/16$, [interval bounds retaining the last factor](pp26-clips.md)
 add 48,327 safe errors. The proof charges each signed section to the
@@ -224,7 +235,9 @@ at that agreement count remains open.
 
 ### Specific domain bounds
 
-The [resultant list proof](resultant-list-floors.md) and the
+The [resultant list proof](resultant-list-floors.md), its
+[stabilized quarter-rate extension](mixed-resultant-quarter.md),
+[repeated elimination](recursive-resultants.md#production-certificates) and the
 [four-rate MCA proof](positive-jet-covers.md), together with the
 failure witnesses below, bound both operational answers on **each**
 smooth domain of length $2^{30}$,
@@ -235,15 +248,16 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 334,447,657 | 520,093,680 | 346,557,504 | 524,287,996 |
-| 1/4 | 576,430,942 | 792,723,457 | 593,120,906 | 794,820,609 |
+| 1/2 | 334,447,657 | 520,093,680 | 346,562,532 | 524,287,996 |
+| 1/4 | 576,430,942 | 792,723,457 | 593,416,493 | 794,820,609 |
 | 1/8 | 739,320,307 | 926,941,185 | 755,056,943 | 931,135,489 |
 | 1/16 | 847,967,371 | 1,000,341,505 | 861,034,112 | 1,002,438,657 |
 
 The list lower bounds exceed the earlier [adaptive half-rate](staircase-half-adaptive.md)
 and [coupled lower-rate](lower-rate-exchange.md) estimates even in the
 upper part of the field band. The new argument eliminates the highest
-derivative on singular solutions and counts them at order two.
+derivative on singular solutions. At half and quarter rates, elimination
+continues to an ordinary root count.
 For $p<2^{255}$ the half-rate list ceiling becomes **524,287,975** and
 the MCA ceiling becomes **520,093,656**. At the BLS scalar prime the
 half-rate ceilings drop further to **520,093,649** for MCA and

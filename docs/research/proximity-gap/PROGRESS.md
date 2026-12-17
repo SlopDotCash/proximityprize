@@ -1,5 +1,134 @@
 # Proximity Prize research progress
 
+**2026-12-17 · A second contact bound adds 11,673 safe errors at rate one sixteenth.**
+[Quadratic leading coefficients and separants](quadratic-contact-rebates.md)
+give first MCA failure at least **860,041,825** on every injective grid
+of length $2^{30}$ over primes at least the BLS scalar prime, for all
+positive finite widths. Two exact replays checked 119 signed intervals,
+all 16 uniform sources and 801,151 singleton shapes. The proof pays
+for a vanishing leading coefficient separately. Lean checks the budget
+algebra. The geometric argument is written.
+
+**2026-12-17 · Linear-size-field RS list bounds do not reach the prize subgroup.**
+[Arc folding, subspace designs and Yuan-Zhu over mu_n](arc-folding-subgroup.md).
+The near-capacity `O(1/eps)` list results (Yuan-Zhu 2612.20746, AGG26b,
+Guruswami-Wang folded RS) all rest on a root-equidistribution step
+`sum_i min{r, ord_{x_i} F} <= nD/p + o(n)` for the subspace-design minor,
+proved by spreading roots over the orbit of a primitive ratio. For `E = mu_n`
+(single coset, ratio of order exactly `n`) the dilation hypothesis fails
+(`|mu_n*S| = 30n`, not `<= 2n`) and the root bound is violated by the factor
+`p/n`, since every root of a divisor of `X^n-1` lies in `mu_n`. No arc-folding
+hybrid beats order three: its advantage is on arc-aligned errors, the binding
+attacks are coset-aligned (J6). Exact probe `arc_equidistribution.py` (PASS).
+The surviving route is a coset dichotomy for the minor (Target D05). [C/P]
+
+**2026-12-17 · Two list bounds by recursive elimination.**
+[The three-step certificates](recursive-resultants.md#production-certificates)
+raise the Lean list first-failure lower bounds to **346,562,532** at half
+rate and **593,416,493** at quarter rate. These gains of **5,028** and
+**39,482** errors use the full 128-bit budget. The proofs apply to every
+injective length-$2^{30}$ grid over primes at least the BLS scalar prime.
+Both supports exceed the same budget with the previous single elimination.
+
+**2026-12-17 · What the Paley lane can deliver for the prize.**
+[No proved chain runs from a Paley estimate to a prize bound](paley-prize-bridge.md).
+Every Paley link to Reed–Solomon codes goes from a list bound to Paley,
+uses another code, or works at $k+1$ or $k+2$ agreements. At primes
+$2^{254}\le q<2^{256}$ every list floor has $r/n\ge0.1366$, inside the
+norm-descent band, so its rational-centre lists are the
+characteristic-zero ones. There the list is a fibre count with additive
+phases only, and Parseval makes any coefficient bound vacuous by over
+$10^8$ bits. These are written arguments with a probe. No interval moves.
+
+**2026-12-17 · The five-agreement cap drops from 662 to 642.**
+[Charging intersections of three- and four-site lines](mixed-line-pair-prices.md)
+settles twenty more dimension-two budgets, **642–661**. On every smooth
+32-site coset and every positive finite width, the first MCA and list
+failures are 28 and 31 errors respectively. The geometric proof is
+written. Two exact replays covered 4,186,495 local profiles and all
+96 point profiles. Lean checks the summation and component arithmetic.
+
+**2026-12-17 · Recursive elimination down to polynomial roots.**
+[The recursive list theorem](recursive-resultants.md) now handles every
+derivative order in Lean. Each resultant is factored again, so its
+singular part can be counted one order lower until the ordinary root
+bound applies. The proof charges the actual degree of each factor and
+tracks the larger characteristic requirement. It applies to supported
+interpolation certificates at every finite interleaving width.
+
+**2026-12-17 · Ten more exact budgets on 32 sites.**
+[Charging line pencils by their pair partitions](affine-flat-pair-prices.md)
+bounds the number of five-hit bad labels by **662** at dimension two
+in characteristic different from three. For budgets **662–671** on
+every smooth 32-site coset and every positive width, MCA first fails
+at 28 errors and lists at 31. The proof uses a written configuration
+argument, an 82,347-profile replay and Lean for the final integer steps.
+
+**2026-12-17 · The cascade summation is sharp for integral counts.**
+The [source review and sharpness proof](surveys/2026-12-17-source-transfers.md)
+tracks twenty repositories and three papers. Lean proves the exact
+maximum over nested integer removal counts for any number of rounds.
+In all 84,322 distinct eighth-rate reservations, the first round
+dominates every unit price by more than a factor of two. This
+isolates the cost that must change within that relaxation.
+
+**2026-12-17 · Quarter-rate MCA with the last factor retained.**
+[Reserving the final factor in all three rounds](quarter-fourth-reserved.md)
+adds **57** safe errors to the fourth-power argument and raises the
+written first-failure lower bound to **588,103,062** for primes at
+least the BLS scalar prime. Lean proves the [allocation optimum](quarter-mca-reserved.md).
+Independent arithmetic checks cover all 64,360 profiles, including the
+boundary at height 171. The geometric argument remains written.
+
+**2026-12-17 · The three readings of the sponsor's threshold are one integer.**
+[The contract note](sponsor-contract-final-statements.md) states the
+proposition a complete solution must prove, with each quantifier traced
+to the sponsor's wording as re-read on 2026-12-17. Lean proves that the
+supremum of the safe radii is the first failing count divided by the
+length, that it is not attained, and that the last safe grid point is one
+step below. The attained-maximum predicates carry only safety at radius
+zero. No threshold is determined.
+
+**2026-12-17 · Cyclic spans on larger dyadic grids.**
+[Coefficient transfer at the two named primes](pp26-lift.md) holds for
+all quartic supports on 32,768 roots and quintic supports on 2,048 roots.
+Four exact runs covered 3,928,573,952 prefixes. After power substitution,
+three disjoint translates of such a quintic support cannot be fibres
+of a production pencil. This applies to the specified translates only.
+
+**2026-12-17 · Site-cost rows of the half-rate secondary step in Lean.**
+[`HalfListOrderRows`](../../../ArkLib/Research/ProximityGap/Frontier/HalfListOrderRows.lean)
+proves the basic rows of input (b) of the [half-rate kernel-floor map](half-list-kernel-floors.md).
+An irreducible first-order equation of positive derivative degree has
+contact order at most its degree in the function plus its degree in the
+derivative at every point. The squared site occupancies of a family of
+polynomials of degree at most $w$ sum to at most $|G|^2w+|G|n$. Together
+with the weighted contact budget these bound the mean contact order of a
+factor over the sites. `HeavyGroupBound` remains a hypothesis: the
+surplus inequality is not a concave function of the orders, so the mean
+does not yet give it. The kernel-checked floors 314,491,700 and
+314,491,713 do not move.
+[Lane log](swarm-2026-12-16-lean-closure.md)
+
+**2026-12-17 · Cubic fibres on 64 smooth sites.**
+[A reciprocal determinant and four finite-field censuses](pp26-secants.md)
+show that a degree-three rational map has at most three full fibres
+on a coset of the 64th roots in characteristic zero or above $3^{56}$.
+Three are attained. For 17 bad labels at 15 errors and dimension 32,
+the only remaining locator component degrees in the parameter are
+$5$ and $2+3$. The first failing error for budgets 16 and 17 remains
+in $\{15,16\}$.
+
+**2026-12-17 · A higher degree at quarter rate.**
+[Stabilization of the source count](mixed-resultant-quarter.md) admits
+jet degree 360 and raises the Lean list first-failure lower bound by
+**256,105** to **593,377,011**. The closed safe radius holds on every
+injective grid over primes at least the BLS scalar prime. A separate
+[all-order proof](all-order-resultant-counting.md) counts singular
+solutions at one lower derivative order and includes the case of an
+inactive highest derivative. The mixed elimination lemma allows a second
+independent equation when one is available.
+
 **2026-12-17 · Local choices in over-budget line families.**
 [Counting triples of labels](affine-site-choices.md) forces more than
 two local affine functions on at least **536,870,916** sites at rate
@@ -462,6 +591,19 @@ Lean checks selected inequalities and identities. The full estimates
 use written geometry and exact arithmetic. The earlier eighth-rate
 note now specifies the reduced excess in both relevant cases, E6 and Q1,
 as in its verifier.
+
+**2026-12-16 · The label inequality for lists in Lean.**
+On an injective grid over any field, distinct messages of degree
+below $k$ with at least $k$ marked hits each number at most
+$\binom{r+s}{r}$. Here $r$ and $s$ bound the affine dimensions of
+the messages and of the locators of the unmarked sites.
+[Lean proves this](../../../ArkLib/Research/ProximityGap/Frontier/SharedLabelBound.lean)
+with no remaining hypothesis, discharging the first of the three
+inputs of the [dimension obstruction](secant-rank.md). A scalar list
+above the BLS budget therefore has combined dimension at least 131
+in Lean. The steps to 132 and 133 still use written geometry.
+Unions of cosets attain the inequality, so it does not bound lists
+of large dimension.
 
 **2026-12-16 · Higher Lean MCA bounds at all four rates.**
 At length $2^{30}$ and tolerance $2^{-128}$, the first failures on each
