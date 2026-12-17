@@ -1593,6 +1593,7 @@ import ArkLib.Research.ProximityGap.Frontier.ReciprocalChartMoments
 import ArkLib.Research.ProximityGap.Frontier.ReciprocalChartReceivedOrder
 import ArkLib.Research.ProximityGap.Frontier.ReciprocalEnergyFailure
 import ArkLib.Research.ProximityGap.Frontier.ReciprocalFiberLists
+import ArkLib.Research.ProximityGap.Frontier.ReciprocalPolePalette
 import ArkLib.Research.ProximityGap.Frontier.ReciprocalSubsetSeparation
 import ArkLib.Research.ProximityGap.Frontier.ReciprocalTupleEnergy
 import ArkLib.Research.ProximityGap.Frontier.RecursiveListPacking

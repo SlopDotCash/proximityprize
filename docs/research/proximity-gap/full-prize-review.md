@@ -324,7 +324,7 @@ The table gives **first failing integer error counts** at length $2^{30}$ and to
 |---|---:|---:|---:|---:|
 | $1/2$ | 268,435,457–313,174,699 | 314,030,001–369,098,752 | 323,411,038–494,925,579 | 323,411,038–494,927,053 |
 | $1/4$ | 447,392,428–480,946,859 | 536,020,001–553,648,128 | 555,017,149–763,363,329 | 555,017,149–771,741,023 |
-| $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 713,716,191–918,552,552 | 713,716,191–918,552,569 |
+| $1/8$ | **536,870,912** | 671,088,640–679,477,248 | 713,716,191–918,552,551 | 713,716,191–918,552,569 |
 | $1/16$ | **536,870,912** | **715,827,882** | 822,217,802–989,855,731 | 822,217,802–989,855,740 |
 
 The [symmetric contact argument](symmetric-all.md) and
@@ -390,8 +390,10 @@ full construction and proof of nonjointness remain external.
 
 [Splitting the common zeros between two fibres](named-two-fibres.md)
 gives the half-rate list ceilings. The [signed opposite fibre](named-cubic-opposite.md)
-gives the eighth-rate ceilings. For the latter construction Lean checks
-the allocation and budget implications from the supplied counts. The [negative-doubling construction](new-quotient.md#the-two-named-prime-fields)
+gives the second-prime eighth-rate ceiling. Combining it with a
+[reciprocal pole](reciprocal-pole-eighth.md) improves the first-prime
+ceiling by one error. Lean checks the allocation and budget implications
+from the supplied counts. The [negative-doubling construction](new-quotient.md#the-two-named-prime-fields)
 gives the first-prime quarter-rate ceiling. The
 [six-anchor census](quarter-six-anchors.md) gives the second-prime
 quarter-rate ceiling. These six ceilings have written proofs and

@@ -12,6 +12,14 @@ allows extra unmarked hits. Lean checks several algebraic steps.
 The geometry is written, and the finite count uses exact integer
 arithmetic. Larger dimensions remain open.
 
+**2026-12-17 · First-prime eighth-rate list ceiling of 918,552,551.**
+On each smooth coset of length $2^{30}$, a [reciprocal pole](reciprocal-pole-eighth.md)
+and an opposite fibre give a single received word with **1,074,805,354**
+distinct messages in range. This exceeds the budget by 1,063,530 at
+every positive width and lowers the ceiling by one error. Lean verifies
+the local identities, embeddings and arithmetic. The full construction
+uses a written proof and an exact integer census.
+
 **2026-12-17 · Sharp width-two loss on a scalar alphabet.**
 The [conic code](conic-generator.md) attains scalar error $q/(q+1)$
 and interleaved error one under a uniform generator with $q+1$ seeds.
