@@ -1,0 +1,283 @@
+# Output of scripts/probes/s16_l23_cd_cells.sh all  (lane 23, 2026-12-17; box bx_mktnpstf)
+## octagon n=8 k=4 (r=4), e=2, all syndrome lines
+# p=17 n=8 k=4 r=4 e=2 t=3 mode=A dom=mu part=0/1
+# domain: 1 9 13 15 16 8 4 2
+lines_processed 89030
+label_histogram: 0:14376 1:35256 2:21640 3:11064 4:5958 5:456 6:256 7:24
+max_labels 7 (example heads=2 null_t=2)
+example a: 1 0 15 11  b: 0 1 7 1
+max labels by (null_t, heads_t) over lines with >= 0 labels  [count attaining]:
+  null=2 heads=0 : max_labels=4 [118]
+  null=2 heads=1 : max_labels=5 [456]
+  null=2 heads=2 : max_labels=7 [24]
+  null=2 heads=3 : max_labels=4 [80]
+  null=2 heads=6 : max_labels=2 [28]
+# p=41 n=8 k=4 r=4 e=2 t=3 mode=A dom=mu part=0/1
+# domain: 1 38 9 14 40 3 32 27
+lines_processed 2898086
+label_histogram: 0:1420636 1:1136264 2:238744 3:82256 4:19306 5:600 6:280
+max_labels 6 (example heads=2 null_t=2)
+example a: 1 0 0 40  b: 0 1 1 0
+max labels by (null_t, heads_t) over lines with >= 0 labels  [count attaining]:
+  null=2 heads=0 : max_labels=4 [266]
+  null=2 heads=1 : max_labels=5 [600]
+  null=2 heads=2 : max_labels=6 [280]
+  null=2 heads=3 : max_labels=4 [80]
+  null=2 heads=6 : max_labels=2 [28]
+# p=73 n=8 k=4 r=4 e=2 t=3 mode=A dom=mu part=0/1
+# domain: 1 10 27 51 72 63 46 22
+lines_processed 28797990
+label_histogram: 0:19439596 1:8138696 2:903544 3:277904 4:37370 5:600 6:280
+max_labels 6 (example heads=2 null_t=2)
+example a: 1 0 0 72  b: 0 1 1 0
+max labels by (null_t, heads_t) over lines with >= 0 labels  [count attaining]:
+  null=2 heads=0 : max_labels=4 [410]
+  null=2 heads=1 : max_labels=5 [600]
+  null=2 heads=2 : max_labels=6 [280]
+  null=2 heads=3 : max_labels=4 [80]
+  null=2 heads=6 : max_labels=2 [28]
+# p=97 n=8 k=4 r=4 e=2 t=3 mode=A dom=mu part=0/1
+# domain: 1 64 22 50 96 33 75 47
+lines_processed 89460870
+label_histogram: 0:66673428 1:20551368 2:1684360 3:499920 4:50914 5:600 6:280
+max_labels 6 (example heads=2 null_t=2)
+example a: 1 0 0 96  b: 0 1 1 0
+max labels by (null_t, heads_t) over lines with >= 0 labels  [count attaining]:
+  null=2 heads=0 : max_labels=4 [514]
+  null=2 heads=1 : max_labels=5 [600]
+  null=2 heads=2 : max_labels=6 [280]
+  null=2 heads=3 : max_labels=4 [80]
+  null=2 heads=6 : max_labels=2 [28]
+# p=17 n=8 k=4 r=4 e=2 t=3 mode=A dom=ap part=0/1
+# domain: 1 2 3 4 5 6 7 8
+lines_processed 89030
+label_histogram: 0:14442 1:35064 2:21739 3:11265 4:5694 5:546 6:259 7:21
+max_labels 7 (example heads=2 null_t=2)
+example a: 1 0 9 12  b: 0 1 1 1
+max labels by (null_t, heads_t) over lines with >= 0 labels  [count attaining]:
+  null=2 heads=0 : max_labels=4 [52]
+  null=2 heads=1 : max_labels=5 [546]
+  null=2 heads=2 : max_labels=7 [21]
+  null=2 heads=3 : max_labels=4 [56]
+  null=2 heads=6 : max_labels=2 [28]
+# p=41 n=8 k=4 r=4 e=2 t=3 mode=A dom=ap part=0/1
+# domain: 1 2 3 4 5 6 7 8
+lines_processed 2898086
+label_histogram: 0:1420779 1:1135872 2:238897 3:82709 4:18799 5:750 6:275 7:5
+max_labels 7 (example heads=2 null_t=2)
+example a: 1 0 13 36  b: 0 1 14 5
+max labels by (null_t, heads_t) over lines with >= 0 labels  [count attaining]:
+  null=2 heads=0 : max_labels=4 [129]
+  null=2 heads=1 : max_labels=5 [750]
+  null=2 heads=2 : max_labels=7 [5]
+  null=2 heads=3 : max_labels=4 [20]
+  null=2 heads=6 : max_labels=2 [28]
+# p=73 n=8 k=4 r=4 e=2 t=3 mode=A dom=ap part=0/1
+# domain: 1 2 3 4 5 6 7 8
+lines_processed 28797990
+label_histogram: 0:19439630 1:8138752 2:903004 3:278832 4:36748 5:744 6:272 7:8
+max_labels 7 (example heads=2 null_t=2)
+example a: 1 0 17 36  b: 0 1 32 20
+max labels by (null_t, heads_t) over lines with >= 0 labels  [count attaining]:
+  null=2 heads=0 : max_labels=4 [156]
+  null=2 heads=1 : max_labels=5 [744]
+  null=2 heads=2 : max_labels=7 [8]
+  null=2 heads=3 : max_labels=4 [16]
+  null=2 heads=6 : max_labels=2 [28]
+# p=97 n=8 k=4 r=4 e=2 t=3 mode=A dom=ap part=0/1
+# domain: 1 2 3 4 5 6 7 8
+lines_processed 89460870
+label_histogram: 0:66673410 1:20551632 2:1683490 3:501122 4:50156 5:780 6:278 7:2
+max_labels 7 (example heads=2 null_t=2)
+example a: 1 0 15 50  b: 0 1 9 61
+max labels by (null_t, heads_t) over lines with >= 0 labels  [count attaining]:
+  null=2 heads=0 : max_labels=4 [184]
+  null=2 heads=1 : max_labels=5 [780]
+  null=2 heads=2 : max_labels=7 [2]
+  null=2 heads=3 : max_labels=4 [16]
+  null=2 heads=6 : max_labels=2 [28]
+## n=8 k=2 (r=6), e=3 (t=4=2r/3), all lines with at least two labels
+# p=17 n=8 k=2 r=6 e=3 t=4 mode=B dom=mu part=0/1
+# domain: 1 9 13 15 16 8 4 2
+lines_processed 36941359
+label_histogram: 2:21811587 3:8480052 4:6503175 5:146300 8:245
+max_labels 8 (example heads=2 null_t=2)
+example a: 1 8 2 3 13 14  b: 0 15 2 16 11 12
+max labels by (null_t, heads_t) over lines with >= 0 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [7560]
+  null=1 heads=1 : max_labels=5 [137200]
+  null=2 heads=0 : max_labels=2 [11830]
+  null=2 heads=1 : max_labels=5 [9100]
+  null=2 heads=2 : max_labels=8 [245]
+  null=2 heads=5 : max_labels=3 [1731072]
+  null=3 heads=8+ : max_labels=2 [61551]
+# p=17 n=8 k=2 r=6 e=3 t=4 mode=B dom=ap part=0/1
+# domain: 1 2 3 4 5 6 7 8
+lines_processed 295530872
+label_histogram: 2:174492696 3:67840416 4:52025400 5:1170400 8:1960
+max_labels 8 (example heads=2 null_t=2)
+example a: 2 5 15 13 11 13  b: 5 6 13 1 0 11
+max labels by (null_t, heads_t) over lines with >= 0 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [60480]
+  null=1 heads=1 : max_labels=5 [1097600]
+  null=2 heads=0 : max_labels=2 [94640]
+  null=2 heads=1 : max_labels=5 [72800]
+  null=2 heads=2 : max_labels=8 [1960]
+  null=2 heads=5 : max_labels=3 [13848576]
+  null=3 heads=8+ : max_labels=2 [492408]
+# p=41 n=8 k=2 r=6 e=3 t=4 mode=B dom=mu part=0/6
+# domain: 1 38 9 14 40 3 32 27
+lines_processed 194034567
+label_histogram: 2:128659187 3:21550088 4:43663488 5:161776 8:28
+max_labels 8 (example heads=2 null_t=2)
+example a: 6 31 29 36 24 18  b: 9 11 32 9 34 32
+max labels by (null_t, heads_t) over lines with >= 3 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [1548]
+  null=1 heads=1 : max_labels=5 [157800]
+  null=2 heads=1 : max_labels=5 [3976]
+  null=2 heads=2 : max_labels=8 [28]
+  null=2 heads=5 : max_labels=3 [5768832]
+# p=41 n=8 k=2 r=6 e=3 t=4 mode=B dom=mu part=1/6
+# domain: 1 38 9 14 40 3 32 27
+lines_processed 193938095
+label_histogram: 2:128540847 3:21573028 4:43644383 5:179788 8:49
+max_labels 8 (example heads=2 null_t=2)
+example a: 39 15 29 36 4 28  b: 10 25 19 19 21 33
+max labels by (null_t, heads_t) over lines with >= 3 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [1278]
+  null=1 heads=1 : max_labels=5 [175080]
+  null=2 heads=1 : max_labels=5 [4708]
+  null=2 heads=2 : max_labels=8 [49]
+  null=2 heads=5 : max_labels=3 [5778888]
+# p=41 n=8 k=2 r=6 e=3 t=4 mode=B dom=mu part=2/6
+# domain: 1 38 9 14 40 3 32 27
+lines_processed 193938105
+label_histogram: 2:128494213 3:21666464 4:43615240 5:162160 8:28
+max_labels 8 (example heads=2 null_t=2)
+example a: 29 17 33 10 17 12  b: 28 4 5 12 15 39
+max labels by (null_t, heads_t) over lines with >= 3 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [1116]
+  null=1 heads=1 : max_labels=5 [158016]
+  null=2 heads=1 : max_labels=5 [4144]
+  null=2 heads=2 : max_labels=8 [28]
+  null=2 heads=5 : max_labels=3 [5801184]
+# p=41 n=8 k=2 r=6 e=3 t=4 mode=B dom=mu part=3/6
+# domain: 1 38 9 14 40 3 32 27
+lines_processed 193938105
+label_histogram: 2:128443469 3:21708516 4:43618417 5:167668 8:35
+max_labels 8 (example heads=2 null_t=2)
+example a: 18 36 15 4 29 3  b: 27 27 26 15 16 16
+max labels by (null_t, heads_t) over lines with >= 3 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [1314]
+  null=1 heads=1 : max_labels=5 [163664]
+  null=2 heads=1 : max_labels=5 [4004]
+  null=2 heads=2 : max_labels=8 [35]
+  null=2 heads=5 : max_labels=3 [5801184]
+# p=41 n=8 k=2 r=6 e=3 t=4 mode=B dom=mu part=4/6
+# domain: 1 38 9 14 40 3 32 27
+lines_processed 193938105
+label_histogram: 2:128429801 3:21714528 4:43620206 5:173528 8:42
+max_labels 8 (example heads=2 null_t=2)
+example a: 10 25 19 19 21 33  b: 39 15 29 36 4 28
+max labels by (null_t, heads_t) over lines with >= 3 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [1242]
+  null=1 heads=1 : max_labels=5 [169384]
+  null=2 heads=1 : max_labels=5 [4144]
+  null=2 heads=2 : max_labels=8 [42]
+  null=2 heads=5 : max_labels=3 [5801184]
+# p=41 n=8 k=2 r=6 e=3 t=4 mode=B dom=mu part=5/6
+# domain: 1 38 9 14 40 3 32 27
+lines_processed 193938110
+label_histogram: 2:128477030 3:21621556 4:43647681 5:191780 8:63
+max_labels 8 (example heads=2 null_t=2)
+example a: 8 28 24 7 2 5  b: 26 26 31 11 35 40
+max labels by (null_t, heads_t) over lines with >= 3 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [1062]
+  null=1 heads=1 : max_labels=5 [186856]
+  null=2 heads=1 : max_labels=5 [4924]
+  null=2 heads=2 : max_labels=8 [63]
+  null=2 heads=5 : max_labels=3 [5791128]
+# p=73 n=8 k=2 r=6 e=3 t=4 mode=B dom=mu part=0/7
+# domain: 1 10 27 51 72 63 46 22
+lines_processed 1634768361
+label_histogram: 2:1120461731 3:116532240 4:397297034 5:477328 8:28
+max_labels 8 (example heads=2 null_t=2)
+example a: 42 41 47 28 41 31  b: 23 64 24 17 52 11
+max labels by (null_t, heads_t) over lines with >= 3 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [846]
+  null=1 heads=1 : max_labels=5 [470696]
+  null=2 heads=1 : max_labels=5 [6632]
+  null=2 heads=2 : max_labels=8 [28]
+  null=2 heads=5 : max_labels=3 [40134528]
+# p=73 n=8 k=2 r=6 e=3 t=4 mode=B dom=mu part=1/7
+# domain: 1 10 27 51 72 63 46 22
+lines_processed 1634768361
+label_histogram: 2:1120253825 3:116714432 4:397304161 5:495908 8:35
+max_labels 8 (example heads=2 null_t=2)
+example a: 37 60 56 49 67 68  b: 27 29 46 27 48 46
+max labels by (null_t, heads_t) over lines with >= 3 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [1098]
+  null=1 heads=1 : max_labels=5 [489168]
+  null=2 heads=1 : max_labels=5 [6740]
+  null=2 heads=2 : max_labels=8 [35]
+  null=2 heads=5 : max_labels=3 [40134528]
+# p=73 n=8 k=2 r=6 e=3 t=4 mode=B dom=mu part=2/7
+# domain: 1 10 27 51 72 63 46 22
+lines_processed 1634768361
+label_histogram: 2:1120452537 3:116586940 4:397291630 5:437240 8:14
+max_labels 8 (example heads=2 null_t=2)
+example a: 35 53 45 72 19 39  b: 2 25 9 67 17 29
+max labels by (null_t, heads_t) over lines with >= 3 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [1170]
+  null=1 heads=1 : max_labels=5 [430864]
+  null=2 heads=1 : max_labels=5 [6376]
+  null=2 heads=2 : max_labels=8 [14]
+  null=2 heads=5 : max_labels=3 [40134528]
+# p=73 n=8 k=2 r=6 e=3 t=4 mode=B dom=mu part=3/7
+# domain: 1 10 27 51 72 63 46 22
+lines_processed 1634768361
+label_histogram: 2:1120479463 3:116399536 4:397311791 5:577508 8:63
+max_labels 8 (example heads=2 null_t=2)
+example a: 69 26 13 46 32 21  b: 57 45 8 66 72 49
+max labels by (null_t, heads_t) over lines with >= 3 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [918]
+  null=1 heads=1 : max_labels=5 [569496]
+  null=2 heads=1 : max_labels=5 [8012]
+  null=2 heads=2 : max_labels=8 [63]
+  null=2 heads=5 : max_labels=3 [40134528]
+# p=73 n=8 k=2 r=6 e=3 t=4 mode=B dom=mu part=4/7
+# domain: 1 10 27 51 72 63 46 22
+lines_processed 1634768361
+label_histogram: 2:1120387303 3:116628048 4:397296289 5:456700 8:21
+max_labels 8 (example heads=2 null_t=2)
+example a: 55 35 44 71 39 21  b: 42 53 40 19 5 48
+max labels by (null_t, heads_t) over lines with >= 3 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [1314]
+  null=1 heads=1 : max_labels=5 [450280]
+  null=2 heads=1 : max_labels=5 [6420]
+  null=2 heads=2 : max_labels=8 [21]
+  null=2 heads=5 : max_labels=3 [40134528]
+# p=73 n=8 k=2 r=6 e=3 t=4 mode=B dom=mu part=5/7
+# domain: 1 10 27 51 72 63 46 22
+lines_processed 1634768361
+label_histogram: 2:1120337917 3:116607632 4:397306458 5:516312 8:42
+max_labels 8 (example heads=2 null_t=2)
+example a: 51 12 65 47 24 63  b: 57 25 56 58 18 50
+max labels by (null_t, heads_t) over lines with >= 3 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [1386]
+  null=1 heads=1 : max_labels=5 [509272]
+  null=2 heads=1 : max_labels=5 [7040]
+  null=2 heads=2 : max_labels=8 [42]
+  null=2 heads=5 : max_labels=3 [40134528]
+# p=73 n=8 k=2 r=6 e=3 t=4 mode=B dom=mu part=6/7
+# domain: 1 10 27 51 72 63 46 22
+lines_processed 1634768361
+label_histogram: 2:1120462875 3:116484968 4:397303172 5:517304 8:42
+max_labels 8 (example heads=2 null_t=2)
+example a: 68 68 67 6 7 7  b: 14 49 52 64 56 31
+max labels by (null_t, heads_t) over lines with >= 3 labels  [count attaining]:
+  null=1 heads=0 : max_labels=4 [828]
+  null=1 heads=1 : max_labels=5 [510224]
+  null=2 heads=1 : max_labels=5 [7080]
+  null=2 heads=2 : max_labels=8 [42]
+  null=2 heads=5 : max_labels=3 [40134528]
