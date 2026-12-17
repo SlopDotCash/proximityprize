@@ -4727,9 +4727,13 @@ import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedShiftedProduction
 import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedShiftedShaped
 import ArkLib.Research.ProximityGap.Frontier._S16L28PencilLemma
 import ArkLib.Research.ProximityGap.Frontier._S16L28RealStructure
+import ArkLib.Research.ProximityGap.Frontier._S16L29ClassCountChar
 import ArkLib.Research.ProximityGap.Frontier._S16L29ClassCountDP
+import ArkLib.Research.ProximityGap.Frontier._S16L29FpTransfer
+import ArkLib.Research.ProximityGap.Frontier._S16L29FpTransferGen
 import ArkLib.Research.ProximityGap.Frontier._S16L29R1Core
 import ArkLib.Research.ProximityGap.Frontier._S16L29R1InTreeBridge
+import ArkLib.Research.ProximityGap.Frontier._S16L29R1Rate12N128
 import ArkLib.Research.ProximityGap.Frontier._S16L29R1Rate12N64
 import ArkLib.Research.ProximityGap.Frontier._S2NonSymTower
 import ArkLib.Research.ProximityGap.Frontier._S2PuncturedJohnsonDischarge
