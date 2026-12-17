@@ -1278,6 +1278,7 @@ import ArkLib.Research.ProximityGap.Frontier.PowerSumLogConvexSpacing
 import ArkLib.Research.ProximityGap.Frontier.PowerSumMaxBracket
 import ArkLib.Research.ProximityGap.Frontier.PowerSumRatioMeanFloor
 import ArkLib.Research.ProximityGap.Frontier.PowerSumRatioMonotone
+import ArkLib.Research.ProximityGap.Frontier.PredecessorLinePacking
 import ArkLib.Research.ProximityGap.Frontier.PrescribedProductList
 import ArkLib.Research.ProximityGap.Frontier.PrescribedProductThreshold
 import ArkLib.Research.ProximityGap.Frontier.PrimaryDivision

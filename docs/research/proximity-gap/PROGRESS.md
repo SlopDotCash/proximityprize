@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · At most three exceptional decoders per line.**
+At the half-rate predecessor on the named length-$2^{30}$ subgroups,
+a putative $e+2$ bad labels require [at least 89,478,486
+lines](predecessor-line-packing.md). At $e+3$ there can be no collinear
+triple. Lean proves that four collinear labels force two disjoint blocks
+of slack three from the incidence hypotheses. The apolar and subgroup
+steps are written. Both populations remain to be excluded.
+
 **2026-12-17 · Half-rate list safety through 351,392,824 errors.**
 At length $2^{30}$, primes at least the BLS scalar prime and tolerance
 $2^{-128}$, the [68-case comparison](combined-722349.md) raises the
