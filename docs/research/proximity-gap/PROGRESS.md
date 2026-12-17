@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate joint list safety reaches 351,448,824 errors.**
+[A weighted degree cut and a new weight-eight comparison](combined-722293.md)
+add **3,513** safe errors on every injective grid of length $2^{30}$
+over primes at least the BLS scalar prime, at every positive finite width.
+First list failure requires at least **351,448,825** errors at tolerance
+$2^{-128}$. The exact replay covers all 268 cases, including 1,992
+Newton states in the new comparison. Lean checks elementary grade
+inequalities and a finite cover. The complete geometric reduction
+remains written. The nonjoint MCA endpoint is unchanged.
+
 **2026-12-17 · Written second-prime quarter-rate floor rises to 536,030,001.**
 [Integer head occupancy](integer-head-occupancy.md) adds **10,000** safe
 errors on every injective grid. The exact allocation replay caps the bad

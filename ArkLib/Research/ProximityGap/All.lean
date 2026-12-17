@@ -1042,6 +1042,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaVerticalBudget
 import ArkLib.Research.ProximityGap.Frontier.McaVerticalTangent
 import ArkLib.Research.ProximityGap.Frontier.MinimumNormHits
 import ArkLib.Research.ProximityGap.Frontier.MixedContactDefect
+import ArkLib.Research.ProximityGap.Frontier.MixedGradeContact
 import ArkLib.Research.ProximityGap.Frontier.MixedInclusionOmissionJohnson
 import ArkLib.Research.ProximityGap.Frontier.MixedJetDescent
 import ArkLib.Research.ProximityGap.Frontier.MixedJetElimination
