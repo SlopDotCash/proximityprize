@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Two further smooth 32-site budgets by charging outside sites.**
+[One quarter per outside site](plane-site-debits.md) gives the cap
+**1,371** at four agreements. At dimension two the first MCA failure
+is **29** and first list failure **31** for budgets **1,371–4,959**
+at every positive width. The proof separates the charges for overlapping
+planes and for odd partners. The only remaining equality case requires
+six neighbors among three sites. Lean verifies the price and counting
+lemmas, an exact replay checks the 218,604 local profiles, and the
+geometric assembly is written.
+
 **2026-12-17 · Two uniform growth bounds at combined dimension 134.**
 On the smooth half-rate predecessor, [every rational pencil of height
 one through three](short-pencil-growth.md) in the common parameter

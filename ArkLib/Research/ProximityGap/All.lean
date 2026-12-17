@@ -1419,6 +1419,7 @@ import ArkLib.Research.ProximityGap.Frontier.PlaneCurveLinearAlgebra
 import ArkLib.Research.ProximityGap.Frontier.PlaneCurveReflexivity
 import ArkLib.Research.ProximityGap.Frontier.PlaneMargin
 import ArkLib.Research.ProximityGap.Frontier.PlanePolarCap
+import ArkLib.Research.ProximityGap.Frontier.PlaneSiteDebits
 import ArkLib.Research.ProximityGap.Frontier.PlasticDyadicPeriod
 import ArkLib.Research.ProximityGap.Frontier.PlateauThreeHeadPredecessor
 import ArkLib.Research.ProximityGap.Frontier.PoissonAveragedMGF

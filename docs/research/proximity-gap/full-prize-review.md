@@ -48,8 +48,8 @@ three-family construction attains it on the subgroup.
 At 24 errors the [maximum is 107](affine-core-prices.md). This
 uses a written counting proof and a finite integer verifier.
 For budgets 631 through 1,127, [four directions at infinity](affine-direction-prices.md)
-give first MCA failure at 28 errors. For budgets 1,373 through 4,959,
-[odd-plane pairing](odd-plane-pencils.md) and
+give first MCA failure at 28 errors. For budgets 1,371 through 4,959,
+[site charges](plane-site-debits.md), [odd-plane pairing](odd-plane-pencils.md) and
 [charges along three-site lines](affine-line-pencils.md) with an
 [exact field-size sieve](hesse-budget-sieve.md) and
 [three-line rigidity](affine-four-hit-rigidity.md)
