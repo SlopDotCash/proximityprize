@@ -683,6 +683,7 @@ import ArkLib.Research.ProximityGap.Frontier.FourHeadExtensionSharpness
 import ArkLib.Research.ProximityGap.Frontier.FourHeadPartitionAllocation
 import ArkLib.Research.ProximityGap.Frontier.FourHeadQuotient
 import ArkLib.Research.ProximityGap.Frontier.FourHeadWitness
+import ArkLib.Research.ProximityGap.Frontier.FourHitHesseExclusion
 import ArkLib.Research.ProximityGap.Frontier.FourInvolutionPairs
 import ArkLib.Research.ProximityGap.Frontier.FourLineHighSites
 import ArkLib.Research.ProximityGap.Frontier.FourPointDifferences

@@ -1,5 +1,14 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Arbitrary injective 32-site grids can exceed 1128 four-hit labels
+
+An [elliptic configuration](four-hit-elliptic-obstruction.md) gives 1136
+distinct finite nonjoint labels in dimension two on an explicitly
+constructed grid over the degree-eight extension of the field with
+65537 elements. Each witness has exactly four hits. This rules out a
+1128 upper bound based solely on injectivity and the corresponding
+448-ordinary-plane lower bound. The smooth-grid question remains open.
+
 ## 2026-12-17 · A polynomial bound p > n^C does not exclude production-shape accidents for C <= 2.65
 
 On $\mu_{32}\subset\mathbb F_{9697}$ the triple $A=\{0,2,6,16,26,30\}$,

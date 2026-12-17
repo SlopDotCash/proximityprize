@@ -1,5 +1,17 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Fourteen more exact smooth budgets on 32 sites.**
+For dimension two at every positive width and budget 1399 through 4959,
+first MCA failure is **29 errors** and first list failure **31**.
+[The Hesse plane price](four-hit-hesse-exclusion.md) applies to the
+remaining extension fields by [a six-cycle sieve](hesse-budget-sieve.md).
+Two replays agree on 38 candidate fields and 57,392,160 frames.
+[An odd-characteristic proof](affine-four-hit-rigidity.md) works on
+arbitrary injective grids from 1410. A separate [1136-label example](four-hit-elliptic-obstruction.md)
+shows why a sharp 1128 bound cannot follow from injectivity alone.
+Lean checks the projection algebra and final charges. Geometry and
+the finite enumerations remain separate.
+
 **2026-12-17 · The height-$2^{22}$ list parameter is cyclic or dihedral.**
 [A curve count](boundary-fibre-quotient.md) excludes the residual
 quadratic map at the top height in the half-rate BLS dimension-134
