@@ -477,6 +477,10 @@ At quarter rate the [one-site interval](quarter-interval.md) extends
 the ceiling **792,723,456** up to a strict cutoff near
 $1.08116\cdot2^{255}$. These are written bounds with integer verifiers.
 
+For the BLS12-381 scalar field, [reading a list through two derivatives](mca-derivative-pole.md) and [moving the padding to an eighth root](mca-phase-collisions.md#moving-the-padding-changes-the-answer) give the stronger half-rate ceiling **520,091,245**. The [transfer theorem](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectedList.lean) and [counting inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaPhaseCollisions.lean) are kernel-checked. The [mask counts](../../../scripts/probes/probe_mca_phase_collisions.py) and [BLS separation certificate](../../../scripts/probes/probe_mca_derivative_pole.py) use external verifiers. The same construction gives **520,092,596** outside fewer than $2^{117}$ exceptional primes in the stated range. The table retains the uniform bound.
+
+With a [common denominator of bounded degree](mca-common-denominator.md), the first failure is exactly $n-k-d+1$ on the intervals specified there. [Repeated sums](mca-repeated-sums.md) give a partial converse. [Three regions](mca-three-regions.md) and [a moving direction](mca-moving-direction.md) obstruct extending it to arbitrary pairs. In the linear budget regime [reversing the cubic correspondence](mca-missing-triples.md) gives additional necessary conditions at the unresolved half-rate predecessor.
+
 At $65497\cdot2^{240}+1$ and $118897\cdot2^{238}+1$ the
 [transferred derivative exclusions](mca-derivative-fields.md)
 give **520,092,586** and **520,091,249** respectively, with no

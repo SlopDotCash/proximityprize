@@ -15,6 +15,21 @@ ceiling 520,093,677. The stronger written safety bounds remain separate.
 A [three-group example](mca-dual-obstruction.md) rules out counting
 unmarked rows as marked in a proposed dual dimension estimate.
 
+**2026-12-17 · Distinguishing triples of MCA messages.**
+At the [maximum of total excess](mca-excess-rigidity.md), the
+[locator pairing](mca-locator-duality.md) gives
+[interpolation operators](mca-certificate-projection.md) at every
+complete fiber scale dividing the dimension. At the 256-fiber
+scale, after deleting one source the
+[remaining targets](mca-triple-tensors.md) number at most 62 or at
+least 4,194,305. The argument allows different beneficiaries at
+every site. Lean proves the projection formula and the rank and
+budget implications. The transfer to the graph is written.
+The [concurrent lines construction](mca-concurrent-lines.md)
+leaves two image counts open at 520,091,244 errors.
+The unrestricted half-rate first failure remains open.
+
+
 The [grand list research guide](list-structure.md) connects the
 locator constructions, sparse-error tests and rational rank bounds.
 
@@ -4760,6 +4775,149 @@ failing error counts to at least **349,248,287 / 597,595,805 /
 over a prime field with $p\ge P_{\rm BLS}$. The geometric and rank
 arguments are written. Lean checks the four final budget computations
 at the supplied inputs.
+
+**2026-12-12 · Grand MCA.** At half rate and length $2^{30}$,
+[phase-sensitive counting](mca-phase-collisions.md) gives failure by
+**520,091,245** errors over the BLS scalar field. Moving the padding to
+an eighth root frees the root orientation. Each of the
+[two derivatives](mca-derivative-pole.md) serves 1,710 groups of
+2,452 sites. Lean checks the
+[projected-list transfer](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectedList.lean).
+The signed sums and carry counts use an external exact verifier.
+In each of the 512 phases the [overlap model](mca-rigid-projections.md)
+has exact crossings at **520,091,407** with the original padding
+and **520,091,245** with eighth-root padding.
+[Recovering the masks](mca-fiber-values.md) extends both exact results
+to messages with bounded repetition on nonconstant fibers, keeping
+the initial interpolation conditions. Lean checks the
+[fiber count](../../../ArkLib/Research/ProximityGap/Frontier/McaFiberValues.lean), and
+an external verifier checks the two lattice exclusions.
+Lean checks the [moment inequalities and budget arithmetic](../../../ArkLib/Research/ProximityGap/Frontier/McaPhaseCollisions.lean)
+assuming the counts. A [mixed-pole bound](mca-mixed-projections.md)
+handles arbitrary arrangements of both fibers.
+Lean checks the [cut and incidence bounds](../../../ArkLib/Research/ProximityGap/Frontier/McaMixedProjections.lean)
+given the pair loads.
+The [common denominator](mca-common-denominator.md) gives an exact
+restricted threshold. [Repeated sums](mca-repeated-sums.md) sometimes
+recover a scalar list when the denominator is larger. For linear budgets,
+[reversing the correspondence](mca-missing-triples.md) recovers the cubic
+from a repeated neighborhood of size three and another of size two
+under the saturation hypotheses there.
+[Fiber counting](mca-fiber-compression.md) constrains fixed and
+[moving](mca-moving-fibers.md) rational maps, and
+[simultaneous correction](mca-simultaneous-correction.md) bounds the
+joint support of small discrepancies. Lean checks the
+[interpolation, counting and locator identities](../../../ArkLib/Research/ProximityGap/Frontier/McaFiberCompression.lean).
+[One extra label](mca-recovering-quotients.md) can hide every quotient
+if the marks are prescribed. For the ratio field of the messages
+themselves, [weighted sampling](mca-sampling-capacity.md) excludes
+every index at least $8m/5$ except the cyclic and dihedral fields
+of index $2m$, even for arbitrary agreement sets.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaSamplingCapacity.lean)
+checks the counting inequalities. The geometry and integral estimates
+are external. If at most $m$ agreements are common to all the chosen
+badness witnesses, [conditioning on hits and misses](mca-conditioning.md)
+and [interpolation with repeated coordinates](mca-weighted-jets.md)
+restrict **every index** to a cyclic or dihedral quotient, including
+the trivial quotient. Lean checks the
+[branching inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaConditioning.lean).
+The interpolation, geometry and arithmetic certificates are external.
+The [construction with three directions](mca-transverse-lines.md)
+realizes the trivial quotient even after deleting $2^{40}$ labels,
+with no common agreements. It uses 131,298 extra affine lines
+at $132m$ agreements. Lean checks the
+[extra line event](../../../ArkLib/Research/ProximityGap/Frontier/McaTransverseLine.lean).
+Using a [free intercept](mca-free-intercept.md) gives a different pair
+with an exact maximum of $132m$ within a specified class of messages.
+Even after deleting $2^{44}$ labels and choosing new messages in
+that class, the ratio field remains full through codimension 53.
+For the designated messages this fails at codimension 54.
+Lean checks the
+[selection and dispersion counts](../../../ArkLib/Research/ProximityGap/Frontier/McaFreeIntercept.lean).
+The [moving-pole estimate](mca-moving-poles.md) proves safety for
+rank-two ordinary pencils at $132m+240$ hits under a fiber
+repetition bound. At $132m+2452$ hits this allows 2,212 arbitrary
+changes outside the poles and puncture. Lean checks the
+[product identities and counting inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaMovingPoles.lean).
+The [uniform converse](mca-all-pencils.md) treats every affine
+ordinary numerator of degree at most 132 vanishing at the padding
+value, with arbitrary nonpole padding and no initial masks.
+With the specified denominator and repetition bound the first
+failure is exactly **520,091,245** errors. Lean checks the
+[shared site count and group-pair bound](../../../ArkLib/Research/ProximityGap/Frontier/McaAllPencils.lean).
+The phase and path estimates use external certificates.
+[Interpolation on a power graph](mca-diagonal.md) bounds agreement
+with arbitrary low-degree templates on each fiber. A counterexample
+at equality explains why the degree condition is strict. For the
+free-intercept pair, any unrestricted message improving the score
+must achieve at least 8,388,599 hits outside every 133 fibers.
+Lean checks the [resultant obstruction](../../../ArkLib/Research/ProximityGap/Frontier/McaDiagonal.lean)
+given the reduced interpolant bounds.
+The [136-fiber argument](mca-near-fibers.md) forces a polynomial
+of degree at most $128m$ into $K[X^m]$ from more than 553,418,752
+matches with independent constants on those fibers. This extends
+the uniform converse to include witnesses with fewer than
+231,828 hits outside some 136 nonpole fibers.
+Lean checks the [logarithmic derivative obstructions](../../../ArkLib/Research/ProximityGap/Frontier/McaNearFibers.lean).
+The reduction and auxiliary polynomial are written proofs.
+The [auxiliary space argument](mca-auxiliary-space.md) does the
+same for more than 549,310,464 matches on 134 fibers, covering
+fewer than 4,340,116 hits outside them. Lean checks the power
+obstruction and the dimension arithmetic. The trace exclusions
+use an external exact verifier.
+The [rotation argument](mca-primitive.md) gives the same exact
+crossing for one ball of signed changes in the nonpole hit sets,
+with arbitrary center and radius 2,099,604 in half the sum of
+absolute differences. The ordinary presentation is still assumed.
+An individual nonconstant rotation quotient contributes less than
+96% of the budget irrespective of the ball. Lean checks the
+[interpolation and allocation inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaPrimitive.lean).
+The recovery proof and tree estimates are external.
+For arbitrary received pairs, a [gap in the rank of locator ratios](mca-reciprocal.md)
+forces every over-budget family of badness-preserving masks at
+$132m+2452$ hits to have rank 128 or at least 130 over $K(X^{128m})$.
+Rank 128 is equivalent to common partially occupied $m$-fibers,
+including the selected subsets within them. Lean checks the
+[rank and counting inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaReciprocal.lean).
+The reciprocal variety and its specialization are written proofs.
+For genuine bad labels, [counting private subsets](mca-private-subsets.md)
+raises the required sum of the two constant-field dimensions to 134.
+The rank-128 branch is equivalent to 132 agreements on a punctured
+order-256 quotient in dimension 128. A positive instance there would
+give physical failure by 515,899,393 errors. Lean checks the
+[deletion induction](../../../ArkLib/Research/ProximityGap/Frontier/McaPrivateSubsets.lean).
+The quotient equivalence is a written argument.
+If either $132m+2451$ or $132m+2452$ is optimal, the
+[three-sheet argument](mca-three-sheets.md) forces the field of
+the exact agreement-locator ratios to have index **one, two or four**
+for every over-budget family at that score. At the higher score a
+nontrivial index also forces the union of the masks to cover the grid.
+Lean checks the [fixed-point count and inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaThreeSheets.lean).
+The change of variables, geometry and interpolation are written proofs.
+For these optimal scores, [replacing challenges at one site](mca-compensation.md)
+forces more than 16,781,312 distinct essential sites if all the labelled
+witnesses can be realized with 136 spare degrees. Lean checks
+[the replacement theorem](../../../ArkLib/Research/ProximityGap/Frontier/McaCompensation.lean)
+against the MCA predicate. The sampling and minimal-basis consequences
+are written arguments.
+[Keeping the challenge variable through interpolation](mca-label-filtration.md)
+puts the compatible message tuples in a common family with fibers of
+dimension at most 21 at **every** selected label. Lean checks
+[the determinant bound and cancellation before specialization](../../../ArkLib/Research/ProximityGap/Frontier/McaLabelFiltration.lean).
+The contact construction and projection argument are written proofs.
+For a single pencil, [the jet support obstruction](mca-jet-entropy.md)
+rules out the averaged determinant with divisor-closed jet support of
+size at most $2^{131}$ at either score, in all derivative orders.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaJetEntropy.lean)
+checks the exponent chain and price inequalities. The local rank and
+entropy arguments are written proofs.
+For the punctured quotient, [two combined differences](mca-combined-prefixes.md)
+exclude common degree five with a three-dimensional image algebra
+meeting a grid translate only in constants, when that translate
+preserves the divisor. Lean checks the
+[prefix count and the forced ambiguity](../../../ArkLib/Research/ProximityGap/Frontier/McaCombinedPrefixes.lean).
+The residue algebra application is a written proof.
+The unrestricted crossing remains open.
 
 **2026-12-12 · Two exact list results.** At length 16 and quarter rate
 the [five-agreement maximum](five-cubic-agreements.md) is 273 in

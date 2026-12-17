@@ -1734,6 +1734,31 @@ when the column phase separates. It leaves the general operator open.
 
 ## 2026-12-12 · Grand MCA
 
+* **The shifted product has many more collisions than either derivative.**
+  Moving 2,452 common zeros onto unused pole sites would support a
+  [third group of challenges](mca-shifted-products.md) if enough
+  values remained. A sufficient ordered collision estimate of $4.02V$
+  fails already on 28 occupancy patterns. The shifted inverse-pair
+  tree gives more than $155V$ ordered collisions within phases, where
+  $V$ is the orientation count. This refutes the estimate alone.
+
+* **No universal correction for prescribed marks.** At 520,091,245 errors
+  interchanging the two received rows brings a projective label into the
+  affine chart. [One choice of its marks](mca-recovering-quotients.md)
+  forces index one even after changing up to $2^{18}$ sites per mark.
+  Deleting that label restores the power quotient and leaves more than
+  the BLS budget. At 520,093,636 errors,
+  [an exact exceptional witness](mca-recovering-quotients.md#what-if-the-exceptional-label-can-choose-its-own-witness)
+  also defeats a large quotient even if the exceptional message and
+  its witness can change, keeping the derivative marks fixed.
+
+* **The optimal padding fiber can change when the occupancy varies.** The [original overlap model](mca-phase-collisions.md#the-third-moment-settles-both-overlap-models) has first failure at 520,091,407 errors on BLS. [Eighth-root padding](mca-phase-collisions.md#moving-the-padding-changes-the-answer) with the same denominator and the same number of old marks gives failure at 520,091,245. Thus an inverse theorem forcing the original fourth-root model at first failure would be false.
+
+* **An over-budget family through every site can have maximal common degree.** The [three-region construction](mca-three-regions.md) works at each of the four production rates. Local polynomial perturbations preserve all the required witnesses and exclude every global common denominator below the universal dimension bound. The error counts leave room for a more local inverse theorem at first failure.
+
+* **A moving direction cannot always be replaced by a short constant one.** The [reflection example](mca-moving-direction.md) has cofactor degree one and fewer than a $2^{-30}$ fraction of pairs with unique sums. It has a quadratic relation, yet every constant direction over the algebraic closure has degree at least $d-1$.
+
+* **The overlap tests alone cannot force a cubic.** At the half-rate predecessor with $n=2^{30}$, a [cyclic incidence construction](mca-missing-triples.md#a-failed-conjecture-about-counting) attains both prescribed loads, has a complete label graph, passes the pair, triple and four-site union tests, and has every site neighborhood distinct. It does not supply the required polynomial moments or received rows.
 * **Reducing the agreement count by one breaks these adaptive profiles.**
   The [adaptive contact tests](mca-adaptive-contact.md) give positive
   margins at the three certified counts. Keeping the profile recipes
