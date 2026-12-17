@@ -3,8 +3,9 @@
 """Replay local arithmetic from https://github.com/proximity-prize/proximity-prize.
 
 KoalaBear: jonashertner's TriNodeRank24T (#843), MasterBridge7000 and
-Anchor25QCertBanks (#849, #851, #852). Binary: RKursatV's Sphere51 (#850)
-and patternrecognition9-del's JointBase51 and JointMinor51 (#853).
+Anchor25QCertBanks (#849, #851, #852). Binary: RKursatV's Sphere51 (#850),
+patternrecognition9-del's JointBase51 and JointMinor51 (#853), and RKursatV's
+JTop52 and JGrid52 (#854).
 Reads pinned Git blobs. Neither executes submissions nor verifies Lean proofs.
 """
 
@@ -15,7 +16,7 @@ import re
 import subprocess
 import sys
 from functools import cache
-from itertools import accumulate
+from itertools import accumulate, permutations, product
 from pathlib import Path
 
 from compare_prize import parse_claim
@@ -34,11 +35,12 @@ HEADS = {
     851: "fc1f097b58ce07bf0f3a9451e2cefc648c439cec",
     852: "745d3cb4ce609d8ba606fdfa6257b275ac22f837",
     853: "7f0d47d3f819f0746ceac3285c13ef9e2be1545f",
+    854: "6cf6cdf3764fcf3d605fdf06b48eee2dd3a69bb5",
 }
 
 
 def source(repo, pr, stem):
-    track = "SubmissionBinaryLower" if pr in (850, 853) else "SubmissionLower"
+    track = "SubmissionBinaryLower" if pr in (850, 853, 854) else "SubmissionLower"
     spec = f"{HEADS[pr]}:ProximityPrize/{track}/{stem}.lean"
     raw = subprocess.check_output(
         ["git", "--no-replace-objects", "-C", str(repo), "cat-file", "blob", spec],
@@ -178,10 +180,17 @@ def coeffs(row):
     return values
 
 
+def terminal_polynomials(repo, pr):
+    rows = source(repo, pr, "GroupOfTerminalFieldSplit1044") + source(
+        repo, pr, "GroupOfTerminalJetRank9144")
+    data = re.findall(r"^def ((?:low|high)[567]):List BF64:=\[([^]]+)\]$", rows, re.M)
+    polys = {k: coeffs(v) for k, v in data}
+    require(len(data) == len(polys) == 6, f"#{pr} incomplete terminal polynomials")
+    return polys
+
+
 def check_minors(repo):
-    rows = source(repo, 853, "GroupOfTerminalFieldSplit1044") + source(
-        repo, 853, "GroupOfTerminalJetRank9144")
-    polys = {k: coeffs(v) for k, v in re.findall(r"def ((?:low|high)[567]):List BF64:=\[([^]]+)\]", rows)}
+    polys = terminal_polynomials(repo, 853)
     base = source(repo, 853, "JointBase51").split("def upperList51")[1].split("def upper51")[0]
     upper = [coeffs(row) for row in re.findall(r"\[([^]]+)\]", base)]
     require(len(upper) == 3, "expected three Frobenius decompositions")
@@ -213,19 +222,190 @@ def check_minors(repo):
     return {"splits": 3, "nonzero_minors": 9, "decoder": outputs}
 
 
+def bit_obstruction():
+    """Use the larger support from JTop52.bits, including every degree up to 8."""
+    bits = (*range(9), 16, 32, 64, 128)
+    pairs = {i+j for i, j in product(bits, repeat=2)}
+    triples = {i+j+k for i, j, k in product(bits, repeat=3)}
+    live = {(i, j, k) for i, j, k in product(bits, repeat=3) if i+j+k == 112}
+    require(live == set(permutations((16, 32, 64))), "#854 unexpected triple support")
+    for n in range(5):
+        target = 129*n + 112
+        # The exponent in b^128 is unrestricted, up to this target.
+        require(all(target-128*i-j not in pairs
+                    for i, j in product(range(target//128+1), range(5))),
+                f"#854 pair reaches target {target}")
+        possible = {(i, j) for i, j in product(range(n+1), repeat=2)
+                    if target-128*i-j in triples}
+        require(possible == {(n, n)}, f"#854 leading term not isolated at {target}")
+    return len(live)
+
+
+def frobenius(row, times):
+    for _ in range(times):
+        row = square(row)
+    return row
+
+
+def top_coefficient(base, top, low, high):
+    """Expand the triple product directly in the binary polynomial basis."""
+    require((len(base), len(top), len(low)) == (7, 8, 7), "#854 unexpected split lengths")
+    require(high == base + frobenius(top, 7)[7:], "#854 high5 decomposition failed")
+    value = 0
+    for i, j, k in product(range(len(top)), range(len(base)), range(len(low))):
+        if (1 << i) + (1 << j) + (1 << k) == 112:
+            value ^= mul(top[i], mul(base[j], low[k]))
+    require(value, "#854 zero coefficient at degree 112")
+    return value
+
+
+def decoder_outputs(row, start, high, low):
+    """Read high followed by low and its successive Frobenius shifts."""
+    outputs = []
+    for col in [high] + [frobenius(low, j) for j in range(len(row)-1)]:
+        value = 0
+        for i, x in enumerate(row, start):
+            value ^= mul(x, col[i] if i < len(col) else 0)
+        outputs.append(value)
+    return outputs
+
+
+def grid_margins(shape, gaps, bases, cost, height, period):
+    """Check grid's disjoint intervals, largest degree and strict dimension surplus."""
+    m, n, ell, k, r = shape
+    d, t, v = gaps
+    require(0 < r <= period, "#854 invalid grid multiplicity")
+    starts = sorted(i*d+j*t+a*v for i, j, a in product(range(m+1), range(n+1), range(ell+1)))
+    require(all(x+k < y for x, y in zip(starts, starts[1:])), "#854 overlapping grid intervals")
+    high = m*bases[0] + n*bases[1] + ell*bases[2] + starts[-1] + k
+    degree = (height+1)*r - high
+    count = len(starts)*(k+1) - ((m+ell)*cost+k+1)*r
+    require(min(degree, count) > 0, "#854 nonpositive grid margin")
+    return degree, count
+
+
+def grid_cases(period, size, d, t):
+    """JGrid52 price branches, numbered by grid call in source order.
+
+    Enumerate every offset allowed by the five step lemmas, even if the
+    polynomial producing it cannot exist. Return row, cost, axis multiplier, V.
+    """
+    if period == 256:
+        mid = size <= 6528
+        first, cost = (0, 50) if mid else (4, 70)
+        if t == 128:
+            yield first, cost, 0, 0
+        elif mid and t == 4096:
+            if d >= 3:
+                return  # Frame.smallSquare, handled separately
+            for v in range(32, 7937):
+                if v <= 3840 or v >= 4352:
+                    yield first + (1 if v <= 255 else 2), 20, 2, v
+        elif not mid and t == 8192:
+            for v in range(64, 7937):
+                yield first + (1 if v <= 255 else 2), 38, 1, v
+        else:
+            yield first+3, cost, 0, 0
+    elif t == 1024 and d == 0:
+        for v in (*range(32, 513), 1536):
+            yield 10, 2, 4, v
+    elif t == 1024 and d == 1:
+        yield 11, 4, 0, 0
+    elif t == 2048 and d < 4:
+        for v in range(64, 3585):
+            if v <= 1536 or v >= 2560:
+                yield 15 if v <= 511 else 16, 10, 2, v
+    elif t == 4096:
+        for v in range(64, 3585):
+            yield 20 if v <= 511 else 21, 12, 1, v
+    else:
+        row, cost = {256: (8, 18), 512: (9, 19), 1024: (12, 18), 1536: (13, 17),
+                     2048: (14, 16), 2560: (17, 15), 3072: (18, 14), 3584: (19, 13),
+                     4608: (22, 11), 5120: (23, 10)}[t]
+        yield row, cost, 0, 0
+
+
+def check_grids(text):
+    """Replay the integer cuts, conditional on Frame.top and the offset lemmas."""
+    rows = re.findall(r"apply grid u (?:v|\(flat S\)) (?:w|\(flat S\)) ((?:\d+ ){5})_", text)
+    shapes = [tuple(map(int, row.split())) for row in rows]
+    require(len(shapes) == 24, "#854 expected 24 grids")
+    seen = set()
+    grids = squares = 0
+    min_degree = min_count = None
+    for period, width, bound in [(256, 8192, 9215), (512, 4096, 5375)]:
+        for d, p in product(range(bound//period + 1), repeat=2):
+            size = max(period*d + period//2, period*p)
+            if size > bound:
+                continue
+            t = size - period*d
+            if period == 256:
+                if 6528 < size < 8192:
+                    continue
+                height = (3*size+11880-64*d)//6 if size <= 6528 else (8900+size)//3
+                if size <= 6528 and t == 4096 and d >= 3:
+                    cost = d + p
+                    k = 3*cost
+                    require(d+max(d, p) <= cost and 3 <= period and k < size and size+k < d+width
+                            and d+width+size+k < 3*(height+1)
+                            and 3*(cost+k+1) < 4*(k+1), "#854 small square failed")
+                    squares += 1
+                    continue
+            else:
+                if 4352 < size < 4608:
+                    continue
+                height = (size + (680 if size <= 4352 else 520))//2
+            for row, cost, mult, v in grid_cases(period, size, d, t):
+                if mult:
+                    require(p < (32 if row in (1, 2, 10) else 64), "#854 invalid step degree")
+                require(d+max(d, p) <= cost, f"#854 insufficient packed degree in row {row}")
+                degree, count = grid_margins(
+                    shapes[row], (width, t, v), (d, period*d, d+mult*period*d),
+                    cost, height, period)
+                min_degree = degree if not grids else min(degree, min_degree)
+                min_count = count if not grids else min(count, min_count)
+                grids += 1
+                seen.add(row)
+    require(seen == set(range(24)), "#854 uncovered grid")
+    return {"grids": len(seen), "grid_cases": grids, "small_squares": squares,
+            "min_degree_margin": min_degree, "min_count_margin": min_count}
+
+
+def check_binary52(repo):
+    polys = terminal_polynomials(repo, 854)
+    top = source(repo, 854, "JTop52")
+    grid = source(repo, 854, "JGrid52")
+    for text, names in [(top, ("base52", "top52")), (grid, ("vec6", "bigVec6", "vec7", "w7"))]:
+        for name in names:
+            row, = re.findall(rf"^(?:private )?def {name}:List BF64:=\[([^]]+)\]$", text, re.M)
+            polys[name] = coeffs(row)
+    value = top_coefficient(polys["base52"], polys["top52"], polys["low5"], polys["high5"])
+    decoders = {}
+    for name, start, j in [("vec6", 5, 6), ("bigVec6", 6, 6), ("vec7", 5, 7), ("w7", 6, 7)]:
+        out = decoder_outputs(polys[name], start, polys[f"high{j}"], polys[f"low{j}"])
+        require(out == [1] + [0]*(j+1-start), f"#854 decoder mismatch for {name}")
+        decoders[name] = out
+    return {"coefficient_112": value, "triple_terms": bit_obstruction(),
+            "decoders": decoders, **check_grids(grid)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repo", type=Path, help="local companion clone with pull refs")
+    parser.add_argument("--pr", type=int, choices=sorted(HEADS), help="replay a single pinned PR")
     args = parser.parse_args()
     reports = {}
-    for pr, head in HEADS.items():
+    selected = HEADS if args.pr is None else [args.pr]
+    for pr in selected:
         if pr == 850:
             result = check_sphere(args.repo)
         elif pr == 853:
             result = check_minors(args.repo)
+        elif pr == 854:
+            result = check_binary52(args.repo)
         else:
             result = check_windows(args.repo, pr)
-        reports[pr] = {"head": head, **result}
+        reports[pr] = {"head": HEADS[pr], **result}
     print(json.dumps(reports, indent=2))
 
 
