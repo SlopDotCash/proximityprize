@@ -363,6 +363,7 @@ import ArkLib.Research.ProximityGap.Frontier.ConicGeneratorSharpness
 import ArkLib.Research.ProximityGap.Frontier.ConstantFlagRank
 import ArkLib.Research.ProximityGap.Frontier.ConstantIndexGaussBarrier
 import ArkLib.Research.ProximityGap.Frontier.ContactBox
+import ArkLib.Research.ProximityGap.Frontier.ContactCoefficient
 import ArkLib.Research.ProximityGap.Frontier.ContactDeficit
 import ArkLib.Research.ProximityGap.Frontier.ContactDivision
 import ArkLib.Research.ProximityGap.Frontier.ContractFormulations
@@ -1108,6 +1109,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSparseLowLift
 import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
 import ArkLib.Research.ProximityGap.Frontier.McaSurfaceRows
 import ArkLib.Research.ProximityGap.Frontier.McaTangentRank
+import ArkLib.Research.ProximityGap.Frontier.McaTaylorBaseCharge
 import ArkLib.Research.ProximityGap.Frontier.McaTaylorRestoration
 import ArkLib.Research.ProximityGap.Frontier.McaTaylorWeight
 import ArkLib.Research.ProximityGap.Frontier.McaThirdBudget
