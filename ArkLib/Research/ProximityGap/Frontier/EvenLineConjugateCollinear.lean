@@ -248,8 +248,118 @@ theorem conj_unique_of_sections (κ : ℕ) (e₁ e₂ o₁ o₂ : F[X])
         (e₁.eval y - e₂.eval y - x₁ * (o₁.eval y + o₂.eval y)) * hsum
         + (o₁.eval y + o₂.eval y) ^ 2 * hx₁
 
+/-- A set `S` of points on which `e(X²) + X·o(X²)` (with `o ≠ 0` of degree `< κ`) agrees with a
+word pulled back along squaring has at most `κ - 1` antipodal pairs: its image under squaring
+has at least `|S| - (κ - 1)` points. -/
+theorem card_add_one_le_card_image_sq_add [DecidableEq F] (h2 : (2 : F) ≠ 0) (κ : ℕ) (g : F → F)
+    (e o : F[X]) (ho : o ≠ 0) (hod : o.natDegree < κ) (S : Finset F) (h0 : (0 : F) ∉ S)
+    (hS : ∀ x ∈ S, e.eval (x ^ 2) + x * o.eval (x ^ 2) = g (x ^ 2)) :
+    S.card + 1 ≤ (S.image (fun x => x ^ 2)).card + κ := by
+  have hfib : ∀ y ∈ S.image (fun x => x ^ 2),
+      (S.filter (fun x => x ^ 2 = y)).card ≤ 1 + (if o.eval y = 0 then 1 else 0) := by
+    intro y hy
+    by_cases hoy : o.eval y = 0
+    · have hite : (if o.eval y = 0 then 1 else 0 : ℕ) = 1 := by simp [hoy]
+      rw [hite]
+      obtain ⟨x, _, hxy⟩ := Finset.mem_image.mp hy
+      have hxy' : x ^ 2 = y := hxy
+      have hsub : S.filter (fun x' => x' ^ 2 = y) ⊆ {x, -x} := by
+        intro x' hx'
+        have h' : x' ^ 2 = x ^ 2 := ((Finset.mem_filter.mp hx').2).trans hxy'.symm
+        rcases sq_eq_sq_iff_eq_or_eq_neg.mp h' with h | h
+        · simp [h]
+        · simp [h]
+      exact (Finset.card_le_card hsub).trans (Finset.card_le_two.trans (by norm_num))
+    · have hite : (if o.eval y = 0 then 1 else 0 : ℕ) = 0 := by simp [hoy]
+      rw [hite, add_zero, Finset.card_le_one]
+      intro a ha b hb
+      obtain ⟨haS, hay⟩ := Finset.mem_filter.mp ha
+      obtain ⟨hbS, hby⟩ := Finset.mem_filter.mp hb
+      rcases sq_eq_sq_iff_eq_or_eq_neg.mp (hay.trans hby.symm) with h | h
+      · exact h
+      · exfalso
+        have h1 := hS a haS
+        have h3 := hS b hbS
+        rw [hay] at h1
+        rw [hby] at h3
+        have h4 : (2 : F) * (b * o.eval y) = 0 := by
+          rw [h] at h1; linear_combination h3 - h1
+        have hb0 : b ≠ 0 := fun hb0 => h0 (hb0 ▸ hbS)
+        rcases mul_eq_zero.mp h4 with h5 | h5
+        · exact h2 h5
+        · rcases mul_eq_zero.mp h5 with h6 | h6
+          · exact hb0 h6
+          · exact hoy h6
+  have hsum : S.card = ∑ y ∈ S.image (fun x => x ^ 2), (S.filter (fun x => x ^ 2 = y)).card :=
+    Finset.card_eq_sum_card_image (fun x => x ^ 2) S
+  have hroots : ((S.image (fun x => x ^ 2)).filter (fun y => o.eval y = 0)).card
+      ≤ o.natDegree := by
+    calc ((S.image (fun x => x ^ 2)).filter (fun y => o.eval y = 0)).card
+        ≤ o.roots.toFinset.card := Finset.card_le_card (by
+            intro y hy
+            rw [Multiset.mem_toFinset, mem_roots ho]
+            exact (Finset.mem_filter.mp hy).2)
+      _ ≤ Multiset.card o.roots := Multiset.toFinset_card_le _
+      _ ≤ o.natDegree := card_roots' o
+  have hle : ∑ y ∈ S.image (fun x => x ^ 2), (S.filter (fun x => x ^ 2 = y)).card
+      ≤ (S.image (fun x => x ^ 2)).card
+        + ((S.image (fun x => x ^ 2)).filter (fun y => o.eval y = 0)).card := by
+    calc ∑ y ∈ S.image (fun x => x ^ 2), (S.filter (fun x => x ^ 2 = y)).card
+        ≤ ∑ y ∈ S.image (fun x => x ^ 2), (1 + (if o.eval y = 0 then 1 else 0)) :=
+          Finset.sum_le_sum hfib
+      _ = (S.image (fun x => x ^ 2)).card
+            + ((S.image (fun x => x ^ 2)).filter (fun y => o.eval y = 0)).card := by
+          rw [Finset.sum_add_distrib, Finset.card_filter]; simp
+  omega
+
+/-- **The excess list of a pulled-back word is one conjugate pair (point-set form).** Let `B` be
+a base set of `h` points and `g` a word on it, read on square roots as `g(x²)`. Let
+`P₁ = e₁(X²) + X·o₁(X²)` and `P₂ = e₂(X²) + X·o₂(X²)` with all parts of degree `< κ` and
+`o₁, o₂ ≠ 0` agree with `g(x²)` on sets `S₁, S₂` of nonzero points over `B`, each of size at least
+`t`, where `2t + 4 > h + 6κ`. Then `P₂ = P₁` or `P₂ = P₁(-X)`. -/
+theorem excess_list_conj_unique [DecidableEq F] (h2 : (2 : F) ≠ 0) (κ h t : ℕ) (g : F → F)
+    (e₁ e₂ o₁ o₂ : F[X])
+    (he₁ : e₁.natDegree < κ) (he₂ : e₂.natDegree < κ)
+    (ho₁ : o₁.natDegree < κ) (ho₂ : o₂.natDegree < κ) (hn₁ : o₁ ≠ 0) (hn₂ : o₂ ≠ 0)
+    (B : Finset F) (hB : B.card = h)
+    (S₁ S₂ : Finset F) (h0₁ : (0 : F) ∉ S₁) (h0₂ : (0 : F) ∉ S₂)
+    (hB₁ : ∀ x ∈ S₁, x ^ 2 ∈ B) (hB₂ : ∀ x ∈ S₂, x ^ 2 ∈ B)
+    (hS₁ : ∀ x ∈ S₁, e₁.eval (x ^ 2) + x * o₁.eval (x ^ 2) = g (x ^ 2))
+    (hS₂ : ∀ x ∈ S₂, e₂.eval (x ^ 2) + x * o₂.eval (x ^ 2) = g (x ^ 2))
+    (hc₁ : t ≤ S₁.card) (hc₂ : t ≤ S₂.card) (hband : h + 6 * κ < 2 * t + 4) :
+    e₁ = e₂ ∧ (o₁ = o₂ ∨ o₁ = -o₂) := by
+  have c₁ := card_add_one_le_card_image_sq_add h2 κ g e₁ o₁ hn₁ ho₁ S₁ h0₁ hS₁
+  have c₂ := card_add_one_le_card_image_sq_add h2 κ g e₂ o₂ hn₂ ho₂ S₂ h0₂ hS₂
+  have hsub : S₁.image (fun x => x ^ 2) ∪ S₂.image (fun x => x ^ 2) ⊆ B := by
+    intro y hy
+    rcases Finset.mem_union.mp hy with hy | hy
+    · obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hy
+      have hxy' : x ^ 2 = y := hxy
+      exact hxy' ▸ hB₁ x hx
+    · obtain ⟨x, hx, hxy⟩ := Finset.mem_image.mp hy
+      have hxy' : x ^ 2 = y := hxy
+      exact hxy' ▸ hB₂ x hx
+  have hun := Finset.card_le_card hsub
+  have hui := Finset.card_union_add_card_inter (S₁.image (fun x => x ^ 2))
+    (S₂.image (fun x => x ^ 2))
+  apply conj_unique_of_sections κ e₁ e₂ o₁ o₂ he₁ he₂ ho₁ ho₂
+    (S₁.image (fun x => x ^ 2) ∩ S₂.image (fun x => x ^ 2)) (by omega)
+  intro y hy
+  obtain ⟨hy₁, hy₂⟩ := Finset.mem_inter.mp hy
+  obtain ⟨x₁, hx₁, hx₁y⟩ := Finset.mem_image.mp hy₁
+  obtain ⟨x₂, hx₂, hx₂y⟩ := Finset.mem_image.mp hy₂
+  have hx₁y' : x₁ ^ 2 = y := hx₁y
+  have hx₂y' : x₂ ^ 2 = y := hx₂y
+  refine ⟨x₁, x₂, hx₁y', hx₂y', ?_⟩
+  have a := hS₁ x₁ hx₁
+  have b := hS₂ x₂ hx₂
+  rw [hx₁y'] at a
+  rw [hx₂y'] at b
+  rw [a, b]
+
 end ProximityGap.TowerInduction
 
+#print axioms ProximityGap.TowerInduction.excess_list_conj_unique
 #print axioms ProximityGap.TowerInduction.conj_pair_core
 #print axioms ProximityGap.TowerInduction.conj_unique_of_sections
 -- Axiom audit: must report only `[propext, Classical.choice, Quot.sound]` (no `sorryAx`).

@@ -156,6 +156,15 @@ for the list sizes against `RS[μ_n, 2κ]` and `RS[μ_h, κ]`.
 `ProximityGap.TowerInduction.conj_unique_of_sections` [L]. The even explaining polynomials are
 the pullbacks of the base list at agreement `⌈t/2⌉`. ∎
 
+The uniqueness statement is kernel-checked in point-set form as
+`ProximityGap.TowerInduction.excess_list_conj_unique` [L]: a base set `B` of `h` points, a word
+`g` on it, two polynomials `e_i(X²) + X·o_i(X²)` with parts of degree `< κ` and `o_i ≠ 0`
+agreeing with `g(x²)` on sets `S_i` of nonzero points over `B` with `|S_i| ≥ t` and
+`2t + 4 > h + 6κ`; conclusion `e_1 = e_2` and `o_1 = ±o_2`. The counting step (at most `κ - 1`
+antipodal pairs in `S_i`) is `card_add_one_le_card_image_sq_add` [L]. The statement is about
+point sets and polynomials directly; it is not phrased through `ReedSolomon.code`, and the
+displayed inequality between list sizes (which also uses the two descent files) is written.
+
 The condition is `t/n > 1/4 + 3ρ/2`, wider than the unique band `(1 + ρ)/2` for `ρ < 1/4`, and
 above the Johnson agreement for every rate (`1/4 + 3ρ/2 - √ρ ≥ 1/12`).
 

@@ -15,7 +15,7 @@ Result note: [tower-one-fold-conjugate-collinearity.md](tower-one-fold-conjugate
 | Reverse even-direction collapse in the unique band `2t ≥ n + 2κ` | Proved against the real `explainableScalars`. Sharp at `t = h + κ - 1`. | [L] `EvenDirectionCollapseUniqueBand.lean`; [C] `probe_tower_even_collapse.py` |
 | Fold-profile blindness: every quantity built from constant folds and the interleaved pair is `GL_2(F)`-invariant, the level-`n` list is not | No-go for FRI-style invariants. | [P] note §2; [C] probe part B |
 | Conjugate collinearity: for an even line and `8κ + 3j ≤ h + 6` (`t = h + κ - j`), three excess scalars have explaining polynomials collinear up to `P ↦ P(-X)` | Algebraic core in Lean; wrapper from `explainableScalars` written only. | [L] `EvenLineConjugateCollinear.lean`; [P] note §3; [C] probe part A |
-| Excess list of an even word is one conjugate pair when `t > h/2 + 3κ - 2`, so `L_h(g, ⌈t/2⌉) ≤ L_n(g∘sq, t) ≤ L_h(g, ⌈t/2⌉) + 2` | Algebraic core in Lean; wrapper written. Inside Johnson (BCIKS20 already covers the radius on `μ_n`). | [L] `conj_unique_of_sections`; [P] note §3.3 |
+| Excess list of an even word is one conjugate pair when `t > h/2 + 3κ - 2`, so `L_h(g, ⌈t/2⌉) ≤ L_n(g∘sq, t) ≤ L_h(g, ⌈t/2⌉) + 2` | Uniqueness up to conjugation kernel-checked in point-set form (not through `ReedSolomon.code`); the list-size inequality is written. Inside Johnson (BCIKS20 already covers the radius on `μ_n`). | [L] `excess_list_conj_unique`, `conj_unique_of_sections`; [P] note §3.3 |
 | Two-sided fold law for even lines in that band: `|I_h(⌈t/2⌉)| ≤ |I_n(t)| ≤ |I_h(⌈t/2⌉)| + 2(n - t + 1) +` jointly explained scalars | Written proof. Band is wider than the unique band only for `ρ < 1/8`; never reaches Johnson. | [P] note §3 |
 
 ## What died and why (do not repeat)
@@ -78,6 +78,8 @@ is empty for the benchmark rates once `m ≥ 4`. Not pursued.
 
 - `785cd88e76`: `EvenDirectionCollapseUniqueBand.lean`, `EvenLineConjugateCollinear.lean`, both
   probes, the fold note, this log.
+- `f90a89c3af`: log update (first-moment comparison, depth-`m` remark).
+- The commit after that adds `excess_list_conj_unique` (point-set form of Proposition 3.3).
 
 ## Notes for other lanes
 
