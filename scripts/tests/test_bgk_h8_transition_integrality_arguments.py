@@ -24,7 +24,7 @@ class BgkH8TransitionIntegralityArguments(unittest.TestCase):
         return result
 
     def test_unknown_arguments_refused(self):
-        for args in [("--bogus",), ("extra",)]:
+        for args in [("--bogus",), ("--h",), ("--he",), ("--hel",), ("extra",)]:
             with self.subTest(args=args):
                 result = self.assert_refused(*args)
                 self.assertEqual(result.stdout, '')
@@ -33,6 +33,22 @@ class BgkH8TransitionIntegralityArguments(unittest.TestCase):
         result = self.run_probe()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('strict Wick bounds do not round down without extra production divisibility.', result.stdout)
+
+
+class ProbeBgkH8TransitionIntegralityAssertionsArgumentsTests(unittest.TestCase):
+    def test_refuses_to_run_with_assertions_disabled(self):
+        import subprocess
+        import sys
+        from pathlib import Path
+
+        script = Path(__file__).resolve().parents[2] / "scripts/probes/probe_bgk_h8_transition_integrality.py"
+        result = subprocess.run(
+            [sys.executable, "-O", str(script)],
+            capture_output=True, text=True, timeout=60,
+        )
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("assertions", result.stderr)
 
 if __name__ == "__main__":
     unittest.main()
