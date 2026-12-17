@@ -77,9 +77,15 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,098,623 | 792,723,457 | 792,723,456 |
+| 1/4 | 588,103,005 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,767,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,030,152 | 1,000,341,505 | 1,000,341,505 |
+
+At rate $1/4$, [two slopes and the fourth power of the first jet](pp26-fourth.md)
+add 4,382 safe errors on every injective grid. Failure of both slope
+tests forces a low-degree rational description or a smaller support.
+Lean checks the alignment and witness identities. The complete argument
+uses written geometry and an exact arithmetic replay.
 
 At rate $1/16$, [interval bounds retaining the last factor](pp26-clips.md)
 add 48,327 safe errors. The proof charges each signed section to the

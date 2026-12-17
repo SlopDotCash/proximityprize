@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Quarter-rate MCA gains 4,382 safe errors.**
+[Two contact orders on one factor](pp26-fourth.md) force the fourth
+power of the first derivative to disappear or identify a common
+rational value. The first failure is at least **588,103,005** for
+every injective grid of length $2^{30}$, every prime at least the BLS
+scalar prime and every positive width. The proof uses exact arithmetic
+over 64,360 triples. Lean checks the alignment and counting lemmas.
+The full argument remains written.
+
 **2026-12-17 · Projected Early cuts add 1,000 safe errors at rate one eighth.**
 [Two derivative products in the first removal round](projected-eighth.md)
 give first MCA failure at least **751,767,825** on every injective grid
