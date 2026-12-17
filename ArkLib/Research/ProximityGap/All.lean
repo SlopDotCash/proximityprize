@@ -369,6 +369,7 @@ import ArkLib.Research.ProximityGap.Frontier.ContactCoefficient
 import ArkLib.Research.ProximityGap.Frontier.ContactDeficit
 import ArkLib.Research.ProximityGap.Frontier.ContactDivision
 import ArkLib.Research.ProximityGap.Frontier.ContactHankelDifference
+import ArkLib.Research.ProximityGap.Frontier.ContactHighSites
 import ArkLib.Research.ProximityGap.Frontier.ContactObservable
 import ArkLib.Research.ProximityGap.Frontier.ContractFormulations
 import ArkLib.Research.ProximityGap.Frontier.CoordinateChartAndHeightSum

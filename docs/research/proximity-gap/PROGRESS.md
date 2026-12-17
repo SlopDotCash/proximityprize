@@ -40,6 +40,15 @@ first-failure floors are **334,706,660**, **576,700,577** and **848,180,801**
 on smooth domains in the BLS-to-256-bit range at every positive width.
 The written lower bounds and the failure witnesses remain unchanged.
 
+**2026-12-17 · Half-rate joint list safety through 351,462,667 errors.**
+[Two high-contact trajectories](contact-high-sites.md) force a
+coefficient constraint on the grade-87 comparison. A new signed order,
+a seven-section moment schedule and two weight-twelve repairs add
+**1,108** safe errors to the written bound on every injective grid.
+Lean checks the two-message argument from the chart coefficients,
+37 price inequalities and the strict numerical crossing. The rank
+and geometric inputs to the 268-case count remain external.
+
 **2026-12-17 · Half-rate lists are safe through 351,461,559 errors in the written proof.**
 [One coefficient](coefficient-list.md) limits forward contact at all sites,
 adding **1,683** safe errors over the switching schedule. The 268-case

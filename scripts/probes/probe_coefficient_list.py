@@ -17,6 +17,7 @@ from scripts.probes.fourth_order_lists import degree25_weighted as weighted
 from scripts.probes.fourth_order_lists import graded_moments as kernel
 
 A = 722280265
+SPLIT = ((25, 95), (26, 93))
 N, D, R, require = j.N, j.D, j.REGULAR, j.require
 
 
@@ -137,7 +138,7 @@ def high(d, q):
 
 def boundary():
     rows = []
-    for d, grade in ((25, 95), (26, 93)):
+    for d, grade in SPLIT:
         for q in (1, 2):
             W, V, c, order, H = 577460, 980545, 118635, 907750, 3420000
             Z = j.moments(W, V, c, ((3, 2, H),), 101)[0]
@@ -222,7 +223,7 @@ def initial():
                 require(row == kernel.affine(*args, 100003), "extra degree 31")
                 extra.append(row)
             d, grade = 32, 96
-        if (w, d, grade) in ((12, 25, 95), (12, 26, 93)):
+        if w == 12 and (d, grade) in SPLIT:
             # The moment loop still uses the old strict upper cutoff.
             # The missing actual grade is covered by boundary().
             gaps.append((w, d, grade))
@@ -233,7 +234,7 @@ def initial():
         report = bridge.verify("initial")
         with bridge.parameters():
             report["boundary"] = bridge.boundary_moments(section_limit=3)
-    require(gaps == [(12, 25, 95), (12, 26, 93)] and len(extra) == 2, "split cases")
+    require(gaps == [(12, d, g) for d, g in SPLIT] and len(extra) == 2, "split cases")
     report["deferred_grades"] = gaps
     report["affine"].extend(extra)
     return report
@@ -286,7 +287,10 @@ def verified(rows):
     return rows
 
 
-def combine(results):
+def combine(
+    results, *, moment_lengths=(6, 96, 11, 11), weight_lengths=(8, 29),
+    degree26_sections=2, tail_charge=127110128484454237290527377266578964530,
+):
     from scripts.probes.fourth_order_lists import combined_722349 as prior
 
     universe = set(kernel.TERMINAL)
@@ -310,12 +314,12 @@ def combine(results):
 
     boundary_rows = verified(results["boundary"])
     supplemental = {(r["w"], r["degree"], r["grade"], r["q"]): r for r in boundary_rows}
-    require(len(supplemental) == len(boundary_rows) == 7, "split and reserved grades")
+    require(len(supplemental) == len(boundary_rows) == 2 * len(SPLIT) + 3, "split and reserved grades")
     initial_rows = results["initial"]
     require(initial_rows["hits"] == A, "initial marking")
     require(
         [(r["d"], r["sections"]) for r in initial_rows["boundary"]]
-        == [(25, 3), (26, 2), (27, 2)],
+        == [(25, 3), (26, degree26_sections), (27, 2)],
         "weight-twelve section census",
     )
     for key in sorted(universe):
@@ -346,7 +350,7 @@ def combine(results):
     low = results["low"]
     require(low["agreements"] == A and low["remaining_population"] == R, "low marking")
     require(
-        [r[-1] for r in low["refined_moments"]] == [6, 96, 11, 11],
+        tuple(r[-1] for r in low["refined_moments"]) == moment_lengths,
         "refined moment section census",
     )
     require(
@@ -354,7 +358,7 @@ def combine(results):
         "refined fibre census",
     )
     require(
-        [len(low["weight_eight_schedules"][str(d)]) for d in (21, 22)] == [8, 29],
+        tuple(len(low["weight_eight_schedules"][str(d)]) for d in (21, 22)) == weight_lengths,
         "weight-eight section census",
     )
     for q, w, d, bill in low["charges"]:
@@ -363,7 +367,7 @@ def combine(results):
                 for g in low["deferred_grades"]:
                     bill = max(bill, supplemental.pop((w, d, g, q))["charge"])
             add((q, w, d), bill, "low weights")
-    require(not supplemental, "all seven split rows used")
+    require(not supplemental, "all split rows used")
     for r in results["early"]["rows"]:
         require(not r["failed"] and r["agreements"] == A, "early marking")
         for q in (1, 2):
@@ -443,7 +447,7 @@ def combine(results):
     }
     require(
         summary["maximum_charge"] == 135716351763242027709850028243660800000
-        and summary["largest_tail"] == 127110128484454237290527377266578964530,
+        and summary["largest_tail"] == tail_charge,
         "maximum published charges",
     )
     print("VERIFIED", summary, flush=True)

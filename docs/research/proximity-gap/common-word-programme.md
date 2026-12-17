@@ -68,7 +68,7 @@ ceilings are in the linked list table.
 
 | Rate | Finite Johnson | DKT reference | Written LIST safe | Written MCA safe | Al Kindi LIST fails by |
 |---|---:|---:|---:|---:|---:|
-| 1/2 | 314,491,699 | 332,969,542 | 351,461,559 | 345,621,824 | 528,482,305 |
+| 1/2 | 314,491,699 | 332,969,542 | 351,462,667 | 345,621,824 | 528,482,305 |
 | 1/4 | 536,870,913 | 570,379,879 | 599,662,224 | 588,168,622 | 796,917,761 |
 | 1/8 | 694,116,762 | 731,154,480 | 763,069,705 | 751,836,871 | 931,135,489 |
 | 1/16 | 805,306,370 | 839,549,996 | 869,444,371 | 860,153,504 | 1,002,438,657 |
@@ -84,7 +84,7 @@ full geometric reductions and the large shape enumerations still rely
 on the written proofs and exact computations.
 
 The half-rate entries combine separate lines of work. The
-[coefficient census](coefficient-list.md#assembly-and-reproduction)
+[retuned coefficient census](contact-high-sites.md#accounting-and-checks)
 and the [shared-intersection MCA bound](mca-clipped-rank.md) apply
 to all injective grids in this range. The [independent degree-sixteen
 calculation](mca-degree-sixteen.md) reaches 344,860,229 safe errors.
@@ -113,6 +113,7 @@ python3 -B scripts/probes/probe_locator_annihilator.py
 python3 -B scripts/probes/probe_locator_cubic_matrix.py --sparse
 python3 -B -m scripts.probes.fourth_order_lists.contact_histogram --jobs 2 --report /tmp/retuned.json
 python3 -B -m scripts.probes.probe_coefficient_list --jobs 2 --report /tmp/coefficient-list.json
+python3 -B -m scripts.probes.probe_contact_high_sites --jobs 2 --report /tmp/high-sites.json
 python3 -B scripts/probes/probe_mca_taylor_frontiers.py
 python3 -B scripts/probes/probe_mixed_five_cuts.py
 python3 -B scripts/probes/probe_mixed_five_nonconcurrent.py

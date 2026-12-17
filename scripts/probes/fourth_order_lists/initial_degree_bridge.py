@@ -159,10 +159,10 @@ def boundary_moments(*, section_limit=2):
     return records
 
 
-def signed_squarefree():
+def signed_squarefree(*, last_cap=15834):
     d, r = 25, 9
     part = (1,) * 16
-    sp = (100000, 78696, 137768, 15834, 485330)
+    sp = (100000, 78696, 137768, last_cap, 485330)
     m, W, V, cc, H = sp
     co = (32207204, 0, c.M)
     bill, local = c.local_prices(r, part, -1, 0, co)
