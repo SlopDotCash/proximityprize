@@ -11,6 +11,40 @@ coefficient recovery inequality remains an input. The
 now gives both bounds in the volume calculation before extracting
 the mixed coefficient. These changes leave the threshold unchanged.
 
+**2026-12-17 · Non-affine derivative weights.** The [joint resultant](joint-jet-resultant-degree.md)
+retains the derivative index under elimination. [Shared derivative strata](stratified-polar-incidence.md)
+bound the cost of proper sections. The [scalar list theorem](sparse-weight-strata.md)
+allows non-affine weights. At total degree 600 and positive-slot cap 200,
+weights (1,6,6,6) fit the BLS list budget where every affine cap-based
+price exceeds it. The same support needs 749,819,194 agreements for
+interpolation, so this comparison gives no new production cutoff.
+
+**2026-12-17 · The smooth 32-site plane bound reaches 1,368.**
+[An exact identity for the site degrees](plane-exact-sites.md) and
+[charges on overlaps](plane-seven-overlaps.md) exclude seven units
+of deficit. At dimension two this adds budget 1,368 to the interval
+with first MCA failure at 29 errors and first list failure at 31.
+The written proof uses exact replays of 75 surviving disjoint profiles
+and 51,238 single-site tuples, including 17 that require further charges.
+
+**2026-12-17 · Seven cubics on eight sites.** The [rigidity proof](sixteen-cubic-seven-rigidity.md)
+classifies 48 word classes, proves a sharp maximum of three coexisting exceptional
+selections, and lowers the bound from 63 to 58 for families without a six-site
+joint head in any selected full support. The classification uses 9,715,200
+exact rank checks and a characteristic transfer. Lean covers the second
+template, the one-mode obstruction and the final arithmetic. The full
+sixteen-site range remains **29 ≤ M₈ ≤ 67** under the stated field guard.
+
+**2026-12-17 · Sixteenth-rate MCA safety reaches 860,170,824 errors.**
+[Regular product contact](sixteenth-product-bridge-03g.md) and
+[actual-degree sections](degree-ladder-sections-03g.md) give a first
+failure of at least **860,170,825**. This adds 17,320 on any injective
+length-$2^{30}$ grid at every positive width over primes at least the
+BLS scalar prime and tolerance $2^{-128}$. The written proof uses exact
+checks on 801,151 shapes with 604 independent population and moment
+checks and 183,717 independent strip and graph counts. Lean checks
+supporting algebra. The exact cutoff remains open.
+
 **2026-12-17 · A single local order for two parts of the half-rate proof.**
 Lean now constructs the valuations in the
 [discriminant bound and Newton cuts](mca-nested-discriminants.md#6-exact-replay-and-formal-coverage).
@@ -28,6 +62,15 @@ A first horizontal derivative excludes it. Lean checks all 67 and 97
 shapes and reduces the aggregate problem to this exception from the
 stated price bounds. The geometric estimates are written.
 
+**2026-12-17 · A common receiver rules out large abstract support families.**
+At all four rates [more than $2^{128}$ candidate supports](sunflower-determinant-barrier.md)
+pass shifted determinant tests through order $k-2048$. Yet
+[2,048 selected supports](core-restriction-contraction.md) force every
+compatible receiver to be a single codeword. The calculation uses
+uniform support sampling. [Actual message families](family-multiplier-floor.md)
+at lower agreement counts can preserve as many as **4,194,304** extra
+dimensions. The unrestricted list thresholds remain open.
+
 **2026-12-17 · What a common receiver forces on blocks of agreements.**
 [Three-message constraints](geometric-block-compatibility.md) and
 [geometric rank counts](geometric-block-list-cap.md) give a sharp cap
@@ -36,6 +79,21 @@ of **42** consecutive-run messages at the tested BLS half-rate point.
 less than **81.12%** of the BLS budget, leaving scattered supports open.
 [Four explicit supports](rotated-agreement-multiplicity.md) pass every
 triple test but cannot occur together at one receiver.
+
+**2026-12-17 · Half-rate list safety through 351,460,234 errors.**
+The [grade-93 calculation](content-reserve-half.md) adds 358 safe
+errors for every injective grid and positive width in the stated
+prime range. It uses the earlier geometric arguments and a new replay
+of all 268 cases. Lean verifies the signed summation under its explicit
+hypotheses. The [cross-pair bound](list-pair-projection.md) reduces
+ten to **one** pair for each support of three eighths of the grid.
+The [half-grid bound](list-root-cover.md) handles larger supports.
+
+For MCA, [the calibrated construction](mca-calibrated.md) limits the
+use of additional parameters. For Paley, [short samples](paley-seed-catalogue.md)
+bound the number of exceptional rectangles and give a
+[probability formulation](paley-rare-tail.md) of the remaining conjecture.
+Neither establishes the unrestricted conclusion.
 
 **2026-12-17 · The exact number of consecutive rotations for separation.**
 At the tested half-rate agreement counts,
