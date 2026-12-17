@@ -28,6 +28,23 @@ class ProbeSevenColumnsArguments(unittest.TestCase):
                 self.assertEqual(result.stdout, "")
                 self.assertIn("usage:", result.stderr)
 
+    def test_optimized_run_refused(self):
+        # python -O strips the probe's 14 verification asserts, so
+        # the probe must refuse instead of running unchecked;
+        # --help still works because the guard runs after parsing.
+        result = subprocess.run(
+            [sys.executable, "-O", str(PROBE)],
+            capture_output=True, text=True, timeout=60,
+            cwd=PROBE.parent)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("assertions enabled", result.stderr)
+        result = subprocess.run(
+            [sys.executable, "-O", str(PROBE), "--help"],
+            capture_output=True, text=True, timeout=60,
+            cwd=PROBE.parent)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("usage:", result.stdout)
+
     def test_help_still_works(self):
         for args in [("--help",), ("-h",)]:
             with self.subTest(args=args):
