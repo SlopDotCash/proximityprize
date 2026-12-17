@@ -9,6 +9,7 @@ witnesses, all scalar budgets, and fixed-profile adjacent failures.
 
 from itertools import product
 from pathlib import Path
+import re
 from probe_positive_jet_covers import evaluate, high_count, N, BUDGET
 from probe_positive_jet_matching import maximum_matching, verify, coefficient, small_checks
 from probe_quadratic_taylor_parent import (
@@ -378,6 +379,9 @@ def check_source_text():
         / "ArkLib/Research/ProximityGap/Frontier/TaylorParentMca.lean"
     )
     text = path.read_text()
+    # Compare all profile fields, allowing the Lean declaration to wrap after any comma.
+    rows = re.findall(r"^\s*\|\s*(\d+)\s*=>\s*⟨([\d,\s]+)⟩", text, re.MULTILINE)
+    assert len(rows) == len(PROFILES)
     for idx, d in enumerate(PROFILES):
         fields = [
             d["A"],
@@ -393,7 +397,8 @@ def check_source_text():
             d["C2"],
             d["B"],
         ]
-        assert f"| {idx} => ⟨" + ", ".join(map(str, fields)) + "⟩" in text
+        branch, values = rows[idx]
+        assert int(branch) == idx and list(map(int, values.split(","))) == fields
         assert str(d["fs"]).replace(" ", "") + ".getD b 0" in text
         for t, z, b in d["covers"]:
             assert f"| {idx}, {t}, {z} => {b}\n" in text
