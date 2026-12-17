@@ -719,7 +719,7 @@ def covers(intervals, lo, hi):
     return start > hi
 
 
-def finish(caps):
+def finish(caps, *, direct_bound=None, ten_alone=False):
     early = caps["early"]
     middle = tuple((max(caps["height"][j], caps["middle"][j]) for j in range(3)))
     initial = [early, middle]
@@ -796,8 +796,18 @@ def finish(caps):
         return exceptional_bill + max(options)
 
     pre = exceptional_bill + pooled_prefix((0, 0, 0), initial)
-    final_uniform = [mixed(k, A, g2, caps[name]) for name, *_ in UNIFORM[4:]]
-    uniform_peel = max((mixed(k, A, g2, caps[name]) for name, *_ in UNIFORM[4:11]))
+    # At index ten the Ten source in frontier mode handles a singleton
+    # linear product, so no other terminal removal accompanies it.
+    # Older profiles keep their original envelope.
+    def active(name):
+        return not ten_alone or name != "ten"
+
+    final_uniform = [
+        mixed(k, A, g2, caps[name]) for name, *_ in UNIFORM[4:] if active(name)
+    ]
+    uniform_peel = max(
+        mixed(k, A, g2, caps[name]) for name, *_ in UNIFORM[4:11] if active(name)
+    )
     nine_prices = [
         mixed(k, A, (1350, max(d, 12), 9), (H, V, W))
         for idx, d, V, lo, hi in SIGNED_INTERVALS
@@ -805,6 +815,13 @@ def finish(caps):
         if w == 9
     ]
     combined_uniform = pre + max(uniform_peel, *peel_prices) + max(final_uniform)
+    if ten_alone:
+        ten = next(r for r in UNIFORM if r[0] == "ten")
+        require(FRONTIER_MODE and g2[2] == 10 and all(t[2] == 10 for t in ten[-1]),
+                "Ten requires the entire residual index and last degree one")
+        isolated = pre + mixed(k, A, g2, caps["ten"])
+        print("separate Ten total", isolated, "other uniform", combined_uniform, flush=True)
+        combined_uniform = max(combined_uniform, isolated)
     combined_signed = pre + mixed(k, A, g2, caps["base"]) + max(final_signed_prices)
     pair = (
         pre
@@ -862,6 +879,8 @@ def finish(caps):
                         if (w, a, d) == (7, 2, 20) and h >= 430
                         else single(k, A, h, d, w, a)
                     )
+                    if direct_bound is not None:
+                        price = min(price, direct_bound(k, A, h, d, w, a, price))
                     total = prefix(h, d, w) + price
                     peak = max(peak, (total, h, d, w, a, price))
             peaks[w, a] = peak

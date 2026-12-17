@@ -1,5 +1,24 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Common-word bounds for LIST and MCA.**
+[The nine investigations](common-word-programme.md) connect the
+multiplication constraints for a single received word to the geometry
+of its locators. [Minimal product dimension](common-word-inverse.md)
+forces a shared rational parameter and complete fibres. It also permits
+completion to the binomial list size on the same grid at a new centre.
+At **549,453,955 hits** on the BLS half-rate grid, a
+[two-slot contraction and hyperplane argument](mixed-five-cuts.md)
+now forces combined affine dimension **at least 135** for an overflow.
+The geometry is written. Lean checks the conditional path prices.
+[Switching sections](switching-contact.md) give **351,459,876** safe
+errors at half rate for joint LIST. [Taylor base conditions and revised
+profiles](mca-taylor-base-loci.md) give **751,800,719** at eighth rate
+and **860,153,504** at sixteenth rate for MCA. All three improvements
+are written results with exact replays and partial Lean certificates.
+The [cubic test](cubic-anchor-shortening.md) now gives at most **66**
+labels on every injective 16-site grid and **65** on smooth cosets under
+the stated characteristic guard.
+
 **2026-12-17 · Lean verifies list safety through 863,267,038 errors at rate 1/16.**
 The [weighted Taylor calculation](weighted-list-profiles.md) adds
 **521,665** safe errors to the previous pinned count. The first

@@ -89,8 +89,16 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 |---|---:|---:|---:|
 | 1/2 | 344,856,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,168,623 | 792,723,457 | 792,723,456 |
-| 1/8 | 751,799,825 | 926,941,185 | 926,941,185 |
-| 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
+| 1/8 | 751,800,720 | 926,941,185 | 926,941,185 |
+| 1/16 | 860,153,505 | 1,000,341,505 | 1,000,341,505 |
+
+[Simultaneous Taylor conditions](mca-taylor-base-loci.md) and revised
+profiles add **895** safe errors at eighth rate and **1,680** at
+sixteenth rate. At eighth rate the new charge covers a failed direct
+test. At sixteenth rate separating the index-ten case already gives the
+gain with the earlier sections. The Taylor charge removes the need
+for four extra splits there. All 183,828 and 801,151 shapes respectively
+are checked by exact replays. The geometric proof is written.
 
 At half rate [counting both orders at an intersection](mca-partial-restoration.md)
 adds another 75,000 safe errors. Twenty divisions can be made with
@@ -440,14 +448,15 @@ preceding count by 16. Completing [two outside decoders](sixteen-cubic-double-ex
 gives 29 bad labels at eight errors. Lean checks the field-size window,
 hole completion and local MCA events. The finite censuses and specialization
 use exact external computations. A [coupled Gram bound](sixteen-cubic-coupled-gram.md)
-caps the eight-error count at **71** on every injective sixteen-site
-domain over any field. This leaves **29 ≤ M₈ ≤ 71** on smooth domains
-in characteristic zero or above 113. At budgets **71–279** the first
-failure is nine or ten. On smooth grids in characteristic zero or with
+gave the cap 71. On smooth grids in characteristic zero or with
 $p^b>2^{160}$, [matching prices](sixteen-cubic-matching-prices.md)
-give **29 ≤ M₈ ≤ 68**. [Joint matching charges](sixteen-cubic-joint-matchings.md)
-then give **29 ≤ M₈ ≤ 67** under the same guard. The nine-or-ten conclusion
-now includes **67–70**. For **266–279** it is exactly ten when
+and [joint matching charges](sixteen-cubic-joint-matchings.md)
+gave 68 and 67 respectively. [Shortening at pairs and triples](cubic-anchor-shortening.md)
+gives **66** on every injective sixteen-site grid over any field.
+This leaves **29 ≤ M₈ ≤ 66** on smooth grids in characteristic zero
+or above 113. Under the matching guard the new estimate is
+**29 ≤ M₈ ≤ 65**. At budgets **66–279** the first failure is nine
+or ten, also at 65 under that guard. For **266–279** it is exactly ten when
 $p^b>2^{160}$ with $b=|⟨p,-1⟩ \bmod 16|$, by the
 [nine-error bound](sixteen-cubic-all-directions.md). The upper bounds
 are written proofs with exact arithmetic checks and Lean lemmas for

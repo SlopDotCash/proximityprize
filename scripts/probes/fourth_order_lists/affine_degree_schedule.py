@@ -273,6 +273,9 @@ def verify(
     grade_values=None,
     controls=True,
     require_unpriced=True,
+    *,
+    dual=None,
+    choose=schedule,
 ):
     require(722000000 <= A <= N, "residual marking range")
     report = {
@@ -294,7 +297,7 @@ def verify(
                     d in (25, 26, 27, 28) and q in (1, 2) and d <= grade <= d + 11,
                     "case range",
                 )
-                W, V, c, h, b, rho = schedule(d, q, grade)
+                W, V, c, h, b, rho = choose(d, q, grade)
                 require(
                     4 * c <= W <= V < D + 1 - 2600 and h >= V, "source degree guards"
                 )
@@ -311,6 +314,8 @@ def verify(
                     row == comparison(A, d, q, grade, h, 100003, rho, b, (W, V, c)),
                     ("two specializations", d, q, grade),
                 )
+                if dual is not None:
+                    row = dual(row, A, d, rho, b)
                 if require_unpriced:
                     require(
                         row["surplus"] > 0,
@@ -377,7 +382,7 @@ def verify(
         "fixed-support predecessor fails",
     )
     report["unpriced_positive_at_reference"] = all(
-        r["surplus"] > 0 for r in report["rows"]
+        r.get("original_surplus", r["surplus"]) > 0 for r in report["rows"]
     )
     report["least_floor"] = min(r["floor"] for r in report["rows"])
     report["maximum_charge"] = max(r["charge"] for r in report["rows"])

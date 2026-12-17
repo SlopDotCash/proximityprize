@@ -22,7 +22,10 @@ def require(ok, message):
         raise ArithmeticError(message)
 
 
-def part(name):
+def part(name, hits=None):
+    # The marked_contact_half client also overrides HITS in its isolated worker.
+    if hits is None:
+        hits = HITS
     require(__debug__, "Inherited cone and residual checks require assertions enabled")
     if name == "initial":
         from . import initial_degree_bridge as bridge
@@ -30,14 +33,14 @@ def part(name):
         report = bridge.verify()
         require(bridge.c.REMAINING == REGULAR, "bridge reserve")
         require(
-            bridge.upper.A == 722000000 and report["hits"] == 722283000 <= HITS,
+            bridge.upper.A == 722000000 and report["hits"] == 722283000 <= hits,
             "boundary marking",
         )
         return report
     if name == "low":
         from . import fibre_low_weight as low
 
-        cover = low.verify(HITS)
+        cover = low.verify(hits)
         require(
             len(cover) == 55 and low.REPORT["remaining_population"] == REGULAR,
             "low coverage",
@@ -51,12 +54,12 @@ def part(name):
     if name == "early":
         from . import graded_eleven as early
 
-        rows, prices = early.verify(HITS)
+        rows, prices = early.verify(hits)
         require(early.late.pr.REMAINING == REGULAR, "early reserve")
         require([r["degree"] for r in rows] == [22, 23, 24], "early degrees")
         for row in rows:
             require(
-                not row["failed"] and row["agreements"] == HITS,
+                not row["failed"] and row["agreements"] == hits,
                 "unresolved early grade",
             )
         return {"rows": rows, "prices": prices}
@@ -66,7 +69,7 @@ def part(name):
         twelve.band_checks()
         report = twelve.full_check()
         require(
-            report["hits"] == 722000000 <= HITS and twelve.c.REMAINING == REGULAR,
+            report["hits"] == 722000000 <= hits and twelve.c.REMAINING == REGULAR,
             "degree-twelve reserve",
         )
         return report
@@ -76,10 +79,10 @@ def part(name):
         name in (25, 26, 27, 28) and late.REMAINING == REGULAR,
         "affine degree and reserve",
     )
-    return late.verify(HITS, degrees=(name,), controls=name == 25)
+    return late.verify(hits, degrees=(name,), controls=name == 25)
 
 
-def combine(results):
+def combine(results, hits=HITS, expected_first=351443842):
     from . import graded_moments as kernel, combined_722349 as earlier
 
     universe = frozenset(earlier.outer.old.ref.rs.TERMINAL)
@@ -141,7 +144,7 @@ def combine(results):
     for d in range(25, 29):
         report = results[d]
         require(
-            report["hits"] == HITS and report["least_integer_marking"] <= HITS,
+            report["hits"] == hits and report["least_integer_marking"] <= hits,
             "late marking",
         )
         for q in (1, 2):
@@ -159,10 +162,10 @@ def combine(results):
         for q in (1, 2):
             add((q, 12, d), bill, "weight twelve")
     require(prices.keys() == universe, "all 268 cases")
-    require(N - HITS + 1 == 351443842, "endpoint")
+    require(N - hits + 1 == expected_first, "endpoint")
     summary = {
-        "agreements": HITS,
-        "first_failure_at_least": N - HITS + 1,
+        "agreements": hits,
+        "first_failure_at_least": N - hits + 1,
         "inventory": len(prices),
         "tail": len(remaining),
         "largest_bound": max(v for v, _ in prices.values()),
