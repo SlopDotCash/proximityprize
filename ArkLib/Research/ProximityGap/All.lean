@@ -66,6 +66,7 @@ import ArkLib.Research.ProximityGap.Frontier.AffineCoreOperational
 import ArkLib.Research.ProximityGap.Frontier.AffineCoreTriangleCharge
 import ArkLib.Research.ProximityGap.Frontier.AffineDirectionEndpoint
 import ArkLib.Research.ProximityGap.Frontier.AffineDirectionPrices
+import ArkLib.Research.ProximityGap.Frontier.AffineFanoRowsKernel
 import ArkLib.Research.ProximityGap.Frontier.AffineFiveHitBound
 import ArkLib.Research.ProximityGap.Frontier.AffineFlatPairPrice
 import ArkLib.Research.ProximityGap.Frontier.AffineFourCoreRank
@@ -73,6 +74,9 @@ import ArkLib.Research.ProximityGap.Frontier.AffineFourDirections
 import ArkLib.Research.ProximityGap.Frontier.AffineFourHitBound
 import ArkLib.Research.ProximityGap.Frontier.AffineFullPlanes
 import ArkLib.Research.ProximityGap.Frontier.AffineGeometricMcaBound
+import ArkLib.Research.ProximityGap.Frontier.AffineGradeChecks
+import ArkLib.Research.ProximityGap.Frontier.AffineGradeCount
+import ArkLib.Research.ProximityGap.Frontier.AffineGradeTaylor
 import ArkLib.Research.ProximityGap.Frontier.AffineHeadBudget
 import ArkLib.Research.ProximityGap.Frontier.AffineLinePencils
 import ArkLib.Research.ProximityGap.Frontier.AffineListIncidences
@@ -80,7 +84,19 @@ import ArkLib.Research.ProximityGap.Frontier.AffineLocalPriceCertificates
 import ArkLib.Research.ProximityGap.Frontier.AffineLowerEndpointFields
 import ArkLib.Research.ProximityGap.Frontier.AffineMultiplierOverlap
 import ArkLib.Research.ProximityGap.Frontier.AffineNonternaryMcaBound
+import ArkLib.Research.ProximityGap.Frontier.AffineOddEndpointField
+import ArkLib.Research.ProximityGap.Frontier.AffineOddLocalKernel
+import ArkLib.Research.ProximityGap.Frontier.AffineOddMcaKernel
+import ArkLib.Research.ProximityGap.Frontier.AffineOddOperationalKernel
 import ArkLib.Research.ProximityGap.Frontier.AffinePairDeletion
+import ArkLib.Research.ProximityGap.Frontier.AffinePencil672Kernel
+import ArkLib.Research.ProximityGap.Frontier.AffinePencil672Operational
+import ArkLib.Research.ProximityGap.Frontier.AffinePencilEndpointField
+import ArkLib.Research.ProximityGap.Frontier.AffinePencilGeometryKernel
+import ArkLib.Research.ProximityGap.Frontier.AffinePencilMcaKernel
+import ArkLib.Research.ProximityGap.Frontier.AffinePencilOperationalKernel
+import ArkLib.Research.ProximityGap.Frontier.AffinePencilPriceKernel
+import ArkLib.Research.ProximityGap.Frontier.AffinePencilSparseKernel
 import ArkLib.Research.ProximityGap.Frontier.AffinePlaneCoreExclusion
 import ArkLib.Research.ProximityGap.Frontier.AffinePlaneDefect
 import ArkLib.Research.ProximityGap.Frontier.AffinePlanePartition
@@ -768,6 +784,7 @@ import ArkLib.Research.ProximityGap.Frontier.GradedCurvature
 import ArkLib.Research.ProximityGap.Frontier.GradedInterpolation
 import ArkLib.Research.ProximityGap.Frontier.GradedLoss
 import ArkLib.Research.ProximityGap.Frontier.GradedMatrix
+import ArkLib.Research.ProximityGap.Frontier.GradedPinnedList
 import ArkLib.Research.ProximityGap.Frontier.GradedPolynomialKernel
 import ArkLib.Research.ProximityGap.Frontier.GradedPrimary
 import ArkLib.Research.ProximityGap.Frontier.GradedPromotion
@@ -1024,6 +1041,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaFourCaps
 import ArkLib.Research.ProximityGap.Frontier.McaFourCapsCount
 import ArkLib.Research.ProximityGap.Frontier.McaFourCapsPrice
 import ArkLib.Research.ProximityGap.Frontier.McaFreshHits
+import ArkLib.Research.ProximityGap.Frontier.McaFullVariationBudget
 import ArkLib.Research.ProximityGap.Frontier.McaHalfLayers
 import ArkLib.Research.ProximityGap.Frontier.McaHeightTransfer
 import ArkLib.Research.ProximityGap.Frontier.McaHigherVariation
@@ -1069,6 +1087,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSparseLowLift
 import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
 import ArkLib.Research.ProximityGap.Frontier.McaSurfaceRows
 import ArkLib.Research.ProximityGap.Frontier.McaTangentRank
+import ArkLib.Research.ProximityGap.Frontier.McaTaylorRestoration
 import ArkLib.Research.ProximityGap.Frontier.McaThirdBudget
 import ArkLib.Research.ProximityGap.Frontier.McaThirdFlags
 import ArkLib.Research.ProximityGap.Frontier.McaThirdTangent
@@ -2059,6 +2078,11 @@ import ArkLib.Research.ProximityGap.Frontier.SixHitCubics
 import ArkLib.Research.ProximityGap.Frontier.SixHitDeletion
 import ArkLib.Research.ProximityGap.Frontier.SixSplitListWitness
 import ArkLib.Research.ProximityGap.Frontier.SixSplitPencil
+import ArkLib.Research.ProximityGap.Frontier.SixteenAffineEndpointField
+import ArkLib.Research.ProximityGap.Frontier.SixteenAffineFourWitness
+import ArkLib.Research.ProximityGap.Frontier.SixteenAffineMixedKernel
+import ArkLib.Research.ProximityGap.Frontier.SixteenAffineOperationalKernel
+import ArkLib.Research.ProximityGap.Frontier.SixteenAffinePencilKernel
 import ArkLib.Research.ProximityGap.Frontier.SixteenCosetListLower
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicAnchoredPrices
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicBudgetWindow

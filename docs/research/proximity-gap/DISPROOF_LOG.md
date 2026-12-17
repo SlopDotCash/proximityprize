@@ -1,5 +1,17 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · The primary count runs out before the signed comparisons
+
+In the [full variation calculation](mca-full-variations.md) hold
+the height 6469 and all other choices fixed. At 728,959,976
+agreements the primary surplus is −439248767186. The signed
+comparisons still have slack there. The first one to fail as the
+agreement count decreases has index six, degree and height 16,
+third exponent one and site order 12. Its surplus goes from
+2353273154489606950 to −13007046310734323106 between 728,959,599
+and 728,959,598 agreements. These tests only rule out extending
+the fixed numerical certificate by substitution.
+
 ## 2026-12-17 · The cubic norm height cannot bound coefficient energy
 
 The [order-16 quartet](pp26-sharpheight.md#the-unrestricted-four-row-bound-and-its-limitation)

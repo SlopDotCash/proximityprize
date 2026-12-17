@@ -55,11 +55,15 @@ give first MCA failure at 28 errors. For budgets 1,371 through 4,959,
 [three-line rigidity](affine-four-hit-rigidity.md)
 give first MCA failure at 29 errors. First list failure occurs at 31
 errors on both intervals on every smooth 32-site coset.
-Lean proves the complete statements for [budgets 704 through 1,127
-on smooth cosets](affine-small-grid-exclusions.md) and [1,419 through
-4,959 on arbitrary injective grids](affine-full-plane-kernel.md). These proofs include every positive width.
-Budgets 631 through 703 and 1,373 through 1,418 rest on the written
-geometry above and are not covered by these Lean statements.
+Lean proves the complete statements for [budgets 672 through 1,127
+on smooth cosets](affine-pencil-kernel.md), [1,413 through 4,959 on
+injective grids in odd characteristic](affine-odd-kernel.md), and
+[1,419 through 4,959 on arbitrary injective grids](affine-full-plane-kernel.md).
+A smooth 32-site coset automatically has odd characteristic. Budgets
+631 through 671 and 1,371 through 1,412 still use the written geometry.
+The [sixteen-site dimension-two theorem](sixteen-affine-kernel.md) gives
+first failures 12 for MCA and 14 for lists at budgets 74 through 115
+on smooth cosets. These proofs include every positive width.
 
 On sixteen sites in characteristic zero or above $2^{80}$, the
 [six-hit census](six-hit-census.md) gives exactly 21 cubics at ten
@@ -83,10 +87,19 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 344,569,194 | 520,093,677 | 520,093,638 |
+| 1/2 | 344,781,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,148,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,799,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
+
+At half rate [varying the scalar together with the four jets](mca-full-variations.md)
+adds 212,631 safe errors. A derivative restores all but one order per
+division even at singular points. The resulting multiplicity reduces
+the cost of a proper intersection. The [replay](../../../scripts/probes/probe_mca_full_variations.py)
+checks 41,820 local comparisons and 1,269 allocations.
+Lean checks the [restoration lemma](../../../ArkLib/Research/ProximityGap/Frontier/McaTaylorRestoration.lean)
+and [numerical implications](../../../ArkLib/Research/ProximityGap/Frontier/McaFullVariationBudget.lean).
+The reduction from MCA to these inputs remains written.
 
 At half rate [using the whole primary interpolation space](mca-moving-primary.md)
 adds 20,308 safe errors. Small evaluation rank allows a common divisor
