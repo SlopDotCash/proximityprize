@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Short vectors at generalized Fermat primes.**
+[A carry argument in base g](digit-rigidity-generalized-fermat.md) shows
+that a nonzero product of $z$ factors $X^u-g$ in $\mathbb Z[X]/(X^m+1)$
+has a coefficient of size at least $z+1$ for $g=2$ and
+$((g-1)^{z+1}-1)/(g-2)$ for $g\ge 3$. At a prime $p=g^{n/2}+1$ this
+settles the maximum-norm question of Step B with one conjugate prime
+for $g\ge 3$ and two for $g=2$, where the norm bound needs about
+$\log(2n)/(2\log g)$. Exact counts at $p=257$, $1297$ and $65537$ agree.
+Every such prime exceeds $2^{n/2}$, so this is a model and moves no
+endpoint. A dual certificate is stated for a general prime.
+
 **2026-12-17 · A second contact bound adds 11,673 safe errors at rate one sixteenth.**
 [Quadratic leading coefficients and separants](quadratic-contact-rebates.md)
 give first MCA failure at least **860,041,825** on every injective grid

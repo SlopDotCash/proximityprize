@@ -1,0 +1,89 @@
+m=16 g=4 z=3 trials=2000: inequality holds; smallest ratio 46.667 against bound 27
+m=32 g=2 z=2 trials=500: inequality holds; smallest ratio 4.333 against bound 1
+m=8 g=6 z=2 trials=2000: inequality holds; smallest ratio 28.000 against bound 25
+m=16 p=64513 c=2 small g with p | g^m+1: []
+  z=1: short vectors 2365600   first moment 2.365e+06
+  z=2: short vectors 32   first moment 36.66
+  z=3: short vectors 0   first moment 0.0005683
+m=16 p=64577 c=2 small g with p | g^m+1: []
+  z=1: short vectors 2363520   first moment 2.363e+06
+  z=2: short vectors 64   first moment 36.59
+  z=3: short vectors 0   first moment 0.0005666
+m=16 p=64609 c=2 small g with p | g^m+1: []
+  z=1: short vectors 2361792   first moment 2.362e+06
+  z=2: short vectors 32   first moment 36.55
+  z=3: short vectors 0   first moment 0.0005658
+m=16 p=65089 c=2 small g with p | g^m+1: []
+  z=1: short vectors 2343680   first moment 2.344e+06
+  z=2: short vectors 32   first moment 36.02
+  z=3: short vectors 0   first moment 0.0005533
+m=16 p=65537 c=2 small g with p | g^m+1: [2, 8]
+  z=1: short vectors 1331712   first moment 2.328e+06
+  z=2: short vectors 0   first moment 35.53
+  z=3: short vectors 0   first moment 0.0005421
+m=16 p=65633 c=2 small g with p | g^m+1: []
+  z=1: short vectors 2324512   first moment 2.325e+06
+  z=2: short vectors 32   first moment 35.42
+  z=3: short vectors 0   first moment 0.0005397
+m=16 p=65729 c=2 small g with p | g^m+1: []
+  z=1: short vectors 2316672   first moment 2.321e+06
+  z=2: short vectors 32   first moment 35.32
+  z=3: short vectors 0   first moment 0.0005373
+m=16 p=65761 c=2 small g with p | g^m+1: []
+  z=1: short vectors 2321824   first moment 2.32e+06
+  z=2: short vectors 32   first moment 35.28
+  z=3: short vectors 0   first moment 0.0005366
+m=16 p=641 c=2 small g with p | g^m+1: [4, 10]
+  z=1: short vectors 238046624   first moment 2.38e+08
+  z=2: short vectors 371648   first moment 3.714e+05
+  z=3: short vectors 640   first moment 579.4
+m=16 p=193 c=2 small g with p | g^m+1: [8]
+  z=1: short vectors 790610688   first moment 7.906e+08
+  z=2: short vectors 4097536   first moment 4.096e+06
+  z=3: short vectors 21568   first moment 2.123e+04
+m=8 p=257 c=2 small g with p | g^m+1: [2, 8]
+  z=1: short vectors 1152   first moment 1520
+  z=2: short vectors 0   first moment 5.914
+m=8 p=257 c=3 small g with p | g^m+1: [2, 8]
+  z=1: short vectors 23072   first moment 2.243e+04
+  z=2: short vectors 80   first moment 87.28
+m=8 p=257 c=4 small g with p | g^m+1: [2, 8]
+  z=1: short vectors 165952   first moment 1.675e+05
+  z=2: short vectors 608   first moment 651.7
+m=8 p=65537 c=2 small g with p | g^m+1: [4]
+  z=1: short vectors 0   first moment 5.96
+  z=2: short vectors 0   first moment 9.095e-05
+m=8 p=65537 c=3 small g with p | g^m+1: [4]
+  z=1: short vectors 0   first moment 87.96
+  z=2: short vectors 0   first moment 0.001342
+m=8 p=65537 c=4 small g with p | g^m+1: [4]
+  z=1: short vectors 1152   first moment 656.8
+  z=2: short vectors 0   first moment 0.01002
+m=8 p=65521 c=2 small g with p | g^m+1: []
+  z=1: short vectors 0   first moment 5.962
+  z=2: short vectors 0   first moment 9.099e-05
+m=8 p=65521 c=3 small g with p | g^m+1: []
+  z=1: short vectors 48   first moment 87.98
+  z=2: short vectors 0   first moment 0.001343
+m=8 p=65521 c=4 small g with p | g^m+1: []
+  z=1: short vectors 672   first moment 657
+  z=2: short vectors 0   first moment 0.01003
+m=8 p=257 c=1 small g with p | g^m+1: [2, 8]
+  z=1: short vectors 0   first moment 25.53
+  z=2: short vectors 0   first moment 0.09934
+m=4 p=1297 c=5 small g with p | g^m+1: [6]
+  z=1: short vectors 0   first moment 11.29
+m=4 p=1297 c=6 small g with p | g^m+1: [6]
+  z=1: short vectors 32   first moment 22.02
+  z=2: short vectors 0   first moment 0.01698
+m=4 p=1289 c=5 small g with p | g^m+1: []
+  z=1: short vectors 8   first moment 11.36
+# c = 3 runs at m = 16 (several minutes each)
+m=16 p=65537 c=3 small g with p | g^m+1: [2, 8]
+  z=1: short vectors 534532672   first moment 5.071e+08
+  z=2: short vectors 7040   first moment 7737
+  z=3: short vectors 0   first moment 0.1181
+m=16 p=65089 c=3 small g with p | g^m+1: []
+  z=1: short vectors 510577888   first moment 5.106e+08
+  z=2: short vectors 7488   first moment 7844
+  z=3: short vectors 0   first moment 0.1205
