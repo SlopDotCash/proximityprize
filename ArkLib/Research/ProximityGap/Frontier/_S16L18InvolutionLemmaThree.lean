@@ -55,6 +55,10 @@ and mechanical.
 * `no_four_chords_exponents`, `no_four_chords`, `card_chords_le_three` assemble these for a field
   containing a primitive `2^(m+1)`-th root of unity, `m ≥ 3`; `card_chords_le_three_charZero`
   removes that hypothesis by passing to the algebraic closure.
+* The step from the classification to IL₃ is characteristic-free:
+  `card_chords_le_three_of_classifies` proves IL₃ in **any** field with a primitive
+  `2^(m+1)`-th root of unity in which the classification (`ClassifiesTriples`) holds.  This is a
+  conditional theorem; its hypothesis is proved here only in characteristic `0`.
 
 No `native_decide`, no `sorry`, no new axioms: see the `#print axioms` lines at the end.
 
@@ -70,11 +74,14 @@ the probes), so the list statement itself is not kernel-checked.  Even granting 
 
 * it concerns only agreement `k + 1` (the largest radius, `e = n - k - 1` errors); it says
   nothing about any smaller radius, about proximity gaps, or about the prize statement;
-* it is a characteristic-`0` statement.  Over `𝔽_p`, `p ≡ 1 (mod n)`, the same conclusion follows
-  by reduction when `p` divides the norm of no nonzero twelve-term determinant, for which
-  `p > 12^(n/2)` suffices; this transfer is not formalised here, and the threshold is far above
-  any 256-bit prime already for `n ≥ 256`.  For small `p` the statement is false (e.g. `n = 16`,
-  `p = 17` or `97`; see `scripts/probes/_out_s16_l18_mds3_psweep.txt`).
+* it is a characteristic-`0` statement.  Over `𝔽_p`, `p ≡ 1 (mod n)`, the hypothesis
+  `ClassifiesTriples` holds when `p` divides the norm of no nonzero twelve-term determinant, for
+  which `p > 46^(n/4)` suffices (`46` = largest sum of squared coefficients, computed for
+  `n = 16, 32, 64`; `12^(n/2)` without any computation).  That reduction step is not formalised,
+  and the threshold exceeds every 256-bit prime as soon as `n ≥ 256`; for `n = 2^30` no statement
+  about a 256-bit prime follows.  For small `p` IL₃ is false: exactly at `p = 17, 97` for
+  `n = 16`, and at exactly twenty primes, the largest `32257`, for `n = 32`
+  (`scripts/probes/_out_s16_l18_bad_primes_n16.txt`, `_n32.txt`).
 -/
 
 set_option autoImplicit false
@@ -764,15 +771,24 @@ end Field
 
 section Main
 
-variable {F : Type*} [Field F] [CharZero F] {m : ℕ} {ζ : F}
+variable {F : Type*} [Field F] {m : ℕ} {ζ : F}
 
-/-- Classification step: three chords on a common line `a + b = p + q·ab`, with six distinct
-endpoints, lie in one of the sixteen cosets. -/
-theorem triple_in_coset (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (m + 1)))
-    (e : ℕ → ZMod (2 ^ (m + 1))) (hinj : ∀ a b, a < 8 → b < 8 → a ≠ b → e a ≠ e b) (p q : F)
-    (hline : ∀ x, x < 3 → zp ζ (e (2 * x)) + zp ζ (e (2 * x + 1))
-      = p + q * (zp ζ (e (2 * x)) * zp ζ (e (2 * x + 1)))) :
-    ∃ g ∈ cosets, ∀ r ∈ g, r.ev e (unit16 m) = 0 := by
+/-- The classification statement for a field `F` with a primitive `2^(m+1)`-th root `ζ`: three
+chords of `μ_n` on a common line `a + b = p + q·ab`, with distinct endpoints, lie in one of the
+sixteen cosets.  It is a theorem in characteristic `0` (`triple_in_coset`); over `𝔽_p` it holds
+exactly when no "accidental" triple exists, which is the case when `p` divides the norm of no
+nonzero value of the twelve-term determinant (not formalised; false for small `p`). -/
+def ClassifiesTriples (ζ : F) (m : ℕ) : Prop :=
+  ∀ e : ℕ → ZMod (2 ^ (m + 1)), (∀ a b, a < 8 → b < 8 → a ≠ b → e a ≠ e b) → ∀ p q : F,
+    (∀ x, x < 3 → zp ζ (e (2 * x)) + zp ζ (e (2 * x + 1))
+      = p + q * (zp ζ (e (2 * x)) * zp ζ (e (2 * x + 1)))) →
+    ∃ g ∈ cosets, ∀ r ∈ g, r.ev e (unit16 m) = 0
+
+/-- **Classification in characteristic `0`**: three chords on a common line `a + b = p + q·ab`,
+with distinct endpoints, lie in one of the sixteen cosets. -/
+theorem triple_in_coset [CharZero F] (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (m + 1))) :
+    ClassifiesTriples ζ m := by
+  intro e hinj p q hline
   have hbal : Bal (unit16 m) e detTerms :=
     bal_of_sum_eq_zero hm hζ e detTerms (by
       rw [detTerms_sum hm hζ]
@@ -789,9 +805,12 @@ theorem triple_in_coset (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (m + 1)))
     exact absurd heq (hinj a b ha hb hab)
   · exact ⟨g, hco, hv⟩
 
-/-- **IL₃, exponent form.**  Four chords of `μ_n`, `n = 2^(m+1) ≥ 16`, with eight distinct
-endpoints `ζ^(e i)`, all satisfying `a + b = p + q·ab`, force `p = q = 0`. -/
-theorem no_four_chords_exponents (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (m + 1)))
+/-- **IL₃, exponent form, in any field in which the classification holds.**  Four chords of
+`μ_n`, `n = 2^(m+1) ≥ 16`, with eight distinct endpoints `ζ^(e i)`, all satisfying
+`a + b = p + q·ab`, force `p = q = 0`.  The step from the classification to IL₃ is
+characteristic-free. -/
+theorem no_four_chords_exponents_of_classifies (hm : 3 ≤ m)
+    (hζ : IsPrimitiveRoot ζ (2 ^ (m + 1))) (hcl : ClassifiesTriples ζ m)
     (e : ℕ → ZMod (2 ^ (m + 1)))
     (hP : ∀ a b, a < 8 → b < 8 → a ≠ b → zp ζ (e a) ≠ zp ζ (e b)) (p q : F)
     (hline : ∀ x, x < 4 → zp ζ (e (2 * x)) + zp ζ (e (2 * x + 1))
@@ -800,7 +819,7 @@ theorem no_four_chords_exponents (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (
   have hinj : ∀ a b, a < 8 → b < 8 → a ≠ b → e a ≠ e b :=
     fun a b ha hb hab h => hP a b ha hb hab (by rw [h])
   -- chords 0, 1, 2
-  obtain ⟨g₁, hg₁, hv₁⟩ := triple_in_coset hm hζ e hinj p q (fun x hx => hline x (by omega))
+  obtain ⟨g₁, hg₁, hv₁⟩ := hcl e hinj p q (fun x hx => hline x (by omega))
   -- chords 0, 1, 3
   set e' : ℕ → ZMod (2 ^ (m + 1)) := fun i => if i = 4 then e 6 else if i = 5 then e 7
     else if i = 6 then e 4 else if i = 7 then e 5 else e i with he'
@@ -809,7 +828,7 @@ theorem no_four_chords_exponents (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (
     interval_cases a <;> interval_cases b <;> first
       | exact absurd rfl hab
       | (simp only [he']; norm_num; exact hinj _ _ (by norm_num) (by norm_num) (by norm_num))
-  obtain ⟨g₂, hg₂, hv₂⟩ := triple_in_coset hm hζ e' hinj' p q (by
+  obtain ⟨g₂, hg₂, hv₂⟩ := hcl e' hinj' p q (by
     intro x hx
     interval_cases x
     · simpa [he'] using hline 0 (by norm_num)
@@ -901,9 +920,20 @@ theorem no_four_chords_exponents (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (
       · exact absurd h (mul_ne_zero hne1 hne2)
     exact ⟨by rw [hx2, hq0, zero_mul], hq0⟩
 
-/-- **IL₃, point form.**  Eight distinct `2^(m+1)`-th roots of unity `P 0, …, P 7` (`m ≥ 3`)
-whose four chords `{P (2x), P (2x+1)}` all satisfy `a + b = p + q·ab` force `p = q = 0`. -/
-theorem no_four_chords (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (m + 1))) (P : ℕ → F)
+/-- **IL₃, exponent form, characteristic `0`.** -/
+theorem no_four_chords_exponents [CharZero F] (hm : 3 ≤ m)
+    (hζ : IsPrimitiveRoot ζ (2 ^ (m + 1))) (e : ℕ → ZMod (2 ^ (m + 1)))
+    (hP : ∀ a b, a < 8 → b < 8 → a ≠ b → zp ζ (e a) ≠ zp ζ (e b)) (p q : F)
+    (hline : ∀ x, x < 4 → zp ζ (e (2 * x)) + zp ζ (e (2 * x + 1))
+      = p + q * (zp ζ (e (2 * x)) * zp ζ (e (2 * x + 1)))) :
+    p = 0 ∧ q = 0 :=
+  no_four_chords_exponents_of_classifies hm hζ (triple_in_coset hm hζ) e hP p q hline
+
+/-- **IL₃, point form, in any field in which the classification holds.**  Eight distinct
+`2^(m+1)`-th roots of unity `P 0, …, P 7` (`m ≥ 3`) whose four chords `{P (2x), P (2x+1)}` all
+satisfy `a + b = p + q·ab` force `p = q = 0`. -/
+theorem no_four_chords_of_classifies (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (m + 1)))
+    (hcl : ClassifiesTriples ζ m) (P : ℕ → F)
     (hroot : ∀ i, i < 8 → P i ^ 2 ^ (m + 1) = 1)
     (hP : ∀ a b, a < 8 → b < 8 → a ≠ b → P a ≠ P b) (p q : F)
     (hline : ∀ x, x < 4 → P (2 * x) + P (2 * x + 1) = p + q * (P (2 * x) * P (2 * x + 1))) :
@@ -917,13 +947,22 @@ theorem no_four_chords (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (m + 1))) (
   choose k hk using hex
   have hz : ∀ i, i < 8 → zp ζ ((k i : ℕ) : ZMod (2 ^ (m + 1))) = P i := fun i hi => by
     rw [zp_natCast hζ.pow_eq_one, hk i hi]
-  refine no_four_chords_exponents hm hζ (fun i => ((k i : ℕ) : ZMod (2 ^ (m + 1)))) ?_ p q ?_
+  refine no_four_chords_exponents_of_classifies hm hζ hcl
+    (fun i => ((k i : ℕ) : ZMod (2 ^ (m + 1)))) ?_ p q ?_
   · intro a b ha hb hab
     rw [hz a ha, hz b hb]
     exact hP a b ha hb hab
   · intro x hx
     rw [hz _ (by omega), hz _ (by omega)]
     exact hline x hx
+
+/-- **IL₃, point form, characteristic `0`.** -/
+theorem no_four_chords [CharZero F] (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (m + 1)))
+    (P : ℕ → F) (hroot : ∀ i, i < 8 → P i ^ 2 ^ (m + 1) = 1)
+    (hP : ∀ a b, a < 8 → b < 8 → a ≠ b → P a ≠ P b) (p q : F)
+    (hline : ∀ x, x < 4 → P (2 * x) + P (2 * x + 1) = p + q * (P (2 * x) * P (2 * x + 1))) :
+    p = 0 ∧ q = 0 :=
+  no_four_chords_of_classifies hm hζ (triple_in_coset hm hζ) P hroot hP p q hline
 
 end Main
 
@@ -953,13 +992,14 @@ theorem chord_eq_of_common {p q x y y' : F} (hpq : p * q ≠ 1)
   have h3 : x = p := by linear_combination h + y * h2
   exact hpq (by rw [← h3, mul_comm]; exact h2)
 
-variable [CharZero F] {m : ℕ} {ζ : F}
+variable {m : ℕ} {ζ : F}
 
-/-- **IL₃, counting form, with a primitive root in the field.**  Let `n = 2^(m+1) ≥ 16` and let
-`F` be a field of characteristic `0` containing a primitive `n`-th root of unity.  If
-`(p, q) ≠ (0, 0)` and `p q ≠ 1`, at most three two-element subsets `{a, b}` of `μ_n` satisfy
-`a + b = p + q·ab`. -/
-theorem card_chords_le_three (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (m + 1))) {p q : F}
+/-- **IL₃, counting form, in any field in which the classification holds** (conditional outside
+characteristic `0`).  Let `n = 2^(m+1) ≥ 16` and let `F` contain a primitive `n`-th root of unity
+`ζ` with `ClassifiesTriples ζ m`.  If `(p, q) ≠ (0, 0)` and `p q ≠ 1`, at most three two-element
+subsets `{a, b}` of `μ_n` satisfy `a + b = p + q·ab`. -/
+theorem card_chords_le_three_of_classifies (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (m + 1)))
+    (hcl : ClassifiesTriples ζ m) {p q : F}
     (h0 : ¬(p = 0 ∧ q = 0)) (h1 : p * q ≠ 1) (C : Finset (Finset F))
     (hC : ∀ s ∈ C, IsChord (2 ^ (m + 1)) p q s) : C.card ≤ 3 := by
   by_contra hcard
@@ -1008,7 +1048,7 @@ theorem card_chords_le_three (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (m + 
     have := congrArg Fin.val h
     simp only [idx] at this
     omega
-  refine h0 (no_four_chords hm hζ P ?_ ?_ p q ?_)
+  refine h0 (no_four_chords_of_classifies hm hζ hcl P ?_ ?_ p q ?_)
   · intro i _
     by_cases hi : i % 2 = 0
     · simp only [P, hi, ite_true]
@@ -1042,6 +1082,14 @@ theorem card_chords_le_three (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (m + 
     have p2 : ¬ (2 * x + 1) % 2 = 0 := by omega
     simp only [P, p1, p2, ite_true, ite_false, e1, e2]
     exact hl _
+
+variable [CharZero F]
+
+/-- **IL₃, counting form, characteristic `0`, with a primitive root in the field.** -/
+theorem card_chords_le_three (hm : 3 ≤ m) (hζ : IsPrimitiveRoot ζ (2 ^ (m + 1))) {p q : F}
+    (h0 : ¬(p = 0 ∧ q = 0)) (h1 : p * q ≠ 1) (C : Finset (Finset F))
+    (hC : ∀ s ∈ C, IsChord (2 ^ (m + 1)) p q s) : C.card ≤ 3 :=
+  card_chords_le_three_of_classifies hm hζ (triple_in_coset hm hζ) h0 h1 C hC
 
 /-- **IL₃ for every `2`-power order in characteristic `0`.**  Let `F` be any field of
 characteristic `0`, `k` any natural number, and `(p, q) ≠ (0, 0)` with `p q ≠ 1`.  Then at most
@@ -1083,6 +1131,7 @@ end Count
 #print axioms triple_in_coset
 #print axioms no_four_chords_exponents
 #print axioms no_four_chords
+#print axioms card_chords_le_three_of_classifies
 #print axioms card_chords_le_three
 #print axioms card_chords_le_three_charZero
 
