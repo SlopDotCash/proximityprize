@@ -78,13 +78,13 @@ ceilings are in the linked list table.
 
 | Rate | Finite Johnson | DKT reference | Written LIST safe | Written MCA safe | Al Kindi LIST fails by |
 |---|---:|---:|---:|---:|---:|
-| 1/2 | 314,491,699 | 332,969,542 | 351,462,667 | 345,621,824 | 528,482,305 |
+| 1/2 | 314,491,699 | 332,969,542 | 351,462,667 | 345,851,824 | 528,482,305 |
 | 1/4 | 536,870,913 | 570,379,879 | 599,662,224 | 588,198,622 | 796,917,761 |
 | 1/8 | 694,116,762 | 731,154,480 | 763,069,705 | 751,864,643 | 931,135,489 |
 | 1/16 | 805,306,370 | 839,549,996 | 869,444,371 | 860,153,504 | 1,002,438,657 |
 
 The table includes the independent [mixed resultant](quarter-sylvester.md)
-at quarter rate and the [nested discriminant argument](mca-nested-discriminants.md)
+at quarter rate and the [polar intersection argument](mca-polar-orders.md)
 at half rate. The written first-failure tables are [list first failures](grand-list-experiments.md#what-still-needs-a-proof)
 and [MCA first failures](full-prize-review.md).
 Each lower endpoint is one greater than the last integer known safe.

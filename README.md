@@ -21,15 +21,15 @@ the assumptions behind them.
 ## How close are the two prize solutions?
 
 **Both exact thresholds remain open in the general case.** At half rate,
-the [17 December 2026 update](https://github.com/SlopDotCash/proximityprize/tree/e920f248becddc20a9ae5ef4b149fe5796d3519e)
-leaves **174,471,852** unresolved error counts for mutual correlated
+the [17 December 2026 update](https://github.com/SlopDotCash/proximityprize/tree/6134c28a91fd1be8babc963cfda03e88dfc85724)
+leaves **174,241,852** unresolved error counts for mutual correlated
 agreement (MCA) and **172,825,299** for list decoding in the written proofs.
 These bounds apply at length $2^{30}$ and tolerance $2^{-128}$ for all positive widths and smooth domains over
 prime fields from the BLS12-381 scalar prime up to, but excluding, $2^{256}$.
 
 | Challenge | First failure in Lean | First failure in written proofs |
 |---|---:|---:|
-| [MCA](docs/research/proximity-gap/full-prize-review.md#mca-progress-at-length-230) | 339,297,732–520,093,677 | 345,621,825–520,093,677 |
+| [MCA](docs/research/proximity-gap/full-prize-review.md#mca-progress-at-length-230) | 339,297,732–520,093,677 | 345,851,825–520,093,677 |
 | [List decoding](docs/research/proximity-gap/grand-list-experiments.md#what-still-needs-a-proof) | 347,782,882–524,287,996 | 351,462,668–524,287,967 |
 
 The intervals include both endpoints. The [Lean bounds](docs/research/proximity-gap/full-prize-review.md#specific-domain-bounds)
@@ -49,7 +49,7 @@ At this revision the [Lean MCA construction](docs/research/proximity-gap/mca-pol
 matched the written ceiling of 520,093,677 half-rate errors. The
 [written list bound](docs/research/proximity-gap/switching-contact.md)
 gave safety through 351,459,876 errors. To reproduce the later written intervals
-above, run `python3 -B scripts/probes/probe_prize_gap_summary.py --compare e920f248`.
+above, run `python3 -B scripts/probes/probe_prize_gap_summary.py --compare 6134c28a`.
 
 | Challenge | Gap closed in Lean | Gap closed with written proofs | Gap still open | Proof infrastructure (est.) | Full solution (est.) |
 |---|---:|---:|---:|---:|---:|
@@ -146,8 +146,8 @@ since the start of the comparison, using its own pinned revision.
 
 1. **MCA safety.** Prove the interpolation ranks and intersection counts
    for arbitrary received words in Lean. Formalizing the [moving intersection argument](docs/research/proximity-gap/mca-clipped-rank.md)
-   and [nested discriminant bounds](docs/research/proximity-gap/mca-nested-discriminants.md)
-   together with their prerequisites would add **6,324,093** certified safe errors at half rate. The
+   and [polar order bounds](docs/research/proximity-gap/mca-polar-orders.md)
+   together with their prerequisites would add **6,554,093** certified safe errors at half rate. The
    [root multiplicity estimate](docs/research/proximity-gap/mca-root-discriminant.md)
    handles one local step. Quarter rate has the widest unresolved interval
    for both challenges.
