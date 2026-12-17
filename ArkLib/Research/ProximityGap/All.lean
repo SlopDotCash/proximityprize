@@ -668,6 +668,7 @@ import ArkLib.Research.ProximityGap.Frontier.HalfFourFiberParity
 import ArkLib.Research.ProximityGap.Frontier.HalfListContactBudget
 import ArkLib.Research.ProximityGap.Frontier.HalfListKernelFloors
 import ArkLib.Research.ProximityGap.Frontier.HalfListSplitDifferences
+import ArkLib.Research.ProximityGap.Frontier.HalfListWeightedFlag
 import ArkLib.Research.ProximityGap.Frontier.HalfMcaDegreeSlots
 import ArkLib.Research.ProximityGap.Frontier.HalfMcaSlots
 import ArkLib.Research.ProximityGap.Frontier.HalfPrivateCritical

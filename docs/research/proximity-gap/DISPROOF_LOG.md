@@ -1,5 +1,16 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Dropping arbitrary coefficient heights invalidates the pivot count
+
+For first jets at order three with cap one, allowing only $H^2$ at
+height one gives rank one. A termwise truncation would give zero because
+it assumes the missing $HY$ column. The
+[interval formula](finite-jet-heights.md) handles holes. Its compatible
+height condition restores the triangular calculation. At the
+[new half-rate marking](combined-722349.md), the initial site is already
+saturated, and changing only the height slope still leaves a negative
+margin of 47,401. Changing the support as well is essential to this proof.
+
 ## 2026-12-17 · Generator equality can fail with $q+1$ seeds
 
 The [projective-line example](conic-generator.md) refutes exact

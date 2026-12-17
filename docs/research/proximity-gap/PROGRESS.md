@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate list safety through 351,392,824 errors.**
+At length $2^{30}$, primes at least the BLS scalar prime and tolerance
+$2^{-128}$, the [68-case comparison](combined-722349.md) raises the
+written first-failure floor by 1,000 to **351,392,825** on any injective
+grid and at every positive width. A new weighted source at degree 28
+and 142 additional weight-twelve patterns account for the change.
+Lean checks the largest numerical comparison. The full proof uses
+written geometry and exact counts.
+
 **2026-12-17 · A sharp loss for a generator with one extra seed.**
 The [three-column construction](conic-generator.md) gives a scalar
 linear code with worst error $q/(q+1)$ at width one and $1$ at width
