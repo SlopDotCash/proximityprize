@@ -4743,6 +4743,13 @@ import ArkLib.Research.ProximityGap.Frontier._S16L30LargeHalf
 import ArkLib.Research.ProximityGap.Frontier._S16L30LargeProduction
 import ArkLib.Research.ProximityGap.Frontier._S16L30LargeQuarter
 import ArkLib.Research.ProximityGap.Frontier._S16L30LargeSixteenth
+import ArkLib.Research.ProximityGap.Frontier._S16L30OneCubicChain
+import ArkLib.Research.ProximityGap.Frontier._S16L30OneCubicEighth
+import ArkLib.Research.ProximityGap.Frontier._S16L30OneCubicHalf
+import ArkLib.Research.ProximityGap.Frontier._S16L30OneCubicProduction
+import ArkLib.Research.ProximityGap.Frontier._S16L30OneCubicQuarter
+import ArkLib.Research.ProximityGap.Frontier._S16L30OneCubicSixteenth
+import ArkLib.Research.ProximityGap.Frontier._S16L30OneCubicTop
 import ArkLib.Research.ProximityGap.Frontier._S16L30RegionChain
 import ArkLib.Research.ProximityGap.Frontier._S16L30RegionCount
 import ArkLib.Research.ProximityGap.Frontier._S16L30RegionCubic
