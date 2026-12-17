@@ -278,7 +278,7 @@ The promoted [KoalaBear upper proof](https://github.com/proximity-prize/proximit
 
 ## Submission decision
 
-**No eligible improvement found** on [downstream main 24824a43](https://github.com/SlopDotCash/proximityprize/tree/24824a432598f06902c69030f8ebd0d9049f9fde) or the [integration snapshot](https://github.com/SlopDotCash/proximityprize/tree/f25d9653e05df56a39cefa434d121565528d4318).
+**No eligible improvement found** on [downstream main 1f41c1b8](https://github.com/SlopDotCash/proximityprize/tree/1f41c1b89792a7cc843e1eb626ecb1e23878cad2) or the [integration snapshot](https://github.com/SlopDotCash/proximityprize/tree/f25d9653e05df56a39cefa434d121565528d4318).
 The half-rate bounds below concern first failure at length 2³⁰ over
 primes at least the BLS scalar prime. The Lean production brackets
 apply on smooth grids below 2²⁵⁶. The written arguments cover injective
@@ -290,7 +290,7 @@ verifier run was performed for this comparison.
 
 | First-failure lower bound | Lean theorem | Written proof |
 |---|---:|---:|
-| Line MCA | [339,297,732](https://github.com/SlopDotCash/proximityprize/blob/f25d9653e05df56a39cefa434d121565528d4318/ArkLib/Research/ProximityGap/Frontier/_S16L30OneCubicProduction.lean) | [344,860,230](https://github.com/SlopDotCash/proximityprize/blob/f25d9653e05df56a39cefa434d121565528d4318/docs/research/proximity-gap/mca-degree-sixteen.md) |
+| Line MCA | [339,297,732](https://github.com/SlopDotCash/proximityprize/blob/f25d9653e05df56a39cefa434d121565528d4318/ArkLib/Research/ProximityGap/Frontier/_S16L30OneCubicProduction.lean) | [345,621,825](https://github.com/SlopDotCash/proximityprize/blob/1f41c1b89792a7cc843e1eb626ecb1e23878cad2/docs/research/proximity-gap/mca-clipped-rank.md) |
 | List | [347,782,882](https://github.com/SlopDotCash/proximityprize/blob/f25d9653e05df56a39cefa434d121565528d4318/ArkLib/Research/ProximityGap/Frontier/TaperedBlsHalf.lean) | [351,461,560](https://github.com/SlopDotCash/proximityprize/blob/f25d9653e05df56a39cefa434d121565528d4318/docs/research/proximity-gap/coefficient-list.md) |
 
 ### Earlier comparisons

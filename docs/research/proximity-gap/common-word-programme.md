@@ -68,7 +68,7 @@ ceilings are in the linked list table.
 
 | Rate | Finite Johnson | DKT reference | Written LIST safe | Written MCA safe | Al Kindi LIST fails by |
 |---|---:|---:|---:|---:|---:|
-| 1/2 | 314,491,699 | 332,969,542 | 351,461,559 | 344,860,229 | 528,482,305 |
+| 1/2 | 314,491,699 | 332,969,542 | 351,461,559 | 345,621,824 | 528,482,305 |
 | 1/4 | 536,870,913 | 570,379,879 | 599,662,224 | 588,168,622 | 796,917,761 |
 | 1/8 | 694,116,762 | 731,154,480 | 763,069,705 | 751,836,871 | 931,135,489 |
 | 1/16 | 805,306,370 | 839,549,996 | 869,444,371 | 860,153,504 | 1,002,438,657 |
@@ -83,10 +83,12 @@ new kernel-checked algebra, counting and numerical certificates. The
 full geometric reductions and the large shape enumerations still rely
 on the written proofs and exact computations.
 
-Two additional half-rate calculations enter the table. The
+The half-rate entries combine separate lines of work. The
 [coefficient census](coefficient-list.md#assembly-and-reproduction)
-and the [degree-sixteen MCA comparison](mca-degree-sixteen.md) apply
-to all injective grids in this range. The [conditional Hankel
+and the [shared-intersection MCA bound](mca-clipped-rank.md) apply
+to all injective grids in this range. The [independent degree-sixteen
+calculation](mca-degree-sixteen.md) reaches 344,860,229 safe errors.
+The [conditional Hankel
 argument](log-derivative-hankel.md) gives a second proof at a simple
 quadratic branch. Its two-order counterexample is feasible for a
 relaxation, but the coefficient estimate excludes it at excess zero.
