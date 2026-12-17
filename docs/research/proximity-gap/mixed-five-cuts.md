@@ -88,30 +88,30 @@ We now use $61\le r\le73$, obtained by the three-by-three row of the table below
 ### When every $P$-line misses at least nine locator dimensions
 
 Write $\rho(a)$ for the rank on $a$ independent whole fibres of $z$ on $V$. Then
-$
+$$
  \rho(a)\ge\min(m,a+\min(a,9)).
-$
+$$
 Indeed the increments are positive until exhaustion. A unit increment at step $l+1$ strictly before exhaustion yields a $P$-line of codimension $\rho(l)-l$ by [unit-increment descent](pp26-distinctfields.md). If the bound first failed in the first nine steps, the violating step would be such an increment with $\rho(l)-l\le8$. Subsequent steps need only positivity.
 
 The [whole-fibre contraction](pp26-distinctfields.md) now gives
-$
+$$
  \dim W_a(U',V)\le\binom{r+a-3}a(m-\rho(a)).
-$
+$$
 For the original $U$, fix a complementary vector $w$ and filter $W_j(U,V)$ by allowing at most $b$ copies of $w$ in the first $j$ slots. In each successive quotient take the coefficient at $b$ specified copies of $w$. Symmetry makes this map injective into $W_{j-b}(U',V)$. The diagonal equation on any remaining slot holds because a further copy of $w$ would exceed the filtration bound. This works without dividing by factorials. Summing over $j<m$ counts each term at most $m$ times. Hence
-$
+$$
  M\le m\sum_{a=0}^{m-1}\binom{r+a-3}a(m-a-\min(a,9))_+
  \le109497850402454963281427176645601009472<B.
-$
+$$
 
 ### When a $P$-line contains a locator subspace of codimension at most eight
 
 Put $W=V\cap P v$ with $b=\operatorname{codim}_V W\le8$. We have $b\ge1$ since $V$ generates $k(t)$ by ratios. The labels inside $W$ cost at most $C_{133}=152898657406538036626065937717686053889$ by the [sum-133 bound](combined-133-ceiling.md), using a rounded-up value. For the others adapt the [exceptional locator charts](pp26-distinctfields.md). Retaining the coordinates of the message gives a smaller Bézout estimate here than clearing a product of interpolation denominators.
 
 Choose a $P$-linear functional $\pi:k(X)\to P$ annihilating $Pv$ and nonzero on each outside label. There are only finitely many labels, so a generic choice suffices. Cover the outside locator lines by $b$ charts in each of which one complement coordinate is one. Write the locator as $L=B(\lambda)+L_W(x)$ with $b-1$ variables $\lambda$ in the affine complement and $m-b$ variables $x$ in $W$. Write the message as $u p+\eta w$ with $p\in E$ described by $r-1$ coordinates and one scalar $\eta$. Every label satisfies
-$
+$$
  H(L)=(u p+\eta w)L,\qquad
  \pi\big((H(L)-\eta w L)/u\big)=p\,\pi(B(\lambda)).
-$
+$$
 These use the original polynomial equation, with no shortening. Choose $r-1$ values of $z$ interpolating $E$, avoiding all poles of the coefficient functions and all zeros of the right-hand multiplier for the finitely many actual outside representatives. This supplies $r-1$ scalar equations. On the open set where those multipliers are nonzero the equations solve uniquely for the $r-1$ coordinates of $p$. Before substitution, the system of these equations on this open is a graph of dimension $m$ over the remaining coordinates.
 
 Impose also all coefficients of the first equation. Solutions on the open are a finite disjoint union of relatively closed open parts of affine linear spaces, one per possible message. Indeed $L\ne0$ determines the message, and every such message has at least $A$ hits by evaluation and $\deg L\le e$. There are only finitely many possible messages by interpolation on $D+1$ hits. For a fixed message the remaining equations are linear in the locator. For each of the at most $m+1$ possible dimensions, cut by that many generic affine hyperplanes to obtain one isolated point per component of that dimension on the open.
@@ -119,19 +119,19 @@ Impose also all coefficients of the first equation. Solutions on the open are a 
 Now replace each of the $m-b+r-1$ variables in $x,p$ by a seventh power plus a generic shift. Leave $\eta,\lambda$ unchanged. Each selected point has $7^{m-b+r-1}$ distinct isolated lifts. The projected equations have degree at most eight because $\pi(B(\lambda))$ contains no $x$ variables. All remaining equations have degree at most fourteen. The first $r-1$ equations still cut out a set of dimension $m$ on the open by finiteness of the power substitution. Applying affine Bézout there gives at most $8^{r-1}14^m$ isolated points upstairs. Explicitly, take closures of the components meeting the open after each of the first $r-1$ cuts. The intermediate graph before substitution has the expected dimension at every step, using interpolated values as coordinates. The finite coordinate substitution preserves the dimension bound. Then apply at most $m$ generic combinations of the other equations, retaining any components already in their common zero set and cutting every other component properly as in the cited chart proof. This only counts isolated points on the open, so components supported on the discarded denominator locus are irrelevant.
 
 Consequently the outside labels cost at most
-$
+$$
  \left\lfloor\frac{b(m+1)8^{r-1}14^m}{7^{m-b+r-1}}\right\rfloor
  \le197093394029010024744980753742328248<B-C_{133}.
-$
+$$
 This proves the codimension-one exclusion in both cases.
 
 ## No ternary product with just three extra dimensions
 
 For either $Z=U,V$ write $N=\dim Z$. First, $\delta_Z(t)>3$. Otherwise $Z+tZ+t^2 Z$ has dimension at most $N+6$, since multiplication by $t$ takes the first successive quotient onto the second. Enlarge each row on that side by the three quadratic monomials in the numerator and denominator of $t$. No nonzero combination erases more than $2h<g$ sites. For messages use the error rows, allowing three more dimensions from the common word. The [separation of subspaces](shared-locator-rank.md) gives
-$
+$$
  M\binom{s+2}2\le\binom{142}s \quad(Z=U),\qquad
  M\binom{r+2}2\le\binom{140}r \quad(Z=V),\qquad s=m-1.
-$
+$$
 Both contradict the budget even using upper index 142 for both binomials. The maximum integer quotient is $143765831240169598872748338722085158787$.
 
 **Ternary obstruction.** There is no three-dimensional space $J$ of rational functions with a space $A_0$ of dimension $a=N-3$ such that $A_0 J\subset Z$. Here and below a product of spaces means its linear span. After rescaling $J$ by a nonzero member and $A_0$ inversely, $1\in J$, $A_0\subset Z$, and $J\subset k(t)$ by the ratios of $Z$. Put $P=k(J)$.
@@ -148,10 +148,10 @@ If $P=k(t)$ use $\alpha\le1+3/a$. We have $(a+3)^5<a^4(a+17)$ throughout $52\le 
 ## Three relations in the four-by-four space
 
 We prove $R(4,3)=12$. Suppose it is 11. Then $\kappa_{43}=1,\ \kappa_{44}=3$ by the first plateau exclusion. The three-by-three profile below gives the floors
-$
+$$
  R(3,4)\ge11,\quad R(3,5),R(5,3)\ge13,\quad
  R(4,5),R(5,4)\ge15 .
-$
+$$
 Convexity of the nullities gives $\kappa_{45},\kappa_{54}\le5$ by the floors and $\kappa_{54}\ge 6-\kappa_{34}$. Hence $\kappa_{34}=1$ and $\kappa_{45}=\kappa_{54}=5$. Likewise $\kappa_{35}=\kappa_{53}=2$. Thus we have two rank-one plateaus at the neighbouring cells and two rank-two plateaus at the central cell.
 
 Put $T=K_{44}$ of dimension three. At a fresh $x$ the line of tensors in $T$ killed by evaluation in the first slot is a copy of $K_{34}$. Its nonzero generator has matrix rank exactly two. Rank one cannot give a nonzero syzygy. For rank three, the three independent components on the locator side form a space $J$ with $m-3$ independent multipliers landing in $V$, by the plateau from $\kappa_{34}=1$ to $\kappa_{35}=2$. This contradicts the ternary obstruction. Interchanging the two sides gives the same matrix rank for the line killed at a fresh $y$.
@@ -163,9 +163,9 @@ Consider the two-dimensional rational span $S(y)$ of evaluations of $T$ in $U_4$
 Work projectively. Each line $S(y)$ lies in the evaluation hyperplane at $y$ by the syzygy condition. No fixed point belongs to all the lines, since the basis of $U_4$ is independent. Let $B_x$ be the projective line of the first-slot column space of the rank-two tensor killed at a fresh $x$. It lies in the evaluation hyperplane at $x$ and meets every generic $S(y)$ by evaluating that tensor at $y$. In particular the $B_x$ vary with $x$.
 
 If two generic $S(y)$ are skew, take three pairwise skew members. Identify the underlying four-dimensional space with $P_0\oplus P_0$ for a two-dimensional space $P_0$ so that these are the two summands and the graph of the identity. This is possible since both projections from the third line are invertible. Every $B_x$ meeting all three has the form $\ell_x\oplus\ell_x$ for a one-dimensional $\ell_x\subset P_0$. A further generic $S(y)$ is the graph of an invertible map preserving infinitely many $\ell_x$, hence the graph of $\lambda(y)$ times the identity. But then
-$
+$$
  T=\{(a,b,\lambda a,\lambda b):a,b,\lambda a,\lambda b\in V_4\}
-$
+$$
 in this basis, since the rational span consists of syzygies and any vector in it with entries in $V_4$ is in $T$. This gives even dimension, impossible. The change of basis used fixed specializations of $y$ and can be made over enlarged constants.
 
 The lines thus meet pairwise. Two distinct meeting lines span a projective plane. Any line outside that plane meeting both must pass through their common point. In that case every line of the family in the plane must also pass through that point, which is impossible. These incidence arguments may be made on a dense open parameter set, since meeting is closed. This proves the assertion about $H_0$. It is independent of the locator cuts by taking the smallest constant span, for example using the coefficients of a cleared rational basis for $S(y)$.
@@ -195,45 +195,45 @@ The [short pencil theorem](short-pencil-growth.md) rules out every such $\rho$ o
 **First case.** Suppose every $P$-line meets $V$ in codimension at least four. Repeat the fibre contraction on the current spaces $E,G$ of dimensions $i,j$, keeping a lower bound $b\le4$ on the codimension in $G$ of every intersection with a $P$-line. If $j>10$, a cut by one fresh fibre point preserves this lower bound, and a cut by two independent evaluations on the same fresh fibre leaves at least $b-1$. Indeed a line meeting the previous space in more than half its dimension is unique and loses at least one dimension, as proved in the first fibre contraction. Every other line misses at least six dimensions before cutting.
 
 If $b>0$, $G$ has rank at least two on the new fibre. Choose two points where its evaluations are independent. If $E$ has rank one, all evaluations are proportional, so the image of a contraction at the first point costs both conditions on $G$. Otherwise $E$ has full rank two, and any pair of its evaluations is independent since the original $U$ separates the conjugates. Cut first at a third point, then at the first of the chosen pair. After the third-point cut both evaluations of the chosen pair on $E$ are proportional and nonzero. Thus the price starts at $\binom{i+j-1}i$ for $i\le2$, $j\le10$ or $b=0$, and elsewhere is bounded by
-$
+$$
  T(i,j,b)=\max\begin{cases}
  T(i-1,j,b)+T(i,j-2,b-1),\\
  T(i-2,j,b)+T(i,j-1,b)+T(i-1,j-2,b-1).
  \end{cases}
-$
+$$
 The maximum of $T(r,135-r,4)$ over $62\le r\le72$ is $95067645057532223697405143635195663305<B$.
 
 **Second case.** Suppose $W=V\cap Pv$ has codimension $1\le b\le3$. In the original variable the height of $\rho$ is at most $e/(m-b-1)<g$, by normalizing $W$ in $\rho$. Thus the ordinary two-dimensional row enlargements by $\rho$ work on **both** sides, applied separately. Their gains give
-$
+$$
  (r+1)M\le\binom{137}r,\qquad (s+1)M\le\binom{137}s.
-$
+$$
 These require $66\le r\le68$. The inside labels in $W$ cost at most the sharper sum-133 bound $150469827954098399851709981857327777419$.
 
 To count the remaining labels we give an interpolation argument in which the scalar denominators involve only the $b-1$ outside locator parameters. Normalize using one generic linear functional vanishing on $W$ and nonzero on all actual outside locators. One affine chart therefore covers every outside label. Write $L=v(x+e_0)$, where $x\in P$ varies in $m-b$ scalar coordinates and $e_0=e_0(\lambda)$ varies affinely in $b-1$ scalar coordinates and lies outside $P$. Write the message as $u(a+c w)$ with $a,c\in P$, choosing $u,uw$ as a basis from $U$ over $P$ for its rational span. Thus $P(w)=k(t)$ because the ratios generate that field. Set
-$
+$$
  Y=H(L)/(uv),\qquad Y=(a+cw)(x+e_0).
-$
+$$
 The two operations of evaluating the linear map $H$ and dividing by the **fixed** factors $u,v$ are performed on the original variable. The second equality is required as the full equation for a label.
 
 Choose a $P$-linear functional $\pi$ killing $1,w$ such that $\alpha=\pi(e_0),\ \beta=\pi(w e_0)$ are not both zero at any actual outside label. If $e_0$ and $we_0$ were both in $\langle1,w\rangle_P$, a nonzero coefficient of $w$ in $e_0$ would imply $w^2\in\langle1,w\rangle_P$, contrary to $q\ge4$. Thus the choice is possible by avoiding a finite union of proper subspaces. Put $d_0=\beta-\alpha w$. Choose two more fixed $P$-linear forms $l_1,l_2$ and put
-$
+$$
  \psi(z)=l_1(d_0)l_2(z)-l_2(d_0)l_1(z).
-$
+$$
 They can be chosen so $\psi(d_0 e_0)\ne0$ at all actual outside labels, since $e_0\notin P$ and $d_0\ne0$ there. Applying $\pi,\psi$ to the full equation gives a two-by-two system in $a,c$. Its determinant is
-$
+$$
  \alpha\psi(w(x+e_0))-\beta\psi(x+e_0)=-\psi(d_0e_0),
-$
+$$
 independent of $x$ and of degree at most three in $\lambda$. Both Cramer numerators have total degree at most three and degree at most two in $x$, since $\pi(Y)$ is affine linear, $\psi(Y)$ is affine linear in $x$ with an extra linear factor in $\lambda$, and the same bounds apply to the columns as appropriate.
 
 Interpolate the pair $(a,c)$ in the $r$-dimensional message space using $r$ scalar evaluations, each of one component at a constant $\rho$-value. Such evaluations span the dual even after discarding any finite set of poles and determinant zeros of actual labels. On that open chart, the $r$ Cramer equations determine the message coordinates uniquely. Impose also the full equation $H(L)=fL$. As in the first chart proof the solutions are a finite disjoint union of open parts of affine spaces, with message coordinates fixed on each. Slice the locator coordinates by $k$ generic affine linear equations for each component dimension $0\le k\le m-1$.
 
 Use shifted powers 52 on the $r$ message coordinates and 27 on the $m-b$ inside locator coordinates, leaving $\lambda$ unchanged. The projected equations have degree at most $55=\max(52+3,2\cdot27+1)$, the slicing equations degree at most 27 and the full equations degree at most 79. On the open take the projected equations first, then the slices, then the full equations as in the preceding chart proof. The first two sets have the expected dimension by interpolation, generic affine slicing in the locator coordinates and finiteness of the substitution. The resulting outside count is at most
-$
+$$
  \left\lfloor
  \frac{55^r\sum_{k=0}^{m-1}27^k79^{m-1-k}}{52^r27^{m-b}}
  \right\rfloor
  \le2280207383580213067568502445396394410.
-$
+$$
 Added to the sharper sum-133 bound this is below $B$. Both cases contradict the overrun, proving $R(3,4)=12$.
 
 ### Every message pencil gains at least three dimensions
@@ -241,14 +241,14 @@ Added to the sharper sum-133 bound this is below $B$. Both cases contradict the 
 The transpose argument gives a stronger result independent of the locator growth. For **every** nonconstant $\rho$, $\dim(U+\rho U)\ge r+3$. Indeed if $\delta_U(\rho)\le2$ then a nonzero pair $u,\rho u\in U$ puts $\rho$ in $k(t)$ and bounds its height by $D$. The short pencil theorem again gives $q\ge4$. Use $62\le r\le72$ from the four-by-three test. The first case of the transpose proof works unchanged. In the second case the message enlargement alone restricts $r$ to $64,\ldots,68$. The outside count is unchanged as a function of $r,b$.
 
 For this wider interval sharpen the inside count to
-$
+$$
  \min\left(150469827954098399851709981857327777419,
                \binom{133-b}{r-1}\right).
-$
+$$
 Indeed for $W\subset Pv$ all locator cuts stay on the line. Generic message cuts down to dimension two preserve rank two over $P$. To see this, at any earlier dimension choose a nonzero $P$-linear dependence among a basis over constants. Applying the fresh point evaluation to the basis, while retaining the coefficients as rational functions in the independent parameter variable, does not kill that dependence vector. The new point is independent, so this follows by linear independence of the basis functions over constants, preserved after adjoining that parameter variable. Thus the evaluation hyperplane still maps onto the rational span. At dimension two multiplication against any scalar locator subspace on the line is injective, so every positive diagonal order vanishes. Pascal induction with that boundary gives $F(U,W)\le\binom{r-2+m-b}{r-1}$, as claimed. The maximum of the improved inside and outside costs added at each split is
-$
+$$
  151116104724472780777427150118930177568<B.
-$
+$$
 This excludes growth two without any restriction on the original height. In particular $\kappa_{35}=1,\ \kappa_{45}=2$ is impossible. The plateau on the message side at $i=3,4$ would give a gain of at most $3-1=2$.
 
 ## Exact propagation
@@ -301,10 +301,10 @@ Thus $R(4,5)=20$, contradicting the corresponding joint test. Higher ranks were 
 For the final test use the [shift count](shift-growth-budget.md), which gives $w=c-(m-1)\ge13$ and $k_0=d-r+1\ge7$. Thus the second pencil floor rises from 12 to 14. For the first pencil we claim $R(2,m)\ge m+9$. This is immediate by residual roots unless $k_0=7$. In that case [one extra unit of growth, §2](pp26-secantgain.md) applies with the same proof, extending the parameter range in its statement. Here are the numerical hypotheses and the contradiction explicitly. The shortened message series used there has dimension $i=k_0+2=9$ and degree $l=2k_0+1=15$. Its Lagrange basis sections have $l$ jointly generic residual roots since $l\le r-1$, and the first jets there are independent on $V$ since $2l\le m$. Also $c\ge2l-1$. Thus equality at $m+8$ would force coincident contracted annihilators and the commuting-operator gluing of that proof, giving $R(9,m)\le m+15$. But $R(9,2)=18$ by the opposite pencil, giving $R(9,m)\ge m+16$. Concavity and positive growth starting from $R(2,1)=2$ now give $R(2,j)\ge j+\min(j,9)$. This improves the order-one weight only. The actual pencil multiplicity bound continues to use eight roots. Equivalently subtract $\binom{124}{r-2}$ from the original edge term, by first exit at each row-two column $j\ge9$.
 
 There are only six free nullities left on the five-by-five square. The entries in each string below are
-$
+$$
        \kappa_{35},\quad\kappa_{44},\quad\kappa_{45},\quad
        \kappa_{53},\quad\kappa_{54},\quad\kappa_{55}
-$
+$$
 in that order. The other entries are zero. The probe takes the Cartesian product of the six ranges from zero to the simultaneous nullity ceilings. It tests convexity and both mixed inequalities inside the square. There are 148 candidates at that stage. For each candidate with $\kappa_{55}\ge4$ it fixes the entire square as rank seeds, propagates the stronger floors on each actual rectangle, rejects any rank forced above its specified value and tests the resulting path price against $B$. Sixteen strings and 84 pairs of a string and a dimension pass the numerical tests. The unrestricted message pencil result removes the four strings beginning with 102, leaving **12 strings and 67 pairs**. These are necessary conditions. No realization by polynomial series or lists is asserted.
 
 | Nullities | Remaining $r$ | Nullities | Remaining $r$ |
@@ -316,7 +316,7 @@ in that order. The other entries are zero. The probe takes the Cartesian product
 | 012025 | 65–69 | 113136 | 63–70 |
 | 012135 | 64–70 | 124147 | 63–71 |
 
-This eliminates $r=62$ and leaves only 124147 at $r=71$. In particular $R(4,4)=15$ is still open. The strings 012024 and 012025 force a common $\rho$ with $\delta_U(\rho),\delta_V(\rho)\le3$. Indeed the unique relation at $(4,4)$ has a rank-one plateau in each direction, and any three independent components would violate the ternary obstruction. Its two component ratios therefore give a common pencil as in the transpose argument. Here the message rank over the pencil field can be three, so the two-dimensional projected system alone does not finish these strings.
+This eliminates $r=62$ and leaves only 124147 at $r=71$. In particular $R(4,4)=15$ remains to be excluded at this stage of the census. The strings 012024 and 012025 force a common $\rho$ with $\delta_U(\rho),\delta_V(\rho)\le3$. Indeed the unique relation at $(4,4)$ has a rank-one plateau in each direction, and any three independent components would violate the ternary obstruction. Its two component ratios therefore give a common pencil as in the transpose argument. Here the message rank over the pencil field can be three, so the two-dimensional projected system alone does not finish these strings.
 
 ## The three-by-five product has full rank
 
@@ -343,15 +343,15 @@ For any two functions $\rho,\tau$ with locator growth at most four, put $F=k(\rh
 We show this last case is impossible. Let $P_1,P_2$ be the two binary pencils in $t$ of degree four. Write $G=P_1^{10}P_2^3$, of degree 52. It is base-point-free and birational. It has dimension 44, since $1,\tau,\tau^2,\tau^3$ are independent over $k(\rho)$ and each is multiplied by eleven powers of $\rho$. In particular it misses nine dimensions in the full series.
 
 For a generic member $D_i$ of either pencil the four fibre evaluations on $V$ are independent. Consequently if a member of $V$ is divisible by $D_i$, replacing that factor by any other member of that pencil keeps it in $V$. Indeed the codimension of permissible starting points for the ratio equals the growth, at most four, and divisibility is necessary by coprimality. Take $D_0$ the product of ten such factors from the first pencil and three from the second. Put
-$
+$$
  W=\{w\in S_{c-52}:D_0w\in V\}.
-$
+$$
 It has dimension at least $m-52\ge12$ and $WG\subset V$ by successive replacements. Moreover $W$ contains a multiple of each pencil. Impose one extra denominator factor from that pencil, at cost at most four, and apply the same replacement. Thus $W$ is birational after removing any common factor.
 
 Take a generic section $g$ of $G$. Its 52 roots are distinct and any 43 are jointly generic over a field of definition of $W$ by the [generic-root lemma](secant-rank.md). Evaluation of $G$ there has rank 43 with any 43 independent. The products $WG$ separate all 52 points. For a specified root make a section of $G$ vanish on 42 other roots and be nonzero there, and use a section of $W$ to kill the remaining nine while staying nonzero there. Hence
-$
+$$
  m\ge\dim WG\ge52+\dim W\ge m
-$
+$$
 by counting also $gW$ in the kernel. Thus $WG=V$, so $W$ has no base point.
 
 Reverse the argument with a generic section of $W$, of degree $e_0=c-52$. Its $e_0$ roots are simple, and any ten are jointly generic. The span $G$ evaluates there with rank at least $\min(e_0,53)-9$ by codimension. Including the 44-dimensional kernel contribution gives $m\ge44+\min(e_0,53)-9$, hence $e_0\le53$ since $m\le72$. At a chosen root start an evaluation basis for $G$ with that root, possible by base-point-freeness. Choose a section supported only there on the basis. There are at most nine other roots outside the basis, and $W$ can kill those while remaining nonzero at the chosen root. Thus $m\ge44+e_0=c-8$, contrary to $c\ge m+12$. This proves that no two such small-growth functions generate $k(t)$.
@@ -369,9 +369,9 @@ Use a generic $U_4$ and consider in its dual projective three-space the lines jo
 If the original lines meet pairwise, they cannot be coplanar by nondegeneracy. They are therefore concurrent. Their common point annihilates a three-dimensional subspace of $U_4$ whose evaluations have rank one on a generic fibre. This gives a $P_*$-line containing three dimensions of $U_4$, which descends to the excluded codimension-one line in $U$ as in the two-plane proof.
 
 Otherwise choose three pairwise skew members. For each generic $x$, the inverse image of the projected common point is a line through the evaluation at $x$ meeting every generic member. These transversals vary since the evaluations span four dimensions. The same graph argument as in the four-by-four proof puts all the fibre lines in the form of graphs of $\lambda$ times the identity in a fixed decomposition. Here $\lambda$ is a nonconstant rational function in $P_*$ since the joins are defined over that field. Thus the basis functions of $U_4$ can be taken to be
-$
+$$
               d_1,d_2,\lambda d_1,\lambda d_2 .
-$
+$$
 The cut at $x$ contains a pair $v,\lambda v$, by choosing $0\ne v\in\langle d_1,d_2\rangle$ vanishing there. This pair spans the unique two-dimensional subspace of $U_3$ on a $P_*$-line, by the intersection argument used before. Therefore the reduced pencil of the pair is independent of $x$. Here the reduced pencil means the binary two-space obtained by dividing the common factor out of any basis of the pair. Its normalized Plücker coordinates can be computed over the cut field by taking the kernel of the determinant relation, followed by polynomial gcd. In particular the argument applies separately to every omitted cut, so this pencil descends away from all message cuts. A fixed generator of its ratios consequently has $\delta_U\le2$, since its starting-point space survives $r-3$ fresh cuts. This contradicts the unrestricted growth bound.
 
 This proves $\kappa_{35}=0$, or $R(3,5)=15$.
@@ -380,9 +380,9 @@ This proves $\kappa_{35}=0$, or $R(3,5)=15$.
 ## Final degree test
 
 Use the [five-site omission bound](five-site-omissions.md) $k_0+w\ge24$ together with
-$
+$$
  \binom{140+k_0}s>B\binom{s+3}3 .
-$
+$$
 The latter is the first growth test with the full message degree allowance. For $k_0=7,8,9,10,11$ use first pencil floor $k_0+2$ and second floor $\max(14,25-k_0)$. Indeed the same secant argument used at seven applies through eleven. We have $w\ge k_0+1$, $2k_0+1\le23\le r-1$, $2(2k_0+1)\le46\le m$, and $c\ge2(2k_0+1)-1$. Keep multiplicity $k_0+1$ with the extra unit at order one only. The last case also bounds every $k_0\ge12$ by residual roots alone, using the conservative multiplicity 12 and the same two pencil floors.
 
 Replaying the actual rectangles for the eight remaining strings after $R(3,5)=15$ gives **six strings and 24 pairs of a string and a dimension**. The code prints the surviving degree classes as well.
@@ -409,10 +409,10 @@ Write $V^{[a]}=\{v:v,\rho v,\ldots,\rho^a v\in V\}$. Then $\dim V^{[1]}=m-2$, si
 Now $W_2(U_5,V_4)=0$. Every first-slot contraction is in $K_{54}$ and thus in the fixed direction over the rational function field in the locator variable. By symmetry the tensor over that field is a scalar multiple of the tensor square of the direction. In the basis with component ratio $\rho$, any nonzero such tensor would put $v,\rho v,\rho^2 v$ in $V_4$ for some $v\ne0$, which we just excluded.
 
 The generic first pencil argument in the **opposite** direction also strengthens. By the lower height bound of field rigidity, $\deg_t\rho\ge4$. Repeated multiplication gives a nonzero chain in $V$ through order $\lfloor(m-1)/2\rfloor$, at cost at most two dimensions per step. Therefore $c\ge4\lfloor(m-1)/2\rfloor$ by clearing the coprime numerator and denominator in this parameter. For the remaining splits $w\ge60$, so use the conservative second pencil floor 60. In the degree recurrence $w_2(5,4)$ had been one because $w_2(4,4)=0$ and $\kappa_{53}=1$. Set that term to zero, removing exactly $\binom{126}{r-5}$ paths from the total. Higher steps propagate the saving by Pascal, since its order always stays at least two and below the column index. The maxima over the remaining splits and degree classes are
-$
+$$
  147881834979647667086487734341922570811,\qquad
  153916769415409073792914758994969792411,
-$
+$$
 respectively, both below $B$.
 
 ### The degree obstruction for 012025
@@ -422,27 +422,27 @@ This string required $r=67,\ k_0=8$. Its rank-one plateau on the message side fr
 ### Extending the proper-field line exclusion to codimension two
 
 For $64\le r\le70$, even a codimension-two subspace of $U$ cannot lie on a line over a proper nonconstant $P$. In the first branch of the previous line exclusion, assume each $P$-line misses at least eight locator dimensions. Use the same proof with eight whole fibres, filtering by the number of slots in a fixed two-dimensional complement. At $b$ such slots the leading coefficient now has $b+1$ possible multiplicity patterns, one for each monomial of degree $b$ in two variables. Summing over $b$ through $m-1-a$ gives
-$
+$$
  M\le \sum_{a=0}^{m-1}\binom{r+a-4}a
  (m-a-\min(a,8))_+\binom{m-a+1}2
  \le102648954184670236845469855346194324732<B .
-$
+$$
 
 If a $P$-line misses $1\le b\le7$ locator dimensions, keep two outside message coordinates in place of $\eta$. The same projected chart proof now has $r-2$ interpolated message coordinates and $m+1$ remaining variables. The products of either outside parameter with $L$ still have degree at most eight after the seventh-power substitutions. The outside count is therefore at most
-$
+$$
  \left\lfloor\frac{b(m+2)8^{r-2}14^{m+1}}{7^{m-b+r-2}}\right\rfloor
  \le54810734339496121167175600088342712<B-C_{133}.
-$
+$$
 
 It follows that if $A_0J\subset U$ with $\dim J=3,\ \dim A_0=r-4$, the ratio field $P$ of $J$ must be the full $k(t)$. Indeed the flag argument gives $P$-rank one or two on $A_0$. In rank one a proper $P$ gives a line containing at least $r-2$ dimensions of $U$. In rank two the equality argument for the three independent components above, with $U$ in place of $V$, gives a conic and $\delta_U\le2$, already excluded.
 
 ### The three-dimensional kernel in 012135
 
 The relevant nullities are
-$
+$$
  \kappa_{44}=1,\quad\kappa_{45}=2,\quad\kappa_{53}=1,\quad
  \kappa_{54}=3,\quad\kappa_{55}=5,\quad\kappa_{64}=5 .
-$
+$$
 Here the last equality follows by convexity and the pencil profile, which gives $R(6,4)\ge19$. The generator at $(4,4)$ has matrix rank two. Its plateau toward $(4,5)$ gives $m-3$ multipliers on $V$, so any three independent components would violate the ternary obstruction.
 
 Use $T=K_{54}$. Its two rational spans have dimension two and descend separately by the two rank-two plateaus.
@@ -462,9 +462,9 @@ The remaining strings are **013036** and **013136**, with respective intervals $
 ## The concurrent case at five by five
 
 The following argument applies to **either** 013036 or 013136. It uses only
-$
+$$
  \kappa_{44}=1,\quad \kappa_{45}=\kappa_{54}=3,\quad \kappa_{55}=6 .
-$
+$$
 The pencil profile gives $\kappa_{64}\le5,\ \kappa_{65}\le9$. Both are equalities by convexity, so there are two plateaus on the message side.
 
 Fix $V_5$. Evaluate $K_{55}$ in the message variable $x$, keeping the five locator coordinates as a vector. The rational span $S(x)$ of these vectors has dimension three over $k(x)$ and is independent of all message cuts, by plateau descent. Its annihilator is a projective line in $\mathbb P(V_5^*)$ containing the evaluation at $x$. Here we rule out **concurrency**, meaning one point belongs to all these lines. Equivalently a four-space $H_5\subset V_5$ contains all the rational three-spaces $S(x)$ after extension of scalars. Such a hyperplane would be unique, as a fixed three-space cannot lie in the evaluation kernel for every $x$. It is determined over the locator cut constants by taking the span, equivalently the coefficient span after clearing denominators.
@@ -472,13 +472,13 @@ Fix $V_5$. Evaluate $K_{55}$ in the message variable $x$, keeping the five locat
 ### Two consequences of the plateaus
 
 By descent the space $T=S\cap U^5$ has dimension $6+3(r-5)=3r-9$. Since $T$ consists of syzygies in $U\otimes H_5$,
-$
+$$
                          \dim UH_5\le r+9 .
-$
+$$
 On cutting $V_5$ at a fresh $y$, the two-dimensional rational span from $K_{54}$ is contained in $S$. Its own descent gives a subspace of $T$ of dimension $3+2(r-5)=2r-7$ with locator slot vanishing at $y$. Take two independent such points. The two subspaces intersect in dimension at least $2(2r-7)-(3r-9)=r-5$. This gives that many syzygies on the pencil obtained by cutting $H_5$ at those two points. Thus for its ratio $\rho$,
-$
+$$
                             \delta_U(\rho)\le5 .
-$
+$$
 The intersection uses the common $T$ before the message cuts. It does not assume that the descent of an arbitrary shortened syzygy is unique.
 
 ### Gluing a hyperplane before all the locator cuts
@@ -494,9 +494,9 @@ Let $P=k(z)$ be the ratio field of $H_5$, $b=[k(t):P]$, and $E$ its normalized d
 ### A bound on the normalized degree
 
 If $b\ge3$, the rational rank of $U$ over $P$ is at least three by uniform rank. Multiplying by $H_5$ adds at least three dimensions per flag quotient, so the rank is exactly three and all three quotients have growth three. Some scalar quotient of dimension $a\ge r/3$ has this growth. The minimizing expansion estimate yields
-$
+$$
  \dim H_5^2-1\le a((1+3/a)^2-1)<7.
-$
+$$
 A birational four-space of degree at least four has square of dimension at least eight. On four distinct roots of a generic section, any three evaluations are independent. Products separate the four by killing two other roots with one factor and the third with another. There are also four dimensions in the kernel from the chosen section. Thus $E=3$ and $H_5$ is a complete cubic in $z$, up to a fixed factor.
 
 If $b=2$, then $l\le2$. Otherwise the first three generic whole $z$-fibres would give rank at least six on $U$. The first has rank two. A unit second or third increment would give a $P$-line of codimension one or two by unit-increment descent, both already excluded. These three fibres lie in one $\rho$-fibre, contrary to $\delta_U(\rho)\le5$. Hence $E\le4$ in this case.
@@ -508,9 +508,9 @@ Finally suppose $b=1$. If $l>5$ then six jointly generic residual roots lie in o
 If $b\ge3$, then $E=3$ so $W$ is complete of degree $m-2$ in $z$. Adjoining the single outside vector gives $\delta_V(z)\le2$, contrary to the 42-dimensional line bound. For $b=2$ the degree of $W$ in $z$ is at most $m-1$, hence $\delta_V(z)\le3$, impossible by the short pencil theorem.
 
 For $b=1$ the degree of $W$ is at most $m+2$ and
-$
+$$
                         \dim VS_3\le(m+2)+4+4=m+10 .
-$
+$$
 Here $S_3$ is the complete cubic system in $t$. The degree-three locator enlargement preserves all crossings since $3h<g$. Subspace separation gives $M\binom{r+3}3\le\binom{144}r$, impossible for $64\le r\le70$. This finishes the concurrent case.
 
 The [nonconcurrent proof](mixed-five-nonconcurrent.md) excludes the complementary case at the same two patterns. Together these results exclude combined dimension 134 under the stated hypotheses.

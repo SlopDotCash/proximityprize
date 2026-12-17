@@ -44,7 +44,7 @@ $154095187621958656428822154526901524485$.
 |---|---|---|
 | [#4779](https://github.com/SlopDotCash/proximityprize/issues/4779) · [Fixed word](fixed-word-prolongation.md) | Projection inequality, finite cutoff, all depths for the triple-product family. The 32-site count falls from 407 to the exact 155. | Independent cuts break the lifted recursion even on six sites. The unlifted recursion is still valid. |
 | [#4780](https://github.com/SlopDotCash/proximityprize/issues/4780) · [Annihilator](locator-annihilator.md) | The monic scalar generator is the squarefree product over nonjoint labels. The dual module gives a single truncation through the locator dimension. The full cubic matrix detects all 29 witnesses. | The degree counts one received line. Its raw presentation still has exponential size in unrestricted dimensions. |
-| [#4781](https://github.com/SlopDotCash/proximityprize/issues/4781) · [Histogram](contact-histogram.md) and [coefficient comparisons](switching-contact.md) | The combined 268-case schedule gains 1,052 safe errors at half rate using two coefficient restrictions and the common grade. | The next failed comparison in a given schedule is a limit of its certificate. It does not provide a received word. |
+| [#4781](https://github.com/SlopDotCash/proximityprize/issues/4781) · [Histogram](contact-histogram.md) and [coefficient comparisons](switching-contact.md) | The first 268-case schedule gains 1,052 safe errors. [Pricing zeros with multiplicity](coefficient-list.md) gains another 1,683. | The next failed comparison in a given schedule is a limit of its certificate. It does not provide a received word. |
 | [#4782](https://github.com/SlopDotCash/proximityprize/issues/4782) · [Taylor base conditions](mca-taylor-base-loci.md) | The direct price survives the stated persistence guards. At $1/16$ the revised profile adds 1,680 safe errors. At $1/8$ it reaches 751,800,719, below the independent [off-core bound](off-core-eighth.md). | The sixteenth-rate gain also follows using the previous four sections after separating the index-ten payment. Further gains require the full maximum to decrease. |
 | [#4783](https://github.com/SlopDotCash/proximityprize/issues/4783) · [Mixed cuts](mixed-five-cuts.md) | At $A=549453955$ on the BLS grid, any overflow needs combined affine dimension **at least 135**. The last two patterns fail by [evaluating two slots](mixed-five-nonconcurrent.md) or by a common locator hyperplane. | The proof uses the marking on the original list. It gives no rank-23 bound for arbitrary cut spaces. Dimension 135 and above remain open. |
 | [#4784](https://github.com/SlopDotCash/proximityprize/issues/4784) · [Moving cofactors](moving-cofactor.md) | Exact obstructions at both quotient sizes under repeated-pole hypotheses. With two opposite double poles, a 512-site overflow needs some support with four through 24 antipodal pairs. | Other divisors and the intermediate supports remain possible. The merged small-grid counts in the specified slice give no improvement over the constant cofactor. |
@@ -68,7 +68,7 @@ ceilings are in the linked list table.
 
 | Rate | Finite Johnson | DKT reference | Written LIST safe | Written MCA safe | Al Kindi LIST fails by |
 |---|---:|---:|---:|---:|---:|
-| 1/2 | 314,491,699 | 332,969,542 | 351,459,876 | 344,856,824 | 528,482,305 |
+| 1/2 | 314,491,699 | 332,969,542 | 351,461,559 | 344,860,229 | 528,482,305 |
 | 1/4 | 536,870,913 | 570,379,879 | 599,662,224 | 588,168,622 | 796,917,761 |
 | 1/8 | 694,116,762 | 731,154,480 | 763,069,705 | 751,833,618 | 931,135,489 |
 | 1/16 | 805,306,370 | 839,549,996 | 869,444,371 | 860,153,504 | 1,002,438,657 |
@@ -82,6 +82,14 @@ and the separate named-prime budgets distinct. The current work includes
 new kernel-checked algebra, counting and numerical certificates. The
 full geometric reductions and the large shape enumerations still rely
 on the written proofs and exact computations.
+
+Two additional half-rate calculations enter the table. The
+[coefficient census](coefficient-list.md#assembly-and-reproduction)
+and the [degree-sixteen MCA comparison](mca-degree-sixteen.md) apply
+to all injective grids in this range. The [conditional Hankel
+argument](log-derivative-hankel.md) gives a second proof at a simple
+quadratic branch. Its two-order counterexample is feasible for a
+relaxation, but the coefficient estimate excludes it at excess zero.
 
 ## Replay
 

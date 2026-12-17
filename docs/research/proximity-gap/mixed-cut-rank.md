@@ -12,9 +12,11 @@ complementary locators, and assume $r+s=134$.
 each system independently to dimension five by generic point conditions.
 The product rank is **at most 20**. Hence proving a universal lower bound
 of 21 in [#4783](https://github.com/SlopDotCash/proximityprize/issues/4783)
-would already exclude this layer. The proposed lower bound of 23, the
-existence of a marked list with five relations, the exclusion of dimension
-134 and the unrestricted first failure all remain open.
+would already exclude this layer. The subsequent [mixed five-cut argument](mixed-five-cuts.md) and
+[two-slot comparison](mixed-five-nonconcurrent.md) exclude the last
+dimension-134 profiles for the specified BLS problem in writing. They
+do not need a universal product-rank bound of 23. The unrestricted
+first failure remains open.
 
 The new observation is that a relation surviving two cuts on one side
 forces a loss of at least three dimensions on the other. This connects

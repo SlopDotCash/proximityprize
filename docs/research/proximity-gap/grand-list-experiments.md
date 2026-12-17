@@ -179,7 +179,7 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 351,459,877 | 524,287,967 |
+| 1/2 | 351,461,560 | 524,287,967 |
 | 1/4 | 599,662,225 | 794,820,609 |
 | 1/8 | 763,069,706 | 931,135,489 |
 | 1/16 | 869,444,372 | 1,002,438,657 |
@@ -196,6 +196,10 @@ adds **9,558** more and reaches **351,458,824** safe errors.
 [Switching sections and leading coefficients](switching-contact.md)
 then add **1,052** to reach **351,459,876**. The exact audit checks the
 complete 268-case schedule, including two degree-26 repairs.
+[Charging coefficient zeros with multiplicity](coefficient-list.md)
+adds another **1,683** safe errors. All 268 terminal cases pass at
+722,280,265 agreements. Lean checks the local order bound and the
+finite sum. The geometry and full replay remain separate inputs.
 
 An independent [common contact histogram](contact-histogram.md)
 verifies 351,447,602 safe errors across the same 268 cases, giving a

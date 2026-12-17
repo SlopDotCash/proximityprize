@@ -278,7 +278,7 @@ The promoted [KoalaBear upper proof](https://github.com/proximity-prize/proximit
 
 ## Submission decision
 
-**No eligible improvement found** on [downstream main bfa78d53](https://github.com/SlopDotCash/proximityprize/tree/bfa78d534d27cf2487a166d2922d5c5d6bc2b000).
+**No eligible improvement found** on [downstream main 24824a43](https://github.com/SlopDotCash/proximityprize/tree/24824a432598f06902c69030f8ebd0d9049f9fde) or the [integration snapshot](https://github.com/SlopDotCash/proximityprize/tree/f25d9653e05df56a39cefa434d121565528d4318).
 The half-rate bounds below concern first failure at length 2³⁰ over
 primes at least the BLS scalar prime. The Lean production brackets
 apply on smooth grids below 2²⁵⁶. The written arguments cover injective
@@ -290,8 +290,8 @@ verifier run was performed for this comparison.
 
 | First-failure lower bound | Lean theorem | Written proof |
 |---|---:|---:|
-| Line MCA | [339,297,732](https://github.com/SlopDotCash/proximityprize/blob/bfa78d534d27cf2487a166d2922d5c5d6bc2b000/ArkLib/Research/ProximityGap/Frontier/_S16L30OneCubicProduction.lean) | [344,856,825](https://github.com/SlopDotCash/proximityprize/blob/bfa78d534d27cf2487a166d2922d5c5d6bc2b000/docs/research/proximity-gap/mca-partial-restoration.md) |
-| List | [347,761,964](https://github.com/SlopDotCash/proximityprize/blob/bfa78d534d27cf2487a166d2922d5c5d6bc2b000/ArkLib/Research/ProximityGap/Frontier/WeightedBlsHalf.lean) | [351,458,825](https://github.com/SlopDotCash/proximityprize/blob/bfa78d534d27cf2487a166d2922d5c5d6bc2b000/docs/research/proximity-gap/joint-boundary-list.md) |
+| Line MCA | [339,297,732](https://github.com/SlopDotCash/proximityprize/blob/f25d9653e05df56a39cefa434d121565528d4318/ArkLib/Research/ProximityGap/Frontier/_S16L30OneCubicProduction.lean) | [344,860,230](https://github.com/SlopDotCash/proximityprize/blob/f25d9653e05df56a39cefa434d121565528d4318/docs/research/proximity-gap/mca-degree-sixteen.md) |
+| List | [347,782,882](https://github.com/SlopDotCash/proximityprize/blob/f25d9653e05df56a39cefa434d121565528d4318/ArkLib/Research/ProximityGap/Frontier/TaperedBlsHalf.lean) | [351,461,560](https://github.com/SlopDotCash/proximityprize/blob/f25d9653e05df56a39cefa434d121565528d4318/docs/research/proximity-gap/coefficient-list.md) |
 
 ### Earlier comparisons
 

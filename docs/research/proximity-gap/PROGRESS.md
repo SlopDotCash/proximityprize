@@ -1,12 +1,20 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate lists are safe through 351,461,559 errors in the written proof.**
+[One coefficient](coefficient-list.md) limits forward contact at all sites,
+adding **1,683** safe errors over the switching schedule. The 268-case
+integer census uses the same regular-population reserve. Lean checks
+the order inequality and the sum over sites. The same estimate rules
+out the relaxed excess-zero [Hankel example](log-derivative-hankel.md).
+
 **2026-12-17 · Lean shortens full MCA supports through every anchor size below the dimension.**
 [Anchor shortening](mca-anchor-shortening.md) preserves the chosen
 decoder's full hits off the anchor and preserves nonjointness in both
 directions. On any sixteen distinct field sites at any width, Lean
 bounds weak cubic families at eight errors by **68** and the stated
-one-rich case by **66**. The global smooth-domain cap of 67 still
-uses a characteristic condition and a written joint-matching argument.
+one-rich case by **66**. A further
+[coupled argument](cubic-anchor-shortening.md) gives written caps of 66
+on injective grids and 65 on smooth cosets under its stated conditions.
 
 **2026-12-17 · Half-rate MCA safety through 344,860,229 errors.**
 [Two degree-sixteen comparisons](mca-degree-sixteen.md) add **3,405**
@@ -23,8 +31,10 @@ after shortening both systems to dimension five on the smooth BLS
 half-rate predecessor. A surviving relation on one side gives several
 independent evaluations on the other. Lean verifies the abstract
 dimension inequality, 150 integer prices and the conditional case
-split. The geometric inputs are written. Exclusion of this dimension
-layer and the unrestricted threshold remain open.
+split. The geometric inputs are written. The subsequent
+[two-slot argument](mixed-five-nonconcurrent.md) excludes this layer
+in writing at the specified BLS parameters. The unrestricted threshold
+remains open.
 
 **2026-12-17 · Base points reduce the regular MCA direct charge.**
 [Common Taylor vanishing](mca-taylor-base-charge.md) pays for persistent
