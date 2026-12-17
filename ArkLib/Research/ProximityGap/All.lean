@@ -2202,6 +2202,8 @@ import ArkLib.Research.ProximityGap.Frontier.ThirdGradedProduction
 import ArkLib.Research.ProximityGap.Frontier.ThirdGradedRank
 import ArkLib.Research.ProximityGap.Frontier.ThirdGradedSlots
 import ArkLib.Research.ProximityGap.Frontier.ThirdHeadComplement
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointKernelBlock
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointKernelRank
 import ArkLib.Research.ProximityGap.Frontier.ThirdMcaStageBarrier
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderAllWidthLists
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderCappedLists

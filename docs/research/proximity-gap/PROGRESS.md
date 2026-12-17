@@ -10,6 +10,13 @@ the parity implication, line charges, star arithmetic and final count.
 The geometric assembly is written and the local classification uses an
 exact finite replay.
 
+**2026-12-17 · Twelve independent kernels close a two-dimensional rank gap.**
+[Integral polynomial identities](third-joint-kernel-basis.md) lower the
+rank cap from **158 to 156** on a 168-column Taylor block over every field.
+This matches the exact rational rank. The Lean proof also gives a defect
+of at least twelve on a family of shifted blocks. Applying the improvement
+to the whole interpolation problem remains open.
+
 **2026-12-17 · Count every lifted jet and separate two factor charges.**
 [Shifted powers and weighted factorization](weighted-pinned-taylor.md#how-to-lift-and-how-to-handle-factors)
 give an exact multiplicity for finite sets away from the branch values.
