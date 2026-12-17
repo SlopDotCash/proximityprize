@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
-SPDX - License - Identifier: MIT OR Apache - 2.0
+SPDX-License-Identifier: MIT OR Apache-2.0
 -/
 import ArkLib.Research.ProximityGap.Frontier.ClassCapColumnSlots
 import ArkLib.Research.ProximityGap.Frontier.GradedColumnMca
 /-! # Production MCA from class-dependent caps and exact location slots
-Unconditional lower - rate safety on every injective prime - field grid of length
-`2 ^ 30`. The operational smooth - domain answer is bracketed in the BLS - to - 256
+
+Unconditional lower-rate safety on every injective prime-field grid of length
+`2^30`. The operational smooth-domain answer is bracketed in the BLS-to-256
 regime. No claimed equality with the unknown optimal MCA threshold.
 -/
 set_option autoImplicit false

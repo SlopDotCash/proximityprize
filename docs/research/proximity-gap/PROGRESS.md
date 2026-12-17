@@ -9,6 +9,17 @@ different from three. Lean checks the global sum. An exact verifier
 tests 82,041 profiles and reconstructs all 1,128 nonjoint witnesses at
 budget 672. List decoding first fails at 31 errors throughout.
 
+**2026-12-17 · Half-rate safety through 334,067,928 errors in Lean.**
+The [graded proof](half-graded-mca.md) raises the first MCA failure
+floor by 1,103,618 to **334,067,929** on the large prime grids. The
+[full-list projection](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectionProduction.lean)
+now gives equality across all positive widths through **435,469,420**
+errors at half rate. This equality leaves the common list size open.
+Separate Lean proofs of [the derivative recurrence](derivative-product-flow.md)
+and [graph elimination](derivative-product-elimination.md) supply steps
+toward the stronger written two-product bound. The terminal intersection
+and mixed-volume count remain to be formalized.
+
 **2026-12-17 · Another 221 exact length-32 budgets.**
 At dimension two on a smooth 32-site coset, budgets 1,413 through
 4,959 first fail at 29 MCA errors and 31 list errors at every positive

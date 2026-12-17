@@ -1,6 +1,6 @@
 /-
 Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
-SPDX - License - Identifier: MIT OR Apache - 2.0
+SPDX-License-Identifier: MIT OR Apache-2.0
 -/
 import Mathlib.Algebra.Polynomial.Degree.Domain
 import Mathlib.RingTheory.Coprime.Lemmas
@@ -25,7 +25,7 @@ noncomputable def pencilEval (A B : F[X]) : List F[X] → F[X]
   | c :: cs => c * B ^ cs.length + A * pencilEval A B cs
 
 /-- Reduction modulo A removes the first block; cancellation repeats this
-for every block. This proves uniqueness for rational - pencil expansions. -/
+for every block. This proves uniqueness for rational-pencil expansions. -/
 theorem blocks_zero {A B : F[X]} (hA : A ≠ 0) (hcop : IsCoprime A B)
     (cs : List F[X]) (hdeg : ∀ c ∈ cs, c.natDegree < A.natDegree)
     (hz : pencilEval A B cs = 0) : ∀ c ∈ cs, c = 0 := by

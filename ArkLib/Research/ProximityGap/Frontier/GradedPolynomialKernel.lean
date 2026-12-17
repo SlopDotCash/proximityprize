@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
-SPDX - License - Identifier: MIT OR Apache - 2.0
+SPDX-License-Identifier: MIT OR Apache-2.0
 -/
 import ArkLib.ToMathlib.LinearAlgebra.ShiftedPolynomialKernelHeight
 /-! # Polynomial kernels with rank bounds on separate row classes
+
 Select a row basis separately in each class over the fraction field. Since
 selected rows retain their original weights, their coefficient costs can be
-bounded class by class before applying the shifted - height kernel theorem.
+bounded class by class before applying the shifted-height kernel theorem.
 -/
 set_option autoImplicit false
 open Polynomial Finset

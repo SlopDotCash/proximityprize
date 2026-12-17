@@ -203,7 +203,7 @@ at that agreement count remains open.
 ### Specific domain bounds
 
 The [operational list bounds for `RankReview.listAnswer`](../../../ArkLib/Research/ProximityGap/Frontier/StaircaseListBracket.lean)
-and the [half-rate](half-mca-degree-slots.md) and [lower-rate](graded-classcap-mca.md) MCA proofs,
+and the [half-rate](half-graded-mca.md) and [lower-rate](graded-classcap-mca.md) MCA proofs,
 with the sharper failure witnesses below, bound both answers on **each** smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
 $P_{\rm BLS}\le p<2^{256}$. The entries are inclusive bounds on the
@@ -212,7 +212,7 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 332,964,311 | 520,093,680 | 344,871,287 | 524,287,996 |
+| 1/2 | 334,067,929 | 520,093,680 | 344,871,287 | 524,287,996 |
 | 1/4 | 575,795,697 | 792,723,457 | 591,291,769 | 794,820,609 |
 | 1/8 | 738,374,266 | 926,941,185 | 753,993,260 | 931,135,489 |
 | 1/16 | 846,719,715 | 1,000,341,505 | 860,761,411 | 1,002,438,657 |
@@ -226,11 +226,11 @@ the MCA ceiling becomes **520,093,656**. At the BLS scalar prime the
 half-rate ceilings drop further to **520,093,649** for MCA and
 **524,287,964** for list decoding.
 
-The MCA safety proofs retain the full location-degree count at half rate
+The MCA safety proofs retain graded scalar rows and exact location ranges at half rate
 and combine [truncated supports](truncated-column-mca.md) with graded row
 heights and class-dependent degree caps at the other rates. The increases in the four lower bounds relative to
 [the previous tiered proof](../../../ArkLib/Research/ProximityGap/Frontier/SponsorTieredMca.lean)
-are **839**, **3,641,530**, **2,835,170**, **2,023,277** errors in rate order.
+are **1,104,457**, **3,641,530**, **2,835,170**, **2,023,277** errors in rate order.
 The [padded transfer](padded-deep-mca.md) supplies the MCA failures, with
 [weighted masks at half rate](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean).
 The list proof combines [a decreasing degree cap](staircase-lists.md),
@@ -239,7 +239,7 @@ with [both orientations and optimized scores](oriented-stronger.md), the [cubic 
 and the earlier lower-rate witnesses.
 
 At each of the four rates, [full maximum list sizes](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectionProduction.lean)
-agree at all positive widths through **434,917,611**, **690,551,032**,
+agree at all positive widths through **435,469,420**, **690,551,032**,
 **838,949,181** and **926,676,337** errors respectively. This holds for
 every injective grid of length $2^{30}$ over every prime $p\ge P_{\rm BLS}$.
 These radii concern equality across widths. The value of the common maximum

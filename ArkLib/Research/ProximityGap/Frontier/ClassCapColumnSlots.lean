@@ -1,13 +1,14 @@
 /-
 Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
-SPDX - License - Identifier: MIT OR Apache - 2.0
+SPDX-License-Identifier: MIT OR Apache-2.0
 -/
 import ArkLib.Research.ProximityGap.Frontier.GradedColumnCertificate
 import ArkLib.Research.ProximityGap.Frontier.ClassCapMixedChain
 /-! # Class-dependent source caps with exact location degrees
-For `X ^ x Y₀ ^ (t - a - b) Y₁ ^ a Y₂ ^ b`, specialization weight is
-`x + D * t - a - 2 * b`. Count the extra `a + 2 * b` location slots exactly.
-The total - degree ceiling may depend on the top exponent `b`.
+
+For `X^x Y₀^(t-a-b) Y₁^a Y₂^b`, specialization weight is
+`x + D*t-a-2*b`. Count the extra `a+2*b` location slots exactly.
+The total-degree ceiling may depend on the top exponent `b`.
 -/
 set_option autoImplicit false
 namespace ProximityGap.ClassCapColumnSlots

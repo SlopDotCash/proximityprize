@@ -1,12 +1,12 @@
 /-
 Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
-SPDX - License - Identifier: MIT OR Apache - 2.0
+SPDX-License-Identifier: MIT OR Apache-2.0
 -/
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
-# Root charges and agreement preservation in a common - parameter descent
+# Root charges and agreement preservation in a common-parameter descent
 
 The geometric normalization is supplied explicitly. These lemmas justify
 charging completely inactive fibres to a nonzero residual polynomial,
@@ -28,7 +28,7 @@ theorem common_zero_in_factor (F : K[X]) (p : I → K[X]) (t x : K)
   exact (mul_eq_zero.mp (hzero i)).resolve_right hi
 
 /-- The vanisher of the common marked hits divides the fixed message factor.
-The nonvanishing hypothesis is precisely base - point - freeness on those hits. -/
+The nonvanishing hypothesis is precisely base-point-freeness on those hits. -/
 theorem common_hits_divide (T : Finset K)
     (F : K[X]) (p : I → K[X]) (t : K → K)
     (hzero : ∀ x ∈ T, ∀ i, F.eval x * (p i).eval (t x) = 0)
@@ -62,7 +62,7 @@ theorem inactive_charge {J : Type*} (T : Finset J)
     _ ≤ R.natDegree := bound
 
 /-- The exact degree identity leaves enough active parameter values.
-Here q=d + c + ell is the full root palette and z counts inactive fibres. -/
+Here q=d+c+ell is the full root palette and z counts inactive fibres. -/
 theorem active_palette_bound {q d c ell h g z residual L : ℕ}
     (hq : q = d + c + ell)
     (hdegree : residual + g = ell * h) (hcharge : z * h ≤ residual)

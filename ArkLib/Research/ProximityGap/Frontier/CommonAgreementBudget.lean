@@ -1,16 +1,16 @@
 /-
 Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
-SPDX - License - Identifier: MIT OR Apache - 2.0
+SPDX-License-Identifier: MIT OR Apache-2.0
 -/
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
-# Finite certificates for the common - agreement quotient
+# Finite certificates for the common-agreement quotient
 
 These are arithmetic statements. The normalization, quotient descent,
-constant - weight packing, and shared - label bounds are written in the
-companion note; they are not asserted as hypotheses - free Lean applications.
+constant-weight packing, and shared-label bounds are written in the
+companion note; they are not asserted as hypotheses-free Lean applications.
 -/
 
 namespace ProximityGap.CommonAgreementBudget
@@ -60,8 +60,8 @@ theorem gap_seventeen_safe {d c : ℕ} (hd : 0 < d) (hc : 0 < c)
   exact h.trans_lt (by decide)
 
 /-- At combined affine dimension 133, multiply either family by all
-parameter polynomials of degree at most L - 1. The error - side numerator
-retains BOTH copies of L - 1 (including the received - word multiples). -/
+parameter polynomials of degree at most L-1. The error-side numerator
+retains BOTH copies of L-1 (including the received-word multiples). -/
 def rankCap (r d c L : ℕ) : ℕ :=
   let s := 133 - r
   min (binom 133 r)
