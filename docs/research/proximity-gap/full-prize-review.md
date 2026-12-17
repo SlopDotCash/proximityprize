@@ -60,8 +60,16 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 |---|---:|---:|---:|
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,098,623 | 792,723,457 | 792,723,456 |
-| 1/8 | 751,506,825 | 926,941,185 | 926,941,185 |
-| 1/16 | 859,957,825 | 1,000,341,505 | 1,000,341,505 |
+| 1/8 | 751,541,937 | 926,941,185 | 926,941,185 |
+| 1/16 | 859,981,825 | 1,000,341,505 | 1,000,341,505 |
+
+At rate $1/8$, [partial summation over three rounds](pp26-eighth.md)
+uses the degree of the final factor to reduce earlier charges. It adds
+35,112 safe errors. At rate $1/16$, [an extra degree constraint on a
+quadratic graph](pp26-sixteenth.md) and a reservation for the final
+factor add 24,000. Both proofs cover all injective grids. Lean verifies
+parts of the accounting and the graph constraints. The geometric
+arguments and their application to the production bounds remain written.
 
 At half rate [two products of derivatives](mca-derivative-products.md)
 add 201,061 safe errors on every injective grid. Keeping two products

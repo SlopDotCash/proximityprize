@@ -100,6 +100,8 @@ theorem quarter_rate_error_arithmetic :
     599661025 - 599660971 = (54 : ℕ) := by
   norm_num
 
+#print axioms coefficientBand_le
+#print axioms coefficientBand_zero
 #print axioms coefficient_band_sum_le
 #print axioms signed_cap_sum
 #print axioms quarter_rate_error_arithmetic

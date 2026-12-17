@@ -176,9 +176,15 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
 | 1/2 | 351,391,825 | 524,287,967 |
-| 1/4 | 599,660,971 | 794,820,609 |
+| 1/4 | 599,661,025 | 794,820,609 |
 | 1/8 | 763,069,667 | 931,135,489 |
 | 1/16 | 869,444,372 | 1,002,438,657 |
+
+The [signed total-degree cap](pp26-curves.md) improves the quarter-rate
+floor by 54 errors on every injective grid. The proof charges the
+loss in width and total degree to the same coefficient. Lean checks
+the new inequality and its summation. The remaining interpolation and
+population bounds use a written argument and exact arithmetic.
 
 The [independent half-rate argument](newton-prices-half.md) uses two comparisons
 for seven linear cases. The [length bands](trace-bands.md) now follow

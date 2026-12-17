@@ -20,6 +20,22 @@ also proves equality of maximum list sizes across all positive widths
 on arbitrary length-$2^{30}$ grids through the four radii recorded in the
 [review](full-prize-review.md#specific-domain-bounds).
 
+**2026-12-16 · Higher written bounds for list decoding and MCA.**
+At length $2^{30}$, tolerance $2^{-128}$ and primes at least the BLS
+scalar prime, three results improve first-failure lower bounds on
+every injective grid at every positive interleaving width.
+
+| Problem | Rate | First failure at least | Additional safe errors | Method |
+|---|---:|---:|---:|---|
+| List | 1/4 | 599,661,025 | 54 | [Signed degree caps](pp26-curves.md) |
+| MCA | 1/8 | 751,541,937 | 35,112 | [Partial summation](pp26-eighth.md) |
+| MCA | 1/16 | 859,981,825 | 24,000 | [Grading the separant graph](pp26-sixteenth.md) |
+
+Lean checks selected inequalities and identities. The full estimates
+use written geometry and exact arithmetic. The earlier eighth-rate
+note now specifies the reduced excess in both relevant cases, E6 and Q1,
+as in its verifier.
+
 **2026-12-16 · Higher Lean MCA bounds at all four rates.**
 At length $2^{30}$ and tolerance $2^{-128}$, the first failures on each
 smooth sponsor-regime domain are at least **332,964,311**, **574,559,976**,
