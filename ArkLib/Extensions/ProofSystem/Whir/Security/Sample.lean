@@ -3,11 +3,12 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib at 6033c6ed22588c957ace45ae9a4baacb6e33022b.
+Adapted from Verified-zkEVM/ArkLib
+  #1826 at 9fc659988f1eafa30a38ecb39f9b5add810396ed
 -/
 module
 
-public import ArkLib.Interactive.Choreo.Knowledge
+public import ArkLib.Extensions.Interactive.Choreo.Knowledge
 public import ArkLib.Extensions.Interactive.Choreo.BadEventExtraction
 public import ArkLib.Extensions.ProofSystem.Whir.Security.Candidates
 public import ArkLib.Extensions.ProofSystem.Whir.Stage.Sample
@@ -338,22 +339,18 @@ theorem prob_oodStepBad_le [Fintype Chal] [Fintype Idx] (hP : P.CollisionBound) 
       P.collisionProbBound L :=
     div_le_div_of_nonneg_right
       (Nat.cast_le.mpr (Nat.mul_le_mul_right _ (Nat.choose_le_choose 2 hL))) (Nat.cast_nonneg _)
-  have hr := ENNReal.ofReal_le_ofReal (Rat.cast_le (K := ℝ) |>.mpr (h.trans hmono))
-  rw [Rat.cast_div, Rat.cast_natCast, Rat.cast_natCast,
-    ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_natCast,
-    ENNReal.ofReal_natCast] at hr
-  exact hr
+  exact nat_div_le_of_rat_div_le (by positivity) (h.trans hmono)
 
 /-- **The state function of `oodStep` is locally bounded**, with the uniform sampler and the error
 `ENNReal.ofReal (P.collisionProbBound L)` at the challenge. -/
 theorem oodStepKnowledgeStateFunction_locallyBounded [Fintype Chal] [Fintype Idx]
     (hP : P.CollisionBound) (L : ℕ) (hL : ∀ y, (candidates C k A (word y)).card ≤ L)
     (hidx : CoversIdx idx) :
-    KnowledgeStateFunction.LocallyBoundedOfNodes
+    KnowledgeStateFunction.LocallyBounded
       (oodStepKnowledgeStateFunction P idx C A word keep hidx)
       ⟨uniformDraw (oodStepSpec F Chal idx.length)⟩
       (fun _ => ENNReal.ofReal (P.collisionProbBound L)) :=
-  locallyBoundedOfNodes_badEventsKnowledgeStateFunction (oodStep (B := B) P idx) _ _
+  locallyBounded_badEventsKnowledgeStateFunction (oodStep (B := B) P idx) _ _
     (oodStepBadEvents P idx C A word) _
     (fun x => ⟨prob_oodStepBad_le P C A word hP L x.2 (hL x.2), fun _ _ _ => trivial⟩)
     fun x tr w _ hout => oodStep_knowledgeTerminal P idx C A word keep hidx x tr w hout
@@ -364,11 +361,10 @@ uniform sampler and the error `ENNReal.ofReal (P.collisionProbBound L)`, that is
 on the candidate lists, and `CoversIdx idx` give the error. The extractor is the identity. -/
 theorem oodStep_rbrKnowledgeSoundness [Fintype Chal] [Fintype Idx] (hP : P.CollisionBound)
     (L : ℕ) (hL : ∀ y, (candidates C k A (word y)).card ≤ L) (hidx : CoversIdx idx) :
-    (oracleVerifier (oodStep (B := B) P idx)).rbrKnowledgeSoundnessOfNodes
+    (oracleVerifier (oodStep (B := B) P idx)).rbrKnowledgeSoundness
       (oodInRel keep) (fun _ _ => oodOutRel C k A word keep)
-      ⟨uniformDraw (oodStepSpec F Chal idx.length)⟩
       (fun _ => ENNReal.ofReal (P.collisionProbBound L)) :=
-  oracleVerifier_rbrKnowledgeSoundness_of_badEvents _ _ _ _ _ (oodStepBadEvents P idx C A word)
+  oracleVerifier_rbrKnowledgeSoundnessUsing_of_badEvents _ _ _ _ _ (oodStepBadEvents P idx C A word)
     (fun _ _ w => w)
     (fun x => ⟨prob_oodStepBad_le P C A word hP L x.2 (hL x.2), fun _ _ _ => trivial⟩)
     fun x tr w _ hout => oodStep_knowledgeTerminal P idx C A word keep hidx x tr w hout
@@ -376,10 +372,10 @@ theorem oodStep_rbrKnowledgeSoundness [Fintype Chal] [Fintype Idx] (hP : P.Colli
 /-- **The state function of a later step is locally bounded**, with the uniform sampler and error
 `0`: the step has no bad event. -/
 theorem oodStepOutKnowledgeStateFunction_locallyBounded :
-    KnowledgeStateFunction.LocallyBoundedOfNodes
+    KnowledgeStateFunction.LocallyBounded
       (oodStepOutKnowledgeStateFunction P idx C A word keep)
       ⟨uniformDraw (oodStepSpec F Chal idx.length)⟩ (fun _ => 0) :=
-  locallyBoundedOfNodes_badEventsKnowledgeStateFunction (oodStep (B := B) P idx) _ _
+  locallyBounded_badEventsKnowledgeStateFunction (oodStep (B := B) P idx) _ _
     (fun _ => oodStepOutBadEvents (Chal := Chal) idx) _
     (fun _ => ⟨(prEvent_false _).le, fun _ _ _ => trivial⟩)
     fun x tr w _ hout => oodStepOut_knowledgeTerminal P idx C A word keep x tr w hout
@@ -388,10 +384,10 @@ theorem oodStepOutKnowledgeStateFunction_locallyBounded :
 output relation is already the input relation. The step has no bad event, so its error is `0`. The
 extractor is the identity (`oodStepOutKnowledgeStateFunction`). -/
 theorem oodStepOut_rbrKnowledgeSoundness :
-    (oracleVerifier (oodStep (B := B) P idx)).rbrKnowledgeSoundnessOfNodes
+    (oracleVerifier (oodStep (B := B) P idx)).rbrKnowledgeSoundness
       (oodOutRel C k A word keep) (fun _ _ => oodOutRel C k A word keep)
-      ⟨uniformDraw (oodStepSpec F Chal idx.length)⟩ (fun _ => 0) :=
-  (OracleVerifier.rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded ..).mpr
+      (fun _ => 0) :=
+  (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
     ⟨oodStepOutKnowledgeStateFunction P idx C A word keep,
       oodStepOutKnowledgeStateFunction_locallyBounded P idx C A word keep⟩
 
@@ -401,7 +397,7 @@ sampler and the error `ENNReal.ofReal (P.collisionProbBound L)` at the challenge
 theorem oodStepUniqueKnowledgeStateFunction_locallyBounded [Fintype Chal] [Fintype Idx]
     (hP : P.CollisionBound) (L : ℕ) (hL : ∀ y, (candidates C k A (word y)).card ≤ L)
     (hidx : CoversIdx idx) :
-    KnowledgeStateFunction.LocallyBoundedOfNodes
+    KnowledgeStateFunction.LocallyBounded
       (oodStepUniqueKnowledgeStateFunction P idx C A word hidx)
       ⟨uniformDraw (oodStepSpec F Chal idx.length)⟩
       (fun _ => ENNReal.ofReal (P.collisionProbBound L)) := by
@@ -414,18 +410,17 @@ relation is `oodInRel` with `keep` the membership in the candidate list, and the
 sampler and the error are those of `oodStep_rbrKnowledgeSoundness`, and so is the extractor, the
 identity. It is the existence of the named state function `oodStepUniqueKnowledgeStateFunction`,
 locally bounded by `oodStepUniqueKnowledgeStateFunction_locallyBounded`
-(`rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded`). The state function is the restriction
+(`rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded`). The state function is the restriction
 of `oodStepKnowledgeStateFunction` to the first disjunct of `oodOutRel`, since a unique candidate
 excludes `MultiCandidate`. -/
 theorem oodStep_rbrKnowledgeSoundness_unique [Fintype Chal] [Fintype Idx]
     (hP : P.CollisionBound) (L : ℕ) (hL : ∀ y, (candidates C k A (word y)).card ≤ L)
     (hidx : CoversIdx idx) :
-    (oracleVerifier (oodStep (B := B) P idx)).rbrKnowledgeSoundnessOfNodes
+    (oracleVerifier (oodStep (B := B) P idx)).rbrKnowledgeSoundness
       (oodInRel fun o m => m ∈ candidates C k A (word o))
       (fun _ _ => UniqueCandidateRel C k A (fun y => word y.2) (fun y => y.1))
-      ⟨uniformDraw (oodStepSpec F Chal idx.length)⟩
       (fun _ => ENNReal.ofReal (P.collisionProbBound L)) := by
-  exact (OracleVerifier.rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded ..).mpr
+  exact (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
     ⟨oodStepUniqueKnowledgeStateFunction P idx C A word hidx,
       oodStepUniqueKnowledgeStateFunction_locallyBounded P idx C A word hP L hL hidx⟩
 
@@ -523,11 +518,11 @@ theorem prob_oodBlockBad_le [Fintype Chal] [Fintype Idx] (hP : P.CollisionBound)
 theorem oodBlockKnowledgeStateFunction_locallyBounded [Fintype Chal] [Fintype Idx]
     (hP : P.CollisionBound) (L : ℕ) (hL : ∀ y, (candidates C k A (word y)).card ≤ L)
     (hidx : CoversIdx idx) :
-    KnowledgeStateFunction.LocallyBoundedOfNodes
+    KnowledgeStateFunction.LocallyBounded
       (oodBlockKnowledgeStateFunction P s idx C A word keep hidx)
       ⟨uniformDraw (oodBlockSpec F Chal s idx.length)⟩
       (fun _ => ENNReal.ofReal ((P.block s).collisionProbBound L)) :=
-  locallyBoundedOfNodes_badEventsKnowledgeStateFunction (oodBlock (B := B) P s idx) _ _
+  locallyBounded_badEventsKnowledgeStateFunction (oodBlock (B := B) P s idx) _ _
     (oodBlockBadEvents P s idx C A word) _
     (fun x => ⟨prob_oodBlockBad_le P s C A word hP L x.2 (hL x.2), fun _ _ _ => trivial⟩)
     fun x tr w _ hout => oodBlock_knowledgeTerminal P s idx C A word keep hidx x tr w hout
@@ -539,11 +534,10 @@ comes from that of `P` (`OutOfDomainSample.block_collisionBound`). The extractor
 identity. -/
 theorem oodBlock_rbrKnowledgeSoundness [Fintype Chal] [Fintype Idx] (hP : P.CollisionBound)
     (L : ℕ) (hL : ∀ y, (candidates C k A (word y)).card ≤ L) (hidx : CoversIdx idx) :
-    (oracleVerifier (oodBlock (B := B) P s idx)).rbrKnowledgeSoundnessOfNodes
+    (oracleVerifier (oodBlock (B := B) P s idx)).rbrKnowledgeSoundness
       (oodInRel keep) (fun _ _ => oodOutRel C k A word keep)
-      ⟨uniformDraw (oodBlockSpec F Chal s idx.length)⟩
       (fun _ => ENNReal.ofReal ((P.block s).collisionProbBound L)) :=
-  oracleVerifier_rbrKnowledgeSoundness_of_badEvents _ _ _ _ _
+  oracleVerifier_rbrKnowledgeSoundnessUsing_of_badEvents _ _ _ _ _
     (oodBlockBadEvents P s idx C A word) (fun _ _ w => w)
     (fun x => ⟨prob_oodBlockBad_le P s C A word hP L x.2 (hL x.2), fun _ _ _ => trivial⟩)
     fun x tr w _ hout => oodBlock_knowledgeTerminal P s idx C A word keep hidx x tr w hout
@@ -554,7 +548,7 @@ tuple, the error of `oodBlockKnowledgeStateFunction_locallyBounded`. -/
 theorem oodBlockUniqueKnowledgeStateFunction_locallyBounded [Fintype Chal] [Fintype Idx]
     (hP : P.CollisionBound) (L : ℕ) (hL : ∀ y, (candidates C k A (word y)).card ≤ L)
     (hidx : CoversIdx idx) :
-    KnowledgeStateFunction.LocallyBoundedOfNodes
+    KnowledgeStateFunction.LocallyBounded
       (oodBlockUniqueKnowledgeStateFunction P s idx C A word hidx)
       ⟨uniformDraw (oodBlockSpec F Chal s idx.length)⟩
       (fun _ => ENNReal.ofReal ((P.block s).collisionProbBound L)) := by
@@ -567,16 +561,15 @@ relation is `oodInRel` with `keep` the membership in the candidate list, and the
 so is the extractor, the identity. It is the existence of the named state function
 `oodBlockUniqueKnowledgeStateFunction`, locally bounded by
 `oodBlockUniqueKnowledgeStateFunction_locallyBounded`
-(`rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded`). -/
+(`rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded`). -/
 theorem oodBlock_rbrKnowledgeSoundness_unique [Fintype Chal] [Fintype Idx]
     (hP : P.CollisionBound) (L : ℕ) (hL : ∀ y, (candidates C k A (word y)).card ≤ L)
     (hidx : CoversIdx idx) :
-    (oracleVerifier (oodBlock (B := B) P s idx)).rbrKnowledgeSoundnessOfNodes
+    (oracleVerifier (oodBlock (B := B) P s idx)).rbrKnowledgeSoundness
       (oodInRel fun o m => m ∈ candidates C k A (word o))
       (fun _ _ => UniqueCandidateRel C k A (fun y => word y.2) (fun y => y.1))
-      ⟨uniformDraw (oodBlockSpec F Chal s idx.length)⟩
       (fun _ => ENNReal.ofReal ((P.block s).collisionProbBound L)) := by
-  exact (OracleVerifier.rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded ..).mpr
+  exact (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
     ⟨oodBlockUniqueKnowledgeStateFunction P s idx C A word hidx,
       oodBlockUniqueKnowledgeStateFunction_locallyBounded P s idx C A word hP L hL hidx⟩
 
@@ -734,7 +727,9 @@ theorem oodSeqUniqueKnowledgeStateFunction_extractAlong (s : ℕ) (hidx : Covers
 variable [SampleableType Chal]
 
 /-- **The errors of `oodSeq`**: the error `e` at the challenge of step `0` of the loop, and `0` at
-the challenges of the other steps. -/
+the challenges of the other steps. The error does not improve with `s`: a sequential
+round-by-round proof pays the one-sample bound once, while `oodBlock` draws its `s` points in one
+challenge and gets the `s`-th power, as in [ACFY24], Lemma 4.25. -/
 def oodSeqError (s : ℕ) (e : ℝ≥0∞) :
     ChallengeNode oracleRoles (oodSeqSpec F Chal s idx.length) → ℝ≥0∞ :=
   repeatNodes (M := fun _ => ℝ≥0∞) s OracleProtocolSpec.done
@@ -743,20 +738,20 @@ def oodSeqError (s : ℕ) (e : ℝ≥0∞) :
 /-- **The state function of `oodSeq` is locally bounded**, with the uniform sampler. Step `0` of the
 loop has the collision error `ENNReal.ofReal (P.collisionProbBound L)` at its challenge, and the
 later steps have error `0` (`oodSeqError`). The proof uses
-`Choreo.locallyBoundedOfNodes_repeatUpKnowledgeStateFunction_uniform` with
+`Choreo.locallyBounded_repeatUpKnowledgeStateFunction_uniform` with
 `oodStepKnowledgeStateFunction_locallyBounded` for step `0` and
 `oodStepOutKnowledgeStateFunction_locallyBounded` for the later steps. -/
 theorem oodSeqKnowledgeStateFunction_locallyBounded [Fintype Chal] [Fintype Idx]
     (hP : P.CollisionBound) (s : ℕ) (hs : 0 < s) (L : ℕ)
     (hL : ∀ y, (candidates C k A (word y)).card ≤ L) (hidx : CoversIdx idx) :
-    KnowledgeStateFunction.LocallyBoundedOfNodes
+    KnowledgeStateFunction.LocallyBounded
       (oodSeqKnowledgeStateFunction P idx C A word keep s hs hidx)
       ⟨uniformDraw (oodSeqSpec F Chal s idx.length)⟩
       (oodSeqError idx s (ENNReal.ofReal (P.collisionProbBound L))) := by
   obtain _ | s := s
   · exact (Nat.lt_irrefl 0 hs).elim
   unfold oodSeqKnowledgeStateFunction oodSeqError
-  refine locallyBoundedOfNodes_repeatUpKnowledgeStateFunction_uniform
+  refine locallyBounded_repeatUpKnowledgeStateFunction_uniform
     (T := fun _ => List (LinearClaim F (k + c))) (B := fun _ => B)
     (W := fun _ => Fin (2 ^ (k + c)) → F) (Wit := fun _ => Fin (2 ^ (k + c)) → F)
     (p := fun _ => oodStepSpec F Chal idx.length) (q := OracleProtocolSpec.done) (s + 1)
@@ -765,7 +760,7 @@ theorem oodSeqKnowledgeStateFunction_locallyBounded [Fintype Chal] [Fintype Idx]
   · rintro ⟨_ | i, hi⟩
     · exact oodStepKnowledgeStateFunction_locallyBounded P idx C A word keep hP L hL hidx
     · exact oodStepOutKnowledgeStateFunction_locallyBounded P idx C A word keep
-  · exact locallyBoundedOfNodes_badEventsKnowledgeStateFunction (oodSeq (B := B) P 0 idx)
+  · exact locallyBounded_badEventsKnowledgeStateFunction (oodSeq (B := B) P 0 idx)
       (oodOutRel C k A word keep) (oodOutRel C k A word keep)
       (fun _ => (.done : BadEventTree oracleRoles (oodSeqSpec F Chal 0 idx.length)))
       (fun _ _ w => w) (fun _ => trivial) (fun _ _ _ _ h => Or.inl h)
@@ -784,11 +779,10 @@ error bound covers it. -/
 theorem oodSeq_rbrKnowledgeSoundness [Fintype Chal] [Fintype Idx] (hP : P.CollisionBound)
     (s : ℕ) (hs : 0 < s) (L : ℕ) (hL : ∀ y, (candidates C k A (word y)).card ≤ L)
     (hidx : CoversIdx idx) :
-    (oracleVerifier (oodSeq (B := B) P s idx)).rbrKnowledgeSoundnessOfNodes
+    (oracleVerifier (oodSeq (B := B) P s idx)).rbrKnowledgeSoundness
       (oodInRel keep) (fun _ _ => oodOutRel C k A word keep)
-      ⟨uniformDraw (oodSeqSpec F Chal s idx.length)⟩
       (oodSeqError idx s (ENNReal.ofReal (P.collisionProbBound L))) :=
-  (OracleVerifier.rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded ..).mpr
+  (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
     ⟨oodSeqKnowledgeStateFunction P idx C A word keep s hs hidx,
       oodSeqKnowledgeStateFunction_locallyBounded P idx C A word keep hP s hs L hL hidx⟩
 
@@ -799,14 +793,14 @@ the others (`oodSeqError`). With `s = 0` the protocol has no challenge. -/
 theorem oodSeqUniqueKnowledgeStateFunction_locallyBounded [Fintype Chal] [Fintype Idx]
     (hP : P.CollisionBound) (s : ℕ) (L : ℕ) (hL : ∀ y, (candidates C k A (word y)).card ≤ L)
     (hidx : CoversIdx idx) :
-    KnowledgeStateFunction.LocallyBoundedOfNodes
+    KnowledgeStateFunction.LocallyBounded
       (oodSeqUniqueKnowledgeStateFunction P idx C A word s hidx)
       ⟨uniformDraw (oodSeqSpec F Chal s idx.length)⟩
       (oodSeqError idx s (ENNReal.ofReal (P.collisionProbBound L))) := by
   cases s with
   | zero =>
     rw [oodSeqUniqueKnowledgeStateFunction]
-    exact locallyBoundedOfNodes_badEventsKnowledgeStateFunction (oodSeq (B := B) P 0 idx) _ _
+    exact locallyBounded_badEventsKnowledgeStateFunction (oodSeq (B := B) P 0 idx) _ _
       (fun _ => (.done : BadEventTree oracleRoles (oodSeqSpec F Chal 0 idx.length))) _
       (fun _ => trivial) _
   | succ s =>
@@ -819,7 +813,7 @@ is `oodInRel` with `keep` the membership in the candidate list, and the output r
 (`oodSeqError`). The extractor is the identity. It is the existence of the named state function
 `oodSeqUniqueKnowledgeStateFunction`, locally bounded by
 `oodSeqUniqueKnowledgeStateFunction_locallyBounded`
-(`rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded`).
+(`rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded`).
 
 The statement holds for every `s`, including `s = 0`. For `s > 0` it restricts
 `oodSeq_rbrKnowledgeSoundness` to the first disjunct of `oodOutRel`, with the same named state
@@ -831,12 +825,11 @@ projection of the output relation as the terminal proof. -/
 theorem oodSeq_rbrKnowledgeSoundness_unique [Fintype Chal] [Fintype Idx]
     (hP : P.CollisionBound) (s : ℕ) (L : ℕ) (hL : ∀ y, (candidates C k A (word y)).card ≤ L)
     (hidx : CoversIdx idx) :
-    (oracleVerifier (oodSeq (B := B) P s idx)).rbrKnowledgeSoundnessOfNodes
+    (oracleVerifier (oodSeq (B := B) P s idx)).rbrKnowledgeSoundness
       (oodInRel fun o m => m ∈ candidates C k A (word o))
       (fun _ _ => UniqueCandidateRel C k A (fun y => word y.2) (fun y => y.1))
-      ⟨uniformDraw (oodSeqSpec F Chal s idx.length)⟩
       (oodSeqError idx s (ENNReal.ofReal (P.collisionProbBound L))) := by
-  exact (OracleVerifier.rbrKnowledgeSoundnessOfNodes_iff_exists_locallyBounded ..).mpr
+  exact (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
     ⟨oodSeqUniqueKnowledgeStateFunction P idx C A word s hidx,
       oodSeqUniqueKnowledgeStateFunction_locallyBounded P idx C A word hP s L hL hidx⟩
 

@@ -3,11 +3,12 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib at 826472b3b07880c5c0c0c47d9d867c106af3ef7e.
+Adapted from Verified-zkEVM/ArkLib
+  #1824 at ae05ef379c103134d7cc2c4529fa738f70bce0ea
 -/
 module
 
-public import ArkLib.Interactive.Choreo.Completeness
+public import ArkLib.Extensions.Interactive.Choreo.IntermediateClaims
 public import ArkLib.Extensions.ProofSystem.Whir.Stage.State
 
 /-!
@@ -21,6 +22,15 @@ message, which folds with the challenges.
 
 `foldLoop R k` runs the rounds `k - 1, …, 0` with `repeat downward` and leaves a claim and a
 message with no row bits.
+
+Every round has the pre-challenge node, also when the folding rule has none. Only the
+equal-degree affine fold draws a real pre-challenge (its `θ`). The scalar fold and the affine
+fold have `PreChal = PUnit`, so their rounds have one more verifier move than Construction 5.1 of
+[ACFY24] or leanVM, which send the message first. The node has error `0`, and it does not change
+any bound. It stays because the round shape comes from `FoldingRound`, merged in #1817, and
+because one `LevelSpec` of the binary-affine instance mixes rounds with `PUnit` and `F`
+pre-challenges. A `FoldingRound` with an optional pre-challenge, which would drop the node, is
+planned as a separate change.
 
 ## Main definitions
 
@@ -42,8 +52,6 @@ message with no row bits.
   room for `k` rounds of growth.
 * `Whir.foldLoop_consistent_perfectlyComplete`: after the loop, the old interleaved word is
   consistent with the folded message.
-* `Whir.FoldingRound.consistent_interleavedWord`: folding the columns of the interleaved word
-  gives the encoding of the folded message.
 
 ## References
 
@@ -177,55 +185,6 @@ theorem eval_foldLoop {B : OracleBundle} (R : FoldingRound F ι c) (k : ℕ)
     exact ih ⟨R.updateClaim pre ch msg (s.claim.cast (Nat.add_right_comm k 1 c)),
       s.history ++ [(pre, ch)]⟩ rest
 
-/-- The folding rounds of a list of challenges applied to a message with `k` row bits, oldest
-round first. The result is the message with no row bits. A list that is longer or shorter than
-`k` gives junk. An honest transcript has `k` challenges. -/
-def FoldingRound.foldMsgs (R : FoldingRound F ι c) :
-    List (R.PreChal × R.Chal) → {k : ℕ} → (Fin (2 ^ (k + c)) → F) → Fin (2 ^ c) → F
-  | [], k, m => fun w =>
-      m ⟨w.val, w.2.trans_le (Nat.pow_le_pow_right two_pos (Nat.le_add_left c k))⟩
-  | _ :: _, 0, m => fun w =>
-      m ⟨w.val, w.2.trans_le (Nat.pow_le_pow_right two_pos (Nat.le_add_left c 0))⟩
-  | p :: hs, k + 1, m =>
-      FoldingRound.foldMsgs R hs
-        (R.foldMessage p.1 p.2 (castMsg (Nat.add_right_comm k 1 c) m))
-
-/-- **The folded word reads as the encoding of the folded message.** Take `k` row bits, a message
-`m` whose rows are below `D`, and the row bound with room for `k` rounds of growth. Folding the
-columns of the honest level word by `k` challenges gives the encoding of the message folded by the
-same challenges, at every position. This is the relation that the read phase assumes between the
-old word and the output of the folding loop (`foldLoop`). -/
-theorem FoldingRound.consistent_interleavedWord (R : FoldingRound F ι c) (E : ProductEncoding F c ι)
-    (hC : ∀ j, R.Complete E j) (hist : List (R.PreChal × R.Chal)) (k D : ℕ)
-    (hlen : hist.length = k) (hD : D + k * R.growth ≤ 2 ^ c) (m : Fin (2 ^ (k + c)) → F)
-    (hm : RowsSupportLT k D m) :
-    R.Consistent E.dom E.toEvaluableCode hist (E.toEvaluableCode.interleavedWord k m)
-      (R.foldMsgs hist m) := by
-  induction hist generalizing k D with
-  | nil =>
-    subst k
-    intro x
-    rw [FoldingRound.foldList, EvaluableCode.interleavedWord]
-    have hrow : rows 0 m ⟨0, Nat.two_pow_pos 0⟩ = R.foldMsgs [] m := by
-      funext w
-      simp [rows, FoldingRound.foldMsgs]
-    exact congrArg (fun v => E.toEvaluableCode.enc v x) hrow
-  | cons p hist ih =>
-    cases k with
-    | zero => simp at hlen
-    | succ j =>
-      have hrest : D + R.growth + j * R.growth ≤ 2 ^ c := by
-        rw [Nat.succ_mul] at hD
-        omega
-      have hstep : D + R.growth ≤ 2 ^ c := by omega
-      let m' := castMsg (Nat.add_right_comm j 1 c) m
-      have hcol := (hC j).column p.1 p.2 m' D hstep hm
-      have hrows := (hC j).headroom p.1 p.2 m' D hstep hm
-      intro x
-      rw [FoldingRound.foldList, FoldingRound.foldMsgs]
-      exact (congrArg (R.foldList (E.dom x) hist) (hcol x)).trans
-        (ih j _ (by simpa using hlen) hrest _ hrows x)
-
 /-! ### Completeness -/
 
 /-- An honest round accepts and acts on the history, claim and message by its two challenges. -/
@@ -248,52 +207,60 @@ private theorem foldRoundOf_outcome {B : OracleBundle} (R : FoldingRound F ι c)
 /-- **Perfect completeness of one folding round**, for a folding round that satisfies the
 completeness identity at `j`. If the claim holds on the message and the rows of the message are
 below `D` with room for the growth of the round, then the updated claim holds on the folded
-message, whose rows are below `D + growth`. The invariant `inv` on the oracle data passes through,
-so the stage composes with the others. -/
+message, whose rows are below `D + growth`. The output records the input statement,
+the original message and the two challenges appended to the history. -/
 theorem foldRound_perfectlyComplete {B : OracleBundle} (R : FoldingRound F ι c)
     (E : ProductEncoding F c ι) (j D : ℕ) (hC : R.Complete E j) (hD : D + R.growth ≤ 2 ^ c)
-    (inv : B.Data → Prop) :
+    (inv : FoldStmt R (j + c + 1) → B.Data → (Fin (2 ^ (j + c + 1)) → F) → Prop) :
     Choreo.PerfectlyComplete (foldRound (B := B) R j)
-      {x | x.1.1.claim.Holds x.2 ∧ RowsSupportLT (j + 1) D (castMessageBits j x.2) ∧ inv x.1.2}
-      {x | x.1.1.claim.Holds x.2 ∧ RowsSupportLT j (D + R.growth) x.2 ∧ inv x.1.2} := by
+      {x | x.1.1.claim.Holds x.2 ∧ RowsSupportLT (j + 1) D (castMessageBits j x.2) ∧
+        inv x.1.1 x.1.2 x.2}
+      {x | x.1.1.claim.Holds x.2 ∧ RowsSupportLT j (D + R.growth) x.2 ∧
+        ∃ st m pre ch, inv st x.1.2 m ∧ x.1.1.history = st.history ++ [(pre, ch)] ∧
+          x.2 = R.foldMessage pre ch m} := by
   rintro ⟨s, o⟩ m ⟨hcl, hm, hi⟩ obs hobs
   obtain ⟨hok, pre, ch, hout⟩ := foldRoundOf_outcome (B := B) R j rfl s o m obs hobs
   refine ⟨hok, ?_⟩
   rw [hout]
-  exact ⟨hC.claim pre ch s.claim m hcl, hC.headroom pre ch m D hD hm, hi⟩
+  exact ⟨hC.claim pre ch s.claim m hcl, hC.headroom pre ch m D hD hm,
+    s, m, pre, ch, hi, rfl, rfl⟩
 
 /-- **Perfect completeness of the folding loop**, for a folding round that satisfies the
 completeness identity at every round. The loop starts with an empty history. If the claim holds
 on the message and the rows are below `D`, with room for `k` rounds of growth, then the final claim
 holds on the folded message, whose only row is below `D + k * growth`. The history has `k`
 challenges, and the folded message is the original message `m₀` folded by them. The invariant
-`inv` on the oracle data and the original message passes through. -/
+`inv` on the initial statement, oracle data and message still holds. -/
 theorem foldLoop_perfectlyComplete {B : OracleBundle} (R : FoldingRound F ι c)
     (E : ProductEncoding F c ι) (hC : ∀ j, R.Complete E j) (k D : ℕ)
-    (hD : D + k * R.growth ≤ 2 ^ c) (inv : B.Data → (Fin (2 ^ (k + c)) → F) → Prop) :
+    (hD : D + k * R.growth ≤ 2 ^ c)
+    (inv : FoldStmt R (k + c) → B.Data → (Fin (2 ^ (k + c)) → F) → Prop) :
     Choreo.PerfectlyComplete (foldLoop (B := B) R k)
-      {x | x.1.1.claim.Holds x.2 ∧ RowsSupportLT k D x.2 ∧ x.1.1.history = [] ∧ inv x.1.2 x.2}
+      {x | x.1.1.claim.Holds x.2 ∧ RowsSupportLT k D x.2 ∧ x.1.1.history = [] ∧
+        inv x.1.1 x.1.2 x.2}
       {x | x.1.1.claim.Holds x.2 ∧
         RowsSupportLT 0 (D + k * R.growth) (castMsg (Nat.zero_add c).symm x.2) ∧
         x.1.1.history.length = k ∧
-        ∃ m₀, inv x.1.2 m₀ ∧ RowsSupportLT k D m₀ ∧ x.2 = R.foldMsgs x.1.1.history m₀} := by
+        ∃ s₀ m₀, inv s₀ x.1.2 m₀ ∧ RowsSupportLT k D m₀ ∧
+          x.2 = R.foldMsgs x.1.1.history m₀} := by
   -- Any remaining challenges fold the current message as the full history folds the original.
   let rel (j : ℕ) : Set ((FoldStmt R (j + c) × B.Data) × (Fin (2 ^ (j + c)) → F)) :=
     {x | x.1.1.claim.Holds x.2 ∧
       RowsSupportLT j (D + x.1.1.history.length * R.growth) x.2 ∧
       x.1.1.history.length + j = k ∧
-      ∃ m₀, inv x.1.2 m₀ ∧ RowsSupportLT k D m₀ ∧
+      ∃ s₀ m₀, inv s₀ x.1.2 m₀ ∧ RowsSupportLT k D m₀ ∧
         ∀ rest, R.foldMsgs (x.1.1.history ++ rest) m₀ = R.foldMsgs rest x.2}
   have hloop : PerfectlyComplete (foldLoop (B := B) R k) (rel k)
       {x | x.1.1.claim.Holds x.2 ∧
         RowsSupportLT 0 (D + k * R.growth) (castMsg (Nat.zero_add c).symm x.2) ∧
         x.1.1.history.length = k ∧
-        ∃ m₀, inv x.1.2 m₀ ∧ RowsSupportLT k D m₀ ∧ x.2 = R.foldMsgs x.1.1.history m₀} := by
+        ∃ s₀ m₀, inv s₀ x.1.2 m₀ ∧ RowsSupportLT k D m₀ ∧
+          x.2 = R.foldMsgs x.1.1.history m₀} := by
     unfold foldLoop
     refine PerfectlyComplete.repeatDown (m := .oracle) (T := fun j => FoldStmt R (j + c))
       (B := fun _ => B) (W := fun j => Fin (2 ^ (j + c)) → F)
       (p := fun _ => foldRoundSpec R) k rel ?_ ?_
-    · rintro j ⟨s, o⟩ m ⟨hcl, hm, hlen, m₀, hi, hm₀, hfold⟩ obs hobs
+    · rintro j ⟨s, o⟩ m ⟨hcl, hm, hlen, s₀, m₀, hi, hm₀, hfold⟩ obs hobs
       change s.history.length + (j.val + 1) = k at hlen
       have hn := Nat.add_right_comm j.val 1 c
       obtain ⟨hok, pre, ch, hout⟩ := foldRoundOf_outcome (B := B) R j hn s o m obs hobs
@@ -305,17 +272,17 @@ theorem foldLoop_perfectlyComplete {B : OracleBundle} (R : FoldingRound F ι c)
       simp only [rel, Set.mem_ofPred_eq, List.length_append, List.length_singleton,
         Nat.succ_mul, ← Nat.add_assoc]
       refine ⟨(hC j).claim pre ch _ _ ((LinearClaim.holds_cast hn s.claim m).mpr hcl),
-        (hC j).headroom pre ch (castMsg hn m) _ hstep hm, by omega, m₀, hi, hm₀, ?_⟩
+        (hC j).headroom pre ch (castMsg hn m) _ hstep hm, by omega, s₀, m₀, hi, hm₀, ?_⟩
       intro rest
       rw [List.append_assoc, hfold]
       rfl
-    · rintro ⟨s, o⟩ m ⟨hcl, hm, hlen, m₀, hi, hm₀, hfold⟩ obs hobs
+    · rintro ⟨s, o⟩ m ⟨hcl, hm, hlen, s₀, m₀, hi, hm₀, hfold⟩ obs hobs
       simp only [jointRun, withInputOracles, jointRunAux_proverUpdate, liftUnif_pure,
         pure_bind, jointRunAux_finish, mem_support_pure_iff] at hobs
       subst obs
       have hlen' : s.history.length = k := hlen
       refine ⟨rfl, (LinearClaim.holds_cast (Nat.zero_add c) s.claim m).mpr hcl,
-        ?_, hlen', m₀, hi, hm₀, ?_⟩
+        ?_, hlen', s₀, m₀, hi, hm₀, ?_⟩
       · rw [← hlen']
         exact hm
       · have heq := hfold []
@@ -324,29 +291,31 @@ theorem foldLoop_perfectlyComplete {B : OracleBundle} (R : FoldingRound F ι c)
   rintro ⟨s, o⟩ m ⟨hcl, hm, he, hi⟩
   dsimp only at he hm
   apply hloop (s, o) m
-  refine ⟨hcl, ?_, ?_, m, hi, hm, ?_⟩ <;> simp [he, hm]
+  refine ⟨hcl, ?_, ?_, s, m, hi, hm, ?_⟩ <;> simp [he, hm]
 
 /-- **Perfect completeness of the folding loop with the old word.** The oracle data holds a word
 `word` that is the interleaved word of the message, as the previous level committed it. After the
 loop, the old word is consistent with the folded message under the challenges of the history. This
-is the relation that the read phase assumes. The invariant `inv` on the oracle data passes
-through. -/
+is the relation that the read phase assumes. The output retains the invariant on the initial
+statement, oracle data and message. -/
 theorem foldLoop_consistent_perfectlyComplete {B : OracleBundle} (R : FoldingRound F ι c)
     (E : ProductEncoding F c ι) (hC : ∀ j, R.Complete E j) (k D : ℕ)
-    (hD : D + k * R.growth ≤ 2 ^ c) (word : B.Data → ι → Fin (2 ^ k) → F) (inv : B.Data → Prop) :
+    (hD : D + k * R.growth ≤ 2 ^ c) (word : B.Data → ι → Fin (2 ^ k) → F)
+    (inv : FoldStmt R (k + c) → B.Data → (Fin (2 ^ (k + c)) → F) → Prop) :
     Choreo.PerfectlyComplete (foldLoop (B := B) R k)
       {x | x.1.1.claim.Holds x.2 ∧ RowsSupportLT k D x.2 ∧ x.1.1.history = [] ∧
-        word x.1.2 = E.toEvaluableCode.interleavedWord k x.2 ∧ inv x.1.2}
+        word x.1.2 = E.toEvaluableCode.interleavedWord k x.2 ∧ inv x.1.1 x.1.2 x.2}
       {x | x.1.1.claim.Holds x.2 ∧
         RowsSupportLT 0 (D + k * R.growth) (castMsg (Nat.zero_add c).symm x.2) ∧
         x.1.1.history.length = k ∧
-        R.Consistent E.dom E.toEvaluableCode x.1.1.history (word x.1.2) x.2 ∧ inv x.1.2} := by
+        R.Consistent E.dom E.toEvaluableCode x.1.1.history (word x.1.2) x.2 ∧
+        ∃ s₀ m₀, inv s₀ x.1.2 m₀} := by
   rintro ⟨s, o⟩ m ⟨hcl, hm, he, hw, hi⟩ obs hobs
-  obtain ⟨hok, hclaim, hrows, hlen, m₀, ⟨hword, hinv⟩, hm₀, hfold⟩ :=
+  obtain ⟨hok, hclaim, hrows, hlen, s₀, m₀, ⟨hword, hinv⟩, hm₀, hfold⟩ :=
     foldLoop_perfectlyComplete (B := B) R E hC k D hD
-      (fun d m' => word d = E.toEvaluableCode.interleavedWord k m' ∧ inv d)
+      (fun st d m' => word d = E.toEvaluableCode.interleavedWord k m' ∧ inv st d m')
       (s, o) m ⟨hcl, hm, he, hw, hi⟩ obs hobs
-  refine ⟨hok, hclaim, hrows, hlen, ?_, hinv⟩
+  refine ⟨hok, hclaim, hrows, hlen, ?_, s₀, m₀, hinv⟩
   rw [hword, hfold]
   exact R.consistent_interleavedWord E hC _ k D hlen hD m₀ hm₀
 

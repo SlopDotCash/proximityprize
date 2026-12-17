@@ -3,8 +3,8 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib at 6033c6ed22588c957ace45ae9a4baacb6e33022b,
-updated through 2b78fb66d00409a5a7ef384dc19b01dd38593d3b.
+Adapted from Verified-zkEVM/ArkLib
+  #1828 at ae1537945f4ee4241ebb3e64997d8bb634ec07e3
 -/
 module
 
@@ -47,6 +47,8 @@ between the stages. This module imports the security statements of the stages.
 ## Main statements
 
 * `Whir.card_candidates_le_johnson`: the Johnson bound for the candidate list.
+* `CompPoly.solveLinearMulti_spec`, `Whir.mem_decodeTrials`: recovery from sufficiently many correct
+  columns in the folded agreement set.
 * `Whir.foldRound_rbrKnowledgeSoundness`, `Whir.foldLoop_rbrKnowledgeSoundness`: the folding round
   and the folding loop.
 * `Whir.commit_rbrKnowledgeSoundness`, `Whir.commitOverflow_rbrKnowledgeSoundness`: the

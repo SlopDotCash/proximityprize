@@ -2,9 +2,12 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Coratger
+
+Adapted from Verified-zkEVM/ArkLib
+  #1832 at 5a8126f0384380c9ca4cafd86b8ef34e729c055d
 -/
 
-import ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.Probability
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.Probability
 import Mathlib.Algebra.Field.ZMod
 
 /-! # Acceptance clients for the affine-combiner probability and code interfaces -/
@@ -64,3 +67,8 @@ example {F ι : Type*} [Field F] [DecidableEq F] [Fintype ι] [DecidableEq ι]
       polynomialAgreementSet domain (combinedWord domain f g L) P \
         commonPolynomialAgreementSet domain f g F₀ G₀ :=
   agreementLoss_eq_sdiff domain f g L P F₀ G₀
+
+/-- info: 'ReedSolomon.mcaError_affineLine_le_of_agreement' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ReedSolomon.mcaError_affineLine_le_of_agreement

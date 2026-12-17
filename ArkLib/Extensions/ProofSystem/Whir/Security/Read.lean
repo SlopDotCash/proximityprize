@@ -3,11 +3,12 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib at 2b78fb66d00409a5a7ef384dc19b01dd38593d3b.
+Adapted from Verified-zkEVM/ArkLib
+  #1828 at ae1537945f4ee4241ebb3e64997d8bb634ec07e3
 -/
 module
 
-public import ArkLib.Interactive.Choreo.Knowledge
+public import ArkLib.Extensions.Interactive.Choreo.Knowledge
 public import ArkLib.Extensions.Interactive.Choreo.BadEventExtraction
 public import ArkLib.Extensions.ProofSystem.Whir.Security.Candidates
 public import ArkLib.Extensions.ProofSystem.Whir.Stage.Read
@@ -17,8 +18,8 @@ public import ArkLib.Extensions.ProofSystem.Whir.Stage.Read
 
 After the folding loop and the position stage, the read stage `readColumns R dom C₀ k M` queries
 the old word at the sampled positions, folds each column by the challenges of the loop, and adds
-one claim for each position to the pending claims. The verifier draws no challenge and makes one
-check, that the announced symbols are the folded values.
+one claim for each position to the pending claims. The verifier draws no challenge. It checks the
+length of the history and, if the prover announced symbols, that they are the folded values.
 
 Write `n = k' + c'` for the message bits of the next level. The new word has `k'` row bits and the
 code `C' : EvaluableCode F c' ι'`, with threshold `A'`. The folding round `R` has `n` message bits,
@@ -27,8 +28,7 @@ the oracle that the map `M` selects.
 
 The input relation `readInRel` says that the message `m` of the next level is a candidate for the
 new word that satisfies the pending claims, and that the encoding of `m` under `C₀` equals the
-virtual old word on every position of the statement, or two distinct candidates each satisfy every
-pending claim.
+virtual old word on every sampled position.
 The virtual old word `vword (st, o)` is the old word folded by the challenges of the statement. The
 output relation `readOutRel` drops the equation at the positions and keeps the candidate relation
 for the pending claims of the output, which include the new claims of the read. A later stage reads
@@ -37,8 +37,7 @@ for the pending claims of the output, which include the new claims of the read. 
 ## Main definitions
 
 * `Whir.readInRel`: the input relation on the statement `ReadStmt R` and the oracle data.
-* `Whir.readOutRel`: the output relation, a candidate for the pending claims of the output
-  statement, or two distinct candidates each satisfy every pending claim of the output statement.
+* `Whir.readOutRel` requires the candidate to satisfy the extended list of claims.
 * `Whir.ReadWordCompat`: the new word does not depend on the claims of the statement.
 * `Whir.readColumnsKnowledgeStateFunction`: the named bad-event state function of `readColumns`,
   with no bad event.
@@ -98,27 +97,17 @@ variable (R : FoldingRound F ι (k' + c')) (C' : EvaluableCode F c' ι') (A' : �
   (gword : ReadStmt R × B.Data → ι' → Fin (2 ^ k') → F) (C₀ : EvaluableCode F (k' + c') ι)
   (vword : ReadStmt R × B.Data → ι → F)
 
-/-- **The input relation of the read stage**, at the statement `x.1` and the oracle data `x.2`.
-Either the message `m` of the next level is a candidate for the new word, satisfies every pending
-claim of the statement, and agrees under `C₀` with the virtual old word at every position of the
-statement, or two distinct candidates for the new word each satisfy every pending claim
-(`MultiCandidate`). -/
+/-- A candidate satisfies the pending claims and agrees with the virtual old word on the
+sampled positions. -/
 def readInRel : ReadStmt R × B.Data → (Fin (2 ^ (k' + c')) → F) → Prop :=
   fun x m =>
-    (CandidateRel C' k' A' gword (fun y => y.1.claims) x m ∧
-        ∀ p ∈ x.1.positions, C₀.enc m p = vword x p) ∨
-      MultiCandidate C' k' A' gword (fun y => y.1.claims) x
+    CandidateRel C' k' A' gword (fun y => y.1.claims) x m ∧
+      ∀ p ∈ x.1.positions, C₀.enc m p = vword x p
 
 omit [DecidableEq F] in
-/-- **The output relation of the read stage**, at the output statement `x.1` and the oracle data
-`x.2`. Either the message `m` of the next level is a candidate for the new word and satisfies every
-pending claim of the output statement, which include the claims of the read columns, or two
-distinct candidates for the new word each satisfy every pending claim of the output statement. The
-equation at the positions is not part of it, because the new claims give it. -/
+/-- A candidate satisfies the extended claim list, including the claims for the read columns. -/
 def readOutRel : ReadStmt R × B.Data → (Fin (2 ^ (k' + c')) → F) → Prop :=
-  fun x m =>
-    CandidateRel C' k' A' gword (fun y => y.1.claims) x m ∨
-      MultiCandidate C' k' A' gword (fun y => y.1.claims) x
+  CandidateRel C' k' A' gword (fun y => y.1.claims)
 
 omit [Fintype F] [DecidableEq F] [Fintype ι'] in
 /-- **The new word does not depend on the claims.** Replacing the claims of the statement does not
@@ -144,11 +133,8 @@ variable (R : FoldingRound F ι (k' + c')) (dom : ι → F) (C' : EvaluableCode 
 /-- **The terminal condition of `readColumns`.** Let the virtual old word be the old word that `M`
 selects, folded by the challenges of the statement (`hvword`), and let the new word not depend on
 the claims (`hgword`). If the output witness `w` satisfies `readOutRel` at the output statement,
-then it satisfies `readInRel` at the input statement. In the candidate case, the claims of the
-input are among the claims of the output, and the new claims of the read columns hold on `w`. By
-`EvaluableCode.enc_apply` the new claim at a position says that the encoding of `w` equals the
-folded value there, and `hvword` says that this is `vword`. In the other case,
-`MultiCandidate.mono` removes the new claims. -/
+then it satisfies `readInRel` at the input statement.
+The new claims imply agreement on the sample. -/
 theorem readColumns_knowledgeTerminal
     (hvword : ∀ (y : ReadStmt R × B.Data) (p : ι),
       vword y p = R.foldList (dom p) y.1.history (M.f y.2 p))
@@ -163,20 +149,17 @@ theorem readColumns_knowledgeTerminal
   let vals := readValues dom x.1 fun i => M.f x.2 (x.1.positions.get i)
   let cls := x.1.claims ++ readClaims C₀ x.1 vals
   change readOutRel R C' A' gword ({ x.1 with claims := cls }, x.2) w at hout
-  simp only [readOutRel, MultiCandidate, CandidateRel, hgword x.1 cls x.2] at hout
-  left
-  rcases hout with ⟨hw, hcls⟩ | hmulti
-  · obtain ⟨hold, hnew⟩ := (allHold_append x.1.claims (readClaims C₀ x.1 vals) w).mp hcls
-    refine Or.inl ⟨⟨hw, hold⟩, ?_⟩
-    have hvals : vals = x.1.positions.map (vword x) := by
-      unfold vals readValues
-      simp_rw [← hvword x]
-      exact List.ofFn_getElem_eq_map _ _
-    rw [hvals, readClaims, ← List.map_prod_left_eq_zip, List.map_map] at hnew
-    intro p hp
-    exact hnew _ (List.mem_map_of_mem hp)
-  · refine Or.inr (MultiCandidate.mono (claims' := fun _ => cls) ?_ hmulti)
-    exact fun m hm => ((allHold_append x.1.claims (readClaims C₀ x.1 vals) m).mp hm).1
+  simp only [readOutRel, CandidateRel, hgword x.1 cls x.2] at hout
+  obtain ⟨hw, hcls⟩ := hout
+  obtain ⟨hold, hnew⟩ := (allHold_append x.1.claims (readClaims C₀ x.1 vals) w).mp hcls
+  refine Or.inl ⟨⟨hw, hold⟩, ?_⟩
+  have hvals : vals = x.1.positions.map (vword x) := by
+    unfold vals readValues
+    simp_rw [← hvword x]
+    exact List.ofFn_getElem_eq_map _ _
+  rw [hvals, readClaims, ← List.map_prod_left_eq_zip, List.map_map] at hnew
+  intro p hp
+  exact hnew _ (List.mem_map_of_mem hp)
 
 /-- **The state function of `readColumns`**, from `readInRel` to `readOutRel`: the bad-event state
 function with no bad event, whose leaf is the identity. -/
@@ -211,10 +194,10 @@ theorem readColumnsKnowledgeStateFunction_locallyBounded
     (hvword : ∀ (y : ReadStmt R × B.Data) (p : ι),
       vword y p = R.foldList (dom p) y.1.history (M.f y.2 p))
     (hgword : ReadWordCompat R gword) :
-    KnowledgeStateFunction.LocallyBoundedOfNodes
+    KnowledgeStateFunction.LocallyBounded
       (readColumnsKnowledgeStateFunction R dom C' A' gword C₀ k M vword hvword hgword)
       ⟨uniformDraw readSpec⟩ (fun _ => 0) :=
-  locallyBoundedOfNodes_badEventsKnowledgeStateFunction
+  locallyBounded_badEventsKnowledgeStateFunction
     (readColumns (W := Fin (2 ^ (k' + c')) → F) R dom C₀ k M) _ _ (fun _ => readBadEvents) _
     (fun _ => trivial) fun x tr w _ hout =>
       readColumns_knowledgeTerminal R dom C' A' gword C₀ k M vword hvword hgword x tr w hout
@@ -229,12 +212,12 @@ theorem readColumns_rbrKnowledgeSoundness
       vword y p = R.foldList (dom p) y.1.history (M.f y.2 p))
     (hgword : ReadWordCompat R gword) :
     (oracleVerifier
-      (readColumns (W := Fin (2 ^ (k' + c')) → F) R dom C₀ k M)).rbrKnowledgeSoundnessOfNodes
+      (readColumns (W := Fin (2 ^ (k' + c')) → F) R dom C₀ k M)).rbrKnowledgeSoundness
       (readInRel R C' A' gword C₀ vword) (fun _ _ => readOutRel R C' A' gword)
-      ⟨uniformDraw readSpec⟩ (fun _ => 0) :=
-  oracleVerifier_rbrKnowledgeSoundness_of_badEvents _ _ _ _ _ (fun _ => readBadEvents)
-    (fun _ _ w => w) (fun _ => trivial) fun x tr w _ hout =>
-      readColumns_knowledgeTerminal R dom C' A' gword C₀ k M vword hvword hgword x tr w hout
+      (fun _ => 0) :=
+  (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
+    ⟨readColumnsKnowledgeStateFunction R dom C' A' gword C₀ k M vword hvword hgword,
+      readColumnsKnowledgeStateFunction_locallyBounded R dom C' A' gword C₀ k M vword hvword hgword⟩
 
 end StateFunction
 

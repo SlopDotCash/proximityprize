@@ -13,11 +13,12 @@ Source: https://github.com/leanEthereum/leanVM/tree/273ee9794677b73d2051d8882ae4
 formal/lean_vm/LeanVM/Protocol/Whir/Complete/Levels.lean
 formal/lean_vm/LeanVM/Protocol/Whir/Sound/Spec.lean
 
-Adapted from Verified-zkEVM/ArkLib at 826472b3b07880c5c0c0c47d9d867c106af3ef7e.
+Adapted from Verified-zkEVM/ArkLib
+  #1824 at ae05ef379c103134d7cc2c4529fa738f70bce0ea
 -/
 module
 
-public import ArkLib.Interactive.Choreo.Completeness
+public import ArkLib.Extensions.Interactive.Choreo.IntermediateClaims
 public import ArkLib.Extensions.ProofSystem.Whir.Stage.State
 
 /-!
@@ -58,6 +59,8 @@ to commit such a message.
 
 ## Main statements
 
+* `Whir.appendEquiv_symm_eq_lowPart_highPart`: `lowPart` and `highPart` are the two components of
+  `(Fin.appendEquiv n ℓ).symm`.
 * `Whir.commit_perfectlyComplete`: the oracle that the prover sends is the interleaved word of its
   message.
 * `Whir.eval_commitOverflow`: the stage makes no check and outputs the statement with the high
@@ -129,6 +132,11 @@ def lowPart {n ℓ : ℕ} (m : Fin (n + ℓ) → F) : Fin n → F :=
 /-- The last `ℓ` coefficients of a message with `n + ℓ` coefficients. -/
 def highPart {n ℓ : ℕ} (m : Fin (n + ℓ) → F) : Fin ℓ → F :=
   fun j => m (Fin.natAdd n j)
+
+omit [Field F] in
+/-- `lowPart` and `highPart` are the two components of `(Fin.appendEquiv n ℓ).symm`. -/
+theorem appendEquiv_symm_eq_lowPart_highPart {n ℓ : ℕ} (m : Fin (n + ℓ) → F) :
+    (Fin.appendEquiv n ℓ).symm m = (lowPart m, highPart m) := rfl
 
 /-- **The protocol spec of `commitOverflow`**: one oracle message, the interleaved word with `k'`
 row bits, then one clear message of `ℓ` coefficients. -/

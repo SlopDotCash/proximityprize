@@ -3,11 +3,12 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib at 2b78fb66d00409a5a7ef384dc19b01dd38593d3b.
+Adapted from Verified-zkEVM/ArkLib
+  #1828 at ae1537945f4ee4241ebb3e64997d8bb634ec07e3
 -/
 module
 
-public import ArkLib.Interactive.Choreo.Knowledge
+public import ArkLib.Extensions.Interactive.Choreo.Knowledge
 public import ArkLib.Extensions.Interactive.Choreo.BadEventExtraction
 public import ArkLib.Extensions.ProofSystem.Whir.Security.Candidates
 public import ArkLib.Extensions.ProofSystem.Whir.Security.Sample
@@ -49,18 +50,18 @@ at zero rows, the virtual old word is `vword`, and its threshold is `A`.
   `oodOutRel` with `keep := CloseTo`.
 * `Whir.positions_knowledgeTerminal`: a valid output witness gives a valid input witness, or a bad
   event.
-* `Whir.prob_positionsBad_le`: the bad event has probability at most `δ` when, for every set of
+* `Whir.prob_positionsBad_le`: the bad event has probability at most `ε` when, for every set of
   fewer than `A` positions, the fraction of challenges whose sampled positions all lie in that set
-  is at most `δ`.
+  is at most `ε`.
 * `Whir.positions_rbrKnowledgeSoundness`: round-by-round knowledge soundness of `positions`.
 * `Whir.reply_rbrKnowledgeSoundness`: round-by-round knowledge soundness of `reply`, with error
   `0`.
-* `Whir.PositionSampler.MissBound.miss_div_le_ofReal`: a rational miss bound gives the form of
-  `hmiss` that `positions_rbrKnowledgeSoundness` asks for. The samplers `iid`, `dedup`, `subset`
-  and `full` obey `MissBound`.
 
 ## Implementation notes
 
+* **Ambiguity before the draw.** Only `positionsInRel` admits `MultiCandidate`. The preceding
+  sample rules out two candidates except on a collision. With no samples, the level requires
+  a list bound of one. The output witness must itself be a candidate in either case.
 * **Closeness.** `CloseTo` counts the agreements of `C₀.enc m` with the virtual word directly. The
   candidates of the old code at zero rows live on `Fin (2 ^ (0 + n))`, and `0 + n` is not `n` for
   a variable `n`, so `m ∈ candidates C₀ 0 A _` needs a cast of the message
@@ -71,8 +72,11 @@ at zero rows, the virtual old word is `vword`, and its threshold is `A`.
   compatibility hypothesis is needed.
 * **The bad event is not a union.** The event asks for a *unique* far candidate, so it names one
   message and bounds one miss probability. The sampler enters through
-  `hmiss : ∀ good, good.card < A → missCount good / |C| ≤ δ`. The candidate has fewer than `A`
+  `hmiss : ∀ good, good.card < A → missCount good / |C| ≤ ε`. The candidate has fewer than `A`
   agreements with the virtual word, so its agreement set is such a `good`.
+* **The miss probability `ε`.** In [ACFY24] `δ` is a distance and the threshold is
+  `A = ⌈(1 - δ) |ι|⌉`. For the sampler `iid t`, `iid_missBound` and `miss_div_le_ofReal` give
+  `ε = ((A - 1) / |ι|) ^ t`, which is at most `(1 - δ) ^ t`.
 * **The extractor is the identity.** The stage keeps the prover's message.
 * **No challenge in `reply`.** Its state function has no bad event, and every error is `0`.
 
@@ -104,7 +108,7 @@ least `A` positions. At the boundary between two levels `v` is the virtual old w
 message of the next level is close to it when it is a candidate for the old word at zero rows. -/
 def CloseTo {n : ℕ} (C₀ : EvaluableCode F n ι) (A : ℕ) (v : ι → F) (m : Fin (2 ^ n) → F) :
     Prop :=
-  A ≤ #(univ.filter fun p => C₀.enc m p = v p)
+  A ≤ Code.agree (C₀.enc m) v
 
 /-- **Closeness is membership in the candidates at zero rows.** The word `v` has one row, so it is
 `fun p _ => v p`. The candidates of `C₀` at zero rows are messages on `0 + n` bits, and the message
@@ -119,7 +123,7 @@ theorem closeTo_iff_mem_candidates [Fintype F] {n : ℕ} (C₀ : EvaluableCode F
     apply congrArg m
     apply Fin.ext
     simp
-  rw [mem_candidates, CloseTo]
+  rw [mem_candidates, CloseTo, Code.agree]
   have heq (p : ι) : C₀.interleavedWord 0 (castMsg (Nat.zero_add n).symm m) p =
       (fun _ => v p) ↔ C₀.enc m p = v p := by
     simp only [EvaluableCode.interleavedWord, hrow, funext_iff]
@@ -147,15 +151,12 @@ def positionsInRel : X × B.Data → (Fin (2 ^ (k' + c')) → F) → Prop :=
     (CandidateRel C' k' A' gword claims x m ∧ CloseTo C₀ A (vword x) m) ∨
       MultiCandidate C' k' A' gword claims x
 
-/-- **The output relation of `positions`.** The statement is the input statement with the sampled
-positions `out.1.2`. Either the message is a candidate for the new word, satisfies every pending
-claim, and agrees under `C₀` with the virtual old word at every sampled position, or two distinct
-candidates for the new word each satisfy every pending claim. -/
+/-- **The output relation of `positions`.** The message satisfies the pending claims, belongs
+to the candidate list and agrees with the virtual word at every sampled position. -/
 def positionsOutRel : (X × List ι) × B.Data → (Fin (2 ^ (k' + c')) → F) → Prop :=
   fun out m =>
-    (CandidateRel C' k' A' gword claims (out.1.1, out.2) m ∧
-        ∀ p ∈ out.1.2, C₀.enc m p = vword (out.1.1, out.2) p) ∨
-      MultiCandidate C' k' A' gword claims (out.1.1, out.2)
+    CandidateRel C' k' A' gword claims (out.1.1, out.2) m ∧
+      ∀ p ∈ out.1.2, C₀.enc m p = vword (out.1.1, out.2) p
 
 /-- **The input relation of `positions` is `oodOutRel` with `keep := CloseTo`.** When the statement
 is the list of pending claims and the words are read from the oracle data, the input relation of the
@@ -204,12 +205,8 @@ variable [Fintype F] [DecidableEq F] [Fintype ι] [Fintype ι'] {C : Type}
   (claims : X × B.Data → List (LinearClaim F (k' + c'))) (C₀ : EvaluableCode F (k' + c') ι)
   (A : ℕ) (vword : X × B.Data → ι → F)
 
-/-- **The terminal condition of `positions`.** If the output witness `w` satisfies the output
-relation, then it satisfies the input relation, or the challenge of the transcript is bad. If the
-output has two candidates, so has the input. Otherwise `w` is a candidate that agrees with the
-virtual word on the sampled positions. If `w` is close, it satisfies the input relation. If another
-candidate exists, the input has two. Otherwise `w` is the only candidate, and it is far, so the
-challenge is bad. -/
+/-- **The terminal condition of `positions`.** A candidate that agrees on the sample is close,
+has a second candidate satisfying the pending claims, or witnesses a miss. -/
 theorem positions_knowledgeTerminal (x : X × B.Data)
     (tr : OracleTranscript (positionsSpec C)) (w : Fin (2 ^ (k' + c')) → F)
     (hout : positionsOutRel C' k' A' gword claims C₀ vword
@@ -219,14 +216,13 @@ theorem positions_knowledgeTerminal (x : X × B.Data)
       (positionsBadEvents O C' k' A' gword claims C₀ A vword x).Occurs tr := by
   obtain ⟨ch, ⟨⟩⟩ := tr
   rw [eval_positions] at hout
-  rcases hout with ⟨hw, hagree⟩ | hmulti
-  · by_cases hclose : CloseTo C₀ A (vword x) w
-    · exact Or.inl (Or.inl ⟨hw, hclose⟩)
-    by_cases hmulti : MultiCandidate C' k' A' gword claims x
-    · exact Or.inl (Or.inr hmulti)
-    refine Or.inr (Or.inl ⟨w, ⟨hw, ?_⟩, hclose, hagree⟩)
-    exact fun m hm => by_contra fun hne => hmulti ⟨m, w, hne, hm, hw⟩
+  obtain ⟨hw, hagree⟩ := hout
+  by_cases hclose : CloseTo C₀ A (vword x) w
+  · exact Or.inl (Or.inl ⟨hw, hclose⟩)
+  by_cases hmulti : MultiCandidate C' k' A' gword claims x
   · exact Or.inl (Or.inr hmulti)
+  refine Or.inr (Or.inl ⟨w, ⟨hw, ?_⟩, hclose, hagree⟩)
+  exact fun m hm => by_contra fun hne => hmulti ⟨m, w, hne, hm, hw⟩
 
 /-- **The state function of `positions`**, from `positionsInRel` to `positionsOutRel`: the
 bad-event state function of `positionsBadEvents`, whose leaf is the identity. -/
@@ -255,14 +251,14 @@ theorem positionsKnowledgeStateFunction_extractAlong (x : X × B.Data)
 variable [DecidableEq ι] [Fintype C] [SampleableType C]
 
 /-- **The bound at the challenge of `positions`.** Suppose that for every set of fewer than `A`
-positions, the fraction of challenges whose sampled positions all lie in that set is at most `δ`
-(`hmiss`). Then for every input, a uniform challenge is bad with probability at most `δ`. A far
+positions, the fraction of challenges whose sampled positions all lie in that set is at most `ε`
+(`hmiss`). Then for every input, a uniform challenge is bad with probability at most `ε`. A far
 candidate agrees with the virtual old word on fewer than `A` positions, and the bad event says that
 every sampled position is among them. -/
-theorem prob_positionsBad_le {δ : ℝ≥0∞}
-    (hmiss : ∀ good : Finset ι, good.card < A → (S.missCount good : ℝ≥0∞) / Fintype.card C ≤ δ)
+theorem prob_positionsBad_le {ε : ℝ≥0∞}
+    (hmiss : ∀ good : Finset ι, good.card < A → (S.missCount good : ℝ≥0∞) / Fintype.card C ≤ ε)
     (x : X × B.Data) :
-    Pr{let ch ← $ᵗ C}[positionsChalBad O C' k' A' gword claims C₀ A vword x ch] ≤ δ := by
+    Pr{let ch ← $ᵗ C}[positionsChalBad O C' k' A' gword claims C₀ A vword x ch] ≤ ε := by
   classical
   by_cases h : ∃ ch, positionsChalBad O C' k' A' gword claims C₀ A vword x ch
   · obtain ⟨_, m, ⟨_, huniq⟩, hfar, _⟩ := h
@@ -281,13 +277,13 @@ theorem prob_positionsBad_le {δ : ℝ≥0∞}
       ((prEvent_false _).le.trans zero_le)
 
 /-- **The state function of `positions` is locally bounded**, with the uniform sampler and the
-error `δ` at the challenge. -/
-theorem positionsKnowledgeStateFunction_locallyBounded {δ : ℝ≥0∞}
-    (hmiss : ∀ good : Finset ι, good.card < A → (S.missCount good : ℝ≥0∞) / Fintype.card C ≤ δ) :
-    KnowledgeStateFunction.LocallyBoundedOfNodes
+error `ε` at the challenge. -/
+theorem positionsKnowledgeStateFunction_locallyBounded {ε : ℝ≥0∞}
+    (hmiss : ∀ good : Finset ι, good.card < A → (S.missCount good : ℝ≥0∞) / Fintype.card C ≤ ε) :
+    KnowledgeStateFunction.LocallyBounded
       (positionsKnowledgeStateFunction O C' k' A' gword claims C₀ A vword)
-      ⟨uniformDraw (positionsSpec C)⟩ (fun _ => δ) :=
-  locallyBoundedOfNodes_badEventsKnowledgeStateFunction
+      ⟨uniformDraw (positionsSpec C)⟩ (fun _ => ε) :=
+  locallyBounded_badEventsKnowledgeStateFunction
     (positions (X := X) (B := B) (W := Fin (2 ^ (k' + c')) → F) O) _ _
     (positionsBadEvents O C' k' A' gword claims C₀ A vword) _
     (fun x => ⟨prob_positionsBad_le O C' k' A' gword claims C₀ A vword hmiss x,
@@ -295,51 +291,23 @@ theorem positionsKnowledgeStateFunction_locallyBounded {δ : ℝ≥0∞}
     fun x tr w _ hout => positions_knowledgeTerminal O C' k' A' gword claims C₀ A vword x tr w hout
 
 /-- **Round-by-round knowledge soundness of `positions`**, from `positionsInRel` to
-`positionsOutRel`, with the uniform sampler and the error `δ` at the challenge. The hypothesis
+`positionsOutRel`, with the uniform sampler and the error `ε` at the challenge. The hypothesis
 `hmiss` says that, for every set of fewer than `A` positions, the fraction of challenges whose
-sampled positions all lie in that set is at most `δ`. The extractor is the identity. -/
-theorem positions_rbrKnowledgeSoundness {δ : ℝ≥0∞}
-    (hmiss : ∀ good : Finset ι, good.card < A → (S.missCount good : ℝ≥0∞) / Fintype.card C ≤ δ) :
+sampled positions all lie in that set is at most `ε`. The extractor is the identity. -/
+theorem positions_rbrKnowledgeSoundness {ε : ℝ≥0∞}
+    (hmiss : ∀ good : Finset ι, good.card < A → (S.missCount good : ℝ≥0∞) / Fintype.card C ≤ ε) :
     (oracleVerifier
-      (positions (X := X) (B := B) (W := Fin (2 ^ (k' + c')) → F) O)).rbrKnowledgeSoundnessOfNodes
+      (positions (X := X) (B := B) (W := Fin (2 ^ (k' + c')) → F) O)).rbrKnowledgeSoundness
       (positionsInRel C' k' A' gword claims C₀ A vword)
       (fun _ _ => positionsOutRel C' k' A' gword claims C₀ vword)
-      ⟨uniformDraw (positionsSpec C)⟩ (fun _ => δ) :=
-  oracleVerifier_rbrKnowledgeSoundness_of_badEvents _ _ _ _ _
+      (fun _ => ε) :=
+  oracleVerifier_rbrKnowledgeSoundnessUsing_of_badEvents _ _ _ _ _
     (positionsBadEvents O C' k' A' gword claims C₀ A vword) (fun _ _ w => w)
     (fun x => ⟨prob_positionsBad_le O C' k' A' gword claims C₀ A vword hmiss x,
       fun _ _ => trivial⟩)
     fun x tr w _ hout => positions_knowledgeTerminal O C' k' A' gword claims C₀ A vword x tr w hout
 
 end StateFunction
-
-/-! ## The miss bound of a sampler -/
-
-namespace PositionSampler
-
-variable {C : Type} [Fintype C] [DecidableEq ι] (S : PositionSampler ι C)
-
-/-- **A rational miss bound gives the hypothesis of the position stage.** Let `S` obey its miss
-bound, and let `S.miss g ≤ q` for every `g < A`. Then for every set of fewer than `A` positions,
-the fraction of challenges whose sampled positions all lie in that set is at most
-`ENNReal.ofReal (q : ℝ)`. The samplers `iid`, `dedup`, `subset` and `full`
-obey `MissBound` (`iid_missBound`, `dedup_missBound`, `subset_missBound`, `full_missBound`). -/
-theorem MissBound.miss_div_le_ofReal (hS : S.MissBound) (A : ℕ) {q : ℚ}
-    (hq : ∀ g, g < A → S.miss g ≤ q) :
-    ∀ good : Finset ι, good.card < A →
-      (S.missCount good : ℝ≥0∞) / Fintype.card C ≤ ENNReal.ofReal (q : ℝ) := by
-  intro good hg
-  cases isEmpty_or_nonempty C with
-  | inl h => simp [missCount]
-  | inr h =>
-    have bound := (hS.miss_le good).trans (hq _ hg)
-    have hr := ENNReal.ofReal_le_ofReal (Rat.cast_le (K := ℝ) |>.mpr bound)
-    rw [Rat.cast_div, Rat.cast_natCast, Rat.cast_natCast,
-      ENNReal.ofReal_div_of_pos (by positivity), ENNReal.ofReal_natCast,
-      ENNReal.ofReal_natCast] at hr
-    exact hr
-
-end PositionSampler
 
 /-! ## The reply stage -/
 
@@ -368,19 +336,20 @@ theorem replyKnowledgeStateFunction_extractAlong (x : List ι × B.Data)
 /-- **The state function of `reply` is locally bounded**, with the uniform sampler and error `0`.
 The stage has no challenge. -/
 theorem replyKnowledgeStateFunction_locallyBounded :
-    KnowledgeStateFunction.LocallyBoundedOfNodes (replyKnowledgeStateFunction C₀ rel)
+    KnowledgeStateFunction.LocallyBounded (replyKnowledgeStateFunction C₀ rel)
       ⟨uniformDraw (replySpec F)⟩ (fun _ => 0) :=
-  locallyBoundedOfNodes_badEventsKnowledgeStateFunction (reply (B := B) C₀) rel _
+  locallyBounded_badEventsKnowledgeStateFunction (reply (B := B) C₀) rel _
     (fun _ => .message fun _ => .done) _ (fun _ _ => trivial) fun _ _ _ _ h => Or.inl h
 
 /-- **Round-by-round knowledge soundness of `reply`**, from any relation `rel` on the positions to
 the relation that forgets the announced symbols, with the uniform sampler and error `0`. The stage
 has no challenge and no check, and the extractor is the identity. -/
 theorem reply_rbrKnowledgeSoundness :
-    (oracleVerifier (reply (B := B) C₀)).rbrKnowledgeSoundnessOfNodes rel
-      (fun _ _ out w => rel (out.1.1, out.2) w) ⟨uniformDraw (replySpec F)⟩ (fun _ => 0) :=
-  oracleVerifier_rbrKnowledgeSoundness_of_badEvents _ _ _ _ _ (fun _ => .message fun _ => .done)
-    (fun _ _ w => w) (fun _ _ => trivial) fun _ _ _ _ h => Or.inl h
+    (oracleVerifier (reply (B := B) C₀)).rbrKnowledgeSoundness rel
+      (fun _ _ out w => rel (out.1.1, out.2) w) (fun _ => 0) :=
+  (OracleVerifier.rbrKnowledgeSoundnessUsing_iff_exists_locallyBounded ..).mpr
+    ⟨replyKnowledgeStateFunction C₀ rel,
+      replyKnowledgeStateFunction_locallyBounded C₀ rel⟩
 
 end Reply
 

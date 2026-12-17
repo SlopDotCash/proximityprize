@@ -3,12 +3,14 @@ Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
 
-Adapted from Verified-zkEVM/ArkLib at 826472b3b07880c5c0c0c47d9d867c106af3ef7e.
+Adapted from Verified-zkEVM/ArkLib
+  #1824 at ae05ef379c103134d7cc2c4529fa738f70bce0ea
+Earlier downstream lemmas and checks retained from 826472b3b07880c5c0c0c47d9d867c106af3ef7e.
 -/
 module
 
 public import ArkLib.Interactive.Choreo.Notation
-public import ArkLib.ProofSystem.Whir.FoldingRound
+public import ArkLib.Extensions.ProofSystem.Whir.FoldingRound
 
 /-!
 # Statements, oracles and relations shared by the WHIR stages
@@ -23,7 +25,7 @@ position.
 
 A folding round pairs the claim with the challenges drawn so far, since reading a column of the
 old word later needs them. Folding the column of the honest word by the same challenges gives the
-value of the folded message at that position when the folding round is complete at every level
+encoding of the folded message at that position when the folding round is complete at every level
 (`FoldingRound.Complete`), the history has `k` challenges, the rows of the message are supported
 below `D`, and the headroom `D + k * growth ≤ 2 ^ c` holds
 (`FoldingRound.consistent_interleavedWord`). Without these conditions the column fold and the
@@ -36,17 +38,21 @@ announced and the pending claims.
 * `Whir.wordInterface`, `Whir.wordSlot`: the oracle interface and slot of a word with `k` row
   bits, queried one column at a time.
 * `Whir.LinearClaim.cast`, `Whir.castMsg`: the same claim and message with another count of bits.
-* `Whir.AllHold`: every claim of a list holds on a message.
+* `Whir.LinearClaim.zero`: the claim of weight zero and value zero, which holds on every message.
+* `Whir.LinearClaim.nth`: the claim at a position of a list, or the zero claim past its end.
 * `Whir.FoldStmt R n`: the statement of a folding round and loop, a claim on `n` bits with the
-  challenges drawn so far.
-* `Whir.FoldingRound.foldList`: a column folded by a list of challenges.
+  challenges drawn so far. `Whir.FoldStmt.cast` is the same statement on another count of bits.
 * `Whir.ReadStmt R`: the statement of the read phase of a level.
-* `Whir.FoldingRound.Consistent`: a word whose columns fold to the encoding of a message.
 
 ## Main statements
 
 * `Whir.LinearClaim.holds_cast`: casting a claim and a message together keeps the claim.
+* `Whir.castMessageBits_eq_castMsg`: the cast `castMessageBits` of the data layer is a case of
+  `castMsg`.
 * `Whir.allHold_append`: the claims of two lists that hold together hold as one list.
+* `Whir.LinearClaim.zero_holds`: the zero claim holds on every message.
+* `Whir.LinearClaim.exists_nth_eq_of_mem`: after padding, `LinearClaim.nth` finds each original
+  claim at some position.
 
 ## References
 
@@ -92,6 +98,12 @@ theorem castMsg_rfl (m : Fin (2 ^ n) → F) : castMsg rfl m = m := rfl
 
 variable [Field F]
 
+omit [Field F] in
+/-- The cast `Whir.castMessageBits` of the data layer is the case
+`j + c + 1 = (j + 1) + c` of `castMsg`. -/
+theorem castMessageBits_eq_castMsg {c : ℕ} (j : ℕ) (m : Fin (2 ^ (j + c + 1)) → F) :
+    castMessageBits j m = castMsg (Nat.add_right_comm j c 1) m := rfl
+
 /-- The same claim on `n'` bits, for `n = n'`. -/
 def LinearClaim.cast (h : n = n') (cl : LinearClaim F n) : LinearClaim F n' :=
   h ▸ cl
@@ -114,21 +126,11 @@ section Claims
 
 variable {F : Type} [Field F] {n : ℕ}
 
-/-- Every claim of the list holds on the message `m`. -/
-def AllHold (cls : List (LinearClaim F n)) (m : Fin (2 ^ n) → F) : Prop :=
-  ∀ cl ∈ cls, cl.Holds m
-
-/-- A list of claims that all hold is decidable when equality in `F` is. -/
-instance [DecidableEq F] (cls : List (LinearClaim F n)) (m : Fin (2 ^ n) → F) :
-    Decidable (AllHold cls m) :=
-  inferInstanceAs (Decidable (∀ cl ∈ cls, cl.Holds m))
-
-/-- The claims of two lists hold together exactly when they hold in each list. -/
+/-- The claims of two lists hold together exactly when they hold in each list. This is
+`List.forall_mem_append`, stated for `AllHold`, which does not unfold under `rw`. -/
 theorem allHold_append (cls cls' : List (LinearClaim F n)) (m : Fin (2 ^ n) → F) :
-    AllHold (cls ++ cls') m ↔ AllHold cls m ∧ AllHold cls' m := by
-  simp only [AllHold, List.mem_append]
-  exact ⟨fun h => ⟨fun cl hc => h cl (Or.inl hc), fun cl hc => h cl (Or.inr hc)⟩,
-    fun h cl hc => hc.elim (h.1 cl) (h.2 cl)⟩
+    AllHold (cls ++ cls') m ↔ AllHold cls m ∧ AllHold cls' m :=
+  List.forall_mem_append
 
 /-- The claim of weight zero and value zero, which holds on every message. -/
 def LinearClaim.zero : LinearClaim F n :=
@@ -142,6 +144,14 @@ theorem LinearClaim.zero_holds (m : Fin (2 ^ n) → F) :
 /-- The claim at position `i` of a list, or the zero claim past its end. -/
 def LinearClaim.nth (cls : List (LinearClaim F n)) (i : ℕ) : LinearClaim F n :=
   cls.getD i LinearClaim.zero
+
+/-- Padding a list to length `t` keeps every claim of the list. -/
+theorem LinearClaim.exists_nth_eq_of_mem {t : ℕ} {pending : List (LinearClaim F n)}
+    (hlen : pending.length ≤ t) (cl : LinearClaim F n) (hcl : cl ∈ pending) :
+    ∃ i : Fin t, LinearClaim.nth pending i = cl := by
+  obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hcl
+  refine ⟨⟨j, hj.trans_le hlen⟩, ?_⟩
+  simp [LinearClaim.nth, List.getD, hj]
 
 end Claims
 
@@ -164,29 +174,6 @@ structure FoldStmt (R : FoldingRound F ι c) (n : ℕ) where
 def FoldStmt.cast {R : FoldingRound F ι c} {n n' : ℕ} (h : n = n') (s : FoldStmt R n) :
     FoldStmt R n' :=
   ⟨s.claim.cast h, s.history⟩
-
-namespace FoldingRound
-
-variable (R : FoldingRound F ι c)
-
-/-- A column of row values folded by the challenges of a list, oldest first, at the position with
-field value `z`. Each challenge folds one row bit, and the result is the value of the one row
-left. If the list is longer or shorter than the row bits, the result is junk. An honest transcript
-has as many challenges as row bits. -/
-def foldList (z : F) : List (R.PreChal × R.Chal) → {n : ℕ} → (Fin (2 ^ n) → F) → F
-  | [], n, col => col ⟨0, Nat.two_pow_pos n⟩
-  | _ :: _, 0, col => col ⟨0, Nat.two_pow_pos 0⟩
-  | p :: hs, _ + 1, col => foldList z hs (R.foldColumn p.1 p.2 z col)
-
-/-- The word `f` is consistent with the message `m` under the challenges `hist`: folding the column
-of `f` at every position `x` by `hist`, with `dom x` as the field value of `x`, gives the encoding
-of `m` under the evaluable code `C` at `x`. This is the relation between the old word and the
-folded message after a folding loop. The code need not be a product encoding. -/
-def Consistent (dom : ι → F) (C : EvaluableCode F c ι) (hist : List (R.PreChal × R.Chal))
-    {k : ℕ} (f : ι → Fin (2 ^ k) → F) (m : Fin (2 ^ c) → F) : Prop :=
-  ∀ x, R.foldList (dom x) hist (f x) = C.enc m x
-
-end FoldingRound
 
 end Fold
 
