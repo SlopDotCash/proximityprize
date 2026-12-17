@@ -4,7 +4,12 @@ export const DOMAIN = [1, 2, 4, 8, 16, 15, 13, 9];
 export const MESSAGE = [1, 2, 3, 1];
 
 export function encode(coefficients: number[]): number[] {
-  if (coefficients.some((a) => !Number.isInteger(a))) {
+  // Array.prototype.some/map/reduceRight all skip holes, so a sparse
+  // array such as [1, , 3] was silently evaluated as 3x + 1 instead of
+  // refusing the missing coefficient (or treating it as the 0 in
+  // [1, 0, 3]): every index must be present and an integer.
+  if (!Array.isArray(coefficients)
+      || Array.from(coefficients).some((a) => !Number.isInteger(a))) {
     throw new RangeError("Coefficients must be integers");
   }
   // JavaScript % keeps the dividend's sign, so reduce into 0..FIELD-1
