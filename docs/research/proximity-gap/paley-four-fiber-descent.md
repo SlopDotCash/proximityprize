@@ -144,9 +144,29 @@ proof that no such list exists over the complex numbers for `n >= 64`. At these 
 binary test admits about 1.7 million balanced solutions per field, and the quartic test
 rejects all of them.
 
-The other two overlap shapes (missing edge, one triple) and the smaller primes 641, 257, 193
-and 97 were queued on the lane box; see the [lane log](swarm-2026-12-16-paley.md) for their
-status.
+The other two overlap shapes, same conventions (first site 1: `a` for the missing edge, `c` for
+the triple):
+
+| Shape | `p` | markings | binary solutions | balanced | quartic survivors | genuine |
+|---|---|---|---|---|---|---|
+| triple | 1,153 | 755,160 | 8,003,184 | 42,336 | 0 | 0 |
+| triple | 4,129 | 755,160 | 8,471,328 | 41,268 | 0 | 0 |
+| triple | 786,433 | 755,160 | 9,162,432 | 45,552 | 0 | 0 |
+| triple | 7,340,033 | 755,160 | 9,162,432 | 45,552 | 0 | 0 |
+| missing edge | 7,340,033 | 20,389,320 | 168,107,424 | 1,102,988 | 0 | 0 |
+
+By the three-pattern classification of
+[first-prime-punctured-four-list.md](first-prime-punctured-four-list.md) (the counting argument
+there uses only `n = 4h`, the degree bound and the error count), **no punctured list of four
+polynomials of degree at most 14 within 9 errors of one word exists on `mu_32` minus a point over
+`F_7340033`** [C, conditional on the binary test being a necessary condition as derived in the
+record, which the solver reproduces on all of the record's controls]. The complete shape is also
+excluded at 1,153, 4,129 and 786,433, and the triple shape at the same primes. The smaller primes
+641, 257, 193 and 97 (complete), and the remaining triple and missing-edge runs, were still
+queued on the lane box when this note was written; see the [lane log](swarm-2026-12-16-paley.md).
+
+This is a small-length analogue only. It says nothing about `n = 2^30` at the first named prime,
+where about `2^180` markings would have to be excluded.
 
 ## Reproduction
 

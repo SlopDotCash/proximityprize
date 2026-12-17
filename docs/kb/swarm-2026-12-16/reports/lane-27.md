@@ -1,4 +1,4 @@
-STATUS: DONE (bracket raised) — best Lean MCA floors: `S16L27PinnedShiftedProduction.production` (pinned price + shaped profiles + retained heights); written floors not reached
+STATUS: DONE (stopped, superseded) — joint pinned re-optimisation of the small profiles gains 0.5–0.9M (probe) but stays 1.7–1.9M below lane 30's S16L30LargeProduction; no new production theorem; best Lean floors of this lane remain `S16L27PinnedShiftedProduction.production`
 
 # Lane 27 — formalise one written prime-field floor (written-floor-formalisation)
 
@@ -164,3 +164,30 @@ hypothesis decided by the kernel:
 | 1/16 | 848,899,590 | 848,899,591 | +719,168 | 860,141,825 |
 
 The upper ends are unchanged (`CubicParentMca.ceiling`). This is a bracket, not a closure.
+
+### Leads 1 and 2: low-stage heights and joint profile re-optimisation (2026-12-17, probe only)
+
+Probes [P]: `scripts/probes/s16_l27_pinned_joint_lib.py` and `s16_l27_pinned_joint_scan.py`,
+with output in `_out_s16_l27_pinned_joint_scan.txt`. Exact integers. The rank model is the best
+rectangular cover plus a searched cubic-Taylor parent per cell (`h<2, i<7, j<11, k<11`), using
+the closed form of `check_parent`. On the ShapedCubicMca profiles it reproduces the Lean ranks
+exactly.
+
+- **Lead 2 (charge r = 0, 1 stages at H − z): no gain.** Removing the low-stage charge entirely
+  changes the least A by 0 at every rate. The `Rc` and `Rc²` terms are below the integer
+  resolution of the `Rc³` top-stage charge. Charging them at H − z cannot help.
+- **Lead 1 (joint descent over m, W, shapes, v, caps, top).** Under the pinned price the optimum
+  moves to larger profiles. The descent was stopped before convergence at 1/16:
+
+| Rate | joint descent safe | over `S16L27PinnedShiftedProduction.safe` | profile | lane 30 `S16L30LargeProduction.safe` |
+|---|---:|---:|---|---:|
+| 1/2 | 336,294,226 | +519,662 | m=52, W=21, top=9, v=71 | 338,165,785 |
+| 1/4 | 578,681,535 | +899,621 | m=52, W=32, top=14, v=95 | 580,540,356 |
+| 1/8 | 740,892,689 | +558,296 | m=48, W=37, top=15, v=118 | 742,834,877 |
+| 1/16 | 848,969,028 (stopped) | +69,438 | m=46, W=44, top=17, v=152 | 850,690,764 |
+
+The 1/2 profile was put through the full Lean pipeline as a trial: the kernel decided the counts,
+escape and payment, and the file checked cleanly with `pg-iterate` in 364 s. That trial file was
+not committed. Lane 30's larger certified profiles (m ≈ 74–95) are 1.7M–1.9M above every
+joint-descent value. The integrator asked to stop small-profile work, so no
+`_S16L27PinnedJointProduction` was published. Larger profiles and step 1d belong to lane 30.
