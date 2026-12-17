@@ -18,6 +18,11 @@ local profiles to four global alternatives and excludes 1,015 flag
 allocations in the last case. Lean checks the new charge and incidence
 arithmetic. The geometric argument is written.
 
+**2026-12-17 · All four joint-cap column counts are verified in Lean.**
+The [eighth- and sixteenth-rate certificates](joint-column-count.md)
+complete the production dimension checks. Each calculation counts the
+actual tapered support. No operational threshold follows from dimensions alone.
+
 **2026-12-17 · Two improved Lean bounds on the second prime.**
 [Reallocating companion degree and counting how many cores meet at each
 site](received-line-integer-occupancy-reserve.md) proves safety through

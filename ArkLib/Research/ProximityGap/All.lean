@@ -940,8 +940,10 @@ import ArkLib.Research.ProximityGap.Frontier.JohnsonQuarticDomain
 import ArkLib.Research.ProximityGap.Frontier.JohnsonQuarticMca
 import ArkLib.Research.ProximityGap.Frontier.JointBoundaryList
 import ArkLib.Research.ProximityGap.Frontier.JointCapsHalf
+import ArkLib.Research.ProximityGap.Frontier.JointColumnsEighth
 import ArkLib.Research.ProximityGap.Frontier.JointColumnsHalf
 import ArkLib.Research.ProximityGap.Frontier.JointColumnsQuarter
+import ArkLib.Research.ProximityGap.Frontier.JointColumnsSixteenth
 import ArkLib.Research.ProximityGap.Frontier.JointContactBudget
 import ArkLib.Research.ProximityGap.Frontier.JointHeightBudget
 import ArkLib.Research.ProximityGap.Frontier.JointHitOrders
@@ -2360,8 +2362,10 @@ import ArkLib.Research.ProximityGap.Frontier.TangentPolarWindows
 import ArkLib.Research.ProximityGap.Frontier.TangentVeronesePacking
 import ArkLib.Research.ProximityGap.Frontier.TaperedBlsHalf
 import ArkLib.Research.ProximityGap.Frontier.TaperedBlsQuarter
+import ArkLib.Research.ProximityGap.Frontier.TaperedLayersEighth
 import ArkLib.Research.ProximityGap.Frontier.TaperedLayersHalf
 import ArkLib.Research.ProximityGap.Frontier.TaperedLayersQuarter
+import ArkLib.Research.ProximityGap.Frontier.TaperedLayersSixteenth
 import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixHalf
 import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixHalfRank0
 import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixHalfRank1
