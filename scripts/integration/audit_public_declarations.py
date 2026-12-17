@@ -134,10 +134,12 @@ def audit(root: Path = ROOT, limit: int = 50) -> dict:
     failures = []
     inventory = hashlib.sha256()
     source_count = record_count = 0
+    eligible = 0
     for path in sorted(set(paths)):
         file = root / path
         if not path.endswith(".lean") or path.startswith("ArkLib/Tests/"):
             continue
+        eligible += 1
         if not file.is_file():
             # A tracked source missing from the worktree (pending
             # deletion, broken symlink) must fail the audit, not shrink
@@ -159,6 +161,13 @@ def audit(root: Path = ROOT, limit: int = 50) -> dict:
             name = record.pop("name")
             owners[name].append({"path": path, **record})
             record_count += 1
+    if not eligible:
+        # No tracked production or Research sources means the library tree
+        # is not where this audit expects it (renamed, or run against the
+        # wrong checkout); an empty report would pass having audited
+        # nothing at all.
+        failures.append({"path": "ArkLib",
+                         "error": "no tracked production or Research Lean sources found"})
     duplicates = {name: declarations for name, declarations in sorted(owners.items())
                   if len(declarations) > 1}
     return {
