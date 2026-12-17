@@ -50,8 +50,13 @@ proof)?** Since `A_{z+1} ⊂ A_z`, existence is monotone in `z`.
 | rigid, kernel-checked by this lane | `K/n` above the norm edge, every level checked by `window_period` | `K ≥ n/16` gives period 8 for every `p > 2^248` | [L] `_S16L24WindowNormDescent` |
 | norm edge `log₂(2n)/(2 log₂ p)` | 0.0981 | 0.0608 | [L] (general theorem), [T] analysis |
 | **open band** | 0.0063 – 0.0981 | 0.0039 – 0.0608 | — |
-| counting threshold for ternary accidents `log₂3 / log₂ p` | 0.0100 | 0.0062 | [H], confirmed at `n = 64, 128` [C] |
+| counting threshold for ternary accidents `log₂3 / log₂ p` | 0.0100 | 0.0062 | [H]; matches exact data at `n = 64` (complete) and light layers at `n = 128, 256` [C] |
 | accidents provably exist (pigeonhole on `t`-subsets, `t = n/2`): `K/n < H(t/n)/log₂ p` | 0.0063 | 0.0039 | [P], standard |
+
+The two lower edges depend on `τ = t/n` (the norm edge does not): with `|S| = |S'| = τn` the
+number of distinct differences `1_S − 1_{S'}` is `2^{n c(τ)}`, `c(τ) = max_{m ≤ min(τ,1−τ)} [H(m) + (1−m)H(m/(1−m))]`
+(`= log₂ 3` for `1/3 ≤ τ ≤ 2/3`), and the counting edge is `c(τ)/log₂ p`; the pigeonhole edge
+is `H(τ)/log₂ p`. The table uses `τ = 1/2`.
 
 Lane 17's theorem (`ℓ₁(B) ≤ 2z ⇒ B = 0`, any characteristic `> 2z`) and the MDS/BCH bound
 (`wt(c) ≥ z+1`) are minimum-distance statements: they exclude light accidents at every `p`,
@@ -75,6 +80,18 @@ sponsor regime, just below) the open band. This matches lane 12's reading on `ma
 (`swarm-2026-12-16-paley.md`: field arithmetic can matter at rational centres only for
 `0.008 ≤ r/n ≤ 0.061`).
 
+At the sponsor ceilings, with `τ` read off the ceiling (`p ≈ 2^{254.9}`):
+
+| Rate | `τ` | pigeonhole edge `H(τ)/log₂p` | counting edge `c(τ)/log₂p` | ceiling `K/n` | classes `M_K` | `log₂ binom(M_K, ⌊τM_K⌋)` |
+|---|---:|---:|---:|---:|---:|---:|
+| 1/2 | 0.512 | 0.0039 | 0.0062 | 0.0117 | 64 | 60.7 |
+| 1/4 | 0.260 | 0.0032 | 0.0060 | 0.0098 | 64 | 48.8 |
+| 1/8 | 0.133 | 0.0022 | 0.0043 | 0.0078 | 128 | 66.3 |
+| 1/16 | 0.066 | 0.0014 | 0.0027 | 0.0039 | 256 | 83.1 |
+
+Every sponsor ceiling lies inside the open band and above its own counting edge; so do the
+named-field ceilings (counting edges 0.0100, 0.0099, 0.0073, 0.0049 at `p ≈ 2^158`).
+
 ### 1.4 What closing the band would give for the brackets: nothing
 
 **No bracket integer, at any rate, on either field class** [P]. Reasons:
@@ -92,14 +109,14 @@ sponsor regime, just below) the open band. This matches lane 12's reading on `ma
    exceeding the budget at these counts must have higher interpolation degree" (review line
    548) from the eight first-unresolved counts to every count up to the band edge: for
    polynomial centres of degree `≤ t` the list is the coset-exchange count
-   `binom(F+E, F)` over `M_K` classes, at most `binom(M_K, M_K/2)`. At sponsor primes the
-   whole band has `K ≥ n/161 > n/256`, so `M_K ≤ 128` and the class list is at most
-   `binom(128,64) ≈ 2^124.2 < 2^127`: closing the band would prove **every polynomial centre
-   of degree ≤ t safe at every count of every sponsor bracket**, and would show that the
-   ceilings' witnesses necessarily have higher interpolation degree or a denominator. On the
-   named fields (budget `2^30`) the class maximum exceeds the budget once `M_K ≥ 64`
-   (`binom(64,32) ≈ 2^60.7`), i.e. for `K < n/64 = 0.0156 n`; there the class answer would be
-   the characteristic-free construction itself.
+   `binom(F+E, F)` over `M_K` classes, at most `binom(M_K, ⌊τ M_K⌋)` up to the rounding of
+   partial classes. If the band were closed down to the counting edge, this would give, at
+   every sponsor prime, lists of at most `2^{60.7}, 2^{48.8}, 2^{66.3}, 2^{83.1}` (rates 1/2 to
+   1/16) for polynomial centres of degree `≤ t` at the ceilings, far below `2^127`: every such
+   centre would be safe throughout the sponsor brackets, and the ceilings' witnesses would
+   necessarily have higher interpolation degree or a denominator. On the named fields (budget
+   `2^30`) the same count exceeds the budget once `M_K ≥ 64` and `τ` is not small; there the
+   class answer would be the characteristic-free construction itself.
 
 Decision. The lane is not worth anything for the brackets. It is still worth a bounded amount
 of exact data, because Step B is the cleanest instance of the transfer wall cited across the
@@ -155,24 +172,48 @@ Calibration of existence against the counting model:
 * The outliers are the two arithmetic families lane 17 found: primes for which a small power
   of 2 lies in `μ_64` (`641 | 2^32+1` with `ord_p 2 = 64`; `577`, `2^9 ∈ μ_16`; `449`,
   `2^7 ∈ μ_32`), which carry accidents at `z = 5` of weight 14–16 against a predicted 20–33;
-  and the single-congruence tail (`z = 1`: six accidents at `p ≈ 2^46 … 2^50`, against about
-  five expected from `Σ μ` over those primes).
+  and the single-congruence tail (`z = 1`, the 84 instances with `p ≥ 2^45`: seven accidents,
+  the last at `p ≈ 2^50`, against 3.8 expected).
 
-### 2.2 `n = 128`
+### 2.2 `n = 128` and `n = 256`: complete enumeration is out of reach; light layers exact
 
-(running)
+Complete existence of a ternary element needs the enumeration of `A_z` to squared length
+`h`. At `n = 128` (dimension 64) this is infeasible near the counting threshold with the
+tools available here: `qfminim` took over 3 minutes at a radius where the Gaussian heuristic
+predicts `4·10^{-5}` points, and a standard node estimate for full Schnorr–Euchner enumeration
+on a BKZ-20/32 basis at squared radius 64 is about `2^42` nodes (`s16_l24_enum.cpp`, written for
+this purpose, reproduces every `n = 64` value exactly but cannot finish these). I record no
+heavy-vector numbers at `n = 128, 256` rather than heuristic ones.
 
-### 2.3 `n = 256`
+What is exact at these sizes: the **light layers**. `s16_l24_light_mitm.cpp` counts exactly,
+by meet in the middle, every ternary element of `A_z` of weight `w ≤ 8` (`n = 128`) or
+`w ≤ 7` (`n = 256`), for primes swept so that the counting expectation
+`E = Σ_{w ≤ wmax} binom(h,w) 2^w / (n p^z)` runs from `10^{-6}` to `10`. Cross-checked against
+brute force at `n = 16, 32`. The norm law permits a weight-`w` accident whenever
+`p^z ≤ w^{h/2}` (`8^{32} = 2^{96}`, resp. `7^{64} ≈ 2^{180}`), which holds in **every**
+instance, so every instance with `E ≪ 1` separates the two laws.
 
-Not reachable with exact enumeration: at the counting threshold the accidents have weight
-about `2h/3 ≈ 85`, far above the Gaussian-heuristic length of `A_z` (`≈ 52` at `p ≈ 2^30`), and
-complete enumeration to squared length 128 in dimension 128 is beyond this machinery (and
-beyond BKZ-20 heuristics, whose output is about 1.6 times the Gaussian heuristic there). I
-record no `n = 256` numbers rather than heuristic ones.
+`n = 128`, `w ≤ 8`, `z = 2..6`, 99 `(p, z)` instances (`_out_s16_l24_light_n128.txt`):
+
+| `log₁₀ E` | instances | with an accident | model `Σ(1−e^{−E})` | orbits observed | orbits expected |
+|---|---:|---:|---:|---:|---:|
+| `< −3` | 63 | 0 | 0.00 | 0 | 0.00 |
+| `[−3,−2)` | 12 | 0 | 0.05 | 0 | 0.05 |
+| `[−2,−1)` | 9 | 0 | 0.31 | 0 | 0.32 |
+| `[−1,0)` | 10 | 4 | 2.56 | 7 | 3.12 |
+| `[0,1)` | 5 | 5 | 4.60 | 25 | 15.92 |
+
+N256TABLE
+
+Reading. In 84 norm-permitted instances with `E < 0.1` at `n = 128` there is no light
+accident (the model expects 0.36). Where accidents are expected, the observed number of
+orbits exceeds the naive count by a factor 1.6 to 2.2 (also visible at `n = 64`: 14 against
+8.8 in the `[−1,0)` bin, and 7 against 3.8 for the single-congruence tail). I have no
+explanation for this factor; it is a constant, against the norm law's room of `2^{Θ(h)}`.
 
 ## 3. Attack (task 3)
 
-All four routes end at the in-tree Step B no-go (single-ideal volume = AM–GM).
+Every route ends at the in-tree Step B no-go (single-ideal volume = AM–GM) or at counting.
 
 * **(a) Several norms / determinants.** The conditions are `c ∈ 𝔭_j` for `j ∈ J = {1,3,…,2z−1}`.
   The norm argument already uses all of them: `p^z = [Z[ζ] : A_z]` divides `N(c) = det(mult by
@@ -206,6 +247,21 @@ All four routes end at the in-tree Step B no-go (single-ideal volume = AM–GM).
   `(log₂(2n) − O(1))/(2 log₂ p)`, not to `log₂ 3/ log₂ p`. Data: minimum weights sit at a median
   2.7 times `p^{2z/h}`. Dead [P]+[C].
 
+* **(e) Fourier form (exact reformulation; no leverage).** By orthogonality, for every
+  `(n, p, z)`
+  `p^z · #{c ∈ {−1,0,1}^h ∩ A_z} = Σ_P Π_P`, with `Π_P = ∏_{j<h} (1 + 2 cos(2π P(g^j)/p))`,
+  the sum over all odd polynomials `P(X) = Σ_{i<z} a_i X^{2i+1}` over `F_p`. The term `P = 0`
+  is `3^h`, so rigidity at window `K = 2z` (only `c = 0`) is `Σ_{P≠0} Π_P = p^z − 3^h`. A proof
+  by absolute values needs `Σ_{P≠0} |Π_P| < 2p^z − 3^h`: the mean of `|Π_P|` over nonzero `P`
+  must be below about 2. The typical `|Π_P|` is about 1 (the Mahler measure of
+  `x + 1 + x^{-1}` is 1), but the mean square is `Σ_{d ∈ A_z ∩ {−2..2}^h} r(d) ≥ 3^h`
+  (`r(0)=3, r(±1)=2, r(±2)=1` per coordinate), so the mean is governed by the upper tail of
+  `|Π_P|`, i.e. by the rare `P` with many `P(x)` near `±p/3`: counting accidents again. At
+  production the phases have degree `K ≈ n/160` on a subgroup of size `p^{0.12}`, where no
+  exponential-sum bound (Weil, Bourgain–Glibichuk–Konyagin) gives anything. The reformulation
+  is recorded because it places the band next to target (C) (sums over the smooth subgroup,
+  here with polynomial phases); it is circular as a method [P].
+
 ## 4. Lean (task 4)
 
 `ArkLib/Research/ProximityGap/Frontier/_S16L24WindowNormDescent.lean`, commit `b7cdf6fbec`.
@@ -229,18 +285,67 @@ degree-restricted classification from `n − k − n/8` to `n − k − n/16` er
 738,197,504, 872,415,232, 939,524,096 in descending rate order. For centres of higher
 interpolation degree nothing changes.
 
+Second file: `Frontier/_S16L24BandAccident.lean` (commit `63e3b5261e`), a kernel-checked
+counterexample inside the band at toy size. On `μ_64 ⊂ F_641` (generator 77, `order_77`), the
+16-set `S = {2,5,15,18,23,27,28,32,33,39,43,46,52,57,58,63}` has no antipodal pair
+(`no_antipodal`) and vanishing odd power sums `p_1, …, p_9` (`odd_power_sums`); hence
+`b = 1_S − 1_{S+32}` is ternary (`ternary`), has all ten power sums zero (`window_ten`) and is
+not of period 4 (`not_period_four`), the characteristic-zero conclusion for that window. Here
+`K/n = 0.156`, between the pigeonhole edge `0.107` and the norm edge `0.375` at this size; the
+counting law also predicts it, and 641 divides `2^32 + 1`. Axioms: `order_77`, `window_ten`,
+`not_period_four`: `[propext, Classical.choice, Quot.sound]`; `odd_power_sums`:
+`[propext, Quot.sound]`. It refutes nothing at `n = 2^30`.
+
 ## 5. Verdict (task 5)
 
-(pending the `n = 128` data)
+* **The band is not closed and not narrowed in its open part.** Kernel-checked rigidity now
+  reaches the norm edge (`window_period`; production instance: window `n/16`, period 8, every
+  sponsor prime), where before Lean stopped at `n/8`. The open band, for centres of low
+  interpolation degree, is unchanged: `0.0039 < K/n < 0.0608` at sponsor primes,
+  `0.0063 < K/n < 0.0981` at the named fields.
+* **The truth follows the counting law, not the norm law, wherever it can be computed.**
+  Complete at `n = 64` (649 instances, 183 of them norm-permitted and counting-forbidden, all
+  accident-free); exact for light layers at `n = 128` (84 norm-permitted instances with
+  `E < 0.1`, all accident-free) and `n = 256` (N256SUMMARY). The exceptions are arithmetic
+  (small powers of 2 in `μ_n`) or the single-congruence tail, and a constant-factor excess of
+  accident orbits near the threshold. If the counting law holds at `n = 2^30` [H], rigidity
+  holds for `K/n > c(τ)/log₂p` (at most `0.0062` at sponsor primes, `0.0100` on the named
+  fields), which is below every list ceiling of both field classes (table in 1.3). That is a
+  heuristic about a class of centres, not a theorem.
+* **Brackets: nothing moves**, and nothing could (Section 1.4): lower ends need Step A,
+  upper ends are constructions. No production accident was found or is predicted above the
+  counting threshold.
 
 ## 6. Open leads, ranked
 
-(pending)
+1. **Step A (inverse theorem)** — the only route by which any band statement reaches a
+   bracket. Unchanged; not this lane's object.
+2. **A new input that sees the size of `p` and the specific ideal at once** (the in-tree
+   wording of the transfer wall). Every route tried here (several norms, cyclic-code bounds,
+   the tower, weight-sensitive norms, the Fourier form 3e) reduces to one ideal's volume or to
+   counting accidents. Very low probability.
+3. **Arithmetic exceptions.** A uniform-in-`p` band theorem must survive primes with a small
+   power of 2 (or another small-height element) in `μ_n`; at `n = 64` they carry accidents of
+   weight 14–16 where 20–33 is expected, though `z*` rises by only one. Whether sponsor-range
+   primes of this kind exist at `n = 2^30` (factors of `2^{k·2^{j}} + 1`, `j ≤ 29`) is a finite
+   question nobody has asked.
+4. **The constant excess** (factor 1.6–2.2) of accident orbits over the naive orbit count. Cheap
+   to probe with the light counter; probably a symmetry or a correlation of low-weight
+   vectors. Immaterial for the band.
 
 ## 7. Reproduce
 
 ```
 scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/_S16L24WindowNormDescent.lean
-cd scripts/probes && gp -q -s 4G s16_l24_run64.gp > out64.txt        # n = 64, ~3 minutes
-python3 scripts/probes/s16_l24_band_analysis.py scripts/probes/_out_s16_l24_band_census_n64.txt
+scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/_S16L24BandAccident.lean
+cd scripts/probes
+gp -q -s 4G s16_l24_run64.gp > out64.txt                      # n = 64 census, ~3 minutes
+python3 s16_l24_band_analysis.py _out_s16_l24_band_census_n64.txt
+g++ -O2 -o s16_l24_light_mitm s16_l24_light_mitm.cpp
+python3 s16_l24_light_jobs.py | xargs -P 6 -L 1 ./s16_l24_light_mitm > light.txt   # ~1 hour
+python3 s16_l24_light_analysis.py light.txt
 ```
+
+`s16_l24_enum.cpp` (exact Schnorr–Euchner enumeration, used with `EXTERNAL = 1` in the census
+script) reproduces the `n = 64` census and is recorded for anyone with a pruned enumerator who
+wants to push `n = 128`.

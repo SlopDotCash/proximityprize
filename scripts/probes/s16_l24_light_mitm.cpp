@@ -25,7 +25,7 @@ u64 P;
 u64 mulm(u64 a, u64 b) { return (u64)((u128)a * b % P); }
 u64 powm(u64 a, u64 e) { u64 r = 1; a %= P; while (e) { if (e & 1) r = mulm(r, a); a = mulm(a, a); e >>= 1; } return r; }
 
-int n, h, z, wmax;
+int n, h, z, wmax, zk;  // zk = number of syndrome coordinates packed into the 64-bit key
 vector<vector<u64>> V;  // V[i][j] = g^((2i+1) j)
 
 struct Ent { u64 key; u64 code; };  // code: up to 4 positions (8 bits each) + 4 sign bits
@@ -54,6 +54,12 @@ u64 synd(int coord, const vector<int>& pos, int s) {
   return acc;
 }
 
+u64 keyof(const vector<int>& pos, int s, bool neg) {
+  u64 k = 0;
+  for (int i = zk - 1; i >= 0; i--) { u64 v = synd(i, pos, s); if (neg && v) v = P - v; k = k * P + v; }
+  return k;
+}
+
 double binom(int a, int b) { double r = 1; for (int i = 0; i < b; i++) r = r * (a - i) / (i + 1); return r; }
 
 int main(int argc, char** argv) {
@@ -63,6 +69,8 @@ int main(int argc, char** argv) {
   if ((P - 1) % n) { fprintf(stderr, "p != 1 mod n\n"); return 2; }
   u64 g = 0;
   for (u64 a = 2;; a++) { g = powm(a, (P - 1) / n); if (powm(g, h) == P - 1) break; }
+  zk = 1;
+  { long double lim = 9.0e18L, acc = (long double)P; while (zk < z && acc * (long double)P < lim) { acc *= (long double)P; zk++; } }
   V.assign(z, vector<u64>(h));
   for (int i = 0; i < z; i++) { u64 base = powm(g, 2 * i + 1); u64 cur = 1; for (int j = 0; j < h; j++) { V[i][j] = cur; cur = mulm(cur, base); } }
   for (int w = 1; w <= wmax; w++) {
@@ -74,15 +82,14 @@ int main(int argc, char** argv) {
         u64 code = 0;
         for (int t = 0; t < a; t++) code |= (u64)pos[t] << (8 * t);
         code |= (u64)s << 56;
-        T.push_back({synd(0, pos, s), code});
+        T.push_back({keyof(pos, s, false), code});
       });
       sort(T.begin(), T.end(), [](const Ent& x, const Ent& y) { return x.key < y.key; });
     }
     long double pairs = 0;
     vector<int> apos(a);
     subsets(b, [&](const vector<int>& pos, int s) {
-      u64 key = synd(0, pos, s);
-      u64 tgt = key ? P - key : 0;
+      u64 tgt = keyof(pos, s, true);
       if (a == 0) {  // weight 1: c = +-x^j, never zero
         return;
       }
@@ -92,7 +99,7 @@ int main(int argc, char** argv) {
         bool ok = true;
         for (int t = 0; t < a && ok; t++) { apos[t] = (int)((code >> (8 * t)) & 255); for (int q : pos) if (q == apos[t]) ok = false; }
         if (!ok) continue;
-        for (int i = 1; i < z && ok; i++) if ((synd(i, apos, sa) + synd(i, pos, s)) % P) ok = false;
+        for (int i = zk; i < z && ok; i++) if ((synd(i, apos, sa) + synd(i, pos, s)) % P) ok = false;
         if (ok) pairs += 1;
       }
     });

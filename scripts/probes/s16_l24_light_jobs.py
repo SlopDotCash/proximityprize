@@ -27,8 +27,8 @@ def primes_above(n, L, k):
         m += n
     return out
 
-PLAN = {128: (9, {2: range(16, 29), 3: range(10, 20), 4: range(8, 15), 5: range(8, 13), 6: range(8, 11)}),
-        256: (8, {2: range(18, 31), 3: range(12, 21), 4: range(9, 16), 5: range(9, 13)})}
+PLAN = {128: (8, {2: range(16, 29), 3: range(10, 20), 4: range(8, 15), 5: range(8, 13), 6: range(8, 11)}),
+        256: (7, {2: range(16, 29), 3: range(11, 20), 4: range(9, 15), 5: range(9, 12)})}
 seen = set()
 for n, (wmax, zs) in PLAN.items():
     for z, Ls in zs.items():
