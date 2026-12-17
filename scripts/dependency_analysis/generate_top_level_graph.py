@@ -22,6 +22,42 @@ def _dot_escape(value: str) -> str:
     )
 
 
+def _valid_components(rest: str) -> bool:
+    """Whether every dot-separated component of ``rest`` is well formed.
+
+    A component is either a plain name (no whitespace or guillemets)
+    or one whole ``«...»`` quoted name. An empty component -- a
+    trailing dot (``ArkLib.Data.``) or a doubled dot
+    (``ArkLib.Data..Foo``) -- is not a module id at all, yet only the
+    first component was checked, so such ids were counted in a
+    category the dependency generator never emitted. The same held
+    for an unbalanced or glued guillemet in a later component
+    (``ArkLib.Data.«Foo``).
+    """
+    index = 0
+    while index < len(rest):
+        if rest[index] == "«":
+            end = rest.find("»", index + 1)
+            if end == -1 or end == index + 1:
+                return False
+            index = end + 1
+            if index < len(rest) and rest[index] != ".":
+                return False
+        else:
+            start = index
+            while index < len(rest) and rest[index] != ".":
+                if rest[index].isspace() or rest[index] in "«»":
+                    return False
+                index += 1
+            if index == start:
+                return False
+        if index < len(rest):
+            index += 1
+            if index == len(rest):
+                return False
+    return bool(rest)
+
+
 def category_of(module_id: str) -> str | None:
     """Top-level category of an ArkLib module id.
 
@@ -39,6 +75,8 @@ def category_of(module_id: str) -> str | None:
             rest = module_id[len(prefix):]
             break
     else:
+        return None
+    if not _valid_components(rest):
         return None
     if rest.startswith('«'):
         end = rest.find('»')
