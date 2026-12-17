@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The smooth 32-site plane bound reaches 1,368.**
+[An exact identity for the site degrees](plane-exact-sites.md) and
+[charges on overlaps](plane-seven-overlaps.md) exclude seven units
+of deficit. At dimension two this adds budget 1,368 to the interval
+with first MCA failure at 29 errors and first list failure at 31.
+The written proof uses exact replays of 75 surviving disjoint profiles
+and 51,238 single-site tuples, including 17 that require further charges.
+
 **2026-12-17 · Sixteenth-rate MCA safety reaches 860,170,824 errors.**
 [Regular product contact](sixteenth-product-bridge-03g.md) and
 [actual-degree sections](degree-ladder-sections-03g.md) give a first
