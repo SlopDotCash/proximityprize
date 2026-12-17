@@ -796,6 +796,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSurfaceSections
 import ArkLib.Research.ProximityGap.Frontier.McaThreeSheets
 import ArkLib.Research.ProximityGap.Frontier.McaTransverseLine
 import ArkLib.Research.ProximityGap.Frontier.McaTwoMoments
+import ArkLib.Research.ProximityGap.Frontier.McaUniquePair
 import ArkLib.Research.ProximityGap.Frontier.MixedInclusionOmissionJohnson
 import ArkLib.Research.ProximityGap.Frontier.MixedJetDescent
 import ArkLib.Research.ProximityGap.Frontier.MixedTopFitBudgetIncompatibility
