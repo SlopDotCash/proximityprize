@@ -3,6 +3,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: probe_survey_mca_bruteforce.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 # Brute-force worst-case number of bad MCA scalars for small RS codes on multiplicative subgroups.
 # Event (ABF26 Def. 4.3 / Lean mcaEvent): gamma is bad at e errors iff there is S, |S| >= n-e, with
