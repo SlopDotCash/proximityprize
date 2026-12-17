@@ -54,6 +54,9 @@ every smooth domain at length $2^{30}$ over primes from the BLS scalar
 prime to $2^{256}$ exclusive. A separate sharper singular-resultant
 bound is proved for an irreducible equation.
 
+**2026-12-17 · Gabizon ePrint 2026/2048 read in full; it moves no list floor.**
+[Body read via the Wayback PDF](../kb/gabizon-2048-body-read-2026-12-17.md) (eprint.iacr.org is Cloudflare-walled). The note's beyond-Johnson list bound holds only for agreement `α` in `(α*(ρ), √ρ)`, where `α*` is the larger root of `α²/ρ − 1 + 3(1−α)²/(4(2−ρ)) = 0`. Its best radii `1−α*` = 0.3101 / 0.5312 / 0.6809 / 0.7816 sit **below** every `SponsorRegimeBracketV3.blsListFloor` radius (0.3207 / 0.5500 / 0.7016 / 0.8009), so it moves no list lower end; the characteristic threshold `max{d(ρ), k}` is sub-`2^256` but is not the binding constraint. [C] `scripts/probes/s14_gabizon_2048_compare.py --self-test`.
+
 **2026-12-17 · Another 4,000 safe errors at rate one sixteenth.**
 [Moving the direct degree-twenty calculation through height 459](quadratic-contact-rebates.md#complete-sixteenth-rate-instance)
 and adjusting six source heights raises the written first-failure floor

@@ -83,7 +83,7 @@ difficulty of the prize is that the smooth multiplicative coset is **not** an ar
 `μ_n` carries the coset structure these methods lose on. Relevant to lane 15 (wild-padic / AG /
 function-field analogue) as the closest positive-genus analogue.
 
-### ePrint 2026/2048 — "Linear list size bounds for RS beyond the Johnson radius" (Gabizon; rev 2026-09-17) [abstract]
+### ePrint 2026/2048 — "Linear list size bounds for RS beyond the Johnson radius" (Gabizon; rev 2026-09-17) [C body read]
 From the better.codes autoresearch project: RS of rate `ρ`, length `n`, over a field of
 **sufficiently large characteristic**, has list size `≤ C·n` at fractional agreement `α < √ρ`,
 with `C, α` depending only on `ρ`. Complements the `n^c` bounds of BCPZZ26/Jeronimo26 at agreement
@@ -93,9 +93,7 @@ with `C, α` depending only on `ρ`. Complements the `n^c` bounds of BCPZZ26/Jer
 is below `2^256` at `n = 2^30` — unknown.** The agreement `α < √ρ` is only the Johnson regime
 (`1-α > 1-√ρ`), so a `C·n` list there does not by itself pass Johnson for the budget `2^128`
 (`C·2^30 ≤ 2^128` is easy, but the radius `1-√ρ` is below the current lower ends, which already
-sit beyond Johnson). It matters only if the constant `α` can be pushed toward `ρ` with an
-explicit sub-`2^256` characteristic bound; the abstract does not give one. **Flagged for a body
-read.** Would feed lanes 05/10/11.
+sit beyond Johnson). **RESOLVED 2026-12-17 by a body read** (Wayback PDF; see `gabizon-2048-body-read-2026-12-17.md`, probe `scripts/probes/s14_gabizon_2048_compare.py`): the method's best feasible agreement is `α*(ρ)` = larger root of `α²/ρ − 1 + 3(1−α)²/(4(2−ρ)) = 0` (concrete value `√ρ·(1−(1−√ρ)²/8)`). Its radii `1−α*` = 0.3101 / 0.5312 / 0.6809 / 0.7816 are **below** every blsListFloor radius (0.3207 / 0.5500 / 0.7016 / 0.8009), so it moves **no** list lower end. The characteristic threshold `p₀(ρ) = max{d(ρ), k}` is sub-`2^256` (not the binding constraint); the agreement reach simply falls short of the in-tree floors, which already use a stronger hidden-derivative interpolation. Nothing to import for lanes 05/10/11.
 
 ## 4. Unrefereed above-Johnson FRI claims (Chai–Fan) — connect to the transfer wall
 
@@ -202,7 +200,6 @@ mechanism (quadratic, not dyadic-cyclotomic), consistent with its being conditio
 ## 7. Follow-ups needing ePrint PDF access (Cloudflare-blocked here)
 1. 2026/3053 body: the `L < 2748` "any evaluation domain" list bound at `n=2^16` rate 1/4 and
    whether it is characteristic-independent and scales to `2^30`.
-2. 2026/2048 body: Gabizon's explicit characteristic threshold and `α(ρ)` — the one item that
-   could give an explicit beyond-Johnson list bound on smooth prime-field domains.
+2. ~~2026/2048 body~~ **DONE 2026-12-17** (gabizon-2048-body-read-2026-12-17.md): α*(ρ) reach gives radii below every blsListFloor; moves no list endpoint.
 3. 2026/861 body: compare Q1 (`Norm_{K_d/ℚ}(F_d(α)) ≠ 0`, `D = 83,860,066,393,667`) against the
    in-tree norm descent and transfer-wall verdict; is it the same open problem?

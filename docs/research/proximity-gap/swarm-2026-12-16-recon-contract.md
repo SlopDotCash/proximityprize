@@ -150,3 +150,13 @@ split-pencil exclusion gives `ℂ` first failure `480,946,859` modulo optimality
   in the record is the `n=64` accident count (11 / 54 of 764,544), which is small.
 - Open item of deliverable (1): the six lane-14 HDX/expander arXiv ids were not re-read; the
   sister triage stands unverified by this lane.
+
+
+## Round 2 (2026-12-17): Gabizon 2026/2048 body read
+
+Resolved the open "flagged for a body read" item. The ePrint PDF is Cloudflare-walled from the Mac and the box, but the **Wayback Machine** has a 200 snapshot of the raw PDF (`web.archive.org/web/20260919192511/https://eprint.iacr.org/2026/2048.pdf`, 448 KB) — a non-Cloudflare route that worked. Digest: [gabizon-2048-body-read-2026-12-17.md](../../kb/gabizon-2048-body-read-2026-12-17.md); probe `scripts/probes/s14_gabizon_2048_compare.py` [C].
+
+- **Agreement constant** `α(ρ)`: the method (Lemma 4.5) needs `g(α) = α²/ρ − 1 + 3(1−α)²/(4(2−ρ)) > 0`, feasible band `(α*(ρ), √ρ)` with `α*` the larger root; concrete value `√ρ·(1−(1−√ρ)²/8)`. Always `ρ < α < √ρ` (a bit beyond Johnson, never to capacity).
+- **Characteristic threshold** `p₀(ρ) = max{d(ρ), k}`, `d = deg_{Y,Z}(Q)` a constant in `ρ` only. Sub-`2^256` in the sponsor regime (dominated by `k`), so NOT binding.
+- **List constant** `C = 2ρ d (d + (1−ρ)/(α−ρ))`, bound `C·n`.
+- **Comparison vs blsListFloor** (radii 0.3207 / 0.5500 / 0.7016 / 0.8009): Gabizon best radii `1−α*` = 0.3101 / 0.5312 / 0.6809 / 0.7816 — **below every floor at all four rates**. Moves no list lower end. So NO conditional Lean theorem imported (the brief's condition "if it beats them" is not met). This matches the campaign note that the in-tree lower ends are limited by (a stronger, site-adapted, multi-derivative) hidden-derivative interpolation; this single-first-derivative note is strictly inside them.
