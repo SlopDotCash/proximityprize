@@ -1106,6 +1106,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSparseLowLift
 import ArkLib.Research.ProximityGap.Frontier.McaSupportRigidity
 import ArkLib.Research.ProximityGap.Frontier.McaSurfaceRows
 import ArkLib.Research.ProximityGap.Frontier.McaTangentRank
+import ArkLib.Research.ProximityGap.Frontier.McaTaylorReservation
 import ArkLib.Research.ProximityGap.Frontier.McaTaylorRestoration
 import ArkLib.Research.ProximityGap.Frontier.McaTaylorWeight
 import ArkLib.Research.ProximityGap.Frontier.McaThirdBudget

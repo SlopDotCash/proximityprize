@@ -101,6 +101,13 @@ and [budget implication](../../../ArkLib/Research/ProximityGap/Frontier/McaParti
 The [exact replay](../../../scripts/probes/probe_mca_partial_restoration.py)
 covers 2,279 allocations. The global geometric argument remains written.
 
+[Reserving the terminal index](mca-taylor-reservation.md) is an
+independent refinement of full Taylor restoration. It reduces the
+weight cutoff before interpolation and charges each terminal index once.
+The [Lean certificate](../../../ArkLib/Research/ProximityGap/Frontier/McaTaylorReservation.lean)
+checks the dimension inequalities, the two terminal slots and the
+tolerance implication. Partial restoration gives the stronger endpoint.
+
 At half rate [varying the scalar together with the four jets](mca-full-variations.md)
 adds 212,631 safe errors. A derivative restores all but one order per
 division even at singular points. The resulting multiplicity reduces
