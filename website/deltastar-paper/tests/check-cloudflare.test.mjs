@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 const script = fileURLToPath(new URL('../scripts/check-cloudflare.mjs', import.meta.url));
 
-function run(env) {
-  return spawnSync(process.execPath, [script], {
+function run(env, args = []) {
+  return spawnSync(process.execPath, [script, ...args], {
     encoding: 'utf8',
     env: { ...process.env, ...env },
   });
@@ -37,4 +37,10 @@ test('whitespace-only values count as missing, not as credentials', () => {
   });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID/);
+});
+
+test('unexpected arguments are refused before any account check', () => {
+  const result = run({ CLOUDFLARE_API_TOKEN: '', CLOUDFLARE_ACCOUNT_ID: '' }, ['--strict']);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Usage: check-cloudflare\.mjs/);
 });
