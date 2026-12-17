@@ -3,8 +3,9 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
-
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
 def poly_mul(a, b):
     res = [0] * (len(a) + len(b) - 1)
     for i, x in enumerate(a):
