@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Sharp width-two loss on a scalar alphabet.**
+The [conic code](conic-generator.md) attains scalar error $q/(q+1)$
+and interleaved error one under a uniform generator with $q+1$ seeds.
+For characteristic at least five, Lean proves this for every field of
+order at least 23 and proves the construction fails at order 17.
+A written proof and a check of every one-tag plane extend the result
+to order 19. This resolves the field-order cutoff for this construction.
+The prize concerns Reed–Solomon codes with a different generator.
+
 **2026-12-17 · Another 25,000 safe MCA errors at rate one eighth.**
 [Retaining the joint exponent](retained-cascade.md) through the
 terminal recurrence and using factor-dependent interpolation gives

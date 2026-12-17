@@ -1,6 +1,6 @@
 # A sharp large-seed loss over a scalar alphabet
 
-For a field $F$ of odd order $q\ge 37$ and characteristic at least five,
+For a field $F$ of order $q\ge 19$ and characteristic at least five,
 there is an ordinary scalar linear code $C\le F^{3(q+1)}$ at radius
 three errors and a uniform two-input generator $G$ with exactly $q+1$
 seeds such that
@@ -9,6 +9,11 @@ $$
 \varepsilon_G(C)=\frac{q}{q+1},\qquad
 \varepsilon_G(C^{\bowtie 2})=1.
 $$
+
+The [Lean theorem](#the-scalar-theorem-in-lean) covers $q\ge23$.
+The [order-19 case](#the-last-field-order-by-a-finite-calculation) uses a
+written argument and exact enumeration. At order 17 the same scalar
+construction has error one. The elementary proof below starts at order 37.
 
 This attains the width-two factor $(q^2-1)/(q^2-q)$ of
 [Jo, Theorem 4.2](https://eprint.iacr.org/2026/891) and shows why the
@@ -194,3 +199,114 @@ including supports that omit no sites and pairs of rank below two.
 The scalar alphabet above adds private tags to the syndrome and permits
 three erased coordinates. Its extra mixed-support argument is separate
 from these module-alphabet proofs.
+
+## The scalar theorem in Lean
+
+For **every** finite field of characteristic at least five and order
+$q\ge 23$, the
+[scalar theorem](../../../ArkLib/Research/ProximityGap/Frontier/ScalarConicSharpTwentyThree.lean)
+proves the two asserted errors using `CoreDefinitions.mcaError`.
+Its name is `ScalarConic.Sharp23.canonical_scalar_sharpness_of_char_ge_five`.
+The field is the alphabet, the length is $3(q+1)$, the error fraction
+is $1/(q+1)$ and the sampler is uniform on the projective line.
+The theorem takes a supremum over **all** input pairs. The same module
+proves literal equality in the width-two factor. The
+[event equivalence](../../../ArkLib/Research/ProximityGap/Frontier/ScalarConicEvent.lean)
+keeps the nonjoint condition on the very support used by the projected row.
+
+Here is how the proof sharpens the earlier elementary estimate.
+
+| Active tags | Upper bound on bad seeds | Reason |
+|---:|---:|---|
+| 0 | $q$ | [Two distinct factors](../../../ArkLib/Research/ProximityGap/Frontier/ScalarConicZeroTag.lean) reduce to quadratic incidence. |
+| 1 | 23 | [One nonjoint full block](../../../ArkLib/Research/ProximityGap/Frontier/ScalarConicOneTagSharp.lean), three sets of at most seven sides, one tag zero. |
+| 2 | 16 | [Two enlarged covering spaces](../../../ArkLib/Research/ProximityGap/Frontier/ScalarConicTwoTagPlanes.lean) leave fourteen candidates and two tag zeros. |
+| 3 | 21 | [Nine slices](../../../ArkLib/Research/ProximityGap/Frontier/ScalarConicThreeTagsSharp.lean) each contain at most two eligible columns, plus three tag zeros. |
+| $\ge4$ | 4 | [Count zeros of the tag functionals](../../../ArkLib/Research/ProximityGap/Frontier/ScalarConicCounting.lean). |
+
+For one tag, the [seven-side estimate](../../../ArkLib/Research/ProximityGap/Frontier/ScalarConicSides.lean)
+uses the same plane equation as above. If $t\ne0$ at most one infinity
+side contributes, in addition to the six finite ones. If $t=0$ the
+finite equations are linear or nonzero constants. If the whole input
+plane lies in the full active block space, discard the joint full support
+and nine same-block mixed labels. This gives at most twenty bad seeds.
+
+For two tags, a two-column witness can be extended to a nonjoint
+three-column witness. The two candidate extensions intersect in the
+original span because the three columns of a block together with a
+single foreign column are independent. For each choice of the doubled
+block at least one foreign singleton gives a nonjoint four-column space
+containing three of the eighteen possible three-column spaces. Counting
+this space once saves two candidates per doubled block. These larger
+spaces are used solely for the upper bound.
+
+The [order-seventeen proof](../../../ArkLib/Research/ProximityGap/Frontier/ScalarConicBoundarySeventeen.lean)
+shows that the same scalar code has **error one** over $\mathbb F_{17}$.
+Take syndromes $(e_9,(0,13,11))$ and $(0,(1,10,0))$. For each of the
+eighteen seeds a sparse solution and a separating linear functional
+certify both membership and nonjointness. Lean checks all certificates
+and proves `ScalarConic.canonical_scalar_error_f17` on the operational API.
+
+## The last field order by a finite calculation
+
+Under the same characteristic restriction the only field order between
+17 and 23 is 19. The following written argument with exact enumeration
+extends the scalar result to $q\ge19$. The end-to-end Lean proof above
+starts at 23.
+
+For three active tags, assume the input syndromes span a plane $U$.
+A rank-one pair has at most one bad seed and a zero pair has none.
+If the tag map on $U$ has rank one, the three exceptional tag zeros
+coincide. The eighteen-support bound therefore gives at most nineteen
+bad seeds. If the tag map has rank two, use independent tags $a,b$.
+Write the third tag as $ca+db$ and the quadratic as $aP+bQ$. Fixing
+a vertex $v_3$ in the third block, a nonexceptional seed requires
+
+$$
+a(P-cv_3-v_1)+b(Q-dv_3-v_2)=0.
+$$
+
+Both residuals must be nonzero, since either one vanishing forces both
+to vanish and the support would be joint. In the two translated
+triangles no direction contains all three vertices. Matching **nonzero**
+proportional vectors thus gives a disjoint union of complete bipartite
+graphs with parts of size at most two on each side. The
+[three-by-three grid lemma](../../../ArkLib/Research/ProximityGap/Frontier/ScalarConicNonzeroGrid.lean)
+bounds the edge count by $2\cdot2+1=5$. The three choices of $v_3$ and
+three exceptional zeros give at most eighteen bad seeds. This proves
+the required nineteen in both cases.
+
+Only the one-tag case needs enumeration. Its plane has a unique basis
+$(e_i,P),(0,Q)$ after normalizing the first nonzero entry of $Q$ to
+one and the corresponding entry of $P$ to zero. A change of basis
+permutes the projective seeds and preserves nonjointness. This leaves
+$20\cdot19^2(19^2+19+1)=2,750,820$ planes, including the infinity block.
+At a finite seed the quadratic point $P+sQ$ must meet one of
+
+* the full factor plane $W_i$ when it does not contain the entire line,
+* an edge line in the active triangle, or
+* a line through an active vertex parallel to a side of a different block.
+
+Delete zero coefficients to see exhaustion. A singleton is covered by
+one of its two incident edges whose direction differs from $Q$. In the
+mixed case the two foreign coefficients must sum to zero. In either
+line test, discard directions proportional to $Q$ because the resulting
+support would be joint whenever the two lines meet. At infinity test
+$Q\in W_j$ for any $j\ne i$, or $Q\in W_i$ and $P\notin W_i$.
+A side explanation at infinity lies in two distinct factor planes.
+
+The [plane census](../../../scripts/probes/probe_scalar_conic_planes.py)
+intersects lines in the quotient by $Q$. The point control expands
+each permitted line into its points, records the possible directions,
+and compares the entire set of bad seeds for each plane. The maximum
+at order 19 is **18** out of 20. Together with the other tag bounds and
+the original lower witnesses this gives scalar error $19/20$ and
+width-two error one. Thus 19 is the least admissible order from which
+this construction works uniformly.
+
+```sh
+python3 -B scripts/probes/probe_scalar_conic_planes.py --primes 19 --point-control
+scripts/lake-locked.sh build ArkLib.Research.ProximityGap.Frontier.ScalarConicSharpTwentyThree \
+  ArkLib.Research.ProximityGap.Frontier.ScalarConicBoundarySeventeen \
+  ArkLib.Research.ProximityGap.Frontier.ScalarConicNonzeroGrid
+```
