@@ -646,6 +646,7 @@ import ArkLib.Research.ProximityGap.Frontier.FiveEighthThreeHeadCover
 import ArkLib.Research.ProximityGap.Frontier.FiveEighthsPlateauThreshold
 import ArkLib.Research.ProximityGap.Frontier.FiveHeadFiberRigidity
 import ArkLib.Research.ProximityGap.Frontier.FiveHeadTrianglePacking
+import ArkLib.Research.ProximityGap.Frontier.FiveSiteOmissions
 import ArkLib.Research.ProximityGap.Frontier.FixedHasseBasis
 import ArkLib.Research.ProximityGap.Frontier.FixedHasseDeterminant
 import ArkLib.Research.ProximityGap.Frontier.FixedHassePolarCap
