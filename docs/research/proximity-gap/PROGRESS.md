@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Non-affine derivative weights.** The [joint resultant](joint-jet-resultant-degree.md)
+retains the derivative index under elimination. [Shared derivative strata](stratified-polar-incidence.md)
+bound the cost of proper sections. The [scalar list theorem](sparse-weight-strata.md)
+allows non-affine weights. At total degree 600 and positive-slot cap 200,
+weights (1,6,6,6) fit the BLS list budget where every affine cap-based
+price exceeds it. The same support needs 749,819,194 agreements for
+interpolation, so this comparison gives no new production cutoff.
+
 **2026-12-17 · The smooth 32-site plane bound reaches 1,368.**
 [An exact identity for the site degrees](plane-exact-sites.md) and
 [charges on overlaps](plane-seven-overlaps.md) exclude seven units
