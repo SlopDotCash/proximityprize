@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Lean proves 531,864,000 safe quarter-rate MCA errors on the second prime.**
+[Conditioning on up to nine heads](received-line-nine-head-quarter.md)
+adds **23,708** safe errors at every positive width. The worst charge is
+2,147,411,795, leaving 71,853 of the allowed 2,147,483,648 scalars unused.
+The smooth first-failure bracket is **[531,864,001, 553,648,129]**.
+The stronger written lower endpoint is still 4,166,000 errors higher.
+
 **2026-12-17 · The list proof allows a decreasing derivative-index cap.**
 [Layered interpolation](graded-list-layers.md) preserves the affine
 grade through the supported kernel. Lean proves the general all-width

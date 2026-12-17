@@ -1,5 +1,8 @@
 # One shared companion degree raises the P2 quarter floor
 
+[Separating the conditioning cases through nine heads](received-line-nine-head-quarter.md)
+raises the verified safety endpoint by another 23,708 errors.
+
 Lean proves MCA safety through **531,840,292 errors**, at tolerance
 `2^-128`, on every injective length-`2^30` grid of dimension `2^28`, at
 every positive interleaving width. The field cardinality must be at least
