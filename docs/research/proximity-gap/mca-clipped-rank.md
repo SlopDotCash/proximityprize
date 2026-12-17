@@ -242,13 +242,31 @@ G. Truncate all vectors accordingly. Use the
 
 The open bound for C is $(k+4)^3 W(b)\cdot[C]$. The projection
 calculation still applies to a threefold that is not a complete
-intersection. For each triple of extra exponents the residual
-base system restricts to C with leading dimension its cubic
-intersection divided by six, by the Hilbert polynomial. Summing
-over the projected body gives the same mixed coefficient. Use ample
-approximations for boundary classes. Equivalently, first subdivide
-the projected body into small boxes and bound each restriction
-by a common ample enlargement on that box, then take Riemann limits.
+intersection. Here it is important to have
+equality of leading terms before extracting a mixed coefficient.
+Give the graph segment, the two triangles and the terminal body
+arbitrary positive rational multipliers. In the ample model of
+their sum take the closure of the cylinder $C\times\mathbb A^3$.
+In large divisible degree d, restriction of sections onto that
+closure is surjective by Serre vanishing. The leading coefficient
+of its Hilbert polynomial is the sixth intersection divided by $6!$.
+
+Restrictions split as a direct sum over triples of extra exponents
+because the extra variables are free. Over each such triple the
+remaining base caps are the summed caps minus the linear costs
+of that triple, independent of decomposition. Perturb by a small
+ample base direction if necessary. The caps then vary in a compact
+subset of the interior of the chamber. Subdivide the projection
+into small rational boxes. On each box bound the base systems
+from below and above by fixed rational ample caps approaching
+one another with the mesh. Along common divisible degrees each
+bound has leading dimension $d^3$ times its cubic intersection
+on C divided by six, again by restriction and the Hilbert polynomial.
+First take d to infinity, then the mesh to zero. The boundary has
+measure zero. Both sums converge to the integral of the same
+base cubic divided by six. Remove the perturbation by continuity.
+This proves an identity for all positive rational multipliers,
+so the mixed coefficient is exactly the projected one.
 
 Use the chain of G, keeping the short tests for **all F**. Off the
 two boundaries each active order is fixed. The marked witness's

@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Contact after removing repeated factors.**
+[An ordinary initial term](mca-nested-discriminants.md#4-contact-using-whole-newton-edges)
+gives the full contact estimate at each cut. If it disappears in
+the removed product, each retained copy pays a horizontal unit or
+an extra unit of degree. Lean checks this argument, the marked
+order sum and the combination of root counts across groups. The
+coefficient recovery inequality remains an input. The
+[projected graph proof](mca-clipped-rank.md#4-from-degrees-to-a-rank-bound)
+now gives both bounds in the volume calculation before extracting
+the mixed coefficient. These changes leave the threshold unchanged.
+
 **2026-12-17 · A single local order for two parts of the half-rate proof.**
 Lean now constructs the valuations in the
 [discriminant bound and Newton cuts](mca-nested-discriminants.md#6-exact-replay-and-formal-coverage).

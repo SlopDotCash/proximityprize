@@ -1078,6 +1078,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaColonIdeal
 import ArkLib.Research.ProximityGap.Frontier.McaColumnShortening
 import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
 import ArkLib.Research.ProximityGap.Frontier.McaConstantCover
+import ArkLib.Research.ProximityGap.Frontier.McaContactCut
 import ArkLib.Research.ProximityGap.Frontier.McaDelayedSection
 import ArkLib.Research.ProximityGap.Frontier.McaDerivativeProducts
 import ArkLib.Research.ProximityGap.Frontier.McaDivisionDescent
@@ -1113,6 +1114,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaMovingPrimary
 import ArkLib.Research.ProximityGap.Frontier.McaNestedDiscriminants
 import ArkLib.Research.ProximityGap.Frontier.McaNewtonCuts
 import ArkLib.Research.ProximityGap.Frontier.McaPacketProjection
+import ArkLib.Research.ProximityGap.Frontier.McaPacketUnion
 import ArkLib.Research.ProximityGap.Frontier.McaPairedRemoval
 import ArkLib.Research.ProximityGap.Frontier.McaPairedRemovalPrice
 import ArkLib.Research.ProximityGap.Frontier.McaPartialBudget
@@ -1137,6 +1139,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaQuotientBudget
 import ArkLib.Research.ProximityGap.Frontier.McaQuotientChoice
 import ArkLib.Research.ProximityGap.Frontier.McaRankBands
+import ArkLib.Research.ProximityGap.Frontier.McaRemovedFace
 import ArkLib.Research.ProximityGap.Frontier.McaReservedDegree
 import ArkLib.Research.ProximityGap.Frontier.McaResidualQuotient
 import ArkLib.Research.ProximityGap.Frontier.McaRetainedDenominator
