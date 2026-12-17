@@ -9,6 +9,23 @@ operational rank search. Two exact calculations recover 29 labels for
 the sixteen-site cubic example. Both methods still have exponential
 cost at the production parameters.
 
+**2026-12-17 · Half-rate MCA safety through 344,781,824 errors.**
+The [full Taylor variation](mca-full-variations.md) increases the
+written first-failure floor by **212,631** for every injective grid
+of length $2^{30}$, positive width and prime at least the BLS scalar
+prime. The [verifier](../../../scripts/probes/probe_mca_full_variations.py)
+tests 12 auxiliary orders, 41,820 signed comparisons and 1,269
+allocations. Lean proves restoration at arbitrary points and checks
+the budget given the rank and geometric inputs.
+
+**2026-12-17 · The weighted list proof now prices the actual support.**
+[One affine grade](affine-grade-taylor.md) bounds all terms, including
+when the largest total degree and the largest derivative index occur
+in different terms. The Lean proof covers regular solutions, singular
+solutions and supported interpolation certificates. A checked small
+example drops the regular cost per cut from 21 to 9. The production
+profiles require a separate rank and source calculation.
+
 **2026-12-17 · Three dimension-two intervals proved in Lean.**
 At length 32 the [full five-agreement argument](affine-pencil-kernel.md)
 extends the smooth 28-error first MCA failure to budgets **672–1,127**.

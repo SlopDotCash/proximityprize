@@ -87,10 +87,19 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 344,569,194 | 520,093,677 | 520,093,638 |
+| 1/2 | 344,781,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,148,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,799,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
+
+At half rate [varying the scalar together with the four jets](mca-full-variations.md)
+adds 212,631 safe errors. A derivative restores all but one order per
+division even at singular points. The resulting multiplicity reduces
+the cost of a proper intersection. The [replay](../../../scripts/probes/probe_mca_full_variations.py)
+checks 41,820 local comparisons and 1,269 allocations.
+Lean checks the [restoration lemma](../../../ArkLib/Research/ProximityGap/Frontier/McaTaylorRestoration.lean)
+and [numerical implications](../../../ArkLib/Research/ProximityGap/Frontier/McaFullVariationBudget.lean).
+The reduction from MCA to these inputs remains written.
 
 At half rate [using the whole primary interpolation space](mca-moving-primary.md)
 adds 20,308 safe errors. Small evaluation rank allows a common divisor
