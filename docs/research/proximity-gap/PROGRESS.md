@@ -9,6 +9,14 @@ and [polar rank maximum](mca-polar-orders.md#4-rank-remaining-after-the-fixed-or
 also passed. The written first-failure floor remains **345,851,825**.
 The geometric and signed determinant steps still need formal proofs.
 
+**2026-12-17 · Two weights isolate a squared quartic.**
+[Grouping by exact multiplicity](quarter-multiplicity-groups.md)
+forces a linear factor with many incidences in the degree-eight test.
+At degree nine the only exception has a line times a squared quartic.
+A first horizontal derivative excludes it. Lean checks all 67 and 97
+shapes and reduces the aggregate problem to this exception from the
+stated price bounds. The geometric estimates are written.
+
 **2026-12-17 · What a common receiver forces on blocks of agreements.**
 [Three-message constraints](geometric-block-compatibility.md) and
 [geometric rank counts](geometric-block-list-cap.md) give a sharp cap
