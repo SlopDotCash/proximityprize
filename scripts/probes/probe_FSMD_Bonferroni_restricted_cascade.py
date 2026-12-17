@@ -23,8 +23,9 @@ All integers, no floats in the verdict path. Deterministic.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
-
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled")
 N = 2**30            # 1073741824
 K = 2**28            # 268435456
 T = 592794966
