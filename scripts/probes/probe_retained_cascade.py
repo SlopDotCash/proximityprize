@@ -3,7 +3,7 @@
 
 Standard library only. No input data, network, assertions, floating point or
 imports from other probes in the original three profiles. The joint,
-offcore and weighted profiles check the exact rational tables in eighth_contact_sections. Lattice engine adapted from in-tree brion_bands.py
+offcore, weighted and dual profiles check the exact rational tables in eighth_contact_sections. Lattice engine adapted from in-tree brion_bands.py
 and probe_mca_capped_rank.py; combined-cap ranks from
 probe_mca_quarter_mixed.py. New pricing and full accounting below.
 Default certificate is specified in main below.
@@ -1283,6 +1283,7 @@ MARKINGS = {
     "joint": 321942000,
     "offcore": 321908206,
     "weighted": 321904953,
+    "dual": 321890000,
 }
 B = BUDGET
 ENTRIES = ((3500, 160, 64), (1170, 57, 16), (560, 32, 10))
@@ -1365,7 +1366,7 @@ def prefix(s):
         v = tuple(F(4 * k**3 * mixed5((h, d, w), e, u), 4320) for e in UNITS)
         require(min(v) > 0, "negative partial summation price")
         if (
-            PROFILE in ("projected", "joint", "offcore", "weighted")
+            PROFILE in ("projected", "joint", "offcore", "weighted", "dual")
             and entry == ENTRIES[0]
         ):
             contracted = (g[0] + s[0] % 20, g[1], g[2])
@@ -1433,8 +1434,8 @@ def eliminated_population(a, b, weight, m):
 
 
 def uniform_profiles():
-    joint = PROFILE in ("joint", "offcore", "weighted")
-    offcore = PROFILE in ("offcore", "weighted")
+    joint = PROFILE in ("joint", "offcore", "weighted", "dual")
+    offcore = PROFILE in ("offcore", "weighted", "dual")
     return [
         ("Primary", PRIMARY_M, 64, ENTRIES[0][0], 16, 32, []),
         ("EarlyH", 121, 119, 4900, 29, 60, [(1171, 1, 3, 4)]),
@@ -1461,7 +1462,7 @@ def uniform_profiles():
             "TallLinear",
             12000,
             11490,
-            50000000 if joint else 40000000,
+            65000000 if PROFILE == "dual" else 50000000 if joint else 40000000,
             2959,
             6000,
             [
@@ -1483,7 +1484,7 @@ def uniform_profiles():
             "Short",
             6000,
             6060,
-            112000,
+            113000 if PROFILE == "dual" else 112000,
             1515,
             3143,
             [
@@ -1542,7 +1543,7 @@ def signed_profiles():
     rows["E3x"] = (
         *r[:4],
         13,
-        14 if PROFILE in ("joint", "offcore", "weighted") else 13,
+        14 if PROFILE in ("joint", "offcore", "weighted", "dual") else 13,
         13 * D,
         TALL_START,
         *r[8:12],
@@ -1557,7 +1558,7 @@ def signed_profiles():
     caps = {}
     if PROFILE != "retained":
         selected["E5"] = 3
-    if PROFILE in ("projected", "joint", "offcore", "weighted"):
+    if PROFILE in ("projected", "joint", "offcore", "weighted", "dual"):
         for name in ("E2b", "E2c"):
             row = rows[name]
             rows[name] = (*row[:7], 1448000000, *row[8:])
@@ -1571,7 +1572,7 @@ def signed_profiles():
         "E6": (400000, 341669, 88270, 963350, 40000000000, 170110, 16440),
         "E5": (400000, 437908, 111653, 953295, 40000000000, 218954, 17469),
     }
-    if PROFILE not in ("projected", "joint", "offcore", "weighted"):
+    if PROFILE not in ("projected", "joint", "offcore", "weighted", "dual"):
         optimized["E3"] = (
             1000000,
             912499,
@@ -1627,16 +1628,16 @@ def signed_profiles():
         1776,
         4,
     )
-    if PROFILE in ("joint", "offcore", "weighted"):
+    if PROFILE in ("joint", "offcore", "weighted", "dual"):
         e5 = rows["E5"]
         rows["E5"] = (*e5[:5], 18, e5[6], 19 * D, *e5[8:])
-    if PROFILE in ("offcore", "weighted"):
+    if PROFILE in ("offcore", "weighted", "dual"):
         for name in ("J7", "K7"):
             row = rows[name]
             rows[name] = (*row[:7], 8 * D, *row[8:])
         # Split E1 on its weighted grade and use the E4b source for E4a.
         er, lr = rows["E1"], rows["E2c"]
-        split = 43 * D // 4 if PROFILE == "weighted" else 21 * D // 2
+        split = 43 * D // 4 if PROFILE in ("weighted", "dual") else 21 * D // 2
         rows["E1low"] = (*er[:7], split, *lr[8:])
         caps["E1low"] = lr[9] // 2
         selected["E1low"] = 3
@@ -1647,7 +1648,7 @@ def signed_profiles():
         qr = rows["Q2"]
         rows["Q2high"] = (*qr[:4], 11, 12, 11 * D, *qr[7:13], 1720, qr[14])
         rows["Q2"] = (*qr[:5], 10, *qr[6:])
-    if PROFILE == "weighted":
+    if PROFILE in ("weighted", "dual"):
         # Changing V only for degree twelve preserves the original
         # degree-eleven contact schedule and all of its charges.
         er = rows["E3"]
@@ -1655,6 +1656,9 @@ def signed_profiles():
         rows["E3twelve"] = (*er[:4], 12, 12, 12 * D, *er[7:11], 2342681, *er[12:])
         caps["E3twelve"] = caps["E3"]
         selected["E3twelve"] = 3
+    if PROFILE == "dual":
+        er = rows["E1"]
+        rows["E1"] = (*er[:-2], 16705, er[-1])
     result = []
     for name, row in rows.items():
         if name == "E6":
@@ -1809,6 +1813,9 @@ def check_signed(name, row, z, U, certificates=None):
     if replaced:
         for dd in replaced:
             require(certificates[name, dd][1] == fee, ("coefficient tariff", name, dd))
+        # A fixed factor has one actual jet degree. In the two-root
+        # alternative, pay for the family on C in addition to the proper cut.
+        fee += max(certificates[name, dd][2] for dd in replaced)
         print(
             "pointwise test failed, aggregate/section certificate used",
             name,
@@ -1981,7 +1988,8 @@ def failed_narrow_control():
 def sharpness_controls():
     """Exact dominance and attainability in the projected three-round ledger."""
     require(
-        PROFILE in ("projected", "offcore", "weighted") and A == MARKINGS[PROFILE],
+        PROFILE in ("projected", "offcore", "weighted", "dual")
+        and A == MARKINGS[PROFILE],
         "fixed price profile",
     )
     largest = [F(0)] * 3
@@ -2022,15 +2030,17 @@ def main():
     mode.add_argument(
         "--only", choices=["uniform", "signed", "controls", "sharpness", "coefficients"]
     )
-    mode.add_argument("--row", choices=[name for name, *_ in signed_profiles()])
+    mode.add_argument("--row", help="check a signed row of the selected profile")
     parser.add_argument("--agreements", type=int)
     parser.add_argument("--profile", choices=tuple(MARKINGS), default="projected")
     args = parser.parse_args()
     global A, PROFILE, AUX, AUXILIARIES, TALL_START, ENTRIES, PRIMARY_M
     PROFILE = args.profile
-    PRIMARY_M = 66 if PROFILE in ("offcore", "weighted") else 67
+    PRIMARY_M = 66 if PROFILE in ("offcore", "weighted", "dual") else 67
     ENTRIES = (
-        (3619, 158, 64)
+        (3678, 158, 64)
+        if PROFILE == "dual"
+        else (3619, 158, 64)
         if PROFILE == "weighted"
         else (3607, 158, 64)
         if PROFILE == "offcore"
@@ -2045,7 +2055,7 @@ def main():
     A = MARKINGS[PROFILE] if args.agreements is None else args.agreements
     require(k < A <= n, "agreement range")
     certificates = None
-    if PROFILE in ("joint", "offcore", "weighted"):
+    if PROFILE in ("joint", "offcore", "weighted", "dual"):
         if __package__:
             from . import eighth_contact_sections as sections
         else:
@@ -2057,7 +2067,7 @@ def main():
             (341000, 5277, 2112),
         )
         TALL_START = 15 * D
-        if PROFILE in ("offcore", "weighted"):
+        if PROFILE in ("offcore", "weighted", "dual"):
             AUX = AUXILIARIES = (
                 (5338, 290, 119),
                 (42750, 2878, 1200),
@@ -2069,6 +2079,12 @@ def main():
                 (42750, 2878, 1200),
                 (381647, 5276, 2112),
             )
+        if PROFILE == "dual":
+            AUX = AUXILIARIES = (
+                (5420, 290, 119),
+                (42750, 2877, 1200),
+                (402485, 5276, 2112),
+            )
         certificates = sections.verify(
             A,
             signed_profiles(),
@@ -2078,14 +2094,15 @@ def main():
             mixed,
             combined_mixed,
             direct_limit,
-            offcore=PROFILE in ("offcore", "weighted"),
+            offcore=PROFILE in ("offcore", "weighted", "dual"),
             weighted=PROFILE == "weighted",
+            dual=PROFILE == "dual",
             prime=P,
         )
     if args.only == "coefficients":
         require(
             certificates is not None,
-            "select --profile joint, offcore or weighted for coefficient checks",
+            "select --profile joint, offcore, weighted or dual for coefficient checks",
         )
         return
     require(BUDGET == 154095187621958656428822154526901524485, "BLS budget")
@@ -2133,7 +2150,14 @@ def main():
         fees.append(f)
     counts, peak = check_coverage(caps, rows, fees)
     require(sum(counts) == 183828, "shape census")
-    if PROFILE == "weighted" and A == MARKINGS["weighted"]:
+    if PROFILE == "dual" and A == MARKINGS["dual"]:
+        require((uc, count) == (16, 18040), ("dual comparison census", uc, count))
+        require(counts == [98841, 84987], "dual shape census")
+        require(
+            peak == (154092244649414417691014885355319220003, "direct 75 10 7 2 4"),
+            "dual maximum bill",
+        )
+    elif PROFILE == "weighted" and A == MARKINGS["weighted"]:
         require((uc, count) == (16, 18040), ("weighted comparison census", uc, count))
         require(counts == [98877, 84951], "weighted shape census")
         require(
@@ -2181,7 +2205,7 @@ def main():
         "uniform cuts",
         uc,
         "signed or coefficient cases"
-        if PROFILE in ("joint", "offcore", "weighted")
+        if PROFILE in ("joint", "offcore", "weighted", "dual")
         else "signed comparisons",
         count,
         flush=True,

@@ -89,7 +89,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 |---|---:|---:|---:|
 | 1/2 | 345,621,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,168,623 | 792,723,457 | 792,723,456 |
-| 1/8 | 751,836,872 | 926,941,185 | 926,941,185 |
+| 1/8 | 751,851,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,153,505 | 1,000,341,505 | 1,000,341,505 |
 
 At half rate [sharing one moving intersection](mca-clipped-rank.md)
@@ -146,6 +146,12 @@ outside the grid. Large rank gives a lower bound on the moving part
 of an intersection. Lean checks the [rank alternative](../../../ArkLib/Research/ProximityGap/Frontier/McaColumnShortening.lean)
 and [numerical estimates](../../../ArkLib/Research/ProximityGap/Frontier/McaMovingPrimary.lean).
 The geometric proof and its use for MCA remain written.
+
+At rate $1/8$, [combining two root counts](dual-contact-eighth.md)
+and charging each missing vertical order on a fifth-power coefficient
+add **14,953** safe errors. Lean checks the summation and the
+fifth-power contradiction. The complete argument includes written
+geometry and a replay of all 183,828 shapes.
 
 At rate $1/8$, [weighting low-contact sites](weighted-contact-eighth.md)
 adds another **3,253** safe errors. Each witness must hit enough of those

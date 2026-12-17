@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Eighth-rate MCA safety reaches 751,851,824 errors.**
+[Combining two marked root budgets](two-root-budget.md) handles the
+last ordinary coefficient. [Counting missing vertical orders](dual-contact-eighth.md)
+improves the fifth-power case and the complete first-failure lower bound
+by **14,953** to **751,851,825** on any injective length-$2^{30}$ grid,
+at every positive width, over every prime at least the BLS scalar prime
+at 128-bit tolerance. Both Python modes pass all 183,828 shapes.
+Lean verifies eleven supporting theorems. The full bound uses written
+geometric arguments and the exact threshold is open.
+
 **2026-12-17 · Contact gives a common Sylvester determinant.**
 [Lean](../../../ArkLib/Research/ProximityGap/Frontier/QuarterSylvesterOrders.lean)
 checks three normalized Taylor cancellations, the additional horizontal

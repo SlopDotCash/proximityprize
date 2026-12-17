@@ -584,6 +584,7 @@ import ArkLib.Research.ProximityGap.Frontier.EighthContactTail
 import ArkLib.Research.ProximityGap.Frontier.EighthCoreMultiplicityWindow
 import ArkLib.Research.ProximityGap.Frontier.EighthDihedralHeadDirections
 import ArkLib.Research.ProximityGap.Frontier.EighthDirectionImageFloors
+import ArkLib.Research.ProximityGap.Frontier.EighthDualContact
 import ArkLib.Research.ProximityGap.Frontier.EighthDyadicHeadDirections
 import ArkLib.Research.ProximityGap.Frontier.EighthFiveRichSafety
 import ArkLib.Research.ProximityGap.Frontier.EighthFourPlusOne
