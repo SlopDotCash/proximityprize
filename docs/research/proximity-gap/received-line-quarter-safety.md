@@ -153,8 +153,8 @@ degree and individual factor defect caps. No extra cutoff is claimed from
 this additional theorem alone.
 
 A [cofactor estimate](received-line-witness-order.md) can exploit a section
-outside the complementary factor. Establishing that such a section exists
-where needed remains open.
+outside the complementary factor. The [selection proof](received-line-cofactor-quarter.md)
+now constructs this section and raises the Lean safety endpoint to **531,621,873**.
 
 ## Reproduction
 

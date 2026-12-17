@@ -390,6 +390,7 @@ import ArkLib.Research.ProximityGap.Frontier.CubicSectionDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.CubicSelection
 import ArkLib.Research.ProximityGap.Frontier.CubicSheetExcess
 import ArkLib.Research.ProximityGap.Frontier.CubicSpikeBudgetBoundary
+import ArkLib.Research.ProximityGap.Frontier.CubicSupportBudget
 import ArkLib.Research.ProximityGap.Frontier.CubicSynthesis
 import ArkLib.Research.ProximityGap.Frontier.CubicTaylorParent
 import ArkLib.Research.ProximityGap.Frontier.CubicTreeCount
@@ -1514,6 +1515,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeMaximalSupport
 import ArkLib.Research.ProximityGap.Frontier.PrizeNextSplit
 import ArkLib.Research.ProximityGap.Frontier.PrizeOrbit
 import ArkLib.Research.ProximityGap.Frontier.PrizePigeonhole
+import ArkLib.Research.ProximityGap.Frontier.PrizePuncture
 import ArkLib.Research.ProximityGap.Frontier.PrizeRegimeDCEnergyBridge
 import ArkLib.Research.ProximityGap.Frontier.PrizeSandwich
 import ArkLib.Research.ProximityGap.Frontier.PrizeSecantGain
@@ -1710,6 +1712,10 @@ import ArkLib.Research.ProximityGap.Frontier.RealizerL2NotSup
 import ArkLib.Research.ProximityGap.Frontier.ReceivedHessianCharge
 import ArkLib.Research.ProximityGap.Frontier.ReceivedJetContact
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineChartOrder
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineCofactorPopulation
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineCofactorQuarterAnswer
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineCofactorQuarterSafety
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineCofactorSelection
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineDiscriminantDiscount
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineFactorHeight
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineHeightDiscount
@@ -1916,6 +1922,7 @@ import ArkLib.Research.ProximityGap.Frontier.SepticHalfWitness
 import ArkLib.Research.ProximityGap.Frontier.SepticPrizeFailure
 import ArkLib.Research.ProximityGap.Frontier.SevenSiteTransfer
 import ArkLib.Research.ProximityGap.Frontier.ShallowDiagonalRouteNonReach
+import ArkLib.Research.ProximityGap.Frontier.ShapedCubicMca
 import ArkLib.Research.ProximityGap.Frontier.SharedCircuitPrice
 import ArkLib.Research.ProximityGap.Frontier.SharedCircuitPrimes
 import ArkLib.Research.ProximityGap.Frontier.SharedCircuitThreshold

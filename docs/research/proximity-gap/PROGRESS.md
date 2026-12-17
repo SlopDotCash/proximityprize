@@ -1,5 +1,27 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Broken pair constraints of the cubic quartet form a Reed–Solomon code.**
+[The image calculation](pp26-puncture.md) covers arbitrary punctures.
+Lean proves the direction bound for two and three directions. On 64 sites,
+every saturated degree-13 deformation must break at least 12 old pairs
+at the second prime. The exact projection test considered 85,120 maps
+for each of its 32 primitive roots. The production interval is unchanged.
+
+**2026-12-17 · Revised cubic supports add up to 15,785 safe errors in Lean.**
+The [MCA certificates](shaped-cubic-mca.md) add **458**, **8,825** and
+**15,785** errors at quarter, eighth and sixteenth rate. Half rate is
+unchanged. The kernel checks the new support counts and scalar charges.
+The lower bounds apply to all injective grids above the BLS field floor,
+including the floor, at every positive interleaving width.
+
+**2026-12-17 · Second-prime quarter-rate MCA safety through 531,621,873 errors.**
+A [cofactor witness](received-line-cofactor-quarter.md) adds **404,586** safe
+errors in Lean. A resultant supplies the missing section after all copies
+of a factor are removed. The kernel checks 8,246 allocation rows, with
+28 spare scalars in the tightest row. The smooth-domain first failure is in
+**[531,621,874, 553,648,129]** at every positive width. The written safety
+endpoint remains **4,398,127** errors higher.
+
 **2026-12-17 · Three applications from the four-month literature review.**
 The [OpenCryptology survey](surveys/2026-12-17-opencryptology.md)
 retains 25 papers. At 268,435,457 errors and half rate on the first
