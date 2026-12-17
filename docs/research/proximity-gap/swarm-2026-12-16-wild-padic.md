@@ -84,3 +84,8 @@ in the tree). It runs Guruswami-Sudan over `GR(p^a, l)` and lifts candidates thr
 quotients `GR(p^t, l)`, keeping the Johnson list bound `n^2` at each level; the folded-RS part
 concerns a different code. It contains no statement beyond the Johnson radius for plain RS and
 no lifting criterion for configurations. Not usable for the transfer wall or for any endpoint.
+
+- Added (Lemma 6, Corollary 7 of the digit note): the same carry argument for primes
+  `g^(2m) - g^m + 1`, whose degree-one primes at level `2m` are `(X^{2u} + g X^u + g^2)`. For
+  `g = 2`, `m = 32` this is the Goldilocks prime: a subset of `mu_64` there has a vanishing odd
+  power sum only if it is a union of antipodal pairs [P]. AM-GM covers folded weight at most 15.

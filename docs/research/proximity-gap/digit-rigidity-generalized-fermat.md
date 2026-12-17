@@ -105,6 +105,47 @@ trace is `Q_m - 1`; remove `b = 0`. ∎
 `5^m / 2^m` is larger by the factor `(2.5 / 2.414)^m`: a Fermat modulus has exponentially fewer
 vectors with entries in `{-2, ..., 2}` than a generic prime of the same size.
 
+## 2b. Primes `g^(2m) - g^m + 1`, including the Goldilocks prime
+
+The same argument applies whenever a degree-one prime has a generator with one dominant
+coefficient.
+
+**Lemma 6 [P].** Let `b` in `R` be nonzero, `u` odd, `g >= 2`. Then
+
+```
+|(X^{2u} + g X^u + g^2) b|_inf  >=  (g^2 - g - 1) |b|_inf + 1 .
+```
+
+*Proof.* `a_i = b_{i-2u} + g b_{i-u} + g^2 b_i`. At an index `i` with `|b_i| = M = |b|_inf` this
+gives `|a_i| >= (g^2 - g - 1) M`, with equality only if `b_{i-u} = -b_i` and `b_{i-2u} = -b_i`.
+In that case `i - u` also carries the maximum, and if equality held there too then
+`b_{i-2u} = -b_{i-u} = b_i`, so `b_i = 0`. Hence one of the two indices gives a strict inequality. ∎
+
+**Corollary 7 [P].** Let `m` be a power of two and suppose `p = g^(2m) - g^m + 1 > 3` is prime.
+Then `g` has order `6m` in `F_p^*`, exactly one of `g^(2m+1)`, `g^(4m+1)` has order `2m`; call it
+`h`. For odd `j` the prime `{a in R : a(h^j) = 0 mod p}` is `(X^{2u} + g X^u + g^2)` with
+`u j = 1 mod 2m`. So a nonzero element of `z` of these primes has a coefficient of absolute value
+at least `C_z`, with `C_0 = 1` and `C_t = (g^2 - g - 1) C_{t-1} + 1`.
+
+*Proof.* `p` divides `g^(3m) + 1`, so the order of `g` divides `6m` with odd cofactor; it is `6m`
+or `2m`. If `g^(2m) = 1` then `g^m = 2` and `p = 3`. So the order is `6m` and `w = g^(2m)` has
+order 3. The roots of `X^2 + g X + g^2 = (X^3 - g^3)/(X - g)` are `g w = g^(2m+1)` and
+`g w^2 = g^(4m+1)`. The order of `g^k` is `6m / gcd(k, 6m)`, and for `k = 2m + 1` or `4m + 1` the
+gcd is 3 or 1 according as 3 divides `k` or not; since `m` is not divisible by 3, exactly one of
+`2m + 1`, `4m + 1` is divisible by 3. So `X^2 + g X + g^2` vanishes at `h`, of order `2m`. Its norm
+is `prod (x^3 - g^3) / prod (x - g)` over the roots `x` of `X^m + 1`, which is
+`(g^(3m) + 1)/(g^m + 1) = p` because `x -> x^3` permutes those roots. The rest is as in
+Corollary 2, with Lemma 6 in place of Lemma 1. ∎
+
+For `g = 2`, `m = 32` this is the Goldilocks prime `p = 2^64 - 2^32 + 1` and `mu_64`:
+`h = 2^129` has order 64, and `C_1 = 2`. So **a subset of `mu_64` in the Goldilocks field has an
+odd power sum equal to zero only if it is a union of antipodal pairs**: its folded indicator has
+entries in `{-1, 0, 1}`. AM-GM gives this only for folded weight at most 15 (it needs
+`|a|_2^2 < p^(1/16) = 16`). For entries in `{-2, ..., 2}` and two conjugates, `C_2 = 3` and AM-GM
+(`|a|_2^2 >= 256 > 128`) both apply. The small analogues `p = 241` (`g = 2`, `m = 4`) and
+`p = 6481` (`g = 3`, `m = 4`) have no vector with `c <= 2` and `c <= 5` respectively, against
+first moments 2.6 and 2.3 [C].
+
 ## 3. Exact counts
 
 `digit_rigidity.py short m p c zmax` counts, by meet in the middle, the nonzero `a` in

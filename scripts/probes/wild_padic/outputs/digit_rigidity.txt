@@ -87,3 +87,12 @@ m=16 p=65089 c=3 small g with p | g^m+1: []
   z=1: short vectors 510577888   first moment 5.106e+08
   z=2: short vectors 7488   first moment 7844
   z=3: short vectors 0   first moment 0.1205
+# primes g^(2m) - g^m + 1 (Corollary 7)
+m=4 p=241 c=1 small g with p | g^m+1: [8]
+  z=1: short vectors 0   first moment 0.3361
+m=4 p=241 c=2 small g with p | g^m+1: [8]
+  z=1: short vectors 0   first moment 2.593
+m=4 p=6481 c=5 small g with p | g^m+1: []
+  z=1: short vectors 0   first moment 2.259
+m=4 p=6449 c=5 small g with p | g^m+1: []
+  z=1: short vectors 0   first moment 2.27
