@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The binary Paley test for four-head lists is a random filter.**
+The quadratic-character test for punctured four-head lists is a
+2-descent with the Paley matrix as its Rédei matrix. [Solving the marked
+systems over $\mathbf F_2$](paley-four-fiber-descent.md) on 64,200 markings at
+$n=32,64,128,256$ gives balanced solutions at 0.76 to 1.21 times the rate
+of uniform colourings. About $2^{138}$ survivors are then expected at the
+P1 half-rate successor, so no binary rank statement decides that cell.
+The quartic test removed every sampled survivor. At $n=16$ it accepts
+exactly the genuine lists. These are computations; the cell stays open.
+
 **2026-12-17 · Full Lean proof of two first-failure intervals at length 32.**
 For dimension two, [full planes and ordered incidences](affine-full-plane-kernel.md)
 give first MCA failure **28** for budgets 705–1,127 on every smooth coset
