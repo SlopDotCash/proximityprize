@@ -7,8 +7,7 @@ Adapted from Verified-zkEVM/ArkLib
   #1832 at 5a8126f0384380c9ca4cafd86b8ef34e729c055d
 -/
 
-import
-  ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.Probability
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner
 import Mathlib.Algebra.Field.ZMod
 
 /-! # Acceptance clients for the affine-combiner probability and code interfaces -/

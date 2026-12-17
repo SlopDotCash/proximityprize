@@ -40,7 +40,8 @@ its generated index imports the retained campaign modules. `ArkLibTest` owns
 kept for command compatibility; the source paths now share one Lean root.
 
 The [affine combiner extension](../../ArkLib/Extensions/Data/CodingTheory/ReedSolomon/MutualCorrelatedAgreement/AffineCombiner.lean)
-re-exports the canonical free threshold, integer monomial count, relative fold and round checks.
+re-exports the canonical free threshold, integer monomial count, relative fold and round checks
+along with the downstream probability lemmas.
 Use this focused import in the affine combiner tests. It keeps imports within the
 acceptance clients’ 100-character line limit.
 

@@ -14,9 +14,13 @@ public import
 public import
   ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.RoundCheck
 
+public import
+  ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.Probability
+
 /-!
 # Affine combiner extensions
 
-Re-export the threshold, monomial count and fold checks used together by
+Re-export the threshold, monomial count and fold checks, plus the
+probability extension used by
 the Reed–Solomon correlated agreement clients.
 -/
