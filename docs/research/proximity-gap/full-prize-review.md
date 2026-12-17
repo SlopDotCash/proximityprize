@@ -136,6 +136,10 @@ covers 627 triples in 566,306 comparisons. Lean checks the weighted
 moment and rank implication, the two-mark summation and both
 quartic credits from local split charts. The geometry and assembly
 remain written.
+A second use of the two-mark tree [mixes the local credit with a global
+degree bound](mca-mixed-credit.md). It reaches 345,881,824 safe errors
+in 574,262 comparisons, below the compression bound. Lean checks
+the averaging and determinant steps of this alternative.
 
 At half rate [sharing one moving intersection](mca-clipped-rank.md)
 and [nesting squarefree discriminants](mca-nested-discriminants.md)

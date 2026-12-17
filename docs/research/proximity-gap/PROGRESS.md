@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · A fixed mixture of two half-rate degree estimates.**
+[The mixed comparison](mca-mixed-credit.md) reaches 345,881,824
+safe errors, improving the two-mark calculation by 30,000 while
+leaving the stronger compression bound in place. The replay covers
+63,990 records with 171 mixtures. Lean proves the envelope, averaging
+and determinant steps with geometric inputs.
+
 **2026-12-17 · Four sites on a line force a plane count of at most 1,361.**
 [Parallel matchings](plane-long-matchings.md) exclude every normalized
 charge through fourteen units in the smooth 32-site budget band.

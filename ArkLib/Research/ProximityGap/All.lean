@@ -1139,6 +1139,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaLayerDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaListProjection
 import ArkLib.Research.ProximityGap.Frontier.McaLocalCharts
 import ArkLib.Research.ProximityGap.Frontier.McaMeanOrder
+import ArkLib.Research.ProximityGap.Frontier.McaMixedDegreeCredit
 import ArkLib.Research.ProximityGap.Frontier.McaMixedGraph
 import ArkLib.Research.ProximityGap.Frontier.McaMonicLayer
 import ArkLib.Research.ProximityGap.Frontier.McaMovingPrimary
