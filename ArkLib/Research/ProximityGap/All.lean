@@ -4353,6 +4353,9 @@ import ArkLib.Research.ProximityGap.Frontier._RungListBridge
 import ArkLib.Research.ProximityGap.Frontier._S16L07BilinearConstantCeiling
 import ArkLib.Research.ProximityGap.Frontier._S16L07BilinearSzTDepthFiveConsumer
 import ArkLib.Research.ProximityGap.Frontier._S16L07NearSidonDepthFiveNoGo
+import ArkLib.Research.ProximityGap.Frontier._S16L08ConstantKPeriodBound
+import ArkLib.Research.ProximityGap.Frontier._S16L08ConstantOneCounterexample
+import ArkLib.Research.ProximityGap.Frontier._S16L08CubicTwistDepthTwo
 import ArkLib.Research.ProximityGap.Frontier._S16L08VinogradovSubgroupSystems
 import ArkLib.Research.ProximityGap.Frontier._S16L10FunctionFieldSubfieldWall
 import ArkLib.Research.ProximityGap.Frontier._S16L11DilateProgressionOmega
