@@ -10,7 +10,55 @@ const root = resolve(site, "../..");
 const out = resolve(site, "out");
 const htmlBytes = readFileSync(resolve(out, "index.html"));
 const html = htmlBytes.toString("utf8");
-const research = JSON.parse(readFileSync(resolve(site, "data/research.json"), "utf8"));
+// JSON.parse keeps the last duplicate key silently, so a research.json
+// carrying two `sourceCommit` values (or two `radius` values in one
+// record) would verify -- and stamp the deployment manifest with --
+// whichever happened to come last. Scan the raw text for duplicate
+// object keys, tracking strings so braces or quotes inside a value are
+// not mistaken for structure, and refuse them.
+function parseResearch(text) {
+  const parsed = JSON.parse(text);
+  const stack = [];
+  let i = 0;
+  while (i < text.length) {
+    const char = text[i];
+    if (char === '"') {
+      let j = i + 1;
+      while (j < text.length && text[j] !== '"') {
+        if (text[j] === "\\") j += 1;
+        j += 1;
+      }
+      const top = stack[stack.length - 1];
+      if (top?.expectKey) {
+        const key = JSON.parse(text.slice(i, j + 1));
+        if (top.keys.has(key)) {
+          throw new Error(
+            `research.json must not contain duplicate key ${JSON.stringify(key)}`);
+        }
+        top.keys.add(key);
+        top.expectKey = false;
+      }
+      i = j + 1;
+    } else if (char === "{") {
+      stack.push({ keys: new Set(), expectKey: true });
+      i += 1;
+    } else if (char === "[") {
+      stack.push({ keys: null, expectKey: false });
+      i += 1;
+    } else if (char === "}" || char === "]") {
+      stack.pop();
+      i += 1;
+    } else if (char === ",") {
+      const top = stack[stack.length - 1];
+      if (top?.keys) top.expectKey = true;
+      i += 1;
+    } else {
+      i += 1;
+    }
+  }
+  return parsed;
+}
+const research = parseResearch(readFileSync(resolve(site, "data/research.json"), "utf8"));
 const fail = (message) => { throw new Error(message); };
 const contained = (base, urlPath) => {
   let decoded;
