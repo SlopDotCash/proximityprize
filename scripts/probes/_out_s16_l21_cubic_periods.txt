@@ -1,0 +1,11 @@
+p = 3221225473 (3*2^30+1), n = 2^30, 4p = L^2 + 27 M^2 with L = -98303, M = 10923
+periods: [24321.138, 12940.552, -37262.689]  sum = -1.0 (should be -1)
+max|eta_b| = 37262.689;  classical bound (2 sqrt p + 1)/3 = 37837.561
+max|eta_b|/sqrt(n) = 1.1372;  max/sqrt(2 n ln 3) = 0.7672;  max^2/(3n) = 0.4310 (<= 1 is the hypothesis of dcEnergyBound_of_normSq_le_three)
+brute-force check of the period cubic at small primes p = 3*2^k + 1:
+  p=13: formula [-2.6511, 0.2739, 1.3772] brute [-2.6511, 0.2739, 1.3772] match=True
+  p=97: formula [-4.1086, -3.098, 6.2066] brute [-4.1086, -3.098, 6.2066] match=True
+  p=193: formula [-9.413, 2.6244, 5.7886] brute [-9.413, 2.6244, 5.7886] match=True
+  p=769: formula [-12.0456, -6.8647, 17.9103] brute [-12.0456, -6.8647, 17.9103] match=True
+  p=12289: formula [-47.6674, -25.8186, 72.486] brute [-47.6674, -25.8186, 72.486] match=True
+  p=786433: formula [-582.52, 201.6626, 379.8574] brute [-582.52, 201.6626, 379.8574] match=True
