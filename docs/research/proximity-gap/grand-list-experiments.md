@@ -143,7 +143,11 @@ primes to 494,925,579 and 494,927,053 respectively.
 
 [Dyadic punctures](dyadic-punctures.md) keep a growing number of
 errors in a coset. This gives an exact first failure at $n-k-1$
-in a range of very large fields. At quotient size 128 the
+in a range of very large fields. [Two omissions and short Galois
+conjugates](dyadic-gradient.md) extend that range to budgets
+$P2^{-2^{-23}n^{1/6}}\le B<P$ for $n\ge2^{148}$, where
+$P=\binom n{k+1}/n$. This written bound covers arbitrary centres at
+all four rates and any positive width. At quotient size 128 the
 [cubic path maximum](cubic-path-maximum.md) and
 [finite-field inverse](named-cubic-inverse.md) determine the limit
 of the fibre construction over both named primes. Any further

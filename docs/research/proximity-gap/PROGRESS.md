@@ -37,6 +37,18 @@ also proves equality of maximum list sizes across all positive widths
 on arbitrary length-$2^{30}$ grids through the four radii recorded in the
 [review](full-prize-review.md#specific-domain-bounds).
 
+**2026-12-16 · A stretched exponential list bound at two extra hits.**
+For $J=\min(n,\log_2 p)$ and $P=\binom n{k+1}/n$, the
+[gradient argument](dyadic-gradient.md) proves
+$L(k+2)\le P\,2^{-\Omega(J^{1/6})}$ on dyadic cosets at the four
+rates. It uses two omitted hits to force large rational rank, then
+counts overlaps of short odd powers to recover a constant fraction
+of that rank. This gives the exact first failure $n-k-1$ for a
+larger range of exponentially large fields, uniformly over all
+positive widths. It leaves the length-$2^{30}$ benchmarks open.
+The proof is written. The [exact checks](../../../scripts/probes/probe_dyadic_gradient.py)
+exercise the linear algebra, lattice count and finite estimates.
+
 **2026-12-16 · Higher written bounds for list decoding and MCA.**
 At length $2^{30}$, tolerance $2^{-128}$ and primes at least the BLS
 scalar prime, three results improve first-failure lower bounds on
