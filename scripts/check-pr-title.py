@@ -92,7 +92,17 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--strict", action="store_true", help="Exit with 1 for an invalid format.")
     options = parser.parse_args(argv[1:])
     title = options.title
-    found = problems(title, allowed_types())
+    try:
+        types = allowed_types()
+    except (OSError, ValueError) as error:
+        # A missing or malformed CONTRIBUTING.md (no Types/Subject markers,
+        # or no types listed) is a broken checkout, not a title verdict:
+        # report it cleanly instead of crashing with a traceback that CI
+        # reads as an unexplained checker failure.
+        print(f"Pull request title check failed: cannot read the allowed "
+              f"types from {CONTRIBUTING}: {error}", file=sys.stderr)
+        return 2
+    found = problems(title, types)
     github = os.environ.get("GITHUB_ACTIONS") == "true"
     suggestions = warnings(title)
     for advice in suggestions:
