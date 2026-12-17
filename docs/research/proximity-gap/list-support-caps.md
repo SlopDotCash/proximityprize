@@ -1,5 +1,10 @@
 # How many pairs can have all their common roots in a fixed set?
 
+**Update.** [Counting cross pairs of misses](list-pair-projection.md)
+improves ten to **one** at the same support size, with fewer hits
+required. The other support sizes and the triple calculations below
+remain separate.
+
 At $n=2^{30}$, $K=k-1=n/2-1$, at least $a=722283000$ hits suffice.
 This uses only the root bound on the injective grid. It also works at
 722292558 and 722350000. Write $Z(f,g)$ for the zeros of $f-g$ on the grid.

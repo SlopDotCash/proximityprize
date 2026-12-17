@@ -45,6 +45,21 @@ less than **81.12%** of the BLS budget, leaving scattered supports open.
 [Four explicit supports](rotated-agreement-multiplicity.md) pass every
 triple test but cannot occur together at one receiver.
 
+**2026-12-17 · Half-rate list safety through 351,460,234 errors.**
+The [grade-93 calculation](content-reserve-half.md) adds 358 safe
+errors for every injective grid and positive width in the stated
+prime range. It uses the earlier geometric arguments and a new replay
+of all 268 cases. Lean verifies the signed summation under its explicit
+hypotheses. The [cross-pair bound](list-pair-projection.md) reduces
+ten to **one** pair for each support of three eighths of the grid.
+The [half-grid bound](list-root-cover.md) handles larger supports.
+
+For MCA, [the calibrated construction](mca-calibrated.md) limits the
+use of additional parameters. For Paley, [short samples](paley-seed-catalogue.md)
+bound the number of exceptional rectangles and give a
+[probability formulation](paley-rare-tail.md) of the remaining conjecture.
+Neither establishes the unrestricted conclusion.
+
 **2026-12-17 · The exact number of consecutive rotations for separation.**
 At the tested half-rate agreement counts,
 [14 rotations on either named prime and 44 on BLS](common-rotation-masks.md)
