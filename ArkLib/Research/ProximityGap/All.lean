@@ -68,6 +68,7 @@ import ArkLib.Research.ProximityGap.Frontier.AffineDirectionPrices
 import ArkLib.Research.ProximityGap.Frontier.AffineFiveHitBound
 import ArkLib.Research.ProximityGap.Frontier.AffineFlatPairPrice
 import ArkLib.Research.ProximityGap.Frontier.AffineFourCoreRank
+import ArkLib.Research.ProximityGap.Frontier.AffineFourDirections
 import ArkLib.Research.ProximityGap.Frontier.AffineFourHitBound
 import ArkLib.Research.ProximityGap.Frontier.AffineFullPlanes
 import ArkLib.Research.ProximityGap.Frontier.AffineGeometricMcaBound
@@ -681,6 +682,8 @@ import ArkLib.Research.ProximityGap.Frontier.FourHeadPartitionAllocation
 import ArkLib.Research.ProximityGap.Frontier.FourHeadQuotient
 import ArkLib.Research.ProximityGap.Frontier.FourHeadWitness
 import ArkLib.Research.ProximityGap.Frontier.FourInvolutionPairs
+import ArkLib.Research.ProximityGap.Frontier.FourLineHighSites
+import ArkLib.Research.ProximityGap.Frontier.FourPointDifferences
 import ArkLib.Research.ProximityGap.Frontier.FourRateBudget32
 import ArkLib.Research.ProximityGap.Frontier.FourRateList128
 import ArkLib.Research.ProximityGap.Frontier.FourRateList641

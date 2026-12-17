@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Four rich directions on ten affine sites are impossible.**
+[Three Lean modules](affine-four-directions.md) now check the affine
+obstruction in characteristic different from two and three, the high-site
+count on fourteen sites, and the four-element difference theorem in
+characteristic zero or greater than seven. Eleven sites over the field
+of five elements give a sharp affine example. These results support the
+[631-budget proof](affine-direction-prices.md). The numerical threshold
+is unchanged.
+
 **2026-12-17 · Sixteenth-rate MCA safety through 860,111,824 errors.**
 [Charging the actual jet degree](sixteenth-contact-windows.md) and
 [retaining two terminal caps](joint-linear-terminal.md) raise the written

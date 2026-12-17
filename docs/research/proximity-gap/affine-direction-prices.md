@@ -18,7 +18,8 @@ The geometry is written, with an [exact finite certificate](../../../scripts/pro
 [Lean checks the point prices and the final strict inequality](../../../ArkLib/Research/ProximityGap/Frontier/AffineDirectionPrices.lean)
 given the geometric inequalities. It also [certifies a prime at the new
 endpoint and the failure and list statements there](../../../ArkLib/Research/ProximityGap/Frontier/AffineDirectionEndpoint.lean).
-The [full Lean safety proof](affine-full-plane-kernel.md) starts at 705.
+The [four-direction lemma, high-line count and four-element difference bound](affine-four-directions.md)
+also have Lean proofs. The [full Lean safety proof](affine-full-plane-kernel.md) starts at 705.
 
 ## Directions on the four-line union
 
