@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Cubic locator ranks and a four-point projectivity cap.**
+[Trace estimates](pp26-sharpheight.md) preserve all ranks through
+three at order 128 on both smaller primes and order 256 on BLS.
+A separate [bounded-height projectivity test](pp26-galoisheight.md)
+covers all 2,779,904 gap classes at order 512 in each field. The
+four-point cap and the rank estimates concern different steps of
+the three-error argument. Unrestricted rank four at these larger
+orders and the production thresholds remain open.
+
 **2026-12-17 · Half-rate failure witnesses, list classes and Paley signs.**
 The [parent-dependent mask prices](mca-pole-adjacency.md) give Lean
 MCA failure witnesses by **520,093,677** errors across the field range,
