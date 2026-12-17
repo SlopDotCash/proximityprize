@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Sixteenth-rate MCA safety through 860,141,824 errors.**
+[Separate height and degree tests](sixteenth-scaled-windows.md) allow
+larger finite interpolation spaces while retaining a common upper charge.
+This adds 30,000 safe errors on every injective grid of length $2^{30}$
+over primes at least the BLS scalar prime, at every positive width and
+tolerance $2^{-128}$. Two exact replays agree on all 144 signed intervals,
+18 uniform sources, and 801,151 shapes. The geometric argument is written.
+
 **2026-12-17 · Taylor pivots in a strip have a sharp contact bound.**
 For a homogeneous order-two source with derivative weights between
 $L$ and $W$ and highest jet exponent at most $e$, the transformed order

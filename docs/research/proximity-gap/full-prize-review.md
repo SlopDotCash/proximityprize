@@ -83,7 +83,12 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,133,423 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,767,825 | 926,941,185 | 926,941,185 |
-| 1/16 | 860,111,825 | 1,000,341,505 | 1,000,341,505 |
+| 1/16 | 860,141,825 | 1,000,341,505 | 1,000,341,505 |
+
+At rate $1/16$, [larger finite interpolation spaces and separate
+height and degree tests](sixteenth-scaled-windows.md) add another
+30,000 safe errors to the graded result. Both choices fit the same
+upper bounds on the amount charged for removing earlier factors.
 
 At rate $1/16$, [narrower contact windows](sixteenth-contact-windows.md)
 and [two simultaneous degree caps](joint-linear-terminal.md) add 66,000
