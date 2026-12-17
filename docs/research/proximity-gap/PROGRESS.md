@@ -12,6 +12,13 @@ from chart divisibility and the weight cutoff. This includes the
 scalar variation and restoration at singular points. Lean checks
 the budget given the rank and geometric inputs.
 
+**2026-12-17 · The written half-rate list floor is now 351,458,825.**
+[The boundary argument](joint-boundary-list.md) retains the same
+grade in the local order and rank estimates. It gains **9,558**
+safe errors for prime fields at least the BLS scalar prime. The exact
+replay covers 268 cases and the transcription check matches 152 entries.
+Lean verifies the arithmetic. The geometric reduction remains written.
+
 **2026-12-17 · The weighted list proof now prices the actual support.**
 [One affine grade](affine-grade-taylor.md) bounds all terms, including
 when the largest total degree and the largest derivative index occur
