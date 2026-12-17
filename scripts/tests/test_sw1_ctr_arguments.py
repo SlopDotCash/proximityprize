@@ -59,6 +59,27 @@ class Sw1CtrArguments(unittest.TestCase):
                     self.assert_refused(probe, *args)
             self.assertEqual(probe.read_text(), original)
 
+    def test_abbreviated_long_options_refused(self):
+        # argparse accepts unambiguous long-option prefixes by
+        # default, so --se/--ma/--o silently meant
+        # --seed/--max-pairs/--out; only full spellings are
+        # documented and they must be spelled out.
+        for args in [
+                ("cell", "--se", "7"),
+                ("cell", "--ma", "3"),
+                ("hill", "--hill-e", "10"),
+                ("witness", "--o", "x.txt"),
+                ("sweep", "--pma", "20"),
+        ]:
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, str(PROBE), *args],
+                    capture_output=True, text=True, timeout=60,
+                    cwd=PROBE.parent)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertIn("unrecognized arguments", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

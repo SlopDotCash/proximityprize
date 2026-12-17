@@ -3,7 +3,7 @@
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 
 # At n = 2^i, p = u * 2^116 + 1, the chosen budget is n/4.

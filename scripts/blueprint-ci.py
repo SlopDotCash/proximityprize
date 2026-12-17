@@ -80,9 +80,13 @@ def wait_for_job(name, fetch=fetch_run_jobs, timeout=2700, interval=15, sleep=ti
             # permanent, so it propagates instead of polling to the timeout.
             print(f"Could not read the run's jobs yet: {error}", file=sys.stderr)
             jobs = []
-        for job in jobs:
-            if job.get("name") == name and job.get("status") == "completed":
+        matching = [job for job in jobs if job.get("name") == name]
+        for job in matching:
+            if job.get("status") == "completed" \
+                    and (job.get("conclusion") or "") != "success":
                 return job.get("conclusion") or ""
+        if matching and all(job.get("status") == "completed" for job in matching):
+            return "success"
         remaining = deadline - clock()
         if remaining <= 0:
             return ""
@@ -160,6 +164,8 @@ def render_blueprint(project, run=subprocess.run):
                      blueprint / "src/web.bbl", blueprint / "lean_decls",
                      site, site / "blueprint", site / "blueprint.pdf"):
         require_plain_path(project, relative)
+    drop_stale_tree(project, site / "blueprint")
+    (project / site / "blueprint.pdf").unlink(missing_ok=True)
     if (project / blueprint / "web").is_dir():
         # Pre-render this only rejects symlinked/cache paths before the tools
         # write into the tree; a stale or empty tree is regenerated below, so

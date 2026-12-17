@@ -96,6 +96,10 @@ _LEAN_KEYWORDS = {
     "builtin_initialize", "unsafe", "partial", "nonrec", "alias",
     "declare_syntax_cat", "simproc", "seal", "unseal", "include", "omit",
     "add_decl_doc", "coinductive", "variables", "universes",
+    "admit", "at", "break", "catch", "continue", "extends", "finally",
+    "for", "forall", "from", "in", "rec", "repeat", "return", "sorry",
+    "throw", "try", "unless", "until", "while", "with",
+    "have", "show", "calc", "suffices",
 }
 _PLAIN_COMPONENT = re.compile(r"[A-Za-z_][A-Za-z0-9_']*\Z")
 
@@ -123,6 +127,10 @@ def _unescape_field(field: str) -> str:
             out.append(field[index])
             index += 1
     return "".join(out)
+
+
+def _canonical_name(name: str) -> str:
+    return forbidden_tokens.canonical_name(name).removeprefix("_root_.")
 
 
 def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
@@ -153,14 +161,20 @@ def check_inventory(output: str, pins: dict) -> tuple[list[str], list[str]]:
         # The module is the final field; rejoining the rest also keeps a
         # verbatim tab inside a quoted name component from dropping the row.
         name = _unescape_field("\t".join(parts[1:-1]))
-        found.add((forbidden_tokens.canonical_name(name),
-                   forbidden_tokens.canonical_name(_unescape_field(parts[-1]))))
+        row = (_canonical_name(name),
+               _canonical_name(_unescape_field(parts[-1])))
+        if row in found:
+            failures.append(
+                f"{row[0]}: duplicate axiom inventory row for {row[1]}; "
+                "a same-named private axiom is not the pinned residual")
+        found.add(row)
+    pins = {_canonical_name(fqn): pin for fqn, pin in pins.items()}
     for fqn, module in sorted(found):
         pin = pins.get(fqn)
         if pin is None:
             failures.append(f"{fqn}: axiom declared in {module} is not a residual pinned in "
                             f"scripts/residual_axioms.txt")
-        elif forbidden_tokens.canonical_name(module_of(pin.file)) != module:
+        elif _canonical_name(module_of(pin.file)) != module:
             failures.append(f"{fqn}: axiom declared in {module}, but its pin names {pin.file}")
     warnings = [f"{fqn}: pinned residual is not an axiom of {module_of(pin.file)} in the "
                 f"built environment (discharged? remove its entry)"
@@ -211,7 +225,12 @@ def main() -> int:
         return 2
     entries: list[tuple[str, str]] = []
     try:
-        manifest_text = MANIFEST.read_text(encoding="utf-8")
+        # utf-8-sig: a BOM saved by an editor is not part of the
+        # first module name; read as plain utf-8 it prefixed that
+        # module (or hid the first comment line's "#"), so the
+        # generated audit imported a module that does not exist
+        # and failed as a compile error instead of auditing.
+        manifest_text = MANIFEST.read_text(encoding="utf-8-sig")
     except (OSError, ValueError) as error:
         # ValueError covers UnicodeDecodeError: a missing or non-UTF-8
         # manifest is a clean audit failure, not a traceback.
@@ -297,19 +316,19 @@ def main() -> int:
 
     reported: dict[str, set[str]] = {}
     for m in DEP_RE.finditer(out):
-        axioms = split_axiom_list(m.group(2))
+        axioms = {_canonical_name(axiom) for axiom in split_axiom_list(m.group(2))}
         # Imported diagnostics can repeat a declaration's report. No later
         # report, including a no-dependency line, may erase a forbidden axiom.
-        reported.setdefault(m.group(1), set()).update(axioms)
+        reported.setdefault(_canonical_name(m.group(1)), set()).update(axioms)
     for m in NODEP_RE.finditer(out):
-        reported.setdefault(m.group(1), set())
+        reported.setdefault(_canonical_name(m.group(1)), set())
 
     failures: list[str] = []
     for _, decl in entries:
-        if decl not in reported:
+        if _canonical_name(decl) not in reported:
             failures.append(f"{decl}: no axiom report produced")
             continue
-        extra = reported[decl] - ALLOWED
+        extra = reported[_canonical_name(decl)] - ALLOWED
         if extra:
             failures.append(f"{decl}: forbidden axioms {sorted(extra)}")
     inventory_failures, inventory_warnings = check_inventory(out, pins)
@@ -322,7 +341,7 @@ def main() -> int:
         print(f"\nAXIOM AUDIT FAILED: {len(failures)} violation(s)", file=sys.stderr)
         return 1
     for _, decl in entries:
-        axs = sorted(reported[decl]) or ["<none>"]
+        axs = sorted(reported[_canonical_name(decl)]) or ["<none>"]
         print(f"OK {decl}: {axs}")
     print(f"axiom audit: all {len(entries)} flagship declarations clean; every axiom of the "
           f"audited modules is one of the {len(pins)} pinned residual(s)")

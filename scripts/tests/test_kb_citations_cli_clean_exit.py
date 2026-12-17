@@ -50,7 +50,7 @@ class CitationsCliCleanExitTests(unittest.TestCase):
             blocker = root / "blocker"
             blocker.write_text("x", encoding="utf-8")
             with self.assertRaises(SystemExit):
-                self.run_main(root, '{"entries": {}}',
+                self.run_main(root, '{"entries": {"K": {}}}',
                               output=blocker / "citations.json")
 
 

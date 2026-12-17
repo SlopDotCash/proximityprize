@@ -10,7 +10,7 @@ injective at each recorded cell and recomputes the exact A_5,A_6 integers.
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
 
 from pathlib import Path
 import sys

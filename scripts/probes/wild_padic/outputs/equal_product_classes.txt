@@ -1,0 +1,9 @@
+(n, d, p) = (32, 6, 97): 3562 classes, 467 with equal products (chance rate 3.48 classes), 3 of those ramified at 0 or infinity
+(n, d, p) = (32, 6, 193): 250 classes, 82 with equal products (chance rate 0.24 classes), 1 of those ramified at 0 or infinity
+(n, d, p) = (32, 6, 577): 9 classes, 6 with equal products (chance rate 0.01 classes), 0 of those ramified at 0 or infinity
+(n, d, p) = (32, 6, 641): 9 classes, 4 with equal products (chance rate 0.01 classes), 0 of those ramified at 0 or infinity
+(n, d, p) = (32, 6, 673): 12 classes, 3 with equal products (chance rate 0.01 classes), 0 of those ramified at 0 or infinity
+(n, d, p) = (32, 6, 769): 2 classes, 2 with equal products (chance rate 0.00 classes), 0 of those ramified at 0 or infinity
+(n, d, p) = (32, 6, 929): 5 classes, 2 with equal products (chance rate 0.00 classes), 0 of those ramified at 0 or infinity
+(n, d, p) = (32, 6, 1153): 4 classes, 2 with equal products (chance rate 0.00 classes), 0 of those ramified at 0 or infinity
+(n, d, p) = (32, 7, 193): 4 classes, 1 with equal products (chance rate 0.00 classes), 0 of those ramified at 0 or infinity

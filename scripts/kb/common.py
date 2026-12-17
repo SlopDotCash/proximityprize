@@ -53,37 +53,31 @@ def _unwrap_latex_url(value: str) -> str:
     """
     value = value.strip()
     while True:
-        if value.startswith("\\href{"):
-            # Brace-balanced scan: the URL itself may carry a braced
-            # segment (https://example.com/a{b}), which a [^{}]+
-            # pattern refused, emitting the whole \href literally.
-            close = _matching_brace(value, 5)
-            if close != -1 and value[close + 1:close + 2] == "{":
-                text_close = _matching_brace(value, close + 1)
-                if text_close == len(value) - 1:
-                    value = value[6:close].strip()
-                    continue
+        # Brace-balanced scan: the URL itself may carry a braced
+        # segment (https://example.com/a{b}), which a [^{}]+
+        # pattern refused, emitting the whole \href literally.
+        href = re.match(r"\\href\s*\{", value)
+        if href:
+            close = _matching_brace(value, href.end() - 1)
+            if close != -1:
+                rest = value[close + 1:].lstrip()
+                if rest.startswith("{"):
+                    text_close = _matching_brace(
+                        value, len(value) - len(rest))
+                    if text_close == len(value) - 1:
+                        value = value[href.end():close].strip()
+                        continue
             return value
-        if value.startswith("\\url{"):
-            close = _matching_brace(value, 4)
+        url = re.match(r"\\url\s*\{", value)
+        if url:
+            close = _matching_brace(value, url.end() - 1)
             if close == len(value) - 1:
-                value = value[5:close].strip()
+                value = value[url.end():close].strip()
                 continue
             return value
-        if value.startswith("{") and value.endswith("}"):
-            depth = 0
-            outer = True
-            for index, char in enumerate(value):
-                if char == "{":
-                    depth += 1
-                elif char == "}":
-                    depth -= 1
-                    if depth == 0 and index != len(value) - 1:
-                        outer = False
-                        break
-            if outer and depth == 0:
-                value = value[1:-1].strip()
-                continue
+        if value.startswith("{") and _matching_brace(value, 0) == len(value) - 1:
+            value = value[1:-1].strip()
+            continue
         return value
 
 
@@ -106,16 +100,32 @@ def canonical_url(entry: dict[str, object]) -> str:
     # falling through to the other field or to no reference at all.
     raw_url = entry.get("url", "")
     url = _unwrap_latex_url(raw_url) if isinstance(raw_url, str) else ""
+    doi_prefix = re.match(
+        r"(?:(?:urn:)?doi:\s*|(?:https?://)?(?:www\.|dx\.)?doi\.org/)+",
+        url,
+        flags=re.IGNORECASE,
+    )
+    if doi_prefix:
+        doi_rest = url[doi_prefix.end():]
+        if doi_rest:
+            return f"https://doi.org/{doi_rest}"
+        url = ""
     if url:
+        if re.match(r"www\.", url, flags=re.IGNORECASE):
+            return f"https://{url}"
         return url
     raw_doi = entry.get("doi", "")
     doi = _unwrap_latex_url(raw_doi) if isinstance(raw_doi, str) else ""
-    doi = re.sub(
-        r"^(?:https?://)?(?:dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
-        "",
-        doi,
-        flags=re.IGNORECASE,
-    )
+    while True:
+        stripped = re.sub(
+            r"^(?:https?://)?(?:www\.|dx\.)?doi\.org/|^(?:urn:)?doi:\s*",
+            "",
+            doi,
+            flags=re.IGNORECASE,
+        )
+        if stripped == doi:
+            break
+        doi = stripped
     return f"https://doi.org/{doi}" if doi else ""
 
 
@@ -178,7 +188,7 @@ def split_authors(authors_text: str) -> list[str]:
             # is two authors, not one author whose name contains the
             # separator. Only ASCII whitespace is BibTeX layout (see
             # normalize_space), so a non-breaking space stays content.
-            separator = re.match(r"[ \t\r\n\f\v]+and[ \t\r\n\f\v]+",
+            separator = re.match(r"[ \t\r\n\f\v]+(?i:and)[ \t\r\n\f\v]+",
                                  authors_text[i:])
             if separator:
                 authors.append(authors_text[start:i].strip())
@@ -187,10 +197,18 @@ def split_authors(authors_text: str) -> list[str]:
                 continue
         i += 1
     authors.append(authors_text[start:].strip())
+    # Some exporters brace the trailing et-al marker. A standalone
+    # braced name, or one followed by another author, stays literal.
+    if len(authors) > 1:
+        last = authors[-1]
+        if (last.startswith("{") and last.endswith("}")
+                and last[1:-1].strip().casefold() == "others"):
+            authors.pop()
     # BibTeX's `and others` is an et-al marker, not an author named
     # "others" (the committed bibliography uses it for Guruswami et al.,
     # which references.json listed with a fictitious second author).
-    return [author for author in authors if author and author != "others"]
+    return [author for author in authors
+            if author and author.casefold() != "others"]
 
 
 def _is_escaped(text: str, index: int) -> bool:

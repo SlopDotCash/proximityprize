@@ -249,6 +249,31 @@ class StaleReferenceTests(unittest.TestCase):
                                      ("module",
                                       "docs/other.md:1:The module ArkLib.Foo.Gadget is gone.")])
 
+    def test_quoted_module_components(self) -> None:
+        files = {"ArkLib/Foo.Bar.lean": "def g := 1\n",
+                 "ArkLib/Foo/Bar.lean": "def h := 1\n",
+                 "ArkLib/match.lean": "def m := 1\n",
+                 "ArkLib/User.lean": "def u := 1\n",
+                 "ArkLib/Other.lean": "import ArkLib.«Foo.Bar»\n"
+                                     "import ArkLib.Foo.Bar\n"
+                                     "import ArkLib.«match»\n"
+                                     "import «ArkLib».User\n"
+                                     "import MyArkLib.User\n"}
+        with repository(files):
+            run("rm", "-q", "ArkLib/Foo.Bar.lean", "ArkLib/match.lean",
+                "ArkLib/User.lean")
+            commit()
+            hits = SCOPE.stale_references("origin/main")
+            lines = sorted((path, kind.split(",")[0], line)
+                           for path, kind, line in hits if kind == "module")
+            self.assertEqual(lines, [
+                ("ArkLib/Foo.Bar.lean", "module",
+                 "ArkLib/Other.lean:1:import ArkLib.«Foo.Bar»"),
+                ("ArkLib/User.lean", "module",
+                 "ArkLib/Other.lean:4:import «ArkLib».User"),
+                ("ArkLib/match.lean", "module",
+                 "ArkLib/Other.lean:3:import ArkLib.«match»")])
+
     def test_common_basename_and_namesake(self) -> None:
         files = {"docs/a/README.md": "a\n", "docs/b/README.md": "b\n",
                  "docs/index.md": "[a](a/README.md) and [b](b/README.md)\n",

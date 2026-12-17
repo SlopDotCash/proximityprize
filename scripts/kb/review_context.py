@@ -4,12 +4,22 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import re
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote
 
 from common import DEFAULT_CITATIONS_JSON, DEFAULT_REFERENCES_JSON, REPO_ROOT, canonical_url, resolve_bib_key
+
+
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
 
 
 def load_json(path: Path) -> dict[str, object]:
@@ -21,7 +31,8 @@ def load_json(path: Path) -> dict[str, object]:
         # here too, as the wrapped OSError did before.)
         raise ValueError(f"{path}: not a regular file")
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload = json.loads(path.read_text(encoding="utf-8"),
+                             object_pairs_hook=_no_duplicate_keys)
     except (OSError, ValueError, RecursionError) as error:
         raise ValueError(f"{path}: {error}") from error
     if not isinstance(payload, dict):
@@ -37,7 +48,11 @@ def parse_csv_items(raw_items: list[str]) -> list[str]:
 
     items: list[str] = []
     for raw in raw_items:
-        items.extend(part.strip() for part in raw.split(",") if part.strip())
+        try:
+            parts = next(csv.reader([raw], skipinitialspace=True, strict=True))
+        except (csv.Error, StopIteration):
+            parts = raw.split(",")
+        items.extend(part.strip() for part in parts if part.strip())
     return items
 
 
@@ -59,7 +74,10 @@ def normalize_repo_path(raw_path: str) -> str | None:
     # (`Foo%20Bar.lean`); decode after stripping the suffixes above
     # so an encoded `#`/`:` in a filename survives, and before the
     # `..` check so an encoded escape is still rejected.
-    raw_path = unquote(raw_path)
+    raw_path = "/".join(
+        unquote(segment).replace("/", "%2F").replace("\\", "%5C")
+        for segment in raw_path.replace("\\", "/").split("/")
+    )
     path = Path(raw_path)
     if path.is_absolute():
         try:
@@ -144,7 +162,7 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
         if not isinstance(entry, dict):
             continue
         url = canonical_url(entry)
-        if url and any(char.isspace() or ord(char) < 0x20
+        if url and any(char == "," or char.isspace() or ord(char) < 0x20
                        or ord(char) == 0x7F for char in url):
             # A URL cannot carry literal whitespace or control
             # characters: one in the generated export (e.g. a newline
@@ -153,7 +171,7 @@ def build_external_refs(keys: list[str], references_payload: dict[str, object]) 
             # in the shell format and extra bullets in the review
             # format. Fall back to the DOI, as when no URL is present.
             url = canonical_url({"doi": entry.get("doi", "")})
-        if url and not any(char.isspace() or ord(char) < 0x20
+        if url and not any(char == "," or char.isspace() or ord(char) < 0x20
                            or ord(char) == 0x7F for char in url):
             refs.append(url)
     return refs

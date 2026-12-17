@@ -25,7 +25,7 @@ class G278IntegerLiftCarryExactArguments(unittest.TestCase):
         return result
 
     def test_unknown_arguments_refused(self):
-        for args in [("--bogus",), ("extra",)]:
+        for args in [("--bogus",), ("extra",), ("--h",), ("--he",), ("--hel",)]:
             with self.subTest(args=args):
                 result = self.assert_refused(*args)
                 self.assertEqual(result.stdout, '')

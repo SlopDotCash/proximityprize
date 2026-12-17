@@ -25,6 +25,34 @@ class HdspecSearchArguments(unittest.TestCase):
         self.assertNotIn("BEST", result.stdout, f"args={args}")
         self.assertNotIn("Traceback", result.stderr, f"args={args}")
 
+    def assert_refused_cleanly(self, *args):
+        result = subprocess.run(
+            [sys.executable, str(PROBE), *args],
+            capture_output=True, text=True, timeout=60, cwd=ROOT,
+        )
+        self.assertEqual(result.returncode, 2, f"args={args}")
+        self.assertEqual(result.stdout, "", f"args={args}")
+        self.assertIn("usage:", result.stderr, f"args={args}")
+        self.assertNotIn("Traceback", result.stderr, f"args={args}")
+
+    def test_orphaned_and_abbreviated_options_refused(self):
+        # Options a command never reads used to be silently dropped:
+        # `scan --ms 999 --nexp 6 --m 8 --rounds 1` printed BEST and
+        # exited 0, and `selftest --d 99` passed untouched.
+        for args in [("selftest", "--d", "99"),
+                     ("scan", "--ms", "999", "--nexp", "6",
+                      "--m", "8", "--rounds", "1"),
+                     ("trend", "--m", "8"),
+                     ("paramtrend", "--rounds", "1"),
+                     ("param2", "--ms", "32,48"),
+                     ("scan", "--ro", "1", "--nexp", "6", "--m", "8"),
+                     ("scan", "--ra", "2", "--nexp", "6", "--m", "8",
+                      "--rounds", "1"),
+                     ("scan", "--n", "6", "--m", "8", "--rounds", "1"),
+                     ("--h",)]:
+            with self.subTest(args=args):
+                self.assert_refused_cleanly(*args)
+
     def test_off_domain_scan_refused(self):
         for args in [("scan", "--d", "0", "--rounds", "0"),
                      ("scan", "--rate", "3", "--rounds", "0"),

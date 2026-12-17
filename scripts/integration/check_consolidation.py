@@ -124,6 +124,15 @@ def local_import_target(token: str) -> str | None:
     return ".".join(parts)
 
 
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r} in upstream manifest")
+        result[key] = value
+    return result
+
+
 def pinned_blobs(revision: str) -> dict[str, str]:
     tree = subprocess.check_output(
         ["git", "ls-tree", "-rz", "--full-tree", revision, "ArkLib"], cwd=ROOT
@@ -141,7 +150,8 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
     counts = {"canonical_modules": 0, "downstream_adaptations": 0,
               "local_modules": 0, "local_import_edges": 0}
     try:
-        manifest = json.loads((ROOT / "scripts/arklib-upstream.json").read_text())
+        manifest = json.loads((ROOT / "scripts/arklib-upstream.json").read_text(),
+                              object_pairs_hook=_no_duplicate_keys)
     except (OSError, ValueError, RecursionError) as error:
         return ([f"Cannot read upstream manifest: {error}"], counts)
     # Validate the shape before indexing it: a missing key tracebacked,
@@ -240,8 +250,12 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
             if name in canonical_modules and target not in canonical_modules:
                 errors.append(f"Canonical module imports downstream/test source: {relative} -> {target}")
 
-    umbrella = [local_import_target(token) or token
-                for token in imports((ROOT / "ArkLib.lean").read_text())]
+    if (ROOT / "ArkLib.lean").is_file():
+        umbrella = [local_import_target(token) or token
+                    for token in imports((ROOT / "ArkLib.lean").read_text())]
+    else:
+        errors.append("Missing ArkLib.lean umbrella")
+        umbrella = []
     counts = Counter(umbrella)
     if set(umbrella) != canonical_modules - {"ArkLib"} or any(n != 1 for n in counts.values()):
         errors.append("ArkLib.lean must re-export every canonical module exactly once")

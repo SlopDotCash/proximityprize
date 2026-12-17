@@ -42,7 +42,7 @@ def is_name(word: str) -> bool:
 
 def problems(title: str, types: list[str]) -> list[str]:
     """Return the format problems of `title`. An empty list means that the title is valid."""
-    match = re.fullmatch(r"([a-z]+)(\([^()\s][^()]*\))?(!)?: (.*)", title)
+    match = re.fullmatch(r"([a-z]+)(\([^()\s]+\))?(!)?: (.*)", title)
     if match is None:
         return ["The title must have the form `<type>(<optional-scope>): <subject>`."]
     found = []
@@ -68,11 +68,12 @@ def warnings(title: str) -> list[str]:
     if match is None:
         return []
     first = match.group(2).split()[0]
+    core = first.strip("`'\"([{")
     advice = []
-    if first.casefold() in {"added", "adds", "fixed", "fixes", "removed", "removes"}:
+    if core.casefold() in {"added", "adds", "fixed", "fixes", "removed", "removes"}:
         advice.append(f"The subject starts with `{first}`. Use an imperative phrase "
                       "or a noun phrase that names the result.")
-    if first[0].isupper() and not is_name(first):
+    if core[:1].isupper() and not is_name(core):
         advice.append(f"The subject starts with `{first}`. Do not capitalize the first word unless "
                       "it is a name.")
     return advice
@@ -84,7 +85,9 @@ def escape(message: str) -> str:
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    # allow_abbrev=False: --str/--st must not be silently accepted as
+    # --strict, or a typo'd flag changes the exit code unnoticed.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("title", nargs="?", default=os.environ.get("PR_TITLE", ""))
     parser.add_argument("--strict", action="store_true", help="Exit with 1 for an invalid format.")
     options = parser.parse_args(argv[1:])

@@ -15,7 +15,7 @@ def loss(r, u, slots):
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(description=__doc__, allow_abbrev=False).parse_args()
     if not __debug__:
         raise SystemExit("Run with Python assertions enabled")
     changes = {}

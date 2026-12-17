@@ -1,0 +1,40 @@
+nu=4 (n=16 points), d=2: 120120 triples of disjoint d-sets, 840 of them with equal sums
+first moments per prime: naive = triples / 2^(m(d-1)); equal-sum = equal-sum triples / 2^(m(d-2))
+deg P =  6:   1 primes; subspace per prime [840]; totals over primes: equal-sum 0, pullback 0, other 1536; first moments summed over primes: naive 1876.88, equal-sum 840.00
+deg P =  7:   2 primes; subspace per prime [840]; totals over primes: equal-sum 0, pullback 0, other 1456; first moments summed over primes: naive 1876.88, equal-sum 1680.00
+deg P =  8:   1 primes; subspace per prime [840]; totals over primes: equal-sum 0, pullback 0, other 304; first moments summed over primes: naive 469.22, equal-sum 840.00
+deg P =  9:   4 primes; subspace per prime [840]; totals over primes: equal-sum 0, pullback 0, other 448; first moments summed over primes: naive 938.44, equal-sum 3360.00
+deg P = 10:   7 primes; subspace per prime [840]; totals over primes: equal-sum 0, pullback 0, other 288; first moments summed over primes: naive 821.13, equal-sum 5880.00
+deg P = 11:  10 primes; subspace per prime [840]; totals over primes: equal-sum 0, pullback 0, other 544; first moments summed over primes: naive 586.52, equal-sum 8400.00
+deg P = 12:  25 primes; subspace per prime [840]; totals over primes: equal-sum 0, pullback 0, other 240; first moments summed over primes: naive 733.15, equal-sum 21000.00
+deg P = 13:  40 primes; subspace per prime [840]; totals over primes: equal-sum 0, pullback 0, other 192; first moments summed over primes: naive 586.52, equal-sum 33600.00
+nu=4 (n=16 points), d=3: 3203200 triples of disjoint d-sets, 8960 of them with equal sums
+first moments per prime: naive = triples / 2^(m(d-1)); equal-sum = equal-sum triples / 2^(m(d-2))
+deg P =  6:   1 primes; subspace per prime [0]; totals over primes: equal-sum 160, pullback 0, other 480; first moments summed over primes: naive 782.03, equal-sum 140.00
+deg P =  7:   2 primes; subspace per prime [0]; totals over primes: equal-sum 192, pullback 0, other 208; first moments summed over primes: naive 391.02, equal-sum 140.00
+deg P =  8:   1 primes; subspace per prime [0]; totals over primes: equal-sum 32, pullback 0, other 0; first moments summed over primes: naive 48.88, equal-sum 35.00
+deg P =  9:   4 primes; subspace per prime [0]; totals over primes: equal-sum 32, pullback 0, other 16; first moments summed over primes: naive 48.88, equal-sum 70.00
+deg P = 10:   7 primes; subspace per prime [0]; totals over primes: equal-sum 64, pullback 0, other 0; first moments summed over primes: naive 21.38, equal-sum 61.25
+deg P = 11:  10 primes; subspace per prime [0]; totals over primes: equal-sum 64, pullback 0, other 16; first moments summed over primes: naive 7.64, equal-sum 43.75
+deg P = 12:  25 primes; subspace per prime [0]; totals over primes: equal-sum 32, pullback 0, other 0; first moments summed over primes: naive 4.77, equal-sum 54.69
+deg P = 13:  40 primes; subspace per prime [0]; totals over primes: equal-sum 32, pullback 0, other 0; first moments summed over primes: naive 1.91, equal-sum 43.75
+nu=4 (n=16 points), d=4: 10510500 triples of disjoint d-sets, 53060 of them with equal sums
+first moments per prime: naive = triples / 2^(m(d-1)); equal-sum = equal-sum triples / 2^(m(d-2))
+deg P =  6:   1 primes; subspace per prime [140]; totals over primes: equal-sum 0, pullback 48, other 32; first moments summed over primes: naive 40.09, equal-sum 12.95
+deg P =  7:   2 primes; subspace per prime [140]; totals over primes: equal-sum 0, pullback 48, other 0; first moments summed over primes: naive 10.02, equal-sum 6.48
+deg P =  8:   1 primes; subspace per prime [140]; totals over primes: equal-sum 0, pullback 8, other 0; first moments summed over primes: naive 0.63, equal-sum 0.81
+deg P =  9:   4 primes; subspace per prime [140]; totals over primes: equal-sum 0, pullback 48, other 0; first moments summed over primes: naive 0.31, equal-sum 0.81
+deg P = 10:   7 primes; subspace per prime [140]; totals over primes: equal-sum 0, pullback 8, other 0; first moments summed over primes: naive 0.07, equal-sum 0.35
+deg P = 11:  10 primes; subspace per prime [140]; totals over primes: equal-sum 0, pullback 8, other 0; first moments summed over primes: naive 0.01, equal-sum 0.13
+deg P = 12:  25 primes; subspace per prime [140]; totals over primes: equal-sum 0, pullback 8, other 0; first moments summed over primes: naive 0.00, equal-sum 0.08
+deg P = 13:  40 primes; subspace per prime [140]; totals over primes: equal-sum 0, pullback 16, other 0; first moments summed over primes: naive 0.00, equal-sum 0.03
+nu=4 (n=16 points), d=5: 2018016 triples of disjoint d-sets, 5376 of them with equal sums
+first moments per prime: naive = triples / 2^(m(d-1)); equal-sum = equal-sum triples / 2^(m(d-2))
+deg P =  6:   1 primes; subspace per prime [0]; totals over primes: equal-sum 0, pullback 0, other 0; first moments summed over primes: naive 0.12, equal-sum 0.02
+deg P =  7:   2 primes; subspace per prime [0]; totals over primes: equal-sum 0, pullback 0, other 0; first moments summed over primes: naive 0.02, equal-sum 0.01
+deg P =  8:   1 primes; subspace per prime [0]; totals over primes: equal-sum 0, pullback 0, other 0; first moments summed over primes: naive 0.00, equal-sum 0.00
+deg P =  9:   4 primes; subspace per prime [0]; totals over primes: equal-sum 0, pullback 0, other 0; first moments summed over primes: naive 0.00, equal-sum 0.00
+deg P = 10:   7 primes; subspace per prime [0]; totals over primes: equal-sum 0, pullback 0, other 0; first moments summed over primes: naive 0.00, equal-sum 0.00
+deg P = 11:  10 primes; subspace per prime [0]; totals over primes: equal-sum 0, pullback 0, other 0; first moments summed over primes: naive 0.00, equal-sum 0.00
+deg P = 12:  25 primes; subspace per prime [0]; totals over primes: equal-sum 0, pullback 0, other 0; first moments summed over primes: naive 0.00, equal-sum 0.00
+deg P = 13:  40 primes; subspace per prime [0]; totals over primes: equal-sum 0, pullback 0, other 0; first moments summed over primes: naive 0.00, equal-sum 0.00

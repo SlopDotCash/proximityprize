@@ -64,7 +64,8 @@ import re
 DECL_KINDS = (
     "theorem", "lemma", "def", "abbrev", "alias", "structure",
     "inductive", "coinductive", "instance", "class", "class inductive",
-    "opaque", "axiom",
+    "opaque", "axiom", "initialize", "builtin_initialize", "simproc",
+    "syntax", "elab", "macro", "declare_syntax_cat",
 )
 
 # Match a declaration opener, optionally preceded by attributes / modifiers.
@@ -101,9 +102,10 @@ DECL_RE = re.compile(
         (?:private\s+|public\s+|protected\s+|noncomputable\s+|meta\s+
          |partial\s+|mutual\s+|local\s+|scoped\s+|unsafe\s+|nonrec\s+)*
         (?P<kind>class\s+inductive|theorem|lemma|def|abbrev|alias|structure|inductive
-                 |coinductive|instance|class|opaque|axiom)
+                 |coinductive|instance|class|opaque|axiom|builtin_initialize
+                 |initialize|simproc|syntax|elab|macro|declare_syntax_cat)
         (?![A-Za-z0-9_'!?])
-        (?:\s+(?P<name>"""
+        (?:(?:\s+|(?=«))(?P<name>"""
     + DECL_NAME_RE
     + r"""))?
         (?P<tail>.*)$
@@ -149,6 +151,7 @@ WRAPPED_NAME_KINDS = {
     "coinductive",
     "theorem", "lemma", "def", "abbrev", "alias", "structure", "inductive",
     "class", "class inductive", "instance", "opaque", "axiom",
+    "initialize", "builtin_initialize", "simproc", "declare_syntax_cat",
 }
 
 # Scope names are Lean names like declaration names: a component may be
@@ -159,7 +162,7 @@ WRAPPED_NAME_KINDS = {
 # The shared lexer removes line and block comments before matching.
 _SCOPE_TAIL_RE = r"\s*$"
 NAMESPACE_RE = re.compile(
-    r"^\s*namespace\s+(" + DECL_NAME_RE + r")" + _SCOPE_TAIL_RE
+    r"^\s*namespace(?:\s+|(?=«))(" + DECL_NAME_RE + r")" + _SCOPE_TAIL_RE
 )
 # A section opener may carry attributes and module-system modifiers, as in
 # `@[expose] public section`. `private` negates an enclosing public section
@@ -167,10 +170,10 @@ NAMESPACE_RE = re.compile(
 # without it the opener was untracked and its `end` popped the namespace.
 SECTION_RE = re.compile(
     r"^\s*(?:" + _ATTRIBUTE_RE + r"\s*)*(?:private\s+|public\s+|meta\s+|noncomputable\s+)*"
-    r"section(?:\s+(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
+    r"section(?:(?:\s+|(?=«))(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
 )
 END_RE = re.compile(
-    r"^\s*end(?:\s+(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
+    r"^\s*end(?:(?:\s+|(?=«))(" + DECL_NAME_RE + r"))?" + _SCOPE_TAIL_RE
 )
 
 
@@ -543,7 +546,38 @@ def parse_file(path: Path) -> list[dict]:
             kind = " ".join(m_decl.group("kind").split())
             name = m_decl.group("name")
             tail = m_decl.group("tail").strip()
+            if kind in {"initialize", "builtin_initialize"} and name is not None \
+                    and not tail.startswith(":"):
+                pending_doc = ""
+                continue
+            if kind == "simproc" and name is not None \
+                    and not tail.startswith(("(", ":=")):
+                pending_doc = ""
+                continue
             tail_for_sig: str | None = None
+            if kind in {"syntax", "elab", "macro"}:
+                named = re.match(
+                    r"\(\s*name\s*:=\s*(" + DECL_NAME_RE + r")\s*\)", tail)
+                if named is None:
+                    pending_doc = ""
+                    continue
+                name = named.group(1)
+            # `alias ⟨foo, bar⟩ := foo_bar_iff` creates both `foo` and
+            # `bar` (a `_` direction creates nothing); the name group
+            # cannot match the `⟨`, so the command was catalogued as one
+            # anonymous alias and neither created declaration was in the
+            # catalog (`alias ⟨_, funext_heq⟩ := funext_heq_iff` in
+            # ArkLib/Data/Fin/Basic.lean). Record each named direction.
+            alias_names: list[str] = []
+            if kind == "alias" and name is None and tail.startswith("⟨"):
+                close_angle = tail.find("⟩")
+                if close_angle != -1:
+                    alias_names = [
+                        _unquote_name(part.strip())
+                        for part in tail[1:close_angle].split(",")
+                        if part.strip() not in ("", "_")
+                        and re.fullmatch(DECL_NAME_RE, part.strip())
+                    ]
             if name is None and kind == "instance" and (
                 tail == "(" or re.match(r"\(\s*priority\b", tail)
             ):
@@ -598,7 +632,10 @@ def parse_file(path: Path) -> list[dict]:
                         name, wrapped_tail = wrapped
                         name = _unquote_name(name)
                         tail_for_sig = (name + " " + wrapped_tail).strip()
-            if name is None:
+            if alias_names:
+                name = alias_names[0]
+                tail_for_sig = tail
+            elif name is None:
                 wrapped = (
                     wrapped_decl_name(idx, kind)
                     if not tail or tail.startswith("--")
@@ -616,34 +653,47 @@ def parse_file(path: Path) -> list[dict]:
             elif tail_for_sig is None:
                 name = _unquote_name(name)
                 tail_for_sig = (name + " " + tail).strip()
-            namespace = current_namespace()
-            if name.startswith("_root_."):
-                # A `_root_.`-prefixed declaration name escapes the enclosing
-                # namespace in Lean (`def _root_.Baz.qux` inside
-                # `namespace Foo` declares Baz.qux, not Foo._root_.Baz.qux).
-                full_name = name[len("_root_."):]
-                components = _name_components(full_name)
-                namespace = ".".join(components[:-1])
-            else:
-                full_name = f"{namespace}.{name}" if namespace else name
-                components = _name_components(name) if "." in name else [name]
-            # Dedup uses the last component. A quoted identifier such as
-            # «a.b» stays whole in both ordinary and root-qualified names.
-            decls.append({
-                "short_name": components[-1] if components else name,
-                "name": full_name,
-                "kind": kind,
-                "namespace": namespace,
-                "line": idx,
-                "signature": (kind + " " + tail_for_sig)[:200],
-                "doc": _docstring_head(pending_doc),
-            })
+            base_namespace = current_namespace()
+            for record_name in alias_names or [name]:
+                namespace = base_namespace
+                if record_name.startswith("_root_."):
+                    # A `_root_`-prefixed declaration name escapes the
+                    # enclosing namespace in Lean (`def _root_.Baz.qux`
+                    # inside `namespace Foo` declares Baz.qux, not
+                    # Foo._root_.Baz.qux).
+                    full_name = record_name[len("_root_."):]
+                    components = _name_components(full_name)
+                    namespace = ".".join(components[:-1])
+                else:
+                    full_name = (f"{namespace}.{record_name}"
+                                 if namespace else record_name)
+                    components = (_name_components(record_name)
+                                  if "." in record_name else [record_name])
+                # Dedup uses the last component. A quoted identifier such
+                # as «a.b» stays whole in both ordinary and
+                # root-qualified names.
+                decls.append({
+                    "short_name": components[-1] if components else record_name,
+                    "name": full_name,
+                    "kind": kind,
+                    "namespace": namespace,
+                    "line": idx,
+                    "signature": (kind + " " + tail_for_sig)[:200],
+                    "doc": _docstring_head(pending_doc),
+                })
             pending_doc = ""
         elif raw.strip() and not raw.lstrip().startswith("--"):
             # Non-blank, non-comment line that's not a decl drops pending doc.
             # (Real-world: a doc-comment immediately preceding the decl pairs;
             # intervening blank lines are OK, but other content breaks the link.)
-            if not raw.lstrip().startswith(("open ", "set_option", "variable")):
+            if not raw.lstrip().startswith(
+                    ("open ", "set_option", "variable", "include ", "omit ")) \
+                    and not re.fullmatch(
+                        r"\s*(?:private|public|protected|noncomputable|meta|"
+                        r"partial|local|scoped|unsafe|nonrec)"
+                        r"(?:\s+(?:private|public|protected|noncomputable|meta|"
+                        r"partial|local|scoped|unsafe|nonrec))*\s*",
+                        scope):
                 pending_doc = ""
 
     return decls

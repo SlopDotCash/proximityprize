@@ -12,7 +12,8 @@ import Mathlib.Algebra.Field.ZMod
 /-!
 # Field codecs: division by an arbitrary weight
 
-These checks exercise `Sumcheck.Codec.divCoeff` from `ArkLib.Extensions.ProofSystem.Sumcheck.CodecField`,
+These checks exercise `Sumcheck.Codec.divCoeff` from
+`ArkLib.Extensions.ProofSystem.Sumcheck.CodecField`,
 the codec that omits one coefficient and recovers it by dividing by the rule's weight on it.
 
 * **A nonzero weight other than `1`.** Over `ZMod 7` the Boolean rule puts weight `2` on `c₀`.
@@ -44,10 +45,10 @@ the codec that omits one coefficient and recovers it by dividing by the rule's w
 
 ## References
 
-* `ArkLib.Extensions.ProofSystem.Sumcheck.CodecField`: the module under test, with the codec `divCoeff`, the
-  zero-weight cases and the rounds with `divCoeff`.
-* `ArkLib.Extensions.ProofSystem.Sumcheck.InvariantRound`: the round with an invariant that the zero-weight
-  family `Φ₂` instantiates.
+* `ArkLib.Extensions.ProofSystem.Sumcheck.CodecField`: the module under test, with the codec
+  `divCoeff`, the zero-weight cases and the rounds with `divCoeff`.
+* `ArkLib.Extensions.ProofSystem.Sumcheck.InvariantRound`: the round with an invariant that the
+  zero-weight family `Φ₂` instantiates.
 -/
 
 namespace Sumcheck.CodecFieldTest

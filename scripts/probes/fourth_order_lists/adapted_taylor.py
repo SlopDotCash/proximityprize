@@ -261,19 +261,37 @@ def main(args):
             agreement = int(args[6]) if len(args) == 7 else None
         except ValueError:
             raise SystemExit("r, m, W, v, c and agreement must be integers") from None
-        if args[0] != "bls" and (not args[0].isdecimal() or int(args[0]) < 128):
-            raise SystemExit(f"budget must be 'bls' or an integer exponent >= 128, got {args[0]!r}")
+        if args[0] != "bls":
+            if not args[0].isdecimal():
+                raise SystemExit(f"budget must be 'bls' or an integer exponent >= 128, got {args[0]!r}")
+            try:
+                exponent = int(args[0])
+            except ValueError:
+                # A digit string past the int conversion limit (4300
+                # digits) raised here as a traceback instead of a refusal.
+                raise SystemExit(f"budget must be 'bls' or an integer exponent >= 128, got {args[0]!r}") from None
+            # budget_of materialises 2**(exponent - 128) and the result
+            # is printed, so an exponent past any prime this probe can
+            # name (the BLS prime is 255 bits) is refused before that
+            # computation instead of exhausting memory on it.
+            if exponent < 128 or exponent > 4096:
+                raise SystemExit(f"budget must be 'bls' or an integer exponent from 128 to 4096, got {args[0]!r}")
         if r not in (2, 4, 8, 16):
             raise SystemExit(f"r must be one of 2, 4, 8, 16, got {r}")
         if m < 1 or min(W, v, c) < 0:
             raise SystemExit(f"need m >= 1 and W, v, c >= 0, got m={m} W={W} v={v} c={c}")
         if agreement is not None and agreement < 1:
             raise SystemExit(f"agreement must be positive, got {agreement}")
-        print("command: python3 adapted_taylor.py", *args)
         try:
-            print(verify_profile(args[0], r, m, W, v, c, agreement))
+            result = verify_profile(args[0], r, m, W, v, c, agreement)
         except ValueError as error:
             raise SystemExit(str(error)) from error
+        # Print the command line only once the profile verifies: a
+        # profile that fails verification (an agreement below the
+        # first feasible one, or a budget its charge exceeds) is an
+        # invalid-argument refusal, and refusals print nothing.
+        print("command: python3 adapted_taylor.py", *args)
+        print(result)
         return
     print("command: python3 adapted_taylor.py")
     selftest()

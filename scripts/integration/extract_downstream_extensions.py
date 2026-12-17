@@ -68,7 +68,7 @@ START_RE = re.compile(
     r"variables|include|omit|open|export|attribute|set_option|macro|macro_rules|"
     r"syntax|notation|notation3|infix|infixl|infixr|prefix|postfix|elab|elab_rules|"
     r"initialize|builtin_initialize|declare_syntax_cat|simproc|example|seal|unseal|"
-    r"mutual|module|prelude|import|deriving\s+instance)(?=\s|:|$))"
+    r"mutual|module|prelude|import|deriving\s+instance)(?=\s|:|$|«))"
 )
 
 
@@ -271,7 +271,7 @@ def head_info(masked: str) -> tuple[str, str | None, bool, str, bool]:
             break
         modifiers.append(match.group(1))
         remaining = remaining[match.end():].lstrip()
-    match = re.match(r"(#[\w]+|[A-Za-z_][A-Za-z_0-9]*)(?=\s|:|$)", remaining)
+    match = re.match(r"(#[\w]+|[A-Za-z_][A-Za-z_0-9]*)(?=\s|:|$|«)", remaining)
     if not match:
         return ("attribute-prefix" if not remaining else "unknown", None,
                 any(x in modifiers for x in ("private", "local")), remaining,
@@ -361,7 +361,7 @@ def promotion_key(text: str, command: Command) -> tuple | None:
             offset += 1
     modifier = "|".join(sorted(MODIFIERS, key=len, reverse=True))
     head = re.match(r"((?:(?:" + modifier + r")\s+)*)" + re.escape(command.kind)
-                    + r"(?=\s|:|$)", code[offset:])
+                    + r"(?=\s|:|$|«)", code[offset:])
     if not head:
         return None
     modifiers = head[1].split()
@@ -625,7 +625,10 @@ def _remap_mask(text: str) -> str:
 def remap_imports(text: str, mapping: dict[str, str]) -> str:
     masked = _remap_mask(text)
     replacements = []
-    pattern = re.compile(r"(?m)^[ \t]*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([^\n]+)")
+    pattern = re.compile(
+        r"(?m)^[ \t]*(?:module[ \t]+)?(?:prelude[ \t]+)?"
+        r"(?:(?:public|meta)[ \t]+)*import(?=$|[ \t«])[ \t]*"
+        r"(?:all(?=$|[ \t«])[ \t]*)?([^\n]+)")
     for match in pattern.finditer(masked):
         spans = [(match.start(1), match.group(1))]
         # One import command takes a module list, and its tokens may be
@@ -654,7 +657,10 @@ def remap_imports(text: str, mapping: dict[str, str]) -> str:
                 old = plain_module_name(token.group(0))
                 if old in mapping:
                     start = span_start + token.start()
-                    replacements.append((start, start + len(token.group(0)), mapping[old]))
+                    separator = " " if start and (text[start - 1].isalnum()
+                                                  or text[start - 1] == "_") else ""
+                    replacements.append(
+                        (start, start + len(token.group(0)), separator + mapping[old]))
     for start, end, replacement in reversed(replacements):
         text = text[:start] + replacement + text[end:]
     return text

@@ -113,6 +113,13 @@ The finite-field certificate uses Proth's test: the displayed odd cofactor is be
 
 ## Components of an exceptional locator on the dyadic subgroup
 
+The [spare graph](apolar-spare-graph.md) detects when a family of $e+2$
+parameters extends to $e+3$ and classifies the other cases by six possible
+degrees. At most eleven components remain in either the
+[nonconstant](apolar-spare-normalization.md) or the
+[saturated](apolar-saturated-wronskian.md) case on the named subgroups.
+The earlier direct bound below gives the starting point for those arguments.
+
 Suppose $M\ge h+1$ and $H=\mu_n$ in either designated production field or in the explicit budget-$h+3$ field. As proved above, $r=e=3l$, $W$ is invertible on $D$, and every selected bad fiber is reduced and contained in $H$. In particular $D$ itself is reduced: any repeated horizontal component meets every fiber with multiplicity at least two, and there are no vertical components over the parameter line. For every geometrically irreducible component $C\subset D$ of bidegree $(u,v)$, restriction of the invertible section trivializes $\mathcal O_C(l+1,-3(l+1))$. Its degree is $(l+1)(v-3u)$, hence $v=3u$. Here $v>0$ by finiteness over the parameter line, so $u>0$ as well.
 
 In fact $u$ is **at least 16 and cannot equal 17**. The argument works over the algebraic closure and applies to each geometric component separately, including those permuted by Frobenius.

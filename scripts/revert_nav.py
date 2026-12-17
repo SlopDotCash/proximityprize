@@ -2,6 +2,7 @@ import os
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote
 
 
 def _attributes(attrs):
@@ -29,9 +30,19 @@ class _NavSpans(HTMLParser):
     lower-cased -- the same approach inject_nav uses to detect them.
     """
 
+    # Elements whose contents are text (textarea/title are RCDATA) or
+    # inert (template) in a browser: markup quoted inside them is not a
+    # tag, exactly like the comment/script-string cases above. The
+    # parser only treats script/style/textarea/title as CDATA, so
+    # without this a sample nav block or stylesheet link inside a
+    # template was deleted as if it were the injected one -- the same
+    # inert content inject_nav already refuses to take for a real tag.
+    _INERT_CONTENT = frozenset({"textarea", "title", "template"})
+
     def __init__(self, content):
         super().__init__(convert_charrefs=False)
         self._content = content
+        self._inert_stack = []
         # HTMLParser.getpos() only counts '\n' as a line break, so
         # str.splitlines() (which also breaks on \f, \u2028, ...) would
         # shift every later span and delete content before the nav.
@@ -53,9 +64,18 @@ class _NavSpans(HTMLParser):
         return self._line_starts[line - 1] + column
 
     def handle_starttag(self, tag, attrs):
+        if self._inert_stack:
+            if tag in self._INERT_CONTENT:
+                self._inert_stack.append(tag)
+            return
+        if tag in self._INERT_CONTENT:
+            self._inert_stack.append(tag)
+            return
         attributes = _attributes(attrs)
         if tag == "link" and self._nav_start is None:
-            href = attributes.get("href") or ""
+            href = unquote(
+                (attributes.get("href") or "").split("?", 1)[0].split("#", 1)[0]
+            ).replace("\\", "/")
             # The injected link's file name is exactly global_nav.css; a
             # suffix match also deletes a page's own stylesheet whose name
             # merely ends with it (foo-global_nav.css).
@@ -78,12 +98,16 @@ class _NavSpans(HTMLParser):
         # block exactly like <div>, and only a later </div> closes it.
         # Treating it as a complete empty block removed the nav only
         # up to the first </div> and left the rest behind on success.
-        if tag == "div":
-            self.handle_starttag(tag, attrs)
-        elif tag == "link":
+        # The slash on <textarea/> or <template/> is likewise ignored
+        # and the element stays open until its end tag.
+        if tag in ("div", "link") or tag in self._INERT_CONTENT:
             self.handle_starttag(tag, attrs)
 
     def handle_endtag(self, tag):
+        if self._inert_stack:
+            if tag == self._inert_stack[-1]:
+                self._inert_stack.pop()
+            return
         if tag == "div" and self._nav_start is not None:
             self._nav_depth -= 1
             if self._nav_depth == 0:

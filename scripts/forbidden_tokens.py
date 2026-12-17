@@ -1579,6 +1579,7 @@ def find_true_placebos(reading: Reading, live: str | None = None) -> list[tuple[
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
+        allow_abbrev=False,
         description="Reject axiom-laundering tokens in live Lean source (CI gate 1).")
     parser.add_argument("paths", nargs="*",
                         help="Lean files or directories "

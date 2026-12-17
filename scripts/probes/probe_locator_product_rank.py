@@ -1,5 +1,14 @@
 """Exact contraction bounds for locator-product-rank.md."""
 
+import argparse as _argparse
+
+if __name__ == "__main__":
+    _argparse.ArgumentParser(
+        allow_abbrev=False,
+        description="Exact contraction bounds for locator-product-rank.md.",
+        epilog="Run without arguments.",
+    ).parse_args()
+
 from functools import cache
 from math import comb
 

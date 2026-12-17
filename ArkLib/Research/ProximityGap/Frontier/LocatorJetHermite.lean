@@ -111,7 +111,7 @@ theorem interpolation_det {block : Fin d → K} {o : Fin d → ℕ} (ho : Enumer
         Matrix.row, M, interpolation, Matrix.of_apply, jet, taylor_X_pow] at hv
       simpa only [p, map_sum, finsetSum_coeff, taylor_monomial, coeff_C_mul] using hv
     have zero := congrArg (fun f : K[X] => f.coeff i.val) (hermite_zero ho hp hz)
-    simpa [p, finsetSum_coeff, Finsupp.single_apply, Fin.val_inj] using zero
+    simpa [p, finsetSum_coeff, coeff_monomial, Finsupp.single_apply, Fin.val_inj] using zero
   have hu := Matrix.linearIndependent_row_iff_isUnit.mp li
   exact ((Matrix.isUnit_iff_isUnit_det M).mp hu).ne_zero
 

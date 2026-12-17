@@ -2,9 +2,10 @@
 
 A negative or unit --block was passed to the BKZ reduction for the
 nine-site case, an explicit --block alongside --case five-pairs was
-silently ignored (that case always uses exact LLL), and the flint
+silently ignored (that case always uses exact LLL), the flint
 import at module top blocked argument handling where flint is
-absent.
+absent, and abbreviated long options were silently accepted as
+the documented spellings.
 """
 
 import subprocess
@@ -38,6 +39,17 @@ class Mu256LocatorWindowsArguments(unittest.TestCase):
                     capture_output=True, text=True, timeout=30)
                 self.assertNotEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stdout, "")
+                self.assertNotIn("Traceback", result.stderr)
+
+    def test_abbreviated_long_options_refused(self):
+        for args in [("--fi", "1"), ("--ca", "nine"), ("--bl", "37")]:
+            with self.subTest(args=args):
+                result = subprocess.run(
+                    [sys.executable, "-S", str(PROBE), *args],
+                    capture_output=True, text=True, timeout=30)
+                self.assertNotEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("unrecognized arguments", result.stderr)
                 self.assertNotIn("Traceback", result.stderr)
 
 

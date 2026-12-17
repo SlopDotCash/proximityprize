@@ -14,7 +14,8 @@ from pathlib import Path
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Check a build log for warnings under selected path prefixes."
+        description="Check a build log for warnings under selected path prefixes.",
+        allow_abbrev=False,
     )
     parser.add_argument("log_file", help="Path to the captured build log.")
     parser.add_argument(
@@ -79,6 +80,7 @@ def _without_dot_slash(path: str) -> str:
     # and left unresolved it matched neither the prefix nor the inventory
     # and its warning escaped the budget. A leading ".." (one that would
     # climb out of the tree) is kept, so it still matches nothing here.
+    path = path.replace("\\", "/")
     parts: list[str] = []
     for part in path.split("/"):
         if part in ("", "."):
@@ -156,7 +158,11 @@ def _load_source_inventory(path: Path) -> set[str] | None:
     # silently escape the budget. An entry that is only ``./`` names no
     # file at all, so it is malformed like an empty entry.
     normalized = [_without_dot_slash(f) for f in files]
-    if not all(normalized):
+    if (
+        not all(normalized)
+        or any(f != f.strip() for f in files)
+        or any(entry.endswith("/") for entry in normalized)
+    ):
         print(
             f"ERROR: source inventory {path} must be an object with a "
             f'non-empty "files" list of strings',
@@ -220,8 +226,10 @@ def main() -> int:
         if source_files is None:
             return 1
     offenders: list[str] = []
+    ansi = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\\\)|[@-Z\\-_])")
 
-    for line in lines:
+    for raw_line in lines:
+        line = ansi.sub("", raw_line)
         if not line.startswith("warning: "):
             continue
         # Lean prints the path as invoked, so a log captured from the repo

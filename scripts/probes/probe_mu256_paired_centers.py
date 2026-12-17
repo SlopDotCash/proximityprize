@@ -10,8 +10,6 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from flint import fmpz_mat
-
 from probe_mu64_unit_lattice import require
 from probe_mu256_joint_transfer import outer_bound, short_basis, verify_fields
 from probe_mu256_locator_windows import congruence_basis, expanded_logs
@@ -62,6 +60,7 @@ def check(entry):
     weights = [scale]*n
     if case == 'centered':
         weights[-1] = 1
+    from flint import fmpz_mat
     metric = fmpz_mat([[int(i == j)*weights[i] for j in range(n)] for i in range(n)])
     gram = short_basis(basis*metric*basis.transpose(), 0)
     radius = 992 if case == 'midpoint' else 496
@@ -91,12 +90,13 @@ def shapes(case):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--field', type=int, choices=(1,2))
     parser.add_argument('--case', choices=('rectangle','centered','midpoint'))
     parser.add_argument('--jobs', type=int, default=1)
     args = parser.parse_args()
-    require(args.jobs >= 1, 'number of workers must be positive')
+    if args.jobs < 1:
+        parser.error('--jobs must be positive')
     check_combinatorial_example()
     src = Path(__file__).resolve().with_name('probe_mu256_joint_transfer.cpp')
     with tempfile.TemporaryDirectory() as tmp:

@@ -29,6 +29,8 @@ class AuthorsOthersTests(unittest.TestCase):
             common.split_authors("Others, Jane and Smith, John"),
             ["Others, Jane", "Smith, John"])
         self.assertEqual(common.split_authors("{others}"), ["{others}"])
+        self.assertEqual(common.split_authors("{others} and Smith, John"),
+                         ["{others}", "Smith, John"])
 
 
 if __name__ == "__main__":

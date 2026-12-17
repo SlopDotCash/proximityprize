@@ -1,5 +1,14 @@
 """Exact checks for overlapping-sublists.md."""
 
+import argparse as _argparse
+
+if __name__ == "__main__":
+    _argparse.ArgumentParser(
+        allow_abbrev=False,
+        description="Exact checks for overlapping-sublists.md.",
+        epilog="Run without arguments.",
+    ).parse_args()
+
 from math import comb
 
 if __package__:

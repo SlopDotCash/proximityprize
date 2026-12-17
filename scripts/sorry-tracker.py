@@ -188,90 +188,75 @@ def find_and_read_imports(file_content: str, repo_root: str, web_search: bool) -
             package_map[package_name] = path
             package_map_folded.setdefault(package_name.casefold(), path)
 
-    lines = file_content.splitlines()
-    index = 0
-    while index < len(lines):
-        match = IMPORT.match(lines[index])
-        if not match:
-            index += 1
+    live, _exhausted = lean_lexer.live_text(file_content)
+    modules = [name for _, name in lean_lexer.import_tokens(live)
+               if MODULE_NAME.fullmatch(name)]
+    for import_path_str in modules:
+        # A quoted component is one component even if it holds a `.`
+        # (`«a.b».Foo`), and its quotes are not part of the file name:
+        # `«my-module».Foo` lives at `my-module/Foo.lean`, so split the
+        # name into its components and unquote each before the lookup.
+        import_parts = [
+            part[1:-1] if part.startswith("«") and part.endswith("»") else part
+            for part in re.findall(_COMPONENT, import_path_str)
+        ]
+
+        # A quoted component can spell `..`, contain `/`, or be absolute;
+        # joined unchecked it would read a file outside the checkout into
+        # the model prompt. Reject such components outright, and require
+        # the resolved file to stay under the base it was found through
+        # (a symlinked file must not escape either).
+        if any(part in ('', '.', '..') or '/' in part or '\\' in part
+               for part in import_parts):
+            print(f"⚠️  Refusing import with path-escaping component: "
+                  f"{import_path_str}", file=sys.stderr)
             continue
-        modules = _import_tokens(match.group(1))
-        index += 1
-        while index < len(lines):
-            stripped = lines[index].strip()
-            if not stripped:
-                index += 1
-                continue
-            if NEXT_COMMAND.match(stripped) or not _is_import_continuation(stripped):
-                break
-            modules.extend(_import_tokens(stripped))
-            index += 1
-        for import_path_str in modules:
-            # A quoted component is one component even if it holds a `.`
-            # (`«a.b».Foo`), and its quotes are not part of the file name:
-            # `«my-module».Foo` lives at `my-module/Foo.lean`, so split the
-            # name into its components and unquote each before the lookup.
-            import_parts = [
-                part[1:-1] if part.startswith("«") and part.endswith("»") else part
-                for part in re.findall(_COMPONENT, import_path_str)
-            ]
 
-            # A quoted component can spell `..`, contain `/`, or be absolute;
-            # joined unchecked it would read a file outside the checkout into
-            # the model prompt. Reject such components outright, and require
-            # the resolved file to stay under the base it was found through
-            # (a symlinked file must not escape either).
-            if any(part in ('', '.', '..') or '/' in part or '\\' in part
-                   for part in import_parts):
-                print(f"⚠️  Refusing import with path-escaping component: "
-                      f"{import_path_str}", file=sys.stderr)
-                continue
+        relative_path = os.path.join(*import_parts) + '.lean'
 
-            relative_path = os.path.join(*import_parts) + '.lean'
+        def contained(base: str) -> str | None:
+            candidate = os.path.join(base, relative_path)
+            if not os.path.isfile(candidate):
+                return None
+            resolved = os.path.realpath(candidate)
+            if os.path.commonpath([resolved, os.path.realpath(base)]) \
+                    != os.path.realpath(base):
+                return None
+            return candidate
 
-            def contained(base: str) -> str | None:
-                candidate = os.path.join(base, relative_path)
-                if not os.path.isfile(candidate):
-                    return None
-                resolved = os.path.realpath(candidate)
-                if os.path.commonpath([resolved, os.path.realpath(base)]) \
-                        != os.path.realpath(base):
-                    return None
-                return candidate
+        full_path = None
 
-            full_path = None
+        # 1. Check dependencies
+        if import_parts:
+            package_root = package_map.get(import_parts[0])
+            if package_root is None:
+                package_root = package_map_folded.get(import_parts[0].casefold())
+            if package_root is not None:
+                full_path = contained(package_root)
 
-            # 1. Check dependencies
-            if import_parts:
-                package_root = package_map.get(import_parts[0])
-                if package_root is None:
-                    package_root = package_map_folded.get(import_parts[0].casefold())
-                if package_root is not None:
-                    full_path = contained(package_root)
+        # 2. Check project root and src/
+        if not full_path:
+            full_path = contained(repo_root) or contained(
+                os.path.join(repo_root, 'src'))
 
-            # 2. Check project root and src/
-            if not full_path:
-                full_path = contained(repo_root) or contained(
-                    os.path.join(repo_root, 'src'))
-
-            if full_path:
-                try:
-                    with open(full_path, 'r', encoding='utf-8') as f:
-                        content = f.read()
-                        if len(content) < MAX_IMPORT_FILE_SIZE:
-                            imported_content.append(f"\n---\n-- Content from: {import_path_str}\n---\n{content}")
-                        else:
-                            print(f"⚠️  Skipping large import: {import_path_str}")
-                except OSError as e:
-                    print(f"⚠️  Could not read import file {full_path}: {e}", file=sys.stderr)
-            elif web_search:
-                print(
-                    f"⚠️  Could not resolve import '{import_path_str}'; "
-                    "web-search fallback is not implemented.",
-                    file=sys.stderr,
-                )
-            else:
-                print(f"⚠️  Could not find imported file for: {import_path_str}")
+        if full_path:
+            try:
+                with open(full_path, 'r', encoding='utf-8') as f:
+                    content = f.read()
+                    if len(content) < MAX_IMPORT_FILE_SIZE:
+                        imported_content.append(f"\n---\n-- Content from: {import_path_str}\n---\n{content}")
+                    else:
+                        print(f"⚠️  Skipping large import: {import_path_str}")
+            except OSError as e:
+                print(f"⚠️  Could not read import file {full_path}: {e}", file=sys.stderr)
+        elif web_search:
+            print(
+                f"⚠️  Could not resolve import '{import_path_str}'; "
+                "web-search fallback is not implemented.",
+                file=sys.stderr,
+            )
+        else:
+            print(f"⚠️  Could not find imported file for: {import_path_str}")
 
     return "".join(imported_content)
 
@@ -536,6 +521,12 @@ def find_sorries_in_diff(diff_file_path: str, repo_root: str, web_search: bool) 
             sorry_line_num = added_line_num
 
             full_file_path = os.path.join(repo_root, current_file)
+            repo_real = os.path.realpath(repo_root)
+            if os.path.commonpath(
+                    [os.path.realpath(full_file_path), repo_real]) != repo_real:
+                print(f"⚠️ Diff path escapes the repository: {current_file}",
+                      file=sys.stderr)
+                continue
             if not os.path.exists(full_file_path):
                 print(f"⚠️ Could not find file from diff: {full_file_path}", file=sys.stderr)
                 continue

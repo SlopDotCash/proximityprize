@@ -44,13 +44,26 @@ def category_of(module_id: str) -> str | None:
         end = rest.find('»')
         if end == -1:
             return None
+        # The quoted spelling must be the whole component: an empty
+        # ``«»`` names no category, and text glued after the closing
+        # guillemet (``ArkLib.«Data»Foo``) is not a module id at all.
+        # Counting either invented a phantom category node (labelled
+        # ``«»`` or ``Data``) with a module count in the DOT output,
+        # for a node the dependency generator never emitted.
+        if end == 1 or (end + 1 < len(rest) and rest[end + 1] != '.'):
+            return None
         category = rest[:end + 1]
         inner = category[1:-1]
         if inner and '.' not in inner and not any(c.isspace() for c in inner):
             return inner
         return category
     category = rest.split('.', 1)[0]
-    return category or None
+    # A plain component cannot contain whitespace or guillemets; either
+    # means the id is malformed (``ArkLib.Data Foo.Bar``), not a
+    # category spelled with a space.
+    if not category or any(c.isspace() or c in '«»' for c in category):
+        return None
+    return category
 
 
 def generate_top_level_graph(json_file: str, output_file: str):

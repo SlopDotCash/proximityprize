@@ -639,15 +639,43 @@ def trend(rate_denom, d, ms, nexp=18, rounds=300):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("cmd", choices=["selftest", "scan", "trend", "paramtrend", "param2"])
-    ap.add_argument("--rate", type=int, default=2)
-    ap.add_argument("--d", type=int, default=6)
-    ap.add_argument("--m", type=int, default=64)
-    ap.add_argument("--ms", type=str, default="32,48,64,96")
-    ap.add_argument("--nexp", type=int, default=18)
-    ap.add_argument("--rounds", type=int, default=400)
+    # Defaults stay None until after the per-command check below, so an
+    # explicitly passed option is distinguishable from an omitted one.
+    ap.add_argument("--rate", type=int, default=None)
+    ap.add_argument("--d", type=int, default=None)
+    ap.add_argument("--m", type=int, default=None)
+    ap.add_argument("--ms", type=str, default=None)
+    ap.add_argument("--nexp", type=int, default=None)
+    ap.add_argument("--rounds", type=int, default=None)
     args = ap.parse_args()
+    # Refuse options the chosen command never reads instead of silently
+    # dropping them: `scan --ms 999` used to run the scan and exit 0
+    # while --ms (read only by trend/paramtrend) was ignored, and
+    # `selftest --d 99` passed the selftest untouched.
+    used = {
+        "selftest": (),
+        "scan": ("rate", "d", "m", "nexp", "rounds"),
+        "trend": ("rate", "d", "ms", "nexp", "rounds"),
+        "paramtrend": ("rate", "d", "ms", "nexp"),
+        "param2": ("rate", "d", "m", "nexp"),
+    }[args.cmd]
+    for name in ("rate", "d", "m", "ms", "nexp", "rounds"):
+        if name not in used and getattr(args, name) is not None:
+            ap.error(f"--{name} does not apply to {args.cmd}")
+    if args.rate is None:
+        args.rate = 2
+    if args.d is None:
+        args.d = 6
+    if args.m is None:
+        args.m = 64
+    if args.ms is None:
+        args.ms = "32,48,64,96"
+    if args.nexp is None:
+        args.nexp = 18
+    if args.rounds is None:
+        args.rounds = 400
     if args.d < 1:
         ap.error("--d must be positive (derivative order)")
     if args.rate < 2 or args.rate & (args.rate - 1):

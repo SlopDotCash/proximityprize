@@ -1,5 +1,10 @@
 """Exact arithmetic for the single-factor exclusion in affine-third.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: affine_third.py")
+
 from fractions import Fraction as Q
 from math import ceil
 

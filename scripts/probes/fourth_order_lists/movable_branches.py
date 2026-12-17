@@ -1,5 +1,10 @@
 """Exact symbolic branch comparisons and population bounds for movable-branches.md."""
 
+if __name__ == "__main__":
+    import sys as _sys
+    if len(_sys.argv) > 1:
+        _sys.exit("usage: movable_branches.py")
+
 from collections import defaultdict
 from fractions import Fraction as F
 from functools import lru_cache

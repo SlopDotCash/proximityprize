@@ -111,7 +111,7 @@ HOLES=()
 FILE_LIST="$(mktemp)"
 SCAN_OUT="$(mktemp)"
 trap 'rm -f "$FILE_LIST" "$SCAN_OUT"' EXIT
-if ! find -L ArkLib -name '*.lean' -print0 | sort -z > "$FILE_LIST"; then
+if ! find -L ArkLib -type f -name '*.lean' -print0 | sort -z > "$FILE_LIST"; then
   echo "ERROR: failed to enumerate ArkLib/*.lean files" >&2
   exit 1
 fi

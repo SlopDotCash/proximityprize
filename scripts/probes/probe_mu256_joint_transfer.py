@@ -141,7 +141,7 @@ def verify_shift(h, rows, fields, binary, block):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--block', type=int, default=36, help='BKZ block, 0 uses exact LLL only')
     parser.add_argument('--shifts', nargs='+', type=int, choices=range(1, 129))
     args = parser.parse_args()

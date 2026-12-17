@@ -2,6 +2,7 @@ import os
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote
 
 def get_relative_path(current_file, target_path):
     return os.path.relpath(target_path, os.path.dirname(current_file))
@@ -32,6 +33,32 @@ def _attributes(attrs):
     for key, value in attrs:
         result.setdefault(key, value)
     return result
+
+
+def _stylesheet_applies_on_screen(attributes):
+    rel = (attributes.get("rel") or "").lower().split()
+    if "stylesheet" not in rel or "alternate" in rel:
+        return False
+    if "disabled" in attributes:
+        return False
+    media = attributes.get("media")
+    if media is None or not media.strip():
+        return True
+    for query in media.lower().split(","):
+        query = query.strip()
+        if query.startswith("("):
+            return True
+        tokens = query.split()
+        if not tokens:
+            continue
+        negated = tokens[0] == "not"
+        if tokens[0] in ("only", "not"):
+            tokens = tokens[1:]
+        if not tokens:
+            continue
+        if (tokens[0] in ("all", "screen")) != negated:
+            return True
+    return False
 
 
 class _InsertionPoints(HTMLParser):
@@ -107,9 +134,14 @@ class _InsertionPoints(HTMLParser):
         attributes = _attributes(attrs)
         if attributes.get("id") == "arklib-global-nav":
             self.has_nav = True
+        href = unquote(
+            (attributes.get("href") or "").split("?", 1)[0].split("#", 1)[0]
+        ).replace("\\", "/")
+        while href.startswith("./"):
+            href = href[2:]
         if (tag == "link"
-                and attributes.get("href") == self._css_href
-                and "stylesheet" in (attributes.get("rel") or "").lower().split()):
+                and href == self._css_href.replace("\\", "/")
+                and _stylesheet_applies_on_screen(attributes)):
             self.has_css = True
         if tag == "body" and self.body_open_end is None:
             self.body_open_end = self._offset() + len(self.get_starttag_text())
