@@ -1,5 +1,20 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Written half-rate MCA safety through 346,091,824 errors.**
+[Deleting regular assignments](mca-polar-deletion.md) leaves forced
+powers in every interpolation level. The [terminal comparison](mca-deletion-terminal.md)
+uses the resulting larger allowance and verifies all 414 triples.
+Lean checks supporting rank and chart lemmas. The full proof uses
+written geometry and exact arithmetic.
+
+**2026-12-17 · End-to-end MCA improvements at all four rates.**
+[Three parent coordinates and nested supports](mca-cubic-parents.md)
+raise the Lean safety counts by 565,329, 762,062, 507,355 and 379,673
+errors. The new `Cubic18.production` includes the half-rate pole
+ceiling 520,093,677. The stronger written safety bounds remain separate.
+A [three-group example](mca-dual-obstruction.md) rules out counting
+unmarked rows as marked in a proposed dual dimension estimate.
+
 **2026-12-17 · Eighth-rate MCA safety through 752,141,824 errors.**
 [Leading coefficients and specialized multiplicity](mca-eighth-top.md)
 add 100,000 errors. The replay covers 183,828 shapes and all 401 new
