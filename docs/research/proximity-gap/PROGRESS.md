@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The height-$2^{22}$ list parameter is cyclic or dihedral.**
+[A curve count](boundary-fibre-quotient.md) excludes the residual
+quadratic map at the top height in the half-rate BLS dimension-134
+case. The affine reflection case uses product and ratio coordinates.
+Lean verifies three point-count certificates, the incidence comparison
+and the coordinate identities. The classification is written. List
+counts on the remaining quotient grids are open.
+
 **2026-12-17 · Earlier list failure at eighth rate on both named primes.**
 A [third reserved fibre](quarter-fibre-reserve.md) and an
 [overlap bound](pole-overlap-refinement.md) put first failure at or

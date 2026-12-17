@@ -189,6 +189,7 @@ import ArkLib.Research.ProximityGap.Frontier.BlockHankel
 import ArkLib.Research.ProximityGap.Frontier.BlockSumNormNoGo
 import ArkLib.Research.ProximityGap.Frontier.BlsScalarListThreshold
 import ArkLib.Research.ProximityGap.Frontier.BlsScalarSubgroup
+import ArkLib.Research.ProximityGap.Frontier.BoundaryFibreQuotient
 import ArkLib.Research.ProximityGap.Frontier.BoundaryFullMass
 import ArkLib.Research.ProximityGap.Frontier.BoundaryListMcaSeparation
 import ArkLib.Research.ProximityGap.Frontier.BoundaryLowerRates
