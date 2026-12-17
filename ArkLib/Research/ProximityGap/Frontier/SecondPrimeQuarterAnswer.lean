@@ -5,7 +5,7 @@ SPDX-License-Identifier: MIT OR Apache-2.0
 import ArkLib.Research.ProximityGap.Frontier.SmoothDomainMcaEquivalence
 import ArkLib.Research.ProximityGap.Frontier.SponsorRegimeBracket
 import ArkLib.Research.ProximityGap.Frontier.McaListProjection
-import ArkLib.Research.ProximityGap.Frontier.FixedHasseQuarterSafety
+import ArkLib.Research.ProximityGap.Frontier.QuadraticHasseQuarterSafety
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimePlanarQuartet
 
 /-!
@@ -90,13 +90,13 @@ abbrev p₂ := ArkLib.ProximityGap.PrizeShapePrimeP30Second.P
 
 local instance : Fact p₂.Prime := ⟨prime_P⟩
 
-/-- Safety through 530,004,682 errors on every grid over P2. -/
+/-- Safety through 530,085,876 errors on every grid over P2. -/
 theorem quarter_safe {I : Type} [Fintype I] [Nonempty I]
     (D : I ↪ ZMod p₂) (hn : Fintype.card I = N) :
     epsMCA (F := ZMod p₂) (ReedSolomon.code D 268435456 : Set (I → ZMod p₂))
-      (gridPt (ι := I) 530004682) ≤ ((prizeThreshold : ℝ≥0) : ℝ≥0∞) := by
+      (gridPt (ι := I) 530085876) ≤ ((prizeThreshold : ℝ≥0) : ℝ≥0∞) := by
   classical
-  have hs := (FixedHasseQuarterSafety.quarter_safety D hn
+  have hs := (QuadraticHasseQuarterSafety.quarter_safety D hn
     (by rw [ZMod.card]; decide) (by rw [ZMod.ringChar_zmod_n]; decide) 1).1
   rw [epsMCA_interleaved_eq] at hs
   rw [threshold_eq, gridPt, hn]
@@ -109,7 +109,7 @@ theorem quarter_answer {I : Type} [Fintype I] [Nonempty I]
     (D : I ↪ ZMod p₂) [ReedSolomon.Smooth D] (hn : Fintype.card I = N) :
     ∃ e : Fin (Fintype.card I + 1),
       RankReview.mcaAnswer D (prizeThreshold : ℝ≥0) 268435456 = some e ∧
-        530004683 ≤ e.val ∧ e.val ≤ 553648129 := by
+        530085877 ≤ e.val ∧ e.val ≤ 553648129 := by
   classical
   let _ : SampleableType (ZMod p₂) := SampleableType.ofFintype _
   have hr (i : Fin N) : dom i ^ (2 ^ 30) = 1 := by
@@ -120,7 +120,7 @@ theorem quarter_answer {I : Type} [Fintype I] [Nonempty I]
     change (z ^ (i : ℕ)) ^ (2 ^ 30) = 1
     rw [← pow_mul, mul_comm, pow_mul, hz, one_pow]
   let _ : ReedSolomon.Smooth dom := smooth_roots dom (Fintype.card_fin _) hr
-  refine bracket_of_smooth_witness D dom (lo := 530004682) (hi := 553648129)
+  refine bracket_of_smooth_witness D dom (lo := 530085876) (hi := 553648129)
     (hn.trans (Fintype.card_fin _).symm) (by rw [hn]; decide) (by rw [hn]; decide)
     (quarter_safe D hn) ?_
   have hf := (SecondPrimePlanarQuartet.quarter 1).1
@@ -133,14 +133,14 @@ theorem quarter_answer {I : Type} [Fintype I] [Nonempty I]
 radii at which the common value is unknown. -/
 theorem quarter_lambda {I κ : Type} [Fintype I] [Nonempty I] [Finite κ] [Nonempty κ]
     (D : I ↪ ZMod p₂) (hn : Fintype.card I = N) {δ : ℝ}
-    (hδ : δ * (2 ^ 30 : ℝ) < 667655526) :
+    (hδ : δ * (2 ^ 30 : ℝ) < 667696123) :
     let C := (ReedSolomon.code D 268435456 : Set (I → ZMod p₂))
     Lambda (interleavedCodeSet (κ := κ) C) δ = Lambda C δ := by
   classical
   let _ := Fintype.ofFinite κ
   have hm := lt_of_le_of_lt (quarter_safe D hn)
     (show ((prizeThreshold : ℝ≥0) : ℝ≥0∞) < 1 by norm_num [prizeThreshold])
-  apply McaListProjection.rs_lambda_eq D (k := 268435456) (E := 667655525) (L := 530004682)
+  apply McaListProjection.rs_lambda_eq D (k := 268435456) (E := 667696122) (L := 530085876)
     (by rw [hn]; decide) (by rw [hn]; decide) (by rw [hn]; decide) hm
   rw [hn]
   norm_num [N] at hδ ⊢

@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · P2 quarter-rate safety through 530,085,876 errors.**
+[Quadratic interpolation costs](quadratic-hasse-quarter-safety.md)
+reduce the required surface degrees. Lean bounds the number of bad
+scalars by **2,147,227,484**, leaving **256,164** below budget.
+The [operational theorem](../../../ArkLib/Research/ProximityGap/Frontier/SecondPrimeQuarterAnswer.lean)
+improves the lower endpoint by 81,194 to **530,085,877** on every
+smooth P2 grid. The upper endpoint remains **553,648,129**. A separate
+list comparison gives equality across widths through 667,696,122
+errors on every injective P2 grid of that length.
+
 **2026-12-17 · Power-image degree at least 11,453,246,720.**
 For any non-toric coordinate collision curve in the half-rate
 predecessor on the designated subgroups, [cyclic shifts of the active

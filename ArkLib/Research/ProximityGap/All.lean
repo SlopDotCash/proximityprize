@@ -1423,10 +1423,13 @@ import ArkLib.Research.ProximityGap.Frontier.QuadraticFactors
 import ArkLib.Research.ProximityGap.Frontier.QuadraticForward
 import ArkLib.Research.ProximityGap.Frontier.QuadraticFromCoefficient
 import ArkLib.Research.ProximityGap.Frontier.QuadraticHahnCliques
+import ArkLib.Research.ProximityGap.Frontier.QuadraticHassePopulation
+import ArkLib.Research.ProximityGap.Frontier.QuadraticHasseQuarterSafety
 import ArkLib.Research.ProximityGap.Frontier.QuadraticHitFamily
 import ArkLib.Research.ProximityGap.Frontier.QuadraticKernel
 import ArkLib.Research.ProximityGap.Frontier.QuadraticListIncidences
 import ArkLib.Research.ProximityGap.Frontier.QuadraticMarks
+import ArkLib.Research.ProximityGap.Frontier.QuadraticOwnershipSurface
 import ArkLib.Research.ProximityGap.Frontier.QuadraticPairObstruction
 import ArkLib.Research.ProximityGap.Frontier.QuadraticPrimePhase
 import ArkLib.Research.ProximityGap.Frontier.QuadraticPrimitive

@@ -18,6 +18,10 @@ The general finite-field theorem assumes
 The named-prime theorem discharges both guards. The exact MCA answer remains open. This improvement applies to the named
 second prime. The separate BLS-to-256-bit bounds are stronger in their field range.
 
+The [quadratic refinement](quadratic-hasse-quarter-safety.md) later
+improved the safe count by 81,194. The following calculations record the
+original fixed-Hasse parameters.
+
 ## From the subgroup to every smooth domain
 
 [SecondPrimeQuarterAnswer](../../../ArkLib/Research/ProximityGap/Frontier/SecondPrimeQuarterAnswer.lean)
