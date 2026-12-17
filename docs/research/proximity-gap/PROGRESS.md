@@ -1,5 +1,146 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Odd pairs give the smooth 32-site cap 1373.**
+[Counting odd planes through full two-site lines](odd-plane-pencils.md)
+extends the dimension-two interval to budgets **1373–4959** at every
+positive width. First MCA failure is **29** and list failure is **31**.
+A putative 1374-plane configuration would have at least nine requests
+for another odd plane and enough surplus for at most eight. Lean checks
+the parity implication, line charges, star arithmetic and final count.
+The geometric assembly is written and the local classification uses an
+exact finite replay.
+
+**2026-12-17 · Twelve independent kernels close a two-dimensional rank gap.**
+[Integral polynomial identities](third-joint-kernel-basis.md) lower the
+rank cap from **158 to 156** on a 168-column Taylor block over every field.
+This matches the exact rational rank. The Lean proof also gives a defect
+of at least twelve on a family of shifted blocks. Applying the improvement
+to the whole interpolation problem remains open.
+
+**2026-12-17 · Count every lifted jet and separate two factor charges.**
+[Shifted powers and weighted factorization](weighted-pinned-taylor.md#how-to-lift-and-how-to-handle-factors)
+give an exact multiplicity for finite sets away from the branch values.
+The Lean factor bound lets the singular cases reuse the existing resultant
+estimate. These are intermediate results for the list calculation.
+
+**2026-12-17 · The reverse count excludes 159 active sites.**
+A [second count using the locator relations](dual-shift-growth.md)
+raises the half-rate minimum at combined affine dimension 134 to **160**.
+Of 360,050 profile pairs, one pattern needed an additional rank loss.
+Lean verifies the strict two-step shift inequality used to exclude it.
+The profile exhaustion is a separate integer calculation and the reduction
+is written. Larger quotients and the unrestricted threshold remain open.
+
+**2026-12-17 · Half-rate written list floor rises to 351,445,312.**
+[Marking one trajectory](marked-contact-half.md) saves **1,470** errors
+over the previous comparison on every injective grid for primes at least
+the BLS scalar prime. The exact replay checks all 268 possible residual
+cases and charges up to 32 moment sections. Lean checks the local cost and
+endpoint arithmetic. The operational Lean floor remains **347,262,784**.
+
+**2026-12-17 · Two near-equality cases in the 32-site plane count are impossible.**
+[Ten sites with thirteen triples](tight-plane-exclusion.md) and no four
+collinear have no injective projection onto an order-32 coset. Both runs
+exhausted all 755,160 frames in the exceptional characteristic five.
+At nine sites a ten-triple arrangement with a degree-two site forces two
+further triples over every field. Lean proves the coordinate obstructions
+and projection uniqueness. The finite incidence and projection censuses
+are separate exact checks.
+
+**2026-12-17 · Weighted Taylor cuts for lifted solution sets.**
+[Two simultaneous degree bounds](weighted-pinned-taylor.md) control each
+cleared Taylor evaluation after a polynomial substitution. The incidence
+proof can stop on subsets whose entire image is one initial jet when the
+fibre fits the density bound. All three modules passed Lean and the axiom
+checks. The numerical endpoints are unchanged at this step.
+
+**2026-12-17 · Lean reaches budget 704 on smooth 32-site grids.**
+[Small-plane exclusions](affine-small-grid-exclusions.md) extend the
+end-to-end operational interval to **704–1127**. At dimension two and
+every positive width the first failures are **28 errors for MCA** and
+**31 for lists**. Lean also checks a 138-bit endpoint prime, its order-32
+generator and both cutoffs on its subgroup. The new geometry includes
+twelve-, thirteen- and sixteen-site exclusions and a projective chart.
+The stronger written interval still starts at budget 631.
+
+**2026-12-17 · At least 159 active half-rate quotient sites in dimension 134.**
+[Counting powers of the shifted locators](shift-growth-budget.md)
+raises the minimum from 156. Only six message dimensions remain at 159.
+The minimum rises to 167, 175, 182 and 190 at surpluses five through
+eight. Lean checks shortening, the arithmetic bounds and the implication
+from two population inequalities. The polynomial and tensor arguments
+are written, with 3,281 direct matrix checks. This leaves the dimension
+case open.
+
+**2026-12-17 · A shared contact bound adds 32,000 safe errors at rate one eighth.**
+[Coefficient sections](joint-contact-budget.md) give **751,799,824**
+safe MCA errors at length $2^{30}$ and tolerance $2^{-128}$ on every
+injective grid over primes at least the BLS scalar prime and every positive
+width. Five failed pointwise tests use the same determinant to bound
+contact exceptions and excess degree. The exact replay checks 110 local
+identities, 79 rational certificates and all 183,828 shapes. Four Lean
+lemmas check the budget argument. The geometric proof is written.
+The exact first failure remains open.
+
+**2026-12-17 · Four linear classes add 10,000 safe errors at rate one sixteenth.**
+[Last-degree routing](sixteenth-combined-endgame.md) gives **860,151,824**
+safe MCA errors at length $2^{30}$ over primes at least the BLS scalar
+prime for every injective grid and positive width at tolerance $2^{-128}$.
+The new [proper sections](linear-combined-sections.md) apply only to
+the densest actual classes. The replay retains the complementary classes
+and checks all 801,151 shapes. Ten Lean lemmas cover the exponent bounds,
+finite windows and case selection. The geometric proof remains written
+and the exact first failure remains open.
+
+**2026-12-17 · Lean raises all four MCA floors by tracking scalar degree.**
+After $z$ top-jet derivatives the coefficient degree is at most $H-z$.
+[Charging that height](shifted-cubic-mca.md) adds **3,724**, **3,850**,
+**3,398** and **3,132** safe errors over the shaped cubic profiles.
+The new safe counts are **334,677,595**, **576,699,985**, **739,433,443**
+and **848,180,422** for all positive widths and injective grids over
+primes at least the BLS scalar prime. The failure witnesses are unchanged.
+
+**2026-12-17 · Quarter-rate MCA safety through 588,136,822 errors.**
+[Counting order-eight sites](quarter-eighth-contact.md) adds **3,400**
+safe errors at every positive width on injective grids over primes at
+least the BLS scalar prime. The first failure is at least **588,136,823**.
+Lean checks the root count and numerical implications. Exact arithmetic
+checks 12 Taylor identities, 390 signed orders and 64,360 terminal cases.
+The geometric argument remains written.
+
+**2026-12-17 · The four-hit plane cap drops to 1374 on the smooth budget band.**
+[Charging planes along a three-site line](affine-line-pencils.md) gives
+first MCA failure **29** and first list failure **31** at length 32,
+dimension two and every positive width for budgets **1374–4959**.
+The 25 additional budgets use the eight-point Hesse exclusion, two
+eleven-site contradictions and a partition argument at near equality.
+The exact checker covers 218,604 plane profiles. Lean proves the
+line prices, the two normalized contradictions, the active-plane bound
+and the final partition inequality. The geometric argument and finite
+classification are separate. The sharp smooth four-hit maximum remains open.
+
+**2026-12-17 · Broken pair constraints of the cubic quartet form a Reed–Solomon code.**
+[The image calculation](pp26-puncture.md) covers arbitrary punctures.
+Lean proves the direction bound for two and three directions. On 64 sites,
+every saturated degree-13 deformation must break at least 12 old pairs
+at the second prime. The exact projection test considered 85,120 maps
+for each of its 32 primitive roots. The production interval is unchanged.
+
+**2026-12-17 · Revised cubic supports add up to 15,785 safe errors in Lean.**
+The [MCA certificates](shaped-cubic-mca.md) add **458**, **8,825** and
+**15,785** errors at quarter, eighth and sixteenth rate. Half rate is
+unchanged. The kernel checks the new support counts and scalar charges.
+The lower bounds apply to all injective grids above the BLS field floor,
+including the floor, at every positive interleaving width.
+
+**2026-12-17 · Second-prime quarter-rate MCA safety through 531,621,873 errors.**
+A [cofactor witness](received-line-cofactor-quarter.md) adds **404,586** safe
+errors in Lean. A resultant supplies the missing section after all copies
+of a factor are removed. The kernel checks 8,246 allocation rows, with
+28 spare scalars in the tightest row. The smooth-domain first failure is in
+**[531,621,874, 553,648,129]** at every positive width. The written safety
+endpoint remains **4,398,127** errors higher.
+
 **2026-12-17 · A joint cap on the two highest jets forces ten dependencies.**
 For a [third-order interpolation block](third-taylor-common-parent.md)
 with 168 columns and a full support matching, Lean proves rank at most

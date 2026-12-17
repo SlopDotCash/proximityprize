@@ -97,7 +97,9 @@ constructs the integer substitution matrix in two ways. It has 174
 output rows, a matching of size 168, and rational rank **156**, checked
 again after reversing both matrix orders. Exact elimination gives 156
 also over the primes `2,3,5,7,101,2^61−1`. These computations do not prove
-field-uniform equality. The field-uniform theorem gives the upper bound 158.
+field-uniform equality. The common-parent theorem gives the upper bound 158.
+The [twelve independent kernels](third-joint-kernel-basis.md) now lower
+the field-uniform upper bound to **156**, matching the rational rank.
 Removing the joint cap leaves a containing band of 218 columns and
 rational rank 173, so restriction from that containing space plus the
 column count does not supply this improvement. The residual map for

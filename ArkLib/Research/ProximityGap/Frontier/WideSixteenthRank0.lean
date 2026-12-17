@@ -37,13 +37,35 @@ private theorem row_17 : row 17 = 58027989 := by decide +kernel
 private theorem row_18 : row 18 = 56472864 := by decide +kernel
 private theorem row_19 : row 19 = 54934701 := by decide +kernel
 
-set_option maxHeartbeats 10000000 in
--- Reduce the production-sized coefficient or rank sums in the kernel.
+-- Prove the addition step for a variable function. Reducing the concrete
+-- row function again during the sum would recompute the entire block.
+private theorem addRow {f : ℕ → ℕ} {n a b : ℕ} (ha : sumTo f n = a)
+    (hb : f n = b) : sumTo f (n + 1) = a + b := by
+  rw [sumTo, ha, hb]
+
 /-- Kernel-checked sum of this block of highest-exponent slices. -/
 theorem block : sumTo (fun a => row (0 + a)) 20 = 1414474374 := by
-  norm_num only [sumTo,
-    row_0, row_1, row_2, row_3, row_4, row_5, row_6, row_7, row_8, row_9,
-    row_10, row_11, row_12, row_13, row_14, row_15, row_16, row_17, row_18, row_19]
+  have h : sumTo (fun a => row (0 + a)) 0 = 0 := rfl
+  have h := addRow h row_0
+  have h := addRow h row_1
+  have h := addRow h row_2
+  have h := addRow h row_3
+  have h := addRow h row_4
+  have h := addRow h row_5
+  have h := addRow h row_6
+  have h := addRow h row_7
+  have h := addRow h row_8
+  have h := addRow h row_9
+  have h := addRow h row_10
+  have h := addRow h row_11
+  have h := addRow h row_12
+  have h := addRow h row_13
+  have h := addRow h row_14
+  have h := addRow h row_15
+  have h := addRow h row_16
+  have h := addRow h row_17
+  have h := addRow h row_18
+  exact addRow h row_19
 
 #print axioms block
 end ProximityGap.WideSixteenthRank0
