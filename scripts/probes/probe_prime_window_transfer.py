@@ -97,6 +97,30 @@ def line_list_quotients() -> tuple[tuple[int, ...], ...]:
     return tuple(rows)
 
 
+def pivot_quotients() -> tuple[tuple[int, ...], ...]:
+    """Check simultaneous translates and the sharp common pivot count for these rows."""
+    n, q = 2**30, 2**256
+    r = 18
+    # At h=512 and j=64 the sufficient test just fails with 17 pivots.
+    require(comb(494, 64)**r > q**(r+1), "worst pivot count")
+    require(all(comb(512-t, 64)**t <= q**(t+1) for t in range(1, r)),
+            "minimal common pivot count for this test")
+    rows = []
+    for d, expected in ((2, 534773760), (4, 803209216), (8, 937426944), (16, 1005584384)):
+        # n/k = d and n/(n-k) <= 2. Round the least legal h up to a power of two.
+        minimum = max(512, 64*d, 82*2)
+        h = 1 << (minimum - 1).bit_length()
+        m, k = n // h, n // d
+        j = (k + m - 1) // m
+        require(m*h == n and j*m == k and 64 <= j <= h-82, "smooth pivot quotient")
+        N = comb(h-r, j)
+        require(N >= comb(494, 64) and q**(r+1) < N**r, "full pivot coverage")
+        errors = n - (j + 1)*m
+        require(errors == expected, "pivot error count")
+        rows.append((d, h, j, N.bit_length() - 1, errors))
+    return tuple(rows)
+
+
 def verify() -> None:
     q = 2**30
     low = q**6
@@ -126,6 +150,8 @@ def verify() -> None:
     require(Fraction(ceilings[2] - 1, q) == Fraction(109, 128), "inclusive eighth-rate radius")
     for row in line_list_quotients():
         print("Line/list (d, h, j, b, bits, errors, exponent)", row)
+    for row in pivot_quotients():
+        print("All challenges (d, h, j, bits, errors)", row)
     print("Padded MCA failure counts", ceilings)
     print("Normalized analytic coefficient bound", envelope())
     print("Unconditional upper bound on exceptional primes", int(bad))

@@ -1410,6 +1410,7 @@ import ArkLib.Research.ProximityGap.Frontier.PinnedResultantList
 import ArkLib.Research.ProximityGap.Frontier.PinnedScalarMultDivision
 import ArkLib.Research.ProximityGap.Frontier.PinnedScalarRatioImage
 import ArkLib.Research.ProximityGap.Frontier.PinnedTaylor
+import ArkLib.Research.ProximityGap.Frontier.PivotCover
 import ArkLib.Research.ProximityGap.Frontier.PivotFactoredObstruction
 import ArkLib.Research.ProximityGap.Frontier.PivotHalfDrdosAlgebra
 import ArkLib.Research.ProximityGap.Frontier.PivotHalfDrdosSurfaces

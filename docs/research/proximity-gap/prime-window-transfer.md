@@ -163,14 +163,77 @@ The formal miss estimate uses the weaker bound $q^2/C$.
 The Lean theorem `half_256` verifies the first row including the list
 exponent and a sharper error bound. The remaining rows use the numerical
 tests in the script. **At most 28 challenges escape** on the first half-rate
-line, since $29\binom{512}{257}>2^{512}$. The bound leaves open whether
-the error is already one there. For the list, independently choose $j+1$
+line, since $29\binom{512}{257}>2^{512}$. The pivot construction below reaches one at this same radius. For the list, independently choose $j+1$
 marked sites in each of $b$ disjoint blocks of size $h$. This gives
 $C^b>2^{yb}\ge q^{b+L}$ supports for $L=\lfloor yb/256\rfloor-b$.
 After fixing the product and $b-1$ further coefficients the list
 exceeds $q^L$. Taking the earliest radius in this search can reduce the
 list exponent, as at rate $1/8$. These are sufficient tests for large
 error and long lists. They do not locate either first failure.
+
+### Covering every challenge at the earlier radii
+
+The [pivot construction](../../../ArkLib/Research/ProximityGap/Frontier/PivotCover.lean)
+settles the full-error question at all four earlier strict-majority
+radii. At $n=2^{30}$, for every field of size $q\le 2^{256}$ admitting
+a smooth evaluation domain of length $n$, every such domain and every
+positive interleaving width, **there is a single affine line on which
+every scalar challenge fails**. The detecting support can depend on the
+challenge. These are upper bounds on the first full-error count.
+
+| Dimension | Quotient length $h$ | Quotient dimension $j$ | Errors at full coverage | Improvement over the earlier full-error count |
+|---|---:|---:|---:|---:|
+| $2^{29}$ | 512 | 256 | 534,773,760 | 1,048,576 |
+| $2^{28}$ | 512 | 128 | 803,209,216 | 1,048,576 |
+| $2^{27}$ | 512 | 64 | 937,426,944 | 1,048,576 |
+| $2^{26}$ | 1024 | 64 | 1,005,584,384 | 524,288 |
+
+**On the quotient**, pick $r>0$ pivot sites. Each pivot $i$ gives
+$N=\binom{h-r}j$ linear forms in a common word $f$. Each form interpolates
+$f$ on a different $j$-subset of the other sites and evaluates at $i$.
+They are pairwise distinct at each fixed pivot because every Lagrange
+coefficient there is nonzero.
+
+Write $A_i$ for the set of predictions, $M_i=q-|A_i|$ and $C_i$ for
+the number of ordered pairs giving equal predictions, including the
+diagonal. For a uniform word, $\mathbb E C_i\le N+N^2/q$ since each
+nonzero difference of linear forms vanishes with probability $1/q$.
+If $a_z$ counts predictions of $z$, summing $(q a_z-N)^2\ge0$ over
+$z\in A_i$ gives $(q+M_i)N^2\le q^2C_i$. Thus a **common** word
+satisfies $N\sum_i M_i\le r q^2$. This step needs no independence
+between pivots.
+
+Choose the intercept $b_i$ at each pivot independently and uniformly.
+The number of challenges $\gamma$ for which $b_i+\gamma\notin A_i$
+at every pivot has expectation
+$$
+ q\prod_i(M_i/q)\le q(q/N)^r.
+$$
+If $q^{r+1}<N^r$, some choice misses zero challenges. Use the word
+$f$ off the pivots, $b_i$ at the pivots, and the pivot indicator as
+the direction. For each challenge, some interpolant agrees on its
+$j$ sites and the predicting pivot. No polynomial of degree below $j$
+can realize the direction there, since it would vanish at the $j$
+sites and take value one at the pivot. This proves the required
+failure on that very support.
+
+**On the full domain**, put $m=n/h$ and $j=\lceil k/m\rceil$.
+The smooth lift gives $(j+1)m$ agreements. With $r=18$, $h\ge512$
+and $64\le j\le h-82$, we have
+$$
+ N\ge\binom{494}{64},\qquad
+ (2^{256})^{19}<\binom{494}{64}^{18}.
+$$
+The [integer checks](../../../scripts/probes/probe_prime_window_transfer.py)
+also verify that no smaller positive $r$ passes this same sufficient test
+for the eighth-rate row. Other constructions could need fewer sites.
+
+For arbitrary dimensions with $n\le ak$ and $n\le b(n-k)$, take $h$
+to be the least power of two at least $\max(512,64a,82b)$. If that
+maximum is at most $n$, then $h$ divides $n$ and the same proof gives
+error one at $n-k-n/h$. The four exact rates take $a=2,4,8,16$ and
+$b=2$. The theorem concerns failure on a line. It supplies neither a
+lower bound on the first failure nor an improved companion score.
 
 ### Refinements for a range of dimensions
 
