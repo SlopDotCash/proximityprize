@@ -56,16 +56,21 @@ higher. As expected for odd part `3`.
 **`n = 32`, `m = 7` (char-0 excluded, odd part `7`).** `[C]` Every pencil here is a genuine
 finite-field accident (none lifts to `C`). Distinct three-fibre pencils, primes `p ≡ 1 (mod 32)`:
 
-| `p` | 97 | 193 | 257 | 4,001 | 65,537 | 786,433 | 2,013,265,921 (≈2³¹) |
-|---|---|---|---|---|---|---|---|
-| distinct three-fibre pencils | 598 | 10 | 2 | 0 | 0 | 0 | 0 |
+| `p` | 97 | 193 | 257 | 353 | 577 | 1,153 | 4,001 | 65,537 | 786,433 | ≈2³¹ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| distinct three-fibre pencils | 598 | 10 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Among the tested primes, sporadic three-fibre degree-7 pencils occur only at `97, 193, 257`; each
-of `4,001`, `65,537`, `786,433`, `≈2³¹` admits **none** — and because each verdict is exhaustive
-over all `52{,}819` dihedral reps, "`0`" is a complete statement about that prime. (`193, 257` are
-the counts `598, 10, 2` at `97, 193, 257` decrease sharply.) The census tests specific primes, not an interval: whether
-some configuration admits at an untested prime above `257` is a question about defect norms (next
-section), not settled by this table. One `p = 97` witness, independently verified rank-1:
+Among the tested primes, sporadic three-fibre degree-7 pencils occur at `97, 193, 257, 353`
+(counts `598, 10, 2, 2`) and at none of `577, 1153, 4001, 65537, 786433, ≈2³¹` — each verdict
+exhaustive over all `52{,}819` dihedral reps, so "`0`" is a complete statement about that prime.
+The counts follow the `p^{-6}` heuristic below (expected count drops below `1` near `p ≈ 400`), so
+admission becomes hit-or-miss just above `353`: `577, 1153` happen to miss. **Caveat:** these are
+the *correct* (dihedral-reps) counts; the earlier full-affine search reported `0` at several of
+these small primes — e.g. `353` — which were false negatives (completeness note above), so only
+dihedral-reps verdicts are reliable. The largest *found* admitting prime is `353`; the census tests
+specific primes, not an interval, and (next section) the magnitude bound allows `n=32` admitting
+primes far larger, so `353` is not a proven maximum. One `p = 97` witness, independently verified
+rank-1:
 `Z = {0,1,2,3,4,6,10}`, `P = {5,12,18,19,24,25,27}`, `V = {9,14,15,16,23,26,29}` (exponents of
 `μ_32`), locator-difference direction `(1,76,83,29,83,7,41)` over `F_97`.
 
