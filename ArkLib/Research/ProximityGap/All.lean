@@ -1095,6 +1095,7 @@ import ArkLib.Research.ProximityGap.Frontier.OccupiedSites
 import ArkLib.Research.ProximityGap.Frontier.OctagonCubicPencils
 import ArkLib.Research.ProximityGap.Frontier.OctagonTripleTorsion
 import ArkLib.Research.ProximityGap.Frontier.OddExcessLaw
+import ArkLib.Research.ProximityGap.Frontier.OddPlanePencils
 import ArkLib.Research.ProximityGap.Frontier.OddRedundancyApolar
 import ArkLib.Research.ProximityGap.Frontier.OddRedundancySquareLift
 import ArkLib.Research.ProximityGap.Frontier.OddReturnDeterminant

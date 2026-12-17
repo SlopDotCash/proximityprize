@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Odd pairs give the smooth 32-site cap 1373.**
+[Counting odd planes through full two-site lines](odd-plane-pencils.md)
+extends the dimension-two interval to budgets **1373–4959** at every
+positive width. First MCA failure is **29** and list failure is **31**.
+A putative 1374-plane configuration would have at least nine requests
+for another odd plane and enough surplus for at most eight. Lean checks
+the parity implication, line charges, star arithmetic and final count.
+The geometric assembly is written and the local classification uses an
+exact finite replay.
+
 **2026-12-17 · Count every lifted jet and separate two factor charges.**
 [Shifted powers and weighted factorization](weighted-pinned-taylor.md#how-to-lift-and-how-to-handle-factors)
 give an exact multiplicity for finite sets away from the branch values.
