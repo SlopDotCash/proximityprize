@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Kernel proof of the short-relation bound.**
+[Lean now counts the exceptional powers](dyadic-boxes.md#2-count-bad-extensions-of-a-tuple)
+for actual boxes of integer combinations. At most $24i^2$ exponents
+can give a common nonzero value, even with different coefficients
+in the two boxes. The proof assumes separated digits and negation
+at the half-period. It includes both halves and the case $i=0$.
+
 **2026-12-17 · Eight integral identities recover two coefficients at any degree.**
 [Homogeneous rescaling](mca-eighth-integral-rows.md) removes the
 degree limit on the weighted order comparison for Q and R. Lean

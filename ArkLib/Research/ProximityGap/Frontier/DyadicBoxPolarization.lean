@@ -2,6 +2,7 @@
 Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
 SPDX-License-Identifier: MIT OR Apache-2.0
 -/
+import Mathlib.Data.Int.Interval
 import Mathlib.Data.Finset.NAry
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Fintype.BigOperators
@@ -378,6 +379,169 @@ theorem overlap {D Q t w : ℕ} (hD : ∃ k : ℕ, D = 2^k)
   exact (Nat.pow_le_pow_iff_left (pow_ne_zero k (by decide : (2:ℕ) ≠ 0))).mp h
 
 #print axioms overlap
+
+theorem many {D Q : ℕ} (hQ : 1 < Q) (hD : 0 < D) (hd : Separated σ D Q)
+    {a : ℕ} {x : E} (hx : x ∈ A.atRadius Q) (hx' : x ≠ 0)
+    (hy : σ.op a x ∈ V.atRadius Q) :
+    Q ≤ ((A.turn (σ.op a)).atRadius (Q^2) ∩ V.atRadius (Q^2)).card := by
+  let z : Fin D := ⟨0, hD⟩
+  let u : Fin Q := ⟨0, Nat.zero_lt_of_lt hQ⟩
+  let c (b : Fin Q) (i : Fin D) := if i = z then b else u
+  let f (b : Fin Q) := σ.op a (b.val • x)
+  have heq (b : Fin Q) : (∑ i, (c b i).val • σ.op i.val x) = b.val • x := by
+    rw [sum_eq_single z]
+    · simp [c, z, σ.start]
+    · intro i _ hi
+      simp [c, hi, u]
+    · simp
+  have hi : Function.Injective f := by
+    intro b b' he
+    have hbb : c b = c b' := hd x hx' (by
+      exact (heq b).trans (((σ.op a).injective he).trans (heq b').symm))
+    simpa [c] using congrFun hbb z
+  have hsub : univ.image f ⊆
+      (A.turn (σ.op a)).atRadius (Q^2) ∩ V.atRadius (Q^2) := by
+    intro y hy'
+    obtain ⟨b, _, rfl⟩ := mem_image.mp hy'
+    have hb : b.val * Q ≤ Q^2 := by rw [sq]; exact Nat.mul_le_mul_right Q b.isLt.le
+    refine mem_inter.mpr ⟨A.mem_turn.mpr ⟨_, A.widen hb (A.scale hx b.val), rfl⟩, ?_⟩
+    unfold f
+    rw [map_nsmul]
+    exact V.widen hb (V.scale hy b.val)
+  simpa [card_image_of_injective _ hi] using card_le_card hsub
+
+/-- Exponents below the half-period giving a nonzero common value at radius Q. -/
+def hits (D Q : ℕ) : Finset ℕ := by
+  classical
+  exact (range D).filter (fun a =>
+    ∃ x ∈ A.atRadius Q, x ≠ 0 ∧ σ.op a x ∈ V.atRadius Q)
+
+theorem mem_hits {D Q a : ℕ} :
+    a ∈ A.hits V σ D Q ↔ a < D ∧
+      ∃ x ∈ A.atRadius Q, x ≠ 0 ∧ σ.op a x ∈ V.atRadius Q := by
+  classical
+  simp only [hits, mem_filter, mem_range]
+
+theorem count_hits {D Q u v : ℕ} (hQ : 1 < Q) (hD : ∃ k : ℕ, D = 2^k)
+    (hd : Separated σ D Q) (hs : A.Stable σ D)
+    (hu : (A.atRadius (D^3*Q*Q^2)).card ≤ Q^u)
+    (hv : (V.atRadius (D*Q^2)).card ≤ Q^v) :
+    (A.hits V σ D Q).card ≤ u*v := by
+  classical
+  have hD' : 0 < D := by
+    obtain ⟨k, rfl⟩ := hD
+    exact Nat.pow_pos (by decide)
+  apply (Nat.pow_le_pow_iff_right hQ).mp
+  calc
+    _ = ∏ _a ∈ A.hits V σ D Q, Q := by rw [prod_const]
+    _ ≤ A.mass V σ D (Q^2) := by
+      unfold hits mass
+      rw [prod_filter]
+      apply prod_le_prod₀ (fun _ _ => Nat.zero_le _)
+      intro a _
+      split
+      · next h =>
+          obtain ⟨x, hx, hne, hy⟩ := h
+          exact A.many V σ hQ hD' hd hx hne hy
+      · exact card_pos.mpr ⟨0, mem_inter.mpr ⟨(A.turn (σ.op a)).zero _, V.zero _⟩⟩
+    _ ≤ _ := by
+      rw [pow_mul]
+      exact (A.overlap V σ hD hd hs hv).trans (Nat.pow_le_pow_left hu _)
+
+theorem two_halves {D Q u v : ℕ} (hQ : 1 < Q) (hD : ∃ k : ℕ, D = 2^k)
+    (hd : Separated σ D Q) (hneg : ∀ x, σ.op D x = -x)
+    (hu : (A.atRadius (D^3*Q*Q^2)).card ≤ Q^u)
+    (hv : (V.atRadius (D*Q^2)).card ≤ Q^v) :
+    (A.hits V σ (D+D) Q).card ≤ 2*(u*v) := by
+  have hs : A.Stable σ D := fun _ x hx => by rw [hneg]; exact A.neg hx
+  have hc := A.count_hits V σ hQ hD hd hs hu hv
+  let S := A.hits V σ D Q
+  have hsub : A.hits V σ (D+D) Q ⊆ S ∪ S.image (fun i => D+i) := by
+    intro a ha
+    obtain ⟨ha, x, hx, hn, hy⟩ := (A.mem_hits V σ).mp ha
+    by_cases ha' : a < D
+    · exact mem_union_left _ ((A.mem_hits V σ).mpr ⟨ha', x, hx, hn, hy⟩)
+    · have he : D + (a-D) = a := by omega
+      rw [← he, σ.comp, hneg] at hy
+      apply mem_union_right
+      apply mem_image.mpr
+      exact ⟨a-D, (A.mem_hits V σ).mpr ⟨by omega, x, hx, hn, by simpa using V.neg hy⟩, he⟩
+  rw [two_mul]
+  exact (card_le_card hsub).trans ((card_union_le _ _).trans
+    (Nat.add_le_add hc (card_image_le.trans hc)))
+
+#print axioms two_halves
+
+variable {i : ℕ}
+
+/-- Integer combinations of a fixed tuple with a common coefficient bound. -/
+def intervals (X : Fin i → E) : Box E where
+  atRadius t := (Fintype.piFinset (fun _ : Fin i => Icc (-(t : ℤ)) t)).image
+    (fun b => ∑ j, b j • X j)
+  zero t := mem_image.mpr ⟨fun _ => 0, by simp, by simp⟩
+  neg := by
+    intro t x hx
+    obtain ⟨b, hb, rfl⟩ := mem_image.mp hx
+    refine mem_image.mpr ⟨fun j => -(b j), Fintype.mem_piFinset.mpr ?_, ?_⟩
+    · intro j
+      have := mem_Icc.mp (Fintype.mem_piFinset.mp hb j)
+      exact mem_Icc.mpr (by omega)
+    · simp [neg_zsmul, sum_neg_distrib]
+  add := by
+    intro t u x y hx hy
+    obtain ⟨b, hb, rfl⟩ := mem_image.mp hx
+    obtain ⟨c, hc, rfl⟩ := mem_image.mp hy
+    refine mem_image.mpr ⟨fun j => b j + c j, Fintype.mem_piFinset.mpr ?_, ?_⟩
+    · intro j
+      have hbj := mem_Icc.mp (Fintype.mem_piFinset.mp hb j)
+      have hcj := mem_Icc.mp (Fintype.mem_piFinset.mp hc j)
+      exact mem_Icc.mpr (by omega)
+    · simp [add_zsmul, sum_add_distrib]
+
+theorem card_intervals (X : Fin i → E) (t : ℕ) :
+    ((intervals X).atRadius t).card ≤ (2*t+1)^i := by
+  have h : (Icc (-(t : ℤ)) t).card = 2*t+1 := by rw [Int.card_Icc]; omega
+  apply card_image_le.trans
+  rw [Fintype.card_piFinset_const, h]
+
+theorem mem_intervals (X : Fin i → E) {t : ℕ} (b : Fin i → ℤ)
+    (hb : ∀ j, -(t : ℤ) ≤ b j ∧ b j ≤ (t : ℤ)) :
+    (∑ j, b j • X j) ∈ (intervals X).atRadius t :=
+  mem_image.mpr ⟨b, Fintype.mem_piFinset.mpr (fun j => mem_Icc.mpr (hb j)), rfl⟩
+
+private theorem radius_price {d q : ℕ} (hd : 0 < d) (hq : 3*d ≤ q)
+    (a : ℕ) (ha : 0 < a) : 2*(d*a)+1 ≤ q*a := by
+  have bound : 2*d+1 ≤ q := by omega
+  calc
+    _ ≤ 2*(d*a)+a := by omega
+    _ = (2*d+1)*a := by ring
+    _ ≤ _ := Nat.mul_le_mul_right a bound
+
+/-- At most 24 i² exponents yield an overlap of two coefficient boxes,
+even if the two coefficient vectors may differ. -/
+theorem bounded_shifts (X Y : Fin i → E) {D Q : ℕ} (hQ : 3*D^3 ≤ Q)
+    (hD : ∃ k : ℕ, D = 2^k) (hd : Separated σ D Q)
+    (hneg : ∀ x, σ.op D x = -x) :
+    ((intervals X).hits (intervals Y) σ (D+D) Q).card ≤ 24*i^2 := by
+  have hp : 0 < D := by obtain ⟨k, rfl⟩ := hD; exact Nat.pow_pos (by decide)
+  have hp' : 0 < D^3 := Nat.pow_pos hp
+  have hQ' : 1 < Q := by omega
+  have hq : 0 < Q := by omega
+  have hle : D ≤ D^3 := Nat.le_self_pow (by decide) D
+  have hu : ((intervals X).atRadius (D^3*Q*Q^2)).card ≤ Q^(4*i) := by
+    apply (card_intervals X _).trans
+    rw [pow_mul]
+    apply Nat.pow_le_pow_left
+    convert radius_price hp' hQ (Q^3) (Nat.pow_pos hq) using 1 <;> ring
+  have hv : ((intervals Y).atRadius (D*Q^2)).card ≤ Q^(3*i) := by
+    apply (card_intervals Y _).trans
+    rw [pow_mul]
+    apply Nat.pow_le_pow_left
+    convert radius_price hp (by omega : 3*D ≤ Q) (Q^2) (Nat.pow_pos hq) using 1 <;> ring
+  apply ((intervals X).two_halves (intervals Y) σ hQ' hD hd hneg hu hv).trans
+  exact le_of_eq (by ring)
+
+#print axioms bounded_shifts
 
 end Box
 end ProximityGap.DyadicBoxPolarization

@@ -279,8 +279,11 @@ gives failure at any positive width. Monotonicity proves (2).
 proves (4) for additive automorphisms under the digit-separation
 hypothesis. The formal proof uses a single induction, bounding the
 $D$th power of the product to combine (5) and (6) without indexing
-the final families. The field norm argument, application to
-relations, and list estimate are written proofs.
+the final families. The theorem `bounded_shifts` also proves
+the $24i^2$ bound for the two boxes of integer combinations at
+radius $Q$, allowing independent coefficients. For (7) use the
+same coefficient vector in each box and $A\le Q$. The field norm
+argument and list estimate remain written proofs.
 
 The [finite checks](../../../scripts/probes/probe_dyadic_boxes.py)
 build both sets in every pairing and count all fibers on 90 examples.
