@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 Proximity Prize Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Proximity Prize Contributors
 The endpoint example uses ECUsam's KoalaBear bounds from ShadowBridge.lean at
 proximity-prize/proximity-prize@eaccad16921ea207491a723c30b3ab80a1d5a120.
 -/
