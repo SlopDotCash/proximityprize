@@ -1038,6 +1038,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftPalette
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftPaletteFour
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftProduction
 import ArkLib.Research.ProximityGap.Frontier.McaAnchorLiftProductionFour
+import ArkLib.Research.ProximityGap.Frontier.McaAnchorShortening
 import ArkLib.Research.ProximityGap.Frontier.McaBalancedDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaBlockIntersection
 import ArkLib.Research.ProximityGap.Frontier.McaCappedRank

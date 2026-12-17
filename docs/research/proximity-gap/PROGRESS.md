@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Lean shortens full MCA supports through every anchor size below the dimension.**
+[Anchor shortening](mca-anchor-shortening.md) preserves the chosen
+decoder's full hits off the anchor and preserves nonjointness in both
+directions. On any sixteen distinct field sites at any width, Lean
+bounds weak cubic families at eight errors by **68** and the stated
+one-rich case by **66**. The global smooth-domain cap of 67 still
+uses a characteristic condition and a written joint-matching argument.
+
 **2026-12-17 · Five mixed relations required at combined dimension 134.**
 [Independent cuts](mixed-cut-rank.md) force product rank at most **20**
 after shortening both systems to dimension five on the smooth BLS
