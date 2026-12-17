@@ -598,6 +598,7 @@ import ArkLib.Extensions.ProofSystem.Whir.Stage.Sample
 import ArkLib.Extensions.ProofSystem.Whir.Stage.State
 import ArkLib.Extensions.ProofSystem.Whir.Weight
 import ArkLib.Extensions.ProofSystem.Whir.Zook.Encoding
+import ArkLib.Extensions.ProofSystem.Whir.Zook.Mask
 import ArkLib.Extensions.Security.DuplexSponge.Backtrack
 import ArkLib.Extensions.Security.DuplexSponge.Lookahead
 import ArkLib.Extensions.Security.DuplexSponge.RateOnlyCache
