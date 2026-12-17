@@ -250,14 +250,18 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
     for name, relative in sorted(sources.items()):
         try:
             text = (ROOT / relative).read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError) as error:
+            direct = imports(text)
+        except (OSError, ValueError) as error:
             # A source that is not valid UTF-8 (or cannot be read) is a
             # finding like any other, as in check-research-boundary.py:
             # crashing here hid every other error the check had found.
+            # The same holds for a valid-UTF-8 source the lexer cannot
+            # mask (unclosed raw string, string, or block comment):
+            # imports() raises ValueError from lexical_mask, so it sits
+            # inside the same guard and the module contributes no edges.
             errors.append(f"Unreadable local source: {relative} ({error})")
             graph[name] = []
             continue
-        direct = imports(text)
         local = [target for token in direct if (target := local_import_target(token)) is not None]
         graph[name] = sorted(set(local))
         for target in local:
@@ -269,12 +273,13 @@ def check(require_ancestor: bool = False) -> tuple[list[str], dict[str, int]]:
     if (ROOT / "ArkLib.lean").is_file():
         try:
             umbrella_text = (ROOT / "ArkLib.lean").read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError) as error:
-            errors.append(f"Unreadable ArkLib.lean umbrella ({error})")
-            umbrella = []
-        else:
             umbrella = [local_import_target(token) or token
                         for token in imports(umbrella_text)]
+        except (OSError, ValueError) as error:
+            # As above, a lexer-unmaskable umbrella is a finding, not a
+            # crash discarding the errors already collected.
+            errors.append(f"Unreadable ArkLib.lean umbrella ({error})")
+            umbrella = []
     else:
         errors.append("Missing ArkLib.lean umbrella")
         umbrella = []

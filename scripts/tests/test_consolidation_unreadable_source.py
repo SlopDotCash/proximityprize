@@ -6,7 +6,10 @@ hid every other error the check had already found. The sibling
 check-research-boundary.py already reports an unreadable production
 source as an ordinary failure; the consolidation check now does the
 same for its sources, its umbrella, and a pinned tree path that is not
-valid UTF-8.
+valid UTF-8. A valid-UTF-8 but lexically malformed source (unclosed raw
+string, string, or block comment) is likewise reported: imports()
+raises ValueError from the lexical mask, which must not hide the
+errors already collected either.
 """
 import hashlib
 import importlib.util
@@ -66,6 +69,34 @@ class UnreadableSourceTests(unittest.TestCase):
         self.assertTrue(any(
             error.startswith("Unreadable ArkLib.lean umbrella")
             for error in errors), errors)
+
+    def test_unclosed_raw_string_local_source_is_reported_not_a_crash(self):
+        # A pre-existing error from an earlier source must survive: the
+        # lexer failure is a finding for Client.lean, not a crash that
+        # discards everything collected before it.
+        self.write("ArkLib/Aaa.lean", b"import ArkLib.Missing\n")
+        self.write("ArkLib/Client.lean",
+                   b'import ArkLib.Base\ndef s := r#"unclosed\n')
+        errors, counts = self.run_check()
+        self.assertTrue(any(
+            error.startswith("Unreadable local source: ArkLib/Client.lean")
+            and "unclosed raw string" in error
+            for error in errors), errors)
+        self.assertIn(
+            "Missing local import: ArkLib/Aaa.lean -> ArkLib.Missing", errors)
+        self.assertEqual(counts["canonical_modules"], 1)
+
+    def test_unclosed_raw_string_umbrella_is_reported_not_a_crash(self):
+        self.write("ArkLib/Aaa.lean", b"import ArkLib.Missing\n")
+        self.write("ArkLib.lean",
+                   b'module\npublic import ArkLib.Base\ndef s := r#"unclosed\n')
+        errors, _counts = self.run_check()
+        self.assertTrue(any(
+            error.startswith("Unreadable ArkLib.lean umbrella")
+            and "unclosed raw string" in error
+            for error in errors), errors)
+        self.assertIn(
+            "Missing local import: ArkLib/Aaa.lean -> ArkLib.Missing", errors)
 
     def test_non_utf8_pinned_path_is_reported_not_a_crash(self):
         def pinned(revision):
