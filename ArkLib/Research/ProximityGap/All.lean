@@ -792,6 +792,10 @@ import ArkLib.Research.ProximityGap.Frontier.GeometricIncompleteSumNoGo
 import ArkLib.Research.ProximityGap.Frontier.GeometricIrreducibilitySmoothPoint
 import ArkLib.Research.ProximityGap.Frontier.GeometricWordLocator
 import ArkLib.Research.ProximityGap.Frontier.GoldilocksMixedTrace
+import ArkLib.Research.ProximityGap.Frontier.GradeDependentCertificate
+import ArkLib.Research.ProximityGap.Frontier.GradeDependentHalfMca
+import ArkLib.Research.ProximityGap.Frontier.GradeDependentRank
+import ArkLib.Research.ProximityGap.Frontier.GradeDependentSlots
 import ArkLib.Research.ProximityGap.Frontier.GradedAdaptive
 import ArkLib.Research.ProximityGap.Frontier.GradedAntipodalVanishingLower
 import ArkLib.Research.ProximityGap.Frontier.GradedBivar
@@ -1829,6 +1833,7 @@ import ArkLib.Research.ProximityGap.Frontier.RationalTetrahedronLimits
 import ArkLib.Research.ProximityGap.Frontier.RawJacobianWindow
 import ArkLib.Research.ProximityGap.Frontier.RawMGFSaddleVacuity
 import ArkLib.Research.ProximityGap.Frontier.RealizerL2NotSup
+import ArkLib.Research.ProximityGap.Frontier.RebalancedClassMca
 import ArkLib.Research.ProximityGap.Frontier.ReceivedHessianCharge
 import ArkLib.Research.ProximityGap.Frontier.ReceivedJetContact
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineChartOrder
@@ -2206,6 +2211,7 @@ import ArkLib.Research.ProximityGap.Frontier.SmoothWidthBlocks
 import ArkLib.Research.ProximityGap.Frontier.SmoothWidthBudget
 import ArkLib.Research.ProximityGap.Frontier.SpanCriterionGeneral
 import ArkLib.Research.ProximityGap.Frontier.SparseSupportIdealSVPLowerBound
+import ArkLib.Research.ProximityGap.Frontier.SparseSupportRankBarrier
 import ArkLib.Research.ProximityGap.Frontier.SpectrumGFAlternatingSum
 import ArkLib.Research.ProximityGap.Frontier.SpectrumGFCoeffPalindrome
 import ArkLib.Research.ProximityGap.Frontier.SpectrumGFFunctionalEquation
@@ -2335,6 +2341,7 @@ import ArkLib.Research.ProximityGap.Frontier.TaperedPrefixHalfRank6
 import ArkLib.Research.ProximityGap.Frontier.TaylorBandSum
 import ArkLib.Research.ProximityGap.Frontier.TaylorBaseWeight
 import ArkLib.Research.ProximityGap.Frontier.TaylorBlockNormalization
+import ArkLib.Research.ProximityGap.Frontier.TaylorDifferenceFiltration
 import ArkLib.Research.ProximityGap.Frontier.TaylorHilbert
 import ArkLib.Research.ProximityGap.Frontier.TaylorLayerRank
 import ArkLib.Research.ProximityGap.Frontier.TaylorParentBlocks
@@ -2346,6 +2353,7 @@ import ArkLib.Research.ProximityGap.Frontier.TaylorParentStrictBlock
 import ArkLib.Research.ProximityGap.Frontier.TaylorParentSupport
 import ArkLib.Research.ProximityGap.Frontier.TaylorRankAssembly
 import ArkLib.Research.ProximityGap.Frontier.TaylorRowSpan
+import ArkLib.Research.ProximityGap.Frontier.TaylorSparseRank
 import ArkLib.Research.ProximityGap.Frontier.TaylorStripFiltration
 import ArkLib.Research.ProximityGap.Frontier.TaylorStripKernel
 import ArkLib.Research.ProximityGap.Frontier.TaylorTopCoefficient
