@@ -77,9 +77,14 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,118,973 | 792,723,457 | 792,723,456 |
+| 1/4 | 588,131,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,767,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,045,825 | 1,000,341,505 | 1,000,341,505 |
+
+At rate $1/4$, [a degree-nine band](quarter-ninth-band.md) adds
+12,650 safe errors by moving the index-five cutoff and extending the
+index-four argument to height 215. Lean verifies the implications
+of both order comparisons. The full result uses written geometry.
 
 At rate $1/4$, [weighted contact and a local order reduction](quarter-contact-discriminant.md)
 add 15,911 safe errors. Two discriminant bounds force a rational graph

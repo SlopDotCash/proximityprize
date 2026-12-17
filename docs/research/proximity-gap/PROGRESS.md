@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Degree nine closes a new quarter-rate interval.**
+[Pricing the ninth degree separately](quarter-ninth-band.md) adds
+**12,650** safe MCA errors to the weighted contact result, for a
+written first-failure floor of **588,131,623**. The proof retains all
+injective grids and all positive widths over primes at least the BLS
+scalar prime. Lean checks the order and budget implications, and two
+exact arithmetic runs agree on the 64,360 reservation profiles.
+
 **2026-12-17 · Lower-rate list counts beyond the source tables.**
 [Exact counts at unrestricted degree and weight](unrestricted-resultant-floors.md)
 raise the Lean list first-failure bounds to **755,903,577** at rate
