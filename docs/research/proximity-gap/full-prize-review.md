@@ -118,7 +118,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 346,051,825 | 520,093,677 | 520,093,638 |
+| 1/2 | 346,091,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,218,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 752,141,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,170,825 | 1,000,341,505 | 1,000,341,505 |
@@ -129,9 +129,11 @@ every injective grid. Five Lean files verify supporting algebra including
 the determinant, section prices and integer budget. The global bound uses
 written geometry and exact arithmetic.
 
-For the BLS12-381 scalar field, [reading a list through two derivatives](mca-derivative-pole.md) and [moving the padding to an eighth root](mca-phase-collisions.md#moving-the-padding-changes-the-answer) give the stronger half-rate ceiling **520,091,245**. The [transfer theorem](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectedList.lean) and [counting inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaPhaseCollisions.lean) are kernel-checked. The [mask counts](../../../scripts/probes/probe_mca_phase_collisions.py) and [BLS separation certificate](../../../scripts/probes/probe_mca_derivative_pole.py) use external verifiers. The same construction gives **520,092,596** outside fewer than $2^{117}$ exceptional primes in the stated range. The table retains the uniform bound.
-
-With a [common denominator of bounded degree](mca-common-denominator.md), the first failure is exactly $n-k-d+1$ on the intervals specified there. [Repeated sums](mca-repeated-sums.md) give a partial converse. [Three regions](mca-three-regions.md) and [a moving direction](mca-moving-direction.md) obstruct extending it to arbitrary pairs. In the linear budget regime [reversing the cubic correspondence](mca-missing-triples.md) gives additional necessary conditions at the unresolved half-rate predecessor.
+At half rate [a second polar count](mca-polar-deletion.md) adds another
+**40,000** safe errors. The [terminal estimates](mca-deletion-terminal.md)
+cover 414 triples and use a corrected derivative for the doubled
+coefficient at index five. Lean checks the order saving, the tangent
+estimate and the local chart identities. The full result is written.
 
 At half rate [compressing the product of factors above their limits](mca-polar-compression.md)
 adds **200,000** safe errors. The [regular estimates](mca-polar-terminal.md)
@@ -475,6 +477,10 @@ At quarter rate the [one-site interval](quarter-interval.md) extends
 the ceiling **792,723,456** up to a strict cutoff near
 $1.08116\cdot2^{255}$. These are written bounds with integer verifiers.
 
+For the BLS12-381 scalar field, [reading a list through two derivatives](mca-derivative-pole.md) and [moving the padding to an eighth root](mca-phase-collisions.md#moving-the-padding-changes-the-answer) give the stronger half-rate ceiling **520,091,245**. The [transfer theorem](../../../ArkLib/Research/ProximityGap/Frontier/McaProjectedList.lean) and [counting inequalities](../../../ArkLib/Research/ProximityGap/Frontier/McaPhaseCollisions.lean) are kernel-checked. The [mask counts](../../../scripts/probes/probe_mca_phase_collisions.py) and [BLS separation certificate](../../../scripts/probes/probe_mca_derivative_pole.py) use external verifiers. The same construction gives **520,092,596** outside fewer than $2^{117}$ exceptional primes in the stated range. The table retains the uniform bound.
+
+With a [common denominator of bounded degree](mca-common-denominator.md), the first failure is exactly $n-k-d+1$ on the intervals specified there. [Repeated sums](mca-repeated-sums.md) give a partial converse. [Three regions](mca-three-regions.md) and [a moving direction](mca-moving-direction.md) obstruct extending it to arbitrary pairs. In the linear budget regime [reversing the cubic correspondence](mca-missing-triples.md) gives additional necessary conditions at the unresolved half-rate predecessor.
+
 At $65497\cdot2^{240}+1$ and $118897\cdot2^{238}+1$ the
 [transferred derivative exclusions](mca-derivative-fields.md)
 give **520,092,586** and **520,091,249** respectively, with no
@@ -517,7 +523,7 @@ The [resultant list proof](resultant-list-floors.md), its
 [pinned Taylor cuts](pinned-list-floors.md),
 [weighted list certificates](weighted-list-profiles.md),
 [tapered list profiles](graded-list-layers.md) and the
-[one-cubic MCA theorem](../../../ArkLib/Research/ProximityGap/Frontier/_S16L30OneCubicProduction.lean),
+[nested-support MCA theorem](../../../ArkLib/Research/ProximityGap/Frontier/Cubic18Production.lean),
 together with the failure witnesses below, bound both operational answers on **each**
 smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
@@ -527,30 +533,29 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 339,297,732 | 520,093,677 | 347,782,882 | 524,287,996 |
-| 1/4 | 582,159,339 | 792,723,457 | 594,662,866 | 794,820,609 |
-| 1/8 | 744,433,327 | 926,941,185 | 757,021,939 | 931,135,489 |
-| 1/16 | 852,074,256 | 1,000,341,505 | 863,267,039 | 1,002,438,657 |
+| 1/2 | 339,863,061 | 520,093,677 | 347,782,882 | 524,287,996 |
+| 1/4 | 582,921,401 | 792,723,457 | 594,662,866 | 794,820,609 |
+| 1/8 | 744,940,682 | 926,941,185 | 757,021,939 | 931,135,489 |
+| 1/16 | 852,453,929 | 1,000,341,505 | 863,267,039 | 1,002,438,657 |
 
 The MCA proof charges the cubic term once across all top separant stages.
-The [four rate certificates](../../kb/swarm-2026-12-16/reports/lane-30.md#update-fourth-pass--step-1d-one-cubic-charge-for-all-top-stages)
-give **339,297,731**, **582,159,338**, **744,433,326** and **852,074,255**
-safe errors. In `S16L30OneCubicProduction`, `all_width` needs only an
-injective grid and a prime $p\ge P_{\rm BLS}$. The theorem `production`
-also assumes a smooth grid and $p<2^{256}$. It bounds the first failure
-returned by `RankReview.mcaAnswer` from below by the safe count plus one
-and from above by [`CubicParentMca.ceiling`](../../../ArkLib/Research/ProximityGap/Frontier/CubicParentMca.lean).
-At half rate that ceiling is 520,093,680. The table uses the stronger
-520,093,677 from [`production_all_adjacency`](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean)
-under the same assumptions.
+[Three parent coordinates and nested supports](mca-cubic-parents.md)
+give **339,863,060**, **582,921,400**, **744,940,681** and **852,453,928**
+safe errors. These improve the [previous certificates](../../../ArkLib/Research/ProximityGap/Frontier/_S16L30OneCubicProduction.lean)
+by 565,329, 762,062, 507,355 and 379,673 respectively.
+`Cubic18.all_width` needs only an injective grid and a prime
+$p\ge P_{\rm BLS}$. The theorem `Cubic18.production` also assumes a
+smooth grid and $p<2^{256}$. It bounds the first failure returned by
+`RankReview.mcaAnswer` on both sides, including the half-rate ceiling
+of 520,093,677 from [adjacent poles](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean).
 
 For comparison, [degree-dependent supports](grade-dependent-half-mca.md)
 give a first-failure lower bound of 334,706,660 at half rate.
 [Rebalanced classes](rebalanced-class-mca.md) give 576,700,577 and
 848,180,801 at quarter and sixteenth rates. The
 [shifted cubic proof](shifted-cubic-mca.md) gives 739,433,444 at eighth
-rate. The table improves these four lower bounds by **4,591,072**,
-**5,458,762**, **4,999,883** and **3,893,455** in rate order.
+rate. The table improves these four lower bounds by **5,156,401**,
+**6,220,824**, **5,507,238** and **4,273,128** in rate order.
 
 The list lower bounds exceed the earlier [adaptive half-rate](staircase-half-adaptive.md)
 and [coupled lower-rate](lower-rate-exchange.md) estimates even in the

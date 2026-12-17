@@ -1,5 +1,16 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · A dual cutoff misses contributions from unmarked rows
+
+At a marked row centering gives an order bound on a dual Hermite
+functional. At unmarked rows its summands only have to be regular.
+[Three groups of sixteen labels](mca-dual-obstruction.md) on a
+length-$2^{30}$ smooth subgroup grid have nonjoint marked agreements
+and a full-rank remainder map. The proposed uniform correction would
+give positive surplus 32,511,423 and a nonzero kernel. Lean checks the
+rank lemma and signs. The example uses a reducible equation, so a
+version using irreducibility and strict assignment remains open.
+
 ## 2026-12-17 · Lowering the agreement count with fixed terminal profiles
 
 At 727,690,000 agreements, the old grouped test for

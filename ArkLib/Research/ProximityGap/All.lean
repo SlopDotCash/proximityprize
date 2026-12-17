@@ -416,6 +416,13 @@ import ArkLib.Research.ProximityGap.Frontier.CrossStepRungSlackDepletionSix
 import ArkLib.Research.ProximityGap.Frontier.CrossStepRungThree
 import ArkLib.Research.ProximityGap.Frontier.CrossStepRungTwo
 import ArkLib.Research.ProximityGap.Frontier.CrossingDepthLinearTracking
+import ArkLib.Research.ProximityGap.Frontier.Cubic18Cost
+import ArkLib.Research.ProximityGap.Frontier.Cubic18Eighth
+import ArkLib.Research.ProximityGap.Frontier.Cubic18Half
+import ArkLib.Research.ProximityGap.Frontier.Cubic18Index
+import ArkLib.Research.ProximityGap.Frontier.Cubic18Production
+import ArkLib.Research.ProximityGap.Frontier.Cubic18Quarter
+import ArkLib.Research.ProximityGap.Frontier.Cubic18Sixteenth
 import ArkLib.Research.ProximityGap.Frontier.CubicAnchorShortening
 import ArkLib.Research.ProximityGap.Frontier.CubicApolarAttainment
 import ArkLib.Research.ProximityGap.Frontier.CubicApolarEvent
@@ -1126,10 +1133,12 @@ import ArkLib.Research.ProximityGap.Frontier.McaCoreDirections
 import ArkLib.Research.ProximityGap.Frontier.McaCubicSlopes
 import ArkLib.Research.ProximityGap.Frontier.McaDegreeSixteen
 import ArkLib.Research.ProximityGap.Frontier.McaDelayedSection
+import ArkLib.Research.ProximityGap.Frontier.McaDeletionRank
 import ArkLib.Research.ProximityGap.Frontier.McaDerivativeBudget
 import ArkLib.Research.ProximityGap.Frontier.McaDerivativeProducts
 import ArkLib.Research.ProximityGap.Frontier.McaDiagonal
 import ArkLib.Research.ProximityGap.Frontier.McaDivisionDescent
+import ArkLib.Research.ProximityGap.Frontier.McaDualObstruction
 import ArkLib.Research.ProximityGap.Frontier.McaEighthIntegralRows
 import ArkLib.Research.ProximityGap.Frontier.McaElevenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaEvaluationDirections
@@ -1154,6 +1163,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaFreeIntercept
 import ArkLib.Research.ProximityGap.Frontier.McaFreshHits
 import ArkLib.Research.ProximityGap.Frontier.McaFullVariationBudget
 import ArkLib.Research.ProximityGap.Frontier.McaGridDiscriminant
+import ArkLib.Research.ProximityGap.Frontier.McaHalfEdge
 import ArkLib.Research.ProximityGap.Frontier.McaHalfLayers
 import ArkLib.Research.ProximityGap.Frontier.McaHalfTurn
 import ArkLib.Research.ProximityGap.Frontier.McaHeightTransfer
