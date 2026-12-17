@@ -489,6 +489,19 @@ use written geometry and exact arithmetic. The earlier eighth-rate
 note now specifies the reduced excess in both relevant cases, E6 and Q1,
 as in its verifier.
 
+**2026-12-16 · The label inequality for lists in Lean.**
+On an injective grid over any field, distinct messages of degree
+below $k$ with at least $k$ marked hits each number at most
+$\binom{r+s}{r}$. Here $r$ and $s$ bound the affine dimensions of
+the messages and of the locators of the unmarked sites.
+[Lean proves this](../../../ArkLib/Research/ProximityGap/Frontier/SharedLabelBound.lean)
+with no remaining hypothesis, discharging the first of the three
+inputs of the [dimension obstruction](secant-rank.md). A scalar list
+above the BLS budget therefore has combined dimension at least 131
+in Lean. The steps to 132 and 133 still use written geometry.
+Unions of cosets attain the inequality, so it does not bound lists
+of large dimension.
+
 **2026-12-16 · Higher Lean MCA bounds at all four rates.**
 At length $2^{30}$ and tolerance $2^{-128}$, the first failures on each
 smooth sponsor-regime domain are at least **332,964,311**, **574,559,976**,
