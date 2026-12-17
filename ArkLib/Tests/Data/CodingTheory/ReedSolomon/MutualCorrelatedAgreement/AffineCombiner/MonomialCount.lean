@@ -8,8 +8,7 @@ Adapted from Verified-zkEVM/ArkLib at e32702394450174fa913288de792e4c727e143c1.
 
 import
   ArkLib.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.IntegerCount
-
-import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.MonomialCount
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner
 
 /-! # Proper-subset challenge count -/
 
