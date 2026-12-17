@@ -1646,6 +1646,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterTripleSheetRamification
 import ArkLib.Research.ProximityGap.Frontier.QuarticFieldProductionThreshold
 import ArkLib.Research.ProximityGap.Frontier.QuarticHarmonicInvariants
 import ArkLib.Research.ProximityGap.Frontier.QuarticIntrinsicAuxiliary
+import ArkLib.Research.ProximityGap.Frontier.QuarticLocatorDescent
 import ArkLib.Research.ProximityGap.Frontier.QuotientAnchorAllocation
 import ArkLib.Research.ProximityGap.Frontier.QuotientMaskBudget
 import ArkLib.Research.ProximityGap.Frontier.QuotientMaskLocator

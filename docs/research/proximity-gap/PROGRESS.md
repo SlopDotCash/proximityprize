@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · At least 152 complete fibres at dimension sum 134.**
+[Quartic locator products](quartic-locator-descent.md) give degree at
+least $s+11$ on the common parameter line of a hypothetical over-budget
+smooth half-rate BLS predecessor list. Contracting one point controls
+all independent triples used in the count. Lean verifies the 575 numerical
+cells and the palette implication. The geometric count is written.
+
 **2026-12-17 · Four rich directions on ten affine sites are impossible.**
 [Three Lean modules](affine-four-directions.md) now check the affine
 obstruction in characteristic different from two and three, the high-site
