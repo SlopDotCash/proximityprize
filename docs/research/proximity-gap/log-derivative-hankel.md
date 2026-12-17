@@ -2,7 +2,7 @@
 
 For [#4788](https://github.com/SlopDotCash/proximityprize/issues/4788) the proposed
 determinant works at a transverse branch. Its multiplier is $4L$ for
-denominator height at most $L$. The contact histogram alone cannot
+numerator degree below $L$ and denominator degree at most $L$. The contact histogram alone cannot
 force such a low height for the binding half-rate example at 722,000,000
 hits. The arithmetic below gives a specific obstruction in the relaxed
 problem. It does not assert existence of a word with that histogram.
@@ -31,8 +31,11 @@ $$
 This calculation also handles $g_a=0$ because $S_f=QJ/P$ as a
 rational function. Write $b$ for the number of nonzero residues in the
 displayed sum. Multiplying by $Q$ and the $b$ distinct linear factors
-gives a numerator of degree strictly less than the denominator degree
-$h\le u+b$. Cancellations with $Q$ can only improve this estimate.
+gives a numerator of degree strictly less than $u+b$ and a denominator
+of degree $h\le u+b$. In fact $Q'+cQ_3$ has degree at most $u-1$, and
+each summand from a marked pole has numerator of degree at most
+$\deg Q+b-1$. If $\deg Q<u$, the rational function may have a
+polynomial part. The recurrence below uses both degree bounds.
 
 There is a useful extension for two different typical contact orders.
 If $S=C S_0$ as polynomials with $C$ independent of $z$, add
@@ -44,7 +47,7 @@ $$
 Away from the marks every root of $(C_i)_f$ is a root of $Q$. Hence the
 remaining proper fractions still fit over $Q$, by partial fractions over
 an algebraic closure. Logarithmic derivatives have only simple poles,
-also in positive characteristic. The same bound $h\le u+b$ follows.
+also in positive characteristic. Both degree bounds still hold.
 For example the pairs $(g,\mathrm{ord}\ C_f)=(18,0),(19,1)$ are both
 cancelled by $c=17,\lambda=-1$. Equal valuations at these two orders
 cannot be separated by any such coefficient. This test requires a
@@ -67,10 +70,11 @@ bounds the level by $j+1$ inductively. Every term of the cleared
 $m$ by $m$ Hankel determinant has level at most $m^2$ since
 $\sum_i(i+\pi(i)+1)=m^2$.
 
-Take $1\le L<A-D$, $h\le L$, $m=2L$. At the target use the Taylor
+Take $1\le L<A-D$, $u+b\le L$, $m=2L$. At the target use the Taylor
 series in an increment of $X$ over $F(X)$, so the denominator constant
-is a unit. Normalize it to one and pad to length $L+1$. Strict properness
-makes every coefficient of the product from index $L$ onwards zero.
+is a unit. Normalize it to one and pad to length $L+1$. The numerator
+has degree below $L$, so every coefficient of the product from index
+$L$ onwards vanishes.
 Lift the denominator coefficients to the local ring. The
 [column recurrence](../../../ArkLib/Research/ProximityGap/Frontier/HankelMultiplicity.lean)
 puts the determinant in the $(m-L)$th power of the maximal ideal.
@@ -198,9 +202,10 @@ The first marking is already excluded by the positive signed comparison.
 At the second, even the best single order costs at least 111,098,143
 in the height test, against an allowance of 5,401,315. As $Q$ is
 constant the surviving poles are genuine. The example refutes the
-deduction from this inventory alone. Extra information about
-realizability, factor valuations or a different complementary section
-would be necessary for a uniform threshold.
+deduction from this inventory alone. In fact, the
+[common coefficient estimate](coefficient-list.md#the-two-order-example)
+rules out this entire excess-zero inventory for an actual equation.
+It does not force the required concentration at all positive excesses.
 
 From the repository root run
 `python3 -B -m scripts.probes.fourth_order_lists.log_derivative_hankel`
