@@ -1,4 +1,4 @@
-STATUS: DONE (bracket raised) — Lean MCA floors at all four rates raised by the pinned stage price: `S16L27PinnedMcaProduction.production`; written floors not reached
+STATUS: DONE (bracket raised) — best Lean MCA floors: `S16L27PinnedShiftedProduction.production` (pinned price + shaped profiles + retained heights); written floors not reached
 
 # Lane 27 — formalise one written prime-field floor (written-floor-formalisation)
 
@@ -127,3 +127,40 @@ numeric hypothesis by `decide` / `decide +kernel`:
 
 The upper ends are unchanged (`CubicParentMca.ceiling`). This raises the Lean bracket only; the
 remaining distance to the written floors is 8.8M / 10.4M / 11.4M / 11.3M errors.
+
+### Shaped profiles and retained heights (2026-12-17, merged `origin/main` at `bea133d49d`)
+
+Probe [P] `scripts/probes/s16_l27_pinned_shaped_scan.py` (`_out_s16_l27_pinned_shaped_scan.txt`)
+uses exact integers and the same formula as the Lean `pcost` / `pcostShifted`. It finds the
+least `A` for each profile set, with and without height retention. Height retention charges a
+top-jet stage at counter `z` at height `H - z`. The escape condition is checked at height
+`H - top`.
+
+| Rate | cubic, no shift | cubic, shift | shaped, no shift | shaped, shift |
+|---|---:|---:|---:|---:|
+| 1/2 | 335,774,477 | 335,774,564 | 335,774,477 | 335,774,564 |
+| 1/4 | 577,781,692 | **577,781,914** | 577,775,952 | 577,776,170 |
+| 1/8 | 740,321,721 | 740,322,072 | 740,334,099 | **740,334,393** |
+| 1/16 | 848,883,043 | 848,883,506 | 848,899,131 | **848,899,590** |
+
+Lean [L], all axiom-clean (`propext, Classical.choice, Quot.sound`), with every numeric
+hypothesis decided by the kernel:
+- `_S16L27PinnedShapedConstants.lean`, `_S16L27PinnedShapedProduction.lean` (`85e1927a9f`):
+  shaped profiles, no shift. `S16L27PinnedShapedProduction.production` gives safe counts
+  335,774,477 / 577,781,692 / 740,334,099 / 848,899,131. It takes the better profile at each
+  rate.
+- `_S16L27PinnedShiftedChain.lean` (`a11308bcad`): `certificate_exceptional_shifted`,
+  `line_of_stage_budget_shifted` and `chain_bound_shifted`. Each stage is charged at
+  `max (height stage) h₀`, and `ShiftedJetHeight.Stays` is threaded through the chain.
+- `_S16L27PinnedShiftedCubic.lean`, `_S16L27PinnedShiftedShaped.lean`,
+  `_S16L27PinnedShiftedProduction.lean` (`aec22adf9d`):
+  `S16L27PinnedShiftedProduction.production` gives the bold column above.
+
+| Rate | Lean safe (`S16L27PinnedShiftedProduction.safe`) | first failure ≥ | over `ShiftedCubicMca` (main) | written floor |
+|---|---:|---:|---:|---:|
+| 1/2 | 335,774,564 | 335,774,565 | +1,096,969 | 344,548,886 |
+| 1/4 | 577,781,914 | 577,781,915 | +1,081,929 | 588,133,423 |
+| 1/8 | 740,334,393 | 740,334,394 | +900,950 | 751,767,825 |
+| 1/16 | 848,899,590 | 848,899,591 | +719,168 | 860,141,825 |
+
+The upper ends are unchanged (`CubicParentMca.ceiling`). This is a bracket, not a closure.
