@@ -1404,6 +1404,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeCeilingPrimes
 import ArkLib.Research.ProximityGap.Frontier.PrizeCeilingProperPowers
 import ArkLib.Research.ProximityGap.Frontier.PrizeClips
 import ArkLib.Research.ProximityGap.Frontier.PrizeConditionalPinCapstone
+import ArkLib.Research.ProximityGap.Frontier.PrizeContactDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.PrizeCurvature
 import ArkLib.Research.ProximityGap.Frontier.PrizeCurves
 import ArkLib.Research.ProximityGap.Frontier.PrizeDistinctFields
