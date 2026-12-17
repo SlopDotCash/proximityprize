@@ -40,6 +40,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: sw1_f3_union_rank.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 
 import random
