@@ -1306,8 +1306,11 @@ import ArkLib.Research.ProximityGap.Frontier.PencilPairwiseBonferroni
 import ArkLib.Research.ProximityGap.Frontier.PerPairingExactCount
 import ArkLib.Research.ProximityGap.Frontier.PeriodOrbitQuotientReduction
 import ArkLib.Research.ProximityGap.Frontier.PinnedBandReaching
+import ArkLib.Research.ProximityGap.Frontier.PinnedCappedList
+import ArkLib.Research.ProximityGap.Frontier.PinnedJetCount
 import ArkLib.Research.ProximityGap.Frontier.PinnedJetCuts
 import ArkLib.Research.ProximityGap.Frontier.PinnedLocalTests
+import ArkLib.Research.ProximityGap.Frontier.PinnedResultantList
 import ArkLib.Research.ProximityGap.Frontier.PinnedScalarMultDivision
 import ArkLib.Research.ProximityGap.Frontier.PinnedScalarRatioImage
 import ArkLib.Research.ProximityGap.Frontier.PinnedTaylor

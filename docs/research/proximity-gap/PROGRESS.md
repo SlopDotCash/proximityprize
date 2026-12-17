@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Pinned agreements now count all polynomial solutions.**
+[The regular count and recursive application](local-pinned-jet-cuts.md#regular-solutions-over-any-field)
+are verified in Lean over arbitrary fields under explicit binomial and
+characteristic guards. Shortening the Taylor prefix on each retained
+family replaces the incidence product by the density factor $n/A$
+per dimension. Factoring each successive resultant extends the count
+to singular solutions and supported interleaved list certificates.
+
 **2026-12-17 · Degree nine closes a new quarter-rate interval.**
 [Pricing the ninth degree separately](quarter-ninth-band.md) adds
 **12,650** safe MCA errors to the weighted contact result, for a

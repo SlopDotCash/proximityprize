@@ -59,3 +59,51 @@ do not give a numerical list or MCA threshold.
 ```sh
 ./scripts/lake-locked.sh build ArkLib.Research.ProximityGap.Frontier.PinnedLocalTests
 ```
+
+## Regular solutions over any field
+
+[The complete regular count](../../../ArkLib/Research/ProximityGap/Frontier/PinnedJetCount.lean)
+uses an algebraic closure and a common centre outside the grid and the
+zeros of all separants of the regular solutions. In the closure the
+initial jets separate solutions. On the finite jet image choose an
+actual solution represented by each jet. Apply the finite incidence
+lemma to each component of the initial equation meeting the regular
+locus. The components have dimension $d$ and their degrees sum to
+at most the actual jet degree $\mu$. Descent uses injectivity of the
+coefficient map and preservation of hits.
+
+For an injective grid, $1\le k\le A\le n$, a degree bound
+$\nu\ge\mu$ and $\binom{i}{d}\ne0$ in the field whenever $d<i<k$,
+every finite set of regular solutions of degree below $k$ with at least
+$A$ hits therefore has cardinality at most
+$$
+   \mu\left(\frac{kn\max\{1,2(\nu-1)\}}{A}\right)^d.
+$$
+The regularity condition here is nonvanishing of the polynomial
+specialization of the last separant for each member.
+
+## Counting singular solutions as well
+
+The [flexible elimination step](../../../ArkLib/Research/ProximityGap/Frontier/AllOrderResultantList.lean)
+now takes independent prices for regular solutions and the lower
+equations. The original incidence-product result follows by supplying
+its original regular bound. The [pinned recurrence](../../../ArkLib/Research/ProximityGap/Frontier/PinnedResultantList.lean)
+uses the new regular bound throughout. For $R=2c\nu$ and $c$ a positive
+upper bound on the last jet degree, define
+$$
+ U_0(c,\nu)=1,\qquad
+ U_{d+1}(c,\nu)=
+ \left(\frac{kn\max\{1,2(\nu-1)\}}{A}\right)^{d+1}
+ +2c\,U_d(R,R).
+$$
+All solutions together cost at most $\mu U_d(c,\nu)$, under the
+[recursive characteristic guard](recursive-resultants.md#statement)
+with $K=k$ and positive $\nu$. The proof covers repeated factors and
+inactive final derivatives. The [interleaved application](../../../ArkLib/Research/ProximityGap/Frontier/PinnedCappedList.lean)
+combines this with the [unrestricted source evaluator](unrestricted-resultant-floors.md)
+at order three. A concrete profile must still pass its rank, source and
+cost inequalities.
+
+```sh
+./scripts/lake-locked.sh build ArkLib.Research.ProximityGap.Frontier.PinnedCappedList
+```
