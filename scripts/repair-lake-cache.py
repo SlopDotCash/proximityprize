@@ -40,20 +40,25 @@ def repair(root: Path) -> list[str]:
     # Validate every entry before moving the first package. An invalid later
     # name must not leave the caller with a partially quarantined cache.
     git_names = []
+    seen_names = set()
     for entry in manifest['packages']:
         if not isinstance(entry, dict) or not all(
                 isinstance(entry.get(key), str) and entry[key] for key in ('type', 'name')):
             raise ValueError('Invalid lake-manifest.json: packages need a type and name')
+        # One package name listed twice is a malformed manifest whatever
+        # types the two listings carry (git+git, git+path, path+path):
+        # track every entry's normalized name (the «»-stripped form for
+        # git entries, the raw name otherwise) in one seen-set, keeping
+        # the git-only quarantine list below as is.
+        seen_name = (entry['name'].removeprefix('«').removesuffix('»')
+                     if entry['type'] == 'git' else entry['name'])
+        if seen_name in seen_names:
+            raise ValueError(f'Duplicate package name: {seen_name!r}')
+        seen_names.add(seen_name)
         if entry['type'] == 'git':
-            name = entry['name'].removeprefix('«').removesuffix('»')
+            name = seen_name
             if not name or '\x00' in name or Path(name).name != name or name in ('.', '..'):
                 raise ValueError(f'Invalid package name: {name!r}')
-            if name in git_names:
-                # The same package listed twice (once as «name», once as
-                # name, say) is a malformed manifest, not two packages:
-                # the second entry would find the path already moved and
-                # silently pass, so the duplicate never surfaces.
-                raise ValueError(f'Duplicate package name: {name!r}')
             git_names.append(name)
     packages_dir = manifest.get('packagesDir', '.lake/packages')
     parts = Path(packages_dir).parts if isinstance(packages_dir, str) else ()

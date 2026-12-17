@@ -141,6 +141,25 @@ class CacheRepair(unittest.TestCase):
                 repair.repair(root)
             self.assertTrue((packages / 'bad').is_dir())
 
+    def test_refuses_a_package_listed_under_two_types(self):
+        # The duplicate check tracks every entry, not only git ones: the
+        # same name once as git and once as path (either order) is the
+        # same malformed manifest as git+git, and nothing moves.
+        for entries in (
+                [{'type': 'git', 'name': 'bad'}, {'type': 'path', 'name': 'bad'}],
+                [{'type': 'path', 'name': 'bad'}, {'type': 'git', 'name': '«bad»'}],
+                [{'type': 'path', 'name': 'bad'}, {'type': 'path', 'name': 'bad'}]):
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                packages = root / '.lake/packages'
+                packages.mkdir(parents=True)
+                (packages / 'bad').mkdir()
+                (root / 'lake-manifest.json').write_text(
+                    json.dumps({'packages': entries}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    repair.repair(root)
+                self.assertTrue((packages / 'bad').is_dir())
+
 
 if __name__ == '__main__':
     unittest.main()
