@@ -90,7 +90,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 |---|---:|---:|---:|
 | 1/2 | 345,851,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,218,623 | 792,723,457 | 792,723,456 |
-| 1/8 | 751,864,644 | 926,941,185 | 926,941,185 |
+| 1/8 | 751,891,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,170,825 | 1,000,341,505 | 1,000,341,505 |
 
 At rate one sixteenth, [contact on products and a split by actual degree](sixteenth-product-bridge-03g.md)
@@ -416,6 +416,11 @@ improves this to **520,092,587** outside fewer than $2^{120}$ primes.
 At quarter rate the [one-site interval](quarter-interval.md) extends
 the ceiling **792,723,456** up to a strict cutoff near
 $1.08116\cdot2^{255}$. These are written bounds with integer verifiers.
+
+At $65497\cdot2^{240}+1$ and $118897\cdot2^{238}+1$ the
+[transferred derivative exclusions](mca-derivative-fields.md)
+give **520,092,586** and **520,091,249** respectively, with no
+exceptional-prime proviso. These are written, field-specific results.
 
 At the half-rate BLS ceiling of 520,091,245 errors,
 [one family of marked agreements](mca-characteristic.md)

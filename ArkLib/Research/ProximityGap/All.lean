@@ -1026,6 +1026,7 @@ import ArkLib.Research.ProximityGap.Frontier.ListCongruenceEighthR16
 import ArkLib.Research.ProximityGap.Frontier.ListContentReserve
 import ArkLib.Research.ProximityGap.Frontier.ListFourDeletion
 import ArkLib.Research.ProximityGap.Frontier.ListInterpolationBoundary
+import ArkLib.Research.ProximityGap.Frontier.ListMarkedPrices
 import ArkLib.Research.ProximityGap.Frontier.ListPairMatching
 import ArkLib.Research.ProximityGap.Frontier.ListPairProjection
 import ArkLib.Research.ProximityGap.Frontier.ListPairSupport
@@ -1178,6 +1179,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaSeparantDiscriminant
 import ArkLib.Research.ProximityGap.Frontier.McaSeventeenIncidence
 import ArkLib.Research.ProximityGap.Frontier.McaSharedClip
 import ArkLib.Research.ProximityGap.Frontier.McaSharedPrice
+import ArkLib.Research.ProximityGap.Frontier.McaShiftPacking
 import ArkLib.Research.ProximityGap.Frontier.McaShiftedRank
 import ArkLib.Research.ProximityGap.Frontier.McaSignedDimension
 import ArkLib.Research.ProximityGap.Frontier.McaSignedHits

@@ -8,6 +8,20 @@ first list failure is 31 for budgets 1,367 through 4,959 at every
 positive width. The proof combines exact checks with written incidence
 and parity arguments. The maximum plane count is still open.
 
+**2026-12-17 · Half-rate list safety reaches 351,463,824 errors.**
+[Using the actual grade in the source count](graded-source-half.md)
+adds **1,157** safe errors over the high-contact bound. The written
+first-failure interval is now **351,463,825–524,287,967** across the
+benchmark prime range. The audit covers all 268 triples. Lean checks
+all 1,702 contact costs and the resulting sum at weight eleven and
+degree 25, given the rank inputs. The geometric proof remains written.
+
+[Two derivative exclusions](mca-derivative-fields.md) give half-rate
+MCA failure by **520,092,586** and **520,091,249** for two individual
+primes. Lean verifies the packing of the shifts from the two sets of
+labels. The construction uses the recorded lattice searches and census.
+The uniform MCA ceiling remains 520,093,677.
+
 **2026-12-17 · Total intersection dimension along a finite orbit.**
 [Invariant subspaces](pp26-torus.md) give a sharp algebraic proof
 of the dyadic ratio count, including intersection multiplicities.
