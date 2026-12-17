@@ -259,6 +259,10 @@ No factor classification beyond the inherited exhaustive inventory is assumed.
 
 ## Exact limits of the selected supports
 
+**Update.** [A new coefficient comparison](list-top-coefficient.md)
+reaches the target below by changing the tests on the affected rows.
+The two failures of the original fixed comparisons still hold.
+
 The fixed squarefree supports above do not establish the original target of
 722236260 agreements. With all support and price entries held fixed, the
 weight-eleven, grade-96 comparison first becomes strict at 722249180 hits;
