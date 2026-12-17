@@ -998,7 +998,8 @@ theorem uniform_cubic_label_cap [Infinite K] [DecidableEq F] {k : ℕ} (hk : 2 ^
         rw [← permute_section]
         apply Polynomial.ext; intro j
         rw [permute_coeff, permute_coeff, Bivariate.swap_swap_apply]
-      rwa [hperm]
+      rw [hperm]
+      exact hzero
     · rw [hf]; omega
   · have hflat := Classical.not_not.mp hproper
     have he := local_generic f hi (by omega)
