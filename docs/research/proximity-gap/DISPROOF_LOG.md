@@ -1,5 +1,16 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Coprime residual equations can lose their affine base locus
+
+The span of x and y has gcd one and both coordinate minima zero.
+Its Newton segment misses the origin. Refining by that segment can
+remove the codimension-two center whose order must be counted.
+In [the moving intersection](mca-clipped-rank.md) translate the
+whole incidence problem by a constant vector where some residual
+member is nonzero, after forming the derivative tests. All caps
+are downward closed, so this preserves their maxima and restores
+the required affine chart.
+
 ## 2026-12-17 · Fixed-word rank does not pass to the two independent cuts
 
 [Four and six sites](fixed-word-prolongation.md#why-independent-cuts-lose-the-word)

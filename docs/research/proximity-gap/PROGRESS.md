@@ -1,5 +1,19 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate MCA safety reaches 345,621,824 errors.**
+[Clipped factor shares](mca-clipped-rank.md) and
+[nested discriminants](mca-nested-discriminants.md) improve the written
+first-failure floor by 765,000 to **345,621,825** at length $2^{30}$
+on every injective grid, for primes at least the BLS scalar prime,
+all positive widths and tolerance $2^{-128}$. The replay covers seven
+rank rows, fourteen singular cases, fourteen division tests and
+474,380 terminal comparisons. Lean proves the rank sum, the finite
+share argument and the packet and layer credit implications.
+Separately, [partial restoration](mca-partial-restoration.md) now
+has a Lean proof of the coefficient restrictions and stopping
+argument. Interpolation, geometry and the reduction from the full
+MCA problem to these inputs remain written.
+
 **2026-12-17 · Lean verifies the tapered list profile at rate 1/4.**
 [Decreasing the derivative ceiling on late layers](graded-list-layers.md)
 adds **3,875** safe errors over the constant-cap argument. Lean checks

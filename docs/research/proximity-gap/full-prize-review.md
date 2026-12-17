@@ -87,10 +87,22 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 344,856,825 | 520,093,677 | 520,093,638 |
+| 1/2 | 345,621,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,168,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,833,619 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,153,505 | 1,000,341,505 | 1,000,341,505 |
+
+At half rate [sharing one moving intersection](mca-clipped-rank.md)
+and [nesting squarefree discriminants](mca-nested-discriminants.md)
+add 765,000 safe errors. The [rank replay](../../../scripts/probes/probe_mca_clipped_rank.py)
+reduces an excess of labels to a regular factor of index at most ten.
+The [terminal replay](../../../scripts/probes/probe_mca_nested_discriminants.py)
+rules out the required load in 474,380 comparisons.
+Lean proves the [rank sum](../../../ArkLib/Research/ProximityGap/Frontier/McaRankBands.lean),
+[share accounting](../../../ArkLib/Research/ProximityGap/Frontier/McaClippedMass.lean)
+and [local discriminant bound](../../../ArkLib/Research/ProximityGap/Frontier/McaRootPackets.lean)
+under their stated inputs. The geometric estimates and global
+assembly remain written.
 
 [Simultaneous Taylor conditions](mca-taylor-base-loci.md) and revised
 profiles add **1,680** safe errors at sixteenth rate. Separating
