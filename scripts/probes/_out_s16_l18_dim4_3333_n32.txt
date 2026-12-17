@@ -1,0 +1,11 @@
+n = 32 (marked: one set contains zeta^0; counts are 12/n of all): primes 2147483489 2147483137 2147482817 2147482273 2147482081
+quadruples of pairwise disjoint 3-subsets with linearly dependent cubics: 42666096 (filter false positives removed: 0)
+  with a dihedral symmetry (all classes): 12720
+  containing three dependent cubics: 1275120
+  support cd  : 38138124 quadruples, 11268 with a dihedral symmetry
+  support ab  : 24948 quadruples, 180 with a dihedral symmetry
+  support abcd: 3227904 quadruples, 480 with a dihedral symmetry
+
+real	15m37.462s
+user	15m34.955s
+sys	0m2.323s

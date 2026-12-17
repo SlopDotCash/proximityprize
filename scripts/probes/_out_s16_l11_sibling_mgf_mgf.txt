@@ -1,0 +1,173 @@
+PART C: sibling exponential-moment factorisation along the tower
+   columns: level m, log(Z_m / I0^{m/2}) (excess at level m), log rho_m (sibling ratio Z_2m/Z_m^2), weight n/(2m) of rho_m in the telescoping identity
+PRIME n=64 p=1048897 log2p=20.0 d=16389 beta=3.33 lam_c=0.5507
+   lam=+0.2753  excess log(Z_n/I0^{n/2})=-4.104e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.86e-05
+      weighted log rho by level m=2..n/2: -5.7e-06 -1.9e-05 -1.2e-04 -2.6e-03 -3.8e-02
+   lam=+0.5507  excess log(Z_n/I0^{n/2})=-9.897e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.87e-05
+      weighted log rho by level m=2..n/2: -2.4e-05 -1.3e-04 -2.4e-03 -1.0e-01 -8.9e-01
+   lam=-0.5507  excess log(Z_n/I0^{n/2})=-6.931e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+2.29e-05
+      weighted log rho by level m=2..n/2: -8.6e-06 -6.7e-06 -2.0e-05 -1.9e-02 -6.7e-01
+   lam=+0.8260  excess log(Z_n/I0^{n/2})=-4.014e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-5.75e-05
+      weighted log rho by level m=2..n/2: -5.4e-05 -4.1e-04 -1.7e-02 -5.8e-01 -3.4e+00
+PRIME n=64 p=1049089 log2p=20.0 d=16392 beta=3.33 lam_c=0.5507
+   lam=+0.2753  excess log(Z_n/I0^{n/2})=-8.908e-03  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.86e-05
+      weighted log rho by level m=2..n/2: -5.7e-06 -1.9e-05 -1.2e-04 -2.8e-03 -6.0e-03
+   lam=+0.5507  excess log(Z_n/I0^{n/2})=-6.118e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.86e-05
+      weighted log rho by level m=2..n/2: -2.4e-05 -1.3e-04 -2.5e-03 -1.3e-01 -4.8e-01
+   lam=-0.5507  excess log(Z_n/I0^{n/2})=-7.141e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+2.29e-05
+      weighted log rho by level m=2..n/2: -8.6e-06 -6.7e-06 -5.2e-06 -2.0e-02 -6.9e-01
+   lam=+0.8260  excess log(Z_n/I0^{n/2})=-3.200e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-5.75e-05
+      weighted log rho by level m=2..n/2: -5.4e-05 -4.1e-04 -1.8e-02 -8.5e-01 -2.3e+00
+PRIME n=64 p=1049281 log2p=20.0 d=16395 beta=3.33 lam_c=0.5507
+   lam=+0.2754  excess log(Z_n/I0^{n/2})=-3.183e-04  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.86e-05
+      weighted log rho by level m=2..n/2: -5.7e-06 -1.9e-05 -1.2e-04 +3.7e-03 -3.9e-03
+   lam=+0.5507  excess log(Z_n/I0^{n/2})=-6.580e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.86e-05
+      weighted log rho by level m=2..n/2: -2.4e-05 -1.3e-04 -2.5e-03 +2.5e-01 -3.1e-01
+   lam=-0.5507  excess log(Z_n/I0^{n/2})=-4.690e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+2.29e-05
+      weighted log rho by level m=2..n/2: -8.6e-06 -6.7e-06 -3.9e-06 -2.6e-01 -2.1e-01
+   lam=+0.8261  excess log(Z_n/I0^{n/2})=-1.529e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-5.75e-05
+      weighted log rho by level m=2..n/2: -5.4e-05 -4.1e-04 -1.8e-02 +9.9e-01 -2.5e+00
+PRIME n=64 p=67109633 log2p=26.0 d=1048588 beta=4.33 lam_c=0.6582
+   lam=+0.3291  excess log(Z_n/I0^{n/2})=+2.170e-03  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.52e-07
+      weighted log rho by level m=2..n/2: -1.3e-07 -4.9e-07 -3.9e-06 -1.5e-04 +2.3e-03
+   lam=+0.6582  excess log(Z_n/I0^{n/2})=+1.782e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-7.23e-07
+      weighted log rho by level m=2..n/2: -5.5e-07 -3.4e-06 -9.1e-05 -1.1e-02 +1.9e-01
+   lam=-0.6582  excess log(Z_n/I0^{n/2})=+8.759e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+3.91e-07
+      weighted log rho by level m=2..n/2: -1.6e-07 -1.1e-07 -6.0e-08 +2.9e-02 +5.9e-02
+   lam=+0.9873  excess log(Z_n/I0^{n/2})=-5.804e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.06e-06
+      weighted log rho by level m=2..n/2: -1.2e-06 -1.0e-05 -6.7e-04 -1.1e-01 -4.7e-01
+PRIME n=64 p=67110209 log2p=26.0 d=1048597 beta=4.33 lam_c=0.6582
+   lam=+0.3291  excess log(Z_n/I0^{n/2})=+1.313e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.52e-07
+      weighted log rho by level m=2..n/2: -1.3e-07 -4.9e-07 -3.9e-06 -1.8e-04 +1.3e-02
+   lam=+0.6582  excess log(Z_n/I0^{n/2})=+9.360e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-7.23e-07
+      weighted log rho by level m=2..n/2: -5.5e-07 -3.4e-06 -9.1e-05 -2.7e-02 +1.2e-01
+   lam=-0.6582  excess log(Z_n/I0^{n/2})=-8.693e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+3.91e-07
+      weighted log rho by level m=2..n/2: -1.6e-07 -1.1e-07 -5.9e-08 -1.2e-02 -8.6e-01
+   lam=+0.9873  excess log(Z_n/I0^{n/2})=-1.364e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.06e-06
+      weighted log rho by level m=2..n/2: -1.2e-06 -1.0e-05 -6.7e-04 -3.6e-01 -1.0e+00
+PRIME n=64 p=67111489 log2p=26.0 d=1048617 beta=4.33 lam_c=0.6582
+   lam=+0.3291  excess log(Z_n/I0^{n/2})=-6.794e-03  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.52e-07
+      weighted log rho by level m=2..n/2: -1.3e-07 -4.9e-07 -3.9e-06 -1.9e-04 -6.6e-03
+   lam=+0.6582  excess log(Z_n/I0^{n/2})=-3.814e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-7.23e-07
+      weighted log rho by level m=2..n/2: -5.5e-07 -3.4e-06 -9.1e-05 -2.6e-02 -3.6e-01
+   lam=-0.6582  excess log(Z_n/I0^{n/2})=-4.960e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+3.91e-07
+      weighted log rho by level m=2..n/2: -1.6e-07 -1.1e-07 -5.9e-08 -1.3e-02 -4.8e-01
+   lam=+0.9873  excess log(Z_n/I0^{n/2})=-2.441e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.06e-06
+      weighted log rho by level m=2..n/2: -1.2e-06 -1.0e-05 -6.7e-04 -2.8e-01 -2.2e+00
+PRIME n=64 p=2147483713 log2p=31.0 d=33554433 beta=5.17 lam_c=0.7359
+   lam=+0.3679  excess log(Z_n/I0^{n/2})=-7.916e-04  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.24e-08
+      weighted log rho by level m=2..n/2: -5.1e-09 -2.1e-08 -2.0e-07 -1.4e-05 -7.8e-04
+   lam=+0.7359  excess log(Z_n/I0^{n/2})=-1.222e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-2.52e-08
+      weighted log rho by level m=2..n/2: -2.1e-08 -1.4e-07 -4.9e-06 -2.6e-03 -1.2e-01
+   lam=-0.7359  excess log(Z_n/I0^{n/2})=-5.187e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+1.28e-08
+      weighted log rho by level m=2..n/2: -5.5e-09 -3.6e-09 -1.9e-09 +1.7e-03 -5.4e-02
+   lam=+1.1038  excess log(Z_n/I0^{n/2})=-1.505e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.64e-08
+      weighted log rho by level m=2..n/2: -4.4e-08 -4.4e-07 -3.6e-05 -1.3e-02 -1.5e+00
+PRIME n=64 p=2147483777 log2p=31.0 d=33554434 beta=5.17 lam_c=0.7359
+   lam=+0.3679  excess log(Z_n/I0^{n/2})=+2.268e-03  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.24e-08
+      weighted log rho by level m=2..n/2: -5.1e-09 -2.1e-08 -2.0e-07 -1.4e-05 +2.3e-03
+   lam=+0.7359  excess log(Z_n/I0^{n/2})=+7.296e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-2.52e-08
+      weighted log rho by level m=2..n/2: -2.1e-08 -1.4e-07 -4.9e-06 -3.6e-03 +7.7e-02
+   lam=-0.7359  excess log(Z_n/I0^{n/2})=+7.744e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+1.28e-08
+      weighted log rho by level m=2..n/2: -5.5e-09 -3.6e-09 -1.9e-09 +1.8e-03 +7.7e-01
+   lam=+1.1038  excess log(Z_n/I0^{n/2})=-1.023e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.64e-08
+      weighted log rho by level m=2..n/2: -4.4e-08 -4.4e-07 -3.6e-05 -4.8e-02 -9.8e-01
+PRIME n=64 p=2147484161 log2p=31.0 d=33554440 beta=5.17 lam_c=0.7359
+   lam=+0.3679  excess log(Z_n/I0^{n/2})=+4.907e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.24e-08
+      weighted log rho by level m=2..n/2: -5.1e-09 -2.1e-08 -2.0e-07 -1.1e-05 +4.9e-02
+   lam=+0.7359  excess log(Z_n/I0^{n/2})=+1.905e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-2.52e-08
+      weighted log rho by level m=2..n/2: -2.1e-08 -1.4e-07 -4.9e-06 -6.7e-05 +1.9e+00
+   lam=-0.7359  excess log(Z_n/I0^{n/2})=-9.586e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+1.28e-08
+      weighted log rho by level m=2..n/2: -5.5e-09 -3.6e-09 -1.9e-09 -3.8e-03 -9.5e-01
+   lam=+1.1038  excess log(Z_n/I0^{n/2})=+3.028e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.64e-08
+      weighted log rho by level m=2..n/2: -4.4e-08 -4.4e-07 -3.6e-05 +2.9e-03 +3.0e+00
+PRIME n=256 p=4201217 log2p=22.0 d=16411 beta=2.75 lam_c=0.2754
+   lam=+0.1377  excess log(Z_n/I0^{n/2})=+1.108e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-8.91e-06
+      weighted log rho by level m=2..n/2: -1.3e-06 -3.4e-06 -1.2e-05 -8.6e-05 -8.1e-04 +8.4e-03 +1.0e-01
+   lam=+0.2754  excess log(Z_n/I0^{n/2})=+1.960e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.86e-05
+      weighted log rho by level m=2..n/2: -5.7e-06 -1.9e-05 -1.2e-04 -2.7e-03 -3.3e-03 +2.1e-01 +1.8e+00
+   lam=-0.2754  excess log(Z_n/I0^{n/2})=-5.131e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+1.42e-05
+      weighted log rho by level m=2..n/2: -3.3e-06 -3.9e-06 -3.2e-06 -1.9e-04 -2.8e-02 -1.4e-01 -3.4e-01
+   lam=+0.4130  excess log(Z_n/I0^{n/2})=+1.068e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-2.86e-05
+      weighted log rho by level m=2..n/2: -1.3e-05 -5.8e-05 -6.6e-04 -2.9e-02 +1.0e-01 -3.0e-01 +1.3e+00
+PRIME n=256 p=4205569 log2p=22.0 d=16428 beta=2.75 lam_c=0.2754
+   lam=+0.1377  excess log(Z_n/I0^{n/2})=-5.310e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-8.90e-06
+      weighted log rho by level m=2..n/2: -1.3e-06 -3.4e-06 -1.2e-05 -7.2e-05 -1.2e-03 -1.6e-02 -3.6e-02
+   lam=+0.2754  excess log(Z_n/I0^{n/2})=-1.132e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.86e-05
+      weighted log rho by level m=2..n/2: -5.7e-06 -1.9e-05 -1.2e-04 +1.3e-04 -5.5e-02 -4.5e-01 -6.3e-01
+   lam=-0.2754  excess log(Z_n/I0^{n/2})=-8.989e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+1.41e-05
+      weighted log rho by level m=2..n/2: -3.3e-06 -3.9e-06 -3.2e-06 +3.3e-03 -2.4e-02 -2.7e-01 -6.1e-01
+   lam=+0.4131  excess log(Z_n/I0^{n/2})=-5.034e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-2.86e-05
+      weighted log rho by level m=2..n/2: -1.3e-05 -5.8e-05 -6.6e-04 +2.4e-02 -5.1e-01 -2.3e+00 -2.3e+00
+PRIME n=256 p=268440577 log2p=28.0 d=1048596 beta=3.50 lam_c=0.3291
+   lam=+0.1645  excess log(Z_n/I0^{n/2})=+2.406e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.68e-07
+      weighted log rho by level m=2..n/2: -3.0e-08 -8.2e-08 -3.3e-07 -3.1e-06 -6.8e-05 +2.5e-04 +2.4e-02
+   lam=+0.3291  excess log(Z_n/I0^{n/2})=+5.208e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.52e-07
+      weighted log rho by level m=2..n/2: -1.3e-07 -4.9e-07 -3.9e-06 -1.9e-04 -4.2e-03 +6.2e-02 +4.6e-01
+   lam=-0.3291  excess log(Z_n/I0^{n/2})=-5.771e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+2.55e-07
+      weighted log rho by level m=2..n/2: -6.8e-08 -7.3e-08 -5.4e-08 +8.1e-07 -4.9e-03 -8.7e-02 -4.8e-01
+   lam=+0.4936  excess log(Z_n/I0^{n/2})=-2.116e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-5.40e-07
+      weighted log rho by level m=2..n/2: -3.1e-07 -1.5e-06 -2.3e-05 -3.5e-03 -7.4e-02 -4.0e-01 -1.6e+00
+PRIME n=256 p=268440833 log2p=28.0 d=1048597 beta=3.50 lam_c=0.3291
+   lam=+0.1645  excess log(Z_n/I0^{n/2})=-1.650e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.68e-07
+      weighted log rho by level m=2..n/2: -3.0e-08 -8.2e-08 -3.3e-07 -3.1e-06 +4.0e-05 +1.6e-03 -1.8e-02
+   lam=+0.3291  excess log(Z_n/I0^{n/2})=-1.066e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.52e-07
+      weighted log rho by level m=2..n/2: -1.3e-07 -4.9e-07 -3.9e-06 -2.0e-04 +2.0e-02 +3.9e-01 -1.5e+00
+   lam=-0.3291  excess log(Z_n/I0^{n/2})=-6.718e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+2.55e-07
+      weighted log rho by level m=2..n/2: -6.8e-08 -7.3e-08 -5.4e-08 -2.5e-06 +9.9e-03 +2.3e-01 -9.2e-01
+   lam=+0.4936  excess log(Z_n/I0^{n/2})=-5.957e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-5.40e-07
+      weighted log rho by level m=2..n/2: -3.1e-07 -1.5e-06 -2.3e-05 -4.4e-03 +4.0e-01 +1.7e+00 -8.0e+00
+PRIME n=256 p=4294968833 log2p=32.0 d=16777222 beta=4.00 lam_c=0.3605
+   lam=+0.1803  excess log(Z_n/I0^{n/2})=-1.395e-03  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.16e-08
+      weighted log rho by level m=2..n/2: -2.2e-09 -6.4e-09 -2.8e-08 -3.1e-07 -1.8e-05 -5.8e-05 -1.3e-03
+   lam=+0.3605  excess log(Z_n/I0^{n/2})=-4.564e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-2.42e-08
+      weighted log rho by level m=2..n/2: -9.9e-09 -3.9e-08 -3.6e-07 -2.3e-05 -1.5e-03 +5.0e-02 -5.1e-01
+   lam=-0.3605  excess log(Z_n/I0^{n/2})=-9.740e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+1.70e-08
+      weighted log rho by level m=2..n/2: -4.9e-09 -5.0e-09 -3.5e-09 +1.8e-06 -2.9e-03 -2.1e-02 -9.5e-01
+   lam=+0.5408  excess log(Z_n/I0^{n/2})=-4.515e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.71e-08
+      weighted log rho by level m=2..n/2: -2.3e-08 -1.2e-07 -2.2e-06 -4.6e-04 +3.0e-02 -2.5e-01 -4.3e+00
+PRIME n=256 p=4294973953 log2p=32.0 d=16777242 beta=4.00 lam_c=0.3605
+   lam=+0.1803  excess log(Z_n/I0^{n/2})=-6.548e-03  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.16e-08
+      weighted log rho by level m=2..n/2: -2.2e-09 -6.4e-09 -2.8e-08 -3.1e-07 -2.1e-05 -1.3e-03 -5.3e-03
+   lam=+0.3605  excess log(Z_n/I0^{n/2})=-5.759e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-2.42e-08
+      weighted log rho by level m=2..n/2: -9.9e-09 -3.9e-08 -3.6e-07 -2.5e-05 -6.2e-03 -2.1e-01 -3.6e-01
+   lam=-0.3605  excess log(Z_n/I0^{n/2})=-3.980e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+1.70e-08
+      weighted log rho by level m=2..n/2: -4.9e-09 -5.0e-09 -3.5e-09 -3.0e-07 -1.7e-03 +4.6e-01 -8.6e-01
+   lam=+0.5408  excess log(Z_n/I0^{n/2})=-4.837e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.71e-08
+      weighted log rho by level m=2..n/2: -2.3e-08 -1.2e-07 -2.2e-06 -6.4e-04 -1.5e-01 -2.1e+00 -2.6e+00
+PRIME n=1024 p=67126273 log2p=26.0 d=65553 beta=2.60 lam_c=0.1472
+   lam=+0.0736  excess log(Z_n/I0^{n/2})=+1.186e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.16e-06
+      weighted log rho by level m=2..n/2: -8.8e-08 -2.0e-07 -5.6e-07 -2.1e-06 -1.6e-05 +1.2e-04 -2.3e-03 +1.7e-02 -3.2e-03
+   lam=+0.1472  excess log(Z_n/I0^{n/2})=-1.313e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-2.39e-06
+      weighted log rho by level m=2..n/2: -3.8e-07 -1.0e-06 -3.7e-06 -2.9e-05 -5.6e-04 +1.9e-02 -5.4e-02 +4.1e-01 -5.0e-01
+   lam=-0.1472  excess log(Z_n/I0^{n/2})=-1.084e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+2.07e-06
+      weighted log rho by level m=2..n/2: -2.8e-07 -4.2e-07 -4.9e-07 +7.8e-08 +6.3e-05 +1.0e-03 -2.7e-02 -3.4e-01 -7.2e-01
+   lam=+0.2208  excess log(Z_n/I0^{n/2})=-3.454e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.68e-06
+      weighted log rho by level m=2..n/2: -8.9e-07 -2.7e-06 -1.4e-05 -2.0e-04 -5.6e-03 +2.9e-01 -1.2e-01 -4.2e-01 -3.2e+00
+PRIME n=1024 p=67127297 log2p=26.0 d=65554 beta=2.60 lam_c=0.1472
+   lam=+0.0736  excess log(Z_n/I0^{n/2})=-6.018e-03  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-1.16e-06
+      weighted log rho by level m=2..n/2: -8.8e-08 -2.0e-07 -5.6e-07 -2.1e-06 -1.7e-05 -1.7e-04 -1.1e-03 -8.5e-03 +3.8e-03
+   lam=+0.1472  excess log(Z_n/I0^{n/2})=-8.855e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-2.39e-06
+      weighted log rho by level m=2..n/2: -3.8e-07 -1.0e-06 -3.7e-06 -2.9e-05 -6.3e-04 -4.2e-03 -1.6e-02 -2.9e-01 -5.8e-01
+   lam=-0.1472  excess log(Z_n/I0^{n/2})=+9.732e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+2.07e-06
+      weighted log rho by level m=2..n/2: -2.8e-07 -4.2e-07 -4.9e-07 -3.9e-07 -9.2e-05 -9.4e-03 -1.9e-03 -1.7e-01 +1.2e+00
+   lam=+0.2208  excess log(Z_n/I0^{n/2})=-5.184e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-3.68e-06
+      weighted log rho by level m=2..n/2: -8.9e-07 -2.7e-06 -1.4e-05 -2.3e-04 -7.4e-03 -3.2e-02 -1.3e-01 -2.2e+00 -2.8e+00
+PRIME n=1024 p=4294988801 log2p=32.0 d=4194325 beta=3.20 lam_c=0.1726
+   lam=+0.0863  excess log(Z_n/I0^{n/2})=-1.709e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-2.14e-08
+      weighted log rho by level m=2..n/2: -1.9e-09 -4.6e-09 -1.3e-08 -5.6e-08 -6.1e-07 +1.8e-05 -3.4e-04 -2.1e-03 -1.5e-02
+   lam=+0.1726  excess log(Z_n/I0^{n/2})=-7.690e-01  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-4.42e-08
+      weighted log rho by level m=2..n/2: -8.2e-09 -2.3e-08 -9.6e-08 -9.8e-07 -4.7e-05 +2.3e-03 -2.7e-02 -2.0e-01 -5.4e-01
+   lam=-0.1726  excess log(Z_n/I0^{n/2})=+1.397e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+3.73e-08
+      weighted log rho by level m=2..n/2: -5.8e-09 -8.3e-09 -9.0e-09 -6.7e-09 +1.1e-05 -5.1e-03 +4.5e-02 +1.7e-01 +1.2e+00
+   lam=+0.2589  excess log(Z_n/I0^{n/2})=-5.825e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-6.81e-08
+      weighted log rho by level m=2..n/2: -1.9e-08 -6.4e-08 -3.9e-07 -9.7e-06 -1.1e-03 +2.1e-02 -4.6e-01 -2.2e+00 -3.2e+00
+PRIME n=1024 p=4294991873 log2p=32.0 d=4194328 beta=3.20 lam_c=0.1726
+   lam=+0.0863  excess log(Z_n/I0^{n/2})=-1.077e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-2.14e-08
+      weighted log rho by level m=2..n/2: -1.9e-09 -4.6e-09 -1.3e-08 -5.6e-08 -6.3e-07 -1.7e-05 +2.2e-04 -7.1e-04 -1.0e-02
+   lam=+0.1726  excess log(Z_n/I0^{n/2})=-1.283e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-4.42e-08
+      weighted log rho by level m=2..n/2: -8.2e-09 -2.3e-08 -9.6e-08 -9.7e-07 -6.3e-05 -2.3e-03 +1.9e-02 -1.5e-01 -1.1e+00
+   lam=-0.1726  excess log(Z_n/I0^{n/2})=-8.037e-02  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=+3.73e-08
+      weighted log rho by level m=2..n/2: -5.8e-09 -8.3e-09 -9.0e-09 +2.0e-09 -2.0e-06 +1.2e-04 +1.5e-02 +5.3e-02 -1.5e-01
+   lam=+0.2589  excess log(Z_n/I0^{n/2})=-7.657e+00  telescoping check 0.0e+00  base excess (n/2)log(Z_2/I0)=-6.81e-08
+      weighted log rho by level m=2..n/2: -1.9e-08 -6.4e-08 -3.9e-07 -7.5e-06 -1.8e-03 -5.4e-02 +1.9e-01 -1.9e+00 -5.9e+00

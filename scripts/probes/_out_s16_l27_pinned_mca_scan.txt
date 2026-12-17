@@ -1,0 +1,4 @@
+rate 1/2: Lean A=739067953 H=1077 pinned/budget at A0=0.1559; least pinned A=737967347 H=6876 safe=335774477 gain=1100606
+rate 1/4: Lean A=497046147 H=1454 pinned/budget at A0=0.2164; least pinned A=495960132 H=6674 safe=577781692 gain=1086015
+rate 1/8: Lean A=334320604 H=1934 pinned/budget at A0=0.2972; least pinned A=333420103 H=6453 safe=740321721 gain=900501
+rate 1/16: Lean A=225580319 H=2285 pinned/budget at A0=0.3864; least pinned A=224858781 H=5857 safe=848883043 gain=721538

@@ -1,0 +1,13 @@
+n = 16.  Generic (Sidon) values: E_2 = 2n^2 - n = 496;  mu_n in characteristic zero: E_2 = 3n^2 - 3n = 720, E_3 = 50560
+columns: p | mu_n: E_2 E_3 max|eta|/sqrt(n) | over all Moebius images D_c: number of c, E_2 min..max (distinct values), E_3 min..max, max|eta|/sqrt(n) min..max
+    97 | 1104 191680 1.732 |    81  E_2 984..1104 (3 values)  E_3 182332..192820  max|eta|/sqrt(n) 1.657..2.261
+   113 | 1104 173440 1.849 |    97  E_2 912..1104 (4 values)  E_3 158662..173440  max|eta|/sqrt(n) 1.656..2.168
+   193 |  784 104800 1.858 |   177  E_2 708..1032 (6 values)  E_3 99214..135274  max|eta|/sqrt(n) 1.858..2.582
+   257 |  912 109840 2.307 |   241  E_2 636..960 (9 values)  E_3 77728..114964  max|eta|/sqrt(n) 1.947..2.765
+   337 |  912  99520 2.380 |   321  E_2 608..912 (10 values)  E_3 65146..99520  max|eta|/sqrt(n) 2.083..2.553
+   401 |  720  68800 1.988 |   385  E_2 572..720 (11 values)  E_3 57214..68800  max|eta|/sqrt(n) 1.988..2.626
+  1153 |  720  53440 2.495 |  1137  E_2 496..792 (18 values)  E_3 31876..66520
+ 12289 |  720  50560 nan |   410  E_2 496..720 (9 values)  E_3 22672..50560
+The list-size and MCA profiles are identical on every row (monomial equivalence); the additive
+energies and the largest Gauss period are not. mu_n itself is never the energy minimiser of its
+class: the relation x + (-x) = 0 gives it E_2 = 3n^2 - 3n, above the Sidon value 2n^2 - n.

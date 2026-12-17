@@ -1,0 +1,67 @@
+== 1. pullback law delta1(pullback) = m * delta1, random triples, p-sweep ==
+N=16 m=2 sizes=(3, 3, 3) p=97: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 8), 40)]
+N=16 m=2 sizes=(3, 3, 3) p=193: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 8), 40)]
+N=16 m=2 sizes=(3, 3, 3) p=257: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 8), 40)]
+N=16 m=2 sizes=(3, 3, 3) p=353: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 8), 40)]
+N=16 m=2 sizes=(3, 3, 3) p=1000000033: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 8), 40)]
+N=16 m=4 sizes=(3, 3, 3) p=193: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 16), 40)]
+N=16 m=4 sizes=(3, 3, 3) p=257: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 16), 40)]
+N=16 m=4 sizes=(3, 3, 3) p=449: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 16), 40)]
+N=16 m=4 sizes=(3, 3, 3) p=577: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 16), 40)]
+N=16 m=4 sizes=(3, 3, 3) p=1000000321: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 16), 40)]
+N=16 m=2 sizes=(4, 4, 4) p=97: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((6, 12), 40)]
+N=16 m=2 sizes=(4, 4, 4) p=193: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((6, 12), 40)]
+N=16 m=2 sizes=(4, 4, 4) p=257: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((6, 12), 40)]
+N=16 m=2 sizes=(4, 4, 4) p=353: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((6, 12), 40)]
+N=16 m=2 sizes=(4, 4, 4) p=1000000033: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((6, 12), 40)]
+N=16 m=4 sizes=(4, 5, 3) p=193: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((6, 24), 40)]
+N=16 m=4 sizes=(4, 5, 3) p=257: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((6, 24), 40)]
+N=16 m=4 sizes=(4, 5, 3) p=449: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((5, 20), 1), ((6, 24), 39)]
+N=16 m=4 sizes=(4, 5, 3) p=577: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((6, 24), 40)]
+N=16 m=4 sizes=(4, 5, 3) p=1000000321: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((6, 24), 40)]
+N=12 m=3 sizes=(3, 3, 3) p=37: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 12), 40)]
+N=12 m=3 sizes=(3, 3, 3) p=73: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 12), 40)]
+N=12 m=3 sizes=(3, 3, 3) p=109: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 12), 40)]
+N=12 m=3 sizes=(3, 3, 3) p=181: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 12), 40)]
+N=12 m=3 sizes=(3, 3, 3) p=1000000009: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 12), 40)]
+N=12 m=5 sizes=(2, 3, 4) p=61: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 20), 40)]
+N=12 m=5 sizes=(2, 3, 4) p=181: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 20), 40)]
+N=12 m=5 sizes=(2, 3, 4) p=241: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 20), 40)]
+N=12 m=5 sizes=(2, 3, 4) p=421: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 20), 40)]
+N=12 m=5 sizes=(2, 3, 4) p=1000000021: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 20), 40)]
+N=32 m=2 sizes=(5, 5, 5) p=193: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((7, 14), 40)]
+N=32 m=2 sizes=(5, 5, 5) p=257: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((7, 14), 40)]
+N=32 m=2 sizes=(5, 5, 5) p=449: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((7, 14), 40)]
+N=32 m=2 sizes=(5, 5, 5) p=577: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((7, 14), 40)]
+N=32 m=2 sizes=(5, 5, 5) p=1000000321: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((7, 14), 40)]
+N=9 m=4 sizes=(3, 3, 3) p=37: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 16), 40)]
+N=9 m=4 sizes=(3, 3, 3) p=73: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 16), 40)]
+N=9 m=4 sizes=(3, 3, 3) p=109: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 16), 40)]
+N=9 m=4 sizes=(3, 3, 3) p=181: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 16), 40)]
+N=9 m=4 sizes=(3, 3, 3) p=1000000009: 40 triples, violations=0, (delta1,delta1_pullback) hist=[((4, 16), 40)]
+== 2. middle-band occupants from independent cubics on mu_16, pulled back by X^(2^j) ==
+n=16 d=3 p=17: delta1=4 delta2=5 gap=1 iota=0 middleBand(3,3,3,4)=False expected delta1=4
+n=16 d=3 p=97: delta1=4 delta2=5 gap=1 iota=0 middleBand(3,3,3,4)=False expected delta1=4
+n=16 d=3 p=113: delta1=4 delta2=5 gap=1 iota=0 middleBand(3,3,3,4)=False expected delta1=4
+n=16 d=3 p=2147451697: delta1=4 delta2=5 gap=1 iota=0 middleBand(3,3,3,4)=False expected delta1=4
+n=32 d=6 p=97: delta1=8 delta2=10 gap=2 iota=1 middleBand(6,6,6,8)=False expected delta1=8
+n=32 d=6 p=193: delta1=8 delta2=10 gap=2 iota=1 middleBand(6,6,6,8)=False expected delta1=8
+n=32 d=6 p=257: delta1=8 delta2=10 gap=2 iota=1 middleBand(6,6,6,8)=False expected delta1=8
+n=32 d=6 p=2147420321: delta1=8 delta2=10 gap=2 iota=1 middleBand(6,6,6,8)=False expected delta1=8
+n=64 d=12 p=193: delta1=16 delta2=20 gap=4 iota=2 middleBand(12,12,12,16)=True expected delta1=16
+n=64 d=12 p=257: delta1=16 delta2=20 gap=4 iota=2 middleBand(12,12,12,16)=True expected delta1=16
+n=64 d=12 p=449: delta1=16 delta2=20 gap=4 iota=2 middleBand(12,12,12,16)=True expected delta1=16
+n=64 d=12 p=2147355649: delta1=16 delta2=20 gap=4 iota=2 middleBand(12,12,12,16)=True expected delta1=16
+n=128 d=24 p=257: delta1=32 delta2=40 gap=8 iota=4 middleBand(24,24,24,32)=True expected delta1=32
+n=128 d=24 p=641: delta1=32 delta2=40 gap=8 iota=4 middleBand(24,24,24,32)=True expected delta1=32
+n=128 d=24 p=769: delta1=32 delta2=40 gap=8 iota=4 middleBand(24,24,24,32)=True expected delta1=32
+n=128 d=24 p=2147228801: delta1=32 delta2=40 gap=8 iota=4 middleBand(24,24,24,32)=True expected delta1=32
+n=256 d=48 p=257: delta1=64 delta2=80 gap=16 iota=8 middleBand(48,48,48,64)=True expected delta1=64
+n=256 d=48 p=769: delta1=64 delta2=80 gap=16 iota=8 middleBand(48,48,48,64)=True expected delta1=64
+n=256 d=48 p=3329: delta1=64 delta2=80 gap=16 iota=8 middleBand(48,48,48,64)=True expected delta1=64
+n=256 d=48 p=2146974209: delta1=64 delta2=80 gap=16 iota=8 middleBand(48,48,48,64)=True expected delta1=64
+== 3. Kudo-Yokoyama reading: Hilbert function HF(D) = D+1-rank(Syl_D) vs generic ==
+n=16 d=4 p=1000000033 delta1=4 generic delta1=6: HF(D), D=4..10: [3, 2, 1, 0, 0, 0, 0] generic: [2, 0, 0, 0, 0, 0, 0] equal=False
+n=16 d=4 p=1000000033 delta1=6 generic delta1=6: HF(D), D=4..10: [2, 0, 0, 0, 0, 0, 0] generic: [2, 0, 0, 0, 0, 0, 0] equal=True
+n=32 d=6 p=1000000033 delta1=8 generic delta1=9: HF(D), D=6..16: [4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0] generic: [4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0] equal=False
+ALL CHECKS PASS

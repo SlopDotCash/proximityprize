@@ -58,6 +58,8 @@ errors on both intervals on every smooth 32-site coset.
 Lean proves the complete statements for [budgets 704 through 1,127
 on smooth cosets](affine-small-grid-exclusions.md) and [1,419 through
 4,959 on arbitrary injective grids](affine-full-plane-kernel.md). These proofs include every positive width.
+Budgets 631 through 703 and 1,373 through 1,418 rest on the written
+geometry above and are not covered by these Lean statements.
 
 On sixteen sites in characteristic zero or above $2^{80}$, the
 [six-hit census](six-hit-census.md) gives exactly 21 cubics at ten

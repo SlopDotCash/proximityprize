@@ -1,0 +1,141 @@
+# s16_l18_dim4_3333_family 16 on the 69 orbit representatives of class abcd (n = 16), stabiliser sizes in reps order
+1	7 818 4440 9020  points 0,1,2 3,4,11 6,10,14 5,12,15  directions 0
+1	7 620 818 20c0  points 0,1,2 5,9,10 3,4,11 6,7,13  directions 0
+1	7 10c0 2820 c010  points 0,1,2 6,7,12 5,11,13 4,14,15  directions 18 [220|002|101|200] [111|002|111|200] [002|002|121|200]
+1	7 520 10c0 c010  points 0,1,2 5,8,10 6,7,12 4,14,15  directions 48 [111|111|200|200] [012|211|210|200] [220|102|111|200]
+1	7 508 20a0 c010  points 0,1,2 3,8,10 5,7,13 4,14,15  directions 16 [220|020|101|200] [210|120|101|110] [101|011|101|110]
+2	7 700 10c0 4018  points 0,1,2 8,9,10 6,7,12 3,4,14  directions 40 [010|010|010|100] [020|020|020|200] [110|110|001|210]
+1	7 a8 1840 c010  points 0,1,2 3,5,7 6,11,12 4,14,15  directions 4 [121|212|210|201] [111|210|111|111] [111|012|111|111]
+1	7 a8 700 1840  points 0,1,2 3,5,7 8,9,10 6,11,12  directions 4 [121|212|121|210] [111|210|111|111] [111|012|111|111]
+1	7 980 2220 c008  points 0,1,2 7,8,11 5,9,13 3,14,15  directions 16 [111|002|111|200] [022|022|121|200] [010|010|010|010]
+1	7 640 1120 8018  points 0,1,2 6,9,10 5,8,12 3,4,15  directions 0
+1	7 8c0 1120 c008  points 0,1,2 6,7,11 5,8,12 3,14,15  directions 16 [110|101|101|110] [021|101|012|110] [220|202|202|220]
+1	7 160 610 c008  points 0,1,2 5,6,8 4,9,10 3,14,15  directions 2 [110|101|021|011] [112|121|201|211]
+1	7 c40 2120 8018  points 0,1,2 6,10,11 5,8,13 3,4,15  directions 10 [001|000|000|000] [002|000|000|000] [110|210|111|111]
+1	7 a40 1420 c008  points 0,1,2 6,9,11 5,10,12 3,14,15  directions 14 [011|021|110|100] [110|101|101|110] [021|101|012|110]
+1	7 190 428 4240  points 0,1,2 4,7,8 3,5,10 6,9,14  directions 0
+1	7 508 10c0 a020  points 0,1,2 3,8,10 6,7,12 5,13,15  directions 16 [200|220|200|110] [210|120|101|110] [101|011|101|110]
+1	7 430 4880 9040  points 0,1,2 4,5,10 7,11,14 6,12,15  directions 0
+1	7 188 610 2060  points 0,1,2 3,7,8 4,9,10 5,6,13  directions 2 [111|120|111|111] [111|102|111|111]
+1	7 488 2210 4060  points 0,1,2 3,7,10 4,9,13 5,6,14  directions 0
+1	7 888 1030 6040  points 0,1,2 3,7,11 4,5,12 6,13,14  directions 10 [000|100|000|000] [000|200|000|000] [210|011|111|111]
+1	7 340 10a0 8808  points 0,1,2 6,8,9 5,7,12 3,11,15  directions 10 [100|000|000|000] [200|000|000|000] [011|111|120|111]
+1	7 1410 2060 4808  points 0,1,2 4,10,12 5,6,13 3,11,14  directions 10 [010|000|000|000] [020|000|000|000] [101|111|210|111]
+1	7 940 1220 8090  points 0,1,2 6,8,11 5,9,12 4,7,15  directions 0
+1	7 980 1030 6040  points 0,1,2 7,8,11 4,5,12 6,13,14  directions 10 [000|010|000|000] [000|020|000|000] [210|101|111|111]
+1	7 310 4a0 2840  points 0,1,2 4,8,9 5,7,10 6,11,13  directions 14 [111|111|020|200] [110|011|011|110] [220|022|022|220]
+1	7 8c0 1120 4210  points 0,1,2 6,7,11 5,8,12 4,9,14  directions 10 [021|101|012|100] [200|111|200|200] [210|211|122|210]
+1	b 1a0 850 4404  points 0,1,3 5,7,8 4,6,11 2,10,14  directions 10 [001|000|000|000] [002|000|000|000] [110|111|120|111]
+1	b 980 2014 4440  points 0,1,3 7,8,11 2,4,13 6,10,14  directions 10 [000|001|000|000] [000|002|000|000] [111|110|210|111]
+1	b 1180 2014 4440  points 0,1,3 7,8,12 2,4,13 6,10,14  directions 10 [000|001|000|000] [000|002|000|000] [111|110|210|111]
+1	b 1420 6040 8880  points 0,1,3 5,10,12 6,13,14 7,11,15  directions 12 [000|000|001|000] [000|000|002|000] [020|020|101|020]
+1	b 160 290 6004  points 0,1,3 5,6,8 4,7,9 2,13,14  directions 4 [110|110|110|120] [200|100|011|001] [022|122|211|221]
+1	b 2900 5400 8014  points 0,1,3 8,11,13 10,12,14 2,4,15  directions 0
+1	b 2440 4024 9080  points 0,1,3 6,10,13 2,5,14 7,12,15  directions 14 [200|111|111|200] [210|121|102|200] [120|110|101|010]
+1	b 610 2044 c080  points 0,1,3 4,9,10 2,6,13 7,14,15  directions 0
+1	b 4c0 2220 c010  points 0,1,3 6,7,10 5,9,13 4,14,15  directions 0
+1	b b00 2090 4044  points 0,1,3 8,9,11 4,7,13 2,6,14  directions 22 [100|100|100|100] [200|200|200|200] [011|120|120|001]
+1	b b0 1600 6040  points 0,1,3 4,5,7 9,10,12 6,13,14  directions 2 [111|201|111|111] [111|021|111|111]
+1	b c04 2110 9080  points 0,1,3 2,10,11 4,8,13 7,12,15  directions 0
+1	b 1280 2404 4030  points 0,1,3 7,9,12 2,10,13 4,5,14  directions 2 [011|110|001|210] [211|112|221|012]
+1	b 8c0 1210 6004  points 0,1,3 6,7,11 4,9,12 2,13,14  directions 10 [001|000|000|000] [002|000|000|000] [110|210|111|111]
+2	b a10 20c0 c020  points 0,1,3 4,9,11 6,7,13 5,14,15  directions 40 [111|111|020|200] [102|211|120|200] [220|102|111|200]
+1	b a10 1120 6040  points 0,1,3 4,9,11 5,8,12 6,13,14  directions 22 [111|111|020|200] [100|100|100|010] [210|010|101|110]
+1	b 1210 2120 4440  points 0,1,3 4,9,12 5,8,13 6,10,14  directions 10 [000|121|121|000] [100|101|010|010] [200|202|020|020]
+1	b 2820 40c0 9010  points 0,1,3 5,11,13 6,7,14 4,12,15  directions 10 [100|000|000|000] [200|000|000|000] [011|111|210|111]
+1	13 4c 980 3020  points 0,1,4 2,3,6 7,8,11 5,12,13  directions 10 [100|000|000|000] [200|000|000|000] [011|201|111|111]
+1	13 188 844 5200  points 0,1,4 3,7,8 2,6,11 9,12,14  directions 0
+1	13 260 c08 8084  points 0,1,4 5,6,9 3,10,11 2,7,15  directions 10 [000|000|000|010] [000|000|000|020] [201|111|111|101]
+1	13 260 c08 a004  points 0,1,4 5,6,9 3,10,11 2,13,15  directions 10 [000|000|000|010] [000|000|000|020] [201|111|111|101]
+1	13 828 3100 c040  points 0,1,4 3,5,11 8,12,13 6,14,15  directions 16 [200|020|200|110] [101|020|110|110] [002|020|020|110]
+1	13 540 2028 8880  points 0,1,4 6,8,10 3,5,13 7,11,15  directions 4 [010|200|100|010] [101|120|011|110] [121|102|211|112]
+1	13 1180 4048 a800  points 0,1,4 7,8,12 3,6,14 11,13,15  directions 4 [012|011|011|101] [210|120|111|111] [012|102|111|111]
+1	13 908 20a0 4240  points 0,1,4 3,8,11 5,7,13 6,9,14  directions 0
+1	13 1500 6020 80c0  points 0,1,4 8,10,12 5,13,14 6,7,15  directions 10 [010|000|000|000] [020|000|000|000] [101|210|111|111]
+2	103 40c 4060 8280  points 0,1,8 2,3,10 5,6,14 7,9,15  directions 46 [101|000|200|000] [020|000|011|000] [121|000|211|000]
+2	103 40c 1090 2820  points 0,1,8 2,3,10 4,7,12 5,11,13  directions 34 [121|121|000|000] [121|020|020|000] [121|101|101|000]
+2	103 40c 1030 4840  points 0,1,8 2,3,10 4,5,12 6,11,14  directions 62 [121|222|000|000] [010|121|010|000] [101|202|101|000]
+2	103 40c 20a0 4840  points 0,1,8 2,3,10 5,7,13 6,11,14  directions 40 [101|000|020|000] [020|000|101|000] [121|000|121|000]
+2	15 1500 2028 c040  points 0,2,4 8,10,12 3,5,13 6,14,15  directions 14 [200|200|011|110] [111|111|011|110] [022|022|011|110]
+2	15 a8 602 a800  points 0,2,4 3,5,7 1,9,10 11,13,15  directions 16 [111|000|001|000] [222|000|002|000] [220|200|110|200]
+2	15 908 2060 8480  points 0,2,4 3,8,11 5,6,13 7,10,15  directions 14 [222|000|121|000] [000|121|121|000] [100|101|010|010]
+2	15 1500 20a0 4048  points 0,2,4 8,10,12 5,7,13 3,6,14  directions 28 [010|010|100|100] [000|000|010|100] [020|020|200|200]
+2	15 2a 1500 4840  points 0,2,4 1,3,5 8,10,12 6,11,14  directions 28 [000|111|000|010] [010|001|010|010] [022|111|200|210]
+2	103 484 a08 6040  points 0,1,8 2,7,10 3,9,11 6,13,14  directions 42 [121|121|000|000] [121|020|020|000] [121|101|101|000]
+2	103 484 1210 4840  points 0,1,8 2,7,10 4,9,12 6,11,14  directions 64 [121|222|000|000] [010|020|010|000] [101|202|101|000]
+2	103 c04 1210 80a0  points 0,1,8 2,10,11 4,9,12 5,7,15  directions 40 [121|112|000|000] [020|112|020|000] [101|112|101|000]
+2	103 1810 20a0 8404  points 0,1,8 4,11,12 5,7,13 2,10,15  directions 40 [101|000|020|000] [020|000|101|000] [121|000|121|000]
+2	103 828 4240 a080  points 0,1,8 3,5,11 6,9,14 7,13,15  directions 52 [010|020|010|000] [020|010|000|010] [010|010|010|010]
+2	15 1500 2022 8280  points 0,2,4 8,10,12 1,5,13 7,9,15  directions 36 [011|011|201|100] [101|101|102|100] [022|022|211|200]
+2	45 2022 4500 8280  points 0,2,6 1,5,13 8,10,14 7,9,15  directions 36 [000|100|000|010] [010|001|010|010] [001|200|001|110]
+
+# s16_l18_dim4_3333_uniform.py 16
+orbit 0 (stabiliser 1) exponents [0, 1, 2, 3, 4, 11, 6, 10, 14, 5, 12, 15]: no family with coefficients in mu_8 from these directions
+orbit 1 (stabiliser 1) exponents [0, 1, 2, 5, 9, 10, 3, 4, 11, 6, 7, 13]: no family with coefficients in mu_8 from these directions
+orbit 2 (stabiliser 1) exponents [0, 1, 2, 6, 7, 12, 5, 11, 13, 4, 14, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^2 U^1, w^1 S^2 U^0, w^2 S^0 U^1 | w^3 S^0 U^1, w^0 S^0 U^0, w^3 S^2 U^1 | w^2 S^1 U^1, w^1 S^0 U^0, w^0 S^1 U^1 | w^1 S^2 U^1, w^1 S^0 U^1, w^2 S^0 U^0
+orbit 3 (stabiliser 1) exponents [0, 1, 2, 5, 8, 10, 6, 7, 12, 4, 14, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^1, w^0 S^0 U^2, w^1 S^1 U^0 | w^2 S^0 U^0, w^2 S^1 U^1, w^3 S^1 U^0 | w^2 S^1 U^0, w^2 S^0 U^1, w^3 S^1 U^1 | w^1 S^1 U^1, w^0 S^1 U^0, w^0 S^0 U^1
+orbit 4 (stabiliser 1) exponents [0, 1, 2, 3, 8, 10, 5, 7, 13, 4, 14, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^2 U^1, w^1 S^2 U^0, w^2 S^0 U^1 | w^3 S^0 U^0, w^2 S^2 U^1, w^0 S^0 U^1 | w^2 S^1 U^1, w^0 S^0 U^0, w^0 S^1 U^1 | w^1 S^2 U^1, w^1 S^0 U^1, w^2 S^0 U^0
+orbit 5 (stabiliser 2) exponents [0, 1, 2, 8, 9, 10, 6, 7, 12, 3, 4, 14]: uniform family (w a primitive 4-th root of unity) w^0 S^0 U^1, w^0 S^1 U^1, w^1 S^0 U^0 | w^2 S^0 U^1, w^2 S^1 U^1, w^3 S^0 U^0 | w^2 S^0 U^0, w^2 S^1 U^0, w^3 S^0 U^1 | w^0 S^1 U^2, w^1 S^0 U^1, w^0 S^0 U^0
+orbit 6 (stabiliser 1) exponents [0, 1, 2, 3, 5, 7, 6, 11, 12, 4, 14, 15]: no family with coefficients in mu_8 from these directions
+orbit 7 (stabiliser 1) exponents [0, 1, 2, 3, 5, 7, 8, 9, 10, 6, 11, 12]: no family with coefficients in mu_8 from these directions
+orbit 8 (stabiliser 1) exponents [0, 1, 2, 7, 8, 11, 5, 9, 13, 3, 14, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^0, w^0 S^1 U^1, w^0 S^1 U^2 | w^2 S^0 U^1, w^2 S^0 U^2, w^2 S^2 U^1 | w^1 S^1 U^1, w^2 S^1 U^1, w^3 S^1 U^1 | w^0 S^2 U^1, w^0 S^0 U^0, w^0 S^0 U^1
+orbit 9 (stabiliser 1) exponents [0, 1, 2, 6, 9, 10, 5, 8, 12, 3, 4, 15]: no family with coefficients in mu_8 from these directions
+orbit 10 (stabiliser 1) exponents [0, 1, 2, 6, 7, 11, 5, 8, 12, 3, 14, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^0 U^2, w^1 S^1 U^0, w^1 S^2 U^0 | w^2 S^0 U^1, w^2 S^1 U^1, w^3 S^1 U^1 | w^1 S^1 U^2, w^3 S^0 U^0, w^0 S^0 U^0 | w^1 S^1 U^1, w^0 S^0 U^1, w^0 S^1 U^1
+orbit 11 (stabiliser 1) exponents [0, 1, 2, 5, 6, 8, 4, 9, 10, 3, 14, 15]: no family with coefficients in mu_8 from these directions
+orbit 12 (stabiliser 1) exponents [0, 1, 2, 6, 10, 11, 5, 8, 13, 3, 4, 15]: no family with coefficients in mu_8 from these directions
+orbit 13 (stabiliser 1) exponents [0, 1, 2, 6, 9, 11, 5, 10, 12, 3, 14, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^0 U^1, w^3 S^2 U^2, w^0 S^1 U^1 | w^1 S^1 U^1, w^2 S^0 U^2, w^2 S^1 U^2 | w^1 S^0 U^2, w^2 S^1 U^1, w^2 S^2 U^1 | w^0 S^1 U^2, w^3 S^1 U^1, w^0 S^0 U^0
+orbit 14 (stabiliser 1) exponents [0, 1, 2, 4, 7, 8, 3, 5, 10, 6, 9, 14]: no family with coefficients in mu_8 from these directions
+orbit 15 (stabiliser 1) exponents [0, 1, 2, 3, 8, 10, 6, 7, 12, 5, 13, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^2, w^1 S^0 U^2, w^2 S^1 U^0 | w^3 S^0 U^0, w^2 S^1 U^2, w^0 S^1 U^0 | w^3 S^1 U^0, w^0 S^0 U^0, w^3 S^1 U^2 | w^2 S^1 U^1, w^0 S^1 U^1, w^2 S^0 U^0
+orbit 16 (stabiliser 1) exponents [0, 1, 2, 4, 5, 10, 7, 11, 14, 6, 12, 15]: no family with coefficients in mu_8 from these directions
+orbit 17 (stabiliser 1) exponents [0, 1, 2, 3, 7, 8, 4, 9, 10, 5, 6, 13]: no family with coefficients in mu_8 from these directions
+orbit 18 (stabiliser 1) exponents [0, 1, 2, 3, 7, 10, 4, 9, 13, 5, 6, 14]: no family with coefficients in mu_8 from these directions
+orbit 19 (stabiliser 1) exponents [0, 1, 2, 3, 7, 11, 4, 5, 12, 6, 13, 14]: no family with coefficients in mu_8 from these directions
+orbit 20 (stabiliser 1) exponents [0, 1, 2, 6, 8, 9, 5, 7, 12, 3, 11, 15]: no family with coefficients in mu_8 from these directions
+orbit 21 (stabiliser 1) exponents [0, 1, 2, 4, 10, 12, 5, 6, 13, 3, 11, 14]: no family with coefficients in mu_8 from these directions
+orbit 22 (stabiliser 1) exponents [0, 1, 2, 6, 8, 11, 5, 9, 12, 4, 7, 15]: no family with coefficients in mu_8 from these directions
+orbit 23 (stabiliser 1) exponents [0, 1, 2, 7, 8, 11, 4, 5, 12, 6, 13, 14]: no family with coefficients in mu_8 from these directions
+orbit 24 (stabiliser 1) exponents [0, 1, 2, 4, 8, 9, 5, 7, 10, 6, 11, 13]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^0, w^0 S^1 U^1, w^0 S^2 U^0 | w^0 S^2 U^2, w^2 S^1 U^0, w^2 S^1 U^1 | w^1 S^1 U^1, w^1 S^2 U^1, w^3 S^0 U^0 | w^1 S^2 U^0, w^3 S^0 U^1, w^3 S^1 U^1
+orbit 25 (stabiliser 1) exponents [0, 1, 2, 6, 7, 11, 5, 8, 12, 4, 9, 14]: uniform family (w a primitive 4-th root of unity) w^0 S^2 U^2, w^2 S^0 U^1, w^3 S^0 U^0 | w^2 S^1 U^2, w^3 S^1 U^1, w^0 S^1 U^1 | w^2 S^2 U^1, w^3 S^0 U^2, w^0 S^0 U^2 | w^1 S^2 U^2, w^0 S^0 U^1, w^2 S^0 U^0
+orbit 26 (stabiliser 1) exponents [0, 1, 3, 5, 7, 8, 4, 6, 11, 2, 10, 14]: no family with coefficients in mu_8 from these directions
+orbit 27 (stabiliser 1) exponents [0, 1, 3, 7, 8, 11, 2, 4, 13, 6, 10, 14]: no family with coefficients in mu_8 from these directions
+orbit 28 (stabiliser 1) exponents [0, 1, 3, 7, 8, 12, 2, 4, 13, 6, 10, 14]: no family with coefficients in mu_8 from these directions
+orbit 29 (stabiliser 1) exponents [0, 1, 3, 5, 10, 12, 6, 13, 14, 7, 11, 15]: no family with coefficients in mu_8 from these directions
+orbit 30 (stabiliser 1) exponents [0, 1, 3, 5, 6, 8, 4, 7, 9, 2, 13, 14]: no family with coefficients in mu_8 from these directions
+orbit 31 (stabiliser 1) exponents [0, 1, 3, 8, 11, 13, 10, 12, 14, 2, 4, 15]: no family with coefficients in mu_8 from these directions
+orbit 32 (stabiliser 1) exponents [0, 1, 3, 6, 10, 13, 2, 5, 14, 7, 12, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^2 U^1, w^1 S^0 U^2, w^2 S^0 U^0 | w^2 S^1 U^1, w^3 S^1 U^1, w^0 S^1 U^0 | w^1 S^1 U^1, w^2 S^1 U^0, w^0 S^1 U^1 | w^2 S^2 U^0, w^0 S^0 U^1, w^1 S^0 U^0
+orbit 33 (stabiliser 1) exponents [0, 1, 3, 4, 9, 10, 2, 6, 13, 7, 14, 15]: no family with coefficients in mu_8 from these directions
+orbit 34 (stabiliser 1) exponents [0, 1, 3, 6, 7, 10, 5, 9, 13, 4, 14, 15]: no family with coefficients in mu_8 from these directions
+orbit 35 (stabiliser 1) exponents [0, 1, 3, 8, 9, 11, 4, 7, 13, 2, 6, 14]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^2, w^1 S^0 U^0, w^1 S^0 U^2 | w^2 S^1 U^2, w^3 S^0 U^0, w^3 S^0 U^2 | w^1 S^1 U^2, w^2 S^0 U^2, w^0 S^0 U^0 | w^1 S^1 U^0, w^2 S^0 U^1, w^0 S^0 U^1
+orbit 36 (stabiliser 1) exponents [0, 1, 3, 4, 5, 7, 9, 10, 12, 6, 13, 14]: no family with coefficients in mu_8 from these directions
+orbit 37 (stabiliser 1) exponents [0, 1, 3, 2, 10, 11, 4, 8, 13, 7, 12, 15]: no family with coefficients in mu_8 from these directions
+orbit 38 (stabiliser 1) exponents [0, 1, 3, 7, 9, 12, 2, 10, 13, 4, 5, 14]: uniform family (w a primitive 8-th root of unity) w^0 S^0 U^0, w^0 S^1 U^0, w^1 S^1 U^0 | w^3 S^1 U^0, w^4 S^1 U^0, w^6 S^0 U^0 | w^1 S^0 U^0, w^5 S^0 U^0, w^6 S^1 U^0 | w^1 S^2 U^0, w^2 S^1 U^0, w^7 S^0 U^0
+orbit 39 (stabiliser 1) exponents [0, 1, 3, 6, 7, 11, 4, 9, 12, 2, 13, 14]: no family with coefficients in mu_8 from these directions
+orbit 40 (stabiliser 2) exponents [0, 1, 3, 4, 9, 11, 6, 7, 13, 5, 14, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^2, w^1 S^0 U^1, w^2 S^0 U^0 | w^2 S^1 U^0, w^3 S^0 U^1, w^0 S^0 U^0 | w^2 S^1 U^1, w^3 S^0 U^0, w^0 S^0 U^1 | w^2 S^0 U^1, w^0 S^1 U^1, w^1 S^0 U^0
+orbit 41 (stabiliser 1) exponents [0, 1, 3, 4, 9, 11, 5, 8, 12, 6, 13, 14]: uniform family (w a primitive 4-th root of unity) w^0 S^2 U^2, w^1 S^1 U^1, w^2 S^0 U^1 | w^2 S^0 U^2, w^3 S^1 U^1, w^0 S^0 U^1 | w^2 S^1 U^1, w^3 S^0 U^2, w^0 S^1 U^0 | w^2 S^1 U^2, w^0 S^1 U^1, w^1 S^0 U^0
+orbit 42 (stabiliser 1) exponents [0, 1, 3, 4, 9, 12, 5, 8, 13, 6, 10, 14]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^2, w^1 S^0 U^2, w^3 S^0 U^0 | w^1 S^1 U^2, w^3 S^0 U^2, w^3 S^1 U^2 | w^2 S^0 U^2, w^2 S^1 U^2, w^0 S^0 U^2 | w^3 S^0 U^1, w^0 S^1 U^0, w^1 S^0 U^1
+orbit 43 (stabiliser 1) exponents [0, 1, 3, 5, 11, 13, 6, 7, 14, 4, 12, 15]: no family with coefficients in mu_8 from these directions
+orbit 44 (stabiliser 1) exponents [0, 1, 4, 2, 3, 6, 7, 8, 11, 5, 12, 13]: no family with coefficients in mu_8 from these directions
+orbit 45 (stabiliser 1) exponents [0, 1, 4, 3, 7, 8, 2, 6, 11, 9, 12, 14]: no family with coefficients in mu_8 from these directions
+orbit 46 (stabiliser 1) exponents [0, 1, 4, 5, 6, 9, 3, 10, 11, 2, 7, 15]: no family with coefficients in mu_8 from these directions
+orbit 47 (stabiliser 1) exponents [0, 1, 4, 5, 6, 9, 3, 10, 11, 2, 13, 15]: no family with coefficients in mu_8 from these directions
+orbit 48 (stabiliser 1) exponents [0, 1, 4, 3, 5, 11, 8, 12, 13, 6, 14, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^2, w^1 S^0 U^2, w^2 S^1 U^0 | w^2 S^0 U^1, w^1 S^2 U^1, w^0 S^0 U^1 | w^2 S^1 U^2, w^0 S^1 U^0, w^1 S^0 U^0 | w^2 S^1 U^1, w^0 S^1 U^1, w^1 S^0 U^1
+orbit 49 (stabiliser 1) exponents [0, 1, 4, 6, 8, 10, 3, 5, 13, 7, 11, 15]: no family with coefficients in mu_8 from these directions
+orbit 50 (stabiliser 1) exponents [0, 1, 4, 7, 8, 12, 3, 6, 14, 11, 13, 15]: no family with coefficients in mu_8 from these directions
+orbit 51 (stabiliser 1) exponents [0, 1, 4, 3, 8, 11, 5, 7, 13, 6, 9, 14]: no family with coefficients in mu_8 from these directions
+orbit 52 (stabiliser 1) exponents [0, 1, 4, 8, 10, 12, 5, 13, 14, 6, 7, 15]: no family with coefficients in mu_8 from these directions
+orbit 53 (stabiliser 2) exponents [0, 1, 8, 2, 3, 10, 5, 6, 14, 7, 9, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^0, w^3 S^0 U^2, w^2 S^1 U^0 | w^0 S^0 U^1, w^1 S^0 U^0, w^2 S^0 U^1 | w^1 S^2 U^0, w^1 S^0 U^1, w^3 S^0 U^1 | w^2 S^0 U^0, w^1 S^0 U^2, w^0 S^0 U^0
+orbit 54 (stabiliser 2) exponents [0, 1, 8, 2, 3, 10, 4, 7, 12, 5, 11, 13]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^1, w^0 S^2 U^0, w^2 S^1 U^1 | w^1 S^1 U^0, w^2 S^0 U^0, w^3 S^1 U^0 | w^1 S^1 U^1, w^2 S^0 U^2, w^3 S^1 U^1 | w^2 S^0 U^1, w^0 S^0 U^0, w^0 S^0 U^1
+orbit 55 (stabiliser 2) exponents [0, 1, 8, 2, 3, 10, 4, 5, 12, 6, 11, 14]: uniform family (w a primitive 4-th root of unity) w^0 S^0 U^1, w^3 S^1 U^2, w^2 S^0 U^1 | w^0 S^0 U^2, w^0 S^1 U^1, w^2 S^0 U^2 | w^1 S^0 U^1, w^1 S^1 U^0, w^3 S^0 U^1 | w^2 S^0 U^0, w^2 S^1 U^1, w^0 S^0 U^0
+orbit 56 (stabiliser 2) exponents [0, 1, 8, 2, 3, 10, 5, 7, 13, 6, 11, 14]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^1, w^0 S^0 U^2, w^2 S^1 U^1 | w^1 S^0 U^1, w^2 S^0 U^0, w^3 S^0 U^1 | w^1 S^0 U^2, w^2 S^2 U^0, w^3 S^0 U^2 | w^2 S^0 U^1, w^0 S^0 U^0, w^0 S^0 U^1
+orbit 57 (stabiliser 2) exponents [0, 2, 4, 8, 10, 12, 3, 5, 13, 6, 14, 15]: no family with coefficients in mu_8 from these directions
+orbit 58 (stabiliser 2) exponents [0, 2, 4, 3, 5, 7, 1, 9, 10, 11, 13, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^2, w^1 S^1 U^1, w^2 S^1 U^0 | w^1 S^0 U^2, w^2 S^0 U^1, w^3 S^0 U^0 | w^1 S^0 U^1, w^3 S^0 U^1, w^3 S^1 U^1 | w^3 S^0 U^2, w^0 S^0 U^1, w^1 S^0 U^0
+orbit 59 (stabiliser 2) exponents [0, 2, 4, 3, 8, 11, 5, 6, 13, 7, 10, 15]: uniform family (w a primitive 8-th root of unity) w^0 S^2 U^0, w^1 S^2 U^0, w^3 S^0 U^0 | w^2 S^1 U^0, w^5 S^0 U^0, w^6 S^1 U^0 | w^3 S^1 U^0, w^4 S^0 U^0, w^7 S^1 U^0 | w^4 S^1 U^0, w^6 S^0 U^0, w^0 S^1 U^0
+orbit 60 (stabiliser 2) exponents [0, 2, 4, 8, 10, 12, 5, 7, 13, 3, 6, 14]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^0, w^0 S^1 U^1, w^0 S^1 U^2 | w^2 S^1 U^0, w^2 S^1 U^1, w^2 S^1 U^2 | w^1 S^2 U^0, w^1 S^2 U^1, w^3 S^0 U^1 | w^1 S^0 U^0, w^1 S^1 U^1, w^3 S^1 U^1
+orbit 61 (stabiliser 2) exponents [0, 2, 4, 1, 3, 5, 8, 10, 12, 6, 11, 14]: uniform family (w a primitive 4-th root of unity) w^0 S^0 U^2, w^1 S^0 U^1, w^2 S^0 U^0 | w^0 S^1 U^2, w^1 S^1 U^1, w^2 S^1 U^0 | w^2 S^0 U^2, w^3 S^0 U^1, w^0 S^0 U^0 | w^2 S^0 U^1, w^3 S^1 U^1, w^0 S^0 U^1
+orbit 62 (stabiliser 2) exponents [0, 1, 8, 2, 7, 10, 3, 9, 11, 6, 13, 14]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^2, w^0 S^2 U^2, w^2 S^1 U^2 | w^1 S^0 U^1, w^2 S^2 U^0, w^3 S^0 U^1 | w^1 S^0 U^2, w^2 S^2 U^2, w^3 S^0 U^2 | w^2 S^0 U^1, w^0 S^0 U^0, w^0 S^0 U^1
+orbit 63 (stabiliser 2) exponents [0, 1, 8, 2, 7, 10, 4, 9, 12, 6, 11, 14]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^0, w^0 S^1 U^1, w^2 S^1 U^0 | w^0 S^2 U^0, w^1 S^2 U^1, w^2 S^2 U^0 | w^1 S^1 U^0, w^2 S^1 U^1, w^3 S^1 U^0 | w^2 S^0 U^0, w^3 S^0 U^1, w^0 S^0 U^0
+orbit 64 (stabiliser 2) exponents [0, 1, 8, 2, 10, 11, 4, 9, 12, 5, 7, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^0 U^1, w^3 S^2 U^0, w^2 S^0 U^1 | w^0 S^1 U^0, w^2 S^1 U^0, w^1 S^2 U^2 | w^1 S^0 U^1, w^1 S^2 U^0, w^3 S^0 U^1 | w^1 S^0 U^2, w^2 S^0 U^0, w^0 S^0 U^0
+orbit 65 (stabiliser 2) exponents [0, 1, 8, 4, 11, 12, 5, 7, 13, 2, 10, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^0 U^1, w^0 S^0 U^2, w^2 S^0 U^1 | w^1 S^0 U^1, w^2 S^2 U^0, w^3 S^0 U^1 | w^1 S^0 U^2, w^2 S^0 U^0, w^3 S^0 U^2 | w^0 S^1 U^1, w^2 S^1 U^1, w^0 S^0 U^0
+orbit 66 (stabiliser 2) exponents [0, 1, 8, 3, 5, 11, 6, 9, 14, 7, 13, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^0 U^2, w^0 S^1 U^0, w^2 S^0 U^2 | w^1 S^0 U^1, w^1 S^1 U^0, w^3 S^0 U^1 | w^2 S^0 U^0, w^2 S^1 U^0, w^0 S^0 U^0 | w^2 S^0 U^1, w^3 S^1 U^0, w^0 S^0 U^1
+orbit 67 (stabiliser 2) exponents [0, 2, 4, 8, 10, 12, 1, 5, 13, 7, 9, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^1 U^1, w^1 S^0 U^1, w^1 S^1 U^1 | w^2 S^1 U^1, w^3 S^0 U^1, w^3 S^1 U^1 | w^1 S^1 U^0, w^1 S^0 U^2, w^2 S^2 U^2 | w^1 S^1 U^2, w^2 S^0 U^2, w^1 S^0 U^0
+orbit 68 (stabiliser 2) exponents [0, 2, 6, 1, 5, 13, 8, 10, 14, 7, 9, 15]: uniform family (w a primitive 4-th root of unity) w^0 S^0 U^1, w^0 S^1 U^1, w^1 S^1 U^1 | w^0 S^0 U^2, w^1 S^1 U^0, w^3 S^0 U^2 | w^2 S^0 U^1, w^2 S^1 U^1, w^3 S^1 U^1 | w^1 S^1 U^2, w^1 S^2 U^2, w^0 S^0 U^0

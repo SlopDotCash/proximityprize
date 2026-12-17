@@ -50913,3 +50913,133 @@ The example allows collinear triples. Its physical lift also improves
 the predicted second-prime half-rate crossing. A
 [minor calculation](septic-substitutions.md) excludes another gain
 from this sextuple by changing the power and rational affine transform.
+---
+
+## 2026-09-06 — Grand-LD box (ABF26 Challenge 2): Kopparty-scale lists cannot meet the `2^{-128}|F|` budget; T5.1 runs the wrong way (lane grand-ld-box)
+
+Object: `|Λ(C^{≡m}, δ)| = max_f #{(g_1..g_m) ∈ C^m : column distance ≤ δ}` (ABF26 Def. 2.8/2.9),
+budget `≤ 2^{-128}·|F|`.  Two route-level no-gos, recorded so no lane re-attempts them:
+
+1. **Hidden-derivative interpolation + [Kop15] root finding gives lists `≤ q^{4d+6}` (TR26-164
+   Thm 2.1), and `q^{4d+6} ≥ q^6 > 2^{-128}·q` for every `q ≥ 2`, `d ≥ 0`.**  As a black box the
+   route certifies NOTHING for Challenge 2 at any radius; the counting-face thresholds
+   (`δ = 0.338` at rate 1/2, `d = 12`) are interpolant-*existence* thresholds, not list bounds.
+   The only way through is a root-count lemma `#{P : deg P < k, Q(X,P,P^{[1]},…,P^{[d]}) = 0}
+   ≤ poly(n)` — not in TR26-164, not in [Kop15], open.  PR #122 / the `d = 1` ledger bound
+   bad *seeds* (`ε_mca ≤ B/q`), which is a different quantity (Challenge 1).
+2. **ABF26 T5.1 ([GCXK25]) is LD ⇒ MCA with a √-loss; it cannot be used for Challenge 2.**  The
+   live direction is T5.3 ([CS25] Thm 2): `ε_ca(RS_k, δ) ≤ η(1/k − n/(k|F|))` ⇒
+   `|Λ(RS_{k+1}, δ)| ≤ ⌈|F|·ε_ca/(1−η)⌉`, no radius loss; composed with [GGR11] Lemma 2.10
+   (`|Λ(C^{≡m},δ)| ≤ C(b+r,r)·|Λ(C,δ)|^r`, `r = ⌈log₂(δ/(δ_min−δ))⌉`, so `r = 1` and factor
+   `≤ 4` for `δ ≤ 2δ_min/3`), a Challenge-1 result at `(ρ − 1/n, δ, ε*/4)` implies Challenge 2 at
+   `(ρ, δ)` for `δ ≤ 2(1−ρ)/3`.  Challenge 2 is therefore *downstream* of Challenge 1 in that
+   band; nothing flows the other way.
+
+What IS proved (axiom-clean, `ArkLib/Research/ProximityGap/Frontier/_FBGrandLDBox.lean`): the Johnson
+bound for `C^{≡m}` holds with the base-code constants and no `m`-loss
+(`Lambda_interleave_le`), the ABF26 sandwich `|Λ(C)| ≤ |Λ(C^{≡m})| ≤ |Λ(C)|^m`, and the four
+prize rates at `n = 2^30`: `|Λ(C^{≡m}, δ_J)| ≤ 2^31` at the exact finite Johnson radii, hence
+`≤ 2^{-128}|F|` for `|F| ≥ 2^159`.  Ceilings (paper-rigorous via Elias + sandwich, numbers
+computational): `δ*_LD ≤ 1 − ρ − H₂(δ)/log₂|F|` ≈ 0.496 (rate 1/2, `|F| = 2^256`).  The whole
+window `(1 − √ρ, ≈1 − ρ)` is open for the list quantity.  Details:
+`docs/kb/deltastar-fable-grand-ld-box-2026-09-06.md`.
+### [1-FB-galois-transversality-zero-width] The doctrine-v2 "height ceiling ≈ 0.22·n/log n vs requirement ≈ 0.25·n/log n" seam has ZERO width: the Parseval-sharp single-relation coverage ceiling `(n/4)·log 6/log p` IS the G82 CRT contradiction threshold (`rfl`); the recorded factor-2 gap was the ℓ¹ triangle-inequality loss and the 0.25 has no derivation — genuine obstruction, not slack (axiom-clean, Mathlib-only core; exact probe to n = 64) (2026-09-06)
+
+Lane: Fable `galois-transversality` (#164), branch `claude/fable-galois-transversality-2026-09-06`.
+Files: `Frontier/_FBGaloisTransversalitySharpCeiling.lean` (9 decls, all
+`[propext, Classical.choice, Quot.sound]`, welded to `_OCPieceBHeightNormCeiling` and
+`_G82TransversalityCRTThreshold`), probe `scripts/probes/fb_galois_transversality.py`, note
+`docs/kb/deltastar-fable-galois-transversality-2026-09-06.md`.
+
+**The two numbers, reconstructed.** Gauge `ℤ[ζ_n]`, `n = 2m`, `p ≡ 1 (mod n)` totally split,
+`cov(β) = #{a : β ∈ 𝔭_a}` ⟹ `p^{cov} ∣ N(β)`.
+* `0.22·n/ln n` = OC-PIECEB `valuation_log_ceiling` at `H = 6`, `φ = n/2`: `|σ_a β| ≤ 6` (ℓ¹)
+  ⟹ `cov·ln p ≤ (n/2)·ln 6`; at `p = n⁴` this is `(ln 6/8)·n/ln n = 0.2240·n/ln n`
+  (= G82 `heightCoverageCap`).
+* `0.25·n/ln n`: NO derivation survives (commit `9a3051a9d` adds only prose; numerically it is
+  `n/ln p` at `p = n⁴`). The only exact "requirement" in this gauge is G82's contradiction
+  threshold `crtThreshold = (n/4)·ln 6/ln p = 0.1120·n/ln n` (Hadamard on a full-rank support-6
+  family), which is BELOW the ℓ¹ ceiling — G82's own verdict "coverage-blocked, not height-blocked".
+  The seam in one inequality: a full-rank support-6 family with common coverage `s` obeys
+  `s·ln p ≤ (n/4)·ln 6`; forcing needs `>`, the fence says never.
+
+**The one real slack, and what removing it does.** Parseval over the `m` primitive `2m`-th roots
+(`sum_zpow_mul_conj_zpow`, `parseval_evalOdd`: `Σ_a |σ_a β|² = m·Σ_j c_j²`) plus AM–GM gives
+`|N(β)|² ≤ (Σ_j c_j²)^m` (`normSq_normProd_le_pow`), i.e. `|N(β)| ≤ 6^{n/4}` for a no-fold
+support-6 relation — HALF the ℓ¹ exponent. Consumer (`sharp_coverage_log_ceiling`,
+`support_six_coverage_le_crtThreshold`): `cov ≤ (n/4)·ln 6/ln p = crtThreshold n p`, and
+`sharpSingleRelationCap_eq_crtThreshold` is `rfl`; `sharpSingleRelationCap_eq_half_heightCoverageCap`.
+So ceiling = threshold EXACTLY: no single relation and (G86H/G87V) no full-rank family can have
+common coverage strictly above `s*`; the CRT amplification can never fire; the route cannot supply
+r369 piece (b) in principle. The other named slack candidates are checked and empty: antipodal
+pairs are char-0 identities (excluded), the folded class (`±2` entries, `Σc² ≤ 12`) only lowers
+the cap to `(n/4)·ln 12/ln p` (`folded_support_six_coverage_log_ceiling`), `p` is totally split
+and unramified (only `2` ramifies), and multi-embedding coverage is Galois-equidistributed
+(OC-EQUI) but COMMON coverage is what CRT needs (priced by the G88V rank fence). The envelope is
+attained (`parseval_envelope_attained`, `c = 2δ₀`), so no archimedean refinement can lower it.
+
+**Probe (exact arithmetic, `--quick` 1 s / full 52 s).** (A) Over ALL no-fold support-6 vectors
+the maximal `ln|N| / ((m/2) ln 6)` is `0.9838` at `n = 16, 32, 64` (exact argmax norms `1154`,
+`1331716`, `1773467504656`; float/exact `ln` agree to `10⁻¹²`) and `0.4919` against the ℓ¹
+envelope; the folded class attains the envelope exactly (`|N| = 12^{m/2}` as integers at
+`m = 8, 16, 32`). Mean ratio `0.70–0.71` = FS7's `0.35·(m ln 6)`. (B) Coverage census (every
+vector, every odd embedding): `cov ≥ 2` occurs only where the sharp ceiling permits it
+(`p ≤ 6^{m/4}`; e.g. `n = 32`: `p = 97/193/257/353/577` with `448/112/64/96/16` events, none from
+`641` on; `n = 64`: `cov` up to `4 ≤ ⌊5.45⌋` at `p = 193`, `max cov = 1` at the r369 canonical cell
+`264961`, none from `≈ 3·10⁵` on), NEVER in the window `6^{m/4} < p ≤ 6^{m/2}` where only the ℓ¹
+number would allow it (23 primes at `n = 16`, 41 at `n = 32`, 2 at `n = 64`: 0 events), and no cell violates the
+sharp bound. Census sizes are quantized in rotation-orbit units of `m`, and the large-`p` counts
+match `(pool/p)/m` orbits (Poisson) — bare accident statistics.
+
+**Consequence for CORE.** None dischargeable: this is the fence direction proved sharp (an exact
+pin of zero seam width + no-go for the CRT/height/multiplicity route), consistent with SW1/TRANSV's
+abstract countermodel in the `W_r` gauge (`H = 6^{n/4} ≥ p` at prize shape). Doctrine v3's closure
+of source #1 is confirmed and sharpened; retire the "0.22 vs 0.25 within constants" phrasing. The
+open residual is unchanged: the non-Fourier anti-concentration atom. CORE OPEN / ON-BGK.
+Classification: unconditional component + exact pin + refutation/no-go + computational evidence.
+### [164-FB-depth-four-sector-discharged] Depth four of the maximal-cancellation decoder ladder is DISCHARGED at production: G98 canonical slots + G87P convolution split + G103F Stepanov, welded through the one missing identity `equalSumQuadPairs = addREnergy 4`; depths 0–4 use < 1/10 of the Wick budget, the ladder now starts at depth five (2026-09-06, lane depth4-decoder)
+
+Lane: Fable `depth4-decoder` (`Frontier/_FBDepthFourSectorDischarge.lean`, 12 audited
+declarations, all `[propext, Classical.choice, Quot.sound]`; probe
+`scripts/probes/fb_depth_four_sector.py`, exact integers; KB
+`docs/kb/deltastar-fable-depth4-decoder-2026-09-06.md`).
+
+**Superseded frontier statement.** AGENTS.md (2026-08-16): "depth four is the first open
+decoder-side sector".  It is not open any more.  The `[466-G87P-G87W-g86-deferral]` entry held the
+depth-four weld out of the build waiting for a "sharp envelope" identity; G98's canonical-slot
+decoder (`card_collisionSector_le_canonical`, on the ACTUAL sector) is that envelope, and the
+weld was never re-done.  The only genuinely missing brick was the identity
+`equalSumQuadPairs S = Finset.addREnergy 4 S` (G87P's `Σ_a quadCount(a)^2` versus the G88/G97
+core type), proved here by the word-cube ↔ nested-pair bijection.
+
+**Chain (all in-tree, no analytic hypothesis).**
+`depthFiber G 110 4 ≤ |Sector₄| ≤ E₄(G)·C(110,4)²·106!·n^106 ≤ (M+1)·n^6·(…)` with
+`M = max_{c≠0} pairCount G c ≤ 4·(2^11)² = 2^24` (G103F two-relation Stepanov bound at production
+shape: `|G| = 2^30`, `x^(2^30) = 1`, `−G = G`, `2^41 ≤ p`).  Kernel:
+`10·(shallowCaps₀₋₃ + productionDepthFourCap) ≤ 219‼·(2^30)^110`.  Exact: depth-4 cap
+`= 2^-3.906·Wick` (with `M = 2^24`; `2^-0.228` with the G87P value `n/5`), depths 0–3
+`= 2^-25.478·Wick`, residual for depths 5–110 `= 0.933·Wick`.  The old cutoff (`n^7` fiber bound)
+is `2^+2.094·Wick`.
+
+**Headlines.** `production_depth_four_collision_sector_absorbed` (the depth-four analogue of G89's
+depth-three theorem: the genuine depth-four collision sector fits one full Wick budget);
+`production_centered_bound_four` / `production_actualDepthAnomaly_four_le` (G96 centered and G101
+signed forms, `≤ q·cap₄`); `production_dcEnergyBound_of_deep_centered_bounds` (production
+`DCEnergyBound G 110` ⟸ centered bounds at `5 ≤ s ≤ 110` with caps inside the explicit residual);
+`depthFourCenteredBound_of_concentration` (parameter-free: at every `(F, G, r ≥ 4)` the depth-four
+centered bound follows from pair-sum concentration `M` with cap `(M+1)|G|^6 C(r,4)²(r−4)!|G|^(r−4)`).
+
+**Why G95 does not bite here.** G95's no-go is about ALL depths at once (`n^{2r}/q ≫ Wick`, mass at
+deep `s`); at depth four the population allowance is `≤ 2^-122·q·cap₄` (arithmetic, probe), so the
+raw and signed obligations coincide and a fixed `2^-3.9` share of Wick suffices.
+
+**Scaling / honest scope.** Production-point specific: at `n = 2^30` the Stepanov cap fits Wick
+for `r ≥ 106` only (`r = 100`: `2^+5.47`), the prize depth `r ≈ ln q ≈ 110` sits inside with a thin
+margin; a lower moment order would need the true concentration (`ρ ≤ 10` measured; `4n^{2/3}`
+classical), not the formal `2^24`.  Toy census (12 cells, two norm-guarded primes each): every
+identity exact and field-independent; unguarded `p = 17` differs (G330's exceptional prime) —
+no toy verdict is transferred.  Depth five remains the wall: G102 excludes the whole
+`(cardinality, pair-sum concentration)` class there and G95 forces signed masses.  Subgroup facts
+(`−G = G`, `x^(2^30) = 1`, `|G| = 2^30`) are hypotheses as in G87W/G89 (`rootSet_symm`/`rootSet_pow`
+discharge two of them for the concrete root set).  Production `DCEnergyBound` and CORE remain
+**OPEN / ON-BGK**.

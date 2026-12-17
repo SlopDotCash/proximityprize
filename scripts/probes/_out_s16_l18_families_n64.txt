@@ -1,0 +1,3 @@
+n=64: concurrent triples with a vertex at 1 predicted by the families: 34890  {('D',): 420, ('D', 'M'): 45, ('M',): 2520, ('M', 'P'): 45, ('M', 'T'): 180, ('P',): 28320, ('T',): 3360}
+n=64: triples with a chord through 1: 105432705 ; concurrent in characteristic 0 (exact): 34890 ; all triples: 372160 of 1124615520 ; IL constant 3
+exhaustive (two-prime filter + exact): 34890 ; sets equal: True
