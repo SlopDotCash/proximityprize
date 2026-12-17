@@ -48,6 +48,33 @@ REQUIRED_PAPER_HEADINGS = [
 ]
 
 
+def _no_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
+def _load_generated_json(path: Path, regenerate_with: str) -> object:
+    """Load a generated JSON index, refusing duplicate keys.
+
+    Plain ``json.loads`` keeps the last duplicate silently, so an index
+    carrying two ``entries``/``keys`` objects (or two entries for one
+    key) linted against whichever happened to come last -- while the
+    other readers of these files (extract_lean_citations.py,
+    scaffold_paper.py, review_context.py) refuse duplicate keys.
+    """
+    try:
+        return json.loads(path.read_text(encoding="utf-8"),
+                          object_pairs_hook=_no_duplicate_keys)
+    except (ValueError, RecursionError) as error:
+        raise ValueError(
+            f"{path} is not valid generated JSON ({error}); "
+            f"regenerate it with {regenerate_with}") from error
+
+
 def load_reference_keys(references_json: Path, bib_path: Path) -> set[str]:
     """Load the known bibliography keys."""
 
@@ -59,7 +86,7 @@ def load_reference_keys(references_json: Path, bib_path: Path) -> set[str]:
             raise ValueError(
                 f"{references_json} is not a regular file; "
                 "regenerate it with sync_from_bib.py")
-        payload = json.loads(references_json.read_text(encoding="utf-8"))
+        payload = _load_generated_json(references_json, "sync_from_bib.py")
         entries = payload.get("entries") if isinstance(payload, dict) else None
         if not isinstance(entries, dict):
             raise ValueError(
@@ -86,7 +113,7 @@ def load_cited_keys(citations_json: Path) -> set[str]:
         raise ValueError(
             f"{citations_json} is not a regular file; "
             "regenerate it with extract_lean_citations.py")
-    payload = json.loads(citations_json.read_text(encoding="utf-8"))
+    payload = _load_generated_json(citations_json, "extract_lean_citations.py")
     keys = payload.get("keys") if isinstance(payload, dict) else None
     if not isinstance(keys, dict):
         raise ValueError(
