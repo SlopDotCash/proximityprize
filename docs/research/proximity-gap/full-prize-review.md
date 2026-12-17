@@ -90,7 +90,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 |---|---:|---:|---:|
 | 1/2 | 345,851,825 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,218,623 | 792,723,457 | 792,723,456 |
-| 1/8 | 751,864,644 | 926,941,185 | 926,941,185 |
+| 1/8 | 751,891,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,170,825 | 1,000,341,505 | 1,000,341,505 |
 
 At rate one sixteenth, [contact on products and a split by actual degree](sixteenth-product-bridge-03g.md)
@@ -562,13 +562,13 @@ $p^b>2^{160}$, [matching prices](sixteen-cubic-matching-prices.md)
 and [joint matching charges](sixteen-cubic-joint-matchings.md)
 gave 68 and 67 respectively. [Shortening at pairs and triples](cubic-anchor-shortening.md)
 then gave 66 uniformly and 65 under the matching guard.
-[Closing common pairs](cubic-pair-closure.md) gives **63** on every
-injective sixteen-site grid, with **62** when a head has seven or
-more joint hits or when no selected support has a six-site or larger
-core. Under the smooth-grid guard, [the seven-cubic classification](sixteen-cubic-seven-rigidity.md)
-gives 58 in the latter case. This leaves **29 ≤ M₈ ≤ 63** on smooth grids in
+[Closing common pairs](cubic-pair-closure.md) gives **62** on every
+injective sixteen-site grid. Under the smooth-grid guard,
+[the seven-cubic classification](sixteen-cubic-seven-rigidity.md)
+gives 58 when no selected support has a six-site or larger core.
+This leaves **29 ≤ M₈ ≤ 62** on smooth grids in
 characteristic zero or above 113. The local bound of 15 through one
-pair is [attained](saturated-cubic-pair.md). At budgets **63–279**
+pair is [attained](saturated-cubic-pair.md). At budgets **62–279**
 the first failure is nine or ten. For **266–279** it is exactly ten when
 $p^b>2^{160}$ with $b=|⟨p,-1⟩ \bmod 16|$, by the
 [nine-error bound](sixteen-cubic-all-directions.md). The upper bounds
