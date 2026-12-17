@@ -223,11 +223,18 @@ extension ports use the canonical dependencies and add no admissions.
   then use the same distance conditions as the interaction proof. Guarded
   composition preserves the error assigned to each challenge in `fullError`.
 
+- [Legacy perfect completeness](../../ArkLib/Extensions/ProofSystem/Whir/Spec/Legacy/Completeness.lean)
+  holds for the entire schedule, including a prefix with zero iterations.
+  The two protocol implementations now have proofs for the results
+  corresponding to all 20 admissions identified at the reviewed fork tip.
+  The coding hypotheses of the soundness theorems remain explicit.
+
 Replay the [interaction](../../ArkLib/Tests/ProofSystem/Whir/Interaction.lean),
 [collision](../../ArkLib/Tests/ProofSystem/Whir/SpecCollision.lean),
 [legacy verifier](../../ArkLib/Tests/ProofSystem/Whir/LegacyVerifiers.lean),
 [partial Sum-check](../../ArkLib/Tests/ProofSystem/Whir/LegacySumcheck.lean),
-[full schedule](../../ArkLib/Tests/ProofSystem/Whir/LegacyProtocol.lean) and mask
+[full schedule](../../ArkLib/Tests/ProofSystem/Whir/LegacyProtocol.lean),
+[perfect completeness](../../ArkLib/Tests/ProofSystem/Whir/LegacyCompleteness.lean) and mask
 clients with `./scripts/lake-locked.sh test`. Their axiom checks complement
 the isolated elaboration of the changed files.
 
