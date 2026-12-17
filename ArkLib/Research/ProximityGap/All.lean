@@ -749,6 +749,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaCompensation
 import ArkLib.Research.ProximityGap.Frontier.McaComponentDescent
 import ArkLib.Research.ProximityGap.Frontier.McaConcurrentLines
 import ArkLib.Research.ProximityGap.Frontier.McaConditioning
+import ArkLib.Research.ProximityGap.Frontier.McaCoreDirections
 import ArkLib.Research.ProximityGap.Frontier.McaCubicSlopes
 import ArkLib.Research.ProximityGap.Frontier.McaDerivativeBudget
 import ArkLib.Research.ProximityGap.Frontier.McaDiagonal
