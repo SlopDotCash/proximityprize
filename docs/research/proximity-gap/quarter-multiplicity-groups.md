@@ -116,7 +116,9 @@ These finite comparisons are the kernel computations `eight` and
 `nine`. Since the actual total is at least
 $|G|c_6+|B|(c_7-c_6)$, the inequalities on the site counts imply
 that it exceeds the allowed cost. The theorem `reduce_shape`
-formalizes this implication from the price bounds.
+formalizes this implication from the price bounds. The theorem
+`classify` derives both prices from the individual local pairs,
+horizontal cost and linear or discriminant inequalities in `Allocation`.
 
 ## The squared quartic
 
@@ -131,6 +133,7 @@ rises to four. In fact the two coefficient vectors become
 $(2,2,1,0,0)$ or $(2,1,1,1,0)$. The determinant of the two partial
 derivatives of the binary quartic gives orders $3,4,4$ by the
 [shifted coefficient calculation](quarter-sylvester.md#3-the-determinants).
+[Lean checks all three determinant orders](../../../ArkLib/Research/ProximityGap/Frontier/QuarterSylvesterOrders.lean).
 
 Suppose $[T y^5]P=0$ throughout $B$. If $x\in B$ and $H(x)\ne0$
 with $[y^3]C\ne0$, the specialization of $C$ has order exactly

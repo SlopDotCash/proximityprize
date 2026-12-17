@@ -89,7 +89,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 345,851,825 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,205,630 | 792,723,457 | 792,723,456 |
+| 1/4 | 588,218,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,864,644 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,170,825 | 1,000,341,505 | 1,000,341,505 |
 
@@ -138,6 +138,9 @@ give **12,819** additional safe errors, reaching **751,864,643**.
 verifies the mixed fourth- and fifth-power exclusions given the
 geometric inputs. Exact replays cover 183,828 and 801,151 shapes at
 eighth and sixteenth rates respectively. The geometric argument is written.
+At eighth rate, [ordinary and weighted coefficient orders](mca-eighth-ordinary.md)
+add **27,181** further errors and reach **751,891,824**. The new
+estimates cover 374 multiplicity partitions of the coefficient.
 
 At half rate [two signed comparisons in degree sixteen](mca-degree-sixteen.md)
 add 3,405 safe errors to partial restoration. The larger primary
@@ -222,6 +225,15 @@ safe errors to the [two-contact bound](quadratic-contact-rebates.md).
 This holds on all injective grids. Lean checks the terminal comparisons
 and budget subtraction. The geometry remains written and the finite
 case split uses an exact integer and rational replay.
+
+At quarter rate, [grouping factors by their exact multiplicity](quarter-multiplicity.md)
+adds **12,993** safe errors on every injective grid. The only remaining
+shape contains a squared quartic. Two intersections then force a
+coefficient to vanish, while the Taylor equations force it to be
+nonzero. Lean checks the [shape classification](../../../ArkLib/Research/ProximityGap/Frontier/QuarterMultiplicityGroups.lean)
+and [numerical implications](../../../ArkLib/Research/ProximityGap/Frontier/QuarterMultiplicityContact.lean).
+The geometry remains written. The [arithmetic verifier](../../../scripts/probes/probe_quarter_multiplicity.py)
+checks 112 local implications and 64,360 terminal triples.
 
 At quarter rate, [a mixed resultant](quarter-sylvester.md) adds
 **37,007** safe errors on every injective grid. A local cancellation

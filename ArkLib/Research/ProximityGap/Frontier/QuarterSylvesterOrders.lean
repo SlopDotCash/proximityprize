@@ -125,6 +125,49 @@ theorem horizontal_two
     (h4 : -2*H = 0) : Q = 0 := by
   linear_combination h0 + h1 + h2 + h3 + h4
 
+/-! When the square of the second jet occurs, the block has an additional
+column `4 b² (1-b+c-e)²` with coefficient `A`. The following identities use
+only weights at most three. -/
+
+variable (A : R)
+
+theorem square_first
+    (h0 : J + Q = 0)
+    (h1 : -J + 2*K + 2*R' = 0)
+    (h2 : -4*K - 2*R' + 4*A = 0) : 2 * (Q + R' + 2*A) = 0 := by
+  linear_combination 2*h0 + 2*h1 + h2
+
+theorem square_second
+    (h0 : G + J + Q = 0)
+    (h1 : -2*G + 2*H - J + 2*K + 2*R' = 0)
+    (h2 : G - 6*H - 4*K - 2*R' + 4*A = 0)
+    (h3 : 6*H + 2*K - 8*A = 0)
+    (he : -2*G - J = 0) : 2 * (Q + R') = 0 := by
+  linear_combination 2*h0 + 3*h1 + 2*h2 + h3 - he
+
+theorem square_second_combination
+    (h0 : G + J + Q = 0)
+    (h2 : G - 6*H - 4*K - 2*R' + 4*A = 0)
+    (hc : 2*G + J + 6*L + 6*S = 0)
+    (hbc : -2*G + 6*H + 4*K - 18*L + 2*R' - 12*S = 0)
+    (he : -2*G - J = 0) : Q - 6*S - 4*A = 0 := by
+  linear_combination h0 - h2 - hbc - 3*hc - 2*he
+
+theorem square_third
+    (h0 : F + G + J + Q = 0)
+    (h1 : -3*F - 2*G + 2*H - J + 2*K + 2*R' = 0)
+    (h2 : 3*F + G - 6*H - 4*K - 2*R' + 4*A = 0)
+    (h3 : -F + 6*H + 2*K - 8*A = 0)
+    (hc : 3*F + 2*G + J + 6*L + 6*S = 0)
+    (hbc : -6*F - 2*G + 6*H + 4*K - 18*L + 2*R' - 12*S = 0)
+    (he : -3*F - 2*G - J = 0) : Q + 2*R' + 6*S + 4*A = 0 := by
+  linear_combination h0 + 3*h1 + 3*h2 + h3 + hbc + 3*hc + he
+
+#print axioms square_first
+#print axioms square_second
+#print axioms square_second_combination
+#print axioms square_third
+
 end Taylor
 
 #print axioms couple_one
@@ -188,6 +231,24 @@ theorem cubic_seven (hf : Orders t f [1,1,0] 2) (hg : Orders t g [2,1,1] 2) :
   exact certify hf hg [1,1] [1,2]
     [0,0,1,1] (by decide) (by decide) (by decide)
 
+theorem quartic (hf : Orders t f [1,1,0,0] 3) (hg : Orders t g [2,1,1,0] 3) :
+    t ^ 3 ∣ resultant f g 3 3 := by
+  exact certify hf hg [1,1,2] [1,2,2]
+    [0,0,1,1,2,2] (by decide) (by decide) (by decide)
+
+theorem quartic_tangent (hf : Orders t f [2,1,0,0] 3) (hg : Orders t g [2,2,1,0] 3) :
+    t ^ 4 ∣ resultant f g 3 3 := by
+  exact certify hf hg [1,2,2] [2,2,2]
+    [0,0,1,2,2,2] (by decide) (by decide) (by decide)
+
+theorem quartic_vertical (hf : Orders t f [1,1,1,0] 3) (hg : Orders t g [2,1,1,1] 3) :
+    t ^ 4 ∣ resultant f g 3 3 := by
+  exact certify hf hg [1,1,1] [1,1,2]
+    [0,0,0,1,1,1] (by decide) (by decide) (by decide)
+
+#print axioms quartic
+#print axioms quartic_tangent
+#print axioms quartic_vertical
 #print axioms mixed_six
 #print axioms six
 #print axioms six_five

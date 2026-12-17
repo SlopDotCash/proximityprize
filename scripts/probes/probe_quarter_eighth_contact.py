@@ -58,7 +58,7 @@ def add_scaled(dest, source, scalar):
             dest.pop(key, None)
 
 
-def independent_rows(g, grade):
+def independent_rows(g, grade, *, joint_two=False, omit=()):
     """Expand powers by repeated sparse multiplication, without multinomials."""
     rows = defaultdict(dict)
     y = {(1, 1, 0, 0, 0): 1, (2, 0, 1, 0, 0): -1, (3, 0, 0, 1, 0): 1, (4, 0, 0, 0, 1): -1}
@@ -71,10 +71,12 @@ def independent_rows(g, grade):
                 if key[0] < g:
                     out[key] = out.get(key, 0) + v * w
         powers.append({a: b for a, b in out.items() if b})
-    for j, ell in ((0, 0), (1, 0), (0, 1)):
+    for j, ell in ((0, 0), (1, 0), (0, 1), (2, 0)):
+        if j == 2 and not joint_two:
+            continue
         for i in range(5 - 2 * j - 3 * ell):
             s = grade - i - j - ell
-            if s < 0:
+            if s < 0 or (i, j, ell) in omit:
                 continue
             for a in range(g):
                 source = (a, s, i, j, ell)

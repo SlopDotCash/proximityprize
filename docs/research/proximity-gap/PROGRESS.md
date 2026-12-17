@@ -1,5 +1,23 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Quarter-rate MCA through 588,218,622 errors.**
+[Two intersections with a quartic](quarter-multiplicity.md) add
+12,993 safe errors on all injective grids of length $2^{30}$ over
+prime fields of size at least the BLS scalar prime. This gives a
+first-failure floor of 588,218,623 at every positive width.
+Lean checks the exact multiplicity classification, both local
+contradictions, determinant orders and numerical comparisons.
+Two arithmetic replays cover all 64,360 terminal triples. The
+geometric argument and assembly remain written.
+
+**2026-12-17 · Eighth-rate MCA safety reaches 751,891,824 errors.**
+[Ordinary and weighted coefficient orders](mca-eighth-ordinary.md)
+raise the written first-failure floor to **751,891,825** on every
+injective length-$2^{30}$ grid at every positive width over primes
+at least the BLS scalar prime. At tolerance $2^{-128}$ this adds
+27,181 errors. The exact checks include all 183,828 singleton shapes
+and 56,377 local coefficient states. The exact threshold remains open.
+
 **2026-12-17 · A finite-dimensional proof of the signed comparison.**
 [Counting polynomial coefficients](mca-signed-dimension.md) gives the
 summed degree inequality by projecting onto marked Taylor coefficients.
