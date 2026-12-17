@@ -240,15 +240,31 @@ Packet lengths make these integers. Define
     x = min [c + x₀ + y₀ + t_j(c+x₀)].
 
 These are entire lower vertices, so no coefficient in the interior
-of an edge has to survive. When Q has no fractional valuation its
-contribution to the ordinate is $a_y$ at each such vertex. When Q
-has a fractional valuation, the corresponding nonlinear irreducible
-has j copies retained. At each vertex the packet either contributes
-at least j to $x_0$ or gives at least j excess of the root count
-over the corresponding valuation sum. Thus x is c plus the total
-clipped sum plus j, using the last vertex for equality. The ordinary
-order bound plus j suffices in this case, including cancellation
-on an edge. It follows in both cases that $g_y\le a_y+x$.
+of an edge has to survive. To justify removing Q, write $H_0=QP$,
+where P includes the content. Put $R=P_j$, or one if that group is
+empty. Then $R^j\mid P$ and $Q\mid L R^N$ for some N and a product
+L of primitive linear factors, with repetitions allowed.
+
+If Q has a nonzero pure term $U^{a_y}$ at T order zero, this
+term is the largest ordinate of minimum weight at every cut through
+one. Thus at a vertex $(u,v)=(c+x_0,y_0)$ of P, multiplication
+gives a nonzero coefficient at $(u,v+a_y)$.
+
+Otherwise let r be the ordinary order of R. The pure term $U^r$
+of R must also vanish. Indeed every primitive linear factor has
+such a pure term at its ordinary order, either zero or one.
+Having this term is multiplicative and passes to divisors, since
+ordinary initial forms multiply and their restrictions to $T=0$
+multiply in a domain. At the chosen cut each copy of R now either
+spends at least one horizontal unit or has total degree at least
+$r+1$. All copies choose the same extreme term. Thus either
+$u\ge j$ or $u+v\ge\operatorname{ord}_y P+j$. Since
+$t_j(u)\ge\min(u,j)$, either case gives
+$u+v+t_j(u)\ge\operatorname{ord}_y P+j$. Apply coefficient recovery
+to an ordinary initial term of $QP$, using only $t_j\le j$.
+This gives $g_y\le a_y+u+v+t_j(u)$ in both branches and hence
+$g_y\le a_y+x$. The argument works for repeated factors without
+a separability assumption on Q.
 
 Take the profile and the positive intercept b specified by the
 certificate for the global data of f. For each $0\le a_y\le\lambda$
@@ -372,7 +388,13 @@ and total budget. [Newton cuts](../../../ArkLib/Research/ProximityGap/Frontier/M
 prove the Vieta argument above. [Site packets](../../../ArkLib/Research/ProximityGap/Frontier/McaSitePackets.lean)
 identify the clipped scores on the same chart and prove the
 exposed coefficient statement for arbitrary powers of primitive
-separable groups times nonzero content. These results still leave
-the extraction of the groups from the jet coefficient, the handling
-of Q in the contact estimate, the signed determinant argument and
-the geometric counts to the written proof.
+separable groups times nonzero content.
+[Packet unions](../../../ArkLib/Research/ProximityGap/Frontier/McaPacketUnion.lean)
+add the widths before evaluating the pair sum of a layer.
+[Removed factors](../../../ArkLib/Research/ProximityGap/Frontier/McaRemovedFace.lean)
+bound the sum of ordinary orders at marks and transfer the absence
+of the pure term. Finally [contact at each cut](../../../ArkLib/Research/ProximityGap/Frontier/McaContactCut.lean)
+combines this with the actual vertices under the stated divisibilities
+and coefficient recovery inequality. Extraction of the groups from
+the jet coefficient, the recovery matrices, the signed comparison
+and the geometric counts still use written arguments.

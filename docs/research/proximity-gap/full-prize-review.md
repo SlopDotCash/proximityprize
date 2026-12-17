@@ -48,8 +48,8 @@ three-family construction attains it on the subgroup.
 At 24 errors the [maximum is 107](affine-core-prices.md). This
 uses a written counting proof and a finite integer verifier.
 For budgets 631 through 1,127, [four directions at infinity](affine-direction-prices.md)
-give first MCA failure at 28 errors. For budgets 1,369 through 4,959,
-[overlaps](plane-overlap-exclusion.md), [external triangles](plane-external-components.md),
+give first MCA failure at 28 errors. For budgets 1,368 through 4,959,
+[overlap charges](plane-seven-overlaps.md), [exact site counts](plane-exact-sites.md),
 [Pasch incidences](plane-pasch-flags.md), [site charges](plane-site-debits.md), [odd-plane pairing](odd-plane-pencils.md) and
 [charges along three-site lines](affine-line-pencils.md) with an
 [exact field-size sieve](hesse-budget-sieve.md) and
@@ -61,7 +61,7 @@ on smooth cosets](affine-mixed-envelope-07i.md), [1,413 through 4,959 on
 injective grids in odd characteristic](affine-odd-kernel.md), and
 [1,419 through 4,959 on arbitrary injective grids](affine-full-plane-kernel.md).
 A smooth 32-site coset automatically has odd characteristic. Budgets
-631 through 634 and 1,369 through 1,412 still use the written geometry.
+631 through 634 and 1,368 through 1,412 still use the written geometry.
 The [sixteen-site dimension-two theorem](sixteen-affine-kernel.md) gives
 first failures 12 for MCA and 14 for lists at budgets 74 through 115
 on smooth cosets. These proofs include every positive width.

@@ -241,23 +241,32 @@ G. Truncate all vectors accordingly. Use the
     W(b)=E³ + O E² + O I E/2 + O I G₁/4 + O I J₀/6.
 
 The open bound for C is $(k+4)^3 W(b)\cdot[C]$. The projection
-calculation also applies to any threefold C. For positive rational
-coefficients on the graph and terminal bodies, the monomial system
-on C times three free coordinates splits by the three extra exponents.
-For an interior rational cap Y the restricted base dimension in
-divisible dilations m has leading term $m^3 Y^3\cdot[C]/6$.
-Products of very ample monomial sections and all sections on the
-closure give matching bounds by the Hilbert polynomial.
+calculation still applies to a threefold that is not a complete
+intersection. Here it is important to have
+equality of leading terms before extracting a mixed coefficient.
+Give the graph segment, the two triangles and the terminal body
+arbitrary positive rational multipliers. In the ample model of
+their sum take the closure of the cylinder $C\times\mathbb A^3$.
+In large divisible degree d, restriction of sections onto that
+closure is surjective by Serre vanishing. The leading coefficient
+of its Hilbert polynomial is the sixth intersection divided by $6!$.
 
-Add a small positive rational multiple of b to the base caps so
-all residual caps lie in a compact subset of the open chamber.
-In each sufficiently small projection box sandwich the restrictions
-between fixed rational caps just below and above all caps in the
-box, coordinatewise and still in the chamber. Take m through common
-multiples for these finitely many caps. Counting extra exponents
-and refining the boxes gives matching Riemann limits. Remove the
-perturbation by continuity. Equality of the leading polynomials
-for all positive rational coefficients gives the mixed coefficient.
+Restrictions split as a direct sum over triples of extra exponents
+because the extra variables are free. Over each such triple the
+remaining base caps are the summed caps minus the linear costs
+of that triple, independent of decomposition. Perturb by a small
+ample base direction if necessary. The caps then vary in a compact
+subset of the interior of the chamber. Subdivide the projection
+into small rational boxes. On each box bound the base systems
+coordinatewise from below and above by fixed rational ample caps approaching
+one another with the mesh. Along common divisible degrees each
+bound has leading dimension $d^3$ times its cubic intersection
+on C divided by six, again by restriction and the Hilbert polynomial.
+First take d to infinity, then the mesh to zero. The boundary has
+measure zero. Both sums converge to the integral of the same
+base cubic divided by six. Remove the perturbation by continuity.
+This proves an identity for all positive rational multipliers,
+so the mixed coefficient is exactly the projected one.
 
 Use the chain of G, keeping the short tests for **all F**. Off the
 two boundaries each active order is fixed. The marked witness's

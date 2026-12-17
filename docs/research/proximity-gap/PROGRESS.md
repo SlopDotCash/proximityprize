@@ -1,5 +1,40 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Contact after removing repeated factors.**
+[An ordinary initial term](mca-nested-discriminants.md#4-contact-using-whole-newton-edges)
+gives the full contact estimate at each cut. If it disappears in
+the removed product, each retained copy pays a horizontal unit or
+an extra unit of degree. Lean checks this argument, the marked
+order sum and the combination of root counts across groups. The
+coefficient recovery inequality remains an input. The
+[projected graph proof](mca-clipped-rank.md#4-from-degrees-to-a-rank-bound)
+now gives both bounds in the volume calculation before extracting
+the mixed coefficient. These changes leave the threshold unchanged.
+
+**2026-12-17 · Non-affine derivative weights.** The [joint resultant](joint-jet-resultant-degree.md)
+retains the derivative index under elimination. [Shared derivative strata](stratified-polar-incidence.md)
+bound the cost of proper sections. The [scalar list theorem](sparse-weight-strata.md)
+allows non-affine weights. At total degree 600 and positive-slot cap 200,
+weights (1,6,6,6) fit the BLS list budget where every affine cap-based
+price exceeds it. The same support needs 749,819,194 agreements for
+interpolation, so this comparison gives no new production cutoff.
+
+**2026-12-17 · The smooth 32-site plane bound reaches 1,368.**
+[An exact identity for the site degrees](plane-exact-sites.md) and
+[charges on overlaps](plane-seven-overlaps.md) exclude seven units
+of deficit. At dimension two this adds budget 1,368 to the interval
+with first MCA failure at 29 errors and first list failure at 31.
+The written proof uses exact replays of 75 surviving disjoint profiles
+and 51,238 single-site tuples, including 17 that require further charges.
+
+**2026-12-17 · Seven cubics on eight sites.** The [rigidity proof](sixteen-cubic-seven-rigidity.md)
+classifies 48 word classes, proves a sharp maximum of three coexisting exceptional
+selections, and lowers the bound from 63 to 58 for families without a six-site
+joint head in any selected full support. The classification uses 9,715,200
+exact rank checks and a characteristic transfer. Lean covers the second
+template, the one-mode obstruction and the final arithmetic. The full
+sixteen-site range remains **29 ≤ M₈ ≤ 67** under the stated field guard.
+
 **2026-12-17 · Sixteenth-rate MCA safety reaches 860,170,824 errors.**
 [Regular product contact](sixteenth-product-bridge-03g.md) and
 [actual-degree sections](degree-ladder-sections-03g.md) give a first
