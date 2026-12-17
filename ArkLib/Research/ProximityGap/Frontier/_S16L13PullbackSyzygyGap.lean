@@ -8,6 +8,11 @@ import Mathlib.RingTheory.Polynomial.Basic
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.Algebra.Polynomial.RingDivision
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Algebra.Field.ZMod
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.NormNum.Prime
 
 /-!
 # S16 lane 13: the pullback law for minimal syzygy degrees, and field-uniform middle-band occupants
@@ -37,6 +42,11 @@ is a nonzero `(u, v, w)` with `u f + v g + w h = 0` in which every nonzero cofac
   least syzygy degree exactly `16`.  Since `12 < 16 ≤ (12+12+12)/2 - 2`, this is an occupant of
   `SYZ59.middleBand 12 12 12 16`, with generator gap `20 - 16 = 4` and imbalance `ι = 2`.
 
+* `middle_band_occupant_193`: unconditionally, over `𝔽₁₉₃ ⊇ μ₆₄`, the pullbacks of the cubics
+  with root sets `{1, 64, 43}`, `{50, 112, 27}`, `{184, 3, 192}` (consecutive powers of the
+  element `64` of order `16`) divide `X^64 - 1`, have degree `12`, and have least syzygy degree
+  exactly `16`.
+
 **Consequence for the F1 face.**  The parity-corrected near-balance target (`gap ≤ 2` for even
 total degree, `gap ∈ {1, 3}` for odd) fails at the region level in every characteristic, not only
 through the floor-attained coset family (`_SW1_F1_UniformSylvesterRefuted.lean`) and the
@@ -48,8 +58,10 @@ exceptional counts.
 
 **What is NOT proved.**  Nothing here says that such a triple is the witness-support triple of an
 over-budget MCA stack ("realizable" in the SYZ sense), and nothing here bears on any production
-threshold.  The existence of three linearly independent cubics dividing `X^16 - 1` over a given
-field is an elementary finite check that is not carried out in this file.
+threshold.  The hypothesis of `middle_band_occupied_of_independent_cubics` (three linearly
+independent cubics) is discharged here for one explicit triple over the single field `𝔽₁₉₃`
+(`middle_band_occupant_193`); for other fields it is an elementary finite check, recorded
+numerically at primes up to `2^31` by `scripts/probes/s16_l13_pullback_check.py`.
 
 All results are axiom-clean (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -344,6 +356,129 @@ theorem pullback_gap_scaling {m : ℕ} (hm : 0 < m) (f g h : K[X]) (d δ : ℕ)
   rw [Nat.mul_sub, ← Nat.mul_assoc, ← Nat.mul_assoc, Nat.mul_comm 3 m, Nat.mul_comm 2 m,
     Nat.mul_assoc, Nat.mul_assoc]
 
+/-! ## An explicit occupant over `𝔽₁₉₃` (which contains `μ₆₄`) -/
+
+/-- The monic cubic with roots `r₁, r₂, r₃`. -/
+noncomputable def cubic (r₁ r₂ r₃ : K) : K[X] := (X - C r₁) * (X - C r₂) * (X - C r₃)
+
+theorem natDegree_cubic (r₁ r₂ r₃ : K) : (cubic r₁ r₂ r₃).natDegree = 3 := by
+  unfold cubic
+  rw [natDegree_mul (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)) (X_sub_C_ne_zero _),
+    natDegree_mul (X_sub_C_ne_zero _) (X_sub_C_ne_zero _), natDegree_X_sub_C, natDegree_X_sub_C,
+    natDegree_X_sub_C]
+
+theorem eval_cubic (t r₁ r₂ r₃ : K) :
+    eval t (cubic r₁ r₂ r₃) = (t - r₁) * (t - r₂) * (t - r₃) := by
+  simp [cubic]
+
+/-- A cubic with three distinct roots in `μ_N` divides `X^N - 1`. -/
+theorem cubic_dvd_X_pow_sub_one (N : ℕ) (r₁ r₂ r₃ : K) (h₁₂ : r₁ ≠ r₂) (h₁₃ : r₁ ≠ r₃)
+    (h₂₃ : r₂ ≠ r₃) (e₁ : r₁ ^ N = 1) (e₂ : r₂ ^ N = 1) (e₃ : r₃ ^ N = 1) :
+    cubic r₁ r₂ r₃ ∣ X ^ N - 1 := by
+  have d : ∀ r : K, r ^ N = 1 → X - C r ∣ (X ^ N - 1 : K[X]) := fun r hr =>
+    dvd_iff_isRoot.mpr (by simp [hr])
+  have c₁₂ : IsCoprime (X - C r₁) (X - C r₂) :=
+    isCoprime_X_sub_C_of_isUnit_sub (sub_ne_zero.mpr h₁₂).isUnit
+  have c₁₃ : IsCoprime (X - C r₁) (X - C r₃) :=
+    isCoprime_X_sub_C_of_isUnit_sub (sub_ne_zero.mpr h₁₃).isUnit
+  have c₂₃ : IsCoprime (X - C r₂) (X - C r₃) :=
+    isCoprime_X_sub_C_of_isUnit_sub (sub_ne_zero.mpr h₂₃).isUnit
+  exact (IsCoprime.mul_left c₁₃ c₂₃).mul_dvd (c₁₂.mul_dvd (d r₁ e₁) (d r₂ e₂)) (d r₃ e₃)
+
+/-- **Evaluation criterion for linear independence of three cubics.**  If `f, g, h` vanish at
+`t₁, t₂, t₃` respectively and the cyclic determinant below is nonzero, there is no constant
+syzygy. -/
+theorem not_hasSyz_three_of_eval (f g h : K[X])
+    (hf : f.natDegree = 3) (hg : g.natDegree = 3) (hh : h.natDegree = 3) (t₁ t₂ t₃ : K)
+    (hf1 : eval t₁ f = 0) (hg2 : eval t₂ g = 0) (hh3 : eval t₃ h = 0)
+    (hΔ : eval t₃ f * eval t₁ g * eval t₂ h + eval t₂ f * eval t₁ h * eval t₃ g ≠ 0)
+    (hG3 : eval t₃ g ≠ 0) (hH2 : eval t₂ h ≠ 0) : ¬ HasSyz f g h 3 := by
+  rintro ⟨u, v, w, hne, hs, hu, hv, hw⟩
+  have const : ∀ (c p : K[X]), p.natDegree = 3 → (c ≠ 0 → c.natDegree + p.natDegree ≤ 3) →
+      ∀ t, eval t c = c.coeff 0 := by
+    intro c p hp hc t
+    by_cases hc0 : c = 0
+    · rw [hc0]; simp
+    · have h0 : c.natDegree = 0 := by have := hc hc0; omega
+      conv_lhs => rw [eq_C_of_natDegree_eq_zero h0]
+      simp
+  have eu := const u f hf hu
+  have ev := const v g hg hv
+  have ew := const w h hh hw
+  have E : ∀ t, u.coeff 0 * eval t f + v.coeff 0 * eval t g + w.coeff 0 * eval t h = 0 := by
+    intro t
+    have := congrArg (eval t) hs
+    simpa only [eval_add, eval_mul, eval_zero, eu t, ev t, ew t] using this
+  have E1 := E t₁
+  have E2 := E t₂
+  have E3 := E t₃
+  rw [hf1, mul_zero, zero_add] at E1
+  rw [hg2, mul_zero, add_zero] at E2
+  rw [hh3, mul_zero, add_zero] at E3
+  have ha : u.coeff 0 = 0 := by
+    have : u.coeff 0 *
+        (eval t₃ f * eval t₁ g * eval t₂ h + eval t₂ f * eval t₁ h * eval t₃ g) = 0 := by
+      linear_combination (eval t₁ g * eval t₂ h) * E3 + (eval t₁ h * eval t₃ g) * E2
+        - (eval t₃ g * eval t₂ h) * E1
+    exact (mul_eq_zero.mp this).resolve_right hΔ
+  have hb : v.coeff 0 = 0 := by
+    rw [ha, zero_mul, zero_add] at E3
+    exact (mul_eq_zero.mp E3).resolve_right hG3
+  have hc : w.coeff 0 = 0 := by
+    rw [ha, zero_mul, zero_add] at E2
+    exact (mul_eq_zero.mp E2).resolve_right hH2
+  have zero_of : ∀ (c p : K[X]), p.natDegree = 3 → (c ≠ 0 → c.natDegree + p.natDegree ≤ 3) →
+      c.coeff 0 = 0 → c = 0 := by
+    intro c p hp hc' h0
+    by_contra hc0
+    have hd : c.natDegree = 0 := by have := hc' hc0; omega
+    apply hc0
+    rw [eq_C_of_natDegree_eq_zero hd, h0, C_0]
+  rcases hne with h1 | h1 | h1
+  · exact h1 (zero_of u f hf hu ha)
+  · exact h1 (zero_of v g hg hv hb)
+  · exact h1 (zero_of w h hh hw hc)
+
+private instance fact193 : Fact (Nat.Prime 193) := ⟨by norm_num⟩
+
+/-- Three cubics over `𝔽₁₉₃` whose roots are the powers `64^0, …, 64^8` of the element `64` of
+order `16`: `{1, 64, 43}`, `{50, 112, 27}`, `{184, 3, 192}`. -/
+noncomputable def f193 : (ZMod 193)[X] := cubic (K := ZMod 193) 1 64 43
+/-- See `f193`. -/
+noncomputable def g193 : (ZMod 193)[X] := cubic (K := ZMod 193) 50 112 27
+/-- See `f193`. -/
+noncomputable def h193 : (ZMod 193)[X] := cubic (K := ZMod 193) 184 3 192
+
+theorem not_hasSyz_three_193 : ¬ HasSyz f193 g193 h193 3 := by
+  refine not_hasSyz_three_of_eval f193 g193 h193 (natDegree_cubic _ _ _) (natDegree_cubic _ _ _)
+    (natDegree_cubic _ _ _) 1 50 184 ?_ ?_ ?_ ?_ ?_ ?_
+  all_goals simp only [f193, g193, h193, eval_cubic]
+  all_goals decide
+
+/-- **Unconditional middle-band occupant over `𝔽₁₉₃`.**  The pullbacks under `X ↦ X^4` of
+`f193, g193, h193` divide `X^64 - 1` (all `36` roots are distinct elements of `μ₆₄ ⊂ 𝔽₁₉₃`),
+have degree `12` each, and their least syzygy product degree is exactly `16`: an occupant of
+`SYZ59.middleBand 12 12 12 16` with generator gap `4`.  This is a statement about one triple of
+subsets of `μ₆₄` over one small field; it is not an MCA stack and not a production statement. -/
+theorem middle_band_occupant_193 :
+    expand (ZMod 193) 4 f193 ∣ X ^ 64 - 1 ∧ expand (ZMod 193) 4 g193 ∣ X ^ 64 - 1 ∧
+      expand (ZMod 193) 4 h193 ∣ X ^ 64 - 1 ∧
+      (expand (ZMod 193) 4 f193).natDegree = 12 ∧ (expand (ZMod 193) 4 g193).natDegree = 12 ∧
+      (expand (ZMod 193) 4 h193).natDegree = 12 ∧
+      HasSyz (expand (ZMod 193) 4 f193) (expand (ZMod 193) 4 g193) (expand (ZMod 193) 4 h193) 16 ∧
+      (∀ D, D < 16 → ¬ HasSyz (expand (ZMod 193) 4 f193) (expand (ZMod 193) 4 g193)
+        (expand (ZMod 193) 4 h193) D) := by
+  have key := middle_band_occupied_of_independent_cubics f193 g193 h193 (natDegree_cubic _ _ _)
+    (natDegree_cubic _ _ _) (natDegree_cubic _ _ _) not_hasSyz_three_193
+  have dv : ∀ r₁ r₂ r₃ : ZMod 193, r₁ ≠ r₂ → r₁ ≠ r₃ → r₂ ≠ r₃ → r₁ ^ 16 = 1 → r₂ ^ 16 = 1 →
+      r₃ ^ 16 = 1 → expand (ZMod 193) 4 (cubic r₁ r₂ r₃) ∣ X ^ 64 - 1 := by
+    intro r₁ r₂ r₃ h₁₂ h₁₃ h₂₃ e₁ e₂ e₃
+    exact expand_dvd_X_pow_sub_one 4 16 _ (cubic_dvd_X_pow_sub_one 16 r₁ r₂ r₃ h₁₂ h₁₃ h₂₃ e₁ e₂ e₃)
+  refine ⟨dv 1 64 43 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide),
+    dv 50 112 27 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide),
+    dv 184 3 192 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide),
+    key.1, key.2.1, key.2.2.1, key.2.2.2.1, key.2.2.2.2.1⟩
+
 end ProximityGap.S16L13PullbackSyzygy
 
 #print axioms ProximityGap.S16L13PullbackSyzygy.hasSyz_expand_iff
@@ -352,3 +487,5 @@ end ProximityGap.S16L13PullbackSyzygy
 #print axioms ProximityGap.S16L13PullbackSyzygy.middle_band_occupied_of_independent_cubics
 #print axioms ProximityGap.S16L13PullbackSyzygy.pullback_gap_scaling
 #print axioms ProximityGap.S16L13PullbackSyzygy.expand_dvd_X_pow_sub_one
+#print axioms ProximityGap.S16L13PullbackSyzygy.not_hasSyz_three_193
+#print axioms ProximityGap.S16L13PullbackSyzygy.middle_band_occupant_193
