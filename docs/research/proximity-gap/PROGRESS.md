@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Eleven sites on the smooth grid support at most fifteen triples.**
+The [order-32 projection proof](plane-eleven-exclusion.md) applies at
+budgets 1,128 through 1,412 with no four sites collinear. Of eighteen
+possible incidence types with sixteen triples, only one can survive
+the chart equations. Its golden-ratio parameter fails every eligible
+projection. Lean checks the projection identities. Two exact replays
+check the charts, norms and exceptional characteristics.
+
 **2026-12-17 · Twelve sites support at most nineteen triples.**
 Over any field, with no four collinear, the corresponding thirteen-site
 cap is 24. The [proof](plane-twelve-exclusion.md) reduces 440 rooted
