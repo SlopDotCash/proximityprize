@@ -519,6 +519,15 @@ sixteen. At most eight old cubics give two finite labels apiece and
 infinity contributes at most one. All other cases in §4 have bound at
 most 65. This proves the **guarded global bound of 65**.
 
+## A common-pair check at saturation
+
+The [fifteen-label example](saturated-cubic-pair.md) realizes three
+six-cores simultaneously, each carrying all five sections. It includes
+the locator checks on the original grid and on two restrictions. The
+[29-label control](locator-pencil.md) gives a separate pencil of rank
+four. The two failed histograms in §3 cannot reach this test because
+they fail already as row incidences.
+
 ## Reproduction
 
 Run with assertions enabled because the prior certificates use them.

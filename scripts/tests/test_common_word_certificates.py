@@ -27,6 +27,13 @@ class CommonWordCertificates(unittest.TestCase):
                 timeout=90,
             )
 
+    def test_saturated_pair_with_common_locators(self):
+        result = self.run_script("import probe_saturated_cubic_pair as c\nc.main()")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("deficient 15, sections 5+5+5", result.stdout)
+        self.assertEqual(result.stdout.count("labels 15 r,m,b (3, 9, 4)"), 2)
+        self.assertIn("labels 7 r,m,b (2, 7, 4)", result.stdout)
+
     def test_fixed_word_and_shortening(self):
         result = self.run_script(
             "import probe_fixed_word as f\n"
