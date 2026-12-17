@@ -10,6 +10,7 @@ import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
 import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 /-!
 # Lane 22 (swarm 2026-12-16): necessity audit, what a list-decoding bound does and does not force
@@ -598,6 +599,47 @@ theorem card_equalSumPairs_le_of_listBound (D Y : Finset F) (Q : F[X]) (c m B : 
   card_equalSumPairs_le Y (m + 1) B
     (fun s => card_sumFibre_pullback_le D Y Q c m B s hm hQ hfib (h _))
 
+/-- Every point of `μ_{n'}` has at least `d` preimages in `μ_{d·n'}` under `x ↦ x^d`. -/
+lemma le_card_pow_fibre {ζ : F} {d n' : ℕ} (hζ : IsPrimitiveRoot ζ (d * n')) {y : F}
+    (hy : y ∈ (range n').image ((ζ ^ d) ^ ·)) :
+    d ≤ #{x ∈ (range (d * n')).image (ζ ^ ·) | (X ^ d : F[X]).eval x = y} := by
+  obtain ⟨j, hj, rfl⟩ := Finset.mem_image.1 hy
+  rw [Finset.mem_range] at hj
+  have hlt : ∀ l < d, j + l * n' < d * n' := fun l hl =>
+    calc j + l * n' < n' + l * n' := Nat.add_lt_add_right hj _
+      _ = (l + 1) * n' := by ring
+      _ ≤ d * n' := Nat.mul_le_mul_right _ hl
+  have hsub : (range d).image (fun l => ζ ^ (j + l * n')) ⊆
+      {x ∈ (range (d * n')).image (ζ ^ ·) | (X ^ d : F[X]).eval x = (ζ ^ d) ^ j} := by
+    intro x hx
+    obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hx
+    rw [Finset.mem_range] at hl
+    simp only [mem_filter, Finset.mem_image, Finset.mem_range, eval_pow, eval_X]
+    refine ⟨⟨j + l * n', hlt l hl, rfl⟩, ?_⟩
+    rw [← pow_mul, show (j + l * n') * d = d * j + d * n' * l by ring, pow_add, pow_mul ζ (d * n'),
+      hζ.pow_eq_one, one_pow, mul_one, pow_mul]
+  refine le_trans (le_of_eq ?_) (Finset.card_le_card hsub)
+  rw [Finset.card_image_of_injOn, Finset.card_range]
+  intro l hl l' hl' h
+  simp only [Finset.coe_range, Set.mem_Iio] at hl hl'
+  have h1 := hζ.pow_inj (hlt l hl) (hlt l' hl') h
+  have hn' : 0 < n' := lt_of_le_of_lt (Nat.zero_le j) hj
+  exact Nat.eq_of_mul_eq_mul_right hn' (Nat.add_left_cancel h1)
+
+/-- **Explicit instance on roots of unity.** Let `ζ` be a primitive `d·n'`-th root of unity, so
+`μ_{d·n'} = {ζ^i}` and `μ_{n'} = {ζ^{d i}}`. A list bound `B` for `RS[μ_{d·n'}, m·d]` at agreement
+`(m+1)·d` (that is, `e = n - k - d` errors with `n = d·n'`, `k = m·d`) for the word
+`(X^{m+1} - s X^m)(X^d)` bounds by `B` the number of `(m+1)`-subsets of `μ_{n'}` with sum `s`. -/
+theorem card_sumFibre_rootsOfUnity_le {ζ : F} {d n' m B : ℕ} (hζ : IsPrimitiveRoot ζ (d * n'))
+    (hd : 1 ≤ d) (hm : 1 ≤ m) (s : F)
+    (h : ListBoundAt ((range (d * n')).image (ζ ^ ·)) (m * d) ((m + 1) * d) B
+      (fun x => ((X ^ (m + 1) - C s * X ^ m : F[X]).comp (X ^ d)).eval x)) :
+    #{T ∈ ((range n').image ((ζ ^ d) ^ ·)).powersetCard (m + 1) | ∑ x ∈ T, x = s} ≤ B := by
+  have hQ : (X ^ d : F[X]).natDegree = d := natDegree_X_pow d
+  refine card_sumFibre_pullback_le _ _ (X ^ d) d m B s hm (by rw [hQ]; exact hd)
+    (fun y hy => le_card_pow_fibre hζ hy) ?_
+  rwa [hQ]
+
 end QuotientEnergy
 
 /-! ## Part 4: list bounds are invariants of the Moebius class of the domain -/
@@ -729,3 +771,4 @@ end S16L22
 #print axioms S16L22.forall_listBoundAt_image_add_iff
 #print axioms S16L22.forall_listBoundAt_image_inv_iff
 #print axioms S16L22.forall_listBoundAt_moebius_iff
+#print axioms S16L22.card_sumFibre_rootsOfUnity_le
