@@ -1,5 +1,16 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Sporadic finite-field three-fibre pencils vanish quickly.**
+[A finite-field census at n = 32](half-three-fiber-sporadic-census.md) maps the one object the
+P1 rate-1/2 MCA first count depends on: a degree-`n/4-1` three-full-fibre pencil on `μ_n`, which
+is impossible over `C` for odd part above `3`. At `n = 32` (fibre size `7`, odd part `7`) such
+pencils exist as genuine finite-field accidents only at the small primes `97, 193, 257`; they are
+gone by `4,001` and stay absent through `≈2^31` (exhaustive over all `52,819` dihedral
+representatives). No four-full-fibre pencil occurs at any admitting prime, so `M_31 = n-4` is not
+realised. This is `[C]` and `[H]` evidence that the first count `268,435,457` is safe, not a
+proof; the kernel-checked interval is unchanged. The census also corrects a completeness bug in
+the shared `cbsearch`/`reps` tooling: over `F_p` only the dihedral group (rotations and inversion)
+preserves the pencil property, so the former full-affine orbit reduction gives false negatives.
 
 **2026-12-17 · Target D05 (the coset dichotomy for the subspace-design minor on
 mu_n) is refuted.** [D05-coset-dichotomy-refuted](d05-coset-dichotomy-refuted.md)
