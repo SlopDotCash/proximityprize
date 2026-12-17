@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate list safety through 351,443,841 errors.**
+[An exact partition of 268 equation triples](combined-722298.md) raises
+the written lower bound on first list failure by **51,017**, to
+**351,443,842**. It applies at length $2^{30}$ on arbitrary injective
+grids over primes at least the BLS scalar prime, for every positive
+finite width. The tight weight-eleven comparison has positive integer
+surplus even though its normalized floor is zero. Lean verifies the
+limiting arithmetic and a case split. The residual and proper-section
+geometry are written. This result is for joint lists.
+
 **2026-12-17 · An archimedean necessary condition for grid fibres over C (lane 08).**
 [The circle walk](fewhead-circle-walk.md): after the reality lemma, every Galois conjugate of a
 three-fibre map on `mu_n` is a real map from the unit circle to `RP^1`. Reading the grid labels in
