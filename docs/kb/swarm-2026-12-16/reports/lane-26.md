@@ -81,8 +81,8 @@ field class. **A bracket for an extension field is not a bracket for the prime f
 | `ArkLib/Research/ProximityGap/Frontier/_S16L26ReshapedJetCover.lean` | `recover_any`, `profileBB`, BabyBear⁸, `M31^8` | `b1e82bc109` |
 | `ArkLib/Research/ProximityGap/Frontier/_S16L26ExtensionFieldLists.lean` | task 4, Goldilocks⁴ lists | `b1e82bc109` |
 | `ArkLib/Research/ProximityGap/Frontier/_S16L26UpwardRebudget.lean` | `Recovers` packaging, counts `2^127` and Goldilocks⁴ | see branch head |
-| `scripts/probes/s16_l26_rebudget_profiles.py` + `_out_` | fixed-shape re-budget search (both directions), replays `profile8` | `a9d50a0cce`, head |
-| `scripts/probes/s16_l26_reshape_profiles.py` + `_out_` | reshape descent, `--finalize` emits `profileBB` | `b1e82bc109`, head |
+| `scripts/probes/s16_l26_rebudget_profiles.py` + `_out_` | fixed-shape re-budget search (both directions), replays `profile8` | `a9d50a0cce`, `8b20967c99` |
+| `scripts/probes/s16_l26_reshape_profiles.py` + `_out_` | reshape descent, `--finalize` emits `profileBB` | `b1e82bc109`, `8b20967c99` |
 
 `#print axioms` for every theorem in the four files: `[propext, Classical.choice, Quot.sound]`
 or a subset. Primality: Goldilocks, `3·2^30+1`, BabyBear by Lucas certificates (binary powers
