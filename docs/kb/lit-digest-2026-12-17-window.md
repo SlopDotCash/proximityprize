@@ -97,7 +97,7 @@ sit beyond Johnson). **RESOLVED 2026-12-17 by a body read** (Wayback PDF; see `g
 
 ## 4. Unrefereed above-Johnson FRI claims (Chai–Fan) — connect to the transfer wall
 
-### ePrint 2026/858 — "FRI Soundness Above the Johnson Bound via Threshold Halving" (Chai, Fan) [abstract]
+### ePrint 2026/858 — "FRI Soundness Above the Johnson Bound via Threshold Halving" (Chai, Fan) [P/C body read 2026-12-17: chai-fan-858-861-body-read-2026-12-17.md]
 Claims the first unconditional above-Johnson soundness for FRI/STIR/WHIR: for `RS[F,L,k]`,
 `k = 2^m`, `L` with a fixed-point-free involution, every `δ ∈ (δ_J, 1-ρ)`:
 `ε_FRI ≤ nR/|F| + (1-δ/2)^q`. Mechanism: Rothblum–Vadhan–Wigderson threshold halving — after one
@@ -115,7 +115,7 @@ The `p`-dependent list phase-diagram `M ≤ ⌊(2D-1)/c⌋` is the same linear-i
 campaign conjectures (Conjecture S); if the `c ≥ 3` conjecture were proved it would bear on the
 list lower ends, but it is stated as a conjecture.
 
-### ePrint 2026/861 — "Action–Orbit FRI Soundness Above the Johnson Radius: … `O(1)/|F|` on Plain RS" (Chai, Fan) [abstract]
+### ePrint 2026/861 — "Action–Orbit FRI Soundness Above the Johnson Radius: … `O(1)/|F|` on Plain RS" (Chai, Fan) [P/C body read 2026-12-17: chai-fan-858-861-body-read-2026-12-17.md]
 Claims a rigorous `O(1)/|F|` FRI commit-phase soundness bound for **plain RS above Johnson** on
 the cyclic domain, via an "action–orbit symmetry" (five-line proof, no CA, no character sums, no
 list decoding). **Unconditional only for sparse adversary inputs**; for general inputs it reduces
@@ -201,5 +201,4 @@ mechanism (quadratic, not dyadic-cyclotomic), consistent with its being conditio
 1. 2026/3053 body: the `L < 2748` "any evaluation domain" list bound at `n=2^16` rate 1/4 and
    whether it is characteristic-independent and scales to `2^30`.
 2. ~~2026/2048 body~~ **DONE 2026-12-17** (gabizon-2048-body-read-2026-12-17.md): α*(ρ) reach gives radii below every blsListFloor; moves no list endpoint.
-3. 2026/861 body: compare Q1 (`Norm_{K_d/ℚ}(F_d(α)) ≠ 0`, `D = 83,860,066,393,667`) against the
-   in-tree norm descent and transfer-wall verdict; is it the same open problem?
+3. ~~2026/861 body~~ **DONE 2026-12-17** (chai-fan-858-861-body-read-2026-12-17.md): Q1 lives on the Hilbert class field of the imaginary-quadratic `ℚ[√−D]` (`D=83,860,066,393,667` prime, `h=1,709,193`), a **different** field from the campaign's 2-power cyclotomic `ℤ[ζ_{2^30}]`; not the same problem, no shortcut either way. 858 body also read: threshold-halving is a 2×-query recalibration, not an MCA bound.

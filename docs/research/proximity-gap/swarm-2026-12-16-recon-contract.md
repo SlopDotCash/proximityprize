@@ -174,3 +174,13 @@ Digest: [hdx-six-triage-2026-12-17.md](../../kb/hdx-six-triage-2026-12-17.md) [a
 - 2612.00841 Fifth-power lower bounds for products of bounded-degree polynomials over F_p — Boolean-predicate lower bound; same lower-bound *genre* as the cubic/quartic benefit bound (lanes 07/08) but different objects; nothing transfers directly.
 
 Deliverable (1) is now complete: the six were the only unread items.
+
+
+## Round 2 (2026-12-17): Chai–Fan 2026/858 + 2026/861 bodies read
+
+Both fetched via Wayback (same non-Cloudflare route as 2048). Digest: [chai-fan-858-861-body-read-2026-12-17.md](../../kb/chai-fan-858-861-body-read-2026-12-17.md) [P/C]. Body read confirms and sharpens the abstract-level entries:
+
+- **861**: Theorem 2.1 (action–orbit) is a correct elementary orbit-closure symmetry for two-monomial/affine pencils on a cyclic subgroup; all content is in bounding the number of bad orbits `m = K_ρ`. Only **Layer 1 (3-position-sparse inputs) is unconditional**; the full `O(1)/|F|` deployment claim rests on **Q1** (Conjecture 4.12, `R_d≢0`; settled over `ℚ` only at `d∈{4,8}`, open `d≥16`, aux `(∗)_d` conjectural `d≥16`) and **Q2** (Conjecture 7.1, sparse-worst dominance; exact at `(32,8)`, 0 counterexamples). Transfer-wall: Q1 is on the imaginary-quadratic class field of `ℚ[√−D]` (`D` prime 47-bit, `h=1,709,193`), **distinct** from the campaign's 2-power cyclotomic `ℤ[ζ_{2^30}]` — no shortcut either direction.
+- **858**: threshold-halving = query recalibration (≈2×) into unique decoding after one round; sidesteps MCA rather than bounding it. List results are average-case `E[M]=C(n,w)/p^c`; the deployment regime `c≥3` is Conjecture 41. Moves no worst-case endpoint.
+
+Next-step item #3 of the window digest closed.
