@@ -46,6 +46,19 @@ field, at every positive width. The written proof uses exact rank increments
 and 268 terminal cases. Lean verifies local estimates and the tabulated
 arithmetic. The full geometric argument remains written.
 
+**2026-12-17 · An independent list count and two field-specific ceilings.**
+[Using the actual grade in the source count](graded-source-half.md)
+gives **351,463,824** safe errors, 28,000 below the retained-coefficient
+bound. The audit covers all 268 triples. Lean checks
+all 1,702 contact costs and the resulting sum at weight eleven and
+degree 25, given the rank inputs. The geometric proof remains written.
+
+[Two derivative exclusions](mca-derivative-fields.md) give half-rate
+MCA failure by **520,092,586** and **520,091,249** for two individual
+primes. Lean verifies the packing of the shifts from the two sets of
+labels. The construction uses the recorded lattice searches and census.
+The uniform MCA ceiling remains 520,093,677.
+
 **2026-12-17 · Total intersection dimension along a finite orbit.**
 [Invariant subspaces](pp26-torus.md) give a sharp algebraic proof
 of the dyadic ratio count, including intersection multiplicities.

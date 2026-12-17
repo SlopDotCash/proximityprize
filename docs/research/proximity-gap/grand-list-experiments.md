@@ -214,6 +214,12 @@ adds **358** safe errors over the switching bound to reach **351,460,234**. The
 retains the positive margins in the two exceptional comparisons given
 the local and global budgets. The geometric reduction remains written.
 
+[Using the grade of each retained partition](graded-source-half.md)
+gives **351,463,824** safe errors. This adds **1,157** over the
+high-contact comparison. Lean checks the 46 marked prices at weight
+eleven and degree 25 for the supplied ranks. All 268 terminal cases
+are covered by the written proof and finite calculation.
+
 An independent [common contact histogram](contact-histogram.md)
 verifies 351,447,602 safe errors across the same 268 cases, giving a
 separate comparison on the limiting grade. These schedules are

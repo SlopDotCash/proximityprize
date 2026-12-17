@@ -12,17 +12,17 @@
 <rect x="599.00" y="66" width="19.00" height="19" fill="#dce4ed"/>
 <text x="627" y="82" font-size="18" >Open after written bounds</text>
 <text x="32" y="134" font-size="22" font-weight="bold">MCA</text>
-<text x="968" y="134" font-size="19" text-anchor="end">694,274,046 unresolved tests</text>
-<rect x="32.00" y="147" width="196.15" height="46" fill="#006861"/>
-<rect x="228.15" y="147" width="46.73" height="46" fill="#4e83c7"/>
-<rect x="274.87" y="147" width="693.13" height="46" fill="#dce4ed"/>
-<text x="48" y="178" font-size="21" font-weight="bold" fill="white">20.96%</text>
-<text x="951" y="178" font-size="21" font-weight="bold" text-anchor="end">74.05% open</text>
+<text x="968" y="134" font-size="19" text-anchor="end">693,816,726 unresolved tests</text>
+<rect x="32.00" y="147" width="215.06" height="46" fill="#006861"/>
+<rect x="247.06" y="147" width="28.27" height="46" fill="#4e83c7"/>
+<rect x="275.33" y="147" width="692.67" height="46" fill="#dce4ed"/>
+<text x="48" y="178" font-size="21" font-weight="bold" fill="white">22.98%</text>
+<text x="951" y="178" font-size="21" font-weight="bold" text-anchor="end">74.00% open</text>
 <text x="32" y="240" font-size="22" font-weight="bold">List decoding</text>
-<text x="968" y="240" font-size="19" text-anchor="end">669,046,542 unresolved tests</text>
+<text x="968" y="240" font-size="19" text-anchor="end">669,014,594 unresolved tests</text>
 <rect x="32.00" y="253" width="247.19" height="46" fill="#006861"/>
-<rect x="279.19" y="253" width="20.87" height="46" fill="#4e83c7"/>
-<rect x="300.06" y="253" width="667.94" height="46" fill="#dce4ed"/>
+<rect x="279.19" y="253" width="20.90" height="46" fill="#4e83c7"/>
+<rect x="300.09" y="253" width="667.91" height="46" fill="#dce4ed"/>
 <text x="48" y="284" font-size="21" font-weight="bold" fill="white">26.41%</text>
 <text x="951" y="284" font-size="21" font-weight="bold" text-anchor="end">71.36% open</text>
 <text x="32" y="337" font-size="18" >Four rates combined, weighted by the width from the Johnson radius to capacity.</text>

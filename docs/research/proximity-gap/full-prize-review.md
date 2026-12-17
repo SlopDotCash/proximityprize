@@ -444,6 +444,11 @@ At quarter rate the [one-site interval](quarter-interval.md) extends
 the ceiling **792,723,456** up to a strict cutoff near
 $1.08116\cdot2^{255}$. These are written bounds with integer verifiers.
 
+At $65497\cdot2^{240}+1$ and $118897\cdot2^{238}+1$ the
+[transferred derivative exclusions](mca-derivative-fields.md)
+give **520,092,586** and **520,091,249** respectively, with no
+exceptional-prime proviso. These are written, field-specific results.
+
 At the half-rate BLS ceiling of 520,091,245 errors,
 [one family of marked agreements](mca-characteristic.md)
 already forces both rows to be global codewords in any different
