@@ -1079,6 +1079,8 @@ import ArkLib.Research.ProximityGap.Frontier.McaMovingPrimary
 import ArkLib.Research.ProximityGap.Frontier.McaPacketProjection
 import ArkLib.Research.ProximityGap.Frontier.McaPairedRemoval
 import ArkLib.Research.ProximityGap.Frontier.McaPairedRemovalPrice
+import ArkLib.Research.ProximityGap.Frontier.McaPartialBudget
+import ArkLib.Research.ProximityGap.Frontier.McaPartialRestoration
 import ArkLib.Research.ProximityGap.Frontier.McaPoleAdjacency
 import ArkLib.Research.ProximityGap.Frontier.McaPoleAdjacencyPatterns
 import ArkLib.Research.ProximityGap.Frontier.McaPoleExchange
@@ -1709,6 +1711,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterFiltrationExtension
 import ArkLib.Research.ProximityGap.Frontier.QuarterFourHeadCrossRatioBarrier
 import ArkLib.Research.ProximityGap.Frontier.QuarterFourHeadWronskianPullbacks
 import ArkLib.Research.ProximityGap.Frontier.QuarterFourthWord
+import ArkLib.Research.ProximityGap.Frontier.QuarterHighTail
 import ArkLib.Research.ProximityGap.Frontier.QuarterIntervalWronskianPullbacks
 import ArkLib.Research.ProximityGap.Frontier.QuarterJointTwoExtension
 import ArkLib.Research.ProximityGap.Frontier.QuarterLabelInterval

@@ -46,6 +46,26 @@ operational rank search. Two exact calculations recover 29 labels for
 the sixteen-site cubic example. Both methods still have exponential
 cost at the production parameters.
 
+**2026-12-17 · Half-rate MCA safety through 344,856,824 errors.**
+The [partial restoration proof](mca-partial-restoration.md) saves
+75,000 more errors on every injective grid at length $2^{30}$, every
+positive width and prime at least the BLS scalar prime.
+[Lean](../../../ArkLib/Research/ProximityGap/Frontier/McaPartialRestoration.lean)
+proves the local product inequality at marked messages. The
+[verifier](../../../scripts/probes/probe_mca_partial_restoration.py)
+checks 20 auxiliary dimension tests, 41,820 local comparisons and
+2,279 allocations. The new global bound is written.
+
+**2026-12-17 · Quarter-rate MCA safety through 588,168,622 errors.**
+[Keeping high-order contacts](quarter-high-tail.md) adds **20,000**
+safe errors at length $2^{30}$ on every injective grid, at every
+positive width and prime at least the BLS scalar prime. The
+[replay](../../../scripts/probes/probe_quarter_high_tail.py) checks
+565 noncritical signed orders and 64,360 terminal triples. The
+[Lean proofs](../../../ArkLib/Research/ProximityGap/Frontier/QuarterHighTail.lean)
+cover the numerical implications and graph charge. The geometric
+argument remains written.
+
 **2026-12-17 · Lean proves 531,864,000 safe quarter-rate MCA errors on the second prime.**
 [Conditioning on up to nine heads](received-line-nine-head-quarter.md)
 adds **23,708** safe errors at every positive width. The worst charge is

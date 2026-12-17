@@ -60,6 +60,7 @@ import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.HiddenDerivative.RootFind
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.Interleaved.ReducedRate
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.ListDecoding.AgreementRecovery.ComponentScan
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.ListDecoding.HigherOrderProducer.BalancedClasses
+import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.AffineCombiner.Probability
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.Curve
 import ArkLib.Extensions.Data.CodingTheory.ReedSolomon.MutualCorrelatedAgreement.Johnson.CurveProbability
