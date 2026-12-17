@@ -273,9 +273,10 @@ def witnesses(p):
     print("  (ii) error with cancellation scalars 2,3,5,7 on E={0,1,2,3}: stacked nullity", stacked_nullity(a, b, t, r, p),
           " dim G", dimG(e0, e1, E, al, 2 * t - r, p), " bad scalars at e=3:", labels_affine(a, b, e, al, r, p))
     # (iii) Moebius direction map: rank failure
-    e1 = [(al[i] + 3) % p for i in E]; e0 = [(-(al[i] + 1)) % p for i in E]
+    w = [1, 2, 5, 11]                  # column multipliers that are not the values of a constant
+    e1 = [(al[i] + 3) * w[x] % p for x, i in enumerate(E)]; e0 = [(-(al[i] + 1)) * w[x] % p for x, i in enumerate(E)]
     a, b = synd_of_error(e0, e1, E, al, v, r, p)
-    print("  (iii) column directions (-(x+1) : x+3), i.e. cancellation scalars (x+1)/(x+3), on E={0,1,2,3}: stacked nullity", stacked_nullity(a, b, t, r, p),
+    print("  (iii) column directions (-(x+1) : x+3) with multipliers 1,2,5,11, i.e. cancellation scalars (x+1)/(x+3), on E={0,1,2,3}: stacked nullity", stacked_nullity(a, b, t, r, p),
           " dim G", dimG(e0, e1, E, al, 2 * t - r, p), " bad scalars at e=3:", labels_affine(a, b, e, al, r, p))
     # (iv) two disjoint heads: u = (c0,c1) on E, (c0',c1') on the complement
     m = [[random.randrange(p) for _ in range(k)] for _ in range(4)]
