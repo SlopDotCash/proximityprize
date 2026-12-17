@@ -15,7 +15,7 @@ the finite inequalities. The geometric steps remain written.
 
 For the joint caps marking **722,292,558** see §6. The elementary
 Sidon property and the two- and three-member obstruction in §5 apply
-at both markings. The exact comparisons are in [replay.txt](replay.txt).
+at both markings. The verifier prints the comparisons for both thresholds.
 
 ## Results
 
@@ -432,8 +432,8 @@ below $1/2$.
 
 Both score fractions exceed $722350000/n$. Take independent products
 of any finite number of these abstract classes. Two classes intersect
-in shift matches with probability the square of their shift-match
-frequency, strictly less than $1/2$. All probabilities are rational
+in shift matches with probability the product of their two shift-match
+frequencies, strictly less than $1/2$. All probabilities are rational
 and can be realized on a finite multiset of abstract fibres. Hence
 no bound on the number of size-two or size-three classes follows
 from just these scale-independent linear statistics and pairwise
@@ -469,8 +469,8 @@ The outside counts in result 2 become **765, 21, 12, 9**. For
 $m\ge32768$ the total message bound becomes $B(32N)+45$.
 
 For §3 replace $(20,27,5)$ by $(22,30,5)$ for size eight. The caps
-become $490N$ and $172N$, respectively. The size-four first-order
-calculation is unchanged. For §4 use $(530,375,715)$ at all dyadic
+become $490N$ and $172N$, respectively. The size-four first-order parameters
+and cap are unchanged, with $T=741686584$ replacing $741916352$. For §4 use $(530,375,715)$ at all dyadic
 lengths from $16$ to $2^{20}$ inclusive. The source sums and rank are
 $20357259904,8822304294984,2846264584577$. The formula for $B(N)$
 with these parameters bounds the exceptional class at $m=1024$ by

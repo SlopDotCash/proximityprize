@@ -47,6 +47,13 @@ reductions, constructions and verification tools. The solution estimate
 reflects the difficulty of the remaining mathematics. Neither estimate predicts
 time to completion.
 
+Since the [14 December snapshot](https://github.com/SlopDotCash/proximityprize/tree/ba61d48da9204a869ffad3d4d20d8e8d58d082c0),
+the four Lean intervals have narrowed by **7,553,385** error counts for
+MCA and **10,695,754** for lists. The corresponding written intervals
+have narrowed by **557,308** and **58,735**. The Lean gains largely bring
+previously written results into the formal proofs. These counts include
+all contributors and overlap, so they should not be added together.
+
 ### Bounds by rate and comparison with prior work
 
 The benchmark uses $n=2^{30}$ sites, tolerance $2^{-128}$, every positive
@@ -140,8 +147,8 @@ since the start of the comparison, using its own pinned revision.
    to its exceptional primes at 3,777 shifts would lower the uniform
    ceiling by **1,090** errors. The [131-root construction](docs/research/proximity-gap/mca-pole-obstruction.md)
    already attains its limit under the stated restrictions. At the BLS
-   prime, beating the list example
-   at 524,287,870 errors requires going beyond the
+   prime, beating the list example at 524,287,870 errors requires
+   going beyond the
    [three locator models studied so far](docs/research/proximity-gap/arbitrary-pole-centres.md).
 
 ### Paley graph conjecture

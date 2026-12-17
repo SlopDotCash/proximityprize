@@ -6,7 +6,7 @@ This is a limitation of a specific set of inequalities. The example below has sy
 
 Use additive exponent coordinates on a cyclic group of order $m=p-1$. A generator is a unit $g$ modulo $m$. A short stride $k$ along the arc of $g$ gives the pair $(g,kg)$ in this notation. For $k\le D$ coprime to $m$, these pairs have density $D m^{-1+o(1)}$ among independent generator pairs when $D$ is polynomial. Applying only the unrestricted total bound $\sum_{g,h}S(g,h)\ll m^{2+o(1)}H^2$ from the [two-direction proof](paley-two-directions.md) to these pairs can cost $m^{1+o(1)}/D$ in the mean. Two strides $a,b\le D$ still give at most $mD^2$ pairs, even before handling repeats.
 
-For an arc of length $N$ the short box must have $HD\lesssim N$ to expand it by a bounded factor. In the two-stride test the available comparison at a large row norm on $M$ rows would then need $MN D^2\gg m^{1+o(1)}H^2$. Near $MN=m^{1/4}$ even $MN^3\le m^{3/4}$. One could hope that the geometry of common pivots or an improved count of shifts repairs this. The following simultaneous example rules out such a repair using just the stated moment estimates.
+For an arc of length $N$ we restrict to the sufficient short-stride regime $HD\lesssim N$, where the box expands the arc by a bounded factor. In the two-stride test the available comparison at a large row norm on $M$ rows would then need $MN D^2\gg m^{1+o(1)}H^2$. Near $MN=m^{1/4}$ even $MN^3\le m^{3/4}$. One could hope that the geometry of common pivots or an improved count of shifts repairs this. The following simultaneous example rules out such a repair using just the stated moment estimates.
 
 ## Model theorem
 
@@ -18,7 +18,7 @@ symmetric in $x,y$, zero exactly when $x=z$ or $y=z$, otherwise valued in $\{-1,
 $$
  F_{x,y}(tg)=1\quad (x,y\in B_g,\ 0\le t<N).                     \tag{1}
 $$
-Nevertheless, simultaneously for $1\le H\le H_0$ with $H^r\ge m^2$ and $0\le d<H$, define
+Nevertheless, simultaneously for $1\le H\le H_0$ with $H^r\ge m^{3/2}$ and $0\le d<H$, define
 $$
  K_{u,d}(x,y)=H^{-1}\sum_{i=0}^{H-1} F_{x,y}((i-d)u).
 $$
@@ -56,7 +56,7 @@ For the unforced random part of each off-diagonal query with $L=\mathrm{ord}(u)$
 $$
  O\big(\sqrt{\log m/\min(H,L)}\big)
 $$
-everywhere. The optional three reserved edges change this by $O(1/\min(H,L))$. Thus for $L\ge H$ the contribution of this part to the first sum of (2) is at most $O_r(m^3(\log m)^r H^{-r})$, and to the second at most $O_r(m(\log m)^r H^{-r})$. Both suffice. For the third sum, large orders cost $O_r(m^2(\log m)^r H^{-r})$. The orders $L<H$ cost at most $O_r(m(\log m)^r\sum_{L<H} L^{1-r})=O_r(mH)$, since at most $L$ elements have order $L$ and $H^r\ge m^2$.
+everywhere. The optional three reserved edges change this by $O(1/\min(H,L))$. Thus for $L\ge H$ the contribution of this part to the first sum of (2) is at most $O_r(m^3(\log m)^r H^{-r})$, and to the second at most $O_r(m(\log m)^r H^{-r})$. Both suffice since $H^r\ge m^{3/2}$ and, for fixed $r$, $H$ absorbs $(\log m)^r$. For the third sum, large orders cost $O_r(m^2(\log m)^r H^{-r})$. The orders $L<H$ cost at most $O_r(m(\log m)^r\sum_{L<H} L^{1-r})=O_r(mH)$, since at most $L$ elements have order $L$ and $H^r\ge m^{3/2}$.
 
 For the first sum the forced contribution on one query is bounded by a constant depending on $r$ times the sum of its single-plant contributions to the power $2r$, by the at-most-24 property. Fix one plant and an ordered pair of rows within it. By distinctness of ordered differences this pair is the only source of its difference in that plant. The forced entries for this pair occupy a segment of $N$ translates. As $u$ of order at least $H$ and the query starting position on this difference vary, let $l$ count the hits of the segment in a query. Single hits cost at most $mNH/H^{2r}$ in total by counting positions. For $l\ge2$ use $(l/H)^{2r}\le2l(l-1)/H^2$. For each pair of distinct query indices and two distinct segment positions the equation
 $$

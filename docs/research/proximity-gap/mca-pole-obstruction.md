@@ -4,7 +4,7 @@ At $p=65497\cdot2^{240}+1$ the largest gain of the **131-root external-evaluatio
 
 ## The transfer being bounded
 
-Write $m=2^{22}$, $Y=X^m$, $n=256m$, and $k=128m$. Normalize the coset to a subgroup. Use all size-131 masks with one quarter target vector and one phase as in [the exact slot count](mca-quarter-slots.md). Put $D(Y)=Y(Y-1)$ and $f_T=(R-L_T)/D$, with $R$ a fixed reference locator in that family. A fixed monic $H$ has $m-1$ distinct roots above $Y=1$. Fix $z$ outside the order-256 quotient, **allowing zero**. Count distinct labels $-f_T(z)$ with approximant
+Write $m=2^{22}$, $Y=X^m$, $n=256m$, and $k=128m$. Normalize the coset to a subgroup. Use all size-131 masks with one quarter target vector and one phase as in [the exact slot count](mca-quarter-slots.md). Put $D(Y)=Y(Y-1)$ and $f_T=(R-L_T)/D$, with $R$ a fixed reference locator in that family. A fixed monic $H$ of degree $m-1$ has $m-1$ distinct roots above $Y=1$. Fix $z$ outside the order-256 quotient, **allowing zero**. Count distinct labels $-f_T(z)$ with approximant
 $$
 H(X)\frac{f_T(X^m)-f_T(z)}{X^m-z}.
 $$
@@ -23,9 +23,9 @@ $$
 \prod_{j=1}^{63}c_j^{d_j-d'_j}\in\mu_{256},
 \qquad d_j=x_j-x_{128-j}.
 $$
-The odd differences are zero by sibling path equality. The remaining 31 exponents have squared length at most $31\cdot16=496$. The cited certificate for the logs of these even-index units modulo $\mu_{256}$ forces equal patterns. A generator change permutes the 31 indices up to signs and reciprocals. Within the same pattern and phase opposite sign choices yield negatives of a nonzero field value, by the cyclotomic identity in the slot count. Thus each $f_T(-1)$ fixes one slot. This also rules out a nontrivial cyclic identity valid in every sponsor field.
+The odd differences are zero by sibling path equality. The remaining 31 exponents have squared length at most $31\cdot16=496$. The cited certificate for the logs of these even-index units modulo $\mu_{256}$ forces equal patterns. A generator change permutes the 31 indices up to signs and reciprocals. Within the same pattern and phase the two signs give opposite nonzero values of $L_T(-1)$, so their affine images $f_T(-1)$ are distinct, by the cyclotomic identity in the slot count. Thus each $f_T(-1)$ fixes one slot. This also rules out a nontrivial cyclic identity valid in every sponsor field.
 
-At an opposite site with $b_x=0$, just one slot can hit. A site with $b_x\ne0$ serves at most one label **per slot**, and there are at most $2\cdot 5^{31}$ slots. Discard at most $2m\cdot5^{31}$ labels hitting any such nonconstant opposite site. For the remaining labels write $c$ for the number of constant opposite sites of their slot. The sum of $c$ over distinct slots is at most $m$.
+Choose one witnessing mask for each distinct label. At an opposite site with $b_x=0$, just one slot can hit. A site with $b_x\ne0$ serves at most one label **per slot**, and there are at most $2\cdot 5^{31}$ slots. Discard at most $2m\cdot5^{31}$ labels hitting any such nonconstant opposite site. For the remaining labels write $c$ for the number of constant opposite sites of their slot. The sum of $c$ over distinct slots is at most $m$.
 
 ## A varying last-site target still loses many orientations
 
@@ -39,7 +39,7 @@ I claim that imposing the last-site equation $f_T(1)=a_x+b_x f_T(z)$ leaves at m
 $$
 \frac{123}{128}\frac{2^s}{512}+96E. \tag{1}
 $$
-For $s\le75$ this follows by the error estimate alone. For $s\ge76$ select six disjoint blocks of four singletons as follows. Each consists of two different pairs of indices with equal integer sum. Call it active if exactly one pair is inverted and the other pair is not. Exchanging which pair is inverted preserves both phase and sign.
+For $s\le75$ this follows by the error estimate alone. For $s\ge76$ select six disjoint blocks of four singletons as follows. Each consists of two different pairs of indices with equal integer sum. Call it active if one pair is entirely inverted and the other entirely uninverted. Exchanging which pair is inverted preserves both phase and sign.
 
 For a block let $P$ be the common product of the two pairs of positive field roots and let $A,B$ be their sums. We have $A\ne B$ by unique factorization and $P\ne1$ since the index sum is between 3 and 253. Write $D_A=1-A+P$ and similarly for $B$. Comparing inversion of the first pair with inversion of the second, the changes in $L'_T/L_T$ at one and zero are
 $$

@@ -38,7 +38,20 @@ $$
  \sum_{x\ne y} M_d(x,y)\ll_r p^{1/2+o(1)}H,\qquad
  \max_{x\ne y} M_d(x,y)\ll_r p^{-1/2+o(1)}H.                   \tag{2}
 $$
-For the first, moving both rows by $u^d$ changes the short sum only by a common sign. Apply the cited Gram theorem with $d=0$, restrict the nonnegative moment to generators, and divide by $\varphi(m)=p^{1-o(1)}$. Its $p^3H^{-r}$ term is harmless since $H^r\gg_r p^{5/3}$.
+For clarity, the [projective argument](paley-geometric-adaptive.md#projective-form-and-nonsplit-tori)
+before specialization gives
+$$
+ \sum_{\operatorname{ord}(u)\ge H}\sum_{x\ne y\in\Omega}|K_{u,0}(x,y)|^{2r}
+ \ll_r p^{3/2}H+p^3H^{-r}
+$$
+for every fixed $r\ge2$ and $H\le\sqrt p$. The quadratic twist in
+the nonsplit case preserves the endomorphism representation. Deleting
+at most two fixed rows or a chart point from the complete row sums
+changes each squared nonexceptional sum by $O_r(\sqrt p)$ by the
+character bound. The exceptional tuples already have the trivial
+$p^3H^{-r}$ allowance.
+
+For the first bound in (2), moving both rows by $u^d$ changes the short sum only by a common sign. Apply the cited Gram theorem with $d=0$, restrict the nonnegative moment to generators, and divide by $\varphi(m)=p^{1-o(1)}$. Its $p^3H^{-r}$ term is harmless since $H^r\gg_r p^{5/3}$.
 
 For the second, sum the nonnegative moment over all $u\in T$ before dividing by $\varphi(m)$. Expand in $2r$ exponents from $[-d,H-1-d]$. Let $J$ be the set occurring an odd number of times. Tuples with $J=-J$ number $O_r(H^r)$, since $|J|$ is even, so its elements come in opposite pairs with no zero, and the remaining positions pair at equal exponents.
 
