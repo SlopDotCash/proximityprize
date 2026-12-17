@@ -123,11 +123,6 @@ import ArkLib.Extensions.Interaction.Oracle.Restoration.Replay
 import ArkLib.Extensions.Interaction.Oracle.Security.StateRestorationRandomized
 import ArkLib.Extensions.Interaction.Oracle.Security.StateRestorationRandomizedKnowledge
 import ArkLib.Extensions.Interactive.Choreo.BadEventExtraction
-import ArkLib.Extensions.Interactive.Choreo.CountdownKnowledge
-import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Codec
-import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Compiler
-import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Completeness
-import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Completeness.Replay
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.DecoderBias
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.KeyLemma
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.KeyLemma.Canonical
@@ -157,7 +152,6 @@ import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.KnowledgeSoundness.
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.KnowledgeSoundness.SimulatorReplay
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Nondegeneracy
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Programming
-import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Runner
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.SaltedVerifier
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Simulator
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Soundness
@@ -455,7 +449,6 @@ import ArkLib.Extensions.ProofSystem.Stir.Combine
 import ArkLib.Extensions.ProofSystem.Stir.MainThm
 import ArkLib.Extensions.ProofSystem.Stir.ProximityGap
 import ArkLib.Extensions.ProofSystem.Stir.Quotienting
-import ArkLib.Extensions.ProofSystem.Sumcheck.CodecField
 import ArkLib.Extensions.ProofSystem.Sumcheck.Domain
 import ArkLib.Extensions.ProofSystem.Sumcheck.Frame
 import ArkLib.Extensions.ProofSystem.Sumcheck.Impl.VerifierChecks
@@ -499,7 +492,6 @@ import ArkLib.Extensions.Security.DuplexSponge.RateOnlyCache
 import ArkLib.Extensions.Security.DuplexSponge.Trace
 import ArkLib.Extensions.Security.PermutationProgramming.PermutationTrace
 import ArkLib.Extensions.ToCompPoly.Fields.Binary.AdditiveNTT.GaoMateer
-import ArkLib.Extensions.ToCompPoly.Multilinear.Restriction
 import ArkLib.Extensions.ToCompPoly.Univariate.Basic
 import ArkLib.Extensions.ToCompPoly.Univariate.DegreeLE
 import ArkLib.Extensions.ToCompPoly.Univariate.Finite

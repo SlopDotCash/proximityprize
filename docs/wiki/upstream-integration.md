@@ -35,7 +35,7 @@ WHIR folding. The rank-2 and rank-3 MCA results already have downstream owners.
 The duplex-sponge ports from [#1687](https://github.com/Verified-zkEVM/ArkLib/pull/1687)
 through [#1692](https://github.com/Verified-zkEVM/ArkLib/pull/1692) include
 the compiler, replay, simulation, backtracking analysis and security theorems.
-The [codec](../../ArkLib/Extensions/Interactive/FiatShamir/DuplexSponge/Codec.lean)
+The [codec](../../ArkLib/Interactive/FiatShamir/DuplexSponge/Codec.lean)
 must carry a parser satisfying both round trips. Completeness fixes the salt,
 hash and permutation. The zero-knowledge estimates add local allowances
 along a path. The knowledge-soundness transfer requires the stated
@@ -205,7 +205,7 @@ kernel environment. The separate axiom sweep checks for proof admissions.
 
 ## Source ownership
 
-The December synchronization uses the [14 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/171c84cb39d1a5922e408a19459e8fb54a74de44) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
+The December synchronization uses the [14 December snapshot](https://github.com/Verified-zkEVM/ArkLib/tree/08dd9464aa25b80202f3877103676d59f24aa013) on Lean 4.36.0. The generator reproduces the canonical umbrella including its final long-file exemption. It assigns downstream modules and acceptance tests to separate Lake libraries. The new KZG implementation uses the additive formulation and the VCVio group model. The two conflict-search adaptations from November no longer modify canonical files. The remaining change generalizes the coefficient universe of `SplitFold`.
 
 The November synchronization pinned `31ff7ddf`, including the completed upstream Spartan and
 Plonk protocols, measured extraction, and updated coding-theory APIs. It retains the

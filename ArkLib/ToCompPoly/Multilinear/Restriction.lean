@@ -2,8 +2,6 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao
-
-Adapted from Verified-zkEVM/ArkLib at 0a9ead42a137d973037892f96481ef504fbbde35.
 -/
 module
 

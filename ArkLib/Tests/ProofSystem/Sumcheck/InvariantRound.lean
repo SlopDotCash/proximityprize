@@ -5,7 +5,7 @@ Authors: Quang Dao
 
 Adapted from Verified-zkEVM/ArkLib at ba319344ff1c1c2ae96aa1387e774d13c216f578.
 -/
-import ArkLib.Extensions.ProofSystem.Sumcheck.CodecField
+import ArkLib.ProofSystem.Sumcheck.CodecField
 import ArkLib.Extensions.ProofSystem.Sumcheck.InvariantRound
 import Mathlib.Algebra.Field.ZMod
 

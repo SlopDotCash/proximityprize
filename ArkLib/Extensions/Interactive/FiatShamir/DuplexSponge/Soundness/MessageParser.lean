@@ -7,7 +7,7 @@ Adapted from mmaker/arklib-public at 9390c44e0f9fc210dd938c97c7a0beebab1a09ef.
 -/
 module
 
-public import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Codec
+public import ArkLib.Interactive.FiatShamir.DuplexSponge.Codec
 
 /-!
 # Checked parsing of duplex-sponge prover messages

@@ -69,12 +69,12 @@ research umbrella. Use the shared build wrapper described in
   and verifiers are stated on them. `ArkLib/Tests/Interactive/Readable.lean` shows them in use.
   `Execution.lean` runs a verifier against an arbitrary prover and keeps rejection as a returned
   verdict. `Composition.lean` appends verifiers, provers and oracle routes. `Security/` has one
-  file per security notion. `Model.lean` defines adversary models and the classical experiment.
+  file per security notion. `Model.lean` defines adversary models and the non-adaptive experiment.
   `Completeness.lean` states completeness of a reduction or an oracle reduction, and
-  `Soundness.lean` states soundness of a verifier. `Extractor.lean` defines the extraction
-  interfaces, and `KnowledgeSoundness.lean` states knowledge soundness of a verifier with an
-  extractor. `RoundByRound/` holds the prefix draws (`Prefix.lean`), round-by-round soundness and
-  knowledge soundness, step-by-step inductive round-by-round soundness trees (`Tree.lean`,
+  `Soundness.lean` states non-adaptive soundness of a verifier. `Extractor.lean` defines the
+  extraction interfaces, and `KnowledgeSoundness.lean` states non-adaptive knowledge soundness of a
+  verifier with an extractor. `RoundByRound/` holds the prefix draws (`Prefix.lean`),
+  round-by-round soundness and knowledge soundness, step-by-step inductive round-by-round soundness trees (`Tree.lean`,
   `RBRSoundnessTree`), their knowledge counterparts (`KnowledgeTree.lean`, `RBRKnowledgeTree` and
   `RBRKnowledgeCert`), backward extraction and local bounds (`Extraction.lean`), and measured
   extraction.
@@ -86,9 +86,11 @@ research umbrella. Use the shared build wrapper described in
   proof from a measured knowledge state function.
   `StateRestoration/Completion.lean` and `StateRestoration/Honest.lean` hold the completion and
   honest-run lemmas that the Fiat–Shamir compiler and extractor use. `Adaptive.lean` defines the
-  classical adaptive prover. `Implications/RoundByRound.lean` proves that round-by-round
-  soundness implies soundness, `Implications/KnowledgeSoundness.lean` proves that round-by-round
-  knowledge soundness implies straight-line knowledge soundness, and `Composition/` holds the
+  adaptive prover and the unqualified, adaptive notions `Verifier.soundness` and
+  `Verifier.knowledgeSoundness`, with their implications to the non-adaptive ones.
+  `Implications/RoundByRound.lean` proves that round-by-round soundness implies non-adaptive
+  soundness, `Implications/KnowledgeSoundness.lean` proves that round-by-round knowledge soundness
+  implies non-adaptive straight-line knowledge soundness, and `Composition/` holds the
   composition theorems for soundness, round-by-round soundness (`RoundByRoundSoundness.lean`),
   and round-by-round knowledge soundness.
   `Security/Agreement.lean` transfers runs and every security notion between two oracle verifiers
@@ -109,6 +111,9 @@ research umbrella. Use the shared build wrapper described in
   ([legacy embedding](../design/interaction-layer/legacy-embedding.md)), including the oracle
   tree of appended specifications (`Legacy/OracleAppend.lean`) and pure challenge slots
   (`Legacy/PureSlots.lean`). Its acceptance tests live in `ArkLib/Tests/Interactive/`.
+  `FiatShamir/DuplexSponge/` compiles general protocol specifications into salted non-interactive
+  reductions. `Completeness.lean` covers fixed salt and sponge oracles. See the
+  [interaction-layer DSFS compiler](fiat-shamir.md#interaction-layer-duplex-sponge-compiler).
 - `ProofSystem/Sumcheck/` contains the interaction-layer Sumcheck, which states
   Sumcheck as one `Choreo` round per variable at CompPoly carriers, over any summand.
   `Summand.lean` presents the summand by a public statement and oracles (`Summand`, with plain
@@ -140,6 +145,8 @@ research umbrella. Use the shared build wrapper described in
   round and optional-run factorization lemmas live in `Execution.lean`.
 - `ArkLib/Data/`, `ArkLib/ToMathlib/`, and `ArkLib/ToCompPoly/` support the
   core with reusable definitions and lemmas.
+- `ArkLib/Security/DuplexSponge/` supplies the shared sponge, hash and permutation oracles
+  for the two Fiat–Shamir compilers.
 - `ArkLib/Commitments/` and `ArkLib/ProofSystem/` build on top of those foundations.
 - When changing a protocol subtree, read the local subtree plus one layer of imports toward
   `Data/` or `OracleReduction/` before making architectural edits.

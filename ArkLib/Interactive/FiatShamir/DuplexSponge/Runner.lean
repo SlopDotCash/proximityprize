@@ -2,14 +2,12 @@
 Copyright (c) 2026 ArkLib Contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Quang Dao, Chung Thai Nguyen, Yuxi Zheng, Michele Orrù, Devon Tuma
-
-Adapted from Verified-zkEVM/ArkLib at e2e5f070c8d1b91d8c2c0521a22b3799dc527228.
 -/
 module
 
-public import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Codec
+public import ArkLib.Interactive.FiatShamir.DuplexSponge.Codec
 public import ArkLib.Interactive.Security.StateRestoration.Completion
-public import ArkLib.OracleReduction.NARG.FiatShamir.DuplexSponge.Defs
+public import ArkLib.Security.DuplexSponge.Oracle
 
 /-!
 # Duplex-sponge transcript completion
@@ -51,7 +49,7 @@ def completeFromStart {StmtIn : Type} {δ : Nat} (protocol : ProtocolSpec)
     (path : Path protocol) :
     OracleComp (duplexSpongeForwardOracle StmtIn U)
       (TranscriptAt plainRoles protocol path × CanonicalDuplexSponge U) := do
-  let sponge0 ← liftM (DuplexSponge.start stmt)
+  let sponge0 ← liftM (_root_.DuplexSponge.start stmt)
   let sponge ← liftM (sponge0.absorb salt.toList)
   liftM (completeSponge protocol codec path sponge)
 

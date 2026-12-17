@@ -141,18 +141,18 @@ variable [IsDomain R] [Fintype R] [SampleableType R]
 /-- The final check adds no error to the round-by-round zero-check bound. -/
 theorem checkedFirstSumcheck_rbrSoundness :
     (Choreo.oracleVerifier (checkedFirstSumcheck R pp)).rbrSoundness (r1csLanguage R pp) Set.univ
-      ⟨Choreo.uniformDraw (zeroCheckProtocolSpec R 2 pp.ℓ_m)⟩ (zeroCheckRbrError R 2 pp.ℓ_m) := by
+      (zeroCheckRbrError R 2 pp.ℓ_m) := by
   rw [← zeroCheckLanguage_residualSummand]
   exact (residualSummand R pp).zeroCheck_rbrSoundness (residualFinalEval R pp) pp.ℓ_m
 
 /-- Soundness for the R1CS instance decoded from the supplied tables. -/
 theorem checkedFirstSumcheck_soundness :
-    (Choreo.oracleVerifier (checkedFirstSumcheck R pp)).soundness
+    (Choreo.oracleVerifier (checkedFirstSumcheck R pp)).nonAdaptiveSoundness
       (.ofStateless ⟨Choreo.uniformDraw (zeroCheckProtocolSpec R 2 pp.ℓ_m)⟩) (r1csLanguage R pp) Set.univ
       ((((pp.ℓ_m : ℝ≥0) / Fintype.card R : ℝ≥0) : ℝ≥0∞) +
         (pp.ℓ_m : ℝ≥0∞) * (((3 : ℝ≥0) / Fintype.card R : ℝ≥0) : ℝ≥0∞)) := by
   rw [← zeroCheckLanguage_residualSummand]
-  have h := (residualSummand R pp).zeroCheck_soundness (residualFinalEval R pp) pp.ℓ_m
+  have h := (residualSummand R pp).zeroCheck_nonAdaptiveSoundness (residualFinalEval R pp) pp.ℓ_m
   rwa [show ((2 + 1 : ℕ) : ℝ≥0) = 3 by norm_num] at h
 
 /-- **Soundness of Spartan's first stage with the final check for an indexed instance**, stated
@@ -165,14 +165,14 @@ statement about them, and a caller that lets the prover choose the matrix tables
 from it. -/
 theorem checkedFirstSumcheck_soundness_encodeMatrices
     (M : ∀ i, R1CS.OracleStatement R pp.toSizeR1CS i) :
-    (Choreo.oracleVerifier (checkedFirstSumcheck R pp)).soundness
+    (Choreo.oracleVerifier (checkedFirstSumcheck R pp)).nonAdaptiveSoundness
       (.ofStateless ⟨Choreo.uniformDraw (zeroCheckProtocolSpec R 2 pp.ℓ_m)⟩)
       {q | q.2.1 = encodeMatrices M → R1CS.relation R pp.toSizeR1CS q.1 M q.2.2} Set.univ
       ((((pp.ℓ_m : ℝ≥0) / Fintype.card R : ℝ≥0) : ℝ≥0∞) +
         (pp.ℓ_m : ℝ≥0∞) * (((3 : ℝ≥0) / Fintype.card R : ℝ≥0) : ℝ≥0∞)) := by
   have h := checkedFirstSumcheck_soundness R pp
-  have hs := (Interactive.OracleVerifier.soundness_iff _ _ _ _ _).mp h
-  refine (Interactive.OracleVerifier.soundness_iff _ _ _ _ _).mpr ?_
+  have hs := (Interactive.OracleVerifier.nonAdaptiveSoundness_iff _ _ _ _ _).mp h
+  refine (Interactive.OracleVerifier.nonAdaptiveSoundness_iff _ _ _ _ _).mpr ?_
   intro ProverOut q hq prover
   refine hs ProverOut q (fun hmem => hq fun hP => ?_) prover
   change R1CS.relation R pp.toSizeR1CS q.1 (decodeMatrices q.2.1) q.2.2 at hmem

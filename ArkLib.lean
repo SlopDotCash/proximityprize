@@ -876,6 +876,11 @@ public import ArkLib.Interactive.Composition.Reduction
 public import ArkLib.Interactive.Execution
 public import ArkLib.Interactive.FiatShamir.Compiler
 public import ArkLib.Interactive.FiatShamir.Completeness
+public import ArkLib.Interactive.FiatShamir.DuplexSponge.Codec
+public import ArkLib.Interactive.FiatShamir.DuplexSponge.Compiler
+public import ArkLib.Interactive.FiatShamir.DuplexSponge.Completeness
+public import ArkLib.Interactive.FiatShamir.DuplexSponge.Completeness.Replay
+public import ArkLib.Interactive.FiatShamir.DuplexSponge.Runner
 public import ArkLib.Interactive.FiatShamir.Extractor
 public import ArkLib.Interactive.FiatShamir.Grind
 public import ArkLib.Interactive.FiatShamir.KnowledgeSoundness
@@ -1072,7 +1077,6 @@ public import ArkLib.OracleReduction.NARG.FiatShamir.DuplexSponge.Optimized.Comp
 public import ArkLib.OracleReduction.NARG.FiatShamir.DuplexSponge.Optimized.Construction
 public import ArkLib.OracleReduction.NARG.FiatShamir.DuplexSponge.Permutation.CapacityBounds
 public import ArkLib.OracleReduction.NARG.FiatShamir.DuplexSponge.QueryBounds
-public import ArkLib.OracleReduction.NARG.FiatShamir.DuplexSponge.Sponge
 public import ArkLib.OracleReduction.Prelude
 public import ArkLib.OracleReduction.ProtocolSpec.Basic
 public import ArkLib.OracleReduction.ProtocolSpec.Cast
@@ -1356,6 +1360,7 @@ public import ArkLib.ProofSystem.Sumcheck.BindingOrder
 public import ArkLib.ProofSystem.Sumcheck.Checked
 public import ArkLib.ProofSystem.Sumcheck.Codec
 public import ArkLib.ProofSystem.Sumcheck.CodecEvals
+public import ArkLib.ProofSystem.Sumcheck.CodecField
 public import ArkLib.ProofSystem.Sumcheck.CodecLoop
 public import ArkLib.ProofSystem.Sumcheck.CodecRound
 public import ArkLib.ProofSystem.Sumcheck.CodecSubsetLoop
@@ -1412,6 +1417,8 @@ public import ArkLib.Relation.OracleBundle
 public import ArkLib.Relation.OracleInterface
 public import ArkLib.Relation.OracleInterface.CPolynomial
 public import ArkLib.Relation.Prelude
+public import ArkLib.Security.DuplexSponge.Oracle
+public import ArkLib.Security.DuplexSponge.Sponge
 public import ArkLib.Security.Game
 public import ArkLib.Security.PermutationProgramming.Comparison
 public import ArkLib.Security.PermutationProgramming.Conditioning
@@ -1423,6 +1430,7 @@ public import ArkLib.Security.PrivateCoins
 public import ArkLib.ToCompPoly.Multilinear.Basic
 public import ArkLib.ToCompPoly.Multilinear.Collision
 public import ArkLib.ToCompPoly.Multilinear.NestedEvaluationTree
+public import ArkLib.ToCompPoly.Multilinear.Restriction
 public import ArkLib.ToCompPoly.Multilinear.Weight
 public import ArkLib.ToCompPoly.Multivariate.Eq
 public import ArkLib.ToCompPoly.Univariate.Arithmetic

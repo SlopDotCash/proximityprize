@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: ArkLib Contributors
 -/
 import Lean.Util.CollectAxioms
-import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Completeness
+import ArkLib.Interactive.FiatShamir.DuplexSponge.Completeness
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.ZeroKnowledge
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Soundness
 import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.KnowledgeSoundness

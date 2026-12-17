@@ -8,7 +8,7 @@ Adapted from Verified-zkEVM/ArkLib at e2e5f070c8d1b91d8c2c0521a22b3799dc527228.
 module
 
 public import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Soundness.Backtrack
-public import ArkLib.Extensions.Interactive.FiatShamir.DuplexSponge.Compiler
+public import ArkLib.Interactive.FiatShamir.DuplexSponge.Compiler
 
 /-!
 # The duplex-sponge simulator of the soundness hybrids

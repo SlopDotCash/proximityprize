@@ -21,7 +21,7 @@ module
 
 public import ArkLib.ProofSystem.Sumcheck.CodecEvals
 public import ArkLib.Extensions.ProofSystem.Sumcheck.InvariantRound
-public import ArkLib.Extensions.ToCompPoly.Multilinear.Restriction
+public import ArkLib.ToCompPoly.Multilinear.Restriction
 
 /-!
 # Sum-check of a formula in the values of tables

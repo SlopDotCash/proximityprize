@@ -7,7 +7,7 @@ Adapted from Verified-zkEVM/ArkLib at 2b78fb66d00409a5a7ef384dc19b01dd38593d3b.
 -/
 module
 
-public import ArkLib.Extensions.Interactive.Choreo.CountdownKnowledge
+public import ArkLib.Interactive.Choreo.Knowledge
 public import ArkLib.Extensions.Interactive.Choreo.BadEventExtraction
 public import ArkLib.Extensions.ProofSystem.Whir.Security.Candidates
 public import ArkLib.Extensions.ProofSystem.Whir.Security.Sample

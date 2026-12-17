@@ -18,7 +18,7 @@ module
 
 public import ArkLib.ProofSystem.Sumcheck.CodecLoop
 public import ArkLib.Interactive.Choreo.CheckedSteps
-public import ArkLib.Extensions.Interactive.Choreo.CountdownKnowledge
+public import ArkLib.Interactive.Choreo.Knowledge
 
 /-!
 # Sum-check rounds with an invariant and a domain that depends on the statement

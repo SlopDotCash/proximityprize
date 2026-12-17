@@ -14,7 +14,7 @@ import Mathlib.Algebra.Field.ZMod
 
 These checks exercise `Sumcheck.TableFormula` from
 `ArkLib.Extensions.ProofSystem.Sumcheck.TableFormula`
-and the restriction helpers of `ArkLib.Extensions.ToCompPoly.Multilinear.Restriction`.
+and the restriction helpers of `ArkLib.ToCompPoly.Multilinear.Restriction`.
 
 * **Two tables over `ZMod 7`.** The tables are `[1, 2, 3, 4]` and `[2, 0, 1, 5]` on two variables,
   and the summand is their product. The weighted sum is `1 · 2 + 2 · 0 + 3 · 1 + 4 · 5 = 4`.
@@ -46,7 +46,7 @@ and the restriction helpers of `ArkLib.Extensions.ToCompPoly.Multilinear.Restric
 ## References
 
 * `ArkLib.Extensions.ProofSystem.Sumcheck.TableFormula`: the module under test.
-* `ArkLib.Extensions.ToCompPoly.Multilinear.Restriction`: the restriction helpers.
+* `ArkLib.ToCompPoly.Multilinear.Restriction`: the restriction helpers.
 -/
 
 namespace Sumcheck.TableFormulaTest

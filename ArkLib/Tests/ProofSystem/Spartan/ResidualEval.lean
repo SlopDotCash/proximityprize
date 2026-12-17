@@ -79,7 +79,7 @@ checks the input obligation of `checkedFirstSumcheck_soundness_encodeMatrices`: 
 the set of claims that satisfy the R1CS relation for `M` whenever their matrix tables are
 `encodeMatrices M`. -/
 example :
-    (Choreo.oracleVerifier (checkedFirstSumcheck F pp)).soundness
+    (Choreo.oracleVerifier (checkedFirstSumcheck F pp)).nonAdaptiveSoundness
       (.ofStateless ⟨Choreo.uniformDraw (zeroCheckProtocolSpec F 2 2)⟩)
       {q | q.2.1 = encodeMatrices M → R1CS.relation F pp.toSizeR1CS q.1 M q.2.2} Set.univ
       ((((pp.ℓ_m : ℝ≥0) / Fintype.card F : ℝ≥0) : ℝ≥0∞) +
@@ -88,7 +88,7 @@ example :
 
 /-- The direct check adds no error to the bound of 8/17 on this instance. -/
 theorem checkedFirstSumcheck_soundness_eight_div :
-    (Choreo.oracleVerifier (checkedFirstSumcheck F pp)).soundness
+    (Choreo.oracleVerifier (checkedFirstSumcheck F pp)).nonAdaptiveSoundness
       (.ofStateless ⟨Choreo.uniformDraw (zeroCheckProtocolSpec F 2 2)⟩)
       (r1csLanguage F pp) Set.univ ((8 / 17 : ℝ≥0) : ℝ≥0∞) := by
   have h := checkedFirstSumcheck_soundness F pp
