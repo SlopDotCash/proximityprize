@@ -197,10 +197,22 @@ def _warning_path_in_inventory(rest: str, source_files: set[str]) -> bool:
 
 def main() -> int:
     args = parse_args()
-    if any(not prefix for prefix in args.path_prefix) or any(
-        not substr for substr in args.exclude_substring
+    # A whitespace-padded prefix (" ArkLib/") can never match the stripped
+    # warning path, so the gate passed with real warnings in the log, and a
+    # whitespace-only exclusion (" ") matches the space in every warning
+    # line and excuses them all. Both are the blank spelling of the empty
+    # argument refused here; a prefix or exclusion with visible text and
+    # internal spaces, or spaces around a visible exclusion phrase, stays
+    # allowed. The source-inventory check already refuses padded entries
+    # the same way.
+    if any(not prefix or prefix != prefix.strip() for prefix in args.path_prefix) or any(
+        not substr.strip() for substr in args.exclude_substring
     ):
-        print("ERROR: --path-prefix and --exclude-substring must not be empty.", file=sys.stderr)
+        print(
+            "ERROR: --path-prefix must not be empty or padded with whitespace, "
+            "and --exclude-substring must not be empty or whitespace-only.",
+            file=sys.stderr,
+        )
         return 2
     log_path = Path(args.log_file)
     # Build logs can carry non-UTF-8 bytes (e.g. a warning message with a stray
