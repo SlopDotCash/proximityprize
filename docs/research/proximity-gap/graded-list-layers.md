@@ -1,5 +1,8 @@
 # Trading derivative index for degree in list interpolation
 
+The [joint-degree count](joint-column-count.md) also bounds the combined
+exponents of the second and third derivatives.
+
 The [weighted Taylor profiles](weighted-list-profiles.md) give all terms
 the same derivative-index ceiling. An equation can have a few very
 high-degree terms without giving them that entire ceiling. Lowering it

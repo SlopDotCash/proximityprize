@@ -587,6 +587,7 @@ import ArkLib.Research.ProximityGap.Frontier.EighthContactTail
 import ArkLib.Research.ProximityGap.Frontier.EighthCoreMultiplicityWindow
 import ArkLib.Research.ProximityGap.Frontier.EighthDihedralHeadDirections
 import ArkLib.Research.ProximityGap.Frontier.EighthDirectionImageFloors
+import ArkLib.Research.ProximityGap.Frontier.EighthDualContact
 import ArkLib.Research.ProximityGap.Frontier.EighthDyadicHeadDirections
 import ArkLib.Research.ProximityGap.Frontier.EighthFiveRichSafety
 import ArkLib.Research.ProximityGap.Frontier.EighthFourPlusOne
@@ -944,6 +945,8 @@ import ArkLib.Research.ProximityGap.Frontier.JohnsonQuarticDomain
 import ArkLib.Research.ProximityGap.Frontier.JohnsonQuarticMca
 import ArkLib.Research.ProximityGap.Frontier.JointBoundaryList
 import ArkLib.Research.ProximityGap.Frontier.JointCapsHalf
+import ArkLib.Research.ProximityGap.Frontier.JointColumnsHalf
+import ArkLib.Research.ProximityGap.Frontier.JointColumnsQuarter
 import ArkLib.Research.ProximityGap.Frontier.JointContactBudget
 import ArkLib.Research.ProximityGap.Frontier.JointHeightBudget
 import ArkLib.Research.ProximityGap.Frontier.JointHitOrders
@@ -1799,6 +1802,7 @@ import ArkLib.Research.ProximityGap.Frontier.QuarterSuccessorSplitCriterion
 import ArkLib.Research.ProximityGap.Frontier.QuarterSuccessorSplitPencil
 import ArkLib.Research.ProximityGap.Frontier.QuarterSuccessorThreeHeads
 import ArkLib.Research.ProximityGap.Frontier.QuarterSupportPackingBarrier
+import ArkLib.Research.ProximityGap.Frontier.QuarterSylvesterOrders
 import ArkLib.Research.ProximityGap.Frontier.QuarterToricPencilExclusion
 import ArkLib.Research.ProximityGap.Frontier.QuarterTransverseKeys
 import ArkLib.Research.ProximityGap.Frontier.QuarterTransverseSurfaces
@@ -2414,6 +2418,7 @@ import ArkLib.Research.ProximityGap.Frontier.ThirdGradedSlots
 import ArkLib.Research.ProximityGap.Frontier.ThirdHeadComplement
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointKernelBlock
 import ArkLib.Research.ProximityGap.Frontier.ThirdJointKernelRank
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointSourceCount
 import ArkLib.Research.ProximityGap.Frontier.ThirdMcaStageBarrier
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderAllWidthLists
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderCappedLists
