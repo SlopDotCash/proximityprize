@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Ten more exact budgets on 32 sites.**
+[Charging line pencils by their pair partitions](affine-flat-pair-prices.md)
+bounds the number of five-hit bad labels by **662** at dimension two
+in characteristic different from three. For budgets **662–671** on
+every smooth 32-site coset and every positive width, MCA first fails
+at 28 errors and lists at 31. The proof uses a written configuration
+argument, an 82,347-profile replay and Lean for the final integer steps.
+
 **2026-12-17 · The cascade summation is sharp for integral counts.**
 The [source review and sharpness proof](surveys/2026-12-17-source-transfers.md)
 tracks twenty repositories and three papers. Lean proves the exact
