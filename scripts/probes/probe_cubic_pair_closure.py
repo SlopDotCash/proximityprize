@@ -172,6 +172,7 @@ def no_four():
                     degree = sum((r >> i) & 1 for r in rows)
                     assert sum((line >> i) & 1 for line in lines) == degree-3
                 assert not balanced(rows)
+            yield rows
             completions[long, len(lines)] += 1
     print('No four-line, seven-use stars by excess', stars_by_excess)
     print('15-row completions by long rows and three-site lines', completions)
@@ -201,6 +202,7 @@ def one_four():
                     if not lengths:
                         assert not balanced(rows)
                     hits = sum((r & b).bit_count() for r in rows)-20
+                    yield rows
                     counts[lengths, hits] += 1
     print('One four-line, matchings and completions by long lengths and B hits', counts)
     assert counts == {'seeds': 315, ((), 8): 588, ((7, 7), 10): 72}
@@ -220,10 +222,159 @@ def two_four():
         count = 0
         for rows in extend(first+second, choices, 5):
             assert all(r.bit_count() == 6 for r in rows)
+            yield rows
             count += 1
         counts.append(count)
     print('Two four-lines, completions by the three pairings', counts)
     assert counts == [0, 21, 0]
+
+
+def three_four():
+    # A = 0..3, B = 4..7, C = 8..11; free sites 12,13.
+    A, B, C = [tuple(range(4*j, 4*j+4)) for j in range(3)]
+
+    def matches(left, right):
+        for perm in permutations(right):
+            yield tuple(zip(left, perm))+((12, 13),)
+            for j in range(4):
+                for u in (12, 13):
+                    yield tuple((l, r) for i, (l, r) in enumerate(zip(left, perm))
+                                if i != j)+((left[j], u), (perm[j], 25-u))
+
+    def group(block, matching):
+        mask = sum(1 << i for i in block)
+        return [mask+(1 << i)+(1 << j) for i, j in matching]
+
+    # Normalize A's fresh pairing by naming B,C and the two free sites.
+    # In B's fresh pairing name A by the ascending order of its partners.
+    first = [tuple(zip(B, C))+((12, 13),),
+             tuple(zip(B[:3], C[:3]))+((B[3], 12), (C[3], 13))]
+    second = [tuple(zip(A, C))+((12, 13),)]
+    for omitted in C:
+        for u in (12, 13):
+            partners = sorted(set(C)-{omitted})+[u]
+            second.append(tuple(zip(A, partners))+((omitted, 25-u),))
+    assert len(first)*len(second)*sum(1 for _ in matches(A, B)) == 3888
+    for m in first:
+        for n in second:
+            base = group(A, m)+group(B, n)
+            for p in matches(A, B):
+                fixed = base+group(C, p)
+                if all(closed(*t) for t in combinations(fixed, 3)):
+                    yield fixed
+
+
+def isomorphic(rows, representative):
+    """Test an actual bijection of sites, comparing projected row multisets."""
+    sites = [1 << i for i in range(14)]
+    degrees = {s: sum(bool(s & r) for r in rows) for s in sites}
+    counts = Counter(degrees.values())
+    order = sorted(sites, key=lambda s: counts[degrees[s]])
+    targets = [sorted(sum(1 << j for j in range(i+1) if r & order[j]) for r in rows)
+               for i in range(14)]
+
+    def match(left, previous, i):
+        if not left:
+            return True
+        for site in left:
+            image = [p | (bool(r & site) << i) for p, r in zip(previous, representative)]
+            if sorted(image) == targets[i] and match(left-{site}, image, i+1):
+                return True
+        return False
+
+    return match(set(sites), [0]*15, 0)
+
+
+def representatives(configurations):
+    buckets = {}
+    for rows in configurations:
+        # Only use intersection sizes to filter possible matches.
+        signature = tuple(sorted(tuple(sorted((a & b).bit_count() for b in rows))
+                                 for a in rows))
+        bucket = buckets.setdefault(signature, [])
+        if not any(isomorphic(rows, rep) for rep in bucket):
+            bucket.append(rows)
+    return [rep for bucket in buckets.values() for rep in bucket]
+
+
+def neighbor_masks(rows):
+    """Possible supports using the first anchor but missing the second."""
+    lines = {a & b for a, b in combinations(rows, 2) if (a & b).bit_count() >= 3}
+    choices = [s for s in range(1 << 14) if s.bit_count() >= 7
+               and all((s & line).bit_count() < 3 for line in lines)
+               and all((s & r).bit_count() <= 5 for r in rows)]
+
+    def edge(s, t):
+        pair = s & t
+        if pair.bit_count() > 5:
+            return False
+        if pair.bit_count() < 3:
+            return True
+        for r in rows:
+            common = r & pair
+            if common.bit_count() >= 3 and not (common == pair == (r & s) == (r & t)):
+                return False
+        return True
+
+    adj = [0]*len(choices)
+    for i, s in enumerate(choices):
+        for j, t in enumerate(choices[:i]):
+            if edge(s, t):
+                adj[i] |= 1 << j
+                adj[j] |= 1 << i
+    return adj
+
+
+def has_clique(adj, size):
+    """Greedy coloring of each remaining prefix gives an integer upper bound."""
+    def visit(candidates, need):
+        if not need:
+            return True
+        if candidates.bit_count() < need:
+            return False
+        uncolored = candidates
+        order = []
+        color = 0
+        while uncolored:
+            color += 1
+            free = uncolored
+            while free:
+                v = free & -free
+                i = v.bit_length()-1
+                order.append((i, color))
+                uncolored ^= v
+                free ^= v
+                free &= ~adj[i]
+        for i, bound in reversed(order):
+            if bound < need:
+                return False
+            candidates ^= 1 << i
+            if visit(candidates & adj[i], need-1):
+                return True
+        return False
+
+    return visit((1 << len(adj))-1, size)
+
+
+def extensions():
+    for kind, generate, total, orbits in [
+            (0, no_four, 304, 9), (1, one_four, 660, 10),
+            (2, two_four, 21, 3), (3, three_four, 15, 4)]:
+        cases = list(generate())
+        assert len(cases) == total
+        reps = representatives(cases)
+        assert len(reps) == orbits
+        marked = 0
+        sizes = []
+        for rows in reps:
+            marks = [m for m in masks(14, 7) if all((m & r).bit_count() <= 3 for r in rows)]
+            assert all((a & b).bit_count() != 2 for a, b in combinations(marks, 2))
+            marked += bool(marks)
+            adj = neighbor_masks(rows)
+            sizes.append(len(adj))
+            assert not has_clique(adj, 14 if marks or all(r.bit_count() == 6 for r in rows) else 16)
+        print('Four-lines, orbits, markable, graph orders', kind, orbits, marked, sorted(sizes))
+        assert marked == (0, 2, 3, 3)[kind]
 
 
 def global_counts():
@@ -268,10 +419,15 @@ def global_counts():
         for marks2, price2 in [(0, 5), (1, 3)]:
             assert price+price2+(3 if 1+marks+marks2 >= 3 else 0) <= 10
 
-    assert 9+36*15//10 == 63
-    assert 36*2 > 11*6
-    assert 12*7 < 15*6 and 18+max(3*14, 3*15-2) <= 61
-    assert 18+(6*15+2*20)//3 <= 61
+    # Degree bound from full pairs. Without a full partner, each of
+    # the other 15 sites occurs at most 14 times with this one.
+    assert 15*14//7 == 15+15 == 30
+    assert 16*30//8 == 60
+    assert 8*14//4 == 2*14 == 15+13 == 28
+    assert 9+9*28//5 == 59 and 18+3*28//2 == 60
+    assert 18+(6*14+2*20)//3 == 59
+    assert 1+3*5+3*28//2 <= 60
+
     # Two heads with t=2 or 3. Price literal eligible eight-subsets.
     for t in (2, 3):
         a, b = set(range(7)), set(range(7-t, 14-t))
@@ -281,7 +437,7 @@ def global_counts():
                 x, y, z = len(row & (a-b)), len(row & (b-a)), len(row & exterior)
                 assert 8*x*y+9*(x+y)*z+20*comb(z, 2) >= 200
         budget = 14*(8*(7-t)**2 + 18*(7-t)*(2+t)) + 300*comb(2+t, 2)
-        assert budget//200 + (10 if t == 2 else 11) <= 61
+        assert budget//200 + (10 if t == 2 else 11) <= 60
 
     # Last three-head stencil. Partition the 9 singleton sites in threes.
     heads = [{0, 1, 2, 9, 10, 11, 12}, {3, 4, 5, 9, 10, 13, 14},
@@ -293,11 +449,30 @@ def global_counts():
             assert sum(sizes) >= 7-2*z
             assert sum(comb(v, 2) for v in sizes) >= 5-3*z
     assert max(s+(9*10-2*s)//5 for s in range(9*14//5+1)) == 33
-    print('Weak and rich upper bounds 62, 62')
+    # Three heads with singleton cells (4,3,3) or (4,4,4).
+    groups = [set(range(4)), set(range(4, 7)), set(range(7, 10))]
+    heads = [groups[0] | {10, 11, 15}, groups[1] | {10, 12, 13, 15},
+             groups[2] | {11, 12, 13, 15}]
+    for row in map(set, combinations(range(16), 8)):
+        if max(len(row & h) for h in heads) <= 3:
+            z = int(14 in row)
+            sizes = [len(row & g) for g in groups]
+            assert sum(sizes) >= 7-2*z
+            assert sum(comb(v, 2) for v in sizes) >= 5-3*z
+    assert (12*10 + 3*(10*14//5))//5 == 40
+    groups = [set(range(i, i+4)) for i in (0, 4, 8)]
+    heads = [groups[0] | {12, 13, 15}, groups[1] | {12, 14, 15},
+             groups[2] | {13, 14, 15}]
+    for row in map(set, combinations(range(16), 8)):
+        if max(len(row & h) for h in heads) <= 3:
+            assert sum(len(row & g) == 3 and len(row & h) == 3
+                       for i, g in enumerate(groups)
+                       for j, h in enumerate(heads) if i != j) >= 2
+    assert 3*comb(4, 3)*2*2//2 + 27 <= 60
+    assert 44+3*6-2 == 40+11+9 == 34+26 == 60
+    print('Weak and rich upper bounds 60, 60')
 
 
 if __name__ == '__main__':
-    no_four()
-    one_four()
-    two_four()
+    extensions()
     global_counts()

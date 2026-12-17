@@ -1,6 +1,6 @@
 # Cubic MCA by closing common pairs
 
-**At most 62 projective bad labels** occur at eight errors on any
+**At most 60 projective bad labels** occur at eight errors on any
 injective grid of sixteen sites, in every field and at every positive
 finite width, for degree below four. This improves the uniform 66 and
 guarded 65 in [cubic anchor shortening](cubic-anchor-shortening.md).
@@ -194,7 +194,125 @@ closure with it and every earlier row. Thus each new triple is tested
 when its final two rows are compared. A branch with fewer candidates
 than the remaining number required can be discarded.
 
-## Weak families
+## Extending a full pair to one anchor
+
+Call a pair full if it has fifteen users. Fix such a pair $a,b$. We
+will bound **all** users of $a$, including those missing $b$. Neither
+the fixed rows nor the new ones are truncated. Call a seven-site
+subset of the remaining fourteen sites admissible if it meets each
+fixed row in at most three sites.
+
+The finite check gives the following bounds.
+
+* At most fifteen additional rows can use $a$ without $b$.
+* If the fixed rows are all short or an admissible set exists, at
+  most thirteen can do so.
+* Two admissible sets cannot have intersection size two.
+
+### Completing the list of fixed rows
+
+It remains to enumerate the case of three saturated four-lines
+$A,B,C$. This is the maximum since the lines are disjoint. There
+are two free sites outside these three lines. Each fresh pairing for
+$A$ uses at most one member of $B$ and one of $C$ in each pair.
+It therefore either pairs $B$ bijectively with $C$ and pairs the free
+sites together, or pairs three sites of $B$ with three of $C$ and
+matches the two remaining sites to different free sites. Name the
+sites of $B,C$ and the free sites to fix one representative of each
+type. The sites of $A$ are still interchangeable. In the pairing for
+$B$, name them by the order of their partners. This gives one choice
+if the free sites pair together, or $4\cdot2$ choices by picking the
+member of $C$ matched to a free site and its partner. For the pairing
+of $C$ allow all $4!\cdot9$ possibilities. Equivalently take any
+bijection from $A$ to $B$ and optionally break one of its four pairs
+to match the two sites to the free sites in either order. Of these
+$2\cdot9\cdot216=3888$ seeds, fifteen pass three-row closure.
+
+For each number of four-lines collect all the completions, including
+the ones with long rows. Identify configurations only by a bijection
+of the fourteen sites carrying one multiset of rows onto the other.
+For speed we first compare the multisets of pairwise intersection
+sizes recorded at each row. When these agree, assign the image of
+one site at a time, rejecting a partial assignment if the multisets
+of restrictions to the assigned sites differ. The final test on all
+fourteen sites is an exact check of the permutation. This preserves
+all admissible sets and all possible extensions.
+
+| Four-lines | Completions before this identification | Orbits | Orbits admitting a seven-set | Candidate counts, one per orbit |
+| ---: | ---: | ---: | ---: | --- |
+| 0 | 304 | 9 | 0 | 71, 214, 405, 405, 405, 405, 420, 420, 597 |
+| 1 | 660 | 10 | 2 | 409, 411, 430, 482, 482, 569, 623, 623, 697, 1043 |
+| 2 | 21 | 3 | 3 | 632, 636, 636 |
+| 3 | 15 | 4 | 3 | 666, 765, 765, 867 |
+
+### Testing the extensions
+
+For each representative test all $\binom{14}7$ seven-sets for
+admissibility and all pairs of admissible sets for the forbidden
+intersection. Denote the fifteen fixed rows on fourteen sites by $R$,
+so their original supports are $\{a,b\}\cup R$. A new support through
+$a$ but missing $b$ is $\{a\}\cup S$ with $7\le|S|\le14$. Include
+$S$ as a candidate exactly when
+
+* $|S\cap R|\le5$ for every fixed row, and
+* $|S\cap R\cap R'|\le2$ for every two distinct fixed rows.
+
+The first condition follows because any two supports meet in at
+most six sites. For the second, three shared sites in addition to
+$a$ give four common sites. The three labels then use the same
+joint cubic head, so their three pairwise intersections coincide.
+The two fixed rows also contain $b$, forcing the new row to contain
+it. This is impossible.
+
+Connect two candidates $S,T$ if $|S\cap T|\le5$ and for every fixed
+row $R$ with $|R\cap S\cap T|\ge3$ one has
+$$
+ R\cap S=R\cap T=S\cap T.
+$$
+This again follows by restoring $a$ and applying four-site closure.
+The new rows must form a clique. The test does not need closure
+among three new rows or any assumption that a surviving clique has
+a realization over a field.
+
+For reproducibility, at a node seeking $k$ vertices, return success
+at zero and fail if fewer than $k$ remain. Color the candidates
+greedily in independent sets. To form a color, take the least
+remaining index, then the least still available nonneighbor of all
+vertices already given that color, continuing until none is available.
+List vertices in color order. Process this list backwards. When
+considering a vertex of color $j$, all remaining vertices are in a
+prefix colored with at most $j$ colors. Stop with failure if $j<k$.
+Otherwise try including the vertex and seeking $k-1$ among its
+neighbors earlier in the list. On failure discard that vertex and
+continue. Each clique has a last vertex in this order, so the search
+is exhaustive. The 22 all-short orbits include all eight orbits with
+an admissible set. The search fails at $k=14$ on the 22 and at
+$k=16$ on the four remaining orbits. The new rows may have any of
+the allowed lengths in either search.
+
+## Weak bound of 60
+
+At a site incident to a full pair, there are at most $15+15=30$
+users by the extension check. At any other site, count pairs with
+the fifteen remaining sites. Each costs at most fourteen and each
+support needs at least seven, again giving at most thirty users.
+The number of weak labels is thus at most
+$\lfloor16\cdot30/8\rfloor=60$.
+
+At equality all sixty supports are short and every site has degree
+thirty. A full pair would then allow at most $15+13=28$ users at
+each endpoint. Thus all pairs cost at most fourteen, and the sum
+at each site is $30\cdot7=15\cdot14$. Each pair costs exactly
+fourteen. This is a $2$-$(16,8,14)$ design.
+
+## Additional checks by counting pairs
+
+These give independent checks of intermediate bounds without the
+clique calculation.
+
+### Excluding site degree 32
+
+
 
 We show that each site belongs to at most 31 supports in any weak
 family. Call a pair full if it has multiplicity fifteen and deficient
@@ -256,11 +374,6 @@ $$
 must be divisible by six, which it is not. Hence the site degree is
 at most 31. Counting all incidences gives the **weak bound**
 $\lfloor16\cdot31/8\rfloor=62$.
-
-## Additional checks by counting pairs
-
-These arguments give independent checks of intermediate bounds. They
-are not required for the degree argument above.
 
 ### Excluding 64 weak labels
 
@@ -396,32 +509,24 @@ mark, costing at most three rows. All the remaining rows contain
 that line since they share the three unmarked sites. Otherwise the marks distinguish
 the rows. This gives at most $3+3+3$.
 
-**One head.** Each outsider needs five of nine exterior sites.
-Counting exterior pairs gives $9+\lfloor36\cdot15/10\rfloor=63$.
-In fact this case gives at most **62**. At equality in the first
-count all 54 outsiders use exactly five exterior sites and three
-marks, and every exterior pair has fifteen users. After shortening
-at such a pair, seven of the fourteen sites would be marked, meeting
-every short row in exactly three sites. None of the 264 or 588
-completions above allows this. Check all $\binom{13}6$ markings
-containing a fixed site, since complementation preserves the condition.
+**Exterior degrees.** In a family of outsiders a full pair disjoint
+from a marked set leaves that set admissible after shortening.
+Consequently either endpoint has at most $15+13=28$ users. If the
+pair is exterior to two marked sets meeting in two sites, it cannot
+be full by the test of admissible sets.
 
-Thus every exterior pair must lie in at least two saturated six-cores
-of the outsider family. If one such core contains $a$ marks, its five
-fresh pairs partition the other ten sites and contribute $3-a$ marks
-each. Hence $5(3-a)=7-a$, so $a=2$. The core covers just six exterior
-pairs, contradicting $36\cdot2>11\cdot6$.
+**One head.** Each outsider needs five of nine exterior sites.
+At an exterior site on no full exterior pair, the other eight
+exterior sites give a bound of $8\cdot14/4=28$ users. All exterior
+degrees are therefore at most 28. Including the head gives at most
+$9+\lfloor9\cdot28/5\rfloor=59$.
 
 **Two heads.** Let $t$ be the size of the marked intersection. Each
 outsider needs two of $2+t$ exterior sites, giving at most fifteen
-outsiders when $t=0$. When $t=1$ there are at most 45. This drops
-to 43 if even one outsider uses three exterior sites. Otherwise all
-outsiders use exactly two and have exactly three hits in each exclusive
-cell, avoiding the common site. At each exterior pair the other exterior
-site and the common site are unused. Fifteen rows are impossible,
-since a saturated four-line uses all sites and without a four-line
-the twelve available sites can supply at most $12\cdot7<15\cdot6$
-hits. Thus there are at most $3\cdot14$ outsiders in this alternative.
+outsiders when $t=0$. When $t=1$ each exterior site has at most 28
+users, either by a full exterior pair or by counting the other two
+exterior sites at fourteen each. Thus the total is at most
+$18+3\cdot28/2=60$.
 
 When $t=2,3$ the pair prices of
 [§4](cubic-anchor-shortening.md#4-rich-heads) give at most
@@ -454,32 +559,66 @@ At most two triples on five marks can pairwise share at most one mark,
 by disjointness of the complementary pairs. Thus at most
 $2\binom53=20$ outsiders use exactly two exterior sites. All others
 use at least three exterior pairs. There are at most
-$\lfloor(6\cdot15+2\cdot20)/3\rfloor=43$ outsiders in this case.
+$\lfloor(6\cdot14+2\cdot20)/3\rfloor=41$ outsiders in this case.
 
-**Three heads with the thirteen cell patterns.** Keep the
+**Three heads with the thirteen cell patterns.** Use the
 [stencil bounds](sixteen-cubic-anchored-prices.md#site-populations-and-the-complete-certificate-table)
 and the [Gram refinement](cubic-anchor-shortening.md#4-rich-heads)
 to 34 for $(0,4,4,1,4,1,1,1)$. When two marked sets share three
 sites, their heads together supply at most eleven labels and each
-supplies at most six. Indeed their difference is a constant pair
-times a cubic vanisher, giving at most one common direction and five
-exterior sites. Among these patterns the stencil bound exceeds 42
-only at $(1,4,4,0,4,0,0,3)$ and $(1,4,4,0,3,1,1,2)$, where it
-is at most 44. There the third head also shares three sites with
-another head, so the total is at most $44+11+6$. The other such
-patterns give at most $42+11+9$.
+supplies at most six. Their difference is a constant pair times a
+cubic vanisher, giving one common direction and at most five exterior
+sites. The common direction annihilates that difference and agrees
+on the union, hence gives a bad label for both heads by uniqueness
+of cubic interpolation. These upper bounds apply to the sets of
+available labels before choosing any single support per label.
 
-With no three-site marked intersection the only remaining pattern
-above 35 outsiders is $(1,3,3,2,3,2,2,0)$. It has one exterior site
-and three singleton cells of size three. Choose an eight-site subset
-of each outsider. With $z=1$ if it uses the exterior site and zero
-otherwise, it needs at least $7-2z$ singleton sites since the sum
-of its three marked counts is at most nine. Thus it contains at least
-$5-3z$ pairs within individual singleton cells, by integer balancing.
-At most $\lfloor9\cdot14/5\rfloor=25$ subsets use the exterior site.
-The nine within-cell pairs cost at most ten each. Writing $M$ for
-the outsider count gives $5M\le9\cdot10+3\cdot25$, hence $M\le33$.
-Adding 27 suffices.
+If at least two marked intersections have size three, the three
+heads supply at most $3\cdot6-2=16$ labels together. The two shared
+directions either give two duplicate counts or the same label in
+all three heads. Adding the largest stencil bound of 44 suffices.
+With just one such intersection the heads supply at most $11+9=20$
+labels together. Only the pattern $(1,4,3,1,3,1,2,1)$ has stencil
+bound above 40 in that case.
+
+In this pattern choose an eight-site subset of each outsider.
+There is one exterior site and ten sites belonging to exactly one
+marked set, in cells of sizes $4,3,3$. With $z=1$ if the subset
+uses the exterior site and zero otherwise, it needs at least $7-2z$
+singleton sites since the sum of its three marked counts is at most
+nine. These give at least $5-3z$ pairs within individual singleton
+cells, by integer balancing. At most $\lfloor10\cdot14/5\rfloor=28$
+subsets use the exterior site. The twelve within-cell pairs cost at
+most ten each. Writing $M$ for the outsider count gives
+$5M\le12\cdot10+3\cdot28$, hence $M\le40$.
+
+With no three-site intersection two patterns need attention.
+
+* At $(1,3,3,2,3,2,2,0)$ the same singleton calculation has three
+  cells of size three. At most $\lfloor9\cdot14/5\rfloor=25$ subsets
+  use the exterior site. Hence $5M\le9\cdot10+3\cdot25$ and $M\le33$.
+* At $(0,4,4,1,4,1,1,1)$ the bound of 34 suffices unless the heads
+  supply 27 labels. Then each supplies nine, so all nine vectors off
+  each marked set have distinct directions after subtracting its
+  head and applying generic scalar projection. An outsider eight-set
+  uses at most one double site and no triple site by the marked count
+  of nine. With just singleton sites it uses $3,3,2$ in some order.
+  With one double site it uses $3,2,2$ singleton sites, the three
+  coming from the head missing that double site.
+
+  Count a triple in one singleton cell together with a different
+  head on whose marked set the outsider has three hits. Each eight-set
+  supplies at least two such choices. Fix the triple and the other
+  head. Relative to that head the three directions are distinct.
+  The common two marks of the two heads collapse after shortening on
+  the triple. As above all other five marks stay distinct. The outsider
+  avoids both common marks since it already uses three sites of the
+  first head. Thus there are at most two labels per choice by the
+  disjoint complementary pairs on those five marks. It follows that
+  $2M\le3\binom43\cdot2\cdot2$, hence $M\le24$.
+
+Adding 27 suffices in both patterns and in the remaining patterns
+with no three-site intersection.
 
 **Remaining configurations.** Keep the case division of
 [the coupled Gram proof](sixteen-cubic-coupled-gram.md#6-rich-heads-and-the-global-theorem).
@@ -490,11 +629,13 @@ For all rich heads on a
 [constant-direction line](sixteen-cubic-anchored-prices.md#any-number-of-constant-direction-rich-heads)
 with thirteen or fourteen zero sites, a new scalar cubic hits at most
 six zero sites, so each finite outsider needs a pair of exterior sites.
-The old head counts are at most five and eight respectively. Including
-infinity gives at most $3\cdot15+3\cdot5+1$ and $15+2\cdot8+1$.
+With thirteen zero sites the same exterior degree count as at $t=1$
+gives at most 42 finite outsiders. The old head counts are at most
+five and eight respectively. Including infinity gives at most
+$42+3\cdot5+1$ and $15+2\cdot8+1$.
 Fifteen or sixteen zero sites already give at most sixteen labels.
 The remaining quartet and nonconstant collinear bounds are 45 and 19.
-This finishes the rich bound of **62** and hence the uniform bound of **62**.
+This finishes the rich bound of **60** and hence the uniform bound of **60**.
 
 ## Reproduction
 
@@ -506,7 +647,8 @@ python3 -B scripts/probes/probe_cubic_pair_closure.py
 scripts/pg-iterate.sh ArkLib/Research/ProximityGap/Frontier/CubicPairClosure.lean
 ```
 
-The Python verifier checks all three searches, the final weak-family
-arithmetic and the new marked and rich counts, including literal eight-subsets for the two-head
-prices and last three-head pattern. The previously published deletion
+The Python verifier checks all four searches, the permutation tests,
+the graphs and clique exclusions, and the marked and rich counts.
+It enumerates literal eight-subsets for the two-head prices and the
+three refined singleton counts. The previously published deletion
 table, triple inequality, twelve-core exclusion, stencil and Gram bounds are used as stated.
