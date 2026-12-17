@@ -1,5 +1,12 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Cyclic spans on larger dyadic grids.**
+[Coefficient transfer at the two named primes](pp26-lift.md) holds for
+all quartic supports on 32,768 roots and quintic supports on 2,048 roots.
+Four exact runs covered 3,928,573,952 prefixes. After power substitution,
+three disjoint translates of such a quintic support cannot be fibres
+of a production pencil. This applies to the specified translates only.
+
 **2026-12-17 · Cubic fibres on 64 smooth sites.**
 [A reciprocal determinant and four finite-field censuses](pp26-secants.md)
 show that a degree-three rational map has at most three full fibres

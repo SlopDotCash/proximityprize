@@ -1412,6 +1412,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeFourthQuarter
 import ArkLib.Research.ProximityGap.Frontier.PrizeGaloisRank
 import ArkLib.Research.ProximityGap.Frontier.PrizeHeightloss
 import ArkLib.Research.ProximityGap.Frontier.PrizeInstancePaleySpectrum
+import ArkLib.Research.ProximityGap.Frontier.PrizeLift
 import ArkLib.Research.ProximityGap.Frontier.PrizeLiftJets
 import ArkLib.Research.ProximityGap.Frontier.PrizeMaximalSupport
 import ArkLib.Research.ProximityGap.Frontier.PrizeNextSplit
