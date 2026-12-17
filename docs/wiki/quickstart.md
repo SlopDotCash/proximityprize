@@ -548,6 +548,16 @@ source in a temporary directory, and checks the five axiom reports. A local clon
 can be supplied with `--source /path/to/szemeredi-trotter-lean`.
 [Proof and exact integer bounds](../research/proximity-gap/affine-list-incidences.md)
 
+For the [common-word investigations](../research/proximity-gap/common-word-programme.md),
+run the probes with assertions enabled. Start with
+`python3 -B -m unittest discover -s scripts/tests -p test_common_word_certificates.py`
+for the small controls. The optional full cubic matrix test uses
+`uv run --no-project --with python-flint python -B scripts/probes/probe_locator_cubic_matrix.py`.
+Each worker needs separate memory for a dense rank calculation. Run the
+list and MCA profile drivers in separate processes to isolate parameter
+changes and cached counts. The individual proofs specify which geometry
+lies outside the arithmetic and Lean checks.
+
 ## CI Mapping
 
 Main CI sets `LEAN_NUM_THREADS=1` for each Lean build job. Research import closures were
