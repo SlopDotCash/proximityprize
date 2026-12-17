@@ -5,6 +5,8 @@ Authors: ArkLib Contributors
 -/
 import ArkLib.Research.ProximityGap.Frontier._R240GeneralRFoldVariance
 import ArkLib.Research.ProximityGap.Frontier._BGKNineBitGap
+import ArkLib.Data.CodingTheory.ProximityGap.GeneralizedPaleyRamanujan
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Constant-`K` consumers of the DC energy wall at the production shape
@@ -35,6 +37,10 @@ sharpening (the periods of a subgroup are constant on its `|G|` dilates).
   `BGKNineBitGap.rEnergy_le_production_ceiling_sharp`.
 * `production_depthFive_ceiling_of_depth20` : the depth-five production ceiling from the
   depth-20 wall with constant `1400`.
+* `production_nearRamanujan_of_depth89` : for `|G| = 2^30` and `2^158 ≤ q ≤ 3 · 2^158`,
+  `DCEnergyBoundWithConstant G 89 K` gives `GeneralizedPaleyNearRamanujan (2.05 · K) ψ G`,
+  i.e. `‖η_b‖² ≤ 2.05 · K · |G| · log(q/|G|)`.  With `K = 1` the constant `2.05` is within
+  `2.5%` of the Gaussian extreme-value value `2`; a constant `K > 1` multiplies it by `K`.
 
 ## What is NOT proved
 
@@ -250,6 +256,50 @@ theorem production_depthFive_ceiling_of_depth20
   BGKNineBitGap.rEnergy_le_production_ceiling_sharp hψ G (by positivity) le_rfl
     (production_worstCase_depth20 hψ G hmul hinv h0 hG hq h) hG hq'
 
+/-- `log(q/2^30) ≥ 88.3` for `q ≥ 2^158` (`128 · log 2 > 88.72`). -/
+theorem production_log_ratio_ge {G : Finset F} (hG : G.card = 2 ^ 30)
+    (hq' : (2 : ℝ) ^ 158 ≤ (Fintype.card F : ℝ)) :
+    (883 / 10 : ℝ) ≤ Real.log ((Fintype.card F : ℝ) / (G.card : ℝ)) := by
+  have hcard : (G.card : ℝ) = 2 ^ 30 := by rw [hG]; norm_num
+  rw [hcard]
+  have h1 : (2 : ℝ) ^ 128 ≤ (Fintype.card F : ℝ) / 2 ^ 30 := by
+    rw [le_div_iff₀ (by positivity)]
+    calc (2 : ℝ) ^ 128 * 2 ^ 30 = 2 ^ 158 := by norm_num
+      _ ≤ (Fintype.card F : ℝ) := hq'
+  have h2 : Real.log ((2 : ℝ) ^ 128) ≤ Real.log ((Fintype.card F : ℝ) / 2 ^ 30) :=
+    Real.log_le_log (by positivity) h1
+  rw [Real.log_pow] at h2
+  have h3 := Real.log_two_gt_d9
+  push_cast at h2
+  linarith
+
+/-- **Prize-shape near-Ramanujan bound with constant `K`.**  For `|G| = 2^30` and
+`2^158 ≤ q ≤ 3 · 2^158`, the depth-89 constant-`K` wall gives
+`‖η_b‖² ≤ 2.05 · K · |G| · log(q/|G|)` for every `b ≠ 0`.  The loss against constant one is
+exactly the factor `K`. -/
+theorem production_nearRamanujan_of_depth89
+    {ψ : AddChar F ℂ} (hψ : ψ.IsPrimitive) (G : Finset F)
+    (hmul : ∀ x ∈ G, ∀ y ∈ G, x * y ∈ G) (hinv : ∀ x ∈ G, x⁻¹ ∈ G) (h0 : (0 : F) ∉ G)
+    (hG : G.card = 2 ^ 30) (hq : (Fintype.card F : ℝ) ≤ 3 * 2 ^ 158)
+    (hq' : (2 : ℝ) ^ 158 ≤ (Fintype.card F : ℝ))
+    {K : ℝ} (hK : 0 ≤ K) (h : DCEnergyBoundWithConstant G 89 K) :
+    GeneralizedPaleyRamanujan.GeneralizedPaleyNearRamanujan (205 / 100 * K) ψ G := by
+  intro b hb
+  have h1 := production_eta_sq_le_depth89 hψ G hmul hinv h0 hG hq hK h hb
+  have hL := production_log_ratio_ge hG hq'
+  have hcard : (G.card : ℝ) = 2 ^ 30 := by rw [hG]; norm_num
+  rw [hcard] at hL ⊢
+  have hK30 : (0 : ℝ) ≤ K * 2 ^ 30 := by positivity
+  have h2 : K * 2 ^ 30 * (205 / 100 * (883 / 10 : ℝ))
+      ≤ K * 2 ^ 30 * (205 / 100 * Real.log ((Fintype.card F : ℝ) / 2 ^ 30)) :=
+    mul_le_mul_of_nonneg_left (by linarith) hK30
+  have h181 : (181 : ℝ) ≤ 205 / 100 * (883 / 10 : ℝ) := by norm_num
+  calc ‖eta ψ G b‖ ^ 2 ≤ 181 * K * 2 ^ 30 := h1
+    _ = K * 2 ^ 30 * 181 := by ring
+    _ ≤ K * 2 ^ 30 * (205 / 100 * (883 / 10 : ℝ)) := mul_le_mul_of_nonneg_left h181 hK30
+    _ ≤ K * 2 ^ 30 * (205 / 100 * Real.log ((Fintype.card F : ℝ) / 2 ^ 30)) := h2
+    _ = 205 / 100 * K * 2 ^ 30 * Real.log ((Fintype.card F : ℝ) / 2 ^ 30) := by ring
+
 end ArkLib.ProximityGap.Frontier.S16L08ConstantKPeriodBound
 
 section AxiomAudit
@@ -265,5 +315,7 @@ open ArkLib.ProximityGap.Frontier.S16L08ConstantKPeriodBound
 #print axioms production_worstCase_depth89
 #print axioms production_eta_sq_le_depth89
 #print axioms production_depthFive_ceiling_of_depth20
+#print axioms production_log_ratio_ge
+#print axioms production_nearRamanujan_of_depth89
 
 end AxiomAudit
