@@ -710,7 +710,11 @@ def _run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    # Exact option spellings only: argparse otherwise accepts any
+    # unambiguous prefix, so a truncated --jo/--ax silently runs the
+    # audit with options the caller did not spell out.
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
+                                     allow_abbrev=False)
     parser.add_argument("base", help="commit whose build is trusted, for example the last "
                                      "commit with a completed CI run")
     parser.add_argument("--lake", help="a .lake directory with compiled modules "
