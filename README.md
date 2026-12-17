@@ -39,6 +39,8 @@ count and exhibit failure at the next one.
 | Mutual correlated agreement (MCA) | 20.95% | 25.82% | **74.18%** | 75–85% | 20–30% |
 | List decoding | 26.29% | 28.64% | **71.36%** | 80–90% | 25–35% |
 
+![Share of the four-rate gap closed in Lean, covered by additional written bounds and still open](docs/research/proximity-gap/prize-gaps-2026-12-17.svg)
+
 The gap columns measure uncertainty between the Johnson radius and capacity.
 The open share uses the strongest written bounds, which include
 arguments with finite computations or geometric steps still to formalize.
@@ -110,6 +112,8 @@ the first-order reference, minus one.
 See the [written MCA bounds](docs/research/proximity-gap/full-prize-review.md#mca-progress-at-length-230),
 [written list bounds](docs/research/proximity-gap/grand-list-experiments.md#what-still-needs-a-proof)
 and [Lean bounds for both challenges](docs/research/proximity-gap/full-prize-review.md#specific-domain-bounds).
+The [comparison script](scripts/probes/probe_prize_gap_summary.py) checks the
+tables and chart against the two dated revisions.
 The [two designated benchmark primes](docs/research/proximity-gap/full-prize-review.md#earlier-joint-lean-bracket-and-named-benchmark-fields)
 have three exact MCA cutoffs between them. Those separate field-specific
 results do not enter the percentages above. The [earlier 17 December

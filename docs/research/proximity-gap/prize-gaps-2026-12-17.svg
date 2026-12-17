@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="362" viewBox="0 0 1000 362" role="img" aria-labelledby="title desc">
+<title id="title">How much of the Johnson-to-capacity interval is open?</title>
+<desc id="desc">The chart compares four rates by total interval width. The middle segment is additional progress in written proofs.</desc>
+<rect width="1000" height="362" rx="16" fill="#f5f7fa"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#142e42">
+<text x="32" y="42" font-size="28" font-weight="bold">How much of the interval is still open?</text>
+<text x="968" y="40" font-size="17" text-anchor="end">17 December 2026</text>
+<rect x="32.00" y="66" width="19.00" height="19" fill="#006861"/>
+<text x="60" y="82" font-size="18" >Closed in Lean</text>
+<rect x="257.00" y="66" width="19.00" height="19" fill="#4e83c7"/>
+<text x="285" y="82" font-size="18" >Additional written bounds</text>
+<rect x="599.00" y="66" width="19.00" height="19" fill="#dce4ed"/>
+<text x="627" y="82" font-size="18" >Open after written bounds</text>
+<text x="32" y="134" font-size="22" font-weight="bold">MCA</text>
+<text x="968" y="134" font-size="19" text-anchor="end">695,430,357 unresolved tests</text>
+<rect x="32.00" y="147" width="196.12" height="46" fill="#006861"/>
+<rect x="228.12" y="147" width="45.60" height="46" fill="#4e83c7"/>
+<rect x="273.72" y="147" width="694.28" height="46" fill="#dce4ed"/>
+<text x="48" y="178" font-size="21" font-weight="bold" fill="white">20.95%</text>
+<text x="951" y="178" font-size="21" font-weight="bold" text-anchor="end">74.18% open</text>
+<text x="32" y="240" font-size="22" font-weight="bold">List decoding</text>
+<text x="968" y="240" font-size="19" text-anchor="end">669,057,152 unresolved tests</text>
+<rect x="32.00" y="253" width="246.07" height="46" fill="#006861"/>
+<rect x="278.07" y="253" width="21.98" height="46" fill="#4e83c7"/>
+<rect x="300.05" y="253" width="667.95" height="46" fill="#dce4ed"/>
+<text x="48" y="284" font-size="21" font-weight="bold" fill="white">26.29%</text>
+<text x="951" y="284" font-size="21" font-weight="bold" text-anchor="end">71.36% open</text>
+<text x="32" y="337" font-size="18" >Four rates combined, weighted by the width from the Johnson radius to capacity.</text>
+</g>
+</svg>
