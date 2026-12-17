@@ -1,4 +1,4 @@
-STATUS: EXHAUSTED for `34443ea761..e104039bb8` (64 commits, five batches): no WRONG verdict; OVERSTATED commit titles and one review sentence; every written production floor remains UNVERIFIED-WRITTEN; six pre-existing modules confirmed not compiling on `main` until repaired in range (finding 1). Seven later commits not audited (section 8).
+STATUS: EXHAUSTED for `34443ea761..b1ce6ba426` (79 commits, six batches): no WRONG verdict; OVERSTATED commit titles and one review sentence; every written production floor remains UNVERIFIED-WRITTEN; nine pre-existing modules confirmed not compiling on `main` until repaired in range, one more unclassified (finding 1). Full `All.lean` build not run (section 10).
 
 # Lane 19 — independent audit of `origin/main` after `34443ea761`
 
@@ -8,7 +8,8 @@ what I reran. No WRONG verdict. Problems found are of the OVERSTATED kind (wordi
 a large UNVERIFIED-WRITTEN class, and one repository-health finding (finding 1).
 
 Batches: 1 = `34443ea761..7821ba6394` (section 2), 2 = `..9c9c83a1f4` (section 4),
-3 = `..e777804e73` (section 5), 4 = `..58cf6f0567` (section 6), 5 = `..e104039bb8` (section 7). Per-batch build and replay
+3 = `..e777804e73` (section 5), 4 = `..58cf6f0567` (section 6), 5 = `..e104039bb8` (section 7),
+6 = `..b1ce6ba426` (section 8). Per-batch build and replay
 figures are at the head of each section; section 0 describes batch 1 and the common method.
 
 ## 0. Method
@@ -32,6 +33,7 @@ figures are at the head of each section; section 0 describes batch 1 and the com
 - **Independent recomputation** (no shared code with the audited scripts):
   `scripts/probes/s16_l19_sixteen_triangle_m8.py`, `scripts/probes/s16_l19_five_cubics_mu32.py`,
   `scripts/probes/s16_l19_sixteen_double_extra_m8.py` (batch 4),
+  `scripts/probes/s16_l19_cubic_fibres_mu64.py` (batch 6),
   outputs in `scripts/probes/_out_s16_l19_*.txt`.
 - **Written arguments.** Read adversarially where a self-contained step exists; unverified steps
   are listed. Scope limit, stated once: the production-length written floors rest on chains of
@@ -52,38 +54,42 @@ wording says more than the evidence class supports) · WRONG.
 ## 1. Findings that need action, most consequential first
 
 1. **Pre-existing Lean modules imported by `ProximityGap/All.lean` did not compile on `main`
-   during the audited range** (repository health; found by compiling the pre-fix files in the
-   clean worktree). Confirmed failures, each repaired later by a one- or few-line commit:
-   `Frontier/BinarySupportRank.lean` and `Frontier/McaForcedLift.lean` at `7821ba6394` (both
-   unchanged since before `34443ea761`): `error: Invalid alternative name `h`: Expected `ind``;
-   Lean reports `BinarySupportRank.one_omission`, `bound`, `cover` and
-   `McaForcedLift.prefix_value` as depending on `sorryAx` (repaired by `9c9c83a1f4`,
-   `54e048a36c`). `Frontier/LocatorJetHermite.lean` before `b48e8ee9b5`: type mismatch after
-   simplification. `Frontier/SharedCircuitWindows.lean` before `9589c2afd8`: four errors
-   (application type mismatch). Outside the prize cone, `Spartan/TightSecondCompleteness.lean`
-   before `ea9c4a4f83` (`failed to compile definition, consider marking it as 'noncomputable'`).
-   `Frontier/QuadraticRegular.lean` before `6a414838b0`: `split_ifs` fails, six declarations on
-   `sorryAx`. Two further repairs (`SepticHalfWitness` in `9589c2afd8`, `FlatSurfacePopulation` in
-   `e104039bb8`) I could not classify: the pre-fix `SepticHalfWitness` run was killed by the
-   system (exit 137) and I stopped the pre-fix `FlatSurfacePopulation` run at 6.8 GB of memory, so
-   for these two I can say only that the old proofs are resource-heavy, not that they fail.
+   during the audited range** (repository health; found by compiling each pre-fix file in the
+   clean worktree, under a memory watchdog). Each was repaired later by a small commit.
+
+   | Module | Repaired by | Pre-fix result in my worktree |
+   |---|---|---|
+   | `Frontier/BinarySupportRank` | `9c9c83a1f4` | `Invalid alternative name `h`: Expected `ind``; `one_omission`, `bound`, `cover` on `sorryAx` |
+   | `Frontier/McaForcedLift` | `54e048a36c` | same error; `prefix_value` on `sorryAx` |
+   | `Frontier/LocatorJetHermite` | `b48e8ee9b5` | type mismatch after simplification |
+   | `Frontier/SharedCircuitWindows` | `9589c2afd8` | four errors (application type mismatch) |
+   | `Frontier/QuadraticRegular` | `6a414838b0` | `split_ifs` fails; six declarations on `sorryAx` |
+   | `Frontier/FlatSurfacePopulation` | `e104039bb8` | `failed to synthesize`, deterministic timeouts at `elaborator` and `whnf` (peak 6.6 GB) |
+   | `Frontier/CarbonMCAGenCurveIntervals` | `2f04f4f98f` | `(kernel) deterministic timeout` at line 824, then an unknown constant |
+   | `Frontier/UniformThreeHeadExclusions` | `551a0b9b24` | `maximum recursion depth has been reached` |
+   | `Frontier/P1HalfFourFiberStratum` | `dbdd6af648` | deterministic timeouts at `isDefEq` and `whnf` |
+   | `Spartan/TightSecondCompleteness` (outside the prize cone) | `ea9c4a4f83` | `failed to compile definition, consider marking it as 'noncomputable'` |
+   | `Frontier/SepticHalfWitness` | `9589c2afd8` | **unclassified**: three attempts, no error printed; killed by the system (exit 137), then stopped by my watchdog at 12.3 GB and at 18.2 GB resident after 122 s, still growing. The 32 GB shared box cannot take it. |
+
+   `Extensions/…/ZeroKnowledge/FixedWorld` (`e17c86b790`, `rw` → `erw`) was not tested.
    Consequences: (a) while a module fails, it and every importer (`SharedCircuitPrimes` for
-   `SharedCircuitWindows`, `LocatorJetExponential` for `LocatorJetHermite`, and `All.lean`
-   itself) produce no checked proof on `main`, so sentences such as "Lean proves the rank
-   recursion, the cover inequality and uniqueness for one omitted block" (`PROGRESS.md`,
-   `binary-pole-rank.md`) and the Lean paragraphs of `mca-forced-lift.md` and
-   `shared-circuit-price.md` were not backed by a compiling file at those commits. If the
-   unclassified `SepticHalfWitness` also failed, the same holds for "Lean verifies the failure" of
-   the second-prime half-rate MCA ceiling `369,098,752` (`PROGRESS.md` 2026-12-12, via
-   `SepticHalfFailure`); (b) every module I report as CONFIRMED was built
-   by `lake` together with all of its transitive imports, so none of the brackets in section 3
-   depends on a file that failed. After the repairs all the named files build and are axiom
-   clean in my worktree, and the importers `SharedCircuitPrimes`, `SepticHalfFailure`,
-   `JetSurfaceSafety`, `LocatorJetExponential` build at `e104039bb8`
-   (`Build completed successfully (19188 jobs)`). The breakage looks like fallout of the upstream
-   integration (toolchain/Mathlib names changed under files written earlier), not a mathematical
-   error. I did not run the full `All.lean` build; the continuing stream of repair commits on
-   `main` (`2f04f4f98f`, `551a0b9b24` after my cut-off) suggests it is still being brought to green.
+   `SharedCircuitWindows`, `LocatorJetExponential` for `LocatorJetHermite`, `JetSurfaceSafety` for
+   `FlatSurfacePopulation`, and `All.lean` itself) produce no checked proof on `main`, so
+   sentences such as "Lean proves the rank recursion, the cover inequality and uniqueness for one
+   omitted block" (`PROGRESS.md`, `binary-pole-rank.md`) and the Lean paragraphs of
+   `mca-forced-lift.md` and `shared-circuit-price.md` were not backed by a compiling file at those
+   commits. For the second-prime half-rate MCA ceiling `369,098,752` ("Lean verifies the
+   failure", `PROGRESS.md` 2026-12-12, via `SepticHalfFailure`, which imports
+   `SepticHalfWitness`) the status at the pre-fix commits stays **unknown**: the pre-fix file
+   neither failed nor finished within what this box can give it. (b) Every module I report as
+   CONFIRMED was built by `lake` together with all of its transitive imports, so none of the
+   brackets in section 3 depends on a file that failed. After the repairs all the named files
+   build and are axiom clean in my worktree, and the importers `SharedCircuitPrimes`,
+   `SepticHalfFailure`, `JetSurfaceSafety`, `LocatorJetExponential` build at `e104039bb8`
+   (`Build completed successfully (19188 jobs)`). The failures are of the kind an upstream
+   toolchain/Mathlib change produces (renamed induction case, changed `simp`/elaboration cost,
+   noncomputability), not mathematical errors. The full `All.lean` build was not run by me
+   (section 10).
 2. **Every "written" production floor moved in the range is still written only**
    (UNVERIFIED-WRITTEN). Batch 1: MCA 1/8 `751,506,825 → 751,541,937`, MCA 1/16
    `859,957,825 → 859,981,825`, list 1/4 `599,660,971 → 599,661,025` (`6a288a4317`), list 1/2
@@ -92,11 +98,12 @@ wording says more than the evidence class supports) · WRONG.
    (`f492b7781e`), MCA 1/16 `→ 860,030,152` (`af7fecb2b4`). Batch 4: MCA 1/8 `→ 751,766,825`
    (`a1254b8988`), list 1/8 `763,069,667 → 763,069,706` (`4e9c59b6c2`). Batch 5: MCA 1/4
    `588,098,623 → 588,103,005` (`57913f4935`), MCA 1/8 `→ 751,767,825` (`d864b6a894`), first-prime
-   eighth-rate list ceiling `918,552,552 → 918,552,551` (`96cff569f4`). The Lean files attached to
+   eighth-rate list ceiling `918,552,552 → 918,552,551` (`96cff569f4`). Batch 6: MCA 1/4
+   `→ 588,103,062` (`998bd32777`). The Lean files attached to
    these commits (`PrizeEighth`, `PrizeSixteenth`, `PrizeCurves`, `HalfListWeightedFlag`,
    `QuarterBlockAnchor`, `QuarterPairedTargets`, `PrizeCascade`, `PrizeSharp`, `PrizeClips`,
    `RetainedCascade`, `McaRetainedDenominator`, `PrizeSignedEighth`, `PrizeFourthQuarter`,
-   `ProjectedEighth`, `ReciprocalPolePalette`) prove arithmetic and counting
+   `ProjectedEighth`, `ReciprocalPolePalette`, `McaThreeRoundOptimum`) prove arithmetic and counting
    lemmas only; none states an `epsMCA` or `Lambda` bound. The notes and `full-prize-review.md`
    say so; the commit **titles** ("Raise …", "add 25000 safe errors …") do not. Under the honesty
    contract these are not advances until a Lean theorem or a probe of the claim itself exists.
@@ -116,7 +123,9 @@ wording says more than the evidence class supports) · WRONG.
    `6192b8e0b3` ("… and resolve 17 and 19": order 17 is Lean, order 19 is written plus a census).
    Titles that say "Prove" for genuine Lean theorems are accurate: `4304c341bc`, `3475a218a9`,
    `bedc09f695`, `9075fbcb12`, `2a5bf8399d`, `2f4b2ba92a`, `cbb2bb75bd`, `1a8c4dcb46`, `811e2b5d2c`.
-   Batch 5 titles `57913f4935` and `d864b6a894` say "certify … safe MCA errors" for written floors.
+   Batch 5 titles `57913f4935` and `d864b6a894` and batch 6 title `998bd32777` say "certify … errors"
+   for written floors. Accurate "Prove" titles in batch 6: `a73322be97`, `7c64cb1936`, `0545c072a0`,
+   `1fafa29beb`.
 4. **`full-prize-review.md`, "Exact small-budget results", budgets 672–1,127 and 1,413–4,959 at length 32**
    (OVERSTATED wording, `c14b245696`, extended by `0c963bd194`): the sentence states first MCA failure 28 resp. 29 / first list failure
    31 as fact and adds "Lean verifies the counting step from the local geometric bounds". The note
@@ -164,7 +173,7 @@ Evidence classes: **L** Lean theorem · **P** probe with reproduced output · **
 | 19 | `69f82dd525`, `7821ba6394` Signed coefficient caps, reciprocal minors; primitive short kernels, two omissions, Galois rank, sparse jet contact | Auxiliary lemmas (`PrizeCurves`, `PrizeSecants`, `PrizePigeonhole`, `PrizeGaloisRank`, `PrizeLiftJets`). | **L**. | Built; axioms clean; probes pass. | **CONFIRMED** (Lean lemmas). No threshold change. |
 | 20 | `0c47d5151c` Literature digests | Neither 2609.05870 nor 2612.20746 moves an endpoint. | Notes only; external proofs marked `[P-ext]` unchecked. | — | No claim to audit; wording is careful. |
 
-## 3. Bracket table at length `2^30`, tolerance `2^-128`, as of `e104039bb8`
+## 3. Bracket table at length `2^30`, tolerance `2^-128`, as of `b1ce6ba426`
 
 Inclusive bounds on the **first failing integer error count**. "Lean-proved" = axiom-clean theorem
 about `RankReview.mcaAnswer` / `listAnswer` on every smooth domain, every prime
@@ -177,7 +186,7 @@ The safety (floor) halves hold more generally: every injective grid, every prime
 | Rate | Lean-proved floor | Lean theorem | Written-only floor | Lean-proved ceiling | Written-only ceiling |
 |---|---:|---|---:|---:|---:|
 | 1/2 | 334,447,657 | `PositiveJetCoverMca.production` | 344,548,886 | 520,093,680 † | 520,093,677 (520,093,638 for `p < 2^255`) |
-| 1/4 | 576,430,942 | `PositiveJetCoverMca.production` | 588,103,005 | 792,723,457 † | 792,723,456 for `p < 2^255` and for `q <` 1.18782·2^255 |
+| 1/4 | 576,430,942 | `PositiveJetCoverMca.production` | 588,103,062 | 792,723,457 † | 792,723,456 for `p < 2^255` and for `q <` 1.18782·2^255 |
 | 1/8 | 739,320,307 | `PositiveJetCoverMca.production` | 751,767,825 | 926,941,185 † | — |
 | 1/16 | 847,967,371 | `PositiveJetCoverMca.production` | 860,030,152 | 1,000,341,505 † | — |
 
@@ -185,18 +194,25 @@ Lean floor history inside the range: 1/2 `332,964,311` (`4304c341bc`) → `334,0
 (`3475a218a9`) → `334,353,221` (`bedc09f695`) → `334,447,657` (`cbb2bb75bd`); 1/4 `574,559,976` →
 `575,795,697` (`5e3b7185b7`) → `576,305,478` → `576,430,942`; 1/8 `737,647,589` → `738,374,266` →
 `739,279,042` → `739,320,307`; 1/16 `846,334,973` → `846,719,715` → `847,907,947` → `847,967,371`.
-Written floor history: 1/4 `588,098,623` → `588,103,005` (`57913f4935`); 1/8 `751,506,825` →
+Written floor history: 1/4 `588,098,623` → `588,103,005` (`57913f4935`) → `588,103,062` (`998bd32777`); 1/8 `751,506,825` →
 `751,541,937` → `751,741,825` → `751,766,825` → `751,767,825` (`d864b6a894`); 1/16 `859,957,825` →
 `859,981,825` → `860,030,152`; 1/2 unchanged.
 
 ### List decoding
 
-| Rate | Lean-proved floor (`p ≥ P_BLS`) | Lean-proved floor (`p ≥ 2^255`) | Written-only floor | Lean-proved ceiling † | Written-only ceiling |
-|---|---:|---:|---:|---:|---:|
-| 1/2 | 345,008,792 (`FlagBlsHalf104.bracket`) | 345,008,792 (345,352,567 for `p ≥ 31·2^251`) | 351,392,825 | 524,287,996 | 524,287,967 |
-| 1/4 | 591,291,769 (`LowerRateExchange.bracket`) | 591,367,086 | 599,662,225 | 794,820,609 | — |
-| 1/8 | 753,993,936 (`FlagBlsEighth.bracket`) | 754,062,350 | 763,069,706 | 931,135,489 | — |
-| 1/16 | 860,761,853 (`FlagBlsSixteenth.bracket`) | 860,825,294 | 869,444,372 | 1,002,438,657 | — |
+| Rate | Lean-proved floor | Lean theorem | Written-only floor | Lean-proved ceiling † | Written-only ceiling |
+|---|---:|---|---:|---:|---:|
+| 1/2 | 346,557,504 | `ResultantBlsHalf.bracket` | 351,392,825 | 524,287,996 | 524,287,967 |
+| 1/4 | 593,377,011 | `SaturatedBlsQuarter.bracket` | 599,662,225 | 794,820,609 | — |
+| 1/8 | 755,056,943 | `ResultantBlsEighth.bracket` | 763,069,706 | 931,135,489 | — |
+| 1/16 | 861,034,112 | `ResultantBlsSixteenth.bracket` | 869,444,372 | 1,002,438,657 | — |
+
+Lean floor history inside the range: 1/2 `344,871,287` † → `345,008,792` (`2a5bf8399d`) →
+`346,557,504` (`a73322be97`); 1/4 `591,291,769` (`7037880413`) → `593,120,906` (`a73322be97`) →
+`593,377,011` (`7c64cb1936`); 1/8 `753,993,260` → `753,993,936` (`1a8c4dcb46`) → `755,056,943`;
+1/16 `860,761,411` → `860,761,853` → `861,034,112`. The new floors hold on the whole band
+`P_BLS ≤ p < 2^256` and exceed the earlier field-dependent floors for `p ≥ 2^255`
+(`345,352,567`, `591,367,086`, `754,062,350`, `860,825,294`), so that column is dropped.
 
 ### Named benchmark primes (only the cells touched in the range)
 
@@ -212,21 +228,27 @@ Written floor history: 1/4 `588,098,623` → `588,103,005` (`57913f4935`); 1/8 `
   errors on every injective grid over any finite field of characteristic at least the dimension
   and order above `⌊P_BLS/2^128⌋` (`FieldSizeProjection.lambda_eq`; this covers both named
   primes, where the same count bounds the MCA error at the Lean radii only by about `2^-31` and
-  `2^-32`, `FieldSizeProjection.benchmark_orders`, not by `2^-128`).
+  `2^-32`, `FieldSizeProjection.benchmark_orders`, not by `2^-128`). At half rate the equality
+  extends to `440,709,899` errors for fields of order above about `1.76·10^53`
+  (`ThirdOrderLineProjection.lambda_eq`; covers `p ≥ P_BLS`, not the two named primes), and
+  `epsMCA ≤ 2^-77` at `344,548,885` errors (`bits77`) — a 77-bit statement at the radius where
+  the written 128-bit floor sits, labelled as such in the file and in PROGRESS.
 - **Probe-backed at `2^30`: nothing.** No endpoint at production length is established by a probe.
   The probes attached to the written floors recompute the arithmetic of a certificate whose
   meaning depends on the written geometry; the probes attached to the Lean floors are redundant
   diagnostics. Probe-backed results in the range exist only at lengths 16 and 32 (rows 6, 7,
-  D6): lower-side label counts `M₈ ≥ 27`, `M₈ ≥ 29` on sixteen sites and the five-cubic list on
-  32 sites, each reproduced by an independent implementation of mine.
+  D6, F7): lower-side label counts `M₈ ≥ 27`, `M₈ ≥ 29` on sixteen sites, the five-cubic list on
+  32 sites and the three-full-fibre bound for cubic maps on 64 sites in characteristic zero, each
+  reproduced by an independent implementation of mine.
 - **Written only:** the "Written-only" columns; all structural constraints on a hypothetical
-  half-rate counterexample (combined dimension ≥ 134 at 549,453,955 agreements, locator degree
+  half-rate counterexample beyond the Lean bound `r+s ≥ 131` of `SharedLabelBound.bls_dimension`
+  (combined dimension ≥ 134 at 549,453,955 agreements, locator degree
   ≥ `s+9`, shared ratio field, eleven components, power-image degree); the upper sides of the
   length-16 and length-32 toy cutoffs.
 
 No cell is closed. Every Lean bracket is wider than `1.4·10^8` error counts (narrowest: list 1/16,
-`141,676,804`; MCA 1/16, `152,374,134`). The written floors, if formalized, would narrow the MCA
-brackets by 10.1M–12.4M and the list brackets by 6.4M–9.1M; they would not close any cell either.
+`141,404,545`; MCA 1/16, `152,374,134`). The written floors, if formalized, would narrow the MCA
+brackets by 10.1M–12.4M and the list brackets by 4.8M–8.4M; they would not close any cell either.
 
 Field-dependent Lean ceilings quoted by the review and predating the range (not re-audited here):
 half-rate MCA `520,093,656` for `p < 2^255` and `520,093,649` at `P_BLS`; half-rate list
@@ -247,7 +269,7 @@ recorded files in `scripts/probes/wild_padic/outputs/`.
 | B3 | `af7fecb2b4` Raise sixteenth-rate MCA floor by 48,327 and extend the dimension-pair ceiling to every width | Written: MCA 1/16 first failure ≥ `860,030,152` (was `859,981,825`; `A=213,711,673`). | W + arithmetic P. L: `PrizeClips` (accounting). | Probe passes: `PASS agreements 213711673 safe errors 860030151 first failure at least 860030152`. Lean builds, axioms clean. | **UNVERIFIED-WRITTEN** (labelled written in the review). |
 | B4 | `0c963bd194` Charge repeated four-site line incidences to reach the exact 672-budget endpoint | `n=32`, `k=2`: budgets 672–1,127 first MCA failure 28, first list failure 31 (new part 672–806). | W geometry; L `AffineFourCoreRank` (summation from supplied local bounds); P integer certificate. | Probe passes; Lean builds, axioms clean. | **UNVERIFIED-WRITTEN**; title and review sentence OVERSTATED (findings 3, 4). Toy length. |
 | B5 | `7c35dde662` Teichmüller depth, Jacobian rank, branch type and the Carlitz analogue give no criterion … | Negative result: five wild/p-adic invariants do not separate accidental split pencils; no endpoint moves. | P with recorded outputs; lane log `swarm-2026-12-16-wild-padic.md` ("All five seeds have a recorded negative verdict"). | Reran `depth_probe.py certs`, `root_counter.py`, `branch_probe.py`: byte-identical to the recorded files (28, 8, 8 lines). `depth_probe.py census 16 3 1300`, `sum_depth.py 128 257`, `equal_product_census.py 16 3 2500`: every output line (25, 1, 43) occurs in the recorded files. | **CONFIRMED** as a reproducible negative; claims no bracket. |
-| B6 | `dc2a2ea4dc`, `9151926f31`, `d657c87162`, `502e1d562c`, `b1be6e445f`, `5fd91256d7` Common quotient / parameter fields; exclude splits (61,72) and (72,61); eleven-component bound; spare graph; pencil chain capacities | Necessary conditions on a hypothetical over-budget list at the half-rate BLS predecessor (`549,453,955` agreements). No endpoint moves. | W; L lemmas (`CommonAgreement*`, `CommonParameter*`, `PrizeCurvature`, `PrizeFiberRank`, apolar and pencil modules); P regressions. `5fd91256d7` also logs in `DISPROOF_LOG.md` that a proposed bound `dim W_a(U_2,V_j) ≤ (j−4a)_+` fails at `(a,j)=(2,13)`. | Lean builds, axioms clean; probes pass. | **UNVERIFIED-WRITTEN** (labelled so in PROGRESS). No threshold change. I did not check whether any exclusion in these six commits uses the bound that the log entry restricts. |
+| B6 | `dc2a2ea4dc`, `9151926f31`, `d657c87162`, `502e1d562c`, `b1be6e445f`, `5fd91256d7` Common quotient / parameter fields; exclude splits (61,72) and (72,61); eleven-component bound; spare graph; pencil chain capacities | Necessary conditions on a hypothetical over-budget list at the half-rate BLS predecessor (`549,453,955` agreements). No endpoint moves. | W; L lemmas (`CommonAgreement*`, `CommonParameter*`, `PrizeCurvature`, `PrizeFiberRank`, apolar and pencil modules); P regressions. `5fd91256d7` also logs in `DISPROOF_LOG.md` that a proposed *strengthening* `dim W_a(U_2,V_j) ≤ (j−5a)_+` of its own bound `(j−4a)_+` fails at `(a,j)=(2,13)` (dimension 4 > 3); see section 9. | Lean builds, axioms clean; probes pass. | **UNVERIFIED-WRITTEN** (labelled so in PROGRESS). No threshold change. None of the six commits uses the refuted bound (section 9; an earlier version of this row misnamed the refuted bound as `(j−4a)_+`). |
 | B7 | `9c9c83a1f4` Use the current strong induction case in the binary support rank proof | One-token repair of a pre-existing module. | L. | Pre-fix file compiled at `7821ba6394`: two errors, `sorryAx` in `one_omission`, `bound`, `cover`. Post-fix: builds, axiom clean. | **CONFIRMED** (fix). See finding 1. |
 
 ## 5. Batch 3 (`9c9c83a1f4..e777804e73`, 5 commits)
@@ -300,10 +322,73 @@ read, the written notes were read at their heads only.
 | E7 | `9354e1c246`, `c44a89d5d8` One-block limit for partial-agreement Frobenius certificates; literature screen and weighted cyclic cuts | Limits of two proof methods; no endpoint. | L `FrobeniusBlocks.{collapse,list_bound,production_gap}`, `PrizeOrbit`; P. | Built; axioms clean; probe passes. Statements not compared with the prose in detail. | No threshold claim. Lean lemmas build; prose not audited. |
 | E8 | `9589c2afd8`, `6a414838b0`, `e104039bb8` (and `b48e8ee9b5` in batch 4) Repairs of pre-existing modules | Proof repairs, no statement change in the diffs I read (`SepticHalfWitness`, `SharedCircuitWindows`). | L. | Pre-fix `LocatorJetHermite` and `SharedCircuitWindows` compiled in the clean worktree: both fail (type mismatch; application type mismatch), see finding 1. Post-fix all build and are axiom clean. | **CONFIRMED** (fixes). |
 
-## 8. Not audited
+## 8. Batch 6 (`e104039bb8..b1ce6ba426`, 15 commits)
 
-Seven commits reached `origin/main` after `e104039bb8` while this report was being written
-(`d9be4c37e9`, `a73322be97` "raise all four formal list floors", `8b16e259e5`, `0545c072a0`
-"extend full half-rate list equality by 5050615 errors", `2f04f4f98f`, `551a0b9b24`, `9d9a0c4bc4`).
-They are not covered; the list columns of section 3 are therefore one step behind `main`.
+Build of 34 modules: `Build completed successfully (21916 jobs)`, no error, no sorry warning;
+34/34 modules axiom clean by `Lean.collectAxioms` over every constant (986 constants, 849
+theorems; no `sorryAx`); token scan clean. Twelve probe and replay scripts rerun, all exit 0
+(`probe_pp26_lift` in `--controls-only` mode; its full certificate, four C++ runs over
+3.9·10^9 prefixes, was started under a 45-minute cap; see row F8).
 
+| # | Commit | Claim (exact) | Evidence in commit | Reran | Verdict |
+|---|---|---|---|---|---|
+| F1 | `a73322be97` Count singular highest jets by resultant elimination and raise all four formal list floors | `n=2^30`, smooth `D`, `P_BLS ≤ p < 2^256`, every width: `listAnswer = some e` with `e ≥ 346,557,504` (1/2, +1,548,712), `593,120,906` (1/4, +1,829,137), `755,056,943` (1/8, +1,063,007), `861,034,112` (1/16, +272,259). List size ≤ `⌊p/2^128⌋` one error below each floor on every injective grid, `p ≥ P_BLS`. | **L**: `ResultantBlsHalf.{sound,safe,floor_of_answer,bracket,gain}`, `ResultantBlsQuarter.*`, `ResultantBlsEighth.*`, `ResultantBlsSixteenth.*`, `ResultantStaircaseList`, `ResultantListCounting`, `JetResultantDegree`, `JetSeparantElimination`, `WeightedJetResultant`. | Built; axioms clean; the four `safe` and `bracket` statements read; all four gains recomputed against the previous Lean floors; replay passes (`All fixed certificates and algebraic controls: PASS`). | **CONFIRMED** (Lean). The review's remark that the new floors exceed the earlier `p ≥ 2^255` floors is correct. |
+| F2 | `7c64cb1936` Stabilize capped jet counts and prove the 593377011 quarter-rate list floor | As F1 at rate 1/4 with `e ≥ 593,377,011` (+256,105). | **L**: `SaturatedBlsQuarter.{sound,safe,bracket,gain}`, `SaturatedCappedSource`, `SaturatedResultantList`, `AllOrderResultantList`, `MixedJetElimination`. | Built; axioms clean; `safe`, `bracket` read. | **CONFIRMED** (Lean). |
+| F3 | `0545c072a0` Prove third-order recovery at 77 bits and extend full half-rate list equality by 5050615 errors | `n=2^30`, `k=2^29`, any field with `ringChar ≥ k`: `epsMCA(344,548,885/2^30) ≤ E/|F|` with `E = 176050406148209811637536270370096070653843242300121251`; hence `≤ 2^-77` for `|F| ≥ P_BLS`; scalar = interleaved list size through `440,709,899` errors and generator preservation through `344,548,885` when `|F| > E`. | **L**: `ThirdOrderLineProjection.{accounting,recover,line_error,bits77,lambda_eq,generator_eq}`, `ThirdGradedProduction.certificate` and seven supporting modules. | Built; axioms clean; statements read; `440,709,899 = ⌊(536,870,913+344,548,885)/2⌋` and the gain `5,050,615` recomputed; probe prints the same `E` and `BLS bits 77`. | **CONFIRMED** (Lean), as a 77-bit bound. It is not a `2^-128` safety statement at `344,548,885`; file, note and PROGRESS all say so. |
+| F4 | `998bd32777` Reserve the surviving MCA factor through three cuts and certify 57 more quarter-rate errors | Written: MCA 1/4 first failure ≥ `588,103,062` (was `588,103,005`; `A=485,638,763`). | W + arithmetic P (64,360 profiles); L `McaThreeRoundOptimum` (allocation optimum under three nested allowances). | Four probes pass: `agreements, safe errors, first failure lower bound 485638763 588103061 588103062`. Lean builds, axioms clean. | **UNVERIFIED-WRITTEN.** Title says "certify"; PROGRESS and review say "The geometric argument remains written". |
+| F5 | `1fafa29beb` Prove the label inequality for Reed–Solomon lists in Lean and discharge the first input of the dimension obstruction | Any field, any injective grid, any `k`, any marking with ≥ `k` hits per message: a list of distinct messages of degree `< k` has at most `C(r+s, r)` members (`r`, `s` bounds on the affine dimensions of messages and of unmarked-site locators); above the BLS budget `r+s ≥ 131`. | **L**: `SharedLabelBound.{card_le_choose,list_card_le_choose,bls_dimension}`. | Built; axioms clean; statements read; `C(130,65) ≤ ⌊P_BLS/2^128⌋ < C(131,65)` recomputed. | **CONFIRMED** (Lean). The steps to 132, 133 and 134 remain written (lane log `swarm-2026-12-16-half-list-floor.md` says so). |
+| F6 | `363f5424c7` Exclude all graph components of a 64-site half-rate MCA overrun by reciprocal cubic transfer | Characteristic 0 or `> 3^56`: a degree-three rational map has at most three full fibres in a coset of `μ₆₄`; three are attained. Consequence at `n=64`, `k=32`, 15 errors, ≥ 17 bad scalars: locator component degrees 5 or 2+3 only; first failure for budgets 16, 17 stays in `{15,16}`. | W (norm transfer) + four finite-field censuses P; L `PrizeSecants` (reciprocal-minor algebra, integer cutoffs; pre-existing). | Probe passes (147 s, `maximum=3`). **Independent count** (`s16_l19_cubic_fibres_mu64.py`): all 70,288,470 pairs of disjoint triples with the first through a fixed site, modulo two primes near `2^31` that split `μ₆₄` (a superset of characteristic zero): 6,552 pairs have a third full fibre, none a fourth, at both primes. | Fibre bound in characteristic 0: **CONFIRMED** (probe-backed, independently reproduced). Transfer to characteristic `> 3^56` and the MCA consequence: **UNVERIFIED-WRITTEN**. No cutoff is claimed. Toy length. |
+| F7 | `d9be4c37e9`, `8b16e259e5` Sum-133 sublist ceiling; common parameter at combined dimension 134 | Necessary conditions on an over-budget half-rate list at 549,453,955 agreements. | W; L `Combined133Ceiling`, `PrizeFieldRigidity` (projection and chain inequalities, numeric bounds); P. | Lean builds, axioms clean; probes pass (`PASS: 25 dimension splits, 450 coordinate cases, 75 projected recurrences`). | **UNVERIFIED-WRITTEN** (PROGRESS: "The geometry is written"). No threshold change. |
+| F8 | `f992b4d33c` Certify cyclic locator ranks through degree five at both production primes | Coefficient transfer for quartic supports on 32,768 roots and quintic supports on 2,048 roots at the two named primes; three disjoint translates of such a quintic support are not fibres of a production pencil. | Exact computation P (C++), L `PrizeLift`. | `--controls-only` passes (`3488 disjoint-translate controls`); full certificate started under a 45-minute cap, result recorded below the table. Lean builds, axioms clean. | Controls reproduced; the full census is **UNVERIFIED** by me unless the note below the table says it finished. No threshold claim ("applies to the specified translates only"). |
+| F9 | `9d9a0c4bc4`, `b1ce6ba426` Local affine choices for interleaved RS witnesses; sharp integer cascade accounting and source transfers | Constraints on constructions and on one relaxation; "leave the threshold intervals unchanged". | L `AffineSiteChoices.operational_rs`, `CascadeSharpness`; W tangent estimate; survey. | Built; axioms clean; `operational_rs` read; probes pass. | Lean lemmas **CONFIRMED**; the written tangent estimate `538,956,516` **UNVERIFIED-WRITTEN**. No threshold change. |
+| F10 | `2f04f4f98f`, `551a0b9b24`, `dbdd6af648`, `e17c86b790` Repairs of pre-existing modules | Proof repairs. | L. | Pre-fix `CarbonMCAGenCurveIntervals`, `UniformThreeHeadExclusions`, `P1HalfFourFiberStratum` compiled under the watchdog: all three fail (finding 1). Post-fix all four build and are axiom clean. | **CONFIRMED** (fixes). |
+
+Full `probe_pp26_lift` run: not finished when this version was committed.
+
+## 9. The `DISPROOF_LOG` entry of `5fd91256d7` and the half-rate exclusions
+
+Question: does any exclusion in `dc2a2ea4dc … 5fd91256d7` use the bound that the entry
+"Four residual roots need not give five conditions per step" restricts? **No.**
+
+- What the entry refutes. `pp26-anchorcurve.md` asks whether one extra locator degree would
+  permit the *stronger* bound `dim W_a(U_2,V_j) ≤ (j−5a)_+` and answers no: its example has
+  `dim W_a(U_2,V_j) = (j−4a−1)_+`, so 4 at `(a,j)=(2,13)`, above `(13−10)_+ = 3`. The value 4 is
+  consistent with both bounds that are actually asserted: `(j−4a)_+ = 5` (`pp26-bundles.md`
+  eq. (2)) and the older `(j−a−3)_+ = 8` (`pp26-sandwich.md` eq. (12)). The refuted `(j−5a)_+`
+  is asserted nowhere: the string occurs in `pp26-anchorcurve.md` only, as the question.
+- Where the asserted bounds are used. `(j−4a)_+` first appears in `5fd91256d7` itself, the last
+  of the six commits, and is used only inside `pp26-bundles.md` for its population bound under
+  `r+s ≤ 132`; no other note cites `pp26-bundles.md` (only `pp26-anchorcurve.md` and the log).
+  The split exclusions predate it and use other inputs: `(61,72)` in `9151926f31`
+  (`pp26-curvature.md`: bounded pencil chains with the sandwich bound `(j−a−3)_+` and the
+  shared-label argument), `(72,61)` in `d657c87162` (`pp26-nextsplit.md`, `pp26-pencilaudit.md`:
+  component rank budgets and local dependence ranks). `dc2a2ea4dc`, `502e1d562c`, `b1be6e445f`
+  do not use pencil-power bounds at all (common quotient, apolar locators, spare graph).
+- The later notes that speak of residual roots (`pp26-secantgain.md`, `pp26-fieldrigidity.md`)
+  use the generic-root *lower* bound of `secant-rank.md`, not an upper bound of the refuted form.
+- Limits of this check: it is a trace of which statements are invoked where, by reading the
+  notes and searching all of `docs/research/proximity-gap/` for the three bounds. I did not
+  re-derive the exclusions, which stay UNVERIFIED-WRITTEN. My earlier row B6 misnamed the refuted
+  bound as `(j−4a)_+`; that was my error and is corrected.
+
+## 10. Requested follow-ups
+
+- **Pre-fix `SepticHalfWitness` (status of the P2 half-rate ceiling 369,098,752).** Left
+  unclassified. Three runs of the file at the parent of `9589c2afd8`: killed by the system
+  (exit 137); stopped by my watchdog at 12.3 GB resident when the box fell below 3 GB available
+  (started with 19 GB available); stopped at 18.2 GB resident after 122 s (started with 27 GB
+  available), memory still rising at about 150 MB/s and no diagnostic printed. A 32 GB box
+  shared with other builds cannot take it. What is known: the post-fix file and its importer
+  `SepticHalfFailure` build and are axiom clean; whether the pre-fix file would eventually have
+  failed or succeeded is not known.
+- **Pre-fix `FlatSurfacePopulation`.** Classified: fails (finding 1 table).
+- **Full `ArkLib.Research.ProximityGap.All` build.** Not run. A bare-target full build of
+  another lane (`lake build` under `/home/user/wt/l00-validate`) was running throughout
+  (1 h 52 min old at my last check), and the instruction was to skip in that case. For scale:
+  `All.lean` has 5,163 imports; my cache holds 673 of the 4,894 `Frontier` modules, every one
+  of them built without error. `collectAxioms` over the 34 modules changed since `e104039bb8`
+  found no `sorryAx` and no non-standard axiom.
+
+## 11. Not audited
+
+Nothing on `origin/main` up to `b1ce6ba426`. Later commits, if any, are listed in the handback.
