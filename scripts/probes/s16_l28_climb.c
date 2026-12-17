@@ -4,7 +4,7 @@
 // Lower bounds only (a search, not a proof).  Every reported word is printed so that it can be
 // re-verified independently (s16_l28_analyse.py recomputes the list over a second prime).
 //
-// usage: s16_l28_climb n k r p restarts seed mode [maxprint]
+// usage: s16_l28_climb n k r p restarts seed mode [slack]   (restarts < 0: evaluate words read from stdin)
 //   mode 0: random words;  1: product centre + random anchors;  2: mixed (0,1, pullback seeds)
 // output: one line per distinct local maximum with list size >= the best seen minus slack:
 //   L <list size> W <w_0 ... w_{n-1}>
@@ -144,6 +144,15 @@ int main(int argc, char**argv){
   fprintf(stderr,"n=%d k=%d r=%d p=%llu nsub=%d zeta=%llu\n",n,k,r,(unsigned long long)P,nsub,(unsigned long long)z);
   int best=0;
   u64 w[64];
+  if(restarts<0){ // evaluation mode: read words from stdin, print exact list size at t
+    while(1){ int ok=1; for(int i=0;i<n;i++){ unsigned long long v; if(scanf("%llu",&v)!=1){ok=0;break;} w[i]=v%P; }
+      if(!ok) break; int L; profile(w,t,&L); printf("%d\n",L);
+      if(argc>6 && atoi(argv[6])==1){ // verbose: agreement sets of the members
+        for(int c=0;c<ncw;c++) if(cws[c].agree>=t){ printf("A"); for(int x=0;x<n;x++) if(cws[c].val[x]==(u32)w[x]) printf(" %d",x); printf("\n"); }
+      }
+      fflush(stdout); }
+    return 0;
+  }
   for(int it=0; it<restarts; it++){
     int m = mode==2 ? (int)(rnd()%3) : mode;
     if(m==0){ for(int i=0;i<n;i++) w[i]=rnd()%P; }

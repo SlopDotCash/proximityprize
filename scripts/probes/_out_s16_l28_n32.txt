@@ -1,0 +1,66 @@
+# n = 32 data (p = 2013265921)
+## climbs at (32,8,k+2) [rate 1/4]: local maxima found (count, list size)
+      4 0
+      1 383
+      1 385
+      2 408
+      1 544
+      1 578
+## climbs at (32,4,k+2) [rate 1/8]: top local maxima (count, list size)
+      2 57
+      9 58
+      5 59
+      3 60
+      1 64
+## structure (middle-segment apolar test, s16_l28_structure.py) of the best words
+word with L=578 at k=8:
+length 6: rational (1,1) + 4 anchors (6, 14, 22, 30)
+length 7: rational (1,2) + 4 anchors (6, 14, 22, 30)
+word with L=64 at k=4:
+## family 'product class + anchors on one coset of mu_h' (s16_l28_coset_family.c): members meeting the coset once
+== n=32 k=8 h=2
+n=32 k=8 h=2 subsets=14307150
+BEST one-point members: 362 (product exponent 8)
+== n=32 k=8 h=4
+n=32 k=8 h=4 subsets=6906900
+BEST one-point members: 568 (product exponent 0)
+== n=32 k=8 h=8
+n=32 k=8 h=8 subsets=1307504
+BEST one-point members: 392 (product exponent 0)
+== n=32 k=16 h=2
+n=32 k=16 h=2 subsets=119759850
+BEST one-point members: 1818 (product exponent 8)
+== n=32 k=16 h=4
+n=32 k=16 h=4 subsets=21474180
+BEST one-point members: 1208 (product exponent 4)
+== n=32 k=16 h=8
+n=32 k=16 h=8 subsets=346104
+BEST one-point members: 144 (product exponent 1)
+== n=32 k=4 h=2
+n=32 k=4 h=2 subsets=142506
+BEST one-point members: 20 (product exponent 0)
+== n=32 k=4 h=4
+n=32 k=4 h=4 subsets=98280
+BEST one-point members: 36 (product exponent 4)
+== n=32 k=4 h=8
+n=32 k=4 h=8 subsets=42504
+BEST one-point members: 40 (product exponent 1)
+## full list of the optimal family word at (32,8,k+2), h = 4: 578
+## full list of the optimal family word at (32,16,k+2), h = 2: 
+## pullbacks through x -> x^2 of the quotient product class: (32,8,k+2): 273, (32,16,k+2): P(16,8) = 715
+pullback2_prod_c1 0
+pullback4_prod_c1 0
+product_c1 0
+rat22_c1 0
+pullback2_prod_c3 0
+pullback4_prod_c3 0
+product_c3 0
+rat22_c3 0
+pullback2_prod_c5 0
+pullback4_prod_c5 0
+product_c5 0
+rat22_c5 0
+pullback2_prod_c8 273
+pullback4_prod_c8 7
+product_c8 0
+rat22_c8 0

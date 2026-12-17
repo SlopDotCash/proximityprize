@@ -1,0 +1,77 @@
+# s16_l28_climb.c census, p = 2013265921; lower bounds (search), values = exact list sizes of the words found
+## (n,k,agreement) = (16,8,k+2): histogram of local maxima (count, list size)
+      1 0
+      1 7
+      2 8
+    783 13
+## (n,k,agreement) = (16,4,k+2): histogram of local maxima (count, list size)
+      1 18
+      4 19
+   2373 20
+    564 21
+## (n,k,agreement) = (16,8,k+3): histogram of local maxima (count, list size)
+    652 2
+## (n,k,agreement) = (16,4,k+3): histogram of local maxima (count, list size)
+      1 2
+      2 3
+   1216 4
+## (the climber prints a local maximum only if it is within 'slack' of the best seen so far, so these are not full histograms)
+## restarts: (16,8,k+2) 2x20000, (16,4,k+2) 2x60000, (16,8,k+3) 20000, (16,4,k+3) 60000 (k+3 search is weak: see report)
+## small-prime sweep (1500 / 3000 restarts per prime): p, best list at (16,8,k+2) / (16,4,k+2)
+17 final best 35 
+97 final best 13 
+113 final best 13 
+193 final best 13 
+241 final best 13 
+257 final best 13 
+337 final best 13 
+353 final best 13 
+401 final best 13 
+433 final best 13 
+--
+17 final best 33
+97 final best 21
+113 final best 21
+193 final best 21
+241 final best 21
+257 final best 21
+337 final best 21
+353 final best 21
+401 final best 21
+433 final best 21
+449 final best 21
+577 final best 21
+593 final best 21
+641 final best 21
+673 final best 21
+769 final best 21
+881 final best 21
+929 final best 21
+977 final best 21
+1009 final best 21
+1153 final best 21
+1201 final best 21
+1217 final best 21
+1249 final best 21
+1297 final best 21
+1361 final best 21
+1409 final best 21
+1489 final best 21
+1553 final best 21
+1601 final best 21
+1697 final best 21
+1777 final best 21
+1873 final best 21
+1889 final best 21
+2017 final best 21
+2081 final best 21
+2113 final best 21
+2129 final best 21
+2161 final best 21
+2273 final best 21
+2417 final best 21
+2593 final best 21
+2609 final best 21
+2657 final best 21
+2689 final best 21
+2753 final best 21
