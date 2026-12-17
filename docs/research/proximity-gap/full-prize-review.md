@@ -27,6 +27,12 @@ give exact list cutoffs for budgets four through seven. On every smooth
 coset and at every positive width, Lean proves first failure at 24 errors
 for budget four and 25 errors for budgets five through seven. It also
 proves that the maximum list at eight agreements is exactly five.
+By [counting marked words through each site](pp26-smalllines.md),
+Lean also proves first failure at 29 errors for budgets 80–154 and
+30 errors for budgets 160–495. Local rounding adds seven budgets
+to ordinary pair packing. In extension fields of characteristic
+$p\equiv31\bmod64$, a written argument covers budgets 157–159
+at 30 errors as well.
 
 At length 32 and rate $1/8$, [five cubics](pp26-small.md) first fit
 in a ball at **21 errors** in characteristic zero or above $2^{104}$.

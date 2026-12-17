@@ -1346,6 +1346,7 @@ import ArkLib.Research.ProximityGap.Frontier.PrizeRegimeDCEnergyBridge
 import ArkLib.Research.ProximityGap.Frontier.PrizeSandwich
 import ArkLib.Research.ProximityGap.Frontier.PrizeSecants
 import ArkLib.Research.ProximityGap.Frontier.PrizeSixteenth
+import ArkLib.Research.ProximityGap.Frontier.PrizeSmallLines
 import ArkLib.Research.ProximityGap.Frontier.PrizeSmallNext
 import ArkLib.Research.ProximityGap.Frontier.PrizeSquares
 import ArkLib.Research.ProximityGap.Frontier.ProductCaps
