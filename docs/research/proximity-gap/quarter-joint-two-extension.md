@@ -27,7 +27,7 @@ $$
 (1000000,125000000000,1765000,855000,251000,485000,355000,855000,45660).
 $$
 Here $K$ caps the sum of the second/third jet exponents, and $M$ caps
-$i+2j+2\ell$ in the notation of
+$2j+3\ell$ in the notation of
 [mca-quarter-mixed.md](mca-quarter-mixed.md). Although $M=W$ makes this
 last cap redundant in the source, its subtraction must still be four.
 Subtract $(h,11,4,1,2,2,4)$ from $(H,V,W,L,U,K,M)$ on multiplication by

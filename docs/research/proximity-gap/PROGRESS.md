@@ -28,6 +28,21 @@ operational rank search. Two exact calculations recover 29 labels for
 the sixteen-site cubic example. Both methods still have exponential
 cost at the production parameters.
 
+**2026-12-17 · Lean proves 531,864,000 safe quarter-rate MCA errors on the second prime.**
+[Conditioning on up to nine heads](received-line-nine-head-quarter.md)
+adds **23,708** safe errors at every positive width. The worst charge is
+2,147,411,795, leaving 71,853 of the allowed 2,147,483,648 scalars unused.
+The smooth first-failure bracket is **[531,864,001, 553,648,129]**.
+The stronger written lower endpoint is still 4,166,000 errors higher.
+
+**2026-12-17 · The list proof allows a decreasing derivative-index cap.**
+[Layered interpolation](graded-list-layers.md) preserves the affine
+grade through the supported kernel. Lean proves the general all-width
+bound and a closed terminal-layer formula. Four independently replayed
+profiles improve on constant caps by **20,918**, **3,875**, **4,092**
+and **3,404** errors. Profile arithmetic is separate from the operational
+Lean table and the stronger written bounds.
+
 **2026-12-17 · The 32-site smooth Lean interval starts at budget 635.**
 [Mixed incidences](affine-mixed-envelope-07i.md) bound the number of
 five-site or larger full nonjoint planes by 635 for arbitrary injective
@@ -84,6 +99,43 @@ covers all 2,779,904 gap classes at order 512 in each field. The
 four-point cap and the rank estimates concern different steps of
 the three-error argument. Unrestricted rank four at these larger
 orders and the production thresholds remain open.
+
+**2026-12-17 · Half-rate failure witnesses, list classes and Paley signs.**
+The [parent-dependent mask prices](mca-pole-adjacency.md) give Lean
+MCA failure witnesses by **520,093,677** errors across the field range,
+**520,093,643** through $2^{255}$ and **520,093,634** at the BLS scalar
+prime. The first matches the sorted written count. The [mask
+limit](mca-pole-limit.md) and [two-pole obstruction](mca-pole-obstruction.md)
+explain why the specified 131-root construction stops at 20 extra sites.
+The [derivative construction](mca-balanced-derivative.md) reaches
+520,093,667 outside fewer than $2^{104}$ exceptional primes.
+The [root-height argument](mca-root-discriminant.md) addresses a
+separate local step on the safety side.
+
+At **722,283,000 hits**, [counting partial fibres](fibre-class-separation.md)
+bounds the number of scalar classes containing at least ten candidates
+by **17** for each fixed fibre size and residue. At most one class can
+contain 16. The [unique difference theorem](../../../ArkLib/Research/ProximityGap/Frontier/ListSidon.lean)
+applies to arbitrary interleavings on any injective grid of this length.
+[Several simultaneous shifts](fibre-multishift.md) constrain smaller
+classes in the scalar case. A [fixed set of three eighths of the grid](list-support-caps.md)
+contains all common roots of at most ten unordered pairs. The total
+list size remains open.
+The [58-case formalization](extended-reduction.md) now includes the
+[two-cut dimension calculation](section-boundary.md) and a
+[one-fraction estimate](section-interpolation.md) with explicit geometric
+hypotheses. The full written list bound still needs an end-to-end Lean proof.
+
+For Paley, the [corner calculation](paley-quarter-gap-box.md) lowers the
+limiting bound for a restricted block to **0.249994** in its stated range.
+[Signed blocks](paley-block-equivalence.md) of weak characters admit a
+power saving up to the indicated size. [Opposing Jacobi terms](paley-jacobi-opposition.md)
+occur on actual sparse rectangles and on [nearly full subsets](paley-balanced-opposition.md).
+For [two independently chosen geometric directions](paley-two-directions.md),
+the written proof bounds the net sum for most pairs of generators and
+arbitrary adaptive rows. The column set must expand slowly under
+the indicated short shifts. The [shared sign identity](paley-shared-signs.md)
+rules out one random model for a counterexample. Unrestricted sets remain open.
 
 **2026-12-17 · Lean verifies list safety through 594,658,990 errors at rate 1/4.**
 The [weighted Taylor calculation](weighted-list-profiles.md) adds
