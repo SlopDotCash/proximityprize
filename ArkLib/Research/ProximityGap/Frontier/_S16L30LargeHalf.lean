@@ -9,11 +9,11 @@ import ArkLib.Research.ProximityGap.Frontier._S16L27PinnedMcaConstants
 
 /-! # A large triangular profile at half rate, with region-priced pinned stages
 
-One interpolation profile with multiplicity `m = 110`, index cap `W = 46`, first-jet layers
-`b ≤ 21` of the full index triangle (`shape b = 46 - 2b`) and constant jet cap `150`. Every
+One interpolation profile with multiplicity `m = 95`, index cap `W = 40`, first-jet layers
+`b ≤ 18` of the full index triangle (`shape b = 40 - 2b`) and constant jet cap `129`. Every
 block of the graded row count is charged the smaller of its row and column counts
 (`CubicSupportBudget.defaultCut`, no parents), as in section 1 of the sponsor's interpolation
-note. The kernel evaluates the row count in eight chunks of grades, each a separate
+note. The kernel evaluates the row count in 6 chunks of grades, each a separate
 declaration so that no single kernel check holds the whole evaluation.
 
 The safety chain is lane 30's region-priced shifted pinned chain
@@ -35,38 +35,38 @@ open S16L30Region (pcostRegion)
 open SecondOrderPrimeFieldCuts (balanced)
 
 /-- Agreement threshold. -/
-def A : ℕ := 735731548
+def A : ℕ := 735576039
 
 /-- Certificate height. -/
-def H : ℕ := 3206
+def H : ℕ := 5664
 
 /-- Integer price `⌈k n / A⌉`. -/
-def Rc : ℕ := 783520503
+def Rc : ℕ := 783686148
 
 /-- First-jet layers of the full index triangle. -/
-def shape (b : ℕ) : ℕ := 46 - 2 * b
+def shape (b : ℕ) : ℕ := 40 - 2 * b
 
 /-- Constant jet cap. -/
-def cap (_ : ℕ) : ℕ := 150
+def cap (_ : ℕ) : ℕ := 129
 
 /-- The smaller trivial cover in every block. -/
-def cut (t z : ℕ) : ℕ × ℕ := (0, CubicSupportBudget.defaultCut 110 46 21 shape t z)
+def cut (t z : ℕ) : ℕ × ℕ := (0, CubicSupportBudget.defaultCut 95 40 18 shape t z)
 
 /-- No Taylor parents. -/
 def parent (_ _ : ℕ) : Option (ℕ × ℕ × ℕ × ℕ) := none
 
 /-- Scalar equations of one grade at height `H`. -/
 def grade (t : ℕ) : ℕ :=
-  balanced (fun z => CubicSupportBudget.block 110 46 21 shape t z
-    (CubicSupportBudget.defaultCut 110 46 21 shape t z) none) 0 156 8 * (H + 1 - t)
+  balanced (fun z => CubicSupportBudget.block 95 40 18 shape t z
+    (CubicSupportBudget.defaultCut 95 40 18 shape t z) none) 0 135 8 * (H + 1 - t)
 
 theorem rows_eq_sum :
-    CubicParentCertificate.rowSlots 110 46 21 shape 150 H cut parent =
-      ∑ t ∈ range 151, grade t := by
+    CubicParentCertificate.rowSlots 95 40 18 shape 129 H cut parent =
+      ∑ t ∈ range 130, grade t := by
   unfold CubicParentCertificate.rowSlots grade
   refine sum_congr rfl fun t _ => congrArg (· * (H + 1 - t)) ?_
   rw [CubicParentGrade.gradeBudget, ← balanced_cost _ _ (by norm_num)]
-  exact sum_congr rfl fun z _ => CubicSupportBudget.block_eq 110 46 21 shape t z _ none
+  exact sum_congr rfl fun z _ => CubicSupportBudget.block_eq 95 40 18 shape t z _ none
 
 theorem chunk_step {g : ℕ → ℕ} {a b c x y : ℕ} (hab : a + b = c) (hb : b ≤ 2 ^ 8)
     (hx : ∑ i ∈ range a, g i = x) (hy : balanced g a b 8 = y) :
@@ -76,53 +76,43 @@ theorem chunk_step {g : ℕ → ℕ} {a b c x y : ℕ} (hab : a + b = c) (hb : b
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem chunk0 : balanced grade 0 19 8 = 409889508 := by decide +kernel
+theorem chunk0 : balanced grade 0 25 8 = 1247533669 := by decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem chunk1 : balanced grade 19 19 8 = 1888091509 := by decide +kernel
+theorem chunk1 : balanced grade 25 25 8 = 3312283444 := by decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem chunk2 : balanced grade 38 19 8 = 2137407336 := by decide +kernel
+theorem chunk2 : balanced grade 50 25 8 = 2039545812 := by decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem chunk3 : balanced grade 57 19 8 = 1504229940 := by decide +kernel
+theorem chunk3 : balanced grade 75 25 8 = 800434011 := by decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem chunk4 : balanced grade 76 19 8 = 898476726 := by decide +kernel
+theorem chunk4 : balanced grade 100 25 8 = 148056326 := by decide +kernel
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem chunk5 : balanced grade 95 19 8 = 432666086 := by decide +kernel
+theorem chunk5 : balanced grade 125 5 8 = 1971727 := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem chunk6 : balanced grade 114 19 8 = 143785434 := by decide +kernel
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem chunk7 : balanced grade 133 18 8 = 20162511 := by decide +kernel
-
-theorem rows_total : ∑ t ∈ range 151, grade t = 7434709050 := by
-  have h0 := chunk_step (a := 0) (c := 19) (x := 0) rfl (by norm_num) (by simp) chunk0
-  have h1 := chunk_step (c := 38) rfl (by norm_num) h0 chunk1
-  have h2 := chunk_step (c := 57) rfl (by norm_num) h1 chunk2
-  have h3 := chunk_step (c := 76) rfl (by norm_num) h2 chunk3
-  have h4 := chunk_step (c := 95) rfl (by norm_num) h3 chunk4
-  have h5 := chunk_step (c := 114) rfl (by norm_num) h4 chunk5
-  have h6 := chunk_step (c := 133) rfl (by norm_num) h5 chunk6
-  have h7 := chunk_step (c := 151) rfl (by norm_num) h6 chunk7
-  rw [h7]
+theorem rows_total : ∑ t ∈ range 130, grade t = 7549824989 := by
+  have h0 := chunk_step (a := 0) (c := 25) (x := 0) rfl (by norm_num) (by simp) chunk0
+  have h1 := chunk_step (c := 50) rfl (by norm_num) h0 chunk1
+  have h2 := chunk_step (c := 75) rfl (by norm_num) h1 chunk2
+  have h3 := chunk_step (c := 100) rfl (by norm_num) h2 chunk3
+  have h4 := chunk_step (c := 125) rfl (by norm_num) h3 chunk4
+  have h5 := chunk_step (c := 130) rfl (by norm_num) h4 chunk5
+  rw [h5]
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 -- Compare the graded row count with the class-cap source count.
 theorem counts :
-    length30 * CubicParentCertificate.rowSlots 110 46 21 shape 150 H cut parent <
-      PositiveJetSlots.budget (2 ^ 29 - 1) (110 * A) 21 H shape cap := by
+    length30 * CubicParentCertificate.rowSlots 95 40 18 shape 129 H cut parent <
+      PositiveJetSlots.budget (2 ^ 29 - 1) (95 * A) 18 H shape cap := by
   rw [rows_eq_sum, rows_total, slots_eq (by norm_num) (fun _ _ => by norm_num [cap])]
   decide +kernel
 
@@ -133,17 +123,18 @@ theorem price_le : price length30 A (2 ^ 29) ≤ Rc := by
   exact_mod_cast h
 
 theorem escape :
-    (((length30 - 2 ^ 29) / max 1 (2 * (H - 21)) + 2 : ℕ) : ℚ) ≤ price length30 A (2 ^ 29) := by
+    (((length30 - 2 ^ 29) / max 1 (2 * (H - 18)) + 2 : ℕ) : ℚ) ≤
+      price length30 A (2 ^ 29) := by
   have hA : (0 : ℚ) < A := by norm_num [A]
   rw [price, le_div_iff₀ hA]
-  have h : ((length30 - 2 ^ 29) / max 1 (2 * (H - 21)) + 2) * A ≤ 2 ^ 29 * length30 := by
+  have h : ((length30 - 2 ^ 29) / max 1 (2 * (H - 18)) + 2) * A ≤ 2 ^ 29 * length30 := by
     decide
   exact_mod_cast h
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 -- The kernel evaluates the region-aware charge at the chosen constants.
-theorem payment : H + pcostRegion Rc H 46 150 21 0 cap ≤ BlsScalarSubgroup.P / 2 ^ 128 := by
+theorem payment : H + pcostRegion Rc H 40 129 18 0 cap ≤ BlsScalarSubgroup.P / 2 ^ 128 := by
   decide +kernel
 
 #print axioms rows_eq_sum
@@ -158,16 +149,16 @@ open Classical in
 /-- Exact correlated agreement outside the BLS budget of scalars at half rate, with
 region-aware pinned stage prices. The evaluation points need only be distinct. -/
 theorem recover {F : Type} [Field F] (dom : Fin length30 ↪ F) (u w : Fin length30 → F)
-    (hchar : ringChar F = 0 ∨ max (2 ^ 29 - 1) 150 < ringChar F) :
+    (hchar : ringChar F = 0 ∨ max (2 ^ 29 - 1) 129 < ringChar F) :
     ∃ E : Finset F, E.card ≤ BlsScalarSubgroup.P / 2 ^ 128 ∧
       ∀ z ∉ E, ∀ P : Polynomial F, P.degree < (2 ^ 29 : ℕ) →
       A ≤ (polynomialAgreementSet dom (fun x => u x + z * w x) P).card →
       HasExactCorrelatedPair dom u w (RingHom.id F) (2 ^ 29) z P := by
-  have hshape : ∀ b ≤ 21, shape b + 2 * b ≤ 46 := fun b hb => by unfold shape; omega
-  have hcap : ∀ b ≤ 21, (2 ^ 29 - 1) * cap b ≤ 110 * A := fun _ _ =>
-    show (2 ^ 29 - 1) * 150 ≤ 110 * A by decide
+  have hshape : ∀ b ≤ 18, shape b + 2 * b ≤ 40 := fun b hb => by unfold shape; omega
+  have hcap : ∀ b ≤ 18, (2 ^ 29 - 1) * cap b ≤ 95 * A := fun _ _ =>
+    show (2 ^ 29 - 1) * 129 ≤ 95 * A by decide
   obtain ⟨cert, he, hsupp, hheight, hidx⟩ := S16L30Region.certificate_with_index (H := H)
-    (m := 110) (A := A) (W := 46) (ν := 150) (e := 21)
+    (m := 95) (A := A) (W := 40) (ν := 129) (e := 18)
     shape cap cut parent (by norm_num) (show 2 ^ 29 ≤ 2 ^ 29 - 1 + 1 by norm_num)
     hshape (fun _ _ _ => le_rfl) le_rfl hcap dom
     (fun x => powerBatchedCoordinate (ℓ := 1)
@@ -175,13 +166,13 @@ theorem recover {F : Type} [Field F] (dom : Fin length30 ↪ F) (u w : Fin lengt
     (fun _ => powerBatchedCoordinate_natDegree_le _) (by decide) counts
   apply S16L30Region.line_of_stage_budget_region (k := 2 ^ 29) (A := A)
     (cap := BlsScalarSubgroup.P / 2 ^ 128) dom u w cert (by norm_num) (by decide) (by decide)
-    hchar (H - 21) escape
+    hchar (H - 18) escape
   intro stages term chain
-  have hsum := S16L30Region.chain_bound_region (H := H) (W := 46)
-    (h₀ := H - 21) (E := 21) chain price_le (by decide)
-    cap 150 21 0 cert.jetTotalDegree_le he hsupp
+  have hsum := S16L30Region.chain_bound_region (H := H) (W := 40)
+    (h₀ := H - 18) (E := 18) chain price_le (by decide)
+    cap 129 18 0 cert.jetTotalDegree_le he hsupp
     (show ShiftedJetHeight.Stays cert.Q H 0 from hheight) hidx le_rfl
-  have hp : ((H + pcostRegion Rc H 46 150 21 0 cap : ℕ) : ℚ) ≤
+  have hp : ((H + pcostRegion Rc H 40 129 18 0 cap : ℕ) : ℚ) ≤
       ((BlsScalarSubgroup.P / 2 ^ 128 : ℕ) : ℚ) := Nat.cast_le.mpr payment
   rw [Nat.cast_add] at hp
   refine (add_le_add le_rfl ?_).trans hp
@@ -193,7 +184,7 @@ open Code CoreDefinitions ProximityPrize SponsorRegimeBracket
 open scoped NNReal ENNReal
 
 /-- Safe error count at half rate. -/
-def safe : ℕ := 338010276
+def safe : ℕ := 338165785
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -208,7 +199,7 @@ theorem safety [SampleableType (ZMod p)] (hlo : BlsScalarSubgroup.P ≤ p)
     rw [prizeDimension, Fintype.card_fin]
     decide
   have ha : A + safe = 2 ^ 30 := by decide
-  have hchar : ringChar (ZMod p) = 0 ∨ max (2 ^ 29 - 1) 150 < ringChar (ZMod p) := by
+  have hchar : ringChar (ZMod p) = 0 ∨ max (2 ^ 29 - 1) 129 < ringChar (ZMod p) := by
     right
     rw [ZMod.ringChar_zmod_n]
     exact lt_of_lt_of_le (by decide) hlo
