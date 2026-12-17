@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · The smooth 32-site plane bound reaches 1,369.**
+[Overlaps](plane-overlap-exclusion.md) and the
+[graph of directions through an isolated plane](plane-external-components.md)
+exclude deficit six. This adds budget 1,369 to the dimension-two interval
+with first MCA failure at 29 errors and first list failure at 31, at every
+positive width. The geometry is written. Exact arithmetic covers 218,604
+local profiles, 3,113 single-site overlap cases and 2,237 disjoint tuples.
+
 **2026-12-17 · Half-rate MCA safety reaches 345,851,824 errors.**
 [Polar intersections](mca-polar-orders.md) bound the mean order of
 each fixed factor. A [quartic mean and two marked sums](mca-two-mark-bounds.md)
