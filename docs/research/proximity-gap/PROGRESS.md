@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Cubic locator ranks and a four-point projectivity cap.**
+[Trace estimates](pp26-sharpheight.md) preserve all ranks through
+three at order 128 on both smaller primes and order 256 on BLS.
+A separate [bounded-height projectivity test](pp26-galoisheight.md)
+covers all 2,779,904 gap classes at order 512 in each field. The
+four-point cap and the rank estimates concern different steps of
+the three-error argument. Unrestricted rank four at these larger
+orders and the production thresholds remain open.
+
 **2026-12-17 · Lean verifies list safety through 594,658,990 errors at rate 1/4.**
 The [weighted Taylor calculation](weighted-list-profiles.md) adds
 **583,134** safe errors to the previous pinned count. The first
