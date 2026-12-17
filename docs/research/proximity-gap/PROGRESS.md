@@ -1,5 +1,13 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Quarter-rate MCA with the last factor retained.**
+[Reserving the final factor in all three rounds](quarter-fourth-reserved.md)
+adds **57** safe errors to the fourth-power argument and raises the
+written first-failure lower bound to **588,103,062** for primes at
+least the BLS scalar prime. Lean proves the [allocation optimum](quarter-mca-reserved.md).
+Independent arithmetic checks cover all 64,360 profiles, including the
+boundary at height 171. The geometric argument remains written.
+
 **2026-12-17 · Cyclic spans on larger dyadic grids.**
 [Coefficient transfer at the two named primes](pp26-lift.md) holds for
 all quartic supports on 32,768 roots and quintic supports on 2,048 roots.

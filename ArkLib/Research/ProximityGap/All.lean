@@ -977,6 +977,7 @@ import ArkLib.Research.ProximityGap.Frontier.McaTangentRank
 import ArkLib.Research.ProximityGap.Frontier.McaThirdBudget
 import ArkLib.Research.ProximityGap.Frontier.McaThirdFlags
 import ArkLib.Research.ProximityGap.Frontier.McaThirdTangent
+import ArkLib.Research.ProximityGap.Frontier.McaThreeRoundOptimum
 import ArkLib.Research.ProximityGap.Frontier.McaUncovered
 import ArkLib.Research.ProximityGap.Frontier.McaVariationBudget
 import ArkLib.Research.ProximityGap.Frontier.McaVerticalBudget

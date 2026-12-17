@@ -77,9 +77,14 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,103,005 | 792,723,457 | 792,723,456 |
+| 1/4 | 588,103,062 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,767,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,030,152 | 1,000,341,505 | 1,000,341,505 |
+
+At rate $1/4$, [reserving the final factor](quarter-mca-reserved.md)
+through three rounds and [applying the fourth-power argument](quarter-fourth-reserved.md)
+adds 57 more safe errors. Lean proves the optimal price under the three
+nested allowances. The geometric application remains written.
 
 At rate $1/4$, [two slopes and the fourth power of the first jet](pp26-fourth.md)
 add 4,382 safe errors on every injective grid. Failure of both slope
