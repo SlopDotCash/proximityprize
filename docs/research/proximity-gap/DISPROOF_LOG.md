@@ -1,5 +1,15 @@
 # Disproof Log — ABF26 Proximity Prize Grand Challenge 1 (Issue #232)
 
+## 2026-12-17 · Where the index-three section stops
+
+The [moving primary proof](mca-moving-primary.md) at 729,172,631
+agreements leaves a positive Newton comparison even though the
+minimum floor after division by its slope is zero. At 729,172,630
+agreements the same numerator becomes −1232616698891641564770.
+The failing row has index three, degree and height 13, and one
+selected factor with zero offset in the Newton test. This limits
+the displayed profiles. It gives no unsafe witness.
+
 ## 2026-12-17 · Arbitrary injective 32-site grids can exceed 1128 four-hit labels
 
 An [elliptic configuration](four-hit-elliptic-obstruction.md) gives 1136

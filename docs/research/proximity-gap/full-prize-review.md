@@ -81,10 +81,17 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
-| 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
+| 1/2 | 344,569,194 | 520,093,677 | 520,093,638 |
 | 1/4 | 588,148,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,799,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
+
+At half rate [using the whole primary interpolation space](mca-moving-primary.md)
+adds 20,308 safe errors. Small evaluation rank allows a common divisor
+outside the grid. Large rank gives a lower bound on the moving part
+of an intersection. Lean checks the [rank alternative](../../../ArkLib/Research/ProximityGap/Frontier/McaColumnShortening.lean)
+and [numerical estimates](../../../ArkLib/Research/ProximityGap/Frontier/McaMovingPrimary.lean).
+The geometric proof and its use for MCA remain written.
 
 At rate $1/8$, [sharing the determinant bound](joint-contact-budget.md)
 between exceptional sites and excess degree adds 32,000 safe errors.

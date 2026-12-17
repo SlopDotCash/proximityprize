@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Half-rate MCA safety through 344,569,193 errors.**
+The [moving primary argument](mca-moving-primary.md) raises the
+written first-failure floor by **20,308** on every injective grid
+of length $2^{30}$ at every positive width over primes at least the
+BLS scalar prime. The [replay](../../../scripts/probes/probe_mca_moving_primary.py)
+checks 15,294 terminal comparisons and both large-index cases.
+Lean proves the rank alternative and numerical bounds given the
+interpolation counts and intersection hypotheses.
+
 **2026-12-17 · Quarter-rate failure witnesses in two field intervals.**
 [Allocating several sites to each locator value](quarter-multihit-staircase.md)
 gives a first MCA failure of at most **792,723,455 errors** on smooth
