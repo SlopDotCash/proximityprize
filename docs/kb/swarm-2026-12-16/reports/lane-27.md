@@ -1,4 +1,4 @@
-STATUS: PARTIAL — pinned MCA stage engine and chain charge proved in Lean [L]; no new production floor yet
+STATUS: DONE (bracket raised) — Lean MCA floors at all four rates raised by the pinned stage price: `S16L27PinnedMcaProduction.production`; written floors not reached
 
 # Lane 27 — formalise one written prime-field floor (written-floor-formalisation)
 
@@ -98,3 +98,32 @@ Probe [P] `scripts/probes/s16_l27_pinned_mca_production.py` (output
 `pcost`: the A values in the table above, with heights 6876 / 6674 / 6453 / 5857 and all checks
 passing. The production theorem (re-deciding `counts` at the new `(A, H)` and the payment
 inequality) is **not written**; the floors in the table remain targets.
+
+### Production theorem (2026-12-17, after merging `origin/main` at `3d3cf31ef3`, then `6b71501a31`)
+
+`ProximityGap.S16L27PinnedMcaProduction.production` in
+`ArkLib/Research/ProximityGap/Frontier/_S16L27PinnedMcaProduction.lean` (commit `8e4fe9d90a`,
+merged at `59512b165f`). The constants are in `_S16L27PinnedMcaConstants.lean` (`c2d5c5af02`).
+Axioms for `counts`, `price_le`, `escape`, `payment`, `recover`, `safety`, `all_width` and
+`production`: `[propext, Classical.choice, Quot.sound]` only. There is no `sorry` and no
+`native_decide`.
+
+The theorem covers every prime `P_BLS ≤ p < 2^256`, every smooth length-`2^30` domain and every
+rate. It proves `mcaAnswer = some e` with `safe j + 1 ≤ e ≤ CubicParentMca.ceiling j`.
+`safety` and `all_width` hold on every injective grid at every width. The kernel checks every
+numeric hypothesis by `decide` / `decide +kernel`:
+- the interpolation count `counts`, at the new `(A, H)`;
+- the escape condition `escape`;
+- the price bound `price_le`;
+- the payment `H + pcost ≤ ⌊P_BLS/2^128⌋`;
+- the profile facts `facts`.
+
+| Rate | `A` | `H` | Lean safe errors (`safe`) | first failure ≥ | best on `main` (`ShiftedCubicMca`) | gain | written floor |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1/2 | 737,967,347 | 6876 | 335,774,477 | 335,774,478 | 334,677,595 | +1,096,882 | 344,548,886 |
+| 1/4 | 495,960,132 | 6674 | 577,781,692 | 577,781,693 | 576,699,985 | +1,081,707 | 588,133,423 |
+| 1/8 | 333,420,103 | 6453 | 740,321,721 | 740,321,722 | 739,433,443 | +888,278 | 751,767,825 |
+| 1/16 | 224,858,781 | 5857 | 848,883,043 | 848,883,044 | 848,180,422 | +702,621 | 860,141,825 |
+
+The upper ends are unchanged (`CubicParentMca.ceiling`). This raises the Lean bracket only; the
+remaining distance to the written floors is 8.8M / 10.4M / 11.4M / 11.3M errors.
