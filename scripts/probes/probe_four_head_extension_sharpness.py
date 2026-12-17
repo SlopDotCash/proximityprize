@@ -5,6 +5,8 @@ if __name__ == "__main__":
     import sys as _sys
     if len(_sys.argv) > 1:
         _sys.exit("usage: probe_four_head_extension_sharpness.py")
+    if not __debug__:
+        _sys.exit("Run with assertions enabled")
 
 from itertools import combinations, count
 from math import comb, factorial, isqrt, prod
