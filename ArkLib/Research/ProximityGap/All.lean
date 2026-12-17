@@ -831,6 +831,7 @@ import ArkLib.Research.ProximityGap.Frontier.ImplicitDerivativeBidegree
 import ArkLib.Research.ProximityGap.Frontier.ImplicitDerivativeNumerator
 import ArkLib.Research.ProximityGap.Frontier.ImprimitiveSpikeStructure
 import ArkLib.Research.ProximityGap.Frontier.IncidenceDevL2Offset
+import ArkLib.Research.ProximityGap.Frontier.IntegerHeadOccupancy
 import ArkLib.Research.ProximityGap.Frontier.IntegerQuadraticHeads
 import ArkLib.Research.ProximityGap.Frontier.IntegerQuadraticPopulation
 import ArkLib.Research.ProximityGap.Frontier.IntegerQuadraticQuarterAnswer
@@ -1744,6 +1745,13 @@ import ArkLib.Research.ProximityGap.Frontier.ReceivedLineQuarterAnswer
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineQuarterSafety
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineResidualAccounting
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSectionCap
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSharedAccounting
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSharedHeight
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSharedLoss
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSharedPopulation
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSharedPrice
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSharedQuarterAnswer
+import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSharedQuarterSafety
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineSurfaceChart
 import ArkLib.Research.ProximityGap.Frontier.ReceivedLineWitnessOrder
 import ArkLib.Research.ProximityGap.Frontier.ReceivedOrderChartFamily
@@ -1995,6 +2003,7 @@ import ArkLib.Research.ProximityGap.Frontier.SixteenCubicAnchoredPrices
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicBudgetWindow
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicCoupledGram
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicDirectionPrices
+import ArkLib.Research.ProximityGap.Frontier.SixteenCubicMatchingPrices
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicOverlap
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicSaturatedOverlap
 import ArkLib.Research.ProximityGap.Frontier.SixteenCubicTriangle
@@ -2208,6 +2217,8 @@ import ArkLib.Research.ProximityGap.Frontier.ThirdGradedProduction
 import ArkLib.Research.ProximityGap.Frontier.ThirdGradedRank
 import ArkLib.Research.ProximityGap.Frontier.ThirdGradedSlots
 import ArkLib.Research.ProximityGap.Frontier.ThirdHeadComplement
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointKernelBlock
+import ArkLib.Research.ProximityGap.Frontier.ThirdJointKernelRank
 import ArkLib.Research.ProximityGap.Frontier.ThirdMcaStageBarrier
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderAllWidthLists
 import ArkLib.Research.ProximityGap.Frontier.ThirdOrderCappedLists
@@ -2358,6 +2369,7 @@ import ArkLib.Research.ProximityGap.Frontier.WeightedHessianResultant
 import ArkLib.Research.ProximityGap.Frontier.WeightedHodgeWindows
 import ArkLib.Research.ProximityGap.Frontier.WeightedJetResultant
 import ArkLib.Research.ProximityGap.Frontier.WeightedList64
+import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedCount
 import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedTaylor
 import ArkLib.Research.ProximityGap.Frontier.WeightedPinnedTests
 import ArkLib.Research.ProximityGap.Frontier.WeightedRegularStep

@@ -1,5 +1,9 @@
 # A selected cofactor witness improves P2 quarter-rate safety
 
+The [shared companion-degree proof](received-line-shared-quarter.md) now
+reaches **531,840,292** safe errors under a stronger characteristic guard.
+Both results apply to the second designated prime.
+
 Lean proves MCA safety through **531,621,873 errors** on every injective
 length-`2^30` grid, at dimension `2^28` and every positive interleaving width,
 over finite fields of size at least `2^159` and characteristic greater than
