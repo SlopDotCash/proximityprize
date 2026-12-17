@@ -29,7 +29,7 @@ argument makes the second one inexpensive.
 ## 1. Consequences for list decoding
 
 Use any prime at least the BLS scalar prime, the same domain and
-width conventions as the [previous bound](list-three-defects.md#1-consequences),
+width conventions as the [previous bound](list-three-defects.md#1-consequences-at-eighth-rate),
 and put $B=154095187621958656428822154526901524485$,
 $h=2^{22}$. On $m$ labels in $\mu_{256}$, take a scalar word $v$
 differing in at most $d$ positions from
