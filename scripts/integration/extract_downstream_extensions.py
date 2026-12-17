@@ -873,6 +873,32 @@ def require_json_report_outputs(output_root: Path, mapping: Path, audit: Path) -
         resolved_outputs.add(resolved)
 
 
+def _no_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
+def load_existing_mapping(path: Path):
+    """Load the existing downstream-extensions mapping, if present.
+
+    Plain ``json.loads`` keeps the last duplicate silently, so a mapping
+    carrying two targets for one module (e.g. from a bad merge) was
+    trusted as whichever target happened to come last -- while
+    ``remap_downstream_imports.py`` refuses duplicate keys in this same
+    file. Refuse them here too, naming the file.
+    """
+    if not path.exists():
+        return {}
+    try:
+        return json.loads(path.read_text(), object_pairs_hook=_no_duplicate_keys)
+    except (OSError, ValueError, RecursionError) as error:
+        raise ValueError(f"cannot read existing mapping {path}: {error}") from error
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
@@ -896,8 +922,7 @@ def main() -> int:
     output_root = args.output_dir.resolve() if args.output_dir else root
     if not args.prune_exact:
         require_json_report_outputs(output_root, args.mapping, args.audit)
-    existing_mapping = (json.loads((root / args.mapping).read_text())
-                        if (root / args.mapping).exists() else {})
+    existing_mapping = load_existing_mapping(root / args.mapping)
     downstream_sha, downstream = git_sources(root, args.downstream_ref)
     upstream_sha, upstream = git_sources(root, args.upstream_ref)
     upstream_commands = {}
