@@ -21,16 +21,16 @@ the assumptions behind them.
 ## How close are the two prize solutions?
 
 **Both exact thresholds remain open in the general case.** At half rate,
-the [17 December 2026 update](https://github.com/SlopDotCash/proximityprize/tree/26417dee1900e8a6147c92b216705d99e27ec2a5)
+the [17 December 2026 update](https://github.com/SlopDotCash/proximityprize/tree/8b0cc0c63e507a4e3975d74260d3500c55faced9)
 leaves **174,041,852** unresolved error counts for mutual correlated
-agreement (MCA) and **172,796,142** for list decoding in the written proofs.
+agreement (MCA) and **172,782,402** for list decoding in the written proofs.
 These bounds apply at length $2^{30}$ and tolerance $2^{-128}$ for all positive widths and smooth domains over
 prime fields from the BLS12-381 scalar prime up to, but excluding, $2^{256}$.
 
 | Challenge | First failure in Lean | First failure in written proofs |
 |---|---:|---:|
 | [MCA](docs/research/proximity-gap/full-prize-review.md#mca-progress-at-length-230) | 339,297,732–520,093,677 | 346,051,825–520,093,677 |
-| [List decoding](docs/research/proximity-gap/grand-list-experiments.md#what-still-needs-a-proof) | 347,782,882–524,287,996 | 351,491,825–524,287,967 |
+| [List decoding](docs/research/proximity-gap/grand-list-experiments.md#what-still-needs-a-proof) | 347,782,882–524,287,996 | 351,505,565–524,287,967 |
 
 The intervals include both endpoints. The [Lean bounds](docs/research/proximity-gap/full-prize-review.md#specific-domain-bounds)
 cover the same parameters. The written proofs use additional geometric
@@ -44,18 +44,16 @@ count and exhibit failure at the next one.
 
 ### Progress across all four rates
 
-The following tables and chart use the earlier [revision `278c9380`](https://github.com/SlopDotCash/proximityprize/tree/278c9380dee009a882b67124dddc95d3d516b366).
+The tables and chart use [revision `8b0cc0c6`](https://github.com/SlopDotCash/proximityprize/tree/8b0cc0c63e507a4e3975d74260d3500c55faced9).
+At half rate, the [full-degree coefficient argument](docs/research/proximity-gap/list-top-coefficient.md)
+adds **13,740 safe list errors** over the [previous bound](docs/research/proximity-gap/retained-boundary-list.md).
 The [compressed polar comparison](docs/research/proximity-gap/mca-polar-terminal.md)
-used in the opening table adds 200,000 safe MCA errors at half rate
-beyond that snapshot. The [retained coefficient calculation](docs/research/proximity-gap/retained-boundary-list.md)
-adds **29,157** safe list errors at half rate over the previous high-contact
-bound. The [independent calculation](docs/research/proximity-gap/graded-source-half.md)
-checks all 46 prices at degree 25 in Lean for a separate bound that reaches
-351,463,824 errors. Both proofs still use written geometric arguments.
+adds **200,000 safe MCA errors**. Both gains use written geometry.
+The end-to-end Lean bounds in the opening table are unchanged by these steps.
 
 | Challenge | Gap closed in Lean | Gap closed with written proofs | Gap still open | Proof infrastructure (est.) | Full solution (est.) |
 |---|---:|---:|---:|---:|---:|
-| Mutual correlated agreement (MCA) | 22.98% | 26.00% | **74.00%** | 75–85% | 20–30% |
+| Mutual correlated agreement (MCA) | 22.98% | 26.03% | **73.97%** | 75–85% | 20–30% |
 | List decoding | 26.41% | 28.64% | **71.36%** | 80–90% | 25–35% |
 
 ![Share of the four-rate gap closed in Lean, covered by additional written bounds and still open](docs/research/proximity-gap/prize-gaps-2026-12-17.svg)
@@ -71,7 +69,7 @@ time to completion.
 Since the [14 December snapshot](https://github.com/SlopDotCash/proximityprize/tree/ba61d48da9204a869ffad3d4d20d8e8d58d082c0),
 the four Lean intervals have narrowed by **26,526,590** error counts for
 MCA and **11,817,832** for lists. The corresponding written intervals
-have narrowed by **2,170,939** and **101,293**. The Lean gains largely bring
+have narrowed by **2,470,939** and **115,033**. The Lean gains largely bring
 previously written results into the formal proofs. These counts include
 all contributors and overlap, so they should not be added together.
 
@@ -84,20 +82,20 @@ the fraction of sites that can be in error while the written bound still holds.
 
 | Rate | First-order reference | MCA safe (relative gain) | MCA gap open | List safe (relative gain) | List gap open |
 |---|---:|---:|---:|---:|---:|
-| 1/2 | 31.010% | 32.210% (+3.87%) | 78.35% | 32.735% (+5.56%) | 77.70% |
+| 1/2 | 31.010% | 32.229% (+3.93%) | 78.26% | 32.737% (+5.57%) | 77.70% |
 | 1/4 | 53.121% | 54.782% (+3.13%) | 76.18% | 55.848% (+5.13%) | 72.70% |
-| 1/8 | 68.094% | 70.039% (+2.86%) | 71.27% | 71.066% (+4.37%) | 68.48% |
+| 1/8 | 68.094% | 70.049% (+2.87%) | 71.23% | 71.066% (+4.37%) | 68.48% |
 | 1/16 | 78.189% | 80.110% (+2.46%) | 69.62% | 80.973% (+3.56%) | 66.06% |
 
 The reference is the [Dao–Kominers–Thaler first-order curve](https://opencryptology.org/2026/2056),
 evaluated at each rate in the [literature survey](docs/research/proximity-gap/surveys/2026-11-27-contract-and-literature.md).
-At half rate the written bounds exceed that curve by **1.200 percentage points
-for MCA** and **1.725 points for lists**. Lean alone certifies **31.5996%**
+At half rate the written bounds exceed that curve by **1.218 percentage points
+for MCA** and **1.726 points for lists**. Lean alone certifies **31.5996%**
 for MCA (+1.90% relative) and **32.3898%** for lists (+4.45% relative).
 
 Across the four rates, the reference accounts for **13.15%** of the
 Johnson-to-capacity interval. Written safety bounds cover another
-**7.70 percentage points for MCA** and **11.69 for lists**. Failure examples
+**7.74 percentage points for MCA** and **11.69 for lists**. Failure examples
 exclude **5.14** and **3.80** points respectively at the capacity end.
 These figures compare with one published curve. They do not establish
 a percentage lead over all prior work. For instance, [results up to
@@ -123,9 +121,9 @@ the first-order reference, minus one.
 
 | Rate | MCA first failure | Unresolved MCA tests | List first failure | Unresolved list tests |
 |---|---:|---:|---:|---:|
-| 1/2 | 345,851,825–520,093,677 | 174,241,852 | 351,491,825–524,287,967 | 172,796,142 |
+| 1/2 | 346,051,825–520,093,677 | 174,041,852 | 351,505,565–524,287,967 | 172,782,402 |
 | 1/4 | 588,218,623–792,723,457 | 204,504,834 | 599,662,225–794,820,609 | 195,158,384 |
-| 1/8 | 752,041,825–926,941,185 | 174,899,360 | 763,069,706–931,135,489 | 168,065,783 |
+| 1/8 | 752,141,825–926,941,185 | 174,799,360 | 763,069,706–931,135,489 | 168,065,783 |
 | 1/16 | 860,170,825–1,000,341,505 | 140,170,680 | 869,444,372–1,002,438,657 | 132,994,285 |
 
 See the [written MCA bounds](docs/research/proximity-gap/full-prize-review.md#mca-progress-at-length-230),
@@ -154,11 +152,11 @@ since the start of the comparison, using its own pinned revision.
    [root multiplicity estimate](docs/research/proximity-gap/mca-root-discriminant.md)
    handles one local step. Quarter rate has the widest unresolved interval
    for both challenges.
-2. **List safety.** The [retained coefficient argument](docs/research/proximity-gap/retained-boundary-list.md)
-   reaches **351,491,824** safe errors, **3,708,943** beyond the
+2. **List safety.** The [full-degree coefficient argument](docs/research/proximity-gap/list-top-coefficient.md)
+   reaches **351,505,564** safe errors, **3,722,683** beyond the
    [tapered Lean bound](docs/research/proximity-gap/graded-list-layers.md).
-   The [Lean comparison](ArkLib/Research/ProximityGap/Frontier/RetainedBoundaryList.lean)
-   checks local estimates and the supplied tables.
+   Lean verifies [why the coefficient survives substitution](ArkLib/Research/ProximityGap/Frontier/ListTopChart.lean)
+   and [all 14 new prices](ArkLib/Research/ProximityGap/Frontier/ListTopPrices.lean).
    Derive the chart ranks from an over-budget list, then handle singular
    intersections and count the candidates on
    each surviving component. The [one-fraction estimate](docs/research/proximity-gap/section-interpolation.md)

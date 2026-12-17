@@ -17,7 +17,7 @@ from probe_prize_comparison import N, dkt, read_snapshot
 ROOT = Path(__file__).resolve().parents[2]
 CHART = ROOT / "docs/research/proximity-gap/prize-gaps-2026-12-17.svg"
 START = "ba61d48da9204a869ffad3d4d20d8e8d58d082c0"
-END = "278c9380dee009a882b67124dddc95d3d516b366"
+END = "8b0cc0c63e507a4e3975d74260d3500c55faced9"
 RATES = (2, 4, 8, 16)
 WIDTHS = [N * (math.sqrt(1 / d) - 1 / d) for d in RATES]
 
@@ -39,7 +39,7 @@ def compare(revision=None):
     def check(text):
         if readme is None:
             print(text)
-        elif text not in readme:
+        elif " ".join(text.split()) not in " ".join(readme.split()):
             raise ValueError(f"Missing README figure or row: {text}")
 
     old, new = read_snapshot(start), read_snapshot(end)
@@ -66,6 +66,19 @@ def compare(revision=None):
         print("Rate | MCA first failure | Undecided | List first failure | Undecided")
     for raw in intervals:
         check(raw)
+    # Check the surrounding prose as well as the rate rows. A new
+    # snapshot can change the half-rate gain without changing two-decimal totals.
+    for key, name in (("mca", "MCA"), ("list", "lists")):
+        extra = [
+            lower - 1 - N * float(dkt(rate)[1])
+            for rate, (lower, _) in zip(RATES, new[key], strict=True)
+        ]
+        unit = "percentage points" if key == "mca" else "points"
+        where = "percentage points " if key == "mca" else ""
+        if readme is not None:
+            check(f"**{100 * extra[0] / N:.3f} {unit} for {name}**")
+            check(f"**{100 * sum(extra) / sum(WIDTHS):.2f} {where}for {name}**")
+            check(f"**{new[key][0][1] - new[key][0][0]:,}**")
     widths = {}
     for key in new:
         widths[key] = sum(upper - lower for lower, upper in new[key])
