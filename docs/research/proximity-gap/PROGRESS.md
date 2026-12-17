@@ -1,5 +1,14 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Lossless affine lifting for operational MCA.**
+An upper bound of $P$ bad scalars per pair gives error at most $P/q$
+in every affine input dimension, including for vector alphabets.
+[The proof](operational-lossless-lift.md) chooses a direction that
+preserves all relevant support obstructions at once. Lean checks the
+bound on the canonical predicate without a list-size premise. This
+removes the previous factor $q/(q-1)$ in the conversion and leaves the
+scalar line problem open.
+
 **2026-12-16 · Higher Lean MCA bounds at all four rates.**
 At length $2^{30}$ and tolerance $2^{-128}$, the first failures on each
 smooth sponsor-regime domain are at least **332,964,311**, **574,559,976**,
