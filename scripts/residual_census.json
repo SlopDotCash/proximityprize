@@ -7235,6 +7235,14 @@
    "reason": "name does not end in `Residual`"
   },
   {
+   "name": "residual",
+   "fq_name": "VanishingCheck.DigitRange.residual",
+   "kind": "def",
+   "file": "ArkLib/Extensions/ProofSystem/VanishingCheck/DigitRange.lean",
+   "line": 115,
+   "reason": "name does not end in `Residual`"
+  },
+  {
    "name": "Hyb01StepResidualS",
    "fq_name": "DuplexSpongeFS.KeyLemmaSalted.Hyb01StepResidualS",
    "kind": "def",

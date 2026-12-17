@@ -1,5 +1,5 @@
 {
-  "count": 122,
+  "count": 123,
   "entries": {
     "ABF26": {
       "authors": [
@@ -813,6 +813,28 @@
       "url": "",
       "venue": "Proceedings of the 51st Annual {ACM} {SIGACT} Symposium on Theory of Computing",
       "year": "2019"
+    },
+    "CFW26": {
+      "authors": [
+        "Alessandro Chiesa",
+        "Giacomo Fenzi",
+        "Guy Weissenberg"
+      ],
+      "authors_text": "Alessandro Chiesa and Giacomo Fenzi and Guy Weissenberg",
+      "doi": "",
+      "entry_type": "misc",
+      "fields": {
+        "author": "Alessandro Chiesa and Giacomo Fenzi and Guy Weissenberg",
+        "howpublished": "Cryptology {ePrint} Archive, Paper 2026/391",
+        "title": "Zero-Knowledge {IOPPs} for Constrained Interleaved Codes",
+        "url": "https://eprint.iacr.org/2026/391",
+        "year": "2026"
+      },
+      "key": "CFW26",
+      "title": "Zero-Knowledge {IOPPs} for Constrained Interleaved Codes",
+      "url": "https://eprint.iacr.org/2026/391",
+      "venue": "",
+      "year": "2026"
     },
     "CGKY25": {
       "authors": [
