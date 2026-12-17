@@ -24,6 +24,15 @@ least the BLS scalar prime. Lean proves the [allocation optimum](quarter-mca-res
 Independent arithmetic checks cover all 64,360 profiles, including the
 boundary at height 171. The geometric argument remains written.
 
+**2026-12-17 · The three readings of the sponsor's threshold are one integer.**
+[The contract note](sponsor-contract-final-statements.md) states the
+proposition a complete solution must prove, with each quantifier traced
+to the sponsor's wording as re-read on 2026-12-17. Lean proves that the
+supremum of the safe radii is the first failing count divided by the
+length, that it is not attained, and that the last safe grid point is one
+step below. The attained-maximum predicates carry only safety at radius
+zero. No threshold is determined.
+
 **2026-12-17 · Cyclic spans on larger dyadic grids.**
 [Coefficient transfer at the two named primes](pp26-lift.md) holds for
 all quartic supports on 32,768 roots and quintic supports on 2,048 roots.
