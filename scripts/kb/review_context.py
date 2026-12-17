@@ -7,6 +7,7 @@ import argparse
 import csv
 import json
 import re
+import shlex
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote
 
@@ -308,11 +309,25 @@ def parse_args() -> argparse.Namespace:
 
 
 def emit_shell(keys: list[str], repo_refs: list[str], external_refs: list[str]) -> None:
-    """Emit shell-friendly output."""
+    """Emit shell-friendly output.
 
-    print(f"keys={','.join(keys)}")
-    print(f"repo_context_refs={','.join(repo_refs)}")
-    print(f"external_refs={','.join(external_refs)}")
+    Each joined value is shell-quoted: a value is not always a bare
+    shell word -- an ordinary bibliography URL with a query string
+    (``https://example.com/paper?a=1&b=2``) contains ``&``, so
+    sourcing the bare assignment backgrounds it (losing the variable)
+    and runs ``b=2`` as a separate command, and a value carrying
+    ``$(...)`` or backticks would execute outright. ``shlex.quote``
+    leaves plain values (keys, repo paths, simple URLs) unquoted
+    exactly as before; an empty value stays bare ``name=``.
+    """
+
+    def assignment(name: str, values: list[str]) -> str:
+        joined = ",".join(values)
+        return f"{name}={shlex.quote(joined) if joined else ''}"
+
+    print(assignment("keys", keys))
+    print(assignment("repo_context_refs", repo_refs))
+    print(assignment("external_refs", external_refs))
 
 
 def emit_review(keys: list[str], repo_refs: list[str], external_refs: list[str]) -> None:
