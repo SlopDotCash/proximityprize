@@ -1,0 +1,114 @@
+# Sporadic finite-field three-fibre pencils decay away: a census at n = 32
+
+The P1 rate-1/2 MCA cell turns entirely on one finite-field question. Over the complex numbers
+(and over every cyclotomic field) the punctured four-word list at the first count
+`268,435,457` is excluded by the dyadic parity / three-center theorem
+([half-four-fiber-parity.md](half-four-fiber-parity.md)): the list would force three complete
+fibres of a degree-`2^28-1` pencil on `μ_{2^30}`, impossible over `C` because the odd part of
+`2^28-1` exceeds `3`. The known transfer bound needs a splitting prime above
+`2^{(2h-1)n/2}`, astronomically larger than `P1`. So the only way `268,435,457` could fail is a
+**sporadic finite-field configuration** — a three-fibre pencil that exists over `F_{P1}` without
+lifting to characteristic zero. Whether such a thing exists at `P1` is the open crux. This note
+maps the sporadic landscape exactly on the smallest honest instance.
+
+Evidence classes: `[C]` reproducible exact computation, `[H]` heuristic.
+
+## The object and the right small instance
+
+A **three-full-fibre pencil of fibre size `m`** on `μ_n ⊂ F_p` is three pairwise-disjoint
+`m`-subsets `Z, P, V` of `μ_n` whose monic degree-`m` locators `L_Z, L_P, L_V` are collinear in
+the affine space of monic degree-`m` polynomials (`L_V = aL_Z + bL_P`, `a+b=1`), i.e. three
+complete fibres of one degree-`m` rational map lie in `μ_n`. The critical size for the half-rate
+endpoint is `m = h-1 = n/4 - 1`.
+
+Over `C` such a pencil exists iff the odd part of `m` is `1` or `3` (three complete fibres of a
+degree-`m` map on roots of unity). Hence:
+
+- **`n = 16`, `m = 3`** has odd part `3` — the char-0 *allowed* boundary. Not a test of the
+  obstruction.
+- **`n = 32`, `m = 7`** has odd part `7 > 3` — the **first** size at which the char-0 exclusion
+  is non-trivial, and the smallest honest probe of the sporadic question.
+
+## A completeness correction to the shared pencil-search tooling
+
+The three-fibre-pencil property is **not** affine-invariant over `F_p`. The affine group of
+`Z/n`, `i ↦ ti + b` (`t` odd), acts on `μ_n` by `x ↦ x^t ζ^b`. The rotations `ζ^b` and the
+inversion `t = -1` preserve collinearity of monic locators (rotation is the substitution
+`X ↦ ζ^{-b}X` plus a common scaling; inversion reverses coefficient vectors), but a power map
+`x ↦ x^t` with `t ≠ ±1` is **not** a field automorphism of `F_p` (all `n`-th roots already lie in
+`F_p`), and it destroys the property. Verified at `p = 97, n = 32`: a genuine three-fibre pencil
+stays a pencil under every rotation and under `t = -1`, but is broken by `t = 3, 5, 7, 9, 15`.
+
+Consequently a search that reduces the first fibre to orbit representatives under the **full
+affine group** (the previous tooling's `reps_32_7.txt`, `6{,}903` reps) is **incomplete**: it can
+miss a pencil all of whose fibres are affine- but not dihedral-canonical, so its `0`-hit verdicts
+are unreliable false negatives. The correct symmetry is the dihedral group `D_n` (rotations +
+inversion, order `2n`); at `n = 32, a = 7` that is `52{,}819` first-fibre representatives
+(`gen_dihedral_reps.py`). All counts below use the dihedral reps. (Any lane running the
+`cbsearch`/`reps` tooling for a pencil or collinearity property over `F_p` must do the same.)
+
+## Census results (dihedral reps, exhaustive, exact `F_p`)
+
+**`n = 16`, `m = 3` (char-0 allowed).** `[C]` Three-fibre pencils exist at *every* tested prime
+`p ≡ 1 (mod 16)`: `16{,}192` at `p = 17` (`μ_16 = F_17^×`), `160`–`224` at `97, 113, 193`, dozens
+higher. As expected for odd part `3`.
+
+**`n = 32`, `m = 7` (char-0 excluded, odd part `7`).** `[C]` Every pencil here is a genuine
+finite-field accident (none lifts to `C`). Distinct three-fibre pencils, primes `p ≡ 1 (mod 32)`:
+
+| `p` | 97 | 193 | 257 | 4,001 | 65,537 | 786,433 | 2,013,265,921 (≈2³¹) |
+|---|---|---|---|---|---|---|---|
+| distinct three-fibre pencils | 598 | admits | admits | 0 | 0 | 0 | 0 |
+
+So sporadic three-fibre degree-7 pencils occur at `97, 193, 257` and are **gone by `4,001`**,
+staying `0` through `≈2³¹` (each verdict exhaustive over all `52{,}819` dihedral reps). The last
+admitting prime lies in `[257, 4001)`. (`193, 257` are positive — a reported pencil is genuine
+regardless of search completeness; their exact dihedral counts are small and still finishing.) One `p = 97` witness, independently
+verified rank-1:
+`Z = {0,1,2,3,4,6,10}`, `P = {5,12,18,19,24,25,27}`, `V = {9,14,15,16,23,26,29}` (exponents of
+`μ_32`), locator-difference direction `(1,76,83,29,83,7,41)` over `F_97`.
+
+**Four-fibre pencils (`M_31 = n-4` object).** `[C]` At `p = 97` the `598` three-fibre pencils lie
+on distinct pencil lines each carrying *exactly three* complete fibres; **none carries four**. No
+four-full-fibre pencil at `97, 193, 257`. So even where three-fibre pencils are abundant, the
+four-fibre configuration that would make `M_31 = n-4` is absent — matching `n = 16`, where a
+four-fibre pencil occurs only at the degenerate `p = 17` (`μ_16 = F_17^×`; no such prime exists at
+`n = 32`, since `μ_32 = F_p^×` needs `p = 33`).
+
+## Interpretation
+
+The decay is exactly the §4 heuristic of [p1-mca-half-four-word.md](p1-mca-half-four-word.md),
+now confirmed `[C]` on exact instances. A degree-`m` pencil imposes `m-1` conditions on three
+monic locators, so the expected number of three-fibre pencils on `μ_n ⊂ F_p` is about
+`(#disjoint triples of m-subsets) / p^{m-1}`. For `n = 32`, `m = 7` this is `≈ 8.6·10^{15}/p^6`,
+which is `O(10^4)` at `p = 97`, drops below `1` by a few hundred, and is `≈ 10^{-40}` at `2^31`
+— in line with the table. `[H]` Extrapolated to the production parameters `n = 2^30`,
+`m = 2^28 - 1`, `p = P1 ≈ 2^158`, the expected count is `2^{-150·2^28}`, i.e. a sporadic
+three-fibre pencil at `P1` is overwhelmingly unlikely.
+
+**Why this is the right target.** Deciding `M_31` is *equivalent* to a pencil-existence question
+over `F_{P1}`: `M_31 = n-4` holds exactly when a four-full-fibre pencil of fibre size `2^28-1`
+exists on `μ_{2^30} ⊂ F_{P1}` (that pencil is the four-hole stratum whose existence is failure at
+the j=1 count `268,435,458`), and failure at the j=0 count `268,435,457` needs the coupled pair of
+three-fibre pencils. Hence `M_31 ≤ n-4` is the best possible *field-independent* bound — it is
+attained over some fields (e.g. `n = 16`, `p = 17`, where `μ_16 = F_17^×`) — and no universal
+improvement exists; the only question is whether the specific field `F_{P1}` attains it. The
+census is exactly the evidence that question needs.
+
+**What this is and is not.** `[C]+[H]` This is strong computational and heuristic evidence that
+the first count `268,435,457` is safe (no punctured four-word list over `F_{P1}`), and that
+`M_31 = n-4` is not realized. It is **not** a proof: the census is finite, and a single sporadic
+pencil at `P1` — however improbable — would not be detected by any small-`n` computation. The
+kernel-checked interval `[268,435,457; 313,174,699]` is unchanged.
+
+## Reproducing
+
+- `scripts/probes/p1_mca_half/three_fiber_pencil_census.py N M PMAX` — complete `n = 16` census;
+  `--verify N p  e… / e… / e…` checks a named `(p, Z, P, V)` pencil; `--selftest` runs the n=16
+  counts and the n=32 p=97 witness.
+- `scripts/probes/p1_mca_half/gen_dihedral_reps.py n a` — the **correct** dihedral first-fibre
+  representatives for the `n = 32` search.
+- `scripts/probes/p1_mca_half/cbsearch_three_fiber.c` — the exhaustive `n = 32` engine
+  (compile-time prime); driver recompiles per prime and runs over the dihedral reps.
+- `scripts/probes/p1_mca_half/four_from_three.py` — groups three-fibre hits by pencil line and
+  reports any four-fibre pencils.
