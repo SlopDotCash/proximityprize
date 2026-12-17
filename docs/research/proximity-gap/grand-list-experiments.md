@@ -179,14 +179,18 @@ the current formal intervals are in [the staircase bracket](staircase-lists.md).
 
 | Rate | First failure at least | First failure at most |
 |---|---:|---:|
-| 1/2 | 351,445,312 | 524,287,967 |
+| 1/2 | 351,449,267 | 524,287,967 |
 | 1/4 | 599,662,225 | 794,820,609 |
 | 1/8 | 763,069,706 | 931,135,489 |
 | 1/16 | 869,444,372 | 1,002,438,657 |
 
-At half rate, [pricing contacts on a fixed set of marked sites](marked-contact-half.md)
-adds another **1,470** safe errors. The complete rank and geometry argument
-is written. The local cost comparison and endpoint arithmetic are in Lean.
+At half rate, [a weighted grade and new weight-eight support](combined-722293.md)
+add **3,513** safe errors beyond the
+[marked-contact calculation](marked-contact-half.md). The full replay
+covers 268 cases. The rank and geometry argument is written. Lean checks
+local grade inequalities and the earlier marked-contact comparison.
+[Simultaneous caps and switching moment estimates](joint-caps-half.md)
+add **442** more errors to the safe range, reaching **351,449,266**.
 
 At rates $1/8$ and $1/16$ the [boundary of the retained graph](pp26-terminal.md)
 gives smaller populations at 310,672,158 and 204,297,453 agreements.

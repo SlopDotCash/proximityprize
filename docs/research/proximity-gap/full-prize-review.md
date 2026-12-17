@@ -48,8 +48,8 @@ three-family construction attains it on the subgroup.
 At 24 errors the [maximum is 107](affine-core-prices.md). This
 uses a written counting proof and a finite integer verifier.
 For budgets 631 through 1,127, [four directions at infinity](affine-direction-prices.md)
-give first MCA failure at 28 errors. For budgets 1,373 through 4,959,
-[odd-plane pairing](odd-plane-pencils.md) and
+give first MCA failure at 28 errors. For budgets 1,371 through 4,959,
+[site charges](plane-site-debits.md), [odd-plane pairing](odd-plane-pencils.md) and
 [charges along three-site lines](affine-line-pencils.md) with an
 [exact field-size sieve](hesse-budget-sieve.md) and
 [three-line rigidity](affine-four-hit-rigidity.md)
@@ -82,7 +82,7 @@ For every prime $P_{\rm BLS}\le p<2^{256}$, every smooth domain of that length a
 | Rate | First failure at least | At most | At most for $p<2^{255}$ |
 |---|---:|---:|---:|
 | 1/2 | 344,548,886 | 520,093,677 | 520,093,638 |
-| 1/4 | 588,136,823 | 792,723,457 | 792,723,456 |
+| 1/4 | 588,148,623 | 792,723,457 | 792,723,456 |
 | 1/8 | 751,799,825 | 926,941,185 | 926,941,185 |
 | 1/16 | 860,151,825 | 1,000,341,505 | 1,000,341,505 |
 
@@ -109,6 +109,12 @@ safe errors to the [two-contact bound](quadratic-contact-rebates.md).
 This holds on all injective grids. Lean checks the terminal comparisons
 and budget subtraction. The geometry remains written and the finite
 case split uses an exact integer and rational replay.
+
+The [enlarged joint-degree-two comparison](quarter-joint-two-extension.md)
+adds another **11,800** safe errors at quarter rate. The full written
+argument checks all 64,360 allocations, including 58 endpoint comparisons
+for the larger source. The local inequalities and the final budget
+comparison are in Lean.
 
 At rate $1/4$, the [order-eight contact argument](quarter-eighth-contact.md)
 adds **3,400** safe errors to the filtration estimate. When the fourth-jet
@@ -385,8 +391,9 @@ domain over any field. This leaves **29 ≤ M₈ ≤ 71** on smooth domains
 in characteristic zero or above 113. At budgets **71–279** the first
 failure is nine or ten. On smooth grids in characteristic zero or with
 $p^b>2^{160}$, [matching prices](sixteen-cubic-matching-prices.md)
-give **29 ≤ M₈ ≤ 68**. The same nine-or-ten conclusion then includes
-**68–70**. For **266–279** it is exactly ten when
+give **29 ≤ M₈ ≤ 68**. [Joint matching charges](sixteen-cubic-joint-matchings.md)
+then give **29 ≤ M₈ ≤ 67** under the same guard. The nine-or-ten conclusion
+now includes **67–70**. For **266–279** it is exactly ten when
 $p^b>2^{160}$ with $b=|⟨p,-1⟩ \bmod 16|$, by the
 [nine-error bound](sixteen-cubic-all-directions.md). The upper bounds
 are written proofs with exact arithmetic checks and Lean lemmas for

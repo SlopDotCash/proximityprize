@@ -98,3 +98,30 @@ different images, so it admits the pinned local tests. The lifted initial
 equation is nonzero and has ordinary degree at most $\deg_w(Q)$. Applying
 the hypersurface count and then dividing by $M$ gives the inequality.
 Injective base change preserves the polynomial support and the list size.
+
+## From a differential equation to an interleaved list
+
+Let $h$ cap the degree in the last jet. At order three define
+$D_2=2h\nu$, $D_1=2D_2^2$, $D_0=2D_1^2$ and
+$P(v)=kn\max(1,2(v-1))/A$. The
+[full count](../../../ArkLib/Research/ProximityGap/Frontier/WeightedPinnedList.lean)
+bounds the scalar list by
+
+$$
+ \frac{J R^3}{M}+D_2P(D_2)^2+D_1P(D_1)+D_0.
+$$
+
+Only the first term uses the affine weights. Each of the other three
+terms counts solutions that reached a lower-order equation. The
+characteristic must be zero or larger than $k-1,D_2,D_1,D_0$. Requiring
+$u+3b\le k-1$ suffices for the weight guards. The remaining conditions
+are $u>0$, $u\le b+\delta$ and $M\le R$.
+
+[WeightedCappedList](../../../ArkLib/Research/ProximityGap/Frontier/WeightedCappedList.lean)
+obtains the total degree and index bounds from the same interpolation
+support. Whenever the source size exceeds the total local rank bound,
+a nonzero equation exists. The scalar theorem also applies over a rational
+function field. Projecting there gives the same bound for every
+interleaving width on an injective prime-field grid of length $2^{30}$.
+The numerical theorem for a specific profile must still verify the rank,
+source, guards and final charge.
