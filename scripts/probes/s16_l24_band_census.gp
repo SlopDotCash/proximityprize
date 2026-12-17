@@ -27,8 +27,38 @@ read("s16_l24_bkz.gp");
 \\ log of the expected number of lattice vectors of squared length <= W (Gaussian heuristic)
 log_ball_count(h, W, logdet) = (h/2)*log(Pi) - lngamma(h/2 + 1) + (h/2)*log(W) - logdet;
 
+\\ Incremental variant (used for n = 64, INCREMENTAL = 1): enumerate W = 1, 2, ... and stop
+\\ at the first W holding a ternary element, or when the count exceeds 2*CAP.
+INCREMENTAL = 0;
+census_incremental(n, p, z, Wmax, CAP) =
+{
+  my(h = n/2, g = Mod(znprimroot(p), p)^((p-1)/n));
+  my(A = matrix(z, h, i, j, lift(g^((2*i-1)*(j-1)))));
+  my(Kr = matkermod(A, p));
+  my(H = mathnf(concat(Kr, p*matid(h))));
+  my(Bm = H*qflll(H), G = Bm~*Bm);
+  my(lam = -1, wt = -1, e2 = -1, done = 0, cnt = 0, W = 0, r, V, c, mx, s);
+  while (W < Wmax,
+    W++;
+    r = qfminim(G, W, CAP + 1);
+    if (r[1] > 2*CAP, break);
+    cnt = r[1];
+    V = r[3];
+    for (k = 1, #V,
+      c = Bm*V[,k];
+      mx = vecmax(abs(c));
+      s = norml2(c);
+      if (lam < 0 || s < lam, lam = s);
+      if (mx <= 1 && (wt < 0 || s < wt), wt = s);
+      if (mx <= 2 && (e2 < 0 || s < e2), e2 = s));
+    done = W;
+    if (wt >= 0 && e2 >= 0, break));
+  [lam, wt, e2, done, cnt];
+}
+
 census_one(n, p, z, Wmax, CAP) =
 {
+  if (INCREMENTAL, return(census_incremental(n, p, z, Wmax, CAP)));
   my(h = n/2, g = Mod(znprimroot(p), p)^((p-1)/n));
   my(A = matrix(z, h, i, j, lift(g^((2*i-1)*(j-1)))));
   my(Kr = matkermod(A, p));
