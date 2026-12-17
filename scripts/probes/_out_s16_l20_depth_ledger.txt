@@ -102,9 +102,9 @@
 # first depth where the proved averaged bound is vacuous: 11; first depth where the heuristic value n^{2s}/P itself exceeds the whole raw budget: 12
 
 ## shares used in `_S16L20DepthFiveSixAlmostAllPrimes.lean` (P = 2^158)
-depth 5: threshold E_s >= 2^219; (2s)^3 = 1000 <= 2^10 = 1024: True
-   (W_s + 2^219)/A_s = 2^-16.822  (share of the Wick budget used at this depth)
-   bad primes >= 2^158:  <= d n^{2s} / (c * 158 * 2^t) = 2^75.433
-depth 6: threshold E_s >= 2^256; (2s)^5 = 248832 <= 2^18 = 262144: True
-   (W_s + 2^256)/A_s = 2^-8.278  (share of the Wick budget used at this depth)
-   bad primes >= 2^158:  <= d n^{2s} / (c * 158 * 2^t) = 2^98.544
+depth 5: threshold E_s >= 2^229; (2s)^3 = 1000 <= 2^10 = 1024: True
+   (W_s + 2^229)/A_s = 2^-6.822  (share of the Wick budget used at this depth)
+   bad primes >= 2^158:  <= d n^{2s} / (c * 158 * 2^t) = 2^65.433
+depth 6: threshold E_s >= 2^258; (2s)^5 = 248832 <= 2^18 = 262144: True
+   (W_s + 2^258)/A_s = 2^-6.278  (share of the Wick budget used at this depth)
+   bad primes >= 2^158:  <= d n^{2s} / (c * 158 * 2^t) = 2^96.544

@@ -13,7 +13,7 @@ So the raw-cardinality obligation at depth s with a share `f` of the Wick budget
 T_s = W_s + E_s(p) with W_s <= (2s-1)!! n^s the characteristic-zero count and E_s(p) the number
 of exceptional tuples.  Heuristically E_s(p) ~ n^{2s}/p.
 
-Averaged bound (Lean: `_S16L20SharpAveragedLedger.sum_excess_le`; exact data:
+Averaged bound (Lean: `_S16L20SharpAveragedLedger.sum_excAt_le`; exact data:
 `s16_l20_mechanism_exact.py`): for every finite set S of primes p >= P splitting mu_n,
 
     sum_{p in S} E_s(p) * log2(P) <= n^{2s} * L_s,       L_s = log2(2s)   [proved]
@@ -122,7 +122,7 @@ def main():
 
     # shares used by the Lean corollary
     P("\n## shares used in `_S16L20DepthFiveSixAlmostAllPrimes.lean` (P = 2^158)")
-    for s, t, cnum, dnum in ((5, 219, 3, 10), (6, 256, 5, 18)):
+    for s, t, cnum, dnum in ((5, 229, 3, 10), (6, 258, 5, 18)):
         A = c(s) * n ** s
         Wb = dfact(2 * s - 1) * n ** s
         P("depth %d: threshold E_s >= 2^%d; (2s)^%d = %d <= 2^%d = %d: %s" %
