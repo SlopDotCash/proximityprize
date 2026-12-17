@@ -1,5 +1,11 @@
 # Proximity Prize research progress
 
+**2026-12-17 · Eighth-rate MCA safety through 752,141,824 errors.**
+[Leading coefficients and specialized multiplicity](mca-eighth-top.md)
+add 100,000 errors. The replay covers 183,828 shapes and all 401 new
+degree-14 partitions. Lean checks the 42 normalized recovery cases and
+two characteristic-two obstructions. Geometry and assembly remain written.
+
 **2026-12-17 · Every dyadic list exponent below $5/23$.**
 [Squaring the completed character sums](dyadic-character-values.md)
 puts the high-conductor terms in the range of Chen, Gupta and Li's
