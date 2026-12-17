@@ -20,7 +20,12 @@ Facts checked:
 import argparse
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
+    argparse.ArgumentParser(
+        description=__doc__, allow_abbrev=False).parse_args()
+    if not __debug__:
+        raise SystemExit(
+            "probe_rate_quarter_p1_global_consistency: run with assertions "
+            "enabled (python -O strips its verification asserts)")
 
 import itertools
 import random
