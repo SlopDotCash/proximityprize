@@ -591,6 +591,14 @@ import ArkLib.Research.ProximityGap.Frontier.FiveEighthThreeHeadCover
 import ArkLib.Research.ProximityGap.Frontier.FiveEighthsPlateauThreshold
 import ArkLib.Research.ProximityGap.Frontier.FiveHeadFiberRigidity
 import ArkLib.Research.ProximityGap.Frontier.FiveHeadTrianglePacking
+import ArkLib.Research.ProximityGap.Frontier.FixedHasseBasis
+import ArkLib.Research.ProximityGap.Frontier.FixedHasseDeterminant
+import ArkLib.Research.ProximityGap.Frontier.FixedHassePolarCap
+import ArkLib.Research.ProximityGap.Frontier.FixedHassePopulation
+import ArkLib.Research.ProximityGap.Frontier.FixedHasseQuarterSafety
+import ArkLib.Research.ProximityGap.Frontier.FixedHasseRows
+import ArkLib.Research.ProximityGap.Frontier.FixedHasseSectionCap
+import ArkLib.Research.ProximityGap.Frontier.FixedHasseTranslation
 import ArkLib.Research.ProximityGap.Frontier.FixedHitFrequency
 import ArkLib.Research.ProximityGap.Frontier.FlatSectionWeightedDescent
 import ArkLib.Research.ProximityGap.Frontier.FlatSurfacePopulation
@@ -1664,6 +1672,7 @@ import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuadraticFactor
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuadraticOrCubic
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuadraticPopulation
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuadraticScalarClass
+import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuarterAnswer
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuarticInterpolation
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuarticReceivedOrders
 import ArkLib.Research.ProximityGap.Frontier.SecondPrimeQuarticWeightBound

@@ -1,5 +1,15 @@
 # Proximity Prize research progress
 
+**2026-12-17 · A stronger operational MCA lower bound for P2.**
+At quarter rate the [fixed Hasse proof](fixed-hasse-quarter-safety.md)
+certifies safety through **530,004,682 errors** on every injective grid
+at every positive width. It gains 25,527 steps over the previous Lean
+proof. The [operational answer](../../../ArkLib/Research/ProximityGap/Frontier/SecondPrimeQuarterAnswer.lean)
+on every smooth P2 domain of length $2^{30}$ lies in **[530,004,683,
+553,648,129]**. The full scalar and interleaved maximum list sizes agree
+through **667,655,525 errors**. The stronger written MCA endpoints
+**[536,020,001, 553,648,128]** still require formalization.
+
 **2026-12-17 · The six remaining spare degrees at half rate.**
 A [primitive graph](apolar-spare-graph.md) describes the unused root
 of the locator over every deficient coordinate. It is constant exactly
