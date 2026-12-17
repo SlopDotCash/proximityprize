@@ -1,5 +1,18 @@
 # Proximity Prize research progress
 
+**2026-12-17 · An archimedean necessary condition for grid fibres over C (lane 08).**
+[The circle walk](fewhead-circle-walk.md): after the reality lemma, every Galois conjugate of a
+three-fibre map on `mu_n` is a real map from the unit circle to `RP^1`. Reading the grid labels in
+each Galois order must therefore give a word accepted by an explicit automaton. The automaton
+encodes Rolle turns, the cyclic order of `0, 1, oo`, winding parity and reflection-pair parities.
+Equivalently, without extra points the letter changes have constant sign once corrected by the
+parity of repeats. The condition fails over `F_p` by design, so the meta-argument against
+abc-type proofs does not apply to it. It is not sharp alone (on `mu_16` it admits `r = 14` at
+`m = 5`, true maximum 12). Combined with a rank test it gives an exact enumeration method,
+validated on every known configuration and by two independent implementations. The open
+one-full profiles on `mu_64` are not yet decided. `[P]` for the lemma, `[C]` for the small cases;
+no production endpoint moves. Probes: `scripts/probes/fewhead_circle_walk/`.
+
 **2026-12-17 · Surplus two excluded on the smooth production grid.**
 [Dense complete fibres](dense-grid-fibres.md) force a rational map to
 be cyclic or dihedral by interpolation of a logarithmic derivative.
