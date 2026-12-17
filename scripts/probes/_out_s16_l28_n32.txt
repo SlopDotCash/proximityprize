@@ -5,7 +5,7 @@
       1 385
       2 408
       1 544
-      1 578
+      3 578
 ## climbs at (32,4,k+2) [rate 1/8]: top local maxima (count, list size)
       2 57
       9 58
@@ -46,7 +46,16 @@ BEST one-point members: 36 (product exponent 4)
 n=32 k=4 h=8 subsets=42504
 BEST one-point members: 40 (product exponent 1)
 ## full list of the optimal family word at (32,8,k+2), h = 4: 578
-## full list of the optimal family word at (32,16,k+2), h = 2: 
+## (32,16,k+2) family runs (distinct codewords = rigorous lower bound on the list of WORD), p = 2013265921, then p = 469762049
+cf_32_16_2.txt:n=32 k=16 h=2 subsets=119759850
+cf_32_16_2.txt:BEST one-point members: 1818 (product exponent 8)
+cf_32_16_2.txt:DISTINCT codewords from the family: 1684 (of which 134 agree on two or more coset points)
+cf_32_16_4b.txt:BEST one-point members: 1208 (product exponent 4)
+cf_32_16_4b.txt:DISTINCT codewords from the family: 1174 (of which 30 agree on two or more coset points)
+cf2_32_16_2.txt:BEST one-point members: 1818 (product exponent 8)
+cf2_32_16_2.txt:DISTINCT codewords from the family: 1684 (of which 134 agree on two or more coset points)
+cf2_32_8_4.txt:BEST one-point members: 568 (product exponent 0)
+cf2_32_8_4.txt:DISTINCT codewords from the family: 557 (of which 11 agree on two or more coset points)
 ## pullbacks through x -> x^2 of the quotient product class: (32,8,k+2): 273, (32,16,k+2): P(16,8) = 715
 pullback2_prod_c1 0
 pullback4_prod_c1 0
