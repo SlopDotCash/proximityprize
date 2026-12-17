@@ -1,4 +1,4 @@
-STATUS: PARTIAL — 1b proved and stacked on lane 27's 1c; new production floors 335,959,853 / 578,055,009 / 740,684,153 / 849,317,017; 1d and 1e open (missing two-cut degree lemma)
+STATUS: PARTIAL — 1b + 1c production at 335,959,853 / 578,055,009 / 740,685,068 / 849,320,828; two-cut degree (1d/1e input) and on-variety count proved; 1d factorization coverage open; 1d worth ≤ 21k on current Lean profiles
 
 # Lane 30 — steps 1b and 1e of the shortened-jet MCA chain (monomial-region-embedding)
 
@@ -116,7 +116,7 @@ whose minimal primes have bounded degree sum; what is missing is the degree inpu
   §6 interpolation refinements (block cover, quadratic kernel, exact local ranks) are what move
   the binding interpolation count; they are independent of 1b and of the two-cut lemma.
 
-## Ranked open leads
+## Ranked open leads (first pass)
 
 1. The two-generator filtered Koszul bound above, in the region embedding (unlocks 1d and the
    residual part of 1e at `price¹`).
@@ -124,3 +124,68 @@ whose minimal primes have bounded degree sum; what is missing is the degree inpu
    profiles the interpolation count binds, so this is the only route to further gains without
    1d.
 3. The shaped index invariant (`exact` mode): +915 at 1/8, +3,811 at 1/16, cheap.
+
+## Update (second pass)
+
+**Lead 3, shaped index invariant [L].** `_S16L30RegionShapedIndex.lean` (376f0ada6f):
+`ShapeStays Q f e z` (surviving monomials keep `b₁ ≤ f (b₂ + z)`, `b₂ + z ≤ e`), `.step`,
+`.index_le` (index `≤ shapeIndex f e z = max_{z≤b≤e}(f b + 2b) − 2z`), `certificate_with_shape`,
+`chain_bound_shaped`, `pcostShaped`. `_S16L30RegionShapedExact.lean` (constants decided by the
+kernel; A = 737781971 / 495694133 / 333056756 / 224420996, H = 107813 / 95809 / 97742 / 102577)
+and `_S16L30RegionExactProduction.lean` (5d6b3ca505): `production` at
+
+| Rate | safe | gain over `S16L30RegionProduction.safe` |
+|---|---:|---:|
+| 1/2 | 335,959,853 | 0 |
+| 1/4 | 578,055,009 | 0 |
+| 1/8 | 740,685,068 | +915 |
+| 1/16 | 849,320,828 | +3,811 |
+
+**Lead 1, two-equation cuts [L] — no Koszul complex needed.** `_S16L30RegionTwoCut.lean`
+(c4a1c1e75e). In the region embedding the two-cut degree follows from the library's principal-cut
+Bézout bound for a prime (`principalCut_sum_affineDegree_minimalPrimes_le`) applied to each
+minimal prime of the pulled-back hypersurface, cut by a lift `g'` of the second equation:
+`natDegree_minimalPrimes_comap_region` (= 3), `natDegree_twoCut` (= 2), and
+`sum_affineDegree_twoCut_region_le`: Σ_P Σ_{Q ∈ minPrimes(P ⊔ g')} deg Q ≤ b · regionDegree,
+for `totalDegree g' ≤ b` and `g' ∉ P` for every minimal prime `P` (the coprimality hypothesis;
+not derived here). For `g = ∂F` with `F` in the unit region, `∂F` lies in the 1-fold region, so
+`b = 1` and the singular cut has degree at most the hypersurface degree, as the note claims.
+
+**1d count on a supplied variety [L].** `_S16L30RegionOnCut.lean` (2be613bfc0): `fixed_center_on`
+— the pinned count for a second-order stage whose joint points lie on any finite family of primes
+of dimension `≤ d` and total degree `≤ Dg` in an embedding containing the stage's cuts:
+`S.card ≤ Dg · (kn/A)^d`. With the two-cut family (`d = 2`) this is the charge of the later top
+stages of step 1d.
+
+**1d probe [P].** `scripts/probes/s16_l30_onecubic_scan.py` (`_out_s16_l30_onecubic_scan.txt`):
+first top stage at `R³`, later top stages on `V(F, ∂F)` at `deg(F)·R²`, on the existing Lean
+profiles:
+
+| Rate | one-cubic safe | vs current | interpolation alone |
+|---|---:|---:|---:|
+| 1/2 | 335,968,908 | +9,055 | 335,972,418 |
+| 1/4 | 578,070,914 (cubic-parent) | +15,905 | 578,075,352 |
+| 1/8 | 740,705,039 (shaped) | +19,971 | 740,709,664 |
+| 1/16 | 849,341,952 (shaped) | +21,124 | 849,346,304 |
+
+So on the Lean profiles 1d is worth at most ~21k: the interpolation count binds. Its real value is
+on larger profiles: the note's verifier (`probe_sponsor_mca_shortened_jets.py`, rerun here) gives
+339,232,109 / 582,020,940 / 744,143,853 / 851,488,061 for one equation (1b+1c+1d with the note's
+block-rank counts, profiles `m≈121–151`, `W≈65–107`, `v≈206–399`) and the headline with 1e. Those
+profiles need rank certificates (covers/parents in the `CubicParentMca` format) that do not exist in
+Lean; that is interpolation-side work, not step 1d.
+
+**Still open for 1d [A].** The factorization coverage: split the certificate into products `F_r`
+of distinct irreducible factors of actual order `r` over the joint ring, prove `gcd(F_r, ∂F_r) = 1`
+(characteristic above the jet degree; each factor depends on `U_r` with degree below `p`), show
+every bad witness solves some `F_r` and is either regular for it (`R³` stage) or lies on
+`V(F_r, ∂F_r)` with a later regular stage of the chain of `∂F_r` (`fixed_center_on` with the
+two-cut family), and translate `g' ∉ P` from coprimality. Then a production on the 1d charge.
+
+## Ranked open leads (updated)
+
+1. Lean rank certificates for larger interpolation profiles (the binding constraint; without them
+   1d adds ≤ 21k and 1e nothing measurable).
+2. 1d factorization coverage (above), then a production at the one-cubic floors (+9k–21k now).
+3. 1e: gcd of several interpolants and a coprime combination; its degree input is
+   `sum_affineDegree_twoCut_region_le` with `g'` the lifted combination.
