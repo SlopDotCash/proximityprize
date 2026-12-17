@@ -710,7 +710,10 @@ def _run(root: Path, base: str, lake: Path, work: Path, jobs: int, trees: tuple[
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    # allow_abbrev=False: --job/--timeou must not be silently accepted
+    # as --jobs/--timeout, or a typo'd flag changes the audit unnoticed.
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
+                                     allow_abbrev=False)
     parser.add_argument("base", help="commit whose build is trusted, for example the last "
                                      "commit with a completed CI run")
     parser.add_argument("--lake", help="a .lake directory with compiled modules "
@@ -722,6 +725,11 @@ def main() -> int:
     where.add_argument("--keep", help="directory used in place and kept for the next run, "
                                       "which then compiles only what changed or failed")
     def positive(text: str) -> int:
+        # Plain decimal only: int() also accepts +4, 0_4, surrounding
+        # whitespace and non-ASCII digits.
+        if re.fullmatch(r"(0|[1-9][0-9]*)", text) is None:
+            raise argparse.ArgumentTypeError(
+                f"expected a plain decimal integer, got {text!r}")
         value = int(text)
         if value < 1:
             raise argparse.ArgumentTypeError("must be at least 1")
