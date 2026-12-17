@@ -9,6 +9,16 @@ contains a four-dimensional consecutive block up to multiplication
 by a fixed factor. Their product spans seven dimensions, so the total
 rank is at most 16. This blocks a degree-only proof of rank 21.
 The spaces supply no marked list on a common received word.
+
+## 2026-12-17 · Two fixed families of cubic path sums
+
+For a degree-seven denominator on 512 quotient sites,
+[rotating the two trees independently](mca-rotated-cubics.md) gives
+too few masks. Even with arbitrary extra hits at both poles, at most
+94.88% of the BLS label budget can be reached with one fixed pair
+of path vectors and one candidate pair per mask. Pooling different
+targets or varying the ordinary patch requires a separate argument.
+
 ## 2026-12-17 · Changing the phase of a calibrated 131-fibre fold
 
 When the two received rows admit representatives on the calibration

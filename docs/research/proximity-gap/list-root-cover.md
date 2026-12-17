@@ -77,3 +77,6 @@ differences exceed $n/200$. This is a global necessary condition on
 the list, with no assumed cover. The ambient number of such root
 sets is still too large to derive a new unrestricted threshold by
 this argument alone.
+
+[Simultaneous separation](list-separated.md) instead extracts an entire
+sublist on which **every** pair satisfies the directed separation tests.
