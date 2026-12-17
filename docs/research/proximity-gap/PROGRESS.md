@@ -18,6 +18,16 @@ extra noncollinear triples. Lean proves the combined count from the
 geometric prices. A written construction gives 4,960 failures at three
 agreements. The exact maximum at four agreements remains open.
 
+**2026-12-17 · p-adic lifting does not separate accidental pencils.**
+[Five untried routes](wild-padic-lifting.md) to the transfer wall are
+closed with proofs and exact probes. At a triple of fibres the
+configuration scheme over $\mathbb{Z}_p$ is $\operatorname{Spec}\mathbb{Z}_p/p^m$,
+so the Jacobian has full rank at every pencil and accidents are non-flat,
+not singular. All eight certificates lift only to first order; second-order
+accidents exist at $(n,p)=(64,193)$. Accident covers are simply branched
+with $2d-5$ moduli. The Carlitz analogue over $\mathbb{F}_2[t]$ has the same
+norm band and the same first-moment counts. No endpoint moves.
+
 **2026-12-17 · When arbitrary generators preserve the MCA error.**
 If affine-line error is below one, [every generator](operational-generator-lossless.md)
 has exactly the same operational error after any nonempty interleaving,

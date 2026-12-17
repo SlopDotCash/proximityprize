@@ -1,0 +1,115 @@
+n=16 d=2 p=17: 8624 pencils, 1328 from char 0; accident depth histogram {1: 7296}; first-moment prediction for depth>=1,2,3: 6987.8, 411.045, 24.17912
+n=16 d=2 p=97: 1712 pencils, 1328 from char 0; accident depth histogram {1: 384}; first-moment prediction for depth>=1,2,3: 1224.7, 12.625, 0.13016
+n=16 d=2 p=113: 1584 pencils, 1328 from char 0; accident depth histogram {1: 256}; first-moment prediction for depth>=1,2,3: 1051.3, 9.303, 0.08233
+n=16 d=2 p=193: 1360 pencils, 1328 from char 0; accident depth histogram {1: 32}; first-moment prediction for depth>=1,2,3: 615.5, 3.189, 0.01652
+n=16 d=2 p=241: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 492.9, 2.045, 0.00849
+n=16 d=2 p=257: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 462.2, 1.799, 0.00700
+n=16 d=2 p=337: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 352.5, 1.046, 0.00310
+n=16 d=2 p=353: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 336.5, 0.953, 0.00270
+n=16 d=2 p=401: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 296.2, 0.739, 0.00184
+n=16 d=2 p=433: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 274.3, 0.634, 0.00146
+n=16 d=2 p=449: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 264.6, 0.589, 0.00131
+n=16 d=2 p=577: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 205.9, 0.357, 0.00062
+n=16 d=2 p=593: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 200.3, 0.338, 0.00057
+n=16 d=2 p=641: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 185.3, 0.289, 0.00045
+n=16 d=2 p=673: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 176.5, 0.262, 0.00039
+n=16 d=2 p=769: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 154.5, 0.201, 0.00026
+n=16 d=2 p=881: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 134.8, 0.153, 0.00017
+n=16 d=2 p=929: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 127.9, 0.138, 0.00015
+n=16 d=2 p=977: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 121.6, 0.124, 0.00013
+n=16 d=2 p=1009: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 117.7, 0.117, 0.00012
+n=16 d=2 p=1153: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 103.0, 0.089, 0.00008
+n=16 d=2 p=1201: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 98.9, 0.082, 0.00007
+n=16 d=2 p=1217: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 97.6, 0.080, 0.00007
+n=16 d=2 p=1249: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 95.1, 0.076, 0.00006
+n=16 d=2 p=1297: 1328 pencils, 1328 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 91.6, 0.071, 0.00005
+n=16 d=3 p=17: 16192 pencils, 64 from char 0; accident depth histogram {1: 16128}; first-moment prediction for depth>=1,2,3: 11083.5, 38.351, 0.13270
+n=16 d=3 p=97: 160 pencils, 64 from char 0; accident depth histogram {1: 96}; first-moment prediction for depth>=1,2,3: 340.4, 0.036, 0.00000
+n=16 d=3 p=113: 224 pencils, 64 from char 0; accident depth histogram {1: 160}; first-moment prediction for depth>=1,2,3: 250.9, 0.020, 0.00000
+n=16 d=3 p=193: 128 pencils, 64 from char 0; accident depth histogram {1: 64}; first-moment prediction for depth>=1,2,3: 86.0, 0.002, 0.00000
+n=16 d=3 p=241: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 55.1, 0.001, 0.00000
+n=16 d=3 p=257: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 48.5, 0.001, 0.00000
+n=16 d=3 p=337: 128 pencils, 64 from char 0; accident depth histogram {1: 64}; first-moment prediction for depth>=1,2,3: 28.2, 0.000, 0.00000
+n=16 d=3 p=353: 96 pencils, 64 from char 0; accident depth histogram {1: 32}; first-moment prediction for depth>=1,2,3: 25.7, 0.000, 0.00000
+n=16 d=3 p=401: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 19.9, 0.000, 0.00000
+n=16 d=3 p=433: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 17.1, 0.000, 0.00000
+n=16 d=3 p=449: 96 pencils, 64 from char 0; accident depth histogram {1: 32}; first-moment prediction for depth>=1,2,3: 15.9, 0.000, 0.00000
+n=16 d=3 p=577: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 9.6, 0.000, 0.00000
+n=16 d=3 p=593: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 9.1, 0.000, 0.00000
+n=16 d=3 p=641: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 7.8, 0.000, 0.00000
+n=16 d=3 p=673: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 7.1, 0.000, 0.00000
+n=16 d=3 p=769: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 5.4, 0.000, 0.00000
+n=16 d=3 p=881: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 4.1, 0.000, 0.00000
+n=16 d=3 p=929: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 3.7, 0.000, 0.00000
+n=16 d=3 p=977: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 3.4, 0.000, 0.00000
+n=16 d=3 p=1009: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 3.1, 0.000, 0.00000
+n=16 d=3 p=1153: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 2.4, 0.000, 0.00000
+n=16 d=3 p=1201: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 2.2, 0.000, 0.00000
+n=16 d=3 p=1217: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 2.2, 0.000, 0.00000
+n=16 d=3 p=1249: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 2.1, 0.000, 0.00000
+n=16 d=3 p=1297: 64 pencils, 64 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 1.9, 0.000, 0.00000
+n=16 d=4 p=17: 4080 pencils, 72 from char 0; accident depth histogram {1: 4008}; first-moment prediction for depth>=1,2,3: 2139.3, 0.435, 0.00009
+n=16 d=4 p=97: 104 pencils, 72 from char 0; accident depth histogram {1: 32}; first-moment prediction for depth>=1,2,3: 11.5, 0.000, 0.00000
+n=16 d=4 p=113: 104 pencils, 72 from char 0; accident depth histogram {1: 32}; first-moment prediction for depth>=1,2,3: 7.3, 0.000, 0.00000
+n=16 d=4 p=193: 72 pencils, 72 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 1.5, 0.000, 0.00000
+n=16 d=4 p=241: 72 pencils, 72 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.8, 0.000, 0.00000
+n=16 d=4 p=257: 72 pencils, 72 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.6, 0.000, 0.00000
+n=16 d=4 p=337: 136 pencils, 72 from char 0; accident depth histogram {1: 64}; first-moment prediction for depth>=1,2,3: 0.3, 0.000, 0.00000
+n=16 d=4 p=353: 72 pencils, 72 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.2, 0.000, 0.00000
+n=16 d=4 p=401: 72 pencils, 72 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.2, 0.000, 0.00000
+n=16 d=4 p=433: 72 pencils, 72 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.1, 0.000, 0.00000
+n=16 d=4 p=449: 72 pencils, 72 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.1, 0.000, 0.00000
+n=16 d=4 p=577: 72 pencils, 72 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.1, 0.000, 0.00000
+n=16 d=4 p=593: 72 pencils, 72 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.1, 0.000, 0.00000
+n=16 d=4 p=641: 72 pencils, 72 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.0, 0.000, 0.00000
+n=16 d=4 p=673: 72 pencils, 72 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.0, 0.000, 0.00000
+n=16 d=5 p=17: 16 pencils, 0 from char 0; accident depth histogram {1: 16}; first-moment prediction for depth>=1,2,3: 24.2, 0.000, 0.00000
+n=16 d=5 p=97: 0 pencils, 0 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.0, 0.000, 0.00000
+n=16 d=5 p=113: 0 pencils, 0 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.0, 0.000, 0.00000
+n=16 d=5 p=193: 0 pencils, 0 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.0, 0.000, 0.00000
+n=16 d=5 p=241: 0 pencils, 0 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.0, 0.000, 0.00000
+n=16 d=5 p=257: 0 pencils, 0 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.0, 0.000, 0.00000
+n=16 d=5 p=337: 0 pencils, 0 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.0, 0.000, 0.00000
+n=16 d=5 p=353: 0 pencils, 0 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.0, 0.000, 0.00000
+n=16 d=5 p=401: 0 pencils, 0 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.0, 0.000, 0.00000
+n=16 d=5 p=433: 0 pencils, 0 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.0, 0.000, 0.00000
+n=16 d=5 p=449: 0 pencils, 0 from char 0; accident depth histogram {}; first-moment prediction for depth>=1,2,3: 0.0, 0.000, 0.00000
+n=32 d=2 p=97: 149504 pencils, 23520 from char 0; accident depth histogram {1: 125984}; first-moment prediction for depth>=1,2,3: 139890.3, 1442.168, 14.86771
+n=32 d=2 p=193: 79968 pencils, 23520 from char 0; accident depth histogram {1: 56448}; first-moment prediction for depth>=1,2,3: 70307.6, 364.288, 1.88750
+n=32 d=2 p=257: 66624 pencils, 23520 from char 0; accident depth histogram {1: 43104}; first-moment prediction for depth>=1,2,3: 52799.1, 205.444, 0.79939
+n=32 d=2 p=353: 53536 pencils, 23520 from char 0; accident depth histogram {1: 30016}; first-moment prediction for depth>=1,2,3: 38440.1, 108.896, 0.30849
+n=32 d=2 p=449: 44320 pencils, 23520 from char 0; accident depth histogram {1: 20800}; first-moment prediction for depth>=1,2,3: 30221.3, 67.308, 0.14991
+n=32 d=2 p=577: 40608 pencils, 23520 from char 0; accident depth histogram {1: 17088}; first-moment prediction for depth>=1,2,3: 23517.1, 40.758, 0.07064
+n=32 d=2 p=641: 36320 pencils, 23520 from char 0; accident depth histogram {1: 12800}; first-moment prediction for depth>=1,2,3: 21169.0, 33.025, 0.05152
+n=32 d=2 p=673: 33632 pencils, 23520 from char 0; accident depth histogram {1: 10112}; first-moment prediction for depth>=1,2,3: 20162.5, 29.959, 0.04452
+n=32 d=2 p=769: 32736 pencils, 23520 from char 0; accident depth histogram {1: 9216}; first-moment prediction for depth>=1,2,3: 17645.5, 22.946, 0.02984
+n=32 d=2 p=929: 28192 pencils, 23520 from char 0; accident depth histogram {1: 4672}; first-moment prediction for depth>=1,2,3: 14606.4, 15.723, 0.01692
+n=32 d=2 p=1153: 29856 pencils, 23520 from char 0; accident depth histogram {1: 6336}; first-moment prediction for depth>=1,2,3: 11768.7, 10.207, 0.00885
+n=32 d=2 p=1217: 28960 pencils, 23520 from char 0; accident depth histogram {1: 5440}; first-moment prediction for depth>=1,2,3: 11149.8, 9.162, 0.00753
+n=32 d=2 p=1249: 30112 pencils, 23520 from char 0; accident depth histogram {1: 6592}; first-moment prediction for depth>=1,2,3: 10864.2, 8.698, 0.00696
+n=32 d=2 p=1409: 29696 pencils, 23520 from char 0; accident depth histogram {1: 6176}; first-moment prediction for depth>=1,2,3: 9630.5, 6.835, 0.00485
+n=32 d=3 p=97: 893632 pencils, 1920 from char 0; accident depth histogram {1: 891648, 2: 64}; first-moment prediction for depth>=1,2,3: 834696.8, 88.713, 0.00943
+     depth-2 accident: A=(0, 2, 5) B=(1, 27, 30) C=(14, 18, 22) (g=28)
+     depth-2 accident: A=(0, 2, 29) B=(1, 4, 7) C=(12, 16, 20) (g=28)
+     depth-2 accident: A=(0, 3, 5) B=(4, 7, 10) C=(15, 19, 23) (g=28)
+n=64 d=2 p=193: 5992128 pencils, 372160 from char 0; accident depth histogram {1: 5610752, 2: 9216}; first-moment prediction for depth>=1,2,3: 5825095.1, 30181.840, 156.38259
+     depth-2 accident: A=(0, 1) B=(2, 17) C=(36, 46) (g=125)
+     depth-2 accident: A=(0, 1) B=(2, 19) C=(36, 48) (g=125)
+     depth-2 accident: A=(0, 1) B=(2, 29) C=(46, 48) (g=125)
+n=64 d=2 p=257: 4554880 pencils, 372160 from char 0; accident depth histogram {1: 4175424, 2: 7296}; first-moment prediction for depth>=1,2,3: 4374487.8, 17021.353, 66.23095
+     depth-2 accident: A=(0, 2) B=(1, 8) C=(21, 40) (g=81)
+     depth-2 accident: A=(0, 2) B=(1, 21) C=(8, 26) (g=81)
+     depth-2 accident: A=(0, 2) B=(1, 26) C=(21, 58) (g=81)
+n=64 d=2 p=449: 2728768 pencils, 372160 from char 0; accident depth histogram {1: 2352768, 2: 3840}; first-moment prediction for depth>=1,2,3: 2503882.8, 5576.576, 12.41999
+     depth-2 accident: A=(0, 1) B=(7, 12) C=(27, 33) (g=391)
+     depth-2 accident: A=(0, 1) B=(7, 32) C=(27, 53) (g=391)
+     depth-2 accident: A=(0, 1) B=(7, 38) C=(33, 53) (g=391)
+n=64 d=2 p=577: 2168576 pencils, 372160 from char 0; accident depth histogram {1: 1794496, 2: 1920}; first-moment prediction for depth>=1,2,3: 1948428.7, 3376.826, 5.85239
+     depth-2 accident: A=(0, 4) B=(1, 8) C=(21, 33) (g=557)
+     depth-2 accident: A=(0, 4) B=(1, 35) C=(21, 60) (g=557)
+     depth-2 accident: A=(0, 4) B=(1, 47) C=(33, 60) (g=557)
+n=64 d=2 p=641: 1998208 pencils, 372160 from char 0; accident depth histogram {1: 1626048}; first-moment prediction for depth>=1,2,3: 1753889.8, 2736.178, 4.26861
+n=64 d=2 p=769: 1700480 pencils, 372160 from char 0; accident depth histogram {1: 1326272, 2: 2048}; first-moment prediction for depth>=1,2,3: 1461955.0, 1901.112, 2.47219
+     depth-2 accident: A=(0, 1) B=(3, 20) C=(31, 33) (g=64)
+     depth-2 accident: A=(0, 1) B=(3, 32) C=(31, 45) (g=64)
+     depth-2 accident: A=(0, 1) B=(3, 34) C=(33, 45) (g=64)
