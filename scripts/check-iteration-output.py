@@ -64,6 +64,12 @@ def main(argv: list[str] | None = None) -> int:
     output = (buffer.read().decode("utf-8", errors="replace")
               if buffer is not None else sys.stdin.read())
     output = ANSI_RE.sub("", output)
+    # A UTF-8 BOM (a log saved or redirected by a Windows tool) decodes
+    # to a leading U+FEFF, which defeats the line-anchored sorry and
+    # axiom-report patterns when the report is the first line: the
+    # audit passed a BOM-prefixed log naming sorryAx unaudited. The
+    # BOM is an encoding mark, not output, so drop it before matching
+    output = output.removeprefix("\ufeff")
     residuals, manifest_errors = load_manifest(ALLOWLIST_PATH)
     if manifest_errors:
         print("\n".join(manifest_errors))
