@@ -252,7 +252,7 @@ The [resultant list proof](resultant-list-floors.md), its
 [stabilized quarter-rate extension](mixed-resultant-quarter.md),
 [repeated elimination](recursive-resultants.md#production-certificates),
 [unrestricted source counts](unrestricted-resultant-floors.md) and the
-[four-rate MCA proof](positive-jet-covers.md), together with the
+[cubic MCA proof](cubic-parent-mca.md), together with the
 failure witnesses below, bound both operational answers on **each**
 smooth domain of length $2^{30}$,
 at every positive width and tolerance $2^{-128}$ for primes
@@ -262,10 +262,10 @@ unresolved tests are $a$ through $b-1$.
 
 | Rate | MCA lower bound | MCA upper bound | List lower bound | List upper bound |
 |---|---:|---:|---:|---:|
-| 1/2 | 334,447,657 | 520,093,680 | 346,562,532 | 524,287,996 |
-| 1/4 | 576,430,942 | 792,723,457 | 593,416,493 | 794,820,609 |
-| 1/8 | 739,320,307 | 926,941,185 | 755,903,577 | 931,135,489 |
-| 1/16 | 847,967,371 | 1,000,341,505 | 862,312,162 | 1,002,438,657 |
+| 1/2 | 334,673,872 | 520,093,680 | 346,562,532 | 524,287,996 |
+| 1/4 | 576,695,678 | 792,723,457 | 593,416,493 | 794,820,609 |
+| 1/8 | 739,421,221 | 926,941,185 | 755,903,577 | 931,135,489 |
+| 1/16 | 848,161,506 | 1,000,341,505 | 862,312,162 | 1,002,438,657 |
 
 The list lower bounds exceed the earlier [adaptive half-rate](staircase-half-adaptive.md)
 and [coupled lower-rate](lower-rate-exchange.md) estimates even in the
@@ -277,11 +277,13 @@ the MCA ceiling becomes **520,093,656**. At the BLS scalar prime the
 half-rate ceilings drop further to **520,093,649** for MCA and
 **524,287,964** for list decoding.
 
-The MCA proof [covers rows and columns separately at each displacement](positive-jet-covers.md)
-while retaining [graded row heights and class-dependent degree caps](graded-classcap-mca.md).
-The increases in the four lower bounds relative to
-[the previous tiered proof](../../../ArkLib/Research/ProximityGap/Frontier/SponsorTieredMca.lean)
-are **1,484,185**, **4,276,775**, **3,781,211**, **3,270,933** errors in rate order.
+The [positive-jet cover](positive-jet-covers.md) counts rows and columns
+at each displacement. The [quadratic rank bound](quadratic-taylor-parent.md)
+identifies constraints that share a common polynomial factor. Applying it
+to [the production matrices](taylor-parent-mca.md) improves the first three
+rates. A [cubic identity](cubic-parent-mca.md) also improves the sixteenth
+rate. The two steps together add **226,215**, **264,736**, **100,914** and
+**194,135** safe errors to the positive-jet bounds in rate order.
 The [padded transfer](padded-deep-mca.md) supplies the MCA failures, with
 [weighted masks at half rate](../../../ArkLib/Research/ProximityGap/Frontier/McaPoleProduction.lean).
 The list proof combines [a decreasing degree cap](staircase-lists.md),

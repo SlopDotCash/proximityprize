@@ -34,6 +34,16 @@ point prices, the final equality contradiction given the geometry, and
 failure and list bounds at a prime of budget 631. The full upper bound
 uses the written projection argument.
 
+**2026-12-17 · Cubic Taylor identities improve all four Lean MCA bounds.**
+The [quadratic calculation](taylor-parent-mca.md) and its
+[cubic extension](cubic-parent-mca.md) give first failure at least
+**334,673,872**, **576,695,678**, **739,421,221** and **848,161,506**
+at length $2^{30}$, tolerance $2^{-128}$, BLS scalar prime or larger,
+for rates $1/2$, $1/4$, $1/8$ and $1/16$. Lean verifies the safety of
+the preceding error counts on every injective grid and at every positive
+width. The cubic replay covers 26,351 blocks. The larger written bounds
+still require additional geometry.
+
 **2026-12-17 · Exact dimension of grouped basis products.**
 [The ideal description and recurrence](pp26-matroidrank.md) handle arbitrary
 multiplier order, including overlapping rank losses on small sets. The
